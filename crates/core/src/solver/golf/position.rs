@@ -2,6 +2,7 @@
 //! card, and only the rank of the waste top matters, so a position is the column heights, the
 //! stock size and that rank.
 
+use crate::game::GameOptions;
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::RankWrap;
@@ -23,7 +24,16 @@ pub(in crate::solver) struct Position {
 
 impl Position {
     /// Reads the snapshot of a Golf game. `None` when it does not look like one.
+    #[cfg(test)]
     pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
+        Self::from_piles_with(piles, GameOptions::DEFAULT)
+    }
+
+    /// Reads the snapshot of a Golf game under `options`. `None` when it does not look like one.
+    pub(in crate::solver) fn from_piles_with(
+        piles: &[PileSnapshot],
+        _options: GameOptions,
+    ) -> Option<Self> {
         let mut columns = [[NONE; COLUMN_CARDS]; COLUMNS];
         let mut heights = [0; COLUMNS];
         for column in 0..COLUMNS {

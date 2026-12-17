@@ -2,11 +2,13 @@
 //! determinism. Seeds were found with the solver itself; the node counts are the cost of the pin.
 
 use crate::game::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules, deal,
+    DrawCount, FreeCellCells, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, StockPasses,
+    SuitCount, Variant, YukonRules, deal,
 };
 use crate::solver::{
-    SolveBudget, Verdict, default_budget, has_model, replays_to_win, solve, solve_report,
-    solve_stoppable,
+    SolveBudget, Verdict, default_budget, has_model, replays_to_win, replays_to_win_with, solve,
+    solve_from_with, solve_report, solve_report_with, solve_stoppable, solve_stoppable_with,
+    solve_with,
 };
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
@@ -335,4 +337,131 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         assert_eq!(report.nodes, cap, "{variant:?} seed {seed}");
         assert!(!report.stopped, "{variant:?} seed {seed}");
     }
+}
+
+#[test]
+fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
+    let other_family = GameOptions {
+        golf_wrap: true,
+        freecell_cells: FreeCellCells::One,
+        ..GameOptions::DEFAULT
+    };
+    let expected = solve_report(KLONDIKE_1, 71, budget(KLONDIKE_1));
+    assert_eq!(
+        solve_report_with(KLONDIKE_1, 71, other_family, budget(KLONDIKE_1)),
+        expected
+    );
+    assert_eq!(
+        solve_with(KLONDIKE_1, 71, other_family, budget(KLONDIKE_1)),
+        expected.verdict
+    );
+    assert_eq!(
+        solve_from_with(KLONDIKE_1, 71, other_family, &[], budget(KLONDIKE_1)),
+        expected.verdict
+    );
+    assert_eq!(
+        solve_stoppable_with(
+            KLONDIKE_1,
+            71,
+            other_family,
+            &[],
+            budget(KLONDIKE_1),
+            &|| false
+        ),
+        expected
+    );
+
+    let uncovered = [
+        (
+            KLONDIKE_1,
+            GameOptions {
+                klondike_passes: StockPasses::One,
+                ..GameOptions::DEFAULT
+            },
+        ),
+        (
+            SPIDER_1,
+            GameOptions {
+                spider_deal_empty: true,
+                ..GameOptions::DEFAULT
+            },
+        ),
+        (
+            FREECELL,
+            GameOptions {
+                freecell_cells: FreeCellCells::Two,
+                ..GameOptions::DEFAULT
+            },
+        ),
+        (
+            GOLF,
+            GameOptions {
+                golf_wrap: true,
+                ..GameOptions::DEFAULT
+            },
+        ),
+        (
+            TRIPEAKS,
+            GameOptions {
+                tripeaks_no_wrap: true,
+                ..GameOptions::DEFAULT
+            },
+        ),
+    ];
+    for (variant, options) in uncovered {
+        let report = solve_report_with(variant, 0, options, budget(variant));
+        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
+        assert_eq!(report.nodes, 0, "{variant:?}");
+        assert!(!report.stopped, "{variant:?}");
+        assert_eq!(
+            solve_with(variant, 0, options, budget(variant)),
+            Verdict::Unknown,
+            "{variant:?}"
+        );
+    }
+
+    let Verdict::Winnable { moves } = solve(KLONDIKE_1, 71, budget(KLONDIKE_1)) else {
+        panic!("Klondike seed 71 should be winnable under default options");
+    };
+    let uncovered_klondike = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    assert!(replays_to_win_with(
+        KLONDIKE_1,
+        71,
+        uncovered_klondike,
+        &moves
+    ));
+    assert_eq!(
+        solve_from_with(
+            KLONDIKE_1,
+            71,
+            uncovered_klondike,
+            &moves[..1],
+            budget(KLONDIKE_1)
+        ),
+        Verdict::Unknown
+    );
+    assert_eq!(
+        solve_from_with(
+            KLONDIKE_1,
+            71,
+            uncovered_klondike,
+            &moves,
+            budget(KLONDIKE_1)
+        ),
+        Verdict::Unknown
+    );
+    let stopped_report = solve_stoppable_with(
+        KLONDIKE_1,
+        71,
+        uncovered_klondike,
+        &moves[..1],
+        budget(KLONDIKE_1),
+        &|| false,
+    );
+    assert_eq!(stopped_report.verdict, Verdict::Unknown);
+    assert_eq!(stopped_report.nodes, 0);
+    assert!(!stopped_report.stopped);
 }

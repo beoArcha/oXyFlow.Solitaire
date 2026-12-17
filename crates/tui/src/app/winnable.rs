@@ -10,7 +10,7 @@
 //! The two answers never contradict each other: a position that can be won makes the deal
 //! winnable, and a deal that cannot be won makes the position unwinnable.
 
-use oxysol_core::{Move, Session, Variant};
+use oxysol_core::{GameOptions, Move, Session, Variant};
 
 use super::App;
 use crate::screens::board::Question;
@@ -21,6 +21,7 @@ use crate::solver::{DealCheck, Lane, Proof, Query};
 struct Spot {
     variant: Variant,
     seed: u64,
+    options: GameOptions,
     played: Vec<Move>,
 }
 
@@ -29,6 +30,7 @@ impl Spot {
         Self {
             variant: session.variant(),
             seed: session.seed(),
+            options: session.options(),
             played: session.played().to_vec(),
         }
     }
@@ -36,6 +38,7 @@ impl Spot {
     fn is_where(&self, session: &Session) -> bool {
         self.variant == session.variant()
             && self.seed == session.seed()
+            && self.options == session.options()
             && self.played == session.played()
     }
 }
@@ -103,7 +106,7 @@ impl App {
         }
         let spot = Spot::of(session);
         if self.screens.board.deal() == DealCheck::Unchecked {
-            self.start_check(spot.variant, spot.seed);
+            self.start_check(spot.variant, spot.seed, spot.options);
         }
         let stage = self.ask_position(&spot);
         self.winnable = Some(Asked { spot, stage });
@@ -130,6 +133,7 @@ impl App {
             id,
             variant: spot.variant,
             seed: spot.seed,
+            options: spot.options,
             played: spot.played.clone(),
         });
         Stage::Checking(id)
@@ -258,14 +262,19 @@ mod tests {
     use super::*;
     use crate::test_support::Harness;
 
+    fn test_spot() -> Spot {
+        Spot {
+            variant: Variant::Klondike(oxysol_core::DrawCount::One),
+            seed: 42,
+            options: GameOptions::DEFAULT,
+            played: Vec::new(),
+        }
+    }
+
     #[test]
     fn here_check_and_settled_answer_agree_for_every_stage_and_deal() {
         let mut h = Harness::new();
-        let spot = Spot {
-            variant: Variant::Klondike(oxysol_core::DrawCount::One),
-            seed: 42,
-            played: Vec::new(),
-        };
+        let spot = test_spot();
         let stages = [
             Stage::Checking(1),
             Stage::AtDeal,
@@ -299,11 +308,7 @@ mod tests {
     #[test]
     fn on_deal_answer_refutes_only_checking_or_unknown_positions() {
         let mut h = Harness::new();
-        let spot = Spot {
-            variant: Variant::Klondike(oxysol_core::DrawCount::One),
-            seed: 42,
-            played: Vec::new(),
-        };
+        let spot = test_spot();
         for (stage, expected) in [
             (Stage::Checking(7), Stage::Known(Proof::Unwinnable)),
             (

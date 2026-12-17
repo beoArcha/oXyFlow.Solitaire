@@ -11,9 +11,11 @@ use crate::solver::search::{
     self, HashSetVisited, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, VisitedKey,
 };
 
-/// Snapshot inputs a solver model reads to construct its root position.
+/// Snapshot inputs a solver model reads to construct its root position. `options` is already
+/// narrowed to `variant` with [`GameOptions::for_variant`].
 pub(in crate::solver) struct Start<'a> {
     pub variant: Variant,
+    pub options: GameOptions,
     pub piles: &'a [PileSnapshot],
     pub stock: Option<StockStatus>,
 }
@@ -32,12 +34,18 @@ pub(in crate::solver) trait PrunedPlan {
 }
 
 type SearchFn = fn(&Start<'_>, u64, Hooks<'_>) -> Searched;
+type CoversFn = fn(GameOptions) -> bool;
+
+fn default_only(variant_options: GameOptions) -> bool {
+    variant_options.is_default()
+}
 
 /// Search configuration carried by a variant: its default node budget, which options it covers,
 /// and the monomorphized search entry point.
 #[derive(Clone, Copy)]
 pub struct SolverRecipe {
     budget: u64,
+    covers: CoversFn,
     search: SearchFn,
 }
 
@@ -114,7 +122,11 @@ impl SolverRecipe {
             Strategy::DepthFirst => run_depth_first::<M>,
             Strategy::BestFirst => run_best_first::<M>,
         };
-        Self { budget, search }
+        Self {
+            budget,
+            covers: default_only,
+            search,
+        }
     }
 
     /// Complete best-first search over `M` backed by an open-addressed visited table, for
@@ -126,6 +138,7 @@ impl SolverRecipe {
     {
         Self {
             budget,
+            covers: default_only,
             search: run_best_first_table::<M>,
         }
     }
@@ -137,6 +150,7 @@ impl SolverRecipe {
     ) -> Self {
         Self {
             budget,
+            covers: default_only,
             search: run_probe_then_best_first::<M, PROBE>,
         }
     }
@@ -146,8 +160,15 @@ impl SolverRecipe {
     pub(in crate::solver) const fn pruned<P: PrunedPlan>(budget: u64) -> Self {
         Self {
             budget,
+            covers: default_only,
             search: run_pruned_plan::<P>,
         }
+    }
+
+    /// Sets the coverage predicate evaluated on options already narrowed to the variant.
+    pub(in crate::solver) const fn with_covers(mut self, covers: CoversFn) -> Self {
+        self.covers = covers;
+        self
     }
 
     /// Default node budget for this variant.
@@ -156,19 +177,48 @@ impl SolverRecipe {
     }
 
     /// Whether this recipe models `variant_options` (already narrowed with
-    /// [`GameOptions::for_variant`]). Today every solver covers default options only; P7-13
-    /// extends this per family.
+    /// [`GameOptions::for_variant`]).
     pub fn covers(&self, variant_options: GameOptions) -> bool {
-        variant_options.is_default()
+        (self.covers)(variant_options)
     }
 
-    /// Runs the bound model and strategy from `start` within `budget` nodes.
+    /// Runs the bound model and strategy from `start` within `budget` nodes, returning
+    /// `OutOfBudget` at 0 nodes when `start.options` are not covered by this recipe.
     pub(in crate::solver) fn run(
         self,
         start: &Start<'_>,
         budget: u64,
         hooks: Hooks<'_>,
     ) -> Searched {
+        if !(self.covers)(start.options) {
+            return unknown();
+        }
         (self.search)(start, budget, hooks)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::StockPasses;
+
+    fn klondike_passes_only(options: GameOptions) -> bool {
+        !options.klondike_any_empty
+    }
+
+    #[test]
+    fn with_covers_overrides_the_default_coverage_predicate() {
+        let recipe =
+            SolverRecipe::complete::<crate::solver::klondike::Position>(Strategy::BestFirst, 1_000)
+                .with_covers(klondike_passes_only);
+        assert!(recipe.covers(GameOptions::DEFAULT));
+        assert!(recipe.covers(GameOptions {
+            klondike_passes: StockPasses::Three,
+            ..GameOptions::DEFAULT
+        }));
+        assert!(!recipe.covers(GameOptions {
+            klondike_any_empty: true,
+            ..GameOptions::DEFAULT
+        }));
     }
 }

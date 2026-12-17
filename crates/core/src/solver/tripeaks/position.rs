@@ -1,6 +1,7 @@
 //! The TriPeaks position of the solver: which of the 28 peak cards remain (a bit mask), the
 //! stock ranks and length, and the waste top rank.
 
+use crate::game::GameOptions;
 use crate::games::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::RankWrap;
@@ -55,7 +56,16 @@ pub(in crate::solver) struct Position {
 
 impl Position {
     /// Reads the snapshot of a TriPeaks game. `None` when it does not look like one.
+    #[cfg(test)]
     pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
+        Self::from_piles_with(piles, GameOptions::DEFAULT)
+    }
+
+    /// Reads the snapshot of a TriPeaks game under `options`. `None` when it does not look like one.
+    pub(in crate::solver) fn from_piles_with(
+        piles: &[PileSnapshot],
+        _options: GameOptions,
+    ) -> Option<Self> {
         let mut ranks = [NONE; POSITIONS];
         let mut mask = 0;
         for (at, &(row, index)) in PLACES.iter().enumerate() {

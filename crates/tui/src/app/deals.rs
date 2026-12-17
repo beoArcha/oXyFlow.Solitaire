@@ -45,14 +45,19 @@ impl App {
     }
 
     fn submit_batch(&mut self) {
-        let Some(variant) = self.search.as_ref().map(|search| search.variant) else {
+        let Some((variant, options)) = self
+            .search
+            .as_ref()
+            .map(|search| (search.variant, search.options))
+        else {
             return;
         };
         let first_id = self.next_query;
         let seeds: Vec<u64> = (0..SEED_CAP).map(|_| (self.seeds)()).collect();
         for seed in &seeds {
             let id = self.next_query_id();
-            self.solver.submit(Query::deal(id, variant, *seed));
+            self.solver
+                .submit(Query::deal_with(id, variant, *seed, options));
         }
         if let Some(search) = self.search.as_mut() {
             search.begin_batch(first_id, seeds);
@@ -61,10 +66,16 @@ impl App {
 
     /// Starts a search and queues the first batch of seeds. Its dialog appears only when the search
     /// takes long enough, so a deal found at once never flashes it (P8-55).
-    pub(super) fn begin_search(&mut self, variant: Variant, undo_allowed: bool) {
+    pub(super) fn begin_search(
+        &mut self,
+        variant: Variant,
+        options: GameOptions,
+        undo_allowed: bool,
+    ) {
+        let options = options.for_variant(variant);
         self.solver.cancel(Lane::Deals);
         self.check = None;
-        self.search = Some(Search::new(variant, undo_allowed, self.now));
+        self.search = Some(Search::new(variant, options, undo_allowed, self.now));
         self.submit_batch();
         self.advance_search();
     }
@@ -133,7 +144,8 @@ impl App {
         let Some(search) = self.search.as_ref() else {
             return;
         };
-        let (variant, undo_allowed) = (search.variant, search.undo_allowed);
+        let (variant, options, undo_allowed) =
+            (search.variant, search.options, search.undo_allowed);
         self.end_search();
         if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
             self.close_modal();
@@ -141,7 +153,7 @@ impl App {
         self.begin_game(
             variant,
             seed,
-            GameOptions::DEFAULT,
+            options,
             undo_allowed,
             Origin::Searched(Proof::Winnable),
         );
@@ -167,13 +179,15 @@ impl App {
                     .search
                     .as_ref()
                     .and_then(|search| search.candidate().map(|seed| (search, seed)))
-                    .map(|(search, seed)| (search.variant, seed, search.undo_allowed));
+                    .map(|(search, seed)| {
+                        (search.variant, search.options, seed, search.undo_allowed)
+                    });
                 self.end_search();
-                if let Some((variant, seed, undo_allowed)) = chosen {
+                if let Some((variant, options, seed, undo_allowed)) = chosen {
                     self.begin_game(
                         variant,
                         seed,
-                        GameOptions::DEFAULT,
+                        options,
                         undo_allowed,
                         Origin::Searched(Proof::Unknown),
                     );
@@ -223,8 +237,12 @@ impl App {
             .into_iter()
             .map(|target| {
                 let id = self.next_query_id();
-                self.solver
-                    .submit(Query::deal(id, target.variant, target.seed));
+                self.solver.submit(Query::deal_with(
+                    id,
+                    target.variant,
+                    target.seed,
+                    target.options,
+                ));
                 (id, target.game)
             })
             .collect();
@@ -255,11 +273,12 @@ impl App {
     }
 
     /// Asks the solver about a deal the player chose and shows "checking" in the header.
-    pub(super) fn start_check(&mut self, variant: Variant, seed: u64) {
+    pub(super) fn start_check(&mut self, variant: Variant, seed: u64, options: GameOptions) {
         let id = self.next_query_id();
         self.check = Some(Check { id, seed });
         self.screens.board.set_deal(DealCheck::Checking);
-        self.solver.submit(Query::deal(id, variant, seed));
+        self.solver
+            .submit(Query::deal_with(id, variant, seed, options));
     }
 
     fn on_check_answer(&mut self, proof: Proof) {

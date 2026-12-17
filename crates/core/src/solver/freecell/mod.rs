@@ -14,7 +14,7 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
-use crate::game::{FreeCellRules, Variant};
+use crate::game::{FreeCellRules, GameOptions, Variant};
 use crate::moves::Move;
 use crate::rules::BuildRule;
 use crate::solver::board::Foundations;
@@ -189,7 +189,11 @@ impl FromStart for Position {
     }
 }
 
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
+}
+
 /// Best-first search recipe for FreeCell variants with default node budget `budget`.
 pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::complete::<Position>(Strategy::BestFirst, budget)
+    SolverRecipe::complete::<Position>(Strategy::BestFirst, budget).with_covers(covers)
 }
