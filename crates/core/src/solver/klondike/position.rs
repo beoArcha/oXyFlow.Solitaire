@@ -18,6 +18,11 @@ pub(super) const COLUMN_CAPACITY: usize = 20;
 pub(super) const TALON_CAPACITY: usize = 24;
 const THREE_PASS_RECYCLES: u32 = 2;
 
+/// Default node budget when `klondike_passes` is limited (`Three` or `One`): the highest round
+/// budget whose 192-bit search (`klondike_any_empty`, 22.42 MiB calc) fits the 32 MiB T-70
+/// paired-lane cap alongside Golf (9.22 MiB).
+const LIMITED_PASSES_BUDGET: u64 = 350_000;
+
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
     pub(super) draw: usize,
@@ -40,6 +45,21 @@ fn resolve_recycles(passes: StockPasses, recycles_left: Option<u32>) -> Option<O
 }
 
 impl Position {
+    pub(super) fn covers(options: GameOptions) -> bool {
+        GameOptions {
+            klondike_passes: StockPasses::Unlimited,
+            klondike_any_empty: false,
+            ..options
+        }
+        .is_default()
+    }
+
+    pub(super) fn budget_for(default_budget: u64, options: GameOptions) -> u64 {
+        match options.klondike_passes {
+            StockPasses::Unlimited => default_budget,
+            StockPasses::Three | StockPasses::One => LIMITED_PASSES_BUDGET,
+        }
+    }
     /// Reads the snapshot of a Klondike game with default options. `None` when it does not look like one.
     #[cfg(test)]
     pub(in crate::solver) fn from_piles(draw: DrawCount, piles: &[PileSnapshot]) -> Option<Self> {

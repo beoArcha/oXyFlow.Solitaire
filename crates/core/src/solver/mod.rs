@@ -61,13 +61,29 @@ impl SolveBudget {
 
     /// The budget that answers most deals of `variant` in about half a second in a release build.
     pub fn default_for(variant: Variant) -> Self {
-        Self::nodes(default_budget(variant).unwrap_or(0))
+        Self::default_for_with(variant, GameOptions::DEFAULT)
+    }
+
+    /// The default budget for `variant` under `options` (narrowed with [`GameOptions::for_variant`]).
+    pub fn default_for_with(variant: Variant, options: GameOptions) -> Self {
+        Self::nodes(default_budget_with(variant, options).unwrap_or(0))
     }
 }
 
-/// Default node budget for `variant`, or `None` when the solver has no model for it.
+/// Default node budget for `variant` with default options, or `None` when the solver has no model
+/// for it.
 pub fn default_budget(variant: Variant) -> Option<u64> {
-    variant.rules().solver().map(|recipe| recipe.budget())
+    default_budget_with(variant, GameOptions::DEFAULT)
+}
+
+/// Default node budget for `variant` under `options`, or `None` when the solver has no model for
+/// it.
+pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64> {
+    let options = options.for_variant(variant);
+    variant
+        .rules()
+        .solver()
+        .map(|recipe| recipe.budget_for(options))
 }
 
 /// Whether the solver has a model of `variant`. Without one, [`solve`] answers `Unknown` at once,

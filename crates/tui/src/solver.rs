@@ -86,10 +86,10 @@ impl Query {
     }
 }
 
-/// The proof for `query`, from the engine with the default budget of its variant. This is the
-/// work of a solver thread: it takes as long as the search does.
+/// The proof for `query`, from the engine with the default budget of its variant and options.
+/// This is the work of a solver thread: it takes as long as the search does.
 pub fn prove(query: &Query) -> Proof {
-    let budget = SolveBudget::default_for(query.variant);
+    let budget = SolveBudget::default_for_with(query.variant, query.options);
     Proof::from(&solve_from_with(
         query.variant,
         query.seed,
@@ -272,6 +272,21 @@ mod tests {
             },
         );
         assert_eq!(prove(&uncovered), Proof::Unknown);
+    }
+
+    #[test]
+    fn prove_uses_the_option_aware_default_budget_for_limited_klondike() {
+        let variant = Variant::Klondike(DrawCount::One);
+        let three_passes = GameOptions {
+            klondike_passes: oxysol_core::StockPasses::Three,
+            ..GameOptions::DEFAULT
+        };
+        assert_eq!(
+            oxysol_core::solve_with(variant, 14, three_passes, SolveBudget::default_for(variant),),
+            Verdict::Unknown
+        );
+        let query = Query::deal_with(3, variant, 14, three_passes);
+        assert_eq!(prove(&query), Proof::Winnable);
     }
 
     #[test]

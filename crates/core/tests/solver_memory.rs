@@ -7,9 +7,12 @@
 #[path = "support/peak_alloc.rs"]
 mod peak_alloc;
 
-use oxysol_core::solver::{SolveBudget, Verdict, default_budget, has_model, solve_report};
+use oxysol_core::solver::{
+    SolveBudget, Verdict, default_budget_with, has_model, solve_report_with,
+};
 use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, StockPasses, SuitCount,
+    Variant, YukonRules,
 };
 use peak_alloc::{PeakAllocator, measure_peak};
 use std::process::ExitCode;
@@ -336,23 +339,61 @@ impl LanePeaks {
     }
 }
 
-fn check_variant(variant: Variant, peaks: &mut LanePeaks, failures: &mut Vec<String>) {
-    let Some(spec) = spec_for(variant) else {
-        if has_model(variant) {
-            failures.push(format!("{variant:?}: missing memory spec"));
-        }
-        return;
-    };
-    let Some(budget) = default_budget(variant) else {
-        failures.push(format!("{variant:?}: has spec but no default budget"));
+const KLONDIKE_LIMITED_PASSES_CASES: [(Variant, GameOptions, MemorySpec, &str); 2] = [
+    (
+        Variant::Klondike(DrawCount::One),
+        GameOptions {
+            klondike_passes: StockPasses::Three,
+            klondike_any_empty: true,
+            ..GameOptions::DEFAULT
+        },
+        MemorySpec {
+            node_bytes: 32,
+            key_bytes: 16,
+            visited: VisitedKind::HashSet,
+            has_heap: true,
+            seed: 27,
+            phased: None,
+        },
+        "Klondike(One, passes=Three, any_empty)",
+    ),
+    (
+        Variant::Klondike(DrawCount::Three),
+        GameOptions {
+            klondike_passes: StockPasses::Three,
+            klondike_any_empty: true,
+            ..GameOptions::DEFAULT
+        },
+        MemorySpec {
+            node_bytes: 32,
+            key_bytes: 16,
+            visited: VisitedKind::HashSet,
+            has_heap: true,
+            seed: 16,
+            phased: None,
+        },
+        "Klondike(Three, passes=Three, any_empty)",
+    ),
+];
+
+fn check_case(
+    label: &str,
+    variant: Variant,
+    options: GameOptions,
+    spec: MemorySpec,
+    peaks: &mut LanePeaks,
+    failures: &mut Vec<String>,
+) {
+    let Some(budget) = default_budget_with(variant, options) else {
+        failures.push(format!("{label}: has spec but no default budget"));
         return;
     };
     let calculated = spec.calculated_peak(budget);
     let (measured, report) =
-        measure_peak(|| solve_report(variant, spec.seed, SolveBudget::nodes(budget)));
+        measure_peak(|| solve_report_with(variant, spec.seed, options, SolveBudget::nodes(budget)));
     peaks.record(calculated, measured);
     println!(
-        "{variant:?} (seed {}, budget {budget}, {} nodes, {}): calc {:.2} MiB, meas {:.2} MiB",
+        "{label} (seed {}, budget {budget}, {} nodes, {}): calc {:.2} MiB, meas {:.2} MiB",
         spec.seed,
         report.nodes,
         verdict_label(&report.verdict),
@@ -361,17 +402,28 @@ fn check_variant(variant: Variant, peaks: &mut LanePeaks, failures: &mut Vec<Str
     );
     if calculated > LANE_PAIR_LIMIT_BYTES {
         failures.push(format!(
-            "{variant:?}: calculated {:.2} MiB exceeds 32 MiB",
+            "{label}: calculated {:.2} MiB exceeds 32 MiB",
             mib(calculated)
         ));
     }
     if measured > calculated {
         failures.push(format!(
-            "{variant:?}: measured {:.2} MiB ({measured} B) exceeds calculated {:.2} MiB ({calculated} B)",
+            "{label}: measured {:.2} MiB ({measured} B) exceeds calculated {:.2} MiB ({calculated} B)",
             mib(measured),
             mib(calculated),
         ));
     }
+}
+
+fn check_variant(variant: Variant, peaks: &mut LanePeaks, failures: &mut Vec<String>) {
+    let Some(spec) = spec_for(variant) else {
+        if has_model(variant) {
+            failures.push(format!("{variant:?}: missing memory spec"));
+        }
+        return;
+    };
+    let label = format!("{variant:?}");
+    check_case(&label, variant, GameOptions::DEFAULT, spec, peaks, failures);
 }
 
 fn main() -> ExitCode {
@@ -379,6 +431,9 @@ fn main() -> ExitCode {
     let mut failures = Vec::new();
     for variant in Variant::ALL {
         check_variant(variant, &mut peaks, &mut failures);
+    }
+    for (variant, options, spec, label) in KLONDIKE_LIMITED_PASSES_CASES {
+        check_case(label, variant, options, spec, &mut peaks, &mut failures);
     }
     let pair_calc = peaks.heavy_calc + peaks.light_calc;
     let pair_meas = peaks.heavy_meas + peaks.light_meas;

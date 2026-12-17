@@ -275,8 +275,9 @@ Rules of the `Game` contract:
   ```rust
   pub enum Verdict { Winnable { moves: Vec<Move> }, Unwinnable, Unknown }
   pub struct SolveBudget { pub nodes: u64 }                 // a count of generated positions, never time
-  impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self } // default_for asks default_budget
-  pub fn default_budget(variant: Variant) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget()); None for Scorpion (no recipe), Some(nodes) otherwise; the nine DEFAULT_*_NODES constants are gone, each family budget stands in its family.rs
+  impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self; pub fn default_for_with(v: Variant, o: GameOptions) -> Self } // default_for[_with] asks default_budget[_with]
+  pub fn default_budget(variant: Variant) -> Option<u64>; // asks default_budget_with(variant, GameOptions::DEFAULT)
+  pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); None for Scorpion (no recipe), Some(nodes) otherwise; each family budget stands in its family.rs (with Klondike option-aware overrides in solver/klondike/)
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
@@ -290,7 +291,7 @@ Rules of the `Game` contract:
   pub fn solve_stoppable_with(variant: Variant, seed: u64, options: GameOptions, played: &[Move],
                               budget: SolveBudget, stop: &dyn Fn() -> bool) -> Report;
   pub fn has_model(variant: Variant) -> bool;                // variant.rules().solver().is_some(); false: Unknown at once, 0 nodes
-  pub struct SolverRecipe { /* private budget, covers fn and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), covers(variant_options)
+  pub struct SolverRecipe { /* private budget, budget fn, covers fn and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), budget_for(variant_options), covers(variant_options)
   ```
 
   Every variant except the Scorpion family has a model. The Yukon family (P4-10f, P8-61, decision T-41) is one model for all five rule
@@ -309,7 +310,7 @@ Rules of the `Game` contract:
   `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
   `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under
   `options` (narrowed with `GameOptions::for_variant`), returning `Unknown` at 0 nodes when
-  `SolverRecipe::covers` rejects them. Their `Winnable` moves
+  `SolverRecipe::covers` rejects them. `SolveBudget::default_for_with` returns the option-aware default node budget (`default_budget_with`). Their `Winnable` moves
   start at that position, without `played`; a won position gives `Winnable` with no moves, and an
   illegal move in `played` gives `Unknown`. `solve` and `solve_with` are the cases with nothing
   played. The search itself
@@ -384,7 +385,9 @@ Rules of the `Game` contract:
   positions; any codec failure, out-of-range or invalid step code, or `parent`/`depth` bound
   overflow ends the search cleanly as `Unknown` without panicking or claiming exhaustion. Spider
   with 2 and 4 suits mostly answers `Unknown`. `SolveBudget::default_for` is tuned to about half a
-  second per deal in a release build.
+  second per deal in a release build; `SolveBudget::default_for_with` raises Klondike to 350,000
+  positions when `klondike_passes` is `Three` or `One` while staying within the 32 MiB paired-lane
+  cap and T-100 time targets.
 
   `solver/board/` holds the parts a table is made of: `Foundations`, `Columns<COLUMNS, DEPTH>` with
   their face-down counts, `Talon<CARDS>` (drawn once or with unlimited/finite cycling redeals), `settle_foundations`
@@ -1053,7 +1056,7 @@ pub struct NullClipboard;                                // every copy fails wit
   arrived, oldest first within a lane, `cancel(lane)` drops the queries of that lane not yet started and leaves the other
   lane alone (an answer in flight is ignored by the application). The binary wires `oxysol::solver::ThreadSolver`: one
   worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
-  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from_with` with `SolveBudget::default_for(variant)`, both
+  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from_with` with `SolveBudget::default_for_with(variant, options)`, both
   lowered below the UI thread; at most two searches run at the same time, one per lane, and the memory of one search stays
   what T-60 says. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and
