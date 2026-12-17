@@ -6,6 +6,7 @@
 
 mod heuristic;
 mod layout;
+mod play;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -16,12 +17,10 @@ pub(in crate::solver) use position::Position;
 use crate::game::{FreeCellRules, Variant};
 use crate::moves::Move;
 use crate::rules::BuildRule;
-use crate::solver::board::{Foundations, cell, settle_with_cells, tableau, transfer};
-use crate::solver::face::{Face, NONE, is_red, rank};
+use crate::solver::board::Foundations;
+use crate::solver::face::{Face, is_red, rank};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
-use crate::solver::search::{
-    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
-};
+use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy};
 use layout::Layout;
 use position::SUITS;
 pub(in crate::solver) use steps::Step;
@@ -40,72 +39,67 @@ fn is_safe_for(rules: FreeCellRules, foundations: &Foundations, card: Face) -> b
             .all(|s| heights[s] >= needed)
 }
 
-impl Position {
-    fn settle_with(&mut self, sink: &mut impl MoveSink) {
-        let rules = self.rules;
-        settle_with_cells(
-            &mut self.foundations,
-            &mut self.columns,
-            self.column_count,
-            &mut self.cells[..self.cell_count],
-            |home, card| is_safe_for(rules, home, card),
-            sink,
-        );
-    }
+const CLASSIC_COLUMNS: usize = 8;
+const SEAHAVEN_COLUMNS: usize = 10;
+const SEAHAVEN_CELLS: usize = 4;
+const EIGHT_OFF_CELLS: usize = 8;
+const ALTERNATING_PARENTS: u32 = 44;
+const SAME_SUIT_PARENTS: u32 = 0;
 
-    fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
-        match step {
-            Step::Run { from, to, count } => {
-                let (from, to) = (usize::from(from), usize::from(to));
-                sink.emit(|| transfer(tableau(from), tableau(to), count));
-                self.columns.move_top(from, to, count);
-            }
-            Step::ToCell { from } => {
-                let from = usize::from(from);
-                if let Some(free) = self.first_free_cell()
-                    && let Some(card) = self.columns.top(from)
-                {
-                    sink.emit(|| transfer(tableau(from), cell(free), 1));
-                    self.columns.pop(from);
-                    self.cells[free] = card;
-                }
-            }
-            Step::FromCell { cell: index, to } => {
-                let (index, to) = (usize::from(index), usize::from(to));
-                sink.emit(|| transfer(cell(index), tableau(to), 1));
-                self.columns.push(to, self.cells[index]);
-                self.cells[index] = NONE;
-            }
-            Step::Up { from } => {
-                let from = usize::from(from);
-                if let Some(card) = self.columns.top(from) {
-                    sink.emit(|| transfer(tableau(from), self.foundations.pile_for(card), 1));
-                    self.columns.pop(from);
-                    self.foundations.place(card);
-                }
-            }
-            Step::UpCell { cell: index } => {
-                let index = usize::from(index);
-                let card = self.cells[index];
-                sink.emit(|| transfer(cell(index), self.foundations.pile_for(card), 1));
-                self.cells[index] = NONE;
-                self.foundations.place(card);
-            }
-        }
+fn search_eight<const PARENTS: u32, V: BestFirstVisited<Position>>(
+    position: &Position,
+    prefix: &[Move],
+    budget: u64,
+    visited: V,
+    hooks: Hooks,
+) -> Searched {
+    match position.cell_count {
+        1 => visited.search(
+            position,
+            prefix,
+            Layout::<CLASSIC_COLUMNS, 1, PARENTS>::of,
+            budget,
+            hooks,
+        ),
+        2 => visited.search(
+            position,
+            prefix,
+            Layout::<CLASSIC_COLUMNS, 2, PARENTS>::of,
+            budget,
+            hooks,
+        ),
+        3 => visited.search(
+            position,
+            prefix,
+            Layout::<CLASSIC_COLUMNS, 3, PARENTS>::of,
+            budget,
+            hooks,
+        ),
+        4 => visited.search(
+            position,
+            prefix,
+            Layout::<CLASSIC_COLUMNS, 4, PARENTS>::of,
+            budget,
+            hooks,
+        ),
+        _ => search_unsupported(position, prefix, budget, visited, hooks),
     }
+}
 
-    fn apply_with(&mut self, step: Step, sink: &mut impl MoveSink) {
-        self.play(step, sink);
-        self.settle_with(sink);
-    }
-
-    /// The engine move of a step, for the tests.
-    #[cfg(test)]
-    fn engine_move(&self, step: Step) -> Option<Move> {
-        let mut moves = Vec::new();
-        self.clone().play(step, &mut moves);
-        moves.pop()
-    }
+fn search_unsupported<V: BestFirstVisited<Position>>(
+    position: &Position,
+    prefix: &[Move],
+    budget: u64,
+    visited: V,
+    hooks: Hooks,
+) -> Searched {
+    visited.search(
+        position,
+        prefix,
+        |_| Option::<Layout<CLASSIC_COLUMNS, 4, ALTERNATING_PARENTS>>::None,
+        budget,
+        hooks,
+    )
 }
 
 impl Model for Position {
@@ -160,43 +154,27 @@ impl Model for Position {
         hooks: Hooks,
     ) -> Searched {
         match (self.rules, self.cell_count) {
-            (FreeCellRules::Classic, 1) => {
-                visited.search(self, prefix, Layout::<8, 1, 44>::of, budget, hooks)
+            (FreeCellRules::Classic, _) => {
+                search_eight::<ALTERNATING_PARENTS, V>(self, prefix, budget, visited, hooks)
             }
-            (FreeCellRules::Classic, 2) => {
-                visited.search(self, prefix, Layout::<8, 2, 44>::of, budget, hooks)
+            (FreeCellRules::BakersGame, _) => {
+                search_eight::<SAME_SUIT_PARENTS, V>(self, prefix, budget, visited, hooks)
             }
-            (FreeCellRules::Classic, 3) => {
-                visited.search(self, prefix, Layout::<8, 3, 44>::of, budget, hooks)
-            }
-            (FreeCellRules::Classic, 4) => {
-                visited.search(self, prefix, Layout::<8, 4, 44>::of, budget, hooks)
-            }
-            (FreeCellRules::BakersGame, 1) => {
-                visited.search(self, prefix, Layout::<8, 1, 0>::of, budget, hooks)
-            }
-            (FreeCellRules::BakersGame, 2) => {
-                visited.search(self, prefix, Layout::<8, 2, 0>::of, budget, hooks)
-            }
-            (FreeCellRules::BakersGame, 3) => {
-                visited.search(self, prefix, Layout::<8, 3, 0>::of, budget, hooks)
-            }
-            (FreeCellRules::BakersGame, 4) => {
-                visited.search(self, prefix, Layout::<8, 4, 0>::of, budget, hooks)
-            }
-            (FreeCellRules::EightOff, 8) => {
-                visited.search(self, prefix, Layout::<8, 8, 0>::of, budget, hooks)
-            }
-            (FreeCellRules::SeahavenTowers, 4) => {
-                visited.search(self, prefix, Layout::<10, 4, 0>::of, budget, hooks)
-            }
-            _ => visited.search(
+            (FreeCellRules::EightOff, EIGHT_OFF_CELLS) => visited.search(
                 self,
                 prefix,
-                |_| Option::<Layout<8, 4, 44>>::None,
+                Layout::<CLASSIC_COLUMNS, EIGHT_OFF_CELLS, SAME_SUIT_PARENTS>::of,
                 budget,
                 hooks,
             ),
+            (FreeCellRules::SeahavenTowers, SEAHAVEN_CELLS) => visited.search(
+                self,
+                prefix,
+                Layout::<SEAHAVEN_COLUMNS, SEAHAVEN_CELLS, SAME_SUIT_PARENTS>::of,
+                budget,
+                hooks,
+            ),
+            _ => search_unsupported(self, prefix, budget, visited, hooks),
         }
     }
 }

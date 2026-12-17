@@ -31,14 +31,8 @@ impl Position {
                 (heights[suit] < 13).then_some(wanted)
             })
             .map(|wanted| {
-                (0..self.column_count)
-                    .find_map(|column| {
-                        let cards = self.columns.cards(column);
-                        cards
-                            .iter()
-                            .position(|&card| card == wanted)
-                            .map(|at| cards.len() - 1 - at)
-                    })
+                self.columns
+                    .cards_above(self.column_count, wanted)
                     .unwrap_or(0)
             })
             .sum()
