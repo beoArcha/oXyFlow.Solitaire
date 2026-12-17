@@ -11,6 +11,9 @@ R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates"
 - Pull requests are squash-merged by GitHub auto-merge (decided in O-50). After the review the orchestrator runs
   `gh pr merge <n> --squash --auto`; GitHub merges once the branch is up to date with `main` and the required
   checks `check`, `check-windows`, `deny` and `site` pass. Agents do not turn auto-merge on themselves.
+- CodeRabbit is an advisory reviewer (O-196): it reviews only when the orchestrator comments
+  `@coderabbitai review` on a PR, because its free plan gives few reviews, and auto-merge never waits for
+  it. Its settings and per-path instructions are in `.coderabbit.yaml`.
 - Nothing is pushed to `main` or `release` directly.
 
 ## Local checks

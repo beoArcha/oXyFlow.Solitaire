@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings (card O-196, 2026-12-17).
+# CodeRabbit is an advisory reviewer: it reviews only when asked (`@coderabbitai review` on a PR),
+# because the free plan gives this repository few reviews, and auto-merge never waits for it.
+# It reads AGENTS.md and CLAUDE.md as code guidelines by default; the instructions below only point
+# at the rules that matter most per path and must not contradict AGENTS.md.
+
+language: en-US
+tone_instructions: "Be brief and concrete. Report bugs, broken AGENTS.md rules and missing tests first. Skip style nits that rustfmt or Clippy already enforce."
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  sequence_diagrams: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: false
+    drafts: false
+    auto_incremental_review: false
+  path_filters:
+    - "!target/**"
+    - "!Cargo.lock"
+    - "!**/*.mid"
+    - "!**/*.ttf"
+    - "!assets/audio/manifest.toml"
+    - "!assets/icon/generated/**"
+    - "!docs/site/src/img/**"
+  path_instructions:
+    - path: "crates/core/**"
+      instructions: >-
+        Engine and games. Must not depend on Ratatui, Crossterm, the terminal, colors, localization,
+        clocks, files, audio or the network. An illegal move is a MoveError, a normal result, never
+        an ERROR log. Game rules live here and only here.
+    - path: "crates/tui/**"
+      instructions: >-
+        Renders and turns input into commands. Never implements game rules; changes engine state
+        only through Session. User-facing text only through localization keys in locales/, colors
+        only through theme tokens. Every action must work by keyboard and by mouse, and focus and
+        selection must be visible without color.
+    - path: "crates/{music,mst,audio}/**"
+      instructions: >-
+        Check the dependency boundaries in AGENTS.md: oxysol-music depends on no other project
+        package; oxysol-mst only on oxysol-music, midly and thiserror and does no file, terminal,
+        clock or network access; oxysol-audio does not depend on oxysol-core, oxysol-tui,
+        oxysol-mst, files, terminal or localization.
+    - path: "**/*.rs"
+      instructions: >-
+        Outside tests: no unwrap(), expect(), panic!, todo!, unimplemented! or dbg!. Errors are
+        concrete thiserror types per module that keep their source; no anyhow, Box<dyn Error> or
+        String errors in a public API; never an ignored Result or an empty Err arm. No ordinary
+        comments inside function bodies; a /// or //! only for public API, the meaning of a
+        constant, a non-trivial reason or a TODO, never one that repeats the code. A number or
+        string with a meaning is a named constant. unsafe and #[allow] need a justification.
+        Code files over 300 lines warn and over 500 fail (test files 600 and 1000).
+    - path: "locales/**"
+      instructions: >-
+        en-US is the source locale; every other language is a translation of it. Check that keys
+        match en-US and that placeholders are kept.
+    - path: "docs/**/*.md"
+      instructions: >-
+        English. A long document starts with an abstract and a linked table of contents. Decision
+        IDs (R-, T-, D-) are assigned by the orchestrator; flag a new ID that no card names.
+        docs/tech/decisions.md overrides docs/tech/master_prompt.md.
+  tools:
+    clippy:
+      enabled: true
+    shellcheck:
+      enabled: true
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: false
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  learnings:
+    scope: local
