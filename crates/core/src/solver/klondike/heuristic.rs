@@ -1,7 +1,7 @@
 //! The estimate of the work left in a Klondike position (lower is closer to a win).
 
-use super::position::{COLUMNS, DECK, Position, SUITS};
-use crate::solver::face::RANKS;
+use super::position::{COLUMNS, DECK, Position};
+use crate::solver::board::buried_work;
 
 /// One card that is not on its foundation yet.
 const PER_CARD_AWAY: u32 = 28;
@@ -32,22 +32,8 @@ impl Position {
     /// The cards that lie above the card of each unfinished foundation, in the tableau only: a
     /// card still in the talon is reached by drawing and needs no uncovering.
     fn buried_next_work(&self) -> u32 {
-        let heights = self.foundations.heights();
-        (0..SUITS)
-            .filter(|&suit| heights[suit] < RANKS)
-            .map(|suit| {
-                let wanted = u8::try_from(suit).unwrap_or(0) * RANKS + heights[suit];
-                (0..COLUMNS)
-                    .find_map(|column| {
-                        let cards = self.columns.cards(column);
-                        cards.iter().position(|&card| card == wanted).map(|at| {
-                            let above = cards.len() - 1 - at;
-                            PER_CARD_ABOVE_NEXT * u32::try_from(above).unwrap_or(0)
-                        })
-                    })
-                    .unwrap_or(0)
-            })
-            .sum()
+        let count = buried_work(&self.foundations, &self.columns, COLUMNS);
+        PER_CARD_ABOVE_NEXT * u32::try_from(count).unwrap_or(0)
     }
 
     pub(super) fn work_left(&self) -> u32 {
@@ -58,6 +44,7 @@ impl Position {
 
 #[cfg(test)]
 mod tests {
+    use super::super::position::SUITS;
     use super::*;
     use crate::game::DrawCount;
     use crate::pile::PileRef;

@@ -91,6 +91,18 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         self.cards(column).last().copied()
     }
 
+    /// Number of cards above the first occurrence of `target` across the first `active` columns.
+    #[inline]
+    pub(in crate::solver) fn cards_above(&self, active: usize, target: Face) -> Option<usize> {
+        (0..active).find_map(|column| {
+            let cards = self.cards(column);
+            cards
+                .iter()
+                .position(|&card| card == target)
+                .map(|at| cards.len() - 1 - at)
+        })
+    }
+
     pub(in crate::solver) fn same(&self, other: &Self) -> bool {
         self.hidden == other.hidden
             && self.len == other.len
