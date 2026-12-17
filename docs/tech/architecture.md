@@ -278,14 +278,19 @@ Rules of the `Game` contract:
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self } // default_for asks default_budget
   pub fn default_budget(variant: Variant) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget()); None for Scorpion (no recipe), Some(nodes) otherwise; the nine DEFAULT_*_NODES constants are gone, each family budget stands in its family.rs
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
+  pub fn solve_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
+  pub fn solve_report_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Report;
   pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
+  pub fn solve_from_with(variant: Variant, seed: u64, options: GameOptions, played: &[Move], budget: SolveBudget) -> Verdict;
   pub struct Report { pub verdict: Verdict, pub nodes: u64, pub stopped: bool }
   pub const STOP_POLL_NODES: u64 = 1024;                     // candidates between two questions to `stop`
   pub fn solve_stoppable(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget,
                          stop: &dyn Fn() -> bool) -> Report; // P8-59, T-70: the cooperative stop
+  pub fn solve_stoppable_with(variant: Variant, seed: u64, options: GameOptions, played: &[Move],
+                              budget: SolveBudget, stop: &dyn Fn() -> bool) -> Report;
   pub fn has_model(variant: Variant) -> bool;                // variant.rules().solver().is_some(); false: Unknown at once, 0 nodes
-  pub struct SolverRecipe { /* private budget and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), covers(variant_options)
+  pub struct SolverRecipe { /* private budget, covers fn and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), covers(variant_options)
   ```
 
   Every variant except the Scorpion family has a model. The Yukon family (P4-10f, P8-61, decision T-41) is one model for all five rule
@@ -300,11 +305,14 @@ Rules of the `Game` contract:
   are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
   stock size and the rank of the waste top, with a circular rank-group dead-position check.
 
-  `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal`, so with the
-  default `GameOptions`: a caller must not ask about a game with other rules. Its `Winnable` moves
+  `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
+  `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under
+  `options` (narrowed with `GameOptions::for_variant`), returning `Unknown` at 0 nodes when
+  `SolverRecipe::covers` rejects them. Their `Winnable` moves
   start at that position, without `played`; a won position gives `Winnable` with no moves, and an
-  illegal move in `played` gives `Unknown`. `solve` is the case with nothing played. The search itself
-  (`solver/position_search.rs`, `search_from_piles`) takes only `piles()` and `stock_status()`.
+  illegal move in `played` gives `Unknown`. `solve` and `solve_with` are the cases with nothing
+  played. The search itself
+  (`solver/position_search.rs`, `search_from_piles`) takes `options` along with `piles()` and `stock_status()`.
   Every family is described by `GameRules` (Yukon and Golf in P8-79, the rest in P8-80) and dispatch
   goes through `Variant::rules()` (P8-81; see `docs/tech/game-rules.md`); the families run through
   their `SolverRecipe` (`solver/recipe.rs`), which binds a
@@ -325,8 +333,8 @@ Rules of the `Game` contract:
   that never answers `true` gives the verdict and node count of `solve_from`.
 
   Pure and deterministic: the same input gives the same verdict, moves and node count. `played` and
-  then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
-  answer is `Unknown`.
+  then the `Winnable` moves are replayed on a fresh `deal_with` and must end in `is_won()`,
+  otherwise the answer is `Unknown`.
   `Unwinnable` only when the search space was exhausted within the budget (no pruning drops a line a
   win could need) or the root itself fails a sound `Model::is_dead`; otherwise `Unknown`. Every
   search enters through one shared `settled` root gate in `search::complete` (safe auto-moves,
@@ -1035,14 +1043,14 @@ pub struct NullClipboard;                                // every copy fails wit
   the board ("Seed N copied", or "Could not copy the seed"; the seed is always visible as text). The statistics summary has one group per variant and mode with a finished game
   and leaves the history list at least 4 rows at the minimum size (`MIN_LIST_ROWS`).
 - **Winnable deals (P3-20):** `solver.rs` holds the service the TUI asks: `Proof { Winnable, Unwinnable, Unknown }`,
-  `Query { id, variant, seed, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
+  `Query { id, variant, seed, options: GameOptions, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
   in play otherwise, O-115), `Answer { id, proof }`, `enum Lane { Deals, Position }` and
   `trait Solver { submit, cancel(lane), poll }`. A query belongs to the lane `Query::lane` names: a position in play has its
   own, so it never waits behind a batch of deals. `submit` queues a query and never blocks, `poll` returns the answers that
   arrived, oldest first within a lane, `cancel(lane)` drops the queries of that lane not yet started and leaves the other
   lane alone (an answer in flight is ignored by the application). The binary wires `oxysol::solver::ThreadSolver`: one
   worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
-  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from` with `SolveBudget::default_for(variant)`, both
+  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from_with` with `SolveBudget::default_for(variant)`, both
   lowered below the UI thread; at most two searches run at the same time, one per lane, and the memory of one search stays
   what T-60 says. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and

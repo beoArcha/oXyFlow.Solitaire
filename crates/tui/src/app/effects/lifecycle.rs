@@ -12,8 +12,8 @@ use crate::screens::board::Start;
 use crate::solver::{DealCheck, Lane, Proof, solver_covers};
 
 impl App {
-    /// Deals `variant` under `options`. The winnable search runs only for the default options,
-    /// which are the only rules the solver models (T-53).
+    /// Deals `variant` under `options`. The winnable search runs only when [`solver_covers`]
+    /// holds for `variant` and `options`.
     pub(super) fn start_game(
         &mut self,
         variant: Variant,
@@ -21,6 +21,7 @@ impl App {
         options: GameOptions,
         undo_allowed: bool,
     ) {
+        let options = options.for_variant(variant);
         let solvable = solver_covers(variant, options);
         match seed {
             Some(seed) => self.begin_game(
@@ -31,7 +32,7 @@ impl App {
                 Origin::Chosen { check: solvable },
             ),
             None if self.settings.winnable_only && solvable => {
-                self.begin_search(variant, undo_allowed);
+                self.begin_search(variant, options, undo_allowed);
             }
             None => {
                 let seed = (self.seeds)();
@@ -87,7 +88,7 @@ impl App {
                     self.record_proof(proof);
                 }
             }
-            Origin::Chosen { check: true } => self.start_check(variant, seed),
+            Origin::Chosen { check: true } => self.start_check(variant, seed, options),
         }
         self.emit(AppEvent::GameStarted { variant });
     }
@@ -121,8 +122,9 @@ impl App {
                     elapsed,
                     undo_allowed,
                 };
-                let (variant, seed) = (session.variant(), session.seed());
-                let solvable = solver_covers(variant, session.options());
+                let (variant, seed, options) =
+                    (session.variant(), session.seed(), session.options());
+                let solvable = solver_covers(variant, options);
                 self.drop_winnable();
                 self.screens.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);
@@ -134,7 +136,7 @@ impl App {
                 self.enter_board();
                 self.solver.cancel(Lane::Deals);
                 if solvable {
-                    self.start_check(variant, seed);
+                    self.start_check(variant, seed, options);
                 }
             }
             Err(error) => {

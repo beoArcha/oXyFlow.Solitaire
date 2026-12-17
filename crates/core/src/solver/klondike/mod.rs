@@ -18,7 +18,7 @@ use play::is_safe;
 pub(in crate::solver) use position::Position;
 pub(in crate::solver) use steps::{Dest, Step};
 
-use crate::game::Variant;
+use crate::game::{GameOptions, Variant};
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 #[cfg(test)]
@@ -107,8 +107,12 @@ impl FromStart for Position {
     }
 }
 
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
+}
+
 /// Multi-stage depth-first + packed best-first recipe for Klondike with default node budget
 /// `budget`.
 pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::probe_then_best_first::<Position, DFS_PASS_NODES>(budget)
+    SolverRecipe::probe_then_best_first::<Position, DFS_PASS_NODES>(budget).with_covers(covers)
 }

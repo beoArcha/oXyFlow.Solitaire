@@ -432,7 +432,12 @@ fn button_actions_work_without_synthesizing_a_key() {
             reason: None,
         },
     ]))));
-    h.app.search = Some(crate::app::search::Search::new(FIRST_VARIANT, true, h.now));
+    h.app.search = Some(crate::app::search::Search::new(
+        FIRST_VARIANT,
+        oxysol_core::GameOptions::DEFAULT,
+        true,
+        h.now,
+    ));
     let (btn_col, btn_row) = h.find("Turn stock").expect("moves window button");
     h.send(Input::Mouse(MouseEvent {
         kind: MouseEventKind::Down(MouseButton::Left),

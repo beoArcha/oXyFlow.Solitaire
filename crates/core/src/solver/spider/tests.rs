@@ -142,6 +142,7 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     for suits in [SuitCount::Two, SuitCount::Four] {
         let via_piles = crate::solver::position_search::search_from_piles(
             Variant::Spider(suits),
+            crate::game::GameOptions::DEFAULT,
             &piles,
             None,
             crate::solver::SolveBudget::nodes(10_000),

@@ -1,7 +1,7 @@
 //! The search of one position, given as the engine shows it: the piles and the stock counters. It
 //! knows no seed and verifies nothing; that is up to the caller.
 
-use crate::game::{StockStatus, Variant};
+use crate::game::{GameOptions, StockStatus, Variant};
 use crate::pile::PileSnapshot;
 use crate::solver::SolveBudget;
 use crate::solver::recipe::Start;
@@ -14,10 +14,11 @@ fn unknown() -> Searched {
     }
 }
 
-/// The unverified search from `piles`; no work and `OutOfBudget` when the variant has no model or
-/// the piles are not understood.
+/// The unverified search from `piles`; no work and `OutOfBudget` when the variant has no model,
+/// does not cover `options`, or the piles are not understood.
 pub(super) fn search_from_piles(
     variant: Variant,
+    options: GameOptions,
     piles: &[PileSnapshot],
     stock_status: Option<StockStatus>,
     budget: SolveBudget,
@@ -28,6 +29,7 @@ pub(super) fn search_from_piles(
     };
     let start = Start {
         variant,
+        options: options.for_variant(variant),
         piles,
         stock: stock_status,
     };

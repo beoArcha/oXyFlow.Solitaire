@@ -377,3 +377,80 @@ fn chosen_origin_obeys_its_check_decision_without_rechecking() {
     assert_eq!(h.solver.borrow().submitted.len(), 1);
     assert_eq!(h.app.board().deal(), DealCheck::Checking);
 }
+
+#[test]
+fn stub_solver_receives_game_options_on_queries() {
+    use crate::app::deals::Origin;
+    use crate::screens::stats::Target;
+    use crate::storage::GameId;
+    use oxysol_core::{GameOptions, StockPasses};
+
+    let mut h = harness_with(true, 120, 40);
+    let klondike_opts = GameOptions {
+        klondike_passes: StockPasses::Three,
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let mixed_opts = GameOptions {
+        golf_wrap: true,
+        ..klondike_opts
+    };
+
+    h.solver.borrow_mut().accept_nth = Some(1);
+    h.app.begin_search(KLONDIKE, mixed_opts, true);
+    assert_eq!(h.solver.borrow().submitted.len(), 40);
+    assert!(
+        h.solver
+            .borrow()
+            .submitted
+            .iter()
+            .all(|query| query.options == klondike_opts)
+    );
+    tick(&mut h);
+    assert_eq!(
+        h.app.board().session().map(Session::options),
+        Some(klondike_opts)
+    );
+
+    h.solver.borrow_mut().submitted.clear();
+    h.app.start_check(KLONDIKE, 9, klondike_opts);
+    assert_eq!(
+        h.solver
+            .borrow()
+            .submitted
+            .last()
+            .map(|query| query.options),
+        Some(klondike_opts)
+    );
+
+    h.solver.borrow_mut().submitted.clear();
+    h.app.start_stats_check(vec![Target {
+        game: GameId(1),
+        variant: KLONDIKE,
+        seed: 11,
+        options: klondike_opts,
+    }]);
+    assert_eq!(
+        h.solver
+            .borrow()
+            .submitted
+            .last()
+            .map(|query| query.options),
+        Some(klondike_opts)
+    );
+
+    h.solver.borrow_mut().submitted.clear();
+    h.app
+        .begin_game(KLONDIKE, 12, klondike_opts, true, Origin::Fresh);
+    h.type_char('s');
+    assert_eq!(h.app.board().session().map(Session::moves_made), Some(1));
+    h.app.ask_winnable();
+    assert_eq!(h.solver.borrow().submitted.len(), 2);
+    assert!(
+        h.solver
+            .borrow()
+            .submitted
+            .iter()
+            .all(|query| query.options == klondike_opts)
+    );
+}
