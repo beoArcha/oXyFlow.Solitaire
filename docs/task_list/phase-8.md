@@ -1624,6 +1624,39 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
 - **Acceptance:** no production file above 300 code lines outside a reasoned exception; `cargo xtask check --quick`
   passes after each pull request; no behaviour change (the existing tests pass unchanged apart from moved paths).
 
+### O-196 — `xtask lint` checks the cyclomatic complexity and the duplication
+
+- **Owner:** Medium (DeepSeek Flash; reviewer Opus)
+- **Priority:** P2. Owner request 2026-12-17, after O-137 part 1: the limits of T-101 were measured by hand in every pull
+  request, each agent with its own script, so the numbers of two PRs could not be compared and a file could slip back.
+- **Depends on:** —
+- **Files:** `xtask/src/lint/{mod,ccn,duplication}.rs` (two new rules beside `nesting.rs`), `xtask/src/lint/tests.rs` or
+  test files of the new modules, `lint-exceptions.toml`, `docs/tech/architecture.md` (the definitions used by `xtask lint`),
+  `AGENTS.md` (the code rules name the two limits), `docs/tech/decisions.md` only if the orchestrator gives a decision ID
+- **Scope:**
+  - **CCN**, on the `syn` tree as `nesting.rs` does: per function 1 + one for each `if`, `while`, `for`, `loop`, `match`
+    arm (`=>`), `&&`, `||` and `?`, as the O-137 pull requests counted; a closure counts towards its function. Per file the sum over its functions.
+    Code under `#[cfg(test)]` and test files are skipped.
+  - **Duplication:** production tokens only (no comments, no string contents, no tests); a token counts as duplicated when
+    a window of 25 tokens around it occurs in another top-level module of the same crate directory. Reported per file
+    and per module (a top-level directory such as `crates/core/src/solver/`). The method is the one of the O-137 pull
+    requests, so their numbers stay comparable.
+  - **Limits (T-101):** function CCN above 8, file CCN above 30, file duplication above 45 % and module duplication
+    above 30 % are errors in `crates/core/src/solver/**`; the aims (file 30 %, module 15 %) are warnings there. The
+    per-file duplication limit skips files under 100 production lines that only put shared parts together and
+    configuration files (constants, tables, recipes, lists, a `mod.rs` with only declarations), as T-101 says.
+  - **Everywhere else** the same limits are warnings for now, so the check can land without a wave of fixes; the
+    clean-code cards P8-14 to P8-17 turn their crates to errors when they are done. The first run's list of warnings,
+    per crate, goes into the PR body.
+  - A reasoned entry in `lint-exceptions.toml` silences one file or function, as for the line limit.
+  - The run stays fast: the duplication index is built once per run, and `cargo xtask check --quick` gets at most a few
+    seconds longer (measure it and say so in the PR).
+- **Acceptance:** tests with small sources for each counted construct, for a closure, for code under `#[cfg(test)]`, for
+  a window that repeats across modules and one that repeats inside one module (not counted), for both exemptions and for
+  an exception entry; on today's `main` the solver has no error (O-137 part 1 brought every file under the limits) and
+  the numbers for `crates/core/src/solver/` agree with the O-137 tables within one point; `cargo xtask check --quick`
+  passes.
+
 ## QA findings (2026-12-09)
 
 Decision T-75. Seven QA runs before the 0.7 release (menus, boards, gameplay, windows and resizing, settings and
