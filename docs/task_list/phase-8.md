@@ -712,8 +712,11 @@ Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P8-13, O-137, P8-44, P8-81
 - **Files:** `crates/core/src/**`
-- **Scope:** the rules above, for the engine, the games and the solver.
-- **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong.
+- **Scope:** the rules above, for the engine, the games and the solver. In the solver the macro `waste_model!` of `solver/waste/`
+  (O-137, #659), which writes the whole `Model`, `FromStart` and recipe code of Golf and TriPeaks, gives way to plain `impl`
+  blocks in `golf/` and `tripeaks/` that call the shared functions of `waste/`, so each game reads and navigates like the others
+  (owner 2026-12-17).
+- **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong; no macro writes a `Model` implementation.
 
 ### P8-15 — Clean code: the screens of `oxysol-tui`
 
