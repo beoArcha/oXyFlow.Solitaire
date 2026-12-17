@@ -13,9 +13,11 @@ pub(in crate::solver) use codecs::{Checking, CodecContract, Faults, Picks, asser
 
 use super::api::WINNABLE;
 use super::engine::advanced;
-use super::models::{ModelVisitor, with_model};
-use super::walk::walk;
-use crate::game::{Game, GameFamily, GameOptions, Variant, deal, deal_with};
+use super::models::{ModelVisitor, with_model, with_model_with};
+use super::walk::walk_with;
+use crate::game::{
+    DrawCount, Game, GameFamily, GameOptions, StockPasses, Variant, deal, deal_with,
+};
 use crate::moves::Move;
 use crate::solver::search::{Model, StepBuf};
 use crate::solver::{SolveBudget, Verdict, has_model, solve};
@@ -75,6 +77,7 @@ fn assert_same_position<M: Model>(one: &M, other: &M, same_root: bool, context: 
 /// The checks of one position of a game, `read` from the engine.
 struct Soundness<'a, R> {
     variant: Variant,
+    options: GameOptions,
     read: &'a R,
     coverage: Coverage,
 }
@@ -143,7 +146,8 @@ impl<M: Model<Step: Debug + Eq>, R: Fn(&dyn Game) -> Option<M>> Soundness<'_, R>
 
     fn check_random_games(&mut self) {
         let variant = self.variant;
-        walk(variant, |game, seed, history| {
+        let options = self.options;
+        walk_with(variant, options, |game, seed, history| {
             let place = format!("{variant:?} seed {seed} after {} moves", history.len());
             self.check(game, &place);
         });
@@ -176,6 +180,7 @@ impl ModelVisitor for CheckSoundness {
         let Self(variant) = self;
         let mut soundness = Soundness {
             variant,
+            options: GameOptions::DEFAULT,
             read: &read,
             coverage: Coverage::default(),
         };
@@ -185,6 +190,43 @@ impl ModelVisitor for CheckSoundness {
         let Expected { settles, finishes } = expected(variant);
         assert_eq!(settled > 0, settles, "{variant:?}: {settled} settled");
         assert_eq!(finished > 0, finishes, "{variant:?}: {finished} finished");
+    }
+}
+
+struct CheckOptionWalk(Variant, GameOptions);
+
+impl ModelVisitor for CheckOptionWalk {
+    type Output = ();
+
+    fn visit<M: Model<Step: Debug + Eq>>(self, read: impl Fn(&dyn Game) -> Option<M>) {
+        let Self(variant, options) = self;
+        let mut soundness = Soundness {
+            variant,
+            options,
+            read: &read,
+            coverage: Coverage::default(),
+        };
+        soundness.check_random_games();
+    }
+}
+
+#[test]
+fn klondike_options_steps_and_settling_agree_with_the_engine() {
+    for draw in [DrawCount::One, DrawCount::Three] {
+        let variant = Variant::Klondike(draw);
+        for passes in [StockPasses::Unlimited, StockPasses::Three, StockPasses::One] {
+            for any_empty in [false, true] {
+                if passes == StockPasses::Unlimited && !any_empty {
+                    continue;
+                }
+                let options = GameOptions {
+                    klondike_passes: passes,
+                    klondike_any_empty: any_empty,
+                    ..GameOptions::DEFAULT
+                };
+                with_model_with(variant, options, CheckOptionWalk(variant, options));
+            }
+        }
     }
 }
 

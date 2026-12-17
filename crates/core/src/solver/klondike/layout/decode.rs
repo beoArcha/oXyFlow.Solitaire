@@ -1,13 +1,13 @@
 use super::super::position::{COLUMNS, Position, TALON_CAPACITY};
 use super::{
-    COLUMN_BITS, CURSOR_BITS, Code, EMPTY_COLUMN, FIRST_KING, FOUNDATION_BITS, Layout, PARENT_BITS,
-    PAYLOAD_BITS, TALON_BITS, Word, in_second_pair, parent_bit,
+    CURSOR_BITS, EMPTY_COLUMN, FIRST_BASE, FOUNDATION_BITS, KlondikeWord, Layout, PARENT_BITS,
+    PASSES_BITS, TALON_BITS, in_second_pair, parent_bit,
 };
 use crate::solver::board::{
-    BLACK_SUITS, FULL_DECK_BITS, RED_SUITS, Talon, Unplaced, read_root_columns,
+    BLACK_SUITS, FULL_DECK_BITS, RED_SUITS, Talon, Unplaced, read_root_columns_for,
 };
 use crate::solver::face::{Face, NONE, RANKS, is_red, rank};
-use crate::solver::packed::Reader;
+use crate::solver::packed::{Packed, Reader};
 
 /// The unplaced card that lies on `parent`, if there is one.
 fn child_of(parent: Face, parents: u64, unplaced: &Unplaced) -> Option<Face> {
@@ -26,27 +26,37 @@ fn child_of(parent: Face, parents: u64, unplaced: &Unplaced) -> Option<Face> {
         })
 }
 
-impl Layout {
-    pub(in crate::solver::klondike) fn decode(&self, packed: Code) -> Option<Position> {
-        let mut reader = packed.open(PAYLOAD_BITS)?;
+impl<W: KlondikeWord> Layout<W> {
+    pub(in crate::solver::klondike) fn decode(&self, packed: Packed<W>) -> Option<Position> {
+        let mut reader = packed.open(self.payload_bits())?;
         let mut unplaced = Unplaced(FULL_DECK_BITS);
         let mut position = self.root.clone();
         position
             .foundations
             .read_packed(&mut reader, &mut unplaced, FOUNDATION_BITS)?;
         position.talon = self.read_talon(&mut reader, &mut unplaced)?;
-        read_root_columns(
+        self.read_passes(&mut reader, &mut position)?;
+        read_root_columns_for(
             &self.root.columns,
             &mut position.columns,
             &mut reader,
             &mut unplaced,
-            COLUMN_BITS,
+            W::COLUMN_BITS,
             EMPTY_COLUMN,
-            FIRST_KING,
+            FIRST_BASE,
+            W::ANY_EMPTY,
         )?;
         let parents = reader.take(PARENT_BITS);
         Self::rebuild_columns(&mut position, parents, &mut unplaced)?;
         (unplaced.0 == 0).then_some(position)
+    }
+
+    fn read_passes(&self, reader: &mut Reader<W>, position: &mut Position) -> Option<()> {
+        let Some(max) = self.root.talon.recycles_left() else {
+            return Some(());
+        };
+        let left = u8::try_from(reader.take(PASSES_BITS)).ok()?;
+        (left <= max).then(|| position.talon.set_recycles_left(Some(left)))
     }
 
     fn rebuild_columns(
@@ -68,7 +78,7 @@ impl Layout {
 
     fn read_talon(
         &self,
-        reader: &mut Reader<Word>,
+        reader: &mut Reader<W>,
         unplaced: &mut Unplaced,
     ) -> Option<Talon<TALON_CAPACITY>> {
         let set = reader.take(TALON_BITS);

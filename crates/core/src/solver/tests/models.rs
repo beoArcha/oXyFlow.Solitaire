@@ -1,6 +1,6 @@
 //! The one list of the solver's models, for checks that are written once for every [`Model`].
 
-use crate::game::{Game, Variant};
+use crate::game::{Game, GameOptions, Variant};
 use crate::solver::search::Model;
 use crate::solver::{freecell, golf, klondike, pyramid, spider, tripeaks, yukon};
 use std::fmt::Debug;
@@ -17,10 +17,20 @@ pub(in crate::solver) trait ModelVisitor {
 
 /// Runs `visitor` with the model of `variant`, which must have one.
 pub(in crate::solver) fn with_model<V: ModelVisitor>(variant: Variant, visitor: V) -> V::Output {
+    with_model_with(variant, GameOptions::DEFAULT, visitor)
+}
+
+/// Runs `visitor` with the model of `variant` under `options`, which must have one.
+pub(in crate::solver) fn with_model_with<V: ModelVisitor>(
+    variant: Variant,
+    options: GameOptions,
+    visitor: V,
+) -> V::Output {
     match variant {
-        Variant::Klondike(draw) => {
-            visitor.visit(|game| klondike::Position::from_piles(draw, &game.piles()))
-        }
+        Variant::Klondike(draw) => visitor.visit(|game| {
+            let recycles = game.stock_status().and_then(|status| status.recycles_left);
+            klondike::Position::from_piles_with(draw, &game.piles(), options, recycles)
+        }),
         Variant::FreeCell(rules) => visitor.visit(|game| {
             let piles = game.piles();
             let cells = freecell::Position::cells_in_piles(&piles)?;

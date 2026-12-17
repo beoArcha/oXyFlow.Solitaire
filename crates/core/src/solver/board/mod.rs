@@ -13,7 +13,8 @@ mod tests;
 pub(super) use columns::Columns;
 pub(super) use foundations::{Foundations, SUITS};
 pub(in crate::solver) use layout::{
-    BLACK_SUITS, FULL_DECK_BITS, RED_SUITS, Unplaced, read_root_columns, root_column_state,
+    BLACK_SUITS, FULL_DECK_BITS, RED_SUITS, Unplaced, read_root_columns, read_root_columns_for,
+    root_column_state, root_column_state_for,
 };
 pub(in crate::solver) use play::{play_down, play_up, play_waste, same_talon_parts, talon_parts};
 pub(in crate::solver) use steps::{

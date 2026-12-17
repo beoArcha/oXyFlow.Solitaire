@@ -19,4 +19,4 @@ pub(super) use engine::advanced;
 pub(super) use naive::{Naive, NaiveRules, check_naive_rules};
 pub(super) use oracle::{Claim, Table, Tally, can_win, check_table_rules};
 pub(super) use small_positions::{cards, foundations, random_position};
-pub(super) use walk::{NO_HOOKS, same_moves, walk};
+pub(super) use walk::{NO_HOOKS, same_moves, walk, walk_with};

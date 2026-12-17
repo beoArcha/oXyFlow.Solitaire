@@ -4,20 +4,35 @@ use crate::solver::hash::PositionHash;
 
 impl<const CARDS: usize> Talon<CARDS> {
     /// One stock move: `count` cards to the waste, or the whole waste back to the stock when the
-    /// stock is empty.
-    pub(in crate::solver) fn draw_redeal(&mut self, count: usize) {
+    /// stock is empty and recycles remain. Returns `false` when neither drawing nor redealing is possible.
+    pub(in crate::solver) fn draw_redeal(&mut self, count: usize) -> bool {
         let stock = usize::from(self.stock_len);
         if stock == 0 {
             let waste = usize::from(self.waste_len);
+            if waste == 0 || !self.take_recycle() {
+                return false;
+            }
             for i in 0..waste {
                 self.stock[i] = self.waste[waste - 1 - i];
             }
             self.stock_len = self.waste_len;
             self.waste_len = 0;
-            return;
+            return true;
         }
         for _ in 0..count.min(stock) {
             self.draw();
+        }
+        true
+    }
+
+    fn take_recycle(&mut self) -> bool {
+        match &mut self.recycles_left {
+            None => true,
+            Some(0) => false,
+            Some(left) => {
+                *left -= 1;
+                true
+            }
         }
     }
 

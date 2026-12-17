@@ -1,11 +1,11 @@
 use super::position::{DECK, SUITS};
 use super::*;
-use crate::game::{DrawCount, Variant};
+use crate::game::{DrawCount, GameOptions, StockPasses, Variant};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::SolveBudget;
 use crate::solver::face::{rank, suit};
 use crate::solver::search::Outcome;
-use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk, walk_with};
 use crate::test_support::normalized;
 
 #[test]
@@ -268,4 +268,161 @@ fn depth_first_pass_shares_budget_with_best_first() {
 
     let mut game = deal(Variant::Klondike(DrawCount::One), 1);
     assert!(moves.iter().all(|&mv| game.apply(mv).is_ok()) && game.is_won());
+}
+
+#[test]
+fn non_king_onto_empty_column_keeps_winnable_position_from_being_called_lost() {
+    let piles = [
+        pile(PileRef::Foundation(0), "", "AC 2C 3C 4C 5C 6C 7C 8C 9C"),
+        pile(PileRef::Foundation(1), "", "AD 2D 3D 4D 5D 6D 7D 8D 9D"),
+        pile(PileRef::Foundation(2), "", "AH 2H 3H 4H 5H 6H 7H 8H 9H"),
+        pile(PileRef::Foundation(3), "", "AS 2S 3S 4S 5S 6S 7S 8S 9S"),
+        pile(PileRef::Tableau(0), "KC JC 10C", "QC"),
+        pile(PileRef::Tableau(1), "KD JD 10D", "QD"),
+        pile(PileRef::Tableau(2), "KH JH 10H", "QH"),
+        pile(PileRef::Tableau(3), "KS JS 10S", "QS"),
+    ];
+    let any_empty = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    for draw in [DrawCount::One, DrawCount::Three] {
+        let locked = Position::from_piles_with(draw, &piles, GameOptions::DEFAULT, None).unwrap();
+        assert!(matches!(
+            search(&locked, 1_000, NO_HOOKS).outcome,
+            Outcome::Exhausted(_)
+        ));
+
+        let freed = Position::from_piles_with(draw, &piles, any_empty, None).unwrap();
+        assert!(!freed.is_dead());
+        assert!(matches!(
+            search(&freed, 1_000, NO_HOOKS).outcome,
+            Outcome::Won(_)
+        ));
+    }
+}
+
+#[test]
+fn exhausted_stock_passes_lose_position_requiring_a_redeal_while_unlimited_wins() {
+    let piles = [
+        pile(PileRef::Foundation(0), "", &run_of('C', 1)),
+        pile(PileRef::Foundation(1), "", &run_of('D', 1)),
+        pile(PileRef::Foundation(2), "", &run_of('H', 1)),
+        pile(PileRef::Waste, "", "6S 5S AS 4S 3S 2S"),
+        pile(PileRef::Tableau(0), "", "KS"),
+        pile(PileRef::Tableau(1), "", "QS"),
+        pile(PileRef::Tableau(2), "", "JS"),
+        pile(PileRef::Tableau(3), "", "10S"),
+        pile(PileRef::Tableau(4), "", "9S"),
+        pile(PileRef::Tableau(5), "", "8S"),
+        pile(PileRef::Tableau(6), "", "7S"),
+    ];
+    let one_pass = GameOptions {
+        klondike_passes: StockPasses::One,
+        ..GameOptions::DEFAULT
+    };
+    let three_passes = GameOptions {
+        klondike_passes: StockPasses::Three,
+        ..GameOptions::DEFAULT
+    };
+    for draw in [DrawCount::One, DrawCount::Three] {
+        let no_redeal = Position::from_piles_with(draw, &piles, one_pass, Some(0)).unwrap();
+        assert!(matches!(
+            search(&no_redeal, 1_000, NO_HOOKS).outcome,
+            Outcome::Exhausted(_)
+        ));
+
+        let zero_left = Position::from_piles_with(draw, &piles, three_passes, Some(0)).unwrap();
+        assert!(matches!(
+            search(&zero_left, 1_000, NO_HOOKS).outcome,
+            Outcome::Exhausted(_)
+        ));
+
+        let one_left = Position::from_piles_with(draw, &piles, three_passes, Some(1)).unwrap();
+        assert!(matches!(
+            search(&one_left, 1_000, NO_HOOKS).outcome,
+            Outcome::Won(_)
+        ));
+
+        let unlimited =
+            Position::from_piles_with(draw, &piles, GameOptions::DEFAULT, None).unwrap();
+        assert!(matches!(
+            search(&unlimited, 1_000, NO_HOOKS).outcome,
+            Outcome::Won(_)
+        ));
+    }
+}
+
+#[test]
+fn limited_passes_key_tracks_stock_split_and_recycles_left() {
+    let three = GameOptions {
+        klondike_passes: StockPasses::Three,
+        ..GameOptions::DEFAULT
+    };
+    let piles_a = [
+        pile(PileRef::Stock, "5C 4C", ""),
+        pile(PileRef::Waste, "", "3C"),
+        pile(PileRef::Tableau(0), "", "KS"),
+    ];
+    let piles_b = [
+        pile(PileRef::Stock, "5C", ""),
+        pile(PileRef::Waste, "", "3C 4C"),
+        pile(PileRef::Tableau(0), "", "KS"),
+    ];
+    let key_a2 = Position::from_piles_with(DrawCount::One, &piles_a, three, Some(2))
+        .unwrap()
+        .key();
+    let key_b2 = Position::from_piles_with(DrawCount::One, &piles_b, three, Some(2))
+        .unwrap()
+        .key();
+    let key_a1 = Position::from_piles_with(DrawCount::One, &piles_a, three, Some(1))
+        .unwrap()
+        .key();
+    assert_ne!(key_a2, key_b2);
+    assert_ne!(key_a2, key_a1);
+}
+
+#[test]
+fn direct_steps_agree_with_the_engine_for_every_klondike_option() {
+    for draw in [DrawCount::One, DrawCount::Three] {
+        for passes in [StockPasses::Unlimited, StockPasses::Three, StockPasses::One] {
+            for any_empty in [false, true] {
+                if passes == StockPasses::Unlimited && !any_empty {
+                    continue;
+                }
+                let options = GameOptions {
+                    klondike_passes: passes,
+                    klondike_any_empty: any_empty,
+                    ..GameOptions::DEFAULT
+                };
+                walk_with(Variant::Klondike(draw), options, |game, seed, history| {
+                    let recycles = game.stock_status().and_then(|s| s.recycles_left);
+                    let position =
+                        Position::from_piles_with(draw, &game.piles(), options, recycles).unwrap();
+                    let mut steps = StepBuf::new();
+                    position.direct(&mut steps);
+                    let lens = position.columns.lens();
+                    let model = steps
+                        .iter()
+                        .filter_map(|step| position.engine_move(step))
+                        .map(|mv| normalized(mv, &lens, None))
+                        .collect();
+                    let engine = game
+                        .legal_moves()
+                        .into_iter()
+                        .filter(|&mv| mv != Move::Stock)
+                        .map(|mv| normalized(mv, &lens, None))
+                        .collect();
+                    same_moves(
+                        model,
+                        engine,
+                        &format!(
+                            "{draw:?} {passes:?} any_empty={any_empty} seed {seed} after {}",
+                            history.len()
+                        ),
+                    );
+                });
+            }
+        }
+    }
 }

@@ -18,13 +18,13 @@ use play::is_safe;
 pub(in crate::solver) use position::Position;
 pub(in crate::solver) use steps::{Dest, Step};
 
-use crate::game::{GameOptions, Variant};
+use crate::game::{GameOptions, StockPasses, Variant};
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 #[cfg(test)]
 use crate::solver::search::HashSetVisited;
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf};
-use layout::Layout;
+use layout::{Layout, Word, Word192};
 
 /// Positions given to the depth-first pass before best-first starts: 5,000 solves easy deals
 /// without building the best-first heap and lowers Unknown on seeds 0-199 more than 2k or 10k.
@@ -94,7 +94,11 @@ impl Model for Position {
         visited: V,
         hooks: Hooks,
     ) -> Searched {
-        visited.search(self, prefix, Layout::of, budget, hooks)
+        if self.any_empty {
+            visited.search(self, prefix, Layout::<Word192>::of, budget, hooks)
+        } else {
+            visited.search(self, prefix, Layout::<Word>::of, budget, hooks)
+        }
     }
 }
 
@@ -103,12 +107,18 @@ impl FromStart for Position {
         let Variant::Klondike(draw) = start.variant else {
             return None;
         };
-        Self::from_piles(draw, start.piles)
+        let recycles = start.stock.and_then(|status| status.recycles_left);
+        Self::from_piles_with(draw, start.piles, start.options, recycles)
     }
 }
 
 fn covers(options: GameOptions) -> bool {
-    options.is_default()
+    GameOptions {
+        klondike_passes: StockPasses::Unlimited,
+        klondike_any_empty: false,
+        ..options
+    }
+    .is_default()
 }
 
 /// Multi-stage depth-first + packed best-first recipe for Klondike with default node budget

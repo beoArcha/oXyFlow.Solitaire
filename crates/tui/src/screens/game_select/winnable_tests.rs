@@ -1,4 +1,4 @@
-use oxysol_core::{GameOptions, ScorpionRules, Session, StockPasses, Variant, YukonRules};
+use oxysol_core::{GameOptions, ScorpionRules, Session, SuitCount, Variant, YukonRules};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::app::Screen;
@@ -124,7 +124,7 @@ fn the_switch_uses_the_same_words_in_ascii() {
 #[test]
 fn a_game_with_its_rules_changed_is_not_searched_and_the_hint_says_so() {
     let options = GameOptions {
-        klondike_passes: StockPasses::Three,
+        spider_deal_empty: true,
         ..GameOptions::DEFAULT
     };
     let storage = MemoryStorage {
@@ -138,7 +138,7 @@ fn a_game_with_its_rules_changed_is_not_searched_and_the_hint_says_so() {
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);
-    let variant = Variant::Klondike(oxysol_core::DrawCount::Three);
+    let variant = Variant::Spider(SuitCount::One);
     h.focus_game_variant(variant);
     assert!(
         h.text().contains(t("menu.winnable.options_hint").as_ref()),

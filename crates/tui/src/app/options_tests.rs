@@ -1,7 +1,7 @@
 //! The rule options of P6-06 seen from the application: a new game takes them from the settings,
 //! records them, shows them in the header, and the solver-based aids stay for the default rules.
 
-use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, Variant};
+use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -13,6 +13,13 @@ use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
+
+const UNCOVERED_SPIDER: Variant = Variant::Spider(SuitCount::One);
+
+const SPIDER_DEAL_EMPTY: GameOptions = GameOptions {
+    spider_deal_empty: true,
+    ..GameOptions::DEFAULT
+};
 
 const HARD_KLONDIKE: GameOptions = GameOptions {
     klondike_passes: StockPasses::One,
@@ -67,8 +74,10 @@ fn the_default_rules_add_nothing_to_the_header() {
 
 #[test]
 fn changed_rules_deal_without_the_winnable_search_and_without_a_check() {
-    let mut h = harness(HARD_KLONDIKE, true);
-    start_klondike(&mut h);
+    let mut h = harness(SPIDER_DEAL_EMPTY, true);
+    h.press(KeyCode::Enter);
+    h.focus_game_variant(UNCOVERED_SPIDER);
+    h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
     assert_eq!(h.solver.borrow().pending(), 0);
@@ -120,7 +129,7 @@ fn same_seed_and_a_replay_keep_the_options_the_game_was_played_with() {
 
 #[test]
 fn a_saved_game_from_an_earlier_run_resumes_with_its_options_without_a_check() {
-    let record = Session::with_options(KLONDIKE, 9, HARD_KLONDIKE).record();
+    let record = Session::with_options(UNCOVERED_SPIDER, 9, SPIDER_DEAL_EMPTY).record();
     let storage = MemoryStorage {
         game: Some(SavedGame {
             id: GameId(1),
@@ -128,13 +137,13 @@ fn a_saved_game_from_an_earlier_run_resumes_with_its_options_without_a_check() {
             elapsed_ms: 1_000,
             undo_allowed: true,
         }),
-        history: vec![HistoryRow::open(1, KLONDIKE, 9)],
+        history: vec![HistoryRow::open(1, UNCOVERED_SPIDER, 9)],
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 130, 40);
     h.app.apply(Effect::Resume);
     assert_eq!(h.app.screen(), Screen::Board);
-    assert_eq!(options_of_board(&h), Some(HARD_KLONDIKE));
+    assert_eq!(options_of_board(&h), Some(SPIDER_DEAL_EMPTY));
     assert_eq!(h.solver.borrow().pending(), 0);
     assert_eq!(h.app.board().deal(), DealCheck::Unchecked);
 }
