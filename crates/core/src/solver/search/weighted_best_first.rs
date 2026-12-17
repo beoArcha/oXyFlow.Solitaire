@@ -53,7 +53,7 @@ struct WeightedSearch<'a, M: Model, C: StateCodec<M>> {
 }
 
 impl<'a, M: Model, C: StateCodec<M>> WeightedSearch<'a, M, C> {
-    #[inline]
+    #[inline(always)]
     fn expand_step(
         &mut self,
         parent: &M,

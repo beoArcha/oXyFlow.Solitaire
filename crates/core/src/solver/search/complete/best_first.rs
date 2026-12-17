@@ -63,7 +63,7 @@ struct Search<'a, M: Model, C: StateCodec<M>, V> {
 }
 
 impl<'a, M: Model, C: StateCodec<M>, V: VisitedSet<M::Key>> Search<'a, M, C, V> {
-    #[inline]
+    #[inline(always)]
     fn expand_step(&mut self, parent: &M, id: u32, depth: u16, step: M::Step) -> Option<Searched> {
         if self.poll.stopped() {
             return Some(finish(&self.arena, Outcome::Stopped));
