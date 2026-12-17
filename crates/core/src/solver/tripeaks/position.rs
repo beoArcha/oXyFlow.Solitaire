@@ -51,6 +51,7 @@ pub(super) const COVERS: [u32; POSITIONS] = TABLE.1;
 pub(in crate::solver) struct Position {
     pub(super) ranks: [u8; POSITIONS],
     pub(super) mask: u32,
+    pub(super) wrap: RankWrap,
     stock: RankStock,
 }
 
@@ -64,7 +65,7 @@ impl Position {
     /// Reads the snapshot of a TriPeaks game under `options`. `None` when it does not look like one.
     pub(in crate::solver) fn from_piles_with(
         piles: &[PileSnapshot],
-        _options: GameOptions,
+        options: GameOptions,
     ) -> Option<Self> {
         let mut ranks = [NONE; POSITIONS];
         let mut mask = 0;
@@ -78,6 +79,7 @@ impl Position {
         Some(Self {
             ranks,
             mask,
+            wrap: RankWrap::from_bool(!options.tripeaks_no_wrap),
             stock: RankStock::from_piles(piles)?,
         })
     }
@@ -91,7 +93,7 @@ impl Position {
     }
 
     pub(super) fn can_play(&self, at: usize) -> bool {
-        self.is_free(at) && self.stock.can_play_rank(self.ranks[at], RankWrap::Wrap)
+        self.is_free(at) && self.stock.can_play_rank(self.ranks[at], self.wrap)
     }
 
     pub(super) fn can_draw(&self) -> bool {
@@ -111,7 +113,7 @@ impl Position {
         self.mask == 0
     }
 
-    /// True when remaining peak ranks form more circular rank groups than chains can start.
+    /// True when remaining peak ranks form more rank groups than chains can start.
     pub(super) fn is_dead(&self) -> bool {
         let mut rank_bits = 0u16;
         for at in 0..POSITIONS {
@@ -120,7 +122,7 @@ impl Position {
             }
         }
         let can_start_now = (0..POSITIONS).any(|at| self.can_play(at));
-        self.stock.is_dead(rank_bits, RankWrap::Wrap, can_start_now)
+        self.stock.is_dead(rank_bits, self.wrap, can_start_now)
     }
 
     pub(super) fn key(&self) -> u64 {

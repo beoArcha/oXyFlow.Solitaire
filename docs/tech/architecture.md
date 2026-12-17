@@ -303,7 +303,8 @@ Rules of the `Game` contract:
   the column heights, the stock size and the rank of the waste top; no move is safe to make at once, so
   every play and the stock turn are steps, plays first, and the space is small enough that most deals
   are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
-  stock size and the rank of the waste top, with a circular rank-group dead-position check.
+  stock size and the rank of the waste top, with a rank-group dead-position check that follows
+  `GameOptions::tripeaks_no_wrap` (P7-13).
 
   `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
   `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under

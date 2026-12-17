@@ -12,7 +12,7 @@ pub(in crate::solver) use position::Position;
 use crate::game::GameOptions;
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileRef;
-use crate::rules::{RankWrap, rank_plays_onto};
+use crate::rules::rank_plays_onto;
 use crate::solver::recipe::{FromStart, Start};
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps, waste_model};
@@ -58,7 +58,7 @@ impl Position {
         let next_plays = (0..POSITIONS)
             .filter(|&other| {
                 Position::is_free_under(next_mask, other)
-                    && rank_plays_onto(self.ranks[other], played, RankWrap::Wrap)
+                    && rank_plays_onto(self.ranks[other], played, self.wrap)
             })
             .count();
         (next_plays, uncovers, PLACES[at].0)
@@ -85,7 +85,11 @@ impl FromStart for Position {
 }
 
 fn covers(options: GameOptions) -> bool {
-    options.is_default()
+    GameOptions {
+        tripeaks_no_wrap: false,
+        ..options
+    }
+    .is_default()
 }
 
 waste_model!(u64, POSITIONS, peak);
