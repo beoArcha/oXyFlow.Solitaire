@@ -1,39 +1,12 @@
 //! One reused step buffer per search: filled, filtered or scored, sorted in place and truncated
 //! without heap allocation per expanded node.
 
+mod sort;
+
+#[cfg(test)]
+use sort::INSERTION_SORT_LIMIT;
+use sort::{insertion_sort_desc, stable_sort_desc_large};
 use std::cmp::Reverse;
-
-/// Maximum slice length sorted with in-place insertion sort before switching to the reused
-/// `O(n log n)` scratch buffer.
-const INSERTION_SORT_LIMIT: usize = 32;
-
-fn insertion_sort_desc<S: Copy>(entries: &mut [(u32, S)]) {
-    for i in 1..entries.len() {
-        let current = entries[i];
-        let mut j = i;
-        while j > 0 && entries[j - 1].0 < current.0 {
-            entries[j] = entries[j - 1];
-            j -= 1;
-        }
-        entries[j] = current;
-    }
-}
-
-#[cold]
-fn stable_sort_desc_large<S: Copy>(entries: &mut [(u32, S)], scratch: &mut Vec<(u64, S)>) {
-    scratch.clear();
-    scratch.reserve(entries.len());
-    for (index, &(score, step)) in entries.iter().enumerate() {
-        let order = u32::try_from(index).unwrap_or(u32::MAX);
-        let key = (u64::from(!score) << u32::BITS) | u64::from(order);
-        scratch.push((key, step));
-    }
-    scratch.sort_unstable_by_key(|&(key, _)| key);
-    for (dst, &(key, step)) in entries.iter_mut().zip(scratch.iter()) {
-        let score = !(u32::try_from(key >> u32::BITS).unwrap_or(0));
-        *dst = (score, step);
-    }
-}
 
 /// Reusable buffer of search steps owned by a search driver and filled by [`super::Model`].
 ///
@@ -142,7 +115,7 @@ impl<S: Copy> StepBuf<S> {
     }
 
     fn stable_sort_scored_desc(&mut self) {
-        if self.entries.len() <= INSERTION_SORT_LIMIT {
+        if self.entries.len() <= sort::INSERTION_SORT_LIMIT {
             insertion_sort_desc(&mut self.entries);
         } else {
             stable_sort_desc_large(&mut self.entries, &mut self.scratch);
