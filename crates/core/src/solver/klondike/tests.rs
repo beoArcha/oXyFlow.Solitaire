@@ -1,8 +1,9 @@
-use super::position::DECK;
+use super::position::{DECK, SUITS};
 use super::*;
 use crate::game::{DrawCount, Variant};
-use crate::pile::PileSnapshot;
+use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::SolveBudget;
+use crate::solver::face::{rank, suit};
 use crate::solver::search::Outcome;
 use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
 use crate::test_support::normalized;

@@ -3,15 +3,21 @@
 
 mod columns;
 mod foundations;
+mod play;
+mod steps;
 mod talon;
 #[cfg(test)]
 mod tests;
 
 pub(super) use columns::Columns;
 pub(super) use foundations::{Foundations, SUITS};
+pub(in crate::solver) use play::{play_down, play_up, play_waste};
+pub(in crate::solver) use steps::{
+    Dest, for_accepted_columns, pack_down, pack_talon, unpack_down, unpack_talon,
+};
 pub(super) use talon::Talon;
 
-use super::face::{Face, NONE};
+use super::face::{Face, NONE, RANKS};
 use super::search::MoveSink;
 use crate::moves::Move;
 use crate::pile::PileRef;
@@ -120,4 +126,21 @@ pub(super) fn settle_with_cells<const COLUMNS: usize, const DEPTH: usize>(
     while settle_column_step(foundations, columns, active_columns, &is_safe, sink)
         || settle_cell_step(foundations, cells, &is_safe, sink)
     {}
+}
+
+/// Sum of cards sitting above each unfinished foundation's next wanted card across active columns.
+#[inline]
+pub(super) fn buried_work<const COLUMNS: usize, const DEPTH: usize>(
+    foundations: &Foundations,
+    columns: &Columns<COLUMNS, DEPTH>,
+    active_columns: usize,
+) -> usize {
+    let heights = foundations.heights();
+    (0..SUITS)
+        .filter(|&suit| heights[suit] < RANKS)
+        .map(|suit| {
+            let wanted = u8::try_from(suit).unwrap_or(0) * RANKS + heights[suit];
+            columns.cards_above(active_columns, wanted).unwrap_or(0)
+        })
+        .sum()
 }
