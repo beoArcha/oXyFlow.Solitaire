@@ -3,7 +3,9 @@
 
 use crate::game::{DrawCount, GameRules};
 use crate::pile::PileSnapshot;
-use crate::solver::board::{Columns, Foundations, SUITS as BOARD_SUITS, Talon};
+use crate::solver::board::{
+    Columns, Foundations, SUITS as BOARD_SUITS, Talon, same_talon_parts, talon_parts,
+};
 use crate::solver::face::{self, Face, rank};
 use crate::solver::hash::PositionHash;
 
@@ -26,11 +28,12 @@ pub(in crate::solver) struct Position {
 impl Position {
     /// Reads the snapshot of a Klondike game. `None` when it does not look like one.
     pub(in crate::solver) fn from_piles(draw: DrawCount, piles: &[PileSnapshot]) -> Option<Self> {
+        let (columns, talon, foundations) = talon_parts(piles)?;
         Some(Self {
             draw: usize::from(draw.facts().draw_count),
-            columns: Columns::from_piles(piles)?,
-            talon: Talon::from_piles(piles)?,
-            foundations: Foundations::from_piles(piles)?,
+            columns,
+            talon,
+            foundations,
         })
     }
 
@@ -46,9 +49,11 @@ impl Position {
     /// Whether every pile holds the same cards as in `other`, column by column.
     pub(super) fn same(&self, other: &Self) -> bool {
         self.draw == other.draw
-            && self.foundations.heights() == other.foundations.heights()
-            && self.columns.same(&other.columns)
-            && self.talon.same(&other.talon)
+            && same_talon_parts(
+                (&self.foundations, &other.foundations),
+                (&self.columns, &other.columns),
+                (&self.talon, &other.talon),
+            )
     }
 
     pub(super) fn is_won(&self) -> bool {

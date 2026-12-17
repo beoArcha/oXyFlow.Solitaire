@@ -1,6 +1,35 @@
 use super::{Columns, Dest, Foundations, Talon, tableau, transfer};
-use crate::pile::PileRef;
+use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::MoveSink;
+
+pub(in crate::solver) fn talon_parts<
+    const COLUMNS: usize,
+    const DEPTH: usize,
+    const TALON: usize,
+>(
+    piles: &[PileSnapshot],
+) -> Option<(Columns<COLUMNS, DEPTH>, Talon<TALON>, Foundations)> {
+    Some((
+        Columns::from_piles(piles)?,
+        Talon::from_piles(piles)?,
+        Foundations::from_piles(piles)?,
+    ))
+}
+
+#[inline]
+pub(in crate::solver) fn same_talon_parts<
+    const COLUMNS: usize,
+    const DEPTH: usize,
+    const TALON: usize,
+>(
+    foundations: (&Foundations, &Foundations),
+    columns: (&Columns<COLUMNS, DEPTH>, &Columns<COLUMNS, DEPTH>),
+    talon: (&Talon<TALON>, &Talon<TALON>),
+) -> bool {
+    foundations.0.heights() == foundations.1.heights()
+        && columns.0.same(columns.1)
+        && talon.0.same(talon.1)
+}
 
 #[inline]
 pub(in crate::solver) fn play_up<const COLUMNS: usize, const DEPTH: usize>(

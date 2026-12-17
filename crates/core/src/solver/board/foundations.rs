@@ -1,6 +1,8 @@
+use super::Unplaced;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, NONE, RANKS, rank, suit};
 use crate::solver::hash::PositionHash;
+use crate::solver::packed::{Reader, Word};
 
 pub(in crate::solver) const SUITS: usize = 4;
 
@@ -85,5 +87,26 @@ impl Foundations {
     /// The heights only: where the engine keeps a foundation changes nothing.
     pub(in crate::solver) fn feed(&self, hash: &mut PositionHash) {
         hash.feed_bytes(&self.height);
+    }
+
+    #[inline]
+    pub(in crate::solver) fn read_packed<W: Word>(
+        &mut self,
+        reader: &mut Reader<W>,
+        unplaced: &mut Unplaced,
+        bits: u32,
+    ) -> Option<()> {
+        for suit in 0..SUITS {
+            let height = u8::try_from(reader.take(bits)).ok()?;
+            let first = u8::try_from(suit).ok()? * RANKS;
+            for card in first..first + height.min(RANKS) {
+                unplaced.take(card)?;
+            }
+            if height > RANKS {
+                return None;
+            }
+            self.set_height(suit, height);
+        }
+        Some(())
     }
 }
