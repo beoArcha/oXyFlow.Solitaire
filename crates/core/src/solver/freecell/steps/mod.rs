@@ -1,10 +1,13 @@
 //! The steps of a FreeCell position: every legal move, each once (onto an empty column or into a
 //! free cell only the first one, the others are interchangeable).
 
+mod collect;
+mod pack;
+
 use super::position::{COLUMN_CAPACITY, MAX_CELLS, MAX_COLUMNS, Position};
-use crate::rules::RunTarget;
 use crate::solver::face::NONE;
 use crate::solver::search::{Field, StepBuf, pack_run, unpack_run};
+use pack::{pack_other, unpack_other};
 
 /// One edge of the search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,100 +39,41 @@ const _: () = {
     assert!(TAG.bits + CELL.bits + COLUMN.bits <= u16::BITS);
 };
 
+fn index(value: usize) -> u8 {
+    u8::try_from(value).unwrap_or(u8::MAX)
+}
+
 impl Step {
-    pub(super) fn pack(self) -> Option<u16> {
+    pub(in crate::solver::freecell) fn pack(self) -> Option<u16> {
         let (tag, payload) = match self {
             Self::Run { from, to, count } => {
                 (TAG_RUN, pack_run((COLUMN, CARDS), (from, to, count))?)
             }
-            Self::ToCell { from } => (TAG_TO_CELL, COLUMN.checked(from)?),
-            Self::FromCell { cell, to } => (
-                TAG_FROM_CELL,
-                CELL.checked(cell)? | (COLUMN.checked(to)? << CELL.bits),
-            ),
-            Self::Up { from } => (TAG_UP, COLUMN.checked(from)?),
-            Self::UpCell { cell } => (TAG_UP_CELL, CELL.checked(cell)?),
+            other => pack_other(other)?,
         };
         Some(u16::from(tag) | (payload << TAG.bits))
     }
 
-    pub(super) fn unpack(mut raw: u16) -> Option<Self> {
-        let step = match TAG.take(&mut raw)? {
+    pub(in crate::solver::freecell) fn unpack(mut raw: u16) -> Option<Self> {
+        let tag = TAG.take(&mut raw)?;
+        let step = match tag {
             TAG_RUN => {
                 let (from, to, count) = unpack_run((COLUMN, CARDS), &mut raw)?;
                 Self::Run { from, to, count }
             }
-            TAG_TO_CELL => Self::ToCell {
-                from: COLUMN.take(&mut raw)?,
-            },
-            TAG_FROM_CELL => Self::FromCell {
-                cell: CELL.take(&mut raw)?,
-                to: COLUMN.take(&mut raw)?,
-            },
-            TAG_UP => Self::Up {
-                from: COLUMN.take(&mut raw)?,
-            },
-            TAG_UP_CELL => Self::UpCell {
-                cell: CELL.take(&mut raw)?,
-            },
-            _ => return None,
+            _ => unpack_other(tag, &mut raw)?,
         };
         (raw == 0).then_some(step)
     }
 }
 
-fn index(value: usize) -> u8 {
-    u8::try_from(value).unwrap_or(u8::MAX)
-}
-
 impl Position {
-    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
+    pub(in crate::solver::freecell) fn direct(&self, out: &mut StepBuf<Step>) {
         for from in (0..self.column_count).filter(|&from| !self.columns.is_empty(from)) {
             self.column_moves(from, out);
         }
         for cell in (0..self.cell_count).filter(|&cell| self.cells[cell] != NONE) {
             self.cell_moves(cell, out);
-        }
-    }
-
-    fn column_moves(&self, from: usize, out: &mut StepBuf<Step>) {
-        let Some(top) = self.top(from) else {
-            return;
-        };
-        if self.foundations.accepts(top) {
-            out.push(Step::Up { from: index(from) });
-        }
-        if self.free_cells() > 0 {
-            out.push(Step::ToCell { from: index(from) });
-        }
-        let cards = self.columns.cards(from);
-        let run = self.run_len(from);
-        let onto_card = self.capacity(RunTarget::Occupied);
-        for to in (0..self.column_count).filter(|&to| to != from) {
-            let Some(target) = self.top(to) else {
-                continue;
-            };
-            let count = (1..=run.min(onto_card))
-                .find(|&count| self.fits(target, cards[cards.len() - count]));
-            if let Some(count) = count {
-                out.push(Step::Run {
-                    from: index(from),
-                    to: index(to),
-                    count: index(count),
-                });
-            }
-        }
-        if let Some(empty) = self.first_empty_column() {
-            for count in 1..=run.min(self.capacity(RunTarget::Empty)) {
-                let bottom = cards[cards.len() - count];
-                if self.accepts(empty, bottom) {
-                    out.push(Step::Run {
-                        from: index(from),
-                        to: index(empty),
-                        count: index(count),
-                    });
-                }
-            }
         }
     }
 
