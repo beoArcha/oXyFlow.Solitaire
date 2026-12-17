@@ -1,92 +1,23 @@
-//! The steps of a Pyramid position: the stock move and every removal of a king or of a pair of
-//! available cards that sum to 13, ordered by how many cards the removal frees.
+//! Step generation and scoring for Pyramid.
 
-use super::position::{COVERS, KING_VALUE, POSITIONS, Position, Slot, TARGET};
-use crate::solver::search::{Field, StepBuf};
-
-/// One edge of the search.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::solver) enum Step {
-    /// Draw a card to the waste or recycle the waste.
-    Draw,
-    /// Remove a lone king (`second` is `None`) or a pair.
-    Remove { first: Slot, second: Option<Slot> },
-}
+use super::super::position::{COVERS, KING_VALUE, POSITIONS, Position, Slot, TARGET};
+use super::Step;
+use crate::solver::search::StepBuf;
 
 const MAX_AVAILABLE: usize = POSITIONS + 2;
-const TAG: Field = Field::below(2);
-const TAG_DRAW: u8 = 0;
-const TAG_REMOVE: u8 = 1;
-const SLOT_STOCK: u8 = 0;
-const SLOT_WASTE: u8 = 1;
-const SLOT_PYRAMID_BASE: u8 = 2;
-
-/// A slot, or for the second one 0 for none and else the slot plus 1.
-const SLOT: Field = Field::below(POSITIONS + SLOT_PYRAMID_BASE as usize + 1);
-
-const _: () = assert!(TAG.bits + 2 * SLOT.bits <= u16::BITS);
-
-fn pack_slot(slot: Slot) -> Option<u8> {
-    match slot {
-        Slot::Stock => Some(SLOT_STOCK),
-        Slot::Waste => Some(SLOT_WASTE),
-        Slot::Pyramid(at) => (usize::from(at) < POSITIONS).then_some(SLOT_PYRAMID_BASE + at),
-    }
-}
-
-fn unpack_slot(code: u8) -> Option<Slot> {
-    match code {
-        SLOT_STOCK => Some(Slot::Stock),
-        SLOT_WASTE => Some(Slot::Waste),
-        c if usize::from(c) < POSITIONS + usize::from(SLOT_PYRAMID_BASE) => {
-            Some(Slot::Pyramid(c - SLOT_PYRAMID_BASE))
-        }
-        _ => None,
-    }
-}
-
-impl Step {
-    pub(super) fn pack(self) -> Option<u16> {
-        match self {
-            Self::Draw => Some(u16::from(TAG_DRAW)),
-            Self::Remove { first, second } => {
-                let first = u16::from(pack_slot(first)?);
-                let second = match second {
-                    None => 0,
-                    Some(slot) => u16::from(pack_slot(slot)?) + 1,
-                };
-                let payload = first | (second << SLOT.bits);
-                Some(u16::from(TAG_REMOVE) | (payload << TAG.bits))
-            }
-        }
-    }
-
-    pub(super) fn unpack(mut raw: u16) -> Option<Self> {
-        let step = match TAG.take(&mut raw)? {
-            TAG_DRAW => Self::Draw,
-            TAG_REMOVE => {
-                let first = unpack_slot(SLOT.take(&mut raw)?)?;
-                let second = match SLOT.take(&mut raw)?.checked_sub(1) {
-                    None => None,
-                    Some(code) => Some(unpack_slot(code)?),
-                };
-                Self::Remove { first, second }
-            }
-            _ => return None,
-        };
-        (raw == 0).then_some(step)
-    }
-}
+const SCORE_DRAW: u32 = 100;
+const SCORE_PYRAMID_CARD: u32 = 200;
+const SCORE_UNCOVERED_CARD: u32 = 30;
 
 /// The cards that may leave the table, in the canonical order: stock top, waste top, then the
 /// uncovered pyramid cards row by row.
-pub(super) struct Available {
+pub(in crate::solver::pyramid) struct Available {
     items: [(Slot, u8); MAX_AVAILABLE],
     len: usize,
 }
 
 impl Available {
-    pub(super) fn items(&self) -> &[(Slot, u8)] {
+    pub(in crate::solver::pyramid) fn items(&self) -> &[(Slot, u8)] {
         &self.items[..self.len]
     }
 
@@ -97,7 +28,7 @@ impl Available {
 }
 
 impl Position {
-    pub(super) fn available(&self) -> Available {
+    pub(in crate::solver::pyramid) fn available(&self) -> Available {
         let mut available = Available {
             items: [(Slot::Stock, 0); MAX_AVAILABLE],
             len: 0,
@@ -119,7 +50,7 @@ impl Position {
     }
 
     /// Every legal move, each pair once in the canonical order.
-    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
+    pub(in crate::solver::pyramid) fn direct(&self, out: &mut StepBuf<Step>) {
         if self.can_draw() {
             out.push(Step::Draw);
         }
@@ -163,17 +94,18 @@ impl Position {
 
     fn score_step(&self, step: Step) -> u32 {
         match step {
-            Step::Draw => 100,
+            Step::Draw => SCORE_DRAW,
             Step::Remove { first, second } => {
                 let from_pyramid = |slot: Slot| u32::from(matches!(slot, Slot::Pyramid(_)));
                 let pyramid_cards = from_pyramid(first) + second.map_or(0, from_pyramid);
-                200 * pyramid_cards + 30 * self.uncovered_by([Some(first), second])
+                SCORE_PYRAMID_CARD * pyramid_cards
+                    + SCORE_UNCOVERED_CARD * self.uncovered_by([Some(first), second])
             }
         }
     }
 
     /// The steps worth searching, best first. Complete: nothing is dropped.
-    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+    pub(in crate::solver::pyramid) fn ordered(&self, out: &mut StepBuf<Step>) {
         out.clear();
         self.direct(out);
         out.sort_desc_by_score(|step| self.score_step(step));

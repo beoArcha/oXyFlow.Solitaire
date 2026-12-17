@@ -3,91 +3,104 @@
 //! a rank-group count proves dead positions without losing completeness.
 
 mod position;
-mod steps;
 #[cfg(test)]
 mod tests;
 
+pub(in crate::solver) use crate::solver::waste::Step;
 pub(in crate::solver) use position::Position;
 
 use crate::games::tripeaks::POSITIONS;
-use crate::moves::Move;
 use crate::pile::PileRef;
-use crate::solver::recipe::{FromStart, SolverRecipe, Start};
-use crate::solver::search::{
-    Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
+use crate::rules::{RankWrap, rank_plays_onto};
+use crate::solver::search::StepBuf;
+use crate::solver::waste::{collect_direct, order_steps, waste_model};
+use position::{COVERS, PLACES};
+
+/// Bit shifts packing `(next_plays, uncovers, row)` losslessly into a `u32` score.
+const MAX_ROW: u8 = 3;
+const UNCOVERS_SHIFT: u32 = 4;
+const NEXT_PLAYS_SHIFT: u32 = 10;
+
+const _: () = {
+    assert!((MAX_ROW as usize) < (1 << UNCOVERS_SHIFT));
+    assert!(POSITIONS < (1 << (NEXT_PLAYS_SHIFT - UNCOVERS_SHIFT)));
+    assert!(POSITIONS < (1 << (u32::BITS - NEXT_PLAYS_SHIFT)));
 };
-use crate::solver::waste::play_step;
-use position::PLACES;
-pub(in crate::solver) use steps::Step;
+
+fn pack_score(score: Option<(usize, usize, u8)>) -> u32 {
+    match score {
+        None => 0,
+        Some((next_plays, uncovers, row)) => {
+            1 + ((u32::try_from(next_plays).unwrap_or(0) << NEXT_PLAYS_SHIFT)
+                | (u32::try_from(uncovers).unwrap_or(0) << UNCOVERS_SHIFT)
+                | u32::from(row))
+        }
+    }
+}
+
+impl Position {
+    pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
+        collect_direct(self.can_draw(), POSITIONS, |at| self.can_play(at), out);
+    }
+
+    fn score(&self, at: usize) -> (usize, usize, u8) {
+        let played = self.ranks[at];
+        let next_mask = self.mask & !(1 << at);
+        let uncovers = (0..POSITIONS)
+            .filter(|&p| {
+                self.mask & (1 << p) != 0
+                    && self.mask & COVERS[p] != 0
+                    && next_mask & COVERS[p] == 0
+            })
+            .count();
+        let next_plays = (0..POSITIONS)
+            .filter(|&other| {
+                Position::is_free_under(next_mask, other)
+                    && rank_plays_onto(self.ranks[other], played, RankWrap::Wrap)
+            })
+            .count();
+        (next_plays, uncovers, PLACES[at].0)
+    }
+
+    pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
+        order_steps(
+            out,
+            |buf| self.direct(buf),
+            |at| pack_score(Some(self.score(at))),
+        );
+    }
+}
 
 fn peak(at: u8) -> PileRef {
     let (row, index) = PLACES[usize::from(at)];
     PileRef::Pyramid { row, index }
 }
 
-impl Position {
-    fn play_step(&mut self, step: Step, sink: &mut impl MoveSink) {
-        play_step(self, step, peak, Self::draw, Self::play, sink);
+waste_model!(u64, POSITIONS, peak);
+
+#[cfg(test)]
+mod step_tests {
+    use super::{MAX_ROW, PLACES, pack_score};
+    use crate::games::tripeaks::POSITIONS;
+
+    #[test]
+    fn packed_score_preserves_tuple_order_on_full_range() {
+        assert!(PLACES.iter().all(|&(row, _)| row <= MAX_ROW));
+        let mut prev = None;
+        for case in std::iter::once(None).chain((0..=POSITIONS).flat_map(|next_plays| {
+            (0..=POSITIONS).flat_map(move |uncovers| {
+                (0..=MAX_ROW).map(move |row| Some((next_plays, uncovers, row)))
+            })
+        })) {
+            let packed = pack_score(case);
+            if let Some((prev_case, prev_packed)) = prev {
+                assert!(prev_case < case);
+                assert!(
+                    prev_packed < packed,
+                    "{prev_case:?} ({prev_packed}) vs {case:?} ({packed})"
+                );
+            }
+            prev = Some((case, packed));
+        }
     }
-
-    #[cfg(test)]
-    fn engine_move(&self, step: Step) -> Option<Move> {
-        let mut moves = Vec::new();
-        self.clone().play_step(step, &mut moves);
-        moves.pop()
-    }
-}
-
-impl Model for Position {
-    type Step = Step;
-    type Key = u64;
-
-    fn is_won(&self) -> bool {
-        Position::is_won(self)
-    }
-
-    fn key(&self) -> u64 {
-        Position::key(self)
-    }
-
-    fn steps(&self, out: &mut StepBuf<Step>) {
-        self.ordered(out);
-    }
-
-    fn apply(&mut self, step: Step) {
-        self.play_step(step, &mut NoMoves);
-    }
-
-    fn replay(&mut self, step: Step, moves: &mut Vec<Move>) {
-        self.play_step(step, moves);
-    }
-
-    fn pack_step(step: Step) -> Option<u16> {
-        step.pack_with(POSITIONS)
-    }
-
-    fn unpack_step(raw: u16) -> Option<Step> {
-        Step::unpack_with(POSITIONS, raw)
-    }
-
-    fn settle(&mut self, _moves: &mut Vec<Move>) {}
-
-    fn is_dead(&self) -> bool {
-        Position::is_dead(self)
-    }
-
-    fn search_depth_first(&self, prefix: &[Move], budget: u64, hooks: Hooks) -> Searched {
-        run_depth_first_table(self, prefix, budget, hooks)
-    }
-}
-
-impl FromStart for Position {
-    fn from_start(start: &Start<'_>) -> Option<Self> {
-        Self::from_piles(start.piles)
-    }
-}
-
-/// Depth-first recipe for TriPeaks with default node budget `budget`.
-pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
 }

@@ -1,6 +1,6 @@
 use super::*;
 use crate::game::{Game, PyramidRules, Variant};
-use crate::pile::PileSnapshot;
+use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk};
 
