@@ -54,3 +54,25 @@ Goal: clean-up, small fixes and better tests after the stable 0.9 release. The p
   The solver keeps its own compact code per game (the 32 MiB of T-70); this card changes the game engine only.
 - **Acceptance:** the table covers every variant; the moved family passes its tests unchanged, with the same deals and the
   same legal moves on seeds 0-199; the proposal gives the measured gain of step 3.
+
+### O-195 — Idea: the Monte Carlo family, with its solver (DRAFT)
+
+- **Owner:** Medium
+- **Priority:** P4. An idea of the owner, 2026-12-17; DRAFT until the owner confirms the rules and the variants, as T-98 did
+  for Canfield and La Belle Lucie.
+- **Depends on:** O-194 (the parts and the pair rule are built there or here, whichever comes first), O-137
+- **Files:** as in `docs/tech/game-rules.md`, section 7, for a new family `monte_carlo`, with its solver in
+  `crates/core/src/solver/monte_carlo/**` (new), `crates/core/src/games/parts/**`, tests
+- **Idea:** a game of pairs, related to Pyramid. 25 cards lie in a grid of 5 × 5; two cards of the same rank that touch,
+  across or diagonally, are taken off together; then the cards close the gaps in reading order and the stock fills the grid
+  again. The game is won when the whole pack is paired off.
+- **Variants to check:** names and rules from memory, to be confirmed against public, dated sources (as `Foster's Complete
+  Hoyle` for Canfield) before the card leaves DRAFT: Monte Carlo Thirteens (pairs that add up to 13, as in Pyramid),
+  Weddings, Simple Carlo, Nestor (pairs of the same rank in columns).
+- **Shared part:** one pair rule passed in (same rank, or a sum of 13) serves Monte Carlo, its variants and Pyramid (O-194).
+- **Solver:** the family gets its solver on the shared engine in the same card or a card of its own: a model with its
+  compact code, its steps and its dead test, so the winnable deals, the hints and the winnable check cover it from the
+  start. The luck of the deal is large, so the share of winnable deals per variant is measured on seeds 0-199 and shown
+  in the PR.
+- **Acceptance:** as for every new family (engine tests per rule and option, golden deal and playout, every offered locale
+  at 100 × 30, pictures of the board), plus the solver table of seeds 0-199 per variant within T-100.
