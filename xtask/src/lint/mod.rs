@@ -1,9 +1,11 @@
 //! Source lint runner. Rule modules return findings; this module collects the sources, applies
 //! `lint-exceptions.toml` and prints the result.
 
+pub mod ccn;
 pub mod comments;
 pub mod conflict_markers;
 pub mod decision_ids;
+pub mod duplication;
 pub mod err_arms;
 pub mod err_types;
 pub mod loc;
@@ -43,6 +45,7 @@ pub struct SourceFile {
 struct Exception {
     rule: String,
     path: String,
+    function: Option<String>,
 }
 
 pub fn run(root: &Path) -> Result<(), XtaskError> {
@@ -63,6 +66,7 @@ pub fn run(root: &Path) -> Result<(), XtaskError> {
         findings.extend(loc::check(file));
         if let Some(ast) = syntax {
             findings.extend(nesting::check_syntax(file, ast));
+            findings.extend(ccn::check_syntax(file, ast));
         }
         findings.extend(comments::check_syntax(file, syntax.as_ref()));
         if let Some(ast) = syntax {
@@ -71,6 +75,7 @@ pub fn run(root: &Path) -> Result<(), XtaskError> {
             findings.extend(wildcard_arms::check_syntax(file, ast, &enums));
         }
     }
+    findings.extend(duplication::check_syntax(&sources));
     findings.extend(text_rule_findings(root)?);
     findings.retain(|finding| !is_excepted(finding, &exceptions));
     for finding in &findings {
@@ -146,7 +151,11 @@ fn load_exceptions(root: &Path) -> Result<(Vec<Exception>, Vec<Finding>), XtaskE
         };
         let reason = field("reason").filter(|reason| !reason.trim().is_empty());
         match (field("rule"), field("path"), reason) {
-            (Some(rule), Some(path), Some(_)) => exceptions.push(Exception { rule, path }),
+            (Some(rule), Some(path), Some(_)) => exceptions.push(Exception {
+                rule,
+                path,
+                function: field("function").filter(|name| !name.trim().is_empty()),
+            }),
             (Some(_), Some(_), None) => {
                 findings.push(exception_finding(index, "has no reason"));
             }
@@ -168,9 +177,26 @@ fn exception_finding(index: usize, problem: &str) -> Finding {
 
 fn is_excepted(finding: &Finding, exceptions: &[Exception]) -> bool {
     let path = display_path(&finding.file);
-    exceptions
-        .iter()
-        .any(|exception| exception.rule == finding.rule && exception.path == path)
+    exceptions.iter().any(|exception| {
+        if exception.rule != finding.rule || exception.path != path {
+            return false;
+        }
+        match &exception.function {
+            None => true,
+            Some(function) => {
+                finding.rule == "ccn"
+                    && finding
+                        .message
+                        .starts_with(&format!("function `{function}` "))
+            }
+        }
+    })
+}
+
+/// Whether `path` is in the solver module that enforces the T-101 limits as errors.
+pub(crate) fn is_solver_path(path: &Path) -> bool {
+    let path = display_path(path);
+    path == "crates/core/src/solver" || path.starts_with("crates/core/src/solver/")
 }
 
 fn collect_sources(root: &Path) -> Result<Vec<SourceFile>, XtaskError> {
