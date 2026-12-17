@@ -18,7 +18,7 @@ pub(super) use beam::BeamConfig;
 pub(super) use beam::search as beam_search;
 pub(in crate::solver) use complete::{
     BestFirstVisited, Exhausted, HashSetVisited, run, run_best_first_table, run_depth_first_table,
-    run_depth_first_then_stored, run_probe_then_best_first, run_pruned,
+    run_probe_then_best_first, run_pruned,
 };
 #[cfg(test)]
 pub(super) use complete::{run_best_first_whole, run_stored};

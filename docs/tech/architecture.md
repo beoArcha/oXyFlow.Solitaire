@@ -376,10 +376,11 @@ Rules of the `Game` contract:
   second per deal in a release build.
 
   `solver/board/` holds the parts a table is made of: `Foundations`, `Columns<COLUMNS, DEPTH>` with
-  their face-down counts, `Talon<CARDS>` (drawn once, one card at a time) and `settle_foundations`,
-  the one loop of safe automatic moves. It names no game. A model composes the parts and passes its
-  own `is_safe` to the loop, because when a card may stay home for good depends on the rules; no
-  game's test may serve another. The Yukon family is built on it (P8-60).
+  their face-down counts, `Talon<CARDS>` (drawn once or with cycling redeals), `settle_foundations`
+  (covering both draw-1 waste settling and draw-3 column-only settling) and `settle_with_cells`. It
+  names no game. A model composes the parts and passes its own `is_safe` to the loop, because when
+  a card may stay home for good depends on the rules; no game's test may serve another. Yukon,
+  Spider, FreeCell and Klondike are built on it (P8-60, O-137).
 
   Every model is held to one contract by `solver/tests/` (P8-60), with one list of models in
   `models.rs`. `contract.rs` plays the steps of `steps` and `ranked_steps` and the moves of `settle`
