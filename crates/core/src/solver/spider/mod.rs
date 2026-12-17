@@ -20,16 +20,12 @@ pub(in crate::solver) use position::Position;
 
 use crate::game::SuitCount;
 use crate::moves::Move;
-use crate::pile::PileRef;
+use crate::solver::board::{tableau, transfer};
 use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start};
 use crate::solver::search::{Hooks, Model, MoveSink, NoMoves, PrunedSearched, StepBuf, Strategy};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
 pub(in crate::solver) use steps::Step;
-
-fn tableau(column: usize) -> PileRef {
-    PileRef::Tableau(u8::try_from(column).unwrap_or(u8::MAX))
-}
 
 impl Position {
     fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
@@ -40,10 +36,12 @@ impl Position {
             }
             Step::Run { from, to, count } => {
                 let (from, to, count) = (usize::from(from), usize::from(to), usize::from(count));
-                sink.emit(|| Move::Transfer {
-                    from: tableau(from),
-                    to: tableau(to),
-                    count: u8::try_from(count).unwrap_or(u8::MAX),
+                sink.emit(|| {
+                    transfer(
+                        tableau(from),
+                        tableau(to),
+                        u8::try_from(count).unwrap_or(u8::MAX),
+                    )
                 });
                 self.move_run(from, to, count);
             }
