@@ -5,10 +5,10 @@
 
 use super::poll::Poll;
 use super::step_buf::StepBuf;
-use super::store::{NodeArena, OpenHeap, StateCodec, Whole};
-use super::{Hooks, Model, PrunedOutcome, PrunedSearched, solution};
+use super::store::{NodeArena, OpenHeap, StateCodec, Whole, WinCheck};
+use super::{Hooks, Model, PrunedOutcome, PrunedSearched};
 use crate::moves::Move;
-use crate::solver::hash::seen_with_budget;
+use crate::solver::hash::{Seen, seen_with_budget};
 
 /// How much one level of depth weighs against the model's estimate, and how many steps of a
 /// position are tried.
@@ -39,11 +39,65 @@ pub(in crate::solver) fn search<M: Model, C: StateCodec<M>>(
     }
 }
 
+struct WeightedSearch<'a, M: Model, C: StateCodec<M>> {
+    root: &'a M,
+    prefix: &'a [Move],
+    used: u64,
+    limit: u64,
+    config: WeightedConfig,
+    hooks: Hooks<'a>,
+    seen: Seen<M::Key>,
+    arena: NodeArena<'a, M, C>,
+    open: OpenHeap,
+    poll: Poll<'a>,
+}
+
+impl<'a, M: Model, C: StateCodec<M>> WeightedSearch<'a, M, C> {
+    #[inline]
+    fn expand_step(
+        &mut self,
+        parent: &M,
+        id: u32,
+        parent_depth: u16,
+        step: M::Step,
+    ) -> Option<PrunedSearched> {
+        if self.poll.stopped() {
+            return Some(end(PrunedOutcome::Stopped, self.used));
+        }
+        let mut child = parent.clone();
+        child.apply(step);
+        if child.is_dead() || !self.seen.insert(child.key()) {
+            return None;
+        }
+        if self.used >= self.limit {
+            return Some(end(PrunedOutcome::OutOfBudget, self.used));
+        }
+        self.used += 1;
+        match self
+            .arena
+            .check_win(self.root, self.prefix, id, step, &child, self.hooks)
+        {
+            WinCheck::Won(moves) => return Some(end(PrunedOutcome::Won(moves), self.used)),
+            WinCheck::PathFailed => return Some(end(PrunedOutcome::OutOfBudget, self.used)),
+            WinCheck::Continue => {}
+        }
+        let Some((child_id, child_depth)) = self.arena.push_child(&child, id, step, parent_depth)
+        else {
+            return Some(end(PrunedOutcome::OutOfBudget, self.used));
+        };
+        let priority = u32::from(child_depth)
+            .saturating_mul(self.config.g_weight)
+            .saturating_add(child.score());
+        self.open.push(priority, child_id);
+        None
+    }
+}
+
 fn search_stored<M: Model, C: StateCodec<M>>(
     root: &M,
     prefix: &[Move],
     codec: &C,
-    mut used: u64,
+    used: u64,
     limit: u64,
     config: WeightedConfig,
     hooks: Hooks,
@@ -57,44 +111,29 @@ fn search_stored<M: Model, C: StateCodec<M>>(
         return end(PrunedOutcome::OutOfBudget, used);
     };
     open.push(root.score(), root_id);
+    let mut state = WeightedSearch {
+        root,
+        prefix,
+        used,
+        limit,
+        config,
+        hooks,
+        seen,
+        arena,
+        open,
+        poll: Poll::new(hooks.stop),
+    };
     let mut candidates = StepBuf::new();
-    let mut poll = Poll::new(hooks.stop);
-    while let Some(id) = open.pop() {
-        let Some((parent, parent_depth)) = arena.restore(id) else {
-            return end(PrunedOutcome::OutOfBudget, used);
+    while let Some(id) = state.open.pop() {
+        let Some((parent, parent_depth)) = state.arena.restore(id) else {
+            return end(PrunedOutcome::OutOfBudget, state.used);
         };
         parent.ranked_steps(config.children, &mut candidates);
         for step in candidates.iter() {
-            if poll.stopped() {
-                return end(PrunedOutcome::Stopped, used);
+            if let Some(done) = state.expand_step(&parent, id, parent_depth, step) {
+                return done;
             }
-            let mut child = parent.clone();
-            child.apply(step);
-            if child.is_dead() || !seen.insert(child.key()) {
-                continue;
-            }
-            if used >= limit {
-                return end(PrunedOutcome::OutOfBudget, used);
-            }
-            used += 1;
-            if child.is_won() || child.may_finish() {
-                let Some(mut path) = arena.path(id) else {
-                    return end(PrunedOutcome::OutOfBudget, used);
-                };
-                path.push(step);
-                if let Some(moves) = solution(root, prefix, &path, &child, hooks) {
-                    return end(PrunedOutcome::Won(moves), used);
-                }
-            }
-            let Some((child_id, child_depth)) = arena.push_child(&child, id, step, parent_depth)
-            else {
-                return end(PrunedOutcome::OutOfBudget, used);
-            };
-            let priority = u32::from(child_depth)
-                .saturating_mul(config.g_weight)
-                .saturating_add(child.score());
-            open.push(priority, child_id);
         }
     }
-    end(PrunedOutcome::OutOfBudget, used)
+    end(PrunedOutcome::OutOfBudget, state.used)
 }

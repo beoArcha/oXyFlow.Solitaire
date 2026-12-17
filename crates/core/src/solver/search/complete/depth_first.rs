@@ -1,10 +1,11 @@
 //! Depth-first search with a visited set: children in the order of [`Model::steps`], one clone per
 //! child, memory proportional to the depth plus the visited keys.
 
-use super::poll::Poll;
-use super::step_buf::StepBuf;
-use super::visited::{VisitedKey, VisitedSet, VisitedTable};
-use super::{Hooks, Model, Outcome, Searched, exhausted, solution};
+use super::super::poll::Poll;
+use super::super::step_buf::StepBuf;
+use super::super::visited::{VisitedKey, VisitedSet, VisitedTable};
+use super::super::{Hooks, Model, Outcome, Searched, solution};
+use super::exhausted;
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 
