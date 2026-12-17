@@ -1,9 +1,11 @@
 //! Open-addressed visited table with linear probing at load at most 0.7, sized once from the
-//! search budget. Keys pass through [`hash::mix`] before Lemire's FastRange so exact integer keys
-//! spread across all slots.
+//! search budget. Keys pass through [`crate::solver::hash::mix`] before Lemire's FastRange so exact
+//! integer keys spread across all slots.
 
-use crate::solver::hash::{self, Seen};
-use std::hash::Hash;
+mod keys;
+
+pub(in crate::solver) use keys::VisitedKey;
+pub(in crate::solver::search) use keys::VisitedSet;
 
 /// Maximum load factor numerator (0.7 = 7 / 10).
 const LOAD_NUMERATOR: u64 = 7;
@@ -11,63 +13,6 @@ const LOAD_NUMERATOR: u64 = 7;
 const LOAD_DENOMINATOR: u64 = 10;
 /// Minimum slot count so even a zero-budget search has room for root and its first probe.
 const MIN_SLOTS: usize = 4;
-
-/// A visited-set key that can live directly in [`VisitedTable`].
-pub(in crate::solver) trait VisitedKey: Copy + Eq {
-    /// Sentinel stored in unoccupied slots; tracked out-of-band so the zero key stays lossless.
-    const EMPTY: Self;
-
-    /// Mixed 64-bit hash whose upper bits are uniformly distributed for FastRange indexing.
-    fn hash_u64(self) -> u64;
-}
-
-impl VisitedKey for u32 {
-    const EMPTY: Self = 0;
-
-    #[inline]
-    fn hash_u64(self) -> u64 {
-        hash::mix(u64::from(self))
-    }
-}
-
-impl VisitedKey for u64 {
-    const EMPTY: Self = 0;
-
-    #[inline]
-    fn hash_u64(self) -> u64 {
-        hash::mix(self)
-    }
-}
-
-impl VisitedKey for u128 {
-    const EMPTY: Self = 0;
-
-    #[inline]
-    fn hash_u64(self) -> u64 {
-        let low = self as u64;
-        let high = (self >> u64::BITS) as u64;
-        hash::mix(low ^ high)
-    }
-}
-
-/// Common insert interface shared by [`Seen`] and [`VisitedTable`] inside the complete searches.
-pub(super) trait VisitedSet<K> {
-    fn insert(&mut self, key: K) -> bool;
-}
-
-impl<K: Eq + Hash> VisitedSet<K> for Seen<K> {
-    #[inline]
-    fn insert(&mut self, key: K) -> bool {
-        Seen::insert(self, key)
-    }
-}
-
-impl<K: VisitedKey> VisitedSet<K> for VisitedTable<K> {
-    #[inline]
-    fn insert(&mut self, key: K) -> bool {
-        VisitedTable::insert(self, key)
-    }
-}
 
 /// Slot count for `budget` generated nodes (plus the boundary check) at load at most 0.7.
 pub(in crate::solver) fn slots_for_budget(budget: u64) -> usize {
@@ -203,5 +148,8 @@ impl<K: VisitedKey> VisitedTable<K> {
 }
 
 #[cfg(test)]
-#[path = "visited_tests.rs"]
+use std::hash::Hash;
+
+#[cfg(test)]
+#[path = "../visited_tests.rs"]
 mod tests;

@@ -3,15 +3,16 @@
 
 mod best_first;
 mod depth_first;
+mod visited;
 
 pub(in crate::solver) use depth_first::search_with_table as run_depth_first_table;
+pub(super) use visited::search_best_first_default;
+pub(in crate::solver) use visited::{BestFirstVisited, HashSetVisited, TableVisited};
+#[cfg(test)]
+pub(in crate::solver) use visited::{run_best_first_whole, run_stored};
 
-use super::store::{StateCodec, Whole};
 use super::visited::VisitedKey;
-use super::{
-    Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, poll, solution, step_buf, store,
-    visited,
-};
+use super::{Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, solution};
 use crate::moves::Move;
 
 /// Proof token constructible only inside `search::complete`, so pruned drivers and plans cannot
@@ -56,65 +57,6 @@ pub(super) fn search_depth_first_default<M: Model>(
     depth_first::search(root, prefix, budget, hooks)
 }
 
-/// Visited-set backing chosen by a recipe for best-first search, letting each model supply only
-/// its state codec without hardcoding `HashSet` or [`visited::VisitedTable`].
-pub(in crate::solver) trait BestFirstVisited<M: Model> {
-    fn search<C: StateCodec<M>>(
-        self,
-        root: &M,
-        prefix: &[Move],
-        codec_for: impl FnOnce(&M) -> Option<C>,
-        budget: u64,
-        hooks: Hooks,
-    ) -> Searched;
-}
-
-/// Reserved `HashSet` visited set for moderate-budget best-first searches.
-pub(in crate::solver) struct HashSetVisited;
-
-/// Flat open-addressed [`visited::VisitedTable`] for high-budget best-first searches.
-pub(in crate::solver) struct TableVisited;
-
-impl<M: Model> BestFirstVisited<M> for HashSetVisited {
-    fn search<C: StateCodec<M>>(
-        self,
-        root: &M,
-        prefix: &[Move],
-        codec_for: impl FnOnce(&M) -> Option<C>,
-        budget: u64,
-        hooks: Hooks,
-    ) -> Searched {
-        run_stored_settled(root, prefix, codec_for, budget, hooks)
-    }
-}
-
-impl<M: Model> BestFirstVisited<M> for TableVisited
-where
-    M::Key: VisitedKey,
-{
-    fn search<C: StateCodec<M>>(
-        self,
-        root: &M,
-        prefix: &[Move],
-        codec_for: impl FnOnce(&M) -> Option<C>,
-        budget: u64,
-        hooks: Hooks,
-    ) -> Searched {
-        run_stored_table_settled(root, prefix, codec_for, budget, hooks)
-    }
-}
-
-/// Default best-first driver for [`Model::search_best_first`]; the root is settled and alive.
-pub(super) fn search_best_first_default<M: Model, V: BestFirstVisited<M>>(
-    root: &M,
-    prefix: &[Move],
-    budget: u64,
-    visited: V,
-    hooks: Hooks,
-) -> Searched {
-    visited.search(root, prefix, |_| Option::<Whole>::None, budget, hooks)
-}
-
 /// Searches from `start` with at most `budget` positions generated (the first one included).
 pub(in crate::solver) fn run<M: Model>(
     strategy: Strategy,
@@ -132,7 +74,7 @@ pub(in crate::solver) fn run<M: Model>(
     }
 }
 
-/// Best-first search backed by [`visited::VisitedTable`], entering through the shared root gate.
+/// Best-first search backed by [`super::visited::VisitedTable`], entering through the shared root gate.
 pub(in crate::solver) fn run_best_first_table<M>(start: &M, budget: u64, hooks: Hooks) -> Searched
 where
     M: Model,
@@ -191,69 +133,4 @@ pub(in crate::solver) fn run_pruned<M: Model>(
         };
     }
     plan(&root, &prefix, budget, hooks).into_searched()
-}
-
-/// The best-first search keeping whole positions, for tests that compare a packed store against
-/// the unpacked baseline.
-#[cfg(test)]
-pub(in crate::solver) fn run_best_first_whole<M: Model>(
-    start: &M,
-    budget: u64,
-    hooks: Hooks,
-) -> Searched {
-    let (root, prefix) = match settled(start, hooks) {
-        Ok(settled) => settled,
-        Err(done) => return done,
-    };
-    best_first::search(&root, &prefix, &Whole, budget, hooks)
-}
-
-/// The best-first search with its positions in the store `store_for` makes for the settled root.
-/// A root it has no store for is searched with whole positions: more memory, the same answer.
-#[cfg(test)]
-pub(in crate::solver) fn run_stored<M: Model, C: StateCodec<M>>(
-    start: &M,
-    codec_for: impl FnOnce(&M) -> Option<C>,
-    budget: u64,
-    hooks: Hooks,
-) -> Searched {
-    let (root, prefix) = match settled(start, hooks) {
-        Ok(settled) => settled,
-        Err(done) => return done,
-    };
-    run_stored_settled(&root, &prefix, codec_for, budget, hooks)
-}
-
-/// Runs best-first with `codec_for(root)` (or whole positions); the root is settled and alive.
-pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
-    root: &M,
-    prefix: &[Move],
-    codec_for: impl FnOnce(&M) -> Option<C>,
-    budget: u64,
-    hooks: Hooks,
-) -> Searched {
-    match codec_for(root) {
-        Some(codec) => best_first::search(root, prefix, &codec, budget, hooks),
-        None => best_first::search(root, prefix, &Whole, budget, hooks),
-    }
-}
-
-/// Runs best-first with an open-addressed [`visited::VisitedTable`] and `codec_for(root)` (or
-/// whole positions); the root is settled and alive.
-pub(in crate::solver) fn run_stored_table_settled<M, C>(
-    root: &M,
-    prefix: &[Move],
-    codec_for: impl FnOnce(&M) -> Option<C>,
-    budget: u64,
-    hooks: Hooks,
-) -> Searched
-where
-    M: Model,
-    M::Key: VisitedKey,
-    C: StateCodec<M>,
-{
-    match codec_for(root) {
-        Some(codec) => best_first::search_with_table(root, prefix, &codec, budget, hooks),
-        None => best_first::search_with_table(root, prefix, &Whole, budget, hooks),
-    }
 }
