@@ -258,7 +258,10 @@ mod tests {
         solver.submit(query);
         solver.cancel(Lane::Deals);
         assert!(solver.poll().is_empty());
+    }
 
+    #[test]
+    fn prove_answers_unknown_for_uncovered_options() {
         let uncovered = Query::deal_with(
             2,
             Variant::Klondike(DrawCount::One),

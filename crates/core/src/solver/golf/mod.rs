@@ -15,6 +15,7 @@ use crate::game::GameOptions;
 use crate::games::golf::COLUMNS;
 use crate::pile::PileRef;
 use crate::rules::{RankWrap, rank_plays_onto};
+use crate::solver::recipe::{FromStart, Start};
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps, waste_model};
 
@@ -66,6 +67,12 @@ impl Position {
             |buf| self.direct(buf),
             |c| pack_score(Some(self.score(c))),
         );
+    }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        Self::from_piles_with(start.piles, start.options)
     }
 }
 

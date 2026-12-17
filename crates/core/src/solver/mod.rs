@@ -189,6 +189,13 @@ pub(in crate::solver) fn report_from_with(
         nodes: 0,
         stopped: false,
     };
+    if !variant
+        .rules()
+        .solver()
+        .is_some_and(|recipe| recipe.covers(options))
+    {
+        return at_once(Verdict::Unknown);
+    }
     let Some(game) = replayed_with(variant, seed, options, played) else {
         return at_once(Verdict::Unknown);
     };

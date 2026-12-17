@@ -149,12 +149,6 @@ macro_rules! waste_model {
             }
         }
 
-        impl $crate::solver::recipe::FromStart for Position {
-            fn from_start(start: &$crate::solver::recipe::Start<'_>) -> Option<Self> {
-                Self::from_piles(start.piles)
-            }
-        }
-
         /// Depth-first recipe with default node budget `budget`.
         pub(crate) const fn recipe(budget: u64) -> $crate::solver::recipe::SolverRecipe {
             $crate::solver::recipe::SolverRecipe::complete::<Position>(

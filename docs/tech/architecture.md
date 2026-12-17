@@ -333,8 +333,8 @@ Rules of the `Game` contract:
   that never answers `true` gives the verdict and node count of `solve_from`.
 
   Pure and deterministic: the same input gives the same verdict, moves and node count. `played` and
-  then the `Winnable` moves are replayed on a fresh `deal` and must end in `is_won()`, otherwise the
-  answer is `Unknown`.
+  then the `Winnable` moves are replayed on a fresh `deal_with` and must end in `is_won()`,
+  otherwise the answer is `Unknown`.
   `Unwinnable` only when the search space was exhausted within the budget (no pruning drops a line a
   win could need) or the root itself fails a sound `Model::is_dead`; otherwise `Unknown`. Every
   search enters through one shared `settled` root gate in `search::complete` (safe auto-moves,
@@ -1043,14 +1043,14 @@ pub struct NullClipboard;                                // every copy fails wit
   the board ("Seed N copied", or "Could not copy the seed"; the seed is always visible as text). The statistics summary has one group per variant and mode with a finished game
   and leaves the history list at least 4 rows at the minimum size (`MIN_LIST_ROWS`).
 - **Winnable deals (P3-20):** `solver.rs` holds the service the TUI asks: `Proof { Winnable, Unwinnable, Unknown }`,
-  `Query { id, variant, seed, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
+  `Query { id, variant, seed, options: GameOptions, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
   in play otherwise, O-115), `Answer { id, proof }`, `enum Lane { Deals, Position }` and
   `trait Solver { submit, cancel(lane), poll }`. A query belongs to the lane `Query::lane` names: a position in play has its
   own, so it never waits behind a batch of deals. `submit` queues a query and never blocks, `poll` returns the answers that
   arrived, oldest first within a lane, `cancel(lane)` drops the queries of that lane not yet started and leaves the other
   lane alone (an answer in flight is ignored by the application). The binary wires `oxysol::solver::ThreadSolver`: one
   worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
-  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from` with `SolveBudget::default_for(variant)`, both
+  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from_with` with `SolveBudget::default_for(variant)`, both
   lowered below the UI thread; at most two searches run at the same time, one per lane, and the memory of one search stays
   what T-60 says. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and

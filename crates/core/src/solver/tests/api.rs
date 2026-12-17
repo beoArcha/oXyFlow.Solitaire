@@ -6,8 +6,9 @@ use crate::game::{
     SuitCount, Variant, YukonRules, deal,
 };
 use crate::solver::{
-    SolveBudget, Verdict, default_budget, has_model, replays_to_win, solve, solve_from_with,
-    solve_report, solve_report_with, solve_stoppable, solve_stoppable_with, solve_with,
+    SolveBudget, Verdict, default_budget, has_model, replays_to_win, replays_to_win_with, solve,
+    solve_from_with, solve_report, solve_report_with, solve_stoppable, solve_stoppable_with,
+    solve_with,
 };
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
@@ -412,5 +413,55 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
         assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
         assert_eq!(report.nodes, 0, "{variant:?}");
         assert!(!report.stopped, "{variant:?}");
+        assert_eq!(
+            solve_with(variant, 0, options, budget(variant)),
+            Verdict::Unknown,
+            "{variant:?}"
+        );
     }
+
+    let Verdict::Winnable { moves } = solve(KLONDIKE_1, 71, budget(KLONDIKE_1)) else {
+        panic!("Klondike seed 71 should be winnable under default options");
+    };
+    let uncovered_klondike = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    assert!(replays_to_win_with(
+        KLONDIKE_1,
+        71,
+        uncovered_klondike,
+        &moves
+    ));
+    assert_eq!(
+        solve_from_with(
+            KLONDIKE_1,
+            71,
+            uncovered_klondike,
+            &moves[..1],
+            budget(KLONDIKE_1)
+        ),
+        Verdict::Unknown
+    );
+    assert_eq!(
+        solve_from_with(
+            KLONDIKE_1,
+            71,
+            uncovered_klondike,
+            &moves,
+            budget(KLONDIKE_1)
+        ),
+        Verdict::Unknown
+    );
+    let stopped_report = solve_stoppable_with(
+        KLONDIKE_1,
+        71,
+        uncovered_klondike,
+        &moves[..1],
+        budget(KLONDIKE_1),
+        &|| false,
+    );
+    assert_eq!(stopped_report.verdict, Verdict::Unknown);
+    assert_eq!(stopped_report.nodes, 0);
+    assert!(!stopped_report.stopped);
 }
