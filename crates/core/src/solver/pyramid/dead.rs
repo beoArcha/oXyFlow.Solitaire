@@ -51,31 +51,40 @@ impl Position {
         if self.mask == 0 || !is_closed_upwards(self.mask) {
             return false;
         }
-        let mut talon_has = 0u16;
-        for value in self.talon_values() {
-            talon_has |= 1u16 << value;
-        }
-        let mut pyramid_mask = [0u32; VALUE_SLOTS];
-        let mut remaining = self.mask;
-        while remaining != 0 {
-            let at = remaining.trailing_zeros() as usize;
-            remaining &= remaining - 1;
-            pyramid_mask[usize::from(self.values[at])] |= 1 << at;
-        }
+        let talon_has = self.talon_value_bits();
+        let pyramid_mask = self.pyramid_value_masks();
         let mut remaining = self.mask;
         while remaining != 0 {
             let at = remaining.trailing_zeros() as usize;
             remaining &= remaining - 1;
             let value = self.values[at];
             if value < TARGET {
-                let partner = TARGET - value;
-                if talon_has & (1u16 << partner) == 0
-                    && (pyramid_mask[usize::from(partner)] & !BLOCKED[at]) == 0
-                {
+                let partner = usize::from(TARGET - value);
+                let has_talon = talon_has & (1u16 << partner) != 0;
+                if !has_talon && (pyramid_mask[partner] & !BLOCKED[at]) == 0 {
                     return true;
                 }
             }
         }
         false
+    }
+
+    fn talon_value_bits(&self) -> u16 {
+        let mut bits = 0u16;
+        for value in self.talon_values() {
+            bits |= 1u16 << value;
+        }
+        bits
+    }
+
+    fn pyramid_value_masks(&self) -> [u32; VALUE_SLOTS] {
+        let mut masks = [0u32; VALUE_SLOTS];
+        let mut remaining = self.mask;
+        while remaining != 0 {
+            let at = remaining.trailing_zeros() as usize;
+            remaining &= remaining - 1;
+            masks[usize::from(self.values[at])] |= 1 << at;
+        }
+        masks
     }
 }

@@ -1,0 +1,62 @@
+use super::{Columns, Dest, Foundations, Talon, tableau, transfer};
+use crate::pile::PileRef;
+use crate::solver::search::MoveSink;
+
+#[inline]
+pub(in crate::solver) fn play_up<const COLUMNS: usize, const DEPTH: usize>(
+    columns: &mut Columns<COLUMNS, DEPTH>,
+    foundations: &mut Foundations,
+    from: usize,
+    sink: &mut impl MoveSink,
+) {
+    if let Some(card) = columns.top(from) {
+        sink.emit(|| transfer(tableau(from), foundations.pile_for(card), 1));
+        columns.pop(from);
+        foundations.place(card);
+    }
+}
+
+#[inline]
+pub(in crate::solver) fn play_down<const COLUMNS: usize, const DEPTH: usize>(
+    foundations: &mut Foundations,
+    columns: &mut Columns<COLUMNS, DEPTH>,
+    suit: u8,
+    to: usize,
+    sink: &mut impl MoveSink,
+) {
+    if let Some(card) = foundations.top(suit) {
+        let from = foundations.pile_for(card);
+        sink.emit(|| transfer(from, tableau(to), 1));
+        foundations.lift(suit);
+        columns.push(to, card);
+    }
+}
+
+#[inline]
+pub(in crate::solver) fn play_waste<
+    const COLUMNS: usize,
+    const DEPTH: usize,
+    const TALON: usize,
+>(
+    talon: &mut Talon<TALON>,
+    foundations: &mut Foundations,
+    columns: &mut Columns<COLUMNS, DEPTH>,
+    to: Dest,
+    sink: &mut impl MoveSink,
+) {
+    let Some(card) = talon.waste_top() else {
+        return;
+    };
+    match to {
+        Dest::Foundation => {
+            sink.emit(|| transfer(PileRef::Waste, foundations.pile_for(card), 1));
+            foundations.place(card);
+        }
+        Dest::Column(column) => {
+            let column = usize::from(column);
+            sink.emit(|| transfer(PileRef::Waste, tableau(column), 1));
+            columns.push(column, card);
+        }
+    }
+    talon.pop_waste();
+}
