@@ -32,3 +32,25 @@ Goal: clean-up, small fixes and better tests after the stable 0.9 release. The p
 - **Acceptance:** identical verdicts and node counts on seeds 0-199 for every variant it touches; `size_of` of every stored
   code not larger; `solver_perf.rs` at most 5 % slower by median; `solver_memory.rs` passes; no `solver/*` file of 100 lines
   or more above 45 % duplication.
+
+### O-194 — Game engine: a library of parts, with the rules of each game passed in
+
+- **Owner:** Large (analysis and the design), Medium (the moves)
+- **Priority:** P3. Owner request 2026-12-17.
+- **Depends on:** P8-05, P9-06 (the first games built from shared parts), O-193
+- **Files:** `docs/tech/game-parts.md` (new), `crates/core/src/games/**`, `crates/core/src/rules.rs`, `docs/tech/architecture.md`,
+  tests
+- **Problem:** most games of the menu are points in one space of a few rules: the deal, how cards build on a column (down
+  in alternating colours, in suit, round the corner), what may move (one card, a correct run, any group, a run limited by free
+  cells), what may fill an empty column, where the foundations start, the stock (draw one or three, passes), and extras such
+  as cells, a reserve or fans. Golf and TriPeaks share a second space, Pyramid a third. Each family still has its own code for
+  the parts they share.
+- **Scope:**
+  1. A table in `docs/tech/game-parts.md` of every game and variant of the menu against these rules, with the parts it needs.
+  2. A design of the parts and of how a game passes its rules in: generic types and constants checked at compile time,
+     never `dyn` on a path the solver or the hints call often; a part exists only when two games use it (`AGENTS.md`).
+  3. One family moved onto the parts (Klondike or Yukon first), with the line count and the CCN before and after.
+  4. A proposal: which families to move next and what it gains, for a decision of the owner; the moves are their own cards.
+  The solver keeps its own compact code per game (the 32 MiB of T-70); this card changes the game engine only.
+- **Acceptance:** the table covers every variant; the moved family passes its tests unchanged, with the same deals and the
+  same legal moves on seeds 0-199; the proposal gives the measured gain of step 3.
