@@ -20,11 +20,10 @@ use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::board::{Foundations, settle_foundations, tableau, transfer};
 use crate::solver::face::{Face, rank, suit};
-use crate::solver::recipe::{FromStart, SolverRecipe, Start, run_from_start};
-use crate::solver::search::{
-    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf,
-    run_depth_first_then_stored,
-};
+use crate::solver::recipe::{FromStart, SolverRecipe, Start};
+#[cfg(test)]
+use crate::solver::search::HashSetVisited;
+use crate::solver::search::{BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf};
 use layout::Layout;
 use position::{DRAW_ONE, SUITS};
 pub(in crate::solver) use steps::{Dest, Step};
@@ -38,8 +37,15 @@ const PARTNER_LAG: u8 = 2;
 /// without building the best-first heap and lowers Unknown on seeds 0-199 more than 2k or 10k.
 const DFS_PASS_NODES: u64 = 5_000;
 
+#[cfg(test)]
 fn search(start: &Position, budget: u64, hooks: Hooks) -> Searched {
-    run_depth_first_then_stored(start, DFS_PASS_NODES, Layout::of, budget, hooks)
+    crate::solver::search::run_probe_then_best_first(
+        start,
+        DFS_PASS_NODES,
+        HashSetVisited,
+        budget,
+        hooks,
+    )
 }
 
 /// A card may stay on its foundation for good when no winning line needs it as a base. Foundation
@@ -199,12 +205,8 @@ impl FromStart for Position {
     }
 }
 
-fn search_from_start(start: &Start<'_>, budget: u64, hooks: Hooks<'_>) -> Searched {
-    run_from_start::<Position>(start, budget, hooks, search)
-}
-
 /// Multi-stage depth-first + packed best-first recipe for Klondike with default node budget
 /// `budget`.
 pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
-    SolverRecipe::custom(budget, search_from_start)
+    SolverRecipe::probe_then_best_first::<Position, DFS_PASS_NODES>(budget)
 }

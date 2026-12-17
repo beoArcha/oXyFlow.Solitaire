@@ -224,33 +224,6 @@ pub(in crate::solver) fn run_stored<M: Model, C: StateCodec<M>>(
     run_stored_settled(&root, &prefix, codec_for, budget, hooks)
 }
 
-/// Runs a short depth-first pass of at most `dfs_budget` positions before the stored best-first
-/// search, sharing `budget` and freeing the pass's visited set before best-first starts.
-pub(in crate::solver) fn run_depth_first_then_stored<M: Model, C: StateCodec<M>>(
-    start: &M,
-    dfs_budget: u64,
-    codec_for: impl FnOnce(&M) -> Option<C>,
-    budget: u64,
-    hooks: Hooks,
-) -> Searched {
-    let (root, prefix) = match settled(start, hooks) {
-        Ok(settled) => settled,
-        Err(done) => return done,
-    };
-    let probe = depth_first::search(&root, &prefix, budget.min(dfs_budget), hooks);
-    match probe.outcome {
-        Outcome::OutOfBudget => {}
-        Outcome::Won(_) | Outcome::Exhausted(_) | Outcome::Stopped => return probe,
-    }
-    let remaining = budget.saturating_sub(probe.nodes);
-    if remaining == 0 {
-        return probe;
-    }
-    let mut best = run_stored_settled(&root, &prefix, codec_for, remaining, hooks);
-    best.nodes += probe.nodes;
-    best
-}
-
 /// Runs best-first with `codec_for(root)` (or whole positions); the root is settled and alive.
 pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
     root: &M,

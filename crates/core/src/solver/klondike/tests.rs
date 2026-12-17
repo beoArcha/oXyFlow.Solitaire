@@ -244,24 +244,24 @@ fn draw_three_talon_plays_offer_no_step_twice() {
 #[test]
 fn depth_first_pass_shares_budget_with_best_first() {
     use crate::game::deal;
-    use crate::solver::search::run_depth_first_then_stored;
+    use crate::solver::search::run_probe_then_best_first;
 
     let piles = deal(Variant::Klondike(DrawCount::One), 1).piles();
     let position = Position::from_piles(DrawCount::One, &piles).unwrap();
     let dfs_cap = 5_u64;
 
-    let capped = run_depth_first_then_stored(&position, dfs_cap, Layout::of, dfs_cap, NO_HOOKS);
+    let capped = run_probe_then_best_first(&position, dfs_cap, HashSetVisited, dfs_cap, NO_HOOKS);
     assert!(matches!(capped.outcome, Outcome::OutOfBudget));
     assert_eq!(capped.nodes, dfs_cap);
 
-    let won = run_depth_first_then_stored(&position, dfs_cap, Layout::of, 20_000, NO_HOOKS);
+    let won = run_probe_then_best_first(&position, dfs_cap, HashSetVisited, 20_000, NO_HOOKS);
     let Outcome::Won(moves) = won.outcome else {
         panic!("seed 1 should win after the depth-first pass");
     };
     assert!(won.nodes > dfs_cap);
 
     let short =
-        run_depth_first_then_stored(&position, dfs_cap, Layout::of, won.nodes - 1, NO_HOOKS);
+        run_probe_then_best_first(&position, dfs_cap, HashSetVisited, won.nodes - 1, NO_HOOKS);
     assert!(matches!(short.outcome, Outcome::OutOfBudget));
     assert_eq!(short.nodes, won.nodes - 1);
 
