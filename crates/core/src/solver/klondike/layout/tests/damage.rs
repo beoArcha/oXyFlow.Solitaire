@@ -10,15 +10,29 @@ use crate::solver::tests::Faults;
 fn a_flipped_bit_anywhere_is_never_taken_for_a_position() {
     for draw in DRAWS {
         let root = dealt(draw, 3);
-        let layout = Layout::of(&root).unwrap();
+        let layout = Layout::<Word>::of(&root).unwrap();
         CONTRACT.refuses_flipped_bits(&layout, &root, Word::BITS, Code::with_flipped_bit);
+
+        let any_empty = GameOptions {
+            klondike_passes: StockPasses::Three,
+            klondike_any_empty: true,
+            ..GameOptions::DEFAULT
+        };
+        let root_192 = dealt_with(draw, 3, any_empty);
+        let layout_192 = Layout::<Word192>::of(&root_192).unwrap();
+        CONTRACT_192.refuses_flipped_bits(
+            &layout_192,
+            &root_192,
+            Word192::BITS,
+            Code192::with_flipped_bit,
+        );
     }
 }
 
 #[test]
 fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
     let mut rng = SplitMix64::new(4);
-    let layout = Layout::of(&dealt(DrawCount::Three, 4)).unwrap();
+    let layout = Layout::<Word>::of(&dealt(DrawCount::Three, 4)).unwrap();
     for _ in 0..100_000 {
         let mut writer = Writer::<Word>::default();
         writer.put(64, rng.next_u64());
@@ -26,10 +40,28 @@ fn a_damaged_payload_with_a_right_check_is_refused_or_read_without_a_panic() {
         writer.put(rest, rng.next_u64() >> (64 - rest));
         assert!(layout.decode(writer.seal(PAYLOAD_BITS).unwrap()).is_none());
     }
+
+    let any_empty = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let layout_192 = Layout::<Word192>::of(&dealt_with(DrawCount::Three, 4, any_empty)).unwrap();
+    for _ in 0..100_000 {
+        let mut writer = Writer::<Word192>::default();
+        writer.put(64, rng.next_u64());
+        writer.put(64, rng.next_u64());
+        let rest = PAYLOAD_BITS_192 - 128;
+        writer.put(rest, rng.next_u64() >> (64 - rest));
+        assert!(
+            layout_192
+                .decode(writer.seal(PAYLOAD_BITS_192).unwrap())
+                .is_none()
+        );
+    }
 }
 
 /// Packs `position`, which no game can reach, with a right check: only its fields can give it away.
-fn refuses(layout: &Layout, position: &Position) -> bool {
+fn refuses<W: KlondikeWord>(layout: &Layout<W>, position: &Position) -> bool {
     layout.decode(layout.encode(position).unwrap()).is_none()
 }
 
@@ -89,5 +121,20 @@ fn a_damaged_or_lost_position_ends_the_search_without_a_proof() {
     };
     CONTRACT.check_faults(&root, &faults, |faulty| {
         run_stored(&root, |_| Some(faulty), BUDGET, NO_HOOKS)
+    });
+
+    let any_empty_one = GameOptions {
+        klondike_passes: StockPasses::One,
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let faults_192 = Faults {
+        damage: |code: &Code192| code.with_flipped_bit(0),
+        restores: &[0, 1, 50],
+        keeps: &[0, 1, 2, 50, 1_000],
+    };
+    let root_192 = dealt_with(DrawCount::One, UNWINNABLE_SEED, any_empty_one);
+    CONTRACT_192.check_faults(&root_192, &faults_192, |faulty| {
+        run_stored(&root_192, |_| Some(faulty), BUDGET, NO_HOOKS)
     });
 }

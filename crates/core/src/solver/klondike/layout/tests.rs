@@ -1,7 +1,7 @@
 mod damage;
 
 use super::*;
-use crate::game::{DrawCount, Variant, deal};
+use crate::game::{DrawCount, GameOptions, StockPasses, Variant, deal, deal_with};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::KING;
 use crate::solver::klondike;
@@ -33,8 +33,32 @@ fn dealt(draw: DrawCount, seed: u64) -> Position {
     settled(draw, &deal(Variant::Klondike(draw), seed).piles())
 }
 
-const CONTRACT: CodecContract<Position, fn(&Position) -> Option<Layout>> = CodecContract {
-    codec_of: Layout::of,
+fn settled_with(
+    draw: DrawCount,
+    piles: &[PileSnapshot],
+    options: GameOptions,
+    recycles_left: Option<u32>,
+) -> Position {
+    let mut position = Position::from_piles_with(draw, piles, options, recycles_left).unwrap();
+    position.settle(&mut Vec::new());
+    position
+}
+
+fn dealt_with(draw: DrawCount, seed: u64, options: GameOptions) -> Position {
+    let game = deal_with(Variant::Klondike(draw), seed, options);
+    let recycles = game.stock_status().and_then(|status| status.recycles_left);
+    settled_with(draw, &game.piles(), options, recycles)
+}
+
+type LayoutOf<W> = fn(&Position) -> Option<Layout<W>>;
+
+const CONTRACT: CodecContract<Position, LayoutOf<Word>> = CodecContract {
+    codec_of: Layout::<Word>::of,
+    same: Position::same,
+};
+
+const CONTRACT_192: CodecContract<Position, LayoutOf<Word192>> = CodecContract {
+    codec_of: Layout::<Word192>::of,
     same: Position::same,
 };
 
@@ -166,13 +190,13 @@ fn a_root_that_cannot_be_packed_is_still_solved() {
         let mut no_run = home.clone();
         no_run.push(pile(PileRef::Tableau(0), "", "QS KS"));
         let position = settled(draw, &no_run);
-        assert!(Layout::of(&position).is_none());
+        assert!(Layout::<Word>::of(&position).is_none());
         assert!(matches!(search(&position).outcome, Outcome::Won(_)));
 
         let mut card_missing = home.clone();
         card_missing.push(pile(PileRef::Tableau(0), "", "KS"));
         let position = settled(draw, &card_missing);
-        assert!(Layout::of(&position).is_none());
+        assert!(Layout::<Word>::of(&position).is_none());
         assert!(matches!(search(&position).outcome, Outcome::Exhausted(_)));
     }
 }
@@ -192,9 +216,106 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
 }
 
 #[test]
-fn code_is_sixteen_bytes_with_eight_byte_alignment() {
+fn limited_passes_pack_into_128_bits_and_any_empty_uses_192_bits() {
+    let passes_only = GameOptions {
+        klondike_passes: StockPasses::Three,
+        ..GameOptions::DEFAULT
+    };
+    let one_pass = GameOptions {
+        klondike_passes: StockPasses::One,
+        ..GameOptions::DEFAULT
+    };
+    let any_empty = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let both = GameOptions {
+        klondike_passes: StockPasses::Three,
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+
+    assert_eq!(
+        Layout::<Word>::of(&dealt(DrawCount::One, 1))
+            .unwrap()
+            .payload_bits(),
+        117
+    );
+    assert_eq!(
+        Layout::<Word>::of(&dealt_with(DrawCount::One, 1, passes_only))
+            .unwrap()
+            .payload_bits(),
+        119
+    );
+    assert_eq!(
+        Layout::<Word>::of(&dealt_with(DrawCount::Three, 1, one_pass))
+            .unwrap()
+            .payload_bits(),
+        119
+    );
+    assert!(Layout::<Word>::of(&dealt_with(DrawCount::One, 1, any_empty)).is_none());
+
+    assert_eq!(
+        Layout::<Word192>::of(&dealt_with(DrawCount::One, 1, any_empty))
+            .unwrap()
+            .payload_bits(),
+        131
+    );
+    assert_eq!(
+        Layout::<Word192>::of(&dealt_with(DrawCount::Three, 1, both))
+            .unwrap()
+            .payload_bits(),
+        133
+    );
+    assert!(Layout::<Word192>::of(&dealt(DrawCount::One, 1)).is_none());
+
+    for seed in 0..8_u64 {
+        let context = format!("passes seed {seed}");
+        let pos = dealt_with(DrawCount::Three, seed, passes_only);
+        CONTRACT.assert_same_best_first(&pos, COMPARED_BUDGET, &context);
+        let pos_192 = dealt_with(DrawCount::One, seed, both);
+        CONTRACT_192.assert_same_best_first(&pos_192, COMPARED_BUDGET, &context);
+    }
+}
+
+fn has_non_king_base(root: &Position, position: &Position) -> bool {
+    (0..COLUMNS).any(|col| {
+        let cards = position.columns.cards(col);
+        cards.first().is_some_and(|&first| {
+            position.columns.hidden(col) == 0
+                && rank(first) != KING
+                && cards.first() != root.columns.raw(col).first()
+        })
+    })
+}
+
+#[test]
+fn non_king_on_an_emptied_column_round_trips_in_192_bits() {
+    let options = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let mut non_king_on_empty = false;
+    for draw in DRAWS {
+        for seed in 0..30 {
+            let root = dealt_with(draw, seed, options);
+            CONTRACT_192.check_walk(&root, seed, PICKS, |_, after| {
+                non_king_on_empty |= has_non_king_base(&root, after);
+            });
+        }
+    }
+    assert!(
+        non_king_on_empty,
+        "walk never put a non-King onto an emptied column"
+    );
+}
+
+#[test]
+fn code_sizes_match_word_layout_contract() {
     assert_eq!(size_of::<Code>(), 16);
     assert_eq!(align_of::<Code>(), 8);
+    assert_eq!(size_of::<Code192>(), 24);
+    assert_eq!(align_of::<Code192>(), 8);
 }
 
 #[test]

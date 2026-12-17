@@ -11,9 +11,18 @@ const STEPS: usize = 140;
 
 /// Plays random legal moves on `SEEDS` deals and calls `check` with the game, the seed and the
 /// moves played so far before each move.
-pub(in crate::solver) fn walk(variant: Variant, mut check: impl FnMut(&dyn Game, u64, &[Move])) {
+pub(in crate::solver) fn walk(variant: Variant, check: impl FnMut(&dyn Game, u64, &[Move])) {
+    walk_with(variant, GameOptions::DEFAULT, check);
+}
+
+/// Like [`walk`], dealing with `options`.
+pub(in crate::solver) fn walk_with(
+    variant: Variant,
+    options: GameOptions,
+    mut check: impl FnMut(&dyn Game, u64, &[Move]),
+) {
     for seed in 0..SEEDS {
-        let mut game = deal_with(variant, seed, GameOptions::DEFAULT);
+        let mut game = deal_with(variant, seed, options);
         let mut history = Vec::new();
         let mut rng = SplitMix64::new(seed);
         for _ in 0..STEPS {

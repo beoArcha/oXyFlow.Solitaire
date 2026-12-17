@@ -206,3 +206,20 @@ fn feed_set_ignores_stock_waste_split_while_feed_ordered_tracks_it() {
     assert_eq!(key(false, "AC", "2C"), key(false, "2C AC", ""));
     assert_ne!(key(true, "AC", "2C"), key(true, "2C AC", ""));
 }
+
+#[test]
+fn limited_recycles_count_down_and_stop_redealing_when_exhausted() {
+    let piles = [pile(PileRef::Stock, "AD 2C AC", "")];
+    let mut talon = Talon::<24>::from_piles(&piles).unwrap();
+    talon.set_recycles_left(Some(1));
+    assert!(talon.draw_redeal(3));
+    assert_eq!(talon.recycles_left(), Some(1));
+    assert!(talon.stock().is_empty());
+    assert!(talon.draw_redeal(3));
+    assert_eq!(talon.recycles_left(), Some(0));
+    assert_eq!(talon.stock().len(), 3);
+    assert!(talon.draw_redeal(3));
+    assert!(!talon.draw_redeal(3));
+    assert_eq!(talon.recycles_left(), Some(0));
+    assert_eq!(talon.waste_top(), Some(ACE_OF_DIAMONDS));
+}

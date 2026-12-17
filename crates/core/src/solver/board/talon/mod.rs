@@ -11,6 +11,7 @@ pub(in crate::solver) struct Talon<const CARDS: usize> {
     waste: [Face; CARDS],
     stock_len: u8,
     waste_len: u8,
+    recycles_left: Option<u8>,
 }
 
 impl<const CARDS: usize> Talon<CARDS> {
@@ -20,6 +21,7 @@ impl<const CARDS: usize> Talon<CARDS> {
             waste: [NONE; CARDS],
             stock_len: 0,
             waste_len: 0,
+            recycles_left: None,
         }
     }
 
@@ -87,7 +89,17 @@ impl<const CARDS: usize> Talon<CARDS> {
     }
 
     pub(in crate::solver) fn same(&self, other: &Self) -> bool {
-        self.stock() == other.stock() && self.waste() == other.waste()
+        self.stock() == other.stock()
+            && self.waste() == other.waste()
+            && self.recycles_left == other.recycles_left
+    }
+
+    pub(in crate::solver) fn recycles_left(&self) -> Option<u8> {
+        self.recycles_left
+    }
+
+    pub(in crate::solver) fn set_recycles_left(&mut self, recycles_left: Option<u8>) {
+        self.recycles_left = recycles_left;
     }
 
     /// The length of the stock stands for its cards, because the rest of it never changes order.

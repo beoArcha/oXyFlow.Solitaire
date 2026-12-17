@@ -371,8 +371,10 @@ Rules of the `Game` contract:
   builds the code from the shared parts in `search/step_bits.rs` (a range-checked `Field`, a run, a
   draw or a play). Pyramid packs positions into an exact `u64` (59 bits, no check bits,
   `solver/pyramid/layout.rs`, searched with `VisitedTable<u64>` via `SolverRecipe::best_first_table`),
-  Klondike packs positions into `[u64; 2]`
-  (128 bits, `solver/klondike/layout.rs`), Yukon packs Russian Solitaire (92 bits) and Australian
+  Klondike packs positions into `[u64; 2]` (128 bits: 117 payload bits for default options and 119
+  bits with limited `klondike_passes`) or `[u64; 3]` (192 bits when `klondike_any_empty` is on,
+  extending each column base from 4 to 6 bits, `solver/klondike/layout/`), covering all
+  combinations of `klondike_passes` and `klondike_any_empty` across draw 1 and draw 3 (P7-13); Yukon packs Russian Solitaire (92 bits) and Australian
   Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
   `[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout.rs`),
   FreeCell into `[u64; 3]` (192 bits,
@@ -385,7 +387,7 @@ Rules of the `Game` contract:
   second per deal in a release build.
 
   `solver/board/` holds the parts a table is made of: `Foundations`, `Columns<COLUMNS, DEPTH>` with
-  their face-down counts, `Talon<CARDS>` (drawn once or with cycling redeals), `settle_foundations`
+  their face-down counts, `Talon<CARDS>` (drawn once or with unlimited/finite cycling redeals), `settle_foundations`
   (covering both draw-1 waste settling and draw-3 column-only settling) and `settle_with_cells`. It
   names no game. A model composes the parts and passes its own `is_safe` to the loop, because when
   a card may stay home for good depends on the rules; no game's test may serve another. Yukon,

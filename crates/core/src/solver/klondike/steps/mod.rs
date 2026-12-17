@@ -115,10 +115,9 @@ impl Position {
         let mut seen = waste_bit(&self.talon);
         let mut talon = self.talon.clone();
         for draws in 1..=MAX_DRAWS {
-            if talon.is_empty() {
+            if talon.is_empty() || !talon.draw_redeal(self.draw) {
                 return;
             }
-            talon.draw_redeal(self.draw);
             let bit = waste_bit(&talon);
             if seen & bit != 0 {
                 return;

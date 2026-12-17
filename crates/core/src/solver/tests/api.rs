@@ -373,13 +373,6 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
 
     let uncovered = [
         (
-            KLONDIKE_1,
-            GameOptions {
-                klondike_passes: StockPasses::One,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
             SPIDER_1,
             GameOptions {
                 spider_deal_empty: true,
@@ -413,48 +406,87 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
         );
     }
 
-    let Verdict::Winnable { moves } = solve(KLONDIKE_1, 71, budget(KLONDIKE_1)) else {
-        panic!("Klondike seed 71 should be winnable under default options");
+    let Verdict::Winnable { moves } = solve(SPIDER_1, 160, budget(SPIDER_1)) else {
+        panic!("Spider 1-suit seed 160 should be winnable under default options");
     };
-    let uncovered_klondike = GameOptions {
-        klondike_any_empty: true,
+    let uncovered_spider = GameOptions {
+        spider_deal_empty: true,
         ..GameOptions::DEFAULT
     };
-    assert!(replays_to_win_with(
-        KLONDIKE_1,
-        71,
-        uncovered_klondike,
-        &moves
-    ));
+    assert!(replays_to_win_with(SPIDER_1, 160, uncovered_spider, &moves));
     assert_eq!(
         solve_from_with(
-            KLONDIKE_1,
-            71,
-            uncovered_klondike,
+            SPIDER_1,
+            160,
+            uncovered_spider,
             &moves[..1],
-            budget(KLONDIKE_1)
+            budget(SPIDER_1)
         ),
         Verdict::Unknown
     );
     assert_eq!(
-        solve_from_with(
-            KLONDIKE_1,
-            71,
-            uncovered_klondike,
-            &moves,
-            budget(KLONDIKE_1)
-        ),
+        solve_from_with(SPIDER_1, 160, uncovered_spider, &moves, budget(SPIDER_1)),
         Verdict::Unknown
     );
     let stopped_report = solve_stoppable_with(
-        KLONDIKE_1,
-        71,
-        uncovered_klondike,
+        SPIDER_1,
+        160,
+        uncovered_spider,
         &moves[..1],
-        budget(KLONDIKE_1),
+        budget(SPIDER_1),
         &|| false,
     );
     assert_eq!(stopped_report.verdict, Verdict::Unknown);
     assert_eq!(stopped_report.nodes, 0);
     assert!(!stopped_report.stopped);
+}
+
+#[test]
+fn klondike_options_solutions_replay_on_deal_with_across_both_draw_counts() {
+    let passes_three = GameOptions {
+        klondike_passes: StockPasses::Three,
+        ..GameOptions::DEFAULT
+    };
+    let passes_one = GameOptions {
+        klondike_passes: StockPasses::One,
+        ..GameOptions::DEFAULT
+    };
+    let any_empty = GameOptions {
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let three_any = GameOptions {
+        klondike_passes: StockPasses::Three,
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let one_any = GameOptions {
+        klondike_passes: StockPasses::One,
+        klondike_any_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let cases: &[(Variant, GameOptions, &[u64])] = &[
+        (KLONDIKE_1, passes_three, &[0, 5, 9]),
+        (KLONDIKE_1, passes_one, &[11, 22, 40]),
+        (KLONDIKE_1, any_empty, &[0, 1, 2]),
+        (KLONDIKE_1, three_any, &[0, 1, 2]),
+        (KLONDIKE_1, one_any, &[2, 3, 6]),
+        (KLONDIKE_3, passes_three, &[0, 4, 5]),
+        (KLONDIKE_3, passes_one, &[110]),
+        (KLONDIKE_3, any_empty, &[0, 1, 2]),
+        (KLONDIKE_3, three_any, &[0, 1, 2]),
+        (KLONDIKE_3, one_any, &[1, 3, 6]),
+    ];
+    for &(variant, options, seeds) in cases {
+        for &seed in seeds {
+            let Verdict::Winnable { moves } = solve_with(variant, seed, options, budget(variant))
+            else {
+                panic!("{variant:?} {options:?} seed {seed} should be winnable");
+            };
+            assert!(
+                replays_to_win_with(variant, seed, options, &moves),
+                "{variant:?} {options:?} seed {seed}"
+            );
+        }
+    }
 }

@@ -264,10 +264,10 @@ mod tests {
     fn prove_answers_unknown_for_uncovered_options() {
         let uncovered = Query::deal_with(
             2,
-            Variant::Klondike(DrawCount::One),
+            Variant::Spider(SuitCount::One),
             0,
             GameOptions {
-                klondike_any_empty: true,
+                spider_deal_empty: true,
                 ..GameOptions::DEFAULT
             },
         );
@@ -332,6 +332,7 @@ mod tests {
         for variant in Variant::ALL {
             for &options in &samples {
                 let covered = options.is_default_for(variant)
+                    || matches!(variant, Variant::Klondike(_))
                     || (variant == Variant::TriPeaks && options.tripeaks_no_wrap);
                 assert_eq!(
                     solver_covers(variant, options),
