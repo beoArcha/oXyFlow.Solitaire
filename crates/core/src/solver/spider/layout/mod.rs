@@ -9,37 +9,25 @@
 //!
 //! Face-down cards and stock order never change during a search and stay on the root.
 
+mod cards;
 #[cfg(test)]
 mod tests;
 
 use super::position::{COLUMN_CAPACITY, COLUMNS, Position, RUN, RUNS_TO_WIN, STOCK_CAPACITY};
-use crate::solver::face::{Face, RANKS};
+use crate::solver::face::Face;
 use crate::solver::search::StateCodec;
+#[cfg(test)]
+use cards::{BYTES_PER_GROUP, CARD_MASK, CARDS_PER_GROUP, DECK_FACES, FOUR_BIT_SHIFT, MAX_HIDDEN};
+use cards::{
+    CARD_BYTES, CHECK_BYTES, HIDDEN_BITS, MAX_FACE_UP, checksum, encode_column, pack_cards,
+    read_meta, unpack_cards,
+};
 use std::mem::size_of;
-
-const SUITS: u8 = 4;
-const DECK_FACES: Face = SUITS * RANKS;
-const MAX_FACE_UP: usize = COLUMN_CAPACITY;
-
-const CARDS_PER_GROUP: usize = 4;
-const BYTES_PER_GROUP: usize = 3;
-const CARD_GROUPS: usize = MAX_FACE_UP / CARDS_PER_GROUP;
-const CARD_BYTES: usize = CARD_GROUPS * BYTES_PER_GROUP;
-
-const CARD_BITS: u32 = 6;
-const CARD_MASK: u8 = (1 << CARD_BITS) - 1;
-const TWO_BIT_SHIFT: u32 = 2;
-const FOUR_BIT_SHIFT: u32 = 4;
-const SIX_BIT_SHIFT: u32 = 6;
-const TWO_BIT_MASK: u8 = (1 << TWO_BIT_SHIFT) - 1;
-const FOUR_BIT_MASK: u8 = (1 << FOUR_BIT_SHIFT) - 1;
 
 const FACE_UP_LEN_OFFSET: usize = CARD_BYTES;
 const FACE_UP_LEN_BYTES: usize = COLUMNS;
 
 const META_OFFSET: usize = FACE_UP_LEN_OFFSET + FACE_UP_LEN_BYTES;
-const HIDDEN_BITS: u32 = 3;
-const MAX_HIDDEN: usize = (1 << HIDDEN_BITS) - 1;
 const HIDDEN_MASK: u64 = (1 << HIDDEN_BITS) - 1;
 const STOCK_SHIFT: u32 = COLUMNS as u32 * HIDDEN_BITS;
 const STOCK_BITS: u32 = 6;
@@ -53,13 +41,10 @@ const META_BYTES: usize = (META_BITS / u8::BITS) as usize;
 const PAYLOAD_BYTES: usize = META_OFFSET + META_BYTES;
 pub(super) const CODE_BYTES: usize = 96;
 const CHECK_OFFSET: usize = PAYLOAD_BYTES;
-const CHECK_BYTES: usize = CODE_BYTES - PAYLOAD_BYTES;
-/// Makes an all-zero code fail the check.
-const CHECK_SEED: u8 = 1;
 
-const _: () = assert!(MAX_FACE_UP.is_multiple_of(CARDS_PER_GROUP));
 const _: () = assert!(META_BITS.is_multiple_of(u8::BITS));
 const _: () = assert!(PAYLOAD_BYTES.is_multiple_of(CHECK_BYTES));
+const _: () = assert!(CODE_BYTES - PAYLOAD_BYTES == CHECK_BYTES);
 const _: () = assert!(size_of::<Code>() == CODE_BYTES);
 
 /// A flat 96-byte encoded Spider position.
@@ -104,13 +89,7 @@ impl Layout {
     }
 
     pub(super) fn encode(&self, position: &Position) -> Option<Code> {
-        if position.stock_len > self.root.stock_len
-            || position.stock_len > STOCK_CAPACITY
-            || position.removed < self.root.removed
-            || position.removed > RUNS_TO_WIN
-            || position.total_cards() != self.total_cards
-            || position.stock[..position.stock_len] != self.root.stock[..position.stock_len]
-        {
+        if !self.header_matches(position) {
             return None;
         }
         let mut bytes = [0_u8; CODE_BYTES];
@@ -118,30 +97,10 @@ impl Layout {
         let mut cursor = 0_usize;
         let mut meta = 0_u64;
         for column in 0..COLUMNS {
-            let hidden = usize::from(position.columns.hidden(column));
-            let len = position.columns.len(column);
-            if hidden > usize::from(self.root.columns.hidden(column))
-                || hidden > MAX_HIDDEN
-                || len > COLUMN_CAPACITY
-            {
-                return None;
-            }
-            let up = len.checked_sub(hidden)?;
-            if cursor + up > MAX_FACE_UP {
-                return None;
-            }
-            if position.columns.cards(column)[..hidden] != self.root.columns.cards(column)[..hidden]
-            {
-                return None;
-            }
-            let slice = position.columns.face_up(column);
-            if slice.iter().any(|&card| card >= DECK_FACES) {
-                return None;
-            }
-            cards[cursor..cursor + up].copy_from_slice(slice);
-            cursor += up;
-            bytes[FACE_UP_LEN_OFFSET + column] = u8::try_from(up).ok()?;
-            meta |= (hidden as u64) << (column as u32 * HIDDEN_BITS);
+            let (up, hidden_bits) =
+                encode_column(&self.root, position, column, &mut cards, &mut cursor)?;
+            bytes[FACE_UP_LEN_OFFSET + column] = up;
+            meta |= hidden_bits;
         }
         pack_cards(&cards, cursor, &mut bytes[..CARD_BYTES]);
         meta |= (position.stock_len as u64) << STOCK_SHIFT;
@@ -153,12 +112,21 @@ impl Layout {
         Some(Code(bytes))
     }
 
+    fn header_matches(&self, position: &Position) -> bool {
+        position.stock_len <= self.root.stock_len
+            && position.stock_len <= STOCK_CAPACITY
+            && position.removed >= self.root.removed
+            && position.removed <= RUNS_TO_WIN
+            && position.total_cards() == self.total_cards
+            && position.stock[..position.stock_len] == self.root.stock[..position.stock_len]
+    }
+
     pub(super) fn decode(&self, code: Code) -> Option<Position> {
         let bytes = &code.0;
         if bytes[CHECK_OFFSET..] != checksum(&bytes[..PAYLOAD_BYTES]) {
             return None;
         }
-        let meta = read_meta(&bytes[META_OFFSET..META_OFFSET + META_BYTES]);
+        let meta = read_meta(&bytes[META_OFFSET..META_OFFSET + META_BYTES], META_BYTES);
         let stock_len = ((meta >> STOCK_SHIFT) & STOCK_MASK) as usize;
         let removed = ((meta >> REMOVED_SHIFT) & REMOVED_MASK) as u8;
         if stock_len > self.root.stock_len || removed < self.root.removed || removed > RUNS_TO_WIN {
@@ -170,19 +138,7 @@ impl Layout {
         let mut position = self.root.clone();
         position.stock_len = stock_len;
         position.removed = removed;
-        let mut cursor = 0_usize;
-        for column in 0..COLUMNS {
-            let start = hidden[column];
-            let end = len[column];
-            let up = end - start;
-            position
-                .columns
-                .reset_with_hidden(column, u8::try_from(start).ok()?);
-            for &card in &cards[cursor..cursor + up] {
-                position.columns.push(column, card);
-            }
-            cursor += up;
-        }
+        decode_columns(&mut position, &hidden, &len, &cards)?;
         Some(position)
     }
 
@@ -220,60 +176,25 @@ impl Layout {
     }
 }
 
-fn pack_cards(cards: &[Face; MAX_FACE_UP], count: usize, out: &mut [u8]) {
-    let groups = count.div_ceil(CARDS_PER_GROUP);
-    for group in 0..groups {
-        let src = group * CARDS_PER_GROUP;
-        let dst = group * BYTES_PER_GROUP;
-        let (c0, c1, c2, c3) = (cards[src], cards[src + 1], cards[src + 2], cards[src + 3]);
-        out[dst] = c0 | (c1 << SIX_BIT_SHIFT);
-        out[dst + 1] = (c1 >> TWO_BIT_SHIFT) | (c2 << FOUR_BIT_SHIFT);
-        out[dst + 2] = (c2 >> FOUR_BIT_SHIFT) | (c3 << TWO_BIT_SHIFT);
-    }
-}
-
-fn unpack_cards(packed: &[u8], count: usize, out: &mut [Face; MAX_FACE_UP]) -> Option<()> {
-    let groups = count.div_ceil(CARDS_PER_GROUP);
-    if packed[groups * BYTES_PER_GROUP..]
-        .iter()
-        .any(|&byte| byte != 0)
-    {
-        return None;
-    }
-    for group in 0..groups {
-        let src = group * BYTES_PER_GROUP;
-        let dst = group * CARDS_PER_GROUP;
-        let (b0, b1, b2) = (packed[src], packed[src + 1], packed[src + 2]);
-        out[dst] = b0 & CARD_MASK;
-        out[dst + 1] = (b0 >> SIX_BIT_SHIFT) | ((b1 & FOUR_BIT_MASK) << TWO_BIT_SHIFT);
-        out[dst + 2] = (b1 >> FOUR_BIT_SHIFT) | ((b2 & TWO_BIT_MASK) << FOUR_BIT_SHIFT);
-        out[dst + 3] = b2 >> TWO_BIT_SHIFT;
-    }
-    let unpacked_end = groups * CARDS_PER_GROUP;
-    if out[..count].iter().any(|&card| card >= DECK_FACES) {
-        return None;
-    }
-    if out[count..unpacked_end].iter().any(|&card| card != 0) {
-        return None;
+fn decode_columns(
+    position: &mut Position,
+    hidden: &[usize; COLUMNS],
+    len: &[usize; COLUMNS],
+    cards: &[Face; MAX_FACE_UP],
+) -> Option<()> {
+    let mut cursor = 0_usize;
+    for column in 0..COLUMNS {
+        let start = hidden[column];
+        let up = len[column] - start;
+        position
+            .columns
+            .reset_with_hidden(column, u8::try_from(start).ok()?);
+        for &card in &cards[cursor..cursor + up] {
+            position.columns.push(column, card);
+        }
+        cursor += up;
     }
     Some(())
-}
-
-fn read_meta(slice: &[u8]) -> u64 {
-    let mut buf = [0_u8; size_of::<u64>()];
-    buf[..META_BYTES].copy_from_slice(slice);
-    u64::from_le_bytes(buf)
-}
-
-fn checksum(payload: &[u8]) -> [u8; CHECK_BYTES] {
-    let mut sum = [CHECK_SEED, 0, 0];
-    let (chunks, _) = payload.as_chunks::<CHECK_BYTES>();
-    for chunk in chunks {
-        sum[0] ^= chunk[0];
-        sum[1] ^= chunk[1];
-        sum[2] ^= chunk[2];
-    }
-    sum
 }
 
 impl StateCodec<Position> for Layout {
