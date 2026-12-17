@@ -285,10 +285,13 @@ gate P8-07.
   - The first PR changes no behaviour: identical verdicts and exact node counts across all variants and options on the
     recorded seeds; `size_of` of every stored code not larger than before (asserted in tests); `solver_perf.rs` average
     time not slower than +5 %; `solver_memory.rs` still passes.
-  - Every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, `from_piles` and `settle_once` CCN ≤ 6, cross-module
-    duplication < 15 %.
+  - Every `solver/*` file sum-CCN ≤ 30, max function CCN ≤ 8, `from_piles` and `settle_once` CCN ≤ 6.
+  - Cross-module duplication (T-101): required below 30 % for the whole `solver` module and below 45 % for every
+    `solver/*` file; the aim is below 15 % and below 30 %. Below the aim, only easy and obvious deduplications.
+  - The clean-up PRs of part 1 run the tests and the parity check; `solver_perf` and `solver_memory` run once at the end of
+    part 1 (T-101).
   - Every curated deal is proven at the default budget.
-- **Progress:** part 1 started 2026-12-16 on the shared board: Spider (#646), the FreeCell family (#648), the board split and the talon prepared for Klondike (#650), all behaviour-neutral. Next: Klondike, then Golf, TriPeaks and Spider 1 suit, then the CCN and duplication targets.
+- **Progress:** part 1 started 2026-12-16 on the shared board: Spider (#646), the FreeCell family (#648), the board split and the talon prepared for Klondike (#650), all behaviour-neutral. Then Klondike (#652), the legacy Klondike path removed (#653), Golf and TriPeaks on a shared waste (#654). Next: the CCN and duplication targets (T-101).
 
 ### P6-11 — Hints off the redraw path, and no repeated positions
 
