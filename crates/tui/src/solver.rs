@@ -331,9 +331,11 @@ mod tests {
         }
         for variant in Variant::ALL {
             for &options in &samples {
+                let covered = options.is_default_for(variant)
+                    || (variant == Variant::TriPeaks && options.tripeaks_no_wrap);
                 assert_eq!(
                     solver_covers(variant, options),
-                    oxysol_core::solver::has_model(variant) && options.is_default_for(variant),
+                    oxysol_core::solver::has_model(variant) && covered,
                     "{variant:?} {options:?}"
                 );
             }

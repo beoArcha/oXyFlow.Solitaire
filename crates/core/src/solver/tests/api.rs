@@ -400,13 +400,6 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
                 ..GameOptions::DEFAULT
             },
         ),
-        (
-            TRIPEAKS,
-            GameOptions {
-                tripeaks_no_wrap: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
     ];
     for (variant, options) in uncovered {
         let report = solve_report_with(variant, 0, options, budget(variant));

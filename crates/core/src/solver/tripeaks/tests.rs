@@ -1,5 +1,5 @@
 use super::*;
-use crate::game::{Game, Variant};
+use crate::game::{Game, GameOptions, Variant};
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Model, Outcome, Strategy, run};
@@ -8,6 +8,17 @@ use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {
     Position::from_piles(&game.piles())
+}
+
+fn no_wrap_options() -> GameOptions {
+    GameOptions {
+        tripeaks_no_wrap: true,
+        ..GameOptions::DEFAULT
+    }
+}
+
+fn position_with(piles: &[PileSnapshot], options: GameOptions) -> Position {
+    Position::from_piles_with(piles, options).unwrap()
 }
 
 fn peak_ref(row: u8, index: u8) -> PileRef {
@@ -30,7 +41,11 @@ fn table(slots: &[((u8, u8), &str)], stock: &str, waste: &str) -> Vec<PileSnapsh
 }
 
 fn search(piles: &[PileSnapshot]) -> Outcome {
-    let position = Position::from_piles(piles).unwrap();
+    search_with(piles, GameOptions::DEFAULT)
+}
+
+fn search_with(piles: &[PileSnapshot], options: GameOptions) -> Outcome {
+    let position = position_with(piles, options);
     run(Strategy::DepthFirst, &position, 100_000, NO_HOOKS).outcome
 }
 
@@ -56,6 +71,67 @@ fn direct_steps_are_the_engine_moves() {
 fn a_king_and_an_ace_wrap_around() {
     let piles = table(&[((3, 0), "KS"), ((3, 1), "AH")], "", "AD");
     assert!(matches!(search(&piles), Outcome::Won(moves) if moves.len() == 2));
+}
+
+#[test]
+fn without_wrap_a_king_and_an_ace_are_not_neighbours() {
+    let options = no_wrap_options();
+    let piles = table(&[((3, 0), "KS"), ((3, 1), "AH")], "", "AD");
+    assert!(matches!(
+        search_with(&piles, options),
+        Outcome::Exhausted(_)
+    ));
+
+    let piles = table(&[((3, 0), "AH")], "", "KS");
+    assert!(matches!(search(&piles), Outcome::Won(moves) if moves.len() == 1));
+    assert!(matches!(
+        search_with(&piles, options),
+        Outcome::Exhausted(_)
+    ));
+}
+
+#[test]
+fn no_wrap_dead_test_counts_king_and_ace_as_separate_groups() {
+    let piles = table(&[((3, 0), "KS"), ((3, 1), "AH")], "2C", "5D");
+    assert!(position_with(&piles, no_wrap_options()).is_dead());
+    assert!(!position_with(&piles, GameOptions::DEFAULT).is_dead());
+    assert!(matches!(
+        search_with(&piles, no_wrap_options()),
+        Outcome::Exhausted(_)
+    ));
+}
+
+#[test]
+fn a_no_wrap_position_won_without_the_wrap_is_not_dead() {
+    let piles = table(&[((3, 0), "KS"), ((3, 1), "AH")], "2C QS", "5D");
+    let position = position_with(&piles, no_wrap_options());
+    assert!(!position.is_dead());
+    assert!(
+        matches!(search_with(&piles, no_wrap_options()), Outcome::Won(moves) if moves.len() == 4)
+    );
+}
+
+#[test]
+fn covers_default_and_no_wrap_options() {
+    assert!(covers(GameOptions::DEFAULT));
+    assert!(covers(no_wrap_options()));
+}
+
+#[test]
+fn no_wrap_solutions_replay_on_the_engine() {
+    use crate::solver::{SolveBudget, Verdict, default_budget, replays_to_win_with, solve_with};
+    let options = no_wrap_options();
+    let budget = SolveBudget::nodes(default_budget(Variant::TriPeaks).unwrap());
+    for seed in [2, 5, 9] {
+        let Verdict::Winnable { moves } = solve_with(Variant::TriPeaks, seed, options, budget)
+        else {
+            panic!("TriPeaks seed {seed} should be winnable without the wrap");
+        };
+        assert!(
+            replays_to_win_with(Variant::TriPeaks, seed, options, &moves),
+            "seed {seed}"
+        );
+    }
 }
 
 #[test]
