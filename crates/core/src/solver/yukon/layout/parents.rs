@@ -1,6 +1,7 @@
 //! Parent and child tables for Yukon packed state codecs, derived from [`BuildRule`].
 
 use crate::rules::BuildRule;
+use crate::solver::board::{BLACK_SUITS, RED_SUITS};
 use crate::solver::face::{Face, KING, NONE, RANKS, is_red, rank, suit};
 
 pub(super) const MAX_BUILD_PARENTS: usize = 3;
@@ -12,8 +13,6 @@ pub(super) const PARENT_2BIT_HI_BITS: u32 = 40;
 const PARENT_2BIT_WIDTH: u32 = 2;
 const PARENT_2BIT_MASK: u64 = 3;
 const CARDS_IN_LO_WORD: u32 = PARENT_2BIT_LO_BITS / PARENT_2BIT_WIDTH;
-const BLACK: [u8; 2] = [0, 3];
-const RED: [u8; 2] = [1, 2];
 const OTHER_SUITS: [[u8; 3]; 4] = [[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]];
 
 /// Bit index (`0..48`) of a non-king card in the 1-bit `DownSameSuit` parent mask.
@@ -23,91 +22,66 @@ pub(super) fn non_king_bit(card: Face) -> Option<u32> {
     (r < KING).then(|| u32::from(suit(card)) * u32::from(NON_KING_RANKS) + u32::from(r))
 }
 
+fn down_targets(build: BuildRule, card: Face, target_rank: u8) -> [Face; MAX_BUILD_PARENTS] {
+    let s = suit(card);
+    match build {
+        BuildRule::DownSameSuit => [s * RANKS + target_rank, NONE, NONE],
+        BuildRule::DownAlternating => {
+            let suits = if is_red(card) { BLACK_SUITS } else { RED_SUITS };
+            [
+                suits[0] * RANKS + target_rank,
+                suits[1] * RANKS + target_rank,
+                NONE,
+            ]
+        }
+        BuildRule::DownOtherSuit => {
+            let other = OTHER_SUITS[usize::from(s)];
+            [
+                other[0] * RANKS + target_rank,
+                other[1] * RANKS + target_rank,
+                other[2] * RANKS + target_rank,
+            ]
+        }
+        BuildRule::UpOrDownSameSuit => [NONE; MAX_BUILD_PARENTS],
+    }
+}
+
+fn up_or_down_targets(card: Face) -> [Face; MAX_BUILD_PARENTS] {
+    let (s, r) = (suit(card), rank(card));
+    let lo = r.checked_sub(1).map_or(NONE, |prev| s * RANKS + prev);
+    let hi = if r + 1 < RANKS {
+        s * RANKS + r + 1
+    } else {
+        NONE
+    };
+    [lo, hi, NONE]
+}
+
 /// The legal build parents of `card` under `build` in fixed slot order (`NONE` for empty slots).
 #[inline]
 pub(super) fn build_parents(build: BuildRule, card: Face) -> [Face; MAX_BUILD_PARENTS] {
-    let (s, r) = (suit(card), rank(card));
-    match build {
-        BuildRule::DownSameSuit => {
-            if r + 1 < RANKS {
-                [card + 1, NONE, NONE]
-            } else {
-                [NONE; MAX_BUILD_PARENTS]
-            }
-        }
-        BuildRule::DownAlternating => {
-            if r + 1 < RANKS {
-                let suits = if is_red(card) { BLACK } else { RED };
-                [suits[0] * RANKS + r + 1, suits[1] * RANKS + r + 1, NONE]
-            } else {
-                [NONE; MAX_BUILD_PARENTS]
-            }
-        }
-        BuildRule::UpOrDownSameSuit => {
-            let lo = r.checked_sub(1).map_or(NONE, |prev| s * RANKS + prev);
-            let hi = if r + 1 < RANKS {
-                s * RANKS + r + 1
-            } else {
-                NONE
-            };
-            [lo, hi, NONE]
-        }
-        BuildRule::DownOtherSuit => {
-            if r + 1 < RANKS {
-                let other = OTHER_SUITS[usize::from(s)];
-                [
-                    other[0] * RANKS + r + 1,
-                    other[1] * RANKS + r + 1,
-                    other[2] * RANKS + r + 1,
-                ]
-            } else {
-                [NONE; MAX_BUILD_PARENTS]
-            }
-        }
+    if matches!(build, BuildRule::UpOrDownSameSuit) {
+        return up_or_down_targets(card);
+    }
+    let r = rank(card);
+    if r + 1 < RANKS {
+        down_targets(build, card, r + 1)
+    } else {
+        [NONE; MAX_BUILD_PARENTS]
     }
 }
 
 /// The legal build children that may sit directly on `top` under `build` (`NONE` for empty slots).
 #[inline]
 pub(super) fn build_children(build: BuildRule, top: Face) -> [Face; MAX_BUILD_PARENTS] {
-    let (s, r) = (suit(top), rank(top));
-    match build {
-        BuildRule::DownSameSuit => {
-            if r > 0 {
-                [top - 1, NONE, NONE]
-            } else {
-                [NONE; MAX_BUILD_PARENTS]
-            }
-        }
-        BuildRule::DownAlternating => {
-            if r > 0 {
-                let suits = if is_red(top) { BLACK } else { RED };
-                [suits[0] * RANKS + r - 1, suits[1] * RANKS + r - 1, NONE]
-            } else {
-                [NONE; MAX_BUILD_PARENTS]
-            }
-        }
-        BuildRule::UpOrDownSameSuit => {
-            let lo = r.checked_sub(1).map_or(NONE, |prev| s * RANKS + prev);
-            let hi = if r + 1 < RANKS {
-                s * RANKS + r + 1
-            } else {
-                NONE
-            };
-            [lo, hi, NONE]
-        }
-        BuildRule::DownOtherSuit => {
-            if r > 0 {
-                let other = OTHER_SUITS[usize::from(s)];
-                [
-                    other[0] * RANKS + r - 1,
-                    other[1] * RANKS + r - 1,
-                    other[2] * RANKS + r - 1,
-                ]
-            } else {
-                [NONE; MAX_BUILD_PARENTS]
-            }
-        }
+    if matches!(build, BuildRule::UpOrDownSameSuit) {
+        return up_or_down_targets(top);
+    }
+    let r = rank(top);
+    if r > 0 {
+        down_targets(build, top, r - 1)
+    } else {
+        [NONE; MAX_BUILD_PARENTS]
     }
 }
 

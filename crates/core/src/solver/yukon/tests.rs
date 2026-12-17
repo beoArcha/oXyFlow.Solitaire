@@ -1,7 +1,7 @@
-use super::position::is_safe;
+use super::play::is_safe;
 use super::*;
 use crate::game::{Variant, YukonRules};
-use crate::pile::PileSnapshot;
+use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::board::{Foundations, SUITS};
 use crate::solver::face::{KING, RANKS, rank, suit};
 use crate::solver::search::{HashSetVisited, Outcome, Strategy, run, run_probe_then_best_first};

@@ -9,6 +9,7 @@
 mod exhaustive_tests;
 mod heuristic;
 mod layout;
+mod play;
 mod position;
 mod steps;
 #[cfg(test)]
@@ -18,81 +19,12 @@ pub(in crate::solver) use position::Position;
 
 use crate::game::{Variant, YukonRules};
 use crate::moves::Move;
-use crate::pile::PileRef;
 use crate::rules::BuildRule;
-use crate::solver::board::{tableau, transfer};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
-use crate::solver::search::{
-    BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy,
-};
+use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy};
 use layout::{Layout128, Layout192};
 use position::COLUMNS;
 pub(in crate::solver) use steps::{Dest, Step};
-
-impl Position {
-    fn play(&mut self, step: Step, sink: &mut impl MoveSink) {
-        match step {
-            Step::Group { from, to, count } => {
-                let (from, to) = (usize::from(from), usize::from(to));
-                sink.emit(|| transfer(tableau(from), tableau(to), count));
-                self.columns.move_top(from, to, count);
-            }
-            Step::Up { from } => {
-                let from = usize::from(from);
-                if let Some(card) = self.columns.top(from) {
-                    sink.emit(|| transfer(tableau(from), self.foundations.pile_for(card), 1));
-                    self.columns.pop(from);
-                    self.foundations.place(card);
-                }
-            }
-            Step::Talon { draws, to } => self.play_talon(draws, to, sink),
-            Step::Down { suit, to } => {
-                let to = usize::from(to);
-                if let Some(card) = self.foundations.top(suit) {
-                    sink.emit(|| transfer(self.foundations.pile_for(card), tableau(to), 1));
-                    self.foundations.lift(suit);
-                    self.columns.push(to, card);
-                }
-            }
-        }
-    }
-
-    fn play_talon(&mut self, draws: u8, to: Dest, sink: &mut impl MoveSink) {
-        for _ in 0..draws {
-            sink.emit(|| Move::Stock);
-            self.talon.draw();
-        }
-        let Some(card) = self.talon.waste_top() else {
-            return;
-        };
-        match to {
-            Dest::Foundation => {
-                sink.emit(|| transfer(PileRef::Waste, self.foundations.pile_for(card), 1));
-                self.foundations.place(card);
-            }
-            Dest::Column(column) => {
-                let column = usize::from(column);
-                sink.emit(|| transfer(PileRef::Waste, tableau(column), 1));
-                self.columns.push(column, card);
-            }
-        }
-        self.talon.pop_waste();
-    }
-
-    fn apply_with(&mut self, step: Step, sink: &mut impl MoveSink) {
-        self.play(step, sink);
-        self.settle_with(sink);
-    }
-
-    /// The engine move of a direct step; talon plays carry their draws separately.
-    #[cfg(test)]
-    fn engine_move(&self, step: Step) -> Option<Move> {
-        let mut moves = Vec::new();
-        let mut copy = self.clone();
-        copy.play(step, &mut moves);
-        moves.pop()
-    }
-}
 
 impl Model for Position {
     type Step = Step;
