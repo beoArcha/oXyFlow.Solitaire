@@ -2,15 +2,16 @@
 //! [`Model::STEP_PENALTY`] for every step taken, is expanded next, the newest first among equals.
 //! Every generated position stays in memory, so the budget also bounds the memory.
 
-use super::poll::Poll;
-use super::step_buf::StepBuf;
-use super::store::{NodeArena, OpenHeap, StateCodec};
-use super::visited::{VisitedKey, VisitedSet, VisitedTable};
-use super::{Hooks, Model, Outcome, Searched, exhausted, solution};
+use super::super::poll::Poll;
+use super::super::step_buf::StepBuf;
+use super::super::store::{NodeArena, OpenHeap, StateCodec, WinCheck};
+use super::super::visited::{VisitedKey, VisitedSet, VisitedTable};
+use super::super::{Hooks, Model, Outcome, Searched};
+use super::exhausted;
 use crate::moves::Move;
 use crate::solver::hash::seen_with_budget;
 
-fn end<M: Model, C: StateCodec<M>>(arena: &NodeArena<'_, M, C>, outcome: Outcome) -> Searched {
+fn finish<M: Model, C: StateCodec<M>>(arena: &NodeArena<'_, M, C>, outcome: Outcome) -> Searched {
     Searched {
         outcome,
         nodes: arena.len() as u64,
@@ -50,6 +51,55 @@ where
     searched
 }
 
+struct Search<'a, M: Model, C: StateCodec<M>, V> {
+    root: &'a M,
+    prefix: &'a [Move],
+    budget: u64,
+    hooks: Hooks<'a>,
+    seen: V,
+    arena: NodeArena<'a, M, C>,
+    open: OpenHeap,
+    poll: Poll<'a>,
+}
+
+impl<'a, M: Model, C: StateCodec<M>, V: VisitedSet<M::Key>> Search<'a, M, C, V> {
+    #[inline(always)]
+    fn expand_step(&mut self, parent: &M, id: u32, depth: u16, step: M::Step) -> Option<Searched> {
+        if self.poll.stopped() {
+            return Some(finish(&self.arena, Outcome::Stopped));
+        }
+        let mut child = parent.clone();
+        child.apply(step);
+        if child.is_dead() || !self.seen.insert(child.key()) {
+            return None;
+        }
+        if self.arena.len() as u64 >= self.budget {
+            return Some(finish(&self.arena, Outcome::OutOfBudget));
+        }
+        match self
+            .arena
+            .check_win(self.root, self.prefix, id, step, &child, self.hooks)
+        {
+            WinCheck::Won(moves) => {
+                return Some(Searched {
+                    outcome: Outcome::Won(moves),
+                    nodes: self.arena.len() as u64 + 1,
+                });
+            }
+            WinCheck::PathFailed => return Some(finish(&self.arena, Outcome::OutOfBudget)),
+            WinCheck::Continue => {}
+        }
+        let Some((child_id, child_depth)) = self.arena.push_child(&child, id, step, depth) else {
+            return Some(finish(&self.arena, Outcome::OutOfBudget));
+        };
+        let priority = M::STEP_PENALTY
+            .saturating_mul(u32::from(child_depth))
+            .saturating_add(child.score());
+        self.open.push(priority, child_id);
+        None
+    }
+}
+
 fn search_with<M: Model, C: StateCodec<M>, V: VisitedSet<M::Key>>(
     root: &M,
     prefix: &[Move],
@@ -62,52 +112,32 @@ fn search_with<M: Model, C: StateCodec<M>, V: VisitedSet<M::Key>>(
     let mut arena = NodeArena::new(codec);
     let mut open = OpenHeap::new(usize::try_from(budget.max(1)).unwrap_or(0));
     let Some(root_id) = arena.push_root(root) else {
-        return (end(&arena, Outcome::OutOfBudget), seen);
+        return (finish(&arena, Outcome::OutOfBudget), seen);
     };
     open.push(root.score(), root_id);
+    let mut state = Search {
+        root,
+        prefix,
+        budget,
+        hooks,
+        seen,
+        arena,
+        open,
+        poll: Poll::new(hooks.stop),
+    };
     let mut steps = StepBuf::new();
-    let mut poll = Poll::new(hooks.stop);
-    while let Some(id) = open.pop() {
+    while let Some(id) = state.open.pop() {
         steps.clear();
-        let Some((parent, depth)) = arena.restore(id) else {
-            return (end(&arena, Outcome::OutOfBudget), seen);
+        let Some((parent, depth)) = state.arena.restore(id) else {
+            return (finish(&state.arena, Outcome::OutOfBudget), state.seen);
         };
         parent.steps(&mut steps);
         for step in steps.iter() {
-            if poll.stopped() {
-                return (end(&arena, Outcome::Stopped), seen);
+            if let Some(done) = state.expand_step(&parent, id, depth, step) {
+                return (done, state.seen);
             }
-            let mut child = parent.clone();
-            child.apply(step);
-            if child.is_dead() || !seen.insert(child.key()) {
-                continue;
-            }
-            if arena.len() as u64 >= budget {
-                return (end(&arena, Outcome::OutOfBudget), seen);
-            }
-            if child.is_won() || child.may_finish() {
-                let Some(mut path) = arena.path(id) else {
-                    return (end(&arena, Outcome::OutOfBudget), seen);
-                };
-                path.push(step);
-                if let Some(moves) = solution(root, prefix, &path, &child, hooks) {
-                    return (
-                        Searched {
-                            outcome: Outcome::Won(moves),
-                            nodes: arena.len() as u64 + 1,
-                        },
-                        seen,
-                    );
-                }
-            }
-            let Some((child_id, child_depth)) = arena.push_child(&child, id, step, depth) else {
-                return (end(&arena, Outcome::OutOfBudget), seen);
-            };
-            let priority = M::STEP_PENALTY
-                .saturating_mul(u32::from(child_depth))
-                .saturating_add(child.score());
-            open.push(priority, child_id);
         }
     }
-    (end(&arena, exhausted()), seen)
+    let done = finish(&state.arena, exhausted());
+    (done, state.seen)
 }
