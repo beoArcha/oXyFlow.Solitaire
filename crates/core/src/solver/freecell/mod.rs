@@ -26,7 +26,7 @@ use position::SUITS;
 pub(in crate::solver) use steps::Step;
 
 /// A card may go to its foundation for good when nothing can still need it as a base.
-pub(self) fn is_safe_for(rules: FreeCellRules, foundations: &Foundations, card: Face) -> bool {
+fn is_safe_for(rules: FreeCellRules, foundations: &Foundations, card: Face) -> bool {
     if !matches!(rules.build(), BuildRule::DownAlternating) {
         return true;
     }
