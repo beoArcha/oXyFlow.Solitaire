@@ -327,12 +327,24 @@ mod tests {
 
     #[test]
     fn solver_covers_ignores_other_families_options_across_all_variants() {
-        let golf_wrap = GameOptions {
-            golf_wrap: true,
+        let freecell_two = GameOptions {
+            freecell_cells: oxysol_core::FreeCellCells::Two,
             ..GameOptions::DEFAULT
         };
-        assert!(solver_covers(Variant::Klondike(DrawCount::One), golf_wrap));
-        assert!(!solver_covers(Variant::Golf, golf_wrap));
+        assert!(solver_covers(
+            Variant::Klondike(DrawCount::One),
+            freecell_two
+        ));
+        assert!(!solver_covers(
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            freecell_two
+        ));
+        let golf_both = GameOptions {
+            golf_wrap: true,
+            golf_king_stops: true,
+            ..GameOptions::DEFAULT
+        };
+        assert!(solver_covers(Variant::Golf, golf_both));
 
         let mut samples = vec![GameOptions::DEFAULT];
         for variant in Variant::ALL {
@@ -349,6 +361,7 @@ mod tests {
                 let covered = options.is_default_for(variant)
                     || matches!(variant, Variant::Klondike(_))
                     || (matches!(variant, Variant::Spider(_)) && options.spider_deal_empty)
+                    || variant == Variant::Golf
                     || (variant == Variant::TriPeaks && options.tripeaks_no_wrap);
                 assert_eq!(
                     solver_covers(variant, options),

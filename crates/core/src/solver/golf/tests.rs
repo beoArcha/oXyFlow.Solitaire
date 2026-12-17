@@ -1,13 +1,25 @@
 use super::*;
-use crate::game::{Game, Variant};
+use crate::game::{GameOptions, Variant};
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Model, Outcome, Strategy, run};
-use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk_with};
 use std::collections::HashSet;
 
-fn make(game: &dyn Game) -> Option<Position> {
-    Position::from_piles(&game.piles())
+fn option_cases() -> [(bool, bool); 4] {
+    [(false, false), (true, false), (false, true), (true, true)]
+}
+
+fn options_with(golf_wrap: bool, golf_king_stops: bool) -> GameOptions {
+    GameOptions {
+        golf_wrap,
+        golf_king_stops,
+        ..GameOptions::DEFAULT
+    }
+}
+
+fn position_with(piles: &[PileSnapshot], options: GameOptions) -> Position {
+    Position::from_piles_with(piles, options).unwrap()
 }
 
 fn tab(index: u8) -> PileRef {
@@ -31,22 +43,30 @@ fn search(piles: &[PileSnapshot]) -> Outcome {
     run(Strategy::DepthFirst, &position, 100_000, NO_HOOKS).outcome
 }
 
+fn search_with(piles: &[PileSnapshot], options: GameOptions) -> Outcome {
+    let position = position_with(piles, options);
+    run(Strategy::DepthFirst, &position, 100_000, NO_HOOKS).outcome
+}
+
 #[test]
 fn direct_steps_are_the_engine_moves() {
-    walk(Variant::Golf, |game, seed, history| {
-        let position = make(game).unwrap();
-        let mut steps = StepBuf::new();
-        position.direct(&mut steps);
-        let model = steps
-            .iter()
-            .filter_map(|step| position.engine_move(step))
-            .collect();
-        same_moves(
-            model,
-            game.legal_moves(),
-            &format!("seed {seed} after {}", history.len()),
-        );
-    });
+    for (golf_wrap, golf_king_stops) in option_cases() {
+        let options = options_with(golf_wrap, golf_king_stops);
+        walk_with(Variant::Golf, options, |game, seed, history| {
+            let position = Position::from_piles_with(&game.piles(), options).unwrap();
+            let mut steps = StepBuf::new();
+            position.direct(&mut steps);
+            let model = steps
+                .iter()
+                .filter_map(|step| position.engine_move(step))
+                .collect();
+            same_moves(
+                model,
+                game.legal_moves(),
+                &format!("{options:?} seed {seed} after {}", history.len()),
+            );
+        });
+    }
 }
 
 #[test]
@@ -73,6 +93,115 @@ fn the_stock_brings_the_card_that_starts_the_play() {
 fn a_card_with_no_neighbour_left_is_unwinnable() {
     let piles = table(&["9S", "3H"], "", "4D");
     assert!(matches!(search(&piles), Outcome::Exhausted(_)));
+}
+
+#[test]
+fn wrap_makes_king_and_ace_neighbours() {
+    let wrap = options_with(true, false);
+    let piles = table(&["AS"], "", "KD");
+    assert!(matches!(
+        search_with(&piles, wrap),
+        Outcome::Won(moves) if moves.len() == 1
+    ));
+    let piles = table(&["KS"], "", "AD");
+    assert!(matches!(
+        search_with(&piles, wrap),
+        Outcome::Won(moves) if moves.len() == 1
+    ));
+    let piles = table(&["AS", "KH"], "", "2D");
+    assert!(!position_with(&piles, wrap).is_dead());
+    assert!(matches!(
+        search_with(&piles, wrap),
+        Outcome::Won(moves) if moves.len() == 2
+    ));
+    assert!(position_with(&piles, GameOptions::DEFAULT).is_dead());
+}
+
+#[test]
+fn king_stops_blocks_plays_onto_a_king_only() {
+    let stops = options_with(false, true);
+    let piles = table(&["QS"], "", "KD");
+    assert!(matches!(search(&piles), Outcome::Won(moves) if moves.len() == 1));
+    assert!(matches!(search_with(&piles, stops), Outcome::Exhausted(_)));
+    let piles = table(&["KS"], "", "QD");
+    assert!(matches!(
+        search_with(&piles, stops),
+        Outcome::Won(moves) if moves.len() == 1
+    ));
+    let piles = table(&["QS"], "2C", "KD");
+    let position = position_with(&piles, stops);
+    let mut steps = StepBuf::new();
+    position.direct(&mut steps);
+    assert_eq!(steps.to_vec(), vec![Step::Draw]);
+}
+
+#[test]
+fn king_stops_takes_precedence_over_the_wrap() {
+    let both = options_with(true, true);
+    let piles = table(&["AS"], "", "KD");
+    assert!(matches!(search_with(&piles, both), Outcome::Exhausted(_)));
+    let piles = table(&["KS"], "", "AD");
+    assert!(matches!(
+        search_with(&piles, both),
+        Outcome::Won(moves) if moves.len() == 1
+    ));
+}
+
+#[test]
+fn king_stops_dead_test_keeps_a_queen_then_king_chain_alive() {
+    let stops = options_with(false, true);
+    let piles = table(&["KS QS"], "", "JD");
+    let position = position_with(&piles, stops);
+    assert!(!position.is_dead());
+    assert!(matches!(
+        search_with(&piles, stops),
+        Outcome::Won(moves) if moves.len() == 2
+    ));
+}
+
+#[test]
+fn king_stops_dead_test_does_not_let_a_king_bridge_two_groups() {
+    let both = options_with(true, true);
+    let piles = table(&["AS", "QS", "KS"], "", "JD");
+    let position = position_with(&piles, both);
+    assert!(position.is_dead());
+    assert!(matches!(search_with(&piles, both), Outcome::Exhausted(_)));
+    let wrap = options_with(true, false);
+    assert!(!position_with(&piles, wrap).is_dead());
+    assert!(matches!(
+        search_with(&piles, wrap),
+        Outcome::Won(moves) if moves.len() == 3
+    ));
+}
+
+#[test]
+fn covers_every_golf_option_combination() {
+    for (golf_wrap, golf_king_stops) in option_cases() {
+        assert!(covers(options_with(golf_wrap, golf_king_stops)));
+    }
+}
+
+#[test]
+fn option_solutions_replay_on_deal_with() {
+    use crate::solver::{SolveBudget, Verdict, default_budget, replays_to_win_with, solve_with};
+    let cases: [(&str, GameOptions, &[u64]); 3] = [
+        ("wrap", options_with(true, false), &[0, 1, 2]),
+        ("king stops", options_with(false, true), &[1, 2, 6]),
+        ("both", options_with(true, true), &[1, 2, 3]),
+    ];
+    let budget = SolveBudget::nodes(default_budget(Variant::Golf).unwrap());
+    for (name, options, seeds) in cases {
+        for &seed in seeds {
+            let Verdict::Winnable { moves } = solve_with(Variant::Golf, seed, options, budget)
+            else {
+                panic!("Golf {name} seed {seed} should be winnable");
+            };
+            assert!(
+                replays_to_win_with(Variant::Golf, seed, options, &moves),
+                "Golf {name} seed {seed}"
+            );
+        }
+    }
 }
 
 #[test]

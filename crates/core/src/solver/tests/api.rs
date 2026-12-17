@@ -386,13 +386,6 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
                 ..GameOptions::DEFAULT
             },
         ),
-        (
-            GOLF,
-            GameOptions {
-                golf_wrap: true,
-                ..GameOptions::DEFAULT
-            },
-        ),
     ];
     for (variant, options) in uncovered {
         let report = solve_report_with(variant, 0, options, budget(variant));
@@ -406,26 +399,35 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
         );
     }
 
-    let Verdict::Winnable { moves } = solve(GOLF, 7, budget(GOLF)) else {
-        panic!("Golf seed 7 should be winnable under default options");
+    let Verdict::Winnable { moves } = solve(FREECELL, 128, budget(FREECELL)) else {
+        panic!("FreeCell seed 128 should be winnable under default options");
     };
-    let uncovered_golf = GameOptions {
-        golf_wrap: true,
+    let uncovered_freecell = GameOptions {
+        freecell_cells: FreeCellCells::Two,
         ..GameOptions::DEFAULT
     };
-    assert!(replays_to_win_with(GOLF, 7, uncovered_golf, &moves));
     assert_eq!(
-        solve_from_with(GOLF, 7, uncovered_golf, &moves[..1], budget(GOLF)),
+        solve_from_with(
+            FREECELL,
+            128,
+            uncovered_freecell,
+            &moves[..1],
+            budget(FREECELL)
+        ),
         Verdict::Unknown
     );
     assert_eq!(
-        solve_from_with(GOLF, 7, uncovered_golf, &moves, budget(GOLF)),
+        solve_from_with(FREECELL, 128, uncovered_freecell, &moves, budget(FREECELL)),
         Verdict::Unknown
     );
-    let stopped_report =
-        solve_stoppable_with(GOLF, 7, uncovered_golf, &moves[..1], budget(GOLF), &|| {
-            false
-        });
+    let stopped_report = solve_stoppable_with(
+        FREECELL,
+        128,
+        uncovered_freecell,
+        &moves[..1],
+        budget(FREECELL),
+        &|| false,
+    );
     assert_eq!(stopped_report.verdict, Verdict::Unknown);
     assert_eq!(stopped_report.nodes, 0);
     assert!(!stopped_report.stopped);

@@ -5,7 +5,7 @@
 use crate::game::GameOptions;
 use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rules::RankWrap;
+use crate::rules::{RankWrap, rank_plays_onto_with_king_stops};
 use crate::solver::face::{NONE, cards_of};
 use crate::solver::waste::{RankStock, ranks_of};
 
@@ -19,6 +19,8 @@ pub(super) const KEY_BITS: u32 = COLUMNS as u32 * HEIGHT_BITS + STOCK_BITS + WAS
 pub(in crate::solver) struct Position {
     columns: [[u8; COLUMN_CARDS]; COLUMNS],
     heights: [usize; COLUMNS],
+    wrap: RankWrap,
+    king_stops: bool,
     stock: RankStock,
 }
 
@@ -32,7 +34,7 @@ impl Position {
     /// Reads the snapshot of a Golf game under `options`. `None` when it does not look like one.
     pub(in crate::solver) fn from_piles_with(
         piles: &[PileSnapshot],
-        _options: GameOptions,
+        options: GameOptions,
     ) -> Option<Self> {
         let mut columns = [[NONE; COLUMN_CARDS]; COLUMNS];
         let mut heights = [0; COLUMNS];
@@ -49,6 +51,8 @@ impl Position {
         Some(Self {
             columns,
             heights,
+            wrap: RankWrap::from_bool(options.golf_wrap),
+            king_stops: options.golf_king_stops,
             stock: RankStock::from_piles(piles)?,
         })
     }
@@ -66,9 +70,15 @@ impl Position {
         self.card_at_depth(column, 1)
     }
 
+    pub(super) fn plays_onto(&self, played: u8, onto: u8) -> bool {
+        rank_plays_onto_with_king_stops(played, onto, self.wrap, self.king_stops)
+    }
+
     pub(super) fn can_play(&self, column: usize) -> bool {
-        self.top(column)
-            .is_some_and(|top| self.stock.can_play_rank(top, RankWrap::NoWrap))
+        self.top(column).is_some_and(|top| {
+            self.stock
+                .can_play_rank_with(top, self.wrap, self.king_stops)
+        })
     }
 
     pub(super) fn height(&self, column: usize) -> usize {
@@ -94,7 +104,7 @@ impl Position {
         self.heights.iter().all(|&height| height == 0)
     }
 
-    /// True when remaining tableau ranks form more contiguous rank groups than chains can start.
+    /// True when remaining tableau ranks form more rank groups than chains can start.
     pub(super) fn is_dead(&self) -> bool {
         let mut rank_bits = 0u16;
         for (column, &height) in self.columns.iter().zip(&self.heights) {
@@ -104,7 +114,7 @@ impl Position {
         }
         let can_start_now = (0..COLUMNS).any(|column| self.can_play(column));
         self.stock
-            .is_dead(rank_bits, RankWrap::NoWrap, can_start_now)
+            .is_dead_with(rank_bits, self.wrap, self.king_stops, can_start_now)
     }
 
     pub(super) fn key(&self) -> u32 {

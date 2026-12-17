@@ -14,7 +14,6 @@ pub(in crate::solver) use position::Position;
 use crate::game::GameOptions;
 use crate::games::golf::COLUMNS;
 use crate::pile::PileRef;
-use crate::rules::{RankWrap, rank_plays_onto};
 use crate::solver::recipe::{FromStart, Start};
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps, waste_model};
@@ -55,7 +54,7 @@ impl Position {
                 } else {
                     self.top(other)
                 };
-                top.filter(|&top| rank_plays_onto(top, played, RankWrap::NoWrap))
+                top.filter(|&top| self.plays_onto(top, played))
             })
             .count();
         (next_plays, self.height(column))
@@ -77,7 +76,12 @@ impl FromStart for Position {
 }
 
 fn covers(options: GameOptions) -> bool {
-    options.is_default()
+    GameOptions {
+        golf_wrap: false,
+        golf_king_stops: false,
+        ..options
+    }
+    .is_default()
 }
 
 waste_model!(u32, COLUMNS, PileRef::Tableau);

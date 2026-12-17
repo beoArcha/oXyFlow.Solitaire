@@ -187,6 +187,54 @@ fn the_variants_that_are_rarely_proven_say_the_search_can_take_long() {
 }
 
 #[test]
+fn golf_options_are_searched_for_a_winnable_deal() {
+    let cases = [
+        GameOptions {
+            golf_wrap: true,
+            ..GameOptions::DEFAULT
+        },
+        GameOptions {
+            golf_king_stops: true,
+            ..GameOptions::DEFAULT
+        },
+        GameOptions {
+            golf_wrap: true,
+            golf_king_stops: true,
+            ..GameOptions::DEFAULT
+        },
+    ];
+    let variant = Variant::Golf;
+    for options in cases {
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                winnable_only: true,
+                game_options: options,
+                ..Settings::default()
+            }),
+            ..MemoryStorage::default()
+        };
+        let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+        h.solver.borrow_mut().accept_nth = Some(2);
+        h.press(KeyCode::Enter);
+        h.focus_game_variant(variant);
+        h.press(KeyCode::Enter);
+        let submitted = h.solver.borrow().submitted.clone();
+        assert!(!submitted.is_empty(), "{options:?}");
+        assert!(
+            submitted
+                .iter()
+                .all(|query| query.variant == variant && query.options == options),
+            "{options:?}"
+        );
+        assert_eq!(
+            h.app.board().session().map(|session| session.variant()),
+            Some(variant),
+            "{options:?}"
+        );
+    }
+}
+
+#[test]
 fn every_yukon_variant_searches_for_a_winnable_deal_and_deals_it_marked() {
     let family = [
         YukonRules::Classic,
@@ -303,9 +351,9 @@ fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
     }
 }
 
-fn golf_rules_changed() -> Harness {
+fn freecell_rules_changed() -> Harness {
     let options = GameOptions {
-        golf_wrap: true,
+        freecell_cells: FreeCellCells::Two,
         ..GameOptions::DEFAULT
     };
     let storage = MemoryStorage {
@@ -332,12 +380,13 @@ fn row_of(h: &mut Harness, needle: &str) -> u16 {
 }
 
 #[test]
-fn the_changed_golf_rule_marks_only_golf() {
-    let mut h = golf_rules_changed();
+fn the_changed_freecell_rule_marks_only_freecell() {
+    let mut h = freecell_rules_changed();
     let text = h.text();
+    let freecell = Variant::FreeCell(FreeCellRules::Classic);
     assert!(
-        text.contains(&marked_as_without_search(Variant::Golf)),
-        "Golf with its rule changed carries the mark\n{text}"
+        text.contains(&marked_as_without_search(freecell)),
+        "FreeCell with its rule changed carries the mark\n{text}"
     );
     assert!(
         !text.contains(&marked_as_without_search(Variant::Klondike(
@@ -348,17 +397,17 @@ fn the_changed_golf_rule_marks_only_golf() {
 }
 
 #[test]
-fn the_note_follows_the_focused_game_when_golf_rules_change() {
-    let mut h = golf_rules_changed();
-    h.focus_game_variant(Variant::Golf);
+fn the_note_follows_the_focused_game_when_freecell_rules_change() {
+    let mut h = freecell_rules_changed();
+    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
     let text = h.text();
     assert!(
         text.contains(t("menu.winnable.options_hint").as_ref()),
-        "Golf focused: the note names the changed rules\n{text}"
+        "FreeCell focused: the note names the changed rules\n{text}"
     );
     assert!(
         !text.contains(t("menu.winnable.on_hint").as_ref()),
-        "Golf focused: the note does not promise a search\n{text}"
+        "FreeCell focused: the note does not promise a search\n{text}"
     );
     h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
     let text = h.text();
@@ -368,7 +417,7 @@ fn the_note_follows_the_focused_game_when_golf_rules_change() {
     );
     assert!(
         !text.contains(t("menu.winnable.options_hint").as_ref()),
-        "Klondike focused: the note does not warn about Golf\n{text}"
+        "Klondike focused: the note does not warn about FreeCell\n{text}"
     );
 }
 
@@ -399,8 +448,8 @@ fn the_no_search_note_fits_at_100_by_30_in_every_locale() {
 }
 
 #[test]
-fn moving_focus_between_golf_and_klondike_moves_no_chrome_row() {
-    let mut h = golf_rules_changed();
+fn moving_focus_between_freecell_and_klondike_moves_no_chrome_row() {
+    let mut h = freecell_rules_changed();
     let positions_of = |h: &mut Harness| {
         (
             row_of(h, &t("common.select.title")),
@@ -408,16 +457,16 @@ fn moving_focus_between_golf_and_klondike_moves_no_chrome_row() {
             row_of(h, &t("settings.row.winnable_only")),
         )
     };
-    h.focus_game_variant(Variant::Golf);
-    let golf_positions = positions_of(&mut h);
+    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
+    let freecell_positions = positions_of(&mut h);
     h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
-    assert_eq!(positions_of(&mut h), golf_positions);
+    assert_eq!(positions_of(&mut h), freecell_positions);
 }
 
 #[test]
 fn a_focused_switch_keeps_the_note_of_the_last_game() {
-    let mut h = golf_rules_changed();
-    h.focus_game_variant(Variant::Golf);
+    let mut h = freecell_rules_changed();
+    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
     h.press(KeyCode::Tab);
     let text = h.text();
     assert!(
@@ -428,8 +477,8 @@ fn a_focused_switch_keeps_the_note_of_the_last_game() {
 
 #[test]
 fn a_family_heading_shows_the_general_note() {
-    let mut h = golf_rules_changed();
-    h.focus_game_variant(Variant::Golf);
+    let mut h = freecell_rules_changed();
+    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
     h.press(KeyCode::Up);
     assert_eq!(h.app.game_select_focused_variant(), None, "the heading");
     let text = h.text();

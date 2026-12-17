@@ -46,7 +46,9 @@ pub(in crate::solver) fn with_model_with<V: ModelVisitor>(
         Variant::Yukon(rules) => {
             visitor.visit(|game| yukon::Position::from_piles(rules, &game.piles()))
         }
-        Variant::Golf => visitor.visit(|game| golf::Position::from_piles(&game.piles())),
+        Variant::Golf => {
+            visitor.visit(|game| golf::Position::from_piles_with(&game.piles(), options))
+        }
         Variant::TriPeaks => visitor.visit(|game| tripeaks::Position::from_piles(&game.piles())),
         Variant::Scorpion(_) => panic!("{variant:?} has no model"),
     }

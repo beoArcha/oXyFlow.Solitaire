@@ -4,7 +4,7 @@
 mod steps;
 
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rules::{RankWrap, rank_plays_onto};
+use crate::rules::{RankWrap, rank_plays_onto, rank_plays_onto_with_king_stops};
 use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
 
 pub(super) use steps::{Step, collect_direct, order_steps, play_step};
@@ -48,7 +48,18 @@ impl RankStock {
 
     #[inline]
     pub(super) fn can_play_rank(&self, card_rank: u8, wrap: RankWrap) -> bool {
-        self.waste != NO_WASTE && rank_plays_onto(card_rank, self.waste, wrap)
+        self.can_play_rank_with(card_rank, wrap, false)
+    }
+
+    #[inline]
+    pub(super) fn can_play_rank_with(
+        &self,
+        card_rank: u8,
+        wrap: RankWrap,
+        king_stops: bool,
+    ) -> bool {
+        self.waste != NO_WASTE
+            && rank_plays_onto_with_king_stops(card_rank, self.waste, wrap, king_stops)
     }
 
     #[inline]
@@ -66,10 +77,25 @@ impl RankStock {
 
     #[inline]
     pub(super) fn is_dead(&self, rank_bits: u16, wrap: RankWrap, can_start_now: bool) -> bool {
+        self.is_dead_with(rank_bits, wrap, false, can_start_now)
+    }
+
+    #[inline]
+    pub(super) fn is_dead_with(
+        &self,
+        rank_bits: u16,
+        wrap: RankWrap,
+        king_stops: bool,
+        can_start_now: bool,
+    ) -> bool {
         if rank_bits == 0 {
             return false;
         }
-        let groups = rank_groups(rank_bits, |a, b| rank_plays_onto(a, b, wrap));
+        let groups = if king_stops {
+            king_stops_groups(rank_bits, wrap)
+        } else {
+            rank_groups(rank_bits, |a, b| rank_plays_onto(a, b, wrap))
+        };
         groups > self.stock_len + usize::from(can_start_now)
     }
 
@@ -78,6 +104,16 @@ impl RankStock {
         let with_stock = (prefix << STOCK_BITS) | (self.stock_len as u64);
         (with_stock << WASTE_BITS) | u64::from(self.waste)
     }
+}
+
+fn king_stops_groups(rank_bits: u16, wrap: RankWrap) -> usize {
+    let king_bit = 1u16 << face::KING;
+    let non_king = rank_bits & !king_bit;
+    let groups = rank_groups(non_king, |a, b| rank_plays_onto(a, b, wrap));
+    let king_has_predecessor = (0..face::RANKS)
+        .any(|card| non_king & (1 << card) != 0 && rank_plays_onto(face::KING, card, wrap));
+    let king_needs_group = rank_bits & king_bit != 0 && !king_has_predecessor;
+    groups + usize::from(king_needs_group)
 }
 
 pub(super) fn ranks_of(piles: &[PileSnapshot], pile: PileRef) -> impl Iterator<Item = u8> + '_ {
