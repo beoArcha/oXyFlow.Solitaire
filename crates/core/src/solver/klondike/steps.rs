@@ -1,7 +1,9 @@
 //! The steps of a Klondike position: every direct move, the talon plays that need stock draws first,
 //! and the pruned, ordered list the search walks.
 
-use super::position::{COLUMN_CAPACITY, COLUMNS, Position, SUITS};
+use super::is_safe;
+use super::position::{COLUMN_CAPACITY, COLUMNS, Position, SUITS, TALON_CAPACITY};
+use crate::solver::board::Talon;
 use crate::solver::face::Face;
 use crate::solver::search::{Field, StepBuf, pack_run, unpack_run};
 
@@ -113,18 +115,19 @@ impl Position {
     }
 
     fn column_moves(&self, from: usize, out: &mut StepBuf<Step>) {
-        let up = self.face_up(from);
+        let up = self.columns.face_up(from);
         if self
+            .columns
             .top(from)
-            .is_some_and(|top| self.foundation_accepts(top))
+            .is_some_and(|top| self.foundations.accepts(top))
         {
             out.push(Step::Up { from: index(from) });
         }
-        for count in 1..=up {
-            let card = self.cols[from][self.len[from] - count];
+        for count in 1..=up.len() {
+            let card = up[up.len() - count];
             let mut empty_done = false;
             for to in (0..COLUMNS).filter(|&to| to != from) {
-                let empty = self.len[to] == 0;
+                let empty = self.columns.is_empty(to);
                 if self.accepts(to, card) && !(empty && empty_done) {
                     empty_done |= empty;
                     out.push(Step::Run {
@@ -139,15 +142,15 @@ impl Position {
 
     /// The plays of `card`, the waste top after `draws` stock moves.
     fn placements(&self, card: Face, draws: u8, out: &mut StepBuf<Step>) {
-        if self.foundation_accepts(card) {
+        if self.foundations.accepts(card) {
             out.push(Step::Talon {
                 draws,
                 to: Dest::Foundation,
             });
         }
-        let first_empty = (0..COLUMNS).find(|&to| self.len[to] == 0);
+        let first_empty = self.columns.first_empty();
         for to in 0..COLUMNS {
-            let empty = self.len[to] == 0;
+            let empty = self.columns.is_empty(to);
             if self.accepts(to, card) && (!empty || first_empty == Some(to)) {
                 out.push(Step::Talon {
                     draws,
@@ -158,12 +161,12 @@ impl Position {
     }
 
     fn retreats(&self, suit: usize, out: &mut StepBuf<Step>) {
-        let Some(card) = self.foundation_top(suit) else {
+        let Some(card) = self.foundations.top(index(suit)) else {
             return;
         };
-        let first_empty = (0..COLUMNS).find(|&to| self.len[to] == 0);
+        let first_empty = self.columns.first_empty();
         for to in 0..COLUMNS {
-            let empty = self.len[to] == 0;
+            let empty = self.columns.is_empty(to);
             if self.accepts(to, card) && (!empty || first_empty == Some(to)) {
                 out.push(Step::Down {
                     suit: index(suit),
@@ -177,7 +180,7 @@ impl Position {
     /// stock moves each needs. Drawing without playing is never a step of its own: it can always
     /// be postponed until the play it prepares.
     fn talon_plays(&self, out: &mut StepBuf<Step>) {
-        let waste_mask = |talon: &super::position::Talon| -> u32 {
+        let waste_mask = |talon: &Talon<TALON_CAPACITY>| -> u32 {
             u32::try_from(talon.in_order().1)
                 .ok()
                 .and_then(|len| 1_u32.checked_shl(len))
@@ -189,7 +192,7 @@ impl Position {
             if talon.is_empty() {
                 return;
             }
-            talon.draw(self.draw);
+            talon.draw_redeal(self.draw);
             let bit = waste_mask(&talon);
             if seen & bit != 0 {
                 return;
@@ -218,38 +221,41 @@ impl Position {
             }
             Step::Up { from } => {
                 let from = usize::from(from);
-                let reveals = self.len[from] - self.hidden[from] == 1 && self.hidden[from] > 0;
+                let reveals =
+                    self.columns.face_up(from).len() == 1 && self.columns.hidden(from) > 0;
                 Some(if reveals { 900 } else { 800 })
             }
             Step::Talon { draws, to } => {
                 let base: u32 = match to {
                     Dest::Foundation => 750,
-                    Dest::Column(column) if self.len[usize::from(column)] == 0 => 650,
+                    Dest::Column(column) if self.columns.is_empty(usize::from(column)) => 650,
                     Dest::Column(_) => 600,
                 };
                 Some(base.saturating_sub(u32::from(draws)))
             }
             Step::Down { suit, .. } => self
-                .foundation_top(usize::from(suit))
-                .filter(|&card| !self.is_safe(card))
+                .foundations
+                .top(suit)
+                .filter(|&card| !is_safe(&self.foundations, card))
                 .map(|_| 50),
         }
     }
 
     fn score_run(&self, from: usize, to: usize, count: usize) -> Option<u32> {
-        let whole = count == self.face_up(from);
-        let to_empty = self.len[to] == 0;
-        if whole && to_empty && self.hidden[from] == 0 {
+        let hidden = self.columns.hidden(from);
+        let whole = count == self.columns.face_up(from).len();
+        let to_empty = self.columns.is_empty(to);
+        if whole && to_empty && hidden == 0 {
             return None;
         }
-        if whole && self.hidden[from] > 0 {
-            return Some(1000 + 30 * u32::try_from(self.hidden[from]).unwrap_or(0));
+        if whole && hidden > 0 {
+            return Some(1000 + 30 * u32::from(hidden));
         }
         if whole {
             return Some(400);
         }
-        let exposed = self.cols[from][self.len[from] - count - 1];
-        Some(if self.foundation_accepts(exposed) {
+        let exposed = self.columns.cards(from)[self.columns.len(from) - count - 1];
+        Some(if self.foundations.accepts(exposed) {
             700
         } else {
             150

@@ -17,7 +17,8 @@
 #[cfg(test)]
 mod tests;
 
-use super::position::{COLUMNS, DECK, Position, SUITS, TALON_CAPACITY, Talon};
+use super::position::{COLUMNS, DECK, Position, SUITS, TALON_CAPACITY};
+use crate::solver::board::Talon;
 use crate::solver::face::{Face, KING, NONE, RANKS, is_red, rank, suit};
 use crate::solver::packed::{Packed, Reader, Writer};
 use crate::solver::search::StateCodec;
@@ -115,7 +116,7 @@ impl Layout {
 
     pub(super) fn encode(&self, position: &Position) -> Option<Code> {
         let mut writer = Writer::<Word>::default();
-        for &height in &position.found {
+        for height in position.foundations.heights() {
             writer.put(FOUNDATION_BITS, u64::from(height));
         }
         let (cards, drawn) = position.talon.in_order();
@@ -124,8 +125,11 @@ impl Layout {
         let mut parents = 0;
         for column in 0..COLUMNS {
             writer.put(COLUMN_BITS, self.column_state(position, column)?);
-            let face_up =
-                position.cols[column].get(position.hidden[column]..position.len[column])?;
+            let hidden = usize::from(position.columns.hidden(column));
+            let face_up = position
+                .columns
+                .raw(column)
+                .get(hidden..position.columns.len(column))?;
             for pair in face_up.windows(2) {
                 parents |= in_second_pair(pair[0]).checked_shl(parent_bit(pair[1])?)?;
             }
@@ -146,15 +150,15 @@ impl Layout {
     }
 
     fn column_state(&self, position: &Position, column: usize) -> Option<u64> {
-        if position.len[column] == 0 {
+        if position.columns.is_empty(column) {
             return Some(EMPTY_COLUMN);
         }
-        let hidden = position.hidden[column];
-        let first = *position.cols[column].get(hidden)?;
+        let hidden = usize::from(position.columns.hidden(column));
+        let first = *position.columns.raw(column).get(hidden)?;
         if hidden == 0 && rank(first) == KING {
             return Some(FIRST_KING + u64::from(suit(first)));
         }
-        let at_root = *self.root.cols[column].get(hidden)?;
+        let at_root = *self.root.columns.raw(column).get(hidden)?;
         (first == at_root).then_some(u64::try_from(hidden).ok()?)
     }
 
@@ -163,34 +167,40 @@ impl Layout {
         let mut unplaced = Unplaced((1 << DECK) - 1);
         let mut position = self.root.clone();
         for suit in 0..SUITS {
-            position.found[suit] = read_foundation(suit, &mut reader, &mut unplaced)?;
+            position
+                .foundations
+                .set_height(suit, read_foundation(suit, &mut reader, &mut unplaced)?);
         }
         position.talon = self.read_talon(&mut reader, &mut unplaced)?;
         for column in 0..COLUMNS {
             let state = reader.take(COLUMN_BITS);
             let (hidden, first) = self.column_start(column, state)?;
-            for &card in self.root.cols[column].get(..hidden)? {
+            for &card in self.root.columns.raw(column).get(..usize::from(hidden))? {
                 unplaced.take(card)?;
             }
-            position.hidden[column] = hidden;
-            position.len[column] = hidden;
+            position.columns.reset_with_hidden(column, hidden);
             if let Some(card) = first {
-                position.push(column, unplaced.take(card)?);
+                position.columns.push(column, unplaced.take(card)?);
             }
         }
         let parents = reader.take(PARENT_BITS);
         for column in 0..COLUMNS {
             while let Some(card) = position
+                .columns
                 .top(column)
                 .and_then(|top| child_of(top, parents, &unplaced))
             {
-                position.push(column, unplaced.take(card)?);
+                position.columns.push(column, unplaced.take(card)?);
             }
         }
         (unplaced.0 == 0).then_some(position)
     }
 
-    fn read_talon(&self, reader: &mut Reader<Word>, unplaced: &mut Unplaced) -> Option<Talon> {
+    fn read_talon(
+        &self,
+        reader: &mut Reader<Word>,
+        unplaced: &mut Unplaced,
+    ) -> Option<Talon<TALON_CAPACITY>> {
         let set = reader.take(TALON_BITS);
         let drawn = usize::try_from(reader.take(CURSOR_BITS)).ok()?;
         let mut cards = [NONE; TALON_CAPACITY];
@@ -203,7 +213,7 @@ impl Layout {
     }
 
     /// The number of face-down cards of a column and its first face-up card.
-    fn column_start(&self, column: usize, state: u64) -> Option<(usize, Option<Face>)> {
+    fn column_start(&self, column: usize, state: u64) -> Option<(u8, Option<Face>)> {
         if state == EMPTY_COLUMN {
             return Some((0, None));
         }
@@ -211,9 +221,9 @@ impl Layout {
             let king = u8::try_from(suit).ok()? * RANKS + KING;
             return Some((0, Some(king)));
         }
-        let hidden = usize::try_from(state).ok()?;
-        let first = *self.root.cols[column].get(hidden)?;
-        (hidden <= self.root.hidden[column]).then_some((hidden, Some(first)))
+        let hidden = u8::try_from(state).ok()?;
+        let first = *self.root.columns.raw(column).get(usize::from(hidden))?;
+        (hidden <= self.root.columns.hidden(column)).then_some((hidden, Some(first)))
     }
 }
 

@@ -2,10 +2,6 @@ use super::Talon;
 use crate::solver::face::Face;
 use crate::solver::hash::PositionHash;
 
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "wired into Klondike in the follow-up O-137 PR")
-)]
 impl<const CARDS: usize> Talon<CARDS> {
     /// One stock move: `count` cards to the waste, or the whole waste back to the stock when the
     /// stock is empty.

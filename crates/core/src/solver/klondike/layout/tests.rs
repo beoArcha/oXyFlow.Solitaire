@@ -54,14 +54,15 @@ struct Shown {
 impl Shown {
     fn add(&mut self, root: &Position, position: &Position) {
         for column in 0..COLUMNS {
-            let cards = &position.cols[column][..position.len[column]];
+            let cards = position.columns.cards(column);
+            let hidden = usize::from(position.columns.hidden(column));
             self.empty_column |= cards.is_empty();
             self.king_on_an_emptied_column |= cards.first().is_some_and(|&first| {
-                rank(first) == KING && first != root.cols[column][0] && position.hidden[column] == 0
+                rank(first) == KING && first != root.columns.raw(column)[0] && hidden == 0
             });
             self.two_on_a_three |= cards
                 .windows(2)
-                .skip(position.hidden[column])
+                .skip(hidden)
                 .any(|pair| rank(pair[1]) == LOWEST_CHILD);
         }
     }
@@ -81,8 +82,9 @@ fn random_reachable_positions_come_back_from_a_dealt_and_a_mid_game_root() {
         for seed in 0..SEEDS {
             let root = dealt(draw, seed);
             CONTRACT.check_walk(&root, seed, PICKS, |before, after| {
-                shown.card_back_from_a_foundation |=
-                    (0..SUITS).any(|suit| after.found[suit] < before.found[suit]);
+                shown.card_back_from_a_foundation |= (0..SUITS).any(|suit| {
+                    after.foundations.heights()[suit] < before.foundations.heights()[suit]
+                });
                 shown.add(&root, after);
             });
         }
@@ -116,9 +118,9 @@ fn the_largest_and_smallest_value_of_every_field_come_back() {
         let layout = Layout::of(&root).unwrap();
         let mut drawn = root.clone();
         while drawn.talon.in_order().1 < TALON_CAPACITY {
-            drawn.talon.draw(root.draw);
+            drawn.talon.draw_redeal(root.draw);
         }
-        assert_eq!(root.hidden[COLUMNS - 1], 6);
+        assert_eq!(root.columns.hidden(COLUMNS - 1), 6);
         assert_comes_back(&layout, &root);
         assert_comes_back(&layout, &drawn);
 
@@ -186,6 +188,12 @@ fn the_packed_and_the_whole_search_are_the_same_search() {
         }
     }
     assert_eq!(ends.len(), 3, "a win, a proof and a spent budget");
+}
+
+#[test]
+fn code_is_sixteen_bytes_with_eight_byte_alignment() {
+    assert_eq!(size_of::<Code>(), 16);
+    assert_eq!(align_of::<Code>(), 8);
 }
 
 #[test]

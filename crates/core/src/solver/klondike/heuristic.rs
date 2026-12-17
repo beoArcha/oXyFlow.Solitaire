@@ -18,8 +18,10 @@ impl Position {
     fn face_down_work(&self) -> u32 {
         (0..COLUMNS)
             .map(|column| {
-                (0..self.hidden[column]).fold(0, |work, depth| {
-                    let above = self.len[column] - 1 - depth;
+                let hidden = usize::from(self.columns.hidden(column));
+                let len = self.columns.len(column);
+                (0..hidden).fold(0, |work, depth| {
+                    let above = len - 1 - depth;
                     work + PER_FACE_DOWN
                         + PER_CARD_ABOVE_FACE_DOWN * u32::try_from(above).unwrap_or(0)
                 })
@@ -30,13 +32,14 @@ impl Position {
     /// The cards that lie above the card of each unfinished foundation, in the tableau only: a
     /// card still in the talon is reached by drawing and needs no uncovering.
     fn buried_next_work(&self) -> u32 {
+        let heights = self.foundations.heights();
         (0..SUITS)
-            .filter(|&suit| self.found[suit] < RANKS)
+            .filter(|&suit| heights[suit] < RANKS)
             .map(|suit| {
-                let wanted = u8::try_from(suit).unwrap_or(0) * RANKS + self.found[suit];
+                let wanted = u8::try_from(suit).unwrap_or(0) * RANKS + heights[suit];
                 (0..COLUMNS)
                     .find_map(|column| {
-                        let cards = &self.cols[column][..self.len[column]];
+                        let cards = self.columns.cards(column);
                         cards.iter().position(|&card| card == wanted).map(|at| {
                             let above = cards.len() - 1 - at;
                             PER_CARD_ABOVE_NEXT * u32::try_from(above).unwrap_or(0)
@@ -48,7 +51,7 @@ impl Position {
     }
 
     pub(super) fn work_left(&self) -> u32 {
-        let home = u32::from(self.found.iter().sum::<u8>());
+        let home = u32::from(self.foundations.heights().iter().sum::<u8>());
         PER_CARD_AWAY * (u32::from(DECK) - home) + self.face_down_work() + self.buried_next_work()
     }
 }
