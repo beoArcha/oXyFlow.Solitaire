@@ -27,6 +27,7 @@ pub(crate) mod spider;
 #[cfg(test)]
 mod tests;
 pub(crate) mod tripeaks;
+mod waste;
 pub(crate) mod yukon;
 
 pub use recipe::SolverRecipe;

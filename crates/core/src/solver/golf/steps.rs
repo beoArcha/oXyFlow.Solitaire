@@ -2,9 +2,11 @@
 //! to the waste top, plays first.
 
 use super::position::Position;
-use crate::games::golf::{COLUMN_CARDS, COLUMNS};
+use crate::games::golf::COLUMNS;
 use crate::rules::{RankWrap, rank_plays_onto};
-use crate::solver::search::{StepBuf, pack_draw_or_play, unpack_draw_or_play};
+use crate::solver::search::StepBuf;
+pub(in crate::solver) use crate::solver::waste::Step;
+use crate::solver::waste::{collect_direct, order_steps};
 
 /// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
 /// `u32` score so order matches `Option<(usize, usize)>`.
@@ -12,7 +14,7 @@ const HEIGHT_SHIFT: u32 = 4;
 
 const _: () = {
     assert!(COLUMNS < (1 << HEIGHT_SHIFT));
-    assert!(COLUMN_CARDS < (1 << HEIGHT_SHIFT));
+    assert!(crate::games::golf::COLUMN_CARDS < (1 << HEIGHT_SHIFT));
 };
 
 fn pack_score(score: Option<(usize, usize)>) -> u32 {
@@ -25,45 +27,12 @@ fn pack_score(score: Option<(usize, usize)>) -> u32 {
     }
 }
 
-/// One edge of the search.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::solver) enum Step {
-    /// Turn the top stock card onto the waste.
-    Draw,
-    /// Play the top card of a column onto the waste.
-    Play(u8),
-}
-
-impl Step {
-    pub(super) fn pack(self) -> Option<u16> {
-        let play = match self {
-            Self::Draw => None,
-            Self::Play(column) => Some(column),
-        };
-        pack_draw_or_play(COLUMNS, play)
-    }
-
-    pub(super) fn unpack(raw: u16) -> Option<Self> {
-        unpack_draw_or_play(COLUMNS, raw, Self::Draw, Self::Play)
-    }
-}
-
 impl Position {
-    /// Every legal move: the stock turn, then each column play.
     pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
-        if self.can_draw() {
-            out.push(Step::Draw);
-        }
-        out.extend(
-            (0..COLUMNS)
-                .filter(|&column| self.can_play(column))
-                .filter_map(|column| u8::try_from(column).ok().map(Step::Play)),
-        );
+        collect_direct(self.can_draw(), COLUMNS, |c| self.can_play(c), out);
     }
 
-    /// How promising playing `column` is: the number of column tops, once its top card has left,
-    /// that are adjacent to that card (what the new waste top lets us play next), then the cards
-    /// still in the column.
+    /// How promising playing `column` is: adjacent tops exposed, then cards left in `column`.
     fn score(&self, column: usize) -> (usize, usize) {
         let Some(played) = self.top(column) else {
             return (0, 0);
@@ -81,18 +50,12 @@ impl Position {
         (next_plays, self.height(column))
     }
 
-    fn score_step(&self, step: Step) -> u32 {
-        match step {
-            Step::Draw => pack_score(None),
-            Step::Play(column) => pack_score(Some(self.score(usize::from(column)))),
-        }
-    }
-
-    /// The steps worth searching, best first: plays by [`Position::score`], the stock turn last.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
-        out.clear();
-        self.direct(out);
-        out.sort_desc_by_score(|step| self.score_step(step));
+        order_steps(
+            out,
+            |buf| self.direct(buf),
+            |c| pack_score(Some(self.score(c))),
+        );
     }
 }
 

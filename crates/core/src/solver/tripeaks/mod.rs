@@ -9,36 +9,25 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
+use crate::games::tripeaks::POSITIONS;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
     Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
+use crate::solver::waste::play_step;
 use position::PLACES;
 pub(in crate::solver) use steps::Step;
 
-fn peak(at: usize) -> PileRef {
-    let (row, index) = PLACES[at];
+fn peak(at: u8) -> PileRef {
+    let (row, index) = PLACES[usize::from(at)];
     PileRef::Pyramid { row, index }
 }
 
 impl Position {
     fn play_step(&mut self, step: Step, sink: &mut impl MoveSink) {
-        match step {
-            Step::Draw => {
-                sink.emit(|| Move::Stock);
-                self.draw();
-            }
-            Step::Play(at) => {
-                sink.emit(|| Move::Transfer {
-                    from: peak(usize::from(at)),
-                    to: PileRef::Waste,
-                    count: 1,
-                });
-                self.play(usize::from(at));
-            }
-        }
+        play_step(self, step, peak, Self::draw, Self::play, sink);
     }
 
     #[cfg(test)]
@@ -74,11 +63,11 @@ impl Model for Position {
     }
 
     fn pack_step(step: Step) -> Option<u16> {
-        step.pack()
+        step.pack_with(POSITIONS)
     }
 
     fn unpack_step(raw: u16) -> Option<Step> {
-        Step::unpack(raw)
+        Step::unpack_with(POSITIONS, raw)
     }
 
     fn settle(&mut self, _moves: &mut Vec<Move>) {}
@@ -98,7 +87,7 @@ impl FromStart for Position {
     }
 }
 
-/// Depth-first search recipe for TriPeaks with default node budget `budget`.
+/// Depth-first recipe for TriPeaks with default node budget `budget`.
 pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
     SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget)
 }

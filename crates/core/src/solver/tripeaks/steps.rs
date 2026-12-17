@@ -4,11 +4,12 @@
 use super::position::{COVERS, PLACES, Position};
 use crate::games::tripeaks::POSITIONS;
 use crate::rules::{RankWrap, rank_plays_onto};
-use crate::solver::search::{StepBuf, pack_draw_or_play, unpack_draw_or_play};
+use crate::solver::search::StepBuf;
+pub(in crate::solver) use crate::solver::waste::Step;
+use crate::solver::waste::{collect_direct, order_steps};
 
-/// Maximum row index in [`PLACES`] (4 rows, 0..=3).
-const MAX_ROW: u8 = 3;
 /// Bit shifts packing `(next_plays, uncovers, row)` losslessly into a `u32` score.
+const MAX_ROW: u8 = 3;
 const UNCOVERS_SHIFT: u32 = 4;
 const NEXT_PLAYS_SHIFT: u32 = 10;
 
@@ -29,37 +30,9 @@ fn pack_score(score: Option<(usize, usize, u8)>) -> u32 {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::solver) enum Step {
-    Draw,
-    Play(u8),
-}
-
-impl Step {
-    pub(super) fn pack(self) -> Option<u16> {
-        let play = match self {
-            Self::Draw => None,
-            Self::Play(at) => Some(at),
-        };
-        pack_draw_or_play(POSITIONS, play)
-    }
-
-    pub(super) fn unpack(raw: u16) -> Option<Self> {
-        unpack_draw_or_play(POSITIONS, raw, Self::Draw, Self::Play)
-    }
-}
-
 impl Position {
-    /// Every legal move: the stock turn, then each playable peak card.
     pub(super) fn direct(&self, out: &mut StepBuf<Step>) {
-        if self.can_draw() {
-            out.push(Step::Draw);
-        }
-        out.extend(
-            (0..POSITIONS)
-                .filter(|&at| self.can_play(at))
-                .map(|at| Step::Play(u8::try_from(at).unwrap_or(0))),
-        );
+        collect_direct(self.can_draw(), POSITIONS, |at| self.can_play(at), out);
     }
 
     fn score(&self, at: usize) -> (usize, usize, u8) {
@@ -78,22 +51,15 @@ impl Position {
                     && rank_plays_onto(self.ranks[other], played, RankWrap::Wrap)
             })
             .count();
-        let row = PLACES[at].0;
-        (next_plays, uncovers, row)
+        (next_plays, uncovers, PLACES[at].0)
     }
 
-    fn score_step(&self, step: Step) -> u32 {
-        match step {
-            Step::Draw => pack_score(None),
-            Step::Play(at) => pack_score(Some(self.score(usize::from(at)))),
-        }
-    }
-
-    /// The steps worth searching, best first: plays by [`Position::score`], the stock turn last.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
-        out.clear();
-        self.direct(out);
-        out.sort_desc_by_score(|step| self.score_step(step));
+        order_steps(
+            out,
+            |buf| self.direct(buf),
+            |at| pack_score(Some(self.score(at))),
+        );
     }
 }
 

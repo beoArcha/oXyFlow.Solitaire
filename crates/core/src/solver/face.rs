@@ -64,23 +64,27 @@ pub(super) fn hidden_count(cards: &[TableCard]) -> Option<u8> {
     u8::try_from(cards.iter().take_while(|card| !card.face_up).count()).ok()
 }
 
+#[inline]
+fn is_group_start(rank_bits: u16, rank: u8, adjacent: &impl Fn(u8, u8) -> bool) -> bool {
+    let present = rank_bits & (1 << rank) != 0;
+    let continues = rank > 0 && rank_bits & (1 << (rank - 1)) != 0 && adjacent(rank - 1, rank);
+    present && !continues
+}
+
+#[inline]
+fn has_wrap_bridge(rank_bits: u16, adjacent: &impl Fn(u8, u8) -> bool) -> bool {
+    rank_bits & 1 != 0 && rank_bits & (1 << KING) != 0 && adjacent(0, KING)
+}
+
 /// Number of contiguous rank groups in `rank_bits` (bit `r` set when rank `r` is present), using
 /// `adjacent` to tell whether neighboring ranks belong to the same group.
+#[inline]
 pub(super) fn rank_groups(rank_bits: u16, adjacent: impl Fn(u8, u8) -> bool) -> usize {
-    let mut groups = 0;
-    for r in 0..RANKS {
-        let present = rank_bits & (1 << r) != 0;
-        let continues = r > 0 && rank_bits & (1 << (r - 1)) != 0 && adjacent(r - 1, r);
-        if present && !continues {
-            groups += 1;
-        }
-    }
-    let wraps = rank_bits & 1 != 0 && rank_bits & (1 << KING) != 0 && adjacent(0, KING);
-    if wraps && groups > 1 {
-        groups - 1
-    } else {
-        groups
-    }
+    let groups = (0..RANKS)
+        .filter(|&r| is_group_start(rank_bits, r, &adjacent))
+        .count();
+    let wraps = has_wrap_bridge(rank_bits, &adjacent);
+    groups - usize::from(wraps && groups > 1)
 }
 
 #[cfg(test)]
