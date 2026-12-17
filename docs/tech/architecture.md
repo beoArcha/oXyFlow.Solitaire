@@ -379,7 +379,9 @@ Rules of the `Game` contract:
   Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
   `[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout.rs`),
   FreeCell into `[u64; 3]` (192 bits,
-  `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`) relative to
+  `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`, covering
+  `GameOptions::spider_deal_empty` across 1, 2 and 4 suits and disabling the "fewer than ten
+  cards on the table" dead check when enabled, P7-13) relative to
   the root (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
   writes and checks the fields). A root that does not fit its codec is searched with `Whole`
   positions; any codec failure, out-of-range or invalid step code, or `parent`/`depth` bound

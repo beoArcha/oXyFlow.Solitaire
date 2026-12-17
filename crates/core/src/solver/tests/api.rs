@@ -373,9 +373,9 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
 
     let uncovered = [
         (
-            SPIDER_1,
+            BAKERS_GAME,
             GameOptions {
-                spider_deal_empty: true,
+                freecell_cells: FreeCellCells::One,
                 ..GameOptions::DEFAULT
             },
         ),
@@ -406,39 +406,55 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
         );
     }
 
-    let Verdict::Winnable { moves } = solve(SPIDER_1, 160, budget(SPIDER_1)) else {
-        panic!("Spider 1-suit seed 160 should be winnable under default options");
+    let Verdict::Winnable { moves } = solve(GOLF, 7, budget(GOLF)) else {
+        panic!("Golf seed 7 should be winnable under default options");
     };
-    let uncovered_spider = GameOptions {
-        spider_deal_empty: true,
+    let uncovered_golf = GameOptions {
+        golf_wrap: true,
         ..GameOptions::DEFAULT
     };
-    assert!(replays_to_win_with(SPIDER_1, 160, uncovered_spider, &moves));
+    assert!(replays_to_win_with(GOLF, 7, uncovered_golf, &moves));
     assert_eq!(
-        solve_from_with(
-            SPIDER_1,
-            160,
-            uncovered_spider,
-            &moves[..1],
-            budget(SPIDER_1)
-        ),
+        solve_from_with(GOLF, 7, uncovered_golf, &moves[..1], budget(GOLF)),
         Verdict::Unknown
     );
     assert_eq!(
-        solve_from_with(SPIDER_1, 160, uncovered_spider, &moves, budget(SPIDER_1)),
+        solve_from_with(GOLF, 7, uncovered_golf, &moves, budget(GOLF)),
         Verdict::Unknown
     );
-    let stopped_report = solve_stoppable_with(
-        SPIDER_1,
-        160,
-        uncovered_spider,
-        &moves[..1],
-        budget(SPIDER_1),
-        &|| false,
-    );
+    let stopped_report =
+        solve_stoppable_with(GOLF, 7, uncovered_golf, &moves[..1], budget(GOLF), &|| {
+            false
+        });
     assert_eq!(stopped_report.verdict, Verdict::Unknown);
     assert_eq!(stopped_report.nodes, 0);
     assert!(!stopped_report.stopped);
+}
+
+#[test]
+fn spider_deal_empty_solutions_replay_on_deal_with_across_all_suit_counts() {
+    let deal_empty = GameOptions {
+        spider_deal_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let cases: &[(Variant, &[u64])] = &[
+        (SPIDER_1, &[0, 1, 2]),
+        (SPIDER_2, &[0, 1, 2]),
+        (SPIDER_4, &[0, 2, 45]),
+    ];
+    for &(variant, seeds) in cases {
+        for &seed in seeds {
+            let Verdict::Winnable { moves } =
+                solve_with(variant, seed, deal_empty, budget(variant))
+            else {
+                panic!("{variant:?} deal_empty seed {seed} should be winnable");
+            };
+            assert!(
+                replays_to_win_with(variant, seed, deal_empty, &moves),
+                "{variant:?} deal_empty seed {seed}"
+            );
+        }
+    }
 }
 
 #[test]

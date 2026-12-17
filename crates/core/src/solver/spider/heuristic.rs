@@ -119,9 +119,9 @@ fn scan_column(pos: &Position, column: usize) -> ColumnMetrics {
 
 impl Position {
     /// True when the stock still holds cards that can never be dealt because fewer than ten cards
-    /// remain on the tableau.
+    /// remain on the tableau and dealing onto empty columns is disabled.
     pub(super) fn is_dead(&self) -> bool {
-        self.stock_len > 0 && self.columns.total_cards() < COLUMNS
+        !self.deal_empty && self.stock_len > 0 && self.columns.total_cards() < COLUMNS
     }
 
     /// Estimated work remaining (lower is closer to a win; zero at a won position).

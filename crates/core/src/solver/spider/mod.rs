@@ -113,7 +113,7 @@ impl Model for Position {
 
 impl FromStart for Position {
     fn from_start(start: &Start<'_>) -> Option<Self> {
-        Self::from_piles(start.piles)
+        Self::from_piles_with(start.piles, start.options)
     }
 }
 
@@ -128,7 +128,11 @@ impl PrunedPlan for MultiPlan {
 }
 
 fn covers(options: GameOptions) -> bool {
-    options.is_default()
+    GameOptions {
+        spider_deal_empty: false,
+        ..options
+    }
+    .is_default()
 }
 
 /// Search recipe for Spider: complete depth-first for one suit, pruned multi-phase for two and

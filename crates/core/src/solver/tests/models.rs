@@ -36,7 +36,9 @@ pub(in crate::solver) fn with_model_with<V: ModelVisitor>(
             let cells = freecell::Position::cells_in_piles(&piles)?;
             freecell::Position::from_piles(rules, cells, &piles)
         }),
-        Variant::Spider(_) => visitor.visit(|game| spider::Position::from_piles(&game.piles())),
+        Variant::Spider(_) => {
+            visitor.visit(|game| spider::Position::from_piles_with(&game.piles(), options))
+        }
         Variant::Pyramid(rules) => visitor.visit(|game| {
             let recycles = game.stock_status().and_then(|status| status.recycles_left);
             pyramid::Position::from_piles(rules, &game.piles(), recycles.unwrap_or(0))

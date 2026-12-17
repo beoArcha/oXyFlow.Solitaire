@@ -1,7 +1,7 @@
 //! The winnable check of the board: the key `w` asks the two questions, the answers stand in the
 //! facts, an answer belongs to its position, and a game the solver cannot model refuses.
 
-use oxysol_core::{DrawCount, GameOptions, ScorpionRules, SuitCount, Variant};
+use oxysol_core::{DrawCount, FreeCellCells, FreeCellRules, GameOptions, ScorpionRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
@@ -245,10 +245,10 @@ fn a_variant_without_a_model_and_changed_rules_refuse_and_ask_nothing() {
 
     let mut changed = board_game(Locale::EnUs, KLONDIKE, SEED, STANDARD.0, STANDARD.1);
     changed.app.apply(Effect::Replay {
-        variant: Variant::Spider(SuitCount::One),
+        variant: Variant::FreeCell(FreeCellRules::Classic),
         seed: SEED,
         options: GameOptions {
-            spider_deal_empty: true,
+            freecell_cells: FreeCellCells::Two,
             ..GameOptions::DEFAULT
         },
         undo_allowed: true,

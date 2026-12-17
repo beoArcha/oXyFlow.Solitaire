@@ -1,21 +1,16 @@
 use super::*;
-use crate::game::{Game, SuitCount, Variant};
+use crate::game::{GameOptions, SuitCount, Variant};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Outcome, PrunedOutcome, Strategy, run, run_pruned};
-use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk};
+use crate::solver::tests::{NO_HOOKS, pile, run_of, same_moves, walk_with};
 use crate::test_support::normalized;
 
 const SUITS: [SuitCount; 3] = [SuitCount::One, SuitCount::Two, SuitCount::Four];
 
-fn make(game: &dyn Game) -> Option<Position> {
-    Position::from_piles(&game.piles())
-}
-
-#[test]
-fn direct_steps_are_the_engine_moves() {
+fn check_direct_steps(options: GameOptions) {
     for suits in SUITS {
-        walk(Variant::Spider(suits), |game, seed, history| {
-            let position = make(game).unwrap();
+        walk_with(Variant::Spider(suits), options, |game, seed, history| {
+            let position = Position::from_piles_with(&game.piles(), options).unwrap();
             let mut steps = StepBuf::new();
             position.direct(&mut steps);
             let lens = position.columns.lens();
@@ -32,10 +27,27 @@ fn direct_steps_are_the_engine_moves() {
             same_moves(
                 model,
                 engine,
-                &format!("{suits:?} seed {seed} after {}", history.len()),
+                &format!(
+                    "{suits:?} deal_empty={} seed {seed} after {}",
+                    options.spider_deal_empty,
+                    history.len()
+                ),
             );
         });
     }
+}
+
+#[test]
+fn direct_steps_are_the_engine_moves() {
+    check_direct_steps(GameOptions::DEFAULT);
+}
+
+#[test]
+fn direct_steps_are_the_engine_moves_with_deal_empty() {
+    check_direct_steps(GameOptions {
+        spider_deal_empty: true,
+        ..GameOptions::DEFAULT
+    });
 }
 
 fn seven_runs_home(extra: Vec<PileSnapshot>) -> Vec<PileSnapshot> {
@@ -153,4 +165,34 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     }
     let direct = super::search_multi(&position, &[], 1, NO_HOOKS);
     assert!(matches!(direct.outcome, PrunedOutcome::OutOfBudget));
+}
+
+#[test]
+fn position_with_stock_and_under_ten_tableau_cards_is_winnable_with_deal_empty() {
+    let piles = seven_runs_home(vec![
+        pile(PileRef::Stock, "AS 2S 3S 4S 5S 6S 7S 8S 9S 10S", ""),
+        pile(PileRef::Tableau(0), "", "KS QS JS"),
+    ]);
+    let options = GameOptions {
+        spider_deal_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let position = Position::from_piles_with(&piles, options).unwrap();
+    assert!(!position.is_dead());
+    assert!(position.can_deal());
+    let single = run(Strategy::DepthFirst, &position, 10_000, NO_HOOKS);
+    assert!(matches!(single.outcome, Outcome::Won(_)));
+    let multi = run_pruned(&position, 10_000, NO_HOOKS, super::search_multi);
+    assert!(matches!(multi.outcome, Outcome::Won(_)));
+    for suits in SUITS {
+        let via_piles = crate::solver::position_search::search_from_piles(
+            Variant::Spider(suits),
+            options,
+            &piles,
+            None,
+            crate::solver::SolveBudget::nodes(10_000),
+            NO_HOOKS,
+        );
+        assert!(matches!(via_piles.outcome, Outcome::Won(_)), "{suits:?}");
+    }
 }
