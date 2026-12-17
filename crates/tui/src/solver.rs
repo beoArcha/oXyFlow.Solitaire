@@ -264,10 +264,10 @@ mod tests {
     fn prove_answers_unknown_for_uncovered_options() {
         let uncovered = Query::deal_with(
             2,
-            Variant::Spider(SuitCount::One),
+            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             0,
             GameOptions {
-                spider_deal_empty: true,
+                freecell_cells: oxysol_core::FreeCellCells::Two,
                 ..GameOptions::DEFAULT
             },
         );
@@ -348,6 +348,7 @@ mod tests {
             for &options in &samples {
                 let covered = options.is_default_for(variant)
                     || matches!(variant, Variant::Klondike(_))
+                    || (matches!(variant, Variant::Spider(_)) && options.spider_deal_empty)
                     || (variant == Variant::TriPeaks && options.tripeaks_no_wrap);
                 assert_eq!(
                     solver_covers(variant, options),

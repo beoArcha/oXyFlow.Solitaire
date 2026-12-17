@@ -16,7 +16,7 @@ use super::engine::advanced;
 use super::models::{ModelVisitor, with_model, with_model_with};
 use super::walk::walk_with;
 use crate::game::{
-    DrawCount, Game, GameFamily, GameOptions, StockPasses, Variant, deal, deal_with,
+    DrawCount, Game, GameFamily, GameOptions, StockPasses, SuitCount, Variant, deal, deal_with,
 };
 use crate::moves::Move;
 use crate::solver::search::{Model, StepBuf};
@@ -227,6 +227,18 @@ fn klondike_options_steps_and_settling_agree_with_the_engine() {
                 with_model_with(variant, options, CheckOptionWalk(variant, options));
             }
         }
+    }
+}
+
+#[test]
+fn spider_deal_empty_steps_and_finish_agree_with_the_engine() {
+    let options = GameOptions {
+        spider_deal_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    for suits in [SuitCount::One, SuitCount::Two, SuitCount::Four] {
+        let variant = Variant::Spider(suits);
+        with_model_with(variant, options, CheckOptionWalk(variant, options));
     }
 }
 

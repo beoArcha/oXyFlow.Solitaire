@@ -1,7 +1,7 @@
 mod damage;
 
 use super::*;
-use crate::game::{SuitCount, Variant, deal};
+use crate::game::{GameOptions, SuitCount, Variant, deal, deal_with};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::NONE;
 use crate::solver::search::{Outcome, PrunedOutcome, Searched};
@@ -165,6 +165,33 @@ fn every_position_of_a_random_game_is_a_root_and_so_are_its_children() {
 }
 
 #[test]
+fn deal_empty_positions_round_trip_and_mismatch_is_rejected() {
+    let options = GameOptions {
+        spider_deal_empty: true,
+        ..GameOptions::DEFAULT
+    };
+    let root = Position::from_piles_with(
+        &deal_with(Variant::Spider(SuitCount::Four), 0, options).piles(),
+        options,
+    )
+    .unwrap();
+    let layout = Layout::of(&root).unwrap();
+    CONTRACT.check_walk(&root, 0, PICKS, |_, _| {});
+
+    let mut wrong_option = root.clone();
+    wrong_option.deal_empty = false;
+    assert!(layout.encode(&wrong_option).is_none());
+
+    let mut empty_col = root.clone();
+    empty_col.columns.reset_with_hidden(0, 0);
+    let empty_layout = Layout::of(&empty_col).unwrap();
+    assert!(empty_col.columns.is_empty(0));
+    assert!(empty_col.can_deal());
+    empty_col.deal_row();
+    assert_comes_back(&empty_layout, &empty_col);
+}
+
+#[test]
 fn boundary_values_round_trip_unchanged() {
     let root = dealt(SuitCount::Four, 0);
     let layout = Layout::of(&root).unwrap();
@@ -177,6 +204,7 @@ fn boundary_values_round_trip_unchanged() {
     assert_comes_back(&layout, &won);
 
     let mut all_up = Position {
+        deal_empty: false,
         columns: crate::solver::board::Columns::empty(),
         stock: [NONE; STOCK_CAPACITY],
         stock_len: 0,

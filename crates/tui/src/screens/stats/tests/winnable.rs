@@ -287,9 +287,9 @@ fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
 fn a_check_of_every_game_skips_the_games_played_with_changed_rules() {
     let mut storage = three_games();
     if let Some(row) = storage.history.get_mut(0) {
-        row.variant = Variant::Spider(oxysol_core::SuitCount::One);
+        row.variant = FREECELL;
         row.options = oxysol_core::GameOptions {
-            spider_deal_empty: true,
+            freecell_cells: oxysol_core::FreeCellCells::Two,
             ..oxysol_core::GameOptions::DEFAULT
         };
     }

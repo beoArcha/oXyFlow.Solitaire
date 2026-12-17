@@ -113,7 +113,8 @@ impl Layout {
     }
 
     fn header_matches(&self, position: &Position) -> bool {
-        position.stock_len <= self.root.stock_len
+        position.deal_empty == self.root.deal_empty
+            && position.stock_len <= self.root.stock_len
             && position.stock_len <= STOCK_CAPACITY
             && position.removed >= self.root.removed
             && position.removed <= RUNS_TO_WIN

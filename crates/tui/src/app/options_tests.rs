@@ -1,7 +1,9 @@
 //! The rule options of P6-06 seen from the application: a new game takes them from the settings,
 //! records them, shows them in the header, and the solver-based aids stay for the default rules.
 
-use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, SuitCount, Variant};
+use oxysol_core::{
+    DrawCount, FreeCellCells, FreeCellRules, GameOptions, Session, StockPasses, Variant,
+};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -14,10 +16,10 @@ use crate::test_support::{Harness, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
-const UNCOVERED_SPIDER: Variant = Variant::Spider(SuitCount::One);
+const UNCOVERED_FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
 
-const SPIDER_DEAL_EMPTY: GameOptions = GameOptions {
-    spider_deal_empty: true,
+const FREECELL_TWO_CELLS: GameOptions = GameOptions {
+    freecell_cells: FreeCellCells::Two,
     ..GameOptions::DEFAULT
 };
 
@@ -74,9 +76,9 @@ fn the_default_rules_add_nothing_to_the_header() {
 
 #[test]
 fn changed_rules_deal_without_the_winnable_search_and_without_a_check() {
-    let mut h = harness(SPIDER_DEAL_EMPTY, true);
+    let mut h = harness(FREECELL_TWO_CELLS, true);
     h.press(KeyCode::Enter);
-    h.focus_game_variant(UNCOVERED_SPIDER);
+    h.focus_game_variant(UNCOVERED_FREECELL);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
@@ -129,7 +131,7 @@ fn same_seed_and_a_replay_keep_the_options_the_game_was_played_with() {
 
 #[test]
 fn a_saved_game_from_an_earlier_run_resumes_with_its_options_without_a_check() {
-    let record = Session::with_options(UNCOVERED_SPIDER, 9, SPIDER_DEAL_EMPTY).record();
+    let record = Session::with_options(UNCOVERED_FREECELL, 9, FREECELL_TWO_CELLS).record();
     let storage = MemoryStorage {
         game: Some(SavedGame {
             id: GameId(1),
@@ -137,13 +139,13 @@ fn a_saved_game_from_an_earlier_run_resumes_with_its_options_without_a_check() {
             elapsed_ms: 1_000,
             undo_allowed: true,
         }),
-        history: vec![HistoryRow::open(1, UNCOVERED_SPIDER, 9)],
+        history: vec![HistoryRow::open(1, UNCOVERED_FREECELL, 9)],
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 130, 40);
     h.app.apply(Effect::Resume);
     assert_eq!(h.app.screen(), Screen::Board);
-    assert_eq!(options_of_board(&h), Some(SPIDER_DEAL_EMPTY));
+    assert_eq!(options_of_board(&h), Some(FREECELL_TWO_CELLS));
     assert_eq!(h.solver.borrow().pending(), 0);
     assert_eq!(h.app.board().deal(), DealCheck::Unchecked);
 }

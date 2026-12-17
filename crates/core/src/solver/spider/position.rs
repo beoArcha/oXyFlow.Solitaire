@@ -1,6 +1,7 @@
 //! The Spider position of the solver: ten columns with their face-down counts, the stock in the
 //! order it will be dealt, and the number of complete runs already collected.
 
+use crate::game::GameOptions;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::BuildRule;
 use crate::solver::board::Columns;
@@ -16,6 +17,7 @@ pub(super) const STOCK_CAPACITY: usize = 50;
 
 #[derive(Clone)]
 pub(in crate::solver) struct Position {
+    pub(super) deal_empty: bool,
     pub(super) columns: Columns<COLUMNS, COLUMN_CAPACITY>,
     pub(super) stock: [Face; STOCK_CAPACITY],
     pub(super) stock_len: usize,
@@ -23,8 +25,17 @@ pub(in crate::solver) struct Position {
 }
 
 impl Position {
-    /// Reads the snapshot of a Spider game. `None` when it does not look like one.
+    /// Reads the snapshot of a Spider game with default options. `None` when it does not look like one.
+    #[cfg(test)]
     pub(in crate::solver) fn from_piles(piles: &[PileSnapshot]) -> Option<Self> {
+        Self::from_piles_with(piles, GameOptions::DEFAULT)
+    }
+
+    /// Reads the snapshot of a Spider game under `options`. `None` when it does not look like one.
+    pub(in crate::solver) fn from_piles_with(
+        piles: &[PileSnapshot],
+        options: GameOptions,
+    ) -> Option<Self> {
         let mut stock = [NONE; STOCK_CAPACITY];
         let stock_len = usize::from(fill(&mut stock, face::cards_of(piles, PileRef::Stock))?);
         let collected = piles
@@ -33,6 +44,7 @@ impl Position {
             .filter(|snapshot| !snapshot.cards.is_empty())
             .count();
         Some(Self {
+            deal_empty: options.spider_deal_empty,
             columns: Columns::from_piles(piles)?,
             stock,
             stock_len,
@@ -65,7 +77,7 @@ impl Position {
     }
 
     pub(super) fn can_deal(&self) -> bool {
-        self.stock_len > 0 && self.columns.first_empty().is_none()
+        self.stock_len > 0 && (self.deal_empty || self.columns.first_empty().is_none())
     }
 
     pub(super) fn first_empty_column(&self) -> Option<usize> {
@@ -97,6 +109,9 @@ impl Position {
 
     pub(super) fn deal_row(&mut self) {
         for column in 0..COLUMNS {
+            if self.stock_len == 0 {
+                break;
+            }
             self.stock_len -= 1;
             self.columns.push(column, self.stock[self.stock_len]);
         }
@@ -114,7 +129,8 @@ impl Position {
     }
 
     pub(super) fn same(&self, other: &Self) -> bool {
-        self.columns.same(&other.columns)
+        self.deal_empty == other.deal_empty
+            && self.columns.same(&other.columns)
             && self.stock_len == other.stock_len
             && self.removed == other.removed
             && self.stock[..self.stock_len] == other.stock[..other.stock_len]
