@@ -45,15 +45,9 @@ impl Position {
                     let above = waste.len() - 1 - at;
                     return PER_WASTE_BURIER * u32::try_from(above).unwrap_or(0);
                 }
-                (0..COLUMNS)
-                    .find_map(|column| {
-                        let cards = self.columns.cards(column);
-                        cards.iter().position(|&card| card == wanted).map(|at| {
-                            let above = cards.len() - 1 - at;
-                            PER_BURIER * u32::try_from(above).unwrap_or(0)
-                        })
-                    })
-                    .unwrap_or(0)
+                self.columns
+                    .cards_above(COLUMNS, wanted)
+                    .map_or(0, |above| PER_BURIER * u32::try_from(above).unwrap_or(0))
             })
             .sum()
     }
