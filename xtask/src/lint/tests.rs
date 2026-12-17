@@ -88,7 +88,35 @@ fn a_valid_exception_is_loaded_without_findings() {
     assert_eq!(exceptions.len(), 1);
     assert_eq!(exceptions[0].rule, "loc");
     assert_eq!(exceptions[0].path, "src/big.rs");
+    assert_eq!(exceptions[0].function, None);
     assert!(findings.is_empty());
+}
+
+#[test]
+fn a_function_exception_is_loaded_with_its_function_name() {
+    let content = "[[exception]]\nrule = \"ccn\"\npath = \"src/big.rs\"\nfunction = \"heavy\"\nreason = \"kept\"\n";
+    let root = exceptions_root(content);
+    let (exceptions, findings) = load_exceptions(root.path()).expect("load exceptions");
+    assert_eq!(exceptions.len(), 1);
+    assert_eq!(exceptions[0].function.as_deref(), Some("heavy"));
+    assert!(findings.is_empty());
+}
+
+#[test]
+fn a_function_exception_silences_only_its_own_ccn_finding() {
+    let exceptions = vec![Exception {
+        rule: "ccn".to_owned(),
+        path: "src/big.rs".to_owned(),
+        function: Some("heavy".to_owned()),
+    }];
+    let mut heavy = finding("ccn", "src/big.rs");
+    heavy.message = "function `heavy` has cyclomatic complexity 9 (limit 8)".to_owned();
+    assert!(is_excepted(&heavy, &exceptions));
+    let mut other = finding("ccn", "src/big.rs");
+    other.message = "function `other` has cyclomatic complexity 9 (limit 8)".to_owned();
+    assert!(!is_excepted(&other, &exceptions));
+    let file = finding("ccn", "src/big.rs");
+    assert!(!is_excepted(&file, &exceptions));
 }
 
 #[test]
@@ -159,6 +187,7 @@ fn matching_rule_and_path_is_excepted() {
     let exceptions = vec![Exception {
         rule: "loc".to_owned(),
         path: "src/big.rs".to_owned(),
+        function: None,
     }];
     assert!(is_excepted(&finding("loc", "src/big.rs"), &exceptions));
 }
@@ -168,6 +197,7 @@ fn a_different_rule_is_not_excepted() {
     let exceptions = vec![Exception {
         rule: "loc".to_owned(),
         path: "src/big.rs".to_owned(),
+        function: None,
     }];
     assert!(!is_excepted(
         &finding("comments", "src/big.rs"),
@@ -180,6 +210,7 @@ fn a_different_path_is_not_excepted() {
     let exceptions = vec![Exception {
         rule: "loc".to_owned(),
         path: "src/big.rs".to_owned(),
+        function: None,
     }];
     assert!(!is_excepted(&finding("loc", "src/other.rs"), &exceptions));
 }
@@ -194,6 +225,7 @@ fn windows_separators_in_the_finding_path_match_a_slash_exception_path() {
     let exceptions = vec![Exception {
         rule: "loc".to_owned(),
         path: "src/big.rs".to_owned(),
+        function: None,
     }];
     assert!(is_excepted(&finding("loc", r"src\big.rs"), &exceptions));
 }
@@ -315,6 +347,25 @@ fn a_binary_tracked_file_is_skipped_not_reported() {
             .any(|found| found.file.as_path() == Path::new("note.txt")),
         "{findings:?}"
     );
+}
+
+#[test]
+fn a_function_exception_silences_its_ccn_error_in_a_real_lint_run() {
+    let mut source = b"fn heavy() {\n".to_vec();
+    for _ in 0..8 {
+        source.extend_from_slice(b"    if cond {}\n");
+    }
+    source.extend_from_slice(b"}\n");
+    let exceptions = "[[exception]]\nrule = \"ccn\"\npath = \"crates/core/src/solver/a.rs\"\nfunction = \"heavy\"\nreason = \"test\"\n";
+    let repo = tracked_repo(
+        "lint-ccn-function-exception",
+        &[
+            ("crates/core/src/solver/a.rs", &source),
+            (EXCEPTIONS_FILE, exceptions.as_bytes()),
+        ],
+    );
+    let result = super::run(repo.path());
+    assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]

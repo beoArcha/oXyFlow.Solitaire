@@ -5,3 +5,28 @@
 rule = "loc"
 path = "crates/tui/src/theme/token_data.rs"
 reason = "Data-only tables of the token vocabulary: TokenKind, LowVision, TokenData, the TOKEN_DATA rows and the const accessors that index them. Splitting would scatter one table and break the row-to-index correspondence that the exhaustive match in Token::data and the Token::ALL length check rely on; the file has no logic to move out. Path-excluded in .codacy.yml as inert data; revisit when the token set or the row shape changes."
+
+[[exception]]
+rule = "duplication"
+path = "crates/core/src/solver/klondike/steps/mod.rs"
+reason = "shared Klondike/Yukon steps, removed by O-193"
+
+[[exception]]
+rule = "duplication"
+path = "crates/core/src/solver/yukon/steps/mod.rs"
+reason = "shared Klondike/Yukon steps, removed by O-193"
+
+[[exception]]
+rule = "ccn"
+path = "crates/core/src/solver/freecell/layout/tables.rs"
+reason = "existing solver file over the T-101 file CCN limit of 30 (40 with the O-196 rule); the lookup-table builders are split in a later solver clean-up"
+
+[[exception]]
+rule = "ccn"
+path = "crates/core/src/solver/freecell/mod.rs"
+reason = "existing solver file over the T-101 file CCN limit of 30 (30 before P7-13 added covers, 31 after); split in a later solver clean-up"
+
+[[exception]]
+rule = "ccn"
+path = "crates/core/src/solver/spider/layout/mod.rs"
+reason = "existing solver file over the T-101 file CCN limit of 30 (32 with the O-196 rule); split in a later solver clean-up"
