@@ -161,6 +161,7 @@ macro_rules! waste_model {
                 $crate::solver::search::Strategy::DepthFirst,
                 budget,
             )
+            .with_covers(covers)
         }
     };
 }

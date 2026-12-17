@@ -9,6 +9,7 @@ mod tests;
 pub(in crate::solver) use crate::solver::waste::Step;
 pub(in crate::solver) use position::Position;
 
+use crate::game::GameOptions;
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileRef;
 use crate::rules::{RankWrap, rank_plays_onto};
@@ -74,6 +75,10 @@ impl Position {
 fn peak(at: u8) -> PileRef {
     let (row, index) = PLACES[usize::from(at)];
     PileRef::Pyramid { row, index }
+}
+
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
 }
 
 waste_model!(u64, POSITIONS, peak);

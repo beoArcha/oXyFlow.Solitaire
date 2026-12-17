@@ -278,14 +278,19 @@ Rules of the `Game` contract:
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self } // default_for asks default_budget
   pub fn default_budget(variant: Variant) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget()); None for Scorpion (no recipe), Some(nodes) otherwise; the nine DEFAULT_*_NODES constants are gone, each family budget stands in its family.rs
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
+  pub fn solve_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
+  pub fn solve_report_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Report;
   pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict;  // O-115
+  pub fn solve_from_with(variant: Variant, seed: u64, options: GameOptions, played: &[Move], budget: SolveBudget) -> Verdict;
   pub struct Report { pub verdict: Verdict, pub nodes: u64, pub stopped: bool }
   pub const STOP_POLL_NODES: u64 = 1024;                     // candidates between two questions to `stop`
   pub fn solve_stoppable(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget,
                          stop: &dyn Fn() -> bool) -> Report; // P8-59, T-70: the cooperative stop
+  pub fn solve_stoppable_with(variant: Variant, seed: u64, options: GameOptions, played: &[Move],
+                              budget: SolveBudget, stop: &dyn Fn() -> bool) -> Report;
   pub fn has_model(variant: Variant) -> bool;                // variant.rules().solver().is_some(); false: Unknown at once, 0 nodes
-  pub struct SolverRecipe { /* private budget and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), covers(variant_options)
+  pub struct SolverRecipe { /* private budget, covers fn and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), covers(variant_options)
   ```
 
   Every variant except the Scorpion family has a model. The Yukon family (P4-10f, P8-61, decision T-41) is one model for all five rule
@@ -300,11 +305,14 @@ Rules of the `Game` contract:
   are exhausted. TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
   stock size and the rank of the waste top, with a circular rank-group dead-position check.
 
-  `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal`, so with the
-  default `GameOptions`: a caller must not ask about a game with other rules. Its `Winnable` moves
+  `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
+  `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under
+  `options` (narrowed with `GameOptions::for_variant`), returning `Unknown` at 0 nodes when
+  `SolverRecipe::covers` rejects them. Their `Winnable` moves
   start at that position, without `played`; a won position gives `Winnable` with no moves, and an
-  illegal move in `played` gives `Unknown`. `solve` is the case with nothing played. The search itself
-  (`solver/position_search.rs`, `search_from_piles`) takes only `piles()` and `stock_status()`.
+  illegal move in `played` gives `Unknown`. `solve` and `solve_with` are the cases with nothing
+  played. The search itself
+  (`solver/position_search.rs`, `search_from_piles`) takes `options` along with `piles()` and `stock_status()`.
   Every family is described by `GameRules` (Yukon and Golf in P8-79, the rest in P8-80) and dispatch
   goes through `Variant::rules()` (P8-81; see `docs/tech/game-rules.md`); the families run through
   their `SolverRecipe` (`solver/recipe.rs`), which binds a

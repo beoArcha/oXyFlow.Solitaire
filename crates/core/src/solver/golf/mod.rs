@@ -11,6 +11,7 @@ mod tests;
 pub(in crate::solver) use crate::solver::waste::Step;
 pub(in crate::solver) use position::Position;
 
+use crate::game::GameOptions;
 use crate::games::golf::COLUMNS;
 use crate::pile::PileRef;
 use crate::rules::{RankWrap, rank_plays_onto};
@@ -66,6 +67,10 @@ impl Position {
             |c| pack_score(Some(self.score(c))),
         );
     }
+}
+
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
 }
 
 waste_model!(u32, COLUMNS, PileRef::Tableau);

@@ -17,7 +17,7 @@ pub(in crate::solver) use position::Position;
 #[cfg(test)]
 pub(in crate::solver) use position::Slot;
 
-use crate::game::{PyramidRules, Variant};
+use crate::game::{GameOptions, PyramidRules, Variant};
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
@@ -102,6 +102,10 @@ impl FromStart for Position {
     }
 }
 
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
+}
+
 /// Search recipe for Pyramid: best-first with a visited table for Relaxed, depth-first for
 /// Classic, both with default node budget `budget`.
 pub(crate) const fn recipe(rules: PyramidRules, budget: u64) -> SolverRecipe {
@@ -109,4 +113,5 @@ pub(crate) const fn recipe(rules: PyramidRules, budget: u64) -> SolverRecipe {
         PyramidRules::Relaxed => SolverRecipe::best_first_table::<Position>(budget),
         PyramidRules::Classic => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
     }
+    .with_covers(covers)
 }

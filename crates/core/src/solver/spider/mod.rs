@@ -18,7 +18,7 @@ mod tests;
 use multi::search as search_multi;
 pub(in crate::solver) use position::Position;
 
-use crate::game::SuitCount;
+use crate::game::{GameOptions, SuitCount};
 use crate::moves::Move;
 use crate::solver::board::{tableau, transfer};
 use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start};
@@ -127,6 +127,10 @@ impl PrunedPlan for MultiPlan {
     }
 }
 
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
+}
+
 /// Search recipe for Spider: complete depth-first for one suit, pruned multi-phase for two and
 /// four suits.
 pub(crate) const fn recipe(suits: SuitCount, budget: u64) -> SolverRecipe {
@@ -134,4 +138,5 @@ pub(crate) const fn recipe(suits: SuitCount, budget: u64) -> SolverRecipe {
         SuitCount::One => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
         SuitCount::Two | SuitCount::Four => SolverRecipe::pruned::<MultiPlan>(budget),
     }
+    .with_covers(covers)
 }

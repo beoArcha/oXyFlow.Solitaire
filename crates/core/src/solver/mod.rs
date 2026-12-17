@@ -93,20 +93,55 @@ pub struct Report {
 
 /// Solves the deal of `variant` and `seed`, with the default rules, within `budget`.
 pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict {
-    solve_from(variant, seed, &[], budget)
+    solve_with(variant, seed, GameOptions::DEFAULT, budget)
+}
+
+/// Solves the deal of `variant` and `seed`, under `options`, within `budget`. Answers
+/// `Verdict::Unknown` at 0 nodes when the solver does not cover `options` for `variant`.
+pub fn solve_with(
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    budget: SolveBudget,
+) -> Verdict {
+    solve_from_with(variant, seed, options, &[], budget)
 }
 
 /// Like [`solve`], and also reports how many positions were generated (at most `budget.nodes`
 /// unless the deal is won at once).
 pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report {
-    report_from(variant, seed, &[], budget)
+    solve_report_with(variant, seed, GameOptions::DEFAULT, budget)
+}
+
+/// Like [`solve_with`], and also reports how many positions were generated (at most
+/// `budget.nodes` unless the deal is won at once).
+pub fn solve_report_with(
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    budget: SolveBudget,
+) -> Report {
+    report_from_with(variant, seed, options, &[], budget, &never_stop)
 }
 
 /// Solves the position reached by `played` on the deal of `variant` and `seed`, with the default
 /// rules. The moves of `Winnable` start at that position, so there are none when it is already won.
 /// A move of `played` that is not legal gives `Unknown`.
 pub fn solve_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Verdict {
-    report_from(variant, seed, played, budget).verdict
+    solve_from_with(variant, seed, GameOptions::DEFAULT, played, budget)
+}
+
+/// Solves the position reached by `played` on the deal of `variant` and `seed` under `options`.
+/// The moves of `Winnable` start at that position, so there are none when it is already won. A
+/// move of `played` that is not legal, or `options` not covered by the solver, gives `Unknown`.
+pub fn solve_from_with(
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    played: &[Move],
+    budget: SolveBudget,
+) -> Verdict {
+    report_from_with(variant, seed, options, played, budget, &never_stop).verdict
 }
 
 /// Like [`solve_from`], and also reports the positions generated. The search asks `stop` every
@@ -120,18 +155,20 @@ pub fn solve_stoppable(
     budget: SolveBudget,
     stop: &dyn Fn() -> bool,
 ) -> Report {
-    report_from_with(variant, seed, GameOptions::DEFAULT, played, budget, stop)
+    solve_stoppable_with(variant, seed, GameOptions::DEFAULT, played, budget, stop)
 }
 
-fn report_from(variant: Variant, seed: u64, played: &[Move], budget: SolveBudget) -> Report {
-    report_from_with(
-        variant,
-        seed,
-        GameOptions::DEFAULT,
-        played,
-        budget,
-        &never_stop,
-    )
+/// Like [`solve_from_with`], and also reports the positions generated and polls `stop` every
+/// [`STOP_POLL_NODES`] candidate positions.
+pub fn solve_stoppable_with(
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    played: &[Move],
+    budget: SolveBudget,
+    stop: &dyn Fn() -> bool,
+) -> Report {
+    report_from_with(variant, seed, options, played, budget, stop)
 }
 
 fn never_stop() -> bool {
@@ -146,6 +183,7 @@ pub(in crate::solver) fn report_from_with(
     budget: SolveBudget,
     stop: &dyn Fn() -> bool,
 ) -> Report {
+    let options = options.for_variant(variant);
     let at_once = |verdict| Report {
         verdict,
         nodes: 0,
@@ -162,7 +200,14 @@ pub(in crate::solver) fn report_from_with(
         finish: &finish,
         stop,
     };
-    let searched = search_from_piles(variant, &game.piles(), game.stock_status(), budget, hooks);
+    let searched = search_from_piles(
+        variant,
+        options,
+        &game.piles(),
+        game.stock_status(),
+        budget,
+        hooks,
+    );
     let stopped = matches!(searched.outcome, Outcome::Stopped);
     let verdict = match searched.outcome {
         Outcome::Won(moves)
@@ -215,7 +260,7 @@ pub(crate) fn replays_to_win<'a>(
     replays_to_win_with(variant, seed, GameOptions::DEFAULT, moves)
 }
 
-fn replays_to_win_with<'a>(
+pub(crate) fn replays_to_win_with<'a>(
     variant: Variant,
     seed: u64,
     options: GameOptions,

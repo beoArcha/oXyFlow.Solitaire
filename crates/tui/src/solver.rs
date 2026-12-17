@@ -2,7 +2,7 @@
 //! anything itself: a [`Solver`] runs queries off the UI thread (the binary wires a worker thread,
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
-use oxysol_core::{GameOptions, Move, SolveBudget, Variant, Verdict, solve_from};
+use oxysol_core::{GameOptions, Move, SolveBudget, Variant, Verdict, solve_from_with};
 use serde::{Deserialize, Serialize};
 
 use crate::screens::variant_ui;
@@ -48,23 +48,30 @@ pub enum Lane {
 }
 
 /// One deal, or one position of a deal, to check. `id` is chosen by the application and comes
-/// back in the [`Answer`]. `played` are the moves from the deal to the position, none for the
-/// deal itself.
+/// back in the [`Answer`]. `options` are the game's rule options. `played` are the moves from the
+/// deal to the position, none for the deal itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Query {
     pub id: u64,
     pub variant: Variant,
     pub seed: u64,
+    pub options: GameOptions,
     pub played: Vec<Move>,
 }
 
 impl Query {
-    /// The query for the deal of `variant` and `seed`.
+    /// The query for the deal of `variant` and `seed` with default options.
     pub const fn deal(id: u64, variant: Variant, seed: u64) -> Self {
+        Self::deal_with(id, variant, seed, GameOptions::DEFAULT)
+    }
+
+    /// The query for the deal of `variant`, `seed` and `options`.
+    pub const fn deal_with(id: u64, variant: Variant, seed: u64, options: GameOptions) -> Self {
         Self {
             id,
             variant,
             seed,
+            options,
             played: Vec::new(),
         }
     }
@@ -83,9 +90,10 @@ impl Query {
 /// work of a solver thread: it takes as long as the search does.
 pub fn prove(query: &Query) -> Proof {
     let budget = SolveBudget::default_for(query.variant);
-    Proof::from(&solve_from(
+    Proof::from(&solve_from_with(
         query.variant,
         query.seed,
+        query.options,
         &query.played,
         budget,
     ))
@@ -250,6 +258,17 @@ mod tests {
         solver.submit(query);
         solver.cancel(Lane::Deals);
         assert!(solver.poll().is_empty());
+
+        let uncovered = Query::deal_with(
+            2,
+            Variant::Klondike(DrawCount::One),
+            0,
+            GameOptions {
+                klondike_any_empty: true,
+                ..GameOptions::DEFAULT
+            },
+        );
+        assert_eq!(prove(&uncovered), Proof::Unknown);
     }
 
     #[test]

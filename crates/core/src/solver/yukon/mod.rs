@@ -17,7 +17,7 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
-use crate::game::{Variant, YukonRules};
+use crate::game::{GameOptions, Variant, YukonRules};
 use crate::moves::Move;
 use crate::rules::BuildRule;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
@@ -116,6 +116,10 @@ impl FromStart for Position {
 /// keeps deals won quickly by depth-first.
 const DFS_PROBE_NODES: u64 = 5_000;
 
+fn covers(options: GameOptions) -> bool {
+    options.is_default()
+}
+
 /// Best-first search recipe for a Yukon-family variant with default node budget `budget`:
 /// Australian Patience uses a flat visited table for its 300,000-node budget, Russian uses plain
 /// best-first, and the multi-parent hidden-card variants run a 5,000-node depth-first probe first.
@@ -127,4 +131,5 @@ pub(crate) const fn recipe(rules: YukonRules, budget: u64) -> SolverRecipe {
             SolverRecipe::probe_then_best_first::<Position, DFS_PROBE_NODES>(budget)
         }
     }
+    .with_covers(covers)
 }

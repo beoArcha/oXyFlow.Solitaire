@@ -3,7 +3,7 @@
 //! counts their answers; `App` submits the queries, stores each proof on its history row and
 //! reports the answers back here.
 
-use oxysol_core::Variant;
+use oxysol_core::{GameOptions, Variant};
 
 use super::{Notice, StatsScreen};
 use crate::screens::Effect;
@@ -16,6 +16,7 @@ pub struct Target {
     pub game: GameId,
     pub variant: Variant,
     pub seed: u64,
+    pub options: GameOptions,
 }
 
 impl Target {
@@ -24,6 +25,7 @@ impl Target {
             game: record.id,
             variant: record.variant,
             seed: record.seed,
+            options: record.options,
         }
     }
 }

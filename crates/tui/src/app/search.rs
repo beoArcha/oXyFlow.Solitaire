@@ -4,7 +4,7 @@
 
 use std::time::Instant;
 
-use oxysol_core::Variant;
+use oxysol_core::{GameOptions, Variant};
 
 use crate::solver::{Answer, Proof};
 
@@ -70,6 +70,7 @@ pub(super) enum Step {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Search {
     pub variant: Variant,
+    pub options: GameOptions,
     pub undo_allowed: bool,
     /// When the search began; the progress dialog waits before it appears (P8-55).
     pub started: Instant,
@@ -85,9 +86,15 @@ pub(super) struct Search {
 }
 
 impl Search {
-    pub fn new(variant: Variant, undo_allowed: bool, started: Instant) -> Self {
+    pub fn new(
+        variant: Variant,
+        options: GameOptions,
+        undo_allowed: bool,
+        started: Instant,
+    ) -> Self {
         Self {
             variant,
+            options,
             undo_allowed,
             started,
             shown: None,
@@ -167,6 +174,7 @@ mod tests {
     fn search(seeds: u64) -> Search {
         let mut search = Search::new(
             Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            GameOptions::DEFAULT,
             true,
             Instant::now(),
         );
