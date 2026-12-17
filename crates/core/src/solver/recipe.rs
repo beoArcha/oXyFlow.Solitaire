@@ -35,9 +35,14 @@ pub(in crate::solver) trait PrunedPlan {
 
 type SearchFn = fn(&Start<'_>, u64, Hooks<'_>) -> Searched;
 type CoversFn = fn(GameOptions) -> bool;
+type BudgetFn = fn(u64, GameOptions) -> u64;
 
 fn default_only(variant_options: GameOptions) -> bool {
     variant_options.is_default()
+}
+
+fn flat_budget(budget: u64, _: GameOptions) -> u64 {
+    budget
 }
 
 /// Search configuration carried by a variant: its default node budget, which options it covers,
@@ -45,6 +50,7 @@ fn default_only(variant_options: GameOptions) -> bool {
 #[derive(Clone, Copy)]
 pub struct SolverRecipe {
     budget: u64,
+    budget_for: BudgetFn,
     covers: CoversFn,
     search: SearchFn,
 }
@@ -124,6 +130,7 @@ impl SolverRecipe {
         };
         Self {
             budget,
+            budget_for: flat_budget,
             covers: default_only,
             search,
         }
@@ -138,6 +145,7 @@ impl SolverRecipe {
     {
         Self {
             budget,
+            budget_for: flat_budget,
             covers: default_only,
             search: run_best_first_table::<M>,
         }
@@ -150,6 +158,7 @@ impl SolverRecipe {
     ) -> Self {
         Self {
             budget,
+            budget_for: flat_budget,
             covers: default_only,
             search: run_probe_then_best_first::<M, PROBE>,
         }
@@ -160,9 +169,16 @@ impl SolverRecipe {
     pub(in crate::solver) const fn pruned<P: PrunedPlan>(budget: u64) -> Self {
         Self {
             budget,
+            budget_for: flat_budget,
             covers: default_only,
             search: run_pruned_plan::<P>,
         }
+    }
+
+    /// Sets how the default node budget depends on options already narrowed to the variant.
+    pub(in crate::solver) const fn with_budget(mut self, budget_for: BudgetFn) -> Self {
+        self.budget_for = budget_for;
+        self
     }
 
     /// Sets the coverage predicate evaluated on options already narrowed to the variant.
@@ -171,9 +187,15 @@ impl SolverRecipe {
         self
     }
 
-    /// Default node budget for this variant.
+    /// Default node budget for this variant with default options.
     pub const fn budget(&self) -> u64 {
         self.budget
+    }
+
+    /// Default node budget for this variant under `variant_options` (already narrowed with
+    /// [`GameOptions::for_variant`]).
+    pub fn budget_for(&self, variant_options: GameOptions) -> u64 {
+        (self.budget_for)(self.budget, variant_options)
     }
 
     /// Whether this recipe models `variant_options` (already narrowed with
@@ -220,5 +242,29 @@ mod tests {
             klondike_any_empty: true,
             ..GameOptions::DEFAULT
         }));
+    }
+
+    fn custom_budget(base: u64, options: GameOptions) -> u64 {
+        if options.klondike_passes == StockPasses::Unlimited {
+            base
+        } else {
+            base * 3
+        }
+    }
+
+    #[test]
+    fn with_budget_overrides_the_option_aware_budget() {
+        let recipe =
+            SolverRecipe::complete::<crate::solver::klondike::Position>(Strategy::BestFirst, 1_000)
+                .with_budget(custom_budget);
+        assert_eq!(recipe.budget(), 1_000);
+        assert_eq!(recipe.budget_for(GameOptions::DEFAULT), 1_000);
+        assert_eq!(
+            recipe.budget_for(GameOptions {
+                klondike_passes: StockPasses::Three,
+                ..GameOptions::DEFAULT
+            }),
+            3_000
+        );
     }
 }

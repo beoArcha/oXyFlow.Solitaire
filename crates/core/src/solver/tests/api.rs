@@ -6,9 +6,9 @@ use crate::game::{
     SuitCount, Variant, YukonRules, deal,
 };
 use crate::solver::{
-    SolveBudget, Verdict, default_budget, has_model, replays_to_win, replays_to_win_with, solve,
-    solve_from_with, solve_report, solve_report_with, solve_stoppable, solve_stoppable_with,
-    solve_with,
+    SolveBudget, Verdict, default_budget, default_budget_with, has_model, replays_to_win,
+    replays_to_win_with, solve, solve_from_with, solve_report, solve_report_with, solve_stoppable,
+    solve_stoppable_with, solve_with,
 };
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
@@ -489,4 +489,55 @@ fn klondike_options_solutions_replay_on_deal_with_across_both_draw_counts() {
             );
         }
     }
+}
+
+#[test]
+fn option_aware_default_budgets_keep_defaults_and_raise_limited_klondike() {
+    for variant in Variant::ALL {
+        assert_eq!(
+            default_budget_with(variant, GameOptions::DEFAULT),
+            default_budget(variant),
+            "{variant:?}"
+        );
+        assert_eq!(
+            SolveBudget::default_for_with(variant, GameOptions::DEFAULT),
+            SolveBudget::default_for(variant),
+            "{variant:?}"
+        );
+    }
+    for draw in [DrawCount::One, DrawCount::Three] {
+        let variant = Variant::Klondike(draw);
+        let default = default_budget(variant).unwrap();
+        let irrelevant = GameOptions {
+            golf_wrap: true,
+            ..GameOptions::DEFAULT
+        };
+        let any_empty = GameOptions {
+            klondike_any_empty: true,
+            ..GameOptions::DEFAULT
+        };
+        assert_eq!(default_budget_with(variant, irrelevant), Some(default));
+        assert_eq!(default_budget_with(variant, any_empty), Some(default));
+        for passes in [StockPasses::Three, StockPasses::One] {
+            for any in [false, true] {
+                let options = GameOptions {
+                    klondike_passes: passes,
+                    klondike_any_empty: any,
+                    ..GameOptions::DEFAULT
+                };
+                let raised = default_budget_with(variant, options).unwrap();
+                assert_eq!(raised, 350_000, "{draw:?} {passes:?} any={any}");
+                assert_eq!(
+                    SolveBudget::default_for_with(variant, options).nodes,
+                    raised
+                );
+            }
+        }
+    }
+    let scorpion = Variant::Scorpion(ScorpionRules::Classic);
+    assert_eq!(default_budget_with(scorpion, GameOptions::DEFAULT), None);
+    assert_eq!(
+        SolveBudget::default_for_with(scorpion, GameOptions::DEFAULT).nodes,
+        0
+    );
 }
