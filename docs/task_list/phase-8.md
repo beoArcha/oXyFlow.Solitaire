@@ -1899,6 +1899,21 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Fix:** pull the official image from `public.ecr.aws/ubuntu/ubuntu:24.04`; the step checks the same output.
 - **Acceptance:** `install-scripts-lint` passes on the PR; no workflow pulls an anonymous Docker Hub image where an official mirror exists.
 
+### O-197 — CodeRabbit reviews on request, as an advisory reviewer
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-17.
+- **Depends on:** —
+- **Files:** `.coderabbit.yaml` (new), `docs/tech/workflow.md`, `docs/task_list/phase-8.md` (this card)
+- **Problem:** the CodeRabbit app is installed but skips every PR ("fewer than 10 stars"), and with no
+  configuration it would review in its own language and style, without the rules of `AGENTS.md`.
+- **Fix:** `.coderabbit.yaml` with auto-review off (the allowance is 1 to 10 reviews an hour, so it goes to code PRs), English, per-path
+  instructions from `AGENTS.md`, generated files filtered out, Clippy, ShellCheck, actionlint, yamllint
+  and Gitleaks on. `workflow.md` says how to ask for a review and that auto-merge never waits for it.
+  The CodeRabbit Verify environment (build with `dev-bridge`, the game in tmux, ttyd on port 7681) is
+  kept in CodeRabbit, not in the repository.
+- **Acceptance:** the file passes CodeRabbit's schema v2; `@coderabbitai review` on a PR starts a review.
+
 ## MCP for our agents, and one list of games (2026-12-12)
 
 Decision T-87. The MCP server works (P8-08, P8-70), but no agent uses it, and a play session through it still has gaps. The five small
