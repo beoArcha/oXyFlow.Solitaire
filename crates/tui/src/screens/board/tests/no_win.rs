@@ -9,6 +9,8 @@ use crate::action::{BoardCommand, BoardInput};
 use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::caps::TerminalCaps;
+#[cfg(feature = "dev")]
+use crate::headless::{Headless, HeadlessConfig};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::board::guidance_parts::Guidance;
@@ -302,4 +304,89 @@ fn the_guide_shows_no_win_until_a_move_or_undo_and_never_asks_for_an_answer() {
     h.type_char('u');
     assert!(!h.text().contains(&*t("board.no_win.title")));
     assert_eq!(status(&h), Some("board.status.undone"));
+}
+
+#[cfg(feature = "dev")]
+const KLONDIKE_THREE: Variant = Variant::Klondike(DrawCount::Three);
+#[cfg(feature = "dev")]
+const CLAIM_SEED: u64 = 8;
+#[cfg(feature = "dev")]
+const CLAIM_MOVES: [&str; 20] = [
+    "S", "S", "S", "S", "S", "W-T2", "W-F1", "W-T2", "S", "W-T3", "S", "W-T4", "S", "W-T5", "S",
+    "S", "S", "S", "S", "S",
+];
+
+#[cfg(feature = "dev")]
+fn press(headless: &mut Headless, code: KeyCode) {
+    let event = ratatui::crossterm::event::KeyEvent::new(
+        code,
+        ratatui::crossterm::event::KeyModifiers::NONE,
+    );
+    headless
+        .step(crate::input::Input::Key(event))
+        .unwrap_or_else(|error| panic!("{code:?}: {error}"));
+}
+
+#[cfg(feature = "dev")]
+#[test]
+fn the_audit_deal_opens_the_no_win_dialog_and_one_undo_clears_the_state() {
+    set_locale(Locale::EnUs);
+    let mut headless =
+        Headless::new(HeadlessConfig::default()).unwrap_or_else(|error| panic!("{error}"));
+    headless.start_game(KLONDIKE_THREE, Some(CLAIM_SEED), true);
+    for code in CLAIM_MOVES {
+        headless
+            .play(code)
+            .unwrap_or_else(|error| panic!("{code}: {error}"));
+    }
+    let answer = headless
+        .app()
+        .board()
+        .session()
+        .expect("a running board has a session")
+        .hint_answer();
+    assert_eq!(answer, HintAnswer::NoWinPossible);
+
+    press(&mut headless, KeyCode::Char('h'));
+    assert_eq!(headless.app().modal(), Some(&Modal::no_win(true)));
+    assert!(
+        headless.app().board().marks().hints.is_empty(),
+        "a no-win answer marks no card"
+    );
+    let dialog = headless.text_frame();
+    for label in ["Undo", "Restart", "New game"] {
+        assert!(dialog.contains(label), "dialog missing {label}: {dialog}");
+    }
+
+    press(&mut headless, KeyCode::Esc);
+    assert!(headless.app().modal().is_none());
+    let guidance = headless
+        .app()
+        .board()
+        .guidance()
+        .expect("a running board has guidance");
+    let title = t("board.no_win.title").into_owned();
+    assert_eq!(guidance.now, title);
+    for (command, key) in [
+        (BoardCommand::Undo, "board.action.undo"),
+        (BoardCommand::Restart, "board.action.restart"),
+        (BoardCommand::NewGame, "board.action.new_game"),
+    ] {
+        let text = action_text(command, key);
+        assert!(
+            guidance.possible.iter().any(|part| part.text == text),
+            "guide missing {text:?}"
+        );
+    }
+    let screen = headless.text_frame();
+    assert!(screen.contains(&title), "{screen}");
+
+    press(&mut headless, KeyCode::Char('u'));
+    assert!(!headless.text_frame().contains(&title));
+    let after = headless
+        .app()
+        .board()
+        .guidance()
+        .expect("a running board has guidance");
+    assert_ne!(after.now, title);
 }
