@@ -87,9 +87,7 @@ impl Query {
         }
     }
 
-    /// Whether checking this query can exceed
-    /// [`oxysol_core::solver::HEAVY_THRESHOLD_BYTES`] (10 MiB) of solver heap (decision T-70), so
-    /// at most one such search may run at a time.
+    /// Whether checking this query is a heavy search (see [`is_heavy_search`]).
     pub fn is_heavy(&self) -> bool {
         is_heavy_search(self.variant, self.options)
     }
