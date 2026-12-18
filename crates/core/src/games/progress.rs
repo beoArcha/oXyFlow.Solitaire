@@ -146,15 +146,40 @@ fn unseen(piles: &[PileSnapshot]) -> usize {
         .sum()
 }
 
+/// Whether `next` is the same table as `current` with the tableau columns in any order: the
+/// same non-tableau piles and the same multiset of tableau columns.
+fn same_table_up_to_columns(current: &[PileSnapshot], next: &[PileSnapshot]) -> bool {
+    if current.len() != next.len() {
+        return false;
+    }
+    let mut taken = vec![false; next.len()];
+    for pile in current {
+        let found = next.iter().zip(&mut taken).position(|(candidate, used)| {
+            !*used
+                && (candidate.pile == pile.pile
+                    || (candidate.pile.is_tableau() && pile.pile.is_tableau()))
+                && candidate.cards == pile.cards
+        });
+        let Some(index) = found else {
+            return false;
+        };
+        taken[index] = true;
+    }
+    true
+}
+
 /// The look-ahead candidates: the legal moves with a strict gain in [`score`], the largest gain
 /// first; then, when nothing gains and `setups` is on, the moves that set up the largest gain two
-/// moves deep (a free cell used, a run split to reach a card). The first of equals keeps the order
-/// of [`Game::legal_moves`].
+/// moves deep (a free cell used, a run split to reach a card). A first move that leaves the table
+/// unchanged up to the order of the tableau columns is dropped before either ranking, so its
+/// follow-up is never peeked at. The first of equals keeps the order of [`Game::legal_moves`].
 fn ranked_steps<G: Game + Clone>(game: &G, setups: bool, knowledge: HintKnowledge) -> Vec<Move> {
     let piles = game.piles();
     let base = score(&piles);
     let hidden = unseen(&piles);
-    let firsts: Vec<(Move, G)> = successors(game).collect();
+    let firsts: Vec<(Move, G)> = successors(game)
+        .filter(|(_, next)| !same_table_up_to_columns(&piles, &next.piles()))
+        .collect();
     let mut budget = LOOK_BUDGET.saturating_sub(firsts.len());
     let looked: Vec<(i32, bool, Move, G)> = firsts
         .into_iter()

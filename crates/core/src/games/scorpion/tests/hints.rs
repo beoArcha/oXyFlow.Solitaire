@@ -32,6 +32,21 @@ fn moving_a_whole_column_starting_with_a_king_to_an_empty_column_is_never_hinted
 }
 
 #[test]
+fn look_ahead_does_not_offer_a_whole_column_swap_for_the_stock_deal() {
+    let mut game = table(ScorpionRules::Classic);
+    game.columns[0] = column("", "9S");
+    game.columns[1] = column("", "9H");
+    game.columns[5] = column("", "KH QH");
+    game.stock = cards("10H 3C 8S");
+    assert!(game.legal_moves().contains(&transfer(tab(5), tab(2), 2)));
+    assert!(
+        !game
+            .hint_candidates(HintKnowledge::DEFAULT)
+            .contains(&transfer(tab(5), tab(2), 2))
+    );
+}
+
+#[test]
 fn a_king_exposing_a_face_down_card_is_hinted_onto_an_empty_column() {
     let mut game = table(ScorpionRules::Classic);
     game.columns[0] = column("3C", "KH 4D");
