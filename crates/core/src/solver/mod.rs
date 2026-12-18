@@ -31,7 +31,7 @@ mod waste;
 pub(crate) mod yukon;
 
 pub use position_search::solve_from_piles;
-pub use recipe::SolverRecipe;
+pub use recipe::{HEAVY_THRESHOLD_BYTES, SolverRecipe};
 
 use crate::game::{Game, GameOptions, Variant, deal_with};
 use crate::moves::Move;
@@ -91,6 +91,18 @@ pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64
 /// so a search for a winnable deal of that variant cannot succeed.
 pub fn has_model(variant: Variant) -> bool {
     variant.rules().solver().is_some()
+}
+
+/// Whether searching `variant` under `options` can exceed [`HEAVY_THRESHOLD_BYTES`] (10 MiB) of
+/// solver heap (decision T-70), so at most one heavy search runs at a time.
+///
+/// Variants without a solver model are never heavy.
+pub fn is_heavy_search(variant: Variant, options: GameOptions) -> bool {
+    let options = options.for_variant(variant);
+    variant
+        .rules()
+        .solver()
+        .is_some_and(|recipe| recipe.is_heavy(options))
 }
 
 /// How many candidate positions a search examines between two questions to the stop signal of

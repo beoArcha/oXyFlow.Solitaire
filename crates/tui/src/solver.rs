@@ -3,8 +3,7 @@
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
 use oxysol_core::{
-    DrawCount, FreeCellRules, GameOptions, Move, PyramidRules, Report, ScorpionRules, SolveBudget,
-    StockPasses, SuitCount, Variant, Verdict, YukonRules, solve_stoppable_with,
+    GameOptions, Move, Report, SolveBudget, Variant, Verdict, is_heavy_search, solve_stoppable_with,
 };
 use serde::{Deserialize, Serialize};
 
@@ -88,39 +87,11 @@ impl Query {
         }
     }
 
-    /// Whether checking this query can exceed 10 MiB of solver heap (decision T-70), so at
-    /// most one such search may run at a time.
-    pub const fn is_heavy(&self) -> bool {
+    /// Whether checking this query can exceed
+    /// [`oxysol_core::solver::HEAVY_THRESHOLD_BYTES`] (10 MiB) of solver heap (decision T-70), so
+    /// at most one such search may run at a time.
+    pub fn is_heavy(&self) -> bool {
         is_heavy_search(self.variant, self.options)
-    }
-}
-
-/// Whether searching `variant` under `options` can exceed 10 MiB of solver heap (decision T-70,
-/// matching `crates/core/tests/solver_memory.rs`), so at most one heavy search runs at a time.
-pub const fn is_heavy_search(variant: Variant, options: GameOptions) -> bool {
-    match variant {
-        Variant::Spider(SuitCount::Two | SuitCount::Four)
-        | Variant::Pyramid(PyramidRules::Relaxed)
-        | Variant::Yukon(YukonRules::Australian) => true,
-        Variant::Klondike(DrawCount::One | DrawCount::Three) => {
-            !matches!(options.klondike_passes, StockPasses::Unlimited)
-        }
-        Variant::Spider(SuitCount::One)
-        | Variant::Pyramid(PyramidRules::Classic)
-        | Variant::Yukon(
-            YukonRules::Classic | YukonRules::Russian | YukonRules::Alaska | YukonRules::Moosehide,
-        )
-        | Variant::FreeCell(
-            FreeCellRules::Classic
-            | FreeCellRules::BakersGame
-            | FreeCellRules::EightOff
-            | FreeCellRules::SeahavenTowers,
-        )
-        | Variant::Scorpion(
-            ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
-        )
-        | Variant::Golf
-        | Variant::TriPeaks => false,
     }
 }
 
@@ -434,34 +405,5 @@ mod tests {
         assert_eq!(stopped.proof, Proof::Unknown);
         assert!(stopped.moves.is_empty());
         assert!(stopped.stopped);
-    }
-
-    #[test]
-    fn heavy_searches_match_the_memory_budget_list() {
-        let heavy_defaults: Vec<Variant> = Variant::ALL
-            .into_iter()
-            .filter(|variant| is_heavy_search(*variant, GameOptions::DEFAULT))
-            .collect();
-        assert_eq!(
-            heavy_defaults,
-            vec![
-                Variant::Spider(SuitCount::Two),
-                Variant::Spider(SuitCount::Four),
-                Variant::Pyramid(PyramidRules::Relaxed),
-                Variant::Yukon(YukonRules::Australian),
-            ]
-        );
-        let limited_klondike = GameOptions {
-            klondike_passes: StockPasses::Three,
-            ..GameOptions::DEFAULT
-        };
-        assert!(is_heavy_search(
-            Variant::Klondike(DrawCount::One),
-            limited_klondike
-        ));
-        assert!(is_heavy_search(
-            Variant::Klondike(DrawCount::Three),
-            limited_klondike
-        ));
     }
 }

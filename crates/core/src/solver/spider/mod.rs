@@ -21,7 +21,7 @@ pub(in crate::solver) use position::Position;
 use crate::game::{GameOptions, SuitCount};
 use crate::moves::Move;
 use crate::solver::board::{tableau, transfer};
-use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start};
+use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{Hooks, Model, MoveSink, NoMoves, PrunedSearched, StepBuf, Strategy};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
@@ -140,7 +140,9 @@ fn covers(options: GameOptions) -> bool {
 pub(crate) const fn recipe(suits: SuitCount, budget: u64) -> SolverRecipe {
     match suits {
         SuitCount::One => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
-        SuitCount::Two | SuitCount::Four => SolverRecipe::pruned::<MultiPlan>(budget),
+        SuitCount::Two | SuitCount::Four => {
+            SolverRecipe::pruned::<MultiPlan>(budget).with_heavy(always_heavy)
+        }
     }
     .with_covers(covers)
 }

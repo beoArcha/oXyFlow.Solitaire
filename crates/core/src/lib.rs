@@ -28,6 +28,6 @@ pub use pile::{PileRef, PileSnapshot, TableCard};
 pub use rng::SplitMix64;
 pub use session::{HintAnswer, RestoreError, Session, SessionRecord};
 pub use solver::{
-    Report, SolveBudget, SolverRecipe, Verdict, solve, solve_from, solve_from_with,
-    solve_stoppable, solve_stoppable_with, solve_with,
+    Report, SolveBudget, SolverRecipe, Verdict, is_heavy_search, solve, solve_from,
+    solve_from_with, solve_stoppable, solve_stoppable_with, solve_with,
 };

@@ -20,7 +20,7 @@ pub(in crate::solver) use position::Position;
 use crate::game::{Variant, YukonRules};
 use crate::moves::Move;
 use crate::rules::BuildRule;
-use crate::solver::recipe::{FromStart, SolverRecipe, Start};
+use crate::solver::recipe::{FromStart, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy};
 use layout::{Layout128, Layout192};
 use position::COLUMNS;
@@ -121,7 +121,9 @@ const DFS_PROBE_NODES: u64 = 5_000;
 /// best-first, and the multi-parent hidden-card variants run a 5,000-node depth-first probe first.
 pub(crate) const fn recipe(rules: YukonRules, budget: u64) -> SolverRecipe {
     match rules {
-        YukonRules::Australian => SolverRecipe::best_first_table::<Position>(budget),
+        YukonRules::Australian => {
+            SolverRecipe::best_first_table::<Position>(budget).with_heavy(always_heavy)
+        }
         YukonRules::Russian => SolverRecipe::complete::<Position>(Strategy::BestFirst, budget),
         YukonRules::Classic | YukonRules::Alaska | YukonRules::Moosehide => {
             SolverRecipe::probe_then_best_first::<Position, DFS_PROBE_NODES>(budget)

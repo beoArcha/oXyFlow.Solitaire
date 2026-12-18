@@ -60,6 +60,10 @@ impl Position {
             StockPasses::Three | StockPasses::One => LIMITED_PASSES_BUDGET,
         }
     }
+
+    pub(super) fn is_heavy(options: GameOptions) -> bool {
+        !matches!(options.klondike_passes, StockPasses::Unlimited)
+    }
     /// Reads the snapshot of a Klondike game with default options. `None` when it does not look like one.
     #[cfg(test)]
     pub(in crate::solver) fn from_piles(draw: DrawCount, piles: &[PileSnapshot]) -> Option<Self> {
