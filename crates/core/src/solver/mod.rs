@@ -30,6 +30,7 @@ pub(crate) mod tripeaks;
 mod waste;
 pub(crate) mod yukon;
 
+pub use position_search::solve_from_piles;
 pub use recipe::SolverRecipe;
 
 use crate::game::{Game, GameOptions, Variant, deal_with};
