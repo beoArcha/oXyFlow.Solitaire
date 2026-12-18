@@ -2,6 +2,12 @@
 
 use serde::{Deserialize, Serialize};
 
+/// How many suits a standard deck has.
+pub(crate) const SUITS: usize = 4;
+
+/// How many ranks a suit has.
+pub(crate) const RANKS: u8 = 13;
+
 /// One of the four suits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -22,7 +28,7 @@ pub enum Color {
 
 impl Suit {
     /// All suits in declaration order.
-    pub const ALL: [Suit; 4] = [Suit::Clubs, Suit::Diamonds, Suit::Hearts, Suit::Spades];
+    pub const ALL: [Suit; SUITS] = [Suit::Clubs, Suit::Diamonds, Suit::Hearts, Suit::Spades];
 
     /// Red for diamonds and hearts, black otherwise.
     pub fn color(self) -> Color {
@@ -33,7 +39,7 @@ impl Suit {
     }
 }
 
-/// A card rank from ace to king. The model carries no numeric value.
+/// A card rank from ace to king. The model carries no point value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Rank {
@@ -54,7 +60,7 @@ pub enum Rank {
 
 impl Rank {
     /// All ranks from ace to king.
-    pub const ALL: [Rank; 13] = [
+    pub const ALL: [Rank; RANKS as usize] = [
         Rank::Ace,
         Rank::Two,
         Rank::Three,

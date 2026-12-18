@@ -1,5 +1,5 @@
-//! Codes of the snapshot (P8-34, decision T-77): a card and a pile as printable ASCII, each read
-//! back to the value it names, with an English description for the export's guide.
+//! Codes of the snapshot: a card and a pile as printable ASCII, each read back to the value it
+//! names, with an English description for the export's guide.
 //!
 //! - A card is a rank (`A 2 3 4 5 6 7 8 9 T J Q K`) then a suit (`S H D C`): `AS`, `TH`. A card
 //!   that lies face down in the player view is [`FACE_DOWN`].
@@ -24,6 +24,9 @@ pub use error::NotationError;
 pub use moves::{move_code, move_description, read_move};
 pub use pile::{pile_code, pile_description, read_pile};
 
+/// Base of the decimal numbers written in code indexes and card counts.
+const DECIMAL_BASE: u16 = 10;
+
 /// Reads one or more ASCII digits as a number in `1..=255` without a leading zero, giving the byte
 /// offset of the first wrong character on failure.
 fn read_number(part: &str) -> Result<u8, usize> {
@@ -36,7 +39,7 @@ fn read_number(part: &str) -> Result<u8, usize> {
         if at == 0 && digit == 0 {
             return Err(at);
         }
-        value = value * 10 + digit;
+        value = value * DECIMAL_BASE + digit;
         if value > u16::from(u8::MAX) {
             return Err(at);
         }

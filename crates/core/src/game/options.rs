@@ -1,10 +1,10 @@
-//! Per-game rule options (`GameOptions`) and their value enums (P6-06, T-53).
+//! Per-game rule options (`GameOptions`) and their value enums.
 
 use serde::{Deserialize, Serialize};
 
 use super::Variant;
 
-/// Number of free cells in FreeCell and Baker's Game (P7-10, T-53, T-70).
+/// Number of free cells in FreeCell and Baker's Game.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FreeCellCells {

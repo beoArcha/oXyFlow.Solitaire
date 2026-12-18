@@ -1,6 +1,21 @@
 //! Deterministic randomness: SplitMix64 over `u64` with explicit wrapping arithmetic.
 //! Output must never depend on the platform, the pointer width or the app version.
 
+/// Golden-ratio constant added to the SplitMix64 state and used as the visible-state hash seed.
+pub(crate) const MIX_GAMMA: u64 = 0x9E37_79B9_7F4A_7C15;
+const MIX_MULTIPLIER_A: u64 = 0xBF58_476D_1CE4_E5B9;
+const MIX_MULTIPLIER_B: u64 = 0x94D0_49BB_1331_11EB;
+const MIX_SHIFT_A: u32 = 30;
+const MIX_SHIFT_B: u32 = 27;
+const MIX_SHIFT_C: u32 = 31;
+
+/// Final mixer of SplitMix64: spreads all bits of `value` into a well-distributed 64-bit word.
+pub(crate) const fn mix64(mut value: u64) -> u64 {
+    value = (value ^ (value >> MIX_SHIFT_A)).wrapping_mul(MIX_MULTIPLIER_A);
+    value = (value ^ (value >> MIX_SHIFT_B)).wrapping_mul(MIX_MULTIPLIER_B);
+    value ^ (value >> MIX_SHIFT_C)
+}
+
 /// SplitMix64 generator.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SplitMix64 {
@@ -15,11 +30,8 @@ impl SplitMix64 {
 
     /// The next 64 random bits.
     pub fn next_u64(&mut self) -> u64 {
-        self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.state;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^ (z >> 31)
+        self.state = self.state.wrapping_add(MIX_GAMMA);
+        mix64(self.state)
     }
 
     /// An unbiased value in `0..n` by rejection sampling. Returns `0` when `n` is `0`.
