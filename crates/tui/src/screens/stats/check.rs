@@ -3,12 +3,15 @@
 //! counts their answers; `App` submits the queries, stores each proof on its history row and
 //! reports the answers back here.
 
+use std::time::Instant;
+
 use oxysol_core::{GameOptions, Variant};
 
 use super::{Notice, StatsScreen};
 use crate::screens::Effect;
 use crate::solver::{Answer, solver_covers};
 use crate::storage::{GameId, GameRecord};
+use crate::widgets::solver_work::SolverWorkWidget;
 
 /// A game the statistics screen asks the solver about: its history row and its deal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,6 +39,10 @@ impl Target {
 pub struct Run {
     jobs: Vec<(u64, GameId)>,
     answered: usize,
+    started: Option<Instant>,
+    frame: usize,
+    unicode: bool,
+    reduced_motion: bool,
 }
 
 impl Run {
@@ -89,7 +96,14 @@ impl StatsScreen {
     /// Starts the checks whose queries `App` submitted; `jobs` pairs each query id with its game.
     pub fn begin_run(&mut self, jobs: Vec<(u64, GameId)>) {
         self.notice = None;
-        self.run = Some(Run { jobs, answered: 0 });
+        self.run = Some(Run {
+            jobs,
+            answered: 0,
+            started: None,
+            frame: 0,
+            unicode: true,
+            reduced_motion: false,
+        });
     }
 
     /// Counts an answer of the running checks and sets the proof of its game in the list. Returns
@@ -117,15 +131,25 @@ impl StatsScreen {
         self.run.take().is_some()
     }
 
+    /// Keeps the solver work animation of a running check at `now`.
+    pub(super) fn sync_work(&mut self, now: Instant, unicode: bool, reduced_motion: bool) {
+        let Some(run) = self.run.as_mut() else {
+            return;
+        };
+        run.unicode = unicode;
+        run.reduced_motion = reduced_motion;
+        let started = *run.started.get_or_insert(now);
+        run.frame = SolverWorkWidget::frame_at(now, started);
+    }
+
     /// The progress line shown while the checks run.
     pub(super) fn progress_text(&self) -> Option<String> {
         let run = self.run.as_ref()?;
-        Some(crate::i18n::tf(
-            "stats.check.running",
-            &[
-                ("done", &run.answered.to_string()),
-                ("total", &run.total().to_string()),
-            ],
-        ))
+        let answered = run.answered.to_string();
+        let total = run.total().to_string();
+        Some(
+            SolverWorkWidget::new(run.frame, run.reduced_motion, "stats.check.running")
+                .text_with(run.unicode, &[("done", &answered), ("total", &total)]),
+        )
     }
 }

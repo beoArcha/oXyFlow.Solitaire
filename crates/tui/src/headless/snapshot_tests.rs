@@ -58,6 +58,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
             capped: false,
             can_play_unproven: false,
             focus: 0,
+            frame: 0,
         })),
         Modal::win(),
         Modal::no_moves(true),

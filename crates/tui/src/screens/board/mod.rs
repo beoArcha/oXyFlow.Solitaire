@@ -92,6 +92,8 @@ impl BoardScreen {
         self.assist = AssistTally::default();
         self.deal = DealCheck::Unchecked;
         self.here = DealCheck::Unchecked;
+        self.work_started = None;
+        self.work_frame = 0;
         self.settle();
     }
 
@@ -168,6 +170,7 @@ impl BoardScreen {
     /// Draws the board screen.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.sync_hint_knowledge(ctx.settings);
+        self.sync_work_clock(ctx.now);
         self.drawn = self.place(area, ctx);
         let (buttons, moves_map) = view::draw(frame, self, ctx);
         self.buttons = buttons;

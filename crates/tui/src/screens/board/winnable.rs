@@ -8,9 +8,10 @@ use super::BoardScreen;
 use super::header::Answers;
 use crate::audio::SoundCue;
 use crate::glyphs::Glyphs;
-use crate::i18n::{t, tf};
+use crate::i18n::tf;
 use crate::screens::Effect;
 use crate::solver::{DealCheck, Proof, solver_covers};
+use crate::widgets::solver_work::SolverWorkWidget;
 
 pub(super) const NO_CHECK: &str = "board.status.winnable_off";
 pub(super) const ASKED: &str = "board.status.winnable_asked";
@@ -51,11 +52,20 @@ const fn word_key(proof: Proof) -> &'static str {
     }
 }
 
-/// The fact about one question: a sign and a word, or the word alone while the solver works.
-fn fact(question: Question, check: DealCheck, glyphs: &Glyphs) -> Option<String> {
+/// The fact about one question: a sign and a word, or the solver work widget while it works.
+fn fact(
+    question: Question,
+    check: DealCheck,
+    glyphs: &Glyphs,
+    reduced_motion: bool,
+    frame: usize,
+) -> Option<String> {
     let answer = match check {
         DealCheck::Unchecked => return None,
-        DealCheck::Checking => t("board.header.answer_checking").into_owned(),
+        DealCheck::Checking => {
+            SolverWorkWidget::new(frame, reduced_motion, "board.header.answer_checking")
+                .text(glyphs.unicode)
+        }
         DealCheck::Known(proof) => tf(word_key(proof), &[("sign", glyphs.proof_mark(Some(proof)))]),
     };
     Some(tf(fact_key(question), &[("answer", &answer)]))
@@ -83,10 +93,23 @@ impl BoardScreen {
 
     /// The texts of the two facts about winnability.
     pub(crate) fn answers(&self, glyphs: &Glyphs) -> Answers {
+        let (reduced_motion, frame) = (self.drawn.reduced_motion, self.work_frame);
         Answers {
-            deal: fact(Question::Deal, self.deal, glyphs),
-            here: fact(Question::Here, self.here, glyphs),
+            deal: fact(Question::Deal, self.deal, glyphs, reduced_motion, frame),
+            here: fact(Question::Here, self.here, glyphs, reduced_motion, frame),
         }
+    }
+
+    /// Keeps the solver work animation at `now`: starts it when a check is shown and stops it when
+    /// no check is shown.
+    pub(super) fn sync_work_clock(&mut self, now: Instant) {
+        if !self.checking() {
+            self.work_started = None;
+            self.work_frame = 0;
+            return;
+        }
+        let started = *self.work_started.get_or_insert(now);
+        self.work_frame = SolverWorkWidget::frame_at(now, started);
     }
 
     /// Tells the facts what is known about the position; `Unchecked` while nobody asked.
@@ -122,8 +145,14 @@ impl BoardScreen {
         glyphs: &Glyphs,
     ) {
         let check = DealCheck::Known(proof);
-        let shown =
-            fact(question, check, glyphs).is_some_and(|text| self.fact_visible(&text, now, glyphs));
+        let shown = fact(
+            question,
+            check,
+            glyphs,
+            self.drawn.reduced_motion,
+            self.work_frame,
+        )
+        .is_some_and(|text| self.fact_visible(&text, now, glyphs));
         if !shown {
             self.set_message(answer_key(question, proof));
         } else if self.status == Some(super::status::StatusNote::Message(ASKED)) && !self.checking()
@@ -138,9 +167,14 @@ impl BoardScreen {
 
     /// Puts "checking" in the status line when `w` was pressed and the facts cannot show it.
     pub fn announce_asked(&mut self, now: Instant, glyphs: &Glyphs) {
-        let checking = t("board.header.answer_checking");
-        let sample = tf(fact_key(Question::Here), &[("answer", &checking)]);
-        if !self.fact_visible(&sample, now, glyphs) {
+        let sample = fact(
+            Question::Here,
+            DealCheck::Checking,
+            glyphs,
+            self.drawn.reduced_motion,
+            self.work_frame,
+        );
+        if !sample.is_some_and(|text| self.fact_visible(&text, now, glyphs)) {
             self.set_message(ASKED);
         }
     }

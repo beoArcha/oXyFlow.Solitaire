@@ -67,7 +67,11 @@ fn the_check_of_a_typed_seed_never_blocks_the_board() {
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(seed_of_board(&h), Some(7));
     assert!(h.app.modal().is_none());
-    assert!(h.text().contains("This deal: checking..."));
+    let text = h.text();
+    assert!(
+        text.contains("This deal:") && text.contains("checking..."),
+        "{text}"
+    );
     assert_eq!(proofs(&h), vec![None]);
     h.solver.borrow_mut().release(1);
     tick(&mut h);

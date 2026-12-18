@@ -74,7 +74,10 @@ fn both_questions_start_at_once_and_the_answers_appear_after_a_poll_and_not_befo
     h.type_char('s');
     h.type_char('w');
     let waiting = h.text();
-    assert!(waiting.contains("From here: checking..."), "{waiting}");
+    assert!(
+        waiting.contains("From here:") && waiting.contains("checking..."),
+        "{waiting}"
+    );
     assert!(!waiting.contains(HERE_YES));
     assert_eq!(positions_asked(&h), 1);
     h.solver.borrow_mut().release(2);
