@@ -147,8 +147,8 @@ music_place = "Hudbu hrát jen během hry, nebo i v hlavní nabídce a jiných o
 fades_on_win = "Ztišit hudbu v pozadí, zatímco hraje oslava výhry, a pak ji zase zesílit."
 celebration = "Zvolte, jaká oslava hraje na obrazovce výhry: Náhodná, Víření bubnů nebo Trubky."
 
-hint_knowledge = "Co může nápověda ve hře znát: celé rozdání, nebo jen to, co vidí hráč. Plná znalost blokuje paměť balíčku."
-stock_memory = "Kolik karet balíčku si hráč pamatuje, od 1 do 24. Blokováno plnou znalostí."
+hint_knowledge = "Co může nápověda znát: celé rozdání, viditelné nebo jen pravidla. Plná znalost i jen pravidla blokují paměť."
+stock_memory = "Kolik karet balíčku si hráč pamatuje, od 1 do 24. Blokováno plnou znalostí i jen pravidly."
 
 [value]
 on = "Zapnuto"
@@ -371,3 +371,4 @@ automatic = "Automaticky"
 [hint_knowledge]
 player = "Znalost hráče"
 full = "Plná znalost"
+rules = "Jen pravidla"

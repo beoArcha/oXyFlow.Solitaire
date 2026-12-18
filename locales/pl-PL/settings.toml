@@ -147,8 +147,8 @@ music_place = "Muzyka tylko w grze albo także w menu głównym i na innych ekra
 fades_on_win = "Ścisza muzykę na czas utworu zwycięstwa, a po nim wraca."
 celebration = "Wybiera celebrację po wygranej: losowa, werbel lub fanfary."
 
-hint_knowledge = "Co podpowiedź w grze może wiedzieć: całe rozdanie albo to, co widzi gracz. Pełna wiedza blokuje pamięć."
-stock_memory = "Ile kart talii gracz pamięta, 1 do 24. Blokowane przy pełnej wiedzy."
+hint_knowledge = "Co podpowiedź może wiedzieć: całe rozdanie, widok gracza lub tylko zasady. Pełna wiedza i tylko zasady blokują pamięć."
+stock_memory = "Ile kart talii gracz pamięta, 1 do 24. Blokowane przy pełnej wiedzy i tylko zasadach."
 
 [value]
 on = "Tak"
@@ -371,3 +371,4 @@ automatic = "Automatyczny"
 [hint_knowledge]
 player = "Wiedza gracza"
 full = "Pełna wiedza"
+rules = "Tylko zasady"
