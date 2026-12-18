@@ -886,8 +886,8 @@ pub struct NullClipboard;                                // every copy fails wit
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
   controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI,
   and the session answers the first two once per position and keeps them (T-85), so drawing the board
-  again asks the game nothing, and the `h` entry appears exactly when `Session::rule_hint` has an answer; `h` itself asks `Session::hint`,
-  which may use the solver (T-102), so with full knowledge `h` can answer where the entry is not shown.
+  again asks the game nothing, and the `h` entry appears exactly when `Session::rule_hint` has an answer; `h` itself asks `Session::hint_answer`,
+  which may use the solver (T-102), so with full knowledge `h` can answer where the entry is not shown. `HintAnswer::Move(mv)` marks the move as before; `NoMove` keeps the old answer (the no-moves dialog when its switch is off and no legal move is left, else `board.status.no_hint`); `NoWinPossible` marks no card, plays the illegal cue, and always shows the `board.no_win.title` / `board.no_win.body` dialog with undo (when allowed and possible), restart, new game and menu (the no-moves dialog switch gates only a dialog opened by itself after a move, never this hint answer); the guide keeps that no-win state and its undo, restart and new game actions until the position changes, and a redraw never asks for a hint answer.
   `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
   `Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
   `snapshot::FileExporter`) with `Settings::export_view` and `Settings::export_format` (the two rows of the

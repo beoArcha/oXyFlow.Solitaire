@@ -306,6 +306,10 @@ no_finish = "Wygrana jeszcze nie pewna"
 title = "Nie ma już ruchów"
 body = "Żaden ruch nie jest możliwy. Tej gry nie można już wygrać."
 
+[no_win]
+title = "Stąd nie da się już wygrać"
+body = "Żaden ciąg ruchów nie prowadzi do wygranej."
+
 [header.option]
 passes_three = "3 przejścia talii"
 passes_one = "1 przejście talii"

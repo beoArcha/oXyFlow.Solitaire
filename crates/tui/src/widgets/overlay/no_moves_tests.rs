@@ -11,7 +11,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
-use super::no_moves::text;
+use super::no_moves::{DeadEnd, text_for};
 use crate::app::{FontFacts, Modal, Screen};
 use crate::audio::{AudioStatus, SoundCue};
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -138,7 +138,7 @@ fn play_last_move(h: &mut Harness, mv: Move) {
     }
 }
 
-fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool) {
+fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadEnd) {
     i18n::set_locale(locale);
     let caps = TerminalCaps {
         color: ColorDepth::TrueColor,
@@ -167,7 +167,10 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool) {
         latest_achievement: None,
         playing_sample: None,
     };
-    let modal = Modal::no_moves(can_undo);
+    let modal = match kind {
+        DeadEnd::NoMoves => Modal::no_moves(can_undo),
+        DeadEnd::NoWin => Modal::no_win(can_undo),
+    };
     let mut terminal = Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("term");
     terminal
         .draw(|frame| {
@@ -179,7 +182,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool) {
         .map(|r| (0..AREA.width).map(|c| buf[(c, r)].symbol()).collect())
         .collect();
     let full = rows.join("\n");
-    let geometry = text(can_undo, 0).geometry_for(AREA, InterfaceSize::M);
+    let geometry = text_for(kind, can_undo, 0).geometry_for(AREA, InterfaceSize::M);
     let body_text: String = (geometry.body.y..geometry.body.bottom())
         .map(|r| {
             (geometry.body.x..geometry.body.right())
@@ -189,16 +192,12 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool) {
         .collect::<Vec<_>>()
         .join(" ");
     let normalized = body_text.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(
-        full.contains(&*t("board.no_moves.title")),
-        "{}",
-        locale.id()
-    );
-    assert!(
-        normalized.contains(&*t("board.no_moves.body")),
-        "{}",
-        locale.id()
-    );
+    let (title_key, body_key) = match kind {
+        DeadEnd::NoMoves => ("board.no_moves.title", "board.no_moves.body"),
+        DeadEnd::NoWin => ("board.no_win.title", "board.no_win.body"),
+    };
+    assert!(full.contains(&*t(title_key)), "{}", locale.id());
+    assert!(normalized.contains(&*t(body_key)), "{}", locale.id());
     let undo = t("board.moves.label.undo");
     assert_eq!(full.contains(&*undo), can_undo, "{}", locale.id());
     for key in [
@@ -496,8 +495,10 @@ fn the_stuck_board_with_the_switch_off_fits_100_by_30_in_every_locale() {
 fn every_offered_locale_fits_at_100_by_30_with_visible_focus() {
     for locale in Locale::offered() {
         for unicode in [true, false] {
-            assert_locale_fits(locale, unicode, true);
-            assert_locale_fits(locale, unicode, false);
+            for kind in [DeadEnd::NoMoves, DeadEnd::NoWin] {
+                assert_locale_fits(locale, unicode, true, kind);
+                assert_locale_fits(locale, unicode, false, kind);
+            }
         }
     }
     i18n::set_locale(Locale::EnUs);

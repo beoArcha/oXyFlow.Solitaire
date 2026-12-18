@@ -306,6 +306,10 @@ no_finish = "Încă nu e o victorie sigură"
 title = "Nu mai sunt mutări"
 body = "Nicio mutare nu e posibilă. Acest joc nu mai poate fi câștigat."
 
+[no_win]
+title = "De aici nu se mai poate câștiga"
+body = "Nicio secvență de mutări nu duce la victorie."
+
 [header.option]
 passes_three = "3 ture prin pachet"
 passes_one = "1 tură prin pachet"

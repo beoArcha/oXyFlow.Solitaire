@@ -307,6 +307,10 @@ no_finish = "Victoria no asegurada aún"
 title = "Sin jugadas restantes"
 body = "No hay ninguna jugada posible. Esta partida ya no se puede ganar."
 
+[no_win]
+title = "Desde aquí ya no se puede ganar"
+body = "Ninguna secuencia de movimientos lleva a la victoria."
+
 [header.option]
 passes_three = "3 pasadas"
 passes_one = "1 pasada"

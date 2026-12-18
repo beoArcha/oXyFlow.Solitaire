@@ -61,7 +61,8 @@ impl App {
                     | TextDialog::Confirm { .. }
                     | TextDialog::GraphicsCheck(_)
                     | TextDialog::Search(_)
-                    | TextDialog::NoMoves { .. },
+                    | TextDialog::NoMoves { .. }
+                    | TextDialog::NoWin { .. },
                 ),
             )
             | None => None,

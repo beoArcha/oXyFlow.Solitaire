@@ -52,6 +52,8 @@ fn all_modals() -> Vec<Modal> {
         Modal::Text(TextDialog::Search(search)),
         Modal::no_moves(true),
         Modal::no_moves(false),
+        Modal::no_win(true),
+        Modal::no_win(false),
     ]
 }
 

@@ -305,6 +305,10 @@ no_finish = "Henüz kesin kazanç yok"
 title = "Hamle kalmadı"
 body = "Hiçbir hamle mümkün değil. Bu oyun artık kazanılamaz."
 
+[no_win]
+title = "Buradan artık kazanılamaz"
+body = "Hiçbir hamle dizisi kazandırmaz."
+
 [header.option]
 passes_three = "3 deste turu"
 passes_one = "1 deste turu"

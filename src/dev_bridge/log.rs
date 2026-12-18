@@ -293,5 +293,6 @@ fn overlay_name(overlay: OverlayKind) -> &'static str {
         OverlayKind::Search => "search",
         OverlayKind::Win => "win",
         OverlayKind::NoMoves => "no_moves",
+        OverlayKind::NoWin => "no_win",
     }
 }
