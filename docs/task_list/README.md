@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 100 | 9 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 103 | 6 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 54 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 4 |
 
@@ -488,9 +488,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60, P8-81 | DONE |
 | P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | DONE |
 | P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60, P8-81, O-137 part 1 | DONE |
-| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | IN PROGRESS |
+| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | DONE |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | DONE |
-| P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
+| P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | DONE |
 | P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | DONE |
 | P8-59 | Solver engine: a cooperative stop in `oxysol-core` | Medium | P8-58 | DONE |
 | P8-60 | Solver engine: one contract, dead tests everywhere, shared rules and board parts | Medium | P8-59, P7-10, P7-11 | DONE |
@@ -518,7 +518,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | DONE |
 | P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
 | P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
-| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
+| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | DONE |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | DONE |
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | DONE |
