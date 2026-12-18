@@ -38,6 +38,9 @@ fn only_accepts(variant: Variant) -> bool {
 #[derive(Default)]
 struct Tally {
     claims: u32,
+    lost: u32,
+    unknown: u32,
+    won: u32,
     searches: u32,
     total: Duration,
     worst: Duration,
@@ -64,9 +67,12 @@ impl Tally {
 
     fn line(&self, variant: Variant, seeds: u32) -> String {
         format!(
-            "{variant:?}: claims {}/{} seeds, searches {}, mean {:.3} ms, worst {:.2} ms",
-            self.claims,
+            "{variant:?}: games {}, claims {}, lost {}, unknown {}, won {}, searches {}, mean {:.3} ms, worst {:.2} ms",
             seeds,
+            self.claims,
+            self.lost,
+            self.unknown,
+            self.won,
             self.searches,
             self.mean_ms(),
             self.worst_ms()
@@ -79,13 +85,25 @@ fn claim_no_win(session: &Session, variant: Variant, seed: u32, tally: &mut Tall
     let options = session.options();
     let played = session.played();
     let budget = SolveBudget::default_for_with(variant, options);
-    let winner = match solve_from_with(variant, u64::from(seed), options, played, budget) {
-        Verdict::Winnable { moves } => Some(moves),
-        Verdict::Unwinnable | Verdict::Unknown => None,
+    let verdict = solve_from_with(variant, u64::from(seed), options, played, budget);
+    let winner = match verdict {
+        Verdict::Unwinnable => {
+            tally.lost += 1;
+            None
+        }
+        Verdict::Unknown => {
+            tally.unknown += 1;
+            None
+        }
+        Verdict::Winnable { moves } => {
+            tally.won += 1;
+            Some(moves)
+        }
     };
+    let piles = session.game().piles();
     assert!(
         winner.is_none(),
-        "{variant:?} seed {seed}: no-win claimed after {} moves but the solver wins with {winner:?}",
+        "{variant:?} seed {seed}: no-win claimed after {} moves but the solver wins with {winner:?}; piles: {piles:?}",
         played.len()
     );
 }
