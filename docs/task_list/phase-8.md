@@ -297,7 +297,7 @@ gate P8-07.
   - The clean-up PRs of part 1 run the tests and the parity check; `solver_perf` and `solver_memory` run once at the end of
     part 1 (T-101).
   - Every curated deal is proven at the default budget.
-- **Progress:** part 1 started 2026-12-16 on the shared board: Spider (#646), the FreeCell family (#648), the board split and the talon prepared for Klondike (#650), all behaviour-neutral. Then Klondike (#652), the legacy Klondike path removed (#653), Golf and TriPeaks on a shared waste (#654). Then the shared board steps and layouts for Klondike (#657, #658), Golf, TriPeaks and Pyramid (#659), Spider (#660), FreeCell (#661) and Yukon (#662) under the CCN limits; the solver module is at 12.6 % duplication. Next: the final timing and memory check of part 1.
+- **Progress:** part 1 started 2026-12-16 on the shared board: Spider (#646), the FreeCell family (#648), the board split and the talon prepared for Klondike (#650), all behaviour-neutral. Then Klondike (#652), the legacy Klondike path removed (#653), Golf and TriPeaks on a shared waste (#654). Then the shared board steps and layouts for Klondike (#657, #658), Golf, TriPeaks and Pyramid (#659), Spider (#660), FreeCell (#661) and Yukon (#662) under the CCN limits; the solver module is at 12.6 % duplication. Part 1 was closed by the owner on 2026-12-17 without the quiet-machine timing (the busy-machine runs were noisy; memory unchanged, worst lane pair 29.55 MiB). Part 2 starts after P7-13, which is done (2026-12-18).
 
 ### P6-11 — Hints off the redraw path, and no repeated positions
 
