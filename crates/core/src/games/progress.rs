@@ -89,8 +89,9 @@ pub enum HintKnowledge {
     /// over or draws from the stock. `stock_memory` is how many stock cards already seen the
     /// player remembers; the solver sampling reads it through the session's stock memory.
     Player { stock_memory: u8 },
-    /// Only the game's own ranked rules; the look ahead is not run, and the solver and its
-    /// sampling are never asked.
+    /// Only what the player can see, as with `Player`, and the game's own ranked rules with their
+    /// look ahead: it never goes past a move that turns a card over or draws from the stock, and
+    /// the solver and its sampling are never asked.
     Rules,
 }
 
