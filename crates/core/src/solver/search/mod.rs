@@ -155,7 +155,6 @@ pub(super) enum Outcome {
     Stopped,
 }
 
-/// The outcome and the number of positions generated.
 pub(super) struct Searched {
     pub(super) outcome: Outcome,
     pub(super) nodes: u64,
@@ -170,7 +169,6 @@ pub(in crate::solver) enum PrunedOutcome {
     Stopped,
 }
 
-/// The outcome and node count of a pruned search.
 pub(in crate::solver) struct PrunedSearched {
     pub(in crate::solver) outcome: PrunedOutcome,
     pub(in crate::solver) nodes: u64,
@@ -190,7 +188,6 @@ impl PrunedSearched {
     }
 }
 
-/// Which order the search expands positions in.
 #[derive(Clone, Copy)]
 pub(super) enum Strategy {
     DepthFirst,

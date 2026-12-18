@@ -14,6 +14,8 @@ pub(super) fn insertion_sort_desc<S: Copy>(entries: &mut [(u32, S)]) {
     }
 }
 
+/// Stable descending sort for large buffers: the packed key `(!score, index)` sorts
+/// ascending, which is descending by score with the original order kept between ties.
 #[cold]
 pub(super) fn stable_sort_desc_large<S: Copy>(
     entries: &mut [(u32, S)],

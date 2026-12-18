@@ -93,8 +93,7 @@ pub fn has_model(variant: Variant) -> bool {
     variant.rules().solver().is_some()
 }
 
-/// Whether searching `variant` under `options` can exceed [`HEAVY_THRESHOLD_BYTES`] (10 MiB) of
-/// solver heap (decision T-70), so at most one heavy search runs at a time.
+/// Whether searching `variant` under `options` is heavy, see [`HEAVY_THRESHOLD_BYTES`].
 ///
 /// Variants without a solver model are never heavy.
 pub fn is_heavy_search(variant: Variant, options: GameOptions) -> bool {
@@ -136,14 +135,12 @@ pub fn solve_with(
     solve_from_with(variant, seed, options, &[], budget)
 }
 
-/// Like [`solve`], and also reports how many positions were generated (at most `budget.nodes`
-/// unless the deal is won at once).
+/// Like [`solve`], and also reports how many positions were generated.
 pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report {
     solve_report_with(variant, seed, GameOptions::DEFAULT, budget)
 }
 
-/// Like [`solve_with`], and also reports how many positions were generated (at most
-/// `budget.nodes` unless the deal is won at once).
+/// Like [`solve_with`], and also reports how many positions were generated.
 pub fn solve_report_with(
     variant: Variant,
     seed: u64,
@@ -200,7 +197,7 @@ pub fn solve_stoppable_with(
     report_from_with(variant, seed, options, played, budget, stop)
 }
 
-fn never_stop() -> bool {
+pub(in crate::solver) fn never_stop() -> bool {
     false
 }
 
