@@ -1,15 +1,14 @@
 //! Hints of a session: the solver answers when it may know everything relevant, samples K
-//! completions of unknown cards under player knowledge, and falls back to the game's ranked
-//! rule candidates otherwise.
+//! completions of unknown cards under player knowledge (requiring a quorum and clear margin over
+//! the rule hint), and falls back to the game's ranked rule candidates otherwise.
 
 use super::Session;
-use super::position::{position_key, visible_seed};
-use super::sample::{UnknownPool, plurality_winner, tally_vote};
+use super::position::position_key;
 use super::stock_memory::StockMemory;
+use super::vote::SearchContext;
 use crate::game::HintKnowledge;
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
-use crate::rng::SplitMix64;
 use crate::solver::{self, SolveBudget, Verdict};
 use std::cell::OnceCell;
 
@@ -18,19 +17,12 @@ use std::cell::OnceCell;
 /// for every variant and a worst case under 500 ms at this budget.
 pub(super) const HINT_BUDGET: SolveBudget = SolveBudget::nodes(40_000);
 
-/// Number of completed worlds sampled when hinting under player knowledge with unknown cards.
-pub(super) const SAMPLE_WORLDS: usize = 7;
-
-/// Per-world solver node budget for each sampled completion, keeping p90 <= 150 ms for every
-/// variant and worst < 500 ms in release.
-pub(super) const SAMPLE_WORLD_BUDGET: SolveBudget = SolveBudget::nodes(4_000);
-
 impl Session {
     /// The best hint that does not return to a position this game has already had. With full
     /// knowledge, or a position with nothing unknown, the solver's first winning move wins when
     /// it is legal and new; under player knowledge with unknown cards, K sampled completions vote
-    /// on the first move; otherwise the first of [`crate::game::Game::hint_candidates`] whose
-    /// result is new.
+    /// on the first move and override the rule hint when they reach quorum and beat it clearly;
+    /// otherwise the first of [`crate::game::Game::hint_candidates`] whose result is new.
     /// `None` when no usable move exists. Pure: neither the game nor the history changes, and the
     /// answer is worked out at the first question and kept until the position changes.
     pub fn hint(&self) -> Option<Move> {
@@ -79,13 +71,12 @@ impl Session {
             return None;
         }
         let piles = self.game.piles();
-        let mv = if self.solver_may_know_all(&piles) {
-            self.full_solver_move()?
+        if self.solver_may_know_all(&piles) {
+            let mv = self.full_solver_move()?;
+            self.usable_solver_move(mv).then_some(mv)
         } else {
-            self.sampled_solver_move(&piles)?
-        };
-        let legal = self.legal_moves().contains(&mv);
-        (legal && self.leads_to_new_position(mv)).then_some(mv)
+            self.sampled_solver_move(&piles)
+        }
     }
 
     fn solver_covers_variant(&self) -> bool {
@@ -110,29 +101,21 @@ impl Session {
 
     fn sampled_solver_move(&self, piles: &[PileSnapshot]) -> Option<Move> {
         let memory = self.current_stock_memory()?;
-        let pool = UnknownPool::build(self.variant, piles, memory)?;
-        let stock_status = self.game.stock_status();
-        let seed = visible_seed(self.variant, self.options, piles, stock_status, memory);
-        let mut rng = SplitMix64::new(seed);
-        let mut world = pool.world_template();
-        let mut shuffled = Vec::new();
-        let mut votes = Vec::new();
-        for _ in 0..SAMPLE_WORLDS {
-            pool.fill_world(&mut rng, &mut shuffled, &mut world);
-            let Verdict::Winnable { moves } = solver::solve_from_piles(
-                self.variant,
-                self.options,
-                &world,
-                stock_status,
-                SAMPLE_WORLD_BUDGET,
-            ) else {
-                continue;
-            };
-            if let Some(&mv) = moves.first() {
-                tally_vote(&mut votes, mv);
-            }
-        }
-        plurality_winner(&votes)
+        let search = SearchContext {
+            variant: self.variant,
+            options: self.options,
+        };
+        search.pick_sampled_move(
+            self.game.as_ref(),
+            piles,
+            memory,
+            || self.rule_hint(),
+            |mv| self.usable_solver_move(mv),
+        )
+    }
+
+    fn usable_solver_move(&self, mv: Move) -> bool {
+        self.legal_moves().contains(&mv) && self.leads_to_new_position(mv)
     }
 
     pub(super) fn current_stock_memory(&self) -> Option<&StockMemory> {
