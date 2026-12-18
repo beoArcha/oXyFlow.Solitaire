@@ -2,7 +2,7 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 7 are done, phase 8 is in progress.
-Statuses synced with `main` on 2026-12-14.
+Statuses synced with `main` on 2026-12-18.
 Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
@@ -21,7 +21,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 97 | 11 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 100 | 9 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 54 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 4 |
 
@@ -487,7 +487,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-119 | Quick options always offer New game, Restart and the winnable check | Medium | O-115, O-117, O-150 | DONE |
 | P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60, P8-81 | DONE |
 | P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | DONE |
-| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60, P8-81, O-137 part 1 | TODO |
+| P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60, P8-81, O-137 part 1 | DONE |
 | O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | IN PROGRESS |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | DONE |
 | P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
@@ -566,7 +566,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-190 | The tooltip of the language selector is no sticky hover while the mouse stays on it | Small | O-188 | DONE |
 | O-191 | The MCP server removes the copy of the game also when Windows still holds it | Small | — | DONE |
 | O-192 | CI pulls the Ubuntu image from a mirror without Docker Hub limits | Small | — | DONE |
-| O-196 | `xtask lint` checks the cyclomatic complexity and the duplication | Medium | — | TODO |
+| O-196 | `xtask lint` checks the cyclomatic complexity and the duplication | Medium | — | DONE |
+| O-197 | CodeRabbit reviews on request, as an advisory reviewer | Small | — | DONE |
 | P8-74 | MCP: our agents can start the server | Small | P8-08 | DONE |
 | P8-75 | MCP: the list of games comes from the program | Small | P8-74 | DONE |
 | P8-76 | MCP: the text of the screen on request | Small | P8-75 | DONE |

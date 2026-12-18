@@ -251,6 +251,10 @@ gate P8-07.
 - **Acceptance:** model tests against the engine move by move for every option; a test per safety rule with a position
   that the rule keeps from being called lost; the solver table for seeds 0-49 per option recorded in T-29; the game
   choice offers the winnable search for every option the solver covers.
+- **Done (2026-12-18):** options in the solver (#667), TriPeaks (#671), Klondike (#673) and its budget for limited passes
+  (#674), Spider (#675), Golf (#676), FreeCell and Baker's Game (#677); every option is covered and the T-29 table is
+  recorded. The note of the game choice needed no code of its own: it already asks `solver_covers`, so it went away with
+  each family; the key `menu.winnable.options_hint` stays for a later recipe that covers fewer options.
 
 ### O-137 — Solver: the rest onto the shared engine, legacy paths removed, the curated table again
 
