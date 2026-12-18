@@ -7,7 +7,7 @@ mod commands;
 mod screen_input;
 
 pub use commands::{
-    BoardCommand, DockCommand, GameSelectCommand, Nav, SettingsCommand, StatsCommand,
+    BoardCommand, DockCommand, GameSelectCommand, Nav, SettingsCommand, StatsCommand, WorkCommand,
 };
 pub use screen_input::{BoardInput, GameSelectInput, MainMenuInput, SettingsInput, StatsInput};
 
@@ -49,6 +49,7 @@ pub enum Action {
     GameSelect(GameSelectCommand),
     Settings(SettingsCommand),
     Stats(StatsCommand),
+    Work(WorkCommand),
 }
 
 macro_rules! impl_into_action {
@@ -70,11 +71,12 @@ impl_into_action!(
     GameSelectCommand => GameSelect,
     SettingsCommand => Settings,
     StatsCommand => Stats,
+    WorkCommand => Work,
 );
 
 impl Action {
     /// Every action binding, in the order the help overlay lists them.
-    pub const ALL: [Action; 50] = [
+    pub const ALL: [Action; 51] = [
         Action::Nav(Nav::Up),
         Action::Nav(Nav::Down),
         Action::Nav(Nav::Left),
@@ -119,6 +121,7 @@ impl Action {
         Action::Stats(StatsCommand::CopySeed),
         Action::Stats(StatsCommand::CheckWinnable),
         Action::Stats(StatsCommand::CheckAllWinnable),
+        Action::Work(WorkCommand::Stop),
         Action::Nav(Nav::Quit),
         Action::Nav(Nav::ForceQuit),
         Action::Nav(Nav::Help),
@@ -135,7 +138,8 @@ impl Action {
             | Action::Board(_)
             | Action::GameSelect(_)
             | Action::Settings(_)
-            | Action::Stats(_) => None,
+            | Action::Stats(_)
+            | Action::Work(_) => None,
         }
     }
 
@@ -148,6 +152,7 @@ impl Action {
             Action::GameSelect(select) => select.label_key(),
             Action::Settings(settings) => settings.label_key(),
             Action::Stats(stats) => stats.label_key(),
+            Action::Work(work) => work.label_key(),
         }
     }
 }

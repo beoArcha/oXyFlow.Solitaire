@@ -9,7 +9,7 @@ use ratatui::layout::Rect;
 
 use super::quit::QUIT_PROMPT;
 use super::{App, Modal, Screen};
-use crate::action::{Action, BoardCommand, BoardInput, Nav};
+use crate::action::{Action, BoardCommand, BoardInput, Nav, WorkCommand};
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
     without_caps_lock,
@@ -18,7 +18,6 @@ use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
-use crate::widgets::solver_work::STOP_KEY;
 use crate::widgets::too_small::is_too_small;
 
 /// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
@@ -27,14 +26,6 @@ use crate::widgets::too_small::is_too_small;
 fn hover_cell(event: &MouseEvent) -> Option<(u16, u16)> {
     matches!(event.kind, MouseEventKind::Moved | MouseEventKind::Drag(_))
         .then_some((event.column, event.row))
-}
-
-/// Whether `key` is the stop key shown on solver work lines without a dialog.
-fn is_stop_key(key: &KeyEvent) -> bool {
-    key.code == KeyCode::Char(STOP_KEY)
-        && !key
-            .modifiers
-            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
 }
 
 impl App {
@@ -160,9 +151,6 @@ impl App {
         } else {
             without_caps_lock(key)
         };
-        if is_stop_key(&key) && !self.edits_text(&key) && self.stop_work_from_key() {
-            return Effect::None;
-        }
         let scope = self.input_scope();
         let action = if self.modal_takes_keys() {
             action_for_overlay_key(&key, scope)
@@ -190,6 +178,10 @@ impl App {
             } else {
                 Effect::None
             };
+        }
+        if action == Some(Action::Work(WorkCommand::Stop)) {
+            self.stop_work_from_key();
+            return Effect::None;
         }
         if let Some(effect) = self.search_route(action) {
             return effect;
@@ -233,7 +225,8 @@ impl App {
             | Action::Board(_)
             | Action::GameSelect(_)
             | Action::Settings(_)
-            | Action::Stats(_) => None,
+            | Action::Stats(_)
+            | Action::Work(_) => None,
         }
     }
 

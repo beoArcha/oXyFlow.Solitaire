@@ -11,6 +11,7 @@ stats = "Statistieken"
 win = "Winstscherm"
 
 [action]
+stop_solver = "Solver stoppen"
 up = "Omhoog"
 down = "Omlaag"
 left = "Links"

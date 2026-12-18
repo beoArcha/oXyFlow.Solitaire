@@ -8,10 +8,12 @@ use std::time::Instant;
 use oxysol_core::{GameOptions, Variant};
 
 use super::{Notice, StatsScreen};
+use crate::action::WorkCommand;
+use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::solver::{Answer, solver_covers};
 use crate::storage::{GameId, GameRecord};
-use crate::widgets::solver_work::{STOP_KEY, SolverWorkWidget, with_stop_hint};
+use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
 /// A game the statistics screen asks the solver about: its history row and its deal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,7 +167,7 @@ impl StatsScreen {
         let total = run.total().to_string();
         let text = SolverWorkWidget::new(run.frame, run.reduced_motion, "stats.check.running")
             .text_with(run.unicode, &[("done", &answered), ("total", &total)]);
-        let key = STOP_KEY.to_string();
+        let key = primary_key(WorkCommand::Stop).unwrap_or_default();
         Some(with_stop_hint(
             text,
             "stats.check.work_stop",
