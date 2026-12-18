@@ -1,10 +1,8 @@
-//! Deterministic sampling of unknown cards from the player's visible state and stock memory,
-//! plus vote tallying across sampled worlds.
+//! Deterministic sampling of unknown cards from the player's visible state and stock memory.
 
 use super::stock_memory::StockMemory;
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::game::{SuitCount, Variant};
-use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::rules::{RANKS, suit_index};
@@ -67,21 +65,6 @@ impl UnknownPool {
             world[pile_idx].cards[card_idx].card = card;
         }
     }
-}
-
-pub(super) fn tally_vote(votes: &mut Vec<(Move, usize)>, mv: Move) {
-    if let Some((_, count)) = votes.iter_mut().find(|(candidate, _)| *candidate == mv) {
-        *count += 1;
-    } else {
-        votes.push((mv, 1));
-    }
-}
-
-pub(super) fn plurality_winner(votes: &[(Move, usize)]) -> Option<Move> {
-    let best = votes.iter().map(|&(_, count)| count).max()?;
-    let mut winners = votes.iter().filter(|&&(_, count)| count == best);
-    let &(winner, _) = winners.next()?;
-    winners.next().is_none().then_some(winner)
 }
 
 fn deck_counts(variant: Variant) -> [u8; FACE_COUNT] {

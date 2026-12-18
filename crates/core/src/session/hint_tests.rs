@@ -1,5 +1,5 @@
 use super::hint::HINT_BUDGET;
-use super::sample::{plurality_winner, tally_vote};
+use super::vote::{VOTE_QUORUM, quorum_winner, tally_vote};
 use super::*;
 use crate::game::{DrawCount, FreeCellRules, HintKnowledge, ScorpionRules, Variant, deal_with};
 use crate::pile::{PileRef, PileSnapshot};
@@ -239,7 +239,7 @@ fn player_knowledge_variant_without_model_and_uncovered_option_fall_back_to_rule
 }
 
 #[test]
-fn vote_ties_and_empty_votes_return_none() {
+fn vote_ties_below_quorum_and_empty_votes_return_none() {
     let mv_a = Move::Stock;
     let mv_b = Move::Transfer {
         from: PileRef::Waste,
@@ -247,14 +247,19 @@ fn vote_ties_and_empty_votes_return_none() {
         count: 1,
     };
     let mut votes = Vec::new();
-    assert_eq!(plurality_winner(&votes), None);
+    assert_eq!(quorum_winner(&votes, VOTE_QUORUM), None);
 
     tally_vote(&mut votes, mv_a);
+    tally_vote(&mut votes, mv_a);
+    assert_eq!(quorum_winner(&votes, VOTE_QUORUM), None);
+
+    tally_vote(&mut votes, mv_a);
+    assert_eq!(quorum_winner(&votes, VOTE_QUORUM), Some((mv_a, 3)));
+
     tally_vote(&mut votes, mv_b);
-    assert_eq!(plurality_winner(&votes), None);
-
-    tally_vote(&mut votes, mv_a);
-    assert_eq!(plurality_winner(&votes), Some(mv_a));
+    tally_vote(&mut votes, mv_b);
+    tally_vote(&mut votes, mv_b);
+    assert_eq!(quorum_winner(&votes, VOTE_QUORUM), None);
 }
 
 #[test]
