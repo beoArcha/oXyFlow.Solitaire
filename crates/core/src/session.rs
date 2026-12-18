@@ -5,6 +5,7 @@ use crate::game::{Game, GameOptions, HintKnowledge, Variant, deal_with};
 use crate::moves::{Move, MoveError};
 use std::cell::OnceCell;
 
+mod hint;
 mod position;
 mod record;
 
@@ -36,6 +37,7 @@ pub struct Session {
 struct Answers {
     legal_moves: OnceCell<Vec<Move>>,
     hint: OnceCell<Option<Move>>,
+    rule_hint: OnceCell<Option<Move>>,
 }
 
 fn replay(
@@ -244,45 +246,6 @@ impl Session {
             .get_or_init(|| self.game.legal_moves())
     }
 
-    /// The best hint that does not return to a position this game has already had: the first of
-    /// [`Game::hint_candidates`] whose result is not among the positions so far. `None` when every
-    /// candidate repeats. Pure: neither the game nor the history changes, and the answer is
-    /// worked out at the first question and kept until the position changes.
-    pub fn hint(&self) -> Option<Move> {
-        *self.answers.hint.get_or_init(|| self.find_hint())
-    }
-
-    /// Sets what hints may know. The cached hint is dropped only when the value changes.
-    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge) {
-        if self.knowledge != knowledge {
-            self.knowledge = knowledge;
-            self.answers.hint = OnceCell::new();
-        }
-    }
-
-    /// What hints of this session may know.
-    pub fn hint_knowledge(&self) -> HintKnowledge {
-        self.knowledge
-    }
-
-    fn find_hint(&self) -> Option<Move> {
-        self.game
-            .hint_candidates(self.knowledge)
-            .into_iter()
-            .find(|&mv| {
-                let mut next = self.game.fork();
-                next.apply(mv)
-                    .is_ok_and(|()| !self.reached(position_key(&next.piles())))
-            })
-    }
-
-    fn reached(&self, key: u64) -> bool {
-        self.positions
-            .get(..=self.cursor)
-            .unwrap_or_default()
-            .contains(&key)
-    }
-
     fn position_changed(&mut self) {
         self.answers = Answers::default();
     }
@@ -312,5 +275,7 @@ impl Session {
 
 #[cfg(test)]
 mod cache_tests;
+#[cfg(test)]
+mod hint_tests;
 #[cfg(test)]
 mod tests;

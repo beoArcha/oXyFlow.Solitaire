@@ -6,9 +6,11 @@ use oxysol_core::{DrawCount, Move, Session, Variant};
 use super::*;
 use crate::action::{BoardCommand, BoardInput};
 use crate::screens::board::status;
+use crate::settings::{HintMode, Settings};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 2;
+const ALASKA: Variant = Variant::Yukon(oxysol_core::YukonRules::Alaska);
 
 fn row(h: &mut Harness, prefix: &str) -> String {
     h.lines()
@@ -24,6 +26,31 @@ fn usable(h: &Harness) -> Vec<BoardInput> {
 
 fn hint_offered(h: &Harness) -> bool {
     usable(h).contains(&BoardInput::Command(BoardCommand::Hint))
+}
+
+fn resumed_with_full_knowledge(variant: Variant, seed: u64, moves: &[Move]) -> Harness {
+    let mut session = Session::new(variant, seed);
+    for mv in moves {
+        assert_eq!(session.apply(*mv), Ok(()));
+    }
+    let settings = Settings {
+        hint_mode: HintMode::Full,
+        ..Settings::default()
+    };
+    let storage = MemoryStorage {
+        settings: Some(settings),
+        game: Some(SavedGame {
+            id: GameId(1),
+            record: session.record(),
+            elapsed_ms: 0,
+            undo_allowed: true,
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.app.apply(Effect::Resume);
+    h.lines();
+    h
 }
 
 fn stock_len(session: &Session) -> usize {
@@ -65,4 +92,76 @@ fn a_full_stock_round_leaves_no_hint_until_an_undo() {
     h.type_char('u');
     assert!(session(&h).hint().is_some());
     assert!(hint_offered(&h), "the undone position is new again");
+}
+
+#[test]
+fn a_redraw_never_asks_the_solver_for_a_hint() {
+    let moves = [
+        Move::Transfer {
+            from: PileRef::Tableau(6),
+            to: PileRef::Tableau(2),
+            count: 5,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(2),
+            to: PileRef::Tableau(6),
+            count: 4,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(2),
+            to: PileRef::Tableau(5),
+            count: 5,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(1),
+            to: PileRef::Tableau(2),
+            count: 5,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(2),
+            to: PileRef::Tableau(1),
+            count: 4,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(3),
+            to: PileRef::Tableau(1),
+            count: 2,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(4),
+            to: PileRef::Tableau(1),
+            count: 3,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(6),
+            to: PileRef::Tableau(2),
+            count: 3,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(5),
+            to: PileRef::Tableau(0),
+            count: 4,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(1),
+            to: PileRef::Tableau(5),
+            count: 2,
+        },
+        Move::Transfer {
+            from: PileRef::Tableau(0),
+            to: PileRef::Tableau(4),
+            count: 2,
+        },
+    ];
+    let mut h = resumed_with_full_knowledge(ALASKA, 11, &moves);
+    assert_eq!(session(&h).hint_knowledge(), HintKnowledge::Full);
+    assert!(session(&h).rule_hint().is_none());
+    assert!(!hint_offered(&h), "the rule path has no hint to offer");
+    for _ in 0..3 {
+        let _ = h.lines();
+        assert!(!hint_offered(&h));
+    }
+    h.type_char('h');
+    assert_eq!(status(&h), None);
+    assert!(!board(&h).marks().hints.is_empty());
 }

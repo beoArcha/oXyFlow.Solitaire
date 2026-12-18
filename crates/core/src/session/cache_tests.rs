@@ -68,7 +68,7 @@ impl Game for Counted {
     }
 
     fn piles(&self) -> Vec<PileSnapshot> {
-        let cards = (0..self.count)
+        let mut cards: Vec<TableCard> = (0..self.count)
             .map(|id| TableCard {
                 card: Card {
                     id: CardId(id),
@@ -78,6 +78,14 @@ impl Game for Counted {
                 face_up: true,
             })
             .collect();
+        cards.push(TableCard {
+            card: Card {
+                id: CardId(u16::MAX),
+                suit: Suit::Clubs,
+                rank: Rank::Ace,
+            },
+            face_up: false,
+        });
         vec![PileSnapshot {
             pile: PileRef::Waste,
             cards,
@@ -256,7 +264,7 @@ fn switched_deal(_: Variant, _: u64, _: GameOptions) -> Box<dyn Game> {
 
 fn switched() -> Session {
     Session::with_dealer(
-        Variant::Klondike(crate::game::DrawCount::One),
+        Variant::Scorpion(crate::game::ScorpionRules::Classic),
         0,
         GameOptions::DEFAULT,
         switched_deal,

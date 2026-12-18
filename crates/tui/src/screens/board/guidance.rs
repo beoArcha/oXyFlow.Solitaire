@@ -176,7 +176,7 @@ impl BoardScreen {
         let variant = session.variant();
         let runs = Requirement::Runs.satisfied(variant)
             && snapshot.is_some_and(|snapshot| max_depth(snapshot) > 1);
-        let hint = session.hint().is_some();
+        let hint = session.rule_hint().is_some();
 
         let mut possible = Vec::new();
         let mut usable = Vec::new();
