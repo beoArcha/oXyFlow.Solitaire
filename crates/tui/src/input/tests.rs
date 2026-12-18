@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use super::*;
 use crate::action::{
     Action, BoardCommand, BoardInput, DockCommand, GameSelectCommand, GameSelectInput, HelpGroup,
-    MainMenuInput, Nav, SettingsCommand, SettingsInput, StatsCommand, StatsInput,
+    MainMenuInput, Nav, SettingsCommand, SettingsInput, StatsCommand, StatsInput, WorkCommand,
 };
 use crate::app::Screen;
 use crate::i18n::{Locale, set_locale};
@@ -100,6 +100,14 @@ fn screen_projections_accept_their_scope_and_reject_other_screens() {
                 assert_eq!(GameSelectInput::from_action(action), None);
                 assert_eq!(SettingsInput::from_action(action), None);
             }
+            Action::Work(WorkCommand::Stop) => {
+                assert_eq!(action.nav(), None);
+                assert_eq!(BoardInput::from_action(action), None);
+                assert_eq!(GameSelectInput::from_action(action), None);
+                assert_eq!(SettingsInput::from_action(action), None);
+                assert_eq!(StatsInput::from_action(action), None);
+                assert_eq!(MainMenuInput::from_action(action), None);
+            }
         }
     }
 }
@@ -121,7 +129,7 @@ fn screen_commands_stay_scoped_to_their_owning_screen_in_key_table() {
             Action::GameSelect(_) => Some(Screen::GameSelect),
             Action::Settings(_) => Some(Screen::Settings),
             Action::Stats(_) => Some(Screen::Stats),
-            Action::Nav(_) | Action::Dock(_) => None,
+            Action::Nav(_) | Action::Dock(_) | Action::Work(_) => None,
         };
         if let Some(owner) = expected_owner {
             for screen in screens {
@@ -503,6 +511,38 @@ fn key_names_follow_the_locale() {
     assert_eq!(KeySpec::ch(' ').display(), "Spacja");
     assert_eq!(KeySpec::plain(KeyCode::BackTab).display(), "Shift+Tab");
     set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_stop_work_key_is_t_on_board_and_stats_only() {
+    let key = press(KeyCode::Char('t'), KeyModifiers::NONE);
+    for screen in [Screen::Board, Screen::Stats] {
+        assert_eq!(
+            action_for_key_in(&key, screen),
+            Some(Action::Work(WorkCommand::Stop))
+        );
+    }
+    for screen in [
+        Screen::MainMenu,
+        Screen::GameSelect,
+        Screen::Settings,
+        Screen::Achievements,
+    ] {
+        assert_eq!(action_for_key_in(&key, screen), None, "{screen:?}");
+    }
+    let binding = binding_for(WorkCommand::Stop).expect("the stop work binding exists");
+    assert_eq!(binding.group, HelpGroup::General);
+    assert_eq!(binding.keys.len(), 1);
+    assert_eq!(binding.keys[0].display(), "t");
+    assert_eq!(primary_key(WorkCommand::Stop).as_deref(), Some("t"));
+    assert_eq!(
+        primary_key_event(WorkCommand::Stop).map(|event| event.code),
+        Some(KeyCode::Char('t'))
+    );
+    assert_eq!(
+        Action::Work(WorkCommand::Stop).label_key(),
+        "help.action.stop_solver"
+    );
 }
 
 #[test]

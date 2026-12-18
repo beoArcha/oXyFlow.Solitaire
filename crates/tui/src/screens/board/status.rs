@@ -6,9 +6,11 @@ use std::time::Instant;
 use oxysol_core::{Move, PileSnapshot};
 
 use super::BoardScreen;
+use crate::action::WorkCommand;
 use crate::announce::Look;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
+use crate::input::primary_key;
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 use crate::widgets::text::clip;
 
@@ -190,7 +192,7 @@ impl BoardScreen {
                 };
                 let text = SolverWorkWidget::new(self.work_frame, self.drawn.reduced_motion, label)
                     .text(self.drawn.unicode);
-                let key_name = SolverWorkWidget::stop_key_name();
+                let key_name = primary_key(WorkCommand::Stop).unwrap_or_default();
                 let text = with_stop_hint(text, "board.header.work_stop", seconds, &key_name);
                 Event::new(text, tone_of(key))
             }

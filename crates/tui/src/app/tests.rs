@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use super::*;
-use crate::action::{Action, BoardCommand, DockCommand, Nav, SettingsCommand};
+use crate::action::{Action, BoardCommand, DockCommand, Nav, SettingsCommand, WorkCommand};
 use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue, SoundSample};
 use crate::i18n::{t, tf};
 use crate::input::{KEY_TABLE, action_for_key_in, primary_key_event};
@@ -342,6 +342,10 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
         Screen::Stats => {
             h.app.apply(Effect::Goto(Screen::Stats));
             h.press(KeyCode::Down);
+            if action == Action::Work(WorkCommand::Stop) {
+                h.solver.borrow_mut().held = true;
+                h.type_char('W');
+            }
         }
         Screen::Achievements => {
             h.app.apply(Effect::Goto(Screen::Achievements));
@@ -409,4 +413,35 @@ fn every_help_key_of_every_screen_does_something_when_pressed() {
             );
         }
     }
+}
+
+#[test]
+fn the_stop_key_does_nothing_without_solver_work() {
+    let mut board = Harness::new();
+    board.app.apply(Effect::Start {
+        variant: Variant::Klondike(DrawCount::One),
+        seed: None,
+        undo_allowed: true,
+    });
+    board.send(Input::Tick);
+    board.lines();
+    let before = board.lines();
+    let cancels = board.solver.borrow().cancelled.len();
+    board.type_char('t');
+    assert_eq!(board.lines(), before);
+    assert_eq!(board.app.screen(), Screen::Board);
+    assert!(board.app.modal().is_none());
+    assert_eq!(board.solver.borrow().cancelled.len(), cancels);
+
+    let mut stats = Harness::with(stats_history(2), TRUE_COLOR, 130, 40);
+    stats.app.apply(Effect::Goto(Screen::Stats));
+    stats.send(Input::Tick);
+    stats.lines();
+    let before = stats.lines();
+    let cancels = stats.solver.borrow().cancelled.len();
+    stats.type_char('t');
+    assert_eq!(stats.lines(), before);
+    assert_eq!(stats.app.screen(), Screen::Stats);
+    assert!(stats.app.modal().is_none());
+    assert_eq!(stats.solver.borrow().cancelled.len(), cancels);
 }
