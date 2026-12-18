@@ -75,6 +75,7 @@ alert_title = "Aviso"
 confirm_title = "Confirmação"
 
 [search]
+work_stop = "{seconds} s, {key} para parar"
 title = "Buscando uma partida vencível"
 running = "Buscando uma partida vencível de {variant}..."
 progress = "Sementes testadas: {tried} de {cap}"

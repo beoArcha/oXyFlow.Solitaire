@@ -67,6 +67,7 @@ check = "Comprobar"
 check_all = "Todas"
 
 [check]
+work_stop = "{seconds} s, {key} para detener"
 hint = "w: comprobar esta partida   W: comprobar todas"
 running = "Comprobando: {done} de {total}"
 finished = "Comprobación terminada ({total})"

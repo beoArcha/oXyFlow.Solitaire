@@ -75,6 +75,7 @@ alert_title = "Uwaga"
 confirm_title = "Potwierdzenie"
 
 [search]
+work_stop = "{seconds} s, {key}: zatrzymaj"
 title = "Szukanie rozdania do wygrania"
 running = "Szukam rozdania do wygrania: {variant}..."
 progress = "Sprawdzone ziarna: {tried} z {cap}"

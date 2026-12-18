@@ -1,4 +1,5 @@
 [header]
+work_stop = "{seconds} с, {key}: зупинити"
 seed = "зерно {seed}"
 time = "Час {time}"
 moves = "Ходи: {moves}"

@@ -6,11 +6,13 @@
 use oxysol_core::Session;
 use ratatui::Frame;
 use ratatui::layout::Rect;
+use ratatui::text::Line;
 use ratatui::widgets::{Block, Paragraph};
 
 use super::controls;
 use super::guidance::Guidance;
 use super::header::Facts;
+use super::state::WorkHits;
 use super::status::Event;
 use super::{BoardScreen, counters};
 use crate::layout;
@@ -91,11 +93,45 @@ fn draw_board(
     aura::draw(frame.buffer_mut(), body, geometry, marks, ctx);
 }
 
-fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_>) {
+fn cover(slot: &mut Option<Rect>, rect: Rect) {
+    *slot = Some(match *slot {
+        None => rect,
+        Some(old) => {
+            let top = old.y.min(rect.y);
+            let bottom = old.bottom().max(rect.bottom());
+            Rect::new(
+                old.x.min(rect.x),
+                top,
+                old.width.max(rect.width),
+                bottom - top,
+            )
+        }
+    });
+}
+
+fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_>) -> WorkHits {
+    let mut hits = WorkHits::default();
     let (Some(session), Some(facts)) = (scene.session, scene.facts) else {
-        return;
+        return hits;
     };
-    let lines = facts.lines(ctx.theme.style(Token::Text, Token::Surface));
+    let style = ctx.theme.style(Token::Text, Token::Surface);
+    let text = guide::game_text(rect);
+    let boxed = facts.box_lines(usize::from(text.width), style);
+    let (deal_at, here_at) = facts.answer_indices();
+    for (row, item) in boxed.iter().enumerate() {
+        let Ok(offset) = u16::try_from(row) else {
+            break;
+        };
+        let line_rect =
+            Rect::new(text.x, text.y.saturating_add(offset), text.width, 1).intersection(rect);
+        if item.fact.is_some_and(|index| Some(index) == deal_at) {
+            cover(&mut hits.deal, line_rect);
+        }
+        if item.fact.is_some_and(|index| Some(index) == here_at) {
+            cover(&mut hits.here, line_rect);
+        }
+    }
+    let lines: Vec<Line<'static>> = boxed.into_iter().map(|item| item.line).collect();
     let usable = scene.guidance.map_or(&[][..], |guidance| &guidance.usable);
     let panel = Guide {
         variant: session.variant(),
@@ -105,6 +141,7 @@ fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_
     };
     guide::draw(frame.buffer_mut(), rect, &panel, ctx);
     super::latest::on_game_box(frame, rect, ctx);
+    hits
 }
 
 /// Draws the whole board screen into the parts of `scene.chrome`.
@@ -112,10 +149,13 @@ pub(super) fn render(
     frame: &mut Frame,
     scene: &Scene<'_>,
     ctx: &ViewCtx<'_>,
-) -> (controls::Buttons, PanelMap) {
+) -> (controls::Buttons, PanelMap, WorkHits) {
     let parts = scene.chrome;
+    let mut hits = WorkHits::default();
     if let (Some(rect), Some(facts)) = (parts.header, scene.facts) {
         let row = facts.row(rect, ctx.theme.style(Token::Accent, Token::Background));
+        hits.deal = row.deal;
+        hits.here = row.here;
         let shown_end = row
             .area
             .x
@@ -172,23 +212,29 @@ pub(super) fn render(
         ctx,
     );
     if let Some(rect) = parts.guide {
-        draw_panel(frame, rect, scene, ctx);
+        let panel_hits = draw_panel(frame, rect, scene, ctx);
+        if let Some(deal) = panel_hits.deal {
+            cover(&mut hits.deal, deal);
+        }
+        if let Some(here) = panel_hits.here {
+            cover(&mut hits.here, here);
+        }
     }
     let panel = parts.moves.map_or_else(PanelMap::default, |rect| {
         moves::draw(frame.buffer_mut(), rect, scene.entries, scene.focus, ctx)
     });
-    (buttons, panel)
+    (buttons, panel, hits)
 }
 
 pub(super) fn draw(
     frame: &mut Frame,
     board: &BoardScreen,
     ctx: &ViewCtx<'_>,
-) -> (controls::Buttons, PanelMap) {
+) -> (controls::Buttons, PanelMap, WorkHits) {
     let guidance = board.guidance();
     let entries = board.move_entries();
     let facts = board.facts(ctx.now, ctx.glyphs);
-    let event = board.event();
+    let event = board.event(ctx.now);
     let scene = Scene {
         session: board.session(),
         facts: facts.as_ref(),

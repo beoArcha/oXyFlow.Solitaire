@@ -47,6 +47,7 @@ pub struct QuickOptions {
     pub audio_available: bool,
     pub focus: usize,
     pub(super) refused: bool,
+    pub(super) stop_requested: bool,
     pub(super) sound_rows: [SoundRow; 2],
 }
 
@@ -60,8 +61,14 @@ impl QuickOptions {
             audio_available,
             focus: if audio_available { SOUND } else { AID_START },
             refused: false,
+            stop_requested: false,
             sound_rows: Default::default(),
         }
+    }
+
+    /// Whether a click asked to stop the winnable work; reading it forgets the request.
+    pub(crate) fn take_stop_request(&mut self) -> bool {
+        std::mem::take(&mut self.stop_requested)
     }
 
     fn aid(&self) -> Option<Aid> {
@@ -277,7 +284,8 @@ pub fn handle_mouse_for(
 ) -> Option<Effect> {
     state.repair_focus();
     let geometry = quick_buttons::geometry_for(area, state, size);
-    let rows = parts(geometry.body).rows;
+    let parts = parts(geometry.body);
+    let rows = parts.rows;
     let sound = rows.get(SOUND).copied().unwrap_or_default();
     let music = rows.get(MUSIC).copied().unwrap_or_default();
     if quick_sound::mouse(state, sound, music, event) {
@@ -287,6 +295,10 @@ pub fn handle_mouse_for(
     if let Some(button) = QuickButton::at_point(&geometry, cell) {
         state.focus = button.index();
         return Some(button.effect());
+    }
+    if contains(parts.answers, cell) {
+        state.stop_requested = true;
+        return None;
     }
     let offset = rows
         .iter()

@@ -13,6 +13,7 @@ use super::controls;
 use super::cursor::Cursor;
 use super::finish::Finishing;
 use super::mouse::Pointer;
+use super::winnable::WorkTarget;
 use crate::audio::SoundCue;
 use crate::clock::GameClock;
 use crate::layout::{self, BoardGeometry};
@@ -88,6 +89,13 @@ impl Default for Drawn {
     }
 }
 
+/// Where the solver work lines of the board were drawn last: a click on one stops its check.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(super) struct WorkHits {
+    pub deal: Option<Rect>,
+    pub here: Option<Rect>,
+}
+
 /// The game being played, its history id, its clock and the state of the controller.
 pub struct BoardScreen {
     pub(super) session: Option<Session>,
@@ -104,7 +112,12 @@ pub struct BoardScreen {
     pub(super) deal: DealCheck,
     pub(super) here: DealCheck,
     pub(super) work_started: Option<Instant>,
+    pub(super) deal_started: Option<Instant>,
+    pub(super) here_started: Option<Instant>,
+    pub(super) work_now: Instant,
     pub(super) work_frame: usize,
+    pub(super) work_hits: WorkHits,
+    pub(super) work_stop: Option<WorkTarget>,
     pub(super) panel_focus: Option<usize>,
     pub(super) drawn: Drawn,
     pub(super) forced: Option<Vec<Move>>,
@@ -141,7 +154,12 @@ impl Default for BoardScreen {
             deal: DealCheck::Unchecked,
             here: DealCheck::Unchecked,
             work_started: None,
+            deal_started: None,
+            here_started: None,
+            work_now: Instant::now(),
             work_frame: 0,
+            work_hits: WorkHits::default(),
+            work_stop: None,
             panel_focus: None,
             drawn: Drawn::default(),
             forced: None,
@@ -162,11 +180,29 @@ impl BoardScreen {
     /// Tells the header what is known about the running deal.
     pub fn set_deal(&mut self, deal: DealCheck) {
         self.deal = deal;
+        if deal != DealCheck::Checking {
+            self.deal_started = None;
+        }
     }
 
     /// What the header says about the running deal.
     pub fn deal(&self) -> DealCheck {
         self.deal
+    }
+
+    /// Marks the chosen-deal check as started at `now`.
+    pub fn start_deal_work(&mut self, now: Instant) {
+        self.deal_started = Some(now);
+    }
+
+    /// Marks the position check as started at `now`.
+    pub fn start_here_work(&mut self, now: Instant) {
+        self.here_started = Some(now);
+    }
+
+    /// The work line click that is waiting for the application to stop its check.
+    pub fn take_work_stop(&mut self) -> Option<WorkTarget> {
+        self.work_stop.take()
     }
 
     /// Whether undo and redo are allowed in the running game.

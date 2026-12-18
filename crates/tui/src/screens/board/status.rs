@@ -1,13 +1,15 @@
 //! Localized messages of the last event, shown at the right end of the `Now:` row, and what a
 //! position shows.
 
+use std::time::Instant;
+
 use oxysol_core::{Move, PileSnapshot};
 
 use super::BoardScreen;
 use crate::announce::Look;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
-use crate::widgets::solver_work::SolverWorkWidget;
+use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 use crate::widgets::text::clip;
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
@@ -177,13 +179,21 @@ pub(super) fn tone_of(key: &str) -> Tone {
 impl BoardScreen {
     /// The last event, if there is one: its text and tone. Short on purpose, it shares the `Now:`
     /// row.
-    pub(super) fn event(&self) -> Option<Event> {
+    pub(super) fn event(&self, now: Instant) -> Option<Event> {
         Some(match self.status.as_ref()? {
-            StatusNote::Message(key) if *key == super::winnable::ASKED => Event::new(
-                SolverWorkWidget::new(self.work_frame, self.drawn.reduced_motion, key)
-                    .text(self.drawn.unicode),
-                tone_of(key),
-            ),
+            StatusNote::Message(key) if *key == super::winnable::ASKED => {
+                let seconds = self.here_seconds(now);
+                let label = if seconds.is_some() {
+                    "board.header.answer_checking"
+                } else {
+                    key
+                };
+                let text = SolverWorkWidget::new(self.work_frame, self.drawn.reduced_motion, label)
+                    .text(self.drawn.unicode);
+                let key_name = SolverWorkWidget::stop_key_name();
+                let text = with_stop_hint(text, "board.header.work_stop", seconds, &key_name);
+                Event::new(text, tone_of(key))
+            }
             StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
             StatusNote::SeedCopy { seed, copied: true } => Event::new(
                 tf("board.status.seed_copied", &[("seed", &seed.to_string())]),

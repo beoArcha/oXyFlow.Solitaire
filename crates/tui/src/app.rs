@@ -294,6 +294,7 @@ mod search;
 #[cfg(feature = "dev")]
 pub mod snapshot;
 mod winnable;
+mod work;
 
 #[cfg(test)]
 mod caps_lock_tests;

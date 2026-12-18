@@ -8,6 +8,12 @@ use crate::i18n::{t, tf};
 /// How long one animation frame shows: the tick of the interface loop.
 pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
 
+/// How long the solver works before its line also says how long it has worked and how to stop it.
+pub const STOP_HINT_AFTER: Duration = Duration::from_secs(1);
+
+/// The key that stops solver work where no dialog has Esc; the line names it once it is long.
+pub const STOP_KEY: char = 't';
+
 const UNICODE_FRAMES: [&str; 4] = ["▲", "►", "▼", "◄"];
 const ASCII_FRAMES: [&str; 4] = ["|", "/", "-", "\\"];
 const UNICODE_STILL: &str = "●";
@@ -39,6 +45,17 @@ impl SolverWorkWidget {
         usize::try_from(ticks).unwrap_or(usize::MAX)
     }
 
+    /// Whole seconds worked at `now` once at least [`STOP_HINT_AFTER`] has passed.
+    pub fn stop_seconds(now: Instant, started: Instant) -> Option<u64> {
+        let elapsed = now.saturating_duration_since(started);
+        (elapsed >= STOP_HINT_AFTER).then_some(elapsed.as_secs())
+    }
+
+    /// The name of the key that stops work shown without a dialog.
+    pub fn stop_key_name() -> String {
+        STOP_KEY.to_string()
+    }
+
     /// The sign for a glyph set: the moving frame, or the still sign with reduced motion.
     pub fn sign(&self, unicode: bool) -> &'static str {
         match (unicode, self.reduced_motion) {
@@ -58,6 +75,16 @@ impl SolverWorkWidget {
     pub fn text_with(&self, unicode: bool, params: &[(&str, &str)]) -> String {
         format!("{} {}", self.sign(unicode), tf(self.label_key, params))
     }
+}
+
+/// Appends the localized hint `key` with `seconds` and `key` params to `text` once `seconds` is known.
+pub fn with_stop_hint(text: String, key: &str, seconds: Option<u64>, key_name: &str) -> String {
+    let Some(seconds) = seconds else {
+        return text;
+    };
+    let seconds = seconds.to_string();
+    let hint = tf(key, &[("seconds", &seconds), ("key", key_name)]);
+    format!("{text} {hint}")
 }
 
 #[cfg(test)]
@@ -126,5 +153,36 @@ mod tests {
         let progress = SolverWorkWidget::new(0, true, "stats.check.running");
         let text = progress.text_with(true, &[("done", "1"), ("total", "3")]);
         assert_eq!(text, "● Checking winnable: 1 of 3");
+    }
+
+    #[test]
+    fn the_stop_hint_appears_once_a_second_has_passed() {
+        let base = Instant::now();
+        assert_eq!(
+            SolverWorkWidget::stop_seconds(base + Duration::from_millis(999), base),
+            None
+        );
+        assert_eq!(
+            SolverWorkWidget::stop_seconds(base + STOP_HINT_AFTER, base),
+            Some(1)
+        );
+        assert_eq!(
+            SolverWorkWidget::stop_seconds(base + Duration::from_millis(2500), base),
+            Some(2)
+        );
+    }
+
+    #[test]
+    fn the_stop_hint_text_follows_the_seconds_and_key() {
+        set_locale(Locale::EnUs);
+        let text = "checking...".to_owned();
+        assert_eq!(
+            with_stop_hint(text.clone(), "board.header.work_stop", None, "t"),
+            "checking..."
+        );
+        assert_eq!(
+            with_stop_hint(text, "board.header.work_stop", Some(4), "t"),
+            "checking... 4 s, t to stop"
+        );
     }
 }

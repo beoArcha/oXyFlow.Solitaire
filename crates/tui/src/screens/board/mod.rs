@@ -44,8 +44,9 @@ use self::mouse::Pointer;
 #[cfg(feature = "dev")]
 pub use self::play_code::PlayError;
 pub(in crate::screens::board) use self::state::Pick;
+use self::state::WorkHits;
 pub use self::state::{BoardScreen, Start};
-pub use self::winnable::Question;
+pub use self::winnable::{Question, WorkTarget};
 use super::{Effect, ViewCtx};
 use crate::action::{Action, BoardCommand, BoardInput};
 use crate::app::Modal;
@@ -93,7 +94,11 @@ impl BoardScreen {
         self.deal = DealCheck::Unchecked;
         self.here = DealCheck::Unchecked;
         self.work_started = None;
+        self.deal_started = None;
+        self.here_started = None;
         self.work_frame = 0;
+        self.work_hits = Default::default();
+        self.work_stop = None;
         self.settle();
     }
 
@@ -110,6 +115,9 @@ impl BoardScreen {
         self.finishing = None;
         self.assist.restarted(moves_applied);
         self.here = DealCheck::Unchecked;
+        self.here_started = None;
+        self.work_hits = Default::default();
+        self.work_stop = None;
         self.clock = GameClock::stopped(Duration::ZERO);
         self.clock.resume(now);
         self.settle();
@@ -172,9 +180,17 @@ impl BoardScreen {
         self.sync_hint_knowledge(ctx.settings);
         self.sync_work_clock(ctx.now);
         self.drawn = self.place(area, ctx);
-        let (buttons, moves_map) = view::draw(frame, self, ctx);
+        let (buttons, moves_map, hits) = view::draw(frame, self, ctx);
         self.buttons = buttons;
         self.moves_map = moves_map;
+        self.work_hits = WorkHits {
+            deal: (self.deal == DealCheck::Checking)
+                .then_some(hits.deal)
+                .flatten(),
+            here: (self.here == DealCheck::Checking)
+                .then_some(hits.here)
+                .flatten(),
+        };
     }
 
     /// The action of the `Do:` or `Now:` button under `cell`, if any.
@@ -187,7 +203,7 @@ impl BoardScreen {
         DevBoard {
             now: self.guidance().map(|guidance| guidance.now),
             event: self
-                .event()
+                .event(self.work_now)
                 .map(|event| (event.text, matches!(event.tone, status::Tone::Error))),
             panel_focus: self.panel_focus,
             covered: self.covered,

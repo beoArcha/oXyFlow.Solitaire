@@ -11,7 +11,7 @@ use super::{Notice, StatsScreen};
 use crate::screens::Effect;
 use crate::solver::{Answer, solver_covers};
 use crate::storage::{GameId, GameRecord};
-use crate::widgets::solver_work::SolverWorkWidget;
+use crate::widgets::solver_work::{STOP_KEY, SolverWorkWidget, with_stop_hint};
 
 /// A game the statistics screen asks the solver about: its history row and its deal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +41,7 @@ pub struct Run {
     answered: usize,
     started: Option<Instant>,
     frame: usize,
+    seconds: Option<u64>,
     unicode: bool,
     reduced_motion: bool,
 }
@@ -93,14 +94,17 @@ impl StatsScreen {
         Effect::CheckWinnable(targets)
     }
 
-    /// Starts the checks whose queries `App` submitted; `jobs` pairs each query id with its game.
-    pub fn begin_run(&mut self, jobs: Vec<(u64, GameId)>) {
+    /// Starts the checks whose queries `App` submitted; `jobs` pairs each query id with its game
+    /// and `now` is when the solver was asked.
+    pub fn begin_run(&mut self, jobs: Vec<(u64, GameId)>, now: Instant) {
         self.notice = None;
+        self.stop_requested = false;
         self.run = Some(Run {
             jobs,
             answered: 0,
-            started: None,
+            started: Some(now),
             frame: 0,
+            seconds: None,
             unicode: true,
             reduced_motion: false,
         });
@@ -128,7 +132,18 @@ impl StatsScreen {
     /// Stops the running checks; returns whether there were any, so that `App` can drop the
     /// queries still queued in the solver.
     pub fn end_run(&mut self) -> bool {
+        self.progress_rect = None;
         self.run.take().is_some()
+    }
+
+    /// Whether a check is running.
+    pub fn running(&self) -> bool {
+        self.run.is_some()
+    }
+
+    /// Whether a click asked to stop the running check; reading it forgets the request.
+    pub fn take_stop_request(&mut self) -> bool {
+        std::mem::take(&mut self.stop_requested)
     }
 
     /// Keeps the solver work animation of a running check at `now`.
@@ -140,6 +155,7 @@ impl StatsScreen {
         run.reduced_motion = reduced_motion;
         let started = *run.started.get_or_insert(now);
         run.frame = SolverWorkWidget::frame_at(now, started);
+        run.seconds = SolverWorkWidget::stop_seconds(now, started);
     }
 
     /// The progress line shown while the checks run.
@@ -147,9 +163,14 @@ impl StatsScreen {
         let run = self.run.as_ref()?;
         let answered = run.answered.to_string();
         let total = run.total().to_string();
-        Some(
-            SolverWorkWidget::new(run.frame, run.reduced_motion, "stats.check.running")
-                .text_with(run.unicode, &[("done", &answered), ("total", &total)]),
-        )
+        let text = SolverWorkWidget::new(run.frame, run.reduced_motion, "stats.check.running")
+            .text_with(run.unicode, &[("done", &answered), ("total", &total)]);
+        let key = STOP_KEY.to_string();
+        Some(with_stop_hint(
+            text,
+            "stats.check.work_stop",
+            run.seconds,
+            &key,
+        ))
     }
 }

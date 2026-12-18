@@ -67,6 +67,7 @@ check = "Prüfen"
 check_all = "Alle prüfen"
 
 [check]
+work_stop = "{seconds} s, {key} zum Stoppen"
 hint = "w: dieses Spiel prüfen   W: alle ungeprüften"
 running = "Prüfung: {done} von {total}"
 finished = "Lösbarkeitsprüfung beendet ({total})"

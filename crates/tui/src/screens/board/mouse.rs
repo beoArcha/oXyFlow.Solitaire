@@ -14,7 +14,8 @@ use ratatui::style::Style;
 
 use super::cursor::{Cursor, focusable};
 use super::moves_panel::toggle_moves;
-use super::{BoardScreen, toggle_guide};
+use super::winnable::{ASKED, WorkTarget};
+use super::{BoardScreen, status, toggle_guide};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::glyphs::Glyphs;
 use crate::mouse::{left_press, left_release, right_press};
@@ -73,6 +74,9 @@ impl BoardScreen {
             return self.dispatch(action);
         }
         if let Some(cell) = left_press(event) {
+            if self.on_work_stop(cell) {
+                return Effect::None;
+            }
             if self.on_guide_title(cell) {
                 return toggle_guide(ctx);
             }
@@ -99,6 +103,27 @@ impl BoardScreen {
             return self.dispatch(BoardInput::Nav(Nav::Back));
         }
         Effect::None
+    }
+
+    fn on_work_stop(&mut self, cell: (u16, u16)) -> bool {
+        let point = Position::new(cell.0, cell.1);
+        let on_status = self.buttons.event.is_some_and(|rect| rect.contains(point))
+            && matches!(
+                self.status.as_ref(),
+                Some(status::StatusNote::Message(key)) if *key == ASKED
+            );
+        let target = if self.work_hits.here.is_some_and(|rect| rect.contains(point)) || on_status {
+            Some(WorkTarget::Here)
+        } else if self.work_hits.deal.is_some_and(|rect| rect.contains(point)) {
+            Some(WorkTarget::Deal)
+        } else {
+            None
+        };
+        if target.is_none() {
+            return false;
+        }
+        self.work_stop = target;
+        true
     }
 
     fn on_seed(&self, cell: (u16, u16), now: Instant, glyphs: &Glyphs) -> bool {

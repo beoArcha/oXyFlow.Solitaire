@@ -11,10 +11,19 @@ use crate::glyphs::Glyphs;
 use crate::i18n::tf;
 use crate::screens::Effect;
 use crate::solver::{DealCheck, Proof, solver_covers};
-use crate::widgets::solver_work::SolverWorkWidget;
+use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
 pub(super) const NO_CHECK: &str = "board.status.winnable_off";
 pub(super) const ASKED: &str = "board.status.winnable_asked";
+
+/// Which work line of the board a click asked to stop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkTarget {
+    /// The chosen-deal check ("This deal").
+    Deal,
+    /// The in-play position check ("From here").
+    Here,
+}
 
 /// What an answer is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,12 +68,15 @@ fn fact(
     glyphs: &Glyphs,
     reduced_motion: bool,
     frame: usize,
+    seconds: Option<u64>,
 ) -> Option<String> {
     let answer = match check {
         DealCheck::Unchecked => return None,
         DealCheck::Checking => {
-            SolverWorkWidget::new(frame, reduced_motion, "board.header.answer_checking")
-                .text(glyphs.unicode)
+            let text = SolverWorkWidget::new(frame, reduced_motion, "board.header.answer_checking")
+                .text(glyphs.unicode);
+            let key = SolverWorkWidget::stop_key_name();
+            with_stop_hint(text, "board.header.work_stop", seconds, &key)
         }
         DealCheck::Known(proof) => tf(word_key(proof), &[("sign", glyphs.proof_mark(Some(proof)))]),
     };
@@ -92,34 +104,84 @@ impl BoardScreen {
     }
 
     /// The texts of the two facts about winnability.
-    pub(crate) fn answers(&self, glyphs: &Glyphs) -> Answers {
+    pub(crate) fn answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
         let (reduced_motion, frame) = (self.drawn.reduced_motion, self.work_frame);
         Answers {
-            deal: fact(Question::Deal, self.deal, glyphs, reduced_motion, frame),
-            here: fact(Question::Here, self.here, glyphs, reduced_motion, frame),
+            deal: fact(
+                Question::Deal,
+                self.deal,
+                glyphs,
+                reduced_motion,
+                frame,
+                self.deal_seconds(now),
+            ),
+            here: fact(
+                Question::Here,
+                self.here,
+                glyphs,
+                reduced_motion,
+                frame,
+                self.here_seconds(now),
+            ),
         }
+    }
+
+    /// Whole seconds the chosen-deal check has worked at `now`, once the stop hint is due.
+    pub(super) fn deal_seconds(&self, now: Instant) -> Option<u64> {
+        if self.deal != DealCheck::Checking {
+            return None;
+        }
+        let started = self.deal_started.or(self.work_started)?;
+        SolverWorkWidget::stop_seconds(now, started)
+    }
+
+    /// Whole seconds the position check has worked at `now`, once the stop hint is due.
+    pub(super) fn here_seconds(&self, now: Instant) -> Option<u64> {
+        if self.here != DealCheck::Checking {
+            return None;
+        }
+        let started = self
+            .here_started
+            .or(self.deal_started)
+            .or(self.work_started)?;
+        SolverWorkWidget::stop_seconds(now, started)
     }
 
     /// Keeps the solver work animation at `now`: starts it when a check is shown and stops it when
     /// no check is shown.
     pub(super) fn sync_work_clock(&mut self, now: Instant) {
+        self.work_now = now;
         if !self.checking() {
             self.work_started = None;
             self.work_frame = 0;
             return;
         }
+        if self.deal == DealCheck::Checking {
+            self.deal_started.get_or_insert(now);
+        }
+        if self.here == DealCheck::Checking {
+            self.here_started.get_or_insert(now);
+        }
         let started = *self.work_started.get_or_insert(now);
         self.work_frame = SolverWorkWidget::frame_at(now, started);
     }
 
-    /// Tells the facts what is known about the position; `Unchecked` while nobody asked.
-    pub fn set_here(&mut self, here: DealCheck) {
-        self.here = here;
-    }
-
-    /// What the facts say about the position.
+    /// What the facts say about the position: `Unchecked` while nobody asked.
     pub fn here(&self) -> DealCheck {
         self.here
+    }
+
+    /// Tells the facts what is known about the position.
+    pub fn set_here(&mut self, here: DealCheck) {
+        self.here = here;
+        if here != DealCheck::Checking {
+            self.here_started = None;
+        }
+    }
+
+    /// Whether a check has been shown since the last draw.
+    pub(super) fn checking(&self) -> bool {
+        [self.deal, self.here].contains(&DealCheck::Checking)
     }
 
     /// Whether the facts show `text` now: in the `Game` box of the side panel, or in the header
@@ -151,6 +213,7 @@ impl BoardScreen {
             glyphs,
             self.drawn.reduced_motion,
             self.work_frame,
+            None,
         )
         .is_some_and(|text| self.fact_visible(&text, now, glyphs));
         if !shown {
@@ -161,10 +224,6 @@ impl BoardScreen {
         }
     }
 
-    fn checking(&self) -> bool {
-        [self.deal, self.here].contains(&DealCheck::Checking)
-    }
-
     /// Puts "checking" in the status line when `w` was pressed and the facts cannot show it.
     pub fn announce_asked(&mut self, now: Instant, glyphs: &Glyphs) {
         let sample = fact(
@@ -173,6 +232,7 @@ impl BoardScreen {
             glyphs,
             self.drawn.reduced_motion,
             self.work_frame,
+            self.here_seconds(now),
         );
         if !sample.is_some_and(|text| self.fact_visible(&text, now, glyphs)) {
             self.set_message(ASKED);

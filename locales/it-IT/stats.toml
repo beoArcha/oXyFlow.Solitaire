@@ -67,6 +67,7 @@ check = "Verifica"
 check_all = "Verifica tutte"
 
 [check]
+work_stop = "{seconds} s, {key} per fermare"
 hint = "w: verifica questa partita   W: verifica tutte"
 running = "Verifica: {done} di {total}"
 finished = "Verifica conclusa ({total})"

@@ -75,6 +75,7 @@ alert_title = "Повідомлення"
 confirm_title = "Підтвердження"
 
 [search]
+work_stop = "{seconds} с, {key}: зупинити"
 title = "Пошук виграшної роздачі"
 running = "Шукаємо виграшну роздачу для {variant}..."
 progress = "Перевірено зерен: {tried} з {cap}"

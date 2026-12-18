@@ -75,6 +75,7 @@ alert_title = "Melding"
 confirm_title = "Bevestigen"
 
 [search]
+work_stop = "{seconds} s, {key} om te stoppen"
 title = "Zoeken naar winbaar spel"
 running = "Zoeken naar een winbaar spel van {variant}..."
 progress = "Seeds geprobeerd: {tried} van {cap}"

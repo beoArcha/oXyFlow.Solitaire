@@ -29,14 +29,26 @@ fn lines(progress: &SearchProgress, unicode: bool, reduced_motion: bool) -> Vec<
         };
         return vec![found, offer.into_owned()];
     }
+    let running = SolverWorkWidget::new(progress.frame, reduced_motion, "common.search.running")
+        .text_with(unicode, &[("variant", &variant)]);
     let mut lines = vec![
-        SolverWorkWidget::new(progress.frame, reduced_motion, "common.search.running")
-            .text_with(unicode, &[("variant", &variant)]),
+        running,
         tf(
             "common.search.progress",
             &[("tried", &progress.tried.to_string()), ("cap", &cap)],
         ),
     ];
+    if let Some(seconds) = progress.seconds {
+        let seconds = seconds.to_string();
+        let esc = t("help.key.esc");
+        lines.insert(
+            1,
+            tf(
+                "common.search.work_stop",
+                &[("seconds", &seconds), ("key", &esc)],
+            ),
+        );
+    }
     if slow_to_prove(progress.variant) {
         lines.push(t("common.search.slow").into_owned());
     }

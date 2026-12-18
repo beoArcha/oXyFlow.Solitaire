@@ -18,6 +18,7 @@ use crate::mouse::left_press;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
+use crate::widgets::solver_work::STOP_KEY;
 use crate::widgets::too_small::is_too_small;
 
 /// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
@@ -26,6 +27,14 @@ use crate::widgets::too_small::is_too_small;
 fn hover_cell(event: &MouseEvent) -> Option<(u16, u16)> {
     matches!(event.kind, MouseEventKind::Moved | MouseEventKind::Drag(_))
         .then_some((event.column, event.row))
+}
+
+/// Whether `key` is the stop key shown on solver work lines without a dialog.
+fn is_stop_key(key: &KeyEvent) -> bool {
+    key.code == KeyCode::Char(STOP_KEY)
+        && !key
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
 }
 
 impl App {
@@ -89,6 +98,7 @@ impl App {
             self.apply(finish);
         }
         self.sync_board();
+        self.apply_work_stop_requests();
         self.attend_solver();
         self.settle_sample();
         self.play_board_cues();
@@ -150,6 +160,9 @@ impl App {
         } else {
             without_caps_lock(key)
         };
+        if is_stop_key(&key) && !self.edits_text(&key) && self.stop_work_from_key() {
+            return Effect::None;
+        }
         let scope = self.input_scope();
         let action = if self.modal_takes_keys() {
             action_for_overlay_key(&key, scope)

@@ -67,6 +67,7 @@ check = "Check"
 check_all = "Check all"
 
 [check]
+work_stop = "{seconds} s, {key} to stop"
 hint = "w: check this game   W: check all unchecked"
 running = "Checking winnable: {done} of {total}"
 finished = "Winnable check finished ({total})"

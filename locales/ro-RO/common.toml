@@ -75,6 +75,7 @@ alert_title = "Atenție"
 confirm_title = "Confirmă"
 
 [search]
+work_stop = "{seconds} s, {key} to stop"
 title = "Se caută o mână câștigabilă"
 running = "Se caută o mână câștigabilă de {variant}..."
 progress = "Semințe încercate: {tried} din {cap}"

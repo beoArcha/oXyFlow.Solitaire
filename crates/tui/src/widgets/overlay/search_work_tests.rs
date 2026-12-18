@@ -12,7 +12,9 @@ use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::layout::InterfaceSize;
+use crate::screens::Effect;
 use crate::settings::Settings;
+use crate::solver::Lane;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::widgets::solver_work::INTERFACE_TICK;
@@ -107,9 +109,66 @@ fn modal_geometry(h: &Harness) -> Rect {
 }
 
 #[test]
+fn the_running_line_shows_time_and_esc_stop_after_a_second_with_reduced_motion_too() {
+    let mut moving = open_search(harness(Locale::EnUs, TRUE_COLOR, false));
+    let before = running_line(&mut moving);
+    assert!(
+        before.contains("Looking for a winnable deal") && !before.contains("Esc to stop"),
+        "{before}"
+    );
+    advance(&mut moving, Duration::from_millis(600));
+    let after = moving.text();
+    assert!(
+        after.contains("Looking for a winnable deal") && after.contains("1 s, Esc to stop"),
+        "{after}"
+    );
+
+    let mut still = open_search(harness(Locale::EnUs, TRUE_COLOR, true));
+    advance(&mut still, Duration::from_millis(600));
+    let text = still.text();
+    assert!(
+        text.contains('●') && text.contains("1 s, Esc to stop"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_search_stops_by_key_and_by_mouse_and_the_next_question_starts() {
+    let mut by_key = open_search(harness(Locale::EnUs, TRUE_COLOR, false));
+    advance(&mut by_key, Duration::from_millis(600));
+    by_key.press(ratatui::crossterm::event::KeyCode::Esc);
+    assert!(by_key.app.modal().is_none());
+    assert!(by_key.solver.borrow().cancelled.contains(&Lane::Deals));
+    assert_eq!(by_key.solver.borrow().pending(), 0);
+    let asked = by_key.solver.borrow().submitted.len();
+    by_key.app.apply(Effect::Start {
+        variant: oxysol_core::Variant::Klondike(oxysol_core::DrawCount::One),
+        seed: None,
+        undo_allowed: true,
+    });
+    assert!(by_key.solver.borrow().submitted.len() > asked);
+
+    let mut by_mouse = open_search(harness(Locale::EnUs, TRUE_COLOR, false));
+    advance(&mut by_mouse, Duration::from_millis(600));
+    let (column, row) = by_mouse.find("Cancel").expect("the cancel button is drawn");
+    by_mouse.click(column + 1, row);
+    assert!(by_mouse.app.modal().is_none());
+    assert!(by_mouse.solver.borrow().cancelled.contains(&Lane::Deals));
+    assert_eq!(by_mouse.solver.borrow().pending(), 0);
+    let asked = by_mouse.solver.borrow().submitted.len();
+    by_mouse.app.apply(Effect::Start {
+        variant: oxysol_core::Variant::Klondike(oxysol_core::DrawCount::One),
+        seed: None,
+        undo_allowed: true,
+    });
+    assert!(by_mouse.solver.borrow().submitted.len() > asked);
+}
+
+#[test]
 fn the_working_search_fits_100_by_30_in_every_offered_locale() {
     for locale in Locale::offered() {
         let mut h = open_search(harness(locale, TRUE_COLOR, false));
+        advance(&mut h, Duration::from_millis(600));
         let frame = modal_geometry(&h);
         assert!(
             frame.right() <= WIDTH && frame.bottom() <= HEIGHT,
@@ -133,6 +192,13 @@ fn the_working_search_fits_100_by_30_in_every_offered_locale() {
             prefix.is_empty() || text.contains(prefix),
             "{locale:?}: {text}"
         );
+        let esc = t("help.key.esc");
+        let stop = crate::i18n::tf(
+            "common.search.work_stop",
+            &[("seconds", "1"), ("key", esc.as_ref())],
+        );
+        let stop: &str = stop.as_ref();
+        assert!(text.contains(stop), "{locale:?}: {text}");
     }
     set_locale(Locale::EnUs);
 }

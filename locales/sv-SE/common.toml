@@ -75,6 +75,7 @@ alert_title = "Meddelande"
 confirm_title = "Bekräfta"
 
 [search]
+work_stop = "{seconds} s, {key} to stop"
 title = "Söker efter en giv som går att vinna"
 running = "Letar efter en giv i {variant} som går att vinna..."
 progress = "Testade seedar: {tried} av {cap}"

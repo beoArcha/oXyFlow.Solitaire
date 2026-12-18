@@ -67,6 +67,7 @@ check = "Перевірити"
 check_all = "Усі"
 
 [check]
+work_stop = "{seconds} с, {key}: зупинити"
 hint = "w: перевірити цю гру   W: перевірити всі"
 running = "Перевірка: {done} з {total}"
 finished = "Перевірку завершено ({total})"

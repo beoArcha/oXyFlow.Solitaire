@@ -67,6 +67,7 @@ check = "Denetle"
 check_all = "Tümünü denetle"
 
 [check]
+work_stop = "{seconds} s, {key} to stop"
 hint = "w: bu oyunu denetle   W: denetlenmemiş tümünü denetle"
 running = "Kazanılabilirlik denetleniyor: {done}/{total}"
 finished = "Kazanılabilirlik denetimi bitti ({total})"

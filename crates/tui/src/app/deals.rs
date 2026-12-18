@@ -249,7 +249,7 @@ impl App {
                 (id, target.game)
             })
             .collect();
-        self.screens.stats.begin_run(jobs);
+        self.screens.stats.begin_run(jobs, self.now);
     }
 
     /// Ends the checks of the statistics screen and drops the queries the solver has not started.
@@ -279,9 +279,20 @@ impl App {
     pub(super) fn start_check(&mut self, variant: Variant, seed: u64, options: GameOptions) {
         let id = self.next_query_id();
         self.check = Some(Check { id, seed });
+        self.screens.board.start_deal_work(self.now);
         self.screens.board.set_deal(DealCheck::Checking);
         self.solver
             .submit(Query::deal_with(id, variant, seed, options));
+    }
+
+    /// Stops the chosen-deal check and clears "This deal"; a late answer is ignored.
+    pub(super) fn stop_deal_check(&mut self) {
+        if self.check.take().is_some() {
+            self.solver.cancel(Lane::Deals);
+        }
+        if self.screens.board.deal() == DealCheck::Checking {
+            self.screens.board.set_deal(DealCheck::Unchecked);
+        }
     }
 
     fn on_check_answer(&mut self, proof: Proof) {
