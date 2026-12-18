@@ -109,8 +109,8 @@ where
     done
 }
 
-/// Room for one level when every position of a single stratum yields `children` ranked steps
-/// plus the one a model may add after them (Spider's deal), so the buffer never grows.
+/// Room for one level of a single stratum when every position yields `children` ranked steps
+/// plus the one a model may add after them (Spider's deal).
 fn level_capacity<M: Model>(config: &BeamConfig<M>) -> usize {
     config
         .width

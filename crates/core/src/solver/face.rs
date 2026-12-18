@@ -8,7 +8,7 @@ use crate::rules::{BuildRule, fits_by_rule, is_red_suit, suit_index};
 
 pub(super) type Face = u8;
 
-pub(super) const KING: u8 = 12;
+pub(super) const KING: u8 = RANKS - 1;
 pub(super) const NONE: Face = u8::MAX;
 
 pub(super) fn face(card: Card) -> Face {
@@ -27,7 +27,6 @@ pub(super) fn is_red(face: Face) -> bool {
     is_red_suit(suit(face))
 }
 
-/// Whether `lower` may be built onto `upper` under `rule`.
 #[inline]
 pub(super) fn fits(rule: BuildRule, upper: Face, lower: Face) -> bool {
     fits_by_rule(rule, suit(upper), rank(upper), suit(lower), rank(lower))

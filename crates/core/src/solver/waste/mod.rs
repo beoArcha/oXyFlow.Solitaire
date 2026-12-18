@@ -85,6 +85,9 @@ impl RankStock {
         self.is_dead_with(rank_bits, wrap, false, can_start_now)
     }
 
+    /// True when the remaining ranks form more groups than chains can still start: each
+    /// stock card left starts one chain, plus the chain the current waste can already
+    /// continue when `can_start_now`, and every group needs a chain of its own.
     #[inline]
     pub(super) fn is_dead_with(
         &self,
@@ -111,6 +114,9 @@ impl RankStock {
     }
 }
 
+/// Rank groups when a king on the waste ends a chain: the other ranks are grouped on
+/// their own, and a remaining king adds a group unless a rank it can be played onto is
+/// also out, so the king can continue that rank's group instead of starting one.
 fn king_stops_groups(rank_bits: u16, wrap: RankWrap) -> usize {
     let king_bit = 1u16 << face::KING;
     let non_king = rank_bits & !king_bit;
@@ -127,7 +133,6 @@ pub(super) fn ranks_of(piles: &[PileSnapshot], pile: PileRef) -> impl Iterator<I
         .map(|table_card| rank(face::face(table_card.card)))
 }
 
-/// Depth-first recipe with default node budget `budget`.
 pub(super) const fn depth_first_recipe<M: FromStart>(
     budget: u64,
     covers: fn(GameOptions) -> bool,

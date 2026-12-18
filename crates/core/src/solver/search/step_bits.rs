@@ -47,7 +47,6 @@ pub(in crate::solver) fn pack_run(
     Some(from | (to << column.bits) | (count << (2 * column.bits)))
 }
 
-/// `(from, to, count)` of [`pack_run`].
 #[inline]
 pub(in crate::solver) fn unpack_run(
     (column, cards): (Field, Field),

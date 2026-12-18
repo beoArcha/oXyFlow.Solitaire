@@ -261,7 +261,7 @@ mod tests {
     }
 
     fn check_layout<W: Word>(word: usize, node: usize) {
-        #[allow(dead_code, reason = "layout proof for T-70 section 2 node sizes")]
+        #[allow(dead_code, reason = "layout proof for the node sizes")]
         struct Node<W: Word>(Packed<W>, u32, u16, u16);
         assert_eq!([size_of::<Packed<W>>(), align_of::<Packed<W>>()], [word, 8]);
         assert_eq!(size_of::<Node<W>>(), node);
