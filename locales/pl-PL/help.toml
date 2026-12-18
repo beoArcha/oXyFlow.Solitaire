@@ -11,6 +11,7 @@ stats = "Statystyki"
 win = "Ekran wygranej"
 
 [action]
+stop_solver = "Zatrzymaj solver"
 up = "Góra"
 down = "Dół"
 left = "Lewo"

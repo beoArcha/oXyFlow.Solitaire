@@ -6,9 +6,11 @@ use std::time::Instant;
 
 use super::BoardScreen;
 use super::header::Answers;
+use crate::action::WorkCommand;
 use crate::audio::SoundCue;
 use crate::glyphs::Glyphs;
 use crate::i18n::tf;
+use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::solver::{DealCheck, Proof, solver_covers};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
@@ -75,7 +77,7 @@ fn fact(
         DealCheck::Checking => {
             let text = SolverWorkWidget::new(frame, reduced_motion, "board.header.answer_checking")
                 .text(glyphs.unicode);
-            let key = SolverWorkWidget::stop_key_name();
+            let key = primary_key(WorkCommand::Stop).unwrap_or_default();
             with_stop_hint(text, "board.header.work_stop", seconds, &key)
         }
         DealCheck::Known(proof) => tf(word_key(proof), &[("sign", glyphs.proof_mark(Some(proof)))]),

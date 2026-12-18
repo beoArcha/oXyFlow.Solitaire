@@ -139,12 +139,17 @@ enum WorkEvent {
     Finished { lane: Lane, id: u64, stopped: bool },
 }
 
+#[cfg(test)]
+type TestSolve = dyn Fn(&Query, &dyn Fn() -> bool) -> Answer + Send + Sync;
+
 struct WorkerContext {
     lane: Lane,
     generation: Arc<AtomicU64>,
     gate: Arc<HeavyGate>,
     #[cfg(test)]
     events: Option<Sender<WorkEvent>>,
+    #[cfg(test)]
+    solve: Option<Arc<TestSolve>>,
 }
 
 impl WorkerContext {
@@ -155,6 +160,15 @@ impl WorkerContext {
     fn must_stop(&self, generation: u64, heavy: bool) -> bool {
         self.is_cancelled(generation)
             || (self.lane == Lane::Deals && heavy && self.gate.deals_must_stop())
+    }
+
+    fn solve(&self, job: &Job, heavy: bool) -> Answer {
+        let stop = || self.must_stop(job.generation, heavy);
+        #[cfg(test)]
+        if let Some(solve) = &self.solve {
+            return solve(&job.query, &stop);
+        }
+        solve_query(&job.query, &stop)
     }
 
     fn acquire_heavy(&self, generation: u64, heavy: bool) -> Option<Option<HeavyPermit<'_>>> {
@@ -195,7 +209,7 @@ fn run_once(ctx: &WorkerContext, job: &Job) -> JobOutcome {
     };
     #[cfg(test)]
     ctx.notify(WorkEvent::Started(ctx.lane, job.query.id));
-    let answer = solve_query(&job.query, &|| ctx.must_stop(job.generation, heavy));
+    let answer = ctx.solve(job, heavy);
     #[cfg(test)]
     ctx.notify(WorkEvent::Finished {
         lane: ctx.lane,
@@ -246,6 +260,7 @@ impl Worker {
         native: Arc<dyn Native>,
         gate: Arc<HeavyGate>,
         #[cfg(test)] events: Option<Sender<WorkEvent>>,
+        #[cfg(test)] solve: Option<Arc<TestSolve>>,
     ) -> Result<Self, SolverError> {
         let (job_sender, job_receiver) = channel();
         let (answer_sender, answer_receiver) = channel();
@@ -256,6 +271,8 @@ impl Worker {
             gate: Arc::clone(&gate),
             #[cfg(test)]
             events,
+            #[cfg(test)]
+            solve,
         };
         thread::Builder::new()
             .name(name.to_owned())
@@ -338,12 +355,15 @@ impl ThreadSolver {
             native,
             #[cfg(test)]
             None,
+            #[cfg(test)]
+            None,
         )
     }
 
     fn spawn_inner(
         native: Arc<dyn Native>,
         #[cfg(test)] events: Option<Sender<WorkEvent>>,
+        #[cfg(test)] solve: Option<Arc<TestSolve>>,
     ) -> Result<Self, SolverError> {
         let gate = Arc::new(HeavyGate::default());
         Ok(Self {
@@ -354,6 +374,8 @@ impl ThreadSolver {
                 Arc::clone(&gate),
                 #[cfg(test)]
                 events.clone(),
+                #[cfg(test)]
+                solve,
             )?,
             position: Worker::spawn(
                 Lane::Position,
@@ -362,6 +384,8 @@ impl ThreadSolver {
                 gate,
                 #[cfg(test)]
                 events,
+                #[cfg(test)]
+                None,
             )?,
         })
     }
