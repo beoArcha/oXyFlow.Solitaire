@@ -1,13 +1,16 @@
 //! Move generation and the hint of Klondike.
 
 use super::{COLUMNS, FOUNDATIONS, Klondike, index_ref};
+use crate::card::{Card, Rank};
 use crate::games::{ranked_hints, transfers_from};
 use crate::moves::Move;
 use crate::pile::PileRef;
+use crate::rules;
 
 type HintRule = fn(&Klondike, PileRef, PileRef, u8) -> bool;
 
-/// Hint priorities, best first. Only transfers are ranked; `Move::Stock` is the fallback.
+/// Hint priorities, best first. Only transfers are ranked; `Move::Stock` is the fallback
+/// when it may still bring a useful card.
 const HINT_RULES: [HintRule; 4] = [
     Klondike::to_foundation,
     Klondike::run_onto_column,
@@ -47,15 +50,51 @@ impl Klondike {
     }
 
     /// The hint candidates: a foundation move, then a whole run onto a column, then the waste onto
-    /// a column, then a king that uncovers a face-down card, then the stock. Never a move out of a
-    /// foundation, a king from the bottom of a column to an empty column, or part of a run.
+    /// a column, then a king that uncovers a face-down card, then the stock when it may still
+    /// bring a useful card. Never a move out of a foundation, a king from the bottom of a column
+    /// to an empty column, or part of a run.
     pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
         let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
-        if moves.contains(&Move::Stock) {
+        if moves.contains(&Move::Stock) && self.stock_is_useful() {
             ranked.push(Move::Stock);
         }
         ranked
+    }
+
+    fn stock_is_useful(&self) -> bool {
+        self.recycles == 0
+            || self
+                .stock
+                .iter()
+                .chain(&self.waste)
+                .any(|&card| self.card_is_of_use(card))
+    }
+
+    fn card_is_of_use(&self, card: Card) -> bool {
+        self.foundation_takes(card)
+            || self.face_up_column_takes(card)
+            || self.possible_empty_column_takes(card)
+    }
+
+    fn foundation_takes(&self, card: Card) -> bool {
+        self.foundations
+            .iter()
+            .any(|pile| rules::builds_foundation_up(pile, card))
+    }
+
+    fn face_up_column_takes(&self, card: Card) -> bool {
+        self.columns.iter().any(|column| {
+            column
+                .up
+                .iter()
+                .any(|&top| rules::fits_alternating(top, card))
+        })
+    }
+
+    fn possible_empty_column_takes(&self, card: Card) -> bool {
+        let allowed = self.any_empty || card.rank == Rank::King;
+        allowed && self.columns.iter().any(|column| column.down.is_empty())
     }
 
     fn to_foundation(&self, from: PileRef, to: PileRef, _count: u8) -> bool {
