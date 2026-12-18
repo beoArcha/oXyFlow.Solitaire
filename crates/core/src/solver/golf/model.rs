@@ -1,5 +1,3 @@
-//! The Golf solver model and its depth-first recipe.
-
 use super::covers;
 use super::position::Position;
 use crate::games::golf::COLUMNS;

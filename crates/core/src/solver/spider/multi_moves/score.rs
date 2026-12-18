@@ -1,5 +1,3 @@
-//! Scoring heuristics for 2- and 4-suit Spider pruned search.
-
 use super::super::position::{COLUMNS, Position, RUN};
 use crate::solver::face::{Face, rank};
 

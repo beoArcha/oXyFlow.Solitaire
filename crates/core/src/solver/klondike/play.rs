@@ -14,8 +14,7 @@ const PARTNER_LAG: u8 = 2;
 
 /// A card may stay on its foundation for good when no winning line needs it as a base. Foundation
 /// cards can come back, so "both cards that fit on it are home" is not enough: one of them returns
-/// to host the other card of this color two ranks down, unless that one needs no base itself
-/// (T-29).
+/// to host the other card of this color two ranks down, unless that one needs no base itself.
 pub(super) fn is_safe(foundations: &Foundations, card: Face) -> bool {
     let heights = foundations.heights();
     let needed = rank(card);

@@ -1,5 +1,3 @@
-//! The TriPeaks solver model and its depth-first recipe.
-
 use super::covers;
 use super::peak;
 use super::position::Position;
