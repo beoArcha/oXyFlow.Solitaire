@@ -38,6 +38,7 @@ mod recycle;
 mod refusals;
 mod restarts;
 mod run_wrap;
+mod solver_work;
 mod three_blind_mice;
 mod tripeaks;
 mod waste_key;

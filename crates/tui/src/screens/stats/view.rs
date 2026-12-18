@@ -109,6 +109,7 @@ impl StatsScreen {
 
     /// Draws the title, the summary, the history, the buttons, the status line and the key line.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        self.sync_work(ctx.now, ctx.glyphs.unicode, ctx.settings.reduced_motion);
         let [
             title_area,
             _,

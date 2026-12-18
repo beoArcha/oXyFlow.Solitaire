@@ -43,6 +43,8 @@ mod scroll;
 mod scroll_anchor;
 mod search;
 #[cfg(test)]
+mod search_work_tests;
+#[cfg(test)]
 mod separator_tests;
 #[cfg(test)]
 mod tab_click_tests;

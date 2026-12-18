@@ -7,6 +7,7 @@ mod restarts;
 mod results;
 mod screen;
 mod scrollbar;
+mod solver_work;
 mod support;
 mod winnable;
 mod zone;

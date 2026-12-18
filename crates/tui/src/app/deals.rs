@@ -89,7 +89,7 @@ impl App {
             return;
         };
         search.shown.get_or_insert(now);
-        let modal = Modal::Text(TextDialog::Search(search.progress(focus)));
+        let modal = Modal::Text(TextDialog::Search(search.progress(focus, now)));
         if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
             self.modal = Some(modal);
         } else {

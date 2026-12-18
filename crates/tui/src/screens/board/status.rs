@@ -7,6 +7,7 @@ use super::BoardScreen;
 use crate::announce::Look;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
+use crate::widgets::solver_work::SolverWorkWidget;
 use crate::widgets::text::clip;
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
@@ -178,6 +179,11 @@ impl BoardScreen {
     /// row.
     pub(super) fn event(&self) -> Option<Event> {
         Some(match self.status.as_ref()? {
+            StatusNote::Message(key) if *key == super::winnable::ASKED => Event::new(
+                SolverWorkWidget::new(self.work_frame, self.drawn.reduced_motion, key)
+                    .text(self.drawn.unicode),
+                tone_of(key),
+            ),
             StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
             StatusNote::SeedCopy { seed, copied: true } => Event::new(
                 tf("board.status.seed_copied", &[("seed", &seed.to_string())]),
