@@ -123,7 +123,15 @@ pub(crate) fn candidates<G: Game + Clone>(
         HintProfile::Lookahead => ranked_steps(game, true, knowledge),
     };
     append_unique(&mut ranked, rules());
+    stock_last(&mut ranked);
     ranked
+}
+
+fn stock_last(ranked: &mut Vec<Move>) {
+    if let Some(index) = ranked.iter().position(|&mv| mv == Move::Stock) {
+        let stock = ranked.remove(index);
+        ranked.push(stock);
+    }
 }
 
 /// Face-down cards on the table and cards in the stock: a move that lowers either shows the

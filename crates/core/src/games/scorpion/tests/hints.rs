@@ -42,6 +42,17 @@ fn a_king_exposing_a_face_down_card_is_hinted_onto_an_empty_column() {
 }
 
 #[test]
+fn the_stock_deal_is_last_even_when_look_ahead_prefers_it() {
+    let mut game = table(ScorpionRules::Wasp);
+    game.columns[0] = column("", "6H");
+    game.columns[1] = column("", "7C 5C");
+    game.stock = cards("5H");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
 fn following_the_hints_never_repeats_a_position() {
     for rules in FAMILY {
         for seed in 0..30 {

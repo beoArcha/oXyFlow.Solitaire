@@ -169,7 +169,124 @@ fn player_knowledge_does_not_leak_a_stock_card() {
 }
 
 #[test]
-fn full_knowledge_may_suggest_a_setup_through_a_stock_reveal() {
+fn known_stock_that_brings_nothing_is_not_a_candidate() {
+    let mut game = table();
+    game.recycles = 1;
+    game.stock = cards("2C");
+    game.waste = cards("3D");
+    assert!(game.suggestions().is_empty());
+    assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
+}
+
+#[test]
+fn known_stock_with_a_foundation_card_stays_a_candidate_and_last() {
+    let mut game = table();
+    game.recycles = 1;
+    game.stock = cards("2C");
+    game.waste = cards("5D");
+    game.foundations[0] = cards("AC");
+    game.columns[0] = column("", "6S");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
+fn known_stock_fitting_a_covered_face_up_card_stays_a_candidate() {
+    let mut game = table();
+    game.recycles = 1;
+    game.stock = cards("7H");
+    game.columns[0] = column("", "8C 7D 6S");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
+fn unknown_stock_stays_a_candidate_and_last() {
+    let mut game = table();
+    game.stock = cards("2C");
+    game.waste = cards("5D");
+    game.columns[0] = column("", "6S");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
+fn draw_three_omits_a_known_stock_that_brings_nothing() {
+    let mut game = Klondike::empty(DrawCount::Three);
+    game.recycles = 1;
+    game.stock = cards("2C 3D 4H");
+    game.waste = cards("5S");
+    assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
+}
+
+#[test]
+fn three_passes_omits_a_known_stock_that_brings_nothing() {
+    let options = crate::game::GameOptions {
+        klondike_passes: crate::game::StockPasses::Three,
+        ..crate::game::GameOptions::DEFAULT
+    };
+    let mut game = Klondike::empty_with(DrawCount::One, options);
+    game.recycles = 1;
+    game.stock = cards("2C");
+    game.waste = cards("3D");
+    assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
+    game.stock = cards("AC");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
+fn one_pass_keeps_the_stock_while_it_can_be_drawn() {
+    let options = crate::game::GameOptions {
+        klondike_passes: crate::game::StockPasses::One,
+        ..crate::game::GameOptions::DEFAULT
+    };
+    let mut game = Klondike::empty_with(DrawCount::One, options);
+    game.stock = cards("2C");
+    game.waste = cards("3D");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
+fn any_empty_keeps_a_known_stock_when_an_empty_column_is_open() {
+    let options = crate::game::GameOptions {
+        klondike_any_empty: true,
+        ..crate::game::GameOptions::DEFAULT
+    };
+    let mut game = Klondike::empty_with(DrawCount::One, options);
+    game.recycles = 1;
+    game.stock = cards("2C");
+    game.columns[0] = column("", "7S");
+    let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
+    assert!(candidates.contains(&Move::Stock), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+}
+
+#[test]
+fn any_empty_omits_a_known_stock_when_no_column_has_only_face_up_cards() {
+    let options = crate::game::GameOptions {
+        klondike_any_empty: true,
+        ..crate::game::GameOptions::DEFAULT
+    };
+    let mut game = Klondike::empty_with(DrawCount::One, options);
+    game.recycles = 1;
+    game.stock = cards("2C");
+    game.waste = cards("3D");
+    for slot in &mut game.columns {
+        *slot = column("4H", "7S");
+    }
+    assert!(game.hint_candidates(HintKnowledge::DEFAULT).is_empty());
+}
+
+#[test]
+fn full_knowledge_keeps_the_stock_last_after_look_ahead() {
     let mut game = table();
     game.stock = cards("AD");
     game.waste = cards("KD");
@@ -177,5 +294,10 @@ fn full_knowledge_may_suggest_a_setup_through_a_stock_reveal() {
         game.hint(HintKnowledge::Player { stock_memory: 3 }),
         Some(transfer(WASTE, tab(0), 1))
     );
-    assert_eq!(game.hint(HintKnowledge::Full), Some(Move::Stock));
+    let candidates = game.hint_candidates(HintKnowledge::Full);
+    assert_eq!(candidates.last(), Some(&Move::Stock));
+    assert_eq!(
+        game.hint(HintKnowledge::Full),
+        Some(transfer(WASTE, tab(0), 1))
+    );
 }
