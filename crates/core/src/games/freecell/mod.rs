@@ -1,6 +1,7 @@
-//! FreeCell: eight tableau columns, all cards face up, four free cells and four foundations. The
-//! module follows the shared layout of the games: state and deal here, validation and execution in
-//! `rules`, move generation and the hint in `moves`.
+//! FreeCell and its family: eight or ten tableau columns, one to four free cells (eight in Eight
+//! Off) and four foundations, with all cards dealt face up. The module follows the shared layout
+//! of the games: state and deal here, validation and execution in `rules`, move generation and the
+//! hint in `moves`.
 
 mod family;
 mod finish;
@@ -12,7 +13,7 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{FreeCellRules, Game, GameOptions, HintKnowledge, StockStatus};
+use crate::game::{FreeCellRules, Game, GameOptions, HintKnowledge, SINGLE_DECK_SIZE, StockStatus};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
@@ -21,7 +22,6 @@ use crate::pile::{PileRef, PileSnapshot};
 const MAX_COLUMNS: usize = 10;
 const MAX_CELLS: usize = 8;
 const FOUNDATIONS: usize = 4;
-const DECK_SIZE: usize = 52;
 
 /// A FreeCell-family game (`Classic`, `BakersGame`, `EightOff` or `SeahavenTowers`). The top card
 /// of every pile is the last element of its vector. Each active cell holds at most one card; the
@@ -72,7 +72,7 @@ impl FreeCell {
     }
 }
 
-/// The hint profile of this game, chosen by the hints-only measurement of T-48.
+/// The hint profile of this game, chosen by the hints-only measurement.
 const HINT_PROFILE: HintProfile = HintProfile::Rules;
 
 impl Game for FreeCell {
@@ -102,7 +102,7 @@ impl Game for FreeCell {
     }
 
     fn is_won(&self) -> bool {
-        self.foundations.iter().map(Vec::len).sum::<usize>() == DECK_SIZE
+        self.foundations.iter().map(Vec::len).sum::<usize>() == usize::from(SINGLE_DECK_SIZE)
     }
 
     fn piles(&self) -> Vec<PileSnapshot> {

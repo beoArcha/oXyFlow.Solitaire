@@ -11,7 +11,9 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{DrawCount, Game, GameOptions, HintKnowledge, StockPasses, StockStatus};
+use crate::game::{
+    DrawCount, Game, GameOptions, HintKnowledge, SINGLE_DECK_SIZE, StockPasses, StockStatus,
+};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
@@ -19,7 +21,13 @@ use crate::pile::{PileRef, PileSnapshot};
 
 const COLUMNS: usize = 7;
 const FOUNDATIONS: usize = 4;
-const DECK_SIZE: usize = 52;
+
+/// Cards turned over per stock draw in Klondike Draw 3.
+const DRAW_THREE: u8 = 3;
+
+/// Recycles allowed through the stock in the three-pass variant: three passes are the first
+/// traversal and two recycles.
+const THREE_PASS_RECYCLES: u32 = 2;
 
 /// One tableau column. `up` is always a descending, alternating run; `up` is empty only when
 /// `down` is empty too, because a face-down card is turned over as soon as it is exposed.
@@ -86,7 +94,7 @@ impl Klondike {
     pub(super) fn recycles_left(&self) -> Option<u32> {
         match self.passes {
             StockPasses::Unlimited => None,
-            StockPasses::Three => Some(2_u32.saturating_sub(self.recycles)),
+            StockPasses::Three => Some(THREE_PASS_RECYCLES.saturating_sub(self.recycles)),
             StockPasses::One => Some(0),
         }
     }
@@ -96,7 +104,7 @@ impl Klondike {
     }
 }
 
-/// The hint profile of this game, chosen by the hints-only measurement of T-48.
+/// The hint profile of this game, chosen by the hints-only measurement.
 const HINT_PROFILE: HintProfile = HintProfile::Lookahead;
 
 impl Game for Klondike {
@@ -126,7 +134,7 @@ impl Game for Klondike {
     }
 
     fn is_won(&self) -> bool {
-        self.foundations.iter().map(Vec::len).sum::<usize>() == DECK_SIZE
+        self.foundations.iter().map(Vec::len).sum::<usize>() == usize::from(SINGLE_DECK_SIZE)
     }
 
     fn piles(&self) -> Vec<PileSnapshot> {

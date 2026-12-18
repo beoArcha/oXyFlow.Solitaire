@@ -27,8 +27,8 @@ impl Spider {
         }
     }
 
-    /// Whether [`Move::Stock`] is allowed: the stock has cards and, unless `deal_empty` is on,
-    /// every column holds one. Errors: an empty stock is `StockEmpty`, an empty column is
+    /// Why [`Move::Stock`] is refused, or `Ok` when the stock has cards and, unless `deal_empty`
+    /// is on, every column holds one. An empty stock is `StockEmpty`, an empty column is
     /// `EmptyColumnBlocksDeal`.
     pub(super) fn check_deal(&self) -> Result<(), MoveError> {
         if self.stock.is_empty() {

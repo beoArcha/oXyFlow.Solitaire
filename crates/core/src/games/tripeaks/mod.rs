@@ -121,6 +121,7 @@ fn face_up(card: Card) -> TableCard {
     }
 }
 
+/// The hint profile of this game, chosen by the hints-only measurement.
 const HINT_PROFILE: HintProfile = HintProfile::Rules;
 
 impl Game for TriPeaks {

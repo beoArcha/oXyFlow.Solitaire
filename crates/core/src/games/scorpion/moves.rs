@@ -8,6 +8,7 @@ use crate::rules;
 
 type HintRule = fn(&Scorpion, PileRef, PileRef, u8) -> bool;
 
+/// Hint priorities, best first. Only transfers are ranked; the stock deal is the fallback.
 const HINT_RULES: [HintRule; 4] = [
     Scorpion::completes_run,
     Scorpion::reveals_card,

@@ -10,15 +10,14 @@ use crate::game::{
 use crate::rules::BuildRule;
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for Yukon variants without a stock (T-41, P8-61: packed best-first with
-/// a 5,000-node DFS probe for Classic/Alaska/Moosehide and plain best-first for Russian; on seeds
-/// 0–49 quiet release builds average 156.5 ms Classic, 5.8 ms Russian, 65.8 ms Alaska, 2.7 ms
-/// Moosehide).
+/// Default solver budget for Yukon variants without a stock: packed best-first with a 5,000-node
+/// DFS probe for Classic/Alaska/Moosehide and plain best-first for Russian; on seeds 0–49 quiet
+/// release builds average 156.5 ms Classic, 5.8 ms Russian, 65.8 ms Alaska, 2.7 ms Moosehide.
 const STANDARD_BUDGET: u64 = 100_000;
 
-/// Default solver budget for Australian Patience (T-41, P8-61: packed 128-bit best-first with a
-/// flat visited table; on seeds 0–49 quiet release builds average 637.7 ms with 1,878.3 ms slowest
-/// and 15.77 MiB measured peak heap, within the 32 MiB paired-lane memory budget of T-70).
+/// Default solver budget for Australian Patience: packed 128-bit best-first with a flat visited
+/// table; on seeds 0–49 quiet release builds average 637.7 ms with 1,878.3 ms slowest and 15.77 MiB
+/// measured peak heap, within the 32 MiB paired-lane memory budget.
 const AUSTRALIAN_BUDGET: u64 = 300_000;
 
 struct Plan {

@@ -1,16 +1,12 @@
-//! Yukon and its family: seven columns, four foundations; Australian Patience adds a one-pass stock. Any face-up card moves with
-//! every card above it, in or out of sequence; only the bottom card of the group must fit.
+//! Yukon and its family: seven columns, four foundations; Australian Patience adds a one-pass
+//! stock. Any face-up card moves with every card above it, in or out of sequence; only the bottom
+//! card of the group must fit.
 //!
 //! The module follows the shared layout of the games: state and deal here, validation and
 //! execution in `rules`, move generation and the hint in `moves`, the forced win in `finish`.
 //!
-//! Extension points for the family (P4-10b…e): a rule set is a [`YukonRules`] value. Its
-//! building rule is [`crate::rules::BuildRule`] (returned by `YukonRules::build`) and its layout a
-//! `setup::Deal` (returned by `YukonRules::deal_plan`). Russian Solitaire, Alaska and Moosehide
-//! add a `YukonRules` value, a `BuildRule` variant with its arm in `fits_by_rule` if the rule is
-//! new, and one `Plan` arm in `family`; the move code stays as it is. A deal with
-//! `Deal::stock` above 0 (Australian Patience) turns on the stock and the waste: [`Move::Stock`]
-//! draws one card, the waste top moves like a column card, and there is no redeal.
+//! A deal with `Deal::stock` above 0 turns on the stock and the waste: [`Move::Stock`] draws one
+//! card, the waste top moves like a column card, and there is no redeal.
 
 mod family;
 mod finish;
@@ -22,7 +18,7 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, HintKnowledge, StockStatus, YukonRules};
+use crate::game::{Game, HintKnowledge, SINGLE_DECK_SIZE, StockStatus, YukonRules};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
@@ -30,7 +26,7 @@ use crate::pile::{PileRef, PileSnapshot};
 
 const COLUMNS: usize = 7;
 const FOUNDATIONS: usize = 4;
-const DECK_SIZE: usize = 52;
+const DECK_SIZE: usize = SINGLE_DECK_SIZE as usize;
 
 /// One tableau column. `up` holds the face-up cards in any order; it is empty only when `down`
 /// is empty too, because a face-down card is turned over as soon as it is exposed.
@@ -78,7 +74,7 @@ impl Yukon {
     }
 }
 
-/// The hint profile of this game, chosen by the hints-only measurement of T-48.
+/// The hint profile of this game, chosen by the hints-only measurement.
 const HINT_PROFILE: HintProfile = HintProfile::Lookahead;
 
 impl Game for Yukon {

@@ -2,25 +2,21 @@
 //! rule option, a complete depth-first solver for one suit and a pruned multi-phase solver for two
 //! and four suits.
 
-use super::Spider;
+use super::{DEAL_ROW_CARDS, Spider};
 use crate::game::{
     DOUBLE_DECK_SIZE, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, StockKind, SuitCount,
 };
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for 1-suit Spider (T-29: complete depth-first search; on seeds 0–49 in
-/// release builds it solves 94 % averaging 39 ms, 500 ms worst case).
+/// Default solver budget for 1-suit Spider: complete depth-first search; on seeds 0–49 in release
+/// builds it solves 94 % averaging 39 ms, 500 ms worst case.
 const ONE_SUIT_BUDGET: u64 = 60_000;
 
-/// Default solver budget for 2- and 4-suit Spider (T-29, P5-05, P7-58, P6-17: four-phase pruned
-/// search whose beams keep only back links; on seeds 0–199 in release builds 2-suit averages
-/// about 100 ms and 4-suit about 500 ms, slowest 3.4 s, staying under the 32 MiB paired-lane
-/// memory budget of T-70).
+/// Default solver budget for 2- and 4-suit Spider: four-phase pruned search whose beams keep only
+/// back links; on seeds 0–199 in release builds 2-suit averages about 100 ms and 4-suit about
+/// 500 ms, slowest 3.4 s, staying under the 32 MiB paired-lane memory budget.
 const MULTI_SUIT_BUDGET: u64 = 1_000_000;
-
-/// Cards dealt from the stock in one row (one onto each of the ten tableau columns).
-const DEAL_ROW_CARDS: u8 = 10;
 
 const OPTIONS: &[OptionDef] = &[OptionDef::bool(
     OptionId::SpiderDealEmpty,

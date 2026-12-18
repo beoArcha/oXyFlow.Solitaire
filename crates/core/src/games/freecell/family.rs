@@ -8,8 +8,8 @@ use crate::game::{
 };
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for FreeCell variants (T-29: on seeds 0–49 it decided 98% winnable,
-/// 0% unwinnable and 2% unknown, with 210 ms the slowest deal in a release build).
+/// Default solver budget for FreeCell variants: on seeds 0–49 it decided 98% winnable, 0%
+/// unwinnable and 2% unknown, with 210 ms the slowest deal in a release build.
 const SOLVER_BUDGET: u64 = 100_000;
 
 const CELLS_OPTIONS: &[OptionDef] = &[OptionDef::choice(
