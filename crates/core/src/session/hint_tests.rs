@@ -412,3 +412,45 @@ fn uncovered_options_fall_back_to_the_rule_hint() {
     );
     assert_eq!(session.hint(), session.rule_hint());
 }
+
+fn expected_answer(hint: Option<Move>) -> HintAnswer {
+    match hint {
+        Some(mv) => HintAnswer::Move(mv),
+        None => HintAnswer::NoMove,
+    }
+}
+
+#[test]
+fn hint_answer_matches_hint_for_moves_and_nothing_and_never_reports_no_win_yet() {
+    let klondike = Variant::Klondike(DrawCount::One);
+    let mut full = Session::new(klondike, 3);
+    full.set_hint_knowledge(HintKnowledge::Full);
+    let full_hint = full.hint();
+    assert!(full_hint.is_some());
+    assert_eq!(full.hint_answer(), expected_answer(full_hint));
+
+    let player = Session::new(klondike, 3);
+    let player_hint = player.hint();
+    assert!(player_hint.is_some());
+    assert_eq!(player.hint_answer(), expected_answer(player_hint));
+
+    let mut rules = Session::new(Variant::FreeCell(FreeCellRules::Classic), 1);
+    rules.set_hint_knowledge(HintKnowledge::Rules);
+    let rules_hint = rules.hint();
+    assert!(rules_hint.is_some());
+    assert_eq!(rules.hint_answer(), expected_answer(rules_hint));
+
+    let mut exhausted = Session::new(klondike, 2);
+    let draws = exhausted
+        .game()
+        .piles()
+        .iter()
+        .find(|pile| pile.pile == PileRef::Stock)
+        .map_or(0, |pile| pile.cards.len());
+    for _ in 0..=draws {
+        assert_eq!(exhausted.apply(Move::Stock), Ok(()));
+    }
+    assert_eq!(exhausted.hint(), None);
+    assert_eq!(exhausted.hint_answer(), HintAnswer::NoMove);
+    assert_ne!(exhausted.hint_answer(), HintAnswer::NoWinPossible);
+}
