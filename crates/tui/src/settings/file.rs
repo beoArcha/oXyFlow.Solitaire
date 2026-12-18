@@ -4,8 +4,8 @@ use serde::Deserialize;
 use super::{
     AuraColour, AuraMode, AuraSize, AuraStyle, CardBack, CardFaceTint, CardSizeSetting,
     CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide, FullScreen, GameGroup,
-    GlyphMode, InterfaceSize, LowVisionBackup, ProcessPriority, Settings, TableColour, TableFeel,
-    WasteKey, WindowSize,
+    GlyphMode, HintMode, InterfaceSize, LowVisionBackup, ProcessPriority, Settings, TableColour,
+    TableFeel, WasteKey, WindowSize, clamp_stock_memory,
 };
 use crate::audio::AudioOptions;
 use crate::export::{ExportFormat, ExportView};
@@ -40,6 +40,8 @@ pub(super) struct SettingsFile {
     quick_move: Option<bool>,
     waste_key: Option<WasteKey>,
     no_moves_dialog: Option<bool>,
+    hint_mode: Option<HintMode>,
+    stock_memory: Option<u8>,
     export_view: Option<ExportView>,
     export_format: Option<ExportFormat>,
     aura: Option<AuraMode>,
@@ -100,6 +102,11 @@ impl From<SettingsFile> for Settings {
             quick_move: file.quick_move.unwrap_or(defaults.quick_move),
             waste_key: file.waste_key.unwrap_or(defaults.waste_key),
             no_moves_dialog: file.no_moves_dialog.unwrap_or(defaults.no_moves_dialog),
+            hint_mode: file.hint_mode.unwrap_or(defaults.hint_mode),
+            stock_memory: file
+                .stock_memory
+                .map(clamp_stock_memory)
+                .unwrap_or(defaults.stock_memory),
             export_view: file.export_view.unwrap_or(defaults.export_view),
             export_format: file.export_format.unwrap_or(defaults.export_format),
             aura: file.aura.unwrap_or(defaults.aura),

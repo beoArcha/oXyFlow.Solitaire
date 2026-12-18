@@ -314,6 +314,8 @@ fn the_focus_only_aura_drops_the_carry_halo_at_once() {
     open(&mut h);
     focus(&mut h, AID_START);
     h.press(KeyCode::Enter);
+    assert_eq!(h.app.settings().aura, AuraMode::FocusOnly);
+    h.press(KeyCode::Esc);
     assert!(painted(&mut h, "▓", Token::AuraCarry).is_empty());
     assert!(!painted(&mut h, "░", Token::AuraFocus).is_empty());
 }

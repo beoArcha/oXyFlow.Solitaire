@@ -90,6 +90,11 @@ pub enum HintKnowledge {
 }
 
 impl HintKnowledge {
+    /// The most stock cards a hint may remember: the full Klondike stock; a shorter stock
+    /// caps what is remembered.
+    pub const MAX_STOCK_MEMORY: u8 = 24;
+    /// The fewest stock cards a hint may remember.
+    pub const MIN_STOCK_MEMORY: u8 = 1;
     /// The knowledge of a hint in play: the player's, remembering three stock cards.
     pub const DEFAULT: HintKnowledge = HintKnowledge::Player { stock_memory: 3 };
 }

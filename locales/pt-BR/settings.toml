@@ -47,6 +47,8 @@ aura_size = "Tamanho da aura"
 priority = "Prioridade do processo"
 clear_history = "Limpar histórico e estatísticas"
 line = "{label} {value}"
+hint_knowledge = "Conhecimento das dicas"
+stock_memory = "Memória do monte"
 
 master = "Som"
 music_enabled = "Música"
@@ -144,6 +146,9 @@ genre = "Permite este gênero na playlist musical aleatória. Pelo menos um fica
 music_place = "Música somente na partida ou também no menu principal e em outras telas."
 fades_on_win = "Suaviza a música de fundo durante a música de vitória e volta depois."
 celebration = "Escolhe a celebração na vitória: Aleatória, Rufos de tambor ou Fanfarras."
+
+hint_knowledge = "Uma dica em jogo sabe toda a partida ou só o que o jogador vê. Completo bloqueia a memória do monte."
+stock_memory = "Quantas cartas do monte o jogador lembra, de 1 a 24. Bloqueado pelo completo."
 
 [value]
 on = "Ligado"
@@ -362,3 +367,7 @@ trumpets = "Fanfarras"
 off = "Desligado"
 semi_automatic = "Semiautomático"
 automatic = "Automático"
+
+[hint_knowledge]
+player = "Do jogador"
+full = "Conhecimento completo"

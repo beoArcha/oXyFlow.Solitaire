@@ -47,6 +47,8 @@ aura_size = "Dimensione dell'aura"
 priority = "Priorità del processo"
 clear_history = "Cancella cronologia e statistiche"
 line = "{label} {value}"
+hint_knowledge = "Conoscenza dei suggerimenti"
+stock_memory = "Memoria del mazzo"
 
 master = "Audio"
 music_enabled = "Musica"
@@ -144,6 +146,9 @@ genre = "Consente questo genere nella playlist musicale casuale. Almeno uno rest
 music_place = "Musica solo in partita o anche nel menu principale e nelle altre schermate."
 fades_on_win = "Abbassa la musica di sottofondo durante il brano della vittoria e poi la riprende."
 celebration = "Sceglie la celebrazione alla vittoria: Casuale, Rulli di tamburo o Fanfare."
+
+hint_knowledge = "Un suggerimento in gioco sa l'intera partita o solo ciò che vede il giocatore. Il completo blocca il mazzo."
+stock_memory = "Quante carte del mazzo il giocatore ricorda, da 1 a 24. Bloccato dal completo."
 
 [value]
 on = "Sì"
@@ -362,3 +367,7 @@ trumpets = "Fanfare"
 off = "No"
 semi_automatic = "Semiautomatico"
 automatic = "Automatico"
+
+[hint_knowledge]
+player = "Quella del giocatore"
+full = "Conoscenza completa"

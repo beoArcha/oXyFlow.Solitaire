@@ -151,6 +151,20 @@ fn confirming_clear_empties_stats_played_seeds_and_proofs_while_keeping_saved_ga
     assert!(h.text().contains("777"));
 }
 
+/// The cell of `target` on the dialog row that shows both dialog buttons.
+fn button_in_dialog(h: &mut Harness, first: &str, second: &str, target: &str) -> (u16, u16) {
+    let lines = h.lines();
+    let row = lines
+        .iter()
+        .position(|line| line.contains(first) && line.contains(second))
+        .unwrap_or_default();
+    let line = lines.get(row).map(String::as_str).unwrap_or_default();
+    let byte = line.find(target).unwrap_or_default();
+    let col = u16::try_from(line[..byte].chars().count()).unwrap_or_default();
+    let row = u16::try_from(row).unwrap_or_default();
+    (col, row)
+}
+
 #[test]
 fn clear_history_row_and_confirmation_work_by_mouse() {
     set_locale(Locale::EnUs);
@@ -165,13 +179,15 @@ fn clear_history_row_and_confirmation_work_by_mouse() {
         Some(Modal::Text(TextDialog::Confirm { .. }))
     ));
 
-    let (no_col, no_row) = h.find(&t("common.dialog.no")).unwrap_or_default();
+    let yes = t("common.dialog.yes").into_owned();
+    let no = t("common.dialog.no").into_owned();
+    let (no_col, no_row) = button_in_dialog(&mut h, &yes, &no, &no);
     h.click(no_col, no_row);
     assert!(h.app.modal().is_none());
     assert!(h.storage.borrow().history().is_ok_and(|r| r.len() == 2));
 
     h.click(col, row);
-    let (yes_col, yes_row) = h.find(&t("common.dialog.yes")).unwrap_or_default();
+    let (yes_col, yes_row) = button_in_dialog(&mut h, &yes, &no, &yes);
     h.click(yes_col, yes_row);
     assert!(h.app.modal().is_none());
     assert!(

@@ -19,6 +19,7 @@ mod footer;
 mod game_options;
 mod groups;
 mod guide;
+mod hint_knowledge;
 mod hints;
 mod interface;
 mod language;

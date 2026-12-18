@@ -190,6 +190,13 @@ impl BoardScreen {
         });
     }
 
+    /// Makes the hint of the running session follow the settings in effect.
+    pub fn sync_hint_knowledge(&mut self, settings: &Settings) {
+        if let Some(session) = self.session.as_mut() {
+            session.set_hint_knowledge(settings.hint_knowledge());
+        }
+    }
+
     /// The running session, if a game was started.
     pub fn session(&self) -> Option<&Session> {
         self.session.as_ref()
