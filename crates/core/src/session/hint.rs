@@ -1,6 +1,7 @@
 //! Hints of a session: the solver answers when it may know everything relevant, samples K
 //! completions of unknown cards under player knowledge (requiring a quorum and clear margin over
-//! the rule hint), and falls back to the game's ranked rule candidates otherwise.
+//! the rule hint), and falls back to the game's ranked rule candidates otherwise. The rules-only
+//! knowledge skips the solver and returns the rule hint directly.
 
 use super::Session;
 use super::position::position_key;
@@ -23,6 +24,7 @@ impl Session {
     /// it is legal and new; under player knowledge with unknown cards, K sampled completions vote
     /// on the first move and override the rule hint when they reach quorum and beat it clearly;
     /// otherwise the first of [`crate::game::Game::hint_candidates`] whose result is new.
+    /// With [`HintKnowledge::Rules`] this is exactly the rule hint, with no solver involved.
     /// `None` when no usable move exists. Pure: neither the game nor the history changes, and the
     /// answer is worked out at the first question and kept until the position changes.
     pub fn hint(&self) -> Option<Move> {
@@ -56,6 +58,9 @@ impl Session {
     }
 
     fn find_hint(&self) -> Option<Move> {
+        if self.knowledge == HintKnowledge::Rules {
+            return self.rule_hint();
+        }
         self.solver_hint().or_else(|| self.rule_hint())
     }
 

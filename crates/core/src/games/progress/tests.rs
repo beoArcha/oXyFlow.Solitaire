@@ -79,6 +79,20 @@ fn the_stock_and_face_down_cards_are_unseen() {
 }
 
 #[test]
+fn rules_knowledge_ranks_every_hint_like_the_players_knowledge() {
+    for variant in Variant::ALL {
+        for seed in 0..5 {
+            let game = deal(variant, seed);
+            assert_eq!(
+                game.hint_candidates(HintKnowledge::Rules),
+                game.hint_candidates(HintKnowledge::DEFAULT),
+                "{variant:?} {seed}"
+            );
+        }
+    }
+}
+
+#[test]
 fn every_hint_is_a_legal_move_in_every_variant() {
     for variant in Variant::ALL {
         for seed in 0..5 {

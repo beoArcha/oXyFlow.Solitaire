@@ -87,6 +87,10 @@ pub enum HintKnowledge {
     /// player remembers; the rule-based hints of today do not use it, the solver hints of a
     /// later card will.
     Player { stock_memory: u8 },
+    /// Only the game's own ranked rules with the player's knowledge: look ahead never goes past
+    /// a move that turns a card over or draws from the stock, and the solver and its sampling
+    /// are never asked.
+    Rules,
 }
 
 impl HintKnowledge {

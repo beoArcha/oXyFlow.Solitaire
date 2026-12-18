@@ -106,6 +106,26 @@ fn full_knowledge_takes_the_solvers_move_when_it_differs_from_the_rule_hint() {
 }
 
 #[test]
+fn rules_knowledge_returns_the_rule_hint_even_where_the_solver_moves_differ() {
+    let variant = Variant::FreeCell(FreeCellRules::Classic);
+    let solver_move = solver_first(variant, 1, GameOptions::DEFAULT, &[]);
+    assert!(solver_move.is_some());
+
+    let mut rules = Session::new(variant, 1);
+    rules.set_hint_knowledge(HintKnowledge::Rules);
+    assert_eq!(rules.hint_knowledge(), HintKnowledge::Rules);
+    assert_ne!(rules.rule_hint(), solver_move);
+    assert_eq!(rules.hint(), rules.rule_hint());
+    assert_ne!(rules.hint(), solver_move);
+
+    let player = Session::new(variant, 1);
+    assert_eq!(player.hint(), solver_move);
+    let mut full = Session::new(variant, 1);
+    full.set_hint_knowledge(HintKnowledge::Full);
+    assert_eq!(full.hint(), solver_move);
+}
+
+#[test]
 fn a_variant_without_a_model_falls_back_to_the_rule_hint() {
     let variant = Variant::Scorpion(ScorpionRules::Classic);
     let mut session = Session::new(variant, 0);

@@ -147,8 +147,8 @@ music_place = "Muziek alleen tijdens het spel, of ook in het hoofdmenu en op and
 fades_on_win = "Dempt achtergrondmuziek tijdens het winststuk en keert daarna terug."
 celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel of Fanfares."
 
-hint_knowledge = "Een hint in het spel weet alles of alleen wat de speler ziet. Volledige kennis blokkeert het stapelgeheugen."
-stock_memory = "Hoeveel stapelkaarten de speler onthoudt, 1 tot 24. Geblokkeerd bij volledige kennis."
+hint_knowledge = "Een hint weet alles, het zichtbare of alleen de regels. Volledige kennis en alleen regels blokkeren het stapelgeheugen."
+stock_memory = "Hoeveel stapelkaarten de speler onthoudt, 1 tot 24. Geblokkeerd bij volledige kennis en alleen regels."
 
 [value]
 on = "Aan"
@@ -371,3 +371,4 @@ automatic = "Automatisch"
 [hint_knowledge]
 player = "Die van de speler"
 full = "Volledige kennis"
+rules = "Alleen regels"

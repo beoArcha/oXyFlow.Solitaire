@@ -147,8 +147,8 @@ music_place = "Música solo durante la partida o también en el menú principal 
 fades_on_win = "Atenúa la música de fondo mientras suena la pieza de victoria y luego vuelve."
 celebration = "Elige la celebración al ganar: Aleatoria, Redobles o Fanfarrias."
 
-hint_knowledge = "Pista en juego: sabe toda la partida o solo lo que ve el jugador. Completo bloquea la memoria."
-stock_memory = "Cuántas cartas del mazo recuerda el jugador, de 1 a 24. Bloqueado por conocimiento completo."
+hint_knowledge = "Pista en juego: sabe toda la partida, lo visible o solo las reglas. Completo y solo reglas bloquean la memoria."
+stock_memory = "Cuántas cartas del mazo recuerda el jugador, de 1 a 24. Bloqueado por completo y solo reglas."
 
 [value]
 on = "Sí"
@@ -371,3 +371,4 @@ automatic = "Automático"
 [hint_knowledge]
 player = "El del jugador"
 full = "Conocimiento completo"
+rules = "Solo reglas"
