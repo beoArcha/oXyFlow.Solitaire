@@ -212,6 +212,10 @@ fn a_stopped_position_answer_stores_no_proof_and_is_not_shown() {
     }
     h.send(Input::Tick);
     assert_eq!(h.app.board().here(), DealCheck::Checking);
-    assert!(h.text().contains("From here: checking..."));
+    let text = h.text();
+    assert!(
+        text.contains("From here:") && text.contains("checking..."),
+        "{text}"
+    );
     assert!(!h.text().contains("From here: ? unknown"));
 }

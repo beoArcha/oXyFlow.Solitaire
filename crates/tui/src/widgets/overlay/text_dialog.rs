@@ -90,8 +90,7 @@ impl TextDialog {
         }
     }
 
-    /// The title, the lines and the buttons the dialog shows.
-    pub(super) fn text(&self) -> Text {
+    fn text_with(&self, unicode: bool, reduced_motion: bool) -> Text {
         match self {
             TextDialog::Pause {
                 restart_focused, ..
@@ -123,9 +122,14 @@ impl TextDialog {
                     focused: true,
                 }],
             },
-            TextDialog::Search(progress) => search::text(progress),
+            TextDialog::Search(progress) => search::text(progress, unicode, reduced_motion),
             TextDialog::NoMoves { can_undo, focus } => no_moves::text(*can_undo, *focus),
         }
+    }
+
+    /// The title, the lines and the buttons the dialog shows.
+    pub(super) fn text(&self) -> Text {
+        self.text_with(true, false)
     }
 
     /// The box that fits the text and the buttons, centered in `area` at `size`.
@@ -135,7 +139,7 @@ impl TextDialog {
 
     /// Draws the box, the text and the buttons.
     pub fn draw(&self, frame: &mut Frame, area: Rect, size: InterfaceSize, ctx: &ViewCtx<'_>) {
-        let text = self.text();
+        let text = self.text_with(ctx.glyphs.unicode, ctx.settings.reduced_motion);
         text.draw(frame, &text.geometry_for(area, size), ctx);
     }
 

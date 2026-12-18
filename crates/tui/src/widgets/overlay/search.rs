@@ -6,6 +6,7 @@ use crate::app::{SearchCommand, SearchProgress};
 use crate::i18n::{t, tf};
 use crate::screens::variant_label_key;
 use crate::solver::slow_to_prove;
+use crate::widgets::solver_work::SolverWorkWidget;
 
 fn label_key(command: SearchCommand) -> &'static str {
     match command {
@@ -15,7 +16,7 @@ fn label_key(command: SearchCommand) -> &'static str {
     }
 }
 
-fn lines(progress: &SearchProgress) -> Vec<String> {
+fn lines(progress: &SearchProgress, unicode: bool, reduced_motion: bool) -> Vec<String> {
     let cap = progress.cap.to_string();
     let key = variant_label_key(progress.variant);
     let variant = t(&key);
@@ -29,7 +30,8 @@ fn lines(progress: &SearchProgress) -> Vec<String> {
         return vec![found, offer.into_owned()];
     }
     let mut lines = vec![
-        tf("common.search.running", &[("variant", &variant)]),
+        SolverWorkWidget::new(progress.frame, reduced_motion, "common.search.running")
+            .text_with(unicode, &[("variant", &variant)]),
         tf(
             "common.search.progress",
             &[("tried", &progress.tried.to_string()), ("cap", &cap)],
@@ -42,7 +44,7 @@ fn lines(progress: &SearchProgress) -> Vec<String> {
     lines
 }
 
-pub(super) fn text(progress: &SearchProgress) -> Text {
+pub(super) fn text(progress: &SearchProgress, unicode: bool, reduced_motion: bool) -> Text {
     let buttons = progress
         .choices()
         .into_iter()
@@ -54,7 +56,7 @@ pub(super) fn text(progress: &SearchProgress) -> Text {
         .collect();
     Text {
         title: t("common.search.title").into_owned(),
-        lines: lines(progress),
+        lines: lines(progress, unicode, reduced_motion),
         buttons,
     }
 }

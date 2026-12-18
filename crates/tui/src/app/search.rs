@@ -7,6 +7,7 @@ use std::time::Instant;
 use oxysol_core::{GameOptions, Variant};
 
 use crate::solver::{Answer, Proof};
+use crate::widgets::solver_work::SolverWorkWidget;
 
 /// How many seeds one search tries before it asks the player what to do.
 pub const SEED_CAP: u32 = 40;
@@ -31,6 +32,7 @@ pub struct SearchProgress {
     pub capped: bool,
     pub can_play_unproven: bool,
     pub focus: usize,
+    pub frame: usize,
 }
 
 impl SearchProgress {
@@ -158,7 +160,7 @@ impl Search {
         self.capped
     }
 
-    pub fn progress(&self, focus: usize) -> SearchProgress {
+    pub fn progress(&self, focus: usize, now: Instant) -> SearchProgress {
         SearchProgress {
             variant: self.variant,
             tried: self.tried,
@@ -166,6 +168,7 @@ impl Search {
             capped: self.capped,
             can_play_unproven: self.candidate.is_some(),
             focus,
+            frame: SolverWorkWidget::frame_at(now, self.started),
         }
     }
 }
@@ -197,7 +200,7 @@ mod tests {
         let mut search = search(5);
         assert_eq!(search.record(answer(10, Proof::Unknown)), Step::Searching);
         assert_eq!(search.record(answer(11, Proof::Winnable)), Step::Found(101));
-        assert_eq!(search.progress(0).tried, 2);
+        assert_eq!(search.progress(0, Instant::now()).tried, 2);
     }
 
     #[test]
@@ -211,7 +214,7 @@ mod tests {
         assert_eq!(search.record(answer(12, Proof::Unknown)), Step::Capped);
         assert_eq!(search.candidate(), Some(101));
         assert!(!search.owns(12));
-        assert!(search.progress(0).capped);
+        assert!(search.progress(0, Instant::now()).capped);
     }
 
     #[test]
@@ -221,7 +224,7 @@ mod tests {
         assert_eq!(search.record(answer(11, Proof::Unwinnable)), Step::Capped);
         assert_eq!(search.candidate(), None);
         assert_eq!(
-            search.progress(0).choices(),
+            search.progress(0, Instant::now()).choices(),
             vec![SearchCommand::More, SearchCommand::Cancel]
         );
     }
@@ -242,6 +245,7 @@ mod tests {
             capped: true,
             can_play_unproven: true,
             focus: 0,
+            frame: 0,
         };
         progress.step_focus(false);
         assert_eq!(progress.focus, 2);
@@ -257,8 +261,8 @@ mod tests {
             ..Answer::unknown(10)
         };
         assert_eq!(search.record(stopped), Step::Searching);
-        assert_eq!(search.progress(0).tried, 0);
+        assert_eq!(search.progress(0, Instant::now()).tried, 0);
         assert_eq!(search.candidate(), None);
-        assert!(!search.progress(0).capped);
+        assert!(!search.progress(0, Instant::now()).capped);
     }
 }
