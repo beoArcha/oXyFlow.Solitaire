@@ -103,7 +103,8 @@ impl App {
             | Action::Board(_)
             | Action::GameSelect(_)
             | Action::Settings(_)
-            | Action::Stats(_) => None,
+            | Action::Stats(_)
+            | Action::Work(_) => None,
         }
     }
 

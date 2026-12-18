@@ -276,6 +276,63 @@ fn help_shows_only_the_bindings_of_the_current_screen() {
 }
 
 #[test]
+fn the_stop_work_key_shows_in_the_help_of_board_and_stats_in_every_locale() {
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let label = i18n::t("help.action.stop_solver").into_owned();
+        for screen in [Screen::Board, Screen::Stats] {
+            let mut h = harness(TRUE_COLOR);
+            if screen == Screen::Board {
+                h.app.apply(Effect::Start {
+                    variant: Variant::Klondike(DrawCount::One),
+                    seed: Some(42),
+                    undo_allowed: true,
+                });
+            } else {
+                h.app.apply(Effect::Goto(Screen::Stats));
+            }
+            i18n::set_locale(locale);
+            h.type_char('?');
+            for _ in 0..8 {
+                if h.text().contains(&label) {
+                    break;
+                }
+                h.press(KeyCode::PageDown);
+            }
+            let text = h.text();
+            assert!(text.contains(&label), "{locale:?} {screen:?}: {text}");
+            assert!(
+                text.lines()
+                    .all(|line| line.chars().count() <= usize::from(WIDTH)),
+                "{locale:?} {screen:?}"
+            );
+            i18n::set_locale(Locale::EnUs);
+            h.press(KeyCode::Esc);
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_stop_work_key_is_not_in_the_help_of_other_screens() {
+    for screen in [Screen::MainMenu, Screen::GameSelect, Screen::Settings] {
+        let mut h = harness(TRUE_COLOR);
+        if screen != Screen::MainMenu {
+            h.app.apply(Effect::Goto(screen));
+        }
+        h.type_char('?');
+        for _ in 0..8 {
+            assert!(
+                !h.text().contains("Stop the solver work"),
+                "{screen:?}: {}",
+                h.text()
+            );
+            h.press(KeyCode::PageDown);
+        }
+    }
+}
+
+#[test]
 fn every_locale_names_the_stock_action_turn_stock_in_the_help_and_the_moves() {
     for locale in Locale::offered() {
         i18n::set_locale(locale);

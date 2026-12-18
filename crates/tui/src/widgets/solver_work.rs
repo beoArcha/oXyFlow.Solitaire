@@ -11,9 +11,6 @@ pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
 /// How long the solver works before its line also says how long it has worked and how to stop it.
 pub const STOP_HINT_AFTER: Duration = Duration::from_secs(1);
 
-/// The key that stops solver work where no dialog has Esc; the line names it once it is long.
-pub const STOP_KEY: char = 't';
-
 const UNICODE_FRAMES: [&str; 4] = ["▲", "►", "▼", "◄"];
 const ASCII_FRAMES: [&str; 4] = ["|", "/", "-", "\\"];
 const UNICODE_STILL: &str = "●";
@@ -49,11 +46,6 @@ impl SolverWorkWidget {
     pub fn stop_seconds(now: Instant, started: Instant) -> Option<u64> {
         let elapsed = now.saturating_duration_since(started);
         (elapsed >= STOP_HINT_AFTER).then_some(elapsed.as_secs())
-    }
-
-    /// The name of the key that stops work shown without a dialog.
-    pub fn stop_key_name() -> String {
-        STOP_KEY.to_string()
     }
 
     /// The sign for a glyph set: the moving frame, or the still sign with reduced motion.

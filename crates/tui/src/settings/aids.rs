@@ -139,7 +139,7 @@ impl Aid {
                 }
             }
             Aid::StockMemory => match hint_mode {
-                HintMode::Full => Some(AidBlocker::Aid(Aid::HintKnowledge)),
+                HintMode::Full | HintMode::Rules => Some(AidBlocker::Aid(Aid::HintKnowledge)),
                 HintMode::Player => None,
             },
             Aid::TargetMarks

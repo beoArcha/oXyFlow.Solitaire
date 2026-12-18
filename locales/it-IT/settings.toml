@@ -147,8 +147,8 @@ music_place = "Musica solo in partita o anche nel menu principale e nelle altre 
 fades_on_win = "Abbassa la musica di sottofondo durante il brano della vittoria e poi la riprende."
 celebration = "Sceglie la celebrazione alla vittoria: Casuale, Rulli di tamburo o Fanfare."
 
-hint_knowledge = "Un suggerimento in gioco sa l'intera partita o solo ciò che vede il giocatore. Il completo blocca il mazzo."
-stock_memory = "Quante carte del mazzo il giocatore ricorda, da 1 a 24. Bloccato dal completo."
+hint_knowledge = "Un suggerimento in gioco sa tutto, il visibile o solo le regole. Completo e solo regole bloccano il mazzo."
+stock_memory = "Quante carte del mazzo il giocatore ricorda, da 1 a 24. Bloccato da completo e solo regole."
 
 [value]
 on = "Sì"
@@ -371,3 +371,4 @@ automatic = "Automatico"
 [hint_knowledge]
 player = "Quella del giocatore"
 full = "Conoscenza completa"
+rules = "Solo regole"

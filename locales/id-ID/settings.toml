@@ -147,8 +147,8 @@ music_place = "Mainkan musik hanya selama permainan, atau juga di menu utama dan
 fades_on_win = "Pudarkan musik latar saat perayaan kemenangan dimainkan, lalu kembalikan."
 celebration = "Pilih perayaan mana yang dimainkan di layar kemenangan: Acak, Tabuhan drum atau Terompet."
 
-hint_knowledge = "Petunjuk saat bermain tahu seluruh pembagian atau hanya yang dilihat pemain. Penuh memblokir ingatan stok."
-stock_memory = "Berapa kartu stok yang diingat pemain, 1 sampai 24. Diblokir oleh pengetahuan penuh."
+hint_knowledge = "Petunjuk bisa tahu seluruh pembagian, yang terlihat atau hanya aturan. Penuh dan hanya aturan memblokir ingatan stok."
+stock_memory = "Berapa kartu stok yang diingat pemain, 1 sampai 24. Diblokir oleh pengetahuan penuh dan hanya aturan."
 
 [value]
 on = "Aktif"
@@ -371,3 +371,4 @@ automatic = "Otomatis"
 [hint_knowledge]
 player = "Pengetahuan pemain"
 full = "Pengetahuan penuh"
+rules = "Hanya aturan"

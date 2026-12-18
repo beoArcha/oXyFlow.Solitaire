@@ -1,4 +1,5 @@
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use oxysol_core::{
@@ -208,11 +209,15 @@ fn a_stopped_worker_answers_unknown_instead_of_hanging_the_search() {
     assert_eq!(ids, vec![(7, Proof::Unknown), (8, Proof::Unknown)]);
 }
 
-fn spawn_observed() -> (Receiver<WorkEvent>, ThreadSolver) {
+fn spawn_observed_with(solve: Option<Arc<TestSolve>>) -> (Receiver<WorkEvent>, ThreadSolver) {
     let (tx, rx) = channel();
-    let solver = ThreadSolver::spawn_inner(Arc::new(SystemPriority), Some(tx))
+    let solver = ThreadSolver::spawn_inner(Arc::new(SystemPriority), Some(tx), solve)
         .expect("the solver thread must start");
     (rx, solver)
+}
+
+fn spawn_observed() -> (Receiver<WorkEvent>, ThreadSolver) {
+    spawn_observed_with(None)
 }
 
 fn wait_for_event(
@@ -297,7 +302,21 @@ fn cancelling_stops_an_in_flight_search_and_starts_the_next_question_at_once() {
 
 #[test]
 fn a_heavy_position_search_stops_a_heavy_deals_search_and_re_asks_it_afterwards() {
-    let (events, mut solver) = spawn_observed();
+    let calls = AtomicUsize::new(0);
+    let solve: Arc<TestSolve> = Arc::new(move |query, stop| {
+        if calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            while !stop() {
+                thread::yield_now();
+            }
+            return Answer {
+                id: query.id,
+                stopped: true,
+                ..Answer::unknown(query.id)
+            };
+        }
+        solve_query(query, stop)
+    });
+    let (events, mut solver) = spawn_observed_with(Some(solve));
     let deals_query = query(1, Variant::Pyramid(PyramidRules::Relaxed), 7);
     let position_query = heavy_klondike_near_win(2);
     assert!(deals_query.is_heavy());
@@ -313,15 +332,18 @@ fn a_heavy_position_search_stops_a_heavy_deals_search_and_re_asks_it_afterwards(
     while let Ok(event) = events.try_recv() {
         log.push(event);
     }
-    assert_eq!(
-        answers
-            .iter()
-            .map(|a| (a.id, a.stopped))
-            .collect::<Vec<_>>(),
-        vec![(2, false), (1, false)]
-    );
-    assert_eq!(answers[0].proof, Proof::Winnable);
-    assert_eq!(answers[1].proof, oxysol_tui::prove(&deals_query));
+    assert_eq!(answers.len(), 2);
+    assert!(answers.iter().all(|answer| !answer.stopped));
+    let position = answers
+        .iter()
+        .find(|answer| answer.id == 2)
+        .expect("the position query is answered");
+    let deal = answers
+        .iter()
+        .find(|answer| answer.id == 1)
+        .expect("the deals query is answered");
+    assert_eq!(position.proof, Proof::Winnable);
+    assert_eq!(deal.proof, oxysol_tui::prove(&deals_query));
 
     let deals_stopped = log
         .iter()

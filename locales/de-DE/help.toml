@@ -11,6 +11,7 @@ stats = "Statistik"
 win = "Siegesbildschirm"
 
 [action]
+stop_solver = "Solver-Arbeit stoppen"
 up = "Hoch"
 down = "Runter"
 left = "Links"

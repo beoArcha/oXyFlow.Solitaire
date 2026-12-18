@@ -147,8 +147,8 @@ music_place = "Musik nur im Spiel oder auch im Hauptmenü und auf anderen Bildsc
 fades_on_win = "Blendet die Hintergrundmusik während des Gewinnstücks aus und danach wieder ein."
 celebration = "Wählt die Feier auf dem Gewinnbildschirm: Zufällig, Trommelwirbel oder Fanfaren."
 
-hint_knowledge = "Was ein Hinweis im Spiel wissen darf: das ganze Spiel oder nur das Sichtbare. Voll sperrt Talon-Gedächtnis."
-stock_memory = "Wie viele Talon-Karten sich der Spieler merkt, 1 bis 24. Gesperrt bei vollem Wissen."
+hint_knowledge = "Was ein Hinweis wissen darf: alles, das Sichtbare oder nur die Regeln. Voll und nur Regeln sperren das Gedächtnis."
+stock_memory = "Wie viele Talon-Karten der Spieler merkt, 1 bis 24. Gesperrt bei vollem Wissen und nur Regeln."
 
 [value]
 on = "Ein"
@@ -371,3 +371,4 @@ automatic = "Automatisch"
 [hint_knowledge]
 player = "Spielerwissen"
 full = "Volles Wissen"
+rules = "Nur Regeln"

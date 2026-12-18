@@ -147,8 +147,8 @@ music_place = "Spela musik bara under ett spel, eller också i huvudmenyn och an
 fades_on_win = "Tona ut bakgrundsmusiken medan ett vinstfirande spelas, och tona sedan in den igen."
 celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt, Trumvirvel eller Trumpeter."
 
-hint_knowledge = "Vad tipset får veta under spelet: hela given eller bara det spelaren ser. Full kunskap blockerar talongminnet."
-stock_memory = "Hur många talongkort spelaren minns, 1 till 24. Blockerat av full kunskap."
+hint_knowledge = "Vad tipset får veta: hela given, det synliga eller bara reglerna. Full kunskap och bara regler blockerar talongminnet."
+stock_memory = "Hur många talongkort spelaren minns, 1 till 24. Blockerat av full kunskap och bara regler."
 
 [value]
 on = "På"
@@ -371,3 +371,4 @@ automatic = "Automatisk"
 [hint_knowledge]
 player = "Spelarens"
 full = "Full kunskap"
+rules = "Bara regler"

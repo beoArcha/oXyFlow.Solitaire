@@ -11,6 +11,7 @@ stats = "Statistiques"
 win = "Écran de victoire"
 
 [action]
+stop_solver = "Arrêter le solveur"
 up = "Haut"
 down = "Bas"
 left = "Gauche"
