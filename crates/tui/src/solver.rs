@@ -2,7 +2,10 @@
 //! anything itself: a [`Solver`] runs queries off the UI thread (the binary wires a worker thread,
 //! tests a stub) and the application collects the [`Answer`]s on every input and tick.
 
-use oxysol_core::{GameOptions, Move, SolveBudget, Variant, Verdict, solve_from_with};
+use oxysol_core::{
+    DrawCount, FreeCellRules, GameOptions, Move, PyramidRules, Report, ScorpionRules, SolveBudget,
+    StockPasses, SuitCount, Variant, Verdict, YukonRules, solve_stoppable_with,
+};
 use serde::{Deserialize, Serialize};
 
 use crate::screens::variant_ui;
@@ -84,34 +87,109 @@ impl Query {
             Lane::Position
         }
     }
+
+    /// Whether checking this query can exceed 10 MiB of solver heap (decision T-70), so at
+    /// most one such search may run at a time.
+    pub const fn is_heavy(&self) -> bool {
+        is_heavy_search(self.variant, self.options)
+    }
 }
 
-/// The proof for `query`, from the engine with the default budget of its variant and options.
-/// This is the work of a solver thread: it takes as long as the search does.
-pub fn prove(query: &Query) -> Proof {
+/// Whether searching `variant` under `options` can exceed 10 MiB of solver heap (decision T-70,
+/// matching `crates/core/tests/solver_memory.rs`), so at most one heavy search runs at a time.
+pub const fn is_heavy_search(variant: Variant, options: GameOptions) -> bool {
+    match variant {
+        Variant::Spider(SuitCount::Two | SuitCount::Four)
+        | Variant::Pyramid(PyramidRules::Relaxed)
+        | Variant::Yukon(YukonRules::Australian) => true,
+        Variant::Klondike(DrawCount::One | DrawCount::Three) => {
+            !matches!(options.klondike_passes, StockPasses::Unlimited)
+        }
+        Variant::Spider(SuitCount::One)
+        | Variant::Pyramid(PyramidRules::Classic)
+        | Variant::Yukon(
+            YukonRules::Classic | YukonRules::Russian | YukonRules::Alaska | YukonRules::Moosehide,
+        )
+        | Variant::FreeCell(
+            FreeCellRules::Classic
+            | FreeCellRules::BakersGame
+            | FreeCellRules::EightOff
+            | FreeCellRules::SeahavenTowers,
+        )
+        | Variant::Scorpion(
+            ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
+        )
+        | Variant::Golf
+        | Variant::TriPeaks => false,
+    }
+}
+
+/// Checks `query` with the default budget of its variant and options, polling `stop` every
+/// [`oxysol_core::solver::STOP_POLL_NODES`] candidates.
+pub fn solve_query(query: &Query, stop: &dyn Fn() -> bool) -> Answer {
     let budget = SolveBudget::default_for_with(query.variant, query.options);
-    Proof::from(&solve_from_with(
+    let report = solve_stoppable_with(
         query.variant,
         query.seed,
         query.options,
         &query.played,
         budget,
-    ))
+        stop,
+    );
+    Answer::from_report(query.id, report)
 }
 
-/// The verdict for the query with the same `id`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The proof for `query`, from the engine with the default budget of its variant and options.
+/// This is the work of a solver thread: it takes as long as the search does.
+pub fn prove(query: &Query) -> Proof {
+    solve_query(query, &|| false).proof
+}
+
+/// The verdict for the query with the same `id`, together with its winning line (empty unless
+/// `proof` is [`Proof::Winnable`]), generated positions and whether a stop signal ended it.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Answer {
     pub id: u64,
     pub proof: Proof,
+    pub moves: Vec<Move>,
+    pub nodes: u64,
+    pub stopped: bool,
+}
+
+impl Answer {
+    /// An unproven answer with no moves and zero nodes.
+    pub const fn unknown(id: u64) -> Self {
+        Self {
+            id,
+            proof: Proof::Unknown,
+            moves: Vec::new(),
+            nodes: 0,
+            stopped: false,
+        }
+    }
+
+    fn from_report(id: u64, report: Report) -> Self {
+        let (proof, moves) = match report.verdict {
+            Verdict::Winnable { moves } => (Proof::Winnable, moves),
+            Verdict::Unwinnable => (Proof::Unwinnable, Vec::new()),
+            Verdict::Unknown => (Proof::Unknown, Vec::new()),
+        };
+        Self {
+            id,
+            proof,
+            moves,
+            nodes: report.nodes,
+            stopped: report.stopped,
+        }
+    }
 }
 
 /// Checks deals in the background. Implementations must never block the caller.
 pub trait Solver {
     /// Queues a query; its answer arrives through [`Solver::poll`] in submission order.
     fn submit(&mut self, query: Query);
-    /// Drops every query of `lane` that has not started; the other lane is left alone. An answer
-    /// already in flight may still arrive and is ignored by the application.
+    /// Stops any running query of `lane` and drops every query of `lane` that has not started; the
+    /// other lane is left alone.
     fn cancel(&mut self, lane: Lane);
     /// The answers that arrived since the last call, oldest first.
     fn poll(&mut self) -> Vec<Answer>;
@@ -126,11 +204,8 @@ pub struct NullSolver {
 
 impl Solver for NullSolver {
     fn submit(&mut self, query: Query) {
-        let answer = Answer {
-            id: query.id,
-            proof: Proof::Unknown,
-        };
-        self.answers.push((query.lane(), answer));
+        let lane = query.lane();
+        self.answers.push((lane, Answer::unknown(query.id)));
     }
 
     fn cancel(&mut self, lane: Lane) {
@@ -155,11 +230,8 @@ pub struct SyncSolver {
 #[cfg(feature = "dev")]
 impl Solver for SyncSolver {
     fn submit(&mut self, query: Query) {
-        let answer = Answer {
-            id: query.id,
-            proof: prove(&query),
-        };
-        self.answers.push((query.lane(), answer));
+        let lane = query.lane();
+        self.answers.push((lane, solve_query(&query, &|| false)));
     }
 
     fn cancel(&mut self, lane: Lane) {
@@ -217,13 +289,7 @@ mod tests {
         let mut solver = NullSolver::default();
         let query = Query::deal(5, Variant::FreeCell(oxysol_core::FreeCellRules::Classic), 1);
         solver.submit(query.clone());
-        assert_eq!(
-            solver.poll(),
-            vec![Answer {
-                id: 5,
-                proof: Proof::Unknown
-            }]
-        );
+        assert_eq!(solver.poll(), vec![Answer::unknown(5)]);
         solver.submit(query);
         solver.cancel(Lane::Deals);
         assert!(solver.poll().is_empty());
@@ -346,5 +412,56 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn solve_query_stops_when_signalled_and_records_moves_when_won() {
+        let won = solve_query(
+            &Query::deal(1, Variant::Klondike(DrawCount::One), 0),
+            &|| false,
+        );
+        assert_eq!(won.id, 1);
+        assert_eq!(won.proof, Proof::Winnable);
+        assert!(!won.moves.is_empty());
+        assert!(won.nodes > 0);
+        assert!(!won.stopped);
+
+        let stopped = solve_query(
+            &Query::deal(2, Variant::Pyramid(PyramidRules::Classic), 7),
+            &|| true,
+        );
+        assert_eq!(stopped.id, 2);
+        assert_eq!(stopped.proof, Proof::Unknown);
+        assert!(stopped.moves.is_empty());
+        assert!(stopped.stopped);
+    }
+
+    #[test]
+    fn heavy_searches_match_the_memory_budget_list() {
+        let heavy_defaults: Vec<Variant> = Variant::ALL
+            .into_iter()
+            .filter(|variant| is_heavy_search(*variant, GameOptions::DEFAULT))
+            .collect();
+        assert_eq!(
+            heavy_defaults,
+            vec![
+                Variant::Spider(SuitCount::Two),
+                Variant::Spider(SuitCount::Four),
+                Variant::Pyramid(PyramidRules::Relaxed),
+                Variant::Yukon(YukonRules::Australian),
+            ]
+        );
+        let limited_klondike = GameOptions {
+            klondike_passes: StockPasses::Three,
+            ..GameOptions::DEFAULT
+        };
+        assert!(is_heavy_search(
+            Variant::Klondike(DrawCount::One),
+            limited_klondike
+        ));
+        assert!(is_heavy_search(
+            Variant::Klondike(DrawCount::Three),
+            limited_klondike
+        ));
     }
 }

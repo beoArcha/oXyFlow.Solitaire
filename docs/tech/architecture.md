@@ -1068,15 +1068,18 @@ pub struct NullClipboard;                                // every copy fails wit
   and leaves the history list at least 4 rows at the minimum size (`MIN_LIST_ROWS`).
 - **Winnable deals (P3-20):** `solver.rs` holds the service the TUI asks: `Proof { Winnable, Unwinnable, Unknown }`,
   `Query { id, variant, seed, options: GameOptions, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
-  in play otherwise, O-115), `Answer { id, proof }`, `enum Lane { Deals, Position }` and
+  in play otherwise, O-115), `Answer { id, proof, moves, nodes, stopped }`, `enum Lane { Deals, Position }` and
   `trait Solver { submit, cancel(lane), poll }`. A query belongs to the lane `Query::lane` names: a position in play has its
   own, so it never waits behind a batch of deals. `submit` queues a query and never blocks, `poll` returns the answers that
-  arrived, oldest first within a lane, `cancel(lane)` drops the queries of that lane not yet started and leaves the other
-  lane alone (an answer in flight is ignored by the application). The binary wires `oxysol::solver::ThreadSolver`: one
+  arrived, oldest first within a lane, `cancel(lane)` stops any running query of that lane within one poll (`STOP_POLL_NODES`)
+  and drops the queries of that lane not yet started, leaving the other lane alone; a stopped `Answer` stores no proof and is
+  never shown as a verdict. The binary wires `oxysol::solver::ThreadSolver`: one
   worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
-  answers, running `oxysol_tui::prove`, which is `oxysol_core::solve_from_with` with `SolveBudget::default_for_with(variant, options)`, both
-  lowered below the UI thread; at most two searches run at the same time, one per lane, and the memory of one search stays
-  what T-60 says. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
+  answers, running `oxysol_tui::solve_query`, which calls `oxysol_core::solve_stoppable_with` with
+  `SolveBudget::default_for_with(variant, options)`, both lowered below the UI thread; at most two searches run at the same time,
+  one per lane, and at most one heavy search (`Query::is_heavy` / `is_heavy_search`, T-70) runs at a time, so when `Lane::Position`
+  needs a heavy search while `Lane::Deals` runs one, the deals search is stopped and re-asked after the position answer, keeping
+  both lanes together within 32 MiB of solver heap. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and
   the event loop's 200 ms tick advances a search. `Settings::winnable_only` (default `false`, an older value without
   the field loads as `false`) is the option `Winnable deals only (w): [On]  Off` / `…  On  [Off]` of the game selection

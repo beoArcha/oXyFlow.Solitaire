@@ -94,7 +94,10 @@ impl StatsScreen {
 
     /// Counts an answer of the running checks and sets the proof of its game in the list. Returns
     /// the game, so that `App` can store the proof; `None` for every other answer.
-    pub fn record_answer(&mut self, answer: Answer) -> Option<GameId> {
+    pub fn record_answer(&mut self, answer: &Answer) -> Option<GameId> {
+        if answer.stopped {
+            return None;
+        }
         let run = self.run.as_mut()?;
         let game = run.answer(answer.id)?;
         let (total, finished) = (run.total(), run.finished());

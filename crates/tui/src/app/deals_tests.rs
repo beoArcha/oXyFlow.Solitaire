@@ -7,7 +7,7 @@ use super::*;
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::settings::Settings;
-use crate::solver::{DealCheck, Proof};
+use crate::solver::{Answer, DealCheck, Proof};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
@@ -453,4 +453,40 @@ fn stub_solver_receives_game_options_on_queries() {
             .iter()
             .all(|query| query.options == klondike_opts)
     );
+}
+
+#[test]
+fn a_stopped_answer_is_ignored_by_search_and_deal_check() {
+    let mut h = harness_with(true, 120, 40);
+    h.solver.borrow_mut().held = true;
+    h.start_first_game();
+    let search_id = h.solver.borrow().submitted[0].id;
+    h.solver.borrow_mut().deliver(Answer {
+        stopped: true,
+        ..Answer::unknown(search_id)
+    });
+    h.advance(1);
+    assert_eq!(search_modal(&h).map(|p| p.tried), Some(0));
+    assert!(h.storage.borrow().history.is_empty());
+
+    h.press(KeyCode::Esc);
+    h.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(7),
+        undo_allowed: true,
+    });
+    let check_id = h
+        .solver
+        .borrow()
+        .submitted
+        .last()
+        .map(|q| q.id)
+        .unwrap_or(0);
+    h.solver.borrow_mut().deliver(Answer {
+        stopped: true,
+        ..Answer::unknown(check_id)
+    });
+    tick(&mut h);
+    assert_eq!(h.app.board().deal(), DealCheck::Checking);
+    assert_eq!(proofs(&h), vec![None]);
 }

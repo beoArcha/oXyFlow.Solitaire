@@ -92,8 +92,8 @@ impl Solver for StubSolver {
         };
         let queries: Vec<Query> = state.pending.drain(..count).collect();
         let answered = queries.into_iter().map(|query| Answer {
-            id: query.id,
             proof: state.verdict(&query),
+            ..Answer::unknown(query.id)
         });
         late.into_iter().chain(answered).collect()
     }

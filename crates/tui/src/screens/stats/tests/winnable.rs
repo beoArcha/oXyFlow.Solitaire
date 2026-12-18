@@ -333,3 +333,18 @@ fn checking_skips_the_scorpion_family_without_submitting_or_storing_a_proof() {
         assert_eq!(submitted, vec![FREECELL], "{rules:?}");
     }
 }
+
+#[test]
+fn a_stopped_answer_stores_no_proof_in_statistics() {
+    let mut h = open_stats(three_games(), WIDTH, HEIGHT);
+    h.solver.borrow_mut().held = true;
+    h.type_char('w');
+    let id = h.solver.borrow().submitted[0].id;
+    h.solver.borrow_mut().deliver(crate::solver::Answer {
+        stopped: true,
+        ..crate::solver::Answer::unknown(id)
+    });
+    h.advance(0);
+    assert_eq!(proof_of(&h, 3), None);
+    assert!(row_with(&h.lines(), 33).contains('·'));
+}

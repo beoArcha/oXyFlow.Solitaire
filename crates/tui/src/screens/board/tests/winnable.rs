@@ -173,8 +173,8 @@ fn an_answer_that_arrives_for_an_old_position_is_ignored() {
     assert!(h.solver.borrow().cancelled.contains(&Lane::Position));
     if let Some(id) = id {
         h.solver.borrow_mut().deliver(Answer {
-            id,
             proof: Proof::Winnable,
+            ..Answer::unknown(id)
         });
     }
     h.send(Input::Tick);
