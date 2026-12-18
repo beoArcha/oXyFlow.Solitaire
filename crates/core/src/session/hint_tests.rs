@@ -1,7 +1,8 @@
 use super::hint::HINT_BUDGET;
+use super::sample::{plurality_winner, tally_vote};
 use super::*;
-use crate::game::{DrawCount, FreeCellRules, HintKnowledge, ScorpionRules, Variant};
-use crate::pile::PileRef;
+use crate::game::{DrawCount, FreeCellRules, HintKnowledge, ScorpionRules, Variant, deal_with};
+use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::{self, Verdict};
 
 fn solver_first(
@@ -16,6 +17,80 @@ fn solver_first(
         return None;
     };
     moves.first().copied()
+}
+
+struct SwappedStockTop {
+    inner: Box<dyn Game>,
+    alt_top: crate::card::Card,
+}
+
+impl Game for SwappedStockTop {
+    fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
+        self.inner.apply(mv)
+    }
+
+    fn legal_moves(&self) -> Vec<Move> {
+        self.inner.legal_moves()
+    }
+
+    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move> {
+        self.inner.hint_candidates(knowledge)
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(Self {
+            inner: self.inner.fork(),
+            alt_top: self.alt_top,
+        })
+    }
+
+    fn is_won(&self) -> bool {
+        self.inner.is_won()
+    }
+
+    fn piles(&self) -> Vec<PileSnapshot> {
+        let mut piles = self.inner.piles();
+        if let Some(waste) = piles.iter_mut().find(|p| p.pile == PileRef::Waste)
+            && let Some(top) = waste.cards.last_mut()
+        {
+            top.card = self.alt_top;
+        } else if let Some(stock) = piles.iter_mut().find(|p| p.pile == PileRef::Stock)
+            && let (Some(first), Some(last)) =
+                (stock.cards.first().copied(), stock.cards.last().copied())
+            && !first.face_up
+            && !last.face_up
+        {
+            let len = stock.cards.len();
+            stock.cards.swap(0, len - 1);
+        }
+        piles
+    }
+
+    fn stock_status(&self) -> Option<crate::game::StockStatus> {
+        self.inner.stock_status()
+    }
+
+    fn forced_finish(&self) -> Option<Vec<Move>> {
+        self.inner.forced_finish()
+    }
+}
+
+fn swapped_klondike_dealer(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game> {
+    let base = deal_with(variant, 3, options);
+    if seed == 0 {
+        return base;
+    }
+    let piles = base.piles();
+    let alt_top = piles
+        .iter()
+        .find(|p| p.pile == PileRef::Stock)
+        .and_then(|p| p.cards.first())
+        .map(|tc| tc.card)
+        .unwrap();
+    Box::new(SwappedStockTop {
+        inner: base,
+        alt_top,
+    })
 }
 
 #[test]
@@ -73,7 +148,7 @@ fn a_repeating_solver_move_falls_back_to_the_rule_hint() {
 }
 
 #[test]
-fn player_knowledge_with_hidden_cards_keeps_the_rule_hint() {
+fn player_knowledge_with_hidden_cards_samples_and_full_may_differ() {
     let variant = Variant::Klondike(DrawCount::One);
     let session = Session::new(variant, 3);
     assert_eq!(session.hint_knowledge(), HintKnowledge::DEFAULT);
@@ -84,10 +159,189 @@ fn player_knowledge_with_hidden_cards_keeps_the_rule_hint() {
             .iter()
             .any(|pile| pile.cards.iter().any(|card| !card.face_up))
     );
-    let rule = session.rule_hint();
-    let solver_move = solver_first(variant, 3, session.options(), &[]);
-    assert_ne!(rule, solver_move);
-    assert_eq!(session.hint(), rule);
+    let hint = session.hint();
+    assert!(hint.is_some());
+    assert!(session.legal_moves().contains(&hint.unwrap()));
+}
+
+#[test]
+fn player_knowledge_does_not_leak_hidden_cards_or_undone_stock_draws() {
+    let variant = Variant::Klondike(DrawCount::One);
+    let mut first = Session::with_dealer(variant, 0, GameOptions::DEFAULT, swapped_klondike_dealer);
+    let mut second =
+        Session::with_dealer(variant, 999, GameOptions::DEFAULT, swapped_klondike_dealer);
+    let initial_hint = first.hint();
+    assert_eq!(initial_hint, second.hint());
+    assert_eq!(
+        first.current_stock_memory().unwrap().stock_slots().count(),
+        0
+    );
+    assert_eq!(
+        second.current_stock_memory().unwrap().stock_slots().count(),
+        0
+    );
+
+    assert_eq!(first.apply(Move::Stock), Ok(()));
+    assert_eq!(second.apply(Move::Stock), Ok(()));
+    assert_ne!(
+        first
+            .game()
+            .piles()
+            .iter()
+            .find(|p| p.pile == PileRef::Waste),
+        second
+            .game()
+            .piles()
+            .iter()
+            .find(|p| p.pile == PileRef::Waste)
+    );
+    assert!(first.undo());
+    assert!(second.undo());
+    assert_eq!(
+        first.current_stock_memory().unwrap().stock_slots().count(),
+        0
+    );
+    assert_eq!(
+        second.current_stock_memory().unwrap().stock_slots().count(),
+        0
+    );
+    assert_eq!(first.hint(), initial_hint);
+    assert_eq!(second.hint(), initial_hint);
+}
+
+#[test]
+fn player_knowledge_is_deterministic_for_the_same_visible_state() {
+    let variant = Variant::Klondike(DrawCount::Three);
+    let mut a = Session::new(variant, 7);
+    let mut b = Session::new(variant, 7);
+    assert_eq!(a.apply(Move::Stock), Ok(()));
+    assert_eq!(b.apply(Move::Stock), Ok(()));
+    assert_eq!(a.hint(), b.hint());
+    let restored = Session::restore(a.record()).unwrap();
+    assert_eq!(restored.hint(), a.hint());
+}
+
+#[test]
+fn player_knowledge_variant_without_model_and_uncovered_option_fall_back_to_rules() {
+    let scorpion = Variant::Scorpion(ScorpionRules::Classic);
+    let mut s = Session::new(scorpion, 0);
+    s.set_hint_knowledge(HintKnowledge::DEFAULT);
+    assert_eq!(s.hint(), s.rule_hint());
+
+    let tripeaks = Variant::TriPeaks;
+    let options = GameOptions {
+        tripeaks_no_wrap: true,
+        ..GameOptions::DEFAULT
+    };
+    let mut tp = Session::with_options(tripeaks, 0, options);
+    tp.set_hint_knowledge(HintKnowledge::DEFAULT);
+    assert_eq!(tp.hint(), tp.rule_hint());
+}
+
+#[test]
+fn vote_ties_and_empty_votes_return_none() {
+    let mv_a = Move::Stock;
+    let mv_b = Move::Transfer {
+        from: PileRef::Waste,
+        to: PileRef::Tableau(0),
+        count: 1,
+    };
+    let mut votes = Vec::new();
+    assert_eq!(plurality_winner(&votes), None);
+
+    tally_vote(&mut votes, mv_a);
+    tally_vote(&mut votes, mv_b);
+    assert_eq!(plurality_winner(&votes), None);
+
+    tally_vote(&mut votes, mv_a);
+    assert_eq!(plurality_winner(&votes), Some(mv_a));
+}
+
+#[test]
+fn rule_hint_under_player_does_not_compute_or_store_a_solver_hint() {
+    let variant = Variant::Klondike(DrawCount::One);
+    let session = Session::new(variant, 3);
+    assert_eq!(session.hint_knowledge(), HintKnowledge::DEFAULT);
+    assert!(session.rule_hint().is_some());
+    assert!(session.answers.hint.get().is_none());
+    assert!(session.answers.rule_hint.get().is_some());
+}
+
+#[test]
+fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
+    let variant = Variant::Klondike(DrawCount::One);
+    let mut session = Session::new(variant, 0);
+    for limit in [1_u8, 3, HintKnowledge::MAX_STOCK_MEMORY] {
+        session.set_hint_knowledge(HintKnowledge::Player {
+            stock_memory: limit,
+        });
+        assert_eq!(
+            session
+                .current_stock_memory()
+                .unwrap()
+                .stock_slots()
+                .count(),
+            0
+        );
+    }
+    session.set_hint_knowledge(HintKnowledge::Player { stock_memory: 3 });
+    let stock_len = session
+        .game()
+        .piles()
+        .iter()
+        .find(|p| p.pile == PileRef::Stock)
+        .unwrap()
+        .cards
+        .len();
+    for _ in 0..stock_len {
+        assert_eq!(session.apply(Move::Stock), Ok(()));
+    }
+    assert_eq!(session.apply(Move::Stock), Ok(()));
+    assert_eq!(
+        session
+            .current_stock_memory()
+            .unwrap()
+            .stock_slots()
+            .count(),
+        3
+    );
+    assert!(session.undo());
+    assert_eq!(
+        session
+            .current_stock_memory()
+            .unwrap()
+            .stock_slots()
+            .count(),
+        0
+    );
+    assert!(session.redo());
+    assert_eq!(
+        session
+            .current_stock_memory()
+            .unwrap()
+            .stock_slots()
+            .count(),
+        3
+    );
+
+    session.set_hint_knowledge(HintKnowledge::Player { stock_memory: 24 });
+    assert_eq!(
+        session
+            .current_stock_memory()
+            .unwrap()
+            .stock_slots()
+            .count(),
+        stock_len
+    );
+    session.set_hint_knowledge(HintKnowledge::Player { stock_memory: 1 });
+    assert_eq!(
+        session
+            .current_stock_memory()
+            .unwrap()
+            .stock_slots()
+            .count(),
+        1
+    );
 }
 
 #[test]
