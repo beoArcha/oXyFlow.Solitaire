@@ -2,8 +2,10 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use oxysol_core::{
-    DrawCount, Move, PyramidRules, SolveBudget, Variant, Verdict, YukonRules, solve,
+    DrawCount, FreeCellRules, GameOptions, Move, PyramidRules, SolveBudget, StockPasses, SuitCount,
+    Variant, Verdict, YukonRules, solve, solve_with,
 };
+use oxysol_tui::Proof;
 
 use super::*;
 use crate::priority::fake_tests::{Answer as FakeAnswer, FakeNative};
@@ -204,4 +206,194 @@ fn a_stopped_worker_answers_unknown_instead_of_hanging_the_search() {
         .collect();
     ids.sort_by_key(|(id, _)| *id);
     assert_eq!(ids, vec![(7, Proof::Unknown), (8, Proof::Unknown)]);
+}
+
+fn spawn_observed() -> (Receiver<WorkEvent>, ThreadSolver) {
+    let (tx, rx) = channel();
+    let solver = ThreadSolver::spawn_inner(Arc::new(SystemPriority), Some(tx))
+        .expect("the solver thread must start");
+    (rx, solver)
+}
+
+fn wait_for_event(
+    rx: &Receiver<WorkEvent>,
+    mut pred: impl FnMut(&WorkEvent) -> bool,
+) -> Vec<WorkEvent> {
+    let started = Instant::now();
+    let mut seen = Vec::new();
+    while started.elapsed() < WAIT {
+        match rx.recv_timeout(Duration::from_millis(50)) {
+            Ok(event) => {
+                let matched = pred(&event);
+                seen.push(event);
+                if matched {
+                    return seen;
+                }
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => thread::yield_now(),
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+        }
+    }
+    panic!("timed out waiting for solver work event; seen={seen:?}");
+}
+
+fn heavy_klondike_near_win(id: u64) -> Query {
+    let variant = Variant::Klondike(DrawCount::One);
+    let options = GameOptions {
+        klondike_passes: StockPasses::Three,
+        ..GameOptions::DEFAULT
+    };
+    let Verdict::Winnable { moves } = solve_with(
+        variant,
+        14,
+        options,
+        SolveBudget::default_for_with(variant, options),
+    ) else {
+        panic!("Klondike limited-passes deal 14 is winnable");
+    };
+    let played: Vec<Move> = moves.iter().copied().take(moves.len() - 1).collect();
+    Query {
+        id,
+        variant,
+        seed: 14,
+        options,
+        played,
+    }
+}
+
+#[test]
+fn cancelling_stops_an_in_flight_search_and_starts_the_next_question_at_once() {
+    let (events, mut solver) = spawn_observed();
+    solver.submit(query(1, Variant::Spider(SuitCount::Four), 44));
+    wait_for_event(&events, |event| {
+        *event == WorkEvent::Started(Lane::Deals, 1)
+    });
+    solver.cancel(Lane::Deals);
+    solver.submit(query(2, Variant::FreeCell(FreeCellRules::Classic), 0));
+    let answers = collect(&mut solver, 1);
+    let after = wait_for_event(&events, |event| {
+        matches!(
+            event,
+            WorkEvent::Finished {
+                lane: Lane::Deals,
+                id: 2,
+                ..
+            }
+        )
+    });
+    assert!(
+        after.contains(&WorkEvent::Finished {
+            lane: Lane::Deals,
+            id: 1,
+            stopped: true,
+        }),
+        "expected deal 1 to stop in flight; events={after:?}"
+    );
+    assert_eq!(answers.len(), 1);
+    assert_eq!(answers[0].id, 2);
+    assert_eq!(answers[0].proof, Proof::Winnable);
+    assert!(!answers[0].stopped);
+}
+
+#[test]
+fn a_heavy_position_search_stops_a_heavy_deals_search_and_re_asks_it_afterwards() {
+    let (events, mut solver) = spawn_observed();
+    let deals_query = query(1, Variant::Pyramid(PyramidRules::Relaxed), 7);
+    let position_query = heavy_klondike_near_win(2);
+    assert!(deals_query.is_heavy());
+    assert!(position_query.is_heavy());
+
+    solver.submit(deals_query.clone());
+    let mut log = wait_for_event(&events, |event| {
+        *event == WorkEvent::Started(Lane::Deals, 1)
+    });
+    solver.submit(position_query);
+
+    let answers = collect(&mut solver, 2);
+    while let Ok(event) = events.try_recv() {
+        log.push(event);
+    }
+    assert_eq!(
+        answers
+            .iter()
+            .map(|a| (a.id, a.stopped))
+            .collect::<Vec<_>>(),
+        vec![(2, false), (1, false)]
+    );
+    assert_eq!(answers[0].proof, Proof::Winnable);
+    assert_eq!(answers[1].proof, oxysol_tui::prove(&deals_query));
+
+    let deals_stopped = log
+        .iter()
+        .position(|e| {
+            *e == WorkEvent::Finished {
+                lane: Lane::Deals,
+                id: 1,
+                stopped: true,
+            }
+        })
+        .expect("heavy deals search should have stopped for heavy position");
+    let pos_started = log
+        .iter()
+        .position(|e| *e == WorkEvent::Started(Lane::Position, 2))
+        .expect("heavy position search should have started");
+    let pos_finished = log
+        .iter()
+        .position(|e| {
+            *e == WorkEvent::Finished {
+                lane: Lane::Position,
+                id: 2,
+                stopped: false,
+            }
+        })
+        .expect("heavy position search should have finished");
+    let deals_restarted = log
+        .iter()
+        .rposition(|e| *e == WorkEvent::Started(Lane::Deals, 1))
+        .expect("heavy deals search should have restarted");
+    assert!(deals_stopped < pos_started, "{log:?}");
+    assert!(pos_finished < deals_restarted, "{log:?}");
+}
+
+#[test]
+fn cancelling_a_stopped_heavy_deals_search_does_not_re_ask_it() {
+    let (events, mut solver) = spawn_observed();
+    solver.submit(query(1, Variant::Spider(SuitCount::Four), 44));
+    wait_for_event(&events, |event| {
+        *event == WorkEvent::Started(Lane::Deals, 1)
+    });
+    solver.submit(heavy_klondike_near_win(2));
+    solver.cancel(Lane::Deals);
+    let pos = collect(&mut solver, 1);
+    assert_eq!(pos.len(), 1);
+    assert_eq!(pos[0].id, 2);
+
+    solver.submit(query(3, Variant::FreeCell(FreeCellRules::Classic), 0));
+    let next = collect(&mut solver, 1);
+    assert_eq!(next.len(), 1);
+    assert_eq!(next[0].id, 3);
+}
+
+#[test]
+fn a_light_position_query_does_not_stop_a_heavy_deals_search() {
+    let (events, mut solver) = spawn_observed();
+    solver.submit(query(1, Variant::Pyramid(PyramidRules::Relaxed), 7));
+    let mut log = wait_for_event(&events, |event| {
+        *event == WorkEvent::Started(Lane::Deals, 1)
+    });
+    solver.submit(near_the_win(2));
+    let answers = collect(&mut solver, 2);
+    while let Ok(event) = events.try_recv() {
+        log.push(event);
+    }
+    assert_eq!(answers.iter().filter(|a| a.id == 2).count(), 1);
+    assert_eq!(answers.iter().filter(|a| a.id == 1).count(), 1);
+    assert!(
+        !log.contains(&WorkEvent::Finished {
+            lane: Lane::Deals,
+            id: 1,
+            stopped: true,
+        }),
+        "light position query should not stop heavy deals search; log={log:?}"
+    );
 }

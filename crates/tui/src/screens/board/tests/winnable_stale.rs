@@ -168,8 +168,8 @@ fn a_deal_proved_unwinnable_settles_a_position_left_unknown_and_says_so() {
     let id = h.solver.borrow().submitted.last().map(|query| query.id);
     if let Some(id) = id {
         h.solver.borrow_mut().deliver(Answer {
-            id,
             proof: Proof::Unknown,
+            ..Answer::unknown(id)
         });
     }
     h.send(Input::Tick);
@@ -196,4 +196,22 @@ fn the_checking_note_stays_while_the_position_is_still_being_checked() {
     h.send(Input::Tick);
     assert_eq!(h.app.board().deal(), DealCheck::Known(Proof::Winnable));
     assert_eq!(status(&h), Some("board.status.winnable_asked"));
+}
+
+#[test]
+fn a_stopped_position_answer_stores_no_proof_and_is_not_shown() {
+    let mut h = game(Proof::Unknown, Proof::Winnable, STANDARD);
+    h.solver.borrow_mut().held = true;
+    ask_after_a_move(&mut h);
+    let id = h.solver.borrow().submitted.last().map(|query| query.id);
+    if let Some(id) = id {
+        h.solver.borrow_mut().deliver(Answer {
+            stopped: true,
+            ..Answer::unknown(id)
+        });
+    }
+    h.send(Input::Tick);
+    assert_eq!(h.app.board().here(), DealCheck::Checking);
+    assert!(h.text().contains("From here: checking..."));
+    assert!(!h.text().contains("From here: ? unknown"));
 }

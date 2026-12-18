@@ -211,6 +211,9 @@ impl App {
     }
 
     fn on_answer(&mut self, answer: Answer) {
+        if answer.stopped {
+            return;
+        }
         if self
             .search
             .as_ref()
@@ -225,7 +228,7 @@ impl App {
             .is_some_and(|asked| asked.owns(answer.id))
         {
             self.on_position_answer(answer.proof);
-        } else if let Some(game) = self.screens.stats.record_answer(answer) {
+        } else if let Some(game) = self.screens.stats.record_answer(&answer) {
             self.store_proof(game, answer.proof);
         }
     }

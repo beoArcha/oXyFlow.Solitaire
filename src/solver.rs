@@ -1,16 +1,17 @@
 //! The worker threads behind [`oxysol_tui::Solver`]: searches run off the UI thread, one at a time
 //! in each of the two lanes (whole deals, and a position in play), in the order they were queued.
-//! Cancelling a lane bumps its generation counter, so its queued jobs and the answer of its job in
-//! flight are dropped without any shared lock, and the other lane is left alone. At most two
-//! searches run at the same time.
+//! Cancelling a lane bumps its generation counter, so queued jobs are skipped and any search in
+//! flight stops within one poll of [`oxysol_core::solver::STOP_POLL_NODES`]. At most one heavy
+//! search (decision T-70) runs at a time; a heavy position query stops a heavy deals search and
+//! lets the deals lane re-ask it afterwards.
 
 use std::io;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread;
 
-use oxysol_tui::{Answer, Lane, Proof, Query, Solver, prove};
+use oxysol_tui::{Answer, Lane, Query, Solver, solve_query};
 use thiserror::Error;
 
 use crate::priority::{Native, SystemPriority, lower_solver_thread};
@@ -30,21 +31,200 @@ struct Job {
     generation: u64,
 }
 
-fn work(jobs: &Receiver<Job>, answers: &Sender<Answer>, generation: &AtomicU64) {
-    while let Ok(job) = jobs.recv() {
-        if job.generation != generation.load(Ordering::Acquire) {
-            continue;
+#[derive(Default)]
+struct HeavyState {
+    active_deals: bool,
+    active_position: bool,
+    position_waiting: bool,
+}
+
+#[derive(Default)]
+struct HeavyGate {
+    state: Mutex<HeavyState>,
+    changed: Condvar,
+    preempt_deals: AtomicBool,
+}
+
+fn lock_gate(mutex: &Mutex<HeavyState>) -> std::sync::MutexGuard<'_, HeavyState> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn wait_gate<'a>(
+    condvar: &Condvar,
+    guard: std::sync::MutexGuard<'a, HeavyState>,
+) -> std::sync::MutexGuard<'a, HeavyState> {
+    condvar.wait(guard).unwrap_or_else(PoisonError::into_inner)
+}
+
+impl HeavyGate {
+    fn wake_all(&self) {
+        let _guard = lock_gate(&self.state);
+        self.changed.notify_all();
+    }
+
+    fn deals_must_stop(&self) -> bool {
+        self.preempt_deals.load(Ordering::Acquire)
+    }
+
+    fn acquire_deals(&self, cancelled: &dyn Fn() -> bool) -> Option<HeavyPermit<'_>> {
+        let mut state = lock_gate(&self.state);
+        while (state.active_position || state.position_waiting || state.active_deals)
+            && !cancelled()
+        {
+            state = wait_gate(&self.changed, state);
         }
-        let proof = prove(&job.query);
-        if job.generation != generation.load(Ordering::Acquire) {
-            continue;
+        if cancelled() {
+            return None;
         }
-        let answer = Answer {
-            id: job.query.id,
-            proof,
+        state.active_deals = true;
+        Some(HeavyPermit {
+            lane: Lane::Deals,
+            gate: self,
+        })
+    }
+
+    fn acquire_position(&self, cancelled: &dyn Fn() -> bool) -> Option<HeavyPermit<'_>> {
+        let mut state = lock_gate(&self.state);
+        if cancelled() {
+            return None;
+        }
+        state.position_waiting = true;
+        self.preempt_deals.store(true, Ordering::Release);
+        while state.active_deals && !cancelled() {
+            state = wait_gate(&self.changed, state);
+        }
+        state.position_waiting = false;
+        if cancelled() {
+            self.preempt_deals
+                .store(state.active_position, Ordering::Release);
+            self.changed.notify_all();
+            return None;
+        }
+        state.active_position = true;
+        Some(HeavyPermit {
+            lane: Lane::Position,
+            gate: self,
+        })
+    }
+
+    fn release(&self, lane: Lane) {
+        let mut state = lock_gate(&self.state);
+        match lane {
+            Lane::Deals => state.active_deals = false,
+            Lane::Position => {
+                state.active_position = false;
+                self.preempt_deals
+                    .store(state.position_waiting, Ordering::Release);
+            }
+        }
+        self.changed.notify_all();
+    }
+}
+
+struct HeavyPermit<'a> {
+    lane: Lane,
+    gate: &'a HeavyGate,
+}
+
+impl Drop for HeavyPermit<'_> {
+    fn drop(&mut self) {
+        self.gate.release(self.lane);
+    }
+}
+
+#[cfg(test)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WorkEvent {
+    Started(Lane, u64),
+    Finished { lane: Lane, id: u64, stopped: bool },
+}
+
+struct WorkerContext {
+    lane: Lane,
+    generation: Arc<AtomicU64>,
+    gate: Arc<HeavyGate>,
+    #[cfg(test)]
+    events: Option<Sender<WorkEvent>>,
+}
+
+impl WorkerContext {
+    fn is_cancelled(&self, generation: u64) -> bool {
+        generation != self.generation.load(Ordering::Acquire)
+    }
+
+    fn must_stop(&self, generation: u64, heavy: bool) -> bool {
+        self.is_cancelled(generation)
+            || (self.lane == Lane::Deals && heavy && self.gate.deals_must_stop())
+    }
+
+    fn acquire_heavy(&self, generation: u64, heavy: bool) -> Option<Option<HeavyPermit<'_>>> {
+        if !heavy {
+            return Some(None);
+        }
+        let cancelled = || self.is_cancelled(generation);
+        let permit = match self.lane {
+            Lane::Deals => self.gate.acquire_deals(&cancelled)?,
+            Lane::Position => self.gate.acquire_position(&cancelled)?,
         };
-        if answers.send(answer).is_err() {
-            return;
+        Some(Some(permit))
+    }
+
+    #[cfg(test)]
+    fn notify(&self, event: WorkEvent) {
+        if let Some(events) = &self.events
+            && let Err(error) = events.send(event)
+        {
+            tracing::debug!(%error, "test observer channel closed");
+        }
+    }
+}
+
+enum JobOutcome {
+    Done(Answer),
+    Cancelled,
+    Retry,
+}
+
+fn run_once(ctx: &WorkerContext, job: &Job) -> JobOutcome {
+    if ctx.is_cancelled(job.generation) {
+        return JobOutcome::Cancelled;
+    }
+    let heavy = job.query.is_heavy();
+    let Some(permit) = ctx.acquire_heavy(job.generation, heavy) else {
+        return JobOutcome::Cancelled;
+    };
+    #[cfg(test)]
+    ctx.notify(WorkEvent::Started(ctx.lane, job.query.id));
+    let answer = solve_query(&job.query, &|| ctx.must_stop(job.generation, heavy));
+    #[cfg(test)]
+    ctx.notify(WorkEvent::Finished {
+        lane: ctx.lane,
+        id: job.query.id,
+        stopped: answer.stopped,
+    });
+    drop(permit);
+    if ctx.is_cancelled(job.generation) {
+        JobOutcome::Cancelled
+    } else if answer.stopped {
+        JobOutcome::Retry
+    } else {
+        JobOutcome::Done(answer)
+    }
+}
+
+fn work(ctx: &WorkerContext, jobs: &Receiver<Job>, answers: &Sender<Answer>) {
+    while let Ok(job) = jobs.recv() {
+        loop {
+            match run_once(ctx, &job) {
+                JobOutcome::Done(answer) => {
+                    if answers.send(answer).is_err() {
+                        return;
+                    }
+                    break;
+                }
+                JobOutcome::Cancelled => break,
+                JobOutcome::Retry => {}
+            }
         }
     }
 }
@@ -54,38 +234,53 @@ struct Worker {
     jobs: Sender<Job>,
     answers: Receiver<Answer>,
     generation: Arc<AtomicU64>,
+    gate: Arc<HeavyGate>,
     orphaned: Vec<Answer>,
 }
 
 impl Worker {
     /// Starts the thread `name`; it lowers its own priority through `native` before it works.
-    fn spawn(name: &str, native: Arc<dyn Native>) -> Result<Self, SolverError> {
+    fn spawn(
+        lane: Lane,
+        name: &str,
+        native: Arc<dyn Native>,
+        gate: Arc<HeavyGate>,
+        #[cfg(test)] events: Option<Sender<WorkEvent>>,
+    ) -> Result<Self, SolverError> {
         let (job_sender, job_receiver) = channel();
         let (answer_sender, answer_receiver) = channel();
         let generation = Arc::new(AtomicU64::new(0));
-        let worker_generation = Arc::clone(&generation);
+        let ctx = WorkerContext {
+            lane,
+            generation: Arc::clone(&generation),
+            gate: Arc::clone(&gate),
+            #[cfg(test)]
+            events,
+        };
         thread::Builder::new()
             .name(name.to_owned())
             .spawn(move || {
                 lower_solver_thread(native.as_ref());
-                work(&job_receiver, &answer_sender, &worker_generation);
+                work(&ctx, &job_receiver, &answer_sender);
             })?;
         Ok(Self {
             jobs: job_sender,
             answers: answer_receiver,
             generation,
+            gate,
             orphaned: Vec::new(),
         })
     }
 
     #[cfg(test)]
-    fn stopped() -> Self {
+    fn stopped(gate: Arc<HeavyGate>) -> Self {
         let (jobs, _) = channel();
         let (_, answers) = channel();
         Self {
             jobs,
             answers,
             generation: Arc::new(AtomicU64::new(0)),
+            gate,
             orphaned: Vec::new(),
         }
     }
@@ -95,15 +290,13 @@ impl Worker {
         let id = query.id;
         if self.jobs.send(Job { query, generation }).is_err() {
             tracing::warn!("a solver thread has stopped; answering unknown");
-            self.orphaned.push(Answer {
-                id,
-                proof: Proof::Unknown,
-            });
+            self.orphaned.push(Answer::unknown(id));
         }
     }
 
     fn cancel(&mut self) {
         self.generation.fetch_add(1, Ordering::AcqRel);
+        self.gate.wake_all();
         self.orphaned.clear();
         while self.answers.try_recv().is_ok() {}
     }
@@ -117,9 +310,17 @@ impl Worker {
     }
 }
 
-/// A [`Solver`] that runs [`prove`], the engine with the default budget of each game, on a thread
-/// per lane. When a thread is gone, its queries are answered [`Proof::Unknown`] so that no search
-/// waits for ever.
+impl Drop for Worker {
+    fn drop(&mut self) {
+        self.generation.fetch_add(1, Ordering::AcqRel);
+        self.gate.wake_all();
+    }
+}
+
+/// A [`Solver`] that runs [`solve_query`], the engine with the default budget of each game, on a
+/// thread per lane while allowing at most one heavy search at a time. When a thread is gone, its
+/// queries are answered [`Proof::Unknown`](oxysol_tui::Proof::Unknown) so that no search waits for
+/// ever.
 pub struct ThreadSolver {
     deals: Worker,
     position: Worker,
@@ -133,17 +334,44 @@ impl ThreadSolver {
 
     /// Starts the worker threads; each lowers its own priority through `native` before it works.
     pub fn spawn_with(native: Arc<dyn Native>) -> Result<Self, SolverError> {
+        Self::spawn_inner(
+            native,
+            #[cfg(test)]
+            None,
+        )
+    }
+
+    fn spawn_inner(
+        native: Arc<dyn Native>,
+        #[cfg(test)] events: Option<Sender<WorkEvent>>,
+    ) -> Result<Self, SolverError> {
+        let gate = Arc::new(HeavyGate::default());
         Ok(Self {
-            deals: Worker::spawn(DEALS_THREAD, Arc::clone(&native))?,
-            position: Worker::spawn(POSITION_THREAD, native)?,
+            deals: Worker::spawn(
+                Lane::Deals,
+                DEALS_THREAD,
+                Arc::clone(&native),
+                Arc::clone(&gate),
+                #[cfg(test)]
+                events.clone(),
+            )?,
+            position: Worker::spawn(
+                Lane::Position,
+                POSITION_THREAD,
+                native,
+                gate,
+                #[cfg(test)]
+                events,
+            )?,
         })
     }
 
     #[cfg(test)]
     fn without_worker() -> Self {
+        let gate = Arc::new(HeavyGate::default());
         Self {
-            deals: Worker::stopped(),
-            position: Worker::stopped(),
+            deals: Worker::stopped(Arc::clone(&gate)),
+            position: Worker::stopped(gate),
         }
     }
 

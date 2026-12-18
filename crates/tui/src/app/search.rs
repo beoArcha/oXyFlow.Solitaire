@@ -127,6 +127,9 @@ impl Search {
 
     /// Counts an answer of the batch in progress.
     pub fn record(&mut self, answer: Answer) -> Step {
+        if answer.stopped {
+            return Step::Searching;
+        }
         let Some(seed) = self.seed_of(answer.id) else {
             return Step::Searching;
         };
@@ -183,7 +186,10 @@ mod tests {
     }
 
     fn answer(id: u64, proof: Proof) -> Answer {
-        Answer { id, proof }
+        Answer {
+            proof,
+            ..Answer::unknown(id)
+        }
     }
 
     #[test]
@@ -241,5 +247,18 @@ mod tests {
         assert_eq!(progress.focus, 2);
         progress.step_focus(true);
         assert_eq!(progress.focus, 0);
+    }
+
+    #[test]
+    fn a_stopped_answer_does_not_count_or_become_a_candidate() {
+        let mut search = search(3);
+        let stopped = Answer {
+            stopped: true,
+            ..Answer::unknown(10)
+        };
+        assert_eq!(search.record(stopped), Step::Searching);
+        assert_eq!(search.progress(0).tried, 0);
+        assert_eq!(search.candidate(), None);
+        assert!(!search.progress(0).capped);
     }
 }

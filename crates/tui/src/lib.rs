@@ -58,7 +58,7 @@ pub use ratatui::crossterm;
 pub use settings::Settings;
 #[cfg(feature = "dev")]
 pub use solver::SyncSolver;
-pub use solver::{Answer, DealCheck, Lane, NullSolver, Proof, Query, Solver, prove};
+pub use solver::{Answer, DealCheck, Lane, NullSolver, Proof, Query, Solver, prove, solve_query};
 pub use storage::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
 };
