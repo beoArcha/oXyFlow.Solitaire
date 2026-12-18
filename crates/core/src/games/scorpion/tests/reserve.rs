@@ -121,15 +121,18 @@ fn undo_of_a_reserve_card_that_completed_a_run_puts_it_back_in_its_place() {
 #[test]
 fn the_hint_plays_a_reserve_card_that_fits_or_completes_a_run() {
     assert_eq!(
-        almost_complete_run().hint(),
+        almost_complete_run().hint(HintKnowledge::DEFAULT),
         Some(transfer(cell(1), tab(0), 1))
     );
     let mut fits = with_reserve("3H", "6S");
     fits.columns[0] = column("", "2C 7S");
-    assert_eq!(fits.hint(), Some(transfer(cell(1), tab(0), 1)));
+    assert_eq!(
+        fits.hint(HintKnowledge::DEFAULT),
+        Some(transfer(cell(1), tab(0), 1))
+    );
     let mut king = with_reserve("3H", "KS");
     king.columns[0] = column("", "2C 7D");
-    let played = king.hint();
+    let played = king.hint(HintKnowledge::DEFAULT);
     assert!(
         matches!(played, Some(Move::Transfer { from, count: 1, .. }) if from == cell(1)),
         "{played:?}"

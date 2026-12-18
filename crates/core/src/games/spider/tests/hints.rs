@@ -3,7 +3,7 @@ use super::*;
 const TEN_CARDS: &str = "AS 2S 3S 4S 5S 6S 7S 8S 9S 10S";
 
 fn assert_hint(game: &Spider, expected: Option<Move>) {
-    assert_eq!(game.hint(), expected);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), expected);
     if let Some(mv) = expected {
         assert!(game.legal_moves().contains(&mv), "{mv:?} is not legal");
     }

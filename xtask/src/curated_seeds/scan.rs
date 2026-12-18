@@ -5,7 +5,7 @@ use std::hash::{Hash, Hasher};
 
 use oxysol_core::curated::PER_LEVEL;
 use oxysol_core::solver::{SolveBudget, Verdict, solve_report};
-use oxysol_core::{Move, PileSnapshot, Variant, deal};
+use oxysol_core::{HintKnowledge, Move, PileSnapshot, Variant, deal};
 
 use super::CuratedSeedsError;
 use super::score::{Candidate, LEVELS, Scored, name, pick, score_pool};
@@ -102,7 +102,7 @@ fn hint_wins(variant: Variant, seed: u64) -> Result<bool, CuratedSeedsError> {
         if steps >= HINT_STEP_CAP {
             return Ok(false);
         }
-        let Some(mv) = game.hint() else {
+        let Some(mv) = game.hint(HintKnowledge::DEFAULT) else {
             return Ok(false);
         };
         game.apply(mv).map_err(|_| CuratedSeedsError::IllegalHint {

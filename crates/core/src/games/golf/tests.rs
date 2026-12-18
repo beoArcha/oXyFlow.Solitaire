@@ -7,7 +7,7 @@ mod rules;
 
 use super::{COLUMNS, Golf};
 use crate::card::Card;
-use crate::game::Game;
+use crate::game::{Game, HintKnowledge};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::{card, cards};

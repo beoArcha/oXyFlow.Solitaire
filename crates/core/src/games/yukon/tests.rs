@@ -11,7 +11,7 @@ mod russian;
 
 use super::{Column, Yukon};
 use crate::card::Card;
-use crate::game::{Game, YukonRules};
+use crate::game::{Game, HintKnowledge, YukonRules};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;

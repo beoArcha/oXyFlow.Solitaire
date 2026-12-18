@@ -10,6 +10,7 @@ mod options;
 mod rules;
 mod variant_spec;
 
+pub use crate::games::progress::HintKnowledge;
 pub use catalog::Catalog;
 pub use names::{
     DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules, SuitCount,
@@ -46,14 +47,14 @@ pub trait Game {
     /// Exactly the moves that [`Game::apply`] accepts.
     fn legal_moves(&self) -> Vec<Move>;
 
-    /// The moves this game is willing to suggest, best first and without duplicates (T-85). Each
-    /// game ranks them by its own rules, and a move the rules refuse on purpose is left out; not
-    /// every move of [`Game::legal_moves`] is a candidate.
-    fn hint_candidates(&self) -> Vec<Move>;
+    /// The moves this game is willing to suggest under `knowledge`, best first and without
+    /// duplicates (T-85). Each game ranks them by its own rules, and a move the rules refuse on
+    /// purpose is left out; not every move of [`Game::legal_moves`] is a candidate.
+    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move>;
 
-    /// The best hint: the first of [`Game::hint_candidates`].
-    fn hint(&self) -> Option<Move> {
-        self.hint_candidates().into_iter().next()
+    /// The best hint under `knowledge`: the first of [`Game::hint_candidates`].
+    fn hint(&self, knowledge: HintKnowledge) -> Option<Move> {
+        self.hint_candidates(knowledge).into_iter().next()
     }
 
     /// An independent copy of this game, so a caller can apply a move and look at the result

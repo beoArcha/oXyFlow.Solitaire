@@ -45,12 +45,12 @@ fn with_the_option_queen_on_king_and_two_on_ace_still_play() {
 #[test]
 fn with_the_option_the_hint_never_offers_the_wrap() {
     let game = no_wrap("AS", "KH");
-    assert_ne!(game.hint(), Some(play(3, 0)));
+    assert_ne!(game.hint(HintKnowledge::DEFAULT), Some(play(3, 0)));
 
     let mut game = no_wrap("AS", "KH");
     put(&mut game, 3, 1, "2C", true);
     game.stock = cards("9C");
-    assert_eq!(game.hint(), Some(play(3, 1)));
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), Some(play(3, 1)));
 }
 
 #[test]

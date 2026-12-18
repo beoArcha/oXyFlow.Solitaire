@@ -50,11 +50,14 @@ fn bakers_game_empty_column_accepts_any_card_or_same_suit_run() {
 fn bakers_game_hint_keeps_cards_on_a_same_suit_link_and_moves_unlinked_cards() {
     let mut linked = table_with(FreeCellRules::BakersGame, FreeCellCells::Four);
     linked.columns[0] = cards("KS QS");
-    assert_eq!(linked.hint(), None);
+    assert_eq!(linked.hint(HintKnowledge::DEFAULT), None);
 
     let mut unlinked = table_with(FreeCellRules::BakersGame, FreeCellCells::Four);
     unlinked.columns[0] = cards("KS QH");
-    assert_eq!(unlinked.hint(), Some(transfer(tab(0), tab(1), 1)));
+    assert_eq!(
+        unlinked.hint(HintKnowledge::DEFAULT),
+        Some(transfer(tab(0), tab(1), 1))
+    );
 }
 
 #[test]

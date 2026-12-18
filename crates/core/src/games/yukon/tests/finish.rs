@@ -51,7 +51,7 @@ fn hinted_play_survives_undo_and_a_restore_from_the_record() {
     use crate::game::Variant;
     use crate::session::Session;
     let mut session = Session::new(Variant::Yukon(YukonRules::Classic), 5);
-    while let Some(hint) = session.game().hint() {
+    while let Some(hint) = session.game().hint(HintKnowledge::DEFAULT) {
         assert_eq!(session.apply(hint), Ok(()));
     }
     assert!(session.moves_made() > 0);

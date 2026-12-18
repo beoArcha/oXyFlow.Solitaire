@@ -57,7 +57,7 @@ fn the_hint_of_a_fresh_deal_is_a_legal_move() {
     for seed in 0..20 {
         let game = Yukon::deal(YukonRules::Classic, seed);
         let moves = game.legal_moves();
-        if let Some(hint) = game.hint() {
+        if let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
             assert!(moves.contains(&hint), "seed {seed}: {hint:?}");
         }
     }

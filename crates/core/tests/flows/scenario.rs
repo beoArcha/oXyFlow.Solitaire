@@ -2,7 +2,7 @@
 //! truncates the redo tail, `restart`, and the save format round trip.
 
 use crate::common::SEED;
-use oxysol_core::{Move, PileSnapshot, Session, SessionRecord, Variant};
+use oxysol_core::{HintKnowledge, Move, PileSnapshot, Session, SessionRecord, Variant};
 
 const STEPS: usize = 10;
 const UNDONE: usize = 3;
@@ -12,7 +12,8 @@ type Positions = Vec<Vec<PileSnapshot>>;
 
 fn next_move(session: &Session) -> Option<Move> {
     let game = session.game();
-    game.hint().or_else(|| game.legal_moves().first().copied())
+    game.hint(HintKnowledge::DEFAULT)
+        .or_else(|| game.legal_moves().first().copied())
 }
 
 fn play(session: &mut Session, variant: Variant) -> Positions {

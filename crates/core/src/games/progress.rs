@@ -79,22 +79,26 @@ pub(crate) enum HintProfile {
 
 /// What a hint may know about the cards the player cannot see.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum HintKnowledge {
+pub enum HintKnowledge {
     /// Every card, face-down cards and the stock order included.
-    #[allow(
-        dead_code,
-        reason = "the in-play option of the knowledge card; the hint uses Player until then"
-    )]
     Full,
     /// Only what the player can see: the look ahead never goes past a move that turns a card
-    /// over or draws from the stock. `stock_memory` is how many seen stock cards the player
-    /// remembers; the rule-based hints do not use it yet.
+    /// over or draws from the stock. `stock_memory` is how many stock cards already seen the
+    /// player remembers; the rule-based hints of today do not use it, the solver hints of a
+    /// later card will.
     Player { stock_memory: u8 },
 }
 
-/// The knowledge of a hint in play until it becomes a setting: the player's, remembering three
-/// stock cards.
-pub(crate) const PLAY_KNOWLEDGE: HintKnowledge = HintKnowledge::Player { stock_memory: 3 };
+impl HintKnowledge {
+    /// The knowledge of a hint in play: the player's, remembering three stock cards.
+    pub const DEFAULT: HintKnowledge = HintKnowledge::Player { stock_memory: 3 };
+}
+
+impl Default for HintKnowledge {
+    fn default() -> Self {
+        Self::DEFAULT
+    }
+}
 
 /// The hint candidates of `game` under `profile` and `knowledge`, best first and without
 /// duplicates; `rules` is the game's own ranked list (T-85).

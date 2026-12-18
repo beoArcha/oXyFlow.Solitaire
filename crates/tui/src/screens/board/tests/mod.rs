@@ -48,7 +48,7 @@ mod winnable_stale;
 mod yukon_hints;
 mod zoom;
 
-use oxysol_core::{Move, PileRef, Session, Variant};
+use oxysol_core::{HintKnowledge, Move, PileRef, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::BoardScreen;
@@ -107,7 +107,7 @@ pub(super) fn resumed(variant: Variant, seed: u64, moves: &[Move]) -> Harness {
 pub(super) fn hint_moves(variant: Variant, seed: u64) -> Vec<Move> {
     let mut session = Session::new(variant, seed);
     let mut moves = Vec::new();
-    while let Some(mv) = session.game().hint() {
+    while let Some(mv) = session.game().hint(HintKnowledge::DEFAULT) {
         if session.apply(mv).is_err() {
             break;
         }

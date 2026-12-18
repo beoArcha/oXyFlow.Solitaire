@@ -149,7 +149,7 @@ fn the_game_is_won_with_eight_complete_runs() {
         *foundation = cards(SPADES_RUN);
     }
     assert!(game.is_won());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
 }
 
 #[test]
@@ -172,7 +172,7 @@ fn a_won_game_accepts_no_moves() {
         *foundation = cards(SPADES_RUN);
     }
     assert!(game.legal_moves().is_empty());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     assert_rejected(&game, Move::Stock, Unsupported);
     assert_rejected(&game, transfer(tab(0), tab(1), 1), Unsupported);
 }

@@ -12,7 +12,7 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, ScorpionRules, StockStatus};
+use crate::game::{Game, HintKnowledge, ScorpionRules, StockStatus};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
@@ -89,13 +89,11 @@ impl Game for Scorpion {
         self.enumerate_moves()
     }
 
-    fn hint_candidates(&self) -> Vec<Move> {
+    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move> {
         if self.is_won() {
             return Vec::new();
         }
-        progress::candidates(self, HINT_PROFILE, progress::PLAY_KNOWLEDGE, || {
-            self.suggestions()
-        })
+        progress::candidates(self, HINT_PROFILE, knowledge, || self.suggestions())
     }
 
     fn fork(&self) -> Box<dyn Game> {

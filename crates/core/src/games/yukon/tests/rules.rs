@@ -147,7 +147,7 @@ fn a_won_game_is_closed() {
     }
     assert!(game.is_won());
     assert!(game.legal_moves().is_empty());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     assert_eq!(game.forced_finish(), None);
     assert_eq!(
         game.apply(transfer(found(0), tab(0), 1)),

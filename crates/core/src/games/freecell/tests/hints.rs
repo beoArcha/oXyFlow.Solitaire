@@ -1,7 +1,7 @@
 use super::*;
 
 fn assert_hint(game: &FreeCell, expected: Option<Move>) {
-    assert_eq!(game.hint(), expected);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), expected);
     if let Some(mv) = expected {
         assert!(game.legal_moves().contains(&mv), "{mv:?} is not legal");
     }
@@ -64,7 +64,9 @@ fn following_the_hints_never_moves_a_card_back_and_forth() {
     game.columns[0] = cards("9C 8H");
     game.columns[1] = cards("9S");
     for _ in 0..4 {
-        let Some(mv) = game.hint() else { break };
+        let Some(mv) = game.hint(HintKnowledge::DEFAULT) else {
+            break;
+        };
         assert_eq!(game.apply(mv), Ok(()));
     }
     assert_eq!(game.columns[0], cards("9C 8H"));
