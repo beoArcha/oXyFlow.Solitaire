@@ -13,6 +13,17 @@ use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::{self, SolveBudget, Verdict};
 use std::cell::OnceCell;
 
+/// What a hint says for the current position.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HintAnswer {
+    /// A move to show that does not return to a position this game has already had.
+    Move(Move),
+    /// A complete search under the player's knowledge proved that no win is possible from here.
+    NoWinPossible,
+    /// No usable move was found, and the position was not proven unwinnable.
+    NoMove,
+}
+
 /// Node budget of a hint search with full knowledge or nothing unknown. Release timings on
 /// mid-game positions (seeds 0..50, after 10 and 30 rule-hint moves) gave p90 at or under 150 ms
 /// for every variant and a worst case under 500 ms at this budget.
@@ -29,6 +40,22 @@ impl Session {
     /// answer is worked out at the first question and kept until the position changes.
     pub fn hint(&self) -> Option<Move> {
         *self.answers.hint.get_or_init(|| self.find_hint())
+    }
+
+    /// What the hint says for the current position.
+    ///
+    /// Relates to [`Session::hint`] as follows: when `hint()` yields `Some(mv)`, this returns
+    /// [`HintAnswer::Move`]`(mv)`; when `hint()` yields `None` (no candidate brings anything new),
+    /// this checks whether no win is possible from here under the player's knowledge and returns
+    /// [`HintAnswer::NoWinPossible`] only after a complete search proves it, otherwise
+    /// [`HintAnswer::NoMove`]. Until the closed-circle search is added in P8-30, it never returns
+    /// [`HintAnswer::NoWinPossible`]. Pure: worked out at the first question and kept until the
+    /// position or hint knowledge changes.
+    pub fn hint_answer(&self) -> HintAnswer {
+        *self
+            .answers
+            .hint_answer
+            .get_or_init(|| self.find_hint_answer())
     }
 
     /// The hint from the game's ranked candidates only, never asking the solver: cheap enough for
@@ -48,6 +75,7 @@ impl Session {
                 self.rebuild_stock_memories(new_limit);
             }
             self.answers.hint = OnceCell::new();
+            self.answers.hint_answer = OnceCell::new();
             self.answers.rule_hint = OnceCell::new();
         }
     }
@@ -62,6 +90,20 @@ impl Session {
             return self.rule_hint();
         }
         self.solver_hint().or_else(|| self.rule_hint())
+    }
+
+    fn find_hint_answer(&self) -> HintAnswer {
+        if let Some(mv) = self.hint() {
+            return HintAnswer::Move(mv);
+        }
+        if self.no_win_possible() {
+            return HintAnswer::NoWinPossible;
+        }
+        HintAnswer::NoMove
+    }
+
+    fn no_win_possible(&self) -> bool {
+        false
     }
 
     fn find_rule_hint(&self) -> Option<Move> {

@@ -26,7 +26,7 @@ pub use game::{
 pub use moves::{Move, MoveError};
 pub use pile::{PileRef, PileSnapshot, TableCard};
 pub use rng::SplitMix64;
-pub use session::{RestoreError, Session, SessionRecord};
+pub use session::{HintAnswer, RestoreError, Session, SessionRecord};
 pub use solver::{
     Report, SolveBudget, SolverRecipe, Verdict, solve, solve_from, solve_from_with,
     solve_stoppable, solve_stoppable_with, solve_with,

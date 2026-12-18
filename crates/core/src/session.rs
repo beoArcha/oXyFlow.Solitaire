@@ -12,6 +12,7 @@ mod sample;
 mod stock_memory;
 mod vote;
 
+pub use hint::HintAnswer;
 use position::position_key;
 use record::replay;
 pub use record::{RestoreError, SessionRecord};
@@ -44,6 +45,7 @@ pub struct Session {
 struct Answers {
     legal_moves: OnceCell<Vec<Move>>,
     hint: OnceCell<Option<Move>>,
+    hint_answer: OnceCell<HintAnswer>,
     rule_hint: OnceCell<Option<Move>>,
 }
 

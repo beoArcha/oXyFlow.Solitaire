@@ -433,6 +433,7 @@ The session implements history by replaying the move log from the seed (decision
 
 ```rust
 pub struct SessionRecord { pub variant: Variant, pub seed: u64, pub options: GameOptions, pub moves: Vec<Move>, pub cursor: usize }  // options: serde default, omitted when default
+pub enum HintAnswer { Move(Move), NoWinPossible, NoMove }  // what a hint says now (P8-30)
 pub enum RestoreError {
     CursorBeyondMoves { cursor: usize, len: usize },
     MoveRejected { index: usize, source: MoveError },        // replay of the log failed at `index`
@@ -452,6 +453,7 @@ impl Session {
     pub fn game(&self) -> &dyn Game;
     pub fn legal_moves(&self) -> &[Move];                         // worked out once per position, then kept
     pub fn hint(&self) -> Option<Move>;                           // the hint under the session's knowledge (T-102); pure
+    pub fn hint_answer(&self) -> HintAnswer;                      // wraps hint() and adds NoWinPossible once proven (P8-30); pure
     pub fn rule_hint(&self) -> Option<Move>;                      // the rule candidates only, never the solver; for every redraw
     pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge);  // drops the kept hints only when the value changes
     pub fn hint_knowledge(&self) -> HintKnowledge;
@@ -500,12 +502,28 @@ triples. It is kept per position beside the keys, so undo, redo, restart and res
 of that point and never a card from an undone draw. The in-play "from here" answer (O-115) always
 uses full knowledge; the knowledge applies only to hints.
 
-The answers of a position — `legal_moves`, `rule_hint` and `hint` — are worked out at the first question
+The answers of a position — `legal_moves`, `rule_hint`, `hint` and `hint_answer` — are worked out at the first question
 and kept in `OnceCell`s beside the game, not in the record (T-85). Every change that moves the position
 (`apply`, `undo`, `redo`, `restart`) drops them in one place after it succeeds, so a refused move keeps
-them and a redraw of an unchanged position asks the game nothing; the TUI calls `Session::legal_moves`
-and `Session::rule_hint` for what the board shows on every redraw, and `Session::hint` only when the
-player asks for a hint, so the solver never runs per frame (T-85, T-102).
+them and a redraw of an unchanged position asks the game nothing; `set_hint_knowledge` drops `rule_hint`,
+`hint` and `hint_answer` only when the value changes. The TUI calls `Session::legal_moves`
+and `Session::rule_hint` for what the board shows on every redraw, and `Session::hint` (or
+`Session::hint_answer`) only when the player asks for a hint, so the solver never runs per frame (T-85, T-102).
+
+`Session::hint_answer` returns a `HintAnswer` (contract added in P8-30):
+
+- `HintAnswer::Move(mv)` when `Session::hint()` returns `Some(mv)`.
+- `HintAnswer::NoWinPossible` only when `Session::hint()` returns `None` (no candidate brings anything
+  new), the game is not won, and a complete search of all legal moves from the current position under
+  the player's knowledge proves that every path stays inside a closed circle without revealing an
+  unknown card, drawing an unknown stock card, or reaching a win (a stock that has been turned through
+  once is known). When a position limit is reached first, nothing is claimed. *(The search itself is
+  coming with P8-30; until then this variant is never returned.)*
+- `HintAnswer::NoMove` when no usable move was found and no impossibility was proven (including a won
+  game, a search that hit its position limit, or before the P8-30 search is added).
+
+`hint_answer` reuses the cached `Session::hint()` result when computing its own `OnceCell`, so
+calling both on the same position asks the game and the solver at most once.
 
 Serialized types (`SessionRecord`, `Move`, `PileRef`, `Variant`) have stable serde names.
 
