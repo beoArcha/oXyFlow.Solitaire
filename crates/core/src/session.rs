@@ -6,6 +6,7 @@ use crate::moves::{Move, MoveError};
 use std::cell::OnceCell;
 
 mod hint;
+mod no_win;
 mod position;
 mod record;
 mod sample;
@@ -300,6 +301,8 @@ impl Session {
 mod cache_tests;
 #[cfg(test)]
 mod hint_tests;
+#[cfg(test)]
+mod no_win_tests;
 #[cfg(test)]
 mod stock_memory_tests;
 #[cfg(test)]
