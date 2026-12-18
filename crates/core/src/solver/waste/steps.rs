@@ -82,3 +82,17 @@ pub(in crate::solver) fn play_step<P>(
         }
     }
 }
+
+#[cfg(test)]
+pub(in crate::solver) fn engine_move<P: Clone>(
+    pos: &P,
+    step: Step,
+    from: fn(u8) -> PileRef,
+    on_draw: fn(&mut P),
+    on_play: fn(&mut P, usize),
+) -> Option<Move> {
+    let mut moves = Vec::new();
+    let mut next = pos.clone();
+    play_step(&mut next, step, from, on_draw, on_play, &mut moves);
+    moves.pop()
+}

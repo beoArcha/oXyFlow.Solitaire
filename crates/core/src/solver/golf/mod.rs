@@ -4,19 +4,19 @@
 
 #[cfg(test)]
 mod exhaustive_tests;
+mod model;
 mod position;
 #[cfg(test)]
 mod tests;
 
 pub(in crate::solver) use crate::solver::waste::Step;
+pub(crate) use model::recipe;
 pub(in crate::solver) use position::Position;
 
 use crate::game::GameOptions;
 use crate::games::golf::COLUMNS;
-use crate::pile::PileRef;
-use crate::solver::recipe::{FromStart, Start};
 use crate::solver::search::StepBuf;
-use crate::solver::waste::{collect_direct, order_steps, waste_model};
+use crate::solver::waste::{collect_direct, order_steps};
 
 /// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
 /// `u32` score so order matches `Option<(usize, usize)>`.
@@ -69,12 +69,6 @@ impl Position {
     }
 }
 
-impl FromStart for Position {
-    fn from_start(start: &Start<'_>) -> Option<Self> {
-        Self::from_piles_with(start.piles, start.options)
-    }
-}
-
 fn covers(options: GameOptions) -> bool {
     GameOptions {
         golf_wrap: false,
@@ -83,8 +77,6 @@ fn covers(options: GameOptions) -> bool {
     }
     .is_default()
 }
-
-waste_model!(u32, COLUMNS, PileRef::Tableau);
 
 #[cfg(test)]
 mod step_tests {
