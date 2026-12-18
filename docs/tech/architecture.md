@@ -1124,7 +1124,7 @@ pub struct NullClipboard;                                // every copy fails wit
   worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
   answers, running `oxysol_tui::solve_query`, which calls `oxysol_core::solve_stoppable_with` with
   `SolveBudget::default_for_with(variant, options)`, both lowered below the UI thread; at most two searches run at the same time,
-  one per lane, and at most one heavy search (`Query::is_heavy` / `is_heavy_search`, T-70) runs at a time, so when `Lane::Position`
+  one per lane, and at most one heavy search (`Query::is_heavy` → `oxysol_core::is_heavy_search` / `SolverRecipe::is_heavy`, against `HEAVY_THRESHOLD_BYTES`, T-70) runs at a time, so when `Lane::Position`
   needs a heavy search while `Lane::Deals` runs one, the deals search is stopped and re-asked after the position answer, keeping
   both lanes together within 32 MiB of solver heap. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and

@@ -19,7 +19,7 @@ pub(in crate::solver) use position::Slot;
 
 use crate::game::{PyramidRules, Variant};
 use crate::moves::Move;
-use crate::solver::recipe::{FromStart, SolverRecipe, Start};
+use crate::solver::recipe::{FromStart, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{
     BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
@@ -106,7 +106,9 @@ impl FromStart for Position {
 /// Classic, both with default node budget `budget`.
 pub(crate) const fn recipe(rules: PyramidRules, budget: u64) -> SolverRecipe {
     match rules {
-        PyramidRules::Relaxed => SolverRecipe::best_first_table::<Position>(budget),
+        PyramidRules::Relaxed => {
+            SolverRecipe::best_first_table::<Position>(budget).with_heavy(always_heavy)
+        }
         PyramidRules::Classic => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
     }
 }

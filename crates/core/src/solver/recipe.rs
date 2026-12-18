@@ -33,9 +33,14 @@ pub(in crate::solver) trait PrunedPlan {
     fn run(root: &Self::Model, prefix: &[Move], budget: u64, hooks: Hooks<'_>) -> PrunedSearched;
 }
 
+/// Heap threshold (10 MiB) above which a solver search is classified as heavy under decision T-70,
+/// so at most one heavy search runs at a time.
+pub const HEAVY_THRESHOLD_BYTES: usize = 10 * 1024 * 1024;
+
 type SearchFn = fn(&Start<'_>, u64, Hooks<'_>) -> Searched;
 type CoversFn = fn(GameOptions) -> bool;
 type BudgetFn = fn(u64, GameOptions) -> u64;
+type HeavyFn = fn(GameOptions) -> bool;
 
 fn default_only(variant_options: GameOptions) -> bool {
     variant_options.is_default()
@@ -45,13 +50,23 @@ fn flat_budget(budget: u64, _: GameOptions) -> u64 {
     budget
 }
 
+fn never_heavy(_: GameOptions) -> bool {
+    false
+}
+
+/// Heavy predicate for recipes that can exceed [`HEAVY_THRESHOLD_BYTES`] regardless of options.
+pub(in crate::solver) fn always_heavy(_: GameOptions) -> bool {
+    true
+}
+
 /// Search configuration carried by a variant: its default node budget, which options it covers,
-/// and the monomorphized search entry point.
+/// whether searches are heavy (decision T-70), and the monomorphized search entry point.
 #[derive(Clone, Copy)]
 pub struct SolverRecipe {
     budget: u64,
     budget_for: BudgetFn,
     covers: CoversFn,
+    heavy: HeavyFn,
     search: SearchFn,
 }
 
@@ -132,6 +147,7 @@ impl SolverRecipe {
             budget,
             budget_for: flat_budget,
             covers: default_only,
+            heavy: never_heavy,
             search,
         }
     }
@@ -147,6 +163,7 @@ impl SolverRecipe {
             budget,
             budget_for: flat_budget,
             covers: default_only,
+            heavy: never_heavy,
             search: run_best_first_table::<M>,
         }
     }
@@ -160,6 +177,7 @@ impl SolverRecipe {
             budget,
             budget_for: flat_budget,
             covers: default_only,
+            heavy: never_heavy,
             search: run_probe_then_best_first::<M, PROBE>,
         }
     }
@@ -171,6 +189,7 @@ impl SolverRecipe {
             budget,
             budget_for: flat_budget,
             covers: default_only,
+            heavy: never_heavy,
             search: run_pruned_plan::<P>,
         }
     }
@@ -184,6 +203,13 @@ impl SolverRecipe {
     /// Sets the coverage predicate evaluated on options already narrowed to the variant.
     pub(in crate::solver) const fn with_covers(mut self, covers: CoversFn) -> Self {
         self.covers = covers;
+        self
+    }
+
+    /// Sets whether searches can exceed [`HEAVY_THRESHOLD_BYTES`] for options already narrowed to
+    /// the variant (decision T-70).
+    pub(in crate::solver) const fn with_heavy(mut self, heavy: HeavyFn) -> Self {
+        self.heavy = heavy;
         self
     }
 
@@ -202,6 +228,13 @@ impl SolverRecipe {
     /// [`GameOptions::for_variant`]).
     pub fn covers(&self, variant_options: GameOptions) -> bool {
         (self.covers)(variant_options)
+    }
+
+    /// Whether searching under `variant_options` (already narrowed with
+    /// [`GameOptions::for_variant`]) can exceed [`HEAVY_THRESHOLD_BYTES`] of solver heap
+    /// (decision T-70).
+    pub fn is_heavy(&self, variant_options: GameOptions) -> bool {
+        (self.heavy)(variant_options)
     }
 
     /// Runs the bound model and strategy from `start` within `budget` nodes, returning
