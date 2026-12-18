@@ -261,15 +261,12 @@ mod tests {
     }
 
     #[test]
-    fn prove_answers_unknown_for_uncovered_options() {
+    fn prove_answers_unknown_for_a_variant_without_a_model() {
         let uncovered = Query::deal_with(
             2,
-            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            Variant::Scorpion(oxysol_core::ScorpionRules::Classic),
             0,
-            GameOptions {
-                freecell_cells: oxysol_core::FreeCellCells::Two,
-                ..GameOptions::DEFAULT
-            },
+            GameOptions::DEFAULT,
         );
         assert_eq!(prove(&uncovered), Proof::Unknown);
     }
@@ -290,26 +287,10 @@ mod tests {
     }
 
     #[test]
-    fn solver_covers_stays_off_for_one_to_three_freecell_cells() {
+    fn solver_covers_accepts_every_freecell_cell_count() {
         for rules in [
             oxysol_core::FreeCellRules::Classic,
             oxysol_core::FreeCellRules::BakersGame,
-        ] {
-            let variant = Variant::FreeCell(rules);
-            assert!(solver_covers(variant, GameOptions::DEFAULT));
-            for cells in [
-                oxysol_core::FreeCellCells::One,
-                oxysol_core::FreeCellCells::Two,
-                oxysol_core::FreeCellCells::Three,
-            ] {
-                let options = GameOptions {
-                    freecell_cells: cells,
-                    ..GameOptions::DEFAULT
-                };
-                assert!(!solver_covers(variant, options), "{rules:?} {cells:?}");
-            }
-        }
-        for rules in [
             oxysol_core::FreeCellRules::EightOff,
             oxysol_core::FreeCellRules::SeahavenTowers,
         ] {
@@ -326,7 +307,7 @@ mod tests {
     }
 
     #[test]
-    fn solver_covers_ignores_other_families_options_across_all_variants() {
+    fn solver_covers_follows_has_model_for_every_option() {
         let freecell_two = GameOptions {
             freecell_cells: oxysol_core::FreeCellCells::Two,
             ..GameOptions::DEFAULT
@@ -335,7 +316,7 @@ mod tests {
             Variant::Klondike(DrawCount::One),
             freecell_two
         ));
-        assert!(!solver_covers(
+        assert!(solver_covers(
             Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
             freecell_two
         ));
@@ -358,14 +339,9 @@ mod tests {
         }
         for variant in Variant::ALL {
             for &options in &samples {
-                let covered = options.is_default_for(variant)
-                    || matches!(variant, Variant::Klondike(_))
-                    || (matches!(variant, Variant::Spider(_)) && options.spider_deal_empty)
-                    || variant == Variant::Golf
-                    || (variant == Variant::TriPeaks && options.tripeaks_no_wrap);
                 assert_eq!(
                     solver_covers(variant, options),
-                    oxysol_core::solver::has_model(variant) && covered,
+                    oxysol_core::solver::has_model(variant),
                     "{variant:?} {options:?}"
                 );
             }

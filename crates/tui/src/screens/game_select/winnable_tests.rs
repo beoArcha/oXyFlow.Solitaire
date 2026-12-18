@@ -124,15 +124,10 @@ fn the_switch_uses_the_same_words_in_ascii() {
 }
 
 #[test]
-fn a_game_with_its_rules_changed_is_not_searched_and_the_hint_says_so() {
-    let options = GameOptions {
-        freecell_cells: FreeCellCells::Two,
-        ..GameOptions::DEFAULT
-    };
+fn a_game_without_a_model_is_not_searched_and_the_hint_says_so() {
     let storage = MemoryStorage {
         settings: Some(Settings {
             winnable_only: true,
-            game_options: options,
             ..Settings::default()
         }),
         ..MemoryStorage::default()
@@ -140,10 +135,11 @@ fn a_game_with_its_rules_changed_is_not_searched_and_the_hint_says_so() {
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);
-    let variant = Variant::FreeCell(FreeCellRules::Classic);
+    let variant = Variant::Scorpion(ScorpionRules::Classic);
     h.focus_game_variant(variant);
     assert!(
-        h.text().contains(t("menu.winnable.options_hint").as_ref()),
+        h.text()
+            .contains(t("menu.winnable.no_search_hint").as_ref()),
         "{}",
         h.text()
     );
@@ -152,7 +148,7 @@ fn a_game_with_its_rules_changed_is_not_searched_and_the_hint_says_so() {
     assert_eq!(h.app.board().session().map(|s| s.variant()), Some(variant));
     assert!(
         h.solver.borrow().submitted.is_empty(),
-        "no seed is queued for a changed-rules game"
+        "no seed is queued for a game without a model"
     );
 }
 
@@ -231,6 +227,45 @@ fn golf_options_are_searched_for_a_winnable_deal() {
             Some(variant),
             "{options:?}"
         );
+    }
+}
+
+#[test]
+fn freecell_cells_are_searched_for_a_winnable_deal() {
+    for rules in [FreeCellRules::Classic, FreeCellRules::BakersGame] {
+        for cells in [FreeCellCells::One, FreeCellCells::Two, FreeCellCells::Three] {
+            let variant = Variant::FreeCell(rules);
+            let options = GameOptions {
+                freecell_cells: cells,
+                ..GameOptions::DEFAULT
+            };
+            let storage = MemoryStorage {
+                settings: Some(Settings {
+                    winnable_only: true,
+                    game_options: options,
+                    ..Settings::default()
+                }),
+                ..MemoryStorage::default()
+            };
+            let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+            h.solver.borrow_mut().accept_nth = Some(2);
+            h.press(KeyCode::Enter);
+            h.focus_game_variant(variant);
+            h.press(KeyCode::Enter);
+            let submitted = h.solver.borrow().submitted.clone();
+            assert!(!submitted.is_empty(), "{rules:?} {cells:?}");
+            assert!(
+                submitted
+                    .iter()
+                    .all(|query| query.variant == variant && query.options == options),
+                "{rules:?} {cells:?}"
+            );
+            assert_eq!(
+                h.app.board().session().map(|session| session.variant()),
+                Some(variant),
+                "{rules:?} {cells:?}"
+            );
+        }
     }
 }
 
@@ -351,15 +386,10 @@ fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
     }
 }
 
-fn freecell_rules_changed() -> Harness {
-    let options = GameOptions {
-        freecell_cells: FreeCellCells::Two,
-        ..GameOptions::DEFAULT
-    };
+fn scorpion_selected() -> Harness {
     let storage = MemoryStorage {
         settings: Some(Settings {
             winnable_only: true,
-            game_options: options,
             ..Settings::default()
         }),
         ..MemoryStorage::default()
@@ -380,13 +410,13 @@ fn row_of(h: &mut Harness, needle: &str) -> u16 {
 }
 
 #[test]
-fn the_changed_freecell_rule_marks_only_freecell() {
-    let mut h = freecell_rules_changed();
+fn the_variant_without_a_model_carries_the_no_search_mark() {
+    let mut h = scorpion_selected();
     let text = h.text();
-    let freecell = Variant::FreeCell(FreeCellRules::Classic);
+    let scorpion = Variant::Scorpion(ScorpionRules::Classic);
     assert!(
-        text.contains(&marked_as_without_search(freecell)),
-        "FreeCell with its rule changed carries the mark\n{text}"
+        text.contains(&marked_as_without_search(scorpion)),
+        "Scorpion carries the mark\n{text}"
     );
     assert!(
         !text.contains(&marked_as_without_search(Variant::Klondike(
@@ -397,17 +427,17 @@ fn the_changed_freecell_rule_marks_only_freecell() {
 }
 
 #[test]
-fn the_note_follows_the_focused_game_when_freecell_rules_change() {
-    let mut h = freecell_rules_changed();
-    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
+fn the_note_follows_the_focused_game_without_a_model() {
+    let mut h = scorpion_selected();
+    h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
     let text = h.text();
     assert!(
-        text.contains(t("menu.winnable.options_hint").as_ref()),
-        "FreeCell focused: the note names the changed rules\n{text}"
+        text.contains(t("menu.winnable.no_search_hint").as_ref()),
+        "Scorpion focused: the note says there is no search\n{text}"
     );
     assert!(
         !text.contains(t("menu.winnable.on_hint").as_ref()),
-        "FreeCell focused: the note does not promise a search\n{text}"
+        "Scorpion focused: the note does not promise a search\n{text}"
     );
     h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
     let text = h.text();
@@ -416,8 +446,8 @@ fn the_note_follows_the_focused_game_when_freecell_rules_change() {
         "Klondike focused: the note promises the search\n{text}"
     );
     assert!(
-        !text.contains(t("menu.winnable.options_hint").as_ref()),
-        "Klondike focused: the note does not warn about FreeCell\n{text}"
+        !text.contains(t("menu.winnable.no_search_hint").as_ref()),
+        "Klondike focused: the note does not warn about Scorpion\n{text}"
     );
 }
 
@@ -448,8 +478,8 @@ fn the_no_search_note_fits_at_100_by_30_in_every_locale() {
 }
 
 #[test]
-fn moving_focus_between_freecell_and_klondike_moves_no_chrome_row() {
-    let mut h = freecell_rules_changed();
+fn moving_focus_between_scorpion_and_klondike_moves_no_chrome_row() {
+    let mut h = scorpion_selected();
     let positions_of = |h: &mut Harness| {
         (
             row_of(h, &t("common.select.title")),
@@ -457,28 +487,28 @@ fn moving_focus_between_freecell_and_klondike_moves_no_chrome_row() {
             row_of(h, &t("settings.row.winnable_only")),
         )
     };
-    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
-    let freecell_positions = positions_of(&mut h);
+    h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
+    let scorpion_positions = positions_of(&mut h);
     h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
-    assert_eq!(positions_of(&mut h), freecell_positions);
+    assert_eq!(positions_of(&mut h), scorpion_positions);
 }
 
 #[test]
 fn a_focused_switch_keeps_the_note_of_the_last_game() {
-    let mut h = freecell_rules_changed();
-    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
+    let mut h = scorpion_selected();
+    h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
     h.press(KeyCode::Tab);
     let text = h.text();
     assert!(
-        text.contains(t("menu.winnable.options_hint").as_ref()),
+        text.contains(t("menu.winnable.no_search_hint").as_ref()),
         "{text}"
     );
 }
 
 #[test]
 fn a_family_heading_shows_the_general_note() {
-    let mut h = freecell_rules_changed();
-    h.focus_game_variant(Variant::FreeCell(FreeCellRules::Classic));
+    let mut h = scorpion_selected();
+    h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
     h.press(KeyCode::Up);
     assert_eq!(h.app.game_select_focused_variant(), None, "the heading");
     let text = h.text();

@@ -185,12 +185,15 @@ impl FromStart for Position {
             return None;
         };
         let cells = Position::cells_in_piles(start.piles)?;
+        if cells != rules.cell_count(start.options) {
+            return None;
+        }
         Self::from_piles(rules, cells, start.piles)
     }
 }
 
-fn covers(options: GameOptions) -> bool {
-    options.is_default()
+fn covers(_options: GameOptions) -> bool {
+    true
 }
 
 /// Best-first search recipe for FreeCell variants with default node budget `budget`.

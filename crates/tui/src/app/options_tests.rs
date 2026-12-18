@@ -1,9 +1,7 @@
 //! The rule options of P6-06 seen from the application: a new game takes them from the settings,
-//! records them, shows them in the header, and the solver-based aids stay for the default rules.
+//! records them, shows them in the header, and the solver-based aids need a variant with a model.
 
-use oxysol_core::{
-    DrawCount, FreeCellCells, FreeCellRules, GameOptions, Session, StockPasses, Variant,
-};
+use oxysol_core::{DrawCount, GameOptions, ScorpionRules, Session, StockPasses, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -16,12 +14,7 @@ use crate::test_support::{Harness, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
-const UNCOVERED_FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
-
-const FREECELL_TWO_CELLS: GameOptions = GameOptions {
-    freecell_cells: FreeCellCells::Two,
-    ..GameOptions::DEFAULT
-};
+const NO_MODEL: Variant = Variant::Scorpion(ScorpionRules::Classic);
 
 const HARD_KLONDIKE: GameOptions = GameOptions {
     klondike_passes: StockPasses::One,
@@ -75,10 +68,10 @@ fn the_default_rules_add_nothing_to_the_header() {
 }
 
 #[test]
-fn changed_rules_deal_without_the_winnable_search_and_without_a_check() {
-    let mut h = harness(FREECELL_TWO_CELLS, true);
+fn a_game_without_a_model_deals_without_the_winnable_search_and_without_a_check() {
+    let mut h = harness(GameOptions::DEFAULT, true);
     h.press(KeyCode::Enter);
-    h.focus_game_variant(UNCOVERED_FREECELL);
+    h.focus_game_variant(NO_MODEL);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Board);
     assert!(h.app.modal().is_none());
@@ -130,8 +123,8 @@ fn same_seed_and_a_replay_keep_the_options_the_game_was_played_with() {
 }
 
 #[test]
-fn a_saved_game_from_an_earlier_run_resumes_with_its_options_without_a_check() {
-    let record = Session::with_options(UNCOVERED_FREECELL, 9, FREECELL_TWO_CELLS).record();
+fn a_saved_game_without_a_model_resumes_without_a_check() {
+    let record = Session::new(NO_MODEL, 9).record();
     let storage = MemoryStorage {
         game: Some(SavedGame {
             id: GameId(1),
@@ -139,13 +132,13 @@ fn a_saved_game_from_an_earlier_run_resumes_with_its_options_without_a_check() {
             elapsed_ms: 1_000,
             undo_allowed: true,
         }),
-        history: vec![HistoryRow::open(1, UNCOVERED_FREECELL, 9)],
+        history: vec![HistoryRow::open(1, NO_MODEL, 9)],
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 130, 40);
     h.app.apply(Effect::Resume);
     assert_eq!(h.app.screen(), Screen::Board);
-    assert_eq!(options_of_board(&h), Some(FREECELL_TWO_CELLS));
+    assert_eq!(options_of_board(&h), Some(GameOptions::DEFAULT));
     assert_eq!(h.solver.borrow().pending(), 0);
     assert_eq!(h.app.board().deal(), DealCheck::Unchecked);
 }
