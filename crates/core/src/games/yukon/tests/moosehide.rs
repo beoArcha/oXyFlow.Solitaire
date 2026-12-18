@@ -103,12 +103,15 @@ fn the_same_seed_gives_the_same_moosehide_deal() {
 fn a_card_that_already_rests_on_a_lower_card_of_another_suit_is_not_moved_back() {
     let mut game = moosehide_table();
     game.columns[0] = column("", "7S 6C");
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     game.columns[0] = column("", "6C");
     game.columns[1] = column("", "7S");
-    assert_eq!(game.hint(), Some(transfer(tab(0), tab(1), 1)));
+    assert_eq!(
+        game.hint(HintKnowledge::DEFAULT),
+        Some(transfer(tab(0), tab(1), 1))
+    );
     assert_eq!(game.apply(transfer(tab(0), tab(1), 1)), Ok(()));
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
 }
 
 #[test]
@@ -128,7 +131,7 @@ fn following_the_hints_never_repeats_a_position() {
     for seed in 0..60 {
         let mut game = Yukon::deal(YukonRules::Moosehide, seed);
         let mut seen = HashSet::from([key(&game.piles())]);
-        while let Some(hint) = game.hint() {
+        while let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
             assert_eq!(game.apply(hint), Ok(()), "seed {seed}: {hint:?}");
             assert!(
                 seen.insert(key(&game.piles())),

@@ -1,7 +1,7 @@
 use super::*;
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::deal;
-use crate::game::Variant;
+use crate::game::{HintKnowledge, Variant};
 
 fn table_card(rank: Rank, suit: Suit, face_up: bool) -> TableCard {
     TableCard {
@@ -16,6 +16,15 @@ fn table_card(rank: Rank, suit: Suit, face_up: bool) -> TableCard {
 
 fn pile(pile: PileRef, cards: Vec<TableCard>) -> PileSnapshot {
     PileSnapshot { pile, cards }
+}
+
+#[test]
+fn default_knowledge_is_the_players_with_three_stock_cards() {
+    assert_eq!(HintKnowledge::default(), HintKnowledge::DEFAULT);
+    assert_eq!(
+        HintKnowledge::DEFAULT,
+        HintKnowledge::Player { stock_memory: 3 }
+    );
 }
 
 #[test]
@@ -75,7 +84,9 @@ fn every_hint_is_a_legal_move_in_every_variant() {
         for seed in 0..5 {
             let mut game = deal(variant, seed);
             for _ in 0..40 {
-                let Some(mv) = game.hint() else { break };
+                let Some(mv) = game.hint(HintKnowledge::DEFAULT) else {
+                    break;
+                };
                 assert!(
                     game.legal_moves().contains(&mv),
                     "{variant:?} {seed} {mv:?}"
@@ -93,7 +104,7 @@ fn every_candidate_is_legal_and_unique_and_the_first_is_the_hint() {
             let mut game = deal(variant, seed);
             for _ in 0..40 {
                 let legal = game.legal_moves();
-                let candidates = game.hint_candidates();
+                let candidates = game.hint_candidates(HintKnowledge::DEFAULT);
                 for (index, mv) in candidates.iter().enumerate() {
                     assert!(
                         legal.contains(mv),
@@ -106,10 +117,12 @@ fn every_candidate_is_legal_and_unique_and_the_first_is_the_hint() {
                 }
                 assert_eq!(
                     candidates.first().copied(),
-                    game.hint(),
+                    game.hint(HintKnowledge::DEFAULT),
                     "{variant:?} {seed}"
                 );
-                let Some(mv) = game.hint() else { break };
+                let Some(mv) = game.hint(HintKnowledge::DEFAULT) else {
+                    break;
+                };
                 assert_eq!(game.apply(mv), Ok(()), "{variant:?} {seed} {mv:?}");
             }
         }

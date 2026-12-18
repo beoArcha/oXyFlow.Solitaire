@@ -185,6 +185,6 @@ fn clearing_the_last_peak_card_wins_even_with_cards_left_in_the_stock() {
     assert_accepted(&mut game, play(0, 0));
     assert!(game.is_won());
     assert_eq!(game.legal_moves(), Vec::new());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     assert_eq!(game.apply(Move::Stock), Err(MoveError::Unsupported));
 }

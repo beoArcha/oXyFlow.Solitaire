@@ -167,7 +167,7 @@ fn a_game_in_progress_survives_a_storage_round_trip_with_stock_and_waste() {
     for _ in 0..5 {
         assert_eq!(session.apply(Move::Stock), Ok(()));
     }
-    let hint = session.game().hint().unwrap();
+    let hint = session.game().hint(HintKnowledge::DEFAULT).unwrap();
     assert_eq!(session.apply(hint), Ok(()));
     let json = serde_json::to_string(&session.record()).unwrap();
     let record = serde_json::from_str(&json).unwrap();
@@ -204,9 +204,12 @@ fn the_forced_finish_waits_for_an_empty_stock_and_waste() {
 fn the_stock_turn_is_the_hint_when_nothing_better_exists() {
     let mut game = australian();
     game.stock = cards("2C AS");
-    assert_eq!(game.hint(), Some(Move::Stock));
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), Some(Move::Stock));
     assert_eq!(game.apply(Move::Stock), Ok(()));
-    assert_eq!(game.hint(), Some(transfer(waste(), found(0), 1)));
+    assert_eq!(
+        game.hint(HintKnowledge::DEFAULT),
+        Some(transfer(waste(), found(0), 1))
+    );
 }
 
 #[test]
@@ -215,10 +218,16 @@ fn the_waste_onto_a_column_ranks_after_the_column_moves() {
     game.stock = cards("2C");
     game.waste = cards("6H");
     game.columns[0] = column("", "7H");
-    assert_eq!(game.hint(), Some(transfer(waste(), tab(0), 1)));
+    assert_eq!(
+        game.hint(HintKnowledge::DEFAULT),
+        Some(transfer(waste(), tab(0), 1))
+    );
     game.columns[1] = column("", "3S");
     game.columns[2] = column("", "4S");
-    assert_eq!(game.hint(), Some(transfer(tab(1), tab(2), 1)));
+    assert_eq!(
+        game.hint(HintKnowledge::DEFAULT),
+        Some(transfer(tab(1), tab(2), 1))
+    );
 }
 
 #[test]
@@ -226,7 +235,7 @@ fn following_the_hints_never_repeats_a_position() {
     for seed in 0..60 {
         let mut game = Yukon::deal(YukonRules::Australian, seed);
         let mut seen = vec![game.piles()];
-        while let Some(hint) = game.hint() {
+        while let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
             assert_eq!(game.apply(hint), Ok(()), "seed {seed}: {hint:?}");
             let piles = game.piles();
             assert!(!seen.contains(&piles), "seed {seed}: a position came back");

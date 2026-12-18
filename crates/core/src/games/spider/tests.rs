@@ -9,7 +9,7 @@ mod stock;
 
 use super::{Column, Spider};
 use crate::card::{Card, Rank, Suit};
-use crate::game::Game;
+use crate::game::{Game, HintKnowledge};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;

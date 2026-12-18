@@ -10,7 +10,7 @@ mod stock;
 
 use super::{Pyramid, passes, value};
 use crate::card::{Card, Suit};
-use crate::game::{Game, PyramidRules};
+use crate::game::{Game, HintKnowledge, PyramidRules};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::{card, cards};

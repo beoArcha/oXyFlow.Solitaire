@@ -110,9 +110,12 @@ fn a_card_that_already_rests_on_a_neighbour_of_its_suit_is_not_moved_back() {
     let mut game = alaska_table();
     game.columns[0] = column("", "7H");
     game.columns[1] = column("", "8H");
-    assert_eq!(game.hint(), Some(transfer(tab(0), tab(1), 1)));
+    assert_eq!(
+        game.hint(HintKnowledge::DEFAULT),
+        Some(transfer(tab(0), tab(1), 1))
+    );
     assert_eq!(game.apply(transfer(tab(0), tab(1), 1)), Ok(()));
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
 }
 
 #[test]
@@ -120,7 +123,7 @@ fn following_the_hints_never_repeats_a_position() {
     for seed in 0..60 {
         let mut game = Yukon::deal(YukonRules::Alaska, seed);
         let mut seen = vec![game.piles()];
-        while let Some(hint) = game.hint() {
+        while let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
             assert_eq!(game.apply(hint), Ok(()), "seed {seed}: {hint:?}");
             let piles = game.piles();
             assert!(!seen.contains(&piles), "seed {seed}: a position came back");

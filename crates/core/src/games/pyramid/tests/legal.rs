@@ -61,7 +61,7 @@ fn check_state(game: &mut Pyramid) {
             assert_eq!(game.piles(), piles, "{mv:?} changed the state");
         }
     }
-    if let Some(hint) = game.hint() {
+    if let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
         assert!(legal.contains(&hint), "hint {hint:?} is not legal");
     }
 }

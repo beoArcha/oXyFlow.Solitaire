@@ -28,7 +28,7 @@ impl Game for Counter {
         }
     }
 
-    fn hint_candidates(&self) -> Vec<Move> {
+    fn hint_candidates(&self, _: HintKnowledge) -> Vec<Move> {
         self.legal_moves()
     }
 
@@ -139,7 +139,7 @@ impl Game for Walker {
         self.steps().iter().map(|&(mv, _)| mv).collect()
     }
 
-    fn hint_candidates(&self) -> Vec<Move> {
+    fn hint_candidates(&self, _: HintKnowledge) -> Vec<Move> {
         self.legal_moves()
     }
 
@@ -266,7 +266,10 @@ fn a_full_stock_round_does_not_lead_to_another_round() {
     }
     assert_ne!(session.hint(), Some(Move::Stock), "a play is better");
     assert_eq!(session.apply(Move::Stock), Ok(()), "the recycle");
-    assert_eq!(session.game().hint_candidates(), vec![Move::Stock]);
+    assert_eq!(
+        session.game().hint_candidates(HintKnowledge::DEFAULT),
+        vec![Move::Stock]
+    );
     assert_eq!(
         session.hint(),
         None,

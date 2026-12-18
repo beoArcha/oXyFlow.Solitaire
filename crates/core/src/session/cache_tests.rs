@@ -54,7 +54,7 @@ impl Game for Counted {
         self.offers().into_iter().collect()
     }
 
-    fn hint_candidates(&self) -> Vec<Move> {
+    fn hint_candidates(&self, _: HintKnowledge) -> Vec<Move> {
         ASKS.with(|asks| asks.set((asks.get().0, asks.get().1 + 1)));
         self.offers().into_iter().collect()
     }
@@ -176,4 +176,107 @@ fn the_end_of_the_history_a_refused_undo_and_a_refused_redo_keep_the_answers() {
     assert!(!session.redo());
     assert_eq!(session.hint(), Some(offer(0)));
     assert_eq!(asks(), (0, 1));
+}
+
+#[derive(Clone)]
+struct Switched {
+    at: u8,
+}
+
+impl Game for Switched {
+    fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
+        if self.at != 0 {
+            return Err(MoveError::Unsupported);
+        }
+        let next = if mv == offer(0) {
+            1
+        } else if mv == offer(1) {
+            2
+        } else {
+            return Err(MoveError::Unsupported);
+        };
+        self.at = next;
+        Ok(())
+    }
+
+    fn legal_moves(&self) -> Vec<Move> {
+        if self.at == 0 {
+            vec![offer(0), offer(1)]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move> {
+        ASKS.with(|asks| asks.set((asks.get().0, asks.get().1 + 1)));
+        let mut moves = self.legal_moves();
+        if knowledge == HintKnowledge::Full {
+            moves.reverse();
+        }
+        moves
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(self.clone())
+    }
+
+    fn is_won(&self) -> bool {
+        false
+    }
+
+    fn piles(&self) -> Vec<PileSnapshot> {
+        let cards = (0..u16::from(self.at))
+            .map(|id| TableCard {
+                card: Card {
+                    id: CardId(id),
+                    suit: Suit::Clubs,
+                    rank: Rank::Two,
+                },
+                face_up: true,
+            })
+            .collect();
+        vec![PileSnapshot {
+            pile: PileRef::Waste,
+            cards,
+        }]
+    }
+
+    fn stock_status(&self) -> Option<StockStatus> {
+        None
+    }
+
+    fn forced_finish(&self) -> Option<Vec<Move>> {
+        None
+    }
+}
+
+fn switched_deal(_: Variant, _: u64, _: GameOptions) -> Box<dyn Game> {
+    Box::new(Switched { at: 0 })
+}
+
+fn switched() -> Session {
+    Session::with_dealer(
+        Variant::Klondike(crate::game::DrawCount::One),
+        0,
+        GameOptions::DEFAULT,
+        switched_deal,
+    )
+}
+
+#[test]
+fn changing_the_knowledge_changes_the_cached_hint() {
+    let mut session = switched();
+    reset_asks();
+    assert_eq!(session.hint_knowledge(), HintKnowledge::DEFAULT);
+    assert_eq!(session.hint(), Some(offer(0)));
+    assert_eq!(asks(), (0, 1));
+
+    session.set_hint_knowledge(HintKnowledge::Full);
+    assert_eq!(session.hint_knowledge(), HintKnowledge::Full);
+    assert_eq!(session.hint(), Some(offer(1)));
+    assert_eq!(asks(), (0, 2));
+
+    session.set_hint_knowledge(HintKnowledge::Full);
+    assert_eq!(session.hint(), Some(offer(1)));
+    assert_eq!(asks(), (0, 2), "the same value keeps the cache");
 }

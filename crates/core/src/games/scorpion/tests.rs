@@ -8,7 +8,7 @@ mod rules;
 
 use super::{Column, Scorpion};
 use crate::card::Card;
-use crate::game::{Game, ScorpionRules};
+use crate::game::{Game, HintKnowledge, ScorpionRules};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;

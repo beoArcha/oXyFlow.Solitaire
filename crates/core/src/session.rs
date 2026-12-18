@@ -1,46 +1,17 @@
 //! A game in progress with history. Undo, redo, restart and restore all rebuild the game by
 //! replaying the move log from the seed (decision T-03); no move is ever inverted.
 
-use crate::game::{Game, GameOptions, Variant, deal_with};
+use crate::game::{Game, GameOptions, HintKnowledge, Variant, deal_with};
 use crate::moves::{Move, MoveError};
-use serde::{Deserialize, Serialize};
 use std::cell::OnceCell;
-use thiserror::Error;
 
 mod position;
+mod record;
 
 use position::position_key;
+pub use record::{RestoreError, SessionRecord};
 
 type Dealer = fn(Variant, u64, GameOptions) -> Box<dyn Game>;
-
-/// Everything needed to rebuild a session: the deal, its options, the move log and the history cursor.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SessionRecord {
-    pub variant: Variant,
-    pub seed: u64,
-    #[serde(default, skip_serializing_if = "is_default_options")]
-    pub options: GameOptions,
-    pub moves: Vec<Move>,
-    /// Number of moves currently applied; moves after it can be redone.
-    pub cursor: usize,
-}
-
-fn is_default_options(options: &GameOptions) -> bool {
-    options.is_default()
-}
-
-/// Why a [`SessionRecord`] cannot be restored.
-#[derive(Debug, Clone, PartialEq, Eq, Error)]
-pub enum RestoreError {
-    #[error("history cursor {cursor} is beyond the {len} recorded moves")]
-    CursorBeyondMoves { cursor: usize, len: usize },
-    #[error("recorded move {index} was rejected while replaying")]
-    MoveRejected {
-        index: usize,
-        #[source]
-        source: MoveError,
-    },
-}
 
 /// A game plus its move log. The game is always the deal with `moves[..cursor]` applied.
 pub struct Session {
@@ -56,6 +27,7 @@ pub struct Session {
     positions: Vec<u64>,
     /// What this position answers, kept until the position changes (T-85).
     answers: Answers,
+    knowledge: HintKnowledge,
 }
 
 /// The answers of one position, worked out at the first question. A new position gets an empty
@@ -119,6 +91,7 @@ impl Session {
             cursor: 0,
             positions,
             answers: Answers::default(),
+            knowledge: HintKnowledge::DEFAULT,
         }
     }
 
@@ -163,6 +136,7 @@ impl Session {
             cursor,
             positions,
             answers: Answers::default(),
+            knowledge: HintKnowledge::DEFAULT,
         })
     }
 
@@ -278,12 +252,28 @@ impl Session {
         *self.answers.hint.get_or_init(|| self.find_hint())
     }
 
+    /// Sets what hints may know. The cached hint is dropped only when the value changes.
+    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge) {
+        if self.knowledge != knowledge {
+            self.knowledge = knowledge;
+            self.answers.hint = OnceCell::new();
+        }
+    }
+
+    /// What hints of this session may know.
+    pub fn hint_knowledge(&self) -> HintKnowledge {
+        self.knowledge
+    }
+
     fn find_hint(&self) -> Option<Move> {
-        self.game.hint_candidates().into_iter().find(|&mv| {
-            let mut next = self.game.fork();
-            next.apply(mv)
-                .is_ok_and(|()| !self.reached(position_key(&next.piles())))
-        })
+        self.game
+            .hint_candidates(self.knowledge)
+            .into_iter()
+            .find(|&mv| {
+                let mut next = self.game.fork();
+                next.apply(mv)
+                    .is_ok_and(|()| !self.reached(position_key(&next.piles())))
+            })
     }
 
     fn reached(&self, key: u64) -> bool {

@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use oxysol_core::{
-    Catalog, DrawCount, FreeCellRules, GameFamily, GameOptions, Move, PileRef, PileSnapshot,
-    PyramidRules, ScorpionRules, Session, SplitMix64, SuitCount, Variant, YukonRules,
+    Catalog, DrawCount, FreeCellRules, GameFamily, GameOptions, HintKnowledge, Move, PileRef,
+    PileSnapshot, PyramidRules, ScorpionRules, Session, SplitMix64, SuitCount, Variant, YukonRules,
 };
 
 use super::kinds::{MoveKind, pinned_kinds};
@@ -165,7 +165,7 @@ fn play_out(session: &mut Session, ids: &[u16], rng: &mut SplitMix64, check: &mu
             assert_probes_rejected(session, &legal, rng, check.label);
             check.check_forced_finish(session);
         }
-        if let Some(hint) = session.game().hint() {
+        if let Some(hint) = session.game().hint(HintKnowledge::DEFAULT) {
             assert!(
                 legal.contains(&hint),
                 "{}: hint {hint:?} is not legal",

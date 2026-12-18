@@ -8,7 +8,7 @@ mod stock;
 
 use super::{Column, Klondike};
 use crate::card::{Card, Suit};
-use crate::game::{DrawCount, Game};
+use crate::game::{DrawCount, Game, HintKnowledge};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;

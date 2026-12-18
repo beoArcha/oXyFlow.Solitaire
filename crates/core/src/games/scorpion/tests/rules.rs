@@ -186,7 +186,7 @@ fn foundations_and_stock_reject_transfers_and_win_closes_the_game() {
     assert_accepted(&mut game, transfer(tab(1), tab(0), 1));
     assert!(game.is_won());
     assert!(game.legal_moves().is_empty());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     assert_eq!(game.forced_finish(), None);
     assert_eq!(game.apply(Move::Stock), Err(Unsupported));
 }

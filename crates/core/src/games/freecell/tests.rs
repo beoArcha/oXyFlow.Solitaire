@@ -13,7 +13,7 @@ mod stock;
 
 use super::FreeCell;
 use crate::card::{Card, Suit};
-use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, Variant};
+use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, HintKnowledge, Variant};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::test_support::cards;

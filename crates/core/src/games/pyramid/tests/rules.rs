@@ -232,7 +232,7 @@ fn a_won_game_accepts_no_moves() {
     let game = cleared_table("KS");
     assert!(game.is_won());
     assert!(game.legal_moves().is_empty());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     assert_rejected(&game, Move::Stock, MoveError::Unsupported);
     let king = remove(PileRef::Stock, None);
     assert_rejected(&game, king, MoveError::Unsupported);

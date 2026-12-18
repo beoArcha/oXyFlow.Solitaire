@@ -90,7 +90,7 @@ fn the_same_seed_gives_the_same_russian_deal() {
 fn the_hint_of_a_fresh_russian_deal_is_a_legal_move() {
     for seed in 0..20 {
         let game = Yukon::deal(YukonRules::Russian, seed);
-        if let Some(hint) = game.hint() {
+        if let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
             assert!(game.legal_moves().contains(&hint), "seed {seed}: {hint:?}");
         }
     }

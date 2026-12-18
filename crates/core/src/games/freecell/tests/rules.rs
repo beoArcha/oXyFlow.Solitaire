@@ -186,7 +186,7 @@ fn the_game_is_won_with_52_cards_on_the_foundations() {
     assert!(!game.is_won());
     full_foundations(&mut game);
     assert!(game.is_won());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
 }
 
 #[test]
@@ -205,7 +205,7 @@ fn a_won_game_accepts_no_moves() {
     let mut game = table();
     full_foundations(&mut game);
     assert!(game.legal_moves().is_empty());
-    assert_eq!(game.hint(), None);
+    assert_eq!(game.hint(HintKnowledge::DEFAULT), None);
     assert_rejected(&game, transfer(found(3), tab(0), 1), Unsupported);
     assert_rejected(&game, transfer(tab(0), cell(0), 1), Unsupported);
 }
