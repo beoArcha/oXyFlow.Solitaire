@@ -11,6 +11,7 @@ stats = "Statistics"
 win = "Win screen"
 
 [action]
+stop_solver = "Stop the solver work"
 up = "Up"
 down = "Down"
 left = "Left"

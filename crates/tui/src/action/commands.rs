@@ -197,3 +197,18 @@ impl StatsCommand {
         }
     }
 }
+
+/// Commands shared by the board and statistics screens where the solver works.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum WorkCommand {
+    Stop,
+}
+
+impl WorkCommand {
+    /// Localization key of the short name shown in help and in the footer.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            WorkCommand::Stop => "help.action.stop_solver",
+        }
+    }
+}
