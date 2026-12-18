@@ -109,6 +109,16 @@ fn player_knowledge_in_freecell_uses_the_solver_because_nothing_is_hidden() {
 }
 
 #[test]
+fn rule_hint_does_not_compute_or_store_a_solver_hint() {
+    let variant = Variant::Klondike(DrawCount::One);
+    let mut session = Session::new(variant, 3);
+    session.set_hint_knowledge(HintKnowledge::Full);
+    assert!(session.rule_hint().is_some());
+    assert!(session.answers.hint.get().is_none());
+    assert!(session.answers.rule_hint.get().is_some());
+}
+
+#[test]
 fn uncovered_options_fall_back_to_the_rule_hint() {
     let variant = Variant::TriPeaks;
     let options = GameOptions {
