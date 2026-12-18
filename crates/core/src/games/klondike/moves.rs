@@ -50,16 +50,60 @@ impl Klondike {
     }
 
     /// The hint candidates: a foundation move, then a whole run onto a column, then the waste onto
-    /// a column, then a king that uncovers a face-down card, then the stock when it may still
-    /// bring a useful card. Never a move out of a foundation, a king from the bottom of a column
-    /// to an empty column, or part of a run.
+    /// a column, then a king that uncovers a face-down card, then a foundation take-back that
+    /// enables a gain, then the stock when it may still bring a useful card. Never a king from the
+    /// bottom of a column to an empty column, or part of a run.
     pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
         let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
+        ranked.extend(self.useful_take_backs(&moves));
         if moves.contains(&Move::Stock) && self.stock_is_useful() {
             ranked.push(Move::Stock);
         }
         ranked
+    }
+
+    fn useful_take_backs<'a>(&'a self, moves: &'a [Move]) -> impl Iterator<Item = Move> + 'a {
+        moves
+            .iter()
+            .copied()
+            .filter(|&mv| self.take_back_enables_gain(mv))
+    }
+
+    fn take_back_enables_gain(&self, mv: Move) -> bool {
+        let Move::Transfer {
+            from: PileRef::Foundation(_),
+            to,
+            count: 1,
+        } = mv
+        else {
+            return false;
+        };
+        let mut next = self.clone();
+        next.execute(mv).is_ok() && self.enables_gain_onto(&next, to)
+    }
+
+    fn enables_gain_onto(&self, next: &Self, to: PileRef) -> bool {
+        self.waste_gains_onto(next, to)
+            || (0..COLUMNS)
+                .map(|i| PileRef::Tableau(index_ref(i)))
+                .any(|from| from != to && self.column_gains_onto(next, from, to))
+    }
+
+    fn waste_gains_onto(&self, next: &Self, to: PileRef) -> bool {
+        next.check_transfer(PileRef::Waste, to, 1).is_ok()
+            && self.check_transfer(PileRef::Waste, to, 1).is_err()
+    }
+
+    fn column_gains_onto(&self, next: &Self, from: PileRef, to: PileRef) -> bool {
+        let Some(column) = self.column(from) else {
+            return false;
+        };
+        let Some(count) = u8::try_from(column.up.len()).ok().filter(|&c| c > 0) else {
+            return false;
+        };
+        next.check_transfer(from, to, count).is_ok()
+            && self.check_transfer(from, to, count).is_err()
     }
 
     fn stock_is_useful(&self) -> bool {
