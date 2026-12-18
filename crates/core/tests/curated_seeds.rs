@@ -1,7 +1,7 @@
-//! Every curated seed is proven winnable within [`PROOF_BUDGET_FACTOR`] times the default budget and
-//! its move list wins the deal when replayed; on that winning line the first forced finish is
-//! replayed from the record at that point. Solving every curated deal is slow, so it runs in release
-//! only; the first very easy deal of every variant runs in the normal suite.
+//! Every curated seed is proven winnable at `SolveBudget::default_for` and its move list wins the
+//! deal when replayed; on that winning line the first forced finish is replayed from the record at
+//! that point. Solving every curated deal is slow, so it runs in release only; the first very easy
+//! deal of every variant runs in the normal suite.
 
 #[path = "support/forced_finish.rs"]
 mod forced_finish;
@@ -11,20 +11,11 @@ use oxysol_core::solver::{SolveBudget, Verdict, has_model, solve_report};
 use oxysol_core::{Move, Session, Variant};
 use std::time::{Duration, Instant};
 
-/// The table keeps the deals the solver of its time proved at the default budget, and a later search
-/// order can need more for one of them. Since P6-14 that is Klondike draw 3, seed 22: 3.3 million
-/// positions, 33 times the default.
-const PROOF_BUDGET_FACTOR: u64 = 40;
-
 /// The variants whose winning lines are expected to present no forced finish: a game whose
 /// `finishing_moves` is a bounded search that never turns a stock card can miss it. No variant does
 /// today, so a new one fails the assertion and needs a look at its `finishing_moves` before it is
 /// added here.
 const NO_FORCED_FINISH: &[Variant] = &[];
-
-fn proof_budget(variant: Variant) -> SolveBudget {
-    SolveBudget::nodes(PROOF_BUDGET_FACTOR * SolveBudget::default_for(variant).nodes)
-}
 
 fn winning_moves(verdict: Verdict) -> Option<Vec<Move>> {
     match verdict {
@@ -56,11 +47,11 @@ fn before_the_end(left: usize) -> String {
     }
 }
 
-/// Solves `seed` of `variant` at [`proof_budget`], replays the winning line through a [`Session`] and
-/// requires a win. On the way it asks `forced_finish()` after every move but the last and replays the
-/// first answer from a session restored from the record at that point.
+/// Solves `seed` of `variant` at `SolveBudget::default_for`, replays the winning line through a
+/// [`Session`] and requires a win. On the way it asks `forced_finish()` after every move but the
+/// last and replays the first answer from a session restored from the record at that point.
 fn solve_and_replay(variant: Variant, level: Difficulty, seed: u64) -> Solved {
-    let report = solve_report(variant, seed, proof_budget(variant));
+    let report = solve_report(variant, seed, SolveBudget::default_for(variant));
     let moves = winning_moves(report.verdict);
     assert!(
         moves.is_some(),
