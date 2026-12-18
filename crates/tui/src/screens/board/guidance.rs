@@ -7,7 +7,7 @@ use oxysol_core::{Move, PileRef, PileSnapshot, Session, Variant};
 
 use super::choices::{Choice, quick};
 use super::cursor::max_depth;
-use super::guidance_parts::{ALWAYS, plain, run_part, stuck, tail, won};
+use super::guidance_parts::{ALWAYS, no_win, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
 use super::moves_panel::{LabelRule, Requirement, Surface, board_entry, stock_label_key};
 use super::priority;
@@ -139,6 +139,9 @@ impl BoardScreen {
         let game = session.game();
         if game.is_won() {
             return Some(won());
+        }
+        if self.no_win {
+            return Some(no_win(session, self.undo_allowed));
         }
         let legal = session.legal_moves();
         if legal.is_empty() {

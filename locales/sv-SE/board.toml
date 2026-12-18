@@ -305,6 +305,10 @@ no_finish = "Ingen säker vinst ännu"
 title = "Inga drag kvar"
 body = "Inget drag är möjligt. Det här spelet kan inte längre vinnas."
 
+[no_win]
+title = "Går inte att vinna härifrån"
+body = "Ingen följd av drag leder till vinst."
+
 [header.option]
 passes_three = "3 omgångar i talongen"
 passes_one = "1 omgång i talongen"

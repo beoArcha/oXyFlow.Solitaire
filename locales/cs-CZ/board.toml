@@ -306,6 +306,10 @@ no_finish = "Zatím žádná jistá výhra"
 title = "Žádné tahy nezbývají"
 body = "Žádný tah není možný. Tuto partii už nelze vyhrát."
 
+[no_win]
+title = "Odsud již nelze vyhrát"
+body = "Žádná posloupnost tahů nevede k výhře."
+
 [header.option]
 passes_three = "3 průchody balíčkem"
 passes_one = "1 průchod balíčkem"

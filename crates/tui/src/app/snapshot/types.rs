@@ -110,6 +110,7 @@ pub enum OverlayKind {
     Search,
     Win,
     NoMoves,
+    NoWin,
 }
 
 impl OverlayKind {
@@ -131,6 +132,7 @@ impl OverlayKind {
                 crate::widgets::overlay::TextDialog::Alert { .. } => Self::Alert,
                 crate::widgets::overlay::TextDialog::Search(_) => Self::Search,
                 crate::widgets::overlay::TextDialog::NoMoves { .. } => Self::NoMoves,
+                crate::widgets::overlay::TextDialog::NoWin { .. } => Self::NoWin,
             },
         }
     }

@@ -202,6 +202,35 @@ pub(super) fn won() -> Guidance {
     )
 }
 
+/// Guidance for a board whose position is known to have no winning move left.
+pub(super) fn no_win(session: &Session, undo_allowed: bool) -> Guidance {
+    let mut possible = Vec::new();
+    let mut usable = Vec::new();
+    if undo_allowed && session.can_undo() {
+        possible.push(part(
+            BoardCommand::Undo,
+            "board.action.undo",
+            priority::PRIMARY,
+        ));
+        usable.push(BoardInput::Command(BoardCommand::Undo));
+    }
+    possible.push(part(
+        BoardCommand::NewGame,
+        "board.action.new_game",
+        priority::PRIMARY,
+    ));
+    possible.push(part(
+        BoardCommand::Restart,
+        "board.action.restart",
+        priority::PRIMARY,
+    ));
+    let mut guidance = Guidance::closed("board.no_win.title", possible, usable);
+    guidance
+        .tail
+        .retain(|part| part.action != Some(Action::Board(BoardCommand::Restart)));
+    guidance
+}
+
 /// Guidance for a stuck board without legal moves.
 pub(super) fn stuck(session: &Session, undo_allowed: bool, no_moves_dialog: bool) -> Guidance {
     let mut possible = Vec::new();

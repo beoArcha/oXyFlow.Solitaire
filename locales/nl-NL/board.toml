@@ -305,6 +305,10 @@ no_finish = "Winst nog niet zeker"
 title = "Geen zetten meer"
 body = "Er is geen zet meer mogelijk. Dit spel kan niet meer worden gewonnen."
 
+[no_win]
+title = "Vanaf hier niet meer te winnen"
+body = "Geen enkele reeks zetten leidt tot winst."
+
 [header.option]
 passes_three = "3 doorgangen"
 passes_one = "1 doorgang"

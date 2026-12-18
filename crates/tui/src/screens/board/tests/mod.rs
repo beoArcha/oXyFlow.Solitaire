@@ -26,6 +26,7 @@ mod moves;
 mod moves_panel;
 mod navigation;
 mod new_game_button;
+mod no_win;
 mod now_row;
 mod persist;
 #[cfg(feature = "dev")]

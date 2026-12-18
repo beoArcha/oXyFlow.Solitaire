@@ -54,6 +54,11 @@ impl Modal {
         Modal::Text(TextDialog::no_moves(can_undo))
     }
 
+    /// The no-win-possible dialog, with focus on its first button.
+    pub fn no_win(can_undo: bool) -> Self {
+        Modal::Text(TextDialog::no_win(can_undo))
+    }
+
     /// A question showing the text of the localization key `prompt`.
     pub fn confirm(prompt: &'static str, on_yes: Effect) -> Self {
         Modal::Text(TextDialog::confirm(prompt, on_yes))

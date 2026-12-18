@@ -304,6 +304,10 @@ no_finish = "Belum ada kemenangan pasti"
 title = "Tidak ada langkah tersisa"
 body = "Tidak ada langkah yang mungkin. Permainan ini tidak bisa dimenangkan lagi."
 
+[no_win]
+title = "Tidak bisa dimenangkan dari sini"
+body = "Tidak ada rangkaian langkah yang mengarah ke kemenangan."
+
 [header.option]
 passes_three = "3 putaran stok"
 passes_one = "1 putaran stok"
