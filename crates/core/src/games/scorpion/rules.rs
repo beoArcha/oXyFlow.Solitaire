@@ -21,7 +21,7 @@ impl Scorpion {
         if self.stock.is_empty() {
             return Err(MoveError::StockEmpty);
         }
-        let deal_count = STOCK_DEAL.min(self.columns.len());
+        let deal_count = usize::from(STOCK_DEAL).min(self.columns.len());
         for column in self.columns.iter_mut().take(deal_count) {
             column.up.extend(self.stock.pop());
         }

@@ -1,19 +1,14 @@
 //! Description of the Scorpion family: three rule sets over the Scorpion deal layouts, without a
 //! solver model.
 
-use super::Scorpion;
 use super::setup::{CLASSIC_DEAL, Deal, THREE_BLIND_MICE_DEAL};
+use super::{STOCK_DEAL, Scorpion};
 use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     SINGLE_DECK_SIZE, ScorpionRules, StockKind,
 };
 use crate::rules::EmptyColumn;
 use crate::solver::SolverRecipe;
-
-/// Cards dealt onto the columns by the one stock deal of Scorpion and Wasp.
-const STOCK_DEAL_CARDS: u8 = 3;
-
-const _: () = assert!(STOCK_DEAL_CARDS as usize == super::STOCK_DEAL);
 
 struct Plan {
     key: &'static str,
@@ -82,7 +77,7 @@ impl GameRules for ScorpionRules {
             } else {
                 StockKind::None
             },
-            draw_count: if has_stock { STOCK_DEAL_CARDS } else { 0 },
+            draw_count: if has_stock { STOCK_DEAL } else { 0 },
             has_reserve: plan.deal.reserves > 0,
             waste_moves: false,
             runs: true,
