@@ -29,11 +29,11 @@ impl HintMode {
         }
     }
 
-    /// Steps forward (`forward`) or backward through [`HintMode::ALL`], wrapping at both ends.
-    pub const fn stepped(self, _forward: bool) -> Self {
-        match self {
-            HintMode::Player => HintMode::Full,
-            HintMode::Full => HintMode::Player,
+    /// Two values, so stepping forward or backward gives the other one.
+    pub const fn stepped(self, forward: bool) -> Self {
+        match (self, forward) {
+            (HintMode::Player, _) => HintMode::Full,
+            (HintMode::Full, _) => HintMode::Player,
         }
     }
 }

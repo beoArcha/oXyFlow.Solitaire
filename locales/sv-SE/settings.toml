@@ -47,8 +47,8 @@ aura_size = "Aurans storlek"
 priority = "Processprioritet"
 clear_history = "Rensa historik och statistik"
 line = "{label} {value}"
-hint_knowledge = "Hint knowledge"
-stock_memory = "Stock memory"
+hint_knowledge = "Tipsens kunskap"
+stock_memory = "Talongminne"
 
 master = "Ljud"
 music_enabled = "Musik"
@@ -147,8 +147,8 @@ music_place = "Spela musik bara under ett spel, eller också i huvudmenyn och an
 fades_on_win = "Tona ut bakgrundsmusiken medan ett vinstfirande spelas, och tona sedan in den igen."
 celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt, Trumvirvel eller Trumpeter."
 
-hint_knowledge = "What a hint in play may know: the whole deal, or only what the player sees. Full blocks memory."
-stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge."
+hint_knowledge = "Vad tipset får veta under spelet: hela given eller bara det spelaren ser. Full kunskap blockerar talongminnet."
+stock_memory = "Hur många talongkort spelaren minns, 1 till 24. Blockerat av full kunskap."
 
 [value]
 on = "På"
@@ -369,5 +369,5 @@ semi_automatic = "Halvautomatisk"
 automatic = "Automatisk"
 
 [hint_knowledge]
-player = "The player's"
-full = "Full knowledge"
+player = "Spelarens"
+full = "Full kunskap"

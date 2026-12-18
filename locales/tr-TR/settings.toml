@@ -47,8 +47,8 @@ aura_size = "Aura boyutu"
 priority = "İşlem önceliği"
 clear_history = "Geçmişi ve istatistikleri sil"
 line = "{label} {value}"
-hint_knowledge = "Hint knowledge"
-stock_memory = "Stock memory"
+hint_knowledge = "İpucu bilgisi"
+stock_memory = "Deste hafızası"
 
 master = "Ses"
 music_enabled = "Müzik"
@@ -147,8 +147,8 @@ music_place = "Müziği yalnızca oyun sırasında veya ana menüde ve diğer ek
 fades_on_win = "Kazanma kutlaması çalarken arka plan müziğini kısar, sonra yeniden açar."
 celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastgele, Davul, Trompet."
 
-hint_knowledge = "What a hint in play may know: the whole deal, or only what the player sees. Full blocks memory."
-stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge."
+hint_knowledge = "İpucu oyunda tüm dağıtımı ya da yalnızca oyuncunun gördüklerini bilir. Tam bilgi deste hafızasını engeller."
+stock_memory = "Oyuncunun hatırladığı deste kartı sayısı, 1–24. Tam bilgiyle engellenir."
 
 [value]
 on = "Açık"
@@ -369,5 +369,5 @@ semi_automatic = "Yarı otomatik"
 automatic = "Otomatik"
 
 [hint_knowledge]
-player = "The player's"
-full = "Full knowledge"
+player = "Oyuncunun bilgisi"
+full = "Tam bilgi"

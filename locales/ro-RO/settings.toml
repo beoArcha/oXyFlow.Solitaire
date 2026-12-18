@@ -47,8 +47,8 @@ aura_size = "Mărime aură"
 priority = "Prioritate proces"
 clear_history = "Șterge istoricul și statisticile"
 line = "{label} {value}"
-hint_knowledge = "Hint knowledge"
-stock_memory = "Stock memory"
+hint_knowledge = "Cunoștințele indiciului"
+stock_memory = "Memoria pachetului"
 
 master = "Sunet"
 music_enabled = "Muzică"
@@ -147,8 +147,8 @@ music_place = "Rulează muzica doar în timpul jocului sau și în meniul princi
 fades_on_win = "Scade muzica de fundal cât rulează sărbătoarea de victorie, apoi o readuce."
 celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, Rulou de tobă sau Trompete."
 
-hint_knowledge = "What a hint in play may know: the whole deal, or only what the player sees. Full blocks memory."
-stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge."
+hint_knowledge = "Indiciul știe toată împărțirea sau doar ce vede jucătorul. Cele complete blochează memoria pachetului."
+stock_memory = "Câte cărți din pachet reține jucătorul, de la 1 la 24. Blocat de cele complete."
 
 [value]
 on = "Pornit"
@@ -369,5 +369,5 @@ semi_automatic = "Semiautomat"
 automatic = "Automat"
 
 [hint_knowledge]
-player = "The player's"
-full = "Full knowledge"
+player = "Ale jucătorului"
+full = "Cunoștințe complete"
