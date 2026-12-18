@@ -47,6 +47,8 @@ aura_size = "Ukuran aura"
 priority = "Prioritas proses"
 clear_history = "Hapus riwayat dan statistik"
 line = "{label} {value}"
+hint_knowledge = "Hint knowledge"
+stock_memory = "Stock memory"
 
 master = "Suara"
 music_enabled = "Musik"
@@ -144,6 +146,9 @@ genre = "Izinkan genre ini dalam daftar putar musik acak. Minimal satu genre tet
 music_place = "Mainkan musik hanya selama permainan, atau juga di menu utama dan layar lain."
 fades_on_win = "Pudarkan musik latar saat perayaan kemenangan dimainkan, lalu kembalikan."
 celebration = "Pilih perayaan mana yang dimainkan di layar kemenangan: Acak, Tabuhan drum atau Terompet."
+
+hint_knowledge = "What a hint in play may know: the whole deal, or only what the player sees. Full blocks memory."
+stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge."
 
 [value]
 on = "Aktif"
@@ -362,3 +367,7 @@ trumpets = "Terompet"
 off = "Nonaktif"
 semi_automatic = "Semi-otomatis"
 automatic = "Otomatis"
+
+[hint_knowledge]
+player = "The player's"
+full = "Full knowledge"

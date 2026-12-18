@@ -264,7 +264,8 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
             assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
             assert!(
                 lines.iter().any(|line| is_focused_row(line, *field)),
-                "{locale:?} {tab:?} missing focus on {field:?}"
+                "{locale:?} {tab:?} missing focus on {field:?}:\n{}",
+                lines.join("\n")
             );
             screen.handle(&null, Some(SettingsInput::Nav(Nav::Down)), &ctx);
         }

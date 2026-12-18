@@ -47,6 +47,8 @@ aura_size = "Auragrootte"
 priority = "Procesprioriteit"
 clear_history = "Geschiedenis en statistieken wissen"
 line = "{label} {value}"
+hint_knowledge = "Hintkennis"
+stock_memory = "Stapelgeheugen"
 
 master = "Geluid"
 music_enabled = "Muziek"
@@ -144,6 +146,9 @@ genre = "Sta dit genre toe in de willekeurige muzieklijst. Minstens één blijft
 music_place = "Muziek alleen tijdens het spel, of ook in het hoofdmenu en op andere schermen."
 fades_on_win = "Dempt achtergrondmuziek tijdens het winststuk en keert daarna terug."
 celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel of Fanfares."
+
+hint_knowledge = "Een hint in het spel weet alles of alleen wat de speler ziet. Volledige kennis blokkeert het stapelgeheugen."
+stock_memory = "Hoeveel stapelkaarten de speler onthoudt, 1 tot 24. Geblokkeerd bij volledige kennis."
 
 [value]
 on = "Aan"
@@ -362,3 +367,7 @@ trumpets = "Fanfares"
 off = "Uit"
 semi_automatic = "Halfautomatisch"
 automatic = "Automatisch"
+
+[hint_knowledge]
+player = "Die van de speler"
+full = "Volledige kennis"

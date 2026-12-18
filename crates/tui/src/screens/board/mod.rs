@@ -145,6 +145,7 @@ impl BoardScreen {
         action: Option<BoardInput>,
         ctx: &ViewCtx<'_>,
     ) -> Effect {
+        self.sync_hint_knowledge(ctx.settings);
         match action {
             Some(BoardInput::Command(BoardCommand::Guide)) if self.panel_unavailable() => {
                 self.open_guide_window(ctx)
@@ -166,6 +167,7 @@ impl BoardScreen {
 
     /// Draws the board screen.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        self.sync_hint_knowledge(ctx.settings);
         self.drawn = self.place(area, ctx);
         let (buttons, moves_map) = view::draw(frame, self, ctx);
         self.buttons = buttons;

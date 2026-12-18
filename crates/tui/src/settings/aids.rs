@@ -1,7 +1,9 @@
 //! The board aids: visual hints, side panels, auto-finish and quick move. Settings and the quick
 //! options change the same values: a change works at once and is saved for all games.
 
-use super::{AuraMode, AuraStyle, Settings, WasteKey};
+use super::{
+    AuraMode, AuraStyle, HintMode, Settings, WasteKey, clamp_stock_memory, step_stock_memory,
+};
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
 
@@ -23,6 +25,8 @@ pub struct Aids {
     pub quick_move: bool,
     pub waste_key: WasteKey,
     pub no_moves_dialog: bool,
+    pub hint_mode: HintMode,
+    pub stock_memory: u8,
 }
 
 /// One aid, as a row in Settings and in the quick options dialog.
@@ -36,11 +40,13 @@ pub enum Aid {
     QuickMove,
     WasteKey,
     NoMovesDialog,
+    HintKnowledge,
+    StockMemory,
 }
 
 impl Aid {
     /// Every aid, top to bottom.
-    pub const ALL: [Aid; 8] = [
+    pub const ALL: [Aid; 10] = [
         Aid::Aura,
         Aid::TargetMarks,
         Aid::GuidePanel,
@@ -49,6 +55,8 @@ impl Aid {
         Aid::QuickMove,
         Aid::WasteKey,
         Aid::NoMovesDialog,
+        Aid::HintKnowledge,
+        Aid::StockMemory,
     ];
 
     pub const fn label_key(self) -> &'static str {
@@ -61,6 +69,8 @@ impl Aid {
             Aid::QuickMove => "settings.row.quick_move",
             Aid::WasteKey => "settings.row.waste_key",
             Aid::NoMovesDialog => "settings.row.no_moves_dialog",
+            Aid::HintKnowledge => "settings.row.hint_knowledge",
+            Aid::StockMemory => "settings.row.stock_memory",
         }
     }
 
@@ -74,6 +84,8 @@ impl Aid {
             Aid::QuickMove => "settings.desc.quick_move",
             Aid::WasteKey => "settings.desc.waste_key",
             Aid::NoMovesDialog => "settings.desc.no_moves_dialog",
+            Aid::HintKnowledge => "settings.desc.hint_knowledge",
+            Aid::StockMemory => "settings.desc.stock_memory",
         }
     }
 
@@ -86,29 +98,33 @@ impl Aid {
             | Aid::AutoFinish
             | Aid::QuickMove
             | Aid::WasteKey
-            | Aid::NoMovesDialog => false,
+            | Aid::NoMovesDialog
+            | Aid::HintKnowledge
+            | Aid::StockMemory => false,
         }
     }
 
     /// Columns this aid's label is indented in Settings under its controlling switch.
     pub(crate) const fn indent(self) -> usize {
         match self {
-            Aid::Aura => 2,
+            Aid::Aura | Aid::StockMemory => 2,
             Aid::TargetMarks
             | Aid::GuidePanel
             | Aid::MovesPanel
             | Aid::AutoFinish
             | Aid::QuickMove
             | Aid::WasteKey
-            | Aid::NoMovesDialog => 0,
+            | Aid::NoMovesDialog
+            | Aid::HintKnowledge => 0,
         }
     }
 
-    /// The switch that blocks this aid under `aura_style` and `quick_move`, if any.
+    /// The switch that blocks this aid under `aura_style`, `quick_move` and `hint_mode`, if any.
     pub(crate) const fn blocker(
         self,
         aura_style: AuraStyle,
         quick_move: bool,
+        hint_mode: HintMode,
     ) -> Option<AidBlocker> {
         match self {
             Aid::Aura => match aura_style {
@@ -122,16 +138,22 @@ impl Aid {
                     Some(AidBlocker::Aid(Aid::QuickMove))
                 }
             }
+            Aid::StockMemory => match hint_mode {
+                HintMode::Full => Some(AidBlocker::Aid(Aid::HintKnowledge)),
+                HintMode::Player => None,
+            },
             Aid::TargetMarks
             | Aid::GuidePanel
             | Aid::MovesPanel
             | Aid::AutoFinish
             | Aid::QuickMove
-            | Aid::NoMovesDialog => None,
+            | Aid::NoMovesDialog
+            | Aid::HintKnowledge => None,
         }
     }
 
-    /// Whether the aid is on; the aura counts as on when it is full.
+    /// Whether the aid is on; the aura counts as on when it is full. The two choice rows are
+    /// always on so they step rather than toggle the menu cue.
     pub const fn is_on(self, aids: &Aids) -> bool {
         match self {
             Aid::Aura => match aids.aura {
@@ -148,15 +170,17 @@ impl Aid {
                 WasteKey::Off => false,
                 WasteKey::SemiAutomatic | WasteKey::Automatic => true,
             },
+            Aid::HintKnowledge | Aid::StockMemory => true,
         }
     }
 
     /// The value as the player reads it.
     pub fn value_text(self, aids: &Aids) -> String {
-        let on = self.is_on(aids);
         let key = match self {
+            Aid::StockMemory => return clamp_stock_memory(aids.stock_memory).to_string(),
+            Aid::HintKnowledge => aids.hint_mode.label_key(),
             Aid::Aura => {
-                if on {
+                if self.is_on(aids) {
                     "settings.aura.full"
                 } else {
                     "settings.aura.focus_only"
@@ -169,7 +193,7 @@ impl Aid {
             | Aid::AutoFinish
             | Aid::QuickMove
             | Aid::NoMovesDialog => {
-                if on {
+                if self.is_on(aids) {
                     "settings.value.on"
                 } else {
                     "settings.value.off"
@@ -225,6 +249,8 @@ impl Aid {
             Aid::QuickMove => next.quick_move = !aids.quick_move,
             Aid::WasteKey => next.waste_key = aids.waste_key.stepped(forward),
             Aid::NoMovesDialog => next.no_moves_dialog = !aids.no_moves_dialog,
+            Aid::HintKnowledge => next.hint_mode = aids.hint_mode.stepped(forward),
+            Aid::StockMemory => next.stock_memory = step_stock_memory(aids.stock_memory, forward),
         }
         next
     }
@@ -245,6 +271,8 @@ impl Settings {
             quick_move: self.quick_move,
             waste_key: self.waste_key,
             no_moves_dialog: self.no_moves_dialog,
+            hint_mode: self.hint_mode,
+            stock_memory: self.stock_memory,
         }
     }
 
@@ -258,6 +286,8 @@ impl Settings {
             quick_move: aids.quick_move,
             waste_key: aids.waste_key,
             no_moves_dialog: aids.no_moves_dialog,
+            hint_mode: aids.hint_mode,
+            stock_memory: clamp_stock_memory(aids.stock_memory),
             ..self.clone()
         }
     }
@@ -278,6 +308,8 @@ mod tests {
             quick_move: false,
             waste_key: WasteKey::SemiAutomatic,
             no_moves_dialog: false,
+            hint_mode: HintMode::Full,
+            stock_memory: 7,
         };
         let settings = Settings::default().with_aids(aids);
         assert_eq!(settings.aids(), aids);
@@ -291,7 +323,7 @@ mod tests {
             let once = aid.toggled(&base);
             assert_ne!(once, base, "{aid:?}");
             assert_eq!(aid.stepped(&once, false), base, "{aid:?}");
-            if aid != Aid::WasteKey {
+            if !matches!(aid, Aid::WasteKey | Aid::StockMemory | Aid::HintKnowledge) {
                 assert_eq!(aid.is_on(&once), !aid.is_on(&base), "{aid:?}");
                 assert_eq!(aid.toggled(&once), base, "{aid:?}");
             }

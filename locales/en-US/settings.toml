@@ -47,6 +47,8 @@ aura_size = "Aura size"
 priority = "Process priority"
 clear_history = "Clear history and statistics"
 line = "{label} {value}"
+hint_knowledge = "Hint knowledge"
+stock_memory = "Stock memory"
 
 master = "Sound"
 music_enabled = "Music"
@@ -144,6 +146,9 @@ genre = "Allow this genre in the random music playlist. At least one genre stays
 music_place = "Play music only during a game, or in the main menu and other screens too."
 fades_on_win = "Fade background music out while a win celebration plays, then fade it back in."
 celebration = "Choose which celebration plays on the win screen: Random, Drum roll or Trumpets."
+
+hint_knowledge = "What a hint in play may know: the whole deal, or only what the player sees. Full blocks memory."
+stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge."
 
 [value]
 on = "On"
@@ -362,3 +367,7 @@ trumpets = "Trumpets"
 off = "Off"
 semi_automatic = "Semi-automatic"
 automatic = "Automatic"
+
+[hint_knowledge]
+player = "The player's"
+full = "Full knowledge"

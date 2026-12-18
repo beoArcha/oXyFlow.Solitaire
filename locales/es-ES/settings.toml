@@ -47,6 +47,8 @@ aura_size = "Tamaño del aura"
 priority = "Prioridad del proceso"
 clear_history = "Borrar historial y estadísticas"
 line = "{label} {value}"
+hint_knowledge = "Conocimiento de pistas"
+stock_memory = "Memoria del mazo"
 
 master = "Sonido"
 music_enabled = "Música"
@@ -144,6 +146,9 @@ genre = "Permite este género en la lista musical aleatoria. Al menos uno sigue 
 music_place = "Música solo durante la partida o también en el menú principal y otras pantallas."
 fades_on_win = "Atenúa la música de fondo mientras suena la pieza de victoria y luego vuelve."
 celebration = "Elige la celebración al ganar: Aleatoria, Redobles o Fanfarrias."
+
+hint_knowledge = "Pista en juego: sabe toda la partida o solo lo que ve el jugador. Completo bloquea la memoria."
+stock_memory = "Cuántas cartas del mazo recuerda el jugador, de 1 a 24. Bloqueado por conocimiento completo."
 
 [value]
 on = "Sí"
@@ -362,3 +367,7 @@ trumpets = "Fanfarrias"
 off = "No"
 semi_automatic = "Semiautomático"
 automatic = "Automático"
+
+[hint_knowledge]
+player = "El del jugador"
+full = "Conocimiento completo"

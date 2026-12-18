@@ -13,6 +13,7 @@ mod console_face;
 mod dock;
 mod file;
 mod full_screen;
+mod hint_mode;
 mod interface;
 mod low_vision;
 mod modes;
@@ -30,6 +31,8 @@ pub use color_vision::ColorVision;
 pub use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
 pub use full_screen::{Decision, FullScreen, TerminalKind, decide};
+pub use hint_mode::HintMode;
+pub(crate) use hint_mode::{DEFAULT_STOCK_MEMORY, clamp_stock_memory, step_stock_memory};
 pub use interface::{AuraColour, AuraSize, AuraStyle, InterfaceSize};
 pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
 pub use modes::{AuraMode, ColorMode, GameGroup, GlyphMode};
@@ -104,6 +107,12 @@ pub struct Settings {
     /// Whether the no-moves-left dialog opens by itself when a game has no legal moves. An older
     /// saved value without the field loads as `true`.
     pub no_moves_dialog: bool,
+    /// What a hint in play may know: the whole deal or the player's knowledge. An older saved
+    /// value without the field loads as the player's.
+    pub hint_mode: HintMode,
+    /// How many stock cards a hint with the player's knowledge remembers (1 to 24). An older
+    /// saved value without the field loads as 3.
+    pub stock_memory: u8,
     /// What the export of the game shows: the player view, as at the table, or the full view for
     /// a fault report. An older saved value without the field loads as `Player`.
     pub export_view: ExportView,
@@ -196,6 +205,8 @@ impl Default for Settings {
             quick_move: true,
             waste_key: WasteKey::Automatic,
             no_moves_dialog: true,
+            hint_mode: HintMode::Player,
+            stock_memory: DEFAULT_STOCK_MEMORY,
             export_view: ExportView::Player,
             export_format: ExportFormat::Json,
             aura: AuraMode::Full,

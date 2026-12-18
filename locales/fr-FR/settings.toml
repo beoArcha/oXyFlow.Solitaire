@@ -47,6 +47,8 @@ aura_size = "Taille de l'aura"
 priority = "Priorité du processus"
 clear_history = "Effacer l'historique et les stats"
 line = "{label} {value}"
+hint_knowledge = "Connaissance des indices"
+stock_memory = "Mémoire de la pioche"
 
 master = "Son"
 music_enabled = "Musique"
@@ -144,6 +146,9 @@ genre = "Autorise ce genre dans la liste musicale aléatoire. Au moins un genre 
 music_place = "Musique seulement en partie, ou aussi au menu principal et sur les autres écrans."
 fades_on_win = "Baisse la musique de fond pendant le morceau de victoire puis la rétablit."
 celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements de tambour ou Fanfares."
+
+hint_knowledge = "Un indice en jeu sait toute la donne ou seulement ce que le joueur voit. Le complet bloque la pioche."
+stock_memory = "Cartes de la pioche que le joueur retient, de 1 à 24. Bloqué par le complet."
 
 [value]
 on = "Oui"
@@ -362,3 +367,7 @@ trumpets = "Fanfares"
 off = "Non"
 semi_automatic = "Semi-auto"
 automatic = "Automatique"
+
+[hint_knowledge]
+player = "Celle du joueur"
+full = "Connaissance complète"
