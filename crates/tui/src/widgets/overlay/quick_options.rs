@@ -1,9 +1,9 @@
 //! The quick options dialog of the board: Sound, Music and the board aids (aura, target marks,
-//! guide panel, possible moves panel, auto-finish, quick move, waste key, no moves dialog), then
-//! the answers of the winnable check and the buttons New game, Restart, Winnable? and Close
-//! ([`super::quick_buttons`]). Every change takes effect at once and is saved for all games.
-//! Rows and buttons form one focus ring: Tab, Shift+Tab, Up and Down walk it; Left and Right
-//! change a row and move between the buttons.
+//! guide panel, possible moves panel, auto-finish, quick move, waste key, no moves dialog, hint
+//! knowledge, stock memory), then the answers of the winnable check and the buttons New game,
+//! Restart, Winnable? and Close ([`super::quick_buttons`]). Every change takes effect at once and
+//! is saved for all games. Rows and buttons form one focus ring: Tab, Shift+Tab, Up and Down walk
+//! it; Left and Right change a row and move between the buttons.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};

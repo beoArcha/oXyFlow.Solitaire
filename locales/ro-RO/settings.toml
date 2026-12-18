@@ -47,6 +47,8 @@ aura_size = "Mărime aură"
 priority = "Prioritate proces"
 clear_history = "Șterge istoricul și statisticile"
 line = "{label} {value}"
+hint_knowledge = "Cunoștințele indiciului"
+stock_memory = "Memoria pachetului"
 
 master = "Sunet"
 music_enabled = "Muzică"
@@ -144,6 +146,9 @@ genre = "Permite acest gen în lista aleatoare de muzică. Cel puțin un gen ră
 music_place = "Rulează muzica doar în timpul jocului sau și în meniul principal și alte ecrane."
 fades_on_win = "Scade muzica de fundal cât rulează sărbătoarea de victorie, apoi o readuce."
 celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, Rulou de tobă sau Trompete."
+
+hint_knowledge = "Indiciul știe toată împărțirea sau doar ce vede jucătorul. Cele complete blochează memoria pachetului."
+stock_memory = "Câte cărți din pachet reține jucătorul, de la 1 la 24. Blocat de cele complete."
 
 [value]
 on = "Pornit"
@@ -362,3 +367,7 @@ trumpets = "Trompete"
 off = "Oprit"
 semi_automatic = "Semiautomat"
 automatic = "Automat"
+
+[hint_knowledge]
+player = "Ale jucătorului"
+full = "Cunoștințe complete"

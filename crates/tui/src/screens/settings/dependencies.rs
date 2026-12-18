@@ -6,7 +6,7 @@ use super::values::is_unavailable;
 use crate::app::FontFacts;
 use crate::audio::AudioChannel;
 use crate::screens::ViewCtx;
-use crate::settings::{Aid, AidBlocker, Aids, AuraStyle, Settings};
+use crate::settings::{Aid, AidBlocker, Aids, AuraStyle, HintMode, Settings};
 
 const fn dependent_sound_switch(
     sound: SoundField,
@@ -44,12 +44,13 @@ const fn dependent_sound_switch(
 }
 
 /// The switch row whose setting blocks `field`, regardless of device availability.
-pub(crate) const fn dependent_switch(
+pub(crate) const fn dependent_switch_with_hint(
     field: Field,
     sound_enabled: bool,
     music_enabled: bool,
     aura_style: AuraStyle,
     quick_move: bool,
+    hint_mode: HintMode,
 ) -> Option<Field> {
     match field {
         Field::Sound(sound) => dependent_sound_switch(sound, sound_enabled, music_enabled),
@@ -57,7 +58,7 @@ pub(crate) const fn dependent_switch(
             AuraStyle::MarksOnly => Some(Field::AuraStyle),
             AuraStyle::Halo | AuraStyle::Frame => None,
         },
-        Field::Aid(aid) => match aid.blocker(aura_style, quick_move) {
+        Field::Aid(aid) => match aid.blocker(aura_style, quick_move, hint_mode) {
             Some(AidBlocker::AuraStyle) => Some(Field::AuraStyle),
             Some(AidBlocker::Aid(switch)) => Some(Field::Aid(switch)),
             None => None,
@@ -92,6 +93,23 @@ pub(crate) const fn dependent_switch(
     }
 }
 
+pub(crate) const fn dependent_switch(
+    field: Field,
+    sound_enabled: bool,
+    music_enabled: bool,
+    aura_style: AuraStyle,
+    quick_move: bool,
+) -> Option<Field> {
+    dependent_switch_with_hint(
+        field,
+        sound_enabled,
+        music_enabled,
+        aura_style,
+        quick_move,
+        HintMode::Player,
+    )
+}
+
 /// The switch row that blocks `field` from raw switch values and device capabilities.
 pub(crate) fn blocking_switch_parts(
     field: Field,
@@ -107,7 +125,7 @@ pub(crate) fn blocking_switch_parts(
 
 /// The aid switch that blocks `aid`, using the same rule as Settings.
 pub(crate) const fn blocking_aid(aid: Aid, aids: &Aids) -> Option<Aid> {
-    match aid.blocker(AuraStyle::Halo, aids.quick_move) {
+    match aid.blocker(AuraStyle::Halo, aids.quick_move, aids.hint_mode) {
         Some(AidBlocker::Aid(switch)) => Some(switch),
         Some(AidBlocker::AuraStyle) | None => None,
     }
@@ -121,16 +139,16 @@ pub(super) fn blocking_switch(
     audio_available: bool,
     facts: FontFacts,
 ) -> Option<Field> {
-    blocking_switch_parts(
+    if is_unavailable(field, audio_available, facts) {
+        return None;
+    }
+    dependent_switch_with_hint(
         field,
-        (
-            settings.audio.enabled,
-            settings.audio.music.enabled,
-            settings.aura_style,
-            settings.quick_move,
-        ),
-        audio_available,
-        facts,
+        settings.audio.enabled,
+        settings.audio.music.enabled,
+        settings.aura_style,
+        settings.quick_move,
+        settings.hint_mode,
     )
 }
 

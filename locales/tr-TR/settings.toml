@@ -47,6 +47,8 @@ aura_size = "Aura boyutu"
 priority = "İşlem önceliği"
 clear_history = "Geçmişi ve istatistikleri sil"
 line = "{label} {value}"
+hint_knowledge = "İpucu bilgisi"
+stock_memory = "Deste hafızası"
 
 master = "Ses"
 music_enabled = "Müzik"
@@ -144,6 +146,9 @@ genre = "Bu türün rastgele müzik listesinde çalmasına izin verir. En az bir
 music_place = "Müziği yalnızca oyun sırasında veya ana menüde ve diğer ekranlarda da çal."
 fades_on_win = "Kazanma kutlaması çalarken arka plan müziğini kısar, sonra yeniden açar."
 celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastgele, Davul, Trompet."
+
+hint_knowledge = "İpucu oyunda tüm dağıtımı ya da yalnızca oyuncunun gördüklerini bilir. Tam bilgi deste hafızasını engeller."
+stock_memory = "Oyuncunun hatırladığı deste kartı sayısı, 1–24. Tam bilgiyle engellenir."
 
 [value]
 on = "Açık"
@@ -362,3 +367,7 @@ trumpets = "Trompet"
 off = "Kapalı"
 semi_automatic = "Yarı otomatik"
 automatic = "Otomatik"
+
+[hint_knowledge]
+player = "Oyuncunun bilgisi"
+full = "Tam bilgi"

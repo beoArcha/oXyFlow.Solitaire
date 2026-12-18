@@ -47,6 +47,8 @@ aura_size = "Leuchtbreite"
 priority = "Prozesspriorität"
 clear_history = "Verlauf und Statistik löschen"
 line = "{label} {value}"
+hint_knowledge = "Hinweiswissen"
+stock_memory = "Talon-Gedächtnis"
 
 master = "Ton"
 music_enabled = "Musik"
@@ -144,6 +146,9 @@ genre = "Dieses Genre in der zufälligen Musikplaylist zulassen. Mindestens eine
 music_place = "Musik nur im Spiel oder auch im Hauptmenü und auf anderen Bildschirmen."
 fades_on_win = "Blendet die Hintergrundmusik während des Gewinnstücks aus und danach wieder ein."
 celebration = "Wählt die Feier auf dem Gewinnbildschirm: Zufällig, Trommelwirbel oder Fanfaren."
+
+hint_knowledge = "Was ein Hinweis im Spiel wissen darf: das ganze Spiel oder nur das Sichtbare. Voll sperrt Talon-Gedächtnis."
+stock_memory = "Wie viele Talon-Karten sich der Spieler merkt, 1 bis 24. Gesperrt bei vollem Wissen."
 
 [value]
 on = "Ein"
@@ -362,3 +367,7 @@ trumpets = "Fanfaren"
 off = "Aus"
 semi_automatic = "Halbautomatisch"
 automatic = "Automatisch"
+
+[hint_knowledge]
+player = "Spielerwissen"
+full = "Volles Wissen"
