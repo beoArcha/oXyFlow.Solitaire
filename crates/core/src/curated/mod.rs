@@ -60,6 +60,19 @@ mod tests {
     }
 
     #[test]
+    fn every_table_key_names_exactly_one_variant() {
+        let mut keys = HashSet::new();
+        for (key, _) in table::TABLE {
+            let matches = Variant::ALL
+                .into_iter()
+                .filter(|variant| variant.rules().key() == *key)
+                .count();
+            assert_eq!(matches, 1, "{key}");
+            assert!(keys.insert(*key), "{key}");
+        }
+    }
+
+    #[test]
     fn every_variant_with_a_solver_has_three_distinct_seeds_on_every_level() {
         for variant in Variant::ALL {
             if !crate::solver::has_model(variant) {

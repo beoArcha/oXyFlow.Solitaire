@@ -1,4 +1,3 @@
-use std::collections::BTreeSet;
 use std::time::Duration;
 
 use oxysol_core::{Move, ScorpionRules, Variant};
@@ -44,33 +43,6 @@ fn all_scans() -> Vec<VariantScan> {
         .collect()
 }
 
-fn imported_types(rendered: &str) -> BTreeSet<&str> {
-    let line = rendered
-        .lines()
-        .find(|line| line.starts_with("use crate::game::{"))
-        .expect("the table has a crate::game import line");
-    let inner = line
-        .strip_prefix("use crate::game::{")
-        .expect("the import line starts with the crate::game prefix")
-        .strip_suffix("};")
-        .expect("the import line ends with };");
-    inner.split(", ").collect()
-}
-
-fn named_types(rendered: &str) -> BTreeSet<&str> {
-    let mut named = BTreeSet::new();
-    for part in rendered.split('(') {
-        let part = part.trim_start();
-        let end = part
-            .find(|character: char| !character.is_ascii_alphanumeric())
-            .unwrap_or(part.len());
-        if part[end..].starts_with("::") {
-            named.insert(&part[..end]);
-        }
-    }
-    named
-}
-
 #[test]
 fn equal_values_share_the_average_of_their_ranks() {
     assert_eq!(percentiles(&[5, 1, 5, 9]), vec![0.5, 0.0, 0.5, 1.0]);
@@ -104,34 +76,13 @@ fn fewer_than_fifteen_seeds_pick_nothing() {
 }
 
 #[test]
-fn every_type_named_for_all_variants_is_imported_and_every_import_is_named() {
+fn table_names_each_variant_by_its_stable_key() {
     let rendered = table(&all_scans());
-    assert_eq!(rendered.matches("Variant::").count(), Variant::ALL.len());
-    let named = named_types(&rendered);
-    assert!(named.contains("ScorpionRules"), "{named:?}");
-    let imported = imported_types(&rendered);
-    let unnamed: Vec<_> = named.difference(&imported).collect();
-    assert!(unnamed.is_empty(), "named but not imported: {unnamed:?}");
-    let unused: Vec<_> = imported.difference(&named).collect();
-    assert!(unused.is_empty(), "imported but not named: {unused:?}");
-}
-
-#[test]
-fn todays_subset_without_scorpion_imports_exactly_todays_import_line() {
-    let scans: Vec<VariantScan> = Variant::ALL
-        .into_iter()
-        .filter(|variant| !matches!(variant, Variant::Scorpion(_)))
-        .map(|variant| scan(variant, 999))
-        .collect();
-    let rendered = table(&scans);
-    let line = rendered
-        .lines()
-        .find(|line| line.starts_with("use crate::game::{"))
-        .expect("the table has a crate::game import line");
-    assert_eq!(
-        line,
-        "use crate::game::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules};"
-    );
+    for variant in Variant::ALL {
+        let entry = format!("        \"{}\",", variant.rules().key());
+        assert_eq!(rendered.matches(&entry).count(), 1, "{variant:?}");
+    }
+    assert!(!rendered.contains("Variant::"));
 }
 
 #[test]
@@ -141,14 +92,14 @@ fn table_renders_one_scan_exactly() {
 //! by hand; regenerate it with the command instead.
 
 use super::PER_LEVEL;
-use crate::game::{ScorpionRules, Variant};
+use crate::game::Variant;
 
 /// Three seeds for each of the five levels, easiest first.
 pub(super) type Levels = [[u64; PER_LEVEL]; 5];
 
-const TABLE: &[(Variant, Levels)] = &[
+pub(super) const TABLE: &[(&str, Levels)] = &[
     (
-        Variant::Scorpion(ScorpionRules::Classic),
+        \"scorpion_classic\",
         [
             [0, 1, 2],
             [3, 4, 5],
@@ -161,9 +112,10 @@ const TABLE: &[(Variant, Levels)] = &[
 
 /// The levels of `variant`, when the table has them.
 pub(super) fn levels(variant: Variant) -> Option<&'static Levels> {
+    let key = variant.rules().key();
     TABLE
         .iter()
-        .find(|(entry, _)| *entry == variant)
+        .find(|(entry, _)| *entry == key)
         .map(|(_, levels)| levels)
 }
 ";
@@ -177,19 +129,20 @@ fn table_with_no_scans_is_the_head_followed_by_the_tail() {
 //! by hand; regenerate it with the command instead.
 
 use super::PER_LEVEL;
-use crate::game::{Variant};
+use crate::game::Variant;
 
 /// Three seeds for each of the five levels, easiest first.
 pub(super) type Levels = [[u64; PER_LEVEL]; 5];
 
-const TABLE: &[(Variant, Levels)] = &[
+pub(super) const TABLE: &[(&str, Levels)] = &[
 ];
 
 /// The levels of `variant`, when the table has them.
 pub(super) fn levels(variant: Variant) -> Option<&'static Levels> {
+    let key = variant.rules().key();
     TABLE
         .iter()
-        .find(|(entry, _)| *entry == variant)
+        .find(|(entry, _)| *entry == key)
         .map(|(_, levels)| levels)
 }
 ";
