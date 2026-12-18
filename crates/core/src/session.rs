@@ -10,6 +10,7 @@ mod position;
 mod record;
 mod sample;
 mod stock_memory;
+mod vote;
 
 use position::position_key;
 use record::replay;
