@@ -314,7 +314,13 @@ Rules of the `Game` contract:
   `Four`), and `FromStart` refuses a snapshot whose cell count disagrees with the option; Eight Off
   and Seahaven Towers ignore the option (narrowed away by `GameOptions::for_variant`). The solver
   covers every option of `GameOptions` on every variant that has a model (P7-13);
-  `SolverRecipe::covers` remains the gate for a future recipe with narrower coverage.
+  `SolverRecipe::covers` remains the gate for a future recipe with narrower coverage. An option
+  that can make a dead test or a layout unsound switches it (T-70): Klondike with any card on an
+  empty column stores 24-byte codes, Spider with a deal onto empty columns drops its "fewer than ten
+  cards" dead test, Golf with king stops and TriPeaks without the wrap build their rank groups for
+  that rule. The default budget follows the options only for Klondike with limited stock passes
+  (350,000 instead of 100,000, the most that keeps the two lanes under 32 MiB). Verdicts and times
+  for seeds 0-49 of every option are in T-29.
 
   `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
   `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under
