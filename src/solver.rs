@@ -2,8 +2,8 @@
 //! in each of the two lanes (whole deals, and a position in play), in the order they were queued.
 //! Cancelling a lane bumps its generation counter, so queued jobs are skipped and any search in
 //! flight stops within one poll of [`oxysol_core::solver::STOP_POLL_NODES`]. At most one heavy
-//! search (decision T-70) runs at a time; a heavy position query stops a heavy deals search and
-//! lets the deals lane re-ask it afterwards.
+//! search runs at a time, so the two lanes together stay within their memory limit; a heavy
+//! position query stops a heavy deals search and lets the deals lane re-ask it afterwards.
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
