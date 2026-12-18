@@ -2,14 +2,14 @@
 //! by hand; regenerate it with the command instead.
 
 use super::PER_LEVEL;
-use crate::game::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant, YukonRules};
+use crate::game::Variant;
 
 /// Three seeds for each of the five levels, easiest first.
 pub(super) type Levels = [[u64; PER_LEVEL]; 5];
 
-const TABLE: &[(Variant, Levels)] = &[
+pub(super) const TABLE: &[(&str, Levels)] = &[
     (
-        Variant::Klondike(DrawCount::One),
+        "klondike_one",
         [
             [11, 39, 67],
             [40, 49, 54],
@@ -19,7 +19,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Klondike(DrawCount::Three),
+        "klondike_three",
         [
             [62, 63, 67],
             [2, 22, 27],
@@ -29,7 +29,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Spider(SuitCount::One),
+        "spider_one",
         [
             [14, 17, 23],
             [10, 32, 58],
@@ -39,7 +39,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Spider(SuitCount::Two),
+        "spider_two",
         [
             [6, 32, 59],
             [45, 53, 55],
@@ -49,7 +49,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Spider(SuitCount::Four),
+        "spider_four",
         [
             [25, 56, 58],
             [16, 18, 65],
@@ -59,7 +59,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::FreeCell(FreeCellRules::Classic),
+        "free_cell",
         [
             [1, 46, 56],
             [13, 28, 45],
@@ -69,7 +69,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::FreeCell(FreeCellRules::BakersGame),
+        "bakers_game",
         [
             [11, 55, 60],
             [5, 16, 23],
@@ -79,7 +79,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::FreeCell(FreeCellRules::EightOff),
+        "eight_off",
         [
             [13, 20, 35],
             [12, 28, 47],
@@ -89,7 +89,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::FreeCell(FreeCellRules::SeahavenTowers),
+        "seahaven_towers",
         [
             [48, 50, 53],
             [7, 11, 65],
@@ -99,7 +99,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Pyramid(PyramidRules::Relaxed),
+        "pyramid_relaxed",
         [
             [18, 21, 82],
             [2, 10, 29],
@@ -109,7 +109,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Pyramid(PyramidRules::Classic),
+        "pyramid_classic",
         [
             [79, 113, 474],
             [17, 562, 681],
@@ -119,7 +119,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Yukon(YukonRules::Classic),
+        "yukon_classic",
         [
             [0, 6, 16],
             [4, 19, 26],
@@ -129,7 +129,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Yukon(YukonRules::Russian),
+        "yukon_russian",
         [
             [762, 805, 959],
             [157, 206, 960],
@@ -139,7 +139,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Yukon(YukonRules::Alaska),
+        "yukon_alaska",
         [
             [33, 35, 66],
             [45, 55, 62],
@@ -149,7 +149,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Yukon(YukonRules::Moosehide),
+        "yukon_moosehide",
         [
             [0, 23, 40],
             [1, 18, 43],
@@ -159,7 +159,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Yukon(YukonRules::Australian),
+        "yukon_australian",
         [
             [22, 149, 187],
             [35, 36, 108],
@@ -169,7 +169,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::Golf,
+        "golf",
         [
             [96, 101, 102],
             [40, 72, 93],
@@ -179,7 +179,7 @@ const TABLE: &[(Variant, Levels)] = &[
         ],
     ),
     (
-        Variant::TriPeaks,
+        "tri_peaks",
         [
             [0, 29, 45],
             [17, 18, 31],
@@ -192,8 +192,9 @@ const TABLE: &[(Variant, Levels)] = &[
 
 /// The levels of `variant`, when the table has them.
 pub(super) fn levels(variant: Variant) -> Option<&'static Levels> {
+    let key = variant.rules().key();
     TABLE
         .iter()
-        .find(|(entry, _)| *entry == variant)
+        .find(|(entry, _)| *entry == key)
         .map(|(_, levels)| levels)
 }
