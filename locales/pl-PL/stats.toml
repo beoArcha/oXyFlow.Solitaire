@@ -67,6 +67,7 @@ check = "Sprawdź"
 check_all = "Wszystkie"
 
 [check]
+work_stop = "{seconds} s, {key}: zatrzymaj"
 hint = "w: sprawdź tę grę   W: sprawdź wszystkie"
 running = "Sprawdzanie: {done} z {total}"
 finished = "Sprawdzanie zakończone ({total})"

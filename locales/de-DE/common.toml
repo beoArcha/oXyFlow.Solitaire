@@ -75,6 +75,7 @@ alert_title = "Hinweis"
 confirm_title = "Bitte bestätigen"
 
 [search]
+work_stop = "{seconds} s, {key} zum Stoppen"
 title = "Suche nach lösbarem Spiel"
 running = "Suche nach lösbarem Spiel für {variant}..."
 progress = "Geprüfte Seeds: {tried} von {cap}"

@@ -22,10 +22,12 @@ use crate::widgets::text::{clip, clip_start};
 /// Longest event text (including the 2-cell status sign), in columns.
 const EVENT_WIDTH: usize = 42;
 
-/// The buttons of the controls strip as drawn last: only the `Do:` row has any.
+/// The buttons of the controls strip as drawn last: only the `Do:` row has any. The event text
+/// is a click target while it names active solver work.
 #[derive(Debug, Default)]
 pub(super) struct Buttons {
     pub do_row: FooterMap,
+    pub event: Option<Rect>,
 }
 
 impl Buttons {
@@ -57,7 +59,7 @@ fn draw_now(
     guidance: &Guidance,
     event: Option<&Event>,
     ctx: &ViewCtx<'_>,
-) {
+) -> Option<Rect> {
     let width = usize::from(area.width);
     let budget = EVENT_WIDTH.min(width / 2);
     let shortest_body = guidance.shorter.last().unwrap_or(&guidance.now);
@@ -89,7 +91,13 @@ fn draw_now(
         Paragraph::new(Line::styled(now, theme.style(Token::Text, Token::Surface))),
         area,
     );
+    let mut event_rect = None;
     if let Some((text, tone)) = shown {
+        let columns = u16::try_from(text.chars().count())
+            .unwrap_or(u16::MAX)
+            .min(area.width);
+        let x = area.x + area.width.saturating_sub(columns);
+        event_rect = Some(Rect::new(x, area.y, columns, 1));
         let style = theme.style(event_token(tone), Token::Surface);
         frame.render_widget(
             Paragraph::new(Line::styled(text, style)).alignment(Alignment::Right),
@@ -106,6 +114,7 @@ fn draw_now(
         )
         .with_tag("now_row"),
     );
+    event_rect
 }
 
 /// Draws the `Do:` row as buttons and returns them. The entries that fit are the ones the row
@@ -132,9 +141,12 @@ pub(super) fn draw(
     let Some(guidance) = guidance else {
         return Buttons::default();
     };
-    draw_now(frame, now, guidance, event, ctx);
+    let event_rect = draw_now(frame, now, guidance, event, ctx);
     let do_row = draw_do(frame.buffer_mut(), possible, guidance, ctx);
-    Buttons { do_row }
+    Buttons {
+        do_row,
+        event: event_rect,
+    }
 }
 
 #[cfg(test)]

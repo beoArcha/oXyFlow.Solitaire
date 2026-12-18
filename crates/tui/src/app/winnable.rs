@@ -87,6 +87,16 @@ impl Asked {
     pub(super) fn owns(&self, id: u64) -> bool {
         self.stage == Stage::Checking(id)
     }
+
+    /// Whether the position question is still being checked.
+    pub(super) fn is_checking(&self) -> bool {
+        self.stage.is_checking()
+    }
+
+    /// Whether nothing has been played, so the position is the deal and shows the deal's check.
+    pub(super) fn is_at_deal(&self) -> bool {
+        matches!(self.stage, Stage::AtDeal)
+    }
 }
 
 impl App {
@@ -129,6 +139,7 @@ impl App {
             return Stage::Known(Proof::Unwinnable);
         }
         let id = self.next_query_id();
+        self.screens.board.start_here_work(self.now);
         self.solver.submit(Query {
             id,
             variant: spot.variant,

@@ -67,6 +67,7 @@ check = "Vérifier"
 check_all = "Tout vérifier"
 
 [check]
+work_stop = "{seconds} s, {key} pour arrêter"
 hint = "w : vérifier cette partie   W : tout vérifier"
 running = "Vérification : {done} sur {total}"
 finished = "Vérification terminée ({total})"

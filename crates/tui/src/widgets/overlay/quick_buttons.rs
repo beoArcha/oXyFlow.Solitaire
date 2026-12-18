@@ -2,6 +2,8 @@
 //! Close, in that order. A button does exactly what its board key does, through
 //! [`Effect::Board`], so the board keeps the only copy of that logic.
 
+use std::time::Instant;
+
 use ratatui::Frame;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
@@ -207,11 +209,11 @@ pub(super) fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize
     )
 }
 
-fn answers_text(board: &BoardScreen, glyphs: &Glyphs) -> String {
+fn answers_text(board: &BoardScreen, glyphs: &Glyphs, now: Instant) -> String {
     if !board.winnable_available() {
         return t("board.status.winnable_off").into_owned();
     }
-    let answers = board.answers(glyphs);
+    let answers = board.answers(glyphs, now);
     let separator = t("board.action.separator");
     match (answers.deal, answers.here) {
         (Some(deal), Some(here)) => format!("{deal}{separator}{here}"),
@@ -225,7 +227,7 @@ fn answers_text(board: &BoardScreen, glyphs: &Glyphs) -> String {
 pub(super) fn draw_answers(frame: &mut Frame, area: Rect, board: &BoardScreen, ctx: &ViewCtx<'_>) {
     frame.render_widget(
         Paragraph::new(Line::styled(
-            answers_text(board, ctx.glyphs),
+            answers_text(board, ctx.glyphs, ctx.now),
             ctx.theme.style(Token::Text, Token::Surface),
         )),
         area,

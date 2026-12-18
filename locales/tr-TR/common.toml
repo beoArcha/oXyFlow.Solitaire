@@ -75,6 +75,7 @@ alert_title = "Uyarı"
 confirm_title = "Lütfen onaylayın"
 
 [search]
+work_stop = "{seconds} s, {key} to stop"
 title = "Kazanılabilir bir el aranıyor"
 running = "{variant} için kazanılabilir bir el aranıyor..."
 progress = "Denenen tohum: {tried} / {cap}"

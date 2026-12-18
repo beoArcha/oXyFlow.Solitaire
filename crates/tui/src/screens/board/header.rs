@@ -19,6 +19,31 @@ use crate::i18n::{t, tf};
 use crate::screens::option_ui::option_ui;
 use crate::screens::variant_label_key;
 
+fn work_wrap(text: &str, width: usize) -> Vec<String> {
+    let mut tokens: Vec<String> = Vec::new();
+    let mut words = text.split_whitespace();
+    while let Some(word) = words.next() {
+        if word.chars().all(|c| c.is_ascii_digit())
+            && let Some(unit) = words.next()
+        {
+            tokens.push(format!("{word} {unit}"));
+        } else {
+            tokens.push(word.to_owned());
+        }
+    }
+    let mut lines: Vec<String> = Vec::new();
+    for token in tokens {
+        match lines.last_mut() {
+            Some(line) if line.chars().count() + 1 + token.chars().count() <= width => {
+                line.push(' ');
+                line.push_str(&token);
+            }
+            _ => lines.push(token),
+        }
+    }
+    lines
+}
+
 /// Index of the seed among the facts, and so the row of it in the `Game` box.
 pub(super) const SEED_ROW: u16 = 1;
 
@@ -29,6 +54,14 @@ pub(super) struct Facts {
     droppable: Vec<usize>,
     seed_at: usize,
     seed_len: usize,
+    deal_at: Option<usize>,
+    here_at: Option<usize>,
+}
+
+/// One line of the `Game` box and the fact it belongs to, when it is one.
+pub(super) struct BoxLine {
+    pub fact: Option<usize>,
+    pub line: Line<'static>,
 }
 
 /// What the solver answered, as the texts of the two facts about winnability.
@@ -43,6 +76,8 @@ pub(super) struct Row {
     pub area: Rect,
     pub line: Line<'static>,
     pub seed: Rect,
+    pub deal: Option<Rect>,
+    pub here: Option<Rect>,
 }
 
 fn cells(text: &str) -> usize {
@@ -106,13 +141,26 @@ impl Facts {
         }
         facts.extend(option_facts(session.variant(), session.options()));
         let first_answer = facts.len();
-        facts.extend([answers.deal, answers.here].into_iter().flatten());
-        droppable.extend((first_answer..facts.len()).rev());
+        let mut deal_at = None;
+        let mut here_at = None;
+        if let Some(text) = answers.deal {
+            deal_at = Some(facts.len());
+            facts.push(text);
+        }
+        if let Some(text) = answers.here {
+            here_at = Some(facts.len());
+            facts.push(text);
+        }
+        if first_answer < facts.len() {
+            droppable.extend((first_answer..facts.len()).rev());
+        }
         Self {
             facts,
             droppable,
             seed_at,
             seed_len: cells(&seed),
+            deal_at,
+            here_at,
         }
     }
 
@@ -140,7 +188,7 @@ impl Facts {
 
     /// The facts that fit `width`: the stock counter goes first, the answer for the position and
     /// the one for the deal next, so that the no-undo badge and the restart count stay.
-    fn fitting(&self, width: usize) -> Vec<&String> {
+    fn fitting(&self, width: usize) -> Vec<usize> {
         let mut kept: Vec<usize> = (0..self.facts.len()).collect();
         for dropped in &self.droppable {
             if Self::joined_width(&self.shown(&kept)) <= width {
@@ -148,35 +196,55 @@ impl Facts {
             }
             kept.retain(|index| index != dropped);
         }
-        self.shown(&kept)
+        kept
     }
 
     /// Whether `text` is among the facts the header row of `width` columns shows.
     pub(super) fn shows(&self, width: usize, text: &str) -> bool {
-        self.fitting(width).iter().any(|fact| fact.as_str() == text)
+        self.fitting(width)
+            .into_iter()
+            .filter_map(|index| self.facts.get(index))
+            .any(|fact| fact.as_str() == text)
     }
 
     /// The header row for `area`: the facts that fit, centered, the seed underlined.
     pub(super) fn row(&self, area: Rect, style: Style) -> Row {
         let width = usize::from(area.width);
-        let shown = self.fitting(width);
+        let kept = self.fitting(width);
+        let shown = self.shown(&kept);
         let separator = t("board.action.separator");
         let total = Self::joined_width(&shown).min(width);
         let left = (width / 2).saturating_sub(total / 2);
         let mut spans = Vec::new();
         let mut offset = 0;
         let mut seed = Rect::new(area.x, area.y, 0, 1);
-        for (index, fact) in shown.iter().enumerate() {
-            if index > 0 {
+        let mut deal = None;
+        let mut here = None;
+        for (position, (fact, index)) in shown.iter().zip(&kept).enumerate() {
+            if position > 0 {
                 spans.push(Span::styled(separator.to_string(), style));
                 offset += cells(&separator);
             }
-            if index == usize::from(SEED_ROW) {
+            let rect = Rect::new(
+                area.x
+                    .saturating_add(u16::try_from(left + offset).unwrap_or(u16::MAX)),
+                area.y,
+                u16::try_from(cells(fact)).unwrap_or(u16::MAX),
+                1,
+            )
+            .intersection(area);
+            if Some(*index) == self.deal_at {
+                deal = Some(rect);
+            }
+            if Some(*index) == self.here_at {
+                here = Some(rect);
+            }
+            if *index == usize::from(SEED_ROW) {
                 let start = u16::try_from(left + offset + self.seed_at).unwrap_or(0);
                 let len = u16::try_from(self.seed_len).unwrap_or(0);
                 seed = Rect::new(area.x + start, area.y, len, 1).intersection(area);
             }
-            spans.extend(self.spans(index, fact, style));
+            spans.extend(self.spans(*index, fact, style));
             offset += cells(fact);
         }
         let x = area.x + u16::try_from(left).unwrap_or(0);
@@ -185,6 +253,8 @@ impl Facts {
             area: Rect::new(x, area.y, rest, 1),
             line: Line::from(spans),
             seed,
+            deal,
+            here,
         }
     }
 
@@ -212,6 +282,34 @@ impl Facts {
             .collect()
     }
 
+    /// The index of the chosen-deal fact and of the position fact among the facts.
+    pub(super) fn answer_indices(&self) -> (Option<usize>, Option<usize>) {
+        (self.deal_at, self.here_at)
+    }
+
+    /// The lines of the `Game` box of `width` columns: a work answer that does not fit wraps
+    /// rather than loses its time and stop text, so the box shows all of it.
+    pub(super) fn box_lines(&self, width: usize, style: Style) -> Vec<BoxLine> {
+        let mut lines = Vec::new();
+        for (index, fact) in self.facts.iter().enumerate() {
+            let work = Some(index) == self.deal_at || Some(index) == self.here_at;
+            if work && cells(fact) > width {
+                for row in work_wrap(fact, width) {
+                    lines.push(BoxLine {
+                        fact: Some(index),
+                        line: Line::styled(row, style),
+                    });
+                }
+                continue;
+            }
+            lines.push(BoxLine {
+                fact: Some(index),
+                line: Line::from(self.spans(index, fact, style)),
+            });
+        }
+        lines
+    }
+
     /// The cells of the seed when the facts are the lines of a box whose text starts at `inner`.
     pub(super) fn seed_in_box(&self, inner: Rect) -> Rect {
         let start = u16::try_from(self.seed_at).unwrap_or(0);
@@ -229,7 +327,7 @@ impl BoardScreen {
             self.elapsed(now),
             self.undo_allowed,
             self.restarts,
-            self.answers(glyphs),
+            self.answers(glyphs, now),
         );
         Some(facts.with_card_size(self.card_size_note()))
     }

@@ -78,6 +78,9 @@ pub struct StatsScreen {
     other_pane_focused: bool,
     buttons: Vec<(Button, Rect)>,
     rows: Vec<(usize, Rect)>,
+    /// The progress line of a running check as drawn last, a click target that stops it.
+    progress_rect: Option<Rect>,
+    stop_requested: bool,
     footer: FooterMap,
     drag: Option<u16>,
     track: Rect,
@@ -111,6 +114,8 @@ impl StatsScreen {
             other_pane_focused: false,
             buttons: Vec::new(),
             rows: Vec::new(),
+            progress_rect: None,
+            stop_requested: false,
             footer: FooterMap::default(),
             drag: None,
             track: Rect::default(),
@@ -137,6 +142,8 @@ impl StatsScreen {
         self.refused = false;
         self.notice = None;
         self.run = None;
+        self.progress_rect = None;
+        self.stop_requested = false;
         self.drag = None;
         self.track = Rect::default();
     }

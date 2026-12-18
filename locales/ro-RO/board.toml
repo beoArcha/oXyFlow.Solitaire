@@ -1,4 +1,5 @@
 [header]
+work_stop = "{seconds} s, {key} to stop"
 seed = "sămânța {seed}"
 time = "Timp {time}"
 moves = "Mutări: {moves}"

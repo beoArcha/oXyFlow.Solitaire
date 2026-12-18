@@ -21,8 +21,14 @@ impl StatsScreen {
     }
 
     /// Draws the status line.
-    pub(super) fn draw_status(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+    pub(super) fn draw_status(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        self.progress_rect = None;
         if let Some(progress) = self.progress_text() {
+            let width = u16::try_from(progress.chars().count())
+                .unwrap_or(u16::MAX)
+                .min(area.width);
+            let x = area.x + area.width.saturating_sub(width) / 2;
+            self.progress_rect = Some(Rect::new(x, area.y, width, 1));
             centered(
                 frame,
                 area,

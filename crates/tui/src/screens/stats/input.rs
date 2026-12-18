@@ -85,6 +85,10 @@ impl StatsScreen {
         let Some(cell) = left_press(event) else {
             return Effect::None;
         };
+        if self.running() && self.progress_rect.is_some_and(|rect| contains(rect, cell)) {
+            self.stop_requested = true;
+            return Effect::None;
+        }
         if let Some(button) = self
             .buttons
             .iter()

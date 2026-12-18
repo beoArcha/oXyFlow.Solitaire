@@ -67,6 +67,7 @@ check = "Zkontrolovat"
 check_all = "Zkontrolovat vše"
 
 [check]
+work_stop = "{seconds} s, {key} to stop"
 hint = "w: zkontrolovat tuto hru   W: zkontrolovat vše nezkontrolované"
 running = "Kontrola vyhratelnosti: {done} z {total}"
 finished = "Kontrola vyhratelnosti hotová ({total})"

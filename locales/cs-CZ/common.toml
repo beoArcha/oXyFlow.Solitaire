@@ -75,6 +75,7 @@ alert_title = "Upozornění"
 confirm_title = "Potvrďte prosím"
 
 [search]
+work_stop = "{seconds} s, {key} to stop"
 title = "Hledání vyhratelné partie"
 running = "Hledá se vyhratelná partie hry {variant}..."
 progress = "Vyzkoušené seedy: {tried} z {cap}"

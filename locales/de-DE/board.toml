@@ -1,4 +1,5 @@
 [header]
+work_stop = "{seconds} s, {key} zum Stoppen"
 seed = "Seed {seed}"
 time = "Zeit {time}"
 moves = "Züge: {moves}"

@@ -415,6 +415,7 @@ fn text_dialogs() -> Vec<TextDialog> {
             can_play_unproven: false,
             focus: 1,
             frame: 0,
+            seconds: None,
         }),
         TextDialog::no_moves(true),
         TextDialog::no_moves(false),

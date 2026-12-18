@@ -33,6 +33,8 @@ pub struct SearchProgress {
     pub can_play_unproven: bool,
     pub focus: usize,
     pub frame: usize,
+    /// Whole seconds the search has worked once the stop hint is shown.
+    pub seconds: Option<u64>,
 }
 
 impl SearchProgress {
@@ -169,6 +171,7 @@ impl Search {
             can_play_unproven: self.candidate.is_some(),
             focus,
             frame: SolverWorkWidget::frame_at(now, self.started),
+            seconds: SolverWorkWidget::stop_seconds(now, self.started),
         }
     }
 }
@@ -246,6 +249,7 @@ mod tests {
             can_play_unproven: true,
             focus: 0,
             frame: 0,
+            seconds: None,
         };
         progress.step_focus(false);
         assert_eq!(progress.focus, 2);

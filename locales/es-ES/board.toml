@@ -1,6 +1,7 @@
 # Strings of the board area: pile and card names, guidance lines, the status line and dialogs.
 
 [header]
+work_stop = "{seconds} s, {key} para detener"
 seed = "semilla {seed}"
 time = "Tiempo {time}"
 moves = "Mov.: {moves}"

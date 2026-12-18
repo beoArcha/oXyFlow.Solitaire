@@ -75,6 +75,7 @@ alert_title = "Pemberitahuan"
 confirm_title = "Harap konfirmasi"
 
 [search]
+work_stop = "{seconds} s, {key} to stop"
 title = "Mencari pembagian yang bisa dimenangkan"
 running = "Mencari pembagian {variant} yang bisa dimenangkan..."
 progress = "Seed dicoba: {tried} dari {cap}"

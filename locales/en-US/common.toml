@@ -75,6 +75,7 @@ alert_title = "Notice"
 confirm_title = "Please confirm"
 
 [search]
+work_stop = "{seconds} s, {key} to stop"
 title = "Searching for a winnable deal"
 running = "Looking for a winnable deal of {variant}..."
 progress = "Seeds tried: {tried} of {cap}"

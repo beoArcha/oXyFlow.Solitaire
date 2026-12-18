@@ -31,6 +31,7 @@ fn all_modals() -> Vec<Modal> {
         can_play_unproven: true,
         focus: 0,
         frame: 0,
+        seconds: None,
     };
     vec![
         Modal::help(),

@@ -67,6 +67,7 @@ check = "Controleer"
 check_all = "Alles"
 
 [check]
+work_stop = "{seconds} s, {key} om te stoppen"
 hint = "w: dit spel controleren   W: alle controleren"
 running = "Controleren: {done} van {total}"
 finished = "Controle klaar ({total})"
