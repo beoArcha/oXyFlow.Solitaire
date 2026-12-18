@@ -8,9 +8,13 @@ use std::cell::OnceCell;
 mod hint;
 mod position;
 mod record;
+mod sample;
+mod stock_memory;
 
 use position::position_key;
+use record::replay;
 pub use record::{RestoreError, SessionRecord};
+use stock_memory::StockMemory;
 
 type Dealer = fn(Variant, u64, GameOptions) -> Box<dyn Game>;
 
@@ -26,6 +30,8 @@ pub struct Session {
     /// The key of every position from the deal up to `moves.len()`: as many entries as moves plus
     /// one, so the positions the game has had so far are `..=cursor` (T-85).
     positions: Vec<u64>,
+    /// Snapshot of remembered stock cards and their talon indices at every position `0..=moves.len()`.
+    stock_memories: Vec<StockMemory>,
     /// What this position answers, kept until the position changes (T-85).
     answers: Answers,
     knowledge: HintKnowledge,
@@ -38,29 +44,6 @@ struct Answers {
     legal_moves: OnceCell<Vec<Move>>,
     hint: OnceCell<Option<Move>>,
     rule_hint: OnceCell<Option<Move>>,
-}
-
-fn replay(
-    dealer: Dealer,
-    variant: Variant,
-    seed: u64,
-    options: GameOptions,
-    moves: &[Move],
-    keys: bool,
-) -> Result<(Box<dyn Game>, Vec<u64>), RestoreError> {
-    let mut game = dealer(variant, seed, options);
-    let mut positions = Vec::new();
-    if keys {
-        positions.push(position_key(&game.piles()));
-    }
-    for (index, &mv) in moves.iter().enumerate() {
-        game.apply(mv)
-            .map_err(|source| RestoreError::MoveRejected { index, source })?;
-        if keys {
-            positions.push(position_key(&game.piles()));
-        }
-    }
-    Ok((game, positions))
 }
 
 impl Session {
@@ -82,7 +65,10 @@ impl Session {
     ) -> Self {
         let options = options.for_variant(variant);
         let game = dealer(variant, seed, options);
-        let positions = vec![position_key(&game.piles())];
+        let piles = game.piles();
+        let positions = vec![position_key(&piles)];
+        let limit = StockMemory::limit_for(variant, HintKnowledge::DEFAULT);
+        let stock_memories = vec![StockMemory::initial(limit, &piles)];
         Self {
             variant,
             seed,
@@ -92,6 +78,7 @@ impl Session {
             moves: Vec::new(),
             cursor: 0,
             positions,
+            stock_memories,
             answers: Answers::default(),
             knowledge: HintKnowledge::DEFAULT,
         }
@@ -121,22 +108,25 @@ impl Session {
                 len: moves.len(),
             });
         }
+        let limit = StockMemory::limit_for(variant, HintKnowledge::DEFAULT);
         let applied = moves.get(..cursor).unwrap_or_default();
-        let (game, applied_positions) = replay(dealer, variant, seed, options, applied, true)?;
-        let positions = if cursor < moves.len() {
-            replay(dealer, variant, seed, options, &moves, true)?.1
+        let first = replay(dealer, variant, seed, options, applied, Some(limit))?;
+        let (positions, stock_memories) = if cursor < moves.len() {
+            let full = replay(dealer, variant, seed, options, &moves, Some(limit))?;
+            (full.positions, full.stock_memories)
         } else {
-            applied_positions
+            (first.positions, first.stock_memories)
         };
         Ok(Self {
             variant,
             seed,
             options,
             dealer,
-            game,
+            game: first.game,
             moves,
             cursor,
             positions,
+            stock_memories,
             answers: Answers::default(),
             knowledge: HintKnowledge::DEFAULT,
         })
@@ -156,12 +146,21 @@ impl Session {
     /// Applies `mv` and drops any moves that could have been redone. A rejected move changes
     /// neither the game nor the history.
     pub fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
+        let limit = self.stock_limit();
+        let before = (limit > 0).then(|| self.game.piles());
         self.game.apply(mv)?;
+        let after = self.game.piles();
+        let memory = self.stock_memories.get(self.cursor).map_or_else(
+            || StockMemory::initial(limit, &after),
+            |current| current.after_move(before.as_deref(), &after),
+        );
         self.moves.truncate(self.cursor);
         self.moves.push(mv);
         self.cursor = self.moves.len();
         self.positions.truncate(self.cursor);
-        self.positions.push(position_key(&self.game.piles()));
+        self.positions.push(position_key(&after));
+        self.stock_memories.truncate(self.cursor);
+        self.stock_memories.push(memory);
         self.position_changed();
         Ok(())
     }
@@ -172,17 +171,17 @@ impl Session {
             return false;
         };
         let applied = self.moves.get(..target).unwrap_or_default();
-        let Ok((game, _)) = replay(
+        let Ok(replayed) = replay(
             self.dealer,
             self.variant,
             self.seed,
             self.options,
             applied,
-            false,
+            None,
         ) else {
             return false;
         };
-        self.game = game;
+        self.game = replayed.game;
         self.cursor = target;
         self.position_changed();
         true
@@ -226,10 +225,14 @@ impl Session {
     /// Back to the dealt position of the same seed with an empty history.
     pub fn restart(&mut self) {
         self.game = (self.dealer)(self.variant, self.seed, self.options);
+        let piles = self.game.piles();
         self.moves.clear();
         self.cursor = 0;
         self.positions.clear();
-        self.positions.push(position_key(&self.game.piles()));
+        self.positions.push(position_key(&piles));
+        self.stock_memories.clear();
+        self.stock_memories
+            .push(StockMemory::initial(self.stock_limit(), &piles));
         self.position_changed();
     }
 
@@ -248,6 +251,23 @@ impl Session {
 
     fn position_changed(&mut self) {
         self.answers = Answers::default();
+    }
+
+    pub(super) fn stock_limit(&self) -> usize {
+        StockMemory::limit_for(self.variant, self.knowledge)
+    }
+
+    pub(super) fn rebuild_stock_memories(&mut self, limit: usize) {
+        if let Ok(replayed) = replay(
+            self.dealer,
+            self.variant,
+            self.seed,
+            self.options,
+            &self.moves,
+            Some(limit),
+        ) {
+            self.stock_memories = replayed.stock_memories;
+        }
     }
 
     /// The moves that finish the current game when it is a certain win, see
@@ -277,5 +297,7 @@ impl Session {
 mod cache_tests;
 #[cfg(test)]
 mod hint_tests;
+#[cfg(test)]
+mod stock_memory_tests;
 #[cfg(test)]
 mod tests;

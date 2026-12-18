@@ -1,9 +1,16 @@
 //! Position keys: a hash of the table that tells two positions of one game apart, so the session
-//! can recognise a hint that would return to a position the game already had (T-85).
+//! can recognise a hint that would return to a position the game already had (T-85), plus a
+//! platform-independent hash of the visible state for deterministic hint sampling.
 
-use crate::pile::PileSnapshot;
+use super::stock_memory::StockMemory;
+use crate::card::Card;
+use crate::game::{GameOptions, StockPasses, StockStatus, Variant};
+use crate::pile::{PileRef, PileSnapshot};
+use crate::rules::{RANKS, suit_index};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
+
+const HASH_PRIME: u64 = 0x9E37_79B9_7F4A_7C15;
 
 /// The key of a position: the piles, their card ids and which cards are face up. Keys are derived
 /// from the game and never saved, so a key means something only within one session.
@@ -18,6 +25,108 @@ pub(super) fn position_key(piles: &[PileSnapshot]) -> u64 {
         }
     }
     hasher.finish()
+}
+
+/// Deterministic 64-bit seed derived solely from the visible table, options, stock counters, and
+/// remembered stock slots — never from hidden cards, card ids, or the deal seed.
+pub(super) fn visible_seed(
+    variant: Variant,
+    options: GameOptions,
+    piles: &[PileSnapshot],
+    stock_status: Option<StockStatus>,
+    memory: &StockMemory,
+) -> u64 {
+    let mut hash = HASH_PRIME;
+    for &byte in variant.rules().key().as_bytes() {
+        feed(&mut hash, u64::from(byte));
+    }
+    feed_options(&mut hash, options.for_variant(variant));
+    feed_stock_status(&mut hash, stock_status);
+    feed_piles(&mut hash, piles);
+    let mut slots: Vec<(usize, u8)> = memory
+        .stock_slots()
+        .map(|(index, card)| (index, face_of(card)))
+        .collect();
+    slots.sort_unstable();
+    feed(&mut hash, u64::try_from(slots.len()).unwrap_or(u64::MAX));
+    for (index, face) in slots {
+        feed(&mut hash, u64::try_from(index).unwrap_or(u64::MAX));
+        feed(&mut hash, u64::from(face));
+    }
+    hash
+}
+
+fn mix(mut z: u64) -> u64 {
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn feed(hash: &mut u64, value: u64) {
+    *hash = mix(*hash ^ value.wrapping_add(HASH_PRIME));
+}
+
+fn feed_options(hash: &mut u64, options: GameOptions) {
+    let passes = match options.klondike_passes {
+        StockPasses::Unlimited => 0,
+        StockPasses::Three => 1,
+        StockPasses::One => 2,
+    };
+    let flags = u64::from(options.klondike_any_empty)
+        | (u64::from(options.spider_deal_empty) << 1)
+        | (u64::from(options.golf_wrap) << 2)
+        | (u64::from(options.golf_king_stops) << 3)
+        | (u64::from(options.tripeaks_no_wrap) << 4);
+    feed(hash, passes);
+    feed(hash, flags);
+    feed(
+        hash,
+        u64::try_from(options.freecell_cells.count()).unwrap_or(0),
+    );
+}
+
+fn feed_stock_status(hash: &mut u64, status: Option<StockStatus>) {
+    let Some(status) = status else {
+        feed(hash, 0);
+        return;
+    };
+    feed(hash, 1);
+    feed(hash, u64::from(status.recycles));
+    feed(hash, status.recycles_left.map_or(u64::MAX, u64::from));
+    feed(hash, status.deals_left.map_or(u64::MAX, u64::from));
+}
+
+fn feed_piles(hash: &mut u64, piles: &[PileSnapshot]) {
+    feed(hash, u64::try_from(piles.len()).unwrap_or(u64::MAX));
+    for snapshot in piles {
+        feed_pile_ref(hash, snapshot.pile);
+        feed(
+            hash,
+            u64::try_from(snapshot.cards.len()).unwrap_or(u64::MAX),
+        );
+        for tc in &snapshot.cards {
+            feed(hash, u64::from(tc.face_up));
+            if tc.face_up {
+                feed(hash, u64::from(face_of(tc.card)));
+            }
+        }
+    }
+}
+
+fn feed_pile_ref(hash: &mut u64, pile: PileRef) {
+    let (tag, a, b) = match pile {
+        PileRef::Stock => (0, 0, 0),
+        PileRef::Waste => (1, 0, 0),
+        PileRef::Foundation(i) => (2, u64::from(i), 0),
+        PileRef::Tableau(i) => (3, u64::from(i), 0),
+        PileRef::Cell(i) => (4, u64::from(i), 0),
+        PileRef::Pyramid { row, index } => (5, u64::from(row), u64::from(index)),
+    };
+    feed(hash, (tag << 16) | (a << 8) | b);
+}
+
+fn face_of(card: Card) -> u8 {
+    suit_index(card.suit) * RANKS + card.rank.index()
 }
 
 #[cfg(test)]

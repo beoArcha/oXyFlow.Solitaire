@@ -3,14 +3,40 @@
 
 use crate::game::{GameOptions, StockStatus, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::SolveBudget;
 use crate::solver::recipe::Start;
 use crate::solver::search::{Hooks, Outcome, Searched};
+use crate::solver::{SolveBudget, Verdict};
 
 fn unknown() -> Searched {
     Searched {
         outcome: Outcome::OutOfBudget,
         nodes: 0,
+    }
+}
+
+fn never_stop() -> bool {
+    false
+}
+
+/// Solves the position described by `piles` and `stock_status` for `variant` under `options`,
+/// within `budget`. Answers `Verdict::Unknown` when `variant` has no model, does not cover
+/// `options`, or `piles` does not fit the variant.
+pub fn solve_from_piles(
+    variant: Variant,
+    options: GameOptions,
+    piles: &[PileSnapshot],
+    stock_status: Option<StockStatus>,
+    budget: SolveBudget,
+) -> Verdict {
+    let hooks = Hooks {
+        finish: &|_| None,
+        stop: &never_stop,
+    };
+    let searched = search_from_piles(variant, options, piles, stock_status, budget, hooks);
+    match searched.outcome {
+        Outcome::Won(moves) => Verdict::Winnable { moves },
+        Outcome::Exhausted(_) => Verdict::Unwinnable,
+        Outcome::OutOfBudget | Outcome::Stopped => Verdict::Unknown,
     }
 }
 
@@ -34,4 +60,113 @@ pub(super) fn search_from_piles(
         stock: stock_status,
     };
     recipe.run(&start, budget.nodes, hooks)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::card::{Card, CardId, Rank, Suit};
+    use crate::game::{DrawCount, ScorpionRules, deal};
+    use crate::pile::{PileRef, TableCard};
+
+    #[test]
+    fn solve_from_piles_solves_a_winnable_deal() {
+        let variant = Variant::Klondike(DrawCount::One);
+        let mut game = deal(variant, 3);
+        let Verdict::Winnable { moves } = solve_from_piles(
+            variant,
+            GameOptions::DEFAULT,
+            &game.piles(),
+            game.stock_status(),
+            SolveBudget::nodes(40_000),
+        ) else {
+            panic!("expected winnable verdict");
+        };
+        assert!(!moves.is_empty());
+        assert!(moves.iter().all(|&mv| game.apply(mv).is_ok()));
+        assert!(game.is_won());
+    }
+
+    #[test]
+    fn solve_from_piles_proves_a_dead_position_unwinnable() {
+        let face_up = |suit, rank| TableCard {
+            card: Card {
+                id: CardId(0),
+                suit,
+                rank,
+            },
+            face_up: true,
+        };
+        let piles = vec![
+            PileSnapshot {
+                pile: PileRef::Stock,
+                cards: vec![TableCard {
+                    card: Card {
+                        id: CardId(1),
+                        suit: Suit::Spades,
+                        rank: Rank::Ace,
+                    },
+                    face_up: false,
+                }],
+            },
+            PileSnapshot {
+                pile: PileRef::Waste,
+                cards: vec![face_up(Suit::Clubs, Rank::King)],
+            },
+            PileSnapshot {
+                pile: PileRef::Tableau(0),
+                cards: vec![face_up(Suit::Hearts, Rank::Five)],
+            },
+        ];
+        assert_eq!(
+            solve_from_piles(
+                Variant::Golf,
+                GameOptions::DEFAULT,
+                &piles,
+                None,
+                SolveBudget::nodes(1_000),
+            ),
+            Verdict::Unwinnable
+        );
+    }
+
+    #[test]
+    fn solve_from_piles_returns_unknown_for_unmodeled_or_bad_piles() {
+        let scorpion = Variant::Scorpion(ScorpionRules::Classic);
+        let game = deal(scorpion, 0);
+        assert_eq!(
+            solve_from_piles(
+                scorpion,
+                GameOptions::DEFAULT,
+                &game.piles(),
+                game.stock_status(),
+                SolveBudget::nodes(1_000),
+            ),
+            Verdict::Unknown
+        );
+        let oversized_stock = vec![PileSnapshot {
+            pile: PileRef::Stock,
+            cards: vec![
+                TableCard {
+                    card: Card {
+                        id: CardId(0),
+                        suit: Suit::Spades,
+                        rank: Rank::Ace,
+                    },
+                    face_up: false,
+                };
+                25
+            ],
+        }];
+        assert_eq!(
+            solve_from_piles(
+                Variant::Klondike(DrawCount::One),
+                GameOptions::DEFAULT,
+                &oversized_stock,
+                None,
+                SolveBudget::nodes(1_000),
+            ),
+            Verdict::Unknown
+        );
+    }
 }
