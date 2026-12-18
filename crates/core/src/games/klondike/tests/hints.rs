@@ -301,3 +301,165 @@ fn full_knowledge_keeps_the_stock_last_after_look_ahead() {
         Some(transfer(WASTE, tab(0), 1))
     );
 }
+
+fn full_suit(suit: char) -> Vec<Card> {
+    let codes: Vec<String> = RANKS.iter().map(|r| format!("{r}{suit}")).collect();
+    cards(&codes.join(" "))
+}
+
+fn report_position() -> Klondike {
+    let mut game = table();
+    game.foundations[0] = full_suit('C');
+    game.foundations[1] = full_suit('D');
+    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    game.foundations[3] = cards("AS 2S");
+    game.stock = cards("5S");
+    game.columns[0] = column("3S", "4S");
+    game.columns[1] = column("KH QH JH 10H 9H 8H 7H 6H KS QS JS 10S 9S 8S 7S", "6S");
+    game
+}
+
+fn session_with(variant: crate::game::Variant, game: Klondike) -> crate::session::Session {
+    use std::cell::RefCell;
+    thread_local! {
+        static PRESET: RefCell<Option<Klondike>> = const { RefCell::new(None) };
+    }
+    PRESET.with(|slot| *slot.borrow_mut() = Some(game));
+    fn dealer(
+        _variant: crate::game::Variant,
+        _seed: u64,
+        _options: crate::game::GameOptions,
+    ) -> Box<dyn Game> {
+        let game = PRESET
+            .with(|slot| slot.borrow().clone())
+            .expect("preset Klondike game");
+        Box::new(game)
+    }
+    let mut session =
+        crate::session::Session::with_dealer(variant, 0, crate::game::GameOptions::DEFAULT, dealer);
+    session.set_hint_knowledge(HintKnowledge::Rules);
+    session
+}
+
+fn pile_top(piles: &[crate::pile::PileSnapshot], target: PileRef) -> Option<Card> {
+    piles
+        .iter()
+        .find(|p| p.pile == target)
+        .and_then(|p| p.cards.last())
+        .map(|tc| tc.card)
+}
+
+fn assert_no_down_then_up_in_a_row(session: &mut crate::session::Session, label: &str) {
+    let mut previous: Option<(Move, Card)> = None;
+    for _ in 0..2_000 {
+        if session.game().is_won() {
+            return;
+        }
+        let Some(mv) = session.rule_hint() else {
+            return;
+        };
+        let moved = mv
+            .source()
+            .and_then(|from| pile_top(&session.game().piles(), from));
+        if let (
+            Some((
+                Move::Transfer {
+                    from: PileRef::Foundation(_),
+                    to: prev_to,
+                    count: 1,
+                },
+                prev_card,
+            )),
+            Move::Transfer {
+                from,
+                to: PileRef::Foundation(_),
+                count: 1,
+            },
+            Some(card),
+        ) = (previous, mv, moved)
+        {
+            assert!(
+                !(from == prev_to && card == prev_card),
+                "{label}: moved {card:?} down then straight back up"
+            );
+        }
+        assert_eq!(session.apply(mv), Ok(()), "{label}: {mv:?}");
+        previous = moved.map(|card| (mv, card));
+    }
+}
+
+#[test]
+fn report_position_hints_foundation_take_back_and_wins_through_session() {
+    let game = report_position();
+    let expected = transfer(found(2), tab(1), 1);
+    let candidates = game.hint_candidates(HintKnowledge::Rules);
+    assert_eq!(candidates.first(), Some(&expected), "{candidates:?}");
+    assert_eq!(candidates.last(), Some(&Move::Stock), "{candidates:?}");
+
+    let mut session = session_with(crate::game::Variant::Klondike(DrawCount::One), game);
+    assert_eq!(session.rule_hint(), Some(expected));
+    assert_no_down_then_up_in_a_row(&mut session, "report_position");
+    assert!(session.game().is_won());
+}
+
+#[test]
+fn take_back_that_enables_only_a_partial_run_is_not_a_candidate() {
+    let mut game = table();
+    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    game.columns[0] = column("9C", "5D 4S");
+    game.columns[1] = column("", "6S");
+    assert!(game.legal_moves().contains(&transfer(found(2), tab(1), 1)));
+    assert!(
+        !game
+            .hint_candidates(HintKnowledge::Rules)
+            .contains(&transfer(found(2), tab(1), 1))
+    );
+}
+
+#[test]
+fn take_back_that_lets_a_waste_card_play_is_a_candidate() {
+    let mut game = table();
+    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    game.waste = cards("4S");
+    game.columns[1] = column("", "6S");
+    let candidates = game.hint_candidates(HintKnowledge::Rules);
+    assert!(
+        candidates.contains(&transfer(found(2), tab(1), 1)),
+        "{candidates:?}"
+    );
+}
+
+#[test]
+fn take_back_ranks_below_direct_gain_and_above_stock() {
+    let mut game = table();
+    game.foundations[2] = cards("AH 2H 3H 4H 5H");
+    game.columns[0] = column("3S", "4S");
+    game.columns[1] = column("", "6S");
+    game.waste = cards("8D");
+    game.columns[2] = column("", "9C");
+    game.stock = cards("2C");
+    let candidates = game.hint_candidates(HintKnowledge::Rules);
+    let direct = candidates
+        .iter()
+        .position(|&mv| mv == transfer(WASTE, tab(2), 1))
+        .unwrap();
+    let take_back = candidates
+        .iter()
+        .position(|&mv| mv == transfer(found(2), tab(1), 1))
+        .unwrap();
+    let stock = candidates.iter().position(|&mv| mv == Move::Stock).unwrap();
+    assert!(direct < take_back, "{candidates:?}");
+    assert!(take_back < stock, "{candidates:?}");
+}
+
+#[test]
+fn following_hints_through_session_never_moves_a_card_down_and_up_in_a_row() {
+    for draw in [DrawCount::One, DrawCount::Three] {
+        for seed in 0..40 {
+            let mut session =
+                crate::session::Session::new(crate::game::Variant::Klondike(draw), seed);
+            session.set_hint_knowledge(HintKnowledge::Rules);
+            assert_no_down_then_up_in_a_row(&mut session, &format!("{draw:?} seed {seed}"));
+        }
+    }
+}
