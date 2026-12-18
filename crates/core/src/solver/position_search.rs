@@ -3,20 +3,9 @@
 
 use crate::game::{GameOptions, StockStatus, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::recipe::Start;
+use crate::solver::recipe::{Start, unknown_search};
 use crate::solver::search::{Hooks, Outcome, Searched};
-use crate::solver::{SolveBudget, Verdict};
-
-fn unknown() -> Searched {
-    Searched {
-        outcome: Outcome::OutOfBudget,
-        nodes: 0,
-    }
-}
-
-fn never_stop() -> bool {
-    false
-}
+use crate::solver::{SolveBudget, Verdict, never_stop};
 
 /// Solves the position described by `piles` and `stock_status` for `variant` under `options`,
 /// within `budget`. Answers `Verdict::Unknown` when `variant` has no model, does not cover
@@ -51,7 +40,7 @@ pub(super) fn search_from_piles(
     hooks: Hooks,
 ) -> Searched {
     let Some(recipe) = variant.rules().solver() else {
-        return unknown();
+        return unknown_search();
     };
     let start = Start {
         variant,

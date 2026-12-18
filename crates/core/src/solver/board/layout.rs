@@ -1,10 +1,16 @@
 use super::{Columns, SUITS};
+use crate::card::Suit;
+use crate::rules::suit_index;
 use crate::solver::face::{Face, KING, RANKS, rank, suit};
 use crate::solver::packed::{Reader, Word};
 
-pub(in crate::solver) const FULL_DECK_BITS: u64 = (1_u64 << 52) - 1;
-pub(in crate::solver) const BLACK_SUITS: [u8; 2] = [0, 3];
-pub(in crate::solver) const RED_SUITS: [u8; 2] = [1, 2];
+const DECK_SIZE: usize = SUITS * RANKS as usize;
+
+pub(in crate::solver) const FULL_DECK_BITS: u64 = (1_u64 << DECK_SIZE) - 1;
+pub(in crate::solver) const BLACK_SUITS: [u8; 2] =
+    [suit_index(Suit::Clubs), suit_index(Suit::Spades)];
+pub(in crate::solver) const RED_SUITS: [u8; 2] =
+    [suit_index(Suit::Diamonds), suit_index(Suit::Hearts)];
 
 /// The cards no decoded field has placed yet.
 pub(in crate::solver) struct Unplaced(pub(in crate::solver) u64);
@@ -26,8 +32,6 @@ impl Unplaced {
         })
     }
 }
-
-const DECK_SIZE: usize = SUITS * RANKS as usize;
 
 #[inline]
 pub(in crate::solver) fn root_column_state<const COLUMNS: usize, const DEPTH: usize>(

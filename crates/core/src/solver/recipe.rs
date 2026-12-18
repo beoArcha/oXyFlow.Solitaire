@@ -1,4 +1,4 @@
-//! Search recipes carried by each variant's [`crate::game::GameRules`] (decision T-88).
+//! Search recipes carried by each variant's [`crate::game::GameRules`].
 //!
 //! A [`SolverRecipe`] binds a concrete [`Model`] and search [`Strategy`] into a single function
 //! pointer at compile time, so the universal solver dispatches once per search with zero dynamic
@@ -26,15 +26,15 @@ pub(in crate::solver) trait FromStart: Model + Sized {
 }
 
 /// Pruned search plan whose return type ([`PrunedSearched`]) cannot construct
-/// [`Outcome::Exhausted`](crate::solver::search::Outcome::Exhausted), preserving the P8-60
-/// completeness boundary at compile time.
+/// [`Outcome::Exhausted`](crate::solver::search::Outcome::Exhausted), preserving the completeness
+/// boundary at compile time.
 pub(in crate::solver) trait PrunedPlan {
     type Model: FromStart;
     fn run(root: &Self::Model, prefix: &[Move], budget: u64, hooks: Hooks<'_>) -> PrunedSearched;
 }
 
-/// Heap threshold (10 MiB) above which a solver search is classified as heavy under decision T-70,
-/// so at most one heavy search runs at a time.
+/// Solver heap (10 MiB) above which a search is heavy. Only one heavy search runs at a time, so
+/// the two solver lanes together stay within 32 MiB.
 pub const HEAVY_THRESHOLD_BYTES: usize = 10 * 1024 * 1024;
 
 type SearchFn = fn(&Start<'_>, u64, Hooks<'_>) -> Searched;
@@ -60,7 +60,7 @@ pub(in crate::solver) fn always_heavy(_: GameOptions) -> bool {
 }
 
 /// Search configuration carried by a variant: its default node budget, which options it covers,
-/// whether searches are heavy (decision T-70), and the monomorphized search entry point.
+/// whether its searches are heavy, and the monomorphized search entry point.
 #[derive(Clone, Copy)]
 pub struct SolverRecipe {
     budget: u64,
@@ -70,7 +70,7 @@ pub struct SolverRecipe {
     search: SearchFn,
 }
 
-fn unknown() -> Searched {
+pub(in crate::solver) fn unknown_search() -> Searched {
     Searched {
         outcome: Outcome::OutOfBudget,
         nodes: 0,
@@ -87,7 +87,7 @@ fn run_from_start<M: FromStart>(
 ) -> Searched {
     match M::from_start(start) {
         Some(position) => search(&position, budget, hooks),
-        None => unknown(),
+        None => unknown_search(),
     }
 }
 
@@ -194,26 +194,23 @@ impl SolverRecipe {
         }
     }
 
-    /// Sets how the default node budget depends on options already narrowed to the variant.
     pub(in crate::solver) const fn with_budget(mut self, budget_for: BudgetFn) -> Self {
         self.budget_for = budget_for;
         self
     }
 
-    /// Sets the coverage predicate evaluated on options already narrowed to the variant.
     pub(in crate::solver) const fn with_covers(mut self, covers: CoversFn) -> Self {
         self.covers = covers;
         self
     }
 
-    /// Sets whether searches can exceed [`HEAVY_THRESHOLD_BYTES`] for options already narrowed to
-    /// the variant (decision T-70).
+    /// Sets the heavy predicate, evaluated on options already narrowed to the variant.
     pub(in crate::solver) const fn with_heavy(mut self, heavy: HeavyFn) -> Self {
         self.heavy = heavy;
         self
     }
 
-    /// Default node budget for this variant with default options.
+    /// The base node budget before the per-options adjustment of [`Self::budget_for`].
     pub const fn budget(&self) -> u64 {
         self.budget
     }
@@ -230,9 +227,8 @@ impl SolverRecipe {
         (self.covers)(variant_options)
     }
 
-    /// Whether searching under `variant_options` (already narrowed with
-    /// [`GameOptions::for_variant`]) can exceed [`HEAVY_THRESHOLD_BYTES`] of solver heap
-    /// (decision T-70).
+    /// Whether a search under `variant_options` (already narrowed with
+    /// [`GameOptions::for_variant`]) is heavy, see [`HEAVY_THRESHOLD_BYTES`].
     pub fn is_heavy(&self, variant_options: GameOptions) -> bool {
         (self.heavy)(variant_options)
     }
@@ -246,7 +242,7 @@ impl SolverRecipe {
         hooks: Hooks<'_>,
     ) -> Searched {
         if !(self.covers)(start.options) {
-            return unknown();
+            return unknown_search();
         }
         (self.search)(start, budget, hooks)
     }

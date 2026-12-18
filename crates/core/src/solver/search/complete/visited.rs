@@ -97,7 +97,7 @@ pub(in crate::solver) fn run_stored<M: Model, C: StateCodec<M>>(
 }
 
 /// Runs best-first with `codec_for(root)` (or whole positions); the root is settled and alive.
-pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
+fn run_stored_settled<M: Model, C: StateCodec<M>>(
     root: &M,
     prefix: &[Move],
     codec_for: impl FnOnce(&M) -> Option<C>,
@@ -112,7 +112,7 @@ pub(in crate::solver) fn run_stored_settled<M: Model, C: StateCodec<M>>(
 
 /// Runs best-first with an open-addressed [`super::super::visited::VisitedTable`] and
 /// `codec_for(root)` (or whole positions); the root is settled and alive.
-pub(in crate::solver) fn run_stored_table_settled<M, C>(
+fn run_stored_table_settled<M, C>(
     root: &M,
     prefix: &[Move],
     codec_for: impl FnOnce(&M) -> Option<C>,

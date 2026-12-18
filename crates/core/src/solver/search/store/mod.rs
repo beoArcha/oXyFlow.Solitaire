@@ -21,7 +21,6 @@ pub(in crate::solver) trait StateCodec<M> {
     fn decode(&self, code: &Self::Code) -> Option<M>;
 }
 
-/// Trivial codec that keeps whole cloned positions.
 pub(in crate::solver::search) struct Whole;
 
 impl<M: Clone> StateCodec<M> for Whole {

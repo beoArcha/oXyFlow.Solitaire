@@ -46,8 +46,13 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
 - Cyclomatic complexity: 8 per function, 30 per file; duplication: 45 % per file, 30 % per module (aims 30 % and 15 %); errors in `crates/core/src/solver/**`, warnings elsewhere (T-101).
 - No ordinary comments inside function bodies and no decorative separators. Allowed: `///`, `//!`,
   `// SAFETY:`. Prefer a well-named function or constant over a comment.
-- Write a `///` or `//!` only for a public API, the meaning of a constant, the reason behind a non-trivial
-  solution, or a TODO. Never one that repeats the code, such as a list of its steps or a name in other words.
+- A comment must help the reader, and comments stay as few as that allows, so they never become a burden of
+  their own to read and keep true (Clean Code, applied with judgement). Write one for what the code cannot
+  say: a public API, the meaning of a constant, a game rule or other business decision, why the code is the
+  way it is, or a TODO. A complex algorithm or a non-obvious trick deserves a clear explanation, as long as
+  it needs. Never a routine description that repeats the code (a list of its steps, a name in other words),
+  and never a decision or card ID such as `T-70` or `P8-31`: say the reason in words; the history is in git
+  and `docs/tech/decisions.md`.
 - A number or string with a meaning is a constant named after that meaning. 0, 1, log messages and test data stay literals.
 - Forbidden outside tests: `unwrap()`, `expect()`, `panic!`, `todo!`, `unimplemented!`, `dbg!`.
 - `unsafe` and `#[allow]` only with a justification (`reason = "..."`, `// SAFETY:`).

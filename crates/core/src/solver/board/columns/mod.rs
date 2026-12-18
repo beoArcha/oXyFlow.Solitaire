@@ -119,7 +119,8 @@ impl<const COLUMNS: usize, const DEPTH: usize> Columns<COLUMNS, DEPTH> {
         feed_unordered(hash, &mut hashes[..active]);
     }
 
-    /// The columns in any order: two tables that differ only by their order get the same key.
+    /// Feeds the columns in any order: two tables that differ only by the order of their columns
+    /// get the same key, so the search visits such a position once.
     pub(in crate::solver) fn feed(&self, hash: &mut PositionHash) {
         self.feed_active(COLUMNS, hash);
     }

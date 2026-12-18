@@ -1,4 +1,4 @@
-//! No hint may change nothing (P8-29): every candidate of the rule hint, applied to a fork of
+//! No hint may change nothing: every candidate of the rule hint, applied to a fork of
 //! the game, must lead to a table that differs from the current one even when the order of the
 //! tableau columns is ignored.
 

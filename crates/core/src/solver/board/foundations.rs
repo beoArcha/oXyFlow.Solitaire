@@ -1,10 +1,11 @@
 use super::Unplaced;
+use crate::card::Suit;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, NONE, RANKS, rank, suit};
 use crate::solver::hash::PositionHash;
 use crate::solver::packed::{Reader, Word};
 
-pub(in crate::solver) const SUITS: usize = 4;
+pub(in crate::solver) const SUITS: usize = Suit::ALL.len();
 
 /// One foundation per suit, built up from the ace, and the place the engine keeps each of them at:
 /// an ace may start any empty foundation.
