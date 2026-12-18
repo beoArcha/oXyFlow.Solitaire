@@ -4,6 +4,7 @@
 //! knowledge skips the solver and returns the rule hint directly.
 
 use super::Session;
+use super::no_win::no_win_possible;
 use super::position::position_key;
 use super::stock_memory::StockMemory;
 use super::vote::SearchContext;
@@ -48,8 +49,7 @@ impl Session {
     /// [`HintAnswer::Move`]`(mv)`; when `hint()` yields `None` (no candidate brings anything new),
     /// this checks whether no win is possible from here under the player's knowledge and returns
     /// [`HintAnswer::NoWinPossible`] only after a complete search proves it, otherwise
-    /// [`HintAnswer::NoMove`]. Until the closed-circle search is added in P8-30, it never returns
-    /// [`HintAnswer::NoWinPossible`]. Pure: worked out at the first question and kept until the
+    /// [`HintAnswer::NoMove`]. Pure: worked out at the first question and kept until the
     /// position or hint knowledge changes.
     pub fn hint_answer(&self) -> HintAnswer {
         *self
@@ -103,7 +103,7 @@ impl Session {
     }
 
     fn no_win_possible(&self) -> bool {
-        false
+        no_win_possible(self.game.as_ref())
     }
 
     fn find_rule_hint(&self) -> Option<Move> {
