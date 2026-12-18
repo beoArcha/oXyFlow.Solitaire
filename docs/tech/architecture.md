@@ -308,7 +308,13 @@ Rules of the `Game` contract:
   stops it counts the rank groups of the non-king ranks separately so a king cannot bridge them.
   TriPeaks (P6-05) is a depth-first model whose position is the 28-bit peak mask, the
   stock size and the rank of the waste top, with a rank-group dead-position check that follows
-  `GameOptions::tripeaks_no_wrap` (P7-13).
+  `GameOptions::tripeaks_no_wrap` (P7-13). FreeCell (P2-09) is a best-first model whose position is
+  the columns, cells and foundations, with a layout parameterized by active columns, active cells
+  and parent bits. Classic and Baker's Game cover every `GameOptions::freecell_cells` (`One` to
+  `Four`), and `FromStart` refuses a snapshot whose cell count disagrees with the option; Eight Off
+  and Seahaven Towers ignore the option (narrowed away by `GameOptions::for_variant`). The solver
+  covers every option of `GameOptions` on every variant that has a model (P7-13);
+  `SolverRecipe::covers` remains the gate for a future recipe with narrower coverage.
 
   `solve_from` (O-115, T-47) judges the position reached by `played` on a fresh `deal` (default
   `GameOptions`); `solve_from_with` judges the position reached by `played` on `deal_with` under
@@ -382,7 +388,8 @@ Rules of the `Game` contract:
   Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
   `[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout.rs`),
   FreeCell into `[u64; 3]` (192 bits,
-  `solver/freecell/layout.rs`) and Spider into `[u8; 96]` (`solver/spider/layout.rs`, covering
+  `solver/freecell/layout.rs`, for one to eight cells and eight or ten columns, P7-13) and Spider
+  into `[u8; 96]` (`solver/spider/layout.rs`, covering
   `GameOptions::spider_deal_empty` across 1, 2 and 4 suits and disabling the "fewer than ten
   cards on the table" dead check when enabled, P7-13) relative to
   the root (`solver/packed.rs` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
@@ -1102,7 +1109,7 @@ pub struct NullClipboard;                                // every copy fails wit
   check of `start_check`, which `w` starts for a deal nobody asked about; its answer is written to the history row as for a
   chosen deal and nothing else is stored. *From here:* a `Query` with `played` from `Session::played` (a read of the log, no
   copy of the record) on the `Position` lane. `BoardScreen::winnable` refuses with the status `board.status.winnable_off` and
-  the refusal cue when `solver_covers` is false (a variant without a model, a game with changed rules) or the game is won;
+  the refusal cue when `solver_covers` is false (a variant without a model) or the game is won;
   no query is sent, and the possible moves entry is inactive with the reason `board.moves.reason.no_check`. While cards are
   carried the check works, the position being the same. The state lives in `app/winnable.rs`: `Asked { spot, stage }`, with
   `Spot` the variant, the seed and the moves played, and `Stage` `Checking(id)`, `AtDeal` (nothing played, so the position

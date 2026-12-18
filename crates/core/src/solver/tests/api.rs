@@ -340,7 +340,7 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
 }
 
 #[test]
-fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
+fn solve_with_options_narrows_to_variant_options() {
     let other_family = GameOptions {
         golf_wrap: true,
         freecell_cells: FreeCellCells::One,
@@ -370,67 +370,35 @@ fn solve_with_options_narrows_to_variant_and_rejects_uncovered_options() {
         ),
         expected
     );
+}
 
-    let uncovered = [
-        (
-            BAKERS_GAME,
-            GameOptions {
-                freecell_cells: FreeCellCells::One,
-                ..GameOptions::DEFAULT
-            },
-        ),
-        (
-            FREECELL,
-            GameOptions {
-                freecell_cells: FreeCellCells::Two,
-                ..GameOptions::DEFAULT
-            },
-        ),
+#[test]
+fn freecell_cells_solutions_replay_on_deal_with_for_every_cell_count() {
+    let cases: &[(FreeCellRules, FreeCellCells, &[u64])] = &[
+        (FreeCellRules::Classic, FreeCellCells::One, &[13, 29]),
+        (FreeCellRules::Classic, FreeCellCells::Two, &[24, 46, 1]),
+        (FreeCellRules::Classic, FreeCellCells::Three, &[27, 4, 11]),
+        (FreeCellRules::BakersGame, FreeCellCells::One, &[509, 947]),
+        (FreeCellRules::BakersGame, FreeCellCells::Two, &[1, 27]),
+        (FreeCellRules::BakersGame, FreeCellCells::Three, &[1, 11]),
     ];
-    for (variant, options) in uncovered {
-        let report = solve_report_with(variant, 0, options, budget(variant));
-        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
-        assert_eq!(report.nodes, 0, "{variant:?}");
-        assert!(!report.stopped, "{variant:?}");
-        assert_eq!(
-            solve_with(variant, 0, options, budget(variant)),
-            Verdict::Unknown,
-            "{variant:?}"
-        );
+    for &(rules, cells, seeds) in cases {
+        let variant = Variant::FreeCell(rules);
+        let options = GameOptions {
+            freecell_cells: cells,
+            ..GameOptions::DEFAULT
+        };
+        for &seed in seeds {
+            let Verdict::Winnable { moves } = solve_with(variant, seed, options, budget(variant))
+            else {
+                panic!("{rules:?} {cells:?} seed {seed} should be winnable");
+            };
+            assert!(
+                replays_to_win_with(variant, seed, options, &moves),
+                "{rules:?} {cells:?} seed {seed}"
+            );
+        }
     }
-
-    let Verdict::Winnable { moves } = solve(FREECELL, 128, budget(FREECELL)) else {
-        panic!("FreeCell seed 128 should be winnable under default options");
-    };
-    let uncovered_freecell = GameOptions {
-        freecell_cells: FreeCellCells::Two,
-        ..GameOptions::DEFAULT
-    };
-    assert_eq!(
-        solve_from_with(
-            FREECELL,
-            128,
-            uncovered_freecell,
-            &moves[..1],
-            budget(FREECELL)
-        ),
-        Verdict::Unknown
-    );
-    assert_eq!(
-        solve_from_with(FREECELL, 128, uncovered_freecell, &moves, budget(FREECELL)),
-        Verdict::Unknown
-    );
-    let stopped_report = solve_stoppable_with(
-        FREECELL,
-        128,
-        uncovered_freecell,
-        &moves[..1],
-        budget(FREECELL),
-        &|| false,
-    );
-    assert_eq!(stopped_report.verdict, Verdict::Unknown);
-    assert_eq!(stopped_report.nodes, 0);
-    assert!(!stopped_report.stopped);
 }
 
 #[test]

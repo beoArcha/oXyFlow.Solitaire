@@ -222,7 +222,32 @@ impl SolverRecipe {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game::StockPasses;
+    use crate::game::{DrawCount, FreeCellCells, StockPasses};
+
+    #[test]
+    fn default_recipe_rejects_non_default_options_at_zero_nodes() {
+        let recipe =
+            SolverRecipe::complete::<crate::solver::klondike::Position>(Strategy::BestFirst, 1_000);
+        let options = GameOptions {
+            freecell_cells: FreeCellCells::Two,
+            ..GameOptions::DEFAULT
+        };
+        assert!(recipe.covers(GameOptions::DEFAULT));
+        assert!(!recipe.covers(options));
+        let start = Start {
+            variant: Variant::Klondike(DrawCount::One),
+            options,
+            piles: &[],
+            stock: None,
+        };
+        let hooks = Hooks {
+            finish: &|_| None,
+            stop: &|| false,
+        };
+        let searched = recipe.run(&start, 1_000, hooks);
+        assert!(matches!(searched.outcome, Outcome::OutOfBudget));
+        assert_eq!(searched.nodes, 0);
+    }
 
     fn klondike_passes_only(options: GameOptions) -> bool {
         !options.klondike_any_empty

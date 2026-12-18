@@ -16,7 +16,8 @@ use super::engine::advanced;
 use super::models::{ModelVisitor, with_model, with_model_with};
 use super::walk::walk_with;
 use crate::game::{
-    DrawCount, Game, GameFamily, GameOptions, StockPasses, SuitCount, Variant, deal, deal_with,
+    DrawCount, FreeCellCells, FreeCellRules, Game, GameFamily, GameOptions, StockPasses, SuitCount,
+    Variant, deal, deal_with,
 };
 use crate::moves::Move;
 use crate::solver::search::{Model, StepBuf};
@@ -252,6 +253,20 @@ fn golf_options_steps_agree_with_the_engine() {
             ..GameOptions::DEFAULT
         };
         with_model_with(variant, options, CheckOptionWalk(variant, options));
+    }
+}
+
+#[test]
+fn freecell_cells_steps_agree_with_the_engine() {
+    for rules in [FreeCellRules::Classic, FreeCellRules::BakersGame] {
+        let variant = Variant::FreeCell(rules);
+        for cells in [FreeCellCells::One, FreeCellCells::Two, FreeCellCells::Three] {
+            let options = GameOptions {
+                freecell_cells: cells,
+                ..GameOptions::DEFAULT
+            };
+            with_model_with(variant, options, CheckOptionWalk(variant, options));
+        }
     }
 }
 

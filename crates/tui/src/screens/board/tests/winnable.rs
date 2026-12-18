@@ -1,7 +1,7 @@
 //! The winnable check of the board: the key `w` asks the two questions, the answers stand in the
 //! facts, an answer belongs to its position, and a game the solver cannot model refuses.
 
-use oxysol_core::{DrawCount, FreeCellCells, FreeCellRules, GameOptions, ScorpionRules, Variant};
+use oxysol_core::{DrawCount, GameOptions, ScorpionRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
@@ -230,7 +230,7 @@ fn the_deal_alone_is_asked_before_the_first_move_and_a_random_deal_gets_checked(
 }
 
 #[test]
-fn a_variant_without_a_model_and_changed_rules_refuse_and_ask_nothing() {
+fn variants_without_a_model_refuse_and_ask_nothing() {
     let mut scorpion = board_game(
         Locale::EnUs,
         Variant::Scorpion(ScorpionRules::Classic),
@@ -243,21 +243,18 @@ fn a_variant_without_a_model_and_changed_rules_refuse_and_ask_nothing() {
     assert!(scorpion.solver.borrow().submitted.is_empty());
     assert!(!scorpion.text().contains("This deal"));
 
-    let mut changed = board_game(Locale::EnUs, KLONDIKE, SEED, STANDARD.0, STANDARD.1);
-    changed.app.apply(Effect::Replay {
-        variant: Variant::FreeCell(FreeCellRules::Classic),
+    let mut wasp = board_game(Locale::EnUs, KLONDIKE, SEED, STANDARD.0, STANDARD.1);
+    wasp.app.apply(Effect::Replay {
+        variant: Variant::Scorpion(ScorpionRules::Wasp),
         seed: SEED,
-        options: GameOptions {
-            freecell_cells: FreeCellCells::Two,
-            ..GameOptions::DEFAULT
-        },
+        options: GameOptions::DEFAULT,
         undo_allowed: true,
     });
-    let asked = changed.solver.borrow().submitted.len();
-    changed.type_char('w');
-    assert_eq!(status(&changed), Some("board.status.winnable_off"));
-    assert_eq!(changed.solver.borrow().submitted.len(), asked);
-    let entry = changed
+    let asked = wasp.solver.borrow().submitted.len();
+    wasp.type_char('w');
+    assert_eq!(status(&wasp), Some("board.status.winnable_off"));
+    assert_eq!(wasp.solver.borrow().submitted.len(), asked);
+    let entry = wasp
         .app
         .board()
         .move_entries()

@@ -284,14 +284,11 @@ fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
 }
 
 #[test]
-fn a_check_of_every_game_skips_the_games_played_with_changed_rules() {
+fn a_check_of_every_game_skips_the_games_without_a_model() {
     let mut storage = three_games();
     if let Some(row) = storage.history.get_mut(0) {
-        row.variant = FREECELL;
-        row.options = oxysol_core::GameOptions {
-            freecell_cells: oxysol_core::FreeCellCells::Two,
-            ..oxysol_core::GameOptions::DEFAULT
-        };
+        row.variant = Variant::Scorpion(ScorpionRules::Classic);
+        row.options = oxysol_core::GameOptions::DEFAULT;
     }
     let mut h = open_stats(storage, WIDTH, HEIGHT);
     h.solver.borrow_mut().held = true;
