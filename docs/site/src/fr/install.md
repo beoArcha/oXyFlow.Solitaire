@@ -13,10 +13,10 @@ La version la plus récente est [{{VERSION}}]({{RELEASE_URL}}) (préversions com
 | Windows (ARM64) | `oxysol-<version>-windows-arm64-setup.exe`, `oxysol-<version>-aarch64-pc-windows-msvc-portable.zip` |
 | Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
 | Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
-| macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
+| macOS (Apple silicon) | `oxysol-<version>-macos-arm64.pkg`, `oxysol-<version>-aarch64-apple-darwin-portable.tar.gz` |
 
 Décompressez l’archive et lancez `oxysol` (`oxysol.exe` sous Windows) dans un terminal. Les archives dont le nom
-contient `-portable` gardent les fichiers du jeu dans un dossier `data` à côté du programme. Sous Linux, les paquets `.deb` et `.rpm` incluent le son ALSA (Ubuntu 22.04+, Debian 12+, Fedora 44+) ; les archives statiques `-portable.tar.gz` n’ont pas de son. Le fichier `SHA256SUMS` de la page de publication permet de vérifier un téléchargement.
+contient `-portable` gardent les fichiers du jeu dans un dossier `data` à côté du programme. Sous Linux, les paquets `.deb` et `.rpm` incluent le son ALSA (Ubuntu 22.04+, Debian 12+, Fedora 44+) ; les archives statiques `-portable.tar.gz` n’ont pas de son. Le fichier `SHA256SUMS` de la page de publication permet de vérifier un téléchargement. Sur macOS, le `.pkg` n’est pas signé et Gatekeeper le bloque au double-clic ; faites un clic droit › Ouvrir ou autorisez-le dans Réglages Système › Confidentialité et sécurité.
 
 Chaque archive contient aussi un dossier `fonts` avec la police de cartes oXySol Mono et sa licence. Le jeu fonctionne
 sans elle ; la page [Police des cartes](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md)

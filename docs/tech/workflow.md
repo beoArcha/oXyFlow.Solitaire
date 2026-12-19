@@ -48,7 +48,7 @@ names the file and the line. A debugger that needs the full information gets it 
 | `cargo xtask fonts` | validates `assets/cards/codepoints.toml` and glyph filenames, then runs `xtask/fonts/build_font.py` (Python 3.11+ with `fontTools` and `skia-pathops`) to build `assets/fonts/oXySolMono-Regular.ttf` and `target/fonts/preview.html` | authoring |
 | `cargo xtask sync-metadata [--check]` | syncs `[workspace.package]` fields in `Cargo.toml` from `metadata.toml`; `--check` writes nothing and fails if out of sync | full `check`, version bumps |
 | `cargo xtask version [--base \| --tag]` | prints the effective version (default), the version in `metadata.toml` (`--base`), or the release tag `v<version>` (`--tag`) | `release.yml`, `site.yml`, local |
-| `cargo xtask release <name \| package-name \| files \| portable-marker \| sums \| licenses \| sbom \| sbom-bundle>` | shared release helpers: archive names and stems, Linux `.deb`/`.rpm` and Windows `.exe` installer names, archive file list, `oxysol.portable` marker, `SHA256SUMS`, single-target `THIRD-PARTY-LICENSES.md`, version-stamped CycloneDX SBOM, and `oxysol-<tag>-sboms.tar.gz` bundle | `release.yml`, `build/portable.*`, `build/linux-package.sh`, `build/windows-installer.ps1`, local |
+| `cargo xtask release <name \| package-name \| files \| portable-marker \| sums \| licenses \| sbom \| sbom-bundle>` | shared release helpers: archive names and stems, Linux `.deb`/`.rpm`, Windows `.exe` and macOS `.pkg` names, archive file list, `oxysol.portable` marker, `SHA256SUMS`, single-target `THIRD-PARTY-LICENSES.md`, version-stamped CycloneDX SBOM, and `oxysol-<tag>-sboms.tar.gz` bundle | `release.yml`, `build/portable.*`, `build/linux-package.sh`, `build/windows-installer.ps1`, `build/macos-package.sh`, local |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
@@ -123,7 +123,7 @@ seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask -
 |---|---|---|
 | `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the landing test and the wiki and README link check, and builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs `sh -n` and ShellCheck on `build/install.sh` and `build/build-dev.sh`, PSScriptAnalyzer on `build/install.ps1` and `build/build-dev.ps1`, and `install.sh --list` on a minimal Ubuntu container (checking `libasound2-dev` and `pkg-config`), and `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build-dev.sh`/`build-dev.ps1` with a stand-in `cargo` on Ubuntu, macOS and Windows (non-required) |
 | `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the `not_built` tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
-| `.github/workflows/release.yml` | manual dispatch only (R-20), inputs `stable` (default `false`) and `dry_run` (default `false`) | `guard`, `check`, `tag`, `stabilize`, `build`, `test-linux-packages`, `test-windows-installers`, `package`, `publish`, `site` (see "Release workflow") |
+| `.github/workflows/release.yml` | manual dispatch only (R-20), inputs `stable` (default `false`) and `dry_run` (default `false`) | `guard`, `check`, `tag`, `stabilize`, `build`, `test-linux-packages`, `test-windows-installers`, `test-macos-package`, `package`, `publish`, `site` (see "Release workflow") |
 | `.github/workflows/site.yml` | manual dispatch only, optional input `tag` | redeploys the player site to GitHub Pages without running a release build (see "Redeploying the site without a release") |
 
 `promote` runs one at a time and is never cancelled. It stops when `release` already contains the
@@ -189,8 +189,11 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
      (`windows-latest`) and `aarch64-pc-windows-msvc` (`windows-11-arm`), producing the per-user
      Inno Setup `7.1.1` installer `oxysol-<tag>-windows-{x64,arm64}-setup.exe` (no normal Windows
      archive), the `-portable.zip` archive and the target SBOM;
-   - `build/portable.sh --with-normal --with-sbom` for `aarch64-apple-darwin` (`.tar.gz`), keeping
-     both normal and `-portable` archives;
+   - `build/macos-package.sh --with-portable --with-sbom` for `aarch64-apple-darwin`
+     (`macos-latest`), producing the unsigned `oxysol-<tag>-macos-arm64.pkg` (no normal macOS
+     archive; installs binary to `/usr/local/bin/`, docs and font licenses to
+     `/usr/local/share/doc/oxysol/`, font to `/Library/Fonts/`), `-portable.tar.gz` and the target
+     SBOM;
    - `build/portable.sh` with `--no-default-features --with-sbom` (portable only, no normal
      archive) for `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` (static, no sound);
    - `build/linux-package.sh --with-sbom` for `x86_64-unknown-linux-gnu` (`ubuntu-22.04`) and
@@ -216,7 +219,12 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
    `HKCU\Environment\Path`, per-user font registration and `oxysol.exe --version`, upgrades in
    place, silently uninstalls, verifies removal including `PATH`, confirms the seeded data
    survived, and checks `-portable.zip`.
-7. `package` downloads every `archive-*` artifact, packs all 7 per-target SBOM JSON files into
+7. `test-macos-package` runs `build/test-macos-package.sh` on `macos-latest`: installs with
+   `sudo installer -pkg ... -target /`, verifies files and absence of `oxysol.portable`, runs
+   `/usr/local/bin/oxysol --version`, checks the ad-hoc signature with `codesign -dv`, checks
+   `-portable.tar.gz`, uninstalls (`pkgutil --forget com.oxyflow.oxysol` and removes files), and
+   verifies nothing is left.
+8. `package` downloads every `archive-*` artifact, packs all 7 per-target SBOM JSON files into
    `oxysol-<tag>-sboms.tar.gz` (`cargo xtask release sbom-bundle --remove-sources`, unpacking into
    `oxysol-<tag>-sboms/`), writes `SHA256SUMS` (`cargo xtask release sums`), attests the build
    provenance of every release file (`release/*`, including the archives, packages, installers,
@@ -224,11 +232,11 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
    this job alone has `id-token: write` and `attestations: write`), and uploads the complete
    directory as the `release-files` artifact. Verify a download with
    `gh attestation verify <file> --repo beoArcha/oXyFlow.Solitaire`.
-8. `publish` (skipped for `dry_run: true`) downloads `release-files`, creates the tag on the tested
+9. `publish` (skipped for `dry_run: true`) downloads `release-files`, creates the tag on the tested
    commit and a GitHub Release with every file in `release/*`. It is a pre-release unless `stable`
    is set. It fails when the release already exists: published assets are never edited, replaced or
    re-uploaded (no `--clobber`). To change a release, publish a new version.
-9. `site` (skipped for `dry_run: true`) builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256
+10. `site` (skipped for `dry_run: true`) builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256
    checked), inserts the tag and the release link into every page (`{{VERSION}}` and
    `{{RELEASE_URL}}`, in every offered language, and fails if a placeholder is left), and deploys
    GitHub Pages. The link points at the release that this run just published, so it is always the
