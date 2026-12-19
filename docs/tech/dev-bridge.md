@@ -4,6 +4,19 @@ The developer testing bridge (decision T-42) runs the real `App` synchronously o
 
 Default and release builds exclude all bridge and dev-log code (`--dev-bridge` and `--dev-log` exit with code 2 and are omitted from `--help`).
 
+## Contents
+
+- [Building and starting](#building-and-starting)
+- [Protocol commands (`stdin`)](#protocol-commands-stdin)
+- [Rule options of a deal](#rule-options-of-a-deal)
+- [What a start offers](#what-a-start-offers)
+- [Actions by id](#actions-by-id)
+- [Playing a move by its code](#playing-a-move-by-its-code)
+- [Image files](#image-files)
+- [Responses (`stdout`) and `--dev-log`](#responses-stdout-and---dev-log)
+- [MCP (decision T-91)](#mcp-decision-t-91)
+- [Running a script](#running-a-script)
+
 ## Building and starting
 
 Build or run with the `dev-bridge` feature enabled:
@@ -27,17 +40,18 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 
 | `cmd` | Parameters (`defaults`) | Description |
 |---|---|---|
-| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named), `game` (`"menu"` or variant slug), `seed`, `options`, `undo` (`true`), `ascii` (`false`), `colors` (`"truecolor"`), `lang` (`"en-US"`), `theme` (`"dark"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). |
-| `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter`, `Esc`, `Tab`, `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Delete`, `Insert`, `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
+| `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named; `0` is refused), `game` (`"menu"` or variant slug; omitted or empty opens `"menu"`), `seed`, `options`, `undo` (`true`), `ascii` (`false`), `colors` (`"truecolor"`; accepts `"16"`/`"ansi16"`, `"256"`/`"ansi256"`, `"truecolor"`/`"true_color"`, `"auto"`), `lang` (`"en-US"`; accepts offered locale ids or complete POSIX/BCP 47 tags), `theme` (`"dark"`; also accepts `"highcontrast"` for `"high_contrast"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). |
+| `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`/`"control"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter` (`Return`), `Esc` (`Escape`), `Tab` (with `shift` becomes `BackTab`), `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp` (`page_up`/`pgup`), `PageDown` (`page_down`/`pgdn`), `Delete` (`del`), `Insert` (`ins`), `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `play` | `code`, `include_text` (`false`), `include_state` (`true`), `capture` | Plays one move by its code (`S`, `T2-T5x3`, `W-P4.2`, …), the codes the export writes in `legal_moves` and `moves`, as the player's own move: the same counters, sounds, save, undo, hints and win handling, one frame per move. A refused code is `ok: false` with the reason and changes nothing, not even the frame. See [Playing a move by its code](#playing-a-move-by-its-code). |
 | `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`), `x`, `y`, `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. |
 | `action` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Selects and opens the menu entry or the settings tab `id` by the keys a player presses: `Down`/`Up` to the entry and `Enter`, or `Tab` to the tab. The ids are the ones the state reports in `actions`, described under [Actions by id](#actions-by-id). |
-| `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. |
+| `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. `cols` or `rows` of `0` is refused with `invalid terminal dimensions`. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
 | `snapshot` | `include_text` (`true`), `include_state` (`true`), `svg_path`, `png_path`, `json_path`, `view` (`"full"`), `scale` (`1`), `name` | Returns the current `frame_id`, optional rendered screen text, and `UiSnapshot` without advancing state; with `svg_path` or `png_path` it also writes the frame, and with `json_path` the export of the game (see [Image files](#image-files)). `name` is only for a script run (see [Running a script](#running-a-script)). |
 | `export` | `view` (`"player"`), `format` (`"json"`) | Answers with the export of the game ([Snapshot export](snapshot.md)) as text in the `export` field of the response, with the state, without advancing the frame. Unlike `snapshot`'s `json_path`, whose view defaults to `"full"`, `view` here defaults to `"player"` and `format` to `"json"`; `"full"` and `"toml"` are answers only when asked for. A frame without a game (see [Image files](#image-files) for what counts as a game) is `ok: false` (`no game is running to export`) with the state still included. In a script `export` is refused (see [Running a script](#running-a-script)). |
 | `describe` | — | Answers what a `start` accepts, in the `offered` field: the games, the themes, the languages and the rule options of the games (see [What a start offers](#what-a-start-offers)). It takes no field, may be sent before any `start`, creates no session, draws no frame and changes nothing; `frame_id` is the running frame or `null`. Refused in a script. |
-| `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly. |
+| `synthetic_trace` | `frames` (`1`) | Debug builds only (`#[cfg(debug_assertions)]`): records synthetic hovered-footer frames for warning-plumbing tests of the bridge and returns their `warnings` without `state` or `text_frame`. |
+| `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly (includes the final `state`, `frame_id` and `warnings` when a session was running). |
 
 ## Rule options of a deal
 
@@ -108,13 +122,13 @@ A `play` that cannot run is `ok: false` with one of these reasons, and changes n
 
 - a code that cannot be read: ``the move code `T2-` cannot be read: `T2-` at offset 3 is not a move code, expected e.g. `S`, `T3-F1` or `P4.2-W` ``;
 - a move the rules refuse now, with the engine's reason: ``` `W-T1` cannot be played: pile Waste has no cards to move ```;
-- nothing can be played: ``the terminal is smaller than the game's minimum of 100x30; nothing can be played on it``, ``play works only on the board; the main menu is shown now``, ``the quit question is open; answer it first``, ``the game is won``, ``the game is paused; close the pause dialog first``, or ``the quick options window is open; it has to be closed first`` — the name is that of the open dialog (help window, guide window, possible moves window, quick options window, win screen, confirmation, graphics check, notice, search dialog, no-moves dialog).
+- nothing can be played: ``the terminal is smaller than the game's minimum of 100x30; nothing can be played on it``, ``play works only on the board; the main menu is shown now``, ``the quit question is open; answer it first``, ``the game is won``, ``the game is paused; close the pause dialog first``, or ``the quick options window is open; it has to be closed first`` — the name is that of the open dialog (help window, guide window, possible moves window, quick options window, win screen, confirmation, graphics check, notice, search dialog, no-moves dialog, no-win dialog).
 
 A move picked up by the hand is put back by the played move, as it is by a move of the mouse. Cards carried over a refused code stay where they were.
 
 ## Image files
 
-Every command that makes a frame (`start`, `key`, `mouse`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
+Every command that makes a frame (`start`, `key`, `play`, `mouse`, `action`, `resize`, `tick`) accepts an optional `capture` object, and `snapshot` takes the same fields directly. The frame is written after the step, so `capture` on a `key` shows the state that key produced:
 
 - `svg_path`: writes the SVG of the frame (the same theme and colors as the session; `viewBox` = cell size × grid size, 9 × 19 px per cell by default).
 - `png_path`: writes a PNG rasterized from that SVG with `oxysol-snapshot` (using `resvg`).
@@ -150,13 +164,15 @@ Two outputs of one command that name the same file are refused with ``two output
 Every command returns one flushed JSON line:
 
 - `frame_id`: `u64` or `null`
-- `ok`: `true` or `false` (`error` explains malformed JSON, unknown commands, or invalid parameters; the loop stays alive)
-- `state`: `UiSnapshot` when `include_state` is `true`
-- `text_frame`: newline-joined screen buffer when `include_text` is `true`
+- `ok`: `true` or `false`
+- `error`: message explaining malformed JSON, unknown commands, invalid parameters or failed writes; left out when `ok` is `true`
+- `state`: `UiSnapshot` when `include_state` is `true` (left out otherwise)
+- `text_frame`: newline-joined screen buffer when `include_text` is `true` (left out otherwise)
 - `events`: semantic diffs from the step (`screen_changed`, `mode_changed`, `overlay_changed`, `focus_changed`, `hover_changed`, `move_applied`, `move_rejected`, `status_changed`, `game_won`, `resized`, `quit`)
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
 - `json`: the absolute path of the export file written by `snapshot` with a `json_path`; left out when none was written
 - `export`: the text of the export answered by the `export` command; left out when none was answered
+- `offered`: the values a `start` accepts, answered by the `describe` command (see [What a start offers](#what-a-start-offers)); left out on all other commands
 - `warnings`: the layout linter's findings for every frame the command drew (P8-06), each `{code, severity, message, rect, frame_id}`, one entry per finding even when several frames show it; an empty list when the frames are clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
@@ -166,7 +182,7 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 - `focus`: keyboard/UI focus changes (`"from"`, `"to"`)
 - `move`: accepted or rejected move outcomes (`"accepted"`, optional `"moves"`, optional `"message"`)
 - `error`: `"source": "engine"` on move/UI errors and `"source": "protocol"` on invalid commands and failed writes
-- `warning`: one line per layout linter finding of a step (`"frame_id"`, `"code"`, `"severity"`, `"message"`, `"rect"`); `snapshot`, `export` and `quit` draw no new frame and log none
+- `warning`: one line per layout linter finding of a step (`"frame_id"`, `"code"`, `"severity"`, `"message"`, `"rect"`); `snapshot` and `quit` draw no new frame and log none (note: `export` currently logs warnings carried by the current frame in `src/dev_bridge/log.rs`)
 
 A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
 
