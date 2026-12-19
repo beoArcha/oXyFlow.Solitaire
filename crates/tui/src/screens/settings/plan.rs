@@ -5,12 +5,17 @@
 use ratatui::layout::Rect;
 
 use crate::layout::{CardSize, SIZES};
+use crate::settings::AuraSize;
 
 /// Columns between the list and a pane beside it.
 pub(super) const GAP: u16 = 2;
 
+/// Columns of the scroll bar at the right edge of a scrolling list.
+pub(super) const SCROLLBAR_COLUMNS: u16 = 1;
+/// Columns between the list content and its scroll bar.
+const SCROLLBAR_GAP_COLUMNS: u16 = 1;
 /// Columns reserved at the right edge of a scrolling list: one gap column and the scroll bar.
-pub(super) const BAR_COLUMNS: u16 = 2;
+pub(super) const BAR_COLUMNS: u16 = SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS;
 
 /// Width of the list block for `content_width` row columns, adding room for the scroll bar when
 /// the list scrolls, never wider than `screen_width`.
@@ -29,7 +34,11 @@ const MIN_LIST_ROWS: u16 = 12;
 pub(super) const CARDS: u16 = 4;
 
 /// The widest aura, in rings of cells around a card.
-pub(super) const WIDEST_AURA: u16 = 2;
+pub(super) const WIDEST_AURA: u16 = AuraSize::Thick.rings();
+/// Rows of the pane title above the cards.
+pub(super) const PANE_TITLE_ROWS: u16 = 1;
+/// Rows of the labels under the cards.
+pub(super) const PANE_LABEL_ROWS: u16 = 1;
 
 /// Columns the cards of the pane take with an aura of `rings` rings: the cards, the gaps between
 /// them and the rings at both ends.
@@ -40,7 +49,7 @@ pub(super) const fn content_width(card: CardSize, rings: u16) -> u16 {
 /// Rows the pane takes with an aura of `rings` rings: its title, the rings above and under the
 /// cards, the cards, and the row of labels.
 pub(super) const fn content_rows(card: CardSize, rings: u16) -> u16 {
-    card.height + 2 * rings + 2
+    card.height + 2 * rings + PANE_TITLE_ROWS + PANE_LABEL_ROWS
 }
 
 /// Columns between two cards: room for both rings and one free column.
@@ -51,7 +60,8 @@ pub(super) const fn card_gap(rings: u16) -> u16 {
 /// Where the preview pane is drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Pane {
-    /// Right of the list, `width` columns wide, `rows` rows high (at least the list height).
+    /// Right of the list, `width` columns wide; `rows` is the preview height it asks for (the
+    /// drawn pane is at least the list height).
     Side { width: u16, rows: u16 },
     /// Under the list, `rows` rows high.
     Below { rows: u16, width: u16 },

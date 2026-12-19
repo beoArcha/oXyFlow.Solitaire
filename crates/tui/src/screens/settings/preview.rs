@@ -8,7 +8,9 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::{Block, Paragraph};
 
-use super::plan::{CARDS, Pane, card_gap, content_rows, content_width};
+use super::plan::{
+    CARDS, PANE_LABEL_ROWS, PANE_TITLE_ROWS, Pane, card_gap, content_rows, content_width,
+};
 use crate::i18n::t;
 use crate::layout::{BoardGeometry, CardSize, PileGeometry};
 use crate::screens::ViewCtx;
@@ -88,7 +90,7 @@ fn card_rects(area: Rect, size: CardSize, rings: u16) -> [Rect; CARDS as usize] 
     let used_width = content_width(size, rings);
     let used_rows = content_rows(size, rings);
     let left = area.x + area.width.saturating_sub(used_width) / 2 + rings;
-    let top = area.y + 1 + area.height.saturating_sub(used_rows) / 2 + rings;
+    let top = area.y + PANE_TITLE_ROWS + area.height.saturating_sub(used_rows) / 2 + rings;
     std::array::from_fn(|index| {
         let offset = u16::try_from(index).unwrap_or(0) * (size.width + gap);
         Rect::new(left + offset, top, size.width, size.height)
@@ -141,7 +143,7 @@ fn draw_labels(
             .saturating_sub(slot / 2)
             .max(area.x);
         let width = slot.min(area.right().saturating_sub(x));
-        let area = Rect::new(x, rect.bottom() + rings, width, 1);
+        let area = Rect::new(x, rect.bottom() + rings, width, PANE_LABEL_ROWS);
         let text = truncated(&t(key), slot);
         frame.render_widget(
             Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
@@ -163,7 +165,7 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     let title = Line::styled(t("settings.pane.title").into_owned(), table);
     frame.render_widget(
         Paragraph::new(title).alignment(Alignment::Center),
-        Rect::new(area.x, area.y, area.width, 1),
+        Rect::new(area.x, area.y, area.width, PANE_TITLE_ROWS),
     );
     table_feel::draw(
         frame.buffer_mut(),

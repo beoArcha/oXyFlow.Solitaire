@@ -6,6 +6,7 @@ pub use super::change::{changed, changed_with_custom};
 use super::dependencies::blocking_switch;
 use super::options::{Field, SoundField, Step};
 use super::priority_row;
+use super::sound_rows::switch_text;
 #[cfg(test)]
 use super::tab_fields::CANONICAL_TABS;
 #[cfg(test)]
@@ -80,15 +81,6 @@ const fn export_format_key(format: ExportFormat) -> &'static str {
     }
 }
 
-fn switch_text(on: bool) -> String {
-    let key = if on {
-        "settings.value.on"
-    } else {
-        "settings.value.off"
-    };
-    t(key).into_owned()
-}
-
 /// Localization key of the reason why sound is unavailable; `None` when it is available.
 pub const fn unavailable_reason_key(status: AudioStatus) -> Option<&'static str> {
     match status {
@@ -116,8 +108,8 @@ fn back_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-/// The widest label of `fields`, in characters, counting the two-column indent of the nested
-/// rows: the column the values of that tab start after.
+/// The widest label of `fields`, in characters, counting the indent of the nested rows: the column
+/// the values of that tab start after.
 pub(super) fn label_width(fields: &[Field]) -> usize {
     fields
         .iter()
@@ -180,8 +172,8 @@ fn console_font_value(settings: &Settings, facts: FontFacts) -> String {
     }
 }
 
-/// Whether a row cannot change now: a step on it does nothing. Such a row is drawn dimmed and without
-/// arrows; its value says why (sound not available, a font the game cannot change).
+/// Whether a row cannot change now: a step on it does nothing. Such a row is drawn dimmed and
+/// without arrows, and its value or description says why.
 pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFacts) -> bool {
     match field {
         Field::Sound(sound) => sound.needs_output() && !audio_available,
@@ -226,11 +218,6 @@ fn with_audio_availability(value: String, audio_available: bool) -> String {
     }
 }
 
-/// The text of a row: the label, leaders of dots up to the value column, then the value. Sound rows
-/// say when sound is unavailable, and a side panel row says which columns it needs when the screen
-/// of `columns` is too narrow. `arrows` are the glyphs (left, right) that frame the value of the
-/// focused row; every other row keeps the two columns free, so the values line up, and an
-/// unavailable row takes no arrows at all.
 #[cfg(test)]
 fn canonical_fields_of(field: Field) -> &'static [Field] {
     CANONICAL_TABS
@@ -269,7 +256,22 @@ pub(super) const ARROWS_FRAMING: u16 = 4;
 pub(super) const BLOCKED_FRAMING: u16 = 3;
 /// Columns a plain value gains: two spaces before it.
 pub(super) const PLAIN_FRAMING: u16 = 2;
+/// Columns between a row's label and its dot leaders.
+pub(super) const LABEL_LEADERS_GAP_COLUMNS: u16 = 1;
+/// Columns between a row's label and its value.
+pub(super) const LABEL_VALUE_GAP_COLUMNS: u16 = 1;
 
+/// Dots between a label of `name_width` columns and the value column of a tab whose widest label
+/// is `widest_label` columns, counting the row's `indent`.
+pub(super) fn leaders_width(widest_label: usize, name_width: usize, indent: usize) -> usize {
+    widest_label.saturating_sub(name_width + indent) + MIN_LEADERS
+}
+
+/// The text of a row: the label, leaders of dots up to the value column, then the value. Sound rows
+/// say when sound is unavailable, and a side panel row says which columns it needs when the screen
+/// of `columns` is too narrow. `arrows` are the glyphs (left, right) that frame the value of the
+/// focused row; every other row keeps the two columns free, so the values line up, and an
+/// unavailable row takes no arrows at all.
 #[allow(
     clippy::too_many_arguments,
     reason = "renders one settings row with caller-owned glyph and typed-input context"
@@ -308,8 +310,11 @@ pub(super) fn line_for_draw(
     let name = t(field.label_key()).into_owned();
     let indent = field.indent();
     let prefix = " ".repeat(indent);
-    let leaders =
-        ".".repeat(label_width(fields).saturating_sub(name.chars().count() + indent) + MIN_LEADERS);
+    let leaders = ".".repeat(leaders_width(
+        label_width(fields),
+        name.chars().count(),
+        indent,
+    ));
     let label = format!("{prefix}{name} {leaders}");
     tf(
         "settings.row.line",

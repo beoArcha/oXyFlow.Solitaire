@@ -3,6 +3,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind};
 use super::SettingsScreen;
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField, SoundSlider, Step};
+use super::sound_rows::MAX_LEVEL;
 use super::typed_value::{TypedOutcome, TypedValue};
 use super::values::changed_for_facts;
 use super::view::is_unavailable_field;
@@ -185,7 +186,7 @@ impl SettingsScreen {
         let current = slider.channel_settings(ctx.settings);
         let next = ChannelSettings {
             enabled: true,
-            level: value.min(100),
+            level: value.min(MAX_LEVEL),
         };
         if next == current {
             return Effect::None;

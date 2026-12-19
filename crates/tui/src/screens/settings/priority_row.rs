@@ -1,4 +1,4 @@
-//! The process priority row of the Interface group: the level, and why the system did not take it.
+//! The process priority row of the Screen tab: the level, and why the system did not take it.
 
 use crate::app::FontFacts;
 use crate::i18n::t;

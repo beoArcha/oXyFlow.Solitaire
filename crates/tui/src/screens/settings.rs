@@ -34,11 +34,12 @@ use self::dependencies::is_blocked;
 use self::list::{first_shown, repair_focus, step_reachable};
 use self::options::{Field, SoundField};
 use self::plan::{Pane, Places, list_box_width, plan};
+use self::sound_rows::SLIDER_ROWS;
 pub use self::tabs::Tab;
 use self::tabs::{TabBar, draw_tabs};
 use self::typed_value::TypedValue;
 pub(crate) use self::values::unavailable_reason_key;
-use self::view::{CHROME_ROWS, ListView, draw_description, draw_list, draw_title, list_width};
+use self::view::{ListView, draw_description, draw_list, draw_title, list_width};
 use super::{Effect, ViewCtx};
 use crate::action::{Action, Nav};
 use crate::widgets::footer::{self, FooterMap, KeyHint};
@@ -49,6 +50,24 @@ pub(crate) const FOOTER: [KeyHint; 3] = [
     (Action::Nav(Nav::Back), "help.action.back"),
     (Action::Nav(Nav::Help), "help.action.help"),
 ];
+
+const TITLE_ROWS: u16 = 1;
+const SECTION_GAP_ROWS: u16 = 1;
+const TAB_BAR_ROWS: u16 = 1;
+const NOTE_ROWS: u16 = 1;
+const DESCRIPTION_ROWS: u16 = 2;
+const REASON_ROWS: u16 = 1;
+const FOOTER_ROWS: u16 = 1;
+
+/// Rows of the screen outside the list band: title, gaps, tab bar, note line, two lines of
+/// description, reason line and footer.
+pub(super) const CHROME_ROWS: u16 = TITLE_ROWS
+    + TAB_BAR_ROWS
+    + NOTE_ROWS
+    + DESCRIPTION_ROWS
+    + REASON_ROWS
+    + FOOTER_ROWS
+    + 3 * SECTION_GAP_ROWS;
 
 /// State of the settings screen: active tab, per-tab focus and scroll, and last drawn hit boxes.
 #[derive(Debug, Default)]
@@ -68,7 +87,7 @@ pub struct SettingsScreen {
     typed: Option<TypedValue>,
     genre_refused: bool,
     refused: bool,
-    sound_rows: [SoundRow; 5],
+    sound_rows: [SoundRow; SLIDER_ROWS],
 }
 
 impl SettingsScreen {
@@ -173,7 +192,7 @@ impl SettingsScreen {
     }
 
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the
-    /// description, the status/preview note, and the key hints.
+    /// note line, the description, the reason line and the key hints.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.repair_focus(ctx);
         let fields = self.active_fields();
@@ -207,18 +226,18 @@ impl SettingsScreen {
             footer_area,
         ] = Layout::vertical([
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(TITLE_ROWS),
+            Constraint::Length(SECTION_GAP_ROWS),
+            Constraint::Length(TAB_BAR_ROWS),
+            Constraint::Length(SECTION_GAP_ROWS),
             Constraint::Length(band_rows),
-            Constraint::Length(1),
+            Constraint::Length(SECTION_GAP_ROWS),
             Constraint::Length(below_rows),
-            Constraint::Length(1),
-            Constraint::Length(2),
-            Constraint::Length(1),
+            Constraint::Length(NOTE_ROWS),
+            Constraint::Length(DESCRIPTION_ROWS),
+            Constraint::Length(REASON_ROWS),
             Constraint::Fill(1),
-            Constraint::Length(1),
+            Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
 

@@ -16,7 +16,7 @@ const SOUND_FOOTER: [KeyHint; 3] = [
     FOOTER[1],
     FOOTER[2],
 ];
-const GAP: &str = "   ";
+const SEGMENT_GAP: &str = "   ";
 
 impl SettingsScreen {
     pub(super) fn key_line(&self, ctx: &ViewCtx<'_>) -> Vec<Segment> {
@@ -72,7 +72,7 @@ fn joined(groups: Vec<Vec<Segment>>) -> Vec<Segment> {
     groups
         .into_iter()
         .reduce(|mut line, group| {
-            line.push(Segment::plain(GAP));
+            line.push(Segment::plain(SEGMENT_GAP));
             line.extend(group);
             line
         })

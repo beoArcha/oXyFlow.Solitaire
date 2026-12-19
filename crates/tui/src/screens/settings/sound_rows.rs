@@ -1,7 +1,7 @@
 //! Sound-tab rows and their changes, kept separate from the settings screen and shared widget.
 
 use super::change::{cycle, cycle_str};
-use super::options::Step;
+use super::options::{NESTED_INDENT_COLUMNS, Step};
 use crate::audio::{AudioChannel, ChannelSettings, MusicGenre, MusicPlace, SoundSample, StyleInfo};
 use crate::i18n::t;
 use crate::settings::{CelebrationChoice, Settings};
@@ -10,6 +10,10 @@ use crate::widgets::sound_row;
 
 const TIMBRE_DEFAULT: &str = "default";
 const TIMBRE_RETRO: &str = "retro";
+/// Highest percentage level of a sound channel.
+pub(super) const MAX_LEVEL: u8 = 100;
+/// Combined sound rows, one per slider slot of `SettingsScreen::sound_rows`.
+pub(super) const SLIDER_ROWS: usize = 5;
 
 /// A combined sound row (switch, track and typed percentage).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -32,7 +36,7 @@ pub enum SoundField {
 impl SoundSlider {
     /// Every combined sound row, in slot order.
     #[cfg(test)]
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; SLIDER_ROWS] = [
         Self::Master,
         Self::Channel(AudioChannel::Music),
         Self::Channel(AudioChannel::Game),
@@ -162,7 +166,7 @@ impl SoundField {
     /// Columns the row's label is indented under Music.
     pub const fn indent(self) -> usize {
         match self {
-            Self::MusicPlace | Self::Genre(_) | Self::FadesOnWin => 2,
+            Self::MusicPlace | Self::Genre(_) | Self::FadesOnWin => NESTED_INDENT_COLUMNS,
             Self::Style | Self::Slider(_) | Self::Celebration => 0,
         }
     }
@@ -267,7 +271,7 @@ fn timbre_name(id: &str, sound_styles: &[StyleInfo]) -> String {
     }
 }
 
-fn switch_text(on: bool) -> String {
+pub(super) fn switch_text(on: bool) -> String {
     t(if on {
         "settings.value.on"
     } else {

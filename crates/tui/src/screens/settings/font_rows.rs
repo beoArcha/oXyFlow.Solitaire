@@ -1,4 +1,4 @@
-//! The font face and font size rows of the Interface group. In the classic Windows console they
+//! The font face and font size rows of the Screen tab. In the classic Windows console they
 //! change the console font; in every other terminal the face row says that the terminal sets the
 //! face and the size row shows the terminal's own zoom shortcut, because only the player can change
 //! the font there.
