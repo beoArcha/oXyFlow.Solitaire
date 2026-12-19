@@ -10,7 +10,7 @@ impl Golf {
     /// that never turns a stock card: so it finishes what the waste top and the columns clear by
     /// themselves, and nothing that needs another card out of the stock. The search stops after
     /// [`NODE_BUDGET`] positions and then answers `None`, so a winnable position can be missed but
-    /// a sequence that is returned always wins. A fresh deal is not a forced win.
+    /// a sequence that is returned always wins.
     pub(super) fn finishing_moves(&self) -> Option<Vec<Move>> {
         bounded_finish_dfs(self, NODE_BUDGET, |game| {
             columns()

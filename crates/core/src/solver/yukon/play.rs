@@ -3,7 +3,7 @@ use super::{Dest, Step};
 use crate::moves::Move;
 use crate::rules::BuildRule;
 use crate::solver::board::{
-    Foundations, play_down, play_up, play_waste, settle_foundations, tableau, transfer,
+    Foundations, SUITS, play_down, play_up, play_waste, settle_foundations, tableau, transfer,
 };
 use crate::solver::face::{self, Face, RANKS, rank};
 use crate::solver::search::MoveSink;
@@ -14,7 +14,7 @@ fn neighbours(card: Face) -> impl Iterator<Item = Face> {
         .into_iter()
         .flatten()
         .filter(|&near| near < RANKS)
-        .flat_map(|near| (0..4u8).map(move |suit| suit * RANKS + near))
+        .flat_map(|near| (0..SUITS as u8).map(move |suit| suit * RANKS + near))
 }
 
 /// Whether every card that could be built onto `base` is home, not counting `except`.
@@ -25,7 +25,7 @@ fn hosts_nothing(build: BuildRule, home: &Foundations, base: Face, except: Face)
 
 /// A card may go to its foundation for good when every card that could be built onto it is home
 /// and would never have to come back: every card that could be built onto those is home too.
-/// Being next on its foundation is not enough for the latter, as it is in Klondike (T-29): here
+/// Being next on its foundation is not enough for the latter, as it is in Klondike: here
 /// a card moves with any cards on top of it, so it may need a base before it can go home.
 pub(super) fn is_safe(build: BuildRule, home: &Foundations, card: Face) -> bool {
     hosts_nothing(build, home, card, card)

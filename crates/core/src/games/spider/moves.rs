@@ -42,8 +42,8 @@ impl Spider {
 
     /// The hint candidates, best first: one that extends a same-suit run, then one that flips a
     /// face-down card, then one that empties a column, then one that builds on another suit, then
-    /// the stock. Only whole runs are moved, and a column with no face-down card is never moved to
-    /// an empty column.
+    /// the stock. Only whole runs are moved, and a whole column with no face-down card is never
+    /// moved to an empty column.
     pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
         let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
@@ -99,7 +99,8 @@ impl Spider {
     }
 
     /// A whole run that does not build on the card beneath it, moved into an empty column: the
-    /// deal needs every column filled, and the run cannot be moved straight back.
+    /// stock deal needs every column filled unless `deal_empty` is on, and the run cannot be moved
+    /// straight back.
     fn fills_empty_column(&self, from: PileRef, to: PileRef, count: u8) -> bool {
         let Some((column, start)) = self.whole_run(from, count) else {
             return false;

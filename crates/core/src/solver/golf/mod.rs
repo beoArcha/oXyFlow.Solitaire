@@ -1,4 +1,4 @@
-//! Golf for the solver (T-45). A position is just the column heights, the stock size and the rank
+//! Golf for the solver. A position is just the column heights, the stock size and the rank
 //! of the waste top, so the state space is small and the depth-first search often exhausts it:
 //! a deal is then proven unwinnable.
 

@@ -1,5 +1,3 @@
-//! Move generation for FreeCell columns.
-
 use super::super::position::Position;
 use super::{Step, index};
 use crate::rules::RunTarget;

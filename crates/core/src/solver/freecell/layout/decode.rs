@@ -1,5 +1,3 @@
-//! Decoding helpers for the FreeCell packed layout.
-
 use super::super::position::{MAX_CELLS, Position};
 use super::parents::decode_tails;
 use super::tables::{FIRST_BASE, NON_ACE_FACE};

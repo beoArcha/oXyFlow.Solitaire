@@ -1,5 +1,3 @@
-//! Packing and unpacking helpers for FreeCell [`Step`].
-
 use super::{CELL, COLUMN, Step, TAG_FROM_CELL, TAG_TO_CELL, TAG_UP, TAG_UP_CELL};
 
 fn pack_up(step: Step) -> Option<(u8, u16)> {

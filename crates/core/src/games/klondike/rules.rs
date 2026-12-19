@@ -1,18 +1,12 @@
 //! Validation and execution of Klondike moves, including the automatic flip of a face-down card.
 
-use super::{COLUMNS, Column, FOUNDATIONS, Klondike};
+use super::{COLUMNS, Column, DRAW_THREE, FOUNDATIONS, Klondike};
 use crate::card::{Card, Rank};
 use crate::game::DrawCount;
-use crate::games::{check_pile_transfer, split_transfer};
+use crate::games::{check_pile_transfer, flip_exposed, split_transfer, top_card};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
 use crate::rules;
-
-fn top_card(cards: &[Card]) -> &[Card] {
-    cards
-        .get(cards.len().saturating_sub(1)..)
-        .unwrap_or_default()
-}
 
 impl Klondike {
     pub(super) fn execute(&mut self, mv: Move) -> Result<(), MoveError> {
@@ -26,7 +20,7 @@ impl Klondike {
     fn draw_size(&self) -> usize {
         match self.draw {
             DrawCount::One => 1,
-            DrawCount::Three => 3,
+            DrawCount::Three => usize::from(DRAW_THREE),
         }
     }
 
@@ -162,19 +156,11 @@ impl Klondike {
     fn transfer(&mut self, from: PileRef, to: PileRef, count: u8) -> Result<(), MoveError> {
         self.check_transfer(from, to, count)?;
         split_transfer(self, from, to, count, Self::open_mut);
-        self.flip_exposed(from);
-        Ok(())
-    }
-
-    fn flip_exposed(&mut self, pile: PileRef) {
-        let PileRef::Tableau(i) = pile else {
-            return;
-        };
-        let Some(column) = self.columns.get_mut(usize::from(i)) else {
-            return;
-        };
-        if column.up.is_empty() {
-            column.up.extend(column.down.pop());
+        if let PileRef::Tableau(i) = from
+            && let Some(column) = self.columns.get_mut(usize::from(i))
+        {
+            flip_exposed(&mut column.down, &mut column.up);
         }
+        Ok(())
     }
 }

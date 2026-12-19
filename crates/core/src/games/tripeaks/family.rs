@@ -7,8 +7,8 @@ use crate::game::{
 };
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for TriPeaks (T-52, lowered from 2,000,000 in P6-16): on seeds 0–49 it
-/// decided 94% winnable, 6% unwinnable and 0% unknown, with 169 ms the slowest deal.
+/// Default solver budget for TriPeaks: on seeds 0–49 it decided 94% winnable, 6% unwinnable and 0%
+/// unknown, with 169 ms the slowest deal.
 const SOLVER_BUDGET: u64 = 600_000;
 
 const OPTIONS: &[OptionDef] = &[OptionDef::bool(

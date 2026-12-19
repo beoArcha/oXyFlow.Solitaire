@@ -1,12 +1,13 @@
 //! Shared root-relative tables and prefix encoding/decoding for Yukon packed layouts.
 
 use super::talon::collect_talon_order;
+use crate::game::SINGLE_DECK_SIZE;
 use crate::solver::board::{FULL_DECK_BITS, SUITS, Unplaced, read_root_columns, root_column_state};
 use crate::solver::face::{Face, NONE};
 use crate::solver::packed::{Reader, Word, Writer};
 use crate::solver::yukon::position::{COLUMNS, Position, TALON_CAPACITY};
 
-pub(super) const DECK: usize = 52;
+pub(super) const DECK: usize = SINGLE_DECK_SIZE as usize;
 pub(super) const FOUNDATION_BITS: u32 = 4;
 pub(super) const COLUMN_BITS: u32 = 4;
 pub(super) const WASTE_MASK_BITS: u32 = 24;
