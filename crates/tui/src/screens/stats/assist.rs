@@ -1,4 +1,4 @@
-//! The assist line of the statistics (P4-06): for the selected game the share of automatic moves,
+//! The assist line of the statistics: for the selected game the share of automatic moves,
 //! the failed quick moves, the longest run of quick moves and the auto-finish, with a tag when
 //! the game counts as assisted. It is information only.
 

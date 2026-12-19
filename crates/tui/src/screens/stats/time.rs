@@ -1,5 +1,6 @@
-//! Dates and times of the history in the zone the binary gave the TUI. The standard library has no
-//! time zones, so the offset is added to the Unix milliseconds here, and the heading names the zone.
+//! Dates and times of the history in the zone the binary gave the TUI. The standard library
+//! has no time zones, so the offset is added to the Unix milliseconds here, and the heading
+//! names the zone.
 
 use crate::app::Zone;
 

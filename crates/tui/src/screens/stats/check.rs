@@ -67,7 +67,7 @@ impl Run {
 impl StatsScreen {
     /// The effect of `w` (`all` false) or `W` (`all` true): the games to check, which are the
     /// selected game or every game, without the ones already checked and the ones played with rule
-    /// options the solver does not model (T-53). Nothing starts while a check runs.
+    /// options the solver does not model. Nothing starts while a check runs.
     pub(super) fn check(&mut self, all: bool) -> Effect {
         if self.run.is_some() || self.records.is_empty() {
             return self.refuse();

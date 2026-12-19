@@ -70,7 +70,7 @@ pub struct ViewCtx<'a> {
     /// The last cell the mouse reported; a footer button under it is drawn as hovered.
     pub pointer: Option<(u16, u16)>,
     pub now: Instant,
-    /// The terminal and the state of the oXySol console font (P5-02).
+    /// The terminal and the state of the oXySol console font.
     pub font: FontFacts,
     /// The active notification to display in the status area, if any.
     pub notice: Option<&'a Notice>,

@@ -22,9 +22,16 @@ use crate::widgets::text::clip;
 const ICON_COLS: usize = 2;
 const COL_GAP: usize = 2;
 const MARKER_COLS: usize = 2;
-const SCROLLBAR_COLS: usize = 2;
+/// Columns between the sign and the name: one space.
+const SIGN_GAP_COLUMNS: usize = 1;
+/// Columns of the scroll bar at the right edge of the table.
+const SCROLLBAR_COLUMNS: u16 = 1;
+/// Columns between the table content and its scroll bar.
+const SCROLLBAR_GAP_COLUMNS: u16 = 1;
+/// Columns reserved at the right edge of the table: the gap and the scroll bar.
+const SCROLLBAR_RESERVE_COLUMNS: usize = (SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS) as usize;
 /// Columns an earned date takes (`YYYY-MM-DD HH:MM`); reserved from the start, so the table
-/// does not widen when a date replaces the not-yet words (QA-R1-04).
+/// does not widen when a date replaces the not-yet words.
 const DATE_COLS: usize = 16;
 
 struct RowData {
@@ -138,22 +145,29 @@ impl AchievementsScreen {
         ];
         let name_w = col_max(&items, &headers[0], |r| &r.name);
         let status_w = col_max(&items, &headers[2], |r| &r.status).max(DATE_COLS);
-        let fixed = MARKER_COLS + ICON_COLS + 1 + name_w + COL_GAP * 2 + status_w + SCROLLBAR_COLS;
+        let fixed = MARKER_COLS
+            + ICON_COLS
+            + SIGN_GAP_COLUMNS
+            + name_w
+            + COL_GAP * 2
+            + status_w
+            + SCROLLBAR_RESERVE_COLUMNS;
         let cond_w = col_max(&items, &headers[1], |r| &r.condition)
             .min(usize::from(list_area.width).saturating_sub(fixed));
-        let row_w = MARKER_COLS + ICON_COLS + 1 + name_w + COL_GAP * 2 + cond_w + status_w;
-        let total_w = u16::try_from(row_w + SCROLLBAR_COLS)
+        let row_w =
+            MARKER_COLS + ICON_COLS + SIGN_GAP_COLUMNS + name_w + COL_GAP * 2 + cond_w + status_w;
+        let total_w = u16::try_from(row_w + SCROLLBAR_RESERVE_COLUMNS)
             .unwrap_or(u16::MAX)
             .min(list_area.width);
         let x = list_area.x + list_area.width.saturating_sub(total_w) / 2;
         let gap = " ".repeat(COL_GAP);
         let hdr = format!(
             "{}{}{gap}{}{gap}{}{}",
-            " ".repeat(MARKER_COLS + ICON_COLS + 1),
+            " ".repeat(MARKER_COLS + ICON_COLS + SIGN_GAP_COLUMNS),
             pad_right(&headers[0], name_w),
             pad_right(&headers[1], cond_w),
             pad_right(&headers[2], status_w),
-            " ".repeat(SCROLLBAR_COLS)
+            " ".repeat(SCROLLBAR_RESERVE_COLUMNS)
         );
         let muted = ctx.theme.style(Token::TextMuted, Token::Background);
         frame.render_widget(
@@ -161,12 +175,13 @@ impl AchievementsScreen {
             Rect::new(x, header_area.y, total_w, 1),
         );
         self.track = Rect::new(
-            x + total_w.saturating_sub(1),
+            x + total_w.saturating_sub(SCROLLBAR_COLUMNS),
             list_area.y,
-            1,
+            SCROLLBAR_COLUMNS,
             list_area.height,
         );
-        let content_w = total_w.saturating_sub(u16::try_from(SCROLLBAR_COLS).unwrap_or(0));
+        let content_w =
+            total_w.saturating_sub(u16::try_from(SCROLLBAR_RESERVE_COLUMNS).unwrap_or(0));
         for (row_idx, index) in self.visible(usize::from(list_area.height)).enumerate() {
             let (Some(item), Ok(y_off)) = (items.get(index), u16::try_from(row_idx)) else {
                 break;

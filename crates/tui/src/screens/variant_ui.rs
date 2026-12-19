@@ -1,4 +1,4 @@
-//! Static presentation metadata for every concrete [`Variant`] (decision T-72).
+//! Static presentation metadata for every concrete [`Variant`].
 
 use oxysol_core::{
     DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,

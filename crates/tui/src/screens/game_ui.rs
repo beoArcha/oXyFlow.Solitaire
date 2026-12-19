@@ -123,8 +123,8 @@ mod tests {
         parse_catalog(areas).unwrap_or_else(|error| panic!("{locale:?}: {error}"))
     }
 
-    /// The text of `key` in the catalog of `locale` itself: [`crate::i18n::t`] falls back to `en-US`
-    /// and would hide a key that a translation lacks.
+    /// The text of `key` in the catalog of `locale` itself: [`crate::i18n::t`] falls back to
+    /// `en-US` and would hide a key that a translation lacks.
     fn text_of(catalog: &Catalog, key: &str) -> String {
         let text = catalog
             .get(key)
