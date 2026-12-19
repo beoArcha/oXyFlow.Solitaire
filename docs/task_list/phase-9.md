@@ -14,6 +14,7 @@ Exit criteria:
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
 - the fixes of the acceptance test of 0.7, P9-50 to P9-61 and P9-63, are DONE (decision T-103); P9-62 is optional;
+- the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, is DONE (decision T-104);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
@@ -458,7 +459,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 - **Depends on:** P9-18 to P9-22, P9-49, P8-05, P8-32, P9-06, P9-26, P9-31
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
-  commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true`. One commit per language on one branch.
+  commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true` (P9-64 already turned the five on, T-104, so here they only get the later texts). One commit per language on one branch.
 - **Acceptance:** as P9-18, for each of the five, and the five languages are offered in the game.
 - **Known when the five are turned on** (found in P9-18 to P9-22, 2026-12-15):
   - `at_100_by_30_the_cards_preview_stands_beside_where_it_fits_in_every_locale`
@@ -1135,6 +1136,103 @@ from a clean board.
   Statistics and Achievements take their keys from the key table; the Portuguese face style gets its own centre pips or a
   line in its documentation saying why not (the owner decides).
 - **Acceptance:** a header test at 120 columns; the footers change with the key table.
+
+## The five translated languages, offered now (2026-12-19)
+
+### P9-64 — Czech, Swedish, Turkish, Indonesian and Romanian are offered now
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** P9-18 to P9-22
+- **Decision:** T-104
+- **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}.md`,
+  `crates/tui/src/screens/settings/tests/list_stays.rs`, `crates/tui/src/glyphs/**` (the WGL4 tests), tests
+- **Scope:** the five languages have every key since phase 8, but `complete = false` hides them. Bring each up to the
+  English texts of today, found with `git diff` of `locales/en-US` from the commit that its glossary names, in the words of
+  that glossary, move the glossary's commit to today, and set `complete = true`. Fix the two tests that the P9-29 card
+  names: the preview test derives its expectation from the widths instead of a list of locales, and the WGL4 tests accept
+  ș and ț for `ro-RO` (the classic Windows console then shows the font warning). One commit per language on one branch.
+- **Acceptance:** as P9-18 for each of the five; the five are offered in the main menu and in Settings, Language; P9-29
+  then adds only the texts that come later.
+
+## Winter holidays (2026-12-19)
+
+Owner request 2026-12-19, decision T-104: a holiday look and holiday music that a player chooses, none of them on by
+default. Two themes, Snowy Holidays (light) and Fireworks Eve (dark), a card back with snowmen, and a music genre "Winter
+holidays" of eight public-domain carols in arrangements of this project. There is no switch that turns them all on at
+once: each is an ordinary choice in Settings.
+
+### P9-65 — Music genre "Winter holidays", off by default
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** —
+- **Decision:** T-104
+- **Files:** `crates/mst/src/{rules/tags.rs,problems.rs}`, `crates/tui/src/audio/genres.rs`,
+  `crates/tui/src/screens/settings/{sound_rows,tab_fields}.rs`, `src/audio/{genre_pieces,sample}.rs`, `locales/*/audio.toml`,
+  `docs/tech/{mst,sound}.md`, `assets/audio/README.md`, tests
+- **Scope:** a fifth genre, tag `holiday`, id `holiday`, label key `audio.genre.holiday` ("Winter holidays" in English, in
+  every locale). Unlike the other four it is off by default and in a save that does not name it; turning it on works like
+  any genre, and "at least one genre stays on" still holds. The build check that every genre has an in-game piece keeps
+  holding, so this card lands together with the first holiday piece of P9-66 or after it.
+- **Acceptance:** a save without the field loads with the holiday genre off; the Sound tab shows and toggles the row; a
+  sheet tagged `holiday` passes `mst check`; the playlist never plays a holiday piece while the genre is off.
+
+### P9-66 — Eight carols for the holiday genre
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** P9-65 (the tag; both may share one branch)
+- **Decision:** T-104
+- **Files:** `assets/audio/music/holiday_{1..8}.{mst,mid}`, `assets/audio/manifest.toml`
+- **Scope:** an arrangement of this project for each public-domain carol, tags `in-game`, `holiday`:
+  1. "Wśród nocnej ciszy" (Polish, traditional)
+  2. "O Tannenbaum" (German folk tune)
+  3. "Stille Nacht" (Franz Xaver Gruber, 1818)
+  4. "Cantique de Noël" (Adolphe Adam, 1847)
+  5. "Jingle Bells" (James Lord Pierpont, 1857)
+  6. "Up on the Housetop" (Benjamin Hanby, 1864)
+  7. "Tu scendi dalle stelle" (Alfonso Maria de' Liguori, 1754)
+  8. "Los peces en el río" (Spanish, traditional)
+
+  The title is the carol's own; the `description` names the carol, its origin and the mood of the arrangement. Only the
+  melody is taken, from the old public-domain tune; the harmony, bass, drums and form are written here, never copied from
+  a modern arrangement, and no lyrics appear. The form follows the carol instead of the fixed form of "Every piece":
+  intro, the tune, a variation, the tune, outro; 60-120 s; at least 4 instruments at once outside the intro and outro.
+  The other rules of "Every piece" (`phase-7.md`) hold.
+- **Acceptance:** `mst check` and the piece tests pass; each sheet is reviewed before it is built; WAV files in both styles
+  for the owner; the PR states the size change and lists the origin of every melody.
+
+### P9-67 — Holiday themes: Snowy Holidays and Fireworks Eve
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** O-189
+- **Decision:** T-104
+- **Files:** `assets/themes/{snowy_holidays,fireworks_eve}.toml` (new), `crates/tui/src/theme/**` (the list of the themes,
+  if it needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/ui-inventory.md` (the list of the
+  themes)
+- **Scope:** two original themes of this project. **Snowy Holidays**, light: a snowy, cool white-blue table, cards
+  readable on it, holly red and pine green as accents, warm gold for focus. **Fireworks Eve**, dark: a midnight-blue
+  table, gold, crimson and emerald sparks as accents. Each maps every token, including the card faces, the aura, the
+  16-color fallback and the four-colour deck, like P9-07. Colour is never the only carrier of information.
+- **Acceptance:** both themes selectable and remembered; the contrast tests of all three depths pass, with every
+  colour-vision mode and low vision, and any 16-color pair that cannot pass is in the exception list of O-189 with its
+  reason; pictures of the board in both themes in the PR; the names in every offered locale.
+
+### P9-68 — Card back: snowmen
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** —
+- **Decision:** T-104
+- **Files:** `assets/cards/backs/snowman/**` (new: `style.toml`, `glyphs/*.svg`), `assets/cards/codepoints.toml`, the
+  generated card font and its build inputs, `locales/*/settings.toml` (the style name), tests
+- **Scope:** a third card back, like `ornament` (M-24): in Font mode a tile of small snowmen with falling snow and a
+  centre mosaic of one larger snowman; in Unicode and ASCII modes a snowfall pattern made of characters the glyph tests
+  allow. It uses the back tokens of the theme, so it fits every theme, not only the holiday ones. Not the default back.
+- **Acceptance:** the back is selectable and remembered in all three glyph modes; the glyph and font tests pass; pictures
+  of a board with the new back in Font and Unicode mode in the PR; the name in every offered locale.
 
 ## Polish, review and release
 
