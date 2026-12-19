@@ -30,6 +30,12 @@ Windows (PowerShell):
 
 Replace `--list` with `--install` to install dependencies and build.
 
+## Portable archive build
+
+- [`portable.sh`](portable.sh) (Linux/macOS, POSIX `sh`) and [`portable.ps1`](portable.ps1) (Windows PowerShell 5.1+ and `pwsh`) build and pack the portable archive for one named Rust target triple using the shared `cargo xtask release` subcommands and system `tar`/`zip` tools (on Windows, `zip` if installed or built-in `tar.exe` / bsdtar).
+- Each script checks its required tools (`cargo`, `cargo-about`, `cargo-cyclonedx` when building an SBOM, and `tar`/`zip`), names anything missing with an install command, and exits non-zero if a tool is missing.
+- Common flags: `--target` / `-Target` (required), optional `--tag` / `-Tag`, `--no-default-features` / `-NoDefaultFeatures`, `--with-normal` / `-WithNormal` (also build the non-portable archive), `--with-sbom` / `-WithSbom`, `--out-dir` / `-OutDir` (default `dist`), and `--skip-build` / `-SkipBuild`. Both work from any current folder and write generated licenses to a temporary folder so the checkout stays clean.
+
 ## Developer build
 
 `build-dev.ps1` (Windows) and `build-dev.sh` (Linux/macOS, POSIX `sh`) build the developer version in a checkout and install nothing: nothing is copied to `~/.cargo/bin`. Each script checks for `cargo` and `git` (and `cc` on Linux/macOS), names everything missing in one message pointing to `--list` above, and otherwise builds `oxysol-mcp` into `target/mcp-server` (the `.mcp.json` target folder) and the game with `dev-bridge` into `target/mcp` (the MCP server's target folder), so the first `new_game` compiles nothing. Both work from any current folder.
