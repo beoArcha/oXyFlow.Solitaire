@@ -1,0 +1,9 @@
+name: Install the ALSA development package
+description: Install libasound2-dev for the audio feature, refreshing the package lists only when the first try fails.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get install -y --no-install-recommends libasound2-dev || { sudo apt-get update || true; sudo apt-get install -y --no-install-recommends libasound2-dev; }

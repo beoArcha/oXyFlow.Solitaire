@@ -1,0 +1,28 @@
+name: Set up mdBook
+description: Download a pinned mdBook for Linux x86-64, verify its checksum and put it on the PATH.
+
+inputs:
+  version:
+    description: mdBook release tag
+    required: false
+    default: v0.4.52
+  sha256:
+    description: SHA-256 of the release archive of that version
+    required: false
+    default: c0b903f01dd8f4edc644372ad2b80b1fdddd12552d37b6a098657cbd8eddd768
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MDBOOK_VERSION: ${{ inputs.version }}
+        MDBOOK_SHA256: ${{ inputs.sha256 }}
+      run: |
+        set -eu
+        dir="$RUNNER_TEMP/mdbook"
+        mkdir -p "$dir"
+        curl -fsSL -o "$dir/mdbook.tar.gz" "https://github.com/rust-lang/mdBook/releases/download/${MDBOOK_VERSION}/mdbook-${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+        echo "${MDBOOK_SHA256}  $dir/mdbook.tar.gz" | sha256sum -c -
+        tar -xzf "$dir/mdbook.tar.gz" -C "$dir"
+        echo "$dir" >> "$GITHUB_PATH"
