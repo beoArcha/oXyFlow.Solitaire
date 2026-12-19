@@ -1,5 +1,5 @@
 //! The counters of the stock: how often the waste was recycled into the stock, which pass of a limited number
-//! the game is in, how many row deals are left. Read from [`StockStatus`]; FreeCell has none.
+//! the game is in, how many row deals are left. Read from [`StockStatus`]; games without a stock return `None`.
 
 use oxysol_core::{Move, PileRef, Session, StockStatus};
 

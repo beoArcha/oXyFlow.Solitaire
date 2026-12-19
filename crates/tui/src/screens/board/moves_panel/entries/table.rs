@@ -2,6 +2,10 @@
 //! keys, its reason when inactive and its place in the guide.
 
 use crate::action::{BoardCommand, BoardInput, Nav};
+use crate::screens::board::guidance_parts::{
+    HELP_KEY, HINT_KEY, MOVE_KEY, MOVES_KEY, NEW_GAME_KEY, OPTIONS_KEY, PAUSE_KEY, RESTART_KEY,
+    RUN_KEY, UNDO_KEY,
+};
 use crate::screens::board::moves_reasons::Reason;
 use crate::screens::board::priority;
 
@@ -120,7 +124,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         Requirement::Always,
         fixed(
             Some("board.moves.label.hint"),
-            Some("board.action.hint"),
+            Some(HINT_KEY),
             Some("board.guide.hint"),
         ),
         ReasonRule::CarryingThen(Reason::NoHint),
@@ -144,7 +148,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         Requirement::Undo,
         fixed(
             Some("board.moves.label.undo"),
-            Some("board.action.undo"),
+            Some(UNDO_KEY),
             Some("board.guide.undo_redo"),
         ),
         ReasonRule::Undo(Reason::NoUndo),
@@ -178,11 +182,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     panel_row(
         cmd(BoardCommand::Restart),
         Requirement::Always,
-        fixed(
-            Some("board.moves.label.restart"),
-            Some("board.action.restart"),
-            None,
-        ),
+        fixed(Some("board.moves.label.restart"), Some(RESTART_KEY), None),
         ReasonRule::AlwaysActive,
         Some(priority::RESTART),
         None,
@@ -192,7 +192,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         Requirement::Always,
         fixed(
             Some("board.moves.label.new_game"),
-            Some("board.action.new_game"),
+            Some(NEW_GAME_KEY),
             Some("board.guide.new_game"),
         ),
         ReasonRule::AlwaysActive,
@@ -202,7 +202,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     board_row(
         nav(Nav::Up),
         Requirement::Always,
-        Some("board.action.move"),
+        Some(MOVE_KEY),
         Some(priority::MOVE_KEYS),
         Some("board.guide.move"),
         guide(
@@ -218,7 +218,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     board_row(
         cmd(BoardCommand::RunMore),
         Requirement::Runs,
-        Some("board.action.run"),
+        Some(RUN_KEY),
         Some(priority::RUN),
         Some("board.guide.run"),
         guide(5, &[cmd(BoardCommand::RunMore), cmd(BoardCommand::RunLess)]),
@@ -257,7 +257,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     board_row(
         nav(Nav::Help),
         Requirement::Always,
-        Some("board.action.help"),
+        Some(HELP_KEY),
         Some(priority::HELP),
         Some("board.guide.help"),
         guide(13, &[nav(Nav::Help)]),
@@ -273,7 +273,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     board_row(
         cmd(BoardCommand::Options),
         Requirement::Always,
-        Some("board.action.options"),
+        Some(OPTIONS_KEY),
         Some(priority::OPTIONS),
         None,
         None,
@@ -281,7 +281,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     board_row(
         cmd(BoardCommand::Pause),
         Requirement::Always,
-        Some("board.action.pause"),
+        Some(PAUSE_KEY),
         Some(priority::PAUSE),
         None,
         None,
@@ -289,7 +289,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
     board_row(
         cmd(BoardCommand::Moves),
         Requirement::Always,
-        Some("board.action.moves"),
+        Some(MOVES_KEY),
         Some(priority::MOVES),
         None,
         None,

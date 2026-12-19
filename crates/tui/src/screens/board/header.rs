@@ -1,9 +1,10 @@
 //! The game information of the board, in the one place the screen shows it: variant, seed, playing
 //! time, moves, the stock counter, in a game without undo the "No undo" badge and, once it has been
-//! restarted, the restart count, every rule option that differs from the default and what the
-//! solver answered about the deal and, once asked, about the position. A Compact
-//! screen draws the facts in one header row, a Standard or Wide screen in the `Game` box of the
-//! side panel. The seed is a click target that copies it, so it is underlined in both places.
+//! restarted, the restart count, every rule option that differs from the default, what the solver
+//! answered about the deal and, once asked, about the position, and the chosen card size note. A
+//! screen without a guide panel draws the facts in one header row; otherwise they fill the `Game`
+//! box of the side panel. The seed is a click target that copies it, so it is underlined in both
+//! places; winnability answers are also click targets while checking so the player can stop them.
 
 use std::time::{Duration, Instant};
 
@@ -71,7 +72,8 @@ pub(crate) struct Answers {
     pub here: Option<String>,
 }
 
-/// The header row: where it is drawn, what is drawn and the cells of the seed.
+/// The header row: where it is drawn, what is drawn and the cells of the seed and winnability
+/// answers.
 pub(super) struct Row {
     pub area: Rect,
     pub line: Line<'static>,
@@ -165,7 +167,7 @@ impl Facts {
     }
 
     fn joined_width(facts: &[&String]) -> usize {
-        let separator = cells(&t("board.action.separator"));
+        let separator = cells(&t(super::guidance_parts::SEPARATOR_KEY));
         facts.iter().map(|fact| cells(fact)).sum::<usize>()
             + separator * facts.len().saturating_sub(1)
     }
@@ -186,8 +188,9 @@ impl Facts {
         self
     }
 
-    /// The facts that fit `width`: the stock counter goes first, the answer for the position and
-    /// the one for the deal next, so that the no-undo badge and the restart count stay.
+    /// The facts that fit `width`: the card size note goes first when present, then the stock
+    /// counter, the answer for the position and the one for the deal, so that the no-undo badge
+    /// and the restart count stay.
     fn fitting(&self, width: usize) -> Vec<usize> {
         let mut kept: Vec<usize> = (0..self.facts.len()).collect();
         for dropped in &self.droppable {
@@ -212,7 +215,7 @@ impl Facts {
         let width = usize::from(area.width);
         let kept = self.fitting(width);
         let shown = self.shown(&kept);
-        let separator = t("board.action.separator");
+        let separator = t(super::guidance_parts::SEPARATOR_KEY);
         let total = Self::joined_width(&shown).min(width);
         let left = (width / 2).saturating_sub(total / 2);
         let mut spans = Vec::new();

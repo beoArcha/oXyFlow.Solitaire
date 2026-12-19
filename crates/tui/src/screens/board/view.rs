@@ -1,6 +1,6 @@
 //! Drawing of the board screen: the game information (a header row, or the `Game` box of the guide
 //! panel), the board with its auras (inside the field frame in the themes that draw one), the
-//! framed guide panel and the two rows of the controls strip.
+//! framed guide and possible moves panels, and the two rows of the controls strip.
 //! Geometry comes from [`layout`], so the mouse sees the same board that is drawn.
 
 use oxysol_core::Session;

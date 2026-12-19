@@ -8,6 +8,8 @@ use super::status::look_at;
 use crate::announce::{Look, look_text, pile_name, targets_text};
 use crate::i18n::{t, tf};
 
+const CARRYING_KEY: &str = "board.action.carrying";
+
 fn snapshot_of(piles: &[PileSnapshot], pile: PileRef) -> Option<&PileSnapshot> {
     piles.iter().find(|snapshot| snapshot.pile == pile)
 }
@@ -55,7 +57,7 @@ pub(super) fn carrying(
     targets: usize,
 ) -> String {
     tf(
-        "board.action.carrying",
+        CARRYING_KEY,
         &[
             ("what", &what_of(piles, source, usize::from(count))),
             ("pile", &pile_name(variant, source)),
@@ -98,7 +100,7 @@ pub(super) fn carrying_shorter(
     let pile = short_pile_name(variant, source);
     vec![
         tf(
-            "board.action.carrying",
+            CARRYING_KEY,
             &[
                 ("what", &what),
                 ("pile", &pile),

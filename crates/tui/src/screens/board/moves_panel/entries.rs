@@ -1,6 +1,7 @@
 //! The single [`BOARD_ENTRIES`] table that Possible moves, `Do:` and the guide's `Keys` section
 //! all read, together with the shared stock-action naming function [`stock_label_key`]. Adding a
-//! board action is one row in [`BOARD_ENTRIES`], plus its label and its reason on the panel.
+//! board action is one row in [`BOARD_ENTRIES`], its arm in [`board_entry`], plus its label and
+//! its reason on the panel.
 
 use oxysol_core::{PileRef, PileSnapshot, Session, StockKind, Variant};
 
