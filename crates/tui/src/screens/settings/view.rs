@@ -9,11 +9,13 @@ use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
 use super::listen::{ListenDecision, draw_icon, listen_decision};
 use super::options::{Field, SoundField};
+use super::plan::SCROLLBAR_COLUMNS;
+use super::sound_rows::SLIDER_ROWS;
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use super::values::{
-    ARROWS_FRAMING, BLOCKED_FRAMING, MIN_LEADERS, PLAIN_FRAMING, is_unavailable, label_width,
-    line_for_draw, widest_value_width,
+    ARROWS_FRAMING, BLOCKED_FRAMING, LABEL_LEADERS_GAP_COLUMNS, LABEL_VALUE_GAP_COLUMNS,
+    PLAIN_FRAMING, is_unavailable, label_width, leaders_width, line_for_draw, widest_value_width,
 };
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
@@ -22,15 +24,14 @@ use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
 
-/// Rows of the screen outside the list band: title, gaps, tab bar, hidden-pane note, two lines of
-/// description, reason line and footer.
-pub(super) const CHROME_ROWS: u16 = 10;
 /// Columns of the focus marker and the space after it at the start of a row.
 const MARKER_COLUMNS: u16 = 2;
 /// Columns of the listen button at the right end of a Sound row: `[♪]`.
 pub(super) const LISTEN_BUTTON_COLUMNS: u16 = 3;
+/// Columns between the row text and the listen button.
+const LISTEN_BUTTON_GAP_COLUMNS: u16 = 1;
 /// Columns the Sound tab always reserves at the right end of its rows: the gap and the button.
-pub(super) const LISTEN_RESERVE_COLUMNS: u16 = LISTEN_BUTTON_COLUMNS + 1;
+pub(super) const LISTEN_RESERVE_COLUMNS: u16 = LISTEN_BUTTON_GAP_COLUMNS + LISTEN_BUTTON_COLUMNS;
 
 pub(super) struct DrawnList {
     pub rows: Vec<(usize, Rect)>,
@@ -93,13 +94,15 @@ fn row_width(
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let name = t(field.label_key());
-    let leaders = u16::try_from(
-        widest_label.saturating_sub(name.chars().count() + field.indent()) + MIN_LEADERS,
-    )
+    let leaders = u16::try_from(leaders_width(
+        widest_label,
+        name.chars().count(),
+        field.indent(),
+    ))
     .unwrap_or(u16::MAX);
     let label_segment = u16::try_from(field.indent() + name.chars().count())
         .unwrap_or(u16::MAX)
-        .saturating_add(1)
+        .saturating_add(LABEL_LEADERS_GAP_COLUMNS)
         .saturating_add(leaders);
     let value = widest_value_width(
         field,
@@ -113,7 +116,7 @@ fn row_width(
     );
     MARKER_COLUMNS
         .saturating_add(label_segment)
-        .saturating_add(1)
+        .saturating_add(LABEL_VALUE_GAP_COLUMNS)
         .saturating_add(framing_width(field, ctx))
         .saturating_add(value)
 }
@@ -167,7 +170,7 @@ pub(super) fn draw_list(
     frame: &mut Frame,
     area: Rect,
     view: ListView<'_>,
-    sound_rows: &mut [SoundRow; 5],
+    sound_rows: &mut [SoundRow; SLIDER_ROWS],
     ctx: &ViewCtx<'_>,
 ) -> DrawnList {
     let ListView {
@@ -189,12 +192,17 @@ pub(super) fn draw_list(
     };
     let scrolls = metrics.scrolls();
     let row_width = if scrolls {
-        area.width.saturating_sub(1)
+        area.width.saturating_sub(SCROLLBAR_COLUMNS)
     } else {
         area.width
     };
     let track = if scrolls && area.width > 0 && area.height > 0 {
-        Rect::new(area.right().saturating_sub(1), area.y, 1, area.height)
+        Rect::new(
+            area.right().saturating_sub(SCROLLBAR_COLUMNS),
+            area.y,
+            SCROLLBAR_COLUMNS,
+            area.height,
+        )
     } else {
         Rect::default()
     };
@@ -253,7 +261,9 @@ pub(super) fn draw_list(
                 .playing_sample
                 .is_some_and(|playing| playing.field == field);
             let icon = Rect::new(
-                cell.x.saturating_add(text_width).saturating_add(1),
+                cell.x
+                    .saturating_add(text_width)
+                    .saturating_add(LISTEN_BUTTON_GAP_COLUMNS),
                 cell.y,
                 LISTEN_BUTTON_COLUMNS,
                 1,

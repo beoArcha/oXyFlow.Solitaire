@@ -27,7 +27,8 @@ impl SettingsScreen {
         frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), area);
     }
 
-    /// The Sound tab names its silence before an open preview: its button refers to this line.
+    /// The Sound tab names its silence before the preview note, so an open preview never hides why
+    /// the focused row cannot play its sample.
     fn reason(&self, ctx: &ViewCtx<'_>) -> Option<String> {
         if self.typed.as_ref().is_some_and(TypedValue::invalid) {
             return Some(t("settings.value.invalid_level").into_owned());

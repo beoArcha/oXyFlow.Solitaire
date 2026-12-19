@@ -44,8 +44,7 @@ fn low_vision_key(facts: FontFacts) -> &'static str {
 }
 
 impl Field {
-    /// The sentence that explains the row when it is focused. The console font row says what to do
-    /// in Windows Terminal, in another terminal and when the font is missing or refused.
+    /// The sentence that explains the row when it is focused.
     pub fn describe(self, facts: FontFacts) -> String {
         let key = match self {
             Field::LowVision => low_vision_key(facts),

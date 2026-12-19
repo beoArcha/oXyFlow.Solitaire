@@ -1,6 +1,6 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
-use super::sound_rows::SoundSlider;
+use super::sound_rows::{MAX_LEVEL, SoundSlider};
 
 /// The most characters the typed level field holds: the three digits of 100, the highest level.
 pub(super) const MAX_TYPED_CHARS: usize = 3;
@@ -60,7 +60,9 @@ impl TypedValue {
 
     fn validate(&mut self) -> TypedOutcome {
         match self.text.parse::<u16>() {
-            Ok(value) if value <= 100 => TypedOutcome::Apply(u8::try_from(value).unwrap_or(100)),
+            Ok(value) if value <= u16::from(MAX_LEVEL) => {
+                TypedOutcome::Apply(u8::try_from(value).unwrap_or(MAX_LEVEL))
+            }
             _ => {
                 self.invalid = true;
                 TypedOutcome::Stay

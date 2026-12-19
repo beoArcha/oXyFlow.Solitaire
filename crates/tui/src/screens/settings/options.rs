@@ -76,6 +76,9 @@ pub fn back_styles() -> Vec<&'static str> {
         .collect()
 }
 
+/// Columns a nested row's label is indented under its blocking switch.
+pub(super) const NESTED_INDENT_COLUMNS: usize = 2;
+
 pub(super) const AURA_COLOURS: [AuraColour; 4] = AuraColour::ALL;
 pub(super) const AURA_STYLES: [AuraStyle; 3] = AuraStyle::ALL;
 pub(super) const AURA_SIZES: [AuraSize; 2] = AuraSize::ALL;
@@ -111,7 +114,7 @@ impl Field {
     /// label, so the dot leaders and the value column stay aligned with the other rows.
     pub const fn indent(self) -> usize {
         match self {
-            Field::AuraColour | Field::AuraSize => 2,
+            Field::AuraColour | Field::AuraSize => NESTED_INDENT_COLUMNS,
             Field::Aid(aid) => aid.indent(),
             Field::Sound(sound) => sound.indent(),
             Field::Font(font) => font.indent(),
