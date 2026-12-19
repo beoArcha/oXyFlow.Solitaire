@@ -60,6 +60,7 @@ pub(super) const SOUND_FIELDS: &[Field] = &[
     Field::Sound(SoundField::Genre(MusicGenre::Pop)),
     Field::Sound(SoundField::Genre(MusicGenre::Electro)),
     Field::Sound(SoundField::Genre(MusicGenre::Calm)),
+    Field::Sound(SoundField::Genre(MusicGenre::Holiday)),
     Field::Sound(SoundField::FadesOnWin),
     Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
     Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),

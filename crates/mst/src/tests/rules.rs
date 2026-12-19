@@ -171,3 +171,25 @@ lead | C4:1 | C4:1 | C4:1 | C4:1 |
         )]
     );
 }
+
+#[test]
+fn a_holiday_piece_plays_the_tune_a_variation_and_the_tune() {
+    let carol = valid_music_sheet("intro chorus verse chorus outro", 6, "", 96)
+        .replace("tags in-game jazz", "tags in-game holiday");
+    assert_eq!(check_text(&carol), Vec::new());
+
+    let seven_sections =
+        valid_music_sheet("intro chorus verse chorus verse chorus outro", 6, "", 96)
+            .replace("tags in-game jazz", "tags in-game holiday");
+    assert_eq!(
+        check_text(&seven_sections),
+        vec![Problem::new(
+            9,
+            33,
+            ProblemKind::InvalidOrderForKind {
+                kind: "music",
+                expected: "intro chorus verse chorus outro".to_owned(),
+            }
+        )]
+    );
+}

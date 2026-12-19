@@ -8,7 +8,7 @@ use crate::meta::Pos;
 use crate::problems::{Problem, ProblemKind};
 
 const MUSIC_PRIMARY_TAGS: [&str; 2] = ["in-game", "main-menu"];
-const MUSIC_GENRE_TAGS: [&str; 4] = ["jazz", "pop", "electro", "calm"];
+const MUSIC_GENRE_TAGS: [&str; 5] = ["jazz", "pop", "electro", "calm", "holiday"];
 const WIN_PRIMARY_TAGS: [&str; 2] = ["drums", "trumpets"];
 const EFFECT_PRIMARY_TAGS: [&str; 2] = ["board", "interface"];
 const EFFECT_FURTHER_TAGS: [&str; 2] = ["move", "notice"];
