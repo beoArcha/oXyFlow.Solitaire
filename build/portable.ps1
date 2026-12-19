@@ -29,9 +29,40 @@ function Test-RequiredTool {
     return $true
 }
 
+if (-not $SkipBuild) {
+    if ($Target -like '*-apple-darwin') {
+        [Console]::Error.WriteLine("Target $Target requires macOS.")
+        [Console]::Error.WriteLine("  Run on macOS: sh build/portable.sh --target $Target")
+        exit 1
+    }
+    if ($Target -like '*-unknown-freebsd') {
+        [Console]::Error.WriteLine("Target $Target requires FreeBSD.")
+        [Console]::Error.WriteLine("  Run on FreeBSD: sh build/portable.sh --target $Target --no-default-features")
+        exit 1
+    }
+    if ($Target -like '*-unknown-linux-*') {
+        [Console]::Error.WriteLine("Target $Target requires Linux.")
+        [Console]::Error.WriteLine("  Run on Linux: sh build/portable.sh --target $Target")
+        exit 1
+    }
+    if ($Target -notlike '*-pc-windows-*') {
+        [Console]::Error.WriteLine("Unsupported target for portable.ps1 on Windows: $Target")
+        exit 1
+    }
+}
+
 if (-not (Test-RequiredTool -Name 'cargo' -InstallHint 'Run build/install.ps1 --list (or winget install Rustlang.Rustup)')) { $missing += 'cargo' }
-if (-not (Test-RequiredTool -Name 'cargo-about' -InstallHint 'cargo install cargo-about --version 0.9.3 --locked')) { $missing += 'cargo-about' }
+if (-not (Test-RequiredTool -Name 'cargo-about' -InstallHint 'cargo install cargo-about --version 0.9.3 --locked --features cli')) { $missing += 'cargo-about' }
 if ($WithSbom -and -not (Test-RequiredTool -Name 'cargo-cyclonedx' -InstallHint 'cargo install cargo-cyclonedx --version 0.5.10 --locked')) { $missing += 'cargo-cyclonedx' }
+
+if (-not $SkipBuild -and ($null -ne (Get-Command 'rustup' -ErrorAction SilentlyContinue))) {
+    $installedTargets = @(& rustup target list --installed 2>$null | ForEach-Object { $_.Trim() })
+    if ($installedTargets -notcontains $Target) {
+        [Console]::Error.WriteLine("Missing Rust target: $Target")
+        [Console]::Error.WriteLine("  Install: rustup target add $Target")
+        $missing += $Target
+    }
+}
 
 $zipTool = $null
 if ($Target -like '*-windows-*') {
