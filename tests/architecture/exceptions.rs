@@ -1,4 +1,4 @@
-//! The cycle exception list (T-97): one entry per listed top-level cycle,
+//! The cycle exception list: one entry per listed top-level cycle,
 //! each with a reason and the card that removes it.
 
 use std::collections::BTreeSet;

@@ -1,4 +1,4 @@
-//! Strongly connected components of the crate and module graphs (T-97).
+//! Strongly connected components of the crate and module graphs.
 
 use std::collections::{BTreeMap, BTreeSet};
 

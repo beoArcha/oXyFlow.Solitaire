@@ -1,4 +1,4 @@
-//! `crate::` path extraction and the module graph (T-97): a module is its
+//! `crate::` path extraction and the module graph: a module is its
 //! path, so `screens.rs`, `screens/mod.rs` and inline `mod screens` agree.
 
 use std::collections::BTreeSet;
