@@ -13,11 +13,11 @@ Die neueste Version ist [{{VERSION}}]({{RELEASE_URL}}) (Vorabversionen eingeschl
 | Windows (ARM64) | `oxysol-<version>-windows-arm64-setup.exe`, `oxysol-<version>-aarch64-pc-windows-msvc-portable.zip` |
 | Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
 | Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
-| macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
+| macOS (Apple silicon) | `oxysol-<version>-macos-arm64.pkg`, `oxysol-<version>-aarch64-apple-darwin-portable.tar.gz` |
 
 Entpacke das Archiv und starte `oxysol` (unter Windows `oxysol.exe`) in einem Terminal. Die Archive mit `-portable` im
 Namen legen die Dateien des Spiels in einem Ordner `data` neben dem Programm ab. Unter Linux bieten die `.deb`- und `.rpm`-Pakete ALSA-Ton (Ubuntu 22.04+, Debian 12+, Fedora 44+); die statischen `-portable.tar.gz`-Archive haben keinen Ton.
-Mit `SHA256SUMS` auf der Release-Seite kannst du einen Download prüfen.
+Mit `SHA256SUMS` auf der Release-Seite kannst du einen Download prüfen. Unter macOS ist die `.pkg`-Datei nicht signiert, sodass Gatekeeper sie beim Doppelklick blockiert; öffne sie per Rechtsklick › Öffnen oder erlaube sie unter Systemeinstellungen › Datenschutz & Sicherheit.
 
 Jedes Archiv enthält außerdem einen Ordner `fonts` mit der Kartenschrift oXySol Mono und ihrer Lizenz. Das Spiel läuft
 auch ohne sie; die Wiki-Seite

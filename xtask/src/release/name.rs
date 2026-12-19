@@ -15,6 +15,7 @@ const PORTABLE_SUFFIX: &str = "-portable";
 const SBOMS_SUFFIX: &str = "-sboms";
 const RPM_RELEASE: &str = "1";
 const WINDOWS_SETUP_SUFFIX: &str = "-setup.exe";
+const MACOS_PKG_EXTENSION: &str = ".pkg";
 const TAG_PREFIX: char = 'v';
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,6 +23,7 @@ pub enum PackageFormat {
     Deb,
     Rpm,
     Exe,
+    Pkg,
 }
 
 impl PackageFormat {
@@ -30,6 +32,7 @@ impl PackageFormat {
             "deb" => Some(Self::Deb),
             "rpm" => Some(Self::Rpm),
             "exe" => Some(Self::Exe),
+            "pkg" => Some(Self::Pkg),
             _ => None,
         }
     }
@@ -114,6 +117,7 @@ pub fn package_arch(format: PackageFormat, target: &str) -> Result<&'static str,
         (PackageFormat::Rpm, "aarch64-unknown-linux-gnu") => Ok("aarch64"),
         (PackageFormat::Exe, "x86_64-pc-windows-msvc") => Ok("windows-x64"),
         (PackageFormat::Exe, "aarch64-pc-windows-msvc") => Ok("windows-arm64"),
+        (PackageFormat::Pkg, "aarch64-apple-darwin") => Ok("macos-arm64"),
         _ => Err(ReleaseError::InvalidTarget {
             value: target.to_owned(),
         }),
@@ -138,6 +142,10 @@ pub fn package_file_name(
         PackageFormat::Exe => {
             let tag = normalize_tag(version)?;
             format!("{PRODUCT_SLUG}-{tag}-{arch}{WINDOWS_SETUP_SUFFIX}")
+        }
+        PackageFormat::Pkg => {
+            let tag = normalize_tag(version)?;
+            format!("{PRODUCT_SLUG}-{tag}-{arch}{MACOS_PKG_EXTENSION}")
         }
     })
 }
