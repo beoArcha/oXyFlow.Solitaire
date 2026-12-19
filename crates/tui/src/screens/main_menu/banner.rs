@@ -9,6 +9,7 @@ use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
+use super::BUTTON_GAP;
 use crate::action::Nav;
 use crate::i18n::t;
 use crate::mouse::{contains, left_press};
@@ -19,8 +20,12 @@ use crate::theme::Token;
 
 /// Rows needed by the framed banner (top border, prompt, buttons, bottom border).
 pub(super) const HEIGHT: u16 = 4;
+/// Narrowest area in which the banner is drawn.
+const MIN_WIDTH: u16 = 24;
+/// Maximum width of the banner box.
 const MAX_WIDTH: u16 = 78;
-const BUTTON_GAP: &str = "   ";
+/// Minimum empty columns kept between the banner box and each edge of its area.
+const EDGE_MARGIN: u16 = 2;
 
 const ASCII_BORDER: border::Set<'static> = border::Set {
     top_left: "+",
@@ -173,7 +178,8 @@ pub(super) fn handle_action(
     Some(handle_input(focused, current, input, ctx))
 }
 
-/// Applies the player's answer (`Yes` or `Not now`), marks the offer as answered, and saves.
+/// The effect of the player's answer (`Yes` or `Not now`): settings with the answer applied and
+/// the offer marked as answered, which the application applies and saves.
 pub(super) fn effect(accept: bool, ctx: &ViewCtx<'_>) -> Effect {
     let classic_console = ctx.font.terminal == TerminalKind::ClassicConsole && ctx.font.owns_window;
     let mut next = if accept {
@@ -209,11 +215,11 @@ impl Banner {
         focused: Option<BannerButton>,
         ctx: &ViewCtx<'_>,
     ) {
-        if area.height < HEIGHT || area.width < 24 {
+        if area.height < HEIGHT || area.width < MIN_WIDTH {
             self.clear();
             return;
         }
-        let width = area.width.saturating_sub(4).min(MAX_WIDTH);
+        let width = area.width.saturating_sub(EDGE_MARGIN * 2).min(MAX_WIDTH);
         let x = area.x + (area.width - width) / 2;
         let box_rect = Rect::new(x, area.y, width, HEIGHT);
         let border_style = if focused.is_some() {

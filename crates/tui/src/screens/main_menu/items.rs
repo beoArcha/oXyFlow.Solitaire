@@ -4,6 +4,7 @@
 use crate::app::{Modal, Screen};
 use crate::screens::Effect;
 use crate::screens::listed_enum;
+use crate::widgets::too_small::QUIT_PROMPT;
 #[cfg(any(test, feature = "dev"))]
 use ratatui::crossterm::event::KeyCode;
 
@@ -112,10 +113,9 @@ pub(super) fn activation(item: MenuItem) -> Activation {
         MenuItem::Settings => Activation::Effect(Effect::Goto(Screen::Settings)),
         MenuItem::HowToPlay => Activation::Effect(Effect::HowToPlay),
         MenuItem::Help => Activation::Effect(Effect::Open(Modal::help_for(Screen::MainMenu))),
-        MenuItem::Quit => Activation::Effect(Effect::Open(Modal::confirm(
-            "board.confirm.quit",
-            Effect::Quit,
-        ))),
+        MenuItem::Quit => {
+            Activation::Effect(Effect::Open(Modal::confirm(QUIT_PROMPT, Effect::Quit)))
+        }
     }
 }
 

@@ -1,6 +1,6 @@
-//! The difficulty levels of the seed screen: the curated seeds of a game (decision T-49), three per
-//! level, easiest level first. The seeds are read through a [`Lookup`], so a test can give the
-//! screen seeds of its own; the screen itself passes `oxysol_core::curated::seeds`.
+//! The difficulty levels of the seed screen: the curated seeds of a game, three per level, easiest
+//! level first. The seeds are read through a [`Lookup`], so a test can give the screen seeds of
+//! its own; the screen itself passes `oxysol_core::curated::seeds`.
 
 use oxysol_core::Variant;
 use oxysol_core::curated::Difficulty;

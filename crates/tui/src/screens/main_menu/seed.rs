@@ -1,7 +1,7 @@
-//! The typing page of the seed screen (after a game is chosen): a field that takes decimal digits,
-//! the validation of what was typed, and the two buttons that submit or leave it. Tab visits the
-//! field, Continue and Back in that order and wraps. Typed digits go to the field only while the
-//! field has the focus.
+//! The typing page of the seed screen (after a game is chosen): a field for a decimal seed typed
+//! as digits, the validation of what was typed, and the two buttons that submit or leave it. Tab
+//! visits the field, Continue and Back in that order and wraps. Typed characters go to the field
+//! only while the field has the focus.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
@@ -10,6 +10,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
+use super::BUTTON_GAP;
 use crate::action::Nav;
 use crate::i18n::{t, t_keys};
 use crate::mouse::{contains, left_press};
@@ -17,9 +18,12 @@ use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker, step, tab_forward};
 use crate::theme::Token;
 
+/// Columns the seed field pads its text to; a longer text widens the field.
 const FIELD_WIDTH: usize = 22;
-const MAX_LENGTH: usize = 32;
-const BUTTON_GAP: u16 = 3;
+/// Longest seed text the field accepts, in characters.
+const MAX_SEED_LENGTH: usize = 32;
+/// Marker drawn after the seed text while the field has the focus.
+const CARET: &str = "_";
 
 /// Why typed text is not a seed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,7 +82,9 @@ const STOPS: [Stop; 3] = [
     Stop::Button(Button::Continue),
     Stop::Button(Button::Back),
 ];
+/// Index of Continue in [`STOPS`].
 const CONTINUE: usize = 1;
+/// Index of Back in [`STOPS`].
 const BACK: usize = 2;
 
 /// The seed text, the message about the last rejected input, the focus (an index into [`STOPS`])
@@ -121,8 +127,8 @@ impl SeedField {
     }
 
     /// Handles a key press. Tab and Shift+Tab move the focus. With the field focused, characters
-    /// are typed, Backspace deletes and Enter submits; with a button focused, Enter or Space presses
-    /// it and Left and Right switch between the two buttons.
+    /// are typed, Backspace or Delete deletes and Enter submits; with a button focused, Enter or
+    /// Space presses it and Left and Right switch between the two buttons.
     pub fn handle_key(&mut self, key: &KeyEvent, action: Option<Nav>) -> Step {
         if let Some(forward) = action.and_then(tab_forward) {
             self.focus = step(self.focus, STOPS.len(), forward);
@@ -169,7 +175,7 @@ impl SeedField {
                 Step::Stay
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
-                if self.text.chars().count() < MAX_LENGTH {
+                if self.text.chars().count() < MAX_SEED_LENGTH {
                     self.text.push(c);
                 }
                 self.error = None;
@@ -215,9 +221,9 @@ impl SeedField {
         }
     }
 
-    /// Draws the title (the game and the seed prompt), the field, the message, the buttons and the
-    /// key line. While `muted` (a docked pane holds the focus) the field and the buttons keep
-    /// their markers but lose the focus style.
+    /// Draws the title, the prompt, the field, the message, the buttons and the key line. While
+    /// `muted` (a docked pane holds the focus) the field and the buttons keep their markers but
+    /// lose the focus style.
     pub fn draw(
         &mut self,
         frame: &mut Frame,
@@ -273,7 +279,7 @@ impl SeedField {
 
     fn draw_field(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
         let focused = self.stop() == Stop::Field;
-        let caret = if focused { "_" } else { "" };
+        let caret = if focused { CARET } else { "" };
         let shown = format!("{}{caret}", self.text);
         let field = format!("{} [ {shown:<FIELD_WIDTH$}]", marker(ctx, focused));
         let style = if focused && !muted {
@@ -302,19 +308,20 @@ impl SeedField {
             .iter()
             .map(|(_, text)| u16::try_from(text.chars().count()).unwrap_or(u16::MAX))
             .collect();
-        let total = widths.iter().sum::<u16>() + BUTTON_GAP;
+        let gap_width = u16::try_from(BUTTON_GAP.chars().count()).unwrap_or(u16::MAX);
+        let total = widths.iter().sum::<u16>() + gap_width;
         let mut x = area.x + area.width.saturating_sub(total) / 2;
         self.buttons.clear();
         for ((button, _), width) in texts.iter().zip(&widths) {
             self.buttons
                 .push((*button, Rect::new(x, area.y, *width, 1)));
-            x = x.saturating_add(width + BUTTON_GAP);
+            x = x.saturating_add(width + gap_width);
         }
         let spans: Vec<Span> = texts
             .iter()
             .enumerate()
             .flat_map(|(index, (button, text))| {
-                let gap = if index == 0 { "" } else { "   " };
+                let gap = if index == 0 { "" } else { BUTTON_GAP };
                 let focused = self.stop() == Stop::Button(*button);
                 [
                     Span::raw(gap),

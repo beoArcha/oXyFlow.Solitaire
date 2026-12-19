@@ -8,6 +8,7 @@
 mod draw;
 mod input;
 
+use super::OPEN_KEY;
 use super::seed::{SeedField, Step};
 use super::seed_levels::{LevelSeed, Lookup};
 use super::seed_played::Played;
@@ -39,7 +40,7 @@ pub enum Outcome {
     },
 }
 
-/// The entries of the options page, in the order they are listed.
+/// One entry of the options page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Choice {
     Type,
@@ -48,15 +49,21 @@ enum Choice {
     Levels,
 }
 
+/// The entries of the options page, in the order they are listed.
 const CHOICES: [Choice; 4] = [Choice::Type, Choice::Played, Choice::Random, Choice::Levels];
 
+/// Localization key of the footer hint that goes back.
+const BACK_KEY: &str = "help.action.back";
+
+/// The key line of the options page.
 const OPTIONS_FOOTER: [KeyHint; 2] = [
-    (Action::Nav(Nav::Select), "menu.footer.open"),
-    (Action::Nav(Nav::Back), "help.action.back"),
+    (Action::Nav(Nav::Select), OPEN_KEY),
+    (Action::Nav(Nav::Back), BACK_KEY),
 ];
+/// The key line of a list page.
 const LIST_FOOTER: [KeyHint; 2] = [
     (Action::Nav(Nav::Select), "menu.footer.play"),
-    (Action::Nav(Nav::Back), "help.action.back"),
+    (Action::Nav(Nav::Back), BACK_KEY),
 ];
 
 const NO_PLAYED_KEY: &str = "menu.seed.played_none";

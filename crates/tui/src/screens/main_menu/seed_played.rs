@@ -22,7 +22,8 @@ pub struct Played {
 }
 
 impl Played {
-    /// The history as the storage gives it, oldest first, in the time zone of the statistics.
+    /// Reads the history as the storage gives it (oldest first), keeps it newest first and sets
+    /// the time zone of the statistics.
     pub fn read(
         history: Result<Vec<GameRecord>, StorageError>,
         zone: Zone,
@@ -63,14 +64,17 @@ impl Played {
         }
     }
 
+    /// Whether the history could not be read.
     pub fn is_unreadable(&self) -> bool {
         self.unreadable
     }
 
+    /// How many games the history holds.
     pub fn len(&self) -> usize {
         self.games.len()
     }
 
+    /// Whether no game is in the history.
     pub fn is_empty(&self) -> bool {
         self.games.is_empty()
     }
