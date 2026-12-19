@@ -48,15 +48,9 @@ fn detect_color(env: &dyn Fn(&str) -> Option<String>, platform: Platform) -> Col
 }
 
 fn is_truecolor(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    match env("COLORTERM").as_deref() {
-        Some(val) => {
-            val == "truecolor"
-                || val == "24bit"
-                || val.eq_ignore_ascii_case("truecolor")
-                || val.eq_ignore_ascii_case("24bit")
-        }
-        None => false,
-    }
+    env("COLORTERM").is_some_and(|val| {
+        val.eq_ignore_ascii_case("truecolor") || val.eq_ignore_ascii_case("24bit")
+    })
 }
 
 fn has_256color(env: &dyn Fn(&str) -> Option<String>) -> bool {

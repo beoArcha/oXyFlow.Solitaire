@@ -1,5 +1,5 @@
-//! The game clock. It never reads the system time: every call is given the current `Instant`
-//! (decision T-14), so tests control it. Pause and modals stop it.
+//! The game clock. `GameClock` never reads the system time itself: every call is given the
+//! current `Instant`, so tests control it. Pause and modals stop it.
 
 use std::time::{Duration, Instant};
 
@@ -9,7 +9,7 @@ pub trait Clock {
     fn now(&self) -> Instant;
 }
 
-/// Real wall-clock time via [`Instant::now`].
+/// The current instant via [`Instant::now`], a monotonic clock.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
 
@@ -116,10 +116,19 @@ impl GameClock {
     }
 }
 
+/// Seconds in a minute, for the `m:ss` clock face.
+const SECONDS_PER_MINUTE: u64 = 60;
+/// Seconds in an hour, from which the clock face gains an hours part.
+const SECONDS_PER_HOUR: u64 = 60 * SECONDS_PER_MINUTE;
+
 /// Formats a duration as `m:ss`, or `h:mm:ss` from one hour on.
 pub fn format_elapsed(elapsed: Duration) -> String {
     let total = elapsed.as_secs();
-    let (hours, minutes, seconds) = (total / 3600, total / 60 % 60, total % 60);
+    let (hours, minutes, seconds) = (
+        total / SECONDS_PER_HOUR,
+        total / SECONDS_PER_MINUTE % SECONDS_PER_MINUTE,
+        total % SECONDS_PER_MINUTE,
+    );
     if hours > 0 {
         format!("{hours}:{minutes:02}:{seconds:02}")
     } else {

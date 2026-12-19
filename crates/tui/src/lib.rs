@@ -53,7 +53,8 @@ pub use headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 #[cfg(feature = "dev")]
 pub use headless::{ActionError, Headless, HeadlessConfig};
 pub use input::Input;
-/// The terminal event types of [`Input`], so that callers can build input without their own dependency.
+/// The terminal event types of [`Input`], so that callers can build input without their
+/// own dependency.
 pub use ratatui::crossterm;
 pub use settings::Settings;
 #[cfg(feature = "dev")]

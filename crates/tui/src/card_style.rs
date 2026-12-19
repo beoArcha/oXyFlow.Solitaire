@@ -1,9 +1,9 @@
-//! Card styles (D-06, P5-02): the fronts and backs the card widget draws, read from the `style.toml`
-//! of every folder under `assets/cards/fronts/` and `assets/cards/backs/`. The build script embeds
-//! the folders, so a new style needs no code change. A front gives the suit symbols, court labels and
-//! emblems of the three glyph modes; a back gives the tile that fills it and a 2 × 2 mosaic. A
-//! style that fails its checks is left out and logged; an unknown id in the settings falls back to
-//! the default style.
+//! Card styles: the fronts and backs the card widget draws, read from the `style.toml` of
+//! every folder under `assets/cards/fronts/` and `assets/cards/backs/`. The build script
+//! embeds the folders, so a new style needs no code change. A front gives the suit symbols
+//! in the three glyph modes, court labels and court emblems; a back gives the tile that
+//! fills it and a 2 × 2 mosaic. A style that fails its checks is left out and logged; an
+//! unknown id in the settings falls back to the default style.
 
 use std::sync::OnceLock;
 
@@ -257,8 +257,8 @@ fn default_first<T>(styles: &mut [T], is_default: impl Fn(&T) -> bool) {
 }
 
 impl CardStyles {
-    /// Reads manifests given as `(folder id, text)` against the registry text. A style that fails is
-    /// reported in `problems` and left out.
+    /// Reads manifests given as `(folder id, text)` against the registry text. A style that
+    /// fails is reported in `problems` and left out.
     pub fn load(fronts: &[(&str, &str)], backs: &[(&str, &str)], codepoints: &str) -> Loaded {
         let mut problems = Vec::new();
         let registry = manifest::Registry::parse(codepoints).unwrap_or_else(|error| {
@@ -318,6 +318,7 @@ impl CardStyles {
         self.fronts
             .iter()
             .find(|style| style.id == id)
+            .or_else(|| self.fronts.iter().find(|style| style.id == DEFAULT_FRONT))
             .or_else(|| self.fronts.first())
     }
 
@@ -326,6 +327,7 @@ impl CardStyles {
         self.backs
             .iter()
             .find(|style| style.id == id)
+            .or_else(|| self.backs.iter().find(|style| style.id == DEFAULT_BACK))
             .or_else(|| self.backs.first())
     }
 

@@ -61,7 +61,8 @@ pub struct Glyphs {
     pub proof_winnable: &'static str,
     /// Sign of a game proved unwinnable by the solver.
     pub proof_unwinnable: &'static str,
-    /// Sign of a game where the solver reached its limit without a proof.
+    /// Sign of a game with no proof either way, for example when the solver reached its
+    /// limit or no worker answered.
     pub proof_unknown: &'static str,
     /// Sign of a game not checked by the solver.
     pub proof_unchecked: &'static str,
@@ -165,8 +166,8 @@ impl Glyphs {
         }
     }
 
-    /// The set of a mode with the symbols of the front and the back style with these ids. An id that
-    /// is not a style falls back to the default style.
+    /// The set of a mode with the symbols of the front and the back style with these ids. An
+    /// id that is not a style falls back to the default style.
     pub fn styled(mode: GlyphMode, front: &str, back: &str) -> Self {
         let styles = CardStyles::embedded();
         let mut glyphs = Self::new(mode);
@@ -247,7 +248,8 @@ impl Glyphs {
         }
     }
 
-    /// The sign shown for an achievement: its icon when earned, else [`Self::achievement_unearned`].
+    /// The sign shown for an achievement: its icon when earned, else
+    /// [`Self::achievement_unearned`].
     pub const fn achievement_sign(&self, icon: AchievementIcon, earned: bool) -> &'static str {
         if earned {
             self.achievement_icon(icon)
