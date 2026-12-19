@@ -1,6 +1,8 @@
 # Indonesian Glossary (id-ID)
 
-Indonesian texts in oXySol must use this glossary for consistency. Indonesian noun phrases put the modifier after the noun (`tumpukan fondasi`, `sel bebas`, `kartu tertutup`), and nouns do not change for number, so a counted text has only the `_other` form.
+Indonesian texts in oXySol must use this glossary for consistency. Indonesian noun phrases put the modifier after the noun (`tumpukan fondasi`, `sel bebas`, `kartu tertutup`), and nouns do not change for number, so a counted text has only the `_other` form. The translation follows
+`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
+commit to find every English text that changed after it.
 
 | English | Indonesian | Notes |
 |---|---|---|

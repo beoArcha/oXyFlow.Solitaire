@@ -11,7 +11,7 @@ stats = "Statistik"
 win = "Layar kemenangan"
 
 [action]
-stop_solver = "Stop the solver work"
+stop_solver = "Hentikan kerja solver"
 up = "Atas"
 down = "Bawah"
 left = "Kiri"
