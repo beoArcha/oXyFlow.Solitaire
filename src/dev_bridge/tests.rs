@@ -217,7 +217,7 @@ fn start_errors_list_the_valid_names_and_highcontrast_still_parses() {
 #[test]
 fn a_start_naming_a_locale_that_is_not_offered_is_refused() {
     let responses = drive(&[
-        r#"{"cmd":"start","lang":"cs-CZ"}"#,
+        r#"{"cmd":"start","lang":"ja-JP"}"#,
         r#"{"cmd":"start","lang":"zh-TW"}"#,
         r#"{"cmd":"start","lang":"de-AT"}"#,
     ]);

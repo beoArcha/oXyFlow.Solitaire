@@ -9,12 +9,11 @@ use super::tabs::HelpTab;
 use super::{guide_window, help};
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
 const CLOSE: [(Locale, &str); 2] = [
@@ -217,7 +216,7 @@ fn assert_renders_cleanly(window: Window, locale: Locale, caps: TerminalCaps) {
         assert_eq!(lines.len(), 30);
         let drawn = lines.iter().flat_map(|line| line.chars());
         for ch in drawn {
-            assert!(ch.is_ascii() || is_wgl4(ch), "{window:?} {locale:?} {ch:?}");
+            assert!(is_wgl4_or_romanian(ch), "{window:?} {locale:?} {ch:?}");
         }
     }
 }

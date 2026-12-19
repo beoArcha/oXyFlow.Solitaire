@@ -5,13 +5,12 @@ use std::time::Duration;
 
 use super::support::three_games;
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::solver::Lane;
 use crate::terminal::INTERFACE_TICK;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;
@@ -128,7 +127,7 @@ fn the_working_statistics_fit_100_by_30_in_every_offered_locale() {
         let lines = h.lines();
         let text = lines.join("\n");
         for ch in text.chars() {
-            assert!(ch.is_ascii() || is_wgl4(ch), "{locale:?}: {ch:?}");
+            assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
         }
         assert!(
             lines

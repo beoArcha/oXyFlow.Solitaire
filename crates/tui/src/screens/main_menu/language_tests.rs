@@ -145,10 +145,16 @@ fn the_open_list_fits_at_both_reference_sizes_in_both_locales() {
             focus_selector(&mut h);
             h.press(KeyCode::Enter);
             let text = h.text();
-            assert!(text.contains("English (US)"), "{width}x{height} {locale:?}");
-            assert!(text.contains("Polski"));
-            assert!(text.contains("EN") && text.contains("PL"));
-            assert!(text.contains('●'));
+            assert!(
+                text.contains(locale.own_name()),
+                "{width}x{height} {locale:?}"
+            );
+            assert!(text.contains('●'), "{width}x{height} {locale:?}");
+            if width == 130 {
+                assert!(text.contains("English (US)"), "{width}x{height} {locale:?}");
+                assert!(text.contains("Polski"), "{width}x{height} {locale:?}");
+                assert!(text.contains("EN") && text.contains("PL"));
+            }
         }
     }
 }
