@@ -6,11 +6,13 @@ use std::time::Instant;
 use oxysol_core::{Move, PileSnapshot};
 
 use super::BoardScreen;
+use super::winnable::{self, Question};
 use crate::action::WorkCommand;
 use crate::announce::Look;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
+use crate::solver::Proof;
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 use crate::widgets::text::clip;
 
@@ -162,11 +164,11 @@ const REFUSALS: [&str; 17] = [
     WASTE_TARGET_REJECTS,
     ZOOM_LARGEST,
     ZOOM_SMALLEST,
-    super::winnable::NO_CHECK,
-    "board.status.winnable_deal_no",
-    "board.status.winnable_deal_unknown",
-    "board.status.winnable_here_no",
-    "board.status.winnable_here_unknown",
+    winnable::NO_CHECK,
+    winnable::answer_key(Question::Deal, Proof::Unwinnable),
+    winnable::answer_key(Question::Deal, Proof::Unknown),
+    winnable::answer_key(Question::Here, Proof::Unwinnable),
+    winnable::answer_key(Question::Here, Proof::Unknown),
 ];
 
 /// The tone of the event with the localization key `key`.
@@ -183,7 +185,7 @@ impl BoardScreen {
     /// row.
     pub(super) fn event(&self, now: Instant) -> Option<Event> {
         Some(match self.status.as_ref()? {
-            StatusNote::Message(key) if *key == super::winnable::ASKED => {
+            StatusNote::Message(key) if *key == winnable::ASKED => {
                 let seconds = self.here_seconds(now);
                 let label = if seconds.is_some() {
                     "board.header.answer_checking"

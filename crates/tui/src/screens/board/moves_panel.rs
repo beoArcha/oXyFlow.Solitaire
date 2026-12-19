@@ -1,6 +1,6 @@
 //! The possible moves panel of the board: the list of entries read from [`BOARD_ENTRIES`], its
-//! place in the Tab order, and the window that replaces it on a Compact screen. The legal moves and
-//! the reason of a refusal come from the engine; nothing is decided here.
+//! place in the Tab order, and the window that replaces it on a Compact screen. The legal moves
+//! come from the engine and refusal reasons come from `moves_reasons`; no rule is decided here.
 
 mod entries;
 
@@ -38,9 +38,10 @@ impl BoardScreen {
         self.drawn.chrome.moves.is_some()
     }
 
-    /// Every board action as an entry, active when the guidance lists it as usable; an action for a
-    /// stock or a waste move the game does not allow is left out. Empty without a game and while
-    /// the board is covered.
+    /// Panel entries (`in_panel` rows of [`BOARD_ENTRIES`]), active when the guidance lists them as
+    /// usable. Stock and waste rows whose requirement or waste key is off are omitted, and Select
+    /// is omitted while the cursor is on the stock. Empty without a game and while the board is
+    /// covered.
     pub fn move_entries(&self) -> Vec<MoveEntry> {
         let (Some(session), Some(guidance)) = (self.session.as_ref(), self.guidance()) else {
             return Vec::new();

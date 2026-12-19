@@ -1,13 +1,13 @@
 //! What the board tells the player about the moment: what is going on (`Now`), what can be done
-//! (`Possible`, with the keys from the key table) and which actions are usable, for the guide
-//! panel to highlight. Everything is read from the controller and from the legal moves the engine
-//! lists; no rule is decided here.
+//! (`Do`, with the keys from the key table) and which actions are usable, for the guide panel to
+//! highlight. Everything is read from the controller and from the legal moves the engine lists; no
+//! rule is decided here.
 
 use oxysol_core::{Move, PileRef, PileSnapshot, Session, Variant};
 
 use super::choices::{Choice, quick};
 use super::cursor::max_depth;
-use super::guidance_parts::{ALWAYS, no_win, plain, run_part, stuck, tail, won};
+use super::guidance_parts::{ALWAYS, MOVE_KEY, no_win, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
 use super::moves_panel::{LabelRule, Requirement, Surface, board_entry, stock_label_key};
 use super::priority;
@@ -21,7 +21,7 @@ fn priority_of(action: BoardInput) -> u8 {
         .unwrap_or(priority::HELP)
 }
 
-fn table_part(action: BoardInput) -> Option<Part> {
+pub(super) fn table_part(action: BoardInput) -> Option<Part> {
     let entry = board_entry(action)?;
     let order = entry.do_priority?;
     let LabelRule::Fixed {
@@ -126,10 +126,9 @@ impl BoardScreen {
                 .push(BoardInput::Command(BoardCommand::Winnable));
         }
         if self.panel_unavailable() {
-            guidance.tail.insert(
-                0,
-                part(BoardCommand::Guide, "board.action.guide", priority::GUIDE),
-            );
+            guidance
+                .tail
+                .splice(0..0, table_part(BoardInput::Command(BoardCommand::Guide)));
         }
         Some(guidance)
     }
@@ -210,10 +209,7 @@ impl BoardScreen {
             possible.push(stock_part(stock, variant));
         }
         usable.extend(stock_ready.then_some(stock));
-        possible.push(plain(
-            "board.action.move",
-            priority_of(BoardInput::Nav(Nav::Up)),
-        ));
+        possible.push(plain(MOVE_KEY, priority_of(BoardInput::Nav(Nav::Up))));
         let hint_cmd = BoardInput::Command(BoardCommand::Hint);
         if hint {
             possible.extend(table_part(hint_cmd));

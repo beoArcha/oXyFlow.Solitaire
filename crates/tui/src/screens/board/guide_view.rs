@@ -1,5 +1,5 @@
-//! The guide as a window: the same content the side panel shows, laid out for the window, and the
-//! key that opens it on a screen too narrow for the panel.
+//! The guide as a window: the same content the side panel shows, laid out for the window, and
+//! opening it on a screen too narrow for the panel.
 
 use ratatui::text::Line;
 

@@ -1,6 +1,6 @@
 //! Finishing a game the engine has proven won (`Session::forced_finish`). With auto-finish on the
 //! moves are played one per clock step; any key or mouse press interrupts. With it off the finish
-//! key plays them at once. Every move goes through `play`, so the history and the statistics see it.
+//! key plays them at once. Every move goes through `play_from`, so the history and the statistics see it.
 
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
@@ -75,11 +75,7 @@ impl BoardScreen {
         let offered = self.forced.is_some() && (!self.drawn.aids.auto_finish || self.declined);
         if offered {
             let finish = BoardInput::Command(BoardCommand::Finish);
-            possible.push(guidance::part(
-                finish,
-                "board.action.finish",
-                super::priority::FINISH,
-            ));
+            possible.extend(guidance::table_part(finish));
             usable.push(finish);
         }
     }
