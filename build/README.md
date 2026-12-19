@@ -81,12 +81,12 @@ oXySol ships official releases for five platforms (seven Rust target triples, be
 |---|---|---|---|---|---|
 | Windows x86-64 | `x86_64-pc-windows-msvc` | Yes (`.exe` installer + `-portable.zip`) | Yes | `build/windows-installer.ps1` or `build/portable.ps1` on Windows | Built, installed, upgraded, uninstalled, and data survival checked on `windows-latest` |
 | Windows ARM64 | `aarch64-pc-windows-msvc` | Yes (`.exe` installer + `-portable.zip`) | Yes | `build/windows-installer.ps1` or `build/portable.ps1` on Windows | Built, installed, upgraded, uninstalled, and data survival checked on `windows-11-arm` |
-| Windows 32-bit x86 | `i686-pc-windows-msvc` | No | Yes | `build/portable.ps1 -Target i686-pc-windows-msvc` on Windows | Build checked in release dry run on `windows-latest` (pending dry-run confirmation) |
+| Windows 32-bit x86 | `i686-pc-windows-msvc` | No | Yes | `build/portable.ps1 -Target i686-pc-windows-msvc` on Windows | Build checked in release dry run on `windows-latest` (passed in the release dry run of 2026-12-19) |
 | Linux x86-64 | `x86_64-unknown-linux-gnu` (`.deb`/`.rpm`), `x86_64-unknown-linux-musl` (static portable) | Yes (`.deb`, `.rpm`, musl `-portable.tar.gz`) | gnu: Yes (ALSA), musl: No | `build/linux-package.sh` or `build/portable.sh` on Linux | gnu packages installed/verified/removed in `ubuntu:22.04`, `ubuntu:24.04`, `debian:12`, `debian:13`, `fedora:44`, `fedora:45`; musl archive built on `ubuntu-latest` |
 | Linux ARM64 | `aarch64-unknown-linux-gnu` (`.deb`/`.rpm`), `aarch64-unknown-linux-musl` (static portable) | Yes (`.deb`, `.rpm`, musl `-portable.tar.gz`) | gnu: Yes (ALSA), musl: No | `build/linux-package.sh` or `build/portable.sh` on Linux | gnu packages installed/verified/removed in `ubuntu:22.04`, `ubuntu:24.04`, `debian:12`, `debian:13`, `fedora:44`, `fedora:45`; musl archive built on `ubuntu-24.04-arm` |
 | macOS ARM64 | `aarch64-apple-darwin` | Yes (unsigned `.pkg` + `-portable.tar.gz`) | Yes | `build/macos-package.sh` or `build/portable.sh` on macOS | `.pkg` installed, checked with `codesign -dv` and `--version`, and removed on `macos-latest` |
-| macOS x86-64 (Intel) | `x86_64-apple-darwin` | No | Yes | `build/portable.sh --target x86_64-apple-darwin` on macOS | Build checked in release dry run on `macos-latest` (pending dry-run confirmation) |
-| FreeBSD x86-64 | `x86_64-unknown-freebsd` | No | No (`--no-default-features`) | `build/portable.sh --target x86_64-unknown-freebsd --no-default-features` on FreeBSD | Build checked in release dry run inside FreeBSD QEMU VM (pending dry-run confirmation) |
+| macOS x86-64 (Intel) | `x86_64-apple-darwin` | No | Yes | `build/portable.sh --target x86_64-apple-darwin` on macOS | Build checked in release dry run on `macos-latest` (passed in the release dry run of 2026-12-19) |
+| FreeBSD x86-64 | `x86_64-unknown-freebsd` | No | No (`--no-default-features`) | `build/portable.sh --target x86_64-unknown-freebsd --no-default-features` on FreeBSD | Build checked in release dry run inside FreeBSD QEMU VM (passed in the release dry run of 2026-12-19) |
 
 ## Common errors and fixes
 
