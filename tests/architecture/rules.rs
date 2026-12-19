@@ -12,6 +12,39 @@ pub const PROJECT_PACKAGES: [&str; 9] = [
     "xtask",
 ];
 
+/// The project edges `AGENTS.md` allows, per package (dev-dependencies and
+/// optional feature-gated edges included); any other project edge is an error.
+pub const PROJECT_EDGES: [(&str, &[&str]); 9] = [
+    (
+        "oxysol",
+        &[
+            "oxysol-tui",
+            "oxysol-core",
+            "oxysol-audio",
+            "oxysol-music",
+            "oxysol-snapshot",
+        ],
+    ),
+    ("oxysol-tui", &["oxysol-core"]),
+    ("oxysol-core", &[]),
+    ("oxysol-music", &[]),
+    ("oxysol-audio", &["oxysol-music"]),
+    ("oxysol-mst", &["oxysol-music"]),
+    ("oxysol-snapshot", &[]),
+    ("oxysol-mcp", &[]),
+    (
+        "xtask",
+        &[
+            "oxysol-audio",
+            "oxysol-mst",
+            "oxysol-music",
+            "oxysol-core",
+            "oxysol-tui",
+            "oxysol-snapshot",
+        ],
+    ),
+];
+
 /// What one section of one manifest may declare.
 #[derive(Clone, Copy)]
 pub enum SectionRule {
