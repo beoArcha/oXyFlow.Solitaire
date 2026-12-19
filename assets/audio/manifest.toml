@@ -25,6 +25,14 @@ file = "music/calm_3.mid"
 sha512 = "80653127c566cd7a7d62b17ab1a01053632295fe7c6f03791ceea5134dafb61c569e8ced1f9a0a63092b9b3527554e58dcbcd3088aa678e97e69fe0af77eebd1"
 
 [[sound]]
+id = "calm_4"
+kind = "music"
+title = "Field of Stars"
+tags = ["in-game", "calm"]
+file = "music/calm_4.mid"
+sha512 = "5144584c7638b0426162ad134eb51b0afa10da7e5a3624b1361c32f26756b0161ac35604f0a529ab5a06df0a366bf289fa796b47295fb974a53e116f55b755aa"
+
+[[sound]]
 id = "electro_1"
 kind = "music"
 title = "Stock Pulse"
@@ -39,6 +47,22 @@ title = "Raise the Floor"
 tags = ["in-game", "electro"]
 file = "music/electro_2.mid"
 sha512 = "5d561a2884bc5367fa3cc82440d04ab97fb78386175557140320223c4a9c9fcd0c73d15b208bcb368406a0368b84670d5724af493cf83352bbb41ab596559202"
+
+[[sound]]
+id = "electro_3"
+kind = "music"
+title = "Orbital Drift"
+tags = ["in-game", "electro"]
+file = "music/electro_3.mid"
+sha512 = "84526c86cffde529ca1fe17bd16ed6b4261d8eeffd4a96265b876d03c2565f7020d245d413d1079903e8e7c92be0fa3a55650252dfade6aa0727043bd92f71de"
+
+[[sound]]
+id = "electro_4"
+kind = "music"
+title = "Last Coin"
+tags = ["in-game", "electro"]
+file = "music/electro_4.mid"
+sha512 = "994bcdb576cf884d4b69f813a310fd348e6942269fc69430dbc81d2085139177e4cc588f06eaeb329654708fee5a8b696d73dc793ac317c21c40c122c4b5ef19"
 
 [[sound]]
 id = "holiday_1"
@@ -129,6 +153,14 @@ file = "music/jazz_3.mid"
 sha512 = "67974d918a4d00358d4dcc0cd997778b63d215990dd387e9a82e33dde332ab0589f7bac82b5ee265d0938bb5d87d11f3e201420556e06991802ce19be1e234b3"
 
 [[sound]]
+id = "jazz_4"
+kind = "music"
+title = "Library Rain"
+tags = ["in-game", "jazz"]
+file = "music/jazz_4.mid"
+sha512 = "55b64e582e0e3678ee482ddc78156185f74a446b0f4bb57c4a8a72341f535ea1f8707951e6e4a97a8e3240b4501592d1120e8e13b48580c5323fe6fbd641b70f"
+
+[[sound]]
 id = "menu_1"
 kind = "music"
 title = "First Deal"
@@ -151,6 +183,22 @@ title = "Windows Down"
 tags = ["in-game", "pop"]
 file = "music/pop_2.mid"
 sha512 = "33ae2166896870966e94b94fdab8cfb10c7df0a11f6b2a690213efc88a89f3cfc219d51670161399543b401fdeee3d6bb204e0b204efa1e0fb8adad151327038"
+
+[[sound]]
+id = "pop_3"
+kind = "music"
+title = "Rooftop Dusk"
+tags = ["in-game", "pop"]
+file = "music/pop_3.mid"
+sha512 = "726a7edf61796291b1b0b75c5366e496e22221b76ada05778a8491ca57d3cf240b54c7b4e6cd8698dbdb78094b159bf31743dc3a28827f31b464abde0a6bdaef"
+
+[[sound]]
+id = "pop_4"
+kind = "music"
+title = "One More Grin"
+tags = ["in-game", "pop"]
+file = "music/pop_4.mid"
+sha512 = "fe1282fa76c3e2d94666f9498cd4fd2b970d142a077a3f8ccd92c54c5107f515eca2df706cf330142feb07cf551cae25314924b66b2c1e169087cd72773ff4e6"
 
 [[sound]]
 id = "drum_roll_1"

@@ -1,0 +1,95 @@
+mst 1
+title "Field of Stars"
+description "A field under the stars: wonder, distance, and a lot of silence between the notes."
+kind music
+tags in-game calm
+tempo 60
+time 4/4
+parts lead answer keys pad pluck bell bass
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# Intro: Dbmaj9 | Gbmaj7#11 | Dbmaj9
+# Stepping out into the open dark: no beat, wide sky, single notes hanging with long pauses between them.
+section intro
+keys   | p R:2 F3+C4+Eb4:4@22 R:4 | R:1 | R:4 F3+Ab3+Eb4:4@20 R:2 |
+pad    | pp Db3+Ab3:2.@16 R:4 | Gb3+Db4:2.@16 R:4 | Db3+Ab3:2.@16 R:4 |
+pluck  | p R:1 | R:2 C5:4@24 R:4 | R:1 |
+bell   | p Ab5:4@22 R:2. | R:1 | R:2. F6:4@20 |
+bass   | p Db2:2@34 R:2 | Gb2:2@34 R:2 | Db2:2@34 R:2 |
+
+# Chorus: Dbmaj9 | Bbm9 | Gbmaj7#11 | Ab6
+# Looking straight up: wide Lydian intervals in the lead, hushed pads, and generous silence after every gesture.
+section chorus
+lead   | mf F4:4@72 C5:2@78 R:4 | R:4 Bb4:4@74 Ab4:4@70 R:4 | Gb4:4@72 C5:2@80 R:4 |
+lead   | R:4 Bb4:4@74 Ab4:4@70 R:4 |
+answer | p R:1 | R:2. F4:4@42 | R:1 | R:2. Eb4:4@40 |
+keys   | p R:2 F3+Ab3+Eb4:4@24 R:4 | R:2 F3+Ab3+C4:4@24 R:4 | R:2 F3+Bb3+C4:4@24 R:4 |
+keys   | R:2 F3+Ab3+Eb4:4@24 R:4 |
+pad    | pp Db3+Ab3:2.@18 R:4 | F3+C4:2.@18 R:4 | Gb3+Db4:2.@18 R:4 | Ab3+Eb4:2.@18 R:4 |
+pluck  | p R:2. Eb5:4@24 | R:1 | R:2. F5:4@24 | R:1 |
+bell   | p R:1 | Ab5:4@22 R:2. | R:1 | Eb6:4@20 R:2. |
+bass   | mp Db2:2@38 R:2 | Bb2:2@38 R:2 | Gb2:2@38 R:2 | Ab2:2@38 R:2 |
+
+# Verse: Ebm9 | Bbm9 | Gbmaj9 | Ab9sus4
+# Across the dark field: lead and answer trade solitary phrases across empty beats.
+section verse
+lead   | mp R:4 Gb4:4@68 Bb4:4@72 R:4 | R:1 | R:4 Ab4:4@70 Db5:4@74 R:4 | R:1 |
+answer | p R:1 | R:4 F4:4@48 Ab4:4@50 R:4 | R:1 | R:4 Eb4:4@48 Gb4:4@50 R:4 |
+keys   | p Gb3+Bb3+F4:4@22 R:2. | F3+Ab3+C4:4@22 R:2. | F3+Bb3+Db4:4@22 R:2. |
+keys   | Gb3+Bb3+Eb4:4@22 R:2. |
+pad    | pp R:4 Eb3+Bb3:2@16 R:4 | R:4 F3+C4:2@16 R:4 | R:4 Gb3+Db4:2@16 R:4 |
+pad    | R:4 Ab3+Eb4:2@16 R:4 |
+pluck  | p R:2. Db5:4@22 | R:2. C5:4@22 | R:2. Ab5:4@22 | R:2. Bb5:4@22 |
+bell   | p R:1 | F6:4@20 R:2. | R:1 | R:2. Eb6:4@18 |
+bass   | mp Eb2:2@36 R:2 | Bb2:2@36 R:2 | Gb2:2@36 R:2 | Ab2:2@36 R:2 |
+
+# Chorus 2: Dbmaj9 | Fm7 | Gbmaj7#11 | Ab6
+# Higher into the night: the melody opens up toward F5 while distant bells answer an octave above.
+section chorus_2
+lead   | mf F4:4@72 C5:2@78 R:4 | R:4 Eb5:4@78 C5:4@74 R:4 | Bb4:4@76 F5:2@80 R:4 |
+lead   | R:4 Eb5:4@76 C5:4@72 R:4 |
+answer | p R:2 Ab4:4@44 R:4 | R:2. G4:4@44 | R:2 C5:4@46 R:4 | R:2. Ab4:4@42 |
+keys   | p R:2 F3+Ab3+Eb4:4@24 R:4 | R:2 Eb3+Ab3+C4:4@24 R:4 | R:2 F3+Bb3+C4:4@24 R:4 |
+keys   | R:2 F3+Ab3+Eb4:4@24 R:4 |
+pad    | pp Db3+Ab3:2.@18 R:4 | F3+C4:2.@18 R:4 | Gb3+Db4:2.@18 R:4 | Ab3+Eb4:2.@18 R:4 |
+pluck  | p R:2. Eb5:4@24 | R:2. G5:4@22 | R:2. C5:4@24 | R:2. F5:4@22 |
+bell   | p F6:4@20 R:2. | R:1 | C6:4@22 R:2. | R:1 |
+bass   | mp Db2:2@38 R:2 | F2:2@38 R:2 | Gb2:2@38 R:2 | Ab2:2@38 R:2 |
+
+# Verse 2: Gbadd9 | Db/F | Ebm9 | Ab9sus4
+# The horizon widens: bass steps slowly downward while sparse pluck stars gleam in the silence.
+section verse_2
+lead   | mp R:4 Bb4:4@70 Ab4:4@68 R:4 | R:2 F4:4@66 R:4 | R:4 Gb4:4@68 Bb4:4@72 R:4 |
+lead   | R:2 Ab4:4@68 R:4 |
+answer | p R:2. Db4:4@44 | R:4 Ab4:4@46 F4:4@44 R:4 | R:2. F4:4@44 | R:4 Eb4:4@44 Gb4:4@46 R:4 |
+keys   | p Ab3+Bb3+Db4:4@22 R:2. | Ab3+Db4+F4:4@22 R:2. | Gb3+Bb3+F4:4@22 R:2. |
+keys   | Gb3+Bb3+Eb4:4@22 R:2. |
+pad    | pp R:4 Gb3+Db4:2@16 R:4 | R:4 F3+Db4:2@16 R:4 | R:4 Eb3+Bb3:2@16 R:4 |
+pad    | R:4 Ab3+Eb4:2@16 R:4 |
+pluck  | p R:2 Eb5:4@22 R:4 | R:2. Ab5:4@22 | R:2 Db5:4@22 R:4 | R:2. Bb5:4@20 |
+bell   | p Db6:4@20 R:2. | R:1 | Bb5:4@20 R:2. | R:1 |
+bass   | mp Gb2:2@36 R:2 | F2:2@36 R:2 | Eb2:2@36 R:2 | Ab2:2@36 R:2 |
+
+# Chorus 3: Dbmaj9 | Bbm9 | Gbmaj7#11 | Dbadd9
+# Quiet wonder settling home: lead and answer rest in open intervals before the final stillness.
+section chorus_3
+lead   | mf F4:4@72 C5:2@78 R:4 | R:4 Bb4:4@74 Ab4:4@70 R:4 | Gb4:4@72 C5:2@78 R:4 |
+lead   | R:4 Ab4:4@70 F4:4@66 R:4 |
+answer | p R:2 Ab4:4@44 R:4 | R:2. F4:4@42 | R:2 Bb4:4@44 R:4 | R:2. Db4:4@40 |
+keys   | p R:2 F3+Ab3+Eb4:4@24 R:4 | R:2 F3+Ab3+C4:4@24 R:4 | R:2 F3+Bb3+C4:4@24 R:4 |
+keys   | R:2 F3+Ab3+Eb4:4@22 R:4 |
+pad    | pp Db3+Ab3:2.@18 R:4 | F3+C4:2.@18 R:4 | Gb3+Db4:2.@18 R:4 | Db3+Ab3:2.@16 R:4 |
+pluck  | p R:2. Eb5:4@22 | R:1 | R:2. F5:4@22 | R:1 |
+bell   | p Ab5:4@20 R:2. | R:1 | C6:4@20 R:2. | R:2. F6:4@18 |
+bass   | mp Db2:2@38 R:2 | Bb2:2@38 R:2 | Gb2:2@38 R:2 | Db2:2@34 R:2 |
+
+# Outro: Gbmaj9 | Dbadd9 | rest
+# One last wide chord, one distant star in the bell, and quiet darkness.
+section outro
+lead   | mp Gb4:4@56 Bb4:4@54 R:2 | F4:4@50 Eb4:4@46 R:2 | R:1 |
+answer | p R:2 Db4:4@36 R:4 | R:2 Ab3:4@34 R:4 | R:1 |
+keys   | p F3+Bb3+Db4:4@20 R:2. | F3+Ab3+Eb4:4@18 R:2. | R:1 |
+pad    | pp Gb3+Db4:2@14 R:2 | Db3+Ab3:2@12 R:2 | R:1 |
+pluck  | p R:2. C5:4@20 | R:1 | R:1 |
+bell   | p R:1 | R:2 Ab5:4@18 R:4 | R:1 |
+bass   | p Gb2:2@32 R:2 | Db2:2@28 R:2 | R:1 |
