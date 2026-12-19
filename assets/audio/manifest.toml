@@ -57,6 +57,14 @@ file = "music/holiday_2.mid"
 sha512 = "35246cf3d8efd07d972b62b3dc4371f2916dff7c8b1d3268d0e6e4fc89b2cbbf0f1e44ac208abc8e6a6829ddb1be3d5aae9060f30b06da77bc6160fd4a8d85b5"
 
 [[sound]]
+id = "holiday_3"
+kind = "music"
+title = "Stille Nacht"
+tags = ["in-game", "holiday"]
+file = "music/holiday_3.mid"
+sha512 = "d7a1b3662d2a01849f465c529b4e48e7e2283f714199957630c4972502bd18452e5bbce03bb069dacec9a23100b1cf8e5933b340d95dc7bb68a096348ccff0e6"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
