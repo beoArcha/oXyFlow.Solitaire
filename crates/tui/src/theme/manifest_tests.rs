@@ -292,7 +292,7 @@ fn expected_tokyo_night() -> Palette {
         table: swatch(22, 22, 30, Color::Black),
         table_text: swatch(192, 202, 245, Color::White),
         slot: swatch(125, 207, 255, Color::LightCyan),
-        card_face: swatch(180, 249, 248, Color::White),
+        card_face: swatch(225, 230, 250, Color::White),
         card_back: swatch(122, 162, 247, Color::LightBlue),
         card_back_mark: swatch(26, 27, 38, Color::Black),
         card_red: swatch(159, 36, 56, Color::Red),

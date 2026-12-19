@@ -1,7 +1,8 @@
 # The Tokyo Night theme: a deep indigo night with blue, cyan and magenta neon accents.
 # Based on Tokyo Night by folke (github.com/folke/tokyonight.nvim,
 # lua/tokyonight/colors/storm.lua and lua/tokyonight/colors/night.lua, Apache License 2.0),
-# adapted for the TUI: card_red is red1 #DB4B4B darkened to #9F2438 for contrast.
+# adapted for the TUI: card_red is red1 #DB4B4B darkened to #9F2438, and
+# card_face is fg #C0CAF5 lightened to #E1E6FA for contrast.
 # Every text pair reaches a contrast ratio of at least 4.5.
 
 field_edge = true
@@ -20,7 +21,7 @@ success = { rgb = [158, 206, 106], ansi16 = "light_green" }
 table = { rgb = [22, 22, 30], ansi16 = "black" }
 table_text = { rgb = [192, 202, 245], ansi16 = "white" }
 slot = { rgb = [125, 207, 255], ansi16 = "light_cyan" }
-card_face = { rgb = [180, 249, 248], ansi16 = "white" }
+card_face = { rgb = [225, 230, 250], ansi16 = "white" }
 card_back = { rgb = [122, 162, 247], ansi16 = "light_blue" }
 card_back_mark = { rgb = [26, 27, 38], ansi16 = "black" }
 card_red = { rgb = [159, 36, 56], ansi16 = "red" }

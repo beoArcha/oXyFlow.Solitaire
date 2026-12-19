@@ -111,7 +111,7 @@ Format: `R,G,B · ansi16`. Source: `assets/themes/*.toml`. The test
 | Table | 40,120,80 · Green | 32,114,70 · Green | 0,0,0 · Black | 46,128,70 · Green | 40,130,94 · Green | 67,76,94 · Black | 60,56,54 · Black | 62,108,152 · Black | 20,38,82 · Black | 22,22,30 · Black | 255,248,237 · White |
 | TableText | 236,246,240 · White | 245,252,248 · White | 255,255,255 · White | 255,255,255 · White | 255,255,255 · White | 236,239,244 · White | 235,219,178 · White | 244,250,255 · White | 234,242,255 · White | 192,202,245 · White | 36,27,77 · Black |
 | Slot | 170,220,190 · LightGreen | 200,230,210 · White | 255,255,255 · White | 166,226,46 · LightGreen | 140,245,180 · LightGreen | 129,161,193 · Blue | 168,153,132 · DarkGray | 208,232,255 · White | 120,176,206 · LightCyan | 125,207,255 · LightCyan | 0,122,135 · Blue |
-| CardFace | 250,250,244 · White | 255,255,255 · White | 255,255,255 · White | 248,248,242 · White | 248,248,242 · White | 236,239,244 · White | 251,241,199 · White | 255,255,255 · White | 250,248,242 · White | 180,249,248 · White | 255,255,255 · White |
+| CardFace | 250,250,244 · White | 255,255,255 · White | 255,255,255 · White | 248,248,242 · White | 248,248,242 · White | 236,239,244 · White | 251,241,199 · White | 255,255,255 · White | 250,248,242 · White | 225,230,250 · White | 255,255,255 · White |
 | CardBack | 184,208,248 · White | 0,14,46 · Black | 0,160,255 · LightBlue | 30,31,26 · Black | 30,32,42 · Black | 216,222,233 · Gray | 213,196,161 · Gray | 0,20,52 · Blue | 32,128,104 · DarkGray | 122,162,247 · LightBlue | 194,24,91 · Red |
 | CardBackMark | 16,20,40 · Black | 230,240,255 · White | 0,0,0 · Black | 230,219,116 · LightYellow | 139,233,253 · LightCyan | 46,52,64 · Black | 40,40,40 · Black | 236,246,255 · White | 246,252,248 · White | 26,27,38 · Black | 255,241,226 · White |
 | CardRed | 166,20,20 · Red | 176,24,24 · Red | 160,0,0 · Red | 180,24,48 · Red | 185,25,30 · Red | 174,71,80 · Red | 204,36,29 · Red | 172,24,40 · Red | 190,32,48 · Red | 159,36,56 · Red | 179,18,63 · Red |
@@ -188,8 +188,8 @@ In the light themes' color vision modes the token keeps the theme's own color (`
 | Success on Background | 11.45 | 5.43 | 15.30 | 9.58 | 10.38 | 6.13 | 7.14 | 5.58 | 12.77 | 9.35 | 4.80 | T |
 | Success on Surface | 9.63 | 5.88 | 13.87 | 8.72 | 6.67 | 4.94 | 6.36 | 6.19 | 11.30 | 7.35 | 5.32 | T |
 | TableText on Table | 4.88 | 5.67 | 21.00 | 4.89 | 4.72 | 7.49 | 8.45 | 5.25 | 13.05 | 11.14 | 14.86 | T |
-| CardRed on CardFace | 7.34 | 7.02 | 8.42 | 6.33 | 6.12 | 4.77 | 4.82 | 7.20 | 5.75 | 6.41 | 6.83 | T |
-| CardBlack on CardFace | 18.12 | 18.37 | 21.00 | 13.94 | 13.36 | 10.84 | 12.99 | 17.10 | 16.94 | 14.52 | 15.68 | T |
+| CardRed on CardFace | 7.34 | 7.02 | 8.42 | 6.33 | 6.12 | 4.77 | 4.82 | 7.20 | 5.75 | 6.07 | 6.83 | T |
+| CardBlack on CardFace | 18.12 | 18.37 | 21.00 | 13.94 | 13.36 | 10.84 | 12.99 | 17.10 | 16.94 | 13.76 | 15.68 | T |
 | CardBackMark on CardBack | 11.64 | 16.58 | 7.47 | 11.65 | 11.71 | 9.25 | 8.59 | 16.69 | 4.64 | 6.79 | 5.29 | T |
 | AuraFocus on Table | 4.91 | 4.96 | 19.56 | 4.71 | 4.56 | 7.49 | 10.22 | 4.98 | 12.84 | 15.28 | 11.07 | T |
 | AuraCarry on Table | 4.66 | 4.68 | 16.75 | 4.54 | 4.52 | 5.52 | 5.51 | 4.82 | 11.93 | 7.77 | 6.99 | T |
@@ -203,7 +203,7 @@ In the light themes' color vision modes the token keeps the theme's own color (`
 | Table on Background (field edge without a frame) | 3.16 | 5.45 | 1.00 | 3.04 | 3.01 | 1.45 | 1.27 | 4.87 | 1.34 | 1.05 | 1.05 | E, not High Contrast, Nord, Gruvbox, Fireworks Eve, Tokyo Night or Miami Day |
 | Border on Background (field frame of the framed themes) | 3.96 | 2.88 | 21.00 | 3.64 | 5.87 | 4.64 | 4.02 | 3.89 | 4.22 | 4.10 | 5.23 | E, High Contrast, Nord, Gruvbox, Fireworks Eve, Tokyo Night and Miami Day |
 | BorderFocus on Surface (dialog and focused card frame) | 10.27 | 19.39 | 17.72 | 9.50 | 8.19 | 6.44 | 5.20 | 5.63 | 12.53 | 6.72 | 11.68 | M |
-| CardFace on Table (edge of a face-up card) | 5.15 | 5.90 | 21.00 | 4.59 | 4.43 | 7.49 | 10.22 | 5.52 | 13.84 | 15.28 | 1.06 | — |
+| CardFace on Table (edge of a face-up card) | 5.15 | 5.90 | 21.00 | 4.59 | 4.43 | 7.49 | 10.22 | 5.52 | 13.84 | 14.47 | 1.06 | — |
 | FocusBg on Background | 12.22 | 5.74 | 19.56 | 10.44 | 12.74 | 6.24 | 8.69 | 1.52 | 14.15 | 6.79 | 5.29 | — |
 
 **The focus frame in the light color vision modes (O-153).** Protanopia, Deuteranopia and Tritanopia
