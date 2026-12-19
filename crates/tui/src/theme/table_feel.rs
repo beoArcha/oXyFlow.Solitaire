@@ -1,6 +1,6 @@
-//! The texture of the felt for the table feel: a sparse dot (`Felt`) or faint rules (`Lined`). It is
-//! drawn right after the felt and before the cards, auras and text, and only on blank cells, so it
-//! never sits under a card, a frame or a line of text.
+//! The texture of the felt for the table feel: a sparse dot (`Felt`) or faint rules (`Lined`). It
+//! is drawn right after the felt and before the cards, auras and text, and only on blank cells, so
+//! it never sits under a card, a frame or a line of text.
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -14,8 +14,9 @@ use crate::settings::TableFeel;
 /// The share of the text colour mixed into the felt for the texture: low contrast on purpose.
 const TEXTURE_PERCENT: i32 = 12;
 
-/// One dot in five cells of a `Felt` table.
+/// One dot in five cells of a `Felt` table, staggered diagonally across rows.
 const DOT_EVERY: u32 = 5;
+const DOT_ROW_SHIFT: u32 = 2;
 
 /// A rule on every third row of a `Lined` table, starting at the second row.
 const RULE_EVERY: u16 = 3;
@@ -44,7 +45,8 @@ pub fn draw(buffer: &mut Buffer, area: Rect, theme: &Theme, feel: TableFeel, uni
     }
 }
 
-/// The style of the texture: the felt behind it, and a dim mix of the table text as the glyph.
+/// The style of the texture: the felt behind it, and a low-contrast mix of the table text as the
+/// glyph.
 fn texture_style(theme: &Theme) -> Style {
     let palette = theme.resolved_palette();
     let felt = palette.table;
@@ -56,7 +58,7 @@ fn texture_style(theme: &Theme) -> Style {
 }
 
 fn dot_at(x: u16, y: u16) -> bool {
-    (u32::from(x) + 2 * u32::from(y)) % DOT_EVERY == 0
+    (u32::from(x) + DOT_ROW_SHIFT * u32::from(y)).is_multiple_of(DOT_EVERY)
 }
 
 fn rule_at(area: Rect, y: u16) -> bool {

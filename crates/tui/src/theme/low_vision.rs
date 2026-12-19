@@ -6,29 +6,30 @@
 
 use ratatui::style::Color;
 
-use super::contrast::contrast_ratio;
+use super::contrast::{
+    MIN_GRAPHIC_CONTRAST, MIN_HIGH_CONTRAST, contrast_ratio, relative_luminance,
+};
 use super::palette::{Palette, Swatch, Token};
-use super::table::mix;
+use super::table::{FULL_MIX_PERCENT, mix};
 use super::token_data::{LowVision, TOKEN_DATA, TokenData, TokenKind};
-use super::vision::srgb_to_linear;
 
-const TEXT_TARGET: f32 = 7.0;
-const GRAPHIC_TARGET: f32 = 3.0;
+/// Target contrast of a dark table felt against white, keeping headroom above 7:1 for white text.
 const TABLE_WHITE_TARGET: f32 = 8.5;
+/// Extra headroom above 7:1 for grounds (`focus_bg`, `card_back`) so foregrounds fit cleanly.
+const GROUND_HEADROOM_MARGIN: f32 = 0.5;
+const GROUND_HEADROOM_TARGET: f32 = MIN_HIGH_CONTRAST + GROUND_HEADROOM_MARGIN;
+const MID_LUMINANCE: f32 = 0.5;
+const DARK_BG_LUMINANCE: f32 = 0.35;
+const LIGHT_BACK_LUMINANCE: f32 = 0.25;
+const NEAR_BLACK_LUMINANCE: f32 = 0.05;
 const WHITE: [u8; 3] = [255, 255, 255];
 const BLACK: [u8; 3] = [0, 0, 0];
-
-fn luminance(rgb: [u8; 3]) -> f32 {
-    0.2126 * srgb_to_linear(rgb[0])
-        + 0.7152 * srgb_to_linear(rgb[1])
-        + 0.0722 * srgb_to_linear(rgb[2])
-}
 
 fn push_toward(from: [u8; 3], toward: [u8; 3], bg: [u8; 3], target: f32) -> [u8; 3] {
     if contrast_ratio(from, bg) >= target {
         return from;
     }
-    (1..=100)
+    (1..=FULL_MIX_PERCENT)
         .map(|percent| mix(from, toward, percent))
         .find(|rgb| contrast_ratio(*rgb, bg) >= target)
         .unwrap_or(toward)
@@ -44,9 +45,9 @@ fn ensure_contrast(fg: Swatch, bg: [u8; 3], target: f32) -> Swatch {
         BLACK
     };
     let rgb = push_toward(fg.rgb, toward, bg, target);
-    let ansi16 = if rgb == WHITE || (toward == WHITE && luminance(rgb) > 0.5) {
+    let ansi16 = if rgb == WHITE || (toward == WHITE && relative_luminance(rgb) > MID_LUMINANCE) {
         Color::White
-    } else if rgb == BLACK || (toward == BLACK && luminance(rgb) < 0.05) {
+    } else if rgb == BLACK || (toward == BLACK && relative_luminance(rgb) < NEAR_BLACK_LUMINANCE) {
         Color::Black
     } else {
         fg.ansi16
@@ -67,7 +68,7 @@ fn ensure_against_both(fg: Swatch, bg_a: [u8; 3], bg_b: [u8; 3], target: f32) ->
     } else {
         BLACK
     };
-    let rgb = (1..=100)
+    let rgb = (1..=FULL_MIX_PERCENT)
         .map(|percent| mix(fg.rgb, toward, percent))
         .find(|rgb| contrast_ratio(*rgb, bg_a) >= target && contrast_ratio(*rgb, bg_b) >= target)
         .unwrap_or(toward);
@@ -75,7 +76,7 @@ fn ensure_against_both(fg: Swatch, bg_a: [u8; 3], bg_b: [u8; 3], target: f32) ->
 }
 
 fn darken_for_headroom(bg: Swatch, target: f32) -> Swatch {
-    if luminance(bg.rgb) >= 0.5 {
+    if relative_luminance(bg.rgb) >= MID_LUMINANCE {
         return bg;
     }
     let rgb = push_toward(bg.rgb, BLACK, WHITE, target);
@@ -86,7 +87,7 @@ fn adjust_bg_for_pair(bg: Swatch, target: f32) -> Swatch {
     if contrast_ratio(WHITE, bg.rgb) >= target || contrast_ratio(BLACK, bg.rgb) >= target {
         return bg;
     }
-    let toward = if luminance(bg.rgb) < 0.35 {
+    let toward = if relative_luminance(bg.rgb) < DARK_BG_LUMINANCE {
         BLACK
     } else {
         WHITE
@@ -98,10 +99,12 @@ fn adjust_bg_for_pair(bg: Swatch, target: f32) -> Swatch {
 
 fn adjust_card_back(card_back: Swatch, table: [u8; 3]) -> Swatch {
     let has_mark_headroom = |rgb: [u8; 3]| {
-        contrast_ratio(WHITE, rgb) >= TEXT_TARGET + 0.5
-            || contrast_ratio(BLACK, rgb) >= TEXT_TARGET + 0.5
+        contrast_ratio(WHITE, rgb) >= GROUND_HEADROOM_TARGET
+            || contrast_ratio(BLACK, rgb) >= GROUND_HEADROOM_TARGET
     };
-    if contrast_ratio(card_back.rgb, table) >= GRAPHIC_TARGET && has_mark_headroom(card_back.rgb) {
+    if contrast_ratio(card_back.rgb, table) >= MIN_GRAPHIC_CONTRAST
+        && has_mark_headroom(card_back.rgb)
+    {
         return card_back;
     }
     let toward = if contrast_ratio(WHITE, table) >= contrast_ratio(BLACK, table) {
@@ -109,13 +112,15 @@ fn adjust_card_back(card_back: Swatch, table: [u8; 3]) -> Swatch {
     } else {
         BLACK
     };
-    let rgb = (1..=100)
+    let rgb = (1..=FULL_MIX_PERCENT)
         .map(|percent| mix(card_back.rgb, toward, percent))
-        .find(|rgb| contrast_ratio(*rgb, table) >= GRAPHIC_TARGET && has_mark_headroom(*rgb))
+        .find(|rgb| contrast_ratio(*rgb, table) >= MIN_GRAPHIC_CONTRAST && has_mark_headroom(*rgb))
         .unwrap_or(toward);
-    let ansi16 = if rgb == WHITE || (toward == WHITE && luminance(rgb) > 0.25) {
+    let ansi16 = if rgb == WHITE
+        || (toward == WHITE && relative_luminance(rgb) > LIGHT_BACK_LUMINANCE)
+    {
         Color::White
-    } else if rgb == BLACK || (toward == BLACK && luminance(rgb) < 0.05) {
+    } else if rgb == BLACK || (toward == BLACK && relative_luminance(rgb) < NEAR_BLACK_LUMINANCE) {
         Color::Black
     } else {
         card_back.ansi16
@@ -154,8 +159,8 @@ fn fit_against(fg: Swatch, grounds: &[Token], palette: &Palette, target: f32) ->
 fn fit_row(row: &TokenData, palette: &mut Palette) {
     let target = match row.kind {
         TokenKind::Ground => return,
-        TokenKind::Text => TEXT_TARGET,
-        TokenKind::Graphic | TokenKind::Mark => GRAPHIC_TARGET,
+        TokenKind::Text => MIN_HIGH_CONTRAST,
+        TokenKind::Graphic | TokenKind::Mark => MIN_GRAPHIC_CONTRAST,
     };
     let fitted = fit_against(palette.swatch(row.token), &grounds(row), palette, target);
     palette.set(row.token, fitted);
@@ -166,7 +171,7 @@ fn fit_row(row: &TokenData, palette: &mut Palette) {
 #[must_use]
 pub fn remap(mut palette: Palette) -> Palette {
     palette.table = darken_for_headroom(palette.table, TABLE_WHITE_TARGET);
-    palette.focus_bg = adjust_bg_for_pair(palette.focus_bg, TEXT_TARGET + 0.5);
+    palette.focus_bg = adjust_bg_for_pair(palette.focus_bg, GROUND_HEADROOM_TARGET);
     palette.card_back = adjust_card_back(palette.card_back, palette.table.rgb);
 
     for row in &TOKEN_DATA {
@@ -177,12 +182,13 @@ pub fn remap(mut palette: Palette) -> Palette {
     }
 
     palette.text_muted = palette.text;
-    palette.field_edge = contrast_ratio(palette.table.rgb, palette.background.rgb) < GRAPHIC_TARGET;
+    palette.field_edge =
+        contrast_ratio(palette.table.rgb, palette.background.rgb) < MIN_GRAPHIC_CONTRAST;
     palette.border = ensure_against_both(
         palette.border,
         palette.background.rgb,
         palette.surface.rgb,
-        GRAPHIC_TARGET,
+        MIN_GRAPHIC_CONTRAST,
     );
     palette
 }

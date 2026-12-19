@@ -1,7 +1,9 @@
 //! Ground fitting for palette resolution: the nearest candidate grounds that keep their
 //! foregrounds and the ground pairs at the target ratios.
 
-use super::candidates::{CandidateSpace, dist_sq};
+use super::ansi::squared_distance;
+use super::candidates::CandidateSpace;
+use super::contrast::MIN_GRAPHIC_CONTRAST;
 use super::palette::Token;
 use super::token_data::{
     CARD_BACK_TABLE_PAIR, GROUND_TOKENS, TABLE_BACKGROUND_PAIR, TOKEN_DATA, TokenKind,
@@ -9,7 +11,6 @@ use super::token_data::{
 
 pub(super) const GROUND_COUNT: usize = GROUND_TOKENS.len();
 const TOKEN_COUNT: usize = Token::ALL.len();
-const GRAPHIC_TARGET: f32 = 3.0;
 const MAX_GROUND_PASSES: usize = 8;
 
 pub(super) fn token_position(token: Token) -> usize {
@@ -39,7 +40,7 @@ pub(super) fn foreground_needs(
         let token = token_position(row.token);
         let base = match row.kind {
             TokenKind::Text => text_target,
-            TokenKind::Graphic | TokenKind::Mark => GRAPHIC_TARGET,
+            TokenKind::Graphic | TokenKind::Mark => MIN_GRAPHIC_CONTRAST,
             TokenKind::Ground => continue,
         };
         let mut add = |ground: Token, need: f32| {
@@ -51,10 +52,10 @@ pub(super) fn foreground_needs(
             add(ground, base);
         }
         for &ground in row.graphic.iter().chain(row.mark) {
-            add(ground, GRAPHIC_TARGET);
+            add(ground, MIN_GRAPHIC_CONTRAST);
         }
         if row.token == Token::Border && field_edge {
-            add(Token::Background, GRAPHIC_TARGET);
+            add(Token::Background, MIN_GRAPHIC_CONTRAST);
         }
     }
     needs
@@ -136,7 +137,7 @@ fn repair_ground_pairs(
     );
     let mut changed = false;
     for (first, second, active) in [table_background, card_back_table] {
-        if !active || space.contrast(grounds[first], grounds[second]) >= GRAPHIC_TARGET {
+        if !active || space.contrast(grounds[first], grounds[second]) >= MIN_GRAPHIC_CONTRAST {
             continue;
         }
         let (position, candidate) = choose_ground_move(
@@ -163,10 +164,16 @@ fn choose_ground_move(
     ground_candidates: &[Vec<u8>; GROUND_COUNT],
     space: CandidateSpace,
 ) -> Option<(usize, u8)> {
-    let first_candidate =
-        space.nearest_contrasting(&ground_candidates[first], grounds[second], GRAPHIC_TARGET);
-    let second_candidate =
-        space.nearest_contrasting(&ground_candidates[second], grounds[first], GRAPHIC_TARGET);
+    let first_candidate = space.nearest_contrasting(
+        &ground_candidates[first],
+        grounds[second],
+        MIN_GRAPHIC_CONTRAST,
+    );
+    let second_candidate = space.nearest_contrasting(
+        &ground_candidates[second],
+        grounds[first],
+        MIN_GRAPHIC_CONTRAST,
+    );
     let first_cost = first_candidate.map(|candidate| {
         ground_move_cost(
             origins[ground_indices[first]],
@@ -195,9 +202,9 @@ fn choose_ground_move(
 }
 
 fn ground_move_cost(origin: [u8; 3], current: u8, candidate: u8, space: CandidateSpace) -> i64 {
-    let candidate_cost = dist_sq(origin, space.rgb(candidate));
-    let current_cost = dist_sq(origin, space.rgb(current));
-    candidate_cost as i64 - current_cost as i64
+    let candidate_cost = i64::from(squared_distance(origin, space.rgb(candidate)));
+    let current_cost = i64::from(squared_distance(origin, space.rgb(current)));
+    candidate_cost - current_cost
 }
 
 fn ensure_ground_headroom(
@@ -236,11 +243,11 @@ fn fit_grounds_in_order(
             }
             if g == table
                 && !field_edge
-                && space.contrast(index, grounds[background]) < GRAPHIC_TARGET
+                && space.contrast(index, grounds[background]) < MIN_GRAPHIC_CONTRAST
             {
                 return false;
             }
-            if g == card_back && space.contrast(index, grounds[table]) < GRAPHIC_TARGET {
+            if g == card_back && space.contrast(index, grounds[table]) < MIN_GRAPHIC_CONTRAST {
                 return false;
             }
             true
@@ -255,10 +262,10 @@ fn grounds_valid(grounds: &[u8; GROUND_COUNT], field_edge: bool, space: Candidat
     let table = grounds[position(TABLE_BACKGROUND_PAIR.0)];
     if !field_edge {
         let background = grounds[position(TABLE_BACKGROUND_PAIR.1)];
-        if space.contrast(table, background) < GRAPHIC_TARGET {
+        if space.contrast(table, background) < MIN_GRAPHIC_CONTRAST {
             return false;
         }
     }
     let card_back = grounds[position(CARD_BACK_TABLE_PAIR.0)];
-    space.contrast(card_back, table) >= GRAPHIC_TARGET
+    space.contrast(card_back, table) >= MIN_GRAPHIC_CONTRAST
 }

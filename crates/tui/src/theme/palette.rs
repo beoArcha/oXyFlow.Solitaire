@@ -26,9 +26,9 @@ pub enum Token {
     FocusFg,
     /// Background of the focused list item.
     FocusBg,
-    /// Error text on `Surface`.
+    /// Error text on `Background` and `Surface`.
     Error,
-    /// Success text on `Surface`.
+    /// Success text on `Background` and `Surface`.
     Success,
     /// Playing-field background.
     Table,
@@ -127,8 +127,8 @@ pub const GRAPHIC_PAIRS: [(Token, Token); 5] = [
     (Token::Hint, Token::Table),
 ];
 
-/// Marks drawn on the felt and on dialog surfaces; each must reach 3:1 in every theme, including the
-/// marks that a 16-color terminal draws in its named colors. The pairs are the mark column of
+/// Marks drawn on the felt and on dialog surfaces; each must reach 3:1 in every theme, including
+/// the marks that a 16-color terminal draws in its named colors. The pairs are the mark column of
 /// [`TOKEN_DATA`](super::token_data::TOKEN_DATA), which a test checks.
 pub const MARK_PAIRS: [(Token, Token); 6] = [
     (Token::Target, Token::Table),
@@ -172,8 +172,9 @@ pub struct Palette {
 }
 
 impl Palette {
-    /// The pair whose contrast makes the edge of the playing field: `Border` on `Background` when the
-    /// frame is drawn, otherwise the felt itself, `Table` on `Background`. Either must reach 3:1.
+    /// The pair whose contrast makes the edge of the playing field: `Border` on `Background` when
+    /// the frame is drawn, otherwise the felt itself, `Table` on `Background`. Either must reach
+    /// 3:1.
     pub fn field_edge_pair(&self) -> (Token, Token) {
         if self.field_edge {
             (Token::Border, Token::Background)
