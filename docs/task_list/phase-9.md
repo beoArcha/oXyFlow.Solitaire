@@ -527,17 +527,23 @@ P8-24 until 2026-12-19 (T-105). These cards moved here from phase 8 on 2026-12-0
 the stable release. They change almost no Rust source, so they run beside the other cards, and are done before U-03, so
 that the terminal matrix tries the real installers.
 
-Files of a release after these cards (owner 2026-12-02):
+The release is five main systems (owner 2026-12-02, made exact 2026-12-20): Windows, Linux and macOS on ARM64, and
+Windows and Linux on x86-64. They make twelve builds, and only these are built and tested in GitHub CI:
 
-| System | Processors | Installer | Portable archive |
+| System | Processors | Builds per processor | File names |
 |---|---|---|---|
-| Windows | x86-64, ARM64 (new) | yes | yes |
-| Linux | x86-64, ARM64 | `.deb` and `.rpm`, with sound | yes, static, without sound (T-18) |
-| macOS | ARM64 only | yes | yes |
+| Windows | x86-64, ARM64 | installer, portable archive | `oxysol-<tag>-windows-x64-setup.exe`, `oxysol-<tag>-windows-arm64-setup.exe`, `oxysol-<tag>-<target>-portable.zip` |
+| Linux | x86-64, ARM64 | `.deb` and `.rpm` with sound, static portable archive without sound (T-18) | `oxysol_<version>_amd64.deb`, `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<tag>-<target>-portable.tar.gz` |
+| macOS | ARM64 | `.pkg`, portable archive | `oxysol-<tag>-macos-arm64.pkg`, `oxysol-<tag>-aarch64-apple-darwin-portable.tar.gz` |
 
-Beside them stay `SHA256SUMS`, the attestations and one archive with all SBOM files. The normal archive repeats the
-portable one, so the part that adds the installer of a system removes it for that system, together with its links on the
-site and in the README.
+That is four Windows builds, six Linux builds (sound in the packages is what Linux has beyond the others) and two macOS
+builds. Beside them every release holds `SHA256SUMS` and one archive with all SBOM files, `oxysol-<tag>-sboms.tar.gz`,
+and every file has an attestation. `<tag>` is `v<version>`. The normal archive repeated the portable one, so the part
+that adds the installer of a system removes it for that system, together with its links on the site and in the README.
+
+Other systems belong to small communities that can build a program themselves: macOS on x86-64, Windows on 32-bit x86
+and FreeBSD on x86-64. They get only the build scripts in `build/`, which they run on their own computer. These targets
+are never built or tested in GitHub CI, and `build/README.md` says that they are untested.
 
 **Thin workflows (T-105).** Each file has one job:
 
@@ -636,12 +642,13 @@ the system's `tar` and `zip` tools, not with a new crate. A new dependency in `C
   linker, ALSA headers, musl tools). It names each missing part and the command that installs it, and exits with a
   non-zero code.
 - The portable scripts of part a also build three targets that are never released: macOS on x86-64, Windows on 32-bit x86
-  and FreeBSD on x86-64. Each builds what its system can build and says for the others which system is needed.
+  and FreeBSD on x86-64. Each builds what its system can build and says for the others which system is needed. They are
+  scripts only: no job in any workflow builds them.
 - `build/README.md` is written for someone who has never built a program: which script for which system, what the check
   prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
   not), and the usual errors with their solutions.
-- **Acceptance:** macOS on x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a
-  free one is available. The README says for each target what was really tested.
+- **Acceptance:** the scripts of the five released systems are the ones the release workflow runs; the three other
+  targets have no CI job, and the README says for each target what was really tested, for these three "untested".
 
 #### Part f — Thin `pr.yml`, `main.yml` and `site.yml`
 
