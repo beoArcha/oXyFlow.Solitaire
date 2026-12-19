@@ -28,15 +28,42 @@ use crate::settings::{Aid, Aids, Settings};
 use crate::theme::Token;
 use crate::widgets::sound_row::SoundRow;
 
-const AID_ROWS: u16 = Aid::ALL.len() as u16;
+/// Localization key of the Sound row label.
+pub(super) const SOUND_LABEL_KEY: &str = "board.options.sound";
+/// Localization key of the Music row label.
+pub(super) const MUSIC_LABEL_KEY: &str = "settings.row.music_enabled";
+
+/// Rows the note line above the rows takes.
+const NOTE_ROWS: u16 = 1;
+/// Rows a blank gap between sections takes.
+const GAP_ROWS: u16 = 1;
+/// Rows the footer hint takes.
+const FOOTER_ROWS: u16 = 1;
+/// Rows the description under the rows takes.
 const DESCRIPTION_ROWS: u16 = 2;
+/// Rows the winnable answers line takes.
 const ANSWERS_ROWS: u16 = 1;
-pub(super) const BODY_ROWS: u16 =
-    1 + 1 + quick_sound::ROWS + AID_ROWS + 1 + ANSWERS_ROWS + DESCRIPTION_ROWS + 1;
+/// Rows the board aids take, one per aid.
+const AID_ROWS: u16 = Aid::ALL.len() as u16;
+/// Rows of the dialog body: note, gaps, rows, answers, description and footer.
+pub(super) const BODY_ROWS: u16 = NOTE_ROWS
+    + GAP_ROWS
+    + quick_sound::ROWS
+    + AID_ROWS
+    + GAP_ROWS
+    + ANSWERS_ROWS
+    + DESCRIPTION_ROWS
+    + FOOTER_ROWS;
+/// Focus index of the Sound row.
 pub(super) const SOUND: usize = 0;
+/// Focus index of the Music row.
 pub(super) const MUSIC: usize = 1;
+/// Focus index of the first board-aid row.
 pub(super) const AID_START: usize = 2;
+/// Focus ring length: both sound rows, every aid row and every button.
 const RING: usize = QuickButton::Close.index() + 1;
+/// Fewest leader cells between a row label and its value.
+const MIN_LEADER_COLUMNS: usize = 2;
 
 /// The open dialog: Sound, Music, the board aids, audio availability and the focused element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,7 +75,7 @@ pub struct QuickOptions {
     pub focus: usize,
     pub(super) refused: bool,
     pub(super) stop_requested: bool,
-    pub(super) sound_rows: [SoundRow; 2],
+    pub(super) sound_rows: [SoundRow; quick_sound::CHANNEL_ROWS],
 }
 
 impl QuickOptions {
@@ -138,13 +165,13 @@ struct Parts {
 
 fn parts(body: Rect) -> Parts {
     let [note, _, list, _, answers, description, footer] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Length(1),
+        Constraint::Length(NOTE_ROWS),
+        Constraint::Length(GAP_ROWS),
         Constraint::Length(quick_sound::ROWS + AID_ROWS),
-        Constraint::Length(1),
+        Constraint::Length(GAP_ROWS),
         Constraint::Length(ANSWERS_ROWS),
         Constraint::Length(DESCRIPTION_ROWS),
-        Constraint::Length(1),
+        Constraint::Length(FOOTER_ROWS),
     ])
     .areas(body.inner(Margin::new(1, 0)));
     let rows = (0..quick_sound::ROWS + AID_ROWS)
@@ -163,7 +190,7 @@ pub(super) fn label_width() -> usize {
     Aid::ALL
         .iter()
         .map(|aid| t(aid.label_key()))
-        .chain([t("board.options.sound"), t("settings.row.music_enabled")])
+        .chain([t(SOUND_LABEL_KEY), t(MUSIC_LABEL_KEY)])
         .map(|name| name.chars().count())
         .max()
         .unwrap_or_default()
@@ -172,7 +199,7 @@ pub(super) fn label_width() -> usize {
 /// The leaders between a row label and its value, two cells at least, so every value starts in the
 /// same column.
 pub(super) fn leaders(name: &str) -> String {
-    ".".repeat(label_width().saturating_sub(name.chars().count()) + 2)
+    ".".repeat(label_width().saturating_sub(name.chars().count()) + MIN_LEADER_COLUMNS)
 }
 
 /// The focused row takes the selection style of the other lists (`Theme::focus`), the others the

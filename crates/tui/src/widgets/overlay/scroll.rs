@@ -1,5 +1,5 @@
 //! The scroll the five scrollable windows share: the help window's three tabs, the guide window and
-//! the docked help. The same key and the same wheel notch move the text by the same amount, and the
+//! the docked help. Each key and each wheel notch move by the amount its window asks for, and the
 //! offset always stays inside the text.
 
 use ratatui::crossterm::event::MouseEvent;
