@@ -1,0 +1,212 @@
+mst 1
+title "Tu scendi dalle stelle"
+description "Tu scendi dalle stelle by Alfonso Maria de' Liguori, 1754, as a pastoral of shepherd pipes over a bagpipe drone."
+kind music
+tags in-game holiday
+tempo 108
+time 6/8
+parts lead answer keys pad pad_2 pluck bell bass
+order intro chorus verse chorus_2 outro
+
+# Intro: Eb | Eb | Ab Bb7 | Eb. The bagpipe drone fills its bag, and a pipe calls from the hills.
+section intro
+lead   | R:2. | R:2. | R:2. | R:2 R:8 Bb4:8@68 |
+answer | R:2. | G4:8.@44 Ab4:16@44 G4:8@44 Eb4:4.@44 | C5:4@44 Ab4:8@44 F4:4@44 D4:8@44 |
+answer | Eb4:4.@44 R:4. |
+pad_2  | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.@22 |
+pluck  | R:2. | R:2. | Eb4:8@26 R:4 D5:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 |
+bass   | R:2. | R:2. | Ab2:2.@34 | Eb2:2.@34 |
+
+# The tune: you come down from the stars, sung by the pipe over the drone,
+# with siciliana chords and plucked strings like a shepherd band.
+section chorus
+lead   | Bb4:4@74 C5:8@70 Bb4:4@70 Ab4:8@70 | Ab4:8@74 G4:2@73 F4:8@70 |
+lead   | G4:8@74 Ab4:8@70 Bb4:8@70 Bb4:8@70 Ab4:8@70 G4:8@70 | F4:2~@77 F4:8@77 G4:8@70 |
+lead   | F4:4@74 G4:8@70 Ab4:4@70 G4:8@70 | F4:4.@74 C5:4.@70 |
+lead   | Bb4:8@74 C5:8@70 Bb4:8@70 Ab4:8@70 G4:8@70 F4:8@70 | G4:2~@77 G4:8@77 G4:8@70 |
+lead   | F4:4@74 G4:8@70 Ab4:4@70 G4:8@70 | F4:4.@74 C5:4.@70 |
+lead   | Bb4:8@74 C5:8@70 Bb4:8@70 Ab4:8@70 G4:8@70 F4:8@70 | Eb4:4.@74 G4:8@70 Ab4:8@70 Bb4:8@70 |
+lead   | Ab4:4@74 Ab4:8@70 F4:8@70 G4:8@70 Ab4:8@70 | G4:4@74 G4:8@70 G4:8@70 Ab4:8@70 Bb4:8@70 |
+lead   | Ab4:4@74 Ab4:8@70 F4:8@70 G4:8@70 Ab4:8@70 | G4:2~@77 G4:8@77 F4:8@70 |
+lead   | G4:8@74 Ab4:8@70 Bb4:8@70 Bb4:8@70 Ab4:8@70 G4:8@70 | F4:2~@77 F4:8@77 G4:8@70 |
+lead   | F4:4@74 G4:8@70 Ab4:4@70 G4:8@70 | F4:4.@74 C5:4.@70 |
+lead   | Bb4:8@74 C5:8@70 Bb4:8@70 Ab4:8@70 G4:8@70 F4:8@70 | G4:2~@77 G4:8@77 G4:8@70 |
+lead   | F4:4@74 G4:8@70 Ab4:4@70 G4:8@70 | F4:4.@74 C5:4.@70 |
+lead   | Bb4:8@74 C5:8@70 Bb4:8@70 Ab4:8@70 G4:8@70 F4:8@70 | Eb4:2.@77 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 D4+F4+Ab4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | C4+F4+Ab4:8.@24 C4+F4+Ab4:16@16 C4+F4+Ab4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | C4+F4+Ab4:8.@24 C4+F4+Ab4:16@16 C4+F4+Ab4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 D4+F4+Ab4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | D4+F4+Ab4:8.@24 D4+F4+Ab4:16@16 D4+F4+Ab4:8@20 C4+Eb4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 D4+F4+Ab4:4.@18 |
+keys   | Bb3+Eb4+G4:8.@24 Bb3+Eb4+G4:16@16 Bb3+Eb4+G4:8@20 Bb3+Eb4+G4:4.@18 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.@16 |
+pluck  | Eb4:8@26 R:4 D5:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 |
+pluck  | F4:8@26 R:4 D5:8@22 R:4 | F4:8@26 R:4 C5:8@22 R:4 | F4:8@26 R:4 C5:8@22 R:4 |
+pluck  | Eb4:8@26 R:4 D5:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 | F4:8@26 R:4 C5:8@22 R:4 |
+pluck  | F4:8@26 R:4 C5:8@22 R:4 | Eb4:8@26 R:4 D5:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 |
+pluck  | F4:8@26 R:4 D5:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 | F4:8@26 R:4 D5:8@22 R:4 |
+pluck  | Eb4:8@26 R:4 Bb4:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 | F4:8@26 R:4 D5:8@22 R:4 |
+pluck  | F4:8@26 R:4 C5:8@22 R:4 | F4:8@26 R:4 C5:8@22 R:4 | Eb4:8@26 R:4 D5:8@22 R:4 |
+pluck  | Eb4:8@26 R:4 Bb4:8@22 R:4 | F4:8@26 R:4 C5:8@22 R:4 | F4:8@26 R:4 C5:8@22 R:4 |
+pluck  | Eb4:8@26 R:4 D5:8@22 R:4 | Eb4:8@26 R:4 Bb4:8@22 R:4 |
+bell   | Eb6:2.@18 | R:2. | R:2. | R:2. | D6:2.@18 | R:2. | R:2. | R:2. | R:2. | R:2. | R:2. |
+bell   | R:2. | C6:2.@18 | R:2. | R:2. | R:2. | Bb5:2.@18 | R:2. | R:2. | R:2. | R:2. | R:2. |
+bell   | D6:2.@18 | R:2. | R:2. | R:2. |
+bass   | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 | Eb2:4.@40 Bb2:4.@32 | Bb2:4.@40 F3:4.@32 |
+bass   | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+bass   | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+bass   | F2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 | F2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+bass   | Eb2:4.@40 Bb2:4.@32 | Bb2:4.@40 F3:4.@32 | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 |
+bass   | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 |
+bass   | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+
+# Variation: Eb | Eb | Ab Eb | Bb7 | Eb | Ab Fm | Eb Bb7 | Eb. The pipe plays alone over the
+# drone like the zampognari in the street, with the pluck keeping time.
+section verse
+lead   | G5:8@68 F5:8@64 Eb5:8@64 Bb4:4@64 G4:8@64 | Bb4:8.@68 C5:16@64 Bb4:8@64 G4:4.@64 |
+lead   | C5:8@68 Eb5:8@64 C5:8@64 Bb4:8@64 G4:8@64 Eb4:8@64 | F4:4.@68 D5:8@64 C5:8@64 Bb4:8@64 |
+lead   | Eb5:8@68 F5:8@64 G5:8@64 G5:4@64 Eb5:8@64 | Ab5:4@68 Eb5:8@64 F5:8@64 C5:8@64 Ab4:8@64 |
+lead   | G4:8@68 Bb4:8@64 Eb5:8@64 D5:8@64 F5:8@64 Ab4:8@64 | G4:4.@68 R:4 Bb4:8@64 |
+pad    | G3+Bb3+Eb4:2.@18 | G3+Bb3+Eb4:2.@18 | Ab3+C4+Eb4:4.@18 G3+Bb3+Eb4:4.@18 | Ab3+D4+F4:2.@18 |
+pad    | G3+Bb3+Eb4:2.@18 | Ab3+C4+Eb4:4.@18 Ab3+C4+F4:4.@18 | G3+Bb3+Eb4:4.@18 Ab3+D4+F4:4.@18 |
+pad    | G3+Bb3+Eb4:2.@18 |
+pad_2  | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 |
+pad_2  | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.~@22 | Eb3+Bb3:2.@22 |
+pluck  | Eb4:8@24 G4:8@18 Bb4:8@20 Eb4:8@22 G4:8@18 Bb4:8@20 |
+pluck  | Eb4:8@24 G4:8@18 Bb4:8@20 Eb4:8@22 G4:8@18 Bb4:8@20 |
+pluck  | Eb4:8@24 Ab4:8@18 C5:8@20 Eb4:8@22 G4:8@18 Bb4:8@20 |
+pluck  | F4:8@24 Ab4:8@18 D5:8@20 F4:8@22 Ab4:8@18 D5:8@20 |
+pluck  | Eb4:8@24 G4:8@18 Bb4:8@20 Eb4:8@22 G4:8@18 Bb4:8@20 |
+pluck  | Eb4:8@24 Ab4:8@18 C5:8@20 F4:8@22 Ab4:8@18 C5:8@20 |
+pluck  | Eb4:8@24 G4:8@18 Bb4:8@20 F4:8@22 Ab4:8@18 D5:8@20 |
+pluck  | Eb4:8@24 G4:8@18 Bb4:8@20 Eb4:8@22 G4:8@18 Bb4:8@20 |
+bass   | Eb2:2.@38 | Eb2:2.@38 | Ab2:2.@38 | Bb2:2.@38 | Eb2:2.@38 | Ab2:2.@38 | Eb2:2.@38 |
+bass   | Eb2:2.@38 |
+
+# The tune again: the answer joins the pipe an octave below, a pad warms the drone,
+# and a bell rings at every phrase.
+section chorus_2
+lead   | Bb4:4@76 C5:8@72 Bb4:4@72 Ab4:8@72 | Ab4:8@76 G4:2@75 F4:8@72 |
+lead   | G4:8@76 Ab4:8@72 Bb4:8@72 Bb4:8@72 Ab4:8@72 G4:8@72 | F4:2~@79 F4:8@79 G4:8@72 |
+lead   | F4:4@76 G4:8@72 Ab4:4@72 G4:8@72 | F4:4.@76 C5:4.@72 |
+lead   | Bb4:8@76 C5:8@72 Bb4:8@72 Ab4:8@72 G4:8@72 F4:8@72 | G4:2~@79 G4:8@79 G4:8@72 |
+lead   | F4:4@76 G4:8@72 Ab4:4@72 G4:8@72 | F4:4.@76 C5:4.@72 |
+lead   | Bb4:8@76 C5:8@72 Bb4:8@72 Ab4:8@72 G4:8@72 F4:8@72 | Eb4:4.@76 G4:8@72 Ab4:8@72 Bb4:8@72 |
+lead   | Ab4:4@76 Ab4:8@72 F4:8@72 G4:8@72 Ab4:8@72 | G4:4@76 G4:8@72 G4:8@72 Ab4:8@72 Bb4:8@72 |
+lead   | Ab4:4@76 Ab4:8@72 F4:8@72 G4:8@72 Ab4:8@72 | G4:2~@79 G4:8@79 F4:8@72 |
+lead   | G4:8@76 Ab4:8@72 Bb4:8@72 Bb4:8@72 Ab4:8@72 G4:8@72 | F4:2~@79 F4:8@79 G4:8@72 |
+lead   | F4:4@76 G4:8@72 Ab4:4@72 G4:8@72 | F4:4.@76 C5:4.@72 |
+lead   | Bb4:8@76 C5:8@72 Bb4:8@72 Ab4:8@72 G4:8@72 F4:8@72 | G4:2~@79 G4:8@79 G4:8@72 |
+lead   | F4:4@76 G4:8@72 Ab4:4@72 G4:8@72 | F4:4.@76 C5:4.@72 |
+lead   | Bb4:8@76 C5:8@72 Bb4:8@72 Ab4:8@72 G4:8@72 F4:8@72 | Eb4:2.@79 |
+answer | Bb3:4@32 C4:8@32 Bb3:4@32 Ab3:8@32 | Ab3:8@32 G3:2@32 F3:8@32 |
+answer | G3:8@32 Ab3:8@32 Bb3:8@32 Bb3:8@32 Ab3:8@32 G3:8@32 | F3:2~@32 F3:8@32 G3:8@32 |
+answer | F3:4@32 G3:8@32 Ab3:4@32 G3:8@32 | F3:4.@32 C4:4.@32 |
+answer | Bb3:8@32 C4:8@32 Bb3:8@32 Ab3:8@32 G3:8@32 F3:8@32 | G3:2~@32 G3:8@32 G3:8@32 |
+answer | F3:4@32 G3:8@32 Ab3:4@32 G3:8@32 | F3:4.@32 C4:4.@32 |
+answer | Bb3:8@32 C4:8@32 Bb3:8@32 Ab3:8@32 G3:8@32 F3:8@32 | Eb3:4.@32 G3:8@32 Ab3:8@32 Bb3:8@32 |
+answer | Ab3:4@32 Ab3:8@32 F3:8@32 G3:8@32 Ab3:8@32 | G3:4@32 G3:8@32 G3:8@32 Ab3:8@32 Bb3:8@32 |
+answer | Ab3:4@32 Ab3:8@32 F3:8@32 G3:8@32 Ab3:8@32 | G3:2~@32 G3:8@32 F3:8@32 |
+answer | G3:8@32 Ab3:8@32 Bb3:8@32 Bb3:8@32 Ab3:8@32 G3:8@32 | F3:2~@32 F3:8@32 G3:8@32 |
+answer | F3:4@32 G3:8@32 Ab3:4@32 G3:8@32 | F3:4.@32 C4:4.@32 |
+answer | Bb3:8@32 C4:8@32 Bb3:8@32 Ab3:8@32 G3:8@32 F3:8@32 | G3:2~@32 G3:8@32 G3:8@32 |
+answer | F3:4@32 G3:8@32 Ab3:4@32 G3:8@32 | F3:4.@32 C4:4.@32 |
+answer | Bb3:8@32 C4:8@32 Bb3:8@32 Ab3:8@32 G3:8@32 F3:8@32 | Eb3:2.@32 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 D4+F4+Ab4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | C4+F4+Ab4:8.@22 C4+F4+Ab4:16@14 C4+F4+Ab4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | C4+F4+Ab4:8.@22 C4+F4+Ab4:16@14 C4+F4+Ab4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 D4+F4+Ab4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | D4+F4+Ab4:8.@22 D4+F4+Ab4:16@14 D4+F4+Ab4:8@18 C4+Eb4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 D4+F4+Ab4:4.@16 |
+keys   | Bb3+Eb4+G4:8.@22 Bb3+Eb4+G4:16@14 Bb3+Eb4+G4:8@18 Bb3+Eb4+G4:4.@16 |
+pad    | G3+Bb3+Eb4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 | G3+Bb3+Eb4:2.@16 | Ab3+D4+F4:2.@16 |
+pad    | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 |
+pad    | G3+Bb3+Eb4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 |
+pad    | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 | G3+Bb3+Eb4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 |
+pad    | Ab3+C4+F4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 | Ab3+C4+F4:4.@16 Ab3+D4+F4:4.@16 |
+pad    | G3+Bb3+Eb4:2.@16 | G3+Bb3+Eb4:2.@16 | Ab3+D4+F4:2.@16 | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 |
+pad    | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 | G3+Bb3+Eb4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 |
+pad    | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 | Ab3+D4+F4:4.@16 Ab3+C4+Eb4:4.@16 |
+pad    | G3+Bb3+Eb4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 | Eb3+Bb3:2.~@16 |
+pad_2  | Eb3+Bb3:2.@16 |
+pluck  | Eb4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+pluck  | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 | F4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 |
+pluck  | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 |
+pluck  | Eb4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+pluck  | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 |
+pluck  | Eb4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+pluck  | F4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+pluck  | F4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+pluck  | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 | F4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 |
+pluck  | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 |
+pluck  | Eb4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+pluck  | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 | F4:8@26 R:4 C5:8@22 Ab4:8@20 R:8 |
+pluck  | Eb4:8@26 R:4 D5:8@22 Ab4:8@20 R:8 | Eb4:8@26 R:4 Bb4:8@22 G4:8@20 R:8 |
+bell   | Eb6:2.@18 | R:2. | R:2. | R:2. | D6:2.@18 | R:2. | R:2. | R:2. | D6:2.@18 | R:2. | R:2. |
+bell   | R:2. | C6:2.@18 | R:2. | R:2. | R:2. | Bb5:2.@18 | R:2. | R:2. | R:2. | Bb5:2.@18 | R:2. |
+bell   | D6:2.@18 | R:2. | R:2. | R:2. |
+bass   | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 | Eb2:4.@40 Bb2:4.@32 | Bb2:4.@40 F3:4.@32 |
+bass   | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+bass   | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+bass   | F2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 | F2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+bass   | Eb2:4.@40 Bb2:4.@32 | Bb2:4.@40 F3:4.@32 | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 |
+bass   | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 | Bb2:4.@40 Eb3:4.@32 | Bb2:4.@40 Eb3:4.@32 |
+bass   | Eb2:4.@40 F3:4.@32 | Eb2:4.@40 Bb2:4.@32 |
+
+# Outro: Ab Bb7 | Eb | Eb. The pipe plays a last turn and the drone runs out of breath.
+section outro
+lead   | C5:4.@60 Bb4:8@60 Ab4:8@60 F4:8@60 | G4:4.@60 Eb4:4.@60 | R:2. |
+pad    | Ab3+C4+Eb4:4.@16 Ab3+D4+F4:4.@16 | G3+Bb3+Eb4:2.@16 | R:2. |
+pad_2  | Eb3+Bb3:2.~@18 | Eb3+Bb3:2.@18 | R:2. |
+pluck  | Eb4:8@22 R:4 D5:8@18 R:4 | Eb4:8@22 R:4 Bb4:8@18 R:4 | R:2. |
+bell   | R:2. | R:2. | Eb6:4.@22 R:4. |
+bass   | Ab2:2.@34 | Eb2:2.@34 | R:2. |

@@ -41,6 +41,70 @@ file = "music/electro_2.mid"
 sha512 = "5d561a2884bc5367fa3cc82440d04ab97fb78386175557140320223c4a9c9fcd0c73d15b208bcb368406a0368b84670d5724af493cf83352bbb41ab596559202"
 
 [[sound]]
+id = "holiday_1"
+kind = "music"
+title = "Wśród nocnej ciszy"
+tags = ["in-game", "holiday"]
+file = "music/holiday_1.mid"
+sha512 = "2937be3278cfb68fad6888887fc10eb148aef249d4cb5bc37521bf89286740d19a51732236f6c3b19b8c700eacfe9e902ae063a0f3bcd34482fe31fb44e21ac0"
+
+[[sound]]
+id = "holiday_2"
+kind = "music"
+title = "O Tannenbaum"
+tags = ["in-game", "holiday"]
+file = "music/holiday_2.mid"
+sha512 = "35246cf3d8efd07d972b62b3dc4371f2916dff7c8b1d3268d0e6e4fc89b2cbbf0f1e44ac208abc8e6a6829ddb1be3d5aae9060f30b06da77bc6160fd4a8d85b5"
+
+[[sound]]
+id = "holiday_3"
+kind = "music"
+title = "Stille Nacht"
+tags = ["in-game", "holiday"]
+file = "music/holiday_3.mid"
+sha512 = "d7a1b3662d2a01849f465c529b4e48e7e2283f714199957630c4972502bd18452e5bbce03bb069dacec9a23100b1cf8e5933b340d95dc7bb68a096348ccff0e6"
+
+[[sound]]
+id = "holiday_4"
+kind = "music"
+title = "Cantique de Noël"
+tags = ["in-game", "holiday"]
+file = "music/holiday_4.mid"
+sha512 = "2b2b6091768653ae75c756f3c6938ec13442dbac114ba1e7a992c4797849d68026b22369bc2d38e1483b4d9041a7dbd2f781e840377beaf937e67fb87a3d57f0"
+
+[[sound]]
+id = "holiday_5"
+kind = "music"
+title = "Jingle Bells"
+tags = ["in-game", "holiday"]
+file = "music/holiday_5.mid"
+sha512 = "30fbc53a870d7255060bbf86f4534d2df7be454ccac7b6250347d7d1c80cb2fd34f8a8f532779acc69869914f3eed071d61cb6dffd00336955639b30c25c04d3"
+
+[[sound]]
+id = "holiday_6"
+kind = "music"
+title = "Up on the Housetop"
+tags = ["in-game", "holiday"]
+file = "music/holiday_6.mid"
+sha512 = "4a842f394dbe2b6eabb1e51cef604fb65a794e9d8b0c613d911bdb01ff0146d9a42a8f7b8aced76a1a40c220ffcb55497719df1fff4928c10c13d1416a1ddf1b"
+
+[[sound]]
+id = "holiday_7"
+kind = "music"
+title = "Tu scendi dalle stelle"
+tags = ["in-game", "holiday"]
+file = "music/holiday_7.mid"
+sha512 = "5641a648234a82433f0398ec9c41188950f93e5f1e90769283be5d15c4835daba278a84d6d9e8c66d3f0b2980a6f05bffa38ddcc5335d6235ec5fae7e4551bbc"
+
+[[sound]]
+id = "holiday_8"
+kind = "music"
+title = "Los peces en el río"
+tags = ["in-game", "holiday"]
+file = "music/holiday_8.mid"
+sha512 = "12c8e2f3ea26c86169f01cdb3d8cc9c9efcf88e188339ea40a7acb8de52bbcc71679674a5f453fbfff07c0745b99161b35e1de03438f105a71e72d8e7a3eb592"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"

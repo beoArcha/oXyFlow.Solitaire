@@ -180,9 +180,11 @@ The tag rules are the checker rules in [mst.md](mst.md#tags).
 **Settings the person needs**
 - Sound (the master) and Timbre (Soft, Retro). Timbre is the sound style; code and files still say `style`.
 - One row each, with a switch and a level, for music (`music`), game effects (`board`), win effects (`win`) and menu effects (`interface`).
-- Under Music: where it plays (game only, or game and main menu), four genres, and "Fades on a win", on by default (owner, 2026-12-02).
+- Under Music: where it plays (game only, or game and main menu), five genres, and "Fades on a win", on by default (owner, 2026-12-02). The fifth genre, Winter holidays (`holiday`), is a
+  set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
+  a player turns it on like any other genre (owner, 2026-12-19).
 - Win celebration: Random, Drum roll or Trumpets.
-- That is 13 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
+- That is 14 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
 
 ## Roles and how both styles define them
 

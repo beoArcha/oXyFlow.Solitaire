@@ -15,6 +15,9 @@ const MIN_ENSEMBLE_ROLES: usize = 4;
 const MUSIC_ORDER: [&str; 7] = [
     "intro", "chorus", "verse", "chorus", "verse", "chorus", "outro",
 ];
+/// A carol follows its own song: the tune (`chorus`), a variation (`verse`), the tune again.
+const HOLIDAY_ORDER: [&str; 5] = ["intro", "chorus", "verse", "chorus", "outro"];
+const HOLIDAY_TAG: &str = "holiday";
 const WIN_ORDER: [&str; 4] = ["intro", "main_1", "main_2", "outro"];
 
 pub(crate) fn check_kind_rules(sheet: &Sheet, problems: &mut Vec<Problem>) {
@@ -45,7 +48,12 @@ fn check_music_rules(
     bar_ticks: u32,
     problems: &mut Vec<Problem>,
 ) {
-    check_order(sheet, &MUSIC_ORDER, music_slot_matches, problems);
+    let order: &[&str] = if sheet.tags.iter().any(|tag| tag == HOLIDAY_TAG) {
+        &HOLIDAY_ORDER
+    } else {
+        &MUSIC_ORDER
+    };
+    check_order(sheet, order, music_slot_matches, problems);
 
     for section in &sheet.sections {
         if matches_with_optional_suffix(&section.name, "chorus")

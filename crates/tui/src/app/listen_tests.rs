@@ -191,11 +191,11 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
         celebrations: CelebrationChoice::Trumpets.to_families(),
         ..music_on()
     };
-    let expected: [(Field, SoundSample); 8] = [
+    let expected: [(Field, SoundSample); 9] = [
         (Field::Sound(SoundField::Style), SoundSample::Overall),
         (
             Field::Sound(SoundField::MUSIC),
-            SoundSample::Music(MusicGenres::ALL),
+            SoundSample::Music(MusicGenres::DEFAULT),
         ),
         (
             Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
@@ -214,9 +214,13 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
             SoundSample::Genre(MusicGenre::Calm),
         ),
         (
+            Field::Sound(SoundField::Genre(MusicGenre::Holiday)),
+            SoundSample::Genre(MusicGenre::Holiday),
+        ),
+        (
             Field::Sound(SoundField::FadesOnWin),
             SoundSample::FadeOnWin {
-                genres: MusicGenres::ALL,
+                genres: MusicGenres::DEFAULT,
                 families: settings.celebrations,
             },
         ),
