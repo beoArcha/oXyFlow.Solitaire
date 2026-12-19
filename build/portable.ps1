@@ -52,7 +52,7 @@ if (-not $SkipBuild) {
 }
 
 if (-not (Test-RequiredTool -Name 'cargo' -InstallHint 'Run build/install.ps1 --list (or winget install Rustlang.Rustup)')) { $missing += 'cargo' }
-if (-not (Test-RequiredTool -Name 'cargo-about' -InstallHint 'cargo install cargo-about --version 0.9.3 --locked')) { $missing += 'cargo-about' }
+if (-not (Test-RequiredTool -Name 'cargo-about' -InstallHint 'cargo install cargo-about --version 0.9.3 --locked --features cli')) { $missing += 'cargo-about' }
 if ($WithSbom -and -not (Test-RequiredTool -Name 'cargo-cyclonedx' -InstallHint 'cargo install cargo-cyclonedx --version 0.5.10 --locked')) { $missing += 'cargo-cyclonedx' }
 
 if (-not $SkipBuild -and ($null -ne (Get-Command 'rustup' -ErrorAction SilentlyContinue))) {

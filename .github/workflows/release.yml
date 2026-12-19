@@ -384,7 +384,7 @@ jobs:
             ver="$(awk -F'"' '/channel/ {print $2}' rust-toolchain.toml)"
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain "$ver" --profile minimal
             export PATH="$HOME/.cargo/bin:$PATH"
-            cargo install cargo-about --version 0.9.3 --locked
+            cargo install cargo-about --version 0.9.3 --locked --features cli
             sh build/portable.sh --target x86_64-unknown-freebsd --tag "$TAG" --no-default-features --out-dir dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

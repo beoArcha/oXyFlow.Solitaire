@@ -133,12 +133,27 @@ function Get-ExpectedRustVersion {
     return $DefaultRustVersion
 }
 
+function Invoke-QuietNative {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [Parameter(Mandatory = $true)][string[]]$Arguments
+    )
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = @(& $FilePath @Arguments 2>$null)
+        return $output
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+}
+
 function Resolve-TargetTriple {
     if (-not [string]::IsNullOrEmpty($script:Target)) {
         return
     }
     if ($null -ne (Get-Command rustc.exe -ErrorAction SilentlyContinue)) {
-        $info = @(& rustc.exe -vV 2>$null)
+        $info = Invoke-QuietNative -FilePath 'rustc.exe' -Arguments @('-vV')
         foreach ($line in $info) {
             if ($line -match '^host:\s*(\S+)') {
                 $script:Target = $Matches[1]
@@ -176,7 +191,7 @@ function Test-MsvcLink {
     if (-not [string]::IsNullOrEmpty($pf86)) {
         $vswhere = Join-Path $pf86 'Microsoft Visual Studio\Installer\vswhere.exe'
         if (Test-Path -LiteralPath $vswhere) {
-            $installPath = & $vswhere -latest -products * -requires $component -property installationPath 2>$null
+            $installPath = (Invoke-QuietNative -FilePath $vswhere -Arguments @('-latest', '-products', '*', '-requires', $component, '-property', 'installationPath') | Select-Object -First 1)
             if (-not [string]::IsNullOrEmpty($installPath)) {
                 $vcTools = Join-Path $installPath 'VC\Tools\MSVC'
                 if (Test-Path -LiteralPath $vcTools) {
@@ -204,7 +219,7 @@ function Test-RustToolchain {
         return
     }
 
-    $versionLine = (& rustc.exe --version 2>$null | Select-Object -First 1)
+    $versionLine = (Invoke-QuietNative -FilePath 'rustc.exe' -Arguments @('--version') | Select-Object -First 1)
     if ($versionLine -match '^rustc\s+(\S+)') {
         $script:ActualRustVersion = $Matches[1]
     }
@@ -214,7 +229,7 @@ function Test-RustToolchain {
     }
 
     if (-not $script:UnsupportedCrossTarget -and -not [string]::IsNullOrEmpty($script:Target)) {
-        $installedTargets = @(& rustup.exe target list --installed 2>$null | ForEach-Object { $_.Trim() })
+        $installedTargets = @(Invoke-QuietNative -FilePath 'rustup.exe' -Arguments @('target', 'list', '--installed') | ForEach-Object { $_.Trim() })
         if ($installedTargets -notcontains $script:Target) {
             $script:MissingTarget = $true
             $script:MissingCount++

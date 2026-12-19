@@ -95,7 +95,7 @@ oXySol ships official releases for five platforms (seven Rust target triples, be
 - **`Missing dependency: ALSA development headers` / `pkg-config` (Linux):** install `pkg-config libasound2-dev` (Debian/Ubuntu), `pkgconf-pkg-config alsa-lib-devel` (Fedora), `pkgconf alsa-lib` (Arch), or `pkg-config alsa-devel` (openSUSE). If you do not need sound, pass `--no-audio` (and `--no-default-features` to `portable.sh`).
 - **`Missing required tool: musl-gcc` (Linux musl):** install `musl-tools` (Debian/Ubuntu), `musl-gcc` (Fedora/openSUSE), or `musl` (Arch).
 - **`Missing dependency: MSVC Build Tools` (Windows):** install Visual Studio Build Tools with the "Desktop development with C++" workload (`Microsoft.VisualStudio.Component.VC.Tools.x86.x64` for x86-64 and 32-bit x86, or `Microsoft.VisualStudio.Component.VC.Tools.ARM64` for ARM64).
-- **`Missing required tool: cargo-about` (or `cargo-cyclonedx`):** run `cargo install cargo-about --version 0.9.3 --locked` (and `cargo install cargo-cyclonedx --version 0.5.10 --locked` when using `--with-sbom`).
+- **`Missing required tool: cargo-about` (or `cargo-cyclonedx`):** run `cargo install cargo-about --version 0.9.3 --locked --features cli` (and `cargo install cargo-cyclonedx --version 0.5.10 --locked` when using `--with-sbom`).
 - **`Target ... requires macOS / FreeBSD / Linux / Windows`:** each script only compiles targets for its own operating system. Run `portable.sh` on Linux/macOS/FreeBSD, or `portable.ps1` on Windows.
 
 ## Building portable archives

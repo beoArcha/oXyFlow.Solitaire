@@ -110,7 +110,7 @@ if [ "$skip_build" -eq 0 ]; then
 fi
 
 require_tool cargo "Run build/install.sh --list (or install via https://rustup.rs)"
-require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked"
+require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked --features cli"
 if [ "$with_sbom" -eq 1 ]; then
     require_tool cargo-cyclonedx "cargo install cargo-cyclonedx --version 0.5.10 --locked"
 fi
