@@ -5,11 +5,14 @@ use oxysol_core::{PileRef, PileSnapshot, Rank, StockKind, Variant};
 use ratatui::layout::Rect;
 
 use super::fan::{fan_for, fits_cleanly};
-use super::scale::{FanScale, InterfaceSize, Scale};
+use super::scale::{FanScale, InterfaceSize, MIN_WASTE_STEP, Scale};
 use super::size::{CardSize, FAN_BUDGET, cap_limit, spacing_with};
 use super::{BoardGeometry, PileGeometry};
 
+/// Cards shown side by side in a fanned waste pile (such as draw-three Klondike).
 const FAN_CARDS: u16 = 3;
+/// Visible columns of a covered waste card: left border plus a one-character rank and suit.
+const SINGLE_RANK_COVERED_COLUMNS: u16 = 3;
 
 #[derive(Debug, Clone, Copy, Default)]
 struct Counts {
@@ -40,7 +43,11 @@ impl Counts {
 /// Columns of a covered waste card that stay visible: its left border and its corner label, `10♥`
 /// or `Q♥`, so a fanned card is as wide as its label plus one.
 fn covered_width(rank: Rank) -> u16 {
-    if rank == Rank::Ten { 4 } else { 3 }
+    if rank == Rank::Ten {
+        MIN_WASTE_STEP
+    } else {
+        SINGLE_RANK_COVERED_COLUMNS
+    }
 }
 
 fn waste_columns(size: CardSize, step: u16, gap: u16, fanned: bool) -> u16 {

@@ -1,5 +1,5 @@
-//! Layout linter (decision T-44): evaluates a rendered frame's trace, UI snapshot, buffer and
-//! previous snapshot against six layout and focus rules.
+//! Layout linter: evaluates a rendered frame's trace, UI snapshot, buffer and previous snapshot
+//! against six layout and focus rules.
 
 mod bounds;
 #[cfg(test)]
@@ -93,9 +93,9 @@ pub fn check(input: &LintInput<'_>) -> Vec<LayoutWarning> {
 }
 
 impl Headless {
-    /// Records `frames` synthetic frames whose footer is drawn hovered with no active pointer, for
-    /// the warning-plumbing tests of the dev bridge. Even frames share one tag and odd frames
-    /// another, so a multi-frame command has both a repeated and a distinct finding.
+    /// Records `frames` (at least one) synthetic frames whose footer is drawn hovered with no
+    /// active pointer, for the warning-plumbing tests of the dev bridge. Even frames share one tag
+    /// and odd frames another, so a multi-frame command has both a repeated and a distinct finding.
     pub fn record_synthetic_hover_frames(&mut self, frames: u16) -> Vec<LayoutWarning> {
         let mut warnings = Vec::new();
         for index in 0..frames.max(1) {

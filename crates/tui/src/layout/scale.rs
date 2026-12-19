@@ -100,10 +100,17 @@ pub struct FanScale {
     pub tall_row_gap: u16,
 }
 
+/// Card height from which [`FanScale::tall_row_gap`] replaces [`FanScale::small_row_gap`].
+const TALL_CARD_MIN_HEIGHT: u16 = 9;
+/// Smallest vertical step between face-up cards so the top border and rank row remain visible.
+const MIN_UP_STEP: u16 = 2;
+/// Smallest horizontal step between fanned waste cards so a covered `10` and suit remain visible.
+pub(super) const MIN_WASTE_STEP: u16 = 4;
+
 impl FanScale {
-    /// Empty rows between the top row and the tableau for cards of `card`.
+    /// Empty rows between the top row (or pyramid/peaks) and the rows below for cards of `card`.
     pub const fn row_gap(self, card: CardSize) -> u16 {
-        if card.height >= 9 {
+        if card.height >= TALL_CARD_MIN_HEIGHT {
             self.tall_row_gap
         } else {
             self.small_row_gap
@@ -112,19 +119,24 @@ impl FanScale {
 
     /// Natural face-up card step for `card` at this scale.
     pub const fn up_step(self, card: CardSize) -> u16 {
-        let half = card.height / 2;
-        let base = if half < 2 { 2 } else { half };
-        let max = if card.height > 2 { card.height - 1 } else { 2 };
-        shift_clamped(base, self.up_delta, 2, max)
+        let base = base_up_step(card.height);
+        let max = if card.height > MIN_UP_STEP {
+            card.height - 1
+        } else {
+            MIN_UP_STEP
+        };
+        shift_clamped(base, self.up_delta, MIN_UP_STEP, max)
     }
 
     /// Natural face-down card step for `card` at this scale.
     pub const fn down_step(self, card: CardSize) -> u16 {
-        let half_h = card.height / 2;
-        let base_up = if half_h < 2 { 2 } else { half_h };
-        let half = base_up / 2;
+        let half = base_up_step(card.height) / 2;
         let base = if half < 1 { 1 } else { half };
-        let max = if card.height > 2 { card.height - 2 } else { 1 };
+        let max = if card.height > MIN_UP_STEP {
+            card.height - 2
+        } else {
+            1
+        };
         shift_clamped(base, self.down_delta, 1, max)
     }
 
@@ -136,8 +148,12 @@ impl FanScale {
     /// Horizontal step between fanned waste cards for `card` at this scale.
     pub const fn waste_step(self, card: CardSize) -> u16 {
         let base = card.width.div_ceil(2);
-        let max = if card.width > 4 { card.width - 1 } else { 4 };
-        shift_clamped(base, self.waste_delta, 4, max)
+        let max = if card.width > MIN_WASTE_STEP {
+            card.width - 1
+        } else {
+            MIN_WASTE_STEP
+        };
+        shift_clamped(base, self.waste_delta, MIN_WASTE_STEP, max)
     }
 
     /// Wider face-up step used in low-vision mode when room permits.
@@ -164,6 +180,15 @@ impl FanScale {
         let max = card.width.saturating_sub(1);
         let next = self.waste_step(card) + 1;
         if next < max { next } else { max }
+    }
+}
+
+const fn base_up_step(height: u16) -> u16 {
+    let half = height / 2;
+    if half < MIN_UP_STEP {
+        MIN_UP_STEP
+    } else {
+        half
     }
 }
 

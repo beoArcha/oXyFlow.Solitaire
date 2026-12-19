@@ -1,4 +1,4 @@
-//! Playing a move by its snapshot code (P8-78), beside the ids of [`super::actions`].
+//! Playing a move by its snapshot code, beside the ids of [`super::actions`].
 
 use super::{Headless, draw_traced};
 use crate::app::PlayRefusal;

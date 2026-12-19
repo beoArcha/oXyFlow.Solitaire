@@ -1,4 +1,4 @@
-//! Reaching a menu entry or a settings tab by its id, along the keys a player presses (O-165).
+//! Reaching a menu entry or a settings tab by its id, along the keys a player presses.
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use thiserror::Error;

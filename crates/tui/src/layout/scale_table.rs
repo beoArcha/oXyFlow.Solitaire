@@ -1,4 +1,5 @@
-//! The four scale entries (`S`, `M`, `L`, `XL`). Separated from [`super::scale`] to keep files small.
+//! The four scale entries (`S`, `M`, `L`, `XL`). Separated from [`super::scale`] to keep files
+//! small.
 
 use super::scale::{
     ChromeScale, DialogScale, DockScale, FanScale, GapsScale, GuideWindowScale, HelpScale,

@@ -1,4 +1,4 @@
-//! Dev-only layout trace recorded during each draw pass (decision T-44).
+//! Dev-only layout trace recorded during each draw pass.
 //! Compiled out completely when the `dev` feature is disabled.
 
 use std::cell::RefCell;

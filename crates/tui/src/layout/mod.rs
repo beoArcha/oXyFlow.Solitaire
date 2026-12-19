@@ -1,9 +1,9 @@
 //! Board geometry: where every pile and every card sits on the terminal grid. One
 //! [`BoardGeometry`] feeds both drawing and mouse hit-testing, so what is drawn is what is clicked.
 //!
-//! Three layouts exist: columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf), the pyramid and
-//! the peaks. The card size is the largest of [`SIZES`] that fits the window; gaps and margins grow
-//! with it.
+//! Three layouts exist: columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf), the pyramid
+//! and the peaks. The card size is the largest of [`SIZES`] that fits the window (within any limit
+//! and the active scale cap); gaps and fan steps come from the active [`InterfaceSize`] scale.
 
 mod chrome;
 #[cfg(test)]
