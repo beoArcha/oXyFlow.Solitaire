@@ -488,6 +488,18 @@ fn package_names_strip_v_and_map_linux_arches() {
         package_file_name(PackageFormat::Exe, "aarch64-pc-windows-msvc", "0.8.20").ok(),
         Some("oxysol-v0.8.20-windows-arm64-setup.exe".to_owned())
     );
+    assert_eq!(
+        package_file_name(PackageFormat::Pkg, "aarch64-apple-darwin", "v0.8.25").ok(),
+        Some("oxysol-v0.8.25-macos-arm64.pkg".to_owned())
+    );
+    assert_eq!(
+        package_file_name(PackageFormat::Pkg, "aarch64-apple-darwin", "0.8.25").ok(),
+        Some("oxysol-v0.8.25-macos-arm64.pkg".to_owned())
+    );
+    assert!(matches!(
+        package_file_name(PackageFormat::Pkg, "x86_64-apple-darwin", "v0.8.25"),
+        Err(ReleaseError::InvalidTarget { .. })
+    ));
     assert!(matches!(
         package_file_name(PackageFormat::Exe, "x86_64-unknown-linux-gnu", "v0.8.20"),
         Err(ReleaseError::InvalidTarget { .. })
