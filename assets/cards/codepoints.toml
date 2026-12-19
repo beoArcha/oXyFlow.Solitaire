@@ -32,6 +32,11 @@
 "backs/ornament/mosaic-tr" = "E6DF"
 "backs/ornament/mosaic-bl" = "E6E0"
 "backs/ornament/mosaic-br" = "E6E1"
+"backs/snowman/tile" = "E6E2"
+"backs/snowman/mosaic-tl" = "E6E3"
+"backs/snowman/mosaic-tr" = "E6E4"
+"backs/snowman/mosaic-bl" = "E6E5"
+"backs/snowman/mosaic-br" = "E6E6"
 
 [[reserved]]
 first = "E6C8"
@@ -44,6 +49,6 @@ last = "E6D7"
 use = "more court emblems (5)"
 
 [[reserved]]
-first = "E6E2"
+first = "E6E7"
 last = "E6FF"
-use = "spare: further back styles and decorations (30)"
+use = "spare: further back styles and decorations (25)"
