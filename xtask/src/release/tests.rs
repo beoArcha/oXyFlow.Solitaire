@@ -480,6 +480,18 @@ fn package_names_strip_v_and_map_linux_arches() {
         package_file_name(PackageFormat::Rpm, "aarch64-unknown-linux-gnu", "0.8.12").ok(),
         Some("oxysol-0.8.12-1.aarch64.rpm".to_owned())
     );
+    assert_eq!(
+        package_file_name(PackageFormat::Exe, "x86_64-pc-windows-msvc", "v0.8.20").ok(),
+        Some("oxysol-v0.8.20-windows-x64-setup.exe".to_owned())
+    );
+    assert_eq!(
+        package_file_name(PackageFormat::Exe, "aarch64-pc-windows-msvc", "0.8.20").ok(),
+        Some("oxysol-v0.8.20-windows-arm64-setup.exe".to_owned())
+    );
+    assert!(matches!(
+        package_file_name(PackageFormat::Exe, "x86_64-unknown-linux-gnu", "v0.8.20"),
+        Err(ReleaseError::InvalidTarget { .. })
+    ));
     assert!(matches!(
         package_file_name(PackageFormat::Deb, "x86_64-unknown-linux-musl", "v0.8.12"),
         Err(ReleaseError::InvalidTarget { .. })
