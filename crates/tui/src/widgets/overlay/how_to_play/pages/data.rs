@@ -7,6 +7,8 @@ use super::controls::{
     WASTE_QUICK_MOVE, WINNABLE,
 };
 
+const MOUSE_NOTE: &str = "rules.control.mouse";
+
 pub(crate) const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
     layout: &[
@@ -33,7 +35,7 @@ pub(crate) const KLONDIKE: Page = Page {
         HINT,
         WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.klondike.tips_1",
         "rules.klondike.tips_2",
@@ -59,7 +61,7 @@ pub(crate) const SPIDER: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, DEAL, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.spider.tips_1",
         "rules.spider.tips_2",
@@ -87,7 +89,7 @@ pub(crate) const FREECELL: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.freecell.tips_1",
         "rules.freecell.tips_2",
@@ -121,7 +123,7 @@ pub(crate) const PYRAMID: Page = Page {
         HINT,
         WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.pyramid.tips_1",
         "rules.pyramid.tips_2",
@@ -149,7 +151,7 @@ pub(crate) const YUKON: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.yukon.tips_1",
         "rules.yukon.tips_2",
@@ -205,7 +207,7 @@ pub(crate) const GOLF: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.golf.tips_1",
         "rules.golf.tips_2",
@@ -225,7 +227,7 @@ pub(crate) const TRIPEAKS: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, STOCK, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: "rules.control.mouse",
+    controls_note: MOUSE_NOTE,
     tips: &[
         "rules.tripeaks.tips_1",
         "rules.tripeaks.tips_2",

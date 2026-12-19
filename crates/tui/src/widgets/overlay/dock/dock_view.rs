@@ -34,7 +34,7 @@ const TITLE_BORDER_CELLS: u16 = 4;
 mod text;
 
 pub use self::text::body;
-pub(in crate::widgets::overlay::dock) use self::text::push;
+pub(in crate::widgets::overlay::dock) use self::text::{DETAIL_INDENT, push};
 
 fn line_of(row: &Row, ctx: &ViewCtx<'_>) -> Line<'static> {
     let plain = ctx.theme.surface();

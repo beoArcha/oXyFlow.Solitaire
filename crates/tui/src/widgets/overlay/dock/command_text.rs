@@ -1,10 +1,12 @@
+//! Parses the command-line help text into wrapped display rows for the docked window, keeping
+//! option descriptions beside their flags when they fit.
+
 use super::super::command_line;
 use super::super::how_to_play::content::{Kind, Row};
-use super::dock_view::push;
+use super::dock_view::{DETAIL_INDENT, push};
 use crate::widgets::text::wrap;
 
 const BASE_INDENT: usize = 2;
-const DETAIL_INDENT: &str = "  ";
 const FALLBACK_INDENT: &str = "    ";
 const COLUMN_GAP: &str = "  ";
 const MIN_DESC_WIDTH: usize = 12;

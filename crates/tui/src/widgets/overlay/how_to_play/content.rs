@@ -3,6 +3,7 @@
 
 use oxysol_core::{GameFamily, GameOptions};
 
+use super::super::help;
 use super::pages::{Control, resolve_key};
 use crate::action::{Action, BoardCommand, Nav};
 use crate::i18n::{t, tf};
@@ -12,7 +13,8 @@ use crate::screens::game_ui::family_ui;
 use crate::settings::WasteKey;
 pub use crate::widgets::text::wrap;
 
-/// Rows of text visible at once at 100 by 30, the smallest window: the first value before any event.
+/// Rows of text visible at once at 100 by 30 (the smallest window): the first value before any
+/// event.
 pub const VIEW_ROWS: usize = 20;
 /// Columns of text per row at the default interface scale (`M`).
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().how_to_play.text_width;
@@ -20,7 +22,6 @@ pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().how_to_play.text_width;
 const BULLET: &str = "- ";
 const KEY_GAP: usize = 2;
 const GROUP_SEPARATOR: &str = "/";
-const ALTERNATIVE_SEPARATOR: &str = " / ";
 
 /// How a row is styled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,7 +63,7 @@ pub fn keys_of(actions: &[Action]) -> String {
                     .iter()
                     .map(|spec| spec.display())
                     .collect::<Vec<_>>()
-                    .join(ALTERNATIVE_SEPARATOR)
+                    .join(help::KEY_SEPARATOR)
             })
             .unwrap_or_default(),
         many => many

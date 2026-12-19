@@ -1,11 +1,13 @@
 //! The docked help window: a column at one side of the screen, full height, beside the board.
-//! It is as wide as the room beyond the board's minimum width (between 30 and 60 columns) and
-//! exists only when that room is at least 30 columns. Its state, its placement and its keys and
-//! mouse live here; [`dock_view`] draws it and builds its text.
+//! It is as wide as the room beyond the board's minimum width, clamped to the active scale's
+//! `min_width` and `max_width` (30 and 60 columns at the default scale), and exists only when
+//! that room reaches `min_width`. Its state, its placement and its keys and mouse live here;
+//! [`dock_view`] draws it and builds its text.
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Rect};
 
+use super::dialog;
 use super::help;
 use super::nav::HelpWindow;
 use super::tabs::HelpTab;
@@ -30,7 +32,13 @@ use crate::settings::DockSide;
 pub const MIN_WIDTH: u16 = InterfaceSize::M.scale().dock.min_width;
 /// Widest docked window at the default scale; wider screens leave the rest to the board.
 pub const MAX_WIDTH: u16 = InterfaceSize::M.scale().dock.max_width;
-const WHEEL_LINES: i32 = 3;
+/// Rows a docked window border takes: one on the top and one on the bottom.
+const BORDER_ROWS: u16 = 2;
+/// Columns reserved beside the wrapped text: the left margin and the scroll bar column.
+const TEXT_SIDE_COLUMNS: u16 = 2;
+/// Columns the arrows and spaces add around a row's centred label.
+const ROW_ARROW_COLUMNS: u16 = 4;
+/// Columns at each end of a centred row's label that register an arrow click.
 const ARROW_HIT: u16 = 2;
 
 /// Where the keys go while the help window is open: `focused` is true when the docked window has
@@ -93,8 +101,8 @@ pub fn parts(rect: Rect) -> Parts {
     let inner = Rect::new(
         rect.x.saturating_add(1),
         rect.y.saturating_add(1),
-        rect.width.saturating_sub(2),
-        rect.height.saturating_sub(2),
+        rect.width.saturating_sub(dialog::BORDER_COLUMNS),
+        rect.height.saturating_sub(BORDER_ROWS),
     );
     let [top, games, text, footer] = Layout::vertical([
         Constraint::Length(1),
@@ -114,7 +122,7 @@ pub fn parts(rect: Rect) -> Parts {
 /// Columns the docked text wraps to: the window inside its border, less the margin and the scroll
 /// bar column.
 pub fn text_width(rect: Rect) -> u16 {
-    parts(rect).text.width.saturating_sub(2)
+    parts(rect).text.width.saturating_sub(TEXT_SIDE_COLUMNS)
 }
 
 /// The label of the placement button in the title bar, for example `Dock: right [d]`, with the key
@@ -130,7 +138,7 @@ pub fn button_label(side: DockSide) -> String {
 /// The rectangle of the placement button on the top border of a box at `frame`, just inside the
 /// right corner.
 pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
-    let width = u16::try_from(button_label(side).chars().count()).unwrap_or(u16::MAX);
+    let width = dialog::columns_of(&button_label(side));
     let corner = frame.right().saturating_sub(1);
     let x = corner.saturating_sub(width).max(frame.x);
     Rect::new(x, frame.y, width.min(corner.saturating_sub(x)), 1)
@@ -152,9 +160,7 @@ pub fn close_label() -> String {
 /// The rectangle of the Close button on the footer row of a docked window at `rect`, at its right.
 pub fn close_rect(rect: Rect) -> Rect {
     let footer = parts(rect).footer;
-    let width = u16::try_from(close_label().chars().count())
-        .unwrap_or(u16::MAX)
-        .min(footer.width);
+    let width = dialog::columns_of(&close_label()).min(footer.width);
     Rect::new(footer.right().saturating_sub(width), footer.y, width, 1)
 }
 
@@ -175,19 +181,12 @@ fn capture_anchor(help: &mut HelpWindow, rect: Rect) {
     }
 }
 
-fn switch_to(help: &mut HelpWindow, tab: HelpTab) {
-    if help.tab != tab {
-        help.tab = tab;
-    }
-}
-
 fn switch_tab(help: &mut HelpWindow, forward: bool) {
-    let tab = if forward {
+    help.tab = if forward {
         help.tab.next()
     } else {
         help.tab.previous()
     };
-    switch_to(help, tab);
 }
 
 /// Left or Right: the next or previous sub-tab on tabs with sub-tabs, the next or previous tab
@@ -209,7 +208,7 @@ pub fn handle_key(
     key: &KeyEvent,
     action: Option<Nav>,
 ) -> Option<Effect> {
-    let page = i32::from(parts(rect).text.height.max(2)) - 1;
+    let page = i32::from(parts(rect).text.height.saturating_sub(1).max(1));
     if let Some(scrolling) = super::scroll::key(action, page) {
         let max = max_scroll(help, rect);
         help.set_scroll(super::scroll::target(help.scroll(), max, scrolling));
@@ -226,7 +225,7 @@ pub fn handle_key(
             Nav::Select | Nav::Back => return Some(Effect::None),
             other @ (Nav::Help | Nav::Rules) => {
                 if let Some(tab) = HelpTab::from_nav(other) {
-                    switch_to(help, tab);
+                    help.tab = tab;
                 }
             }
             Nav::Up
@@ -247,9 +246,7 @@ pub fn handle_key(
 /// The first column and the end column (exclusive) of a row's `◄ name ►` text, centred in `row`.
 /// Drawing places the text here and the arrows hit-test against it, so both agree on every width.
 pub fn span(row: Rect, name: &str) -> (u16, u16) {
-    let total = u16::try_from(name.chars().count())
-        .unwrap_or(u16::MAX)
-        .saturating_add(4);
+    let total = dialog::columns_of(name).saturating_add(ROW_ARROW_COLUMNS);
     let start = row.x.saturating_add(row.width.saturating_sub(total) / 2);
     (start, start.saturating_add(total))
 }
@@ -278,7 +275,7 @@ pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Op
     if !mouse::contains(rect, cell) {
         return None;
     }
-    if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
+    if let Some(scrolling) = super::scroll::wheel(event, help::WHEEL_LINES) {
         let max = max_scroll(help, rect);
         help.set_scroll(super::scroll::target(help.scroll(), max, scrolling));
         capture_anchor(help, rect);

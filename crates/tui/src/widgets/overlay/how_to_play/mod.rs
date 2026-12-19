@@ -27,6 +27,7 @@ pub use self::state::{HowToPlay, RulesContext};
 pub use self::view::geometry;
 pub use self::view::{draw, geometry_for, text_rows_for};
 use super::dialog;
+use super::help;
 use crate::action::Nav;
 use crate::layout::InterfaceSize;
 use crate::mouse;
@@ -34,7 +35,6 @@ use crate::screens::Effect;
 use crate::widgets::scrollbar;
 
 const PAGE_LINES: i32 = 19;
-const WHEEL_LINES: i32 = 3;
 
 /// Handles a key while the window is open at the default scale.
 #[cfg(test)]
@@ -98,7 +98,7 @@ pub fn handle_mouse_for(
     let parts = view::parts(geometry.body);
     let text_width = scale.how_to_play.text_width;
     state.set_layout(parts.text.height, text_width);
-    if let Some(scrolling) = super::scroll::wheel(event, WHEEL_LINES) {
+    if let Some(scrolling) = super::scroll::wheel(event, help::WHEEL_LINES) {
         state.scroll = super::scroll::target(state.scroll, state.max_scroll(), scrolling);
         state.capture_anchor();
     }

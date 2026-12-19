@@ -1,7 +1,7 @@
 //! The text of the three tabs of the docked window as display rows: the keys in two columns when
 //! they fit (wrapping long combinations), the rules and the command line wrapped to the width.
 
-use oxysol_core::GameOptions;
+use oxysol_core::{GameFamily, GameOptions};
 
 use super::super::command_text;
 use crate::app::Screen;
@@ -11,9 +11,9 @@ use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};
 use crate::widgets::overlay::nav::HelpWindow;
 use crate::widgets::overlay::tabs::HelpTab;
 use crate::widgets::text::wrap;
-use oxysol_core::GameFamily;
 
-const DETAIL_INDENT: &str = "  ";
+/// Indentation for wrapped detail and continuation lines in docked views.
+pub(in crate::widgets::overlay::dock) const DETAIL_INDENT: &str = "  ";
 const KEY_COLUMN: usize = 12;
 const KEY_GAP: usize = 2;
 
