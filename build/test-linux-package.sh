@@ -80,14 +80,29 @@ if printf '%s\n' "$ldd_out" | grep -F 'not found'; then
 fi
 printf '%s\n' "$ldd_out" | grep -F 'libasound.so.2'
 
-printf '==> Checking installed files\n'
+printf '==> Checking package file list and installed files\n'
+if [ "$kind" = "deb" ]; then
+    deb_contents=$(dpkg-deb -c "$abs_pkg")
+    for path in \
+        ./usr/bin/oxysol \
+        ./usr/share/applications/oxysol.desktop \
+        ./usr/share/icons/hicolor/scalable/apps/oxysol.svg \
+        ./usr/share/doc/oxysol/LICENSE \
+        ./usr/share/doc/oxysol/README.md \
+        ./usr/share/doc/oxysol/THIRD-PARTY-LICENSES.md \
+        ./usr/share/fonts/truetype/oxysol/oXySolMono-Regular.ttf \
+        ./usr/share/fonts/truetype/oxysol/OFL.txt \
+        ./usr/share/fonts/truetype/oxysol/NOTICE.md; do
+        if ! printf '%s\n' "$deb_contents" | grep -Fq "$path"; then
+            printf 'Missing file in deb archive: %s\n' "$path" >&2
+            exit 1
+        fi
+    done
+fi
 for path in \
     /usr/bin/oxysol \
     /usr/share/applications/oxysol.desktop \
     /usr/share/icons/hicolor/scalable/apps/oxysol.svg \
-    /usr/share/doc/oxysol/LICENSE \
-    /usr/share/doc/oxysol/README.md \
-    /usr/share/doc/oxysol/THIRD-PARTY-LICENSES.md \
     /usr/share/fonts/truetype/oxysol/oXySolMono-Regular.ttf \
     /usr/share/fonts/truetype/oxysol/OFL.txt \
     /usr/share/fonts/truetype/oxysol/NOTICE.md; do
@@ -96,6 +111,22 @@ for path in \
         exit 1
     fi
 done
+check_docs=1
+if [ "$kind" = "deb" ] && grep -qs 'path-exclude=/usr/share/doc/\*' /etc/dpkg/dpkg.cfg.d/*; then
+    printf '%s\n' 'Note: dpkg excludes /usr/share/doc/* in this container image; doc files were verified in dpkg-deb -c'
+    check_docs=0
+fi
+if [ "$check_docs" -eq 1 ]; then
+    for path in \
+        /usr/share/doc/oxysol/LICENSE \
+        /usr/share/doc/oxysol/README.md \
+        /usr/share/doc/oxysol/THIRD-PARTY-LICENSES.md; do
+        if [ ! -f "$path" ]; then
+            printf 'Missing installed file: %s\n' "$path" >&2
+            exit 1
+        fi
+    done
+fi
 
 printf '==> Ensuring python3 for PTY no-sound-device check\n'
 if ! command -v python3 >/dev/null 2>&1; then
@@ -144,11 +175,17 @@ def read_for(fd: int, duration: float, chunks: list[bytes]) -> None:
             break
         chunks.append(data)
 
-def dump_screen(chunks: list[bytes]) -> None:
+def dump_screen(chunks: list[bytes], err_path: str) -> None:
     text = strip_ansi(b"".join(chunks))
     print("--- captured terminal output ---", file=sys.stderr)
     print(text[-4000:], file=sys.stderr)
     print("--- end captured terminal output ---", file=sys.stderr)
+    if os.path.exists(err_path):
+        with open(err_path, "r", encoding="utf-8", errors="replace") as fh:
+            err_text = fh.read()
+        print("--- stderr ---", file=sys.stderr)
+        print(err_text[:2000], file=sys.stderr)
+        print("--- end stderr ---", file=sys.stderr)
 
 env = os.environ.copy()
 for key in ("SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"):
@@ -158,18 +195,26 @@ env["LANG"] = "C.UTF-8"
 env["LC_ALL"] = "C.UTF-8"
 env["XDG_DATA_HOME"] = "/tmp/oxysol-pty-test-data"
 env["XDG_CONFIG_HOME"] = "/tmp/oxysol-pty-test-config"
+err_path = "/tmp/oxysol-pty-test.err"
 
 pid, master_fd = pty.fork()
 if pid == 0:
+    err_fd = os.open(err_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+    os.dup2(err_fd, 2)
+    os.close(err_fd)
     os.execve("/usr/bin/oxysol", ["/usr/bin/oxysol"], env)
 
 fcntl.ioctl(master_fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 100, 0, 0))
 chunks: list[bytes] = []
 try:
     read_for(master_fd, 1.5, chunks)
-    os.write(master_fd, b"jjjj\r")
-    read_for(master_fd, 0.8, chunks)
-    os.write(master_fd, b"]]]")
+    for key in (b"j", b"j", b"j", b"j", b"\r"):
+        os.write(master_fd, key)
+        read_for(master_fd, 0.25, chunks)
+    read_for(master_fd, 0.5, chunks)
+    for key in (b"]", b"]", b"]"):
+        os.write(master_fd, key)
+        read_for(master_fd, 0.25, chunks)
     found = False
     while time.monotonic() < DEADLINE:
         read_for(master_fd, 0.4, chunks)
@@ -194,12 +239,12 @@ try:
         status = 0
     if not found:
         print("FAIL: screen did not report missing sound device", file=sys.stderr)
-        dump_screen(chunks)
+        dump_screen(chunks, err_path)
         sys.exit(1)
     exit_code = os.waitstatus_to_exitcode(status)
     if exit_code != 0:
         print(f"FAIL: oxysol exited with code {exit_code}", file=sys.stderr)
-        dump_screen(chunks)
+        dump_screen(chunks, err_path)
         sys.exit(1)
     print("PASS: oxysol started without a sound device and reported it")
 finally:
