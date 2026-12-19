@@ -1,0 +1,29 @@
+# The Fireworks Eve theme: a midnight-blue table with gold, crimson and emerald sparks.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [6, 10, 24], ansi16 = "black" }
+surface = { rgb = [16, 24, 52], ansi16 = "black" }
+text = { rgb = [238, 242, 255], ansi16 = "white" }
+text_muted = { rgb = [172, 188, 222], ansi16 = "gray" }
+accent = { rgb = [250, 214, 120], ansi16 = "light_yellow" }
+border = { rgb = [96, 116, 158], ansi16 = "gray" }
+border_focus = { rgb = [255, 214, 102], ansi16 = "light_yellow" }
+focus_fg = { rgb = [10, 16, 34], ansi16 = "black" }
+focus_bg = { rgb = [255, 214, 102], ansi16 = "light_yellow" }
+error = { rgb = [255, 130, 145], ansi16 = "light_red" }
+success = { rgb = [112, 230, 170], ansi16 = "light_green" }
+table = { rgb = [20, 38, 82], ansi16 = "black" }
+table_text = { rgb = [234, 242, 255], ansi16 = "white" }
+slot = { rgb = [120, 176, 206], ansi16 = "light_cyan" }
+card_face = { rgb = [250, 248, 242], ansi16 = "white" }
+card_back = { rgb = [32, 128, 104], ansi16 = "dark_gray" }
+card_back_mark = { rgb = [246, 252, 248], ansi16 = "white" }
+card_red = { rgb = [190, 32, 48], ansi16 = "red" }
+card_black = { rgb = [20, 22, 34], ansi16 = "black" }
+target = { rgb = [255, 214, 102], ansi16 = "light_yellow" }
+selection = { rgb = [140, 225, 255], ansi16 = "light_cyan" }
+hint = { rgb = [255, 150, 170], ansi16 = "light_magenta" }
+aura_focus = { rgb = [255, 240, 176], ansi16 = "light_yellow" }
+aura_carry = { rgb = [188, 240, 255], ansi16 = "light_cyan" }

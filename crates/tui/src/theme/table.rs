@@ -123,7 +123,9 @@ pub fn felt_in(id: ThemeId, custom: Option<&Palette>, colour: TableColour) -> Fe
             | ThemeId::Monokai
             | ThemeId::Dracula
             | ThemeId::Nord
-            | ThemeId::Gruvbox,
+            | ThemeId::Gruvbox
+            | ThemeId::SnowyHolidays
+            | ThemeId::FireworksEve,
             _,
         ) => felt_for(id, colour),
     }
