@@ -17,6 +17,7 @@ use crate::input::primary_key;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::theme::{Theme, Token};
+use crate::widgets::text::columns_of;
 
 /// One piece of a row: text, and the action a click on it runs when it is a button.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,8 +95,9 @@ pub fn key_segments(hints: &[KeyHint]) -> Vec<Segment> {
     segments
 }
 
-/// Draws `segments` in `area` aligned by `align` and returns the buttons. `base` is the style of
-/// the text; a button under the pointer is drawn with it reversed.
+/// Draws `segments` in `area` and returns the buttons: centred when `align` is
+/// [`Alignment::Center`], starting at the left edge otherwise. `base` is the style of the text;
+/// a button under the pointer is drawn with it reversed.
 pub fn draw(
     frame: &mut Frame,
     area: Rect,
@@ -118,7 +120,7 @@ pub fn draw_to(
 ) -> FooterMap {
     let width: u16 = segments
         .iter()
-        .map(|segment| text_width(&segment.text))
+        .map(|segment| columns_of(&segment.text))
         .sum();
     let mut x = match align {
         Alignment::Center => area.x + area.width.saturating_sub(width) / 2,
@@ -133,7 +135,7 @@ pub fn draw_to(
     let mut any_hovered = false;
     for segment in segments {
         let room = area.right().saturating_sub(x);
-        let w = text_width(&segment.text).min(room);
+        let w = columns_of(&segment.text).min(room);
         if w == 0 {
             break;
         }
@@ -197,10 +199,6 @@ fn split_key(text: &str) -> (&str, &str) {
 /// the key reads apart from its muted label. The label keeps `base`.
 pub fn key_part_style(theme: &Theme, base: Style) -> Style {
     base.patch(Style::new().fg(theme.color(Token::Accent)))
-}
-
-fn text_width(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 /// The muted style of a key line on the background.

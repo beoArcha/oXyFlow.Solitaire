@@ -6,6 +6,7 @@ use ratatui::layout::Rect;
 
 use crate::mouse::contains;
 
+/// Percentage points one step of a slider moves.
 pub const STEP: u8 = 5;
 
 /// Track cells between `[` and `]` so every 5% step from 0 to 100 has its own column.
@@ -98,6 +99,7 @@ impl Slider {
     }
 }
 
+/// The percentage at `column` on `track`, rounded to the nearest [`STEP`] percent.
 fn value_at(track: Rect, column: u16) -> u8 {
     if track.width <= 1 {
         return 0;

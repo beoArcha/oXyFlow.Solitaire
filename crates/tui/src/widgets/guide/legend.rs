@@ -8,6 +8,7 @@ use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 
+/// Columns between two legend items on a row.
 const GAP: &str = "  ";
 
 fn items(ctx: &ViewCtx<'_>) -> [String; 5] {

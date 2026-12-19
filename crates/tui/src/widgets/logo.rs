@@ -16,7 +16,7 @@ const UNICODE_LOGO: &[&str] = &[
     " ▀██▀   ██   ██   ▀██     ████▀    ▀██▀    ▀██▀ ",
 ];
 
-/// Returns the title logo lines for the given terminal capability.
+/// The title logo lines in the glyph mode selected by `unicode`.
 #[must_use]
 pub fn logo(unicode: bool) -> &'static [&'static str] {
     if unicode { UNICODE_LOGO } else { ASCII_LOGO }

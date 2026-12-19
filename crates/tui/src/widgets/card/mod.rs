@@ -1,7 +1,8 @@
 //! The card widget: a front with rank and suit in the corners, the same rank and suit as bold
-//! text in the centre above a suit pictogram on the smaller sizes (the two largest sizes show the
-//! pictogram alone, O-99; in `Font` mode a glyph of the oXySol font), a back, and an empty slot. The suit symbols, court labels and the back tile come from the card styles
-//! of the settings through `Glyphs` (P5-02).
+//! text in the centre above a suit pictogram on the 9 × 7 card, a single suit symbol on the
+//! smallest card, and the pictogram alone on the two largest (in `Font` mode a glyph of the
+//! oXySol font in its place), a back, and an empty slot. The suit symbols, court labels and the
+//! back tile come from the card styles of the settings through `Glyphs`.
 //!
 //! The rank and suit sit in the top border row, so a card overlapped by the next card of its
 //! column still shows them. Focus, selection and hint change the border shape; focus, selection,
@@ -36,6 +37,11 @@ use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
+
+/// Columns a card needs at minimum: both corners with one interior column between them.
+const MIN_CARD_COLUMNS: u16 = 3;
+/// Rows a card needs at minimum: the top and bottom border rows.
+const MIN_CARD_ROWS: u16 = 2;
 
 /// What a card position shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -179,7 +185,7 @@ fn draw_with(
     visible_rows: Option<u16>,
     ctx: &ViewCtx<'_>,
 ) {
-    if area.width < 3 || area.height < 2 {
+    if area.width < MIN_CARD_COLUMNS || area.height < MIN_CARD_ROWS {
         return;
     }
     let look = look(face, mark, ctx);
@@ -237,7 +243,7 @@ fn draw_with(
 /// Draws a face-down card of which only the top row shows, as a row of the back pattern between
 /// the corners (`┌▒▒▒▒▒┐`, `+#####+`), so a covered card is not mistaken for an empty slot.
 pub fn draw_back_row(buf: &mut Buffer, area: Rect, mark: Mark, ctx: &ViewCtx<'_>) {
-    if area.width < 3 || area.height < 1 {
+    if area.width < MIN_CARD_COLUMNS || area.height < 1 {
         return;
     }
     let top = Rect::new(area.x, area.y, area.width, 1);

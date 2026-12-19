@@ -1,7 +1,8 @@
 //! The guide panel beside the board: a framed panel with its title in the top border, a `Game`
-//! compartment with the game information and the new game button on top, then the `Goal`, `Keys`,
-//! `Mouse` and `Legend` sections. The `n` row of the `Keys` section is the first thing a short panel
-//! drops, then the mouse section, the legend and the goal; the keys are never cut. It never repeats a fact of the controls strip under the board: what is focused and
+//! compartment with the game information and the new game button on top, then the `Goal`,
+//! `Keys`, `Mouse` and `Legend` sections. The `n` row of the `Keys` section is the first thing
+//! a short panel drops, then the mouse section, the legend and the goal; the keys are never
+//! cut. It never repeats a fact of the controls strip under the board: what is focused and
 //! what can be done now live there, the panel holds the game facts and the fixed reference.
 
 mod keys;
@@ -30,6 +31,18 @@ use crate::theme::Token;
 pub(super) const SIDE: u16 = 2;
 /// Rows the frame takes at the top and at the bottom.
 pub(super) const FRAME_ROWS: u16 = 2;
+
+/// The localization key of the `Game` compartment's heading.
+const GAME_TITLE_KEY: &str = "board.guide.game_title";
+
+/// The rank at which a short panel drops the goal section.
+const GOAL_RANK: u8 = 1;
+/// The rank at which a short panel drops the legend section.
+const LEGEND_RANK: u8 = 2;
+/// The rank at which a short panel drops the mouse section.
+const MOUSE_RANK: u8 = 3;
+/// The rank at which a short panel drops the new game row of the keys.
+const NEW_GAME_RANK: u8 = 4;
 
 /// The plain-ASCII frame, for the ASCII glyph mode.
 pub(crate) const ASCII_BORDER: border::Set<'static> = border::Set {
@@ -121,7 +134,7 @@ fn sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Part> {
     let (keys, new_game) = without_last(keys::keys(guide, width, ctx));
     vec![
         Part::new(
-            1,
+            GOAL_RANK,
             section(
                 "board.guide.goal_title",
                 keys::goal(guide.variant, width, ctx),
@@ -130,12 +143,12 @@ fn sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Part> {
         ),
         Part::new(0, section("board.guide.keys_title", keys, ctx)),
         Part {
-            rank: 4,
+            rank: NEW_GAME_RANK,
             glued: true,
             lines: new_game,
         },
         Part::new(
-            3,
+            MOUSE_RANK,
             section(
                 "board.guide.mouse_title",
                 keys::mouse(guide.variant, width, ctx),
@@ -143,7 +156,7 @@ fn sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Part> {
             ),
         ),
         Part::new(
-            2,
+            LEGEND_RANK,
             section("board.guide.legend_title", legend::lines(width, ctx), ctx),
         ),
     ]
@@ -177,7 +190,7 @@ fn fitted(mut parts: Vec<Part>, rows: usize) -> Vec<Part> {
 /// Every line of the guide, for the window: the `Game` facts, then every section, a blank row
 /// between them.
 pub fn window_lines(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let mut game = vec![heading("board.guide.game_title", ctx)];
+    let mut game = vec![heading(GAME_TITLE_KEY, ctx)];
     game.extend(guide.game.iter().cloned());
     let mut all = vec![Part::new(0, game)];
     all.extend(sections(guide, width, ctx));
@@ -261,7 +274,7 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
     }
     draw_frame(buf, area, ctx);
     let width = usize::from(area.width - 2 * SIDE);
-    let mut game = vec![heading("board.guide.game_title", ctx)];
+    let mut game = vec![heading(GAME_TITLE_KEY, ctx)];
     game.extend(guide.game.iter().cloned());
     let rule = area.y + 1 + u16::try_from(game.len()).unwrap_or(u16::MAX);
     let last = area.bottom().saturating_sub(1);
