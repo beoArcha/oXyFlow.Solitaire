@@ -17,8 +17,7 @@ Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion f
 </p>
 
 oXySol is a solitaire collection for the terminal, shipped as a single program, `oxysol`, for Windows, Linux and
-macOS. It is a test release (0.7): every game plays from start to finish, and new games, card styles and polish are
-still arriving.
+macOS. It is a test release (0.7): every game plays from start to finish.
 
 ## Highlights
 
@@ -33,8 +32,9 @@ still arriving.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
   has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. During a
   game, `w` asks whether this deal and the position you are in can still be won. All of this works in every game
-  except the Scorpion family, and only with the default rules.
-- **Help when you want it.** Hints that never peek at face-down cards, a guide panel, a list of possible moves,
+  except the Scorpion family; the curated deals are offered only with the default rules.
+- **Help when you want it.** Hints that do not peek at face-down cards by default (Settings also offers rules-only or
+  full-deal knowledge), a guide panel, a list of possible moves,
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
   pile under the cursor or be switched off), auto-finish once the win is certain, and a no moves left window that you
   can switch off.
@@ -44,7 +44,8 @@ still arriving.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; seven themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
-- **Cards your way.** Eight face styles (International, French, German, Italian, Spanish, Swiss, Hungarian and Russian),
+- **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
+  and Swiss),
   two back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
@@ -101,7 +102,7 @@ or not: it is at the top of the list, while GitHub's "latest" covers full releas
 - `SHA256SUMS` on the release checks a download, and every archive carries a build provenance attestation
   (`gh attestation verify <archive> -R beoArcha/oXyFlow.Solitaire`).
 - Windows may warn about an unknown publisher the first time you run a downloaded `oxysol.exe`; the builds are not
-  code-signed yet.
+  code-signed.
 
 ### Build from source
 
@@ -132,18 +133,20 @@ The [install page](https://beoarcha.github.io/oXyFlow.Solitaire/install.html) ha
 
 ## Play
 
-Run `oxysol` in a terminal of at least 100 × 30 characters; at 130 columns or more the guide and the possible moves
-sit beside the board. Press `?` in the game for every key. The ones you will use most:
+Run `oxysol` in a terminal of at least 100 × 30 characters; at 130 columns or more (at the default interface size M)
+the guide and the possible moves sit beside the board. Press `?` in the game for every key. The ones you will use most:
 
 | Key | Action |
 |---|---|
-| Arrows | Move the cursor |
+| Arrows (or `j` / `k` for down / up) | Move the cursor |
 | `Enter` or `Space` | Pick up cards, then drop them |
 | `Esc` | Put the cards back |
 | `s` | Turn stock; in Spider, Scorpion and Wasp, deal a row |
 | `a` / `e` | Quick move the card under the cursor / the waste card |
-| `u` / `r` | Undo / redo |
+| `+` / `-` | Select more / fewer cards in a run |
+| `u` (`Ctrl+Z`) / `r` (`Ctrl+Y`) | Undo / redo |
 | `h` / `w` | Hint / is it winnable? |
+| `t` | Stop the winnable check |
 | `f` | Finish the game once the win is certain |
 | `g` / `v` / `o` | Guide / possible moves / quick options |
 | `]` / `[` / `0` | Bigger / smaller / automatic card size |
@@ -151,7 +154,8 @@ sit beside the board. Press `?` in the game for every key. The ones you will use
 | `p` / `m` | Pause / main menu |
 | `c` | Copy the seed of this deal |
 | `x` | Export the game to a JSON or TOML file |
-| `i` / `?` | How to play / help with every key |
+| `i` / `?` (`F1`) | How to play / help with every key |
+| `d` / `F6` | Dock / focus the help window |
 | `q` | Quit, after a question, from every screen |
 
 The quick options (`o`) also switch the sound and the music and set their levels.
@@ -171,16 +175,20 @@ cards back.
 | `--priority <level>` | Process priority for this run: `highest`, `high`, `normal`, `low` or `lowest` |
 | `-h`, `--help` / `--version` | Print the help or the version, and exit |
 
+Developer builds compiled with the `dev-bridge` feature accept additional `--dev-*` options; see
+[`docs/tech/dev-bridge.md`](docs/tech/dev-bridge.md).
+
 On Windows, a game started by a double-click (or with `-n`) owns its console window: it opens full screen by default,
 and in a window you can choose its size in Settings (130 × 40, 195 × 60 or 260 × 80).
 
 ### Your files
 
-Settings, the saved game and the history live in one file, `oxysol.db`, next to the log, `oxysol.log`, in
-`%APPDATA%\oXyFlow\oXySol\data` on Windows and in your system's application data folder on Linux and macOS.
-Games exported with `x` go to the `snapshots` folder beside them.
-`OXYSOL_HOME` points the game at another folder. A `-portable` build keeps everything in a `data` folder next to the
-program and writes nothing anywhere else.
+Settings, the saved game and the history live in one file, `oxysol.db`, next to the log, `oxysol.log`, and an optional
+user color theme, `theme.toml`, in `%APPDATA%\oXyFlow\oXySol\data` on Windows and in your system's application data
+folder on Linux and macOS. Games exported with `x` go to the `snapshots` folder beside them.
+`OXYSOL_HOME` points the game at another folder, and `OXYSOL_LOG` sets the log level (`error`, `warn`, `info`, `debug`
+or `trace`). A `-portable` build includes an `oxysol.portable` marker file next to the program, keeps everything in a
+`data` folder there and writes nothing anywhere else.
 
 ## Accessibility
 
@@ -191,8 +199,8 @@ Accessibility is a requirement in oXySol, not a finishing touch. The details are
 - Focus is marked by a symbol (`►`, or `>` in ASCII), and the two lines under the board say in words where the
   cursor is (`Now:`) and what you can do there (`Do:`).
 - Color never carries meaning alone: suits are signs (♠ ♥ ♦ ♣) beside the rank, picked cards and targets have
-  their own marks, events are announced with √ or ×, and an achievement not yet earned shows `·` and "Not yet"
-  instead of its icon and date.
+  their own marks, events are announced with √ or × (+ or x in ASCII), and an achievement not yet earned shows `·` (`-`
+  in ASCII) and "Not yet" instead of its icon and date.
 - **Low vision**, offered on first start and in Settings, sets 7:1 contrast in any theme, the largest cards that fit,
   a thick aura, bold rank and suit and, in the classic Windows console, a larger font. Turning it off restores your
   previous settings.
@@ -209,12 +217,12 @@ oXySol is a Rust workspace:
 |---|---|
 | `crates/core` | `oxysol-core`: the engine, the games and the solver. No terminal, no files, no clock |
 | `crates/music` | `oxysol-music`: note sequences and the synthesizer. No files, no device |
-| `crates/audio` | `oxysol-audio`: the music library, playlist, mixing and the sound device |
+| `crates/audio` | `oxysol-audio`: the music library, playlist, mixing and, with feature `device`, the sound device |
 | `crates/mst` | `oxysol-mst`: the `.mst` score format and its MIDI compiler, used by `cargo xtask`, never by the game |
 | `crates/tui` | `oxysol-tui`: rendering, input, themes and localization |
 | `src/` | `oxysol`: the program that wires it together: storage, audio, logging, arguments |
 | `dev/` | Tools for developers, never in a release: `snapshot` draws the screens as SVG and PNG, [`mcp-server`](dev/mcp-server/README.md) lets an agent build and play the game over MCP, `scenarios` holds scripted sessions |
-| `xtask/` | `cargo xtask`: quality gates, release tooling, the screenshot and curated-seed generators |
+| `xtask/` | `cargo xtask`: quality gates, release tooling and `.mst` tools; `cargo xtask-art` (feature `art`) adds icon, locale-diff, screenshot, curated-seed and scenario commands |
 
 ```sh
 cargo run                      # play from source
