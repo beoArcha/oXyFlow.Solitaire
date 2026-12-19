@@ -16,24 +16,25 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
 
 ## Architecture boundaries
 
-- `crates/core` (engine and games) must not depend on Ratatui, Crossterm, the terminal, colors,
+- `crates/core` (package `oxysol-core`, engine and games) must not depend on Ratatui, Crossterm, the terminal, colors,
   localization, clocks, files, audio or the network.
-- `crates/music` (sequencing and synthesis) must not depend on `oxysol-core`, `oxysol-tui`,
+- `crates/music` (package `oxysol-music`, sequencing and synthesis) must not depend on `oxysol-core`, `oxysol-tui`,
   settings, cues, tags, files, device, terminal or localization.
-- `crates/mst` (`.mst` parser and MIDI compiler) depends only on `oxysol-music`, `midly` and `thiserror`,
+- `crates/mst` (package `oxysol-mst`, `.mst` parser and MIDI compiler) depends only on `oxysol-music`, `midly` and `thiserror`,
   does no file, terminal, clock or network access, and is never linked into `oxysol`.
 - `crates/audio` (`oxysol-audio`) owns manifest and style loading, tags, settings API, playlist,
   mixing and win pause (and device output behind feature `device`), and must not depend on
   `oxysol-core`, `oxysol-tui`, `oxysol-mst`, files, terminal or localization.
-- `crates/tui` renders and turns input into commands. It never implements game rules and changes
+- `crates/tui` (package `oxysol-tui`) renders and turns input into commands. It never implements game rules and changes
   engine state only through `Session`.
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
 - `dev/snapshot` (package `oxysol-snapshot`, `publish = false`) renders Ratatui cell buffers to deterministic SVG and rasterizes SVGs to PNG with the embedded `oXySol Mono` font; it depends only on `ratatui` (buffer and style types), `resvg` and `thiserror`, with no project package, files, terminal, clock or localization.
 - `dev/mcp-server` (package `oxysol-mcp`, `publish = false`) is a standalone MCP stdio server (`rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror`) that builds the game and drives it over `--dev-bridge`; it depends on no project package and knows no game types, reading the names it offers from the bridge's `describe` answer.
-- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-audio` →
-  `oxysol-music`, `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-audio` (without feature
-  `device`), `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, and `xtask` (feature `art`) →
-  `oxysol-snapshot`. Never the other way, neither
+- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-core`,
+  `oxysol` → `oxysol-audio` → `oxysol-music`, `oxysol` (dev-dependency) → `oxysol-music`,
+  `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-audio` (without feature `device`), `oxysol-mst`
+  and `oxysol-music`, `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, and `xtask` (feature
+  `art`) → `oxysol-core`, `oxysol-tui` (feature `dev`) and `oxysol-snapshot`. Never the other way, neither
   `oxysol-core` nor `oxysol-tui` depends on `oxysol-music` or `oxysol-audio`, `oxysol` never depends
   on `oxysol-mst`, `oxysol-mcp` depends on no project package, and no package depends on
   `oxysol-snapshot` or `oxysol-mcp` except `oxysol` (feature `dev-bridge`) on `oxysol-snapshot` and
