@@ -1,4 +1,4 @@
-//! A move played by its snapshot code (P8-78): the shell refuses what stands in the way, then the
+//! A move played by its snapshot code: the shell refuses what stands in the way, then the
 //! board plays the move along the path of a move of the hand.
 
 use std::time::Instant;

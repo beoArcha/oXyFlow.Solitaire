@@ -9,11 +9,11 @@ use crate::storage::{AssistCounters, GameCounters, GameId, Outcome, SavedGame, S
 
 const WRITE_FAILED_ALERT: &str = "common.error.storage";
 
-fn millis(elapsed: Duration) -> u64 {
+pub(super) fn millis(elapsed: Duration) -> u64 {
     u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)
 }
 
-fn move_count(moves: usize) -> u32 {
+pub(super) fn move_count(moves: usize) -> u32 {
     u32::try_from(moves).unwrap_or(u32::MAX)
 }
 

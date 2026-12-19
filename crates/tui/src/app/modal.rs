@@ -6,7 +6,8 @@ use crate::widgets::overlay::{
     GuideWindow, HelpWindow, MovesWindow, QuickOptions, TextDialog, WinDialog,
 };
 
-/// A dialog over the current screen. While one is open it takes all input and the clock stops.
+/// A dialog over the current screen. A centred modal takes all input and stops the clock; a
+/// docked help window does so only while it has the focus.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Modal {
     /// The help window with its Keys, Rules and Command line tabs.

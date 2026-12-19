@@ -1,9 +1,10 @@
-//! The winnable check in play (T-47). `w` asks two questions at once: whether the deal can be won,
+//! The winnable check in play. `w` asks two questions at once: whether the deal can be won,
 //! which is the check of the deal that the history already stores, and whether the game can still
 //! be won from the position now, which has its own lane in the solver so it never waits behind a
 //! batch of deals.
 //!
-//! An answer belongs to a position of one game: the variant, the seed and the moves played so far.
+//! An answer belongs to a position of one game: the variant, the seed, the options and the moves
+//! played so far.
 //! After every input the position is compared with that of the running game, in
 //! [`App::attend_solver`], so no command that moves cards has to know about the check; starting,
 //! resuming or restarting a game drops the answer too, as the new game may be at the same position.

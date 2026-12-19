@@ -5,10 +5,11 @@ use super::{App, Screen};
 use crate::audio::{MusicGenre, PieceInfo, SoundSample};
 use crate::screens::PlayingPiece;
 use crate::screens::settings::options::Field;
+use crate::settings::CelebrationChoice;
 
 const WIN_FAMILIES: [(&str, &str); 2] = [
-    ("drums", "settings.celebration.drum_roll"),
-    ("trumpets", "settings.celebration.trumpets"),
+    ("drums", CelebrationChoice::DrumRoll.label_key()),
+    ("trumpets", CelebrationChoice::Trumpets.label_key()),
 ];
 
 impl App {
