@@ -89,6 +89,14 @@ file = "music/holiday_6.mid"
 sha512 = "4a842f394dbe2b6eabb1e51cef604fb65a794e9d8b0c613d911bdb01ff0146d9a42a8f7b8aced76a1a40c220ffcb55497719df1fff4928c10c13d1416a1ddf1b"
 
 [[sound]]
+id = "holiday_7"
+kind = "music"
+title = "Tu scendi dalle stelle"
+tags = ["in-game", "holiday"]
+file = "music/holiday_7.mid"
+sha512 = "5641a648234a82433f0398ec9c41188950f93e5f1e90769283be5d15c4835daba278a84d6d9e8c66d3f0b2980a6f05bffa38ddcc5335d6235ec5fae7e4551bbc"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
