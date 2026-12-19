@@ -194,3 +194,23 @@ O-200 → O-203, O-201 and O-202 on their own.
      cards.
 - **Acceptance:** each module is in the table; the proposal names a real place in the code for each boundary it draws;
   nothing is proposed only because a book says so.
+
+### O-204 — What the clean-code review of 0.8 left
+
+- **Owner:** Small
+- **Priority:** P4. Found in the reviews of P8-14 to P8-16 (2026-12-19).
+- **Depends on:** P8-17
+- **Files:** `xtask/src/curated_seeds/render.rs`, `crates/core/src/curated/table.rs` (generated), `crates/core/src/notation/tests/**`,
+  `crates/core/src/{rng.rs,solver/hash.rs}`, `crates/tui/src/screens/variant_ui.rs`, `locales/*/board.toml`, `locales/*/*.toml`
+  (the duplicate keys), `docs/tech/architecture.md`, tests
+- **Scope:**
+  - The generated header of the curated table names no decision ID; the renderer writes the reason in words and the table
+    is generated again.
+  - The notation tests name no card ID.
+  - One SplitMix64 step serves the deck and the solver hash.
+  - The Yukon family's goal key is named for Yukon, not `board.guide.goal.freecell`, in every locale.
+  - The 97 localization keys outside settings and i18n that hold the same text as another key (listed in PR #724) become
+    one key each where they mean the same thing; keys that only look alike stay.
+  - `architecture.md` says how a move entry that is not possible looks, as the code draws it, instead of "dimmed".
+- **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
+  header.

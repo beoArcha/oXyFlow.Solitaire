@@ -13,6 +13,7 @@ Exit criteria:
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
+- the fixes of the acceptance test of 0.7, P9-50 to P9-61 and P9-63, are DONE (decision T-103); P9-62 is optional;
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
@@ -70,6 +71,9 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Shared files:** `crates/tui/src/app.rs` (only if a hook must be added there)
 - **Scope:** implement the automated journeys of the plan as in-process E2E tests on the harness of P7-01. Every journey
   keeps its ID in the test name, so a failure names the journey.
+  - The journeys include what the acceptance test of 0.7 could not reach (`docs/tech/acceptance-0.7.md`, "Not tested"):
+    save and resume across two runs of the program on a real database; a win of FreeCell, Klondike, Spider, Yukon and
+    Scorpion; `f` from a certain win; the run limit of Eight Off with empty columns.
 - **Acceptance:** every automated journey of the plan passes in `cargo xtask check` on the three systems; no journey
   depends on real time or on the home directory.
 
@@ -923,6 +927,214 @@ dependencies.
   at once.
 - **Acceptance:** the exception list and its code are gone; the check passes on the code; a test with a new cycle between
   two top-level modules fails it.
+
+## Fixes from the acceptance test of 0.7 (2026-12-19)
+
+The acceptance test of 0.7 (`docs/tech/acceptance-0.7.md`) drove the game in three tracks: gameplay, screens and
+documents, and display settings against window sizes. Nothing blocked the stable 0.7 release; these cards fix what it
+found, plus the command-line review and the mouse simulation of the dev bridge that the owner accepted the same day
+(T-103). Each card names the findings by their row in the report (A1, B4, C7, ...), which has the place and the way to
+reproduce; the card does not repeat them. Small findings of one area share a card. None depends on another card of this
+section except where named; they may run at any time, but P9-50 goes before P9-51, so that the new linter rules start
+from a clean board.
+
+### P9-50 — The board keeps a margin for the focus frame and the aura
+
+- **Owner:** Medium
+- **Priority:** P2. Acceptance test of 0.7: B1, C1, C2, C3, C5, C6.
+- **Depends on:** —
+- **Files:** `crates/tui/src/layout/{chrome,columns,pyramid,tripeaks}.rs`, `crates/tui/src/layout/**/tests*`,
+  `docs/tech/architecture.md` (the layout contract), tests
+- **Scope:**
+  - The card layouts choose card size, gap and origin so that the focus, carry and target frames and the aura fit inside
+    the board pane: one cell on each side for a thin aura, two for a thick one, on every theme, also those without a field
+    edge.
+  - When the margin does not fit at the chosen size, the layout takes the next smaller gap, then the next smaller card
+    size, the way the fallback already works; a thick aura that still does not fit is drawn thin.
+  - The same holds at the top (under the header) and at the bottom (above `Now:`).
+- **Acceptance:** every combination of the C rows and B1 shows each card's frame and aura whole; a test per layout
+  (columns, Pyramid, TriPeaks) asserts the margin at the smallest board that still fits; the baseline scenarios give
+  no new warning.
+
+### P9-51 — Layout linter: cut cards, cut text, text against a border, a hidden fallback
+
+- **Owner:** Medium
+- **Priority:** P2. Acceptance test of 0.7, section "Settings combinations", linter gaps.
+- **Depends on:** P9-50
+- **Files:** `crates/tui/src/headless/lint/**`, the trace calls in `crates/tui/src/screens/board/view.rs`,
+  `crates/tui/src/widgets/{aura.rs,guide/mod.rs,moves.rs}`, `crates/tui/src/widgets/overlay/dock/dock_view.rs`,
+  `docs/tech/dev-bridge.md` (the codes), tests
+- **Scope:**
+  - A card's frame or aura that falls outside its pane is an `error`: the aura records its rings in the trace, and
+    columns are traced before they are clamped.
+  - Docked Help and the side panels trace the width their text wants, not their own size, so cut text is
+    `RECT_CLIP_OR_OVERFLOW`.
+  - Text with no cell between it and a pane border is a `warning`.
+  - A setting that fell back (card size, interface size) and whose note is not on screen is a `warning`.
+- **Acceptance:** each rule fires on a test frame made from a report row and stays silent on the fixed frame; the
+  baseline scenarios at the four sizes stay clean after P9-50.
+
+### P9-52 — Docked Help and the side panels: width, padding, footer and paging
+
+- **Owner:** Small
+- **Priority:** P3. Acceptance test of 0.7: B4, B8, C4, C9, C10, C11.
+- **Depends on:** —
+- **Files:** `crates/tui/src/layout/scale_table.rs`, `crates/tui/src/widgets/overlay/{dock.rs,dock/**,help.rs}`,
+  `crates/tui/src/widgets/guide/**`, `locales/en-US/help.toml`, tests
+- **Scope:**
+  - Docked Help is at least 30 columns at every interface size, and its footer never cuts a word.
+  - One cell of padding between the footer hints, the `Now:` notice, the dock button and the pane borders.
+  - Below the docking width the title shows `[d]` as unavailable, not as an active key.
+  - A page never ends with a heading that has no row under it; the `Enter / Space` row does not wrap in docked Help; a
+    scrollable docked Help shows its position; the Guide window has the same rule above its footer as Help.
+- **Acceptance:** the C4 and C9 combinations show the whole footer and a free cell at each border; tests for the orphan
+  heading and the minimum width.
+
+### P9-53 — The player sees when a size falls back
+
+- **Owner:** Small
+- **Priority:** P3. Acceptance test of 0.7: C7, C8.
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/board/header.rs`, `crates/tui/src/screens/settings/values.rs`,
+  `locales/en-US/settings.toml`, tests
+- **Scope:** when the chosen card size falls back, its note is the last header field to go, after the stock and the
+  winnable answers; Settings shows a fallen-back interface size with the step in use, for example `XL (using S)`, as the
+  side-panel rows already say what they need.
+- **Acceptance:** at 100 to 115 columns with Huge cards the header shows the fallback note; Settings at 100x30 with XL
+  shows the step in use; tests for both.
+
+### P9-54 — English texts: one claim, one word, one spelling
+
+- **Owner:** Small
+- **Priority:** P3. Acceptance test of 0.7: A1, A3, B5, B10, B11.
+- **Depends on:** —
+- **Files:** `locales/en-US/*.toml`, `locales/*/settings.toml` (only the keys whose meaning changes), the screens whose
+  key changes (`crates/tui/src/screens/**`), tests
+- **Scope:**
+  - The rule-option and winnable-only texts say that the winnable search works with every rule option and that curated
+    deals keep the default rules; every complete locale gets the corrected meaning.
+  - `e` with an empty waste says the waste is empty; the open language list's footer says `Esc Close`.
+  - `en-US` spells `center`; "The player's" becomes "Player's view"; the Settings footer names each key once; one name for
+    Australian Patience and one wording for the run size, in the game and in the README.
+  - The size notice at 80x24 leaves no single word on the last line.
+- **Acceptance:** `locale-diff` clean; the changed keys have tests or snapshots; no text in `en-US` says the winnable
+  search needs the default rules.
+
+### P9-55 — Player site and wiki match the game
+
+- **Owner:** Small
+- **Priority:** P3. Acceptance test of 0.7: A1 (wiki), B2, B3.
+- **Depends on:** —
+- **Files:** `docs/site/src/**/features.md`, `docs/wiki/rules/{klondike,spider,freecell,golf,tripeaks}.md`
+- **Scope:** the English Features page names nine face styles and the hint settings (Hint knowledge, Stock memory); the
+  eight translated Features pages say what the English one says (21 achievements, the latest one in the corner, nine face
+  styles, the hint settings); the five wiki rule pages say the winnable check works with every rule option.
+- **Acceptance:** each translated page has the sections of the English one; `node docs/site/landing.test.js`, the link
+  check and the mdBook build pass.
+
+### P9-56 — The win screen and the achievement notice
+
+- **Owner:** Small
+- **Priority:** P3. Acceptance test of 0.7: A2, A7, B7, and the suggestion on `u`.
+- **Depends on:** —
+- **Files:** `crates/tui/src/widgets/overlay/win.rs`, `crates/tui/src/screens/board/controls.rs`,
+  `crates/tui/src/widgets/{slider.rs,sound_row.rs}`, `locales/en-US/board.toml`, tests
+- **Scope:** after a win the corner shows the achievement just earned; a build or a session without sound shows no sound
+  controls on the win screen; `u` on the win screen says why nothing is undone; a focused slider keeps its filled part
+  visible.
+- **Acceptance:** a test per point; the win scenario's frames show the new achievement.
+
+### P9-57 — Dev bridge: seed, clock, sound and log
+
+- **Owner:** Small
+- **Priority:** P3. Acceptance test of 0.7: A4, A5, B6, B9, D1.
+- **Depends on:** —
+- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, the achievement clock in `crates/tui/src/events/**`,
+  `docs/tech/dev-bridge.md`, tests
+- **Scope:** the first New game after a `start` with a seed deals the next seed; statistics and achievements take their
+  time from the injected clock; a session without a sound device says so instead of "not included in this build"; player
+  notices are not logged as `kind: error`; `export` logs no warning again.
+- **Acceptance:** a bridge test per point; the note on `export` in `dev-bridge.md` goes.
+
+### P9-58 — Command line: language, error text and short options
+
+- **Owner:** Small
+- **Priority:** P3. Command-line review of 2026-12-19.
+- **Depends on:** —
+- **Files:** `src/{cli.rs,main.rs}`, `locales/*/cli.toml`, `crates/tui/src/i18n/**` (only to read the saved language),
+  `README.md` (the options table), tests
+- **Scope:**
+  - The help, the version and the startup messages use the saved language of the game, else the language of the system
+    (on Windows the user interface language), else `LC_ALL`, `LC_MESSAGES` and `LANG`, else English.
+  - The detail of a usage error is in the same language as the line around it.
+  - `-V` prints the version; `-f` is full screen, and `-fs` stays as its alias.
+- **Acceptance:** tests for the language order and each new short option; `--help` in every complete locale lists them.
+
+### P9-59 — Command line: `--game`, `--lang` and the exit codes
+
+- **Owner:** Medium
+- **Priority:** P3. Command-line review of 2026-12-19; contract change accepted (T-103).
+- **Depends on:** P9-58
+- **Decision:** T-103
+- **Files:** `src/{cli.rs,main.rs}`, `crates/tui/src/app/**` (the start game), `locales/*/cli.toml`, `README.md`,
+  `docs/tech/architecture.md` (the command-line contract), `tests/e2e/**`, tests
+- **Scope:**
+  - `--game <id>` starts that game at once, with `--seed` that deal; the ids are the variant ids the game offers, and an
+    unknown one is a usage error that lists them.
+  - `--lang <tag>` sets the language of this run (game and help) without changing the saved setting.
+  - The help lists the exit codes.
+- **Acceptance:** e2e tests for each option and for an unknown game and language; every complete locale's help has the new
+  lines.
+
+### P9-60 — Dev bridge: drag, wheel and every button
+
+- **Owner:** Small
+- **Priority:** P3. Mouse simulation, case study of 2026-12-19 (T-103).
+- **Depends on:** —
+- **Decision:** T-103
+- **Files:** `src/dev_bridge/{input_map,protocol,handlers}.rs`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`, tests
+- **Scope:** `move` while a button is held sends a drag, as a terminal does; a `drag` action from one cell to another
+  through the cells between; `scroll_up` and `scroll_down`; a `button` field (`left`, `right`, `middle`) on `down` and
+  `up`. The MCP `step` tool offers the same.
+- **Acceptance:** a bridge test drags the volume slider and a scroll bar, zooms the board with the wheel and cancels a pick
+  with a right press and release.
+
+### P9-61 — Dev bridge: click a pile, a card or a button by its name
+
+- **Owner:** Medium
+- **Priority:** P3. Mouse simulation, case study of 2026-12-19; contract change accepted (T-103).
+- **Depends on:** P9-60
+- **Decision:** T-103
+- **Files:** `crates/tui/src/headless/**`, `crates/tui/src/layout/**` (the hit regions), `crates/tui/src/app/snapshot/**`,
+  `src/dev_bridge/**`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`, tests
+- **Scope:** the state lists the targets of the frame with their cells: piles and cards by their notation codes, buttons,
+  menu entries, settings tabs and sliders by their ids. `mouse` takes `target`, and `drag` takes `from` and `to`, instead
+  of `x` and `y`; the bridge sends the same mouse events at the centre of the target. One PR for the board, one for the
+  windows and menus.
+- **Acceptance:** a test plays a Klondike move and opens a settings tab by name at 100x30 and 200x60; an unknown target is
+  an error that lists the targets.
+
+### P9-62 — Dev bridge: the pointer on the pictures
+
+- **Owner:** Small
+- **Priority:** P4. Mouse simulation, case study of 2026-12-19 (optional).
+- **Depends on:** P9-60
+- **Files:** `src/dev_bridge/capture.rs`, `dev/snapshot/src/**` (an overlay mark), `docs/tech/dev-bridge.md`, tests
+- **Scope:** an option of `capture` draws a mark on the cell of the last mouse event in the SVG and PNG pictures.
+- **Acceptance:** a test picture shows the mark; without the option the pictures are unchanged.
+
+### P9-63 — Small polish from the acceptance test
+
+- **Owner:** Small
+- **Priority:** P4. Acceptance test of 0.7: A6, B12, D2, and the footers suggestion.
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/board/header.rs`, `.github/workflows/{release,site}.yml` (comments only),
+  `locales/en-US/{stats,achievements}.toml`, `crates/tui/src/screens/{stats,achievements}.rs` and their folders, `assets/cards/**` (only if
+  the owner chooses new pips), tests
+- **Scope:** the header keeps one cell at its right edge; the workflow comments say "every language"; the footers of
+  Statistics and Achievements take their keys from the key table; the Portuguese face style gets its own centre pips or a
+  line in its documentation saying why not (the owner decides).
+- **Acceptance:** a header test at 120 columns; the footers change with the key table.
 
 ## Polish, review and release
 
