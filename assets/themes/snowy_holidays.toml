@@ -1,0 +1,30 @@
+# The Snowy Holidays theme: a light snowy white-blue theme with a cool snow-blue table, holly red
+# and pine green accents, and warm gold focus.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = false
+
+background = { rgb = [232, 242, 252], ansi16 = "white" }
+surface = { rgb = [250, 253, 255], ansi16 = "white" }
+text = { rgb = [16, 32, 52], ansi16 = "black" }
+text_muted = { rgb = [68, 88, 112], ansi16 = "dark_gray" }
+accent = { rgb = [0, 92, 68], ansi16 = "blue" }
+border = { rgb = [100, 122, 150], ansi16 = "dark_gray" }
+border_focus = { rgb = [140, 92, 10], ansi16 = "dark_gray" }
+focus_fg = { rgb = [26, 22, 8], ansi16 = "black" }
+focus_bg = { rgb = [242, 190, 70], ansi16 = "light_yellow" }
+error = { rgb = [162, 24, 38], ansi16 = "red" }
+success = { rgb = [0, 110, 72], ansi16 = "blue" }
+table = { rgb = [62, 108, 152], ansi16 = "black" }
+table_text = { rgb = [244, 250, 255], ansi16 = "white" }
+slot = { rgb = [208, 232, 255], ansi16 = "white" }
+card_face = { rgb = [255, 255, 255], ansi16 = "white" }
+card_back = { rgb = [0, 20, 52], ansi16 = "blue" }
+card_back_mark = { rgb = [236, 246, 255], ansi16 = "white" }
+card_red = { rgb = [172, 24, 40], ansi16 = "red" }
+card_black = { rgb = [18, 28, 44], ansi16 = "black" }
+target = { rgb = [255, 222, 120], ansi16 = "yellow" }
+selection = { rgb = [140, 225, 255], ansi16 = "light_cyan" }
+hint = { rgb = [255, 200, 120], ansi16 = "light_yellow" }
+aura_focus = { rgb = [255, 244, 190], ansi16 = "light_yellow" }
+aura_carry = { rgb = [200, 248, 255], ansi16 = "light_cyan" }

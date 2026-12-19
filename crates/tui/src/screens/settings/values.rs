@@ -32,6 +32,8 @@ const fn theme_key(theme: ThemeId) -> &'static str {
         ThemeId::Dracula => "settings.theme.dracula",
         ThemeId::Nord => "settings.theme.nord",
         ThemeId::Gruvbox => "settings.theme.gruvbox",
+        ThemeId::SnowyHolidays => "settings.theme.snowy_holidays",
+        ThemeId::FireworksEve => "settings.theme.fireworks_eve",
         ThemeId::Custom => "settings.theme.custom",
     }
 }
