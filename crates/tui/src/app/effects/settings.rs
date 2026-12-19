@@ -31,8 +31,8 @@ impl App {
         }
     }
 
-    /// Makes `settings` the ones in use: the console, the theme and the running view follow. Nothing
-    /// is saved.
+    /// Makes `settings` the ones in use without saving them: the console, priority, theme and
+    /// running view follow.
     pub(in crate::app) fn show_settings(&mut self, mut settings: Settings) {
         let full_screen_changed = self.settings.full_screen != settings.full_screen;
         let window_size_changed = self.settings.window_size != settings.window_size;
@@ -86,6 +86,6 @@ impl App {
         }
         self.settings_write_failed = true;
         tracing::warn!(%error, "settings could not be saved; they hold for this session");
-        self.open_modal(Modal::alert("common.error.storage"));
+        self.open_modal(Modal::alert(super::STORAGE_ERROR_ALERT));
     }
 }
