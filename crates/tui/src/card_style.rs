@@ -313,21 +313,19 @@ impl CardStyles {
         &self.backs
     }
 
-    /// The front with this id, else the default front, else the first one.
+    /// The front with this id, else the first one, which is the default.
     pub fn front_or_default(&self, id: &str) -> Option<&FrontStyle> {
         self.fronts
             .iter()
             .find(|style| style.id == id)
-            .or_else(|| self.fronts.iter().find(|style| style.id == DEFAULT_FRONT))
             .or_else(|| self.fronts.first())
     }
 
-    /// The back with this id, else the default back, else the first one.
+    /// The back with this id, else the first one, which is the default.
     pub fn back_or_default(&self, id: &str) -> Option<&BackStyle> {
         self.backs
             .iter()
             .find(|style| style.id == id)
-            .or_else(|| self.backs.iter().find(|style| style.id == DEFAULT_BACK))
             .or_else(|| self.backs.first())
     }
 
