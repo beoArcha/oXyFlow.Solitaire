@@ -59,7 +59,7 @@ impl Golf {
     }
 }
 
-/// The hint profile of this game, chosen by the hints-only measurement of T-48.
+/// The hint profile of this game: the one that won the most deals played by hints only.
 const HINT_PROFILE: HintProfile = HintProfile::Rules;
 
 impl Game for Golf {

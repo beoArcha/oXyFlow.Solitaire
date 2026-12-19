@@ -7,9 +7,8 @@ use crate::game::{
 };
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for Golf (T-45, lowered from 2,000,000 in P6-16 after rank-group dead
-/// pruning): decides every deal of seeds 0–999 (the largest needs 1,549,915) within the 32 MiB
-/// memory limit (T-60, T-70).
+/// Default solver budget for Golf: decides every deal of seeds 0–999 (the largest needs 1,549,915)
+/// within the 32 MiB memory limit.
 const SOLVER_BUDGET: u64 = 1_600_000;
 
 const OPTIONS: &[OptionDef] = &[

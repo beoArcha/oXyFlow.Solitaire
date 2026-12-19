@@ -1,20 +1,17 @@
 //! Description of the Klondike family: draw-1 and draw-3 variants sharing two rule options and a
 //! multi-stage depth-first + packed best-first solver.
 
-use super::Klondike;
+use super::{DRAW_THREE, Klondike};
 use crate::game::{
     DrawCount, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind, StockPasses,
 };
 use crate::solver::{self, SolverRecipe};
 
-/// Default solver budget for Klondike draw 1 and draw 3 (T-29, P6-14, P7-55: 5,000-position
-/// depth-first pass then packed best-first; on seeds 0–49 in release builds, draw 1 averages 40 ms
-/// and draw 3 averages 87 ms within the 32 MiB paired-lane memory budget of T-70).
+/// Default solver budget for Klondike draw 1 and draw 3: a 5,000-position depth-first pass then
+/// packed best-first; on seeds 0–49 in release builds, draw 1 averages 40 ms and draw 3 averages
+/// 87 ms within the 32 MiB paired-lane memory budget.
 const SOLVER_BUDGET: u64 = 100_000;
-
-/// Cards turned over per stock draw in Klondike Draw 3.
-const DRAW_THREE: u8 = 3;
 
 const PASSES_CHOICES: &[&str] = &["unlimited", "three", "one"];
 

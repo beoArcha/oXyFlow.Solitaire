@@ -12,15 +12,18 @@ mod tests;
 
 use crate::card::{Card, Suit};
 use crate::deck;
-use crate::game::{Game, GameOptions, HintKnowledge, StockStatus, SuitCount};
+use crate::game::{DOUBLE_DECK_SIZE, Game, GameOptions, HintKnowledge, StockStatus, SuitCount};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
 const COLUMNS: usize = 10;
+
+/// Cards dealt from the stock in one row (one onto each of the ten tableau columns).
+const DEAL_ROW_CARDS: u8 = COLUMNS as u8;
+
 const FOUNDATIONS: usize = 8;
-const DECK_SIZE: usize = 104;
 const TALL_COLUMNS: usize = 4;
 const TALL_SIZE: usize = 6;
 const SHORT_SIZE: usize = 5;
@@ -90,7 +93,7 @@ impl Spider {
     }
 }
 
-/// The hint profile of this game, chosen by the hints-only measurement of T-48.
+/// The hint profile of this game: the one that won the most deals played by hints only.
 const HINT_PROFILE: HintProfile = HintProfile::Rules;
 
 impl Game for Spider {
@@ -120,7 +123,7 @@ impl Game for Spider {
     }
 
     fn is_won(&self) -> bool {
-        self.foundations.iter().map(Vec::len).sum::<usize>() == DECK_SIZE
+        self.foundations.iter().map(Vec::len).sum::<usize>() == usize::from(DOUBLE_DECK_SIZE)
     }
 
     fn piles(&self) -> Vec<PileSnapshot> {
