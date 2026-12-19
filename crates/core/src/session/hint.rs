@@ -1,7 +1,7 @@
-//! Hints of a session: the solver answers when it may know everything relevant, samples K
-//! completions of unknown cards under player knowledge (requiring a quorum and clear margin over
-//! the rule hint), and falls back to the game's ranked rule candidates otherwise. The rules-only
-//! knowledge skips the solver and returns the rule hint directly.
+//! Hints of a session: the solver answers when it may know everything relevant, samples several
+//! completions of unknown cards under player knowledge (accepting a move only on a quorum and a
+//! clear margin over the rule hint), and falls back to the game's ranked rule candidates otherwise.
+//! The rules-only knowledge skips the solver and returns the rule hint directly.
 
 use super::Session;
 use super::no_win::no_win_possible;
@@ -19,7 +19,8 @@ use std::cell::OnceCell;
 pub enum HintAnswer {
     /// A move to show that does not return to a position this game has already had.
     Move(Move),
-    /// A complete search under the player's knowledge proved that no win is possible from here.
+    /// A closed-circle search under the player's knowledge proved that no win is possible from
+    /// here; it makes no claim when it reaches its position limit first.
     NoWinPossible,
     /// No usable move was found, and the position was not proven unwinnable.
     NoMove,
@@ -48,7 +49,7 @@ impl Session {
     /// Relates to [`Session::hint`] as follows: when `hint()` yields `Some(mv)`, this returns
     /// [`HintAnswer::Move`]`(mv)`; when `hint()` yields `None` (no candidate brings anything new),
     /// this checks whether no win is possible from here under the player's knowledge and returns
-    /// [`HintAnswer::NoWinPossible`] only after a complete search proves it, otherwise
+    /// [`HintAnswer::NoWinPossible`] only after a closed-circle search proves it, otherwise
     /// [`HintAnswer::NoMove`]. Pure: worked out at the first question and kept until the
     /// position or hint knowledge changes.
     pub fn hint_answer(&self) -> HintAnswer {

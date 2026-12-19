@@ -20,8 +20,8 @@ struct Pending {
 }
 
 /// Proves that no win is reachable when every legal move from `game` stays inside a searched set
-/// without a win or a reveal. A dead end without legal moves is left to `NoMove`, and a won
-/// position is not this proof.
+/// without a win or a reveal. A starting position with no legal moves is left to `NoMove`, and a
+/// won position is not this proof.
 pub(super) fn no_win_possible(game: &dyn Game) -> bool {
     if game.is_won() || game.legal_moves().is_empty() {
         return false;

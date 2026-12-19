@@ -48,7 +48,7 @@ pub trait Game {
     fn legal_moves(&self) -> Vec<Move>;
 
     /// The moves this game is willing to suggest under `knowledge`, best first and without
-    /// duplicates (T-85). Each game ranks them by its own rules, and a move the rules refuse on
+    /// duplicates. Each game ranks them by its own rules, and a move the rules refuse on
     /// purpose is left out; not every move of [`Game::legal_moves`] is a candidate.
     fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move>;
 

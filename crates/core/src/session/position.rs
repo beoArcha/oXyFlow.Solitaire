@@ -1,16 +1,15 @@
 //! Position keys: a hash of the table that tells two positions of one game apart, so the session
-//! can recognise a hint that would return to a position the game already had (T-85), plus a
+//! can recognise a hint that would return to a position the game already had, plus a
 //! platform-independent hash of the visible state for deterministic hint sampling.
 
 use super::stock_memory::StockMemory;
 use crate::card::Card;
 use crate::game::{GameOptions, StockPasses, StockStatus, Variant};
 use crate::pile::{PileRef, PileSnapshot};
+use crate::rng::{MIX_GAMMA, mix64};
 use crate::rules::{RANKS, suit_index};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
-
-const HASH_PRIME: u64 = 0x9E37_79B9_7F4A_7C15;
 
 /// The key of a position: the piles, their card ids and which cards are face up. Keys are derived
 /// from the game and never saved, so a key means something only within one session.
@@ -36,7 +35,7 @@ pub(super) fn visible_seed(
     stock_status: Option<StockStatus>,
     memory: &StockMemory,
 ) -> u64 {
-    let mut hash = HASH_PRIME;
+    let mut hash = MIX_GAMMA;
     for &byte in variant.rules().key().as_bytes() {
         feed(&mut hash, u64::from(byte));
     }
@@ -48,22 +47,19 @@ pub(super) fn visible_seed(
         .map(|(index, card)| (index, face_of(card)))
         .collect();
     slots.sort_unstable();
-    feed(&mut hash, u64::try_from(slots.len()).unwrap_or(u64::MAX));
+    feed(
+        &mut hash,
+        u64::try_from(slots.len()).unwrap_or(ABSENT_FIELD),
+    );
     for (index, face) in slots {
-        feed(&mut hash, u64::try_from(index).unwrap_or(u64::MAX));
+        feed(&mut hash, u64::try_from(index).unwrap_or(ABSENT_FIELD));
         feed(&mut hash, u64::from(face));
     }
     hash
 }
 
-fn mix(mut z: u64) -> u64 {
-    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    z ^ (z >> 31)
-}
-
 fn feed(hash: &mut u64, value: u64) {
-    *hash = mix(*hash ^ value.wrapping_add(HASH_PRIME));
+    *hash = mix64(*hash ^ value.wrapping_add(MIX_GAMMA));
 }
 
 fn feed_options(hash: &mut u64, options: GameOptions) {
@@ -92,17 +88,17 @@ fn feed_stock_status(hash: &mut u64, status: Option<StockStatus>) {
     };
     feed(hash, 1);
     feed(hash, u64::from(status.recycles));
-    feed(hash, status.recycles_left.map_or(u64::MAX, u64::from));
-    feed(hash, status.deals_left.map_or(u64::MAX, u64::from));
+    feed(hash, status.recycles_left.map_or(ABSENT_FIELD, u64::from));
+    feed(hash, status.deals_left.map_or(ABSENT_FIELD, u64::from));
 }
 
 fn feed_piles(hash: &mut u64, piles: &[PileSnapshot]) {
-    feed(hash, u64::try_from(piles.len()).unwrap_or(u64::MAX));
+    feed(hash, u64::try_from(piles.len()).unwrap_or(ABSENT_FIELD));
     for snapshot in piles {
         feed_pile_ref(hash, snapshot.pile);
         feed(
             hash,
-            u64::try_from(snapshot.cards.len()).unwrap_or(u64::MAX),
+            u64::try_from(snapshot.cards.len()).unwrap_or(ABSENT_FIELD),
         );
         for tc in &snapshot.cards {
             feed(hash, u64::from(tc.face_up));
@@ -113,6 +109,13 @@ fn feed_piles(hash: &mut u64, piles: &[PileSnapshot]) {
     }
 }
 
+/// Hash value standing for an absent or unrepresentable field.
+const ABSENT_FIELD: u64 = u64::MAX;
+
+/// Bits per index field of a hashed pile reference; the pile kind tag sits above both indexes.
+const PILE_INDEX_BITS: u32 = 8;
+const PILE_TAG_SHIFT: u32 = PILE_INDEX_BITS * 2;
+
 fn feed_pile_ref(hash: &mut u64, pile: PileRef) {
     let (tag, a, b) = match pile {
         PileRef::Stock => (0, 0, 0),
@@ -122,7 +125,7 @@ fn feed_pile_ref(hash: &mut u64, pile: PileRef) {
         PileRef::Cell(i) => (4, u64::from(i), 0),
         PileRef::Pyramid { row, index } => (5, u64::from(row), u64::from(index)),
     };
-    feed(hash, (tag << 16) | (a << 8) | b);
+    feed(hash, (tag << PILE_TAG_SHIFT) | (a << PILE_INDEX_BITS) | b);
 }
 
 fn face_of(card: Card) -> u8 {

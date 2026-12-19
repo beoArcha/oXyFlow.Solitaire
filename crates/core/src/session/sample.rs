@@ -1,13 +1,12 @@
 //! Deterministic sampling of unknown cards from the player's visible state and stock memory.
 
 use super::stock_memory::StockMemory;
-use crate::card::{Card, CardId, Rank, Suit};
+use crate::card::{Card, CardId, Rank, SUITS, Suit};
 use crate::game::{SuitCount, Variant};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::rules::{RANKS, suit_index};
 
-const SUITS: usize = 4;
 const FACE_COUNT: usize = SUITS * (RANKS as usize);
 const SPIDER_ONE_COPIES: u8 = 8;
 const SPIDER_TWO_COPIES: u8 = 4;

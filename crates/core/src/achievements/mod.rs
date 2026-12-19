@@ -1,5 +1,5 @@
-//! Achievement counters, rules and registry (O-121, decision T-71). Pure domain logic: no files,
-//! no SQL, no clocks and no presentation.
+//! Achievement counters, rules and registry. Pure domain logic: no files, no SQL, no clocks and no
+//! presentation.
 
 pub mod counters;
 pub mod registry;

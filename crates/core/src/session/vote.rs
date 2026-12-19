@@ -16,10 +16,10 @@ pub(super) const SAMPLE_WORLDS: usize = 5;
 /// variant and worst < 500 ms in release even when comparing against the rule hint.
 pub(super) const SAMPLE_WORLD_BUDGET: SolveBudget = SolveBudget::nodes(3_500);
 
-/// Minimum world votes (a majority of `SAMPLE_WORLDS`) needed before overriding the rule hint.
+/// Minimum world votes (a majority of `SAMPLE_WORLDS`) for a sampled move to be chosen.
 pub(super) const VOTE_QUORUM: usize = 3;
 
-/// Extra winning worlds a sampled override must score above a non-revealing rule hint.
+/// Extra winning worlds a sampled override must score above a non-stock, non-revealing rule hint.
 pub(super) const CLEAR_MARGIN: usize = 2;
 
 /// Minimum world votes needed to override a non-stock rule hint that reveals a hidden card.

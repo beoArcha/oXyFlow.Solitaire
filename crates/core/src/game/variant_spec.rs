@@ -1,5 +1,4 @@
-//! Domain descriptor for a concrete [`Variant`], built from [`Variant::rules`] (decisions T-72,
-//! T-88).
+//! Domain descriptor for a concrete [`Variant`], built from [`Variant::rules`].
 
 use super::{GameFamily, Variant};
 
@@ -46,7 +45,7 @@ pub struct VariantSpec {
     pub family: GameFamily,
     /// Stable snake_case identifier, never derived from `Debug` or display text.
     pub name: &'static str,
-    /// Additional accepted slugs for CLI and dev-bridge input.
+    /// Additional accepted slugs for dev-bridge game names.
     pub aliases: &'static [&'static str],
     /// Total cards dealt in a fresh game.
     pub deck_size: u16,
