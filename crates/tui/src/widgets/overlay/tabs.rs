@@ -6,15 +6,27 @@ use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::dialog;
 use crate::action::Nav;
 use crate::i18n::{t, t_keys, tf};
 use crate::input::primary_key;
+use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap, Segment};
 
+/// Columns between two top tabs.
 const TAB_GAP: u16 = 2;
+/// Columns of a top-tab arrow, padding included.
 const ARROW_COLUMNS: u16 = 3;
+/// Columns the brackets or spaces around a tab label take.
+const TAB_FRAME_COLUMNS: u16 = 2;
+/// Localization key of the visible-range counter in the footer.
+const POSITION_KEY: &str = "help.rules.position";
+/// Columns between the footer hints and the visible-range counter.
+const POSITION_GAP_COLUMNS: u16 = 1;
+/// Gap between the footer hint groups.
+const FOOTER_GAP: &str = "  ";
 const TAB_ACTIONS: [(Nav, HelpTab); 2] = [(Nav::Help, HelpTab::Keys), (Nav::Rules, HelpTab::Rules)];
 
 /// Which tab of the help window is active.
@@ -112,12 +124,8 @@ impl TopTabs {
     }
 }
 
-fn columns_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
-}
-
 fn tab_width(tab: HelpTab) -> u16 {
-    columns_of(&t(tab.label_key())).saturating_add(2)
+    dialog::columns_of(&t(tab.label_key())).saturating_add(TAB_FRAME_COLUMNS)
 }
 
 /// The row of the box body that holds the top tabs.
@@ -129,10 +137,11 @@ pub fn top_row(body: Rect) -> Rect {
 /// Places the three tabs centered in `row`.
 pub fn top_tabs(row: Rect) -> TopTabs {
     let widths = HelpTab::ALL.map(tab_width);
+    let gaps = u16::try_from(HelpTab::ALL.len().saturating_sub(1)).unwrap_or(u16::MAX);
     let total = widths
         .iter()
         .fold(0_u16, |sum, width| sum.saturating_add(*width))
-        .saturating_add(TAB_GAP * 2);
+        .saturating_add(TAB_GAP.saturating_mul(gaps));
     let mut x = row.x.saturating_add(row.width.saturating_sub(total) / 2);
     let [keys, rules, command_line] = widths.map(|width| {
         let rect = Rect::new(x, row.y, width, 1).intersection(row);
@@ -154,7 +163,7 @@ pub fn top_tabs(row: Rect) -> TopTabs {
     }
 }
 
-/// The arrows that frame a selector row while it has the focus.
+/// The arrows on the left and right sides of the top tab row while it has the focus.
 pub fn arrows(ctx: &ViewCtx<'_>) -> (String, String) {
     (
         format!(" {} ", ctx.glyphs.focus_right),
@@ -204,7 +213,7 @@ pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
                 &[("key", &key_name(Nav::FocusNext))],
             ),
         ),
-        Segment::plain("  "),
+        Segment::plain(FOOTER_GAP),
     ];
     if game_switch {
         segments.push(Segment::plain(tf(
@@ -214,10 +223,10 @@ pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
                 ("right", &key_name(Nav::Right)),
             ],
         )));
-        segments.push(Segment::plain("  "));
+        segments.push(Segment::plain(FOOTER_GAP));
     }
     segments.push(Segment::plain(t_keys("help.command_line.footer_move")));
-    segments.push(Segment::plain("  "));
+    segments.push(Segment::plain(FOOTER_GAP));
     segments.push(Segment::button(
         Nav::Back,
         tf(
@@ -232,14 +241,16 @@ pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
 pub(super) fn rules_footer_min_width() -> u16 {
     let hints: usize = help_footer_segments(true)
         .iter()
-        .map(|segment| usize::from(columns_of(&segment.text)))
+        .map(|segment| usize::from(dialog::columns_of(&segment.text)))
         .sum();
     let position = tf(
-        "help.rules.position",
+        POSITION_KEY,
         &[("from", "1"), ("to", "20"), ("total", "99")],
     );
-    let inner = hints + usize::from(columns_of(&position)) + 1;
-    u16::try_from(inner + 4).unwrap_or(u16::MAX)
+    let chrome = usize::from(InterfaceSize::default().scale().dialog.chrome_columns);
+    let inner =
+        hints + usize::from(dialog::columns_of(&position)) + usize::from(POSITION_GAP_COLUMNS);
+    u16::try_from(inner + chrome).unwrap_or(u16::MAX)
 }
 
 /// Draws the footer of a scrolling tab: the segments on the left, and the visible range on the
@@ -255,7 +266,7 @@ pub fn draw_footer_buttons(
     let overflow = total > 0 && (from > 1 || to < total);
     let position = if overflow {
         tf(
-            "help.rules.position",
+            POSITION_KEY,
             &[
                 ("from", &from.to_string()),
                 ("to", &to.to_string()),
@@ -266,7 +277,7 @@ pub fn draw_footer_buttons(
         String::new()
     };
     let pos_width = if overflow {
-        columns_of(&position).saturating_add(1)
+        dialog::columns_of(&position).saturating_add(POSITION_GAP_COLUMNS)
     } else {
         0
     };

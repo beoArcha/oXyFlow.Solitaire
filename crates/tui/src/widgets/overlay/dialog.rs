@@ -37,8 +37,19 @@ pub struct Text {
     pub buttons: Vec<Button>,
 }
 
+/// Rows a dialog border takes: one on the top and one on the bottom.
 const BORDER_ROWS: u16 = 2;
+/// Columns a dialog border takes: one on the left and one on the right.
+pub(super) const BORDER_COLUMNS: u16 = 2;
+/// Rows a dialog reserves for its button row and the gap above it.
 const BUTTON_ROWS: u16 = 2;
+/// Columns the title's padding adds: one space on each side.
+pub(super) const TITLE_PADDING_COLUMNS: u16 = 2;
+
+/// Localization key of the shared "Yes" dialog button.
+pub(super) const YES_KEY: &str = "common.dialog.yes";
+/// Localization key of the shared "No" dialog button.
+pub(super) const NO_KEY: &str = "common.dialog.no";
 
 const ASCII_BORDER: border::Set<'static> = border::Set {
     top_left: "+",
@@ -51,7 +62,8 @@ const ASCII_BORDER: border::Set<'static> = border::Set {
     horizontal_bottom: "-",
 };
 
-fn columns_of(text: &str) -> u16 {
+/// The display width of `text` in terminal columns, saturating at [`u16::MAX`].
+pub(super) fn columns_of(text: &str) -> u16 {
     u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
@@ -59,7 +71,8 @@ fn button_width(button: &Button, scale: DialogScale) -> u16 {
     columns_of(&button.label).saturating_add(scale.marker_columns)
 }
 
-fn buttons_width(buttons: &[Button], scale: DialogScale) -> u16 {
+/// Columns the buttons take in a row, markers and gaps included.
+pub(super) fn buttons_width(buttons: &[Button], scale: DialogScale) -> u16 {
     let labels: u16 = buttons
         .iter()
         .map(|button| button_width(button, scale))
@@ -138,8 +151,8 @@ pub fn boxed_for(
     let inner = Rect::new(
         frame.x + 1,
         frame.y + 1,
-        frame.width.saturating_sub(2),
-        frame.height.saturating_sub(2),
+        frame.width.saturating_sub(BORDER_COLUMNS),
+        frame.height.saturating_sub(BORDER_ROWS),
     );
     let body = Rect::new(
         inner.x,
@@ -165,7 +178,7 @@ impl Text {
             .min(scale.max_text_columns);
         widest
             .max(buttons_width(&self.buttons, scale))
-            .max(columns_of(&self.title).saturating_add(2))
+            .max(columns_of(&self.title).saturating_add(TITLE_PADDING_COLUMNS))
             .max(scale.min_columns)
             .saturating_add(scale.chrome_columns)
     }

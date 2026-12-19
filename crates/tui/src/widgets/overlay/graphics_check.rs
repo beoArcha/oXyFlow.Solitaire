@@ -1,12 +1,12 @@
-//! The graphics check (D-06, P5-02): a dialog with samples in the oXySol card font (the suits of the
-//! front style, its court emblems, the tile and the mosaic of the back style) and the question
-//! whether they look like cards and not like squares or blanks. "Yes" applies the settings it
-//! carries (glyph mode Font, confirmed); "No" keeps the Unicode glyphs and points to the wiki. In
+//! The graphics check: a dialog with samples in the oXySol card font (the suits of the front
+//! style, its court emblems, the tile and the mosaic of the back style) and the question whether
+//! they look like cards and not like squares or blanks. "Yes" applies the settings it carries
+//! (glyph mode Font, confirmed); "No" leaves the glyph mode unchanged and points to the wiki. In
 //! Windows Terminal it also gives the font face to set in the profile.
 
 use oxysol_core::{Rank, Suit};
 
-use super::dialog::{Button, Text};
+use super::dialog::{Button, NO_KEY, Text, YES_KEY};
 use crate::card_style::CardStyles;
 use crate::i18n::{t, tf};
 use crate::screens::Effect;
@@ -92,8 +92,8 @@ impl GraphicsCheck {
             title: t("settings.graphics.title").into_owned(),
             lines: self.lines.clone(),
             buttons: vec![
-                button("common.dialog.yes", self.yes_focused),
-                button("common.dialog.no", !self.yes_focused),
+                button(YES_KEY, self.yes_focused),
+                button(NO_KEY, !self.yes_focused),
             ],
         }
     }

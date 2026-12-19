@@ -5,7 +5,9 @@ use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::quick_options::{MUSIC, QuickOptions, SOUND, leaders, row_style};
+use super::quick_options::{
+    MUSIC, MUSIC_LABEL_KEY, QuickOptions, SOUND, SOUND_LABEL_KEY, leaders, row_style,
+};
 use crate::action::Nav;
 use crate::app::FontFacts;
 use crate::audio::ChannelSettings;
@@ -20,9 +22,15 @@ use crate::settings::AuraStyle;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
+/// One row for Sound and one for Music.
+pub(super) const CHANNEL_ROWS: usize = 2;
 /// Rows the two sound entries take in the dialog body.
-pub(super) const ROWS: u16 = 2;
-const PAREN_COLS: usize = 2;
+pub(super) const ROWS: u16 = CHANNEL_ROWS as u16;
+/// Columns of a row besides its label, leaders and value: the focus mark and the spaces around
+/// them.
+const ROW_CHROME_COLUMNS: usize = 4;
+/// Columns the parentheses around a blocked value take.
+const BLOCKED_PARENS_COLUMNS: usize = 2;
 
 pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
     blocking_switch_parts(
@@ -105,13 +113,7 @@ pub(super) fn mouse(
     }
     let blocked = is_music_blocked(state);
     let [sound_row, music_row] = &mut state.sound_rows;
-    if handle_row(
-        sound_row,
-        sound,
-        "board.options.sound",
-        &mut state.sound,
-        event,
-    ) {
+    if handle_row(sound_row, sound, SOUND_LABEL_KEY, &mut state.sound, event) {
         state.focus = SOUND;
         return true;
     }
@@ -125,13 +127,7 @@ pub(super) fn mouse(
         }
         return false;
     }
-    if handle_row(
-        music_row,
-        music,
-        "settings.row.music_enabled",
-        &mut state.music,
-        event,
-    ) {
+    if handle_row(music_row, music, MUSIC_LABEL_KEY, &mut state.music, event) {
         state.focus = MUSIC;
         return true;
     }
@@ -158,8 +154,8 @@ fn row_text(
 ) -> String {
     let name = t(label_key);
     let leaders = leaders(&name);
-    let extra = if blocked { PAREN_COLS } else { 0 };
-    let used = name.chars().count() + leaders.chars().count() + 4 + extra;
+    let extra = if blocked { BLOCKED_PARENS_COLUMNS } else { 0 };
+    let used = name.chars().count() + leaders.chars().count() + ROW_CHROME_COLUMNS + extra;
     let used = u16::try_from(used).unwrap_or(u16::MAX);
     let track_width = sound_row::track_width_for(width.saturating_sub(used));
     let content = sound_row::value_text(value, track_width, unicode, None);
@@ -181,7 +177,7 @@ pub(super) fn draw(
     let available = state.audio_available && ctx.audio_status.is_ready();
     let sound_focused = state.focus == SOUND;
     let sound_text = row_text(
-        "board.options.sound",
+        SOUND_LABEL_KEY,
         state.sound,
         sound.width,
         marker(ctx, sound_focused),
@@ -197,7 +193,7 @@ pub(super) fn draw(
     let blocked = is_music_blocked(state);
     let music_focused = !blocked && state.focus == MUSIC;
     let music_text = row_text(
-        "settings.row.music_enabled",
+        MUSIC_LABEL_KEY,
         state.music,
         music.width,
         marker(ctx, music_focused),

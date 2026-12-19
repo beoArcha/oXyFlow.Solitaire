@@ -13,4 +13,9 @@ pub(super) use self::labels::{
     reason_text, skip_label, slider_wanted_width,
 };
 
+/// Columns between the Mute now and Mute always buttons.
 pub(super) const MUTE_BUTTON_GAP: u16 = 2;
+/// Key that mutes the win sound now.
+pub(super) const MUTE_NOW_SHORTCUT: char = 'x';
+/// Key that toggles the win sound for future wins.
+pub(super) const MUTE_ALWAYS_SHORTCUT: char = 'X';

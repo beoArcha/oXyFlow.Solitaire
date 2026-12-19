@@ -1,4 +1,4 @@
-//! The six text dialogs: a title, one or more lines and one to four buttons. They share one size,
+//! The text dialogs: a title, one or more lines and one to four buttons. They share one size,
 //! one drawing, one focus ring, one Enter and one Esc; a member added here is a compile error at
 //! every place that must know it.
 
@@ -6,7 +6,7 @@ use ratatui::Frame;
 use ratatui::crossterm::event::MouseEvent;
 use ratatui::layout::Rect;
 
-use super::dialog::{self, Button, Geometry, Text};
+use super::dialog::{self, Button, Geometry, NO_KEY, Text, YES_KEY};
 use super::graphics_check::GraphicsCheck;
 use super::no_moves::DeadEnd;
 use super::{no_moves, pause, search};
@@ -47,7 +47,8 @@ pub enum TextDialog {
         on_no: Option<Box<Effect>>,
         yes_focused: bool,
     },
-    /// The graphics check: samples in the oXySol card font and the question whether they look right.
+    /// The graphics check: samples in the oXySol card font and the question whether they look
+    /// right.
     GraphicsCheck(GraphicsCheck),
     /// A notice with one button; `message` is a localization key.
     Alert { message: &'static str },
@@ -119,11 +120,11 @@ impl TextDialog {
                 lines: vec![t(prompt).into_owned()],
                 buttons: vec![
                     Button {
-                        label: t("common.dialog.yes").into_owned(),
+                        label: t(YES_KEY).into_owned(),
                         focused: *yes_focused,
                     },
                     Button {
-                        label: t("common.dialog.no").into_owned(),
+                        label: t(NO_KEY).into_owned(),
                         focused: !*yes_focused,
                     },
                 ],
@@ -174,8 +175,8 @@ impl TextDialog {
         }
     }
 
-    /// Moves the focus to the next or the previous button, wrapping. A dialog with one button keeps
-    /// the keys out of its `Enter` path and reports `false`.
+    /// Moves the focus to the next or the previous button, wrapping. A dialog with one button has
+    /// no focus to move and reports `false`.
     fn step_focus(&mut self, forward: bool) -> bool {
         match self {
             TextDialog::Pause {
@@ -204,7 +205,7 @@ impl TextDialog {
         }
     }
 
-    /// The index of the focused button in the order it is drawn, 0 when there is one.
+    /// The index of the focused button in the order it is drawn, 0 for a dialog with one button.
     pub fn focus_index(&self) -> usize {
         match self {
             TextDialog::Pause {
@@ -298,7 +299,8 @@ impl TextDialog {
         }
     }
 
-    /// Handles a mouse event: a click on a button presses it, any other event keeps the dialog open.
+    /// Handles a mouse event: a click on a button presses it, any other event keeps the dialog
+    /// open.
     pub fn handle_mouse(
         &mut self,
         area: Rect,

@@ -9,6 +9,7 @@ use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::HELP_TITLE_KEY;
 use super::dialog::{self, Geometry};
 use super::help;
 use super::tabs::{HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
@@ -24,9 +25,18 @@ use crate::widgets::scrollbar::{self, Metrics};
 /// the footer row.
 pub const VIEW_ROWS: usize = 21;
 
+/// Lines PageUp and PageDown move the text.
 const PAGE_LINES: i32 = 20;
+/// Lines one mouse wheel notch moves the text.
 const WHEEL_LINES: i32 = 3;
+/// Character that ends a heading line.
 const HEADING_SUFFIX: char = ':';
+/// Rows of the tab strip at the top of the help box.
+const TAB_ROW_ROWS: u16 = 1;
+/// Rows of the separator rule above the footer.
+const RULE_ROWS: u16 = 1;
+/// Rows of the footer hint row.
+const FOOTER_ROWS: u16 = 1;
 
 /// The open tab: the first visible line of the text and the text rows the box shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,7 +88,7 @@ impl CommandLine {
         self.capture_anchor();
     }
 
-    /// Takes the anchor of the current scroll from the centred lines.
+    /// Takes the anchor of the current scroll from the text lines.
     pub fn capture_anchor(&mut self) {
         let counts = super::scroll_anchor::counts_of_lines(&lines());
         self.note_anchor(&counts);
@@ -178,10 +188,10 @@ pub fn handle_mouse_for(
 
 fn parts(body: Rect) -> Parts {
     let [tabs, text, rule, footer] = Layout::vertical([
-        Constraint::Length(1),
+        Constraint::Length(TAB_ROW_ROWS),
         Constraint::Fill(1),
-        Constraint::Length(1),
-        Constraint::Length(1),
+        Constraint::Length(RULE_ROWS),
+        Constraint::Length(FOOTER_ROWS),
     ])
     .areas(body);
     Parts {
@@ -207,7 +217,7 @@ pub fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
 /// Draws the tab over `area` and returns its footer buttons.
 pub fn draw(frame: &mut Frame, area: Rect, state: &CommandLine, ctx: &ViewCtx<'_>) -> FooterMap {
     let geometry = geometry_for(area, ctx.settings.interface_size);
-    dialog::draw_box(frame, &geometry, &t("common.dialog.help_title"), ctx);
+    dialog::draw_box(frame, &geometry, &t(HELP_TITLE_KEY), ctx);
     let Parts {
         tabs,
         text,
