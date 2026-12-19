@@ -29,6 +29,7 @@ impl Metrics {
         self.total.saturating_sub(self.view)
     }
 
+    /// Lines a page click moves: all but one shown line, so one line of context stays.
     fn page(&self) -> usize {
         self.view.saturating_sub(1).max(1)
     }

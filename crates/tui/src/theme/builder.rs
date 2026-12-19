@@ -3,18 +3,21 @@
 
 use std::sync::OnceLock;
 
+use super::contrast::MIN_HIGH_CONTRAST;
 use super::face;
 use super::palette::Palette;
 use super::{Theme, ThemeId, resolve};
 use crate::caps::ColorDepth;
 use crate::settings::{CardFaceTint, ColorVision};
 
-const LOW_VISION_TARGET: f32 = 7.0;
-const BACK_THEME_COUNT: usize = 2 * 3 * 2;
+const BACK_PALETTE_COUNT: usize = 2;
+const COLOR_DEPTH_COUNT: usize = 3;
+const LOW_VISION_STATES: usize = 2;
+const BACK_THEME_COUNT: usize = BACK_PALETTE_COUNT * COLOR_DEPTH_COUNT * LOW_VISION_STATES;
 
 pub(super) fn text_target(id: ThemeId, low_vision: bool) -> f32 {
     if low_vision {
-        LOW_VISION_TARGET
+        MIN_HIGH_CONTRAST
     } else {
         id.contrast_target()
     }
@@ -77,6 +80,7 @@ pub(super) fn back_theme(id: ThemeId, depth: ColorDepth, low_vision: bool) -> Th
         ColorDepth::Ansi256 => 1,
         ColorDepth::TrueColor => 2,
     };
-    let slot = theme * 6 + depth_index * 2 + usize::from(low_vision);
+    let slot =
+        (theme * COLOR_DEPTH_COUNT + depth_index) * LOW_VISION_STATES + usize::from(low_vision);
     *CACHE[slot].get_or_init(|| Theme::new(target, depth).with_low_vision(low_vision))
 }

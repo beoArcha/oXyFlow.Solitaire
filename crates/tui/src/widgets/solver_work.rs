@@ -67,8 +67,8 @@ impl SolverWorkWidget {
     }
 }
 
-/// Appends the localized hint `key` with `seconds` and `key` params to `text` once `seconds`
-/// is known.
+/// Appends the stop hint named by localization key `key` to `text` once `seconds` is known;
+/// `key_name` is the key the player presses to stop.
 pub fn with_stop_hint(text: String, key: &str, seconds: Option<u64>, key_name: &str) -> String {
     let Some(seconds) = seconds else {
         return text;

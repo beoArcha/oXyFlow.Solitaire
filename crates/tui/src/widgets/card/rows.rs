@@ -2,15 +2,16 @@
 
 use ratatui::layout::Rect;
 
-use super::paint::{Painter, width_of};
+use super::paint::Painter;
 use super::{Face, Look, Mark, label};
 use crate::glyphs::Glyphs;
+use crate::widgets::text::columns_of;
 
 fn fitting(symbols: Vec<&'static str>, room: u16) -> String {
     let mut shown = String::new();
     let mut used = 0;
     for symbol in symbols {
-        used += width_of(symbol);
+        used += columns_of(symbol);
         if used > room {
             break;
         }
@@ -32,7 +33,7 @@ pub(super) fn paint_top_row(
         Face::Up(card) => {
             let text = label(card, glyphs);
             painter.text(area.x + 1, area.y, &text, look.fill);
-            width_of(&text)
+            columns_of(&text)
         }
         Face::Down | Face::Slot(_) => 0,
     };
@@ -40,7 +41,7 @@ pub(super) fn paint_top_row(
         mark.symbols(glyphs, low_vision),
         inner.saturating_sub(label_width),
     );
-    let x = area.right() - 1 - width_of(&shown);
+    let x = area.right() - 1 - columns_of(&shown);
     painter.text(x, area.y, &shown, look.border);
 }
 
@@ -62,7 +63,7 @@ pub(super) fn paint_bottom_row(
         (None, Face::Down | Face::Slot(_)) => None,
     };
     let Some(text) = text else { return };
-    let x = (area.right() - 1).saturating_sub(width_of(&text));
+    let x = (area.right() - 1).saturating_sub(columns_of(&text));
     let style = if face.is_slot() {
         look.border
     } else {

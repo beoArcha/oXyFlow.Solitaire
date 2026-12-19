@@ -1,22 +1,22 @@
 //! The felt of the table for the table colour setting. A preset must pass the contrast tests of
-//! everything drawn on the table; a preset that fails is drawn in the nearest shade that passes, and
-//! the player is told so.
+//! everything drawn on the table; a preset that fails is drawn in the nearest shade that passes,
+//! and the player is told so.
 
 use ratatui::style::Color;
 
 use super::ThemeId;
-use super::contrast::contrast_ratio;
+use super::contrast::{MIN_GRAPHIC_CONTRAST, contrast_ratio};
 use super::palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token, swatch};
 use crate::settings::TableColour;
 
 #[cfg(test)]
 mod tests;
 
-/// Graphics drawn on the felt must reach 3:1 (WCAG 1.4.11), as the theme's own felt does.
-const GRAPHIC_TARGET: f32 = 3.0;
+/// Full mix weight in percent for linear channel blending.
+pub(super) const FULL_MIX_PERCENT: i32 = 100;
 
-/// The search takes `SHADE_STEPS` steps of `SHADE_STEP_PERCENT` from a failing preset toward white or
-/// black, and stops at the first shade that passes.
+/// The search takes `SHADE_STEPS` steps of `SHADE_STEP_PERCENT` from a failing preset toward white
+/// or black, and stops at the first shade that passes.
 const SHADE_STEPS: i32 = 20;
 const SHADE_STEP_PERCENT: i32 = 5;
 const WHITE: [u8; 3] = [255, 255, 255];
@@ -62,7 +62,7 @@ pub fn passes_target(text_target: f32, palette: &Palette, rgb: [u8; 3]) -> bool 
         .iter()
         .chain(MARK_PAIRS.iter())
         .filter(|(_, bg)| *bg == Token::Table)
-        .all(|(fg, _)| contrast_ratio(probe.swatch(*fg).rgb, rgb) >= GRAPHIC_TARGET);
+        .all(|(fg, _)| contrast_ratio(probe.swatch(*fg).rgb, rgb) >= MIN_GRAPHIC_CONTRAST);
     text_ok && graphic_ok
 }
 
@@ -134,13 +134,14 @@ pub fn hex(rgb: [u8; 3]) -> String {
     format!("#{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2])
 }
 
-/// `from` moved `percent` of the way toward the colour `toward`, channel by channel. Every channel
-/// stays between its start and its target, so it is always a valid channel.
+/// `from` moved `percent` of the way toward the colour `toward`, channel by channel. For `percent`
+/// in `0..=100`, every channel stays between its start and its target, so it is always a valid
+/// channel.
 pub(super) fn mix(from: [u8; 3], toward: [u8; 3], percent: i32) -> [u8; 3] {
     std::array::from_fn(|index| {
         let start = i32::from(from[index]);
         let end = i32::from(toward[index]);
-        let moved = start + (end - start) * percent / 100;
+        let moved = start + (end - start) * percent / FULL_MIX_PERCENT;
         u8::try_from(moved).unwrap_or(from[index])
     })
 }

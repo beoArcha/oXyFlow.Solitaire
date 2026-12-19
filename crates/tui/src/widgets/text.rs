@@ -1,6 +1,12 @@
 //! Text helpers shared by the widgets.
 
-/// Words of `text` packed into rows of at most `width` columns; a longer word gets a row of its own.
+/// Columns `text` takes: one per character, capped at `u16::MAX`.
+pub fn columns_of(text: &str) -> u16 {
+    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
+}
+
+/// Words of `text` packed into rows of at most `width` columns; a longer word gets a row of
+/// its own.
 pub fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
@@ -19,15 +25,7 @@ const ELLIPSIS: &str = "...";
 
 /// `text` cut to `width` columns; a cut text ends with an ASCII ellipsis.
 pub fn clip(text: &str, width: usize) -> String {
-    if text.chars().count() <= width {
-        return text.to_owned();
-    }
-    let kept = width.saturating_sub(ELLIPSIS.len());
-    let head: String = text.chars().take(kept).collect();
-    if kept == 0 {
-        return text.chars().take(width).collect();
-    }
-    format!("{head}{ELLIPSIS}")
+    clip_end(text, width, false)
 }
 
 /// `text` cut to `width` columns, keeping its start: a cut text ends with an ellipsis, one cell of

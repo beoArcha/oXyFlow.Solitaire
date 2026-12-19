@@ -26,10 +26,13 @@ const BOTTOM_RIGHT: Part = 3;
 const HORIZONTAL: Part = 4;
 const VERTICAL: Part = 5;
 
-const FOCUS_FRAME: [&str; 6] = ["┌", "┐", "└", "┘", "─", "│"];
-const CARRY_FRAME: [&str; 6] = ["╔", "╗", "╚", "╝", "═", "║"];
-const FOCUS_FRAME_ASCII: [&str; 6] = ["+", "+", "+", "+", "-", "|"];
-const CARRY_FRAME_ASCII: [&str; 6] = ["#", "#", "#", "#", "=", "H"];
+/// Parts in a frame set: the four corners, then the horizontal and vertical lines.
+const FRAME_PARTS: usize = 6;
+
+const FOCUS_FRAME: [&str; FRAME_PARTS] = ["┌", "┐", "└", "┘", "─", "│"];
+const CARRY_FRAME: [&str; FRAME_PARTS] = ["╔", "╗", "╚", "╝", "═", "║"];
+const FOCUS_FRAME_ASCII: [&str; FRAME_PARTS] = ["+", "+", "+", "+", "-", "|"];
+const CARRY_FRAME_ASCII: [&str; FRAME_PARTS] = ["#", "#", "#", "#", "=", "H"];
 
 /// The three halos of the board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -153,7 +156,7 @@ fn occupied(geometry: &BoardGeometry, x: u16, y: u16) -> bool {
 /// style, and its colour.
 struct Look {
     symbol: &'static str,
-    frame: Option<&'static [&'static str; 6]>,
+    frame: Option<&'static [&'static str; FRAME_PARTS]>,
     style: Style,
 }
 
@@ -200,7 +203,7 @@ pub fn draw(
     let rings = settings.aura_size.rings();
     let framed = settings.aura_style == AuraStyle::Frame;
     let tint = settings.aura_colour.token();
-    let look = |symbol, token, frame: Option<&'static [&'static str; 6]>| {
+    let look = |symbol, token, frame: Option<&'static [&'static str; FRAME_PARTS]>| {
         let base = theme.style(tint.unwrap_or(token), Token::Table);
         let style = if settings.low_vision {
             base.add_modifier(Modifier::BOLD)

@@ -49,32 +49,44 @@ pub const fn ansi16_rgb(color: Color) -> Option<[u8; 3]> {
     Some(ANSI16_REFERENCE[index])
 }
 
+pub(super) const ANSI16_COUNT: usize = 16;
+pub(super) const ANSI256_FIRST: u8 = 16;
+pub(super) const ANSI256_CUBE_END: u8 = 231;
+pub(super) const ANSI256_GRAY_START: u8 = 232;
+pub(super) const ANSI256_LAST: u8 = 255;
+
 const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+const CUBE_SIDE: usize = CUBE_LEVELS.len();
+const CUBE_RED_STRIDE: usize = CUBE_SIDE * CUBE_SIDE;
+const ANSI256_CUBE_COUNT: usize = CUBE_SIDE * CUBE_SIDE * CUBE_SIDE;
+const ANSI256_GRAY_COUNT: u8 = ANSI256_LAST - ANSI256_GRAY_START + 1;
+const GRAY_BASE: u8 = 8;
+const GRAY_STEP: u8 = 10;
 
 /// Reference RGB value of an ANSI 256-color index, matching the SVG/PNG exporter.
 #[must_use]
 pub fn ansi256_rgb(index: u8) -> [u8; 3] {
     match index {
-        0..=15 => ANSI16_REFERENCE[usize::from(index)],
-        16..=231 => {
-            let cube = usize::from(index - 16);
+        0..ANSI256_FIRST => ANSI16_REFERENCE[usize::from(index)],
+        ANSI256_FIRST..=ANSI256_CUBE_END => {
+            let cube = usize::from(index - ANSI256_FIRST);
             [
-                CUBE_LEVELS[cube / 36],
-                CUBE_LEVELS[(cube / 6) % 6],
-                CUBE_LEVELS[cube % 6],
+                CUBE_LEVELS[cube / CUBE_RED_STRIDE],
+                CUBE_LEVELS[(cube / CUBE_SIDE) % CUBE_SIDE],
+                CUBE_LEVELS[cube % CUBE_SIDE],
             ]
         }
-        232..=255 => {
-            let gray = 8 + (index - 232) * 10;
+        ANSI256_GRAY_START..=ANSI256_LAST => {
+            let gray = GRAY_BASE + (index - ANSI256_GRAY_START) * GRAY_STEP;
             [gray, gray, gray]
         }
     }
 }
 
-const fn squared_distance(r1: u8, g1: u8, b1: u8, r2: u8, g2: u8, b2: u8) -> u32 {
-    let dr = r1 as i32 - r2 as i32;
-    let dg = g1 as i32 - g2 as i32;
-    let db = b1 as i32 - b2 as i32;
+pub(super) const fn squared_distance(a: [u8; 3], b: [u8; 3]) -> u32 {
+    let dr = a[0] as i32 - b[0] as i32;
+    let dg = a[1] as i32 - b[1] as i32;
+    let db = a[2] as i32 - b[2] as i32;
     (dr * dr + dg * dg + db * db) as u32
 }
 
@@ -84,29 +96,28 @@ const fn squared_distance(r1: u8, g1: u8, b1: u8, r2: u8, g2: u8, b2: u8) -> u32
 /// (indices 232..=255) by squared Euclidean distance. Never returns 0..=15.
 #[must_use]
 pub fn rgb_to_ansi256(r: u8, g: u8, b: u8) -> u8 {
-    let mut best_index = 16;
+    let target = [r, g, b];
+    let mut best_index = ANSI256_FIRST;
     let mut best_dist = u32::MAX;
 
-    for cube_idx in 0..216 {
-        let ri = cube_idx / 36;
-        let gi = (cube_idx / 6) % 6;
-        let bi = cube_idx % 6;
-        let cr = CUBE_LEVELS[ri];
-        let cg = CUBE_LEVELS[gi];
-        let cb = CUBE_LEVELS[bi];
-        let dist = squared_distance(r, g, b, cr, cg, cb);
+    for cube_idx in 0..ANSI256_CUBE_COUNT {
+        let ri = cube_idx / CUBE_RED_STRIDE;
+        let gi = (cube_idx / CUBE_SIDE) % CUBE_SIDE;
+        let bi = cube_idx % CUBE_SIDE;
+        let candidate = [CUBE_LEVELS[ri], CUBE_LEVELS[gi], CUBE_LEVELS[bi]];
+        let dist = squared_distance(target, candidate);
         if dist < best_dist {
             best_dist = dist;
-            best_index = 16 + cube_idx as u8;
+            best_index = ANSI256_FIRST + cube_idx as u8;
         }
     }
 
-    for i in 0..24 {
-        let v = 8 + 10 * i;
-        let dist = squared_distance(r, g, b, v, v, v);
+    for i in 0..ANSI256_GRAY_COUNT {
+        let v = GRAY_BASE + GRAY_STEP * i;
+        let dist = squared_distance(target, [v, v, v]);
         if dist < best_dist {
             best_dist = dist;
-            best_index = 232 + i;
+            best_index = ANSI256_GRAY_START + i;
         }
     }
 

@@ -6,6 +6,7 @@ use ratatui::style::Color;
 
 use super::ansi::{ansi256_rgb, rgb_to_ansi256};
 use super::candidates::nearest_index_meeting;
+use super::contrast::MIN_HIGH_CONTRAST;
 use super::palette::{Palette, Swatch, swatch};
 use crate::caps::ColorDepth;
 use crate::settings::{CardFaceTint, ColorVision};
@@ -110,8 +111,7 @@ fn light_four_color(face: Swatch, spades: Swatch, vision: ColorVision) -> SuitCo
     }
 }
 
-const FACE_TARGET: f32 = 7.0;
-const CARD_FACE_COUNT: usize = CardFaceTint::ALL.len();
+pub(super) const CARD_FACE_COUNT: usize = CardFaceTint::ALL.len();
 
 /// The four-color suit swatches of every card-face tint, resolved for `depth`.
 pub(super) fn resolved_suits(
@@ -138,7 +138,7 @@ fn resolve_tint_suits(
     let target = if tint == CardFaceTint::Theme {
         text_target
     } else {
-        FACE_TARGET
+        MIN_HIGH_CONTRAST
     };
     let (face_index, face) = if tint == CardFaceTint::Theme {
         let face = resolved.card_face;

@@ -19,7 +19,8 @@ pub mod token_data;
 pub mod vision;
 
 use builder::{assemble, back_theme, text_target, tint_index};
-use face::SuitColors;
+use contrast::{MIN_HIGH_CONTRAST, MIN_TEXT_CONTRAST};
+use face::{CARD_FACE_COUNT, SuitColors};
 use oxysol_core::{Color as SuitColor, Suit};
 use ratatui::style::{Color, Modifier, Style};
 use serde::{Deserialize, Serialize};
@@ -29,8 +30,6 @@ pub use palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token}
 
 use crate::caps::ColorDepth;
 use crate::settings::{CardBack, CardFaceTint, ColorVision, TableColour};
-
-const CARD_FACE_COUNT: usize = CardFaceTint::ALL.len();
 
 /// A built-in theme, or the player's custom theme from `theme.toml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -84,8 +83,8 @@ impl ThemeId {
             | ThemeId::Dracula
             | ThemeId::Nord
             | ThemeId::Gruvbox
-            | ThemeId::Custom => 4.5,
-            ThemeId::HighContrast => 7.0,
+            | ThemeId::Custom => MIN_TEXT_CONTRAST,
+            ThemeId::HighContrast => MIN_HIGH_CONTRAST,
         }
     }
 }
@@ -194,7 +193,8 @@ impl Theme {
         )
     }
 
-    /// This theme with low-vision contrast (7:1 for every text pair, no dim text) enabled or off.
+    /// This theme with low-vision contrast (7:1 target for text pairs, `TextMuted` mapped to
+    /// `Text`) enabled or off.
     pub fn with_low_vision(&self, low_vision: bool) -> Self {
         let palette = palette_for(self.id, self.base, self.vision, low_vision);
         assemble(
@@ -214,7 +214,9 @@ impl Theme {
     }
 
     /// The palette resolved for the theme's color depth. At 256 colors its RGB values are the
-    /// chosen fixed ANSI-256 colors; at true color and 16 colors it equals [`Self::palette`].
+    /// chosen fixed ANSI-256 colors; at true color and normal 16 colors it equals
+    /// [`Self::palette`]. In low-vision 16-color mode its named ANSI colors are fitted to the
+    /// contrast targets.
     pub fn resolved_palette(&self) -> &Palette {
         &self.resolved
     }
@@ -266,8 +268,8 @@ impl Theme {
             .add_modifier(Modifier::BOLD | Modifier::REVERSED)
     }
 
-    /// This theme with its felt replaced by the felt of `colour` (or the shade of it that passes the
-    /// contrast tests here). Every token of the table, the texture and the cards on it follow.
+    /// This theme with its felt replaced by the felt of `colour` (or the shade of it that passes
+    /// the contrast tests here). Every token of the table, the texture and the cards on it follow.
     pub fn with_table(&self, colour: TableColour) -> Self {
         let target = text_target(self.id, self.low_vision);
         let felt = table::felt_with_target(target, &self.palette, colour);
