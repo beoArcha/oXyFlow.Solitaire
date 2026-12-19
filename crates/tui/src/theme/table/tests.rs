@@ -172,7 +172,9 @@ fn felt_in_uses_custom_palette_only_for_custom_theme() {
             | ThemeId::Nord
             | ThemeId::Gruvbox
             | ThemeId::SnowyHolidays
-            | ThemeId::FireworksEve => felt_for(id, TableColour::Green),
+            | ThemeId::FireworksEve
+            | ThemeId::TokyoNight
+            | ThemeId::MiamiDay => felt_for(id, TableColour::Green),
         };
         assert_eq!(felt_in(id, Some(&custom), TableColour::Green), expected);
     }

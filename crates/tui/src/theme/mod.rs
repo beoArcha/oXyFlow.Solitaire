@@ -17,6 +17,7 @@ pub mod table;
 pub mod table_feel;
 pub mod token_data;
 pub mod vision;
+mod vision_marks;
 
 use builder::{assemble, back_theme, text_target, tint_index};
 use contrast::{MIN_HIGH_CONTRAST, MIN_TEXT_CONTRAST};
@@ -44,12 +45,14 @@ pub enum ThemeId {
     Gruvbox,
     SnowyHolidays,
     FireworksEve,
+    TokyoNight,
+    MiamiDay,
     Custom,
 }
 
 impl ThemeId {
     /// Every built-in theme, in the order of the settings screen.
-    pub const ALL: [ThemeId; 9] = [
+    pub const ALL: [ThemeId; 11] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
@@ -59,10 +62,12 @@ impl ThemeId {
         ThemeId::Gruvbox,
         ThemeId::SnowyHolidays,
         ThemeId::FireworksEve,
+        ThemeId::TokyoNight,
+        ThemeId::MiamiDay,
     ];
 
     /// Every theme including `Custom`, in the order of the settings screen.
-    pub const ALL_WITH_CUSTOM: [ThemeId; 10] = [
+    pub const ALL_WITH_CUSTOM: [ThemeId; 12] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
@@ -72,6 +77,8 @@ impl ThemeId {
         ThemeId::Gruvbox,
         ThemeId::SnowyHolidays,
         ThemeId::FireworksEve,
+        ThemeId::TokyoNight,
+        ThemeId::MiamiDay,
         ThemeId::Custom,
     ];
 
@@ -91,6 +98,8 @@ impl ThemeId {
             | ThemeId::Gruvbox
             | ThemeId::SnowyHolidays
             | ThemeId::FireworksEve
+            | ThemeId::TokyoNight
+            | ThemeId::MiamiDay
             | ThemeId::Custom => MIN_TEXT_CONTRAST,
             ThemeId::HighContrast => MIN_HIGH_CONTRAST,
         }

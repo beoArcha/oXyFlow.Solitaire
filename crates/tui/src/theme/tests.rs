@@ -67,6 +67,29 @@ fn a_theme_with_the_field_frame_has_a_border_that_reaches_three_to_one_on_the_ba
 }
 
 #[test]
+fn built_in_themes_fall_on_the_expected_table_luminance_side() {
+    for id in ThemeId::ALL {
+        assert_eq!(
+            super::vision_marks::has_light_table(&id.palette()),
+            id == ThemeId::MiamiDay,
+            "{id:?}"
+        );
+    }
+    assert!(!super::vision_marks::has_light_table(
+        &ThemeId::Light.palette()
+    ));
+    assert!(!super::vision_marks::has_light_table(
+        &ThemeId::SnowyHolidays.palette()
+    ));
+    for id in [ThemeId::Light, ThemeId::SnowyHolidays, ThemeId::MiamiDay] {
+        assert!(
+            super::vision_marks::has_light_background(&id.palette()),
+            "{id:?}"
+        );
+    }
+}
+
+#[test]
 fn only_a_theme_whose_felt_is_the_background_draws_the_field_frame() {
     for id in ThemeId::ALL {
         let felt = contrast_ratio(rgb(id, Token::Table), rgb(id, Token::Background));

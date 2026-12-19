@@ -1,0 +1,32 @@
+# The Tokyo Night theme: a deep indigo night with blue, cyan and magenta neon accents.
+# Based on Tokyo Night by folke (github.com/folke/tokyonight.nvim,
+# lua/tokyonight/colors/storm.lua and lua/tokyonight/colors/night.lua, Apache License 2.0),
+# adapted for the TUI: card_red is red1 #DB4B4B darkened to #9F2438 for contrast.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [26, 27, 38], ansi16 = "black" }
+surface = { rgb = [41, 46, 66], ansi16 = "black" }
+text = { rgb = [192, 202, 245], ansi16 = "white" }
+text_muted = { rgb = [169, 177, 214], ansi16 = "gray" }
+accent = { rgb = [122, 162, 247], ansi16 = "light_blue" }
+border = { rgb = [115, 122, 162], ansi16 = "gray" }
+border_focus = { rgb = [224, 175, 104], ansi16 = "light_yellow" }
+focus_fg = { rgb = [26, 27, 38], ansi16 = "black" }
+focus_bg = { rgb = [122, 162, 247], ansi16 = "light_blue" }
+error = { rgb = [247, 118, 142], ansi16 = "light_red" }
+success = { rgb = [158, 206, 106], ansi16 = "light_green" }
+table = { rgb = [22, 22, 30], ansi16 = "black" }
+table_text = { rgb = [192, 202, 245], ansi16 = "white" }
+slot = { rgb = [125, 207, 255], ansi16 = "light_cyan" }
+card_face = { rgb = [180, 249, 248], ansi16 = "white" }
+card_back = { rgb = [122, 162, 247], ansi16 = "light_blue" }
+card_back_mark = { rgb = [26, 27, 38], ansi16 = "black" }
+card_red = { rgb = [159, 36, 56], ansi16 = "red" }
+card_black = { rgb = [26, 27, 38], ansi16 = "black" }
+target = { rgb = [224, 175, 104], ansi16 = "light_yellow" }
+selection = { rgb = [125, 207, 255], ansi16 = "light_cyan" }
+hint = { rgb = [255, 0, 124], ansi16 = "light_magenta" }
+aura_focus = { rgb = [180, 249, 248], ansi16 = "light_cyan" }
+aura_carry = { rgb = [187, 154, 247], ansi16 = "light_magenta" }

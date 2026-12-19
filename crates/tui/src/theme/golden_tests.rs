@@ -65,6 +65,6 @@ fn golden(depth: ColorDepth) -> u64 {
 
 #[test]
 fn true_color_and_256_color_output_keeps_its_known_hash() {
-    assert_eq!(golden(ColorDepth::TrueColor), 0x237d_0061_2ea3_9bcb);
-    assert_eq!(golden(ColorDepth::Ansi256), 0xf734_31db_b344_49c6);
+    assert_eq!(golden(ColorDepth::TrueColor), 0xb4f4_c5f7_73f3_967b);
+    assert_eq!(golden(ColorDepth::Ansi256), 0x1d5d_c484_8d60_810f);
 }

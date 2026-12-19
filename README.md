@@ -41,7 +41,7 @@ macOS. It is a test release (0.7): every game plays from start to finish.
 - **Achievements.** 21 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
   when you earn one, the latest one stays in the corner when there is room, and the Achievements screen in the main menu
   lists them all with the date each was earned.
-- **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; nine themes,
+- **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; eleven themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
 - **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
