@@ -3,9 +3,14 @@ set -eu
 
 REPO_TARBALL_URL="https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz"
 RUSTUP_URL="https://sh.rustup.rs"
+DEFAULT_RUST_VERSION="1.99.1"
 
+SCRIPT_DIR="$(CDPATH='' cd "$(dirname "$0")" && pwd)"
 MODE=""
 NO_AUDIO=0
+TARGET=""
+EXPECTED_RUST_VERSION=""
+ACTUAL_RUST_VERSION=""
 OS=""
 PKG_MGR=""
 WORK_DIR=""
@@ -13,7 +18,10 @@ WORK_DIR=""
 MISSING_CURL=0
 MISSING_TAR=0
 MISSING_RUST=0
+MISSING_RUST_VERSION=0
+MISSING_TARGET=0
 MISSING_CC=0
+MISSING_MUSL=0
 MISSING_PKG_CONFIG=0
 MISSING_ALSA=0
 MISSING_COUNT=0
@@ -29,17 +37,19 @@ trap cleanup EXIT INT TERM
 
 usage() {
     cat <<'EOF'
-Usage: install.sh [MODE] [--no-audio] [--help]
+Usage: install.sh [MODE] [--target <triple>] [--no-audio] [--help]
 
 Modes:
-  --check      Check dependencies and stop at the first problem (non-zero exit).
-  --list       List every missing dependency and the command to install it.
-  --install    Install missing dependencies (after asking), re-check, then build
-               and install oxysol from the release branch into ~/.cargo/bin.
+  --check            Check every build dependency (Rust version, target, tools),
+                     print every missing part with its install command, and exit non-zero.
+  --list             List every missing dependency and the command to install it (exit 0).
+  --install          Install missing dependencies (after asking), re-check, then build
+                     and install oxysol from the release branch into ~/.cargo/bin.
 
 Options:
-  --no-audio   Skip ALSA/pkg-config checks and build with --no-default-features.
-  -h, --help   Show this help message.
+  --target <triple>  Target triple to check (defaults to the rustc host target).
+  --no-audio         Skip ALSA/pkg-config checks and build with --no-default-features.
+  -h, --help         Show this help message.
 
 Without a mode flag, an interactive terminal asks which mode to run;
 a non-interactive run behaves like --list.
@@ -60,6 +70,23 @@ parse_args() {
                 ;;
             --no-audio)
                 NO_AUDIO=1
+                ;;
+            --target)
+                if [ "$#" -lt 2 ]; then
+                    printf 'Missing value for --target\n' >&2
+                    usage >&2
+                    exit 2
+                fi
+                TARGET="$2"
+                shift
+                ;;
+            --target=*)
+                TARGET="${1#--target=}"
+                if [ -z "$TARGET" ]; then
+                    printf 'Missing value for --target\n' >&2
+                    usage >&2
+                    exit 2
+                fi
                 ;;
             -h|--help)
                 usage
@@ -108,6 +135,14 @@ detect_platform() {
                 PKG_MGR="none"
             fi
             ;;
+        FreeBSD)
+            OS="freebsd"
+            if command -v pkg >/dev/null 2>&1; then
+                PKG_MGR="pkg"
+            else
+                PKG_MGR="unknown"
+            fi
+            ;;
         *)
             printf 'Unsupported operating system: %s\n' "$os_name" >&2
             exit 1
@@ -122,6 +157,30 @@ ensure_cargo_in_path() {
             *":$cargo_bin:"*) ;;
             *) PATH="$cargo_bin:$PATH"; export PATH ;;
         esac
+    fi
+}
+
+read_expected_rust_version() {
+    toolchain_file="$SCRIPT_DIR/../rust-toolchain.toml"
+    if [ -f "$toolchain_file" ]; then
+        parsed="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$toolchain_file" | head -n 1)"
+        if [ -n "$parsed" ]; then
+            EXPECTED_RUST_VERSION="$parsed"
+            return 0
+        fi
+    fi
+    EXPECTED_RUST_VERSION="$DEFAULT_RUST_VERSION"
+}
+
+detect_target() {
+    if [ -n "$TARGET" ]; then
+        return 0
+    fi
+    if command -v rustc >/dev/null 2>&1; then
+        host_line="$(rustc -vV 2>/dev/null | sed -n 's/^host: //p' | head -n 1)"
+        if [ -n "$host_line" ]; then
+            TARGET="$host_line"
+        fi
     fi
 }
 
@@ -141,17 +200,72 @@ has_alsa_headers() {
     return 1
 }
 
+target_is_musl() {
+    case "$TARGET" in
+        *-unknown-linux-musl) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+target_needs_alsa() {
+    if [ "$NO_AUDIO" -ne 0 ]; then
+        return 1
+    fi
+    case "$TARGET" in
+        *-unknown-linux-musl) return 1 ;;
+        *-unknown-linux-gnu) return 0 ;;
+        "")
+            [ "$OS" = "linux" ]
+            return $?
+            ;;
+        *) return 1 ;;
+    esac
+}
+
+check_rust_toolchain() {
+    if ! command -v rustup >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
+        MISSING_RUST=1
+        MISSING_COUNT=$((MISSING_COUNT + 1))
+        return 0
+    fi
+
+    if ! command -v rustc >/dev/null 2>&1; then
+        MISSING_RUST=1
+        MISSING_COUNT=$((MISSING_COUNT + 1))
+        return 0
+    fi
+
+    ACTUAL_RUST_VERSION="$(rustc --version 2>/dev/null | awk '{print $2}')"
+    if [ "$ACTUAL_RUST_VERSION" != "$EXPECTED_RUST_VERSION" ]; then
+        MISSING_RUST_VERSION=1
+        MISSING_COUNT=$((MISSING_COUNT + 1))
+    fi
+
+    if [ -n "$TARGET" ]; then
+        if ! rustup target list --installed 2>/dev/null | grep -Fx "$TARGET" >/dev/null 2>&1; then
+            MISSING_TARGET=1
+            MISSING_COUNT=$((MISSING_COUNT + 1))
+        fi
+    fi
+}
+
 check_dependencies() {
     ensure_cargo_in_path
+    read_expected_rust_version
+    detect_target
 
     MISSING_CURL=0
     MISSING_TAR=0
     MISSING_RUST=0
+    MISSING_RUST_VERSION=0
+    MISSING_TARGET=0
     MISSING_CC=0
+    MISSING_MUSL=0
     MISSING_PKG_CONFIG=0
     MISSING_ALSA=0
     MISSING_COUNT=0
     SOUND_ONLY_MISSING=0
+    ACTUAL_RUST_VERSION=""
 
     if ! command -v curl >/dev/null 2>&1; then
         MISSING_CURL=1
@@ -163,17 +277,18 @@ check_dependencies() {
         MISSING_COUNT=$((MISSING_COUNT + 1))
     fi
 
-    if ! command -v rustup >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
-        MISSING_RUST=1
-        MISSING_COUNT=$((MISSING_COUNT + 1))
-    fi
+    check_rust_toolchain
 
     if [ "$OS" = "linux" ]; then
         if ! command -v cc >/dev/null 2>&1 && ! command -v gcc >/dev/null 2>&1; then
             MISSING_CC=1
             MISSING_COUNT=$((MISSING_COUNT + 1))
         fi
-        if [ "$NO_AUDIO" -eq 0 ]; then
+        if target_is_musl && ! command -v musl-gcc >/dev/null 2>&1; then
+            MISSING_MUSL=1
+            MISSING_COUNT=$((MISSING_COUNT + 1))
+        fi
+        if target_needs_alsa; then
             if ! command -v pkg-config >/dev/null 2>&1; then
                 MISSING_PKG_CONFIG=1
                 MISSING_COUNT=$((MISSING_COUNT + 1))
@@ -188,9 +303,14 @@ check_dependencies() {
             MISSING_CC=1
             MISSING_COUNT=$((MISSING_COUNT + 1))
         fi
+    elif [ "$OS" = "freebsd" ]; then
+        if ! command -v cc >/dev/null 2>&1 && ! command -v clang >/dev/null 2>&1; then
+            MISSING_CC=1
+            MISSING_COUNT=$((MISSING_COUNT + 1))
+        fi
     fi
 
-    if [ "$OS" = "linux" ] && [ "$NO_AUDIO" -eq 0 ] && [ "$MISSING_CURL" -eq 0 ] && [ "$MISSING_TAR" -eq 0 ] && [ "$MISSING_RUST" -eq 0 ] && [ "$MISSING_CC" -eq 0 ]; then
+    if [ "$OS" = "linux" ] && target_needs_alsa && [ "$MISSING_CURL" -eq 0 ] && [ "$MISSING_TAR" -eq 0 ] && [ "$MISSING_RUST" -eq 0 ] && [ "$MISSING_RUST_VERSION" -eq 0 ] && [ "$MISSING_TARGET" -eq 0 ] && [ "$MISSING_CC" -eq 0 ] && [ "$MISSING_MUSL" -eq 0 ]; then
         if [ "$MISSING_PKG_CONFIG" -eq 1 ] || [ "$MISSING_ALSA" -eq 1 ]; then
             SOUND_ONLY_MISSING=1
         fi
@@ -204,6 +324,7 @@ linux_system_packages() {
             [ "$MISSING_CURL" -eq 1 ] && pkgs="$pkgs curl"
             [ "$MISSING_TAR" -eq 1 ] && pkgs="$pkgs tar"
             [ "$MISSING_CC" -eq 1 ] && pkgs="$pkgs build-essential"
+            [ "$MISSING_MUSL" -eq 1 ] && pkgs="$pkgs musl-tools"
             [ "$MISSING_PKG_CONFIG" -eq 1 ] && pkgs="$pkgs pkg-config"
             [ "$MISSING_ALSA" -eq 1 ] && pkgs="$pkgs libasound2-dev"
             ;;
@@ -211,6 +332,7 @@ linux_system_packages() {
             [ "$MISSING_CURL" -eq 1 ] && pkgs="$pkgs curl"
             [ "$MISSING_TAR" -eq 1 ] && pkgs="$pkgs tar"
             [ "$MISSING_CC" -eq 1 ] && pkgs="$pkgs gcc"
+            [ "$MISSING_MUSL" -eq 1 ] && pkgs="$pkgs musl-gcc"
             [ "$MISSING_PKG_CONFIG" -eq 1 ] && pkgs="$pkgs pkgconf-pkg-config"
             [ "$MISSING_ALSA" -eq 1 ] && pkgs="$pkgs alsa-lib-devel"
             ;;
@@ -218,6 +340,7 @@ linux_system_packages() {
             [ "$MISSING_CURL" -eq 1 ] && pkgs="$pkgs curl"
             [ "$MISSING_TAR" -eq 1 ] && pkgs="$pkgs tar"
             [ "$MISSING_CC" -eq 1 ] && pkgs="$pkgs base-devel"
+            [ "$MISSING_MUSL" -eq 1 ] && pkgs="$pkgs musl"
             [ "$MISSING_PKG_CONFIG" -eq 1 ] && pkgs="$pkgs pkgconf"
             [ "$MISSING_ALSA" -eq 1 ] && pkgs="$pkgs alsa-lib"
             ;;
@@ -225,10 +348,19 @@ linux_system_packages() {
             [ "$MISSING_CURL" -eq 1 ] && pkgs="$pkgs curl"
             [ "$MISSING_TAR" -eq 1 ] && pkgs="$pkgs tar"
             [ "$MISSING_CC" -eq 1 ] && pkgs="$pkgs gcc"
+            [ "$MISSING_MUSL" -eq 1 ] && pkgs="$pkgs musl-gcc"
             [ "$MISSING_PKG_CONFIG" -eq 1 ] && pkgs="$pkgs pkg-config"
             [ "$MISSING_ALSA" -eq 1 ] && pkgs="$pkgs alsa-devel"
             ;;
     esac
+    printf '%s' "${pkgs# }"
+}
+
+freebsd_system_packages() {
+    pkgs=""
+    [ "$MISSING_CURL" -eq 1 ] && pkgs="$pkgs curl"
+    [ "$MISSING_TAR" -eq 1 ] && pkgs="$pkgs libarchive"
+    [ "$MISSING_CC" -eq 1 ] && pkgs="$pkgs llvm"
     printf '%s' "${pkgs# }"
 }
 
@@ -253,57 +385,27 @@ linux_install_command() {
     esac
 }
 
-run_check_mode() {
-    if [ "$MISSING_CURL" -eq 1 ]; then
-        printf 'Missing dependency: curl\n' >&2
-        exit 1
-    fi
-    if [ "$MISSING_TAR" -eq 1 ]; then
-        printf 'Missing dependency: tar\n' >&2
-        exit 1
-    fi
-    if [ "$MISSING_CC" -eq 1 ]; then
-        if [ "$OS" = "macos" ]; then
-            printf 'Missing dependency: Xcode Command Line Tools (xcode-select --install)\n' >&2
-        else
-            printf 'Missing dependency: C compiler (cc or gcc)\n' >&2
-        fi
-        exit 1
-    fi
-    if [ "$MISSING_PKG_CONFIG" -eq 1 ]; then
-        printf 'Missing dependency: pkg-config\n' >&2
-        exit 1
-    fi
-    if [ "$MISSING_ALSA" -eq 1 ]; then
-        printf 'Missing dependency: ALSA development headers (alsa.pc)\n' >&2
-        exit 1
-    fi
-    if [ "$MISSING_RUST" -eq 1 ]; then
-        printf 'Missing dependency: Rust toolchain (rustup and cargo)\n' >&2
-        exit 1
-    fi
-    printf 'All build dependencies are present.\n'
-}
-
-run_list_mode() {
-    if [ "$MISSING_COUNT" -eq 0 ]; then
-        printf 'All build dependencies are present.\n'
-        return 0
-    fi
-
+print_missing_report() {
     printf 'Missing build dependencies:\n'
     [ "$MISSING_CURL" -eq 1 ] && printf '  - curl (download tool)\n'
     [ "$MISSING_TAR" -eq 1 ] && printf '  - tar (archive extractor)\n'
     if [ "$MISSING_CC" -eq 1 ]; then
         if [ "$OS" = "macos" ]; then
             printf '  - Xcode Command Line Tools (C toolchain)\n'
+        elif [ "$OS" = "freebsd" ]; then
+            printf '  - C compiler (cc / clang)\n'
         else
             printf '  - C compiler (cc / gcc)\n'
         fi
     fi
+    [ "$MISSING_MUSL" -eq 1 ] && printf '  - musl-gcc (static C linker for %s)\n' "$TARGET"
     [ "$MISSING_PKG_CONFIG" -eq 1 ] && printf '  - pkg-config\n'
     [ "$MISSING_ALSA" -eq 1 ] && printf '  - ALSA development headers (alsa.pc)\n'
     [ "$MISSING_RUST" -eq 1 ] && printf '  - Rust (rustup / cargo)\n'
+    if [ "$MISSING_RUST_VERSION" -eq 1 ]; then
+        printf '  - Rust %s (found %s)\n' "$EXPECTED_RUST_VERSION" "${ACTUAL_RUST_VERSION:-unknown}"
+    fi
+    [ "$MISSING_TARGET" -eq 1 ] && printf '  - Rust target %s\n' "$TARGET"
 
     printf '\nInstall commands:\n'
     if [ "$OS" = "linux" ]; then
@@ -312,6 +414,7 @@ run_list_mode() {
             [ "$MISSING_CURL" -eq 1 ] && printf '  - curl\n'
             [ "$MISSING_TAR" -eq 1 ] && printf '  - tar\n'
             [ "$MISSING_CC" -eq 1 ] && printf '  - gcc (or build-essential / base-devel)\n'
+            [ "$MISSING_MUSL" -eq 1 ] && printf '  - musl-tools (Debian/Ubuntu), musl-gcc (Fedora/openSUSE), or musl (Arch)\n'
             [ "$MISSING_PKG_CONFIG" -eq 1 ] && printf '  - pkg-config (or pkgconf)\n'
             [ "$MISSING_ALSA" -eq 1 ] && printf '  - libasound2-dev (Debian/Ubuntu), alsa-lib-devel (Fedora), alsa-lib (Arch), or alsa-devel (openSUSE)\n'
         else
@@ -334,15 +437,43 @@ run_list_mode() {
                 printf '  Install curl and tar (or install Homebrew from https://brew.sh)\n'
             fi
         fi
+    elif [ "$OS" = "freebsd" ]; then
+        pkgs="$(freebsd_system_packages)"
+        if [ -n "$pkgs" ]; then
+            printf '  sudo pkg install -y %s\n' "$pkgs"
+        fi
     fi
 
     if [ "$MISSING_RUST" -eq 1 ]; then
-        printf '  curl --proto '\''=https'\'' --tlsv1.2 -sSf %s | sh\n' "$RUSTUP_URL"
+        printf '  curl --proto '\''=https'\'' --tlsv1.2 -sSf %s | sh -s -- -y --default-toolchain %s\n' "$RUSTUP_URL" "$EXPECTED_RUST_VERSION"
+    fi
+    if [ "$MISSING_RUST_VERSION" -eq 1 ]; then
+        printf '  rustup toolchain install %s && rustup default %s\n' "$EXPECTED_RUST_VERSION" "$EXPECTED_RUST_VERSION"
+    fi
+    if [ "$MISSING_TARGET" -eq 1 ]; then
+        printf '  rustup target add %s\n' "$TARGET"
     fi
 
     if [ "$SOUND_ONLY_MISSING" -eq 1 ]; then
         printf '\nAlternative without sound: re-run with --no-audio (builds with --no-default-features).\n'
     fi
+}
+
+run_check_mode() {
+    if [ "$MISSING_COUNT" -eq 0 ]; then
+        printf 'All build dependencies are present (Rust %s, target %s).\n' "$ACTUAL_RUST_VERSION" "${TARGET:-unknown}"
+        return 0
+    fi
+    print_missing_report >&2
+    exit 1
+}
+
+run_list_mode() {
+    if [ "$MISSING_COUNT" -eq 0 ]; then
+        printf 'All build dependencies are present (Rust %s, target %s).\n' "$ACTUAL_RUST_VERSION" "${TARGET:-unknown}"
+        return 0
+    fi
+    print_missing_report
 }
 
 ask_yes_no() {
@@ -387,6 +518,16 @@ install_linux_packages() {
     esac
 }
 
+install_freebsd_packages() {
+    pkgs="$(freebsd_system_packages)"
+    if [ -z "$pkgs" ]; then
+        return 0
+    fi
+    # Word splitting of $pkgs is intentional: package names are space-separated tokens.
+    # shellcheck disable=SC2086
+    run_privileged pkg install -y $pkgs
+}
+
 install_macos_packages() {
     if [ "$MISSING_CC" -eq 1 ]; then
         printf 'Starting Xcode Command Line Tools installer...\n'
@@ -410,15 +551,21 @@ install_macos_packages() {
 }
 
 install_rust() {
-    if [ "$MISSING_RUST" -eq 0 ]; then
-        return 0
+    if [ "$MISSING_RUST" -eq 1 ]; then
+        if ! command -v curl >/dev/null 2>&1; then
+            printf 'curl is required to install rustup.\n' >&2
+            exit 1
+        fi
+        curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_URL" | sh -s -- -y --default-toolchain "$EXPECTED_RUST_VERSION"
+        ensure_cargo_in_path
+    elif [ "$MISSING_RUST_VERSION" -eq 1 ]; then
+        rustup toolchain install "$EXPECTED_RUST_VERSION"
+        rustup default "$EXPECTED_RUST_VERSION"
     fi
-    if ! command -v curl >/dev/null 2>&1; then
-        printf 'curl is required to install rustup.\n' >&2
-        exit 1
+
+    if [ "$MISSING_TARGET" -eq 1 ] && [ -n "$TARGET" ]; then
+        rustup target add "$TARGET"
     fi
-    curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_URL" | sh -s -- -y
-    ensure_cargo_in_path
 }
 
 build_and_install() {
@@ -449,7 +596,7 @@ build_and_install() {
 
 run_install_mode() {
     if [ "$MISSING_COUNT" -gt 0 ]; then
-        if [ "$OS" = "linux" ] && [ "$PKG_MGR" = "unknown" ] && { [ "$MISSING_CURL" -eq 1 ] || [ "$MISSING_TAR" -eq 1 ] || [ "$MISSING_CC" -eq 1 ] || [ "$MISSING_PKG_CONFIG" -eq 1 ] || [ "$MISSING_ALSA" -eq 1 ]; }; then
+        if [ "$OS" = "linux" ] && [ "$PKG_MGR" = "unknown" ] && { [ "$MISSING_CURL" -eq 1 ] || [ "$MISSING_TAR" -eq 1 ] || [ "$MISSING_CC" -eq 1 ] || [ "$MISSING_MUSL" -eq 1 ] || [ "$MISSING_PKG_CONFIG" -eq 1 ] || [ "$MISSING_ALSA" -eq 1 ]; }; then
             run_list_mode
             exit 1
         fi
@@ -489,6 +636,8 @@ run_install_mode() {
                 install_linux_packages
             elif [ "$OS" = "macos" ]; then
                 install_macos_packages
+            elif [ "$OS" = "freebsd" ]; then
+                install_freebsd_packages
             fi
             install_rust
 

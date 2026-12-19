@@ -62,6 +62,7 @@ done
 
 script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 repo_root=$(dirname "$script_dir")
+host_os=$(uname -s)
 
 missing=0
 require_tool() {
@@ -73,10 +74,63 @@ require_tool() {
     fi
 }
 
+check_host_for_target() {
+    case "$target" in
+        *-windows-*)
+            printf 'Target %s cannot be built on %s.\n  Use Windows with: build/portable.ps1 -Target %s\n' "$target" "$host_os" "$target" >&2
+            exit 1
+            ;;
+        *-apple-darwin)
+            if [ "$host_os" != "Darwin" ]; then
+                printf 'Target %s requires macOS (current OS: %s).\n  Run on macOS: sh build/portable.sh --target %s\n' "$target" "$host_os" "$target" >&2
+                exit 1
+            fi
+            ;;
+        *-unknown-freebsd)
+            if [ "$host_os" != "FreeBSD" ]; then
+                printf 'Target %s requires FreeBSD (current OS: %s).\n  Run on FreeBSD: sh build/portable.sh --target %s --no-default-features\n' "$target" "$host_os" "$target" >&2
+                exit 1
+            fi
+            ;;
+        *-unknown-linux-*)
+            if [ "$host_os" != "Linux" ]; then
+                printf 'Target %s requires Linux (current OS: %s).\n  Run on Linux: sh build/portable.sh --target %s\n' "$target" "$host_os" "$target" >&2
+                exit 1
+            fi
+            ;;
+        *)
+            printf 'Unsupported target for portable.sh: %s\n' "$target" >&2
+            exit 1
+            ;;
+    esac
+}
+
+if [ "$skip_build" -eq 0 ]; then
+    check_host_for_target
+fi
+
 require_tool cargo "Run build/install.sh --list (or install via https://rustup.rs)"
 require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked"
 if [ "$with_sbom" -eq 1 ]; then
     require_tool cargo-cyclonedx "cargo install cargo-cyclonedx --version 0.5.10 --locked"
+fi
+if [ "$skip_build" -eq 0 ]; then
+    case "$target" in
+        *-unknown-linux-musl)
+            require_tool musl-gcc "sudo apt-get install -y musl-tools (or musl-gcc on Fedora/openSUSE, musl on Arch)"
+            ;;
+        *-unknown-linux-gnu)
+            if [ "$no_default_features" -eq 0 ]; then
+                require_tool pkg-config "sudo apt-get install -y pkg-config libasound2-dev (or alsa-lib-devel on Fedora)"
+            fi
+            ;;
+    esac
+    if command -v rustup >/dev/null 2>&1; then
+        if ! rustup target list --installed 2>/dev/null | grep -Fx "$target" >/dev/null 2>&1; then
+            printf 'Missing Rust target: %s\n  Install: rustup target add %s\n' "$target" "$target" >&2
+            missing=1
+        fi
+    fi
 fi
 case "$target" in
     *-windows-*)
