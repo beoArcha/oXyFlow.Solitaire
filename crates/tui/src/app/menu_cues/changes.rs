@@ -5,8 +5,8 @@ use oxysol_core::Variant;
 use crate::audio::{AudioChannel, AudioOptions, SoundCue};
 use crate::settings::{Aid, GameGroup, Settings};
 
-/// The level comes first: a press on the track of a row that is off switches it on and sets a level,
-/// and the player listens for the level.
+/// The level comes first: a press on the track of a row that is off switches it on and sets a
+/// level, and the player listens for the level.
 pub(super) fn settings_cue(before: &Settings, after: &Settings) -> Option<SoundCue> {
     if before == after {
         return None;

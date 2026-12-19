@@ -22,7 +22,7 @@ use crate::settings::Settings;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
 
-/// Which dialog is open, as two places compare it: the `Modal` variant and, because the six text
+/// Which dialog is open, as two places compare it: the `Modal` variant and, because the text
 /// dialogs share one variant, their own. Two dialogs of one kind are the same place even when
 /// their state changed.
 type ModalKind = (Discriminant<Modal>, Option<Discriminant<TextDialog>>);
@@ -78,8 +78,8 @@ pub(super) fn menu_cue(before: &Place, after: &Place, outcome: Outcome) -> Optio
 }
 
 /// The cue of an input that opened or closed something. A button that closes its dialog and acts or
-/// changes a setting is a `MenuSelect`, and so is every way into a game. A list that closes because a
-/// value was chosen in it leaves the cue to the changed setting.
+/// changes a setting is a `MenuSelect`, and so is every way into a game. A list that closes
+/// because a value was chosen in it leaves the cue to the changed setting.
 fn passage_cue(before: &Place, after: &Place, acted: bool) -> Option<SoundCue> {
     if after.modal.is_some() && after.modal != before.modal {
         return Some(SoundCue::MenuOpen);
@@ -109,7 +109,8 @@ fn passage_cue(before: &Place, after: &Place, acted: bool) -> Option<SoundCue> {
 
 impl App {
     /// The place before `input`, when the input reaches a menu: any screen but the board, or the
-    /// board under a dialog that takes the keys. Mouse moves and typed text never play a cue.
+    /// board under a dialog that takes the keys. Mouse moves, typed text, key releases, resizes,
+    /// ticks and inputs on a too-small screen never play a cue.
     pub(super) fn menu_before(&self, input: &Input) -> Option<Place> {
         let reaches_menu = self.screen != Screen::Board || self.modal_takes_keys();
         (reaches_menu && !self.too_small() && self.is_menu_input(input)).then(|| self.place())

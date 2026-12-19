@@ -1,8 +1,9 @@
-//! Read-only, serializable UI state snapshot for the headless dev bridge (decision T-42).
+//! Read-only, serializable UI state snapshot for the headless dev bridge.
 
 mod screen;
 mod types;
 
+use super::persist::millis;
 use super::{App, Modal, Screen};
 use crate::i18n::t;
 use crate::widgets::overlay;
@@ -101,8 +102,7 @@ impl App {
         let session = (self.screen == Screen::Board)
             .then(|| self.screens.board.session())
             .flatten()?;
-        let elapsed_ms =
-            u64::try_from(self.screens.board.elapsed(self.now).as_millis()).unwrap_or(u64::MAX);
+        let elapsed_ms = millis(self.screens.board.elapsed(self.now));
         Some(GameStats {
             variant: session.variant(),
             seed: session.seed(),

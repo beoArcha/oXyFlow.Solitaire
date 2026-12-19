@@ -2,7 +2,7 @@ use oxysol_core::PileRef;
 
 use super::super::screen::Active;
 use super::super::{App, Modal};
-use super::types::{FocusSnapshot, MENU_AREA, SETTINGS_AREA, ScreenAction};
+use super::types::{FocusSnapshot, MENU_AREA, MENU_ITEMS_MODE, SETTINGS_AREA, ScreenAction};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::screens::game_select::DevGameSelect;
@@ -10,6 +10,9 @@ use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::tabs::Tab;
 use crate::screens::variant_label_key;
 use crate::widgets::overlay;
+
+/// Snapshot mode while the game-select list filters by typed text.
+const SEARCHING_MODE: &str = "searching";
 
 pub(super) struct ScreenData {
     pub mode: Option<String>,
@@ -26,7 +29,7 @@ impl App {
             Active::MainMenu(menu) => self.main_menu_snapshot(menu),
             Active::GameSelect(select) => {
                 let mode = if select.searching() {
-                    "searching"
+                    SEARCHING_MODE
                 } else {
                     "play"
                 };
@@ -50,8 +53,8 @@ impl App {
             &self.settings.folded_families,
         );
         if let Some(gs) = m.game_select {
-            let mode = if gs.searching { "searching" } else { m.mode };
-            return game_select_data("main_menu", mode, gs);
+            let mode = if gs.searching { SEARCHING_MODE } else { m.mode };
+            return game_select_data(MENU_AREA, mode, gs);
         }
         ScreenData {
             mode: Some(m.mode.to_owned()),
@@ -64,7 +67,7 @@ impl App {
             tooltip_visible: m.tooltip_visible,
             status_line: m.notice_key.map(|k| t(k).into_owned()),
             last_error: m.error_key.map(|k| t(k).into_owned()),
-            actions: (m.mode == "items").then(|| menu_actions(self.saved.is_some())),
+            actions: (m.mode == MENU_ITEMS_MODE).then(|| menu_actions(self.saved.is_some())),
         }
     }
 

@@ -27,12 +27,12 @@ impl DevMainMenu {
         let (mode, focus_target, focus_index, key) = if picker_open {
             ("language_picker", "language_selector_list", None, None)
         } else if selector_focus {
-            ("items", "language_selector", None, None)
+            (MENU_ITEMS_MODE, "language_selector", None, None)
         } else if let Some(yes) = banner_yes {
             let target = if yes { "banner_yes" } else { "banner_not_now" };
-            ("items", target, None, None)
+            (MENU_ITEMS_MODE, target, None, None)
         } else {
-            ("items", MENU_ITEM_TARGET, Some(index), label_key)
+            (MENU_ITEMS_MODE, MENU_ITEM_TARGET, Some(index), label_key)
         };
         Self {
             mode,
@@ -188,6 +188,8 @@ pub(crate) const MENU_AREA: &str = "main_menu";
 pub(crate) const SETTINGS_AREA: &str = "settings";
 /// The `focus.target` of the main menu's item list, where its entries are chosen.
 pub(crate) const MENU_ITEM_TARGET: &str = "menu_item";
+/// The snapshot `mode` while the main menu shows its top-level item list.
+pub(super) const MENU_ITEMS_MODE: &str = "items";
 
 /// Active board game counters.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -211,7 +213,7 @@ pub struct LegalAction {
     pub reason: Option<String>,
 }
 
-/// One entry a screen offers by name: a menu entry or a settings tab (O-165).
+/// One entry a screen offers by name: a menu entry or a settings tab.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ScreenAction {
     /// The stable id, in the vocabulary of the board's action names; it is what a script names.

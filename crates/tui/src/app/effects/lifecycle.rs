@@ -6,6 +6,7 @@ use std::time::Duration;
 use oxysol_core::{GameOptions, Session, Variant};
 
 use super::super::deals::Origin;
+use super::super::persist::move_count;
 use super::super::{App, Modal};
 use crate::events::AppEvent;
 use crate::screens::board::Start;
@@ -111,7 +112,7 @@ impl App {
         let Some(saved) = self.saved.clone() else {
             return;
         };
-        let moves = u32::try_from(saved.record.cursor).unwrap_or(u32::MAX);
+        let moves = move_count(saved.record.cursor);
         let (id, elapsed_ms) = (saved.id, saved.elapsed_ms);
         match Session::restore(saved.record) {
             Ok(session) => {
