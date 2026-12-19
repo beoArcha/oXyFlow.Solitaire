@@ -69,6 +69,40 @@ fn archive_names_match_target_conventions() {
 }
 
 #[test]
+fn non_released_portable_targets_match_conventions() {
+    assert_eq!(
+        archive_file_name("x86_64-apple-darwin", "v0.8.13", true).ok(),
+        Some("oxysol-v0.8.13-x86_64-apple-darwin-portable.tar.gz".to_owned())
+    );
+    assert_eq!(
+        archive_file_name("i686-pc-windows-msvc", "v0.8.13", true).ok(),
+        Some("oxysol-v0.8.13-i686-pc-windows-msvc-portable.zip".to_owned())
+    );
+    assert_eq!(
+        archive_file_name("x86_64-unknown-freebsd", "v0.8.13", true).ok(),
+        Some("oxysol-v0.8.13-x86_64-unknown-freebsd-portable.tar.gz".to_owned())
+    );
+
+    let win32 = archive_files("i686-pc-windows-msvc").expect("win32 files");
+    assert_eq!(
+        win32[0],
+        (
+            "target/i686-pc-windows-msvc/release/oxysol.exe".to_owned(),
+            "oxysol.exe".to_owned()
+        )
+    );
+    assert!(portable_marker_text("i686-pc-windows-msvc").ends_with("\r\n"));
+
+    let mac_intel = archive_files("x86_64-apple-darwin").expect("mac intel files");
+    assert_eq!(mac_intel[0].1, "oxysol");
+    assert!(!portable_marker_text("x86_64-apple-darwin").contains('\r'));
+
+    let freebsd = archive_files("x86_64-unknown-freebsd").expect("freebsd files");
+    assert_eq!(freebsd[0].1, "oxysol");
+    assert!(!portable_marker_text("x86_64-unknown-freebsd").contains('\r'));
+}
+
+#[test]
 fn invalid_targets_and_versions_are_rejected() {
     assert!(matches!(
         archive_file_name("", "v0.7.269", false),
