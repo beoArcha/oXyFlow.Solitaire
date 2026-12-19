@@ -11,10 +11,14 @@ use crate::screens::game_select::Purpose;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::GameGroup;
 
+/// View numbers for the menu sounds, from the items upwards; a view has a greater number than
+/// the view it opens from.
 const VIEW_ITEMS: usize = 0;
 const VIEW_LANGUAGE: usize = 1;
 pub(super) const VIEW_GAMES: usize = 2;
 const VIEW_SEED: usize = 3;
+/// Row numbers outside the item list, for the menu sounds: the language selector and the two
+/// banner buttons.
 const ROW_LANGUAGE: usize = usize::MAX;
 const ROW_BANNER_YES: usize = usize::MAX - 1;
 const ROW_BANNER_NOT_NOW: usize = usize::MAX - 2;
@@ -77,7 +81,8 @@ impl MainMenu {
         effect
     }
 
-    /// Turns the seed screen's outcome into the menu's stage and, for a seed, the start effect.
+    /// Turns the seed screen's outcome into the menu's stage and, for a start or replay, the
+    /// effect.
     pub(super) fn after_seed(&mut self, outcome: Outcome, ctx: &ViewCtx<'_>) -> Effect {
         match outcome {
             Outcome::Stay => Effect::None,

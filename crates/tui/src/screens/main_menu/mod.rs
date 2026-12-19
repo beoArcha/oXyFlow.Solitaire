@@ -1,8 +1,9 @@
-//! The main menu: Resume (when a save exists), the new-game entries, Statistics, Settings, How to play, Help and Quit,
-//! and the language selector in the top-left corner (first in the Tab order, before the items).
-//! "New game from seed" chooses the game first, then its seed on the seed screen (typed, or one of the
-//! curated levels); the menu keeps that flow to itself and returns the chosen seed in `Effect::Start`.
-//! `--seed` opens the games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
+//! The main menu: Resume (when a save exists), the new-game entries, Statistics, Achievements,
+//! Settings, How to play, Help and Quit, and the language selector in the top-left corner (first in
+//! the Tab order, before the items). "New game from seed" chooses the game first, then its seed on
+//! the seed screen (typed, a played seed, a random replay or one of the curated levels); the menu
+//! keeps that flow to itself and returns the chosen seed in `Effect::Start`. `--seed` opens the
+//! games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
 
 mod banner;
 mod input;
@@ -48,9 +49,15 @@ pub(crate) use self::items::move_keys;
 /// do not touch a docked help window beside the menu.
 pub(super) const FOOTER_MARGIN: u16 = 1;
 
+/// Columns between two side-by-side buttons.
+pub(super) const BUTTON_GAP: &str = "   ";
+
+/// Localization key of the footer hint that opens the focused entry.
+pub(super) const OPEN_KEY: &str = "menu.footer.open";
+
 /// The key line of the item list. Esc asks whether to quit.
 pub(crate) const FOOTER: [KeyHint; 4] = [
-    (Action::Nav(Nav::Select), "menu.footer.open"),
+    (Action::Nav(Nav::Select), OPEN_KEY),
     (Action::Nav(Nav::FocusNext), "menu.footer.language"),
     (Action::Nav(Nav::Back), "help.action.quit"),
     (Action::Nav(Nav::Help), "help.action.help"),
@@ -167,7 +174,8 @@ impl MainMenu {
             .then(|| self.list.focus())
     }
 
-    /// Whether the seed field has the focus, so that typed characters are text.
+    /// Whether a text field (the game search or the seed field) has the focus, so that typed
+    /// characters are text.
     pub fn captures_text(&self) -> bool {
         match &self.stage {
             Stage::Items => false,

@@ -11,6 +11,7 @@ use crate::screens::game_select::GameSelect;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::language_picker::Pointed;
 use crate::widgets::menu_list::MenuList;
+use crate::widgets::too_small::QUIT_PROMPT;
 
 impl MainMenu {
     pub(super) fn handle_items(&mut self, action: Option<Nav>, ctx: &ViewCtx<'_>) -> Effect {
@@ -29,7 +30,7 @@ impl MainMenu {
             return effect;
         }
         if action == Nav::Back {
-            return Effect::Open(Modal::confirm("board.confirm.quit", Effect::Quit));
+            return Effect::Open(Modal::confirm(QUIT_PROMPT, Effect::Quit));
         }
         if self.focus == MenuFocus::Language {
             return self.handle_selector(action, entries.len(), ctx);

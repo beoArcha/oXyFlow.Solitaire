@@ -8,8 +8,8 @@ use crate::i18n::{t, tf};
 use crate::screens::{SavedSummary, variant_label_key};
 use crate::widgets::menu_list::Row;
 
-/// The room the marker and the margin of the list take from the row.
-const MARGIN: u16 = 4;
+/// Columns the row needs besides its text: the focus marker and the list margin.
+const ROW_CHROME_COLUMNS: u16 = 4;
 
 /// The Resume label for `saved`, in the longest of its three forms that fits `columns`.
 pub fn label(saved: SavedSummary, columns: u16) -> String {
@@ -22,16 +22,16 @@ pub fn label(saved: SavedSummary, columns: u16) -> String {
     );
     let with_time = tf("menu.resume_time", &[("game", &game), ("time", &time)]);
     let shortest = tf("menu.resume_game", &[("game", &game)]);
-    let room = usize::from(columns.saturating_sub(MARGIN));
+    let room = usize::from(columns.saturating_sub(ROW_CHROME_COLUMNS));
     [full, with_time]
         .into_iter()
         .find(|text| Line::raw(text.as_str()).width() <= room)
         .unwrap_or(shortest)
 }
 
-/// The Resume row: the word `Resume` and, muted, the game details after it. The row is followed by
-/// an empty row, so the other entries sit one row lower and apart from it. A text that does not
-/// start with the word is drawn whole.
+/// The Resume row: the word `Resume` and the game details after it, muted unless the row is
+/// selected. The row is followed by an empty row, so the other entries sit one row lower and apart
+/// from it. A text that does not start with the word is drawn whole.
 pub fn row(saved: SavedSummary, columns: u16) -> Row {
     let text = label(saved, columns);
     let word = t("menu.resume");
