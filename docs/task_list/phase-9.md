@@ -9,7 +9,7 @@ Exit criteria:
 - the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
 - the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
 - the music player, P9-30 and P9-31, is DONE (decision T-86);
-- the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68 and T-93);
+- the release files, installers and build scripts, P8-18 and P8-19, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68, T-93 and T-105);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
@@ -18,7 +18,7 @@ Exit criteria:
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 (parts a to f) → P8-25 (T-105), and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time). M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).
 
@@ -107,7 +107,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 ### U-03 — Terminal matrix
 
 - **Owner:** User
-- **Depends on:** P7-01, P9-03, P8-21, P8-24
+- **Depends on:** P7-01, P9-03, P8-19
 - **Scope:** run the game in each environment and record the result (OK, or the problem with a
   screenshot). Agents cannot verify this.
 
@@ -519,12 +519,13 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 
 ## Release files and installers
 
-Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
-differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
-because they all change `release.yml`, then P8-24 and P8-25 (T-61). These cards
-moved here from phase 8 on 2026-12-04 (T-68) and keep their IDs: they prepare the stable release. They change almost no Rust
-source, so they run beside the other cards from the start of the phase, and are done before U-03, so that the terminal matrix
-tries the real installers.
+Owner request 2026-12-02, decisions T-57, T-61 and T-105. State of 0.7: four targets, each with a normal and a `-portable`
+archive that differ only in the file `oxysol.portable`, and no installer. P8-18 chose the tools
+(`docs/tech/release-files.md`). P8-19 then does the whole work in six parts, a to f, one pull request each and in this
+order, because they all change the release workflow; P8-25 comes after it (T-61). The parts were the cards P8-20, P8-21 and
+P8-24 until 2026-12-19 (T-105). These cards moved here from phase 8 on 2026-12-04 (T-68) and keep their IDs: they prepare
+the stable release. They change almost no Rust source, so they run beside the other cards, and are done before U-03, so
+that the terminal matrix tries the real installers.
 
 Files of a release after these cards (owner 2026-12-02):
 
@@ -534,8 +535,21 @@ Files of a release after these cards (owner 2026-12-02):
 | Linux | x86-64, ARM64 | `.deb` and `.rpm`, with sound | yes, static, without sound (T-18) |
 | macOS | ARM64 only | yes | yes |
 
-Beside them stay `SHA256SUMS`, the attestations and the SBOM files. The normal archive repeats the portable one, so each of
-the cards P8-19 to P8-21 removes it for its system, together with its links on the site and in the README.
+Beside them stay `SHA256SUMS`, the attestations and one archive with all SBOM files. The normal archive repeats the
+portable one, so the part that adds the installer of a system removes it for that system, together with its links on the
+site and in the README.
+
+**Thin workflows (T-105).** Each file has one job:
+
+| Layer | Holds | Example |
+|---|---|---|
+| `.github/workflows/*.yml` | triggers, permissions, the matrix, values of variables and constants, and the list of steps | `release.yml` |
+| `.github/actions/*/action.yml` (composite) | steps that only CI needs and several jobs repeat: setting up Rust and the tools, attestation | `setup-release-tools` |
+| `build/*.sh`, `build/*.ps1` | everything a person can also run on their own computer: the check of the dependencies, the build, the archive, the package | `build/portable.sh` |
+| `cargo xtask release …` | logic that the scripts share, with tests: file names, the contents of an archive, checksums, the SBOM archive, the licenses | `cargo xtask release sums` |
+
+A step in a workflow calls an action or a script and has no logic of its own longer than a few lines. Archives are made with
+the system's `tar` and `zip` tools, not with a new crate. A new dependency in `Cargo.toml` is asked for first.
 
 ### P8-18 — Review of the release files and choice of the tools
 
@@ -550,67 +564,97 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
   - Check that GitHub's free runners build and test Windows on ARM64.
 - **Acceptance:** every statement about a released file comes from that file; every statement about a tool or a service has a link and a date; the choices are recorded in T-57 before P8-19 starts.
 
-### P8-19 — Windows: ARM64 build and installers
+### P8-19 — Installers and portable builds for every system, with thin workflows
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
+- **Owner:** Medium (one agent for all six parts; it stops after each part for review)
+- **Priority:** P2. Owner request 2026-12-02, decisions T-57, T-61 and T-105.
 - **Depends on:** P8-18
-- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - A new target `aarch64-pc-windows-msvc` in the release matrix, built with sound like x86-64 (updates T-25).
-  - An installer for each processor, made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
-  - An update installs over the old version. Saved games, statistics and settings stay after an update and after removal, and the text of the uninstaller says where they are.
-  - The portable archive stays and never touches the system folders. The normal archive goes.
-  - Checksums and attestations like the other files, and signing if P8-18 found a free way.
-- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
+- **Files:** `.github/workflows/**`, `.github/actions/**` (new), `build/**`, `packaging/**` (new), `xtask/src/release/**`
+  (new) and the line that registers it in `xtask`, `docs/tech/workflow.md`, `docs/tech/release-files.md`,
+  `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`. Each part names the subset it changes.
+- **Answers of the owner to P8-18 (2026-12-19):** the Linux packages name the maintainer `oXyFlow` with the address
+  `16877999+beoArcha@users.noreply.github.com`; the SBOM files go into one archive; the Windows installer has the PATH
+  and the card font switched on by default; no Homebrew tap and no SignPath application now (a later card after 0.9 may
+  take them up).
+- **Every part:**
+  - follows the layers of T-105: a workflow step calls an action or a script;
+  - can be tried before a release: the release workflow has a `workflow_dispatch` input `dry_run` that builds every
+    target and packs every file, but creates no tag, no release and no site, and uploads the files as workflow artifacts.
+    The PR links a successful dry run of its last commit and says what was run on the agent's own computer;
+  - keeps the names of the files that the part does not change, so the links on the site and in the README keep working.
 
-### P8-20 — Linux: `.deb` and `.rpm` packages with sound
+#### Part a — The skeleton: the same files, made by scripts and `xtask`
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-19
-- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - Packages for x86-64 and ARM64 with the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
-  - The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on a system old enough for the supported versions of Debian, Ubuntu and Fedora. The PR names the oldest ones.
-  - The static portable archive stays for other distributions, still without sound, and the installation page says so. The normal archive goes.
-- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not available.
+- `cargo xtask release` with subcommands for what the jobs share: the name of an archive for a target and a version, the
+  list of files in it, `SHA256SUMS`, the licenses of one target and the SBOM archive. Each has tests.
+- `build/portable.sh` and `build/portable.ps1` build the portable archive of one named target with the help of these
+  subcommands. The release builds its archives with them, so their contents are described in one place.
+- Composite actions for the setup of Rust and the release tools (`cargo-about`, `cargo-cyclonedx`) and for the
+  attestation.
+- `release.yml` becomes thin and gets the `dry_run` input. The release has the same files as before, with three fixes
+  from P8-18: the SBOM files are in one archive `oxysol-<tag>-sboms.tar.gz`, the attestation covers every file of the
+  release, and `THIRD-PARTY-LICENSES.md` and the SBOM name only the crates of that target and the version of the release.
+- **Acceptance:** a dry run makes the same file names as the last release, apart from the SBOM archive; a diff of the
+  contents of each archive against the last release shows only the fixes above; the tests of `xtask release` pass.
 
-### P8-21 — macOS: installer
+#### Part b — Linux: `.deb` and `.rpm` packages with sound
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-20
-- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`, `README.md`
-- **Scope:** the form chosen in P8-18, for ARM64 only. Without a paid certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays, the normal archive goes.
-- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.
+- Packages for x86-64 and ARM64 made with nFPM (config in `packaging/linux/nfpm.yaml`) by a script in `build/`: the
+  program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
+- The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on
+  `ubuntu-22.04` and `ubuntu-22.04-arm` (glibc 2.35). The PR names the oldest Debian, Ubuntu and Fedora that install them.
+- The static portable archive stays for other distributions, still without sound, and the installation page says so. The
+  normal Linux archives go.
+- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes
+  it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not
+  available.
 
-### P8-24 — Build scripts: every portable build, also for systems without a release
+#### Part c — Windows: ARM64 and the installer
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-21
-- **Files:** `build/**`, `.github/workflows/{release,main}.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
-- **Scope:**
-  - `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
-    in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
-    linker, ALSA headers, musl tools). It names each missing part and the command that installs it.
-  - New scripts `build/portable.sh` and `build/portable.ps1` make the portable archive for a named target. Targets: the five
-    released ones, and three that are never released: macOS on x86-64, Windows on 32-bit x86 and FreeBSD on x86-64. Each
-    script builds what its system can build and says for the others which system is needed.
-  - `release.yml` makes its portable archives with the same scripts, so the contents are described in one place.
-  - `build/README.md` is written for someone who has never built a program: which script for which system, what the check
-    prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
-    not), and the usual errors with their solutions.
-- **Acceptance:** CI builds the five released targets with the scripts and starts each program with `--version`; macOS on
-  x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a free one is available. The
-  README says for each target what was really tested. A missing dependency gives a clear message and a non-zero exit code.
+- A new target `aarch64-pc-windows-msvc` built with sound like x86-64 on `windows-11-arm` (updates T-25).
+- An installer for each processor made with Inno Setup 7.1.1 by a script in `build/` from `packaging/windows/`. It
+  installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a
+  terminal, an entry in "Installed apps", and the options PATH and card font, both on by default.
+- An update installs over the old version. Saved games, statistics and settings stay after an update and after removal,
+  and the text of the uninstaller says where they are.
+- The portable archive stays and never touches the system folders. The normal Windows archive goes.
+- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the
+  game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
+
+#### Part d — macOS: the installer
+
+- An unsigned `.pkg` for ARM64 made with `pkgbuild` and `productbuild` by a script in `build/` from `packaging/macos/`; it
+  puts `oxysol` on the PATH. The installation page says what macOS shows for an unsigned file and how the player opens it.
+- The portable archive stays, the normal macOS archive goes.
+- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the
+  PR says plainly what was not tried by hand.
+
+#### Part e — Build scripts for everyone, also for systems without a release
+
+- `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
+  in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
+  linker, ALSA headers, musl tools). It names each missing part and the command that installs it, and exits with a
+  non-zero code.
+- The portable scripts of part a also build three targets that are never released: macOS on x86-64, Windows on 32-bit x86
+  and FreeBSD on x86-64. Each builds what its system can build and says for the others which system is needed.
+- `build/README.md` is written for someone who has never built a program: which script for which system, what the check
+  prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
+  not), and the usual errors with their solutions.
+- **Acceptance:** macOS on x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a
+  free one is available. The README says for each target what was really tested.
+
+#### Part f — Thin `pr.yml`, `main.yml` and `site.yml`
+
+- The other three workflows follow the layers of T-105 with the actions and scripts of the earlier parts; what they check
+  does not change.
+- **Acceptance:** the jobs of a PR, of `main` and of the site have the same names and the same required checks as before,
+  and pass on the PR of this part.
 
 ### P8-25 — Player site: a download page for people who have never used a terminal
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-24
+- **Depends on:** P8-19
 - **Files:** `docs/site/**`, `.github/workflows/release.yml`, `README.md`, `docs/tech/workflow.md`
 - **Scope:**
   - The landing page has a download link. The download page shows first the file for the visitor's system, with all
