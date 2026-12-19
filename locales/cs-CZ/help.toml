@@ -11,7 +11,7 @@ stats = "Statistiky"
 win = "Obrazovka výhry"
 
 [action]
-stop_solver = "Stop the solver work"
+stop_solver = "Zastavit práci řešitele"
 up = "Nahoru"
 down = "Dolů"
 left = "Vlevo"
