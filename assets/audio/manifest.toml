@@ -81,6 +81,14 @@ file = "music/holiday_5.mid"
 sha512 = "30fbc53a870d7255060bbf86f4534d2df7be454ccac7b6250347d7d1c80cb2fd34f8a8f532779acc69869914f3eed071d61cb6dffd00336955639b30c25c04d3"
 
 [[sound]]
+id = "holiday_6"
+kind = "music"
+title = "Up on the Housetop"
+tags = ["in-game", "holiday"]
+file = "music/holiday_6.mid"
+sha512 = "4a842f394dbe2b6eabb1e51cef604fb65a794e9d8b0c613d911bdb01ff0146d9a42a8f7b8aced76a1a40c220ffcb55497719df1fff4928c10c13d1416a1ddf1b"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
