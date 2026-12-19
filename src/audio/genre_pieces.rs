@@ -8,7 +8,7 @@ const TAG_IN_GAME: &str = "in-game";
 
 /// The ids of `MusicGenre::ALL`, repeated because the build script cannot link `oxysol-tui`; a test
 /// keeps the two equal.
-pub const GENRES: [&str; 4] = ["jazz", "pop", "electro", "calm"];
+pub const GENRES: [&str; 5] = ["jazz", "pop", "electro", "calm", "holiday"];
 
 /// The genres that no in-game music piece among the manifest's `sounds` has as a tag.
 pub fn genres_without_piece(sounds: &[Value]) -> Vec<&'static str> {

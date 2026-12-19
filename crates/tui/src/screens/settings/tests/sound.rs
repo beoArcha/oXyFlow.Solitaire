@@ -74,7 +74,7 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 
 #[test]
 fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
-    assert_eq!(Tab::Sound.fields().len(), 13);
+    assert_eq!(Tab::Sound.fields().len(), 14);
     for tab in [Tab::Cards, Tab::Screen, Tab::Gameplay] {
         assert!(
             tab.fields().iter().all(|field| !field.is_audio()),
@@ -306,12 +306,12 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
     use crate::settings::CelebrationFamilies;
 
     let settings = Settings::default();
-    let expected: [(SoundField, Option<SoundSample>); 13] = [
+    let expected: [(SoundField, Option<SoundSample>); 14] = [
         (SoundField::MASTER, None),
         (SoundField::Style, Some(SoundSample::Overall)),
         (
             SoundField::MUSIC,
-            Some(SoundSample::Music(MusicGenres::ALL)),
+            Some(SoundSample::Music(MusicGenres::DEFAULT)),
         ),
         (SoundField::MusicPlace, None),
         (
@@ -331,9 +331,13 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
             Some(SoundSample::Genre(MusicGenre::Calm)),
         ),
         (
+            SoundField::Genre(MusicGenre::Holiday),
+            Some(SoundSample::Genre(MusicGenre::Holiday)),
+        ),
+        (
             SoundField::FadesOnWin,
             Some(SoundSample::FadeOnWin {
-                genres: MusicGenres::ALL,
+                genres: MusicGenres::DEFAULT,
                 families: CelebrationFamilies::ALL,
             }),
         ),

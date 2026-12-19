@@ -1,0 +1,169 @@
+mst 1
+title "Wśród nocnej ciszy"
+description "Wśród nocnej ciszy, a Polish kolęda of the shepherds, as a stately night procession under bells and soft horns."
+kind music
+tags in-game holiday
+tempo 84
+time 2/4
+parts lead answer brass keys pad bell bass drums
+order intro chorus verse chorus_2 outro
+
+# Intro: Bb F | Bb | Gm F7 | Bb F7. Far bells ring the first phrase of the kolęda over the night.
+section intro
+pad    | F3+Bb3+D4:4@22 F3+A3+C4:4@22 | F3+Bb3+D4:2@22 | G3+Bb3+D4:4@22 A3+C4+Eb4:4@22 |
+pad    | Bb3+D4+F4:4@22 A3+C4+Eb4:4@22 |
+bell   | Bb5:4@26 C6:8@26 A5:8@26 | Bb5:4@26 F5:4@26 | D6:8@26 D6:8@26 Eb6:8@26 C6:8@26 |
+bell   | D6:4@26 R:4 |
+bass   | Bb2:2@34 | Bb2:2@34 | G2:4@36 F2:4@36 | Bb2:4@36 F2:4@36 |
+drums  | R:2 | R:2 | c:2@14 | R:4 t:8@16 t:8@20 |
+
+# The tune: the shepherds are woken, then hurry to Bethlehem in dotted steps.
+# Bass and keys walk in quarters like a procession; bells mark every bar.
+section chorus
+lead   | Bb4:4@77 C5:8@72 A4:8@72 | Bb4:4@77 F4:4@72 | D5:8@77 D5:8@72 Eb5:8@72 C5:8@72 |
+lead   | D5:4@77 R:4 | Bb4:4@77 C5:8@72 A4:8@72 | Bb4:4@77 F4:4@72 |
+lead   | D5:8@77 D5:8@72 Eb5:8@72 C5:8@72 | D5:4@77 R:4 | Bb4:8@77 D5:8@72 Bb4:8@72 D5:8@72 |
+lead   | Eb5:8.@77 C5:16@72 A4:8@72 F4:8@72 | Bb4:8@77 D5:8@72 Bb4:8@72 D5:8@72 |
+lead   | Eb5:8.@77 C5:16@72 A4:8@72 F4:8@72 | Bb4:8@77 Bb4:8@72 C5:8@72 C5:8@72 | Bb4:4@77 R:4 |
+lead   | Bb4:8@77 D5:8@72 Bb4:8@72 D5:8@72 | Eb5:8.@77 C5:16@72 A4:8@72 F4:8@72 |
+lead   | Bb4:8@77 D5:8@72 Bb4:8@72 D5:8@72 | Eb5:8.@77 C5:16@72 A4:8@72 F4:8@72 |
+lead   | Bb4:8@77 Bb4:8@72 C5:8@72 C5:8@72 | Bb4:4@77 R:4 |
+keys   | Bb3+D4+F4:4@28 A3+C4+F4:4@24 | Bb3+D4+F4:4@28 Bb3+D4+F4:4@24 |
+keys   | Bb3+D4+G4:4@28 C4+Eb4+A4:4@24 | D4+F4+Bb4:4@28 D4+F4+Bb4:4@24 |
+keys   | D4+F4+Bb4:4@28 C4+F4+A4:4@24 | D4+G4+Bb4:4@28 D4+F4+A4:4@24 |
+keys   | Eb4+G4+Bb4:4@28 C4+Eb4+A4:4@24 | D4+F4+Bb4:4@28 D4+F4+Bb4:4@24 |
+keys   | D4+F4+Bb4:4@28 D4+F4+Bb4:4@24 | C4+Eb4+G4:4@28 C4+Eb4+A4:4@24 |
+keys   | D4+F4+Bb4:4@28 D4+F4+Bb4:4@24 | C4+Eb4+G4:4@28 C4+Eb4+A4:4@24 |
+keys   | D4+F4+Bb4:4@28 C4+Eb4+A4:4@24 | D4+F4+Bb4:4@28 D4+F4+Bb4:4@24 |
+keys   | D4+F4+Bb4:4@28 D4+G4+Bb4:4@24 | Eb4+G4+Bb4:4@28 C4+Eb4+A4:4@24 |
+keys   | D4+F4+Bb4:4@28 D4+G4+Bb4:4@24 | Eb4+G4+Bb4:4@28 C4+Eb4+A4:4@24 |
+keys   | D4+F4+Bb4:4@28 C4+Eb4+A4:4@24 | D4+F4+Bb4:4@28 D4+F4+Bb4:4@24 |
+pad    | Bb3+D4+F4:4@22 A3+C4+F4:4@22 | Bb3+D4+F4:2@22 | Bb3+D4+G4:4@22 A3+C4+Eb4:4@22 |
+pad    | Bb3+D4+F4:2@22 | Bb3+D4+F4:4@22 A3+C4+F4:4@22 | Bb3+D4+G4:4@22 A3+D4+F4:4@22 |
+pad    | Bb3+Eb4+G4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:2@22 | Bb3+D4+F4:2@22 |
+pad    | C4+Eb4+G4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:2@22 | C4+Eb4+G4:4@22 A3+C4+Eb4:4@22 |
+pad    | Bb3+D4+F4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:2@22 | Bb3+D4+F4:4@22 Bb3+D4+G4:4@22 |
+pad    | Bb3+Eb4+G4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:4@22 Bb3+D4+G4:4@22 |
+pad    | Bb3+Eb4+G4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:2@22 |
+bell   | D6:2@20 | R:2 | D6:2@20 | R:2 | D6:2@20 | R:2 | Eb6:2@20 | R:2 | D6:2@20 | R:2 | D6:2@20 |
+bell   | R:2 | D6:2@20 | R:2 | D6:2@20 | R:2 | D6:2@20 | R:2 | D6:2@20 | R:2 |
+bass   | Bb2:4@42 C3:4@36 | Bb2:4@42 F3:4@36 | G2:4@42 C3:4@36 | Bb2:4@42 F3:4@36 |
+bass   | Bb2:4@42 C3:4@36 | G2:4@42 A3:4@36 | Eb3:4@42 C3:4@36 | Bb2:4@42 F3:4@36 |
+bass   | Bb2:4@42 F3:4@36 | C3:4@42 C3:4@36 | Bb2:4@42 F3:4@36 | C3:4@42 C3:4@36 |
+bass   | Bb2:4@42 C3:4@36 | Bb2:4@42 F3:4@36 | Bb2:4@42 D3:4@36 | Eb3:4@42 C3:4@36 |
+bass   | Bb2:4@42 D3:4@36 | Eb3:4@42 C3:4@36 | F2:4@42 C3:4@36 | Bb2:4@42 F3:4@36 |
+drums  | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 |
+drums  | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 |
+drums  | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 |
+drums  | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 | k:4@20 h:4@14 |
+
+# Variation: the answer sings the tune again in running eighths, the keys ripple,
+# and the night goes quiet for a moment before the horns arrive.
+section verse
+answer | D5:8@63 C5:8@58 Bb4:8@58 A4:8@58 | Bb4:8@63 C5:8@58 D5:8@58 F5:8@58 |
+answer | F5:8@63 D5:8@58 Eb5:8@58 C5:8@58 | D5:4@63 R:8 F4:8@58 | Bb4:8@63 D5:8@58 C5:8@58 A4:8@58 |
+answer | Bb4:8@63 G4:8@58 F4:8@58 D5:8@58 | Eb5:8@63 C5:8@58 A4:8@58 C5:8@58 | Bb4:4@63 R:4 |
+answer | F5:8@63 D5:8@58 F5:8@58 D5:8@58 | Eb5:8@63 G5:8@58 F5:8@58 Eb5:8@58 |
+answer | D5:8@63 F5:8@58 D5:8@58 Bb4:8@58 | C5:8@63 Eb5:8@58 C5:8@58 A4:8@58 |
+answer | Bb4:8@63 D5:8@58 C5:8@58 A4:8@58 | Bb4:4@63 R:4 |
+answer | D5:16@63 Eb5:16@58 F5:8@58 D5:8@58 Bb4:8@58 | G4:8@63 Bb4:8@58 A4:8@58 F4:8@58 |
+answer | D5:8@63 Bb4:8@58 G4:8@58 Bb4:8@58 | Eb5:8@63 C5:8@58 A4:8@58 F4:8@58 |
+answer | F4:8@63 A4:8@58 C5:8@58 Eb5:8@58 | D5:4@63 R:4 |
+keys   | D4:8@26 F4:8@23 A4:8@26 F4:8@23 | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 |
+keys   | D4:8@26 G4:8@23 A4:8@26 Eb4:8@23 | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 |
+keys   | D4:8@26 F4:8@23 A4:8@26 F4:8@23 | D4:8@26 G4:8@23 A4:8@26 F4:8@23 |
+keys   | Eb4:8@26 G4:8@23 A4:8@26 Eb4:8@23 | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 |
+keys   | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 | C4:8@26 Eb4:8@23 A4:8@26 Eb4:8@23 |
+keys   | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 | C4:8@26 Eb4:8@23 A4:8@26 Eb4:8@23 |
+keys   | D4:8@26 F4:8@23 A4:8@26 Eb4:8@23 | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 |
+keys   | D4:8@26 F4:8@23 Bb4:8@26 G4:8@23 | Eb4:8@26 G4:8@23 A4:8@26 Eb4:8@23 |
+keys   | Bb3:8@26 D4:8@23 G4:8@26 Eb4:8@23 | C4:8@26 Eb4:8@23 A4:8@26 Eb4:8@23 |
+keys   | C4:8@26 Eb4:8@23 A4:8@26 Eb4:8@23 | D4:8@26 F4:8@23 Bb4:8@26 F4:8@23 |
+pad    | Bb3+D4+F4:4@24 A3+C4+F4:4@24 | Bb3+D4+F4:2@24 | Bb3+D4+G4:4@24 A3+C4+Eb4:4@24 |
+pad    | Bb3+D4+F4:2@24 | Bb3+D4+F4:4@24 A3+C4+F4:4@24 | Bb3+D4+G4:4@24 A3+D4+F4:4@24 |
+pad    | Bb3+Eb4+G4:4@24 A3+C4+Eb4:4@24 | Bb3+D4+F4:2@24 | Bb3+D4+F4:2@24 |
+pad    | C4+Eb4+G4:4@24 A3+C4+Eb4:4@24 | Bb3+D4+F4:2@24 | C4+Eb4+G4:4@24 A3+C4+Eb4:4@24 |
+pad    | Bb3+D4+F4:4@24 A3+C4+Eb4:4@24 | Bb3+D4+F4:2@24 | Bb3+D4+F4:4@24 Bb3+D4+G4:4@24 |
+pad    | Bb3+Eb4+G4:4@24 A3+C4+Eb4:4@24 | G3+Bb3+D4:4@24 G3+Bb3+Eb4:4@24 |
+pad    | G3+C4+Eb4:4@24 A3+C4+Eb4:4@24 | A3+C4+Eb4:2@24 | Bb3+D4+F4:2@24 |
+bass   | Bb2:4@40 F2:4@40 | Bb2:2@40 | G2:4@40 F2:4@40 | Bb2:2@40 | Bb2:4@40 A2:4@40 |
+bass   | G2:4@40 D3:4@40 | Eb3:4@40 F2:4@40 | Bb2:2@40 | Bb2:2@40 | C3:4@40 F2:4@40 | Bb2:2@40 |
+bass   | C3:4@40 F2:4@40 | Bb2:4@40 F2:4@40 | Bb2:2@40 | Bb2:4@40 G2:4@40 | Eb3:4@40 F2:4@40 |
+bass   | G2:4@40 Eb3:4@40 | C3:4@40 F2:4@40 | F2:2@40 | Bb2:2@40 |
+drums  | k:4@14 R:4 | k:4@14 R:4 | k:4@14 R:4 | k:4@14 R:4 | k:4@14 R:4 | k:4@14 R:4 | k:4@14 R:4 |
+drums  | k:4@14 R:4 | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 |
+drums  | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 |
+drums  | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 | k:4@16 R:8 t:8@12 |
+drums  | k:4@16 R:8 t:8@12 |
+
+# The tune once more with soft horns and bells on every bar: the procession arrives.
+section chorus_2
+lead   | Bb4:4@81 C5:8@76 A4:8@76 | Bb4:4@81 F4:4@76 | D5:8@81 D5:8@76 Eb5:8@76 C5:8@76 |
+lead   | D5:4@81 R:4 | Bb4:4@81 C5:8@76 A4:8@76 | Bb4:4@81 F4:4@76 |
+lead   | D5:8@81 D5:8@76 Eb5:8@76 C5:8@76 | D5:4@81 R:4 | Bb4:8@81 D5:8@76 Bb4:8@76 D5:8@76 |
+lead   | Eb5:8.@81 C5:16@76 A4:8@76 F4:8@76 | Bb4:8@81 D5:8@76 Bb4:8@76 D5:8@76 |
+lead   | Eb5:8.@81 C5:16@76 A4:8@76 F4:8@76 | Bb4:8@81 Bb4:8@76 C5:8@76 C5:8@76 | Bb4:4@81 R:4 |
+lead   | Bb4:8@81 D5:8@76 Bb4:8@76 D5:8@76 | Eb5:8.@81 C5:16@76 A4:8@76 F4:8@76 |
+lead   | Bb4:8@81 D5:8@76 Bb4:8@76 D5:8@76 | Eb5:8.@81 C5:16@76 A4:8@76 F4:8@76 |
+lead   | Bb4:8@81 Bb4:8@76 C5:8@76 C5:8@76 | Bb4:4@81 R:4 |
+answer | Bb3:4@34 C4:8@34 A3:8@34 | Bb3:4@34 F3:4@34 | D4:8@34 D4:8@34 Eb4:8@34 C4:8@34 |
+answer | D4:4@34 R:4 | Bb3:4@34 C4:8@34 A3:8@34 | Bb3:4@34 F3:4@34 |
+answer | D4:8@34 D4:8@34 Eb4:8@34 C4:8@34 | D4:4@34 R:4 | Bb3:8@34 D4:8@34 Bb3:8@34 D4:8@34 |
+answer | Eb4:8.@34 C4:16@34 A3:8@34 F3:8@34 | Bb3:8@34 D4:8@34 Bb3:8@34 D4:8@34 |
+answer | Eb4:8.@34 C4:16@34 A3:8@34 F3:8@34 | Bb3:8@34 Bb3:8@34 C4:8@34 C4:8@34 | Bb3:4@34 R:4 |
+answer | Bb3:8@34 D4:8@34 Bb3:8@34 D4:8@34 | Eb4:8.@34 C4:16@34 A3:8@34 F3:8@34 |
+answer | Bb3:8@34 D4:8@34 Bb3:8@34 D4:8@34 | Eb4:8.@34 C4:16@34 A3:8@34 F3:8@34 |
+answer | Bb3:8@34 Bb3:8@34 C4:8@34 C4:8@34 | Bb3:4@34 R:4 |
+brass  | F3+Bb3+D4:4@30 F3+A3+C4:4@30 | F3+Bb3+D4:2@30 | G3+Bb3+D4:4@30 A3+C4+Eb4:4@30 |
+brass  | Bb3+D4+F4:2@30 | Bb3+D4+F4:4@30 A3+C4+F4:4@30 | G3+Bb3+D4:4@30 F3+A3+D4:4@30 |
+brass  | G3+Bb3+Eb4:4@30 A3+C4+Eb4:4@30 | Bb3+D4+F4:2@30 | Bb3+D4+F4:2@30 |
+brass  | G3+C4+Eb4:4@30 A3+C4+Eb4:4@30 | Bb3+D4+F4:2@30 | G3+C4+Eb4:4@30 A3+C4+Eb4:4@30 |
+brass  | Bb3+D4+F4:4@30 A3+C4+Eb4:4@30 | Bb3+D4+F4:2@30 | Bb3+D4+F4:4@30 G3+Bb3+D4:4@30 |
+brass  | G3+Bb3+Eb4:4@30 A3+C4+Eb4:4@30 | Bb3+D4+F4:4@30 G3+Bb3+D4:4@30 |
+brass  | G3+Bb3+Eb4:4@30 A3+C4+Eb4:4@30 | Bb3+D4+F4:4@30 A3+C4+Eb4:4@30 | Bb3+D4+F4:2@30 |
+keys   | D4+F4+Bb4:4@26 C4+F4+A4:8@20 C4+F4+A4:8@18 | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 |
+keys   | D4+G4+Bb4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 | D4+F4+Bb4:4@26 C4+F4+A4:8@20 C4+F4+A4:8@18 |
+keys   | D4+G4+Bb4:4@26 D4+F4+A4:8@20 D4+F4+A4:8@18 |
+keys   | Eb4+G4+Bb4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 |
+keys   | C4+Eb4+G4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 |
+keys   | C4+Eb4+G4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+G4+Bb4:8@20 D4+G4+Bb4:8@18 |
+keys   | Eb4+G4+Bb4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+G4+Bb4:8@20 D4+G4+Bb4:8@18 |
+keys   | Eb4+G4+Bb4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 C4+Eb4+A4:8@20 C4+Eb4+A4:8@18 |
+keys   | D4+F4+Bb4:4@26 D4+F4+Bb4:8@20 D4+F4+Bb4:8@18 |
+pad    | Bb3+D4+F4:4@20 A3+C4+F4:4@20 | Bb3+D4+F4:2@20 | Bb3+D4+G4:4@20 A3+C4+Eb4:4@20 |
+pad    | Bb3+D4+F4:2@20 | Bb3+D4+F4:4@20 A3+C4+F4:4@20 | Bb3+D4+G4:4@20 A3+D4+F4:4@20 |
+pad    | Bb3+Eb4+G4:4@20 A3+C4+Eb4:4@20 | Bb3+D4+F4:2@20 | Bb3+D4+F4:2@20 |
+pad    | C4+Eb4+G4:4@20 A3+C4+Eb4:4@20 | Bb3+D4+F4:2@20 | C4+Eb4+G4:4@20 A3+C4+Eb4:4@20 |
+pad    | Bb3+D4+F4:4@20 A3+C4+Eb4:4@20 | Bb3+D4+F4:2@20 | Bb3+D4+F4:4@20 Bb3+D4+G4:4@20 |
+pad    | Bb3+Eb4+G4:4@20 A3+C4+Eb4:4@20 | Bb3+D4+F4:4@20 Bb3+D4+G4:4@20 |
+pad    | Bb3+Eb4+G4:4@20 A3+C4+Eb4:4@20 | Bb3+D4+F4:4@20 A3+C4+Eb4:4@20 | Bb3+D4+F4:2@20 |
+bell   | D6:2@20 | D6:2@20 | D6:2@20 | D6:2@20 | D6:2@20 | D6:2@20 | Eb6:2@20 | D6:2@20 | D6:2@20 |
+bell   | Eb6:2@20 | D6:2@20 | Eb6:2@20 | D6:2@20 | D6:2@20 | D6:2@20 | Eb6:2@20 | D6:2@20 |
+bell   | Eb6:2@20 | D6:2@20 | D6:2@20 |
+bass   | Bb2:8@42 Bb3:8@32 C3:4@36 | Bb2:8@42 Bb3:8@32 F3:4@36 | G2:8@42 G3:8@32 C3:4@36 |
+bass   | Bb2:8@42 Bb3:8@32 F3:4@36 | Bb2:8@42 Bb3:8@32 C3:4@36 | G2:8@42 G3:8@32 A3:4@36 |
+bass   | Eb3:8@42 Eb4:8@32 C3:4@36 | Bb2:8@42 Bb3:8@32 F3:4@36 | Bb2:8@42 Bb3:8@32 F3:4@36 |
+bass   | C3:8@42 C4:8@32 C3:4@36 | Bb2:8@42 Bb3:8@32 F3:4@36 | C3:8@42 C4:8@32 C3:4@36 |
+bass   | Bb2:8@42 Bb3:8@32 C3:4@36 | Bb2:8@42 Bb3:8@32 F3:4@36 | Bb2:8@42 Bb3:8@32 D3:4@36 |
+bass   | Eb3:8@42 Eb4:8@32 C3:4@36 | Bb2:8@42 Bb3:8@32 D3:4@36 | Eb3:8@42 Eb4:8@32 C3:4@36 |
+bass   | F2:8@42 F3:8@32 C3:4@36 | Bb2:8@42 Bb3:8@32 F3:4@36 |
+drums  | k+c:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 |
+drums  | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 |
+drums  | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 |
+drums  | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 | k:4@22 s:4@14 |
+
+# Outro: Bb F7 | Bb | Eb Bb | Bb. The last cadence, slower in the bells, fading into the night.
+section outro
+lead   | Bb4:8@60 Bb4:8@60 C5:8@60 C5:8@60 | Bb4:2@60 | R:2 | R:2 |
+pad    | Bb3+D4+F4:4@22 A3+C4+Eb4:4@22 | Bb3+D4+F4:2@22 | Bb3+Eb4+G4:4@22 Bb3+D4+F4:4@22 | R:2 |
+bell   | R:2 | R:4 D6:4@24 | C6:4@24 F5:4@24 | Bb5:4@24 R:4 |
+bass   | Bb2:4@34 F2:4@34 | Bb2:2@30 | Eb3:2@30 | R:2 |

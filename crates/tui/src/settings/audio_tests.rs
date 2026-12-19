@@ -60,18 +60,48 @@ fn a_partial_music_object_keeps_the_missing_object_defaults() {
 }
 
 #[test]
-fn genres_default_to_all_and_place_defaults_to_in_game_only() {
+fn genres_default_to_all_but_holiday_and_place_defaults_to_in_game_only() {
     let settings = Settings::default();
     let audio = settings.audio().audio;
-    assert_eq!(audio.genres, MusicGenres::ALL);
+    assert_eq!(audio.genres, MusicGenres::DEFAULT);
+    assert!(!audio.genres.contains(MusicGenre::Holiday));
     assert_eq!(audio.music_place, MusicPlace::InGameOnly);
 
     let pre_catalog = toml::from_str::<Settings>("[audio]\nmaster = 60\n");
     let Ok(parsed) = pre_catalog else {
         panic!("pre-catalog audio settings parse");
     };
-    assert_eq!(parsed.audio().audio.genres, MusicGenres::ALL);
+    assert_eq!(parsed.audio().audio.genres, MusicGenres::DEFAULT);
     assert_eq!(parsed.audio().audio.music_place, MusicPlace::InGameOnly);
+}
+
+#[test]
+fn a_save_without_the_holiday_genre_loads_it_off_and_a_save_with_it_keeps_it() {
+    let before_carols = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = true\npop = false\nelectro = true\ncalm = true\n",
+    )
+    .expect("a save from before the holiday genre");
+    assert!(!before_carols.audio.genres.contains(MusicGenre::Holiday));
+    assert!(before_carols.audio.genres.contains(MusicGenre::Jazz));
+    assert!(!before_carols.audio.genres.contains(MusicGenre::Pop));
+
+    let carols_only = toml::from_str::<Settings>(
+        "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\nholiday = true\n",
+    )
+    .expect("a save with only the holiday genre");
+    assert_eq!(
+        carols_only.audio.genres,
+        MusicGenres {
+            holiday: true,
+            ..MusicGenres::NONE
+        }
+    );
+
+    let mut settings = Settings::default();
+    settings.audio.genres.set(MusicGenre::Holiday, true);
+    let saved = toml::to_string(&settings).unwrap_or_default();
+    let reparsed = toml::from_str::<Settings>(&saved).expect("a saved holiday genre parses");
+    assert!(reparsed.audio.genres.contains(MusicGenre::Holiday));
 }
 
 #[test]
@@ -99,7 +129,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
         "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\nretro = true\n",
     )
     .expect("retro-only TOML save");
-    assert_eq!(retro_only.audio.genres, MusicGenres::ALL);
+    assert_eq!(retro_only.audio.genres, MusicGenres::DEFAULT);
 
     let retro_and_jazz = toml::from_str::<Settings>(
         "[audio.genres]\njazz = true\npop = false\nelectro = false\ncalm = false\nretro = true\n",
@@ -112,6 +142,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
             pop: false,
             electro: false,
             calm: false,
+            holiday: false,
         }
     );
 
@@ -119,7 +150,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
         "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\n",
     )
     .expect("empty genres TOML save");
-    assert_eq!(none_on.audio.genres, MusicGenres::ALL);
+    assert_eq!(none_on.audio.genres, MusicGenres::DEFAULT);
 }
 
 #[test]

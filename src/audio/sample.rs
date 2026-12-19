@@ -41,13 +41,14 @@ impl Row {
             Self::Genre(MusicGenre::Pop) => 2,
             Self::Genre(MusicGenre::Electro) => 3,
             Self::Genre(MusicGenre::Calm) => 4,
-            Self::FadesOnWin => 5,
-            Self::Win => 6,
+            Self::Genre(MusicGenre::Holiday) => 5,
+            Self::FadesOnWin => 6,
+            Self::Win => 7,
         }
     }
 }
 
-const ROW_COUNT: usize = 7;
+const ROW_COUNT: usize = 8;
 
 /// Per-row sample turns: a new sample of a row takes its next turn, while `Overall` takes none.
 #[derive(Debug, Clone)]
