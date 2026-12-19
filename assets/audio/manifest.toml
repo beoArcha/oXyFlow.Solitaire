@@ -97,6 +97,14 @@ file = "music/holiday_7.mid"
 sha512 = "5641a648234a82433f0398ec9c41188950f93e5f1e90769283be5d15c4835daba278a84d6d9e8c66d3f0b2980a6f05bffa38ddcc5335d6235ec5fae7e4551bbc"
 
 [[sound]]
+id = "holiday_8"
+kind = "music"
+title = "Los peces en el río"
+tags = ["in-game", "holiday"]
+file = "music/holiday_8.mid"
+sha512 = "12c8e2f3ea26c86169f01cdb3d8cc9c9efcf88e188339ea40a7acb8de52bbcc71679674a5f453fbfff07c0745b99161b35e1de03438f105a71e72d8e7a3eb592"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
