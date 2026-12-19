@@ -1,12 +1,13 @@
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 
-use super::{columns_of, flag_spans};
+use super::flag_spans;
 use crate::i18n::Locale;
 use crate::i18n::flags::flag;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::theme::Token;
+use crate::widgets::text::columns_of;
 
 pub(super) struct Entry {
     pub(super) locale: Locale,

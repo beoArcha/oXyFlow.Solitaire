@@ -18,7 +18,17 @@ use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::theme::palette::swatch;
 use crate::widgets::guide::ASCII_BORDER;
+use crate::widgets::text::columns_of;
 use entry::{Entry, entry_lines};
+
+/// Columns of a list entry besides the language name, flag form: marker and space (2), the
+/// flag (4), the space before the name (1), and the space and current-language sign after it (2).
+const FLAG_ENTRY_EXTRA_COLUMNS: u16 = 9;
+/// Columns of a list entry besides the language name, text form: marker and space (2), the
+/// code (2), the space before the name (1), and the space and current-language sign after it (2).
+const TEXT_ENTRY_EXTRA_COLUMNS: u16 = 7;
+/// Rows of the tooltip: its top border, the name row and the bottom border.
+const TOOLTIP_ROWS: u16 = 3;
 
 fn flags_shown(ctx: &ViewCtx<'_>) -> bool {
     ctx.glyphs.unicode && ctx.settings.color_depth(ctx.caps) != ColorDepth::Ansi16
@@ -30,10 +40,6 @@ fn arrows(unicode: bool) -> [&'static str; 3] {
     } else {
         ["<", ">", "v"]
     }
-}
-
-fn columns_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 fn pixel(rows: &[[Rgb; PIXELS]; PIXELS], row: usize, column: usize) -> Rgb {
@@ -72,15 +78,13 @@ fn boxed(ctx: &ViewCtx<'_>) -> Block<'static> {
         .style(ctx.theme.surface())
 }
 
-/// The size of the selector: the flag form is two rows tall, the text form one row. At rest it
-/// shows no side arrows, so it is narrower than while it has the focus.
+/// The size of the selector: the flag form is two rows tall, the text form one row, and the
+/// width ends at the down arrow's column. At rest it shows no side arrows, so it is narrower
+/// than while it has the focus.
 fn body_size(flags: bool, focused: bool) -> (u16, u16) {
-    match (flags, focused) {
-        (true, true) => (10, 2),
-        (true, false) => (9, 2),
-        (false, true) => (8, 1),
-        (false, false) => (4, 1),
-    }
+    let width = columns(flags, focused).down + 1;
+    let height = if flags { 2 } else { 1 };
+    (width, height)
 }
 
 /// Columns of the arrows inside the selector. The side arrows exist only while it has the focus.
@@ -205,7 +209,12 @@ impl LanguagePicker {
             .map(|locale| columns_of(locale.own_name()))
             .max()
             .unwrap_or(0);
-        let inner_width = name_width + if flags { 9 } else { 7 };
+        let inner_width = name_width
+            + if flags {
+                FLAG_ENTRY_EXTRA_COLUMNS
+            } else {
+                TEXT_ENTRY_EXTRA_COLUMNS
+            };
         let count = u16::try_from(languages.len()).unwrap_or(0);
         let outer = Rect::new(
             self.spots.body.x,
@@ -256,7 +265,7 @@ fn draw_tooltip(
 ) {
     let name = current.own_name();
     let width = columns_of(name) + 4;
-    let rect = Rect::new(body.x, body.bottom(), width, 3).intersection(area);
+    let rect = Rect::new(body.x, body.bottom(), width, TOOLTIP_ROWS).intersection(area);
     frame.render_widget(Clear, rect);
     let text =
         Paragraph::new(Line::styled(format!(" {name} "), ctx.theme.surface())).block(boxed(ctx));
@@ -269,7 +278,7 @@ fn draw_tooltip(
             width,
             false,
         )
-        .with_wanted_height(3)
+        .with_wanted_height(TOOLTIP_ROWS)
         .with_hovered(!focused)
         .with_tag("language_tooltip"),
     );

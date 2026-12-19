@@ -1,7 +1,8 @@
 //! The possible moves panel: a framed list of every board action as a button. An action that can
-//! be run now is active (bold, `•`); one that cannot stays listed, dimmed and marked `×`, with its
-//! reason on the row below when the panel is tall enough. The same entries fill the moves window of
-//! a Compact screen. The list is built by the board from the legal moves; nothing is decided here.
+//! be run now is active (bold, `•`/`o`); one that cannot stays listed, muted and marked with
+//! `×`/`x`, with its reason on the row below when the panel is tall enough. The same entries
+//! fill the moves window of a Compact screen. The list is built by the board from the legal
+//! moves; nothing is decided here.
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;

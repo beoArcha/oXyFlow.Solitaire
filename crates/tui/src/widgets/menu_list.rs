@@ -1,7 +1,8 @@
 //! A vertical list with one focused item: the base of the menus. The focused item has a marker
-//! directly before its label and reverse video, so the focus is visible without color. Up and Down
-//! move it, and so do Tab and Shift+Tab, wrapping at both ends. Keys, the wheel and clicks all work.
-//! A row may carry a muted detail after its label and an empty row below it; neither takes focus.
+//! directly before its label and reverse video, so the focus is visible without color. Up and
+//! Down move it, and so do Tab and Shift+Tab, wrapping at both ends. Keys, the wheel and clicks
+//! all work. A row may carry a muted detail after its label and an empty row below it; neither
+//! takes focus.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::MouseEvent;
@@ -15,6 +16,9 @@ use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{marker, step, tab_forward};
 use crate::theme::Token;
+
+/// Columns before a row label: the focus marker and the space after it.
+const MARKER_COLUMNS: usize = 2;
 
 /// How the focused item of a list is shown, which depends on where the focus of the screen is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,9 +134,9 @@ impl MenuList {
         Some(index)
     }
 
-    /// Draws the rows centered in `area`, one row each (plus the empty rows), and remembers where
-    /// the items are. The focused item is marked unless `highlight` is `Off`, and drawn in the focus
-    /// style only when `highlight` is `Focused`.
+    /// Draws the rows centered in `area`, one row each (plus the empty rows), and remembers
+    /// where the items are. The focused item is marked unless `highlight` is `Off`, and drawn
+    /// in the focus style only when `highlight` is `Focused`.
     pub fn draw(
         &mut self,
         frame: &mut Frame,
@@ -142,7 +146,7 @@ impl MenuList {
         highlight: Highlight,
     ) {
         let widest = rows.iter().map(Row::width).max().unwrap_or(0);
-        let wanted_width = u16::try_from(widest + 2).unwrap_or(u16::MAX);
+        let wanted_width = u16::try_from(widest + MARKER_COLUMNS).unwrap_or(u16::MAX);
         let width = wanted_width.min(area.width);
         let x = area.x + (area.width - width) / 2;
         #[cfg(feature = "dev")]

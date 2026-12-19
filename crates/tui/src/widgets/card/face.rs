@@ -1,22 +1,26 @@
 //! The centre of a face-up card: one row of bold text with the rank and the suit symbol, above a
 //! suit pictogram when the card is big enough. The text is the same label as the corner, so no rank
-//! looks like another. The smallest card keeps a single suit symbol. From an interior of seven rows
-//! (11 × 9 and 13 × 11) the text row is dropped and the pictogram takes its rows: the rank and the
-//! suit stay in the corners. In `Font` mode the pictogram is one glyph of the oXySol font: the court
-//! emblem of a court card, else the suit.
+//! looks like another. The smallest card keeps a single suit symbol. From an interior of seven
+//! rows (the 11 × 9 and 13 × 11 cards) the text row is dropped and the pictogram takes its
+//! rows: the rank and the suit stay in the corners. In `Font` mode the pictogram is one glyph
+//! of the oXySol font: the court emblem of a court card, else the suit.
 
 use oxysol_core::Card;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 
 use super::art::{Scale, suit_art};
-use super::paint::{Painter, centered, width_of};
+use super::paint::{Painter, centered};
 use super::rank_in;
 use crate::glyphs::Glyphs;
+use crate::widgets::text::columns_of;
 
-/// Rows the text and the air around it take above the pictogram of the smallest card that has one.
+/// Rows reserved above the pictogram for the centred text row and the air around it when the
+/// scale is chosen.
 const TEXT_BAND: u16 = 3;
-const WIDE_INTERIOR: u16 = 11;
+/// Interior width from which the centred rank-and-suit row separates rank and suit by two
+/// spaces instead of one.
+const TWO_SPACE_TEXT_INTERIOR: u16 = 11;
 /// The interior height from which the centred text row is dropped.
 const BIG_INTERIOR: u16 = 7;
 
@@ -44,7 +48,7 @@ pub(super) fn scale_for(interior: Rect) -> Option<Scale> {
 }
 
 fn text_row(card: Card, glyphs: &Glyphs, interior: Rect) -> String {
-    let spaces = if interior.width >= WIDE_INTERIOR {
+    let spaces = if interior.width >= TWO_SPACE_TEXT_INTERIOR {
         2
     } else {
         1
@@ -83,7 +87,7 @@ fn paint_large(
 ) {
     if show_text {
         let text = text_row(card, glyphs, interior);
-        if width_of(&text) <= interior.width {
+        if columns_of(&text) <= interior.width {
             let bold = style.add_modifier(Modifier::BOLD);
             painter.text(centered(interior, &text), interior.y, &text, bold);
         }

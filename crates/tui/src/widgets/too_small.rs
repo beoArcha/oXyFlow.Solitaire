@@ -1,6 +1,6 @@
-//! The notice shown when the terminal is smaller than the minimum grid (decision T-11). It also
-//! carries the quit question, drawn as lines instead of a dialog because a dialog has no room
-//! under the notice (P7-74).
+//! The notice shown when the terminal is smaller than the minimum grid. It also carries the
+//! quit question, drawn as lines instead of a dialog because a dialog has no room under the
+//! notice.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -8,12 +8,14 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use crate::i18n::{t, tf};
+use crate::layout::BOARD_MIN_WIDTH;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::widgets::text::wrap;
 
-/// Minimum number of columns.
-pub const MIN_WIDTH: u16 = 100;
-/// Minimum number of rows.
+/// Columns of the smallest terminal the game draws on: the board's minimum width.
+pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;
+/// Rows of the smallest terminal the game draws on.
 pub const MIN_HEIGHT: u16 = 30;
 
 /// The localization key of the question whether to quit; the quit layer shows the same text in
@@ -276,29 +278,12 @@ fn next_dropped(units: &[Unit], kept: &[bool]) -> Option<(usize, u16)> {
 }
 
 /// The words of `text` split into lines no wider than `width` columns, as the notice wraps its
-/// hint. The count of the lines is what tells the layout how many rows the hint takes.
+/// hint. The count of the lines is what tells the layout how many rows the hint takes; an
+/// empty text still takes one row.
 fn wrapped(text: &str, width: u16) -> Vec<String> {
-    let width = usize::from(width.max(1));
-    let mut lines = Vec::new();
-    let mut line = String::new();
-    let mut used = 0;
-    for word in text.split_whitespace() {
-        let len = word.chars().count();
-        if used == 0 {
-            line.push_str(word);
-            used = len;
-        } else if used + 1 + len <= width {
-            line.push(' ');
-            line.push_str(word);
-            used += 1 + len;
-        } else {
-            lines.push(std::mem::take(&mut line));
-            line.push_str(word);
-            used = len;
-        }
-    }
-    if !line.is_empty() || lines.is_empty() {
-        lines.push(line);
+    let mut lines = wrap(text, usize::from(width.max(1)));
+    if lines.is_empty() {
+        lines.push(String::new());
     }
     lines
 }

@@ -7,7 +7,8 @@ use super::card::{self, Face, Hint, Mark, Placeholder};
 use crate::layout::PileGeometry;
 use crate::screens::ViewCtx;
 
-/// A card of a pile; `index` counts from the bottom. For an empty pile it is `0` and means the slot.
+/// A card of a pile; `index` counts from the bottom.
+/// For an empty pile it is `0` and means the slot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CardPos {
     pub pile: PileRef,
@@ -26,7 +27,7 @@ pub enum Completion {
     Thirteen,
 }
 
-/// The highlights of the board. The controller (P3-03) fills it; an empty value highlights nothing.
+/// The highlights of the board. The controller fills it; an empty value highlights nothing.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Marks {
     /// What the foundations of the game collect, from the session.

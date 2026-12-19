@@ -4,6 +4,8 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::Style;
 
+use crate::widgets::text::columns_of;
+
 pub(super) struct Painter<'a> {
     pub(super) buf: &'a mut Buffer,
     pub(super) clip: Rect,
@@ -36,10 +38,6 @@ impl Painter<'_> {
     }
 }
 
-pub(super) fn width_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
-}
-
 pub(super) fn centered(area: Rect, text: &str) -> u16 {
-    area.x + area.width.saturating_sub(width_of(text)) / 2
+    area.x + area.width.saturating_sub(columns_of(text)) / 2
 }
