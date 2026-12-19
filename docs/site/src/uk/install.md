@@ -10,12 +10,12 @@
 | Система | Архів |
 |---|---|
 | Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol-<version>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux (ARM64) | `oxysol-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-v<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
+| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-v<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
 | macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Розпакуйте архів і запустіть `oxysol` (у Windows — `oxysol.exe`) у терміналі. Архіви з `-portable` у назві зберігають
-файли гри в теці `data` поруч із програмою. Збірки для Linux не мають звуку. Файл `SHA256SUMS` на сторінці випуску дає
+файли гри в теці `data` поруч із програмою. На Linux пакунки `.deb` і `.rpm` містять звук ALSA (Ubuntu 22.04+, Debian 12+, Fedora 44+); статичні архіви `-portable.tar.gz` не мають звуку. Файл `SHA256SUMS` на сторінці випуску дає
 змогу перевірити завантаження.
 
 Кожен архів також містить теку `fonts` зі шрифтом карт oXySol Mono та його ліцензією. Гра працює й без нього;

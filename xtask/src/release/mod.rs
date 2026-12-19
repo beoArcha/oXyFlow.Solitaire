@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command as ProcessCommand;
 
 pub use cli::parse_command;
-use name::{archive_file_name, archive_files, archive_stem};
+use name::{PackageFormat, archive_file_name, archive_files, archive_stem, package_file_name};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ReleaseError {
@@ -76,6 +76,11 @@ pub enum Command {
         portable: bool,
         stem: bool,
     },
+    PackageName {
+        format: PackageFormat,
+        target: String,
+        version: String,
+    },
     Files {
         target: String,
     },
@@ -114,6 +119,14 @@ pub fn run(root: &Path, command: Command) -> Result<(), ReleaseError> {
             portable,
             stem,
         } => run_name(&target, &version, portable, stem),
+        Command::PackageName {
+            format,
+            target,
+            version,
+        } => {
+            println!("{}", package_file_name(format, &target, &version)?);
+            Ok(())
+        }
         Command::Files { target } => run_files(&target),
         Command::PortableMarker { target, out } => name::write_portable_marker(&target, &out),
         Command::Sums { dir, out } => print_path(sums::write_sums(&dir, out.as_deref())?),

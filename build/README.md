@@ -36,6 +36,11 @@ Replace `--list` with `--install` to install dependencies and build.
 - Each script checks its required tools (`cargo`, `cargo-about`, `cargo-cyclonedx` when building an SBOM, and `tar`/`zip`), names anything missing with an install command, and exits non-zero if a tool is missing.
 - Common flags: `--target` / `-Target` (required), optional `--tag` / `-Tag`, `--no-default-features` / `-NoDefaultFeatures`, `--with-normal` / `-WithNormal` (also build the non-portable archive), `--with-sbom` / `-WithSbom`, `--out-dir` / `-OutDir` (default `dist`), and `--skip-build` / `-SkipBuild`. Both work from any current folder and write generated licenses to a temporary folder so the checkout stays clean.
 
+## Linux package build and test
+
+- [`linux-package.sh`](linux-package.sh) (POSIX `sh`) builds `oxysol` with sound enabled for `x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`, reuses `cargo xtask release` for the file list, single-target licenses, package names and optional SBOM, and creates `.deb` and `.rpm` packages using `packaging/linux/nfpm.yaml` and a checksum-verified nFPM `v2.49.2` download (unless `--nfpm` or `nfpm` on `PATH` is supplied). Missing tools or ALSA development headers (`libasound2-dev` / `pkg-config`) are named with install commands and exit non-zero.
+- [`test-linux-package.sh`](test-linux-package.sh) (POSIX `sh`) installs a `.deb` or `.rpm` in a clean container, checks dependencies, `oxysol --version`, `ldd` (`libasound.so.2`), all installed paths, runs `oxysol` inside a bounded PTY without a sound device to verify it starts and reports no working audio device, and removes the package.
+
 ## Developer build
 
 `build-dev.ps1` (Windows) and `build-dev.sh` (Linux/macOS, POSIX `sh`) build the developer version in a checkout and install nothing: nothing is copied to `~/.cargo/bin`. Each script checks for `cargo` and `git` (and `cc` on Linux/macOS), names everything missing in one message pointing to `--list` above, and otherwise builds `oxysol-mcp` into `target/mcp-server` (the `.mcp.json` target folder) and the game with `dev-bridge` into `target/mcp` (the MCP server's target folder), so the first `new_game` compiles nothing. Both work from any current folder.

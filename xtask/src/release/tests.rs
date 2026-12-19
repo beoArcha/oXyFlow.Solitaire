@@ -8,8 +8,9 @@ use serde_json::Value;
 
 use super::licenses::single_target_config;
 use super::name::{
-    archive_file_name, archive_files, archive_stem, normalize_tag, portable_marker_text,
-    sbom_bundle_file_name, sbom_bundle_stem, sbom_file_stem, strip_tag_prefix,
+    PackageFormat, archive_file_name, archive_files, archive_stem, normalize_tag,
+    package_file_name, portable_marker_text, sbom_bundle_file_name, sbom_bundle_stem,
+    sbom_file_stem, strip_tag_prefix,
 };
 use super::sbom::{bundle, stamp_sbom_version};
 use super::sums::{compute_sums, sha256_hex, write_sums};
@@ -431,4 +432,60 @@ fn parse_command_recognizes_all_release_subcommands() {
     assert_eq!(parse_command(&words(&["unknown"])), None);
     assert_eq!(parse_command(&words(&["name", "--target", "x"])), None);
     assert_eq!(parse_command(&words(&[])), None);
+    assert_eq!(
+        parse_command(&words(&[
+            "package-name",
+            "--format",
+            "deb",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--version",
+            "v0.8.12"
+        ])),
+        Some(Command::PackageName {
+            format: PackageFormat::Deb,
+            target: "x86_64-unknown-linux-gnu".to_owned(),
+            version: "v0.8.12".to_owned(),
+        })
+    );
+    assert_eq!(
+        parse_command(&words(&[
+            "package-name",
+            "--format",
+            "apk",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--version",
+            "v0.8.12"
+        ])),
+        None
+    );
+}
+
+#[test]
+fn package_names_strip_v_and_map_linux_arches() {
+    assert_eq!(
+        package_file_name(PackageFormat::Deb, "x86_64-unknown-linux-gnu", "v0.8.12").ok(),
+        Some("oxysol_0.8.12_amd64.deb".to_owned())
+    );
+    assert_eq!(
+        package_file_name(PackageFormat::Deb, "aarch64-unknown-linux-gnu", "0.8.12").ok(),
+        Some("oxysol_0.8.12_arm64.deb".to_owned())
+    );
+    assert_eq!(
+        package_file_name(PackageFormat::Rpm, "x86_64-unknown-linux-gnu", "v0.8.12").ok(),
+        Some("oxysol-0.8.12-1.x86_64.rpm".to_owned())
+    );
+    assert_eq!(
+        package_file_name(PackageFormat::Rpm, "aarch64-unknown-linux-gnu", "0.8.12").ok(),
+        Some("oxysol-0.8.12-1.aarch64.rpm".to_owned())
+    );
+    assert!(matches!(
+        package_file_name(PackageFormat::Deb, "x86_64-unknown-linux-musl", "v0.8.12"),
+        Err(ReleaseError::InvalidTarget { .. })
+    ));
+    assert!(matches!(
+        package_file_name(PackageFormat::Rpm, "x86_64-pc-windows-msvc", "v0.8.12"),
+        Err(ReleaseError::InvalidTarget { .. })
+    ));
 }

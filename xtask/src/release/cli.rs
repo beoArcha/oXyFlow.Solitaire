@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use super::Command;
 use super::licenses::DEFAULT_OUTPUT_FILE;
+use super::name::PackageFormat;
 use super::sbom::DEFAULT_OUT_DIR;
 
 struct ParsedArgs {
@@ -53,6 +54,7 @@ pub fn parse_command(flags: &[String]) -> Option<Command> {
     let (sub, rest) = flags.split_first()?;
     match sub.as_str() {
         "name" => parse_name(rest),
+        "package-name" => parse_package_name(rest),
         "files" => parse_files(rest),
         "portable-marker" => parse_portable_marker(rest),
         "sums" => parse_sums(rest),
@@ -70,6 +72,16 @@ fn parse_name(args: &[String]) -> Option<Command> {
         version: parsed.value("--version")?,
         portable: parsed.has("--portable"),
         stem: parsed.has("--stem"),
+    })
+}
+
+fn parse_package_name(args: &[String]) -> Option<Command> {
+    let parsed = ParsedArgs::parse(args, &["--format", "--target", "--version"], &[])?;
+    let format = PackageFormat::parse(&parsed.value("--format")?)?;
+    Some(Command::PackageName {
+        format,
+        target: parsed.value("--target")?,
+        version: parsed.value("--version")?,
     })
 }
 
