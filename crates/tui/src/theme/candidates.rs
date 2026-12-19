@@ -5,18 +5,18 @@ use std::sync::OnceLock;
 
 use ratatui::style::Color;
 
-use super::ansi::{ANSI16_REFERENCE, ansi16_rgb, ansi256_rgb, rgb_to_ansi256};
-use super::contrast::relative_luminance;
+use super::ansi::{
+    ANSI16_COUNT, ANSI16_REFERENCE, ANSI256_CUBE_END, ANSI256_FIRST, ANSI256_LAST, ansi16_rgb,
+    ansi256_rgb, rgb_to_ansi256, squared_distance,
+};
+use super::contrast::{contrast_from_luminance, relative_luminance};
 use super::palette::Swatch;
 
-const ANSI256_FIRST: u8 = 16;
-const ANSI256_LAST: u8 = 255;
-const ANSI256_COUNT: usize = 240;
-const ANSI256_BLACK: u8 = 16;
-const ANSI256_WHITE: u8 = 231;
-const ANSI16_COUNT: usize = 16;
+const ANSI256_COUNT: usize = (ANSI256_LAST - ANSI256_FIRST) as usize + 1;
+const ANSI256_BLACK: u8 = ANSI256_FIRST;
+const ANSI256_WHITE: u8 = ANSI256_CUBE_END;
 const ANSI16_BLACK: u8 = 0;
-const ANSI16_WHITE: u8 = 15;
+const ANSI16_WHITE: u8 = (ANSI16_COUNT - 1) as u8;
 
 /// The candidate colors a palette resolver may choose from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,7 +76,7 @@ impl CandidateSpace {
                 .collect(),
             Self::Ansi256 => (ANSI256_FIRST..=ANSI256_LAST).collect(),
         };
-        candidates.sort_by_key(|&index| (dist_sq(origin, self.rgb(index)), index));
+        candidates.sort_by_key(|&index| (squared_distance(origin, self.rgb(index)), index));
         candidates
     }
 
@@ -94,8 +94,7 @@ impl CandidateSpace {
                 )
             }
         };
-        let (lighter, darker) = if la >= lb { (la, lb) } else { (lb, la) };
-        (lighter + 0.05) / (darker + 0.05)
+        contrast_from_luminance(la, lb)
     }
 
     pub(super) fn supports(self, ground: u8, need: f32) -> bool {
@@ -163,13 +162,6 @@ fn luminances256() -> &'static [f32; ANSI256_COUNT] {
     LUMINANCES.get_or_init(|| {
         std::array::from_fn(|offset| relative_luminance(ansi256_rgb(ANSI256_FIRST + offset as u8)))
     })
-}
-
-pub(super) fn dist_sq(a: [u8; 3], b: [u8; 3]) -> u64 {
-    let dr = i32::from(a[0]) - i32::from(b[0]);
-    let dg = i32::from(a[1]) - i32::from(b[1]);
-    let db = i32::from(a[2]) - i32::from(b[2]);
-    (dr * dr + dg * dg + db * db) as u64
 }
 
 const fn ansi16_color(index: u8) -> Color {

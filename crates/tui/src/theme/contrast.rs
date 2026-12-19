@@ -1,19 +1,43 @@
-//! WCAG 2 contrast ratio of two sRGB colours.
+//! WCAG 2 contrast ratio of two sRGB colours, and the shared contrast targets of the themes.
 
-fn channel_to_linear(c: u8) -> f32 {
+/// Minimum WCAG 2 AA contrast ratio for normal text.
+pub(super) const MIN_TEXT_CONTRAST: f32 = 4.5;
+/// Minimum WCAG 2 AAA contrast ratio for high-contrast, low-vision and fixed card faces.
+pub(super) const MIN_HIGH_CONTRAST: f32 = 7.0;
+/// Minimum WCAG 2 non-text contrast ratio for graphics, marks and field edges.
+pub(super) const MIN_GRAPHIC_CONTRAST: f32 = 3.0;
+
+pub(super) const SRGB_LINEAR_SLOPE: f32 = 12.92;
+pub(super) const SRGB_GAMMA_OFFSET: f32 = 0.055;
+pub(super) const SRGB_GAMMA_SCALE: f32 = 1.055;
+pub(super) const SRGB_GAMMA: f32 = 2.4;
+const SRGB_LINEAR_THRESHOLD: f32 = 0.04045;
+
+pub(super) const LUMA_RED: f32 = 0.2126;
+pub(super) const LUMA_GREEN: f32 = 0.7152;
+pub(super) const LUMA_BLUE: f32 = 0.0722;
+const CONTRAST_OFFSET: f32 = 0.05;
+
+/// Converts an sRGB byte `0..=255` to linear light `0.0..=1.0`.
+pub(super) fn srgb_to_linear(c: u8) -> f32 {
     let s = f32::from(c) / 255.0;
-    if s <= 0.04045 {
-        s / 12.92
+    if s <= SRGB_LINEAR_THRESHOLD {
+        s / SRGB_LINEAR_SLOPE
     } else {
-        ((s + 0.055) / 1.055).powf(2.4)
+        ((s + SRGB_GAMMA_OFFSET) / SRGB_GAMMA_SCALE).powf(SRGB_GAMMA)
     }
 }
 
 pub(super) fn relative_luminance(rgb: [u8; 3]) -> f32 {
-    let r = channel_to_linear(rgb[0]);
-    let g = channel_to_linear(rgb[1]);
-    let b = channel_to_linear(rgb[2]);
-    0.2126 * r + 0.7152 * g + 0.0722 * b
+    let r = srgb_to_linear(rgb[0]);
+    let g = srgb_to_linear(rgb[1]);
+    let b = srgb_to_linear(rgb[2]);
+    LUMA_RED * r + LUMA_GREEN * g + LUMA_BLUE * b
+}
+
+pub(super) fn contrast_from_luminance(a: f32, b: f32) -> f32 {
+    let (lighter, darker) = if a >= b { (a, b) } else { (b, a) };
+    (lighter + CONTRAST_OFFSET) / (darker + CONTRAST_OFFSET)
 }
 
 /// Computes the WCAG 2 contrast ratio between two sRGB colors.
@@ -22,10 +46,7 @@ pub(super) fn relative_luminance(rgb: [u8; 3]) -> f32 {
 /// respect to the argument order.
 #[must_use]
 pub fn contrast_ratio(a: [u8; 3], b: [u8; 3]) -> f32 {
-    let l1 = relative_luminance(a);
-    let l2 = relative_luminance(b);
-    let (lighter, darker) = if l1 >= l2 { (l1, l2) } else { (l2, l1) };
-    (lighter + 0.05) / (darker + 0.05)
+    contrast_from_luminance(relative_luminance(a), relative_luminance(b))
 }
 
 #[cfg(test)]

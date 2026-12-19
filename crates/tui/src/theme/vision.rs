@@ -4,27 +4,26 @@
 use ratatui::style::Color;
 
 use super::ThemeId;
-use super::contrast::contrast_ratio;
+use super::contrast::{
+    LUMA_BLUE, LUMA_GREEN, LUMA_RED, MIN_GRAPHIC_CONTRAST, SRGB_GAMMA, SRGB_GAMMA_OFFSET,
+    SRGB_GAMMA_SCALE, SRGB_LINEAR_SLOPE, contrast_ratio, srgb_to_linear,
+};
 use super::palette::{Palette, Swatch, Token, swatch};
 use crate::settings::ColorVision;
 
-/// Converts an sRGB byte `0..=255` to linear light `0.0..=1.0`.
-pub(super) fn srgb_to_linear(c: u8) -> f32 {
-    let s = f32::from(c) / 255.0;
-    if s <= 0.04045 {
-        s / 12.92
-    } else {
-        ((s + 0.055) / 1.055).powf(2.4)
-    }
-}
+const LINEAR_SRGB_THRESHOLD: f32 = 0.003_130_8;
+/// Upper bounds of the ANSI-16 grayscale bands for monochrome remapping.
+const GRAY_BLACK_MAX: u8 = 55;
+const GRAY_DARK_MAX: u8 = 127;
+const GRAY_LIGHT_MAX: u8 = 205;
 
 /// Converts a linear light value `0.0..=1.0` to an sRGB byte `0..=255`.
 fn linear_to_srgb(v: f32) -> u8 {
     let clamped = v.clamp(0.0, 1.0);
-    let s = if clamped <= 0.003_130_8 {
-        12.92 * clamped
+    let s = if clamped <= LINEAR_SRGB_THRESHOLD {
+        SRGB_LINEAR_SLOPE * clamped
     } else {
-        1.055 * clamped.powf(1.0 / 2.4) - 0.055
+        SRGB_GAMMA_SCALE * clamped.powf(1.0 / SRGB_GAMMA) - SRGB_GAMMA_OFFSET
     };
     (s * 255.0).round().clamp(0.0, 255.0) as u8
 }
@@ -57,7 +56,7 @@ pub fn simulate(rgb: [u8; 3], vision: ColorVision) -> [u8; 3] {
             [0.004_733, 0.691_367, 0.303_900],
         ],
         ColorVision::Monochrome => {
-            let y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            let y = LUMA_RED * r + LUMA_GREEN * g + LUMA_BLUE * b;
             let gray = linear_to_srgb(y);
             return [gray, gray, gray];
         }
@@ -102,11 +101,14 @@ pub fn delta_e(a: [u8; 3], b: [u8; 3]) -> f32 {
 
 fn to_gray(s: Swatch) -> Swatch {
     let [g, _, _] = simulate(s.rgb, ColorVision::Monochrome);
-    let ansi16 = match g {
-        0..=55 => Color::Black,
-        56..=127 => Color::DarkGray,
-        128..=205 => Color::Gray,
-        _ => Color::White,
+    let ansi16 = if g <= GRAY_BLACK_MAX {
+        Color::Black
+    } else if g <= GRAY_DARK_MAX {
+        Color::DarkGray
+    } else if g <= GRAY_LIGHT_MAX {
+        Color::Gray
+    } else {
+        Color::White
     };
     swatch(g, g, g, ansi16)
 }
@@ -155,8 +157,8 @@ fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
     }
 }
 
-/// The colour the tritanopia remap gives `token`, or `None` to keep the theme's own. The match names
-/// every token, so a new token is a compile error until its colour here is decided.
+/// The colour the tritanopia remap gives `token`, or `None` to keep the theme's own. The match
+/// names every token, so a new token is a compile error until its colour here is decided.
 fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
     let light = id == ThemeId::Light;
     match token {
@@ -198,7 +200,7 @@ fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
     }
 }
 
-/// Recoulours every token of `palette` that `colour` names, walking `Token::ALL` so no token is
+/// Recolours every token of `palette` that `colour` names, walking `Token::ALL` so no token is
 /// passed through by a struct update.
 fn recolour(
     id: ThemeId,
@@ -259,8 +261,8 @@ fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
         gray.error = swatch(186, 186, 186, Color::Gray);
         gray.success = swatch(238, 238, 238, Color::White);
     }
-    gray.field_edge =
-        palette.field_edge || contrast_ratio(gray.table.rgb, gray.background.rgb) < 3.0;
+    gray.field_edge = palette.field_edge
+        || contrast_ratio(gray.table.rgb, gray.background.rgb) < MIN_GRAPHIC_CONTRAST;
     gray
 }
 

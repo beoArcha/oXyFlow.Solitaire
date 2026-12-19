@@ -7,11 +7,8 @@ use serde::Deserialize;
 use thiserror::Error;
 
 use super::ThemeId;
-use super::contrast::contrast_ratio;
+use super::contrast::{MIN_GRAPHIC_CONTRAST, MIN_TEXT_CONTRAST, contrast_ratio};
 use super::palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token, swatch};
-
-const DARK_TEXT_TARGET: f32 = 4.5;
-const GRAPHIC_TARGET: f32 = 3.0;
 
 const DARK_TOML: &str = include_str!("../../../../assets/themes/dark.toml");
 const LIGHT_TOML: &str = include_str!("../../../../assets/themes/light.toml");
@@ -96,7 +93,7 @@ impl UserTheme {
                 };
             }
         };
-        match validate_contrast(&palette, DARK_TEXT_TARGET) {
+        match validate_contrast(&palette, MIN_TEXT_CONTRAST) {
             Ok(()) => Self::Valid(palette),
             Err(ThemeError::Contrast {
                 fg,
@@ -278,9 +275,9 @@ fn check_pairs(
 /// against 3.0.
 pub fn validate_contrast(palette: &Palette, text_target: f32) -> Result<(), ThemeError> {
     check_pairs(palette, &TEXT_PAIRS, text_target)?;
-    check_pairs(palette, &GRAPHIC_PAIRS, GRAPHIC_TARGET)?;
-    check_pairs(palette, &MARK_PAIRS, GRAPHIC_TARGET)?;
-    check_pairs(palette, &[palette.field_edge_pair()], GRAPHIC_TARGET)
+    check_pairs(palette, &GRAPHIC_PAIRS, MIN_GRAPHIC_CONTRAST)?;
+    check_pairs(palette, &MARK_PAIRS, MIN_GRAPHIC_CONTRAST)?;
+    check_pairs(palette, &[palette.field_edge_pair()], MIN_GRAPHIC_CONTRAST)
 }
 
 pub(super) fn builtin_toml(id: ThemeId) -> &'static str {
