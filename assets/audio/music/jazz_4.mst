@@ -1,0 +1,187 @@
+mst 1
+title "Library Rain"
+description "Rain on the window of an old library: a slow dance with the memory of a game long ago."
+kind music
+tags in-game jazz
+tempo 84
+time 6/8
+parts lead answer keys pad pluck bell bass drums
+order intro chorus verse chorus_2 verse_2 chorus_3 outro
+
+# Intro: Dm9 | Gm9 | Em7b5 | A7b9
+# Rain taps lightly on the leaded glass while warm chords and a swaying 6/8 bass invite a slow dance.
+section intro
+keys   | p F3+C4+E4:4.@28 F3+A3+E4:4.@24 | F3+Bb3+A4:4.@28 F3+Bb3+D4:4.@24 |
+keys   | G3+Bb3+D4:4.@28 G3+Bb3+D4:4.@24 | G3+Bb3+C#4:4.@28 R:4. |
+pad    | pp F3+C4:2.@18 | F3+Bb3:2.@18 | G3+Bb3:2.@18 | G3+C#4:2.@18 |
+pluck  | p R:8 A5:8@22 E5:8@20 R:8 F5:8@20 R:8 | R:8 G5:8@22 D5:8@20 R:4 A4:8@20 |
+pluck  | R:8 Bb5:8@22 G5:8@20 R:8 D5:8@20 R:8 | R:8 E5:8@22 C#5:8@20 R:4. |
+bell   | p A5:4.@22 R:4. | R:2. | R:2. | E5:4.@20 R:4. |
+bass   | mp D2:4.@40 A2:8@34 F2:8@34 A2:8@36 | G2:4.@40 D3:8@34 Bb2:8@34 F2:8@36 |
+bass   | E2:4.@40 Bb2:8@34 G2:8@34 Bb2:8@36 | A2:4.@40 G2:8@36 E2:4@34 |
+drums  | p h:8@16 h:8@12 h:8@14 h:8@16 h:8@12 h:8@14 |
+drums  | k+h:8@22 h:8@12 h:8@14 s+h:8@18 h:8@12 h:8@14 | % |
+drums  | k+h:8@22 h:8@12 h:8@14 s+h:8@20 h:8@14 R:8 |
+
+# Chorus: Dm9 | Gm9 | C13 | Fmaj9 | Bbmaj9 | Em7b5 A7b9 | Dm9 Bdim7 | Em7b5 A7b9
+# The slow dance begins: lyrical 6/8 phrasing in the lead, with a wistful memory echoing in the answer.
+section chorus
+lead   | mf A4:4@78 F5:8@84 E5:4@82 D5:8@78 | C5:4@78 Bb4:8@76 A4:4.@74 |
+lead   | G4:4@76 E5:8@84 D5:4@80 C5:8@78 | A4:2.@76 |
+lead   | F4:4@74 D5:8@82 C5:4@80 A4:8@76 | G4:4@76 Bb4:8@78 G4:4@76 E4:8@72 |
+lead   | F4:4.@76 A4:4@78 Ab4:8@76 | G4:4@76 F4:8@74 E4:4.@72 |
+answer | mp R:2. | R:4. D4:8@48 F4:8@50 G4:8@50 | R:2. | R:4. C4:8@46 E4:8@48 G4:8@50 |
+answer | R:2. | R:2. | R:2. | R:4. G4:8@48 Bb4:8@50 G4:8@48 |
+keys   | p F3+C4+E4:4.@28 F3+A3+E4:4.@24 | F3+Bb3+D4:4.@28 F3+A3+D4:4.@24 |
+keys   | E3+Bb3+D4:4.@28 E3+A3+D4:4.@24 | E3+A3+C4:4.@28 E3+G3+C4:4.@24 |
+keys   | D3+A3+C4:4.@28 D3+F3+C4:4.@24 | G3+Bb3+D4:4.@28 G3+Bb3+C#4:4.@28 |
+keys   | F3+C4+E4:4.@28 F3+Ab3+D4:4.@26 | G3+Bb3+D4:4.@26 G3+Bb3+C#4:4.@28 |
+pad    | pp F3+C4:2.@18 | F3+Bb3:2.@18 | E3+Bb3:2.@18 | E3+A3:2.@18 | D3+A3:2.@18 |
+pad    | G3+Bb3:4.@18 G3+C#4:4.@18 | F3+C4:4.@18 F3+Ab3:4.@18 | G3+Bb3:4.@18 G3+C#4:4.@18 |
+pluck  | p R:8 E5:8@22 R:8 A5:8@20 R:4 | R:4 D5:8@22 R:8 Bb4:8@20 R:8 |
+pluck  | R:8 D5:8@22 R:8 A5:8@20 R:4 | R:4 C5:8@22 R:8 G5:8@20 R:8 |
+pluck  | R:8 C5:8@22 R:8 A5:8@20 R:4 | R:4 Bb4:8@22 R:8 C#5:8@20 R:8 |
+pluck  | R:8 E5:8@22 R:8 D5:8@20 R:4 | R:4 G5:8@20 R:8 E5:8@18 R:8 |
+bell   | p A5:4.@22 R:4. | R:2. | R:2. | C6:4.@22 R:4. | R:2. | R:2. | R:2. | R:2. |
+bass   | mp D2:4.@42 A2:8@36 F2:8@36 A2:8@38 | G2:4.@42 D3:8@36 Bb2:8@36 G2:8@38 |
+bass   | C3:4.@42 G2:8@36 Bb2:8@36 G2:8@38 | F2:4.@42 C3:8@36 A2:8@36 C3:8@38 |
+bass   | Bb2:4.@42 F2:8@36 D2:8@36 F2:8@38 | E2:4.@42 A2:4@40 G2:8@36 |
+bass   | D2:4.@42 B2:4@40 Ab2:8@36 | E2:4.@42 A2:4@40 G2:8@36 |
+drums  | p c+k:8@22 h:8@14 h:8@14 s+h:8@20 h:8@12 h:8@14 |
+drums  | k+h:8@24 h:8@14 h:8@14 s+h:8@20 h:8@12 h:8@14 | % | % | % | % | % |
+drums  | k+h:8@24 h:8@14 h:8@14 s+h:8@20 t:8@18 h:8@14 |
+
+# Verse: Gm9 | C9 | Fmaj9 | Bbmaj9 | Em7b5 | A7b9 | Dm9 | D7b9
+# Turning old pages in the warm lamp light: answer steps closer, conversing with the lead through the relative major.
+section verse
+lead   | mp R:8 Bb4:8@74 D5:8@76 F5:4@80 D5:8@76 | E5:4@78 D5:8@76 Bb4:4.@74 |
+lead   | R:8 A4:8@72 C5:8@76 E5:4@80 C5:8@76 | D5:4@78 C5:8@76 A4:4.@74 |
+lead   | R:8 G4:8@72 Bb4:8@76 D5:4@78 Bb4:8@74 | C#5:4@78 Bb4:8@76 G4:4.@72 |
+lead   | A4:4@74 F4:8@70 E4:4@70 F4:8@72 | A4:4.@74 F#4:4.@72 |
+answer | mp R:2. | R:4. G4:8@52 Bb4:8@54 C5:8@54 | R:2. | R:4. F4:8@50 A4:8@52 C5:8@52 | R:2. |
+answer | R:4. E4:8@50 G4:8@52 Bb4:8@52 | R:4. A4:8@52 G4:8@50 F4:8@48 |
+answer | R:4. Eb4:8@50 F#4:8@52 C5:8@54 |
+keys   | p F3+Bb3+D4:4.@24 F3+A3+D4:4.@22 | E3+Bb3+D4:4.@24 E3+G3+D4:4.@22 |
+keys   | E3+A3+C4:4.@24 E3+G3+C4:4.@22 | D3+A3+C4:4.@24 D3+F3+C4:4.@22 |
+keys   | G3+Bb3+D4:4.@24 G3+Bb3+D4:4.@22 | G3+Bb3+C#4:4.@26 G3+Bb3+C#4:4.@24 |
+keys   | F3+C4+E4:4.@24 F3+A3+E4:4.@22 | F#3+C4+Eb4:4.@26 F#3+C4+Eb4:4.@24 |
+pad    | pp R:2. | R:2. | E3+A3:2.@16 | D3+A3:2.@16 | G3+Bb3:2.@16 | G3+C#4:2.@16 |
+pad    | F3+C4:2.@16 | F#3+C4:2.@16 |
+pluck  | p R:8 F5:8@22 D5:8@18 R:4 A4:8@18 | R:8 E5:8@22 Bb4:8@18 R:4 G4:8@18 |
+pluck  | R:8 E5:8@22 C5:8@18 R:4 G4:8@18 | R:8 D5:8@22 A4:8@18 R:4 F4:8@18 |
+pluck  | R:8 D5:8@22 Bb4:8@18 R:4 G4:8@18 | R:8 C#5:8@22 Bb4:8@18 R:4 G4:8@18 |
+pluck  | R:8 E5:8@22 C5:8@18 R:4 A4:8@18 | R:8 Eb5:8@22 C5:8@18 R:4 F#4:8@18 |
+bell   | p R:2. | R:2. | E6:4.@20 R:4. | R:2. | R:2. | R:2. | A5:4.@20 R:4. | R:2. |
+bass   | mp G2:4.@40 D3:8@34 Bb2:8@34 G2:8@36 | C3:4.@40 G2:8@34 Bb2:8@34 G2:8@36 |
+bass   | F2:4.@40 C3:8@34 A2:8@34 F2:8@36 | Bb2:4.@40 F2:8@34 D2:8@34 F2:8@36 |
+bass   | E2:4.@40 Bb2:8@34 G2:8@34 E2:8@36 | A2:4.@40 E2:8@34 G2:8@34 E2:8@36 |
+bass   | D2:4.@40 A2:8@34 F2:8@34 A2:8@36 | D2:4.@40 A2:8@34 F#2:8@34 A2:8@36 |
+drums  | p k+h:8@20 h:8@12 h:8@12 s+h:8@18 h:8@12 h:8@12 | % | % | % | % | % | % |
+drums  | k+h:8@22 h:8@12 h:8@12 s+h:8@18 t:8@16 h:8@12 |
+
+# Chorus 2: Dm9 | Gm9 | C13 | Fmaj9 | Bbmaj9 | Em7b5 A7b9 | Dm9 Bdim7 | Em7b5 A7b9
+# The memory deepens: the lead reaches higher to G5 and A5 while the answer dances softly underneath in thirds.
+section chorus_2
+lead   | mf A4:4@78 F5:8@84 E5:4@82 D5:8@78 | C5:4@78 Bb4:8@76 A4:4@74 D5:8@78 |
+lead   | E5:4@82 G5:8@86 F5:4@84 E5:8@82 | C5:2.@78 |
+lead   | D5:4@80 F5:8@84 A5:4@84 G5:8@82 | F5:4@82 D5:8@78 Bb4:4@76 G4:8@74 |
+lead   | A4:4.@78 C5:4@80 B4:8@78 | Bb4:4@78 G4:8@74 E4:4.@72 |
+answer | mp F4:4@52 D5:8@56 C5:4@54 A4:8@50 | A4:4@52 G4:8@50 F4:4.@48 |
+answer | Bb4:4@52 D5:8@56 Bb4:4@52 G4:8@50 | A4:2.@52 |
+answer | A4:4@52 D5:8@56 F5:4@56 E5:8@54 | D5:4@54 Bb4:8@52 G4:4@50 E4:8@48 |
+answer | F4:4.@50 Ab4:4@52 F4:8@50 | G4:4@52 E4:8@48 C#4:4.@46 |
+keys   | p F3+C4+E4:4.@28 F3+A3+E4:4.@24 | F3+Bb3+D4:4.@28 F3+A3+D4:4.@24 |
+keys   | E3+Bb3+D4:4.@28 E3+A3+D4:4.@24 | E3+A3+C4:4.@28 E3+G3+C4:4.@24 |
+keys   | D3+A3+C4:4.@28 D3+F3+C4:4.@24 | G3+Bb3+D4:4.@28 G3+Bb3+C#4:4.@28 |
+keys   | F3+C4+E4:4.@28 F3+Ab3+D4:4.@26 | G3+Bb3+D4:4.@26 G3+Bb3+C#4:4.@28 |
+pad    | pp F3+C4:2.@18 | F3+Bb3:2.@18 | E3+Bb3:2.@18 | E3+A3:2.@18 | D3+A3:2.@18 |
+pad    | G3+Bb3:4.@18 G3+C#4:4.@18 | F3+C4:4.@18 F3+Ab3:4.@18 | G3+Bb3:4.@18 G3+C#4:4.@18 |
+pluck  | p R:8 E5:8@22 R:8 A5:8@20 R:4 | R:4 D5:8@22 R:8 Bb4:8@20 R:8 |
+pluck  | R:8 D5:8@22 R:8 A5:8@20 R:4 | R:4 C5:8@22 R:8 G5:8@20 R:8 |
+pluck  | R:8 C5:8@22 R:8 A5:8@20 R:4 | R:4 Bb4:8@22 R:8 C#5:8@20 R:8 |
+pluck  | R:8 E5:8@22 R:8 D5:8@20 R:4 | R:4 G5:8@20 R:8 E5:8@18 R:8 |
+bell   | p A5:4.@22 R:4. | R:2. | D6:4.@20 R:4. | R:2. | F6:4.@20 R:4. | R:2. | R:2. | R:2. |
+bass   | mp D2:4.@42 A2:8@36 F2:8@36 A2:8@38 | G2:4.@42 D3:8@36 Bb2:8@36 G2:8@38 |
+bass   | C3:4.@42 G2:8@36 Bb2:8@36 G2:8@38 | F2:4.@42 C3:8@36 A2:8@36 C3:8@38 |
+bass   | Bb2:4.@42 F2:8@36 D2:8@36 F2:8@38 | E2:4.@42 A2:4@40 G2:8@36 |
+bass   | D2:4.@42 B2:4@40 Ab2:8@36 | E2:4.@42 A2:4@40 G2:8@36 |
+drums  | p c+k:8@22 h:8@14 h:8@14 s+h:8@20 h:8@12 h:8@14 |
+drums  | k+h:8@24 h:8@14 h:8@14 s+h:8@20 h:8@12 h:8@14 | % | % | % | % | % |
+drums  | k+h:8@24 h:8@14 h:8@14 s+h:8@20 t:8@18 h:8@14 |
+
+# Verse 2: Bbmaj9 | Eb9 | Am7 | D7b9 | Gm9 | Em7b5 | A7sus4 | A7b9
+# A side glance out the wet glass: harmonic warmth through Eb9 and Am7 before drifting back to A7b9.
+section verse_2
+lead   | mp R:2. | R:2. | R:8 G4:8@74 C5:8@78 E5:4@82 C5:8@78 | Eb5:4@80 C5:8@78 A4:4.@74 |
+lead   | R:8 Bb4:8@76 D5:8@78 F5:4@82 D5:8@78 | Bb4:4@78 G4:8@74 E4:4.@72 |
+lead   | A4:4@76 G4:8@74 E4:4@74 G4:8@76 | Bb4:4@78 G4:8@74 E4:4.@72 |
+answer | mp R:8 A4:8@62 C5:8@64 D5:4@66 C5:8@64 | Db5:4@64 Bb4:8@62 G4:4.@60 | R:2. |
+answer | R:4. F#4:8@52 A4:8@54 C5:8@54 | R:2. | R:4. G4:8@52 Bb4:8@54 D5:8@54 |
+answer | D4:4@50 E4:8@50 G4:4.@52 | G4:4@52 E4:8@50 C#4:4.@48 |
+keys   | p D3+A3+C4:4.@24 D3+F3+C4:4.@22 | G3+Db4+F4:4.@24 G3+Bb3+Db4:4.@22 |
+keys   | G3+C4+E4:4.@24 G3+B3+E4:4.@22 | F#3+C4+Eb4:4.@24 F#3+A3+C4:4.@22 |
+keys   | F3+Bb3+D4:4.@24 F3+A3+D4:4.@22 | G3+Bb3+D4:4.@24 G3+Bb3+D4:4.@22 |
+keys   | G3+A3+D4:4.@26 G3+A3+D4:4.@24 | G3+Bb3+C#4:4.@26 G3+Bb3+C#4:4.@24 |
+pad    | pp D3+A3:2.@16 | G3+Db4:2.@16 | G3+C4:2.@16 | F#3+C4:2.@16 | F3+Bb3:2.@18 |
+pad    | G3+Bb3:2.@18 | G3+D4:2.@18 | G3+C#4:2.@18 |
+pluck  | p R:8 C5:8@22 A4:8@18 R:4 F4:8@18 | R:8 F5:8@22 Db5:8@18 R:4 Bb4:8@18 |
+pluck  | R:8 E5:8@22 C5:8@18 R:4 G4:8@18 | R:8 Eb5:8@22 C5:8@18 R:4 F#4:8@18 |
+pluck  | R:8 F5:8@22 D5:8@18 R:4 A4:8@18 | R:8 D5:8@22 Bb4:8@18 R:4 G4:8@18 |
+pluck  | R:8 D5:8@22 A4:8@18 R:4 G4:8@18 | R:8 C#5:8@22 Bb4:8@18 R:4 E4:8@18 |
+bell   | p F5:4.@20 R:4. | G5:4.@20 R:4. | E6:4.@20 R:4. | R:2. | R:2. | R:2. | D6:4.@20 R:4. |
+bell   | R:2. |
+bass   | mp Bb2:4.@40 F2:8@34 D2:8@34 F2:8@36 | Eb2:4.@40 Bb2:8@34 G2:8@34 Bb2:8@36 |
+bass   | A2:4.@40 E3:8@34 C3:8@34 E3:8@36 | D3:4.@40 C3:8@34 A2:8@34 F#2:8@36 |
+bass   | G2:4.@40 D3:8@34 Bb2:8@34 G2:8@36 | E2:4.@40 Bb2:8@34 G2:8@34 E2:8@36 |
+bass   | A2:4.@40 E2:8@34 G2:8@34 E2:8@36 | A2:4.@42 G2:8@38 E2:4@36 |
+drums  | p k+h:8@20 h:8@12 h:8@12 s+h:8@18 h:8@12 h:8@12 | % | % | % | % | % |
+drums  | k+h:8@22 h:8@14 h:8@12 s+h:8@18 h:8@12 h:8@12 |
+drums  | k+h:8@22 h:8@14 h:8@12 s+h:8@20 t:8@18 h:8@14 |
+
+# Chorus 3: Dm9 | Gm9 | C13 | Fmaj9 | Bbmaj9 | Em7b5 A7b9 | Dm9 Bdim7 | Em7b5 A7b9
+# Last slow turn around the room: warm duet, soft rain on the pane, settling softly toward home.
+section chorus_3
+lead   | mf A4:4@78 F5:8@84 E5:4@82 D5:8@78 | C5:4@78 Bb4:8@76 A4:4@74 D5:8@78 |
+lead   | E5:4@82 G5:8@86 F5:4@84 E5:8@82 | C5:2.@78 |
+lead   | D5:4@80 F5:8@84 A5:4@84 G5:8@82 | F5:4@82 D5:8@78 Bb4:4@76 G4:8@74 |
+lead   | A4:4.@76 F4:4@72 Ab4:8@72 | G4:4@72 F4:8@70 E4:4.@68 |
+answer | mp F4:4@52 D5:8@56 C5:4@54 A4:8@50 | A4:4@52 G4:8@50 F4:4.@48 |
+answer | Bb4:4@52 D5:8@56 Bb4:4@52 G4:8@50 | A4:2.@52 |
+answer | A4:4@52 D5:8@56 F5:4@56 E5:8@54 | D5:4@54 Bb4:8@52 G4:4@50 E4:8@48 |
+answer | F4:4.@50 D4:4@48 F4:8@48 | E4:4@48 D4:8@46 C#4:4.@44 |
+keys   | p F3+C4+E4:4.@28 F3+A3+E4:4.@24 | F3+Bb3+D4:4.@28 F3+A3+D4:4.@24 |
+keys   | E3+Bb3+D4:4.@28 E3+A3+D4:4.@24 | E3+A3+C4:4.@28 E3+G3+C4:4.@24 |
+keys   | D3+A3+C4:4.@28 D3+F3+C4:4.@24 | G3+Bb3+D4:4.@28 G3+Bb3+C#4:4.@28 |
+keys   | F3+C4+E4:4.@26 F3+Ab3+D4:4.@24 | G3+Bb3+D4:4.@24 G3+Bb3+C#4:4.@24 |
+pad    | pp F3+C4:2.@18 | F3+Bb3:2.@18 | E3+Bb3:2.@18 | E3+A3:2.@18 | D3+A3:2.@18 |
+pad    | G3+Bb3:4.@18 G3+C#4:4.@18 | F3+C4:4.@18 F3+Ab3:4.@16 | G3+Bb3:4.@16 G3+C#4:4.@16 |
+pluck  | p R:8 E5:8@22 R:8 A5:8@20 R:4 | R:4 D5:8@22 R:8 Bb4:8@20 R:8 |
+pluck  | R:8 D5:8@22 R:8 A5:8@20 R:4 | R:4 C5:8@22 R:8 G5:8@20 R:8 |
+pluck  | R:8 C5:8@22 R:8 A5:8@20 R:4 | R:4 Bb4:8@22 R:8 C#5:8@20 R:8 |
+pluck  | R:8 E5:8@20 R:8 D5:8@18 R:4 | R:4 G5:8@18 R:8 E5:8@16 R:8 |
+bell   | p A5:4.@22 R:4. | R:2. | D6:4.@20 R:4. | R:2. | F6:4.@20 R:4. | R:2. | R:2. | R:2. |
+bass   | mp D2:4.@42 A2:8@36 F2:8@36 A2:8@38 | G2:4.@42 D3:8@36 Bb2:8@36 G2:8@38 |
+bass   | C3:4.@42 G2:8@36 Bb2:8@36 G2:8@38 | F2:4.@42 C3:8@36 A2:8@36 C3:8@38 |
+bass   | Bb2:4.@42 F2:8@36 D2:8@36 F2:8@38 | E2:4.@42 A2:4@40 G2:8@36 |
+bass   | D2:4.@40 B2:4@38 Ab2:8@34 | E2:4.@38 A2:4@36 G2:8@34 |
+drums  | p c+k:8@22 h:8@14 h:8@14 s+h:8@20 h:8@12 h:8@14 |
+drums  | k+h:8@24 h:8@14 h:8@14 s+h:8@20 h:8@12 h:8@14 | % | % | % | % | % |
+drums  | k+h:8@20 h:8@12 h:8@12 s+h:8@16 h:8@12 R:8 |
+
+# Outro: Gm9 | A7b9 | Dm9 | Dm6/9
+# The dance finishes quietly; a few last raindrops tap the window before silence returns.
+section outro
+lead   | mp F4:4@62 Bb4:8@64 A4:4@60 G4:8@56 | E4:4@56 G4:8@58 F4:4@54 E4:8@50 | D4:4.@48 R:4. |
+lead   | R:2. |
+answer | p D4:4@42 F4:8@42 E4:4@40 D4:8@38 | C#4:4@38 E4:8@38 D4:4@36 C#4:8@34 | A4:4.@34 R:4. |
+answer | R:2. |
+keys   | p F3+Bb3+D4:4.@22 F3+A3+D4:4.@20 | G3+Bb3+C#4:4.@20 G3+Bb3+C#4:4.@18 |
+keys   | F3+A3+E4:4.@18 R:4. |
+keys   | R:2. |
+pad    | pp F3+Bb3:2.@16 | G3+C#4:2.@14 | F3+C4:4.@14 R:4. | R:2. |
+pluck  | p R:8 D5:8@20 R:8 Bb4:8@18 R:4 | R:8 C#5:8@18 R:8 A4:8@16 R:4 |
+pluck  | R:8 E5:8@18 R:8 A5:8@16 R:4 |
+pluck  | R:2. |
+bell   | p R:2. | R:2. | A5:4.@18 R:4. | R:2. |
+bass   | mp G2:4.@36 D3:4.@32 | A2:4.@34 E2:4.@30 | D2:4.@30 R:4. | R:2. |
+drums  | p k+h:8@18 h:8@10 h:8@10 s+h:8@14 h:8@10 R:8 | h:8@14 R:8 h:8@10 R:4. | R:2. | R:2. |
