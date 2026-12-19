@@ -507,7 +507,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-12 | Calm piece 2 | Medium | P7-51 | DONE |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | DONE |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43, O-185 | DONE |
-| P8-14 | Clean code: `oxysol-core` | Medium | P8-13, O-137, P8-44, P8-81 | TODO |
+| P8-14 | Clean code: `oxysol-core` | Medium | P8-13, O-137, P8-44, P8-81 | DONE |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | DONE |
@@ -517,8 +517,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | DONE |
 | P8-49 | Interface tests of the board: draw only what is checked | Medium | P7-54 | DONE |
 | P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | DONE |
-| P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
-| P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
+| P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | DONE |
+| P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | DONE |
 | P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | DONE |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | DONE |
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
