@@ -151,14 +151,75 @@ import sys
 import termios
 import time
 
-ANSI_RE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[[0-?]*[ -/]*[@-~]|[@-Z\\-_])")
-EXPECTED = "no working audio device"
+ROWS = 30
+COLS = 100
+TOKEN_RE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[([0-?]*)[ -/]*([@-~])|[@-Z\\-_])")
+EXPECTED = "sound is unavailable: no working audio device was found."
 DEADLINE = time.monotonic() + 18.0
 
-def strip_ansi(data: bytes) -> str:
-    return ANSI_RE.sub("", data.decode("utf-8", errors="replace"))
+class Screen:
+    def __init__(self, rows: int, cols: int) -> None:
+        self.rows = rows
+        self.cols = cols
+        self.grid = [[" "] * cols for _ in range(rows)]
+        self.r = 0
+        self.c = 0
 
-def read_for(fd: int, duration: float, chunks: list[bytes]) -> None:
+    def feed(self, text: str) -> None:
+        pos = 0
+        for match in TOKEN_RE.finditer(text):
+            self._write(text[pos:match.start()])
+            params, final = match.group(1), match.group(2)
+            if final is not None:
+                self._csi(params or "", final)
+            pos = match.end()
+        self._write(text[pos:])
+
+    def _write(self, chunk: str) -> None:
+        for ch in chunk:
+            if ch == "\r":
+                self.c = 0
+            elif ch == "\n":
+                self.r = min(self.rows - 1, self.r + 1)
+            elif ch == "\b":
+                self.c = max(0, self.c - 1)
+            elif ord(ch) >= 32 and self.r < self.rows and self.c < self.cols:
+                self.grid[self.r][self.c] = ch
+                self.c = min(self.cols - 1, self.c + 1)
+
+    def _csi(self, params: str, final: str) -> None:
+        if params.startswith("?"):
+            return
+        nums = [int(p) if p.isdigit() else 0 for p in params.split(";")] if params else []
+        n = nums[0] if nums and nums[0] > 0 else 1
+        if final in ("H", "f"):
+            self.r = max(0, min(self.rows - 1, (nums[0] if len(nums) >= 1 and nums[0] > 0 else 1) - 1))
+            self.c = max(0, min(self.cols - 1, (nums[1] if len(nums) >= 2 and nums[1] > 0 else 1) - 1))
+        elif final == "A":
+            self.r = max(0, self.r - n)
+        elif final == "B":
+            self.r = min(self.rows - 1, self.r + n)
+        elif final == "C":
+            self.c = min(self.cols - 1, self.c + n)
+        elif final == "D":
+            self.c = max(0, self.c - n)
+        elif final == "G":
+            self.c = max(0, min(self.cols - 1, n - 1))
+        elif final == "J" and (nums and nums[0] == 2):
+            self.grid = [[" "] * self.cols for _ in range(self.rows)]
+            self.r = self.c = 0
+        elif final == "K":
+            mode = nums[0] if nums else 0
+            if mode == 0:
+                for col in range(self.c, self.cols):
+                    self.grid[self.r][col] = " "
+            elif mode == 2:
+                self.grid[self.r] = [" "] * self.cols
+
+    def text(self) -> str:
+        return "\n".join("".join(row).rstrip() for row in self.grid)
+
+def read_for(fd: int, duration: float, screen: Screen) -> None:
     end = min(time.monotonic() + duration, DEADLINE)
     while time.monotonic() < end:
         timeout = max(0.0, end - time.monotonic())
@@ -173,13 +234,12 @@ def read_for(fd: int, duration: float, chunks: list[bytes]) -> None:
             raise
         if not data:
             break
-        chunks.append(data)
+        screen.feed(data.decode("utf-8", errors="replace"))
 
-def dump_screen(chunks: list[bytes], err_path: str) -> None:
-    text = strip_ansi(b"".join(chunks))
-    print("--- captured terminal output ---", file=sys.stderr)
-    print(text[-4000:], file=sys.stderr)
-    print("--- end captured terminal output ---", file=sys.stderr)
+def dump_screen(screen: Screen, err_path: str) -> None:
+    print("--- captured terminal screen ---", file=sys.stderr)
+    print(screen.text(), file=sys.stderr)
+    print("--- end captured terminal screen ---", file=sys.stderr)
     if os.path.exists(err_path):
         with open(err_path, "r", encoding="utf-8", errors="replace") as fh:
             err_text = fh.read()
@@ -204,28 +264,27 @@ if pid == 0:
     os.close(err_fd)
     os.execve("/usr/bin/oxysol", ["/usr/bin/oxysol"], env)
 
-fcntl.ioctl(master_fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 100, 0, 0))
-chunks: list[bytes] = []
+fcntl.ioctl(master_fd, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
+screen = Screen(ROWS, COLS)
 try:
-    read_for(master_fd, 1.5, chunks)
+    read_for(master_fd, 1.5, screen)
     for key in (b"j", b"j", b"j", b"j", b"\r"):
         os.write(master_fd, key)
-        read_for(master_fd, 0.25, chunks)
-    read_for(master_fd, 0.5, chunks)
+        read_for(master_fd, 0.25, screen)
+    read_for(master_fd, 0.5, screen)
     for key in (b"]", b"]", b"]"):
         os.write(master_fd, key)
-        read_for(master_fd, 0.25, chunks)
+        read_for(master_fd, 0.25, screen)
     found = False
     while time.monotonic() < DEADLINE:
-        read_for(master_fd, 0.4, chunks)
-        plain = strip_ansi(b"".join(chunks)).lower()
-        if EXPECTED in plain or "sound is unavailable" in plain:
+        read_for(master_fd, 0.4, screen)
+        if EXPECTED in screen.text().lower():
             found = True
             break
     os.write(master_fd, b"\x1b")
-    read_for(master_fd, 0.3, chunks)
+    read_for(master_fd, 0.3, screen)
     os.write(master_fd, b"q")
-    read_for(master_fd, 1.0, chunks)
+    read_for(master_fd, 1.0, screen)
     try:
         waited, status = os.waitpid(pid, os.WNOHANG)
         if waited == 0:
@@ -239,12 +298,12 @@ try:
         status = 0
     if not found:
         print("FAIL: screen did not report missing sound device", file=sys.stderr)
-        dump_screen(chunks, err_path)
+        dump_screen(screen, err_path)
         sys.exit(1)
     exit_code = os.waitstatus_to_exitcode(status)
     if exit_code != 0:
         print(f"FAIL: oxysol exited with code {exit_code}", file=sys.stderr)
-        dump_screen(chunks, err_path)
+        dump_screen(screen, err_path)
         sys.exit(1)
     print("PASS: oxysol started without a sound device and reported it")
 finally:
