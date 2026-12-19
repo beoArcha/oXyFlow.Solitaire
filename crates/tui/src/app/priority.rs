@@ -5,6 +5,9 @@
 use super::App;
 use crate::settings::ProcessPriority;
 
+/// Localization key for a system or console refusal note shown beside a settings value.
+pub(super) const VALUE_REFUSED_KEY: &str = "settings.value.refused";
+
 /// What came of asking the system for a priority.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum PriorityOutcome {
@@ -23,7 +26,7 @@ impl PriorityOutcome {
         match self {
             PriorityOutcome::Applied => None,
             PriorityOutcome::NeedsPrivileges => Some("settings.value.needs_privileges"),
-            PriorityOutcome::Failed => Some("settings.value.refused"),
+            PriorityOutcome::Failed => Some(VALUE_REFUSED_KEY),
         }
     }
 }
@@ -83,7 +86,8 @@ impl PriorityState {
 
 impl App {
     /// Brings the process priority in line with the flag or the setting. A level is asked of the
-    /// system once; a refusal stays the outcome the Settings row shows, so nothing repeats per frame.
+    /// system once; a refusal stays the outcome the Settings row shows, so nothing repeats per
+    /// frame.
     pub(super) fn sync_priority(&mut self) {
         let state = &mut self.priority;
         let wanted = state.flag.unwrap_or(self.settings.process_priority);

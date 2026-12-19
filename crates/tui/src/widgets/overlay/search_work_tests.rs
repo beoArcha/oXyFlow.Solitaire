@@ -16,8 +16,8 @@ use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::solver::Lane;
 use crate::storage::memory::MemoryStorage;
+use crate::terminal::INTERFACE_TICK;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
-use crate::widgets::solver_work::INTERFACE_TICK;
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;

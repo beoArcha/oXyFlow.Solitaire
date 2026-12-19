@@ -1,4 +1,4 @@
-//! The preview of the Interface section of the settings (P3-29): a change shows at once but is
+//! The preview of the Interface section of the settings: a change shows at once but is
 //! saved only when the player keeps it on leaving the settings screen. `interface_baseline` holds
 //! the settings as they were saved before the first preview; while it is set, storage receives the
 //! baseline's interface fields, so a closed program never keeps a preview.

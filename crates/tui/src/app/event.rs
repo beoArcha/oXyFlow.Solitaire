@@ -22,7 +22,7 @@ use crate::widgets::too_small::is_too_small;
 
 /// The cell a button is drawn hovered at: only a mouse move or drag sets it. A click, a wheel turn
 /// and every key clear it, so a button is never left highlighted after it was used; the next move
-/// brings the hover back (O-93).
+/// brings the hover back.
 fn hover_cell(event: &MouseEvent) -> Option<(u16, u16)> {
     matches!(event.kind, MouseEventKind::Moved | MouseEventKind::Drag(_))
         .then_some((event.column, event.row))
@@ -82,7 +82,7 @@ impl App {
 
     /// What follows every input once its effect is applied: the auto-finish, the save or the end of
     /// a won game, the solver, the sample, the sound cues and the events. A move played by its code
-    /// runs it too, so it ends exactly as a move of the hand (P8-78).
+    /// runs it too, so it ends exactly as a move of the hand.
     pub(super) fn after_input(&mut self) {
         let finish = self.advance_finish();
         if !matches!(finish, Effect::None) {
@@ -256,7 +256,8 @@ impl App {
         )
     }
 
-    /// The footer button under `cell` on the active screen, if any; no modal may be open.
+    /// The footer button under `cell`: the modal's while a modal takes the keys, else the active
+    /// screen's.
     fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
         if self.modal.is_some() && self.modal_takes_keys() {
             return self.modal_footer.action_at(cell);
@@ -320,7 +321,7 @@ impl App {
     }
 
     /// While a search runs without its progress dialog, the search owns the keys and the mouse:
-    /// Esc cancels it and every other input waits instead of reaching the game below (P8-55).
+    /// Esc cancels it and every other input waits instead of reaching the game below.
     fn search_route(&mut self, action: Option<Action>) -> Option<Effect> {
         if self.search.is_none() || self.modal.is_some() {
             return None;

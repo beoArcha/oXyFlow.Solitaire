@@ -1,12 +1,10 @@
 //! One animation for every place where the solver works: a moving sign beside a localized word,
-//! advancing with the 200 ms interface tick, or a still sign with reduced motion.
+//! advancing with [`INTERFACE_TICK`], or a still sign with reduced motion.
 
 use std::time::{Duration, Instant};
 
 use crate::i18n::{t, tf};
-
-/// How long one animation frame shows: the tick of the interface loop.
-pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
+use crate::terminal::INTERFACE_TICK;
 
 /// How long the solver works before its line also says how long it has worked and how to stop it.
 pub const STOP_HINT_AFTER: Duration = Duration::from_secs(1);
@@ -69,7 +67,8 @@ impl SolverWorkWidget {
     }
 }
 
-/// Appends the localized hint `key` with `seconds` and `key` params to `text` once `seconds` is known.
+/// Appends the localized hint `key` with `seconds` and `key` params to `text` once `seconds`
+/// is known.
 pub fn with_stop_hint(text: String, key: &str, seconds: Option<u64>, key_name: &str) -> String {
     let Some(seconds) = seconds else {
         return text;

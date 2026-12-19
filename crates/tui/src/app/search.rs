@@ -76,9 +76,9 @@ pub(super) struct Search {
     pub variant: Variant,
     pub options: GameOptions,
     pub undo_allowed: bool,
-    /// When the search began; the progress dialog waits before it appears (P8-55).
+    /// When the search began; the progress dialog waits before it appears.
     pub started: Instant,
-    /// When the progress dialog appeared, if it did; once shown it stays a minimum time (P8-55).
+    /// When the progress dialog appeared, if it did; once shown it stays a minimum time.
     pub shown: Option<Instant>,
     /// The winnable seed the solver proved, which is dealt once the dialog had its time.
     pub found: Option<u64>,
