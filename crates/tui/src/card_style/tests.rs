@@ -142,7 +142,7 @@ fn the_fronts_and_backs_of_the_card_are_found_the_default_first() {
             "swiss"
         ]
     );
-    assert_eq!(backs, ["lattice", "ornament"]);
+    assert_eq!(backs, ["lattice", "ornament", "snowman"]);
 }
 
 #[test]
