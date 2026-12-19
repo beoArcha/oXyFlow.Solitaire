@@ -73,6 +73,8 @@ pub(super) fn back_theme(id: ThemeId, depth: ColorDepth, low_vision: bool) -> Th
         | ThemeId::HighContrast
         | ThemeId::Nord
         | ThemeId::Gruvbox
+        | ThemeId::SnowyHolidays
+        | ThemeId::FireworksEve
         | ThemeId::Custom => (0, ThemeId::Monokai),
     };
     let depth_index = match depth {

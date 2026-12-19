@@ -22,7 +22,7 @@ fn custom_palette() -> crate::theme::Palette {
 fn custom_appears_at_the_end_only_when_a_valid_user_theme_is_loaded() {
     let base = Settings::default();
     let last = Settings {
-        theme: ThemeId::Gruvbox,
+        theme: ThemeId::FireworksEve,
         ..base.clone()
     };
     assert_eq!(

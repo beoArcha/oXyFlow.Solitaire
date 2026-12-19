@@ -206,13 +206,17 @@ fn themes_and_languages_cycle_both_ways() {
     assert_eq!(nord.theme, ThemeId::Nord);
     let gruvbox = changed(Field::Theme, &nord, Step::Next);
     assert_eq!(gruvbox.theme, ThemeId::Gruvbox);
+    let snowy = changed(Field::Theme, &gruvbox, Step::Next);
+    assert_eq!(snowy.theme, ThemeId::SnowyHolidays);
+    let fireworks = changed(Field::Theme, &snowy, Step::Next);
+    assert_eq!(fireworks.theme, ThemeId::FireworksEve);
     assert_eq!(
-        changed(Field::Theme, &gruvbox, Step::Next).theme,
+        changed(Field::Theme, &fireworks, Step::Next).theme,
         ThemeId::Dark
     );
     assert_eq!(
         changed(Field::Theme, &base, Step::Previous).theme,
-        ThemeId::Gruvbox
+        ThemeId::FireworksEve
     );
     let polish = changed(Field::Language, &base, Step::Next);
     assert_eq!(polish.locale, Locale::PlPl);
@@ -228,7 +232,12 @@ fn themes_and_languages_cycle_both_ways() {
 
 #[test]
 fn the_new_themes_are_remembered_and_an_old_settings_file_still_reads() {
-    for (theme, name) in [(ThemeId::Nord, "nord"), (ThemeId::Gruvbox, "gruvbox")] {
+    for (theme, name) in [
+        (ThemeId::Nord, "nord"),
+        (ThemeId::Gruvbox, "gruvbox"),
+        (ThemeId::SnowyHolidays, "snowy_holidays"),
+        (ThemeId::FireworksEve, "fireworks_eve"),
+    ] {
         let settings = Settings {
             theme,
             ..Settings::default()
