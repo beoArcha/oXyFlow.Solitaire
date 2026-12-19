@@ -1,5 +1,3 @@
-//! Snapshot validation and construction for FreeCell [`Position`].
-
 use super::{MAX_CELLS, Position};
 use crate::game::FreeCellRules;
 use crate::pile::{PileRef, PileSnapshot};

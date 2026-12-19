@@ -129,7 +129,7 @@ impl Position {
         }
     }
 
-    /// The steps worth searching, best first: only moves that cannot matter are left out (T-29).
+    /// The steps worth searching, best first: only moves that cannot matter are left out.
     pub(super) fn ordered(&self, out: &mut StepBuf<Step>) {
         out.clear();
         self.direct(out);

@@ -1,5 +1,3 @@
-//! Pyramid geometry and snapshot parsing helpers for [`Position`].
-
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::face::{self, Face, rank};
 

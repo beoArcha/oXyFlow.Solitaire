@@ -1,5 +1,3 @@
-//! Compile-time lookup tables and prefix helpers for the FreeCell packed layout.
-
 use super::super::position::{COLUMN_CAPACITY, DECK, MAX_COLUMNS, Position, SUITS};
 use crate::rules::BuildRule;
 use crate::solver::face::{Face, NONE, RANKS, fits, rank};

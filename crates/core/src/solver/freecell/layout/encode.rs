@@ -1,5 +1,3 @@
-//! Encoding helpers for the FreeCell packed layout.
-
 use super::super::position::{COLUMN_CAPACITY, DECK, MAX_COLUMNS, Position};
 use super::tables::{MAX_PREFIX, non_ace_code, prefix_len};
 use super::{

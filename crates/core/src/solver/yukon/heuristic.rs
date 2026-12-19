@@ -1,10 +1,11 @@
 //! Work-left estimate for Yukon-family best-first search (lower is closer to a win).
 
 use super::position::{COLUMNS, Position};
+use crate::game::SINGLE_DECK_SIZE;
 use crate::solver::board::SUITS;
 use crate::solver::face::{RANKS, rank};
 
-const DECK: u32 = 52;
+const DECK: u32 = SINGLE_DECK_SIZE as u32;
 /// One card not on its foundation yet.
 const PER_CARD_AWAY: u32 = 28;
 /// One face-down card still hidden in a column.

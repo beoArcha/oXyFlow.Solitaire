@@ -27,7 +27,7 @@ const PHASE3: BeamConfig<Position> = BeamConfig {
 };
 /// The most positions the last phase may add. Weighted best-first stores every position (about
 /// 130 bytes with its key and heap entry) while a beam keeps 16 bytes of history and key, so the
-/// cap keeps the last phase within the memory the beams use (T-29, T-70).
+/// cap keeps the last phase within the memory the beams use.
 const PHASE4_CAP: u64 = 120_000;
 const PHASE4: WeightedConfig = WeightedConfig {
     g_weight: 7,

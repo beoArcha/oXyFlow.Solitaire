@@ -1,11 +1,9 @@
-//! 6-bit card packing, column encoding, and checksum helpers for Spider [`Layout`].
-
 use super::super::position::{COLUMN_CAPACITY, Position};
+use crate::solver::board::SUITS;
 use crate::solver::face::{Face, RANKS};
 use std::mem::size_of;
 
-const SUITS: u8 = 4;
-pub(super) const DECK_FACES: Face = SUITS * RANKS;
+pub(super) const DECK_FACES: Face = SUITS as u8 * RANKS;
 pub(super) const MAX_FACE_UP: usize = COLUMN_CAPACITY;
 
 pub(super) const CARDS_PER_GROUP: usize = 4;
