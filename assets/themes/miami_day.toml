@@ -1,0 +1,30 @@
+# The Miami Day theme: a bright sand table with hot pink, turquoise and sunset orange accents
+# and deep violet text.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = true
+
+background = { rgb = [255, 241, 226], ansi16 = "white" }
+surface = { rgb = [255, 255, 255], ansi16 = "white" }
+text = { rgb = [36, 27, 77], ansi16 = "black" }
+text_muted = { rgb = [90, 74, 120], ansi16 = "dark_gray" }
+accent = { rgb = [194, 24, 91], ansi16 = "red" }
+border = { rgb = [110, 90, 158], ansi16 = "dark_gray" }
+border_focus = { rgb = [59, 42, 122], ansi16 = "dark_gray" }
+focus_fg = { rgb = [255, 255, 255], ansi16 = "white" }
+focus_bg = { rgb = [194, 24, 91], ansi16 = "red" }
+error = { rgb = [194, 65, 12], ansi16 = "red" }
+success = { rgb = [0, 121, 107], ansi16 = "blue" }
+table = { rgb = [255, 248, 237], ansi16 = "white" }
+table_text = { rgb = [36, 27, 77], ansi16 = "black" }
+slot = { rgb = [0, 122, 135], ansi16 = "blue" }
+card_face = { rgb = [255, 255, 255], ansi16 = "white" }
+card_back = { rgb = [194, 24, 91], ansi16 = "red" }
+card_back_mark = { rgb = [255, 241, 226], ansi16 = "white" }
+card_red = { rgb = [179, 18, 63], ansi16 = "red" }
+card_black = { rgb = [36, 27, 77], ansi16 = "black" }
+target = { rgb = [211, 84, 0], ansi16 = "red" }
+selection = { rgb = [0, 122, 135], ansi16 = "blue" }
+hint = { rgb = [194, 24, 91], ansi16 = "magenta" }
+aura_focus = { rgb = [59, 42, 122], ansi16 = "dark_gray" }
+aura_carry = { rgb = [0, 95, 107], ansi16 = "blue" }

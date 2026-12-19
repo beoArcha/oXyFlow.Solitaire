@@ -1,0 +1,66 @@
+name: oxysol
+arch: ${GOARCH}
+platform: linux
+version: ${OXYSOL_VERSION}
+version_schema: semver
+release: "1"
+section: games
+priority: optional
+maintainer: "oXyFlow <16877999+beoArcha@users.noreply.github.com>"
+description: Ultimate Office Solitaire for the terminal
+homepage: https://github.com/beoArcha/oXyFlow.Solitaire
+license: MIT
+
+contents:
+  - src: ${STAGE_DIR}/oxysol
+    dst: /usr/bin/oxysol
+    file_info:
+      mode: 0755
+  - src: packaging/linux/oxysol.desktop
+    dst: /usr/share/applications/oxysol.desktop
+    file_info:
+      mode: 0644
+  - src: assets/icon/oxysol.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/oxysol.svg
+    file_info:
+      mode: 0644
+  - src: ${STAGE_DIR}/LICENSE
+    dst: /usr/share/doc/oxysol/LICENSE
+    file_info:
+      mode: 0644
+  - src: ${STAGE_DIR}/README.md
+    dst: /usr/share/doc/oxysol/README.md
+    file_info:
+      mode: 0644
+  - src: ${STAGE_DIR}/THIRD-PARTY-LICENSES.md
+    dst: /usr/share/doc/oxysol/THIRD-PARTY-LICENSES.md
+    file_info:
+      mode: 0644
+  - src: ${STAGE_DIR}/fonts/oXySolMono-Regular.ttf
+    dst: /usr/share/fonts/truetype/oxysol/oXySolMono-Regular.ttf
+    file_info:
+      mode: 0644
+  - src: ${STAGE_DIR}/fonts/OFL.txt
+    dst: /usr/share/fonts/truetype/oxysol/OFL.txt
+    file_info:
+      mode: 0644
+  - src: ${STAGE_DIR}/fonts/NOTICE.md
+    dst: /usr/share/fonts/truetype/oxysol/NOTICE.md
+    file_info:
+      mode: 0644
+
+overrides:
+  deb:
+    depends:
+      # glibc 2.35 is the ubuntu-22.04 build baseline.
+      - libc6 (>= 2.35)
+      - libasound2t64 | libasound2
+  rpm:
+    depends:
+      # glibc 2.35 is the ubuntu-22.04 build baseline.
+      - glibc >= 2.35
+      - alsa-lib
+
+scripts:
+  postinstall: packaging/linux/postinstall.sh
+  postremove: packaging/linux/postremove.sh

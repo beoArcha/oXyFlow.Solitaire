@@ -67,7 +67,7 @@ check = "Verifică"
 check_all = "Verifică tot"
 
 [check]
-work_stop = "{seconds} s, {key} to stop"
+work_stop = "{seconds} s, {key}: oprește"
 hint = "w: verifică acest joc   W: verifică toate neverificate"
 running = "Se verifică câștigabilitatea: {done} din {total}"
 finished = "Verificarea câștigabilității s-a terminat ({total})"

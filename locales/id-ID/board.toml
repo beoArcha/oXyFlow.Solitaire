@@ -1,5 +1,5 @@
 [header]
-work_stop = "{seconds} s, {key} to stop"
+work_stop = "{seconds} s, {key}: hentikan"
 seed = "seed {seed}"
 time = "Waktu {time}"
 moves = "Langkah: {moves}"

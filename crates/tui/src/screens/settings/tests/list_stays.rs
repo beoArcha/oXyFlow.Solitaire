@@ -273,31 +273,34 @@ fn the_preview_stands_beside_the_cards_list_at_100_by_30_in_en_us() {
     assert!(!declared_hidden, "hidden note shows beside a drawn preview");
 }
 
+fn preview_beside_at_100_by_30(settings: &Settings) -> bool {
+    let list = width_for(settings, Tab::Cards);
+    let plan = super::super::plan::plan(
+        100,
+        30 - super::super::CHROME_ROWS,
+        list,
+        Tab::Cards.fields().len(),
+    );
+    matches!(plan.pane, super::super::plan::Pane::Side { .. })
+}
+
 #[test]
 fn at_100_by_30_the_cards_preview_stands_beside_where_it_fits_in_every_locale() {
-    let beside_locales = [
-        Locale::EnUs,
-        Locale::PlPl,
-        Locale::DeDe,
-        Locale::FrFr,
-        Locale::PtBr,
-        Locale::UkUa,
-        Locale::NlNl,
-    ];
     let mut h = open_settings();
     h.resize(100, 30);
     for locale in Locale::offered() {
         set_locale(locale);
-        h.app.apply(crate::screens::Effect::Apply(Settings {
+        let settings = Settings {
             locale,
             ..Settings::default()
-        }));
+        };
+        h.app.apply(crate::screens::Effect::Apply(settings.clone()));
         switch_to_tab(&mut h, Tab::Cards);
 
         let (beside, declared_hidden) = cards_preview_place(&mut h);
         assert_eq!(
             beside,
-            beside_locales.contains(&locale),
+            preview_beside_at_100_by_30(&settings),
             "{}: beside={beside} hidden={declared_hidden}",
             locale.id()
         );

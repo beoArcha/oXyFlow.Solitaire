@@ -186,7 +186,7 @@ impl AudioOptions {
             game: effects,
             win: effects,
             menu: effects,
-            genres: MusicGenres::ALL,
+            genres: MusicGenres::DEFAULT,
             music_place: MusicPlace::InGameOnly,
             fades_on_win: true,
         }

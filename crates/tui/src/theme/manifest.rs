@@ -17,6 +17,10 @@ const MONOKAI_TOML: &str = include_str!("../../../../assets/themes/monokai.toml"
 const DRACULA_TOML: &str = include_str!("../../../../assets/themes/dracula.toml");
 const NORD_TOML: &str = include_str!("../../../../assets/themes/nord.toml");
 const GRUVBOX_TOML: &str = include_str!("../../../../assets/themes/gruvbox.toml");
+const SNOWY_HOLIDAYS_TOML: &str = include_str!("../../../../assets/themes/snowy_holidays.toml");
+const FIREWORKS_EVE_TOML: &str = include_str!("../../../../assets/themes/fireworks_eve.toml");
+const TOKYO_NIGHT_TOML: &str = include_str!("../../../../assets/themes/tokyo_night.toml");
+const MIAMI_DAY_TOML: &str = include_str!("../../../../assets/themes/miami_day.toml");
 
 const FALLBACK_PALETTE: Palette = Palette {
     background: swatch(0, 0, 0, Color::Black),
@@ -289,6 +293,10 @@ pub(super) fn builtin_toml(id: ThemeId) -> &'static str {
         ThemeId::Dracula => DRACULA_TOML,
         ThemeId::Nord => NORD_TOML,
         ThemeId::Gruvbox => GRUVBOX_TOML,
+        ThemeId::SnowyHolidays => SNOWY_HOLIDAYS_TOML,
+        ThemeId::FireworksEve => FIREWORKS_EVE_TOML,
+        ThemeId::TokyoNight => TOKYO_NIGHT_TOML,
+        ThemeId::MiamiDay => MIAMI_DAY_TOML,
     }
 }
 
@@ -310,6 +318,10 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
     static DRACULA: OnceLock<Palette> = OnceLock::new();
     static NORD: OnceLock<Palette> = OnceLock::new();
     static GRUVBOX: OnceLock<Palette> = OnceLock::new();
+    static SNOWY_HOLIDAYS: OnceLock<Palette> = OnceLock::new();
+    static FIREWORKS_EVE: OnceLock<Palette> = OnceLock::new();
+    static TOKYO_NIGHT: OnceLock<Palette> = OnceLock::new();
+    static MIAMI_DAY: OnceLock<Palette> = OnceLock::new();
 
     match id {
         ThemeId::Dark | ThemeId::Custom => *DARK.get_or_init(|| load_builtin(ThemeId::Dark)),
@@ -319,5 +331,11 @@ pub(super) fn builtin_palette(id: ThemeId) -> Palette {
         ThemeId::Dracula => *DRACULA.get_or_init(|| load_builtin(ThemeId::Dracula)),
         ThemeId::Nord => *NORD.get_or_init(|| load_builtin(ThemeId::Nord)),
         ThemeId::Gruvbox => *GRUVBOX.get_or_init(|| load_builtin(ThemeId::Gruvbox)),
+        ThemeId::SnowyHolidays => {
+            *SNOWY_HOLIDAYS.get_or_init(|| load_builtin(ThemeId::SnowyHolidays))
+        }
+        ThemeId::FireworksEve => *FIREWORKS_EVE.get_or_init(|| load_builtin(ThemeId::FireworksEve)),
+        ThemeId::TokyoNight => *TOKYO_NIGHT.get_or_init(|| load_builtin(ThemeId::TokyoNight)),
+        ThemeId::MiamiDay => *MIAMI_DAY.get_or_init(|| load_builtin(ThemeId::MiamiDay)),
     }
 }

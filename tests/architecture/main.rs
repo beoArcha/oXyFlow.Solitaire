@@ -10,6 +10,9 @@
 )]
 
 mod code_view;
+mod cycles;
+mod exceptions;
+mod graph;
 mod manifest;
 mod rules;
 mod source;
@@ -18,6 +21,7 @@ use manifest::{
     check_manifest, check_manifest_rule, manifest_path, manifest_table, manifest_text,
     workspace_manifests,
 };
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use rules::{
@@ -375,4 +379,138 @@ fn product_packages_do_not_depend_on_dev_tooling() {
 #[test]
 fn the_binary_uses_the_console_subsystem_and_no_console_api() {
     check_source(source_rule("src"));
+}
+
+fn package_name(manifest: &str) -> String {
+    manifest_table(manifest)
+        .get("package")
+        .and_then(|package| package.get("name"))
+        .and_then(toml::Value::as_str)
+        .expect("every manifest names its package")
+        .to_owned()
+}
+
+fn project_src_dirs() -> Vec<(String, PathBuf)> {
+    workspace_manifests()
+        .iter()
+        .map(|manifest| {
+            let dir = manifest_path(manifest);
+            let dir = dir
+                .parent()
+                .expect("a manifest path has a parent directory")
+                .join("src");
+            (package_name(manifest), dir)
+        })
+        .collect()
+}
+
+fn has_tests_component(rel: &Path) -> bool {
+    rel.components().any(|component| {
+        component
+            .as_os_str()
+            .to_str()
+            .is_some_and(|name| name.ends_with("_tests"))
+    })
+}
+
+fn production_units(srcdir: &Path) -> Vec<cycles::SourceUnit> {
+    let mut files = Vec::new();
+    source::collect_rs_files(srcdir, &mut files);
+    files.sort();
+    files
+        .iter()
+        .filter_map(|file| {
+            if code_view::is_test_file(file) {
+                return None;
+            }
+            let rel = file.strip_prefix(srcdir).ok()?;
+            if has_tests_component(rel) {
+                return None;
+            }
+            Some(cycles::SourceUnit {
+                module: cycles::file_module(rel),
+                text: source_text(file),
+            })
+        })
+        .collect()
+}
+
+fn project_edges() -> BTreeSet<(String, String)> {
+    let manifests = workspace_manifests();
+    let packages: BTreeSet<String> = manifests.iter().map(|m| package_name(m)).collect();
+    let mut edges: BTreeSet<(String, String)> = BTreeSet::new();
+    for manifest in &manifests {
+        let from = package_name(manifest);
+        let parsed = manifest_table(manifest);
+        for section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+            for table in manifest::section_tables(&parsed, section) {
+                for dep in table.keys() {
+                    if packages.contains(dep) {
+                        edges.insert((from.clone(), dep.clone()));
+                    }
+                }
+            }
+        }
+    }
+    edges
+}
+
+fn edge_allowed(edge: &(String, String)) -> bool {
+    rules::PROJECT_EDGES
+        .iter()
+        .any(|(from, allowed)| *from == edge.0 && allowed.contains(&edge.1.as_str()))
+}
+
+#[test]
+fn crate_edges_respect_direction_and_form_no_cycle() {
+    let packages: BTreeSet<String> = workspace_manifests()
+        .iter()
+        .map(|m| package_name(m))
+        .collect();
+    let ruled: BTreeSet<&str> = rules::PROJECT_EDGES.iter().map(|(name, _)| *name).collect();
+    assert_eq!(
+        packages.iter().map(String::as_str).collect::<BTreeSet<_>>(),
+        ruled,
+        "every project package needs a PROJECT_EDGES row in rules.rs"
+    );
+    let edges = project_edges();
+    let forbidden: Vec<String> = edges
+        .iter()
+        .filter(|edge| !edge_allowed(edge))
+        .map(|(from, to)| format!("{from} -> {to}"))
+        .collect();
+    assert!(
+        forbidden.is_empty(),
+        "edges against the AGENTS.md direction: {}",
+        forbidden.join(", ")
+    );
+    let found = graph::crate_sccs(&edges);
+    assert!(found.is_empty(), "cycles between crates: {found:?}");
+}
+
+#[test]
+fn module_cycles_match_the_exception_list() {
+    let text = std::fs::read_to_string(manifest_path("tests/architecture/cycle-exceptions.toml"))
+        .expect("cycle-exceptions.toml must be readable");
+    let exceptions = exceptions::parse_exceptions(&text).expect("cycle-exceptions.toml must parse");
+    let mut warnings: BTreeSet<(String, String)> = BTreeSet::new();
+    for (package, srcdir) in project_src_dirs() {
+        let edges = cycles::module_edges(&production_units(&srcdir));
+        for component in graph::full_sccs(&edges) {
+            if graph::single_top(&component) {
+                let members: Vec<String> = component.iter().cloned().collect();
+                let first = members.first().map(String::as_str).unwrap_or_default();
+                println!(
+                    "info: cycle in {package}: {} -> {first}",
+                    members.join(" -> ")
+                );
+            }
+        }
+        for component in graph::top_level_sccs(&edges) {
+            let members = component.iter().cloned().collect::<Vec<String>>().join(",");
+            warnings.insert((package.clone(), members));
+        }
+    }
+    let errors = exceptions::exception_errors(&warnings, &exceptions);
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
 }

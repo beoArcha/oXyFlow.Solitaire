@@ -1,9 +1,13 @@
-use oxysol_tui::audio::MusicGenre;
+use std::sync::Arc;
+
+use oxysol_audio::{Command, Library};
+use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres};
 use toml::Value;
 
 #[path = "../genre_pieces.rs"]
 mod genre_pieces;
 
+use super::{RATE, configured_engine};
 use crate::audio::assets;
 use genre_pieces::{GENRES, genres_without_piece};
 
@@ -40,6 +44,51 @@ fn a_genre_counts_only_with_an_in_game_music_piece() {
         kind = "music"
         "#,
     );
-    assert_eq!(genres_without_piece(&partial), ["pop", "electro", "calm"]);
+    assert_eq!(
+        genres_without_piece(&partial),
+        ["pop", "electro", "calm", "holiday"]
+    );
     assert_eq!(genres_without_piece(&[]), GENRES);
+}
+
+const PLAYLIST_SEEDS: u64 = 64;
+
+fn first_in_game_pieces(lib: &Arc<Library>, genres: MusicGenres) -> Vec<String> {
+    let mut options = AudioOptions {
+        master: 100,
+        genres,
+        ..AudioOptions::default()
+    };
+    options.music.enabled = true;
+    (0..PLAYLIST_SEEDS)
+        .map(|seed| {
+            let mut engine = configured_engine(lib, "default", options, seed);
+            engine.apply(Command::Scene(lib.tag("in-game")));
+            engine
+                .current_music()
+                .map(str::to_owned)
+                .expect("an in-game piece plays")
+        })
+        .collect()
+}
+
+#[test]
+fn the_playlist_plays_a_holiday_piece_only_while_the_genre_is_on() {
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let carols = lib.music_with_tag("holiday");
+    assert!(!carols.is_empty());
+
+    let by_default = first_in_game_pieces(&lib, MusicGenres::default());
+    assert!(
+        by_default
+            .iter()
+            .all(|piece| !carols.contains(&piece.as_str()))
+    );
+
+    let only_carols = MusicGenres {
+        holiday: true,
+        ..MusicGenres::NONE
+    };
+    let chosen = first_in_game_pieces(&lib, only_carols);
+    assert!(chosen.iter().all(|piece| carols.contains(&piece.as_str())));
 }

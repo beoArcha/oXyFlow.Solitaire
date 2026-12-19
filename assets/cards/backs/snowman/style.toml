@@ -1,0 +1,15 @@
+# Snowman back: small snowmen with falling snow. See lattice/style.toml.
+
+name = "settings.style.snowman"
+fg = "card_back_mark"
+bg = "card_back"
+
+[tile]
+font = "backs/snowman/tile"
+unicode = "·"
+ascii = "."
+
+[mosaic]
+font = ["backs/snowman/mosaic-tl", "backs/snowman/mosaic-tr", "backs/snowman/mosaic-bl", "backs/snowman/mosaic-br"]
+unicode = ["*·", "·*"]
+ascii = ["*.", ".*"]

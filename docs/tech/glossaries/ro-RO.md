@@ -1,7 +1,7 @@
 # Romanian Glossary (ro-RO)
 
 Romanian texts in oXySol must use this glossary for consistency. The translation follows
-`locales/en-US` at commit `8b2b95d59777794c95144c49f6116a8fa083a05a` (P9-05); P9-29 uses that
+`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
 commit to find every English text that changed after it.
 
 | English | Romanian | Notes |

@@ -41,7 +41,7 @@ macOS. It is a test release (0.7): every game plays from start to finish.
 - **Achievements.** 21 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
   when you earn one, the latest one stays in the corner when there is room, and the Achievements screen in the main menu
   lists them all with the date each was earned.
-- **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; seven themes,
+- **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; eleven themes,
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
 - **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
@@ -94,11 +94,12 @@ are in the [gallery](https://beoarcha.github.io/oXyFlow.Solitaire/gallery.html).
 ### Download a build
 
 Take the newest release from the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases), pre-release
-or not: it is at the top of the list, while GitHub's "latest" covers full releases only. Archives exist for Windows
-(x86-64), Linux (x86-64 and ARM64) and macOS (Apple silicon), each also as a `-portable` variant. Unpack one and run
-`oxysol` (`oxysol.exe` on Windows).
+or not: it is at the top of the list, while GitHub's "latest" covers full releases only. Downloads exist for Windows
+(x86-64 and ARM64 per-user installer `.exe` and `-portable.zip`, both with sound), Linux (x86-64 and ARM64 `.deb`/`.rpm`
+packages with sound, plus static `-portable.tar.gz` archives without sound) and macOS (Apple silicon unsigned `.pkg`
+and `-portable.tar.gz`). Install the package or unpack an archive and run `oxysol` (`oxysol.exe` on Windows).
 
-- The Linux builds have no sound.
+- On Linux, the `.deb` and `.rpm` packages include ALSA sound (Ubuntu 22.04+, Debian 12+, Fedora 44+); the static `-portable.tar.gz` archives have no sound.
 - `SHA256SUMS` on the release checks a download, and every archive carries a build provenance attestation
   (`gh attestation verify <archive> -R beoArcha/oXyFlow.Solitaire`).
 - Windows may warn about an unknown publisher the first time you run a downloaded `oxysol.exe`; the builds are not

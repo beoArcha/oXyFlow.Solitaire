@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=oXySol
+Comment=Ultimate Office Solitaire for the terminal
+Exec=oxysol
+Icon=oxysol
+Terminal=true
+Categories=Game;CardGame;

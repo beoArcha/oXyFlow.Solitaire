@@ -170,7 +170,11 @@ fn felt_in_uses_custom_palette_only_for_custom_theme() {
             | ThemeId::Monokai
             | ThemeId::Dracula
             | ThemeId::Nord
-            | ThemeId::Gruvbox => felt_for(id, TableColour::Green),
+            | ThemeId::Gruvbox
+            | ThemeId::SnowyHolidays
+            | ThemeId::FireworksEve
+            | ThemeId::TokyoNight
+            | ThemeId::MiamiDay => felt_for(id, TableColour::Green),
         };
         assert_eq!(felt_in(id, Some(&custom), TableColour::Green), expected);
     }

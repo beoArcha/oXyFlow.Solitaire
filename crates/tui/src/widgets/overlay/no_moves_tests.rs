@@ -15,7 +15,7 @@ use super::no_moves::{DeadEnd, text_for};
 use crate::app::{FontFacts, Modal, Screen};
 use crate::audio::{AudioStatus, SoundCue};
 use crate::caps::{ColorDepth, TerminalCaps};
-use crate::glyphs::{Glyphs, is_wgl4};
+use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
 use crate::layout::{self, InterfaceSize};
 use crate::screens::board::BoardScreen;
@@ -23,7 +23,7 @@ use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
@@ -235,7 +235,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
     );
     for ch in full.chars().filter(|ch| *ch != '\n') {
         if unicode {
-            assert!(ch.is_ascii() || is_wgl4(ch));
+            assert!(is_wgl4_or_romanian(ch));
         } else if locale == Locale::EnUs {
             assert!(ch.is_ascii(), "{locale:?}: {ch:?}");
         }

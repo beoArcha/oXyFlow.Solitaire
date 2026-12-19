@@ -206,13 +206,21 @@ fn themes_and_languages_cycle_both_ways() {
     assert_eq!(nord.theme, ThemeId::Nord);
     let gruvbox = changed(Field::Theme, &nord, Step::Next);
     assert_eq!(gruvbox.theme, ThemeId::Gruvbox);
+    let snowy = changed(Field::Theme, &gruvbox, Step::Next);
+    assert_eq!(snowy.theme, ThemeId::SnowyHolidays);
+    let fireworks = changed(Field::Theme, &snowy, Step::Next);
+    assert_eq!(fireworks.theme, ThemeId::FireworksEve);
+    let tokyo = changed(Field::Theme, &fireworks, Step::Next);
+    assert_eq!(tokyo.theme, ThemeId::TokyoNight);
+    let miami = changed(Field::Theme, &tokyo, Step::Next);
+    assert_eq!(miami.theme, ThemeId::MiamiDay);
     assert_eq!(
-        changed(Field::Theme, &gruvbox, Step::Next).theme,
+        changed(Field::Theme, &miami, Step::Next).theme,
         ThemeId::Dark
     );
     assert_eq!(
         changed(Field::Theme, &base, Step::Previous).theme,
-        ThemeId::Gruvbox
+        ThemeId::MiamiDay
     );
     let polish = changed(Field::Language, &base, Step::Next);
     assert_eq!(polish.locale, Locale::PlPl);
@@ -228,7 +236,14 @@ fn themes_and_languages_cycle_both_ways() {
 
 #[test]
 fn the_new_themes_are_remembered_and_an_old_settings_file_still_reads() {
-    for (theme, name) in [(ThemeId::Nord, "nord"), (ThemeId::Gruvbox, "gruvbox")] {
+    for (theme, name) in [
+        (ThemeId::Nord, "nord"),
+        (ThemeId::Gruvbox, "gruvbox"),
+        (ThemeId::SnowyHolidays, "snowy_holidays"),
+        (ThemeId::FireworksEve, "fireworks_eve"),
+        (ThemeId::TokyoNight, "tokyo_night"),
+        (ThemeId::MiamiDay, "miami_day"),
+    ] {
         let settings = Settings {
             theme,
             ..Settings::default()

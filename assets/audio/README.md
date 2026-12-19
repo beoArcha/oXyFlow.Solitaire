@@ -53,7 +53,8 @@ gain = 0.70
 Sound cues map to sound ids in `src/audio/mod.rs` and play through `oxysol-audio`, resolved per `id` and tag rules in
 `assets/audio/manifest.toml`. The effects of every style load at the start and the selected style folder decides which
 ones play; win celebrations play the shared files in `assets/audio/win/`, one for each celebration id. A missing
-celebration file fails a test, and a music genre without an in-game piece fails the build.
+celebration file fails a test, and a music genre without an in-game piece fails the build. The genres are `jazz`, `pop`,
+`electro`, `calm` and `holiday`; the holiday pieces are carols that play only after a player turns the genre on.
 
 ### `[role.<name>]`
 

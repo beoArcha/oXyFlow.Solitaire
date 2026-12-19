@@ -6,7 +6,6 @@ use std::time::Duration;
 use oxysol_core::{DrawCount, Variant};
 
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::Effect;
@@ -14,7 +13,7 @@ use crate::settings::Settings;
 use crate::solver::{DealCheck, Lane};
 use crate::storage::memory::MemoryStorage;
 use crate::terminal::INTERFACE_TICK;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
@@ -247,7 +246,7 @@ fn the_working_board_fits_100_by_30_in_every_offered_locale() {
         let lines = h.lines();
         let text = lines.join("\n");
         for ch in text.chars() {
-            assert!(ch.is_ascii() || is_wgl4(ch), "{locale:?}: {ch:?}");
+            assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
         }
         assert!(
             lines

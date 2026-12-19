@@ -9,6 +9,7 @@ use super::contrast::{
     SRGB_GAMMA_SCALE, SRGB_LINEAR_SLOPE, contrast_ratio, srgb_to_linear,
 };
 use super::palette::{Palette, Swatch, Token, swatch};
+use super::vision_marks::{fixed_mark, has_light_background, monochrome_marks};
 use crate::settings::ColorVision;
 
 const LINEAR_SRGB_THRESHOLD: f32 = 0.003_130_8;
@@ -115,8 +116,11 @@ fn to_gray(s: Swatch) -> Swatch {
 
 /// The colour the red-green remap gives `token`, or `None` to keep the theme's own. The match names
 /// every token, so a new token is a compile error until its colour here is decided.
-fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
-    let light = id == ThemeId::Light;
+fn red_green(id: ThemeId, palette: &Palette, token: Token) -> Option<Swatch> {
+    if let Some(fixed) = fixed_mark(palette, token, false) {
+        return Some(fixed);
+    }
+    let light = has_light_background(palette);
     match token {
         Token::Accent if light => Some(swatch(0, 102, 166, Color::Blue)),
         Token::Accent => Some(swatch(120, 210, 255, Color::LightCyan)),
@@ -159,8 +163,11 @@ fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
 
 /// The colour the tritanopia remap gives `token`, or `None` to keep the theme's own. The match
 /// names every token, so a new token is a compile error until its colour here is decided.
-fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
-    let light = id == ThemeId::Light;
+fn tritanopia(id: ThemeId, palette: &Palette, token: Token) -> Option<Swatch> {
+    if let Some(fixed) = fixed_mark(palette, token, true) {
+        return Some(fixed);
+    }
+    let light = has_light_background(palette);
     match token {
         Token::Accent if light => Some(swatch(0, 110, 104, Color::Blue)),
         Token::Accent => Some(swatch(95, 230, 220, Color::LightCyan)),
@@ -205,11 +212,11 @@ fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
 fn recolour(
     id: ThemeId,
     palette: Palette,
-    colour: fn(ThemeId, Token) -> Option<Swatch>,
+    colour: fn(ThemeId, &Palette, Token) -> Option<Swatch>,
 ) -> Palette {
     let mut out = palette;
     for token in Token::ALL {
-        if let Some(fixed) = colour(id, token) {
+        if let Some(fixed) = colour(id, &palette, token) {
             out.set(token, fixed);
         }
     }
@@ -224,7 +231,7 @@ fn remap_tritanopia(id: ThemeId, palette: Palette) -> Palette {
     recolour(id, palette, tritanopia)
 }
 
-fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
+fn remap_monochrome(palette: Palette) -> Palette {
     let mut gray = Palette {
         background: to_gray(palette.background),
         surface: to_gray(palette.surface),
@@ -252,7 +259,7 @@ fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
         aura_carry: swatch(250, 250, 250, Color::White),
         field_edge: palette.field_edge,
     };
-    if id == ThemeId::Light {
+    if has_light_background(&palette) {
         gray.error = swatch(64, 64, 64, Color::DarkGray);
         gray.success = swatch(108, 108, 108, Color::DarkGray);
         let [r, g, b] = gray.border.rgb;
@@ -261,6 +268,7 @@ fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
         gray.error = swatch(186, 186, 186, Color::Gray);
         gray.success = swatch(238, 238, 238, Color::White);
     }
+    monochrome_marks(&palette, &mut gray);
     gray.field_edge = palette.field_edge
         || contrast_ratio(gray.table.rgb, gray.background.rgb) < MIN_GRAPHIC_CONTRAST;
     gray
@@ -273,6 +281,6 @@ pub fn remap(id: ThemeId, palette: Palette, vision: ColorVision) -> Palette {
         ColorVision::Normal => palette,
         ColorVision::Protanopia | ColorVision::Deuteranopia => remap_red_green(id, palette),
         ColorVision::Tritanopia => remap_tritanopia(id, palette),
-        ColorVision::Monochrome => remap_monochrome(id, palette),
+        ColorVision::Monochrome => remap_monochrome(palette),
     }
 }

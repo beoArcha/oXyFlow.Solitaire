@@ -9,14 +9,13 @@ use super::super::options::Field;
 use super::super::tabs::Tab;
 use super::{focus_in_tab, goto_settings, line_of};
 use crate::app::{Modal, Screen};
-use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::solver::Proof;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome, SavedGame, Storage};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -251,7 +250,7 @@ fn clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale() {
             assert!(text.contains(&*t("common.dialog.no")));
             for ch in lines.iter().flat_map(|line| line.chars()) {
                 if caps.unicode {
-                    assert!(is_wgl4(ch), "{locale:?}: non-WGL4 {ch:?}");
+                    assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
                 } else if locale == Locale::EnUs {
                     assert!(ch.is_ascii(), "{locale:?}: non-ASCII {ch:?}");
                 }

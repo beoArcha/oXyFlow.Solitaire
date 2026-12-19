@@ -2,12 +2,11 @@ use oxysol_core::{DrawCount, PyramidRules, StockStatus, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::board::counters::{stock_text, stock_text_of};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::PLAIN;
+use crate::test_support::{PLAIN, is_wgl4_or_romanian};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const PYRAMID: Variant = Variant::Pyramid(PyramidRules::Relaxed);
@@ -342,7 +341,7 @@ fn the_board_draws_at_100_by_30_in_both_locales_with_only_wgl4_or_ascii_glyphs()
                 });
                 let text = h.text();
                 for ch in text.chars().filter(|ch| *ch != '\n') {
-                    assert!(ch.is_ascii() || is_wgl4(ch), "{ch:?} in {locale:?}");
+                    assert!(is_wgl4_or_romanian(ch), "{ch:?} in {locale:?}");
                     assert!(
                         caps.unicode || locale != Locale::EnUs || ch.is_ascii(),
                         "{ch:?} in ASCII mode"

@@ -9,14 +9,15 @@ A versão mais recente é [{{VERSION}}]({{RELEASE_URL}}) (incluindo as de pré-l
 
 | Sistema | Arquivo |
 |---|---|
-| Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol-<version>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux (ARM64) | `oxysol-<version>-aarch64-unknown-linux-musl.tar.gz` |
-| macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
+| Windows (x86-64) | `oxysol-<version>-windows-x64-setup.exe`, `oxysol-<version>-x86_64-pc-windows-msvc-portable.zip` |
+| Windows (ARM64) | `oxysol-<version>-windows-arm64-setup.exe`, `oxysol-<version>-aarch64-pc-windows-msvc-portable.zip` |
+| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
+| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
+| macOS (Apple silicon) | `oxysol-<version>-macos-arm64.pkg`, `oxysol-<version>-aarch64-apple-darwin-portable.tar.gz` |
 
 Descompacte o arquivo e execute `oxysol` (`oxysol.exe` no Windows) em um terminal. Os arquivos com `-portable` no nome
-guardam os dados do jogo em uma pasta `data` ao lado do programa. As versões para Linux não têm som. O arquivo
-`SHA256SUMS` na página do lançamento permite conferir um download.
+guardam os dados do jogo em uma pasta `data` ao lado do programa. No Linux, os pacotes `.deb` e `.rpm` incluem som ALSA (Ubuntu 22.04+, Debian 12+, Fedora 44+); os arquivos estáticos `-portable.tar.gz` não têm som. O arquivo
+`SHA256SUMS` na página do lançamento permite conferir um download. No macOS, o `.pkg` não é assinado e o Gatekeeper o bloqueia no clique duplo; clique com o botão direito › Abrir ou permita em Ajustes do Sistema › Privacidade e Segurança.
 
 Todo arquivo também traz uma pasta `fonts` com a fonte de cartas oXySol Mono e a licença dela. O jogo funciona sem ela; a
 página [Card font](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md) da wiki (em inglês)

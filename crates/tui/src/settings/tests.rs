@@ -351,6 +351,23 @@ fn the_console_font_choices_are_previewed_with_the_rest_of_the_interface() {
 }
 
 #[test]
+fn snowman_back_is_remembered_in_every_glyph_mode() {
+    for mode in [GlyphMode::Font, GlyphMode::Unicode, GlyphMode::Ascii] {
+        let settings = Settings {
+            back_style: "snowman".to_owned(),
+            glyph_mode: mode,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&settings).unwrap_or_default();
+        let back = toml::from_str::<Settings>(&text);
+        assert!(
+            matches!(back, Ok(ref s) if *s == settings && s.back_style == "snowman" && s.glyph_mode == mode),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
 fn card_face_is_theme_by_default_and_old_values_without_it_keep_theme() {
     assert_eq!(Settings::default().card_face, CardFaceTint::Theme);
     let parsed = toml::from_str::<Settings>("card_back = \"monokai\"\nvolume = 10");

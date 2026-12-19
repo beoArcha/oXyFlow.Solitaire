@@ -211,7 +211,7 @@ mod tests {
         let mut genres = MusicGenres::default();
         assert!(!genres.is_empty());
         for genre in MusicGenre::ALL {
-            assert!(genres.contains(genre));
+            assert_eq!(genres.contains(genre), genre != MusicGenre::Holiday);
             genres.set(genre, false);
             assert!(!genres.contains(genre));
         }

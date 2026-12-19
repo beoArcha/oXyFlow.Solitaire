@@ -9,15 +9,16 @@ Exit criteria:
 - the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
 - the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
 - the music player, P9-30 and P9-31, is DONE (decision T-86);
-- the release files and installers, P8-18 to P8-21, the build scripts P8-24, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68 and T-93);
+- the release files, installers and build scripts, P8-18 and P8-19, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68, T-93 and T-105);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
 - the fixes of the acceptance test of 0.7, P9-50 to P9-61 and P9-63, are DONE (decision T-103); P9-62 is optional;
+- the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, is DONE (decision T-104);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 (parts a to f) → P8-25 (T-105), and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time). M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).
 
@@ -106,7 +107,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 ### U-03 — Terminal matrix
 
 - **Owner:** User
-- **Depends on:** P7-01, P9-03, P8-21, P8-24
+- **Depends on:** P7-01, P9-03, P8-19
 - **Scope:** run the game in each environment and record the result (OK, or the problem with a
   screenshot). Agents cannot verify this.
 
@@ -458,7 +459,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 - **Depends on:** P9-18 to P9-22, P9-49, P8-05, P8-32, P9-06, P9-26, P9-31
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
-  commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true`. One commit per language on one branch.
+  commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true` (P9-64 already turned the five on, T-104, so here they only get the later texts). One commit per language on one branch.
 - **Acceptance:** as P9-18, for each of the five, and the five languages are offered in the game.
 - **Known when the five are turned on** (found in P9-18 to P9-22, 2026-12-15):
   - `at_100_by_30_the_cards_preview_stands_beside_where_it_fits_in_every_locale`
@@ -518,23 +519,43 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 
 ## Release files and installers
 
-Owner request 2026-12-02, decision T-57. State of 0.6.23: four targets, each with a normal and a `-portable` archive that
-differ only in the file `oxysol.portable`, and no installer. The order is P8-18, then P8-19, P8-20 and P8-21 one at a time,
-because they all change `release.yml`, then P8-24 and P8-25 (T-61). These cards
-moved here from phase 8 on 2026-12-04 (T-68) and keep their IDs: they prepare the stable release. They change almost no Rust
-source, so they run beside the other cards from the start of the phase, and are done before U-03, so that the terminal matrix
-tries the real installers.
+Owner request 2026-12-02, decisions T-57, T-61 and T-105. State of 0.7: four targets, each with a normal and a `-portable`
+archive that differ only in the file `oxysol.portable`, and no installer. P8-18 chose the tools
+(`docs/tech/release-files.md`). P8-19 then does the whole work in six parts, a to f, one pull request each and in this
+order, because they all change the release workflow; P8-25 comes after it (T-61). The parts were the cards P8-20, P8-21 and
+P8-24 until 2026-12-19 (T-105). These cards moved here from phase 8 on 2026-12-04 (T-68) and keep their IDs: they prepare
+the stable release. They change almost no Rust source, so they run beside the other cards, and are done before U-03, so
+that the terminal matrix tries the real installers.
 
-Files of a release after these cards (owner 2026-12-02):
+The release is five main systems (owner 2026-12-02, made exact 2026-12-20): Windows, Linux and macOS on ARM64, and
+Windows and Linux on x86-64. They make twelve builds, and only these are built and tested in GitHub CI:
 
-| System | Processors | Installer | Portable archive |
+| System | Processors | Builds per processor | File names |
 |---|---|---|---|
-| Windows | x86-64, ARM64 (new) | yes | yes |
-| Linux | x86-64, ARM64 | `.deb` and `.rpm`, with sound | yes, static, without sound (T-18) |
-| macOS | ARM64 only | yes | yes |
+| Windows | x86-64, ARM64 | installer, portable archive | `oxysol-<tag>-windows-x64-setup.exe`, `oxysol-<tag>-windows-arm64-setup.exe`, `oxysol-<tag>-<target>-portable.zip` |
+| Linux | x86-64, ARM64 | `.deb` and `.rpm` with sound, static portable archive without sound (T-18) | `oxysol_<version>_amd64.deb`, `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<tag>-<target>-portable.tar.gz` |
+| macOS | ARM64 | `.pkg`, portable archive | `oxysol-<tag>-macos-arm64.pkg`, `oxysol-<tag>-aarch64-apple-darwin-portable.tar.gz` |
 
-Beside them stay `SHA256SUMS`, the attestations and the SBOM files. The normal archive repeats the portable one, so each of
-the cards P8-19 to P8-21 removes it for its system, together with its links on the site and in the README.
+That is four Windows builds, six Linux builds (sound in the packages is what Linux has beyond the others) and two macOS
+builds. Beside them every release holds `SHA256SUMS` and one archive with all SBOM files, `oxysol-<tag>-sboms.tar.gz`,
+and every file has an attestation. `<tag>` is `v<version>`. The normal archive repeated the portable one, so the part
+that adds the installer of a system removes it for that system, together with its links on the site and in the README.
+
+Other systems belong to small communities that can build a program themselves: macOS on x86-64, Windows on 32-bit x86
+and FreeBSD on x86-64. They get only the build scripts in `build/`, which they run on their own computer. These targets
+are never built or tested in GitHub CI, and `build/README.md` says that they are untested.
+
+**Thin workflows (T-105).** Each file has one job:
+
+| Layer | Holds | Example |
+|---|---|---|
+| `.github/workflows/*.yml` | triggers, permissions, the matrix, values of variables and constants, and the list of steps | `release.yml` |
+| `.github/actions/*/action.yml` (composite) | steps that only CI needs and several jobs repeat: setting up Rust and the tools, attestation | `setup-release-tools` |
+| `build/*.sh`, `build/*.ps1` | everything a person can also run on their own computer: the check of the dependencies, the build, the archive, the package | `build/portable.sh` |
+| `cargo xtask release …` | logic that the scripts share, with tests: file names, the contents of an archive, checksums, the SBOM archive, the licenses | `cargo xtask release sums` |
+
+A step in a workflow calls an action or a script and has no logic of its own longer than a few lines. Archives are made with
+the system's `tar` and `zip` tools, not with a new crate. A new dependency in `Cargo.toml` is asked for first.
 
 ### P8-18 — Review of the release files and choice of the tools
 
@@ -549,67 +570,98 @@ the cards P8-19 to P8-21 removes it for its system, together with its links on t
   - Check that GitHub's free runners build and test Windows on ARM64.
 - **Acceptance:** every statement about a released file comes from that file; every statement about a tool or a service has a link and a date; the choices are recorded in T-57 before P8-19 starts.
 
-### P8-19 — Windows: ARM64 build and installers
+### P8-19 — Installers and portable builds for every system, with thin workflows
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
+- **Owner:** Medium (one agent for all six parts; it stops after each part for review)
+- **Priority:** P2. Owner request 2026-12-02, decisions T-57, T-61 and T-105.
 - **Depends on:** P8-18
-- **Files:** `packaging/windows/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - A new target `aarch64-pc-windows-msvc` in the release matrix, built with sound like x86-64 (updates T-25).
-  - An installer for each processor, made with the tool chosen in P8-18. It installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a terminal, an entry in "Installed apps" and, as options, the PATH and the card font.
-  - An update installs over the old version. Saved games, statistics and settings stay after an update and after removal, and the text of the uninstaller says where they are.
-  - The portable archive stays and never touches the system folders. The normal archive goes.
-  - Checksums and attestations like the other files, and signing if P8-18 found a free way.
-- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
+- **Files:** `.github/workflows/**`, `.github/actions/**` (new), `build/**`, `packaging/**` (new), `xtask/src/release/**`
+  (new) and the line that registers it in `xtask`, `docs/tech/workflow.md`, `docs/tech/release-files.md`,
+  `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`. Each part names the subset it changes.
+- **Answers of the owner to P8-18 (2026-12-19):** the Linux packages name the maintainer `oXyFlow` with the address
+  `16877999+beoArcha@users.noreply.github.com`; the SBOM files go into one archive; the Windows installer has the PATH
+  and the card font switched on by default; no Homebrew tap and no SignPath application now (a later card after 0.9 may
+  take them up).
+- **Every part:**
+  - follows the layers of T-105: a workflow step calls an action or a script;
+  - can be tried before a release: the release workflow has a `workflow_dispatch` input `dry_run` that builds every
+    target and packs every file, but creates no tag, no release and no site, and uploads the files as workflow artifacts.
+    The PR links a successful dry run of its last commit and says what was run on the agent's own computer;
+  - keeps the names of the files that the part does not change, so the links on the site and in the README keep working.
 
-### P8-20 — Linux: `.deb` and `.rpm` packages with sound
+#### Part a — The skeleton: the same files, made by scripts and `xtask`
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-19
-- **Files:** `packaging/linux/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`
-- **Scope:**
-  - Packages for x86-64 and ARM64 with the program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
-  - The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on a system old enough for the supported versions of Debian, Ubuntu and Fedora. The PR names the oldest ones.
-  - The static portable archive stays for other distributions, still without sound, and the installation page says so. The normal archive goes.
-- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not available.
+- `cargo xtask release` with subcommands for what the jobs share: the name of an archive for a target and a version, the
+  list of files in it, `SHA256SUMS`, the licenses of one target and the SBOM archive. Each has tests.
+- `build/portable.sh` and `build/portable.ps1` build the portable archive of one named target with the help of these
+  subcommands. The release builds its archives with them, so their contents are described in one place.
+- Composite actions for the setup of Rust and the release tools (`cargo-about`, `cargo-cyclonedx`) and for the
+  attestation.
+- `release.yml` becomes thin and gets the `dry_run` input. The release has the same files as before, with three fixes
+  from P8-18: the SBOM files are in one archive `oxysol-<tag>-sboms.tar.gz`, the attestation covers every file of the
+  release, and `THIRD-PARTY-LICENSES.md` and the SBOM name only the crates of that target and the version of the release.
+- **Acceptance:** a dry run makes the same file names as the last release, apart from the SBOM archive; a diff of the
+  contents of each archive against the last release shows only the fixes above; the tests of `xtask release` pass.
 
-### P8-21 — macOS: installer
+#### Part b — Linux: `.deb` and `.rpm` packages with sound
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-02.
-- **Depends on:** P8-20
-- **Files:** `packaging/macos/**`, `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/site/src/**`, `README.md`
-- **Scope:** the form chosen in P8-18, for ARM64 only. Without a paid certificate the installation page says what macOS shows and how the player opens the file. The portable archive stays, the normal archive goes.
-- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the PR says plainly what was not tried by hand.
+- Packages for x86-64 and ARM64 made with nFPM (config in `packaging/linux/nfpm.yaml`) by a script in `build/`: the
+  program, a menu entry with `Terminal=true` and an icon, the licenses and the card font.
+- The packages have sound (updates T-18): a glibc build that depends on the system's ALSA library, built on
+  `ubuntu-22.04` and `ubuntu-22.04-arm` (glibc 2.35). The PR names the oldest Debian, Ubuntu and Fedora that install them.
+- The static portable archive stays for other distributions, still without sound, and the installation page says so. The
+  normal Linux archives go.
+- **Acceptance:** CI installs each package in a clean container of its distribution, runs `oxysol --version` and removes
+  it; the package names its dependencies correctly; without a sound device the game starts and shows that sound is not
+  available.
 
-### P8-24 — Build scripts: every portable build, also for systems without a release
+#### Part c — Windows: ARM64 and the installer
 
-- **Owner:** Medium
-- **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-21
-- **Files:** `build/**`, `.github/workflows/{release,main}.yml`, `docs/tech/workflow.md`, `docs/site/src/**`
-- **Scope:**
-  - `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
-    in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
-    linker, ALSA headers, musl tools). It names each missing part and the command that installs it.
-  - New scripts `build/portable.sh` and `build/portable.ps1` make the portable archive for a named target. Targets: the five
-    released ones, and three that are never released: macOS on x86-64, Windows on 32-bit x86 and FreeBSD on x86-64. Each
-    script builds what its system can build and says for the others which system is needed.
-  - `release.yml` makes its portable archives with the same scripts, so the contents are described in one place.
-  - `build/README.md` is written for someone who has never built a program: which script for which system, what the check
-    prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
-    not), and the usual errors with their solutions.
-- **Acceptance:** CI builds the five released targets with the scripts and starts each program with `--version`; macOS on
-  x86-64 and 32-bit Windows are built in CI at least once, and FreeBSD in a virtual machine if a free one is available. The
-  README says for each target what was really tested. A missing dependency gives a clear message and a non-zero exit code.
+- A new target `aarch64-pc-windows-msvc` built with sound like x86-64 on `windows-11-arm` (updates T-25).
+- An installer for each processor made with Inno Setup 7.1.1 by a script in `build/` from `packaging/windows/`. It
+  installs for the current user without administrator rights, and adds a Start menu entry that opens the game in a
+  terminal, an entry in "Installed apps", and the options PATH and card font, both on by default.
+- An update installs over the old version. Saved games, statistics and settings stay after an update and after removal,
+  and the text of the uninstaller says where they are.
+- The portable archive stays and never touches the system folders. The normal Windows archive goes.
+- **Acceptance:** CI installs silently on both processors, runs `oxysol --version` and removes the program, and the
+  game's data is still there; the owner tries the x86-64 installer on a real Windows before the stable release.
+
+#### Part d — macOS: the installer
+
+- An unsigned `.pkg` for ARM64 made with `pkgbuild` and `productbuild` by a script in `build/` from `packaging/macos/`; it
+  puts `oxysol` on the PATH. The installation page says what macOS shows for an unsigned file and how the player opens it.
+- The portable archive stays, the normal macOS archive goes.
+- **Acceptance:** CI installs it on a macOS runner, runs `oxysol --version` and removes it. Nobody here has a Mac, so the
+  PR says plainly what was not tried by hand.
+
+#### Part e — Build scripts for everyone, also for systems without a release
+
+- `build/install.sh` and `build/install.ps1` already check the dependencies. The check grows: the Rust version is the one
+  in `rust-toolchain.toml`, the chosen target is installed, and everything else that target needs is there (C compiler,
+  linker, ALSA headers, musl tools). It names each missing part and the command that installs it, and exits with a
+  non-zero code.
+- The portable scripts of part a also build three targets that are never released: macOS on x86-64, Windows on 32-bit x86
+  and FreeBSD on x86-64. Each builds what its system can build and says for the others which system is needed. They are
+  scripts only: no job in any workflow builds them.
+- `build/README.md` is written for someone who has never built a program: which script for which system, what the check
+  prints, how long it takes, where the result is, a table of all eight targets (released or not, sound or not, tested or
+  not), and the usual errors with their solutions.
+- **Acceptance:** the scripts of the five released systems are the ones the release workflow runs; the three other
+  targets have no CI job, and the README says for each target what was really tested, for these three "untested".
+
+#### Part f — Thin `pr.yml`, `main.yml` and `site.yml`
+
+- The other three workflows follow the layers of T-105 with the actions and scripts of the earlier parts; what they check
+  does not change.
+- **Acceptance:** the jobs of a PR, of `main` and of the site have the same names and the same required checks as before,
+  and pass on the PR of this part.
 
 ### P8-25 — Player site: a download page for people who have never used a terminal
 
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-03, decision T-61.
-- **Depends on:** P8-24
+- **Depends on:** P8-19
 - **Files:** `docs/site/**`, `.github/workflows/release.yml`, `README.md`, `docs/tech/workflow.md`
 - **Scope:**
   - The landing page has a download link. The download page shows first the file for the visitor's system, with all
@@ -1135,6 +1187,103 @@ from a clean board.
   Statistics and Achievements take their keys from the key table; the Portuguese face style gets its own centre pips or a
   line in its documentation saying why not (the owner decides).
 - **Acceptance:** a header test at 120 columns; the footers change with the key table.
+
+## The five translated languages, offered now (2026-12-19)
+
+### P9-64 — Czech, Swedish, Turkish, Indonesian and Romanian are offered now
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** P9-18 to P9-22
+- **Decision:** T-104
+- **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}.md`,
+  `crates/tui/src/screens/settings/tests/list_stays.rs`, `crates/tui/src/glyphs/**` (the WGL4 tests), tests
+- **Scope:** the five languages have every key since phase 8, but `complete = false` hides them. Bring each up to the
+  English texts of today, found with `git diff` of `locales/en-US` from the commit that its glossary names, in the words of
+  that glossary, move the glossary's commit to today, and set `complete = true`. Fix the two tests that the P9-29 card
+  names: the preview test derives its expectation from the widths instead of a list of locales, and the WGL4 tests accept
+  ș and ț for `ro-RO` (the classic Windows console then shows the font warning). One commit per language on one branch.
+- **Acceptance:** as P9-18 for each of the five; the five are offered in the main menu and in Settings, Language; P9-29
+  then adds only the texts that come later.
+
+## Winter holidays (2026-12-19)
+
+Owner request 2026-12-19, decision T-104: a holiday look and holiday music that a player chooses, none of them on by
+default. Two themes, Snowy Holidays (light) and Fireworks Eve (dark), a card back with snowmen, and a music genre "Winter
+holidays" of eight public-domain carols in arrangements of this project. There is no switch that turns them all on at
+once: each is an ordinary choice in Settings.
+
+### P9-65 — Music genre "Winter holidays", off by default
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** —
+- **Decision:** T-104
+- **Files:** `crates/mst/src/{rules/tags.rs,problems.rs}`, `crates/tui/src/audio/genres.rs`,
+  `crates/tui/src/screens/settings/{sound_rows,tab_fields}.rs`, `src/audio/{genre_pieces,sample}.rs`, `locales/*/audio.toml`,
+  `docs/tech/{mst,sound}.md`, `assets/audio/README.md`, tests
+- **Scope:** a fifth genre, tag `holiday`, id `holiday`, label key `audio.genre.holiday` ("Winter holidays" in English, in
+  every locale). Unlike the other four it is off by default and in a save that does not name it; turning it on works like
+  any genre, and "at least one genre stays on" still holds. The build check that every genre has an in-game piece keeps
+  holding, so this card lands together with the first holiday piece of P9-66 or after it.
+- **Acceptance:** a save without the field loads with the holiday genre off; the Sound tab shows and toggles the row; a
+  sheet tagged `holiday` passes `mst check`; the playlist never plays a holiday piece while the genre is off.
+
+### P9-66 — Eight carols for the holiday genre
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** P9-65 (the tag; both may share one branch)
+- **Decision:** T-104
+- **Files:** `assets/audio/music/holiday_{1..8}.{mst,mid}`, `assets/audio/manifest.toml`
+- **Scope:** an arrangement of this project for each public-domain carol, tags `in-game`, `holiday`:
+  1. "Wśród nocnej ciszy" (Polish, traditional)
+  2. "O Tannenbaum" (German folk tune)
+  3. "Stille Nacht" (Franz Xaver Gruber, 1818)
+  4. "Cantique de Noël" (Adolphe Adam, 1847)
+  5. "Jingle Bells" (James Lord Pierpont, 1857)
+  6. "Up on the Housetop" (Benjamin Hanby, 1864)
+  7. "Tu scendi dalle stelle" (Alfonso Maria de' Liguori, 1754)
+  8. "Los peces en el río" (Spanish, traditional)
+
+  The title is the carol's own; the `description` names the carol, its origin and the mood of the arrangement. Only the
+  melody is taken, from the old public-domain tune; the harmony, bass, drums and form are written here, never copied from
+  a modern arrangement, and no lyrics appear. The form follows the carol instead of the fixed form of "Every piece":
+  intro, the tune, a variation, the tune, outro; 60-120 s; at least 4 instruments at once outside the intro and outro.
+  The other rules of "Every piece" (`phase-7.md`) hold.
+- **Acceptance:** `mst check` and the piece tests pass; each sheet is reviewed before it is built; WAV files in both styles
+  for the owner; the PR states the size change and lists the origin of every melody.
+
+### P9-67 — Holiday themes: Snowy Holidays and Fireworks Eve
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** O-189
+- **Decision:** T-104
+- **Files:** `assets/themes/{snowy_holidays,fireworks_eve}.toml` (new), `crates/tui/src/theme/**` (the list of the themes,
+  if it needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/ui-inventory.md` (the list of the
+  themes)
+- **Scope:** two original themes of this project. **Snowy Holidays**, light: a snowy, cool white-blue table, cards
+  readable on it, holly red and pine green as accents, warm gold for focus. **Fireworks Eve**, dark: a midnight-blue
+  table, gold, crimson and emerald sparks as accents. Each maps every token, including the card faces, the aura, the
+  16-color fallback and the four-colour deck, like P9-07. Colour is never the only carrier of information.
+- **Acceptance:** both themes selectable and remembered; the contrast tests of all three depths pass, with every
+  colour-vision mode and low vision, and any 16-color pair that cannot pass is in the exception list of O-189 with its
+  reason; pictures of the board in both themes in the PR; the names in every offered locale.
+
+### P9-68 — Card back: snowmen
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-19.
+- **Depends on:** —
+- **Decision:** T-104
+- **Files:** `assets/cards/backs/snowman/**` (new: `style.toml`, `glyphs/*.svg`), `assets/cards/codepoints.toml`, the
+  generated card font and its build inputs, `locales/*/settings.toml` (the style name), tests
+- **Scope:** a third card back, like `ornament` (M-24): in Font mode a tile of small snowmen with falling snow and a
+  centre mosaic of one larger snowman; in Unicode and ASCII modes a snowfall pattern made of characters the glyph tests
+  allow. It uses the back tokens of the theme, so it fits every theme, not only the holiday ones. Not the default back.
+- **Acceptance:** the back is selectable and remembered in all three glyph modes; the glyph and font tests pass; pictures
+  of a board with the new back in Font and Unicode mode in the PR; the name in every offered locale.
 
 ## Polish, review and release
 

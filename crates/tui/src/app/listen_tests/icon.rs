@@ -119,11 +119,11 @@ fn a_click_on_the_icon_changes_no_value_including_on_a_slider_row() {
 }
 
 #[test]
-fn only_the_eight_button_rows_have_an_icon_and_an_off_row_keeps_its_icon() {
+fn only_the_nine_button_rows_have_an_icon_and_an_off_row_keeps_its_icon() {
     let mut settings = music_on();
     settings.audio.genres.jazz = false;
     let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
-    assert_eq!(h.text().matches("[♪]").count(), 8);
+    assert_eq!(h.text().matches("[♪]").count(), 9);
     assert!(line_of(&mut h, Field::Sound(SoundField::Genre(MusicGenre::Jazz))).contains("[♪]"));
     for field in [
         Field::Sound(SoundField::MASTER),
