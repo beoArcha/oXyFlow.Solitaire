@@ -1,6 +1,6 @@
-//! The quit question Ctrl+C opens (P8-52): a layer above every screen and window that builds the
+//! The quit question Ctrl+C opens: a layer above every screen and window that builds the
 //! confirm dialog only while it is open, so the state below it is never touched. Under the size
-//! notice it is drawn as lines inside the notice instead of a dialog (P7-74).
+//! notice it is drawn as lines inside the notice instead of a dialog.
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent};
 
@@ -90,8 +90,8 @@ impl App {
         self.answer_quit(outcome)
     }
 
-    /// Presses button `index` (0 Yes, 1 No) through the confirm dialog's own Enter path, so a
-    /// click and the `n` key answer with the same effects as the dialog.
+    /// Presses button `index` ([`YES`] or [`NO`]) through the confirm dialog's own Enter path, so
+    /// a click and the `n` key answer with the same effects as the dialog.
     fn press_quit_button(&mut self, index: usize) -> Effect {
         let mut modal = self.quit_question(index);
         let outcome = overlay::handle_for_size(

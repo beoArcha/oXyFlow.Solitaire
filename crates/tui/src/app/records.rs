@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use oxysol_core::Variant;
 
+use super::persist::{millis, move_count};
 use super::{App, Modal};
 use crate::screens::SavedSummary;
 use crate::storage::{GameId, GameRecord, Outcome};
@@ -49,7 +50,8 @@ impl App {
         })
     }
 
-    /// Fills the personal bests into a win dialog, read from the history. Other dialogs pass through.
+    /// Fills the personal bests into a win dialog, read from the history. Other dialogs pass
+    /// through.
     pub(super) fn with_personal_best(&self, modal: Modal) -> Modal {
         let Modal::Win(mut dialog) = modal else {
             return modal;
@@ -70,9 +72,8 @@ impl App {
             id,
             variant: session.variant(),
             undo_allowed: self.screens.board.undo_allowed(),
-            elapsed_ms: u64::try_from(self.screens.board.elapsed(self.now).as_millis())
-                .unwrap_or(u64::MAX),
-            moves: u32::try_from(session.moves_made()).unwrap_or(u32::MAX),
+            elapsed_ms: millis(self.screens.board.elapsed(self.now)),
+            moves: move_count(session.moves_made()),
         };
         let history = self.storage.borrow().history();
         match history {

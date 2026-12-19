@@ -6,7 +6,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
-use super::priority::PriorityOutcome;
+use super::priority::{PriorityOutcome, VALUE_REFUSED_KEY};
 use crate::settings::TerminalKind;
 
 /// What a font key asks of the console.
@@ -21,7 +21,7 @@ pub enum FontStep {
 }
 
 /// Whether the console shows the oXySol card font (the option "Use the oXySol font in this
-/// console", P5-02).
+/// console").
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CardFontState {
     /// The option is off, or the console font is as the game found it.
@@ -42,7 +42,7 @@ impl CardFontState {
     pub const fn note_key(self) -> Option<&'static str> {
         match self {
             Self::NotRegistered => Some("settings.value.not_installed"),
-            Self::Refused => Some("settings.value.refused"),
+            Self::Refused => Some(VALUE_REFUSED_KEY),
             Self::Off | Self::Active | Self::Unavailable => None,
         }
     }

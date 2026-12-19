@@ -13,10 +13,10 @@ use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
 use crate::storage::GameId;
 use crate::widgets::overlay::TextDialog;
 
-/// How long a search runs before its progress dialog appears at all (P8-55).
+/// How long a search runs before its progress dialog appears at all.
 const SEARCH_DIALOG_DELAY: Duration = Duration::from_millis(500);
 
-/// How long the search dialog stays once it appeared, so a deal found at once can be read (P8-55).
+/// How long the search dialog stays once it appeared, so a deal found at once can be read.
 const SEARCH_DIALOG_MIN_SHOW: Duration = Duration::from_millis(1000);
 
 /// A deal being checked in the background.
@@ -65,7 +65,7 @@ impl App {
     }
 
     /// Starts a search and queues the first batch of seeds. Its dialog appears only when the search
-    /// takes long enough, so a deal found at once never flashes it (P8-55).
+    /// takes long enough, so a deal found at once never flashes it.
     pub(super) fn begin_search(
         &mut self,
         variant: Variant,
@@ -201,8 +201,8 @@ impl App {
         self.search = None;
     }
 
-    /// Collects what the solver has answered; called on every input, so the 200 ms tick of the
-    /// event loop also advances a search.
+    /// Collects what the solver has answered; called on every input, so
+    /// [`crate::terminal::INTERFACE_TICK`] also advances a search.
     pub(super) fn poll_solver(&mut self) {
         for answer in self.solver.poll() {
             self.on_answer(answer);

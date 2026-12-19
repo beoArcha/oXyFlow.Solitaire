@@ -17,8 +17,10 @@ use crate::app::{App, Deps};
 use crate::clock::{Clock, SystemClock};
 use crate::input::Input;
 
-/// How long the loop waits for input before it sends a tick (and redraws the clock).
-const TICK: Duration = Duration::from_millis(200);
+/// Interval between ticks of the interface loop. Each tick advances notices, audio playback,
+/// the win dialog animation, auto-finish, solver polling, search dialog delays, and sample
+/// cleanup, then redraws the frame so the board clock and solver work sign advance.
+pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
 
 /// An operational failure of the terminal: raw mode refused, output failed.
 #[derive(Debug, Error)]
@@ -123,7 +125,7 @@ pub fn run(deps: Deps) -> Result<(), TuiError> {
         &mut app,
         &SystemClock,
         |app| terminal.draw(|frame| app.draw(frame)).map(|_| ()),
-        || read_input(TICK),
+        || read_input(INTERFACE_TICK),
     )?;
     Ok(())
 }

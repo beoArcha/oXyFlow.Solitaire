@@ -154,9 +154,9 @@ impl App {
         self.finish_modal(outcome)
     }
 
-    /// Routes a mouse event while a help window is open. `Some(effect)` when the window takes it:
-    /// a centred window takes every event, a docked one the events over it. `None` lets the event
-    /// through to the board, which stays under a docked window without the focus.
+    /// Routes a mouse event while a modal is open. `Some(effect)` when the modal takes it: a
+    /// centred modal takes every event, a docked help window takes the events over it. `None` lets
+    /// the event through to the board, which stays under a docked window without the focus.
     pub(super) fn dock_mouse(&mut self, event: &MouseEvent) -> Option<Effect> {
         self.modal.as_ref()?;
         if left_press(event).is_some_and(|cell| self.dock_button_hit(cell)) {

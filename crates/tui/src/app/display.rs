@@ -50,9 +50,9 @@ pub struct DisplayFacts {
 pub struct DisplayDeps {
     pub display: Box<dyn ConsoleDisplay>,
     pub facts: DisplayFacts,
-    /// The console font behind Ctrl+Plus, Ctrl+Minus and Ctrl+0 (P3-16).
+    /// The console font behind Ctrl+Plus, Ctrl+Minus and Ctrl+0.
     pub font: Box<dyn ConsoleFont>,
-    /// The process priority control and the `--priority` flag (P4-13).
+    /// The process priority control and the `--priority` flag.
     pub priority: PriorityDeps,
 }
 

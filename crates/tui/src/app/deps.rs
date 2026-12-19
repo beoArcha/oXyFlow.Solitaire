@@ -19,7 +19,7 @@ pub struct Deps {
     pub caps: TerminalCaps,
     /// Fresh seed for "New game"; a typed seed bypasses it.
     pub seeds: Box<dyn FnMut() -> u64>,
-    /// Entertainment RNG seed for win celebrations, separate from deal seeds (T-54).
+    /// Entertainment RNG seed for win celebrations, separate from deal seeds.
     pub celebration_seed: u64,
     /// A seed from the command line: the main menu opens on the games dealt from it.
     pub start_seed: Option<u64>,
@@ -27,11 +27,12 @@ pub struct Deps {
     pub sound_styles: Vec<StyleInfo>,
     /// Optional user theme (`theme.toml` in the data directory), loaded once at startup.
     pub user_theme: UserTheme,
-    /// Checks deals off the UI thread: the search for a winnable deal and the check of a typed seed.
+    /// Checks deals off the UI thread: the search for a winnable deal and the check of a typed
+    /// seed.
     pub solver: Box<dyn Solver>,
     /// The console switch for full screen and the facts the decision needs.
     pub display: DisplayDeps,
-    /// The effective version (T-21, R-23) the main menu shows; the binary computes it at build time.
+    /// The effective version the main menu shows; the binary computes it at build time.
     pub version: &'static str,
     /// The time zone of the statistics history; the binary reads the system offset at startup.
     pub zone: Zone,
