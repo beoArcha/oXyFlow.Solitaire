@@ -19,6 +19,7 @@ mod lint;
 mod locale_diff;
 mod mst;
 mod preflight;
+mod release;
 mod report;
 #[cfg(feature = "art")]
 mod scenarios;
@@ -43,7 +44,7 @@ use check::Mode;
 use error::XtaskError;
 use version::Output;
 
-const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...])";
+const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | release <name --target <t> --version <v> [--portable] [--stem] | files --target <t> | portable-marker --target <t> --out <p> | sums --dir <d> [--out <p>] | licenses --target <t> [--no-default-features] [--out <p>] | sbom --target <t> --version <v> [--no-default-features] [--out-dir <d>] | sbom-bundle --tag <tag> --in <d> [--out <p>] [--remove-sources]> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...])";
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -86,6 +87,10 @@ fn dispatch(args: &[String]) -> Result<(), XtaskError> {
             &check::workspace_root()?,
             &preflight::parse_options(flags).ok_or_else(usage)?,
         ),
+        "release" => Ok(release::run(
+            &check::workspace_root()?,
+            release::parse_command(flags).ok_or_else(usage)?,
+        )?),
         "version" => version::run(parse_version_flags(flags)?),
         _ => Err(usage()),
     }

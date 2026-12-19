@@ -1,0 +1,73 @@
+name: Resolve release tag
+description: Compute the release tag and decide whether publishing is skipped or promoted.
+
+inputs:
+  repo:
+    description: GitHub repository (owner/name)
+    required: true
+  token:
+    description: GitHub token for reading existing releases
+    required: true
+  stable:
+    description: Whether this run requests a stable release
+    required: false
+    default: "false"
+  dry-run:
+    description: Skip remote tag and release checks during a dry run
+    required: false
+    default: "false"
+
+outputs:
+  tag:
+    description: Computed release tag (v<version>)
+    value: ${{ steps.compute.outputs.tag }}
+  stable:
+    description: Normalized stable flag
+    value: ${{ steps.compute.outputs.stable }}
+  skip:
+    description: True when this commit already has a release
+    value: ${{ steps.compute.outputs.skip }}
+  promote:
+    description: True when an existing pre-release should be promoted
+    value: ${{ steps.compute.outputs.promote }}
+
+runs:
+  using: composite
+  steps:
+    - name: Compute tag and check existing releases
+      id: compute
+      shell: bash
+      env:
+        REPO: ${{ inputs.repo }}
+        GH_TOKEN: ${{ inputs.token }}
+        STABLE: ${{ inputs.stable }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        set -eu
+        TAG=$(cargo xtask version --tag)
+        echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+        echo "stable=$STABLE" >> "$GITHUB_OUTPUT"
+        skip=false
+        promote=false
+        if [ "$DRY_RUN" != "true" ]; then
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            git fetch --no-tags --force origin "refs/tags/$TAG:refs/tags/$TAG"
+            TAG_COMMIT=$(git rev-parse "refs/tags/$TAG^{commit}")
+            if [ "$TAG_COMMIT" != "$GITHUB_SHA" ]; then
+              echo "::error::tag $TAG already exists at $TAG_COMMIT, not at $GITHUB_SHA"
+              exit 1
+            fi
+            if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+              PRERELEASE=$(gh release view "$TAG" --repo "$REPO" --json isPrerelease --jq .isPrerelease)
+              if [ "$STABLE" = "true" ] && [ "$PRERELEASE" = "true" ]; then
+                echo "::notice::release $TAG is a pre-release of this commit; making it a full release"
+                promote=true
+              else
+                echo "::notice::release $TAG already exists for this commit; nothing to publish"
+              fi
+              skip=true
+            fi
+          fi
+        fi
+        echo "skip=$skip" >> "$GITHUB_OUTPUT"
+        echo "promote=$promote" >> "$GITHUB_OUTPUT"

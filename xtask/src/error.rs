@@ -12,6 +12,7 @@ use crate::icon::IconError;
 use crate::locale_diff::LocaleDiffError;
 use crate::mst::MstError;
 use crate::preflight::PreflightError;
+use crate::release::ReleaseError;
 #[cfg(feature = "art")]
 use crate::scenarios::ScenariosError;
 #[cfg(feature = "art")]
@@ -96,6 +97,8 @@ pub enum XtaskError {
     Worktrees(#[from] WorktreesError),
     #[error(transparent)]
     Preflight(#[from] PreflightError),
+    #[error(transparent)]
+    Release(#[from] ReleaseError),
     #[error(transparent)]
     #[cfg(feature = "art")]
     Scenarios(#[from] ScenariosError),
