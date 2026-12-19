@@ -41,6 +41,14 @@ file = "music/electro_2.mid"
 sha512 = "5d561a2884bc5367fa3cc82440d04ab97fb78386175557140320223c4a9c9fcd0c73d15b208bcb368406a0368b84670d5724af493cf83352bbb41ab596559202"
 
 [[sound]]
+id = "holiday_1"
+kind = "music"
+title = "Wśród nocnej ciszy"
+tags = ["in-game", "holiday"]
+file = "music/holiday_1.mid"
+sha512 = "2937be3278cfb68fad6888887fc10eb148aef249d4cb5bc37521bf89286740d19a51732236f6c3b19b8c700eacfe9e902ae063a0f3bcd34482fe31fb44e21ac0"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
