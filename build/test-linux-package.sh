@@ -281,10 +281,12 @@ try:
         if EXPECTED in screen.text().lower():
             found = True
             break
-    os.write(master_fd, b"\x1b")
-    read_for(master_fd, 0.3, screen)
     os.write(master_fd, b"q")
-    read_for(master_fd, 1.0, screen)
+    read_for(master_fd, 0.4, screen)
+    os.write(master_fd, b"\x1b[D")
+    read_for(master_fd, 0.2, screen)
+    os.write(master_fd, b"\r")
+    read_for(master_fd, 1.5, screen)
     try:
         waited, status = os.waitpid(pid, os.WNOHANG)
         if waited == 0:
