@@ -4,7 +4,7 @@ use super::change::{cycle, cycle_str};
 use super::options::{NESTED_INDENT_COLUMNS, Step};
 use crate::audio::{AudioChannel, ChannelSettings, MusicGenre, MusicPlace, SoundSample, StyleInfo};
 use crate::i18n::t;
-use crate::settings::{CelebrationChoice, Settings};
+use crate::settings::{CelebrationChoice, Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
 
@@ -272,10 +272,5 @@ fn timbre_name(id: &str, sound_styles: &[StyleInfo]) -> String {
 }
 
 pub(super) fn switch_text(on: bool) -> String {
-    t(if on {
-        "settings.value.on"
-    } else {
-        "settings.value.off"
-    })
-    .into_owned()
+    t(if on { VALUE_ON_KEY } else { VALUE_OFF_KEY }).into_owned()
 }

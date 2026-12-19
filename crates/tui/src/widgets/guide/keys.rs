@@ -15,7 +15,7 @@ use crate::screens::board::moves_panel::{
     BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, stock_label_key,
 };
 use crate::screens::{ViewCtx, variant_ui};
-use crate::settings::WasteKey;
+use crate::settings::{QUICK_GUIDE_KEY, WasteKey};
 use crate::theme::Token;
 use crate::widgets::text::{clip, wrap};
 
@@ -23,7 +23,6 @@ use crate::widgets::text::{clip, wrap};
 const KEY_GAP: usize = 2;
 /// Columns of the usable mark and the space after it.
 const MARKER_WIDTH: usize = 2;
-const QUICK_MOVE_KEY: &str = "board.guide.quick";
 const MOUSE_CLICK: &str = "board.guide.mouse.click";
 const MOUSE_DOUBLE: &str = "board.guide.mouse.double_click";
 const MOUSE_STOCK: &str = "board.guide.mouse.stock";
@@ -49,13 +48,13 @@ fn push_quick_rows(rows: &mut Vec<Entry>, waste_moves: bool, waste_key: WasteKey
     let display = waste_key.display();
     match (waste_moves, waste_key) {
         (false, WasteKey::Off | WasteKey::SemiAutomatic | WasteKey::Automatic) => {
-            rows.push(entry(QUICK_MOVE, QUICK_MOVE_KEY));
+            rows.push(entry(QUICK_MOVE, QUICK_GUIDE_KEY));
         }
         (true, WasteKey::Off) => {
             rows.push(entry(QUICK_MOVE, display.guide_key));
         }
         (true, WasteKey::SemiAutomatic) => {
-            rows.push(entry(QUICK_MOVE, QUICK_MOVE_KEY));
+            rows.push(entry(QUICK_MOVE, QUICK_GUIDE_KEY));
             rows.push(entry(WASTE_QUICK, display.guide_key));
         }
         (true, WasteKey::Automatic) => {

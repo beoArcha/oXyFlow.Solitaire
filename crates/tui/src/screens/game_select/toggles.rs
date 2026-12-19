@@ -15,7 +15,7 @@ use crate::input::primary_key;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
-use crate::settings::Settings;
+use crate::settings::{Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::solver_covers;
 use crate::theme::Token;
 use crate::widgets::menu_list::Highlight;
@@ -69,8 +69,8 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
         "{} {label} ",
         marker(ctx, switch.highlight != Highlight::Off)
     );
-    let on_word = t("settings.value.on").into_owned();
-    let off_word = t("settings.value.off").into_owned();
+    let on_word = t(VALUE_ON_KEY).into_owned();
+    let off_word = t(VALUE_OFF_KEY).into_owned();
     let on_text = if switch.on {
         format!("[{on_word}]")
     } else {

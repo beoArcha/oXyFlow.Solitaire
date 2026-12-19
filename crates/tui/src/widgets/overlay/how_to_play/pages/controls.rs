@@ -2,6 +2,7 @@
 
 use super::Control;
 use crate::action::{Action, BoardCommand, Nav};
+use crate::settings::{QUICK_RULES_KEY, WASTE_QUICK_RULES_KEY};
 
 pub(super) const NAVIGATE: Control = Control {
     actions: &[
@@ -45,11 +46,11 @@ pub(super) const RUN: Control = Control {
 };
 pub(super) const QUICK_MOVE: Control = Control {
     actions: &[Action::Board(BoardCommand::QuickMove)],
-    text: "rules.control.quick_move",
+    text: QUICK_RULES_KEY,
 };
 pub(super) const WASTE_QUICK_MOVE: Control = Control {
     actions: &[Action::Board(BoardCommand::WasteQuickMove)],
-    text: "rules.control.waste_quick_move",
+    text: WASTE_QUICK_RULES_KEY,
 };
 pub(super) const UNDO: Control = Control {
     actions: &[Action::Board(BoardCommand::Undo)],

@@ -1,7 +1,7 @@
 //! The flag of each locale as block-art data: a grid of 4 × 4 pixels, drawn two pixels per cell
 //! with half blocks (4 × 2 cells), and the language code shown beside it. The colors are the
-//! colors of the flags themselves, not theme tokens (decision T-34). A new locale adds its flag
-//! here and names it in the locale list (`i18n/locale.rs`).
+//! colors of the flags themselves, not theme tokens. A new locale adds its flag here and names it
+//! in the locale list (`i18n/locale.rs`).
 
 use super::Locale;
 

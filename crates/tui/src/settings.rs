@@ -38,6 +38,10 @@ pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
 pub use modes::{AuraMode, ColorMode, GameGroup, GlyphMode};
 pub use priority::ProcessPriority;
 pub use table::{TableColour, TableFeel};
+pub(crate) use waste_key::{
+    QUICK_ACTION_KEY, QUICK_FOUNDATION_ACTION_KEY, QUICK_GUIDE_KEY, QUICK_MOVES_KEY,
+    QUICK_RULES_KEY, WASTE_QUICK_RULES_KEY,
+};
 pub use waste_key::{WasteKey, WasteKeyDisplay};
 pub use window_size::WindowSize;
 
@@ -51,6 +55,12 @@ use file::SettingsFile;
 
 /// The sound style used when none is saved or the saved one no longer exists.
 pub const DEFAULT_SOUND_STYLE: &str = "default";
+/// Localization key for the "On" label shared by switches across settings, game selection and
+/// sound rows.
+pub(crate) const VALUE_ON_KEY: &str = "settings.value.on";
+/// Localization key for the "Off" label shared by switches across settings, game selection and
+/// sound rows.
+pub(crate) const VALUE_OFF_KEY: &str = "settings.value.off";
 
 /// Everything the player can change in the settings screen. Styles are folder ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -83,11 +93,12 @@ pub struct Settings {
     pub reduced_motion: bool,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
     pub guide_panel: bool,
-    /// Whether the board shows the possible moves panel beside it (a window below 130 columns). An
-    /// older saved value without the field loads as `true`.
+    /// Whether the board shows the possible moves panel beside it when the terminal is wide enough
+    /// (below that width it opens as a window). An older saved value without the field loads as
+    /// `true`.
     pub moves_panel: bool,
-    /// Where the help window sits: centred, or docked to the right or left side (P3-28). An older
-    /// saved value without the field loads as centred.
+    /// Where the help window sits: centred, or docked to the right or left side. An older saved
+    /// value without the field loads as centred.
     pub help_dock: DockSide,
     /// The undo mode offered in the game selection and used for the next game: `true` allows undo
     /// and redo. An older saved value without the field loads as `true`.
@@ -171,8 +182,8 @@ pub struct Settings {
     /// value without the field loads as `None`.
     pub low_vision_saved: Option<LowVisionBackup>,
     pub favourites: Vec<oxysol_core::Variant>,
-    /// The rule options of the next game (P6-06); each game reads only its own fields. An older
-    /// saved value without the field loads as the default rules.
+    /// The rule options of the next game; each game reads only its own fields. An older saved
+    /// value without the field loads as the default rules.
     pub game_options: oxysol_core::GameOptions,
     /// Which game-menu groups are folded. An older saved value without the field loads as empty
     /// (every family open).

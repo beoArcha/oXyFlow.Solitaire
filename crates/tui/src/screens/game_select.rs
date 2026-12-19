@@ -17,6 +17,8 @@ use crate::action::Action;
 use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
+#[cfg(test)]
+use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::{slow_to_prove, solver_covers};
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
@@ -144,8 +146,8 @@ pub(crate) struct DevGameSelect {
 
 #[cfg(test)]
 pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) -> String {
-    let on_word = t("settings.value.on").into_owned();
-    let off_word = t("settings.value.off").into_owned();
+    let on_word = t(VALUE_ON_KEY).into_owned();
+    let off_word = t(VALUE_OFF_KEY).into_owned();
     let (on_shown, off_shown) = if chosen_on {
         (format!("[{on_word}]"), format!(" {off_word} "))
     } else {

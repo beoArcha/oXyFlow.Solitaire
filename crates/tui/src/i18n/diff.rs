@@ -1,5 +1,5 @@
-//! Comparison of a locale with `en-US` (decision T-38): which keys it lacks, which it adds and where
-//! its `{placeholders}` differ. Plural groups are compared by the forms of the locale's rule. A
+//! Comparison of a locale with `en-US`: which keys it lacks, which it adds and where its
+//! `{placeholders}` differ. Plural groups are compared by the forms of the locale's rule. A
 //! complete locale must have an empty [`Diff`]; an incomplete one may only miss keys.
 
 use std::collections::BTreeSet;
@@ -62,7 +62,7 @@ fn plural_bases(source: &Catalog) -> BTreeSet<&str> {
     source
         .keys()
         .filter_map(|key| key.strip_suffix("_other"))
-        .filter(|base| source.contains_key(&format!("{base}_one")))
+        .filter(|base| source.contains_key(&format!("{base}_{}", PluralCategory::One.suffix())))
         .collect()
 }
 
@@ -109,7 +109,7 @@ fn plural_keys(
 ) {
     for base in bases {
         let reference = source
-            .get(&format!("{base}_other"))
+            .get(&format!("{base}_{}", PluralCategory::Other.suffix()))
             .map_or("", String::as_str);
         for form in PluralCategory::ALL {
             let key = format!("{base}_{}", form.suffix());
