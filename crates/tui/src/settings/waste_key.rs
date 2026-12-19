@@ -1,7 +1,24 @@
 //! What `e` (waste quick move) does on the board: off, semi-automatic (play onto the focused
-//! pile), or automatic (best target, today's default).
+//! pile), or automatic (best target, the default).
 
 use serde::{Deserialize, Serialize};
+
+use crate::action::BoardCommand;
+
+/// Action-line label for the plain quick move (`a`).
+pub(crate) const QUICK_ACTION_KEY: &str = "board.action.quick";
+/// Action-line label for the plain quick move when its destination is a foundation.
+pub(crate) const QUICK_FOUNDATION_ACTION_KEY: &str = "board.action.quick_foundation";
+/// Guide-panel label for the plain quick move.
+pub(crate) const QUICK_GUIDE_KEY: &str = "board.guide.quick";
+/// Possible-moves panel label for the plain quick move.
+pub(crate) const QUICK_MOVES_KEY: &str = "board.moves.label.quick";
+/// Rules-page control label for the plain quick move.
+pub(crate) const QUICK_RULES_KEY: &str = "rules.control.quick_move";
+/// Rules-page control label for the automatic waste quick move.
+pub(crate) const WASTE_QUICK_RULES_KEY: &str = "rules.control.waste_quick_move";
+const WASTE_TO_HERE_ACTION_KEY: &str = "board.action.waste_to_here";
+const WASTE_TO_HERE_MOVES_KEY: &str = "board.moves.label.waste_to_here";
 
 /// Behavior of the waste key (`e`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -62,20 +79,20 @@ impl WasteKey {
     pub const fn display(self) -> WasteKeyDisplay {
         match self {
             WasteKey::Off => WasteKeyDisplay {
-                do_key: "board.action.quick",
-                do_foundation_key: "board.action.quick_foundation",
-                guide_key: "board.guide.quick",
-                moves_key: "board.moves.label.quick",
-                moves_foundation_key: "board.moves.label.quick",
-                help_key: "help.action.quick_move",
-                rules_key: "rules.control.quick_move",
+                do_key: QUICK_ACTION_KEY,
+                do_foundation_key: QUICK_FOUNDATION_ACTION_KEY,
+                guide_key: QUICK_GUIDE_KEY,
+                moves_key: QUICK_MOVES_KEY,
+                moves_foundation_key: QUICK_MOVES_KEY,
+                help_key: BoardCommand::QuickMove.label_key(),
+                rules_key: QUICK_RULES_KEY,
             },
             WasteKey::SemiAutomatic => WasteKeyDisplay {
-                do_key: "board.action.waste_to_here",
-                do_foundation_key: "board.action.waste_to_here",
+                do_key: WASTE_TO_HERE_ACTION_KEY,
+                do_foundation_key: WASTE_TO_HERE_ACTION_KEY,
                 guide_key: "board.guide.waste_to_here",
-                moves_key: "board.moves.label.waste_to_here",
-                moves_foundation_key: "board.moves.label.waste_to_here",
+                moves_key: WASTE_TO_HERE_MOVES_KEY,
+                moves_foundation_key: WASTE_TO_HERE_MOVES_KEY,
                 help_key: "help.action.waste_to_here",
                 rules_key: "rules.control.waste_to_here",
             },
@@ -85,8 +102,8 @@ impl WasteKey {
                 guide_key: "board.guide.quick_waste",
                 moves_key: "board.moves.label.waste_quick",
                 moves_foundation_key: "board.moves.label.waste_foundation",
-                help_key: "help.action.waste_quick_move",
-                rules_key: "rules.control.waste_quick_move",
+                help_key: BoardCommand::WasteQuickMove.label_key(),
+                rules_key: WASTE_QUICK_RULES_KEY,
             },
         }
     }

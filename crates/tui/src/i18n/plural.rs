@@ -39,7 +39,8 @@ pub enum PluralRule {
     EastSlavic,
     /// Czech: `one` for 1, `few` for 2 to 4, else `other`.
     Czech,
-    /// Romanian: `one` for 1, `few` for 0 and for 2 to 19 in every hundred, else `other`.
+    /// Romanian: `one` for 1, `few` for 0 and for 1 to 19 in every hundred (except 1 itself),
+    /// else `other`.
     Romanian,
     /// Indonesian, Chinese and Japanese: only `other`.
     OtherOnly,

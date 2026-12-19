@@ -2,10 +2,14 @@
 //! options change the same values: a change works at once and is saved for all games.
 
 use super::{
-    AuraMode, AuraStyle, HintMode, Settings, WasteKey, clamp_stock_memory, step_stock_memory,
+    AuraMode, AuraStyle, HintMode, Settings, VALUE_OFF_KEY, VALUE_ON_KEY, WasteKey,
+    clamp_stock_memory, step_stock_memory,
 };
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
+
+/// Columns an aid row is indented when it sits beneath its controlling switch in Settings.
+const CHILD_INDENT: usize = 2;
 
 /// What can block an [`Aid`] row in Settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,7 +111,7 @@ impl Aid {
     /// Columns this aid's label is indented in Settings under its controlling switch.
     pub(crate) const fn indent(self) -> usize {
         match self {
-            Aid::Aura | Aid::StockMemory => 2,
+            Aid::Aura | Aid::StockMemory => CHILD_INDENT,
             Aid::TargetMarks
             | Aid::GuidePanel
             | Aid::MovesPanel
@@ -194,9 +198,9 @@ impl Aid {
             | Aid::QuickMove
             | Aid::NoMovesDialog => {
                 if self.is_on(aids) {
-                    "settings.value.on"
+                    VALUE_ON_KEY
                 } else {
-                    "settings.value.off"
+                    VALUE_OFF_KEY
                 }
             }
         };
