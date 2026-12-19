@@ -50,9 +50,7 @@ jobs:
         with:
           save-if: false
       - name: Check the pull request
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: cargo xtask check --pr "origin/$BASE_REF"
+        run: cargo xtask check --pr origin/${{ github.base_ref }}
 
   deny:
     runs-on: ubuntu-latest
