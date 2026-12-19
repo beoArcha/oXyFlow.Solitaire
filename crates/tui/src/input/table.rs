@@ -40,9 +40,10 @@ impl KeySpec {
     /// Plain-text name of the key for help and footer, for example `Enter`, `Shift+R` or
     /// `Ctrl+Z`. The names of the keys are localized through `help.key.*`.
     pub fn display(&self) -> String {
+        const SHIFT_KEY: &str = "help.key.shift";
         let name = match self.code {
             KeyCode::Char(' ') => t("help.key.space").into_owned(),
-            KeyCode::Char(c) if c.is_uppercase() => format!("{}+{c}", t("help.key.shift")),
+            KeyCode::Char(c) if c.is_uppercase() => format!("{}+{c}", t(SHIFT_KEY)),
             KeyCode::Char(c) => c.to_string(),
             KeyCode::Enter => t("help.key.enter").into_owned(),
             KeyCode::Esc => t("help.key.esc").into_owned(),
@@ -51,7 +52,7 @@ impl KeySpec {
             KeyCode::Left => t("help.key.left").into_owned(),
             KeyCode::Right => t("help.key.right").into_owned(),
             KeyCode::Tab => t("help.key.tab").into_owned(),
-            KeyCode::BackTab => format!("{}+{}", t("help.key.shift"), t("help.key.tab")),
+            KeyCode::BackTab => format!("{}+{}", t(SHIFT_KEY), t("help.key.tab")),
             KeyCode::PageUp => t("help.key.page_up").into_owned(),
             KeyCode::PageDown => t("help.key.page_down").into_owned(),
             KeyCode::Home => t("help.key.home").into_owned(),

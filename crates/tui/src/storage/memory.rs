@@ -12,6 +12,10 @@ use super::{
 use crate::settings::Settings;
 use crate::solver::Proof;
 
+/// Unix milliseconds in one minute; the double has no clock, so a new row's start time is
+/// its id times this.
+const MILLIS_PER_MINUTE: i64 = 60_000;
+
 /// One recorded deal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryRow {
@@ -19,7 +23,7 @@ pub struct HistoryRow {
     pub variant: Variant,
     pub seed: u64,
     pub options: GameOptions,
-    /// Unix milliseconds; the double has no clock, so a new row gets `id * 60_000`.
+    /// Unix milliseconds.
     pub started_at_ms: i64,
     pub undo_allowed: bool,
     pub finished: Option<(Outcome, u64)>,
@@ -37,7 +41,7 @@ impl HistoryRow {
             variant,
             seed,
             options: GameOptions::DEFAULT,
-            started_at_ms: id * 60_000,
+            started_at_ms: id * MILLIS_PER_MINUTE,
             undo_allowed: true,
             finished: None,
             moves: None,
@@ -60,7 +64,7 @@ impl HistoryRow {
             variant,
             seed,
             options: GameOptions::DEFAULT,
-            started_at_ms: id * 60_000,
+            started_at_ms: id * MILLIS_PER_MINUTE,
             undo_allowed: true,
             finished: Some((outcome, elapsed_ms)),
             moves: None,
@@ -116,6 +120,15 @@ impl MemoryStorage {
         }
         Ok(())
     }
+
+    fn row_mut(&mut self, id: GameId) -> Result<&mut HistoryRow, StorageError> {
+        self.history
+            .iter_mut()
+            .find(|row| row.id == id)
+            .ok_or_else(|| StorageError::Corrupt {
+                reason: format!("no game with id {}", id.0),
+            })
+    }
 }
 
 impl Storage for MemoryStorage {
@@ -161,7 +174,7 @@ impl Storage for MemoryStorage {
             variant,
             seed,
             options: options.for_variant(variant),
-            started_at_ms: id.0 * 60_000,
+            started_at_ms: id.0 * MILLIS_PER_MINUTE,
             undo_allowed,
             finished: None,
             moves: None,
@@ -180,56 +193,30 @@ impl Storage for MemoryStorage {
         moves: u32,
     ) -> Result<(), StorageError> {
         self.check()?;
-        match self.history.iter_mut().find(|row| row.id == id) {
-            Some(row) => {
-                row.finished = Some((outcome, elapsed_ms));
-                row.moves = Some(moves);
-                row.deleted = false;
-                Ok(())
-            }
-            None => Err(StorageError::Corrupt {
-                reason: format!("no game with id {}", id.0),
-            }),
-        }
+        let row = self.row_mut(id)?;
+        row.finished = Some((outcome, elapsed_ms));
+        row.moves = Some(moves);
+        row.deleted = false;
+        Ok(())
     }
 
     fn record_restart(&mut self, id: GameId) -> Result<(), StorageError> {
         self.check()?;
-        match self.history.iter_mut().find(|row| row.id == id) {
-            Some(row) => {
-                row.counters.restarts = row.counters.restarts.saturating_add(1);
-                Ok(())
-            }
-            None => Err(StorageError::Corrupt {
-                reason: format!("no game with id {}", id.0),
-            }),
-        }
+        let row = self.row_mut(id)?;
+        row.counters.restarts = row.counters.restarts.saturating_add(1);
+        Ok(())
     }
 
     fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError> {
         self.check()?;
-        match self.history.iter_mut().find(|row| row.id == id) {
-            Some(row) => {
-                row.counters.assist = assist;
-                Ok(())
-            }
-            None => Err(StorageError::Corrupt {
-                reason: format!("no game with id {}", id.0),
-            }),
-        }
+        self.row_mut(id)?.counters.assist = assist;
+        Ok(())
     }
 
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError> {
         self.check()?;
-        match self.history.iter_mut().find(|row| row.id == id) {
-            Some(row) => {
-                row.proof = Some(proof);
-                Ok(())
-            }
-            None => Err(StorageError::Corrupt {
-                reason: format!("no game with id {}", id.0),
-            }),
-        }
+        self.row_mut(id)?.proof = Some(proof);
+        Ok(())
     }
 
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {

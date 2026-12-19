@@ -1,5 +1,8 @@
-//! The assist counters of one game (P4-06): how many moves the player made by hand and how many
+//! The assist counters of one game: how many moves the player made by hand and how many
 //! the automatic moves made. They are information only and never block a move.
+
+/// A whole share, in percent.
+const PERCENT_FULL: u32 = 100;
 
 /// The share of automatic moves, in percent, above which a game counts as assisted.
 pub const ASSISTED_ABOVE_PERCENT: u32 = 80;
@@ -58,12 +61,10 @@ impl AssistCounters {
         self.failed = self.failed.saturating_add(1);
     }
 
-    /// Counts one shown hint.
     pub fn count_hint(&mut self) {
         self.hints = self.hints.saturating_add(1);
     }
 
-    /// Counts one move taken back.
     pub fn count_undo(&mut self) {
         self.undos = self.undos.saturating_add(1);
     }
@@ -85,8 +86,8 @@ impl AssistCounters {
         if decided == 0 {
             return None;
         }
-        let share = (u64::from(self.quick) * 100 + decided / 2) / decided;
-        Some(u32::try_from(share).unwrap_or(100))
+        let share = (u64::from(self.quick) * u64::from(PERCENT_FULL) + decided / 2) / decided;
+        Some(u32::try_from(share).unwrap_or(PERCENT_FULL))
     }
 
     /// Whether the quick moves are more than [`ASSISTED_ABOVE_PERCENT`] of at least
@@ -94,7 +95,8 @@ impl AssistCounters {
     pub fn is_assisted(&self) -> bool {
         let decided = u64::from(self.decided());
         decided >= u64::from(ASSISTED_MIN_MOVES)
-            && u64::from(self.quick) * 100 > u64::from(ASSISTED_ABOVE_PERCENT) * decided
+            && u64::from(self.quick) * u64::from(PERCENT_FULL)
+                > u64::from(ASSISTED_ABOVE_PERCENT) * decided
     }
 }
 

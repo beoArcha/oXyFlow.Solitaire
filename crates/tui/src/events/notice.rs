@@ -19,12 +19,10 @@ pub struct Icon {
 }
 
 impl Icon {
-    /// Creates an icon with explicit Unicode and ASCII text.
     pub const fn new(unicode: &'static str, ascii: &'static str) -> Self {
         Self { unicode, ascii }
     }
 
-    /// Returns the glyph string for `unicode` mode.
     pub const fn for_mode(self, unicode: bool) -> &'static str {
         if unicode { self.unicode } else { self.ascii }
     }
