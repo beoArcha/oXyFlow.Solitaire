@@ -66,14 +66,16 @@ pub(super) fn max_depth(snapshot: &PileSnapshot) -> usize {
     face_up.max(1)
 }
 
+/// Bottom-left card of a seven-row Pyramid layout (rows 0..=6).
+const PYRAMID_START: PileRef = PileRef::Pyramid { row: 6, index: 0 };
+/// Bottom-left card of a four-row TriPeaks layout (rows 0..=3).
+const TRIPEAKS_START: PileRef = PileRef::Pyramid { row: 3, index: 0 };
+
 impl Cursor {
-    /// Where the cursor starts: the first column, the bottom-left of a pyramid, else the first pile.
+    /// Where the cursor starts: the first column, the bottom-left of a pyramid or peak layout,
+    /// else the first pile.
     pub(super) fn initial(piles: &[PileSnapshot]) -> Self {
-        let preferred = [
-            PileRef::Tableau(0),
-            PileRef::Pyramid { row: 6, index: 0 },
-            PileRef::Pyramid { row: 3, index: 0 },
-        ];
+        let preferred = [PileRef::Tableau(0), PYRAMID_START, TRIPEAKS_START];
         let pile = preferred
             .into_iter()
             .find(|wanted| piles.iter().any(|snapshot| snapshot.pile == *wanted))
@@ -135,7 +137,9 @@ fn center(rect: Rect) -> (i32, i32) {
     )
 }
 
+/// Vertical distance counts twice as much as horizontal distance when picking the next pile.
 const ROW_WEIGHT: i32 = 2;
+/// Penalty multiplier for distance perpendicular to the movement axis.
 const OFF_AXIS_WEIGHT: i32 = 4;
 
 fn cost(from: (i32, i32), to: (i32, i32), dir: Dir) -> Option<i32> {

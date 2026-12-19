@@ -86,8 +86,8 @@ fn fact(
 }
 
 impl BoardScreen {
-    /// Whether the solver can answer for the running game: it models the variant, the game keeps
-    /// the default rules and it is not won yet.
+    /// Whether the solver can answer for the running game: it covers the variant and its rules,
+    /// and the game is not won yet.
     pub(crate) fn winnable_available(&self) -> bool {
         self.session.as_ref().is_some_and(|session| {
             !session.game().is_won() && solver_covers(session.variant(), session.options())
@@ -181,7 +181,7 @@ impl BoardScreen {
         }
     }
 
-    /// Whether a check has been shown since the last draw.
+    /// Whether the deal check or the position check is currently running.
     pub(super) fn checking(&self) -> bool {
         [self.deal, self.here].contains(&DealCheck::Checking)
     }

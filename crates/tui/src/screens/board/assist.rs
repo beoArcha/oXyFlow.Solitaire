@@ -1,5 +1,5 @@
-//! The assist counters of the running game (P4-06): which moves the player made and which the
-//! automatic moves made. Information only; nothing here ever refuses a move.
+//! The assist counters of the running game: which moves the player made and which the automatic
+//! moves made. Information only; nothing here ever refuses a move.
 
 use super::BoardScreen;
 use crate::storage::AssistCounters;
