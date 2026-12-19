@@ -22,8 +22,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 54 |
-| 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 10 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 68 |
+| 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 11 |
 
 ## Roles
 
@@ -105,11 +105,11 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22; the listen buttons P8-72 → P8-73 (T-86) come before the translations. The interface half of T-88, P8-82 → P8-83 → P8-84, runs beside the solver cards; P8-85 follows them (T-90). **Milestone: 0.8.**
 9. Phase 9 (0.9): the music player P9-30 → P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97) →
+   P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97), and the fixes of the acceptance test of 0.7 P9-50 to P9-63 at any time, P9-50 before P9-51 (T-103) →
    seven languages (T-62): P9-16 at any point before, then P9-29, P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
 10. Phase 10, after the plan: clean-up, with P8-17 (T-84), and the architecture review of 2026-12-18: O-198 at any time,
-   O-199 → O-200 → O-203, O-201 and O-202 on their own.
+   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17.
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -649,6 +649,20 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | TODO |
 | P9-48 | No module cycles are left, and the exception list goes | Small | P9-36, P9-37, P9-38, P9-39 | TODO |
 | P9-49 | One word per concept in the seven new languages | Small | P8-67 | TODO |
+| P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | TODO |
+| P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | TODO |
+| P9-52 | Docked Help and the side panels: width, padding, footer and paging | Small | — | TODO |
+| P9-53 | The player sees when a size falls back | Small | — | TODO |
+| P9-54 | English texts: one claim, one word, one spelling | Small | — | TODO |
+| P9-55 | Player site and wiki match the game | Small | — | TODO |
+| P9-56 | The win screen and the achievement notice | Small | — | TODO |
+| P9-57 | Dev bridge: seed, clock, sound and log | Small | — | TODO |
+| P9-58 | Command line: language, error text and short options | Small | — | TODO |
+| P9-59 | Command line: `--game`, `--lang` and the exit codes | Medium | P9-58 | TODO |
+| P9-60 | Dev bridge: drag, wheel and every button | Small | — | TODO |
+| P9-61 | Dev bridge: click a pile, a card or a button by its name | Medium | P9-60 | TODO |
+| P9-62 | Dev bridge: the pointer on the pictures | Small | P9-60 | TODO |
+| P9-63 | Small polish from the acceptance test | Small | — | TODO |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
@@ -668,6 +682,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-201 | A failed replay in undo and redo is not "nothing to undo" | Small | P9-34 | TODO |
 | O-202 | Solver: every model gives the moves of the engine, in every variant and option | Medium | O-193, P8-14 | TODO |
 | O-203 | Analysis: split the application out of `oxysol-tui` | Large | O-199, O-200, P9-39 | DRAFT |
+| O-204 | What the clean-code review of 0.8 left | Small | P8-17 | TODO |
 
 Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Two are open, both
 DRAFT until P7-01 of phase 8 is merged: M-28 and M-29. M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).
