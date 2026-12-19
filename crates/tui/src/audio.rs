@@ -152,8 +152,7 @@ pub trait Audio {
     fn tick(&mut self, _now: Instant) {}
 }
 
-/// Silent audio that reports the reason it is silent. Used when sound is unavailable or disabled at
-/// build time; it never reports `Ready`.
+/// Silent audio that reports the status it was built with.
 #[derive(Debug, Clone, Copy)]
 pub struct NullAudio {
     status: AudioStatus,

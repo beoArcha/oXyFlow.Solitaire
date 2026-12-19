@@ -25,7 +25,7 @@ use crate::settings::CelebrationFamily;
 pub use picker::CelebrationPicker;
 pub use playback::{FRAME_STEP, MAX_DURATION, duration, frame_at};
 
-/// One of the four win celebrations shared by visuals and audio (decision T-55).
+/// One of the four win celebrations shared by visuals and audio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CelebrationId {

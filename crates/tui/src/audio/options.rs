@@ -13,7 +13,7 @@ pub struct ChannelSettings {
 
 impl ChannelSettings {
     pub fn clamped(mut self) -> Self {
-        self.level = self.level.min(100);
+        self.level = self.level.min(FULL_LEVEL);
         self
     }
 }
@@ -22,13 +22,16 @@ impl Default for ChannelSettings {
     fn default() -> Self {
         Self {
             enabled: true,
-            level: 100,
+            level: FULL_LEVEL,
         }
     }
 }
 
 /// The master level handed to the audio output while the sound is off.
 pub const SILENT: u8 = 0;
+
+/// The top of a master or channel level, in percent.
+const FULL_LEVEL: u8 = 100;
 
 /// The master level of a new player, and of an old save that kept only a level of 0.
 const DEFAULT_MASTER: u8 = 70;
@@ -120,7 +123,7 @@ const fn switch_of_old_save(master: u8, enabled: Option<bool>) -> (bool, u8) {
 const fn disabled_music_channel() -> ChannelSettings {
     ChannelSettings {
         enabled: false,
-        level: 100,
+        level: FULL_LEVEL,
     }
 }
 
@@ -134,7 +137,7 @@ struct MusicChannelFields {
 const fn disabled_music_fields() -> MusicChannelFields {
     MusicChannelFields {
         enabled: false,
-        level: 100,
+        level: FULL_LEVEL,
     }
 }
 
@@ -154,10 +157,7 @@ impl Default for AudioOptions {
         Self {
             enabled: true,
             master: DEFAULT_MASTER,
-            music: ChannelSettings {
-                enabled: false,
-                ..ChannelSettings::default()
-            },
+            music: disabled_music_channel(),
             game: ChannelSettings::default(),
             win: ChannelSettings::default(),
             menu: ChannelSettings::default(),
@@ -169,11 +169,11 @@ impl Default for AudioOptions {
 }
 
 impl AudioOptions {
-    /// Reconstructs the channel settings of a save made before P7-14.
+    /// Reconstructs the channel settings of a save made before channel settings existed.
     pub(crate) const fn from_legacy(volume: u8, cues: bool, music: bool) -> Self {
         let effects = ChannelSettings {
             enabled: cues,
-            level: 100,
+            level: FULL_LEVEL,
         };
         let (enabled, master) = switch_of_old_save(volume, None);
         Self {
@@ -181,7 +181,7 @@ impl AudioOptions {
             master,
             music: ChannelSettings {
                 enabled: music,
-                level: 100,
+                level: FULL_LEVEL,
             },
             game: effects,
             win: effects,
@@ -203,7 +203,7 @@ impl AudioOptions {
 
     /// Clamps every percentage to 100 without changing the switches.
     pub fn clamped(mut self) -> Self {
-        self.master = self.master.min(100);
+        self.master = self.master.min(FULL_LEVEL);
         self.music = self.music.clamped();
         self.game = self.game.clamped();
         self.win = self.win.clamped();

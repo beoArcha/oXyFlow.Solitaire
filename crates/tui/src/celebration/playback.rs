@@ -1,12 +1,12 @@
-//! Frame-timing schedule for win celebrations (at most 4 s, stepped on the 200 ms tick).
+//! Frame-timing schedule for win celebrations, stepped on the interface tick.
 
 use std::time::Duration;
 
 /// Longest time a win celebration animates before settling on its static frame.
 pub const MAX_DURATION: Duration = Duration::from_secs(4);
 
-/// Default frame step matching the terminal's 200 ms tick.
-pub const FRAME_STEP: Duration = Duration::from_millis(200);
+/// One celebration frame per interface tick.
+pub const FRAME_STEP: Duration = crate::terminal::INTERFACE_TICK;
 
 /// Total duration of a celebration with `frame_count` frames, capped at [`MAX_DURATION`].
 pub fn duration(frame_count: usize) -> Duration {

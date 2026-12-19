@@ -99,7 +99,6 @@ pub struct Dispatcher {
 }
 
 impl Dispatcher {
-    /// An empty dispatcher with no observers.
     pub fn new() -> Self {
         Self::default()
     }

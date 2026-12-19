@@ -36,17 +36,17 @@ pub enum Outcome {
     Abandoned,
 }
 
-/// The counters kept with one history row (P4-05). A later counter is a new field here, so the
+/// The counters kept with one history row. A later counter is a new field here, so the
 /// [`Storage`] trait keeps its shape.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct GameCounters {
     /// Restarts of a game played without undo. A game with undo never counts one, so it stays 0.
     pub restarts: u32,
-    /// Who made the moves: the player or the automatic moves (P4-06).
+    /// Who made the moves: the player or the automatic moves.
     pub assist: AssistCounters,
 }
 
-/// One dealt game as recorded in the history (R-18).
+/// One dealt game as recorded in the history.
 ///
 /// `moves` counts the moves in the line of play when the game ended: each executed move is one,
 /// an undo takes its move back and a redo puts it again (so it is the history cursor). Rows
@@ -56,7 +56,7 @@ pub struct GameRecord {
     pub id: GameId,
     pub variant: Variant,
     pub seed: u64,
-    /// The rule options of the game (P6-06); rows from before them read as the defaults.
+    /// The rule options of the game; rows from before them read as the defaults.
     pub options: GameOptions,
     /// UTC, Unix milliseconds.
     pub started_at_ms: i64,
@@ -136,7 +136,7 @@ pub trait Storage {
     /// Adds one to the restart count of a history row, when the player restarts a game that is
     /// played without undo. It is written at once, so a quit or a crash cannot lose it.
     fn record_restart(&mut self, id: GameId) -> Result<(), StorageError>;
-    /// Replaces the assist counters of a history row (P4-06) with the running game's totals.
+    /// Replaces the assist counters of a history row with the running game's totals.
     fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError>;
     /// Records what the solver found out about the deal of a history row.
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError>;

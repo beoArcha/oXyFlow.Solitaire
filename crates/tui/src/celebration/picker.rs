@@ -38,7 +38,7 @@ pub struct CelebrationPicker {
 }
 
 impl CelebrationPicker {
-    /// Creates a picker seeded with an entertainment seed separate from deal seeds (T-54).
+    /// Creates a picker seeded with an entertainment seed separate from deal seeds.
     pub const fn new(seed: u64) -> Self {
         Self {
             rng: EntertainmentRng::new(seed),
