@@ -17,7 +17,7 @@ Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion f
 </p>
 
 oXySol is a solitaire collection for the terminal, shipped as a single program, `oxysol`, for Windows, Linux and
-macOS. It is a test release (0.7.0): every game plays from start to finish.
+macOS. It is a test release (0.7): every game plays from start to finish.
 
 ## Highlights
 
