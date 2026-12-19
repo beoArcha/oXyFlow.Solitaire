@@ -13,7 +13,7 @@ pub struct Summary {
     pub undo_allowed: bool,
     pub played: u32,
     pub won: u32,
-    /// Wins without a restart; `None` with undo, where restarts are not counted (P4-05).
+    /// Wins without a restart; `None` with undo, where restarts are not counted.
     pub clean_wins: Option<u32>,
     /// Shortest playing time of a win, milliseconds.
     pub best_time_ms: Option<u64>,
@@ -22,7 +22,7 @@ pub struct Summary {
     /// Wins in a row at the end of the history; an abandoned game ends the streak.
     pub current_streak: u32,
     pub longest_streak: u32,
-    /// Finished games with more automatic moves than the threshold (P4-06).
+    /// Finished games with more automatic moves than the threshold.
     pub assisted: u32,
 }
 

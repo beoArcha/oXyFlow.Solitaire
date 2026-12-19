@@ -12,7 +12,8 @@ use crate::screens::ViewCtx;
 use crate::theme::Token;
 
 impl StatsScreen {
-    /// The assist line of the selected game, or the keys of the checks when it has no counted moves.
+    /// The assist line of the selected game, or the keys of the checks when it has no counted
+    /// moves.
     fn default_line(&self) -> String {
         self.records
             .get(self.list.selected())

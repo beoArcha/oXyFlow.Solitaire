@@ -56,9 +56,25 @@ pub(crate) const FOOTER: [KeyHint; 5] = [
     ),
 ];
 
+const TITLE_ROWS: u16 = 1;
+const GAP_ROWS: u16 = 1;
+const SEARCH_ROWS: u16 = 1;
+const LEGEND_ROWS: u16 = 1;
+const HINT_ROWS: u16 = 1;
+const TOGGLE_ROWS: u16 = 1;
+const TOGGLE_HINT_ROWS: u16 = 1;
+const FOOTER_ROWS: u16 = 1;
+
 /// The rows of the screen that are not the list: title, gap, search, legend, gap, hint, gap, two
 /// toggles, two toggle hints and the footer.
-const CHROME_ROWS: u16 = 12;
+const CHROME_ROWS: u16 = TITLE_ROWS
+    + SEARCH_ROWS
+    + LEGEND_ROWS
+    + HINT_ROWS
+    + 2 * TOGGLE_ROWS
+    + 2 * TOGGLE_HINT_ROWS
+    + FOOTER_ROWS
+    + 3 * GAP_ROWS;
 
 /// Rows of the menu sounds that are not list rows: the undo and the winnable toggle have no row of
 /// their own.
@@ -192,7 +208,8 @@ impl GameSelect {
     }
 
     /// Whether the winnable-deals toggle is offered. "New game from seed" does not offer it: the
-    /// game it lists is dealt from the seed chosen next, as typed, so the toggle would only mislead.
+    /// game it lists is dealt from the seed chosen next, as typed, so the toggle would only
+    /// mislead.
     pub fn offers_winnable(&self) -> bool {
         self.purpose == Purpose::Play
     }

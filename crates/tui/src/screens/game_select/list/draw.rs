@@ -13,9 +13,13 @@ use crate::screens::game_ui::family_ui;
 use crate::theme::Token;
 use crate::widgets::menu_list::Highlight;
 
+/// Columns of the focus marker and the space after it.
+const MARKER_COLUMNS: usize = 2;
 const MARKS_WIDTH: usize = 6;
-pub(super) const MARKS_OFFSET: u16 = 2;
+pub(super) const MARKS_OFFSET: u16 = MARKER_COLUMNS as u16;
 pub(super) const MARKS_CELLS: u16 = 3;
+/// Columns past the widest row: a gap and the scroll bar.
+const BAR_RESERVE_COLUMNS: usize = 2;
 
 pub(super) fn block_width(content: &Content<'_>) -> u16 {
     let widest = content
@@ -26,13 +30,13 @@ pub(super) fn block_width(content: &Content<'_>) -> u16 {
                 heading,
                 folded,
                 count,
-            } => 2 + heading_text(*heading, *folded, *count).chars().count(),
+            } => MARKER_COLUMNS + heading_text(*heading, *folded, *count).chars().count(),
             Row::Item(variant) => MARKS_WIDTH + (content.label_of)(*variant).chars().count(),
             Row::Gap => 0,
         })
         .max()
         .unwrap_or(0);
-    u16::try_from(widest + 2).unwrap_or(u16::MAX)
+    u16::try_from(widest + BAR_RESERVE_COLUMNS).unwrap_or(u16::MAX)
 }
 
 pub(super) fn draw_heading(
