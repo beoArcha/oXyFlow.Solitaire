@@ -12,15 +12,16 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, HintKnowledge, ScorpionRules, StockStatus};
+use crate::game::{Game, HintKnowledge, SINGLE_DECK_SIZE, ScorpionRules, StockStatus};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
 const FOUNDATIONS: usize = 4;
-const DECK_SIZE: usize = 52;
-const STOCK_DEAL: usize = 3;
+
+/// Cards dealt onto the columns by the one stock deal of Scorpion and Wasp.
+const STOCK_DEAL: u8 = 3;
 
 /// One tableau column. `up` holds the face-up cards in any order; it is empty only when `down`
 /// is empty too, because a face-down card is turned over as soon as it is exposed.
@@ -72,6 +73,7 @@ impl Scorpion {
     }
 }
 
+/// The hint profile of this game: the one that won the most deals played by hints only.
 const HINT_PROFILE: HintProfile = HintProfile::Lookahead;
 
 impl Game for Scorpion {
@@ -101,7 +103,7 @@ impl Game for Scorpion {
     }
 
     fn is_won(&self) -> bool {
-        self.foundations.iter().map(Vec::len).sum::<usize>() == DECK_SIZE
+        self.foundations.iter().map(Vec::len).sum::<usize>() == usize::from(SINGLE_DECK_SIZE)
     }
 
     fn piles(&self) -> Vec<PileSnapshot> {

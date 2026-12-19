@@ -1,7 +1,7 @@
 //! The Klondike position of the solver: columns with their face-down counts, the talon (stock and
 //! waste, order known), the foundation heights and where the engine keeps each foundation.
 
-use crate::game::{DrawCount, GameOptions, GameRules, StockPasses};
+use crate::game::{DrawCount, GameOptions, GameRules, SINGLE_DECK_SIZE, StockPasses};
 use crate::pile::PileSnapshot;
 use crate::solver::board::{
     Columns, Foundations, SUITS as BOARD_SUITS, Talon, same_talon_parts, talon_parts,
@@ -11,7 +11,7 @@ use crate::solver::hash::PositionHash;
 
 pub(super) const COLUMNS: usize = 7;
 pub(super) const SUITS: usize = BOARD_SUITS;
-pub(super) const DECK: u8 = 52;
+pub(super) const DECK: u8 = SINGLE_DECK_SIZE as u8;
 /// The draw count of a draw-1 talon.
 pub(super) const DRAW_ONE: usize = 1;
 pub(super) const COLUMN_CAPACITY: usize = 20;
@@ -19,8 +19,8 @@ pub(super) const TALON_CAPACITY: usize = 24;
 const THREE_PASS_RECYCLES: u32 = 2;
 
 /// Default node budget when `klondike_passes` is limited (`Three` or `One`): the highest round
-/// budget whose 192-bit search (`klondike_any_empty`, 22.42 MiB calc) fits the 32 MiB T-70
-/// paired-lane cap alongside Golf (9.22 MiB).
+/// budget whose 192-bit search (`klondike_any_empty`, 22.42 MiB calc) fits the 32 MiB cap for
+/// two solver lanes running together, alongside Golf (9.22 MiB).
 const LIMITED_PASSES_BUDGET: u64 = 350_000;
 
 #[derive(Clone)]
@@ -59,6 +59,10 @@ impl Position {
             StockPasses::Unlimited => default_budget,
             StockPasses::Three | StockPasses::One => LIMITED_PASSES_BUDGET,
         }
+    }
+
+    pub(super) fn is_heavy(options: GameOptions) -> bool {
+        !matches!(options.klondike_passes, StockPasses::Unlimited)
     }
     /// Reads the snapshot of a Klondike game with default options. `None` when it does not look like one.
     #[cfg(test)]

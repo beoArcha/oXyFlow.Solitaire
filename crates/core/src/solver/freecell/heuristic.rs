@@ -1,7 +1,7 @@
 //! The estimate of the work left in a FreeCell position (lower is closer to a win).
 
 use super::position::{Position, SUITS};
-use crate::solver::face::{NONE, rank};
+use crate::solver::face::{NONE, RANKS, rank};
 
 const BASE: i32 = 2000;
 const PER_CARD_HOME: i32 = 20;
@@ -27,8 +27,8 @@ impl Position {
         let heights = self.foundations.heights();
         (0..SUITS)
             .filter_map(|suit| {
-                let wanted = u8::try_from(suit).ok()? * 13 + heights[suit];
-                (heights[suit] < 13).then_some(wanted)
+                let wanted = u8::try_from(suit).ok()? * RANKS + heights[suit];
+                (heights[suit] < RANKS).then_some(wanted)
             })
             .map(|wanted| {
                 self.columns

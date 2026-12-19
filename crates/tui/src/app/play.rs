@@ -77,6 +77,9 @@ fn dialog_refusal(modal: &Modal) -> PlayRefusal {
             TextDialog::NoMoves { .. } => PlayRefusal::Dialog {
                 dialog: "no-moves dialog",
             },
+            TextDialog::NoWin { .. } => PlayRefusal::Dialog {
+                dialog: "no-win dialog",
+            },
         },
     }
 }

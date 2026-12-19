@@ -9,7 +9,7 @@ impl Pyramid {
     /// never draws or recycles: so it finishes what the stock top, the waste top and the pyramid
     /// can clear by themselves, and nothing that needs another card out of the stock. The search
     /// stops after [`NODE_BUDGET`] positions and then answers `None`, so a winnable position can be
-    /// missed but a sequence that is returned always wins. A fresh deal is not a forced win.
+    /// missed but a sequence that is returned always wins.
     pub(super) fn finishing_moves(&self) -> Option<Vec<Move>> {
         bounded_finish_dfs(self, NODE_BUDGET, |game| {
             game.enumerate_moves()

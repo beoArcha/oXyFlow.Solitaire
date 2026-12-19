@@ -253,27 +253,12 @@ impl BoardScreen {
     }
 
     fn hint(&mut self) -> Effect {
-        let hint = self.session.as_ref().and_then(|s| s.hint());
-        let Some(mv) = hint else {
-            if !self.drawn.aids.no_moves_dialog
-                && let Some(session) = self.session.as_ref()
-                && !session.game().is_won()
-                && session.legal_moves().is_empty()
-            {
-                return Effect::Open(Modal::no_moves(self.undo_allowed && session.can_undo()));
-            }
+        let Some(answer) = self.session.as_ref().map(|session| session.hint_answer()) else {
             self.set_message(status::NO_HINT);
             self.cue(SoundCue::Illegal);
             return Effect::None;
         };
-        if self.hint != Some(mv) {
-            self.hint = Some(mv);
-            self.cue(SoundCue::Hint);
-            self.count_hint();
-        }
-        self.status = None;
-        self.hint_note = true;
-        Effect::None
+        self.apply_hint_answer(answer)
     }
 
     fn confirm_restart(&self) -> Effect {

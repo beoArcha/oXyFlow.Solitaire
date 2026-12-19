@@ -1,5 +1,3 @@
-//! Talon helpers for Pyramid [`Position`].
-
 use super::Position;
 use crate::solver::pyramid::position::Slot;
 

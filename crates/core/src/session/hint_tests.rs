@@ -106,6 +106,26 @@ fn full_knowledge_takes_the_solvers_move_when_it_differs_from_the_rule_hint() {
 }
 
 #[test]
+fn rules_knowledge_returns_the_rule_hint_even_where_the_solver_moves_differ() {
+    let variant = Variant::FreeCell(FreeCellRules::Classic);
+    let solver_move = solver_first(variant, 1, GameOptions::DEFAULT, &[]);
+    assert!(solver_move.is_some());
+
+    let mut rules = Session::new(variant, 1);
+    rules.set_hint_knowledge(HintKnowledge::Rules);
+    assert_eq!(rules.hint_knowledge(), HintKnowledge::Rules);
+    assert_ne!(rules.rule_hint(), solver_move);
+    assert_eq!(rules.hint(), rules.rule_hint());
+    assert_ne!(rules.hint(), solver_move);
+
+    let player = Session::new(variant, 1);
+    assert_eq!(player.hint(), solver_move);
+    let mut full = Session::new(variant, 1);
+    full.set_hint_knowledge(HintKnowledge::Full);
+    assert_eq!(full.hint(), solver_move);
+}
+
+#[test]
 fn a_variant_without_a_model_falls_back_to_the_rule_hint() {
     let variant = Variant::Scorpion(ScorpionRules::Classic);
     let mut session = Session::new(variant, 0);
@@ -391,4 +411,46 @@ fn uncovered_options_fall_back_to_the_rule_hint() {
         Verdict::Unknown
     );
     assert_eq!(session.hint(), session.rule_hint());
+}
+
+fn expected_answer(hint: Option<Move>) -> HintAnswer {
+    match hint {
+        Some(mv) => HintAnswer::Move(mv),
+        None => HintAnswer::NoMove,
+    }
+}
+
+#[test]
+fn hint_answer_matches_hint_for_moves_and_nothing_and_never_reports_no_win_yet() {
+    let klondike = Variant::Klondike(DrawCount::One);
+    let mut full = Session::new(klondike, 3);
+    full.set_hint_knowledge(HintKnowledge::Full);
+    let full_hint = full.hint();
+    assert!(full_hint.is_some());
+    assert_eq!(full.hint_answer(), expected_answer(full_hint));
+
+    let player = Session::new(klondike, 3);
+    let player_hint = player.hint();
+    assert!(player_hint.is_some());
+    assert_eq!(player.hint_answer(), expected_answer(player_hint));
+
+    let mut rules = Session::new(Variant::FreeCell(FreeCellRules::Classic), 1);
+    rules.set_hint_knowledge(HintKnowledge::Rules);
+    let rules_hint = rules.hint();
+    assert!(rules_hint.is_some());
+    assert_eq!(rules.hint_answer(), expected_answer(rules_hint));
+
+    let mut exhausted = Session::new(klondike, 2);
+    let draws = exhausted
+        .game()
+        .piles()
+        .iter()
+        .find(|pile| pile.pile == PileRef::Stock)
+        .map_or(0, |pile| pile.cards.len());
+    for _ in 0..=draws {
+        assert_eq!(exhausted.apply(Move::Stock), Ok(()));
+    }
+    assert_eq!(exhausted.hint(), None);
+    assert_eq!(exhausted.hint_answer(), HintAnswer::NoMove);
+    assert_ne!(exhausted.hint_answer(), HintAnswer::NoWinPossible);
 }

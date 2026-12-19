@@ -123,6 +123,13 @@ pub(crate) fn append_unique(ranked: &mut Vec<Move>, extra: impl IntoIterator<Ite
     }
 }
 
+/// The top card of a pile as a one-card slice, or an empty slice when the pile is empty.
+pub(crate) fn top_card(cards: &[Card]) -> &[Card] {
+    cards
+        .get(cards.len().saturating_sub(1)..)
+        .unwrap_or_default()
+}
+
 /// Turns the top face-down card of `down` onto `up` when `up` is empty.
 pub(crate) fn flip_exposed(down: &mut Vec<Card>, up: &mut Vec<Card>) {
     if up.is_empty() {

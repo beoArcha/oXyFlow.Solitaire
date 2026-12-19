@@ -1,5 +1,3 @@
-//! Playing and settling Pyramid moves on [`Position`].
-
 use super::position::{KING_VALUE, PLACES, Position, Slot};
 use super::steps::Step;
 use crate::moves::Move;

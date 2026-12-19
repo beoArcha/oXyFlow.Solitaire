@@ -13,6 +13,7 @@ mod guidance;
 mod guidance_parts;
 mod guide_view;
 mod header;
+mod hint;
 mod latest;
 mod marks;
 mod mouse;

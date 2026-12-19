@@ -1,5 +1,4 @@
-//! The [`GameRules`] trait and the domain [`Facts`] each concrete variant states about itself
-//! (decision T-88).
+//! The [`GameRules`] trait and the domain [`Facts`] each concrete variant states about itself.
 
 use crate::solver::SolverRecipe;
 
@@ -18,7 +17,7 @@ pub enum PyramidKind {
 /// defaults so a forgotten fact does not compile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Facts {
-    /// Additional accepted slugs for CLI and dev-bridge input.
+    /// Additional accepted slugs for dev-bridge game names.
     pub aliases: &'static [&'static str],
     /// Total cards dealt in a fresh game.
     pub deck_size: u16,

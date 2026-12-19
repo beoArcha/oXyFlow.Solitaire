@@ -2,20 +2,21 @@
 //! size, and the rank of the waste top. Every play and the stock turn are steps, plays first;
 //! a rank-group count proves dead positions without losing completeness.
 
+mod model;
 mod position;
 #[cfg(test)]
 mod tests;
 
 pub(in crate::solver) use crate::solver::waste::Step;
+pub(crate) use model::recipe;
 pub(in crate::solver) use position::Position;
 
 use crate::game::GameOptions;
 use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileRef;
 use crate::rules::rank_plays_onto;
-use crate::solver::recipe::{FromStart, Start};
 use crate::solver::search::StepBuf;
-use crate::solver::waste::{collect_direct, order_steps, waste_model};
+use crate::solver::waste::{collect_direct, order_steps};
 use position::{COVERS, PLACES};
 
 /// Bit shifts packing `(next_plays, uncovers, row)` losslessly into a `u32` score.
@@ -78,12 +79,6 @@ fn peak(at: u8) -> PileRef {
     PileRef::Pyramid { row, index }
 }
 
-impl FromStart for Position {
-    fn from_start(start: &Start<'_>) -> Option<Self> {
-        Self::from_piles_with(start.piles, start.options)
-    }
-}
-
 fn covers(options: GameOptions) -> bool {
     GameOptions {
         tripeaks_no_wrap: false,
@@ -91,8 +86,6 @@ fn covers(options: GameOptions) -> bool {
     }
     .is_default()
 }
-
-waste_model!(u64, POSITIONS, peak);
 
 #[cfg(test)]
 mod step_tests {

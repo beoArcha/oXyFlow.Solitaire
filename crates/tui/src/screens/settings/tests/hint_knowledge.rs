@@ -68,6 +68,19 @@ fn hint_knowledge_and_stock_memory_sit_in_gameplay_and_step_by_key_and_mouse() {
         h.storage.borrow().settings.as_ref().map(|s| s.hint_mode),
         Some(HintMode::Full)
     );
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Rules);
+    assert_eq!(h.app.settings().hint_knowledge(), HintKnowledge::Rules);
+    assert_eq!(
+        h.storage.borrow().settings.as_ref().map(|s| s.hint_mode),
+        Some(HintMode::Rules)
+    );
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Player);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Rules);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Full);
     h.press(KeyCode::Left);
     assert_eq!(h.app.settings().hint_mode, HintMode::Player);
 
@@ -119,6 +132,56 @@ fn full_knowledge_blocks_stock_memory_in_settings_and_focus_skips_it() {
     );
     assert_eq!(h.app.settings().stock_memory, 5);
 
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Player);
+    let line = line_of(&mut h, &t(Field::Aid(Aid::StockMemory).label_key()));
+    assert!(bare(&line).ends_with("5"), "{line}");
+}
+
+#[test]
+fn rules_knowledge_blocks_stock_memory_in_settings_and_focus_skips_it() {
+    let settings = Settings {
+        hint_mode: HintMode::Rules,
+        stock_memory: 5,
+        ..Settings::default()
+    };
+    let mut h = open_with(settings);
+    h.resize(130, 44);
+    switch_to_tab(&mut h, Tab::Gameplay);
+    let line = line_of(&mut h, &t(Field::Aid(Aid::StockMemory).label_key()));
+    assert!(bare(&line).ends_with("(5)"), "{line}");
+    let hint_line = line_of(&mut h, &t(Field::Aid(Aid::HintKnowledge).label_key()));
+    assert!(
+        hint_line.contains(&*t("settings.hint_knowledge.rules")),
+        "{hint_line}"
+    );
+
+    focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::HintKnowledge));
+    h.press(KeyCode::Down);
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Gameplay),
+        Some(Field::WinnableOnly)
+    );
+    h.press(KeyCode::Up);
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Gameplay),
+        Some(Field::Aid(Aid::HintKnowledge))
+    );
+
+    let (col, row) = h
+        .find(&t(Field::Aid(Aid::StockMemory).label_key()))
+        .expect("blocked stock memory row");
+    h.click(col + 1, row);
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Gameplay),
+        Some(Field::Aid(Aid::HintKnowledge))
+    );
+    assert_eq!(h.app.settings().stock_memory, 5);
+
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Full);
+    let line = line_of(&mut h, &t(Field::Aid(Aid::StockMemory).label_key()));
+    assert!(bare(&line).ends_with("(5)"), "{line}");
     h.press(KeyCode::Left);
     assert_eq!(h.app.settings().hint_mode, HintMode::Player);
     let line = line_of(&mut h, &t(Field::Aid(Aid::StockMemory).label_key()));
@@ -183,6 +246,64 @@ fn quick_options_change_hint_knowledge_and_stock_memory_and_block_the_memory() {
 }
 
 #[test]
+fn quick_options_step_through_three_hint_modes_and_rules_blocks_the_memory() {
+    let settings = Settings {
+        stock_memory: 5,
+        ..Settings::default()
+    };
+    let mut h = game_with(settings, (100, 30));
+    h.type_char('o');
+    assert!(matches!(h.app.modal(), Some(Modal::Quick(_))));
+    let hint_index = quick_index(Aid::HintKnowledge);
+    let memory_index = quick_index(Aid::StockMemory);
+    let first_button = AID_START + Aid::ALL.len();
+    while quick_focus(&h) != Some(hint_index) {
+        h.press(KeyCode::Down);
+    }
+    assert_eq!(h.app.settings().hint_mode, HintMode::Player);
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Full);
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Rules);
+    assert_eq!(h.app.settings().hint_knowledge(), HintKnowledge::Rules);
+    assert_eq!(
+        h.storage.borrow().settings.as_ref().map(|s| s.hint_mode),
+        Some(HintMode::Rules)
+    );
+    let text = h.text();
+    assert!(
+        text.contains(&*t("settings.hint_knowledge.rules")),
+        "{text}"
+    );
+    let memory_row = text
+        .lines()
+        .find(|line| line.contains(&*t(Field::Aid(Aid::StockMemory).label_key())))
+        .expect("stock memory row in quick options");
+    assert!(memory_row.contains("(5)"), "{memory_row}");
+    assert!(
+        text.lines().count() <= 30 && text.lines().all(|line| line.chars().count() <= 100),
+        "{text}"
+    );
+
+    h.press(KeyCode::Down);
+    assert_eq!(quick_focus(&h), Some(first_button));
+    h.press(KeyCode::Up);
+    assert_eq!(quick_focus(&h), Some(hint_index));
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Player);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Rules);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Full);
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().hint_mode, HintMode::Player);
+    h.press(KeyCode::Down);
+    assert_eq!(quick_focus(&h), Some(memory_index));
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().stock_memory, 4);
+}
+
+#[test]
 fn board_sessions_follow_the_hint_knowledge_setting_on_create_change_and_restore() {
     let settings = Settings {
         hint_mode: HintMode::Full,
@@ -205,6 +326,17 @@ fn board_sessions_follow_the_hint_knowledge_setting_on_create_change_and_restore
     assert_eq!(
         h.app.board().session().map(Session::hint_knowledge),
         Some(HintKnowledge::Player { stock_memory: 7 })
+    );
+
+    let rules = Settings {
+        hint_mode: HintMode::Rules,
+        ..h.app.settings().clone()
+    };
+    h.app.apply(Effect::Apply(rules));
+    h.lines();
+    assert_eq!(
+        h.app.board().session().map(Session::hint_knowledge),
+        Some(HintKnowledge::Rules)
     );
 
     let record = Session::new(KLONDIKE, 11).record();
@@ -237,6 +369,13 @@ fn board_sessions_follow_the_hint_knowledge_setting_on_create_change_and_restore
     assert_eq!(h.app.screen(), Screen::Board);
 }
 
+fn normalized(text: &str) -> String {
+    text.replace(['|', '│'], " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 #[test]
 fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
     let mut h = Harness::with(
@@ -250,48 +389,90 @@ fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
     );
     let (col, row) = h.find(&t("common.menu.settings")).expect("settings");
     h.click(col, row);
-    let mut game = Harness::with(
-        MemoryStorage {
-            settings: Some(Settings::for_caps(&PLAIN)),
-            ..MemoryStorage::default()
-        },
-        PLAIN,
-        100,
-        30,
-    );
-    game.app.apply(Effect::Start {
-        variant: KLONDIKE,
-        seed: Some(5),
-        undo_allowed: true,
-    });
-    game.lines();
-    game.type_char('o');
 
     for locale in Locale::offered() {
         set_locale(locale);
-        let settings = Settings {
-            locale,
-            ..Settings::for_caps(&PLAIN)
-        };
-        h.app.apply(Effect::Apply(settings.clone()));
-        switch_to_tab(&mut h, Tab::Gameplay);
-        let text = h.text();
-        for aid in [Aid::HintKnowledge, Aid::StockMemory] {
-            let label = t(Field::Aid(aid).label_key());
-            assert!(text.contains(label.as_ref()), "{locale:?}: {label}");
+        for mode in HintMode::ALL {
+            let settings = Settings {
+                locale,
+                hint_mode: mode,
+                stock_memory: 5,
+                ..Settings::for_caps(&PLAIN)
+            };
+            h.app.apply(Effect::Apply(settings.clone()));
+            focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::HintKnowledge));
+            let text = h.text();
+            for aid in [Aid::HintKnowledge, Aid::StockMemory] {
+                let label = t(Field::Aid(aid).label_key());
+                assert!(
+                    text.contains(label.as_ref()),
+                    "{locale:?} {mode:?}: {label}"
+                );
+            }
+            let value = t(mode.label_key());
+            assert!(
+                text.contains(value.as_ref()),
+                "{locale:?} {mode:?}: {value}"
+            );
+            let description = normalized(&t("settings.desc.hint_knowledge"));
+            assert!(
+                normalized(&text).contains(&description),
+                "{locale:?} {mode:?} settings description at 100x30: {text}"
+            );
+            assert!(
+                text.lines().count() <= 30 && text.lines().all(|line| line.chars().count() <= 100),
+                "{locale:?} {mode:?} settings at 100x30: {text}"
+            );
+            if mode == HintMode::Player {
+                focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::StockMemory));
+                let description = normalized(&t("settings.desc.stock_memory"));
+                assert!(
+                    normalized(&h.text()).contains(&description),
+                    "{locale:?} stock memory description at 100x30: {}",
+                    h.text()
+                );
+            }
+
+            let mut game = game_with(settings, (100, 30));
+            game.type_char('o');
+            assert!(matches!(game.app.modal(), Some(Modal::Quick(_))));
+            let hint_index = quick_index(Aid::HintKnowledge);
+            while quick_focus(&game) != Some(hint_index) {
+                game.press(KeyCode::Down);
+            }
+            let quick = game.text();
+            for aid in [Aid::HintKnowledge, Aid::StockMemory] {
+                let label = t(aid.label_key());
+                assert!(
+                    quick.contains(label.as_ref()),
+                    "{locale:?} {mode:?}: {label}"
+                );
+            }
+            assert!(
+                quick.contains(value.as_ref()),
+                "{locale:?} {mode:?}: {value}"
+            );
+            let description = normalized(&t("settings.desc.hint_knowledge"));
+            assert!(
+                normalized(&quick).contains(&description),
+                "{locale:?} {mode:?} quick options description at 100x30: {quick}"
+            );
+            assert!(quick.lines().count() <= 30, "{locale:?} {mode:?}: {quick}");
+            assert!(
+                quick.lines().all(|line| line.chars().count() <= 100),
+                "{locale:?} {mode:?}: {quick}"
+            );
+            if mode == HintMode::Player {
+                game.press(KeyCode::Down);
+                assert_eq!(quick_focus(&game), Some(quick_index(Aid::StockMemory)));
+                let description = normalized(&t("settings.desc.stock_memory"));
+                assert!(
+                    normalized(&game.text()).contains(&description),
+                    "{locale:?} stock memory quick description at 100x30: {}",
+                    game.text()
+                );
+            }
         }
-        game.app
-            .apply(Effect::Apply(Settings { locale, ..settings }));
-        let quick = game.text();
-        for aid in [Aid::HintKnowledge, Aid::StockMemory] {
-            let label = t(aid.label_key());
-            assert!(quick.contains(label.as_ref()), "{locale:?}: {label}");
-        }
-        assert!(quick.lines().count() <= 30, "{locale:?}: {quick}");
-        assert!(
-            quick.lines().all(|line| line.chars().count() <= 100),
-            "{locale:?}: {quick}"
-        );
     }
     set_locale(Locale::EnUs);
 }

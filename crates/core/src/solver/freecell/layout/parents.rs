@@ -1,5 +1,3 @@
-//! Parent-bit encoding and tail reconstruction for the FreeCell packed layout.
-
 use super::super::position::{COLUMN_CAPACITY, Position};
 use super::tables::{CHILDREN, FIRST_OF_SECOND_PAIR, child_of, child_of_same_suit, fits_tail_for};
 use super::{Layout, SAME_SUIT_PARENT_BITS};

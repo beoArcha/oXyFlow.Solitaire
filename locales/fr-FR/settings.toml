@@ -147,8 +147,8 @@ music_place = "Musique seulement en partie, ou aussi au menu principal et sur le
 fades_on_win = "Baisse la musique de fond pendant le morceau de victoire puis la rétablit."
 celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements de tambour ou Fanfares."
 
-hint_knowledge = "Un indice en jeu sait toute la donne ou seulement ce que le joueur voit. Le complet bloque la pioche."
-stock_memory = "Cartes de la pioche que le joueur retient, de 1 à 24. Bloqué par le complet."
+hint_knowledge = "Un indice en jeu sait tout, le visible ou les règles seules. Le complet et les règles seules bloquent la pioche."
+stock_memory = "Cartes de la pioche que le joueur retient, de 1 à 24. Bloqué par le complet et les règles seules."
 
 [value]
 on = "Oui"
@@ -371,3 +371,4 @@ automatic = "Automatique"
 [hint_knowledge]
 player = "Celle du joueur"
 full = "Connaissance complète"
+rules = "Règles seules"

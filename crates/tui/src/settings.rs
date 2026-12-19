@@ -107,8 +107,8 @@ pub struct Settings {
     /// Whether the no-moves-left dialog opens by itself when a game has no legal moves. An older
     /// saved value without the field loads as `true`.
     pub no_moves_dialog: bool,
-    /// What a hint in play may know: the whole deal or the player's knowledge. An older saved
-    /// value without the field loads as the player's.
+    /// What a hint in play may know: the whole deal, the player's knowledge, or the rules alone.
+    /// An older saved value without the field loads as the player's.
     pub hint_mode: HintMode,
     /// How many stock cards a hint with the player's knowledge remembers (1 to 24). An older
     /// saved value without the field loads as 3.

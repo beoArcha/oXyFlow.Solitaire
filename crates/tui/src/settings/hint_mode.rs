@@ -8,32 +8,36 @@ use super::Settings;
 /// How many stock cards the player's knowledge remembers when none is saved.
 pub(crate) const DEFAULT_STOCK_MEMORY: u8 = 3;
 
-/// What a hint in play may know: the whole deal, or only what the player can see.
+/// What a hint in play may know: the whole deal, only what the player can see, or only the
+/// game's rules.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HintMode {
     #[default]
     Player,
     Full,
+    Rules,
 }
 
 impl HintMode {
     /// Every value, in the order the settings row steps through.
-    pub const ALL: [HintMode; 2] = [HintMode::Player, HintMode::Full];
+    pub const ALL: [HintMode; 3] = [HintMode::Player, HintMode::Full, HintMode::Rules];
 
     /// Localization key of the value name.
     pub const fn label_key(self) -> &'static str {
         match self {
             HintMode::Player => "settings.hint_knowledge.player",
             HintMode::Full => "settings.hint_knowledge.full",
+            HintMode::Rules => "settings.hint_knowledge.rules",
         }
     }
 
-    /// Two values, so stepping forward or backward gives the other one.
+    /// The next value in [`HintMode::ALL`], wrapping both ways.
     pub const fn stepped(self, forward: bool) -> Self {
         match (self, forward) {
-            (HintMode::Player, _) => HintMode::Full,
-            (HintMode::Full, _) => HintMode::Player,
+            (HintMode::Player, true) | (HintMode::Rules, false) => HintMode::Full,
+            (HintMode::Full, true) | (HintMode::Player, false) => HintMode::Rules,
+            (HintMode::Rules, true) | (HintMode::Full, false) => HintMode::Player,
         }
     }
 }
@@ -70,6 +74,7 @@ impl Settings {
     pub fn hint_knowledge(&self) -> HintKnowledge {
         match self.hint_mode {
             HintMode::Full => HintKnowledge::Full,
+            HintMode::Rules => HintKnowledge::Rules,
             HintMode::Player => HintKnowledge::Player {
                 stock_memory: clamp_stock_memory(self.stock_memory),
             },
@@ -113,6 +118,7 @@ mod tests {
                 );
                 let expected = match mode {
                     HintMode::Full => HintKnowledge::Full,
+                    HintMode::Rules => HintKnowledge::Rules,
                     HintMode::Player => HintKnowledge::Player {
                         stock_memory: memory,
                     },
@@ -142,9 +148,33 @@ mod tests {
 
     #[test]
     fn hint_mode_cycles_both_ways() {
-        assert_eq!(HintMode::Player.stepped(true), HintMode::Full);
-        assert_eq!(HintMode::Full.stepped(true), HintMode::Player);
-        assert_eq!(HintMode::Full.stepped(false), HintMode::Player);
-        assert_eq!(HintMode::Player.stepped(false), HintMode::Full);
+        assert_eq!(
+            HintMode::ALL,
+            [HintMode::Player, HintMode::Full, HintMode::Rules]
+        );
+        for (position, mode) in HintMode::ALL.into_iter().enumerate() {
+            let next = HintMode::ALL[(position + 1) % HintMode::ALL.len()];
+            let previous =
+                HintMode::ALL[(position + HintMode::ALL.len() - 1) % HintMode::ALL.len()];
+            assert_eq!(mode.stepped(true), next, "{mode:?}");
+            assert_eq!(mode.stepped(false), previous, "{mode:?}");
+        }
+    }
+
+    #[test]
+    fn rules_is_saved_as_rules_and_old_files_still_load_the_players_knowledge() {
+        let settings = Settings {
+            hint_mode: HintMode::Rules,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&settings).unwrap_or_default();
+        assert!(text.contains("hint_mode = \"rules\""), "{text}");
+        let back = toml::from_str::<Settings>(&text);
+        assert!(matches!(back, Ok(ref s) if s.hint_mode == HintMode::Rules));
+        let old = toml::from_str::<Settings>("hint_mode = \"full\"\nstock_memory = 7\n");
+        assert!(matches!(
+            old,
+            Ok(ref s) if s.hint_mode == HintMode::Full && s.stock_memory == 7
+        ));
     }
 }

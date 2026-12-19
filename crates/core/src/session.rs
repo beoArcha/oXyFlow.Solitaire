@@ -1,17 +1,20 @@
-//! A game in progress with history. Undo, redo, restart and restore all rebuild the game by
-//! replaying the move log from the seed (decision T-03); no move is ever inverted.
+//! A game in progress with history. Undo and restore rebuild the game by replaying the move log
+//! from the seed, restart re-deals it, and redo re-applies the next recorded move; no move is ever
+//! inverted.
 
 use crate::game::{Game, GameOptions, HintKnowledge, Variant, deal_with};
 use crate::moves::{Move, MoveError};
 use std::cell::OnceCell;
 
 mod hint;
+mod no_win;
 mod position;
 mod record;
 mod sample;
 mod stock_memory;
 mod vote;
 
+pub use hint::HintAnswer;
 use position::position_key;
 use record::replay;
 pub use record::{RestoreError, SessionRecord};
@@ -28,12 +31,12 @@ pub struct Session {
     game: Box<dyn Game>,
     moves: Vec<Move>,
     cursor: usize,
-    /// The key of every position from the deal up to `moves.len()`: as many entries as moves plus
-    /// one, so the positions the game has had so far are `..=cursor` (T-85).
+    /// The key of every position from the deal through the whole move log: as many entries as
+    /// moves plus one, so the positions of the current history are `..=cursor`.
     positions: Vec<u64>,
     /// Snapshot of remembered stock cards and their talon indices at every position `0..=moves.len()`.
     stock_memories: Vec<StockMemory>,
-    /// What this position answers, kept until the position changes (T-85).
+    /// What this position answers, kept until the position changes.
     answers: Answers,
     knowledge: HintKnowledge,
 }
@@ -44,6 +47,7 @@ pub struct Session {
 struct Answers {
     legal_moves: OnceCell<Vec<Move>>,
     hint: OnceCell<Option<Move>>,
+    hint_answer: OnceCell<HintAnswer>,
     rule_hint: OnceCell<Option<Move>>,
 }
 
@@ -298,6 +302,8 @@ impl Session {
 mod cache_tests;
 #[cfg(test)]
 mod hint_tests;
+#[cfg(test)]
+mod no_win_tests;
 #[cfg(test)]
 mod stock_memory_tests;
 #[cfg(test)]

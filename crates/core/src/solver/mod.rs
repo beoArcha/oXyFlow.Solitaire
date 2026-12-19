@@ -31,7 +31,7 @@ mod waste;
 pub(crate) mod yukon;
 
 pub use position_search::solve_from_piles;
-pub use recipe::SolverRecipe;
+pub use recipe::{HEAVY_THRESHOLD_BYTES, SolverRecipe};
 
 use crate::game::{Game, GameOptions, Variant, deal_with};
 use crate::moves::Move;
@@ -93,6 +93,17 @@ pub fn has_model(variant: Variant) -> bool {
     variant.rules().solver().is_some()
 }
 
+/// Whether searching `variant` under `options` is heavy, see [`HEAVY_THRESHOLD_BYTES`].
+///
+/// Variants without a solver model are never heavy.
+pub fn is_heavy_search(variant: Variant, options: GameOptions) -> bool {
+    let options = options.for_variant(variant);
+    variant
+        .rules()
+        .solver()
+        .is_some_and(|recipe| recipe.is_heavy(options))
+}
+
 /// How many candidate positions a search examines between two questions to the stop signal of
 /// [`solve_stoppable`]. Every candidate counts, also a duplicate or dead one that adds no node, so
 /// a search that is told to stop ends within this many more candidates, a few milliseconds in a
@@ -124,14 +135,12 @@ pub fn solve_with(
     solve_from_with(variant, seed, options, &[], budget)
 }
 
-/// Like [`solve`], and also reports how many positions were generated (at most `budget.nodes`
-/// unless the deal is won at once).
+/// Like [`solve`], and also reports how many positions were generated.
 pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report {
     solve_report_with(variant, seed, GameOptions::DEFAULT, budget)
 }
 
-/// Like [`solve_with`], and also reports how many positions were generated (at most
-/// `budget.nodes` unless the deal is won at once).
+/// Like [`solve_with`], and also reports how many positions were generated.
 pub fn solve_report_with(
     variant: Variant,
     seed: u64,
@@ -188,7 +197,7 @@ pub fn solve_stoppable_with(
     report_from_with(variant, seed, options, played, budget, stop)
 }
 
-fn never_stop() -> bool {
+pub(in crate::solver) fn never_stop() -> bool {
     false
 }
 

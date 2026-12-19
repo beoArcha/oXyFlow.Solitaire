@@ -21,9 +21,9 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 100 | 9 |
+| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | in progress (now) | 103 | 6 |
 | 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | planned | 1 | 54 |
-| 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84) | planned | 0 | 4 |
+| 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 10 |
 
 ## Roles
 
@@ -108,7 +108,8 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 → P8-20 → P8-21 → P8-24 → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97) →
    seven languages (T-62): P9-16 at any point before, then P9-29, P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
-10. Phase 10, after the plan: clean-up, with P8-17 (T-84).
+10. Phase 10, after the plan: clean-up, with P8-17 (T-84), and the architecture review of 2026-12-18: O-198 at any time,
+   O-199 → O-200 → O-203, O-201 and O-202 on their own.
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -488,9 +489,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P6-15 | Pyramid: an exact 64-bit store, the dead test in the model, best-first for Relaxed | Medium | P6-12, P6-14, P7-56, P8-60, P8-81 | DONE |
 | P6-17 | Spider 2 and 4 suits: a beam stratified by deals left | Medium | P7-58, P8-60 | DONE |
 | P7-13 | Solver for the game options of P6-06 | Medium | P6-06, P6-14, P6-16, P6-17, P7-12, P7-55, P7-56, P8-60, P8-81, O-137 part 1 | DONE |
-| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | IN PROGRESS |
+| O-137 | Solver: the rest onto the shared engine, legacy paths removed, the curated table again | Medium | O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also P7-13 | DONE |
 | P6-11 | Hints off the redraw path, and no repeated positions | Medium | P5-07 | DONE |
-| P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | TODO |
+| P6-10 | Hint and in-play check knowledge: full, or the player's with a stock memory | Medium | P5-07, O-115, P6-11, O-150 | DONE |
 | P8-58 | Solver engine: visited table, preallocated heap, step buffers, memory test | Medium | P7-56, P7-58 | DONE |
 | P8-59 | Solver engine: a cooperative stop in `oxysol-core` | Medium | P8-58 | DONE |
 | P8-60 | Solver engine: one contract, dead tests everywhere, shared rules and board parts | Medium | P8-59, P7-10, P7-11 | DONE |
@@ -506,7 +507,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-12 | Calm piece 2 | Medium | P7-51 | DONE |
 | O-148 | Settings: a list that stays in place and notes that fit | Small | O-147 | DONE |
 | P8-13 | Architecture review: dependencies, layers and responsibilities | Medium | P7-43, O-185 | DONE |
-| P8-14 | Clean code: `oxysol-core` | Medium | P8-13, O-137, P8-44, P8-81 | TODO |
+| P8-14 | Clean code: `oxysol-core` | Medium | P8-13, O-137, P8-44, P8-81 | DONE |
 | P8-15 | Clean code: the screens of `oxysol-tui` | Medium | P8-14, P8-06, O-148 | TODO |
 | P8-16 | Clean code: the rest of `oxysol-tui` | Medium | P8-15 | TODO |
 | P8-22 | Integration tests: one shared harness, the missing storage tests | Medium | P7-53, P7-54 | DONE |
@@ -516,9 +517,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-47 | `xtask`: music pieces in parallel, the lint reads a file once | Medium | P7-54 | DONE |
 | P8-49 | Interface tests of the board: draw only what is checked | Medium | P7-54 | DONE |
 | P8-50 | Interface tests of the settings and windows: move without drawing | Medium | P7-54 | DONE |
-| P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | TODO |
-| P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | TODO |
-| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | TODO |
+| P8-29 | Hints: a ranking per game, the stock last, cards back from a foundation | Medium | P6-11, P6-10, O-137 | DONE |
+| P8-30 | Hints: say when the game can no longer be won | Medium | P8-29 | DONE |
+| P8-31 | Solver at work: an animation and a real stop | Medium | O-115, O-137, P8-59 | DONE |
 | P8-33 | Settings: the "No moves left" dialog can be switched off | Small | — | DONE |
 | P8-34 | Snapshot: the decisions (settled by T-77) | Orchestrator with the owner | — | DONE |
 | P8-35 | Snapshot: codes of cards, piles and moves | Small | P8-34 | DONE |
@@ -661,6 +662,12 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-193 | Solver: Klondike and Yukon once more, and a look at Golf and TriPeaks | Medium | O-137, P7-13, P8-14 | TODO |
 | O-194 | Game engine: a library of parts, with the rules of each game passed in | Large + Medium | P8-05, P9-06, O-193 | TODO |
 | O-195 | Idea: the Monte Carlo family, with its solver | Medium | O-194, O-137 | DRAFT |
+| O-198 | One place for the dependency direction, and a layout by directory | Small | — | TODO |
+| O-199 | `oxysol-tui` shows only what `oxysol` uses | Small | P8-16, P9-36, P9-37, P9-38 | TODO |
+| O-200 | `App` keeps its state in a few named parts | Medium | O-199, P8-16, P9-38 | TODO |
+| O-201 | A failed replay in undo and redo is not "nothing to undo" | Small | P9-34 | TODO |
+| O-202 | Solver: every model gives the moves of the engine, in every variant and option | Medium | O-193, P8-14 | TODO |
+| O-203 | Analysis: split the application out of `oxysol-tui` | Large | O-199, O-200, P9-39 | DRAFT |
 
 Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Two are open, both
 DRAFT until P7-01 of phase 8 is merged: M-28 and M-29. M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).

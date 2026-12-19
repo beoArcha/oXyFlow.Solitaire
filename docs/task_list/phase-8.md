@@ -298,6 +298,7 @@ gate P8-07.
     part 1 (T-101).
   - Every curated deal is proven at the default budget.
 - **Progress:** part 1 started 2026-12-16 on the shared board: Spider (#646), the FreeCell family (#648), the board split and the talon prepared for Klondike (#650), all behaviour-neutral. Then Klondike (#652), the legacy Klondike path removed (#653), Golf and TriPeaks on a shared waste (#654). Then the shared board steps and layouts for Klondike (#657, #658), Golf, TriPeaks and Pyramid (#659), Spider (#660), FreeCell (#661) and Yukon (#662) under the CCN limits; the solver module is at 12.6 % duplication. Part 1 was closed by the owner on 2026-12-17 without the quiet-machine timing (the busy-machine runs were noisy; memory unchanged, worst lane pair 29.55 MiB). Part 2 starts after P7-13, which is done (2026-12-18).
+- **Done (2026-12-18):** part 2: the curated table names a variant by its stable key (#679) and was generated again with the final solvers, every curated deal proven at the default budget, `PROOF_BUDGET_FACTOR` gone (#680).
 
 ### P6-11 — Hints off the redraw path, and no repeated positions
 
@@ -364,6 +365,7 @@ gate P8-07.
   (two deals that differ only in hidden cards give the same hint); the memory of 1, 3 and N with a long, short and
   empty stock; full knowledge may differ. TUI tests: the setting changes the hint; every complete locale. The hints-only
   table of T-48 measured for both knowledge modes.
+- **Done (2026-12-18), decision T-102:** the knowledge per session (#681), the setting (#682), solver hints with full knowledge or nothing hidden (#683), sampled worlds and the stock memory for the player's knowledge (#684), the hints-only benchmark of three modes (#687), a quorum and a margin so the player's knowledge never wins fewer deals than the rules (#689), and the third value "rules only" (#693). The owner chose the player's knowledge as the default and full knowledge for the in-play "from here" answer.
 
 ## Solver engine: lane C (2026-12-06)
 
@@ -719,7 +721,9 @@ Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
 - **Scope:** the rules above, for the engine, the games and the solver. In the solver the macro `waste_model!` of `solver/waste/`
   (O-137, #659), which writes the whole `Model`, `FromStart` and recipe code of Golf and TriPeaks, gives way to plain `impl`
   blocks in `golf/` and `tripeaks/` that call the shared functions of `waste/`, so each game reads and navigates like the others
-  (owner 2026-12-17).
+  (owner 2026-12-17). The list of heavy searches of T-70, today `is_heavy_search` in `crates/tui/src/solver.rs` (P8-31, #685)
+  beside the measured threshold of `solver_memory.rs`, becomes part of the solver recipe in `oxysol-core`, so one source
+  says which search is heavy (review 2026-12-18; the TUI side changes with it).
 - **Acceptance:** all tests pass unchanged, with the same solver node counts; `solver_perf.rs` is at most 5% slower; the PR lists the comments that were wrong; no macro writes a `Model` implementation.
 
 ### P8-15 — Clean code: the screens of `oxysol-tui`
@@ -737,7 +741,8 @@ Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P8-15
 - **Files:** `crates/tui/src/**`
-- **Scope:** the rules above, for everything outside `screens/`: the application, widgets, themes, card styles, input, mouse and localization. Localization keys used in more than one place get one constant.
+- **Scope:** the 200 ms interface tick is named once: today `TICK` in `terminal.rs` and `INTERFACE_TICK` in
+  `widgets/solver_work.rs` (P8-31, #686) say the same (review 2026-12-18). Then the rules above, for everything outside `screens/`: the application, widgets, themes, card styles, input, mouse and localization. Localization keys used in more than one place get one constant.
 - **Acceptance:** as P8-15.
 
 ## Tests
@@ -991,6 +996,7 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31, then P8-32 in pha
   the next question starts at once; a test that a heavy deals search is stopped for a heavy position question and asked
   again; the solver table of seeds 0-49 is unchanged and at most 2 % slower; tests with a held solver for every place:
   the animation moves, stands still with reduced motion, the stop is offered and works by keyboard and mouse.
+- **Done (2026-12-18):** a real stop and at most one heavy search (#685), one `SolverWorkWidget` at the four places (#686), the time worked and how to stop after one second (#688), and the stop key `t` in the key table with a deterministic preemption test (#691). The stop ends within 1.5-3.5 ms, the solver table of seeds 0-49 is 0.57 % slower, the two lanes stay at 30.50 MiB measured.
 
 ### P8-33 — Settings: the "No moves left" dialog can be switched off
 

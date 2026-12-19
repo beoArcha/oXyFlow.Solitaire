@@ -2,16 +2,16 @@
 
 mod parse;
 
-use crate::game::FreeCellRules;
+use crate::game::{FreeCellRules, SINGLE_DECK_SIZE};
 use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
+pub(super) use crate::solver::board::SUITS;
 use crate::solver::board::{Columns, Foundations};
 use crate::solver::face::{self, Face, NONE, RANKS, rank};
 use crate::solver::hash::PositionHash;
 
 pub(super) const MAX_COLUMNS: usize = 10;
 pub(super) const MAX_CELLS: usize = 8;
-pub(super) const SUITS: usize = 4;
-pub(super) const DECK: u8 = 52;
+pub(super) const DECK: u8 = SINGLE_DECK_SIZE as u8;
 pub(super) const COLUMN_CAPACITY: usize = 24;
 const KING_RANK: u8 = RANKS - 1;
 

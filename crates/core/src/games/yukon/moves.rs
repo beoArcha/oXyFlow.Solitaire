@@ -47,16 +47,59 @@ impl Yukon {
 
     /// The hint candidates, best first: a card to a foundation, then a group that uncovers a
     /// face-down card, then a group that leaves a card it did not fit on, or empties a column,
-    /// then the waste onto a column, and last the stock turn. Never a move out of a foundation and
-    /// never a group that already rests on a card it fits, so following the hints cannot move a
-    /// group back and forth.
+    /// then the waste onto a column, then a foundation take-back that enables a gain, and last the
+    /// stock turn. Never a group that already rests on a card it fits, so following the hints
+    /// cannot move a group back and forth.
     pub(super) fn suggestions(&self) -> Vec<Move> {
         let moves = self.enumerate_moves();
         let mut ranked = ranked_hints(self, &moves, &HINT_RULES);
+        ranked.extend(self.useful_take_backs(&moves));
         if moves.contains(&Move::Stock) {
             ranked.push(Move::Stock);
         }
         ranked
+    }
+
+    fn useful_take_backs<'a>(&'a self, moves: &'a [Move]) -> impl Iterator<Item = Move> + 'a {
+        moves
+            .iter()
+            .copied()
+            .filter(|&mv| self.take_back_enables_gain(mv))
+    }
+
+    fn take_back_enables_gain(&self, mv: Move) -> bool {
+        let Move::Transfer {
+            from: PileRef::Foundation(_),
+            to,
+            count: 1,
+        } = mv
+        else {
+            return false;
+        };
+        let mut next = self.clone();
+        next.execute(mv).is_ok() && self.enables_gain_onto(&next, to)
+    }
+
+    fn enables_gain_onto(&self, next: &Self, to: PileRef) -> bool {
+        self.waste_gains_onto(next, to)
+            || columns().any(|from| from != to && self.column_gains_onto(next, from, to))
+    }
+
+    fn waste_gains_onto(&self, next: &Self, to: PileRef) -> bool {
+        self.rules.has_stock()
+            && next.check_transfer(PileRef::Waste, to, 1).is_ok()
+            && self.check_transfer(PileRef::Waste, to, 1).is_err()
+    }
+
+    fn column_gains_onto(&self, next: &Self, from: PileRef, to: PileRef) -> bool {
+        let Some(column) = self.column(from) else {
+            return false;
+        };
+        let Some(count) = u8::try_from(column.up.len()).ok().filter(|&c| c > 0) else {
+            return false;
+        };
+        next.check_transfer(from, to, count).is_ok()
+            && self.check_transfer(from, to, count).is_err()
     }
 
     fn to_foundation(&self, from: PileRef, to: PileRef, _count: u8) -> bool {

@@ -1,5 +1,3 @@
-//! Scoring helpers for 1-suit complete Spider moves.
-
 use super::super::position::{Position, RUN};
 use crate::solver::face::{Face, RANKS};
 

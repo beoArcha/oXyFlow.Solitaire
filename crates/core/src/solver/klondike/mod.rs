@@ -118,4 +118,5 @@ pub(crate) const fn recipe(budget: u64) -> SolverRecipe {
     SolverRecipe::probe_then_best_first::<Position, DFS_PASS_NODES>(budget)
         .with_budget(Position::budget_for)
         .with_covers(Position::covers)
+        .with_heavy(Position::is_heavy)
 }

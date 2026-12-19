@@ -1,5 +1,3 @@
-//! Playing and settling FreeCell moves on [`Position`].
-
 use super::is_safe_for;
 use super::position::Position;
 use super::steps::Step;

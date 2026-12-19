@@ -64,6 +64,8 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         Modal::win(),
         Modal::no_moves(true),
         Modal::no_moves(false),
+        Modal::no_win(true),
+        Modal::no_win(false),
     ];
 
     for modal in &modals {

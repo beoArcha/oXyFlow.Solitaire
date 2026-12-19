@@ -1,7 +1,7 @@
-//! Curated deals by difficulty (P5-06, decision T-49): for every game variant, five levels with
-//! three seeds each, every one proven winnable by the solver. The table is generated offline by
-//! `cargo xtask-art curated-seeds` from solver and hint measurements and checked into
-//! [`table`]; this module only reads it.
+//! Curated deals by difficulty: for every variant the solver models, five levels with three seeds
+//! each, every one proven winnable by the solver. The table is generated offline by
+//! `cargo xtask-art curated-seeds` from solver and hint measurements and checked into [`table`];
+//! this module only reads it.
 
 mod table;
 

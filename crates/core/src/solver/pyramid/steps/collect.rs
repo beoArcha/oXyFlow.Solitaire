@@ -1,13 +1,14 @@
-//! Step generation and scoring for Pyramid.
-
 use super::super::position::{COVERS, KING_VALUE, POSITIONS, Position, Slot, TARGET};
 use super::Step;
 use crate::solver::search::StepBuf;
 
 const MAX_AVAILABLE: usize = POSITIONS + 2;
+/// Score of a stock move: behind every removal, ahead of nothing.
 const SCORE_DRAW: u32 = 100;
-const SCORE_PYRAMID_CARD: u32 = 200;
-const SCORE_UNCOVERED_CARD: u32 = 30;
+/// Score for each pyramid card a removal takes off the table.
+const SCORE_PER_PYRAMID_CARD: u32 = 200;
+/// Score for each pyramid card a removal uncovers.
+const SCORE_PER_UNCOVERED_CARD: u32 = 30;
 
 /// The cards that may leave the table, in the canonical order: stock top, waste top, then the
 /// uncovered pyramid cards row by row.
@@ -98,8 +99,8 @@ impl Position {
             Step::Remove { first, second } => {
                 let from_pyramid = |slot: Slot| u32::from(matches!(slot, Slot::Pyramid(_)));
                 let pyramid_cards = from_pyramid(first) + second.map_or(0, from_pyramid);
-                SCORE_PYRAMID_CARD * pyramid_cards
-                    + SCORE_UNCOVERED_CARD * self.uncovered_by([Some(first), second])
+                SCORE_PER_PYRAMID_CARD * pyramid_cards
+                    + SCORE_PER_UNCOVERED_CARD * self.uncovered_by([Some(first), second])
             }
         }
     }

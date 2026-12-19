@@ -1,7 +1,7 @@
-//! The one list of game families and variants (decision T-88). `game_list!` defines [`GameFamily`],
-//! [`Variant`], both `ALL` lists, [`Variant::rules`], [`Variant::family`], the marker structs of
-//! single-variant families, the save deserialization wire enum, and a compile-time exhaustiveness
-//! check per rule-set enum so a rule-set value left out of the list does not compile.
+//! The one list of game families and variants. `game_list!` defines [`GameFamily`], [`Variant`],
+//! both `ALL` lists, [`Variant::rules`], [`Variant::family`], the marker structs of single-variant
+//! families, the save deserialization wire enum, and a compile-time exhaustiveness check per
+//! rule-set enum so a rule-set value left out of the list does not compile.
 
 use serde::{Deserialize, Serialize};
 
@@ -22,8 +22,8 @@ pub enum SuitCount {
     Four,
 }
 
-/// Pyramid rule set (R-11): `Relaxed` allows 3 passes through the stock and is won when the pyramid
-/// is empty; `Classic` allows 1 pass and is won when all 52 cards are removed.
+/// Pyramid rule set: `Relaxed` allows 3 passes through the stock and is won when the pyramid is
+/// empty; `Classic` allows 1 pass and is won when all 52 cards are removed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PyramidRules {
@@ -31,8 +31,8 @@ pub enum PyramidRules {
     Classic,
 }
 
-/// Rule set of the Yukon family (P4-10a). Every rule set shares the Yukon group moves; it chooses
-/// only how columns are built and how the cards are dealt (`games::yukon::family`).
+/// Rule set of the Yukon family. Every rule set shares the Yukon group moves; it chooses only how
+/// columns are built and how the cards are dealt (`games::yukon::family`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum YukonRules {
@@ -49,9 +49,9 @@ pub enum YukonRules {
     Australian,
 }
 
-/// Rule set of the FreeCell family (P7-10, P7-11): `Classic` builds columns down in alternating
-/// colors, `BakersGame` in the same suit, `EightOff` and `SeahavenTowers` in the same suit with
-/// kings only on empty columns.
+/// Rule set of the FreeCell family: `Classic` builds columns down in alternating colors,
+/// `BakersGame` in the same suit, `EightOff` and `SeahavenTowers` in the same suit with kings only
+/// on empty columns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FreeCellRules {
@@ -61,8 +61,8 @@ pub enum FreeCellRules {
     SeahavenTowers,
 }
 
-/// Rule set of the Scorpion family (P7-05, P7-57): the same moves; the deal and the empty-column
-/// rule differ (`games::scorpion::setup`).
+/// Rule set of the Scorpion family: the same moves; the deal and the empty-column rule differ
+/// (`games::scorpion`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScorpionRules {

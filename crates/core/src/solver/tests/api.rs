@@ -6,9 +6,9 @@ use crate::game::{
     SuitCount, Variant, YukonRules, deal,
 };
 use crate::solver::{
-    SolveBudget, Verdict, default_budget, default_budget_with, has_model, replays_to_win,
-    replays_to_win_with, solve, solve_from_with, solve_report, solve_report_with, solve_stoppable,
-    solve_stoppable_with, solve_with,
+    SolveBudget, Verdict, default_budget, default_budget_with, has_model, is_heavy_search,
+    replays_to_win, replays_to_win_with, solve, solve_from_with, solve_report, solve_report_with,
+    solve_stoppable, solve_stoppable_with, solve_with,
 };
 
 const KLONDIKE_1: Variant = Variant::Klondike(DrawCount::One);
@@ -526,4 +526,75 @@ fn option_aware_default_budgets_keep_defaults_and_raise_limited_klondike() {
         SolveBudget::default_for_with(scorpion, GameOptions::DEFAULT).nodes,
         0
     );
+}
+
+#[test]
+fn heavy_searches_match_the_memory_budget_list_across_variants_and_options() {
+    let heavy_defaults: Vec<Variant> = Variant::ALL
+        .into_iter()
+        .filter(|variant| is_heavy_search(*variant, GameOptions::DEFAULT))
+        .collect();
+    assert_eq!(
+        heavy_defaults,
+        vec![SPIDER_2, SPIDER_4, RELAXED, AUSTRALIAN]
+    );
+    for rules in [
+        ScorpionRules::Classic,
+        ScorpionRules::Wasp,
+        ScorpionRules::ThreeBlindMice,
+    ] {
+        assert!(!is_heavy_search(
+            Variant::Scorpion(rules),
+            GameOptions::DEFAULT
+        ));
+    }
+    for draw in [KLONDIKE_1, KLONDIKE_3] {
+        for passes in [StockPasses::Unlimited, StockPasses::Three, StockPasses::One] {
+            for any_empty in [false, true] {
+                let options = GameOptions {
+                    klondike_passes: passes,
+                    klondike_any_empty: any_empty,
+                    ..GameOptions::DEFAULT
+                };
+                assert_eq!(
+                    is_heavy_search(draw, options),
+                    passes != StockPasses::Unlimited,
+                    "{draw:?} {passes:?} any_empty={any_empty}"
+                );
+            }
+        }
+    }
+    for variant in Variant::ALL {
+        let base = is_heavy_search(variant, GameOptions::DEFAULT);
+        for opt in variant.rules().options() {
+            let mut changed = GameOptions::DEFAULT;
+            assert!(opt.apply(&mut changed, 1), "{variant:?} {}", opt.name);
+            let expected = if matches!(variant, Variant::Klondike(_))
+                && opt.id == crate::game::OptionId::KlondikePasses
+            {
+                changed.klondike_passes != StockPasses::Unlimited
+            } else {
+                base
+            };
+            assert_eq!(
+                is_heavy_search(variant, changed),
+                expected,
+                "{variant:?} {}",
+                opt.name
+            );
+        }
+        let other_family = GameOptions {
+            klondike_passes: StockPasses::One,
+            golf_wrap: true,
+            freecell_cells: FreeCellCells::One,
+            ..GameOptions::DEFAULT
+        };
+        if !matches!(variant, Variant::Klondike(_)) {
+            assert_eq!(
+                is_heavy_search(variant, other_family),
+                base,
+                "{variant:?} unrelated options"
+            );
+        }
+    }
 }

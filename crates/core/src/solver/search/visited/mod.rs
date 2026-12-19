@@ -7,9 +7,7 @@ mod keys;
 pub(in crate::solver) use keys::VisitedKey;
 pub(in crate::solver::search) use keys::VisitedSet;
 
-/// Maximum load factor numerator (0.7 = 7 / 10).
 const LOAD_NUMERATOR: u64 = 7;
-/// Maximum load factor denominator (0.7 = 7 / 10).
 const LOAD_DENOMINATOR: u64 = 10;
 /// Minimum slot count so even a zero-budget search has room for root and its first probe.
 const MIN_SLOTS: usize = 4;
@@ -58,7 +56,6 @@ pub(in crate::solver) struct VisitedTable<K: VisitedKey> {
 }
 
 impl<K: VisitedKey> VisitedTable<K> {
-    /// Allocates a table sized for `budget` nodes at load factor at most 0.7.
     pub(in crate::solver) fn with_budget(budget: u64) -> Self {
         let slots = slots_for_budget(budget);
         Self {

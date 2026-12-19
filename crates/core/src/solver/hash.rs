@@ -7,6 +7,8 @@ use std::hash::{BuildHasherDefault, Hash, Hasher};
 
 const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
 
+/// SplitMix64 finalizer: avalanches every input bit over the whole word, so sequential
+/// keys spread evenly instead of clustering in the visited tables' first probes.
 #[inline]
 pub(super) fn mix(value: u64) -> u64 {
     let mut z = value;
@@ -15,7 +17,6 @@ pub(super) fn mix(value: u64) -> u64 {
     z ^ (z >> 31)
 }
 
-/// Accumulates numbers and byte runs into a 128-bit key.
 #[derive(Clone, Copy)]
 pub(super) struct PositionHash {
     a: u64,
@@ -37,16 +38,16 @@ impl PositionHash {
 
     pub(super) fn feed_bytes(&mut self, bytes: &[u8]) {
         self.feed(u64::try_from(bytes.len()).unwrap_or(u64::MAX));
-        for chunk in bytes.chunks(8) {
+        for chunk in bytes.chunks(size_of::<u64>()) {
             let packed = chunk
                 .iter()
-                .fold(0u64, |packed, &byte| (packed << 8) | u64::from(byte));
+                .fold(0u64, |packed, &byte| (packed << u8::BITS) | u64::from(byte));
             self.feed(packed);
         }
     }
 
     pub(super) fn key(self) -> u128 {
-        (u128::from(self.a) << 64) | u128::from(self.b)
+        (u128::from(self.a) << u64::BITS) | u128::from(self.b)
     }
 
     pub(super) fn short(self) -> u64 {
@@ -96,7 +97,7 @@ impl Hasher for KeyHasher {
 
     fn write_u128(&mut self, value: u128) {
         let low = u64::try_from(value & u128::from(u64::MAX)).unwrap_or(0);
-        let high = u64::try_from(value >> 64).unwrap_or(0);
+        let high = u64::try_from(value >> u64::BITS).unwrap_or(0);
         self.0 = low ^ high;
     }
 }

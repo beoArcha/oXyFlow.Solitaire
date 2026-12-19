@@ -1,12 +1,32 @@
 //! Heuristic evaluation and dead-end detection for 2- and 4-suit Spider positions.
 
-use super::position::{COLUMNS, Position};
+use super::position::{COLUMNS, Position, RUN};
+use crate::game::DOUBLE_DECK_SIZE;
 use crate::solver::face::{Face, KING, rank, suit};
 
-const DECK_CARDS: u32 = 104;
-const CARDS_PER_RUN: u32 = 13;
+const DECK_CARDS: u32 = DOUBLE_DECK_SIZE as u32;
+const CARDS_PER_RUN: u32 = RUN as u32;
 const EMPTY_BONUSES: [u32; 5] = [0, 26, 44, 56, 62];
 const MAX_EMPTY_BONUS: u32 = 62;
+
+/// One card still to collect into a run.
+const PER_CARD_LEFT: u32 = 16;
+/// One face-down card still hidden.
+const PER_HIDDEN_CARD: u32 = 26;
+/// One run segment in a column.
+const PER_RUN: u32 = 22;
+/// One card still in the stock.
+const PER_STOCK_CARD: u32 = 27;
+/// One pair of face-up cards that does not descend in rank.
+const PER_INVERSION: u32 = 10;
+/// One pair that descends by more than one rank.
+const PER_GAP: u32 = 6;
+/// One descending pair that breaks the suit.
+const PER_SOFT_BREAK: u32 = 2;
+/// One run segment buried above a face-down card.
+const PER_BURIED_RUN: u32 = 3;
+/// One face-up card outside a clean king run.
+const PER_FACE_UP_CARD: u32 = 3;
 
 struct ColumnMetrics {
     runs: u32,
@@ -150,15 +170,15 @@ impl Position {
         let empty_penalty = MAX_EMPTY_BONUS - EMPTY_BONUSES[empty.min(EMPTY_BONUSES.len() - 1)];
         let non_king_up = face_up_total.saturating_sub(clean_king_cards);
         let hidden_u32 = u32::try_from(hidden_total).unwrap_or(0);
-        16 * cards_left
-            + 26 * hidden_u32
-            + 22 * runs
-            + 27 * stock_len
-            + 10 * inversions
-            + 6 * gaps
-            + 2 * soft_breaks
-            + 3 * buried_runs
-            + 3 * non_king_up
+        PER_CARD_LEFT * cards_left
+            + PER_HIDDEN_CARD * hidden_u32
+            + PER_RUN * runs
+            + PER_STOCK_CARD * stock_len
+            + PER_INVERSION * inversions
+            + PER_GAP * gaps
+            + PER_SOFT_BREAK * soft_breaks
+            + PER_BURIED_RUN * buried_runs
+            + PER_FACE_UP_CARD * non_king_up
             + empty_penalty
     }
 }

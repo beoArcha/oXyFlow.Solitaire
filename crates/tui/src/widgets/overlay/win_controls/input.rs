@@ -36,7 +36,8 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
             | Action::Dock(_)
             | Action::GameSelect(_)
             | Action::Settings(_)
-            | Action::Stats(_),
+            | Action::Stats(_)
+            | Action::Work(_),
         )
         | None => return false,
     };

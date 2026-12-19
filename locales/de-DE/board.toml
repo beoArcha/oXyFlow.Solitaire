@@ -305,6 +305,10 @@ no_finish = "Gewinn noch nicht sicher"
 title = "Keine Züge mehr"
 body = "Es ist kein Zug mehr möglich. Dieses Spiel ist nicht mehr zu gewinnen."
 
+[no_win]
+title = "Von hier aus nicht mehr zu gewinnen"
+body = "Keine Zugfolge führt mehr zum Gewinn."
+
 [header.option]
 passes_three = "3 Durchgänge"
 passes_one = "1 Durchgang"

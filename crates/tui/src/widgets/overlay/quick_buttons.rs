@@ -102,7 +102,8 @@ impl QuickButton {
                 | Action::Dock(_)
                 | Action::GameSelect(_)
                 | Action::Settings(_)
-                | Action::Stats(_),
+                | Action::Stats(_)
+                | Action::Work(_),
             )
             | None => None,
         }

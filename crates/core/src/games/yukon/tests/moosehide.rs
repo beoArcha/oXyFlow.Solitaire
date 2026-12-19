@@ -129,12 +129,14 @@ fn following_the_hints_never_repeats_a_position() {
     }
 
     for seed in 0..60 {
-        let mut game = Yukon::deal(YukonRules::Moosehide, seed);
-        let mut seen = HashSet::from([key(&game.piles())]);
-        while let Some(hint) = game.hint(HintKnowledge::DEFAULT) {
-            assert_eq!(game.apply(hint), Ok(()), "seed {seed}: {hint:?}");
+        let mut session =
+            crate::session::Session::new(crate::game::Variant::Yukon(YukonRules::Moosehide), seed);
+        session.set_hint_knowledge(HintKnowledge::Rules);
+        let mut seen = HashSet::from([key(&session.game().piles())]);
+        while let Some(hint) = session.rule_hint() {
+            assert_eq!(session.apply(hint), Ok(()), "seed {seed}: {hint:?}");
             assert!(
-                seen.insert(key(&game.piles())),
+                seen.insert(key(&session.game().piles())),
                 "seed {seed}: a position came back"
             );
         }

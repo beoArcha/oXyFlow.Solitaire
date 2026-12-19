@@ -3,10 +3,15 @@
 
 mod steps;
 
+use crate::game::GameOptions;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{RankWrap, rank_plays_onto, rank_plays_onto_with_king_stops};
 use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
+use crate::solver::recipe::{FromStart, SolverRecipe};
+use crate::solver::search::Strategy;
 
+#[cfg(test)]
+pub(super) use steps::engine_move;
 pub(super) use steps::{Step, collect_direct, order_steps, play_step};
 
 pub(super) const STOCK_CAPACITY: usize = 24;
@@ -80,6 +85,9 @@ impl RankStock {
         self.is_dead_with(rank_bits, wrap, false, can_start_now)
     }
 
+    /// True when the remaining ranks form more groups than chains can still start: each
+    /// stock card left starts one chain, plus the chain the current waste can already
+    /// continue when `can_start_now`, and every group needs a chain of its own.
     #[inline]
     pub(super) fn is_dead_with(
         &self,
@@ -106,6 +114,9 @@ impl RankStock {
     }
 }
 
+/// Rank groups when a king on the waste ends a chain: the other ranks are grouped on
+/// their own, and a remaining king adds a group unless a rank it can be played onto is
+/// also out, so the king can continue that rank's group instead of starting one.
 fn king_stops_groups(rank_bits: u16, wrap: RankWrap) -> usize {
     let king_bit = 1u16 << face::KING;
     let non_king = rank_bits & !king_bit;
@@ -122,78 +133,9 @@ pub(super) fn ranks_of(piles: &[PileSnapshot], pile: PileRef) -> impl Iterator<I
         .map(|table_card| rank(face::face(table_card.card)))
 }
 
-macro_rules! waste_model {
-    ($key:ty, $limit:expr, $pile:expr) => {
-        impl Position {
-            fn play_step(&mut self, step: Step, sink: &mut impl $crate::solver::search::MoveSink) {
-                $crate::solver::waste::play_step(self, step, $pile, Self::draw, Self::play, sink);
-            }
-
-            #[cfg(test)]
-            fn engine_move(&self, step: Step) -> Option<$crate::moves::Move> {
-                let mut moves = Vec::new();
-                self.clone().play_step(step, &mut moves);
-                moves.pop()
-            }
-        }
-
-        impl $crate::solver::search::Model for Position {
-            type Step = Step;
-            type Key = $key;
-
-            fn is_won(&self) -> bool {
-                Position::is_won(self)
-            }
-
-            fn key(&self) -> $key {
-                Position::key(self)
-            }
-
-            fn steps(&self, out: &mut $crate::solver::search::StepBuf<Step>) {
-                self.ordered(out);
-            }
-
-            fn apply(&mut self, step: Step) {
-                self.play_step(step, &mut $crate::solver::search::NoMoves);
-            }
-
-            fn replay(&mut self, step: Step, moves: &mut Vec<$crate::moves::Move>) {
-                self.play_step(step, moves);
-            }
-
-            fn pack_step(step: Step) -> Option<u16> {
-                step.pack_with($limit)
-            }
-
-            fn unpack_step(raw: u16) -> Option<Step> {
-                Step::unpack_with($limit, raw)
-            }
-
-            fn settle(&mut self, _moves: &mut Vec<$crate::moves::Move>) {}
-
-            fn is_dead(&self) -> bool {
-                Position::is_dead(self)
-            }
-
-            fn search_depth_first(
-                &self,
-                prefix: &[$crate::moves::Move],
-                budget: u64,
-                hooks: $crate::solver::search::Hooks,
-            ) -> $crate::solver::search::Searched {
-                $crate::solver::search::run_depth_first_table(self, prefix, budget, hooks)
-            }
-        }
-
-        /// Depth-first recipe with default node budget `budget`.
-        pub(crate) const fn recipe(budget: u64) -> $crate::solver::recipe::SolverRecipe {
-            $crate::solver::recipe::SolverRecipe::complete::<Position>(
-                $crate::solver::search::Strategy::DepthFirst,
-                budget,
-            )
-            .with_covers(covers)
-        }
-    };
+pub(super) const fn depth_first_recipe<M: FromStart>(
+    budget: u64,
+    covers: fn(GameOptions) -> bool,
+) -> SolverRecipe {
+    SolverRecipe::complete::<M>(Strategy::DepthFirst, budget).with_covers(covers)
 }
-
-pub(super) use waste_model;

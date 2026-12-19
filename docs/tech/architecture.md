@@ -154,8 +154,8 @@ pub struct StockStatus { pub recycles: u32, pub recycles_left: Option<u32>, pub 
 pub trait Game {
     fn apply(&mut self, mv: Move) -> Result<(), MoveError>;
     fn legal_moves(&self) -> Vec<Move>;
-    fn hint_candidates(&self) -> Vec<Move>;              // legal, best first, no duplicates; not every legal move is a candidate
-    fn hint(&self) -> Option<Move>;                      // provided: the first candidate
+    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move>;  // legal, best first, no duplicates; not every legal move is a candidate
+    fn hint(&self, knowledge: HintKnowledge) -> Option<Move>;          // provided: the first candidate
     fn fork(&self) -> Box<dyn Game>;                     // an independent copy
     fn is_won(&self) -> bool;
     fn piles(&self) -> Vec<PileSnapshot>;
@@ -189,7 +189,9 @@ Rules of the `Game` contract:
   writes `hint` any more). A game leaves out the moves its rules refuse on purpose — Klondike never
   empties a foundation, FreeCell never moves a card off the card it builds on — so a candidate is
   not the whole of `legal_moves()`; the tie of equal ranks keeps the order of `legal_moves()`.
-  `hint_candidates` is pure and stateless like the rest of the game.
+  `hint_candidates` is pure and stateless like the rest of the game. Its `HintKnowledge` (T-102)
+  only decides whether the look ahead may pass a move that shows the player a card: `Full` may,
+  `Player { stock_memory }` and `Rules` may not.
 - `fork()` returns an independent copy of the running game (`Box::new(self.clone())` in every
   game), so a caller can apply a candidate and look at the result without touching its own game.
   `Session::hint` and the look ahead of a hint profile use it; nothing else needs it.
@@ -431,6 +433,7 @@ The session implements history by replaying the move log from the seed (decision
 
 ```rust
 pub struct SessionRecord { pub variant: Variant, pub seed: u64, pub options: GameOptions, pub moves: Vec<Move>, pub cursor: usize }  // options: serde default, omitted when default
+pub enum HintAnswer { Move(Move), NoWinPossible, NoMove }  // what a hint says now (P8-30)
 pub enum RestoreError {
     CursorBeyondMoves { cursor: usize, len: usize },
     MoveRejected { index: usize, source: MoveError },        // replay of the log failed at `index`
@@ -449,7 +452,11 @@ impl Session {
     pub fn restart(&mut self);                                    // same deal, empty history
     pub fn game(&self) -> &dyn Game;
     pub fn legal_moves(&self) -> &[Move];                         // worked out once per position, then kept
-    pub fn hint(&self) -> Option<Move>;                           // first candidate whose result is a new position; pure
+    pub fn hint(&self) -> Option<Move>;                           // the hint under the session's knowledge (T-102); pure
+    pub fn hint_answer(&self) -> HintAnswer;                      // wraps hint() and adds NoWinPossible once proven (P8-30); pure
+    pub fn rule_hint(&self) -> Option<Move>;                      // the rule candidates only, never the solver; for every redraw
+    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge);  // drops the kept hints only when the value changes
+    pub fn hint_knowledge(&self) -> HintKnowledge;
     pub fn played(&self) -> &[Move];
     pub fn forced_finish(&self) -> Option<Vec<Move>>;
     pub fn variant(&self) -> Variant;
@@ -467,17 +474,56 @@ deal function; the public API only offers `new` and `restore`, which use `deal`.
 move, so as many keys as moves plus one (T-85). The key is a hash of `piles()` — every pile,
 its card ids and which cards are face up — and it is derived, never saved, so the record format does
 not change. A new move truncates the keys together with the moves; undo and redo only move the
-cursor, because the positions the game has had are always `..=cursor`. `Session::hint` asks the game
-for its candidates, applies each to a `fork` and takes the first whose position is not among those
+cursor, because the positions the game has had are always `..=cursor`. `Session::rule_hint` asks the
+game for its candidates, applies each to a `fork` and takes the first whose position is not among those
 keys, so following the hints cannot walk in a circle (a full stock round that returns to the deal is
-such a repeat); it returns `None` when every candidate repeats. It is pure: the game, the record and
-the keys are unchanged.
+such a repeat); it returns `None` when every candidate repeats. Every hint is pure: the game, the
+record and the keys are unchanged.
 
-Both answers of a position — `legal_moves` and `hint` — are worked out at the first question and kept
-in two `OnceCell`s beside the game, not in the record (T-85). Every change that moves the position
+`Session::hint` answers by the session's `HintKnowledge` (T-102, `crates/core/src/session/hint.rs`):
+
+- `Rules`: exactly `rule_hint`.
+- `Full`, or `Player { .. }` when nothing is unknown to the player (no face-down card, no stock card
+  outside the stock memory): the first move of `solve_from_with` at `HINT_BUDGET` (40,000 positions).
+- `Player { stock_memory }` with unknown cards: `SAMPLE_WORLDS` (5) completions of the unknown cards
+  are searched with `solve_from_piles` at `SAMPLE_WORLD_BUDGET` (3,500 positions each). The
+  completions come from a deterministic generator seeded only by the visible state and the stock
+  memory, never by the deal seed (`session/{position,sample,vote}.rs`). A first move wins the vote with at least
+  `VOTE_QUORUM` (3) worlds, and it replaces the rule hint only by a clear margin (`session/vote.rs`):
+  against `Move::Stock` as the rule move the quorum is enough, against a rule move that shows a card
+  it needs `REVEALING_RULE_QUORUM` (4) worlds, and against any other rule move it must win `CLEAR_MARGIN` (2) more completed worlds after it than after the rule move.
+- In every case the solver's move must be legal in the real game and lead to a new position; otherwise,
+  and for a variant without a solver model or an option the solver does not cover, the answer is
+  `rule_hint`.
+
+The stock memory (`session/stock_memory.rs`) is derived move by move from what the player saw: the
+last `stock_memory` stock cards seen, each with its place in the talon, so Klondike draw 3 keeps its
+triples. It is kept per position beside the keys, so undo, redo, restart and restore give the memory
+of that point and never a card from an undone draw. The in-play "from here" answer (O-115) always
+uses full knowledge; the knowledge applies only to hints.
+
+The answers of a position — `legal_moves`, `rule_hint`, `hint` and `hint_answer` — are worked out at the first question
+and kept in `OnceCell`s beside the game, not in the record (T-85). Every change that moves the position
 (`apply`, `undo`, `redo`, `restart`) drops them in one place after it succeeds, so a refused move keeps
-them and a redraw of an unchanged position asks the game nothing; the TUI calls `Session::legal_moves`
-and `Session::hint`, never the game, for what the board shows. A hint is computed when it is asked for, never per frame (T-85).
+them and a redraw of an unchanged position asks the game nothing; `set_hint_knowledge` drops `rule_hint`,
+`hint` and `hint_answer` only when the value changes. The TUI calls `Session::legal_moves`
+and `Session::rule_hint` for what the board shows on every redraw, and `Session::hint` (or
+`Session::hint_answer`) only when the player asks for a hint, so the solver never runs per frame (T-85, T-102).
+
+`Session::hint_answer` returns a `HintAnswer` (contract added in P8-30):
+
+- `HintAnswer::Move(mv)` when `Session::hint()` returns `Some(mv)`.
+- `HintAnswer::NoWinPossible` only when `Session::hint()` returns `None` (no candidate brings anything
+  new), the game is not won, and a complete search of all legal moves from the current position under
+  the player's knowledge proves that every path stays inside a closed circle without revealing an
+  unknown card, drawing an unknown stock card, or reaching a win (a stock that has been turned through
+  once is known). When a position limit is reached first, nothing is claimed. *(The search itself is
+  coming with P8-30; until then this variant is never returned.)*
+- `HintAnswer::NoMove` when no usable move was found and no impossibility was proven (including a won
+  game, a search that hit its position limit, or before the P8-30 search is added).
+
+`hint_answer` reuses the cached `Session::hint()` result when computing its own `OnceCell`, so
+calling both on the same position asks the game and the solver at most once.
 
 Serialized types (`SessionRecord`, `Move`, `PileRef`, `Variant`) have stable serde names.
 
@@ -840,7 +886,8 @@ pub struct NullClipboard;                                // every copy fails wit
   puts them back, so the tail is `?: keys` only). `screens/board/guidance.rs` builds both rows from the
   controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI,
   and the session answers the first two once per position and keeps them (T-85), so drawing the board
-  again asks the game nothing, and the `h` entry appears exactly when `Session::hint` has an answer.
+  again asks the game nothing, and the `h` entry appears exactly when `Session::rule_hint` has an answer; `h` itself asks `Session::hint_answer`,
+  which may use the solver (T-102), so with full knowledge `h` can answer where the entry is not shown. `HintAnswer::Move(mv)` marks the move as before; `NoMove` keeps the old answer (the no-moves dialog when its switch is off and no legal move is left, else `board.status.no_hint`); `NoWinPossible` marks no card, plays the illegal cue, and always shows the `board.no_win.title` / `board.no_win.body` dialog with undo (when allowed and possible), restart, new game and menu (the no-moves dialog switch gates only a dialog opened by itself after a move, never this hint answer); the guide keeps that no-win state and its undo, restart and new game actions until the position changes, and a redraw never asks for a hint answer.
   `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
   `Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
   `snapshot::FileExporter`) with `Settings::export_view` and `Settings::export_format` (the two rows of the
@@ -942,16 +989,16 @@ pub struct NullClipboard;                                // every copy fails wit
   `true`; when off, `a`, `e` and a double-click are refused with `board.status.quick_off`, the `Do:` row and the guide leave
   out quick move and waste quick move, and the moves window shows quick move unavailable with `board.moves.reason.quick_off`), `waste_key` (`WasteKey`, default `Automatic`, an older value loads as `Automatic`, `e` mode while `quick_move` is on) and `no_moves_dialog` (P8-33, default `true`, an older value loads as `true`; when off, `settle` opens nothing by itself, the stuck guidance says the game can no longer be won and offers undo, restart, new game and a hint, and a hint with no legal moves opens the dialog; the switch gates only the by-itself opening, never a hint answer); `settings/aids.rs` holds them as
   `Aids` (a `Copy` value; `Settings::aids()` and `with_aids()`) and `Aid` (one row: label, description and value keys,
-  `toggled`, `stepped`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). `Gameplay` also holds the `winnable_only` row (`Field::WinnableOnly`, P8-56), after no moves dialog and before the game options: the same `Settings::winnable_only` the game selection switches read below, changed through `Effect::Apply` so a flip in either screen shows in the other at once. Directly after it sit the two export rows (`Field::ExportView`, `Field::ExportFormat`, P8-40), before the game options: `Settings::export_view` (`ExportView { Player, Full }`, player by default) and `Settings::export_format` (`ExportFormat { Json, Toml }`, JSON by default), stored like every other setting and passed to the exporter by the board command `x`. There is one rule everywhere: every change in Settings, in quick options, and via `g` or `v` on the board (`Effect::Apply`) applies at once and saves to `Settings` for all games. The board and the modal layer draw directly with `App::settings` (`ViewCtx::settings`), so changes in Settings reach a paused and resumed game too. `target_marks: false` leaves `Marks::targets`
+  `toggled`, `stepped`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog, hint knowledge with its stock memory) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). `Gameplay` also holds the `winnable_only` row (`Field::WinnableOnly`, P8-56), after no moves dialog and before the game options: the same `Settings::winnable_only` the game selection switches read below, changed through `Effect::Apply` so a flip in either screen shows in the other at once. Directly after it sit the two export rows (`Field::ExportView`, `Field::ExportFormat`, P8-40), before the game options: `Settings::export_view` (`ExportView { Player, Full }`, player by default) and `Settings::export_format` (`ExportFormat { Json, Toml }`, JSON by default), stored like every other setting and passed to the exporter by the board command `x`. There is one rule everywhere: every change in Settings, in quick options, and via `g` or `v` on the board (`Effect::Apply`) applies at once and saves to `Settings` for all games. The board and the modal layer draw directly with `App::settings` (`ViewCtx::settings`), so changes in Settings reach a paused and resumed game too. `target_marks: false` leaves `Marks::targets`
   empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
   (`BoardCommand::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the fixed tail
-  of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds `sound` (`audio.enabled`, `audio.master`), `music` (`audio.music`), the eight `aids` (`widgets/overlay/quick_aids.rs`), `audio_available`, and two shared `SoundRow` widgets (`widgets/sound_row.rs`). Its rows in order are Sound, Music, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish, Quick move, Waste key (`e`), No moves dialog, followed by one always-reserved row with the answers of the winnable check (the deal and the position side by side with their signs, `checking...` while the solver works, `board.status.winnable_off` when no solver covers the game, empty before the first question) and by the four buttons New game, Restart, Winnable? and Close in that order (`widgets/overlay/quick_buttons.rs`; Tab, Shift+Tab, Up, Down wrap through the rows and the buttons; Left/Right change a row and move between the buttons, stopping at the ends; Enter and Space press; a click focuses and presses; Esc, `o` and Close close). The keys `n`, `R` and `w` also work while the dialog is open: a button press and its key both give `Effect::Board(BoardInput::Command(...))`, so each does exactly what its board key does, with the same confirmation; New game and Restart close the dialog and the board opens its confirmation, Winnable? keeps it open (`App::finish_modal`), and closing the dialog does not cancel the check, a move does. The box is as wide as the larger of `quick_options.box_width` and what the button row needs in the current language, and never wider than the screen, which `size.fit` uses too. Focus starts on Sound when audio is available (so `o`, Enter mutes and `o`, Enter again restores the level), or on the first usable row (Aura) when there is no sound device. Without a sound device (`!audio_available`), Sound and Music are dimmed when unfocused, stay reachable so their description shows the `settings.audio.*` reason (reusing `settings::unavailable_reason_key`), and editing keys or drags on them change nothing while clicks only focus them. Dependency blocking follows Settings (`settings::dependencies::blocking_switch_parts` and `blocking_aid`): when audio is available and Sound is off, Music is blocked; when Quick move is off, Waste key (`e`) is blocked (dimmed, its value in parentheses, skipped by Up/Down/Tab/Shift+Tab, and clicking it moves focus to its blocking switch without changing settings). After each key or click `App::sync_quick` compares the dialog's `aids`, `sound` and `music` against `App::settings` and applies and saves the updated `Settings` only when a value changed (avoiding redundant writes on a mouse drag within one step). The two sound rows (`Sound`, `Music`) use the shared `widgets/sound_row.rs` widget without the typed field:
+  of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds `sound` (`audio.enabled`, `audio.master`), `music` (`audio.music`), the ten `aids` (`widgets/overlay/quick_aids.rs`), `audio_available`, and two shared `SoundRow` widgets (`widgets/sound_row.rs`). Its rows in order are Sound, Music, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish, Quick move, Waste key (`e`), No moves dialog, followed by one always-reserved row with the answers of the winnable check (the deal and the position side by side with their signs, the `SolverWorkWidget` sign and `checking...` while the solver works, `board.status.winnable_off` when no solver covers the game, empty before the first question) and by the four buttons New game, Restart, Winnable? and Close in that order (`widgets/overlay/quick_buttons.rs`; Tab, Shift+Tab, Up, Down wrap through the rows and the buttons; Left/Right change a row and move between the buttons, stopping at the ends; Enter and Space press; a click focuses and presses; Esc, `o` and Close close). The keys `n`, `R` and `w` also work while the dialog is open: a button press and its key both give `Effect::Board(BoardInput::Command(...))`, so each does exactly what its board key does, with the same confirmation; New game and Restart close the dialog and the board opens its confirmation, Winnable? keeps it open (`App::finish_modal`), and closing the dialog does not cancel the check, a move does. The box is as wide as the larger of `quick_options.box_width` and what the button row needs in the current language, and never wider than the screen, which `size.fit` uses too. Focus starts on Sound when audio is available (so `o`, Enter mutes and `o`, Enter again restores the level), or on the first usable row (Aura) when there is no sound device. Without a sound device (`!audio_available`), Sound and Music are dimmed when unfocused, stay reachable so their description shows the `settings.audio.*` reason (reusing `settings::unavailable_reason_key`), and editing keys or drags on them change nothing while clicks only focus them. Dependency blocking follows Settings (`settings::dependencies::blocking_switch_parts` and `blocking_aid`): when audio is available and Sound is off, Music is blocked; when Quick move is off, Waste key (`e`) is blocked (dimmed, its value in parentheses, skipped by Up/Down/Tab/Shift+Tab, and clicking it moves focus to its blocking switch without changing settings). After each key or click `App::sync_quick` compares the dialog's `aids`, `sound` and `music` against `App::settings` and applies and saves the updated `Settings` only when a value changed (avoiding redundant writes on a mouse drag within one step). The two sound rows (`Sound`, `Music`) use the shared `widgets/sound_row.rs` widget without the typed field:
   `Enter`, `Space` or clicking the label or On/Off word switches while keeping the remembered level; `Left` and `Right`
   step the level by 5% when on and switch on at the remembered level when off; `Home` and `End` set 0% and 100% and
   switch on; clicking or dragging the track sets the level and switches on (also for 0). While a row is off it shows
   the word Off, a light track (`░`, in ASCII `:`), and its remembered percentage; the level is saved while off, so switching it on
   again, also after a restart, plays at the level the player had. The note says changes apply at once and are saved for all games, and the Sound description notes that Off also silences Music. `g` and `v` on the board (and the panel title clicks) return `Effect::Apply` and save with the settings at once without resetting selection, focus, hint or timer.
-- **Settings tabs and preview (P3-29, O-103, O-143, O-146, O-147):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `SettingsCommand::PrevTab` / `SettingsCommand::NextTab`, `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between reachable rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs). On sound rows, `widgets/sound_row.rs` handles `Enter`/`Space`/label/word (toggle), `Left`/`Right` (5% step or on at remembered level), `Home`/`End` (0%/100% and on), track click/drag (set level and on), and a digit or percentage click (opens the typed 0–100 field in place of the percentage; applying switches on, also for 0); unchanged inputs emit no write. The footer for a sound row names the arrows, the tab keys, Enter as On/Off, Back and Help; `Clear history` omits the arrows, and an unavailable row omits both arrows and Enter. `settings/dependencies.rs` defines the single switch-dependency rule (`dependent_switch` / `blocking_switch`): Sound off blocks every other row of the Sound tab except win celebration (and Music on Popular and in Quick options); Music off blocks `MusicPlace`, `FadesOnWin` and the four genres; Aura style `MarksOnly` blocks `AuraColour`, `AuraSize` and `Aura`; Quick move off blocks `WasteKey`. Unavailable rows (`is_unavailable`) stay reachable so their description says why and are never blocked. A blocked row is drawn dimmed with its value in parentheses (` ({value})`, using the arrow columns so values stay aligned), is skipped by `Up`/`Down`/wheel (wrapping between reachable rows), cannot be reached by editing keys, and clicking it moves focus to its blocking switch without changing settings. Switching a row off keeps focus on that switch; when a tab's remembered focus becomes blocked elsewhere (such as from Quick options), focus moves to the nearest reachable row above it; after a scroll-bar drag `nearest_visible` lands on a reachable row (or nearest above if the visible window is all blocked), and scrolling to the last reachable row reveals any blocked rows below it. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Face style`, `Sound`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — face style, face color, four-color deck, back style, back color, card size, table color, table texture, aura style, then indented by two columns aura color, aura size and aura scope, then target marks; `Screen` (14) — language, low vision, theme, color vision, interface size, reduced motion, symbols, color depth, full screen, window size, oXySol font, font, font size, process priority; `Sound` (13) — sound, timbre, music, then indented where it plays, fades on a win and the four genres, game effects, win effects, menu effects, win celebration; `Gameplay` (17) — guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog, winnable deals only, export view, export format, the seven game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow hit boxes follow the drawn text. `Reduced motion` leaves the screen and keeps its saved field (`Win animation` was removed in P7-44; old saves with it still load). `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
+- **Settings tabs and preview (P3-29, O-103, O-143, O-146, O-147):** Settings has five tabs (`settings/tabs.rs`, `Tab`, order in `Tab::ALL`): `Popular` (the default, leftmost), `Cards`, `Screen`, `Sound`, `Gameplay`, replacing the four-tab layout. `◄ [Popular] │ Cards │ Screen │ Sound │ Gameplay ►` uses `Theme::active_tab` (`[Name]`, bold underlined accent on surface, O-75). `index`, `next` and `previous` derive from `Tab::ALL` and wrap at both ends. `Tab` / `Shift+Tab` (and `SettingsCommand::PrevTab` / `SettingsCommand::NextTab`, `[` / `]`, plus clicks on tabs or arrows) switch tabs; `Up` / `Down` and wheel move between reachable rows of the active tab; `Left` / `Right` and `Enter` / `Space` change values (never tabs). On sound rows, `widgets/sound_row.rs` handles `Enter`/`Space`/label/word (toggle), `Left`/`Right` (5% step or on at remembered level), `Home`/`End` (0%/100% and on), track click/drag (set level and on), and a digit or percentage click (opens the typed 0–100 field in place of the percentage; applying switches on, also for 0); unchanged inputs emit no write. The footer for a sound row names the arrows, the tab keys, Enter as On/Off, Back and Help; `Clear history` omits the arrows, and an unavailable row omits both arrows and Enter. `settings/dependencies.rs` defines the single switch-dependency rule (`dependent_switch` / `blocking_switch`): Sound off blocks every other row of the Sound tab except win celebration (and Music on Popular and in Quick options); Music off blocks `MusicPlace`, `FadesOnWin` and the four genres; Aura style `MarksOnly` blocks `AuraColour`, `AuraSize` and `Aura`; Quick move off blocks `WasteKey`; hint knowledge `Full` or `Rules` blocks `StockMemory` (P6-10). Unavailable rows (`is_unavailable`) stay reachable so their description says why and are never blocked. A blocked row is drawn dimmed with its value in parentheses (` ({value})`, using the arrow columns so values stay aligned), is skipped by `Up`/`Down`/wheel (wrapping between reachable rows), cannot be reached by editing keys, and clicking it moves focus to its blocking switch without changing settings. Switching a row off keeps focus on that switch; when a tab's remembered focus becomes blocked elsewhere (such as from Quick options), focus moves to the nearest reachable row above it; after a scroll-bar drag `nearest_visible` lands on a reachable row (or nearest above if the visible window is all blocked), and scrolling to the last reachable row reveals any blocked rows below it. `Popular` holds 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Face style`, `Sound`, `Music`, `Auto-finish`) over the same `Settings` fields as their canonical rows, so changes sync both ways. Every other setting belongs to exactly one canonical tab (`settings/tab_fields.rs`, the order `FIELDS` follows): `Cards` (13) — face style, face color, four-color deck, back style, back color, card size, table color, table texture, aura style, then indented by two columns aura color, aura size and aura scope, then target marks; `Screen` (14) — language, low vision, theme, color vision, interface size, reduced motion, symbols, color depth, full screen, window size, oXySol font, font, font size, process priority; `Sound` (13) — sound, timbre, music, then indented where it plays, fades on a win and the four genres, game effects, win effects, menu effects, win celebration; `Gameplay` (19) — guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog, hint knowledge, then indented stock memory, winnable deals only, export view, export format, the seven game rules, clear history. The two-column indent of a nested row is part of its label (`Field::indent`): the dot leaders and the value column stay aligned with the other rows, and the arrow hit boxes follow the drawn text. `Reduced motion` leaves the screen and keeps its saved field (`Win animation` was removed in P7-44; old saves with it still load). `Popular`, `Cards` and `Screen` keep the card preview; `Sound` and `Gameplay` draw no pane, no hidden-pane note and center their list. The aura look is `Settings::aura_colour` `AuraColour { Theme, Text, Selection, Hint }`, `aura_style` `AuraStyle { Halo, Frame, MarksOnly }` and `aura_size` `AuraSize { Thin, Thick }` in `settings/interface.rs` (older values without the fields load as Theme, Halo, Thin). The aura
   colour is one theme token for all three halos (still told apart by symbol); `Frame` draws a line frame (`┌─┐` for the focus, `╔═╗`
   for the carried run, plain ASCII `+-|` and `#=H` in ASCII mode; a target keeps its dot), `Thick` is two rings of free cells instead of
   one. *Preview pane (O-102):* `settings/preview.rs` draws a face-down card and three face-up cards (the focused, the carried and a drop
@@ -1077,11 +1124,17 @@ pub struct NullClipboard;                                // every copy fails wit
   worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
   answers, running `oxysol_tui::solve_query`, which calls `oxysol_core::solve_stoppable_with` with
   `SolveBudget::default_for_with(variant, options)`, both lowered below the UI thread; at most two searches run at the same time,
-  one per lane, and at most one heavy search (`Query::is_heavy` / `is_heavy_search`, T-70) runs at a time, so when `Lane::Position`
+  one per lane, and at most one heavy search (`Query::is_heavy` → `oxysol_core::is_heavy_search` / `SolverRecipe::is_heavy`, against `HEAVY_THRESHOLD_BYTES`, T-70) runs at a time, so when `Lane::Position`
   needs a heavy search while `Lane::Deals` runs one, the deals search is stopped and re-asked after the position answer, keeping
   both lanes together within 32 MiB of solver heap. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
   ever; when the threads cannot start `main` uses `NullSolver` (answers `Unknown` at once). `App` polls on every input, and
-  the event loop's 200 ms tick advances a search. `Settings::winnable_only` (default `false`, an older value without
+  the event loop's 200 ms tick advances a search. *While the solver works (P8-31)* the four places that wait for it (the
+  winnable-deal search dialog, the `This deal` fact of the board header, the check in the statistics and the in-play
+  check of O-115) show one `SolverWorkWidget` (`widgets/solver_work.rs`): a sign beside the word the place already had,
+  turning with the tick (`▲ ► ▼ ◄`, ASCII `| / - \`) and still with reduced motion (`●`, ASCII `*`). After
+  `STOP_HINT_AFTER` (1 s) the line adds the seconds worked and how to stop: `Esc` in the search dialog, elsewhere the stop
+  key `t` of the key table or a click on the line; stopping works at any time and starts nothing in its place.
+  `Settings::winnable_only` (default `false`, an older value without
   the field loads as `false`) is the option `Winnable deals only (w): [On]  Off` / `…  On  [Off]` of the game selection
   and the `Winnable deals only` row of Settings `Gameplay` — one label key (`settings.row.winnable_only`) and one pair of
   state words (`settings.value.on`/`off`) for both screens, the chosen answer bracketed so the state reads by shape
@@ -1106,7 +1159,8 @@ pub struct NullClipboard;                                // every copy fails wit
   (`Effect::Start` with `Some(seed)`: "New game from seed", `--seed`) and a replay from the statistics are dealt as
   they are and queued as one background query; a resumed game is checked again. The answer sets
   `BoardScreen::set_deal(DealCheck)`; `DealCheck { Unchecked, Checking, Known(Proof) }` adds one fact to the game
-  information (`Facts`, so the Compact header row and the `Game` compartment both show it): `This deal: checking...`,
+  information (`Facts`, so the Compact header row and the `Game` compartment both show it): `This deal: ▲ checking...`
+  (the sign of `SolverWorkWidget`, below),
   `This deal: √ winnable`, `This deal: ? unknown`, `This deal: × not winnable` (a sign and a word, `+`, `x`, `?` in the ASCII glyph
   set, from `Glyphs::proof_mark`); a random game dealt without the option says nothing until `w` asks (below). Every
   proof of the running deal is written to its history row with `Storage::record_proof` (a failure is logged, not
@@ -1134,7 +1188,7 @@ pub struct NullClipboard;                                // every copy fails wit
   answers are the facts `This deal: ...` and `From here: ...`, in this order (`Facts`, fed by `BoardScreen::answers`; the
   header drops the stock counter first, then the `From here` fact, then the `This deal` fact); when the facts have no room
   for an answer, the status line (`event`) tells it once
-  when it arrives (`board.status.winnable_*`), and says "Checking..." only while a question is being checked. "Winnable"
+  when it arrives (`board.status.winnable_*`), and says "Checking..." after the `SolverWorkWidget` sign only while a question is being checked. "Winnable"
   means that every card is known, face-down cards and stock included; that sentence stands in the guide window (`g`) and in "How to play", not
   in the facts. The check marks nothing in the statistics and counts as no hint (T-67). The `Do:` row part is the first to
   go (`priority::WINNABLE`), the possible moves panel has one entry more (`moves_rows` grew by one row at every interface

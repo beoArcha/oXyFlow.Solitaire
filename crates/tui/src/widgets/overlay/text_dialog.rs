@@ -8,6 +8,7 @@ use ratatui::layout::Rect;
 
 use super::dialog::{self, Button, Geometry, Text};
 use super::graphics_check::GraphicsCheck;
+use super::no_moves::DeadEnd;
 use super::{no_moves, pause, search};
 use crate::action::Nav;
 use crate::app::{Modal, SearchCommand, SearchProgress};
@@ -23,6 +24,12 @@ const NO_MOVES_WITH_UNDO: [&str; 4] = ["undo", "restart", "new_game", "menu"];
 /// The buttons of the no-moves dialog without Undo.
 #[cfg(feature = "dev")]
 const NO_MOVES_WITHOUT_UNDO: [&str; 3] = ["restart", "new_game", "menu"];
+/// The buttons of the no-win dialog that offers Undo.
+#[cfg(feature = "dev")]
+const NO_WIN_WITH_UNDO: [&str; 4] = ["undo", "restart", "new_game", "menu"];
+/// The buttons of the no-win dialog without Undo.
+#[cfg(feature = "dev")]
+const NO_WIN_WITHOUT_UNDO: [&str; 3] = ["restart", "new_game", "menu"];
 
 /// A dialog made of text and buttons, the only thing `Text::geometry_for` sizes.
 #[derive(Debug, Clone, PartialEq)]
@@ -49,6 +56,9 @@ pub enum TextDialog {
     /// The no-moves-left dialog; `can_undo` includes the Undo button when undo is allowed and
     /// possible, and `focus` is the index of the focused button.
     NoMoves { can_undo: bool, focus: usize },
+    /// The no-win-possible dialog; `can_undo` includes the Undo button when undo is allowed and
+    /// possible, and `focus` is the index of the focused button.
+    NoWin { can_undo: bool, focus: usize },
 }
 
 impl TextDialog {
@@ -68,6 +78,11 @@ impl TextDialog {
     /// The no-moves-left dialog, with focus on its first button.
     pub fn no_moves(can_undo: bool) -> Self {
         TextDialog::NoMoves { can_undo, focus: 0 }
+    }
+
+    /// The no-win-possible dialog, with focus on its first button.
+    pub fn no_win(can_undo: bool) -> Self {
+        TextDialog::NoWin { can_undo, focus: 0 }
     }
 
     /// A question showing the text of the localization key `prompt`.
@@ -124,6 +139,9 @@ impl TextDialog {
             },
             TextDialog::Search(progress) => search::text(progress, unicode, reduced_motion),
             TextDialog::NoMoves { can_undo, focus } => no_moves::text(*can_undo, *focus),
+            TextDialog::NoWin { can_undo, focus } => {
+                no_moves::text_for(DeadEnd::NoWin, *can_undo, *focus)
+            }
         }
     }
 
@@ -151,7 +169,8 @@ impl TextDialog {
             | TextDialog::GraphicsCheck(_)
             | TextDialog::Alert { .. }
             | TextDialog::Search(_)
-            | TextDialog::NoMoves { .. } => false,
+            | TextDialog::NoMoves { .. }
+            | TextDialog::NoWin { .. } => false,
         }
     }
 
@@ -177,7 +196,7 @@ impl TextDialog {
                 progress.step_focus(forward);
                 true
             }
-            TextDialog::NoMoves { can_undo, focus } => {
+            TextDialog::NoMoves { can_undo, focus } | TextDialog::NoWin { can_undo, focus } => {
                 *focus = step(*focus, no_moves::button_count(*can_undo), forward);
                 true
             }
@@ -194,7 +213,7 @@ impl TextDialog {
             TextDialog::Confirm { yes_focused, .. } => usize::from(!*yes_focused),
             TextDialog::GraphicsCheck(check) => usize::from(!check.yes_focused),
             TextDialog::Search(progress) => progress.focus,
-            TextDialog::NoMoves { focus, .. } => *focus,
+            TextDialog::NoMoves { focus, .. } | TextDialog::NoWin { focus, .. } => *focus,
             TextDialog::Alert { .. } => 0,
         }
     }
@@ -219,7 +238,9 @@ impl TextDialog {
             TextDialog::GraphicsCheck(check) => check.press(index),
             TextDialog::Alert { .. } => Effect::None,
             TextDialog::Search(progress) => Effect::SearchStep(search::command_at(progress, index)),
-            TextDialog::NoMoves { can_undo, .. } => no_moves::effect_at(*can_undo, index),
+            TextDialog::NoMoves { can_undo, .. } | TextDialog::NoWin { can_undo, .. } => {
+                no_moves::effect_at(*can_undo, index)
+            }
         }
     }
 
@@ -258,9 +279,10 @@ impl TextDialog {
         match self {
             TextDialog::Search(_) => Effect::SearchStep(SearchCommand::Cancel),
             TextDialog::Confirm { .. } | TextDialog::GraphicsCheck(_) => self.press(1),
-            TextDialog::Pause { .. } | TextDialog::Alert { .. } | TextDialog::NoMoves { .. } => {
-                Effect::None
-            }
+            TextDialog::Pause { .. }
+            | TextDialog::Alert { .. }
+            | TextDialog::NoMoves { .. }
+            | TextDialog::NoWin { .. } => Effect::None,
         }
     }
 
@@ -271,7 +293,8 @@ impl TextDialog {
             | TextDialog::GraphicsCheck(_)
             | TextDialog::Alert { .. }
             | TextDialog::Search(_)
-            | TextDialog::NoMoves { .. } => false,
+            | TextDialog::NoMoves { .. }
+            | TextDialog::NoWin { .. } => false,
         }
     }
 
@@ -314,6 +337,14 @@ impl TextDialog {
                     &NO_MOVES_WITH_UNDO
                 } else {
                     &NO_MOVES_WITHOUT_UNDO
+                };
+                (names.get(*focus).copied().unwrap_or("menu"), Some(*focus))
+            }
+            TextDialog::NoWin { can_undo, focus } => {
+                let names: &[&str] = if *can_undo {
+                    &NO_WIN_WITH_UNDO
+                } else {
+                    &NO_WIN_WITHOUT_UNDO
                 };
                 (names.get(*focus).copied().unwrap_or("menu"), Some(*focus))
             }

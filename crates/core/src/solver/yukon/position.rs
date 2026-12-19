@@ -2,7 +2,7 @@
 //! foundations, with the rules that say which card goes where. Which card fits onto which comes
 //! from the engine's building rule.
 
-use crate::game::YukonRules;
+use crate::game::{SINGLE_DECK_SIZE, YukonRules};
 use crate::pile::PileSnapshot;
 use crate::rules::BuildRule;
 use crate::solver::board::{Columns, Foundations, Talon, same_talon_parts, talon_parts};
@@ -10,7 +10,8 @@ use crate::solver::face::{self, Face, KING, rank};
 use crate::solver::hash::PositionHash;
 
 pub(super) const COLUMNS: usize = 7;
-pub(super) const COLUMN_CAPACITY: usize = 52;
+/// A Yukon column can hold the whole deck.
+pub(super) const COLUMN_CAPACITY: usize = SINGLE_DECK_SIZE as usize;
 pub(super) const TALON_CAPACITY: usize = 24;
 
 #[derive(Clone)]

@@ -1,11 +1,34 @@
-//! The no-moves-left dialog: shown once when a move leaves the game not won and with no legal
-//! moves. Offers Undo (when undo is allowed and possible), Restart, New game and Menu.
+//! The dead-end dialogs: no moves left and no win possible. They offer Undo (when undo is allowed
+//! and possible), Restart, New game and Menu.
 
 use super::dialog::{Button, Text};
 use crate::action::{BoardCommand, BoardInput};
 use crate::app::Screen;
 use crate::i18n::t;
 use crate::screens::Effect;
+
+/// Which dead end the dialog names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeadEnd {
+    NoMoves,
+    NoWin,
+}
+
+impl DeadEnd {
+    const fn title_key(self) -> &'static str {
+        match self {
+            DeadEnd::NoMoves => "board.no_moves.title",
+            DeadEnd::NoWin => "board.no_win.title",
+        }
+    }
+
+    const fn body_key(self) -> &'static str {
+        match self {
+            DeadEnd::NoMoves => "board.no_moves.body",
+            DeadEnd::NoWin => "board.no_win.body",
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Choice {
@@ -55,9 +78,14 @@ pub fn effect_at(can_undo: bool, index: usize) -> Effect {
 
 /// The no-moves-left dialog with `focus` as the index of the focused button.
 pub fn text(can_undo: bool, focus: usize) -> Text {
+    text_for(DeadEnd::NoMoves, can_undo, focus)
+}
+
+/// The dialog of `kind` with `focus` as the index of the focused button.
+pub fn text_for(kind: DeadEnd, can_undo: bool, focus: usize) -> Text {
     Text {
-        title: t("board.no_moves.title").into_owned(),
-        lines: vec![t("board.no_moves.body").into_owned()],
+        title: t(kind.title_key()).into_owned(),
+        lines: vec![t(kind.body_key()).into_owned()],
         buttons: choices(can_undo)
             .iter()
             .enumerate()

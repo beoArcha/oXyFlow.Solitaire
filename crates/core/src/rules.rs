@@ -2,8 +2,7 @@
 
 use crate::card::{Card, Suit};
 
-/// How many ranks a suit has.
-pub(crate) const RANKS: u8 = 13;
+pub(crate) use crate::card::RANKS;
 
 /// How a card may be built onto the top card of a non-empty tableau column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -11,16 +11,15 @@ mod rules;
 #[cfg(test)]
 mod tests;
 
-use crate::card::{Card, Rank};
+use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, HintKnowledge, PyramidRules, StockStatus};
+use crate::game::{Game, HintKnowledge, PyramidRules, SINGLE_DECK_SIZE, StockStatus};
 use crate::games::index_ref;
 use crate::games::progress::{self, HintProfile};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 
 const ROWS: usize = 7;
-const DECK_SIZE: usize = 52;
 const TARGET_SUM: u8 = 13;
 const RELAXED_PASSES: u8 = 3;
 const CLASSIC_PASSES: u8 = 1;
@@ -88,13 +87,7 @@ fn passes(rules: PyramidRules) -> u8 {
 
 /// The value of a card for pairing: ace 1, two to ten at face value, jack 11, queen 12, king 13.
 pub(super) fn value(card: Card) -> u8 {
-    match card.rank {
-        Rank::Ace => 1,
-        Rank::Jack => 11,
-        Rank::Queen => 12,
-        Rank::King => 13,
-        rank => rank.index() + 1,
-    }
+    card.rank.index() + 1
 }
 
 fn face_up(card: Card) -> TableCard {
@@ -104,7 +97,7 @@ fn face_up(card: Card) -> TableCard {
     }
 }
 
-/// The hint profile of this game, chosen by the hints-only measurement of T-48.
+/// The hint profile of this game: the one that won the most deals played by hints only.
 const HINT_PROFILE: HintProfile = HintProfile::Rules;
 
 impl Game for Pyramid {
@@ -136,7 +129,7 @@ impl Game for Pyramid {
     fn is_won(&self) -> bool {
         match self.rules {
             PyramidRules::Relaxed => self.pyramid_is_empty(),
-            PyramidRules::Classic => self.foundation.len() == DECK_SIZE,
+            PyramidRules::Classic => self.foundation.len() == usize::from(SINGLE_DECK_SIZE),
         }
     }
 

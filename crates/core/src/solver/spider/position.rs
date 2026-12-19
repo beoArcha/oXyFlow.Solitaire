@@ -10,7 +10,7 @@ use crate::solver::hash::PositionHash;
 
 pub(super) const COLUMNS: usize = 10;
 pub(super) const RUN: usize = 13;
-const RUN_CARDS: u8 = 13;
+const RUN_CARDS: u8 = RUN as u8;
 pub(super) const RUNS_TO_WIN: u8 = 8;
 pub(super) const COLUMN_CAPACITY: usize = 104;
 pub(super) const STOCK_CAPACITY: usize = 50;

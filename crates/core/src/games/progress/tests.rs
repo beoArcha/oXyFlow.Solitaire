@@ -79,6 +79,58 @@ fn the_stock_and_face_down_cards_are_unseen() {
 }
 
 #[test]
+fn the_same_table_up_to_column_order_ignores_the_column_order() {
+    let card = |id, suit, rank| TableCard {
+        card: Card {
+            id: CardId(id),
+            suit,
+            rank,
+        },
+        face_up: true,
+    };
+    let first = [
+        pile(PileRef::Tableau(0), vec![card(1, Suit::Spades, Rank::King)]),
+        pile(
+            PileRef::Tableau(1),
+            vec![card(2, Suit::Hearts, Rank::Queen)],
+        ),
+        pile(PileRef::Stock, vec![card(3, Suit::Clubs, Rank::Two)]),
+    ];
+    let swapped = [
+        pile(
+            PileRef::Tableau(0),
+            vec![card(2, Suit::Hearts, Rank::Queen)],
+        ),
+        pile(PileRef::Tableau(1), vec![card(1, Suit::Spades, Rank::King)]),
+        pile(PileRef::Stock, vec![card(3, Suit::Clubs, Rank::Two)]),
+    ];
+    let other_stock = [
+        pile(PileRef::Tableau(0), vec![card(1, Suit::Spades, Rank::King)]),
+        pile(
+            PileRef::Tableau(1),
+            vec![card(2, Suit::Hearts, Rank::Queen)],
+        ),
+        pile(PileRef::Stock, vec![card(4, Suit::Clubs, Rank::Three)]),
+    ];
+    assert!(same_table_up_to_columns(&first, &swapped));
+    assert!(!same_table_up_to_columns(&first, &other_stock));
+}
+
+#[test]
+fn rules_knowledge_ranks_every_hint_like_the_players_knowledge() {
+    for variant in Variant::ALL {
+        for seed in 0..5 {
+            let game = deal(variant, seed);
+            assert_eq!(
+                game.hint_candidates(HintKnowledge::Rules),
+                game.hint_candidates(HintKnowledge::DEFAULT),
+                "{variant:?} {seed}"
+            );
+        }
+    }
+}
+
+#[test]
 fn every_hint_is_a_legal_move_in_every_variant() {
     for variant in Variant::ALL {
         for seed in 0..5 {

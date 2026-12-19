@@ -4,7 +4,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use crate::action::{
     Action, BoardCommand, DockCommand, GameSelectCommand, HelpGroup, Nav, Scope, SettingsCommand,
-    StatsCommand,
+    StatsCommand, WorkCommand,
 };
 use crate::app::Screen;
 
@@ -14,6 +14,7 @@ const BOARD: Scope = Scope::Screens(&[Screen::Board]);
 const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
 const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
+const WORK: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
 const LIST_SCREENS: Scope =
     Scope::Screens(&[Screen::GameSelect, Screen::Stats, Screen::Achievements]);
 const DIRECTIONAL: Scope = Scope::Screens(&[
@@ -68,6 +69,15 @@ const fn stats(action: StatsCommand, keys: &'static [KeySpec]) -> Binding {
     }
 }
 
+const fn work(action: WorkCommand, keys: &'static [KeySpec]) -> Binding {
+    Binding {
+        action: Action::Work(action),
+        keys,
+        group: HelpGroup::General,
+        scope: WORK,
+    }
+}
+
 const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
     Binding {
         action,
@@ -78,7 +88,7 @@ const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 50] = [
+pub const KEY_TABLE: [Binding; 51] = [
     nav(
         Nav::Up,
         Scope::Global,
@@ -183,6 +193,7 @@ pub const KEY_TABLE: [Binding; 50] = [
     stats(StatsCommand::CopySeed, &[KeySpec::ch('c')]),
     stats(StatsCommand::CheckWinnable, &[KeySpec::ch('w')]),
     stats(StatsCommand::CheckAllWinnable, &[KeySpec::ch('W')]),
+    work(WorkCommand::Stop, &[KeySpec::ch('t')]),
     general(Action::Nav(Nav::Quit), &[KeySpec::ch('q')]),
     general(Action::Nav(Nav::ForceQuit), &[KeySpec::ctrl('c')]),
     general(

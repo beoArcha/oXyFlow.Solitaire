@@ -305,6 +305,10 @@ no_finish = "No certain win yet"
 title = "No moves left"
 body = "No move is possible. This game can no longer be won."
 
+[no_win]
+title = "No win is possible from here"
+body = "No sequence of moves leads to a win."
+
 [header.option]
 passes_three = "3 stock passes"
 passes_one = "1 stock pass"

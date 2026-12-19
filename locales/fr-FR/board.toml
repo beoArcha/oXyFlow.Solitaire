@@ -305,6 +305,10 @@ no_finish = "Victoire pas encore certaine"
 title = "Plus aucun coup"
 body = "Aucun coup n'est possible. Cette partie ne peut plus être gagnée."
 
+[no_win]
+title = "Impossible de gagner depuis ici"
+body = "Aucune suite de coups ne mène à la victoire."
+
 [header.option]
 passes_three = "3 passages"
 passes_one = "1 passage"

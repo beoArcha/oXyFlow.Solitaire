@@ -1,8 +1,12 @@
 //! Spider for the solver (1, 2 and 4 suits). A hard game for a bounded search: the stock deals ten
 //! cards at a time and runs are only safe in one suit, so with two and four suits most deals end as
-//! `Unknown` within the budget. The search is depth-first with moves ordered by what they achieve
-//! (complete a run, join a suit, turn a card over); positions that differ only by column order
-//! share one key. Nothing is pruned that a win could need, so an exhausted search is a proof.
+//! `Unknown` within the budget.
+//!
+//! One suit is searched complete depth-first, moves ordered by what they achieve (complete a run,
+//! join a suit, turn a card over); nothing is pruned that a win could need, so an exhausted search
+//! is a proof. Two and four suits use the pruned multi-phase search of `multi`, which can prove a
+//! win but never unwinnable except at a dead root. In both, positions that differ only by column
+//! order share one key.
 
 #[cfg(test)]
 mod exhaustive_tests;
@@ -21,7 +25,7 @@ pub(in crate::solver) use position::Position;
 use crate::game::{GameOptions, SuitCount};
 use crate::moves::Move;
 use crate::solver::board::{tableau, transfer};
-use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start};
+use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{Hooks, Model, MoveSink, NoMoves, PrunedSearched, StepBuf, Strategy};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
@@ -140,7 +144,9 @@ fn covers(options: GameOptions) -> bool {
 pub(crate) const fn recipe(suits: SuitCount, budget: u64) -> SolverRecipe {
     match suits {
         SuitCount::One => SolverRecipe::complete::<Position>(Strategy::DepthFirst, budget),
-        SuitCount::Two | SuitCount::Four => SolverRecipe::pruned::<MultiPlan>(budget),
+        SuitCount::Two | SuitCount::Four => {
+            SolverRecipe::pruned::<MultiPlan>(budget).with_heavy(always_heavy)
+        }
     }
     .with_covers(covers)
 }

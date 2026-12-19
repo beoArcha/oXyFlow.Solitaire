@@ -419,10 +419,12 @@ fn text_dialogs() -> Vec<TextDialog> {
         }),
         TextDialog::no_moves(true),
         TextDialog::no_moves(false),
+        TextDialog::no_win(true),
+        TextDialog::no_win(false),
     ]
 }
 
-const TEXT_DIALOG_KINDS: usize = 6;
+const TEXT_DIALOG_KINDS: usize = 7;
 
 /// The name of a text dialog, one arm per variant: a new kind fails to compile here and in the
 /// product code that sizes, draws, focuses and presses every kind.
@@ -434,6 +436,7 @@ fn kind_of(dialog: &TextDialog) -> &'static str {
         TextDialog::Alert { .. } => "alert",
         TextDialog::Search(_) => "search",
         TextDialog::NoMoves { .. } => "no_moves",
+        TextDialog::NoWin { .. } => "no_win",
     }
 }
 

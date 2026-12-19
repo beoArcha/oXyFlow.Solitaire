@@ -8,7 +8,8 @@
 mod peak_alloc;
 
 use oxysol_core::solver::{
-    SolveBudget, Verdict, default_budget_with, has_model, solve_report_with,
+    HEAVY_THRESHOLD_BYTES, SolveBudget, Verdict, default_budget_with, has_model, is_heavy_search,
+    solve_report_with,
 };
 use oxysol_core::{
     DrawCount, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, StockPasses, SuitCount,
@@ -22,7 +23,6 @@ static ALLOCATOR: PeakAllocator = PeakAllocator;
 
 const MIB: usize = 1024 * 1024;
 const LANE_PAIR_LIMIT_BYTES: usize = 32 * MIB;
-const HEAVY_THRESHOLD_BYTES: usize = 10 * MIB;
 const CHUNK_NODES: u64 = 4096;
 const HEAP_ENTRY_BYTES: usize = 8;
 const VISITED_LOAD_NUM: u64 = 7;
@@ -412,6 +412,23 @@ fn check_case(
             mib(measured),
             mib(calculated),
         ));
+    }
+    let recipe_heavy = is_heavy_search(variant, options);
+    let exceeds_heavy = calculated > HEAVY_THRESHOLD_BYTES || measured > HEAVY_THRESHOLD_BYTES;
+    if exceeds_heavy && !recipe_heavy {
+        failures.push(format!(
+            "{label}: calc {:.2} MiB / meas {:.2} MiB exceeds {:.2} MiB, but recipe is not heavy",
+            mib(calculated),
+            mib(measured),
+            mib(HEAVY_THRESHOLD_BYTES),
+        ));
+    } else if recipe_heavy && !exceeds_heavy {
+        println!(
+            "NOTE: {label}: recipe is heavy, but calc {:.2} MiB and meas {:.2} MiB stay within {:.2} MiB",
+            mib(calculated),
+            mib(measured),
+            mib(HEAVY_THRESHOLD_BYTES),
+        );
     }
 }
 
