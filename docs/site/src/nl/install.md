@@ -10,12 +10,12 @@ De nieuwste versie is [{{VERSION}}]({{RELEASE_URL}}) (voorlopige versies inbegre
 | Systeem | Archief |
 |---|---|
 | Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol-<version>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux (ARM64) | `oxysol-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-v<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
+| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-v<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
 | macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Pak het archief uit en start `oxysol` (`oxysol.exe` op Windows) in een terminal. De archieven met `-portable` in de
-naam bewaren de bestanden van het spel in een map `data` naast het programma. De Linux-versies hebben geen geluid. Met
+naam bewaren de bestanden van het spel in een map `data` naast het programma. Op Linux bevatten de `.deb`- en `.rpm`-pakketten ALSA-geluid (Ubuntu 22.04+, Debian 12+, Fedora 44+); de statische `-portable.tar.gz`-archieven hebben geen geluid. Met
 `SHA256SUMS` op de releasepagina kun je een download controleren.
 
 Elk archief bevat ook een map `fonts` met het kaartlettertype oXySol Mono en de licentie ervan. Het spel werkt ook

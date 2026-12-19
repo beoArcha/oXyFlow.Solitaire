@@ -10,12 +10,12 @@ Najnowsza wersja to [{{VERSION}}]({{RELEASE_URL}}) (łącznie z przedpremierowym
 | System | Archiwum |
 |---|---|
 | Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol-<version>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux (ARM64) | `oxysol-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-v<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
+| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-v<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
 | macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Rozpakuj archiwum i uruchom `oxysol` (w systemie Windows `oxysol.exe`) w terminalu. Archiwa z dopiskiem `-portable`
-trzymają pliki gry w folderze `data` obok programu. Wersje na Linuksa nie mają dźwięku. Plik `SHA256SUMS` na stronie
+trzymają pliki gry w folderze `data` obok programu. Na Linuksie pakiety `.deb` i `.rpm` mają dźwięk ALSA (Ubuntu 22.04+, Debian 12+, Fedora 44+); statyczne archiwa `-portable.tar.gz` nie mają dźwięku. Plik `SHA256SUMS` na stronie
 wydania pozwala sprawdzić pobrany plik.
 
 Każde archiwum zawiera też folder `fonts` z czcionką kart oXySol Mono i jej licencją. Gra działa bez niej;

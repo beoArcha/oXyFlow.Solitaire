@@ -13,7 +13,24 @@ const ZIP_EXTENSION: &str = ".zip";
 const TAR_GZ_EXTENSION: &str = ".tar.gz";
 const PORTABLE_SUFFIX: &str = "-portable";
 const SBOMS_SUFFIX: &str = "-sboms";
+const RPM_RELEASE: &str = "1";
 const TAG_PREFIX: char = 'v';
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PackageFormat {
+    Deb,
+    Rpm,
+}
+
+impl PackageFormat {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "deb" => Some(Self::Deb),
+            "rpm" => Some(Self::Rpm),
+            _ => None,
+        }
+    }
+}
 const PORTABLE_MARKER_LINE_1: &str = "This copy of oXySol is portable: it keeps its database and log in the \"data\" folder next to the program.";
 const PORTABLE_MARKER_LINE_2: &str = "Delete this file to use the system data folder instead.";
 
@@ -84,6 +101,31 @@ pub fn sbom_bundle_stem(tag: &str) -> Result<String, ReleaseError> {
 pub fn sbom_bundle_file_name(tag: &str) -> Result<String, ReleaseError> {
     let stem = sbom_bundle_stem(tag)?;
     Ok(format!("{stem}{TAR_GZ_EXTENSION}"))
+}
+
+pub fn package_arch(format: PackageFormat, target: &str) -> Result<&'static str, ReleaseError> {
+    match (format, target) {
+        (PackageFormat::Deb, "x86_64-unknown-linux-gnu") => Ok("amd64"),
+        (PackageFormat::Deb, "aarch64-unknown-linux-gnu") => Ok("arm64"),
+        (PackageFormat::Rpm, "x86_64-unknown-linux-gnu") => Ok("x86_64"),
+        (PackageFormat::Rpm, "aarch64-unknown-linux-gnu") => Ok("aarch64"),
+        _ => Err(ReleaseError::InvalidTarget {
+            value: target.to_owned(),
+        }),
+    }
+}
+
+pub fn package_file_name(
+    format: PackageFormat,
+    target: &str,
+    version: &str,
+) -> Result<String, ReleaseError> {
+    let clean = strip_tag_prefix(version)?;
+    let arch = package_arch(format, target)?;
+    Ok(match format {
+        PackageFormat::Deb => format!("{PRODUCT_SLUG}_{clean}_{arch}.deb"),
+        PackageFormat::Rpm => format!("{PRODUCT_SLUG}-{clean}-{RPM_RELEASE}.{arch}.rpm"),
+    })
 }
 
 pub fn archive_files(target: &str) -> Result<Vec<(String, String)>, ReleaseError> {

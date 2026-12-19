@@ -10,13 +10,12 @@ están en la [página de versiones](https://github.com/beoArcha/oXyFlow.Solitair
 | Sistema | Archivo |
 |---|---|
 | Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol-<version>-x86_64-unknown-linux-musl.tar.gz` |
-| Linux (ARM64) | `oxysol-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-v<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
+| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-v<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
 | macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Descomprime el archivo y ejecuta `oxysol` (`oxysol.exe` en Windows) en una terminal. Los archivos con `-portable` en el
-nombre guardan los datos del juego en una carpeta `data` junto al programa. Las compilaciones para Linux no tienen
-sonido. El archivo `SHA256SUMS` de la página de versiones permite comprobar una descarga.
+nombre guardan los datos del juego en una carpeta `data` junto al programa. En Linux, los paquetes `.deb` y `.rpm` incluyen sonido ALSA (Ubuntu 22.04+, Debian 12+, Fedora 44+); los archivos estáticos `-portable.tar.gz` no tienen sonido. El archivo `SHA256SUMS` de la página de versiones permite comprobar una descarga.
 
 Cada archivo comprimido incluye también una carpeta `fonts` con la fuente de cartas oXySol Mono y su licencia. El juego
 funciona sin ella; la página [Card font](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md)

@@ -103,19 +103,39 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             musl: false
+            alsa: false
             no_default_features: false
+            mode: archive-both
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             musl: true
+            alsa: false
             no_default_features: true
+            mode: portable
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
             musl: true
+            alsa: false
             no_default_features: true
+            mode: portable
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            musl: false
+            alsa: true
+            no_default_features: false
+            mode: linux-package
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            musl: false
+            alsa: true
+            no_default_features: false
+            mode: linux-package
           - os: macos-latest
             target: aarch64-apple-darwin
             musl: false
+            alsa: false
             no_default_features: false
+            mode: archive-both
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions:
@@ -124,6 +144,7 @@ jobs:
       TAG: ${{ needs.tag.outputs.tag }}
       TARGET: ${{ matrix.target }}
       NO_DEFAULT_FEATURES: ${{ matrix.no_default_features }}
+      MODE: ${{ matrix.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,15 +153,19 @@ jobs:
         with:
           target: ${{ matrix.target }}
           musl: ${{ matrix.musl }}
+          alsa: ${{ matrix.alsa }}
       - name: Build archives and SBOM (Unix)
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.mode != 'linux-package'
         shell: sh
         run: |
           extra=""
-          if [ "$NO_DEFAULT_FEATURES" = "true" ]; then
-            extra="--no-default-features"
-          fi
-          sh build/portable.sh --target "$TARGET" --tag "$TAG" $extra --with-normal --with-sbom --out-dir dist
+          if [ "$NO_DEFAULT_FEATURES" = "true" ]; then extra="$extra --no-default-features"; fi
+          if [ "$MODE" = "archive-both" ]; then extra="$extra --with-normal"; fi
+          sh build/portable.sh --target "$TARGET" --tag "$TAG" $extra --with-sbom --out-dir dist
+      - name: Build Linux packages and SBOM
+        if: matrix.mode == 'linux-package'
+        shell: sh
+        run: sh build/linux-package.sh --target "$TARGET" --tag "$TAG" --with-sbom --out-dir dist
       - name: Build archives and SBOM (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -154,12 +179,91 @@ jobs:
           path: |
             dist/*.zip
             dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
             dist/*.sbom.cdx.json
           if-no-files-found: error
 
-  package:
+  test-linux-packages:
     needs: [tag, build]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.tag.outputs.skip != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            image: ubuntu:22.04
+            ext: deb
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            image: ubuntu:24.04
+            ext: deb
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            image: debian:12
+            ext: deb
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            image: debian:13
+            ext: deb
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            image: fedora:44
+            ext: rpm
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            image: fedora:45
+            ext: rpm
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: ubuntu:22.04
+            ext: deb
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: ubuntu:24.04
+            ext: deb
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: debian:12
+            ext: deb
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: debian:13
+            ext: deb
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: fedora:44
+            ext: rpm
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: fedora:45
+            ext: rpm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      TAG: ${{ needs.tag.outputs.tag }}
+      IMAGE: ${{ matrix.image }}
+      EXT: ${{ matrix.ext }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: pkg
+      - name: Install, verify and remove package in clean container
+        shell: sh
+        run: |
+          pkg_file=$(ls "$PWD/pkg"/*."$EXT")
+          timeout 300 docker run --rm \
+            -v "$PWD/pkg:/pkg:ro" \
+            -v "$PWD/build/test-linux-package.sh:/test.sh:ro" \
+            "$IMAGE" \
+            sh /test.sh --package "/pkg/$(basename "$pkg_file")" --expected-version "$TAG"
+
+  package:
+    needs: [tag, build, test-linux-packages]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.test-linux-packages.result == 'success' && needs.tag.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

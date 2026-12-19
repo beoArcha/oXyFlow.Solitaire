@@ -1,5 +1,5 @@
 name: Setup release tools
-description: Add the Rust target, optional musl tools, and pinned cargo-about and cargo-cyclonedx.
+description: Add the Rust target, optional musl/ALSA packages, and pinned cargo-about and cargo-cyclonedx.
 
 inputs:
   target:
@@ -7,6 +7,10 @@ inputs:
     required: true
   musl:
     description: Install musl-tools on Linux
+    required: false
+    default: "false"
+  alsa:
+    description: Install libasound2-dev and pkg-config on Linux
     required: false
     default: "false"
   install-tools:
@@ -23,6 +27,12 @@ runs:
       run: |
         sudo apt-get update || true
         sudo apt-get install -y musl-tools
+    - name: Install ALSA development package
+      if: runner.os == 'Linux' && inputs.alsa == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update || true
+        sudo apt-get install -y pkg-config libasound2-dev
     - name: Add the Rust target
       shell: bash
       env:
