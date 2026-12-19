@@ -12,13 +12,12 @@ use crate::action::Nav;
 use crate::audio::ChannelSettings;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
+use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::widgets::slider::{self, STEP, Slider, TRACK_WIDTH};
 
 const SWITCH_GAP: &str = "  ";
 /// Columns of the gap between the switch word and the track.
 const SWITCH_GAP_COLS: u16 = 2;
-const ON_KEY: &str = "settings.value.on";
-const OFF_KEY: &str = "settings.value.off";
 /// Brackets around the track plus the space and 4-column percentage (`] 100%`).
 const TRACK_AND_PERCENT_COLS: u16 = 7;
 
@@ -50,7 +49,10 @@ pub struct SoundRow {
 }
 
 fn switch_word_width() -> usize {
-    t(ON_KEY).chars().count().max(t(OFF_KEY).chars().count())
+    t(VALUE_ON_KEY)
+        .chars()
+        .count()
+        .max(t(VALUE_OFF_KEY).chars().count())
 }
 
 /// Track width that fits inside `value_budget` columns, capped at [`TRACK_WIDTH`].
@@ -70,8 +72,8 @@ pub fn value_text(
     unicode: bool,
     typed: Option<&str>,
 ) -> String {
-    let on = t(ON_KEY);
-    let off = t(OFF_KEY);
+    let on = t(VALUE_ON_KEY);
+    let off = t(VALUE_OFF_KEY);
     let word_width = switch_word_width();
     let word = if value.enabled { &*on } else { &*off };
     let pad = " ".repeat(word_width.saturating_sub(word.chars().count()));

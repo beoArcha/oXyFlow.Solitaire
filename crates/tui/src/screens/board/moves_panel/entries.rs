@@ -9,7 +9,7 @@ use super::super::BoardScreen;
 use super::super::choices::quick;
 use super::super::moves_reasons::{Reason, select_reason, stock_reason, waste_reason};
 use crate::action::{BoardCommand, BoardInput, Nav};
-use crate::settings::WasteKey;
+use crate::settings::{QUICK_MOVES_KEY, WasteKey};
 
 mod table;
 
@@ -189,7 +189,7 @@ impl BoardScreen {
             LabelRule::QuickMove if self.drawn.aids.quick_move && self.quick_to_foundation() => {
                 Some("board.moves.label.foundation")
             }
-            LabelRule::QuickMove => Some("board.moves.label.quick"),
+            LabelRule::QuickMove => Some(QUICK_MOVES_KEY),
             LabelRule::WasteQuickMove => {
                 let display = self.drawn.aids.waste_key.display();
                 Some(if self.waste_quick_to_foundation(session) {

@@ -18,7 +18,9 @@ use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{t, tf};
 use crate::screens::option_ui::value_text as option_value_text;
-use crate::settings::{CardBack, ColorMode, FullScreen, GlyphMode, Settings, TerminalKind};
+use crate::settings::{
+    ColorMode, FullScreen, GlyphMode, Settings, TerminalKind, VALUE_OFF_KEY, VALUE_ON_KEY,
+};
 use crate::theme::ThemeId;
 
 const fn theme_key(theme: ThemeId) -> &'static str {
@@ -31,14 +33,6 @@ const fn theme_key(theme: ThemeId) -> &'static str {
         ThemeId::Nord => "settings.theme.nord",
         ThemeId::Gruvbox => "settings.theme.gruvbox",
         ThemeId::Custom => "settings.theme.custom",
-    }
-}
-
-const fn card_back_key(card_back: CardBack) -> &'static str {
-    match card_back {
-        CardBack::Theme => "settings.card_back.theme",
-        CardBack::Monokai => "settings.card_back.monokai",
-        CardBack::Dracula => "settings.card_back.dracula",
     }
 }
 
@@ -62,8 +56,8 @@ const fn color_key(mode: ColorMode) -> &'static str {
 const fn full_screen_key(mode: FullScreen) -> &'static str {
     match mode {
         FullScreen::Auto => "settings.full_screen.auto",
-        FullScreen::On => "settings.value.on",
-        FullScreen::Off => "settings.value.off",
+        FullScreen::On => VALUE_ON_KEY,
+        FullScreen::Off => VALUE_OFF_KEY,
     }
 }
 
@@ -134,7 +128,7 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::LowVision => switch_text(settings.low_vision),
         Field::Theme => t(theme_key(settings.theme)).into_owned(),
         Field::ColorVision => t(settings.color_vision.label_key()).into_owned(),
-        Field::CardBack => t(card_back_key(settings.card_back)).into_owned(),
+        Field::CardBack => t(settings.card_back.label_key()).into_owned(),
         Field::CardFace => t(settings.card_face.label_key()).into_owned(),
         Field::FourColorDeck => switch_text(settings.four_color_deck),
         Field::TableColour => t(settings.table_colour.label_key()).into_owned(),

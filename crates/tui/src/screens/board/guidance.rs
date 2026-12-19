@@ -13,7 +13,7 @@ use super::moves_panel::{LabelRule, Requirement, Surface, board_entry, stock_lab
 use super::priority;
 use super::{BoardScreen, Pick, now};
 use crate::action::{BoardCommand, BoardInput, Nav};
-use crate::settings::WasteKey;
+use crate::settings::{QUICK_ACTION_KEY, QUICK_FOUNDATION_ACTION_KEY, WasteKey};
 
 fn priority_of(action: BoardInput) -> u8 {
     board_entry(action)
@@ -35,9 +35,9 @@ pub(super) fn table_part(action: BoardInput) -> Option<Part> {
 
 fn quick_part(best: Choice) -> Part {
     let key = if best.target.is_some_and(PileRef::is_foundation) {
-        "board.action.quick_foundation"
+        QUICK_FOUNDATION_ACTION_KEY
     } else {
-        "board.action.quick"
+        QUICK_ACTION_KEY
     };
     let quick = BoardInput::Command(BoardCommand::QuickMove);
     part(quick, key, priority_of(quick))

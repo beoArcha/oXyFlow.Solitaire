@@ -1,5 +1,5 @@
-//! Localization (decision T-06): TOML area files embedded at build time, flat string keys,
-//! fallback per key to `en-US` and then to the key itself (decision T-38).
+//! Localization: TOML area files embedded at build time, flat string keys, fallback per key to
+//! `en-US` and then to the key itself.
 //!
 //! A key is `<area>.<path>`: the area is the file name (`common.toml`), the path follows the TOML
 //! tables, so `[menu] new_game = "…"` in `common.toml` is `common.menu.new_game`.
@@ -105,7 +105,8 @@ thread_local! {
     static CURRENT: Cell<Locale> = const { Cell::new(Locale::EnUs) };
 }
 
-/// Selects the language used by [`t`] and [`tf`] on this thread. The TUI is single-threaded.
+/// Selects the language used by [`t`], [`tf`], [`t_keys`] and [`tn`] on this thread. The TUI is
+/// single-threaded.
 pub fn set_locale(locale: Locale) {
     CURRENT.with(|current| current.set(locale));
 }
@@ -125,8 +126,13 @@ fn plural_lookup<'a>(
     key: &str,
     form: PluralCategory,
 ) -> Option<&'a str> {
-    lookup(own, source, &format!("{key}_{}", form.suffix()))
-        .or_else(|| lookup(own, source, &format!("{key}_other")))
+    lookup(own, source, &format!("{key}_{}", form.suffix())).or_else(|| {
+        lookup(
+            own,
+            source,
+            &format!("{key}_{}", PluralCategory::Other.suffix()),
+        )
+    })
 }
 
 fn substitute(mut text: String, params: &[(&str, &str)]) -> String {

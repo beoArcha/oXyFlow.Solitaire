@@ -1,6 +1,6 @@
-//! The font face and the font size the player chooses for the classic Windows console (P3-29). Only
-//! that console lets the game change them; every other terminal keeps its own font and its own
-//! zoom shortcut.
+//! The font face and the font size the player chooses for the classic Windows console. Only that
+//! console lets the game change them; every other terminal keeps its own font and its own zoom
+//! shortcut.
 
 use serde::{Deserialize, Serialize};
 

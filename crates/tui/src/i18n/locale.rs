@@ -1,7 +1,7 @@
 //! The list of interface languages. Each line of [`locales!`] names a locale, its folder under
 //! `locales/`, its plural rule and its flag; everything else about a language is data in that
 //! folder, including `meta.toml` with its own name and whether its translation is complete. Only
-//! complete locales are offered to the player (decision T-36).
+//! complete locales are offered to the player.
 
 use std::sync::OnceLock;
 
@@ -190,7 +190,8 @@ impl Locale {
     }
 
     /// The locale for a POSIX or BCP 47 language tag such as `de_AT.UTF-8`, `pt-PT` or `uk`,
-    /// matched on the language part. `None` for a language without a locale.
+    /// matched on the language part. Returns `None` for Traditional Chinese tags (only Simplified
+    /// Chinese `zh-CN` is included) and for any language without a locale.
     pub fn from_language_tag(tag: &str) -> Option<Self> {
         let mut subtags = tag
             .split(['_', '-', '.', '@'])
