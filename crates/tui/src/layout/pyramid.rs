@@ -10,6 +10,10 @@ use super::size::{CardSize, cap_limit};
 use super::{BoardGeometry, PileGeometry};
 
 const ROWS: u16 = 7;
+/// Slots in the centered row below the pyramid: stock, waste and removed cards.
+const BASE_ROW_SLOTS: u16 = 3;
+/// Blank columns between adjacent slots in the row below the pyramid.
+const BASE_ROW_GAP: u16 = 1;
 /// The base-row slot of the pile that holds the removed cards.
 const REMOVED_SLOT: u16 = 2;
 /// The slot of a pile kind Pyramid does not deal: after the game's own, never another pile's slot.
@@ -44,9 +48,10 @@ impl Table {
 
     fn base_slot(&self, offset: u16) -> Rect {
         let width = self.size.width;
-        let y = self.y0 + (ROWS - 1) * self.step + self.size.height;
-        let x = self.x0 + 2 * width - 1 + offset * (width + 1);
-        self.card(x, y + self.row_gap)
+        let span = BASE_ROW_SLOTS * width + (BASE_ROW_SLOTS - 1) * BASE_ROW_GAP;
+        let start = self.x0 + (ROWS * width).saturating_sub(span) / 2;
+        let y = self.y0 + (ROWS - 1) * self.step + self.size.height + self.row_gap;
+        self.card(start + offset * (width + BASE_ROW_GAP), y)
     }
 
     fn slot_for(&self, pile: PileRef) -> Rect {

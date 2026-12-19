@@ -10,6 +10,8 @@ use super::{BoardGeometry, PileGeometry};
 
 const ROWS: u16 = 4;
 const BASE_CARDS: u16 = 10;
+/// Slots in the centered row below the peaks: stock and waste.
+const BASE_ROW_SLOTS: u16 = 2;
 /// The slot of a pile kind TriPeaks does not deal: after the game's own, never another pile's slot.
 const OTHER_GAME_SLOT: u16 = 2;
 
@@ -21,6 +23,8 @@ fn fits(size: CardSize, area: Rect, step: u16, fan: FanScale) -> bool {
     BASE_CARDS * size.width <= area.width && height_of(size, step, fan) <= area.height
 }
 
+/// Horizontal offset of card `(row, index)` in half-card widths, centering the rows of 3, 6, 9,
+/// and 10 cards as three peaks over the 10-card base row.
 const fn half_units(row: u16, index: u16) -> u16 {
     match row {
         0 => 3 + 6 * index,
@@ -51,7 +55,7 @@ impl Table {
 
     fn base_slot(&self, offset: u16) -> Rect {
         let width = self.size.width;
-        let span = 2 * width + self.base_gap;
+        let span = BASE_ROW_SLOTS * width + self.base_gap;
         let start = self.x0 + (BASE_CARDS * width).saturating_sub(span) / 2;
         let y = self.y0 + (ROWS - 1) * self.step + self.size.height + self.row_gap;
         self.card(start + offset * (width + self.base_gap), y)

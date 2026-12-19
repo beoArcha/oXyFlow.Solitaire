@@ -1,10 +1,12 @@
 //! The parts of the board screen and the size class that decides them.
 //!
-//! Compact screens (fewer than 130 columns) show the game information in a header row. Standard
-//! (130 to 179 columns) and Wide (180 and more) screens show it in the top box of a framed side
-//! panel instead, so the header row disappears, whatever the height: the terminal is never
-//! smaller than the board's minimum, and the board keeps its 100 columns beside the panel. Under
-//! the board there are always the two rows of the controls strip.
+//! At the default interface scale (`M`), Compact screens (fewer than 130 columns) show the game
+//! information in a header row. When the guide panel is on, Standard (130 to 179 columns) and Wide
+//! (180 and more) screens show it in the top box of that framed side panel instead, so the header
+//! row disappears, whatever the height: the terminal is never smaller than the board's minimum, and
+//! the board keeps its 100 columns beside the panel. Other [`InterfaceSize`] steps shift these
+//! thresholds via [`ChromeScale`]. Under the board there are always the two rows of the controls
+//! strip.
 
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
 

@@ -1,14 +1,14 @@
 //! Geometry, clipping, modal-jump and status/footer collision rules for the layout linter.
 
-use ratatui::layout::Rect;
-
 use super::rules::{
-    buffer_row_text, is_docked, overlay_rect, push_warning, rect_inside, rects_intersect,
+    buffer_row_text, is_docked, overlay_rect, push_warning, rect_from_snapshot, rect_inside,
+    rects_intersect,
 };
 use super::{LayoutWarning, LintCode, LintInput};
 use crate::app::snapshot::OverlayKind;
 use crate::headless::trace::{TraceEntry, TraceRole};
 
+/// Shortest error message checked for bleed onto the footer, avoiding incidental short matches.
 const MIN_ERROR_BLEED_LEN: usize = 4;
 
 fn is_help_tab(overlay: OverlayKind) -> bool {
@@ -81,12 +81,7 @@ pub(super) fn modal_geometry_jump(input: &LintInput<'_>, out: &mut Vec<LayoutWar
         .find(|entry| entry.role == TraceRole::Modal)
         .map(|entry| entry.rect);
     let curr_rect = trace_modal.or_else(|| overlay_rect(input));
-    let Some(prev_rect) = prev.overlay_rect.map(|r| Rect {
-        x: r.x,
-        y: r.y,
-        width: r.width,
-        height: r.height,
-    }) else {
+    let Some(prev_rect) = prev.overlay_rect.map(rect_from_snapshot) else {
         return;
     };
     let Some(curr_rect) = curr_rect else {
