@@ -1,7 +1,19 @@
 # The `.mst` music sheet format, version 1
 
+## Abstract
+
 `.mst` (music sheet text) is the text score format for oXySol music pieces, win celebrations and sound-effect cues.
-The `oxysol-mst` crate (`crates/mst`) parses `.mst` text and compiles it to Standard MIDI Files without file, terminal, clock or network access.
+The `oxysol-mst` crate (`crates/mst`) parses `.mst` text, formats it canonically, enforces sheet rules and compiles it to Standard MIDI Files without file, terminal, clock or network access. `cargo xtask mst` runs the formatter, checker, builder and WAV preview renderer.
+
+## Contents
+
+- [Grammar](#grammar)
+- [Meaning and parser rules](#meaning-and-parser-rules)
+- [Example](#example)
+- [MIDI output](#midi-output)
+- [Formatter](#formatter)
+- [Checker rules](#checker-rules)
+- [Author guide](#author-guide)
 
 **Versioning:** the format starts with `mst 1`. The version number changes only when an existing sheet would sound different. A `description` changes no sound, so it does not change the version. Unknown versions are rejected.
 
@@ -34,9 +46,9 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
   - `title "<text>"`: double-quoted title string on one line (no escape sequences).
   - `description "<text>"`: double-quoted text on one line (no escape sequences), one sentence about what the piece conveys. At most once. Required for `music` and `win`; not allowed for `effect`. It has 20 to 160 Unicode characters (`chars().count()`), both bounds inclusive. It changes no sound: the version stays `mst 1` and the compiled `.mid` bytes do not depend on it. It is not written to the MIDI file. `cargo xtask mst check` and `cargo xtask mst build` reject two sheets with the same description and name both files.
   - `kind`: one of `music`, `win`, `effect`.
-  - `tags <tag>+`: one or more non-empty identifier tags (`[A-Za-z0-9_-]+`).
+  - `tags <tag>+`: one or more non-empty identifier tags (`[A-Za-z0-9_-]+`, at most 64 bytes).
   - `tempo <bpm>`: integer from `20` to `300`.
-  - `parts <part>+`: one or more unique part names. Each part name is `<role>` or `<role>_<n>` (`n >= 1`, no leading zeros) for one of the 14 `oxysol_music::Role` names (`lead`, `answer`, `brass`, `keys`, `pad`, `bass`, `pluck`, `bell`, `drums`, `fireworks`, `tick`, `blip`, `buzz`, `ping`). At most **14 pitched parts** may be declared (`drums` and `fireworks` are unpitched).
+  - `parts <part>+`: one or more unique part names. Each part name is `<role>` or `<role>_<n>` (`n >= 1`, fits in `u32`, no leading zeros) for one of the 14 `oxysol_music::Role` names (`lead`, `answer`, `brass`, `keys`, `pad`, `bass`, `pluck`, `bell`, `drums`, `fireworks`, `tick`, `blip`, `buzz`, `ping`). At most **14 pitched parts** may be declared (`drums` and `fireworks` are unpitched).
 - **Time signature and order (`time` and `order`):**
   - `time <n>/<d>`: `n >= 1` (`1..=255`) and `d` is a power of two in `1..=32` (`1, 2, 4, 8, 16, 32`).
   - `order <section>+`: one or more section names, at most 256 entries; every name must match a `section <name>` in the sheet.
@@ -51,7 +63,7 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 
 ### Sections, bars and `%`
 
-- In a timed sheet, each `section <name>` has a unique identifier name and one or more part lines `<part> | bar | bar |`.
+- In a timed sheet, each `section <name>` has a unique identifier name (`[A-Za-z0-9_-]+`, at most 64 bytes) and one or more part lines `<part> | bar | bar |`.
 - Repeating a part name in the same section continues that part across lines; dynamics, hairpins and ties carry across lines within the same section.
 - Every bar must contain items whose durations sum to exact `time` (`n * (1920 / d)` ticks at 480 ticks per quarter note), or a single `%`.
 - `%` repeats the items of the previous bar of the same part in the same section. `%` cannot be the first bar of a section.
@@ -162,16 +174,17 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 2. **Format** with `cargo xtask mst fmt` (CI checks formatting with `--check`).
 3. **Check** rules, formatting, and unique descriptions with `cargo xtask mst check`.
 4. **Build** `.mid` files and `assets/audio/manifest.toml` with `cargo xtask mst build`.
-5. **Render** WAV previews with `cargo xtask mst render <file.mst> [--style <id>]`. Without `--style` it renders every sound style to 16-bit 44100 Hz mono PCM WAVs under `target/audio/` using the engine's `0.5` music gain and soft limiter (`tanh`).
+5. **Render** WAV previews with `cargo xtask mst render <file.mst> [--style <id>]` (`--style <id>` may appear before or after `<file.mst>`). Without `--style` it renders every sound style to 16-bit 44100 Hz mono PCM WAVs under `target/audio/` using the engine's `0.5` gain for `music` and `1.0` gain for `win` and `effect`, followed by the soft limiter (`tanh`).
 
 ### Reading the numbers
 
 Each file and section prints:
 
 - `start` and `length` in seconds.
-- `most voices`: peak simultaneous active voices (limit **32**).
+- `most voices`: peak simultaneous active voices (limit **32**; rendered with a probe limit of **64** so overflows are counted rather than cut).
 - `peak before limiter`: maximum linear amplitude before the synth's `tanh` limiter (limit **1.0**).
-- `loudness`: RMS level of the rendered WAV signal (after the engine's music gain and soft limiter) in **dBFS** (`20 * log10(rms)`). When rendering multiple styles, `style loudness spread` is the difference between the loudest and quietest style (limit **4.0 dB**).
+- `loudness`: RMS level of the rendered WAV signal (after the engine gain and soft limiter) in **dBFS** (`20 * log10(rms)`). When rendering two or more styles, `style loudness spread` is the difference between the loudest and quietest style (limit **4.0 dB**).
+- If the signal is not silent (`|sample| <= 1e-4`, about −80 dBFS) within **5.0 s** after the last note, the report prints a tail warning.
 
 ### When a limit fails
 

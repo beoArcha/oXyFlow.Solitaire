@@ -10,7 +10,7 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 
 - [1. File tree after P8-79 to P8-85](#1-file-tree-after-p8-79-to-p8-85)
 - [2. Core contracts (`GameRules`, `OptionDef`, `SolverRecipe`)](#2-core-contracts-gamerules-optiondef-solverrecipe)
-- [3. Solver options: the extension still to come (P7-13)](#3-solver-options-the-extension-still-to-come-p7-13)
+- [3. Solver options and heavy searches](#3-solver-options-and-heavy-searches)
 - [4. How to add a family](#4-how-to-add-a-family)
 - [5. Reading options from outside `oxysol-core` (P8-77)](#5-reading-options-from-outside-oxysol-core-p8-77)
 - [6. Interface contracts for P8-83 and P8-84](#6-interface-contracts-for-p8-83-and-p8-84)
@@ -35,10 +35,10 @@ crates/core/src/
   games/<family>/
     family.rs                  GameRules impl, Plan/budget constants, family OptionDef constants
     setup.rs                   deal grids / rule parameters shared by the family (Yukon, Scorpion, FreeCell)
-    mod.rs rules.rs moves.rs   game state and move rules (reads only its own options)
+    mod.rs rules.rs moves.rs finish.rs  game state, move rules and forced finish (reads only its own options)
   solver/
     mod.rs                     public solver API (delegates to Variant::rules().solver())
-    recipe.rs                  Start, FromStart, PrunedPlan, SolverRecipe
+    recipe.rs                  Start, FromStart, PrunedPlan, SolverRecipe, HEAVY_THRESHOLD_BYTES
     board/                     what the models share: columns, foundations, talon
     <family>/mod.rs            Model impl, FromStart impl, pub(crate) const fn recipe(...) -> SolverRecipe
 
@@ -46,7 +46,7 @@ crates/tui/src/
   layout/mod.rs                BoardLayout trait + ColumnsLayout, PyramidLayout, PeaksLayout (P8-83)
   screens/game_ui.rs           names by key, FamilyUi, family_ui(GameFamily) (P8-83)
   screens/option_ui.rs         OptionUi, option_ui(OptionId) (P8-84)
-  screens/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal, slow_to_prove (names derived by key in P8-83)
+  screens/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal, slow_to_prove (names derived by key in game_ui.rs)
 ```
 
 **What belongs where:**
@@ -90,31 +90,23 @@ Reference implementations:
 
 ### `SolverRecipe` (`crates/core/src/solver/recipe.rs`)
 
-- `SolverRecipe` is `pub` with private fields (`budget: u64`, `search: SearchFn`), `pub const fn budget(&self) -> u64`, and `pub fn covers(&self, variant_options: GameOptions) -> bool` (expects options already narrowed via `GameOptions::for_variant`).
+- `SolverRecipe` is `pub` with private fields (`budget: u64`, `budget_for: BudgetFn`, `covers: CoversFn`, `heavy: HeavyFn`, `search: SearchFn`), `pub const fn budget(&self) -> u64`, `pub fn budget_for(&self, variant_options: GameOptions) -> u64`, `pub fn covers(&self, variant_options: GameOptions) -> bool`, and `pub fn is_heavy(&self, variant_options: GameOptions) -> bool` (each option method expects options already narrowed via `GameOptions::for_variant`).
 - `Start<'a>` and `FromStart` stay `pub(in crate::solver)`: solver internals never leak into `games/` or outside `oxysol-core`.
-- A recipe is made in one of three ways: `complete::<M>(strategy, budget)` for a complete depth-first or best-first search, `pruned::<P>(budget)` for a plan that drops positions, whose own failure therefore never proves that a deal is lost (Spider with 2 and 4 suits), and `custom(budget, search)` for a search of its own (Klondike, until O-137).
-- `Start::stock` carries the state of the stock for the models that need it.
+- A recipe is made in one of four ways: `complete::<M>(strategy, budget)` for a complete depth-first or best-first search, `best_first_table::<M>(budget)` for a complete best-first search backed by an open-addressed visited table, `probe_then_best_first::<M, PROBE>(budget)` for a depth-first probe followed by best-first (used by Klondike and Yukon Classic/Alaska/Moosehide), and `pruned::<P>(budget)` for a plan that drops positions, whose own failure therefore never proves that a deal is lost (Spider with 2 and 4 suits).
+- `Start::options` carries the narrowed `GameOptions` and `Start::stock` carries the state of the stock for the models that need it.
 - Each solver family exposes `pub(crate) const fn recipe(...) -> SolverRecipe` in `crates/core/src/solver/<family>/mod.rs`. Inside the bound search function the model type is concrete, so the search loop is statically monomorphized with zero dynamic dispatch.
 
 ---
 
-## 3. Solver options: the extension still to come (P7-13)
+## 3. Solver options and heavy searches
 
-Pyramid, Klondike and Spider brought their extensions in P8-80: `Start::stock`, `SolverRecipe::custom` with `run_from_start`, and `SolverRecipe::pruned` with the trait `PrunedPlan`. They are described in section 2. One extension is left; add it in the card that first calls it, so Clippy `-D warnings` stays clean with no `#[allow]`:
+All solver extensions for per-game options and memory scheduling are implemented in `crates/core/src/solver/recipe.rs`:
 
-| Card | File | Addition |
-|---|---|---|
-| **P7-13** (solver options) | `crates/core/src/solver/recipe.rs` | Add `pub options: GameOptions` to `Start<'a>`, a `covers: fn(GameOptions) -> bool` field to `SolverRecipe`, and `SolverRecipe::with_covers`: |
-
-```rust
-// P7-13 (solver for GameOptions): widens covers per family from default-only
-impl SolverRecipe {
-    pub(in crate::solver) const fn with_covers(
-        self,
-        covers: fn(GameOptions) -> bool,
-    ) -> Self;
-}
-```
+- `Start::options: GameOptions` passes the variant-narrowed options into every `FromStart` implementation.
+- `SolverRecipe::with_covers(covers)` lets each family state which option combinations its model supports; every solver now accepts all rule options of its own family (`crates/core/src/solver/{freecell,golf,spider,tripeaks}/mod.rs` and `crates/core/src/solver/klondike/position.rs`).
+- `SolverRecipe::with_budget(budget_for)` adjusts the node budget for options (for example Klondike uses `LIMITED_PASSES_BUDGET = 350_000` when `klondike_passes` is `Three` or `One`).
+- `SolverRecipe::with_heavy(heavy)` marks searches whose heap can exceed `HEAVY_THRESHOLD_BYTES` (10 MiB) so only one heavy search runs at a time.
+- Curated deals remain offered only with each variant's default rules (`crates/tui/src/screens/main_menu/seed_screen.rs`).
 
 ---
 
@@ -129,7 +121,7 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
    - Implement all six `GameRules` methods for the family's rule-set enum (or single-variant marker struct).
    - State every field of `Facts` explicitly (no `..BASE`).
    - Define the family's options with `OptionDef::bool` or `OptionDef::choice` (default value at index `0`).
-   - State the family's solver budget constant here together with the measurement/decision reason comment (`T-29`, `T-52`, etc.).
+   - State the family's solver budget constant here together with a `///` comment explaining the measurement or rationale in words (without decision or card IDs).
 3. **Add `FromStart` and `recipe` in `crates/core/src/solver/<family>/mod.rs`** *(skip if no solver)*:
    - Expose `pub(crate) mod <family>;` in `crates/core/src/solver/mod.rs`.
    - Implement `FromStart for Position` and `pub(crate) const fn recipe(...) -> SolverRecipe`.
@@ -168,8 +160,8 @@ pub fn rules_name_key(family: GameFamily) -> String;    // rules.game.<key>
 ```
 
 - They replace `VariantUi::label_key`, the `variant_label_key` of `screens/mod.rs`, `title_key` of `game_select/catalog.rs` and `name_key` of `how_to_play/state.rs`. The callers pass `&key` to `t`; `Heading::title_key` becomes a `Cow`, because the favourites heading keeps a fixed key.
-- No locale key is renamed: all nine offered locales already have these keys for every variant and family.
-- The achievements work the same way: every one of the 21 keys is `achievements.item.<id>.name` or `achievements.item.<id>.condition`. `ACHIEVEMENT_KEYS` in `events/achievements.rs` goes; the two functions ask `find(id)` and put the key together, so an unknown identifier still gives `None`.
+- No locale key is renamed: every offered locale already has these keys for every variant and family.
+- The achievements work the same way: every achievement key is `achievements.item.<id>.name` or `achievements.item.<id>.condition`. `ACHIEVEMENT_KEYS` in `events/achievements.rs` goes; the two functions ask `find(id)` and put the key together, so an unknown identifier still gives `None`.
 - The test comes first: in every `Locale::offered()` each key put together has a text that is not the key itself, and the names of two variants or two families differ. A missing text shows on screen as its key, and no snapshot in another language would notice.
 
 ### `BoardLayout` (`crates/tui/src/layout/mod.rs`, P8-83b)
@@ -216,7 +208,7 @@ pub fn family_ui(family: GameFamily) -> &'static FamilyUi { /* exhaustive match 
 | Yukon, Scorpion, Golf | no | columns |
 | TriPeaks | no | peaks |
 
-`page` is the rules page of the family in `how_to_play/pages/data.rs`. The table replaces `is_popular` in `game_select/catalog.rs`, the `match` of `layout/mod.rs` and `page()` in `how_to_play/pages.rs`.
+`page` is the rules page of the family in `crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`. The table replaces `is_popular` in `game_select/catalog.rs`, the `match` of `layout/mod.rs` and `page()` in `crates/tui/src/widgets/overlay/how_to_play/pages.rs`.
 
 ### `OptionUi` (`crates/tui/src/screens/option_ui.rs`, P8-84a)
 
@@ -233,15 +225,15 @@ pub struct OptionUi {
 pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match on OptionId */ }
 ```
 
-| Option | Row (`settings.row.*`, `settings.desc.*`) | Values (`settings.game_option.*`) | Header (`board.header.option.*`) |
-|---|---|---|---|
-| `KlondikePasses` | `klondike_passes` | `passes_unlimited`, `passes_three`, `passes_one` | –, `passes_three`, `passes_one` |
-| `KlondikeAnyEmpty` | `klondike_empty_column` | `king_only`, `any_card` | –, `any_empty` |
-| `SpiderDealEmpty` | `spider_deal` | `columns_filled`, `any_time` | –, `spider_deal` |
-| `FreeCellCells` | `freecell_cells` | `cells_four`, `cells_three`, `cells_two`, `cells_one` | –, `freecell_cells_three`, `freecell_cells_two`, `freecell_cells_one` |
-| `GolfWrap` | `golf_wrap` | `not_adjacent`, `adjacent` | –, `golf_wrap` |
-| `GolfKingStops` | `golf_king_stops` | `queen_follows`, `nothing_follows` | –, `golf_king_stops` |
-| `TriPeaksNoWrap` | `tripeaks_wrap` | `adjacent`, `not_adjacent` | –, `tripeaks_no_wrap` |
+| Option | Saved name (`values`, default first) | Row (`settings.row.*`, `settings.desc.*`) | Values (`settings.game_option.*`) | Header (`board.header.option.*`) |
+|---|---|---|---|---|
+| `KlondikePasses` | `klondike_passes` (`"unlimited"`, `"three"`, `"one"`) | `klondike_passes` | `passes_unlimited`, `passes_three`, `passes_one` | –, `passes_three`, `passes_one` |
+| `KlondikeAnyEmpty` | `klondike_any_empty` (`false`, `true`) | `klondike_empty_column` | `king_only`, `any_card` | –, `any_empty` |
+| `SpiderDealEmpty` | `spider_deal_empty` (`false`, `true`) | `spider_deal` | `columns_filled`, `any_time` | –, `spider_deal` |
+| `FreeCellCells` | `freecell_cells` (`"four"`, `"three"`, `"two"`, `"one"`) | `freecell_cells` | `cells_four`, `cells_three`, `cells_two`, `cells_one` | –, `freecell_cells_three`, `freecell_cells_two`, `freecell_cells_one` |
+| `GolfWrap` | `golf_wrap` (`false`, `true`) | `golf_wrap` | `not_adjacent`, `adjacent` | –, `golf_wrap` |
+| `GolfKingStops` | `golf_king_stops` (`false`, `true`) | `golf_king_stops` | `queen_follows`, `nothing_follows` | –, `golf_king_stops` |
+| `TriPeaksNoWrap` | `tripeaks_no_wrap` (`false`, `true`) | `tripeaks_wrap` | `adjacent`, `not_adjacent` | –, `tripeaks_no_wrap` |
 
 ### Settings and header from the definitions (P8-84b and c)
 
@@ -270,7 +262,7 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 
 1. Add the rule-set enum (or marker) and one line to `game_list!` in `crates/core/src/game/names.rs`.
 2. Create `crates/core/src/games/<family>/{mod,rules,moves,family}.rs` (with `solver()` returning `None`) and declare `pub(crate) mod <family>;` in `crates/core/src/games/mod.rs`.
-3. Follow compiler errors into the exhaustive tables: `family_ui` (`crates/tui/src/screens/game_ui.rs`), `variant_ui` (`crates/tui/src/screens/variant_ui.rs`), the rules page (`how_to_play/pages/data.rs`), the export rules text (`src/snapshot/rules.rs`), and the locale files (`common.toml`, `menu.toml`, `rules.toml`, `achievements.toml`).
+3. Follow compiler errors into the exhaustive tables: `family_ui` (`crates/tui/src/screens/game_ui.rs`), `variant_ui` (`crates/tui/src/screens/variant_ui.rs`), the rules page (`crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`), the export rules text (`src/snapshot/rules.rs`), and the locale files (`common.toml`, `menu.toml`, `rules.toml`, `achievements.toml`).
 
 ---
 
@@ -282,10 +274,10 @@ Every item can be answered **yes** or **no** from the diff alone:
 2. Does `games/<family>/family.rs` implement all six `GameRules` methods with no `..BASE` shortcut in `Facts`?
 3. Does `facts()` derive `stock` / `waste_moves` / `draw_count` from the deal plan where variants differ only by deal (no second `has_stock` table)?
 4. Does every option use `OptionDef::bool` or `OptionDef::choice`, with the default value at index `0`, and return `false` without mutating on an out-of-range index?
-5. Does every solver budget constant in `family.rs` carry a `///` comment stating its measurement or decision rationale?
+5. Does every solver budget constant in `family.rs` carry a `///` comment stating its measurement or rationale in words (without decision or card IDs)?
 6. Is `FromStart` + `pub(crate) const fn recipe(...) -> SolverRecipe` placed in `solver/<family>/mod.rs` (keeping `Model`, `Hooks`, `Searched` and `Start` inside `crate::solver`)?
 7. Does the family reach the solver only through `Variant::rules().solver()` (entered in `game_list!`), with no arm to switch in `position_search.rs`?
-8. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
+8. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero unjustified `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
 9. Are all `family.rs` doc comments and neighboring module docs (such as `games/<family>/mod.rs`) free of stale references to deleted tables?
 10. Does `oxysol-core` remain free of locale keys, terminal types, clocks and I/O?
 11. Do `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets` and `cargo xtask lint` all pass?
