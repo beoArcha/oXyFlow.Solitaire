@@ -57,6 +57,14 @@ file = "music/jazz_2.mid"
 sha512 = "9493edbf8a1413d0a84bf22513f3dd2cb0c8d72b6d3024bf1731bb4061fb653c8d6e3fa3737b2331098dc4acef27bb0043575878a1d45d931b09a5a13c15b0b8"
 
 [[sound]]
+id = "jazz_3"
+kind = "music"
+title = "Compartment Four"
+tags = ["in-game", "jazz"]
+file = "music/jazz_3.mid"
+sha512 = "67974d918a4d00358d4dcc0cd997778b63d215990dd387e9a82e33dde332ab0589f7bac82b5ee265d0938bb5d87d11f3e201420556e06991802ce19be1e234b3"
+
+[[sound]]
 id = "menu_1"
 kind = "music"
 title = "First Deal"
