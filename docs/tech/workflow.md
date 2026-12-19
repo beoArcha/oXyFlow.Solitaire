@@ -1,21 +1,36 @@
 # Workflow
 
 Contract for branches, checks, workflows and releases. Decisions: `decisions.md` (R-07, R-16,
-R-17, T-19, T-21, T-22, T-23). Gates: `architecture.md`, section "Quality gates".
+R-17, T-19, T-21, T-22, T-23). Gates: [architecture.md](architecture.md), section "Quality gates".
+
+## Contents
+
+- [Branches and pull requests](#branches-and-pull-requests)
+- [Local checks](#local-checks)
+- [Workflows](#workflows)
+- [Release workflow](#release-workflow)
+- [Player site](#player-site)
+- [Versions (T-21, R-23)](#versions-t-21-r-23)
+- [One-time setup (repository owner)](#one-time-setup-repository-owner)
+- [Parallel work and shared files](#parallel-work-and-shared-files)
+- [Translations](#translations)
+- [Worktrees](#worktrees)
+- [Local setup on Windows](#local-setup-on-windows)
+- [Limitations](#limitations)
 
 ## Branches and pull requests
 
-- Branch from `main` as `<type>/<ID>-<slug>`, type `feat`, `fix`, `refactor`, `chore`, `docs`,
-  `test` or `ci`. Example: `feat/M-02-lint-nesting`.
-- Open a pull request to `main` titled `<type>(<scope>): <summary> [<ID>]`.
+Branch naming, pull request titles, and the rule that agents never push to `main` or `release` and
+never enable auto-merge live in [AGENTS.md](../../AGENTS.md#workflow).
+
 - Pull requests are squash-merged by GitHub auto-merge (decided in O-50). After the review the orchestrator runs
   `gh pr merge <n> --squash --auto`; GitHub merges once the branch is up to date with `main` and the required
-  checks `check`, `check-windows`, `deny` and `site` pass. Agents do not turn auto-merge on themselves.
+  checks `check`, `check-windows`, `deny` and `site` pass.
 - CodeRabbit is an advisory reviewer (O-197): it reviews only when the orchestrator comments
   `@coderabbitai review` on a PR, so its open-source allowance (1 to 10 reviews an hour) is not spent on
   documentation PRs, and auto-merge never waits for it. Its settings and per-path instructions are in
   `.coderabbit.yaml`.
-- Nothing is pushed to `main` or `release` directly.
+- Nothing is pushed to `main` or `release` by hand (only the `promote` job pushes to `release`).
 
 ## Local checks
 
@@ -25,20 +40,26 @@ names the file and the line. A debugger that needs the full information gets it 
 
 | Command | What it runs | CI |
 |---|---|---|
-| `cargo xtask check --quick` | fmt check, `mst check`, Clippy `-D warnings`, `cargo check -p oxysol-tui --all-targets` without `dev`, lint (including conflict markers in every tracked file), every default test target, plus the `oxysol-mcp` tests, the `oxysol` tests that need `--features oxysol/dev-bridge`, and the `oxysol-mcp` tests that drive the built game | run before opening a PR |
-| `cargo xtask check --pr origin/main` | fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, `architecture` and `e2e`, then unit and integration tests of the affected packages (`oxysol-tui` once, with `dev`; the `dev-bridge` step — the `oxysol-mcp` tests, the `dev-bridge` tests of `oxysol` and the live tests against the built game — when `oxysol` is affected; a `dev/mcp-server/**` change selects `oxysol-mcp`, so it builds the game and runs only its live tests); a documentation-only change runs `cargo xtask docs` instead | `pr.yml` |
+| `cargo xtask check --quick` | fmt check, `mst check`, Clippy (`--workspace --all-targets --features xtask/art -D warnings`), `cargo check -p oxysol-tui --all-targets` without `dev`, `lint`, `cargo test --workspace --features xtask/art --tests` (no doc tests), then the bridge steps: `mcp`, `dev-bridge`, `mcp-build` and `dev-mcp-live` | run before opening a PR |
+| `cargo xtask check --pr origin/main` | a documentation-only change runs only `cargo xtask docs`; otherwise fmt, `mst check`, Clippy (`--features xtask/art`), `tui-check` without `dev`, `lint`, and then: when every package is affected, `--workspace --features xtask/art --tests` plus the bridge steps; when specific packages are affected, `architecture` and `e2e` (`--features xtask/art`), the tests of each affected package (`oxysol-tui` once with `dev`, `oxysol-audio` with `device`, `xtask` with `art`, `oxysol` with `--lib --bins --test integration`), and the bridge steps if `oxysol` is affected (or only `mcp-build` and `dev-mcp-live` if `oxysol-mcp` is affected without `oxysol`) | `pr.yml` |
 | `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md` (anchors are not checked) | docs-only PRs, local |
-| `cargo xtask check` | everything: fmt, `mst check`, Clippy, the `oxysol-tui` check without `dev`, lint, all default test targets, the `oxysol-mcp` tests, the `dev-bridge` tests of `oxysol` and the live tests against the built game, then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
+| `cargo xtask check` | everything: fmt, `mst check`, Clippy (`--features xtask/art`), `tui-check` without `dev`, `lint`, `cargo test --workspace --features xtask/art` (including doc tests), the bridge steps (`mcp`, `dev-bridge`, `mcp-build`, `dev-mcp-live`), then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
+| `cargo xtask lint` | source lints (LOC, nesting, CCN, comments, error arms, error types, wildcard arms, duplication) plus conflict markers and decision IDs across tracked text files, with `lint-exceptions.toml` applied | static gate of every `check` mode |
+| `cargo xtask fonts` | validates `assets/cards/codepoints.toml` and glyph filenames, then runs `xtask/fonts/build_font.py` (Python 3.11+ with `fontTools` and `skia-pathops`) to build `assets/fonts/oXySolMono-Regular.ttf` and `target/fonts/preview.html` | authoring |
+| `cargo xtask sync-metadata [--check]` | syncs `[workspace.package]` fields in `Cargo.toml` from `metadata.toml`; `--check` writes nothing and fails if out of sync | full `check`, version bumps |
+| `cargo xtask version [--base \| --tag]` | prints the effective version (default), the version in `metadata.toml` (`--base`), or the release tag `v<version>` (`--tag`) | `release.yml`, `site.yml`, local |
 | `cargo xtask mst fmt [--check]` | formats every `.mst` sheet under `assets/audio/`; `--check` writes nothing, names each unformatted file and fails | authoring |
 | `cargo xtask mst build` | parses and checks every `.mst` sheet, writes sibling `.mid` files and regenerates `assets/audio/manifest.toml` (writes nothing on error; idempotent) | authoring |
 | `cargo xtask mst check` | checks `.mst` formatting, rules, compiled `.mid` bytes, SHA-512 hashes, `assets/audio/manifest.toml` and orphans without writing | static gate of every `check` mode |
 | `cargo xtask mst render <file.mst> [--style <id>]` | renders the sheet in every style (or `--style <id>`) to 16-bit 44100 Hz mono WAV under `target/audio/` and prints per-file and per-section metrics | authoring |
-| `cargo xtask affected --base origin/main` | prints the affected packages (`*` means all) | used by `check --pr` |
-| `cargo xtask report` | prints the last check result as Markdown; paste it into the PR's "Check result" section | run after `check` |
+| `cargo xtask affected --base origin/main` | prints the affected packages (`*` means all, `docs` means documentation-only) | used by `check --pr` |
+| `cargo xtask report` | prints the last check result as Markdown (including the `## Check result` heading); paste it into the PR | run after `check` |
+| `cargo xtask-art icon [--check]` | builds the application icons from SVG sources; `--check` verifies without writing | authoring |
+| `cargo xtask-art curated-seeds` | scans and prints curated seed candidates for the catalog | authoring |
 | `cargo xtask-art scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...]` | builds `oxysol` with `--features dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50` into `target/scenarios/` (a viewport below the minimum grid is skipped for a scenario that opens entries by id); `--strict` passes `--dev-strict` through | after a change to the interface |
-| `cargo xtask-art locale-diff [<lang>]` | missing, extra and placeholder-mismatched keys against `en-US` | translations |
+| `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys against `en-US` (from the working tree or `--ref <git-ref>`) | translations |
 | `cargo xtask-art screenshots` | regenerates the SVG screenshots and animations of the player site (see "Player site") | run by hand; commit the result |
-| `cargo xtask preflight [--card <ID>] [--base <ref>] [--ci]` | fetches `origin`; reports how far the branch is behind and ahead of `origin/main` (a warning when behind); runs the conflict-marker and decision-ID lints; with `--card`, warns about changed files that the card's `Files` line does not name; `--ci` then runs `check --pr <base>` | run before `check --quick` (see "Before you open a PR") |
+| `cargo xtask preflight [--card <ID>] [--base <ref>] [--ci]` | fetches `origin` (prints a note and continues if offline); reports how far the branch is behind and ahead of `<base>` (default `origin/main`, warning when behind); runs the conflict-marker and decision-ID lints; with `--card`, warns about changed files that the card's `Files` line does not name; `--ci` then runs `check --pr <base>` | run before `check --quick` (see "Before you open a PR") |
 | `cargo xtask worktrees [--remove [--force]]` | lists every worktree with its state (`main`, `merged`, `open`) and the orphan folders git no longer knows; `--remove` deletes the clean merged ones and prunes; a dry run without it | run by hand (see "Worktrees") |
 
 Since P8-45 the `dev-bridge` step runs only the tests that the default build does not have: the
@@ -46,14 +67,14 @@ Since P8-45 the `dev-bridge` step runs only the tests that the default build doe
 `tests/integration/dev_bridge*.rs`. The feature is `dev-bridge`; since P8-86 the game has no MCP
 server of its own, so the old in-game MCP integration tests are gone. The `mcp` step runs
 `cargo test -p oxysol-mcp` (every test target, so the `main.rs` test runs too), the `dev-bridge` step
-runs the game's bridge tests, and the `dev-mcp-live` step builds the game and runs the ignored
-`oxysol-mcp` tests against it with `OXYSOL_GAME` set to the built program. All steps count their
-passed tests in `xtask/src/check/bridge.rs`. It no longer repeats the `oxysol-tui` tests, which the
-workspace run builds with `dev` anyway and which `check --pr` names for a single package. The steps
-count the passed tests and fail below the numbers in `xtask/src/check/bridge.rs`, so a filter that
-matches nothing cannot turn one into a step that passes without running anything; a new bridge test
-needs no change there. The `cargo check -p oxysol-tui
---all-targets` step keeps proving that the package builds without `dev`.
+runs the game's bridge tests, `mcp-build` builds `oxysol` with `--features dev-bridge`, and the
+`dev-mcp-live` step runs the ignored `oxysol-mcp` tests against the built program with `OXYSOL_GAME`
+set to it. It no longer repeats the `oxysol-tui` tests, which the workspace run builds with `dev`
+anyway and which `check --pr` names for a single package. The three bridge test steps (`mcp`,
+`dev-bridge`, `dev-mcp-live`) count their passed tests and fail below the numbers in
+`xtask/src/check/bridge.rs`, so a filter that matches nothing cannot turn one into a step that passes
+without running anything; a new bridge test needs no change there. The `tui-check` step
+(`cargo check -p oxysol-tui --all-targets`) keeps proving that the package builds without `dev`.
 
 ### Where tests live
 
@@ -62,8 +83,9 @@ A change of documentation only runs none of them: `check --pr` then runs just `c
 - Unit tests: next to the code (`tests.rs`, `*_tests.rs`); run in every workspace test step.
 - Crate integration tests: `crates/<crate>/tests/` (the public API of one crate); run for the affected package in `check --pr` and in the workspace step of `check` and `--quick`.
 - Workspace integration tests: `tests/integration/` (cross-crate journeys, real SQLite); the `dev_bridge*` ones run only in the dev-bridge step.
-- Architecture tests: `tests/architecture/` (dependency and source boundaries); run in every `check`, also with `--quick` or `--pr`.
-- E2E tests: `tests/e2e/`; they run the built binary as a child process and never start the terminal interface; run in every `check`, also with `--quick` or `--pr`.
+- Architecture tests: `tests/architecture/` (dependency and source boundaries); run in every `check` except documentation-only `check --pr`.
+- E2E tests: `tests/e2e/`; they run the built binary as a child process and never start the terminal interface; run in every `check` except documentation-only `check --pr`.
+- Doc tests: run only in the full `cargo xtask check` (`--quick` and `--pr` pass `--tests`).
 - Ignored benchmarks: `crates/core/tests/solver_perf.rs` and its peers; run by hand with `--ignored`.
 
 ### Before you open a PR
@@ -90,18 +112,18 @@ cache is restored before the scope is detected (P8-46), so the detection does no
 nothing on every pull request.
 A PR that also touches any other file runs the full gate.
 
-The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`) are behind the
-`art` feature of `xtask`, so the other commands build in seconds: run them as `cargo xtask-art <command>`
-(alias of `cargo run -p xtask --features art --`).
+The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`,
+`curated-seeds`, `scenarios`) are behind the `art` feature of `xtask`, so the other commands build in
+seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask --features art --`).
 
 ## Workflows
 
 | File | Trigger | Runs |
 |---|---|---|
-| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the two tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the landing test and the wiki and README link check, and builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs ShellCheck, PSScriptAnalyzer and `install.sh --list` on a minimal Ubuntu container, and `install-scripts` runs `--check` and `--list` on Ubuntu, macOS and Windows (non-required) |
-| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the two tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
-| `.github/workflows/release.yml` | manual dispatch only (R-20), input `stable` (default `false`) | `guard`, `check`, `tag`, `build`, `publish`, `site` (see "Release workflow") |
-| `.github/workflows/site.yml` | manual dispatch only | redeploys the player site to GitHub Pages with the latest published release tag, without running a release build |
+| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the landing test and the wiki and README link check, and builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs `sh -n` and ShellCheck on `build/install.sh` and `build/build-dev.sh`, PSScriptAnalyzer on `build/install.ps1` and `build/build-dev.ps1`, and `install.sh --list` on a minimal Ubuntu container (checking `libasound2-dev` and `pkg-config`), and `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build-dev.sh`/`build-dev.ps1` with a stand-in `cargo` on Ubuntu, macOS and Windows (non-required) |
+| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the `not_built` tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
+| `.github/workflows/release.yml` | manual dispatch only (R-20), input `stable` (default `false`) | `guard`, `check`, `tag`, `stabilize`, `build`, `publish`, `site` (see "Release workflow") |
+| `.github/workflows/site.yml` | manual dispatch only, optional input `tag` | redeploys the player site to GitHub Pages without running a release build (see "Redeploying the site without a release") |
 
 `promote` runs one at a time and is never cancelled. It stops when `release` already contains the
 commit. Otherwise it pushes the tested commit to `release` over SSH with the deploy key from the
@@ -156,7 +178,7 @@ gh workflow run release.yml --ref release
    - a tag at this commit without a Release (a previous run stopped before publishing) is
      published again on the same tag.
 4. `build` checks out the full history (the version needs it) and makes release builds with `--locked` for `x86_64-pc-windows-msvc`,
-   `x86_64-unknown-linux-musl` (`musl-tools`), `aarch64-unknown-linux-musl` (`musl-tools`)
+   `x86_64-unknown-linux-musl` (`musl-tools`, `--no-default-features`), `aarch64-unknown-linux-musl` (`musl-tools`, `--no-default-features`)
    and `aarch64-apple-darwin`. Each target produces two archives: a normal archive
    `oxysol-<tag>-<target>` (with `oxysol` or `oxysol.exe`, `README.md`, `LICENSE`,
    `THIRD-PARTY-LICENSES.md` and `fonts/` with `oXySolMono-Regular.ttf`, `OFL.txt` and
@@ -177,7 +199,7 @@ gh workflow run release.yml --ref release
    the release already exists: published assets are never edited, replaced or re-uploaded (no
    `--clobber`). To change a release, publish a new version.
 6. `site` builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256 checked), inserts the tag and the
-   release link into every page (`{{VERSION}}` and `{{RELEASE_URL}}`, in all nine languages, and fails if a
+   release link into every page (`{{VERSION}}` and `{{RELEASE_URL}}`, in every offered language, and fails if a
    placeholder is left), and deploys GitHub Pages. The link points at the release that this run just
    published, so it is always the newest build, pre-releases included (`/releases/latest` ignores them).
 
@@ -194,7 +216,7 @@ the site keeps the content of the last successful run.
 
 ## Player site
 
-The site is an mdBook in `docs/site` in nine languages. `docs/site/src/index.md` chooses the language; the English pages are
+The site is an mdBook in `docs/site` in every offered language. `docs/site/src/index.md` chooses the language; the English pages are
 `en/index.md` and, directly in `docs/site/src`, `features.md`, `gallery.md` and `install.md`. Every other language has its four pages in
 a folder of its own (`pl`, `de`, `es`, `fr`, `it`, `nl`, `pt-br`, `uk`). One
 `SUMMARY.md` holds a part for each language, and one build makes the whole site. Every page starts with links to its twins in the other languages. Text lives in the pages; the release link is injected by
@@ -206,16 +228,18 @@ the `site` job. To check the site locally, install mdBook (the release binary of
 
 To redeploy the player site without publishing a new release (e.g. for typo fixes or documentation updates),
 trigger the `.github/workflows/site.yml` workflow via GitHub Actions (`Deploy site`) or `gh workflow run site.yml`.
-It rebuilds `docs/site` using the latest published release tag from GitHub Releases (falling back to
-`cargo xtask version --tag`) and deploys to GitHub Pages directly, keeping the release workflow and published
-binary assets untouched.
+It runs the landing test, chooses the release tag from the optional `tag` input (or `cargo xtask version --tag`
+if a release for that tag exists, else the newest non-draft GitHub Release; it fails if none exists), rebuilds
+`docs/site`, checks internal links, and deploys to GitHub Pages directly, keeping the release workflow and
+published binary assets untouched.
 
 ### Screenshots
 
 `cargo xtask-art screenshots` renders scripted scenes of the real application: it builds an `App` with in-memory
 services, drives it with key presses on a Ratatui `TestBackend` terminal and writes each frame buffer as SVG
 (background runs as rectangles, glyphs as text with an explicit x per glyph, box and block characters as paths so
-they join in any font). It writes every offered language to its folder `docs/site/src/img/<language>/`: the `menu`, `settings`, `help`,
+they join in any font). It writes every offered language to its folder `docs/site/src/img/<language>/` (named by the
+first subtag of the locale ID, such as `pt` for `pt-BR`): the `menu`, `settings`, `help`,
 `guide` and `achievements` screens, one board of each game family and of Wasp and Three Blind Mice, the board in each theme (`theme-dark`, `theme-light`, `theme-high-contrast`, `theme-monokai`,
 `theme-dracula`, `theme-nord`, `theme-gruvbox`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`). An animation is one SVG:
 the first frame, then for each next frame only the changed runs of cells, shown by CSS keyframes in a loop (with
@@ -226,7 +250,7 @@ change to the look of the game, and commit the files it writes. To inspect every
 target viewports (`80x24`, `100x30`, `120x40`, `160x50`), run `cargo xtask-art scenarios` (see
 [the baseline scenario pack](../../dev/scenarios/README.md)); its output under `target/scenarios/` is local and not committed. The scene scripts are in `xtask/src/screenshots/`
 (`stills.rs`, `motion.rs`); alternative texts are in `labels.rs`. The command depends on `oxysol-tui`,
-`oxysol-core` and `ratatui`; the TUI exposes nothing extra for it.
+`oxysol-core`, `oxysol-snapshot` and `ratatui`; the TUI exposes nothing extra for it.
 
 To look at the real screens of a changed build from an agent, drive the standalone MCP server, which the repository
 registers in `.mcp.json` ([`dev/mcp-server/README.md`](../../dev/mcp-server/README.md): `new_game`, `step`, a
@@ -309,8 +333,8 @@ resolved in the branch and checked with `cargo xtask check --quick` before it is
 ## Translations
 
 A locale is offered to players only when `locales/<lang>/meta.toml` says `complete = true`
-(architecture: "Adding or translating a locale"). Translation tasks are text-only and run one
-language at a time: the translator replaces the ten area files of a locale, keeps keys, order and
+([architecture.md](architecture.md), "Adding or translating a locale" under TUI). Translation tasks are text-only and run one
+language at a time: the translator replaces the area files of a locale, keeps keys, order and
 `{placeholders}`, sets `complete = true` and writes `docs/tech/glossaries/<lang>.md`. The
 orchestrator then merges `main`, compares the keys with `en-US` (`cargo xtask-art locale-diff <lang>`
 lists missing, extra and placeholder-mismatched keys; `--ref <git-ref>` reads another commit), and
@@ -362,5 +386,5 @@ repository, make this much faster:
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.
 - A pull request is checked on Ubuntu and Windows: formatting, Clippy, the lint and the architecture and e2e tests for the whole
   workspace, the other tests only for the affected packages. A
-  documentation-only pull request (which a change in `docs/site` is not) runs `cargo xtask docs` instead. On macOS it runs only the install scripts. The full check runs on `main`
+  documentation-only pull request (which a change in `docs/site` is not) runs `cargo xtask docs` instead. On macOS it runs only the install scripts and `build-dev.sh`. The full check runs on `main`
   and in a release, on all three systems (R-16).
