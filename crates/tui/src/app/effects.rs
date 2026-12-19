@@ -14,6 +14,9 @@ mod modal;
 mod navigation;
 mod settings;
 
+/// Localization key for the alert shown when a storage operation fails.
+const STORAGE_ERROR_ALERT: &str = "common.error.storage";
+
 impl App {
     pub(crate) fn apply(&mut self, effect: Effect) {
         #[cfg(test)]

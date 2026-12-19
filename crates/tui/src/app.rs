@@ -112,8 +112,8 @@ pub struct App {
     settings_write_failed: bool,
     screen: Screen,
     modal: Option<Modal>,
-    /// The focused button of the quit question Ctrl+C opened, while it is open. It is a layer of
-    /// its own, so the screen, the modal and the board below it stay untouched (P8-52).
+    /// The focused button of the quit question opened by `q` or Ctrl+C, while it is open. It is
+    /// a layer of its own, so the screen, the modal and the board below it stay untouched.
     quit_asked: Option<usize>,
     dock: overlay::dock::DockState,
     zone: Zone,

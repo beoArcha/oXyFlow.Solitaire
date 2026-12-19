@@ -76,7 +76,7 @@ impl App {
         let result = self.storage.borrow_mut().clear_history();
         if let Err(error) = result {
             tracing::warn!(%error, "the game history could not be cleared");
-            self.open_modal(Modal::alert("common.error.storage"));
+            self.open_modal(Modal::alert(super::STORAGE_ERROR_ALERT));
             return;
         }
         self.refresh_menu_history();
@@ -85,7 +85,7 @@ impl App {
         }
     }
 
-    /// Hands the menu the game history, the statistics' zone and a fresh seed for the random replay.
+    /// Hands the menu the game history, the statistics' zone and a fresh seed for random replay.
     /// A fresh seed is drawn only while there is a game to replay, so the seeds of new games do not
     /// move on an empty history.
     pub(in crate::app) fn refresh_menu_history(&mut self) {
@@ -102,8 +102,8 @@ impl App {
             .set_history(history, self.zone, fresh_seed);
     }
 
-    /// Copies a seed to the clipboard and announces the result on the statistics screen. A failure
-    /// is logged here, once per attempt, and the seed stays visible as text.
+    /// Copies a seed to the clipboard and announces the result on the statistics and board
+    /// screens. A failure is logged here, once per attempt, and the seed stays visible as text.
     pub(super) fn copy_seed(&mut self, seed: u64) {
         let copied = match self.clipboard.copy(&seed.to_string()) {
             Ok(()) => true,
@@ -116,8 +116,8 @@ impl App {
         self.screens.board.announce_copy(seed, copied);
     }
 
-    /// Writes the export of the running game and announces the file it wrote, or why there is none.
-    /// A failure is logged here, once per attempt, and the game goes on.
+    /// Writes the export of the running game and announces the file name, or that it failed.
+    /// The cause of a failure is logged here, once per attempt, and the game goes on.
     pub(super) fn export_game(&mut self) {
         let Some(session) = self.screens.board.session() else {
             return;
