@@ -1,6 +1,7 @@
-//! The modal layer: help, how to play, pause, win, confirmation and alert dialogs. [`draw`] paints the open
-//! dialog over the screen; [`handle`] and [`handle_mouse`] turn input into the [`Effect`] that
-//! closes it. Every dialog sizes itself to its content and is centered in the area it is given.
+//! The modal layer: the help, guide and moves windows, quick options, the win screen and the
+//! text dialogs. [`draw`] paints the open dialog over the screen; [`handle_for_size`] and
+//! [`handle_mouse_for`] turn input into the [`Effect`] that closes it. Every dialog sizes itself
+//! to its content and is centered in the area it is given.
 
 mod command_line;
 #[cfg(test)]
@@ -88,6 +89,17 @@ use crate::layout::{InterfaceSize, chrome};
 use crate::screens::board::BoardScreen;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::footer::FooterMap;
+#[cfg(test)]
+use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
+
+/// Localization key of the help window's title.
+pub(super) const HELP_TITLE_KEY: &str = "common.dialog.help_title";
+/// Localization key of the "New game" button shared by overlay dialogs.
+pub(super) const NEW_GAME_KEY: &str = "help.overlay.new_game";
+/// Localization key of the "Menu" button shared by overlay dialogs.
+pub(super) const MENU_KEY: &str = "help.overlay.menu";
+/// Localization key of the "Restart" button shared by overlay dialogs.
+pub(super) const RESTART_KEY: &str = "help.overlay.restart";
 
 #[cfg(test)]
 fn geometry(area: Rect, modal: &Modal, board: &BoardScreen, now: Instant) -> Geometry {
@@ -178,7 +190,7 @@ pub fn handle(modal: &mut Modal, key: &KeyEvent, action: Option<Action>) -> Opti
         modal,
         key,
         action,
-        Rect::new(0, 0, 100, 30),
+        Rect::new(0, 0, MIN_WIDTH, MIN_HEIGHT),
         InterfaceSize::default(),
     )
 }
@@ -277,7 +289,7 @@ pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
     }
 }
 
-/// The index of the focused element of `modal`: a button, a row or a tab, 0 when there is one element.
+/// The index of the focused element of `modal`, or 0 for a window that tracks no focused entry.
 pub(crate) fn focus_index(modal: &Modal) -> usize {
     match modal {
         Modal::Quick(s) => s.focus,

@@ -6,6 +6,7 @@ use super::super::win::{MUTE_ALWAYS, WIN_SLIDER};
 use super::super::win_layout::ControlRects;
 use super::super::win_sound::WinState;
 use super::labels::slider_text;
+use super::{MUTE_ALWAYS_SHORTCUT, MUTE_NOW_SHORTCUT};
 use crate::action::{Action, BoardCommand, Nav};
 use crate::mouse::{self, contains};
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome};
@@ -18,11 +19,11 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
 ) -> bool {
     if !key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
-            KeyCode::Char('x') => {
+            KeyCode::Char(MUTE_NOW_SHORTCUT) => {
                 win.mute_now(focus);
                 return true;
             }
-            KeyCode::Char('X') => {
+            KeyCode::Char(MUTE_ALWAYS_SHORTCUT) => {
                 win.toggle_always(focus);
                 return true;
             }

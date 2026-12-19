@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 
 use super::how_to_play::HowToPlay;
 use super::tabs::{self, HelpTab};
-use super::{CommandLine, HelpKeys, command_line, help, help_keys, how_to_play};
+use super::{CommandLine, HELP_TITLE_KEY, HelpKeys, command_line, help, help_keys, how_to_play};
 use crate::action::Nav;
 use crate::app::Screen;
 use crate::glyphs::Glyphs;
@@ -101,7 +101,7 @@ impl HelpWindow {
     pub const fn title_key(&self) -> &'static str {
         match self.tab {
             HelpTab::Rules => self.rules.title_key(),
-            HelpTab::Keys | HelpTab::CommandLine => "common.dialog.help_title",
+            HelpTab::Keys | HelpTab::CommandLine => HELP_TITLE_KEY,
         }
     }
 

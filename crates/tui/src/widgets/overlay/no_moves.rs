@@ -2,6 +2,7 @@
 //! and possible), Restart, New game and Menu.
 
 use super::dialog::{Button, Text};
+use super::{MENU_KEY, NEW_GAME_KEY, RESTART_KEY};
 use crate::action::{BoardCommand, BoardInput};
 use crate::app::Screen;
 use crate::i18n::t;
@@ -48,9 +49,9 @@ fn choices(can_undo: bool) -> &'static [Choice] {
 const fn label_key(choice: Choice) -> &'static str {
     match choice {
         Choice::Undo => "board.moves.label.undo",
-        Choice::Restart => "help.overlay.restart",
-        Choice::NewGame => "help.overlay.new_game",
-        Choice::Menu => "help.overlay.menu",
+        Choice::Restart => RESTART_KEY,
+        Choice::NewGame => NEW_GAME_KEY,
+        Choice::Menu => MENU_KEY,
     }
 }
 

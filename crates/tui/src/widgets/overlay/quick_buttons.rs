@@ -25,8 +25,6 @@ use crate::theme::Token;
 /// The ring index of the first button, right after the aid rows.
 pub(super) const BUTTON_START: usize = AID_START + Aid::ALL.len();
 
-const FRAME_COLUMNS: u16 = 2;
-
 /// One of the four buttons of the dialog, in the order they are drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum QuickButton {
@@ -186,7 +184,7 @@ pub(super) fn box_width(scale: &Scale) -> u16 {
     let count = u16::try_from(QuickButton::ALL.len()).unwrap_or(u16::MAX);
     let labels: u16 = QuickButton::ALL
         .iter()
-        .map(|button| u16::try_from(button.label().chars().count()).unwrap_or(u16::MAX))
+        .map(|button| dialog::columns_of(&button.label()))
         .sum();
     let row = labels
         .saturating_add(count.saturating_mul(dialog.marker_columns))
@@ -194,7 +192,7 @@ pub(super) fn box_width(scale: &Scale) -> u16 {
     scale
         .quick_options
         .box_width
-        .max(row.saturating_add(FRAME_COLUMNS))
+        .max(row.saturating_add(dialog::BORDER_COLUMNS))
 }
 
 /// The box of the dialog, centered in `area` at `size`.

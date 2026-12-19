@@ -29,6 +29,9 @@ use crate::theme::Token;
 
 pub use super::win_sound::WinState;
 
+/// Localization key of the win screen's title.
+pub(super) const WIN_TITLE_KEY: &str = "common.dialog.win_title";
+
 /// The index of "New game".
 pub const NEW_GAME: usize = 0;
 /// The index of "Same seed".
@@ -87,7 +90,7 @@ pub(super) fn geometry_for(
 /// Focused control target name and optional index for `dev` snapshots.
 #[cfg(feature = "dev")]
 pub(super) fn dev_focus(focus: usize) -> (&'static str, Option<usize>) {
-    const NAMES: [&str; 7] = [
+    const NAMES: [&str; MUTE_ALWAYS + 1] = [
         "new_game",
         "same_seed",
         "menu",
@@ -99,7 +102,8 @@ pub(super) fn dev_focus(focus: usize) -> (&'static str, Option<usize>) {
     (NAMES.get(focus).copied().unwrap_or("menu"), Some(focus))
 }
 
-/// Not part of [`dialog::draw_lines`], whose word wrap drops leading blanks and would shift the picture.
+/// Not part of [`dialog::draw_lines`], whose word wrap drops leading blanks and would shift the
+/// picture.
 fn draw_picture(frame: &mut Frame, layout: &WinLayout, ctx: &ViewCtx<'_>) {
     let lines: Vec<Line> = layout.picture.iter().map(|line| Line::raw(*line)).collect();
     frame.render_widget(
@@ -135,7 +139,7 @@ pub(super) fn draw(
         ctx.glyphs.unicode,
         ctx.settings.interface_size,
     );
-    dialog::draw_box(frame, &layout.geometry, &t("common.dialog.win_title"), ctx);
+    dialog::draw_box(frame, &layout.geometry, &t(WIN_TITLE_KEY), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
     draw_picture(frame, &layout, ctx);
     draw_slider_row(

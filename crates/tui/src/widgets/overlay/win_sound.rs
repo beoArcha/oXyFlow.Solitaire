@@ -8,6 +8,7 @@ use crate::celebration::{self, CelebrationFrame, CelebrationId};
 use crate::settings::Settings;
 use crate::widgets::sound_row::{self, SoundRow};
 
+/// Focus order of the win screen's controls, starting at the sound slider.
 const FOCUS_ORDER: [usize; 7] = [
     WIN_SLIDER,
     MUTE_NOW,
