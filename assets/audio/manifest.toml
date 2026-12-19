@@ -49,6 +49,14 @@ file = "music/holiday_1.mid"
 sha512 = "2937be3278cfb68fad6888887fc10eb148aef249d4cb5bc37521bf89286740d19a51732236f6c3b19b8c700eacfe9e902ae063a0f3bcd34482fe31fb44e21ac0"
 
 [[sound]]
+id = "holiday_2"
+kind = "music"
+title = "O Tannenbaum"
+tags = ["in-game", "holiday"]
+file = "music/holiday_2.mid"
+sha512 = "35246cf3d8efd07d972b62b3dc4371f2916dff7c8b1d3268d0e6e4fc89b2cbbf0f1e44ac208abc8e6a6829ddb1be3d5aae9060f30b06da77bc6160fd4a8d85b5"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
