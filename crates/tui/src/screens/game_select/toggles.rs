@@ -22,7 +22,8 @@ use crate::widgets::menu_list::Highlight;
 
 use super::{Effect, Focus, GameSelect};
 
-/// The click cells of one switch: the label (which flips the value), the On answer and the Off answer.
+/// The click cells of one switch: the label (which flips the value), the On answer and the
+/// Off answer.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct SwitchHits {
     label: Rect,
@@ -31,8 +32,8 @@ pub(super) struct SwitchHits {
 }
 
 impl SwitchHits {
-    /// What a press on this switch asks for: On gives `true`, Off gives `false`, the label gives the
-    /// opposite of `now_on`, and anything else (or nothing drawn) gives `None`.
+    /// What a press on this switch asks for: On gives `true`, Off gives `false`, the label gives
+    /// the opposite of `now_on`, and anything else (or nothing drawn) gives `None`.
     pub(super) fn pressed(&self, cell: (u16, u16), now_on: bool) -> Option<bool> {
         if contains(self.on, cell) {
             Some(true)
@@ -151,7 +152,7 @@ pub(super) fn draw_winnable(
     )
 }
 
-/// The hint under the winnable toggle, of the focused game (T-53, P8-71).
+/// The hint under the winnable toggle, of the focused game.
 fn winnable_hint(on: bool, focused: Option<Variant>, options: GameOptions) -> String {
     let key = match (on, focused) {
         (false, _) => "menu.winnable.off_hint",

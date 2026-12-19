@@ -8,7 +8,10 @@ use ratatui::widgets::Paragraph;
 
 use super::list::Content;
 use super::rows::{self, FocusItem, Row};
-use super::{CHROME_ROWS, Focus, GameSelect, Purpose, hints, label_of, search, toggles};
+use super::{
+    CHROME_ROWS, FOOTER_ROWS, Focus, GAP_ROWS, GameSelect, HINT_ROWS, LEGEND_ROWS, Purpose,
+    SEARCH_ROWS, TITLE_ROWS, TOGGLE_HINT_ROWS, TOGGLE_ROWS, hints, label_of, search, toggles,
+};
 use crate::action::{Action, GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -23,9 +26,12 @@ fn key_button(action: impl Into<Action> + Copy, label_key: &str) -> Option<Segme
     Some(Segment::button(action, format!("{key} {}", t(label_key))))
 }
 
+/// The gap between two footer segments: three columns.
+const SEGMENT_GAP: &str = "   ";
+
 fn push_segment(segments: &mut Vec<Segment>, segment: Segment) {
     if !segments.is_empty() {
-        segments.push(Segment::plain("   "));
+        segments.push(Segment::plain(SEGMENT_GAP));
     }
     segments.push(segment);
 }
@@ -203,20 +209,20 @@ impl GameSelect {
             footer_area,
         ] = Layout::vertical([
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(TITLE_ROWS),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(SEARCH_ROWS),
+            Constraint::Length(LEGEND_ROWS),
             Constraint::Length(list_height),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(HINT_ROWS),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(TOGGLE_ROWS),
+            Constraint::Length(TOGGLE_ROWS),
+            Constraint::Length(TOGGLE_HINT_ROWS),
+            Constraint::Length(TOGGLE_HINT_ROWS),
             Constraint::Fill(2),
-            Constraint::Length(1),
+            Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
         let title = Line::styled(

@@ -11,7 +11,11 @@ use super::format::{
     history_header, legend_line, result_token, summary_lines,
 };
 use super::time;
-use super::{Button, StatsScreen, Stop};
+use super::{
+    BUTTON_GAP, BUTTONS_ROWS, Button, FIXED_ROWS, FOOTER_ROWS, GAP_ROWS, HEADER_ROWS, HEADING_ROWS,
+    LEGEND_ROWS, MARKER_COLUMNS, MIN_LIST_ROWS, SCROLLBAR_COLUMNS, SCROLLBAR_GAP_COLUMNS,
+    SEGMENT_GAP, STATUS_ROWS, StatsScreen, Stop, TITLE_ROWS,
+};
 use crate::action::{Nav, StatsCommand};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
@@ -19,15 +23,6 @@ use crate::screens::focus::{button_style, marker};
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
 use crate::widgets::scrollbar::{self, Metrics};
-
-/// Rows of the screen that are not the summary or the history list: title, two gaps, the history
-/// heading and column header, the legend, the buttons, the status line and the key line.
-const FIXED_ROWS: u16 = 9;
-/// History rows that always stay visible. The statistics screen is fitted at 100 × 60 (T-40): the
-/// summary of every game in both undo modes is longer than a 30-row screen leaves room for.
-const MIN_LIST_ROWS: u16 = 4;
-const BUTTON_GAP: u16 = 2;
-const MARKER_COLUMNS: u16 = 4;
 
 pub(super) fn centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
     frame.render_widget(
@@ -65,23 +60,26 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
 fn key_line(has_records: bool) -> Vec<Segment> {
     let mut segments = Vec::new();
     if has_records {
-        segments.extend([Segment::plain(t("stats.footer_list")), Segment::plain("  ")]);
+        segments.extend([
+            Segment::plain(t("stats.footer_list")),
+            Segment::plain(SEGMENT_GAP),
+        ]);
     }
     segments.push(Segment::button(Nav::FocusNext, t("stats.footer_focus")));
     if has_records {
         segments.extend([
-            Segment::plain("  "),
+            Segment::plain(SEGMENT_GAP),
             Segment::button(Nav::Select, t("stats.footer_replay")),
-            Segment::plain("  "),
+            Segment::plain(SEGMENT_GAP),
             Segment::button(StatsCommand::CopySeed, t("stats.footer_copy")),
-            Segment::plain("  "),
+            Segment::plain(SEGMENT_GAP),
             Segment::button(StatsCommand::CheckWinnable, t("stats.footer_check")),
-            Segment::plain("  "),
+            Segment::plain(SEGMENT_GAP),
             Segment::button(StatsCommand::CheckAllWinnable, t("stats.footer_check_all")),
         ]);
     }
     segments.extend([
-        Segment::plain("  "),
+        Segment::plain(SEGMENT_GAP),
         Segment::button(Nav::Back, t("stats.footer_back")),
     ]);
     segments
@@ -123,17 +121,17 @@ impl StatsScreen {
             status_area,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(TITLE_ROWS),
+            Constraint::Length(GAP_ROWS),
             Constraint::Length(self.summary_height(area.height)),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(HEADING_ROWS),
+            Constraint::Length(HEADER_ROWS),
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(LEGEND_ROWS),
+            Constraint::Length(BUTTONS_ROWS),
+            Constraint::Length(STATUS_ROWS),
+            Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
         let accent = ctx.theme.style(Token::Accent, Token::Background);
@@ -220,24 +218,26 @@ impl StatsScreen {
         centered(frame, heading_area, heading, accent);
         let short = list_area.width < WINNABLE_TEXT_MIN_WIDTH;
         let header = history_header(ctx.glyphs, short);
-        let width = text_width(&header) + MARKER_COLUMNS;
+        let width =
+            text_width(&header) + MARKER_COLUMNS + SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS;
         let x = block_x(list_area, width);
         let header_cell = Rect::new(x, header_area.y, width.min(header_area.width), 1);
         let muted = ctx.theme.style(Token::TextMuted, Token::Background);
-        let header_line = Line::styled(format!("  {header}  "), muted);
+        let lead = " ".repeat(usize::from(MARKER_COLUMNS));
+        let trail = " ".repeat(usize::from(SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS));
+        let header_line = Line::styled(format!("{lead}{header}{trail}"), muted);
         frame.render_widget(Paragraph::new(header_line), header_cell);
-        let track = Rect::new(
-            x + width.saturating_sub(1),
+        self.track = Rect::new(
+            x + width.saturating_sub(SCROLLBAR_COLUMNS),
             list_area.y,
-            1,
+            SCROLLBAR_COLUMNS,
             list_area.height,
         );
-        self.track = track;
         let window = self
             .list
             .visible(usize::from(list_area.height), self.records.len());
         let list_focused = self.stop == Stop::List;
-        let row_width = width.saturating_sub(1).min(list_area.width);
+        let row_width = width.saturating_sub(SCROLLBAR_COLUMNS).min(list_area.width);
         for (offset, index) in window.enumerate() {
             let (Some(record), Ok(row)) = (self.records.get(index), u16::try_from(offset)) else {
                 break;
@@ -266,7 +266,7 @@ impl StatsScreen {
             view: usize::from(list_area.height),
             offset: self.list.offset(),
         };
-        scrollbar::draw(frame, track, metrics, ctx);
+        scrollbar::draw(frame, self.track, metrics, ctx);
     }
 
     fn draw_legend(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {

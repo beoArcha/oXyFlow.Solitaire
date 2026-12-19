@@ -17,6 +17,15 @@ use crate::input::primary_key;
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
 
+const TITLE_ROWS: u16 = 1;
+const SUBTITLE_ROWS: u16 = 1;
+const GAP_ROWS: u16 = 1;
+const HEADER_ROWS: u16 = 1;
+const BUTTON_ROWS: u16 = 1;
+const FOOTER_ROWS: u16 = 1;
+/// The gap between two footer segments: three columns.
+const SEGMENT_GAP: &str = "   ";
+
 fn footer_segments(stop: Stop) -> Vec<Segment> {
     let focus_label = match stop {
         Stop::List => "achievements.footer.button",
@@ -31,7 +40,7 @@ fn footer_segments(stop: Stop) -> Vec<Segment> {
     ];
     for (action, label) in buttons.into_iter().flatten() {
         if let Some(key) = primary_key(action) {
-            segments.push(Segment::plain("   "));
+            segments.push(Segment::plain(SEGMENT_GAP));
             segments.push(Segment::button(action, format!("{key} {}", t(label))));
         }
     }
@@ -51,14 +60,14 @@ impl AchievementsScreen {
             button_area,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(TITLE_ROWS),
+            Constraint::Length(SUBTITLE_ROWS),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(HEADER_ROWS),
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(GAP_ROWS),
+            Constraint::Length(BUTTON_ROWS),
+            Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
         let accent = ctx.theme.style(Token::Accent, Token::Background);

@@ -23,6 +23,8 @@ mod scroll;
 use draw::{block_width, draw_heading, draw_item};
 
 const WHEEL_ROWS: isize = 3;
+/// Columns of the scroll bar at the right edge of the list.
+const SCROLLBAR_COLUMNS: u16 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum MouseOutcome {
@@ -162,13 +164,18 @@ impl ListView {
         let focus_pos = self.focused_row(rows, content.favourites);
         let width = block_width(content).min(area.width);
         let row_width = if scrolls {
-            width.saturating_sub(1)
+            width.saturating_sub(SCROLLBAR_COLUMNS)
         } else {
             width
         };
         let x = area.x + (area.width - width) / 2;
         self.track = if scrolls && width > 0 && area.height > 0 {
-            Rect::new(x + width.saturating_sub(1), area.y, 1, area.height)
+            Rect::new(
+                x + width.saturating_sub(SCROLLBAR_COLUMNS),
+                area.y,
+                SCROLLBAR_COLUMNS,
+                area.height,
+            )
         } else {
             Rect::default()
         };
