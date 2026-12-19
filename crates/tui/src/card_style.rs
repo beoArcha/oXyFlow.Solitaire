@@ -1,9 +1,9 @@
-//! Card styles (D-06, P5-02): the fronts and backs the card widget draws, read from the `style.toml`
-//! of every folder under `assets/cards/fronts/` and `assets/cards/backs/`. The build script embeds
-//! the folders, so a new style needs no code change. A front gives the suit symbols, court labels and
-//! emblems of the three glyph modes; a back gives the tile that fills it and a 2 × 2 mosaic. A
-//! style that fails its checks is left out and logged; an unknown id in the settings falls back to
-//! the default style.
+//! Card styles: the fronts and backs the card widget draws, read from the `style.toml` of
+//! every folder under `assets/cards/fronts/` and `assets/cards/backs/`. The build script
+//! embeds the folders, so a new style needs no code change. A front gives the suit symbols
+//! in the three glyph modes, court labels and court emblems; a back gives the tile that
+//! fills it and a 2 × 2 mosaic. A style that fails its checks is left out and logged; an
+//! unknown id in the settings falls back to the default style.
 
 use std::sync::OnceLock;
 
@@ -257,8 +257,8 @@ fn default_first<T>(styles: &mut [T], is_default: impl Fn(&T) -> bool) {
 }
 
 impl CardStyles {
-    /// Reads manifests given as `(folder id, text)` against the registry text. A style that fails is
-    /// reported in `problems` and left out.
+    /// Reads manifests given as `(folder id, text)` against the registry text. A style that
+    /// fails is reported in `problems` and left out.
     pub fn load(fronts: &[(&str, &str)], backs: &[(&str, &str)], codepoints: &str) -> Loaded {
         let mut problems = Vec::new();
         let registry = manifest::Registry::parse(codepoints).unwrap_or_else(|error| {
@@ -313,7 +313,7 @@ impl CardStyles {
         &self.backs
     }
 
-    /// The front with this id, else the default front, else the first one.
+    /// The front with this id, else the first one, which is the default.
     pub fn front_or_default(&self, id: &str) -> Option<&FrontStyle> {
         self.fronts
             .iter()
@@ -321,7 +321,7 @@ impl CardStyles {
             .or_else(|| self.fronts.first())
     }
 
-    /// The back with this id, else the default back, else the first one.
+    /// The back with this id, else the first one, which is the default.
     pub fn back_or_default(&self, id: &str) -> Option<&BackStyle> {
         self.backs
             .iter()

@@ -1,6 +1,6 @@
-//! Translation of mouse events into the actions the keyboard produces. Lists and menus use the
-//! helpers here directly; the board reads its gestures through `BoardGeometry::hit` (see
-//! `screens/board/mouse.rs`).
+//! Translation of mouse events into the actions the keyboard produces. Screens, overlays and
+//! widgets use the helpers here. The board's card hit test is `BoardGeometry::hit` (see
+//! `screens/board/mouse.rs`); its gestures use the helpers above.
 
 use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;

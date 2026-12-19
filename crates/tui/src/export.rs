@@ -1,8 +1,8 @@
 //! The export contract. The application (`oxysol`) makes the text and writes the file; the TUI only
 //! asks for one and shows the name of the file it got back.
 //!
-//! The view and the format are settings (`Settings::export_view` and `Settings::export_format`, P8-40);
-//! the board asks for whichever the player chose.
+//! The view and the format are settings (`Settings::export_view` and
+//! `Settings::export_format`); the board asks for whichever the player chose.
 
 use oxysol_core::Session;
 use serde::{Deserialize, Serialize};

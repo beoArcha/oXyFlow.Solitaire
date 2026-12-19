@@ -1,6 +1,7 @@
 //! The winnability service the application asks for deals proven winnable. The TUI never solves
-//! anything itself: a [`Solver`] runs queries off the UI thread (the binary wires a worker thread,
-//! tests a stub) and the application collects the [`Answer`]s on every input and tick.
+//! anything itself: a [`Solver`] implementation runs queries off the UI thread (the binary's
+//! has one worker thread per lane; tests use stubs) and the application collects the
+//! [`Answer`]s on every input and tick.
 
 use oxysol_core::{
     GameOptions, Move, Report, SolveBudget, Variant, Verdict, is_heavy_search, solve_stoppable_with,
@@ -40,7 +41,8 @@ pub enum DealCheck {
 }
 
 /// The queue a query waits in. A solver works at most one search per lane at the same time, so
-/// the two lanes together never run more than two.
+/// the two lanes together never run more than two. The binary's solver adds a gate on top: at
+/// most one heavy search (see [`Query::is_heavy`]) runs across the lanes at a time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lane {
     /// Whole deals: the search for a winnable deal, the check of a chosen deal, the statistics.
@@ -109,7 +111,7 @@ pub fn solve_query(query: &Query, stop: &dyn Fn() -> bool) -> Answer {
 }
 
 /// The proof for `query`, from the engine with the default budget of its variant and options.
-/// This is the work of a solver thread: it takes as long as the search does.
+/// It runs the whole search on the calling thread, so it takes as long as the search does.
 pub fn prove(query: &Query) -> Proof {
     solve_query(query, &|| false).proof
 }
@@ -153,14 +155,17 @@ impl Answer {
     }
 }
 
-/// Checks deals in the background. Implementations must never block the caller.
+/// Checks deals in the background. Implementations in the running game must never block the
+/// caller; the dev-only `SyncSolver` is the deliberate exception, solving on submission so
+/// headless runs stay deterministic.
 pub trait Solver {
-    /// Queues a query; its answer arrives through [`Solver::poll`] in submission order.
+    /// Queues a query; its answer arrives through [`Solver::poll`], in submission order
+    /// within its lane.
     fn submit(&mut self, query: Query);
     /// Stops any running query of `lane` and drops every query of `lane` that has not started; the
     /// other lane is left alone.
     fn cancel(&mut self, lane: Lane);
-    /// The answers that arrived since the last call, oldest first.
+    /// The answers that arrived since the last call, oldest first within each lane.
     fn poll(&mut self) -> Vec<Answer>;
 }
 
@@ -189,7 +194,7 @@ impl Solver for NullSolver {
     }
 }
 
-/// A synchronous solver that runs [`prove`] on submission with no threads.
+/// A synchronous solver that runs [`solve_query`] on submission with no threads.
 #[cfg(feature = "dev")]
 #[derive(Debug, Default)]
 pub struct SyncSolver {
@@ -215,7 +220,8 @@ impl Solver for SyncSolver {
     }
 }
 
-/// Whether the solver models `variant` under `options`, as declared by its [`SolverRecipe`](oxysol_core::SolverRecipe).
+/// Whether the solver models `variant` under `options`, as declared by its
+/// [`SolverRecipe`](oxysol_core::SolverRecipe).
 pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
     variant
         .rules()
@@ -223,9 +229,9 @@ pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
         .is_some_and(|recipe| recipe.covers(options.for_variant(variant)))
 }
 
-/// Variants of which the solver proves only a small share of the deals winnable (decision T-29:
-/// Pyramid Classic; T-41: Russian Solitaire), so a search for a winnable deal can take long.
-/// Spider with 2 and 4 suits left the list with its own search (P5-05).
+/// Variants of which the solver proves only a small share of the deals winnable (Pyramid
+/// Classic; Russian Solitaire), so a search for a winnable deal can take long. Spider with
+/// 2 and 4 suits is not one of them; it has its own search.
 pub const fn slow_to_prove(variant: Variant) -> bool {
     variant_ui(variant).slow_to_prove
 }
