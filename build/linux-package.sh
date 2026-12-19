@@ -189,12 +189,21 @@ done < "$file_manifest"
 deb_name=$(xtask release package-name --format deb --target "$target" --version "$tag")
 rpm_name=$(xtask release package-name --format rpm --target "$target" --version "$tag")
 
-GOARCH="$goarch" OXYSOL_VERSION="$pkg_version" STAGE_DIR="$stage" \
-    "$nfpm_bin" package --config packaging/linux/nfpm.yaml --packager deb --target "$out_dir/$deb_name"
+rendered_nfpm="$work_dir/nfpm.yaml"
+sed \
+    -e "s|\${GOARCH}|$goarch|g" \
+    -e "s|\${OXYSOL_VERSION}|$pkg_version|g" \
+    -e "s|\${STAGE_DIR}|$stage|g" \
+    packaging/linux/nfpm.yaml > "$rendered_nfpm"
+if grep -F '${' "$rendered_nfpm"; then
+    printf '%s\n' 'Unexpanded placeholder left in rendered nfpm.yaml' >&2
+    exit 1
+fi
+
+"$nfpm_bin" package --config "$rendered_nfpm" --packager deb --target "$out_dir/$deb_name"
 printf 'Wrote %s\n' "$out_dir/$deb_name"
 
-GOARCH="$goarch" OXYSOL_VERSION="$pkg_version" STAGE_DIR="$stage" \
-    "$nfpm_bin" package --config packaging/linux/nfpm.yaml --packager rpm --target "$out_dir/$rpm_name"
+"$nfpm_bin" package --config "$rendered_nfpm" --packager rpm --target "$out_dir/$rpm_name"
 printf 'Wrote %s\n' "$out_dir/$rpm_name"
 
 if [ "$with_sbom" -eq 1 ]; then
