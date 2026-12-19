@@ -65,6 +65,14 @@ file = "music/holiday_3.mid"
 sha512 = "d7a1b3662d2a01849f465c529b4e48e7e2283f714199957630c4972502bd18452e5bbce03bb069dacec9a23100b1cf8e5933b340d95dc7bb68a096348ccff0e6"
 
 [[sound]]
+id = "holiday_4"
+kind = "music"
+title = "Cantique de Noël"
+tags = ["in-game", "holiday"]
+file = "music/holiday_4.mid"
+sha512 = "2b2b6091768653ae75c756f3c6938ec13442dbac114ba1e7a992c4797849d68026b22369bc2d38e1483b4d9041a7dbd2f781e840377beaf937e67fb87a3d57f0"
+
+[[sound]]
 id = "jazz_1"
 kind = "music"
 title = "Blue Tableau"
