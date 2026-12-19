@@ -4,6 +4,15 @@
 # Usage: build/site-tag.sh <owner/repo> [tag]   (needs gh and cargo)
 set -eu
 
+# Report an error, as a workflow annotation when running in GitHub Actions.
+fail() {
+    if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+        printf '::error::%s\n' "$1" >&2
+    else
+        printf '%s\n' "$1" >&2
+    fi
+}
+
 if [ $# -lt 1 ]; then
     printf 'Usage: %s <owner/repo> [tag]\n' "$0" >&2
     exit 2
@@ -22,7 +31,7 @@ if [ -z "$tag" ]; then
     tag=$(gh release list --repo "$repo" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty' || true)
 fi
 if [ -z "$tag" ]; then
-    printf '%s\n' "no release tag: no input, the tree's version is not released and no release exists" >&2
+    fail "no release tag: no input, the tree's version is not released and no release exists"
     exit 1
 fi
 printf '%s\n' "$tag"

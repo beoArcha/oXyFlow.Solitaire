@@ -41,7 +41,8 @@ jobs:
         run: |
           tag=$(sh build/site-tag.sh "$REPO" "$INPUT_TAG")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - uses: ./.github/actions/setup-mdbook
+      - name: Install mdBook
+        uses: ./.github/actions/setup-mdbook
       - name: Insert the version and the release link in every page, both languages
         env:
           TAG: ${{ steps.tag.outputs.tag }}

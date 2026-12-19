@@ -4,6 +4,15 @@
 # Usage: build/site-pages.sh <owner/repo> <tag>
 set -eu
 
+# Report an error, as a workflow annotation when running in GitHub Actions.
+fail() {
+    if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+        printf '::error::%s\n' "$1" >&2
+    else
+        printf '%s\n' "$1" >&2
+    fi
+}
+
 if [ $# -ne 2 ]; then
     printf 'Usage: %s <owner/repo> <tag>\n' "$0" >&2
     exit 2
@@ -17,6 +26,6 @@ find docs/site/src -name '*.md' -exec sed -i.bak \
     -e "s|{{RELEASE_URL}}|https://github.com/$repo/releases/tag/$tag|g" {} +
 find docs/site/src -name '*.md.bak' -exec rm -f {} +
 if grep -rn '{{' docs/site/src --include='*.md'; then
-    printf '%s\n' "a placeholder was left in the site pages" >&2
+    fail "a placeholder was left in the site pages"
     exit 1
 fi

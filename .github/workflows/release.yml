@@ -395,7 +395,8 @@ jobs:
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-mdbook
+      - name: Install mdBook
+        uses: ./.github/actions/setup-mdbook
       - name: Insert the version and the release link in every page, both languages
         run: sh build/site-pages.sh "$REPO" "$TAG"
       - name: Build the site
