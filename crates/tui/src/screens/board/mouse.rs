@@ -1,9 +1,10 @@
-//! Mouse gestures on the board. Each gesture first puts the cursor on the card or pile under the
-//! pointer, then performs the same [`BoardInput`] the keyboard performs: a click picks up or drops, a
-//! click on the stock draws, a double click quick-moves, a right click cancels the pick. A drag is
-//! a press that picks a card, followed by a release over another pile. The hit test is
-//! [`BoardGeometry::hit`](crate::layout::BoardGeometry::hit), so the pointer meets the board as it
-//! is drawn.
+//! Mouse gestures on the board. Card gestures first put the cursor on the card or pile under the
+//! pointer, then perform the same [`BoardInput`] the keyboard performs: a click picks up or drops,
+//! a click on the stock draws, a double click quick-moves, a right click cancels the pick. A drag
+//! is a press that picks a card, followed by a release over another pile. Wheel zoom and clicks on
+//! the panel titles, new-game button, possible moves panel, seed and solver work lines are also
+//! handled here. The card hit test is [`BoardGeometry::hit`](crate::layout::BoardGeometry::hit),
+//! so the pointer meets the board as it is drawn.
 
 use std::time::{Duration, Instant};
 
@@ -22,6 +23,7 @@ use crate::mouse::{left_press, left_release, right_press};
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::guide;
 
+/// Longest pause between two presses on the same card that counts as a double click.
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 
 /// Where the pointer is: a pile, the depth of the card in it, and the card's identity. An empty
@@ -64,8 +66,9 @@ fn depth_of(snapshot: &PileSnapshot, index: usize) -> usize {
 }
 
 impl BoardScreen {
-    /// Handles a mouse event on the board: a left press picks or drops, a release ends a drag, a
-    /// right press cancels a pick. Other events, and presses that land on nothing, do nothing.
+    /// Handles a mouse event on the board: wheel zoom, clicks on panel chrome and the seed or
+    /// solver work lines, left presses to pick or drop, releases to end a drag, and right presses
+    /// to cancel a pick. Other events, and presses that land on nothing, do nothing.
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
         if self.session.is_none() {
             return Effect::None;

@@ -1,8 +1,9 @@
-//! The controls strip under the board: two rows as wide as the board. `Now:` says what is focused
-//! or carried, with the last event just left of its right end in the Success or Error token;
-//! `Do:` lists the actions of this exact state with their keys, each a mouse button. `Now:` holds
-//! no buttons: when `Do:` is narrow, its hints with the least priority are dropped (see
-//! `priority.rs`), never moved to the `Now:` row.
+//! The controls strip under the board: two rows as wide as the board. `Now:` says what is focused,
+//! carried or hinted, with the last event (or an active notice when there is no event)
+//! right-aligned at its right end in the Success or Error token; `Do:` lists the actions of this
+//! exact state with their keys, with clickable parts as mouse buttons. `Now:` holds no buttons:
+//! when `Do:` is narrow, its hints with the least priority are dropped (see `priority.rs`), never
+//! moved to the `Now:` row.
 
 use ratatui::Frame;
 use ratatui::buffer::Buffer;

@@ -1,5 +1,5 @@
-//! Playing a move by its snapshot code (P8-78): the way the bridge and the MCP server name a move
-//! without finding the card on the screen.
+//! Playing a move by its snapshot code: the way the bridge and the MCP server name a move without
+//! finding the card on the screen.
 
 use oxysol_core::MoveError;
 use oxysol_core::notation::{NotationError, read_move};

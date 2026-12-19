@@ -24,6 +24,7 @@ use crate::solver::DealCheck;
 use crate::storage::GameId;
 use crate::widgets::moves::PanelMap;
 
+/// Fallback terminal size assumed before the first draw or resize event.
 const DEFAULT_SCREEN: Rect = Rect::new(0, 0, 120, 40);
 
 /// Cards picked up, waiting for a target.

@@ -96,8 +96,9 @@ impl Reason {
     }
 }
 
-/// The status sentence of a refused move, one key per [`MoveError`]. It shares the one distinction
-/// of [`Reason::of_error`]: Pyramid reports the last of its passes as an empty stock.
+/// The status sentence of a refused move, one key per [`MoveError`]. It shares the distinction
+/// of [`Reason::of_error`]: draw-to-waste games with no recycles left report an empty stock as
+/// exhausted passes.
 pub(super) fn status_key(session: &Session, error: &MoveError) -> &'static str {
     match error {
         MoveError::Unsupported => "board.error.unsupported",
@@ -117,8 +118,9 @@ pub(super) fn status_key(session: &Session, error: &MoveError) -> &'static str {
     }
 }
 
-/// Whether every pass through the stock has been made: `true` for Pyramid's last pass, which the
-/// engine reports as an empty stock rather than as exhausted passes. A row-deal stock (Spider) has
+/// Whether every pass through the stock has been made: `true` for draw-to-waste games with no
+/// recycles left (Pyramid after its last pass, and one-pass games such as Golf, TriPeaks and
+/// Australian Patience), which the engine reports as an empty stock. A row-deal stock (Spider) has
 /// no passes, and its counters say so with `deals_left`.
 fn passes_used_up(session: &Session) -> bool {
     session
@@ -161,8 +163,8 @@ fn engine_error(session: &Session, mv: Move) -> Option<MoveError> {
     copy.apply(mv).err()
 }
 
-/// Why the cards under the cursor cannot be picked up: the checks the controller already makes,
-/// then the engine for the targets the pick could reach.
+/// Why the cards under the cursor cannot be picked up: carrying and stock checks first, then the
+/// checks the controller makes and the engine's answer for the targets the pick could reach.
 pub(super) fn select_reason(screen: &BoardScreen, session: &Session) -> Reason {
     if screen.pick.is_some() {
         return Reason::Carrying;
