@@ -1,16 +1,23 @@
 //! Fanning of a tableau column so that it always fits the room below the top row.
 //!
 //! A column that has spare rows first tries a face-up step one larger than the natural one, so a
-//! short column is easier to read. Compression is progressive and monotone: face-down steps shrink first, then face-up steps, then
-//! the face-down cards collapse into one row with a counter. Only when even that cannot fit, the
-//! oldest face-up cards stack up under each other; the newest cards keep their ranks visible.
-//! When the face-down step is already one row, two or more leading face-down cards collapse at
-//! once: a stack of single rows would look like a stack of empty slots.
+//! short column is easier to read. Compression shrinks face-down steps first, then face-up steps,
+//! keeping uncollapsed face-down steps at least two rows when a single row would collapse. If that
+//! still does not fit, leading face-down cards collapse into one row with a counter and face-up
+//! steps retry from natural down to one. Only when even that cannot fit do the oldest face-up cards
+//! stack under each other; the newest cards keep their ranks visible. When the face-down step is
+//! already one row, two or more leading face-down cards collapse at once: a stack of single rows
+//! would look like a stack of empty slots.
 
 use oxysol_core::TableCard;
 
 use super::scale::FanScale;
 use super::size::CardSize;
+
+/// Minimum leading face-down cards before they may collapse into a single counted row.
+const MIN_COLLAPSED_FACE_DOWN: usize = 2;
+/// Smallest face-down step kept before collapsing when the default step is already one row.
+const MIN_UNCOLLAPSED_DOWN_STEP: u16 = 2;
 
 /// Vertical offsets of the cards of one column, from the first card downwards.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -62,7 +69,7 @@ fn plans(size: CardSize, collapsible: bool, wider: bool, scale: FanScale) -> Vec
         scale.down_step(size)
     };
     let min_uncollapsed_down = if collapsible && scale.down_step(size) == 1 {
-        2
+        MIN_UNCOLLAPSED_DOWN_STEP
     } else {
         1
     };
@@ -125,7 +132,7 @@ pub(super) fn fits_cleanly(
     scale: FanScale,
 ) -> bool {
     let prefix = leading_face_down(cards);
-    let collapsible = prefix >= 2 && prefix < cards.len();
+    let collapsible = prefix >= MIN_COLLAPSED_FACE_DOWN && prefix < cards.len();
     plans(size, collapsible, wider, scale)
         .into_iter()
         .any(|plan| fits(&offsets(cards, plan, prefix), size.height, room))
@@ -144,7 +151,8 @@ pub fn fan_with(cards: &[TableCard], size: CardSize, room: u16, wider: bool) -> 
     )
 }
 
-/// Like [`fan_with`], using `scale`'s fan steps.
+/// Offsets for `cards` (bottom to top) in a column of `room` rows whose cards are `size` tall,
+/// using `scale`'s fan steps and widening the natural step when `wider` is true and room permits.
 pub(super) fn fan_for(
     cards: &[TableCard],
     size: CardSize,
@@ -153,7 +161,7 @@ pub(super) fn fan_for(
     scale: FanScale,
 ) -> Fan {
     let prefix = leading_face_down(cards);
-    let collapsible = prefix >= 2 && prefix < cards.len();
+    let collapsible = prefix >= MIN_COLLAPSED_FACE_DOWN && prefix < cards.len();
     for plan in plans(size, collapsible, wider, scale) {
         let ys = offsets(cards, plan, prefix);
         if fits(&ys, size.height, room) {

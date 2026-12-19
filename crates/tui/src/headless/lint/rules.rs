@@ -28,13 +28,17 @@ pub(super) fn is_docked(input: &LintInput<'_>) -> bool {
     input.snapshot.dock_mode.is_some_and(|dock| dock.docked)
 }
 
+pub(super) fn rect_from_snapshot(rect: RectSnapshot) -> Rect {
+    Rect {
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+    }
+}
+
 pub(super) fn overlay_rect(input: &LintInput<'_>) -> Option<Rect> {
-    input.snapshot.overlay_rect.map(|r| Rect {
-        x: r.x,
-        y: r.y,
-        width: r.width,
-        height: r.height,
-    })
+    input.snapshot.overlay_rect.map(rect_from_snapshot)
 }
 
 pub(super) fn rect_inside(inner: Rect, outer: Rect) -> bool {

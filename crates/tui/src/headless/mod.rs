@@ -1,4 +1,4 @@
-//! Headless driver of the real `App` over `TestBackend` and [`VirtualClock`] (decision T-42).
+//! Headless driver of the real `App` over `TestBackend` and [`VirtualClock`].
 //! Single-threaded and deterministic: in-memory storage, silent audio, recording clipboard,
 //! sequential seed counter and synchronous solver.
 
@@ -65,11 +65,16 @@ pub struct HeadlessConfig {
     pub base_time: Option<Instant>,
 }
 
+/// Default terminal width for a headless session, matching the dev bridge default.
+const DEFAULT_COLS: u16 = 120;
+/// Default terminal height for a headless session, matching the dev bridge default.
+const DEFAULT_ROWS: u16 = 40;
+
 impl Default for HeadlessConfig {
     fn default() -> Self {
         Self {
-            cols: 120,
-            rows: 40,
+            cols: DEFAULT_COLS,
+            rows: DEFAULT_ROWS,
             caps: TerminalCaps {
                 color: ColorDepth::TrueColor,
                 unicode: true,
@@ -276,7 +281,7 @@ impl Headless {
         self.step(Input::Tick)
     }
 
-    /// Current frame counter (0 after construction, +1 per [`Headless::step`]).
+    /// Current frame counter (0 after construction, incremented for each stepped frame).
     pub fn frame_id(&self) -> u64 {
         self.frame_id
     }
