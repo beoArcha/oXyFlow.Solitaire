@@ -116,7 +116,7 @@ fn to_gray(s: Swatch) -> Swatch {
 /// The colour the red-green remap gives `token`, or `None` to keep the theme's own. The match names
 /// every token, so a new token is a compile error until its colour here is decided.
 fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
-    let light = id == ThemeId::Light;
+    let light = matches!(id, ThemeId::Light | ThemeId::SnowyHolidays);
     match token {
         Token::Accent if light => Some(swatch(0, 102, 166, Color::Blue)),
         Token::Accent => Some(swatch(120, 210, 255, Color::LightCyan)),
@@ -160,7 +160,7 @@ fn red_green(id: ThemeId, token: Token) -> Option<Swatch> {
 /// The colour the tritanopia remap gives `token`, or `None` to keep the theme's own. The match
 /// names every token, so a new token is a compile error until its colour here is decided.
 fn tritanopia(id: ThemeId, token: Token) -> Option<Swatch> {
-    let light = id == ThemeId::Light;
+    let light = matches!(id, ThemeId::Light | ThemeId::SnowyHolidays);
     match token {
         Token::Accent if light => Some(swatch(0, 110, 104, Color::Blue)),
         Token::Accent => Some(swatch(95, 230, 220, Color::LightCyan)),
@@ -252,7 +252,7 @@ fn remap_monochrome(id: ThemeId, palette: Palette) -> Palette {
         aura_carry: swatch(250, 250, 250, Color::White),
         field_edge: palette.field_edge,
     };
-    if id == ThemeId::Light {
+    if matches!(id, ThemeId::Light | ThemeId::SnowyHolidays) {
         gray.error = swatch(64, 64, 64, Color::DarkGray);
         gray.success = swatch(108, 108, 108, Color::DarkGray);
         let [r, g, b] = gray.border.rgb;

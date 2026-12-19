@@ -42,12 +42,14 @@ pub enum ThemeId {
     Dracula,
     Nord,
     Gruvbox,
+    SnowyHolidays,
+    FireworksEve,
     Custom,
 }
 
 impl ThemeId {
     /// Every built-in theme, in the order of the settings screen.
-    pub const ALL: [ThemeId; 7] = [
+    pub const ALL: [ThemeId; 9] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
@@ -55,10 +57,12 @@ impl ThemeId {
         ThemeId::Dracula,
         ThemeId::Nord,
         ThemeId::Gruvbox,
+        ThemeId::SnowyHolidays,
+        ThemeId::FireworksEve,
     ];
 
     /// Every theme including `Custom`, in the order of the settings screen.
-    pub const ALL_WITH_CUSTOM: [ThemeId; 8] = [
+    pub const ALL_WITH_CUSTOM: [ThemeId; 10] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
@@ -66,6 +70,8 @@ impl ThemeId {
         ThemeId::Dracula,
         ThemeId::Nord,
         ThemeId::Gruvbox,
+        ThemeId::SnowyHolidays,
+        ThemeId::FireworksEve,
         ThemeId::Custom,
     ];
 
@@ -83,6 +89,8 @@ impl ThemeId {
             | ThemeId::Dracula
             | ThemeId::Nord
             | ThemeId::Gruvbox
+            | ThemeId::SnowyHolidays
+            | ThemeId::FireworksEve
             | ThemeId::Custom => MIN_TEXT_CONTRAST,
             ThemeId::HighContrast => MIN_HIGH_CONTRAST,
         }
