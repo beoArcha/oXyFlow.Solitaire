@@ -9,9 +9,10 @@ De nieuwste versie is [{{VERSION}}]({{RELEASE_URL}}) (voorlopige versies inbegre
 
 | Systeem | Archief |
 |---|---|
-| Windows (x86-64) | `oxysol-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-v<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
-| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-v<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
+| Windows (x86-64) | `oxysol-<version>-windows-x64-setup.exe`, `oxysol-<version>-x86_64-pc-windows-msvc-portable.zip` |
+| Windows (ARM64) | `oxysol-<version>-windows-arm64-setup.exe`, `oxysol-<version>-aarch64-pc-windows-msvc-portable.zip` |
+| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
+| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
 | macOS (Apple silicon) | `oxysol-<version>-aarch64-apple-darwin.tar.gz` |
 
 Pak het archief uit en start `oxysol` (`oxysol.exe` op Windows) in een terminal. De archieven met `-portable` in de

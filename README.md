@@ -95,9 +95,9 @@ are in the [gallery](https://beoarcha.github.io/oXyFlow.Solitaire/gallery.html).
 
 Take the newest release from the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases), pre-release
 or not: it is at the top of the list, while GitHub's "latest" covers full releases only. Downloads exist for Windows
-(x86-64, normal and `-portable` `.zip`), Linux (x86-64 and ARM64 `.deb`/`.rpm` packages with sound, plus static
-`-portable.tar.gz` archives without sound) and macOS (Apple silicon, normal and `-portable` `.tar.gz`). Install the
-package or unpack an archive and run `oxysol` (`oxysol.exe` on Windows).
+(x86-64 and ARM64 per-user installer `.exe` and `-portable.zip`, both with sound), Linux (x86-64 and ARM64 `.deb`/`.rpm`
+packages with sound, plus static `-portable.tar.gz` archives without sound) and macOS (Apple silicon, normal and
+`-portable` `.tar.gz`). Install the package or unpack an archive and run `oxysol` (`oxysol.exe` on Windows).
 
 - On Linux, the `.deb` and `.rpm` packages include ALSA sound (Ubuntu 22.04+, Debian 12+, Fedora 44+); the static `-portable.tar.gz` archives have no sound.
 - `SHA256SUMS` on the release checks a download, and every archive carries a build provenance attestation

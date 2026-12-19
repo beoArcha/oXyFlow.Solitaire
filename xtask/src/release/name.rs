@@ -14,12 +14,14 @@ const TAR_GZ_EXTENSION: &str = ".tar.gz";
 const PORTABLE_SUFFIX: &str = "-portable";
 const SBOMS_SUFFIX: &str = "-sboms";
 const RPM_RELEASE: &str = "1";
+const WINDOWS_SETUP_SUFFIX: &str = "-setup.exe";
 const TAG_PREFIX: char = 'v';
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PackageFormat {
     Deb,
     Rpm,
+    Exe,
 }
 
 impl PackageFormat {
@@ -27,6 +29,7 @@ impl PackageFormat {
         match value {
             "deb" => Some(Self::Deb),
             "rpm" => Some(Self::Rpm),
+            "exe" => Some(Self::Exe),
             _ => None,
         }
     }
@@ -109,6 +112,8 @@ pub fn package_arch(format: PackageFormat, target: &str) -> Result<&'static str,
         (PackageFormat::Deb, "aarch64-unknown-linux-gnu") => Ok("arm64"),
         (PackageFormat::Rpm, "x86_64-unknown-linux-gnu") => Ok("x86_64"),
         (PackageFormat::Rpm, "aarch64-unknown-linux-gnu") => Ok("aarch64"),
+        (PackageFormat::Exe, "x86_64-pc-windows-msvc") => Ok("windows-x64"),
+        (PackageFormat::Exe, "aarch64-pc-windows-msvc") => Ok("windows-arm64"),
         _ => Err(ReleaseError::InvalidTarget {
             value: target.to_owned(),
         }),
@@ -120,11 +125,20 @@ pub fn package_file_name(
     target: &str,
     version: &str,
 ) -> Result<String, ReleaseError> {
-    let clean = strip_tag_prefix(version)?;
     let arch = package_arch(format, target)?;
     Ok(match format {
-        PackageFormat::Deb => format!("{PRODUCT_SLUG}_{clean}_{arch}.deb"),
-        PackageFormat::Rpm => format!("{PRODUCT_SLUG}-{clean}-{RPM_RELEASE}.{arch}.rpm"),
+        PackageFormat::Deb => {
+            let clean = strip_tag_prefix(version)?;
+            format!("{PRODUCT_SLUG}_{clean}_{arch}.deb")
+        }
+        PackageFormat::Rpm => {
+            let clean = strip_tag_prefix(version)?;
+            format!("{PRODUCT_SLUG}-{clean}-{RPM_RELEASE}.{arch}.rpm")
+        }
+        PackageFormat::Exe => {
+            let tag = normalize_tag(version)?;
+            format!("{PRODUCT_SLUG}-{tag}-{arch}{WINDOWS_SETUP_SUFFIX}")
+        }
     })
 }
 

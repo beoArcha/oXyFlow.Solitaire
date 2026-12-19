@@ -105,7 +105,13 @@ jobs:
             musl: false
             alsa: false
             no_default_features: false
-            mode: archive-both
+            mode: windows-installer
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            musl: false
+            alsa: false
+            no_default_features: false
+            mode: windows-installer
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             musl: true
@@ -166,13 +172,10 @@ jobs:
         if: matrix.mode == 'linux-package'
         shell: sh
         run: sh build/linux-package.sh --target "$TARGET" --tag "$TAG" --with-sbom --out-dir dist
-      - name: Build archives and SBOM (Windows)
+      - name: Build Windows installer, portable archive and SBOM
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          $params = @{ Target = $env:TARGET; Tag = $env:TAG; WithNormal = $true; WithSbom = $true; OutDir = 'dist' }
-          if ($env:NO_DEFAULT_FEATURES -eq 'true') { $params.NoDefaultFeatures = $true }
-          ./build/portable.ps1 @params
+        run: ./build/windows-installer.ps1 -Target $env:TARGET -Tag $env:TAG -WithPortable -WithSbom -OutDir dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-${{ matrix.target }}
@@ -181,6 +184,7 @@ jobs:
             dist/*.tar.gz
             dist/*.deb
             dist/*.rpm
+            dist/*.exe
             dist/*.sbom.cdx.json
           if-no-files-found: error
 
@@ -261,9 +265,37 @@ jobs:
             "$IMAGE" \
             sh /test.sh --package "/pkg/$(basename "$pkg_file")" --expected-version "$TAG"
 
+  test-windows-installers:
+    needs: [tag, build]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.tag.outputs.skip != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      TAG: ${{ needs.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: pkg
+      - name: Silently install, verify data survival, and uninstall
+        shell: pwsh
+        run: |
+          $installer = (Get-ChildItem -Path pkg -Filter '*-setup.exe' | Select-Object -First 1).FullName
+          $portable = (Get-ChildItem -Path pkg -Filter '*-portable.zip' | Select-Object -First 1).FullName
+          ./build/test-windows-installer.ps1 -Installer $installer -ExpectedVersion $env:TAG -PortableZip $portable
+
   package:
-    needs: [tag, build, test-linux-packages]
-    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.test-linux-packages.result == 'success' && needs.tag.outputs.skip != 'true' }}
+    needs: [tag, build, test-linux-packages, test-windows-installers]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.test-linux-packages.result == 'success' && needs.test-windows-installers.result == 'success' && needs.tag.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
