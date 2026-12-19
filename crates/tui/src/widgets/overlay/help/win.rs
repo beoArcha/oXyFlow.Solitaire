@@ -20,8 +20,9 @@ pub(super) fn section() -> Section {
             },
             Row {
                 keys: format!(
-                    "{} / {}",
+                    "{}{}{}",
                     KeySpec::ch('+').display(),
+                    super::KEY_SEPARATOR,
                     KeySpec::ch('-').display()
                 ),
                 text: t("help.win.volume").into_owned(),

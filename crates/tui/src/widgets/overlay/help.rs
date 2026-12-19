@@ -1,7 +1,7 @@
-//! The help window: every binding of the key table grouped by topic, then the game menu keys and
-//! the mouse gestures. It is generated from [`KEY_TABLE`], so a new binding appears here without
-//! further work. The topics sit in two columns, one under the other without blank rows (the bold
-//! heading separates them), so the whole list fits a 100 × 30 terminal.
+//! The help window: the bindings of [`KEY_TABLE`] for the active screen grouped by topic, plus
+//! screen-specific rows (terminal zoom, game-menu folding, mouse gestures and win-screen keys).
+//! Topics sit in two columns separated by bold headings; on the board the win-screen topic moves
+//! to the bottom of the left column so both columns stay balanced.
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -23,12 +23,20 @@ use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
 
+/// Leading topics placed in the left column on the board, before the win topic moves under them.
 const LEFT_TOPICS: usize = 2;
 /// Rows of the box that are not text on the Keys tab: the borders, the tab row, the separator row,
-/// the footer row and the button row.
+/// the footer row, the gap above the button row and the button row.
 const KEYS_CHROME_ROWS: u16 = 7;
-/// Rows of the box that are not in its body: the borders and the button row.
+/// Rows of the box that are not in its body: the borders, the gap above the button row and the
+/// button row.
 const BOX_CHROME_ROWS: u16 = 4;
+/// Border and side columns added around the two key columns (the scrollbar uses one inside).
+const WIDTH_CHROME_COLUMNS: u16 = 4;
+/// Lines scrolled by one mouse wheel turn in help windows and the guide window.
+pub(super) const WHEEL_LINES: i32 = 3;
+/// Separator between alternative keys on one help row.
+pub(super) const KEY_SEPARATOR: &str = " / ";
 /// Text rows of the Keys tab at 100 by 30, the smallest window: the first value before any event.
 pub(super) const VIEW_ROWS: usize = 21;
 const RULE_UNICODE: &str = "─";
@@ -140,7 +148,7 @@ pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
                             .iter()
                             .map(KeySpec::display)
                             .collect::<Vec<_>>()
-                            .join(" / "),
+                            .join(KEY_SEPARATOR),
                         text: t(label_key).into_owned(),
                     })
                 })
@@ -247,7 +255,10 @@ pub(crate) fn buttons() -> Vec<Button> {
 }
 
 fn width_for_scale(columns: &Columns, scale: &HelpScale) -> u16 {
-    (columns.width_of(&columns.left) + scale.gap + columns.width_of(&columns.right) + 4)
+    (columns.width_of(&columns.left)
+        + scale.gap
+        + columns.width_of(&columns.right)
+        + WIDTH_CHROME_COLUMNS)
         .max(scale.min_width)
         .max(tabs::rules_footer_min_width())
 }
@@ -305,7 +316,7 @@ pub(super) fn measured_common_width(scale: &Scale) -> u16 {
     width
 }
 
-/// The resolved scale step for the help window inside `area` (falls back if narrower than `area`).
+/// The largest scale step up to `size` whose help window fits `area`.
 pub(super) fn scale_in(area: Rect, size: InterfaceSize) -> &'static Scale {
     size.fit(|scale| {
         if scale.help.min_width > area.width {
@@ -339,7 +350,7 @@ pub(super) fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
 pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) -> FooterMap {
     let scale = scale_in(area, ctx.settings.interface_size);
     let geometry = geometry_for(area, ctx.settings.interface_size);
-    dialog::draw_box(frame, &geometry, &t("common.dialog.help_title"), ctx);
+    dialog::draw_box(frame, &geometry, &t(super::HELP_TITLE_KEY), ctx);
     let columns = Columns::new_with(scale.help.key_padding, state.scope, state.waste_key);
     let (top_tab_row, text, rule, footer) = parts(geometry.body);
     draw_top_tabs(frame, top_tab_row, HelpTab::Keys, true, ctx);
