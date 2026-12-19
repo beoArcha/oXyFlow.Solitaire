@@ -11,7 +11,7 @@ stats = "İstatistikler"
 win = "Kazanma ekranı"
 
 [action]
-stop_solver = "Stop the solver work"
+stop_solver = "Çözücünün işini durdur"
 up = "Yukarı"
 down = "Aşağı"
 left = "Sol"
