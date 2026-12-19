@@ -67,7 +67,7 @@ check = "Kontrollera"
 check_all = "Kontrollera alla"
 
 [check]
-work_stop = "{seconds} s, {key} to stop"
+work_stop = "{seconds} s, {key}: stoppa"
 hint = "w: kontrollera det här spelet   W: kontrollera alla okontrollerade"
 running = "Kontrollerar om det går att vinna: {done} av {total}"
 finished = "Lösbarhetskontrollen är klar ({total})"

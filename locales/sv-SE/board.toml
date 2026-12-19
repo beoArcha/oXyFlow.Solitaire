@@ -1,5 +1,5 @@
 [header]
-work_stop = "{seconds} s, {key} to stop"
+work_stop = "{seconds} s, {key}: stoppa"
 seed = "seed {seed}"
 time = "Tid {time}"
 moves = "Drag: {moves}"

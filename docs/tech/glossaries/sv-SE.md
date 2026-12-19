@@ -1,6 +1,8 @@
 # Swedish Glossary (sv-SE)
 
-Swedish texts in oXySol must use this glossary for consistency. Where Swedish offers a choice, the plain word that readers of Danish and Norwegian also know is preferred (talong, kolumn, sekvens, mål, hjälp, ljud, skärm).
+Swedish texts in oXySol must use this glossary for consistency. Where Swedish offers a choice, the plain word that readers of Danish and Norwegian also know is preferred (talong, kolumn, sekvens, mål, hjälp, ljud, skärm). The translation follows
+`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
+commit to find every English text that changed after it.
 
 | English | Swedish | Notes |
 |---|---|---|
