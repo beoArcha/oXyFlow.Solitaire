@@ -1,5 +1,5 @@
 [header]
-work_stop = "{seconds} s, {key} to stop"
+work_stop = "{seconds} s, {key}: zastavit"
 seed = "seed {seed}"
 time = "Čas {time}"
 moves = "Tahy: {moves}"

@@ -11,7 +11,7 @@ stats = "Statistici"
 win = "Ecran de victorie"
 
 [action]
-stop_solver = "Stop the solver work"
+stop_solver = "Oprește lucrul solverului"
 up = "Sus"
 down = "Jos"
 left = "Stânga"

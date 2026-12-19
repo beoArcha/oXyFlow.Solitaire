@@ -16,7 +16,7 @@ use crate::input::{action_for_key, action_for_overlay_key};
 use crate::screens::board::{BoardScreen, Start};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 use crate::theme::{Theme, ThemeId};
 use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
 
@@ -127,11 +127,7 @@ pub(super) fn assert_renders_cleanly(
             assert!(!text.contains(glyph), "{context}: {glyph}");
         }
     } else if !shows_card_font_glyphs(modal) {
-        assert!(
-            text.chars()
-                .all(|ch| ch.is_ascii() || crate::glyphs::is_wgl4(ch)),
-            "{context}"
-        );
+        assert!(text.chars().all(is_wgl4_or_romanian), "{context}");
     }
 }
 
@@ -419,7 +415,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
 #[test]
 fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
     use crate::celebration::{self, CelebrationId};
-    use crate::glyphs::is_wgl4;
+    use crate::test_support::is_wgl4_or_romanian;
 
     let now = Instant::now();
     for id in CelebrationId::ALL {
@@ -453,7 +449,7 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
                 assert!(text.contains(&*i18n::t("help.overlay.menu")));
                 for ch in text.chars() {
                     if unicode {
-                        assert!(ch.is_ascii() || is_wgl4(ch), "{id:?} {locale:?}: {ch:?}");
+                        assert!(is_wgl4_or_romanian(ch), "{id:?} {locale:?}: {ch:?}");
                     } else if locale == Locale::EnUs {
                         assert!(ch.is_ascii(), "{id:?} EnUs ascii: {ch:?}");
                     }

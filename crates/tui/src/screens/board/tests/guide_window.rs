@@ -8,11 +8,10 @@ use super::*;
 use crate::action::BoardCommand;
 use crate::app::Modal;
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key};
 use crate::settings::Settings;
-use crate::test_support::{GAMES, PLAIN};
+use crate::test_support::{GAMES, PLAIN, is_wgl4_or_romanian};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 const NARROW: [(u16, u16); 2] = [(100, 30), (115, 35)];
@@ -255,7 +254,7 @@ fn every_narrow_size_locale_and_glyph_mode_draws_the_window_inside_the_screen() 
         assert_eq!(lines.len(), usize::from(size.1));
         let plain_english = !caps.unicode && locale == Locale::EnUs;
         for ch in lines.concat().chars() {
-            assert!(ch.is_ascii() || is_wgl4(ch), "{size:?} {variant:?}: {ch:?}");
+            assert!(is_wgl4_or_romanian(ch), "{size:?} {variant:?}: {ch:?}");
             assert!(!plain_english || ch.is_ascii(), "{size:?}: {ch:?}");
         }
         set_locale(locale);

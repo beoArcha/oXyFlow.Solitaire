@@ -11,7 +11,7 @@ stats = "Statistik"
 win = "Vinstskärmen"
 
 [action]
-stop_solver = "Stop the solver work"
+stop_solver = "Stoppa lösarens arbete"
 up = "Upp"
 down = "Ner"
 left = "Vänster"

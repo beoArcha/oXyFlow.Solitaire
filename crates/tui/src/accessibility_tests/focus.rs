@@ -6,12 +6,11 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::caps::TerminalCaps;
-use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
 
 const SIZE: (u16, u16) = (100, 30);
 
@@ -48,7 +47,7 @@ fn each_setup(mut check: impl FnMut(Locale, &TerminalCaps)) {
 fn assert_wgl4(h: &mut Harness, context: &str) {
     for line in h.lines() {
         for c in line.chars() {
-            assert!(is_wgl4(c), "{context}: {c:?} in {line:?}");
+            assert!(is_wgl4_or_romanian(c), "{context}: {c:?} in {line:?}");
         }
     }
 }
