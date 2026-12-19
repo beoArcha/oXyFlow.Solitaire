@@ -80,7 +80,7 @@ pub fn declares(section: Option<&toml::Value>, dependency: &str) -> bool {
 /// The tables of one section: the plain section plus every
 /// `[target.'cfg(…)'.<section>]` table, so a target-specific table cannot
 /// smuggle in a dependency the plain section would reject.
-fn section_tables<'a>(parsed: &'a toml::Table, section_name: &str) -> Vec<&'a toml::Table> {
+pub fn section_tables<'a>(parsed: &'a toml::Table, section_name: &str) -> Vec<&'a toml::Table> {
     let mut tables = Vec::new();
     if let Some(table) = parsed.get(section_name).and_then(toml::Value::as_table) {
         tables.push(table);

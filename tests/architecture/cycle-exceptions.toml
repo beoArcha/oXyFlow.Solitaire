@@ -1,0 +1,31 @@
+# Each entry is identified by its exact member set, so when P9-36, P9-37 or P9-38 shrinks a cycle the entry no longer matches and the check fails until that card re-cuts it, which keeps the list shrinking only.
+
+[[exception]]
+package = "oxysol-core"
+modules = ["game", "games", "solver"]
+reason = "game dispatch (game.rs, game::rules) reaches games::progress and the solver recipes, each games::*::family reaches game types and builds its solver recipe, and solver::* reads game types such as Variant and Move; no leaf move is known, so P9-48 removes or re-cuts this entry"
+card = "P9-48"
+
+[[exception]]
+package = "oxysol-tui"
+modules = ["action", "app", "audio", "card_style", "celebration", "events", "glyphs", "headless", "input", "mouse", "screens", "settings", "solver", "storage", "terminal", "test_doubles", "theme", "widgets"]
+reason = "solver -> screens::variant_ui, action -> app::Screen and screens -> app::Modal are removed by P9-36; settings <-> theme/card_style and glyphs -> settings are removed by P9-37; screens <-> widgets through BoardScreen in widgets::overlay and widgets::guide is removed by P9-38; the remaining mutual edges (app <-> screens/input/widgets, headless -> app/screens, audio and celebration -> settings) are left for P9-48, which deletes this list"
+card = "P9-48"
+
+[[exception]]
+package = "oxysol-audio"
+modules = ["engine", "library"]
+reason = "library imports engine::Clip while engine imports library::Library, Mix and Tag; Clip moves to a leaf module that both use"
+card = "P9-37"
+
+[[exception]]
+package = "oxysol-mst"
+modules = ["headers", "problems"]
+reason = "headers uses problems::Problem and problems::ProblemKind while problems uses headers::ticks_per_second; the smallest leaf move is left to P9-48"
+card = "P9-48"
+
+[[exception]]
+package = "xtask"
+modules = ["affected", "check", "check_capture", "docs", "error", "lint", "preflight", "scenarios"]
+reason = "affected, check_capture and scenarios only report through error, while check drives affected, docs and lint, docs drives lint, lint uses error, error names preflight and scenarios, and preflight drives check; no single leaf move is known, so P9-48 removes or re-cuts this entry"
+card = "P9-48"
