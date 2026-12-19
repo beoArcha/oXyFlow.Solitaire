@@ -80,7 +80,7 @@ fn buttons(state: &MovesWindow) -> Vec<Button> {
 }
 
 /// Columns around the footer row inside the box: one border and one margin on each side.
-const FOOTER_COLUMNS: u16 = 4;
+const FOOTER_COLUMNS: u16 = dialog::BORDER_COLUMNS + 2;
 /// Columns between the hint and the close segment of the footer row.
 const FOOTER_GAP: usize = 3;
 
@@ -236,8 +236,8 @@ pub fn handle(state: &mut MovesWindow, _key: &KeyEvent, action: Option<Nav>) -> 
     None
 }
 
-/// Handles a mouse event: a click on an active entry runs it, a click on an inactive one only
-/// focuses it, a click on Close closes the window.
+/// Handles a mouse event: a click on an active entry runs it, a click on an inactive one focuses
+/// it and marks it refused, and a click on Close closes the window.
 pub fn handle_mouse_for(
     state: &mut MovesWindow,
     area: Rect,

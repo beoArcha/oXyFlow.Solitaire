@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::dialog;
-use super::help::{Columns, Section, VIEW_ROWS, geometry_for, parts, view_rows_for};
+use super::help::{Columns, Section, VIEW_ROWS, WHEEL_LINES, geometry_for, parts, view_rows_for};
 use super::nav;
 use super::scroll;
 use crate::action::Nav;
@@ -15,8 +15,6 @@ use crate::mouse;
 use crate::screens::Effect;
 use crate::settings::WasteKey;
 use crate::widgets::scrollbar::{self, Metrics};
-
-const WHEEL_LINES: i32 = 3;
 
 const PAGE_LINES: i32 = 20;
 
@@ -140,7 +138,7 @@ impl HelpKeys {
 }
 
 /// Handles a key while the Keys tab is open: Up, Down, PageUp, PageDown, Home and End scroll; Esc,
-/// Enter and the close key close the window (`Some`). Tab and the other keys are the tab keys.
+/// Enter, Select and Back close the window (`Some`). Tab and the other keys are the tab keys.
 pub fn handle_key_for(
     state: &mut HelpKeys,
     key: &KeyEvent,

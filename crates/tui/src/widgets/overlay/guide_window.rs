@@ -1,6 +1,7 @@
 //! The guide window: the content of the side panel (Game, Goal, Keys, Mouse, Legend) as a box over
-//! the board, for screens narrower than the panel needs. It scrolls with Up, Down, PageUp, PageDown,
-//! Home, End and the mouse wheel, and closes with the guide key, Esc, Enter or the Close button.
+//! the board, for screens narrower than the panel needs. It scrolls with Up, Down, PageUp,
+//! PageDown, Home, End and the mouse wheel, and closes with the guide key, Esc, Enter or the Close
+//! button.
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
@@ -27,7 +28,7 @@ pub const TEXT_ROWS: usize = InterfaceSize::M.scale().guide_window.text_rows;
 /// Columns the window text is laid out in at the default scale.
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().guide_window.text_width;
 const PAGE_LINES: i32 = 15;
-const WHEEL_LINES: i32 = 3;
+const FOOTER_GAP: &str = "   ";
 
 /// The open window: how far it is scrolled and how many lines its content has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,7 +158,7 @@ pub fn draw(
     );
     let segments = [
         Segment::plain(scroll),
-        Segment::plain("   "),
+        Segment::plain(FOOTER_GAP),
         Segment::button(BoardCommand::Guide, close),
     ];
     let buttons_drawn = draw_footer_buttons(
@@ -206,7 +207,8 @@ pub fn handle_mouse(state: &mut GuideWindow, area: Rect, event: &MouseEvent) -> 
     handle_mouse_for(state, area, event, InterfaceSize::default())
 }
 
-/// Handles a mouse event: the wheel scrolls, a click on Close closes the window (`Some`).
+/// Handles a mouse event: the wheel and scroll bar scroll, and a click on Close closes the
+/// window (`Some`).
 pub fn handle_mouse_for(
     state: &mut GuideWindow,
     area: Rect,
@@ -216,7 +218,7 @@ pub fn handle_mouse_for(
     let geometry = geometry_for(area, size);
     let text = split(geometry.body).0;
     state.set_view(text.height);
-    if let Some(scrolling) = scroll::wheel(event, WHEEL_LINES) {
+    if let Some(scrolling) = scroll::wheel(event, help::WHEEL_LINES) {
         state.scroll = scroll::target(state.scroll, state.max_scroll(), scrolling);
     }
     let track = scrollbar::track_of(text);

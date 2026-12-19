@@ -25,8 +25,8 @@ use crate::widgets::overlay::tabs::{
 };
 use crate::widgets::scrollbar;
 
-/// Rows of the window that are not text: the borders, the button row, the top tab row, the game
-/// tab row, the separator row and the footer row.
+/// Rows of the window that are not text: the borders, the gap above the button row, the button
+/// row, the top tab row, the game tab row, the separator row and the footer row.
 const CHROME_ROWS: u16 = 8;
 
 /// The five bands inside the box: top tabs, game tabs, text, separator and footer.
@@ -87,12 +87,8 @@ pub fn parts(body: Rect) -> Parts {
     }
 }
 
-fn columns_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
-}
-
 fn tab_width(rules: GameFamily, scale: &HowToPlayScale) -> u16 {
-    columns_of(&t(&rules_name_key(rules))).saturating_add(scale.tab_padding)
+    dialog::columns_of(&t(&rules_name_key(rules))).saturating_add(scale.tab_padding)
 }
 
 /// Places the arrows and tabs centered in `row` using `scale`'s spacing.
