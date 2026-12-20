@@ -25,30 +25,19 @@ jobs:
           save-if: false
       - name: Detect a documentation-only change
         id: scope
-        shell: bash
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          if [ "$(cargo xtask affected --base "origin/$BASE_REF")" = "docs" ]; then
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "docs=false" >> "$GITHUB_OUTPUT"
-          fi
+        uses: ./.github/actions/detect-docs-only
+        with:
+          base-ref: ${{ github.base_ref }}
       - name: Install the ALSA development package for the audio feature
         if: steps.scope.outputs.docs != 'true'
-        run: |
-          sudo apt-get install -y --no-install-recommends libasound2-dev || { sudo apt-get update || true; sudo apt-get install -y --no-install-recommends libasound2-dev; }
+        uses: ./.github/actions/install-alsa
       - name: Check the pull request
         env:
           BASE_REF: ${{ github.base_ref }}
         run: cargo xtask check --pr "origin/$BASE_REF"
-      - name: Clippy without the audio feature, as the Linux release is built
+      - name: Clippy and the tests without the audio feature, as the static Linux archives are built
         if: steps.scope.outputs.docs != 'true'
-        run: cargo clippy --no-default-features -p oxysol --all-targets -- -D warnings
-      # The two tests that exist only without `audio` (src/audio/tests.rs); Clippy above compiles the rest.
-      - name: Test without the audio feature
-        if: steps.scope.outputs.docs != 'true'
-        run: cargo test --no-default-features -p oxysol --lib -- not_built
+        run: sh build/check-no-audio.sh
 
   check-windows:
     runs-on: windows-latest
@@ -60,17 +49,6 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: false
-      - name: Detect a documentation-only change
-        id: scope
-        shell: bash
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          if [ "$(cargo xtask affected --base "origin/$BASE_REF")" = "docs" ]; then
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "docs=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Check the pull request
         run: cargo xtask check --pr origin/${{ github.base_ref }}
 
@@ -89,9 +67,6 @@ jobs:
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      MDBOOK_VERSION: v0.4.52
-      MDBOOK_SHA256: c0b903f01dd8f4edc644372ad2b80b1fdddd12552d37b6a098657cbd8eddd768
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,14 +88,7 @@ jobs:
         run: node docs/site/check-links.js --markdown README.md docs/wiki
       - name: Install mdBook
         if: steps.filter.outputs.site == 'true'
-        run: |
-          set -eu
-          dir="$RUNNER_TEMP/mdbook"
-          mkdir -p "$dir"
-          curl -fsSL -o "$dir/mdbook.tar.gz" "https://github.com/rust-lang/mdBook/releases/download/${MDBOOK_VERSION}/mdbook-${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-          echo "${MDBOOK_SHA256}  $dir/mdbook.tar.gz" | sha256sum -c -
-          tar -xzf "$dir/mdbook.tar.gz" -C "$dir"
-          echo "$dir" >> "$GITHUB_PATH"
+        uses: ./.github/actions/setup-mdbook
       - name: Build the site
         if: steps.filter.outputs.site == 'true'
         run: mdbook build docs/site
@@ -133,17 +101,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Lint install.sh and build-dev.sh with ShellCheck
-        run: |
-          sh -n build/install.sh
-          sh -n build/build-dev.sh
-          shellcheck build/install.sh build/build-dev.sh
-      - name: Lint install.ps1 and build-dev.ps1 with PSScriptAnalyzer
+      - name: Lint the POSIX build scripts with ShellCheck
+        run: sh build/lint-scripts.sh
+      - name: Lint the PowerShell build scripts with PSScriptAnalyzer
         shell: pwsh
-        run: |
-          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
-          Invoke-ScriptAnalyzer -Path build/install.ps1 -EnableExit
-          Invoke-ScriptAnalyzer -Path build/build-dev.ps1 -EnableExit
+        run: ./build/lint-scripts.ps1
       - name: Run --list on minimal Ubuntu container without ALSA headers
         run: |
           output="$(docker run --rm -v "$PWD:/work:ro" public.ecr.aws/ubuntu/ubuntu:24.04 sh /work/build/install.sh --list)"
@@ -181,44 +143,8 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File build/install.ps1 --list
       - name: Run build-dev.sh with a stand-in cargo (Linux/macOS)
         if: runner.os != 'Windows'
-        shell: sh
-        run: |
-          fake_dir="$(mktemp -d)"
-          record="$fake_dir/calls.txt"
-          cat > "$fake_dir/cargo" <<EOF
-          #!/bin/sh
-          printf '%s\n' "\$*" >> "$record"
-          EOF
-          chmod +x "$fake_dir/cargo"
-          PATH="$fake_dir:$PATH" sh build/build-dev.sh
-          grep -Fx 'build -p oxysol-mcp --target-dir target/mcp-server' "$record"
-          grep -Fx 'build --no-default-features --features dev-bridge --target-dir target/mcp' "$record"
-          [ "$(grep -c '' "$record")" = "2" ]
-          status=0
-          output="$(PATH=/usr/bin:/bin sh build/build-dev.sh 2>&1)" || status=$?
-          [ "$status" -ne 0 ]
-          printf '%s\n' "$output" | grep -q 'cargo'
+        run: sh build/test-build-dev.sh
       - name: Run build-dev.ps1 with a stand-in cargo (Windows)
         if: runner.os == 'Windows'
         shell: powershell
-        run: |
-          $fakeDir = Join-Path $env:RUNNER_TEMP ('fake-cargo-' + [Guid]::NewGuid().ToString('N'))
-          New-Item -ItemType Directory -Path $fakeDir | Out-Null
-          $record = Join-Path $fakeDir 'calls.txt'
-          $env:CARGO_RECORD_FILE = $record
-          Set-Content -LiteralPath (Join-Path $fakeDir 'cargo.cmd') -Value @('@echo off', 'echo %* >> "%CARGO_RECORD_FILE%"')
-          $env:PATH = "$fakeDir;$env:PATH"
-          powershell -NoProfile -ExecutionPolicy Bypass -File build/build-dev.ps1
-          if ($LASTEXITCODE -ne 0) { throw "build-dev.ps1 exited with $LASTEXITCODE" }
-          $calls = @(Get-Content -LiteralPath $record | ForEach-Object { $_.Trim() })
-          if ($calls -notcontains 'build -p oxysol-mcp --target-dir target/mcp-server') { throw 'Missing MCP server build call' }
-          if ($calls -notcontains 'build --no-default-features --features dev-bridge --target-dir target/mcp') { throw 'Missing game build call' }
-          if ($calls.Count -ne 2) { throw "Expected 2 cargo calls, got $($calls.Count)" }
-          $emptyDir = Join-Path $fakeDir 'empty'
-          New-Item -ItemType Directory -Path $emptyDir | Out-Null
-          $env:PATH = "$emptyDir;$env:SystemRoot\System32"
-          $errFile = Join-Path $fakeDir 'missing.txt'
-          $proc = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'build/build-dev.ps1' -RedirectStandardError $errFile -NoNewWindow -Wait -PassThru
-          if ($proc.ExitCode -eq 0) { throw 'build-dev.ps1 succeeded without cargo' }
-          $output = Get-Content -Raw -LiteralPath $errFile
-          if ($output -notmatch 'cargo') { throw 'build-dev.ps1 did not name cargo' }
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build/test-build-dev.ps1

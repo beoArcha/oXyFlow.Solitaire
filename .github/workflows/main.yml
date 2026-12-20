@@ -21,17 +21,12 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install the ALSA development package for the audio feature
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get install -y --no-install-recommends libasound2-dev || { sudo apt-get update || true; sudo apt-get install -y --no-install-recommends libasound2-dev; }
+        uses: ./.github/actions/install-alsa
       - name: Full check
         run: cargo xtask check
-      - name: Clippy without the audio feature, as the Linux release is built
+      - name: Clippy and the tests without the audio feature, as the static Linux archives are built
         if: runner.os == 'Linux'
-        run: cargo clippy --no-default-features -p oxysol --all-targets -- -D warnings
-      # The two tests that exist only without `audio` (src/audio/tests.rs); Clippy above compiles the rest.
-      - name: Test without the audio feature
-        if: runner.os == 'Linux'
-        run: cargo test --no-default-features -p oxysol --lib -- not_built
+        run: sh build/check-no-audio.sh
 
   check-macos:
     runs-on: macos-latest
@@ -52,41 +47,11 @@ jobs:
     concurrency:
       group: promote-release
       cancel-in-progress: false
-    env:
-      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Stop if release already has this commit
-        run: |
-          if git ls-remote --exit-code --heads origin release > /dev/null; then
-            git fetch --no-tags origin release
-            if git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
-              echo "::notice::release already up to date"
-              exit 0
-            fi
-          fi
-          echo "PROMOTE=1" >> "$GITHUB_ENV"
-
-      - name: Load the release deploy key
-        if: env.PROMOTE == '1'
-        env:
-          RELEASE_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
-        run: |
-          if [ -z "$RELEASE_DEPLOY_KEY" ]; then
-            echo "::error::secret RELEASE_DEPLOY_KEY is empty; set it up as described in docs/tech/workflow.md"
-            exit 1
-          fi
-          mkdir -p "$HOME/.ssh"
-          chmod 700 "$HOME/.ssh"
-          printf '%s\n' "$RELEASE_DEPLOY_KEY" > "$HOME/.ssh/release_deploy"
-          chmod 600 "$HOME/.ssh/release_deploy"
-          install -m 600 .github/known_hosts "$HOME/.ssh/known_hosts"
-
-      - name: Fast-forward release to this commit
-        if: env.PROMOTE == '1'
-        env:
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/release_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
-        run: git push "git@github.com:${REPO}.git" "$GITHUB_SHA:refs/heads/release"
+      - uses: ./.github/actions/promote-release
+        with:
+          repo: ${{ github.repository }}
+          deploy-key: ${{ secrets.RELEASE_DEPLOY_KEY }}

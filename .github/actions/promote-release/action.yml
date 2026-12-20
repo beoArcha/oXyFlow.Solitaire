@@ -1,0 +1,49 @@
+name: Promote the release branch
+description: Fast-forward the release branch to this commit with the deploy key, unless release already contains it.
+
+inputs:
+  repo:
+    description: GitHub repository (owner/name)
+    required: true
+  deploy-key:
+    description: Private SSH deploy key with write access to the release branch
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Stop if release already has this commit
+      shell: bash
+      run: |
+        if git ls-remote --exit-code --heads origin release > /dev/null; then
+          git fetch --no-tags origin release
+          if git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::notice::release already up to date"
+            exit 0
+          fi
+        fi
+        echo "PROMOTE=1" >> "$GITHUB_ENV"
+
+    - name: Load the release deploy key
+      if: env.PROMOTE == '1'
+      shell: bash
+      env:
+        RELEASE_DEPLOY_KEY: ${{ inputs.deploy-key }}
+      run: |
+        if [ -z "$RELEASE_DEPLOY_KEY" ]; then
+          echo "::error::secret RELEASE_DEPLOY_KEY is empty; set it up as described in docs/tech/workflow.md"
+          exit 1
+        fi
+        mkdir -p "$HOME/.ssh"
+        chmod 700 "$HOME/.ssh"
+        printf '%s\n' "$RELEASE_DEPLOY_KEY" > "$HOME/.ssh/release_deploy"
+        chmod 600 "$HOME/.ssh/release_deploy"
+        install -m 600 .github/known_hosts "$HOME/.ssh/known_hosts"
+
+    - name: Fast-forward release to this commit
+      if: env.PROMOTE == '1'
+      shell: bash
+      env:
+        REPO: ${{ inputs.repo }}
+        GIT_SSH_COMMAND: ssh -i ~/.ssh/release_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+      run: git push "git@github.com:${REPO}.git" "$GITHUB_SHA:refs/heads/release"

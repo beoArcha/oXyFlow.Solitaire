@@ -1,0 +1,26 @@
+name: Detect a documentation-only change
+description: Tell whether a pull request changes only documentation, as cargo xtask affected decides.
+
+inputs:
+  base-ref:
+    description: Base branch of the pull request
+    required: true
+
+outputs:
+  docs:
+    description: "'true' when only documentation changed"
+    value: ${{ steps.scope.outputs.docs }}
+
+runs:
+  using: composite
+  steps:
+    - id: scope
+      shell: bash
+      env:
+        BASE_REF: ${{ inputs.base-ref }}
+      run: |
+        if [ "$(cargo xtask affected --base "origin/$BASE_REF")" = "docs" ]; then
+          echo "docs=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "docs=false" >> "$GITHUB_OUTPUT"
+        fi
