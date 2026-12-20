@@ -4,10 +4,13 @@
 
 This document reviews the published assets of release `v0.7.269` (checked on 2026-12-19), recommends how to shorten and clarify the release file list for players, and selects the packaging, signing, and CI runner setup for the five release targets defined in [decisions.md](decisions.md) (`T-57`, `T-61`) and [phase-9.md](../task_list/phase-9.md) (`P8-18` to `P8-21`, `P8-24`, `P8-25`). It also confirms whether Linux with sound (`P8-20`) can run before Windows installers (`P8-19`) and whether GitHub's free runners can build and test Windows on ARM64.
 
+The review below describes the state before the work. What was built is in [State after P8-19](#state-after-p8-19-2026-12-20).
+
 All facts about released files were measured directly from the downloaded `v0.7.269` assets without executing any downloaded binary. All external tool, license, lifecycle, signing, and runner facts were checked on **2026-12-19**.
 
 ## Contents
 
+- [State after P8-19 (2026-12-20)](#state-after-p8-19-2026-12-20)
 - [Review of release v0.7.269](#review-of-release-v07269)
   - [Published files, sizes, checksums, and attestations](#published-files-sizes-checksums-and-attestations)
   - [Archive contents and normal vs portable diff](#archive-contents-and-normal-vs-portable-diff)
@@ -27,6 +30,26 @@ All facts about released files were measured directly from the downloaded `v0.7.
 - [Windows on ARM64 on GitHub's free runners](#windows-on-arm64-on-githubs-free-runners)
 - [Summary of choices](#summary-of-choices)
 - [Open questions for the owner](#open-questions-for-the-owner)
+
+## State after P8-19 (2026-12-20)
+
+P8-19 carried out this review in six parts, merged on 2026-12-19 and 2026-12-20 (decision T-105). A release now holds
+five systems in twelve builds, and only these are built and tested in GitHub CI:
+
+| System | Files | Tested in CI |
+|---|---|---|
+| Windows x86-64, ARM64 | `oxysol-<tag>-windows-{x64,arm64}-setup.exe` (Inno Setup, per user, PATH and card font on), `-portable.zip` | silent install, update, removal, saved data kept, on `windows-latest` and `windows-11-arm` |
+| Linux x86-64, ARM64 | `oxysol_<version>_{amd64,arm64}.deb`, `oxysol-<version>-1.{x86_64,aarch64}.rpm` (glibc 2.35, ALSA sound), static musl `-portable.tar.gz` without sound | install, `ldd`, start without a sound device, removal in Ubuntu 22.04 and 24.04, Debian 12 and 13, Fedora 44 and 45 |
+| macOS ARM64 | `oxysol-<tag>-macos-arm64.pkg` (unsigned), `-portable.tar.gz` | install, `codesign -dv`, removal on `macos-latest` |
+
+Beside them sit `SHA256SUMS` and `oxysol-<tag>-sboms.tar.gz`, and every file has an attestation. The normal archives are
+gone, `THIRD-PARTY-LICENSES.md` and each SBOM list only the crates of their target, and the SBOM carries the version of
+the release. macOS x86-64, Windows 32-bit x86 and FreeBSD x86-64 get only the scripts in `build/`, never a CI job.
+
+The answers to the open questions at the end (owner, 2026-12-19): the Linux packages went first; the SBOM files are
+bundled; no Homebrew tap and no SignPath application before 0.9; the maintainer is oXyFlow with the GitHub noreply
+address; PATH and the card font are on by default; the licence leak was fixed in P8-19 part a. The release workflow has
+a `dry_run` input that builds and tests every file without a tag or a release (`docs/tech/workflow.md`).
 
 ## Review of release v0.7.269
 

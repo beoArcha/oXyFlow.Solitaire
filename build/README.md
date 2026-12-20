@@ -113,3 +113,11 @@ oXySol ships official releases for five platforms (seven Rust target triples, be
 ## Developer build
 
 [`build-dev.ps1`](build-dev.ps1) (Windows) and [`build-dev.sh`](build-dev.sh) (Linux/macOS, POSIX `sh`) build the developer version in a checkout and install nothing to `~/.cargo/bin`. Each script checks for `cargo` and `git` (and `cc` on Linux/macOS), names everything missing in one message pointing to `--list`, and builds `oxysol-mcp` into `target/mcp-server` and the game with `dev-bridge` into `target/mcp`. Both work from any current folder.
+
+## Scripts the workflows run
+
+The workflows hold only their steps; what a step does lives here, so it can be run on a computer too. `check-no-audio.sh`
+runs Clippy and the tests without the audio feature, the way the static Linux archives are built. `site-tag.sh` prints
+the release tag the player site links to, and `site-pages.sh` puts that tag into the pages of `docs/site/src`.
+`lint-scripts.sh` and `lint-scripts.ps1` lint the build scripts with ShellCheck and PSScriptAnalyzer, and
+`test-build-dev.sh` and `test-build-dev.ps1` run the developer build with a stand-in `cargo`.
