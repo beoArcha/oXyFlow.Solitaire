@@ -14,8 +14,8 @@ use super::super::help;
 use super::super::how_to_play::content::{Kind, Row};
 use super::super::nav::HelpWindow;
 use super::{
-    DockState, button_label, button_rect, close_label, close_rect, parts, span, text_width,
-    unavailable_button_label, width_in_for,
+    DockState, TITLE_BORDER_CELLS, button_label_for, button_rect, button_rect_for, close_label,
+    close_rect, parts, span, text_width, width_in_for,
 };
 use crate::action::DockCommand;
 use crate::app::Modal;
@@ -27,10 +27,6 @@ use crate::settings::DockSide;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::text::clip_end;
-
-/// Cells around the title in its span that are not title text: the corner, the two blanks of the
-/// span and the one border cell that stays between the title and the placement button.
-const TITLE_BORDER_CELLS: u16 = 4;
 
 mod text;
 
@@ -81,15 +77,9 @@ pub fn draw_button(
         Token::TextMuted
     };
     let style = ctx.theme.style(token, Token::Surface);
-    let label = if available {
-        button_label(side)
-    } else {
-        unavailable_button_label(side)
-    };
-    frame.render_widget(
-        Paragraph::new(Line::styled(label, style)),
-        button_rect(boxed, side),
-    );
+    let label = button_label_for(boxed, side, available);
+    let rect = button_rect_for(boxed, &label);
+    frame.render_widget(Paragraph::new(Line::styled(label, style)), rect);
 }
 
 /// Draws the docked window over `rect`: its border and title, the tab and game rows, the wrapped
@@ -130,7 +120,8 @@ pub fn draw_help(
             .x
             .saturating_sub(rect.x)
             .saturating_sub(TITLE_BORDER_CELLS),
-    );
+    )
+    .max(1);
     let title = clip_end(&title, room, ctx.glyphs.unicode);
     let block = Block::bordered()
         .border_set(dialog::border_set(ctx))

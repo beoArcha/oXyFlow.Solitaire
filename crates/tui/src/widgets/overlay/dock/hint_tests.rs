@@ -14,6 +14,7 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t, tf};
 use crate::input::primary_key;
+use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR};
@@ -82,8 +83,29 @@ fn draw_docked_modal(
     modal: &Modal,
     focused: bool,
 ) -> (Vec<String>, Rect) {
+    draw_docked_modal_for(
+        screen,
+        side,
+        locale,
+        caps,
+        modal,
+        focused,
+        InterfaceSize::default(),
+    )
+}
+
+fn draw_docked_modal_for(
+    screen: Rect,
+    side: DockSide,
+    locale: Locale,
+    caps: TerminalCaps,
+    modal: &Modal,
+    focused: bool,
+    size: InterfaceSize,
+) -> (Vec<String>, Rect) {
     i18n::set_locale(locale);
-    let settings = Settings::for_caps(&caps);
+    let mut settings = Settings::for_caps(&caps);
+    settings.interface_size = size;
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(settings.glyph_mode);
     let ctx = ViewCtx {
@@ -101,7 +123,7 @@ fn draw_docked_modal(
         latest_achievement: None,
         playing_sample: None,
     };
-    let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
+    let rect = dock::split_for(screen, side, size).map_or(Rect::default(), |(rect, _)| rect);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
@@ -123,7 +145,7 @@ fn the_placement_label_names_the_dock_key_in_every_locale() {
     let key = primary_key(DockCommand::Toggle).unwrap_or_default();
     assert!(!key.is_empty());
     for locale in Locale::offered() {
-        let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, locale);
+        let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, locale);
         let label = tf(
             "help.dock.button",
             &[("side", &t("help.dock.side_right")), ("key", &key)],
@@ -281,7 +303,7 @@ fn docked_top(lines: &[String], rect: Rect, side: DockSide) -> (String, String, 
         .take(usize::from(rect.width))
         .copied()
         .collect();
-    let label: Vec<char> = dock::button_label(side).chars().collect();
+    let label: Vec<char> = dock::button_label_for(rect, side, true).chars().collect();
     let at = segment
         .windows(label.len())
         .position(|window| window == label.as_slice())
@@ -324,7 +346,7 @@ fn the_docked_title_shortens_with_an_ellipsis_before_it_touches_the_placement_la
                         "{} {side:?} focused={focused} {tab:?}: shown={shown:?} full={full:?}",
                         locale.id()
                     );
-                    if !shown.is_empty() && shown.chars().count() < full.chars().count() {
+                    if shown.chars().count() < full.chars().count() {
                         assert!(
                             shown.ends_with('\u{2026}'),
                             "{} {side:?} focused={focused} {tab:?}: shown={shown:?}",
@@ -363,6 +385,36 @@ fn the_docked_title_keeps_a_border_cell_before_the_label_in_ascii_mode() {
                     assert!(
                         shown.ends_with("..."),
                         "{} {side:?} {tab:?}: shown={shown:?}",
+                        locale.id()
+                    );
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_docked_title_is_never_empty_at_the_minimum_width_in_any_locale_or_size() {
+    for size in InterfaceSize::ALL {
+        let width = BOARD_MIN_WIDTH + size.scale().dock.min_width;
+        let screen = Rect::new(0, 0, width, 40);
+        for locale in Locale::offered() {
+            for side in [DockSide::Right, DockSide::Left] {
+                for focused in [false, true] {
+                    let (lines, rect) = draw_docked_modal_for(
+                        screen,
+                        side,
+                        locale,
+                        TRUE_COLOR,
+                        &Modal::help(),
+                        focused,
+                        size,
+                    );
+                    let (segment, shown, _) = docked_top(&lines, rect, side);
+                    assert!(
+                        !shown.is_empty(),
+                        "{} {size:?} {side:?} focused={focused}: {segment:?}",
                         locale.id()
                     );
                 }

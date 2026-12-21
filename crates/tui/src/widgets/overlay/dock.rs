@@ -40,6 +40,14 @@ const TEXT_SIDE_COLUMNS: u16 = 2;
 const ROW_ARROW_COLUMNS: u16 = 4;
 /// Columns at each end of a centred row's label that register an arrow click.
 const ARROW_HIT: u16 = 2;
+/// Cells around the title in its span that are not title text: the corner, the two blanks of the
+/// span and the one border cell that stays between the title and the placement button.
+pub(super) const TITLE_BORDER_CELLS: u16 = 4;
+/// Columns at the right end of the top border that the placement button never takes: the corner
+/// and the one free cell between the label and the corner.
+const BUTTON_END_COLUMNS: u16 = 2;
+/// Narrowest title room that keeps the key in the placement button label.
+const MIN_TITLE_ROOM: u16 = 2;
 
 /// Where the keys go while the help window is open: `focused` is true when the docked window has
 /// the keys; the board has them otherwise.
@@ -145,13 +153,47 @@ pub fn unavailable_button_label(side: DockSide) -> String {
     button_label(side).replace(&format!("[{key}]"), &format!("({key})"))
 }
 
-/// The rectangle of the placement button on the top border of a box at `frame`, one cell inside
-/// the right corner so a free cell stays between the label and the corner.
-pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
-    let width = dialog::columns_of(&button_label(side));
-    let corner = frame.right().saturating_sub(2);
+/// The placement button label that fits a box at `frame`: the full label, or the label without
+/// its key part when the full one would leave the title no room, so the title degrades by
+/// shortening its name instead of vanishing.
+pub fn button_label_for(frame: Rect, side: DockSide, available: bool) -> String {
+    let full = if available {
+        button_label(side)
+    } else {
+        unavailable_button_label(side)
+    };
+    let room = frame
+        .width
+        .saturating_sub(dialog::columns_of(&full))
+        .saturating_sub(TITLE_BORDER_CELLS + BUTTON_END_COLUMNS);
+    if room >= MIN_TITLE_ROOM {
+        return full;
+    }
+    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
+    let marked = if available {
+        format!("[{key}]")
+    } else {
+        format!("({key})")
+    };
+    full.replace(&format!(" {marked}"), "")
+        .trim_end()
+        .to_owned()
+}
+
+/// The rectangle of a placement button with `label` on the top border of a box at `frame`, one
+/// cell inside the right corner so a free cell stays between the label and the corner.
+pub fn button_rect_for(frame: Rect, label: &str) -> Rect {
+    let width = dialog::columns_of(label);
+    let corner = frame.right().saturating_sub(BUTTON_END_COLUMNS);
     let x = corner.saturating_sub(width).max(frame.x);
     Rect::new(x, frame.y, width.min(corner.saturating_sub(x)), 1)
+}
+
+/// The rectangle of the placement button on the top border of a box at `frame`, for the label
+/// that fits there. The bracketed and parenthesised keys are equally wide, so the rectangle is
+/// the same whether the key is available or not.
+pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
+    button_rect_for(frame, &button_label_for(frame, side, true))
 }
 
 /// Whether `cell` lies on the placement button of the box at `frame`.
