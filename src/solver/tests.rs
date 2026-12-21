@@ -192,6 +192,34 @@ fn each_worker_lowers_its_own_priority_before_it_answers() {
 }
 
 #[test]
+fn a_search_ends_when_the_solver_thread_panics() {
+    let solve: Arc<TestSolve> = Arc::new(|_, _| panic!("the solver blows up"));
+    let (_events, mut solver) = spawn_observed_with(Some(solve));
+    solver.submit(query(
+        41,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        0,
+    ));
+    solver.submit(query(
+        42,
+        Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+        1,
+    ));
+    let started = Instant::now();
+    let mut answers = Vec::new();
+    while answers.len() < 2 && started.elapsed() < Duration::from_secs(15) {
+        answers.extend(solver.poll());
+        thread::sleep(Duration::from_millis(5));
+    }
+    let mut ids: Vec<(u64, Proof)> = answers
+        .iter()
+        .map(|answer| (answer.id, answer.proof))
+        .collect();
+    ids.sort_by_key(|(id, _)| *id);
+    assert_eq!(ids, vec![(41, Proof::Unknown), (42, Proof::Unknown)]);
+}
+
+#[test]
 fn a_stopped_worker_answers_unknown_instead_of_hanging_the_search() {
     let mut solver = ThreadSolver::without_worker();
     solver.submit(query(
