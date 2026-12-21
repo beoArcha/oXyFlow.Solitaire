@@ -20,7 +20,7 @@ const WIDE: (u16, u16) = (140, 40);
 const SOUND: usize = 0;
 const MUSIC: usize = 1;
 const AID_START: usize = 2;
-const CLOSE: usize = AID_START + Aid::ALL.len() + 3;
+const CLOSE: usize = AID_START + Aid::ALL.len() + 4;
 
 fn game_with(settings: Settings, caps: crate::caps::TerminalCaps, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {

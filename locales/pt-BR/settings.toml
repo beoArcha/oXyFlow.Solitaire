@@ -51,6 +51,7 @@ clear_history = "Limpar histórico e estatísticas"
 line = "{label} {value}"
 hint_knowledge = "Conhecimento das dicas"
 stock_memory = "Memória do monte"
+best_move = "Melhor jogada"
 
 master = "Som"
 music_enabled = "Música"
@@ -154,6 +155,7 @@ celebration = "Escolhe a celebração na vitória: Aleatória, Rufos de tambor o
 
 hint_knowledge = "Uma dica em jogo sabe toda a partida, o visível ou só as regras. Completo e só regras bloqueiam a memória do monte."
 stock_memory = "Quantas cartas do monte o jogador lembra, de 1 a 24. Bloqueado pelo completo e por só regras."
+best_move = "O solucionador acha uma jogada vencedora usando cartas ocultas. Conta como dica."
 
 [value]
 on = "Ligado"

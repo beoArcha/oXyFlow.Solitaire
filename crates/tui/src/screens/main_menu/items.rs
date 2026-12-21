@@ -99,23 +99,26 @@ pub(super) fn entries(has_saved_game: bool) -> Vec<MenuItem> {
 /// itself for "New game from seed".
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum Activation {
-    Effect(Effect),
+    Effect(Box<Effect>),
     GamesBeforeSeed,
 }
 
 pub(super) fn activation(item: MenuItem) -> Activation {
     match item {
-        MenuItem::Resume => Activation::Effect(Effect::Resume),
-        MenuItem::NewGame => Activation::Effect(Effect::Goto(Screen::GameSelect)),
+        MenuItem::Resume => Activation::Effect(Box::new(Effect::Resume)),
+        MenuItem::NewGame => Activation::Effect(Box::new(Effect::Goto(Screen::GameSelect))),
         MenuItem::NewGameFromSeed => Activation::GamesBeforeSeed,
-        MenuItem::Stats => Activation::Effect(Effect::Goto(Screen::Stats)),
-        MenuItem::Achievements => Activation::Effect(Effect::Goto(Screen::Achievements)),
-        MenuItem::Settings => Activation::Effect(Effect::Goto(Screen::Settings)),
-        MenuItem::HowToPlay => Activation::Effect(Effect::HowToPlay),
-        MenuItem::Help => Activation::Effect(Effect::Open(Modal::help_for(Screen::MainMenu))),
-        MenuItem::Quit => {
-            Activation::Effect(Effect::Open(Modal::confirm(QUIT_PROMPT, Effect::Quit)))
+        MenuItem::Stats => Activation::Effect(Box::new(Effect::Goto(Screen::Stats))),
+        MenuItem::Achievements => Activation::Effect(Box::new(Effect::Goto(Screen::Achievements))),
+        MenuItem::Settings => Activation::Effect(Box::new(Effect::Goto(Screen::Settings))),
+        MenuItem::HowToPlay => Activation::Effect(Box::new(Effect::HowToPlay)),
+        MenuItem::Help => {
+            Activation::Effect(Box::new(Effect::Open(Modal::help_for(Screen::MainMenu))))
         }
+        MenuItem::Quit => Activation::Effect(Box::new(Effect::Open(Modal::confirm(
+            QUIT_PROMPT,
+            Effect::Quit,
+        )))),
     }
 }
 

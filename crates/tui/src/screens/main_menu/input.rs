@@ -134,7 +134,7 @@ impl MainMenu {
 
     fn activate(&mut self, item: MenuItem) -> Effect {
         match activation(item) {
-            Activation::Effect(effect) => effect,
+            Activation::Effect(effect) => *effect,
             Activation::GamesBeforeSeed => {
                 self.stage = Stage::Games(GameSelect::before_seed(self.catalog));
                 Effect::None
@@ -164,7 +164,7 @@ impl MainMenu {
             }
             BannerOutcome::Effect(effect) => {
                 self.focus = MenuFocus::Items;
-                Some(effect)
+                Some(*effect)
             }
             BannerOutcome::LeaveToMenu => {
                 self.focus = MenuFocus::Items;

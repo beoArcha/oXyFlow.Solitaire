@@ -31,6 +31,7 @@ pub struct Aids {
     pub no_moves_dialog: bool,
     pub hint_mode: HintMode,
     pub stock_memory: u8,
+    pub best_move: bool,
 }
 
 /// One aid, as a row in Settings and in the quick options dialog.
@@ -46,11 +47,12 @@ pub enum Aid {
     NoMovesDialog,
     HintKnowledge,
     StockMemory,
+    BestMove,
 }
 
 impl Aid {
     /// Every aid, top to bottom.
-    pub const ALL: [Aid; 10] = [
+    pub const ALL: [Aid; 11] = [
         Aid::Aura,
         Aid::TargetMarks,
         Aid::GuidePanel,
@@ -61,6 +63,7 @@ impl Aid {
         Aid::NoMovesDialog,
         Aid::HintKnowledge,
         Aid::StockMemory,
+        Aid::BestMove,
     ];
 
     pub const fn label_key(self) -> &'static str {
@@ -75,6 +78,7 @@ impl Aid {
             Aid::NoMovesDialog => "settings.row.no_moves_dialog",
             Aid::HintKnowledge => "settings.row.hint_knowledge",
             Aid::StockMemory => "settings.row.stock_memory",
+            Aid::BestMove => "settings.row.best_move",
         }
     }
 
@@ -90,6 +94,7 @@ impl Aid {
             Aid::NoMovesDialog => "settings.desc.no_moves_dialog",
             Aid::HintKnowledge => "settings.desc.hint_knowledge",
             Aid::StockMemory => "settings.desc.stock_memory",
+            Aid::BestMove => "settings.desc.best_move",
         }
     }
 
@@ -104,7 +109,8 @@ impl Aid {
             | Aid::WasteKey
             | Aid::NoMovesDialog
             | Aid::HintKnowledge
-            | Aid::StockMemory => false,
+            | Aid::StockMemory
+            | Aid::BestMove => false,
         }
     }
 
@@ -119,7 +125,8 @@ impl Aid {
             | Aid::QuickMove
             | Aid::WasteKey
             | Aid::NoMovesDialog
-            | Aid::HintKnowledge => 0,
+            | Aid::HintKnowledge
+            | Aid::BestMove => 0,
         }
     }
 
@@ -152,7 +159,8 @@ impl Aid {
             | Aid::AutoFinish
             | Aid::QuickMove
             | Aid::NoMovesDialog
-            | Aid::HintKnowledge => None,
+            | Aid::HintKnowledge
+            | Aid::BestMove => None,
         }
     }
 
@@ -170,6 +178,7 @@ impl Aid {
             Aid::AutoFinish => aids.auto_finish,
             Aid::QuickMove => aids.quick_move,
             Aid::NoMovesDialog => aids.no_moves_dialog,
+            Aid::BestMove => aids.best_move,
             Aid::WasteKey => match aids.waste_key {
                 WasteKey::Off => false,
                 WasteKey::SemiAutomatic | WasteKey::Automatic => true,
@@ -196,7 +205,8 @@ impl Aid {
             | Aid::MovesPanel
             | Aid::AutoFinish
             | Aid::QuickMove
-            | Aid::NoMovesDialog => {
+            | Aid::NoMovesDialog
+            | Aid::BestMove => {
                 if self.is_on(aids) {
                     VALUE_ON_KEY
                 } else {
@@ -255,6 +265,7 @@ impl Aid {
             Aid::NoMovesDialog => next.no_moves_dialog = !aids.no_moves_dialog,
             Aid::HintKnowledge => next.hint_mode = aids.hint_mode.stepped(forward),
             Aid::StockMemory => next.stock_memory = step_stock_memory(aids.stock_memory, forward),
+            Aid::BestMove => next.best_move = !aids.best_move,
         }
         next
     }
@@ -277,6 +288,7 @@ impl Settings {
             no_moves_dialog: self.no_moves_dialog,
             hint_mode: self.hint_mode,
             stock_memory: self.stock_memory,
+            best_move: self.best_move,
         }
     }
 
@@ -292,6 +304,7 @@ impl Settings {
             no_moves_dialog: aids.no_moves_dialog,
             hint_mode: aids.hint_mode,
             stock_memory: clamp_stock_memory(aids.stock_memory),
+            best_move: aids.best_move,
             ..self.clone()
         }
     }
@@ -314,6 +327,7 @@ mod tests {
             no_moves_dialog: false,
             hint_mode: HintMode::Full,
             stock_memory: 7,
+            best_move: false,
         };
         let settings = Settings::default().with_aids(aids);
         assert_eq!(settings.aids(), aids);

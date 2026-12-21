@@ -42,6 +42,7 @@ pub(super) struct SettingsFile {
     no_moves_dialog: Option<bool>,
     hint_mode: Option<HintMode>,
     stock_memory: Option<u8>,
+    best_move: Option<bool>,
     export_view: Option<ExportView>,
     export_format: Option<ExportFormat>,
     aura: Option<AuraMode>,
@@ -107,6 +108,7 @@ impl From<SettingsFile> for Settings {
                 .stock_memory
                 .map(clamp_stock_memory)
                 .unwrap_or(defaults.stock_memory),
+            best_move: file.best_move.unwrap_or(defaults.best_move),
             export_view: file.export_view.unwrap_or(defaults.export_view),
             export_format: file.export_format.unwrap_or(defaults.export_format),
             aura: file.aura.unwrap_or(defaults.aura),

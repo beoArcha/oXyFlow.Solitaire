@@ -51,6 +51,7 @@ clear_history = "Clear history and statistics"
 line = "{label} {value}"
 hint_knowledge = "Hint knowledge"
 stock_memory = "Stock memory"
+best_move = "Best move"
 
 master = "Sound"
 music_enabled = "Music"
@@ -154,6 +155,7 @@ celebration = "Choose which celebration plays on the win screen: Random, Drum ro
 
 hint_knowledge = "What a hint in play may know: the whole deal, the player's view, or the rules only. Full and rules only block memory."
 stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge and rules only."
+best_move = "Solver finds a winning move using hidden cards. Counts as a hint."
 
 [value]
 on = "On"

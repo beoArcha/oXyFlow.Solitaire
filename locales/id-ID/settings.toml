@@ -51,6 +51,7 @@ clear_history = "Hapus riwayat dan statistik"
 line = "{label} {value}"
 hint_knowledge = "Pengetahuan petunjuk"
 stock_memory = "Ingatan stok"
+best_move = "Langkah terbaik"
 
 master = "Suara"
 music_enabled = "Musik"
@@ -154,6 +155,7 @@ celebration = "Pilih perayaan mana yang dimainkan di layar kemenangan: Acak, Tab
 
 hint_knowledge = "Petunjuk bisa tahu seluruh pembagian, yang terlihat atau hanya aturan. Penuh dan hanya aturan memblokir ingatan stok."
 stock_memory = "Berapa kartu stok yang diingat pemain, 1 sampai 24. Diblokir oleh pengetahuan penuh dan hanya aturan."
+best_move = "Solver mencari langkah menang dengan kartu tertutup. Dihitung sebagai petunjuk."
 
 [value]
 on = "Aktif"

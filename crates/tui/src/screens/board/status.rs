@@ -20,6 +20,8 @@ pub(super) const NO_TARGETS: &str = "board.status.no_targets";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";
 pub(super) const NOTHING_TO_REDO: &str = "board.status.nothing_to_redo";
 pub(super) const NO_HINT: &str = "board.status.no_hint";
+pub(super) const BEST_MOVE_HIDDEN: &str = "board.status.best_move_hidden";
+pub(super) const BEST_MOVE_NOT_FOUND: &str = "board.status.best_move_not_found";
 pub(super) const UNDO_OFF: &str = "board.status.undo_off";
 pub(super) const QUICK_OFF: &str = "board.status.quick_off";
 pub(super) const WASTE_QUICK_OFF: &str = "board.status.waste_quick_off";
@@ -151,11 +153,12 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 17] = [
+const REFUSALS: [&str; 20] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
     NO_HINT,
+    BEST_MOVE_NOT_FOUND,
     UNDO_OFF,
     QUICK_OFF,
     NOT_POSSIBLE,
@@ -165,6 +168,8 @@ const REFUSALS: [&str; 17] = [
     ZOOM_LARGEST,
     ZOOM_SMALLEST,
     winnable::NO_CHECK,
+    winnable::BEST_MOVE_OFF,
+    winnable::BEST_MOVE_UNAVAILABLE,
     winnable::answer_key(Question::Deal, Proof::Unwinnable),
     winnable::answer_key(Question::Deal, Proof::Unknown),
     winnable::answer_key(Question::Here, Proof::Unwinnable),
@@ -185,8 +190,10 @@ impl BoardScreen {
     /// row.
     pub(super) fn event(&self, now: Instant) -> Option<Event> {
         Some(match self.status.as_ref()? {
-            StatusNote::Message(key) if *key == winnable::ASKED => {
-                let seconds = self.here_seconds(now);
+            StatusNote::Message(key)
+                if *key == winnable::ASKED || *key == winnable::BEST_MOVE_ASKED =>
+            {
+                let seconds = self.here_seconds(now).or_else(|| self.deal_seconds(now));
                 let label = if seconds.is_some() {
                     "board.header.answer_checking"
                 } else {

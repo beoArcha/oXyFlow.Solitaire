@@ -124,6 +124,9 @@ pub struct Settings {
     /// How many stock cards a hint with the player's knowledge remembers (1 to 24). An older
     /// saved value without the field loads as 3.
     pub stock_memory: u8,
+    /// Whether the Best move action (`b`) is enabled. An older saved value without the field loads
+    /// as `true`.
+    pub best_move: bool,
     /// What the export of the game shows: the player view, as at the table, or the full view for
     /// a fault report. An older saved value without the field loads as `Player`.
     pub export_view: ExportView,
@@ -218,6 +221,7 @@ impl Default for Settings {
             no_moves_dialog: true,
             hint_mode: HintMode::Player,
             stock_memory: DEFAULT_STOCK_MEMORY,
+            best_move: true,
             export_view: ExportView::Player,
             export_format: ExportFormat::Json,
             aura: AuraMode::Full,

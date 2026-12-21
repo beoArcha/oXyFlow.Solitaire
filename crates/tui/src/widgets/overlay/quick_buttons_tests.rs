@@ -80,15 +80,22 @@ fn assert_buttons_in_a_row(h: &mut Harness) {
         .iter()
         .map(|label| {
             h.find(label)
-                .unwrap_or_else(|| panic!("{label:?} is not drawn"))
+                .unwrap_or_else(|| panic!("{label:?} is not drawn:\n{}", h.text()))
         })
         .collect();
-    let row = found[0].1;
-    assert!(found.iter().all(|(_, y)| *y == row), "{found:?}");
-    assert!(
-        found.windows(2).all(|pair| pair[0].0 < pair[1].0),
-        "{found:?}"
-    );
+    if found.iter().all(|(_, y)| *y == found[0].1) {
+        assert!(
+            found.windows(2).all(|pair| pair[0].0 < pair[1].0),
+            "{found:?}"
+        );
+        return;
+    }
+    let (top, bottom) = found.split_at(3);
+    assert!(top.iter().all(|(_, y)| *y == top[0].1), "{found:?}");
+    assert!(bottom.iter().all(|(_, y)| *y == bottom[0].1), "{found:?}");
+    assert_eq!(bottom[0].1, top[0].1 + 1, "{found:?}");
+    assert!(top.windows(2).all(|p| p[0].0 < p[1].0), "{found:?}");
+    assert!(bottom.windows(2).all(|p| p[0].0 < p[1].0), "{found:?}");
 }
 
 #[test]
@@ -329,6 +336,7 @@ fn scorpion_shows_no_check_and_the_winnable_button_is_refused() {
     h.audio.borrow_mut().cues.clear();
     h.press(KeyCode::Up);
     h.press(KeyCode::Left);
+    h.press(KeyCode::Left);
     assert_eq!(dialog_focus(&h), Some(QuickButton::Winnable.index()));
     h.press(KeyCode::Enter);
     assert!(is_open(&h), "{}", h.text());
@@ -365,6 +373,7 @@ fn arrows_tab_and_sideways_walk_the_buttons_and_stop_at_the_ends() {
     assert_eq!(dialog_focus(&h), Some(0));
     h.press(KeyCode::Up);
     h.press(KeyCode::Left);
+    h.press(KeyCode::Left);
     assert_eq!(dialog_focus(&h), Some(QuickButton::Winnable.index()));
     h.press(KeyCode::Left);
     assert_eq!(dialog_focus(&h), Some(QuickButton::Restart.index()));
@@ -374,6 +383,7 @@ fn arrows_tab_and_sideways_walk_the_buttons_and_stop_at_the_ends() {
     assert_eq!(dialog_focus(&h), Some(QuickButton::NewGame.index()));
     h.press(KeyCode::Right);
     assert_eq!(dialog_focus(&h), Some(QuickButton::Restart.index()));
+    h.press(KeyCode::Right);
     h.press(KeyCode::Right);
     h.press(KeyCode::Right);
     assert_eq!(dialog_focus(&h), Some(QuickButton::Close.index()));

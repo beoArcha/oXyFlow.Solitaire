@@ -76,7 +76,7 @@ impl_into_action!(
 
 impl Action {
     /// Every action binding, in the order the help overlay lists them.
-    pub const ALL: [Action; 51] = [
+    pub const ALL: [Action; 52] = [
         Action::Nav(Nav::Up),
         Action::Nav(Nav::Down),
         Action::Nav(Nav::Left),
@@ -100,6 +100,7 @@ impl Action {
         Action::Board(BoardCommand::Undo),
         Action::Board(BoardCommand::Redo),
         Action::Board(BoardCommand::Hint),
+        Action::Board(BoardCommand::BestMove),
         Action::Board(BoardCommand::Winnable),
         Action::Board(BoardCommand::Finish),
         Action::Board(BoardCommand::Guide),

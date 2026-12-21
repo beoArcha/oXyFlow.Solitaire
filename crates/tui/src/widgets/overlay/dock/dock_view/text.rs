@@ -21,7 +21,7 @@ const KEY_GAP: usize = 2;
 pub fn body(help: &HelpWindow, width: u16) -> Vec<Row> {
     let width = usize::from(width).max(1);
     match help.tab {
-        HelpTab::Keys => keys_body(help.keys.scope, help.waste_key, width),
+        HelpTab::Keys => keys_body(help.keys.scope, help.waste_key, help.keys.best_move, width),
         HelpTab::Rules => rules_body(help.rules.rules, help.rules.options, help.waste_key, width),
         HelpTab::CommandLine => command_text::body(width),
     }
@@ -103,9 +103,12 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
     }
 }
 
-fn keys_body(scope: Screen, waste_key: WasteKey, width: usize) -> Vec<Row> {
+fn keys_body(scope: Screen, waste_key: WasteKey, best_move: bool, width: usize) -> Vec<Row> {
     let mut rows = Vec::new();
-    for (index, section) in help::sections_for(scope, waste_key).iter().enumerate() {
+    for (index, section) in help::sections_for_opts(scope, waste_key, best_move)
+        .iter()
+        .enumerate()
+    {
         if index > 0 {
             push(&mut rows, "", width, "", Kind::Body);
         }

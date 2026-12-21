@@ -41,6 +41,7 @@ impl BoardScreen {
             | BoardCommand::Undo
             | BoardCommand::Redo
             | BoardCommand::Hint
+            | BoardCommand::BestMove
             | BoardCommand::Winnable
             | BoardCommand::Finish
             | BoardCommand::Guide

@@ -40,6 +40,7 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
         Field::Aid(Aid::NoMovesDialog),
         Field::Aid(Aid::HintKnowledge),
         Field::Aid(Aid::StockMemory),
+        Field::Aid(Aid::BestMove),
         Field::WinnableOnly,
         Field::ExportView,
         Field::ExportFormat,

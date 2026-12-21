@@ -51,6 +51,7 @@ clear_history = "Effacer l'historique et les stats"
 line = "{label} {value}"
 hint_knowledge = "Connaissance des indices"
 stock_memory = "Mémoire de la pioche"
+best_move = "Meilleur coup"
 
 master = "Son"
 music_enabled = "Musique"
@@ -154,6 +155,7 @@ celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements 
 
 hint_knowledge = "Un indice en jeu sait tout, le visible ou les règles seules. Le complet et les règles seules bloquent la pioche."
 stock_memory = "Cartes de la pioche que le joueur retient, de 1 à 24. Bloqué par le complet et les règles seules."
+best_move = "Le solveur trouve un coup gagnant avec les cartes cachées. Compte comme un indice."
 
 [value]
 on = "Oui"

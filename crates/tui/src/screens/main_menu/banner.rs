@@ -80,7 +80,7 @@ fn button_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum BannerOutcome {
     Stay,
-    Effect(Effect),
+    Effect(Box<Effect>),
     LeaveToMenu,
     LeaveAbove,
     LeaveBelow,
@@ -154,7 +154,7 @@ fn handle_input(
         },
         BannerInput::Select => {
             *focused = None;
-            BannerOutcome::Effect(effect(current == BannerButton::Yes, ctx))
+            BannerOutcome::Effect(Box::new(effect(current == BannerButton::Yes, ctx)))
         }
         BannerInput::Leave(target) => {
             *focused = None;

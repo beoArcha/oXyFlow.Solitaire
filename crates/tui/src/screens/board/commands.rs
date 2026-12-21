@@ -9,6 +9,7 @@ use crate::app::{Modal, Screen};
 use crate::audio::SoundCue;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::Effect;
+use crate::settings::HintMode;
 
 impl BoardScreen {
     pub(super) fn dispatch(&mut self, action: BoardInput) -> Effect {
@@ -46,6 +47,7 @@ impl BoardScreen {
                     | BoardCommand::Undo
                     | BoardCommand::Redo
                     | BoardCommand::Hint
+                    | BoardCommand::BestMove
                     | BoardCommand::Winnable
                     | BoardCommand::Finish
                     | BoardCommand::Guide
@@ -97,6 +99,7 @@ impl BoardScreen {
                 BoardCommand::Undo => self.undo(),
                 BoardCommand::Redo => self.redo(),
                 BoardCommand::Hint => self.hint(),
+                BoardCommand::BestMove => self.best_move(),
                 BoardCommand::Winnable => self.winnable(),
                 BoardCommand::Finish => self.finish_key(),
                 BoardCommand::Pause => Effect::Open(Modal::pause(self.undo_allowed)),
@@ -253,6 +256,9 @@ impl BoardScreen {
     }
 
     fn hint(&mut self) -> Effect {
+        if self.drawn.aids.hint_mode == HintMode::Full && self.winnable_available() {
+            return Effect::FullHint;
+        }
         let Some(answer) = self.session.as_ref().map(|session| session.hint_answer()) else {
             self.set_message(status::NO_HINT);
             self.cue(SoundCue::Illegal);

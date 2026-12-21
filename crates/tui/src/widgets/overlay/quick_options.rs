@@ -120,7 +120,7 @@ impl QuickOptions {
 
     fn sideways(&mut self, forward: bool) {
         if let Some(button) = QuickButton::at(self.focus) {
-            self.focus = button.sideways(forward);
+            self.focus = button.sideways(forward, self.aids.best_move);
             return;
         }
         match self.focus {
@@ -131,12 +131,15 @@ impl QuickOptions {
 
     fn is_blocked(&self, index: usize) -> bool {
         (index == MUSIC && quick_sound::is_music_blocked(self))
+            || (index == QuickButton::BestMove.index() && !self.aids.best_move)
             || quick_aids::is_blocked(&self.aids, index)
     }
 
     fn repair_focus(&mut self) {
         if self.focus == MUSIC && quick_sound::is_music_blocked(self) {
             self.focus = SOUND;
+        } else if self.focus == QuickButton::BestMove.index() && !self.aids.best_move {
+            self.focus = QuickButton::Winnable.index();
         } else if let Some(blocker) = quick_aids::blocking_index(&self.aids, self.focus) {
             self.focus = blocker;
         }
@@ -261,14 +264,19 @@ pub fn draw(
         Paragraph::new(Line::styled(footer_text(), muted)).alignment(Alignment::Center),
         parts.footer,
     );
-    dialog::draw_buttons(frame, &geometry, &QuickButton::buttons(state.focus), ctx);
+    dialog::draw_buttons(
+        frame,
+        &geometry,
+        &QuickButton::buttons(state.focus, state.aids.best_move),
+        ctx,
+    );
 }
 
 /// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it,
 /// except the effect of the winnable button, which the application applies with the dialog open.
 pub fn handle(state: &mut QuickOptions, key: &KeyEvent, action: Option<Action>) -> Option<Effect> {
     state.repair_focus();
-    if let Some(effect) = QuickButton::effect_for(action) {
+    if let Some(effect) = QuickButton::effect_for(action, state.aids.best_move) {
         return Some(effect);
     }
     let nav = action.and_then(Action::nav);
@@ -319,7 +327,7 @@ pub fn handle_mouse_for(
         return None;
     }
     let cell = mouse::left_press(event)?;
-    if let Some(button) = QuickButton::at_point(&geometry, cell) {
+    if let Some(button) = QuickButton::at_point(&geometry, cell, state.aids.best_move) {
         state.focus = button.index();
         return Some(button.effect());
     }

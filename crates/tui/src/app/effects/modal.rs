@@ -21,6 +21,7 @@ impl App {
             }
             help.set_scope(scope);
             help.set_waste_key(waste_key);
+            help.set_best_move(self.settings.best_move);
         }
         let modal = self.with_win_celebration(modal);
         self.dock = DockState::default();

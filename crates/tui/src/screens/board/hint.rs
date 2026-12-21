@@ -113,4 +113,52 @@ impl BoardScreen {
         }
         reaction.effect
     }
+
+    #[cfg(test)]
+    pub(crate) fn shown_hint(&self) -> Option<Move> {
+        self.hint
+    }
+
+    /// Marks the solver's best move like a hint, counting it as a hint and noting that it sees
+    /// hidden cards.
+    pub(crate) fn show_best_move(&mut self, mv: Move) {
+        self.apply_hint_answer(HintAnswer::Move(mv));
+        self.set_message(status::BEST_MOVE_HIDDEN);
+    }
+
+    /// Shows the proven no-win answer for a best-move search, opening the no-win dialog.
+    pub(crate) fn show_best_move_no_win(&mut self) -> Effect {
+        self.apply_hint_answer(HintAnswer::NoWinPossible)
+    }
+
+    /// Reports that the solver budget ran out before finding a win and offers the normal rule
+    /// hint without starting another search.
+    pub(crate) fn show_best_move_not_found(&mut self) -> Effect {
+        let rule_hint = self
+            .session
+            .as_ref()
+            .and_then(|session| session.rule_hint());
+        let effect = match rule_hint {
+            Some(mv) => self.apply_hint_answer(HintAnswer::Move(mv)),
+            None => {
+                let no_moves = self.session.as_ref().is_some_and(|session| {
+                    !self.drawn.aids.no_moves_dialog
+                        && !session.game().is_won()
+                        && session.legal_moves().is_empty()
+                });
+                if no_moves {
+                    self.apply_hint_answer(HintAnswer::NoMove)
+                } else {
+                    self.hint = None;
+                    self.hint_note = false;
+                    self.cue(SoundCue::Illegal);
+                    Effect::None
+                }
+            }
+        };
+        if matches!(effect, Effect::None) {
+            self.set_message(status::BEST_MOVE_NOT_FOUND);
+        }
+        effect
+    }
 }

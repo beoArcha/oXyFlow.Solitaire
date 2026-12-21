@@ -108,6 +108,7 @@ impl App {
     /// once to its history row, so a quit or a crash cannot lose it. Returns whether a session
     /// was restarted.
     pub(super) fn restart_game(&mut self) -> bool {
+        self.drop_best_line();
         self.drop_winnable();
         if self.screens.board.session().is_none() {
             return false;

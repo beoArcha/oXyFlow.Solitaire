@@ -92,6 +92,8 @@ impl App {
             Effect::CopySeed(seed) => self.copy_seed(seed),
             Effect::Export => self.export_game(),
             Effect::Winnable => self.ask_winnable(),
+            Effect::BestMove => self.ask_best_move(true),
+            Effect::FullHint => self.ask_best_move(false),
             Effect::CheckWinnable(targets) => self.start_stats_check(targets),
             Effect::ClearHistory => self.clear_history(),
             Effect::Quit => {

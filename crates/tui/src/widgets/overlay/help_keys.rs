@@ -29,6 +29,7 @@ pub struct HelpKeys {
     view: u16,
     pub scope: Screen,
     pub waste_key: WasteKey,
+    pub best_move: bool,
 }
 
 impl Default for HelpKeys {
@@ -53,6 +54,7 @@ impl HelpKeys {
             view: VIEW_ROWS as u16,
             scope: Screen::Board,
             waste_key: WasteKey::Automatic,
+            best_move: true,
         }
     }
 
@@ -68,12 +70,19 @@ impl HelpKeys {
         self
     }
 
+    /// Sets whether the Best move binding is shown in the Keys list.
+    pub const fn with_best_move(mut self, best_move: bool) -> Self {
+        self.best_move = best_move;
+        self
+    }
+
     /// The lines of the taller column, the scroll bar's total.
     fn total(&self) -> usize {
         let columns = Columns::new_with(
             InterfaceSize::default().scale().help.key_padding,
             self.scope,
             self.waste_key,
+            self.best_move,
         );
         height(&columns.left).max(height(&columns.right))
     }

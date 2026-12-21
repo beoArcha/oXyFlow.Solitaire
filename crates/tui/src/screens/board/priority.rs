@@ -26,4 +26,5 @@ pub(super) const GUIDE: u8 = 16;
 pub(super) const HELP: u8 = 17;
 pub(super) const MOVE_KEYS: u8 = 18;
 pub(super) const RULES: u8 = 19;
-pub(super) const WINNABLE: u8 = 20;
+pub(super) const BEST_MOVE: u8 = 20;
+pub(super) const WINNABLE: u8 = 21;

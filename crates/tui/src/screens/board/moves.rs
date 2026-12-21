@@ -244,6 +244,17 @@ impl BoardScreen {
         self.play_from(mv, MoveSource::Manual)
     }
 
+    #[cfg(test)]
+    pub(crate) fn apply_test_move(&mut self, mv: Move) -> Result<(), MoveError> {
+        let session = self.session.as_mut().ok_or(MoveError::Unsupported)?;
+        let before = face_down(&session.game().piles());
+        session.apply(mv)?;
+        let flipped = face_down(&session.game().piles()) < before;
+        self.count_move(MoveSource::Manual);
+        let _ = self.after_move(mv, flipped);
+        Ok(())
+    }
+
     pub(super) fn play_from(&mut self, mv: Move, source: MoveSource) -> Effect {
         let Some(session) = self.session.as_mut() else {
             return Effect::None;

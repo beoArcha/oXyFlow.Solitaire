@@ -135,6 +135,11 @@ pub enum Effect {
     Export,
     /// Ask the solver whether the running deal and the position in play can be won.
     Winnable,
+    /// Ask the solver for the best move from the current position (`b`).
+    BestMove,
+    /// Ask the solver for a full-knowledge hint (`h` with full knowledge), sharing the same path
+    /// as [`Effect::BestMove`].
+    FullHint,
     /// Ask the solver whether these games of the history were winnable; the answers are stored.
     CheckWinnable(Vec<stats::Target>),
     /// Soft-delete the game history and statistics while keeping any saved game.
@@ -166,6 +171,8 @@ impl Effect {
             | Effect::CopySeed(_)
             | Effect::Export
             | Effect::Winnable
+            | Effect::BestMove
+            | Effect::FullHint
             | Effect::CheckWinnable(_)
             | Effect::ClearHistory
             | Effect::Quit => false,

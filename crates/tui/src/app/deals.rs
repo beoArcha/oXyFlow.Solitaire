@@ -144,8 +144,12 @@ impl App {
         let Some(search) = self.search.as_ref() else {
             return;
         };
-        let (variant, options, undo_allowed) =
-            (search.variant, search.options, search.undo_allowed);
+        let (variant, options, undo_allowed, moves) = (
+            search.variant,
+            search.options,
+            search.undo_allowed,
+            search.found_moves.clone(),
+        );
         self.end_search();
         if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
             self.close_modal();
@@ -157,6 +161,7 @@ impl App {
             undo_allowed,
             Origin::Searched(Proof::Winnable),
         );
+        self.record_deal_moves(variant, seed, options.for_variant(variant), moves);
     }
 
     fn search_focus(&self) -> usize {
@@ -221,13 +226,13 @@ impl App {
         {
             self.on_search_answer(answer);
         } else if self.check.is_some_and(|check| check.id == answer.id) {
-            self.on_check_answer(answer.proof);
+            self.on_check_answer(answer);
         } else if self
             .winnable
             .as_ref()
             .is_some_and(|asked| asked.owns(answer.id))
         {
-            self.on_position_answer(answer.proof);
+            self.on_position_answer(answer);
         } else if let Some(game) = self.screens.stats.record_answer(&answer) {
             self.store_proof(game, answer.proof);
         }
@@ -263,11 +268,13 @@ impl App {
         let Some(search) = self.search.as_mut() else {
             return;
         };
+        let moves = answer.moves.clone();
         match search.record(answer) {
             Step::Found(seed) => {
                 self.solver.cancel(Lane::Deals);
                 if let Some(search) = self.search.as_mut() {
                     search.found = Some(seed);
+                    search.found_moves = moves;
                 }
                 self.advance_search();
             }
@@ -295,16 +302,25 @@ impl App {
         }
     }
 
-    fn on_check_answer(&mut self, proof: Proof) {
+    fn on_check_answer(&mut self, answer: Answer) {
         let Some(check) = self.check.take() else {
             return;
         };
-        if self.screens.board.session().map(|session| session.seed()) != Some(check.seed) {
+        let deal = self
+            .screens
+            .board
+            .session()
+            .map(|session| (session.variant(), session.seed(), session.options()));
+        let Some((variant, seed, options)) = deal.filter(|(_, seed, _)| *seed == check.seed) else {
             return;
+        };
+        let proof = answer.proof;
+        if proof == Proof::Winnable {
+            self.record_deal_moves(variant, seed, options, answer.moves.clone());
         }
         self.screens.board.set_deal(DealCheck::Known(proof));
         self.record_proof(proof);
-        self.on_deal_answer(proof);
+        self.on_deal_answer(proof, &answer.moves);
     }
 
     /// Writes what is known about the running deal to its history row. The mark is advisory, so a
