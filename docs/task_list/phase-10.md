@@ -106,7 +106,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 
 - **Owner:** Small
 - **Priority:** P3. Architecture review 2026-12-18.
-- **Depends on:** P8-16, P9-36, P9-37, P9-38
+- **Depends on:** P8-16, P9-36b, P9-37, P9-38
 - **Files:** `crates/tui/src/lib.rs`, the `pub` items of `crates/tui/src/**` that no other crate uses, tests
 - **Problem:** `oxysol-tui` makes 24 modules `pub mod`, next to its re-exports. Each `pub` item is a contract that nobody
   checks, and the dead-code lint cannot see an item that is unused outside the crate.
