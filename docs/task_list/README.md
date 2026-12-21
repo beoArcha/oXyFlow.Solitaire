@@ -2,7 +2,7 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 8 are done, phase 9 is in progress.
-Statuses synced with `main` on 2026-12-19.
+Statuses synced with `main` on 2026-12-21.
 Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 17 | 54 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 21 | 50 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 11 |
 
 ## Roles
@@ -599,7 +599,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | TODO |
+| P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | DONE |
 | P9-30 | Player window: every piece in one list | Medium | P8-73 | TODO |
 | P9-31 | Player window: timbre, volume and the next piece | Small | P9-30 | TODO |
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03, P9-31 | TODO |
@@ -607,8 +607,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24, P9-29 | TODO |
 | P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | TODO |
 | U-03 | Terminal matrix | User | P7-01, P9-03, P8-19 | TODO |
-| P8-05 | Game: Canfield | Medium | P7-05, P8-28, P8-83, P8-84 | TODO |
-| P9-06 | Game: La Belle Lucie | Small | P8-05 | TODO |
+| P8-05 | Game: Canfield | Medium | P7-05, P8-28, P8-83, P8-84 | DONE |
+| P9-06 | Game: La Belle Lucie | Small | P8-05 | DONE |
 | P9-08 | Jazz piece 3 | Medium | P8-09 to P8-12 | DONE |
 | P9-09 | Pop piece 3 | Medium | P8-09 to P8-12 | DONE |
 | P9-10 | Electro piece 3 | Medium | P8-09 to P8-12 | DONE |
@@ -617,7 +617,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-13 | Pop piece 4 | Medium | P8-09 to P8-12, P9-09 | DONE |
 | P9-14 | Electro piece 4 | Medium | P8-09 to P8-12, P9-10 | DONE |
 | P9-15 | Calm piece 4 | Medium | P8-09 to P8-12, P9-11 | DONE |
-| P9-27 | Solver: the Scorpion family | Medium | O-137 | TODO |
+| P9-27 | Solver: the Scorpion family | Medium | O-137 | DONE |
 | P9-28 | Solver: Canfield | Medium | O-137, P8-05 | TODO |
 | P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06, P9-27, P9-28 | TODO |
 | P9-16 | Text width: characters that take two cells | Medium | — | TODO |
