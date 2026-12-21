@@ -120,6 +120,11 @@ impl BoardScreen {
     /// covered.
     pub(super) fn guidance(&self) -> Option<Guidance> {
         let mut guidance = self.moment()?;
+        if self.best_move_available() {
+            guidance
+                .usable
+                .push(BoardInput::Command(BoardCommand::BestMove));
+        }
         if self.winnable_available() {
             guidance
                 .usable
@@ -214,6 +219,9 @@ impl BoardScreen {
         if hint {
             possible.extend(table_part(hint_cmd));
             usable.push(hint_cmd);
+        }
+        if self.best_move_available() {
+            possible.extend(table_part(BoardInput::Command(BoardCommand::BestMove)));
         }
         if self.winnable_available() {
             possible.extend(table_part(BoardInput::Command(BoardCommand::Winnable)));

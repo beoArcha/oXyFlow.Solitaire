@@ -51,6 +51,7 @@ clear_history = "Vymazat historii a statistiky"
 line = "{label} {value}"
 hint_knowledge = "Znalost nápovědy"
 stock_memory = "Paměť balíčku"
+best_move = "Nejlepší tah"
 
 master = "Zvuk"
 music_enabled = "Hudba"
@@ -154,6 +155,7 @@ celebration = "Zvolte, jaká oslava hraje na obrazovce výhry: Náhodná, Víře
 
 hint_knowledge = "Co může nápověda znát: celé rozdání, viditelné nebo jen pravidla. Plná znalost i jen pravidla blokují paměť."
 stock_memory = "Kolik karet balíčku si hráč pamatuje, od 1 do 24. Blokováno plnou znalostí i jen pravidly."
+best_move = "Řešitel najde vítězný tah pomocí zakrytých karet. Počítá se jako nápověda."
 
 [value]
 on = "Zapnuto"

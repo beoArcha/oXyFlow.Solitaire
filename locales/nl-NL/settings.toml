@@ -51,6 +51,7 @@ clear_history = "Geschiedenis en statistieken wissen"
 line = "{label} {value}"
 hint_knowledge = "Hintkennis"
 stock_memory = "Stapelgeheugen"
+best_move = "Beste zet"
 
 master = "Geluid"
 music_enabled = "Muziek"
@@ -154,6 +155,7 @@ celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel of Fanfares
 
 hint_knowledge = "Een hint weet alles, het zichtbare of alleen de regels. Volledige kennis en alleen regels blokkeren het stapelgeheugen."
 stock_memory = "Hoeveel stapelkaarten de speler onthoudt, 1 tot 24. Geblokkeerd bij volledige kennis en alleen regels."
+best_move = "De oplosser vindt een winnende zet met dichte kaarten. Telt als hint."
 
 [value]
 on = "Aan"

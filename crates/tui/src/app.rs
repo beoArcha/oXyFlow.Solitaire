@@ -10,6 +10,7 @@ use crate::screens::Effect;
 #[cfg(test)]
 use ratatui::crossterm::event::KeyEventKind;
 
+use self::best_move::{BestLine, DealMoves};
 use self::deals::Check;
 use self::display::FullScreenState;
 use self::priority::PriorityState;
@@ -98,6 +99,9 @@ pub struct App {
     search: Option<Search>,
     check: Option<Check>,
     winnable: Option<Asked>,
+    best_line: Option<BestLine>,
+    deal_moves: Option<DealMoves>,
+    best_move_wanted: bool,
     next_query: u64,
     caps: TerminalCaps,
     sound_styles: Vec<StyleInfo>,
@@ -268,6 +272,7 @@ impl App {
     }
 }
 
+mod best_move;
 mod build;
 mod deals;
 mod deps;
@@ -296,6 +301,8 @@ pub mod snapshot;
 mod winnable;
 mod work;
 
+#[cfg(test)]
+mod best_move_tests;
 #[cfg(test)]
 mod caps_lock_tests;
 #[cfg(test)]

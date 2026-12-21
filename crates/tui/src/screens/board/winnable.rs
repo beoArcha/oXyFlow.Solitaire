@@ -17,6 +17,9 @@ use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
 pub(super) const NO_CHECK: &str = "board.status.winnable_off";
 pub(super) const ASKED: &str = "board.status.winnable_asked";
+pub(super) const BEST_MOVE_ASKED: &str = "board.status.best_move_asked";
+pub(super) const BEST_MOVE_OFF: &str = "board.status.best_move_off";
+pub(super) const BEST_MOVE_UNAVAILABLE: &str = "board.status.best_move_unavailable";
 
 /// Which work line of the board a click asked to stop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,6 +95,36 @@ impl BoardScreen {
         self.session.as_ref().is_some_and(|session| {
             !session.game().is_won() && solver_covers(session.variant(), session.options())
         })
+    }
+
+    /// Whether the best-move action is available now: its switch is on and the solver covers the
+    /// running game.
+    pub(crate) fn best_move_available(&self) -> bool {
+        self.drawn.aids.best_move && self.winnable_available()
+    }
+
+    /// The key `b`, a click on its entry or its button: checks the switch and solver coverage, then
+    /// asks the application to find or reuse the best move.
+    pub(super) fn best_move(&mut self) -> Effect {
+        if !self.drawn.aids.best_move {
+            self.refuse_best_move_off();
+            return Effect::None;
+        }
+        if !self.winnable_available() {
+            self.refuse_best_move_unavailable();
+            return Effect::None;
+        }
+        Effect::BestMove
+    }
+
+    pub(crate) fn refuse_best_move_off(&mut self) {
+        self.set_message(BEST_MOVE_OFF);
+        self.cue(SoundCue::Illegal);
+    }
+
+    pub(crate) fn refuse_best_move_unavailable(&mut self) {
+        self.set_message(BEST_MOVE_UNAVAILABLE);
+        self.cue(SoundCue::Illegal);
     }
 
     /// The key `w`, a click on its entry or its button: the application asks both questions, or
@@ -220,7 +253,10 @@ impl BoardScreen {
         .is_some_and(|text| self.fact_visible(&text, now, glyphs));
         if !shown {
             self.set_message(answer_key(question, proof));
-        } else if self.status == Some(super::status::StatusNote::Message(ASKED)) && !self.checking()
+        } else if matches!(
+            self.status,
+            Some(super::status::StatusNote::Message(ASKED | BEST_MOVE_ASKED))
+        ) && !self.checking()
         {
             self.status = None;
         }
@@ -238,6 +274,40 @@ impl BoardScreen {
         );
         if !sample.is_some_and(|text| self.fact_visible(&text, now, glyphs)) {
             self.set_message(ASKED);
+        }
+    }
+
+    /// Puts the animated best-move search line in the status slot while the solver thinks.
+    pub fn announce_best_move_asked(&mut self, now: Instant, glyphs: &Glyphs) {
+        let question = if self.deal == DealCheck::Checking && self.here != DealCheck::Checking {
+            Question::Deal
+        } else {
+            Question::Here
+        };
+        let seconds = match question {
+            Question::Deal => self.deal_seconds(now),
+            Question::Here => self.here_seconds(now),
+        };
+        let sample = fact(
+            question,
+            DealCheck::Checking,
+            glyphs,
+            self.drawn.reduced_motion,
+            self.work_frame,
+            seconds.or(Some(1)),
+        );
+        if !sample.is_some_and(|text| self.fact_visible(&text, now, glyphs)) {
+            self.set_message(BEST_MOVE_ASKED);
+        }
+    }
+
+    /// Clears a waiting solver message from the status line when a search stops.
+    pub fn clear_best_move_wait(&mut self) {
+        if matches!(
+            self.status,
+            Some(super::status::StatusNote::Message(ASKED | BEST_MOVE_ASKED))
+        ) {
+            self.status = None;
         }
     }
 

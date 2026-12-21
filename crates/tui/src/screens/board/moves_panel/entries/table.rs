@@ -74,7 +74,7 @@ const fn board_row(
 }
 
 /// Single source of truth for every board action across Possible moves, `Do:` and the guide.
-pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
+pub(crate) const BOARD_ENTRIES: [BoardEntry; 24] = [
     panel_row(
         cmd(BoardCommand::Stock),
         Requirement::Stock,
@@ -141,7 +141,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         ),
         ReasonRule::Fixed(Reason::NoCheck),
         Some(priority::WINNABLE),
-        guide(10, &[cmd(BoardCommand::Winnable)]),
+        guide(11, &[cmd(BoardCommand::Winnable)]),
     ),
     panel_row(
         cmd(BoardCommand::Undo),
@@ -197,7 +197,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         ),
         ReasonRule::AlwaysActive,
         Some(priority::PRIMARY),
-        guide(14, &[cmd(BoardCommand::NewGame)]),
+        guide(15, &[cmd(BoardCommand::NewGame)]),
     ),
     board_row(
         nav(Nav::Up),
@@ -244,7 +244,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         None,
         None,
         Some("board.guide.copy_seed"),
-        guide(11, &[cmd(BoardCommand::CopySeed)]),
+        guide(12, &[cmd(BoardCommand::CopySeed)]),
     ),
     board_row(
         nav(Nav::Rules),
@@ -252,7 +252,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         Some("board.action.rules"),
         Some(priority::RULES),
         Some("board.guide.rules"),
-        guide(12, &[nav(Nav::Rules)]),
+        guide(13, &[nav(Nav::Rules)]),
     ),
     board_row(
         nav(Nav::Help),
@@ -260,7 +260,7 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         Some(HELP_KEY),
         Some(priority::HELP),
         Some("board.guide.help"),
-        guide(13, &[nav(Nav::Help)]),
+        guide(14, &[nav(Nav::Help)]),
     ),
     board_row(
         cmd(BoardCommand::Guide),
@@ -301,5 +301,13 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 23] = [
         ReasonRule::AlwaysActive,
         None,
         None,
+    ),
+    board_row(
+        cmd(BoardCommand::BestMove),
+        Requirement::Always,
+        Some("board.action.best_move"),
+        Some(priority::BEST_MOVE),
+        Some("board.guide.best_move"),
+        guide(10, &[cmd(BoardCommand::BestMove)]),
     ),
 ];

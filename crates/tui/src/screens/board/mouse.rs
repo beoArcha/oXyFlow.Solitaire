@@ -15,7 +15,7 @@ use ratatui::style::Style;
 
 use super::cursor::{Cursor, focusable};
 use super::moves_panel::toggle_moves;
-use super::winnable::{ASKED, WorkTarget};
+use super::winnable::{ASKED, BEST_MOVE_ASKED, WorkTarget};
 use super::{BoardScreen, status, toggle_guide};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::glyphs::Glyphs;
@@ -113,7 +113,7 @@ impl BoardScreen {
         let on_status = self.buttons.event.is_some_and(|rect| rect.contains(point))
             && matches!(
                 self.status.as_ref(),
-                Some(status::StatusNote::Message(key)) if *key == ASKED
+                Some(status::StatusNote::Message(key)) if *key == ASKED || *key == BEST_MOVE_ASKED
             );
         let target = if self.work_hits.here.is_some_and(|rect| rect.contains(point)) || on_status {
             Some(WorkTarget::Here)

@@ -4,7 +4,7 @@
 
 use std::time::Instant;
 
-use oxysol_core::{GameOptions, Variant};
+use oxysol_core::{GameOptions, Move, Variant};
 
 use crate::solver::{Answer, Proof};
 use crate::widgets::solver_work::SolverWorkWidget;
@@ -82,6 +82,8 @@ pub(super) struct Search {
     pub shown: Option<Instant>,
     /// The winnable seed the solver proved, which is dealt once the dialog had its time.
     pub found: Option<u64>,
+    /// The winning line returned with `found`, cached so move 0 needs no new search.
+    pub found_moves: Vec<Move>,
     first_id: u64,
     seeds: Vec<u64>,
     tried: u32,
@@ -103,6 +105,7 @@ impl Search {
             started,
             shown: None,
             found: None,
+            found_moves: Vec::new(),
             first_id: 0,
             seeds: Vec::new(),
             tried: 0,

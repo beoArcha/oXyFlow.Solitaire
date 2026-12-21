@@ -51,6 +51,7 @@ clear_history = "Geçmişi ve istatistikleri sil"
 line = "{label} {value}"
 hint_knowledge = "İpucu bilgisi"
 stock_memory = "Deste hafızası"
+best_move = "En iyi hamle"
 
 master = "Ses"
 music_enabled = "Müzik"
@@ -154,6 +155,7 @@ celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastg
 
 hint_knowledge = "İpucu tüm dağıtımı, görüneni ya da yalnızca kuralları bilir. Tam bilgi ve yalnızca kurallar deste hafızasını engeller."
 stock_memory = "Oyuncunun hatırladığı deste kartı sayısı, 1–24. Tam bilgi ve yalnızca kurallarla engellenir."
+best_move = "Çözücü, kapalı kartları kullanarak kazandıran bir hamle bulur. İpucu sayılır."
 
 [value]
 on = "Açık"

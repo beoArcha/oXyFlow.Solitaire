@@ -51,6 +51,7 @@ clear_history = "Șterge istoricul și statisticile"
 line = "{label} {value}"
 hint_knowledge = "Cunoștințele indiciului"
 stock_memory = "Memoria pachetului"
+best_move = "Mutare optimă"
 
 master = "Sunet"
 music_enabled = "Muzică"
@@ -154,6 +155,7 @@ celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, R
 
 hint_knowledge = "Indiciul poate ști toată împărțirea, vizibilul sau doar regulile. Completele și doar regulile blochează memoria."
 stock_memory = "Câte cărți din pachet reține jucătorul, de la 1 la 24. Blocat de cele complete și doar regulile."
+best_move = "Solverul găsește o mutare câștigătoare folosind cărțile întoarse. Se numără ca indiciu."
 
 [value]
 on = "Pornit"

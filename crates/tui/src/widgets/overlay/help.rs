@@ -121,11 +121,17 @@ fn terminal_zoom(group: HelpGroup) -> Option<Row> {
 /// Every topic for the board help (used by board-level help layout tests).
 #[cfg(test)]
 pub fn sections() -> Vec<Section> {
-    sections_for(Screen::Board, WasteKey::Automatic)
+    sections_for_opts(Screen::Board, WasteKey::Automatic, true)
 }
 
 /// Every topic visible on `scope` for the effective `waste_key` mode.
+#[cfg(test)]
 pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
+    sections_for_opts(scope, waste_key, true)
+}
+
+/// Every topic visible on `scope` for the effective `waste_key` mode and `best_move` switch.
+pub fn sections_for_opts(scope: Screen, waste_key: WasteKey, best_move: bool) -> Vec<Section> {
     let mut sections: Vec<Section> = HelpGroup::ALL
         .into_iter()
         .filter_map(|group| {
@@ -133,6 +139,9 @@ pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
                 .iter()
                 .filter(|binding| binding.group == group && binding.scope.matches(scope))
                 .filter_map(|binding| {
+                    if binding.action == Action::Board(BoardCommand::BestMove) && !best_move {
+                        return None;
+                    }
                     let label_key = if binding.action == Action::Board(BoardCommand::WasteQuickMove)
                     {
                         if !waste_key.plays() {
@@ -187,8 +196,13 @@ pub(super) struct Columns {
 }
 
 impl Columns {
-    pub(super) fn new_with(key_padding: usize, scope: Screen, waste_key: WasteKey) -> Self {
-        let mut sections = sections_for(scope, waste_key);
+    pub(super) fn new_with(
+        key_padding: usize,
+        scope: Screen,
+        waste_key: WasteKey,
+        best_move: bool,
+    ) -> Self {
+        let mut sections = sections_for_opts(scope, waste_key, best_move);
         let right = if scope == Screen::Board {
             let mut right = sections.split_off(LEFT_TOPICS.min(sections.len()));
             if let Some(win) = right.pop() {
@@ -277,7 +291,7 @@ fn sizing_width_for_scale(scale: &Scale) -> u16 {
     ]
     .into_iter()
     .map(|scope| {
-        let columns = Columns::new_with(help.key_padding, scope, WasteKey::Automatic);
+        let columns = Columns::new_with(help.key_padding, scope, WasteKey::Automatic, true);
         width_for_scale(&columns, help)
     })
     .max()
@@ -351,7 +365,12 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) 
     let scale = scale_in(area, ctx.settings.interface_size);
     let geometry = geometry_for(area, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t(super::HELP_TITLE_KEY), ctx);
-    let columns = Columns::new_with(scale.help.key_padding, state.scope, state.waste_key);
+    let columns = Columns::new_with(
+        scale.help.key_padding,
+        state.scope,
+        state.waste_key,
+        state.best_move,
+    );
     let (top_tab_row, text, rule, footer) = parts(geometry.body);
     draw_top_tabs(frame, top_tab_row, HelpTab::Keys, true, ctx);
     let body = Rect {

@@ -161,7 +161,20 @@ fn a_redraw_never_asks_the_solver_for_a_hint() {
         let _ = h.lines();
         assert!(!hint_offered(&h));
     }
+    let answer = crate::solver::solve_query(
+        &crate::solver::Query {
+            id: 0,
+            variant: ALASKA,
+            seed: 11,
+            options: oxysol_core::GameOptions::DEFAULT,
+            played: moves.to_vec(),
+        },
+        &|| false,
+    );
+    h.solver.borrow_mut().position_proof = Some(answer.proof);
+    h.solver.borrow_mut().position_moves = Some(answer.moves);
     h.type_char('h');
-    assert_eq!(status(&h), None);
+    h.send(crate::input::Input::Tick);
+    assert_eq!(status(&h), Some("board.status.best_move_hidden"));
     assert!(!board(&h).marks().hints.is_empty());
 }

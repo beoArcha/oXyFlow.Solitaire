@@ -4,6 +4,8 @@ use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 
+use oxysol_core::Move;
+
 use crate::solver::{Answer, Lane, Proof, Query, Solver};
 
 /// What the stub solver is told to do and what it was asked.
@@ -16,6 +18,8 @@ pub struct StubState {
     pub accept_nth: Option<usize>,
     /// Verdicts by seed, which win over `accept_nth`.
     pub verdicts: HashMap<u64, Proof>,
+    /// Winning lines returned by seed for deal queries.
+    pub deal_moves: HashMap<u64, Vec<Move>>,
     /// Without it, every poll answers all pending queries; with it, only the released ones.
     pub held: bool,
     released: usize,
@@ -24,6 +28,8 @@ pub struct StubState {
     pub cancelled: Vec<Lane>,
     /// The verdict for every query of a position in play; without it they are unknown.
     pub position_proof: Option<Proof>,
+    /// Winning line returned for position queries when `position_proof` is winnable.
+    pub position_moves: Option<Vec<Move>>,
     late: Vec<Answer>,
 }
 
@@ -91,9 +97,26 @@ impl Solver for StubSolver {
             state.pending.len()
         };
         let queries: Vec<Query> = state.pending.drain(..count).collect();
-        let answered = queries.into_iter().map(|query| Answer {
-            proof: state.verdict(&query),
-            ..Answer::unknown(query.id)
+        let answered = queries.into_iter().map(|query| {
+            let proof = state.verdict(&query);
+            let moves = if proof == Proof::Winnable {
+                if query.lane() == Lane::Position {
+                    state.position_moves.clone().unwrap_or_default()
+                } else {
+                    state
+                        .deal_moves
+                        .get(&query.seed)
+                        .cloned()
+                        .unwrap_or_default()
+                }
+            } else {
+                Vec::new()
+            };
+            Answer {
+                proof,
+                moves,
+                ..Answer::unknown(query.id)
+            }
         });
         late.into_iter().chain(answered).collect()
     }

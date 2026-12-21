@@ -51,6 +51,7 @@ clear_history = "Verlauf und Statistik löschen"
 line = "{label} {value}"
 hint_knowledge = "Hinweiswissen"
 stock_memory = "Talon-Gedächtnis"
+best_move = "Bester Zug"
 
 master = "Ton"
 music_enabled = "Musik"
@@ -154,6 +155,7 @@ celebration = "Wählt die Feier auf dem Gewinnbildschirm: Zufällig, Trommelwirb
 
 hint_knowledge = "Was ein Hinweis wissen darf: alles, das Sichtbare oder nur die Regeln. Voll und nur Regeln sperren das Gedächtnis."
 stock_memory = "Wie viele Talon-Karten der Spieler merkt, 1 bis 24. Gesperrt bei vollem Wissen und nur Regeln."
+best_move = "Der Löser findet mit verdeckten Karten einen Gewinnzug. Zählt als Hinweis."
 
 [value]
 on = "Ein"

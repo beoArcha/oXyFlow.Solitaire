@@ -51,6 +51,7 @@ clear_history = "Rensa historik och statistik"
 line = "{label} {value}"
 hint_knowledge = "Tipsens kunskap"
 stock_memory = "Talongminne"
+best_move = "Bästa drag"
 
 master = "Ljud"
 music_enabled = "Musik"
@@ -154,6 +155,7 @@ celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt,
 
 hint_knowledge = "Vad tipset får veta: hela given, det synliga eller bara reglerna. Full kunskap och bara regler blockerar talongminnet."
 stock_memory = "Hur många talongkort spelaren minns, 1 till 24. Blockerat av full kunskap och bara regler."
+best_move = "Lösaren hittar ett vinnande drag med nedåtvända kort. Räknas som ett tips."
 
 [value]
 on = "På"

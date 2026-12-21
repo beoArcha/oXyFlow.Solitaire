@@ -92,6 +92,11 @@ impl HelpWindow {
         self.sync_waste_key();
     }
 
+    /// Updates whether the Best move binding is shown in the Keys tab.
+    pub fn set_best_move(&mut self, best_move: bool) {
+        self.keys.best_move = best_move;
+    }
+
     pub(super) fn sync_waste_key(&mut self) {
         self.keys.waste_key = self.waste_key;
         self.rules.waste_key = self.waste_key;

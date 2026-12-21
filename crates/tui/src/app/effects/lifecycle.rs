@@ -60,6 +60,8 @@ impl App {
             });
         }
         self.game_restarted = false;
+        self.drop_best_line();
+        self.clear_deal_moves();
         self.drop_winnable();
         self.solver.cancel(Lane::Deals);
         self.check = None;
@@ -126,6 +128,8 @@ impl App {
                 let (variant, seed, options) =
                     (session.variant(), session.seed(), session.options());
                 let solvable = solver_covers(variant, options);
+                self.drop_best_line();
+                self.clear_deal_moves();
                 self.drop_winnable();
                 self.screens.board.begin(session, start, self.now);
                 let counters = self.stored_counters(id);

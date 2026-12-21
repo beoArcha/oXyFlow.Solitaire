@@ -114,7 +114,7 @@ fn full_knowledge_blocks_stock_memory_in_settings_and_focus_skips_it() {
     h.press(KeyCode::Down);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::WinnableOnly)
+        Some(Field::Aid(Aid::BestMove))
     );
     h.press(KeyCode::Up);
     assert_eq!(
@@ -160,7 +160,7 @@ fn rules_knowledge_blocks_stock_memory_in_settings_and_focus_skips_it() {
     h.press(KeyCode::Down);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::WinnableOnly)
+        Some(Field::Aid(Aid::BestMove))
     );
     h.press(KeyCode::Up);
     assert_eq!(
@@ -211,7 +211,7 @@ fn quick_options_change_hint_knowledge_and_stock_memory_and_block_the_memory() {
         h.press(KeyCode::Down);
     }
     h.press(KeyCode::Down);
-    assert_eq!(quick_focus(&h), Some(AID_START + Aid::ALL.len()));
+    assert_eq!(quick_focus(&h), Some(quick_index(Aid::BestMove)));
     h.press(KeyCode::Up);
     assert_eq!(quick_focus(&h), Some(hint_index));
 
@@ -256,7 +256,7 @@ fn quick_options_step_through_three_hint_modes_and_rules_blocks_the_memory() {
     assert!(matches!(h.app.modal(), Some(Modal::Quick(_))));
     let hint_index = quick_index(Aid::HintKnowledge);
     let memory_index = quick_index(Aid::StockMemory);
-    let first_button = AID_START + Aid::ALL.len();
+    let _first_button = AID_START + Aid::ALL.len();
     while quick_focus(&h) != Some(hint_index) {
         h.press(KeyCode::Down);
     }
@@ -286,7 +286,7 @@ fn quick_options_step_through_three_hint_modes_and_rules_blocks_the_memory() {
     );
 
     h.press(KeyCode::Down);
-    assert_eq!(quick_focus(&h), Some(first_button));
+    assert_eq!(quick_focus(&h), Some(quick_index(Aid::BestMove)));
     h.press(KeyCode::Up);
     assert_eq!(quick_focus(&h), Some(hint_index));
     h.press(KeyCode::Right);

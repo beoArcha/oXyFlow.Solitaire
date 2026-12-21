@@ -130,6 +130,7 @@ pub(crate) const fn board_entry(action: BoardInput) -> Option<&'static BoardEntr
             BoardCommand::QuickMove => Some(2),
             BoardCommand::WasteQuickMove => Some(3),
             BoardCommand::Hint => Some(5),
+            BoardCommand::BestMove => Some(23),
             BoardCommand::Winnable => Some(6),
             BoardCommand::Undo => Some(7),
             BoardCommand::Redo => Some(8),

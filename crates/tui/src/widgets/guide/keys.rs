@@ -43,6 +43,11 @@ const BOTH_QUICK: &[BoardInput] = &[
     BoardInput::Command(BoardCommand::QuickMove),
     BoardInput::Command(BoardCommand::WasteQuickMove),
 ];
+const HINT_ONLY: &[BoardInput] = &[BoardInput::Command(BoardCommand::Hint)];
+const HINT_AND_BEST: &[BoardInput] = &[
+    BoardInput::Command(BoardCommand::Hint),
+    BoardInput::Command(BoardCommand::BestMove),
+];
 
 fn push_quick_rows(rows: &mut Vec<Entry>, waste_moves: bool, waste_key: WasteKey) {
     let display = waste_key.display();
@@ -68,6 +73,7 @@ fn entries(
     undo_allowed: bool,
     quick_move: bool,
     waste_key: WasteKey,
+    best_move: bool,
 ) -> Vec<Entry> {
     let spec = variant.spec();
     let mut ordered: Vec<&BoardEntry> = BOARD_ENTRIES
@@ -117,6 +123,17 @@ fn entries(
             LabelRule::Fixed {
                 guide: Some(label), ..
             } => {
+                if item.action == BoardInput::Command(BoardCommand::Hint) {
+                    if best_move {
+                        rows.push(entry(HINT_AND_BEST, "board.guide.hint_best"));
+                    } else {
+                        rows.push(entry(HINT_ONLY, label));
+                    }
+                    continue;
+                }
+                if item.action == BoardInput::Command(BoardCommand::BestMove) {
+                    continue;
+                }
                 rows.push(entry(guide.actions, label));
             }
             LabelRule::Fixed { guide: None, .. } => {}
@@ -214,6 +231,7 @@ pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
         guide.undo_allowed,
         ctx.settings.quick_move,
         waste_key,
+        ctx.settings.best_move,
     );
     let key_width = rows
         .iter()
@@ -244,7 +262,7 @@ mod tests {
     fn guide_entries_follow_variant_spec_for_runs_stock_and_waste() {
         for variant in Variant::ALL {
             let spec = variant.spec();
-            let rows = entries(variant, true, true, WasteKey::Automatic);
+            let rows = entries(variant, true, true, WasteKey::Automatic, true);
             let has_label = |label: &str| rows.iter().any(|row| row.label == label);
             let has_action =
                 |action: BoardInput| rows.iter().any(|row| row.actions.contains(&action));

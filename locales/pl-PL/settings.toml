@@ -51,6 +51,7 @@ clear_history = "Wyczyść historię i statystyki"
 line = "{label} {value}"
 hint_knowledge = "Wiedza podpowiedzi"
 stock_memory = "Pamięć talii"
+best_move = "Najlepszy ruch"
 
 master = "Dźwięk"
 music_enabled = "Muzyka"
@@ -154,6 +155,7 @@ celebration = "Wybiera celebrację po wygranej: losowa, werbel lub fanfary."
 
 hint_knowledge = "Co podpowiedź może wiedzieć: całe rozdanie, widok gracza lub tylko zasady. Pełna wiedza i tylko zasady blokują pamięć."
 stock_memory = "Ile kart talii gracz pamięta, 1 do 24. Blokowane przy pełnej wiedzy i tylko zasadach."
+best_move = "Solver szuka zwycięskiego ruchu z użyciem zakrytych kart. Liczy się jako podpowiedź."
 
 [value]
 on = "Tak"

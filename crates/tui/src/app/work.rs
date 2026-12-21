@@ -87,6 +87,7 @@ impl App {
                 .winnable
                 .as_ref()
                 .is_some_and(|asked| asked.is_checking())
+            || self.best_move_wanted
             || self.check.is_some();
         if !active {
             return false;

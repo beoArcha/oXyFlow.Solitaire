@@ -1232,6 +1232,21 @@ pub struct NullClipboard;                                // every copy fails wit
   go (`priority::WINNABLE`), the possible moves panel has one entry more (`moves_rows` grew by one row at every interface
   size), the guide panel one key row more (`w`), and a guide panel too short for its sections drops, in this order, the `n` row,
   the mouse section, the legend and the goal, never a key.
+- **Best move / super hint (P8-32, T-70):** `BoardCommand::BestMove`, key `b` (help group Moves), in the guide, in the
+  `Do:` row, in the help and as a button of the quick options (`QuickButton::BestMove`, closing the dialog when pressed so the
+  highlighted card shows on the board). It shares one path to the solver (`app/best_move.rs`, `App::ask_best_move`) with
+  full-knowledge hints (`HintMode::Full` on `h` dispatches `Effect::FullHint` instead of running `Session::full_solver_move`
+  on a second path). It uses the same `Lane::Position` query (and `Lane::Deals` at deal start) as O-115, reuses cached
+  `Answer.moves` and verdicts without starting a new search, and shows the animation and stop (`t` or click) of P8-31.
+  Answers: a proven winning move (marked and counted like a hint for O-121 / "Win without help", noting that it looks at hidden
+  cards), **No win is possible from here** (only after a complete search, opening the no-win dialog), or **Not found** (when
+  the budget ran out, offering the normal `rule_hint` without another search). The winning line (`BestLine`) is kept while the
+  player follows it forward so each next move comes at once without a new search; another move, an undo, a restart or a new
+  game drops it. A variant or rule option without a solver refuses with `board.status.best_move_unavailable` while the normal
+  hint keeps working. `Settings::best_move` (default `true`; an older settings file loads as `true`) sits in Gameplay and in
+  Quick options (`Aid::BestMove`): when off, `b` is refused with `board.status.best_move_off` (naming the setting), the action
+  is removed from the guide, the help Keys tab, the `Do:` row and the quick options buttons, and no
+  search starts.
 - **Assist counters (P4-06):** `AssistCounters` (`storage/counters.rs`) counts per game the moves made by hand (`manual`), by
   the quick move keys (`a`, `e`) or a double click (`quick`), by the auto-finish (`finish`, counted apart), the quick moves that found no
   target (`failed`) and the longest run of quick moves (`longest_streak`; a manual move ends the run, the finish and a failed

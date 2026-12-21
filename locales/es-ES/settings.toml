@@ -51,6 +51,7 @@ clear_history = "Borrar historial y estadísticas"
 line = "{label} {value}"
 hint_knowledge = "Conocimiento de pistas"
 stock_memory = "Memoria del mazo"
+best_move = "Mejor jugada"
 
 master = "Sonido"
 music_enabled = "Música"
@@ -154,6 +155,7 @@ celebration = "Elige la celebración al ganar: Aleatoria, Redobles o Fanfarrias.
 
 hint_knowledge = "Pista en juego: sabe toda la partida, lo visible o solo las reglas. Completo y solo reglas bloquean la memoria."
 stock_memory = "Cuántas cartas del mazo recuerda el jugador, de 1 a 24. Bloqueado por completo y solo reglas."
+best_move = "El solucionador busca una jugada ganadora con cartas boca abajo. Cuenta como pista."
 
 [value]
 on = "Sí"

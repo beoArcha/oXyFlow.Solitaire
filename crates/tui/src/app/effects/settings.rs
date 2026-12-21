@@ -49,6 +49,7 @@ impl App {
         let waste_key = self.settings.effective_waste_key();
         if let Some(Modal::Help(help)) = &mut self.modal {
             help.set_waste_key(waste_key);
+            help.set_best_move(self.settings.best_move);
         }
         if full_screen_changed {
             self.full_screen_setting_changed();

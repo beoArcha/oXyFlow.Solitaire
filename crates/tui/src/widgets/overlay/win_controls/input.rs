@@ -60,6 +60,7 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
         | BoardCommand::Undo
         | BoardCommand::Redo
         | BoardCommand::Hint
+        | BoardCommand::BestMove
         | BoardCommand::Winnable
         | BoardCommand::Finish
         | BoardCommand::Guide

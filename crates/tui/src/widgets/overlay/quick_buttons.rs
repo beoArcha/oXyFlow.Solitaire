@@ -25,18 +25,37 @@ use crate::theme::Token;
 /// The ring index of the first button, right after the aid rows.
 pub(super) const BUTTON_START: usize = AID_START + Aid::ALL.len();
 
-/// One of the four buttons of the dialog, in the order they are drawn.
+/// One of the action buttons of the dialog, in the order they are drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum QuickButton {
     NewGame,
     Restart,
     Winnable,
+    BestMove,
     Close,
 }
 
 impl QuickButton {
     /// Every button, in the order they are drawn.
-    pub(super) const ALL: [Self; 4] = [Self::NewGame, Self::Restart, Self::Winnable, Self::Close];
+    pub(super) const ALL: [Self; 5] = [
+        Self::NewGame,
+        Self::Restart,
+        Self::Winnable,
+        Self::BestMove,
+        Self::Close,
+    ];
+
+    const WITHOUT_BEST_MOVE: [Self; 4] =
+        [Self::NewGame, Self::Restart, Self::Winnable, Self::Close];
+
+    /// The buttons shown for the current `best_move` switch.
+    pub(super) const fn visible(best_move: bool) -> &'static [Self] {
+        if best_move {
+            &Self::ALL
+        } else {
+            &Self::WITHOUT_BEST_MOVE
+        }
+    }
 
     /// The index of this button in the focus ring of the dialog.
     pub(super) const fn index(self) -> usize {
@@ -45,7 +64,8 @@ impl QuickButton {
                 Self::NewGame => 0,
                 Self::Restart => 1,
                 Self::Winnable => 2,
-                Self::Close => 3,
+                Self::BestMove => 3,
+                Self::Close => 4,
             }
     }
 
@@ -60,6 +80,7 @@ impl QuickButton {
             BoardCommand::NewGame => Some(Self::NewGame),
             BoardCommand::Restart => Some(Self::Restart),
             BoardCommand::Winnable => Some(Self::Winnable),
+            BoardCommand::BestMove => Some(Self::BestMove),
             BoardCommand::Stock
             | BoardCommand::QuickMove
             | BoardCommand::WasteQuickMove
@@ -87,14 +108,21 @@ impl QuickButton {
             Self::NewGame => Some(BoardCommand::NewGame),
             Self::Restart => Some(BoardCommand::Restart),
             Self::Winnable => Some(BoardCommand::Winnable),
+            Self::BestMove => Some(BoardCommand::BestMove),
             Self::Close => None,
         }
     }
 
-    /// The effect of the board command behind `action`, when that command has a button here.
-    pub(super) fn effect_for(action: Option<Action>) -> Option<Effect> {
+    /// The effect of the board command behind `action`, when that button is visible.
+    pub(super) fn effect_for(action: Option<Action>, best_move: bool) -> Option<Effect> {
         match action {
-            Some(Action::Board(command)) => Self::from_command(command).map(Self::effect),
+            Some(Action::Board(command)) => {
+                let button = Self::from_command(command)?;
+                if button == Self::BestMove && !best_move {
+                    return None;
+                }
+                Some(button.effect())
+            }
             Some(
                 Action::Nav(_)
                 | Action::Dock(_)
@@ -108,8 +136,9 @@ impl QuickButton {
     }
 
     /// The button under `cell` in `geometry`, when the cell lies on one.
-    pub(super) fn at_point(geometry: &Geometry, cell: (u16, u16)) -> Option<Self> {
-        dialog::button_at(geometry, cell).and_then(|offset| Self::ALL.get(offset).copied())
+    pub(super) fn at_point(geometry: &Geometry, cell: (u16, u16), best_move: bool) -> Option<Self> {
+        dialog::button_at(geometry, cell)
+            .and_then(|offset| Self::visible(best_move).get(offset).copied())
     }
 
     /// What pressing this button does, the same as pressing its key on the board.
@@ -125,6 +154,7 @@ impl QuickButton {
             Self::NewGame => "board.moves.label.new_game",
             Self::Restart => "board.moves.label.restart",
             Self::Winnable => "board.moves.label.winnable",
+            Self::BestMove => "board.moves.label.best_move",
             Self::Close => "help.rules.close",
         }
     }
@@ -146,16 +176,16 @@ impl QuickButton {
         let key = self.key_text();
         match self {
             Self::Close => tf(self.word_key(), &[("key", &key)]),
-            Self::NewGame | Self::Restart | Self::Winnable => tf(
+            Self::NewGame | Self::Restart | Self::Winnable | Self::BestMove => tf(
                 "board.options.button",
                 &[("label", &t(self.word_key())), ("key", &key)],
             ),
         }
     }
 
-    /// The four buttons as drawn, the focused one marked.
-    pub(super) fn buttons(focus: usize) -> Vec<Button> {
-        Self::ALL
+    /// The visible buttons as drawn, the focused one marked.
+    pub(super) fn buttons(focus: usize, best_move: bool) -> Vec<Button> {
+        Self::visible(best_move)
             .iter()
             .map(|button| Button {
                 label: button.label(),
@@ -164,48 +194,117 @@ impl QuickButton {
             .collect()
     }
 
-    /// The ring index of the neighbouring button in `forward` direction, stopping at the ends.
-    pub(super) fn sideways(self, forward: bool) -> usize {
-        let last = Self::ALL.len() - 1;
-        let offset = self.index() - BUTTON_START;
+    /// The ring index of the neighbouring visible button in `forward` direction, stopping at the
+    /// ends.
+    pub(super) fn sideways(self, forward: bool, best_move: bool) -> usize {
+        let visible = Self::visible(best_move);
+        let Some(offset) = visible.iter().position(|button| *button == self) else {
+            return self.index();
+        };
+        let last = visible.len() - 1;
         let next = if forward {
             offset.saturating_add(1).min(last)
         } else {
             offset.saturating_sub(1)
         };
-        BUTTON_START + next
+        visible.get(next).copied().unwrap_or(self).index()
     }
 }
 
-/// The width of the dialog box at `scale`: the configured width, widened to what the button row
-/// needs, so no button is cut off in any language.
-pub(super) fn box_width(scale: &Scale) -> u16 {
-    let dialog = scale.dialog;
-    let count = u16::try_from(QuickButton::ALL.len()).unwrap_or(u16::MAX);
-    let labels: u16 = QuickButton::ALL
+/// Buttons kept on the top row when the button bar wraps onto two rows on narrow terminals.
+const TOP_ROW_BUTTONS: usize = 3;
+/// Rows reserved for the border (top and bottom).
+const FRAME_BORDER_ROWS: u16 = 2;
+/// Rows reserved for a single button row and its gap above.
+const SINGLE_BUTTON_ROWS: u16 = 2;
+/// Rows reserved for two button rows and their gap above.
+const DOUBLE_BUTTON_ROWS: u16 = 3;
+
+fn row_rects(
+    inner: Rect,
+    y: u16,
+    buttons: &[Button],
+    scale: crate::layout::DialogScale,
+) -> Vec<Rect> {
+    let row_width = dialog::buttons_width(buttons, scale);
+    let spare = inner.width.saturating_sub(row_width);
+    let mut x = inner.x.saturating_add(spare / 2);
+    buttons
         .iter()
-        .map(|button| dialog::columns_of(&button.label()))
-        .sum();
-    let row = labels
-        .saturating_add(count.saturating_mul(dialog.marker_columns))
-        .saturating_add(dialog.button_gap.saturating_mul(count.saturating_sub(1)));
-    scale
-        .quick_options
-        .box_width
-        .max(row.saturating_add(dialog::BORDER_COLUMNS))
+        .map(|button| {
+            let width = dialog::columns_of(&button.label).saturating_add(scale.marker_columns);
+            let rect = Rect::new(x, y, width, 1).intersection(inner);
+            x = x.saturating_add(width).saturating_add(scale.button_gap);
+            rect
+        })
+        .collect()
 }
 
-/// The box of the dialog, centered in `area` at `size`.
+/// The width of the dialog box at `scale` for `buttons`, wrapping to two rows when one row does
+/// not fit `max_width`.
+pub(super) fn box_width_for(scale: &Scale, buttons: &[Button], max_width: u16) -> (u16, bool) {
+    let single =
+        dialog::buttons_width(buttons, scale.dialog).saturating_add(dialog::BORDER_COLUMNS);
+    if single <= max_width || buttons.len() <= TOP_ROW_BUTTONS {
+        return (scale.quick_options.box_width.max(single), false);
+    }
+    let (top, bottom) = buttons.split_at(TOP_ROW_BUTTONS);
+    let top_w = dialog::buttons_width(top, scale.dialog).saturating_add(dialog::BORDER_COLUMNS);
+    let bottom_w =
+        dialog::buttons_width(bottom, scale.dialog).saturating_add(dialog::BORDER_COLUMNS);
+    (scale.quick_options.box_width.max(top_w).max(bottom_w), true)
+}
+
+/// The box of the dialog, centered in `area` at `size`. Wraps the button bar cleanly onto two
+/// rows when the single row would exceed `area.width` (e.g. long translations at 100 columns).
 pub(super) fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize) -> Geometry {
-    let resolved = size.fit(|scale| box_width(scale) <= area.width);
-    let width = box_width(resolved.scale()).min(area.width);
-    dialog::boxed_for(
+    let best_move = state.aids.best_move;
+    let buttons = QuickButton::buttons(state.focus, best_move);
+    let resolved = size.fit(|scale| {
+        let (width, _) = box_width_for(scale, &buttons, area.width);
+        width <= area.width
+    });
+    let scale = resolved.scale();
+    let (wanted, wrapped) = box_width_for(scale, &buttons, area.width);
+    if !wrapped {
+        return dialog::boxed_for(area, wanted.min(area.width), BODY_ROWS, &buttons, resolved);
+    }
+    let button_rows = DOUBLE_BUTTON_ROWS;
+    let frame = dialog::centered(
         area,
-        width,
-        BODY_ROWS,
-        &QuickButton::buttons(state.focus),
-        resolved,
-    )
+        wanted.min(area.width),
+        BODY_ROWS + FRAME_BORDER_ROWS + button_rows,
+    );
+    let inner = Rect::new(
+        frame.x + 1,
+        frame.y + 1,
+        frame.width.saturating_sub(dialog::BORDER_COLUMNS),
+        frame.height.saturating_sub(FRAME_BORDER_ROWS),
+    );
+    let body = Rect::new(
+        inner.x,
+        inner.y,
+        inner.width,
+        inner.height.saturating_sub(button_rows),
+    );
+    let (top, bottom) = buttons.split_at(TOP_ROW_BUTTONS);
+    let mut rects = row_rects(
+        inner,
+        inner.bottom().saturating_sub(SINGLE_BUTTON_ROWS),
+        top,
+        scale.dialog,
+    );
+    rects.extend(row_rects(
+        inner,
+        inner.bottom().saturating_sub(1),
+        bottom,
+        scale.dialog,
+    ));
+    Geometry {
+        frame,
+        body,
+        buttons: rects,
+    }
 }
 
 fn answers_text(board: &BoardScreen, glyphs: &Glyphs, now: Instant) -> String {

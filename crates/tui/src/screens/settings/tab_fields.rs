@@ -78,6 +78,7 @@ pub(super) static GAMEPLAY_FIELDS: LazyLock<Vec<Field>> = LazyLock::new(|| {
         Field::Aid(Aid::NoMovesDialog),
         Field::Aid(Aid::HintKnowledge),
         Field::Aid(Aid::StockMemory),
+        Field::Aid(Aid::BestMove),
         Field::WinnableOnly,
         Field::ExportView,
         Field::ExportFormat,

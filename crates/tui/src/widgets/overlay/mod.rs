@@ -75,6 +75,8 @@ pub use self::command_line::CommandLine;
 use self::dialog::Geometry;
 pub use self::graphics_check::GraphicsCheck;
 pub use self::guide_window::GuideWindow;
+#[cfg(test)]
+pub(crate) use self::help::sections_for_opts;
 pub use self::help_keys::HelpKeys;
 pub use self::how_to_play::{HowToPlay, RulesContext};
 pub use self::moves_window::MovesWindow;
