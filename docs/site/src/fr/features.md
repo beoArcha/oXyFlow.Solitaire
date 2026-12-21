@@ -22,11 +22,13 @@ jeu sont dans la fenêtre d’aide (`i`, « Comment jouer »), et plus en détai
 
 ### Options de règles
 
-Sept lignes dans les Paramètres, onglet Jouabilité, changent les règles de la partie suivante : Klondike : passages du talon
+Dix lignes dans les Paramètres, onglet Jouabilité, changent les règles de la partie suivante : Klondike : passages du talon
 (Illimité, 3 ou 1) et Klondike : colonne vide (Roi seulement ou Toute carte), la règle de donne de Spider (Colonnes
 remplies d’abord, ou Même avec une colonne vide), les cellules libres de FreeCell (1 à 4, pour FreeCell et Baker's
-Game), Golf : Roi et As, Golf : sur un Roi et TriPeaks : Roi et As. Une règle modifiée est affichée sur le plateau. Les
-donnes gagnables, les parties sélectionnées et la vérification de la gagnabilité exigent les règles par défaut.
+Game), Golf : Roi et As, Golf : sur un Roi, TriPeaks : Roi et As, Canfield : pioche, Canfield : déplacement et
+La Belle Lucie : merci. Une règle modifiée est affichée sur le plateau. La recherche de donnes gagnables et la
+vérification de la gagnabilité fonctionnent avec chaque option de règle ; les parties sélectionnées sont notées pour
+les règles par défaut.
 
 ## Donnes : graines, donnes gagnables et difficulté
 
@@ -35,7 +37,7 @@ Chaque donne a une **graine**. Copiez-la avec `c` pour rejouer la donne ou la pa
 - **Donnes gagnables uniquement.** Une nouvelle partie peut attendre une donne que le solveur intégré a prouvée
   gagnable. Le solveur connaît chaque carte : « gagnable » signifie donc que la donne peut être gagnée, pas qu’elle est
   facile. Activez ou désactivez ce choix avec `w` dans le menu des jeux ou dans les paramètres, onglet Jouabilité. Le
-  menu des jeux marque chaque jeu qui n’a pas cette recherche, y compris un jeu dont vous avez changé les règles.
+  menu des jeux marque chaque jeu qui n’a pas cette recherche.
 - **Est-elle gagnable ?** Pendant une partie, `w` pose au solveur deux questions à la fois et affiche les deux réponses
   sur le plateau : si cette donne peut être gagnée (`La donne:`) et si elle peut encore être gagnée d’où vous êtes
   (`D'ici:`). Chaque réponse est gagnable, non gagnable ou inconnue, avec un signe en plus d’une couleur.
@@ -59,8 +61,9 @@ sauf la famille Scorpion.
   maintenant, et la raison lorsqu’elles ne fonctionnent pas (si la hauteur le permet, ou dans sa fenêtre). L’action de
   la pioche s’appelle ici **Tirer pioche**, comme dans le guide, et la ligne `Possible:` sous le plateau dit
   **piocher**.
-- **Indices** (`h`) : le jeu marque un coup sur le plateau et le nomme. Les indices n’utilisent que ce que vous voyez :
-  ils ne regardent jamais les cartes face cachée ni dans la pioche.
+- **Indices** (`h`) : le jeu marque un coup sur le plateau et le nomme. Par défaut les indices n’utilisent que ce que le
+  joueur peut voir ; **Connaissance des indices** peut permettre la pleine connaissance. **Meilleur coup (caché)** (`b`)
+  est le coup gagnant que trouve le solveur : il regarde les cartes cachées et compte comme un indice.
 - **Coups rapides** : `a` envoie les cartes sous le curseur vers leur meilleure cible, `e` fait de même pour la carte
   du dessus de la défausse, depuis n’importe où sur le plateau, et un double-clic agit comme `a`. Les coups rapides
   peuvent être désactivés dans les Paramètres ou dans les options rapides (`o`) si vous préférez placer chaque carte
@@ -104,7 +107,7 @@ Les paramètres comportent cinq onglets :
   victoire. Le timbre change le son de chaque effet et de chaque morceau ; les genres choisissent quels morceaux jouent.
   Le bouton au bout d’une ligne joue un extrait, et un second clic l’arrête ; `p` fait de même pour la ligne choisie.
 - **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coup rapide,
-  touche défausse, boîte sans coups, connaissance des indices, mémoire de la pioche, donnes gagnables uniquement, la vue et le format de la partie exportée, les sept
+  touche défausse, boîte sans coups, connaissance des indices, mémoire de la pioche, donnes gagnables uniquement, la vue et le format de la partie exportée, les dix
   [options de règles](#options-de-règles) et l’effacement de l’historique et des statistiques.
 
 Un aperçu à côté de la liste montre une modification avant que vous la gardiez dans Populaires, Cartes et Écran. La liste reste

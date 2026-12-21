@@ -22,11 +22,13 @@ eintippst. Die Regeln jedes Spiels stehen im Hilfefenster (`i`, „Spielanleitun
 
 ### Regeloptionen
 
-Sieben Zeilen im Reiter Spielablauf der Einstellungen ändern die Regeln des nächsten Spiels: Klondike:
+Zehn Zeilen im Reiter Spielablauf der Einstellungen ändern die Regeln des nächsten Spiels: Klondike:
 Stapeldurchgänge (Unbegrenzt, 3 oder 1) und Klondike: leere Spalte (Nur König oder Jede Karte), die Spider-Austeilregel
 (Erst Spalten füllen oder Auch mit leerer Spalte), FreeCell: freie Zellen (1 bis 4, für FreeCell und Baker's Game), Golf:
-König und Ass, Golf: auf einen König sowie TriPeaks: König und Ass. Eine geänderte Regel wird auf dem Spielfeld
-angezeigt. Lösbare Austeilungen, die ausgewählten Austeilungen und die Lösbarkeitsprüfung brauchen die Standardregeln.
+König und Ass, Golf: auf einen König, TriPeaks: König und Ass, Canfield: Karten ziehen, Canfield: Spaltenzüge und
+La Belle Lucie: Merci. Eine geänderte Regel wird auf dem Spielfeld angezeigt. Die Suche nach lösbaren Austeilungen und
+die Lösbarkeitsprüfung funktionieren mit jeder Regeloption; die ausgewählten Austeilungen sind für die Standardregeln
+bewertet.
 
 ## Austeilungen: Seeds, lösbare Austeilungen und Schwierigkeit
 
@@ -35,7 +37,7 @@ Jede Austeilung hat einen **Seed**. Kopiere ihn mit `c`, um die Austeilung noch 
 - **Nur lösbare Austeilungen.** Ein neues Spiel kann auf eine Austeilung warten, die der eingebaute Löser als lösbar
   nachgewiesen hat. Der Löser kennt jede Karte, „lösbar“ heißt also: Die Austeilung lässt sich gewinnen, nicht: sie ist
   leicht. Mit `w` im Spielmenü oder in den Einstellungen im Reiter Spielablauf schaltest du das um. Das Spielmenü
-  markiert jedes Spiel ohne diese Suche, auch eines mit geänderten Regeln.
+  markiert jedes Spiel ohne diese Suche.
 - **Ist sie lösbar?** Während eines Spiels fragt `w` den Löser zwei Dinge auf einmal und zeigt beide Antworten auf dem
   Spielfeld: ob sich diese Austeilung gewinnen lässt (`Das Spiel:`) und ob sie von deiner Stelle aus noch zu gewinnen
   ist (`Von hier:`). Jede Antwort lautet lösbar, nicht lösbar oder unbekannt und trägt ein Zeichen und nicht nur eine
@@ -59,8 +61,9 @@ Skorpion-Familie.
 - **Züge-Leiste** (`v`): die Aktionen des Spiels mit ihren Tasten, markiert, wenn sie jetzt funktionieren, und mit dem
   Grund, wenn nicht (sofern die Höhe reicht, sonst in ihrem Fenster). Die Talon-Aktion heißt hier und im Leitfaden
   „Vom Talon ziehen“, in der Zeile `Möglich:` unter dem Spielfeld „Talon“.
-- **Hinweise** (`h`): Das Spiel markiert einen Zug auf dem Spielfeld und benennt ihn. Hinweise nutzen nur, was du sehen
-  kannst: Sie schauen nie in verdeckte Karten oder in den Talon.
+- **Hinweise** (`h`): Das Spiel markiert einen Zug auf dem Spielfeld und benennt ihn. Standardmäßig nutzen Hinweise
+  nur, was der Spieler sehen kann; **Hinweiswissen** kann volles Wissen erlauben. **Bester Zug (Verdeckte)** (`b`) ist
+  der Gewinnzug, den der Löser findet: Er sieht verdeckte Karten an und zählt als Hinweis.
 - **Schnelle Züge**: `a` schickt die Karten unter dem Cursor zu ihrem besten Ziel, `e` tut dasselbe für die oberste Karte
   des Ablagestapels, von überall auf dem Spielfeld, und ein Doppelklick wirkt wie `a`. Schnelle Züge lassen sich in den
   Einstellungen oder in den Schnelloptionen (`o`) abschalten, wenn du jede Karte selbst ablegen willst.
@@ -105,7 +108,7 @@ Die Einstellungen haben fünf Reiter:
   Ende einer Zeile spielt eine Hörprobe, ein zweiter Klick stoppt sie; `p` tut dasselbe für die gewählte Zeile.
 - **Spielablauf** enthält die Hilfen: die Leitfaden- und Züge-Leiste, Automatisches Beenden, den schnellen Zug, die
   Ablage-Taste, den Kein-Zug-Dialog, das Hinweiswissen, das Talon-Gedächtnis, nur gewinnbare Spiele, Ansicht und Format des exportierten
-  Spiels, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und Statistik.
+  Spiels, die zehn [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und Statistik.
 
 Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Die Liste
 bleibt an Ort und Stelle, während du einen Wert änderst. Ton und Spielablauf haben keine Vorschau und zentrieren ihre

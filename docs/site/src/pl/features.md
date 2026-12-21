@@ -22,11 +22,13 @@ ulubione na osobnej liście i znajduje grę, kiedy wpisujesz jej nazwę. Zasady 
 
 ### Opcje zasad
 
-Siedem wierszy w Ustawieniach, na zakładce Rozgrywka, zmienia zasady następnej gry: „Klondike: przejścia talii”
+Dziesięć wierszy w Ustawieniach, na zakładce Rozgrywka, zmienia zasady następnej gry: „Klondike: przejścia talii”
 (Bez limitu, 3 albo 1) i „Klondike: pusta kolumna” (Tylko Król albo Dowolna karta), „Spider: zasada rozdania”
 (Najpierw zapełnij kolumny albo Także przy pustej kolumnie), „FreeCell: wolne komórki” (1 do 4, dla FreeCell i
-Baker's Game), „Golf: Król i As”, „Golf: na Króla” oraz „TriPeaks: Król i As”. Zmieniona zasada jest pokazana na
-planszy. Rozdania do wygrania, wyselekcjonowane rozdania i sprawdzanie wygrywalności wymagają domyślnych zasad.
+Baker's Game), „Golf: Król i As”, „Golf: na Króla”, „TriPeaks: Król i As”, „Canfield: dobieranie z talii”, „Canfield:
+przenoszenie kolumn” oraz „La Belle Lucie: merci”. Zmieniona zasada jest pokazana na
+planszy. Wyszukiwanie rozdań do wygrania i sprawdzanie wygrywalności działają z każdą opcją zasad; wyselekcjonowane
+rozdania są oceniane dla domyślnych zasad.
 
 ## Rozdania: ziarna, rozdania do wygrania i poziomy trudności
 
@@ -35,7 +37,7 @@ Każde rozdanie ma **ziarno**. Skopiuj je klawiszem `c`, żeby powtórzyć rozda
 - **Tylko rozdania do wygrania.** Nowa gra może poczekać na rozdanie, które wbudowany solver udowodnił jako możliwe do
   wygrania. Solver zna każdą kartę, więc „do wygrania” znaczy, że rozdanie da się wygrać, a nie że jest łatwe.
   Przełączasz to klawiszem `w` w menu gry albo w Ustawieniach, na zakładce Rozgrywka. Menu gry oznacza gry,
-  dla których nie ma takiego wyszukiwania, także te ze zmienionymi zasadami.
+  dla których nie ma takiego wyszukiwania.
 - **Da się wygrać?** W trakcie gry `w` zadaje solverowi dwa pytania naraz i pokazuje obie odpowiedzi na planszy: czy to
   rozdanie da się wygrać (`Układ:`) i czy wciąż da się je wygrać stąd, gdzie jesteś (`Stąd:`). Każda odpowiedź
   brzmi: do wygrania, nie do wygrania albo nie wiadomo, i ma znak obok koloru.
@@ -58,8 +60,9 @@ Skorpiona.
 - **Panel możliwych ruchów** (`v`): działania gry z ich klawiszami, oznaczone, gdy działają teraz, oraz powód, gdy nie
   działają (jeśli starczy na to miejsca w pionie albo w jego oknie). Działanie talii nazywa się tutaj „Dobierz z
   talii”, tak samo jak w przewodniku, a w wierszu `Możesz:` pod planszą — „dobierz”.
-- **Podpowiedzi** (`h`): gra zaznacza ruch na planszy i go nazywa. Podpowiedzi korzystają tylko z tego, co widzisz:
-  nigdy nie zaglądają w karty zakryte ani w talię.
+- **Podpowiedzi** (`h`): gra zaznacza ruch na planszy i go nazywa. Domyślnie podpowiedzi korzystają tylko z tego, co
+  widzi gracz; **Wiedza podpowiedzi** może pozwolić na pełną wiedzę. **Najlepszy ruch (zakryte)** (`b`) to wygrywający
+  ruch, który znajduje solver: patrzy na zakryte karty i liczy się jako podpowiedź.
 - **Szybkie ruchy**: `a` wysyła karty pod kursorem na najlepsze miejsce, `e` robi to samo z wierzchnią kartą stosu
   odrzuconych z dowolnego miejsca na planszy, a dwuklik działa jak `a`. Szybkie ruchy można wyłączyć w ustawieniach
   albo w szybkich opcjach (`o`), jeśli wolisz sam układać każdą kartę.
@@ -100,7 +103,7 @@ Ustawienia mają pięć zakładek:
   zmienia to, jak brzmi każdy efekt i każdy utwór; gatunki wybierają, które utwory grają. Przycisk na końcu wiersza
   odtwarza próbkę dźwięku, a drugie kliknięcie ją zatrzymuje; `p` robi to samo z wybranym wierszem.
 - **Rozgrywka** zawiera pomoce: panele przewodnika i możliwych ruchów, automatyczne kończenie, szybki ruch, klawisz
-  odrzuconych, okno braku ruchów, wiedzę podpowiedzi, pamięć talii, tylko rozdania do wygrania, widok i format eksportowanej gry, siedem [opcji
+  odrzuconych, okno braku ruchów, wiedzę podpowiedzi, pamięć talii, tylko rozdania do wygrania, widok i format eksportowanej gry, dziesięć [opcji
   zasad](#opcje-zasad) oraz czyszczenie
   historii i statystyk.
 
