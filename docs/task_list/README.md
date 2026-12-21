@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 21 | 51 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 25 | 47 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 11 |
 
 ## Roles
@@ -639,7 +639,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36a | TODO |
 | P9-39 | A check for cycles between crates and modules | Small | — | DONE |
 | P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | TODO |
-| P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | TODO |
+| P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | DONE |
 | P9-42 | Clearing the history that fails says so | Small | P9-40 | TODO |
 | P9-43 | A damaged database: the game starts with an empty one and says where the old one went | Small | P9-40 | TODO |
 | P9-44 | The log keeps the last run: two files of 512 KiB | Small | — | TODO |
@@ -650,13 +650,13 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-49 | One word per concept in the seven new languages | Small | P8-67 | TODO |
 | P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | TODO |
 | P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | TODO |
-| P9-52 | Docked Help and the side panels: width, padding, footer and paging | Small | — | TODO |
+| P9-52 | Docked Help and the side panels: width, padding, footer and paging | Small | — | DONE |
 | P9-53 | The player sees when a size falls back | Small | — | TODO |
 | P9-54 | English texts: one claim, one word, one spelling | Small | — | TODO |
-| P9-55 | Player site and wiki match the game | Small | — | TODO |
+| P9-55 | Player site and wiki match the game | Small | — | DONE |
 | P9-56 | The win screen and the achievement notice | Small | — | TODO |
 | P9-57 | Dev bridge: seed, clock, sound and log | Small | — | TODO |
-| P9-58 | Command line: language, error text and short options | Small | — | TODO |
+| P9-58 | Command line: language, error text and short options | Small | — | DONE |
 | P9-59 | Command line: `--game`, `--lang` and the exit codes | Medium | P9-58 | TODO |
 | P9-60 | Dev bridge: drag, wheel and every button | Small | — | TODO |
 | P9-61 | Dev bridge: click a pile, a card or a button by its name | Medium | P9-60 | TODO |
