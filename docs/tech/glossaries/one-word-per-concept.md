@@ -1,10 +1,11 @@
 # One word per concept: the term table of P8-67
 
-**Abstract.** In eight translations one concept is sometimes written with two, three or four words: a deal is a
+**Abstract.** In thirteen translations one concept is sometimes written with two, three or four words: a deal is a
 "game", a "hand" and a "distribution" in the same language, a hint is called help, a goal and a target are one word.
 This table fixes one word per concept and language and lists every value that has to change. It replaces the term
-table of the R6 report, which is not in the repository. It was built on 2026-12-16 from `main` (a5dc3d92) by
-comparing each English value with its translations. The language glossaries in this folder and
+table of the R6 report, which is not in the repository. It was built on 2026-12-16 from `main` (a5dc3d92) for the
+eight languages of phase 8 and extended on 2026-12-21 from `main` (622fcb50) for the five languages of phase 9
+(`ja-JP` and `zh-CN` follow after P9-23 and P9-24). The language glossaries in this folder and
 `docs/tech/pl-glossary.md` follow it. A glossary entry that disagrees is corrected in the same task.
 
 ## Contents
@@ -34,23 +35,24 @@ comparing each English value with its translations. The language glossaries in t
 
 ## 2. The table: one word per concept and language
 
-| Concept | de-DE | es-ES | fr-FR | it-IT | nl-NL | pl-PL | pt-BR | uk-UA |
-|---|---|---|---|---|---|---|---|---|
-| deal (A), one arrangement | Spiel | partida | donne | partita | spel | rozdanie | partida | роздача |
-| deal (B), to deal / a deal of a row | austeilen / Austeilen | repartir / reparto | distribuer / distribution | distribuire / distribuzione | delen / delen | rozdać / rozdanie | distribuir / distribuição | роздати / роздача |
-| winnable | lösbar | ganable | gagnable | vincibile | winbaar | do wygrania | vencível | виграшна (-ий, -і) |
-| foundation | Fundament | base | fondation | fondazione | basis (pl. basissen) | stos końcowy | fundação | база |
-| stock (the pile) | Talon | mazo | pioche | mazzo | stapel | talia | monte | колода |
-| turn the stock (action) | ziehen ("Vom Talon ziehen") | pasar ("pasar mazo") | piocher | girare ("gira mazzo") | omdraaien ("stapel omdraaien") | dobierz ("dobierz z talii") | virar ("virar monte") | взяти з колоди |
-| goal | Spielziel | objetivo | objectif | scopo | speldoel | cel gry | objetivo | мета |
-| target | Ziel | destino | cible | meta | doel | cel | destino | ціль |
-| hint | Hinweis | pista | indice | suggerimento | hint | podpowiedź | dica | підказка |
-| help | Hilfe | ayuda | aide | aiuto | help | pomoc | ajuda | довідка |
-| Settings (the screen) | Einstellungen | Ajustes | Paramètres | Impostazioni | Instellingen | Ustawienia | Configurações | Налаштування |
-| restart | Neustart / neu starten | reinicio / reiniciar | reprise / recommencer | riavvio / riavvia | herstart / opnieuw | od nowa | reinício / reiniciar | спочатку (action); in a noun position, rephrase around "гра спочатку" |
+| Concept | de-DE | es-ES | fr-FR | it-IT | nl-NL | pl-PL | pt-BR | uk-UA | cs-CZ | sv-SE | tr-TR | id-ID | ro-RO |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| deal (A), one arrangement | Spiel | partida | donne | partita | spel | rozdanie | partida | роздача | rozdání | giv | el | pembagian | mână |
+| deal (B), to deal / a deal of a row | austeilen / Austeilen | repartir / reparto | distribuer / distribution | distribuire / distribuzione | delen / delen | rozdać / rozdanie | distribuir / distribuição | роздати / роздача | rozdat / rozdání | dela ut / utdelning | dağıt / dağıtım | membagikan / pembagian | împărți / împărțire |
+| winnable | lösbar | ganable | gagnable | vincibile | winbaar | do wygrania | vencível | виграшна (-ий, -і) | vyhratelný (-á, -é) | lösbar | kazanılabilir | bisa dimenangkan (short in answers: bisa menang) | câștigabil |
+| foundation | Fundament | base | fondation | fondazione | basis (pl. basissen) | stos końcowy | fundação | база | cílová hromádka | grundhög | temel | fondasi | fundație |
+| stock (the pile) | Talon | mazo | pioche | mazzo | stapel | talia | monte | колода | dobírací balíček (short: balíček) | talong | deste | stok | pachet |
+| turn the stock (action) | ziehen ("Vom Talon ziehen") | pasar ("pasar mazo") | piocher | girare ("gira mazzo") | omdraaien ("stapel omdraaien") | dobierz ("dobierz z talii") | virar ("virar monte") | взяти з колоди | otočit ("otočit balíček") | vända ("vänd talongen") | çevir ("desteyi çevir") | balik ("balik stok") | întoarce ("întoarce pachetul") |
+| goal | Spielziel | objetivo | objectif | scopo | speldoel | cel gry | objetivo | мета | cíl hry | spelets mål | amaç | tujuan | scop |
+| target | Ziel | destino | cible | meta | doel | cel | destino | ціль | cíl | mål | hedef | target | destinație |
+| hint | Hinweis | pista | indice | suggerimento | hint | podpowiedź | dica | підказка | rada | tips | ipucu | petunjuk | indiciu |
+| help | Hilfe | ayuda | aide | aiuto | help | pomoc | ajuda | довідка | nápověda | hjälp | yardım | bantuan | ajutor |
+| Settings (the screen) | Einstellungen | Ajustes | Paramètres | Impostazioni | Instellingen | Ustawienia | Configurações | Налаштування | Nastavení | Inställningar | Ayarlar | Pengaturan | Setări |
+| restart | Neustart / neu starten | reinicio / reiniciar | reprise / recommencer | riavvio / riavvia | herstart / opnieuw | od nowa | reinício / reiniciar | спочатку (action); in a noun position, rephrase around "гра спочатку" | restart / restartovat | omstart / starta om | yeniden başlatma / yeniden başlat | mulai ulang (short: Ulang) | repornire / repornește |
 
-The turn-the-stock verbs of es, it, pl and pt are the ones these languages already use in every value; they are listed
-so that a new value does not bring a second verb. French and Dutch use two verbs today and are corrected in section 3.
+The turn-the-stock verbs of es, it, pl, pt, cs, sv, tr, id and ro are the ones these languages already use in every
+value; they are listed so that a new value does not bring a second verb. French and Dutch use two verbs today and
+are corrected in section 3.
 
 ## 3. Values to change, per language
 
@@ -158,6 +160,74 @@ and named in the report.
   `board.confirm.restart_no_undo` did too; reword them with that phrase.
 - **statistics:** `stats.summary.played` "Ігри" (the same as the column Game) → "Зіграно".
 - J/Q/K stay (owner, QA-R6-45). **key names:** section 4.
+
+### cs-CZ
+
+- **deal (A) → rozdání:** `common.select.no_search`, `common.search.capped`, `running`, `title`,
+  `help.action.toggle_winnable`, `help.game_menu.winnable`, `menu.footer.winnable`, `settings.row.winnable_only`,
+  `settings.desc.klondike_empty_column`, `klondike_passes` (partie) and `settings.desc.winnable_only`
+  (rozdání s prokázanou výhrou → prokázaně vyhratelné rozdání).
+- **foundation → cílová hromádka:** `menu.game_hint.canfield`, `rules.canfield.goal`, `layout_1`, `layout_3`,
+  `moves_3`, `tips_2`, `rules.belle_lucie.goal`, `layout_2`, `moves_2` (základy, základů). "Základní hodnota" for the
+  base rank stays.
+- **hint → rada:** `board.action.hint`, `hint_move`, `hint_redeal`, `hint_pair`, `hint_single`, `hint_stock`,
+  `board.guide.hint`, `legend_hint`, `board.status.no_hint`, `best_move_not_found`, `help.action.hint`,
+  `board.moves.label.hint`, `board.moves.reason.no_hint`,
+  `rules.belle_lucie.tips_2`, `rules.canfield.tips_3`, `rules.golf.tips_3`, `rules.klondike.tips_4`,
+  `rules.scorpion.tips_4`, `rules.tripeaks.tips_3`, `rules.yukon.tips_4`, `settings.aura_colour.hint`,
+  `settings.desc.best_move`, `guide_panel`, `hint_knowledge`, `no_moves_dialog`, `settings.row.hint_knowledge`,
+  `achievements.item.win_without_help.condition` (nápověda).
+- **help → nápověda:** `achievements.item.win_without_help.name` (bez pomoci → bez nápovědy). "Nápověda" stays for
+  Help.
+- **goal → cíl hry:** `board.guide.goal_title`, `rules.section.goal` (Cíl). Target stays `cíl`.
+- **key names:** section 4.
+
+### sv-SE
+
+- **deal (B) → dela ut / utdelning:** `board.counter.deals_left` (Givar kvar → Utdelningar kvar),
+  `board.moves.reason.no_deals` (Inga givar kvar → Inga utdelningar kvar). Deal (A) stays `giv`; `omdelning`
+  stays for redeal.
+- **winnable → lösbar:** `board.action.winnable`, `board.guide.winnable`, `winnable_title`, `winnable_note`,
+  `board.moves.label.winnable`, `board.status.winnable_asked`, `winnable_deal_yes`, `winnable_deal_no`,
+  `winnable_here_yes`, `winnable_here_no`, `common.search.capped`, `capped_offer`, `running`, `slow`, `title`,
+  `menu.winnable.on_hint`, `off_hint`, `options_hint`, `settings.desc.winnable_only`, `stats.check.running`
+  (går att vinna → lösbar, lösbarhet). Verb phrases such as `kan vinnas` stay in explanatory prose.
+- **foundation → grundhög:** `menu.game_hint.canfield`, `rules.canfield.goal`, `layout_1`, `layout_3`, `moves_3`,
+  `tips_2` (bashög, bashögar → grundhög, grundhögar).
+- **goal → spelets mål:** `board.guide.goal_title`, `rules.section.goal` (Målet). Target stays `mål`.
+- **key names:** section 4.
+
+### tr-TR
+
+- **deal (A) → el:** `settings.desc.hint_knowledge` (tüm dağıtımı → tüm eli). `dağıtım` stays for deal (B) and a
+  redeal.
+- Everything else already follows the table.
+
+### id-ID
+
+- **deal (A) → pembagian:** `board.header.deal` (Deal ini → Pembagian, without `ini` so the fact fits the 30-column
+  panel), `board.status.winnable_deal_yes`, `_no`, `_unknown` (Deal ini → Pembagian ini). Deal (B) keeps
+  `membagikan / pembagian` (also `membagi` and `bagi`).
+- **winnable → bisa dimenangkan:** `board.action.winnable`, `board.guide.winnable`, `winnable_title`,
+  `board.moves.label.winnable`, `board.status.winnable_off`, `help.action.winnable`, `check_winnable`,
+  `toggle_winnable`, `settings.row.winnable_only`, `stats.history.winnable` (bisa menang → bisa dimenangkan). The
+  header answers keep the short `bisa menang` / `tak bisa menang` for the panel; `stats.history.winnable_short`
+  remains the translation of "Win?".
+- **hint → petunjuk:** `board.guide.hint_best` (saran → petunjuk).
+- **target → target:** `board.status.no_targets` (tujuan → target). `Tujuan` stays for the goal.
+- **key names:** section 4.
+
+### ro-RO
+
+- **deal (A) → mână:** `settings.desc.hint_knowledge` (toată împărțirea → toată mâna). `împărțire` stays for deal (B)
+  and a redeal.
+- **target → destinație:** `board.announce.targets_one`, `targets_few`, `targets_other`, `help.mouse.click_card`,
+  `double_click`, `drag`, `settings.row.target_marks` (țintă, ținte → destinație, destinații; "marcaje de
+  destinație"). `Scop` stays for the goal.
+- **foundation → fundație:** `menu.game_hint.canfield`, `rules.canfield.goal`, `layout_1`, `layout_3`, `moves_3`,
+  `tips_2` (baze, bază → fundații, fundație). "Rang de bază" for the base rank and "baza grupului" for the bottom of a
+  run stay.
+- **key names:** section 4.
 
 ## 4. Key names come from placeholders
 
