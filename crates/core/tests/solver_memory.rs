@@ -277,10 +277,31 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             seed: 4,
             phased: None,
         }),
-        Variant::Scorpion(
-            ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
-        )
-        | Variant::Canfield => None,
+        Variant::Scorpion(ScorpionRules::Classic) => Some(MemorySpec {
+            node_bytes: 24,
+            key_bytes: 16,
+            visited: VisitedKind::Table,
+            has_heap: true,
+            seed: 19,
+            phased: None,
+        }),
+        Variant::Scorpion(ScorpionRules::Wasp) => Some(MemorySpec {
+            node_bytes: 24,
+            key_bytes: 16,
+            visited: VisitedKind::HashSet,
+            has_heap: true,
+            seed: 88,
+            phased: None,
+        }),
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice) => Some(MemorySpec {
+            node_bytes: 24,
+            key_bytes: 16,
+            visited: VisitedKind::Table,
+            has_heap: true,
+            seed: 13,
+            phased: None,
+        }),
+        Variant::Canfield => None,
         Variant::Golf => Some(MemorySpec {
             node_bytes: 0,
             key_bytes: 4,

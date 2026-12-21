@@ -55,7 +55,7 @@ crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.r
 crates/core/src/games/   mod.rs (helpers shared by the games) finish.rs progress.rs parts/ (reserve, base-rank foundations, talon) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/ canfield/
                          (each: mod.rs family.rs rules.rs moves.rs finish.rs tests.rs and tests/; yukon/, scorpion/ and freecell/ add setup.rs)
 crates/core/src/solver/  mod.rs (API) position_search.rs recipe.rs face.rs hash.rs packed/ (mod.rs limbs.rs) board/ (columns/ foundations.rs layout.rs play.rs steps.rs talon/) waste/ (mod.rs steps.rs) search/ (complete/ weighted_best_first.rs beam.rs store/ poll.rs step_bits.rs step_buf/ visited/) klondike/ spider/
-                         freecell/ pyramid/ yukon/ golf/ tripeaks/ (klondike/, freecell/, spider/, yukon/ include layout/) tests/
+                         freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/ (klondike/, freecell/, spider/, yukon/, scorpion/ include layout/) tests/
 crates/core/tests/       curated_seeds.rs hint_no_op.rs hint_perf.rs no_win_claims.rs sampled_hint_perf.rs solver_memory.rs
                          playout/ (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)
@@ -314,7 +314,7 @@ Rules of the `Game` contract:
   pub struct SolveBudget { pub nodes: u64 }                 // a count of generated positions, never time
   impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self; pub fn default_for_with(v: Variant, o: GameOptions) -> Self } // default_for[_with] asks default_budget[_with]
   pub fn default_budget(variant: Variant) -> Option<u64>; // asks default_budget_with(variant, GameOptions::DEFAULT)
-  pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); None for Scorpion (no recipe), Some(nodes) otherwise; each family budget stands in its family.rs (with Klondike option-aware overrides in solver/klondike/)
+  pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); Some(nodes) for every modeled variant, None for any variant without a recipe; each family budget stands in its family.rs (with Klondike option-aware overrides in solver/klondike/)
   pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
   pub fn solve_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Verdict;
   pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
@@ -334,7 +334,16 @@ Rules of the `Game` contract:
   pub struct SolverRecipe { /* private budget, budget fn, covers fn, heavy fn and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), budget_for(variant_options), covers(variant_options), is_heavy(variant_options)
   ```
 
-  Every variant except the Scorpion family and Canfield has a model. The Yukon family (P4-10f, P8-61, decision T-41) is one model for all five rule
+  Every variant except Canfield has a model. The Scorpion family (P9-27, decision T-82) is one packed 128-bit
+  best-first model (`solver/scorpion/`) for Scorpion, Wasp and Three Blind Mice: columns build down
+  in the same suit, complete king-to-ace runs collect automatically to the foundations, `Move::Stock`
+  deals the three stock cards onto the first three columns at any time (even onto empty columns;
+  those columns stay ordered in the canonical key and empty-column targets while the stock holds
+  cards), and `may_finish` matches `forced_finish` when stock and reserves are empty and every column
+  is a single same-suit run. Scorpion and Three Blind Mice (`EmptyColumn::KingOnly`) run a sound
+  face-down dependency-cycle dead check in `Model::is_dead` and search with `VisitedTable<u128>`
+  via `SolverRecipe::best_first_table` at 400,000 nodes (heavy); Wasp (`EmptyColumn::Any`) searches
+  with a reserved `HashSet` at 100,000 nodes (light). The Yukon family (P4-10f, P8-61, decision T-41) is one model for all five rule
   sets, which reads the building rule from `YukonRules::build` (`rules::BuildRule`): a
   card goes home at once when every card the rule lets onto it is home, and every card the rule lets
   onto those, Australian Patience plays a
@@ -413,8 +422,8 @@ Rules of the `Game` contract:
   order), so "winnable" means thoroughly solvable. Each game has a compact model of its rules built
   from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
   which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid
-  Classic, Golf and TriPeaks use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed
-  and the Yukon family use a best-first search (with a 5,000-node depth-first probe for Klondike
+  Classic, Golf and TriPeaks use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed,
+  the Yukon family and the Scorpion family use a best-first search (with a 5,000-node depth-first probe for Klondike
   and for Yukon Classic, Alaska and Moosehide, via `SolverRecipe::probe_then_best_first`); Golf keeps exact 32-bit keys and TriPeaks and
   Pyramid keep exact 64-bit keys in the visited set (the whole position relative to the root of the
   search, in fixed bit fields), and the other games keep 128-bit canonical keys (column and cell
@@ -433,7 +442,8 @@ Rules of the `Game` contract:
   combinations of `klondike_passes` and `klondike_any_empty` across draw 1 and draw 3 (P7-13); Yukon packs Russian Solitaire (92 bits) and Australian
   Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
   `[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout/`),
-  FreeCell into `[u64; 3]` (192 bits,
+  the Scorpion family into `[u64; 2]` (`solver/scorpion/layout/`: Classic 99 payload + 29 check
+  bits, Wasp 113 + 15, Three Blind Mice 94 + 34), FreeCell into `[u64; 3]` (192 bits,
   `solver/freecell/layout/`, for one to eight cells and eight or ten columns, P7-13) and Spider
   into `[u8; 96]` (`solver/spider/layout/`, covering
   `GameOptions::spider_deal_empty` across 1, 2 and 4 suits and disabling the "fewer than ten
@@ -452,7 +462,7 @@ Rules of the `Game` contract:
   (covering both draw-1 waste settling and draw-3 column-only settling) and `settle_with_cells`. It
   names no game. A model composes the parts and passes its own `is_safe` to the loop, because when
   a card may stay home for good depends on the rules; no game's test may serve another. Yukon,
-  Spider, FreeCell and Klondike are built on it (P8-60, O-137).
+  Scorpion, Spider, FreeCell and Klondike are built on it (P8-60, O-137, P9-27).
 
   Every model is held to one contract by `solver/tests/` (P8-60), with one list of models in
   `models.rs`. `contract.rs` plays the steps of `steps` and `ranked_steps` and the moves of `settle`

@@ -317,7 +317,7 @@ fn closing_the_dialog_does_not_cancel_the_running_check() {
 }
 
 #[test]
-fn scorpion_shows_no_check_and_the_winnable_button_is_refused() {
+fn scorpion_winnable_button_starts_a_check_in_quick_options() {
     set_locale(Locale::EnUs);
     let mut h = game(
         Locale::EnUs,
@@ -328,7 +328,7 @@ fn scorpion_shows_no_check_and_the_winnable_button_is_refused() {
     );
     open(&mut h);
     assert!(
-        h.text()
+        !h.text()
             .contains(&t("board.status.winnable_off").into_owned()),
         "{}",
         h.text()
@@ -339,14 +339,13 @@ fn scorpion_shows_no_check_and_the_winnable_button_is_refused() {
     h.press(KeyCode::Left);
     assert_eq!(dialog_focus(&h), Some(QuickButton::Winnable.index()));
     h.press(KeyCode::Enter);
-    assert!(is_open(&h), "{}", h.text());
-    assert!(h.solver.borrow().submitted.is_empty());
-    assert_eq!(
+    assert!(!h.solver.borrow().submitted.is_empty());
+    assert_ne!(
         h.app.board().status_key(),
         Some("board.status.winnable_off")
     );
     assert!(
-        h.audio.borrow().cues.contains(&SoundCue::Illegal),
+        !h.audio.borrow().cues.contains(&SoundCue::Illegal),
         "{:?}",
         h.audio.borrow().cues
     );

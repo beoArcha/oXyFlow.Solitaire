@@ -22,6 +22,7 @@ mod packed;
 mod position_search;
 pub(crate) mod pyramid;
 pub(crate) mod recipe;
+pub(crate) mod scorpion;
 mod search;
 pub(crate) mod spider;
 #[cfg(test)]

@@ -135,3 +135,9 @@ fn golf() {
 fn tripeaks() {
     bench_family(GameFamily::TriPeaks);
 }
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn scorpion() {
+    bench_family(GameFamily::Scorpion);
+}

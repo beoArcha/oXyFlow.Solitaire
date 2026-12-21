@@ -27,11 +27,14 @@ const RUSSIAN: Variant = Variant::Yukon(YukonRules::Russian);
 const ALASKA: Variant = Variant::Yukon(YukonRules::Alaska);
 const MOOSEHIDE: Variant = Variant::Yukon(YukonRules::Moosehide);
 const AUSTRALIAN: Variant = Variant::Yukon(YukonRules::Australian);
+const SCORPION: Variant = Variant::Scorpion(ScorpionRules::Classic);
+const WASP: Variant = Variant::Scorpion(ScorpionRules::Wasp);
+const THREE_BLIND_MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
 const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
 
 /// Deals the solver wins, with the positions that win them.
-pub(super) const WINNABLE: [(Variant, u64, u64); 25] = [
+pub(super) const WINNABLE: [(Variant, u64, u64); 28] = [
     (KLONDIKE_1, 71, 42),
     (KLONDIKE_1, 111, 63),
     (KLONDIKE_3, 156, 45),
@@ -53,6 +56,9 @@ pub(super) const WINNABLE: [(Variant, u64, u64); 25] = [
     (MOOSEHIDE, 4, 49),
     (AUSTRALIAN, 22, 1224),
     (AUSTRALIAN, 15, 247),
+    (SCORPION, 3, 176),
+    (WASP, 0, 542),
+    (THREE_BLIND_MICE, 3, 230),
     (GOLF, 7, 1076),
     (GOLF, 9, 2750),
     (TRIPEAKS, 0, 46),
@@ -61,7 +67,7 @@ pub(super) const WINNABLE: [(Variant, u64, u64); 25] = [
 
 /// Deals whose search space the solver exhausts without a win. No Moosehide deal among seeds 0 to
 /// 999 is proven unwinnable; its dead position is pinned in the Yukon model tests.
-const UNWINNABLE: [(Variant, u64); 13] = [
+const UNWINNABLE: [(Variant, u64); 16] = [
     (KLONDIKE_1, 20),
     (KLONDIKE_3, 163),
     (KLONDIKE_3, 274),
@@ -71,6 +77,9 @@ const UNWINNABLE: [(Variant, u64); 13] = [
     (RUSSIAN, 12),
     (ALASKA, 10),
     (AUSTRALIAN, 42),
+    (SCORPION, 0),
+    (WASP, 1),
+    (THREE_BLIND_MICE, 0),
     (GOLF, 29),
     (GOLF, 8),
     (TRIPEAKS, 3),
@@ -206,24 +215,27 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 }
 
 #[test]
-fn variants_without_a_model_answer_unknown_at_zero_nodes_and_yukon_spends_nodes() {
-    for variant in [
-        Variant::Scorpion(ScorpionRules::Classic),
-        Variant::Scorpion(ScorpionRules::Wasp),
-        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
-        Variant::Canfield,
-    ] {
-        assert!(!has_model(variant), "{variant:?}");
-        assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{variant:?}");
-        let report = solve_report(variant, 1, SolveBudget::nodes(1_000));
-        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
-        assert_eq!(report.nodes, 0, "{variant:?}");
-    }
+fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes() {
+    let canfield = Variant::Canfield;
+    assert!(!has_model(canfield));
+    assert_eq!(SolveBudget::default_for(canfield).nodes, 0);
+    let report = solve_report(canfield, 1, SolveBudget::nodes(1_000));
+    assert_eq!(report.verdict, Verdict::Unknown);
+    assert_eq!(report.nodes, 0);
+
     for variant in Variant::ALL
         .into_iter()
-        .filter(|v| !matches!(v, Variant::Scorpion(_) | Variant::Canfield))
+        .filter(|v| !matches!(v, Variant::Canfield))
     {
         assert!(has_model(variant), "{variant:?}");
+    }
+    for rules in [
+        ScorpionRules::Classic,
+        ScorpionRules::Wasp,
+        ScorpionRules::ThreeBlindMice,
+    ] {
+        let report = solve_report(Variant::Scorpion(rules), 3, SolveBudget::nodes(1_000));
+        assert!(report.nodes > 0, "{rules:?}");
     }
     for rules in [
         YukonRules::Classic,
@@ -330,6 +342,9 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (BAKERS_GAME, 0, 100),
         (EIGHT_OFF, 0, 100),
         (SEAHAVEN_TOWERS, 0, 500),
+        (SCORPION, 19, 500),
+        (WASP, 88, 500),
+        (THREE_BLIND_MICE, 13, 500),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));
@@ -521,10 +536,21 @@ fn option_aware_default_budgets_keep_defaults_and_raise_limited_klondike() {
         }
     }
     let scorpion = Variant::Scorpion(ScorpionRules::Classic);
-    assert_eq!(default_budget_with(scorpion, GameOptions::DEFAULT), None);
+    assert_eq!(
+        default_budget_with(scorpion, GameOptions::DEFAULT),
+        Some(400_000)
+    );
     assert_eq!(
         SolveBudget::default_for_with(scorpion, GameOptions::DEFAULT).nodes,
-        0
+        400_000
+    );
+    assert_eq!(
+        default_budget_with(WASP, GameOptions::DEFAULT),
+        Some(100_000)
+    );
+    assert_eq!(
+        default_budget_with(THREE_BLIND_MICE, GameOptions::DEFAULT),
+        Some(400_000)
     );
 }
 
@@ -536,18 +562,16 @@ fn heavy_searches_match_the_memory_budget_list_across_variants_and_options() {
         .collect();
     assert_eq!(
         heavy_defaults,
-        vec![SPIDER_2, SPIDER_4, RELAXED, AUSTRALIAN]
+        vec![
+            SPIDER_2,
+            SPIDER_4,
+            RELAXED,
+            AUSTRALIAN,
+            SCORPION,
+            THREE_BLIND_MICE,
+        ]
     );
-    for rules in [
-        ScorpionRules::Classic,
-        ScorpionRules::Wasp,
-        ScorpionRules::ThreeBlindMice,
-    ] {
-        assert!(!is_heavy_search(
-            Variant::Scorpion(rules),
-            GameOptions::DEFAULT
-        ));
-    }
+    assert!(!is_heavy_search(WASP, GameOptions::DEFAULT));
     for draw in [KLONDIKE_1, KLONDIKE_3] {
         for passes in [StockPasses::Unlimited, StockPasses::Three, StockPasses::One] {
             for any_empty in [false, true] {
