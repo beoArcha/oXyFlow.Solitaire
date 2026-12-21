@@ -161,7 +161,7 @@ skopiować je albo poprosić solver, żeby sprawdził, czy rozdanie było możli
 
 ## Osiągnięcia
 
-Do zdobycia jest 23 osiągnięcia: pierwsza gra, pierwsza wygrana i pierwszy restart, wygrana w każdej wersji rodziny,
+Do zdobycia są 23 osiągnięcia: pierwsza gra, pierwsza wygrana i pierwszy restart, wygrana w każdej wersji rodziny,
 rozpoczęcie każdej wersji, wygrane z rzędu i w sumie oraz wygrana bez podpowiedzi i cofania. Gdy zdobędziesz któreś, na
 kilka sekund u dołu ekranu pojawia się powiadomienie z jego ikoną i nazwą, a najnowsze widać w prawym górnym rogu menu
 głównego i planszy, gdy jest na to miejsce. Ekran
