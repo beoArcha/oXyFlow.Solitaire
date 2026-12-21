@@ -9,26 +9,32 @@ commit to find every English text that changed after it.
 | foundation | temel | Astan papaza takıma göre sıralanan hedef yığını; Spider ve Akrep'te papazdan asa tam dizileri, Piramit'te kaldırılan kartları alır (Çoğul: temeller) |
 | tableau / column | sütun | Masa üzerindeki oyun yığını (Çoğul: sütunlar) |
 | stock | deste | Çekilen kartların kaynağı; `deals_left` = `Kalan dağıtım` |
+| turn the stock | çevir | Desteyi çevir (`Desteyi çevir`, `{key}: desteyi çevir`) |
 | waste | ıskarta | Desteden açılan kartların yığını |
 | free cell | serbest hücre | FreeCell'in geçici kart yeri (Çoğul: serbest hücre) |
 | reserve | yedek (yer) | Three Blind Mice'ın iki açık kart alanı |
 | run | dizi | Sıralı kart grubu; `streak` ise istatistikte `seri` |
 | run size | dizi boyutu | Birlikte taşınan kart sayısı (`+/-: dizi boyutu`) |
-| deal (noun) / deal (verb) | el / dağıt | Dağıtılan düzen `el`; eylem `dağıt`; desteden dağıtımlar `dağıtım` |
-| restart (a game) | yeniden başlatma | Başlık kısa: `Yeniden: {count}`; düğme: `Yeniden başlat`; oyun satırında kısa `baştan` |
+| deal (A), one arrangement | el | Dağıtılan düzen `el` (`Bu el kazanılabilir`) |
+| deal (B), to deal | dağıt / dağıtım | Eylem `dağıt`; desteden dağıtımlar `dağıtım` (`Kalan dağıtım`); yeniden dağıtım = redeal |
+| restart (a game) | yeniden başlatma / yeniden başlat | Başlık kısa: `Yeniden: {count}`; düğme: `Yeniden başlat`; oyun satırında kısa `baştan`; istatistik sütunu kısa `Başlatma` |
 | no restart | yeniden başlatma yok | İstatistik sütunu `Yeniden başlatma yok` |
 | best time | en iyi süre | İstatistik sütunu |
 | fewest moves | en az hamle | İstatistik sütunu |
 | win rate | Kazanma % | İstatistik sütunu |
 | no undo | geri alma yok / geri al | Başlık ve istatistikte `geri alma yok`; oynanış türü `(geri al)` / `(geri al yok)` |
 | hints and help | ipuçları ve yardım | Ayarlar grubu |
+| goal | amaç | Rehber ve kurallardaki başlık |
+| target | hedef | Taşınan bir kartın veya dizinin gidebileceği yer |
+| hint | ipucu | Hamle önerisi (`{key}: ipucu`) |
+| help | yardım | Tuşlar ve kurallar penceresi (`Yardım`); ipucu bir öneridir |
+| Settings (the screen) | Ayarlar | Ayar ekranı |
 | target marks | hedef işaretleri | Geçerli hedeflerin işaretleri |
 | quick options | hızlı seçenekler | Oyun içi seçenek paneli |
 | face-up / face-down | açık / kapalı | Kart durumu; çevirme = `açmak` / `kapalı kart` |
 | pick up / drop / put back | al / bırak / geri koy | Kart taşıma eylemleri |
 | undo / redo | geri al / yinele | Hamleyi geri alma veya yeniden yapma |
 | seed | tohum | Oyun dağıtımı için sayısal değer |
-| hint | ipucu | Hamle önerisi |
 | quick move | hızlı taşıma | Kartı en iyi hedefe doğrudan gönderme |
 | winnable / not winnable / unknown | kazanılabilir / kazanılamaz / bilinmiyor | Çözücü sonucu; `not checked` = `denetlenmedi` |
 | check (winnability) | denetle | `w: Denetle`, `Kazanılabilirlik denetimi` |
