@@ -104,13 +104,18 @@ pub fn geometry(area: Rect) -> Geometry {
 /// The box of the window, centered in `area` at `size`. Its size does not depend on the content.
 pub fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     let (resolved, scale) = scale_in(area, size);
-    let rows = u16::try_from(scale.text_rows + 1).unwrap_or(u16::MAX);
+    let rows = u16::try_from(scale.text_rows + 2).unwrap_or(u16::MAX);
     dialog::boxed_for(area, scale.box_width, rows, &help::buttons(), resolved)
 }
 
-fn split(body: Rect) -> (Rect, Rect) {
-    let [text, footer] = Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(body);
-    (text, footer)
+fn split(body: Rect) -> (Rect, Rect, Rect) {
+    let [text, rule, footer] = Layout::vertical([
+        Constraint::Fill(1),
+        Constraint::Length(1),
+        Constraint::Length(1),
+    ])
+    .areas(body);
+    (text, rule, footer)
 }
 
 fn key_name(action: impl Into<Action>) -> String {
@@ -128,7 +133,7 @@ pub fn draw(
     let size = ctx.settings.interface_size;
     let geometry = geometry_for(area, size);
     dialog::draw_box(frame, &geometry, &t("board.guide.window_title"), ctx);
-    let (text, footer) = split(geometry.body);
+    let (text, rule, footer) = split(geometry.body);
     let all = board.guide_lines(text_width_in(area, size), ctx);
     let first = usize::from(state.scroll);
     let lines: Vec<Line> = all
@@ -148,6 +153,7 @@ pub fn draw(
         state.metrics(text.height),
         ctx,
     );
+    help::draw_rule(frame, rule, ctx);
     let scroll = t_keys("board.guide.window_scroll");
     let close = tf(
         "board.guide.window_close",

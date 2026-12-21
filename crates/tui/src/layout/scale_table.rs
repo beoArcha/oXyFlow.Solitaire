@@ -63,7 +63,7 @@ pub const SCALES: [Scale; 4] = [
         moves_window: MovesWindowScale { box_width: 50 },
         quick_options: QuickOptionsScale { box_width: 74 },
         dock: DockScale {
-            min_width: 26,
+            min_width: 30,
             max_width: 52,
         },
     },

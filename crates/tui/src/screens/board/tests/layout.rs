@@ -267,7 +267,7 @@ fn the_last_event_is_right_aligned_and_the_next_action_clears_it() {
     assert!(!h.text().contains("Dealt from the stock."));
     h.type_char('u');
     h.type_char('u');
-    assert!(h.lines()[28].ends_with("Nothing to undo."));
+    assert!(h.lines()[28].ends_with("Nothing to undo. "));
 }
 
 #[test]

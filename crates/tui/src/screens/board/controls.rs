@@ -85,7 +85,7 @@ fn draw_now(
         });
     let event_width = shown
         .as_ref()
-        .map_or(0, |(text, _)| text.chars().count() + 1);
+        .map_or(0, |(text, _)| text.chars().count() + 2);
     let now = guidance.now_line(width.saturating_sub(event_width));
     let theme = ctx.theme;
     frame.render_widget(
@@ -97,12 +97,18 @@ fn draw_now(
         let columns = u16::try_from(text.chars().count())
             .unwrap_or(u16::MAX)
             .min(area.width);
-        let x = area.x + area.width.saturating_sub(columns);
+        let x = area
+            .x
+            .saturating_add(area.width.saturating_sub(columns + 1));
         event_rect = Some(Rect::new(x, area.y, columns, 1));
         let style = theme.style(event_token(tone), Token::Surface);
+        let padded = Rect {
+            width: area.width.saturating_sub(1),
+            ..area
+        };
         frame.render_widget(
             Paragraph::new(Line::styled(text, style)).alignment(Alignment::Right),
-            area,
+            padded,
         );
     }
     #[cfg(feature = "dev")]

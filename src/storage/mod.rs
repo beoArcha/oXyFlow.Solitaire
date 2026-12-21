@@ -23,6 +23,7 @@ use crate::paths::AppPaths;
 
 pub use open::quarantine_path;
 pub use oxysol_tui::GameRecord;
+pub use sqlite::saved_locale_id;
 
 /// The persistent storage behind one open database file.
 #[derive(Debug)]

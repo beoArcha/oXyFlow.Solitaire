@@ -8,13 +8,13 @@ oXySol: Das ultimative Büro-Solitaire für das Terminal
 Aufruf: oxysol [Optionen]
 
 Optionen:
-  --version                    Version und Lizenz ausgeben und beenden
+  -V, --version                Version und Lizenz ausgeben und beenden
   -h, --help                   diese Hilfe ausgeben und beenden
 
 Anzeige:
   --ascii                      Karten nur mit ASCII-Zeichen zeichnen
   --colors <16|256|truecolor>  Farbtiefe des Terminals
-  -fs, --fullscreen            im Vollbild starten, unabhängig von Einstellungen
+  -f, -fs, --fullscreen        im Vollbild starten, unabhängig von Einstellungen
   --no-fullscreen              im Fenster starten, unabhängig von Einstellungen
 
 Spiel:
@@ -48,6 +48,11 @@ Dateien:
   OXYSOL_LOG       Protokollstufe: error, warn, info, debug oder trace
 """
 usage_error = "oxysol: {error}\nVersuche `oxysol --help` für die Liste der Optionen."
+error_unknown = "unbekanntes Argument: {arg}"
+error_missing_value = "fehlender Wert für Flag `{flag}`"
+error_invalid_value = "ungültiger Wert `{value}` für Flag `{flag}`"
+error_requires = "Flag `{flag}` erfordert `{required}`"
+error_conflicts = "Flag `{flag}` kann nicht mit `{other}` verwendet werden"
 paths_failed = "oXySol kann keinen Ordner für seine Dateien finden. Setze OXYSOL_HOME auf einen beschreibbaren Ordner."
 storage_failed = "oXySol kann seine Datenbank nicht öffnen. Details stehen in der Protokolldatei."
 terminal_failed = "oXySol wurde beendet, weil das Terminal fehlgeschlagen ist. Details stehen in der Protokolldatei."

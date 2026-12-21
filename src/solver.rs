@@ -7,7 +7,7 @@
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread;
 
@@ -250,6 +250,8 @@ struct Worker {
     generation: Arc<AtomicU64>,
     gate: Arc<HeavyGate>,
     orphaned: Vec<Answer>,
+    in_flight: Vec<(u64, u64)>,
+    dead_warned: bool,
 }
 
 impl Worker {
@@ -286,6 +288,8 @@ impl Worker {
             generation,
             gate,
             orphaned: Vec::new(),
+            in_flight: Vec::new(),
+            dead_warned: false,
         })
     }
 
@@ -299,14 +303,25 @@ impl Worker {
             generation: Arc::new(AtomicU64::new(0)),
             gate,
             orphaned: Vec::new(),
+            in_flight: Vec::new(),
+            dead_warned: false,
+        }
+    }
+
+    fn warn_dead(&mut self) {
+        if !self.dead_warned {
+            self.dead_warned = true;
+            tracing::warn!("a solver thread has stopped; answering unknown");
         }
     }
 
     fn submit(&mut self, query: Query) {
         let generation = self.generation.load(Ordering::Acquire);
         let id = query.id;
-        if self.jobs.send(Job { query, generation }).is_err() {
-            tracing::warn!("a solver thread has stopped; answering unknown");
+        if self.jobs.send(Job { query, generation }).is_ok() {
+            self.in_flight.push((id, generation));
+        } else {
+            self.warn_dead();
             self.orphaned.push(Answer::unknown(id));
         }
     }
@@ -315,13 +330,36 @@ impl Worker {
         self.generation.fetch_add(1, Ordering::AcqRel);
         self.gate.wake_all();
         self.orphaned.clear();
+        self.in_flight.clear();
         while self.answers.try_recv().is_ok() {}
+    }
+
+    fn answer_in_flight(&mut self, answers: &mut Vec<Answer>) {
+        self.warn_dead();
+        let generation = self.generation.load(Ordering::Acquire);
+        for (id, asked_at) in std::mem::take(&mut self.in_flight) {
+            if asked_at == generation {
+                answers.push(Answer::unknown(id));
+            }
+        }
     }
 
     fn poll(&mut self) -> Vec<Answer> {
         let mut answers = std::mem::take(&mut self.orphaned);
-        while let Ok(answer) = self.answers.try_recv() {
-            answers.push(answer);
+        loop {
+            match self.answers.try_recv() {
+                Ok(answer) => {
+                    let id = answer.id;
+                    self.in_flight
+                        .retain(|(in_flight_id, _)| *in_flight_id != id);
+                    answers.push(answer);
+                }
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    self.answer_in_flight(&mut answers);
+                    break;
+                }
+            }
         }
         answers
     }

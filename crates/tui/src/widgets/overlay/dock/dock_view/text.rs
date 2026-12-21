@@ -15,6 +15,8 @@ use crate::widgets::text::wrap;
 /// Indentation for wrapped detail and continuation lines in docked views.
 pub(in crate::widgets::overlay::dock) const DETAIL_INDENT: &str = "  ";
 const KEY_COLUMN: usize = 12;
+/// Widest key column: a key longer than this still gets its own line above its description.
+const MAX_KEY_COLUMN: usize = 15;
 const KEY_GAP: usize = 2;
 
 /// The wrapped lines of the active tab of `help` for a text area `width` columns wide.
@@ -68,9 +70,9 @@ fn push_key_only(rows: &mut Vec<Row>, keys: &str, width: usize) {
     }
 }
 
-fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
-    let desc_width = width.saturating_sub(KEY_COLUMN);
-    let fits_beside = keys.chars().count() + KEY_GAP <= KEY_COLUMN
+fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize, key_column: usize) {
+    let desc_width = width.saturating_sub(key_column);
+    let fits_beside = keys.chars().count() + KEY_GAP <= key_column
         && desc_width > 0
         && text
             .split_whitespace()
@@ -83,7 +85,7 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
     let lines = wrap(text, desc_width);
     if lines.is_empty() {
         rows.push(Row {
-            lead: format!("{keys:<KEY_COLUMN$}"),
+            lead: format!("{keys:<key_column$}"),
             text: String::new(),
             kind: Kind::Key,
         });
@@ -91,9 +93,9 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
     }
     for (index, line) in lines.into_iter().enumerate() {
         let (lead, kind) = if index == 0 {
-            (format!("{keys:<KEY_COLUMN$}"), Kind::Key)
+            (format!("{keys:<key_column$}"), Kind::Key)
         } else {
-            (" ".repeat(KEY_COLUMN), Kind::Body)
+            (" ".repeat(key_column), Kind::Body)
         };
         rows.push(Row {
             lead,
@@ -104,17 +106,22 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize) {
 }
 
 fn keys_body(scope: Screen, waste_key: WasteKey, best_move: bool, width: usize) -> Vec<Row> {
-    let mut rows = Vec::new();
-    for (index, section) in help::sections_for_opts(scope, waste_key, best_move)
+    let sections = help::sections_for_opts(scope, waste_key, best_move);
+    let longest = sections
         .iter()
-        .enumerate()
-    {
+        .flat_map(|section| &section.rows)
+        .map(|row| row.keys.chars().count())
+        .max()
+        .unwrap_or(0);
+    let key_column = (longest + KEY_GAP).clamp(KEY_COLUMN, MAX_KEY_COLUMN);
+    let mut rows = Vec::new();
+    for (index, section) in sections.iter().enumerate() {
         if index > 0 {
             push(&mut rows, "", width, "", Kind::Body);
         }
         push(&mut rows, &section.title, width, "", Kind::Heading);
         for row in &section.rows {
-            push_key_row(&mut rows, &row.keys, &row.text, width);
+            push_key_row(&mut rows, &row.keys, &row.text, width, key_column);
         }
     }
     rows

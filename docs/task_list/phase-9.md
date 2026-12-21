@@ -795,18 +795,36 @@ dependencies.
 - **Acceptance:** SQLite and the memory storage give the same answers in one test over soft-deleted rows, unfinished and lost
   games and `exclude_id`; neither function of `App` calls `history()`.
 
-### P9-36 — No cycles between `screens`, `solver`, `action` and `app`
+### P9-36a — No cycles between `solver` and `screens`, and between `action` and `app`
 
 - **Owner:** Small
-- **Priority:** P3. From P8-13, proposal 4 (`code-review.md`, sections 2.4 and 2.5).
+- **Priority:** P3. From P8-13, proposal 4 (`code-review.md`, sections 2.4 and 2.5). Split from P9-36 on 2026-12-21: the
+  first try found that the dialog part reaches far beyond the files P9-36 named, so it became P9-36b.
 - **Depends on:** —
-- **Files:** `crates/tui/src/{solver,action}.rs`, `crates/tui/src/screens/{mod,variant_ui}.rs`,
-  `crates/tui/src/screens/board/{mod,commands}.rs`, `crates/tui/src/app/{screen,modal}.rs`, the exception list of P9-39 if it is
-  merged, tests
-- **Scope:** `slow_to_prove` moves into `solver.rs` and leaves `VariantUi`; `Screen` moves out of `app` into `action.rs` or a
-  leaf module; `screens/board` asks for a dialog with an `Effect` and no longer builds `Modal` itself.
-- **Acceptance:** `solver.rs` imports nothing from `screens`, `action.rs` nothing from `app`, and `screens/**` does not import
-  `app::Modal`; the entries of these cycles leave the exception list of P9-39 if it exists.
+- **Files:** `crates/tui/src/{solver,action,app,lib}.rs`, `crates/tui/src/screens/variant_ui.rs`, the files that only change
+  an import of `Screen`, `tests/architecture/cycle-exceptions.toml`, tests
+- **Scope:** `slow_to_prove` moves into `solver.rs` (its own `match` on `Variant`, the same four variants) and leaves
+  `VariantUi`; `Screen` moves out of `app` into `action.rs` or a leaf module.
+- **Acceptance:** `solver.rs` imports nothing from `screens` and `action.rs` nothing from `app`; the `oxysol-tui` entry of
+  `cycle-exceptions.toml` loses `solver` and `action` (the `screens` and `app` cycle stays until P9-36b and P9-38).
+
+### P9-36b — `screens` asks for a dialog and no longer builds `Modal`
+
+- **Owner:** Medium
+- **Priority:** P3. From P8-13, proposal 4 (`code-review.md`, section 2.5). Split from P9-36 on 2026-12-21.
+- **Depends on:** P9-36a
+- **Files:** `crates/tui/src/screens/mod.rs` (`Effect`), `crates/tui/src/screens/board/{commands,guide_view,hint,mod,moves,moves_panel}.rs`,
+  `crates/tui/src/screens/main_menu/{items,input}.rs`, `crates/tui/src/screens/settings/controls.rs`,
+  `crates/tui/src/widgets/overlay/{text_dialog,graphics_check}.rs`, `crates/tui/src/app/{modal,effects}.rs`,
+  `crates/tui/src/app/effects/**`, a new leaf module for the dialog request, `tests/architecture/cycle-exceptions.toml`, and the
+  tests under `screens/**`, `widgets/**`, `app/**` and `headless/**` that build `Effect::Open(Modal)`
+- **Scope:** `Effect::Open(Modal)` gives way to a small dialog request in a leaf module below `screens` and `app` (pause,
+  confirm with its prompt and its effect, help, guide, quick options, possible moves, no moves, no win, win); `app` turns the
+  request into a `Modal`. The ten production files of `screens` and the two of `widgets/overlay` that build a `Modal` today ask
+  with the request instead. Behaviour does not change.
+- **Acceptance:** nothing in `screens/**` or `widgets/**` imports `app::Modal`; the real screens over `--dev-bridge` open every
+  dialog as before; the entries of these cycles leave `cycle-exceptions.toml`. P9-38 also changes `screens/board`, so the two
+  cards run one after the other, not side by side.
 
 ### P9-37 — No cycles in the visual settings and between the sound library and engine
 
@@ -824,7 +842,7 @@ dependencies.
 
 - **Owner:** Medium
 - **Priority:** P3. From P8-13, proposal 3 (`code-review.md`, section 2.2).
-- **Depends on:** P9-36
+- **Depends on:** P9-36a
 - **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/guide/**`, `crates/tui/src/screens/board/**`,
   `crates/tui/src/screens/game_ui.rs`, the exception list of P9-39 if it is merged, tests
 - **Scope:** the guide, the quick options and the win window take small views (`GuideContent`, `QuickBoardView`,
@@ -850,7 +868,7 @@ dependencies.
     **warning**; a cycle inside one top-level module (`screens::board` ↔ `screens::settings`) is **info** and is only
     printed.
   - A warning fails the check unless it is in the exception list. Each entry names its cycle, a reason and the card that
-    removes it (P9-36, P9-37, P9-38 or P9-48). An entry whose cycle is gone also fails the check, so the list only shrinks.
+    removes it (P9-36a, P9-36b, P9-37, P9-38 or P9-48). An entry whose cycle is gone also fails the check, so the list only shrinks.
 - **Acceptance:** tests with a small graph for each level, for a listed and a stale exception and for test code that is
   ignored; on today's code the check passes with the known cycles listed and nothing else.
 
@@ -971,10 +989,10 @@ dependencies.
 
 - **Owner:** Small
 - **Priority:** P3. Owner request 2026-12-16.
-- **Depends on:** P9-36, P9-37, P9-38, P9-39
+- **Depends on:** P9-36a, P9-36b, P9-37, P9-38, P9-39
 - **Decision:** T-97
 - **Files:** the modules of every cycle still in the exception list of P9-39, the list and the code that reads it, tests
-- **Scope:** remove every cycle that is still listed after P9-36 to P9-38, with the smallest move of a type or a function
+- **Scope:** remove every cycle that is still listed after P9-36a to P9-38, with the smallest move of a type or a function
   to a leaf module. Then delete the exception list and its reading code, so that any cycle between modules fails the check
   at once.
 - **Acceptance:** the exception list and its code are gone; the check passes on the code; a test with a new cycle between

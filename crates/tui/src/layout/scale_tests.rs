@@ -77,7 +77,7 @@ fn scales_grow_monotonically_from_s_to_xl() {
         assert!(smaller.guide_window.box_width < larger.guide_window.box_width);
         assert!(smaller.moves_window.box_width < larger.moves_window.box_width);
         assert!(smaller.quick_options.box_width < larger.quick_options.box_width);
-        assert!(smaller.dock.min_width < larger.dock.min_width);
+        assert!(smaller.dock.min_width <= larger.dock.min_width);
         assert!(smaller.dock.max_width < larger.dock.max_width);
         for card in SIZES {
             assert!(smaller.fan.row_gap(card) <= larger.fan.row_gap(card));
