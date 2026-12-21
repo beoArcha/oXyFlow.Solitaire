@@ -8,13 +8,13 @@ oXySol: Dokonalý kancelářský pasiáns do terminálu
 Použití: oxysol [možnosti]
 
 Možnosti:
-  --version                    vytisknout verzi a licenci a skončit
+  -V, --version                vytisknout verzi a licenci a skončit
   -h, --help                   vytisknout tuto nápovědu a skončit
 
 Zobrazení:
   --ascii                      kreslit karty jen znaky ASCII
   --colors <16|256|truecolor>  barevná hloubka terminálu
-  -fs, --fullscreen            spustit na celou obrazovku bez ohledu na
+  -f, -fs, --fullscreen        spustit na celou obrazovku bez ohledu na
                                nastavení
   --no-fullscreen              spustit v okně bez ohledu na nastavení
 
@@ -49,6 +49,11 @@ Soubory:
   OXYSOL_LOG       úroveň protokolu: error, warn, info, debug nebo trace
 """
 usage_error = "oxysol: {error}\nZkuste `oxysol --help` pro seznam možností."
+error_unknown = "neznámý argument: {arg}"
+error_missing_value = "chybí hodnota příznaku `{flag}`"
+error_invalid_value = "neplatná hodnota `{value}` pro příznak `{flag}`"
+error_requires = "příznak `{flag}` vyžaduje `{required}`"
+error_conflicts = "příznak `{flag}` nelze použít s `{other}`"
 paths_failed = "oXySol nemůže najít složku pro své soubory. Nastavte OXYSOL_HOME na zapisovatelnou složku."
 storage_failed = "oXySol nemůže otevřít svou databázi. Podrobnosti jsou v souboru protokolu."
 terminal_failed = "oXySol se zastavil, protože terminál selhal. Podrobnosti jsou v souboru protokolu."

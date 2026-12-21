@@ -3,8 +3,10 @@
 #[cfg(feature = "dev-bridge")]
 use std::path::PathBuf;
 
+use std::fmt;
+
+use oxysol_tui::i18n;
 use oxysol_tui::settings::ProcessPriority;
-use thiserror::Error;
 
 /// Color depth argument.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +33,7 @@ pub struct Cli {
     pub new_window: bool,
     pub colors: Option<ColorArg>,
     pub seed: Option<u64>,
-    /// `--fullscreen` / `-fs` (`Some(true)`) or `--no-fullscreen` (`Some(false)`); the last one given wins.
+    /// `--fullscreen` / `-f` / `-fs` (`Some(true)`) or `--no-fullscreen` (`Some(false)`); the last one given wins.
     pub full_screen: Option<bool>,
     /// `--priority <level>`: the process priority for this run, whatever the setting says.
     pub priority: Option<ProcessPriority>,
@@ -57,28 +59,60 @@ impl Cli {
     }
 }
 
-/// Command-line parsing error.
-#[derive(Debug, Clone, PartialEq, Eq, Error)]
+/// Command-line parsing error. Its text comes from the `cli.error_*` keys, in the language the
+/// usage line around it uses.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliError {
-    #[error("unknown argument: {0}")]
     UnknownArgument(String),
-    #[error("missing value for flag `{0}`")]
     MissingValue(&'static str),
-    #[error("invalid value `{value}` for flag `{flag}`")]
-    InvalidValue { flag: &'static str, value: String },
+    InvalidValue {
+        flag: &'static str,
+        value: String,
+    },
     #[cfg(feature = "dev-bridge")]
-    #[error("flag `{flag}` requires `{required}`")]
     Requires {
         flag: &'static str,
         required: &'static str,
     },
     #[cfg(feature = "dev-bridge")]
-    #[error("flag `{flag}` cannot be used with `{other}`")]
     Conflicts {
         flag: &'static str,
         other: &'static str,
     },
 }
+
+impl CliError {
+    /// The text of the error in the current locale.
+    pub fn localized(&self) -> String {
+        match self {
+            CliError::UnknownArgument(argument) => {
+                i18n::tf("cli.error_unknown", &[("arg", argument.as_str())])
+            }
+            CliError::MissingValue(flag) => i18n::tf("cli.error_missing_value", &[("flag", flag)]),
+            CliError::InvalidValue { flag, value } => i18n::tf(
+                "cli.error_invalid_value",
+                &[("value", value.as_str()), ("flag", flag)],
+            ),
+            #[cfg(feature = "dev-bridge")]
+            CliError::Requires { flag, required } => i18n::tf(
+                "cli.error_requires",
+                &[("flag", flag), ("required", required)],
+            ),
+            #[cfg(feature = "dev-bridge")]
+            CliError::Conflicts { flag, other } => {
+                i18n::tf("cli.error_conflicts", &[("flag", flag), ("other", other)])
+            }
+        }
+    }
+}
+
+impl fmt::Display for CliError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.localized())
+    }
+}
+
+impl std::error::Error for CliError {}
 
 fn parse_colors(val: &str) -> Option<ColorArg> {
     match val {
@@ -126,11 +160,11 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
-            "--version" => cli.show_version = true,
+            "--version" | "-V" => cli.show_version = true,
             "--help" | "-h" => cli.show_help = true,
             "--ascii" => cli.ascii = true,
             "--new-window" | "-n" => cli.new_window = true,
-            "--fullscreen" | "-fs" => cli.full_screen = Some(true),
+            "--fullscreen" | "-f" | "-fs" => cli.full_screen = Some(true),
             "--no-fullscreen" => cli.full_screen = Some(false),
             #[cfg(feature = "dev-bridge")]
             "--dev-bridge" => cli.dev_bridge = true,

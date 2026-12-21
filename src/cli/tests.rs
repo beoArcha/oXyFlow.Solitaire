@@ -1,5 +1,7 @@
 //! Tests of the command-line parser.
 
+use oxysol_tui::i18n::{self, Locale};
+
 use super::*;
 
 fn to_args(args: &[&str]) -> Vec<String> {
@@ -79,9 +81,42 @@ fn test_dev_log_flag_follows_feature_and_requires_dev_bridge() {
 }
 
 #[test]
-fn test_version_flag() {
-    let parsed = parse(to_args(&["--version"])).unwrap();
-    assert!(parsed.show_version);
+fn test_version_flag_long_and_short() {
+    for flag in ["--version", "-V"] {
+        let parsed = parse(to_args(&[flag])).unwrap();
+        assert!(parsed.show_version, "{flag}");
+    }
+    assert!(!parse(to_args(&["--help"])).unwrap().show_version);
+}
+
+#[test]
+fn test_error_detail_uses_the_current_locale() {
+    i18n::set_locale(Locale::PlPl);
+    assert_eq!(
+        CliError::UnknownArgument("--bogus".to_owned()).localized(),
+        "nieznany argument: --bogus"
+    );
+    assert_eq!(
+        CliError::MissingValue("--seed").localized(),
+        "brak wartości flagi `--seed`"
+    );
+    assert_eq!(
+        CliError::InvalidValue {
+            flag: "--seed",
+            value: "abc".to_owned()
+        }
+        .localized(),
+        "nieprawidłowa wartość `abc` flagi `--seed`"
+    );
+    assert_eq!(
+        format!("{}", CliError::UnknownArgument("--bogus".to_owned())),
+        "nieznany argument: --bogus"
+    );
+    i18n::set_locale(Locale::EnUs);
+    assert_eq!(
+        CliError::UnknownArgument("--bogus".to_owned()).localized(),
+        "unknown argument: --bogus"
+    );
 }
 
 #[test]
@@ -115,7 +150,7 @@ fn test_new_window_flag_long_and_short_keep_the_other_flags() {
 
 #[test]
 fn test_full_screen_flags_force_the_setting_and_the_last_one_wins() {
-    for flag in ["--fullscreen", "-fs"] {
+    for flag in ["--fullscreen", "-f", "-fs"] {
         assert_eq!(
             parse(to_args(&[flag])).unwrap().full_screen,
             Some(true),
@@ -133,6 +168,10 @@ fn test_full_screen_flags_force_the_setting_and_the_last_one_wins() {
     assert_eq!(last_short.full_screen, Some(false));
     let short_wins = parse(to_args(&["--no-fullscreen", "-fs"])).unwrap();
     assert_eq!(short_wins.full_screen, Some(true));
+    let f_wins = parse(to_args(&["--no-fullscreen", "-f"])).unwrap();
+    assert_eq!(f_wins.full_screen, Some(true));
+    let f_loses = parse(to_args(&["-f", "--seed", "3", "--no-fullscreen"])).unwrap();
+    assert_eq!(f_loses.full_screen, Some(false));
     let long_wins = parse(to_args(&["--no-fullscreen", "--fullscreen"])).unwrap();
     assert_eq!(long_wins.full_screen, Some(true));
     assert_eq!(parse(to_args(&["--ascii"])).unwrap().full_screen, None);

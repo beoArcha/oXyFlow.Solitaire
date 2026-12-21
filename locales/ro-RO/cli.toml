@@ -8,13 +8,13 @@ oXySol: Solitaire de birou suprem pentru terminal
 Utilizare: oxysol [opțiuni]
 
 Opțiuni:
-  --version                    afișează versiunea și licența, apoi iese
+  -V, --version                afișează versiunea și licența, apoi iese
   -h, --help                   afișează acest ajutor, apoi iese
 
 Afișare:
   --ascii                      desenează cărțile doar cu caractere ASCII
   --colors <16|256|truecolor>  adâncimea de culoare a terminalului
-  -fs, --fullscreen            pornește pe ecran complet, indiferent de setare
+  -f, -fs, --fullscreen        pornește pe ecran complet, indiferent de setare
   --no-fullscreen              pornește într-o fereastră, indiferent de setare
 
 Joc:
@@ -46,6 +46,11 @@ Fișiere:
   OXYSOL_LOG       nivelul jurnalului: error, warn, info, debug sau trace
 """
 usage_error = "oxysol: {error}\nÎncercați `oxysol --help` pentru lista de opțiuni."
+error_unknown = "argument necunoscut: {arg}"
+error_missing_value = "lipsește valoarea pentru `{flag}`"
+error_invalid_value = "valoare invalidă `{value}` pentru `{flag}`"
+error_requires = "`{flag}` necesită `{required}`"
+error_conflicts = "`{flag}` nu poate fi folosit cu `{other}`"
 paths_failed = "oXySol nu găsește un dosar pentru fișierele sale. Setați OXYSOL_HOME la un dosar accesibil în scriere."
 storage_failed = "oXySol nu poate deschide baza de date. Detaliile sunt în jurnal."
 terminal_failed = "oXySol s-a oprit pentru că terminalul a eșuat. Detaliile sunt în jurnal."

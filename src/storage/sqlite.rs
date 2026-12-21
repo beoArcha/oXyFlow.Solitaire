@@ -1,13 +1,15 @@
 //! The `Storage` implementation. Each operation is a private function returning the internal
 //! `Fault`; the trait methods convert it to `StorageError` at the boundary.
 
+use std::path::Path;
+
 use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, SessionRecord, Variant};
 use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
     AssistCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage, StorageError,
 };
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use super::convert::{
     count_to_column, millis_from_column, millis_to_column, now_millis, options_to_column,
@@ -17,6 +19,27 @@ use super::error::Fault;
 use super::{SqliteStorage, counters, history, settings_merge, settings_read};
 
 const APP_VERSION: &str = env!("OXYSOL_VERSION");
+
+/// The locale id saved in the settings at `file`, if any. Opens the database read-only and
+/// never creates the file, for the messages printed before the game starts.
+pub fn saved_locale_id(file: &Path) -> Option<String> {
+    if !file.is_file() {
+        return None;
+    }
+    let conn =
+        Connection::open_with_flags(file, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
+    let json: Option<String> = conn
+        .query_row("SELECT json FROM settings WHERE id = 1", [], |row| {
+            row.get(0)
+        })
+        .optional()
+        .ok()?;
+    serde_json::from_str::<serde_json::Value>(json.as_deref()?)
+        .ok()?
+        .get("locale")?
+        .as_str()
+        .map(str::to_owned)
+}
 
 impl SqliteStorage {
     fn read_settings(&self) -> Result<Option<Settings>, Fault> {

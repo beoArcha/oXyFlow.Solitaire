@@ -38,4 +38,5 @@ Assemble eight complete same-suit runs from King down to Ace and move them to th
 ## Rule options
 
 **Spider deal rule** in Settings, Gameplay changes the next Spider game: Columns filled first (default) or Even with an
-empty column. The winnable search, the curated deals and the winnable check (`w`) work only with the default.
+empty column. The winnable search and the winnable check (`w`) work with every rule option; the curated deals are
+rated for the default rules.
