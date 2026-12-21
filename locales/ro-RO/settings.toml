@@ -35,7 +35,7 @@ window_size = "Mărime fereastră"
 sound_style = "Timbru"
 guide_panel = "Panoul ghid"
 moves_panel = "Panoul mutărilor"
-target_marks = "Marcaje țintă"
+target_marks = "Marcaje de destinație"
 auto_finish = "Terminare automată"
 quick_move = "Mutare rapidă"
 waste_key = "Tasta grămezii (e)"
@@ -155,7 +155,7 @@ music_place = "Rulează muzica doar în timpul jocului sau și în meniul princi
 fades_on_win = "Scade muzica de fundal cât rulează sărbătoarea de victorie, apoi o readuce."
 celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, Rulou de tobă sau Trompete."
 
-hint_knowledge = "Indiciul poate ști toată împărțirea, vizibilul sau doar regulile. Completele și doar regulile blochează memoria."
+hint_knowledge = "Indiciul poate ști toată mâna, vizibilul sau doar regulile. Completele și doar regulile blochează memoria."
 stock_memory = "Câte cărți din pachet reține jucătorul, de la 1 la 24. Blocat de cele complete și doar regulile."
 best_move = "Solverul găsește o mutare câștigătoare folosind cărțile întoarse. Se numără ca indiciu."
 
