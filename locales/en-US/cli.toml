@@ -8,13 +8,13 @@ oXySol: Ultimate Office Solitaire for the terminal
 Usage: oxysol [options]
 
 Options:
-  --version                    print the version and license, and exit
+  -V, --version                print the version and license, and exit
   -h, --help                   print this help and exit
 
 Display:
   --ascii                      draw cards with ASCII characters only
   --colors <16|256|truecolor>  color depth of the terminal
-  -fs, --fullscreen            start in full screen, whatever the setting says
+  -f, -fs, --fullscreen        start in full screen, whatever the setting says
   --no-fullscreen              start in a window, whatever the setting says
 
 Game:
@@ -47,6 +47,11 @@ Files:
   OXYSOL_LOG       log level: error, warn, info, debug or trace
 """
 usage_error = "oxysol: {error}\nTry `oxysol --help` for the list of options."
+error_unknown = "unknown argument: {arg}"
+error_missing_value = "missing value for flag `{flag}`"
+error_invalid_value = "invalid value `{value}` for flag `{flag}`"
+error_requires = "flag `{flag}` requires `{required}`"
+error_conflicts = "flag `{flag}` cannot be used with `{other}`"
 paths_failed = "oXySol cannot find a folder for its files. Set OXYSOL_HOME to a writable folder."
 storage_failed = "oXySol cannot open its database. The details are in the log file."
 terminal_failed = "oXySol stopped because the terminal failed. The details are in the log file."

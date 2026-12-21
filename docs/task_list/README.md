@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 21 | 50 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 21 | 51 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 11 |
 
 ## Roles
@@ -633,9 +633,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-33 | New themes: Tokyo Night and Miami Day | Small | O-189 | DONE |
 | P9-34 | The stock tells why it is blocked, and the interface asks `Session` instead of replaying | Small | — | TODO |
 | P9-35 | Storage answers one game and the best win without reading the whole history | Small | — | TODO |
-| P9-36 | No cycles between `screens`, `solver`, `action` and `app` | Small | — | TODO |
+| P9-36a | No cycles between `solver` and `screens`, and between `action` and `app` | Small | — | TODO |
+| P9-36b | `screens` asks for a dialog and no longer builds `Modal` | Medium | P9-36a | TODO |
 | P9-37 | No cycles in the visual settings and between the sound library and engine | Small | — | TODO |
-| P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36 | TODO |
+| P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36a | TODO |
 | P9-39 | A check for cycles between crates and modules | Small | — | DONE |
 | P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | TODO |
 | P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | TODO |
@@ -645,7 +646,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-45 | The log names no user paths | Small | — | TODO |
 | P9-46 | The log says what broke | Small | P9-41, P9-44 | TODO |
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | TODO |
-| P9-48 | No module cycles are left, and the exception list goes | Small | P9-36, P9-37, P9-38, P9-39 | TODO |
+| P9-48 | No module cycles are left, and the exception list goes | Small | P9-36a, P9-36b, P9-37, P9-38, P9-39 | TODO |
 | P9-49 | One word per concept in the seven new languages | Small | P8-67 | TODO |
 | P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | TODO |
 | P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | TODO |
@@ -680,7 +681,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-194 | Game engine: a library of parts, with the rules of each game passed in | Large + Medium | P8-05, P9-06, O-193 | TODO |
 | O-195 | Idea: the Monte Carlo family, with its solver | Medium | O-194, O-137 | DRAFT |
 | O-198 | One place for the dependency direction, and a layout by directory | Small | — | TODO |
-| O-199 | `oxysol-tui` shows only what `oxysol` uses | Small | P8-16, P9-36, P9-37, P9-38 | TODO |
+| O-199 | `oxysol-tui` shows only what `oxysol` uses | Small | P8-16, P9-36b, P9-37, P9-38 | TODO |
 | O-200 | `App` keeps its state in a few named parts | Medium | O-199, P8-16, P9-38 | TODO |
 | O-201 | A failed replay in undo and redo is not "nothing to undo" | Small | P9-34 | TODO |
 | O-202 | Solver: every model gives the moves of the engine, in every variant and option | Medium | O-193, P8-14 | TODO |

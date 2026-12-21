@@ -8,13 +8,13 @@ oXySol: Den ultimata kontorspatiensen för terminalen
 Användning: oxysol [alternativ]
 
 Alternativ:
-  --version                    skriv ut version och licens, och avsluta
+  -V, --version                skriv ut version och licens, och avsluta
   -h, --help                   skriv ut den här hjälpen, och avsluta
 
 Visning:
   --ascii                      rita kort med bara ASCII-tecken
   --colors <16|256|truecolor>  terminalens färgdjup
-  -fs, --fullscreen            starta i helskärm, oavsett vad inställningen säger
+  -f, -fs, --fullscreen        starta i helskärm, oavsett vad inställningen säger
   --no-fullscreen              starta i ett fönster, oavsett vad inställningen säger
 
 Spel:
@@ -47,6 +47,11 @@ Filer:
   OXYSOL_LOG       loggnivå: error, warn, info, debug eller trace
 """
 usage_error = "oxysol: {error}\nSe `oxysol --help` för listan över alternativ."
+error_unknown = "okänt argument: {arg}"
+error_missing_value = "saknat värde för flaggan `{flag}`"
+error_invalid_value = "ogiltigt värde `{value}` för flaggan `{flag}`"
+error_requires = "flaggan `{flag}` kräver `{required}`"
+error_conflicts = "flaggan `{flag}` kan inte användas med `{other}`"
 paths_failed = "oXySol hittar ingen mapp för sina filer. Ange OXYSOL_HOME till en skrivbar mapp."
 storage_failed = "oXySol kan inte öppna sin databas. Detaljerna finns i loggfilen."
 terminal_failed = "oXySol stoppade eftersom terminalen misslyckades. Detaljerna finns i loggfilen."

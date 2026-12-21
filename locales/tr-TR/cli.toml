@@ -8,13 +8,13 @@ oXySol: Terminal için en iyi ofis solitaire'i
 Kullanım: oxysol [seçenekler]
 
 Seçenekler:
-  --version                    sürümü ve lisansı yazdırıp çık
+  -V, --version                sürümü ve lisansı yazdırıp çık
   -h, --help                   bu yardımı yazdırıp çık
 
 Görünüm:
   --ascii                      kartları yalnızca ASCII karakterlerle çiz
   --colors <16|256|truecolor>  terminalin renk derinliği
-  -fs, --fullscreen            ayar ne derse desin tam ekran başla
+  -f, -fs, --fullscreen        ayar ne derse desin tam ekran başla
   --no-fullscreen              ayar ne derse desin pencerede başla
 
 Oyun:
@@ -48,6 +48,11 @@ Dosyalar:
   OXYSOL_LOG       günlük düzeyi: error, warn, info, debug veya trace
 """
 usage_error = "oxysol: {error}\nSeçenekler listesi için `oxysol --help` deneyin."
+error_unknown = "bilinmeyen argüman: {arg}"
+error_missing_value = "`{flag}` bayrağı için değer eksik"
+error_invalid_value = "`{flag}` bayrağı için geçersiz değer `{value}`"
+error_requires = "`{flag}` bayrağı `{required}` gerektirir"
+error_conflicts = "`{flag}` bayrağı `{other}` ile birlikte kullanılamaz"
 paths_failed = "oXySol dosyaları için bir klasör bulamıyor. OXYSOL_HOME'u yazılabilir bir klasöre ayarlayın."
 storage_failed = "oXySol veritabanını açamıyor. Ayrıntılar günlük dosyasında."
 terminal_failed = "oXySol terminal hata verdiği için durdu. Ayrıntılar günlük dosyasında."

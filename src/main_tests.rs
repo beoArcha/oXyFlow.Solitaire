@@ -1,23 +1,9 @@
-//! Tests of the entry point: the locale from the environment, the zone of the statistics history
-//! and the texts of the command-line keys.
+//! Tests of the entry point: the zone of the statistics history and the texts of the
+//! command-line keys.
+
+use oxysol_tui::i18n::Locale;
 
 use super::*;
-
-#[test]
-fn the_environment_selects_a_complete_locale_by_language_else_english() {
-    assert_eq!(locale_for(Some("pl_PL.UTF-8")), Locale::PlPl);
-    assert_eq!(locale_for(Some("en_US.UTF-8")), Locale::EnUs);
-    assert_eq!(locale_for(Some("en_GB")), Locale::EnUs);
-    assert_eq!(locale_for(Some("C")), Locale::EnUs);
-    assert_eq!(locale_for(None), Locale::EnUs);
-    for (tag, locale) in [
-        ("de_AT.UTF-8", Locale::DeDe),
-        ("pt_PT", Locale::PtBr),
-        ("uk_UA.UTF-8", Locale::UkUa),
-    ] {
-        assert_eq!(locale_for(Some(tag)), locale.or_source(), "{tag}");
-    }
-}
 
 #[test]
 fn a_known_offset_is_kept_in_whole_minutes_east_of_utc() {
@@ -41,6 +27,11 @@ fn every_cli_key_has_text_in_both_locales() {
         "cli.version_legal",
         "cli.help",
         "cli.usage_error",
+        "cli.error_unknown",
+        "cli.error_missing_value",
+        "cli.error_invalid_value",
+        "cli.error_requires",
+        "cli.error_conflicts",
         "cli.paths_failed",
         "cli.storage_failed",
         "cli.terminal_failed",
@@ -55,6 +46,21 @@ fn every_cli_key_has_text_in_both_locales() {
         for key in keys {
             assert_ne!(i18n::t(key), key, "{} lacks {key}", locale.id());
         }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn help_in_every_offered_locale_lists_the_short_options() {
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let help = i18n::t("cli.help");
+        assert!(help.contains("-V, --version"), "{} lacks -V", locale.id());
+        assert!(
+            help.contains("-f, -fs, --fullscreen"),
+            "{} lacks -f",
+            locale.id()
+        );
     }
     i18n::set_locale(Locale::EnUs);
 }

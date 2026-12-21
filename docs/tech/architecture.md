@@ -842,10 +842,14 @@ pub struct NullClipboard;                                // every copy fails wit
   placement centre → right → left, also by a click on the placement button on the top border (`Dock: <side>`);
   the choice is `Settings::help_dock` (serde default Centre), saved at once. A docked window is a column at full
   height, `overlay::dock::split_for`: its width is the room beyond the board's minimum width (`BOARD_MIN_WIDTH`),
-  between the active `DockScale`'s `min_width` and `max_width` (30 and 60 columns at the default `M` step), and
-  the rest of the screen (the board) draws beside it. Below the active step's `standard_min_width` (130 columns at
+  between the active `DockScale`'s `min_width` and `max_width` (30 and 60 columns at the default `M` step; the
+  minimum is at least 30 columns at every step, so the footer fits whole), and
+  the rest of the screen (the board) draws beside it. Below the width that step needs for docking (the board's
+  minimum width plus its dock `min_width`; 130 columns at
   `M`) it stays centred and a note names the remembered side and that width, taken from the scale
-  table, never from the translated text. Its title shortens with the ellipsis of the glyph set
+  table, never from the translated text. Its footer row keeps one free cell at each border, a scroll-position
+  row above the footer shows the visible range while the text scrolls, and below the docking width the
+  placement button in the centred title marks its key unavailable with parentheses instead of brackets. Its title shortens with the ellipsis of the glyph set
   (`widgets/text.rs::clip_end`) before it reaches the placement button, keeping one border cell
   between the title and the button, which stays whole. Its text is word-wrapped and scrolls by wrapped lines (`dock/dock_view.rs`); the
   scroll is kept as an anchor instead of a line number (`widgets/overlay/scroll_anchor.rs`): the number of non-blank
