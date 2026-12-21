@@ -21,14 +21,22 @@ pub enum Move {
         first: PileRef,
         second: Option<PileRef>,
     },
+    /// Gather remaining cards, shuffle (when the rules shuffle) and redeal them.
+    Redeal,
+    /// Extract one buried card at `index` (from the bottom) of `from` and place it on `to`.
+    Extract {
+        from: PileRef,
+        index: u8,
+        to: PileRef,
+    },
 }
 
 impl Move {
     /// The pile the cards are taken from, if the move has one.
     pub fn source(&self) -> Option<PileRef> {
         match self {
-            Move::Stock => None,
-            Move::Transfer { from, .. } => Some(*from),
+            Move::Stock | Move::Redeal => None,
+            Move::Transfer { from, .. } | Move::Extract { from, .. } => Some(*from),
             Move::Remove { first, .. } => Some(*first),
         }
     }
@@ -36,8 +44,8 @@ impl Move {
     /// The pile the cards are put on, if the move has one.
     pub fn target(&self) -> Option<PileRef> {
         match self {
-            Move::Stock | Move::Remove { second: None, .. } => None,
-            Move::Transfer { to, .. } => Some(*to),
+            Move::Stock | Move::Redeal | Move::Remove { second: None, .. } => None,
+            Move::Transfer { to, .. } | Move::Extract { to, .. } => Some(*to),
             Move::Remove { second, .. } => *second,
         }
     }
@@ -72,6 +80,10 @@ pub enum MoveError {
     NotAPair,
     #[error("the card is covered by other cards")]
     Blocked,
+    #[error("no redeals remain in this game")]
+    NoRedealsLeft,
+    #[error("the merci draw is not available right now")]
+    MerciUnavailable,
 }
 
 #[cfg(test)]

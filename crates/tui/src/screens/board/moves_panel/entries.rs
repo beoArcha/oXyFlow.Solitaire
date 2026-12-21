@@ -28,6 +28,7 @@ pub(crate) enum Surface {
 pub(crate) enum Requirement {
     Always,
     Stock,
+    Redeal,
     WasteMoves,
     Runs,
     Undo,
@@ -40,6 +41,7 @@ impl Requirement {
         match self {
             Requirement::Always | Requirement::Undo => true,
             Requirement::Stock => spec.stock.is_present(),
+            Requirement::Redeal => spec.has_redeal,
             Requirement::WasteMoves => spec.waste_moves,
             Requirement::Runs => spec.runs,
         }
@@ -56,6 +58,7 @@ impl Requirement {
             Requirement::Stock => {
                 variant.has_stock() && piles.iter().any(|snapshot| snapshot.pile == PileRef::Stock)
             }
+            Requirement::Redeal => variant.has_redeal(),
             Requirement::WasteMoves => variant.spec().waste_moves && waste_key.plays(),
         }
     }
@@ -79,6 +82,7 @@ pub(crate) enum LabelRule {
 #[derive(Debug, Clone, Copy)]
 pub(super) enum ReasonRule {
     Stock,
+    Redeal,
     Select,
     QuickMove,
     WasteQuickMove,
@@ -127,6 +131,7 @@ pub(crate) const fn board_entry(action: BoardInput) -> Option<&'static BoardEntr
         },
         BoardInput::Command(cmd) => match cmd {
             BoardCommand::Stock => Some(0),
+            BoardCommand::Redeal => Some(24),
             BoardCommand::QuickMove => Some(2),
             BoardCommand::WasteQuickMove => Some(3),
             BoardCommand::Hint => Some(5),
@@ -212,6 +217,8 @@ impl BoardScreen {
         match rule {
             ReasonRule::Stock if carrying => Reason::Carrying,
             ReasonRule::Stock => stock_reason(session),
+            ReasonRule::Redeal if carrying => Reason::Carrying,
+            ReasonRule::Redeal => Reason::NoRedeals,
             ReasonRule::Select => select_reason(self, session),
             ReasonRule::QuickMove if self.drawn.aids.quick_move => Reason::NoQuick,
             ReasonRule::QuickMove => Reason::QuickOff,

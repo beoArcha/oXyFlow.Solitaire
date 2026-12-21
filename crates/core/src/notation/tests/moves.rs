@@ -235,6 +235,30 @@ fn wrong_move_text_is_an_error() {
             second: None,
         })
     );
+    assert_eq!(read_move(Variant::BelleLucie, "D"), Ok(Move::Redeal));
+    assert_eq!(move_code(Variant::BelleLucie, Move::Redeal), "D");
+    assert_eq!(
+        read_move(Variant::BelleLucie, "T3.1-F1"),
+        Ok(Move::Extract {
+            from: PileRef::Tableau(2),
+            index: 0,
+            to: PileRef::Foundation(0),
+        })
+    );
+    assert_eq!(
+        move_code(
+            Variant::BelleLucie,
+            Move::Extract {
+                from: PileRef::Tableau(2),
+                index: 0,
+                to: PileRef::Foundation(0),
+            }
+        ),
+        "T3.1-F1"
+    );
+    assert!(read_move(Variant::BelleLucie, "T3.0-F1").is_err());
+    assert!(read_move(Variant::BelleLucie, "T3.1-F1x2").is_err());
+    assert!(read_move(Variant::BelleLucie, "F1.1-T2").is_err());
 }
 
 #[test]

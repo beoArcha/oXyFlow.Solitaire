@@ -32,6 +32,8 @@ const DEFAULT_SCREEN: Rect = Rect::new(0, 0, 120, 40);
 pub(super) struct Pick {
     pub(super) source: PileRef,
     pub(super) count: u8,
+    /// Bottom-based index when picking one buried card via merci; `None` for normal top/run picks.
+    pub(super) extract_index: Option<u8>,
     pub(super) choices: Vec<Choice>,
 }
 

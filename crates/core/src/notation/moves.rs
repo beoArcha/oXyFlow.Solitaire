@@ -11,6 +11,10 @@ use super::read_number;
 
 /// The word of a stock turn, which has no target.
 const STOCK_TURN: &str = "S";
+/// The word of a redeal, which has no source or target.
+const REDEAL: &str = "D";
+/// Separates a pile from the one-based index of an extracted buried card (`T3.1-F1`).
+const INDEX_SEPARATOR: char = '.';
 /// Separates the source of a move from its target.
 const TARGET_SEPARATOR: char = '-';
 /// Separates a target from the number of cards when that number is above one.
@@ -22,6 +26,13 @@ const MIN_COUNT: u8 = 2;
 pub fn move_code(variant: Variant, mv: Move) -> String {
     match mv {
         Move::Stock => STOCK_TURN.to_owned(),
+        Move::Redeal => REDEAL.to_owned(),
+        Move::Extract { from, index, to } => format!(
+            "{}{INDEX_SEPARATOR}{}{TARGET_SEPARATOR}{}",
+            pile_code(variant, from),
+            u16::from(index) + 1,
+            pile_code(variant, to)
+        ),
         Move::Transfer { from, to, count } => {
             let from = pile_code(variant, from);
             let to = pile_code(variant, to);
@@ -47,6 +58,13 @@ pub fn move_code(variant: Variant, mv: Move) -> String {
 pub fn move_description(variant: Variant, mv: Move) -> String {
     match mv {
         Move::Stock => "turn the stock".to_owned(),
+        Move::Redeal => "redeal the fans".to_owned(),
+        Move::Extract { from, index, to } => format!(
+            "extract card {} from {} to {}",
+            u16::from(index) + 1,
+            pile_description(variant, from),
+            pile_description(variant, to)
+        ),
         Move::Transfer { from, to, count } => format!(
             "move {} from {} to {}",
             card_count(count),
@@ -76,6 +94,9 @@ pub fn read_move(variant: Variant, text: &str) -> Result<Move, NotationError> {
     if text == STOCK_TURN {
         return Ok(Move::Stock);
     }
+    if text == REDEAL {
+        return Ok(Move::Redeal);
+    }
     let Some((source, target)) = text.split_once(TARGET_SEPARATOR) else {
         return Err(NotationError::Move {
             offset: 0,
@@ -83,6 +104,12 @@ pub fn read_move(variant: Variant, text: &str) -> Result<Move, NotationError> {
         });
     };
     let target_at = source.len() + TARGET_SEPARATOR.len_utf8();
+    if !variant.spec().pair_removal
+        && variant.rules().facts().pyramid == crate::game::PyramidKind::None
+        && let Some((pile_part, index_part)) = source.split_once(INDEX_SEPARATOR)
+    {
+        return read_extract(variant, text, pile_part, index_part, target, target_at);
+    }
     let source = read_pile_in(variant, text, source, 0)?;
     if target.is_empty() {
         return if variant.spec().pair_removal {
@@ -115,6 +142,46 @@ pub fn read_move(variant: Variant, text: &str) -> Result<Move, NotationError> {
         to: target,
         count: count.map_or(1, |(count, _)| count),
     })
+}
+
+fn read_extract(
+    variant: Variant,
+    text: &str,
+    pile_part: &str,
+    index_part: &str,
+    target: &str,
+    target_at: usize,
+) -> Result<Move, NotationError> {
+    let from = read_pile_in(variant, text, pile_part, 0)?;
+    if !from.is_tableau() {
+        return Err(NotationError::Pile {
+            offset: 0,
+            text: text.to_owned(),
+        });
+    }
+    let index_at = pile_part.len() + INDEX_SEPARATOR.len_utf8();
+    let value = read_number(index_part).map_err(|at| NotationError::Count {
+        offset: index_at + at,
+        text: text.to_owned(),
+    })?;
+    let index = value.checked_sub(1).ok_or_else(|| NotationError::Count {
+        offset: index_at,
+        text: text.to_owned(),
+    })?;
+    if target.is_empty() {
+        return Err(NotationError::Move {
+            offset: target_at,
+            text: text.to_owned(),
+        });
+    }
+    let (to, count) = read_target(variant, text, target, target_at)?;
+    if let Some((_, at)) = count {
+        return Err(NotationError::Move {
+            offset: at,
+            text: text.to_owned(),
+        });
+    }
+    Ok(Move::Extract { from, index, to })
 }
 
 fn read_target(

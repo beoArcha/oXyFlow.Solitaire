@@ -3,10 +3,10 @@
 
 use oxysol_core::{GameFamily, Variant};
 
-use crate::layout::{BoardLayout, ColumnsLayout, PeaksLayout, PyramidLayout};
+use crate::layout::{BoardLayout, ColumnsLayout, FansLayout, PeaksLayout, PyramidLayout};
 use crate::widgets::overlay::how_to_play::pages::Page;
 use crate::widgets::overlay::how_to_play::pages::data::{
-    CANFIELD, FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
+    BELLE_LUCIE, CANFIELD, FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
 };
 
 /// The part of a localization key that every variant name shares.
@@ -95,6 +95,12 @@ const CANFIELD_UI: FamilyUi = FamilyUi {
     page: &CANFIELD,
 };
 
+const BELLE_LUCIE_UI: FamilyUi = FamilyUi {
+    popular: false,
+    board: &FansLayout,
+    page: &BELLE_LUCIE,
+};
+
 /// The interface entry of `family`: one exhaustive table of the families.
 pub fn family_ui(family: GameFamily) -> &'static FamilyUi {
     match family {
@@ -107,6 +113,7 @@ pub fn family_ui(family: GameFamily) -> &'static FamilyUi {
         GameFamily::Golf => &GOLF_UI,
         GameFamily::TriPeaks => &TRIPEAKS_UI,
         GameFamily::Canfield => &CANFIELD_UI,
+        GameFamily::BelleLucie => &BELLE_LUCIE_UI,
     }
 }
 
@@ -199,6 +206,7 @@ mod tests {
             (GameFamily::Golf, false),
             (GameFamily::TriPeaks, false),
             (GameFamily::Canfield, false),
+            (GameFamily::BelleLucie, false),
         ];
         for (family, popular) in table {
             assert_eq!(family_ui(family).popular, popular, "{family:?}");
@@ -223,6 +231,7 @@ mod tests {
     #[derive(Debug, PartialEq, Eq)]
     enum Placing {
         Columns,
+        Fans,
         Pyramid,
         Peaks,
     }
@@ -244,6 +253,9 @@ mod tests {
             false,
             InterfaceSize::default(),
         );
+        if geometry.redeal.is_some() {
+            return Placing::Fans;
+        }
         let slot = |pile: PileRef| {
             geometry
                 .pile(pile)
@@ -271,6 +283,7 @@ mod tests {
             (GameFamily::Golf, Placing::Columns),
             (GameFamily::TriPeaks, Placing::Peaks),
             (GameFamily::Canfield, Placing::Columns),
+            (GameFamily::BelleLucie, Placing::Fans),
         ];
         for (family, expected) in table {
             assert_eq!(placing(family_ui(family).board), expected, "{family:?}");
@@ -299,6 +312,10 @@ mod tests {
                 "Clear all 28 cards from the three peaks",
             ),
             (GameFamily::Canfield, "Thirteen cards form the reserve"),
+            (
+                GameFamily::BelleLucie,
+                "Seventeen fans hold three face-up cards",
+            ),
         ];
         for (family, sentence) in table {
             let page = family_ui(family).page;

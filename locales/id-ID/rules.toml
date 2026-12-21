@@ -11,6 +11,7 @@ scorpion = "Kalajengking"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Tujuan"
@@ -25,6 +26,7 @@ select = "Ambil kartu di bawah kursor, lalu tekan lagi pada tumpukan target untu
 select_pair = "Pilih kartu bebas, lalu pilih kartu bebas kedua untuk menghapus pasangan."
 back = "Batalkan kartu yang Anda ambil, atau tinggalkan permainan."
 stock = "Ambil kartu dari stok."
+redeal = "Kumpulkan kipas, kocok secara deterministik, lalu bagikan lagi."
 deal = "Bagikan baris baru dari stok."
 deal_scorpion = "Di Kalajengking dan Tawon: bagikan tiga kartu stok."
 run = "Ambil lebih banyak atau lebih sedikit kartu dari satu kolom."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Stok membalik satu kartu sekaligus ke buangan. Saat habis, b
 tips_1 = "Habiskan cadangan dulu: setiap kolom yang kosong menarik satu kartu cadangan ke permainan."
 tips_2 = "Perhatikan peringkat dasar; kartu tepat di bawahnya adalah yang terakhir masuk fondasi."
 tips_3 = "Buntu? Tekan {hint} untuk petunjuk, atau {undo} untuk mengurungkan langkah."
+
+[belle_lucie]
+goal = "Pindahkan semua 52 kartu ke empat fondasi, menyusun tiap lambang naik dari as ke raja."
+layout_1 = "Tujuh belas kipas masing-masing berisi tiga kartu terbuka, dan kipas kedelapan belas berisi satu kartu."
+layout_2 = "Tidak ada stok atau buangan. Slot pembagian ulang di samping fondasi menunjukkan berapa banyak pembagian ulang yang tersisa."
+moves_1 = "Pindahkan satu kartu sekaligus dari atas kipas."
+moves_2 = "Fondasi dimulai dengan as dan naik sesuai lambang hingga raja. Kartu tidak keluar dari fondasi."
+moves_3 = "Sebuah kipas menerima kartu satu tingkat lebih rendah dengan lambang yang sama."
+moves_4 = "Kipas kosong tetap kosong dan tidak menerima kartu."
+moves_5 = "Dua kali per permainan, tekan {redeal} atau klik slot pembagian ulang untuk mengumpulkan, mengocok, dan membagikan ulang kartu yang tersisa tiga-tiga."
+moves_5_merci = "Dua kali per permainan, tekan {redeal} atau klik slot pembagian ulang untuk mengumpulkan, mengocok, dan membagikan ulang tiga-tiga. Setelah pembagian ulang terakhir, Anda boleh mengeluarkan satu kartu tertimbun sekali (merci)."
+tips_1 = "Bebaskan as dan kartu rendah yang tertimbun sebelum memakai pembagian ulang."
+tips_2 = "Buntu? Tekan {hint} untuk petunjuk, atau {undo} untuk mengurungkan langkah."

@@ -10,7 +10,8 @@
     "tripeaks_no_wrap": false,
     "freecell_cells": "four",
     "canfield_draw_one": false,
-    "canfield_partial_move": false
+    "canfield_partial_move": false,
+    "belle_lucie_merci": false
   },
   "view": "player",
   "counters": {

@@ -91,14 +91,47 @@ fn tab_width(rules: GameFamily, scale: &HowToPlayScale) -> u16 {
     dialog::columns_of(&t(&rules_name_key(rules))).saturating_add(scale.tab_padding)
 }
 
-/// Places the arrows and tabs centered in `row` using `scale`'s spacing.
-pub fn tabs_for(row: Rect, scale: &HowToPlayScale) -> Tabs {
+/// Places the arrows and a scrolling window of tabs centered in `row` so `selected` and both
+/// arrows stay inside `row`.
+pub fn tabs_for_selected(row: Rect, scale: &HowToPlayScale, selected: GameFamily) -> Tabs {
     let widths: Vec<u16> = GameFamily::ALL
         .iter()
         .map(|rules| tab_width(*rules, scale))
         .collect();
-    let gaps = u16::try_from(widths.len() + 1).unwrap_or(0) * scale.tab_gap;
-    let total = scale.arrow_columns * 2 + widths.iter().sum::<u16>() + gaps;
+    let count = GameFamily::ALL.len();
+    let selected_idx = GameFamily::ALL
+        .iter()
+        .position(|rules| *rules == selected)
+        .unwrap_or(0);
+    let inner = row
+        .width
+        .saturating_sub(scale.arrow_columns * 2 + scale.tab_gap * 2);
+    let mut start = selected_idx;
+    let mut end = selected_idx + 1;
+    let mut used = widths[selected_idx];
+    loop {
+        let mut grew = false;
+        if start > 0 {
+            let need = widths[start - 1] + scale.tab_gap;
+            if used + need <= inner {
+                start -= 1;
+                used += need;
+                grew = true;
+            }
+        }
+        if end < count {
+            let need = widths[end] + scale.tab_gap;
+            if used + need <= inner {
+                used += need;
+                end += 1;
+                grew = true;
+            }
+        }
+        if !grew {
+            break;
+        }
+    }
+    let total = scale.arrow_columns * 2 + used + scale.tab_gap * 2;
     let mut x = row.x.saturating_add(row.width.saturating_sub(total) / 2);
     let mut place = |width: u16| {
         let rect = Rect::new(x, row.y, width, 1).intersection(row);
@@ -106,9 +139,9 @@ pub fn tabs_for(row: Rect, scale: &HowToPlayScale) -> Tabs {
         rect
     };
     let previous = place(scale.arrow_columns);
-    let games = GameFamily::ALL
+    let games = GameFamily::ALL[start..end]
         .iter()
-        .zip(&widths)
+        .zip(&widths[start..end])
         .map(|(rules, width)| (*rules, place(*width)))
         .collect();
     let next = place(scale.arrow_columns);
@@ -126,7 +159,7 @@ fn draw_tabs(
     scale: &HowToPlayScale,
     ctx: &ViewCtx<'_>,
 ) {
-    let placed = tabs_for(row, scale);
+    let placed = tabs_for_selected(row, scale, state.rules);
     let plain = ctx.theme.surface();
     let (left, right) = arrows(ctx);
     frame.render_widget(Paragraph::new(Line::styled(left, plain)), placed.previous);

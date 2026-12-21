@@ -74,7 +74,7 @@ const fn board_row(
 }
 
 /// Single source of truth for every board action across Possible moves, `Do:` and the guide.
-pub(crate) const BOARD_ENTRIES: [BoardEntry; 24] = [
+pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
     panel_row(
         cmd(BoardCommand::Stock),
         Requirement::Stock,
@@ -309,5 +309,17 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 24] = [
         Some(priority::BEST_MOVE),
         Some("board.guide.best_move"),
         guide(10, &[cmd(BoardCommand::BestMove)]),
+    ),
+    panel_row(
+        cmd(BoardCommand::Redeal),
+        Requirement::Redeal,
+        fixed(
+            Some("board.moves.label.redeal"),
+            Some("board.action.redeal"),
+            Some("board.guide.redeal"),
+        ),
+        ReasonRule::Redeal,
+        Some(priority::REDEAL),
+        guide(7, &[cmd(BoardCommand::Redeal)]),
     ),
 ];

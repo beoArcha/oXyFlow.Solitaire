@@ -78,6 +78,7 @@ impl GameRules for FreeCellRules {
             stock: StockKind::None,
             draw_count: 0,
             has_reserve: false,
+            has_redeal: false,
             waste_moves: false,
             runs: true,
             pair_removal: false,

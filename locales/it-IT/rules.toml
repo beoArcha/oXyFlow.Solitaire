@@ -11,6 +11,7 @@ scorpion = "Scorpione"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Scopo"
@@ -25,6 +26,7 @@ select = "Prendi le carte sotto il cursore, poi premi su una pila meta per posar
 select_pair = "Scegli una carta libera, poi scegline una seconda per eliminare la coppia."
 back = "Riponi le carte prese, o esci dalla partita."
 stock = "Pesca una carta dal mazzo."
+redeal = "Raccogli i ventagli, mescola in modo deterministico e ridistribuiscili."
 deal = "Distribuisci una nuova riga dal mazzo."
 deal_scorpion = "A Scorpione e Vespa: distribuisci le tre carte del mazzo."
 run = "Prendi più o meno carte da una colonna."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Il mazzo gira una carta alla volta sugli scarti. Quando fini
 tips_1 = "Svuota prima la riserva: ogni colonna liberata mette in gioco una sua carta."
 tips_2 = "Tieni d'occhio il grado base; le carte subito sotto andranno sulle basi per ultime."
 tips_3 = "Bloccato? Premi {hint} per un suggerimento o {undo} per annullare una mossa."
+
+[belle_lucie]
+goal = "Sposta tutte le 52 carte sulle quattro basi, costruendo ogni seme dall'asso al re."
+layout_1 = "Diciassette ventagli contengono tre carte scoperte ciascuno, e un diciottesimo ventaglio contiene una carta."
+layout_2 = "Non ci sono mazzo né scarti. Lo spazio di ridistribuzione accanto alle basi mostra quante ridistribuzioni restano."
+moves_1 = "Sposta una carta alla volta dalla cima di un ventaglio."
+moves_2 = "Le basi partono dagli assi e salgono per seme fino al re. Le carte non lasciano le basi."
+moves_3 = "Un ventaglio accetta una carta di un grado più basso dello stesso seme."
+moves_4 = "I ventagli vuoti restano vuoti e non accettano carte."
+moves_5 = "Due volte per partita, premi {redeal} o fai clic sullo spazio di ridistribuzione per raccogliere, mescolare e ridistribuire le carte rimanenti a gruppi di tre."
+moves_5_merci = "Due volte per partita, premi {redeal} o fai clic sullo spazio di ridistribuzione per raccogliere, mescolare e ridistribuire a gruppi di tre. Dopo l'ultima ridistribuzione puoi estrarre una carta sepolta una volta (merci)."
+tips_1 = "Libera assi e carte basse sepolti prima di usare una ridistribuzione."
+tips_2 = "Bloccato? Premi {hint} per un suggerimento o {undo} per annullare una mossa."

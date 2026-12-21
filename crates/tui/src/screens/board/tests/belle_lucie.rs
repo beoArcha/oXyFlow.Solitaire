@@ -1,0 +1,173 @@
+//! La Belle Lucie on the board: 18 horizontal fans with the redeal button slot fit at 100×30 in
+//! every offered locale, redeal works by key and by mouse, and merci selects one buried card with
+//! visible non-colour focus and selection marks in Unicode and ASCII.
+
+use oxysol_core::{GameOptions, MerciState, Move, Variant};
+
+use super::*;
+use crate::i18n::{Locale, set_locale};
+use crate::settings::Settings;
+use crate::test_support::compute;
+
+const SIZES: [(u16, u16); 3] = [(100, 30), (130, 40), (200, 60)];
+
+fn sized(seed: u64, (width, height): (u16, u16), options: GameOptions) -> Harness {
+    set_locale(Locale::EnUs);
+    let mut h = Harness::with(MemoryStorage::default(), TRUE_COLOR, width, height);
+    h.app.apply(Effect::Apply(Settings {
+        game_options: options,
+        ..Settings::default()
+    }));
+    h.app.apply(Effect::Start {
+        variant: Variant::BelleLucie,
+        seed: Some(seed),
+        undo_allowed: true,
+    });
+    h
+}
+
+#[test]
+fn eighteen_fans_and_redeal_slot_fit_without_overlap_at_every_size() {
+    for size in SIZES {
+        let mut h = sized(42, size, GameOptions::DEFAULT);
+        let lines = h.lines();
+        assert_eq!(lines.len(), usize::from(size.1), "{size:?}");
+        assert!(
+            lines
+                .iter()
+                .all(|line| line.chars().count() == usize::from(size.0)),
+            "{size:?}"
+        );
+        let body = board(&h).chrome().body;
+        let piles = session(&h).game().piles();
+        let geometry = compute(Variant::BelleLucie, &piles, body);
+        let redeal = geometry.redeal.expect("redeal slot placed");
+        assert!(
+            body.contains(ratatui::layout::Position::new(redeal.x, redeal.y))
+                && redeal.right() <= body.right()
+                && redeal.bottom() <= body.bottom(),
+            "{size:?}: redeal slot {redeal:?} outside body {body:?}"
+        );
+        let fans: Vec<_> = geometry
+            .piles
+            .iter()
+            .filter(|p| p.pile.is_tableau())
+            .collect();
+        assert_eq!(fans.len(), 18, "{size:?}");
+        for (i, a) in fans.iter().enumerate() {
+            assert!(
+                a.area.right() <= body.right() && a.area.bottom() <= body.bottom(),
+                "{size:?}: fan {i} {:?} outside body {body:?}",
+                a.area
+            );
+            for b in fans.iter().skip(i + 1) {
+                assert!(
+                    a.area.intersection(b.area).is_empty(),
+                    "{size:?}: {:?} overlaps {:?}",
+                    a.pile,
+                    b.pile
+                );
+            }
+            for card in &a.cards {
+                assert!(
+                    card.right() <= a.area.right() && card.bottom() <= a.area.bottom(),
+                    "{size:?}: card {card:?} leaves fan {:?}",
+                    a.area
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn redeal_works_by_shift_d_and_by_clicking_redeal_slot() {
+    let mut h = sized(42, (100, 30), GameOptions::DEFAULT);
+    let initial = session(&h).game().piles();
+    h.lines();
+    h.type_char('D');
+    let after_key = session(&h).game().piles();
+    assert_ne!(initial, after_key);
+    assert_eq!(session(&h).game().redeal_status().unwrap().redeals_left, 1);
+
+    let body = board(&h).chrome().body;
+    let geometry = compute(Variant::BelleLucie, &after_key, body);
+    let redeal = geometry.redeal.expect("redeal slot");
+    h.click(redeal.x + redeal.width / 2, redeal.y + redeal.height / 2);
+    let after_click = session(&h).game().piles();
+    assert_ne!(after_key, after_click);
+    assert_eq!(session(&h).game().redeal_status().unwrap().redeals_left, 0);
+
+    h.type_char('D');
+    assert_eq!(session(&h).game().piles(), after_click);
+    assert!(h.text().contains("no redeals left"));
+}
+
+#[test]
+fn merci_selects_one_buried_card_with_keyboard_and_shows_marks_in_ascii() {
+    let options = GameOptions {
+        belle_lucie_merci: true,
+        ..GameOptions::DEFAULT
+    };
+    let mut h = sized(42, (120, 36), options);
+    h.app.apply(Effect::Apply(Settings {
+        game_options: options,
+        glyph_mode: crate::settings::GlyphMode::Ascii,
+        ..Settings::default()
+    }));
+    h.lines();
+    h.type_char('D');
+    h.type_char('D');
+    assert_eq!(
+        session(&h).game().redeal_status().unwrap().merci,
+        Some(MerciState::Available)
+    );
+    let extract = legal(&h)
+        .into_iter()
+        .find(|mv| matches!(mv, Move::Extract { .. }))
+        .expect("at least one merci extract move on seed 42 after 2 redeals");
+    let Move::Extract { from, index, to: _ } = extract else {
+        unreachable!();
+    };
+    let piles = session(&h).game().piles();
+    let body = board(&h).chrome().body;
+    let geometry = compute(Variant::BelleLucie, &piles, body);
+    let rect = geometry.pile(from).unwrap().cards[usize::from(index)];
+    h.click(rect.x + 1, rect.y);
+    let marks = board(&h).marks();
+    assert_eq!(marks.selected.map(|s| s.pile), Some(from));
+    assert_eq!(marks.selected.map(|s| s.index), Some(usize::from(index)));
+    assert!(marks.selected_single);
+    assert!(!marks.targets.is_empty());
+    let text = h.text();
+    assert!(text.contains("Merci free") || text.contains("Merci"));
+    assert!(text.contains('*'), "ASCII selection border must be visible");
+    assert!(text.contains('!'), "ASCII target border must be visible");
+}
+
+#[test]
+fn every_offered_locale_draws_belle_lucie_cleanly_at_100_by_30() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let mut h = Harness::with(MemoryStorage::default(), TRUE_COLOR, 100, 30);
+        h.app.apply(Effect::Apply(Settings {
+            locale,
+            ..Settings::default()
+        }));
+        h.app.apply(Effect::Start {
+            variant: Variant::BelleLucie,
+            seed: Some(42),
+            undo_allowed: true,
+        });
+        let lines = h.lines();
+        assert_eq!(lines.len(), 30, "{locale:?}");
+        assert!(
+            lines.iter().all(|line| line.chars().count() == 100),
+            "{locale:?}"
+        );
+        assert!(
+            h.text().contains("2"),
+            "{locale:?}: expected redeal count 2 on board"
+        );
+    }
+    set_locale(Locale::EnUs);
+}

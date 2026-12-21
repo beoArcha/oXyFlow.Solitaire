@@ -52,6 +52,7 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
             true
         }
         BoardCommand::Stock
+        | BoardCommand::Redeal
         | BoardCommand::QuickMove
         | BoardCommand::WasteQuickMove
         | BoardCommand::ZoomIn

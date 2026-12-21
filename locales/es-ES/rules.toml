@@ -11,6 +11,7 @@ scorpion = "Escorpión"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Objetivo"
@@ -25,6 +26,7 @@ select = "Coge las cartas bajo el cursor y vuelve a pulsar en una pila de destin
 select_pair = "Elige una carta libre y luego otra libre para eliminar la pareja."
 back = "Cancela las cartas cogidas o sal de la partida."
 stock = "Roba una carta del mazo."
+redeal = "Reúne los abanicos, mezcla de forma determinista y repártelos de nuevo."
 deal = "Reparte una fila nueva desde el mazo."
 deal_scorpion = "En Escorpión y Avispa: reparte las tres cartas del mazo."
 run = "Coge más o menos cartas de una columna."
@@ -184,3 +186,16 @@ moves_5_draw_one = "El mazo voltea una carta cada vez al descarte. Al agotarse, 
 tips_1 = "Vacía primero la reserva: cada columna despejada pone en juego una carta de la reserva."
 tips_2 = "Vigila el rango base; las cartas justo por debajo serán las últimas en subir a las bases."
 tips_3 = "¿Atascado? Pulsa {hint} para una pista o {undo} para deshacer un movimiento."
+
+[belle_lucie]
+goal = "Lleva las 52 cartas a las cuatro bases, construyendo cada palo de as a rey."
+layout_1 = "Diecisiete abanicos tienen tres cartas boca arriba cada uno, y un decimoctavo abanico tiene una carta."
+layout_2 = "No hay mazo ni descarte. La casilla de nuevo reparto junto a las bases muestra cuántos repartos nuevos quedan."
+moves_1 = "Mueve una carta cada vez desde la parte superior de un abanico."
+moves_2 = "Las bases empiezan con ases y suben por palo hasta el rey. Las cartas no salen de las bases."
+moves_3 = "Un abanico acepta una carta un rango menor del mismo palo."
+moves_4 = "Los abanicos vacíos siguen vacíos y no aceptan ninguna carta."
+moves_5 = "Dos veces por partida, pulsa {redeal} o haz clic en la casilla de nuevo reparto para reunir, mezclar y repartir de nuevo las cartas restantes de tres en tres."
+moves_5_merci = "Dos veces por partida, pulsa {redeal} o haz clic en la casilla de nuevo reparto para reunir, mezclar y repartir de nuevo de tres en tres. Tras el último reparto nuevo, puedes extraer una carta enterrada una vez (merci)."
+tips_1 = "Libera ases y cartas bajas enterrados antes de gastar un reparto nuevo."
+tips_2 = "¿Atascado? Pulsa {hint} para una pista o {undo} para deshacer un movimiento."

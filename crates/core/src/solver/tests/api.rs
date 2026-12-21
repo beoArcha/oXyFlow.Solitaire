@@ -225,7 +225,7 @@ fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes
 
     for variant in Variant::ALL
         .into_iter()
-        .filter(|v| !matches!(v, Variant::Canfield))
+        .filter(|v| !matches!(v, Variant::Canfield | Variant::BelleLucie))
     {
         assert!(has_model(variant), "{variant:?}");
     }

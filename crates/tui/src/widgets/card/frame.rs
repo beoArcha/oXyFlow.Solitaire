@@ -8,8 +8,8 @@ use super::paint::Painter;
 use crate::glyphs::Glyphs;
 
 pub(super) struct Edges {
-    corners: [&'static str; 4],
-    horizontal: &'static str,
+    pub(super) corners: [&'static str; 4],
+    pub(super) horizontal: &'static str,
     vertical: &'static str,
 }
 

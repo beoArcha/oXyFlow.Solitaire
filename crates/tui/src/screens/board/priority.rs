@@ -28,3 +28,4 @@ pub(super) const MOVE_KEYS: u8 = 18;
 pub(super) const RULES: u8 = 19;
 pub(super) const BEST_MOVE: u8 = 20;
 pub(super) const WINNABLE: u8 = 21;
+pub(super) const REDEAL: u8 = 22;

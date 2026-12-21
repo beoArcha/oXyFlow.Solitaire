@@ -133,6 +133,9 @@ impl Facts {
         if let Some(text) = counters::stock_text(session) {
             droppable.push(facts.len());
             facts.push(text);
+        } else if let Some(text) = counters::redeal_text(session) {
+            droppable.push(facts.len());
+            facts.push(text);
         }
         if !undo_allowed {
             facts.push(t("board.header.no_undo").into_owned());
@@ -381,6 +384,7 @@ mod tests {
             freecell_cells: FreeCellCells::One,
             canfield_draw_one: true,
             canfield_partial_move: true,
+            belle_lucie_merci: true,
         };
         let klondike = Variant::Klondike(oxysol_core::DrawCount::One);
         assert_eq!(
@@ -429,6 +433,6 @@ mod tests {
                 }
             }
         }
-        assert_eq!(seen.len(), 9, "options pinned: {seen:?}");
+        assert_eq!(seen.len(), 10, "options pinned: {seen:?}");
     }
 }

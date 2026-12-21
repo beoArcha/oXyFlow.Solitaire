@@ -89,6 +89,7 @@ impl GameRules for DrawCount {
             stock: StockKind::DrawToWaste,
             draw_count: plan.draw_count,
             has_reserve: false,
+            has_redeal: false,
             waste_moves: true,
             runs: true,
             pair_removal: false,

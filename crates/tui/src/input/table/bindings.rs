@@ -88,7 +88,7 @@ const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 52] = [
+pub const KEY_TABLE: [Binding; 53] = [
     nav(
         Nav::Up,
         Scope::Global,
@@ -130,6 +130,7 @@ pub const KEY_TABLE: [Binding; 52] = [
     nav(Nav::Home, LIST_SCREENS, &[KeySpec::plain(KeyCode::Home)]),
     nav(Nav::End, LIST_SCREENS, &[KeySpec::plain(KeyCode::End)]),
     board(BoardCommand::Stock, HelpGroup::Board, &[KeySpec::ch('s')]),
+    board(BoardCommand::Redeal, HelpGroup::Board, &[KeySpec::ch('D')]),
     board(
         BoardCommand::QuickMove,
         HelpGroup::Board,

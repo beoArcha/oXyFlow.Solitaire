@@ -301,7 +301,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             seed: 13,
             phased: None,
         }),
-        Variant::Canfield => None,
+        Variant::Canfield | Variant::BelleLucie => None,
         Variant::Golf => Some(MemorySpec {
             node_bytes: 0,
             key_bytes: 4,

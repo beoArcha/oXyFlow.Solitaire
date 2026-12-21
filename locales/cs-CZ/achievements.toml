@@ -81,6 +81,10 @@ condition = "Vyhrát každou variantu TriPeaks"
 name = "Rodina Canfield vyhraná"
 condition = "Vyhrát každou variantu Canfield"
 
+[item.belle_lucie_family_won]
+name = "Belle Lucie vyhrána"
+condition = "Vyhrát každou variantu La Belle Lucie"
+
 [item.every_variant_started]
 name = "Každá varianta zahájena"
 condition = "Zahájit každou variantu alespoň jednou"

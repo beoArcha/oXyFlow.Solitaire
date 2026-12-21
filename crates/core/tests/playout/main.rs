@@ -53,3 +53,8 @@ fn tripeaks_playouts_keep_the_contract() {
 fn canfield_playouts_keep_the_contract() {
     contract::run_family(GameFamily::Canfield);
 }
+
+#[test]
+fn belle_lucie_playouts_keep_the_contract() {
+    contract::run_family(GameFamily::BelleLucie);
+}

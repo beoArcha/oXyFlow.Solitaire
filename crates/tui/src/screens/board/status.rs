@@ -30,6 +30,7 @@ pub(super) const WASTE_TARGET_REJECTS: &str = "board.status.waste_target_rejects
 pub(super) const SOLVED: &str = "board.status.solved";
 pub(super) const MOVED: &str = "board.status.moved";
 pub(super) const DEALT: &str = "board.status.dealt";
+pub(super) const REDEALT: &str = "board.status.redealt";
 pub(super) const REMOVED: &str = "board.status.removed";
 pub(super) const UNDONE: &str = "board.status.undone";
 pub(super) const REDONE: &str = "board.status.redone";
@@ -45,7 +46,8 @@ pub(super) const ZOOM_AUTO: &str = "board.status.zoom_auto";
 pub(super) const fn done_of(mv: Move) -> &'static str {
     match mv {
         Move::Stock => DEALT,
-        Move::Transfer { .. } => MOVED,
+        Move::Redeal => REDEALT,
+        Move::Transfer { .. } | Move::Extract { .. } => MOVED,
         Move::Remove { .. } => REMOVED,
     }
 }

@@ -11,6 +11,7 @@ scorpion = "Akrep"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Amaç"
@@ -25,6 +26,7 @@ select = "İmlecin altındaki kartları alın, sonra hedef desteye bırakmak iç
 select_pair = "Serbest bir kart seçin, sonra çifti kaldırmak için ikinci bir serbest kart seçin."
 back = "Aldığınız kartları iptal edin veya oyundan çıkın."
 stock = "Desteden bir kart çekin."
+redeal = "Yelpazeleri toplayın, deterministik olarak karıştırın ve yeniden dağıtın."
 deal = "Desteden yeni bir sıra dağıtın."
 deal_scorpion = "Akrep ve Yaban Arısı'nda: destenin üç kartını dağıtın."
 run = "Bir sütundan daha fazla veya daha az kart seçin."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Deste ıskartaya tek tek kart çevirir. Deste bitince ıskar
 tips_1 = "Önce yedeği boşaltın: temizlediğiniz her sütun yedekten bir kartı oyuna sokar."
 tips_2 = "Temel sırayı izleyin; hemen altındaki kartlar temel destelere en son gider."
 tips_3 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {undo} tuşuna basın."
+
+[belle_lucie]
+goal = "Tüm 52 kartı dört temele taşıyın; her takımı astan papaza kadar yukarı dizin."
+layout_1 = "On yedi yelpaze üçer açık kart tutar, on sekizinci yelpaze ise bir kart tutar."
+layout_2 = "Deste ve ıskarta yoktur. Temellerin yanındaki yeniden dağıtım alanı kaç yeniden dağıtım kaldığını gösterir."
+moves_1 = "Bir yelpazenin en üstünden seferde bir kart taşıyın."
+moves_2 = "Temeller aslarla başlar ve takıma göre papaza kadar yukarı dizilir. Kartlar temellerden ayrılmaz."
+moves_3 = "Bir yelpaze, aynı takımda bir sıra daha düşük bir kart kabul eder."
+moves_4 = "Boş yelpazeler boş kalır ve kart kabul etmez."
+moves_5 = "Oyun başına iki kez {redeal} tuşuna basın veya yeniden dağıtım alanına tıklayın; kalan kartları toplayıp karıştırın ve üçerli yeniden dağıtın."
+moves_5_merci = "Oyun başına iki kez {redeal} tuşuna basın veya yeniden dağıtım alanına tıklayın; kalan kartları toplayıp karıştırın ve üçerli yeniden dağıtın. Son yeniden dağıtımdan sonra gömülü bir kartı bir kez çıkarabilirsiniz (merci)."
+tips_1 = "Bir yeniden dağıtım harcamadan önce gömülü asları ve düşük kartları kurtarın."
+tips_2 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {undo} tuşuna basın."

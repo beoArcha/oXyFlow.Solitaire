@@ -40,6 +40,7 @@ three_blind_mice = "Sestavte čtyři řady podle barvy od krále k esu; deset sl
 golf = "Hrajte karty ze sloupců na odkládací hromádku, když jsou o jednu hodnotu vyšší nebo nižší."
 tripeaks = "Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu hodnotu vyššími nebo nižšími."
 canfield = "Stavte čtyři základy nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce."
+belle_lucie = "Osmnáct otočených vějířů sestupně v barvě, dvě nová rozdání a volitelné merci."
 
 
 [seed]
@@ -98,6 +99,7 @@ scorpion = "Rodina Škorpion"
 golf = "Rodina Golf"
 tri_peaks = "Rodina TriPeaks"
 canfield = "Rodina Canfield"
+belle_lucie = "Rodina La Belle Lucie"
 
 [search]
 label = "Hledat"

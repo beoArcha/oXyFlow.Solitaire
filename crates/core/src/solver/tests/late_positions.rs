@@ -69,7 +69,7 @@ fn truth(variant: Variant, game: &dyn Game) -> Option<bool> {
         | Variant::Scorpion(_)
         | Variant::Golf
         | Variant::TriPeaks => can_win(game.fork(), EXHAUSTIVE_LIMIT),
-        Variant::Canfield => None,
+        Variant::Canfield | Variant::BelleLucie => None,
     }
 }
 

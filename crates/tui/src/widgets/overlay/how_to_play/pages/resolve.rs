@@ -17,6 +17,7 @@ pub fn resolve_key(
         GameFamily::Golf => resolve_golf(options, key),
         GameFamily::TriPeaks => resolve_tripeaks(options, key),
         GameFamily::Canfield => resolve_canfield(options, key),
+        GameFamily::BelleLucie => resolve_belle_lucie(options, key),
         GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion => Some(key),
     }
 }
@@ -89,6 +90,15 @@ fn resolve_canfield(options: GameOptions, key: &'static str) -> Option<&'static 
         }
         "rules.canfield.moves_5" if options.canfield_draw_one => {
             Some("rules.canfield.moves_5_draw_one")
+        }
+        _ => Some(key),
+    }
+}
+
+fn resolve_belle_lucie(options: GameOptions, key: &'static str) -> Option<&'static str> {
+    match key {
+        "rules.belle_lucie.moves_5" if options.belle_lucie_merci => {
+            Some("rules.belle_lucie.moves_5_merci")
         }
         _ => Some(key),
     }

@@ -82,6 +82,7 @@ impl QuickButton {
             BoardCommand::Winnable => Some(Self::Winnable),
             BoardCommand::BestMove => Some(Self::BestMove),
             BoardCommand::Stock
+            | BoardCommand::Redeal
             | BoardCommand::QuickMove
             | BoardCommand::WasteQuickMove
             | BoardCommand::RunMore

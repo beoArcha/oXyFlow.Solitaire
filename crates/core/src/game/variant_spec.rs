@@ -54,6 +54,8 @@ pub struct VariantSpec {
     pub stock: StockKind,
     /// Whether cells hold dealt reserve cards that leave and accept no incoming cards.
     pub has_reserve: bool,
+    /// Whether the game gathers and redeals its piles with [`crate::Move::Redeal`].
+    pub has_redeal: bool,
     /// Whether cards may be played out of the waste pile.
     pub waste_moves: bool,
     /// Whether tableau moves can carry multi-card runs or groups.
@@ -75,6 +77,7 @@ impl Variant {
             deck_size: facts.deck_size,
             stock: facts.stock,
             has_reserve: facts.has_reserve,
+            has_redeal: facts.has_redeal,
             waste_moves: facts.waste_moves,
             runs: facts.runs,
             pair_removal: facts.pair_removal,
@@ -90,6 +93,11 @@ impl Variant {
     /// Whether the cells of the variant are a reserve rather than free cells.
     pub fn has_reserve(self) -> bool {
         self.rules().facts().has_reserve
+    }
+
+    /// Whether the variant gathers and redeals its piles.
+    pub fn has_redeal(self) -> bool {
+        self.rules().facts().has_redeal
     }
 
     /// Looks up a variant by its stable name or any of its aliases (ASCII case-insensitive,

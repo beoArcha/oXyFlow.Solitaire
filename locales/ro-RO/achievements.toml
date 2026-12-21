@@ -81,6 +81,10 @@ condition = "Câștigă toate variantele TriPeaks"
 name = "Familia Canfield câștigată"
 condition = "Câștigă toate variantele Canfield"
 
+[item.belle_lucie_family_won]
+name = "Belle Lucie câștigată"
+condition = "Câștigă toate variantele La Belle Lucie"
+
 [item.every_variant_started]
 name = "Toate variantele pornite"
 condition = "Pornește fiecare variantă cel puțin o dată"

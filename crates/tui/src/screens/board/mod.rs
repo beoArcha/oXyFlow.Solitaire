@@ -24,6 +24,7 @@ mod now;
 #[cfg(feature = "dev")]
 mod play_code;
 mod priority;
+mod redeal_slot;
 mod state;
 mod status;
 #[cfg(test)]

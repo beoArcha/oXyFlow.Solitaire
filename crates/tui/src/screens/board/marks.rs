@@ -63,9 +63,17 @@ fn hint_source(
 fn hints(piles: &[PileSnapshot], hint: Move) -> Vec<CardPos> {
     match hint {
         Move::Stock => vec![top(piles, PileRef::Stock)],
+        Move::Redeal => Vec::new(),
         Move::Transfer { from, to, count } => hint_source(piles, from, usize::from(count))
             .chain([top(piles, to)])
             .collect(),
+        Move::Extract { from, index, to } => vec![
+            CardPos {
+                pile: from,
+                index: usize::from(index),
+            },
+            top(piles, to),
+        ],
         Move::Remove { first, second } => [Some(first), second]
             .into_iter()
             .flatten()
@@ -97,8 +105,12 @@ pub(super) fn build(
         }),
         selected: pick.map(|pick| CardPos {
             pile: pick.source,
-            index: run_start(piles, pick.source, usize::from(pick.count)),
+            index: pick.extract_index.map_or_else(
+                || run_start(piles, pick.source, usize::from(pick.count)),
+                usize::from,
+            ),
         }),
+        selected_single: pick.is_some_and(|pick| pick.extract_index.is_some()),
         targets: pick
             .map(|pick| pick.choices.iter().filter_map(|c| c.target).collect())
             .unwrap_or_default(),

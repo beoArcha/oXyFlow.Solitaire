@@ -1,5 +1,6 @@
 //! Rules of the games. Internal: callers reach them only through [`crate::deal`].
 
+pub(crate) mod belle_lucie;
 pub(crate) mod canfield;
 pub(crate) mod finish;
 pub(crate) mod freecell;
@@ -170,6 +171,6 @@ pub(crate) fn collect_complete_run(
 fn transfer_parts(mv: Move) -> Option<(PileRef, PileRef, u8)> {
     match mv {
         Move::Transfer { from, to, count } => Some((from, to, count)),
-        Move::Stock | Move::Remove { .. } => None,
+        Move::Stock | Move::Redeal | Move::Remove { .. } | Move::Extract { .. } => None,
     }
 }

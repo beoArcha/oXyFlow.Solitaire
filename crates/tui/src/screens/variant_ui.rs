@@ -149,6 +149,12 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
             goal_key: "rules.canfield.goal",
             slow_to_prove: false,
         },
+        Variant::BelleLucie => VariantUi {
+            difficulty_key: "menu.difficulty.hard",
+            hint_key: "menu.game_hint.belle_lucie",
+            goal_key: "rules.belle_lucie.goal",
+            slow_to_prove: false,
+        },
     }
 }
 

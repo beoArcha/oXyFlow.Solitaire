@@ -11,6 +11,7 @@ scorpion = "Skorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Spielziel"
@@ -25,6 +26,7 @@ select = "Nimm die Karten unter dem Cursor auf und drücke erneut auf einem Ziel
 select_pair = "Wähle eine freie Karte und dann eine zweite freie Karte, um das Paar abzuräumen."
 back = "Nimm aufgenommene Karten zurück oder verlasse das Spiel."
 stock = "Ziehe eine Karte vom Talon."
+redeal = "Sammle die Fächer ein, mische deterministisch und teile sie neu aus."
 deal = "Teile eine neue Reihe vom Talon aus."
 deal_scorpion = "Bei Skorpion und Wespe: Teile die drei Karten des Talons aus."
 run = "Nimm mehr oder weniger Karten einer Spalte auf."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Der Talon legt jeweils eine Karte offen ab. Ist der Talon le
 tips_1 = "Leere zuerst die Reserve: jede geräumte Spalte bringt eine Reservekarte ins Spiel."
 tips_2 = "Behalte den Startrang im Blick; Karten direkt darunter gehen zuletzt auf die Ablagen."
 tips_3 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."
+
+[belle_lucie]
+goal = "Bringe alle 52 Karten auf die vier Ablagen und baue jede in Farbe von Ass bis König auf."
+layout_1 = "Siebzehn Fächer enthalten je drei offene Karten, ein achtzehntes Fach eine Karte."
+layout_2 = "Es gibt weder Talon noch Ablagestapel. Das Feld für die Neuausteilung neben den Ablagen zeigt, wie viele Neuausteilungen übrig sind."
+moves_1 = "Bewege eine Karte nach der anderen von der Oberseite eines Faches."
+moves_2 = "Ablagen beginnen mit Assen und bauen in Farbe bis zum König auf. Karten verlassen die Ablagen nicht."
+moves_3 = "Ein Fach nimmt eine Karte auf, die in derselben Farbe einen Rang tiefer liegt."
+moves_4 = "Leere Fächer bleiben leer und nehmen keine Karte auf."
+moves_5 = "Drücke zweimal pro Spiel {redeal} oder klicke auf das Feld für die Neuausteilung, um die restlichen Karten einzusammeln, zu mischen und in Dreiern neu auszuteilen."
+moves_5_merci = "Drücke zweimal pro Spiel {redeal} oder klicke auf das Feld für die Neuausteilung, um einzusammeln, zu mischen und in Dreiern neu auszuteilen. Nach der letzten Neuausteilung darfst du einmal eine vergrabene Karte herausnehmen (Merci)."
+tips_1 = "Befreie vergrabene Asse und niedrige Karten, bevor du eine Neuausteilung einsetzt."
+tips_2 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."

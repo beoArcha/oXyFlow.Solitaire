@@ -11,6 +11,7 @@ scorpion = "Skorpionen"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Målet"
@@ -25,6 +26,7 @@ select = "Ta upp korten under markören, tryck sedan igen på en målhög för a
 select_pair = "Ta ett ledigt kort, välj sedan ett andra ledigt kort för att ta bort paret."
 back = "Avbryt korten du tog upp, eller lämna spelet."
 stock = "Dra ett kort från talongen."
+redeal = "Samla solfjädrarna, blanda deterministiskt och dela ut dem igen."
 deal = "Dela ut en ny rad från talongen."
 deal_scorpion = "I Skorpionen och Getingen: dela ut talongens tre kort."
 run = "Ta upp fler eller färre kort i en kolumn."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Talongen vänder ett kort i taget till kasthögen. När den 
 tips_1 = "Töm reserven först: varje kolumn du rensar drar in ett reservkort i spel."
 tips_2 = "Håll koll på basvalören; korten strax under den hamnar sist på bashögarna."
 tips_3 = "Fastnat? Tryck {hint} för ett tips, eller {undo} för att ta tillbaka ett drag."
+
+[belle_lucie]
+goal = "Flytta alla 52 kort till de fyra grundhögarna och bygg varje färg upp från ess till kung."
+layout_1 = "Sjutton solfjädrar håller tre uppåtvända kort var, och en artonde solfjäder håller ett kort."
+layout_2 = "Det finns ingen talong eller kasthög. Omdelningsfältet bredvid grundhögarna visar hur många omdelningar som återstår."
+moves_1 = "Flytta ett kort i taget från toppen av en solfjäder."
+moves_2 = "Grundhögarna börjar med ess och byggs upp i färg till kung. Kort lämnar inte grundhögarna."
+moves_3 = "En solfjäder tar emot ett kort en valör lägre i samma färg."
+moves_4 = "Tomma solfjädrar förblir tomma och tar inte emot något kort."
+moves_5 = "Två gånger per spel, tryck {redeal} eller klicka på omdelningsfältet för att samla, blanda och dela ut de återstående korten i grupper om tre."
+moves_5_merci = "Två gånger per spel, tryck {redeal} eller klicka på omdelningsfältet för att samla, blanda och dela ut igen i grupper om tre. Efter den sista omdelningen får du ta ut ett begravt kort en gång (merci)."
+tips_1 = "Frigör begravda ess och låga kort innan du använder en omdelning."
+tips_2 = "Fastnat? Tryck {hint} för ett tips, eller {undo} för att ta tillbaka ett drag."

@@ -40,6 +40,7 @@ three_blind_mice = "Forma cuatro secuencias del rey al as; diez columnas, dos ca
 golf = "Juega cartas de las columnas al descarte cuando sean un rango mayores o menores."
 tripeaks = "Despeja los tres picos al descarte jugando cartas un rango mayores o menores."
 canfield = "Construye cuatro bases desde un rango inicial; una reserva de 13 cartas llena las columnas vacías."
+belle_lucie = "Dieciocho abanicos boca arriba que bajan por palo, con dos repartos nuevos y merci opcional."
 
 [seed]
 title_game = "Nueva partida con semilla: {game}"
@@ -97,6 +98,7 @@ scorpion = "Familia Escorpión"
 golf = "Familia Golf"
 tri_peaks = "Familia TriPeaks"
 canfield = "Familia Canfield"
+belle_lucie = "Familia La Belle Lucie"
 
 [search]
 label = "Buscar"

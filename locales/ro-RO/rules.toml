@@ -11,6 +11,7 @@ scorpion = "Scorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Scop"
@@ -25,6 +26,7 @@ select = "Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă de
 select_pair = "Alege o carte liberă, apoi o a doua carte liberă pentru a elimina perechea."
 back = "Anulează cărțile ridicate sau părăsește jocul."
 stock = "Trage o carte din pachet."
+redeal = "Adună evantaiele, amestecă determinist și împarte-le din nou."
 deal = "Împarte un rând nou din pachet."
 deal_scorpion = "În Scorpion și Viespe: împarte cele trei cărți din pachet."
 run = "Ridică mai multe sau mai puține cărți dintr-o coloană."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Pachetul întoarce câte o carte pe grămadă. Când se term
 tips_1 = "Golește rezerva prima: fiecare coloană eliberată aduce în joc o carte din rezervă."
 tips_2 = "Urmărește rangul de bază; cărțile aflate imediat sub el merg ultimele pe baze."
 tips_3 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o mutare."
+
+[belle_lucie]
+goal = "Mută toate cele 52 de cărți pe cele patru fundații, construind fiecare culoare de la as la rege."
+layout_1 = "Șaptesprezece evantaie au câte trei cărți cu fața în sus, iar al optsprezecelea evantai are o carte."
+layout_2 = "Nu există pachet sau grămadă. Locul de reîmpărțire de lângă fundații arată câte reîmpărțiri au rămas."
+moves_1 = "Mută câte o carte din vârful unui evantai."
+moves_2 = "Fundațiile încep cu așii și se construiesc în sus pe culoare până la rege. Cărțile nu părăsesc fundațiile."
+moves_3 = "Un evantai acceptă o carte cu un rang mai mic în aceeași culoare."
+moves_4 = "Evantaiele goale rămân goale și nu acceptă nicio carte."
+moves_5 = "De două ori pe joc, apasă {redeal} sau dă clic pe locul de reîmpărțire pentru a aduna, amesteca și reîmpărți cărțile rămase câte trei."
+moves_5_merci = "De două ori pe joc, apasă {redeal} sau dă clic pe locul de reîmpărțire pentru a aduna, amesteca și reîmpărți câte trei. După ultima reîmpărțire, poți extrage o singură dată o carte acoperită (merci)."
+tips_1 = "Eliberează așii și cărțile mici acoperite înainte de a cheltui o reîmpărțire."
+tips_2 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o mutare."

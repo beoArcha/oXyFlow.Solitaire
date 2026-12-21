@@ -315,5 +315,6 @@ pub(super) fn compute(
     BoardGeometry {
         card: grid.size,
         piles: placed,
+        redeal: None,
     }
 }

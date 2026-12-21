@@ -40,6 +40,7 @@ three_blind_mice = "Bouw vier reeksen van koning tot aas; tien kolommen, twee re
 golf = "Speel kaarten van de kolommen op de aflegstapel als ze één rang hoger of lager zijn."
 tripeaks = "Ruim de drie pieken op de aflegstapel op met kaarten één rang hoger of lager."
 canfield = "Bouw vier basisstapels op vanaf een startrang; een reserve van 13 kaarten vult lege kolommen."
+belle_lucie = "Achttien open waaiers aflopend per kleur, met twee herdelingen en optionele merci."
 
 
 [seed]
@@ -98,6 +99,7 @@ scorpion = "Schorpioen-familie"
 golf = "Golf-familie"
 tri_peaks = "TriPeaks-familie"
 canfield = "Canfield-familie"
+belle_lucie = "La Belle Lucie-familie"
 
 [search]
 label = "Zoeken"

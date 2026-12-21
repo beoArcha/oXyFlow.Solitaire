@@ -79,6 +79,8 @@ pub struct GameOptions {
     pub canfield_draw_one: bool,
     /// Canfield: whether a top run of a column may move instead of only a whole column.
     pub canfield_partial_move: bool,
+    /// La Belle Lucie: whether one buried card may be extracted once after the last redeal.
+    pub belle_lucie_merci: bool,
 }
 
 impl GameOptions {
@@ -93,6 +95,7 @@ impl GameOptions {
         freecell_cells: FreeCellCells::Four,
         canfield_draw_one: false,
         canfield_partial_move: false,
+        belle_lucie_merci: false,
     };
 
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
@@ -132,6 +135,7 @@ pub enum OptionId {
     TriPeaksNoWrap,
     CanfieldDrawOne,
     CanfieldPartialMove,
+    BelleLucieMerci,
 }
 
 const BOOL_STRS: &[&str] = &["false", "true"];

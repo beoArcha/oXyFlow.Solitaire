@@ -12,7 +12,9 @@ impl Golf {
         match mv {
             Move::Stock => self.draw(),
             Move::Transfer { from, to, count } => self.play(from, to, count),
-            Move::Remove { .. } => Err(MoveError::Unsupported),
+            Move::Remove { .. } | Move::Redeal | Move::Extract { .. } => {
+                Err(MoveError::Unsupported)
+            }
         }
     }
 

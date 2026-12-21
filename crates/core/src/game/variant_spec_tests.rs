@@ -140,14 +140,15 @@ fn waste_moves_runs_and_foundation_order_match_variant_rules() {
 
         let expected_runs = !matches!(
             variant.family(),
-            GameFamily::Pyramid | GameFamily::Golf | GameFamily::TriPeaks
+            GameFamily::Pyramid | GameFamily::Golf | GameFamily::TriPeaks | GameFamily::BelleLucie
         );
         assert_eq!(spec.runs, expected_runs, "{variant:?}");
 
         let expected_foundation = match variant.family() {
-            GameFamily::Klondike | GameFamily::FreeCell | GameFamily::Yukon => {
-                FoundationOrder::AceUp
-            }
+            GameFamily::Klondike
+            | GameFamily::FreeCell
+            | GameFamily::Yukon
+            | GameFamily::BelleLucie => FoundationOrder::AceUp,
             GameFamily::Canfield => FoundationOrder::BaseUp,
             GameFamily::Spider | GameFamily::Scorpion => FoundationOrder::KingDown,
             GameFamily::Pyramid => FoundationOrder::PairsToThirteen,
@@ -177,6 +178,7 @@ fn all_twenty_one_variant_specs_are_pinned() {
                 deck_size: deck_stock.0,
                 stock: deck_stock.1,
                 has_reserve: flags[0],
+                has_redeal: matches!(family, GameFamily::BelleLucie),
                 waste_moves: flags[1],
                 runs: flags[2],
                 pair_removal: flags[3],
@@ -390,6 +392,15 @@ fn all_twenty_one_variant_specs_are_pinned() {
             (S, DrawToWaste),
             [true, true, true, false],
             BaseUp,
+        ),
+        row(
+            Variant::BelleLucie,
+            F::BelleLucie,
+            "belle_lucie",
+            &["la_belle_lucie", "la-belle-lucie"],
+            (S, NoStock),
+            [false, false, false, false],
+            AceUp,
         ),
     ];
 

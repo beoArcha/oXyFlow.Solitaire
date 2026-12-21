@@ -23,7 +23,9 @@ impl Spider {
         match mv {
             Move::Stock => self.deal_row(),
             Move::Transfer { from, to, count } => self.transfer(from, to, count),
-            Move::Remove { .. } => Err(MoveError::Unsupported),
+            Move::Remove { .. } | Move::Redeal | Move::Extract { .. } => {
+                Err(MoveError::Unsupported)
+            }
         }
     }
 

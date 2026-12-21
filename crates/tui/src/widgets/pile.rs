@@ -38,8 +38,12 @@ pub struct Marks {
     pub reserve_count: bool,
     /// The card under the cursor.
     pub focus: Option<CardPos>,
-    /// The first card of the picked run; it and every card above it count as selected.
+    /// The first card of the picked run; it and every card above it count as selected (or only
+    /// that card when `selected_single` is true).
     pub selected: Option<CardPos>,
+    /// When true, only the exact card at `selected` is highlighted (used for extracting a buried
+    /// card with merci).
+    pub selected_single: bool,
     /// Piles that accept the picked run; the top card or the empty slot is highlighted.
     pub targets: Vec<PileRef>,
     /// Hinted cards, the moved ones first and the destination last; a hinted target pile is its
@@ -56,9 +60,14 @@ impl Marks {
         let top = index + 1 >= len;
         Mark {
             focus: self.focus == Some(here),
-            selected: self
-                .selected
-                .is_some_and(|picked| picked.pile == pile && index >= picked.index),
+            selected: self.selected.is_some_and(|picked| {
+                picked.pile == pile
+                    && if self.selected_single {
+                        index == picked.index
+                    } else {
+                        index >= picked.index
+                    }
+            }),
             target: top && self.targets.contains(&pile),
             hint: self.hint_role(here),
             blocked: self.blocked.contains(&pile),

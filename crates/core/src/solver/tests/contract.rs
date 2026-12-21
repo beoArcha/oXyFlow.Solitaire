@@ -49,7 +49,9 @@ const fn expected(variant: Variant) -> Expected {
         Variant::Klondike(_) | Variant::FreeCell(_) | Variant::Yukon(_) => (true, true),
         Variant::Pyramid(_) => (true, false),
         Variant::Spider(_) | Variant::Scorpion(_) => (false, true),
-        Variant::Golf | Variant::TriPeaks | Variant::Canfield => (false, false),
+        Variant::Golf | Variant::TriPeaks | Variant::Canfield | Variant::BelleLucie => {
+            (false, false)
+        }
     };
     Expected { settles, finishes }
 }

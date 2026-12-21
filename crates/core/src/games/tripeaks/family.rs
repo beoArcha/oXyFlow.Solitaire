@@ -34,6 +34,7 @@ impl GameRules for TriPeaksRules {
             stock: StockKind::DrawToWaste,
             draw_count: 1,
             has_reserve: false,
+            has_redeal: false,
             waste_moves: false,
             runs: false,
             pair_removal: false,

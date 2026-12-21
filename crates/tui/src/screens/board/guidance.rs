@@ -64,6 +64,19 @@ fn stock_part(action: BoardInput, variant: Variant) -> Part {
 
 fn same_move(left: Move, right: Move) -> bool {
     match (left, right) {
+        (Move::Redeal, Move::Redeal) => true,
+        (
+            Move::Extract {
+                from: f1,
+                index: i1,
+                to: t1,
+            },
+            Move::Extract {
+                from: f2,
+                index: i2,
+                to: t2,
+            },
+        ) => f1 == f2 && i1 == i2 && t1 == t2,
         (
             Move::Remove {
                 first: a1,
@@ -109,9 +122,26 @@ fn same_move(left: Move, right: Move) -> bool {
                 count: c2,
             },
         ) => f1 == f2 && t1 == t2 && c1 == c2,
-        (Move::Stock, Move::Transfer { .. } | Move::Remove { .. })
-        | (Move::Transfer { .. }, Move::Stock | Move::Remove { .. })
-        | (Move::Remove { .. }, Move::Stock | Move::Transfer { .. }) => false,
+        (
+            Move::Stock,
+            Move::Redeal | Move::Transfer { .. } | Move::Extract { .. } | Move::Remove { .. },
+        )
+        | (
+            Move::Redeal,
+            Move::Stock | Move::Transfer { .. } | Move::Extract { .. } | Move::Remove { .. },
+        )
+        | (
+            Move::Transfer { .. },
+            Move::Stock | Move::Redeal | Move::Extract { .. } | Move::Remove { .. },
+        )
+        | (
+            Move::Extract { .. },
+            Move::Stock | Move::Redeal | Move::Transfer { .. } | Move::Remove { .. },
+        )
+        | (
+            Move::Remove { .. },
+            Move::Stock | Move::Redeal | Move::Transfer { .. } | Move::Extract { .. },
+        ) => false,
     }
 }
 
@@ -214,6 +244,12 @@ impl BoardScreen {
             possible.push(stock_part(stock, variant));
         }
         usable.extend(stock_ready.then_some(stock));
+        let redeal = BoardInput::Command(BoardCommand::Redeal);
+        let redeal_ready = legal.contains(&Move::Redeal);
+        if Requirement::Redeal.satisfied(variant) && redeal_ready {
+            possible.extend(table_part(redeal));
+            usable.push(redeal);
+        }
         possible.push(plain(MOVE_KEY, priority_of(BoardInput::Nav(Nav::Up))));
         let hint_cmd = BoardInput::Command(BoardCommand::Hint);
         if hint {
@@ -290,9 +326,26 @@ fn carrying(variant: Variant, piles: &[PileSnapshot], pick: &Pick, quick_move: b
         usable.push(BoardInput::Command(BoardCommand::QuickMove));
     }
     usable.extend(ALWAYS);
+    let (now, shorter) = match pick.extract_index {
+        Some(index) => {
+            let len = piles
+                .iter()
+                .find(|s| s.pile == pick.source)
+                .map_or(0, |s| s.cards.len());
+            let depth = len.saturating_sub(usize::from(index)).max(1);
+            let card_text = now::browsing(variant, piles, pick.source, depth);
+            let targets_text = crate::announce::targets_text(targets);
+            let full = format!("{card_text} ({targets_text})");
+            (full, vec![card_text])
+        }
+        None => (
+            now::carrying(variant, piles, pick.source, pick.count, targets),
+            now::carrying_shorter(variant, piles, pick.source, pick.count, targets),
+        ),
+    };
     Guidance {
-        now: now::carrying(variant, piles, pick.source, pick.count, targets),
-        shorter: now::carrying_shorter(variant, piles, pick.source, pick.count, targets),
+        now,
+        shorter,
         possible,
         tail: tail(false),
         usable,

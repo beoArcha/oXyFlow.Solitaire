@@ -3,6 +3,7 @@
 mod assist;
 mod aura;
 mod aura_look;
+mod belle_lucie;
 mod bottom_bar_aes;
 mod cache;
 mod canfield;

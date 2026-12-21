@@ -11,6 +11,7 @@ scorpion = "Scorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Objectif"
@@ -25,6 +26,7 @@ select = "Prends les cartes sous le curseur, puis appuie à nouveau sur une pile
 select_pair = "Choisis une carte libre, puis une deuxième carte libre pour retirer la paire."
 back = "Repose les cartes prises, ou quitte la partie."
 stock = "Pioche une carte."
+redeal = "Rassemble les éventails, mélange de façon déterministe et redistribue-les."
 deal = "Distribue une nouvelle rangée depuis la pioche."
 deal_scorpion = "Au Scorpion et à Guêpe : distribue les trois cartes de la pioche."
 run = "Prends plus ou moins de cartes d'une colonne."
@@ -184,3 +186,16 @@ moves_5_draw_one = "La pioche retourne une carte à la fois sur la défausse. É
 tips_1 = "Vide la réserve en priorité : chaque colonne libérée en sort une carte."
 tips_2 = "Garde le rang de base en tête ; les cartes juste en dessous partiront en dernier."
 tips_3 = "Bloqué ? Appuie sur {hint} pour un conseil, ou sur {undo} pour annuler un coup."
+
+[belle_lucie]
+goal = "Déplace les 52 cartes sur les quatre fondations en montant chaque couleur de l'as au roi."
+layout_1 = "Dix-sept éventails tiennent chacun trois cartes face visible, et un dix-huitième éventail tient une carte."
+layout_2 = "Il n'y a ni pioche ni défausse. L'emplacement de redistribution près des fondations indique combien de redistributions restent."
+moves_1 = "Déplace une carte à la fois depuis le dessus d'un éventail."
+moves_2 = "Les fondations commencent avec les as et montent par couleur jusqu'au roi. Les cartes ne quittent pas les fondations."
+moves_3 = "Un éventail accepte une carte d'un rang inférieur dans la même couleur."
+moves_4 = "Les éventails vides restent vides et n'acceptent aucune carte."
+moves_5 = "Deux fois par partie, appuie sur {redeal} ou clique sur l'emplacement de redistribution pour rassembler, mélanger et redistribuer les cartes restantes par trois."
+moves_5_merci = "Deux fois par partie, appuie sur {redeal} ou clique sur l'emplacement de redistribution pour rassembler, mélanger et redistribuer par trois. Après la dernière redistribution, tu peux extraire une carte enfouie une fois (merci)."
+tips_1 = "Dégage les as enterrés et les cartes basses avant de dépenser une redistribution."
+tips_2 = "Bloqué ? Appuie sur {hint} pour un conseil, ou sur {undo} pour annuler un coup."

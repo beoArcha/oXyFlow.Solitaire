@@ -11,6 +11,7 @@ scorpion = "Skorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Cel gry"
@@ -25,6 +26,7 @@ select = "Bierze karty spod kursora. Naciśnij ponownie na stosie docelowym, aby
 select_pair = "Wybiera wolną kartę, a potem drugą, aby usunąć parę."
 back = "Odkłada wybrane karty albo opuszcza grę."
 stock = "Dobiera kartę z talii."
+redeal = "Zbiera wachlarze, tasuje deterministycznie i rozdaje je ponownie."
 deal = "Rozdaje nowy rząd kart z talii."
 deal_scorpion = "W Skorpionie i Osie: rozdaje trzy karty z talii."
 run = "Bierze więcej lub mniej kart z kolumny."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Talia wykłada po jednej karcie na stos odrzuconych. Po wycz
 tips_1 = "Najpierw opróżnij rezerwę: każda oczyszczona kolumna wprowadza do gry kolejną kartę z rezerwy."
 tips_2 = "Pamiętaj o randze bazowej; karty o jeden niższe trafiają na stosy bazowe jako ostatnie."
 tips_3 = "Utknąłeś? Naciśnij {hint}, aby zobaczyć podpowiedź, lub {undo}, aby cofnąć ruch."
+
+[belle_lucie]
+goal = "Przenieś wszystkie 52 karty na cztery stosy bazowe, budując każdy kolor od asa do króla."
+layout_1 = "Siedemnaście wachlarzy po trzy odkryte karty każdy, a osiemnasty wachlarz ma jedną kartę."
+layout_2 = "Nie ma talii ani stosu odrzuconych. Miejsce ponownego rozdania obok stosów bazowych pokazuje, ile ponownych rozdań zostało."
+moves_1 = "Przenoś po jednej karcie z wierzchu wachlarza."
+moves_2 = "Stosy bazowe zaczynają się od asów i budują w kolorze do króla. Karty nie schodzą ze stosów bazowych."
+moves_3 = "Wachlarz przyjmuje kartę o jedną rangę niższą w tym samym kolorze."
+moves_4 = "Puste wachlarze pozostają puste i nie przyjmują żadnej karty."
+moves_5 = "Dwa razy w grze naciśnij {redeal} lub kliknij miejsce ponownego rozdania, aby zebrać, przetasować i ponownie rozdać pozostałe karty po trzy."
+moves_5_merci = "Dwa razy w grze naciśnij {redeal} lub kliknij miejsce ponownego rozdania, aby zebrać, przetasować i ponownie rozdać po trzy. Po ostatnim ponownym rozdaniu możesz raz wyciągnąć jedną zasypaną kartę (merci)."
+tips_1 = "Uwolnij zasypane asy i niskie karty, zanim zużyjesz ponowne rozdanie."
+tips_2 = "Utknąłeś? Naciśnij {hint}, aby zobaczyć podpowiedź, lub {undo}, aby cofnąć ruch."

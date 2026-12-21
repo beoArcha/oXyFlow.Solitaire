@@ -97,6 +97,9 @@ impl BoardScreen {
             if self.on_seed(cell, ctx.now, ctx.glyphs) {
                 return self.dispatch(BoardInput::Command(BoardCommand::CopySeed));
             }
+            if self.on_redeal_slot(cell) {
+                return self.dispatch(BoardInput::Command(BoardCommand::Redeal));
+            }
             return self.press(cell, ctx.now);
         }
         if let Some(cell) = left_release(event) {
@@ -146,6 +149,12 @@ impl BoardScreen {
         self.chrome()
             .guide
             .and_then(guide::new_game::button)
+            .is_some_and(|rect| rect.contains(Position::new(cell.0, cell.1)))
+    }
+
+    fn on_redeal_slot(&self, cell: (u16, u16)) -> bool {
+        self.placed()
+            .and_then(|geometry| geometry.redeal)
             .is_some_and(|rect| rect.contains(Position::new(cell.0, cell.1)))
     }
 

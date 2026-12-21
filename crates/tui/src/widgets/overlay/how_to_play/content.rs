@@ -42,6 +42,7 @@ pub struct Row {
 fn placeholders() -> Vec<(&'static str, String)> {
     [
         ("stock", Action::Board(BoardCommand::Stock)),
+        ("redeal", Action::Board(BoardCommand::Redeal)),
         ("hint", Action::Board(BoardCommand::Hint)),
         ("undo", Action::Board(BoardCommand::Undo)),
         ("quick", Action::Board(BoardCommand::QuickMove)),

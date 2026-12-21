@@ -81,6 +81,10 @@ condition = "Vinn varje variant av TriPeaks"
 name = "Canfield-familjen vunnen"
 condition = "Vinn varje variant av Canfield"
 
+[item.belle_lucie_family_won]
+name = "La Belle Lucie-familjen vunnen"
+condition = "Vinn varje variant av La Belle Lucie"
+
 [item.every_variant_started]
 name = "Varje variant startad"
 condition = "Starta varje variant minst en gång"

@@ -90,6 +90,9 @@ fn draw_board(
         #[cfg(feature = "dev")]
         record_pile_trace(snapshot, placed, geometry.card);
     }
+    if let (Some(rect), Some(status)) = (geometry.redeal, session.game().redeal_status()) {
+        super::redeal_slot::draw(frame.buffer_mut(), rect, status, ctx);
+    }
     aura::draw(frame.buffer_mut(), body, geometry, marks, ctx);
 }
 

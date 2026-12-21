@@ -107,7 +107,7 @@ fn every_sub_enum_member_appears_in_canonical_tabs() {
             }
         }
     }
-    assert_eq!(seen_ids.len(), 9, "the nine options: {seen_ids:?}");
+    assert_eq!(seen_ids.len(), 10, "the ten options: {seen_ids:?}");
     for font in FontField::ALL {
         assert!(canonical.contains(&Field::Font(font)), "missing {font:?}");
     }

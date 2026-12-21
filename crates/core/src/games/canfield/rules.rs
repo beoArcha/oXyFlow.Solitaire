@@ -13,7 +13,9 @@ impl Canfield {
         match mv {
             Move::Stock => self.talon.draw_or_recycle(),
             Move::Transfer { from, to, count } => self.transfer(from, to, count),
-            Move::Remove { .. } => Err(MoveError::Unsupported),
+            Move::Remove { .. } | Move::Redeal | Move::Extract { .. } => {
+                Err(MoveError::Unsupported)
+            }
         }
     }
 
