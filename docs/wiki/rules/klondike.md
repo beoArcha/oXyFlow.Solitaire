@@ -46,4 +46,5 @@ Two rows in Settings, Gameplay change the rules of the next Klondike game, Draw 
   never.
 - **Klondike empty column:** King only (default) or Any card.
 
-The winnable search, the curated deals and the winnable check (`w`) work only with the defaults.
+The winnable search and the winnable check (`w`) work with every rule option; the curated deals are rated for the
+default rules.

@@ -22,11 +22,13 @@ nella finestra di aiuto (`i`, "Come giocare") e, più in dettaglio, nella
 
 ### Opzioni delle regole
 
-Sette righe in Impostazioni, scheda Gioco, cambiano le regole della partita successiva: Klondike: passaggi del mazzo
+Dieci righe in Impostazioni, scheda Gioco, cambiano le regole della partita successiva: Klondike: passaggi del mazzo
 (Illimitati, 3 o 1) e Klondike: colonna vuota (Solo Re o Qualsiasi carta), la regola di distribuzione di Spider (Prima
 riempi le colonne o Anche con colonna vuota), le celle libere di FreeCell (da 1 a 4, per FreeCell e Baker's Game), Golf:
-Re e Asso, Golf: su un Re e TriPeaks: Re e Asso. Una regola cambiata è mostrata sul tavolo. Le distribuzioni risolvibili,
-le distribuzioni selezionate e la verifica di risolvibilità richiedono le regole predefinite.
+Re e Asso, Golf: su un Re, TriPeaks: Re e Asso, Canfield: pesca dal mazzo, Canfield: mosse di colonna e La Belle Lucie:
+merci. Una regola cambiata è mostrata sul tavolo. La ricerca di distribuzioni risolvibili e la verifica di
+risolvibilità funzionano con ogni opzione delle regole; le distribuzioni selezionate sono valutate per le regole
+predefinite.
 
 ## Distribuzioni: seed, distribuzioni risolvibili e difficoltà
 
@@ -35,7 +37,7 @@ Ogni distribuzione ha un **seed**. Copialo con `c` per rigiocare la distribuzion
 - **Solo distribuzioni risolvibili.** Una nuova partita può attendere una distribuzione che il risolutore integrato ha
   dimostrato risolvibile. Il risolutore conosce ogni carta, quindi "risolvibile" significa che la distribuzione si può
   vincere, non che sia facile. Si attiva e si disattiva con `w` nel menu dei giochi o nelle impostazioni, scheda Gioco.
-  Il menu dei giochi segna ogni gioco che non ha questa ricerca, anche uno a cui hai cambiato le regole.
+  Il menu dei giochi segna ogni gioco che non ha questa ricerca.
 - **È vincibile?** Durante una partita, `w` pone al risolutore due domande insieme e mostra entrambe le risposte sul
   tavolo: se questa distribuzione si può vincere (`La mano:`) e se si può ancora vincere da dove sei (`Da qui:`). Ogni
   risposta è vincibile, non vincibile o ignoto, con un segno oltre che con un colore.
@@ -58,8 +60,10 @@ tranne la famiglia Scorpione.
 - **Pannello mosse possibili** (`v`): le azioni del gioco con i loro tasti, segnate quando funzionano ora, e il motivo
   quando non funzionano (se lo spazio verticale lo consente, o nella sua finestra). Qui l'azione del mazzo si chiama
   "Gira mazzo", come nella guida e nella riga `Fai:` sotto il tavolo.
-- **Suggerimenti** (`h`): il gioco segna una mossa sul tavolo e la nomina. I suggerimenti usano solo ciò che puoi vedere:
-  non guardano mai le carte coperte né il mazzo.
+- **Suggerimenti** (`h`): il gioco segna una mossa sul tavolo e la nomina. Per impostazione predefinita i suggerimenti
+  usano solo ciò che il giocatore può vedere; **Conoscenza dei suggerimenti** può consentire la conoscenza completa.
+  **Mossa migliore (coperte)** (`b`) è la mossa vincente che trova il risolutore: guarda le carte coperte e conta come
+  suggerimento.
 - **Mosse rapide**: `a` manda le carte sotto il cursore alla loro meta migliore, `e` fa lo stesso per la carta in cima
   agli scarti da qualsiasi punto del tavolo, e un doppio clic funziona come `a`. Le mosse rapide si possono disattivare
   nelle impostazioni o nelle opzioni rapide (`o`) se preferisci posare ogni carta da solo.
@@ -102,7 +106,7 @@ Le impostazioni hanno cinque schede:
   di vittoria. Il timbro cambia il suono di ogni effetto e di ogni brano; i generi scelgono quali brani suonano. Il
   pulsante alla fine di una riga riproduce un estratto e un secondo clic lo ferma; `p` fa lo stesso per la riga scelta.
 - **Gioco** contiene gli aiuti: i pannelli guida e mosse possibili, completamento auto, mossa rapida, il tasto scarti,
-  la finestra senza mosse, solo smazzate vincibili, la vista e il formato della partita esportata, le sette
+  la finestra senza mosse, la conoscenza dei suggerimenti, la memoria del mazzo, solo smazzate vincibili, la vista e il formato della partita esportata, le dieci
   [opzioni delle regole](#opzioni-delle-regole) e la cancellazione di cronologia e statistiche.
 
 Un'anteprima accanto all'elenco mostra una modifica prima che tu la tenga, su Popolari, Carte e Schermo. L'elenco resta
@@ -110,7 +114,7 @@ al suo posto mentre cambi un valore. Audio e Gioco non hanno anteprima e centran
 
 ## Carte e tavolo
 
-- **Otto stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo, Svizzero, Ungherese e Russo, ognuno
+- **Nove stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo, Portoghese, Svizzero, Ungherese e Russo, ognuno
   con i propri segni di seme o i nomi delle figure.
 - **Due stili di dorsi** (Reticolo e Ornamento) e il **colore dei dorsi** dal tema, Monokai o Dracula.
 - **Colore delle facce**: quello del tema, bianco, avorio, grigio chiaro o scuro.
@@ -160,8 +164,9 @@ copiarlo o far verificare al risolutore se una distribuzione era risolvibile.
 
 ## Obiettivi
 
-Cinque obiettivi da ottenere: Prima partita, Prima vittoria, Primo riavvio, Vittoria dopo riavvio e Dieci vittorie. Quando
-ne ottieni uno, un avviso con la sua icona e il suo nome appare per qualche secondo in fondo allo schermo. La schermata
+Ci sono 23 obiettivi da ottenere: la prima partita, la prima vittoria, il primo riavvio, la vittoria dopo riavvio, dieci
+vittorie, la vittoria in ogni variante di una famiglia, l’avvio di ogni variante, le vittorie di fila e in totale, e una
+vittoria senza suggerimenti né annulla. Quando ne ottieni uno, un avviso con la sua icona e il suo nome appare per qualche secondo in fondo allo schermo, e l’ultimo compare nell’angolo in alto a destra del menu principale e del tavolo quando c’è spazio. La schermata
 Obiettivi del menu principale li elenca tutti con la condizione e la data in cui ciascuno è stato ottenuto; uno non ancora
 ottenuto mostra `·` e "Non ancora", così la differenza non dipende dal colore.
 
