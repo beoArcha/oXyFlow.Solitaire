@@ -100,7 +100,7 @@ Ustawienia mają pięć zakładek:
   zmienia to, jak brzmi każdy efekt i każdy utwór; gatunki wybierają, które utwory grają. Przycisk na końcu wiersza
   odtwarza próbkę dźwięku, a drugie kliknięcie ją zatrzymuje; `p` robi to samo z wybranym wierszem.
 - **Rozgrywka** zawiera pomoce: panele przewodnika i możliwych ruchów, automatyczne kończenie, szybki ruch, klawisz
-  odrzuconych, okno braku ruchów, tylko rozdania do wygrania, widok i format eksportowanej gry, siedem [opcji
+  odrzuconych, okno braku ruchów, wiedzę podpowiedzi, pamięć talii, tylko rozdania do wygrania, widok i format eksportowanej gry, siedem [opcji
   zasad](#opcje-zasad) oraz czyszczenie
   historii i statystyk.
 
@@ -109,7 +109,7 @@ miejscu, kiedy zmieniasz wartość. Dźwięk i Rozgrywka nie mają podglądu i w
 
 ## Karty i stół
 
-- **Osiem stylów awersów**: Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Szwajcarski, Węgierski i Rosyjski,
+- **Dziewięć stylów awersów**: Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Portugalski, Szwajcarski, Węgierski i Rosyjski,
   każdy z własnymi znakami kolorów albo oznaczeniami figur.
 - **Dwa style rewersów** (Kratka i Ornament) oraz **kolor rewersów** z motywu, Monokai lub Dracula.
 - **Kolor awersów**: z motywu, biały, kremowy, jasnoszary albo ciemny.
@@ -158,8 +158,10 @@ skopiować je albo poprosić solver, żeby sprawdził, czy rozdanie było możli
 
 ## Osiągnięcia
 
-Pięć osiągnięć do zdobycia: Pierwsza gra, Pierwsza wygrana, Pierwszy restart, Wygrana po restarcie i Dziesięć wygranych.
-Gdy zdobędziesz któreś, na kilka sekund u dołu ekranu pojawia się powiadomienie z jego ikoną i nazwą. Ekran
+Do zdobycia jest 23 osiągnięcia: pierwsza gra, pierwsza wygrana i pierwszy restart, wygrana w każdej wersji rodziny,
+rozpoczęcie każdej wersji, wygrane z rzędu i w sumie oraz wygrana bez podpowiedzi i cofania. Gdy zdobędziesz któreś, na
+kilka sekund u dołu ekranu pojawia się powiadomienie z jego ikoną i nazwą, a najnowsze widać w prawym górnym rogu menu
+głównego i planszy, gdy jest na to miejsce. Ekran
 Osiągnięcia w menu głównym wymienia je wszystkie wraz z warunkiem i datą zdobycia; niezdobyte pokazuje `·` i
 „Jeszcze nie”, więc różnica nie zależy od koloru.
 

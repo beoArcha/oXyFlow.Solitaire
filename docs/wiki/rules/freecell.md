@@ -54,11 +54,11 @@ None of the FreeCell-family variants have a stock, and drawing from a stock is n
 ## Rule options
 
 **FreeCell free cells** in Settings, Gameplay sets the cells of the next FreeCell or Baker's Game: 1, 2, 3 or 4
-(default). Eight Off always has 8 cells and Seahaven Towers always has 4. The winnable search, the curated deals and
-the winnable check (`w`) work only with 4.
+(default). Eight Off always has 8 cells and Seahaven Towers always has 4. The winnable search and the winnable check
+(`w`) work with every rule option; the curated deals are rated for the default rules.
 
 ## Winnable deals
 
-The solver covers all four games with their default rules. With "Winnable deals only" on, a new game is a deal the
+The solver covers all four games with every rule option. With "Winnable deals only" on, a new game is a deal the
 solver has proven winnable. On seeds 0–49, Eight Off was 100 % winnable and Seahaven Towers 80 % winnable, 18 %
 unwinnable and 2 % unknown.

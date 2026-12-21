@@ -45,7 +45,8 @@ Two rows in Settings, Gameplay change the rules of the next Golf game:
 - **Golf on a King:** Queen may follow (default) or Nothing (harder). With Nothing, a king on the
   waste ends the chain: no card goes onto it, also not an ace when King and Ace is Adjacent.
 
-The winnable search, the curated deals and the winnable check (`w`) work only with the defaults.
+The winnable search and the winnable check (`w`) work with every rule option; the curated deals are rated for the
+default rules.
 
 ## Variants
 

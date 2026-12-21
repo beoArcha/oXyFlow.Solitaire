@@ -104,7 +104,7 @@ Die Einstellungen haben fünf Reiter:
   Klangfarbe ändert, wie jeder Effekt und jedes Stück klingt; die Genres wählen, welche Stücke spielen. Der Knopf am
   Ende einer Zeile spielt eine Hörprobe, ein zweiter Klick stoppt sie; `p` tut dasselbe für die gewählte Zeile.
 - **Spielablauf** enthält die Hilfen: die Leitfaden- und Züge-Leiste, Automatisches Beenden, den schnellen Zug, die
-  Ablage-Taste, den Kein-Zug-Dialog, nur gewinnbare Spiele, Ansicht und Format des exportierten
+  Ablage-Taste, den Kein-Zug-Dialog, das Hinweiswissen, das Talon-Gedächtnis, nur gewinnbare Spiele, Ansicht und Format des exportierten
   Spiels, die sieben [Regeloptionen](#regeloptionen) und das Löschen von Verlauf und Statistik.
 
 Eine Vorschau neben der Liste zeigt eine Änderung, bevor du sie behältst, auf Beliebt, Karten und Bildschirm. Die Liste
@@ -113,8 +113,8 @@ Liste.
 
 ## Karten und Tisch
 
-- **Acht Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch, Schweizer, Ungarisch und
-  Russisch, jeweils mit eigenen Farbzeichen oder Bildkarten-Emblemen.
+- **Neun Vorderseiten-Stile**: International, Französisch, Deutsch, Italienisch, Spanisch, Portugiesisch, Schweizer,
+  Ungarisch und Russisch, jeweils mit eigenen Farbzeichen oder Bildkarten-Emblemen.
 - **Zwei Rückseiten-Stile** (Gitter und Ornament) und die **Rückseitenfarbe** aus dem Design, Monokai oder Dracula.
 - **Vorderseitenfarbe**: die des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
 - **Tischfarbe**: die Farbe des Designs, Grünfilz, Blau, Rot, Grau, Braun oder Schwarz. **Tischstruktur**: Schlicht,
@@ -165,8 +165,10 @@ spielen, ihn kopieren oder den Löser prüfen lassen, ob eine Austeilung lösbar
 
 ## Erfolge
 
-Fünf Erfolge gibt es zu holen: Erstes Spiel, Erster Sieg, Erster Neustart, Sieg nach Neustart und Zehn Siege. Wenn du
-einen holst, erscheint einige Sekunden lang unten am Bildschirm ein Hinweis mit seinem Symbol und Namen. Der Bildschirm
+Es gibt 23 Erfolge zu holen: das erste Spiel, den ersten Sieg und Neustart, jede Variante einer Familie gewonnen, jede
+Variante begonnen, Siege in Folge und insgesamt sowie einen Sieg ohne Hinweise oder Rückgängig. Wenn du einen holst,
+erscheint einige Sekunden lang unten am Bildschirm ein Hinweis mit seinem Symbol und Namen, und der neueste steht oben
+rechts im Hauptmenü und auf dem Spielfeld, wenn dort Platz ist. Der Bildschirm
 Erfolge im Hauptmenü listet alle mit ihrer Bedingung und dem Datum, an dem du sie geholt hast; einen noch nicht
 erreichten zeigt er mit `·` und „Noch nicht“, damit der Unterschied nicht von der Farbe abhängt.
 

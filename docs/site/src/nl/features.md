@@ -100,7 +100,7 @@ Instellingen heeft vijf tabbladen:
   verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen. De knop aan het eind van een rij
   speelt een fragment en een tweede klik stopt het; `p` doet hetzelfde voor de gekozen rij.
 - **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zet, de aflegtoets,
-  het dialog geen zetten, alleen winbare spellen, de weergave en het formaat van het geëxporteerde spel, de zeven
+  het dialog geen zetten, hintkennis, stapelgeheugen, alleen winbare spellen, de weergave en het formaat van het geëxporteerde spel, de zeven
   [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.
 
 Een voorbeeld naast de lijst toont een wijziging voordat je die bewaart, op Populair, Kaarten en Scherm. De lijst
@@ -108,7 +108,7 @@ blijft staan terwijl je een waarde wijzigt. Geluid en Spel hebben geen voorbeeld
 
 ## Kaarten en tafel
 
-- **Acht voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers, Hongaars en Russisch, elk met
+- **Negen voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Portugees, Zwitsers, Hongaars en Russisch, elk met
   zijn eigen kleurtekens of hofkaartletters.
 - **Twee achterkantstijlen** (Rooster en Ornament) en de **kleur van de achterkant** uit het thema, Monokai of Dracula.
 - **Kleur van de voorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
@@ -158,8 +158,9 @@ spelen, hem kopiëren, of de oplosser laten controleren of een verdeling winbaar
 
 ## Prestaties
 
-Vijf prestaties om te behalen: Eerste spel, Eerste winst, Eerste herstart, Winst na herstart en Tien keer winnen. Als je
-er een behaalt, verschijnt een paar seconden onderaan het scherm een melding met het pictogram en de naam. Het scherm
+Er zijn 23 prestaties te behalen: het eerste spel, de eerste winst, de eerste herstart, winst na herstart, tien keer
+winnen, een variant van elke familie winnen, elke variant starten, overwinningen op rij en in totaal, en een winst zonder
+hints of ongedaan maken. Als je er een behaalt, verschijnt een paar seconden onderaan het scherm een melding met het pictogram en de naam, en de nieuwste staat in de rechterbovenhoek van het hoofdmenu en het speelveld wanneer er ruimte is. Het scherm
 Prestaties in het hoofdmenu somt ze alle op met de voorwaarde en de datum waarop je ze hebt behaald; een prestatie die je
 nog niet hebt, toont `·` en "Nog niet", zodat het verschil niet van kleur afhangt.
 

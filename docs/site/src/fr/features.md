@@ -104,7 +104,7 @@ Les paramètres comportent cinq onglets :
   victoire. Le timbre change le son de chaque effet et de chaque morceau ; les genres choisissent quels morceaux jouent.
   Le bouton au bout d’une ligne joue un extrait, et un second clic l’arrête ; `p` fait de même pour la ligne choisie.
 - **Jouabilité** regroupe les aides : panneaux du guide et des coups possibles, fin automatique, coup rapide,
-  touche défausse, boîte sans coups, donnes gagnables uniquement, la vue et le format de la partie exportée, les sept
+  touche défausse, boîte sans coups, connaissance des indices, mémoire de la pioche, donnes gagnables uniquement, la vue et le format de la partie exportée, les sept
   [options de règles](#options-de-règles) et l’effacement de l’historique et des statistiques.
 
 Un aperçu à côté de la liste montre une modification avant que vous la gardiez dans Populaires, Cartes et Écran. La liste reste
@@ -112,7 +112,7 @@ en place pendant que vous changez une valeur. Son et Jouabilité n’ont pas d�
 
 ## Cartes et table
 
-- **Huit styles de faces** : International, Français, Allemand, Italien, Espagnol, Suisse, Hongrois et Russe, chacun
+- **Neuf styles de faces** : International, Français, Allemand, Italien, Espagnol, Portugais, Suisse, Hongrois et Russe, chacun
   avec ses propres signes de couleur ou emblèmes des figures.
 - **Deux styles de dos** (Treillis et Ornement) et la **couleur des dos** du thème, Monokai ou Dracula.
 - **Couleur des faces** : celle du thème, blanc, ivoire, gris clair ou sombre.
@@ -163,8 +163,9 @@ une graine, la copier ou demander au solveur de vérifier si une donne était ga
 
 ## Succès
 
-Cinq succès à obtenir : Première partie, Première victoire, Premier redémarrage, Victoire après reprise et Dix victoires.
-Quand vous en obtenez un, une notification avec son icône et son nom apparaît quelques secondes en bas de l’écran.
+Il y a 23 succès à obtenir : la première partie, la première victoire, le premier redémarrage, la victoire après reprise,
+dix victoires, une victoire dans chaque variante d’une famille, chaque variante commencée, des victoires d’affilée et au
+total, et une victoire sans indices ni annulation. Quand vous en obtenez un, une notification avec son icône et son nom apparaît quelques secondes en bas de l’écran, et le plus récent s’affiche dans le coin supérieur droit du menu principal et du plateau s’il y a la place.
 L’écran Succès du menu principal les liste tous avec leur condition et la date où chacun a été obtenu ; un succès pas
 encore obtenu affiche `·` et « Pas encore », pour que la différence ne dépende pas de la couleur.
 

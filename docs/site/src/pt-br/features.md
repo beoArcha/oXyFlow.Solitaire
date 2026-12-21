@@ -100,7 +100,7 @@ Configurações tem cinco abas:
   o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam. O botão no fim de uma linha toca uma
   amostra, e outro clique a interrompe; `p` faz o mesmo com a linha escolhida.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
-  descarte, o diálogo sem jogadas, só distribuições vencíveis, a visão e o formato da partida exportada, as sete
+  descarte, o diálogo sem jogadas, o conhecimento das dicas, a memória do monte, só distribuições vencíveis, a visão e o formato da partida exportada, as sete
   [opções de regra](#opções-de-regra) e a limpeza
   do histórico e das estatísticas.
 
@@ -109,7 +109,7 @@ lugar enquanto você muda um valor. Som e Jogabilidade não têm prévia e centr
 
 ## Cartas e mesa
 
-- **Oito estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço, Húngaro e Russo, cada um com
+- **Nove estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Português, Suíço, Húngaro e Russo, cada um com
   seus próprios símbolos de naipe ou letras das figuras.
 - **Dois estilos de verso** (Treliça e Ornamento) e a **cor dos versos** do tema, Monokai ou Dracula.
 - **Cor das faces**: a do tema, branco, marfim, cinza claro ou escuro.
@@ -159,8 +159,9 @@ novamente, copiá-la ou pedir ao resolvedor que verifique se uma partida era ven
 
 ## Conquistas
 
-Cinco conquistas para obter: Primeiro jogo, Primeira vitória, Primeiro reinício, Vitória após reinício e Dez vitórias.
-Quando você obtém uma, um aviso com o ícone e o nome dela aparece por alguns segundos na parte de baixo da tela. A tela
+São 23 conquistas para obter: o primeiro jogo, a primeira vitória, o primeiro reinício, a vitória após reinício, dez
+vitórias, vencer cada variante de uma família, começar cada variante, vitórias seguidas e no total, e uma vitória sem
+dicas ou desfazer. Quando você obtém uma, um aviso com o ícone e o nome dela aparece por alguns segundos na parte de baixo da tela, e a mais recente fica no canto superior direito do menu principal e da mesa quando há espaço. A tela
 de Conquistas no menu principal lista todas com a condição e a data em que cada uma foi obtida; uma que ainda não foi
 obtida mostra `·` e "Ainda não", então a diferença não depende da cor.
 

@@ -101,7 +101,7 @@ Ajustes tiene cinco pestañas:
   suenan. El botón al final de una fila reproduce una muestra, y otro clic la detiene; `p` hace lo mismo con
   la fila elegida.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas posibles, autoterminar, la jugada rápida, la tecla
-  descarte, el diálogo sin jugadas, solo repartos ganables, la vista y el formato de la partida exportada, las siete
+  descarte, el diálogo sin jugadas, el conocimiento de pistas, la memoria del mazo, solo repartos ganables, la vista y el formato de la partida exportada, las siete
   [opciones de reglas](#opciones-de-reglas) y el
   borrado del historial y las estadísticas.
 
@@ -110,7 +110,7 @@ lista permanece en su sitio mientras cambias un valor. Sonido y Juego no tienen 
 
 ## Cartas y mesa
 
-- **Ocho estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Suizo, Húngaro y Ruso, cada uno con
+- **Nueve estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Portugués, Suizo, Húngaro y Ruso, cada uno con
   sus propios signos de palo o emblemas de figuras.
 - **Dos estilos de reversos** (Celosía y Ornamento) y el **color de los reversos** del tema, Monokai o Dracula.
 - **Color de las caras**: el del propio tema, blanco, marfil, gris claro u oscuro.
@@ -160,9 +160,10 @@ una semilla, copiarla o pedir al solucionador que compruebe si un reparto era ga
 
 ## Logros
 
-Cinco logros que conseguir: Primera partida, Primera victoria, Primer reinicio, Victoria tras reinicio y Diez
-victorias. Cuando ganas uno, aparece durante unos segundos un aviso con su icono y su nombre en la parte inferior de la
-pantalla. La pantalla Logros del menú principal los lista todos con su condición y la fecha en que se ganó cada uno;
+Hay 23 logros que conseguir: la primera partida, la primera victoria, el primer reinicio, la victoria tras reinicio,
+diez victorias, ganar cada variante de una familia, empezar cada variante, victorias seguidas y en total, y una victoria
+sin pistas ni deshacer. Cuando ganas uno, aparece durante unos segundos un aviso con su icono y su nombre en la parte inferior de la
+pantalla, y el más reciente se muestra en la esquina superior derecha del menú principal y del tablero cuando hay sitio. La pantalla Logros del menú principal los lista todos con su condición y la fecha en que se ganó cada uno;
 uno todavía no ganado muestra `·` y "Aún no", así que la diferencia no depende del color.
 
 ## Consola de Windows

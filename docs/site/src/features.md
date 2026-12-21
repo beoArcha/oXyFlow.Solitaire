@@ -92,8 +92,9 @@ Settings has five tabs:
   the music genres, where it plays, whether music fades on a win, and the win celebrations. The timbre changes how every effect and every piece
   sounds; the genres choose which pieces play. The button at the end of a row plays a sample of it and stops it again;
   `p` does the same for the chosen row.
-- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the no moves window, winnable
-  deals only, the view and the format of the exported game, the seven [rule options](#rule-options) and clearing the history and statistics.
+- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the no moves window,
+  hint knowledge, stock memory, winnable deals only, the view and the format of the exported game, the seven
+  [rule options](#rule-options) and clearing the history and statistics.
 
 A preview beside the list shows a change before you keep it on Popular, Cards and Screen. The list stays in place
 while you change a value. Sound and Gameplay have no
@@ -101,8 +102,8 @@ preview and center their list.
 
 ## Cards and table
 
-- **Eight face styles**: International, French, German, Italian, Spanish, Swiss, Hungarian and Russian, each with its own
-  suit signs or court labels.
+- **Nine face styles**: International, French, German, Italian, Spanish, Portuguese, Swiss, Hungarian and Russian, each
+  with its own suit signs or court labels.
 - **Two back styles** (Lattice and Ornament) and the **back color** from the theme, Monokai or Dracula.
 - **Face color**: the theme's own, white, ivory, light gray or dark.
 - **Table color**: the theme's color, green felt, blue, red, gray, brown or black. **Table texture**: plain, felt or lined.
@@ -150,7 +151,7 @@ check whether a deal was winnable.
 
 ## Achievements
 
-There are 21 achievements to earn: the first game, win and restart, every variant of a family won, every variant started,
+There are 23 achievements to earn: the first game, win and restart, every variant of a family won, every variant started,
 wins in a row and in total, and a win without hints or undo. When you earn one, a notice with its icon and name appears
 for a few seconds at the bottom of the screen, and the latest one is shown in the top right corner of the main menu and the
 board when there is room. The Achievements screen in the

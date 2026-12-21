@@ -102,7 +102,7 @@ Le impostazioni hanno cinque schede:
   di vittoria. Il timbro cambia il suono di ogni effetto e di ogni brano; i generi scelgono quali brani suonano. Il
   pulsante alla fine di una riga riproduce un estratto e un secondo clic lo ferma; `p` fa lo stesso per la riga scelta.
 - **Gioco** contiene gli aiuti: i pannelli guida e mosse possibili, completamento auto, mossa rapida, il tasto scarti,
-  la finestra senza mosse, solo smazzate vincibili, la vista e il formato della partita esportata, le sette
+  la finestra senza mosse, la conoscenza dei suggerimenti, la memoria del mazzo, solo smazzate vincibili, la vista e il formato della partita esportata, le sette
   [opzioni delle regole](#opzioni-delle-regole) e la cancellazione di cronologia e statistiche.
 
 Un'anteprima accanto all'elenco mostra una modifica prima che tu la tenga, su Popolari, Carte e Schermo. L'elenco resta
@@ -110,7 +110,7 @@ al suo posto mentre cambi un valore. Audio e Gioco non hanno anteprima e centran
 
 ## Carte e tavolo
 
-- **Otto stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo, Svizzero, Ungherese e Russo, ognuno
+- **Nove stili di facce**: Internazionale, Francese, Tedesco, Italiano, Spagnolo, Portoghese, Svizzero, Ungherese e Russo, ognuno
   con i propri segni di seme o i nomi delle figure.
 - **Due stili di dorsi** (Reticolo e Ornamento) e il **colore dei dorsi** dal tema, Monokai o Dracula.
 - **Colore delle facce**: quello del tema, bianco, avorio, grigio chiaro o scuro.
@@ -160,8 +160,9 @@ copiarlo o far verificare al risolutore se una distribuzione era risolvibile.
 
 ## Obiettivi
 
-Cinque obiettivi da ottenere: Prima partita, Prima vittoria, Primo riavvio, Vittoria dopo riavvio e Dieci vittorie. Quando
-ne ottieni uno, un avviso con la sua icona e il suo nome appare per qualche secondo in fondo allo schermo. La schermata
+Ci sono 23 obiettivi da ottenere: la prima partita, la prima vittoria, il primo riavvio, la vittoria dopo riavvio, dieci
+vittorie, la vittoria in ogni variante di una famiglia, l’avvio di ogni variante, le vittorie di fila e in totale, e una
+vittoria senza suggerimenti né annulla. Quando ne ottieni uno, un avviso con la sua icona e il suo nome appare per qualche secondo in fondo allo schermo, e l’ultimo compare nell’angolo in alto a destra del menu principale e del tavolo quando c’è spazio. La schermata
 Obiettivi del menu principale li elenca tutti con la condizione e la data in cui ciascuno è stato ottenuto; uno non ancora
 ottenuto mostra `·` e "Non ancora", così la differenza non dipende dal colore.
 
