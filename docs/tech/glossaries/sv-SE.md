@@ -6,39 +6,44 @@ commit to find every English text that changed after it.
 
 | English | Swedish | Notes |
 |---|---|---|
+| deal (A), one arrangement | giv | En giv med en seed; `Lösbar` betyder att given kan vinnas |
+| deal (B), to deal | dela ut / utdelning | Dela ut kort, även en ny rad i Spindeln (`dela en rad`); `utdelningen från talongen` |
+| winnable | lösbar | Bevisat lösbar; statistik: `Lösbar`; förklarande text kan säga `kan vinnas` |
 | solitaire (a game) | patiens | Usual Swedish name of the genre; "solitaire" is understood but patiens is the natural word in prose |
-| foundation | grundhög | Ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs, in Pyramid the removed cards (plural: grundhögar; board name: `Grundhög {number}`, short: `G{number}`). Swedish Wikipedia's "uppsamlingshög" is not the software term |
+| foundation | grundhög | Ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs, in Pyramid the removed cards (plural: grundhögar; board name: `Grundhög {number}`, short: `G{number}`). Not `bashög` |
 | tableau / column | kolumn | Playing columns on the board (plural: kolumner; short: `K{number}`) |
 | stock | talong | Draw pile. The classic Swedish patiens word, also Danish talon and Norwegian talong |
+| turn the stock | vända | Vänd talongen (`vänd talongen`, `{key}: vänd talongen`) |
 | waste | kasthög | Turned-over cards from the stock |
 | free cell | fri cell | Temporary place in FreeCell (plural: fria celler; short: `FC{number}`) |
 | reserve | reservplats | Reserve places in Three Blind Mice (short: `R{number}`) |
 | run | sekvens | Ordered sequence of cards building down or up |
 | run size | sekvensstorlek | Number of cards moved together |
 | pile (generic) | hög | Any pile on the board |
+| goal | spelets mål | Rubrik i guiden och reglerna |
 | target | mål | A place a carried card or run can go to (`1 mål`, `{count} mål` — the same form) |
-| restart (a game) | starta om | Restart the same deal (header: `Omstarter: {count}`, button: `Starta om`, action: `Shift+R: starta om`) |
+| restart (a game) | omstart / starta om | Restart the same deal (header: `Omstarter: {count}`, button: `Starta om`, action: `Shift+R: starta om`) |
 | win without a restart | utan omstart | Statistics column: `Utan omstart` |
 | no undo | utan ångra | Board header: `Utan ångra` (status: `Inget att ångra`) |
 | undo / redo | ångra / gör om | Undo takes a move back (prose: `ångra drag`) |
 | win rate | Vinstprocent | Statistics column |
 | best time | Bästa tid | Statistics column |
 | fewest moves | Min. drag | Statistics column, short for the 100-column width |
-| winnable | går att vinna / kan vinnas | Verb phrases in prose (`går att vinna`, `går inte att vinna`); the short adjective is `lösbar` (header answers `{sign} lösbar` / `{sign} inte lösbar`, `Lösbara giv`, statistics column `Lösbar`), as in Swedish Wikipedia's "80 % av givarna vara lösbara" |
 | unknown (solvable?) | okänd | Solvability not decided: `Denna giv: okänd` |
 | not checked | okontrollerad | Solvability not checked (statistics legend `okontrollerad`; in sentences `inte kontrollerad`) |
 | Page Up / Page Down | PgUp/PgDn | Keys in footers: `PgUp/PgDn: bläddra` |
 | rejected move | Otillåtet drag: … | Prefix of every `board.error.*`; keep the whole message short for the `Nu:` row |
-| hints and help | hjälp, tips | Help actions and the hint action; a hint (`{key}: tips`) shows a suggested move |
+| hints and help | tips och hjälp | Group in Settings |
+| hint | tips | Suggested move (`{key}: tips`) |
+| help | hjälp | The window of keys and rules (`Hjälp`); a hint is a `tips` |
+| Settings (the screen) | Inställningar | Screen of the settings |
 | target marks | målmärken | Marks of valid target places |
 | quick options | snabbalternativ | Options panel during a game |
 | face-up / face-down | uppåtvänt / nedåtvänt | Card state; a face-up card is `uppåtvänt kort`, face-down `nedåtvänt kort`; verb: `vända upp` |
 | pick up / drop / put back | ta upp / släpp / lägg tillbaka | Card actions |
 | move (noun) | drag | One card move (plural: drag) |
-| deal (verb) / deal (noun) | dela ut / giv | `Dela ut igen` = redeal; a seed deals one `giv` (plural `givar`) |
-| draw / turn the stock | dra / vända talongen | Draw a card from the stock: `dra ett kort från talongen` |
+| draw | dra | Draw a card from the stock: `dra ett kort från talongen` |
 | seed | seed | Loanword in Swedish software, kept unchanged |
-| hint | tips | Suggested move |
 | quick move | snabbdrag | Send a card to its best target at once |
 | suit | färg | One of the four card suits (hjärter, ruter, spader, klöver); face cards: knekt, dam, kung; ace: ess |
 | rank | valör | The value of a card: one rank higher or lower is `en valör högre eller lägre` |

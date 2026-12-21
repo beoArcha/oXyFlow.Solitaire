@@ -39,7 +39,7 @@ wasp = "Sestavte čtyři řady od krále dolů k esu v jedné barvě; libovolná
 three_blind_mice = "Sestavte čtyři řady podle barvy od krále k esu; deset sloupců, dvě záložní karty a žádný balíček."
 golf = "Hrajte karty ze sloupců na odkládací hromádku, když jsou o jednu hodnotu vyšší nebo nižší."
 tripeaks = "Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu hodnotu vyššími nebo nižšími."
-canfield = "Stavte čtyři základy nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce."
+canfield = "Stavte čtyři cílové hromádky nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce."
 belle_lucie = "Osmnáct otočených vějířů sestupně v barvě, dvě nová rozdání a volitelné merci."
 
 
@@ -83,7 +83,7 @@ play = "Hrát"
 seed_options = "Možnosti seedu"
 language = "Jazyk"
 favorite = "Oblíbená"
-winnable = "Vyhratelné partie"
+winnable = "Vyhratelná rozdání"
 fold = "Sbalit"
 unfold = "Rozbalit"
 change = "Změnit"

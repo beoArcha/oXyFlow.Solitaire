@@ -155,7 +155,7 @@ music_place = "Müziği yalnızca oyun sırasında veya ana menüde ve diğer ek
 fades_on_win = "Kazanma kutlaması çalarken arka plan müziğini kısar, sonra yeniden açar."
 celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastgele, Davul, Trompet."
 
-hint_knowledge = "İpucu tüm dağıtımı, görüneni ya da yalnızca kuralları bilir. Tam bilgi ve yalnızca kurallar deste hafızasını engeller."
+hint_knowledge = "İpucu tüm eli, görüneni ya da yalnızca kuralları bilir. Tam bilgi ve yalnızca kurallar deste hafızasını engeller."
 stock_memory = "Oyuncunun hatırladığı deste kartı sayısı, 1–24. Tam bilgi ve yalnızca kurallarla engellenir."
 best_move = "Çözücü, kapalı kartları kullanarak kazandıran bir hamle bulur. İpucu sayılır."
 

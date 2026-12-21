@@ -6,17 +6,22 @@ commit to find every English text that changed after it.
 
 | English | Indonesian | Notes |
 |---|---|---|
+| deal (A), one arrangement | pembagian | Satu pembagian dengan satu seed; `Pembagian ini bisa dimenangkan` |
+| deal (B), to deal | membagikan / pembagian | Membagikan kartu, juga satu baris baru di Laba-laba (`bagi satu baris`); `membagi` and `bagi` are forms of the same verb |
+| winnable | bisa dimenangkan (short in answers: bisa menang) | Bisa dimenangkan? in prose and labels; the header answers keep the short `bisa menang` / `tak bisa menang` for the 30-column panel |
 | solitaire (a game) | solitaire | The loanword Indonesian apps use for the game; `soliter` is the KBBI adjective spelling and is not the game name in Indonesian software (GNOME and KDE Indonesian keep Solitaire) |
 | foundation | fondasi | Goal pile, ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs, in Pyramid the removed cards (`tumpukan fondasi` in prose; board name: `Fondasi {number}`, short: `F{number}`) |
 | tableau / column | kolom | Playing columns on the board (board name: `Kolom {number}`, short: `K{number}`) |
 | stock | stok | Draw pile (board name: `Stok`) |
+| turn the stock | balik | Balik stok (`Balik stok`, `{key}: balik stok`) |
 | waste | buangan | Turned-over cards from the stock (board name: `Buangan`) |
 | free cell | sel bebas | Temporary place in FreeCell (board name: `Sel Bebas {number}`, short: `SB{number}`) |
 | reserve | cadangan | Reserve places in Three Blind Mice (board name: `Cadangan {number}`, short: `C{number}`) |
 | run | rangkaian | Ordered sequence of cards building down or up |
 | run size | ukuran rangkaian | Number of cards moved together (`+/-: ukuran rangkaian`) |
 | pile (generic) | tumpukan | Any pile on the board |
-| target | target | A place a carried card or run can go to (`1 target`, `{count} target` — the same form; `tujuan` is the prose word in the sources, but the short loanword is the UI word) |
+| goal | tujuan | Judul di panduan dan aturan |
+| target | target | A place a carried card or run can go to (`1 target`, `{count} target` — the same form; `tujuan` is the goal, not the target) |
 | restart (a game) | mulai ulang | Restart the same deal (header, short: `Ulang: {count}`, button: `Mulai ulang`, action: `{key}: mulai ulang`) |
 | win without a restart | tanpa ulang | Statistics column: `Tanpa ulang` |
 | no undo | tanpa undo | Board header and statistics tag, short: `Tanpa undo` / `tanpa undo` (status: `Tidak ada yang bisa diurungkan`) |
@@ -24,20 +29,19 @@ commit to find every English text that changed after it.
 | win rate | tingkat kemenangan | Statistics column, short: `% menang` |
 | best time | waktu terbaik | Statistics column |
 | fewest moves | min. langkah | Statistics column, short for the 100-column width |
-| winnable | bisa dimenangkan | Verb phrase in prose (`bisa dimenangkan`); short form in header answers: `bisa menang` / `tak bisa menang` |
-| unknown (solvable?) | belum pasti | Solvability not decided: `Deal ini: belum pasti` |
+| unknown (solvable?) | belum pasti | Solvability not decided: `Pembagian ini: belum pasti` |
 | not checked | belum diperiksa | Solvability not checked (statistics legend) |
 | Page Up / Page Down | PgUp/PgDn | Keys in footers, unchanged |
 | rejected move | Langkah ilegal: … | Prefix of every `board.error.*`; keep the whole message short for the `Sekarang:` row |
 | help | bantuan | The help screen and its actions |
-| hint | petunjuk | Suggested move (`{key}: petunjuk`) |
+| hint | petunjuk | Suggested move (`{key}: petunjuk`, `petunjuk / tba.`) |
+| Settings (the screen) | Pengaturan | Screen of the settings |
 | target marks | penanda target | Marks of valid target places |
 | quick options | opsi cepat | Options panel during a game |
 | face-up / face-down | terbuka / tertutup | Card state; a face-up card is `kartu terbuka`, face-down `kartu tertutup` |
 | pick up / drop / put back | ambil / letakkan / kembalikan | Card actions |
 | move (noun) | langkah | One card move |
-| deal (verb) / deal (noun) | membagi / pembagian | `Membagi ulang` = redeal; a seed deals one `pembagian` |
-| draw / turn the stock | ambil / balik stok | Draw a card from the stock: `ambil kartu dari stok`; noun `pengambilan` |
+| draw | ambil | Draw a card from the stock: `ambil kartu dari stok`; noun `pengambilan` |
 | seed | seed | Loanword in Indonesian software, kept unchanged |
 | quick move | langkah cepat | Send a card to its best target at once |
 | suit | jenis | One of the four card suits (hati, wajik, keriting, sekop); face cards: jack, ratu, raja; ace: as |

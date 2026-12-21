@@ -6,15 +6,18 @@ commit to find every English text that changed after it.
 
 | English | Romanian | Notes |
 |---|---|---|
-| foundation | fundație | Grămada de destinație de la as la rege, pe culori; în Spider și Scorpion primește secvențe întregi de la rege la as, în Piramidă cărțile eliminate (Plural: fundații) |
+| deal (A), one arrangement | mână | O mână cu o sămânță; `Această mână este câștigabilă` |
+| deal (B), to deal | împărți / împărțire | Verbul `împarte`; împărțirile din pachet = `împărțiri` |
+| winnable | câștigabil (-ă, -i) | Dovedit câștigabil; statistici: `Câștigabil` |
+| foundation | fundație | Grămada de destinație de la as la rege, pe culori; în Spider și Scorpion primește secvențe întregi de la rege la as, în Piramidă cărțile eliminate (Plural: fundații). Not `bază`; `rang de bază` is the base rank |
 | tableau / column | coloană | Grămada de jucat de pe masă (Plural: coloane) |
 | stock | pachet | Sursa cărților trase; `deals_left` = `Împărțiri rămase` |
+| turn the stock | întoarce | Întoarce pachetul (`Întoarce pachetul`, `{key}: întoarce pachetul`) |
 | waste | grămadă | Grămada cărților întoarse din pachet; `pile` în mesaje = `grămadă` |
 | free cell | celulă liberă | Locul temporar din FreeCell (Plural: celule libere) |
 | reserve | rezervă | Cele două locuri de rezervă din Three Blind Mice |
 | run | secvență | Grup ordonat de cărți mutate împreună; `streak` în statistici = `serie` |
 | run size | mărimea secvenței | Numărul de cărți mutate împreună |
-| deal (noun) / deal (verb) | mână / a împărți | Mâna dată = `mână`; verbul = `împarte`; împărțirile din pachet = `împărțiri` |
 | restart (a game) | repornire / repornește | Antet: `Reporniri {count}`; buton: `Repornește`; istoric: `Reporn.`; statistică: `Fără reporniri` |
 | no restart | fără repornire | Coloana din statistici: `Fără reporniri` |
 | best time | timp optim | Coloana din statistici |
@@ -22,13 +25,17 @@ commit to find every English text that changed after it.
 | win rate | rată câșt. | Coloana din statistici |
 | no undo | fără anulare / anulează | Titlu și statistici: `Fără anulare`; buton: `Anulează`; tip de joc: `(anulare)` / `(fără anulare)` |
 | hints and help | indicii și ajutor | Grup în setări |
-| target marks | marcaje țintă | Marcajele destinațiilor valide |
+| goal | scop | Titlul din ghid și reguli |
+| target | destinație | Locul unde poate merge o carte sau o secvență ridicată (`1 destinație`, `{count} destinații`) |
+| hint | indiciu | Sugestie de mutare (`{key}: indiciu`) |
+| help | ajutor | Fereastra de taste și reguli (`Ajutor`); indiciul este o recomandare de mutare |
+| Settings (the screen) | Setări | Ecranul setărilor |
+| target marks | marcaje de destinație | Marcajele destinațiilor valide |
 | quick options | opțiuni rapide | Panoul de opțiuni din joc |
 | face-up / face-down | cu fața în sus / cu fața în jos | Scurt în texte înguste: `descoperită` / `întoarsă`; a întoarce = `întoarce` |
 | pick up / drop / put back | ridică / lasă / pune înapoi | Acțiuni cu cărțile |
 | undo / redo | anulează / refă | Anularea sau refacerea unei mutări |
 | seed | sămânță | Numărul care determină împărțirea |
-| hint | indiciu | Sugestie de mutare |
 | quick move | mutare rapidă | Trimite cartea direct la cea mai bună destinație |
 | winnable / not winnable / unknown | câștigabil / necâștigabil / necunoscut | Rezultatul solverului; `not checked` = `neverificat` |
 | check (winnability) | verifică | `w: Verifică`, `Verificare câștigabilitate` |

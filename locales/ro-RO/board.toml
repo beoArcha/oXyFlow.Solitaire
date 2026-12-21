@@ -69,9 +69,9 @@ hearts = "inimă"
 spades = "pică"
 
 [announce]
-targets_one = "1 țintă"
-targets_few = "{count} ținte"
-targets_other = "{count} de ținte"
+targets_one = "1 destinație"
+targets_few = "{count} destinații"
+targets_other = "{count} de destinații"
 
 [status]
 no_targets = "Aceste cărți nu au unde să meargă."

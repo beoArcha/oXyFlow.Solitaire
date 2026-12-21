@@ -93,11 +93,11 @@ right_click = "Clic dreapta"
 drag = "Trage"
 
 [mouse]
-click_card = "Ridică, apoi lasă pe țintă"
+click_card = "Ridică, apoi lasă pe destinație"
 click_stock = "Trage din pachet"
-double_click = "Mutare rapidă la țintă"
+double_click = "Mutare rapidă la destinație"
 right_click = "Anulează ridicarea"
-drag = "Mută cartea pe ținta ei"
+drag = "Mută cartea pe destinația ei"
 
 [win]
 mute_now = "Oprește sunetul acum"

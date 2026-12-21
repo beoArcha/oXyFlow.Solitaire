@@ -39,7 +39,7 @@ wasp = "Bygg fyra sekvenser från kung ner till ess i en färg; vilket kort som 
 three_blind_mice = "Bygg fyra sekvenser i varsin färg från kung till ess; tio kolumner, två reservkort och ingen talong."
 golf = "Spela kolumnkort till kasthögen när de är en valör högre eller lägre."
 tripeaks = "Rensa de tre topparna till kasthögen genom att spela kort en valör högre eller lägre."
-canfield = "Bygg fyra bashögar uppåt från en basvalör; en reserv på 13 kort fyller tomma kolumner."
+canfield = "Bygg fyra grundhögar uppåt från en basvalör; en reserv på 13 kort fyller tomma kolumner."
 belle_lucie = "Arton uppåtvända solfjädrar byggda nedåt i färg, med två omdelningar och valfri merci."
 
 
@@ -106,9 +106,9 @@ label = "Sök"
 clear = "Esc rensar"
 
 [winnable]
-on_hint = "På: ett nytt spel söker efter en giv som bevisligen går att vinna; en inskriven seed delas ut som den är"
-off_hint = "Av: ett nytt spel delar ut vilken giv som helst, oavsett om den går att vinna eller inte"
-options_hint = "På: ett nytt spel söker efter en giv som bevisligen går att vinna, utom spel med ändrade regler (Inställningar)"
+on_hint = "På: ett nytt spel söker efter en giv som bevisligen är lösbar; en inskriven seed delas ut som den är"
+off_hint = "Av: ett nytt spel delar ut vilken giv som helst, oavsett om den är lösbar eller inte"
+options_hint = "På: ett nytt spel söker efter en giv som bevisligen är lösbar, utom spel med ändrade regler (Inställningar)"
 no_search_hint = "På, men det här spelet har ingen sökning: vilken giv som helst kan komma upp"
 
 [low_vision]
