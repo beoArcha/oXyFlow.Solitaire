@@ -14,7 +14,7 @@ canfield = "Canfield"
 belle_lucie = "La Belle Lucie"
 
 [section]
-goal = "Cíl"
+goal = "Cíl hry"
 layout = "Rozložení"
 moves = "Tahy"
 controls = "Ovládání"
@@ -55,7 +55,7 @@ moves_5_passes_1 = "Povolen je jen 1 průchod balíčkem: když balíček dojde,
 tips_1 = "Nejprve odkryjte zakryté karty. Skrývají potřebné karty."
 tips_2 = "Esa a dvojky dávejte na cílové hromádky brzy, ale ponechte karty, které ještě pomáhají stavět sloupce."
 tips_3 = "Sloupec vyprázdněte, jen když máte připraveného krále, který do něj může jít."
-tips_4 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_4 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [spider]
 goal = "Sestavte osm úplných řad jedné barvy, od krále dolů k esu. Každá dokončená řada opustí sloupce pro cílovou hromádku."
@@ -124,7 +124,7 @@ moves_5 = "Zakrytá karta se otočí, jakmile se odkryje."
 tips_1 = "Nejprve odkryjte zakryté karty, počínaje nejdelšími sloupci."
 tips_2 = "Skupina nemusí být v pořadí, takže můžete ve sloupci sáhnout hlouběji pro hledanou kartu."
 tips_3 = "Králové se přesunují těžko. Prázdný sloupec si ponechte pro krále, který blokuje zakryté karty."
-tips_4 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_4 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [scorpion]
 goal = "Sestavte čtyři úplné řady jedné barvy, od krále dolů k esu. Každá dokončená řada opustí sloupce pro cílovou hromádku."
@@ -141,7 +141,7 @@ moves_6 = "Ve Třech slepých myších se záložní karta pokládá na libovoln
 tips_1 = "Zakryté karty odkryjte brzy."
 tips_2 = "Vyhýbejte se pokládání karet na eso: nic na něj postavit nelze."
 tips_3 = "Ve Škorpionu a Vosě si rozdání z balíčku nechte, až budete potřebovat tah, nebo jím otevřete sloupec."
-tips_4 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_4 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [golf]
 goal = "Vyčistěte všech 35 karet ze sedmi sloupců jejich hraním na odkládací hromádku."
@@ -156,7 +156,7 @@ moves_3 = "Každá zahraná karta se stane novým vrchem odkládací hromádky, 
 moves_4 = "Když žádná karta ze sloupců nesedí, otočte další kartu z balíčku na odkládací hromádku. S prázdným balíčkem a bez vhodné karty jste zaseknuti."
 tips_1 = "Než otočíte kartu z balíčku, hledejte nejdelší řadu, kterou můžete hrát."
 tips_2 = "Řada, která přeskakuje mezi sloupci, řetěz udržuje, proto plánujte, který sloupec vyprázdníte první."
-tips_3 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_3 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [tripeaks]
 goal = "Vyčistěte všech 28 karet ze tří vrcholů jejich hraním na odkládací hromádku."
@@ -169,33 +169,33 @@ moves_3 = "Každá zahraná karta se stane novým vrchem odkládací hromádky, 
 moves_4 = "Když žádná karta z vrcholů nesedí, otočte další kartu z balíčku na odkládací hromádku. S prázdným balíčkem a bez vhodné karty jste zaseknuti."
 tips_1 = "Hledejte dlouhé řetězy, které ve vrcholech odkrývají zakryté karty."
 tips_2 = "Přechody král–eso využijte k propojení vysokých a nízkých řad dříve, než otočíte balíček."
-tips_3 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_3 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [canfield]
-goal = "Přesuňte všech 52 karet na čtyři základy. Každý roste v barvě od základní hodnoty rozdání, s přechodem z krále na eso."
-layout_1 = "Třináct otočených karet tvoří rezervu; hrát lze jen vrchní kartu. Další karta začne první základ a určí základní hodnotu pro všechny čtyři."
+goal = "Přesuňte všech 52 karet na čtyři cílové hromádky. Každá roste v barvě od základní hodnoty rozdání, s přechodem z krále na eso."
+layout_1 = "Třináct otočených karet tvoří rezervu; hrát lze jen vrchní kartu. Další karta začne první cílovou hromádku a určí základní hodnotu pro všechny čtyři."
 layout_2 = "Čtyři otočené karty začínají čtyři sloupce. Zbylých 34 karet tvoří balíček otáčený na odkládací hromádku."
-layout_3 = "Prázdné základy ukazují základní hodnotu rozdání a rezerva ukazuje počet zbývajících karet."
+layout_3 = "Prázdné cílové hromádky ukazují základní hodnotu rozdání a rezerva ukazuje počet zbývajících karet."
 moves_1 = "Stavte sloupce sestupně ve střídavých barvách s přechodem přes roh: král smí na eso."
 moves_2 = "Na jiný sloupec se přesouvá pouze celý sloupec jako celek."
 moves_2_partial = "Na jiný sloupec lze přesunout jakoukoli správnou řadu z vrchu sloupce."
-moves_3 = "Základy rostou v barvě od základní hodnoty, z krále na eso, až do 13 karet. Karty se ze základů nevracejí."
+moves_3 = "Cílové hromádky rostou v barvě od základní hodnoty, z krále na eso, až do 13 karet. Karty se z cílových hromádek nevracejí."
 moves_4 = "Prázdný sloupec se hned doplní vrchní kartou z rezervy. Když je rezerva prázdná, smí tam vrchní karta z odkládací hromádky nebo sloupec."
 moves_5 = "Balíček otáčí po třech kartách a hrát lze jen vrchní. Po dobrání se odkládací hromádka obrací bez omezení."
 moves_5_draw_one = "Balíček otáčí po jedné kartě. Po dobrání se odkládací hromádka obrací bez omezení."
 tips_1 = "Vyprázdněte nejprve rezervu: každý uvolněný sloupec vytáhne do hry další kartu z rezervy."
-tips_2 = "Sledujte základní hodnotu; karty těsně pod ní půjdou na základy jako poslední."
-tips_3 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_2 = "Sledujte základní hodnotu; karty těsně pod ní půjdou na cílové hromádky jako poslední."
+tips_3 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [belle_lucie]
-goal = "Přesuňte všech 52 karet na čtyři základy a každý stavte v barvě vzestupně od esa ke králi."
+goal = "Přesuňte všech 52 karet na čtyři cílové hromádky a každou stavte v barvě vzestupně od esa ke králi."
 layout_1 = "Sedmnáct vějířů drží po třech otočených kartách a osmnáctý vějíř jednu kartu."
-layout_2 = "Není zde balíček ani odkládací hromádka. Místo na nové rozdání vedle základů ukazuje, kolik nových rozdání zbývá."
+layout_2 = "Není zde balíček ani odkládací hromádka. Místo na nové rozdání vedle cílových hromádek ukazuje, kolik nových rozdání zbývá."
 moves_1 = "Přesouvejte po jedné kartě z vrcholu vějíře."
-moves_2 = "Základy začínají esy a staví se v barvě až ke králi. Karty ze základů neodcházejí."
+moves_2 = "Cílové hromádky začínají esy a staví se v barvě až ke králi. Karty z cílových hromádek neodcházejí."
 moves_3 = "Vějíř přijme kartu o jednu hodnotu nižší ve stejné barvě."
 moves_4 = "Prázdné vějíře zůstávají prázdné a žádnou kartu nepřijmou."
 moves_5 = "Dvakrát za hru stiskněte {redeal} nebo klikněte na místo nového rozdání, čímž seberete, zamícháte a znovu rozdáte zbývající karty po třech."
 moves_5_merci = "Dvakrát za hru stiskněte {redeal} nebo klikněte na místo nového rozdání, čímž seberete, zamícháte a znovu rozdáte po třech. Po posledním novém rozdání můžete jednou vytáhnout jednu překrytou kartu (merci)."
 tips_1 = "Než utratíte nové rozdání, uvolněte překrytá esa a nízké karty."
-tips_2 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+tips_2 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."

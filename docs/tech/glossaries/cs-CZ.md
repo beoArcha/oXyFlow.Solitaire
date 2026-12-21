@@ -6,39 +6,44 @@ commit to find every English text that changed after it.
 
 | English | Czech | Notes |
 |---|---|---|
+| deal (A), one arrangement | rozdání | Jedno rozdání ze seedu; `Vyhratelné` znamená, že se dá vyhrát |
+| deal (B), to deal | rozdat / rozdání | Rozdat karty, také nová řada v Pavoukovi (`rozdat řadu`); nedokonavě `rozdávat` |
+| winnable | vyhratelný (-á, -é) | V odpovědích a ve větách lze vyhrát / nelze vyhrát; podstatné jméno vyhratelnost (`kontrola vyhratelnosti`) |
 | solitaire (a game) | pasiáns | Usual Czech name of the genre; "solitaire/solitér" is also understood, but pasiáns is the natural word in prose |
 | foundation | cílová hromádka | Goal pile, ace to king by suit; in Spider and Scorpion it takes whole king-to-ace runs, in Pyramid the removed cards (plural: cílové hromádky; board name: `Cílová hromádka {number}`, short: `C{number}`) |
 | tableau / column | sloupec | Playing columns on the board (plural: sloupce; short: `S{number}`) |
-| stock | dobírací balíček | Draw pile; short form `balíček` in running text |
+| stock | dobírací balíček | Draw pile; short form `balíček` in running text (board name: `Dobírací balíček`) |
+| turn the stock | otočit | Otočit balíček (`otočit balíček`, `{key}: otočit balíček`); `dobírat` is the imperfective verb for drawing from it |
 | waste | odkládací hromádka | Turned-over cards from the stock |
 | free cell | volné pole | Temporary place in FreeCell (plural: volná pole; short: `VP{number}`) |
 | reserve | záložní pole | Reserve places in Three Blind Mice (short: `Z{number}`) |
 | run | řada | Ordered sequence of cards building down or up |
 | run size | velikost řady | Number of cards moved together (`+/-: velikost řady`) |
 | pile (generic) | hromádka | Any pile on the board |
+| goal | cíl hry | Heading in the guide and in the rules |
 | target | cíl | A place a carried card or run can go to (`1 cíl`, `{count} cíle`, `{count} cílů`) |
-| restart (a game) | restartovat | Restart the same deal (header: `Restarty: {count}`, button: `Restartovat`, action: `Shift+R: restart`) |
+| restart (a game) | restart / restartovat | Restart the same deal (header: `Restarty: {count}`, button: `Restartovat`, action: `Shift+R: restart`) |
 | win without a restart | bez restartu | Statistics column: `Bez restartu` |
 | no undo | bez vracení | Board header: `Bez vracení` (status: `Nelze vrátit tah` — see undo) |
 | undo / redo | zpět / znovu | Undo takes a move back; in prose `vrátit tah` |
 | win rate | Úspěšnost | Statistics column |
 | best time | Nejlepší čas | Statistics column |
 | fewest moves | Min. tahů | Statistics column, short for the 100-column width |
-| winnable | lze vyhrát / vyhratelná | Verb phrase in answers (`lze vyhrát`, `nelze vyhrát`); adjective `vyhratelná` for a deal or game (partie, hra) |
 | unknown (solvable?) | nelze určit | Solvability not decided: `Toto rozdání: nelze určit` |
 | not checked | nezkontrolováno | Solvability not checked (statistics legend) |
 | Page Up / Page Down | PgUp/PgDn | Keys in footers: `PgUp/PgDn: posunout` |
 | rejected move | Neplatný tah: … | Prefix of every `board.error.*`; keep the whole message short for the `Now:` row |
-| hints and help | nápověda | Help actions and the hint action; a hint (`{key}: nápověda`) shows a suggested move |
+| hints and help | rady a nápověda | Group in Settings |
+| hint | rada | Suggested move (`{key}: rada`, `Rada: {what}`) |
+| help | nápověda | The window of keys and rules (`Nápověda`); a hint is a `rada` |
+| Settings (the screen) | Nastavení | Screen of the settings |
 | target marks | značky cílů | Marks of valid target places |
 | quick options | rychlé možnosti | Options panel during a game |
 | face-up / face-down | odkrytá / zakrytá | Card state; a face-up card is `odkrytá karta`, face-down `zakrytá karta`; verb: `otočit lícem nahoru` |
 | pick up / drop / put back | vzít / pustit / vrátit | Card actions (pick up: `vzít`, drop: `pustit`, put back: `vrátit`) |
 | move (noun) | tah | One card move (plural: tahy) |
-| deal (verb) / deal (noun) | rozdat / rozdání | `Rozdat znovu` = redeal; a seed deals one `rozdání` |
-| draw / turn the stock | otočit / dobírat | Draw a card from the stock: `otočit kartu z balíčku`; noun `dobírání` |
+| draw | dobírat | Draw from the stock (`otočit kartu z balíčku`); noun `dobírání` |
 | seed | seed | Loanword in Czech software, kept unchanged |
-| hint | nápověda | Suggested move |
 | quick move | rychlý tah | Send a card to its best target at once |
 | suit | barva | One of the four card suits (srdce, káry, piky, kříže); face cards: kluk, dáma, král |
 | Spider | Pavouk | Usual Czech name of the game |
