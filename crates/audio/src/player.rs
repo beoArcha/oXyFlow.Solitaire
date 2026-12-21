@@ -44,7 +44,7 @@ const STABLE_OUTPUT_DURATION: Duration = Duration::from_secs(5);
 /// Interface-thread handle owning the output stream, command channel and background reopener.
 pub struct Player<S: AudioStream = CpalStream> {
     stream: Option<ActiveStream<S>>,
-    worker: ReopenWorker<S>,
+    worker: Option<ReopenWorker<S>>,
     library: Option<Arc<Library>>,
     library_failed: bool,
     playlist_state: PlaylistState,
@@ -76,7 +76,7 @@ impl<S: AudioStream + 'static> Player<S> {
         let first = worker::open_with_cache(&mut opener, &mut load, &mut cached, playlist_state);
         let mut player = Self {
             stream: None,
-            worker: ReopenWorker::spawn(opener, load, cached),
+            worker: None,
             library: None,
             library_failed: false,
             playlist_state,
@@ -86,12 +86,16 @@ impl<S: AudioStream + 'static> Player<S> {
             reopen_in_flight: false,
             losses: LossLog::default(),
         };
+        let library_failed = matches!(first, Err(PlayerError::Library(_)));
         match first {
             Ok(opened) => {
                 player.attach(opened);
             }
             Err(PlayerError::Library(error)) => player.fail_library(&error),
             Err(error) => tracing::warn!(error = &error as &dyn Error, "no sound output"),
+        }
+        if !library_failed {
+            player.worker = Some(ReopenWorker::spawn(opener, load, cached));
         }
         player
     }

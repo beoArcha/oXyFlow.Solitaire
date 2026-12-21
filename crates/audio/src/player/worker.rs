@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::thread;
 
 use super::device::{AudioOpener, AudioStream, PlayerError, RenderCallback};
@@ -66,9 +66,16 @@ fn load_or_reuse(
 /// Opens outputs on its own thread. The thread is never joined, because a device open can hang and
 /// quitting must not wait for it: dropping the handle closes both channels, so the thread ends and
 /// drops a late stream itself.
+pub(super) enum ReopenPoll<S> {
+    Ready(Result<OpenedOutput<S>, PlayerError>),
+    Empty,
+    Gone,
+}
+
 pub(super) struct ReopenWorker<S: AudioStream> {
     req_tx: Sender<PlaylistState>,
     res_rx: Receiver<Result<OpenedOutput<S>, PlayerError>>,
+    gone: bool,
 }
 
 impl<S: AudioStream + 'static> ReopenWorker<S> {
@@ -89,17 +96,50 @@ impl<S: AudioStream + 'static> ReopenWorker<S> {
                     }
                 }
             });
+        let gone = spawned.is_err();
         if let Err(error) = spawned {
             tracing::warn!(%error, "cannot spawn audio reopen worker thread");
         }
-        Self { req_tx, res_rx }
+        Self {
+            req_tx,
+            res_rx,
+            gone,
+        }
     }
 
-    pub(super) fn request(&self, state: PlaylistState) -> bool {
-        self.req_tx.send(state).is_ok()
+    fn mark_gone(&mut self) {
+        if !self.gone {
+            self.gone = true;
+            tracing::warn!("the audio reopen worker thread has stopped");
+        }
     }
 
-    pub(super) fn try_recv(&self) -> Option<Result<OpenedOutput<S>, PlayerError>> {
-        self.res_rx.try_recv().ok()
+    pub(super) fn is_gone(&self) -> bool {
+        self.gone
+    }
+
+    pub(super) fn request(&mut self, state: PlaylistState) -> bool {
+        if self.gone {
+            return false;
+        }
+        if self.req_tx.send(state).is_err() {
+            self.mark_gone();
+            return false;
+        }
+        true
+    }
+
+    pub(super) fn try_recv(&mut self) -> ReopenPoll<S> {
+        if self.gone {
+            return ReopenPoll::Gone;
+        }
+        match self.res_rx.try_recv() {
+            Ok(result) => ReopenPoll::Ready(result),
+            Err(TryRecvError::Empty) => ReopenPoll::Empty,
+            Err(TryRecvError::Disconnected) => {
+                self.mark_gone();
+                ReopenPoll::Gone
+            }
+        }
     }
 }
