@@ -8,13 +8,13 @@ oXySol: Il solitario da ufficio definitivo per il terminale
 Uso: oxysol [opzioni]
 
 Opzioni:
-  --version                    mostra versione e licenza, poi esci
+  -V, --version                mostra versione e licenza, poi esci
   -h, --help                   mostra questo aiuto ed esci
 
 Visualizzazione:
   --ascii                      carte solo con caratteri ASCII
   --colors <16|256|truecolor>  profondità di colore del terminale
-  -fs, --fullscreen            avvia a schermo intero
+  -f, -fs, --fullscreen        avvia a schermo intero
   --no-fullscreen              avvia in finestra
 
 Partita:
@@ -46,6 +46,11 @@ File:
   OXYSOL_LOG       livello di log: error, warn, info, debug o trace
 """
 usage_error = "oxysol: {error}\nProva `oxysol --help` per l'elenco delle opzioni."
+error_unknown = "argomento sconosciuto: {arg}"
+error_missing_value = "manca il valore dell'opzione `{flag}`"
+error_invalid_value = "valore non valido `{value}` per l'opzione `{flag}`"
+error_requires = "l'opzione `{flag}` richiede `{required}`"
+error_conflicts = "l'opzione `{flag}` non può essere usata con `{other}`"
 paths_failed = "oXySol non trova una cartella per i propri file. Imposta OXYSOL_HOME su una cartella con permessi di scrittura."
 storage_failed = "oXySol non riesce ad aprire il database. I dettagli sono nel file di log."
 terminal_failed = "oXySol si è arrestato per un errore del terminale. I dettagli sono nel file di log."

@@ -3,6 +3,7 @@
 
 use std::fs::File;
 use std::io::{self, Write};
+use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
 
@@ -29,7 +30,7 @@ use time::UtcOffset;
 use time::error::IndeterminateOffset;
 
 fn main() -> ExitCode {
-    i18n::set_locale(locale_from_env());
+    i18n::set_locale(startup_locale());
     let raw: Vec<String> = std::env::args().skip(1).collect();
     match cli::parse(raw.iter().cloned()) {
         Ok(args) => {
@@ -232,17 +233,100 @@ fn color_depth(color: ColorArg) -> ColorDepth {
     }
 }
 
-fn locale_from_env() -> Locale {
-    let value = ["LC_ALL", "LC_MESSAGES", "LANG"]
-        .into_iter()
-        .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()));
-    locale_for(value.as_deref())
+fn startup_locale() -> Locale {
+    let system = system_language_tag();
+    let env = environment_tags();
+    let env_refs = [env[0].as_deref(), env[1].as_deref(), env[2].as_deref()];
+    pick_startup_locale(saved_locale(), system.as_deref(), &env_refs)
 }
 
-fn locale_for(value: Option<&str>) -> Locale {
-    value
-        .and_then(Locale::from_language_tag)
-        .map_or(Locale::EnUs, Locale::or_source)
+/// The language of the first messages: the saved language of the game, else the language of the
+/// system, else `LC_ALL`, `LC_MESSAGES` and `LANG` in that order, else English. A source naming
+/// no known language is skipped; a saved language the game cannot fully offer falls back to the
+/// source locale, as the game itself does.
+fn pick_startup_locale(
+    saved: Option<Locale>,
+    system: Option<&str>,
+    env: &[Option<&str>; 3],
+) -> Locale {
+    if let Some(saved) = saved {
+        return saved.or_source();
+    }
+    for tag in std::iter::once(system).chain(env.iter().copied()).flatten() {
+        if let Some(locale) = Locale::from_language_tag(tag) {
+            return locale.or_source();
+        }
+    }
+    Locale::EnUs
+}
+
+fn environment_tags() -> [Option<String>; 3] {
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()))
+}
+
+fn saved_locale() -> Option<Locale> {
+    AppPaths::detect()
+        .ok()
+        .and_then(|paths| saved_locale_at(&paths.database_file()))
+}
+
+fn saved_locale_at(file: &Path) -> Option<Locale> {
+    use rusqlite::OptionalExtension;
+    if !file.is_file() {
+        return None;
+    }
+    let conn =
+        rusqlite::Connection::open_with_flags(file, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .ok()?;
+    let json: Option<String> = conn
+        .query_row("SELECT json FROM settings WHERE id = 1", [], |row| {
+            row.get(0)
+        })
+        .optional()
+        .ok()?;
+    json.as_deref().and_then(saved_locale_in)
+}
+
+fn saved_locale_in(text: &str) -> Option<Locale> {
+    serde_json::from_str::<serde_json::Value>(text)
+        .ok()?
+        .get("locale")?
+        .as_str()
+        .and_then(Locale::from_id)
+}
+
+#[cfg(windows)]
+#[allow(
+    unsafe_code,
+    reason = "the locale calls have no safe wrapper in std and the crate avoids windows-sys"
+)]
+fn system_language_tag() -> Option<String> {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetUserDefaultUILanguage() -> u16;
+        fn LCIDToLocaleName(locale: u32, name: *mut u16, count: i32, flags: u32) -> i32;
+    }
+    // SAFETY: `buffer` holds 85 wchars, the API writes at most that many including the null, and `written` counts them.
+    unsafe {
+        let mut buffer = [0u16; 85];
+        let written = LCIDToLocaleName(
+            u32::from(GetUserDefaultUILanguage()),
+            buffer.as_mut_ptr(),
+            85,
+            0,
+        );
+        if written <= 1 {
+            return None;
+        }
+        let name = String::from_utf16_lossy(&buffer[..usize::try_from(written - 1).ok()?]);
+        (!name.is_empty()).then_some(name)
+    }
+}
+
+#[cfg(not(windows))]
+fn system_language_tag() -> Option<String> {
+    None
 }
 
 fn print_stdout(text: &str) -> Result<(), AppError> {

@@ -8,13 +8,13 @@ oXySol: O melhor Paciência de escritório para o terminal
 Uso: oxysol [opções]
 
 Opções:
-  --version                    exibe a versão e licença, e sai
+  -V, --version                exibe a versão e licença, e sai
   -h, --help                   exibe esta ajuda e sai
 
 Vídeo:
   --ascii                      desenha cartas apenas com caracteres ASCII
   --colors <16|256|truecolor>  profundidade de cores do terminal
-  -fs, --fullscreen            inicia em tela cheia, independente da configuração
+  -f, -fs, --fullscreen        inicia em tela cheia, independente da configuração
   --no-fullscreen              inicia em janela, independente da configuração
 
 Jogo:
@@ -47,6 +47,11 @@ Arquivos:
   OXYSOL_LOG       nível de log: error, warn, info, debug ou trace
 """
 usage_error = "oxysol: {error}\nTente `oxysol --help` para ver a lista de opções."
+error_unknown = "argumento desconhecido: {arg}"
+error_missing_value = "valor ausente para a opção `{flag}`"
+error_invalid_value = "valor inválido `{value}` para a opção `{flag}`"
+error_requires = "a opção `{flag}` requer `{required}`"
+error_conflicts = "a opção `{flag}` não pode ser usada com `{other}`"
 paths_failed = "oXySol não consegue encontrar uma pasta para seus arquivos. Defina OXYSOL_HOME para uma pasta com permissão de escrita."
 storage_failed = "oXySol não consegue abrir seu banco de dados. Os detalhes estão no arquivo de log."
 terminal_failed = "oXySol parou porque o terminal falhou. Os detalhes estão no arquivo de log."
