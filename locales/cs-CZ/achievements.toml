@@ -114,5 +114,5 @@ name = "Pět set výher"
 condition = "Vyhrát 500 partií"
 
 [item.win_without_help]
-name = "Výhra bez pomoci"
-condition = "Vyhrát partii bez nápovědy a bez vracení tahů"
+name = "Výhra bez nápovědy"
+condition = "Vyhrát partii bez rady a bez vracení tahů"
