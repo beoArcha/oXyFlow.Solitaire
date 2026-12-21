@@ -48,6 +48,7 @@ fn saved_locale_at(file: &Path) -> Option<Locale> {
 }
 
 /// The Windows limit for a locale name, including the null terminator.
+#[cfg(windows)]
 const LOCALE_NAME_MAX_LENGTH: usize = 85;
 
 #[cfg(windows)]
