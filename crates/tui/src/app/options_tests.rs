@@ -1,7 +1,7 @@
 //! The rule options of P6-06 seen from the application: a new game takes them from the settings,
 //! records them, shows them in the header, and the solver-based aids need a variant with a model.
 
-use oxysol_core::{DrawCount, GameOptions, ScorpionRules, Session, StockPasses, Variant};
+use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -14,7 +14,7 @@ use crate::test_support::{Harness, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
-const NO_MODEL: Variant = Variant::Scorpion(ScorpionRules::Classic);
+const NO_MODEL: Variant = Variant::Canfield;
 
 const HARD_KLONDIKE: GameOptions = GameOptions {
     klondike_passes: StockPasses::One,

@@ -120,15 +120,24 @@ mod tests {
     }
 
     #[test]
-    fn solve_from_piles_returns_unknown_for_unmodeled_or_bad_piles() {
-        let scorpion = Variant::Scorpion(ScorpionRules::Classic);
-        let game = deal(scorpion, 0);
+    fn solve_from_piles_returns_unknown_for_bad_piles() {
+        let stock_for_mice = vec![PileSnapshot {
+            pile: PileRef::Stock,
+            cards: vec![TableCard {
+                card: Card {
+                    id: CardId(0),
+                    suit: Suit::Spades,
+                    rank: Rank::Ace,
+                },
+                face_up: false,
+            }],
+        }];
         assert_eq!(
             solve_from_piles(
-                scorpion,
+                Variant::Scorpion(ScorpionRules::ThreeBlindMice),
                 GameOptions::DEFAULT,
-                &game.piles(),
-                game.stock_status(),
+                &stock_for_mice,
+                None,
                 SolveBudget::nodes(1_000),
             ),
             Verdict::Unknown

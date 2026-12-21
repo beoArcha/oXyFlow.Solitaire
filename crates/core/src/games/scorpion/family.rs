@@ -1,5 +1,5 @@
-//! Description of the Scorpion family: three rule sets over the Scorpion deal layouts, without a
-//! solver model.
+//! Description of the Scorpion family: three rule sets over the Scorpion deal layouts and their
+//! solver budgets.
 
 use super::setup::{CLASSIC_DEAL, Deal, THREE_BLIND_MICE_DEAL};
 use super::{STOCK_DEAL, Scorpion};
@@ -8,13 +8,22 @@ use crate::game::{
     SINGLE_DECK_SIZE, ScorpionRules, StockKind,
 };
 use crate::rules::EmptyColumn;
-use crate::solver::SolverRecipe;
+use crate::solver::{self, SolverRecipe};
+
+/// Default solver budget for Scorpion and Three Blind Mice: packed 128-bit best-first with a flat
+/// visited table (heavy; 21.46 MiB calculated, 17.94 MiB measured peak heap).
+const HEAVY_BUDGET: u64 = 400_000;
+
+/// Default solver budget for Wasp: packed 128-bit best-first with a reserved `HashSet` (light;
+/// 5.73 MiB calculated peak heap).
+const WASP_BUDGET: u64 = 100_000;
 
 struct Plan {
     key: &'static str,
     aliases: &'static [&'static str],
     deal: Deal,
     empty: EmptyColumn,
+    budget: u64,
 }
 
 impl ScorpionRules {
@@ -25,18 +34,21 @@ impl ScorpionRules {
                 aliases: &["scorpion"],
                 deal: CLASSIC_DEAL,
                 empty: EmptyColumn::KingOnly,
+                budget: HEAVY_BUDGET,
             },
             Self::Wasp => Plan {
                 key: "scorpion_wasp",
                 aliases: &["wasp"],
                 deal: CLASSIC_DEAL,
                 empty: EmptyColumn::Any,
+                budget: WASP_BUDGET,
             },
             Self::ThreeBlindMice => Plan {
                 key: "scorpion_three_blind_mice",
                 aliases: &["three_blind_mice"],
                 deal: THREE_BLIND_MICE_DEAL,
                 empty: EmptyColumn::KingOnly,
+                budget: HEAVY_BUDGET,
             },
         }
     }
@@ -96,6 +108,6 @@ impl GameRules for ScorpionRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        None
+        Some(solver::scorpion::recipe(*self, self.plan().budget))
     }
 }

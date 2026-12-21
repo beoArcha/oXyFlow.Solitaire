@@ -284,7 +284,7 @@ fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
 }
 
 #[test]
-fn a_check_of_every_game_skips_the_games_without_a_model() {
+fn a_check_of_every_game_includes_scorpion() {
     let mut storage = three_games();
     if let Some(row) = storage.history.get_mut(0) {
         row.variant = Variant::Scorpion(ScorpionRules::Classic);
@@ -294,14 +294,14 @@ fn a_check_of_every_game_skips_the_games_without_a_model() {
     h.solver.borrow_mut().held = true;
     h.type_char('W');
     assert!(
-        status_of(&mut h).contains("Checking winnable: 0 of 2"),
+        status_of(&mut h).contains("Checking winnable: 0 of 3"),
         "{}",
         h.text()
     );
 }
 
 #[test]
-fn checking_skips_the_scorpion_family_without_submitting_or_storing_a_proof() {
+fn checking_includes_the_scorpion_family_and_stores_its_proof() {
     for rules in [
         ScorpionRules::Classic,
         ScorpionRules::Wasp,
@@ -316,11 +316,14 @@ fn checking_skips_the_scorpion_family_without_submitting_or_storing_a_proof() {
             ..MemoryStorage::new()
         };
         let mut h = open_stats(storage, WIDTH, HEIGHT);
+        h.solver.borrow_mut().verdicts.insert(10, Proof::Winnable);
         h.press(KeyCode::Down);
         h.type_char('w');
-        assert!(h.solver.borrow().submitted.is_empty(), "{rules:?}");
-        assert_eq!(proof_of(&h, 1), None, "{rules:?}");
+        h.send(crate::input::Input::Tick);
+        assert!(!h.solver.borrow().submitted.is_empty(), "{rules:?}");
+        assert_eq!(proof_of(&h, 1), Some(Proof::Winnable), "{rules:?}");
 
+        h.solver.borrow_mut().submitted.clear();
         h.solver.borrow_mut().held = true;
         h.type_char('W');
         let submitted: Vec<Variant> = h

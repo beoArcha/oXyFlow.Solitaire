@@ -2,7 +2,7 @@
 
 use crate::game::{Game, GameOptions, Variant};
 use crate::solver::search::Model;
-use crate::solver::{freecell, golf, klondike, pyramid, spider, tripeaks, yukon};
+use crate::solver::{freecell, golf, klondike, pyramid, scorpion, spider, tripeaks, yukon};
 use std::fmt::Debug;
 
 /// A check of one model. `read` is how the solver reads a game of that variant.
@@ -50,6 +50,9 @@ pub(in crate::solver) fn with_model_with<V: ModelVisitor>(
             visitor.visit(|game| golf::Position::from_piles_with(&game.piles(), options))
         }
         Variant::TriPeaks => visitor.visit(|game| tripeaks::Position::from_piles(&game.piles())),
-        Variant::Scorpion(_) | Variant::Canfield => panic!("{variant:?} has no model"),
+        Variant::Scorpion(rules) => {
+            visitor.visit(|game| scorpion::Position::from_piles(rules, &game.piles()))
+        }
+        Variant::Canfield => panic!("{variant:?} has no model"),
     }
 }

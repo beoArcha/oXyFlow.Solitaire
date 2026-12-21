@@ -1,7 +1,7 @@
 //! Step-code round-trip, extreme-value and invalid-code checks for all seven solver families.
 
 use crate::solver::search::Model;
-use crate::solver::{freecell, golf, klondike, pyramid, spider, tripeaks, yukon};
+use crate::solver::{freecell, golf, klondike, pyramid, scorpion, spider, tripeaks, yukon};
 use std::fmt::Debug;
 
 fn assert_round_trip<M: Model>(valid: &[M::Step], invalid: &[M::Step])
@@ -306,5 +306,51 @@ fn golf_and_tripeaks_step_codes_round_trip_extremes_and_reject_invalid() {
             tripeaks::Step::Play(27),
         ],
         &[tripeaks::Step::Play(28), tripeaks::Step::Play(u8::MAX)],
+    );
+}
+
+#[test]
+fn scorpion_step_codes_round_trip_extremes_and_reject_invalid() {
+    use scorpion::{Position, Step};
+    assert_round_trip::<Position>(
+        &[
+            Step::Deal,
+            Step::Reserve { cell: 0, to: 0 },
+            Step::Reserve { cell: 1, to: 9 },
+            Step::Group {
+                from: 0,
+                to: 1,
+                count: 1,
+            },
+            Step::Group {
+                from: 9,
+                to: 8,
+                count: 52,
+            },
+        ],
+        &[
+            Step::Reserve { cell: 2, to: 0 },
+            Step::Reserve { cell: 0, to: 10 },
+            Step::Group {
+                from: 10,
+                to: 0,
+                count: 1,
+            },
+            Step::Group {
+                from: 0,
+                to: 10,
+                count: 1,
+            },
+            Step::Group {
+                from: 0,
+                to: 1,
+                count: 0,
+            },
+            Step::Group {
+                from: 0,
+                to: 1,
+                count: 53,
+            },
+        ],
     );
 }

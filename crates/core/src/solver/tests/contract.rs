@@ -48,10 +48,8 @@ const fn expected(variant: Variant) -> Expected {
     let (settles, finishes) = match variant {
         Variant::Klondike(_) | Variant::FreeCell(_) | Variant::Yukon(_) => (true, true),
         Variant::Pyramid(_) => (true, false),
-        Variant::Spider(_) => (false, true),
-        Variant::Golf | Variant::TriPeaks | Variant::Scorpion(_) | Variant::Canfield => {
-            (false, false)
-        }
+        Variant::Spider(_) | Variant::Scorpion(_) => (false, true),
+        Variant::Golf | Variant::TriPeaks | Variant::Canfield => (false, false),
     };
     Expected { settles, finishes }
 }
@@ -314,6 +312,11 @@ fn golf_steps_settling_and_finish_agree_with_the_engine() {
 #[test]
 fn tripeaks_steps_settling_and_finish_agree_with_the_engine() {
     check_family(GameFamily::TriPeaks);
+}
+
+#[test]
+fn scorpion_steps_settling_and_finish_agree_with_the_engine() {
+    check_family(GameFamily::Scorpion);
 }
 
 struct CanRead(Variant);

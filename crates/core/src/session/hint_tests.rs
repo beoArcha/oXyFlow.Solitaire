@@ -126,11 +126,11 @@ fn rules_knowledge_returns_the_rule_hint_even_where_the_solver_moves_differ() {
 }
 
 #[test]
-fn a_variant_without_a_model_falls_back_to_the_rule_hint() {
+fn unwinnable_full_knowledge_deal_falls_back_to_the_rule_hint() {
     let variant = Variant::Scorpion(ScorpionRules::Classic);
     let mut session = Session::new(variant, 0);
     session.set_hint_knowledge(HintKnowledge::Full);
-    assert!(!solver::has_model(variant));
+    assert!(solver::has_model(variant));
     let rule = session.rule_hint();
     assert!(rule.is_some());
     assert_eq!(session.hint(), rule);

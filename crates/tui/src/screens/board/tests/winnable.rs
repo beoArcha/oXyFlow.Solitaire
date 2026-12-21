@@ -233,7 +233,7 @@ fn the_deal_alone_is_asked_before_the_first_move_and_a_random_deal_gets_checked(
 }
 
 #[test]
-fn variants_without_a_model_refuse_and_ask_nothing() {
+fn scorpion_family_variants_submit_a_winnable_check_and_unmodeled_refuses() {
     let mut scorpion = board_game(
         Locale::EnUs,
         Variant::Scorpion(ScorpionRules::Classic),
@@ -242,22 +242,39 @@ fn variants_without_a_model_refuse_and_ask_nothing() {
         STANDARD.1,
     );
     scorpion.type_char('w');
-    assert_eq!(status(&scorpion), Some("board.status.winnable_off"));
-    assert!(scorpion.solver.borrow().submitted.is_empty());
-    assert!(!scorpion.text().contains("This deal"));
+    assert_ne!(status(&scorpion), Some("board.status.winnable_off"));
+    assert!(!scorpion.solver.borrow().submitted.is_empty());
 
     let mut wasp = board_game(Locale::EnUs, KLONDIKE, SEED, STANDARD.0, STANDARD.1);
+    let before_replay = wasp.solver.borrow().submitted.len();
     wasp.app.apply(Effect::Replay {
         variant: Variant::Scorpion(ScorpionRules::Wasp),
         seed: SEED,
         options: GameOptions::DEFAULT,
         undo_allowed: true,
     });
-    let asked = wasp.solver.borrow().submitted.len();
-    wasp.type_char('w');
-    assert_eq!(status(&wasp), Some("board.status.winnable_off"));
-    assert_eq!(wasp.solver.borrow().submitted.len(), asked);
+    assert!(wasp.solver.borrow().submitted.len() > before_replay);
     let entry = wasp
+        .app
+        .board()
+        .move_entries()
+        .into_iter()
+        .find(|entry| entry.action == BoardInput::Command(BoardCommand::Winnable));
+    let entry = entry.expect("the entry is listed");
+    assert!(entry.active);
+    assert_eq!(entry.reason, None);
+
+    let mut canfield = board_game(
+        Locale::EnUs,
+        Variant::Canfield,
+        SEED,
+        STANDARD.0,
+        STANDARD.1,
+    );
+    canfield.type_char('w');
+    assert_eq!(status(&canfield), Some("board.status.winnable_off"));
+    assert!(canfield.solver.borrow().submitted.is_empty());
+    let entry = canfield
         .app
         .board()
         .move_entries()

@@ -302,14 +302,21 @@ mod tests {
     }
 
     #[test]
-    fn prove_answers_unknown_for_a_variant_without_a_model() {
-        let uncovered = Query::deal_with(
+    fn prove_solves_winnable_and_unwinnable_scorpion_deals() {
+        let winnable = Query::deal_with(
             2,
+            Variant::Scorpion(oxysol_core::ScorpionRules::Classic),
+            3,
+            GameOptions::DEFAULT,
+        );
+        assert_eq!(prove(&winnable), Proof::Winnable);
+        let unwinnable = Query::deal_with(
+            3,
             Variant::Scorpion(oxysol_core::ScorpionRules::Classic),
             0,
             GameOptions::DEFAULT,
         );
-        assert_eq!(prove(&uncovered), Proof::Unknown);
+        assert_eq!(prove(&unwinnable), Proof::Unwinnable);
     }
 
     #[test]

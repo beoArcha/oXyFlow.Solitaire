@@ -4,8 +4,8 @@
 
 use oxysol_core::solver::{STOP_POLL_NODES, solve_report};
 use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, Report, SolveBudget, SuitCount, Variant, Verdict,
-    YukonRules, solve_stoppable,
+    DrawCount, FreeCellRules, PyramidRules, Report, ScorpionRules, SolveBudget, SuitCount, Variant,
+    Verdict, YukonRules, solve_stoppable,
 };
 use std::cell::Cell;
 
@@ -58,6 +58,9 @@ fn the_best_first_search_stops_within_one_interval() {
     assert_stops_within_one_interval(Variant::FreeCell(FreeCellRules::Classic), 10, 3_000);
     assert_stops_within_one_interval(Variant::Pyramid(PyramidRules::Relaxed), 7, 3_000);
     assert_stops_within_one_interval(Variant::Yukon(YukonRules::Australian), 4, 3_000);
+    assert_stops_within_one_interval(Variant::Scorpion(ScorpionRules::Classic), 19, 3_000);
+    assert_stops_within_one_interval(Variant::Scorpion(ScorpionRules::Wasp), 88, 3_000);
+    assert_stops_within_one_interval(Variant::Scorpion(ScorpionRules::ThreeBlindMice), 13, 3_000);
 }
 
 /// The depth-first probe of Klondike and Yukon ends at 5,000 nodes and best-first goes on from

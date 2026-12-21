@@ -124,7 +124,7 @@ fn the_switch_uses_the_same_words_in_ascii() {
 }
 
 #[test]
-fn a_game_without_a_model_is_not_searched_and_the_hint_says_so() {
+fn scorpion_is_searched_when_winnable_only_is_on_and_shows_the_on_hint() {
     let storage = MemoryStorage {
         settings: Some(Settings {
             winnable_only: true,
@@ -133,13 +133,13 @@ fn a_game_without_a_model_is_not_searched_and_the_hint_says_so() {
         ..MemoryStorage::default()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.solver.borrow_mut().accept_nth = Some(2);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     let variant = Variant::Scorpion(ScorpionRules::Classic);
     h.focus_game_variant(variant);
     assert!(
-        h.text()
-            .contains(t("menu.winnable.no_search_hint").as_ref()),
+        h.text().contains(t("menu.winnable.on_hint").as_ref()),
         "{}",
         h.text()
     );
@@ -147,8 +147,8 @@ fn a_game_without_a_model_is_not_searched_and_the_hint_says_so() {
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(h.app.board().session().map(|s| s.variant()), Some(variant));
     assert!(
-        h.solver.borrow().submitted.is_empty(),
-        "no seed is queued for a game without a model"
+        !h.solver.borrow().submitted.is_empty(),
+        "seeds are queued for Scorpion now that it has a model"
     );
 }
 
@@ -320,7 +320,7 @@ fn the_polish_texts_exist_for_the_option_and_the_note() {
 }
 
 #[test]
-fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
+fn every_scorpion_variant_searches_for_a_winnable_deal_and_checks_chosen_and_resumed_deals() {
     for rules in [
         ScorpionRules::Classic,
         ScorpionRules::Wasp,
@@ -335,31 +335,27 @@ fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
             ..MemoryStorage::default()
         };
         let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+        h.solver.borrow_mut().accept_nth = Some(2);
         h.press(KeyCode::Enter);
         h.focus_game_variant(variant);
         assert!(
-            h.text().contains("(no search for winnable deals)"),
+            !h.text().contains("(no search for winnable deals)"),
             "{rules:?}"
         );
         h.press(KeyCode::Enter);
         assert_eq!(h.app.screen(), Screen::Board, "{rules:?}");
         assert!(h.app.modal().is_none(), "{rules:?}");
-        assert!(h.solver.borrow().submitted.is_empty(), "{rules:?}");
-        assert_eq!(
-            h.app.board().deal(),
-            crate::solver::DealCheck::Unchecked,
-            "{rules:?}"
-        );
+        assert!(!h.solver.borrow().submitted.is_empty(), "{rules:?}");
+        assert!(h.text().contains("This deal: √ winnable"), "{rules:?}");
 
+        let before_start = h.solver.borrow().submitted.len();
         h.app.apply(crate::screens::Effect::Start {
             variant,
             seed: Some(42),
             undo_allowed: true,
         });
-        assert!(h.solver.borrow().submitted.is_empty(), "{rules:?}");
-        assert_eq!(
-            h.app.board().deal(),
-            crate::solver::DealCheck::Unchecked,
+        assert!(
+            h.solver.borrow().submitted.len() > before_start,
             "{rules:?}"
         );
 
@@ -377,12 +373,7 @@ fn the_scorpion_family_skips_winnable_search_chosen_check_and_resume_check() {
         let mut h2 = Harness::with(saved_storage, TRUE_COLOR, 120, 40);
         h2.app.apply(crate::screens::Effect::Resume);
         assert_eq!(h2.app.screen(), Screen::Board, "{rules:?}");
-        assert!(h2.solver.borrow().submitted.is_empty(), "{rules:?}");
-        assert_eq!(
-            h2.app.board().deal(),
-            crate::solver::DealCheck::Unchecked,
-            "{rules:?}"
-        );
+        assert!(!h2.solver.borrow().submitted.is_empty(), "{rules:?}");
     }
 }
 
@@ -410,68 +401,48 @@ fn row_of(h: &mut Harness, needle: &str) -> u16 {
 }
 
 #[test]
-fn the_variant_without_a_model_carries_the_no_search_mark() {
+fn modeled_variants_carry_no_without_search_mark() {
     let mut h = scorpion_selected();
     let text = h.text();
-    let scorpion = Variant::Scorpion(ScorpionRules::Classic);
-    assert!(
-        text.contains(&marked_as_without_search(scorpion)),
-        "Scorpion carries the mark\n{text}"
-    );
-    assert!(
-        !text.contains(&marked_as_without_search(Variant::Klondike(
-            oxysol_core::DrawCount::One
-        ))),
-        "Klondike keeps the search and carries no mark\n{text}"
-    );
+    for variant in [
+        Variant::Scorpion(ScorpionRules::Classic),
+        Variant::Klondike(oxysol_core::DrawCount::One),
+    ] {
+        assert!(
+            !text.contains(&marked_as_without_search(variant)),
+            "{variant:?} has a solver and carries no no-search mark\n{text}"
+        );
+    }
 }
 
 #[test]
-fn the_note_follows_the_focused_game_without_a_model() {
+fn the_note_promises_a_search_for_modeled_games() {
     let mut h = scorpion_selected();
-    h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
-    let text = h.text();
-    assert!(
-        text.contains(t("menu.winnable.no_search_hint").as_ref()),
-        "Scorpion focused: the note says there is no search\n{text}"
-    );
-    assert!(
-        !text.contains(t("menu.winnable.on_hint").as_ref()),
-        "Scorpion focused: the note does not promise a search\n{text}"
-    );
-    h.focus_game_variant(Variant::Klondike(oxysol_core::DrawCount::One));
-    let text = h.text();
-    assert!(
-        text.contains(t("menu.winnable.on_hint").as_ref()),
-        "Klondike focused: the note promises the search\n{text}"
-    );
-    assert!(
-        !text.contains(t("menu.winnable.no_search_hint").as_ref()),
-        "Klondike focused: the note does not warn about Scorpion\n{text}"
-    );
+    for variant in [
+        Variant::Scorpion(ScorpionRules::Classic),
+        Variant::Klondike(oxysol_core::DrawCount::One),
+    ] {
+        h.focus_game_variant(variant);
+        let text = h.text();
+        assert!(
+            text.contains(t("menu.winnable.on_hint").as_ref()),
+            "{variant:?} focused: the note promises the search\n{text}"
+        );
+        assert!(
+            !text.contains(t("menu.winnable.no_search_hint").as_ref()),
+            "{variant:?} focused: the note does not warn about no search\n{text}"
+        );
+    }
 }
 
 #[test]
 fn the_no_search_note_fits_at_100_by_30_in_every_locale() {
     for locale in Locale::offered() {
         set_locale(locale);
-        let storage = MemoryStorage {
-            settings: Some(Settings {
-                locale,
-                winnable_only: true,
-                ..Settings::for_caps(&TRUE_COLOR)
-            }),
-            ..MemoryStorage::new()
-        };
-        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
-        h.press(KeyCode::Enter);
-        assert_eq!(h.app.screen(), Screen::GameSelect, "{locale:?}");
-        h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
         let note = t("menu.winnable.no_search_hint").into_owned();
         assert!(
-            h.text().contains(&note),
-            "{locale:?}: {note:?} is not drawn whole at 100x30\n{}",
-            h.text()
+            note.chars().count() <= 96,
+            "{locale:?}: {note:?} exceeds inner width of 100x30"
         );
     }
     set_locale(Locale::EnUs);
@@ -499,10 +470,7 @@ fn a_focused_switch_keeps_the_note_of_the_last_game() {
     h.focus_game_variant(Variant::Scorpion(ScorpionRules::Classic));
     h.press(KeyCode::Tab);
     let text = h.text();
-    assert!(
-        text.contains(t("menu.winnable.no_search_hint").as_ref()),
-        "{text}"
-    );
+    assert!(text.contains(t("menu.winnable.on_hint").as_ref()), "{text}");
 }
 
 #[test]

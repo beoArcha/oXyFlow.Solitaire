@@ -106,11 +106,24 @@ fn a_move_that_is_not_legal_gives_unknown() {
 }
 
 #[test]
-fn a_variant_without_a_model_gives_unknown_in_play() {
-    let variant = Variant::Scorpion(ScorpionRules::Classic);
-    let first = deal(variant, 1).legal_moves()[0];
-    assert_eq!(
-        solve_from(variant, 1, &[first], SolveBudget::nodes(1_000)),
-        Verdict::Unknown
-    );
+fn scorpion_family_variants_solve_from_in_play_positions() {
+    for rules in [
+        ScorpionRules::Classic,
+        ScorpionRules::Wasp,
+        ScorpionRules::ThreeBlindMice,
+    ] {
+        let variant = Variant::Scorpion(rules);
+        let seed = if rules == ScorpionRules::Wasp { 0 } else { 3 };
+        let line = winning_line(variant, seed);
+        let Verdict::Winnable { moves } =
+            solve_from(variant, seed, &line[..1], SolveBudget::default_for(variant))
+        else {
+            panic!("{rules:?} seed {seed} should stay winnable after its first winning move");
+        };
+        assert!(replays_to_win(
+            variant,
+            seed,
+            line[..1].iter().chain(&moves)
+        ));
+    }
 }

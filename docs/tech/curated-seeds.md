@@ -10,7 +10,7 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
   nearest the quintile's median D.
-- Run time of this generation: 104 s.
+- Run time of this generation: 84 s.
 
 ## Klondike(One)
 
@@ -18,17 +18,17 @@ Pool: 60 winnable seeds; scanned seeds 0 to 65.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 6 | 51 | 163 | 1 | -0.1119 |
-| very easy | 11 | 55 | 128 | 1 | -0.1153 |
-| very easy | 62 | 45 | 176 | 1 | -0.1305 |
-| easy | 4 | 73 | 143 | 1 | 0.0864 |
-| easy | 40 | 45 | 150 | 0 | 0.0881 |
-| easy | 57 | 54 | 194 | 1 | 0.1186 |
-| medium | 12 | 51 | 187 | 0 | 0.3203 |
-| medium | 13 | 52 | 183 | 0 | 0.3153 |
-| medium | 48 | 365 | 182 | 1 | 0.3034 |
-| hard | 44 | 5995 | 266 | 1 | 0.5949 |
-| hard | 56 | 59 | 190 | 0 | 0.5441 |
+| very easy | 9 | 56 | 176 | 1 | 0.0678 |
+| very easy | 40 | 45 | 150 | 0 | 0.0881 |
+| very easy | 50 | 50 | 131 | 0 | 0.0712 |
+| easy | 17 | 65 | 181 | 1 | 0.2153 |
+| easy | 24 | 51 | 174 | 0 | 0.2186 |
+| easy | 34 | 54 | 146 | 0 | 0.2017 |
+| medium | 3 | 56 | 182 | 0 | 0.4051 |
+| medium | 4 | 73 | 143 | 0 | 0.3864 |
+| medium | 57 | 54 | 194 | 0 | 0.4186 |
+| hard | 19 | 95 | 199 | 0 | 0.6475 |
+| hard | 32 | 417 | 182 | 0 | 0.6237 |
 | hard | 61 | 62 | 197 | 0 | 0.6000 |
 | very hard | 1 | 10383 | 207 | 0 | 0.8576 |
 | very hard | 8 | 7427 | 218 | 0 | 0.8542 |
@@ -40,14 +40,14 @@ Pool: 60 winnable seeds; scanned seeds 0 to 73.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 62 | 57 | 144 | 1 | -0.1068 |
-| very easy | 63 | 64 | 141 | 1 | -0.0864 |
-| very easy | 67 | 67 | 139 | 1 | -0.0763 |
+| very easy | 4 | 50 | 130 | 0 | 0.0610 |
+| very easy | 33 | 1198 | 126 | 1 | 0.0797 |
+| very easy | 51 | 60 | 102 | 0 | 0.0661 |
+| easy | 11 | 94 | 138 | 0 | 0.2814 |
 | easy | 22 | 126 | 124 | 0 | 0.2644 |
-| easy | 27 | 131 | 167 | 1 | 0.2627 |
 | easy | 70 | 111 | 177 | 1 | 0.2593 |
-| medium | 29 | 357 | 152 | 0 | 0.4847 |
-| medium | 48 | 2147 | 137 | 0 | 0.4881 |
+| medium | 9 | 98 | 172 | 0 | 0.5305 |
+| medium | 12 | 1131 | 152 | 0 | 0.5356 |
 | medium | 60 | 2348 | 132 | 0 | 0.4949 |
 | hard | 10 | 5591 | 151 | 0 | 0.6475 |
 | hard | 19 | 383 | 182 | 0 | 0.6508 |
@@ -363,6 +363,72 @@ Pool: 60 winnable seeds; scanned seeds 0 to 190.
 | very hard | 1 | 64667 | 112 | 1 | 0.6153 |
 | very hard | 23 | 3459 | 116 | 0 | 0.6271 |
 | very hard | 139 | 55352 | 102 | 0 | 0.6237 |
+
+## Scorpion(Classic)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 487.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 234 | 124 | 52 | 1 | -0.0864 |
+| very easy | 409 | 148 | 51 | 1 | -0.0814 |
+| very easy | 476 | 123 | 52 | 1 | -0.1017 |
+| easy | 188 | 151 | 53 | 1 | 0.1576 |
+| easy | 224 | 208 | 50 | 1 | 0.1237 |
+| easy | 227 | 168 | 52 | 1 | 0.1424 |
+| medium | 126 | 161 | 55 | 1 | 0.3102 |
+| medium | 142 | 167 | 54 | 1 | 0.3169 |
+| medium | 214 | 184 | 53 | 1 | 0.3102 |
+| hard | 3 | 176 | 53 | 0 | 0.5746 |
+| hard | 14 | 993 | 51 | 0 | 0.5898 |
+| hard | 61 | 5446 | 50 | 0 | 0.5864 |
+| very hard | 32 | 185 | 55 | 0 | 0.7322 |
+| very hard | 59 | 3005 | 52 | 0 | 0.7119 |
+| very hard | 395 | 189 | 54 | 0 | 0.7186 |
+
+## Scorpion(Wasp)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 69.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 18 | 198 | 52 | 0 | 0.0034 |
+| very easy | 26 | 242 | 57 | 1 | -0.0492 |
+| very easy | 39 | 213 | 53 | 0 | 0.0373 |
+| easy | 33 | 276 | 57 | 0 | 0.2712 |
+| easy | 44 | 467 | 57 | 1 | 0.2661 |
+| easy | 67 | 339 | 60 | 1 | 0.2593 |
+| medium | 25 | 715 | 57 | 1 | 0.4085 |
+| medium | 29 | 724 | 57 | 1 | 0.4186 |
+| medium | 46 | 487 | 53 | 0 | 0.4237 |
+| hard | 3 | 681 | 55 | 0 | 0.5797 |
+| hard | 5 | 714 | 54 | 0 | 0.5593 |
+| hard | 60 | 468 | 57 | 0 | 0.5763 |
+| very hard | 42 | 4752 | 55 | 0 | 0.6814 |
+| very hard | 54 | 418 | 60 | 0 | 0.7017 |
+| very hard | 59 | 494 | 58 | 0 | 0.6915 |
+
+## Scorpion(ThreeBlindMice)
+
+Pool: 60 winnable seeds; scanned seeds 0 to 301.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 197 | 146 | 50 | 1 | -0.1610 |
+| very easy | 210 | 166 | 50 | 1 | -0.1102 |
+| very easy | 255 | 177 | 49 | 1 | -0.1339 |
+| easy | 149 | 247 | 50 | 1 | 0.1237 |
+| easy | 235 | 205 | 51 | 1 | 0.1169 |
+| easy | 272 | 210 | 51 | 1 | 0.1271 |
+| medium | 136 | 204 | 52 | 1 | 0.2220 |
+| medium | 192 | 235 | 51 | 1 | 0.2085 |
+| medium | 238 | 271 | 50 | 1 | 0.2356 |
+| hard | 17 | 144 | 52 | 0 | 0.3492 |
+| hard | 177 | 215 | 53 | 1 | 0.3339 |
+| hard | 208 | 294 | 50 | 1 | 0.3169 |
+| very hard | 35 | 269 | 51 | 0 | 0.6254 |
+| very hard | 92 | 21531 | 52 | 1 | 0.6186 |
+| very hard | 161 | 250 | 52 | 0 | 0.6593 |
 
 ## Golf
 
