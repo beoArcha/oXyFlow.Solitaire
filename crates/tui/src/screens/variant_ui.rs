@@ -117,7 +117,7 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
             difficulty_key: "menu.difficulty.hard",
             hint_key: "menu.game_hint.scorpion",
             goal_key: "rules.scorpion.goal",
-            slow_to_prove: false,
+            slow_to_prove: true,
         },
         Variant::Scorpion(ScorpionRules::Wasp) => VariantUi {
             difficulty_key: "menu.difficulty.medium",
@@ -129,7 +129,7 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
             difficulty_key: "menu.difficulty.hard",
             hint_key: "menu.game_hint.three_blind_mice",
             goal_key: "rules.scorpion.goal",
-            slow_to_prove: false,
+            slow_to_prove: true,
         },
         Variant::Golf => VariantUi {
             difficulty_key: "menu.difficulty.medium",

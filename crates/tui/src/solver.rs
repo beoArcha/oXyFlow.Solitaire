@@ -230,7 +230,8 @@ pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
 }
 
 /// Variants of which the solver proves only a small share of the deals winnable (Pyramid
-/// Classic; Russian Solitaire), so a search for a winnable deal can take long. Spider with
+/// Classic, Russian Solitaire, Scorpion and Three Blind Mice), so a search for a winnable deal
+/// can take long. Spider with
 /// 2 and 4 suits is not one of them; it has its own search.
 pub const fn slow_to_prove(variant: Variant) -> bool {
     variant_ui(variant).slow_to_prove
@@ -238,7 +239,7 @@ pub const fn slow_to_prove(variant: Variant) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use oxysol_core::{DrawCount, PyramidRules, SuitCount, YukonRules};
+    use oxysol_core::{DrawCount, PyramidRules, ScorpionRules, SuitCount, YukonRules};
 
     use super::*;
 
@@ -253,9 +254,12 @@ mod tests {
             vec![
                 Variant::Pyramid(PyramidRules::Classic),
                 Variant::Yukon(YukonRules::Russian),
+                Variant::Scorpion(ScorpionRules::Classic),
+                Variant::Scorpion(ScorpionRules::ThreeBlindMice),
             ]
         );
         assert!(!slow_to_prove(Variant::Klondike(DrawCount::Three)));
+        assert!(!slow_to_prove(Variant::Scorpion(ScorpionRules::Wasp)));
         assert!(!slow_to_prove(Variant::Spider(SuitCount::Four)));
     }
 
