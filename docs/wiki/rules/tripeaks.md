@@ -41,4 +41,4 @@ unwinnable, 0 % unknown).
 
 **TriPeaks King and Ace** in Settings, Gameplay changes the next TriPeaks game: Adjacent (default) or
 Not adjacent. With Not adjacent, only a queen goes onto a king and only a 2 onto an ace. The winnable
-search, the curated deals and the winnable check (`w`) work only with the default.
+search and the winnable check (`w`) work with every rule option; the curated deals are rated for the default rules.

@@ -22,11 +22,12 @@ cada jogo estão na janela de ajuda (`i`, "Como jogar") e, com mais detalhes, na
 
 ### Opções de regra
 
-Sete linhas em Configurações, Jogabilidade, mudam as regras do próximo jogo: Klondike: passagens do monte (Sem limite, 3
+Dez linhas em Configurações, Jogabilidade, mudam as regras do próximo jogo: Klondike: passagens do monte (Sem limite, 3
 ou 1) e Klondike: coluna vazia (Só Rei ou Qualquer carta), a regra de distribuição do Spider (Primeiro encher colunas ou
 Mesmo com coluna vazia), as células livres do FreeCell (1 a 4, para FreeCell e Baker's Game), Golf: Rei e Ás, Golf: sobre
-um Rei e TriPeaks: Rei e Ás. Uma regra alterada aparece na mesa. Jogos vencíveis, as partidas selecionadas e a
-verificação "Vencível?" exigem as regras padrão.
+um Rei, TriPeaks: Rei e Ás, Canfield: compra do monte, Canfield: mover colunas e La Belle Lucie: merci. Uma regra
+alterada aparece na mesa. A busca de jogos vencíveis e a verificação "Vencível?" funcionam com toda opção de regra; as
+partidas selecionadas são avaliadas para as regras padrão.
 
 ## Distribuições: sementes, jogos vencíveis e dificuldade
 
@@ -35,7 +36,7 @@ Toda distribuição tem uma **semente**. Copie-a com `c` para repetir a distribu
 - **Apenas jogos vencíveis.** Um novo jogo pode esperar por uma distribuição que o resolvedor integrado comprovou como
   vencível. O resolvedor conhece cada carta, então "vencível" significa que a distribuição pode ser vencida, não que
   seja fácil. Ligue ou desligue com `w` no menu de jogos ou em Configurações, Jogabilidade. O menu de jogos marca
-  os jogos que não têm essa busca, inclusive aqueles cujas regras você alterou.
+  os jogos que não têm essa busca.
 - **Vencível?** Durante o jogo, `w` faz ao resolvedor duas perguntas de uma vez e mostra as duas respostas na mesa: se
   esta distribuição pode ser vencida (`Este jogo:`) e se ela ainda pode ser vencida de onde você está (`Daqui:`). Cada
   resposta é vencível, não vencível ou incerto, com um sinal além de uma cor.
@@ -57,8 +58,9 @@ Escorpião.
 - **Painel de movimentos** (`v`): as ações do jogo com suas teclas, marcadas quando funcionam agora, e o motivo quando não
   funcionam (quando há altura suficiente, ou na janela própria do painel). A ação do monte chama-se "Virar monte" aqui,
   no guia e na linha `Faça:` sob a mesa.
-- **Dicas** (`h`): o jogo marca uma jogada na mesa e a nomeia. As dicas usam apenas o que você pode ver: nunca olham as
-  cartas viradas para baixo nem o monte.
+- **Dicas** (`h`): o jogo marca uma jogada na mesa e a nomeia. Por padrão as dicas usam apenas o que o jogador pode ver;
+  **Conhecimento das dicas** pode permitir o conhecimento completo. **Melhor jogada (vê ocultas)** (`b`) é a jogada
+  vencedora que o resolvedor encontra: ela olha as cartas ocultas e conta como dica.
 - **Jogadas rápidas**: `a` envia as cartas sob o cursor para o melhor destino, `e` faz o mesmo com a carta do topo do
   descarte de qualquer ponto da mesa, e um clique duplo funciona como `a`. As jogadas rápidas podem ser desligadas em
   Configurações ou nas opções rápidas (`o`), se você preferir colocar cada carta sozinho.
@@ -100,7 +102,7 @@ Configurações tem cinco abas:
   o som de cada efeito e de cada peça; os gêneros escolhem quais peças tocam. O botão no fim de uma linha toca uma
   amostra, e outro clique a interrompe; `p` faz o mesmo com a linha escolhida.
 - **Jogabilidade** guarda as ajudas: os painéis guia e de movimentos, a conclusão automática, a jogada rápida, a tecla
-  descarte, o diálogo sem jogadas, só distribuições vencíveis, a visão e o formato da partida exportada, as sete
+  descarte, o diálogo sem jogadas, o conhecimento das dicas, a memória do monte, só distribuições vencíveis, a visão e o formato da partida exportada, as dez
   [opções de regra](#opções-de-regra) e a limpeza
   do histórico e das estatísticas.
 
@@ -109,7 +111,7 @@ lugar enquanto você muda um valor. Som e Jogabilidade não têm prévia e centr
 
 ## Cartas e mesa
 
-- **Oito estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Suíço, Húngaro e Russo, cada um com
+- **Nove estilos de face**: Internacional, Francês, Alemão, Italiano, Espanhol, Português, Suíço, Húngaro e Russo, cada um com
   seus próprios símbolos de naipe ou letras das figuras.
 - **Dois estilos de verso** (Treliça e Ornamento) e a **cor dos versos** do tema, Monokai ou Dracula.
 - **Cor das faces**: a do tema, branco, marfim, cinza claro ou escuro.
@@ -159,8 +161,9 @@ novamente, copiá-la ou pedir ao resolvedor que verifique se uma partida era ven
 
 ## Conquistas
 
-Cinco conquistas para obter: Primeiro jogo, Primeira vitória, Primeiro reinício, Vitória após reinício e Dez vitórias.
-Quando você obtém uma, um aviso com o ícone e o nome dela aparece por alguns segundos na parte de baixo da tela. A tela
+São 23 conquistas para obter: o primeiro jogo, a primeira vitória, o primeiro reinício, a vitória após reinício, dez
+vitórias, vencer cada variante de uma família, começar cada variante, vitórias seguidas e no total, e uma vitória sem
+dicas ou desfazer. Quando você obtém uma, um aviso com o ícone e o nome dela aparece por alguns segundos na parte de baixo da tela, e a mais recente fica no canto superior direito do menu principal e da mesa quando há espaço. A tela
 de Conquistas no menu principal lista todas com a condição e a data em que cada uma foi obtida; uma que ainda não foi
 obtida mostra `·` e "Ainda não", então a diferença não depende da cor.
 

@@ -22,14 +22,14 @@ use oxysol::theme::load_user_theme;
 use oxysol::{logging, new_window, panic_hook, seed};
 use oxysol_tui::app::{ConsoleFont, DisplayDeps, DisplayFacts, NullConsoleFont, PriorityDeps};
 use oxysol_tui::caps::{self, ColorDepth, Platform, TerminalCaps};
-use oxysol_tui::i18n::{self, Locale};
+use oxysol_tui::i18n;
 use oxysol_tui::settings::TerminalKind;
 use oxysol_tui::{Deps, NullSolver, Solver, Zone};
 use time::UtcOffset;
 use time::error::IndeterminateOffset;
 
 fn main() -> ExitCode {
-    i18n::set_locale(locale_from_env());
+    i18n::set_locale(startup_locale::startup_locale());
     let raw: Vec<String> = std::env::args().skip(1).collect();
     match cli::parse(raw.iter().cloned()) {
         Ok(args) => {
@@ -232,19 +232,6 @@ fn color_depth(color: ColorArg) -> ColorDepth {
     }
 }
 
-fn locale_from_env() -> Locale {
-    let value = ["LC_ALL", "LC_MESSAGES", "LANG"]
-        .into_iter()
-        .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()));
-    locale_for(value.as_deref())
-}
-
-fn locale_for(value: Option<&str>) -> Locale {
-    value
-        .and_then(Locale::from_language_tag)
-        .map_or(Locale::EnUs, Locale::or_source)
-}
-
 fn print_stdout(text: &str) -> Result<(), AppError> {
     writeln!(io::stdout(), "{text}")?;
     Ok(())
@@ -274,6 +261,8 @@ fn report(error: &AppError) -> ExitCode {
     write_stderr(&text);
     error.exit_code()
 }
+
+mod startup_locale;
 
 #[cfg(test)]
 mod main_tests;

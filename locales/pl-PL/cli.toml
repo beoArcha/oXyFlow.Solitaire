@@ -8,13 +8,13 @@ oXySol: najlepszy biurowy pasjans w terminalu
 Użycie: oxysol [opcje]
 
 Opcje:
-  --version                    wypisz wersję i licencję oraz zakończ
+  -V, --version                wypisz wersję i licencję oraz zakończ
   -h, --help                   wypisz tę pomoc i zakończ
 
 Wygląd:
   --ascii                      rysuj karty wyłącznie znakami ASCII
   --colors <16|256|truecolor>  głębia kolorów terminala
-  -fs, --fullscreen            start na pełnym ekranie, wbrew ustawieniu
+  -f, -fs, --fullscreen        start na pełnym ekranie, wbrew ustawieniu
   --no-fullscreen              start w oknie, wbrew ustawieniu
 
 Gra:
@@ -47,6 +47,11 @@ Pliki:
   OXYSOL_LOG       poziom dziennika: error, warn, info, debug lub trace
 """
 usage_error = "oxysol: {error}\nSpróbuj `oxysol --help`, aby zobaczyć listę opcji."
+error_unknown = "nieznany argument: {arg}"
+error_missing_value = "brak wartości flagi `{flag}`"
+error_invalid_value = "nieprawidłowa wartość `{value}` flagi `{flag}`"
+error_requires = "flaga `{flag}` wymaga `{required}`"
+error_conflicts = "flaga `{flag}` nie może występować z `{other}`"
 paths_failed = "oXySol nie może znaleźć katalogu na swoje pliki. Ustaw OXYSOL_HOME na katalog z prawem zapisu."
 storage_failed = "oXySol nie może otworzyć swojej bazy danych. Szczegóły są w pliku dziennika."
 terminal_failed = "oXySol zakończył działanie z powodu błędu terminala. Szczegóły w pliku dziennika."

@@ -8,13 +8,13 @@ oXySol: Ultiem kantoor-solitaire voor de terminal
 Gebruik: oxysol [opties]
 
 Opties:
-  --version                    toon versie en licentie en sluit af
+  -V, --version                toon versie en licentie en sluit af
   -h, --help                   toon deze help en sluit af
 
 Weergave:
   --ascii                      toon kaarten alleen met ASCII-tekens
   --colors <16|256|truecolor>  kleurdiepte van de terminal
-  -fs, --fullscreen            start schermvullend, ongeacht instelling
+  -f, -fs, --fullscreen        start schermvullend, ongeacht instelling
   --no-fullscreen              start in venster, ongeacht instelling
 
 Spel:
@@ -48,6 +48,11 @@ Bestanden:
   OXYSOL_LOG       logniveau: error, warn, info, debug of trace
 """
 usage_error = "oxysol: {error}\nProbeer `oxysol --help` voor de lijst met opties."
+error_unknown = "onbekend argument: {arg}"
+error_missing_value = "ontbrekende waarde voor vlag `{flag}`"
+error_invalid_value = "ongeldige waarde `{value}` voor vlag `{flag}`"
+error_requires = "vlag `{flag}` vereist `{required}`"
+error_conflicts = "vlag `{flag}` kan niet samen met `{other}` worden gebruikt"
 paths_failed = "oXySol kan geen map vinden voor bestanden. Stel OXYSOL_HOME in op een beschrijfbare map."
 storage_failed = "oXySol kan de database niet openen. Details staan in het logbestand."
 terminal_failed = "oXySol is gestopt omdat de terminal faalde. Details staan in het logbestand."

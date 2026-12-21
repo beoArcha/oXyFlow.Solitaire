@@ -22,11 +22,12 @@ de cada juego están en la ventana de ayuda (`i`, "Cómo jugar") y, con más det
 
 ### Opciones de reglas
 
-En Ajustes, siete filas de la pestaña Juego cambian las reglas de la próxima partida: Klondike: pasadas del mazo
+Diez filas en Ajustes, pestaña Juego cambian las reglas de la próxima partida: Klondike: pasadas del mazo
 (Sin límite, 3 o 1) y Klondike: columna vacía (Solo Rey o Cualquier carta), Spider: regla de reparto (Primero llenar
 columnas o También con columna vacía), FreeCell: celdas libres (1 a 4, para FreeCell y Baker's Game), Golf: Rey y As,
-Golf: sobre un Rey y TriPeaks: Rey y As. Una regla cambiada se muestra en el tablero. Los repartos ganables, las
-partidas seleccionadas y la comprobación de ganabilidad necesitan las reglas predeterminadas.
+Golf: sobre un Rey, TriPeaks: Rey y As, Canfield: robo del mazo, Canfield: mover columnas y La Belle Lucie: merci. Una
+regla cambiada se muestra en el tablero. La búsqueda de repartos ganables y la comprobación de ganabilidad funcionan
+con todas las opciones de reglas; las partidas seleccionadas están valoradas para las reglas predeterminadas.
 
 ## Repartos: semillas, repartos ganables y dificultad
 
@@ -35,7 +36,7 @@ Cada reparto tiene una **semilla**. Cópiala con `c` para repetir el reparto o c
 - **Solo partidas ganables.** Una partida nueva puede esperar a un reparto que el solucionador integrado haya
   demostrado ganable. El solucionador conoce todas las cartas, así que "ganable" significa que el reparto se puede
   ganar, no que sea fácil. Se activa con `w` en el menú de juegos o en Ajustes, pestaña Juego. El menú de juegos marca
-  los juegos que no tienen esa búsqueda, también aquellos cuyas reglas has cambiado.
+  los juegos que no tienen esa búsqueda.
 - **¿Es ganable?** Durante una partida, `w` hace dos preguntas al solucionador a la vez y muestra ambas respuestas en
   el tablero: si esta partida se puede ganar (`Partida:`) y si todavía se puede ganar desde donde estás
   (`Desde aquí:`). Cada respuesta es ganable, no ganable o desconocida, con un signo además de un color.
@@ -57,8 +58,9 @@ excepto en la familia Escorpión.
 - **Panel de jugadas posibles** (`v`): las acciones del juego con sus teclas, marcadas cuando funcionan ahora, y el
   motivo cuando no (si el espacio vertical lo permite, o en su ventana). La acción del mazo se llama aquí, en la guía
   y en la línea `Haz:` bajo el tablero, "Pasar mazo".
-- **Pistas** (`h`): el juego marca una jugada en el tablero y la nombra. Las pistas solo usan lo que puedes ver: nunca
-  miran las cartas boca abajo ni dentro del mazo.
+- **Pistas** (`h`): el juego marca una jugada en el tablero y la nombra. De forma predeterminada las pistas solo usan
+  lo que puede ver el jugador; **Conocimiento de pistas** puede permitir el conocimiento completo. **Mejor jugada
+  (ocultas)** (`b`) es la jugada ganadora que encuentra el solucionador: mira las cartas ocultas y cuenta como pista.
 - **Jugadas rápidas**: `a` envía las cartas bajo el cursor a su mejor destino, `e` hace lo mismo con la carta de
   arriba del descarte desde cualquier punto del tablero, y un doble clic funciona como `a`. Las jugadas rápidas se
   pueden desactivar en Ajustes o en las opciones rápidas (`o`) si prefieres colocar cada carta tú mismo.
@@ -101,7 +103,7 @@ Ajustes tiene cinco pestañas:
   suenan. El botón al final de una fila reproduce una muestra, y otro clic la detiene; `p` hace lo mismo con
   la fila elegida.
 - **Juego** contiene las ayudas: los paneles de guía y de jugadas posibles, autoterminar, la jugada rápida, la tecla
-  descarte, el diálogo sin jugadas, solo repartos ganables, la vista y el formato de la partida exportada, las siete
+  descarte, el diálogo sin jugadas, el conocimiento de pistas, la memoria del mazo, solo repartos ganables, la vista y el formato de la partida exportada, las diez
   [opciones de reglas](#opciones-de-reglas) y el
   borrado del historial y las estadísticas.
 
@@ -110,7 +112,7 @@ lista permanece en su sitio mientras cambias un valor. Sonido y Juego no tienen 
 
 ## Cartas y mesa
 
-- **Ocho estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Suizo, Húngaro y Ruso, cada uno con
+- **Nueve estilos de caras**: Internacional, Francés, Alemán, Italiano, Español, Portugués, Suizo, Húngaro y Ruso, cada uno con
   sus propios signos de palo o emblemas de figuras.
 - **Dos estilos de reversos** (Celosía y Ornamento) y el **color de los reversos** del tema, Monokai o Dracula.
 - **Color de las caras**: el del propio tema, blanco, marfil, gris claro u oscuro.
@@ -160,9 +162,10 @@ una semilla, copiarla o pedir al solucionador que compruebe si un reparto era ga
 
 ## Logros
 
-Cinco logros que conseguir: Primera partida, Primera victoria, Primer reinicio, Victoria tras reinicio y Diez
-victorias. Cuando ganas uno, aparece durante unos segundos un aviso con su icono y su nombre en la parte inferior de la
-pantalla. La pantalla Logros del menú principal los lista todos con su condición y la fecha en que se ganó cada uno;
+Hay 23 logros que conseguir: la primera partida, la primera victoria, el primer reinicio, la victoria tras reinicio,
+diez victorias, ganar cada variante de una familia, empezar cada variante, victorias seguidas y en total, y una victoria
+sin pistas ni deshacer. Cuando ganas uno, aparece durante unos segundos un aviso con su icono y su nombre en la parte inferior de la
+pantalla, y el más reciente se muestra en la esquina superior derecha del menú principal y del tablero cuando hay sitio. La pantalla Logros del menú principal los lista todos con su condición y la fecha en que se ganó cada uno;
 uno todavía no ganado muestra `·` y "Aún no", así que la diferencia no depende del color.
 
 ## Consola de Windows
