@@ -36,6 +36,7 @@ scorpion_wasp = "Tawon"
 scorpion_three_blind_mice = "Tiga Tikus Buta"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [settings]
 title = "Pengaturan"

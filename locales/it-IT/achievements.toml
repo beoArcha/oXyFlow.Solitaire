@@ -77,6 +77,10 @@ condition = "Vinci ogni variante di Golf"
 name = "Famiglia TriPeaks vinta"
 condition = "Vinci ogni variante di TriPeaks"
 
+[item.canfield_family_won]
+name = "Famiglia Canfield vinta"
+condition = "Vinci ogni variante di Canfield"
+
 [item.every_variant_started]
 name = "Tutte le varianti avviate"
 condition = "Avvia ogni variante almeno una volta"

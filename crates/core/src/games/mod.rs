@@ -1,9 +1,11 @@
 //! Rules of the games. Internal: callers reach them only through [`crate::deal`].
 
+pub(crate) mod canfield;
 pub(crate) mod finish;
 pub(crate) mod freecell;
 pub(crate) mod golf;
 pub(crate) mod klondike;
+pub(crate) mod parts;
 pub(crate) mod progress;
 pub(crate) mod pyramid;
 pub(crate) mod scorpion;

@@ -39,6 +39,7 @@ wasp = "Tek takımda papazdan asa doğru dört dizi dizin; boş sütuna her kart
 three_blind_mice = "Dört takım dizisini papazdan asa dizin; on sütun, iki yedek ve deste yok."
 golf = "Sütun kartlarını, ıskarta üstündeki karttan bir sıra yüksek veya düşükse ıskartaya oynayın."
 tripeaks = "Üç tepenin kartlarını, bir sıra yüksek veya düşük kart oynayarak ıskartaya temizleyin."
+canfield = "Temel sıradan yukarı dört temel deste kurun; 13 kartlık yedek boş sütunları doldurur."
 
 
 [seed]
@@ -96,6 +97,7 @@ yukon = "Yukon ailesi"
 scorpion = "Akrep ailesi"
 golf = "Golf ailesi"
 tri_peaks = "TriPeaks ailesi"
+canfield = "Canfield ailesi"
 
 [search]
 label = "Ara"

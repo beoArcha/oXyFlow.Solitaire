@@ -36,6 +36,7 @@ scorpion_wasp = "Viespe"
 scorpion_three_blind_mice = "Trei șoareci orbi"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [settings]
 title = "Setări"

@@ -144,22 +144,24 @@ fn a_search_without_a_match_says_so_and_enter_starts_nothing() {
 #[test]
 fn backspace_widens_the_filter_again() {
     let mut h = select();
+    let initial = shown(&mut h);
     h.type_char('/');
     type_text(&mut h, "zz");
     assert!(shown(&mut h).is_empty());
     h.press(KeyCode::Backspace);
     h.press(KeyCode::Backspace);
-    assert_eq!(shown(&mut h), Variant::ALL.to_vec());
+    assert_eq!(shown(&mut h), initial);
 }
 
 #[test]
 fn the_first_escape_clears_the_search_and_the_second_leaves() {
     let mut h = select();
+    let initial = shown(&mut h);
     h.type_char('/');
     type_text(&mut h, "zzzz");
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::GameSelect);
-    assert_eq!(shown(&mut h), Variant::ALL.to_vec());
+    assert_eq!(shown(&mut h), initial);
     assert!(
         h.text()
             .contains(&format!("[ / {} ]", t("menu.search.label")))
@@ -309,12 +311,13 @@ fn typing_in_the_search_keeps_the_title_and_the_field_in_place() {
 #[test]
 fn the_search_works_in_the_games_of_a_seed() {
     let mut h = Harness::starting_at_seed(7);
+    let initial = shown(&mut h);
     h.type_char('/');
     type_text(&mut h, "zzzz");
     assert!(shown(&mut h).is_empty());
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
-    assert_eq!(shown(&mut h), Variant::ALL.to_vec());
+    assert_eq!(shown(&mut h), initial);
     h.press(KeyCode::Esc);
     assert!(!h.text().contains(&t("menu.search.label").into_owned()));
 }

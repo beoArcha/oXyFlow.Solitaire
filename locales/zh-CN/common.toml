@@ -36,6 +36,7 @@ scorpion_wasp = "Wasp"
 scorpion_three_blind_mice = "Three Blind Mice"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [settings]
 title = "Settings"

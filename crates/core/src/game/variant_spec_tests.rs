@@ -134,6 +134,7 @@ fn waste_moves_runs_and_foundation_order_match_variant_rules() {
             Variant::Klondike(DrawCount::One | DrawCount::Three)
                 | Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic)
                 | Variant::Yukon(YukonRules::Australian)
+                | Variant::Canfield
         );
         assert_eq!(spec.waste_moves, expected_waste_moves, "{variant:?}");
 
@@ -147,6 +148,7 @@ fn waste_moves_runs_and_foundation_order_match_variant_rules() {
             GameFamily::Klondike | GameFamily::FreeCell | GameFamily::Yukon => {
                 FoundationOrder::AceUp
             }
+            GameFamily::Canfield => FoundationOrder::BaseUp,
             GameFamily::Spider | GameFamily::Scorpion => FoundationOrder::KingDown,
             GameFamily::Pyramid => FoundationOrder::PairsToThirteen,
             GameFamily::Golf | GameFamily::TriPeaks => FoundationOrder::None,
@@ -183,7 +185,7 @@ fn all_twenty_one_variant_specs_are_pinned() {
         )
     }
 
-    use FoundationOrder::{AceUp, KingDown, None as NoFoundation, PairsToThirteen};
+    use FoundationOrder::{AceUp, BaseUp, KingDown, None as NoFoundation, PairsToThirteen};
     use GameFamily as F;
     use StockKind::{DealRows, DrawToWaste, None as NoStock};
 
@@ -379,6 +381,15 @@ fn all_twenty_one_variant_specs_are_pinned() {
             (S, DrawToWaste),
             [false, false, false, false],
             NoFoundation,
+        ),
+        row(
+            Variant::Canfield,
+            F::Canfield,
+            "canfield",
+            &[],
+            (S, DrawToWaste),
+            [true, true, true, false],
+            BaseUp,
         ),
     ];
 

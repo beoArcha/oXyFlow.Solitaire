@@ -77,6 +77,10 @@ condition = "Vyhrát každou variantu Golfu"
 name = "Rodina TriPeaks vyhraná"
 condition = "Vyhrát každou variantu TriPeaks"
 
+[item.canfield_family_won]
+name = "Rodina Canfield vyhraná"
+condition = "Vyhrát každou variantu Canfield"
+
 [item.every_variant_started]
 name = "Každá varianta zahájena"
 condition = "Zahájit každou variantu alespoň jednou"

@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Scorpione"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Scopo"
@@ -166,4 +167,20 @@ moves_3 = "Ogni carta giocata diventa la nuova carta in cima agli scarti, così 
 moves_4 = "Quando nessuna carta dei picchi si adatta, gira la carta successiva del mazzo sugli scarti. A mazzo vuoto e senza carte giocabili, sei bloccato."
 tips_1 = "Cerca serie lunghe che scoprano le carte coperte nei picchi."
 tips_2 = "Usa i collegamenti tra re e asso per unire serie alte e basse prima di girare il mazzo."
+tips_3 = "Bloccato? Premi {hint} per un suggerimento o {undo} per annullare una mossa."
+
+[canfield]
+goal = "Sposta tutte le 52 carte sulle quattro basi. Ognuna sale per seme dal grado base, girando dal re all'asso."
+layout_1 = "Tredici carte scoperte formano la riserva; solo la carta in cima è giocabile. La carta successiva avvia la prima base e fissa il grado base per tutte e quattro."
+layout_2 = "Quattro carte scoperte aprono le quattro colonne. Le altre 34 formano il mazzo verso gli scarti."
+layout_3 = "Le basi vuote mostrano il grado base e la riserva indica quante carte contiene ancora."
+moves_1 = "Costruisci le colonne in ordine decrescente a colori alternati, continuando oltre il bordo: un re va su un asso."
+moves_2 = "Solo un'intera colonna si sposta in blocco su un'altra colonna."
+moves_2_partial = "Qualsiasi sequenza ordinata dalla cima di una colonna può spostarsi su un'altra colonna."
+moves_3 = "Le basi salgono per seme dal grado base, dal re all'asso, fino a 13 carte ciascuna. Le carte non escono dalle basi."
+moves_4 = "Una colonna vuota si riempie subito con la cima della riserva. A riserva vuota, può entrarvi la cima degli scarti o una colonna."
+moves_5 = "Il mazzo gira tre carte sugli scarti e solo la cima è giocabile. Quando finisce, gli scarti tornano nel mazzo senza limiti."
+moves_5_draw_one = "Il mazzo gira una carta alla volta sugli scarti. Quando finisce, gli scarti tornano nel mazzo senza limiti."
+tips_1 = "Svuota prima la riserva: ogni colonna liberata mette in gioco una sua carta."
+tips_2 = "Tieni d'occhio il grado base; le carte subito sotto andranno sulle basi per ultime."
 tips_3 = "Bloccato? Premi {hint} per un suggerimento o {undo} per annullare una mossa."

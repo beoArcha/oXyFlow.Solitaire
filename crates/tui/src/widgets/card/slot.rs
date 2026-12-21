@@ -1,9 +1,11 @@
 //! What an empty slot shows: a placeholder that says what the slot is for, or the target marker.
 
+use oxysol_core::Rank;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 
 use super::paint::{Painter, centered};
+use super::rank_in;
 use crate::glyphs::Glyphs;
 use crate::i18n::t;
 
@@ -15,6 +17,8 @@ pub enum Placeholder {
     None,
     /// A foundation, which starts with an ace.
     Ace,
+    /// A foundation that starts with a deal-specific base rank.
+    Rank(Rank),
     /// A foundation of Spider, which is built down from a king.
     King,
     /// A pile of Pyramid that collects the pairs that add up to 13.
@@ -34,6 +38,7 @@ fn text(placeholder: Placeholder, glyphs: &Glyphs) -> Option<String> {
     match placeholder {
         Placeholder::None => None,
         Placeholder::Ace => Some(t("board.placeholder.foundation").into_owned()),
+        Placeholder::Rank(rank) => Some(rank_in(rank, glyphs)),
         Placeholder::King => Some(KING_MARK.to_owned()),
         Placeholder::Thirteen => Some(THIRTEEN_MARK.to_owned()),
         Placeholder::Recycle => Some(glyphs.recycle.to_owned()),

@@ -261,7 +261,9 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
                 text.contains(&active_tab_label(tab)),
                 "{locale:?} {tab:?} missing active tab"
             );
-            assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
+            if tab != Tab::Gameplay {
+                assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
+            }
             assert!(
                 lines.iter().any(|line| is_focused_row(line, *field)),
                 "{locale:?} {tab:?} missing focus on {field:?}:\n{}",

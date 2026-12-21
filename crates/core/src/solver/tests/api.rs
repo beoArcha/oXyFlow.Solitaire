@@ -207,21 +207,21 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 
 #[test]
 fn variants_without_a_model_answer_unknown_at_zero_nodes_and_yukon_spends_nodes() {
-    for rules in [
-        ScorpionRules::Classic,
-        ScorpionRules::Wasp,
-        ScorpionRules::ThreeBlindMice,
+    for variant in [
+        Variant::Scorpion(ScorpionRules::Classic),
+        Variant::Scorpion(ScorpionRules::Wasp),
+        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
+        Variant::Canfield,
     ] {
-        let variant = Variant::Scorpion(rules);
-        assert!(!has_model(variant), "{rules:?}");
-        assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{rules:?}");
+        assert!(!has_model(variant), "{variant:?}");
+        assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{variant:?}");
         let report = solve_report(variant, 1, SolveBudget::nodes(1_000));
-        assert_eq!(report.verdict, Verdict::Unknown, "{rules:?}");
-        assert_eq!(report.nodes, 0, "{rules:?}");
+        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
+        assert_eq!(report.nodes, 0, "{variant:?}");
     }
     for variant in Variant::ALL
         .into_iter()
-        .filter(|v| !matches!(v, Variant::Scorpion(_)))
+        .filter(|v| !matches!(v, Variant::Scorpion(_) | Variant::Canfield))
     {
         assert!(has_model(variant), "{variant:?}");
     }

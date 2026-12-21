@@ -16,6 +16,7 @@ pub fn resolve_key(
         GameFamily::FreeCell => resolve_freecell(options, key),
         GameFamily::Golf => resolve_golf(options, key),
         GameFamily::TriPeaks => resolve_tripeaks(options, key),
+        GameFamily::Canfield => resolve_canfield(options, key),
         GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion => Some(key),
     }
 }
@@ -77,6 +78,18 @@ fn resolve_golf(options: GameOptions, key: &'static str) -> Option<&'static str>
             (false, true) => "rules.golf.moves_2_king_stops",
             (true, true) => "rules.golf.moves_2_wrap_king_stops",
         }),
+        _ => Some(key),
+    }
+}
+
+fn resolve_canfield(options: GameOptions, key: &'static str) -> Option<&'static str> {
+    match key {
+        "rules.canfield.moves_2" if options.canfield_partial_move => {
+            Some("rules.canfield.moves_2_partial")
+        }
+        "rules.canfield.moves_5" if options.canfield_draw_one => {
+            Some("rules.canfield.moves_5_draw_one")
+        }
         _ => Some(key),
     }
 }

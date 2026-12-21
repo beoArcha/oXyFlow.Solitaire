@@ -282,6 +282,19 @@ P4.8: 7H
 P4.9: KS
 P4.10: TS";
 
+const CANFIELD: &str = "\
+S: [6D] [AD] [7D] [2C] [8H] [8C] [4D] [7H] [KS] [TS] [4H] [3D] [TH] [JS] [4C] [6S] [7S] [3S] [8D] [QD] [9S] [KH] [5H] [6C] [QS] [9D] [JD] [QC] [3C] [9H] [QH] [9C] [JC] [TC]
+W:
+R1: 7C 3H KC AS 2S AC AH KD TD 5C 8S JH 2H
+F1: 4S
+F2:
+F3:
+F4:
+T1: 6H
+T2: 5D
+T3: 2D
+T4: 5S";
+
 const fn golden(variant: Variant) -> &'static str {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -300,6 +313,7 @@ const fn golden(variant: Variant) -> &'static str {
         Variant::Scorpion(ScorpionRules::ThreeBlindMice) => SCORPION_THREE_BLIND_MICE,
         Variant::Golf => GOLF,
         Variant::TriPeaks => TRIPEAKS,
+        Variant::Canfield => CANFIELD,
     }
 }
 

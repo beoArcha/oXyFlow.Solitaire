@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Škorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Cíl"
@@ -166,4 +167,20 @@ moves_3 = "Každá zahraná karta se stane novým vrchem odkládací hromádky, 
 moves_4 = "Když žádná karta z vrcholů nesedí, otočte další kartu z balíčku na odkládací hromádku. S prázdným balíčkem a bez vhodné karty jste zaseknuti."
 tips_1 = "Hledejte dlouhé řetězy, které ve vrcholech odkrývají zakryté karty."
 tips_2 = "Přechody král–eso využijte k propojení vysokých a nízkých řad dříve, než otočíte balíček."
+tips_3 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+
+[canfield]
+goal = "Přesuňte všech 52 karet na čtyři základy. Každý roste v barvě od základní hodnoty rozdání, s přechodem z krále na eso."
+layout_1 = "Třináct otočených karet tvoří rezervu; hrát lze jen vrchní kartu. Další karta začne první základ a určí základní hodnotu pro všechny čtyři."
+layout_2 = "Čtyři otočené karty začínají čtyři sloupce. Zbylých 34 karet tvoří balíček otáčený na odkládací hromádku."
+layout_3 = "Prázdné základy ukazují základní hodnotu rozdání a rezerva ukazuje počet zbývajících karet."
+moves_1 = "Stavte sloupce sestupně ve střídavých barvách s přechodem přes roh: král smí na eso."
+moves_2 = "Na jiný sloupec se přesouvá pouze celý sloupec jako celek."
+moves_2_partial = "Na jiný sloupec lze přesunout jakoukoli správnou řadu z vrchu sloupce."
+moves_3 = "Základy rostou v barvě od základní hodnoty, z krále na eso, až do 13 karet. Karty se ze základů nevracejí."
+moves_4 = "Prázdný sloupec se hned doplní vrchní kartou z rezervy. Když je rezerva prázdná, smí tam vrchní karta z odkládací hromádky nebo sloupec."
+moves_5 = "Balíček otáčí po třech kartách a hrát lze jen vrchní. Po dobrání se odkládací hromádka obrací bez omezení."
+moves_5_draw_one = "Balíček otáčí po jedné kartě. Po dobrání se odkládací hromádka obrací bez omezení."
+tips_1 = "Vyprázdněte nejprve rezervu: každý uvolněný sloupec vytáhne do hry další kartu z rezervy."
+tips_2 = "Sledujte základní hodnotu; karty těsně pod ní půjdou na základy jako poslední."
 tips_3 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."

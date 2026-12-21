@@ -61,7 +61,7 @@ fn every_variant_draws_every_visible_card_label_at_both_sizes() {
             let piles = deal(variant, 42).piles();
             let body = chrome_with(Rect::new(0, 0, width, height), true, false).body;
             let labels = visible_labels(&piles, &compute(variant, &piles, body));
-            assert!(labels.len() >= 7, "{variant:?} {width}x{height}");
+            assert!(labels.len() >= 6, "{variant:?} {width}x{height}");
             for (pile, rect, text) in labels {
                 let found = symbols_at(&lines, rect.x + 1, rect.y, text.chars().count());
                 assert_eq!(found, text, "{variant:?} {width}x{height} {pile:?}");

@@ -8,7 +8,9 @@
     "golf_wrap": false,
     "golf_king_stops": false,
     "tripeaks_no_wrap": false,
-    "freecell_cells": "four"
+    "freecell_cells": "four",
+    "canfield_draw_one": false,
+    "canfield_partial_move": false
   },
   "view": "player",
   "counters": {

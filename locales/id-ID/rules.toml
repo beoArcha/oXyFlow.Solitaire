@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Kalajengking"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Tujuan"
@@ -166,4 +167,20 @@ moves_3 = "Setiap kartu yang Anda mainkan menjadi teratas buangan baru, jadi ran
 moves_4 = "Bila tidak ada kartu puncak yang cocok, balik kartu stok berikutnya ke buangan. Dengan stok kosong dan tidak ada kartu yang cocok, Anda buntu."
 tips_1 = "Cari rantai panjang yang mengungkap kartu tertutup di puncak."
 tips_2 = "Pakai wrap-around raja-as untuk menjembatani rangkaian tinggi dan rendah sebelum membalik stok."
+tips_3 = "Buntu? Tekan {hint} untuk petunjuk, atau {undo} untuk mengurungkan langkah."
+
+[canfield]
+goal = "Pindahkan semua 52 kartu ke empat fondasi. Tiap fondasi naik sesuai lambang dari peringkat dasar, melingkar dari raja ke as."
+layout_1 = "Tiga belas kartu terbuka membentuk cadangan; hanya kartu teratas yang bisa dimainkan. Kartu berikutnya memulai fondasi pertama dan menetapkan peringkat dasar."
+layout_2 = "Empat kartu terbuka memulai empat kolom. Sisa 34 kartu membentuk stok yang dibalik ke buangan."
+layout_3 = "Fondasi kosong menampilkan peringkat dasar, dan cadangan menampilkan sisa kartunya."
+moves_1 = "Susun kolom menurun dengan warna bergantian secara melingkar: raja boleh diletakkan di atas as."
+moves_2 = "Hanya seluruh kolom yang bisa dipindah sebagai satu kesatuan ke kolom lain."
+moves_2_partial = "Urutan rapi apa pun dari bagian atas kolom boleh dipindah ke kolom lain."
+moves_3 = "Fondasi naik sesuai lambang dari peringkat dasar, melingkar dari raja ke as, hingga 13 kartu tiap tumpukan. Kartu tidak keluar dari fondasi."
+moves_4 = "Kolom kosong langsung diisi kartu teratas cadangan. Setelah cadangan habis, kartu teratas buangan atau sebuah kolom boleh mengisinya."
+moves_5 = "Stok membalik tiga kartu ke buangan dan hanya yang teratas bisa dimainkan. Saat habis, buangan dibalik kembali tanpa batas."
+moves_5_draw_one = "Stok membalik satu kartu sekaligus ke buangan. Saat habis, buangan dibalik kembali tanpa batas."
+tips_1 = "Habiskan cadangan dulu: setiap kolom yang kosong menarik satu kartu cadangan ke permainan."
+tips_2 = "Perhatikan peringkat dasar; kartu tepat di bawahnya adalah yang terakhir masuk fondasi."
 tips_3 = "Buntu? Tekan {hint} untuk petunjuk, atau {undo} untuk mengurungkan langkah."

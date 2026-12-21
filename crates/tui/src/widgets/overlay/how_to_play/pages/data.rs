@@ -234,3 +234,36 @@ pub(crate) const TRIPEAKS: Page = Page {
         "rules.tripeaks.tips_3",
     ],
 };
+
+pub(crate) const CANFIELD: Page = Page {
+    goal: &["rules.canfield.goal"],
+    layout: &[
+        "rules.canfield.layout_1",
+        "rules.canfield.layout_2",
+        "rules.canfield.layout_3",
+    ],
+    moves: &[
+        "rules.canfield.moves_1",
+        "rules.canfield.moves_2",
+        "rules.canfield.moves_3",
+        "rules.canfield.moves_4",
+        "rules.canfield.moves_5",
+    ],
+    controls: &[
+        NAVIGATE,
+        SELECT,
+        BACK,
+        STOCK,
+        RUN,
+        QUICK_MOVE,
+        WASTE_QUICK_MOVE,
+        UNDO,
+        HINT,
+    ],
+    controls_note: MOUSE_NOTE,
+    tips: &[
+        "rules.canfield.tips_1",
+        "rules.canfield.tips_2",
+        "rules.canfield.tips_3",
+    ],
+};

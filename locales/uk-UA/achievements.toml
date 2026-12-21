@@ -77,6 +77,10 @@ condition = "Виграй кожен варіант Гольфу"
 name = "Усі ігри TriPeaks виграно"
 condition = "Виграй кожен варіант TriPeaks"
 
+[item.canfield_family_won]
+name = "Усі ігри Canfield виграно"
+condition = "Виграй кожен варіант Canfield"
+
 [item.every_variant_started]
 name = "Кожен варіант почато"
 condition = "Почни кожен варіант принаймні раз"

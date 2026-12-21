@@ -75,6 +75,10 @@ pub struct GameOptions {
     pub tripeaks_no_wrap: bool,
     /// FreeCell family: how many free cells are on the table (`One`..=`Four`, default `Four`).
     pub freecell_cells: FreeCellCells,
+    /// Canfield: whether the stock turns one card at a time instead of three.
+    pub canfield_draw_one: bool,
+    /// Canfield: whether a top run of a column may move instead of only a whole column.
+    pub canfield_partial_move: bool,
 }
 
 impl GameOptions {
@@ -87,6 +91,8 @@ impl GameOptions {
         golf_king_stops: false,
         tripeaks_no_wrap: false,
         freecell_cells: FreeCellCells::Four,
+        canfield_draw_one: false,
+        canfield_partial_move: false,
     };
 
     /// Keeps only the options that apply to `variant`; resets every other field to its default.
@@ -124,6 +130,8 @@ pub enum OptionId {
     GolfWrap,
     GolfKingStops,
     TriPeaksNoWrap,
+    CanfieldDrawOne,
+    CanfieldPartialMove,
 }
 
 const BOOL_STRS: &[&str] = &["false", "true"];

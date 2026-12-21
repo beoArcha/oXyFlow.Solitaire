@@ -97,6 +97,26 @@ const TRIPEAKS_NO_WRAP: OptionUi = OptionUi {
     header_keys: &[None, Some("board.header.option.tripeaks_no_wrap")],
 };
 
+const CANFIELD_DRAW_ONE: OptionUi = OptionUi {
+    label_key: "settings.row.canfield_draw_one",
+    description_key: "settings.desc.canfield_draw_one",
+    value_keys: &[
+        "settings.game_option.draw_three",
+        "settings.game_option.draw_one",
+    ],
+    header_keys: &[None, Some("board.header.option.canfield_draw_one")],
+};
+
+const CANFIELD_PARTIAL_MOVE: OptionUi = OptionUi {
+    label_key: "settings.row.canfield_partial_move",
+    description_key: "settings.desc.canfield_partial_move",
+    value_keys: &[
+        "settings.game_option.whole_column",
+        "settings.game_option.partial_column",
+    ],
+    header_keys: &[None, Some("board.header.option.canfield_partial_move")],
+};
+
 /// The texts of one rule option.
 pub const fn option_ui(id: OptionId) -> &'static OptionUi {
     match id {
@@ -107,6 +127,8 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi {
         OptionId::GolfWrap => &GOLF_WRAP,
         OptionId::GolfKingStops => &GOLF_KING_STOPS,
         OptionId::TriPeaksNoWrap => &TRIPEAKS_NO_WRAP,
+        OptionId::CanfieldDrawOne => &CANFIELD_DRAW_ONE,
+        OptionId::CanfieldPartialMove => &CANFIELD_PARTIAL_MOVE,
     }
 }
 
@@ -210,7 +232,7 @@ mod tests {
     #[test]
     fn every_value_reads_as_it_did_before_in_the_row_and_in_the_header() {
         set_locale(Locale::EnUs);
-        let expected: [Expected; 7] = [
+        let expected: [Expected; 9] = [
             Expected {
                 id: OptionId::KlondikePasses,
                 values: &["Unlimited", "3", "1"],
@@ -251,6 +273,16 @@ mod tests {
                 values: &["Adjacent", "Not adjacent"],
                 header: &[None, Some("King–Ace not adjacent")],
             },
+            Expected {
+                id: OptionId::CanfieldDrawOne,
+                values: &["Draw 3", "Draw 1"],
+                header: &[None, Some("Draw 1")],
+            },
+            Expected {
+                id: OptionId::CanfieldPartialMove,
+                values: &["Whole column only", "Part of a column"],
+                header: &[None, Some("Part of a column")],
+            },
         ];
         for case in expected {
             let Expected { id, values, header } = case;
@@ -282,6 +314,8 @@ mod tests {
                 OptionId::GolfWrap,
                 OptionId::GolfKingStops,
                 OptionId::TriPeaksNoWrap,
+                OptionId::CanfieldDrawOne,
+                OptionId::CanfieldPartialMove,
             ]
         );
         let rows: Vec<OptionId> = Tab::Gameplay

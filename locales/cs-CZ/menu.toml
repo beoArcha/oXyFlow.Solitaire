@@ -39,6 +39,7 @@ wasp = "Sestavte čtyři řady od krále dolů k esu v jedné barvě; libovolná
 three_blind_mice = "Sestavte čtyři řady podle barvy od krále k esu; deset sloupců, dvě záložní karty a žádný balíček."
 golf = "Hrajte karty ze sloupců na odkládací hromádku, když jsou o jednu hodnotu vyšší nebo nižší."
 tripeaks = "Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu hodnotu vyššími nebo nižšími."
+canfield = "Stavte čtyři základy nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce."
 
 
 [seed]
@@ -96,6 +97,7 @@ yukon = "Rodina Yukon"
 scorpion = "Rodina Škorpion"
 golf = "Rodina Golf"
 tri_peaks = "Rodina TriPeaks"
+canfield = "Rodina Canfield"
 
 [search]
 label = "Hledat"

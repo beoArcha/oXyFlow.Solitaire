@@ -100,6 +100,7 @@ fn extra_seeds(variant: Variant) -> &'static [u64] {
         ) => &[],
         Variant::Golf => &[],
         Variant::TriPeaks => &[],
+        Variant::Canfield => &[3],
     }
 }
 

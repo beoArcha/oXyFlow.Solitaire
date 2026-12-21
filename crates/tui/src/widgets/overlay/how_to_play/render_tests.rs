@@ -147,9 +147,12 @@ fn left_and_right_switch_between_the_games() {
     assert!(h.text().contains("[TriPeaks]"));
     assert!(h.text().contains("three overlapping peaks"));
     h.press(KeyCode::Right);
+    assert!(h.text().contains("[Canfield]"));
+    assert!(h.text().contains("Thirteen cards form the reserve"));
+    h.press(KeyCode::Right);
     assert!(h.text().contains("[Klondike]"));
     h.press(KeyCode::Left);
-    assert!(h.text().contains("[TriPeaks]"));
+    assert!(h.text().contains("[Canfield]"));
 }
 
 #[test]

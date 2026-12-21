@@ -36,6 +36,7 @@ scorpion_wasp = "Yaban Arısı"
 scorpion_three_blind_mice = "Üç Kör Fare"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [settings]
 title = "Ayarlar"

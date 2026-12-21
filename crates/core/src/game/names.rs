@@ -229,6 +229,7 @@ game_list! {
     Scorpion(ScorpionRules) [Classic, Wasp, ThreeBlindMice];
     Golf = GolfRules;
     TriPeaks = TriPeaksRules;
+    Canfield = CanfieldRules;
 }
 
 impl GameFamily {
@@ -245,6 +246,7 @@ impl GameFamily {
             Self::Scorpion => "scorpion",
             Self::Golf => "golf",
             Self::TriPeaks => "tri_peaks",
+            Self::Canfield => "canfield",
         }
     }
 }
@@ -284,7 +286,7 @@ mod key_tests {
         let keys: Vec<&str> = GameFamily::ALL.iter().map(|family| family.key()).collect();
         assert_eq!(
             keys.join(" "),
-            "klondike spider free_cell pyramid yukon scorpion golf tri_peaks"
+            "klondike spider free_cell pyramid yukon scorpion golf tri_peaks canfield"
         );
     }
 }

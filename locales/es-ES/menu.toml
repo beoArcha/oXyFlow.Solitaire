@@ -39,6 +39,7 @@ wasp = "Forma cuatro secuencias del rey al as del mismo palo; cualquier carta va
 three_blind_mice = "Forma cuatro secuencias del rey al as; diez columnas, dos cartas de reserva y sin mazo."
 golf = "Juega cartas de las columnas al descarte cuando sean un rango mayores o menores."
 tripeaks = "Despeja los tres picos al descarte jugando cartas un rango mayores o menores."
+canfield = "Construye cuatro bases desde un rango inicial; una reserva de 13 cartas llena las columnas vacías."
 
 [seed]
 title_game = "Nueva partida con semilla: {game}"
@@ -95,6 +96,7 @@ yukon = "Familia Yukon"
 scorpion = "Familia Escorpión"
 golf = "Familia Golf"
 tri_peaks = "Familia TriPeaks"
+canfield = "Familia Canfield"
 
 [search]
 label = "Buscar"

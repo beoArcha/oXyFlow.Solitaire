@@ -77,6 +77,10 @@ condition = "Win elke Golf-variant"
 name = "TriPeaks-familie gewonnen"
 condition = "Win elke TriPeaks-variant"
 
+[item.canfield_family_won]
+name = "Canfield-familie gewonnen"
+condition = "Win elke Canfield-variant"
+
 [item.every_variant_started]
 name = "Elke variant gestart"
 condition = "Start elke variant minstens één keer"

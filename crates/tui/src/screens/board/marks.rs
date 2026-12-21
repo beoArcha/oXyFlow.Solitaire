@@ -1,18 +1,36 @@
 //! Turning the controller state into the highlights the board draws.
 
-use oxysol_core::{FoundationOrder, Game, Move, PileRef, PileSnapshot, Variant};
+use oxysol_core::{FoundationOrder, Game, Move, PileRef, PileSnapshot, Rank, Variant};
 
 use super::Pick;
 use super::cursor::Cursor;
 use crate::widgets::pile::{CardPos, Completion, Marks};
 
+fn base_rank(piles: &[PileSnapshot]) -> Option<Rank> {
+    piles
+        .iter()
+        .filter(|snapshot| snapshot.pile.is_foundation())
+        .find_map(|snapshot| snapshot.cards.first().map(|tc| tc.card.rank))
+}
+
 /// What the foundations of `variant` collect, which decides the mark of an empty one.
-pub(super) fn completion(variant: Variant) -> Completion {
+pub(super) fn completion(variant: Variant, piles: &[PileSnapshot]) -> Completion {
     match variant.spec().foundation {
         FoundationOrder::KingDown => Completion::King,
         FoundationOrder::PairsToThirteen => Completion::Thirteen,
+        FoundationOrder::BaseUp => base_rank(piles).map_or(Completion::Ace, Completion::Rank),
         FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
     }
+}
+
+/// Whether a single-stack reserve (`PileRef::Cell(0)`) should show its remaining card count.
+pub(super) fn reserve_count(variant: Variant, piles: &[PileSnapshot]) -> bool {
+    variant.has_reserve()
+        && piles
+            .iter()
+            .filter(|snapshot| matches!(snapshot.pile, PileRef::Cell(_)))
+            .count()
+            == 1
 }
 
 fn len_of(piles: &[PileSnapshot], pile: PileRef) -> usize {
@@ -96,12 +114,25 @@ mod tests {
     #[test]
     fn completion_follows_foundation_order_for_every_variant() {
         for variant in Variant::ALL {
+            let piles = oxysol_core::deal(variant, 42).piles();
             let expected = match variant.spec().foundation {
                 FoundationOrder::KingDown => Completion::King,
                 FoundationOrder::PairsToThirteen => Completion::Thirteen,
+                FoundationOrder::BaseUp => {
+                    Completion::Rank(base_rank(&piles).expect("base rank dealt"))
+                }
                 FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
             };
-            assert_eq!(completion(variant), expected, "{variant:?}");
+            assert_eq!(completion(variant, &piles), expected, "{variant:?}");
         }
+    }
+
+    #[test]
+    fn reserve_count_is_shown_only_for_a_stacked_reserve() {
+        let canfield_piles = oxysol_core::deal(Variant::Canfield, 42).piles();
+        assert!(reserve_count(Variant::Canfield, &canfield_piles));
+        let mice = Variant::Scorpion(oxysol_core::ScorpionRules::ThreeBlindMice);
+        let mice_piles = oxysol_core::deal(mice, 42).piles();
+        assert!(!reserve_count(mice, &mice_piles));
     }
 }

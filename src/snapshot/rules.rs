@@ -14,6 +14,7 @@ const YUKON: &str = include_str!("../../assets/snapshot/rules/yukon.md");
 const SCORPION: &str = include_str!("../../assets/snapshot/rules/scorpion.md");
 const GOLF: &str = include_str!("../../assets/snapshot/rules/golf.md");
 const TRIPEAKS: &str = include_str!("../../assets/snapshot/rules/tripeaks.md");
+const CANFIELD: &str = include_str!("../../assets/snapshot/rules/canfield.md");
 
 /// The short rules text of `variant`'s family.
 pub(super) fn rules_for(variant: Variant) -> &'static str {
@@ -26,5 +27,6 @@ pub(super) fn rules_for(variant: Variant) -> &'static str {
         Variant::Scorpion(_) => SCORPION,
         Variant::Golf => GOLF,
         Variant::TriPeaks => TRIPEAKS,
+        Variant::Canfield => CANFIELD,
     }
 }

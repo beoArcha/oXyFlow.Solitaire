@@ -13,8 +13,8 @@ mod variant_spec;
 pub use crate::games::progress::HintKnowledge;
 pub use catalog::Catalog;
 pub use names::{
-    DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules, SuitCount,
-    TriPeaksRules, Variant, YukonRules,
+    CanfieldRules, DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules,
+    SuitCount, TriPeaksRules, Variant, YukonRules,
 };
 pub use options::{FreeCellCells, GameOptions, OptionDef, OptionId, OptionValues, StockPasses};
 pub use rules::{Facts, GameRules, PyramidKind};

@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "game": "canfield",
+  "options": {
+    "klondike_passes": "unlimited",
+    "klondike_any_empty": false,
+    "spider_deal_empty": false,
+    "golf_wrap": false,
+    "golf_king_stops": false,
+    "tripeaks_no_wrap": false,
+    "freecell_cells": "four",
+    "canfield_draw_one": false,
+    "canfield_partial_move": false
+  },
+  "view": "player",
+  "counters": {
+    "moves": 0,
+    "elapsed_seconds": 0,
+    "recycles": 0
+  },
+  "piles": [
+    {
+      "code": "S",
+      "count": 34
+    },
+    {
+      "code": "W"
+    },
+    {
+      "code": "R1",
+      "cards": [
+        "7C",
+        "3H",
+        "KC",
+        "AS",
+        "2S",
+        "AC",
+        "AH",
+        "KD",
+        "TD",
+        "5C",
+        "8S",
+        "JH",
+        "2H"
+      ]
+    },
+    {
+      "code": "F1",
+      "cards": [
+        "4S"
+      ]
+    },
+    {
+      "code": "F2"
+    },
+    {
+      "code": "F3"
+    },
+    {
+      "code": "F4"
+    },
+    {
+      "code": "T1",
+      "cards": [
+        "6H"
+      ]
+    },
+    {
+      "code": "T2",
+      "cards": [
+        "5D"
+      ]
+    },
+    {
+      "code": "T3",
+      "cards": [
+        "2D"
+      ]
+    },
+    {
+      "code": "T4",
+      "cards": [
+        "5S"
+      ]
+    }
+  ],
+  "legal_moves": [
+    "S",
+    "T4-F1",
+    "T4-T1"
+  ],
+  "rules": "Canfield\n\nGoal: move all 52 cards to the four foundations.\n\nLayout: 13 cards form the face-up reserve (only the top card is playable). The next card\nstarts the first foundation and sets the base rank for all four foundations. Four face-up\ncards start the four columns. The other 34 cards form the stock. There are 4 foundations\nand a waste pile.\n\nMoves:\n- Columns build down in alternating colors, wrapping round the corner (a king may go on an ace).\n- By default only a whole column moves as one unit onto another column; the option\n  `canfield_partial_move` allows any valid top run to move.\n- Foundations build up by suit from the base rank, wrapping from king to ace, until each holds\n  13 cards. Cards do not leave foundations.\n- An empty column is filled immediately with the top card of the reserve. Once the reserve is\n  empty, the top waste card or a column may fill an empty column.\n- Only the top card of the reserve or waste may be played. Nothing is ever built on the reserve.\n\nStock: turns 3 cards to the waste (or 1 card when `canfield_draw_one` is on). When the stock\nis empty, the waste turns back into the stock without shuffling as often as needed.\n\nWinning: all 52 cards on the foundations.\n",
+  "guide": "How to read this export\n\nThis text describes one solitaire game in progress. It is written for a reader who cannot\nsee the board, so every card, pile and move has a short code.\n\nFields, in order:\n- format: the version of this export format.\n- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).\n- options: the rule options of this game. The game in the \"game\" field reads only the\n  options that belong to it; the rest stand at their defaults.\n- view: player or full (see below).\n- counters: moves made so far, elapsed_seconds, and the stock counters that apply:\n  recycles made, recycles_left (absent when the stock is unlimited or the game has no\n  stock), and deals_left where a stock deal remains.\n- piles: every pile of the game, each with its code and its cards from bottom to top.\n  In the player view the stock pile has a count and lists only the face-up cards on its\n  top (Pyramid shows its stock top). In the full view a pile may have face_down: the number\n  of cards at its bottom that lie face down at the board.\n- legal_moves: the codes of the moves that can be played now.\n- rules: how this game is played.\n- guide: this text.\n- seed and moves (full view only): the deal's seed as a decimal string, and the codes of\n  every move played from the start. Replaying them from the seed reproduces this position.\n\nCard codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are\nS spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of\nspades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a\nface-down card whose face is not shown.\n\nPile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,\nand P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The\nbottom of a pile is listed first, so the last card of a pile is its top card.\n\nMove codes: <from>-<to> moves cards between piles, with x<n> appended when more than one\ncard moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.\nA removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).\n\nThe two views:\n- player (the default): what a player at the board can see. Face-down cards are XX, the\n  stock gives its count and only its face-up top cards, and there is no seed and no move\n  history. You cannot know which cards are hidden, the order of the stock, or what was\n  played before. Do not guess hidden cards; say they are unknown when a question needs them.\n- full: for a fault report. Every card by its face, the stock in order, face_down counts,\n  the seed, and all moves played from the start.\n\nTo answer questions about the position: the top card of a pile is the last card listed for\nit. legal_moves lists every move the rules allow right now; naming one of those codes is\nhow a move is described.\n"
+}

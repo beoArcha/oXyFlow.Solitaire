@@ -77,6 +77,10 @@ condition = "Menangkan setiap varian Golf"
 name = "Keluarga TriPeaks dimenangkan"
 condition = "Menangkan setiap varian TriPeaks"
 
+[item.canfield_family_won]
+name = "Keluarga Canfield dimenangkan"
+condition = "Menangkan setiap varian Canfield"
+
 [item.every_variant_started]
 name = "Setiap varian dimulai"
 condition = "Mulai setiap varian minimal sekali"

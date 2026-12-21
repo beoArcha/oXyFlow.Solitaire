@@ -5,6 +5,7 @@ mod aura;
 mod aura_look;
 mod bottom_bar_aes;
 mod cache;
+mod canfield;
 mod commands;
 mod compressed;
 mod counters;
