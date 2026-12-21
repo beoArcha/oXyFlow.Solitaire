@@ -475,6 +475,8 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 - **Owner:** Small (implementer DeepSeek Flash, one step per language on one branch; reviewer Opus)
 - **Priority:** P3. Owner request 2026-12-17, after P8-67.
 - **Depends on:** P8-67; `ja-JP` and `zh-CN` when P9-23 and P9-24 are done
+- **Progress:** the five languages `cs-CZ`, `sv-SE`, `tr-TR`, `id-ID` and `ro-RO` are done (2026-12-21); the card stays open for
+  `ja-JP` and `zh-CN`.
 - **Files:** `docs/tech/glossaries/one-word-per-concept.md`, `docs/tech/glossaries/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}.md`,
   `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, later the same for `ja-JP` and `zh-CN`, tests
 - **Problem:** P8-67 fixed one word per concept only in the eight older translations; the term table has no column for the
