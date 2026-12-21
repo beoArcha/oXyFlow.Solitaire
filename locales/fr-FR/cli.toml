@@ -8,13 +8,13 @@ oXySol : Le solitaire de bureau ultime pour le terminal
 Utilisation : oxysol [options]
 
 Options :
-  --version                    afficher la version et la licence, puis quitter
+  -V, --version                afficher la version et la licence, puis quitter
   -h, --help                   afficher cette aide et quitter
 
 Affichage :
   --ascii                      dessiner les cartes uniquement avec des caractères ASCII
   --colors <16|256|truecolor>  profondeur de couleur du terminal
-  -fs, --fullscreen            démarrer en plein écran, quelle que soit la configuration
+  -f, -fs, --fullscreen        démarrer en plein écran, quelle que soit la configuration
   --no-fullscreen              démarrer en mode fenêtre, quelle que soit la configuration
 
 Jeu :
@@ -48,6 +48,11 @@ Fichiers :
   OXYSOL_LOG       niveau de journalisation : error, warn, info, debug ou trace
 """
 usage_error = "oxysol : {error}\nEssaie `oxysol --help` pour voir la liste des options."
+error_unknown = "argument inconnu : {arg}"
+error_missing_value = "valeur manquante pour l'option `{flag}`"
+error_invalid_value = "valeur invalide `{value}` pour l'option `{flag}`"
+error_requires = "l'option `{flag}` requiert `{required}`"
+error_conflicts = "l'option `{flag}` ne peut pas être utilisée avec `{other}`"
 paths_failed = "oXySol ne trouve aucun dossier pour ses fichiers. Définis OXYSOL_HOME sur un dossier accessible en écriture."
 storage_failed = "oXySol ne peut pas ouvrir sa base de données. Les détails se trouvent dans le fichier journal."
 terminal_failed = "oXySol s'est arrêté suite à une erreur du terminal. Les détails se trouvent dans le fichier journal."

@@ -8,13 +8,13 @@ oXySol: El solitario de oficina definitivo para el terminal
 Uso: oxysol [opciones]
 
 Opciones:
-  --version                    muestra la versión y licencia, y sale
+  -V, --version                muestra la versión y licencia, y sale
   -h, --help                   muestra esta ayuda y sale
 
 Pantalla:
   --ascii                      dibuja cartas solo con caracteres ASCII
   --colors <16|256|truecolor>  profundidad de color del terminal
-  -fs, --fullscreen            inicia en pantalla completa, según o no los ajustes
+  -f, -fs, --fullscreen        inicia en pantalla completa, según o no los ajustes
   --no-fullscreen              inicia en ventana, según o no los ajustes
 
 Juego:
@@ -47,6 +47,11 @@ Archivos:
   OXYSOL_LOG       nivel de registro: error, warn, info, debug o trace
 """
 usage_error = "oxysol: {error}\nPrueba `oxysol --help` para ver la lista de opciones."
+error_unknown = "argumento desconocido: {arg}"
+error_missing_value = "falta el valor de la opción `{flag}`"
+error_invalid_value = "valor no válido `{value}` para la opción `{flag}`"
+error_requires = "la opción `{flag}` requiere `{required}`"
+error_conflicts = "la opción `{flag}` no puede usarse con `{other}`"
 paths_failed = "oXySol no encuentra una carpeta para sus archivos. Define OXYSOL_HOME con una carpeta con permisos de escritura."
 storage_failed = "oXySol no puede abrir su base de datos. Los detalles están en el archivo de registro."
 terminal_failed = "oXySol se detuvo por un fallo en el terminal. Los detalles están en el archivo de registro."

@@ -8,13 +8,13 @@ oXySol: Solitaire kantor terbaik untuk terminal
 Penggunaan: oxysol [opsi]
 
 Opsi:
-  --version                    cetak versi dan lisensi, lalu keluar
+  -V, --version                cetak versi dan lisensi, lalu keluar
   -h, --help                   cetak bantuan ini dan keluar
 
 Tampilan:
   --ascii                      gambar kartu hanya dengan karakter ASCII
   --colors <16|256|truecolor>  kedalaman warna terminal
-  -fs, --fullscreen            mulai layar penuh, apa pun pengaturannya
+  -f, -fs, --fullscreen        mulai layar penuh, apa pun pengaturannya
   --no-fullscreen              mulai berjendela, apa pun pengaturannya
 
 Permainan:
@@ -48,6 +48,11 @@ Berkas:
   OXYSOL_LOG       tingkat log: error, warn, info, debug atau trace
 """
 usage_error = "oxysol: {error}\nCoba `oxysol --help` untuk daftar opsi."
+error_unknown = "argumen tidak dikenal: {arg}"
+error_missing_value = "nilai hilang untuk flag `{flag}`"
+error_invalid_value = "nilai tidak valid `{value}` untuk flag `{flag}`"
+error_requires = "flag `{flag}` memerlukan `{required}`"
+error_conflicts = "flag `{flag}` tidak dapat digunakan bersama `{other}`"
 paths_failed = "oXySol tidak dapat menemukan folder untuk berkasnya. Tetapkan OXYSOL_HOME ke folder yang dapat ditulis."
 storage_failed = "oXySol tidak dapat membuka basis datanya. Rinciannya ada di berkas log."
 terminal_failed = "oXySol berhenti karena terminal gagal. Rinciannya ada di berkas log."
