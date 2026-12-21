@@ -11,6 +11,7 @@ scorpion = "Escorpião"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Objetivo"
@@ -25,6 +26,7 @@ select = "Pegue as cartas sob o cursor e pressione novamente na pilha de destino
 select_pair = "Escolha uma carta livre e depois uma segunda carta livre para remover o par."
 back = "Cancele as cartas que você pegou ou saia do jogo."
 stock = "Compre uma carta do monte."
+redeal = "Reúna os leques, embaralhe de forma determinística e distribua-os novamente."
 deal = "Distribua uma nova linha do monte."
 deal_scorpion = "Em Escorpião e Vespa: distribua as três cartas do monte."
 run = "Pegue mais ou menos cartas de uma coluna."
@@ -184,3 +186,16 @@ moves_5_draw_one = "O monte vira uma carta por vez no descarte. Quando acaba, o 
 tips_1 = "Esvazie a reserva primeiro: cada coluna liberada traz uma carta da reserva ao jogo."
 tips_2 = "Fique atento ao valor base; as cartas logo abaixo dele são as últimas a subir."
 tips_3 = "Preso? Pressione {hint} para uma dica ou {undo} para desfazer uma jogada."
+
+[belle_lucie]
+goal = "Mova todas as 52 cartas para as quatro fundações, construindo cada naipe do ás ao rei."
+layout_1 = "Dezessete leques têm três cartas abertas cada, e um décimo oitavo leque tem uma carta."
+layout_2 = "Não há monte nem descarte. O espaço de redistribuição ao lado das fundações mostra quantas redistribuições restam."
+moves_1 = "Mova uma carta por vez do topo de um leque."
+moves_2 = "As fundações começam com os ases e sobem por naipe até o rei. As cartas não saem das fundações."
+moves_3 = "Um leque aceita uma carta um valor abaixo no mesmo naipe."
+moves_4 = "Leques vazios ficam vazios e não aceitam cartas."
+moves_5 = "Duas vezes por jogo, pressione {redeal} ou clique no espaço de redistribuição para reunir, embaralhar e redistribuir as cartas restantes de três em três."
+moves_5_merci = "Duas vezes por jogo, pressione {redeal} ou clique no espaço de redistribuição para reunir, embaralhar e redistribuir de três em três. Após a última redistribuição, você pode extrair uma carta enterrada uma vez (merci)."
+tips_1 = "Libere ases e cartas baixas enterrados antes de gastar uma redistribuição."
+tips_2 = "Travou? Pressione {hint} para uma dica ou {undo} para desfazer uma jogada."

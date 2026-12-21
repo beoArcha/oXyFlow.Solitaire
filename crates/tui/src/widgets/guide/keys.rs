@@ -26,6 +26,7 @@ const MARKER_WIDTH: usize = 2;
 const MOUSE_CLICK: &str = "board.guide.mouse.click";
 const MOUSE_DOUBLE: &str = "board.guide.mouse.double_click";
 const MOUSE_STOCK: &str = "board.guide.mouse.stock";
+const MOUSE_REDEAL: &str = "board.guide.mouse.redeal";
 const MOUSE_RIGHT: &str = "board.guide.mouse.right_click";
 
 struct Entry {
@@ -88,7 +89,7 @@ fn entries(
         };
         match item.requires {
             Requirement::Always | Requirement::WasteMoves => {}
-            Requirement::Stock | Requirement::Runs => {
+            Requirement::Stock | Requirement::Redeal | Requirement::Runs => {
                 if !item.requires.satisfied(variant) {
                     continue;
                 }
@@ -146,6 +147,7 @@ fn mouse_gestures(variant: Variant, quick_move: bool) -> Vec<&'static str> {
     let mut gestures = vec![MOUSE_CLICK];
     gestures.extend(quick_move.then_some(MOUSE_DOUBLE));
     gestures.extend(variant.has_stock().then_some(MOUSE_STOCK));
+    gestures.extend(variant.has_redeal().then_some(MOUSE_REDEAL));
     gestures.push(MOUSE_RIGHT);
     gestures
 }

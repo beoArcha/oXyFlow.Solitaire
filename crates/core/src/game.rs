@@ -13,8 +13,8 @@ mod variant_spec;
 pub use crate::games::progress::HintKnowledge;
 pub use catalog::Catalog;
 pub use names::{
-    CanfieldRules, DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules, ScorpionRules,
-    SuitCount, TriPeaksRules, Variant, YukonRules,
+    BelleLucieRules, CanfieldRules, DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules,
+    ScorpionRules, SuitCount, TriPeaksRules, Variant, YukonRules,
 };
 pub use options::{FreeCellCells, GameOptions, OptionDef, OptionId, OptionValues, StockPasses};
 pub use rules::{Facts, GameRules, PyramidKind};
@@ -36,6 +36,28 @@ pub struct StockStatus {
     pub recycles_left: Option<u32>,
     /// Spider only: the row deals still in the stock, one per 10 cards. `None` for other games.
     pub deals_left: Option<u32>,
+}
+
+/// Availability of the optional single buried-card rescue (merci) in a redeal game.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MerciState {
+    /// Allowed only after the last redeal has been made.
+    Locked,
+    /// Ready to use once.
+    Available,
+    /// Already used in this deal.
+    Used,
+}
+
+/// Redeal counters of a game that gathers and redeals its piles instead of drawing from a stock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct RedealStatus {
+    /// Redeals completed so far: 0 right after the deal.
+    pub redeals_done: u32,
+    /// Redeals still allowed.
+    pub redeals_left: u32,
+    /// Merci availability, or `None` when the option is off.
+    pub merci: Option<MerciState>,
 }
 
 /// One running game. The trait has no supertraits: the single-threaded TUI needs neither `Send`
@@ -69,6 +91,11 @@ pub trait Game {
 
     /// The stock counters, or `None` for a game without a stock ([`Variant::has_stock`]).
     fn stock_status(&self) -> Option<StockStatus>;
+
+    /// The redeal counters, or `None` for a game without redeals ([`Variant::has_redeal`]).
+    fn redeal_status(&self) -> Option<RedealStatus> {
+        None
+    }
 
     /// The moves that finish the game when the rest of it is a certain win, otherwise `None`.
     /// Applied one after another through [`Game::apply`] they are all legal and the last one makes

@@ -81,6 +81,10 @@ condition = "Gewinne jede TriPeaks-Variante"
 name = "Canfield-Familie gewonnen"
 condition = "Gewinne jede Canfield-Variante"
 
+[item.belle_lucie_family_won]
+name = "La-Belle-Lucie-Familie gewonnen"
+condition = "Gewinne jede La-Belle-Lucie-Variante"
+
 [item.every_variant_started]
 name = "Jede Variante gestartet"
 condition = "Starte jede Variante mindestens einmal"

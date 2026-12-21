@@ -11,7 +11,9 @@ impl Pyramid {
         match mv {
             Move::Stock => self.draw_or_recycle(),
             Move::Remove { first, second } => self.remove(first, second),
-            Move::Transfer { .. } => Err(MoveError::Unsupported),
+            Move::Transfer { .. } | Move::Redeal | Move::Extract { .. } => {
+                Err(MoveError::Unsupported)
+            }
         }
     }
 

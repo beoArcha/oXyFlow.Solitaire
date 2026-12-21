@@ -31,7 +31,12 @@ impl PileKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum MoveKind {
     Stock,
+    Redeal,
     Transfer {
+        from: PileKind,
+        to: PileKind,
+    },
+    Extract {
         from: PileKind,
         to: PileKind,
     },
@@ -45,7 +50,12 @@ impl MoveKind {
     pub fn of(mv: Move) -> Self {
         match mv {
             Move::Stock => Self::Stock,
+            Move::Redeal => Self::Redeal,
             Move::Transfer { from, to, .. } => Self::Transfer {
+                from: PileKind::of(from),
+                to: PileKind::of(to),
+            },
+            Move::Extract { from, to, .. } => Self::Extract {
                 from: PileKind::of(from),
                 to: PileKind::of(to),
             },
@@ -267,6 +277,18 @@ const CANFIELD: &[MoveKind] = &[
     },
 ];
 
+const BELLE_LUCIE: &[MoveKind] = &[
+    MoveKind::Redeal,
+    MoveKind::Transfer {
+        from: PileKind::Tableau,
+        to: PileKind::Foundation,
+    },
+    MoveKind::Transfer {
+        from: PileKind::Tableau,
+        to: PileKind::Tableau,
+    },
+];
+
 pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -287,5 +309,6 @@ pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
         Variant::Golf => GOLF,
         Variant::TriPeaks => TRIPEAKS,
         Variant::Canfield => CANFIELD,
+        Variant::BelleLucie => BELLE_LUCIE,
     }
 }

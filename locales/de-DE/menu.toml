@@ -40,6 +40,7 @@ three_blind_mice = "Bilde vier Folgen von König bis Ass; zehn Spalten, zwei Res
 golf = "Spiele Spaltenkarten auf den Ablagestapel, wenn sie einen Rang höher oder niedriger sind."
 tripeaks = "Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang höher oder tiefer."
 canfield = "Baue vier Ablagen ab einem Startrang auf; eine 13-Karten-Reserve füllt leere Spalten."
+belle_lucie = "Achtzehn offene Fächer absteigend in Farbe, mit zwei Neuausteilungen und optionalem Merci."
 
 [seed]
 title_game = "Neues Spiel mit Seed: {game}"
@@ -97,6 +98,7 @@ scorpion = "Skorpion-Familie"
 golf = "Golf-Familie"
 tri_peaks = "TriPeaks-Familie"
 canfield = "Canfield-Familie"
+belle_lucie = "La-Belle-Lucie-Familie"
 
 [search]
 label = "Suchen"

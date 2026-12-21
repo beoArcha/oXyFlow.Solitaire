@@ -38,6 +38,7 @@ impl GameRules for CanfieldRules {
             stock: StockKind::DrawToWaste,
             draw_count: DRAW_THREE,
             has_reserve: true,
+            has_redeal: false,
             waste_moves: true,
             runs: true,
             pair_removal: false,

@@ -81,6 +81,10 @@ condition = "Menangkan setiap varian TriPeaks"
 name = "Keluarga Canfield dimenangkan"
 condition = "Menangkan setiap varian Canfield"
 
+[item.belle_lucie_family_won]
+name = "Keluarga La Belle Lucie dimenangkan"
+condition = "Menangkan setiap varian La Belle Lucie"
+
 [item.every_variant_started]
 name = "Setiap varian dimulai"
 condition = "Mulai setiap varian minimal sekali"

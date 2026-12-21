@@ -295,6 +295,30 @@ T2: 5D
 T3: 2D
 T4: 5S";
 
+const BELLE_LUCIE: &str = "\
+F1:
+F2:
+F3:
+F4:
+T1: 7C 3H KC
+T2: AS 2S AC
+T3: AH KD TD
+T4: 5C 8S JH
+T5: 2H 4S 6H
+T6: 5D 2D 5S
+T7: 6D AD 7D
+T8: 2C 8H 8C
+T9: 4D 7H KS
+T10: TS 4H 3D
+T11: TH JS 4C
+T12: 6S 7S 3S
+T13: 8D QD 9S
+T14: KH 5H 6C
+T15: QS 9D JD
+T16: QC 3C 9H
+T17: QH 9C JC
+T18: TC";
+
 const fn golden(variant: Variant) -> &'static str {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -314,6 +338,7 @@ const fn golden(variant: Variant) -> &'static str {
         Variant::Golf => GOLF,
         Variant::TriPeaks => TRIPEAKS,
         Variant::Canfield => CANFIELD,
+        Variant::BelleLucie => BELLE_LUCIE,
     }
 }
 

@@ -35,7 +35,7 @@ pub(super) fn browsing(
 ) -> String {
     let what = look_text(snapshot_of(piles, pile).map_or(Look::Empty, |s| look_at(s, depth)));
     let name = pile_name(variant, pile);
-    if depth > 1 {
+    if depth > 1 && !variant.has_redeal() {
         return tf(
             "board.action.browsing_run",
             &[
@@ -118,6 +118,7 @@ pub(super) fn carrying_shorter(
 pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String {
     match mv {
         Move::Stock => t("board.action.hint_stock").into_owned(),
+        Move::Redeal => t("board.action.hint_redeal").into_owned(),
         Move::Transfer { from, to, count } => tf(
             "board.action.hint_move",
             &[
@@ -125,6 +126,16 @@ pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String
                 ("pile", &pile_name(variant, to)),
             ],
         ),
+        Move::Extract { from, index, to } => {
+            let len = snapshot_of(piles, from).map_or(0, |s| s.cards.len());
+            let depth = len.saturating_sub(usize::from(index)).max(1);
+            let card =
+                look_text(snapshot_of(piles, from).map_or(Look::Empty, |s| look_at(s, depth)));
+            tf(
+                "board.action.hint_move",
+                &[("what", &card), ("pile", &pile_name(variant, to))],
+            )
+        }
         Move::Remove {
             first,
             second: Some(second),

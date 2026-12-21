@@ -34,6 +34,7 @@ impl BoardScreen {
             BoardCommand::ZoomOut => Zoom::Out,
             BoardCommand::ZoomAuto => return self.zoom_auto(),
             BoardCommand::Stock
+            | BoardCommand::Redeal
             | BoardCommand::QuickMove
             | BoardCommand::WasteQuickMove
             | BoardCommand::RunMore

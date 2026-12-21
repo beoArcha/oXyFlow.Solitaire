@@ -12,9 +12,24 @@ pub(super) struct Choice {
     pub target: Option<PileRef>,
 }
 
-fn choice(mv: Move, source: PileRef, count: u8) -> Option<Choice> {
+fn choice(mv: Move, source: PileRef, count: u8, extract_index: Option<u8>) -> Option<Choice> {
+    if let Some(wanted) = extract_index {
+        return match mv {
+            Move::Extract { from, index, to } if from == source && index == wanted => {
+                Some(Choice {
+                    mv,
+                    target: Some(to),
+                })
+            }
+            Move::Stock
+            | Move::Redeal
+            | Move::Transfer { .. }
+            | Move::Remove { .. }
+            | Move::Extract { .. } => None,
+        };
+    }
     match mv {
-        Move::Stock => None,
+        Move::Stock | Move::Redeal | Move::Extract { .. } => None,
         Move::Transfer { from, to, count: n } if from == source && n == count => Some(Choice {
             mv,
             target: Some(to),
@@ -37,9 +52,19 @@ fn choice(mv: Move, source: PileRef, count: u8) -> Option<Choice> {
 
 /// Every legal continuation of picking the top `count` cards of `source`.
 pub(super) fn choices(legal: &[Move], source: PileRef, count: u8) -> Vec<Choice> {
+    choices_at(legal, source, count, None)
+}
+
+/// Every legal continuation of picking `source`, optionally pinned to a single buried card index.
+pub(super) fn choices_at(
+    legal: &[Move],
+    source: PileRef,
+    count: u8,
+    extract_index: Option<u8>,
+) -> Vec<Choice> {
     legal
         .iter()
-        .filter_map(|&mv| choice(mv, source, count))
+        .filter_map(|&mv| choice(mv, source, count, extract_index))
         .collect()
 }
 

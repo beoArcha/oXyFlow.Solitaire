@@ -91,6 +91,7 @@ impl GameRules for ScorpionRules {
             },
             draw_count: if has_stock { STOCK_DEAL } else { 0 },
             has_reserve: plan.deal.reserves > 0,
+            has_redeal: false,
             waste_moves: false,
             runs: true,
             pair_removal: false,

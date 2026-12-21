@@ -12,6 +12,7 @@ mod chrome_tests;
 mod column_fit_tests;
 mod columns;
 mod fan;
+mod fans;
 #[cfg(test)]
 mod hit_tests;
 mod pyramid;
@@ -73,6 +74,8 @@ pub struct Hit {
 pub struct BoardGeometry {
     pub card: CardSize,
     pub piles: Vec<PileGeometry>,
+    /// Clickable redeal button slot placed by layouts whose game redeals without a stock pile.
+    pub redeal: Option<Rect>,
 }
 
 impl BoardGeometry {
@@ -111,6 +114,9 @@ impl BoardGeometry {
                 *rect = rect.intersection(area);
             }
         }
+        if let Some(redeal) = &mut self.redeal {
+            *redeal = redeal.intersection(area);
+        }
     }
 }
 
@@ -137,6 +143,9 @@ pub struct PyramidLayout;
 
 /// The peaks layout: four overlapping rows forming three peaks, with the stock and waste below.
 pub struct PeaksLayout;
+
+/// The horizontal fans layout: foundations and a redeal slot above a 6×3 grid of sideways fans.
+pub struct FansLayout;
 
 impl BoardLayout for ColumnsLayout {
     fn compute(
@@ -177,6 +186,20 @@ impl BoardLayout for PeaksLayout {
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
         tripeaks::compute(piles, area, limit, wider_fan, interface_size)
+    }
+}
+
+impl BoardLayout for FansLayout {
+    fn compute(
+        &self,
+        _variant: Variant,
+        piles: &[PileSnapshot],
+        area: Rect,
+        limit: Option<CardSize>,
+        wider_fan: bool,
+        interface_size: InterfaceSize,
+    ) -> BoardGeometry {
+        fans::compute(piles, area, limit, wider_fan, interface_size)
     }
 }
 

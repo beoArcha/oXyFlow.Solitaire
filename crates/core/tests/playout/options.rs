@@ -14,6 +14,7 @@ pub fn option_sets(variant: Variant) -> Vec<GameOptions> {
         freecell_cells: _,
         canfield_draw_one: _,
         canfield_partial_move: _,
+        belle_lucie_merci: _,
     } = GameOptions::DEFAULT;
 
     let default = GameOptions::DEFAULT.for_variant(variant);

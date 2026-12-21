@@ -69,6 +69,7 @@ impl GameRules for SuitCount {
             stock: StockKind::DealRows,
             draw_count: DEAL_ROW_CARDS,
             has_reserve: false,
+            has_redeal: false,
             waste_moves: false,
             runs: true,
             pair_removal: false,

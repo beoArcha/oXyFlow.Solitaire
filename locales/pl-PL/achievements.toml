@@ -81,6 +81,10 @@ condition = "Wygraj każdy wariant TriPeaks"
 name = "Wygrana rodzina Canfield"
 condition = "Wygraj każdy wariant Canfield"
 
+[item.belle_lucie_family_won]
+name = "Wygrana rodzina La Belle Lucie"
+condition = "Wygraj każdy wariant La Belle Lucie"
+
 [item.every_variant_started]
 name = "Każdy wariant rozpoczęty"
 condition = "Rozpocznij każdy wariant co najmniej raz"

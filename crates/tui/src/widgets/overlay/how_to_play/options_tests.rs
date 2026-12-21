@@ -175,6 +175,7 @@ fn other_games_stay_unchanged_under_non_default_options() {
         freecell_cells: FreeCellCells::Four,
         canfield_draw_one: false,
         canfield_partial_move: false,
+        belle_lucie_merci: false,
     };
     for rules in [
         GameFamily::FreeCell,
@@ -205,6 +206,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             freecell_cells: FreeCellCells::Two,
             canfield_draw_one: true,
             canfield_partial_move: false,
+            belle_lucie_merci: false,
         },
         GameOptions {
             klondike_passes: StockPasses::One,
@@ -222,6 +224,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             freecell_cells: FreeCellCells::One,
             canfield_draw_one: true,
             canfield_partial_move: true,
+            belle_lucie_merci: true,
         },
     ];
     for locale in Locale::offered() {

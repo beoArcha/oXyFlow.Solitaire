@@ -1,8 +1,8 @@
 //! Picking, dropping and playing moves: the part of the controller that talks to the engine.
 
-use oxysol_core::{Move, MoveError, PileRef, PileSnapshot, Variant};
+use oxysol_core::{MerciState, Move, MoveError, PileRef, PileSnapshot, Variant};
 
-use super::choices::{Choice, choices, quick, waste_quick, waste_to};
+use super::choices::{Choice, choices_at, quick, waste_quick, waste_to};
 use super::moves_reasons::{pick_error, status_key};
 use super::status;
 use super::{BoardScreen, Pick};
@@ -111,19 +111,44 @@ impl BoardScreen {
     }
 
     fn pick_up(&mut self) -> Effect {
+        let extract_index = self.extract_index_at(self.cursor.pile, self.cursor.depth);
         match self.candidates(self.cursor.pile, self.cursor.depth) {
-            Ok((count, found)) => self.start_pick(self.cursor.pile, count, found),
+            Ok((count, found)) => self.start_pick(self.cursor.pile, count, extract_index, found),
             Err(refusal) => self.refuse(refusal),
         }
     }
 
-    fn start_pick(&mut self, source: PileRef, count: u8, found: Vec<Choice>) -> Effect {
+    pub(super) fn extract_index_at(&self, pile: PileRef, depth: usize) -> Option<u8> {
+        let session = self.session.as_ref()?;
+        if !session.variant().has_redeal() || depth < 2 {
+            return None;
+        }
+        let piles = session.game().piles();
+        let len = piles
+            .iter()
+            .find(|snapshot| snapshot.pile == pile)?
+            .cards
+            .len();
+        if depth > len {
+            return None;
+        }
+        u8::try_from(len - depth).ok()
+    }
+
+    fn start_pick(
+        &mut self,
+        source: PileRef,
+        count: u8,
+        extract_index: Option<u8>,
+        found: Vec<Choice>,
+    ) -> Effect {
         if let Some(immediate) = found.iter().find(|choice| choice.target.is_none()) {
             return self.play(immediate.mv);
         }
         self.pick = Some(Pick {
             source,
             count,
+            extract_index,
             choices: found,
         });
         self.cue(SoundCue::CardPick);
@@ -174,8 +199,26 @@ impl BoardScreen {
         if !face_up {
             return Err(Refusal::Error(MoveError::FaceDown));
         }
-        let count = u8::try_from(depth).unwrap_or(u8::MAX);
-        let found = choices(session.legal_moves(), pile, count);
+        let extract_index = self.extract_index_at(pile, depth);
+        if extract_index.is_some() {
+            match session
+                .game()
+                .redeal_status()
+                .and_then(|status| status.merci)
+            {
+                None => return Err(Refusal::Error(MoveError::Unsupported)),
+                Some(MerciState::Locked | MerciState::Used) => {
+                    return Err(Refusal::Error(MoveError::MerciUnavailable));
+                }
+                Some(MerciState::Available) => {}
+            }
+        }
+        let count = if extract_index.is_some() {
+            1
+        } else {
+            u8::try_from(depth).unwrap_or(u8::MAX)
+        };
+        let found = choices_at(session.legal_moves(), pile, count, extract_index);
         if !found.is_empty() {
             return Ok((count, found));
         }
@@ -274,7 +317,7 @@ impl BoardScreen {
     }
 
     fn after_move(&mut self, mv: Move, flipped: bool) -> Effect {
-        if mv == Move::Stock {
+        if matches!(mv, Move::Stock | Move::Redeal) {
             self.cue(SoundCue::StockDeal);
         } else {
             self.cue(SoundCue::CardPlace);
@@ -332,7 +375,13 @@ fn face_down(piles: &[PileSnapshot]) -> usize {
 }
 
 fn attempt(variant: Variant, pick: &Pick, target: PileRef) -> Move {
-    if variant.spec().pair_removal {
+    if let Some(index) = pick.extract_index {
+        Move::Extract {
+            from: pick.source,
+            index,
+            to: target,
+        }
+    } else if variant.spec().pair_removal {
         Move::Remove {
             first: pick.source,
             second: Some(target),

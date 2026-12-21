@@ -1,4 +1,4 @@
-use super::{BaseFoundations, Reserve, Talon};
+use super::{BaseFoundations, Fans, RedealPool, Reserve, Talon};
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::moves::MoveError;
 use crate::pile::PileRef;
@@ -124,4 +124,64 @@ fn talon_respects_draw_one_pass_limits_and_empty_error() {
     talon.waste_mut().clear();
     assert!(talon.is_empty());
     assert_eq!(talon.draw_or_recycle(), Err(MoveError::StockEmpty));
+}
+
+#[test]
+fn fans_deal_chunked_take_card_and_gather_in_order() {
+    let cards: Vec<Card> = [
+        Rank::Ace,
+        Rank::Two,
+        Rank::Three,
+        Rank::Four,
+        Rank::Five,
+        Rank::Six,
+        Rank::Seven,
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(i, rank)| card(u16::try_from(i).unwrap(), Suit::Diamonds, rank))
+    .collect();
+    let mut fans: Fans<4> = Fans::deal_chunked(cards.clone(), 3);
+    assert_eq!(fans.fan(0), Some(&cards[0..3]));
+    assert_eq!(fans.fan(1), Some(&cards[3..6]));
+    assert_eq!(fans.fan(2), Some(&cards[6..7]));
+    assert_eq!(fans.fan(3), Some(&[][..]));
+    assert_eq!(fans.total_cards(), 7);
+    assert_eq!(fans.top(0), Some(&cards[2..3]));
+    assert_eq!(fans.take_card(0, 1), Some(cards[1]));
+    assert_eq!(fans.fan(0), Some(&[cards[0], cards[2]][..]));
+    assert_eq!(fans.take_card(0, 9), None);
+    let gathered = fans.gather();
+    assert_eq!(
+        gathered,
+        vec![cards[0], cards[2], cards[3], cards[4], cards[5], cards[6]]
+    );
+    assert_eq!(fans.total_cards(), 0);
+}
+
+#[test]
+fn redeal_pool_is_deterministic_per_seed_and_redeal_number() {
+    let original: Vec<Card> = Rank::ALL
+        .into_iter()
+        .enumerate()
+        .map(|(i, rank)| card(u16::try_from(i).unwrap(), Suit::Hearts, rank))
+        .collect();
+    let mut first = RedealPool::new(42, 2);
+    let mut second = RedealPool::new(42, 2);
+    let mut a = original.clone();
+    let mut b = original.clone();
+
+    assert_eq!(first.left(), 2);
+    assert_eq!(first.shuffle_next(&mut a), Ok(()));
+    assert_eq!(second.shuffle_next(&mut b), Ok(()));
+    assert_eq!(a, b);
+    assert_ne!(a, original);
+    assert_eq!(first.done(), 1);
+    assert_eq!(first.left(), 1);
+
+    let mut c = original.clone();
+    assert_eq!(first.shuffle_next(&mut c), Ok(()));
+    assert_ne!(c, a);
+    assert_eq!(first.left(), 0);
+    assert_eq!(first.shuffle_next(&mut c), Err(MoveError::NoRedealsLeft));
 }

@@ -275,7 +275,24 @@ pub fn draw_fanned(
     let mut painter = Painter { buf, clip: area };
     painter.fill(inner, " ", look.fill);
     let bottom = Rect::new(area.x, area.bottom().saturating_sub(1), visible, 1);
-    painter.fill(bottom, " ", look.border);
+    let marked = mark.focus || mark.selected || mark.hint.is_some();
+    if marked {
+        let edges = edges_for(ctx.glyphs, mark);
+        let symbols = mark.symbols(ctx.glyphs, ctx.settings.low_vision);
+        if let Some(symbol) = symbols.first()
+            && area.height >= 3
+            && visible >= 2
+        {
+            painter.text(area.x + 1, area.y + 1, symbol, look.border);
+        }
+        let bottom_y = area.bottom().saturating_sub(1);
+        painter.put(area.left(), bottom_y, edges.corners[2], look.border);
+        for x in area.left() + 1..area.left() + visible {
+            painter.put(x, bottom_y, edges.horizontal, look.border);
+        }
+    } else {
+        painter.fill(bottom, " ", look.border);
+    }
 }
 
 /// Draws the one-row stand-in for `count` collapsed face-down cards.

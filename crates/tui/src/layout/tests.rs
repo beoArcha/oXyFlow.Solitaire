@@ -463,7 +463,10 @@ fn free_cell_fits_at_a_hundred_by_thirty() {
 #[test]
 fn games_without_cells_keep_their_uniform_gaps() {
     for variant in Variant::ALL {
-        if matches!(variant, Variant::FreeCell(_) | Variant::Pyramid(_)) {
+        if matches!(
+            variant,
+            Variant::FreeCell(_) | Variant::Pyramid(_) | Variant::BelleLucie
+        ) {
             continue;
         }
         let piles = deal(variant, 5).piles();

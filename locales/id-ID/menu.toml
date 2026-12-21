@@ -40,6 +40,7 @@ three_blind_mice = "Susun empat rangkaian sejenis dari raja ke as; sepuluh kolom
 golf = "Mainkan kartu kolom ke buangan bila tingkatnya satu lebih tinggi atau lebih rendah."
 tripeaks = "Habiskan tiga puncak ke buangan dengan memainkan kartu satu tingkat lebih tinggi atau lebih rendah."
 canfield = "Susun empat fondasi naik dari peringkat dasar; cadangan 13 kartu mengisi kolom kosong."
+belle_lucie = "Delapan belas kipas terbuka menurun sesuai lambang, dua pembagian ulang, dan merci opsional."
 
 
 [seed]
@@ -98,6 +99,7 @@ scorpion = "Keluarga Kalajengking"
 golf = "Keluarga Golf"
 tri_peaks = "Keluarga TriPeaks"
 canfield = "Keluarga Canfield"
+belle_lucie = "Keluarga La Belle Lucie"
 
 [search]
 label = "Cari"

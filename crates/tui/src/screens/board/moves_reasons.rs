@@ -20,6 +20,8 @@ pub(super) enum Reason {
     NoStock,
     NoPasses,
     NoDeals,
+    NoRedeals,
+    MerciUnavailable,
     NoTarget,
     NoCards,
     FaceDown,
@@ -50,6 +52,8 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::NoStock => "board.moves.reason.no_stock",
         Reason::NoPasses => "board.moves.reason.no_passes",
         Reason::NoDeals => "board.moves.reason.no_deals",
+        Reason::NoRedeals => "board.moves.reason.no_redeals",
+        Reason::MerciUnavailable => "board.moves.reason.merci_unavailable",
         Reason::NoTarget => "board.moves.reason.no_target",
         Reason::NoCards => "board.moves.reason.no_cards",
         Reason::FaceDown => "board.moves.reason.face_down",
@@ -92,6 +96,8 @@ impl Reason {
             MoveError::NotEnoughSpace => Self::NotEnoughSpace,
             MoveError::NotAPair => Self::NotAPair,
             MoveError::Blocked => Self::Covered,
+            MoveError::NoRedealsLeft => Self::NoRedeals,
+            MoveError::MerciUnavailable => Self::MerciUnavailable,
         }
     }
 }
@@ -115,6 +121,8 @@ pub(super) fn status_key(session: &Session, error: &MoveError) -> &'static str {
         MoveError::NotEnoughSpace => "board.error.not_enough_space",
         MoveError::NotAPair => "board.error.not_a_pair",
         MoveError::Blocked => "board.error.blocked",
+        MoveError::NoRedealsLeft => "board.error.no_redeals_left",
+        MoveError::MerciUnavailable => "board.error.merci_unavailable",
     }
 }
 
@@ -271,13 +279,14 @@ fn rank(error: &MoveError) -> Option<u8> {
         MoveError::CountOutOfRange { .. } => Some(1),
         MoveError::InvalidSequence => Some(2),
         MoveError::NotAPair => Some(3),
-        MoveError::Blocked | MoveError::FaceDown => Some(4),
+        MoveError::Blocked | MoveError::FaceDown | MoveError::MerciUnavailable => Some(4),
         MoveError::TargetRejects
         | MoveError::EmptySource(_)
         | MoveError::NoSuchPile(_)
         | MoveError::Unsupported
         | MoveError::StockEmpty
         | MoveError::PassesExhausted
+        | MoveError::NoRedealsLeft
         | MoveError::EmptyColumnBlocksDeal => None,
     }
 }

@@ -3,8 +3,8 @@
 
 use super::Page;
 use super::controls::{
-    BACK, DEAL, DEAL_SCORPION, HINT, NAVIGATE, QUICK_MOVE, RUN, SELECT, SELECT_PAIR, STOCK, UNDO,
-    WASTE_QUICK_MOVE, WINNABLE,
+    BACK, DEAL, DEAL_SCORPION, HINT, NAVIGATE, QUICK_MOVE, REDEAL, RUN, SELECT, SELECT_PAIR, STOCK,
+    UNDO, WASTE_QUICK_MOVE, WINNABLE,
 };
 
 const MOUSE_NOTE: &str = "rules.control.mouse";
@@ -266,4 +266,19 @@ pub(crate) const CANFIELD: Page = Page {
         "rules.canfield.tips_2",
         "rules.canfield.tips_3",
     ],
+};
+
+pub(crate) const BELLE_LUCIE: Page = Page {
+    goal: &["rules.belle_lucie.goal"],
+    layout: &["rules.belle_lucie.layout_1", "rules.belle_lucie.layout_2"],
+    moves: &[
+        "rules.belle_lucie.moves_1",
+        "rules.belle_lucie.moves_2",
+        "rules.belle_lucie.moves_3",
+        "rules.belle_lucie.moves_4",
+        "rules.belle_lucie.moves_5",
+    ],
+    controls: &[NAVIGATE, SELECT, BACK, REDEAL, QUICK_MOVE, UNDO, HINT],
+    controls_note: MOUSE_NOTE,
+    tips: &["rules.belle_lucie.tips_1", "rules.belle_lucie.tips_2"],
 };

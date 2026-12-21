@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "game": "belle_lucie",
+  "options": {
+    "klondike_passes": "unlimited",
+    "klondike_any_empty": false,
+    "spider_deal_empty": false,
+    "golf_wrap": false,
+    "golf_king_stops": false,
+    "tripeaks_no_wrap": false,
+    "freecell_cells": "four",
+    "canfield_draw_one": false,
+    "canfield_partial_move": false,
+    "belle_lucie_merci": false
+  },
+  "view": "player",
+  "counters": {
+    "moves": 0,
+    "elapsed_seconds": 0
+  },
+  "piles": [
+    {
+      "code": "F1"
+    },
+    {
+      "code": "F2"
+    },
+    {
+      "code": "F3"
+    },
+    {
+      "code": "F4"
+    },
+    {
+      "code": "T1",
+      "cards": [
+        "7C",
+        "3H",
+        "KC"
+      ]
+    },
+    {
+      "code": "T2",
+      "cards": [
+        "AS",
+        "2S",
+        "AC"
+      ]
+    },
+    {
+      "code": "T3",
+      "cards": [
+        "AH",
+        "KD",
+        "TD"
+      ]
+    },
+    {
+      "code": "T4",
+      "cards": [
+        "5C",
+        "8S",
+        "JH"
+      ]
+    },
+    {
+      "code": "T5",
+      "cards": [
+        "2H",
+        "4S",
+        "6H"
+      ]
+    },
+    {
+      "code": "T6",
+      "cards": [
+        "5D",
+        "2D",
+        "5S"
+      ]
+    },
+    {
+      "code": "T7",
+      "cards": [
+        "6D",
+        "AD",
+        "7D"
+      ]
+    },
+    {
+      "code": "T8",
+      "cards": [
+        "2C",
+        "8H",
+        "8C"
+      ]
+    },
+    {
+      "code": "T9",
+      "cards": [
+        "4D",
+        "7H",
+        "KS"
+      ]
+    },
+    {
+      "code": "T10",
+      "cards": [
+        "TS",
+        "4H",
+        "3D"
+      ]
+    },
+    {
+      "code": "T11",
+      "cards": [
+        "TH",
+        "JS",
+        "4C"
+      ]
+    },
+    {
+      "code": "T12",
+      "cards": [
+        "6S",
+        "7S",
+        "3S"
+      ]
+    },
+    {
+      "code": "T13",
+      "cards": [
+        "8D",
+        "QD",
+        "9S"
+      ]
+    },
+    {
+      "code": "T14",
+      "cards": [
+        "KH",
+        "5H",
+        "6C"
+      ]
+    },
+    {
+      "code": "T15",
+      "cards": [
+        "QS",
+        "9D",
+        "JD"
+      ]
+    },
+    {
+      "code": "T16",
+      "cards": [
+        "QC",
+        "3C",
+        "9H"
+      ]
+    },
+    {
+      "code": "T17",
+      "cards": [
+        "QH",
+        "9C",
+        "JC"
+      ]
+    },
+    {
+      "code": "T18",
+      "cards": [
+        "TC"
+      ]
+    }
+  ],
+  "legal_moves": [
+    "D",
+    "T2-F1",
+    "T2-F2",
+    "T2-F3",
+    "T2-F4",
+    "T3-T15",
+    "T18-T17"
+  ],
+  "rules": "La Belle Lucie\n\nGoal: move all 52 cards to the four foundations.\n\nLayout: the whole deck is dealt face up into 17 fans of three cards and 1 fan of one card\n(18 fans in all). There are 4 foundations and no stock or waste pile.\n\nMoves:\n- Foundations build up by suit from ace to king. Cards do not leave foundations.\n- Move only the top card of a fan at a time.\n- A fan accepts a card one rank lower in the same suit.\n- An empty fan stays empty and accepts no card.\n\nRedeal: twice per game, at any time you choose, gather the cards left in the fans, shuffle\nthem deterministically from the seed and redeal number, and lay them out again in threes\n(the final fan may hold one or two cards). Move code: `D`.\n\nMerci option: when `belle_lucie_merci` is on, once per game after the last redeal you may\npull one buried card out of a fan onto a foundation or accepting fan (`T3.1-F1`).\n\nWinning: all 52 cards on the foundations.\n",
+  "guide": "How to read this export\n\nThis text describes one solitaire game in progress. It is written for a reader who cannot\nsee the board, so every card, pile and move has a short code.\n\nFields, in order:\n- format: the version of this export format.\n- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).\n- options: the rule options of this game. The game in the \"game\" field reads only the\n  options that belong to it; the rest stand at their defaults.\n- view: player or full (see below).\n- counters: moves made so far, elapsed_seconds, and the stock counters that apply:\n  recycles made, recycles_left (absent when the stock is unlimited or the game has no\n  stock), and deals_left where a stock deal remains.\n- piles: every pile of the game, each with its code and its cards from bottom to top.\n  In the player view the stock pile has a count and lists only the face-up cards on its\n  top (Pyramid shows its stock top). In the full view a pile may have face_down: the number\n  of cards at its bottom that lie face down at the board.\n- legal_moves: the codes of the moves that can be played now.\n- rules: how this game is played.\n- guide: this text.\n- seed and moves (full view only): the deal's seed as a decimal string, and the codes of\n  every move played from the start. Replaying them from the seed reproduces this position.\n\nCard codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are\nS spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of\nspades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a\nface-down card whose face is not shown.\n\nPile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,\nand P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The\nbottom of a pile is listed first, so the last card of a pile is its top card.\n\nMove codes: <from>-<to> moves cards between piles, with x<n> appended when more than one\ncard moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.\nA removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).\n\nThe two views:\n- player (the default): what a player at the board can see. Face-down cards are XX, the\n  stock gives its count and only its face-up top cards, and there is no seed and no move\n  history. You cannot know which cards are hidden, the order of the stock, or what was\n  played before. Do not guess hidden cards; say they are unknown when a question needs them.\n- full: for a fault report. Every card by its face, the stock in order, face_down counts,\n  the seed, and all moves played from the start.\n\nTo answer questions about the position: the top card of a pile is the last card listed for\nit. legal_moves lists every move the rules allow right now; naming one of those codes is\nhow a move is described.\n"
+}

@@ -113,7 +113,7 @@ pub fn handle_mouse_for(
     }
     click_games(
         state,
-        view::tabs_for(parts.game_tabs, &scale.how_to_play),
+        view::tabs_for_selected(parts.game_tabs, &scale.how_to_play, state.rules),
         cell,
     );
     None

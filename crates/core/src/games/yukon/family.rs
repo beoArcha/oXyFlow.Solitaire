@@ -107,6 +107,7 @@ impl GameRules for YukonRules {
             },
             draw_count: u8::from(has_stock),
             has_reserve: false,
+            has_redeal: false,
             waste_moves: has_stock,
             runs: true,
             pair_removal: false,

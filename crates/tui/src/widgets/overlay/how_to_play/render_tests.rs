@@ -150,9 +150,12 @@ fn left_and_right_switch_between_the_games() {
     assert!(h.text().contains("[Canfield]"));
     assert!(h.text().contains("Thirteen cards form the reserve"));
     h.press(KeyCode::Right);
+    assert!(h.text().contains("[La Belle Lucie]"));
+    assert!(h.text().contains("Seventeen fans hold three face-up cards"));
+    h.press(KeyCode::Right);
     assert!(h.text().contains("[Klondike]"));
     h.press(KeyCode::Left);
-    assert!(h.text().contains("[Canfield]"));
+    assert!(h.text().contains("[La Belle Lucie]"));
 }
 
 #[test]

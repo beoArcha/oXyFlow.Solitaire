@@ -11,6 +11,7 @@ scorpion = "Schorpioen"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Speldoel"
@@ -25,6 +26,7 @@ select = "Pak de kaarten onder de cursor op en druk opnieuw op een doelstapel om
 select_pair = "Kies een vrije kaart en kies dan een tweede vrije kaart om het paar te verwijderen."
 back = "Annuleer de opgepakte kaarten of verlaat het spel."
 stock = "Draai een kaart van de stapel om."
+redeal = "Verzamel de waaiers, schud deterministisch en deel ze opnieuw."
 deal = "Deel een nieuwe rij vanaf de stapel."
 deal_scorpion = "In Schorpioen en Wesp: deel de drie kaarten van de stapel."
 run = "Pak meer of minder kaarten van een kolom op."
@@ -184,3 +186,16 @@ moves_5_draw_one = "De stapel draait één kaart per keer naar de aflegstapel. I
 tips_1 = "Maak eerst de reserve leeg: elke geleegde kolom brengt een reservekaart in het spel."
 tips_2 = "Let goed op de startrang; kaarten vlak eronder gaan als laatste naar de basis."
 tips_3 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet terug te nemen."
+
+[belle_lucie]
+goal = "Verplaats alle 52 kaarten naar de vier basisstapels en bouw elke kleur op van aas tot heer."
+layout_1 = "Zeventien waaiers bevatten elk drie open kaarten, en een achttiende waaier bevat één kaart."
+layout_2 = "Er is geen stapel of aflegstapel. De plek voor herdeling naast de basisstapels toont hoeveel herdelingen er nog zijn."
+moves_1 = "Verplaats één kaart per keer van de bovenkant van een waaier."
+moves_2 = "Basisstapels beginnen met azen en bouwen per kleur op tot heer. Kaarten verlaten de basisstapels niet."
+moves_3 = "Een waaier accepteert een kaart één rang lager in dezelfde kleur."
+moves_4 = "Lege waaiers blijven leeg en accepteren geen kaart."
+moves_5 = "Druk twee keer per spel op {redeal} of klik op de plek voor herdeling om de overgebleven kaarten te verzamelen, te schudden en in drieën opnieuw te delen."
+moves_5_merci = "Druk twee keer per spel op {redeal} of klik op de plek voor herdeling om te verzamelen, te schudden en in drieën opnieuw te delen. Na de laatste herdeling mag je één keer één bedolven kaart pakken (merci)."
+tips_1 = "Maak bedolven azen en lage kaarten vrij voordat je een herdeling uitgeeft."
+tips_2 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet terug te nemen."

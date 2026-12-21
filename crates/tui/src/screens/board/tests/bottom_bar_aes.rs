@@ -60,9 +60,9 @@ fn unmovable_pile(h: &Harness) -> Option<PileRef> {
     session(h).game().piles().into_iter().find_map(|s| {
         let board_pile = !matches!(s.pile, PileRef::Stock | PileRef::Waste);
         let used = moves.iter().any(|mv| match *mv {
-            Move::Transfer { from, .. } => from == s.pile,
+            Move::Transfer { from, .. } | Move::Extract { from, .. } => from == s.pile,
             Move::Remove { first, second } => first == s.pile || second == Some(s.pile),
-            Move::Stock => false,
+            Move::Stock | Move::Redeal => false,
         });
         (board_pile && !used).then_some(s.pile)
     })

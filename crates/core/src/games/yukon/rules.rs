@@ -13,7 +13,9 @@ impl Yukon {
         match mv {
             Move::Transfer { from, to, count } => self.transfer(from, to, count),
             Move::Stock if self.rules.has_stock() => self.draw(),
-            Move::Stock | Move::Remove { .. } => Err(MoveError::Unsupported),
+            Move::Stock | Move::Redeal | Move::Remove { .. } | Move::Extract { .. } => {
+                Err(MoveError::Unsupported)
+            }
         }
     }
 

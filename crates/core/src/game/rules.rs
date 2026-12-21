@@ -28,6 +28,8 @@ pub struct Facts {
     pub draw_count: u8,
     /// Whether cells hold dealt reserve cards that leave and accept no incoming cards.
     pub has_reserve: bool,
+    /// Whether the game gathers and redeals its piles with [`crate::Move::Redeal`].
+    pub has_redeal: bool,
     /// Whether cards may be played out of the waste pile.
     pub waste_moves: bool,
     /// Whether tableau moves can carry multi-card runs or groups.

@@ -40,6 +40,7 @@ three_blind_mice = "Zbuduj cztery ciągi od króla do asa; dziesięć kolumn, dw
 golf = "Zagrywaj karty z kolumn na stos odrzuconych, gdy są o rangę wyższe lub niższe."
 tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi."
 canfield = "Buduj cztery stosy bazowe w górę od rangi bazowej; 13-kartowa rezerwa uzupełnia puste kolumny."
+belle_lucie = "Osiemnaście odkrytych wachlarzy malejąco w kolorze, dwa ponowne rozdania i opcjonalne merci."
 
 [seed]
 title_game = "Nowa gra z ziarna: {game}"
@@ -97,6 +98,7 @@ scorpion = "Rodzina Skorpiona"
 golf = "Rodzina Golfa"
 tri_peaks = "Rodzina TriPeaks"
 canfield = "Rodzina Canfield"
+belle_lucie = "Rodzina La Belle Lucie"
 
 [search]
 label = "Szukaj"

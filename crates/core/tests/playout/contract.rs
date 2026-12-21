@@ -101,6 +101,7 @@ fn extra_seeds(variant: Variant) -> &'static [u64] {
         Variant::Golf => &[],
         Variant::TriPeaks => &[],
         Variant::Canfield => &[3],
+        Variant::BelleLucie => &[],
     }
 }
 
@@ -288,9 +289,21 @@ fn is_listed(legal: &[Move], mv: Move) -> bool {
 fn illegal_probes(session: &Session, legal: &[Move], rng: &mut SplitMix64) -> Vec<Move> {
     let mut pool: Vec<PileRef> = session.game().piles().iter().map(|p| p.pile).collect();
     pool.extend(MISSING);
-    (0..PROBES_DRAWN)
+    let mut probes: Vec<Move> = (0..PROBES_DRAWN)
         .filter_map(|_| probe(rng, &pool))
         .filter(|&mv| !is_listed(legal, mv))
         .take(PROBES_KEPT)
-        .collect()
+        .collect();
+    if !is_listed(legal, Move::Redeal) {
+        probes.push(Move::Redeal);
+    }
+    let bad_extract = Move::Extract {
+        from: PileRef::Tableau(0),
+        index: 0,
+        to: PileRef::Foundation(0),
+    };
+    if !is_listed(legal, bad_extract) {
+        probes.push(bad_extract);
+    }
+    probes
 }

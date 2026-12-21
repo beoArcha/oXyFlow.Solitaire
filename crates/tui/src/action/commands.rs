@@ -86,6 +86,7 @@ impl DockCommand {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BoardCommand {
     Stock,
+    Redeal,
     QuickMove,
     WasteQuickMove,
     RunMore,
@@ -115,6 +116,7 @@ impl BoardCommand {
     pub const fn label_key(self) -> &'static str {
         match self {
             BoardCommand::Stock => "help.action.stock",
+            BoardCommand::Redeal => "help.action.redeal",
             BoardCommand::QuickMove => "help.action.quick_move",
             BoardCommand::WasteQuickMove => "help.action.waste_quick_move",
             BoardCommand::RunMore => "help.action.run_more",

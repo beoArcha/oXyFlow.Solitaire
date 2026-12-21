@@ -52,7 +52,7 @@ fn switching_wraps_around_and_returns_to_the_top() {
     assert_eq!(state, HowToPlay::new(GameFamily::Spider));
     state.switch(false);
     state.switch(false);
-    assert_eq!(state, HowToPlay::new(GameFamily::Canfield));
+    assert_eq!(state, HowToPlay::new(GameFamily::BelleLucie));
     state.switch(true);
     assert_eq!(state.rules, GameFamily::Klondike);
 }
@@ -98,7 +98,7 @@ fn keys_scroll_switch_and_close() {
     assert_eq!(state.rules, GameFamily::Spider);
     assert_eq!(press(&mut state, KeyCode::Left), None);
     assert_eq!(press(&mut state, KeyCode::Left), None);
-    assert_eq!(state.rules, GameFamily::Canfield);
+    assert_eq!(state.rules, GameFamily::BelleLucie);
     assert_eq!(press(&mut state, KeyCode::Right), None);
     assert_eq!(state.rules, GameFamily::Klondike);
 

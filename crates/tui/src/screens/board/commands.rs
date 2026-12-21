@@ -1,6 +1,6 @@
 //! The commands of the board: what each [`BoardInput`] does to the controller.
 
-use oxysol_core::{Move, PileSnapshot};
+use oxysol_core::{MerciState, Move, PileSnapshot};
 
 use super::cursor::{Cursor, Dir, closest, focusable, max_depth, nearest};
 use super::{BoardScreen, status};
@@ -37,6 +37,7 @@ impl BoardScreen {
                 )
                 | BoardInput::Command(
                     BoardCommand::Stock
+                    | BoardCommand::Redeal
                     | BoardCommand::QuickMove
                     | BoardCommand::WasteQuickMove
                     | BoardCommand::RunMore
@@ -94,6 +95,7 @@ impl BoardScreen {
                 }
                 BoardCommand::Menu => Effect::Goto(Screen::MainMenu),
                 BoardCommand::Stock => self.play(Move::Stock),
+                BoardCommand::Redeal => self.play(Move::Redeal),
                 BoardCommand::QuickMove => self.quick_move(),
                 BoardCommand::WasteQuickMove => self.waste_quick_move(),
                 BoardCommand::Undo => self.undo(),
@@ -152,7 +154,16 @@ impl BoardScreen {
             return;
         };
         self.cursor.clamp_to_face_up(current);
+        let can_step_inside = self.session.as_ref().is_some_and(|session| {
+            !session.variant().has_redeal()
+                || session
+                    .game()
+                    .redeal_status()
+                    .and_then(|status| status.merci)
+                    == Some(MerciState::Available)
+        });
         let inside = self.pick.is_none()
+            && can_step_inside
             && match dir {
                 Dir::Up => self.cursor.deeper(current),
                 Dir::Down => self.cursor.run_less(current),

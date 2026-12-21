@@ -40,6 +40,7 @@ three_blind_mice = "Dört takım dizisini papazdan asa dizin; on sütun, iki yed
 golf = "Sütun kartlarını, ıskarta üstündeki karttan bir sıra yüksek veya düşükse ıskartaya oynayın."
 tripeaks = "Üç tepenin kartlarını, bir sıra yüksek veya düşük kart oynayarak ıskartaya temizleyin."
 canfield = "Temel sıradan yukarı dört temel deste kurun; 13 kartlık yedek boş sütunları doldurur."
+belle_lucie = "Aynı takımda aşağı dizilen on sekiz açık yelpaze; iki yeniden dağıtım ve isteğe bağlı merci."
 
 
 [seed]
@@ -98,6 +99,7 @@ scorpion = "Akrep ailesi"
 golf = "Golf ailesi"
 tri_peaks = "TriPeaks ailesi"
 canfield = "Canfield ailesi"
+belle_lucie = "La Belle Lucie ailesi"
 
 [search]
 label = "Ara"

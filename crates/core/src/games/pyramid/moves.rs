@@ -19,7 +19,7 @@ fn hint_rank(mv: Move) -> u8 {
             (false, false) => 3,
             _ => 2,
         },
-        Move::Stock | Move::Transfer { .. } => 4,
+        Move::Stock | Move::Redeal | Move::Transfer { .. } | Move::Extract { .. } => 4,
     }
 }
 

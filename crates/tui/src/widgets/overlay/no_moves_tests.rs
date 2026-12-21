@@ -134,7 +134,7 @@ fn play_last_move(h: &mut Harness, mv: Move) {
             h.click(from_rect.x + 1, from_rect.y);
             h.click(to_rect.x + 1, to_rect.y);
         }
-        Move::Remove { .. } => unreachable!(),
+        Move::Remove { .. } | Move::Redeal | Move::Extract { .. } => unreachable!(),
     }
 }
 

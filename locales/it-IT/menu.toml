@@ -40,6 +40,7 @@ three_blind_mice = "Crea quattro sequenze dal re all'asso; dieci colonne, due ca
 golf = "Gioca le carte delle colonne sugli scarti quando sono di un grado più alte o più basse."
 tripeaks = "Svuota i tre picchi sugli scarti giocando carte di un grado più alte o più basse."
 canfield = "Costruisci quattro basi dal grado iniziale; una riserva di 13 carte riempie le colonne vuote."
+belle_lucie = "Diciotto ventagli scoperti in ordine decrescente per seme, con due ridistribuzioni e merci facoltativo."
 
 [seed]
 title_game = "Nuova partita da seed: {game}"
@@ -97,6 +98,7 @@ scorpion = "Famiglia Scorpione"
 golf = "Famiglia Golf"
 tri_peaks = "Famiglia TriPeaks"
 canfield = "Famiglia Canfield"
+belle_lucie = "Famiglia La Belle Lucie"
 
 [search]
 label = "Cerca"

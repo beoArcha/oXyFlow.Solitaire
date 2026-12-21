@@ -2,9 +2,9 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-/// The letters that mean something else with Shift than without: restart (`R`), check every deal of
-/// the statistics (`W`) and export the game (`X`).
-const SHIFT_LETTERS: [char; 3] = ['R', 'W', 'X'];
+/// The letters that mean something else with Shift than without: redeal (`D`), restart (`R`),
+/// check every deal of the statistics (`W`) and export the game (`X`).
+const SHIFT_LETTERS: [char; 4] = ['D', 'R', 'W', 'X'];
 
 /// `key` as a shortcut, with the case of its letter taken from Shift and not from Caps Lock.
 ///

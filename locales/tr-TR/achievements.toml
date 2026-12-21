@@ -81,6 +81,10 @@ condition = "Her TriPeaks varyantını kazanın"
 name = "Canfield ailesi kazanıldı"
 condition = "Her Canfield varyantını kazanın"
 
+[item.belle_lucie_family_won]
+name = "Belle Lucie kazanıldı"
+condition = "Her La Belle Lucie varyantını kazanın"
+
 [item.every_variant_started]
 name = "Her varyant başlatıldı"
 condition = "Her varyantı en az bir kez başlatın"

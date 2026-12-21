@@ -81,6 +81,10 @@ condition = "Vença cada variante de TriPeaks"
 name = "Família Canfield vencida"
 condition = "Vença cada variante de Canfield"
 
+[item.belle_lucie_family_won]
+name = "Família La Belle Lucie vencida"
+condition = "Vença cada variante de La Belle Lucie"
+
 [item.every_variant_started]
 name = "Todas as variantes iniciadas"
 condition = "Inicie cada variante pelo menos uma vez"

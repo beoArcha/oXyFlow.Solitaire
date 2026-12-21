@@ -11,6 +11,7 @@ scorpion = "Scorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Goal"
@@ -25,6 +26,7 @@ select = "Pick up the cards under the cursor, then press again on a target pile 
 select_pair = "Pick a free card, then pick a second free card to remove the pair."
 back = "Cancel the cards you picked up, or leave the game."
 stock = "Draw a card from the stock."
+redeal = "Gather the fans, shuffle deterministically and deal them again."
 deal = "Deal a new row from the stock."
 deal_scorpion = "In Scorpion and Wasp: deal the three cards of the stock."
 run = "Pick up more or fewer cards of a column."
@@ -184,3 +186,16 @@ moves_5_draw_one = "The stock turns one card at a time to the waste. When the st
 tips_1 = "Empty the reserve first: every column you clear pulls a reserve card into play."
 tips_2 = "Watch the base rank closely; cards just below it are the last to go onto foundations."
 tips_3 = "Stuck? Press {hint} for a hint, or {undo} to take a move back."
+
+[belle_lucie]
+goal = "Move all 52 cards to the four foundations, building each suit up from ace to king."
+layout_1 = "Seventeen fans hold three face-up cards each, and an eighteenth fan holds one card."
+layout_2 = "There is no stock or waste. The redeal slot beside the foundations shows how many redeals remain."
+moves_1 = "Move one card at a time from the top of a fan."
+moves_2 = "Foundations start with aces and build up by suit to king. Cards do not leave foundations."
+moves_3 = "A fan accepts a card one rank lower in the same suit."
+moves_4 = "Empty fans stay empty and accept no card."
+moves_5 = "Twice per game, press {redeal} or click the redeal slot to gather, shuffle and redeal the remaining cards in threes."
+moves_5_merci = "Twice per game, press {redeal} or click the redeal slot to gather, shuffle and redeal in threes. After the last redeal, you may extract one buried card once (merci)."
+tips_1 = "Free buried aces and low cards before spending a redeal."
+tips_2 = "Stuck? Press {hint} for a hint, or {undo} to take a move back."

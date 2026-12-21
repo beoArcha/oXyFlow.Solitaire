@@ -11,6 +11,7 @@ scorpion = "Škorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
+belle_lucie = "La Belle Lucie"
 
 [section]
 goal = "Cíl"
@@ -25,6 +26,7 @@ select = "Vezměte karty pod kurzorem a opětovným stiskem na cíli je pusťte.
 select_pair = "Vyberte volnou kartu a pak druhou volnou kartu; dvojice se odebere."
 back = "Zrušte vzaté karty, nebo opusťte hru."
 stock = "Otočte kartu z balíčku."
+redeal = "Seberte vějíře, deterministicky zamíchejte a znovu je rozdejte."
 deal = "Rozdejte novou řadu z balíčku."
 deal_scorpion = "Ve Škorpionu a Vosě: rozdejte tři karty z balíčku."
 run = "Vezměte více nebo méně karet sloupce."
@@ -184,3 +186,16 @@ moves_5_draw_one = "Balíček otáčí po jedné kartě. Po dobrání se odklád
 tips_1 = "Vyprázdněte nejprve rezervu: každý uvolněný sloupec vytáhne do hry další kartu z rezervy."
 tips_2 = "Sledujte základní hodnotu; karty těsně pod ní půjdou na základy jako poslední."
 tips_3 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."
+
+[belle_lucie]
+goal = "Přesuňte všech 52 karet na čtyři základy a každý stavte v barvě vzestupně od esa ke králi."
+layout_1 = "Sedmnáct vějířů drží po třech otočených kartách a osmnáctý vějíř jednu kartu."
+layout_2 = "Není zde balíček ani odkládací hromádka. Místo na nové rozdání vedle základů ukazuje, kolik nových rozdání zbývá."
+moves_1 = "Přesouvejte po jedné kartě z vrcholu vějíře."
+moves_2 = "Základy začínají esy a staví se v barvě až ke králi. Karty ze základů neodcházejí."
+moves_3 = "Vějíř přijme kartu o jednu hodnotu nižší ve stejné barvě."
+moves_4 = "Prázdné vějíře zůstávají prázdné a žádnou kartu nepřijmou."
+moves_5 = "Dvakrát za hru stiskněte {redeal} nebo klikněte na místo nového rozdání, čímž seberete, zamícháte a znovu rozdáte zbývající karty po třech."
+moves_5_merci = "Dvakrát za hru stiskněte {redeal} nebo klikněte na místo nového rozdání, čímž seberete, zamícháte a znovu rozdáte po třech. Po posledním novém rozdání můžete jednou vytáhnout jednu překrytou kartu (merci)."
+tips_1 = "Než utratíte nové rozdání, uvolněte překrytá esa a nízké karty."
+tips_2 = "Zaseknuto? Stiskněte {hint} pro nápovědu, nebo {undo} pro vrácení tahu."

@@ -29,6 +29,10 @@ pub(super) const STOCK: Control = Control {
     actions: &[Action::Board(BoardCommand::Stock)],
     text: "rules.control.stock",
 };
+pub(super) const REDEAL: Control = Control {
+    actions: &[Action::Board(BoardCommand::Redeal)],
+    text: "rules.control.redeal",
+};
 pub(super) const DEAL: Control = Control {
     actions: &[Action::Board(BoardCommand::Stock)],
     text: "rules.control.deal",

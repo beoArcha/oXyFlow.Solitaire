@@ -117,6 +117,16 @@ const CANFIELD_PARTIAL_MOVE: OptionUi = OptionUi {
     header_keys: &[None, Some("board.header.option.canfield_partial_move")],
 };
 
+const BELLE_LUCIE_MERCI: OptionUi = OptionUi {
+    label_key: "settings.row.belle_lucie_merci",
+    description_key: "settings.desc.belle_lucie_merci",
+    value_keys: &[
+        "settings.game_option.merci_off",
+        "settings.game_option.merci_on",
+    ],
+    header_keys: &[None, Some("board.header.option.belle_lucie_merci")],
+};
+
 /// The texts of one rule option.
 pub const fn option_ui(id: OptionId) -> &'static OptionUi {
     match id {
@@ -129,6 +139,7 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi {
         OptionId::TriPeaksNoWrap => &TRIPEAKS_NO_WRAP,
         OptionId::CanfieldDrawOne => &CANFIELD_DRAW_ONE,
         OptionId::CanfieldPartialMove => &CANFIELD_PARTIAL_MOVE,
+        OptionId::BelleLucieMerci => &BELLE_LUCIE_MERCI,
     }
 }
 
@@ -232,7 +243,7 @@ mod tests {
     #[test]
     fn every_value_reads_as_it_did_before_in_the_row_and_in_the_header() {
         set_locale(Locale::EnUs);
-        let expected: [Expected; 9] = [
+        let expected: [Expected; 10] = [
             Expected {
                 id: OptionId::KlondikePasses,
                 values: &["Unlimited", "3", "1"],
@@ -283,6 +294,11 @@ mod tests {
                 values: &["Whole column only", "Part of a column"],
                 header: &[None, Some("Part of a column")],
             },
+            Expected {
+                id: OptionId::BelleLucieMerci,
+                values: &["No merci", "One card after last redeal"],
+                header: &[None, Some("Merci on")],
+            },
         ];
         for case in expected {
             let Expected { id, values, header } = case;
@@ -316,6 +332,7 @@ mod tests {
                 OptionId::TriPeaksNoWrap,
                 OptionId::CanfieldDrawOne,
                 OptionId::CanfieldPartialMove,
+                OptionId::BelleLucieMerci,
             ]
         );
         let rows: Vec<OptionId> = Tab::Gameplay

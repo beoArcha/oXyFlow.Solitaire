@@ -108,7 +108,11 @@ fn geometry(rects: &[Rect; CARDS as usize], size: CardSize) -> BoardGeometry {
             collapsed: 0,
         })
         .collect();
-    BoardGeometry { card: size, piles }
+    BoardGeometry {
+        card: size,
+        piles,
+        redeal: None,
+    }
 }
 
 fn marks() -> Marks {
