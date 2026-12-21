@@ -161,6 +161,20 @@ fn the_logo_stays_under_the_border_at_every_height_from_30_to_60() {
 }
 
 #[test]
+fn the_first_help_page_never_ends_with_the_mouse_heading_alone() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+    i18n::set_locale(Locale::EnUs);
+    h.start_first_game();
+    h.type_char('?');
+    let text = h.text();
+    assert!(!text.contains("Mouse"), "{text}");
+    h.press(KeyCode::Down);
+    let text = h.text();
+    assert!(text.contains("Mouse"), "{text}");
+    assert!(text.contains("Click a card"), "{text}");
+}
+
+#[test]
 fn the_rules_text_shows_the_rows_of_the_taller_window_at_200_by_60() {
     let mut h = open(Tab::Rules, (200, 60));
     assert!(h.text().contains("1-28 / "), "{}", h.text());

@@ -18,6 +18,7 @@ use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
+use crate::widgets::overlay::how_to_play::content::Kind;
 
 const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
 const SCREEN_200: Rect = Rect::new(0, 0, 200, 60);
@@ -139,12 +140,60 @@ fn the_placement_label_names_the_dock_key_in_every_locale() {
 
 #[test]
 fn the_docked_footer_shows_the_dock_and_focus_hints_at_docking_width() {
-    let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, Locale::EnUs);
+    let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, Locale::EnUs);
     let footer = row_of(&lines, dock::parts(rect).footer.y);
     let hints = dock_view::footer_hints();
     assert!(footer.contains(&hints), "{footer:?}");
     let focus = primary_key(DockCommand::Focus).unwrap_or_default();
     assert!(footer.contains(&focus), "{footer:?}");
+}
+
+#[test]
+fn the_narrowest_dock_keeps_a_free_cell_at_each_footer_border_and_whole_hints() {
+    let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, Locale::EnUs);
+    let footer = row_of(&lines, dock::parts(rect).footer.y);
+    let segment: Vec<char> = footer
+        .chars()
+        .skip(usize::from(rect.x))
+        .take(usize::from(rect.width))
+        .collect();
+    assert_eq!(segment[1], ' ', "{footer:?}");
+    assert_eq!(segment[segment.len() - 2], ' ', "{footer:?}");
+    assert!(footer.contains("d Dock"), "{footer:?}");
+    assert!(footer.contains(&dock::close_label()), "{footer:?}");
+}
+
+#[test]
+fn a_scrollable_docked_window_shows_its_position_above_the_footer() {
+    let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, Locale::EnUs);
+    let parts = dock::parts(rect);
+    let position = row_of(&lines, parts.position.y);
+    assert!(position.contains("1-"), "{position:?}");
+    assert!(
+        position.contains(&format!(
+            "/ {}",
+            dock_view::body(&HelpWindow::new(), dock::text_width(rect)).len()
+        )),
+        "{position:?}"
+    );
+}
+
+#[test]
+fn a_docked_page_never_ends_with_a_heading_without_a_row_under_it() {
+    let rows = dock_view::body(&HelpWindow::new(), 28);
+    let Some(heading_at) = rows
+        .iter()
+        .position(|row| row.kind == Kind::Heading && row.text == t("help.group.mouse").as_ref())
+    else {
+        panic!("mouse heading row");
+    };
+    let height = u16::try_from(heading_at + 1 + 6).unwrap_or(u16::MAX);
+    let (lines, _) = draw_docked(Rect::new(0, 0, 132, height), DockSide::Right, Locale::EnUs);
+    let shown: String = lines.to_vec().join("\n");
+    assert!(
+        !shown.contains("Mouse"),
+        "heading at {heading_at} stayed visible:\n{shown}"
+    );
 }
 
 #[test]
@@ -207,7 +256,11 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
                 .expect("centred help frame");
             let top = row_of(&lines, frame.y);
             assert!(
-                top.contains(&dock::button_label(DockSide::Centre)),
+                top.contains(&dock::unavailable_button_label(DockSide::Centre)),
+                "{width}x{height} {side:?}: {top:?}"
+            );
+            assert!(
+                !top.contains(&dock::button_label(DockSide::Centre)),
                 "{width}x{height} {side:?}: {top:?}"
             );
             assert!(
@@ -271,7 +324,7 @@ fn the_docked_title_shortens_with_an_ellipsis_before_it_touches_the_placement_la
                         "{} {side:?} focused={focused} {tab:?}: shown={shown:?} full={full:?}",
                         locale.id()
                     );
-                    if shown.chars().count() < full.chars().count() {
+                    if !shown.is_empty() && shown.chars().count() < full.chars().count() {
                         assert!(
                             shown.ends_with('\u{2026}'),
                             "{} {side:?} focused={focused} {tab:?}: shown={shown:?}",

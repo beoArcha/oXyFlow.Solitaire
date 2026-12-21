@@ -210,12 +210,18 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HowToPlay, ctx: &ViewCtx<'_>)
         scale.how_to_play.text_width,
     );
     let first = usize::from(state.scroll);
-    let lines: Vec<Line> = rows
+    let mut visible: Vec<&content::Row> = rows
         .iter()
         .skip(first)
         .take(usize::from(parts.text.height))
-        .map(|row| line_of(row, ctx))
         .collect();
+    if visible.len() > 1
+        && let Some(last) = visible.last()
+        && last.kind == Kind::Heading
+    {
+        visible.pop();
+    }
+    let lines: Vec<Line> = visible.into_iter().map(|row| line_of(row, ctx)).collect();
     let shown = lines.len();
     frame.render_widget(
         Paragraph::new(lines).style(ctx.theme.surface()),

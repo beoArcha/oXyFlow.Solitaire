@@ -28,7 +28,7 @@ use crate::mouse;
 use crate::screens::Effect;
 use crate::settings::DockSide;
 
-/// Narrowest docked window at the default scale, matching the guide panel width.
+/// Narrowest docked window at the default scale.
 pub const MIN_WIDTH: u16 = InterfaceSize::M.scale().dock.min_width;
 /// Widest docked window at the default scale; wider screens leave the rest to the board.
 pub const MAX_WIDTH: u16 = InterfaceSize::M.scale().dock.max_width;
@@ -48,12 +48,13 @@ pub struct DockState {
     pub focused: bool,
 }
 
-/// The rows of a docked window: the tab row, the game row, the text and the footer. The text
-/// rectangle includes the scroll bar column on its right.
+/// The rows of a docked window: the tab row, the game row, the text, the scroll-position row
+/// and the footer. The text rectangle includes the scroll bar column on its right.
 pub struct Parts {
     pub top: Rect,
     pub games: Rect,
     pub text: Rect,
+    pub position: Rect,
     pub footer: Rect,
 }
 
@@ -104,10 +105,11 @@ pub fn parts(rect: Rect) -> Parts {
         rect.width.saturating_sub(dialog::BORDER_COLUMNS),
         rect.height.saturating_sub(BORDER_ROWS),
     );
-    let [top, games, text, footer] = Layout::vertical([
+    let [top, games, text, position, footer] = Layout::vertical([
         Constraint::Length(1),
         Constraint::Length(1),
         Constraint::Fill(1),
+        Constraint::Length(1),
         Constraint::Length(1),
     ])
     .areas(inner);
@@ -115,6 +117,7 @@ pub fn parts(rect: Rect) -> Parts {
         top,
         games,
         text,
+        position,
         footer,
     }
 }
@@ -135,11 +138,18 @@ pub fn button_label(side: DockSide) -> String {
     )
 }
 
-/// The rectangle of the placement button on the top border of a box at `frame`, just inside the
-/// right corner.
+/// The label of the placement button when docking is not possible at this width: the key in
+/// parentheses instead of brackets, so the unavailable key reads differently without colour.
+pub fn unavailable_button_label(side: DockSide) -> String {
+    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
+    button_label(side).replace(&format!("[{key}]"), &format!("({key})"))
+}
+
+/// The rectangle of the placement button on the top border of a box at `frame`, one cell inside
+/// the right corner so a free cell stays between the label and the corner.
 pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
     let width = dialog::columns_of(&button_label(side));
-    let corner = frame.right().saturating_sub(1);
+    let corner = frame.right().saturating_sub(2);
     let x = corner.saturating_sub(width).max(frame.x);
     Rect::new(x, frame.y, width.min(corner.saturating_sub(x)), 1)
 }
@@ -157,11 +167,17 @@ pub fn close_label() -> String {
         .unwrap_or_default()
 }
 
-/// The rectangle of the Close button on the footer row of a docked window at `rect`, at its right.
+/// The rectangle of the Close button on the footer row of a docked window at `rect`, at its
+/// right with one free cell between it and the right border.
 pub fn close_rect(rect: Rect) -> Rect {
     let footer = parts(rect).footer;
     let width = dialog::columns_of(&close_label()).min(footer.width);
-    Rect::new(footer.right().saturating_sub(width), footer.y, width, 1)
+    Rect::new(
+        footer.right().saturating_sub(1).saturating_sub(width),
+        footer.y,
+        width,
+        1,
+    )
 }
 
 /// The largest scroll offset of the docked text, in wrapped lines.

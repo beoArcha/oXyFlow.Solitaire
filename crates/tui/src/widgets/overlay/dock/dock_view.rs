@@ -4,7 +4,7 @@
 //! same content as the centred window.
 
 use ratatui::Frame;
-use ratatui::layout::{Margin, Rect};
+use ratatui::layout::{Alignment, Margin, Rect};
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
@@ -15,6 +15,7 @@ use super::super::how_to_play::content::{Kind, Row};
 use super::super::nav::HelpWindow;
 use super::{
     DockState, button_label, button_rect, close_label, close_rect, parts, span, text_width,
+    unavailable_button_label, width_in_for,
 };
 use crate::action::DockCommand;
 use crate::app::Modal;
@@ -65,10 +66,26 @@ fn draw_row(frame: &mut Frame, row: Rect, name: &str, ctx: &ViewCtx<'_>) {
     frame.render_widget(Paragraph::new(Line::styled(text, style)), placed);
 }
 
-/// Draws the placement button on the top border of the box at `frame`, showing `side`.
-pub fn draw_button(frame: &mut Frame, boxed: Rect, side: DockSide, ctx: &ViewCtx<'_>) {
-    let style = ctx.theme.style(Token::Accent, Token::Surface);
-    let label = button_label(side);
+/// Draws the placement button on the top border of the box at `frame`, showing `side`. When
+/// docking is not possible at this width the key is marked unavailable in the label itself.
+pub fn draw_button(
+    frame: &mut Frame,
+    boxed: Rect,
+    side: DockSide,
+    available: bool,
+    ctx: &ViewCtx<'_>,
+) {
+    let token = if available {
+        Token::Accent
+    } else {
+        Token::TextMuted
+    };
+    let style = ctx.theme.style(token, Token::Surface);
+    let label = if available {
+        button_label(side)
+    } else {
+        unavailable_button_label(side)
+    };
     frame.render_widget(
         Paragraph::new(Line::styled(label, style)),
         button_rect(boxed, side),
@@ -129,12 +146,15 @@ pub fn draw_help(
     let rows = body(help, text_width(rect));
     let height = usize::from(places.text.height);
     let first = usize::from(help.scroll()).min(rows.len().saturating_sub(height));
-    let lines: Vec<Line> = rows
-        .iter()
-        .skip(first)
-        .take(height)
-        .map(|row| line_of(row, ctx))
-        .collect();
+    let mut visible: Vec<&Row> = rows.iter().skip(first).take(height).collect();
+    if visible.len() > 1
+        && let Some(last) = visible.last()
+        && last.kind == Kind::Heading
+    {
+        visible.pop();
+    }
+    let shown = visible.len();
+    let lines: Vec<Line> = visible.into_iter().map(|row| line_of(row, ctx)).collect();
     frame.render_widget(
         Paragraph::new(lines).style(ctx.theme.surface()),
         places.text.inner(Margin::new(1, 0)),
@@ -149,8 +169,23 @@ pub fn draw_help(
         },
         ctx,
     );
+    if rows.len() > height {
+        let position = tf(
+            "help.rules.position",
+            &[
+                ("from", &(first + 1).to_string()),
+                ("to", &(first + shown).to_string()),
+                ("total", &rows.len().to_string()),
+            ],
+        );
+        let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
+        frame.render_widget(
+            Paragraph::new(Line::styled(position, muted)).alignment(Alignment::Right),
+            places.position.inner(Margin::new(1, 0)),
+        );
+    }
     frame.render_widget(
-        Paragraph::new(Line::styled(footer_hints(), ctx.theme.surface())),
+        Paragraph::new(Line::styled(footer_hints_for(rect), ctx.theme.surface())),
         hints_rect(rect),
     );
     let close_style = ctx.theme.focused_button();
@@ -158,7 +193,7 @@ pub fn draw_help(
         Paragraph::new(Line::styled(close_label(), close_style)),
         close_rect(rect),
     );
-    draw_button(frame, rect, side, ctx);
+    draw_button(frame, rect, side, true, ctx);
     #[cfg(feature = "dev")]
     crate::headless::trace::record(
         crate::headless::trace::TraceEntry::new(
@@ -190,12 +225,28 @@ pub fn footer_hints() -> String {
     )
 }
 
-/// The footer cells left of the Close button of a docked window at `rect`, where the hints go.
+/// The footer hints that fit the padded footer of a docked window at `rect`: the full hints,
+/// or only the first group when they would not fit whole beside the Close button.
+pub fn footer_hints_for(rect: Rect) -> String {
+    let hints = footer_hints();
+    let area = hints_rect(rect);
+    if usize::from(dialog::columns_of(&hints)) <= usize::from(area.width) {
+        return hints;
+    }
+    hints
+        .split("  ")
+        .next()
+        .map_or_else(|| hints.clone(), str::to_owned)
+}
+
+/// The footer cells left of the Close button of a docked window at `rect`, where the hints go:
+/// one free cell at the left border and one between the hints and the button.
 pub fn hints_rect(rect: Rect) -> Rect {
     let footer = parts(rect).footer;
     let close = close_rect(rect);
-    let width = footer.width.saturating_sub(close.width.saturating_add(1));
-    Rect::new(footer.x, footer.y, width, footer.height)
+    let x = footer.x.saturating_add(1);
+    let width = close.x.saturating_sub(1).saturating_sub(x);
+    Rect::new(x, footer.y, width, footer.height)
 }
 
 /// Draws the note that docking is not possible at this size, on the last row of `area`: it names
@@ -233,7 +284,8 @@ pub fn draw_placement(
     let Some(boxed) = centred_frame_for(modal, area, ctx.settings.interface_size) else {
         return;
     };
-    draw_button(frame, boxed, DockSide::Centre, ctx);
+    let available = width_in_for(area, ctx.settings.interface_size).is_some();
+    draw_button(frame, boxed, DockSide::Centre, available, ctx);
     if side != DockSide::Centre {
         draw_note(frame, area, side, ctx);
     }
