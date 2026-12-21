@@ -82,7 +82,7 @@ fn dock_lines(terminal: &Terminal<TestBackend>, rect: Rect) -> Vec<String> {
 }
 
 #[test]
-fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
+fn keys_and_descriptions_share_one_row_at_narrow_and_wide_widths() {
     i18n::set_locale(Locale::EnUs);
     let narrow = dock_view::body(&HelpWindow::new(), 26);
     let stock_key = primary_key(BoardCommand::Stock).unwrap_or_default();
@@ -103,9 +103,7 @@ fn short_keys_and_descriptions_share_one_row_while_long_keys_wrap() {
         .iter()
         .position(|row| row.kind == Kind::Key && row.lead.trim_end() == select_row.keys)
         .expect("select key line");
-    assert!(narrow[select_index].text.is_empty());
-    assert_eq!(narrow[select_index + 1].kind, Kind::Body);
-    assert_eq!(narrow[select_index + 1].text, select_row.text);
+    assert_eq!(narrow[select_index].text, select_row.text);
 
     let zoom_key = t("help.display.terminal_keys");
     let zoom_index = narrow

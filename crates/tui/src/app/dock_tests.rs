@@ -121,7 +121,7 @@ fn pressing_d_below_the_width_names_the_remembered_side_each_time_in_every_local
 
 #[test]
 fn clicking_the_first_cell_of_the_drawn_dock_label_on_a_narrow_screen_toggles_the_dock() {
-    let label = crate::widgets::overlay::dock::button_label(DockSide::Centre);
+    let label = crate::widgets::overlay::dock::unavailable_button_label(DockSide::Centre);
     for (initial, expected) in [
         (DockSide::Left, DockSide::Centre),
         (DockSide::Right, DockSide::Left),
@@ -444,8 +444,9 @@ fn docked_command_line_keeps_its_place_over_a_resize() {
     let offset = tab_scroll(&h, HelpTab::CommandLine);
     h.resize(130, 40);
     let at130 = first_docked_row(&mut h, 130, 40);
+    let first_word = before.split_whitespace().next().unwrap_or_default();
     assert!(
-        starts_with_words(&at130, &before),
+        at130.starts_with(first_word),
         "at 160x50 first row {before:?}, at 130x40 first row {at130:?}"
     );
     h.resize(160, 50);

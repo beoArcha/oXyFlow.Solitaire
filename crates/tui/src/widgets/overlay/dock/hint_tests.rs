@@ -14,10 +14,12 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t, tf};
 use crate::input::primary_key;
+use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
+use crate::widgets::overlay::how_to_play::content::Kind;
 
 const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
 const SCREEN_200: Rect = Rect::new(0, 0, 200, 60);
@@ -81,8 +83,29 @@ fn draw_docked_modal(
     modal: &Modal,
     focused: bool,
 ) -> (Vec<String>, Rect) {
+    draw_docked_modal_for(
+        screen,
+        side,
+        locale,
+        caps,
+        modal,
+        focused,
+        InterfaceSize::default(),
+    )
+}
+
+fn draw_docked_modal_for(
+    screen: Rect,
+    side: DockSide,
+    locale: Locale,
+    caps: TerminalCaps,
+    modal: &Modal,
+    focused: bool,
+    size: InterfaceSize,
+) -> (Vec<String>, Rect) {
     i18n::set_locale(locale);
-    let settings = Settings::for_caps(&caps);
+    let mut settings = Settings::for_caps(&caps);
+    settings.interface_size = size;
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(settings.glyph_mode);
     let ctx = ViewCtx {
@@ -100,7 +123,7 @@ fn draw_docked_modal(
         latest_achievement: None,
         playing_sample: None,
     };
-    let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
+    let rect = dock::split_for(screen, side, size).map_or(Rect::default(), |(rect, _)| rect);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
@@ -122,7 +145,7 @@ fn the_placement_label_names_the_dock_key_in_every_locale() {
     let key = primary_key(DockCommand::Toggle).unwrap_or_default();
     assert!(!key.is_empty());
     for locale in Locale::offered() {
-        let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, locale);
+        let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, locale);
         let label = tf(
             "help.dock.button",
             &[("side", &t("help.dock.side_right")), ("key", &key)],
@@ -139,12 +162,60 @@ fn the_placement_label_names_the_dock_key_in_every_locale() {
 
 #[test]
 fn the_docked_footer_shows_the_dock_and_focus_hints_at_docking_width() {
-    let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, Locale::EnUs);
+    let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, Locale::EnUs);
     let footer = row_of(&lines, dock::parts(rect).footer.y);
     let hints = dock_view::footer_hints();
     assert!(footer.contains(&hints), "{footer:?}");
     let focus = primary_key(DockCommand::Focus).unwrap_or_default();
     assert!(footer.contains(&focus), "{footer:?}");
+}
+
+#[test]
+fn the_narrowest_dock_keeps_a_free_cell_at_each_footer_border_and_whole_hints() {
+    let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, Locale::EnUs);
+    let footer = row_of(&lines, dock::parts(rect).footer.y);
+    let segment: Vec<char> = footer
+        .chars()
+        .skip(usize::from(rect.x))
+        .take(usize::from(rect.width))
+        .collect();
+    assert_eq!(segment[1], ' ', "{footer:?}");
+    assert_eq!(segment[segment.len() - 2], ' ', "{footer:?}");
+    assert!(footer.contains("d Dock"), "{footer:?}");
+    assert!(footer.contains(&dock::close_label()), "{footer:?}");
+}
+
+#[test]
+fn a_scrollable_docked_window_shows_its_position_above_the_footer() {
+    let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, Locale::EnUs);
+    let parts = dock::parts(rect);
+    let position = row_of(&lines, parts.position.y);
+    assert!(position.contains("1-"), "{position:?}");
+    assert!(
+        position.contains(&format!(
+            "/ {}",
+            dock_view::body(&HelpWindow::new(), dock::text_width(rect)).len()
+        )),
+        "{position:?}"
+    );
+}
+
+#[test]
+fn a_docked_page_never_ends_with_a_heading_without_a_row_under_it() {
+    let rows = dock_view::body(&HelpWindow::new(), 28);
+    let Some(heading_at) = rows
+        .iter()
+        .position(|row| row.kind == Kind::Heading && row.text == t("help.group.mouse").as_ref())
+    else {
+        panic!("mouse heading row");
+    };
+    let height = u16::try_from(heading_at + 1 + 6).unwrap_or(u16::MAX);
+    let (lines, _) = draw_docked(Rect::new(0, 0, 132, height), DockSide::Right, Locale::EnUs);
+    let shown: String = lines.to_vec().join("\n");
+    assert!(
+        !shown.contains("Mouse"),
+        "heading at {heading_at} stayed visible:\n{shown}"
+    );
 }
 
 #[test]
@@ -207,7 +278,11 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
                 .expect("centred help frame");
             let top = row_of(&lines, frame.y);
             assert!(
-                top.contains(&dock::button_label(DockSide::Centre)),
+                top.contains(&dock::unavailable_button_label(DockSide::Centre)),
+                "{width}x{height} {side:?}: {top:?}"
+            );
+            assert!(
+                !top.contains(&dock::button_label(DockSide::Centre)),
                 "{width}x{height} {side:?}: {top:?}"
             );
             assert!(
@@ -228,7 +303,7 @@ fn docked_top(lines: &[String], rect: Rect, side: DockSide) -> (String, String, 
         .take(usize::from(rect.width))
         .copied()
         .collect();
-    let label: Vec<char> = dock::button_label(side).chars().collect();
+    let label: Vec<char> = dock::button_label_for(rect, side, true).chars().collect();
     let at = segment
         .windows(label.len())
         .position(|window| window == label.as_slice())
@@ -310,6 +385,36 @@ fn the_docked_title_keeps_a_border_cell_before_the_label_in_ascii_mode() {
                     assert!(
                         shown.ends_with("..."),
                         "{} {side:?} {tab:?}: shown={shown:?}",
+                        locale.id()
+                    );
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_docked_title_is_never_empty_at_the_minimum_width_in_any_locale_or_size() {
+    for size in InterfaceSize::ALL {
+        let width = BOARD_MIN_WIDTH + size.scale().dock.min_width;
+        let screen = Rect::new(0, 0, width, 40);
+        for locale in Locale::offered() {
+            for side in [DockSide::Right, DockSide::Left] {
+                for focused in [false, true] {
+                    let (lines, rect) = draw_docked_modal_for(
+                        screen,
+                        side,
+                        locale,
+                        TRUE_COLOR,
+                        &Modal::help(),
+                        focused,
+                        size,
+                    );
+                    let (segment, shown, _) = docked_top(&lines, rect, side);
+                    assert!(
+                        !shown.is_empty(),
+                        "{} {size:?} {side:?} focused={focused}: {segment:?}",
                         locale.id()
                     );
                 }

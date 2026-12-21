@@ -90,7 +90,7 @@ fn the_placement_button_sits_on_the_top_border_and_is_clickable() {
     let frame = frame.unwrap_or_default();
     let button = dock::button_rect(frame, DockSide::Centre);
     assert_eq!(button.y, frame.y);
-    assert_eq!(button.right(), frame.right() - 1);
+    assert_eq!(button.right(), frame.right() - 2);
     assert!(dock::button_hit(
         frame,
         DockSide::Centre,
@@ -220,12 +220,30 @@ fn a_click_on_close_closes_the_window() {
 }
 
 #[test]
+fn every_interface_size_docks_at_least_thirty_columns_wide() {
+    use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
+
+    for size in InterfaceSize::ALL {
+        let scale = size.scale();
+        assert!(scale.dock.min_width >= 30, "{size:?}");
+        let width = BOARD_MIN_WIDTH + scale.dock.min_width;
+        let docked = dock::split_for(Rect::new(0, 0, width, 40), DockSide::Right, size)
+            .map_or(0, |(rect, _)| rect.width);
+        assert_eq!(docked, scale.dock.min_width, "{size:?}");
+    }
+}
+
+#[test]
 fn dock_split_and_button_hit_follow_non_default_interface_size() {
     use crate::layout::InterfaceSize;
 
     assert_eq!(
         dock::split_for(Rect::new(0, 0, 126, 40), DockSide::Right, InterfaceSize::S),
-        Some((Rect::new(100, 0, 26, 40), Rect::new(0, 0, 100, 40)))
+        None
+    );
+    assert_eq!(
+        dock::split_for(Rect::new(0, 0, 130, 40), DockSide::Right, InterfaceSize::S),
+        Some((Rect::new(100, 0, 30, 40), Rect::new(0, 0, 100, 40)))
     );
     assert_eq!(
         dock::split_for(SCREEN_130, DockSide::Right, InterfaceSize::XL),

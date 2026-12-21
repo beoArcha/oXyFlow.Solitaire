@@ -389,15 +389,33 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) 
     let right_lines = columns.lines(&columns.right, ctx);
     let total = left_lines.len().max(right_lines.len());
     let shown = total.saturating_sub(first).min(rows);
-    let slice = |lines: Vec<Line<'static>>| -> Vec<Line<'static>> {
-        lines.into_iter().skip(first).take(rows).collect()
+    let is_heading = |sections: &[Section], index: usize| -> bool {
+        let mut at = 0_usize;
+        for section in sections {
+            if index == at {
+                return true;
+            }
+            at += 1 + section.rows.len();
+            if index < at {
+                return false;
+            }
+        }
+        false
+    };
+    let slice = |lines: Vec<Line<'static>>, sections: &[Section]| -> Vec<Line<'static>> {
+        let mut shown_lines: Vec<Line<'static>> =
+            lines.into_iter().skip(first).take(rows).collect();
+        if shown_lines.len() > 1 && is_heading(sections, first + shown_lines.len() - 1) {
+            shown_lines.pop();
+        }
+        shown_lines
     };
     frame.render_widget(
-        Paragraph::new(slice(left_lines)).style(ctx.theme.surface()),
+        Paragraph::new(slice(left_lines, &columns.left)).style(ctx.theme.surface()),
         left,
     );
     frame.render_widget(
-        Paragraph::new(slice(right_lines)).style(ctx.theme.surface()),
+        Paragraph::new(slice(right_lines, &columns.right)).style(ctx.theme.surface()),
         right,
     );
     scrollbar::draw(frame, scrollbar::track_of(text), state.metrics(), ctx);
