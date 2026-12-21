@@ -22,10 +22,11 @@ favorites in their own list and finds a game as you type its name. The rules of 
 
 ### Rule options
 
-Seven rows in Settings, Gameplay change the rules of the next game: Klondike stock passes (Unlimited, 3 or 1) and
+Ten rows in Settings, Gameplay change the rules of the next game: Klondike stock passes (Unlimited, 3 or 1) and
 Klondike empty column (King only or Any card), the Spider deal rule (columns filled first, or even with an empty
-column), FreeCell free cells (1 to 4, for FreeCell and Baker's Game), Golf King and Ace, Golf on a King, and TriPeaks
-King and Ace. A changed rule is shown on the board. Winnable deals, the curated deals and the winnable check need the
+column), FreeCell free cells (1 to 4, for FreeCell and Baker's Game), Golf King and Ace, Golf on a King, TriPeaks
+King and Ace, Canfield stock draw, Canfield column moves and La Belle Lucie merci. A changed rule is shown on the
+board. The winnable search and the winnable check work with every rule option; the curated deals are rated for the
 default rules.
 
 ## Deals: seeds, winnable deals and difficulty
@@ -34,7 +35,7 @@ Every deal has a **seed**. Copy it with `c` to replay or share the deal.
 
 - **Winnable deals only.** A new game can wait for a deal that the built-in solver has proven winnable. The solver
   knows every card, so "winnable" means the deal can be won, not that it is easy. Switch it with `w` in the game menu or
-  in Settings, Gameplay. The game menu marks every game that has no such search, also one whose rules you changed.
+  in Settings, Gameplay. The game menu marks every game that has no such search.
 - **Is it winnable?** During a game, `w` asks the solver two questions at once and shows both answers on the board:
   whether this deal can be won (`This deal:`) and whether it can still be won from where you are (`From here:`). Each
   answer is winnable, not winnable or unknown, with a sign as well as a color.
@@ -53,8 +54,9 @@ Winnable deals, the winnable check and the curated deals work in every game exce
   or more it sits beside the board, with a **New game** button at the top; on narrower terminals it opens in a window.
 - **Possible moves panel** (`v`): the game's actions with their keys, marked when they work now, and the reason when they do
   not (when vertical space allows, or in its window). The stock action is "Turn stock" here, in the guide and in the `Do:` line under the board.
-- **Hints** (`h`): the game marks a move on the board and names it. Hints only use what you can see: they never peek at
-  face-down cards or into the stock.
+- **Hints** (`h`): the game marks a move on the board and names it. By default hints use only what the player can see;
+  the **Hint knowledge** setting can allow full knowledge. **Best move (hidden cards)** (`b`) is the winning move the
+  solver finds: it looks at hidden cards and counts as a hint.
 - **Quick moves**: `a` sends the cards under the cursor to their best target, `e` does the same for the top card of the
   waste from anywhere on the board, and a double-click works like `a`. Quick moves can be switched off in Settings or in
   the quick options (`o`) if you prefer to place every card yourself.
@@ -92,8 +94,9 @@ Settings has five tabs:
   the music genres, where it plays, whether music fades on a win, and the win celebrations. The timbre changes how every effect and every piece
   sounds; the genres choose which pieces play. The button at the end of a row plays a sample of it and stops it again;
   `p` does the same for the chosen row.
-- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the no moves window, winnable
-  deals only, the view and the format of the exported game, the seven [rule options](#rule-options) and clearing the history and statistics.
+- **Gameplay** holds the aids: the guide and moves panels, auto-finish, quick move, the waste key, the no moves window,
+  hint knowledge, stock memory, winnable deals only, the view and the format of the exported game, the ten
+  [rule options](#rule-options) and clearing the history and statistics.
 
 A preview beside the list shows a change before you keep it on Popular, Cards and Screen. The list stays in place
 while you change a value. Sound and Gameplay have no
@@ -101,8 +104,8 @@ preview and center their list.
 
 ## Cards and table
 
-- **Eight face styles**: International, French, German, Italian, Spanish, Swiss, Hungarian and Russian, each with its own
-  suit signs or court labels.
+- **Nine face styles**: International, French, German, Italian, Spanish, Portuguese, Swiss, Hungarian and Russian, each
+  with its own suit signs or court labels.
 - **Two back styles** (Lattice and Ornament) and the **back color** from the theme, Monokai or Dracula.
 - **Face color**: the theme's own, white, ivory, light gray or dark.
 - **Table color**: the theme's color, green felt, blue, red, gray, brown or black. **Table texture**: plain, felt or lined.
@@ -150,7 +153,7 @@ check whether a deal was winnable.
 
 ## Achievements
 
-There are 21 achievements to earn: the first game, win and restart, every variant of a family won, every variant started,
+There are 23 achievements to earn: the first game, win and restart, every variant of a family won, every variant started,
 wins in a row and in total, and a win without hints or undo. When you earn one, a notice with its icon and name appears
 for a few seconds at the bottom of the screen, and the latest one is shown in the top right corner of the main menu and the
 board when there is room. The Achievements screen in the

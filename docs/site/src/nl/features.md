@@ -22,11 +22,12 @@ helpvenster (`i`, "Spelregels") en in meer detail in de
 
 ### Regelopties
 
-Zeven rijen in Instellingen, tabblad Spel, veranderen de regels van het volgende spel: Klondike: doorgangen stapel
+Tien rijen in Instellingen, tabblad Spel, veranderen de regels van het volgende spel: Klondike: doorgangen stapel
 (Onbeperkt, 3 of 1) en Klondike: lege kolom (Alleen Heer of Elke kaart), de deelregel van Spider (Eerst kolommen vullen
 of Ook met lege kolom), de vrije cellen van FreeCell (1 tot 4, voor FreeCell en Baker's Game), Golf: Heer en Aas, Golf:
-op een Heer en TriPeaks: Heer en Aas. Een gewijzigde regel is op het speelveld te zien. Winbare verdelingen, de
-geselecteerde verdelingen en de winbaarheidscontrole vragen de standaardregels.
+op een Heer, TriPeaks: Heer en Aas, Canfield: kaarten trekken, Canfield: kolommen verplaatsen en La Belle Lucie: merci.
+Een gewijzigde regel is op het speelveld te zien. De zoektocht naar winbare verdelingen en de winbaarheidscontrole
+werken met elke regeloptie; de geselecteerde verdelingen zijn beoordeeld voor de standaardregels.
 
 ## Verdelingen: seeds, winbare verdelingen en moeilijkheid
 
@@ -35,7 +36,7 @@ Elke verdeling heeft een **seed**. Kopieer die met `c` om de verdeling opnieuw t
 - **Alleen winbare verdelingen.** Een nieuw spel kan wachten op een verdeling waarvan de ingebouwde oplosser heeft
   bewezen dat hij winbaar is. De oplosser kent elke kaart, dus "winbaar" betekent dat de verdeling te winnen is, niet
   dat hij makkelijk is. Zet dit aan of uit met `w` in het spelmenu of in Instellingen, op het tabblad Spel. Het spelmenu
-  markeert elk spel zonder deze zoekfunctie, ook een spel waarvan je de regels hebt gewijzigd.
+  markeert elk spel zonder deze zoekfunctie.
 - **Is het winbaar?** Tijdens een spel stelt `w` de oplosser twee vragen tegelijk en toont beide antwoorden op het
   speelveld: of deze verdeling te winnen is (`Dit spel:`) en of hij vanaf jouw plek nog te winnen is (`Vanaf hier:`).
   Elk antwoord is winbaar, onwinbaar of onbekend, met een teken én een kleur.
@@ -57,8 +58,9 @@ Schorpioen-familie.
 - **Zettenpaneel** (`v`): de acties van het spel met hun toetsen, gemarkeerd wanneer ze nu werken, en de reden wanneer
   ze dat niet doen (als de hoogte het toelaat, of in het eigen venster). De stapelactie heet hier en in de gids "Stapel
   draaien", en in de regel `Actie:` onder het speelveld "omdraaien".
-- **Hints** (`h`): het spel markeert een zet op het speelveld en noemt die. Hints gebruiken alleen wat je kunt zien: ze
-  kijken nooit in dichte kaarten of in de stapel.
+- **Hints** (`h`): het spel markeert een zet op het speelveld en noemt die. Standaard gebruiken hints alleen wat de
+  speler kan zien; **Hintkennis** kan volledige kennis toestaan. **Beste zet (dicht)** (`b`) is de winnende zet die de
+  oplosser vindt: hij kijkt naar dichte kaarten en telt als een hint.
 - **Snelle zetten**: `a` stuurt de kaarten onder de cursor naar hun beste doel, `e` doet hetzelfde voor de bovenste kaart
   van de aflegstapel vanaf elke plek op het speelveld, en een dubbelklik werkt als `a`. Snelle zetten kun je uitzetten
   in Instellingen of in de snelle opties (`o`) als je elke kaart liever zelf neerlegt.
@@ -100,7 +102,7 @@ Instellingen heeft vijf tabbladen:
   verandert hoe elk effect en elk stuk klinkt; de genres kiezen welke stukken spelen. De knop aan het eind van een rij
   speelt een fragment en een tweede klik stopt het; `p` doet hetzelfde voor de gekozen rij.
 - **Spel** bevat de hulpmiddelen: het gidspaneel en het zettenpaneel, automatisch voltooien, snelle zet, de aflegtoets,
-  het dialog geen zetten, alleen winbare spellen, de weergave en het formaat van het geëxporteerde spel, de zeven
+  het dialog geen zetten, hintkennis, stapelgeheugen, alleen winbare spellen, de weergave en het formaat van het geëxporteerde spel, de tien
   [regelopties](#regelopties) en het wissen van geschiedenis en statistieken.
 
 Een voorbeeld naast de lijst toont een wijziging voordat je die bewaart, op Populair, Kaarten en Scherm. De lijst
@@ -108,7 +110,7 @@ blijft staan terwijl je een waarde wijzigt. Geluid en Spel hebben geen voorbeeld
 
 ## Kaarten en tafel
 
-- **Acht voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Zwitsers, Hongaars en Russisch, elk met
+- **Negen voorkantstijlen**: Internationaal, Frans, Duits, Italiaans, Spaans, Portugees, Zwitsers, Hongaars en Russisch, elk met
   zijn eigen kleurtekens of hofkaartletters.
 - **Twee achterkantstijlen** (Rooster en Ornament) en de **kleur van de achterkant** uit het thema, Monokai of Dracula.
 - **Kleur van de voorkant**: die van het thema, wit, ivoor, lichtgrijs of donker.
@@ -158,8 +160,9 @@ spelen, hem kopiëren, of de oplosser laten controleren of een verdeling winbaar
 
 ## Prestaties
 
-Vijf prestaties om te behalen: Eerste spel, Eerste winst, Eerste herstart, Winst na herstart en Tien keer winnen. Als je
-er een behaalt, verschijnt een paar seconden onderaan het scherm een melding met het pictogram en de naam. Het scherm
+Er zijn 23 prestaties te behalen: het eerste spel, de eerste winst, de eerste herstart, winst na herstart, tien keer
+winnen, een variant van elke familie winnen, elke variant starten, overwinningen op rij en in totaal, en een winst zonder
+hints of ongedaan maken. Als je er een behaalt, verschijnt een paar seconden onderaan het scherm een melding met het pictogram en de naam, en de nieuwste staat in de rechterbovenhoek van het hoofdmenu en het speelveld wanneer er ruimte is. Het scherm
 Prestaties in het hoofdmenu somt ze alle op met de voorwaarde en de datum waarop je ze hebt behaald; een prestatie die je
 nog niet hebt, toont `·` en "Nog niet", zodat het verschil niet van kleur afhangt.
 
