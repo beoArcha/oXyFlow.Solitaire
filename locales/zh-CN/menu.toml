@@ -39,6 +39,7 @@ wasp = "Build four runs from king down to ace in one suit; any card goes on an e
 three_blind_mice = "Build four suit runs from king to ace; ten columns, two reserve cards and no stock."
 golf = "Play column cards onto the waste when they are one rank higher or lower."
 tripeaks = "Clear the three peaks onto the waste by playing cards one rank higher or lower."
+canfield = "Build four foundations up from a base rank; a 13-card reserve feeds empty columns."
 
 
 [seed]
@@ -96,6 +97,7 @@ yukon = "Yukon family"
 scorpion = "Scorpion family"
 golf = "Golf family"
 tri_peaks = "TriPeaks family"
+canfield = "Canfield family"
 
 [search]
 label = "Search"

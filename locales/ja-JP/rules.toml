@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Scorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Goal"
@@ -166,4 +167,20 @@ moves_3 = "Every card you play becomes the new top of the waste, so a run can go
 moves_4 = "When no peak card fits, turn the next stock card onto the waste. With the stock empty and no card that fits, you are stuck."
 tips_1 = "Look for long chains that uncover face-down cards in the peaks."
 tips_2 = "Use king-ace wrap-arounds to bridge high and low runs before turning the stock."
+tips_3 = "Stuck? Press {hint} for a hint, or {undo} to take a move back."
+
+[canfield]
+goal = "Move all 52 cards to the four foundations. Each foundation builds up by suit from the deal's base rank, wrapping from king to ace."
+layout_1 = "Thirteen cards form the reserve, face up; only its top card can be played. The next card starts the first foundation and sets the base rank for all four."
+layout_2 = "Four face-up cards start the four columns. The other 34 cards form the stock, which turns onto the waste."
+layout_3 = "Empty foundations show the base rank of the deal, and the reserve shows how many cards it still holds."
+moves_1 = "Build columns downward in alternating colors, wrapping round the corner: a king may go on an ace."
+moves_2 = "Only a whole column moves as one unit onto another column."
+moves_2_partial = "Any ordered run from the top of a column may move onto another column."
+moves_3 = "Foundations build up by suit from the base rank, wrapping from king to ace, until each holds 13 cards. Cards do not leave foundations."
+moves_4 = "An empty column is filled at once with the top card of the reserve. Once the reserve is empty, the top waste card or a column may fill it."
+moves_5 = "The stock turns three cards to the waste, and only the top waste card can be played. When the stock runs out, the waste turns back without limit."
+moves_5_draw_one = "The stock turns one card at a time to the waste. When the stock runs out, the waste turns back without limit."
+tips_1 = "Empty the reserve first: every column you clear pulls a reserve card into play."
+tips_2 = "Watch the base rank closely; cards just below it are the last to go onto foundations."
 tips_3 = "Stuck? Press {hint} for a hint, or {undo} to take a move back."

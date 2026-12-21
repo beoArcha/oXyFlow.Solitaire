@@ -6,7 +6,7 @@ use oxysol_core::{GameFamily, Variant};
 use crate::layout::{BoardLayout, ColumnsLayout, PeaksLayout, PyramidLayout};
 use crate::widgets::overlay::how_to_play::pages::Page;
 use crate::widgets::overlay::how_to_play::pages::data::{
-    FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
+    CANFIELD, FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
 };
 
 /// The part of a localization key that every variant name shares.
@@ -89,7 +89,13 @@ const TRIPEAKS_UI: FamilyUi = FamilyUi {
     page: &TRIPEAKS,
 };
 
-/// The interface entry of `family`: one exhaustive table of the eight families.
+const CANFIELD_UI: FamilyUi = FamilyUi {
+    popular: false,
+    board: &ColumnsLayout,
+    page: &CANFIELD,
+};
+
+/// The interface entry of `family`: one exhaustive table of the families.
 pub fn family_ui(family: GameFamily) -> &'static FamilyUi {
     match family {
         GameFamily::Klondike => &KLONDIKE_UI,
@@ -100,6 +106,7 @@ pub fn family_ui(family: GameFamily) -> &'static FamilyUi {
         GameFamily::Scorpion => &SCORPION_UI,
         GameFamily::Golf => &GOLF_UI,
         GameFamily::TriPeaks => &TRIPEAKS_UI,
+        GameFamily::Canfield => &CANFIELD_UI,
     }
 }
 
@@ -191,6 +198,7 @@ mod tests {
             (GameFamily::Scorpion, false),
             (GameFamily::Golf, false),
             (GameFamily::TriPeaks, false),
+            (GameFamily::Canfield, false),
         ];
         for (family, popular) in table {
             assert_eq!(family_ui(family).popular, popular, "{family:?}");
@@ -262,6 +270,7 @@ mod tests {
             (GameFamily::Scorpion, Placing::Columns),
             (GameFamily::Golf, Placing::Columns),
             (GameFamily::TriPeaks, Placing::Peaks),
+            (GameFamily::Canfield, Placing::Columns),
         ];
         for (family, expected) in table {
             assert_eq!(placing(family_ui(family).board), expected, "{family:?}");
@@ -289,6 +298,7 @@ mod tests {
                 GameFamily::TriPeaks,
                 "Clear all 28 cards from the three peaks",
             ),
+            (GameFamily::Canfield, "Thirteen cards form the reserve"),
         ];
         for (family, sentence) in table {
             let page = family_ui(family).page;

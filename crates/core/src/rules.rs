@@ -1,6 +1,6 @@
 //! Shared pure predicates over cards. Games compose them; none holds state.
 
-use crate::card::{Card, Suit};
+use crate::card::{Card, Rank, Suit};
 
 pub(crate) use crate::card::RANKS;
 
@@ -134,6 +134,18 @@ impl RankWrap {
 /// Rank index of a king in the `0..13` rank space.
 const KING_RANK: u8 = RANKS - 1;
 
+/// Next rank upward in `0..13`, wrapping from king back to ace.
+#[inline]
+pub(crate) const fn next_rank_up_wrap(rank: u8) -> u8 {
+    if rank >= KING_RANK { 0 } else { rank + 1 }
+}
+
+/// Next rank downward in `0..13`, wrapping from ace down to king.
+#[inline]
+pub(crate) const fn next_rank_down_wrap(rank: u8) -> u8 {
+    if rank == 0 { KING_RANK } else { rank - 1 }
+}
+
 /// Whether `played` (rank index `0..13`) may be played onto `onto` under `wrap`.
 #[inline]
 pub(crate) fn rank_plays_onto(played: u8, onto: u8, wrap: RankWrap) -> bool {
@@ -162,6 +174,12 @@ pub fn fits_alternating(upper: Card, lower: Card) -> bool {
     BuildRule::DownAlternating.fits(upper, lower)
 }
 
+/// `lower` is one rank below `upper` (wrapping king below ace) and of the opposite color.
+pub fn fits_alternating_wrap(upper: Card, lower: Card) -> bool {
+    next_rank_down_wrap(upper.rank.index()) == lower.rank.index()
+        && upper.suit.color() != lower.suit.color()
+}
+
 /// `lower` is one rank below `upper` and of the same suit.
 pub fn fits_same_suit(upper: Card, lower: Card) -> bool {
     BuildRule::DownSameSuit.fits(upper, lower)
@@ -175,6 +193,12 @@ pub fn fits_any_suit(upper: Card, lower: Card) -> bool {
 /// Every neighbouring pair descends by one rank and alternates color. Empty and single runs pass.
 pub fn descending_alternating(cards: &[Card]) -> bool {
     every_pair(cards, fits_alternating)
+}
+
+/// Every neighbouring pair descends by one rank (wrapping king below ace) and alternates color.
+/// Empty and single runs pass.
+pub fn descending_alternating_wrap(cards: &[Card]) -> bool {
+    every_pair(cards, fits_alternating_wrap)
 }
 
 /// Every neighbouring pair descends by one rank within one suit. Empty and single runs pass.
@@ -193,6 +217,21 @@ pub fn builds_foundation_up(pile: &[Card], card: Card) -> bool {
     match pile.last() {
         None => card.rank.index() == 0,
         Some(top) => top.suit == card.suit && top.rank.higher() == Some(card.rank),
+    }
+}
+
+/// `card` may go on a foundation whose cards (bottom to top) are `pile` and whose starting rank
+/// is `base`: `base` on an empty foundation, otherwise the next rank up in the same suit
+/// (wrapping from king to ace) until the foundation holds all thirteen ranks.
+pub fn builds_foundation_up_from(pile: &[Card], base: Rank, card: Card) -> bool {
+    match pile.last() {
+        None => card.rank == base,
+        Some(top) => {
+            pile.len() < usize::from(RANKS)
+                && card.rank != base
+                && top.suit == card.suit
+                && next_rank_up_wrap(top.rank.index()) == card.rank.index()
+        }
     }
 }
 
@@ -395,6 +434,79 @@ mod tests {
             12,
             RankWrap::Wrap,
             false
+        ));
+    }
+
+    #[test]
+    fn alternating_wrap_allows_king_on_ace() {
+        let run = [
+            c(Suit::Hearts, Rank::Two),
+            c(Suit::Clubs, Rank::Ace),
+            c(Suit::Diamonds, Rank::King),
+            c(Suit::Spades, Rank::Queen),
+        ];
+        assert!(descending_alternating_wrap(&run));
+        assert!(!descending_alternating_wrap(&[
+            c(Suit::Clubs, Rank::Ace),
+            c(Suit::Spades, Rank::King),
+        ]));
+        assert!(!descending_alternating_wrap(&[
+            c(Suit::Hearts, Rank::King),
+            c(Suit::Clubs, Rank::Ace),
+        ]));
+        assert!(descending_alternating_wrap(&[]));
+        assert!(descending_alternating_wrap(&[c(Suit::Hearts, Rank::Ace)]));
+    }
+
+    #[test]
+    fn foundation_up_from_base_wraps_king_to_ace_and_stops_at_thirteen() {
+        let base = Rank::Seven;
+        assert!(builds_foundation_up_from(
+            &[],
+            base,
+            c(Suit::Hearts, Rank::Seven)
+        ));
+        assert!(!builds_foundation_up_from(
+            &[],
+            base,
+            c(Suit::Hearts, Rank::Ace)
+        ));
+        let mut pile = vec![c(Suit::Hearts, Rank::Seven)];
+        for rank in [
+            Rank::Eight,
+            Rank::Nine,
+            Rank::Ten,
+            Rank::Jack,
+            Rank::Queen,
+            Rank::King,
+            Rank::Ace,
+            Rank::Two,
+            Rank::Three,
+            Rank::Four,
+            Rank::Five,
+            Rank::Six,
+        ] {
+            assert!(
+                builds_foundation_up_from(&pile, base, c(Suit::Hearts, rank)),
+                "expected {rank:?} to fit"
+            );
+            assert!(!builds_foundation_up_from(
+                &pile,
+                base,
+                c(Suit::Diamonds, rank)
+            ));
+            pile.push(c(Suit::Hearts, rank));
+        }
+        assert_eq!(pile.len(), usize::from(RANKS));
+        assert!(!builds_foundation_up_from(
+            &pile,
+            base,
+            c(Suit::Hearts, Rank::Seven)
+        ));
+        assert!(!builds_foundation_up_from(
+            &[c(Suit::Hearts, Rank::Six)],
+            base,
+            c(Suit::Hearts, Rank::Seven)
         ));
     }
 }

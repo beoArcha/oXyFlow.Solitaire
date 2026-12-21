@@ -50,6 +50,8 @@ fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
         Field::GameOption(OptionId::GolfWrap),
         Field::GameOption(OptionId::GolfKingStops),
         Field::GameOption(OptionId::TriPeaksNoWrap),
+        Field::GameOption(OptionId::CanfieldDrawOne),
+        Field::GameOption(OptionId::CanfieldPartialMove),
         Field::ClearHistory,
     ];
     assert!(gameplay.ends_with(&game_options));

@@ -39,6 +39,7 @@ wasp = "Bygg fyra sekvenser från kung ner till ess i en färg; vilket kort som 
 three_blind_mice = "Bygg fyra sekvenser i varsin färg från kung till ess; tio kolumner, två reservkort och ingen talong."
 golf = "Spela kolumnkort till kasthögen när de är en valör högre eller lägre."
 tripeaks = "Rensa de tre topparna till kasthögen genom att spela kort en valör högre eller lägre."
+canfield = "Bygg fyra bashögar uppåt från en basvalör; en reserv på 13 kort fyller tomma kolumner."
 
 
 [seed]
@@ -96,6 +97,7 @@ yukon = "Yukon-familjen"
 scorpion = "Skorpion-familjen"
 golf = "Golf-familjen"
 tri_peaks = "TriPeaks-familjen"
+canfield = "Canfield-familjen"
 
 [search]
 label = "Sök"

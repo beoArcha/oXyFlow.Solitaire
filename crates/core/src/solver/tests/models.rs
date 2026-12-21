@@ -50,6 +50,6 @@ pub(in crate::solver) fn with_model_with<V: ModelVisitor>(
             visitor.visit(|game| golf::Position::from_piles_with(&game.piles(), options))
         }
         Variant::TriPeaks => visitor.visit(|game| tripeaks::Position::from_piles(&game.piles())),
-        Variant::Scorpion(_) => panic!("{variant:?} has no model"),
+        Variant::Scorpion(_) | Variant::Canfield => panic!("{variant:?} has no model"),
     }
 }

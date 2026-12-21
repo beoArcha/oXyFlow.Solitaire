@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Escorpión"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Objetivo"
@@ -166,4 +167,20 @@ moves_3 = "Cada carta jugada pasa a ser la nueva superior del descarte, así que
 moves_4 = "Cuando ninguna carta de los picos encaje, pon la siguiente carta del mazo en el descarte. Con el mazo vacío y sin ninguna carta que encaje, no hay salida."
 tips_1 = "Busca rachas largas que descubran cartas boca abajo en los picos."
 tips_2 = "Usa los enlaces entre rey y as para unir series altas y bajas antes de voltear el mazo."
+tips_3 = "¿Atascado? Pulsa {hint} para una pista o {undo} para deshacer un movimiento."
+
+[canfield]
+goal = "Lleva las 52 cartas a las cuatro bases. Cada base sube por palo desde el rango base de la partida, pasando del rey al as."
+layout_1 = "Trece cartas boca arriba forman la reserva; solo se juega la superior. La carta siguiente inicia la primera base y fija el rango base de las cuatro."
+layout_2 = "Cuatro cartas boca arriba inician las cuatro columnas. Las otras 34 forman el mazo hacia el descarte."
+layout_3 = "Las bases vacías muestran el rango base de la partida y la reserva indica cuántas cartas le quedan."
+moves_1 = "Construye columnas en orden descendente y colores alternos dando la vuelta: un rey puede ir sobre un as."
+moves_2 = "Solo una columna entera se mueve en bloque sobre otra columna."
+moves_2_partial = "Cualquier serie ordenada en lo alto de una columna puede moverse a otra columna."
+moves_3 = "Las bases suben por palo desde el rango base, del rey al as, hasta reunir 13 cartas cada una. Las cartas no salen de las bases."
+moves_4 = "Una columna vacía se llena al instante con la carta superior de la reserva. Con la reserva vacía, puede ocuparla el descarte o una columna."
+moves_5 = "El mazo voltea tres cartas al descarte y solo se juega la superior. Al agotarse, vuelve sin límite."
+moves_5_draw_one = "El mazo voltea una carta cada vez al descarte. Al agotarse, vuelve sin límite."
+tips_1 = "Vacía primero la reserva: cada columna despejada pone en juego una carta de la reserva."
+tips_2 = "Vigila el rango base; las cartas justo por debajo serán las últimas en subir a las bases."
 tips_3 = "¿Atascado? Pulsa {hint} para una pista o {undo} para deshacer un movimiento."

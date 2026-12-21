@@ -1,6 +1,6 @@
 //! Drawing of one pile from its snapshot and geometry, with the highlights the controller asks for.
 
-use oxysol_core::{PileRef, PileSnapshot};
+use oxysol_core::{PileRef, PileSnapshot, Rank};
 use ratatui::buffer::Buffer;
 
 use super::card::{self, Face, Hint, Mark, Placeholder};
@@ -21,6 +21,8 @@ pub enum Completion {
     /// Built up from an ace (Klondike, FreeCell, Yukon).
     #[default]
     Ace,
+    /// Built up from a deal-specific base rank (Canfield).
+    Rank(Rank),
     /// Built down from a king (Spider).
     King,
     /// The pairs that add up to 13 (Pyramid).
@@ -32,6 +34,8 @@ pub enum Completion {
 pub struct Marks {
     /// What the foundations of the game collect, from the session.
     pub completion: Completion,
+    /// Whether a reserve stack (`PileRef::Cell`) shows a count badge on its top card.
+    pub reserve_count: bool,
     /// The card under the cursor.
     pub focus: Option<CardPos>,
     /// The first card of the picked run; it and every card above it count as selected.
@@ -76,6 +80,7 @@ fn placeholder(pile: PileRef, recycle: bool, completion: Completion) -> Placehol
     match pile {
         PileRef::Foundation(_) => match completion {
             Completion::Ace => Placeholder::Ace,
+            Completion::Rank(rank) => Placeholder::Rank(rank),
             Completion::King => Placeholder::King,
             Completion::Thirteen => Placeholder::Thirteen,
         },
@@ -131,7 +136,9 @@ pub fn draw(
     if let Some(first) = geometry.cards.first().filter(|_| geometry.collapsed > 0) {
         card::draw_collapsed(buf, *first, geometry.collapsed, ctx);
     }
-    let badge = (pile == PileRef::Stock).then_some(len);
+    let badge = (pile == PileRef::Stock
+        || (matches!(pile, PileRef::Cell(_)) && marks.reserve_count))
+        .then_some(len);
     for (index, table_card) in snapshot.cards.iter().enumerate().skip(geometry.collapsed) {
         let rect = geometry.cards[index];
         if geometry.cards.get(index + 1) == Some(&rect) {

@@ -77,6 +77,10 @@ condition = "Win every Golf variant"
 name = "TriPeaks family won"
 condition = "Win every TriPeaks variant"
 
+[item.canfield_family_won]
+name = "Canfield family won"
+condition = "Win every Canfield variant"
+
 [item.every_variant_started]
 name = "Every variant started"
 condition = "Start every variant at least once"

@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Akrep"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Amaç"
@@ -166,4 +167,20 @@ moves_3 = "Oynadığınız her kart ıskartanın yeni üstü olur, böylece bir 
 moves_4 = "Hiçbir tepe kartı uymadığında sıradaki deste kartını ıskartaya çevirin. Deste boşken ve uyan kart yokken tıkandınız demektir."
 tips_1 = "Tepelerdeki kapalı kartları açan uzun zincirler arayın."
 tips_2 = "Desteyi çevirmeden önce yüksek ve alçak dizileri birleştirmek için papaz-as bağlantısını kullanın."
+tips_3 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {undo} tuşuna basın."
+
+[canfield]
+goal = "Tüm 52 kartı dört temel desteye taşıyın. Her temel deste, elin temel sırasından aynı türde yukarı doğru, papazdan asa dönerek dizilir."
+layout_1 = "On üç açık kart yedeği oluşturur; yalnızca en üstteki oynanır. Sonraki kart ilk temel desteyi başlatır ve dördü için temel sırayı belirler."
+layout_2 = "Dört açık kart dört sütunu başlatır. Kalan 34 kart, ıskartaya çevrilen desteyi oluşturur."
+layout_3 = "Boş temel desteler elin temel sırasını, yedek ise kalan kart sayısını gösterir."
+moves_1 = "Sütunları dönüşümlü renklerde aşağı doğru ve köşeden dönerek dizin: papaz asın üstüne gelebilir."
+moves_2 = "Yalnızca bir sütunun tamamı tek parça halinde başka bir sütuna taşınabilir."
+moves_2_partial = "Bir sütunun üstündeki herhangi bir sıralı dizi başka bir sütuna taşınabilir."
+moves_3 = "Temel desteler temel sıradan aynı türde yukarı doğru, papazdan asa dönerek 13 karta ulaşır. Temel destelerden kart geri alınmaz."
+moves_4 = "Boşalan sütun hemen yedeğin üst kartıyla dolar. Yedek bitince ıskartanın üst kartı veya bir sütun oraya taşınabilir."
+moves_5 = "Deste ıskartaya üç kart çevirir, yalnızca en üstteki oynanır. Deste bitince ıskarta sınırsız kez geri çevrilir."
+moves_5_draw_one = "Deste ıskartaya tek tek kart çevirir. Deste bitince ıskarta sınırsız kez geri çevrilir."
+tips_1 = "Önce yedeği boşaltın: temizlediğiniz her sütun yedekten bir kartı oyuna sokar."
+tips_2 = "Temel sırayı izleyin; hemen altındaki kartlar temel destelere en son gider."
 tips_3 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {undo} tuşuna basın."

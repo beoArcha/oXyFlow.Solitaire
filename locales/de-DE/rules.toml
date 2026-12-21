@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Skorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Spielziel"
@@ -166,4 +167,20 @@ moves_3 = "Jede gespielte Karte wird zur neuen obersten Karte des Ablagestapels,
 moves_4 = "Passt keine Gipfelkarte, decke die nächste Karte des Talons auf. Ist der Talon leer und nichts passt, steckst du fest."
 tips_1 = "Suche lange Folgen, die verdeckte Karten in den Gipfeln freilegen."
 tips_2 = "Nutze den Übergang zwischen König und Ass, um hohe und niedrige Reihen zu verbinden, bevor du vom Talon ziehst."
+tips_3 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."
+
+[canfield]
+goal = "Bringe alle 52 Karten auf die vier Ablagen. Jede Ablage wächst in Farbe ab dem Startrang der Partie, vom König weiter zum Ass."
+layout_1 = "Dreizehn Karten bilden offen die Reserve; nur die oberste Karte ist spielbar. Die nächste Karte startet die erste Ablage und bestimmt den Startrang für alle vier."
+layout_2 = "Vier offene Karten beginnen die vier Spalten. Die übrigen 34 Karten bilden den Talon für den Ablagestapel."
+layout_3 = "Leere Ablagen zeigen den Startrang der Partie, und die Reserve zeigt, wie viele Karten noch darin liegen."
+moves_1 = "Baue Spalten absteigend im Farbwechsel, rund um die Ecke: ein König darf auf ein Ass."
+moves_2 = "Nur eine ganze Spalte darf als Einheit auf eine andere Spalte bewegt werden."
+moves_2_partial = "Jede geordnete Reihe vom oberen Ende einer Spalte darf auf eine andere Spalte bewegt werden."
+moves_3 = "Ablagen wachsen in Farbe ab dem Startrang, vom König weiter zum Ass, bis jede 13 Karten hält. Karten verlassen Ablagen nicht."
+moves_4 = "Eine leere Spalte wird sofort mit der obersten Karte der Reserve gefüllt. Ist die Reserve leer, dürfen die oberste Ablagekarte oder eine Spalte hinein."
+moves_5 = "Der Talon legt drei Karten offen ab, nur die oberste ist spielbar. Ist der Talon leer, wird der Stapel beliebig oft umgedreht."
+moves_5_draw_one = "Der Talon legt jeweils eine Karte offen ab. Ist der Talon leer, wird der Stapel beliebig oft umgedreht."
+tips_1 = "Leere zuerst die Reserve: jede geräumte Spalte bringt eine Reservekarte ins Spiel."
+tips_2 = "Behalte den Startrang im Blick; Karten direkt darunter gehen zuletzt auf die Ablagen."
 tips_3 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."

@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Skorpionen"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Målet"
@@ -166,4 +167,20 @@ moves_3 = "Varje kort du spelar blir kasthögens nya översta kort, så en sekve
 moves_4 = "När inget toppkort passar, vänd nästa talongkort till kasthögen. Med tom talong och inget kort som passar har du fastnat."
 tips_1 = "Leta efter långa kedjor som blottar nedåtvända kort i topparna."
 tips_2 = "Utnyttja att kung och ess rullar runt för att överbrygga höga och låga sekvenser innan du vänder talongen."
+tips_3 = "Fastnat? Tryck {hint} för ett tips, eller {undo} för att ta tillbaka ett drag."
+
+[canfield]
+goal = "Flytta alla 52 kort till de fyra bashögarna. Varje hög byggs uppåt i färg från givens basvalör, runt från kung till ess."
+layout_1 = "Tretton öppna kort bildar reserven; bara översta kortet kan spelas. Nästa kort startar första bashögen och sätter basvalören för alla fyra."
+layout_2 = "Fyra öppna kort startar de fyra kolumnerna. Övriga 34 kort bildar talongen som vänds till kasthögen."
+layout_3 = "Tomma bashögar visar givens basvalör, och reserven visar hur många kort den har kvar."
+moves_1 = "Bygg kolumner nedåt i växelvis färg, runt hörnet: en kung får läggas på ett ess."
+moves_2 = "Bara en hel kolumn flyttas som en enhet till en annan kolumn."
+moves_2_partial = "Valfri ordnad sekvens överst i en kolumn får flyttas till en annan kolumn."
+moves_3 = "Bashögar byggs uppåt i färg från basvalören, från kung till ess, tills varje har 13 kort. Kort lämnar inte bashögar."
+moves_4 = "En tom kolumn fylls genast med översta kortet i reserven. När reserven är tom kan översta kastkortet eller en kolumn fylla den."
+moves_5 = "Talongen vänder tre kort till kasthögen och bara det översta kan spelas. När den tar slut vänds kasthögen tillbaka utan gräns."
+moves_5_draw_one = "Talongen vänder ett kort i taget till kasthögen. När den tar slut vänds kasthögen tillbaka utan gräns."
+tips_1 = "Töm reserven först: varje kolumn du rensar drar in ett reservkort i spel."
+tips_2 = "Håll koll på basvalören; korten strax under den hamnar sist på bashögarna."
 tips_3 = "Fastnat? Tryck {hint} för ett tips, eller {undo} för att ta tillbaka ett drag."

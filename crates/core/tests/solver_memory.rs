@@ -279,7 +279,8 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
         }),
         Variant::Scorpion(
             ScorpionRules::Classic | ScorpionRules::Wasp | ScorpionRules::ThreeBlindMice,
-        ) => None,
+        )
+        | Variant::Canfield => None,
         Variant::Golf => Some(MemorySpec {
             node_bytes: 0,
             key_bytes: 4,

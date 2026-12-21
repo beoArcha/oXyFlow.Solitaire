@@ -173,12 +173,15 @@ fn other_games_stay_unchanged_under_non_default_options() {
         golf_king_stops: true,
         tripeaks_no_wrap: false,
         freecell_cells: FreeCellCells::Four,
+        canfield_draw_one: false,
+        canfield_partial_move: false,
     };
     for rules in [
         GameFamily::FreeCell,
         GameFamily::Pyramid,
         GameFamily::Yukon,
         GameFamily::TriPeaks,
+        GameFamily::Canfield,
     ] {
         assert_eq!(
             content::rows_with_options(rules, non_default),
@@ -200,10 +203,13 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             golf_king_stops: false,
             tripeaks_no_wrap: true,
             freecell_cells: FreeCellCells::Two,
+            canfield_draw_one: true,
+            canfield_partial_move: false,
         },
         GameOptions {
             klondike_passes: StockPasses::One,
             golf_king_stops: true,
+            canfield_partial_move: true,
             ..GameOptions::DEFAULT
         },
         GameOptions {
@@ -214,6 +220,8 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             golf_king_stops: true,
             tripeaks_no_wrap: false,
             freecell_cells: FreeCellCells::One,
+            canfield_draw_one: true,
+            canfield_partial_move: true,
         },
     ];
     for locale in Locale::offered() {
@@ -224,6 +232,7 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
                 GameFamily::Spider,
                 GameFamily::FreeCell,
                 GameFamily::Golf,
+                GameFamily::Canfield,
             ] {
                 let rows = content::rows_with_options(rules, options);
                 assert_eq!(rows.iter().filter(|r| r.kind == Kind::Heading).count(), 5);

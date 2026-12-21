@@ -239,6 +239,34 @@ const TRIPEAKS: &[MoveKind] = &[
     },
 ];
 
+const CANFIELD: &[MoveKind] = &[
+    MoveKind::Stock,
+    MoveKind::Transfer {
+        from: PileKind::Cell,
+        to: PileKind::Foundation,
+    },
+    MoveKind::Transfer {
+        from: PileKind::Cell,
+        to: PileKind::Tableau,
+    },
+    MoveKind::Transfer {
+        from: PileKind::Waste,
+        to: PileKind::Foundation,
+    },
+    MoveKind::Transfer {
+        from: PileKind::Waste,
+        to: PileKind::Tableau,
+    },
+    MoveKind::Transfer {
+        from: PileKind::Tableau,
+        to: PileKind::Foundation,
+    },
+    MoveKind::Transfer {
+        from: PileKind::Tableau,
+        to: PileKind::Tableau,
+    },
+];
+
 pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -258,5 +286,6 @@ pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
         Variant::Scorpion(ScorpionRules::ThreeBlindMice) => SCORPION_THREE_BLIND_MICE,
         Variant::Golf => GOLF,
         Variant::TriPeaks => TRIPEAKS,
+        Variant::Canfield => CANFIELD,
     }
 }

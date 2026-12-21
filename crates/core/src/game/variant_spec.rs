@@ -33,6 +33,8 @@ pub enum FoundationOrder {
     None,
     /// Foundations build upward from ace to king.
     AceUp,
+    /// Foundations build upward from a deal-specific base rank, wrapping from king to ace.
+    BaseUp,
     /// Foundations collect complete king-to-ace runs.
     KingDown,
     /// A single discard foundation collects pairs summing to thirteen and lone kings.

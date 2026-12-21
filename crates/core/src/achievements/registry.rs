@@ -23,6 +23,7 @@ pub mod ids {
     pub const SCORPION_FAMILY_WON: &str = "scorpion_family_won";
     pub const GOLF_FAMILY_WON: &str = "golf_family_won";
     pub const TRI_PEAKS_FAMILY_WON: &str = "tri_peaks_family_won";
+    pub const CANFIELD_FAMILY_WON: &str = "canfield_family_won";
     pub const EVERY_VARIANT_STARTED: &str = "every_variant_started";
     pub const WIN_STREAK_3: &str = "win_streak_3";
     pub const WIN_STREAK_5: &str = "win_streak_5";
@@ -64,6 +65,7 @@ const fn family_achievement(family: GameFamily) -> (&'static str, AchievementIco
         GameFamily::Scorpion => (ids::SCORPION_FAMILY_WON, icon("◙", "C1")),
         GameFamily::Golf => (ids::GOLF_FAMILY_WON, icon("○", "G1")),
         GameFamily::TriPeaks => (ids::TRI_PEAKS_FAMILY_WON, icon("◦", "T1")),
+        GameFamily::Canfield => (ids::CANFIELD_FAMILY_WON, icon("▪", "CF")),
     }
 }
 

@@ -25,9 +25,9 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
 }
 
 #[test]
-fn all_lists_twenty_one_distinct_variants() {
+fn all_lists_twenty_two_distinct_variants() {
     let unique: HashSet<_> = Variant::ALL.iter().collect();
-    assert_eq!(unique.len(), 21);
+    assert_eq!(unique.len(), 22);
 }
 
 #[test]
@@ -96,6 +96,7 @@ fn variant_json_is_stable() {
         ),
         (Variant::Golf, r#""golf""#),
         (Variant::TriPeaks, r#""tri_peaks""#),
+        (Variant::Canfield, r#""canfield""#),
     ];
     assert_eq!(cases.len(), Variant::ALL.len());
     for (variant, json) in cases {
@@ -209,6 +210,14 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
             ..GameOptions::DEFAULT
         }
     );
+    assert_eq!(
+        all.for_variant(Variant::Canfield),
+        GameOptions {
+            canfield_draw_one: true,
+            canfield_partial_move: true,
+            ..GameOptions::DEFAULT
+        }
+    );
     for other in [
         Variant::FreeCell(FreeCellRules::EightOff),
         Variant::FreeCell(FreeCellRules::SeahavenTowers),
@@ -225,6 +234,7 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
     assert!(!all.is_default_for(Variant::FreeCell(FreeCellRules::BakersGame)));
     assert!(!all.is_default_for(Variant::Golf));
     assert!(!all.is_default_for(Variant::TriPeaks));
+    assert!(!all.is_default_for(Variant::Canfield));
 }
 
 #[test]
@@ -303,8 +313,10 @@ fn game_options_json_with_every_option_changed_is_stable() {
         golf_king_stops: true,
         tripeaks_no_wrap: true,
         freecell_cells: FreeCellCells::Two,
+        canfield_draw_one: true,
+        canfield_partial_move: true,
     };
-    let pinned = r#"{"klondike_passes":"three","klondike_any_empty":true,"spider_deal_empty":true,"golf_wrap":true,"golf_king_stops":true,"tripeaks_no_wrap":true,"freecell_cells":"two"}"#;
+    let pinned = r#"{"klondike_passes":"three","klondike_any_empty":true,"spider_deal_empty":true,"golf_wrap":true,"golf_king_stops":true,"tripeaks_no_wrap":true,"freecell_cells":"two","canfield_draw_one":true,"canfield_partial_move":true}"#;
     assert_eq!(
         serde_json::to_string(&all_changed).expect("options serialize"),
         pinned
@@ -393,6 +405,8 @@ fn options_of_every_variant_project_serde_and_stay_in_bounds() {
         golf_king_stops: true,
         tripeaks_no_wrap: true,
         freecell_cells: FreeCellCells::Two,
+        canfield_draw_one: true,
+        canfield_partial_move: true,
     };
     for variant in Variant::ALL {
         let rules = variant.rules();
@@ -453,13 +467,14 @@ fn facts_draw_count_and_pyramid_kind_are_pinned() {
             | GameFamily::FreeCell
             | GameFamily::Yukon
             | GameFamily::Scorpion
-            | GameFamily::Golf => PyramidKind::None,
+            | GameFamily::Golf
+            | GameFamily::Canfield => PyramidKind::None,
         }
     }
 
     fn expected_draw_count(variant: Variant) -> u8 {
         match variant {
-            Variant::Klondike(DrawCount::Three) => 3,
+            Variant::Klondike(DrawCount::Three) | Variant::Canfield => 3,
             Variant::Klondike(DrawCount::One)
             | Variant::Pyramid(PyramidRules::Relaxed | PyramidRules::Classic)
             | Variant::Yukon(YukonRules::Australian)

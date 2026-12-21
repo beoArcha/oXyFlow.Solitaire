@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Scorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Scop"
@@ -166,4 +167,20 @@ moves_3 = "Fiecare carte jucată devine noul vârf al grămezii, așa că o secv
 moves_4 = "Când nicio carte din vârfuri nu se potrivește, întoarce următoarea carte din pachet pe grămadă. Cu pachetul gol și nicio carte potrivită, ești blocat."
 tips_1 = "Caută lanțuri lungi care descoperă cărți întoarse în vârfuri."
 tips_2 = "Folosește legătura rege-as ca să unești secvențe mari și mici înainte să întorci pachetul."
+tips_3 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o mutare."
+
+[canfield]
+goal = "Mută toate cele 52 de cărți pe cele patru baze. Fiecare crește după simbol de la rangul de bază, trecând de la rege la as."
+layout_1 = "Treisprezece cărți cu fața în sus formează rezerva; doar cartea de sus poate fi jucată. Următoarea începe prima bază și stabilește rangul de bază pentru toate patru."
+layout_2 = "Patru cărți cu fața în sus încep cele patru coloane. Celelalte 34 formează pachetul care se întoarce pe grămadă."
+layout_3 = "Bazele goale arată rangul de bază, iar rezerva arată câte cărți mai are."
+moves_1 = "Construiește coloane descrescător în culori alternante, trecând peste capăt: un rege poate merge pe un as."
+moves_2 = "Doar o coloană întreagă se mută ca un tot pe altă coloană."
+moves_2_partial = "Orice secvență ordonată din vârful unei coloane se poate muta pe altă coloană."
+moves_3 = "Bazele cresc după simbol de la rangul de bază, de la rege la as, până la 13 cărți fiecare. Cărțile nu ies din baze."
+moves_4 = "O coloană goală se umple imediat cu cartea de sus din rezervă. Când rezerva e goală, o poate umple cartea de sus de pe grămadă sau o coloană."
+moves_5 = "Pachetul întoarce trei cărți pe grămadă și doar cea de sus poate fi jucată. Când se termină, grămada se întoarce fără limită."
+moves_5_draw_one = "Pachetul întoarce câte o carte pe grămadă. Când se termină, grămada se întoarce fără limită."
+tips_1 = "Golește rezerva prima: fiecare coloană eliberată aduce în joc o carte din rezervă."
+tips_2 = "Urmărește rangul de bază; cărțile aflate imediat sub el merg ultimele pe baze."
 tips_3 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o mutare."

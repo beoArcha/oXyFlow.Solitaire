@@ -143,6 +143,12 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
             goal_key: "rules.tripeaks.goal",
             slow_to_prove: false,
         },
+        Variant::Canfield => VariantUi {
+            difficulty_key: "menu.difficulty.hard",
+            hint_key: "menu.game_hint.canfield",
+            goal_key: "rules.canfield.goal",
+            slow_to_prove: false,
+        },
     }
 }
 

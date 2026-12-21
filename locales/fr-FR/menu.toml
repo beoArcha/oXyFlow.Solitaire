@@ -39,6 +39,7 @@ wasp = "Forme quatre suites du roi à l'as dans une couleur ; toute carte va sur
 three_blind_mice = "Forme quatre suites du roi à l'as ; dix colonnes, deux cartes de réserve, pas de pioche."
 golf = "Joue les cartes des colonnes sur la défausse quand elles sont d'un rang plus haut ou plus bas."
 tripeaks = "Vide les trois pics sur la défausse en jouant des cartes d'un rang plus haut ou plus bas."
+canfield = "Construis quatre fondations à partir d'un rang de base ; une réserve de 13 cartes remplit les colonnes vides."
 
 [seed]
 title_game = "Nouvelle partie avec graine : {game}"
@@ -95,6 +96,7 @@ yukon = "Famille Yukon"
 scorpion = "Famille Scorpion"
 golf = "Famille Golf"
 tri_peaks = "Famille TriPeaks"
+canfield = "Famille Canfield"
 
 [search]
 label = "Chercher"

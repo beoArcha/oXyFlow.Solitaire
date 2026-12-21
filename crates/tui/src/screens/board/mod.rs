@@ -145,7 +145,8 @@ impl BoardScreen {
         if !self.drawn.aids.target_marks {
             marks.targets.clear();
         }
-        marks.completion = marks::completion(session.variant());
+        marks.completion = marks::completion(session.variant(), &piles);
+        marks.reserve_count = marks::reserve_count(session.variant(), &piles);
         marks
     }
 

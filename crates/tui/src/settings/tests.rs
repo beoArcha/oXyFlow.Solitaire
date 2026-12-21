@@ -696,8 +696,8 @@ fn the_settings_of_the_earlier_version_keep_their_group_texts_in_their_order() {
         .expect("the settings text of the earlier version loads");
     assert_eq!(
         settings.folded_families.len(),
-        oxysol_core::GameFamily::ALL.len() + 1,
-        "every group is folded, the favourites one first"
+        9,
+        "every group from the earlier version is folded, the favourites one first"
     );
     let written = toml::to_string(&settings).expect("the settings are written again");
     assert!(

@@ -39,6 +39,7 @@ wasp = "Bilde vier Folgen von König bis Ass in einer Farbe; auf leere Spalten p
 three_blind_mice = "Bilde vier Folgen von König bis Ass; zehn Spalten, zwei Reservekarten, kein Talon."
 golf = "Spiele Spaltenkarten auf den Ablagestapel, wenn sie einen Rang höher oder niedriger sind."
 tripeaks = "Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang höher oder tiefer."
+canfield = "Baue vier Ablagen ab einem Startrang auf; eine 13-Karten-Reserve füllt leere Spalten."
 
 [seed]
 title_game = "Neues Spiel mit Seed: {game}"
@@ -95,6 +96,7 @@ yukon = "Yukon-Familie"
 scorpion = "Skorpion-Familie"
 golf = "Golf-Familie"
 tri_peaks = "TriPeaks-Familie"
+canfield = "Canfield-Familie"
 
 [search]
 label = "Suchen"

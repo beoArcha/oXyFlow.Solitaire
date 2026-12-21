@@ -39,6 +39,7 @@ wasp = "Bouw vier reeksen van koning tot aas in één kleur; elke kaart past op 
 three_blind_mice = "Bouw vier reeksen van koning tot aas; tien kolommen, twee reservekaarten, geen stapel."
 golf = "Speel kaarten van de kolommen op de aflegstapel als ze één rang hoger of lager zijn."
 tripeaks = "Ruim de drie pieken op de aflegstapel op met kaarten één rang hoger of lager."
+canfield = "Bouw vier basisstapels op vanaf een startrang; een reserve van 13 kaarten vult lege kolommen."
 
 
 [seed]
@@ -96,6 +97,7 @@ yukon = "Yukon-familie"
 scorpion = "Schorpioen-familie"
 golf = "Golf-familie"
 tri_peaks = "TriPeaks-familie"
+canfield = "Canfield-familie"
 
 [search]
 label = "Zoeken"

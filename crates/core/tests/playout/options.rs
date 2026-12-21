@@ -12,6 +12,8 @@ pub fn option_sets(variant: Variant) -> Vec<GameOptions> {
         golf_king_stops: _,
         tripeaks_no_wrap: _,
         freecell_cells: _,
+        canfield_draw_one: _,
+        canfield_partial_move: _,
     } = GameOptions::DEFAULT;
 
     let default = GameOptions::DEFAULT.for_variant(variant);

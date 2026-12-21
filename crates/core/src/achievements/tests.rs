@@ -138,8 +138,8 @@ fn unknown_counter_keys_and_unknown_earned_ids_are_ignored() {
 }
 
 #[test]
-fn registry_has_twenty_one_with_unique_ids_and_valid_icons() {
-    assert_eq!(REGISTRY.len(), 21);
+fn registry_has_twenty_two_with_unique_ids_and_valid_icons() {
+    assert_eq!(REGISTRY.len(), 22);
     let unique: HashSet<&str> = REGISTRY.iter().map(AchievementEntry::id).collect();
     assert_eq!(unique.len(), REGISTRY.len());
     let unicode_icons: HashSet<&str> = REGISTRY.iter().map(|entry| entry.icon.unicode).collect();
@@ -161,6 +161,7 @@ fn registry_has_twenty_one_with_unique_ids_and_valid_icons() {
         (ids::SCORPION_FAMILY_WON, "◙", "C1"),
         (ids::GOLF_FAMILY_WON, "○", "G1"),
         (ids::TRI_PEAKS_FAMILY_WON, "◦", "T1"),
+        (ids::CANFIELD_FAMILY_WON, "▪", "CF"),
         (ids::EVERY_VARIANT_STARTED, "□", "[]"),
         (ids::WIN_STREAK_3, "►", "3>"),
         (ids::WIN_STREAK_5, "»", "5>"),
@@ -206,6 +207,7 @@ fn achievement_ids_are_pinned_as_saved_literals() {
         "scorpion_family_won",
         "golf_family_won",
         "tri_peaks_family_won",
+        "canfield_family_won",
         "every_variant_started",
         "win_streak_3",
         "win_streak_5",
@@ -261,6 +263,7 @@ fn family_id(family: GameFamily) -> &'static str {
         GameFamily::Scorpion => ids::SCORPION_FAMILY_WON,
         GameFamily::Golf => ids::GOLF_FAMILY_WON,
         GameFamily::TriPeaks => ids::TRI_PEAKS_FAMILY_WON,
+        GameFamily::Canfield => ids::CANFIELD_FAMILY_WON,
     }
 }
 

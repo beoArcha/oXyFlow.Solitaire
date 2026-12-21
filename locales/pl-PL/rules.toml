@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Skorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Cel gry"
@@ -166,4 +167,20 @@ moves_3 = "Każda zagrana karta staje się nową wierzchnią kartą stosu odrzuc
 moves_4 = "Gdy żadna karta ze szczytów nie pasuje, odkryj następną kartę z talii. Gdy talia jest pusta i nic nie pasuje, utknąłeś."
 tips_1 = "Szukaj długich ciągów, które odsłaniają zakryte karty w szczytach."
 tips_2 = "Wykorzystuj przejście między królem i asem, aby połączyć wysokie i niskie serie przed odkryciem karty z talii."
+tips_3 = "Utknąłeś? Naciśnij {hint}, aby zobaczyć podpowiedź, lub {undo}, aby cofnąć ruch."
+
+[canfield]
+goal = "Przenieś wszystkie 52 karty na cztery stosy bazowe. Każdy buduje się kolorem w górę od rangi bazowej rozdania, z przejściem z króla na asa."
+layout_1 = "Trzynaście kart tworzy odkrytą rezerwę; zagrywać można tylko jej wierzchnią kartę. Kolejna karta zaczyna pierwszy stos bazowy i wyznacza rangę bazową dla wszystkich czterech."
+layout_2 = "Cztery odkryte karty zaczynają cztery kolumny. Pozostałe 34 karty tworzą talię wykładaną na stos odrzuconych."
+layout_3 = "Puste stosy bazowe pokazują rangę bazową rozdania, a rezerwa pokazuje liczbę pozostałych kart."
+moves_1 = "Układaj kolumny malejąco w naprzemiennych barwach z zawijaniem: król może iść na asa."
+moves_2 = "Na inną kolumnę przenosi się wyłącznie całą kolumnę jako jedną całość."
+moves_2_partial = "Na inną kolumnę można przenieść dowolną poprawną sekwencję z wierzchu kolumny."
+moves_3 = "Stosy bazowe buduje się kolorem w górę od rangi bazowej, z przejściem z króla na asa, aż każdy zbierze 13 kart. Kart ze stosów bazowych nie wolno cofać."
+moves_4 = "Pusta kolumna od razu uzupełnia się wierzchnią kartą rezerwy. Gdy rezerwa jest pusta, możesz włożyć tam wierzchnią kartę ze stosu odrzuconych lub przenieść kolumnę."
+moves_5 = "Talia wykłada po trzy karty na stos odrzuconych, a zagrać można tylko wierzchnią. Po wyczerpaniu talii stos odrzuconych odwraca się bez limitu."
+moves_5_draw_one = "Talia wykłada po jednej karcie na stos odrzuconych. Po wyczerpaniu talii stos odrzuconych odwraca się bez limitu."
+tips_1 = "Najpierw opróżnij rezerwę: każda oczyszczona kolumna wprowadza do gry kolejną kartę z rezerwy."
+tips_2 = "Pamiętaj o randze bazowej; karty o jeden niższe trafiają na stosy bazowe jako ostatnie."
 tips_3 = "Utknąłeś? Naciśnij {hint}, aby zobaczyć podpowiedź, lub {undo}, aby cofnąć ruch."

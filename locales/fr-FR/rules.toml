@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Scorpion"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Objectif"
@@ -166,4 +167,20 @@ moves_3 = "Chaque carte jouée devient la nouvelle carte du dessus de la défaus
 moves_4 = "Quand aucune carte des pics ne convient, retourne la carte suivante de la pioche sur la défausse. Pioche vide et aucune carte jouable : tu es bloqué."
 tips_1 = "Cherche de longues suites qui découvrent des cartes face cachée dans les pics."
 tips_2 = "Utilise les boucles entre roi et as pour relier les séries hautes et basses avant de piocher."
+tips_3 = "Bloqué ? Appuie sur {hint} pour un conseil, ou sur {undo} pour annuler un coup."
+
+[canfield]
+goal = "Déplace les 52 cartes sur les quatre fondations. Chacune monte à la couleur depuis le rang de base, du roi à l'as."
+layout_1 = "Treize cartes forment la réserve face visible ; seule la carte du dessus est jouable. La suivante commence la première fondation et fixe le rang de base des quatre."
+layout_2 = "Quatre cartes face visible forment les quatre colonnes. Les 34 autres constituent la pioche vers la défausse."
+layout_3 = "Les fondations vides affichent le rang de base, et la réserve indique combien de cartes il lui reste."
+moves_1 = "Empile les colonnes en ordre décroissant et couleurs alternées en boucle : un roi va sur un as."
+moves_2 = "Seule une colonne entière se déplace d'un bloc sur une autre colonne."
+moves_2_partial = "Toute suite ordonnée au sommet d'une colonne peut aller sur une autre colonne."
+moves_3 = "Les fondations montent à la couleur depuis le rang de base, du roi vers l'as, jusqu'à 13 cartes. On ne reprend pas une carte d'une fondation."
+moves_4 = "Une colonne vide est aussitôt remplie par le dessus de la réserve. Une fois la réserve vide, la carte de la défausse ou une colonne peut l'occuper."
+moves_5 = "La pioche retourne trois cartes sur la défausse, seule celle du dessus est jouable. Épuisée, elle se retourne sans limite."
+moves_5_draw_one = "La pioche retourne une carte à la fois sur la défausse. Épuisée, elle se retourne sans limite."
+tips_1 = "Vide la réserve en priorité : chaque colonne libérée en sort une carte."
+tips_2 = "Garde le rang de base en tête ; les cartes juste en dessous partiront en dernier."
 tips_3 = "Bloqué ? Appuie sur {hint} pour un conseil, ou sur {undo} pour annuler un coup."

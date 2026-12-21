@@ -39,6 +39,7 @@ wasp = "Monte quatro sequências de rei a ás no mesmo naipe; qualquer carta vai
 three_blind_mice = "Monte quatro sequências de rei a ás; dez colunas, duas cartas de reserva e sem monte."
 golf = "Jogue cartas das colunas no descarte quando forem um valor acima ou abaixo."
 tripeaks = "Limpe os três picos no descarte jogando cartas um valor acima ou abaixo."
+canfield = "Monte quatro fundações a partir do valor base; uma reserva de 13 cartas preenche colunas vazias."
 
 [seed]
 title_game = "Novo jogo com semente: {game}"
@@ -95,6 +96,7 @@ yukon = "Família Yukon"
 scorpion = "Família Escorpião"
 golf = "Família Golf"
 tri_peaks = "Família TriPeaks"
+canfield = "Família Canfield"
 
 [search]
 label = "Buscar"

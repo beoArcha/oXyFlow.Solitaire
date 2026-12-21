@@ -49,6 +49,28 @@ fn the_foundation_placeholder_comes_from_the_locale() {
 }
 
 #[test]
+fn rank_placeholder_shows_the_base_rank_in_both_glyph_modes() {
+    set_locale(Locale::EnUs);
+    for (rank, expected) in [
+        (Rank::Ace, "A"),
+        (Rank::Seven, "7"),
+        (Rank::Ten, "10"),
+        (Rank::Queen, "Q"),
+        (Rank::King, "K"),
+    ] {
+        for size in SIZES {
+            for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
+                assert_eq!(
+                    middle(&slot(mode, size, Placeholder::Rank(rank))),
+                    expected,
+                    "{mode:?} {rank:?} {size:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn an_empty_slot_with_a_placeholder_differs_from_a_plain_one_and_from_a_face_down_card() {
     for mode in MODES {
         for size in SIZES {

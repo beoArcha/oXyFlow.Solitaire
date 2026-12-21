@@ -39,6 +39,7 @@ wasp = "Crea quattro sequenze dal re all'asso dello stesso seme; qualsiasi carta
 three_blind_mice = "Crea quattro sequenze dal re all'asso; dieci colonne, due carte di riserva, niente mazzo."
 golf = "Gioca le carte delle colonne sugli scarti quando sono di un grado più alte o più basse."
 tripeaks = "Svuota i tre picchi sugli scarti giocando carte di un grado più alte o più basse."
+canfield = "Costruisci quattro basi dal grado iniziale; una riserva di 13 carte riempie le colonne vuote."
 
 [seed]
 title_game = "Nuova partita da seed: {game}"
@@ -95,6 +96,7 @@ yukon = "Famiglia Yukon"
 scorpion = "Famiglia Scorpione"
 golf = "Famiglia Golf"
 tri_peaks = "Famiglia TriPeaks"
+canfield = "Famiglia Canfield"
 
 [search]
 label = "Cerca"

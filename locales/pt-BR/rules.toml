@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Escorpião"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Objetivo"
@@ -166,4 +167,20 @@ moves_3 = "Cada carta jogada passa a ser o novo topo do descarte, então uma seq
 moves_4 = "Quando nenhuma carta dos picos servir, vire a próxima carta do monte no descarte. Com o monte vazio e nenhuma carta que sirva, você está sem saída."
 tips_1 = "Procure sequências longas que revelem cartas ocultas nos picos."
 tips_2 = "Use as conexões entre rei e ás para ligar sequências altas e baixas antes de virar o monte."
+tips_3 = "Preso? Pressione {hint} para uma dica ou {undo} para desfazer uma jogada."
+
+[canfield]
+goal = "Mova todas as 52 cartas para as quatro fundações. Cada uma sobe no mesmo naipe a partir do valor base, passando do rei ao ás."
+layout_1 = "Treze cartas viradas para cima formam a reserva; só a do topo pode ser jogada. A carta seguinte inicia a primeira fundação e define o valor base das quatro."
+layout_2 = "Quatro cartas abertas iniciam as quatro colunas. As outras 34 formam o monte que vira no descarte."
+layout_3 = "Fundações vazias mostram o valor base da partida, e a reserva mostra quantas cartas ainda restam."
+moves_1 = "Monte colunas em ordem decrescente e cores alternadas dando a volta: um rei pode ir sobre um ás."
+moves_2 = "Por padrão, apenas uma coluna inteira se move em bloco para outra coluna."
+moves_2_partial = "Qualquer sequência ordenada do topo de uma coluna pode mover para outra coluna."
+moves_3 = "As fundações sobem no mesmo naipe a partir do valor base, do rei ao ás, até 13 cartas cada. Cartas não saem das fundações."
+moves_4 = "Uma coluna vazia é preenchida na hora com o topo da reserva. Com a reserva vazia, o topo do descarte ou uma coluna pode preenchê-la."
+moves_5 = "O monte vira três cartas no descarte e só a do topo pode ser jogada. Quando acaba, o descarte volta ao monte sem limite."
+moves_5_draw_one = "O monte vira uma carta por vez no descarte. Quando acaba, o descarte volta ao monte sem limite."
+tips_1 = "Esvazie a reserva primeiro: cada coluna liberada traz uma carta da reserva ao jogo."
+tips_2 = "Fique atento ao valor base; as cartas logo abaixo dele são as últimas a subir."
 tips_3 = "Preso? Pressione {hint} para uma dica ou {undo} para desfazer uma jogada."

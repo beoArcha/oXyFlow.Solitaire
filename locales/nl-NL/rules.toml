@@ -10,6 +10,7 @@ yukon = "Yukon"
 scorpion = "Schorpioen"
 golf = "Golf"
 tri_peaks = "TriPeaks"
+canfield = "Canfield"
 
 [section]
 goal = "Speldoel"
@@ -166,4 +167,20 @@ moves_3 = "Elke gespeelde kaart wordt de nieuwe bovenste kaart van de aflegstape
 moves_4 = "Past er geen piekkaart, draai dan de volgende kaart van de stapel om. Met een lege stapel en geen passende kaart zit je vast."
 tips_1 = "Zoek lange reeksen waarmee je dichte kaarten in de pieken vrijmaakt."
 tips_2 = "Gebruik de overgang tussen heer en aas om hoge en lage reeksen te verbinden voordat je een kaart van de stapel omdraait."
+tips_3 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet terug te nemen."
+
+[canfield]
+goal = "Verplaats alle 52 kaarten naar de vier basisstapels. Elke stapel bouwt per kleur op vanaf de startrang, van heer door naar aas."
+layout_1 = "Dertien open kaarten vormen de reserve; alleen de bovenste is speelbaar. De volgende kaart start de eerste basisstapel en bepaalt de startrang voor alle vier."
+layout_2 = "Vier open kaarten beginnen de vier kolommen. De overige 34 kaarten vormen de stapel naar de aflegstapel."
+layout_3 = "Lege basisstapels tonen de startrang van het spel, en de reserve toont hoeveel kaarten er nog liggen."
+moves_1 = "Bouw kolommen aflopend in afwisselende kleur, rond de hoek: een heer mag op een aas."
+moves_2 = "Alleen een hele kolom verplaatst als één geheel naar een andere kolom."
+moves_2_partial = "Elke geldige reeks bovenaan een kolom mag naar een andere kolom verplaatsen."
+moves_3 = "Basisstapels bouwen per kleur op vanaf de startrang, van heer naar aas, tot 13 kaarten elk. Kaarten verlaten basisstapels niet."
+moves_4 = "Een lege kolom wordt direct gevuld met de bovenste kaart van de reserve. Is de reserve leeg, dan mag de bovenste aflegkaart of een kolom erin."
+moves_5 = "De stapel draait drie kaarten naar de aflegstapel en alleen de bovenste is speelbaar. Is hij leeg, dan keert hij onbeperkt terug."
+moves_5_draw_one = "De stapel draait één kaart per keer naar de aflegstapel. Is hij leeg, dan keert hij onbeperkt terug."
+tips_1 = "Maak eerst de reserve leeg: elke geleegde kolom brengt een reservekaart in het spel."
+tips_2 = "Let goed op de startrang; kaarten vlak eronder gaan als laatste naar de basis."
 tips_3 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet terug te nemen."

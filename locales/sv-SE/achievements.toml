@@ -77,6 +77,10 @@ condition = "Vinn varje variant av Golf"
 name = "TriPeaks-familjen vunnen"
 condition = "Vinn varje variant av TriPeaks"
 
+[item.canfield_family_won]
+name = "Canfield-familjen vunnen"
+condition = "Vinn varje variant av Canfield"
+
 [item.every_variant_started]
 name = "Varje variant startad"
 condition = "Starta varje variant minst en gång"

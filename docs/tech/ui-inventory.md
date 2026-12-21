@@ -274,8 +274,10 @@ and XL. Everything that it changes is in `SCALES` (`layout/scale_table.rs`); whe
   covered card shows only its header, unless the whole suit picture is visible (`draw_covered`).
 - `compute_for_scale` (`layout/mod.rs`) takes the largest size that fits the board and is not above the Card size setting and
   `card_cap` (9×7 for S, 13×11 otherwise). 7×5 is the last resort.
-- Columns are in `layout/columns.rs`, Pyramid in `layout/pyramid.rs`, TriPeaks in `layout/tripeaks.rs`. Only Klondike Draw
-  Three fans the waste (`FAN_CARDS` 3). Pyramid uses the step of face-up cards for its rows.
+- Columns are in `layout/columns.rs`, Pyramid in `layout/pyramid.rs`, TriPeaks in `layout/tripeaks.rs`. Klondike Draw
+  Three and Canfield fan the waste (`FAN_CARDS` 3). Canfield places stock, fanned waste, a single stacked reserve (showing
+  its remaining card count as `xN` in the bottom corner) and four foundations (whose empty slots display the deal's base
+  rank) over four tableau columns. Pyramid uses the step of face-up cards for its rows.
 - A card needs at least 3×2 cells to be drawn.
 
 ### 3.2 Fan steps (`layout/fan.rs`, `layout/scale.rs`)

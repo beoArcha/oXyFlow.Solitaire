@@ -77,6 +77,10 @@ condition = "Câștigă toate variantele Golf"
 name = "Familia TriPeaks câștigată"
 condition = "Câștigă toate variantele TriPeaks"
 
+[item.canfield_family_won]
+name = "Familia Canfield câștigată"
+condition = "Câștigă toate variantele Canfield"
+
 [item.every_variant_started]
 name = "Toate variantele pornite"
 condition = "Pornește fiecare variantă cel puțin o dată"

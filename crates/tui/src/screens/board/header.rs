@@ -379,6 +379,8 @@ mod tests {
             golf_king_stops: true,
             tripeaks_no_wrap: true,
             freecell_cells: FreeCellCells::One,
+            canfield_draw_one: true,
+            canfield_partial_move: true,
         };
         let klondike = Variant::Klondike(oxysol_core::DrawCount::One);
         assert_eq!(
@@ -427,6 +429,6 @@ mod tests {
                 }
             }
         }
-        assert_eq!(seen.len(), 7, "options pinned: {seen:?}");
+        assert_eq!(seen.len(), 9, "options pinned: {seen:?}");
     }
 }
