@@ -50,7 +50,7 @@ None at the moment. D-06 was decided on 2026-11-19, see below.
 
 ### D-06 Card graphics delivery — DECIDED (final)
 
-Decided after spike X-01 (report: [`spikes/x-01-card-font.md`](spikes/x-01-card-font.md), §5 and §6) at
+Decided after spike X-01 (its report was removed by P9-69; git history keeps it) at
 checkpoint F-02. It makes T-16 final and amends R-03 ("delivered as fonts"). Consequence the owner
 accepts: a player sees the custom artwork only after installing the oXySol card font and switching Font
 mode on; everyone else gets the Unicode or ASCII rendering. The game never installs a font.

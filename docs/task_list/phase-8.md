@@ -704,7 +704,7 @@ Rules for P8-14 to P8-17 (P8-17 is in `phase-10.md`):
 - **Owner:** Medium (analysis only, no cargo)
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-43
-- **Files:** `docs/tech/code-review.md` (new)
+- **Files:** `docs/tech/reviews/code-review.md` (new)
 - **Scope:**
   - Compare the code with the boundaries in `AGENTS.md` and `architecture.md`: game rules outside `oxysol-core`, state changed outside `Session`, storage or audio details in the interface, types that know too much, modules that depend on each other in a circle, the same knowledge kept in two places.
   - Rank the findings by the harm they do, each with file, line, the smallest fix and what it costs. Say also what is good and stays.
@@ -1148,7 +1148,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
 - **Owner:** Medium
 - **Priority:** P2.
 - **Depends on:** P8-13
-- **Files:** `docs/tech/error-review.md` (new); for the fixes `src/**`, `crates/*/src/**`, `locales/*/common.toml`,
+- **Files:** `docs/tech/reviews/error-review.md` (new); for the fixes `src/**`, `crates/*/src/**`, `locales/*/common.toml`,
   `docs/tech/architecture.md`, tests
 - **Scope:**
   - **Every error from its source to its end:** database, files, audio device, clipboard, console, fonts, solver thread, command
@@ -1170,7 +1170,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
 - **Owner:** Medium
 - **Priority:** P2.
 - **Depends on:** P8-43
-- **Files:** `docs/tech/logging-review.md` (new); for the fixes `src/logging.rs`, `src/panic_hook.rs` and the log calls in `src/**`
+- **Files:** `docs/tech/reviews/logging-review.md` (new); for the fixes `src/logging.rs`, `src/panic_hook.rs` and the log calls in `src/**`
   and `crates/*/src/**`, `docs/tech/architecture.md`, tests
 - **Scope:**
   - **Is a fault report enough?** Take five real faults (a game that does not resume, no sound, a wrong font, a crash, a slow

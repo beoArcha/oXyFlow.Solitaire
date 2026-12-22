@@ -73,7 +73,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Shared files:** `crates/tui/src/app.rs` (only if a hook must be added there)
 - **Scope:** implement the automated journeys of the plan as in-process E2E tests on the harness of P7-01. Every journey
   keeps its ID in the test name, so a failure names the journey.
-  - The journeys include what the acceptance test of 0.7 could not reach (`docs/tech/acceptance-0.7.md`, "Not tested"):
+  - The journeys include what the acceptance test of 0.7 could not reach (`docs/tech/reviews/acceptance-0.7.md`, "Not tested"):
     save and resume across two runs of the program on a real database; a win of FreeCell, Klondike, Spider, Yukon and
     Scorpion; `f` from a certain win; the run limit of Eight Off with empty columns.
 - **Acceptance:** every automated journey of the plan passes in `cargo xtask check` on the three systems; no journey
@@ -761,8 +761,8 @@ wait for no installer.
 
 ## Fixes from the three reviews (2026-12-16)
 
-The architecture review P8-13 (`docs/tech/code-review.md`), the error review P8-43 (`docs/tech/error-review.md`) and the
-logging review P8-44 (`docs/tech/logging-review.md`) proposed these fixes. The owner accepted all of them and every contract
+The architecture review P8-13 (`docs/tech/reviews/code-review.md`), the error review P8-43 (`docs/tech/reviews/error-review.md`) and the
+logging review P8-44 (`docs/tech/reviews/logging-review.md`) proposed these fixes. The owner accepted all of them and every contract
 change they need (T-95, T-96, T-97). None is urgent, so they wait for phase 9. Each card names the section of its review, which has the places, the
 causes and the smallest fix; the card does not repeat them. A card that changes a crate does not run beside a clean-code
 card of the same crate (P8-14 to P8-16). Two cards that share a file run one after the other, in the order of their
@@ -1003,7 +1003,7 @@ dependencies.
 
 ## Fixes from the acceptance test of 0.7 (2026-12-19)
 
-The acceptance test of 0.7 (`docs/tech/acceptance-0.7.md`) drove the game in three tracks: gameplay, screens and
+The acceptance test of 0.7 (`docs/tech/reviews/acceptance-0.7.md`) drove the game in three tracks: gameplay, screens and
 documents, and display settings against window sizes. Nothing blocked the stable 0.7 release; these cards fix what it
 found, plus the command-line review and the mouse simulation of the dev bridge that the owner accepted the same day
 (T-103). Each card names the findings by their row in the report (A1, B4, C7, ...), which has the place and the way to
