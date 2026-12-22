@@ -8,7 +8,7 @@ Exit criteria:
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
 - the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
 - the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
-- the music player, P9-30 and P9-31, is DONE (decision T-86);
+- the music player, P9-30, P9-31 and P9-70, is DONE (decision T-86);
 - the release files, installers and build scripts, P8-18 and P8-19, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68, T-93 and T-105);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
@@ -266,6 +266,23 @@ crowds the tab.
 - **Acceptance:** tests for each action by key and by mouse, the end of a piece, closing while one plays, a genre that is off, Sound
   off, a lost device, ASCII, and a list longer than the window. Every locale fits at 100 × 30. Pictures in both glyph sets
   are in the PR.
+
+### P9-70 — The music goes on where the player window stopped it
+
+- **Owner:** Small
+- **Priority:** P3. Owner decision 2026-12-22, after the review of P9-30.
+- **Depends on:** P9-30
+- **Files:** `crates/audio/src/{engine,player}.rs`, `crates/audio/src/engine/**`, `crates/audio/src/player/**`,
+  `src/audio/**`, `docs/tech/architecture/audio.md`, tests
+- **Problem:** `hold_music` in `src/audio/mod.rs` takes the scene away while the player window is open. The engine then
+  forgets the piece, and when the window closes it starts another one from its beginning.
+- **Scope:** a hold silences the music and keeps the piece and its place; the release fades the same piece in from that
+  place, as after a sample. The other rules stay: when the piece may no longer play (its genre, Music or Sound is off, or the
+  scene changed), the release behaves as today. The engine still counts as silent while it is held and nothing else
+  sounds, so the system may sleep.
+- **Acceptance:** engine tests for the same piece and place after a hold, with and without a piece played in the window; for a
+  genre switched off during the hold; for a scene change during the hold; and for the silence of the held engine. A
+  test in `src/audio` opens and closes the hold through the `Audio` trait.
 
 ### P9-31 — Player window: timbre, volume and the next piece
 

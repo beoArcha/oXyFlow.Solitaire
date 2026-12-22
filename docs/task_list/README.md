@@ -105,7 +105,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22; the listen buttons P8-72 → P8-73 (T-86) come before the translations. The interface half of T-88, P8-82 → P8-83 → P8-84, runs beside the solver cards; P8-85 follows them (T-90). The acceptance test of 0.7 (`docs/tech/reviews/acceptance-0.7.md`) closed it: v0.7.269 was
    released as stable, then version 0.8.0 (#731). **Milestone: 0.8.**
-9. Phase 9 (0.9, now): the music player P9-30 → P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
+9. Phase 9 (0.9, now): the music player P9-30 → P9-70 and P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
    P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 (parts a to f, thin workflows, T-105) → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97), and the fixes of the acceptance test of 0.7 P9-50 to P9-63 at any time, P9-50 before P9-51 (T-103), and the five languages P9-64 and the winter holidays P9-65 → P9-66 with P9-67 and P9-68 at any time (T-104), and the technical documents P9-69, parts a to d in order, at any time (T-106) →
    seven languages (T-62): P9-16 at any point before, then P9-29, P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
@@ -601,6 +601,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 |---|---|---|---|---|
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | DONE |
 | P9-30 | Player window: every piece in one list | Medium | P8-73 | TODO |
+| P9-70 | The music goes on where the player window stopped it | Small | P9-30 | TODO |
 | P9-31 | Player window: timbre, volume and the next piece | Small | P9-30 | TODO |
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03, P9-31 | TODO |
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
