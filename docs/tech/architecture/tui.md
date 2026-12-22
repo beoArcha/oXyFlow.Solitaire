@@ -40,6 +40,7 @@ every screen, panel, setting and text behaves. Part of the [architecture contrac
   - [Localization](#localization)
   - [Locales (O-41, T-36)](#locales-o-41-t-36)
   - [Plurals](#plurals)
+  - [Text width (P9-16, T-62)](#text-width-p9-16-t-62)
   - [Adding or translating a locale](#adding-or-translating-a-locale)
 - [Board interaction and layout](#board-interaction-and-layout)
   - [Board interaction is shared by all games](#board-interaction-is-shared-by-all-games)
@@ -871,6 +872,21 @@ A counted text is a key group `<key>_one`, `_few`, `_many`, `_other`, read with
 enforces it for every locale (a form of the rule may be missing
 only in an incomplete locale, which then reads the English text). A plural group is recognized by en-US having
 both `<key>_one` and `<key>_other`.
+
+### Text width (P9-16, T-62)
+
+Every screen, panel, overlay, table, button, text field and mouse hit box measures shown text in
+terminal cells through one shared helper module (`widgets/text.rs`: `width`, `columns_of`,
+`char_width`, `pad_right`, `pad_left`, `take_cells`, `take_cells_end`, `fit`, `clip`, `clip_end`,
+`clip_start`, `wrap`, `wrap_tokens`). Widths come directly from Ratatui's `Span::width`, so what is
+measured is always what Ratatui draws, including two-cell wide characters (Chinese and Japanese).
+Cutting never splits a wide character and fills any leftover cell in fixed-width slots and clipped
+card text so borders and columns stay straight; tokens wider than the wrap width (such as prose
+without spaces) wrap between characters, matching `Paragraph::wrap`; and mouse targets, value
+arrows, sliders, underlined seeds and text cursors follow display cells rather than character
+counts. A `#[cfg(test)]`-only synthetic wide-character catalog (`i18n::TestCatalogGuard` and
+`wide_locale_tests/`) checks every screen and overlay at 100 × 30 without exposing a test locale to
+players or linking it into non-test builds.
 
 ### Adding or translating a locale
 
