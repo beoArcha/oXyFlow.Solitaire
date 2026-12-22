@@ -8,6 +8,7 @@ use oxysol_core::{Rank, Suit};
 
 use super::dialog::{Button, NO_KEY, Text, YES_KEY};
 use crate::card_style::CardStyles;
+use crate::dialog::DialogRequest;
 use crate::i18n::{t, tf};
 use crate::screens::Effect;
 use crate::settings::{GlyphMode, Settings};
@@ -104,7 +105,7 @@ impl GraphicsCheck {
         if index == 0 {
             (*self.on_yes).clone()
         } else {
-            Effect::Open(crate::app::Modal::alert("settings.graphics.declined"))
+            Effect::Open(DialogRequest::alert("settings.graphics.declined"))
         }
     }
 }

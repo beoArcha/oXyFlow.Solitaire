@@ -4,8 +4,9 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{HelpTab, WinDialog, handle, help};
+use crate::Modal;
 use crate::action::{BoardCommand, BoardInput, Screen};
-use crate::app::Modal;
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::action_for_key;
 use crate::screens::Effect;
@@ -141,7 +142,7 @@ fn enter_on_restart_in_pause_opens_confirm() {
     tab(&mut modal);
     assert_eq!(
         enter(&mut modal),
-        Some(Effect::Open(Modal::confirm(
+        Some(Effect::Open(DialogRequest::confirm(
             "board.confirm.restart",
             Effect::Restart
         )))
@@ -151,7 +152,7 @@ fn enter_on_restart_in_pause_opens_confirm() {
     tab(&mut modal_no_undo);
     assert_eq!(
         enter(&mut modal_no_undo),
-        Some(Effect::Open(Modal::confirm(
+        Some(Effect::Open(DialogRequest::confirm(
             "board.confirm.restart_no_undo",
             Effect::Restart
         )))

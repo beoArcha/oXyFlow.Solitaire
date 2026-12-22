@@ -13,15 +13,14 @@ use super::cursor::{Cursor, cycle_edge, end_pile};
 use super::moves_reasons::reason_key;
 use super::status;
 use crate::action::{BoardInput, Nav};
-use crate::app::Modal;
 use crate::audio::SoundCue;
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::screens::focus::step;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Aid;
 use crate::widgets::moves::MoveEntry;
-use crate::widgets::overlay::MovesWindow;
 
 /// The request to show the moves panel when it is hidden and to hide it when it is shown, saved
 /// with the settings for all games.
@@ -74,7 +73,7 @@ impl BoardScreen {
 
     /// The window of the entries, for a screen too narrow for the panel.
     pub(super) fn open_moves_window(&self) -> Effect {
-        Effect::Open(Modal::Moves(MovesWindow::new(self.move_entries())))
+        Effect::Open(DialogRequest::Moves)
     }
 
     /// Takes the focus away from the panel, back to the board.

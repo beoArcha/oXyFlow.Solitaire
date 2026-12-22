@@ -1,5 +1,6 @@
 use super::quit::NO;
 use super::*;
+use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::Effect;
@@ -148,7 +149,7 @@ fn ctrl_c_over_a_docked_help_window_leaves_its_side_and_focus_alone() {
 fn ctrl_c_over_the_win_screen_does_not_restart_its_celebration() {
     let mut h = Harness::new();
     h.start_first_game();
-    h.app.apply(Effect::Open(Modal::win()));
+    h.app.apply(Effect::Open(DialogRequest::Win));
     assert!(matches!(h.app.modal(), Some(Modal::Win { .. })));
     let before = h.app.modal().cloned();
     let cues = h.audio.borrow().cues.len();

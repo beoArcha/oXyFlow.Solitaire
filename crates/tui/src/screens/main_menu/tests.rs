@@ -1,7 +1,7 @@
 use super::seed::parse_seed;
 use super::{MainMenu, items};
+use crate::Modal;
 use crate::action::Screen;
-use crate::app::Modal;
 use crate::i18n::Locale;
 use crate::settings::{GameGroup, Settings};
 use crate::storage::memory::MemoryStorage;

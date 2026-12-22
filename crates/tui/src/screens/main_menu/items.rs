@@ -2,10 +2,9 @@
 //! script names one by.
 
 use crate::action::Screen;
-use crate::app::Modal;
+use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::screens::Effect;
 use crate::screens::listed_enum;
-use crate::widgets::too_small::QUIT_PROMPT;
 #[cfg(any(test, feature = "dev"))]
 use ratatui::crossterm::event::KeyCode;
 
@@ -113,10 +112,8 @@ pub(super) fn activation(item: MenuItem) -> Activation {
         MenuItem::Achievements => Activation::Effect(Box::new(Effect::Goto(Screen::Achievements))),
         MenuItem::Settings => Activation::Effect(Box::new(Effect::Goto(Screen::Settings))),
         MenuItem::HowToPlay => Activation::Effect(Box::new(Effect::HowToPlay)),
-        MenuItem::Help => {
-            Activation::Effect(Box::new(Effect::Open(Modal::help_for(Screen::MainMenu))))
-        }
-        MenuItem::Quit => Activation::Effect(Box::new(Effect::Open(Modal::confirm(
+        MenuItem::Help => Activation::Effect(Box::new(Effect::Open(DialogRequest::Help))),
+        MenuItem::Quit => Activation::Effect(Box::new(Effect::Open(DialogRequest::confirm(
             QUIT_PROMPT,
             Effect::Quit,
         )))),

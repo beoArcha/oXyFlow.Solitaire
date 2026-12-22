@@ -5,7 +5,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
 use super::tabs::HelpTab;
-use crate::app::Modal;
+use crate::Modal;
 use crate::i18n::{self, Locale};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};

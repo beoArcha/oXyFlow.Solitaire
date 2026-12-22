@@ -6,9 +6,9 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
 use super::*;
+use crate::Modal;
 use crate::action::{Action, BoardCommand, Nav};
 use crate::announce::pile_name;
-use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::layout::chrome_panels_for;

@@ -1,6 +1,7 @@
 use super::*;
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::audio::AudioSettings;
+use crate::dialog::DialogRequest;
 use crate::i18n::Locale;
 use crate::input::Input;
 use crate::settings::{ColorMode, GlyphMode};
@@ -102,14 +103,14 @@ fn help_modal_takes_input_and_closes_on_escape() {
 #[test]
 fn a_confirm_modal_applies_its_effect_only_after_yes() {
     let mut h = Harness::new();
-    h.app.apply(Effect::Open(Modal::confirm(
+    h.app.apply(Effect::Open(DialogRequest::confirm(
         "common.dialog.confirm_title",
         Effect::Quit,
     )));
     assert!(h.text().contains("No"));
     h.press(KeyCode::Enter);
     assert!(!h.app.should_quit());
-    h.app.apply(Effect::Open(Modal::confirm(
+    h.app.apply(Effect::Open(DialogRequest::confirm(
         "common.dialog.confirm_title",
         Effect::Quit,
     )));
@@ -207,7 +208,8 @@ fn a_failing_save_keeps_the_setting_and_alerts() {
 fn an_alert_waiting_behind_a_dialog_that_opens_another_waits_for_the_second() {
     let mut h = Harness::new();
     h.start_first_game();
-    h.app.apply(Effect::Open(Modal::pause(true)));
+    h.app
+        .apply(Effect::Open(DialogRequest::Pause { undo_allowed: true }));
     h.storage.borrow_mut().failing = true;
     let settings = Settings {
         theme: ThemeId::Light,
@@ -433,15 +435,14 @@ fn apply_runs_at_most_once_per_input() {
     h.send(Input::Tick);
     assert_eq!(h.app.apply_calls(), on_board);
 
-    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
-        MoveEntry {
+    h.app
+        .open_modal(Modal::Moves(MovesWindow::new(vec![MoveEntry {
             action: BoardInput::Command(BoardCommand::Stock),
             label: "Turn stock".to_owned(),
             key: String::new(),
             active: true,
             reason: None,
-        },
-    ]))));
+        }])));
     let before_button = h.app.apply_calls();
     h.press(KeyCode::Enter);
     assert_eq!(h.app.apply_calls(), before_button + 1);
@@ -466,15 +467,14 @@ fn button_actions_work_without_synthesizing_a_key() {
     h.app.apply(Effect::Board(BoardInput::Nav(Nav::Help)));
     assert!(h.app.modal().is_none());
 
-    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
-        MoveEntry {
+    h.app
+        .open_modal(Modal::Moves(MovesWindow::new(vec![MoveEntry {
             action: BoardInput::Command(BoardCommand::Stock),
             label: "Turn stock".to_owned(),
             key: String::new(),
             active: true,
             reason: None,
-        },
-    ]))));
+        }])));
     h.app.search = Some(crate::app::search::Search::new(
         FIRST_VARIANT,
         oxysol_core::GameOptions::DEFAULT,

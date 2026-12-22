@@ -12,8 +12,9 @@ use super::{
     GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, PlayerWindow,
     QuickOptions, TextDialog,
 };
+use crate::Modal;
 use crate::action::{Action, Nav};
-use crate::app::{Modal, SearchProgress};
+use crate::app::SearchProgress;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
 use crate::settings::Settings;

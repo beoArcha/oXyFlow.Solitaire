@@ -37,14 +37,13 @@ use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame};
 use crate::theme::{Theme, UserTheme};
 use crate::widgets::footer::FooterMap;
-use crate::widgets::overlay;
+use crate::widgets::overlay::{self, Modal};
 
 pub use deps::{Deps, Zone};
 pub use display::{ConsoleDisplay, DisplayDeps, DisplayFacts, NullConsoleDisplay};
 pub use font::{
     CardFontState, ConsoleFont, FontFacts, FontStep, NullConsoleFont, font_step_for_key,
 };
-pub use modal::Modal;
 #[cfg(feature = "dev")]
 pub use play::PlayRefusal;
 pub use priority::{NullPriority, PriorityControl, PriorityDeps, PriorityOutcome};

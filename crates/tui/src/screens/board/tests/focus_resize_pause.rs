@@ -5,7 +5,7 @@ use oxysol_core::{DrawCount, PileRef, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::app::Modal;
+use crate::Modal;
 use crate::layout::{BOARD_MIN_WIDTH, STANDARD_MIN_WIDTH, chrome_panels_for};
 use crate::settings::Settings;
 

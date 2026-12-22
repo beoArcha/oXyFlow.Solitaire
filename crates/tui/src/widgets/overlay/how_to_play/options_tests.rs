@@ -5,15 +5,13 @@ use oxysol_core::{DrawCount, FreeCellCells, GameOptions, StockPasses, SuitCount,
 use ratatui::crossterm::event::KeyCode;
 
 use super::content::{self, Kind, TEXT_WIDTH};
-use super::state::HowToPlay;
-use crate::app::Modal;
+use crate::Modal;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
-use crate::widgets::overlay::HelpWindow;
 use oxysol_core::GameFamily;
 
 fn joined(rules: GameFamily, options: GameOptions) -> String {
@@ -256,10 +254,16 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
                     GameFamily::FreeCell,
                     GameFamily::Golf,
                 ] {
-                    let modal = Modal::Help(HelpWindow::for_rules(HowToPlay::with_options(
-                        rules, options,
-                    )));
-                    h.app.apply(Effect::Open(modal));
+                    let mut settings = h.app.settings().clone();
+                    settings.game_options = options;
+                    h.app.apply(Effect::Apply(settings));
+                    h.app.apply(Effect::HowToPlay);
+                    while !matches!(
+                        h.app.modal(),
+                        Some(Modal::Help(state)) if state.rules.rules == rules
+                    ) {
+                        h.press(KeyCode::Right);
+                    }
                     let lines = h.lines();
                     assert_eq!(lines.len(), 30);
                     assert!(

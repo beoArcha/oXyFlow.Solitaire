@@ -8,8 +8,8 @@ use ratatui::crossterm::event::{KeyModifiers, MouseButton};
 
 use super::content;
 use super::state::HowToPlay;
+use crate::Modal;
 use crate::action::Screen;
-use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
@@ -17,7 +17,7 @@ use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
-use crate::widgets::overlay::{HelpTab, HelpWindow};
+use crate::widgets::overlay::HelpTab;
 use oxysol_core::GameFamily;
 
 const WIDTH: u16 = 100;
@@ -45,9 +45,10 @@ fn shown(h: &Harness) -> Option<HowToPlay> {
 }
 
 fn open(h: &mut Harness, rules: GameFamily) {
-    h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
-        HowToPlay::new(rules),
-    ))));
+    h.app.apply(Effect::HowToPlay);
+    while shown(h).is_some_and(|state| state.rules != rules) {
+        h.press(KeyCode::Right);
+    }
 }
 
 fn wheel(h: &mut Harness, kind: MouseEventKind) {

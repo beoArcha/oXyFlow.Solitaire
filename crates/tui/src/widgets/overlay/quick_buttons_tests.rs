@@ -10,8 +10,8 @@ use ratatui::crossterm::event::{
 
 use super::quick_buttons::{BUTTON_START, QuickButton};
 use super::{QuickOptions, geometry, handle, handle_mouse};
+use crate::Modal;
 use crate::action::{BoardCommand, BoardInput};
-use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{Input, action_for_key};

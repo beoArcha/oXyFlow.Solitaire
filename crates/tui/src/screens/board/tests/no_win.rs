@@ -5,10 +5,11 @@ use oxysol_core::{DrawCount, HintAnswer, Move, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::Modal;
 use crate::action::{BoardCommand, BoardInput};
-use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::caps::TerminalCaps;
+use crate::dialog::DialogRequest;
 #[cfg(feature = "dev")]
 use crate::headless::{Headless, HeadlessConfig};
 use crate::i18n::{Locale, set_locale, t, tf};
@@ -138,7 +139,10 @@ fn a_no_move_answer_keeps_the_no_moves_and_no_hint_answers() {
     let mut ctx = context(true, true, false);
     ctx.no_legal_moves = true;
     let dialog = react(HintAnswer::NoMove, ctx, None);
-    assert_eq!(dialog.effect, Effect::Open(Modal::no_moves(true)));
+    assert_eq!(
+        dialog.effect,
+        Effect::Open(DialogRequest::NoMoves { can_undo: true })
+    );
     assert_eq!(dialog.cue, None);
     assert_eq!(dialog.status, None);
     assert_eq!(dialog.hint, None);
@@ -148,7 +152,10 @@ fn a_no_move_answer_keeps_the_no_moves_and_no_hint_answers() {
     let mut no_undo_ctx = context(false, true, false);
     no_undo_ctx.no_legal_moves = true;
     let no_undo = react(HintAnswer::NoMove, no_undo_ctx, None);
-    assert_eq!(no_undo.effect, Effect::Open(Modal::no_moves(false)));
+    assert_eq!(
+        no_undo.effect,
+        Effect::Open(DialogRequest::NoMoves { can_undo: false })
+    );
 
     let plain = react(HintAnswer::NoMove, context(true, true, true), None);
     assert_eq!(plain.effect, Effect::None);
@@ -169,7 +176,10 @@ fn a_no_win_answer_marks_no_card_and_always_opens_the_dialog() {
         );
         assert_eq!(with_undo.hint, None);
         assert!(with_undo.no_win);
-        assert_eq!(with_undo.effect, Effect::Open(Modal::no_win(true)));
+        assert_eq!(
+            with_undo.effect,
+            Effect::Open(DialogRequest::NoWin { can_undo: true })
+        );
         assert_eq!(with_undo.cue, Some(SoundCue::Illegal));
         assert_eq!(with_undo.status, None);
         assert!(!with_undo.counted);
@@ -177,7 +187,10 @@ fn a_no_win_answer_marks_no_card_and_always_opens_the_dialog() {
 
         for ctx in [context(false, true, dialog), context(true, false, dialog)] {
             let without_undo = react(HintAnswer::NoWinPossible, ctx, None);
-            assert_eq!(without_undo.effect, Effect::Open(Modal::no_win(false)));
+            assert_eq!(
+                without_undo.effect,
+                Effect::Open(DialogRequest::NoWin { can_undo: false })
+            );
             assert_eq!(without_undo.cue, Some(SoundCue::Illegal));
             assert_eq!(without_undo.status, None);
         }

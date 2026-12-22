@@ -9,6 +9,7 @@ use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 
+use super::super::Modal;
 use super::super::dialog;
 use super::super::help;
 use super::super::how_to_play::content::{Kind, Row};
@@ -18,7 +19,6 @@ use super::{
     close_rect, parts, span, text_width, width_in_for,
 };
 use crate::action::DockCommand;
-use crate::app::Modal;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};

@@ -7,9 +7,9 @@ use ratatui::crossterm::event::{
 };
 use ratatui::layout::Rect;
 
-use super::quit::QUIT_PROMPT;
 use super::{App, Modal};
 use crate::action::{Action, BoardCommand, BoardInput, Nav, Screen, WorkCommand};
+use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
     without_caps_lock,
@@ -214,7 +214,7 @@ impl App {
     fn global_action(&mut self, action: Action) -> Option<Effect> {
         match action {
             Action::Nav(nav) => match nav {
-                Nav::Help => Some(Effect::Open(Modal::help_for(self.input_scope()))),
+                Nav::Help => Some(Effect::Open(DialogRequest::Help)),
                 Nav::Rules => Some(Effect::HowToPlay),
                 Nav::Quit => Some(self.ask_to_quit()),
                 Nav::Up

@@ -6,7 +6,7 @@
 use ratatui::crossterm::event::KeyCode;
 
 use super::tabs::HelpTab;
-use crate::app::Modal;
+use crate::Modal;
 use crate::i18n::t;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;

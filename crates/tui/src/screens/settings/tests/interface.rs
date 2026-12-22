@@ -20,8 +20,8 @@ fn look_fields() -> Vec<Field> {
 }
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 
+use crate::Modal;
 use crate::action::Screen;
-use crate::app::Modal;
 use crate::audio::AudioChannel;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;

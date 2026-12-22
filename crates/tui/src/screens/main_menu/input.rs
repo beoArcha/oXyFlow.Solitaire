@@ -4,14 +4,13 @@ use super::banner::{self, BannerButton, BannerOutcome};
 use super::items::{Activation, MenuItem, activation, entries};
 use super::{MainMenu, MenuFocus, Stage, language_effect};
 use crate::action::Nav;
-use crate::app::Modal;
+use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::mouse::wheel_action;
 use crate::screens::focus::tab_forward;
 use crate::screens::game_select::GameSelect;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::language_picker::Pointed;
 use crate::widgets::menu_list::MenuList;
-use crate::widgets::too_small::QUIT_PROMPT;
 
 impl MainMenu {
     pub(super) fn handle_items(&mut self, action: Option<Nav>, ctx: &ViewCtx<'_>) -> Effect {
@@ -30,7 +29,7 @@ impl MainMenu {
             return effect;
         }
         if action == Nav::Back {
-            return Effect::Open(Modal::confirm(QUIT_PROMPT, Effect::Quit));
+            return Effect::Open(DialogRequest::confirm(QUIT_PROMPT, Effect::Quit));
         }
         if self.focus == MenuFocus::Language {
             return self.handle_selector(action, entries.len(), ctx);

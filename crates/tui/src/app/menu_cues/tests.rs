@@ -7,6 +7,7 @@ use ratatui::crossterm::event::{KeyCode, MouseButton, MouseEventKind};
 use super::super::menu_cues_tests::{click_label, cues_of, key, mouse, playing, settings_screen};
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::screens::stats::Target;
@@ -114,7 +115,7 @@ fn escape_and_the_close_button_play_the_back() {
     let mut h = settings_screen();
     assert_eq!(key(&mut h, KeyCode::Esc), [SoundCue::MenuBack]);
     h.app
-        .apply(Effect::Open(Modal::alert("common.error.storage")));
+        .apply(Effect::Open(DialogRequest::alert("common.error.storage")));
     assert_eq!(
         click_label(&mut h, &t("common.dialog.ok")),
         [SoundCue::MenuBack]
@@ -129,7 +130,7 @@ fn a_button_that_acts_plays_the_select_and_one_that_declines_the_back() {
         ("common.dialog.yes", SoundCue::MenuSelect),
         ("common.dialog.no", SoundCue::MenuBack),
     ] {
-        h.app.apply(Effect::Open(Modal::confirm(
+        h.app.apply(Effect::Open(DialogRequest::confirm(
             "board.confirm.restart",
             Effect::Restart,
         )));
@@ -220,7 +221,7 @@ fn a_click_on_a_blocked_row_is_unavailable_once_its_switch_has_the_focus() {
 fn the_sound_rows_of_the_quick_options_are_unavailable_without_a_device() {
     let mut h = playing();
     let state = QuickOptions::new(h.app.settings(), false);
-    h.app.apply(Effect::Open(Modal::Quick(state)));
+    h.app.open_modal(Modal::Quick(state));
     let sound = t("board.options.sound");
     assert_eq!(click_label(&mut h, &sound), [SoundCue::MenuMove]);
     assert_eq!(click_label(&mut h, &sound), [SoundCue::MenuUnavailable]);
@@ -287,7 +288,7 @@ fn escape_closes_the_search_of_the_game_list_with_a_back() {
 #[test]
 fn the_win_dialog_steps_its_channel_and_refuses_a_second_mute() {
     let mut h = playing();
-    h.app.apply(Effect::Open(Modal::win()));
+    h.app.apply(Effect::Open(DialogRequest::Win));
     assert_eq!(key(&mut h, KeyCode::Char('-')), [WIN_STEP]);
     assert_eq!(key(&mut h, KeyCode::Char('+')), [WIN_STEP]);
     assert_eq!(key(&mut h, KeyCode::Char('+')), []);

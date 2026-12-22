@@ -6,6 +6,7 @@ use super::super::menu_cues_tests::{click_label, cues_of, key, mouse, playing, s
 use super::*;
 use crate::action::{BoardCommand, BoardInput};
 use crate::app::{ConsoleFont, DisplayDeps, FontStep, Zone};
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::screens::stats::StatsScreen;
@@ -46,7 +47,7 @@ fn with_docked_help(steps: usize) -> Harness {
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 160, 50);
     menu_item(&mut h, steps);
-    h.app.apply(Effect::Open(Modal::help()));
+    h.app.apply(Effect::Open(DialogRequest::Help));
     h.lines();
     assert!(!h.app.modal_takes_keys());
     h
@@ -67,20 +68,20 @@ fn moves_window() -> Harness {
         reason: None,
     };
     let mut h = playing();
-    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
+    h.app.open_modal(Modal::Moves(MovesWindow::new(vec![
         entry(ACTIVE_ENTRY, BoardInput::Command(BoardCommand::Stock), true),
         entry(
             INACTIVE_ENTRY,
             BoardInput::Command(BoardCommand::Undo),
             false,
         ),
-    ]))));
+    ])));
     h
 }
 
 fn win_without_sound() -> Harness {
     let mut h = playing();
-    h.app.apply(Effect::Open(Modal::win()));
+    h.app.apply(Effect::Open(DialogRequest::Win));
     if let Some(Modal::Win(dialog)) = &mut h.app.modal {
         let win = &mut dialog.win;
         *win = WinState {

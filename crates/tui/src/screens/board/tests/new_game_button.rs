@@ -6,8 +6,8 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
+use crate::Modal;
 use crate::action::BoardCommand;
-use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::widgets::overlay::TextDialog;

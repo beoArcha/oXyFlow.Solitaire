@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 use super::super::{HelpTab, HelpWindow, HowToPlay};
 use super::dock_view;
 use super::{self as dock};
-use crate::app::Modal;
+use crate::Modal;
 use oxysol_core::GameFamily;
 
 #[path = "keys_tests.rs"]

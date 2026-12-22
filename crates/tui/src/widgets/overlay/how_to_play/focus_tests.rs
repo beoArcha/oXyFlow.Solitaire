@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
 use super::*;
-use crate::app::Modal;
+use crate::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
 use crate::screens::game_ui::rules_name_key;

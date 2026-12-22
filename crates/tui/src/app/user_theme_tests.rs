@@ -2,6 +2,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Color;
 
 use super::*;
+use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::settings::options::Field;
 use crate::screens::settings::tabs::Tab;
@@ -256,7 +257,7 @@ fn user_theme_alerts_and_custom_label_exist_and_fit_in_every_offered_locale() {
             "settings.theme.user_low_contrast",
             "settings.theme.user_missing",
         ] {
-            h.app.apply(Effect::Open(Modal::alert(alert_key)));
+            h.app.apply(Effect::Open(DialogRequest::alert(alert_key)));
             let box_text = modal_text(&mut h);
             assert!(
                 box_text.contains(&*t(alert_key)),

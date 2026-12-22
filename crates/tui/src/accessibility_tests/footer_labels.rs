@@ -52,7 +52,7 @@ fn esc_in_the_main_menu_item_list_opens_quit_confirmation() {
     h.press(KeyCode::Esc);
     assert!(matches!(
         h.app.modal(),
-        Some(crate::app::Modal::Text(TextDialog::Confirm {
+        Some(crate::Modal::Text(TextDialog::Confirm {
             prompt: "board.confirm.quit",
             ..
         }))

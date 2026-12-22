@@ -4,6 +4,7 @@ use super::help::Row;
 use super::*;
 use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav, Screen};
 use crate::app::SearchProgress;
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
 use crate::layout::InterfaceSize;
@@ -147,7 +148,7 @@ fn clicks_press_the_button_under_them() {
     assert_eq!(click_button(&mut pause, 0), Some(Effect::None));
     assert_eq!(
         click_button(&mut pause, 1),
-        Some(Effect::Open(Modal::confirm(
+        Some(Effect::Open(DialogRequest::confirm(
             "board.confirm.restart",
             Effect::Restart
         )))
@@ -155,7 +156,7 @@ fn clicks_press_the_button_under_them() {
     let mut pause_no_undo = Modal::pause(false);
     assert_eq!(
         click_button(&mut pause_no_undo, 1),
-        Some(Effect::Open(Modal::confirm(
+        Some(Effect::Open(DialogRequest::confirm(
             "board.confirm.restart_no_undo",
             Effect::Restart
         )))

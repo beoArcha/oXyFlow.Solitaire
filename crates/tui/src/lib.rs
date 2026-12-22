@@ -9,6 +9,7 @@ pub mod card_style;
 pub mod celebration;
 pub mod clipboard;
 pub mod clock;
+pub mod dialog;
 pub mod events;
 pub mod export;
 pub mod glyphs;
@@ -41,7 +42,7 @@ pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
     ScreenAction, ScreenKind, UiSnapshot,
 };
-pub use app::{App, Deps, Modal, SearchCommand, SearchProgress, Zone};
+pub use app::{App, Deps, SearchCommand, SearchProgress, Zone};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
 pub use celebration::CelebrationId;
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
@@ -67,3 +68,4 @@ pub use storage::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
 };
 pub use terminal::{TuiError, restore_terminal, run};
+pub use widgets::overlay::Modal;

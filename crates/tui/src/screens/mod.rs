@@ -23,9 +23,10 @@ pub use game_ui::{family_title_key, rules_name_key, variant_label_key};
 pub use variant_ui::{VariantUi, variant_ui};
 
 use crate::action::{BoardInput, Screen};
-use crate::app::{FontFacts, Modal, SearchCommand};
+use crate::app::{FontFacts, SearchCommand};
 use crate::audio::{AudioStatus, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
+use crate::dialog::DialogRequest;
 use crate::events::{LatestAchievement, Notice};
 use crate::glyphs::Glyphs;
 use crate::settings::{CardSizeSetting, Settings};
@@ -120,7 +121,7 @@ pub enum Effect {
         keep: bool,
         to: Screen,
     },
-    Open(Modal),
+    Open(DialogRequest<Effect>),
     /// Set the card size and save it with the settings (the zoom keys of the board).
     CardSize(CardSizeSetting),
     /// Run a board input as its key would, after a dialog closed (a button of the moves window).

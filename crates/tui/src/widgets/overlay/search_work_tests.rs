@@ -6,7 +6,7 @@ use std::time::Duration;
 use ratatui::layout::Rect;
 
 use super::TextDialog;
-use crate::app::Modal;
+use crate::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;

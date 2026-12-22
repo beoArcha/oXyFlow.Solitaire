@@ -12,8 +12,9 @@ use super::{
     assert_buffer_clean, draw_buffer, find_text_cell, find_text_cell_in_rows,
     storage_with_history_and_save, with_wide_locale,
 };
+use crate::Modal;
 use crate::action::{Nav, Screen};
-use crate::app::{FontFacts, Modal};
+use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::celebration;
 use crate::glyphs::Glyphs;

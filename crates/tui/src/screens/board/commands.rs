@@ -5,8 +5,8 @@ use oxysol_core::{MerciState, Move, PileSnapshot};
 use super::cursor::{Cursor, Dir, closest, focusable, max_depth, nearest};
 use super::{BoardScreen, status};
 use crate::action::{BoardCommand, BoardInput, Nav, Screen};
-use crate::app::Modal;
 use crate::audio::SoundCue;
+use crate::dialog::DialogRequest;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::Effect;
 use crate::settings::HintMode;
@@ -104,7 +104,9 @@ impl BoardScreen {
                 BoardCommand::BestMove => self.best_move(),
                 BoardCommand::Winnable => self.winnable(),
                 BoardCommand::Finish => self.finish_key(),
-                BoardCommand::Pause => Effect::Open(Modal::pause(self.undo_allowed)),
+                BoardCommand::Pause => Effect::Open(DialogRequest::Pause {
+                    undo_allowed: self.undo_allowed,
+                }),
                 BoardCommand::Restart => self.confirm_restart(),
                 BoardCommand::NewGame => self.confirm_new_game(),
                 BoardCommand::CopySeed => self
@@ -284,14 +286,14 @@ impl BoardScreen {
         } else {
             "board.confirm.restart_no_undo"
         };
-        Effect::Open(Modal::confirm(prompt, Effect::Restart))
+        Effect::Open(DialogRequest::confirm(prompt, Effect::Restart))
     }
 
     fn confirm_new_game(&self) -> Effect {
         let Some(session) = &self.session else {
             return Effect::None;
         };
-        Effect::Open(Modal::confirm(
+        Effect::Open(DialogRequest::confirm(
             "board.confirm.new_game",
             Effect::Start {
                 variant: session.variant(),

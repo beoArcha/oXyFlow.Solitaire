@@ -6,6 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::menu_cues_tests::{click_label, cues_of, key, settings_screen};
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
+use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, t};
 use crate::screens::Effect;
 use crate::settings::GlyphMode;
@@ -90,7 +91,7 @@ fn backspace_in_a_text_field_is_as_silent_as_typing() {
 #[test]
 fn a_dialog_over_a_text_field_keeps_its_cues() {
     let mut h = game_list_searching("sp");
-    h.app.apply(Effect::Open(Modal::help()));
+    h.app.apply(Effect::Open(DialogRequest::Help));
     assert!(h.app.modal_takes_keys());
     let docked = cues_of(&mut h, |h| h.type_char('d'));
     assert_eq!(docked, [SoundCue::MenuStep(AudioChannel::Menu)]);

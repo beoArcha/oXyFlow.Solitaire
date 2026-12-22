@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 use super::command_line::{self, CommandLine, VIEW_ROWS};
 use super::help;
 use super::tabs::HelpTab;
-use crate::app::Modal;
+use crate::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
 use crate::input::Input;

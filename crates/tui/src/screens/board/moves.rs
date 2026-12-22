@@ -6,8 +6,8 @@ use super::choices::{Choice, choices_at, quick, waste_quick, waste_to};
 use super::moves_reasons::{pick_error, status_key};
 use super::status;
 use super::{BoardScreen, Pick};
-use crate::app::Modal;
 use crate::audio::SoundCue;
+use crate::dialog::DialogRequest;
 use crate::screens::Effect;
 use crate::settings::WasteKey;
 use crate::storage::counters::MoveSource;
@@ -353,13 +353,15 @@ impl BoardScreen {
         self.declined = false;
         if self.is_won() {
             self.leave_panel();
-            return Effect::Open(Modal::win());
+            return Effect::Open(DialogRequest::Win);
         }
         if let Some(session) = self.session.as_ref()
             && session.legal_moves().is_empty()
             && self.drawn.aids.no_moves_dialog
         {
-            return Effect::Open(Modal::no_moves(self.undo_allowed && session.can_undo()));
+            return Effect::Open(DialogRequest::NoMoves {
+                can_undo: self.undo_allowed && session.can_undo(),
+            });
         }
         Effect::None
     }
