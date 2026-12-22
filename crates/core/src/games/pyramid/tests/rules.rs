@@ -199,16 +199,16 @@ fn relaxed_allows_two_recycles_after_the_first_pass() {
         assert_accepted(&mut game, Move::Stock);
         assert_accepted(&mut game, Move::Stock);
     }
-    assert_rejected(&game, Move::Stock, MoveError::StockEmpty);
+    assert_rejected(&game, Move::Stock, MoveError::PassesExhausted);
 }
 
 #[test]
 fn classic_has_no_recycle() {
     let game = stock_table(PyramidRules::Classic, "", "AS");
-    assert_rejected(&game, Move::Stock, MoveError::StockEmpty);
+    assert_rejected(&game, Move::Stock, MoveError::PassesExhausted);
     let mut game = stock_table(PyramidRules::Classic, "2S", "AS");
     assert_accepted(&mut game, Move::Stock);
-    assert_rejected(&game, Move::Stock, MoveError::StockEmpty);
+    assert_rejected(&game, Move::Stock, MoveError::PassesExhausted);
 }
 
 #[test]

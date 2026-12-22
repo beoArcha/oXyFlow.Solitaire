@@ -278,7 +278,7 @@ impl BoardScreen {
     /// The sentence of a refused move: "solved" once the game is won, else the engine's reason.
     fn refusal_key(&self, error: &MoveError) -> &'static str {
         match self.session.as_ref() {
-            Some(session) if !self.is_won() => status_key(session, error),
+            Some(_) if !self.is_won() => status_key(error),
             _ => status::SOLVED,
         }
     }

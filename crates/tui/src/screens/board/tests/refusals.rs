@@ -2,7 +2,9 @@
 //! labels Pyramid's guide and `Do:` row give its pick, the status on Enter that names the same
 //! reason, and the one `Turn stock` row of the stock.
 
-use oxysol_core::{DrawCount, FreeCellRules, Move, MoveError, PileRef, PyramidRules, Variant};
+use oxysol_core::{
+    DrawCount, FreeCellRules, Move, MoveError, PileRef, PyramidRules, Variant, YukonRules,
+};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
@@ -54,9 +56,9 @@ fn every_move_error_has_a_reason_text() {
         (MoveError::NotAPair, "They do not add up to 13"),
         (MoveError::Blocked, "The card is covered"),
     ];
-    let h = start(KLONDIKE, SEED);
+    let _h = start(KLONDIKE, SEED);
     for (error, text) in expected {
-        let reason = Reason::of_error(session(&h), &error);
+        let reason = Reason::of_error(&error);
         assert_eq!(t(reason_key(reason)), text, "{error:?}");
     }
 }
@@ -109,6 +111,35 @@ fn pyramid_says_no_passes_left_after_the_last_pass() {
             .as_deref(),
         Some("No passes left")
     );
+}
+
+#[test]
+fn a_blocked_single_pass_stock_says_the_stock_is_empty() {
+    for variant in [
+        Variant::Golf,
+        Variant::TriPeaks,
+        Variant::Yukon(YukonRules::Australian),
+    ] {
+        let mut h = start(variant, SEED);
+        while legal(&h).contains(&Move::Stock) {
+            h.type_char('s');
+        }
+        h.type_char('s');
+        assert_eq!(status(&h), Some("board.error.stock_empty"), "{variant:?}");
+        assert!(
+            h.text().contains("Illegal move: the stock is empty."),
+            "{variant:?}: {}",
+            h.text()
+        );
+        at(&mut h, PileRef::Stock, 1);
+        assert_eq!(
+            entry(&h, BoardCommand::Stock)
+                .and_then(|entry| entry.reason)
+                .as_deref(),
+            Some("Nothing to turn over"),
+            "{variant:?}"
+        );
+    }
 }
 
 #[test]
