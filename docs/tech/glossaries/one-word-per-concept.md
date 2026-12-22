@@ -5,8 +5,8 @@
 This table fixes one word per concept and language and lists every value that has to change. It replaces the term
 table of the R6 report, which is not in the repository. It was built on 2026-12-16 from `main` (a5dc3d92) for the
 eight languages of phase 8 and extended on 2026-12-21 from `main` (622fcb50) for the five languages of phase 9
-(`ja-JP` and `zh-CN` follow after P9-23 and P9-24). The language glossaries in this folder and
-`docs/tech/pl-glossary.md` follow it. A glossary entry that disagrees is corrected in the same task.
+(`ja-JP` and `zh-CN` follow after P9-23 and P9-24). The language glossaries in this folder, the Polish one
+among them, follow it. A glossary entry that disagrees is corrected in the same task.
 
 ## Contents
 
@@ -251,7 +251,7 @@ only correct words.
 
 ## 5. How a language task is checked
 
-- The language's glossary (`docs/tech/glossaries/<lang>.md`, Polish `docs/tech/pl-glossary.md`) carries the words of
+- The language's glossary (`docs/tech/glossaries/<locale>.md`, named like its `locales/` folder) carries the words of
   section 2.
 - `cargo xtask-art locale-diff` is clean.
 - The fit tests of `cargo xtask check --quick` pass.
