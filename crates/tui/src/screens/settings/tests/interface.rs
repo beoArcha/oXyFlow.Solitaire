@@ -406,3 +406,15 @@ fn the_interface_size_note_follows_a_change_and_a_resize_with_settings_open() {
     h.resize(100, 30);
     assert!(row_now(&mut h).ends_with("XL (using L)"));
 }
+
+#[test]
+fn the_interface_size_note_counts_the_room_a_docked_help_window_leaves() {
+    set_locale(Locale::EnUs);
+    let mut h = xl_game(Variant::BelleLucie, (160, 50));
+    let alone = interface_row(&mut h);
+    assert!(alone.ends_with("XL"), "{alone}");
+    h.press(KeyCode::F(1));
+    h.type_char('d');
+    let row = line_of(&mut h, &t("settings.row.interface_size"));
+    assert!(row.contains("XL (using "), "{row}");
+}

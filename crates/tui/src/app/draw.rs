@@ -21,16 +21,16 @@ impl App {
             too_small::draw(frame, area, &ctx, self.quit_asked);
             return;
         }
+        let split = self.dock_split();
+        let screen = split.map_or(area, |(_, rest)| rest);
         if self.screen == Screen::Settings {
             let board_scale = self
                 .screens
                 .board
-                .scale_at(area, &ctx)
+                .scale_at(screen, &ctx)
                 .map(|used| (self.settings.interface_size, used));
             self.screens.settings.set_board_scale(board_scale);
         }
-        let split = self.dock_split();
-        let screen = split.map_or(area, |(_, rest)| rest);
         let other_focused = split.is_some() && self.dock.focused;
         self.screens
             .active_mut(self.screen)

@@ -367,11 +367,7 @@ impl BoardScreen {
 
     /// The interface size step the board of the running game resolves at `area` with the settings
     /// of `ctx`, computed fresh; `None` without a game.
-    pub(crate) fn scale_at(
-        &self,
-        area: Rect,
-        ctx: &ViewCtx<'_>,
-    ) -> Option<crate::layout::InterfaceSize> {
+    pub(crate) fn scale_at(&self, area: Rect, ctx: &ViewCtx<'_>) -> Option<InterfaceSize> {
         self.place(area, ctx)
             .geometry
             .map(|geometry| geometry.scale)

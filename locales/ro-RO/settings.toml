@@ -174,7 +174,7 @@ font_keys_windows_terminal = "Ctrl+= / Ctrl+-"
 font_keys_linux = "Ctrl+Shift+= / Ctrl+-"
 font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} (nevoie de {needed} coloane, acum {now})"
-using_step = "{value} (folosit: {used})"
+using_step = "{value} (folosită: {used})"
 
 needs_privileges = "cere privilegii"
 in_game_only = "Doar în joc"

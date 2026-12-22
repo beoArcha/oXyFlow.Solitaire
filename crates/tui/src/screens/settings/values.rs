@@ -22,11 +22,11 @@ use crate::settings::{
     ColorMode, FullScreen, GlyphMode, InterfaceSize, Settings, TerminalKind, VALUE_OFF_KEY,
     VALUE_ON_KEY,
 };
+use crate::theme::ThemeId;
 
 /// The chosen interface size the running game's board was placed with, and the step its layout
 /// resolved to at the current window size.
 pub(crate) type BoardScale = (InterfaceSize, InterfaceSize);
-use crate::theme::ThemeId;
 
 const fn theme_key(theme: ThemeId) -> &'static str {
     match theme {

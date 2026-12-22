@@ -174,7 +174,7 @@ font_keys_windows_terminal = "Ctrl+= / Ctrl+-"
 font_keys_linux = "Ctrl+Shift+= / Ctrl+-"
 font_keys_macos = "Cmd+= / Cmd+-"
 needs_columns = "{value} ({needed} colonnes requises, actuel {now})"
-using_step = "{value} (utilisé : {used})"
+using_step = "{value} (utilisée : {used})"
 
 needs_privileges = "privilèges requis"
 in_game_only = "En jeu seulement"
