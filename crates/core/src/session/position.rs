@@ -13,7 +13,7 @@ use std::hash::{Hash, Hasher};
 
 /// The key of a position: the piles, their card ids and which cards are face up. Keys are derived
 /// from the game and never saved, so a key means something only within one session.
-pub(super) fn position_key(piles: &[PileSnapshot]) -> u64 {
+pub(crate) fn position_key(piles: &[PileSnapshot]) -> u64 {
     let mut hasher = DefaultHasher::new();
     for snapshot in piles {
         snapshot.pile.hash(&mut hasher);

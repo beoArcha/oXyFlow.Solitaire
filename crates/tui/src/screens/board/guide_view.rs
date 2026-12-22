@@ -19,11 +19,13 @@ impl BoardScreen {
         };
         let game = facts.lines(ctx.theme.style(Token::Text, Token::Surface));
         let guidance = self.guidance();
+        let wins = self.win_lines();
         let guide = Guide {
             variant: session.variant(),
             usable: guidance.as_ref().map_or(&[][..], |g| &g.usable),
             undo_allowed: self.undo_allowed,
             game: &game,
+            wins: &wins,
         };
         guide::window_lines(&guide, width, ctx)
     }

@@ -40,6 +40,11 @@ const SITE_PAGE_SOURCES: [&str; 15] = [
     "crates/tui/src/widgets/overlay/how_to_play/",
     "crates/tui/src/widgets/overlay/mod.rs",
 ];
+/// The limits of the levels of a win. `xtask` holds the test that compares the two files.
+const WIN_LIMITS: [&str; 2] = [
+    "crates/core/src/curated/limits.toml",
+    "crates/core/src/curated/limits.rs",
+];
 const ALL_FILE_NAMES: [&str; 4] = [
     "Cargo.toml",
     "Cargo.lock",
@@ -117,7 +122,7 @@ fn owners(path: &str) -> &'static [&'static str] {
     } else if path.starts_with("crates/audio/") {
         &[AUDIO]
     } else if path.starts_with("crates/core/") {
-        if is_site_page_source(path) {
+        if is_site_page_source(path) || WIN_LIMITS.contains(&path) {
             &[CORE, XTASK]
         } else {
             &[CORE]
@@ -341,6 +346,21 @@ mod tests {
                 "{path}"
             );
         }
+    }
+
+    #[test]
+    fn the_limits_of_the_win_levels_select_xtask_too() {
+        for path in WIN_LIMITS {
+            assert_eq!(
+                select([path]),
+                packages(&[CORE, TUI, ROOT, XTASK]),
+                "{path}"
+            );
+        }
+        assert_eq!(
+            select(["crates/core/src/curated/rating.rs"]),
+            packages(&[CORE, TUI, ROOT])
+        );
     }
 
     #[test]

@@ -38,7 +38,9 @@ Every deal has a **seed**. Copy it with `c` to replay or share the deal.
   in Settings, Gameplay. The game menu marks every game that has no such search.
 - **Is it winnable?** During a game, `w` asks the solver two questions at once and shows both answers on the board:
   whether this deal can be won (`This deal:`) and whether it can still be won from where you are (`From here:`). Each
-  answer is winnable, not winnable or unknown, with a sign as well as a color.
+  answer is winnable, not winnable or unknown, with a sign as well as a color. A win also gets one of five levels, from very
+  easy to very hard, and the length of the win that was found; there may be a shorter one. The level of the deal is
+  that of the whole game, the level from here that of the rest of it. Rules with too few winnable deals are not rated.
 - **New game from seed.** Choose the game first, then where the seed comes from: type one, pick one of the deals you
   have already played (newest first, with the result and the time), let the game choose a random one of them, or take
   one of the **curated deals**.

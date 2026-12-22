@@ -30,6 +30,7 @@ mod status;
 #[cfg(test)]
 mod tests;
 mod view;
+mod win_told;
 mod winnable;
 mod zoom;
 
@@ -42,6 +43,7 @@ use ratatui::layout::Rect;
 
 use self::assist::AssistTally;
 use self::cursor::Cursor;
+pub(crate) use self::header::Answers;
 use self::mouse::Pointer;
 #[cfg(feature = "dev")]
 pub use self::play_code::PlayError;
@@ -94,6 +96,9 @@ impl BoardScreen {
         self.assist = AssistTally::default();
         self.deal = DealCheck::Unchecked;
         self.here = DealCheck::Unchecked;
+        self.deal_win = None;
+        self.here_win = None;
+        self.win_told = None;
         self.work_started = None;
         self.deal_started = None;
         self.here_started = None;
@@ -115,8 +120,7 @@ impl BoardScreen {
         self.pointer = Pointer::default();
         self.finishing = None;
         self.assist.restarted(moves_applied);
-        self.here = DealCheck::Unchecked;
-        self.here_started = None;
+        self.set_here(DealCheck::Unchecked);
         self.work_hits = Default::default();
         self.work_stop = None;
         self.clock = GameClock::stopped(Duration::ZERO);

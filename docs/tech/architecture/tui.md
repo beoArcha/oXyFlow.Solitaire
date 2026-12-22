@@ -679,7 +679,7 @@ and leaves the history list at least 4 rows at the minimum size (`MIN_LIST_ROWS`
 
 `solver.rs` holds the service the TUI asks: `Proof { Winnable, Unwinnable, Unknown }`,
 `Query { id, variant, seed, options: GameOptions, played: Vec<Move> }` (`played` is empty for a deal, and the moves from the deal to a position
-in play otherwise, O-115), `Answer { id, proof, moves, nodes, stopped }`, `enum Lane { Deals, Position }` and
+in play otherwise, O-115), `Answer { id, proof, moves, level, nodes, stopped }`, `enum Lane { Deals, Position }` and
 `trait Solver { submit, cancel(lane), poll }`. A query belongs to the lane `Query::lane` names: a position in play has its
 own, so it never waits behind a batch of deals. `submit` queues a query and never blocks, `poll` returns the answers that
 arrived, oldest first within a lane, `cancel(lane)` stops any running query of that lane within one poll (`STOP_POLL_NODES`)
@@ -687,7 +687,8 @@ and drops the queries of that lane not yet started, leaving the other lane alone
 never shown as a verdict. The binary wires `oxysol::solver::ThreadSolver`: one
 worker thread per lane, both written once (`Worker`), each with its own generation counter for cancelling and its own
 answers, running `oxysol_tui::solve_query`, which calls `oxysol_core::solve_stoppable_with` with
-`SolveBudget::default_for_with(variant, options)`, both lowered below the UI thread; at most two searches run at the same time,
+`SolveBudget::default_for_with(variant, options)` and then `curated::rating::level_of_win` for the level of a win
+(`Answer::win` gives `Win { level, length }`), both lowered below the UI thread; at most two searches run at the same time,
 one per lane, and at most one heavy search (`Query::is_heavy` → `oxysol_core::is_heavy_search` / `SolverRecipe::is_heavy`, against `HEAVY_THRESHOLD_BYTES`, T-70) runs at a time, so when `Lane::Position`
 needs a heavy search while `Lane::Deals` runs one, the deals search is stopped and re-asked after the position answer, keeping
 both lanes together within 32 MiB of solver heap. A thread that has stopped answers `Unknown` for every query of its lane, so a search never waits for
@@ -726,7 +727,7 @@ they are and queued as one background query; a resumed game is checked again. Th
 `BoardScreen::set_deal(DealCheck)`; `DealCheck { Unchecked, Checking, Known(Proof) }` adds one fact to the game
 information (`Facts`, so the Compact header row and the `Game` compartment both show it): `This deal: ▲ checking...`
 (the sign of `SolverWorkWidget`, below),
-`This deal: √ winnable`, `This deal: ? unknown`, `This deal: × not winnable` (a sign and a word, `+`, `x`, `?` in the ASCII glyph
+`This deal: √ winnable, hard`, `This deal: ? unknown`, `This deal: × not winnable` (a sign and a word, `+`, `x`, `?` in the ASCII glyph
 set, from `Glyphs::proof_mark`); a random game dealt without the option says nothing until `w` asks (below). Every
 proof of the running deal is written to its history row with `Storage::record_proof` (a failure is logged, not
 alerted: the mark is advisory). The statistics history has a `Winnable` column (`yes`, `no`, `unknown`, and the
@@ -750,8 +751,9 @@ move, undo, redo, auto-finish, another game) and cancels the `Position` lane, an
 an answer that is already waiting is never given to the new position. Starting, resuming and restarting a game drop the
 answer too, because the new game may be at the same `Spot`. No command that moves cards knows about the check; an answer
 with an old id belongs to no stage and is ignored. `w` again at the same position asks nothing: while it is checking
-nothing happens, with a result the status line repeats the answer. The two answers never contradict each other: a
-winnable position makes the deal winnable (shown, and stored as for any proof); a deal that is not winnable is the answer
+nothing happens, with a result the status line repeats the answer (of a win, its length and its level in turn). The two answers never contradict each other: a
+winnable position makes the deal winnable (shown, and stored as for any proof) and ends a check of the deal that still runs, so
+the deal is then winnable without a level (`This deal: √ winnable`); a deal that is not winnable is the answer
 for the position too: it is not asked, and a check of it that runs or has ended as unknown becomes not winnable. The
 answers are the facts `This deal: ...` and `From here: ...`, in this order (`Facts`, fed by `BoardScreen::answers`; the
 header drops the stock counter first, then the `From here` fact, then the `This deal` fact, and a fallen-back card size note after
@@ -763,6 +765,16 @@ in the facts. The check marks nothing in the statistics and counts as no hint (T
 go (`priority::WINNABLE`), the possible moves panel has one entry more (`moves_rows` grew by one row at every interface
 size), the guide panel one key row more (`w`), and a guide panel too short for its sections drops, in this order, the `n` row,
 the mouse section, the legend and the goal, never a key.
+
+*How hard a win is (T-107):* the two facts name the level of a win in words of their own, `This deal: √ winnable, hard` for the
+whole game and `From here: √ winnable, rest: easy` for what is left of it (`board.level.*`, `board.level_rest.*`), or `not rated`
+when the rules in play have no limits. The other answers have no level. `BoardScreen::{win, set_win}` hold the two wins and
+`screens/board/win_told.rs` writes their texts. The status line has no room for the level and the length together, so it tells
+what the facts leave out: the length when they show the level, otherwise the level, and `w` then tells the other. After a question
+about a position a late answer about the deal, of any kind, changes the facts and the guide window only, never the status line. The length reads "a win in about N moves was found", N in steps of five
+(`LENGTH_STEP`), and never says that N moves are needed, because the solver does not look for the shortest win. The guide window
+has both levels and both lengths and explains the level (`board.guide.level_note`). In the row of the quick options an answer that
+does not fit in full leaves out the word for a win, which its sign says too (`BoardScreen::short_answers`).
 
 ### Best move / super hint (P8-32, T-70)
 

@@ -141,6 +141,7 @@ fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_
         usable,
         undo_allowed: scene.undo_allowed,
         game: &lines,
+        wins: &[],
     };
     guide::draw(frame.buffer_mut(), rect, &panel, ctx);
     super::latest::on_game_box(frame, rect, ctx);

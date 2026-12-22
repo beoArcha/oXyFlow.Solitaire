@@ -17,10 +17,11 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::{InterfaceSize, Scale};
-use crate::screens::board::BoardScreen;
+use crate::screens::board::{Answers, BoardScreen};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Aid;
 use crate::theme::Token;
+use crate::widgets::text::width as text_width;
 
 /// The ring index of the first button, right after the aid rows.
 pub(super) const BUTTON_START: usize = AID_START + Aid::ALL.len();
@@ -308,11 +309,21 @@ pub(super) fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize
     }
 }
 
-fn answers_text(board: &BoardScreen, glyphs: &Glyphs, now: Instant) -> String {
+/// Both answers in one row of `width` columns; when they do not fit in full, each says its level and
+/// leaves the word for a win to its sign.
+fn answers_text(board: &BoardScreen, glyphs: &Glyphs, now: Instant, width: usize) -> String {
     if !board.winnable_available() {
         return t("board.status.winnable_off").into_owned();
     }
-    let answers = board.answers(glyphs, now);
+    let full = joined(board.answers(glyphs, now));
+    if text_width(&full) <= width {
+        full
+    } else {
+        joined(board.short_answers(glyphs, now))
+    }
+}
+
+fn joined(answers: Answers) -> String {
     let separator = t("board.action.separator");
     match (answers.deal, answers.here) {
         (Some(deal), Some(here)) => format!("{deal}{separator}{here}"),
@@ -326,7 +337,7 @@ fn answers_text(board: &BoardScreen, glyphs: &Glyphs, now: Instant) -> String {
 pub(super) fn draw_answers(frame: &mut Frame, area: Rect, board: &BoardScreen, ctx: &ViewCtx<'_>) {
     frame.render_widget(
         Paragraph::new(Line::styled(
-            answers_text(board, ctx.glyphs, ctx.now),
+            answers_text(board, ctx.glyphs, ctx.now, usize::from(area.width)),
             ctx.theme.style(Token::Text, Token::Surface),
         )),
         area,

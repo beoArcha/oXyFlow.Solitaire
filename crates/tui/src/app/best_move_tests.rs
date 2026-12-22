@@ -283,6 +283,7 @@ fn a_move_while_thinking_cancels_the_search_and_ignores_late_answer() {
         id: query_id,
         proof: Proof::Winnable,
         moves,
+        level: None,
         nodes: 10,
         stopped: false,
     });

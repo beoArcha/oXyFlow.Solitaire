@@ -3,8 +3,8 @@
 //! deals per variant.
 
 mod render;
-mod scan;
-mod score;
+pub mod scan;
+pub mod score;
 #[cfg(test)]
 mod tests;
 
@@ -30,8 +30,6 @@ pub enum CuratedSeedsError {
     },
     #[error("seed {seed} of `{variant}` does not replay to a win")]
     NotReplayable { variant: String, seed: u64 },
-    #[error("the hint of `{variant}` seed {seed} is not a legal move")]
-    IllegalHint { variant: String, seed: u64 },
     #[error("the scan of `{variant}` panicked")]
     ScanPanicked { variant: String },
     #[error("cannot write `{path}`")]

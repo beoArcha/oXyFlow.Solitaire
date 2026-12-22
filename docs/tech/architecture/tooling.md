@@ -34,7 +34,7 @@ Commands, CI jobs, release steps and test locations live in [workflow.md](../wor
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
 | `cargo xtask-art site-pages` | writes the generated controls page, the rules list page and one rules page per family for every offered language, with their nested entries in `SUMMARY.md`; a unit test compares the committed pages with the generator and names the command when stale | authoring; its test runs in every check |
 
-The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`, `curated-seeds`, `scenarios`, `site-pages`) sit behind
+The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`, `curated-seeds`, `win-levels`, `scenarios`, `site-pages`) sit behind
 the `art` feature of `xtask` so every other command builds without `oxysol-tui`, `oxysol-core`, `ratatui` and `oxysol-snapshot`
 (O-67 F4, T-76). Run them with `cargo xtask-art <command>` (alias of `cargo run -p xtask --features art --`); without the
 feature they fail with that hint. `cargo xtask check` builds and tests `xtask` with the feature, so the icon check
@@ -47,6 +47,13 @@ table and [curated-seeds.md](../curated-seeds.md) (E, L, H and D of every chosen
 into five quintiles, and replays every chosen seed before writing. Run it in a release build:
 `cargo run --release -p xtask --features art -- curated-seeds`. Its output is deterministic apart from the run-time line
 of the report.
+
+Levels of a win (decision T-107): `cargo xtask-art win-levels` (`xtask/src/win_levels/`) solves the deals of every
+variant with a solver under every combination of its rule options and writes `crates/core/src/curated/limits.toml` and the
+same numbers as the table `limits.rs` beside it. It scans the seeds as `curated-seeds` does, with four worker threads, and
+took 292 s in a release build: `cargo run --release -p xtask --features art -- win-levels`. A set of rules with fewer than
+15 winnable deals in seeds 0 to 4999 is listed as unrated; a default set without limits is an error. The numbers do not depend
+on the number of threads. See [engine.md](engine.md#how-hard-a-win-is-t-107).
 
 Definitions used by `xtask lint`:
 

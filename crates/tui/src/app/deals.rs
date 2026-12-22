@@ -8,6 +8,7 @@ use oxysol_core::{GameOptions, Variant};
 
 use super::search::{SEED_CAP, Search, SearchCommand, Step};
 use super::{App, Modal};
+use crate::screens::board::Question;
 use crate::screens::stats::Target;
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
 use crate::storage::GameId;
@@ -144,10 +145,11 @@ impl App {
         let Some(search) = self.search.as_ref() else {
             return;
         };
-        let (variant, options, undo_allowed, moves) = (
+        let (variant, options, undo_allowed, win, moves) = (
             search.variant,
             search.options,
             search.undo_allowed,
+            search.found_win,
             search.found_moves.clone(),
         );
         self.end_search();
@@ -161,6 +163,7 @@ impl App {
             undo_allowed,
             Origin::Searched(Proof::Winnable),
         );
+        self.screens.board.set_win(Question::Deal, win);
         self.record_deal_moves(variant, seed, options.for_variant(variant), moves);
     }
 
@@ -268,13 +271,14 @@ impl App {
         let Some(search) = self.search.as_mut() else {
             return;
         };
-        let moves = answer.moves.clone();
+        let (win, moves) = (answer.win(), answer.moves.clone());
         match search.record(answer) {
             Step::Found(seed) => {
                 self.solver.cancel(Lane::Deals);
                 if let Some(search) = self.search.as_mut() {
                     search.found = Some(seed);
                     search.found_moves = moves;
+                    search.found_win = win;
                 }
                 self.advance_search();
             }
@@ -319,6 +323,7 @@ impl App {
             self.record_deal_moves(variant, seed, options, answer.moves.clone());
         }
         self.screens.board.set_deal(DealCheck::Known(proof));
+        self.screens.board.set_win(Question::Deal, answer.win());
         self.record_proof(proof);
         self.on_deal_answer(proof, &answer.moves);
     }

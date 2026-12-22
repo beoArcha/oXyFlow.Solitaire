@@ -16,6 +16,7 @@ solvers: everything that decides what a move does. Part of the [architecture con
   - [Canfield (P8-05, T-98)](#canfield-p8-05-t-98)
   - [La Belle Lucie (P9-06, T-98)](#la-belle-lucie-p9-06-t-98)
 - [Solver](#solver)
+  - [How hard a win is (T-107)](#how-hard-a-win-is-t-107)
 - [Serialized names](#serialized-names)
 - [Session and history](#session-and-history)
   - [What a hint may know](#what-a-hint-may-know)
@@ -457,6 +458,37 @@ every flipped bit. `oracle.rs` is the only exhaustive search: it walks the engin
 of the rules (`Table`), never a model, and judges each claim of the solver: a position the dead
 test gives up is lost, a win is a win, and an exhausted space holds none. A new family is added to
 `models.rs`, runs these checks, and supplies only its extreme steps and its small positions.
+
+### How hard a win is (T-107)
+
+`curated::rating::level_of_win(variant, seed, options, played, &Report, stop) -> Option<Difficulty>` gives a
+win of the solver one of the five levels of the curated deals. It reads the report of the search that
+has already run and starts no other. `None` means no level: the report holds no win, or the rules in
+play are not rated.
+
+- **Measures** (`Measures`): `effort`, the positions the solver generated; `length`, the moves of the
+  win it found; `hints_win`, whether the rule hints alone win from the position (`rating::hints_win`,
+  at most 2,000 steps, ending at a repeated position or when no hint is left).
+- **Score:** 0.6 × the place of the effort + 0.4 × the place of the length − 300 when the hints win. A
+  place is 0 to 1000 on a scale of 21 points per set of rules (`SCALE_POINTS`), interpolated between
+  them; a value that several points share lies in their middle. Four limits (`LEVEL_LIMITS`) cut the
+  scores into five levels.
+- **Cost:** the hints are played once, after a win only, and not at all when the win is very easy
+  without them, because they can only lower the score. `stop` is asked before every move of that
+  game; a level worked out while it answered yes is thrown away.
+- **Rules:** `Limits::of(variant, options)` finds the limits by the variant and the options that differ
+  from its defaults. A set of rules without limits of its own is never read on the limits of another.
+- **Position in play:** its win is read on the scale of whole deals under the same rules, so the levels of
+  the rest of a game become easier as the game goes on.
+
+`curated/limits.toml` holds the limits for people, with a comment on how they were measured. The engine
+reads no files and has no TOML parser, so `cargo xtask-art win-levels` writes the same numbers into
+`curated/limits.rs`, and a test in `xtask` compares the two. Run the command again after a change to a
+solver, a default budget, a rule option or the rule hints. `crates/core/tests/curated_seeds.rs` solves
+the curated deals and fails when one no longer gets the level it is listed under: the first very easy deal of
+every variant in the normal suite, all of them in the ignored `every_curated_seed_is_winnable_and_replays`,
+which is run by hand in a release build. A faster unit test holds the limits against the measures written in
+[curated-seeds.md](../curated-seeds.md).
 
 ## Serialized names
 

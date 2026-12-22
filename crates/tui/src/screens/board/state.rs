@@ -13,14 +13,15 @@ use super::controls;
 use super::cursor::Cursor;
 use super::finish::Finishing;
 use super::mouse::Pointer;
-use super::winnable::WorkTarget;
+use super::win_told::WinPart;
+use super::winnable::{Question, WorkTarget};
 use crate::audio::SoundCue;
 use crate::clock::GameClock;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::ViewCtx;
 use crate::screens::game_ui::family_ui;
 use crate::settings::{Aids, CardSizeSetting, InterfaceSize, Settings};
-use crate::solver::DealCheck;
+use crate::solver::{DealCheck, Win};
 use crate::storage::GameId;
 use crate::widgets::moves::PanelMap;
 
@@ -117,6 +118,10 @@ pub struct BoardScreen {
     pub(super) assist: AssistTally,
     pub(super) deal: DealCheck,
     pub(super) here: DealCheck,
+    pub(super) deal_win: Option<Win>,
+    pub(super) here_win: Option<Win>,
+    /// What the status line told last about a win; it outlives the note, which every key clears.
+    pub(super) win_told: Option<(Question, WinPart)>,
     pub(super) work_started: Option<Instant>,
     pub(super) deal_started: Option<Instant>,
     pub(super) here_started: Option<Instant>,
@@ -160,6 +165,9 @@ impl Default for BoardScreen {
             assist: AssistTally::default(),
             deal: DealCheck::Unchecked,
             here: DealCheck::Unchecked,
+            deal_win: None,
+            here_win: None,
+            win_told: None,
             work_started: None,
             deal_started: None,
             here_started: None,
@@ -184,9 +192,11 @@ impl Default for BoardScreen {
 }
 
 impl BoardScreen {
-    /// Tells the header what is known about the running deal.
+    /// Tells the header what is known about the running deal; what was told about an earlier win of
+    /// it is forgotten.
     pub fn set_deal(&mut self, deal: DealCheck) {
         self.deal = deal;
+        self.deal_win = None;
         if deal != DealCheck::Checking {
             self.deal_started = None;
         }

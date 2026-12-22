@@ -19,6 +19,8 @@ use crate::scenarios::ScenariosError;
 use crate::screenshots::ScreenshotError;
 use crate::sync_metadata::SyncMetadataError;
 use crate::version_scheme::GitError;
+#[cfg(feature = "art")]
+use crate::win_levels::WinLevelsError;
 use crate::worktrees::WorktreesError;
 
 #[derive(Debug, thiserror::Error)]
@@ -83,6 +85,9 @@ pub enum XtaskError {
     #[cfg(feature = "art")]
     #[error(transparent)]
     CuratedSeeds(#[from] CuratedSeedsError),
+    #[cfg(feature = "art")]
+    #[error(transparent)]
+    WinLevels(#[from] WinLevelsError),
     #[cfg(feature = "art")]
     #[error(transparent)]
     LocaleDiff(#[from] LocaleDiffError),

@@ -15,7 +15,7 @@ mod stock_memory;
 mod vote;
 
 pub use hint::HintAnswer;
-use position::position_key;
+pub(crate) use position::position_key;
 use record::replay;
 pub use record::{RestoreError, SessionRecord};
 use stock_memory::StockMemory;
