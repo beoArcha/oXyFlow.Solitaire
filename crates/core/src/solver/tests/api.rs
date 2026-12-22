@@ -32,9 +32,10 @@ const WASP: Variant = Variant::Scorpion(ScorpionRules::Wasp);
 const THREE_BLIND_MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
 const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
+const CANFIELD: Variant = Variant::Canfield;
 
 /// Deals the solver wins, with the positions that win them.
-pub(super) const WINNABLE: [(Variant, u64, u64); 28] = [
+pub(super) const WINNABLE: [(Variant, u64, u64); 30] = [
     (KLONDIKE_1, 71, 42),
     (KLONDIKE_1, 111, 63),
     (KLONDIKE_3, 156, 45),
@@ -63,11 +64,13 @@ pub(super) const WINNABLE: [(Variant, u64, u64); 28] = [
     (GOLF, 9, 2750),
     (TRIPEAKS, 0, 46),
     (TRIPEAKS, 8, 3103),
+    (CANFIELD, 2, 210),
+    (CANFIELD, 1, 3679),
 ];
 
 /// Deals whose search space the solver exhausts without a win. No Moosehide deal among seeds 0 to
 /// 999 is proven unwinnable; its dead position is pinned in the Yukon model tests.
-const UNWINNABLE: [(Variant, u64); 16] = [
+const UNWINNABLE: [(Variant, u64); 18] = [
     (KLONDIKE_1, 20),
     (KLONDIKE_3, 163),
     (KLONDIKE_3, 274),
@@ -84,6 +87,8 @@ const UNWINNABLE: [(Variant, u64); 16] = [
     (GOLF, 8),
     (TRIPEAKS, 3),
     (TRIPEAKS, 14),
+    (CANFIELD, 14),
+    (CANFIELD, 17),
 ];
 
 fn budget(variant: Variant) -> SolveBudget {
@@ -216,16 +221,16 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 
 #[test]
 fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes() {
-    let canfield = Variant::Canfield;
-    assert!(!has_model(canfield));
-    assert_eq!(SolveBudget::default_for(canfield).nodes, 0);
-    let report = solve_report(canfield, 1, SolveBudget::nodes(1_000));
+    let belle_lucie = Variant::BelleLucie;
+    assert!(!has_model(belle_lucie));
+    assert_eq!(SolveBudget::default_for(belle_lucie).nodes, 0);
+    let report = solve_report(belle_lucie, 1, SolveBudget::nodes(1_000));
     assert_eq!(report.verdict, Verdict::Unknown);
     assert_eq!(report.nodes, 0);
 
     for variant in Variant::ALL
         .into_iter()
-        .filter(|v| !matches!(v, Variant::Canfield | Variant::BelleLucie))
+        .filter(|&v| v != Variant::BelleLucie)
     {
         assert!(has_model(variant), "{variant:?}");
     }
@@ -298,6 +303,7 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (BAKERS_GAME, 0, 3, 313),
         (EIGHT_OFF, 0, 2, 443),
         (SEAHAVEN_TOWERS, 0, 2, 661),
+        (CANFIELD, 1, 2, 3689),
     ];
     for (variant, seed, prefix_len, expected_nodes) in after_moves {
         let Verdict::Winnable { moves } = solve(variant, seed, budget(variant)) else {
@@ -345,6 +351,7 @@ fn verdicts_and_node_counts_are_pinned_after_moves_and_under_a_cap() {
         (SCORPION, 19, 500),
         (WASP, 88, 500),
         (THREE_BLIND_MICE, 13, 500),
+        (CANFIELD, 1, 500),
     ];
     for (variant, seed, cap) in bounded {
         let report = solve_report(variant, seed, SolveBudget::nodes(cap));
@@ -493,6 +500,27 @@ fn klondike_options_solutions_replay_on_deal_with_across_both_draw_counts() {
 }
 
 #[test]
+fn canfield_options_solutions_replay_on_deal_with() {
+    for (canfield_draw_one, canfield_partial_move) in [(false, true), (true, false), (true, true)] {
+        let options = GameOptions {
+            canfield_draw_one,
+            canfield_partial_move,
+            ..GameOptions::DEFAULT
+        };
+        for seed in [2, 5, 11] {
+            let Verdict::Winnable { moves } = solve_with(CANFIELD, seed, options, budget(CANFIELD))
+            else {
+                panic!("{options:?} seed {seed} should be winnable");
+            };
+            assert!(
+                replays_to_win_with(CANFIELD, seed, options, &moves),
+                "{options:?} seed {seed}"
+            );
+        }
+    }
+}
+
+#[test]
 fn option_aware_default_budgets_keep_defaults_and_raise_limited_klondike() {
     for variant in Variant::ALL {
         assert_eq!(
@@ -569,6 +597,7 @@ fn heavy_searches_match_the_memory_budget_list_across_variants_and_options() {
             AUSTRALIAN,
             SCORPION,
             THREE_BLIND_MICE,
+            CANFIELD,
         ]
     );
     assert!(!is_heavy_search(WASP, GameOptions::DEFAULT));

@@ -264,17 +264,17 @@ fn scorpion_family_variants_submit_a_winnable_check_and_unmodeled_refuses() {
     assert!(entry.active);
     assert_eq!(entry.reason, None);
 
-    let mut canfield = board_game(
+    let mut belle_lucie = board_game(
         Locale::EnUs,
-        Variant::Canfield,
+        Variant::BelleLucie,
         SEED,
         STANDARD.0,
         STANDARD.1,
     );
-    canfield.type_char('w');
-    assert_eq!(status(&canfield), Some("board.status.winnable_off"));
-    assert!(canfield.solver.borrow().submitted.is_empty());
-    let entry = canfield
+    belle_lucie.type_char('w');
+    assert_eq!(status(&belle_lucie), Some("board.status.winnable_off"));
+    assert!(belle_lucie.solver.borrow().submitted.is_empty());
+    let entry = belle_lucie
         .app
         .board()
         .move_entries()

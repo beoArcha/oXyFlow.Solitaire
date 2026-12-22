@@ -61,6 +61,7 @@ fn the_best_first_search_stops_within_one_interval() {
     assert_stops_within_one_interval(Variant::Scorpion(ScorpionRules::Classic), 19, 3_000);
     assert_stops_within_one_interval(Variant::Scorpion(ScorpionRules::Wasp), 88, 3_000);
     assert_stops_within_one_interval(Variant::Scorpion(ScorpionRules::ThreeBlindMice), 13, 3_000);
+    assert_stops_within_one_interval(Variant::Canfield, 6, 3_000);
 }
 
 /// The depth-first probe of Klondike and Yukon ends at 5,000 nodes and best-first goes on from

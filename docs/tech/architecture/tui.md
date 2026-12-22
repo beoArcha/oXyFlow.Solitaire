@@ -708,7 +708,7 @@ search and leaves the previous screen and game as they were. When all 40 answers
 (`solver::slow_to_prove`, backed by `screens/variant_ui.rs`: Pyramid Classic, Yukon Russian Solitaire, Scorpion and
 Three Blind Mice) carry
 "(the search can take long)" while the option is on, and the dialog repeats it. A variant the solver has no model of
-(`oxysol_core::solver::has_model` false: Canfield and La Belle Lucie) is dealt from a fresh seed at once, without the
+(`oxysol_core::solver::has_model` false: La Belle Lucie) is dealt from a fresh seed at once, without the
 dialog, and a typed seed of it would not be queued for a check (the header says nothing). *Seeds the player chose are never replaced:* a typed seed
 (`Effect::Start` with `Some(seed)`: "New game from seed", `--seed`) and a replay from the statistics are dealt as
 they are and queued as one background query; a resumed game is checked again. The answer sets

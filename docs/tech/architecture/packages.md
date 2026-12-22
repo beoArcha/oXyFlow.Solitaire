@@ -44,7 +44,7 @@ crates/core/src/         card.rs deck.rs rng.rs pile.rs moves.rs rules.rs game.r
 crates/core/src/games/   mod.rs (helpers shared by the games) finish.rs progress.rs parts/ (fans, reserve, base-rank foundations, redeal pool, talon) klondike/ spider/ freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/ canfield/ belle_lucie/
                          (each: mod.rs family.rs rules.rs moves.rs finish.rs tests.rs and tests/; yukon/, scorpion/ and freecell/ add setup.rs)
 crates/core/src/solver/  mod.rs (API) position_search.rs recipe.rs face.rs hash.rs packed/ (mod.rs limbs.rs) board/ (columns/ foundations.rs layout.rs play.rs steps.rs talon/) waste/ (mod.rs steps.rs) search/ (complete/ weighted_best_first.rs beam.rs store/ poll.rs step_bits.rs step_buf/ visited/) klondike/ spider/
-                         freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/ (klondike/, freecell/, spider/, yukon/, scorpion/ include layout/) tests/
+                         freecell/ pyramid/ yukon/ scorpion/ golf/ tripeaks/ canfield/ (klondike/, freecell/, spider/, yukon/, scorpion/, canfield/ include layout/) tests/
 crates/core/tests/       curated_seeds.rs hint_no_op.rs hint_perf.rs no_win_claims.rs sampled_hint_perf.rs solver_memory.rs
                          playout/ (random playouts over Variant::ALL)
                          solver_perf.rs (ignored benchmark: 50 seeds per variant)

@@ -14,7 +14,7 @@ use crate::test_support::{Harness, TRUE_COLOR};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
-const NO_MODEL: Variant = Variant::Canfield;
+const NO_MODEL: Variant = Variant::BelleLucie;
 
 const HARD_KLONDIKE: GameOptions = GameOptions {
     klondike_passes: StockPasses::One,
