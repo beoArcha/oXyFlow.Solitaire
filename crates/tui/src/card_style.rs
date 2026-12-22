@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 
 use oxysol_core::{Rank, Suit};
 
-use crate::settings::GlyphMode;
+use crate::glyphs::GlyphMode;
 use crate::theme::Token;
 
 mod manifest;

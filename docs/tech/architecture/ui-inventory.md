@@ -54,7 +54,7 @@ Settings that change the palette of a theme:
 | Low vision (P3-34) | Text pairs reach 7:1, graphics 3:1, TextMuted equals Text | `theme/low_vision.rs` (`remap`) |
 | Table color (P3-32) | Table: Green, Blue, Red, Gray, Brown, Black. A preset that fails the contrast of the theme is shifted to the nearest shade that passes. | `theme/table.rs` |
 | Face color (P3-33), Four-color deck (P3-35) | CardFace, CardRed and CardBlack; the four-color deck has black spades, red hearts, blue diamonds and green clubs (16-color light faces use named Magenta for clubs outside Monochrome, DarkGray within it) | `theme/face.rs` |
-| Back color | CardBack and CardBackMark of the theme, of Monokai or of Dracula | `settings/card_back.rs` |
+| Back color | CardBack and CardBackMark of the theme, of Monokai or of Dracula | `theme/card_back.rs` |
 
 Table texture (`theme/table_feel.rs`) draws a faint mark on free table cells only: Felt `·` (ASCII `.`) or Lined `─` (`-`).
 
@@ -359,7 +359,7 @@ running animation.
 
 ### 4.1 Glyph modes and how they are chosen
 
-- `GlyphMode { Font, Unicode, Ascii }` (`settings.rs`), the Settings row "Symbols". The default is Unicode, or ASCII where
+- `GlyphMode { Font, Unicode, Ascii }` (`glyphs.rs`), the Settings row "Symbols". The default is Unicode, or ASCII where
   Unicode is not detected (`Settings::for_caps`).
 - `detect_unicode` (`caps.rs`) is always true on Windows. Elsewhere the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set
   must name UTF-8.

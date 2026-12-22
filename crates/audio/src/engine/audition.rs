@@ -5,6 +5,7 @@ use oxysol_music::{Kit, Synth};
 
 use super::render::GainRamp;
 use super::{Engine, INTERNAL_BLOCK, MUSIC_GAIN};
+use crate::clip::Clip;
 use crate::library::{SoundKey, SoundKind};
 
 /// The most sounds one audition plays one after another.
@@ -14,13 +15,6 @@ const CUT_FADE_SECONDS: f32 = 0.25;
 /// A stopped synthesizer sounds for 2 ms more. A cut clip stops this long before its limit, so that
 /// the next clip, whose gain is not faded, starts without the voices of the cut one.
 const CUT_TAIL_SECONDS: f32 = 0.003;
-
-/// One sound of an [`Audition`] and the most frames of it that are rendered.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Clip {
-    pub sound: SoundKey,
-    pub frames: u32,
-}
 
 /// Clips played in order. The caller numbers its auditions from 1, so that
 /// [`Engine::finished_audition`] can name the one that ended.
