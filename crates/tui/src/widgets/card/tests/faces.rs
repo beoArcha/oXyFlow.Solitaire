@@ -6,6 +6,7 @@ use ratatui::layout::{Position, Rect};
 use ratatui::style::Modifier;
 
 use super::*;
+use crate::card_style::Pictograms;
 use crate::glyphs::is_wgl4;
 use crate::widgets::card::art::{Scale, suit_art};
 
@@ -49,7 +50,7 @@ fn a_face_tells_up_and_slot_apart() {
 #[test]
 fn every_art_row_has_the_width_and_height_of_its_scale() {
     for (scale, suit, unicode) in all_art() {
-        let art = suit_art(scale, suit, unicode);
+        let art = suit_art(Pictograms::French, scale, suit, unicode);
         assert_eq!(art.len(), usize::from(scale.suit_height()));
         for row in art {
             assert_eq!(row.chars().count(), usize::from(scale.suit_width()));
@@ -60,7 +61,7 @@ fn every_art_row_has_the_width_and_height_of_its_scale() {
 #[test]
 fn unicode_art_is_wgl4_and_ascii_art_is_ascii() {
     for (scale, suit, unicode) in all_art() {
-        for row in suit_art(scale, suit, unicode) {
+        for row in suit_art(Pictograms::French, scale, suit, unicode) {
             for symbol in row.chars() {
                 if unicode {
                     assert!(is_wgl4(symbol), "{symbol:?} in {scale:?} {suit:?}");
@@ -131,7 +132,7 @@ fn the_four_suits_draw_four_different_shapes_at_every_size() {
         for unicode in [true, false] {
             let shapes: HashSet<_> = Suit::ALL
                 .iter()
-                .map(|suit| suit_art(scale, *suit, unicode))
+                .map(|suit| suit_art(Pictograms::French, scale, *suit, unicode))
                 .collect();
             assert_eq!(shapes.len(), 4, "{scale:?} {unicode}");
         }
@@ -141,8 +142,8 @@ fn the_four_suits_draw_four_different_shapes_at_every_size() {
 #[test]
 fn the_large_spade_has_a_pointed_top_and_a_stem_row_the_diamond_lacks() {
     for unicode in [true, false] {
-        let spade = suit_art(Scale::Large, Suit::Spades, unicode);
-        let diamond = suit_art(Scale::Large, Suit::Diamonds, unicode);
+        let spade = suit_art(Pictograms::French, Scale::Large, Suit::Spades, unicode);
+        let diamond = suit_art(Pictograms::French, Scale::Large, Suit::Diamonds, unicode);
         assert_eq!(spade[0].trim().chars().count(), 1, "pointed top: {spade:?}");
         assert_eq!(spade[3].trim().chars().count(), 1, "stem: {spade:?}");
         assert!(!diamond.contains(&spade[3]), "stem {:?} unique", spade[3]);

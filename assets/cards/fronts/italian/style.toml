@@ -3,6 +3,8 @@
 # Cavallo, Re. The court emblems are the International ones.
 
 name = "settings.style.italian"
+# The suit pictures in the centre of the card: batons, coins, cups and swords (absent: the French ones).
+pictograms = "latin"
 
 [ranks]
 ace = "A"

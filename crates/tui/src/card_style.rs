@@ -8,6 +8,7 @@
 use std::sync::OnceLock;
 
 use oxysol_core::{Rank, Suit};
+use serde::Deserialize;
 
 use crate::glyphs::GlyphMode;
 use crate::theme::Token;
@@ -71,6 +72,17 @@ pub struct Ranks {
     king: Option<String>,
 }
 
+/// The set of suit pictures in the centre of the larger cards, under the name `style.toml` gives it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Pictograms {
+    /// Club, diamond, heart and spade.
+    #[default]
+    French,
+    /// Baton, coin, cup and sword, in the same order of the suits.
+    Latin,
+}
+
 /// A card front style.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FrontStyle {
@@ -79,6 +91,7 @@ pub struct FrontStyle {
     suits: [SuitStyle; 4],
     ranks: Ranks,
     courts: Option<[String; 3]>,
+    pub pictograms: Pictograms,
 }
 
 /// The glyphs of one kind in `mode`; Font mode falls back to Unicode when the style has no font
@@ -164,7 +177,8 @@ impl FrontStyle {
     }
 }
 
-const fn suit_index(suit: Suit) -> usize {
+/// The place of a suit in every table of four suits: clubs, diamonds, hearts, spades.
+pub(crate) const fn suit_index(suit: Suit) -> usize {
     match suit {
         Suit::Clubs => 0,
         Suit::Diamonds => 1,

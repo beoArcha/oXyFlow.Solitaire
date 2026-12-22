@@ -7,7 +7,8 @@ use std::collections::HashMap;
 use serde::Deserialize;
 
 use super::{
-    BackStyle, CardStyleError, FONT_FIRST, FONT_LAST, FrontStyle, Mosaic, Ranks, SuitStyle, Tile,
+    BackStyle, CardStyleError, FONT_FIRST, FONT_LAST, FrontStyle, Mosaic, Pictograms, Ranks,
+    SuitStyle, Tile,
 };
 use crate::glyphs::is_wgl4;
 use crate::theme::Token;
@@ -59,6 +60,8 @@ impl Registry {
 #[serde(deny_unknown_fields)]
 struct RawFront {
     name: String,
+    #[serde(default)]
+    pictograms: Pictograms,
     #[serde(default)]
     ranks: RawRanks,
     suits: RawSuits,
@@ -254,6 +257,7 @@ pub fn front(id: &str, text: &str, registry: &Registry) -> Result<FrontStyle, Ca
             king: rank_label(id, "ranks.king", raw.ranks.king)?,
         },
         courts: courts(id, raw.courts.as_ref(), registry)?,
+        pictograms: raw.pictograms,
     })
 }
 

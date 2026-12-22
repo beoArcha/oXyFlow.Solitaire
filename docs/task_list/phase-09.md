@@ -13,7 +13,7 @@ Exit criteria:
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
-- the fixes of the acceptance test of 0.7, P9-50 to P9-61 and P9-63, are DONE (decision T-103); P9-62 is optional;
+- the fixes of the acceptance test of 0.7, P9-50 to P9-61, P9-63 and P9-71, are DONE (decision T-103); P9-62 is optional;
 - the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, is DONE (decision T-104);
 - the technical documents are in order, P9-69 parts a to d (decision T-106);
 - the P8-02 report and the F-03 verdict are go;
@@ -1232,12 +1232,28 @@ from a clean board.
 - **Priority:** P4. Acceptance test of 0.7: A6, B12, D2, and the footers suggestion.
 - **Depends on:** —
 - **Files:** `crates/tui/src/screens/board/header.rs`, `.github/workflows/{release,site}.yml` (comments only),
-  `locales/en-US/{stats,achievements}.toml`, `crates/tui/src/screens/{stats,achievements}.rs` and their folders, `assets/cards/**` (only if
-  the owner chooses new pips), tests
+  `locales/en-US/{stats,achievements}.toml`, `crates/tui/src/screens/{stats,achievements}.rs` and their folders, tests
 - **Scope:** the header keeps one cell at its right edge; the workflow comments say "every language"; the footers of
-  Statistics and Achievements take their keys from the key table; the Portuguese face style gets its own centre pips or a
-  line in its documentation saying why not (the owner decides).
+  Statistics and Achievements take their keys from the key table. The pips of the Portuguese face style are P9-71.
 - **Acceptance:** a header test at 120 columns; the footers change with the key table.
+
+### P9-71 — Centre pips of the Latin decks: coin, cup, sword and baton
+
+- **Owner:** Large
+- **Priority:** P3. Acceptance test of 0.7, B12; owner decision 2026-12-22. It takes the point about the pips from P9-63.
+- **Depends on:** —
+- **Files:** `crates/tui/src/widgets/card/{art,face}.rs` and a folder `art/` if needed, `crates/tui/src/widgets/card/tests/**`,
+  `crates/tui/src/card_style.rs`, `crates/tui/src/card_style/**`, `crates/tui/src/glyphs.rs`,
+  `assets/cards/fronts/{portuguese,spanish,italian}/style.toml`, `docs/tech/architecture/tui.md`, pictures that show these styles
+- **Problem:** the corner labels of the Portuguese, Spanish and Italian styles name coins, cups, swords and batons, but the big
+  pip in the centre is drawn from one French set for every style.
+- **Scope:** one shared set of four pictograms (coin, cup, sword, baton) in the three scales of `art.rs`, in Unicode and
+  ASCII, for these three styles. A style says in its `style.toml` which pictogram set it has; without it, the French one
+  stays. In Font mode a style with its own glyphs (Italian) keeps them, and the others draw the new pictograms.
+- **Out of scope:** corner symbols, new font glyphs, court emblems, the other six styles.
+- **Acceptance:** the four shapes differ without color in each scale and both sets, WGL4 and printable ASCII only; the other
+  styles draw the same cells as before; tests for the three styles in all three modes; pictures of the three styles at
+  every card size are in the PR.
 
 ## The five translated languages, offered now (2026-12-19)
 

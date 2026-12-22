@@ -999,7 +999,7 @@ labels and the entry points `draw`, `draw_back_row`, `draw_fanned`, `draw_collap
 card covered from below by the next one: its big centre pip is drawn only when the whole pip area is visible and
 the card is not blocked, otherwise only its rank and suit, O-106); `frame.rs` borders;
 `mark.rs` `Mark` and `Hint`; `rows.rs` corner labels, marker symbols and the stock badge; `slot.rs` placeholders;
-`paint.rs` clipped painting; `face.rs` centre layout; `art.rs` suit pictograms). The rank is text, never a
+`paint.rs` clipped painting; `face.rs` centre layout; `art.rs` suit pictograms, one table per deck in `art/`). The rank is text, never a
 picture: a face-up card of 9x7 draws one bold row `K ♣` (the localized corner label, one space, the suit symbol)
 in the suit color at the top of its interior, with the 5x2 suit pictogram below it; 11x9 and 13x11 draw no such
 row (O-99, owner decision): the corner labels carry rank and suit and the 7x4 pictogram takes the interior,
@@ -1036,8 +1036,10 @@ outside U+E6BC–U+E6FF or an unknown key rejects the style), checks the symbols
 lowercase letter per suit) and the color tokens (a front: `card_red` or `card_black`; a back: any token), and
 leaves a style that fails out with a log line. A front gives per suit a name key, an optional font glyph, the
 Unicode symbol, the ASCII letter and a color token; `[ranks]` replaces the localized labels of ace and court
-ranks; `[courts]` names the court emblem glyphs; a front without font keys is valid and draws Unicode in `Font`
-mode. A back gives the `tile` that fills it, a 2 × 2 `mosaic` (kept in the style data for the graphics check only) and the tokens `fg` and `bg`. `Glyphs::styled(mode,
+ranks; `pictograms` names the set of suit pictures in the centre of the larger cards: `french` (club, diamond,
+heart, spade; also when the key is absent) or `latin` (baton, coin, cup, sword; Portuguese, Spanish, Italian), and
+another name rejects the style; `[courts]` names the court emblem glyphs; a front without font keys is valid and
+draws Unicode in `Font` mode. A back gives the `tile` that fills it, a 2 × 2 `mosaic` (kept in the style data for the graphics check only) and the tokens `fg` and `bg`. `Glyphs::styled(mode,
 front, back)` puts the styles into the glyph set (`suits`, `face_down`, `front`, `back`, `font`); an unknown id
 uses the default style and `App` rewrites a saved unknown id to the default. A face-down card draws the tile
 only, at every size (O-88): the 2 × 2 mosaic is not drawn on a card, because a 2-cell block cannot be centred on the
@@ -1046,7 +1048,8 @@ chooses the pattern, `card_back` (`Theme`, `Monokai`, `Dracula`) chooses the pal
 tokens of the back style in the current theme, the others in the theme of that name. `Font` is opt-in: it is
 drawn only when `Settings::font_confirmed` is set (the graphics check), `Settings::drawn_glyph_mode()` gives
 `Unicode` otherwise, so Private Use Area code points never show as squares. In `Font` mode a face-up card
-of 9 × 7 or more shows one glyph in the centre: the court emblem of a court card, else the suit.
+of 9 × 7 or more shows one glyph in the centre: the court emblem of a court card, else the suit; a front without
+font keys draws its pictograms there, as in `Unicode` mode.
 *The oXySol font (P5-02):* the Symbols row offers `Font` as a third value. Choosing it without a confirmation
 opens `Modal::Text(TextDialog::GraphicsCheck)` (`widgets/overlay/graphics_check.rs`): samples in the card font (the suits with
 their names, the court emblems, the tile and the mosaic of the chosen styles) and a Yes/No question. Yes applies
