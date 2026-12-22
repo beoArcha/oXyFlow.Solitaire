@@ -4,9 +4,10 @@
 use oxysol_core::{PileRef, PileSnapshot};
 use ratatui::layout::Rect;
 
+use super::pyramid::Rows;
 use super::scale::{FanScale, InterfaceSize};
 use super::size::{CardSize, cap_limit};
-use super::{BoardGeometry, PileGeometry};
+use super::{BoardGeometry, PileGeometry, Room};
 
 const ROWS: u16 = 4;
 const BASE_CARDS: u16 = 10;
@@ -15,12 +16,9 @@ const BASE_ROW_SLOTS: u16 = 2;
 /// The slot of a pile kind TriPeaks does not deal: after the game's own, never another pile's slot.
 const OTHER_GAME_SLOT: u16 = 2;
 
-fn height_of(size: CardSize, step: u16, fan: FanScale) -> u16 {
-    (ROWS - 1) * step + 2 * size.height + fan.row_gap(size)
-}
-
-fn fits(size: CardSize, area: Rect, step: u16, fan: FanScale) -> bool {
-    BASE_CARDS * size.width <= area.width && height_of(size, step, fan) <= area.height
+fn fits(size: CardSize, room: Room, fan: FanScale) -> bool {
+    let rows = Rows::closest(ROWS, size, fan, room.margin);
+    BASE_CARDS * size.width <= room.area.width && rows.height(size) <= room.area.height
 }
 
 /// Horizontal offset of card `(row, index)` in half-card widths, centering the rows of 3, 6, 9,
@@ -75,35 +73,27 @@ impl Table {
 
 pub(super) fn compute(
     piles: &[PileSnapshot],
-    area: Rect,
+    room: Room,
     limit: Option<CardSize>,
     wider_fan: bool,
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
+    let area = room.area;
     let scale = interface_size
-        .fit(|scale| {
-            let small = CardSize::smallest();
-            fits(small, area, scale.fan.pyramid_step(small), scale.fan)
-        })
+        .fit(|scale| fits(CardSize::smallest(), room, scale.fan))
         .scale();
     let fan = scale.fan;
     let limit = cap_limit(limit, scale.card_cap);
-    let size =
-        CardSize::largest_fit_within(limit, |size| fits(size, area, fan.pyramid_step(size), fan));
-    let wide = fan.wide_pyramid_step(size);
-    let step = if wider_fan && fits(size, area, wide, fan) {
-        wide
-    } else {
-        fan.pyramid_step(size)
-    };
+    let size = CardSize::largest_fit_within(limit, |size| fits(size, room, fan));
+    let rows = Rows::within(ROWS, size, fan, room, wider_fan);
     let margin = area.width.saturating_sub(BASE_CARDS * size.width) / 2;
     let table = Table {
         size,
-        step,
+        step: rows.step,
         base_gap: scale.gaps.tripeaks_base_gap,
-        row_gap: fan.row_gap(size),
+        row_gap: rows.base_gap,
         x0: area.x + margin,
-        y0: area.y + area.height.saturating_sub(height_of(size, step, fan)) / 2,
+        y0: area.y + area.height.saturating_sub(rows.height(size)) / 2,
     };
     let placed = piles
         .iter()

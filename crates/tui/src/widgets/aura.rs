@@ -186,7 +186,8 @@ fn paint(
 /// Draws the halos of `marks` over the free cells of `clip`: targets first, then the focus, then
 /// the carried run, so the stronger halo wins where two meet. In [`AuraMode::FocusOnly`] the
 /// targets and the carried run get no halo; their `+` and `●` card marks still show. The style,
-/// size and colour come from the settings; [`AuraStyle::MarksOnly`] draws no halo at all.
+/// size and colour come from the settings; [`AuraStyle::MarksOnly`] draws no halo at all. A thick
+/// halo is drawn thin where the board has no room for it.
 pub fn draw(
     buf: &mut Buffer,
     clip: Rect,
@@ -195,12 +196,9 @@ pub fn draw(
     ctx: &ViewCtx<'_>,
 ) {
     let settings = ctx.settings;
-    if settings.aura_style == AuraStyle::MarksOnly {
-        return;
-    }
     let theme = ctx.theme;
     let glyphs = ctx.glyphs;
-    let rings = settings.aura_size.rings();
+    let rings = settings.aura_rings().min(geometry.margin(clip));
     let framed = settings.aura_style == AuraStyle::Frame;
     let tint = settings.aura_colour.token();
     let look = |symbol, token, frame: Option<&'static [&'static str; FRAME_PARTS]>| {

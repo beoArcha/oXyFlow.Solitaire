@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 use super::fan::{fan_for, fits_cleanly};
 use super::scale::{FanScale, InterfaceSize, MIN_WASTE_STEP, Scale};
 use super::size::{CardSize, FAN_BUDGET, cap_limit, spacing_with};
-use super::{BoardGeometry, PileGeometry};
+use super::{BoardGeometry, PileGeometry, Room};
 
 /// Cards shown side by side in a fanned waste pile (such as draw-three Klondike).
 const FAN_CARDS: u16 = 3;
@@ -83,22 +83,24 @@ fn row_width(columns: u16, size: CardSize, gap: u16, counts: Counts, group: u16)
     columns * size.width + columns.saturating_sub(1) * gap + group_gap(counts, group)
 }
 
-fn fits_bounds(counts: Counts, fanned: bool, size: CardSize, area: Rect, scale: &Scale) -> bool {
-    let columns = columns_for(
-        counts,
-        size,
-        (scale.fan.waste_step(size), scale.gaps.min_gap),
-        fanned,
-    );
-    let width = row_width(
-        columns,
-        size,
-        scale.gaps.min_gap,
-        counts,
-        scale.gaps.group_gap,
-    );
-    let height = 2 * size.height + scale.fan.row_gap(size) + FAN_BUDGET;
-    width <= area.width && height <= area.height
+/// The narrowest gaps between columns and between the groups of the top row: those of `scale`,
+/// or one cell and none where the columns also have to leave a `margin`.
+fn narrowest_gaps(scale: &Scale, margin: u16) -> (u16, u16) {
+    if margin > 0 {
+        (1, 0)
+    } else {
+        (scale.gaps.min_gap, scale.gaps.group_gap)
+    }
+}
+
+/// The rows of the margin come out of the rows reserved for long columns.
+fn fits_bounds(counts: Counts, fanned: bool, size: CardSize, room: Room, scale: &Scale) -> bool {
+    let (gap, group) = narrowest_gaps(scale, room.margin);
+    let columns = columns_for(counts, size, (scale.fan.waste_step(size), gap), fanned);
+    let width = row_width(columns, size, gap, counts, group);
+    let budget = FAN_BUDGET.saturating_sub(2 * room.margin);
+    let height = 2 * size.height + scale.fan.row_gap(size) + budget;
+    width <= room.area.width && height <= room.area.height
 }
 
 fn fits(
@@ -106,20 +108,21 @@ fn fits(
     fanned: bool,
     piles: &[PileSnapshot],
     size: CardSize,
-    area: Rect,
+    room: Room,
     wider_fan: bool,
     scale: &Scale,
 ) -> bool {
-    if !fits_bounds(counts, fanned, size, area, scale) {
+    if !fits_bounds(counts, fanned, size, room, scale) {
         return false;
     }
-    let room = area
+    let rows = room
+        .area
         .height
         .saturating_sub(size.height + scale.fan.row_gap(size));
     piles
         .iter()
         .filter(|pile| matches!(pile.pile, PileRef::Tableau(_)))
-        .all(|pile| fits_cleanly(&pile.cards, size, room, wider_fan, scale.fan))
+        .all(|pile| fits_cleanly(&pile.cards, size, rows, wider_fan, scale.fan))
 }
 
 struct Grid {
@@ -142,19 +145,20 @@ impl Grid {
         counts: Counts,
         fanned: bool,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
     ) -> Self {
+        let area = room.area;
         let scale = interface_size
-            .fit(|scale| fits_bounds(counts, fanned, CardSize::smallest(), area, scale))
+            .fit(|scale| fits_bounds(counts, fanned, CardSize::smallest(), room, scale))
             .scale();
         let limit = cap_limit(limit, scale.card_cap);
         let size = CardSize::largest_fit_within(limit, |size| {
-            fits(counts, fanned, piles, size, area, wider_fan, scale)
+            fits(counts, fanned, piles, size, room, wider_fan, scale)
         });
-        let group_gap = group_gap(counts, scale.gaps.group_gap);
+        let (min_gap, _) = narrowest_gaps(scale, room.margin);
         let wide_step = scale.fan.wide_waste_step(size);
         let wide_cols = columns_for(counts, size, (wide_step, scale.gaps.min_gap), fanned);
         let waste_step = if wider_fan
@@ -170,12 +174,15 @@ impl Grid {
         } else {
             scale.fan.waste_step(size)
         };
-        let columns = columns_for(counts, size, (waste_step, scale.gaps.min_gap), fanned);
+        let columns = columns_for(counts, size, (waste_step, min_gap), fanned);
+        let ungrouped = row_width(columns, size, min_gap, counts, 0);
+        let group_gap =
+            group_gap(counts, scale.gaps.group_gap).min(area.width.saturating_sub(ungrouped));
         let (gap, margin) = spacing_with(
             area.width.saturating_sub(group_gap),
             columns,
             size.width,
-            scale.gaps.min_gap,
+            min_gap,
             scale.gaps.max_gap,
         );
         let tableau_y = (area.y + size.height + scale.fan.row_gap(size)).min(area.bottom());
@@ -281,7 +288,7 @@ impl Grid {
 pub(super) fn compute(
     variant: Variant,
     piles: &[PileSnapshot],
-    area: Rect,
+    room: Room,
     limit: Option<CardSize>,
     wider_fan: bool,
     interface_size: InterfaceSize,
@@ -293,7 +300,7 @@ pub(super) fn compute(
         counts,
         fanned,
         piles,
-        area,
+        room,
         limit,
         wider_fan,
         interface_size,

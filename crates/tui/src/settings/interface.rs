@@ -135,6 +135,15 @@ impl Settings {
         }
     }
 
+    /// Rings of free cells the player wants around a card for its aura; none when the style shows
+    /// only the card marks.
+    pub fn aura_rings(&self) -> u16 {
+        match self.aura_style {
+            AuraStyle::MarksOnly => 0,
+            AuraStyle::Halo | AuraStyle::Frame => self.aura_size.rings(),
+        }
+    }
+
     /// Whether every field that differs between `before` and `self` belongs to the previewed
     /// Interface section.
     pub(crate) fn is_interface_change(&self, before: &Self) -> bool {

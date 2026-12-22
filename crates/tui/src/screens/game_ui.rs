@@ -248,7 +248,7 @@ mod tests {
         let geometry = board.compute(
             Variant::Klondike(DrawCount::One),
             &piles,
-            Rect::new(0, 0, 200, 60),
+            Rect::new(0, 0, 200, 60).into(),
             None,
             false,
             InterfaceSize::default(),
