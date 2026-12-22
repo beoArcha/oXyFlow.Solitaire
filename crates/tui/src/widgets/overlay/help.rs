@@ -15,7 +15,7 @@ use super::tabs::{self, HelpTab, draw_footer_buttons, draw_top_tabs, help_footer
 use crate::action::{Action, BoardCommand, HelpGroup, Nav};
 use crate::app::Screen;
 use crate::i18n::{t, tf};
-use crate::input::{KEY_TABLE, KeySpec, primary_key};
+use crate::input::{Binding, KEY_TABLE, KeySpec, primary_key};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
 use crate::settings::WasteKey;
@@ -85,6 +85,10 @@ pub(super) fn draw_rule(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
 }
 
 mod game_menu;
+#[cfg(feature = "dev")]
+mod site_keys;
+#[cfg(feature = "dev")]
+pub use self::site_keys::{SiteKeyRow, site_key_rows};
 mod win;
 const GESTURES: [(&str, &str); 5] = [
     ("help.mouse_keys.click_card", "help.mouse.click_card"),
@@ -118,6 +122,89 @@ fn terminal_zoom(group: HelpGroup) -> Option<Row> {
     })
 }
 
+/// One help row together with the key binding that produced it; rows from outside the key
+/// table carry no binding.
+type HelpRow = (Row, Option<&'static Binding>);
+
+/// A topic of help: its group (none for the mouse and win-screen topics), title and rows.
+type HelpTopic = (Option<HelpGroup>, String, Vec<HelpRow>);
+
+fn binding_row(binding: &Binding, waste_key: WasteKey, best_move: bool) -> Option<Row> {
+    if binding.action == Action::Board(BoardCommand::BestMove) && !best_move {
+        return None;
+    }
+    let label_key = if binding.action == Action::Board(BoardCommand::WasteQuickMove) {
+        if !waste_key.plays() {
+            return None;
+        }
+        waste_key.display().help_key
+    } else {
+        binding.action.label_key()
+    };
+    Some(Row {
+        keys: binding
+            .keys
+            .iter()
+            .map(KeySpec::display)
+            .collect::<Vec<_>>()
+            .join(KEY_SEPARATOR),
+        text: t(label_key).into_owned(),
+    })
+}
+
+/// Every topic of the Help window for `scope`, or for every screen when `scope` is `None`.
+fn topics(scope: Option<Screen>, waste_key: WasteKey, best_move: bool) -> Vec<HelpTopic> {
+    let mut topics: Vec<HelpTopic> = HelpGroup::ALL
+        .into_iter()
+        .filter_map(|group| {
+            let mut rows: Vec<HelpRow> = KEY_TABLE
+                .iter()
+                .filter(|binding| {
+                    binding.group == group
+                        && scope.is_none_or(|screen| binding.scope.matches(screen))
+                })
+                .filter_map(|binding| {
+                    binding_row(binding, waste_key, best_move).map(|row| (row, Some(binding)))
+                })
+                .collect();
+            if let Some(row) = terminal_zoom(group) {
+                rows.push((row, None));
+            }
+            if group == HelpGroup::GameMenu
+                && scope.is_none_or(|screen| screen == Screen::GameSelect)
+            {
+                rows.extend(game_menu::extra_rows().into_iter().map(|row| (row, None)));
+            }
+            (!rows.is_empty()).then(|| (Some(group), t(group.title_key()).into_owned(), rows))
+        })
+        .collect();
+    if scope.is_none_or(|screen| screen == Screen::Board) {
+        topics.push((
+            None,
+            t("help.group.mouse").into_owned(),
+            GESTURES
+                .iter()
+                .map(|(keys, text)| {
+                    (
+                        Row {
+                            keys: t(keys).into_owned(),
+                            text: t(text).into_owned(),
+                        },
+                        None,
+                    )
+                })
+                .collect(),
+        ));
+        let win = win::section();
+        topics.push((
+            None,
+            win.title,
+            win.rows.into_iter().map(|row| (row, None)).collect(),
+        ));
+    }
+    topics
+}
+
 /// Every topic for the board help (used by board-level help layout tests).
 #[cfg(test)]
 pub fn sections() -> Vec<Section> {
@@ -132,60 +219,13 @@ pub fn sections_for(scope: Screen, waste_key: WasteKey) -> Vec<Section> {
 
 /// Every topic visible on `scope` for the effective `waste_key` mode and `best_move` switch.
 pub fn sections_for_opts(scope: Screen, waste_key: WasteKey, best_move: bool) -> Vec<Section> {
-    let mut sections: Vec<Section> = HelpGroup::ALL
+    topics(Some(scope), waste_key, best_move)
         .into_iter()
-        .filter_map(|group| {
-            let mut rows: Vec<Row> = KEY_TABLE
-                .iter()
-                .filter(|binding| binding.group == group && binding.scope.matches(scope))
-                .filter_map(|binding| {
-                    if binding.action == Action::Board(BoardCommand::BestMove) && !best_move {
-                        return None;
-                    }
-                    let label_key = if binding.action == Action::Board(BoardCommand::WasteQuickMove)
-                    {
-                        if !waste_key.plays() {
-                            return None;
-                        }
-                        waste_key.display().help_key
-                    } else {
-                        binding.action.label_key()
-                    };
-                    Some(Row {
-                        keys: binding
-                            .keys
-                            .iter()
-                            .map(KeySpec::display)
-                            .collect::<Vec<_>>()
-                            .join(KEY_SEPARATOR),
-                        text: t(label_key).into_owned(),
-                    })
-                })
-                .chain(terminal_zoom(group))
-                .collect();
-            if group == HelpGroup::GameMenu && scope == Screen::GameSelect {
-                rows.extend(game_menu::extra_rows());
-            }
-            (!rows.is_empty()).then(|| Section {
-                title: t(group.title_key()).into_owned(),
-                rows,
-            })
+        .map(|(_, title, rows)| Section {
+            title,
+            rows: rows.into_iter().map(|(row, _)| row).collect(),
         })
-        .collect();
-    if scope == Screen::Board {
-        sections.push(Section {
-            title: t("help.group.mouse").into_owned(),
-            rows: GESTURES
-                .iter()
-                .map(|(keys, text)| Row {
-                    keys: t(keys).into_owned(),
-                    text: t(text).into_owned(),
-                })
-                .collect(),
-        });
-        sections.push(win::section());
-    }
-    sections
+        .collect()
 }
 
 /// The two columns of help and the width of their key column.
