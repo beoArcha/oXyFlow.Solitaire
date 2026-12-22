@@ -70,7 +70,7 @@ use oxysol_core::{GameFamily, GameOptions};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
-use ratatui::widgets::{Block, Clear};
+use ratatui::widgets::{Block as FrameBlock, Clear};
 
 pub use self::command_line::CommandLine;
 #[cfg(any(test, feature = "dev"))]
@@ -80,6 +80,10 @@ pub use self::guide_window::GuideWindow;
 #[cfg(test)]
 pub(crate) use self::help::sections_for_opts;
 pub use self::help_keys::HelpKeys;
+#[cfg(feature = "dev")]
+pub use self::how_to_play::{
+    Block, SiteRuleOption, SiteRulePage, SiteRuleSummary, site_rule_pages,
+};
 pub use self::how_to_play::{HowToPlay, RulesContext};
 pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
@@ -142,7 +146,7 @@ pub fn draw(
     {
         let body = chrome(area).body;
         frame.render_widget(Clear, body);
-        frame.render_widget(Block::new().style(ctx.theme.base()), body);
+        frame.render_widget(FrameBlock::new().style(ctx.theme.base()), body);
     }
     #[cfg(feature = "dev")]
     {

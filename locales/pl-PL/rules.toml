@@ -19,6 +19,7 @@ layout = "Układ"
 moves = "Ruchy"
 controls = "Sterowanie"
 tips = "Wskazówki"
+options = "Opcje zasad"
 
 [control]
 navigate = "Przesuwa kursor. Góra i dół wybierają też kartę w kolumnie."

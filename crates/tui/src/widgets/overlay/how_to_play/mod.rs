@@ -14,6 +14,8 @@ mod options_tests;
 pub(crate) mod pages;
 #[cfg(test)]
 mod render_tests;
+#[cfg(feature = "dev")]
+mod site_rules;
 mod state;
 #[cfg(test)]
 mod tests;
@@ -22,6 +24,10 @@ mod view;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
+#[cfg(feature = "dev")]
+pub use self::content::Block;
+#[cfg(feature = "dev")]
+pub use self::site_rules::{SiteRuleOption, SiteRulePage, SiteRuleSummary, site_rule_pages};
 pub use self::state::{HowToPlay, RulesContext};
 #[cfg(test)]
 pub use self::view::geometry;

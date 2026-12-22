@@ -19,6 +19,7 @@ layout = "Upplägget"
 moves = "Drag"
 controls = "Styrning"
 tips = "Tips"
+options = "Regelalternativ"
 
 [control]
 navigate = "Flytta markören. Upp och Ner väljer också ett kort inne i en kolumn."

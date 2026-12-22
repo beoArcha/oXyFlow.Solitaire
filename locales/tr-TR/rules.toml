@@ -19,6 +19,7 @@ layout = "Düzen"
 moves = "Hamleler"
 controls = "Kontroller"
 tips = "İpuçları"
+options = "Kural seçenekleri"
 
 [control]
 navigate = "İmleci taşıyın. Yukarı ve Aşağı ayrıca bir sütun içindeki kartı seçer."

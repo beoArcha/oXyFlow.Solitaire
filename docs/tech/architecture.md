@@ -917,7 +917,10 @@ pub struct NullClipboard;                                // every copy fails wit
   `locales/*/rules.toml`, scrolling its text inside the dialog box. The Controls keys are read from `KEY_TABLE`;
   texts name keys through placeholders such as `{hint}`. The Keys tab and the generated site controls page
   read one shared topic list from `help.rs`; the site generator reads it through a `dev`-only `SiteKeyRow`
-  function re-exported by the overlay module, so the release build has no site API. It opens through `Effect::HowToPlay` (main-menu item
+  function re-exported by the overlay module, so the release build has no site API. The How to play window and
+  the generated rules pages share one unwrapped block list from `how_to_play/content.rs`; a `dev`-only
+  `site_rules` accessor returns the default page, the non-default option values with the rule lines they
+  change, and the menu hints for each family, re-exported by the overlay module. It opens through `Effect::HowToPlay` (main-menu item
   "How to play", and `Nav::Rules`, key `i`, handled by `App` on every screen like `Nav::Help`); `App`
   picks the game of the board's session, else Klondike. Keys: Tab cycles the tabs, Left/Right switches
   games in Rules, Up/Down/PgUp/PgDn/Home/End and the wheel scroll, Esc/Enter/Close close; arrows, tabs and
@@ -1657,7 +1660,7 @@ Commands, CI jobs, release steps and test locations live in [workflow.md](workfl
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
 | `cargo xtask-art scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50`; a viewport below the minimum grid is skipped for a scenario that opens entries by id, because the game takes no key below its minimum grid (`oxysol_tui::widgets::too_small`) | local, after interface changes |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
-| `cargo xtask-art site-pages` | writes the generated controls page for every offered language and its entry in `SUMMARY.md`; a unit test compares the committed pages with the generator and names the command when stale | authoring; its test runs in every check |
+| `cargo xtask-art site-pages` | writes the generated controls page, the rules list page and one rules page per family for every offered language, with their nested entries in `SUMMARY.md`; a unit test compares the committed pages with the generator and names the command when stale | authoring; its test runs in every check |
 
 The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`, `curated-seeds`, `scenarios`, `site-pages`) sit behind
 the `art` feature of `xtask` so every other command builds without `oxysol-tui`, `oxysol-core`, `ratatui` and `oxysol-snapshot`

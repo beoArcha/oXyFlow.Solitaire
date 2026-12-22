@@ -19,6 +19,7 @@ layout = "Aufbau"
 moves = "Züge"
 controls = "Steuerung"
 tips = "Tipps"
+options = "Regeloptionen"
 
 [control]
 navigate = "Bewege den Cursor. Nach oben und unten wählt auch eine Karte innerhalb einer Spalte."

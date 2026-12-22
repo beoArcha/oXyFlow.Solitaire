@@ -19,6 +19,7 @@ layout = "Așezare"
 moves = "Mutări"
 controls = "Comenzi"
 tips = "Sfaturi"
+options = "Opțiuni ale regulilor"
 
 [control]
 navigate = "Mută cursorul. Sus și Jos aleg și o carte într-o coloană."
