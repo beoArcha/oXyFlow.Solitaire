@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 
 use super::scale::{FanScale, InterfaceSize};
 use super::size::{CardSize, cap_limit};
-use super::{BoardGeometry, PileGeometry};
+use super::{BoardGeometry, PileGeometry, Room};
 
 const ROWS: u16 = 7;
 /// Slots in the centered row below the pyramid: stock, waste and removed cards.
@@ -18,13 +18,79 @@ const BASE_ROW_GAP: u16 = 1;
 const REMOVED_SLOT: u16 = 2;
 /// The slot of a pile kind Pyramid does not deal: after the game's own, never another pile's slot.
 const OTHER_GAME_SLOT: u16 = 3;
+/// The smallest step between overlapping rows that keeps the rank row of a card visible.
+const MIN_ROW_STEP: u16 = 2;
+/// The smallest gap between the overlapping rows and the row below them.
+const MIN_BASE_GAP: u16 = 1;
 
-fn height_of(size: CardSize, step: u16, fan: FanScale) -> u16 {
-    (ROWS - 1) * step + 2 * size.height + fan.row_gap(size)
+/// The vertical spacing of overlapping rows above a base row, as Pyramid and TriPeaks use it.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Rows {
+    pub(super) count: u16,
+    pub(super) step: u16,
+    pub(super) base_gap: u16,
 }
 
-fn fits(size: CardSize, area: Rect, step: u16, fan: FanScale) -> bool {
-    ROWS * size.width <= area.width && height_of(size, step, fan) <= area.height
+impl Rows {
+    pub(super) fn height(self, size: CardSize) -> u16 {
+        (self.count - 1) * self.step + 2 * size.height + self.base_gap
+    }
+
+    fn natural(count: u16, size: CardSize, fan: FanScale) -> Self {
+        Self {
+            count,
+            step: fan.pyramid_step(size),
+            base_gap: fan.row_gap(size),
+        }
+    }
+
+    /// The closest spacing: the natural one, or, where the rows also have to leave a `margin`, one
+    /// row less per step and a single row above the base row.
+    pub(super) fn closest(count: u16, size: CardSize, fan: FanScale, margin: u16) -> Self {
+        let natural = Self::natural(count, size, fan);
+        if margin == 0 {
+            return natural;
+        }
+        Self {
+            step: natural
+                .step
+                .saturating_sub(1)
+                .max(MIN_ROW_STEP)
+                .min(natural.step),
+            base_gap: natural.base_gap.min(MIN_BASE_GAP),
+            ..natural
+        }
+    }
+
+    /// The loosest spacing that fits `room`, widened when `wider` is true and room permits.
+    pub(super) fn within(
+        count: u16,
+        size: CardSize,
+        fan: FanScale,
+        room: Room,
+        wider: bool,
+    ) -> Self {
+        let closest = Self::closest(count, size, fan, room.margin);
+        let natural = Self::natural(count, size, fan);
+        let wide = Self {
+            step: fan.wide_pyramid_step(size),
+            ..natural
+        };
+        let tighter = Self {
+            base_gap: closest.base_gap,
+            ..natural
+        };
+        [wider.then_some(wide), Some(natural), Some(tighter)]
+            .into_iter()
+            .flatten()
+            .find(|rows| rows.height(size) <= room.area.height)
+            .unwrap_or(closest)
+    }
+}
+
+fn fits(size: CardSize, room: Room, fan: FanScale) -> bool {
+    let rows = Rows::closest(ROWS, size, fan, room.margin);
+    ROWS * size.width <= room.area.width && rows.height(size) <= room.area.height
 }
 
 struct Table {
@@ -67,34 +133,26 @@ impl Table {
 
 pub(super) fn compute(
     piles: &[PileSnapshot],
-    area: Rect,
+    room: Room,
     limit: Option<CardSize>,
     wider_fan: bool,
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
+    let area = room.area;
     let scale = interface_size
-        .fit(|scale| {
-            let small = CardSize::smallest();
-            fits(small, area, scale.fan.pyramid_step(small), scale.fan)
-        })
+        .fit(|scale| fits(CardSize::smallest(), room, scale.fan))
         .scale();
     let fan = scale.fan;
     let limit = cap_limit(limit, scale.card_cap);
-    let size =
-        CardSize::largest_fit_within(limit, |size| fits(size, area, fan.pyramid_step(size), fan));
-    let wide = fan.wide_pyramid_step(size);
-    let step = if wider_fan && fits(size, area, wide, fan) {
-        wide
-    } else {
-        fan.pyramid_step(size)
-    };
+    let size = CardSize::largest_fit_within(limit, |size| fits(size, room, fan));
+    let rows = Rows::within(ROWS, size, fan, room, wider_fan);
     let margin = area.width.saturating_sub(ROWS * size.width) / 2;
     let table = Table {
         size,
-        step,
-        row_gap: fan.row_gap(size),
+        step: rows.step,
+        row_gap: rows.base_gap,
         x0: area.x + margin,
-        y0: area.y + area.height.saturating_sub(height_of(size, step, fan)) / 2,
+        y0: area.y + area.height.saturating_sub(rows.height(size)) / 2,
         pitch: size.width,
     };
     let placed = piles

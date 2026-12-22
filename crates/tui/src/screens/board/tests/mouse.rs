@@ -325,3 +325,30 @@ fn a_click_moves_the_cursor_to_the_clicked_pile() {
     click(&mut h, cell);
     assert_eq!(cursor(&h).0, PileRef::Tableau(3));
 }
+
+#[test]
+fn a_cell_of_a_drawn_card_hits_that_card_after_the_board_made_room() {
+    for variant in [
+        Variant::Klondike(DrawCount::One),
+        Variant::Pyramid(PyramidRules::Classic),
+        Variant::TriPeaks,
+    ] {
+        let mut h = start(variant, 1);
+        let lines = h.lines();
+        for pile in geometry(&h).piles {
+            let Some(top) = pile.cards.last().copied() else {
+                continue;
+            };
+            let corner = lines
+                .get(usize::from(top.y))
+                .and_then(|line| line.chars().nth(usize::from(top.x)));
+            assert!(
+                corner.is_some_and(|symbol| "┌╔╒╓".contains(symbol)),
+                "{variant:?} {:?}: {corner:?} at {top:?}",
+                pile.pile
+            );
+            let hit = geometry(&h).hit(top.x, top.y).map(|hit| hit.pile);
+            assert_eq!(hit, Some(pile.pile), "{variant:?}");
+        }
+    }
+}

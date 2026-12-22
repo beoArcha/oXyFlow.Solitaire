@@ -7,7 +7,7 @@ use crate::layout::{BoardGeometry, chrome_with};
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::compute;
+use crate::test_support::compute_on_screen;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
 pub(super) const KLONDIKE_THREE: Variant = Variant::Klondike(DrawCount::Three);
@@ -41,7 +41,7 @@ fn geometry(h: &Harness, size: (u16, u16)) -> BoardGeometry {
         unreachable!("a game is running")
     };
     let body = chrome_with(Rect::new(0, 0, size.0, size.1), true, false).body;
-    compute(session.variant(), &session.game().piles(), body)
+    compute_on_screen(session.variant(), &session.game().piles(), body)
 }
 
 fn text_at(lines: &[String], rect: Rect, row: u16, width: u16) -> String {

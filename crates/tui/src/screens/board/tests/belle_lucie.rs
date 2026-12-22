@@ -7,7 +7,7 @@ use oxysol_core::{GameOptions, MerciState, Move, Variant};
 use super::*;
 use crate::i18n::{Locale, set_locale};
 use crate::settings::Settings;
-use crate::test_support::compute;
+use crate::test_support::compute_on_screen;
 
 const SIZES: [(u16, u16); 3] = [(100, 30), (130, 40), (200, 60)];
 
@@ -40,7 +40,7 @@ fn eighteen_fans_and_redeal_slot_fit_without_overlap_at_every_size() {
         );
         let body = board(&h).chrome().body;
         let piles = session(&h).game().piles();
-        let geometry = compute(Variant::BelleLucie, &piles, body);
+        let geometry = compute_on_screen(Variant::BelleLucie, &piles, body);
         let redeal = geometry.redeal.expect("redeal slot placed");
         assert!(
             body.contains(ratatui::layout::Position::new(redeal.x, redeal.y))
@@ -90,7 +90,7 @@ fn redeal_works_by_shift_d_and_by_clicking_redeal_slot() {
     assert_eq!(session(&h).game().redeal_status().unwrap().redeals_left, 1);
 
     let body = board(&h).chrome().body;
-    let geometry = compute(Variant::BelleLucie, &after_key, body);
+    let geometry = compute_on_screen(Variant::BelleLucie, &after_key, body);
     let redeal = geometry.redeal.expect("redeal slot");
     h.click(redeal.x + redeal.width / 2, redeal.y + redeal.height / 2);
     let after_click = session(&h).game().piles();
@@ -130,7 +130,7 @@ fn merci_selects_one_buried_card_with_keyboard_and_shows_marks_in_ascii() {
     };
     let piles = session(&h).game().piles();
     let body = board(&h).chrome().body;
-    let geometry = compute(Variant::BelleLucie, &piles, body);
+    let geometry = compute_on_screen(Variant::BelleLucie, &piles, body);
     let rect = geometry.pile(from).unwrap().cards[usize::from(index)];
     h.click(rect.x + 1, rect.y);
     let marks = board(&h).marks();

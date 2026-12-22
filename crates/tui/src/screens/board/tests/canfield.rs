@@ -6,7 +6,7 @@ use oxysol_core::{GameOptions, PileRef, Variant};
 use super::*;
 use crate::i18n::{Locale, set_locale};
 use crate::settings::Settings;
-use crate::test_support::compute;
+use crate::test_support::compute_on_screen;
 
 const SIZES: [(u16, u16); 3] = [(100, 30), (130, 40), (200, 60)];
 
@@ -49,7 +49,7 @@ fn the_board_shows_the_base_rank_and_reserve_count_at_every_size() {
 
         let body = board(&h).chrome().body;
         let piles = session(&h).game().piles();
-        let geometry = compute(Variant::Canfield, &piles, body);
+        let geometry = compute_on_screen(Variant::Canfield, &piles, body);
         for index in 1..4u8 {
             let slot = geometry
                 .pile(PileRef::Foundation(index))

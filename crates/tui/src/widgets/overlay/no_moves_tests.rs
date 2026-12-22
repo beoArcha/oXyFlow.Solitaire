@@ -126,7 +126,7 @@ fn play_last_move(h: &mut Harness, mv: Move) {
             let session = h.app.board().session().expect("running session");
             let piles = session.game().piles();
             let body = layout::chrome_panels_for(AREA, true, true, false, InterfaceSize::M).body;
-            let geometry = crate::test_support::compute(session.variant(), &piles, body);
+            let geometry = crate::test_support::compute_on_screen(session.variant(), &piles, body);
             let from_pile = geometry.pile(from).expect("source pile");
             let from_rect = from_pile.cards[from_pile.cards.len() - usize::from(count)];
             let to_pile = geometry.pile(to).expect("target pile");

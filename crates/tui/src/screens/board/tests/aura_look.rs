@@ -1,6 +1,6 @@
 //! The look of the aura: style, size and colour (P3-29), seen in the buffer of a started game.
 
-use oxysol_core::{DrawCount, Variant};
+use oxysol_core::{DrawCount, PyramidRules, Variant};
 
 use super::aura::painted;
 use super::*;
@@ -38,7 +38,17 @@ fn a_thick_halo_covers_more_cells_than_a_thin_one_and_keeps_them() {
     let thick_cells = painted(&mut thick, "░", Token::AuraFocus);
     assert!(!thin_cells.is_empty());
     assert!(thick_cells.len() > thin_cells.len());
-    assert!(thin_cells.is_subset(&thick_cells));
+    let origin = |h: &Harness| {
+        let slot = placed(h).piles.first().map(|pile| pile.slot);
+        slot.map(|slot| (slot.x, slot.y)).unwrap_or_default()
+    };
+    let (thin_x, thin_y) = origin(&thin);
+    let (thick_x, thick_y) = origin(&thick);
+    assert!(
+        thin_cells
+            .iter()
+            .all(|(x, y)| thick_cells.contains(&(x + thick_x - thin_x, y + thick_y - thin_y)))
+    );
 }
 
 #[test]
@@ -105,4 +115,36 @@ fn a_chosen_colour_replaces_the_colour_of_the_halo() {
     let mut h = started(settings);
     assert!(!painted(&mut h, "░", Token::Hint).is_empty());
     assert!(painted(&mut h, "░", Token::AuraFocus).is_empty());
+}
+
+#[test]
+fn a_thick_halo_is_drawn_thin_where_the_board_has_no_room_for_it() {
+    let settings = Settings {
+        theme: ThemeId::HighContrast,
+        ..with_look(AuraStyle::Halo, AuraSize::Thick)
+    };
+    let storage = MemoryStorage {
+        settings: Some(settings),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+    h.app.apply(Effect::Start {
+        variant: Variant::Pyramid(PyramidRules::Classic),
+        seed: Some(5),
+        undo_allowed: true,
+    });
+    h.lines();
+    let (pile, depth) = cursor(&h);
+    let card = placed(&h)
+        .pile(pile)
+        .and_then(|placed| placed.cards.get(depth.saturating_sub(1)).copied())
+        .unwrap_or_default();
+    let theme = Theme::new(ThemeId::HighContrast, TRUE_COLOR.color);
+    let buffer = h.terminal.backend().buffer();
+    let shaded = |x: u16, y: u16| {
+        let cell = &buffer[(x, y)];
+        cell.symbol() == "░" && cell.fg == theme.color(Token::AuraFocus)
+    };
+    assert!(shaded(card.x - 1, card.y));
+    assert!(!shaded(card.x - 2, card.y));
 }

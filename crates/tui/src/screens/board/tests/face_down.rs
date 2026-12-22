@@ -171,7 +171,8 @@ fn a_click_on_a_face_down_card_does_not_leave_the_arrows_on_it() {
         };
         for key in DEPTH_KEYS {
             let mut h = start(variant, 1);
-            click_card(&mut h, pile, 0);
+            let shown = placed(&h).pile(pile).map_or(0, |placed| placed.collapsed);
+            click_card(&mut h, pile, shown.saturating_sub(1));
             h.press(key);
             assert_focus_is_face_up(&h, &format!("{variant:?} after a click, {key:?}"));
         }

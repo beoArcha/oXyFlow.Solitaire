@@ -940,8 +940,8 @@ pub struct NullClipboard;                                // every copy fails wit
 - **Board guidance (P3-11):** the board tells the player what is going on and what is possible.
   *Aura:* `widgets/aura.rs` draws a one-cell halo around the focused card or run (`Token::AuraFocus`,
   `Glyphs::aura_focus`), the picked-up run (`Token::AuraCarry`, `aura_carry`) and, weaker, every drop
-  target (`Token::Target`, `aura_target`). It paints only free table cells, never a card, so the layout
-  does not change and hit tests are unaffected; the three halos use three different symbols, so they
+  target (`Token::Target`, `aura_target`). It paints only free table cells, never a card, so hit tests are
+  unaffected; the layout keeps those cells free (see Geometry), and a thick halo is drawn thin where it could not; the three halos use three different symbols, so they
   read without color. The two aura tokens are in `TEXT_PAIRS` against `Table`. `Settings::aura` (P3-21;
   `AuraMode::Full` by default, `Focus only` = `focus_only`; an older value without the field loads as `Full`)
   decides the halos: `FocusOnly` draws the focus halo only and drops the carry and target halos, while the
@@ -1398,9 +1398,16 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   `board.status.finishing`. Any key or mouse press calls `interrupt_finish`, which leaves the position to the
   player until it changes; the `f` key (`BoardCommand::Finish`) restarts the paced finish. With the setting off, `f`
   plays all moves at once; the action line offers `f: finish game` when a forced win is not played out by itself.
-- **Geometry:** `layout::compute_for_scale(board, variant, &piles, body, limit, wider_fan, interface_size) -> BoardGeometry`
+- **Geometry:** `layout::compute_for_scale(board, variant, &piles, room, limit, wider_fan, interface_size) -> BoardGeometry`
   takes the `&dyn BoardLayout` of the family (`family_ui(variant.family()).board`), calls it and clamps every rectangle to
-  `body`; the test support wraps it as `compute`, `compute_within` and `compute_with` at `InterfaceSize::M`. It returns rectangles for piles
+  `body`. `room` is a `Room { area: body, margin }` (a `Rect` alone has no margin): `margin` is the thickness of the
+  aura the player wants (`Settings::aura_rings`: 1 thin, 2 thick, 0 for marks only), kept free on every side of the
+  cards. At each card size, largest first, the board keeps that margin, else one cell; a smaller card is taken only
+  when not even one cell fits, and no margin only when no card size leaves one. To keep it, columns take the rows out
+  of `FAN_BUDGET` and narrow the gaps to one cell, and Pyramid and TriPeaks take one row less per step (at least two)
+  and one row above the base row. `BoardGeometry::margin(body)` is the room that is left, and `aura::draw` draws no
+  more rings than that. The test support wraps it as `compute`, `compute_within` and `compute_with` at
+  `InterfaceSize::M` without a margin, and as `compute_on_screen` with the default one. It returns rectangles for piles
   and cards (`BoardGeometry::hit(col, row)` for the mouse); `layout::chrome_panels_for` splits the screen into
   an optional header row, the `field` (the playing area), its `body` (the area to pass to `compute`) and the two
   rows of the controls strip; `chrome_with(area, guide, frame)` also reserves the full-height guide panel at the
