@@ -17,7 +17,8 @@ use std::time::Duration;
 
 use oxysol_music::{Kit, Sequence};
 
-use crate::engine::Clip;
+use crate::clip::Clip;
+pub use crate::clip::SoundKey;
 use crate::settings::{Settings, level_gain};
 pub use error::LibraryError;
 use manifest::{LoadedStyle, LogicalSound, SoundEntry, build_library};
@@ -78,10 +79,6 @@ impl SoundKind {
 /// Compact handle to a tag known by a [`Library`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Tag(pub(crate) u8);
-
-/// Compact handle to a logical sound id in a [`Library`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct SoundKey(pub(crate) u16);
 
 /// Display identity of one loaded sound style.
 #[derive(Debug, Clone, PartialEq, Eq)]

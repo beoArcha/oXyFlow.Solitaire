@@ -5,11 +5,36 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
+use serde::{Deserialize, Serialize};
 
 use super::Theme;
 use super::palette::swatch;
 use super::table::mix;
-use crate::settings::TableFeel;
+
+/// The texture of the felt: none, a sparse dot or shade texture, or faint ruled lines. The texture
+/// is drawn only on empty felt, so it never sits under a card, a frame or text.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TableFeel {
+    #[default]
+    Plain,
+    Felt,
+    Lined,
+}
+
+impl TableFeel {
+    /// Every feel, in the order of the settings screen.
+    pub const ALL: [TableFeel; 3] = [TableFeel::Plain, TableFeel::Felt, TableFeel::Lined];
+
+    /// Localization key of the feel name.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            TableFeel::Plain => "settings.table_feel.plain",
+            TableFeel::Felt => "settings.table_feel.felt",
+            TableFeel::Lined => "settings.table_feel.lined",
+        }
+    }
+}
 
 /// The share of the text colour mixed into the felt for the texture: low contrast on purpose.
 const TEXTURE_PERCENT: i32 = 12;

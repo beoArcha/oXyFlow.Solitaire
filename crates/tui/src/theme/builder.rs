@@ -6,9 +6,9 @@ use std::sync::OnceLock;
 use super::contrast::MIN_HIGH_CONTRAST;
 use super::face;
 use super::palette::Palette;
+use super::{CardFaceTint, ColorVision};
 use super::{Theme, ThemeId, resolve};
 use crate::caps::ColorDepth;
-use crate::settings::{CardFaceTint, ColorVision};
 
 const BACK_PALETTE_COUNT: usize = 2;
 const COLOR_DEPTH_COUNT: usize = 3;

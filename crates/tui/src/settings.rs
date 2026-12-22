@@ -4,11 +4,8 @@
 use serde::{Deserialize, Serialize};
 
 mod aids;
-mod card_back;
-mod card_face;
 mod card_size;
 mod celebration;
-mod color_vision;
 mod console_face;
 mod dock;
 mod file;
@@ -18,16 +15,14 @@ mod interface;
 mod low_vision;
 mod modes;
 mod priority;
-mod table;
 mod waste_key;
 mod window_size;
+pub use crate::glyphs::GlyphMode;
+pub use crate::theme::{CardBack, CardFaceTint, ColorVision, TableColour, TableFeel};
 pub(crate) use aids::AidBlocker;
 pub use aids::{Aid, Aids};
-pub use card_back::CardBack;
-pub use card_face::CardFaceTint;
 pub use card_size::{CardSizeSetting, Zoom, Zoomed, step as zoom_step};
 pub use celebration::{CelebrationChoice, CelebrationFamilies, CelebrationFamily};
-pub use color_vision::ColorVision;
 pub use console_face::{CONSOLE_FONT_SIZES, ConsoleFace};
 pub use dock::DockSide;
 pub use full_screen::{Decision, FullScreen, TerminalKind, decide};
@@ -35,9 +30,8 @@ pub use hint_mode::HintMode;
 pub(crate) use hint_mode::{DEFAULT_STOCK_MEMORY, clamp_stock_memory, step_stock_memory};
 pub use interface::{AuraColour, AuraSize, AuraStyle, InterfaceSize};
 pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
-pub use modes::{AuraMode, ColorMode, GameGroup, GlyphMode};
+pub use modes::{AuraMode, ColorMode, GameGroup};
 pub use priority::ProcessPriority;
-pub use table::{TableColour, TableFeel};
 pub(crate) use waste_key::{
     QUICK_ACTION_KEY, QUICK_FOUNDATION_ACTION_KEY, QUICK_GUIDE_KEY, QUICK_MOVES_KEY,
     QUICK_RULES_KEY, WASTE_QUICK_RULES_KEY,

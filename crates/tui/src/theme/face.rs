@@ -8,8 +8,8 @@ use super::ansi::{ansi256_rgb, rgb_to_ansi256};
 use super::candidates::nearest_index_meeting;
 use super::contrast::MIN_HIGH_CONTRAST;
 use super::palette::{Palette, Swatch, swatch};
+use super::{CardFaceTint, ColorVision};
 use crate::caps::ColorDepth;
-use crate::settings::{CardFaceTint, ColorVision};
 
 /// The face and the two suit colors of a card face.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

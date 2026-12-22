@@ -3,15 +3,6 @@
 use oxysol_core::GameFamily;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-/// How cards and markers are drawn.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum GlyphMode {
-    Font,
-    Unicode,
-    Ascii,
-}
-
 /// Color mode: detected from the terminal or forced by the player.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

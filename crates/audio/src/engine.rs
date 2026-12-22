@@ -25,9 +25,10 @@ use std::sync::Arc;
 
 use oxysol_music::{Kit, Synth, Timbre};
 
+pub use crate::clip::Clip;
 use crate::library::{Library, Mix, Tag};
 use audition::AuditionVoice;
-pub use audition::{Audition, Clip, MAX_CLIPS};
+pub use audition::{Audition, MAX_CLIPS};
 pub use command::Command;
 use listen::ListenVoice;
 pub use listen::{Listen, ListenPlan};

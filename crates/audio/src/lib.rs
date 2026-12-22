@@ -1,5 +1,6 @@
 //! Audio library, tag rules, settings API, playlist and real-time mixing engine.
 
+pub mod clip;
 pub mod engine;
 pub mod library;
 #[cfg(feature = "device")]
@@ -10,8 +11,9 @@ pub mod style;
 #[cfg(test)]
 mod test_support;
 
+pub use clip::Clip;
 pub use engine::{
-    Audition, Clip, Command, EFFECT_VOICES, Engine, Listen, ListenPlan, MAX_CLIPS, PlaylistState,
+    Audition, Command, EFFECT_VOICES, Engine, Listen, ListenPlan, MAX_CLIPS, PlaylistState,
 };
 pub use library::{
     Assets, FileAsset, Library, LibraryError, MAX_SOUNDS, MAX_TAGS, Mix, SoundKey, StyleAsset,

@@ -3,6 +3,7 @@
 
 use ratatui::style::Color;
 
+use super::ColorVision;
 use super::ThemeId;
 use super::contrast::{
     LUMA_BLUE, LUMA_GREEN, LUMA_RED, MIN_GRAPHIC_CONTRAST, SRGB_GAMMA, SRGB_GAMMA_OFFSET,
@@ -10,7 +11,6 @@ use super::contrast::{
 };
 use super::palette::{Palette, Swatch, Token, swatch};
 use super::vision_marks::{fixed_mark, has_light_background, monochrome_marks};
-use crate::settings::ColorVision;
 
 const LINEAR_SRGB_THRESHOLD: f32 = 0.003_130_8;
 /// Upper bounds of the ANSI-16 grayscale bands for monochrome remapping.

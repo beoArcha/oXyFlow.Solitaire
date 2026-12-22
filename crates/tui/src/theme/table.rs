@@ -3,11 +3,52 @@
 //! and the player is told so.
 
 use ratatui::style::Color;
+use serde::{Deserialize, Serialize};
 
 use super::ThemeId;
 use super::contrast::{MIN_GRAPHIC_CONTRAST, contrast_ratio};
 use super::palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token, swatch};
-use crate::settings::TableColour;
+
+/// The colour of the table. `Theme` keeps the felt of the theme; the others bring their own felt,
+/// which the theme module shades when a preset fails the contrast tests on that table.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TableColour {
+    #[default]
+    Theme,
+    Green,
+    Blue,
+    Red,
+    Grey,
+    Brown,
+    Black,
+}
+
+impl TableColour {
+    /// Every colour, in the order of the settings screen.
+    pub const ALL: [TableColour; 7] = [
+        TableColour::Theme,
+        TableColour::Green,
+        TableColour::Blue,
+        TableColour::Red,
+        TableColour::Grey,
+        TableColour::Brown,
+        TableColour::Black,
+    ];
+
+    /// Localization key of the colour name.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            TableColour::Theme => "settings.table_colour.theme",
+            TableColour::Green => "settings.table_colour.green",
+            TableColour::Blue => "settings.table_colour.blue",
+            TableColour::Red => "settings.table_colour.red",
+            TableColour::Grey => "settings.table_colour.grey",
+            TableColour::Brown => "settings.table_colour.brown",
+            TableColour::Black => "settings.table_colour.black",
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests;

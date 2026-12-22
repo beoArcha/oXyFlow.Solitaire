@@ -1,5 +1,8 @@
 use oxysol_core::StockPasses;
 use oxysol_tui::i18n::Locale;
+use oxysol_tui::settings::{
+    CardBack, CardFaceTint, ColorVision, GlyphMode, TableColour, TableFeel,
+};
 use oxysol_tui::theme::ThemeId;
 use serde_json::{Value, json};
 
@@ -126,6 +129,40 @@ fn an_unknown_top_level_key_is_not_a_bad_path() {
         sanitized(&row, &settings, &bad)["from_a_newer_version"],
         json!(1)
     );
+}
+
+#[test]
+fn every_visual_choice_keeps_the_saved_names_it_had() {
+    let stored = json!({
+        "glyph_mode": "ascii",
+        "card_back": "dracula",
+        "card_face": "ivory",
+        "color_vision": "deuteranopia",
+        "table_colour": "blue",
+        "table_feel": "lined"
+    });
+    let (settings, bad) = read(&stored).expect("the saved row reads");
+    assert!(bad.is_empty(), "{bad:?}");
+    assert_eq!(settings.glyph_mode, GlyphMode::Ascii);
+    assert_eq!(settings.card_back, CardBack::Dracula);
+    assert_eq!(settings.card_face, CardFaceTint::Ivory);
+    assert_eq!(settings.color_vision, ColorVision::Deuteranopia);
+    assert_eq!(settings.table_colour, TableColour::Blue);
+    assert_eq!(settings.table_feel, TableFeel::Lined);
+    let written = serde_json::to_value(&settings).expect("the settings are written again");
+    assert_eq!(written["glyph_mode"], json!("ascii"));
+    assert_eq!(written["card_back"], json!("dracula"));
+    assert_eq!(written["card_face"], json!("ivory"));
+    assert_eq!(written["color_vision"], json!("deuteranopia"));
+    assert_eq!(written["table_colour"], json!("blue"));
+    assert_eq!(written["table_feel"], json!("lined"));
+    let (back, bad) = read(&written).expect("the written row reads");
+    assert!(bad.is_empty(), "{bad:?}");
+    assert_eq!(back, settings);
+    let (fallback, bad) =
+        read(&json!({"table_colour": "nope"})).expect("an unknown choice falls back alone");
+    assert_eq!(bad, ["table_colour"]);
+    assert_eq!(fallback.table_colour, TableColour::Theme);
 }
 
 #[test]
