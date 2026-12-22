@@ -123,14 +123,11 @@ impl App {
         true
     }
 
-    /// The counters of a resumed game, from its history row; zero when they cannot be read.
+    /// The counters of a resumed game, from its history row; zero when there is no such row or
+    /// they cannot be read.
     pub(super) fn stored_counters(&self, id: GameId) -> GameCounters {
-        let history = self.storage.borrow().history();
-        match history {
-            Ok(records) => records
-                .iter()
-                .find(|record| record.id == id)
-                .map_or_else(GameCounters::default, |record| record.counters),
+        match self.storage.borrow().game_counters(id) {
+            Ok(counters) => counters.unwrap_or_default(),
             Err(error) => {
                 tracing::warn!(%error, "the counters of the saved game could not be read");
                 GameCounters::default()

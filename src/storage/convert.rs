@@ -2,7 +2,7 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use oxysol_core::{GameOptions, Variant};
+use oxysol_core::{FreeCellRules, GameOptions, Variant};
 use oxysol_tui::{Outcome, Proof};
 
 use super::error::Fault;
@@ -48,6 +48,12 @@ pub(super) fn variant_to_column(variant: Variant) -> Result<String, Fault> {
 
 pub(super) fn variant_from_column(text: &str) -> Result<Variant, Fault> {
     Ok(serde_json::from_str(text)?)
+}
+
+/// The other text that rows of `variant` may hold: FreeCell was saved by its bare name before it had
+/// rule sets. A query that compares the column with a variant has to accept both texts.
+pub(super) fn legacy_variant_column(variant: Variant) -> Option<&'static str> {
+    (variant == Variant::FreeCell(FreeCellRules::Classic)).then_some("\"free_cell\"")
 }
 
 pub(super) fn options_to_column(options: GameOptions) -> Result<String, Fault> {

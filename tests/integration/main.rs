@@ -33,4 +33,5 @@ mod dev_bridge_script_strict;
 mod dev_bridge_warnings;
 mod migration;
 mod sqlite_storage;
+mod storage_queries;
 mod support;

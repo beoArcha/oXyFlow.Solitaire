@@ -1,11 +1,13 @@
 //! The game history: every dealt seed with its variant, times and outcome (R-18).
 
-use oxysol_tui::{AssistCounters, GameCounters, GameId, GameRecord};
-use rusqlite::{Connection, Row};
+use oxysol_core::Variant;
+use oxysol_tui::{AssistCounters, GameCounters, GameId, GameRecord, Outcome};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::convert::{
-    count_from_column, millis_from_column, options_from_column, outcome_from_column,
-    proof_from_column, seed_from_column, variant_from_column,
+    count_from_column, legacy_variant_column, millis_from_column, options_from_column,
+    outcome_from_column, outcome_to_column, proof_from_column, seed_from_column,
+    variant_from_column, variant_to_column,
 };
 use super::error::Fault;
 
@@ -83,6 +85,69 @@ impl RawRow {
             },
         })
     }
+}
+
+pub(super) fn game_counters(conn: &Connection, id: GameId) -> Result<Option<GameCounters>, Fault> {
+    let row: Option<[i64; 8]> = conn
+        .query_row(
+            "SELECT restarts, manual_moves, quick_moves, finish_moves, failed_quick,
+                    quick_streak, hint_moves, undo_moves
+             FROM games WHERE id = ?1 AND is_deleted = 0",
+            params![id.0],
+            |row| {
+                Ok([
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                    row.get(6)?,
+                    row.get(7)?,
+                ])
+            },
+        )
+        .optional()?;
+    let Some(values) = row else {
+        return Ok(None);
+    };
+    Ok(Some(GameCounters {
+        restarts: count_from_column(values[0])?,
+        assist: AssistCounters {
+            manual: count_from_column(values[1])?,
+            quick: count_from_column(values[2])?,
+            finish: count_from_column(values[3])?,
+            failed: count_from_column(values[4])?,
+            longest_streak: count_from_column(values[5])?,
+            hints: count_from_column(values[6])?,
+            undos: count_from_column(values[7])?,
+        },
+    }))
+}
+
+pub(super) fn best_win(
+    conn: &Connection,
+    variant: Variant,
+    undo_allowed: bool,
+    exclude_id: GameId,
+) -> Result<(Option<u64>, Option<u32>), Fault> {
+    let (elapsed_ms, moves): (Option<i64>, Option<i64>) = conn.query_row(
+        "SELECT MIN(elapsed_ms), MIN(moves) FROM games
+         WHERE is_deleted = 0 AND variant IN (?1, ?5) AND undo_allowed = ?2 AND outcome = ?3
+           AND id != ?4",
+        params![
+            variant_to_column(variant)?,
+            i64::from(undo_allowed),
+            outcome_to_column(Outcome::Won),
+            exclude_id.0,
+            legacy_variant_column(variant)
+        ],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    Ok((
+        elapsed_ms.map(millis_from_column).transpose()?,
+        moves.map(count_from_column).transpose()?,
+    ))
 }
 
 pub(super) fn read_all(conn: &Connection) -> Result<Vec<GameRecord>, Fault> {

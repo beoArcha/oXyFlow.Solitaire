@@ -241,6 +241,38 @@ impl Storage for MemoryStorage {
             .collect())
     }
 
+    fn game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError> {
+        self.check()?;
+        Ok(self
+            .history
+            .iter()
+            .find(|row| row.id == id && !row.deleted)
+            .map(|row| row.counters))
+    }
+
+    fn best_win(
+        &self,
+        variant: Variant,
+        undo_allowed: bool,
+        exclude_id: GameId,
+    ) -> Result<(Option<u64>, Option<u32>), StorageError> {
+        self.check()?;
+        let wins = || {
+            self.history.iter().filter(|row| {
+                !row.deleted
+                    && row.id != exclude_id
+                    && row.variant == variant
+                    && row.undo_allowed == undo_allowed
+                    && matches!(row.finished, Some((Outcome::Won, _)))
+            })
+        };
+        let best_time = wins()
+            .filter_map(|row| row.finished.map(|(_, elapsed_ms)| elapsed_ms))
+            .min();
+        let fewest_moves = wins().filter_map(|row| row.moves).min();
+        Ok((best_time, fewest_moves))
+    }
+
     fn clear_history(&mut self) -> Result<(), StorageError> {
         self.check()?;
         for row in &mut self.history {
