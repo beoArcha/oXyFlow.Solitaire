@@ -29,7 +29,7 @@ Move all 52 cards to the four foundations, building each suit up from ace to kin
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
 
-With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw.
+With the mouse: click a card, then click its target; double-click sends a card to its best target.
 
 ## Tips
 

@@ -10,7 +10,7 @@
   - **Eight Off** — Acht freie Zellen, vier belegt; bau in Farbe, Könige auf leere Spalten.
   - **Seahaven Towers** — Zehn Spalten, vier Zellen (zwei belegt); in Farbe, Könige auf leere.
 - [Pyramide](rules/pyramid.md) — Kartenpaare mit Summe 13 abräumen; Könige zählen einzeln.
-- [Yukon](rules/yukon.md) — Jede offene Karte bewegt sich mit allen Karten darauf; es gibt keinen Talon.
+- [Yukon](rules/yukon.md) — Jede offene Karte bewegt sich mit allen Karten darauf.
 - [Skorpion](rules/scorpion.md)
   - **Skorpion** — Bilde vier Folgen von König bis Ass in einer Farbe; leere Spalten nur für Könige.
   - **Wespe** — Bilde vier Folgen von König bis Ass in einer Farbe; auf leere Spalten passt jede Karte.

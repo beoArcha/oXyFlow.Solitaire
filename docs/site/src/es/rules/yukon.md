@@ -9,7 +9,7 @@ Lleva las 52 cartas a las cuatro bases. Cada base se construye por palo, del as 
 ## Distribución
 
 - Siete columnas. La primera tiene una carta boca arriba; las demás, de 1 a 6 cartas boca abajo bajo cinco cartas boca arriba.
-- Se reparten las 52 cartas. No hay mazo ni nuevo reparto.
+- Yukon, Solitario ruso, Alaska y Moosehide reparten las 52 cartas; no hay mazo ni nuevo reparto.
 - El solitario ruso reparte igual, pero construye las columnas hacia abajo en un solo palo en lugar de alternar colores: un 6 de corazones solo va sobre un 7 de corazones.
 - Alaska reparte igual, pero construye las columnas hacia arriba o hacia abajo de una en una en un solo palo: un 6 de corazones solo va sobre un 5 o un 7 de corazones.
 - Moosehide reparte igual, pero construye las columnas hacia abajo de una en una en cualquier palo excepto el mismo: un 6 de tréboles va sobre un 7 de picas, un 6 de picas no.
@@ -34,7 +34,7 @@ Lleva las 52 cartas a las cuatro bases. Cada base se construye por palo, del as 
 - **h** — Resalta un movimiento que puedes hacer.
 - **w** — Pregunta al solucionador si la partida, y el juego desde aquí, se puede ganar conociendo todas las cartas.
 
-Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino; clic en el mazo para robar.
+Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino.
 
 ## Consejos
 

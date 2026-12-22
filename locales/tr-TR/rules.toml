@@ -38,6 +38,7 @@ undo = "Son hamleyi geri alın."
 hint = "Yapabileceğiniz bir hamleyi vurgulayın."
 winnable = "Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun."
 mouse = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın."
+mouse_no_stock = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir."
 mouse_scorpion = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Akrep ve Yaban Arısı'nda dağıtmak için desteye tıklayın."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Var olan bir çifti veya çekimi görmek için {hint} tuşuna basın."
 [yukon]
 goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar sıralanır."
 layout_1 = "Yedi sütun. İlki bir açık kart tutar; diğerleri beş açık kart altında 1 ile 6 kapalı kart tutar."
-layout_2 = "52 kartın tümü dağıtılır. Deste ve yeniden dağıtım yoktur."
+layout_2 = "Yukon, Rus Solitaire'i, Alaska ve Moosehide 52 kartın tümünü dağıtır; deste ve yeniden dağıtım yoktur."
 layout_3 = "Rus Solitaire'i aynı şekilde dağıtır, ama sütunları değişen renkler yerine tek takımda aşağı doğru dizer: kupa 6 yalnızca kupa 7 üstüne gider."
 layout_4 = "Alaska aynı şekilde dağıtır, ama sütunları tek takımda bir sıra yukarı veya aşağı dizer: kupa 6 yalnızca kupa 5 veya kupa 7 üstüne gider."
 layout_5 = "Moosehide aynı şekilde dağıtır, ama sütunları aynı olmayan herhangi bir takımda bir sıra aşağı dizer: sinek 6 maça 7 üstüne gider, maça 6 gitmez."

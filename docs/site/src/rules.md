@@ -10,7 +10,7 @@
   - **Eight Off** — Eight free cells, four filled at start; build in suit, kings on empty.
   - **Seahaven Towers** — Ten columns, four cells (two filled); build in suit, kings on empty.
 - [Pyramid](rules/pyramid.md) — Remove pairs that add up to 13; a king is removed alone.
-- [Yukon](rules/yukon.md) — Move any face-up card with all the cards on it; there is no stock.
+- [Yukon](rules/yukon.md) — Move any face-up card with all the cards on it.
 - [Scorpion](rules/scorpion.md)
   - **Scorpion** — Build four runs from king down to ace in one suit; empty columns take kings only.
   - **Wasp** — Build four runs from king down to ace in one suit; any card goes on an empty column.

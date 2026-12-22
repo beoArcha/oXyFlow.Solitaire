@@ -10,7 +10,7 @@
   - **Eight Off** — Osiem wolnych komórek, cztery zajęte; buduj w kolorze, króle na puste.
   - **Seahaven Towers** — Dziesięć kolumn, cztery komórki (dwie zajęte); w kolorze, króle na puste.
 - [Piramida](rules/pyramid.md) — Usuwaj pary o sumie 13; króla usuwaj samego.
-- [Yukon](rules/yukon.md) — Przenoś dowolną odkrytą kartę razem z kartami na niej; nie ma talii.
+- [Yukon](rules/yukon.md) — Przenoś dowolną odkrytą kartę razem z kartami na niej.
 - [Skorpion](rules/scorpion.md)
   - **Skorpion** — Zbuduj cztery ciągi od króla do asa w jednym kolorze; puste kolumny tylko dla króli.
   - **Osa** — Zbuduj cztery ciągi od króla do asa w jednym kolorze; na pustą kolumnę dowolna karta.

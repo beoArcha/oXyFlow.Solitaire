@@ -38,6 +38,7 @@ undo = "Urungkan langkah terakhir."
 hint = "Sorot langkah yang dapat Anda lakukan."
 winnable = "Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui."
 mouse = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil."
+mouse_no_stock = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik."
 mouse_scorpion = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Di Kalajengking dan Tawon, klik stok untuk membagi."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Tekan {hint} untuk melihat pasangan atau pengambilan yang tersedia."
 [yukon]
 goal = "Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut jenis, dari as ke raja."
 layout_1 = "Tujuh kolom. Yang pertama memuat satu kartu terbuka; yang lain memuat 1 sampai 6 kartu tertutup di bawah lima kartu terbuka."
-layout_2 = "Semua 52 kartu dibagikan. Tidak ada stok dan tidak ada pembagian ulang."
+layout_2 = "Yukon, Solitaire Rusia, Alaska, dan Moosehide membagikan semua 52 kartu; tidak ada stok dan tidak ada pembagian ulang."
 layout_3 = "Solitaire Rusia dibagikan dengan cara yang sama, tetapi menyusun kolom turun dalam satu jenis alih-alih warna bergantian: 6 hati hanya pergi ke 7 hati."
 layout_4 = "Alaska dibagikan dengan cara yang sama, tetapi menyusun kolom naik atau turun satu tingkat dalam satu jenis: 6 hati hanya pergi ke 5 hati atau 7 hati."
 layout_5 = "Moosehide dibagikan dengan cara yang sama, tetapi menyusun kolom turun satu tingkat dalam jenis apa pun kecuali jenis yang sama: 6 keriting pergi ke 7 sekop, 6 sekop tidak."

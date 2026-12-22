@@ -26,7 +26,7 @@ Move all 52 cards to the four foundations. Each foundation builds up by suit fro
 - **Enter / Space** — Pick up the cards under the cursor, then press again on a target pile to drop them.
 - **Esc** — Cancel the cards you picked up, or leave the game.
 - **s** — Draw a card from the stock.
-- **+/-** — Pick up more or fewer cards of a column.
+- **+/-** — Change the run size: pick up more or fewer cards of a column.
 - **a** — Send the cards under the cursor to the best target.
 - **e** — Send the top card of the waste to its best target from anywhere, without moving the cursor.
 - **u / Ctrl+Z** — Take back the last move.

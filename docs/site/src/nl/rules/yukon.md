@@ -9,7 +9,7 @@ Verplaats alle 52 kaarten naar de vier basissen. Elke basis wordt opgebouwd per 
 ## Opstelling
 
 - Zeven kolommen. De eerste bevat één open kaart; de andere 1 tot 6 dichte kaarten onder vijf open kaarten.
-- Alle 52 kaarten worden gedeeld. Er is geen stapel en er wordt niet opnieuw gedeeld.
+- Yukon, Russisch solitair, Alaska en Moosehide delen alle 52 kaarten; er is geen stapel en er wordt niet opnieuw gedeeld.
 - Russisch solitair deelt op dezelfde manier, maar bouwt kolommen aflopend in dezelfde kaartkleur in plaats van afwisselend rood en zwart: een harten 6 komt alleen op een harten 7.
 - Alaska deelt op dezelfde manier, maar bouwt kolommen één stap omhoog of omlaag in dezelfde kaartkleur: een harten 6 komt alleen op een harten 5 of een harten 7.
 - Moosehide deelt op dezelfde manier, maar bouwt kolommen één stap omlaag in elke kaartkleur behalve dezelfde: een klaveren 6 komt op een schoppen 7, een schoppen 6 niet.
@@ -34,7 +34,7 @@ Verplaats alle 52 kaarten naar de vier basissen. Elke basis wordt opgebouwd per 
 - **h** — Licht een mogelijke zet op.
 - **w** — Vraagt de oplosser of het spel, en de stand vanaf hier, te winnen is met alle kaarten bekend.
 
-Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel; klik op de stapel om hem om te draaien.
+Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel.
 
 ## Tips
 

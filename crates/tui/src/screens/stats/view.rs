@@ -218,13 +218,18 @@ impl StatsScreen {
         centered(frame, heading_area, heading, accent);
         let short = list_area.width < WINNABLE_TEXT_MIN_WIDTH;
         let header = history_header(ctx.glyphs, short);
-        let width =
-            text_width(&header) + MARKER_COLUMNS + SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS;
+        let content = text_width(&header) + MARKER_COLUMNS;
+        let gap = if content + SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS > list_area.width {
+            0
+        } else {
+            SCROLLBAR_GAP_COLUMNS
+        };
+        let width = content + gap + SCROLLBAR_COLUMNS;
         let x = block_x(list_area, width);
         let header_cell = Rect::new(x, header_area.y, width.min(header_area.width), 1);
         let muted = ctx.theme.style(Token::TextMuted, Token::Background);
         let lead = " ".repeat(usize::from(MARKER_COLUMNS));
-        let trail = " ".repeat(usize::from(SCROLLBAR_GAP_COLUMNS + SCROLLBAR_COLUMNS));
+        let trail = " ".repeat(usize::from(gap + SCROLLBAR_COLUMNS));
         let header_line = Line::styled(format!("{lead}{header}{trail}"), muted);
         frame.render_widget(Paragraph::new(header_line), header_cell);
         self.track = Rect::new(

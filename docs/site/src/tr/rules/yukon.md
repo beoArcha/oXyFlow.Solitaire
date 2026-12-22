@@ -9,7 +9,7 @@
 ## Düzen
 
 - Yedi sütun. İlki bir açık kart tutar; diğerleri beş açık kart altında 1 ile 6 kapalı kart tutar.
-- 52 kartın tümü dağıtılır. Deste ve yeniden dağıtım yoktur.
+- Yukon, Rus Solitaire'i, Alaska ve Moosehide 52 kartın tümünü dağıtır; deste ve yeniden dağıtım yoktur.
 - Rus Solitaire'i aynı şekilde dağıtır, ama sütunları değişen renkler yerine tek takımda aşağı doğru dizer: kupa 6 yalnızca kupa 7 üstüne gider.
 - Alaska aynı şekilde dağıtır, ama sütunları tek takımda bir sıra yukarı veya aşağı dizer: kupa 6 yalnızca kupa 5 veya kupa 7 üstüne gider.
 - Moosehide aynı şekilde dağıtır, ama sütunları aynı olmayan herhangi bir takımda bir sıra aşağı dizer: sinek 6 maça 7 üstüne gider, maça 6 gitmez.
@@ -34,7 +34,7 @@
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
 - **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
-Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın.
+Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir.
 
 ## İpuçları
 

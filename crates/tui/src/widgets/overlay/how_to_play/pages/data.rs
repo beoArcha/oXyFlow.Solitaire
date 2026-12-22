@@ -8,6 +8,7 @@ use super::controls::{
 };
 
 const MOUSE_NOTE: &str = "rules.control.mouse";
+const MOUSE_NOTE_NO_STOCK: &str = "rules.control.mouse_no_stock";
 
 pub(crate) const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
@@ -89,7 +90,7 @@ pub(crate) const FREECELL: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: MOUSE_NOTE,
+    controls_note: MOUSE_NOTE_NO_STOCK,
     tips: &[
         "rules.freecell.tips_1",
         "rules.freecell.tips_2",
@@ -151,7 +152,7 @@ pub(crate) const YUKON: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: MOUSE_NOTE,
+    controls_note: MOUSE_NOTE_NO_STOCK,
     tips: &[
         "rules.yukon.tips_1",
         "rules.yukon.tips_2",
@@ -279,6 +280,6 @@ pub(crate) const BELLE_LUCIE: Page = Page {
         "rules.belle_lucie.moves_5",
     ],
     controls: &[NAVIGATE, SELECT, BACK, REDEAL, QUICK_MOVE, UNDO, HINT],
-    controls_note: MOUSE_NOTE,
+    controls_note: MOUSE_NOTE_NO_STOCK,
     tips: &["rules.belle_lucie.tips_1", "rules.belle_lucie.tips_2"],
 };

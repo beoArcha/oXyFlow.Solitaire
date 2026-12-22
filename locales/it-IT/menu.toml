@@ -33,7 +33,7 @@ bakers_game = "Come FreeCell, ma le colonne si costruiscono in ordine decrescent
 eight_off = "Otto celle libere, quattro piene; stesso seme, re su colonne vuote."
 seahaven_towers = "Dieci colonne, quattro celle (due piene); stesso seme, re su colonne vuote."
 pyramid = "Elimina le coppie la cui somma fa 13; il re si elimina da solo."
-yukon = "Ogni carta scoperta si sposta con tutte le carte sopra; non c'è mazzo."
+yukon = "Ogni carta scoperta si sposta con tutte le carte sopra."
 scorpion = "Crea quattro sequenze dal re all'asso dello stesso seme; colonne vuote solo ai re."
 wasp = "Crea quattro sequenze dal re all'asso dello stesso seme; qualsiasi carta su colonna vuota."
 three_blind_mice = "Crea quattro sequenze dal re all'asso; dieci colonne, due carte di riserva, niente mazzo."
@@ -78,6 +78,7 @@ label = "Come giocare"
 
 [footer]
 open = "Apri"
+close = "Chiudi"
 play = "Gioca"
 seed_options = "Opzioni seed"
 language = "Lingua"
@@ -107,7 +108,7 @@ clear = "Esc cancella"
 [winnable]
 on_hint = "Attivo: si cerca una partita dimostrata vincibile; un seed digitato viene distribuito così com'è"
 off_hint = "Disattivo: viene distribuita qualsiasi partita, vincibile o no"
-options_hint = "Attivo: si cerca una partita vincibile, tranne i giochi con regole cambiate (Impostazioni)"
+options_hint = "Attivo: si cerca una partita vincibile, anche con regole cambiate (Impostazioni)"
 no_search_hint = "Attivo, ma questo gioco non ha ricerca: può uscire qualsiasi partita"
 
 [low_vision]
