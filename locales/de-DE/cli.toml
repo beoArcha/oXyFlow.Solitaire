@@ -18,8 +18,8 @@ Anzeige:
   --no-fullscreen              im Fenster starten, unabhängig von Einstellungen
 
 Spiel:
-  --game <id>                  dieses Spiel sofort starten; ein gespeichertes
-                               Spiel wird aufgegeben
+  --game <id>                  dieses Spiel sofort starten; fragt vor dem
+                               Aufgeben eines gespeicherten Spiels
   --seed <u64>                 direkt ein Spiel für diesen Seed wählen
   --lang <tag>                 Sprache nur für diesen Lauf (z. B. pl-PL)
 

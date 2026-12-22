@@ -18,8 +18,8 @@ Vídeo:
   --no-fullscreen              inicia em janela, independente da configuração
 
 Jogo:
-  --game <id>                  inicia este jogo agora; a partida salva é
-                               abandonada
+  --game <id>                  inicia este jogo agora; pergunta antes
+                               de abandonar a partida salva
   --seed <u64>                 inicia um jogo com esta semente diretamente
   --lang <tag>                 idioma só desta execução (ex.: pl-PL)
 

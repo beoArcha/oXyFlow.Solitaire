@@ -18,7 +18,8 @@ Wygląd:
   --no-fullscreen              start w oknie, wbrew ustawieniu
 
 Gra:
-  --game <id>                  od razu zacznij tę grę; porzuca zapisaną grę
+  --game <id>                  od razu zacznij tę grę; pyta przed
+                               porzuceniem zapisanej gry
   --seed <u64>                 od razu wybierz grę dla tego ziarna
   --lang <tag>                 język tylko dla tego uruchomienia (np. pl-PL)
 

@@ -18,8 +18,8 @@ Pantalla:
   --no-fullscreen              inicia en ventana, según o no los ajustes
 
 Juego:
-  --game <id>                  inicia este juego al instante; abandona la
-                               partida guardada
+  --game <id>                  inicia este juego al instante; pregunta
+                               antes de abandonar la partida guardada
   --seed <u64>                 elige una partida con esta semilla al instante
   --lang <tag>                 idioma solo para esta ejecución (p. ej. pl-PL)
 

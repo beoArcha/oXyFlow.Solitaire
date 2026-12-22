@@ -117,3 +117,6 @@ yes = "Evet"
 not_now = "Şimdi değil"
 accepted_notice = "Az görme açık. Ayarlar, Ekran'dan değiştirin."
 declined_notice = "Az görme kapalı kalır. Ayarlar, Ekran'dan açın."
+
+[confirm]
+start_over_saved = "Sürdürülmekte olan kayıtlı oyundan vazgeçip yeni bir el dağıtılsın mı?"

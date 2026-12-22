@@ -18,8 +18,8 @@ Affichage :
   --no-fullscreen              démarrer en mode fenêtre, quelle que soit la configuration
 
 Jeu :
-  --game <id>                  lancer ce jeu tout de suite ; la partie
-                               enregistrée est abandonnée
+  --game <id>                  lancer ce jeu tout de suite ; demande
+                               avant d'abandonner la partie enregistrée
   --seed <u64>                 choisir directement une partie pour cette graine
   --lang <tag>                 langue de cette exécution seulement (ex. pl-PL)
 

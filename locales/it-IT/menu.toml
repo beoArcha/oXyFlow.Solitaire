@@ -116,3 +116,6 @@ yes = "Sì"
 not_now = "Non ora"
 accepted_notice = "Ipovisione attiva. Cambiala in Impostazioni, Schermo."
 declined_notice = "Ipovisione resta disattiva. Attivala in Impostazioni, Schermo."
+
+[confirm]
+start_over_saved = "Abbandonare la partita salvata in corso e iniziarne una nuova?"

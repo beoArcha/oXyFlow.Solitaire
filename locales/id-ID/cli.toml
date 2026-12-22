@@ -18,8 +18,8 @@ Tampilan:
   --no-fullscreen              mulai berjendela, apa pun pengaturannya
 
 Permainan:
-  --game <id>                  mulai permainan ini sekarang; permainan
-                               tersimpan ditinggalkan
+  --game <id>                  mulai permainan ini sekarang; tanya dulu
+                               sebelum meninggalkan permainan tersimpan
   --seed <u64>                 pilih permainan untuk seed ini segera
   --lang <tag>                 bahasa hanya untuk proses ini (mis. pl-PL)
 

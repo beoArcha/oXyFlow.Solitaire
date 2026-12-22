@@ -117,3 +117,6 @@ yes = "Yes"
 not_now = "Not now"
 accepted_notice = "Low vision is on. Change it in Settings, Screen."
 declined_notice = "Low vision stays off. Turn it on in Settings, Screen."
+
+[confirm]
+start_over_saved = "要放弃未完成的游戏并重新发牌吗？"

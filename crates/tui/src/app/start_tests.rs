@@ -5,8 +5,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use oxysol_core::{DrawCount, GameOptions, Session, StockPasses, Variant};
+use oxysol_core::{DrawCount, GameOptions, Move, Session, StockPasses, Variant};
 use ratatui::crossterm::event::KeyCode;
+use ratatui::layout::Rect;
 
 use super::*;
 use crate::events::{AppEvent, Observer, Outbox};
@@ -29,6 +30,29 @@ impl Observer for CaptureEvents {
     fn on_event(&mut self, event: &AppEvent, _out: &mut Outbox) {
         self.0.borrow_mut().push(*event);
     }
+}
+
+fn saved_with_move() -> MemoryStorage {
+    let mut session = Session::new(KLONDIKE, 9);
+    assert_eq!(session.apply(Move::Stock), Ok(()));
+    MemoryStorage {
+        game: Some(SavedGame {
+            id: GameId(1),
+            record: session.record(),
+            elapsed_ms: 4_000,
+            undo_allowed: true,
+        }),
+        history: vec![HistoryRow::open(1, KLONDIKE, 9)],
+        ..MemoryStorage::new()
+    }
+}
+
+fn asks_before_giving_up(modal: Option<&Modal>) -> bool {
+    matches!(
+        modal,
+        Some(Modal::Text(TextDialog::Confirm { prompt, .. }))
+            if *prompt == "menu.confirm.start_over_saved"
+    )
 }
 
 #[test]
@@ -318,5 +342,184 @@ fn a_failed_settings_load_does_not_save_the_run_language_over_the_default() {
         saved.is_some_and(|settings| settings.locale == Locale::EnUs),
         "the failed load keeps the source default, never the run override"
     );
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_saved_game_with_a_move_asks_before_the_command_line_game_starts() {
+    let mut h = Harness::starting_with(saved_with_move(), Some(FREECELL), Some(3), None);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    assert!(asks_before_giving_up(h.app.modal()));
+    assert!(h.storage.borrow().game.is_some());
+    assert_eq!(h.storage.borrow().history[0].finished, None);
+
+    h.press(KeyCode::Left);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert!(h.app.modal().is_none());
+    let session = h.app.board().session();
+    assert_eq!(session.map(Session::variant), Some(FREECELL));
+    assert_eq!(session.map(Session::seed), Some(3));
+    assert_eq!(
+        h.storage.borrow().history[0].finished,
+        Some((Outcome::Abandoned, 4_000))
+    );
+    assert_eq!(h.storage.borrow().history.len(), 2);
+    assert_eq!(h.storage.borrow().history[1].variant, FREECELL);
+    assert_eq!(h.storage.borrow().history[1].seed, 3);
+}
+
+#[test]
+fn declining_keeps_the_saved_game_and_continue_resumes_it() {
+    for key in [KeyCode::Enter, KeyCode::Esc] {
+        let mut h = Harness::starting_with(saved_with_move(), Some(FREECELL), Some(3), None);
+        assert!(asks_before_giving_up(h.app.modal()));
+        h.press(key);
+        assert!(h.app.modal().is_none(), "{key:?}");
+        assert_eq!(h.app.screen(), Screen::MainMenu, "{key:?}");
+        {
+            let stored = h.storage.borrow();
+            assert_eq!(
+                stored.game.as_ref().map(|game| game.record.cursor),
+                Some(1),
+                "{key:?}"
+            );
+            assert_eq!(stored.history.len(), 1, "{key:?}");
+            assert_eq!(stored.history[0].finished, None, "{key:?}");
+        }
+        h.open_menu_entry("resume");
+        assert_eq!(h.app.screen(), Screen::Board, "{key:?}");
+        let session = h.app.board().session();
+        assert_eq!(session.map(Session::variant), Some(KLONDIKE), "{key:?}");
+        assert_eq!(session.map(Session::seed), Some(9), "{key:?}");
+        assert_eq!(session.map(Session::moves_made), Some(1), "{key:?}");
+    }
+}
+
+#[test]
+fn no_question_without_a_saved_game_or_when_no_move_was_made() {
+    let fresh = Harness::starting_with(MemoryStorage::new(), Some(KLONDIKE), Some(5), None);
+    assert_eq!(fresh.app.screen(), Screen::Board);
+    assert!(fresh.app.modal().is_none());
+
+    let no_moves = MemoryStorage {
+        game: Some(SavedGame {
+            id: GameId(1),
+            record: Session::new(KLONDIKE, 9).record(),
+            elapsed_ms: 4_000,
+            undo_allowed: true,
+        }),
+        history: vec![HistoryRow::open(1, KLONDIKE, 9)],
+        ..MemoryStorage::new()
+    };
+    let h = Harness::starting_with(no_moves, Some(FREECELL), Some(3), None);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert!(h.app.modal().is_none());
+    assert_eq!(
+        h.app.board().session().map(Session::variant),
+        Some(FREECELL)
+    );
+    assert_eq!(h.app.board().session().map(Session::seed), Some(3));
+    assert_eq!(
+        h.storage.borrow().history[0].finished,
+        Some((Outcome::Abandoned, 4_000))
+    );
+}
+
+#[test]
+fn before_yes_nothing_is_written_and_no_abandoned_event_is_sent() {
+    let storage = saved_with_move();
+    let game = storage.game.clone();
+    let history = storage.history.clone();
+    let mut h = Harness::starting_with(storage, Some(FREECELL), Some(3), None);
+    let events = Rc::new(RefCell::new(Vec::new()));
+    h.app
+        .register_observer(Box::new(CaptureEvents(Rc::clone(&events))));
+    h.send(Input::Tick);
+    assert!(asks_before_giving_up(h.app.modal()));
+    assert!(events.borrow().is_empty(), "{:?}", events.borrow());
+    let stored = h.storage.borrow();
+    assert_eq!(stored.game, game);
+    assert_eq!(stored.history, history);
+    drop(stored);
+
+    h.press(KeyCode::Left);
+    h.press(KeyCode::Enter);
+    let seen = events.borrow().clone();
+    assert!(
+        seen.contains(&AppEvent::GameAbandoned {
+            variant: KLONDIKE,
+            moved: true,
+        }),
+        "{seen:?}"
+    );
+    assert!(
+        seen.contains(&AppEvent::GameStarted { variant: FREECELL }),
+        "{seen:?}"
+    );
+}
+
+#[test]
+fn a_startup_alert_and_the_saved_game_question_both_appear() {
+    let mut storage = saved_with_move();
+    storage.settings_load_fails = true;
+    let mut h = Harness::starting_with(storage, Some(FREECELL), Some(3), None);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    assert_eq!(
+        h.app.modal(),
+        Some(&Modal::Text(TextDialog::Alert {
+            message: "common.error.settings_load",
+        }))
+    );
+    h.press(KeyCode::Enter);
+    assert!(asks_before_giving_up(h.app.modal()));
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    assert_eq!(h.storage.borrow().history[0].finished, None);
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::Board);
+    assert_eq!(
+        h.app.board().session().map(Session::variant),
+        Some(FREECELL)
+    );
+    assert_eq!(h.app.board().session().map(Session::seed), Some(3));
+}
+
+#[test]
+fn the_saved_game_question_fits_at_100_by_30_in_every_offered_locale() {
+    for locale in Locale::offered() {
+        let mut h =
+            Harness::starting_with(saved_with_move(), Some(FREECELL), Some(3), Some(locale));
+        h.resize(100, 30);
+        assert!(asks_before_giving_up(h.app.modal()), "{locale:?}");
+        let Some(Modal::Text(dialog)) = h.app.modal() else {
+            unreachable!("the confirm dialog is open");
+        };
+        let area = Rect::new(0, 0, 100, 30);
+        let geometry = dialog.geometry_for(area, h.app.settings().interface_size);
+        assert!(
+            geometry.frame.right() <= area.right() && geometry.frame.bottom() <= area.bottom(),
+            "{locale:?} does not fit the screen"
+        );
+        let lines = h.lines();
+        assert!(lines.len() <= 30, "{locale:?}");
+        assert!(
+            lines.iter().all(|line| line.chars().count() <= 100),
+            "{locale:?} overflow"
+        );
+        let text = lines.join("\n");
+        assert!(
+            text.contains(&*i18n::t("common.dialog.confirm_title")),
+            "{locale:?}: {text}"
+        );
+        assert!(
+            text.contains(&*i18n::t("common.dialog.yes")),
+            "{locale:?}: {text}"
+        );
+        assert!(
+            text.contains(&*i18n::t("common.dialog.no")),
+            "{locale:?}: {text}"
+        );
+    }
     i18n::set_locale(Locale::EnUs);
 }

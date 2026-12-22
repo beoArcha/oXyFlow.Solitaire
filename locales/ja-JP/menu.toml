@@ -117,3 +117,6 @@ yes = "Yes"
 not_now = "Not now"
 accepted_notice = "Low vision is on. Change it in Settings, Screen."
 declined_notice = "Low vision stays off. Turn it on in Settings, Screen."
+
+[confirm]
+start_over_saved = "途中の保存したゲームをあきらめて、新しいゲームを配りますか？"
