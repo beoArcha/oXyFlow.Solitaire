@@ -1,74 +1,105 @@
-//! The modal layer's state: which dialog is open and what confirming it does.
+//! Turning a [`DialogRequest`] from a screen or dialog into a [`Modal`].
 
-use crate::action::Screen;
-use crate::screens::Effect;
-use crate::widgets::overlay::{
-    GuideWindow, HelpWindow, MovesWindow, PlayerWindow, QuickOptions, TextDialog, WinDialog,
-};
+use super::{App, Modal};
+use crate::dialog::DialogRequest;
+use crate::screens::{Effect, ViewCtx};
+use crate::widgets::overlay::{self, GuideWindow, MovesWindow, PlayerWindow, QuickOptions};
 
-/// A dialog over the current screen. A centred modal takes all input and stops the clock; a
-/// docked help window does so only while it has the focus.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Modal {
-    /// The help window with its Keys, Rules and Command line tabs.
-    Help(HelpWindow),
-    /// The content of the guide panel as a window, on a screen too narrow for the panel.
-    Guide(GuideWindow),
-    /// The entries of the possible moves panel as a window, on a screen too narrow for the panel.
-    Moves(MovesWindow),
-    /// Quick options: sound, music and board aids, applied and saved at once for all games.
-    Quick(QuickOptions),
-    /// The player: every music and win piece of the library, played in full.
-    Player(PlayerWindow),
-    /// The win screen.
-    Win(WinDialog),
-    /// A dialog made of text and buttons.
-    Text(TextDialog),
+impl App {
+    /// Builds the concrete [`Modal`] for a screen or dialog's [`DialogRequest`].
+    pub(in crate::app) fn build_modal(&self, request: DialogRequest<Effect>) -> Modal {
+        match request {
+            DialogRequest::Help => Modal::help_for(self.input_scope()),
+            DialogRequest::Guide => {
+                let ctx = view_ctx!(self);
+                let size = self.settings.interface_size;
+                let screen = self.screens.board.screen();
+                let text_width = overlay::guide_window::text_width_in(screen, size);
+                let total = self.screens.board.guide_lines(text_width, &ctx).len();
+                let mut window = GuideWindow::new(total);
+                window.set_view(overlay::guide_window::text_rows_in(screen, size));
+                Modal::Guide(window)
+            }
+            DialogRequest::Moves => {
+                Modal::Moves(MovesWindow::new(self.screens.board.move_entries()))
+            }
+            DialogRequest::QuickOptions => Modal::Quick(QuickOptions::new(
+                &self.settings,
+                self.audio.status().is_ready(),
+            )),
+            DialogRequest::Player => Modal::Player(PlayerWindow::default()),
+            DialogRequest::Win => Modal::win(),
+            DialogRequest::Pause { undo_allowed } => Modal::pause(undo_allowed),
+            DialogRequest::Confirm { prompt, on_yes } => Modal::confirm(prompt, *on_yes),
+            DialogRequest::Alert { message } => Modal::alert(message),
+            DialogRequest::NoMoves { can_undo } => Modal::no_moves(can_undo),
+            DialogRequest::NoWin { can_undo } => Modal::no_win(can_undo),
+        }
+    }
 }
 
-impl Modal {
-    /// The help window on its Keys tab, at the top.
-    pub fn help() -> Self {
-        Modal::Help(HelpWindow::default())
-    }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::action::Screen;
+    use crate::test_support::Harness;
+    use crate::widgets::overlay::HelpTab;
 
-    /// The help window on its Keys tab for the given screen scope.
-    pub fn help_for(scope: Screen) -> Self {
-        Modal::Help(HelpWindow::new().with_scope(scope))
-    }
+    #[test]
+    fn every_dialog_request_builds_its_matching_modal() {
+        let mut h = Harness::new();
+        h.start_first_game();
+        h.lines();
 
-    /// A notice showing the text of the localization key `message`.
-    pub fn alert(message: &'static str) -> Self {
-        Modal::Text(TextDialog::alert(message))
-    }
-
-    /// The pause dialog, with focus on "Continue".
-    pub fn pause(undo_allowed: bool) -> Self {
-        Modal::Text(TextDialog::pause(undo_allowed))
-    }
-
-    /// The win screen, with focus on "New game", no personal best yet and the default celebration.
-    pub fn win() -> Self {
-        Modal::Win(WinDialog::default())
-    }
-
-    /// The no-moves-left dialog, with focus on its first button.
-    pub fn no_moves(can_undo: bool) -> Self {
-        Modal::Text(TextDialog::no_moves(can_undo))
-    }
-
-    /// The no-win-possible dialog, with focus on its first button.
-    pub fn no_win(can_undo: bool) -> Self {
-        Modal::Text(TextDialog::no_win(can_undo))
-    }
-
-    /// A question showing the text of the localization key `prompt`.
-    pub fn confirm(prompt: &'static str, on_yes: Effect) -> Self {
-        Modal::Text(TextDialog::confirm(prompt, on_yes))
-    }
-
-    /// A question whose "No" and Esc do something: `on_no` is applied instead of only closing.
-    pub fn confirm_or(prompt: &'static str, on_yes: Effect, on_no: Effect) -> Self {
-        Modal::Text(TextDialog::confirm_or(prompt, on_yes, on_no))
+        assert!(matches!(
+            h.app.build_modal(DialogRequest::Help),
+            Modal::Help(help) if help.tab == HelpTab::Keys && help.keys.scope == Screen::Board
+        ));
+        assert!(matches!(
+            h.app.build_modal(DialogRequest::Guide),
+            Modal::Guide(_)
+        ));
+        assert!(matches!(
+            h.app.build_modal(DialogRequest::Moves),
+            Modal::Moves(window) if !window.entries.is_empty()
+        ));
+        assert!(matches!(
+            h.app.build_modal(DialogRequest::QuickOptions),
+            Modal::Quick(_)
+        ));
+        assert!(matches!(
+            h.app.build_modal(DialogRequest::Player),
+            Modal::Player(_)
+        ));
+        assert!(matches!(
+            h.app.build_modal(DialogRequest::Win),
+            Modal::Win(_)
+        ));
+        assert_eq!(
+            h.app.build_modal(DialogRequest::Pause {
+                undo_allowed: false
+            }),
+            Modal::pause(false)
+        );
+        assert_eq!(
+            h.app.build_modal(DialogRequest::confirm(
+                "board.confirm.restart",
+                Effect::Restart
+            )),
+            Modal::confirm("board.confirm.restart", Effect::Restart)
+        );
+        assert_eq!(
+            h.app
+                .build_modal(DialogRequest::alert("settings.graphics.declined")),
+            Modal::alert("settings.graphics.declined")
+        );
+        assert_eq!(
+            h.app.build_modal(DialogRequest::NoMoves { can_undo: true }),
+            Modal::no_moves(true)
+        );
+        assert_eq!(
+            h.app.build_modal(DialogRequest::NoWin { can_undo: false }),
+            Modal::no_win(false)
+        );
     }
 }

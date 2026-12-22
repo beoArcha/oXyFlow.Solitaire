@@ -51,11 +51,10 @@ pub use self::state::{BoardScreen, Start};
 pub use self::winnable::{Question, WorkTarget};
 use super::{Effect, ViewCtx};
 use crate::action::{Action, BoardCommand, BoardInput};
-use crate::app::Modal;
 use crate::clock::GameClock;
+use crate::dialog::DialogRequest;
 use crate::settings::Aid;
 use crate::solver::DealCheck;
-use crate::widgets::overlay::QuickOptions;
 use crate::widgets::pile::Marks;
 
 /// The request to show the guide panel when it is hidden and to hide it when it is shown, saved
@@ -161,12 +160,12 @@ impl BoardScreen {
         self.sync_hint_knowledge(ctx.settings);
         match action {
             Some(BoardInput::Command(BoardCommand::Guide)) if self.panel_unavailable() => {
-                self.open_guide_window(ctx)
+                self.open_guide_window()
             }
             Some(BoardInput::Command(BoardCommand::Guide)) => toggle_guide(ctx),
-            Some(BoardInput::Command(BoardCommand::Options)) => Effect::Open(Modal::Quick(
-                QuickOptions::new(ctx.settings, ctx.audio_status.is_ready()),
-            )),
+            Some(BoardInput::Command(BoardCommand::Options)) => {
+                Effect::Open(DialogRequest::QuickOptions)
+            }
             Some(BoardInput::Command(BoardCommand::Moves)) if self.panel_unavailable() => {
                 self.open_moves_window()
             }

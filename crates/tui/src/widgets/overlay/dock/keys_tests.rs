@@ -7,8 +7,8 @@ use ratatui::layout::Rect;
 
 use super::super::dock_view;
 use super::super::{self as dock, DockState};
+use crate::Modal;
 use crate::action::{BoardCommand, Nav};
-use crate::app::Modal;
 use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;

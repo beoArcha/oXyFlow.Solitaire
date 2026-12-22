@@ -2,8 +2,9 @@ use oxysol_core::{DrawCount, PyramidRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::records::{WonGame, personal_best};
+use crate::Modal;
 use crate::action::Screen;
-use crate::app::Modal;
+use crate::dialog::DialogRequest;
 use crate::screens::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome};
@@ -70,7 +71,7 @@ fn the_win_dialog_opened_by_a_faster_game_marks_the_best_time() {
         undo_allowed: true,
     });
     h.advance(60);
-    h.app.apply(Effect::Open(Modal::win()));
+    h.app.apply(Effect::Open(DialogRequest::Win));
     assert!(matches!(
         h.app.modal(),
         Some(Modal::Win(WinDialog {
@@ -92,7 +93,7 @@ fn same_seed_deals_the_won_game_again_from_the_win_dialog() {
         seed: Some(9),
         undo_allowed: true,
     });
-    h.app.apply(Effect::Open(Modal::win()));
+    h.app.apply(Effect::Open(DialogRequest::Win));
     h.press(KeyCode::Right);
     h.press(KeyCode::Enter);
     assert!(h.app.modal().is_none());

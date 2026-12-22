@@ -8,10 +8,9 @@ use super::typed_value::{TypedOutcome, TypedValue};
 use super::values::changed_for_facts;
 use super::view::is_unavailable_field;
 use crate::action::{Action, Nav, Screen, SettingsCommand, SettingsInput};
-use crate::app::Modal;
 use crate::audio::ChannelSettings;
+use crate::dialog::DialogRequest;
 use crate::screens::{Effect, ViewCtx};
-use crate::widgets::overlay::PlayerWindow;
 use crate::widgets::sound_row::{self, KeyOutcome};
 
 impl SettingsScreen {
@@ -57,13 +56,11 @@ impl SettingsScreen {
         match field {
             None => Effect::None,
             Some(field) if is_blocked(field, ctx) => Effect::None,
-            Some(Field::ClearHistory) => Effect::Open(Modal::confirm(
+            Some(Field::ClearHistory) => Effect::Open(DialogRequest::confirm(
                 "settings.confirm.clear_history",
                 Effect::ClearHistory,
             )),
-            Some(Field::Sound(SoundField::Player)) => {
-                Effect::Open(Modal::Player(PlayerWindow::default()))
-            }
+            Some(Field::Sound(SoundField::Player)) => Effect::Open(DialogRequest::Player),
             Some(field) => self.change_field(Some(field), Step::Next, ctx),
         }
     }

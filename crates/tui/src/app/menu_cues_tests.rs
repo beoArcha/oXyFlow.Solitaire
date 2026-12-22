@@ -8,6 +8,7 @@ use ratatui::crossterm::event::{
 
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::Input;
 use crate::screens::Effect;
@@ -139,7 +140,7 @@ fn a_value_at_its_limit_and_a_help_scroll_at_its_end_play_nothing() {
     );
     assert_eq!(key(&mut h, KeyCode::Left), []);
     h.press(KeyCode::Esc);
-    h.app.apply(Effect::Open(Modal::help()));
+    h.app.apply(Effect::Open(DialogRequest::Help));
     for _ in 0..QUICK_ROWS_UPPER_BOUND {
         h.press(KeyCode::PageDown);
     }
@@ -210,7 +211,7 @@ fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
 #[test]
 fn a_confirmation_moves_its_buttons_and_closes_with_a_back() {
     let mut h = playing();
-    h.app.apply(Effect::Open(Modal::confirm(
+    h.app.apply(Effect::Open(DialogRequest::confirm(
         "board.confirm.quit",
         Effect::None,
     )));
@@ -237,7 +238,7 @@ fn board_moves_and_opening_the_pause_dialog_play_no_menu_cue() {
 #[test]
 fn scrolling_the_help_window_plays_nothing() {
     let mut h = Harness::new();
-    h.app.apply(Effect::Open(Modal::help()));
+    h.app.apply(Effect::Open(DialogRequest::Help));
     assert_eq!(key(&mut h, KeyCode::Down), []);
     assert_eq!(key(&mut h, KeyCode::PageDown), []);
 }

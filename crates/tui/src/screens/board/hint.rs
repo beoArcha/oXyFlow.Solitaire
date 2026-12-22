@@ -5,8 +5,8 @@ use oxysol_core::{HintAnswer, Move};
 
 use super::BoardScreen;
 use super::status::{self, StatusNote};
-use crate::app::Modal;
 use crate::audio::SoundCue;
+use crate::dialog::DialogRequest;
 use crate::screens::Effect;
 
 /// The board state the hint answer is read against.
@@ -56,7 +56,9 @@ pub(super) fn react(answer: HintAnswer, ctx: HintContext, current: Option<Move>)
             HintReaction {
                 hint: None,
                 no_win: false,
-                effect: Effect::Open(Modal::no_moves(ctx.offers_undo())),
+                effect: Effect::Open(DialogRequest::NoMoves {
+                    can_undo: ctx.offers_undo(),
+                }),
                 cue: None,
                 status: None,
                 counted: false,
@@ -75,7 +77,9 @@ pub(super) fn react(answer: HintAnswer, ctx: HintContext, current: Option<Move>)
         HintAnswer::NoWinPossible => HintReaction {
             hint: None,
             no_win: true,
-            effect: Effect::Open(Modal::no_win(ctx.offers_undo())),
+            effect: Effect::Open(DialogRequest::NoWin {
+                can_undo: ctx.offers_undo(),
+            }),
             cue: Some(SoundCue::Illegal),
             status: None,
             counted: false,

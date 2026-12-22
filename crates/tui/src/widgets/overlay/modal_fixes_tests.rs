@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 
 use super::tabs::HelpTab;
 use super::{guide_window, help};
-use crate::app::Modal;
+use crate::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{self, Locale};
 use crate::input::Input;

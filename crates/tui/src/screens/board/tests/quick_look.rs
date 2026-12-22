@@ -7,8 +7,8 @@ use ratatui::buffer::Cell;
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::Modal;
 use crate::action::Nav;
-use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::layout::STANDARD_MIN_WIDTH;

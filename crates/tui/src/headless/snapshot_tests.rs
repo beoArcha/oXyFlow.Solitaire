@@ -5,9 +5,11 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 
-use crate::app::{App, Deps, DisplayDeps, Modal, SearchProgress, Zone};
+use crate::Modal;
+use crate::app::{App, Deps, DisplayDeps, SearchProgress, Zone};
 use crate::audio::{AudioStatus, NullAudio};
 use crate::clipboard::NullClipboard;
+use crate::dialog::DialogRequest;
 use crate::export::NullExporter;
 use crate::glyphs::Glyphs;
 use crate::screens::Effect;
@@ -144,7 +146,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         catalog: oxysol_core::Catalog::STANDARD,
     });
     app.apply(Effect::Apply(settings));
-    app.apply(Effect::Open(Modal::help()));
+    app.apply(Effect::Open(DialogRequest::Help));
     let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
     terminal.draw(|frame| app.draw(frame)).unwrap();
     let snap = app.snapshot();

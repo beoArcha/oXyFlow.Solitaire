@@ -5,8 +5,8 @@ use oxysol_core::{DrawCount, Move, PileRef, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::Modal;
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
-use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;

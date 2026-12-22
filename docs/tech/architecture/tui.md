@@ -204,7 +204,7 @@ move, a key release, typed text, Backspace in a text field or a board input. The
 
 New settings reach `Audio::configure` before the cue, so a step sounds at the new level and a channel that is off stays
 silent. On a win, `BoardScreen::settle` only
-opens `Modal::win()`; `App` chooses one `CelebrationId` from `Settings::celebrations`
+requests `DialogRequest::Win`; `App` builds `Modal::win()`, chooses one `CelebrationId` from `Settings::celebrations`
 (treating an empty set as all families allowed), avoiding immediate repeats using the injected `celebration_seed`
 independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel.
 Every celebration has its own file under `assets/audio/win/`; a test fails when one is missing.
@@ -225,8 +225,8 @@ migration is needed.
 
 Terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
 current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
-`Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(Modal)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
-`{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it. Screens read a `ViewCtx` (`theme`, `glyphs`,
+`Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
+`{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`theme`, `glyphs`,
 `settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
 
 ### Events and notifications (`events/`)
@@ -252,7 +252,9 @@ the same while a sound row's typed field is open.
 
 ### Modals
 
-While a modal is open it takes all input, and the board clock stops. `overlay::handle`
+While a modal is open it takes all input, and the board clock stops. Screens and dialogs ask to open a modal
+through `Effect::Open(DialogRequest<Effect>)` from the leaf module `dialog.rs`, and `App` builds the `Modal`
+(`widgets::overlay::Modal`, re-exported as `oxysol_tui::Modal`) in `app/modal.rs`. `overlay::handle`
 returns `None` (stay open) or `Some(effect)` (close, then apply). The seven text dialogs (pause, confirm,
 graphics check, alert, search, no moves, no win) are the `TextDialog` sub-enum and share one size, drawing, focus
 ring, Enter and Esc; the win screen is `WinDialog`. Centred dialogs draw through `dialog::draw_box`, which

@@ -12,6 +12,7 @@ use super::*;
 use crate::audio::{Audio, AudioChannel, AudioSettings, AudioStatus, SoundCue};
 use crate::celebration::CelebrationFrame;
 use crate::clipboard::NullClipboard;
+use crate::dialog::DialogRequest;
 use crate::export::NullExporter;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
@@ -89,7 +90,7 @@ fn setup(initial: AudioStatus) -> StatusApp {
 
 fn open_win(app: &mut App, now: Instant, status: AudioStatus) {
     app.handle(Input::Resize(100, 30), now);
-    app.apply(Effect::Open(Modal::win()));
+    app.apply(Effect::Open(DialogRequest::Win));
     let next = WinState::open(&ONE_FRAME, now, app.settings(), status);
     if let Some(Modal::Win(dialog)) = &mut app.modal {
         dialog.win = next;

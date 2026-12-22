@@ -7,8 +7,8 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::footer::board_game;
 use super::*;
+use crate::Modal;
 use crate::action::{Action, BoardCommand, BoardInput};
-use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;

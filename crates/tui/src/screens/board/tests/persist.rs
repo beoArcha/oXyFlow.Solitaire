@@ -1,7 +1,7 @@
 use oxysol_core::{Move, PileRef, PyramidRules, Session, Variant};
 
 use super::*;
-use crate::app::Modal;
+use crate::Modal;
 use crate::storage::memory::HistoryRow;
 use crate::storage::{GameId, Outcome};
 use crate::widgets::overlay::WinDialog;

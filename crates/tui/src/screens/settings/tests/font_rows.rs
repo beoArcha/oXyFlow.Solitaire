@@ -9,9 +9,10 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, FontField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, goto_settings, line_of};
+use crate::Modal;
 use crate::action::Screen;
 use crate::app::{
-    CardFontState, ConsoleFont, DisplayDeps, DisplayFacts, FontStep, Modal, NullConsoleDisplay,
+    CardFontState, ConsoleFont, DisplayDeps, DisplayFacts, FontStep, NullConsoleDisplay,
 };
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{ConsoleFace, Settings, TerminalKind};

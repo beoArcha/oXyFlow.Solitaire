@@ -486,15 +486,14 @@ fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
         log: Rc::clone(&log),
         emit: None,
     }));
-    h.app.apply(Effect::Open(Modal::Moves(MovesWindow::new(vec![
-        MoveEntry {
+    h.app
+        .open_modal(Modal::Moves(MovesWindow::new(vec![MoveEntry {
             action: BoardInput::Command(BoardCommand::Finish),
             label: "Finish".to_owned(),
             key: String::new(),
             active: true,
             reason: None,
-        },
-    ]))));
+        }])));
     let before_apply = h.app.apply_calls();
     h.press(KeyCode::Enter);
     assert_eq!(h.app.apply_calls(), before_apply + 1);

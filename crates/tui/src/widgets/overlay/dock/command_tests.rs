@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 use super::super::HelpWindow;
 use super::dock_view;
 use super::{self as dock, DockState};
-use crate::app::Modal;
+use crate::Modal;
 use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;

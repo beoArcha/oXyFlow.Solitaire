@@ -12,8 +12,8 @@ mod footer_labels;
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
+use crate::Modal;
 use crate::action::{Action, HelpGroup, Screen};
-use crate::app::Modal;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{binding_for, primary_key};

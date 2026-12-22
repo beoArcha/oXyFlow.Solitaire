@@ -347,7 +347,7 @@ fn the_close_button_of_the_guide_window_closes_it_like_its_key() {
             panic!("{guide:?} is not drawn");
         };
         h.click(column + 1, row);
-        assert!(matches!(h.app.modal(), Some(crate::app::Modal::Guide(_))));
+        assert!(matches!(h.app.modal(), Some(crate::Modal::Guide(_))));
         let close = tf(
             "board.guide.window_close",
             &[
@@ -431,7 +431,7 @@ fn the_keys_tab_buttons_act_like_their_keys() {
     each_locale(|locale| {
         assert!(matches!(
             help_open(locale).app.modal(),
-            Some(crate::app::Modal::Help(_))
+            Some(crate::Modal::Help(_))
         ));
         let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
         let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);

@@ -23,6 +23,7 @@ mod help_keys;
 #[cfg(test)]
 mod help_rules_tests;
 pub(crate) mod how_to_play;
+mod modal;
 #[cfg(test)]
 mod modal_fixes_tests;
 #[cfg(test)]
@@ -86,6 +87,7 @@ pub use self::how_to_play::{
     Block, SiteRuleOption, SiteRulePage, SiteRuleSummary, site_rule_pages,
 };
 pub use self::how_to_play::{HowToPlay, RulesContext};
+pub use self::modal::Modal;
 pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
 pub use self::player_window::PlayerWindow;
@@ -95,7 +97,6 @@ pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
 pub use self::win::{PersonalBest, WinDialog, WinState};
 use crate::action::{Action, BoardCommand};
-use crate::app::Modal;
 use crate::layout::{InterfaceSize, chrome};
 use crate::screens::board::BoardScreen;
 use crate::screens::{Effect, ViewCtx};

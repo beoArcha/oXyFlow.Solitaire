@@ -7,6 +7,7 @@ use super::*;
 use crate::audio::{AudioChannel, AudioStatus, NullAudio, SoundCue};
 use crate::celebration::{CelebrationId, CelebrationPicker};
 use crate::clipboard::NullClipboard;
+use crate::dialog::DialogRequest;
 use crate::export::NullExporter;
 use crate::screens::Effect;
 use crate::settings::{CelebrationFamilies, CelebrationFamily, Settings};
@@ -53,7 +54,7 @@ fn app_with(
 }
 
 fn trigger_win(app: &mut App) -> CelebrationId {
-    app.apply(Effect::Open(Modal::win()));
+    app.apply(Effect::Open(DialogRequest::Win));
     match app.modal() {
         Some(Modal::Win(dialog)) => dialog.celebration,
         other => panic!("expected win modal, got {other:?}"),

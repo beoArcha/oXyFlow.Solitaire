@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 
 use super::focus_tests::{AREA, opened, state};
 use super::*;
-use crate::app::Modal;
+use crate::Modal;
 use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};

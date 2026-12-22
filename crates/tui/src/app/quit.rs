@@ -6,14 +6,13 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, M
 
 use super::{App, Modal};
 use crate::action::{Action, Nav};
+use crate::dialog::QUIT_PROMPT;
 use crate::input::{action_for_overlay_key, without_caps_lock};
 use crate::mouse::{contains, left_press};
 use crate::screens::Effect;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::too_small;
-
-pub(super) use crate::widgets::too_small::QUIT_PROMPT;
 
 /// The index of the "No" button, which closes the question and goes back to the state before.
 pub(super) const NO: usize = 1;

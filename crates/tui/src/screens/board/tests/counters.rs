@@ -2,6 +2,7 @@ use oxysol_core::{DrawCount, PyramidRules, StockStatus, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::board::counters::{stock_text, stock_text_of};
 use crate::settings::Settings;
@@ -74,7 +75,7 @@ fn the_header_counts_moves_through_play_undo_redo_and_restart() {
 fn the_win_dialog_shows_the_time_and_the_moves() {
     let mut h = start(KLONDIKE, SEED);
     first_play(&mut h);
-    h.app.apply(Effect::Open(crate::app::Modal::win()));
+    h.app.apply(Effect::Open(DialogRequest::Win));
     let text = h.text();
     assert!(text.contains("Time: 0:00"), "{text}");
     assert!(text.contains("Moves: 1"), "{text}");

@@ -5,6 +5,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use super::Modal;
 use super::menu_cues_tests::playing;
 use crate::action::Screen;
+use crate::dialog::DialogRequest;
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::test_support::Harness;
@@ -85,7 +86,7 @@ fn the_statistics_check_one_deal_or_all_by_shift_and_not_by_caps_lock() {
 fn the_win_dialog_mutes_once_or_always_by_shift_and_not_by_caps_lock() {
     for (letter, modifiers, flags) in [('X', FREE, (true, true)), ('x', HELD, (true, false))] {
         let mut h = playing();
-        h.app.apply(Effect::Open(Modal::win()));
+        h.app.apply(Effect::Open(DialogRequest::Win));
         assert_eq!(win_flags(&h), Some((false, true)));
         press(&mut h, letter, modifiers);
         assert_eq!(win_flags(&h), Some(flags), "{letter} {modifiers:?}");

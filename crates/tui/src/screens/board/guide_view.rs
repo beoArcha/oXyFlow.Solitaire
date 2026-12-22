@@ -1,15 +1,15 @@
 //! The guide as a window: the same content the side panel shows, laid out for the window, and
 //! opening it on a screen too narrow for the panel.
 
+use ratatui::layout::Rect;
 use ratatui::text::Line;
 
 use super::BoardScreen;
-use crate::app::Modal;
+use crate::dialog::DialogRequest;
 use crate::layout::Class;
 use crate::screens::{Effect, ViewCtx};
 use crate::theme::Token;
 use crate::widgets::guide::{self, Guide};
-use crate::widgets::overlay::{GuideWindow, guide_window};
 
 impl BoardScreen {
     /// Every line of the guide, laid out in `width` columns; empty without a game.
@@ -33,13 +33,12 @@ impl BoardScreen {
         self.drawn.chrome.class == Class::Compact
     }
 
-    pub(super) fn open_guide_window(&self, ctx: &ViewCtx<'_>) -> Effect {
-        let size = ctx.settings.interface_size;
-        let screen = self.drawn.screen;
-        let text_width = guide_window::text_width_in(screen, size);
-        let total = self.guide_lines(text_width, ctx).len();
-        let mut window = GuideWindow::new(total);
-        window.set_view(guide_window::text_rows_in(screen, size));
-        Effect::Open(Modal::Guide(window))
+    /// The screen rectangle the board was last drawn in, or the default size before any draw.
+    pub(crate) fn screen(&self) -> Rect {
+        self.drawn.screen
+    }
+
+    pub(super) fn open_guide_window(&self) -> Effect {
+        Effect::Open(DialogRequest::Guide)
     }
 }

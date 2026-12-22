@@ -6,8 +6,8 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::finish::{KLONDIKE_SEED, at_forced_win};
 use super::*;
+use crate::Modal;
 use crate::action::{BoardCommand, BoardInput};
-use crate::app::Modal;
 use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::Effect;

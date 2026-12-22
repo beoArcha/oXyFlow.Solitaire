@@ -5,9 +5,10 @@
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
+use crate::Modal;
 use crate::action::Screen;
-use crate::app::Modal;
 use crate::caps::{ColorDepth, TerminalCaps};
+use crate::dialog::DialogRequest;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale, t, tf};
 use crate::screens::Effect;
@@ -278,7 +279,7 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
         ColorDepth::TrueColor,
         true,
     );
-    h.app.apply(Effect::Open(Modal::confirm(
+    h.app.apply(Effect::Open(DialogRequest::confirm(
         "board.confirm.quit",
         Effect::Quit,
     )));
@@ -303,17 +304,11 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
     );
     settings_h.open_menu_entry("settings");
     assert_eq!(settings_h.app.screen(), Screen::Settings);
-    settings_h.app.apply(Effect::Open(Modal::confirm_or(
-        "settings.confirm.keep_interface",
-        Effect::LeaveSettings {
-            keep: true,
-            to: Screen::MainMenu,
-        },
-        Effect::LeaveSettings {
-            keep: false,
-            to: Screen::MainMenu,
-        },
-    )));
+    settings_h.app.apply(Effect::Preview(Settings {
+        theme: ThemeId::Dark,
+        ..settings_h.app.settings().clone()
+    }));
+    settings_h.app.apply(Effect::Goto(Screen::MainMenu));
     let lines = settings_h.lines();
     assert_focused_button(
         &settings_h,
@@ -341,11 +336,10 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
         ColorDepth::TrueColor,
         true,
     );
-    let check =
-        crate::widgets::overlay::GraphicsCheck::new(&Settings::default(), false, Effect::None);
-    gfx_h
-        .app
-        .apply(Effect::Open(Modal::Text(TextDialog::GraphicsCheck(check))));
+    gfx_h.app.apply(Effect::Apply(Settings {
+        glyph_mode: GlyphMode::Font,
+        ..gfx_h.app.settings().clone()
+    }));
     let lines = gfx_h.lines();
     assert_focused_button(&gfx_h, &lines, true, &no, "gfx initial no");
     gfx_h.press(KeyCode::Tab);

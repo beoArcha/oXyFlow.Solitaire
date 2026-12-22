@@ -5,9 +5,9 @@ use oxysol_core::{DrawCount, GameFamily, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
-use super::{HelpTab, HelpWindow, HowToPlay};
+use super::{HelpTab, HowToPlay};
+use crate::Modal;
 use crate::action::Screen;
-use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
@@ -69,9 +69,7 @@ fn titled(h: &mut Harness, title: &str) -> bool {
 #[test]
 fn the_rules_opened_as_how_to_play_are_titled_how_to_play() {
     let mut h = harness(TRUE_COLOR);
-    h.app.apply(Effect::Open(Modal::Help(HelpWindow::for_rules(
-        HowToPlay::new(GameFamily::Klondike),
-    ))));
+    h.app.apply(Effect::HowToPlay);
     let title = i18n::t("help.rules.title").into_owned();
     assert!(titled(&mut h, &title), "{title}");
 }

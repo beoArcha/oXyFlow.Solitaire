@@ -9,7 +9,7 @@ use ratatui::layout::{Margin, Rect};
 use super::win::{MENU, MUTE_ALWAYS, MUTE_NOW, NEW_GAME, SAME_SEED, SKIP, WIN_SLIDER};
 use super::win_layout::layout_for;
 use super::{PersonalBest, WinDialog, WinState, draw, focus_index, geometry_for, handle};
-use crate::app::Modal;
+use crate::Modal;
 use crate::audio::{AudioOptions, AudioStatus};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::celebration::{CelebrationFrame, CelebrationId};

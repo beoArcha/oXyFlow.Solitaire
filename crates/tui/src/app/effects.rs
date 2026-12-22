@@ -81,7 +81,10 @@ impl App {
             Effect::Apply(settings) => self.apply_settings(settings),
             Effect::Preview(settings) => self.preview_settings(settings),
             Effect::LeaveSettings { keep, to } => self.leave_settings(keep, to),
-            Effect::Open(modal) => self.open_modal(modal),
+            Effect::Open(request) => {
+                let modal = self.build_modal(request);
+                self.open_modal(modal);
+            }
             Effect::CardSize(size) => self.set_card_size(size),
             Effect::Board(action) => {
                 let follow = self.run_board_action(action);

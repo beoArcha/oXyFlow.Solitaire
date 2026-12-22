@@ -11,7 +11,8 @@ use super::graphics_check::GraphicsCheck;
 use super::no_moves::DeadEnd;
 use super::{no_moves, pause, search};
 use crate::action::Nav;
-use crate::app::{Modal, SearchCommand, SearchProgress};
+use crate::app::{SearchCommand, SearchProgress};
+use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
@@ -228,7 +229,7 @@ impl TextDialog {
                 } else {
                     "board.confirm.restart_no_undo"
                 };
-                Effect::Open(Modal::confirm(prompt, Effect::Restart))
+                Effect::Open(DialogRequest::confirm(prompt, Effect::Restart))
             }
             TextDialog::Pause { .. } => Effect::None,
             TextDialog::Confirm { on_yes, .. } if index == 0 => (**on_yes).clone(),

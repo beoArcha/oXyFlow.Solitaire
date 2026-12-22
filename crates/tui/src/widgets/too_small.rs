@@ -7,6 +7,7 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use crate::dialog::QUIT_PROMPT;
 use crate::i18n::{t, tf};
 use crate::layout::BOARD_MIN_WIDTH;
 use crate::screens::ViewCtx;
@@ -17,10 +18,6 @@ use crate::widgets::text::{columns_of, wrap};
 pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;
 /// Rows of the smallest terminal the game draws on.
 pub const MIN_HEIGHT: u16 = 30;
-
-/// The localization key of the question whether to quit; the quit layer shows the same text in
-/// its dialog.
-pub(crate) const QUIT_PROMPT: &str = "board.confirm.quit";
 
 /// The labels of the question's buttons, "Yes" first, reusing the confirm dialog's keys.
 const QUIT_BUTTONS: [&str; 2] = ["common.dialog.yes", "common.dialog.no"];

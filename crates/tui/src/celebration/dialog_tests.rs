@@ -8,7 +8,7 @@ use ratatui::layout::Rect;
 
 use super::fireworks::FIREWORKS;
 use super::{CelebrationFrame, CelebrationId, FRAME_STEP, spec};
-use crate::app::Modal;
+use crate::Modal;
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
