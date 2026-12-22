@@ -5,7 +5,7 @@ use std::path::Path;
 
 use oxysol_tui::theme::UserTheme;
 
-use crate::paths::AppPaths;
+use crate::paths::{AppPaths, file_name};
 
 /// Reads and checks `theme.toml` in `paths.data_dir()`. A missing file returns
 /// [`UserTheme::Missing`]; any read, parse or contrast failure is returned with its details so
@@ -16,11 +16,12 @@ pub fn load_user_theme(paths: &AppPaths) -> UserTheme {
 
 /// Reads and checks a user theme file at `path`.
 pub fn load_user_theme_from(path: &Path) -> UserTheme {
+    let name = file_name(path);
     match std::fs::read_to_string(path) {
-        Ok(text) => UserTheme::from_toml(path.display().to_string(), &text),
+        Ok(text) => UserTheme::from_toml(name, &text),
         Err(error) if error.kind() == io::ErrorKind::NotFound => UserTheme::Missing,
         Err(error) => UserTheme::Unreadable {
-            path: path.display().to_string(),
+            path: name,
             detail: error.to_string(),
         },
     }

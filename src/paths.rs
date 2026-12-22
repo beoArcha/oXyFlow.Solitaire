@@ -32,17 +32,45 @@ pub const THEME_FILE: &str = "theme.toml";
 #[error("no home directory is available to place the oXySol data directory in")]
 pub struct PathsError;
 
+/// How the data directory was chosen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageMode {
+    /// One directory named explicitly, by `OXYSOL_HOME` or by the caller.
+    HomeOverride,
+    /// `data` beside the executable of a portable copy.
+    Portable,
+    /// The data directory of the platform.
+    Standard,
+}
+
+impl StorageMode {
+    /// The name of the mode in the log.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::HomeOverride => "home_override",
+            Self::Portable => "portable",
+            Self::Standard => "standard",
+        }
+    }
+}
+
 /// Resolved locations of the application's files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
     data_dir: PathBuf,
+    mode: StorageMode,
 }
 
 impl AppPaths {
     /// Everything under `data_dir`.
     pub fn in_dir(data_dir: impl Into<PathBuf>) -> Self {
+        Self::new(data_dir, StorageMode::HomeOverride)
+    }
+
+    fn new(data_dir: impl Into<PathBuf>, mode: StorageMode) -> Self {
         Self {
             data_dir: data_dir.into(),
+            mode,
         }
     }
 
@@ -59,9 +87,12 @@ impl AppPaths {
         match home.filter(|value| !value.is_empty()) {
             Some(home) => Ok(Self::in_dir(PathBuf::from(home))),
             None => match exe_dir.filter(|dir| is_portable_dir(dir)) {
-                Some(dir) => Ok(Self::in_dir(dir.join(PORTABLE_DATA_DIR))),
+                Some(dir) => Ok(Self::new(
+                    dir.join(PORTABLE_DATA_DIR),
+                    StorageMode::Portable,
+                )),
                 None => ProjectDirs::from("", "oXyFlow", "oXySol")
-                    .map(|dirs| Self::in_dir(dirs.data_dir()))
+                    .map(|dirs| Self::new(dirs.data_dir(), StorageMode::Standard))
                     .ok_or(PathsError),
             },
         }
@@ -70,6 +101,11 @@ impl AppPaths {
     /// The directory that holds the database and the log.
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
+    }
+
+    /// How the data directory was chosen.
+    pub const fn mode(&self) -> StorageMode {
+        self.mode
     }
 
     /// The SQLite database file.
@@ -91,6 +127,14 @@ impl AppPaths {
     pub fn theme_file(&self) -> PathBuf {
         self.data_dir.join(THEME_FILE)
     }
+}
+
+/// The name of the file at `path` without its folders, which can name the user: the log shows only this.
+pub fn file_name(path: &Path) -> String {
+    path.file_name().map_or_else(
+        || path.display().to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    )
 }
 
 fn executable_dir() -> Option<PathBuf> {
@@ -138,6 +182,7 @@ mod tests {
         if let Ok(paths) = paths {
             let dir = paths.data_dir().to_string_lossy().to_lowercase();
             assert!(dir.contains("oxysol"), "{dir}");
+            assert_eq!(paths.mode(), StorageMode::Standard);
         }
     }
 
@@ -149,6 +194,7 @@ mod tests {
         assert!(matches!(
             paths,
             Ok(ref p) if p.data_dir() == exe_dir.path().join(PORTABLE_DATA_DIR)
+                && p.mode() == StorageMode::Portable
         ));
     }
 
@@ -166,7 +212,9 @@ mod tests {
         let exe_dir = tempfile::tempdir().expect("temp dir");
         std::fs::write(exe_dir.path().join(PORTABLE_MARKER), b"").expect("marker");
         let paths = AppPaths::resolve(Some(OsString::from("override")), Some(exe_dir.path()));
-        assert!(matches!(paths, Ok(ref p) if p.data_dir() == Path::new("override")));
+        assert!(
+            matches!(paths, Ok(ref p) if p.data_dir() == Path::new("override") && p.mode() == StorageMode::HomeOverride)
+        );
     }
 
     #[test]

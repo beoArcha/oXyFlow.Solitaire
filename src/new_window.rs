@@ -3,10 +3,12 @@
 
 use std::ffi::OsString;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use thiserror::Error;
+
+use crate::paths::file_name;
 
 /// Flags that ask for a new window; both are removed before the arguments are forwarded.
 pub const FLAGS: [&str; 2] = ["--new-window", "-n"];
@@ -241,7 +243,7 @@ pub fn open(context: &Context) -> Result<(), NewWindowError> {
         match command_of(&plan, &context.env).spawn() {
             Ok(_child) => return Ok(()),
             Err(error) => {
-                tracing::debug!(program = %plan.label(), %error, "the console window cannot be started");
+                tracing::debug!(program = %file_name(Path::new(&plan.program)), %error, "the console window cannot be started");
                 tried.push(plan.label());
                 last = Some(error);
             }

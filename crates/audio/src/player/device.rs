@@ -28,6 +28,17 @@ pub enum PlayerError {
     Library(#[from] LibraryError),
 }
 
+impl PlayerError {
+    pub(super) fn notice_kind(&self) -> NoticeKind {
+        match self {
+            Self::NoDevice => NoticeKind::DeviceNotAvailable,
+            Self::Config(error) | Self::Build(error) => classify_cpal_error(error.kind()),
+            Self::Format(_) => NoticeKind::UnsupportedConfig,
+            Self::Library(_) => NoticeKind::Other,
+        }
+    }
+}
+
 /// Failure starting or pausing an already-opened stream.
 #[derive(Debug, Error)]
 pub enum StreamOpError {

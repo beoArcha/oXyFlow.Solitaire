@@ -134,7 +134,7 @@ fn remove_leftover(path: &Path) {
     if let Err(source) = fs::remove_file(path)
         && source.kind() != ErrorKind::NotFound
     {
-        tracing::warn!(path = %path.display(), error = %source, "cannot remove a broken export");
+        tracing::warn!(path = %crate::paths::file_name(path), error = %source, "cannot remove a broken export");
     }
 }
 

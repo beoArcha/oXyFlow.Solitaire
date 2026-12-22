@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use oxysol::logging::RELAUNCH_VARIABLE;
+use oxysol::logging::{LEVEL_VARIABLE, RELAUNCH_VARIABLE};
 use oxysol::panic_hook::TEST_PANIC_VARIABLE;
 use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER, PREV_LOG_FILE};
 
@@ -148,6 +148,18 @@ fn an_unwritable_home_exits_with_one_and_names_the_database() {
     );
 }
 
+fn assert_log_hides_folder(log: &str, folder: &Path) {
+    let text = folder.display().to_string();
+    let forward = text.replace('\\', "/");
+    let back = text.replace('/', "\\");
+    for form in [text, forward, back] {
+        assert!(
+            !log.contains(&form),
+            "the log names the folder {form:?}: {log:?}"
+        );
+    }
+}
+
 #[test]
 fn a_portable_copy_keeps_its_data_beside_the_marker() {
     let dir = tempfile::tempdir().expect("a folder for the portable copy");
@@ -163,10 +175,67 @@ fn a_portable_copy_keeps_its_data_beside_the_marker() {
         std::fs::read_to_string(data_dir.join(LOG_FILE)).expect("the log of the portable copy");
     assert!(run.code().is_some_and(|code| code != 0), "{:?}", run.code());
     assert!(log.contains("oXySol starting"), "log was {log:?}");
+    assert!(log.contains("storage_mode=portable"), "log was {log:?}");
+    assert_log_hides_folder(&log, &data_dir);
+}
+
+#[test]
+fn the_log_hides_the_data_folder_at_the_start() {
+    let home = Home::new();
+    let run = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1")]);
+    assert!(!run.succeeded(), "{:?}", run.code());
+    let log = std::fs::read_to_string(home.path().join(LOG_FILE)).expect("the start log");
+    assert!(log.contains("oXySol starting"), "log was {log:?}");
     assert!(
-        log.contains(&data_dir.display().to_string()),
+        log.contains("storage_mode=home_override"),
         "log was {log:?}"
     );
+    assert_log_hides_folder(&log, home.path());
+}
+
+#[test]
+fn the_log_hides_the_data_folder_at_trace_level() {
+    let home = Home::new();
+    let run = home.run_with(
+        &[],
+        &[(TEST_PANIC_VARIABLE, "1"), (LEVEL_VARIABLE, "trace")],
+    );
+    assert!(!run.succeeded(), "{:?}", run.code());
+    let log = std::fs::read_to_string(home.path().join(LOG_FILE)).expect("the trace log");
+    assert!(log.contains("oXySol starting"), "log was {log:?}");
+    assert_log_hides_folder(&log, home.path());
+}
+
+#[test]
+fn the_log_hides_the_data_folder_after_an_unreadable_theme() {
+    use std::sync::Arc;
+
+    use oxysol::paths::AppPaths;
+    use oxysol_tui::theme::UserTheme;
+
+    let dir = tempfile::tempdir().expect("a folder for the theme");
+    let paths = AppPaths::in_dir(dir.path());
+    std::fs::create_dir(paths.theme_file()).expect("a folder at theme.toml");
+    let log_file = paths.log_file();
+    let sink = Arc::new(std::fs::File::create(&log_file).expect("the log file"));
+    let subscriber = tracing_subscriber::fmt()
+        .with_writer(Arc::clone(&sink))
+        .with_ansi(false)
+        .with_max_level(tracing::Level::TRACE)
+        .finish();
+    tracing::subscriber::with_default(subscriber, || {
+        let user_theme = oxysol::theme::load_user_theme(&paths);
+        assert!(matches!(user_theme, UserTheme::Unreadable { .. }));
+        let _harness = crate::support::harness::Harness::with_user_theme(dir.path(), user_theme);
+    });
+    drop(sink);
+    let log = std::fs::read_to_string(&log_file).expect("the theme error log");
+    assert!(
+        log.contains("user theme could not be loaded"),
+        "log was {log:?}"
+    );
+    assert!(log.contains("theme.toml"), "log was {log:?}");
+    assert_log_hides_folder(&log, dir.path());
 }
 
 #[test]

@@ -97,11 +97,17 @@ impl Harness {
             Some(start_game),
             start_seed,
             start_locale,
+            UserTheme::Missing,
         )
     }
 
+    /// A harness in `folder` whose application receives `user_theme` at start.
+    pub(crate) fn with_user_theme(folder: &Path, user_theme: UserTheme) -> Self {
+        Self::build_with(folder.join(DB_FILE), None, None, None, None, user_theme)
+    }
+
     fn build(db_file: PathBuf, dir: Option<TempDir>) -> Self {
-        Self::build_with(db_file, dir, None, None, None)
+        Self::build_with(db_file, dir, None, None, None, UserTheme::Missing)
     }
 
     fn build_with(
@@ -110,6 +116,7 @@ impl Harness {
         start_game: Option<Variant>,
         start_seed: Option<u64>,
         start_locale: Option<Locale>,
+        user_theme: UserTheme,
     ) -> Self {
         let storage = SqliteStorage::open_file(&db_file)
             .expect("the harness database opens in its temporary folder");
@@ -140,7 +147,7 @@ impl Harness {
                     name: "Retro".to_owned(),
                 },
             ],
-            user_theme: UserTheme::Missing,
+            user_theme,
             solver: Box::new(NullSolver::default()),
             display: DisplayDeps::none(),
             version: env!("OXYSOL_VERSION"),

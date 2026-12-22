@@ -15,7 +15,7 @@ struct Capture;
 
 impl tracing::Subscriber for Capture {
     fn enabled(&self, metadata: &Metadata<'_>) -> bool {
-        *metadata.level() <= Level::INFO
+        *metadata.level() <= Level::TRACE
     }
 
     fn new_span(&self, _span: &span::Attributes<'_>) -> span::Id {

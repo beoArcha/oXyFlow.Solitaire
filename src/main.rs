@@ -12,7 +12,7 @@ use oxysol::clipboard::SystemClipboard;
 use oxysol::console::font::{ClassicConsole, FontZoom};
 use oxysol::console::{self, display};
 use oxysol::error::AppError;
-use oxysol::paths::AppPaths;
+use oxysol::paths::{self, AppPaths};
 use oxysol::priority::{Native, ProcessControl, SystemPriority};
 use oxysol::snapshot::FileExporter;
 use oxysol::solver::ThreadSolver;
@@ -79,7 +79,7 @@ fn relaunch(raw: &[String]) -> Result<(), AppError> {
     context
         .env
         .push((logging::RELAUNCH_VARIABLE.to_owned(), "1".to_owned()));
-    tracing::info!(exe = %context.exe.display(), "opening oXySol in a new console window");
+    tracing::info!(exe = %paths::file_name(&context.exe), "opening oXySol in a new console window");
     new_window::open(&context)?;
     Ok(())
 }
@@ -110,7 +110,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
     }
     tracing::info!(
         version = env!("OXYSOL_VERSION"),
-        data_dir = %paths.data_dir().display(),
+        storage_mode = %paths.mode().name(),
         "oXySol starting"
     );
     if let Some(seed) = args.seed {
