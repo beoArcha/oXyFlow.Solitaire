@@ -94,6 +94,7 @@ impl App {
         self.settle_sample();
         self.play_board_cues();
         self.dispatch_events();
+        self.show_next_alert();
     }
 
     fn after_resize(&mut self, width: u16, height: u16) {

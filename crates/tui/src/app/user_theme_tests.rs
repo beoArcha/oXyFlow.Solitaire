@@ -156,6 +156,38 @@ fn saved_custom_theme_with_missing_or_invalid_file_falls_back_to_default_and_ale
 }
 
 #[test]
+fn two_startup_errors_alert_one_after_the_other() {
+    let storage = MemoryStorage {
+        failing: true,
+        ..MemoryStorage::new()
+    };
+    let user = UserTheme::from_toml("C:/data/theme.toml", "broken = [");
+    let mut h = Harness::with_user_theme(storage, user);
+    assert_eq!(
+        h.app.modal(),
+        Some(&Modal::Text(TextDialog::Alert {
+            message: "common.error.settings_load"
+        }))
+    );
+    h.press(KeyCode::Enter);
+    assert_eq!(
+        h.app.modal(),
+        Some(&Modal::Text(TextDialog::Alert {
+            message: "common.error.resume"
+        }))
+    );
+    h.press(KeyCode::Enter);
+    assert_eq!(
+        h.app.modal(),
+        Some(&Modal::Text(TextDialog::Alert {
+            message: "settings.theme.user_unreadable"
+        }))
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
+}
+
+#[test]
 fn old_settings_file_without_custom_still_loads_and_custom_round_trips() {
     let old = toml::from_str::<Settings>("theme = \"dracula\"\nvolume = 40");
     assert!(matches!(

@@ -1,5 +1,6 @@
 //! Autosave: keeps the stored game, the history and the in-memory copy of the save in step with
-//! the board. A write that fails is logged and alerted once per session; the game goes on.
+//! the board. A write that fails is logged and alerted once per operation until it succeeds
+//! again; the game goes on.
 
 use std::time::Duration;
 
@@ -174,18 +175,19 @@ impl App {
         }
     }
 
-    /// Reports a failed write once per session: one log record and one alert.
+    /// Reports a failed write once per operation until that write succeeds again: one log
+    /// record and one alert.
     pub(super) fn note_write(&mut self, result: Result<(), StorageError>, what: &'static str) {
-        let Err(error) = result else {
-            return;
-        };
-        if self.write_failed {
-            return;
-        }
-        self.write_failed = true;
-        tracing::warn!(%error, "{what}");
-        if self.modal.is_none() {
-            self.open_modal(Modal::alert(WRITE_FAILED_ALERT));
+        match result {
+            Ok(()) => self.writes_failed.retain(|operation| *operation != what),
+            Err(error) => {
+                if self.writes_failed.contains(&what) {
+                    return;
+                }
+                self.writes_failed.push(what);
+                tracing::warn!(%error, "{what}");
+                self.push_alert(Modal::alert(WRITE_FAILED_ALERT));
+            }
         }
     }
 

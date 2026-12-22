@@ -8,6 +8,25 @@ use crate::widgets::overlay::dock::DockState;
 use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, TextDialog, WinState};
 
 impl App {
+    pub(in crate::app) fn push_alert(&mut self, modal: Modal) {
+        if self.modal.as_ref() == Some(&modal) || self.pending_alerts.contains(&modal) {
+            return;
+        }
+        if self.modal.is_none() && self.pending_alerts.is_empty() {
+            self.open_modal(modal);
+        } else {
+            self.pending_alerts.push_back(modal);
+        }
+    }
+
+    pub(in crate::app) fn show_next_alert(&mut self) {
+        if self.modal.is_none()
+            && let Some(modal) = self.pending_alerts.pop_front()
+        {
+            self.open_modal(modal);
+        }
+    }
+
     pub(in crate::app) fn open_modal(&mut self, modal: Modal) {
         let mut modal = self.with_personal_best(modal);
         let scope = self.input_scope();

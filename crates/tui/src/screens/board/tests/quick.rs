@@ -14,6 +14,7 @@ use crate::settings::{Aid, Aids, AuraMode, Settings};
 use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
 use crate::test_support::{AudioLog, PLAIN, RecordingAudio, StubSolver, StubState, TEST_VERSION};
 use crate::theme::{Token, UserTheme};
+use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
@@ -100,6 +101,29 @@ fn o_opens_the_dialog_on_sound_and_esc_closes() {
     h.press(KeyCode::Esc);
     assert!(!is_open(&h));
     assert_eq!(h.app.settings().aura, AuraMode::FocusOnly);
+}
+
+#[test]
+fn a_failed_settings_save_inside_quick_options_keeps_them_open_and_alerts_after() {
+    let mut h = game();
+    open(&mut h);
+    h.storage.borrow_mut().failing = true;
+    focus(&mut h, AID_START);
+    h.press(KeyCode::Enter);
+    assert!(is_open(&h), "{}", h.text());
+    h.press(KeyCode::Esc);
+    assert!(
+        matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Alert {
+                message: "common.error.storage"
+            }))
+        ),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
 }
 
 #[test]

@@ -187,6 +187,45 @@ fn a_failing_write_alerts_once_and_the_game_continues() {
 }
 
 #[test]
+fn a_write_that_recovers_and_fails_again_alerts_twice() {
+    let mut h = started();
+    h.storage.borrow_mut().failing = true;
+    h.type_char('s');
+    assert!(is_alert(&h), "{}", h.text());
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none());
+    h.storage.borrow_mut().failing = false;
+    h.type_char('u');
+    assert!(h.app.modal().is_none(), "{}", h.text());
+    h.storage.borrow_mut().failing = true;
+    h.type_char('s');
+    assert!(is_alert(&h), "{}", h.text());
+}
+
+#[test]
+fn a_persistently_failing_assist_write_alerts_once_while_saves_succeed() {
+    let mut h = started();
+    h.storage.borrow_mut().failing = true;
+    h.type_char('s');
+    assert!(is_alert(&h), "{}", h.text());
+    h.press(KeyCode::Enter);
+    h.storage.borrow_mut().failing = false;
+    h.type_char('u');
+    assert!(h.app.modal().is_none(), "{}", h.text());
+    h.storage.borrow_mut().failing_assist = true;
+    h.type_char('s');
+    assert!(is_alert(&h), "{}", h.text());
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none());
+    h.type_char('u');
+    assert!(h.app.modal().is_none(), "{}", h.text());
+    h.type_char('s');
+    assert!(h.app.modal().is_none(), "{}", h.text());
+    h.type_char('u');
+    assert!(h.app.modal().is_none(), "{}", h.text());
+}
+
+#[test]
 fn a_failing_deal_record_alerts_once_and_nothing_else_is_written() {
     let mut h = Harness::new();
     h.storage.borrow_mut().failing = true;
