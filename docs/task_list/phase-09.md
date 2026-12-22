@@ -13,9 +13,10 @@ Exit criteria:
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
-- the fixes of the acceptance test of 0.7, P9-50 to P9-61, P9-63 and P9-71, are DONE (decision T-103); P9-62 is optional;
+- the fixes of the acceptance test of 0.7, P9-50 to P9-61, P9-63, P9-71 to P9-74 and P9-76, are DONE (decision T-103); P9-62 is optional;
 - the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, is DONE (decision T-104);
 - the technical documents are in order, P9-69 parts a to d (decision T-106);
+- all pictures and documents show the game as it is released, P9-75, made after the last change of its look;
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
@@ -1255,6 +1256,56 @@ from a clean board.
   styles draw the same cells as before; tests for the three styles in all three modes; pictures of the three styles at
   every card size are in the PR.
 
+### P9-72 — README: Canfield and La Belle Lucie
+
+- **Owner:** Large
+- **Priority:** P3. Owner request 2026-12-22.
+- **Depends on:** P8-05, P9-26
+- **Files:** `README.md`, `AGENTS.md` (the number of games and families only)
+- **Problem:** both games are playable, but the README names neither, and its numbers of games and families are the old ones.
+- **Scope:** both games in the introduction, in the list of games, among the rule options and in the pictures; the numbers of games,
+  families, rule options and achievements as the game has them now; what does not work in La Belle Lucie stays said.
+- **Acceptance:** every number and every game name is checked against the code; the links and pictures exist.
+
+### P9-73 — Player site: Canfield and La Belle Lucie
+
+- **Owner:** Large
+- **Priority:** P3. Owner request 2026-12-22.
+- **Depends on:** P9-72
+- **Files:** `docs/site/src/{index,features,gallery}.md` and the same pages of the eight translated languages, `docs/site/landing.js`, `docs/site/src/img/**` (new
+  pictures, made by the project's own command), the list of picture scenes of that command
+- **Problem:** the start page, the feature list and the gallery leave out both games in every language; their rules pages exist.
+- **Scope:** the two games in the lists, the numbers and the gallery of the nine languages, with the words of each glossary in
+  `docs/tech/glossaries/` and of the game's own texts; one picture of each game per picture language.
+- **Out of scope:** the generated rules pages, new pages for languages without a full site, other outdated texts (name them in the report).
+- **Acceptance:** `cargo xtask docs` passes; the nine languages list the same games and numbers; the pictures of the other
+  games do not change.
+
+### P9-74 — Ukrainian texts of La Belle Lucie are question marks
+
+- **Owner:** Large
+- **Priority:** P2. Found during P9-73.
+- **Depends on:** P9-73
+- **Files:** `locales/uk-UA/{board,help,menu,rules,settings}.toml`, the locale tests, `docs/site/src/uk/{rules,controls}.md`,
+  `docs/site/src/uk/rules/belle_lucie.md`, `docs/site/src/img/uk/la-belle-lucie.svg`
+- **Problem:** since P9-06 the Ukrainian texts about La Belle Lucie are rows of question marks, in the game and on the player site.
+- **Scope:** the texts written anew from `en-US` with the words of the Ukrainian glossary; the pages and the picture that showed them; a
+  test that no text of any locale contains a run of question marks.
+- **Acceptance:** the board, Help and rules of La Belle Lucie read well in Ukrainian at 100×30; the new test fails on the old texts.
+
+### P9-76 — The Polish guide window cuts the last letter of its footer
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-22, seen while P9-26 was checked.
+- **Depends on:** P9-26
+- **Files:** `crates/tui/src/widgets/guide/**`, `crates/tui/src/widgets/footer.rs`, `locales/pl-PL/board.toml`, tests
+- **Problem:** in `pl-PL` the footer of the guide window needs 48 cells and has 47, so the last letter of `zamknij` is cut. It seems to
+  come with line numbers of two digits, and to be older than P9-26; neither has been confirmed.
+- **Scope:** reproduce it through `--dev-bridge` first and find the cause. Then the footer fits with the longest line numbers in every
+  offered language, by a shorter text or a narrower part, not by a cut.
+- **Acceptance:** a test of the guide footer with two-digit line numbers in every offered language at 100×30, which fails before the fix;
+  no layout warning from the bridge.
+
 ## The five translated languages, offered now (2026-12-19)
 
 ### P9-64 — Czech, Swedish, Turkish, Indonesian and Romanian are offered now
@@ -1400,10 +1451,29 @@ card still needs get a folder of their own, and everything else that no longer h
   `cargo xtask check` passes.
 - **Out of scope:** new features.
 
+### P9-75 — The last refresh of the pictures and documents
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-22: a condition of the phase gate and of the last update of the documents.
+- **Depends on:** P8-01, P9-25, P9-74, P9-76, and every other card of this phase that changes what the game shows
+- **Files:** `docs/site/src/img/**`, `docs/site/src/**` (the pages with pictures, the generated pages, lists and numbers), `README.md`,
+  `docs/wiki/**`, `xtask/src/screenshots/**` (only when a scene is missing)
+- **Problem:** the pictures of the player site are made by hand with a command, and nothing fails when they grow old. On 2026-12-22 all 225
+  of them differed from what the game draws.
+- **Scope:** it runs as one of the last cards, when nothing that is still planned changes the look of the game.
+  - All pictures and animations made again in one run of `cargo xtask-art screenshots`, for every language of the site, and the
+    pages of `cargo xtask-art site-pages`. Folders for languages without a site are not committed.
+  - Every picture looked at: no cut text, no question marks, the right language.
+  - README, site and wiki read against the game: games, families, themes (the site says seven, the game has eleven), card faces,
+    rule options, achievements, keys, version.
+- **Out of scope:** changes of the game. A fault found in a picture gets its own card, and the pictures are made again after it.
+- **Acceptance:** a second run of both commands changes no file; `cargo xtask docs` passes; the report names the commit the pictures were
+  made from. If a later fix changes what the game shows, this card opens again before F-03.
+
 ### P8-02 — Final review
 
 - **Owner:** Medium
-- **Depends on:** P8-01
+- **Depends on:** P8-01, P9-75
 - **Files:** fixes across the repository
 - **Scope:** review the whole project against the requirements in `docs/tech/architecture/README.md` and `decisions.md`: architecture
   boundaries, error handling and logging (one log at the boundary, `source` kept), justification of

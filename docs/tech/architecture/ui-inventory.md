@@ -409,15 +409,16 @@ Frames:
 
 Card styles (`card_style.rs`) are data in `assets/cards/`:
 
-- Eight faces: International (default), French, German, Hungarian, Italian, Russian, Spanish and Swiss. They differ in the
+- Nine faces: International (default), French, German, Hungarian, Italian, Portuguese, Russian, Spanish and Swiss. They differ in the
   suit symbols, the court letters or both.
 - Two backs: Lattice (▒, ASCII `#`, default) and Ornament (┼, `%`).
 - In Font mode a card shows one large glyph, the court emblem or the suit, instead of the block picture. The glyphs are in the
   Private Use Area, U+E6BC to U+E6FF (`assets/cards/codepoints.toml`). International, French, German and Italian have them; the
-  other four draw Unicode.
+  other five draw Unicode.
 
-The suit pictures of the other modes (`widgets/card/art.rs`) use block characters in Unicode and `# / \ ^ v < >` in ASCII. The four
-shapes differ in both. The logo (`widgets/logo.rs`) has one form for each set.
+The suit pictures of the other modes (`widgets/card/art.rs`) use block characters in Unicode and `# / \ ^ v < > = |` in ASCII. There
+are two sets: club, diamond, heart and spade, and baton, coin, cup and sword for the Portuguese, Spanish and Italian faces
+(`pictograms = "latin"` in the `style.toml`). The four shapes of a set differ in both. The logo (`widgets/logo.rs`) has one form for each set.
 
 ### 4.3 Fonts: what the game can change
 

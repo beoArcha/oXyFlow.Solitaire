@@ -82,8 +82,9 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
 - One task (a card, or a pair of cards that the task list names) = one branch from current `main`, named `<type>/<ID>-<slug>` with type `feat`, `fix`,
   `refactor`, `chore`, `docs`, `test` or `ci`. Example: `feat/M-02-lint-nesting`.
 - Keep a PR small: one logical piece of functionality that compiles and leaves a working program.
-- Open a pull request to `main`. Title: `<type>(<scope>): <summary> [<ID>]`. PRs are squash-merged by
-  GitHub auto-merge, which the orchestrator turns on after its review; do not turn it on yourself.
+- Open a pull request to `main`. Title: `<type>(<scope>): <summary> [<ID>]`. After its review the
+  orchestrator merges the PR, alone or in a stack of PRs (`docs/tech/workflow.md`, "Stacks of pull requests"), and `main`
+  gets one squashed commit per PR; do not turn on auto-merge yourself.
   Never push to `main` or `release`.
 - Change only the files listed in your card. If you need anything else — including a new
   dependency in `Cargo.toml` — stop and say so in the report.

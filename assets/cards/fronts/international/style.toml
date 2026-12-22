@@ -2,7 +2,8 @@
 # `font` (registry key of assets/cards/codepoints.toml, optional), `unicode` (a WGL4 symbol), `ascii`
 # (one lowercase letter) and `color` (a theme token: card_red or card_black). `[ranks]` replaces the
 # localized labels of ace and court ranks (absent: the localized labels). `[courts]` names the font
-# glyphs of the court emblems (optional).
+# glyphs of the court emblems (optional). `pictograms` names the suit pictures in the centre of the
+# larger cards: "french" (absent: this one) or "latin" (baton, coin, cup and sword).
 
 name = "settings.style.international"
 

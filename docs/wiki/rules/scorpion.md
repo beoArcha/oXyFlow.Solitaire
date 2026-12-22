@@ -41,7 +41,9 @@ Assemble four complete same-suit runs from King down to Ace and move them to the
 
 ## Winnable deals
 
-No solver model is built for Scorpion, Wasp or Three Blind Mice yet, so winnable search, deal checks, and curated deals are unavailable for this family.
+The solver covers all three variants. With "Winnable deals only" on, a new game is a deal the solver has
+proven winnable; the winnable check (`w`) and the curated deals work here too. Scorpion and Three Blind Mice are
+slow to prove, so the game menu says their search can take long.
 
 ## Variants
 

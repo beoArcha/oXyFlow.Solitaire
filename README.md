@@ -32,7 +32,7 @@ macOS. It is a test release (0.7): every game plays from start to finish.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
   has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. During a
   game, `w` asks whether this deal and the position you are in can still be won. All of this works in every game
-  except the Scorpion family; the curated deals are offered only with the default rules.
+  except La Belle Lucie; the curated deals are offered only with the default rules.
 - **Help when you want it.** Hints that do not peek at face-down cards by default (Settings also offers rules-only or
   full-deal knowledge), a guide panel, a list of possible moves,
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the

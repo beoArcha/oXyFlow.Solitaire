@@ -44,13 +44,13 @@ Każde rozdanie ma **ziarno**. Skopiuj je klawiszem `c`, żeby powtórzyć rozda
 - **Nowa gra z ziarna.** Najpierw wybierz grę, potem skąd ma pochodzić ziarno: wpisz je, wybierz jedno z rozdań, które
   już grałeś (najnowsze na początku, z wynikiem i czasem), pozwól grze wylosować jedno z nich albo weź jedno z
   **wyselekcjonowanych rozdań**.
-- **Pięć poziomów trudności.** Każda gra poza rodziną Skorpiona oferuje po trzy wyselekcjonowane rozdania na poziom, od
+- **Pięć poziomów trudności.** Każda gra poza La Belle Lucie oferuje po trzy wyselekcjonowane rozdania na poziom, od
   bardzo łatwego do bardzo trudnego. Wszystkie są udowodnione jako możliwe do wygrania. Poziomy wynikają z pomiarów: ile
   pracy wymagał solver, jak długa jest linia wygrywająca i czy samo podążanie za podpowiedziami wystarcza, by wygrać
   rozdanie.
 
-Rozdania do wygrania, sprawdzanie wygrywalności i wyselekcjonowane rozdania działają w każdej grze poza rodziną
-Skorpiona.
+Rozdania do wygrania, sprawdzanie wygrywalności i wyselekcjonowane rozdania działają w każdej grze poza
+La Belle Lucie.
 
 ## Pomoc podczas gry
 
