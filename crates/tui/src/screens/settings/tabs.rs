@@ -16,6 +16,7 @@ use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::listed_enum;
 use crate::theme::Token;
+use crate::widgets::text::columns_of;
 
 const ARROW_WIDTH: u16 = 2;
 const SEPARATOR_WIDTH: u16 = 3;
@@ -125,10 +126,6 @@ impl TabBar {
             None
         }
     }
-}
-
-fn columns_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 /// Draws the centered tab bar (`◄  [Popular] │  Cards  │  Screen  │  Sound  │  Gameplay  ►`) in `area`.

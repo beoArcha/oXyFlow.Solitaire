@@ -18,6 +18,7 @@ use crate::theme::{Token, table_feel};
 use crate::widgets::aura;
 use crate::widgets::card::{self, Face, Mark};
 use crate::widgets::pile::{CardPos, Marks};
+use crate::widgets::text::take_cells;
 
 const FOCUS_CARD: Card = Card {
     id: CardId(0),
@@ -132,7 +133,7 @@ fn marks() -> Marks {
 }
 
 fn truncated(text: &str, width: u16) -> String {
-    text.chars().take(usize::from(width)).collect()
+    take_cells(text, usize::from(width)).to_owned()
 }
 
 fn draw_labels(
