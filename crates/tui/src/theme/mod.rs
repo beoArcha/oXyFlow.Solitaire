@@ -4,6 +4,9 @@
 pub mod ansi;
 mod builder;
 mod candidates;
+mod card_back;
+mod card_face;
+mod color_vision;
 pub mod contrast;
 #[cfg(test)]
 mod exceptions_tests;
@@ -26,11 +29,15 @@ use oxysol_core::{Color as SuitColor, Suit};
 use ratatui::style::{Color, Modifier, Style};
 use serde::{Deserialize, Serialize};
 
+pub use card_back::CardBack;
+pub use card_face::CardFaceTint;
+pub use color_vision::ColorVision;
 pub use manifest::{ThemeError, UserTheme, parse_palette, validate_contrast};
 pub use palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Token};
+pub use table::TableColour;
+pub use table_feel::TableFeel;
 
 use crate::caps::ColorDepth;
-use crate::settings::{CardBack, CardFaceTint, ColorVision, TableColour};
 
 /// A built-in theme, or the player's custom theme from `theme.toml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
