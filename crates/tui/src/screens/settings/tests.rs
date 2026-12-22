@@ -461,6 +461,9 @@ fn a_storage_failure_alerts_and_the_setting_holds_for_the_session() {
         Some(&Modal::alert("common.error.settings_load"))
     );
     h.press(KeyCode::Enter);
+    assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.resume")));
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none());
     goto_settings(&mut h);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().locale, Locale::PlPl);

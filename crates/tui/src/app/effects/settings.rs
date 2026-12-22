@@ -87,6 +87,6 @@ impl App {
         }
         self.settings_write_failed = true;
         tracing::warn!(%error, "settings could not be saved; they hold for this session");
-        self.open_modal(Modal::alert(super::STORAGE_ERROR_ALERT));
+        self.push_alert(Modal::alert(super::STORAGE_ERROR_ALERT));
     }
 }

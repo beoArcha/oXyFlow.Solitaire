@@ -1499,7 +1499,8 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   game calls `finish_game(Won)` and `clear_game`; dealing over a save calls `finish_game(Abandoned)`
   first; quitting keeps the save. A corrupt or incompatible save at startup, or one that
   `Session::restore` rejects, gives one alert, `clear_game` (and `Abandoned` for a known id) and the
-  menu. A failed write is logged once and alerts once per session; the game goes on. `oxysol-tui`
+  menu. A failed write is logged once and alerts once per operation until that write succeeds
+  again; the game goes on. `oxysol-tui`
   re-exports `ratatui::crossterm` so that callers can build `Input` without their own dependency.
 
 ## Application (`oxysol`)

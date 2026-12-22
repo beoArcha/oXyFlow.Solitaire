@@ -147,7 +147,7 @@ impl App {
             Err(error) => {
                 tracing::warn!(%error, "the saved game could not be restored; removing it");
                 self.discard_unusable_save(Some((id, elapsed_ms, moves)));
-                self.open_modal(Modal::alert("common.error.resume"));
+                self.push_alert(Modal::alert("common.error.resume"));
             }
         }
     }

@@ -1,6 +1,7 @@
 //! The application shell: screens, the modal layer, settings and the services behind `Deps`.
 //! Screens never change shared state themselves; they return an [`Effect`] and `App` applies it.
 
+use std::collections::VecDeque;
 use std::time::Instant;
 
 #[cfg(test)]
@@ -111,11 +112,12 @@ pub struct App {
     theme: Theme,
     glyphs: Glyphs,
     saved: Option<SavedGame>,
-    write_failed: bool,
+    writes_failed: Vec<&'static str>,
     assist_written: Option<(GameId, AssistCounters)>,
     settings_write_failed: bool,
     screen: Screen,
     modal: Option<Modal>,
+    pending_alerts: VecDeque<Modal>,
     /// The focused button of the quit question opened by `q` or Ctrl+C, while it is open. It is
     /// a layer of its own, so the screen, the modal and the board below it stay untouched.
     quit_asked: Option<usize>,

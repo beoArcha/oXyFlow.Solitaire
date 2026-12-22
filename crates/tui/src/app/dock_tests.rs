@@ -2,6 +2,7 @@ use super::*;
 use crate::settings::DockSide;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 use ratatui::crossterm::event::{KeyCode, MouseEvent, MouseEventKind};
 
 fn harness(width: u16, height: u16) -> Harness {
@@ -154,6 +155,62 @@ fn the_chosen_side_is_remembered_in_the_settings() {
     assert!(column_of(&mut h, "Dock: left").is_some_and(|column| column < 30));
     let saved = h.storage.borrow().settings.as_ref().map(|s| s.help_dock);
     assert_eq!(saved, Some(DockSide::Left));
+}
+
+#[test]
+fn a_failed_save_alerts_at_once_behind_docked_help_without_the_focus() {
+    let mut h = harness(130, 40);
+    h.start_first_game();
+    h.type_char('?');
+    h.type_char('d');
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    assert!(h.app.board().clock_running());
+    h.storage.borrow_mut().failing = true;
+    h.type_char('s');
+    assert!(
+        matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Alert {
+                message: "common.error.storage"
+            }))
+        ),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
+}
+
+#[test]
+fn an_alert_behind_focused_docked_help_waits_until_the_board_gets_the_keys_back() {
+    let mut h = harness(130, 40);
+    h.start_first_game();
+    h.type_char('?');
+    h.type_char('d');
+    h.press(KeyCode::F(6));
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    assert!(!h.app.board().clock_running());
+    h.storage.borrow_mut().failing = true;
+    h.type_char('d');
+    assert!(
+        matches!(h.app.modal(), Some(Modal::Help(_))),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::F(6));
+    assert!(
+        matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Alert {
+                message: "common.error.storage"
+            }))
+        ),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
+    assert!(h.app.board().clock_running(), "{}", h.text());
 }
 
 #[test]

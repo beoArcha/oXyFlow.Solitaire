@@ -13,6 +13,7 @@ use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{Outcome, SavedGame, Storage};
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 
 pub(super) const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 pub(super) const KLONDIKE_SEED: u64 = 71;
@@ -197,6 +198,64 @@ fn with_auto_finish_off_nothing_moves_by_itself_and_the_key_finishes_at_once() {
     assert_eq!(moves_made(&h), base + finish);
     let rows = finished_at(&h);
     assert_eq!(rows[0].0, Outcome::Won);
+}
+
+#[test]
+fn a_failed_save_at_a_win_alerts_after_the_win_window() {
+    let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
+    h.storage.borrow_mut().failing = true;
+    h.type_char('f');
+    assert!(is_won(&h));
+    assert!(win_open(&h), "{}", h.text());
+    for _ in 0..2 {
+        if !win_open(&h) {
+            break;
+        }
+        h.press(KeyCode::Esc);
+    }
+    assert!(
+        matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Alert {
+                message: "common.error.storage"
+            }))
+        ),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
+}
+
+#[test]
+fn a_failed_save_at_a_win_alerts_over_the_next_game_and_dismissing_it_starts_the_clock() {
+    let (mut h, _, _) = at_forced_win(KLONDIKE, KLONDIKE_SEED, false);
+    h.storage.borrow_mut().failing = true;
+    h.type_char('f');
+    assert!(win_open(&h), "{}", h.text());
+    h.press(KeyCode::Right);
+    let focus = match h.app.modal() {
+        Some(Modal::Win(dialog)) => dialog.focus,
+        other => panic!("expected the win window, got {other:?}"),
+    };
+    assert_eq!(focus, 1, "{}", h.text());
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), crate::app::Screen::Board);
+    assert!(!is_won(&h));
+    assert!(
+        matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Alert {
+                message: "common.error.storage"
+            }))
+        ),
+        "{}",
+        h.text()
+    );
+    assert!(!h.app.board().clock_running());
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
+    assert!(h.app.board().clock_running(), "{}", h.text());
 }
 
 #[test]

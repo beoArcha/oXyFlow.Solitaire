@@ -76,7 +76,7 @@ impl App {
         let result = self.storage.borrow_mut().clear_history();
         if let Err(error) = result {
             tracing::warn!(%error, "the game history could not be cleared");
-            self.open_modal(Modal::alert(super::STORAGE_ERROR_ALERT));
+            self.push_alert(Modal::alert(super::STORAGE_ERROR_ALERT));
             return;
         }
         self.refresh_menu_history();

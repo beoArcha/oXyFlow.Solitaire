@@ -104,6 +104,7 @@ pub struct MemoryStorage {
     pub counters: Counters,
     pub achievements: BTreeMap<String, i64>,
     pub failing: bool,
+    pub failing_assist: bool,
 }
 
 impl MemoryStorage {
@@ -209,6 +210,11 @@ impl Storage for MemoryStorage {
 
     fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError> {
         self.check()?;
+        if self.failing_assist {
+            return Err(StorageError::Backend {
+                message: "injected assist failure".to_owned(),
+            });
+        }
         self.row_mut(id)?.counters.assist = assist;
         Ok(())
     }
