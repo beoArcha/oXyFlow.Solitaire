@@ -335,7 +335,11 @@ pub(super) fn line_for_draw(
     let name = t(field.label_key()).into_owned();
     let indent = field.indent();
     let prefix = " ".repeat(indent);
-    let leaders = ".".repeat(leaders_width(label_width(fields), text_width(&name), indent));
+    let leaders = ".".repeat(leaders_width(
+        label_width(fields),
+        text_width(&name),
+        indent,
+    ));
     let label = format!("{prefix}{name} {leaders}");
     tf(
         "settings.row.line",

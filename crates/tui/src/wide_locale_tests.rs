@@ -113,11 +113,7 @@ fn widen_cli_help(value: &str, seed: &mut usize) -> String {
                 let desc = right.trim();
                 let gap = right.len() - desc.len() + 2;
                 let wide_desc = fill_wide(text::width(desc).max(2), seed);
-                return format!(
-                    "{}{left}{}{wide_desc}",
-                    " ".repeat(indent),
-                    " ".repeat(gap)
-                );
+                return format!("{}{left}{}{wide_desc}", " ".repeat(indent), " ".repeat(gap));
             }
             format!(
                 "{}{}",
@@ -249,7 +245,8 @@ fn assert_frames_straight(buf: &Buffer, label: &str, allow_card_stack: bool) {
                 "┌" => (false, "┐", "└", "┘"),
                 _ => continue,
             };
-            let Some(right) = ((left + 1)..area.width).find(|&x| buf[(x, top)].symbol() == top_right)
+            let Some(right) =
+                ((left + 1)..area.width).find(|&x| buf[(x, top)].symbol() == top_right)
             else {
                 continue;
             };

@@ -12,8 +12,8 @@ use crate::input::{binding_for, primary_key};
 use crate::layout::InterfaceSize;
 use crate::screens::game_ui::family_ui;
 use crate::settings::WasteKey;
-pub use crate::widgets::text::wrap;
 use crate::widgets::text;
+pub use crate::widgets::text::wrap;
 
 /// Rows of text visible at once at 100 by 30 (the smallest window): the first value before any
 /// event.
