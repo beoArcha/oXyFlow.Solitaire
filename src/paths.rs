@@ -21,6 +21,9 @@ pub const DATABASE_FILE: &str = "oxysol.db";
 /// File name of the plain-text log.
 pub const LOG_FILE: &str = "oxysol.log";
 
+/// File name of the previous run's plain-text log.
+pub const PREV_LOG_FILE: &str = "oxysol.prev.log";
+
 /// File name of the optional user color theme.
 pub const THEME_FILE: &str = "theme.toml";
 
@@ -79,6 +82,11 @@ impl AppPaths {
         self.data_dir.join(LOG_FILE)
     }
 
+    /// The plain-text log of the previous run or the previous rotated segment.
+    pub fn prev_log_file(&self) -> PathBuf {
+        self.data_dir.join(PREV_LOG_FILE)
+    }
+
     /// The optional user theme file.
     pub fn theme_file(&self) -> PathBuf {
         self.data_dir.join(THEME_FILE)
@@ -112,6 +120,10 @@ mod tests {
             Path::new("portable").join(DATABASE_FILE)
         );
         assert_eq!(paths.log_file(), Path::new("portable").join(LOG_FILE));
+        assert_eq!(
+            paths.prev_log_file(),
+            Path::new("portable").join(PREV_LOG_FILE)
+        );
     }
 
     #[test]
