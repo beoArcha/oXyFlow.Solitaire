@@ -1,7 +1,7 @@
 //! The solver benchmark covering every family with a solver:
 //! `cargo test -p oxysol-core --release --test solver_perf -- --ignored --nocapture --test-threads=1`
 //! (or pass one family name such as `klondike`, `spider`, `freecell`, `pyramid`, `yukon`, `golf`,
-//! `tripeaks`). Solves 50 seeds per variant at its default budget and prints verdict shares and
+//! `tripeaks`, `scorpion`, `canfield`). Solves 50 seeds per variant at its default budget and prints verdict shares and
 //! timings. `OXYSOL_SOLVER_NODES` overrides the node budget and `OXYSOL_SOLVER_ONLY` filters by
 //! substring of the variant debug name.
 
@@ -140,4 +140,10 @@ fn tripeaks() {
 #[ignore = "benchmark: run with --release -- --ignored --nocapture"]
 fn scorpion() {
     bench_family(GameFamily::Scorpion);
+}
+
+#[test]
+#[ignore = "benchmark: run with --release -- --ignored --nocapture"]
+fn canfield() {
+    bench_family(GameFamily::Canfield);
 }

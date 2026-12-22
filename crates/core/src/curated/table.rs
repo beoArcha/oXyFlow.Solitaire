@@ -218,6 +218,16 @@ pub(super) const TABLE: &[(&str, Levels)] = &[
             [1, 8, 44],
         ],
     ),
+    (
+        "canfield",
+        [
+            [40, 44, 81],
+            [33, 58, 69],
+            [11, 45, 76],
+            [19, 62, 64],
+            [7, 39, 53],
+        ],
+    ),
 ];
 
 /// The levels of `variant`, when the table has them.

@@ -1,7 +1,9 @@
-//! Step-code round-trip, extreme-value and invalid-code checks for all seven solver families.
+//! Step-code round-trip, extreme-value and invalid-code checks for every solver family.
 
 use crate::solver::search::Model;
-use crate::solver::{freecell, golf, klondike, pyramid, scorpion, spider, tripeaks, yukon};
+use crate::solver::{
+    canfield, freecell, golf, klondike, pyramid, scorpion, spider, tripeaks, yukon,
+};
 use std::fmt::Debug;
 
 fn assert_round_trip<M: Model>(valid: &[M::Step], invalid: &[M::Step])
@@ -351,6 +353,41 @@ fn scorpion_step_codes_round_trip_extremes_and_reject_invalid() {
                 to: 1,
                 count: 53,
             },
+        ],
+    );
+}
+
+#[test]
+fn canfield_step_codes_round_trip_extremes_and_reject_invalid() {
+    use crate::solver::board::Dest;
+    use canfield::{Position, Step};
+    let run = |from, to, count| Step::Run { from, to, count };
+    let talon = |draws, to| Step::Talon { draws, to };
+    let home = Dest::Foundation;
+    assert_round_trip::<Position>(
+        &[
+            run(0, 1, 1),
+            run(3, 2, 52),
+            Step::Up { from: 0 },
+            Step::Up { from: 3 },
+            Step::Reserve { to: home },
+            Step::Reserve {
+                to: Dest::Column(3),
+            },
+            talon(0, home),
+            talon(72, Dest::Column(3)),
+        ],
+        &[
+            run(4, 0, 1),
+            run(0, 4, 1),
+            run(0, 1, 0),
+            run(0, 1, 53),
+            Step::Up { from: 4 },
+            Step::Reserve {
+                to: Dest::Column(4),
+            },
+            talon(73, home),
+            talon(0, Dest::Column(4)),
         ],
     );
 }
