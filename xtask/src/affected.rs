@@ -19,16 +19,20 @@ pub const XTASK: &str = "xtask";
 
 const PULL_REQUEST_TEMPLATE: &str = ".github/pull_request_template.md";
 const AUDIO_ASSETS_PREFIX: &str = "assets/audio/";
-/// TUI files whose change can change the generated site pages: the help window and its key
-/// sections, the key table and displayed key names, action and group labels, the screen list and
-/// the default settings the controls page describes. `xtask` holds the test that catches a stale
-/// committed page.
-const SITE_PAGE_SOURCES: [&str; 11] = [
+/// TUI and core files whose change can change the generated site pages: the help window and its
+/// key sections, the key table and displayed key names, action and screen labels, the screen list,
+/// the default settings the controls page describes, the game families, variants, rule options and
+/// their interface texts. `xtask` holds the test that catches a stale committed page.
+const SITE_PAGE_SOURCES: [&str; 15] = [
+    "crates/core/src/game/",
+    "crates/core/src/games/",
     "crates/tui/src/action.rs",
     "crates/tui/src/app.rs",
     "crates/tui/src/i18n/",
     "crates/tui/src/input/",
     "crates/tui/src/screens/game_ui.rs",
+    "crates/tui/src/screens/option_ui.rs",
+    "crates/tui/src/screens/variant_ui.rs",
     "crates/tui/src/settings.rs",
     "crates/tui/src/settings/waste_key.rs",
     "crates/tui/src/widgets/overlay/help.rs",
@@ -97,6 +101,12 @@ fn is_all_trigger(path: &str) -> bool {
         || ALL_PREFIXES.iter().any(|prefix| path.starts_with(prefix))
 }
 
+fn is_site_page_source(path: &str) -> bool {
+    SITE_PAGE_SOURCES
+        .iter()
+        .any(|source| path.starts_with(source))
+}
+
 fn owners(path: &str) -> &'static [&'static str] {
     if path.starts_with("docs/site/src/") {
         &[XTASK]
@@ -107,16 +117,17 @@ fn owners(path: &str) -> &'static [&'static str] {
     } else if path.starts_with("crates/audio/") {
         &[AUDIO]
     } else if path.starts_with("crates/core/") {
-        &[CORE]
+        if is_site_page_source(path) {
+            &[CORE, XTASK]
+        } else {
+            &[CORE]
+        }
     } else if path.starts_with("crates/mst/") {
         &[MST]
     } else if path.starts_with("crates/music/") {
         &[MUSIC]
     } else if path.starts_with("crates/tui/") {
-        if SITE_PAGE_SOURCES
-            .iter()
-            .any(|source| path.starts_with(source))
-        {
+        if is_site_page_source(path) {
             &[TUI, XTASK]
         } else {
             &[TUI]
@@ -300,6 +311,8 @@ mod tests {
             "crates/tui/src/i18n/locale.rs",
             "crates/tui/src/input/table/bindings.rs",
             "crates/tui/src/screens/game_ui.rs",
+            "crates/tui/src/screens/option_ui.rs",
+            "crates/tui/src/screens/variant_ui.rs",
             "crates/tui/src/settings.rs",
             "crates/tui/src/settings/waste_key.rs",
             "crates/tui/src/widgets/overlay/help.rs",
@@ -310,6 +323,23 @@ mod tests {
 
         for path in cases {
             assert_eq!(select([path]), packages(&[TUI, ROOT, XTASK]), "{path}");
+        }
+    }
+
+    #[test]
+    fn core_site_page_sources_select_tui_root_and_xtask_too() {
+        let cases = [
+            "crates/core/src/game/names.rs",
+            "crates/core/src/game/options.rs",
+            "crates/core/src/games/klondike/family.rs",
+        ];
+
+        for path in cases {
+            assert_eq!(
+                select([path]),
+                packages(&[CORE, TUI, ROOT, XTASK]),
+                "{path}"
+            );
         }
     }
 

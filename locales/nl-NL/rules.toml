@@ -19,6 +19,7 @@ layout = "Opstelling"
 moves = "Zetten"
 controls = "Bediening"
 tips = "Tips"
+options = "Regelopties"
 
 [control]
 navigate = "Beweeg de cursor. Omhoog en Omlaag kiezen ook een kaart binnen een kolom."

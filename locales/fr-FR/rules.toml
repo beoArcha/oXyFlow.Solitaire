@@ -19,6 +19,7 @@ layout = "Disposition"
 moves = "Coups"
 controls = "Commandes"
 tips = "Conseils"
+options = "Options des règles"
 
 [control]
 navigate = "Déplace le curseur. Haut et Bas choisissent aussi une carte dans une colonne."

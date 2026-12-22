@@ -19,6 +19,7 @@ layout = "Distribuição"
 moves = "Movimentos"
 controls = "Controles"
 tips = "Dicas"
+options = "Opções das regras"
 
 [control]
 navigate = "Mova o cursor. Cima e Baixo também escolhem uma carta na coluna."

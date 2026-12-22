@@ -1,5 +1,8 @@
 //! Tests for the generated site pages, their escaping and their summary entries.
 
+use std::collections::BTreeSet;
+
+use oxysol_core::GameFamily;
 use oxysol_tui::action::HelpGroup;
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::{self, Locale};
@@ -41,15 +44,64 @@ fn committed_site_pages_match_generator() {
 }
 
 #[test]
-fn every_offered_language_has_a_controls_page() {
+fn every_offered_language_has_every_generated_page() {
     let src = workspace_src();
     let files = render(&src).expect("site pages render");
-    let pages = files
-        .iter()
-        .filter(|file| file.target.ends_with("controls.md"))
-        .count();
-    assert_eq!(pages, Locale::offered().len());
-    assert!(files.iter().any(|file| file.target == "controls.md"));
+    let targets: BTreeSet<&str> = files.iter().map(|file| file.target.as_str()).collect();
+    for locale in Locale::offered() {
+        let folder = super::site_folder(&src, locale);
+        for relative in ["controls.md", "rules.md"] {
+            let target = super::target_for(locale, &folder, relative);
+            assert!(targets.contains(target.as_str()), "missing {target}");
+        }
+        for family in GameFamily::ALL {
+            let relative = format!("rules/{}.md", family.key());
+            let target = super::target_for(locale, &folder, &relative);
+            assert!(targets.contains(target.as_str()), "missing {target}");
+        }
+    }
+    assert!(targets.contains("controls.md"));
+    assert!(targets.contains("rules.md"));
+}
+
+#[test]
+fn generated_pages_have_no_placeholders_or_raw_keys() {
+    let src = workspace_src();
+    let files = render(&src).expect("site pages render");
+    for file in &files {
+        if file.target == super::SUMMARY_FILE {
+            continue;
+        }
+        assert!(!file.content.contains('{'), "{} contains {{", file.target);
+        assert!(!file.content.contains('}'), "{} contains }}", file.target);
+        let text = without_link_targets(&file.content);
+        for prefix in ["rules.", "help.", "settings.", "common.", "menu.", "board."] {
+            assert!(
+                !text.contains(prefix),
+                "{} contains raw key prefix `{prefix}`",
+                file.target
+            );
+        }
+    }
+}
+
+fn without_link_targets(content: &str) -> String {
+    let mut out = String::with_capacity(content.len());
+    let mut chars = content.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == ']' && chars.peek() == Some(&'(') {
+            chars.next();
+            for skipped in chars.by_ref() {
+                if skipped == ')' {
+                    break;
+                }
+            }
+            out.push(']');
+        } else {
+            out.push(ch);
+        }
+    }
+    out
 }
 
 #[test]
@@ -143,22 +195,50 @@ fn summary_update_is_idempotent_and_adds_missing_parts() {
         summary::Language {
             name: "English".to_owned(),
             features: "features.md".to_owned(),
-            pages: vec![summary::Page {
-                title: "A * B?".to_owned(),
-                target: "controls.md".to_owned(),
-            }],
+            pages: vec![
+                summary::Page {
+                    title: "A * B?".to_owned(),
+                    target: "controls.md".to_owned(),
+                    children: Vec::new(),
+                },
+                summary::Page {
+                    title: "Rules".to_owned(),
+                    target: "rules.md".to_owned(),
+                    children: vec![summary::Page {
+                        title: "Klondike".to_owned(),
+                        target: "rules/klondike.md".to_owned(),
+                        children: Vec::new(),
+                    }],
+                },
+            ],
         },
         summary::Language {
             name: "Čeština".to_owned(),
             features: "cs/features.md".to_owned(),
-            pages: vec![summary::Page {
-                title: "Ovládání".to_owned(),
-                target: "cs/controls.md".to_owned(),
-            }],
+            pages: vec![
+                summary::Page {
+                    title: "Ovládání".to_owned(),
+                    target: "cs/controls.md".to_owned(),
+                    children: Vec::new(),
+                },
+                summary::Page {
+                    title: "Pravidla".to_owned(),
+                    target: "cs/rules.md".to_owned(),
+                    children: vec![summary::Page {
+                        title: "Klondike".to_owned(),
+                        target: "cs/rules/klondike.md".to_owned(),
+                        children: Vec::new(),
+                    }],
+                },
+            ],
         },
     ];
     let once = summary::update(existing, &languages);
-    assert!(once.contains("- [Features](features.md)\n- [A \\* B?](controls.md)"));
-    assert!(once.contains("---\n\n# Čeština\n\n- [Ovládání](cs/controls.md)"));
+    assert!(once.contains(
+        "- [Features](features.md)\n- [A \\* B?](controls.md)\n- [Rules](rules.md)\n  - [Klondike](rules/klondike.md)"
+    ));
+    assert!(once.contains(
+        "---\n\n# Čeština\n\n- [Ovládání](cs/controls.md)\n- [Pravidla](cs/rules.md)\n  - [Klondike](cs/rules/klondike.md)"
+    ));
     assert_eq!(summary::update(&once, &languages), once);
 }

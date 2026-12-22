@@ -5,6 +5,7 @@ use super::markdown;
 pub(super) struct Page {
     pub title: String,
     pub target: String,
+    pub children: Vec<Page>,
 }
 
 pub(super) struct Language {
@@ -24,14 +25,7 @@ pub(super) fn update(existing: &str, languages: &[Language]) -> String {
     for language in languages {
         let mut anchor = language.features.as_str();
         for page in &language.pages {
-            let line = format!("- [{}]({})", markdown::escape(&page.title), page.target);
-            if let Some(index) = find_target(&lines, &page.target) {
-                lines[index] = line;
-            } else if let Some(index) = find_target(&lines, anchor) {
-                lines.insert(index + 1, line);
-            } else {
-                append_part(&mut lines, &language.name, &line);
-            }
+            upsert(&mut lines, page, 0, Some(anchor), language);
             anchor = page.target.as_str();
         }
     }
@@ -42,14 +36,46 @@ pub(super) fn update(existing: &str, languages: &[Language]) -> String {
     out
 }
 
-fn find_target(lines: &[String], target: &str) -> Option<usize> {
-    let suffix = format!("]({target})");
-    lines
-        .iter()
-        .position(|line| line.starts_with("- [") && line.ends_with(&suffix))
+fn upsert(
+    lines: &mut Vec<String>,
+    page: &Page,
+    indent: usize,
+    anchor: Option<&str>,
+    language: &Language,
+) {
+    let line = page_line(page, indent);
+    if let Some(index) = find_target(lines, &page.target) {
+        lines[index] = line;
+    } else if let Some(index) = anchor.and_then(|target| find_target(lines, target)) {
+        lines.insert(index + 1, line);
+    } else {
+        append_part(lines, &language.name, &[page_line(page, 0)]);
+    }
+    let mut child_anchor = page.target.as_str();
+    for child in &page.children {
+        upsert(lines, child, indent + 1, Some(child_anchor), language);
+        child_anchor = child.target.as_str();
+    }
 }
 
-fn append_part(lines: &mut Vec<String>, name: &str, line: &str) {
+fn page_line(page: &Page, indent: usize) -> String {
+    format!(
+        "{}- [{}]({})",
+        "  ".repeat(indent),
+        markdown::escape(&page.title),
+        page.target
+    )
+}
+
+fn find_target(lines: &[String], target: &str) -> Option<usize> {
+    let suffix = format!("]({target})");
+    lines.iter().position(|line| {
+        let trimmed = line.trim_start();
+        trimmed.starts_with("- [") && trimmed.ends_with(&suffix)
+    })
+}
+
+fn append_part(lines: &mut Vec<String>, name: &str, entries: &[String]) {
     if lines.last().is_some_and(|last| !last.is_empty()) {
         lines.push(String::new());
     }
@@ -57,5 +83,5 @@ fn append_part(lines: &mut Vec<String>, name: &str, line: &str) {
     lines.push(String::new());
     lines.push(format!("# {}", markdown::escape(name)));
     lines.push(String::new());
-    lines.push(line.to_owned());
+    lines.extend(entries.iter().cloned());
 }

@@ -1,5 +1,6 @@
-//! The text of a page as display rows: section headings, word-wrapped paragraphs and bullets, and
-//! the controls with their keys read from the key table, so a rebound key shows up here too.
+//! The text of a page as unwrapped blocks and display rows: section headings, paragraphs and
+//! bullets, and the controls with their keys read from the key table, so a rebound key shows up
+//! here too.
 
 use oxysol_core::{GameFamily, GameOptions};
 
@@ -37,6 +38,18 @@ pub struct Row {
     pub lead: String,
     pub text: String,
     pub kind: Kind,
+}
+
+/// One unwrapped block of a page, before the window wraps it to its text width.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Block {
+    Heading(String),
+    Paragraph(String),
+    Bullet(String),
+    Controls {
+        entries: Vec<(String, String)>,
+        note: String,
+    },
 }
 
 fn placeholders() -> Vec<(&'static str, String)> {
@@ -92,7 +105,7 @@ fn push_led(rows: &mut Vec<Row>, lead: &str, kind: Kind, text: &str, text_width:
     }
 }
 
-fn push_heading(rows: &mut Vec<Row>, key: &str) {
+fn push_heading(rows: &mut Vec<Row>, title: &str) {
     if !rows.is_empty() {
         rows.push(Row {
             lead: String::new(),
@@ -102,26 +115,29 @@ fn push_heading(rows: &mut Vec<Row>, key: &str) {
     }
     rows.push(Row {
         lead: String::new(),
-        text: t(key).into_owned(),
+        text: title.to_owned(),
         kind: Kind::Heading,
     });
 }
 
-fn push_paragraphs(
-    rows: &mut Vec<Row>,
+fn block_paragraphs(
+    blocks: &mut Vec<Block>,
     rules: GameFamily,
     options: GameOptions,
     keys: &[&'static str],
     bullets: bool,
     params: &[(&str, &str)],
-    text_width: usize,
 ) {
-    let lead = if bullets { BULLET } else { "" };
     for key in keys
         .iter()
         .filter_map(|key| resolve_key(rules, options, key))
     {
-        push_led(rows, lead, Kind::Body, &tf(key, params), text_width);
+        let text = tf(key, params);
+        blocks.push(if bullets {
+            Block::Bullet(text)
+        } else {
+            Block::Paragraph(text)
+        });
     }
 }
 
@@ -133,33 +149,39 @@ fn control_text(control: &Control, waste_key: WasteKey) -> Option<&'static str> 
     }
 }
 
-fn push_controls(
-    rows: &mut Vec<Row>,
-    list: &[Control],
-    note: &str,
+/// Every unwrapped block of the page of `rules` under `options` and `waste_key`.
+pub(crate) fn blocks_for_mode(
+    rules: GameFamily,
+    options: GameOptions,
     waste_key: WasteKey,
-    params: &[(&str, &str)],
-    text_width: usize,
-) {
-    let entries: Vec<(&Control, &'static str)> = list
+) -> Vec<Block> {
+    let page = *family_ui(rules).page;
+    let owned = placeholders();
+    let params: Vec<(&str, &str)> = owned
+        .iter()
+        .map(|(name, value)| (*name, value.as_str()))
+        .collect();
+    let mut blocks = Vec::new();
+    blocks.push(Block::Heading(t("rules.section.goal").into_owned()));
+    block_paragraphs(&mut blocks, rules, options, page.goal, false, &params);
+    blocks.push(Block::Heading(t("rules.section.layout").into_owned()));
+    block_paragraphs(&mut blocks, rules, options, page.layout, true, &params);
+    blocks.push(Block::Heading(t("rules.section.moves").into_owned()));
+    block_paragraphs(&mut blocks, rules, options, page.moves, true, &params);
+    blocks.push(Block::Heading(t("rules.section.controls").into_owned()));
+    let entries = page
+        .controls
         .iter()
         .filter_map(|control| control_text(control, waste_key).map(|text| (control, text)))
+        .map(|(control, text)| (keys_of(control.actions), tf(text, &params)))
         .collect();
-    let keys: Vec<String> = entries
-        .iter()
-        .map(|(control, _)| keys_of(control.actions))
-        .collect();
-    let key_width = keys
-        .iter()
-        .map(|keys| keys.chars().count())
-        .max()
-        .unwrap_or(0)
-        + KEY_GAP;
-    for ((_, text), keys) in entries.iter().zip(&keys) {
-        let lead = format!("{keys:<key_width$}");
-        push_led(rows, &lead, Kind::Key, &tf(text, params), text_width);
-    }
-    push_led(rows, "", Kind::Body, &tf(note, params), text_width);
+    blocks.push(Block::Controls {
+        entries,
+        note: tf(page.controls_note, &params),
+    });
+    blocks.push(Block::Heading(t("rules.section.tips").into_owned()));
+    block_paragraphs(&mut blocks, rules, options, page.tips, true, &params);
+    blocks
 }
 
 /// Every row of the page of `rules` at the default interface scale with default options.
@@ -193,43 +215,26 @@ pub fn rows_for_mode(
     waste_key: WasteKey,
     text_width: usize,
 ) -> Vec<Row> {
-    let page = *family_ui(rules).page;
-    let owned = placeholders();
-    let params: Vec<(&str, &str)> = owned
-        .iter()
-        .map(|(name, value)| (*name, value.as_str()))
-        .collect();
     let mut rows = Vec::new();
-    push_heading(&mut rows, "rules.section.goal");
-    push_paragraphs(
-        &mut rows, rules, options, page.goal, false, &params, text_width,
-    );
-    push_heading(&mut rows, "rules.section.layout");
-    push_paragraphs(
-        &mut rows,
-        rules,
-        options,
-        page.layout,
-        true,
-        &params,
-        text_width,
-    );
-    push_heading(&mut rows, "rules.section.moves");
-    push_paragraphs(
-        &mut rows, rules, options, page.moves, true, &params, text_width,
-    );
-    push_heading(&mut rows, "rules.section.controls");
-    push_controls(
-        &mut rows,
-        page.controls,
-        page.controls_note,
-        waste_key,
-        &params,
-        text_width,
-    );
-    push_heading(&mut rows, "rules.section.tips");
-    push_paragraphs(
-        &mut rows, rules, options, page.tips, true, &params, text_width,
-    );
+    for block in blocks_for_mode(rules, options, waste_key) {
+        match block {
+            Block::Heading(title) => push_heading(&mut rows, &title),
+            Block::Paragraph(text) => push_led(&mut rows, "", Kind::Body, &text, text_width),
+            Block::Bullet(text) => push_led(&mut rows, BULLET, Kind::Body, &text, text_width),
+            Block::Controls { entries, note } => {
+                let key_width = entries
+                    .iter()
+                    .map(|(keys, _)| keys.chars().count())
+                    .max()
+                    .unwrap_or(0)
+                    + KEY_GAP;
+                for (keys, text) in entries {
+                    let lead = format!("{keys:<key_width$}");
+                    push_led(&mut rows, &lead, Kind::Key, &text, text_width);
+                }
+                push_led(&mut rows, "", Kind::Body, &note, text_width);
+            }
+        }
+    }
     rows
 }
