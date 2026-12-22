@@ -31,7 +31,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Files:** `crates/tui/src/app/**` (the question to the solver), `crates/tui/src/solver.rs`, `src/solver.rs`,
   `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
   `crates/tui/src/{action,input}.rs`, `crates/tui/src/input/**`, `crates/tui/src/screens/board/**`,
-  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help,settings}.toml`, `docs/tech/architecture.md`, tests
+  `crates/tui/src/widgets/{guide,overlay}/**`, `locales/*/{board,help,settings}.toml`, `docs/tech/architecture/**`, tests
 - **Scope:**
   - A new action **Best move** on the key `b` (free today), in the guide, in the help and as a button of the quick options. It
     solves the current position with the search of O-115, in the background, with the animation and the stop of P8-31.
@@ -137,7 +137,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Source:** R. F. Foster, *Foster's Complete Hoyle*, revised edition of 1914, section "Canfield" (public domain in the USA,
   Project Gutenberg eBook 53881). The facts of the game come from it; every text in the game and in the wiki is written in our
   own words, never copied.
-- **Files:** as in `docs/tech/game-rules.md`, section 7, "Add a new family without a solver":
+- **Files:** as in `docs/tech/architecture/games.md`, section 7, "Add a new family without a solver":
   - `crates/core/src/game/names.rs` (`game_list!`), `crates/core/src/games/mod.rs`,
     `crates/core/src/games/canfield/{mod,rules,moves,family}.rs` and its `tests/` (new);
   - `crates/tui/src/screens/{game_ui,variant_ui}.rs`, `crates/tui/src/layout/**` (only if the board needs a new layout),
@@ -145,7 +145,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
   - `src/snapshot/rules.rs`, `assets/snapshot/rules/canfield.md` (new), `docs/wiki/rules/canfield.md` (new);
   - `locales/*/{common,menu,rules,achievements}.toml`;
   - `crates/core/tests/flows/golden.rs` and `crates/core/tests/playout/**` (its golden deal and playout);
-  - `docs/tech/architecture.md` (the games list), `docs/tech/ui-inventory.md` (the new board), tests;
+  - `docs/tech/architecture/**` (the games list), `docs/tech/architecture/ui-inventory.md` (the new board), tests;
   - `crates/core/src/games/parts/**` (new, shared parts) and `crates/core/src/rules.rs` (owner 2026-12-17, see Scope).
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Rules (confirmed, T-98):**
@@ -193,8 +193,8 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 - **Files:** the same steps as P8-05 for a family `belle_lucie`: `game/names.rs`, `games/mod.rs`, `games/belle_lucie/**` (new),
   `screens/{game_ui,variant_ui}.rs`, `crates/tui/src/layout/**` (the fans), `how_to_play/pages/data.rs`,
   `src/snapshot/rules.rs`, `assets/snapshot/rules/la-belle-lucie.md` (new), `docs/wiki/rules/la-belle-lucie.md` (new),
-  `locales/*/{common,menu,rules,achievements}.toml`, `crates/core/tests/{flows/golden.rs,playout/**}`, `docs/tech/architecture.md`,
-  `docs/tech/ui-inventory.md`, `crates/core/src/games/parts/**` (the shared parts of P8-05), tests
+  `locales/*/{common,menu,rules,achievements}.toml`, `crates/core/tests/{flows/golden.rs,playout/**}`, `docs/tech/architecture/**`,
+  `docs/tech/architecture/ui-inventory.md`, `crates/core/src/games/parts/**` (the shared parts of P8-05), tests
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Rules (confirmed, T-98):**
   - **Deal:** the whole pack face up in 17 **fans** of three cards and one fan of one card, 18 in all. Every card can be seen;
@@ -250,7 +250,7 @@ crowds the tab.
 - **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/app/**`, `crates/tui/src/{action,audio}.rs`,
   `crates/tui/src/input/**`, `crates/tui/src/audio/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings/**`,
   `crates/tui/src/headless/**`, `crates/tui/src/test_doubles.rs`, `src/audio/**`, `src/dev_bridge/**`,
-  `locales/*/{settings,help}.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+  `locales/*/{settings,help}.toml`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** a player cannot choose a piece, hear it to its end, or hear the main menu piece from the Sound tab.
 - **Scope:**
   - A row "Player" at the end of the Sound tab opens the window, and only that row. Esc returns to the same row.
@@ -272,8 +272,8 @@ crowds the tab.
 - **Owner:** Small
 - **Priority:** P3. Owner request 2026-12-12 (decision T-86).
 - **Depends on:** P9-30
-- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/app/**`, `locales/*/settings.toml`, `docs/tech/architecture.md`,
-  `docs/tech/ui-inventory.md`, tests
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/app/**`, `locales/*/settings.toml`, `docs/tech/architecture/**`,
+  `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** to compare the two timbres or to change the volume the player must leave the window, and this stops the piece.
 - **Scope:**
   - The rows Timbre and Sound stand under the list. They change the real settings, as Quick options does, and the piece goes on.
@@ -284,7 +284,7 @@ crowds the tab.
 ## Music: the third and fourth sets
 
 One PR per piece. The rules, the structure and the acceptance are in `phase-7.md`, section "Every piece"; the format is in
-`docs/tech/mst.md` (P7-38).
+`docs/tech/architecture/mst.md` (P7-38).
 
 ### P9-08 — Jazz piece 3
 
@@ -442,7 +442,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 
 - **Owner:** Medium
 - **Depends on:** none
-- **Files:** `crates/tui/src/**`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/**`, `docs/tech/architecture/**`
 - **Scope:**
   - Chinese and Japanese characters take two cells in a terminal. About 75 places in `crates/tui/src` outside the tests count
     a character as one cell (`chars().count()`). One helper measures text in cells, with the width that Ratatui uses, so
@@ -746,7 +746,7 @@ wait for no installer.
 - **Decision:** T-94 (the credit of Tokyo Night, written by this card as T-92 credits Nord and Gruvbox)
 - **Files:** `assets/themes/{tokyo_night,miami_day}.toml` (new), `crates/tui/src/theme/**` (the list of the themes, if it
   needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/decisions.md` (T-94),
-  `docs/tech/ui-inventory.md` (the list of the themes)
+  `docs/tech/architecture/ui-inventory.md` (the list of the themes)
 - **Scope:**
   - **Tokyo Night**, dark: based on the public Tokyo Night colour scheme. The implementer finds its original source and
     licence, cites both (repository, file, licence) in T-94 and in the PR, and stops if the licence does not allow the use.
@@ -775,7 +775,7 @@ dependencies.
 - **Depends on:** —
 - **Decision:** T-95
 - **Files:** `crates/core/src/session.rs`, `crates/core/src/games/pyramid/rules.rs`, `crates/core/src/games/pyramid/tests/**`,
-  `crates/tui/src/screens/board/{moves_reasons,play_code}.rs`, `docs/tech/architecture.md` (the `Session` contract), tests
+  `crates/tui/src/screens/board/{moves_reasons,play_code}.rs`, `docs/tech/architecture/**` (the `Session` contract), tests
 - **Scope:**
   - Pyramid says `PassesExhausted` when the waste is not empty and no pass is left, as Klondike does, and `StockEmpty` when
     both are empty.
@@ -792,7 +792,7 @@ dependencies.
 - **Depends on:** —
 - **Decision:** T-95
 - **Files:** `crates/tui/src/storage.rs`, `crates/tui/src/storage/memory.rs`, `src/storage/**`,
-  `crates/tui/src/app/{persist,records}.rs`, `docs/tech/architecture.md` (the `Storage` contract), tests
+  `crates/tui/src/app/{persist,records}.rs`, `docs/tech/architecture/**` (the `Storage` contract), tests
 - **Scope:** `Storage::game_counters(id)` and `Storage::best_win(variant, undo_allowed, exclude_id)`, answered by one SQL
   query each in SQLite. `App::stored_counters` and `App::personal_best` use them and no longer call `history()`.
 - **Acceptance:** SQLite and the memory storage give the same answers in one test over soft-deleted rows, unfinished and lost
@@ -861,7 +861,7 @@ dependencies.
 - **Depends on:** —
 - **Decision:** T-97
 - **Files:** `tests/architecture/**` or `xtask/src/lint/**` (the implementer picks the one whose source reader already skips
-  comments, strings and test code), a data-only exception file next to it (new), `docs/tech/architecture.md` (one line
+  comments, strings and test code), a data-only exception file next to it (new), `docs/tech/architecture/**` (one line
   about the check), tests
 - **Scope:**
   - A **module is its path**, not its file: `screens.rs`, `screens/mod.rs` and an inline `mod screens { }` are all
@@ -919,7 +919,7 @@ dependencies.
 - **Depends on:** P9-40
 - **Decision:** T-95
 - **Files:** `src/storage/open.rs`, `src/main.rs`, `crates/tui/src/app/build.rs`, `locales/*/common.toml` (a new key),
-  `docs/tech/architecture.md` (the storage contract), `tests/integration/sqlite_storage/**`
+  `docs/tech/architecture/**` (the storage contract), `tests/integration/sqlite_storage/**`
 - **Scope:** a corrupt `oxysol.db` is still renamed to `oxysol.db.corrupt`, but the same start then opens a new empty
   database and shows an alert through the queue of P9-40: the old data was damaged, set aside under that name, and the
   game starts fresh. Other open errors (I/O, an incompatible version, the backend) stay fatal as today.
@@ -932,7 +932,7 @@ dependencies.
 - **Priority:** P3. From P8-44, PR-1 (`logging-review.md`, findings L-14 and L-07). Contract change accepted (T-96).
 - **Depends on:** —
 - **Decision:** T-96
-- **Files:** `src/paths.rs`, `src/logging.rs`, `src/panic_hook.rs`, `src/main.rs`, `tests/e2e/**`, `docs/tech/architecture.md`
+- **Files:** `src/paths.rs`, `src/logging.rs`, `src/panic_hook.rs`, `src/main.rs`, `tests/e2e/**`, `docs/tech/architecture/**`
   (the log contract), tests
 - **Scope:** each start moves a non-empty `oxysol.log` to `oxysol.prev.log`; during a run `oxysol.log` rotates the same way at
   512 KiB, so both together stay under 1 MiB. A relaunch of the same run appends. The panic hook writes through the same
@@ -962,7 +962,7 @@ dependencies.
 - **Decision:** T-96
 - **Files:** `src/main.rs`, `src/priority.rs`, `src/solver.rs`, `src/console/{card_font,font}.rs`,
   `crates/tui/src/app/{build,effects/lifecycle,effects/navigation}.rs`, `crates/tui/src/i18n.rs`, `crates/tui/src/app/deals.rs`,
-  `docs/tech/architecture.md` (the log levels), tests
+  `docs/tech/architecture/**` (the log levels), tests
 - **Scope:**
   - Errors are logged with their whole chain of causes, not only the top line.
   - At `info`: a short start summary (a saved game or not, the sound state, the terminal and glyph mode, the card font), a
@@ -1017,7 +1017,7 @@ from a clean board.
 - **Priority:** P2. Acceptance test of 0.7: B1, C1, C2, C3, C5, C6.
 - **Depends on:** —
 - **Files:** `crates/tui/src/layout/{chrome,columns,pyramid,tripeaks}.rs`, `crates/tui/src/layout/**/tests*`,
-  `docs/tech/architecture.md` (the layout contract), tests
+  `docs/tech/architecture/**` (the layout contract), tests
 - **Scope:**
   - The card layouts choose card size, gap and origin so that the focus, carry and target frames and the aura fit inside
     the board pane: one cell on each side for a thin aura, two for a thick one, on every theme, also those without a field
@@ -1036,7 +1036,7 @@ from a clean board.
 - **Depends on:** P9-50
 - **Files:** `crates/tui/src/headless/lint/**`, the trace calls in `crates/tui/src/screens/board/view.rs`,
   `crates/tui/src/widgets/{aura.rs,guide/mod.rs,moves.rs}`, `crates/tui/src/widgets/overlay/dock/dock_view.rs`,
-  `docs/tech/dev-bridge.md` (the codes), tests
+  `docs/tech/architecture/dev-bridge.md` (the codes), tests
 - **Scope:**
   - A card's frame or aura that falls outside its pane is an `error`: the aura records its rings in the trace, and
     columns are traced before they are clamped.
@@ -1123,7 +1123,7 @@ from a clean board.
 - **Priority:** P3. Acceptance test of 0.7: A4, A5, B6, B9, D1.
 - **Depends on:** —
 - **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, the achievement clock in `crates/tui/src/events/**`,
-  `docs/tech/dev-bridge.md`, tests
+  `docs/tech/architecture/dev-bridge.md`, tests
 - **Scope:** the first New game after a `start` with a seed deals the next seed; statistics and achievements take their
   time from the injected clock; a session without a sound device says so instead of "not included in this build"; player
   notices are not logged as `kind: error`; `export` logs no warning again.
@@ -1150,7 +1150,7 @@ from a clean board.
 - **Depends on:** P9-58
 - **Decision:** T-103
 - **Files:** `src/{cli.rs,main.rs}`, `crates/tui/src/app/**` (the start game), `locales/*/cli.toml`, `README.md`,
-  `docs/tech/architecture.md` (the command-line contract), `tests/e2e/**`, tests
+  `docs/tech/architecture/**` (the command-line contract), `tests/e2e/**`, tests
 - **Scope:**
   - `--game <id>` starts that game at once, with `--seed` that deal; the ids are the variant ids the game offers, and an
     unknown one is a usage error that lists them.
@@ -1165,7 +1165,7 @@ from a clean board.
 - **Priority:** P3. Mouse simulation, case study of 2026-12-19 (T-103).
 - **Depends on:** —
 - **Decision:** T-103
-- **Files:** `src/dev_bridge/{input_map,protocol,handlers}.rs`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`, tests
+- **Files:** `src/dev_bridge/{input_map,protocol,handlers}.rs`, `dev/mcp-server/src/**`, `docs/tech/architecture/dev-bridge.md`, tests
 - **Scope:** `move` while a button is held sends a drag, as a terminal does; a `drag` action from one cell to another
   through the cells between; `scroll_up` and `scroll_down`; a `button` field (`left`, `right`, `middle`) on `down` and
   `up`. The MCP `step` tool offers the same.
@@ -1179,7 +1179,7 @@ from a clean board.
 - **Depends on:** P9-60
 - **Decision:** T-103
 - **Files:** `crates/tui/src/headless/**`, `crates/tui/src/layout/**` (the hit regions), `crates/tui/src/app/snapshot/**`,
-  `src/dev_bridge/**`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`, tests
+  `src/dev_bridge/**`, `dev/mcp-server/src/**`, `docs/tech/architecture/dev-bridge.md`, tests
 - **Scope:** the state lists the targets of the frame with their cells: piles and cards by their notation codes, buttons,
   menu entries, settings tabs and sliders by their ids. `mouse` takes `target`, and `drag` takes `from` and `to`, instead
   of `x` and `y`; the bridge sends the same mouse events at the centre of the target. One PR for the board, one for the
@@ -1192,7 +1192,7 @@ from a clean board.
 - **Owner:** Small
 - **Priority:** P4. Mouse simulation, case study of 2026-12-19 (optional).
 - **Depends on:** P9-60
-- **Files:** `src/dev_bridge/capture.rs`, `dev/snapshot/src/**` (an overlay mark), `docs/tech/dev-bridge.md`, tests
+- **Files:** `src/dev_bridge/capture.rs`, `dev/snapshot/src/**` (an overlay mark), `docs/tech/architecture/dev-bridge.md`, tests
 - **Scope:** an option of `capture` draws a mark on the cell of the last mouse event in the SVG and PNG pictures.
 - **Acceptance:** a test picture shows the mark; without the option the pictures are unchanged.
 
@@ -1282,7 +1282,7 @@ once: each is an ordinary choice in Settings.
 - **Depends on:** O-189
 - **Decision:** T-104
 - **Files:** `assets/themes/{snowy_holidays,fireworks_eve}.toml` (new), `crates/tui/src/theme/**` (the list of the themes,
-  if it needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/ui-inventory.md` (the list of the
+  if it needs an entry; tests), `locales/*/settings.toml` (the theme names), `docs/tech/architecture/ui-inventory.md` (the list of the
   themes)
 - **Scope:** two original themes of this project. **Snowy Holidays**, light: a snowy, cool white-blue table, cards
   readable on it, holly red and pine green as accents, warm gold for focus. **Fireworks Eve**, dark: a midnight-blue
@@ -1318,8 +1318,8 @@ card still needs get a folder of their own, and everything else that no longer h
 - **Priority:** P2. Owner request 2026-12-22.
 - **Depends on:** —
 - **Decision:** T-106
-- **Files:** `docs/tech/**`, `docs/task_list/**` (links and this card), `AGENTS.md` (the reading list), `README.md` and
-  `docs/wiki/**` (links only), `crates/mst/src/rules.rs` (the path in a doc comment)
+- **Files:** `docs/tech/**`, `docs/task_list/**` (links and this card), `AGENTS.md` (the reading list), `README.md`,
+  `docs/wiki/**`, `assets/audio/README.md` and `dev/mcp-server/README.md` (links only), `crates/mst/src/rules.rs` (the path in a doc comment)
 - **Scope:** four parts, one pull request each, in this order:
   - **a — glossaries:** the files are named like the folders in `locales/` (`de-DE`, `fr-FR`, `it-IT`), the Polish
     glossary moves to `glossaries/pl-PL.md`, and every glossary of an offered language has the rows of the newest ones

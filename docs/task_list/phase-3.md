@@ -182,7 +182,7 @@ Rules for the whole phase:
 - **Depends on:** P3-06, P3-08, P3-10
 - **Files:** `crates/tui/src/{widgets,screens/board,screens/settings,layout,theme}/**`,
   `crates/tui/src/{action,input,settings,glyphs,announce}.rs`, `locales/*/{board,help,settings}.toml`,
-  `tests/integration/`, `docs/tech/architecture.md`
+  `tests/integration/`, `docs/tech/architecture/**`
 - **Scope:**
   - Focus aura: a one-cell halo (`aura_focus`, `aura_carry` tokens in every palette, covered by the
     contrast tests; a distinct symbol per halo) around the focused card or run and the carried run,
@@ -207,7 +207,7 @@ Rules for the whole phase:
 - **Files:** `crates/tui/src/{action,input,settings,storage}.rs`, `crates/tui/src/app/**`,
   `crates/tui/src/screens/{board,game_select,stats,mod}.rs`, `crates/tui/src/screens/{board,game_select,stats}/**`,
   `crates/tui/src/widgets/{guide.rs,overlay/{mod,win}.rs}`, `locales/*/{board,common,help,stats}.toml`,
-  `src/storage/sqlite.rs`, `tests/integration/`, `docs/tech/architecture.md`
+  `src/storage/sqlite.rs`, `tests/integration/`, `docs/tech/architecture/**`
 - **Scope:**
   - Header `Moves: N` (from `Session::moves_made()`; also in the win dialog next to the time).
   - Stock counters from `Game::stock_status`: Klondike "Turned over: N", Pyramid "Pass N of M" / "Last
@@ -282,7 +282,7 @@ Rules for the whole phase:
 - **Depends on:** U-04, P3-14
 - **Files:** `crates/tui/src/layout/mod.rs`, `crates/tui/src/screens/board/{view,header,status,guidance,counters}.rs`,
   `crates/tui/src/widgets/{guide,footer}.rs`, `crates/tui/src/announce.rs`, locales, tests,
-  `docs/tech/architecture.md` (Board guidance and counters paragraphs)
+  `docs/tech/architecture/**` (Board guidance and counters paragraphs)
 - **Scope:** decisions of `docs/tech/ui-review.md` §3 (D-U04-2, D-U04-3). Size classes from the
   terminal size at every draw: Compact (100–129 columns or fewer than 36 rows), Standard (130–179
   columns and at least 36 rows), Wide (180 columns and more). (1) Game information in one place:
@@ -662,7 +662,7 @@ P3-29 — Moved to phase-4.md (R-25).
 - **Depends on:** O-25
 - **Files:** `crates/tui/src/theme/**`, `crates/tui/src/widgets/card/**` (only if a frame must be drawn
   on another background), tests
-- **Scope:** bugs found by `docs/tech/ui-inventory.md` §1.4 (non-text graphics need 3:1, WCAG 1.4.11):
+- **Scope:** bugs found by `docs/tech/architecture/ui-inventory.md` §1.4 (non-text graphics need 3:1, WCAG 1.4.11):
   (1) Light: the focused card's frame (`BorderFocus` on `Table`) is 1.05:1, so the focus is almost
   invisible; (2) face-down card edges (`CardBack` on `Table`) are 1.31–1.60:1 in all themes; (3) High
   Contrast: `Table` and `Background` are the same black, so the field has no edge; (4) Light: `Slot`
@@ -689,7 +689,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** P3-07
-- **Files:** `crates/tui/src/widgets/overlay/how_to_play/**`, `crates/tui/src/screens/board/**`, `crates/tui/src/{app,input,action}.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/{board,help,menu,rules}.toml` (`rules.toml` new), `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/widgets/overlay/how_to_play/**`, `crates/tui/src/screens/board/**`, `crates/tui/src/{app,input,action}.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/{board,help,menu,rules}.toml` (`rules.toml` new), `docs/tech/architecture/**`
 - **Scope:** A "How to play" window (`Modal::HowToPlay`) with tabs for Klondike, Spider, FreeCell and Pyramid, each with Goal, Layout, Moves, Controls and Tips. Controls are generated from `KEY_TABLE`; tips use placeholders such as `{hint}`. Entry points: a main-menu item and `i` (`Action::Rules`, handled on every screen). Until the first action of a game, the board status line shows the basic keys. The rules text comes from `docs/wiki/rules`.
 - **Acceptance:** `cargo xtask check --quick` passed with 312 tests in `oxysol-tui` (PR #55).
 - **Done:** #55
@@ -698,7 +698,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** P3-11
-- **Files:** `crates/tui/src/widgets/card/{mod,art,face,frame,paint,rank_font,tests}.rs` (split from `widgets/card.rs`), `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/widgets/card/{mod,art,face,frame,paint,rank_font,tests}.rs` (split from `widgets/card.rs`), `docs/tech/architecture/**`
 - **Scope:** Face-up cards on medium and large sizes draw a large centre: the rank in a three-row pixel font above a multi-row suit pictogram (7×4 at 13×11, 5×3 at 11×9, 5×2 at 9×7). The compact 7×5 card keeps its single suit symbol. Unicode art uses WGL4 block characters; ASCII has its own pictograms, so suits differ by shape without color. The rank is built from the localized label, so Polish `W` and `D` work. The corner indices are unchanged.
 - **Acceptance:** Tests: art sizes match their scale; Unicode art is WGL4 and ASCII art is ASCII; nothing is painted outside the card; the four suits and 13 ranks differ at every size in both modes; `10` fits. `cargo xtask check --quick` passed (PR #63).
 - **Done:** #63
@@ -734,7 +734,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** O-13, P3-10
-- **Files:** `crates/tui/src/app.rs`, `crates/tui/src/widgets/overlay/{help,mod,tabs,tests,help_rules_tests}.rs`, `crates/tui/src/widgets/overlay/how_to_play/**`, `locales/*/help.toml`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/app.rs`, `crates/tui/src/widgets/overlay/{help,mod,tabs,tests,help_rules_tests}.rs`, `crates/tui/src/widgets/overlay/how_to_play/**`, `locales/*/help.toml`, `docs/tech/architecture/**`
 - **Scope:** The help window (F1 / ?) gets two top tabs: Keys (the existing table) and Rules (the how-to-play pages, reused without duplication). Tab, Shift+Tab, Left/Right and mouse clicks switch between them. Rules opens on the variant of the current board, Klondike outside boards. `i` and the main-menu item open the help on Rules. Tabs are drawn as `[Keys]  Rules` with bold and reverse, so focus does not depend on color.
 - **Acceptance:** Tests cover keyboard and mouse switching, variant persistence, the 100×30 bounds, WGL4 and ASCII glyphs, and locale parity; `cargo xtask check --quick` passed (PR #67).
 - **Done:** #67
@@ -779,7 +779,7 @@ P3-36 — Moved to phase-6.md (R-25).
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** —
-- **Files:** `docs/tech/ui-inventory.md` (new)
+- **Files:** `docs/tech/architecture/ui-inventory.md` (new)
 - **Scope:** A reference of every visual property: color tokens with their values in every theme, text modifiers, card and screen sizes, fan steps, gaps, modal sizes, glyph sets, the aura, the settings that exist, and accessibility findings. Each entry cites `path:line`. Contrast ratios are computed from the palette RGB values with the formula in `theme/contrast.rs`; no test produces them. Three documentation mismatches are recorded, not fixed.
 - **Acceptance:** Facts only, no code changed; `cargo xtask check --quick` passed (PR #89).
 - **Done:** #89
@@ -799,7 +799,7 @@ P3-36 — Moved to phase-6.md (R-25).
 - **Depends on:** P3-24
 - **Files:** `crates/tui/src/screens/main_menu*`, `crates/tui/src/widgets/` (a new language picker),
   `crates/tui/src/i18n*` or the locale list, `crates/tui/src/settings.rs`, `locales/*/`, tests,
-  `docs/tech/architecture.md`, `docs/tech/decisions.md`
+  `docs/tech/architecture/**`, `docs/tech/decisions.md`
 - **Scope:** owner request 2026-11-19: the main menu gets a language selector in the top-left corner,
   apart from the menu list. It shows the current language as a small flag drawn in the terminal with
   arrows on both sides: `◄ [flag] ► ▼` (ASCII `< [flag] > v`). Left/Right (and a click on an arrow) switch
@@ -824,7 +824,7 @@ P3-36 — Moved to phase-6.md (R-25).
 - **Owner:** Haiku
 - **Depends on:** P3-26
 - **Files:** `crates/tui/src/screens/board/{commands,cursor,guidance}.rs`, the board tests, `locales/*/`
-  (help and guide texts only if a description changes), `docs/tech/architecture.md` if the cursor contract
+  (help and guide texts only if a description changes), `docs/tech/architecture/**` if the cursor contract
   is described there
 - **Scope:** owner request 2026-11-19: when a pile offers more than one card to take (a movable run),
   choosing the run size is a ring, like a list index of -1. Today `+` / Up add a card and `-` / Down

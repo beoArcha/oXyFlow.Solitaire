@@ -38,7 +38,7 @@ Goal: clean-up, small fixes and better tests after the stable 0.9 release. The p
 - **Owner:** Large (analysis and the design), Medium (the moves)
 - **Priority:** P3. Owner request 2026-12-17.
 - **Depends on:** P8-05, P9-06 (the first games built from shared parts), O-193
-- **Files:** `docs/tech/game-parts.md` (new), `crates/core/src/games/**`, `crates/core/src/rules.rs`, `docs/tech/architecture.md`,
+- **Files:** `docs/tech/game-parts.md` (new), `crates/core/src/games/**`, `crates/core/src/rules.rs`, `docs/tech/architecture/**`,
   tests
 - **Problem:** most games of the menu are points in one space of a few rules: the deal, how cards build on a column (down
   in alternating colours, in suit, round the corner), what may move (one card, a correct run, any group, a run limited by free
@@ -61,7 +61,7 @@ Goal: clean-up, small fixes and better tests after the stable 0.9 release. The p
 - **Priority:** P4. An idea of the owner, 2026-12-17; DRAFT until the owner confirms the rules and the variants, as T-98 did
   for Canfield and La Belle Lucie.
 - **Depends on:** O-194 (the parts and the pair rule are built there or here, whichever comes first), O-137
-- **Files:** as in `docs/tech/game-rules.md`, section 7, for a new family `monte_carlo`, with its solver in
+- **Files:** as in `docs/tech/architecture/games.md`, section 7, for a new family `monte_carlo`, with its solver in
   `crates/core/src/solver/monte_carlo/**` (new), `crates/core/src/games/parts/**`, tests
 - **Idea:** a game of pairs, related to Pyramid. 25 cards lie in a grid of 5 × 5; two cards of the same rank that touch,
   across or diagonally, are taken off together; then the cards close the gaps in reading order and the stock fills the grid
@@ -88,7 +88,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Owner:** Small
 - **Priority:** P3. Architecture review 2026-12-18.
 - **Depends on:** —
-- **Files:** `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/archive/**` (new), the moved review documents
+- **Files:** `AGENTS.md`, `docs/tech/architecture/**`, `docs/tech/archive/**` (new), the moved review documents
 - **Problem:** the dependency direction is written twice, in `AGENTS.md` and in `architecture.md`, and the two copies
   differ already: `AGENTS.md` leaves out `xtask` → `oxysol-mst`, which `architecture.md` and `xtask/Cargo.toml` have. The
   section "Layout" of `architecture.md` names single files, so every split of a file makes it wrong. `docs/tech/` holds
@@ -140,7 +140,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Depends on:** P9-34
 - **Decision:** to be assigned (change of `Session::undo` and `Session::redo`)
 - **Files:** `crates/core/src/session.rs`, `crates/core/src/session/tests.rs`, `crates/tui/src/**` (the callers of
-  `undo` and `redo`), `docs/tech/architecture.md` (the `Session` contract), tests
+  `undo` and `redo`), `docs/tech/architecture/**` (the `Session` contract), tests
 - **Problem:** `Session::undo` returns `false` both at the start of the history and when the replay of the log fails
   (`let Ok(..) = replay(..) else { return false }`), and `redo` does the same when the logged move is refused. A failure
   means the log and the deal no longer agree, which is a broken rule of the engine; the interface shows it as "nothing to
@@ -202,7 +202,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Depends on:** P8-17
 - **Files:** `xtask/src/curated_seeds/render.rs`, `crates/core/src/curated/table.rs` (generated), `crates/core/src/notation/tests/**`,
   `crates/core/src/{rng.rs,solver/hash.rs}`, `crates/tui/src/screens/variant_ui.rs`, `locales/*/board.toml`, `locales/*/*.toml`
-  (the duplicate keys), `docs/tech/architecture.md`, tests
+  (the duplicate keys), `docs/tech/architecture/**`, tests
 - **Scope:**
   - The generated header of the curated table names no decision ID; the renderer writes the reason in words and the table
     is generated again.

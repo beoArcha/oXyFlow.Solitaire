@@ -94,7 +94,7 @@ Order of work: the Interface options first, then the card style and the games, w
 - **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/golf/**`, `crates/core/src/solver/golf*` (new, with
   the solver), the variant list of `oxysol-core` where the games are matched, `crates/tui/src/screens/main_menu/**`
   (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`, `docs/wiki/rules/golf.md` (new),
-  `docs/tech/architecture.md` (the games list)
+  `docs/tech/architecture/**` (the games list)
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Scope:**
   - Golf (traditional, public domain): seven columns of five cards dealt face up, a stock and one waste pile. A card of a
@@ -128,7 +128,7 @@ Order of work: the Interface options first, then the card style and the games, w
 - **Depends on:** P4-09, P2-08
 - **Decision:** T-49
 - **Files:** the new-game-from-seed screen under `crates/tui/src/screens/**`, `crates/core/src/curated/**` (curated
-  seed table), `xtask/src/**` (the generator), `docs/tech/curated-seeds.md`, `locales/*` (all nine), tests, `docs/tech/architecture.md` (screen flow)
+  seed table), `xtask/src/**` (the generator), `docs/tech/curated-seeds.md`, `locales/*` (all nine), tests, `docs/tech/architecture/**` (screen flow)
 - **Scope:** owner request 2026-11-20. Today "New game from seed" asks for a number first.
   - Flow: choose the game (and variant) first, then the seed.
   - The seed screen offers: type a seed (as today); pick one from the seeds already played in that game (from the
@@ -445,7 +445,7 @@ Owner visual review of 0.5.0 (2026-11-21; batch 1: O-69 to O-81, batch 2: O-82 t
 
 - **Owner:** Medium
 - **Depends on:** O-102
-- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/settings.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md` (settings screen contract), tests
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/settings.rs`, `locales/*/settings.toml`, `docs/tech/architecture/**` (settings screen contract), tests
 - **Problem:** the flat list of 23 options is long and mixes display, sound, system and gameplay settings in one column, leaving no room for previews and making the common ones slow to reach.
 - **Fix:** three tabs with `Popular` in the middle and active by default (`◄ Audio & Visual │ [Popular] │ Gameplay ►`). **Popular:** the 7 or 8 most changed settings (for example Language, Theme, Card size, Card back, Volume, Aura, Auto-finish) as aliases of their canonical rows; a change in either place shows in both. **Audio & Visual:** Colors, Full screen, Theme, Card back, Front style, Back style, Symbols, Console font, Font face, Font size, Card size, Aura colour, Aura style, Aura size, Sound style, Sound cues, Music, Volume, Process priority. **Gameplay:** Language, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish and later gameplay options. `Tab` / `Shift+Tab` (optionally `[` / `]`) switch tabs from anywhere, so `Left` / `Right` only change values; the footer says `Shift+Tab / Tab: tab`. This replaces the `Performance` section part of O-96 (Process priority goes to Audio & Visual).
 - **Acceptance:** tests: Popular is active on open; every setting is reachable in its canonical tab; changing an alias changes the canonical value and the other way round; Tab and Shift+Tab switch tabs and Left/Right never do; keyboard and mouse reach every tab and row; all nine locales fit at 100 × 30.
@@ -769,7 +769,7 @@ Owner visual review of 0.5.0 (2026-11-21; batch 1: O-69 to O-81, batch 2: O-82 t
 - **Owner:** Haiku
 - **Depends on:** F-02
 - **Files:** `xtask/src/fonts.rs`, `xtask/fonts/{build_font.py,requirements.txt}`,
-  `assets/cards/codepoints.toml`, `assets/fonts/**`, `docs/tech/architecture.md` (the fonts paragraph only)
+  `assets/cards/codepoints.toml`, `assets/fonts/**`, `docs/tech/architecture/**` (the fonts paragraph only)
 - **Scope (D-06, T-16; the style guide on the card of M-19…M-24 is the contract for glyph files):**
   - `cargo xtask fonts` finds Python 3 (`python3`, then `python`), runs `xtask/fonts/build_font.py` and
     fails with a message naming what was tried when Python or a package is missing. `requirements.txt`

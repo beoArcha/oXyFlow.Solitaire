@@ -3,7 +3,7 @@
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 8 are done, phase 9 is in progress.
 Statuses synced with `main` on 2026-12-21.
-Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
+Contract behind the cards: `docs/tech/architecture/**`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
 
@@ -697,7 +697,7 @@ DRAFT until P7-01 of phase 8 is merged: M-28 and M-29. M-30 to M-33 are replaced
 Phase task (medium or small model):
 
 ```text
-You work on oXySol. Read AGENTS.md, docs/tech/architecture.md and card <ID> in
+You work on oXySol. Read AGENTS.md, docs/tech/architecture/** and card <ID> in
 docs/task_list/phase-<N>.md. Do only that task on branch <type>/<ID>-<slug>, run
 `cargo xtask check --quick`, open a PR to main, and give the final report from AGENTS.md.
 ```

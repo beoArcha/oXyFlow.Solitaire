@@ -153,7 +153,7 @@ runs alone: the other lane pauses for it.
   (`Variant::Scorpion(ScorpionRules)`) and every `match` on `Variant` the compiler points at,
   `crates/tui/src/screens/game_select/catalog.rs` (a new family), `crates/tui/src/layout/**` (seven columns, the stock
   and four foundations), `locales/*/{common,menu,rules}.toml`, `docs/wiki/rules/scorpion.md` (new),
-  `docs/tech/architecture.md` (the games list), tests
+  `docs/tech/architecture/**` (the games list), tests
 - **Rules sources:** [Scorpion](https://en.wikipedia.org/wiki/Scorpion_(solitaire)) (with Wasp), PySolFC
   [Scorpion](https://pysolfc.sourceforge.io/doc/rules/scorpion.html) and [Wasp](https://pysolfc.sourceforge.io/doc/rules/wasp.html).
 - **Rules:**
@@ -217,7 +217,7 @@ runs alone: the other lane pauses for it.
   variant list of `oxysol-core`, `crates/tui/src/screens/game_select/catalog.rs`,
   `crates/tui/src/screens/settings/{options,game_option_rows,descriptions}.rs`,
   `crates/tui/src/screens/board/header.rs`, `locales/*/{common,menu,rules,settings,board}.toml`,
-  `docs/wiki/rules/freecell.md`, `docs/tech/architecture.md` (the games list), tests
+  `docs/wiki/rules/freecell.md`, `docs/tech/architecture/**` (the games list), tests
 - **Rules sources:** [Baker's Game](https://en.wikipedia.org/wiki/Baker%27s_Game), PySolFC [Baker's Game](https://pysolfc.sourceforge.io/doc/rules/bakersgame.html).
 - **Rules:**
   - **Baker's Game:** the deal, cells, foundations and win of FreeCell; columns are built down **in the same suit**. An
@@ -241,7 +241,7 @@ runs alone: the other lane pauses for it.
 - **Depends on:** P7-10
 - **Files:** `crates/core/src/game.rs` (or a new `crates/core/src/game/variant_spec.rs` if `game.rs` grows past 300 lines),
   `crates/core/src/lib.rs`, `crates/core/src/solver/mod.rs`, `src/dev_bridge/input_map.rs`,
-  `xtask/src/screenshots/stills.rs`, `docs/tech/architecture.md`, tests
+  `xtask/src/screenshots/stills.rs`, `docs/tech/architecture/**`, tests
 - **Problem:** adding a game variant touches about 15 files, because many places hold their own `match` on `Variant`, and
   some of them end in `_` or `FreeCell(_)`, so a new variant compiles with silently wrong behaviour. The TUI repeats the
   family of a game three times (`Family`, `GameGroup`, `Rules`) because core has none. `stills.rs` picks games by a count
@@ -273,7 +273,7 @@ runs alone: the other lane pauses for it.
   `crates/tui/src/screens/game_select/{catalog,hints}.rs`, `crates/tui/src/settings/modes.rs`,
   `crates/tui/src/screens/board/{marks,guidance,moves_panel,moves}.rs`, `crates/tui/src/widgets/guide/keys.rs`,
   `crates/tui/src/widgets/overlay/how_to_play/state.rs`, `crates/tui/src/layout/mod.rs`, `crates/tui/src/solver.rs`,
-  `docs/tech/architecture.md`, tests
+  `docs/tech/architecture/**`, tests
 - **Problem:** labels, difficulty, hints, goals, rules pages, completion marks, stock verbs and the layout kind are each
   chosen by their own `match` on `Variant` in a different file, several with `_` arms.
 - **Scope:**
@@ -324,7 +324,7 @@ runs alone: the other lane pauses for it.
 - **Files:** `crates/core/src/game.rs` (`GameOptions`), `crates/core/src/games/tripeaks/**`,
   `crates/tui/src/screens/settings/{options,game_option_rows,descriptions}.rs`,
   `crates/tui/src/screens/board/header.rs`, `crates/tui/src/widgets/overlay/how_to_play/**`,
-  `locales/*/{settings,board,rules}.toml`, `docs/wiki/rules/tripeaks.md`, `docs/tech/architecture.md`, tests
+  `locales/*/{settings,board,rules}.toml`, `docs/wiki/rules/tripeaks.md`, `docs/tech/architecture/**`, tests
 - **Scope:** an option of TriPeaks where a king and an ace are not adjacent, which is harder; the default stays as today
   (they are adjacent). It is a field of `GameOptions` (T-53) with its Settings row, the board header and the history
   column, like the Golf options of P6-06, and replaces the constant `KING_ACE_ADJACENT` of TriPeaks. The solver-based
@@ -402,7 +402,7 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
 - **Owner:** Small
 - **Priority:** P3.
 - **Depends on:** none
-- **Files:** `src/storage/mod.rs`, `src/storage/sqlite.rs`, `src/storage/settings_merge.rs`, `docs/tech/architecture.md`
+- **Files:** `src/storage/mod.rs`, `src/storage/sqlite.rs`, `src/storage/settings_merge.rs`, `docs/tech/architecture/**`
 - **Problem:** every change writes all settings, so a second window restores its old values over the first window's change, and an older version drops newer fields.
 - **Scope:** the storage keeps the settings JSON it last read or wrote. A save reads the stored JSON in the same transaction, replaces only the keys that differ from the kept JSON (nested objects key by key, lists as a whole) and writes the result. Stored JSON that cannot be read is replaced as today.
 - **Out of scope:** refreshing the other running window; the saved game.
@@ -432,7 +432,7 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
 - **Priority:** P2. Owner request 2026-12-04, decision T-67.
 - **Depends on:** none
 - **Files:** `crates/tui/src/app/event.rs`, `crates/tui/src/app/**` (tests), `crates/tui/src/widgets/overlay/**` (only if the dialog
-  must know the key), `locales/*/help.toml` (the text of the key), `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+  must know the key), `locales/*/help.toml` (the text of the key), `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** Ctrl+C ends the program at once, and the key lies beside those for undo (Ctrl+Z) and cut or paste.
 - **Scope:**
   - Ctrl+C opens the existing dialog that asks whether to quit, on every screen and above every window, also while a text is
@@ -448,7 +448,7 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
 - **Owner:** Small
 - **Priority:** P2. Owner report 2026-12-04.
 - **Depends on:** none
-- **Files:** `crates/tui/src/app/deals.rs`, `crates/tui/src/app/**` (tests), `docs/tech/architecture.md` (only if it describes the dialog)
+- **Files:** `crates/tui/src/app/deals.rs`, `crates/tui/src/app/**` (tests), `docs/tech/architecture/**` (only if it describes the dialog)
 - **Problem:** with "Winnable deals only" on, a new game opens the search dialog at once and closes it with the first proven
   deal. Mostly that takes a moment, so the dialog flashes and nobody can read it.
 - **Scope:**
@@ -464,7 +464,7 @@ text; a pair or a step of phase 8 named in them now means lane B of "The test re
 - **Owner:** Small
 - **Priority:** P2. Accessibility: the frame is nearly invisible for the players the modes are made for.
 - **Depends on:** none
-- **Files:** `crates/tui/src/theme/**`, `assets/themes/light.toml`, `docs/tech/ui-inventory.md`, snapshots
+- **Files:** `crates/tui/src/theme/**`, `assets/themes/light.toml`, `docs/tech/architecture/ui-inventory.md`, snapshots
 - **Scope:**
   - In the light theme the color vision modes set `BorderFocus` to a light yellow or pink (`theme/vision.rs`). On the white
     `Surface` this is about 1.2:1 to 1.7:1. It is the frame of every dialog, of the docked windows, of the language list
@@ -592,7 +592,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
 - **Priority:** P2. Owner request 2026-12-07 (decision T-73).
 - **Depends on:** —
-- **Files:** `crates/tui/src/action.rs`, `crates/tui/src/input/**`, `crates/tui/src/app/event.rs`, `crates/tui/src/widgets/overlay/help.rs`, `crates/tui/src/screens/{game_select,stats}.rs`, `crates/tui/src/screens/settings/controls.rs`, `crates/tui/src/screens/main_menu/{banner,mod}.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/help.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+- **Files:** `crates/tui/src/action.rs`, `crates/tui/src/input/**`, `crates/tui/src/app/event.rs`, `crates/tui/src/widgets/overlay/help.rs`, `crates/tui/src/screens/{game_select,stats}.rs`, `crates/tui/src/screens/settings/controls.rs`, `crates/tui/src/screens/main_menu/{banner,mod}.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/help.toml`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** One `Action` enum carries four vocabularies, and each screen reads it on its own with `_`. **Present bugs:**
   `q` is shown as Quit on every screen (`input/table.rs:160`, `help.rs:120-146`) but does nothing on Game select,
   Settings and Statistics (`game_select.rs:363,375`, `settings/controls.rs:125`, `stats.rs:305`): only the main menu, the
@@ -760,7 +760,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Owner:** Medium (implementer Hydrogen or DeepSeek Flash; reviewer Opus or Neon)
 - **Priority:** P2. Owner request 2026-12-07 (decision T-73).
 - **Depends on:** —
-- **Files:** `crates/tui/src/theme/{token_data,palette,low_vision,vision,table_feel}.rs`, `crates/tui/src/card_style.rs`, `crates/tui/src/theme/tests.rs`, `docs/tech/ui-inventory.md`, tests
+- **Files:** `crates/tui/src/theme/{token_data,palette,low_vision,vision,table_feel}.rs`, `crates/tui/src/card_style.rs`, `crates/tui/src/theme/tests.rs`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** A token that is in none of `TEXT_PAIRS`, `GRAPHIC_PAIRS` or `MARK_PAIRS` (`palette.rs:97-136`) gets no contrast check,
   no low vision adjustment and no colour vision change, and no test notices: the tests over `Token::ALL` check only named
   colours (`theme/tests.rs:129-137,149-153`). `low_vision::remap` names about twenty fields by hand (`low_vision.rs:127-156`)
@@ -1003,7 +1003,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 - **Depends on:** O-116, O-150
 - **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**` (the aids), `crates/tui/src/screens/settings/**`
   (Gameplay tab), `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/screens/board/{moves,commands,choices}.rs`
-  and the guidance/moves panel files touched by O-116, `locales/*/{settings,board}.toml`, `docs/tech/architecture.md`,
+  and the guidance/moves panel files touched by O-116, `locales/*/{settings,board}.toml`, `docs/tech/architecture/**`,
   tests
 - **Problem:** `e` always sends the waste card to the best target, like `a`. The owner also wants a way to take the waste
   card and play it exactly where the player is pointing.
@@ -1053,7 +1053,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 - **Decision:** T-71 (replaces the design part of T-50)
 - **Files:** `crates/core/src/achievements/**` (new), `crates/core/src/lib.rs`, `src/storage/{mod,schema,sqlite}.rs`,
   `src/storage/counters.rs` (new), `crates/tui/src/storage.rs` and `crates/tui/src/storage/**` (the trait),
-  `docs/tech/architecture.md`, `docs/tech/decisions.md` (T-71), tests
+  `docs/tech/architecture/**`, `docs/tech/decisions.md` (T-71), tests
 - **Problem:** the game has no achievements, and nothing counts what a player did over all games.
 - **Scope:**
   - **Counters.** A table `counters (key TEXT PRIMARY KEY, value INTEGER NOT NULL)`. A key is a stable name that never
@@ -1101,7 +1101,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 - **Depends on:** none (runs beside O-121)
 - **Files:** `crates/tui/src/events/**` (new), `crates/tui/src/app/{event,effects}.rs`, `crates/tui/src/app/**` (tests),
   `crates/tui/src/screens/board/status.rs`, `crates/tui/src/screens/main_menu.rs`, `crates/tui/src/lib.rs`,
-  `docs/tech/architecture.md`, tests
+  `docs/tech/architecture/**`, tests
 - **Problem:** every feature that reacts to what the player does would hook into the screens on its own.
 - **Scope:**
   - **One event type.** `AppEvent` in the TUI with the game events: game started, won, restarted, abandoned, each with
@@ -1135,7 +1135,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 - **Files:** `crates/tui/src/screens/achievements.rs` (new), `crates/tui/src/screens/{mod,main_menu}.rs`,
   `crates/tui/src/events/**` (the counter and achievement observers), `crates/tui/src/glyphs.rs` (the icons),
   `locales/*/achievements.toml` (new), `locales/*/menu.toml`, `tests/integration/{audio,dev_bridge}.rs` (they count the
-  menu entries), `dev/scenarios/**` (a scenario for the screen), `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`,
+  menu entries), `dev/scenarios/**` (a scenario for the screen), `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`,
   `docs/tech/decisions.md` (T-71), tests
 - **Scope:**
   - **Observers.** A counter observer maps each game event to its counter changes (a game started: `games_started` and
@@ -1183,7 +1183,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 - **Priority:** P2. Owner request 2026-12-03, decisions T-59 and T-60 (moved from phase 8, the ID stays).
 - **Depends on:** P6-14
 - **Files:** `docs/tech/solver-review.md` (new), `crates/core/src/solver/**`, `crates/core/tests/**`,
-  `docs/tech/architecture.md`, `docs/tech/decisions.md`
+  `docs/tech/architecture/**`, `docs/tech/decisions.md`
 - **Scope:** the analysis of stored positions, memory and processor load of every solver. The changes it proposes belong
   to the cards P7-55, P6-16, P7-56, P6-15, P6-17, P7-13 and O-137.
 - **Acceptance:** `docs/tech/solver-review.md` says for every game what is calculated and what is measured.
@@ -1232,7 +1232,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
 - **Depends on:** P6-14
 - **Files:** `crates/core/src/solver/packed.rs`, `crates/core/src/solver/klondike/**`,
   `crates/core/src/solver/freecell/**` (new `layout.rs`), `crates/core/src/solver/search/**`,
-  `docs/tech/architecture.md`, `docs/tech/decisions.md` (T-29), tests
+  `docs/tech/architecture/**`, `docs/tech/decisions.md` (T-29), tests
 - **Scope:**
   - The trait `Word` (`BITS`, `ZERO`, `get`, `set`) from `docs/tech/solver-review.md` with one implementation each for
     `u64`, `[u64; 2]` and `[u64; 3]`; `Packed`, `Writer` and `Reader` are generic over it. There is no 256-bit word:
@@ -1277,7 +1277,7 @@ the solver cards after P7-56, the hint cards P6-11 and P6-10, and O-119 moved on
   point that solves the current position), `crates/tui/src/solver.rs`, `crates/tui/src/app/deals.rs` or a new
   `crates/tui/src/app/winnable.rs`, `crates/tui/src/input/table.rs`, `crates/tui/src/widgets/guide/**`,
   `crates/tui/src/screens/board/{guide_view,moves_panel}.rs`, `crates/tui/src/widgets/overlay/{guide_window,moves_window}.rs`,
-  `src/` (the worker that answers the new query), `docs/tech/architecture.md` (solver contract),
+  `src/` (the worker that answers the new query), `docs/tech/architecture/**` (solver contract),
   `docs/tech/decisions.md` (T-47), `locales/*/{board,help}.toml`, tests
 - **Shared files:** `crates/tui/src/input.rs` if the key table needs it, `locales/en-US/*.toml`, `docs/tech/decisions.md`
 - **Problem:** the player cannot ask whether the deal is winnable, nor whether the game can still be won from where they
@@ -1340,7 +1340,7 @@ the renderer into the dev feature and make `xtask` use it and `Headless`. Nothin
   - `xtask/Cargo.toml` (feature `art` enables `oxysol-tui/dev`)
   - `xtask/src/screenshots/**` (uses the moved renderer, and `Headless` instead of `driver.rs`)
   - `docs/site/src/img/**` (only if the regenerated images change)
-  - `docs/tech/architecture.md`
+  - `docs/tech/architecture/**`
   - tests
 - **Scope:**
   - `svg::render(buffer, options) -> String` is a pure function, with no files and no clock:
@@ -1371,7 +1371,7 @@ the renderer into the dev feature and make `xtask` use it and `Headless`. Nothin
   - `Cargo.toml` (feature `dev-bridge` adds `resvg`, which is already a workspace dependency, with its `text` feature)
   - `src/dev_bridge/**`
   - `deny.toml` (only if a new transitive licence must be allowed; say which)
-  - `docs/tech/architecture.md`
+  - `docs/tech/architecture/**`
   - `tests/integration/dev_bridge.rs`
   - tests
 - **Scope:**
@@ -1399,7 +1399,7 @@ the renderer into the dev feature and make `xtask` use it and `Headless`. Nothin
 
 - **Owner:** Medium
 - **Depends on:** P7-07, P6-09
-- **Files:** `src/cli.rs`, `src/dev_bridge/**`, `docs/tech/architecture.md`, `tests/integration/dev_bridge.rs`, tests
+- **Files:** `src/cli.rs`, `src/dev_bridge/**`, `docs/tech/architecture/**`, `tests/integration/dev_bridge.rs`, tests
 - **Scope:**
   - `oxysol --dev-script <scenario.jsonl> --dev-out <dir>` (dev builds only) runs the file through the same bridge
     engine as `--dev-bridge`, with no `stdin` and no terminal.
@@ -1464,7 +1464,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-02 (screenshot of the Sound tab).
 - **Depends on:** none
-- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/snapshot.rs`, `crates/tui/src/app/path_tests.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, `docs/site/src/features.md`, `docs/site/src/*/features.md`, `docs/wiki/accessibility.md`
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/snapshot.rs`, `crates/tui/src/app/path_tests.rs`, `locales/*/settings.toml`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, `docs/site/src/features.md`, `docs/site/src/*/features.md`, `docs/wiki/accessibility.md`
 - **Why:** the first tab is still called "Audio & Visual" although sound has its own tab, it has 23 rows and scrolls, and the card preview means nothing beside sound settings.
 - **Scope, tabs:** `Popular` (default), `Cards`, `Screen`, `Sound`, `Gameplay`, in this order. Polish: Popularne, Karty, Ekran, Dźwięk, Rozgrywka.
 - **Scope, rows in order** (names change in O-149, not here):
@@ -1484,7 +1484,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Small
 - **Priority:** P2. Follow-up of O-142.
 - **Depends on:** O-142
-- **Files:** `crates/tui/src/audio/options.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/app.rs`, `crates/tui/src/app/effects.rs`, `crates/tui/src/app/quick.rs`, `crates/tui/src/app/quick_sound_tests.rs`, `crates/tui/src/screens/settings/sound_rows.rs`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/audio/options.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/app.rs`, `crates/tui/src/app/effects.rs`, `crates/tui/src/app/quick.rs`, `crates/tui/src/app/quick_sound_tests.rs`, `crates/tui/src/screens/settings/sound_rows.rs`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `docs/tech/architecture/**`
 - **Problem:** quick options switch sound off by setting the master volume to 0 and remember the level only in memory. After a restart the player's level is gone.
 - **Scope:** new saved field `AudioOptions::enabled`. `Settings::audio()` hands over master 0 while it is off, so `src/audio` does not change. The quick options switch uses it; `sound_restore`, `restore`, `prepare_quick` and `reset_sound_restore` go. Setting a level above 0 switches the sound on. Until O-146 the Master volume row in Settings shows 0% while the sound is off, as it does with O-142.
 - **Scope, old saves:** without the field, a master level above 0 loads as on. A master level of 0 loads as off with the default level.
@@ -1495,7 +1495,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-02: an effect that is off must not show an active volume.
 - **Depends on:** O-143, O-145
-- **Files:** `crates/tui/src/widgets/slider.rs`, `crates/tui/src/widgets/sound_row.rs`, `crates/tui/src/widgets/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `crates/tui/src/app/quick.rs`, `crates/tui/src/app/quick_sound_tests.rs`, `locales/*/settings.toml`, `locales/*/board.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`
+- **Files:** `crates/tui/src/widgets/slider.rs`, `crates/tui/src/widgets/sound_row.rs`, `crates/tui/src/widgets/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `crates/tui/src/app/quick.rs`, `crates/tui/src/app/quick_sound_tests.rs`, `locales/*/settings.toml`, `locales/*/board.toml`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`
 - **Scope:** sound, music, game effects, win effects and menu effects are one row each: the word On or Off, the track and the percentage. The same widget draws them on Sound, on Popular and in quick options, where one Sound row and one Music row replace O-142's two.
 - **Scope, input:** Enter, Space or a click on the label or word switches. Left and Right change the level by 5%; on a row that is off they switch it on at its remembered level. Home and End set 0 and 100. A digit or a click on the percentage opens the typed field in place of the percentage (Settings only). A click or drag on the track sets the level. Setting a level switches the row on.
 - **Scope, look:** off shows the word and a light track (`░`, in ASCII `:`). The second number `[50]` goes.
@@ -1508,7 +1508,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-02.
 - **Depends on:** O-146
-- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/widgets/overlay/quick_sound.rs`, `locales/*/settings.toml`, `docs/tech/architecture/**`
 - **Scope, dependencies** (one function names the switch that blocks a row): Sound off blocks every other row of the tab except the celebrations. Music off blocks "Music plays" and the genres. Aura style "Marks only" blocks Aura color, Aura size and Aura.
 - **Scope, look:** a blocked row is dimmed and its value is in parentheses, in the two columns the arrows use on a focused row. Values stay aligned.
 - **Scope, input:** Up, Down and the wheel skip blocked rows and wrap between the first and last reachable rows. A click on a blocked row moves the focus to the switch that blocks it and changes nothing.
@@ -1533,7 +1533,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Medium
 - **Priority:** P1. Owner decision 2026-12-02 (T-56): it replaces "this game only" of P3-27.
 - **Depends on:** O-146
-- **Files:** `crates/tui/src/app.rs`, `crates/tui/src/app/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/board/**`, `crates/tui/src/widgets/overlay/**`, `locales/*/board.toml`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/app.rs`, `crates/tui/src/app/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/board/**`, `crates/tui/src/widgets/overlay/**`, `locales/*/board.toml`, `docs/tech/architecture/**`
 - **Problem:** aids changed in Settings do not reach a resumed game, and the quick options window mixes choices for this game with choices for all games.
 - **Scope:** every row of quick options, and `g` and `v` on the board, change the settings at once and save them. `App::quick`, `App::running`, `Effect::Quick`, `Effect::SaveAids`, `reset_quick`, "Save as default" and its status text go. The board draws with the settings.
 - **Scope, window:** the order is Sound, Music, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish, Quick move; the focus starts on Sound. The note says that changes work at once and are saved for all games. Close is the only button until O-119. Without a sound device the sound rows are dimmed and the description gives the reason.
@@ -1544,7 +1544,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Small
 - **Priority:** P3. "Menu effects" does nothing today.
 - **Depends on:** none
-- **Files:** `crates/tui/src/app/**`, `crates/tui/src/screens/**`, `crates/tui/src/widgets/overlay/**`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/app/**`, `crates/tui/src/screens/**`, `crates/tui/src/widgets/overlay/**`, `docs/tech/architecture/**`
 - **Scope:** `MenuMove` when the focus moves in a menu, in Settings or in a dialog; `MenuSelect` when a row or button is activated. At most one cue per input. The board keeps its own cues. Both cues already exist in both sound styles.
 - **Acceptance:** a test per screen that each input emits one cue on the menu channel; no cue when the focus does not move; "Menu effects" off silences both.
 
@@ -1553,7 +1553,7 @@ Sound and the general settings are in this phase; O-148 (layout faults) and O-15
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** O-147, P7-44
-- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/test_doubles.rs`, `crates/audio/**`, `src/audio/**`, `locales/*/settings.toml`, `locales/*/help.toml`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`, `crates/tui/src/screens/settings.rs`, `crates/tui/src/screens/settings/**`, `crates/tui/src/test_doubles.rs`, `crates/audio/**`, `src/audio/**`, `locales/*/settings.toml`, `locales/*/help.toml`, `docs/tech/architecture/**`
 - **Why:** music does not play on the Settings screen by default, so a change of timbre, genre or level cannot be heard there.
 - **Scope:** the key of `Action::Pause` (`p`) and a footer button "p Listen" play a sample for the focused row, with the levels and the timbre on the screen. No new action and no right pane.
   - Sound and Timbre: a card placed, then a short win phrase.
@@ -1584,7 +1584,7 @@ Terms used by every card:
 
 **Revised 2026-12-02 (owner, decision T-55).** Scores become `.mst` text with a manifest, instruments become roles that
 every sound style defines, and the sound code moves to three crates. The design, the findings behind it and the role table
-are in `docs/tech/sound.md`; read it with every card from P7-35 on. Dropped: P7-22, P7-26, P7-28, P7-30, P7-32, P7-33 and
+are in `docs/tech/architecture/audio.md`; read it with every card from P7-35 on. Dropped: P7-22, P7-26, P7-28, P7-30, P7-32, P7-33 and
 P7-34.
 
 Order of work, at most three cards at once:
@@ -1600,7 +1600,7 @@ Order of work, at most three cards at once:
 - **Depends on:** —
 - **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/settings.rs`, `crates/tui/src/app/**` (where audio settings are
   applied), `crates/tui/src/screens/settings/**` (the existing four rows only), `src/audio/{mod,mixer}.rs`,
-  `src/audio/mixer/tests.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md` (`AudioSettings`, `SoundCue`),
+  `src/audio/mixer/tests.rs`, `locales/*/settings.toml`, `docs/tech/architecture/**` (`AudioSettings`, `SoundCue`),
   `docs/tech/decisions.md` (T-54), tests
 - **Scope:**
   - `AudioSettings` and the persisted `Settings` get one nested audio part: `master: u8` and `music`, `game`, `win`,
@@ -1626,7 +1626,7 @@ Order of work, at most three cards at once:
 - **Depends on:** —
 - **Files:** `src/audio/synth.rs`, `src/audio/synth/voice.rs`, `src/audio/synth/tests.rs`, `src/audio/style.rs`
   (the `waveform` values of `[programs.<n>]`), `src/audio/style/tests.rs`, `assets/audio/README.md`,
-  `docs/tech/architecture.md`
+  `docs/tech/architecture/**`
 - **Scope:** a `noise` waveform (deterministic pseudo-random generator, seeded per voice, no allocation) and an optional
   one-pole low-pass `cutoff` per program in `style.toml`, so a program can sound like a snare, a hi-hat or a crackle.
   Existing programs sound exactly as before (no `cutoff` = no filter).
@@ -1661,7 +1661,7 @@ Order of work, at most three cards at once:
   `assets/audio/{default,retro}/{style.toml,music.mid,scores/music.txt}` (the `[music]` table and the loops leave),
   `build.rs`, `src/audio/{bank,style,mixer,mod}.rs` and their tests, `crates/tui/src/audio.rs`,
   `crates/tui/src/settings.rs`, `crates/tui/src/app/deps.rs`, `src/main.rs` (the seed), `locales/*/audio.toml` (the
-  genre names), `docs/tech/architecture.md`
+  genre names), `docs/tech/architecture/**`
 - **Scope:**
   - `assets/audio/music.toml` lists every piece: `id`, `file`, exactly one `genre` from a fixed list (`jazz`, `pop`,
     `electro`, `calm`, `retro`) with locale keys for the names. A piece plays with the timbres of the selected sound
@@ -1721,7 +1721,7 @@ Order of work, at most three cards at once:
 - **Depends on:** P7-14
 - **Files:** `crates/tui/src/celebration/**` (new), `crates/tui/src/app/**`, `crates/tui/src/app/modal.rs`,
   `crates/tui/src/widgets/overlay/win.rs`, `crates/tui/src/audio.rs`, `src/audio/{bank,style}.rs`,
-  `assets/audio/win/` (new, shared by both styles), `build.rs`, `docs/tech/architecture.md`, tests
+  `assets/audio/win/` (new, shared by both styles), `build.rs`, `docs/tech/architecture/**`, tests
 - **Scope:**
   - `CelebrationId`: `Fireworks1..3`, `DrumRoll1..2`, `Trumpets1..2`. A registry maps each id to its frames, its
     caption key and its win sound. The seven win sounds are **shared** by both sound styles (`assets/audio/win/*.mid`)
@@ -1779,7 +1779,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** —
-- **Files:** `src/audio/output.rs`, `src/audio/mod.rs`, `crates/tui/src/audio.rs`, `crates/tui/src/app/event.rs`, `tests/integration/audio.rs`, `docs/tech/architecture.md`
+- **Files:** `src/audio/output.rs`, `src/audio/mod.rs`, `crates/tui/src/audio.rs`, `crates/tui/src/app/event.rs`, `tests/integration/audio.rs`, `docs/tech/architecture/**`
 - **Scope:** `DeviceChanged`, `Xrun` and `RealtimeDenied` do not end the output. Any other error drops the stream. A new `Audio::tick` (default empty), called on `Input::Tick`, reopens the device at most every 2 s with the last settings.
 - **Acceptance:** tests of the error classification, and of reopening and throttling with a fake opener. A manual device switch on Windows is described in the PR.
 
@@ -1788,7 +1788,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** —
-- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/music/**`, `src/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/music/**`, `src/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture/**`, `docs/tech/workflow.md`
 - **Scope:** a pure move, plus the `Role` and `Hit` enums with names and GM numbers. Also the dev `opt-level`, and narrower `assets/audio/` selection.
 - **Acceptance:** the moved tests pass unchanged; architecture tests pin the dependencies.
 
@@ -1797,7 +1797,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-36
-- **Files:** `crates/music/src/**`, `src/audio/mixer.rs`, `src/audio/style.rs`, `assets/audio/README.md`, `docs/tech/architecture.md`
+- **Files:** `crates/music/src/**`, `src/audio/mixer.rs`, `src/audio/style.rs`, `assets/audio/README.md`, `docs/tech/architecture/**`
 - **Scope:** 32 voices; steal the quietest released voice, then the oldest; a 2 ms fade on every cut; band-limited saw; `sweep` and `sweep_time`; remove looping.
 - **Acceptance:** every shipped cue renders bit-identically from an idle synth. The sample step of finding 6 is at most 0.03. Saw C6 has at most −28 dB of non-harmonic energy. `fill` does not allocate.
 
@@ -1806,8 +1806,8 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-36
-- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/mst/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/mst.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
-- **Scope:** the format of `docs/tech/sound.md` without formatter and rules; the specification moves to `docs/tech/mst.md`.
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/mst/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture/mst.md`, `docs/tech/architecture/**`, `docs/tech/workflow.md`
+- **Scope:** the format of `docs/tech/architecture/audio.md` without formatter and rules; the specification moves to `docs/tech/architecture/mst.md`.
 - **Acceptance:** the example compiles to the expected events. One run reports every problem with line and column. Random input never panics. Tempo limits are tested.
 
 ### P7-39 — `.mst` formatter and checker rules
@@ -1815,7 +1815,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-38
-- **Files:** `crates/mst/src/**`, `docs/tech/mst.md`
+- **Files:** `crates/mst/src/**`, `docs/tech/architecture/mst.md`
 - **Acceptance:** formatting is idempotent, keeps comments and never changes compiled bytes. Each rule has a passing and a failing sheet.
 
 ### P7-40 — `cargo xtask mst`: fmt, build, check and the SHA-512 manifest
@@ -1823,7 +1823,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-39
-- **Files:** `Cargo.toml`, `Cargo.lock`, `xtask/Cargo.toml`, `xtask/src/main.rs`, `xtask/src/error.rs`, `xtask/src/check.rs`, `xtask/src/mst/**`, `.gitattributes`, `assets/audio/manifest.toml`, `docs/tech/workflow.md`, `docs/tech/architecture.md`
+- **Files:** `Cargo.toml`, `Cargo.lock`, `xtask/Cargo.toml`, `xtask/src/main.rs`, `xtask/src/error.rs`, `xtask/src/check.rs`, `xtask/src/mst/**`, `.gitattributes`, `assets/audio/manifest.toml`, `docs/tech/workflow.md`, `docs/tech/architecture/**`
 - **Scope:** `mst fmt [--check]`, `mst build`, `mst check`. `mst check` joins the static gates of every `cargo xtask check` mode. The new dependency is `sha2`, already in `Cargo.lock` at 0.10.9.
 - **Acceptance:** fixtures prove that a changed sheet, `.mid`, hash or title, and an orphan, each fail with the file named.
 
@@ -1832,7 +1832,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-37, P7-40
-- **Files:** `assets/audio/**`, `crates/music/src/**`, `crates/mst/src/rules.rs`, `src/audio/**`, `crates/tui/src/audio.rs`, `xtask/src/midi/**`, `xtask/src/main.rs`, `xtask/src/error.rs`, `.codacy.yml`, `docs/tech/architecture.md`
+- **Files:** `assets/audio/**`, `crates/music/src/**`, `crates/mst/src/rules.rs`, `src/audio/**`, `crates/tui/src/audio.rs`, `xtask/src/midi/**`, `xtask/src/main.rs`, `xtask/src/error.rs`, `.codacy.yml`, `docs/tech/architecture/**`
 - **Scope:** `Kit` replaces `Programs`. The 18 cues, two loops and placeholder become `.mst` next to their `.mid`. `scores/`, `xtask midi`, `SoundCue::Win` and both per-style `win` cues go, since no screen emits `Win`.
 - **Acceptance:** the PR quotes a one-off sample-by-sample comparison of all 18 cues. A permanent test pins each cue's notes and timbre. A style missing a role fails.
 
@@ -1841,8 +1841,8 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-41
-- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
-- **Scope:** the `oxysol-audio` part of "Architecture" in `docs/tech/sound.md`, except the device. The game does not use it yet.
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `xtask/src/affected.rs`, `tests/architecture/main.rs`, `AGENTS.md`, `docs/tech/architecture/**`, `docs/tech/workflow.md`
+- **Scope:** the `oxysol-audio` part of "Architecture" in `docs/tech/architecture/audio.md`, except the device. The game does not use it yet.
 - **Acceptance:** tests for tag rules and levels, playlist order by seed, and scenes. Also: a style change keeps piece and position, a win fades the music out and resumes it, or leaves it playing when that setting is off, 20 cues never cut a win, and `fill` does not allocate.
 
 ### P7-43 — Crate `oxysol-audio`, part 2: device and switch-over
@@ -1850,7 +1850,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-35, P7-42
-- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `build.rs`, `src/audio/**`, `src/main.rs`, `tests/integration/audio.rs`, `tests/architecture/main.rs`, `assets/audio/music.toml`, `assets/audio/default/style.toml`, `assets/audio/retro/style.toml`, `assets/audio/README.md`, `xtask/src/affected.rs`, `xtask/src/check.rs`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/workflow.md`
+- **Files:** `Cargo.toml`, `Cargo.lock`, `crates/audio/**`, `build.rs`, `src/audio/**`, `src/main.rs`, `tests/integration/audio.rs`, `tests/architecture/main.rs`, `assets/audio/music.toml`, `assets/audio/default/style.toml`, `assets/audio/retro/style.toml`, `assets/audio/README.md`, `xtask/src/affected.rs`, `xtask/src/check.rs`, `AGENTS.md`, `docs/tech/architecture/**`, `docs/tech/workflow.md`
 - **Scope:** `Player` with the command queue, reopening from P7-35, and `build.rs` embedding what the manifest lists. The old mixer, bank, catalog and `[cues]` go. Check the sleep suspicion; if confirmed, pause the stream after 60 idle seconds (5 in the first version of this card; a Bluetooth or HDMI output may wake slowly and cut the start of a cue). Reopening the device must not block the interface thread; check repeated reopening without a device on Linux.
 - **Acceptance:** every `SoundCue` resolves in every style; builds without `audio` still say `NotBuilt`; no mutex in the callback.
 
@@ -1859,7 +1859,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-43, O-147
-- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/celebration_tests.rs`, `src/audio/**`, `locales/*/audio.toml`, `locales/*/common.toml`, `locales/*/settings.toml`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, `crates/tui/src/app/celebration_tests.rs`, `src/audio/**`, `locales/*/audio.toml`, `locales/*/common.toml`, `locales/*/settings.toml`, `docs/tech/architecture/**`
 - **Scope:** remove the retro genre and the fireworks family; `CelebrationId` has 4 values. At least one genre stays on: the last one refuses and the reason line says so. The two celebration switches become one row "Win celebration" with Random, Drum roll and Trumpets; the saved fields stay, and both families on means Random. `music_place` keeps its saved values but now means "game only" or "game and main menu". Menu music covers every screen outside the board. The saved field of "Win animation" goes; its row left the screen in O-143. New switch "Fades on a win" (Polish "Cichnie po wygranej") under Music, on by default: the music fades out for the win piece and returns after it.
 - **Acceptance:** old saves load, with "Fades on a win" on. A save without any genre loads as all. The new switch works by keyboard and by mouse. A save that allowed only retro or only fireworks gets everything allowed. Every locale fits 100 × 30.
 
@@ -1868,7 +1868,7 @@ Order of work, at most three cards at once:
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-42
-- **Files:** `xtask/Cargo.toml`, `Cargo.lock`, `xtask/src/main.rs`, `xtask/src/affected.rs`, `xtask/src/mst/**`, `assets/audio/README.md`, `AGENTS.md`, `docs/tech/architecture.md`, `docs/tech/mst.md`, `docs/tech/workflow.md`
+- **Files:** `xtask/Cargo.toml`, `Cargo.lock`, `xtask/src/main.rs`, `xtask/src/affected.rs`, `xtask/src/mst/**`, `assets/audio/README.md`, `AGENTS.md`, `docs/tech/architecture/**`, `docs/tech/architecture/mst.md`, `docs/tech/workflow.md`
 - **Scope:** `mst render <file> [--style <id>]` writes a WAV under `target/audio/` and prints length, voices, peak and loudness per section. Tests render every piece in every style. The guide covers write, fmt, check, build, render.
 - **Acceptance:** tests require at most 32 voices, peak before the limiter at most 1.0, at most 4 dB between styles, and silence at the end.
 
@@ -1877,7 +1877,7 @@ Order of work, at most three cards at once:
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P7-41
-- **Files:** `crates/mst/src/**`, `xtask/src/mst/**`, `assets/audio/music/**`, `assets/audio/win/**`, `assets/audio/manifest.toml`, `docs/tech/mst.md`
+- **Files:** `crates/mst/src/**`, `xtask/src/mst/**`, `assets/audio/music/**`, `assets/audio/win/**`, `assets/audio/manifest.toml`, `docs/tech/architecture/mst.md`
 - **Scope:** a header `description "<text>"` after `title`: one sentence about what the piece conveys. It is required for `music` and `win` and not allowed for `effect`, 20 to 160 characters. It changes no sound, so the version stays 1 and the `.mid` files do not change. `mst check` and `mst build` report two sheets with the same description. The two loops and the placeholder get one each.
 - **Acceptance:** tests for a missing, doubled, too short, too long and not allowed description and for two equal ones; `fmt` puts it after `title`; the compiled bytes of a sheet are the same with any description.
 
@@ -1997,7 +1997,7 @@ other seven start.
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** all nine pieces
-- **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `assets/audio/README.md`, `build.rs`, `src/audio/**`, `crates/audio/src/library.rs` (the doc example), `xtask/src/mst/**`, `xtask/src/affected.rs`, `docs/tech/architecture.md`, `docs/tech/mst.md`, `docs/tech/sound.md`, `docs/tech/workflow.md`
+- **Files:** `assets/audio/music/default.mst`, `assets/audio/music/default.mid`, `assets/audio/music/retro.mst`, `assets/audio/music/retro.mid`, `assets/audio/win/fireworks_1.mst`, `assets/audio/win/fireworks_1.mid`, `assets/audio/manifest.toml`, `assets/audio/README.md`, `build.rs`, `src/audio/**`, `crates/audio/src/library.rs` (the doc example), `xtask/src/mst/**`, `xtask/src/affected.rs`, `docs/tech/architecture/**`, `docs/tech/architecture/mst.md`, `docs/tech/architecture/audio.md`, `docs/tech/workflow.md`
 - **Scope:** the old loops and the placeholder go, and the build fails when a music genre has no in-game piece.
 - **Acceptance:** the `LEGACY` list and the placeholder fallback no longer exist; all checks pass.
 
@@ -2006,7 +2006,7 @@ other seven start.
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** none
-- **Files:** `crates/tui/src/**`, `locales/**`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, `docs/task_list/phase-7.md`
+- **Files:** `crates/tui/src/**`, `locales/**`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, `docs/task_list/phase-7.md`
 - **Scope:** two rows in the quick options window: Sound (on or off) and Master volume (slider). Off sets the master volume to 0 and on restores the last level. Both work at once and are saved at once for every game; the aids stay choices of the running game.
 - **Acceptance:** both rows work by keyboard and by mouse, including a drag; the level returns after off and on, also when the window was closed in between; the aids of the running game are not saved by a sound change; the window fits 100 x 30 at every interface size.
 
@@ -2360,8 +2360,8 @@ O-153, O-154 and O-155 moved to phase 8 on 2026-12-04 and keep their IDs.
 - **Depends on:** none
 - **Files:** `crates/tui/src/input.rs`, `crates/tui/src/input/**`, `crates/tui/src/app.rs`,
   `crates/tui/src/app/{event,menu_cues,caps_lock_tests}.rs`, `crates/tui/src/screens/game_select.rs`,
-  `crates/tui/src/test_support/**`, `src/dev_bridge/input_map.rs`, `tests/integration/**`, `docs/tech/architecture.md`,
-  `docs/tech/dev-bridge.md`, `docs/task_list/{phase-7,README}.md`
+  `crates/tui/src/test_support/**`, `src/dev_bridge/input_map.rs`, `tests/integration/**`, `docs/tech/architecture/**`,
+  `docs/tech/architecture/dev-bridge.md`, `docs/task_list/{phase-7,README}.md`
 - **Problem:** a key is compared with its case. With Caps Lock on, `h` arrives as `H` and does nothing, and `r` arrives as
   `R` and means Restart instead of Redo.
 - **Scope:**

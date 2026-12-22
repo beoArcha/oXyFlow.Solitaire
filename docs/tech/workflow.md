@@ -1,7 +1,7 @@
 # Workflow
 
 Contract for branches, checks, workflows and releases. Decisions: `decisions.md` (R-07, R-16,
-R-17, T-19, T-21, T-22, T-23). Gates: [architecture.md](architecture.md), section "Quality gates".
+R-17, T-19, T-21, T-22, T-23). Gates: [the quality gates](architecture/tooling.md#quality-gates).
 
 ## Contents
 
@@ -309,7 +309,7 @@ target viewports (`80x24`, `100x30`, `120x40`, `160x50`), run `cargo xtask-art s
 To look at the real screens of a changed build from an agent, drive the standalone MCP server, which the repository
 registers in `.mcp.json` ([`dev/mcp-server/README.md`](../../dev/mcp-server/README.md): `new_game`, `step`, a
 screenshot, the state with its layout warnings); it builds the game and drives it over `--dev-bridge`, and an
-agent without MCP drives the same session with `--dev-bridge` ([dev-bridge.md](dev-bridge.md)). After a change to the game, the
+agent without MCP drives the same session with `--dev-bridge` ([dev-bridge.md](architecture/dev-bridge.md)). After a change to the game, the
 MCP server builds and starts the new code at the next `new_game`; a `--dev-bridge` process keeps running the build it was started
 from, so restart it.
 
@@ -387,7 +387,7 @@ resolved in the branch and checked with `cargo xtask check --quick` before it is
 ## Translations
 
 A locale is offered to players only when `locales/<lang>/meta.toml` says `complete = true`
-([architecture.md](architecture.md), "Adding or translating a locale" under TUI). Translation tasks are text-only and run one
+([tui.md](architecture/tui.md), "Adding or translating a locale"). Translation tasks are text-only and run one
 language at a time: the translator replaces the area files of a locale, keeps keys, order and
 `{placeholders}`, sets `complete = true` and writes `docs/tech/glossaries/<lang>.md`. The
 orchestrator then merges `main`, compares the keys with `en-US` (`cargo xtask-art locale-diff <lang>`
