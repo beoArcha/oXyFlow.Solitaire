@@ -266,7 +266,7 @@ playing = "Reproduciendo: {title} ({genre}, {index} de {count})"
 
 [footer]
 change = "Cambiar"
-arrows = "{arrows}"
+arrows = "{arrows} Cambiar"
 tabs = "{prev} / {next}: pestaña"
 
 toggle = "Sí/No"

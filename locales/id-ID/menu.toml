@@ -109,7 +109,7 @@ clear = "Esc menghapus"
 [winnable]
 on_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan; seed yang diketik dibagikan apa adanya"
 off_hint = "Tidak aktif: permainan baru memakai pembagian apa pun, bisa dimenangkan atau tidak"
-options_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan dengan setiap opsi aturan (Pengaturan)"
+options_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan, juga dengan aturan berubah (Pengaturan)"
 no_search_hint = "Aktif, tetapi permainan ini tidak ada pencarian: pembagian apa pun bisa muncul"
 
 [low_vision]

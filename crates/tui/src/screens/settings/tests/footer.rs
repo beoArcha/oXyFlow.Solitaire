@@ -24,15 +24,14 @@ fn the_footer_names_the_arrows_and_tab_keys_in_every_locale() {
         set_locale(locale);
         let mut h = open_settings();
         h.resize(100, 30);
-        let arrows = tf("settings.footer.arrows", &[("arrows", "◄ ►")]);
+        let change = t("settings.footer.change");
+        let arrows = format!("◄ ► / Enter {change}");
         let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
         let next = primary_key(Nav::FocusNext).unwrap_or_default();
         let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
         let footer = footer_line(&h.lines());
         assert!(footer.contains(&arrows), "{locale:?}: {footer:?}");
         assert!(footer.contains(&tabs), "{locale:?}: {footer:?}");
-        let change = t("settings.footer.change");
-        assert!(footer.contains(change.as_ref()), "{locale:?}: {footer:?}");
         assert_eq!(
             footer.matches(change.as_ref()).count(),
             1,

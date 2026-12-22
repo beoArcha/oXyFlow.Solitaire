@@ -266,7 +266,7 @@ playing = "Speelt: {title} ({genre}, {index} van {count})"
 
 [footer]
 change = "Wijzigen"
-arrows = "{arrows}"
+arrows = "{arrows} Wijzigen"
 tabs = "{prev} / {next}: tab"
 
 toggle = "Aan/Uit"

@@ -266,7 +266,7 @@ playing = "Se redă: {title} ({genre}, {index} din {count})"
 
 [footer]
 change = "Schimbă"
-arrows = "{arrows}"
+arrows = "{arrows} Schimbă"
 tabs = "{prev} / {next}: filă"
 
 toggle = "Pornit/Oprit"

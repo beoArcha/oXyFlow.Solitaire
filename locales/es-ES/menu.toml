@@ -108,7 +108,7 @@ clear = "Esc borra"
 [winnable]
 on_hint = "Activado: se busca una partida ganable demostrada; una semilla escrita se reparte tal cual"
 off_hint = "Desactivado: se reparte cualquier partida, ganable o no"
-options_hint = "Activado: se busca una partida ganable con cada opción de reglas (Ajustes)"
+options_hint = "Activado: se busca una partida ganable, también con reglas cambiadas (Ajustes)"
 no_search_hint = "Activado, pero este juego no tiene búsqueda: puede salir cualquier partida"
 
 [low_vision]

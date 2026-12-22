@@ -109,7 +109,7 @@ clear = "Esc vymaže"
 [winnable]
 on_hint = "Zapnuto: nová hra hledá vyhratelné rozdání; zadaný seed se rozdá tak, jak je"
 off_hint = "Vypnuto: nová hra rozdá libovolné rozdání, vyhratelné i ne"
-options_hint = "Zapnuto: nová hra hledá vyhratelné rozdání s každou možností pravidel (Nastavení)"
+options_hint = "Zapnuto: nová hra hledá vyhratelné rozdání, i se změněnými pravidly (Nastavení)"
 no_search_hint = "Zapnuto, ale tato hra hledání nemá: může vyjít libovolné rozdání"
 
 [low_vision]

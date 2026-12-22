@@ -266,7 +266,7 @@ playing = "再生中: {title} ({genre}, {index}/{count})"
 
 [footer]
 change = "Change"
-arrows = "{arrows}"
+arrows = "{arrows} Change"
 tabs = "{prev} / {next}: tab"
 
 toggle = "On/Off"

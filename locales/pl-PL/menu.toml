@@ -108,7 +108,7 @@ clear = "Esc czyści"
 [winnable]
 on_hint = "Włączone: nowa gra szuka rozdania możliwego do wygrania; wpisane ziarno zostaje bez zmian"
 off_hint = "Wyłączone: nowa gra może być dowolnym rozdaniem, do wygrania lub nie"
-options_hint = "Włączone: nowa gra szuka rozdania do wygrania z każdą opcją zasad (Ustawienia)"
+options_hint = "Włączone: nowa gra szuka rozdania do wygrania, także przy zmienionych zasadach (Ustawienia)"
 no_search_hint = "Włączone, ale ta gra nie ma szukania: może wypaść dowolne rozdanie"
 
 [low_vision]

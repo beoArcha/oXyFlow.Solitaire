@@ -266,7 +266,7 @@ playing = "Відтворення: {title} ({genre}, {index} з {count})"
 
 [footer]
 change = "Змінити"
-arrows = "{arrows}"
+arrows = "{arrows} Змінити"
 tabs = "{prev} / {next}: вкладка"
 
 toggle = "Увімк./Вимк."

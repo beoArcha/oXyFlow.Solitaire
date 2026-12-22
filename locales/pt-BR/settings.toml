@@ -266,7 +266,7 @@ playing = "Tocando: {title} ({genre}, {index} de {count})"
 
 [footer]
 change = "Mudar"
-arrows = "{arrows}"
+arrows = "{arrows} Mudar"
 tabs = "{prev} / {next}: aba"
 
 toggle = "Ligado/Desligado"

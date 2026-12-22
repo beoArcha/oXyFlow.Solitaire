@@ -266,7 +266,7 @@ playing = "Çalıyor: {title} ({genre}, {count} içinden {index})"
 
 [footer]
 change = "Değiştir"
-arrows = "{arrows}"
+arrows = "{arrows} Değiştir"
 tabs = "{prev} / {next}: sekme"
 
 toggle = "Açık/Kapalı"

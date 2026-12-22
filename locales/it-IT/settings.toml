@@ -266,7 +266,7 @@ playing = "In riproduzione: {title} ({genre}, {index} di {count})"
 
 [footer]
 change = "Cambia"
-arrows = "{arrows}"
+arrows = "{arrows} Cambia"
 tabs = "{prev} / {next}: scheda"
 
 toggle = "Sì/No"

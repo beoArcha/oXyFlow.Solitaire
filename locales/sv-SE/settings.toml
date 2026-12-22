@@ -266,7 +266,7 @@ playing = "Spelar: {title} ({genre}, {index} av {count})"
 
 [footer]
 change = "Ändra"
-arrows = "{arrows}"
+arrows = "{arrows} Ändra"
 tabs = "{prev} / {next}: flik"
 
 toggle = "På/Av"

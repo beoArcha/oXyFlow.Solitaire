@@ -115,8 +115,7 @@ fn the_winnable_texts_cover_every_rule_option_and_default_curated_deals() {
         "{winnable}"
     );
     let hint = t("menu.winnable.options_hint");
-    assert!(hint.contains("every rule option"), "{hint}");
-    assert!(!hint.contains("changed rules"), "{hint}");
+    assert!(hint.contains("also with changed rules"), "{hint}");
     set_locale(Locale::EnUs);
 }
 

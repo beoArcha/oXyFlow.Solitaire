@@ -266,7 +266,7 @@ playing = "Přehrávání: {title} ({genre}, {index} z {count})"
 
 [footer]
 change = "Změnit"
-arrows = "{arrows}"
+arrows = "{arrows} Změnit"
 tabs = "{prev} / {next}: karta"
 
 toggle = "Zapnuto/vypnuto"

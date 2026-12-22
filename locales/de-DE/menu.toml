@@ -108,7 +108,7 @@ clear = "Esc löscht"
 [winnable]
 on_hint = "An: Es wird ein nachweislich lösbares Spiel gesucht; ein Seed wird direkt ausgeteilt"
 off_hint = "Aus: Jedes Spiel wird ausgeteilt, lösbar oder nicht"
-options_hint = "An: Es wird ein lösbares Spiel gesucht, mit jeder Regeloption (Einstellungen)"
+options_hint = "An: Es wird ein lösbares Spiel gesucht, auch bei geänderten Regeln (Einstellungen)"
 no_search_hint = "An, aber diese Variante hat keine Suche: Jedes Spiel ist möglich"
 
 [low_vision]

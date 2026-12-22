@@ -262,7 +262,6 @@ fn en_us_wording_uses_one_spelling_one_term_and_one_name() {
         t("settings.hint_knowledge.player").as_ref(),
         "Player's view"
     );
-    assert_eq!(t("settings.footer.arrows").as_ref(), "{arrows}");
     assert_eq!(t("menu.footer.close").as_ref(), "Close");
     assert_eq!(
         t("board.status.no_waste_card").as_ref(),

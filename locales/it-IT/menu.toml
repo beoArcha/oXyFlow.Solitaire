@@ -108,7 +108,7 @@ clear = "Esc cancella"
 [winnable]
 on_hint = "Attivo: si cerca una partita dimostrata vincibile; un seed digitato viene distribuito così com'è"
 off_hint = "Disattivo: viene distribuita qualsiasi partita, vincibile o no"
-options_hint = "Attivo: si cerca una partita vincibile con ogni opzione delle regole (Impostazioni)"
+options_hint = "Attivo: si cerca una partita vincibile, anche con regole cambiate (Impostazioni)"
 no_search_hint = "Attivo, ma questo gioco non ha ricerca: può uscire qualsiasi partita"
 
 [low_vision]

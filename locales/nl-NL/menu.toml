@@ -109,7 +109,7 @@ clear = "Esc wist"
 [winnable]
 on_hint = "Aan: er wordt naar een bewijsbaar winbaar spel gezocht; een getypte seed wordt direct gedeeld"
 off_hint = "Uit: elk spel wordt uitgedeeld, winbaar of niet"
-options_hint = "Aan: er wordt een winbaar spel gezocht met elke regeloptie (Instellingen)"
+options_hint = "Aan: er wordt een winbaar spel gezocht, ook met gewijzigde regels (Instellingen)"
 no_search_hint = "Aan, maar deze variant heeft geen zoekactie: elk spel kan komen"
 
 [low_vision]

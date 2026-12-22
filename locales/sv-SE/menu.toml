@@ -109,7 +109,7 @@ clear = "Esc rensar"
 [winnable]
 on_hint = "På: ett nytt spel söker efter en giv som bevisligen är lösbar; en inskriven seed delas ut som den är"
 off_hint = "Av: ett nytt spel delar ut vilken giv som helst, oavsett om den är lösbar eller inte"
-options_hint = "På: ett nytt spel söker en giv som bevisligen är lösbar med varje regelalternativ (Inställningar)"
+options_hint = "På: ett nytt spel söker en giv som bevisligen är lösbar, även med ändrade regler (Inställningar)"
 no_search_hint = "På, men det här spelet har ingen sökning: vilken giv som helst kan komma upp"
 
 [low_vision]

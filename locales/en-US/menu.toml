@@ -109,7 +109,7 @@ clear = "Esc clears"
 [winnable]
 on_hint = "On: a new game searches for a deal proven winnable; a typed seed is dealt as typed"
 off_hint = "Off: a new game deals any deal, winnable or not"
-options_hint = "On: a new game searches for a deal proven winnable with every rule option (Settings)"
+options_hint = "On: a new game searches for a deal proven winnable, also with changed rules (Settings)"
 no_search_hint = "On, but this game has no search: any deal can come up"
 
 [low_vision]

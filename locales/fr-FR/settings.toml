@@ -266,7 +266,7 @@ playing = "Lecture : {title} ({genre}, {index} sur {count})"
 
 [footer]
 change = "Modifier"
-arrows = "{arrows}"
+arrows = "{arrows} Modifier"
 tabs = "{prev} / {next} : onglet"
 
 toggle = "Oui/Non"

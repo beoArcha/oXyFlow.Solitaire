@@ -109,7 +109,7 @@ clear = "Esc temizler"
 [winnable]
 on_hint = "Açık: yeni oyun kazanılabilir olduğu kanıtlanmış bir el arar; yazılan tohum yazıldığı gibi dağıtılır"
 off_hint = "Kapalı: yeni oyun kazanılabilir olsun olmasın her eli dağıtır"
-options_hint = "Açık: yeni oyun her kural seçeneğiyle kazanılabilir olduğu kanıtlanmış bir el arar (Ayarlar)"
+options_hint = "Açık: yeni oyun, kurallar değiştirilmiş olsa da kazanılabilir olduğu kanıtlanmış bir el arar (Ayarlar)"
 no_search_hint = "Açık, ama bu oyunda arama yok: her el gelebilir"
 
 [low_vision]

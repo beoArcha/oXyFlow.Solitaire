@@ -266,7 +266,7 @@ playing = "Wiedergabe: {title} ({genre}, {index} von {count})"
 
 [footer]
 change = "Ändern"
-arrows = "{arrows}"
+arrows = "{arrows} Ändern"
 tabs = "{prev} / {next}: Reiter"
 
 toggle = "Ein/Aus"

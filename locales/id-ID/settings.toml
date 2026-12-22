@@ -266,7 +266,7 @@ playing = "Memutar: {title} ({genre}, {index} dari {count})"
 
 [footer]
 change = "Ubah"
-arrows = "{arrows}"
+arrows = "{arrows} Ubah"
 tabs = "{prev} / {next}: tab"
 
 toggle = "Aktif/Nonaktif"
