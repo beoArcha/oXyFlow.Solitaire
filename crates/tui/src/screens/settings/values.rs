@@ -23,6 +23,7 @@ use crate::settings::{
     VALUE_ON_KEY,
 };
 use crate::theme::ThemeId;
+use crate::widgets::text::{columns_of, width as text_width};
 
 /// The chosen interface size the running game's board was placed with, and the step its layout
 /// resolved to at the current window size.
@@ -110,8 +111,6 @@ fn back_style_name(id: &str) -> String {
         .find(|style| style.id == id)
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
-
-use crate::widgets::text::{columns_of, width as text_width};
 
 /// The widest label of `fields`, in terminal cells, counting the indent of the nested rows: the
 /// column the values of that tab start after.

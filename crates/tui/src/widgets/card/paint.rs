@@ -22,33 +22,34 @@ impl Painter<'_> {
     }
 
     pub(super) fn text(&mut self, x: u16, y: u16, text: &str, style: Style) {
-        if y < self.clip.top() || y >= self.clip.bottom() || x >= self.clip.right() {
+        let clip = self.clip.intersection(self.buf.area);
+        if y < clip.top() || y >= clip.bottom() || x >= clip.right() {
             return;
         }
         let mut at = x;
         let mut start_byte = text.len();
         for (byte, ch) in text.char_indices() {
             let w = u16::try_from(char_width(ch)).unwrap_or(1);
-            if at >= self.clip.left() {
+            if at >= clip.left() {
                 start_byte = byte;
                 break;
             }
-            if at.saturating_add(w) > self.clip.left() {
-                self.put(self.clip.left(), y, " ", style);
+            if at.saturating_add(w) > clip.left() {
+                self.put(clip.left(), y, " ", style);
                 at = at.saturating_add(w);
                 start_byte = byte + ch.len_utf8();
                 break;
             }
             at = at.saturating_add(w);
         }
-        if at >= self.clip.right() || start_byte >= text.len() {
+        if at >= clip.right() || start_byte >= text.len() {
             return;
         }
         let visible = &text[start_byte..];
-        let room = usize::from(self.clip.right().saturating_sub(at));
+        let room = usize::from(clip.right().saturating_sub(at));
         let fitted = take_cells(visible, room);
         let (end_x, _) = self.buf.set_stringn(at, y, fitted, room, style);
-        if fitted.len() < visible.len() && end_x < self.clip.right() {
+        if fitted.len() < visible.len() && end_x < clip.right() {
             self.put(end_x, y, " ", style);
         }
     }
