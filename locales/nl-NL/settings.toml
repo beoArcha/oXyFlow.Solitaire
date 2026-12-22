@@ -62,7 +62,7 @@ menu_enabled = "Menueffecten"
 music_place = "Waar het speelt"
 fades_on_win = "Dempt bij winst"
 win_celebration = "Winstviering"
-player = "Speler"
+player = "Muziekspeler"
 
 [tab]
 popular = "Populair"
