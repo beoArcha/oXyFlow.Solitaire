@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use std::thread;
 use std::time::Duration;
 
-use oxysol::logging::LEVEL_VARIABLE;
+use oxysol::logging::{LEVEL_VARIABLE, RELAUNCH_VARIABLE};
 use oxysol::panic_hook::TEST_PANIC_VARIABLE;
 use oxysol::paths::HOME_VARIABLE;
 use tempfile::TempDir;
@@ -25,7 +25,7 @@ const LANGUAGE: &str = "en_US.UTF-8";
 
 /// Variables the host may set and the game reads: the language, the terminal, and the application's
 /// own. A child gets none of them, whatever the machine running the tests has.
-const HOST_VARIABLES: [&str; 11] = [
+const HOST_VARIABLES: [&str; 12] = [
     "LC_ALL",
     "LC_MESSAGES",
     "LANG",
@@ -37,6 +37,7 @@ const HOST_VARIABLES: [&str; 11] = [
     "WT_SESSION",
     LEVEL_VARIABLE,
     TEST_PANIC_VARIABLE,
+    RELAUNCH_VARIABLE,
 ];
 
 /// The program built from this crate, which every test runs.

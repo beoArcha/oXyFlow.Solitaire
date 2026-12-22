@@ -1,7 +1,6 @@
 //! Entry point of the `oxysol` binary: arguments, paths, logging, the panic hook, storage, and
 //! then the terminal interface.
 
-use std::fs::File;
 use std::io::{self, Write};
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -75,16 +74,35 @@ fn launch(args: &Cli, raw: &[String]) -> Result<(), AppError> {
 fn relaunch(raw: &[String]) -> Result<(), AppError> {
     let paths = AppPaths::detect()?;
     let level = std::env::var(logging::LEVEL_VARIABLE).ok();
-    let _log = start_logging(&paths, level.as_deref());
-    let context = new_window::Context::current(raw)?;
+    let _log = start_logging(&paths, level.as_deref(), true);
+    let mut context = new_window::Context::current(raw)?;
+    mark_relaunch(&mut context);
     tracing::info!(exe = %context.exe.display(), "opening oXySol in a new console window");
     new_window::open(&context)?;
     Ok(())
 }
 
-fn start_logging(paths: &AppPaths, level: Option<&str>) -> Option<File> {
-    match logging::start(paths, level) {
-        Ok(file) => Some(file),
+#[allow(
+    unsafe_code,
+    reason = "the relaunch marker has to reach the child process before any thread starts"
+)]
+fn mark_relaunch(context: &mut new_window::Context) {
+    // SAFETY: `relaunch` runs on the only thread before the game starts any worker or audio thread.
+    unsafe {
+        std::env::set_var(logging::RELAUNCH_VARIABLE, "1");
+    }
+    context
+        .env
+        .push((logging::RELAUNCH_VARIABLE.to_owned(), "1".to_owned()));
+}
+
+fn start_logging(
+    paths: &AppPaths,
+    level: Option<&str>,
+    rotate: bool,
+) -> Option<logging::LogHandle> {
+    match logging::start(paths, level, rotate) {
+        Ok(handle) => Some(handle),
         Err(_) => {
             let path = paths.log_file().display().to_string();
             write_stderr(&i18n::tf("cli.log_unavailable", &[("path", path.as_str())]));
@@ -97,7 +115,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
     let local_offset = read_local_offset();
     let paths = AppPaths::detect()?;
     let level = std::env::var(logging::LEVEL_VARIABLE).ok();
-    let diagnostics = start_logging(&paths, level.as_deref());
+    let diagnostics = start_logging(&paths, level.as_deref(), !logging::relaunched());
     panic_hook::install(paths.log_file(), diagnostics);
     if console::owns_window() {
         console::widen_owned_window();
