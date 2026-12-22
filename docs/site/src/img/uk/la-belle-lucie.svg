@@ -63,8 +63,8 @@
 <text x="315" y="128" fill="#aadcbe">A</text>
 <text x="918" y="128" fill="#8cbeff">↑</text>
 <text x="936" y="128" fill="#8cbeff">2</text>
-<text x="1008 1017 1026 1035 1044 1053 1062 1071" y="128" fill="#e8ecf4">????????</text>
-<text x="1089 1098 1107 1116 1125 1134 1143 1152" y="128" fill="#e8ecf4">???????:</text>
+<text x="1008 1017 1026 1035 1044 1053 1062 1071" y="128" fill="#e8ecf4">Повторні</text>
+<text x="1089 1098 1107 1116 1125 1134 1143 1152" y="128" fill="#e8ecf4">роздачі:</text>
 <text x="1170" y="128" fill="#e8ecf4">2</text>
 <rect x="0" y="133" width="891" height="19" fill="#287850"/>
 <rect x="891" y="133" width="81" height="19" fill="#242a3a"/>
@@ -230,8 +230,8 @@
 <path fill="#ffd666" d="M84 266h1v11h-1zM86 266h1v11h-1zM84 274h1v11h-1zM86 274h1v11h-1zM156 266h1v11h-1zM158 266h1v11h-1zM156 274h1v11h-1zM158 274h1v11h-1z"/>
 <text x="1008" y="280" fill="#e8ecf4" font-weight="bold">•</text>
 <text x="1026 1035 1044 1053 1062 1071 1080" y="280" fill="#e8ecf4" font-weight="bold">Shift+D</text>
-<text x="1107 1116 1125 1134 1143 1152 1161 1170" y="280" fill="#e8ecf4" font-weight="bold">????????</text>
-<text x="1188 1197 1206 1215 1224 1233" y="280" fill="#e8ecf4" font-weight="bold">???...</text>
+<text x="1107 1116 1125 1134 1143 1152 1161" y="280" fill="#e8ecf4" font-weight="bold">роздати</text>
+<text x="1179 1188 1197 1206 1215" y="280" fill="#e8ecf4" font-weight="bold">знову</text>
 <rect x="0" y="285" width="9" height="19" fill="#287850"/>
 <rect x="9" y="285" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="285" width="9" height="19" fill="#242a3a"/>
@@ -695,8 +695,8 @@
 <rect x="990" y="703" width="270" height="19" fill="#242a3a"/>
 <path fill="#6e7a96" d="M994 703h1v10h-1zM994 712h1v10h-1zM1255 703h1v10h-1zM1255 712h1v10h-1z"/>
 <text x="1017" y="717" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1035 1044 1053 1062 1071 1080 1089 1098" y="717" fill="#e8ecf4" font-weight="bold">????????</text>
-<text x="1116 1125 1134 1143 1152 1161" y="717" fill="#e8ecf4" font-weight="bold">???...</text>
+<text x="1035 1044 1053 1062 1071 1080 1089" y="717" fill="#e8ecf4" font-weight="bold">Роздати</text>
+<text x="1107 1116 1125 1134 1143" y="717" fill="#e8ecf4" font-weight="bold">знову</text>
 <text x="1179 1188 1197 1206 1215 1224 1233" y="717" fill="#e8ecf4" font-weight="bold">Shift+D</text>
 <rect x="0" y="722" width="1260" height="19" fill="#242a3a"/>
 <path fill="#6e7a96" d="M994 722h1v10h-1zM994 731h1v10h-1zM1255 722h1v10h-1zM1255 731h1v10h-1z"/>
