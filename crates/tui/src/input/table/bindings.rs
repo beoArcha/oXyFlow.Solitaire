@@ -3,10 +3,9 @@
 use ratatui::crossterm::event::KeyCode;
 
 use crate::action::{
-    Action, BoardCommand, DockCommand, GameSelectCommand, HelpGroup, Nav, Scope, SettingsCommand,
-    StatsCommand, WorkCommand,
+    Action, BoardCommand, DockCommand, GameSelectCommand, HelpGroup, Nav, Scope, Screen,
+    SettingsCommand, StatsCommand, WorkCommand,
 };
-use crate::app::Screen;
 
 use super::{Binding, KeySpec};
 

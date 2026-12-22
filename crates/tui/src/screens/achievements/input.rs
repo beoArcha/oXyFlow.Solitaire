@@ -4,8 +4,7 @@ use oxysol_core::achievements::REGISTRY;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use super::{AchievementsScreen, Stop};
-use crate::action::Nav;
-use crate::app::Screen;
+use crate::action::{Nav, Screen};
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::Effect;
 use crate::screens::focus::tab_forward;

@@ -5,7 +5,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, t_keys, tf};
 use crate::input::Input;
 use crate::screens::variant_label_key;

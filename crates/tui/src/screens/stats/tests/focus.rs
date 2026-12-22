@@ -4,7 +4,7 @@
 use ratatui::crossterm::event::KeyCode;
 
 use super::support::{open_stats, three_games};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::screens::focus::marked_text;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;

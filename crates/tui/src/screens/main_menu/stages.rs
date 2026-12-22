@@ -6,7 +6,7 @@ use oxysol_core::Variant;
 use super::banner::BannerButton;
 use super::seed_screen::{Outcome, SeedScreen};
 use super::{GameSelect, MainMenu, MenuFocus, Stage};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::screens::game_select::Purpose;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::GameGroup;

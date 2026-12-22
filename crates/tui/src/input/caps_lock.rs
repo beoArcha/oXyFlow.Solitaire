@@ -34,8 +34,7 @@ pub(crate) fn without_caps_lock(key: KeyEvent) -> KeyEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::action::{Action, BoardCommand};
-    use crate::app::Screen;
+    use crate::action::{Action, BoardCommand, Screen};
     use crate::input::{KEY_TABLE, action_for_key, action_for_key_in};
 
     fn action(letter: char, modifiers: KeyModifiers) -> Option<Action> {

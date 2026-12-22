@@ -33,12 +33,13 @@ mod test_doubles;
 #[cfg(test)]
 mod test_support;
 
+pub use action::Screen;
 #[cfg(feature = "dev")]
 pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
     ScreenAction, ScreenKind, UiSnapshot,
 };
-pub use app::{App, Deps, Modal, Screen, SearchCommand, SearchProgress, Zone};
+pub use app::{App, Deps, Modal, SearchCommand, SearchProgress, Zone};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
 pub use celebration::CelebrationId;
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};

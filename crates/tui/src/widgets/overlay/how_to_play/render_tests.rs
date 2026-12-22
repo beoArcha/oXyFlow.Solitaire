@@ -8,7 +8,8 @@ use ratatui::crossterm::event::{KeyModifiers, MouseButton};
 
 use super::content;
 use super::state::HowToPlay;
-use crate::app::{Modal, Screen};
+use crate::action::Screen;
+use crate::app::Modal;
 use crate::caps::TerminalCaps;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};

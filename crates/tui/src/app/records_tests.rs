@@ -2,7 +2,8 @@ use oxysol_core::{DrawCount, PyramidRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::records::{WonGame, personal_best};
-use crate::app::{Modal, Screen};
+use crate::action::Screen;
+use crate::app::Modal;
 use crate::screens::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome};

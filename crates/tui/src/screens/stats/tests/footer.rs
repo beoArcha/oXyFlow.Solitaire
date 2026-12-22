@@ -1,5 +1,5 @@
 use super::support::{open_stats, three_games};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
 

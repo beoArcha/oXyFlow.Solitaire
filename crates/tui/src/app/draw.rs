@@ -3,7 +3,8 @@
 use ratatui::Frame;
 use ratatui::widgets::Block;
 
-use super::{App, Screen};
+use super::App;
+use crate::action::Screen;
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay;

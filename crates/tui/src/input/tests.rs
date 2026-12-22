@@ -5,9 +5,9 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use super::*;
 use crate::action::{
     Action, BoardCommand, BoardInput, DockCommand, GameSelectCommand, GameSelectInput, HelpGroup,
-    MainMenuInput, Nav, SettingsCommand, SettingsInput, StatsCommand, StatsInput, WorkCommand,
+    MainMenuInput, Nav, Screen, SettingsCommand, SettingsInput, StatsCommand, StatsInput,
+    WorkCommand,
 };
-use crate::app::Screen;
 use crate::i18n::{Locale, set_locale};
 
 fn press(code: KeyCode, modifiers: KeyModifiers) -> KeyEvent {

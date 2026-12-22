@@ -1,7 +1,6 @@
 use super::list::MouseOutcome;
 use super::{Effect, Focus, GameSelect};
-use crate::action::{GameSelectCommand, GameSelectInput, Nav};
-use crate::app::Screen;
+use crate::action::{GameSelectCommand, GameSelectInput, Nav, Screen};
 use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};

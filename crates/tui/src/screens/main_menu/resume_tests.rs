@@ -5,7 +5,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Color;
 
 use super::resume::label;
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::caps::ColorDepth;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::SavedSummary;

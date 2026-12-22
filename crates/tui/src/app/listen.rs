@@ -1,7 +1,8 @@
 //! The sample of the Sound tab. It lives as long as the row it was started for would start the same
 //! one, so every way out of that row ends it in [`App::settle_sample`].
 
-use super::{App, Screen};
+use super::App;
+use crate::action::Screen;
 use crate::audio::{MusicGenre, PieceInfo, SoundSample};
 use crate::screens::PlayingPiece;
 use crate::screens::settings::options::Field;

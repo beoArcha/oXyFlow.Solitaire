@@ -15,7 +15,8 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, MouseEventKind}
 
 use self::changes::settings_cue;
 use super::screen::{ScreenCues, SubviewCues};
-use super::{App, Modal, Screen};
+use super::{App, Modal};
+use crate::action::Screen;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::input::Input;
 use crate::settings::Settings;

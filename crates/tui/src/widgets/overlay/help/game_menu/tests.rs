@@ -1,4 +1,4 @@
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{self, Locale};
 use crate::settings::WasteKey;
 use crate::widgets::overlay::help::{Row, sections_for};

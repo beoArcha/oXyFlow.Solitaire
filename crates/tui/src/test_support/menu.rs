@@ -4,7 +4,7 @@
 use ratatui::crossterm::event::KeyCode;
 
 use super::Harness;
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::screens::main_menu::{MenuItem, move_keys};
 use crate::screens::settings::Tab;
 use crate::screens::settings::tabs::tab_keys;

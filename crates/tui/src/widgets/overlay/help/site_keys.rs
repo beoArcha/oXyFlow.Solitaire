@@ -1,7 +1,6 @@
 //! The Help window's Keys tab for every screen, as the player-site generator reads it.
 
-use crate::action::HelpGroup;
-use crate::app::Screen;
+use crate::action::{HelpGroup, Screen};
 use crate::i18n::t;
 use crate::input::KeySpec;
 

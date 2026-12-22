@@ -1,7 +1,8 @@
 //! The modal layer: opening a window over the screen, the win celebration, the rules window and
 //! closing the modal again.
 
-use super::super::{App, Modal, Screen};
+use super::super::{App, Modal};
+use crate::action::Screen;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::celebration;
 use crate::widgets::overlay::dock::DockState;

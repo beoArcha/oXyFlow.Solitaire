@@ -2,7 +2,7 @@ use oxysol_core::Variant;
 use ratatui::crossterm::event::KeyCode;
 
 use super::support::{KLONDIKE, click_text, ctrl_c, open_stats, three_games};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 

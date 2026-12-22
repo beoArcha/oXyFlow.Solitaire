@@ -286,7 +286,7 @@ impl Harness {
     /// Steps `Down` in the game selection list until `variant` has the focus.
     pub fn focus_game_variant(&mut self, variant: Variant) {
         let max_steps = Variant::ALL.len() + 16;
-        if self.app.screen() == crate::app::Screen::GameSelect {
+        if self.app.screen() == crate::action::Screen::GameSelect {
             for _ in 0..max_steps {
                 if self.app.game_select_focused_variant() == Some(variant) {
                     return;

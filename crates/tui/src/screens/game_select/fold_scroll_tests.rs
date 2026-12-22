@@ -1,7 +1,7 @@
 use oxysol_core::{Catalog, DrawCount, GameFamily, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;
