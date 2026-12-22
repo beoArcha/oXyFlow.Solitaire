@@ -150,3 +150,25 @@ fn sqlite_and_memory_agree_on_game_counters_and_best_win() {
     let mut storage = home.open();
     check(&mut storage);
 }
+
+#[test]
+fn a_free_cell_win_saved_under_its_old_name_still_counts() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+    let old = finished(&mut storage, FREECELL, true, Outcome::Won, 60_000, 70);
+    let changed = home
+        .connect()
+        .execute(
+            "UPDATE games SET variant = '\"free_cell\"' WHERE id = ?1",
+            [old.0],
+        )
+        .expect("the row takes the old name");
+    assert_eq!(changed, 1);
+
+    assert_eq!(
+        best(&storage, FREECELL, true, MISSING),
+        (Some(60_000), Some(70))
+    );
+    let bakers_game = Variant::FreeCell(FreeCellRules::BakersGame);
+    assert_eq!(best(&storage, bakers_game, true, MISSING), (None, None));
+}
