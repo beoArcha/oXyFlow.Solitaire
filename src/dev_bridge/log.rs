@@ -123,7 +123,7 @@ impl DevLog {
         for event in &response.events {
             self.record_event(frame_id, event)?;
         }
-        if cmd != Some("snapshot") && cmd != Some("quit") {
+        if cmd != Some("snapshot") && cmd != Some("quit") && cmd != Some("export") {
             for warning in &response.warnings {
                 self.record_warning(warning)?;
             }
@@ -213,19 +213,12 @@ impl DevLog {
                 moves: Some(*moves),
                 message: None,
             }),
-            BridgeEvent::MoveRejected { message } => {
-                self.write_entry(&LogEntry::Move {
-                    frame_id,
-                    accepted: false,
-                    moves: None,
-                    message: Some(message.clone()),
-                })?;
-                self.write_entry(&LogEntry::Error {
-                    frame_id: Some(frame_id),
-                    source: "engine",
-                    message: message.clone(),
-                })
-            }
+            BridgeEvent::MoveRejected { message } => self.write_entry(&LogEntry::Move {
+                frame_id,
+                accepted: false,
+                moves: None,
+                message: Some(message.clone()),
+            }),
             BridgeEvent::StatusChanged { message } => self.write_entry(&LogEntry::Transition {
                 frame_id,
                 event: "status_changed",

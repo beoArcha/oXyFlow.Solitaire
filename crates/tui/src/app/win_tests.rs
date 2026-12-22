@@ -92,6 +92,7 @@ fn setup_app(settings: Settings, status: AudioStatus) -> WinApp {
         exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 1),
+        unix_ms: Box::new(|| 0),
         celebration_seed: 0,
         start_seed: None,
         start_game: None,

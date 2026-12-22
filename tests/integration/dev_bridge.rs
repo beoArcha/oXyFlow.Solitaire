@@ -170,6 +170,7 @@ fn dev_log_records_all_events_and_fails_cleanly_on_unwritable_path() -> Result<(
         r#"{"cmd":"key","key":"Esc"}"#,
         r#"{"cmd":"key","key":"s"}"#,
         r#"{"cmd":"key","key":"Right"}"#,
+        r#"{"cmd":"bogus"}"#,
         r#"{"cmd":"quit"}"#,
     ];
     let args = ["--dev-bridge", "--seed", "99", "--dev-log", &log_arg];
@@ -188,6 +189,19 @@ fn dev_log_records_all_events_and_fails_cleanly_on_unwritable_path() -> Result<(
         );
     }
     assert!(entries.iter().all(|entry| entry.get("frame_id").is_some()));
+    assert!(
+        entries
+            .iter()
+            .filter(|entry| entry["kind"] == "error")
+            .all(|entry| entry["source"] == "protocol"),
+        "only protocol failures are errors:\n{text}"
+    );
+    assert!(
+        !entries
+            .iter()
+            .any(|entry| entry["kind"] == "error" && entry["message"] == "Nothing to undo."),
+        "a refused move is a player notice, not an error:\n{text}"
+    );
 
     let bad_log = temp.path().join("no_such_dir").join("trace.jsonl");
     let bad_arg = bad_log.to_string_lossy().into_owned();

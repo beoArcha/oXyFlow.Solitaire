@@ -2,7 +2,6 @@
 //! achievements and queues one notification per new unlock.
 
 use std::collections::BTreeSet;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use oxysol_core::achievements::{AchievementIcon, REGISTRY, check, find};
 
@@ -35,16 +34,6 @@ pub fn achievement_name_key(id: &str) -> Option<String> {
 /// identifier this build does not know.
 pub fn achievement_condition_key(id: &str) -> Option<String> {
     key_with_suffix(id, CONDITION_SUFFIX)
-}
-
-fn system_unix_ms() -> i64 {
-    match SystemTime::now().duration_since(UNIX_EPOCH) {
-        Ok(elapsed) => i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX),
-        Err(earlier) => {
-            let ms = i64::try_from(earlier.duration().as_millis()).unwrap_or(i64::MAX);
-            -ms
-        }
-    }
 }
 
 /// The latest earned achievement of this build: its identifier and icon. The name is resolved
@@ -111,12 +100,8 @@ pub struct AchievementObserver {
 }
 
 impl AchievementObserver {
-    /// Creates an observer using `storage` and the system wall clock for earned timestamps.
-    pub fn new(storage: SharedStorage) -> Self {
-        Self::with_clock(storage, Box::new(system_unix_ms))
-    }
-
-    /// Creates an observer with an explicit Unix-millisecond clock for tests.
+    /// Creates an observer with an explicit Unix-millisecond clock: the application hands in
+    /// the system clock, a headless run its virtual clock, so the interface reads no clock itself.
     pub fn with_clock(storage: SharedStorage, clock: Box<dyn FnMut() -> i64>) -> Self {
         Self {
             storage,

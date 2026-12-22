@@ -62,7 +62,13 @@ pub fn build_start_config(
     let (audio_status, pieces) = if args.sound {
         (AudioStatus::Ready, crate::audio::embedded_pieces()?)
     } else {
-        (AudioStatus::NotBuilt, Vec::new())
+        (AudioStatus::NoDevice, Vec::new())
+    };
+    let dealt_seed = args.seed.or(default_seed);
+    let seed_start = match (target, dealt_seed) {
+        (StartTarget::Game(_), Some(seed)) => seed.wrapping_add(1),
+        (_, Some(seed)) => seed,
+        (_, None) => 1,
     };
     let config = HeadlessConfig {
         cols,
@@ -71,7 +77,7 @@ pub fn build_start_config(
         settings: Some(settings),
         audio_status,
         pieces,
-        seed_start: args.seed.or(default_seed).unwrap_or(1),
+        seed_start,
         ..HeadlessConfig::default()
     };
     Ok((config, target))

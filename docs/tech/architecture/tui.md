@@ -68,6 +68,7 @@ pub struct Deps {
     pub exporter: Box<dyn Exporter>,      // writes the export of the game (P8-40); the TUI never sees a file
     pub caps: TerminalCaps,
     pub seeds: Box<dyn FnMut() -> u64>,   // fresh seed for "New game"; a typed seed bypasses it
+    pub unix_ms: Box<dyn FnMut() -> i64>, // UTC now in Unix milliseconds for achievement dates; the binary reads the system clock, a headless run its virtual clock
     pub celebration_seed: u64,            // entertainment RNG seed for win celebrations (T-54)
     pub start_seed: Option<u64>,          // `--seed`: the main menu opens on the games dealt from it
     pub start_game: Option<Variant>,      // `--game`: dealt at once at the end of `App::new`

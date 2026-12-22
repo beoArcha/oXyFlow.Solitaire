@@ -20,6 +20,9 @@ pub struct Deps {
     pub caps: TerminalCaps,
     /// Fresh seed for "New game"; a typed seed bypasses it.
     pub seeds: Box<dyn FnMut() -> u64>,
+    /// Current UTC time in Unix milliseconds, for the dates of earned achievements; the binary
+    /// reads the system clock, a headless run its virtual clock.
+    pub unix_ms: Box<dyn FnMut() -> i64>,
     /// Entertainment RNG seed for win celebrations, separate from deal seeds.
     pub celebration_seed: u64,
     /// A seed from the command line: the main menu opens on the games dealt from it.

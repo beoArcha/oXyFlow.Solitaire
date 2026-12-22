@@ -21,6 +21,7 @@ use rusqlite::Connection;
 
 use crate::paths::AppPaths;
 
+pub use convert::now_millis;
 pub use open::quarantine_path;
 pub use oxysol_tui::GameRecord;
 pub use sqlite::saved_locale_id;

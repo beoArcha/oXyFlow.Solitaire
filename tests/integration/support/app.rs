@@ -102,6 +102,7 @@ impl TestApp {
             exporter: Box::new(NullExporter),
             caps: CAPS,
             seeds: Box::new(move || seed),
+            unix_ms: Box::new(|| 0),
             celebration_seed: CELEBRATION_SEED,
             start_seed,
             start_game: None,
