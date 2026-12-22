@@ -5,7 +5,7 @@ use oxysol_core::{ScorpionRules, SolveBudget, Variant, Verdict, YukonRules, solv
 use ratatui::crossterm::event::KeyCode;
 
 use super::support::{click_text, open_stats, three_games};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::stats::format::legend_line;

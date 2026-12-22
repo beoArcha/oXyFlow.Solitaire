@@ -1,7 +1,7 @@
 use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::screens::focus::marked_text;

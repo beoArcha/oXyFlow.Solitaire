@@ -17,8 +17,7 @@ use super::win_controls::{
     handle_shortcuts, handle_slider_key, mute_always_label, mute_now_label, skip_label,
 };
 use super::win_layout::{WinLayout, layout_for, main_buttons};
-use crate::action::{Action, Nav};
-use crate::app::Screen;
+use crate::action::{Action, Nav, Screen};
 use crate::celebration::CelebrationId;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;

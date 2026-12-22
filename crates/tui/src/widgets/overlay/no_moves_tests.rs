@@ -12,7 +12,8 @@ use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
 use super::no_moves::{DeadEnd, text_for};
-use crate::app::{FontFacts, Modal, Screen};
+use crate::action::Screen;
+use crate::app::{FontFacts, Modal};
 use crate::audio::{AudioStatus, SoundCue};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;

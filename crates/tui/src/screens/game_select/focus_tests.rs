@@ -3,7 +3,7 @@
 use oxysol_core::Variant;
 use ratatui::crossterm::event::KeyCode;
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::t;
 use crate::screens::focus::marked_text;
 use crate::screens::variant_label_key;

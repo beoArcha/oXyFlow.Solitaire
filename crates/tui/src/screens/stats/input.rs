@@ -7,8 +7,7 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use super::list::ListState;
 use super::{StatsScreen, Stop};
-use crate::action::{Nav, StatsCommand, StatsInput};
-use crate::app::Screen;
+use crate::action::{Nav, Screen, StatsCommand, StatsInput};
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::Effect;
 use crate::screens::focus::tab_forward;

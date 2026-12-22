@@ -2,8 +2,8 @@ use std::time::Instant;
 
 use super::help::Row;
 use super::*;
-use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav};
-use crate::app::{Screen, SearchProgress};
+use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav, Screen};
+use crate::app::SearchProgress;
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
 use crate::layout::InterfaceSize;

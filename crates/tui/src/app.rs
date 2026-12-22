@@ -18,6 +18,7 @@ use self::priority::PriorityState;
 use self::screen::{Active, ActiveMut, Screens};
 use self::search::Search;
 use self::winnable::Asked;
+use crate::action::Screen;
 use crate::audio::{Audio, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::celebration::CelebrationPicker;
@@ -48,17 +49,6 @@ pub use modal::Modal;
 pub use play::PlayRefusal;
 pub use priority::{NullPriority, PriorityControl, PriorityDeps, PriorityOutcome};
 pub use search::{SEED_CAP, SearchCommand, SearchProgress};
-
-/// The screen behind the modal layer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Screen {
-    MainMenu,
-    GameSelect,
-    Board,
-    Settings,
-    Stats,
-    Achievements,
-}
 
 macro_rules! view_ctx {
     ($app:expr) => {

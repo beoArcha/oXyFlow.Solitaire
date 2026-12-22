@@ -532,7 +532,7 @@ fn a_row_clicked_after_the_settings_changed_runs_what_was_drawn() {
 fn board_entries_table_covers_every_board_action_and_round_trips() {
     use std::collections::HashSet;
 
-    use crate::app::Screen;
+    use crate::action::Screen;
     use crate::input::KEY_TABLE;
     use crate::screens::board::moves_panel::{BOARD_ENTRIES, board_entry};
 
@@ -584,7 +584,7 @@ fn esc_with_a_carried_card_in_possible_moves_leaves_panel_and_puts_card_back() {
     h.press(KeyCode::Esc);
     assert_eq!(board(&h).panel_focus, None);
     assert!(!board(&h).carrying());
-    assert_eq!(h.app.screen(), crate::app::Screen::Board);
+    assert_eq!(h.app.screen(), crate::action::Screen::Board);
 }
 
 #[test]
@@ -630,5 +630,5 @@ fn first_esc_after_closing_win_dialog_leaves_won_board_when_panel_was_focused() 
     assert_eq!(board(&h).panel_focus, None);
 
     h.press(KeyCode::Esc);
-    assert_eq!(h.app.screen(), crate::app::Screen::MainMenu);
+    assert_eq!(h.app.screen(), crate::action::Screen::MainMenu);
 }

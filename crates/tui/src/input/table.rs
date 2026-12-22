@@ -3,8 +3,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
-use crate::action::{Action, HelpGroup, Nav, Scope};
-use crate::app::Screen;
+use crate::action::{Action, HelpGroup, Nav, Scope, Screen};
 use crate::i18n::t;
 
 mod bindings;

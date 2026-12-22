@@ -1,7 +1,8 @@
 //! Changing screens and loading what each screen shows: the menu history, the statistics, the
 //! earned achievements, the clipboard announcement of a copied seed and the export of a game.
 
-use super::super::{App, Modal, Screen};
+use super::super::{App, Modal};
+use crate::action::Screen;
 use crate::export::ExportRequest;
 
 /// The text of `error` with every source under it, for one log line: `Display` of an

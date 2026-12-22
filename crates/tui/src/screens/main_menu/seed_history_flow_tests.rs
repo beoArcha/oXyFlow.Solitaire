@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::Effect;
 use crate::screens::variant_label_key;

@@ -3,7 +3,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::Field;
 use super::super::tabs::Tab;
 use super::{bare, focus_in_tab, goto_settings, line_of, open_settings, switch_to_tab};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::Effect;
 use crate::settings::Settings;

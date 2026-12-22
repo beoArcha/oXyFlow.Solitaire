@@ -1,6 +1,7 @@
 //! The auto-finish clock of the board: runs once per event, while the board is shown with no modal.
 
-use super::{App, Screen};
+use super::App;
+use crate::action::Screen;
 use crate::screens::Effect;
 
 impl App {

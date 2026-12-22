@@ -7,7 +7,8 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use super::{HelpKeys, HelpWindow, PersonalBest, TextDialog, WinDialog, draw};
-use crate::app::{Modal, Screen};
+use crate::action::Screen;
+use crate::app::Modal;
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;

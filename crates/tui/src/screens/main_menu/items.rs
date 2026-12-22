@@ -1,7 +1,8 @@
 //! The item list of the main menu: every entry, in the order the menu shows them, and the id a
 //! script names one by.
 
-use crate::app::{Modal, Screen};
+use crate::action::Screen;
+use crate::app::Modal;
 use crate::screens::Effect;
 use crate::screens::listed_enum;
 use crate::widgets::too_small::QUIT_PROMPT;

@@ -4,8 +4,8 @@ use oxysol_core::{MerciState, Move, PileSnapshot};
 
 use super::cursor::{Cursor, Dir, closest, focusable, max_depth, nearest};
 use super::{BoardScreen, status};
-use crate::action::{BoardCommand, BoardInput, Nav};
-use crate::app::{Modal, Screen};
+use crate::action::{BoardCommand, BoardInput, Nav, Screen};
+use crate::app::Modal;
 use crate::audio::SoundCue;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::Effect;

@@ -362,7 +362,7 @@ fn switch_off_refuses_with_setting_name_hides_surfaces_and_starts_no_search() {
     assert!(!board_text.contains("b  best move"), "{board_text}");
 
     let help_sections = sections_for_opts(
-        crate::app::Screen::Board,
+        crate::action::Screen::Board,
         crate::settings::WasteKey::Automatic,
         false,
     );

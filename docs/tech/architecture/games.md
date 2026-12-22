@@ -46,7 +46,7 @@ crates/tui/src/
   layout/mod.rs                BoardLayout trait + ColumnsLayout, PyramidLayout, PeaksLayout (P8-83)
   screens/game_ui.rs           names by key, FamilyUi, family_ui(GameFamily) (P8-83)
   screens/option_ui.rs         OptionUi, option_ui(OptionId) (P8-84)
-  screens/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal, slow_to_prove (names derived by key in game_ui.rs)
+  screens/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal (names derived by key in game_ui.rs)
 ```
 
 **What belongs where:**

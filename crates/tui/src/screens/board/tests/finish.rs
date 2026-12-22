@@ -240,7 +240,7 @@ fn a_failed_save_at_a_win_alerts_over_the_next_game_and_dismissing_it_starts_the
     };
     assert_eq!(focus, 1, "{}", h.text());
     h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), crate::app::Screen::Board);
+    assert_eq!(h.app.screen(), crate::action::Screen::Board);
     assert!(!is_won(&h));
     assert!(
         matches!(

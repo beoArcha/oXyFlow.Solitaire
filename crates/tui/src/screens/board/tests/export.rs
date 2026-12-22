@@ -275,7 +275,7 @@ fn the_export_key_is_bound_to_x_on_the_board_and_nowhere_else_uses_x() {
         if binding.action == crate::action::Action::Board(BoardCommand::Export) {
             binds += 1;
             assert_eq!(binding.keys[0].display(), "x");
-            assert!(binding.scope.matches(crate::app::Screen::Board));
+            assert!(binding.scope.matches(crate::action::Screen::Board));
         } else {
             assert!(!uses_x, "{:?} also uses x", binding.action);
         }

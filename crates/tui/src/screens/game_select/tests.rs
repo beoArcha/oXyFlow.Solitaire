@@ -1,7 +1,7 @@
 use oxysol_core::{SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
