@@ -204,6 +204,44 @@ fn a_failing_save_keeps_the_setting_and_alerts() {
 }
 
 #[test]
+fn an_alert_waiting_behind_a_dialog_that_opens_another_waits_for_the_second() {
+    let mut h = Harness::new();
+    h.start_first_game();
+    h.app.apply(Effect::Open(Modal::pause(true)));
+    h.storage.borrow_mut().failing = true;
+    let settings = Settings {
+        theme: ThemeId::Light,
+        ..Settings::default()
+    };
+    h.app.apply(Effect::Apply(settings));
+    assert!(
+        matches!(h.app.modal(), Some(Modal::Text(TextDialog::Pause { .. }))),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Enter);
+    assert!(
+        matches!(h.app.modal(), Some(Modal::Text(TextDialog::Confirm { .. }))),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Esc);
+    assert!(
+        matches!(
+            h.app.modal(),
+            Some(Modal::Text(TextDialog::Alert {
+                message: "common.error.storage"
+            }))
+        ),
+        "{}",
+        h.text()
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none(), "{}", h.text());
+}
+
+#[test]
 fn unreadable_storage_at_startup_opens_an_alert_and_uses_defaults() {
     let storage = MemoryStorage {
         failing: true,
@@ -212,6 +250,8 @@ fn unreadable_storage_at_startup_opens_an_alert_and_uses_defaults() {
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
     assert_eq!(h.app.settings(), &Settings::for_caps(&TRUE_COLOR));
     assert!(h.text().contains("Stored settings could not be read"));
+    h.press(KeyCode::Enter);
+    assert!(h.text().contains("saved game could not be restored"));
     h.press(KeyCode::Enter);
     assert!(h.app.modal().is_none());
 }

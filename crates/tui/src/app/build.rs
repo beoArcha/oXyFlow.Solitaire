@@ -2,6 +2,7 @@
 //! when a saved look or a file is missing.
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -85,11 +86,12 @@ impl App {
             interface_baseline: None,
             settings,
             saved: None,
-            write_failed: false,
+            writes_failed: Vec::new(),
             assist_written: None,
             settings_write_failed: false,
             screen: Screen::MainMenu,
             modal: None,
+            pending_alerts: VecDeque::new(),
             quit_asked: None,
             dock: overlay::dock::DockState::default(),
             zone,
@@ -158,7 +160,7 @@ impl App {
             Ok(None) => {}
             Err(error) => {
                 tracing::warn!(%error, "stored settings could not be loaded; using defaults");
-                self.modal = Some(Modal::alert("common.error.settings_load"));
+                self.push_alert(Modal::alert("common.error.settings_load"));
             }
         }
         let game_result = self.storage.borrow().load_game();
@@ -166,8 +168,7 @@ impl App {
             Ok(saved) => self.saved = saved,
             Err(error) => {
                 tracing::warn!(%error, "saved game could not be loaded");
-                self.modal
-                    .get_or_insert(Modal::alert("common.error.resume"));
+                self.push_alert(Modal::alert("common.error.resume"));
                 if matches!(
                     error,
                     StorageError::Corrupt { .. } | StorageError::Incompatible { .. }
@@ -194,14 +195,12 @@ impl App {
                     tracing::warn!(
                         "saved theme is custom, but theme.toml is missing; falling back to default theme"
                     );
-                    self.modal
-                        .get_or_insert(Modal::alert("settings.theme.user_missing"));
+                    self.push_alert(Modal::alert("settings.theme.user_missing"));
                 }
             }
             UserTheme::Unreadable { path, detail } => {
                 tracing::warn!(%path, error = %detail, "user theme could not be loaded; ignoring it");
-                self.modal
-                    .get_or_insert(Modal::alert("settings.theme.user_unreadable"));
+                self.push_alert(Modal::alert("settings.theme.user_unreadable"));
             }
             UserTheme::LowContrast {
                 path,
@@ -218,8 +217,7 @@ impl App {
                     required,
                     "user theme failed contrast check; ignoring it"
                 );
-                self.modal
-                    .get_or_insert(Modal::alert("settings.theme.user_low_contrast"));
+                self.push_alert(Modal::alert("settings.theme.user_low_contrast"));
             }
             UserTheme::Valid(_) => {}
         }

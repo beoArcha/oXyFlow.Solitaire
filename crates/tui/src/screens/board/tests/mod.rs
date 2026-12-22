@@ -60,7 +60,7 @@ use super::cursor::{Cursor, max_depth};
 use crate::audio::SoundCue;
 use crate::layout::BoardGeometry;
 use crate::screens::Effect;
-use crate::storage::memory::MemoryStorage;
+use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR};
 
@@ -98,6 +98,7 @@ pub(super) fn resumed(variant: Variant, seed: u64, moves: &[Move]) -> Harness {
             elapsed_ms: 0,
             undo_allowed: true,
         }),
+        history: vec![HistoryRow::open(1, variant, seed)],
         ..MemoryStorage::default()
     };
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
