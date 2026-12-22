@@ -116,3 +116,6 @@ yes = "Ja"
 not_now = "Nicht jetzt"
 accepted_notice = "Sehhilfemodus ist an. Änderung: Einstellungen, Bildschirm."
 declined_notice = "Sehhilfemodus bleibt aus. Ein: Einstellungen, Bildschirm."
+
+[confirm]
+start_over_saved = "Das gespeicherte Spiel aufgeben und ein neues austeilen?"

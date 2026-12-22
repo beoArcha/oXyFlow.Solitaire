@@ -117,3 +117,6 @@ yes = "Ja"
 not_now = "Inte nu"
 accepted_notice = "Nedsatt syn är på. Ändra det i Inställningar, Skärm."
 declined_notice = "Nedsatt syn förblir av. Slå på det i Inställningar, Skärm."
+
+[confirm]
+start_over_saved = "Ge upp det pågående sparade spelet och dela ut ett nytt?"

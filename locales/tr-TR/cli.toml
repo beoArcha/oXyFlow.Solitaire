@@ -18,7 +18,8 @@ Görünüm:
   --no-fullscreen              ayar ne derse desin pencerede başla
 
 Oyun:
-  --game <id>                  bu oyunu hemen başlat; kayıtlı oyundan vazgeç
+  --game <id>                  bu oyunu hemen başlat; kayıtlı oyundan
+                               vazgeçmeden önce sorar
   --seed <u64>                 bu tohum için hemen bir oyun seç
   --lang <tag>                 dil yalnızca bu çalıştırma için (ör. pl-PL)
 

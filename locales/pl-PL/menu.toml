@@ -116,3 +116,6 @@ yes = "Tak"
 not_now = "Nie teraz"
 accepted_notice = "Tryb słabowidzący włączony. Zmień: Ustawienia, Ekran."
 declined_notice = "Tryb słabowidzący wyłączony. Włącz: Ustawienia, Ekran."
+
+[confirm]
+start_over_saved = "Poddać niedokończoną grę i rozdać nową?"

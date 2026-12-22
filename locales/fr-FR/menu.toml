@@ -116,3 +116,6 @@ yes = "Oui"
 not_now = "Plus tard"
 accepted_notice = "Basse vision activée. Modifiable dans Paramètres, Écran."
 declined_notice = "Basse vision reste désactivée. Activable dans Paramètres, Écran."
+
+[confirm]
+start_over_saved = "Abandonner la partie enregistrée en cours et en distribuer une nouvelle ?"
