@@ -1,4 +1,3 @@
-# German Glossary (de-DE) / French Glossary (fr-FR) / Italian Glossary (it-IT)
 # Italian Glossary (it-IT)
 
 Italian texts in oXySol must use this glossary for consistency.

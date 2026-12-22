@@ -15,6 +15,7 @@ Exit criteria:
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
 - the fixes of the acceptance test of 0.7, P9-50 to P9-61 and P9-63, are DONE (decision T-103); P9-62 is optional;
 - the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, is DONE (decision T-104);
+- the technical documents are in order, P9-69 parts a to d (decision T-106);
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
@@ -1304,6 +1305,38 @@ once: each is an ordinary choice in Settings.
   allow. It uses the back tokens of the theme, so it fits every theme, not only the holiday ones. Not the default back.
 - **Acceptance:** the back is selectable and remembered in all three glyph modes; the glyph and font tests pass; pictures
   of a board with the new back in Font and Unicode mode in the PR; the name in every offered locale.
+
+## Technical documents in order (2026-12-22)
+
+Owner request 2026-12-22, decision T-106: `docs/tech/` keeps only what is true today. Glossaries cover every offered
+language with the same rows, the architecture becomes a folder that starts with a view from above, reviews that an open
+card still needs get a folder of their own, and everything else that no longer holds is deleted; git keeps the history.
+
+### P9-69 — Technical documents: glossaries, architecture folder, reviews, clean-up
+
+- **Owner:** Medium (the orchestrator writes it; translations of glossary rows by a small model, one task per language)
+- **Priority:** P2. Owner request 2026-12-22.
+- **Depends on:** —
+- **Decision:** T-106
+- **Files:** `docs/tech/**`, `docs/task_list/**` (links and this card), `AGENTS.md` (the reading list), `README.md` and
+  `docs/wiki/**` (links only), `crates/mst/src/rules.rs` (the path in a doc comment)
+- **Scope:** four parts, one pull request each, in this order:
+  - **a — glossaries:** the files are named like the folders in `locales/` (`de-DE`, `fr-FR`, `it-IT`), the Polish
+    glossary moves to `glossaries/pl-PL.md`, and every glossary of an offered language has the rows of the newest ones
+    (`sv-SE`, `id-ID`), with the words read from that language's `locales/` files, not invented; a word that differs
+    between files is listed under Notes, not silently chosen. `ja-JP` and `zh-CN` get theirs with P9-23 and P9-24.
+  - **b — reviews:** a review, spike or acceptance report that an open card names moves to `docs/tech/reviews/`; one
+    that no open card needs is deleted. Links to deleted files are removed, and links that already lead nowhere are fixed.
+  - **c — architecture:** `architecture.md` becomes `docs/tech/architecture/`: a `README.md` with the view from above
+    (packages, direction of dependencies, the flow of data, in Mermaid diagrams), then one file per contract area. Sound
+    gets `audio.md`: the way from `.mst` text through MIDI and the synthesizer to the device, with diagrams, and the
+    still valid design of `sound.md`; `mst.md`, `game-rules.md`, `ui-inventory.md`, `dev-bridge.md` and `snapshot.md`
+    move in beside it. Every link and the reading list of `AGENTS.md` follow; no contract changes its meaning.
+  - **d — the rest:** `docs/tech/README.md` lists what is where; the requirements of `master_prompt.md` that still hold
+    go into the architecture overview and the file is deleted; the parts of `release-files.md` that still hold go into
+    `workflow.md`. `decisions.md`, `workflow.md` and `curated-seeds.md` keep their paths, which code and CI read.
+- **Acceptance:** `cargo xtask docs` passes after each part; no file in `docs/tech/` describes a state that is no longer
+  true; each glossary row matches the locale files; every diagram renders on GitHub; `docs/tech/` has no loose review.
 
 ## Polish, review and release
 
