@@ -336,6 +336,7 @@ the window in `BoardScreen::screen`; every draw sets it first, so its start valu
 | Guide, where there is no panel | box 60 / 62 / 70 / 78, text 56 / 58 / 66 / 74 columns, 16 / 17 / 19 / 21 rows, then it scrolls | `GuideWindowScale`, `widgets/overlay/guide_window.rs` |
 | Possible moves, where there is no panel | 50 / 54 / 62 / 70 columns | `MovesWindowScale`, `widgets/overlay/moves_window.rs` |
 | Quick options | 74 / 76 / 84 / 92 columns | `QuickOptionsScale`, `widgets/overlay/quick_options.rs` |
+| Player | width of its widest line (the table, the playing line or the buttons), at least one row of the list, and as many as fit above and below one free row; then it scrolls | `widgets/overlay/player_window/view.rs` |
 | Win screen | section 8 | `widgets/overlay/win_layout.rs` |
 | Low-vision banner | 4 rows, at most 78 columns | `screens/main_menu/banner.rs` |
 | Last event in the controls strip | 42 columns with its sign (`EVENT_WIDTH`), at most half the row | `screens/board/controls.rs` |
@@ -453,14 +454,14 @@ shapes differ in both. The logo (`widgets/logo.rs`) has one form for each set.
 ## 6. Configurable today (Settings screen)
 
 Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/settings.toml` (names), `settings.rs` and
-`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 57
+`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 58
 canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes with ←/→ or Enter. Rows that need the sound output are locked
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`).
 
 Eight rows of the Sound tab end with a listen button of three columns (`[♪]` silent, `[■]` while its
 sample plays, ASCII `[p]`/`[#]`; the playing form is also bold, and `Accent` on a row without the focus): Timbre, Music, the four
-genres, Fades on a win and Win celebration. Sound, Where it plays and the three effects rows have no
+genres, Fades on a win and Win celebration. Sound, Where it plays, the three effects rows and Player have no
 button; an effect is heard when its level moves instead. The button column is always reserved on the
 Sound tab, so rows never move. A click on a button focuses the row and plays or stops its sample
 without changing the row's value, as `p` does. The footer says Listen, or Stop while the focused row's
@@ -486,6 +487,7 @@ line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 | Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
 | Win celebration | Random, Drum roll, Trumpets | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
+| Player | opens the player window | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | on | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide panel | on / off | on | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
 

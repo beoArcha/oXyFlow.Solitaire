@@ -126,6 +126,8 @@ pub struct App {
     zone: Zone,
     sample: Option<(Field, SoundSample)>,
     sample_piece: Option<PlayingPiece>,
+    /// Whether the background music is held silent for the open player window.
+    player_open: bool,
     screens: Screens,
     modal_footer: FooterMap,
     area: Option<(u16, u16)>,
@@ -293,6 +295,7 @@ mod modal;
 mod persist;
 #[cfg(feature = "dev")]
 mod play;
+mod player;
 mod priority;
 mod quick;
 mod quit;
@@ -357,6 +360,8 @@ mod path_tests;
 
 #[cfg(test)]
 mod persist_tests;
+#[cfg(test)]
+mod player_tests;
 
 #[cfg(test)]
 mod dock_tests;

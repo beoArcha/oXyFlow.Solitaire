@@ -226,8 +226,8 @@ impl Field {
     pub const fn is_action(self) -> bool {
         match self {
             Field::ClearHistory => true,
-            Field::Sound(..)
-            | Field::Aid(..)
+            Field::Sound(sound) => sound.is_action(),
+            Field::Aid(..)
             | Field::GameOption(..)
             | Field::Font(..)
             | Field::Language

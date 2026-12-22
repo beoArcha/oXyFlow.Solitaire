@@ -62,6 +62,7 @@ menu_enabled = "Efekty menu"
 music_place = "Gdzie gra"
 fades_on_win = "Cichnie po wygranej"
 win_celebration = "Celebracja wygranej"
+player = "Odtwarzacz"
 
 [tab]
 popular = "Popularne"
@@ -158,6 +159,7 @@ celebration = "Wybiera celebrację po wygranej: losowa, werbel lub fanfary."
 hint_knowledge = "Co podpowiedź może wiedzieć: całe rozdanie, widok gracza lub tylko zasady. Pełna wiedza i tylko zasady blokują pamięć."
 stock_memory = "Ile kart talii gracz pamięta, 1 do 24. Blokowane przy pełnej wiedzy i tylko zasadach."
 best_move = "Solver szuka zwycięskiego ruchu z użyciem zakrytych kart. Liczy się jako podpowiedź."
+player = "Posłuchaj w całości każdego utworu i każdej melodii wygranej."
 
 [value]
 on = "Tak"
@@ -181,6 +183,7 @@ in_game_only = "Tylko w grze"
 everywhere = "W grze i w menu głównym"
 invalid_level = "Wpisz liczbę całkowitą od 0 do 100."
 last_genre = "Co najmniej jeden gatunek musi pozostać włączony."
+open = "Otwórz..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "Tak/Nie"
 listen = "Posłuchaj"
 stop = "Stop"
 editing = "Enter: zastosuj  Esc: anuluj"
+open = "Otwórz"
 
 [graphics]
 title = "Sprawdzenie grafiki"
@@ -392,3 +396,17 @@ automatic = "Automatyczny"
 player = "Wiedza gracza"
 full = "Pełna wiedza"
 rules = "Tylko zasady"
+
+[player]
+title_column = "Tytuł"
+genre = "Gatunek"
+allowed = "Dozwolony"
+length = "Długość"
+in_game = "W grze"
+main_menu = "Menu główne"
+after_win = "Po wygranej"
+play = "Graj"
+previous = "Poprzedni"
+next = "Następny"
+playing = "Gra: {piece}   {time} / {length}"
+stopped = "Nic nie gra."

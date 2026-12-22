@@ -62,6 +62,7 @@ menu_enabled = "Efek menu"
 music_place = "Tempat bermain"
 fades_on_win = "Memudar saat menang"
 win_celebration = "Perayaan kemenangan"
+player = "Pemutar"
 
 [tab]
 popular = "Populer"
@@ -158,6 +159,7 @@ celebration = "Pilih perayaan mana yang dimainkan di layar kemenangan: Acak, Tab
 hint_knowledge = "Petunjuk bisa tahu seluruh pembagian, yang terlihat atau hanya aturan. Penuh dan hanya aturan memblokir ingatan stok."
 stock_memory = "Berapa kartu stok yang diingat pemain, 1 sampai 24. Diblokir oleh pengetahuan penuh dan hanya aturan."
 best_move = "Solver mencari langkah menang dengan kartu tertutup. Dihitung sebagai petunjuk."
+player = "Dengarkan setiap musik dan setiap lagu kemenangan sampai selesai."
 
 [value]
 on = "Aktif"
@@ -181,6 +183,7 @@ in_game_only = "Hanya permainan"
 everywhere = "Permainan dan menu utama"
 invalid_level = "Masukkan bilangan bulat dari 0 sampai 100."
 last_genre = "Minimal satu genre harus tetap aktif."
+open = "Buka..."
 
 [full_screen]
 auto = "Otomatis"
@@ -273,6 +276,7 @@ toggle = "Aktif/Nonaktif"
 listen = "Dengar"
 stop = "Berhenti"
 editing = "Enter: terapkan  Esc: batal"
+open = "Buka"
 
 [graphics]
 title = "Pemeriksaan grafis"
@@ -392,3 +396,17 @@ automatic = "Otomatis"
 player = "Pengetahuan pemain"
 full = "Pengetahuan penuh"
 rules = "Hanya aturan"
+
+[player]
+title_column = "Judul"
+genre = "Genre"
+allowed = "Diizinkan"
+length = "Durasi"
+in_game = "Dalam permainan"
+main_menu = "Menu utama"
+after_win = "Setelah menang"
+play = "Putar"
+previous = "Sebelumnya"
+next = "Berikutnya"
+playing = "Memutar: {piece}   {time} / {length}"
+stopped = "Tidak ada yang diputar."

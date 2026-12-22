@@ -62,6 +62,7 @@ menu_enabled = "Zvuky nabídky"
 music_place = "Kde hraje"
 fades_on_win = "Ztišit při výhře"
 win_celebration = "Oslava výhry"
+player = "Přehrávač"
 
 [tab]
 popular = "Oblíbené"
@@ -158,6 +159,7 @@ celebration = "Zvolte, jaká oslava hraje na obrazovce výhry: Náhodná, Víře
 hint_knowledge = "Co může rada znát: celé rozdání, viditelné nebo jen pravidla. Plná znalost i jen pravidla blokují paměť."
 stock_memory = "Kolik karet balíčku si hráč pamatuje, od 1 do 24. Blokováno plnou znalostí i jen pravidly."
 best_move = "Řešitel najde vítězný tah pomocí zakrytých karet. Počítá se jako rada."
+player = "Poslechněte si celou každou skladbu i každou výherní znělku."
 
 [value]
 on = "Zapnuto"
@@ -181,6 +183,7 @@ in_game_only = "Jen hra"
 everywhere = "Hra a hlavní nabídka"
 invalid_level = "Zadejte celé číslo od 0 do 100."
 last_genre = "Alespoň jeden žánr musí zůstat zapnutý."
+open = "Otevřít..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "Zapnuto/vypnuto"
 listen = "Poslechnout"
 stop = "Zastavit"
 editing = "Enter: použít  Esc: zrušit"
+open = "Otevřít"
 
 [graphics]
 title = "Kontrola grafiky"
@@ -392,3 +396,17 @@ automatic = "Automaticky"
 player = "Znalost hráče"
 full = "Plná znalost"
 rules = "Jen pravidla"
+
+[player]
+title_column = "Název"
+genre = "Žánr"
+allowed = "Povoleno"
+length = "Délka"
+in_game = "Ve hře"
+main_menu = "Hlavní nabídka"
+after_win = "Po výhře"
+play = "Přehrát"
+previous = "Předchozí"
+next = "Další"
+playing = "Hraje: {piece}   {time} / {length}"
+stopped = "Nic nehraje."

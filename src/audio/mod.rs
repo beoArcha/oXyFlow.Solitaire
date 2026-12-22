@@ -4,16 +4,18 @@
 //! reports why in [`AudioStatus`].
 
 pub mod assets;
+#[cfg(feature = "audio")]
+mod clock;
 #[cfg(any(feature = "audio", test))]
 mod sample;
-#[cfg(any(feature = "audio", test))]
+#[cfg(any(feature = "audio", feature = "dev-bridge", test))]
 mod step;
 
 use std::collections::BTreeMap;
 #[cfg(feature = "audio")]
 use std::sync::Arc;
 #[cfg(feature = "audio")]
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[cfg(feature = "audio")]
 use oxysol_audio::player::{AudioOpener, AudioStream, CpalStream};
@@ -23,14 +25,18 @@ use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
 use oxysol_tui::audio::MusicGenre;
+#[cfg(any(feature = "audio", feature = "dev-bridge"))]
+use oxysol_tui::audio::PieceInfo;
+#[cfg(feature = "audio")]
+use oxysol_tui::audio::SoundSample;
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::audio::{AudioChannel, MusicPlace};
-#[cfg(feature = "audio")]
-use oxysol_tui::audio::{PieceInfo, SoundSample};
 use oxysol_tui::caps::TerminalCaps;
 use oxysol_tui::{Audio, AudioSettings, AudioStatus, NullAudio};
 
 pub use assets::style_list;
+#[cfg(feature = "audio")]
+use clock::PieceClock;
 
 #[cfg(feature = "audio")]
 const DEFAULT_STYLE: &str = "default";
@@ -38,6 +44,13 @@ const DEFAULT_STYLE: &str = "default";
 const SCENE_IN_GAME: &str = "in-game";
 #[cfg(any(feature = "audio", test))]
 const SCENE_MAIN_MENU: &str = "main-menu";
+/// Time a whole piece may take beyond its length. An audition fades out just before its limit, so
+/// the limit lies after the last note has died away.
+#[cfg(feature = "audio")]
+const PIECE_MARGIN: Duration = Duration::from_secs(1);
+/// Sample rate the library is loaded at when no device names one; the lengths do not depend on it.
+#[cfg(feature = "dev-bridge")]
+const SIMULATED_SAMPLE_RATE: u32 = 44_100;
 const TAG_MUSIC: &str = "music";
 const TAG_BOARD: &str = "board";
 const TAG_WIN: &str = "win";
@@ -212,9 +225,17 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     pieces: Vec<PieceInfo>,
     pieces_library: Option<Arc<oxysol_audio::Library>>,
     playing_piece: Option<String>,
+    piece_clock: Option<PieceClock>,
+    music_held: bool,
 }
 
-#[cfg(feature = "audio")]
+/// The music and win pieces of the embedded library, for a session without an output device.
+#[cfg(feature = "dev-bridge")]
+pub fn embedded_pieces() -> Result<Vec<PieceInfo>, oxysol_audio::LibraryError> {
+    step::load_library(SIMULATED_SAMPLE_RATE).map(|library| translate_pieces(&library))
+}
+
+#[cfg(any(feature = "audio", feature = "dev-bridge"))]
 fn translate_pieces(library: &oxysol_audio::Library) -> Vec<PieceInfo> {
     library
         .pieces()
@@ -244,6 +265,8 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
             pieces,
             pieces_library,
             playing_piece: None,
+            piece_clock: None,
+            music_held: false,
         }
     }
 
@@ -276,11 +299,8 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
     }
 
     fn sync_scene(&mut self) {
-        self.player.scene(desired_scene(
-            self.in_game,
-            self.music_place,
-            self.has_main_menu(),
-        ));
+        let scene = desired_scene(self.in_game, self.music_place, self.has_main_menu());
+        self.player.scene(scene.filter(|_| !self.music_held));
     }
 }
 
@@ -311,6 +331,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     }
 
     fn start_sample(&mut self, sample: SoundSample) {
+        self.piece_clock = None;
         let Some(library) = self.player.library().cloned() else {
             self.playing_piece = None;
             return;
@@ -337,8 +358,32 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
         }
     }
 
+    fn play_piece(&mut self, id: &str) {
+        let Some(piece) = self.pieces.iter().find(|piece| piece.id == id) else {
+            return;
+        };
+        self.player.audition(&[(id, piece.length + PIECE_MARGIN)]);
+        self.playing_piece = Some(id.to_owned());
+        self.piece_clock = Some(PieceClock::new(piece.length));
+    }
+
+    fn piece_position(&self) -> Option<Duration> {
+        self.piece_clock
+            .as_ref()
+            .filter(|_| self.sample_playing())
+            .map(PieceClock::position)
+    }
+
+    fn hold_music(&mut self, held: bool) {
+        if self.music_held != held {
+            self.music_held = held;
+            self.sync_scene();
+        }
+    }
+
     fn stop_sample(&mut self) {
         self.playing_piece = None;
+        self.piece_clock = None;
         self.player.end_audition();
     }
 
@@ -366,6 +411,9 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     fn tick(&mut self, now: Instant) {
         let had_library = self.player.library().is_some();
         self.player.tick(now);
+        if let Some(clock) = &mut self.piece_clock {
+            clock.tick(now);
+        }
         if !had_library && self.player.library().is_some() {
             self.sync_scene();
         }

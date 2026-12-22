@@ -8,7 +8,7 @@ use oxysol_tui::crossterm::event::{
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::{ColorMode, GlyphMode, Settings};
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{HeadlessConfig, Input};
+use oxysol_tui::{AudioStatus, HeadlessConfig, Input};
 
 use super::ProtocolError;
 use super::offered::{MENU, game_names, locale_names, theme_names};
@@ -59,11 +59,18 @@ pub fn build_start_config(
     };
     settings.game_options = rule_options;
     settings.undo_allowed = args.undo;
+    let (audio_status, pieces) = if args.sound {
+        (AudioStatus::Ready, crate::audio::embedded_pieces()?)
+    } else {
+        (AudioStatus::NotBuilt, Vec::new())
+    };
     let config = HeadlessConfig {
         cols,
         rows,
         caps,
         settings: Some(settings),
+        audio_status,
+        pieces,
         seed_start: args.seed.or(default_seed).unwrap_or(1),
         ..HeadlessConfig::default()
     };

@@ -74,7 +74,7 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 
 #[test]
 fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
-    assert_eq!(Tab::Sound.fields().len(), 14);
+    assert_eq!(Tab::Sound.fields().len(), 15);
     for tab in [Tab::Cards, Tab::Screen, Tab::Gameplay] {
         assert!(
             tab.fields().iter().all(|field| !field.is_audio()),

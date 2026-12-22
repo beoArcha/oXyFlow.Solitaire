@@ -114,9 +114,13 @@ fn every_sub_enum_member_appears_in_canonical_tabs() {
 }
 
 #[test]
-fn only_clear_history_is_an_action_and_interface_change_tracks_with_interface_of() {
+fn only_clear_history_and_player_are_actions_and_interface_change_tracks_with_interface_of() {
     for field in canonical_fields() {
-        assert_eq!(field.is_action(), field == Field::ClearHistory, "{field:?}");
+        let opens = matches!(
+            field,
+            Field::ClearHistory | Field::Sound(SoundField::Player)
+        );
+        assert_eq!(field.is_action(), opens, "{field:?}");
     }
     let base = Settings::default();
     assert!(!base.is_interface_change(&base));

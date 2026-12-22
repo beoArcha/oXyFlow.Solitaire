@@ -1,7 +1,7 @@
 //! The key line of the settings screen.
 
 use super::arrows::glyphs;
-use super::options::Field;
+use super::options::{Field, SoundField};
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
 use super::{FOOTER, SettingsScreen, listen};
@@ -13,6 +13,11 @@ use crate::widgets::footer::{KeyHint, Segment, key_segments};
 
 const SOUND_FOOTER: [KeyHint; 3] = [
     (Action::Nav(Nav::Select), "settings.footer.toggle"),
+    FOOTER[1],
+    FOOTER[2],
+];
+const PLAYER_FOOTER: [KeyHint; 3] = [
+    (Action::Nav(Nav::Select), "settings.footer.open"),
     FOOTER[1],
     FOOTER[2],
 ];
@@ -30,6 +35,8 @@ impl SettingsScreen {
         let inert = focus.is_some_and(|field| is_unavailable_field(field, ctx));
         let hints = if focus.is_some_and(Field::is_sound_row) {
             SOUND_FOOTER
+        } else if focus == Some(Field::Sound(SoundField::Player)) {
+            PLAYER_FOOTER
         } else {
             FOOTER
         };

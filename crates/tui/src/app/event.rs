@@ -92,6 +92,7 @@ impl App {
         self.apply_work_stop_requests();
         self.attend_solver();
         self.settle_sample();
+        self.settle_player();
         self.play_board_cues();
         self.dispatch_events();
         self.show_next_alert();
@@ -106,9 +107,14 @@ impl App {
         let (panel_shown, refresh_guide) = match &self.modal {
             Some(Modal::Guide(_)) => (chrome.guide.is_some(), chrome.guide.is_none()),
             Some(Modal::Moves(_)) => (chrome.moves.is_some(), false),
-            Some(Modal::Help(_) | Modal::Quick(_) | Modal::Win(_) | Modal::Text(_)) | None => {
-                (false, false)
-            }
+            Some(
+                Modal::Help(_)
+                | Modal::Quick(_)
+                | Modal::Player(_)
+                | Modal::Win(_)
+                | Modal::Text(_),
+            )
+            | None => (false, false),
         };
         if panel_shown {
             self.close_modal();
@@ -129,6 +135,9 @@ impl App {
         let docked = self.dock_split().map(|(rect, _)| rect);
         if let Some(Modal::Help(help)) = &mut self.modal {
             help.reanchor(area, self.settings.interface_size, docked);
+        }
+        if let Some(Modal::Player(player)) = &mut self.modal {
+            player.reveal(area);
         }
     }
 

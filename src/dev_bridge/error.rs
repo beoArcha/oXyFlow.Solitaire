@@ -107,6 +107,8 @@ pub enum ProtocolError {
     Export(#[from] crate::snapshot::SnapshotError),
     #[error(transparent)]
     Image(#[from] ImageError),
+    #[error("the sound library cannot be loaded")]
+    SoundLibrary(#[from] oxysol_audio::LibraryError),
     #[error("headless step failed")]
     HeadlessIo(#[from] io::Error),
 }

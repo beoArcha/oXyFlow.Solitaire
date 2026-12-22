@@ -62,6 +62,7 @@ menu_enabled = "Efeitos do menu"
 music_place = "Onde toca"
 fades_on_win = "Suaviza na vitória"
 win_celebration = "Celebração"
+player = "Reprodutor"
 
 [tab]
 popular = "Populares"
@@ -158,6 +159,7 @@ celebration = "Escolhe a celebração na vitória: Aleatória, Rufos de tambor o
 hint_knowledge = "Uma dica em jogo sabe toda a partida, o visível ou só as regras. Completo e só regras bloqueiam a memória do monte."
 stock_memory = "Quantas cartas do monte o jogador lembra, de 1 a 24. Bloqueado pelo completo e por só regras."
 best_move = "O solucionador acha uma jogada vencedora usando cartas ocultas. Conta como dica."
+player = "Ouça por inteiro cada música e cada peça de vitória."
 
 [value]
 on = "Ligado"
@@ -181,6 +183,7 @@ in_game_only = "Somente no jogo"
 everywhere = "Jogo e menu principal"
 invalid_level = "Digite um número inteiro de 0 a 100."
 last_genre = "Pelo menos um gênero deve permanecer ativo."
+open = "Abrir..."
 
 [full_screen]
 auto = "Automático"
@@ -273,6 +276,7 @@ toggle = "Ligado/Desligado"
 listen = "Ouvir"
 stop = "Parar"
 editing = "Enter: aplicar  Esc: cancelar"
+open = "Abrir"
 
 [graphics]
 title = "Verificação gráfica"
@@ -392,3 +396,17 @@ automatic = "Automático"
 player = "Do jogador"
 full = "Conhecimento completo"
 rules = "Só regras"
+
+[player]
+title_column = "Título"
+genre = "Gênero"
+allowed = "Permitida"
+length = "Duração"
+in_game = "No jogo"
+main_menu = "Menu principal"
+after_win = "Após vitória"
+play = "Tocar"
+previous = "Anterior"
+next = "Próxima"
+playing = "Tocando: {piece}   {time} / {length}"
+stopped = "Nada está tocando."

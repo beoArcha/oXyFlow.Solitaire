@@ -62,6 +62,7 @@ menu_enabled = "Effets du menu"
 music_place = "Où elle joue"
 fades_on_win = "Baisse à la victoire"
 win_celebration = "Célébration"
+player = "Lecteur"
 
 [tab]
 popular = "Populaires"
@@ -158,6 +159,7 @@ celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements 
 hint_knowledge = "Un indice en jeu sait tout, le visible ou les règles seules. Le complet et les règles seules bloquent la pioche."
 stock_memory = "Cartes de la pioche que le joueur retient, de 1 à 24. Bloqué par le complet et les règles seules."
 best_move = "Le solveur trouve un coup gagnant avec les cartes cachées. Compte comme un indice."
+player = "Écoutez en entier chaque morceau et chaque air de victoire."
 
 [value]
 on = "Oui"
@@ -181,6 +183,7 @@ in_game_only = "En jeu seulement"
 everywhere = "Jeu et menu principal"
 invalid_level = "Saisissez un nombre entier de 0 à 100."
 last_genre = "Au moins un genre doit rester actif."
+open = "Ouvrir..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "Oui/Non"
 listen = "Écouter"
 stop = "Arrêter"
 editing = "Entrée : appliquer  Échap : annuler"
+open = "Ouvrir"
 
 [graphics]
 title = "Contrôle graphique"
@@ -392,3 +396,17 @@ automatic = "Automatique"
 player = "Celle du joueur"
 full = "Connaissance complète"
 rules = "Règles seules"
+
+[player]
+title_column = "Titre"
+genre = "Genre"
+allowed = "Autorisé"
+length = "Durée"
+in_game = "En jeu"
+main_menu = "Menu principal"
+after_win = "Après une victoire"
+play = "Jouer"
+previous = "Précédent"
+next = "Suivant"
+playing = "Lecture : {piece}   {time} / {length}"
+stopped = "Rien n'est en lecture."

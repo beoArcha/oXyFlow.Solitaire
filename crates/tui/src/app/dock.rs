@@ -145,6 +145,7 @@ impl App {
                 Modal::Guide(_)
                 | Modal::Moves(_)
                 | Modal::Quick(_)
+                | Modal::Player(_)
                 | Modal::Win(_)
                 | Modal::Text(_),
             )
@@ -204,6 +205,7 @@ impl App {
                     Modal::Guide(_)
                     | Modal::Moves(_)
                     | Modal::Quick(_)
+                    | Modal::Player(_)
                     | Modal::Win(_)
                     | Modal::Text(_),
                 ),

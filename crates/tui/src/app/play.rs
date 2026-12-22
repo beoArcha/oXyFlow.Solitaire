@@ -59,6 +59,9 @@ fn dialog_refusal(modal: &Modal) -> PlayRefusal {
         Modal::Quick(_) => PlayRefusal::Dialog {
             dialog: "quick options window",
         },
+        Modal::Player(_) => PlayRefusal::Dialog {
+            dialog: "player window",
+        },
         Modal::Win(_) => PlayRefusal::Dialog {
             dialog: "win screen",
         },

@@ -19,6 +19,9 @@ use crate::settings::Settings;
 use crate::theme::Token;
 use crate::widgets::footer::Segment;
 
+/// Localization key of the reason for a sound whose level is 0%.
+pub(crate) const LEVEL_ZERO_KEY: &str = "settings.audio.level_zero";
+
 /// What listening offers on one row: its sample, or nothing, with the reason where one is owed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum ListenDecision {
@@ -40,6 +43,18 @@ fn channels_silent(sample: SoundSample, settings: &Settings) -> bool {
     }
 }
 
+/// Why nothing at all can be heard now: the key of the reason, or `None` when the output works and
+/// Sound is on at an audible level.
+pub(crate) fn output_silence(settings: &Settings, status: AudioStatus) -> Option<&'static str> {
+    if let Some(key) = unavailable_reason_key(status) {
+        return Some(key);
+    }
+    if !settings.audio.enabled {
+        return Some("settings.audio.off");
+    }
+    (settings.audio.master == 0).then_some(LEVEL_ZERO_KEY)
+}
+
 /// The one answer drawing, the footer, the key `p`, a click and the reason line all share.
 pub(super) fn listen_decision(
     field: Field,
@@ -49,14 +64,8 @@ pub(super) fn listen_decision(
     let Field::Sound(sound) = field else {
         return ListenDecision::NoButton;
     };
-    if let Some(key) = unavailable_reason_key(status) {
+    if let Some(key) = output_silence(settings, status) {
         return ListenDecision::Silent(key);
-    }
-    if !settings.audio.enabled {
-        return ListenDecision::Silent("settings.audio.off");
-    }
-    if settings.audio.master == 0 {
-        return ListenDecision::Silent("settings.audio.level_zero");
     }
     let Some(sample) = sound.sample(settings) else {
         return ListenDecision::NoButton;
@@ -73,7 +82,7 @@ pub(super) fn listen_decision(
         return ListenDecision::NoButton;
     }
     if channels_silent(sample, settings) {
-        return ListenDecision::Silent("settings.audio.level_zero");
+        return ListenDecision::Silent(LEVEL_ZERO_KEY);
     }
     ListenDecision::Play(sample)
 }

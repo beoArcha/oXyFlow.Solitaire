@@ -1,5 +1,5 @@
 //! Headless driver of the real `App` over `TestBackend` and [`VirtualClock`].
-//! Single-threaded and deterministic: in-memory storage, silent audio, recording clipboard,
+//! Single-threaded and deterministic: in-memory storage, simulated audio, recording clipboard,
 //! sequential seed counter and synchronous solver.
 
 pub mod actions;
@@ -33,7 +33,8 @@ use self::trace::LayoutTrace;
 
 use crate::app::snapshot::UiSnapshot;
 use crate::app::{App, Deps, DisplayDeps, Zone};
-use crate::audio::{AudioStatus, NullAudio, StyleInfo};
+use crate::audio::simulated::SimulatedAudio;
+use crate::audio::{AudioStatus, PieceInfo, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::clock::{Clock, VirtualClock};
 use crate::input::Input;
@@ -56,6 +57,8 @@ pub struct HeadlessConfig {
     pub settings: Option<Settings>,
     pub saved: Option<SavedGame>,
     pub audio_status: AudioStatus,
+    /// The pieces of the simulated sound output, which plays them on the virtual clock.
+    pub pieces: Vec<PieceInfo>,
     pub start_seed: Option<u64>,
     pub seed_start: u64,
     pub celebration_seed: u64,
@@ -83,6 +86,7 @@ impl Default for HeadlessConfig {
             settings: None,
             saved: None,
             audio_status: AudioStatus::NotBuilt,
+            pieces: Vec::new(),
             start_seed: None,
             seed_start: 1,
             celebration_seed: 1,
@@ -150,7 +154,7 @@ impl Headless {
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
         let mut app = App::new(Deps {
             storage: Box::new(SharedStorage(Rc::clone(&storage))),
-            audio: Box::new(NullAudio::new(config.audio_status)),
+            audio: Box::new(SimulatedAudio::new(config.audio_status, config.pieces)),
             clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
             exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
             caps: config.caps,

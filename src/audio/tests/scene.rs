@@ -30,7 +30,7 @@ fn electro_switch_controls_the_electro_piece() {
 }
 
 #[cfg(feature = "audio")]
-mod runner_scene_tests {
+pub(super) mod runner_scene_tests {
     use std::collections::BTreeSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex, PoisonError};
@@ -43,7 +43,7 @@ mod runner_scene_tests {
 
     use super::*;
 
-    struct DummyStream;
+    pub(in crate::audio::tests) struct DummyStream;
     impl AudioStream for DummyStream {
         fn play(&self) -> Result<(), StreamOpError> {
             Ok(())
@@ -53,8 +53,8 @@ mod runner_scene_tests {
         }
     }
 
-    struct CaptureOpener {
-        render: Arc<Mutex<Option<RenderCallback>>>,
+    pub(in crate::audio::tests) struct CaptureOpener {
+        pub(in crate::audio::tests) render: Arc<Mutex<Option<RenderCallback>>>,
     }
 
     impl AudioOpener for CaptureOpener {
@@ -70,7 +70,10 @@ mod runner_scene_tests {
         }
     }
 
-    fn pull(slot: &Arc<Mutex<Option<RenderCallback>>>, samples: usize) -> Vec<f32> {
+    pub(in crate::audio::tests) fn pull(
+        slot: &Arc<Mutex<Option<RenderCallback>>>,
+        samples: usize,
+    ) -> Vec<f32> {
         let mut out = vec![0.0_f32; samples];
         if let Some(cb) = slot.lock().unwrap_or_else(PoisonError::into_inner).as_mut() {
             cb(&mut out);

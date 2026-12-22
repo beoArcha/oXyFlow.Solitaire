@@ -62,6 +62,7 @@ menu_enabled = "Efecte meniu"
 music_place = "Unde rulează"
 fades_on_win = "Se stinge la victorie"
 win_celebration = "Sărbătoare victorie"
+player = "Player"
 
 [tab]
 popular = "Populare"
@@ -158,6 +159,7 @@ celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, R
 hint_knowledge = "Indiciul poate ști toată mâna, vizibilul sau doar regulile. Completele și doar regulile blochează memoria."
 stock_memory = "Câte cărți din pachet reține jucătorul, de la 1 la 24. Blocat de cele complete și doar regulile."
 best_move = "Solverul găsește o mutare câștigătoare folosind cărțile întoarse. Se numără ca indiciu."
+player = "Ascultă integral fiecare piesă și fiecare melodie de victorie."
 
 [value]
 on = "Pornit"
@@ -181,6 +183,7 @@ in_game_only = "Doar în joc"
 everywhere = "Joc și meniu principal"
 invalid_level = "Introdu un număr întreg de la 0 la 100."
 last_genre = "Cel puțin un gen trebuie să rămână pornit."
+open = "Deschide..."
 
 [full_screen]
 auto = "Automat"
@@ -273,6 +276,7 @@ toggle = "Pornit/Oprit"
 listen = "Ascultă"
 stop = "Oprește"
 editing = "Enter: aplică  Esc: anulează"
+open = "Deschide"
 
 [graphics]
 title = "Verificare grafică"
@@ -392,3 +396,17 @@ automatic = "Automat"
 player = "Ale jucătorului"
 full = "Cunoștințe complete"
 rules = "Doar regulile"
+
+[player]
+title_column = "Titlu"
+genre = "Gen"
+allowed = "Permisă"
+length = "Durată"
+in_game = "În joc"
+main_menu = "Meniu principal"
+after_win = "După victorie"
+play = "Redă"
+previous = "Anterioara"
+next = "Următoarea"
+playing = "Se redă: {piece}   {time} / {length}"
+stopped = "Nu se redă nimic."

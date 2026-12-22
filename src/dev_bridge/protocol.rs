@@ -52,6 +52,10 @@ pub struct StartArgs {
     pub undo: bool,
     #[serde(default)]
     pub ascii: bool,
+    /// Whether the session has a simulated sound output with the pieces of the embedded library
+    /// (default `false`: a build without sound).
+    #[serde(default)]
+    pub sound: bool,
     #[serde(default = "default_colors")]
     pub colors: String,
     #[serde(default = "default_lang")]

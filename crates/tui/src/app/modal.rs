@@ -3,7 +3,7 @@
 use super::Screen;
 use crate::screens::Effect;
 use crate::widgets::overlay::{
-    GuideWindow, HelpWindow, MovesWindow, QuickOptions, TextDialog, WinDialog,
+    GuideWindow, HelpWindow, MovesWindow, PlayerWindow, QuickOptions, TextDialog, WinDialog,
 };
 
 /// A dialog over the current screen. A centred modal takes all input and stops the clock; a
@@ -18,6 +18,8 @@ pub enum Modal {
     Moves(MovesWindow),
     /// Quick options: sound, music and board aids, applied and saved at once for all games.
     Quick(QuickOptions),
+    /// The player: every music and win piece of the library, played in full.
+    Player(PlayerWindow),
     /// The win screen.
     Win(WinDialog),
     /// A dialog made of text and buttons.

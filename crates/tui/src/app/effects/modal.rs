@@ -50,6 +50,7 @@ impl App {
 
         self.screens.menu.window_opened();
         self.modal = Some(modal);
+        self.settle_player();
         self.sync_clock();
     }
 
@@ -81,6 +82,7 @@ impl App {
             self.audio.stop(AudioChannel::Win);
         }
         self.modal = None;
+        self.settle_player();
         self.dock = DockState::default();
         self.screens.board.set_covered(false);
         if self.screen == Screen::Board {

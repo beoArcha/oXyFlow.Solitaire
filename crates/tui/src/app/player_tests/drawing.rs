@@ -1,0 +1,99 @@
+//! How the window looks: the two signs, the facts of a piece, both glyph sets and every language.
+
+use super::*;
+use crate::i18n::{Locale, t};
+use crate::settings::GlyphMode;
+use crate::test_support::PLAIN;
+
+fn main_menu_piece() -> PieceInfo {
+    PieceInfo {
+        id: "menu_1".to_owned(),
+        title: "First Deal".to_owned(),
+        tags: ["music", "main-menu"].map(str::to_owned).to_vec(),
+        length: Duration::from_secs(83),
+    }
+}
+
+fn library() -> Vec<PieceInfo> {
+    let mut pieces = sound_pieces();
+    pieces.insert(0, main_menu_piece());
+    pieces
+}
+
+fn open_in(caps: TerminalCaps, locale: Locale) -> Player {
+    let settings = Settings {
+        locale,
+        ..Settings::for_caps(&caps)
+    };
+    let mut player = Player::on_row(settings, caps, AudioStatus::Ready, library());
+    player.press(KeyCode::Enter);
+    player
+}
+
+#[test]
+fn a_piece_shows_its_genre_place_and_length() {
+    let mut player = open_in(TRUE_COLOR, Locale::EnUs);
+    for (title, facts) in [
+        ("First Deal", ["–", "Main menu", "1:23"]),
+        ("Two Sugars", ["Jazz", "In the game", "1:47"]),
+        ("Full Table", ["Drum roll", "After a win", "0:12"]),
+    ] {
+        let line = player.line_of(title).expect("drawn");
+        for fact in facts {
+            assert!(line.contains(fact), "{fact}: {line}");
+        }
+    }
+}
+
+#[test]
+fn the_chosen_and_the_playing_piece_have_their_own_signs_in_separate_columns() {
+    for (caps, chosen, plays) in [(TRUE_COLOR, "►", "■"), (PLAIN, ">", "#")] {
+        let mut player = open_in(caps, Locale::EnUs);
+        player.press(KeyCode::Enter);
+        assert!(player.has_line(&format!("{chosen}{plays} First Deal")));
+        player.press(KeyCode::Down);
+        assert!(player.has_line(&format!(" {plays} First Deal")));
+        assert!(player.has_line(&format!("{chosen}  Quiet Foundation")));
+        player.press(KeyCode::Char('p'));
+        assert!(player.has_line("   First Deal"));
+    }
+}
+
+#[test]
+fn the_ascii_window_draws_nothing_but_ascii() {
+    let mut player = open_in(PLAIN, Locale::EnUs);
+    assert_eq!(player.h.app.settings().glyph_mode, GlyphMode::Ascii);
+    player.press(KeyCode::Enter);
+    let text = player.h.text();
+    assert!(text.is_ascii(), "{text}");
+}
+
+#[test]
+fn the_box_and_the_buttons_keep_their_places_while_a_piece_starts_and_stops() {
+    let mut player = open_in(TRUE_COLOR, Locale::EnUs);
+    let place = |player: &mut Player| (player.h.find("Next"), player.h.find("Title"));
+    let silent = place(&mut player);
+    player.press(KeyCode::Enter);
+    assert_eq!(place(&mut player), silent);
+}
+
+#[test]
+fn every_language_fits_the_smallest_screen_in_both_glyph_sets() {
+    for locale in Locale::ALL {
+        for caps in [TRUE_COLOR, PLAIN] {
+            let mut player = open_in(caps, locale);
+            player.press(KeyCode::Enter);
+            for piece in library() {
+                let length = piece.length.as_secs();
+                let time = format!("{}:{:02}", length / 60, length % 60);
+                let line = player.line_of(&piece.title).expect("drawn");
+                assert!(line.contains(&time), "{}: {line}", locale.id());
+            }
+            for key in ["settings.player.length", "settings.player.previous"] {
+                assert!(player.has_line(&t(key)), "{} {key}", locale.id());
+            }
+            assert!(player.has_line("0:00 / 1:23"), "{}", locale.id());
+            assert!(player.h.find("[Esc]").is_some(), "{}", locale.id());
+        }
+    }
+}

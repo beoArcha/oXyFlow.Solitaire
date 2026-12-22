@@ -62,6 +62,7 @@ menu_enabled = "Efectos del menú"
 music_place = "Dónde suena"
 fades_on_win = "Baja al ganar"
 win_celebration = "Celebración"
+player = "Reproductor"
 
 [tab]
 popular = "Populares"
@@ -158,6 +159,7 @@ celebration = "Elige la celebración al ganar: Aleatoria, Redobles o Fanfarrias.
 hint_knowledge = "Pista en juego: sabe toda la partida, lo visible o solo las reglas. Completo y solo reglas bloquean la memoria."
 stock_memory = "Cuántas cartas del mazo recuerda el jugador, de 1 a 24. Bloqueado por completo y solo reglas."
 best_move = "El solucionador busca una jugada ganadora con cartas boca abajo. Cuenta como pista."
+player = "Escucha entera cada pieza de música y cada pieza de victoria."
 
 [value]
 on = "Sí"
@@ -181,6 +183,7 @@ in_game_only = "Solo partida"
 everywhere = "Partida y menú principal"
 invalid_level = "Escribe un número entero de 0 a 100."
 last_genre = "Debe quedar al menos un género activo."
+open = "Abrir..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "Sí/No"
 listen = "Escuchar"
 stop = "Detener"
 editing = "Intro: aplicar  Esc: cancelar"
+open = "Abrir"
 
 [graphics]
 title = "Comprobación gráfica"
@@ -392,3 +396,17 @@ automatic = "Automático"
 player = "El del jugador"
 full = "Conocimiento completo"
 rules = "Solo reglas"
+
+[player]
+title_column = "Título"
+genre = "Género"
+allowed = "Permitida"
+length = "Duración"
+in_game = "En la partida"
+main_menu = "Menú principal"
+after_win = "Tras ganar"
+play = "Reproducir"
+previous = "Anterior"
+next = "Siguiente"
+playing = "Suena: {piece}   {time} / {length}"
+stopped = "No suena nada."

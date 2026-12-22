@@ -66,6 +66,7 @@ pub(super) const SOUND_FIELDS: &[Field] = &[
     Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
     Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
     Field::Sound(SoundField::Celebration),
+    Field::Sound(SoundField::Player),
 ];
 
 pub(super) static GAMEPLAY_FIELDS: LazyLock<Vec<Field>> = LazyLock::new(|| {

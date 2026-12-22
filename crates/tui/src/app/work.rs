@@ -30,6 +30,7 @@ impl App {
                     Modal::Help(_)
                     | Modal::Guide(_)
                     | Modal::Moves(_)
+                    | Modal::Player(_)
                     | Modal::Win(_)
                     | Modal::Text(_),
                 ) => false,
@@ -47,6 +48,7 @@ impl App {
                     | Modal::Guide(_)
                     | Modal::Moves(_)
                     | Modal::Quick(_)
+                    | Modal::Player(_)
                     | Modal::Win(_)
                     | Modal::Text(_),
                 ) => false,
@@ -71,7 +73,12 @@ impl App {
         let quick_stop = match &mut self.modal {
             Some(Modal::Quick(state)) => state.take_stop_request(),
             Some(
-                Modal::Help(_) | Modal::Guide(_) | Modal::Moves(_) | Modal::Win(_) | Modal::Text(_),
+                Modal::Help(_)
+                | Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Player(_)
+                | Modal::Win(_)
+                | Modal::Text(_),
             )
             | None => false,
         };

@@ -163,6 +163,33 @@ fn parse_game_accepts_menu_and_every_variant_slug_and_alias() {
 }
 
 #[test]
+fn a_start_with_sound_lists_the_pieces_and_plays_them_on_the_virtual_clock() {
+    let to_player = [
+        r#"{"cmd":"action","id":"settings"}"#,
+        r#"{"cmd":"action","id":"sound"}"#,
+        r#"{"cmd":"key","key":"Up"}"#,
+        r#"{"cmd":"key","key":"Enter"}"#,
+        r#"{"cmd":"key","key":"Enter"}"#,
+        r#"{"cmd":"tick","ms":0}"#,
+        r#"{"cmd":"tick","ms":5000,"include_text":true}"#,
+    ];
+    let last_text = |start: &str| {
+        let mut commands = vec![start];
+        commands.extend(to_player);
+        let responses = drive(&commands);
+        let last = responses.last().unwrap();
+        assert_eq!(last["state"]["active_overlay"], "player");
+        last["text_frame"].as_str().unwrap().to_owned()
+    };
+    let ready = last_text(r#"{"cmd":"start","sound":true}"#);
+    assert!(ready.contains("First Deal"), "{ready}");
+    assert!(ready.contains("0:05 / "), "{ready}");
+    let without = last_text(r#"{"cmd":"start"}"#);
+    assert!(!without.contains("First Deal"), "{without}");
+    assert!(without.contains("Sound is not included"), "{without}");
+}
+
+#[test]
 fn start_errors_list_the_valid_names_and_highcontrast_still_parses() {
     let responses = drive(&[
         r#"{"cmd":"start","game":"nope"}"#,
