@@ -31,7 +31,7 @@ This document is the architectural contract of oXySol: package responsibilities 
 | `oxysol` | `src/` (lib + bin) | entry point, arguments, paths, SQLite persistence, audio asset embedding and TUI-to-audio adapter, clipboard, logging, panic hook | `oxysol-core`, `oxysol-audio`, `oxysol-tui`, `rusqlite` (`bundled`), `serde`, `serde_json`, `toml`, `time`, `directories`, `arboard` (default features off), `tracing`, `tracing-subscriber`, `thiserror`, `oxysol-snapshot` (feature `dev-bridge` only; `toml` and Windows `winresource` in build dependencies; `midly`, `oxysol-music`, `ratatui`, `tempfile` in dev dependencies) |
 | `oxysol-snapshot` | `dev/snapshot/` | deterministic cell-buffer-to-SVG renderer and SVG-to-PNG rasterizer with the embedded `oXySol Mono` font (`publish = false`, never linked into default/release `oxysol`) | `ratatui` (default features off), `resvg` (with `text` and `fontdb`), `thiserror` |
 | `oxysol-mcp` | `dev/mcp-server/` | standalone MCP stdio server (decision T-91) that builds `oxysol` and drives it as a child process over `--dev-bridge`, so the session and every rule stay in `oxysol`: tools `new_game`, `step`, `capture_screenshot` (PNG as MCP image content), `get_state` (the export text as MCP text content), `get_screen` (the text frame as MCP text content), `get_logs` (ring buffer of the last 200 bridge responses) and `quit`; learns the games, themes, languages and rule options from the bridge's `describe` and writes them as suggestions in the `new_game` argument descriptions, never as `enum`s (`publish = false`, never linked into `oxysol`) | `rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror` |
-| `xtask` | `xtask/` | `check`, `report`, `affected`, `lint`, `docs`, `fonts`, `mst`, `sync-metadata`, `worktrees`, `preflight`, `version`; under feature `art`: `icon`, `locale-diff`, `screenshots`, `curated-seeds`, `scenarios` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `serde`, `serde_json`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer`; optional `oxysol-core`, `oxysol-tui`, `oxysol-snapshot`, `ratatui` (feature `art` only) |
+| `xtask` | `xtask/` | `check`, `report`, `affected`, `lint`, `docs`, `fonts`, `mst`, `sync-metadata`, `worktrees`, `preflight`, `version`; under feature `art`: `icon`, `locale-diff`, `screenshots`, `curated-seeds`, `scenarios`, `site-pages` | `oxysol-audio` (without `device`), `oxysol-mst`, `oxysol-music`, `midly`, `serde`, `serde_json`, `sha2`, `syn`, `proc-macro2`, `toml`, `toml_edit`, `thiserror`, `ra-ap-rustc_lexer`; optional `oxysol-core`, `oxysol-tui`, `oxysol-snapshot`, `ratatui` (feature `art` only) |
 
 `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-core`, `oxysol` → `oxysol-audio` → `oxysol-music`,
 `oxysol` (dev-dependency) → `oxysol-music`, `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-mst`,
@@ -83,7 +83,7 @@ assets/audio/<style>/          style.toml *.mst *.mid
 dev/snapshot/src/        lib.rs grid.rs shapes.rs raster.rs tests.rs
 dev/mcp-server/src/      lib.rs main.rs server.rs transport.rs offered.rs tools.rs error.rs build/ managed/ process/ test_support/ tests.rs real_game_tests.rs
 dev/scenarios/           *.jsonl sessions run by `cargo xtask-art scenarios`
-xtask/src/               main.rs art.rs check.rs check_capture.rs check_result.rs affected.rs docs.rs report.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/ curated_seeds/ locale_diff.rs preflight/ worktrees/ scenarios.rs scenarios/ icon/ screenshots/
+xtask/src/               main.rs art.rs check.rs check_capture.rs check_result.rs affected.rs docs.rs report.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/ curated_seeds/ locale_diff.rs preflight/ worktrees/ scenarios.rs scenarios/ icon/ screenshots/ site_pages/
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
 docs/                    site/ wiki/ tech/ task_list/
 .github/workflows/       pr.yml main.yml release.yml site.yml
@@ -913,7 +913,9 @@ pub struct NullClipboard;                                // every copy fails wit
   the two cannot differ; it scrolls by Up/Down/PgUp/PgDn/Home/End and the wheel inside the box of the Keys tab. The rules tab (`widgets/overlay/how_to_play/`)
   provides tabs for Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, sections Goal, Layout, Moves, Controls and Tips from
   `locales/*/rules.toml`, scrolling its text inside the dialog box. The Controls keys are read from `KEY_TABLE`;
-  texts name keys through placeholders such as `{hint}`. It opens through `Effect::HowToPlay` (main-menu item
+  texts name keys through placeholders such as `{hint}`. The Keys tab and the generated site controls page
+  read one shared topic list from `help.rs`; the site generator reads it through a `dev`-only `SiteKeyRow`
+  function re-exported by the overlay module, so the release build has no site API. It opens through `Effect::HowToPlay` (main-menu item
   "How to play", and `Nav::Rules`, key `i`, handled by `App` on every screen like `Nav::Help`); `App`
   picks the game of the board's session, else Klondike. Keys: Tab cycles the tabs, Left/Right switches
   games in Rules, Up/Down/PgUp/PgDn/Home/End and the wheel scroll, Esc/Enter/Close close; arrows, tabs and
@@ -1637,8 +1639,9 @@ Commands, CI jobs, release steps and test locations live in [workflow.md](workfl
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
 | `cargo xtask-art scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50`; a viewport below the minimum grid is skipped for a scenario that opens entries by id, because the game takes no key below its minimum grid (`oxysol_tui::widgets::too_small`) | local, after interface changes |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
+| `cargo xtask-art site-pages` | writes the generated controls page for every offered language and its entry in `SUMMARY.md`; a unit test compares the committed pages with the generator and names the command when stale | authoring; its test runs in every check |
 
-The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`, `curated-seeds`, `scenarios`) sit behind
+The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`, `curated-seeds`, `scenarios`, `site-pages`) sit behind
 the `art` feature of `xtask` so every other command builds without `oxysol-tui`, `oxysol-core`, `ratatui` and `oxysol-snapshot`
 (O-67 F4, T-76). Run them with `cargo xtask-art <command>` (alias of `cargo run -p xtask --features art --`); without the
 feature they fail with that hint. `cargo xtask check` builds and tests `xtask` with the feature, so the icon check
