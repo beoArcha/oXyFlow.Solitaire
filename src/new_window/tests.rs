@@ -56,7 +56,7 @@ fn windows_new_console_clears_inherited_windows_terminal_session() {
         args: os_strings(&["-fs"]),
         new_console: true,
     };
-    let command = command_of(&plan);
+    let command = command_of(&plan, &[]);
     assert!(
         command
             .get_envs()
@@ -201,4 +201,20 @@ fn the_failure_names_everything_that_was_tried_and_keeps_the_last_cause() {
     assert_eq!(error.tried(), "xterm, konsole");
     assert!(error.to_string().contains("xterm, konsole"));
     assert!(std::error::Error::source(&error).is_some());
+}
+
+#[test]
+fn the_new_window_gets_the_variables_of_its_context() {
+    let plan = Plan {
+        program: OsString::from("oxysol"),
+        args: Vec::new(),
+        new_console: true,
+    };
+    let env = [("OXYSOL_RELAUNCHED".to_owned(), "1".to_owned())];
+    let command = command_of(&plan, &env);
+    assert!(
+        command
+            .get_envs()
+            .any(|(name, value)| name == "OXYSOL_RELAUNCHED" && value == Some("1".as_ref()))
+    );
 }

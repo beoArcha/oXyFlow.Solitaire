@@ -8,8 +8,9 @@
 
 use std::path::Path;
 
+use oxysol::logging::RELAUNCH_VARIABLE;
 use oxysol::panic_hook::TEST_PANIC_VARIABLE;
-use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER};
+use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER, PREV_LOG_FILE};
 
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
@@ -190,6 +191,7 @@ fn the_child_gets_a_fixed_language_and_no_variable_of_the_host() {
         "WT_SESSION",
         "OXYSOL_LOG",
         "OXYSOL_TEST_PANIC",
+        RELAUNCH_VARIABLE,
     ] {
         assert!(
             envs.iter()
@@ -242,5 +244,59 @@ fn a_panic_leaves_a_log_record_and_a_failing_exit_code() {
         run.stderr().contains(LOG_FILE),
         "stderr was {:?}",
         run.stderr()
+    );
+}
+
+#[test]
+fn a_second_start_keeps_the_previous_run_and_its_panic_in_the_previous_log() {
+    let home = Home::new();
+    let first = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1")]);
+    assert!(!first.succeeded(), "{:?}", first.code());
+    let first_log =
+        std::fs::read_to_string(home.path().join(LOG_FILE)).expect("the first run's log");
+    assert!(
+        first_log.contains("oXySol starting"),
+        "log was {first_log:?}"
+    );
+    assert!(
+        first_log.contains("oxysol::critical"),
+        "log was {first_log:?}"
+    );
+    assert!(
+        first_log.contains("panic requested by OXYSOL_TEST_PANIC"),
+        "log was {first_log:?}"
+    );
+
+    let second = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1")]);
+    assert!(!second.succeeded(), "{:?}", second.code());
+    let previous =
+        std::fs::read_to_string(home.path().join(PREV_LOG_FILE)).expect("the previous run's log");
+    let current =
+        std::fs::read_to_string(home.path().join(LOG_FILE)).expect("the second run's log");
+    assert_eq!(previous, first_log);
+    assert!(
+        previous.contains("oXySol starting") && previous.contains("oxysol::critical"),
+        "previous log was {previous:?}"
+    );
+    assert!(current.contains("oXySol starting"), "log was {current:?}");
+    assert!(current.contains("oxysol::critical"), "log was {current:?}");
+}
+
+#[test]
+fn a_relaunched_child_appends_to_the_present_log() {
+    let home = Home::new();
+    let first = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1")]);
+    assert!(!first.succeeded(), "{:?}", first.code());
+    let first_log =
+        std::fs::read_to_string(home.path().join(LOG_FILE)).expect("the first run's log");
+
+    let second = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1"), (RELAUNCH_VARIABLE, "1")]);
+    assert!(!second.succeeded(), "{:?}", second.code());
+    let current = std::fs::read_to_string(home.path().join(LOG_FILE)).expect("the shared log");
+    assert!(current.starts_with(&first_log), "log was {current:?}");
+    assert!(current.len() > first_log.len(), "log was {current:?}");
+    assert!(
+        !home.path().join(PREV_LOG_FILE).exists(),
+        "a relaunch does not move the present log"
     );
 }

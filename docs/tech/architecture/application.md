@@ -41,7 +41,9 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   `new_window::open`, which tries the plans of `new_window::plans(&Context)` in order and returns; the parent exits
   with 0, or with 2 (`AppError::NewWindow`) when no console could be started. `Context` holds the OS
   (`HostOs`), executable, working directory, forwarded arguments (`forwarded` removes the flag; a new Windows console is started without `WT_SESSION`, so the child is not taken for Windows Terminal, O-109), `OXYSOL_HOME` /
-  `OXYSOL_LOG` and `$TERMINAL`; the plans are pure and unit-tested, only the spawn is not.
+  `OXYSOL_LOG` and `$TERMINAL`; the plans are pure and unit-tested, only the spawn is not. `main` adds
+  the relaunch marker (`OXYSOL_RELAUNCHED=1`) to the child's environment, so the child appends to the
+  same log instead of rotating it again (see [errors-logging.md](errors-logging.md)).
 - **Seeds (R-18):** the binary supplies fresh seeds through `Deps::seeds` (from
   `std::collections::hash_map::RandomState` mixed with the clock — no new dependency). `--seed <u64>`
   (`Deps::start_seed`) opens the main menu on the games dealt from that seed (`Stage::Variants`; Esc from them goes to
