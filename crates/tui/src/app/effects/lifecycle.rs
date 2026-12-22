@@ -96,7 +96,7 @@ impl App {
         self.emit(AppEvent::GameStarted { variant });
     }
 
-    fn abandoned_game(&self) -> Option<(Variant, bool)> {
+    pub(in crate::app) fn abandoned_game(&self) -> Option<(Variant, bool)> {
         if let Some(session) = self
             .screens
             .board

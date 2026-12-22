@@ -168,7 +168,7 @@ cards back.
 
 | Option | What it does |
 |---|---|
-| `--game <id>` | Start that game at once, for example `klondike_one`, `golf` or `spider_two`; a saved unfinished game is given up without a question. With `--seed <number>`, deal that seed |
+| `--game <id>` | Start that game at once, for example `klondike_one`, `golf` or `spider_two`; asks before giving up a saved unfinished game. With `--seed <number>`, deal that seed |
 | `--seed <number>` | Open the game choice with this seed (every game is dealt from it) |
 | `--lang <tag>` | Use this language for this run only, for example `pl-PL` or `pl`; the saved setting stays unchanged |
 | `-n`, `--new-window` | Open the game in its own console window and return to the prompt |

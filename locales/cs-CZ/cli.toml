@@ -19,8 +19,8 @@ Zobrazení:
   --no-fullscreen              spustit v okně bez ohledu na nastavení
 
 Hra:
-  --game <id>                  okamžitě spustit tuto hru; vzdát rozehranou
-                               partii
+  --game <id>                  okamžitě spustit tuto hru; zeptá se před
+                               vzdáním rozehrané partie
   --seed <u64>                 okamžitě zvolit hru pro tento seed
   --lang <tag>                 jazyk jen pro toto spuštění (např. pl-PL)
 

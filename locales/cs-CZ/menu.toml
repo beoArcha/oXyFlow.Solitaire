@@ -117,3 +117,6 @@ yes = "Ano"
 not_now = "Teď ne"
 accepted_notice = "Slabý zrak je zapnutý. Změňte to v Nastavení, Obrazovka."
 declined_notice = "Slabý zrak zůstává vypnutý. Zapněte ho v Nastavení, Obrazovka."
+
+[confirm]
+start_over_saved = "Vzdát rozehranou uloženou partii a rozdat novou?"

@@ -26,8 +26,9 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   occurrence. `--game` accepts the variant ids `Variant::from_slug` accepts (the canonical `spec().name` and its
   aliases) and starts the game through `Effect::Start` at the end of `App::new`: with `--seed` it deals that seed,
   otherwise it uses the saved options, undo mode and winnable-only search, like the game picker. A stored unfinished
-  game is given up without a question as with a new game from the menu. An unknown game is a usage error listing the
-  canonical ids on their own line. `--lang` accepts an offered locale id or a language tag `Locale::from_language_tag`
+  game with at least one move is given up only after the player confirms in a question on the main menu; without a
+  move it is given up at once, and a failed load leaves the saved game unknown and does not ask. An unknown game is
+  a usage error listing the canonical ids on their own line. `--lang` accepts an offered locale id or a language tag `Locale::from_language_tag`
   matches that is complete; an unknown or incomplete language is a usage error listing the offered ids. It selects
   the language of the help, the version, the errors and the game for this run only: `App` keeps the stored locale in
   `locale_baseline`, applies the run locale to `Settings::locale` for the screen and writes the stored locale again

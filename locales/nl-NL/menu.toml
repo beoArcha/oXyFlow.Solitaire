@@ -117,3 +117,6 @@ yes = "Ja"
 not_now = "Niet nu"
 accepted_notice = "Slechtziendheid is aan. Wijzig in Instellingen, Scherm."
 declined_notice = "Slechtziendheid blijft uit. Zet aan in Instellingen, Scherm."
+
+[confirm]
+start_over_saved = "Het onafgemaakte opgeslagen spel opgeven en een nieuw spel starten?"

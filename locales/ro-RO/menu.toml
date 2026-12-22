@@ -117,3 +117,6 @@ yes = "Da"
 not_now = "Nu acum"
 accepted_notice = "Vederea scăzută este pornită. Schimb-o în Setări, Ecran."
 declined_notice = "Vederea scăzută rămâne oprită. Pornește-o în Setări, Ecran."
+
+[confirm]
+start_over_saved = "Abandonezi jocul salvat în curs și împarți altul?"

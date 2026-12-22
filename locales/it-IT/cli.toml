@@ -18,8 +18,8 @@ Visualizzazione:
   --no-fullscreen              avvia in finestra
 
 Partita:
-  --game <id>                  avvia subito questa partita; quella salvata
-                               viene abbandonata
+  --game <id>                  avvia subito questa partita; chiede prima
+                               di abbandonare la partita salvata
   --seed <u64>                 scegli una partita per questo seed
   --lang <tag>                 lingua solo per questa esecuzione (es. pl-PL)
 

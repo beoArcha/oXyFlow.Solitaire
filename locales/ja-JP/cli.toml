@@ -18,7 +18,8 @@ Display:
   --no-fullscreen              start in a window, whatever the setting says
 
 Game:
-  --game <id>                  start this game at once; a saved game is given up
+  --game <id>                  このゲームをすぐに開始。保存した途中の
+                               ゲームをあきらめる前に確認します
   --seed <u64>                 choose a game for this seed at once
   --lang <tag>                 language for this run only (e.g. pl-PL)
 

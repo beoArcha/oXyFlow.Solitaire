@@ -18,8 +18,8 @@ Weergave:
   --no-fullscreen              start in venster, ongeacht instelling
 
 Spel:
-  --game <id>                  start dit spel direct; een opgeslagen spel
-                               wordt opgegeven
+  --game <id>                  start dit spel direct; vraagt het
+                               voordat een opgeslagen spel wordt opgegeven
   --seed <u64>                 kies direct een spel voor deze seed
   --lang <tag>                 taal alleen voor deze start (bijv. pl-PL)
 

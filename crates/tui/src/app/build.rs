@@ -6,6 +6,8 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::time::Instant;
 
+use oxysol_core::Variant;
+
 use super::display::FullScreenState;
 use super::priority::PriorityState;
 use super::screen::Screens;
@@ -137,13 +139,23 @@ impl App {
         app.sync_priority();
         app.refresh_view();
         if let Some(variant) = start_game {
-            app.apply(Effect::Start {
-                variant,
-                seed: start_seed,
-                undo_allowed: app.settings.undo_allowed,
-            });
+            app.start_from_command_line(variant, start_seed);
         }
         app
+    }
+
+    fn start_from_command_line(&mut self, variant: Variant, seed: Option<u64>) {
+        let start = Effect::Start {
+            variant,
+            seed,
+            undo_allowed: self.settings.undo_allowed,
+        };
+        match self.abandoned_game() {
+            Some((_, true)) => {
+                self.push_alert(Modal::confirm("menu.confirm.start_over_saved", start))
+            }
+            _ => self.apply(start),
+        }
     }
 
     /// A saved sound style that no longer exists falls back to the default style.
