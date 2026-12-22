@@ -118,4 +118,4 @@ accepted_notice = "Tryb słabowidzący włączony. Zmień: Ustawienia, Ekran."
 declined_notice = "Tryb słabowidzący wyłączony. Włącz: Ustawienia, Ekran."
 
 [confirm]
-start_over_saved = "Poddać zapisaną grę w toku i rozdać nową?"
+start_over_saved = "Poddać niedokończoną grę i rozdać nową?"

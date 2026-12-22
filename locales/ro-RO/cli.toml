@@ -18,7 +18,7 @@ Afișare:
   --no-fullscreen              pornește într-o fereastră, indiferent de setare
 
 Joc:
-  --game <id>                  pornește imediat acest joc; întreabă întâi
+  --game <id>                  pornește imediat acest joc; întreabă
                                înainte de a abandona jocul salvat
   --seed <u64>                 alege imediat un joc pentru această sămânță
   --lang <tag>                 limba doar pentru această rulare (de ex. pl-PL)
