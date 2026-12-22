@@ -17,7 +17,7 @@ not_yet = "Inte ännu"
 back = "Tillbaka"
 
 [footer]
-scroll = "Upp Ner Bläddra"
+scroll = "{up} {down} Bläddra"
 button = "Knapp"
 list = "Lista"
 back = "Tillbaka"

@@ -17,7 +17,7 @@ not_yet = "Ainda não"
 back = "Voltar"
 
 [footer]
-scroll = "Cima Baixo Rolar"
+scroll = "{up} {down} Rolar"
 button = "Botão"
 list = "Lista"
 back = "Voltar"

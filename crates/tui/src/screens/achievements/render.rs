@@ -12,8 +12,7 @@ use super::super::focus::{button_style, marker};
 use super::table::text_width;
 use super::{AchievementsScreen, Stop, centered};
 use crate::action::Nav;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::{t, t_keys, tf};
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
 
@@ -26,25 +25,33 @@ const FOOTER_ROWS: u16 = 1;
 /// The gap between two footer segments: three columns.
 const SEGMENT_GAP: &str = "   ";
 
-fn footer_segments(stop: Stop) -> Vec<Segment> {
+/// The key line of the achievements footer: the scrolling hint, the Tab hint, the action buttons
+/// and Esc. When the whole row does not fit in `width` columns, the scrolling hint goes first and
+/// the Tab hint second; the actions and Esc always stay, and their keys remain listed in the help
+/// window.
+fn footer_segments(stop: Stop, width: u16) -> Vec<Segment> {
     let focus_label = match stop {
         Stop::List => "achievements.footer.button",
         Stop::Back => "achievements.footer.list",
     };
-    let mut segments = vec![Segment::plain(t("achievements.footer.scroll"))];
-    let buttons = [
-        Some((Nav::FocusNext, focus_label)),
-        (stop == Stop::Back).then_some((Nav::Select, "achievements.footer.back")),
-        Some((Nav::Back, "achievements.footer.back")),
-        Some((Nav::Help, "help.action.help")),
-    ];
-    for (action, label) in buttons.into_iter().flatten() {
-        if let Some(key) = primary_key(action) {
-            segments.push(Segment::plain(SEGMENT_GAP));
-            segments.push(Segment::button(action, format!("{key} {}", t(label))));
-        }
+    let mut entries: Vec<Segment> = vec![Segment::plain(t_keys("achievements.footer.scroll"))];
+    let mut droppable = 1;
+    if let Some(tab) = footer::key_button(Nav::FocusNext, focus_label) {
+        entries.push(tab);
+        droppable += 1;
     }
-    segments
+    if stop == Stop::Back
+        && let Some(enter) = footer::key_button(Nav::Select, "achievements.footer.back")
+    {
+        entries.push(enter);
+    }
+    if let Some(back) = footer::key_button(Nav::Back, "achievements.footer.back") {
+        entries.push(back);
+    }
+    if let Some(help) = footer::key_button(Nav::Help, "help.action.help") {
+        entries.push(help);
+    }
+    footer::fit_row(entries, droppable, width, SEGMENT_GAP)
 }
 
 impl AchievementsScreen {
@@ -83,7 +90,7 @@ impl AchievementsScreen {
         self.footer = footer::draw(
             frame,
             footer_area,
-            &footer_segments(self.stop),
+            &footer_segments(self.stop, footer_area.width),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,

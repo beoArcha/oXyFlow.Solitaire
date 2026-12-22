@@ -196,21 +196,20 @@ fn every_button_of_the_statistics_does_what_its_key_does() {
             h.app.apply(Effect::Goto(Screen::Stats));
             h
         };
-        let buttons = [
+        let buttons = buttons_of(&[
+            (Action::Nav(Nav::FocusNext), "stats.footer_focus"),
+            (Action::Nav(Nav::Select), "stats.footer_replay"),
+            (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
             (
-                Action::Nav(Nav::FocusNext),
-                t("stats.footer_focus").into_owned(),
+                Action::Stats(StatsCommand::CheckWinnable),
+                "stats.footer_check",
             ),
             (
-                Action::Nav(Nav::Select),
-                t("stats.footer_replay").into_owned(),
+                Action::Stats(StatsCommand::CheckAllWinnable),
+                "stats.footer_check_all",
             ),
-            (
-                Action::Stats(StatsCommand::CopySeed),
-                t("stats.footer_copy").into_owned(),
-            ),
-            (Action::Nav(Nav::Back), t("stats.footer_back").into_owned()),
-        ];
+            (Action::Nav(Nav::Back), "stats.footer_back"),
+        ]);
         assert_clicks_match_keys(locale, &setup, &buttons, "statistics");
     });
 }

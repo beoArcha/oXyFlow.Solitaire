@@ -95,6 +95,42 @@ pub fn key_segments(hints: &[KeyHint]) -> Vec<Segment> {
     segments
 }
 
+/// One button of a key line: the primary key of `action` from the key table and the localized
+/// `label`, or `None` when the action has no key.
+pub fn key_button(action: impl Into<Action>, label: &str) -> Option<Segment> {
+    let action = action.into();
+    let key = primary_key(action)?;
+    Some(Segment::button(action, format!("{key} {}", t(label))))
+}
+
+/// The segments of a key line that fits `width` columns: while the row is wider than `width` and
+/// `droppable` entries are left, the first droppable entry goes; the entries that stay are joined
+/// with `gap` between them. The caller lists the droppable entries first, in the order they go,
+/// and never lists an action among them, so the actions and the way back always stay visible and
+/// clickable; their keys remain listed in the help window.
+pub fn fit_row(entries: Vec<Segment>, droppable: usize, width: u16, gap: &str) -> Vec<Segment> {
+    let gap_width = columns_of(gap);
+    let row_width = |entries: &[Segment]| {
+        entries
+            .iter()
+            .map(|segment| columns_of(&segment.text))
+            .sum::<u16>()
+            + gap_width * u16::try_from(entries.len().saturating_sub(1)).unwrap_or(u16::MAX)
+    };
+    let mut dropped = 0;
+    while dropped < droppable && row_width(&entries[dropped..]) > width {
+        dropped += 1;
+    }
+    let mut segments = Vec::with_capacity(entries.len() * 2);
+    for (index, entry) in entries.into_iter().skip(dropped).enumerate() {
+        if index > 0 {
+            segments.push(Segment::plain(gap));
+        }
+        segments.push(entry);
+    }
+    segments
+}
+
 /// Draws `segments` in `area` and returns the buttons: centred when `align` is
 /// [`Alignment::Center`], starting at the left edge otherwise. `base` is the style of the text;
 /// a button under the pointer is drawn with it reversed.
@@ -273,5 +309,76 @@ mod tests {
         assert_eq!(split_key("Enter Select"), ("Enter", " Select"));
         assert_eq!(split_key("Shift+R Restart"), ("Shift+R", " Restart"));
         assert_eq!(split_key("Esc"), ("Esc", ""));
+    }
+
+    fn row_entries() -> Vec<Segment> {
+        vec![
+            Segment::plain("Up Down Select"),
+            Segment::button(Nav::FocusNext, "Tab Buttons"),
+            Segment::button(Nav::Select, "Enter Play again"),
+            Segment::button(Nav::Back, "Esc Back"),
+        ]
+    }
+
+    fn texts(segments: &[Segment]) -> Vec<&str> {
+        segments
+            .iter()
+            .map(|segment| segment.text.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn fit_row_keeps_the_whole_row_when_it_fits() {
+        let fitted = fit_row(row_entries(), 2, 100, "  ");
+        assert_eq!(
+            texts(&fitted),
+            [
+                "Up Down Select",
+                "  ",
+                "Tab Buttons",
+                "  ",
+                "Enter Play again",
+                "  ",
+                "Esc Back"
+            ]
+        );
+    }
+
+    #[test]
+    fn fit_row_drops_the_plain_hint_first_and_only_as_much_as_needed() {
+        let fitted = fit_row(row_entries(), 2, 40, "  ");
+        assert_eq!(
+            texts(&fitted),
+            ["Tab Buttons", "  ", "Enter Play again", "  ", "Esc Back"]
+        );
+        let fitted = fit_row(row_entries(), 2, 55, "  ");
+        assert_eq!(
+            texts(&fitted),
+            [
+                "Up Down Select",
+                "  ",
+                "Tab Buttons",
+                "  ",
+                "Enter Play again",
+                "  ",
+                "Esc Back"
+            ]
+        );
+    }
+
+    #[test]
+    fn fit_row_drops_the_tab_hint_next_but_never_an_action() {
+        let fitted = fit_row(row_entries(), 2, 30, "  ");
+        assert_eq!(texts(&fitted), ["Enter Play again", "  ", "Esc Back"]);
+        let fitted = fit_row(row_entries(), 2, 20, "  ");
+        assert_eq!(texts(&fitted), ["Enter Play again", "  ", "Esc Back"]);
+    }
+
+    #[test]
+    fn key_button_takes_its_key_from_the_key_table() {
+        let button = key_button(Nav::Back, "help.action.back").expect("Esc is bound");
+        assert_eq!(button.text, "Esc Back");
+        assert_eq!(button.action, Some(Action::Nav(Nav::Back)));
+        assert!(key_button(Nav::Up, "help.action.up").is_some());
     }
 }

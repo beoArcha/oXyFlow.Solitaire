@@ -17,7 +17,7 @@ not_yet = "Noch nicht"
 back = "Zurück"
 
 [footer]
-scroll = "Auf Ab Scrollen"
+scroll = "{up} {down} Scrollen"
 button = "Taste"
 list = "Liste"
 back = "Zurück"

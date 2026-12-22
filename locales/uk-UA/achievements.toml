@@ -17,7 +17,7 @@ not_yet = "Ще ні"
 back = "Назад"
 
 [footer]
-scroll = "Вгору Вниз Гортати"
+scroll = "{up} {down} Гортати"
 button = "Кнопка"
 list = "Список"
 back = "Назад"

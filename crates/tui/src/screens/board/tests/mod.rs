@@ -21,6 +21,7 @@ mod guidance;
 mod guide_new_game;
 mod guide_window;
 mod guide_winnable;
+mod header;
 mod layout;
 mod low_vision;
 mod mouse;

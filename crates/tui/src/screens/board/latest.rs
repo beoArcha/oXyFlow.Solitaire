@@ -6,6 +6,7 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
 
+use super::header::RIGHT_EDGE_MARGIN;
 use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
@@ -13,15 +14,16 @@ use crate::widgets::guide;
 use crate::widgets::text::columns_of;
 
 /// The corner on the header row: right aligned in the columns from `shown_end` (one past the
-/// last fact) to the right end of `header`.
+/// last fact) to one cell before the right end of `header`, which stays free like the facts'.
 pub(super) fn on_header(frame: &mut Frame, header: Rect, shown_end: u16, ctx: &ViewCtx<'_>) {
+    let right = header.right().saturating_sub(RIGHT_EDGE_MARGIN);
     let from = shown_end.saturating_add(1);
-    if from >= header.right() {
+    if from >= right {
         return;
     }
     crate::screens::latest::draw_right(
         frame,
-        Rect::new(from, header.y, header.right() - from, 1),
+        Rect::new(from, header.y, right - from, 1),
         ctx.theme.style(Token::Success, Token::Background),
         ctx,
     );

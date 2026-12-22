@@ -17,7 +17,7 @@ not_yet = "Zatím ne"
 back = "Zpět"
 
 [footer]
-scroll = "Nahoru Dolů Posun"
+scroll = "{up} {down} Posun"
 button = "Tlačítko"
 list = "Seznam"
 back = "Zpět"

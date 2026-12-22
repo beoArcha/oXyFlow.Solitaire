@@ -1,59 +1,91 @@
 use super::support::{open_stats, three_games};
-use crate::action::Screen;
-use crate::i18n::{Locale, set_locale, t};
+use crate::action::{Action, Nav, Screen, StatsCommand};
+use crate::i18n::{Locale, set_locale, t, t_keys};
+use crate::input::primary_key;
 use crate::settings::Settings;
+use crate::test_support::Harness;
 
-const FOOTER_KEYS: [&str; 7] = [
-    "stats.footer_list",
-    "stats.footer_focus",
-    "stats.footer_replay",
-    "stats.footer_copy",
-    "stats.footer_check",
-    "stats.footer_check_all",
-    "stats.footer_back",
-];
-
-fn footer_entries(locale: Locale) -> Vec<String> {
-    set_locale(locale);
-    let entries = FOOTER_KEYS.iter().map(|key| t(key).into_owned()).collect();
-    set_locale(Locale::EnUs);
-    entries
+/// The drawn text of a footer entry: the primary key of `action` from the key table and the
+/// localized label of the screen, so the test follows the key table when a binding changes.
+fn entry(action: impl Into<Action>, label: &str) -> String {
+    let action = action.into();
+    let key = primary_key(action).unwrap_or_default();
+    format!("{key} {}", t(label))
 }
 
-fn assert_spaced_footer(locale: Locale, width: u16, height: u16) {
-    let entries = footer_entries(locale);
+/// The action entries of the statistics footer, in the order they are drawn: play again, copy,
+/// check, check all and Esc. They never drop, at any width.
+fn actions() -> Vec<String> {
+    [
+        (Action::Nav(Nav::Select), "stats.footer_replay"),
+        (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
+        (
+            Action::Stats(StatsCommand::CheckWinnable),
+            "stats.footer_check",
+        ),
+        (
+            Action::Stats(StatsCommand::CheckAllWinnable),
+            "stats.footer_check_all",
+        ),
+        (Action::Nav(Nav::Back), "stats.footer_back"),
+    ]
+    .into_iter()
+    .map(|(action, label)| entry(action, label))
+    .collect()
+}
+
+fn open(locale: Locale, width: u16, height: u16) -> Harness {
+    set_locale(locale);
     let mut storage = three_games();
     storage.settings = Some(Settings {
         locale,
         ..Settings::default()
     });
-    let mut h = open_stats(storage, width, height);
-    let lines = h.lines();
-    let footer = lines.last().cloned().unwrap_or_default();
-    let mut end: Option<usize> = None;
-    for entry in &entries {
-        let from = end.unwrap_or(0);
-        let Some(offset) = footer[from..].find(entry.as_str()) else {
-            panic!("{locale:?} {width}x{height}: {entry:?} is not in the footer {footer:?}");
-        };
-        let start = from + offset;
-        if let Some(previous) = end {
-            let gap = &footer[previous..start];
-            assert!(
-                gap.contains(' ') && gap.trim().is_empty(),
-                "{locale:?} {width}x{height}: no space between two footer entries in {footer:?}"
-            );
-        }
-        end = Some(start + entry.len());
-    }
-    assert_eq!(h.app.screen(), Screen::Stats);
+    open_stats(storage, width, height)
 }
 
 #[test]
-fn the_statistics_footer_puts_a_space_between_every_pair_of_entries() {
+fn every_offered_language_shows_all_actions_uncut_at_100_by_30() {
     for locale in Locale::offered() {
-        assert_spaced_footer(locale, 100, 30);
-        assert_spaced_footer(locale, 100, 60);
-        assert_spaced_footer(locale, 200, 60);
+        let mut h = open(locale, 100, 30);
+        let footer = h.lines().last().cloned().unwrap_or_default();
+        for expected in actions() {
+            assert!(
+                footer.contains(&expected),
+                "{locale:?} 100x30: {expected:?} is not in the footer {footer:?}"
+            );
+        }
+        assert_eq!(h.app.screen(), Screen::Stats);
     }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_wide_screen_shows_the_full_footer_in_every_offered_language() {
+    for locale in Locale::offered() {
+        let mut h = open(locale, 200, 60);
+        let footer = h.lines().last().cloned().unwrap_or_default();
+        let mut expected = vec![
+            t_keys("stats.footer_list"),
+            entry(Action::Nav(Nav::FocusNext), "stats.footer_focus"),
+        ];
+        expected.extend(actions());
+        let mut end = 0;
+        for text in &expected {
+            let Some(offset) = footer[end..].find(text.as_str()) else {
+                panic!("{locale:?} 200x60: {text:?} is not in the footer {footer:?}");
+            };
+            let start = end + offset;
+            if end > 0 {
+                let gap = &footer[end..start];
+                assert!(
+                    gap.contains(' ') && gap.trim().is_empty(),
+                    "{locale:?} 200x60: no space between two entries in {footer:?}"
+                );
+            }
+            end = start + text.len();
+        }
+        assert_eq!(h.app.screen(), Screen::Stats);
+    }
+    set_locale(Locale::EnUs);
 }
