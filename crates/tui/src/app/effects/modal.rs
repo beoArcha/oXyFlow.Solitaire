@@ -12,7 +12,7 @@ impl App {
         if self.modal.as_ref() == Some(&modal) || self.pending_alerts.contains(&modal) {
             return;
         }
-        if self.modal.is_none() && self.pending_alerts.is_empty() {
+        if !self.modal_takes_keys() && self.pending_alerts.is_empty() {
             self.open_modal(modal);
         } else {
             self.pending_alerts.push_back(modal);
@@ -20,7 +20,7 @@ impl App {
     }
 
     pub(in crate::app) fn show_next_alert(&mut self) {
-        if self.modal.is_none()
+        if !self.modal_takes_keys()
             && let Some(modal) = self.pending_alerts.pop_front()
         {
             self.open_modal(modal);
