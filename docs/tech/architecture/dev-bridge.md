@@ -30,7 +30,7 @@ Optional flags valid alongside `--dev-bridge`:
 - `--seed <u64>`: default starting seed used by `start` when `seed` is omitted in JSON (and initial seed counter for games dealt from the menu).
 - `--dev-log <path>`: append-only JSON-lines trace file recording every command, state transition, focus change, move result, and engine/protocol error with `frame_id`. Fails immediately at start-up with a non-zero exit code if `<path>` cannot be opened. Passing `--dev-log` without `--dev-bridge` exits with code 2.
 
-To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../dev/scenarios/README.md) and runs across viewports via `cargo xtask-art scenarios`.
+To run a whole scenario file instead of typing commands, see [Running a script](#running-a-script). A baseline pack of scenarios for every screen and dialog lives in [the baseline scenario pack](../../../dev/scenarios/README.md) and runs across viewports via `cargo xtask-art scenarios`.
 
 ## Protocol commands (`stdin`)
 
@@ -188,7 +188,7 @@ A `start` that ran is recorded (`started` or `restarted`) even when its response
 
 ## MCP (decision T-91)
 
-The MCP server is a program of its own, `oxysol-mcp` (`dev/mcp-server`, not part of `oxysol` and added by no feature): it builds the game, starts it as a child over `--dev-bridge` and turns each MCP tool call into one or more bridge commands, so the session and every rule stay in `oxysol`. It answers `initialize`, `ping` and `tools/list` while the game builds; the tools, the launch command, the waiting and the registration in MCP clients are in [`dev/mcp-server/README.md`](../../dev/mcp-server/README.md). The repository registers it for its agents in `.mcp.json` at its root.
+The MCP server is a program of its own, `oxysol-mcp` (`dev/mcp-server`, not part of `oxysol` and added by no feature): it builds the game, starts it as a child over `--dev-bridge` and turns each MCP tool call into one or more bridge commands, so the session and every rule stay in `oxysol`. It answers `initialize`, `ping` and `tools/list` while the game builds; the tools, the launch command, the waiting and the registration in MCP clients are in [`dev/mcp-server/README.md`](../../../dev/mcp-server/README.md). The repository registers it for its agents in `.mcp.json` at its root.
 
 The server learns the values a `start` accepts from the bridge's `describe` (see [What a start offers](#what-a-start-offers)): the games, the themes, the languages and the rule options become suggestions in the descriptions of the `new_game` arguments, never `enum`s, and a name the code no longer accepts is still refused by the game with its valid ones. `oxysol --dev-bridge` keeps taking any spelling it accepts; MCP is one more client of that protocol, not another bridge.
 

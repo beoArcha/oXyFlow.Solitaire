@@ -142,7 +142,7 @@ open, M-28 to M-33, all in phase 9.
 ### M-07, M-08, M-09, M-10 — Rules of Klondike, Spider, FreeCell, Pyramid
 
 - **Branch:** `docs/M-0X-wiki-<game>` · **File:** `docs/wiki/rules/<game>.md` (one game per card)
-- **Read also:** the card of that game in `docs/task_list/phase-2.md` — it is the only source.
+- **Read also:** the card of that game in `docs/task_list/phase-02.md` — it is the only source.
 - **Do:** explain the game to a player in plain English under the headings Goal, Layout, Moves,
   Stock, Winning, Variants. Use card-table words, never code names such as `Move::Stock`. Do not add
   a rule that is not in the source card and do not omit one.
@@ -449,7 +449,7 @@ Count: 12 suit glyphs + 3 court emblems + 10 back glyphs = **25 assigned**; rese
 
 - **Status:** replaced on 2026-12-14 (T-93). The player site is the one home of these pages: M-30 (installation and
   requirements) went into P8-25, M-31 (controls) into P9-32, and M-32 (decks, themes, sound) and M-33 (accessibility, FAQ) into
-  P7-02, all in `phase-9.md`.
+  P7-02, all in `phase-09.md`.
 
 ### M-35 — Polish copy edit and glossary
 

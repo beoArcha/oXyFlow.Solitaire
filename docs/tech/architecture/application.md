@@ -1,0 +1,87 @@
+# Application (`oxysol`)
+
+The binary that wires the packages together: persistence, the command line, seeds, the console,
+priority and the clipboard. Part of the [architecture contract](README.md).
+
+- **Persistence:** `SqliteStorage` implements `Storage` over `oxysol.db` in the data directory
+  (`OXYSOL_HOME` overrides; an `oxysol.portable` file beside the executable selects `data/` beside it, R-21). Tables: `settings` (one row, JSON), `games` (id, variant, seed,
+  started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed, options, proof, restarts, manual_moves, quick_moves, finish_moves, failed_quick, quick_streak, is_deleted, hint_moves, undo_moves), `saved_game` (one row: game id, `SessionRecord`
+  as JSON, elapsed_ms, app_version), `counters` (`key TEXT PRIMARY KEY, value INTEGER NOT NULL`) and `achievements` (`id TEXT PRIMARY KEY, earned_at INTEGER NOT NULL`). Counter updates (`src/storage/counters.rs`) run in one transaction with one `INSERT ... ON CONFLICT DO UPDATE ... RETURNING value` statement per change (never read-modify-write) so two windows do not lose an update; achievements write with `INSERT OR IGNORE` using the caller's `earned_at_ms` timestamp, and `clear_history` leaves both tables untouched. Schema version in `PRAGMA user_version` (9: v9 added `games.hint_moves` and `games.undo_moves`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0, O-160; 8: v8 added `counters` and `achievements` with `CREATE TABLE IF NOT EXISTS` and no backfill from old history, O-121; 7: v7 added `games.is_deleted INTEGER NOT NULL DEFAULT 0` for soft-deleting history while keeping `saved_game`, O-120; 6: v6 added `games.options TEXT NOT NULL DEFAULT '{}'`; 5: v5 added `games.manual_moves`, `quick_moves`, `finish_moves`, `failed_quick` and `quick_streak`, each `INTEGER NOT NULL DEFAULT 0`, so older rows read 0 and show no assist line; 4: v4 added `games.restarts INTEGER NOT NULL DEFAULT 0`, so older rows read 0; 3: v3 added `games.proof TEXT`, NULL until the solver has answered; 2: v2 added `games.moves` — NULL for older rows — and `games.undo_allowed INTEGER NOT NULL DEFAULT 1`, by forward migration); a version newer than
+  the app knows is `StorageError::Incompatible`; a file that is not a readable database is
+  `StorageError::Corrupt` and is renamed to `*.corrupt`. A missing row is `Ok(None)`. The TUI decides
+  how to react (alert, defaults) and logs there. A settings save merges (O-152): `SqliteStorage` keeps
+  the JSON it last read or wrote, reads the stored JSON in the same transaction, and writes the new
+  value only for the keys whose value differs from that kept one, so another window's unrelated change
+  survives; nested objects merge key by key and a list is replaced as a whole. A key that neither
+  window knows (written by a newer version) stays. A settings read is per key (O-187): a value this
+  build cannot read, such as a theme or a language of a newer version or a wrong type inside the
+  sound settings, counts as missing for its own key only (a list as a whole), every other setting
+  keeps its stored value, and `read_settings` logs one line per unreadable key, naming its path.
+  The kept copy carries the loaded value at that path, so the row keeps the unreadable value until
+  the player changes that setting and going forward to the newer version restores it. Stored text
+  that is not a readable JSON object behaves as before: the load fails, and a save replaces it.
+- **Command line (T-10, T-28, T-103):** `src/cli.rs` parses `--version` / `-V`, `--help` / `-h`, `--ascii`, `--colors`, `--game <id>`,
+  `--seed`, `--lang <tag>`, `--fullscreen` / `-f` / `-fs`, `--no-fullscreen` (the last full-screen flag wins),
+  `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). A repeated value option takes its last
+  occurrence. `--game` accepts the variant ids `Variant::from_slug` accepts (the canonical `spec().name` and its
+  aliases) and starts the game through `Effect::Start` at the end of `App::new`: with `--seed` it deals that seed,
+  otherwise it uses the saved options, undo mode and winnable-only search, like the game picker. A stored unfinished
+  game is given up without a question as with a new game from the menu. An unknown game is a usage error listing the
+  canonical ids on their own line. `--lang` accepts an offered locale id or a language tag `Locale::from_language_tag`
+  matches that is complete; an unknown or incomplete language is a usage error listing the offered ids. It selects
+  the language of the help, the version, the errors and the game for this run only: `App` keeps the stored locale in
+  `locale_baseline`, applies the run locale to `Settings::locale` for the screen and writes the stored locale again
+  when another setting is saved, so the override never reaches storage; changing the language in Settings or the menu
+  clears the baseline and saves the new language. `main` selects the last valid `--lang` with `cli::requested_locale`
+  before `parse` so the error text uses the language of the line; `parse` is pure. `--game` and `--lang` conflict with
+  the dev modes. The help lists exit codes `0` (success), `1` (the game stopped because of an error) and `2` (wrong
+  arguments or no console window). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see [dev-bridge.md](dev-bridge.md)) over `stdin`/`stdout` without touching SQLite or the terminal, emitting layout-linter `warnings` in every bridge response and `"kind":"warning"` entries in `--dev-log` (P8-06). The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`) through the injected `oxysol-snapshot` crate (passing `headless.theme().default_rgb()` for the SVG options, and rasterizing the PNG with a font database holding only the embedded `oXySol Mono`, never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject the dev flags as unknown and `--help` never lists them. `--dev-script <file> --dev-out <dir>` (P7-08, `src/dev_bridge/script.rs`, `manifest.rs`, `entry.rs`; optional `--dev-viewport <cols>x<rows>` and `--dev-strict`) runs a scenario file through the same session and log as the bridge, with no `stdin` or terminal: details of flags, folder rules, strict mode and manifest are in [dev-bridge.md](dev-bridge.md). `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
+  copyright with the license, built from `CARGO_PKG_AUTHORS` and `CARGO_PKG_LICENSE` through `cli.version_legal`. With `--new-window`, `main` starts only the log and calls
+  `new_window::open`, which tries the plans of `new_window::plans(&Context)` in order and returns; the parent exits
+  with 0, or with 2 (`AppError::NewWindow`) when no console could be started. `Context` holds the OS
+  (`HostOs`), executable, working directory, forwarded arguments (`forwarded` removes the flag; a new Windows console is started without `WT_SESSION`, so the child is not taken for Windows Terminal, O-109), `OXYSOL_HOME` /
+  `OXYSOL_LOG` and `$TERMINAL`; the plans are pure and unit-tested, only the spawn is not.
+- **Seeds (R-18):** the binary supplies fresh seeds through `Deps::seeds` (from
+  `std::collections::hash_map::RandomState` mixed with the clock — no new dependency). `--seed <u64>`
+  (`Deps::start_seed`) opens the main menu on the games dealt from that seed (`Stage::Variants`; Esc from them goes to
+  the menu items). "New game from seed" no longer reaches that stage. Every other new game takes a fresh seed. The board header shows the seed; the menu offers "New game from seed".
+- **Full screen (R-22, T-33):** `Settings::full_screen` is `Auto` (default), `On` or `Off`; `--fullscreen` and
+  `--no-fullscreen` (`Cli::full_screen`) override it until the player changes the setting. `App` asks the pure
+  `settings::decide(setting, flag, owns_window, kind)` at start and on every change of the setting and calls the
+  `ConsoleDisplay` trait of `Deps::display`; `src/console/display.rs` implements it (`ConsoleWindow`) with
+  `SetConsoleDisplayMode`, falling back to a posted Alt+Enter checked by `GetConsoleDisplayMode`, and leaves full screen
+  when dropped. Terminals the game cannot switch get one hint in the `Now:` slot (`board.status.full_screen_*`).
+- **Window size (O-111):** `Settings::window_size` (`WindowSize { Small, Medium, Large }`, default `Small` 130 × 40,
+  `Medium` 195 × 60, `Large` 260 × 80; older values without the field load as `Small`) sits in `Screen` next to
+  `Full screen`. `ConsoleDisplay::set_window_size(columns, rows) -> bool` (`NullConsoleDisplay` returns `false`) requests
+  the size only when `owns_window` is true, `kind == TerminalKind::ClassicConsole` and the window is not in full screen:
+  on start (`App::new`), on leaving full screen and when `window_size` changes while windowed. `ConsoleWindow` calls
+  `console::set_owned_window_size`, which clamps to `GetLargestConsoleWindowSize` (`fit_window`) and applies buffer and
+  window size on `CONOUT$` via `SetConsoleScreenBufferSize` / `SetConsoleWindowInfo` (with a VT `CSI 8;rows;cols t` fallback
+  while in the alternate screen buffer); `console::widen_owned_window()` still ensures at least 130 × 30 early in `main`. `FontFacts` carries `owns_window` and `full_screen_active` so Settings shows the row
+  unavailable with a true reason on unowned consoles or other terminals and explains when full screen defers the resize.
+- **Console font (P3-16, T-35):** `src/console/font.rs`. `trait Console { fn font(&self) -> io::Result<FontInfo>; fn set_font(&mut self,
+  font: &FontInfo) -> io::Result<()> }` is the only code that talks to the system; `ClassicConsole` implements it with
+  `GetCurrentConsoleFontEx` / `SetCurrentConsoleFontEx` (kernel32, `extern "system"`, one justified `unsafe` each, no `windows-sys`) and
+  refuses with `Unsupported` off Windows. `FontZoom` (`ConsoleFont`) reads the start font once, then each step reads the font again and
+  asks the pure `target_height(start, current, FontStep)` (±2 px, 8 to 72, Reset to the start height) and sets the same font with only
+  the size changed (the face, family, weight and index are kept; a step passes width 0, Reset restores the start width). A refusal is
+  logged at `info` and the step reports no change. `main` builds it only for `TerminalKind::ClassicConsole` and when the font can be read.
+- **Process priority (P4-13):** `Settings::process_priority` (`ProcessPriority`: `Highest`, `High`, `Normal` default, `Low`,
+  `Lowest`; never real time) sits in the `Screen` tab (O-103, replacing the `Performance` group of O-96) and keeps the Interface path: a change is previewed and
+  confirmed like the Interface rows. `--priority <level>` (`Cli::priority`, `DisplayDeps::priority.flag`) wins until the player changes the
+  setting. `App` asks the `PriorityControl` trait (`DisplayDeps::priority`) at start and on every change of the level, once
+  per level; the answer is a `PriorityOutcome` (`Applied`, `NeedsPrivileges`, `Failed`) that the row shows beside the value
+  (`FontFacts::priority`), never an error log per frame. `src/priority.rs` holds the pure `native_value(Flavour, level)` and
+  `ProcessControl`; `trait Native` (`set_process`, `lower_current_thread`) is the only code that talks to the system, in
+  `src/priority/system.rs` (`SystemPriority`, hand-declared FFI, one justified `unsafe` each, no new dependency). Windows:
+  `SetPriorityClass` with `HIGH`, `ABOVE_NORMAL`, `NORMAL`, `BELOW_NORMAL`, `IDLE`. Linux and macOS: `setpriority` with nice
+  -10, -5, 0, 5, 10; a negative nice, and any raise back after a lower one, needs privileges (`EPERM` / `EACCES` is
+  `NeedsPrivileges` and the priority stays). On Linux the nice value is per thread: the UI thread is set and the sound thread
+  started before keeps 0. The solver worker (`ThreadSolver::spawn_with`) calls `Native::lower_current_thread` first:
+  `SetThreadPriority(THREAD_PRIORITY_BELOW_NORMAL)` on Windows, nice 15 (`SOLVER_NICE`, above every level) on Linux, nothing
+  on macOS (reported at `info`). Tests use `priority::fake_tests::FakeNative`.
+- **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
+  through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
+  sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
+- **Audio:** the sound runtime (`oxysol-music`, `oxysol-audio`, the root `build.rs` and `src/audio/`) is described in [audio.md](audio.md#runtime-contract).

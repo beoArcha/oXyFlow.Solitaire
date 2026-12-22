@@ -159,7 +159,7 @@ pattern the other three follow.
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** P2-05
-- **Files:** `crates/core/src/{game.rs,lib.rs,session/tests.rs}`, `crates/core/src/games/{freecell,klondike,pyramid,spider}/**` (per-game `tests/stock.rs`), `crates/core/tests/flows/{main,stock}.rs`, `docs/tech/architecture.md`
+- **Files:** `crates/core/src/{game.rs,lib.rs,session/tests.rs}`, `crates/core/src/games/{freecell,klondike,pyramid,spider}/**` (per-game `tests/stock.rs`), `crates/core/tests/flows/{main,stock}.rs`, `docs/tech/architecture/**`
 - **Scope:** Public `StockStatus { recycles, recycles_left, deals_left }` in `oxysol_core` and `Game::stock_status()`, which returns `None` for FreeCell. Klondike counts recycles in its game state; Pyramid derives its count from `recycles_left` and the rule set; Spider reports `deals_left`. No TUI, storage or locale change; the save format is unchanged because sessions rebuild games by replay.
 - **Acceptance:** Per-game stock tests and `Session` flow tests, including undo, redo, restart and restore; golden deals and pinned record JSON unchanged; `architecture.md` documents `StockStatus` in the same PR (PR #60).
 - **Done:** #60

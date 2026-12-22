@@ -182,7 +182,7 @@ The game exits with code `0` on success, `1` when it stops because of an error, 
 or when no console window could be opened.
 
 Developer builds compiled with the `dev-bridge` feature accept additional `--dev-*` options; see
-[`docs/tech/dev-bridge.md`](docs/tech/dev-bridge.md).
+[`docs/tech/architecture/dev-bridge.md`](docs/tech/architecture/dev-bridge.md).
 
 On Windows, a game started by a double-click (or with `-n`) owns its console window: it opens full screen by default,
 and in a window you can choose its size in Settings (130 × 40, 195 × 60 or 260 × 80).
@@ -241,7 +241,7 @@ cargo xtask-art screenshots    # regenerate the screenshots and animations of th
 version: the MCP server and the game behind it. They install nothing.
 
 Start with [`AGENTS.md`](AGENTS.md) for the rules of the code, then [`docs/tech/`](docs/tech): the
-[architecture](docs/tech/architecture.md), the [workflow](docs/tech/workflow.md) and the
+[architecture](docs/tech/architecture/README.md), the [workflow](docs/tech/workflow.md) and the
 [decisions](docs/tech/decisions.md). The rules of every game are in [`docs/wiki/rules/`](docs/wiki/rules), and the
 website is built from [`docs/site`](docs/site) with mdBook.
 

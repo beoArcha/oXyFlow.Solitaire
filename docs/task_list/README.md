@@ -3,12 +3,12 @@
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 8 are done, phase 9 is in progress.
 Statuses synced with `main` on 2026-12-21.
-Contract behind the cards: `docs/tech/architecture.md`. Decisions: `docs/tech/decisions.md`.
+Contract behind the cards: `docs/tech/architecture/**`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
 
 Phase N is worked on during version 0.N.x (decision R-25). The plan ends when phase 9 is done, at 0.9.x; 1.0 is a later
-owner decision. Phase cards live in `docs/task_list/phase-N.md`. DONE and TODO count the cards of each file (TODO includes
+owner decision. Phase cards live in `docs/task_list/phase-NN.md`, numbered with two digits so that `phase-10.md` sorts last. DONE and TODO count the cards of each file (TODO includes
 DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open ones.
 
 | Phase | Version | Name | Goal | Status | DONE | TODO |
@@ -99,7 +99,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    under the size notice, and the gate cards from the QA of 2026-12-09 (T-75): P7-75 site and documents, P7-76
    16-color contrast and the Dutch and German guide labels. Version 0.7.0 (#454).
    **Milestone: 0.7, a test release of the full game.**
-8. Phase 8 (0.8): the table in `phase-8.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
+8. Phase 8 (0.8): the table in `phase-08.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 and T-88 P8-58 → P8-59 → P8-60 → P8-79 → P8-80 → P8-81 → P6-15 → P8-61 → P6-17 → O-137 part 1 → P7-13 → O-137 part 2 (T-99) → P6-11 → P6-10 towards one shared solver
    engine (decision T-70); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
@@ -116,7 +116,7 @@ Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of 
 
 ## Index
 
-Every card has exactly one row here and one heading in `docs/task_list/phase-N.md`. Cards moved to a new phase keep their ID.
+Every card has exactly one row here and one heading in `docs/task_list/phase-NN.md`. Cards moved to a new phase keep their ID.
 Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch).
 
 ### Phase 0 (0.0.x) — Bootstrap
@@ -697,7 +697,7 @@ DRAFT until P7-01 of phase 8 is merged: M-28 and M-29. M-30 to M-33 are replaced
 Phase task (medium or small model):
 
 ```text
-You work on oXySol. Read AGENTS.md, docs/tech/architecture.md and card <ID> in
+You work on oXySol. Read AGENTS.md, docs/tech/architecture/** and card <ID> in
 docs/task_list/phase-<N>.md. Do only that task on branch <type>/<ID>-<slug>, run
 `cargo xtask check --quick`, open a PR to main, and give the final report from AGENTS.md.
 ```

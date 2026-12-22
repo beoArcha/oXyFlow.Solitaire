@@ -20,8 +20,8 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
 - **Owner:** Medium
 - **Depends on:** P3-29, P3-30
 - **Files:** `crates/tui/src/theme/**`, `assets/themes/` (new), `crates/tui/src/layout/**`,
-  `crates/tui/src/settings.rs`, `src/` (loading a user theme), `docs/tech/ui-inventory.md`, tests
-- **Scope:** owner request 2026-11-19: every item of `docs/tech/ui-inventory.md` is changed in one of
+  `crates/tui/src/settings.rs`, `src/` (loading a user theme), `docs/tech/architecture/ui-inventory.md`, tests
+- **Scope:** owner request 2026-11-19: every item of `docs/tech/architecture/ui-inventory.md` is changed in one of
   three ways, recorded as a column in the inventory: by the theme (colors and text styles), by the
   interface size (one scale S / M / L / XL that sets the card size cap, fan steps, gaps, side panel and
   modal widths together, building on P3-16), or by its own setting (table, card face, card back, aura,
@@ -34,7 +34,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
   the overlays and the Settings screen). Approved files added for the user theme: `crates/tui/src/settings/**`,
   `crates/tui/src/app.rs`, `crates/tui/src/app/{deps,modal}.rs`, `crates/tui/src/widgets/overlay/mod.rs`,
   `crates/tui/src/screens/settings/{values,change,options}.rs`, `crates/tui/src/test_support.rs`,
-  `tests/integration/{audio,autosave}.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md`,
+  `tests/integration/{audio,autosave}.rs`, `locales/*/settings.toml`, `docs/tech/architecture/**`,
   `docs/tech/decisions.md`. The user theme is `theme.toml` in the data folder, checked with the Dark contrast rules,
   offered as a **Custom** theme in Settings when valid; a failure shows an alert with a static key and logs the details.
 - **Acceptance:** the built-in themes render exactly as before; a valid and an invalid user theme; the inventory column
@@ -50,7 +50,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
   `crates/tui/src/screens/board/{mod,view,commands,zoom,guide_view,moves_panel}.rs`,
   `crates/tui/src/widgets/overlay/{mod,dialog,help,guide_window,moves_window,quick_options,command_line}.rs`,
   `crates/tui/src/widgets/overlay/how_to_play/{content,view}.rs`, `locales/*/settings.toml`,
-  `docs/tech/ui-inventory.md`, `docs/tech/architecture.md` (layout contract), tests
+  `docs/tech/architecture/ui-inventory.md`, `docs/tech/architecture/**` (layout contract), tests
 - **Problem:** the card size cap, fan steps, gaps, side panel and modal widths are separate constants spread over
   `layout/**`, the board and the overlays; the player cannot make the whole interface larger or smaller in one step.
 - **Fix:**
@@ -91,7 +91,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
 - **Files:** `crates/core/src/games/mod.rs`, `crates/core/src/games/tripeaks/**`, `crates/core/src/solver/tripeaks*` (new,
   if the solver is in this card), the variant list of `oxysol-core` where the games are matched,
   `crates/tui/src/screens/main_menu/**` (the entry only), `locales/*/rules.toml`, `locales/*/menu.toml`,
-  `docs/wiki/rules/tripeaks.md` (new), `docs/tech/architecture.md` (the games list)
+  `docs/wiki/rules/tripeaks.md` (new), `docs/tech/architecture/**` (the games list)
 - **Shared files:** `locales/en-US/menu.toml`, `locales/pl-PL/menu.toml`
 - **Scope:**
   - TriPeaks (traditional, public domain): three peaks of cards dealt face up on a stock; the waste starts with one
@@ -114,7 +114,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
   `crates/tui/src/screens/settings/**`, `crates/tui/src/screens/board/header.rs` (the game information),
   `crates/tui/src/app/{persist,deals}.rs`, `crates/tui/src/storage.rs`, `crates/tui/src/storage/memory.rs`,
   `src/storage/{schema,sqlite,history,convert}.rs`, `tests/integration/migration.rs`, `locales/*/settings.toml`,
-  `locales/*/board.toml`, `locales/*/rules.toml` (one line per option in the rules tab), `docs/tech/architecture.md`,
+  `locales/*/board.toml`, `locales/*/rules.toml` (one line per option in the rules tab), `docs/tech/architecture/**`,
   `docs/tech/decisions.md` (T-53), tests
 - **Shared files:** `crates/tui/src/settings.rs`, `crates/tui/src/screens/settings/**`, `locales/en-US/settings.toml`,
   `locales/pl-PL/settings.toml`
@@ -176,7 +176,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
 - **Depends on:** —
 - **Files:** `crates/tui/src/app/modal.rs`, `crates/tui/src/widgets/overlay/{mod,no_moves}.rs` (`no_moves.rs` new, on
   the pattern of `win.rs`), `crates/tui/src/screens/board/moves.rs` (where the win screen opens), `locales/*/board.toml`,
-  `docs/tech/ui-inventory.md`, tests
+  `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** when no legal move is left and the game is not won (TriPeaks and Golf with an empty stock and no card
   that fits, Pyramid, FreeCell or Yukon with a blocked board, …), only the bottom bar says "No legal moves". The player
   has to find out alone that the game is over.
@@ -203,7 +203,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
 - **Priority:** P2. Owner request 2026-11-26.
 - **Depends on:** —
 - **Files:** `crates/tui/src/screens/game_select.rs`, `crates/tui/src/screens/game_select/**`, `crates/tui/src/settings.rs`
-  (the folded families), `crates/tui/src/settings/tests.rs`, `locales/*/menu.toml`, `docs/tech/ui-inventory.md`, tests
+  (the folded families), `crates/tui/src/settings/tests.rs`, `locales/*/menu.toml`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** the game list scrolls only by following the focus with the arrow keys; the mouse wheel, Page Up / Page
   Down and Home / End do nothing, the `↑` / `↓` marks at the edges cannot be clicked, and with fifteen games in seven
   families the list is long while some families hold a single game.
@@ -317,7 +317,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
 - **Depends on:** O-123
 - **Files:** `crates/tui/src/screens/game_select/{list,draw}.rs`, `crates/tui/src/screens/game_select.rs` (mouse
   routing only), `crates/tui/src/screens/settings/{view,plan,list}.rs`, `crates/tui/src/screens/settings.rs` (mouse
-  routing only), `crates/tui/src/widgets/scrollbar/mod.rs` (only if a small helper is missing), `docs/tech/ui-inventory.md`,
+  routing only), `crates/tui/src/widgets/scrollbar/mod.rs` (only if a small helper is missing), `docs/tech/architecture/ui-inventory.md`,
   tests (`game_select/fold_scroll_tests.rs`, `settings/tests.rs` or a new test file beside them)
 - **Problem:**
   - The game menu shows only a muted `↑` / `↓` (`^` / `v`) mark at the edges of the list (O-123). It is easy to miss
@@ -340,7 +340,7 @@ and O-116, O-117, O-119, O-120, O-121) moved to phase 7 with their IDs.
 - **Acceptance:** tests: the bar appears in the game menu and in Settings only when the list scrolls, at 100 × 30 and a
   tall window; its thumb moves with the keys and the wheel; a click on the track pages and a drag scrolls, in Unicode
   and ASCII; the old edge-mark tests are replaced by bar tests; no row text is cut by the bar in any offered locale;
-  `docs/tech/ui-inventory.md` describes the bar instead of the edge marks.
+  `docs/tech/architecture/ui-inventory.md` describes the bar instead of the edge marks.
 - **Done:** #304 (scope extended, approved by the orchestrator: `polish_tests.rs` and `test_support.rs` ignore the bar column, `architecture.md` contract text describes the bar)
 
 ### P6-12 — Solver: no heap allocation per node
@@ -380,7 +380,7 @@ The cards reuse that pipeline; they do not copy input handling, state updates or
 - **Files:** `crates/tui/Cargo.toml` (feature `dev`), `crates/tui/src/clock.rs`, `crates/tui/src/terminal.rs`,
   `crates/tui/src/headless/**` (new, `#[cfg(feature = "dev")]`), `crates/tui/src/app/snapshot.rs` (new,
   `#[cfg(feature = "dev")]`), `crates/tui/src/lib.rs`, `crates/tui/src/solver.rs` (a synchronous solver for the
-  headless run, if it is not already there), `docs/tech/architecture.md` (TUI contract), tests
+  headless run, if it is not already there), `docs/tech/architecture/**` (TUI contract), tests
 - **Shared files:** `crates/tui/src/app.rs` (only the `mod` line of the snapshot module)
 - **Scope:**
   - **Clock:** a `Clock` trait with `now() -> Instant`, and two implementations:
@@ -425,7 +425,7 @@ The cards reuse that pipeline; they do not copy input handling, state updates or
 - **Owner:** Medium
 - **Depends on:** P6-07
 - **Files:** `Cargo.toml` (feature `dev-bridge = ["oxysol-tui/dev"]`, off by default), `src/cli.rs`, `src/main.rs`,
-  `src/dev_bridge/**` (new, `#[cfg(feature = "dev-bridge")]`), `src/lib.rs`, `docs/tech/architecture.md` (application
+  `src/dev_bridge/**` (new, `#[cfg(feature = "dev-bridge")]`), `src/lib.rs`, `docs/tech/architecture/**` (application
   contract), `tests/integration/dev_bridge.rs` (new), tests
 - **Scope:**
   - `--dev-bridge` exists only in a build with the feature. A default build rejects it as an unknown argument, and
@@ -546,7 +546,7 @@ The cards reuse that pipeline; they do not copy input handling, state updates or
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** P6-02, P3-11
-- **Files:** `crates/tui/src/{app,app/deps,audio,settings,lib,test_support}.rs`, `crates/tui/src/screens/settings/**`, `src/audio/**`, `src/main.rs`, `tests/integration/{audio,autosave}.rs`, `locales/*/settings.toml`, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/{app,app/deps,audio,settings,lib,test_support}.rs`, `crates/tui/src/screens/settings/**`, `src/audio/**`, `src/main.rs`, `tests/integration/{audio,autosave}.rs`, `locales/*/settings.toml`, `docs/tech/architecture/**`
 - **Scope:** Settings offer every embedded sound style by its `style.toml` name (`default`, `retro`), passed to the TUI through `Deps::sound_styles`; a saved style that no longer exists falls back to `default`. `Audio::status()` returns Ready, RemoteSession, NotBuilt, NoDevice or StyleFailed, each with its own text in both locales. Builds without the audio feature say "Sound is not included in this build." Fallback order: remote session, not built, no working device, failed style, ready. The mixer is swapped with `Output::replace_mixer` after the new one is built.
 - **Acceptance:** Tests for the style list, the status order, the fallback and the settings rows; `cargo xtask check --quick` and `cargo build --no-default-features` passed. Not verified: real sound output on a device (PR #64).
 - **Done:** #64
