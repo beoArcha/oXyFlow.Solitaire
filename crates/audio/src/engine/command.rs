@@ -11,6 +11,7 @@ use crate::library::{Mix, SoundKey, Tag};
 pub enum Command {
     Configure(Mix),
     Scene(Option<Tag>),
+    HoldMusic(bool),
     Play(SoundKey),
     Stop(Tag),
     Audition(Audition),

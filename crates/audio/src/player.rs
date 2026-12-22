@@ -50,6 +50,7 @@ pub struct Player<S: AudioStream = CpalStream> {
     playlist_state: PlaylistState,
     last_settings: Option<Settings>,
     last_scene: Option<String>,
+    music_held: bool,
     last_reopen_attempt: Option<Instant>,
     reopen_in_flight: bool,
     losses: LossLog,
@@ -82,6 +83,7 @@ impl<S: AudioStream + 'static> Player<S> {
             playlist_state,
             last_settings: None,
             last_scene: None,
+            music_held: false,
             last_reopen_attempt: None,
             reopen_in_flight: false,
             losses: LossLog::default(),
@@ -127,6 +129,21 @@ impl<S: AudioStream + 'static> Player<S> {
                 .library
                 .is_sound_audible(key, &active.mix)
                 .then_some((Command::Play(key), true))
+        });
+    }
+
+    /// Holds the scene's music silent in place, or releases it to fade back in where it stopped.
+    /// Releasing wakes a paused stream when the scene's music can be heard.
+    pub fn hold_music(&mut self, held: bool) {
+        self.music_held = held;
+        let scene = self.last_scene.clone();
+        self.deliver(|active| {
+            let resume = !held
+                && active.library.is_scene_audible(
+                    scene.as_deref().and_then(|name| active.library.tag(name)),
+                    &active.mix,
+                );
+            Some((Command::HoldMusic(held), resume))
         });
     }
 

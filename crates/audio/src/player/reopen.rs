@@ -77,7 +77,8 @@ impl<S: AudioStream + 'static> Player<S> {
             .last_scene
             .as_deref()
             .map(|name| Command::Scene(active.library.tag(name)));
-        let restored = [configure, scene]
+        let hold = self.music_held.then_some(Command::HoldMusic(true));
+        let restored = [hold, configure, scene]
             .into_iter()
             .flatten()
             .try_for_each(|command| active.sender.send(command));

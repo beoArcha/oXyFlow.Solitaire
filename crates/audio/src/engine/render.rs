@@ -115,7 +115,7 @@ impl Engine {
     fn render_music(&mut self, block: &mut [f32]) {
         let win_holds =
             self.mix.fades_on_win() && !self.win.is_finished() && self.win_gain.target() > 0.0;
-        let suppress = win_holds || self.audition.is_active();
+        let suppress = win_holds || self.music_suppressed();
         if self.current_music.is_some()
             && self.playlist.len() > 0
             && self.music.is_finished()

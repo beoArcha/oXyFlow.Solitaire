@@ -15,6 +15,8 @@ mod edge_tests;
 #[cfg(test)]
 mod fade_tests;
 #[cfg(test)]
+mod hold_tests;
+#[cfg(test)]
 mod listen_tests;
 #[cfg(test)]
 mod silence_tests;
@@ -53,6 +55,7 @@ pub struct Engine {
     master_gain: GainRamp,
     gain_ramp_samples: f32,
     scene: Option<Tag>,
+    music_held: bool,
     playlist: Playlist,
     current_music: Option<usize>,
     music_gain: GainRamp,
@@ -94,6 +97,7 @@ impl Engine {
             master_gain: GainRamp::new(0.0),
             gain_ramp_samples: (GAIN_RAMP_SECONDS * sr).max(1.0),
             scene: None,
+            music_held: false,
             playlist: Playlist::from_state(state),
             current_music: None,
             music_gain: GainRamp::new(0.0),
@@ -123,14 +127,13 @@ impl Engine {
     }
 
     /// True when nothing can be heard now or later without a new command. A voice at gain zero
-    /// counts as idle; an audition, and music that it or a win holds back or fades out, does not.
+    /// counts as idle; an audition, and music that it, a win or a hold holds back or fades out,
+    /// does not. Music a hold has fully faded out counts as idle unless something else sounds.
     pub fn is_silent(&self) -> bool {
         if self.master_gain.is_settled_zero() {
             return true;
         }
-        let music_active = !self.music_gain.is_settled_zero()
-            && (!self.music.is_finished()
-                || (self.current_music.is_some() && self.playlist.len() > 0));
+        let music_active = self.music_active();
         let win_active = !self.win.is_finished() && !self.win_gain.is_settled_zero();
         let effects_active = self
             .effects
@@ -147,6 +150,7 @@ impl Engine {
         match command {
             Command::Configure(mix) => self.configure(mix),
             Command::Scene(scene) => self.set_scene(scene),
+            Command::HoldMusic(held) => self.set_music_held(held),
             Command::Play(key) => self.play(key),
             Command::Stop(tag) => self.stop_tag(tag),
             Command::Audition(audition) => self.start_audition(audition),
@@ -241,6 +245,24 @@ impl Engine {
         self.current_music = None;
     }
 
+    fn set_music_held(&mut self, held: bool) {
+        self.music_held = held;
+    }
+
+    fn music_suppressed(&self) -> bool {
+        self.audition.is_active() || (self.music_held && !self.listen_active())
+    }
+
+    fn music_active(&self) -> bool {
+        if self.music_gain.is_settled_zero() {
+            return false;
+        }
+        if self.music_held && !self.listen_active() && self.music_fade <= 0.0 {
+            return false;
+        }
+        !self.music.is_finished() || (self.current_music.is_some() && self.playlist.len() > 0)
+    }
+
     fn current_music_in_playlist(&self) -> bool {
         self.current_music
             .is_some_and(|entry| self.playlist.contains(entry))
@@ -262,7 +284,7 @@ impl Engine {
             return;
         }
         self.current_music = Some(entry);
-        if self.audition.is_active() {
+        if self.music_suppressed() {
             self.music_fade = 0.0;
         }
         if was_finished {
