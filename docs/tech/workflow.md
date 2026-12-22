@@ -9,6 +9,7 @@ R-17, T-19, T-21, T-22, T-23). Gates: [the quality gates](architecture/tooling.m
 - [Local checks](#local-checks)
 - [Workflows](#workflows)
 - [Release workflow](#release-workflow)
+- [Release files and packaging](#release-files-and-packaging)
 - [Player site](#player-site)
 - [Versions (T-21, R-23)](#versions-t-21-r-23)
 - [One-time setup (repository owner)](#one-time-setup-repository-owner)
@@ -267,6 +268,80 @@ gh workflow run release.yml --ref release -f stable=true
 
 When the run is skipped at `tag` or fails before `publish`, `publish` and `site` do not run, so
 the site keeps the content of the last successful run.
+
+## Release files and packaging
+
+The release workflow above builds these files. This section says what a release holds, why each tool was chosen, and
+what a player sees when installing. The tools were chosen on 2026-12-19 with the versions and licenses of that day
+(decisions T-57, T-61 and T-105); the review of the files before the change is in git history.
+
+### What a release holds
+
+Five systems in twelve builds. Only these are built and tested in GitHub CI:
+
+| System | Files | Tested in CI |
+|---|---|---|
+| Windows x86-64, ARM64 | `oxysol-<tag>-windows-{x64,arm64}-setup.exe`, `oxysol-<tag>-<target>-portable.zip` | silent install, update and removal, saved data kept, on `windows-latest` and `windows-11-arm` |
+| Linux x86-64, ARM64 | `oxysol_<version>_{amd64,arm64}.deb`, `oxysol-<version>-1.{x86_64,aarch64}.rpm` with sound; static musl `oxysol-<tag>-<target>-portable.tar.gz` without sound (T-18) | install, `ldd`, start without a sound device and removal in Ubuntu 22.04 and 24.04, Debian 12 and 13, Fedora 44 and 45 |
+| macOS ARM64 | `oxysol-<tag>-macos-arm64.pkg`, `oxysol-<tag>-aarch64-apple-darwin-portable.tar.gz` | install, `codesign -dv` and removal on `macos-latest` |
+
+Beside them sit `SHA256SUMS` and one archive with every SBOM, `oxysol-<tag>-sboms.tar.gz`, so that a player looking for
+one download sees fourteen files, not twenty. Every file has an attestation. `THIRD-PARTY-LICENSES.md` and each SBOM
+list only the crates linked into their target, and the SBOM carries the version of the release. A portable archive
+differs from an installed copy only by the file `oxysol.portable` (R-21).
+
+macOS on x86-64, Windows on 32-bit x86 and FreeBSD on x86-64 get only the scripts in `build/`, which a player runs on
+their own computer. They are never built or tested in CI, and `build/README.md` says so.
+
+### Why these tools
+
+| System | Tool | Why | How the player starts the game |
+|---|---|---|---|
+| Windows | Inno Setup 7.1.1 (`packaging/windows/oxysol.iss`) | free for any use, without the maintenance-fee licence of the WiX binaries; per-user install without admin (`PrivilegesRequired=lowest`), per-user font, `PATH` and ARM64 built in; one small script | Start menu entry, which opens its own console window, and `oxysol` on the `PATH`; `PATH` and the card font are on by default (owner, 2026-12-19). Removal keeps `%APPDATA%\oXyFlow\oXySol\data`. |
+| Linux | nFPM 2.49.2 (`packaging/linux/nfpm.yaml`), MIT | one file makes both `.deb` and `.rpm` on any runner, without `rpmbuild` and without keys in `Cargo.toml`; the dependencies are written out, not scanned | the desktop menu (`Terminal=true` opens the player's terminal) and `oxysol` on the `PATH` (`/usr/bin`) |
+| macOS | `pkgbuild` and `productbuild` (`packaging/macos/distribution.xml`) | built into macOS, nothing to install; works without Homebrew | `oxysol` in Terminal (`/usr/local/bin`); there is no application icon without a separate `.app` wrapper |
+
+The Linux packages name the maintainer `oXyFlow` with the project's GitHub noreply address.
+
+### Linux with sound: glibc floor and the ALSA package
+
+The `.deb` and `.rpm` link `libasound.so.2` dynamically and are built on `ubuntu-22.04` and `ubuntu-22.04-arm`, so they
+need glibc 2.35. That covers every supported Debian (12, 13), Ubuntu (22.04 to 26.10) and Fedora (44, 45) at the time
+of the choice. When GitHub retires the `ubuntu-22.04` images (standard support of Ubuntu 22.04 ends 2027-06-01), the
+build moves into an `ubuntu:22.04` container on `ubuntu-24.04` and `ubuntu-24.04-arm`, which keeps the floor; or the
+floor rises to glibc 2.36 (Debian 12) once the older systems are dropped.
+
+The ALSA library was renamed in the `t64` transition: Ubuntu 22.04 and Debian 12 have `libasound2`, newer systems
+`libasound2t64`. The `.deb` therefore depends on `libasound2t64 | libasound2`; the `.rpm` depends on `alsa-lib`.
+The static portable archive has no sound, so it runs on SSH servers and on distributions without ALSA.
+
+The free ARM64 runners (`windows-11-arm`, `ubuntu-22.04-arm`) have only a 14 GB disk, which is one more reason why the
+release builds use no cache.
+
+### Signing, and what the player sees
+
+Nothing is signed, because no free signing fits the project today. Every file can instead be checked with
+`SHA256SUMS` and `gh attestation verify <file> --repo beoArcha/oXyFlow.Solitaire`. The download page (P8-25) tells the
+player what their system shows:
+
+- **Windows:** Microsoft Defender SmartScreen shows "Windows protected your PC". The player chooses **More info**, then
+  **Run anyway**.
+- **macOS:** Gatekeeper refuses to open a downloaded `.pkg` or binary ("Apple cannot check it for malicious software"
+  or "the developer cannot be verified"). The player opens **System Settings → Privacy & Security → Open Anyway**, or
+  runs `xattr -d com.apple.quarantine <path>`. On Apple Silicon every binary carries the ad-hoc signature of the
+  linker, which lets it run but does not satisfy Gatekeeper. Developer ID signing needs the paid Apple Developer
+  Program; there is no free alternative.
+- **Linux:** packages are not signed; the package manager installs a local file without asking for a key.
+
+Two ways out, both left for a card after 0.9 (owner, 2026-12-19):
+
+- **SignPath Foundation** signs open-source Windows programs for free. The project meets its licence, CI and metadata
+  rules, but SignPath also asks for an unsigned release already in public, for a reputation it judges by hand, and for a
+  "Code signing policy" section with its attribution, team roles and a privacy statement on the site. Every release
+  would then wait for a manual approval in SignPath's web interface.
+- **A Homebrew tap with a formula** (not a cask) installs the macOS binary without the quarantine attribute, so
+  Gatekeeper stays silent. It needs a separate public tap repository. The official cask and core repositories are
+  closed to it: casks must be signed and notarized, and core asks for a known project.
 
 ## Player site
 

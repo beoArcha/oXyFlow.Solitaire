@@ -13,7 +13,7 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
 - **Phase task** (a medium or small model, dispatched and reviewed by the orchestrator): this file,
   `docs/tech/architecture/README.md` (the view from above), the files of that folder for the areas your card
   touches, and your card in `docs/task_list/phase-NN.md`.
-- If sources disagree: `docs/tech/decisions.md` overrides `docs/tech/master_prompt.md`.
+- If sources disagree: `docs/tech/decisions.md` overrides every other document. `docs/tech/README.md` says what is where.
 
 ## Architecture boundaries
 
