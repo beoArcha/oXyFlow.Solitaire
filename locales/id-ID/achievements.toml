@@ -17,7 +17,7 @@ not_yet = "Belum"
 back = "Kembali"
 
 [footer]
-scroll = "Atas Bawah Gulir"
+scroll = "{up} {down} Gulir"
 button = "Tombol"
 list = "Daftar"
 back = "Kembali"

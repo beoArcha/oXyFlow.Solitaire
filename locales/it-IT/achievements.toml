@@ -17,7 +17,7 @@ not_yet = "Non ancora"
 back = "Indietro"
 
 [footer]
-scroll = "Su Giù Scorri"
+scroll = "{up} {down} Scorri"
 button = "Pulsante"
 list = "Elenco"
 back = "Indietro"

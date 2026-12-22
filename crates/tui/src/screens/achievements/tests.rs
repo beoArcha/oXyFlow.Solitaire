@@ -15,9 +15,12 @@ use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::i18n::{Locale, set_locale, t};
+use crate::i18n::{Locale, set_locale, t, t_keys};
+use crate::input::primary_key;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
+use crate::storage::memory::MemoryStorage;
+use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
 
 const CAPS_UNICODE: TerminalCaps = TerminalCaps {
@@ -403,4 +406,75 @@ fn failure_state_displays_error_message() {
     ))
     .join("\n");
     assert!(text.contains("could not be read"));
+}
+
+/// The drawn text of a footer entry: the primary key of `action` from the key table and the
+/// localized label of the screen, so the test follows the key table when a binding changes.
+fn footer_entry(action: Nav, label: &str) -> String {
+    let key = primary_key(action).unwrap_or_default();
+    format!("{key} {}", t(label))
+}
+
+fn open_achievements(locale: Locale, width: u16, height: u16) -> Harness {
+    set_locale(locale);
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            locale,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, width, height);
+    h.open_menu_entry("achievements");
+    assert_eq!(h.app.screen(), Screen::Achievements);
+    h
+}
+
+#[test]
+fn every_offered_language_shows_the_footer_actions_uncut_at_100_by_30() {
+    for locale in Locale::offered() {
+        let mut h = open_achievements(locale, 100, 30);
+        let footer = h.lines().last().cloned().unwrap_or_default();
+        for expected in [
+            footer_entry(Nav::FocusNext, "achievements.footer.button"),
+            footer_entry(Nav::Back, "achievements.footer.back"),
+            footer_entry(Nav::Help, "help.action.help"),
+        ] {
+            assert!(
+                footer.contains(&expected),
+                "{locale:?} 100x30: {expected:?} is not in the footer {footer:?}"
+            );
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_wide_screen_shows_the_full_footer_in_every_offered_language() {
+    for locale in Locale::offered() {
+        let mut h = open_achievements(locale, 200, 60);
+        let footer = h.lines().last().cloned().unwrap_or_default();
+        let expected = [
+            t_keys("achievements.footer.scroll"),
+            footer_entry(Nav::FocusNext, "achievements.footer.button"),
+            footer_entry(Nav::Back, "achievements.footer.back"),
+            footer_entry(Nav::Help, "help.action.help"),
+        ];
+        let mut end = 0;
+        for text in &expected {
+            let Some(offset) = footer[end..].find(text.as_str()) else {
+                panic!("{locale:?} 200x60: {text:?} is not in the footer {footer:?}");
+            };
+            let start = end + offset;
+            if end > 0 {
+                let gap = &footer[end..start];
+                assert!(
+                    gap.contains(' ') && gap.trim().is_empty(),
+                    "{locale:?} 200x60: no space between two entries in {footer:?}"
+                );
+            }
+            end = start + text.len();
+        }
+    }
+    set_locale(Locale::EnUs);
 }

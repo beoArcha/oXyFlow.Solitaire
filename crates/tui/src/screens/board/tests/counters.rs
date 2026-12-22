@@ -8,6 +8,7 @@ use crate::screens::board::counters::{stock_text, stock_text_of};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{PLAIN, is_wgl4_or_romanian};
+use crate::widgets::text::width as cell_width;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const PYRAMID: Variant = Variant::Pyramid(PyramidRules::Relaxed);
@@ -314,7 +315,7 @@ fn a_click_on_the_seed_in_the_header_copies_it() {
     let Some(byte) = header.find("seed 5") else {
         unreachable!("the header names the seed: {header}")
     };
-    let column = u16::try_from(header[..byte].chars().count() + "seed ".len()).unwrap_or(0);
+    let column = u16::try_from(cell_width(&header[..byte]) + cell_width("seed ")).unwrap_or(0);
     h.click(column, 0);
     assert_eq!(h.clipboard.borrow().copies, ["5"]);
     h.click(column + 20, 0);

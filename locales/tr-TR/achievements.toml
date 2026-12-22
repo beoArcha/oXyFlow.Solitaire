@@ -17,7 +17,7 @@ not_yet = "Henüz değil"
 back = "Geri"
 
 [footer]
-scroll = "Yukarı Aşağı Kaydır"
+scroll = "{up} {down} Kaydır"
 button = "Düğme"
 list = "Liste"
 back = "Geri"

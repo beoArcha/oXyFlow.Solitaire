@@ -21,6 +21,10 @@ use crate::screens::option_ui::option_ui;
 use crate::screens::variant_label_key;
 use crate::widgets::text::{width as cell_width, wrap_tokens};
 
+/// One cell at the right edge of the header row stays free, so no fact and no corner beside the
+/// facts touch the last column.
+pub(super) const RIGHT_EDGE_MARGIN: u16 = 1;
+
 fn work_wrap(text: &str, width: usize) -> Vec<String> {
     let mut tokens: Vec<String> = Vec::new();
     let mut words = text.split_whitespace();
@@ -202,18 +206,44 @@ impl Facts {
         kept
     }
 
+    /// The indices of the facts the header row of `width` columns shows: one cell at the right
+    /// edge stays free when the facts that cannot be dropped fit without it; otherwise the row
+    /// uses the full width rather than clipping them.
+    fn kept(&self, width: usize) -> Vec<usize> {
+        let usable = width.saturating_sub(usize::from(RIGHT_EDGE_MARGIN));
+        let kept = self.fitting(usable);
+        if Self::joined_width(&self.shown(&kept)) <= usable {
+            kept
+        } else {
+            self.fitting(width)
+        }
+    }
+
     /// Whether `text` is among the facts the header row of `width` columns shows.
     pub(super) fn shows(&self, width: usize, text: &str) -> bool {
-        self.fitting(width)
+        self.kept(width)
             .into_iter()
             .filter_map(|index| self.facts.get(index))
             .any(|fact| fact.as_str() == text)
     }
 
-    /// The header row for `area`: the facts that fit, centered, the seed underlined.
+    /// The header row for `area`: the facts that fit, centered, the seed underlined. One cell at
+    /// the right edge of `area` stays free when the facts that cannot be dropped fit without it.
     pub(super) fn row(&self, area: Rect, style: Style) -> Row {
         let width = usize::from(area.width);
-        let kept = self.fitting(width);
+        let kept = self.kept(width);
+        let usable = width.saturating_sub(usize::from(RIGHT_EDGE_MARGIN));
+        let area = if Self::joined_width(&self.shown(&kept)) <= usable {
+            Rect::new(
+                area.x,
+                area.y,
+                area.width.saturating_sub(RIGHT_EDGE_MARGIN),
+                area.height,
+            )
+        } else {
+            area
+        };
+        let width = usize::from(area.width);
         let shown = self.shown(&kept);
         let separator = t(super::guidance_parts::SEPARATOR_KEY);
         let total = Self::joined_width(&shown).min(width);
@@ -345,178 +375,4 @@ impl BoardScreen {
 }
 
 #[cfg(test)]
-mod tests {
-    use oxysol_core::{FreeCellCells, FreeCellRules, StockPasses};
-
-    use super::*;
-    use crate::i18n::{Locale, set_locale};
-
-    #[test]
-    fn option_facts_show_non_default_freecell_cell_counts() {
-        set_locale(Locale::EnUs);
-        let variant = Variant::FreeCell(FreeCellRules::Classic);
-        assert!(option_facts(variant, GameOptions::DEFAULT).is_empty());
-        for (cells, key) in [
-            (FreeCellCells::One, "board.header.option.freecell_cells_one"),
-            (FreeCellCells::Two, "board.header.option.freecell_cells_two"),
-            (
-                FreeCellCells::Three,
-                "board.header.option.freecell_cells_three",
-            ),
-        ] {
-            let options = GameOptions {
-                freecell_cells: cells,
-                ..GameOptions::DEFAULT
-            };
-            assert_eq!(
-                option_facts(variant, options),
-                vec![t(key).into_owned()],
-                "{cells:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn an_option_of_another_game_never_appears_in_the_header() {
-        set_locale(Locale::EnUs);
-        let all_changed = GameOptions {
-            klondike_passes: StockPasses::Three,
-            klondike_any_empty: true,
-            spider_deal_empty: true,
-            golf_wrap: true,
-            golf_king_stops: true,
-            tripeaks_no_wrap: true,
-            freecell_cells: FreeCellCells::One,
-            canfield_draw_one: true,
-            canfield_partial_move: true,
-            belle_lucie_merci: true,
-        };
-        let klondike = Variant::Klondike(oxysol_core::DrawCount::One);
-        assert_eq!(
-            option_facts(klondike, all_changed),
-            vec![
-                t("board.header.option.passes_three").into_owned(),
-                t("board.header.option.any_empty").into_owned(),
-            ]
-        );
-        let freecell = Variant::FreeCell(FreeCellRules::Classic);
-        assert_eq!(
-            option_facts(freecell, all_changed),
-            vec![t("board.header.option.freecell_cells_one").into_owned()]
-        );
-        let pyramid_variant = Variant::Pyramid(oxysol_core::PyramidRules::Relaxed);
-        assert!(option_facts(pyramid_variant, all_changed).is_empty());
-        let eight_off = Variant::FreeCell(FreeCellRules::EightOff);
-        assert!(option_facts(eight_off, all_changed).is_empty());
-    }
-
-    #[test]
-    fn every_value_of_every_option_shows_its_header_text() {
-        set_locale(Locale::EnUs);
-        use oxysol_core::OptionId;
-        let mut seen: Vec<(Variant, OptionId)> = Vec::new();
-        for variant in Variant::ALL {
-            for def in variant.rules().options() {
-                if seen.iter().any(|(_, id)| *id == def.id) {
-                    continue;
-                }
-                seen.push((variant, def.id));
-                let ui = option_ui(def.id);
-                for index in 0..def.values.as_strs().len() {
-                    let mut options = GameOptions::DEFAULT;
-                    assert!(def.apply(&mut options, index), "{variant:?} {:?}", def.id);
-                    let expected: Vec<String> = ui.header_keys[index]
-                        .map(|key| t(key).into_owned())
-                        .into_iter()
-                        .collect();
-                    assert_eq!(
-                        option_facts(variant, options),
-                        expected,
-                        "{variant:?} {:?} index {index}",
-                        def.id
-                    );
-                }
-            }
-        }
-        assert_eq!(seen.len(), 10, "options pinned: {seen:?}");
-    }
-
-    const DEAL: &str = "This deal: winnable";
-    const HERE: &str = "From here: winnable";
-    const FALLEN: &str = "Cards: Small (auto)";
-    const CHOSEN: &str = "Cards: Medium";
-
-    fn crowded(note: &str, fell_back: bool) -> Facts {
-        set_locale(Locale::EnUs);
-        let session = Session::new(Variant::Klondike(oxysol_core::DrawCount::One), 7);
-        Facts::new(
-            &session,
-            Duration::ZERO,
-            false,
-            0,
-            Answers {
-                deal: Some(DEAL.to_owned()),
-                here: Some(HERE.to_owned()),
-            },
-        )
-        .with_card_size(Some((note.to_owned(), fell_back)))
-    }
-
-    fn stock_of(facts: &Facts) -> String {
-        facts
-            .facts
-            .iter()
-            .find(|fact| fact.contains("recycles"))
-            .expect("the Klondike stock counter is a fact")
-            .clone()
-    }
-
-    fn width_without(facts: &Facts, dropped: &[&str]) -> usize {
-        let kept: Vec<usize> = (0..facts.facts.len())
-            .filter(|index| !dropped.contains(&facts.facts[*index].as_str()))
-            .collect();
-        Facts::joined_width(&facts.shown(&kept))
-    }
-
-    #[test]
-    fn a_fallen_back_card_note_is_the_last_fact_dropped() {
-        let facts = crowded(FALLEN, true);
-        let stock = stock_of(&facts);
-        let all = width_without(&facts, &[]);
-        assert!(facts.shows(all, FALLEN) && facts.shows(all, &stock));
-        let one_short = all - 1;
-        assert!(
-            !facts.shows(one_short, &stock),
-            "the stock counter goes first"
-        );
-        assert!(facts.shows(one_short, HERE) && facts.shows(one_short, DEAL));
-        assert!(facts.shows(one_short, FALLEN));
-        let without_stock = width_without(&facts, &[&stock]);
-        assert!(!facts.shows(without_stock - 1, HERE));
-        assert!(facts.shows(without_stock - 1, DEAL));
-        assert!(facts.shows(without_stock - 1, FALLEN));
-        let without_here = width_without(&facts, &[&stock, HERE]);
-        assert!(!facts.shows(without_here - 1, DEAL));
-        assert!(facts.shows(without_here - 1, FALLEN));
-        let without_deal = width_without(&facts, &[&stock, HERE, DEAL]);
-        assert!(!facts.shows(without_deal - 1, FALLEN));
-        assert!(!facts.shows(0, FALLEN));
-        assert!(facts.shows(0, "No undo"));
-        let _ = facts.row(Rect::new(0, 0, 0, 1), Style::default());
-        let _ = facts.row(Rect::new(0, 0, 10, 1), Style::default());
-    }
-
-    #[test]
-    fn a_card_note_whose_size_is_in_use_still_goes_first() {
-        let facts = crowded(CHOSEN, false);
-        let stock = stock_of(&facts);
-        let all = width_without(&facts, &[]);
-        assert!(facts.shows(all, CHOSEN) && facts.shows(all, &stock));
-        assert!(!facts.shows(all - 1, CHOSEN));
-        assert!(facts.shows(all - 1, &stock));
-        assert!(facts.shows(all - 1, HERE) && facts.shows(all - 1, DEAL));
-        let without_note = width_without(&facts, &[CHOSEN]);
-        assert!(!facts.shows(without_note - 1, &stock));
-        assert!(facts.shows(without_note - 1, HERE));
-    }
-}
+mod tests;

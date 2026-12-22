@@ -17,7 +17,7 @@ not_yet = "Încă nu"
 back = "Înapoi"
 
 [footer]
-scroll = "Sus Jos Derulează"
+scroll = "{up} {down} Derulează"
 button = "Buton"
 list = "Listă"
 back = "Înapoi"

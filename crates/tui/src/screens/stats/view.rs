@@ -16,8 +16,8 @@ use super::{
     LEGEND_ROWS, MARKER_COLUMNS, MIN_LIST_ROWS, SCROLLBAR_COLUMNS, SCROLLBAR_GAP_COLUMNS,
     SEGMENT_GAP, STATUS_ROWS, StatsScreen, Stop, TITLE_ROWS,
 };
-use crate::action::{Nav, StatsCommand};
-use crate::i18n::{t, tf};
+use crate::action::{Action, Nav, StatsCommand};
+use crate::i18n::{t, t_keys, tf};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
 use crate::theme::Token;
@@ -53,33 +53,43 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
     Line::from(spans)
 }
 
-/// The key line: the full actions when history has games, or only Focus and Back when empty.
-fn key_line(has_records: bool) -> Vec<Segment> {
-    let mut segments = Vec::new();
+/// The key line of the statistics footer: the moving hint, the Tab hint, the action buttons and
+/// Esc. When the whole row does not fit in `width` columns, the moving hint goes first and the
+/// Tab hint second; the actions and Esc always stay, and their keys remain listed in the help
+/// window.
+fn key_line(has_records: bool, width: u16) -> Vec<Segment> {
+    let mut entries: Vec<Segment> = Vec::new();
+    let mut droppable = 0;
     if has_records {
-        segments.extend([
-            Segment::plain(t("stats.footer_list")),
-            Segment::plain(SEGMENT_GAP),
-        ]);
+        entries.push(Segment::plain(t_keys("stats.footer_list")));
+        droppable += 1;
     }
-    segments.push(Segment::button(Nav::FocusNext, t("stats.footer_focus")));
+    if let Some(tab) = footer::key_button(Nav::FocusNext, "stats.footer_focus") {
+        entries.push(tab);
+        droppable += 1;
+    }
     if has_records {
-        segments.extend([
-            Segment::plain(SEGMENT_GAP),
-            Segment::button(Nav::Select, t("stats.footer_replay")),
-            Segment::plain(SEGMENT_GAP),
-            Segment::button(StatsCommand::CopySeed, t("stats.footer_copy")),
-            Segment::plain(SEGMENT_GAP),
-            Segment::button(StatsCommand::CheckWinnable, t("stats.footer_check")),
-            Segment::plain(SEGMENT_GAP),
-            Segment::button(StatsCommand::CheckAllWinnable, t("stats.footer_check_all")),
-        ]);
+        for (action, label) in [
+            (Action::Nav(Nav::Select), "stats.footer_replay"),
+            (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
+            (
+                Action::Stats(StatsCommand::CheckWinnable),
+                "stats.footer_check",
+            ),
+            (
+                Action::Stats(StatsCommand::CheckAllWinnable),
+                "stats.footer_check_all",
+            ),
+        ] {
+            if let Some(segment) = footer::key_button(action, label) {
+                entries.push(segment);
+            }
+        }
     }
-    segments.extend([
-        Segment::plain(SEGMENT_GAP),
-        Segment::button(Nav::Back, t("stats.footer_back")),
-    ]);
-    segments
+    if let Some(back) = footer::key_button(Nav::Back, "stats.footer_back") {
+        entries.push(back);
+    }
+    footer::fit_row(entries, droppable, width, SEGMENT_GAP)
 }
 
 fn button_label(button: Button) -> String {
@@ -148,7 +158,7 @@ impl StatsScreen {
         self.footer = footer::draw(
             frame,
             footer_area,
-            &key_line(!self.records.is_empty()),
+            &key_line(!self.records.is_empty(), footer_area.width),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,
