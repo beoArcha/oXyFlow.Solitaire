@@ -664,9 +664,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-62 | Dev bridge: the pointer on the pictures | Small | P9-60 | TODO |
 | P9-63 | Small polish from the acceptance test | Small | — | DONE |
 | P9-71 | Centre pips of the Latin decks: coin, cup, sword and baton | Large | — | DONE |
-| P9-72 | README: Canfield and La Belle Lucie | Large | P8-05, P9-26 | TODO |
-| P9-73 | Player site: Canfield and La Belle Lucie | Large | P9-72 | TODO |
-| P9-74 | Ukrainian texts of La Belle Lucie are question marks | Large | P9-73 | TODO |
+| P9-72 | README: Canfield and La Belle Lucie | Large | P8-05, P9-26 | DONE |
+| P9-73 | Player site: Canfield and La Belle Lucie | Large | P9-72 | DONE |
+| P9-74 | Ukrainian texts of La Belle Lucie are question marks | Large | P9-73 | DONE |
 | P9-76 | The Polish guide window cuts the last letter of its footer | Small | P9-26 | TODO |
 | P9-64 | Czech, Swedish, Turkish, Indonesian and Romanian are offered now | Small | P9-18 to P9-22 | DONE |
 | P9-65 | Music genre "Winter holidays", off by default | Medium | — | DONE |
