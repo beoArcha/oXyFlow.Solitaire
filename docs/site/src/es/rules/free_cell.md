@@ -33,7 +33,7 @@ Lleva las 52 cartas a las cuatro bases. Cada base se construye por palo, del as 
 - **h** — Resalta un movimiento que puedes hacer.
 - **w** — Pregunta al solucionador si la partida, y el juego desde aquí, se puede ganar conociendo todas las cartas.
 
-Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino; clic en el mazo para robar.
+Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino.
 
 ## Consejos
 

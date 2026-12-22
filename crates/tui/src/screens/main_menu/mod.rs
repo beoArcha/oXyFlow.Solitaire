@@ -63,6 +63,9 @@ pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Nav(Nav::Help), "help.action.help"),
 ];
 
+/// The key line while the language list is open. Esc closes the list.
+pub(crate) const LANGUAGE_FOOTER: [KeyHint; 1] = [(Action::Nav(Nav::Back), "menu.footer.close")];
+
 /// Where the keyboard focus is on the item page: the language selector, the item list, or one of
 /// the buttons of the low-vision banner.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]

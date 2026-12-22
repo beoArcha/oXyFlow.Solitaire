@@ -38,6 +38,7 @@ undo = "Nimm den letzten Zug zurück."
 hint = "Hebe einen möglichen Zug hervor."
 winnable = "Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt."
 mouse = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht."
+mouse_no_stock = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel."
 mouse_scorpion = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Bei Skorpion und Wespe teilt ein Klick auf den Talon aus."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Drücke {hint}, um ein mögliches Paar oder das Ziehen anzuzeigen."
 [yukon]
 goal = "Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe von Ass bis König aufgebaut."
 layout_1 = "Sieben Spalten. Die erste enthält eine offene Karte, die anderen 1 bis 6 verdeckte Karten unter fünf offenen Karten."
-layout_2 = "Alle 52 Karten werden ausgeteilt. Es gibt keinen Talon und kein neues Austeilen."
+layout_2 = "Yukon, Russisches Solitaire, Alaska und Moosehide teilen alle 52 Karten aus; es gibt keinen Talon und kein neues Austeilen."
 layout_3 = "Russisches Solitaire wird gleich ausgeteilt, aber Spalten werden absteigend in einer Kartenfarbe aufgebaut statt in wechselnden Farben: eine Herz 6 kommt nur auf eine Herz 7."
 layout_4 = "Alaska wird gleich ausgeteilt, aber Spalten werden in einer Kartenfarbe um eine Stufe auf- oder absteigend aufgebaut: eine Herz 6 kommt nur auf eine Herz 5 oder eine Herz 7."
 layout_5 = "Moosehide wird genauso ausgeteilt, aber Spalten werden abwärts um eine Stufe aufgebaut, in jeder anderen Kartenfarbe: eine Kreuz 6 kommt auf eine Pik 7, eine Pik 6 nicht."

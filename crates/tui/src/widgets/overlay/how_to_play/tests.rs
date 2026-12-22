@@ -11,6 +11,9 @@ use crate::app::Screen;
 use crate::i18n::{self, Locale};
 use crate::input::{action_for_overlay_key, primary_key};
 use crate::screens::game_ui::{family_ui, rules_name_key};
+use crate::screens::variant_label_key;
+use crate::screens::variant_ui::variant_ui;
+use crate::settings::WasteKey;
 
 fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {
     let key = KeyEvent::new(code, KeyModifiers::NONE);
@@ -240,4 +243,65 @@ fn wrapping_packs_words_and_keeps_long_words_whole() {
         content::wrap("a verylongword b", 4),
         vec!["a", "verylongword", "b"]
     );
+}
+
+fn stock_texts(variant: Variant) -> Vec<String> {
+    let mut texts = vec![i18n::t(variant_ui(variant).hint_key).into_owned()];
+    for block in
+        content::blocks_for_mode(variant.family(), GameOptions::DEFAULT, WasteKey::Automatic)
+    {
+        match block {
+            content::Block::Heading(text)
+            | content::Block::Paragraph(text)
+            | content::Block::Bullet(text) => texts.push(text),
+            content::Block::Controls { entries, note } => {
+                texts.extend(entries.into_iter().map(|(_, text)| text));
+                texts.push(note);
+            }
+        }
+    }
+    texts
+}
+
+fn stock_text_applies(text: &str, variant: Variant) -> bool {
+    let names: Vec<(Variant, String)> = Variant::ALL
+        .into_iter()
+        .filter(|candidate| candidate.family() == variant.family())
+        .map(|candidate| {
+            (
+                candidate,
+                i18n::t(&variant_label_key(candidate)).into_owned(),
+            )
+        })
+        .collect();
+    let first_named = names
+        .iter()
+        .filter_map(|(candidate, label)| text.find(label).map(|at| (at, *candidate)))
+        .min_by_key(|(at, _)| *at)
+        .map(|(_, candidate)| candidate);
+    first_named.is_none_or(|first| first == variant)
+}
+
+#[test]
+fn rules_and_hints_never_ask_for_or_deny_a_stock() {
+    i18n::set_locale(Locale::EnUs);
+    for variant in Variant::ALL {
+        for text in stock_texts(variant) {
+            if !stock_text_applies(&text, variant) {
+                continue;
+            }
+            let lower = text.to_lowercase();
+            if variant.has_stock() {
+                assert!(
+                    !lower.contains("no stock"),
+                    "{variant:?} denies its stock: {text}"
+                );
+            } else if lower.contains("stock") {
+                assert!(
+                    lower.contains("no stock"),
+                    "{variant:?} asks for a stock it lacks: {text}"
+                );
+            }
+        }
+    }
 }

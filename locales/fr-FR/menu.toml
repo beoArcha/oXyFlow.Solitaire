@@ -33,7 +33,7 @@ bakers_game = "Comme FreeCell, mais les colonnes descendent dans la même couleu
 eight_off = "Huit cellules libres, quatre remplies ; même couleur, rois sur vide."
 seahaven_towers = "Dix colonnes, quatre cellules (deux remplies) ; même couleur, rois sur vide."
 pyramid = "Retire les paires dont la somme vaut 13 ; le roi se retire seul."
-yukon = "Toute carte visible se déplace avec les cartes posées dessus ; il n'y a pas de pioche."
+yukon = "Toute carte visible se déplace avec les cartes posées dessus."
 scorpion = "Forme quatre suites du roi à l'as dans une couleur ; colonnes vides réservées aux rois."
 wasp = "Forme quatre suites du roi à l'as dans une couleur ; toute carte va sur une colonne vide."
 three_blind_mice = "Forme quatre suites du roi à l'as ; dix colonnes, deux cartes de réserve, pas de pioche."
@@ -78,6 +78,7 @@ label = "Comment jouer"
 
 [footer]
 open = "Ouvrir"
+close = "Fermer"
 play = "Jouer"
 seed_options = "Options de graine"
 language = "Langue"
@@ -107,7 +108,7 @@ clear = "Échap efface"
 [winnable]
 on_hint = "Activé : une nouvelle partie cherche une donne garantie gagnable ; une graine saisie est distribuée telle quelle"
 off_hint = "Désactivé : une nouvelle partie distribue n'importe quelle donne, gagnable ou non"
-options_hint = "Activé : une nouvelle partie cherche une donne gagnable, sauf les jeux aux règles changées (Paramètres)"
+options_hint = "Activé : une nouvelle partie cherche une donne gagnable avec chaque option de règles (Paramètres)"
 no_search_hint = "Activé, mais ce jeu n'a pas de recherche : n'importe quelle donne peut sortir"
 
 [low_vision]

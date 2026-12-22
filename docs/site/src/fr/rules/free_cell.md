@@ -33,7 +33,7 @@ Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construit
 - **h** — Met en surbrillance un coup possible.
 - **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
-À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher.
+À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible.
 
 ## Conseils
 

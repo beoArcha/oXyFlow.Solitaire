@@ -31,9 +31,12 @@ fn the_footer_names_the_arrows_and_tab_keys_in_every_locale() {
         let footer = footer_line(&h.lines());
         assert!(footer.contains(&arrows), "{locale:?}: {footer:?}");
         assert!(footer.contains(&tabs), "{locale:?}: {footer:?}");
-        assert!(
-            footer.contains(&*t("settings.footer.change")),
-            "{locale:?}: {footer:?}"
+        let change = t("settings.footer.change");
+        assert!(footer.contains(change.as_ref()), "{locale:?}: {footer:?}");
+        assert_eq!(
+            footer.matches(change.as_ref()).count(),
+            1,
+            "{locale:?}: the footer names Change once: {footer:?}"
         );
     }
     set_locale(Locale::EnUs);

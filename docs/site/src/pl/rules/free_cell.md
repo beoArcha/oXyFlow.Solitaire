@@ -33,7 +33,7 @@ Przenieś wszystkie 52 karty na cztery stosy końcowe. Każdy stos budujesz kolo
 - **h** — Podświetla możliwy ruch.
 - **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
-Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę.
+Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce.
 
 ## Wskazówki
 

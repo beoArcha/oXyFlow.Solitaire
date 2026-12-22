@@ -33,7 +33,7 @@ bakers_game = "Like FreeCell, except columns build down in the same suit."
 eight_off = "Eight free cells, four filled at start; build in suit, kings on empty."
 seahaven_towers = "Ten columns, four cells (two filled); build in suit, kings on empty."
 pyramid = "Remove pairs that add up to 13; a king is removed alone."
-yukon = "Move any face-up card with all the cards on it; there is no stock."
+yukon = "Move any face-up card with all the cards on it."
 scorpion = "Build four runs from king down to ace in one suit; empty columns take kings only."
 wasp = "Build four runs from king down to ace in one suit; any card goes on an empty column."
 three_blind_mice = "Build four suit runs from king to ace; ten columns, two reserve cards and no stock."
@@ -79,6 +79,7 @@ label = "How to play"
 
 [footer]
 open = "Open"
+close = "Close"
 play = "Play"
 seed_options = "Seed options"
 language = "Language"
@@ -108,7 +109,7 @@ clear = "Esc clears"
 [winnable]
 on_hint = "On: a new game searches for a deal proven winnable; a typed seed is dealt as typed"
 off_hint = "Off: a new game deals any deal, winnable or not"
-options_hint = "On: a new game searches for a deal proven winnable, except games with changed rules (Settings)"
+options_hint = "On: a new game searches for a deal proven winnable with every rule option (Settings)"
 no_search_hint = "On, but this game has no search: any deal can come up"
 
 [low_vision]

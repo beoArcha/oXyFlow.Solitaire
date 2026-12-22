@@ -33,7 +33,7 @@ bakers_game = "Seperti FreeCell, kecuali kolom disusun turun menurut jenis yang 
 eight_off = "Delapan sel bebas, empat terisi di awal; susun menurut jenis, raja di kolom kosong."
 seahaven_towers = "Sepuluh kolom, empat sel (dua terisi); susun menurut jenis, raja di kolom kosong."
 pyramid = "Hapus pasangan yang berjumlah 13; raja dihapus sendiri."
-yukon = "Pindahkan kartu terbuka apa pun beserta semua kartu di atasnya; tidak ada stok."
+yukon = "Pindahkan kartu terbuka apa pun beserta semua kartu di atasnya."
 scorpion = "Susun empat rangkaian turun dari raja ke as dalam satu jenis; kolom kosong hanya untuk raja."
 wasp = "Susun empat rangkaian turun dari raja ke as dalam satu jenis; kartu apa pun boleh di kolom kosong."
 three_blind_mice = "Susun empat rangkaian sejenis dari raja ke as; sepuluh kolom, dua kartu cadangan dan tidak ada stok."
@@ -79,6 +79,7 @@ label = "Cara bermain"
 
 [footer]
 open = "Buka"
+close = "Tutup"
 play = "Main"
 seed_options = "Opsi seed"
 language = "Bahasa"
@@ -108,7 +109,7 @@ clear = "Esc menghapus"
 [winnable]
 on_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan; seed yang diketik dibagikan apa adanya"
 off_hint = "Tidak aktif: permainan baru memakai pembagian apa pun, bisa dimenangkan atau tidak"
-options_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan, kecuali permainan dengan aturan berubah (Pengaturan)"
+options_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan dengan setiap opsi aturan (Pengaturan)"
 no_search_hint = "Aktif, tetapi permainan ini tidak ada pencarian: pembagian apa pun bisa muncul"
 
 [low_vision]

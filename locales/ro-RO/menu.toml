@@ -33,7 +33,7 @@ bakers_game = "Ca FreeCell, dar coloanele se construiesc descrescător în aceea
 eight_off = "Opt celule libere, patru pline la început; construiește pe culoare, regi pe coloana goală."
 seahaven_towers = "Zece coloane, patru celule (două pline); construiește pe culoare, regi pe coloana goală."
 pyramid = "Elimină perechi care însumează 13; un rege se elimină singur."
-yukon = "Mută orice carte descoperită împreună cu toate cărțile de pe ea; nu există pachet."
+yukon = "Mută orice carte descoperită împreună cu toate cărțile de pe ea."
 scorpion = "Construiește patru secvențe de la rege la as într-o culoare; coloanele goale primesc doar regi."
 wasp = "Construiește patru secvențe de la rege la as într-o culoare; orice carte merge pe o coloană goală."
 three_blind_mice = "Construiește patru secvențe pe culori de la rege la as; zece coloane, două cărți de rezervă și fără pachet."
@@ -79,6 +79,7 @@ label = "Cum se joacă"
 
 [footer]
 open = "Deschide"
+close = "Închide"
 play = "Joacă"
 seed_options = "Opțiuni sămânță"
 language = "Limba"
@@ -108,7 +109,7 @@ clear = "Esc șterge"
 [winnable]
 on_hint = "Pornit: un joc nou caută o mână dovedită câștigabilă; o sămânță introdusă se împarte cum este"
 off_hint = "Oprit: un joc nou împarte orice mână, câștigabilă sau nu"
-options_hint = "Pornit: un joc nou caută o mână dovedită câștigabilă, cu excepția jocurilor cu reguli schimbate (Setări)"
+options_hint = "Pornit: un joc nou caută o mână dovedită câștigabilă cu fiecare opțiune a regulilor (Setări)"
 no_search_hint = "Pornit, dar acest joc nu are căutare: poate apărea orice mână"
 
 [low_vision]

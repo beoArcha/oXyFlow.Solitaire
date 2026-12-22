@@ -85,18 +85,24 @@ impl BoardScreen {
         if let Some(choice) = self.waste_move(legal) {
             return self.play_from(choice.mv, MoveSource::Quick);
         }
+        let has_waste = session
+            .game()
+            .piles()
+            .iter()
+            .any(|snapshot| snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty());
         match self.drawn.aids.waste_key {
             WasteKey::Off => Effect::None,
             WasteKey::SemiAutomatic => {
-                let has_waste =
-                    session.game().piles().iter().any(|snapshot| {
-                        snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty()
-                    });
                 self.set_message(if has_waste {
                     status::WASTE_TARGET_REJECTS
                 } else {
                     status::NO_WASTE_CARD
                 });
+                self.cue(SoundCue::Illegal);
+                Effect::None
+            }
+            WasteKey::Automatic if !has_waste => {
+                self.set_message(status::NO_WASTE_CARD);
                 self.cue(SoundCue::Illegal);
                 Effect::None
             }

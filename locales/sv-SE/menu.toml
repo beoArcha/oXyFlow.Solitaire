@@ -33,7 +33,7 @@ bakers_game = "Som FreeCell, men kolumnerna byggs neråt i samma färg."
 eight_off = "Åtta fria celler, fyra fyllda från start; bygg i färg, kungar på tom plats."
 seahaven_towers = "Tio kolumner, fyra celler (två fyllda); bygg i färg, kungar på tom plats."
 pyramid = "Ta bort par som blir 13; en kung tas bort ensam."
-yukon = "Flytta valfritt uppåtvänt kort med alla korten ovanpå; det finns ingen talong."
+yukon = "Flytta valfritt uppåtvänt kort med alla korten ovanpå."
 scorpion = "Bygg fyra sekvenser från kung ner till ess i en färg; tomma kolumner tar bara kungar."
 wasp = "Bygg fyra sekvenser från kung ner till ess i en färg; vilket kort som helst kan gå till en tom kolumn."
 three_blind_mice = "Bygg fyra sekvenser i varsin färg från kung till ess; tio kolumner, två reservkort och ingen talong."
@@ -79,6 +79,7 @@ label = "Så spelar du"
 
 [footer]
 open = "Öppna"
+close = "Stäng"
 play = "Spela"
 seed_options = "Seedalternativ"
 language = "Språk"
@@ -108,7 +109,7 @@ clear = "Esc rensar"
 [winnable]
 on_hint = "På: ett nytt spel söker efter en giv som bevisligen är lösbar; en inskriven seed delas ut som den är"
 off_hint = "Av: ett nytt spel delar ut vilken giv som helst, oavsett om den är lösbar eller inte"
-options_hint = "På: ett nytt spel söker efter en giv som bevisligen är lösbar, utom spel med ändrade regler (Inställningar)"
+options_hint = "På: ett nytt spel söker en giv som bevisligen är lösbar med varje regelalternativ (Inställningar)"
 no_search_hint = "På, men det här spelet har ingen sökning: vilken giv som helst kan komma upp"
 
 [low_vision]

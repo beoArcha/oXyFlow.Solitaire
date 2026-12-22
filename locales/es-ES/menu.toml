@@ -33,7 +33,7 @@ bakers_game = "Como FreeCell, pero las columnas se construyen hacia abajo del mi
 eight_off = "Ocho celdas libres, cuatro llenas; mismo palo, reyes en columnas vacías."
 seahaven_towers = "Diez columnas, cuatro celdas (dos llenas); mismo palo, reyes en vacías."
 pyramid = "Elimina parejas que sumen 13; el rey se elimina solo."
-yukon = "Cualquier carta boca arriba se mueve con las que tiene encima; no hay mazo."
+yukon = "Cualquier carta boca arriba se mueve con las que tiene encima."
 scorpion = "Forma cuatro secuencias del rey al as del mismo palo; huecos solo para reyes."
 wasp = "Forma cuatro secuencias del rey al as del mismo palo; cualquier carta va en un hueco."
 three_blind_mice = "Forma cuatro secuencias del rey al as; diez columnas, dos cartas de reserva y sin mazo."
@@ -78,6 +78,7 @@ label = "Cómo jugar"
 
 [footer]
 open = "Abrir"
+close = "Cerrar"
 play = "Jugar"
 seed_options = "Opciones de semilla"
 language = "Idioma"
@@ -107,7 +108,7 @@ clear = "Esc borra"
 [winnable]
 on_hint = "Activado: se busca una partida ganable demostrada; una semilla escrita se reparte tal cual"
 off_hint = "Desactivado: se reparte cualquier partida, ganable o no"
-options_hint = "Activado: se busca una partida ganable, salvo juegos con reglas cambiadas (Ajustes)"
+options_hint = "Activado: se busca una partida ganable con cada opción de reglas (Ajustes)"
 no_search_hint = "Activado, pero este juego no tiene búsqueda: puede salir cualquier partida"
 
 [low_vision]

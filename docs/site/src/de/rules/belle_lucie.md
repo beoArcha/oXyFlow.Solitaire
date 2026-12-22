@@ -29,7 +29,7 @@ Bringe alle 52 Karten auf die vier Ablagen und baue jede in Farbe von Ass bis K�
 - **u / Ctrl+Z** — Nimm den letzten Zug zurück.
 - **h** — Hebe einen möglichen Zug hervor.
 
-Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht.
+Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel.
 
 ## Tipps
 

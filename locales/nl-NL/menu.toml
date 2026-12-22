@@ -33,7 +33,7 @@ bakers_game = "Zoals FreeCell, maar kolommen bouwen af in dezelfde kleur."
 eight_off = "Acht vrije cellen, vier gevuld; bouw in kleur, koningen op lege kolommen."
 seahaven_towers = "Tien kolommen, vier cellen (twee gevuld); in kleur, koningen op lege."
 pyramid = "Verwijder paren die samen 13 vormen; een koning telt alleen."
-yukon = "Elke open kaart verhuist met alle kaarten erop; er is geen stapel."
+yukon = "Elke open kaart verhuist met alle kaarten erop."
 scorpion = "Bouw vier reeksen van koning tot aas in één kleur; lege kolommen voor koningen."
 wasp = "Bouw vier reeksen van koning tot aas in één kleur; elke kaart past op een lege kolom."
 three_blind_mice = "Bouw vier reeksen van koning tot aas; tien kolommen, twee reservekaarten, geen stapel."
@@ -79,6 +79,7 @@ label = "Spelregels"
 
 [footer]
 open = "Openen"
+close = "Sluiten"
 play = "Spelen"
 seed_options = "Seedopties"
 language = "Taal"
@@ -108,7 +109,7 @@ clear = "Esc wist"
 [winnable]
 on_hint = "Aan: er wordt naar een bewijsbaar winbaar spel gezocht; een getypte seed wordt direct gedeeld"
 off_hint = "Uit: elk spel wordt uitgedeeld, winbaar of niet"
-options_hint = "Aan: er wordt een winbaar spel gezocht, behalve bij varianten met gewijzigde regels (Instellingen)"
+options_hint = "Aan: er wordt een winbaar spel gezocht met elke regeloptie (Instellingen)"
 no_search_hint = "Aan, maar deze variant heeft geen zoekactie: elk spel kan komen"
 
 [low_vision]

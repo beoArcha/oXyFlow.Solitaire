@@ -33,7 +33,7 @@ bakers_game = "FreeCell gibi, ama sütunlar aynı takımda aşağı dizilir."
 eight_off = "Sekiz serbest hücre, dördü baştan dolu; aynı takımda dizin, papazlar boşa."
 seahaven_towers = "On sütun, dört hücre (ikisi dolu); aynı takımda dizin, papazlar boşa."
 pyramid = "Toplamı 13 eden çiftleri kaldırın; papaz tek başına kaldırılır."
-yukon = "Herhangi bir açık kartı üstündeki tüm kartlarla taşıyın; deste yok."
+yukon = "Herhangi bir açık kartı üstündeki tüm kartlarla taşıyın."
 scorpion = "Tek takımda papazdan asa doğru dört dizi dizin; boş sütunlara yalnız papaz."
 wasp = "Tek takımda papazdan asa doğru dört dizi dizin; boş sütuna her kart."
 three_blind_mice = "Dört takım dizisini papazdan asa dizin; on sütun, iki yedek ve deste yok."
@@ -79,6 +79,7 @@ label = "Nasıl oynanır"
 
 [footer]
 open = "Aç"
+close = "Kapat"
 play = "Oyna"
 seed_options = "Tohum seçenekleri"
 language = "Dil"
@@ -108,7 +109,7 @@ clear = "Esc temizler"
 [winnable]
 on_hint = "Açık: yeni oyun kazanılabilir olduğu kanıtlanmış bir el arar; yazılan tohum yazıldığı gibi dağıtılır"
 off_hint = "Kapalı: yeni oyun kazanılabilir olsun olmasın her eli dağıtır"
-options_hint = "Açık: yeni oyun, değiştirilmiş kurallı oyunlar hariç, kazanılabilir olduğu kanıtlanmış bir el arar (Ayarlar)"
+options_hint = "Açık: yeni oyun her kural seçeneğiyle kazanılabilir olduğu kanıtlanmış bir el arar (Ayarlar)"
 no_search_hint = "Açık, ama bu oyunda arama yok: her el gelebilir"
 
 [low_vision]

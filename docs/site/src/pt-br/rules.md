@@ -10,7 +10,7 @@
   - **Eight Off** — Oito células livres, quatro cheias; mesmo naipe, reis em colunas vazias.
   - **Seahaven Towers** — Dez colunas, quatro células (duas cheias); mesmo naipe, reis em vazias.
 - [Pirâmide](rules/pyramid.md) — Remova pares que somam 13; o rei é removido sozinho.
-- [Yukon](rules/yukon.md) — Qualquer carta aberta se move com as cartas sobre ela; não há monte.
+- [Yukon](rules/yukon.md) — Qualquer carta aberta se move com as cartas sobre ela.
 - [Escorpião](rules/scorpion.md)
   - **Escorpião** — Monte quatro sequências de rei a ás no mesmo naipe; colunas vazias só para reis.
   - **Vespa** — Monte quatro sequências de rei a ás no mesmo naipe; qualquer carta vai em coluna vazia.

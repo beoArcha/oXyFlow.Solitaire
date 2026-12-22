@@ -9,7 +9,7 @@ Mova todas as 52 cartas para as quatro fundações. Cada fundação é construí
 ## Distribuição
 
 - Sete colunas. A primeira tem uma carta aberta; as outras têm de 1 a 6 cartas ocultas sob cinco cartas abertas.
-- Todas as 52 cartas são distribuídas. Não há monte nem nova distribuição.
+- Yukon, Paciência russa, Alasca e Moosehide distribuem todas as 52 cartas; não há monte nem nova distribuição.
 - A paciência russa distribui da mesma forma, mas monta as colunas em ordem decrescente no mesmo naipe, em vez de cores alternadas: um 6 de copas só vai sobre um 7 de copas.
 - A paciência Alasca distribui da mesma forma, mas monta as colunas em ordem crescente ou decrescente de uma carta no mesmo naipe: um 6 de copas só vai sobre um 5 ou um 7 de copas.
 - Moosehide distribui do mesmo jeito, mas monta as colunas descendo uma carta em qualquer naipe, exceto o mesmo: um 6 de paus vai sobre um 7 de espadas, um 6 de espadas não.
@@ -34,7 +34,7 @@ Mova todas as 52 cartas para as quatro fundações. Cada fundação é construí
 - **h** — Destaque uma jogada que você pode fazer.
 - **w** — Pergunta ao solucionador se a partida, e a posição daqui, pode ser vencida com todas as cartas conhecidas.
 
-Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar.
+Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino.
 
 ## Dicas
 
