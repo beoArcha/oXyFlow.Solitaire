@@ -731,7 +731,8 @@ wait for no installer.
     checked in the code. Questions about installing wait for P8-25.
   - **c) The other eight languages, and the way there:** the translations with the glossaries of the game; links from the start
     page and from every language page; the parts of `features.md` that a new page says better become a link; `docs/wiki` keeps
-    only links to the site.
+    only links to the site. The pictures are made again with `cargo xtask-art screenshots`: since P9-50 the boards keep a
+    margin for the aura, and the languages added in P9-64 have none yet.
 - **Acceptance:** no page repeats the key table or the rules; nobody is sent to an English page from another language; the
   landing test, the site build and the link check pass; someone who has not released before can follow step a without a question.
 - **Out of scope:** the download page (P8-25), the seven new languages (P9-25), a browser version of the game.
@@ -1073,6 +1074,11 @@ from a clean board.
 - **Scope:** when the chosen card size falls back, its note is the last header field to go, after the stock and the
   winnable answers; Settings shows a fallen-back interface size with the step in use, for example `XL (using S)`, as the
   side-panel rows already say what they need.
+  - **State (2026-12-22):** the header note is done (#774). Settings waits for the owner: there is no single step in use. At
+    100x30 with XL the column games and TriPeaks keep XL, Pyramid and La Belle Lucie use L, and the help window uses M, L
+    or XL, depending on the language. Choices: **A** Settings shows the step of the running game's board, and without a
+    game the chosen step, with a description that says a small window may use a smaller one (recommended); **B** one step
+    for the whole program in a given window; **C** only the sentence in the description.
 - **Acceptance:** at 100 to 115 columns with Huge cards the header shows the fallback note; Settings at 100x30 with XL
   shows the step in use; tests for both.
 
