@@ -4,8 +4,9 @@
 use oxysol_core::{PileSnapshot, Variant};
 use ratatui::layout::Rect;
 
-use crate::layout::{BoardGeometry, CardSize, InterfaceSize, compute_for_scale};
+use crate::layout::{BoardGeometry, CardSize, InterfaceSize, Room, compute_for_scale};
 use crate::screens::game_ui::family_ui;
+use crate::settings::Settings;
 
 /// Places the piles of `variant` with the largest card size that fits `area`.
 pub fn compute(variant: Variant, piles: &[PileSnapshot], area: Rect) -> BoardGeometry {
@@ -37,6 +38,34 @@ pub fn compute_with(
         area,
         limit,
         wider_fan,
+        InterfaceSize::default(),
+    )
+}
+
+/// The board as the screen with the default settings places it in `body`: with the margin of the
+/// aura.
+pub fn compute_on_screen(variant: Variant, piles: &[PileSnapshot], body: Rect) -> BoardGeometry {
+    compute_on_screen_within(variant, piles, body, None)
+}
+
+/// Like [`compute_on_screen`], with cards no larger than `limit`.
+pub fn compute_on_screen_within(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    body: Rect,
+    limit: Option<CardSize>,
+) -> BoardGeometry {
+    let room = Room {
+        area: body,
+        margin: Settings::default().aura_rings(),
+    };
+    compute_for_scale(
+        family_ui(variant.family()).board,
+        variant,
+        piles,
+        room,
+        limit,
+        false,
         InterfaceSize::default(),
     )
 }

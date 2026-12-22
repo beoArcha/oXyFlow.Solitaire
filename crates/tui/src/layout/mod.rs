@@ -4,6 +4,7 @@
 //! Three layouts exist: columns (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf), the pyramid
 //! and the peaks. The card size is the largest of [`SIZES`] that fits the window (within any limit
 //! and the active scale cap); gaps and fan steps come from the active [`InterfaceSize`] scale.
+//! Around the cards [`compute_for_scale`] keeps the free cells the aura needs.
 
 mod chrome;
 #[cfg(test)]
@@ -15,6 +16,8 @@ mod fan;
 mod fans;
 #[cfg(test)]
 mod hit_tests;
+#[cfg(test)]
+mod margin_tests;
 mod pyramid;
 #[cfg(test)]
 mod render_tests;
@@ -30,7 +33,7 @@ mod tripeaks;
 mod zoom_tests;
 
 use oxysol_core::{PileRef, PileSnapshot, Variant};
-use ratatui::layout::{Position, Rect};
+use ratatui::layout::{Margin, Position, Rect};
 
 pub use chrome::{
     BOARD_MIN_WIDTH, Chrome, Class, FRAME_INSET, GUIDE_WIDTH, GUIDE_WIDTH_WIDE, MOVES_ROWS,
@@ -43,6 +46,22 @@ pub use scale::{
 };
 pub use scale_table::SCALES;
 pub use size::{CardSize, FAN_BUDGET, SIZES};
+
+/// Free cells the thinnest aura needs on each side of a card.
+const THIN_MARGIN: u16 = 1;
+
+/// The pane a board is placed in and the free cells kept on each of its sides for the aura.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Room {
+    pub area: Rect,
+    pub margin: u16,
+}
+
+impl From<Rect> for Room {
+    fn from(area: Rect) -> Self {
+        Self { area, margin: 0 }
+    }
+}
 
 /// The place of one pile.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -106,6 +125,35 @@ impl BoardGeometry {
         })
     }
 
+    /// Free cells between the cards, the empty slots and the edge of `area` on the tightest side:
+    /// how thick an aura the board has room for.
+    pub fn margin(&self, area: Rect) -> u16 {
+        self.piles
+            .iter()
+            .flat_map(|pile| pile.cards.iter().chain([&pile.slot]))
+            .chain(&self.redeal)
+            .map(|rect| {
+                let left = rect.x.saturating_sub(area.x);
+                let top = rect.y.saturating_sub(area.y);
+                let right = area.right().saturating_sub(rect.right());
+                let bottom = area.bottom().saturating_sub(rect.bottom());
+                left.min(top).min(right).min(bottom)
+            })
+            .min()
+            .unwrap_or(0)
+    }
+
+    /// Whether no column had to stack its cards exactly on each other to fit.
+    fn fans_cleanly(&self) -> bool {
+        self.piles
+            .iter()
+            .filter(|placed| placed.pile.is_tableau())
+            .all(|placed| {
+                let shown = placed.cards.get(placed.collapsed..).unwrap_or_default();
+                shown.windows(2).all(|pair| pair[0] != pair[1])
+            })
+    }
+
     fn clamp(&mut self, area: Rect) {
         for pile in &mut self.piles {
             pile.slot = pile.slot.intersection(area);
@@ -122,13 +170,14 @@ impl BoardGeometry {
 
 /// How a family places its piles on the board.
 pub trait BoardLayout: Sync {
-    /// Places the piles of `variant` (as listed by `Game::piles()`) inside `area`, with the largest
-    /// card size that fits and no larger than `limit`.
+    /// Places the piles of `variant` (as listed by `Game::piles()`) inside `room.area`, with the
+    /// largest card size that fits and no larger than `limit`. A layout that was given a margin
+    /// tightens its gaps before it takes a smaller card.
     fn compute(
         &self,
         variant: Variant,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
@@ -152,12 +201,12 @@ impl BoardLayout for ColumnsLayout {
         &self,
         variant: Variant,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
-        columns::compute(variant, piles, area, limit, wider_fan, interface_size)
+        columns::compute(variant, piles, room, limit, wider_fan, interface_size)
     }
 }
 
@@ -166,12 +215,12 @@ impl BoardLayout for PyramidLayout {
         &self,
         _variant: Variant,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
-        pyramid::compute(piles, area, limit, wider_fan, interface_size)
+        pyramid::compute(piles, room, limit, wider_fan, interface_size)
     }
 }
 
@@ -180,12 +229,12 @@ impl BoardLayout for PeaksLayout {
         &self,
         _variant: Variant,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
-        tripeaks::compute(piles, area, limit, wider_fan, interface_size)
+        tripeaks::compute(piles, room, limit, wider_fan, interface_size)
     }
 }
 
@@ -194,27 +243,62 @@ impl BoardLayout for FansLayout {
         &self,
         _variant: Variant,
         piles: &[PileSnapshot],
-        area: Rect,
+        room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
-        fans::compute(piles, area, limit, wider_fan, interface_size)
+        fans::compute(piles, room.area, limit, wider_fan, interface_size)
     }
 }
 
 /// Like [`BoardLayout::compute`] of `board`, with the requested `interface_size` scale (falling
-/// back to the largest step that fits `area`) and every rectangle clamped to `area`.
+/// back to the largest step that fits) and every rectangle clamped to the pane. `room.margin` is
+/// the thickness of the aura the player wants. At each card size, largest first, the board keeps
+/// that margin, else the thin one; a smaller card is taken only when not even the thin one fits,
+/// and no margin at all only when no card size fits with it.
 pub fn compute_for_scale(
     board: &dyn BoardLayout,
     variant: Variant,
     piles: &[PileSnapshot],
-    area: Rect,
+    room: impl Into<Room>,
     limit: Option<CardSize>,
     wider_fan: bool,
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
-    let mut geometry = board.compute(variant, piles, area, limit, wider_fan, interface_size);
-    geometry.clamp(area);
+    let room = room.into();
+    let place = |margin, limit| {
+        let area = room.area.inner(Margin::new(margin, margin));
+        let kept = Room { area, margin };
+        board.compute(variant, piles, kept, limit, wider_fan, interface_size)
+    };
+    let thin = room.margin.min(THIN_MARGIN);
+    let tries = if room.margin > thin { 2 } else { 1 };
+    let roomy = SIZES
+        .into_iter()
+        .filter(|size| limit.is_none_or(|limit| size.width <= limit.width))
+        .filter(|_| room.margin > 0)
+        .flat_map(|size| {
+            [room.margin, thin]
+                .map(|margin| (size, margin))
+                .into_iter()
+                .take(tries)
+        })
+        .find_map(|(size, margin)| {
+            let geometry = place(margin, Some(size));
+            let holds = geometry.card == size
+                && geometry.margin(room.area) >= margin
+                && geometry.fans_cleanly();
+            holds.then_some(geometry)
+        });
+    let mut geometry = roomy.unwrap_or_else(|| {
+        let squeezed = place(thin, limit);
+        if squeezed.margin(room.area) >= thin {
+            squeezed
+        } else {
+            place(0, limit)
+        }
+    });
+    geometry.clamp(room.area);
     geometry
 }

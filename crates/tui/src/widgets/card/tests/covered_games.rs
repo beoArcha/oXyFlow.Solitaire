@@ -42,7 +42,8 @@ fn check_harness_screen(
     };
     let body = chrome_with(Rect::new(0, 0, screen.0, screen.1), true, false).body;
     let piles = session.game().piles();
-    let geometry = crate::test_support::compute_within(variant, &piles, body, card_size.size());
+    let geometry =
+        crate::test_support::compute_on_screen_within(variant, &piles, body, card_size.size());
     let glyphs = Glyphs::styled(mode, &settings.front_style, &settings.back_style);
     let what = format!("{variant:?} {screen:?} {mode:?} {card_size:?}");
     check_board_buffer(

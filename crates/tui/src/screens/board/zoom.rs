@@ -83,12 +83,15 @@ impl BoardScreen {
     fn card_sizes(&self) -> Option<(CardSize, CardSize)> {
         let session = self.session.as_ref()?;
         let piles = session.game().piles();
-        let body = self.chrome().body;
+        let room = layout::Room {
+            area: self.chrome().body,
+            margin: self.drawn.aura_rings,
+        };
         let shown = layout::compute_for_scale(
             family_ui(session.variant().family()).board,
             session.variant(),
             &piles,
-            body,
+            room,
             self.drawn.card_size.size(),
             self.drawn.low_vision,
             self.drawn.interface_size,
@@ -97,7 +100,7 @@ impl BoardScreen {
             family_ui(session.variant().family()).board,
             session.variant(),
             &piles,
-            body,
+            room,
             None,
             self.drawn.low_vision,
             self.drawn.interface_size,
