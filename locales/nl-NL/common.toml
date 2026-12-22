@@ -95,6 +95,7 @@ storage = "Opslaan in database mislukt. Het spel gaat door zonder opslaan."
 clear_history = "De geschiedenis kon niet worden gewist. Hij is er nog."
 settings_load = "Opgeslagen instellingen konden niet worden gelezen. Standaardwaarden worden gebruikt."
 resume = "Het opgeslagen spel kon niet worden hersteld."
+database_damaged = "De database was beschadigd. Hij is apart gezet als oxysol.db.corrupt, en het spel begint met een lege database."
 
 [celebration]
 drum_roll_1 = "Strak tromgeroffel"

@@ -95,6 +95,7 @@ storage = "Speichern in der Datenbank fehlgeschlagen. Das Spiel wird ohne Speich
 clear_history = "Der Spielverlauf konnte nicht gelöscht werden. Er ist noch vorhanden."
 settings_load = "Gespeicherte Einstellungen konnten nicht gelesen werden. Standardwerte werden verwendet."
 resume = "Das gespeicherte Spiel konnte nicht wiederhergestellt werden."
+database_damaged = "Die Datenbank war beschädigt. Sie wurde als oxysol.db.corrupt beiseitegelegt, und das Spiel beginnt mit einer leeren Datenbank."
 
 [celebration]
 drum_roll_1 = "Fester Trommelwirbel"

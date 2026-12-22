@@ -105,6 +105,11 @@ pub enum StorageError {
 
 /// Settings, the saved game and the game history behind one interface.
 pub trait Storage {
+    /// Whether a corrupt database was set aside at open. The TUI shows an alert about it;
+    /// it never sees the storage path.
+    fn damaged_database_set_aside(&self) -> bool {
+        false
+    }
     /// The stored settings, `None` on a first run.
     fn load_settings(&self) -> Result<Option<Settings>, StorageError>;
     /// Replaces the stored settings.

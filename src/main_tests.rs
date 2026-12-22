@@ -89,3 +89,22 @@ fn english_help_fits_80_columns() {
         );
     }
 }
+
+#[test]
+fn the_damaged_database_text_names_the_real_corrupt_file_in_every_locale() {
+    let expected_name =
+        oxysol::storage::quarantine_path(std::path::Path::new(oxysol::paths::DATABASE_FILE))
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let text = i18n::t("common.error.database_damaged");
+        assert!(
+            text.contains(&expected_name),
+            "{} does not name {expected_name}: {text}",
+            locale.id()
+        );
+    }
+    i18n::set_locale(Locale::EnUs);
+}

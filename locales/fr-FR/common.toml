@@ -95,6 +95,7 @@ storage = "Échec de l'enregistrement en base. La partie continue sans sauvegard
 clear_history = "Impossible d'effacer l'historique. Il est toujours là."
 settings_load = "Impossible de lire les paramètres enregistrés. Valeurs par défaut utilisées."
 resume = "Impossible de restaurer la partie sauvegardée."
+database_damaged = "La base de données était endommagée. Elle a été mise de côté sous oxysol.db.corrupt, et le jeu commence avec une base vide."
 
 [celebration]
 drum_roll_1 = "Roulement de tambour"

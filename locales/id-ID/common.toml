@@ -95,6 +95,7 @@ storage = "Menyimpan ke basis data gagal. Permainan berlanjut tanpa menyimpan."
 clear_history = "Riwayat tidak dapat dihapus. Masih ada di sana."
 settings_load = "Pengaturan tersimpan tidak dapat dibaca. Nilai bawaan dipakai."
 resume = "Permainan tersimpan tidak dapat dipulihkan."
+database_damaged = "Basis data rusak. Disimpan sebagai oxysol.db.corrupt, dan permainan dimulai dengan basis data kosong."
 
 [celebration]
 drum_roll_1 = "Tabuhan drum stabil"
