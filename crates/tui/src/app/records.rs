@@ -1,5 +1,5 @@
-//! What the main menu and the win dialog read from the saved game and the history: the summary that
-//! the Resume row names, and the personal bests of a won game.
+//! What the main menu and the win dialog read from the saved game and the stored wins: the summary
+//! that the Resume row names, and the personal bests of a won game.
 
 use std::time::Duration;
 
@@ -8,7 +8,7 @@ use oxysol_core::Variant;
 use super::persist::{millis, move_count};
 use super::{App, Modal};
 use crate::screens::SavedSummary;
-use crate::storage::{GameId, GameRecord, Outcome};
+use crate::storage::GameId;
 use crate::widgets::overlay::PersonalBest;
 
 /// The game that was won, as the personal bests compare it.
@@ -21,22 +21,13 @@ pub struct WonGame {
     pub moves: u32,
 }
 
-/// Compares a won game with the earlier wins of its variant in its undo mode, the same rows the
-/// statistics summarize as one line. A first win has nothing to beat, so it is no personal best.
-pub fn personal_best(records: &[GameRecord], game: WonGame) -> PersonalBest {
-    let earlier = || {
-        records.iter().filter(|record| {
-            record.id != game.id
-                && record.variant == game.variant
-                && record.undo_allowed == game.undo_allowed
-                && record.outcome == Some(Outcome::Won)
-        })
-    };
-    let best_time = earlier().filter_map(|record| record.elapsed_ms).min();
-    let fewest_moves = earlier().filter_map(|record| record.moves).min();
+/// Compares a won game with `best`, the shortest time and fewest moves of its earlier wins as
+/// [`Storage::best_win`](crate::storage::Storage::best_win) answers them. A first win has
+/// nothing to beat and a tie beats nothing, so neither is a personal best.
+pub fn personal_best(best: (Option<u64>, Option<u32>), game: WonGame) -> PersonalBest {
     PersonalBest {
-        time: best_time.is_some_and(|best| game.elapsed_ms < best),
-        moves: fewest_moves.is_some_and(|best| game.moves < best),
+        time: best.0.is_some_and(|earlier| game.elapsed_ms < earlier),
+        moves: best.1.is_some_and(|earlier| game.moves < earlier),
     }
 }
 
@@ -50,8 +41,7 @@ impl App {
         })
     }
 
-    /// Fills the personal bests into a win dialog, read from the history. Other dialogs pass
-    /// through.
+    /// Fills the personal bests into a win dialog. Other dialogs pass through.
     pub(super) fn with_personal_best(&self, modal: Modal) -> Modal {
         let Modal::Win(mut dialog) = modal else {
             return modal;
@@ -60,8 +50,8 @@ impl App {
         Modal::Win(dialog)
     }
 
-    /// The personal bests of the running game. Without a game, or when the history cannot be read,
-    /// there are none; the read failure is logged here.
+    /// The personal bests of the running game. Without a game, or when the best win cannot be
+    /// read, there are none; the read failure is logged here.
     fn personal_best(&self) -> PersonalBest {
         let (Some(id), Some(session)) =
             (self.screens.board.game_id(), self.screens.board.session())
@@ -75,11 +65,14 @@ impl App {
             elapsed_ms: millis(self.screens.board.elapsed(self.now)),
             moves: move_count(session.moves_made()),
         };
-        let history = self.storage.borrow().history();
-        match history {
-            Ok(records) => personal_best(&records, game),
+        let best = self
+            .storage
+            .borrow()
+            .best_win(game.variant, game.undo_allowed, game.id);
+        match best {
+            Ok(best) => personal_best(best, game),
             Err(error) => {
-                tracing::warn!(%error, "the personal bests could not be read from the history");
+                tracing::warn!(%error, "the personal bests could not be read");
                 PersonalBest::default()
             }
         }

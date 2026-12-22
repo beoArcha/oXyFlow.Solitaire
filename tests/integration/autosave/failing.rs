@@ -6,7 +6,8 @@ use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, Variant};
 use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
-    AssistCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage, StorageError,
+    AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
+    StorageError,
 };
 
 pub(super) struct FailingSaves(pub(super) SqliteStorage);
@@ -68,6 +69,19 @@ impl Storage for FailingSaves {
 
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         self.0.history()
+    }
+
+    fn game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError> {
+        self.0.game_counters(id)
+    }
+
+    fn best_win(
+        &self,
+        variant: Variant,
+        undo_allowed: bool,
+        exclude_id: GameId,
+    ) -> Result<(Option<u64>, Option<u32>), StorageError> {
+        self.0.best_win(variant, undo_allowed, exclude_id)
     }
 
     fn clear_history(&mut self) -> Result<(), StorageError> {

@@ -110,6 +110,8 @@ pub trait Storage {
     fn record_assist(&mut self, id: GameId, assist: AssistCounters) -> Result<(), StorageError>;   // replaces the assist counters (P4-06)
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError>;   // winnability of a history row (P3-20)
     fn history(&self) -> Result<Vec<GameRecord>, StorageError>;   // non-deleted rows, oldest first
+    fn game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError>;   // one non-deleted row; None when missing or deleted
+    fn best_win(&self, variant: Variant, undo_allowed: bool, exclude_id: GameId) -> Result<(Option<u64>, Option<u32>), StorageError>;   // shortest time and fewest moves over the non-deleted won rows of variant and undo mode, without exclude_id; each None when no such win has that value
     fn clear_history(&mut self) -> Result<(), StorageError>;      // soft-deletes history rows (O-120); saved_game, counters and achievements stay
     fn apply_counters(&mut self, changes: &[CounterChange]) -> Result<Counters, StorageError>;   // atomic batch in one transaction; returns new values of changed keys
     fn counters(&self) -> Result<Counters, StorageError>;         // all stored counters; unknown keys stay
@@ -908,8 +910,8 @@ The screen collects `SoundCue`s and `App` plays them after each input (`BoardScr
 at the end of each `apply` and saves (see Autosave below). A win opens `Modal::win()` (help, pause, win and dialogs are drawn by `widgets/overlay/`); a
 position without legal moves shows a status message. *Win dialog (P3-24 part 2):* `App::open_modal` fills `best`
 (`app/records.rs`, `personal_best`): the time is a personal best when it beats the shortest earlier win of the same
-variant and undo mode in `Storage::history` (the game itself and open or lost rows do not count), the moves when they beat
-the fewest; a first win is no best. Three buttons, `New game`, `Same seed` (`Effect::SameSeed`, which deals the same
+variant and undo mode that `Storage::best_win` answers (the game itself and open, lost or deleted rows do not count),
+the moves when they beat the fewest; a tie and a first win are no best. Three buttons, `New game`, `Same seed` (`Effect::SameSeed`, which deals the same
 seed again through `start_game`) and `Menu`; Tab and the arrows move the focus, a click presses. `Modal::Text(TextDialog::Pause)` hides the cards and both side panels
 (`BoardScreen::set_covered`; while covered the board is laid out without the guide and moves
 panels, so the header row with the clock stays at the top, P8-66); the clock stops for every modal and after a win.

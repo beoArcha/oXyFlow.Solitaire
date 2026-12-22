@@ -142,6 +142,17 @@ pub trait Storage {
     fn record_proof(&mut self, id: GameId, proof: Proof) -> Result<(), StorageError>;
     /// Every recorded game in start order, oldest first.
     fn history(&self) -> Result<Vec<GameRecord>, StorageError>;
+    /// The counters of one recorded game; `None` when there is no such row or it is deleted.
+    fn game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError>;
+    /// The shortest playing time and the fewest moves of the won games of `variant` in the undo
+    /// mode `undo_allowed`, without the game `exclude_id` and without deleted, open or lost
+    /// rows. Each answer is `None` when no such win has that value.
+    fn best_win(
+        &self,
+        variant: Variant,
+        undo_allowed: bool,
+        exclude_id: GameId,
+    ) -> Result<(Option<u64>, Option<u32>), StorageError>;
     /// Marks every recorded game in the history as deleted (soft delete); the saved game is kept.
     fn clear_history(&mut self) -> Result<(), StorageError>;
     /// Applies counter changes atomically in one transaction and returns the new values of the

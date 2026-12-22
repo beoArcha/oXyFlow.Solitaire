@@ -7,7 +7,8 @@ use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, SessionRecord, Variant};
 use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
-    AssistCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage, StorageError,
+    AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
+    StorageError,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -302,6 +303,24 @@ impl Storage for SqliteStorage {
 
     fn history(&self) -> Result<Vec<GameRecord>, StorageError> {
         Ok(history::read_all(&self.conn)?)
+    }
+
+    fn game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError> {
+        Ok(history::game_counters(&self.conn, id)?)
+    }
+
+    fn best_win(
+        &self,
+        variant: Variant,
+        undo_allowed: bool,
+        exclude_id: GameId,
+    ) -> Result<(Option<u64>, Option<u32>), StorageError> {
+        Ok(history::best_win(
+            &self.conn,
+            variant,
+            undo_allowed,
+            exclude_id,
+        )?)
     }
 
     fn clear_history(&mut self) -> Result<(), StorageError> {

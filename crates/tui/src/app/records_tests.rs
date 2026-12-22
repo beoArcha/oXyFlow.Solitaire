@@ -5,28 +5,11 @@ use super::records::{WonGame, personal_best};
 use crate::app::{Modal, Screen};
 use crate::screens::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
-use crate::storage::{GameCounters, GameId, GameRecord, Outcome};
+use crate::storage::{GameId, Outcome};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::overlay::{PersonalBest, WinDialog};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
-
-fn won(id: i64, variant: Variant, undo_allowed: bool, elapsed_ms: u64, moves: u32) -> GameRecord {
-    GameRecord {
-        id: GameId(id),
-        variant,
-        seed: 1,
-        options: oxysol_core::GameOptions::DEFAULT,
-        started_at_ms: id * 60_000,
-        finished_at_ms: Some(id * 60_000 + i64::try_from(elapsed_ms).unwrap_or(0)),
-        outcome: Some(Outcome::Won),
-        elapsed_ms: Some(elapsed_ms),
-        moves: Some(moves),
-        undo_allowed,
-        proof: None,
-        counters: GameCounters::default(),
-    }
-}
 
 fn game(id: i64, undo_allowed: bool, elapsed_ms: u64, moves: u32) -> WonGame {
     WonGame {
@@ -40,30 +23,24 @@ fn game(id: i64, undo_allowed: bool, elapsed_ms: u64, moves: u32) -> WonGame {
 
 #[test]
 fn a_first_win_is_no_personal_best() {
-    let records = [won(1, KLONDIKE, true, 90_000, 80)];
     assert_eq!(
-        personal_best(&records, game(1, true, 90_000, 80)),
+        personal_best((None, None), game(1, true, 90_000, 80)),
         PersonalBest::default()
     );
 }
 
 #[test]
-fn a_faster_or_shorter_win_beats_the_earlier_wins_of_its_variant() {
-    let records = [
-        won(1, KLONDIKE, true, 120_000, 90),
-        won(2, KLONDIKE, true, 100_000, 95),
-    ];
-    let current = game(3, true, 110_000, 85);
+fn a_faster_or_shorter_win_beats_the_best_earlier_win() {
+    let best = (Some(100_000), Some(90));
     assert_eq!(
-        personal_best(&records, current),
+        personal_best(best, game(3, true, 110_000, 85)),
         PersonalBest {
             time: false,
             moves: true
         }
     );
-    let faster = game(3, true, 99_000, 99);
     assert_eq!(
-        personal_best(&records, faster),
+        personal_best(best, game(3, true, 99_000, 99)),
         PersonalBest {
             time: true,
             moves: false
@@ -72,36 +49,10 @@ fn a_faster_or_shorter_win_beats_the_earlier_wins_of_its_variant() {
 }
 
 #[test]
-fn other_variants_and_the_other_undo_mode_do_not_count() {
-    let records = [
-        won(
-            1,
-            Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-            true,
-            60_000,
-            40,
-        ),
-        won(2, KLONDIKE, false, 60_000, 40),
-    ];
+fn a_tie_is_no_personal_best() {
     assert_eq!(
-        personal_best(&records, game(3, true, 90_000, 80)),
+        personal_best((Some(90_000), Some(80)), game(3, true, 90_000, 80)),
         PersonalBest::default()
-    );
-}
-
-#[test]
-fn the_game_itself_and_its_open_or_lost_rows_do_not_count() {
-    let mut lost = won(2, KLONDIKE, true, 10_000, 10);
-    lost.outcome = Some(Outcome::Abandoned);
-    let mut open = won(3, KLONDIKE, true, 10_000, 10);
-    open.outcome = None;
-    let records = [won(1, KLONDIKE, true, 120_000, 90), lost, open];
-    assert_eq!(
-        personal_best(&records, game(1, true, 50_000, 50)),
-        PersonalBest {
-            time: false,
-            moves: false
-        }
     );
 }
 

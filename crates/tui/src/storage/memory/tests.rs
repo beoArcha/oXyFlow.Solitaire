@@ -79,6 +79,16 @@ fn failing_storage_fails_every_call() {
             .is_err()
     );
     assert!(storage.history().is_err());
+    assert!(storage.game_counters(GameId(1)).is_err());
+    assert!(
+        storage
+            .best_win(
+                Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+                true,
+                GameId(1)
+            )
+            .is_err()
+    );
     assert!(storage.clear_history().is_err());
 }
 
