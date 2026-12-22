@@ -397,6 +397,7 @@ fn g_and_v_save_immediately_and_survive_a_restart() {
         exporter: Box::new(NullExporter),
         caps: TRUE_COLOR,
         seeds: Box::new(|| 5),
+        unix_ms: Box::new(|| 0),
         celebration_seed: 0,
         start_seed: None,
         start_game: None,

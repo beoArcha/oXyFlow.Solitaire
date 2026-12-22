@@ -37,6 +37,7 @@ fn app_with(
             deal_calls.set(next);
             next
         }),
+        unix_ms: Box::new(|| 0),
         celebration_seed,
         start_seed: None,
         start_game: None,

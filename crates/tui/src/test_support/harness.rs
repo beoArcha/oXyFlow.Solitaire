@@ -167,6 +167,7 @@ impl Harness {
                 next_seed += 1;
                 next_seed
             }),
+            unix_ms: Box::new(|| 0),
             celebration_seed: 0,
             start_seed,
             start_game,

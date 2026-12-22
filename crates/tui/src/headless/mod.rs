@@ -16,7 +16,7 @@ mod snapshot_tests;
 #[cfg(test)]
 mod tests;
 
-use std::cell::{Ref, RefCell};
+use std::cell::{Cell, Ref, RefCell};
 use std::io;
 use std::rc::Rc;
 use std::time::Instant;
@@ -103,6 +103,7 @@ pub struct Headless {
     app: App,
     terminal: Terminal<TestBackend>,
     clock: VirtualClock,
+    wall_ms: Rc<Cell<i64>>,
     frame_id: u64,
     storage: Rc<RefCell<MemoryStorage>>,
     clipboard: Rc<RefCell<ClipboardLog>>,
@@ -149,6 +150,7 @@ impl Headless {
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
         let exporter = Rc::new(RefCell::new(ExporterLog::default()));
         let mut next_seed = config.seed_start;
+        let wall_ms = Rc::new(Cell::new(0));
         let clock = config
             .base_time
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
@@ -163,6 +165,10 @@ impl Headless {
                 next_seed = next_seed.wrapping_add(1);
                 seed
             }),
+            unix_ms: {
+                let wall_ms = Rc::clone(&wall_ms);
+                Box::new(move || wall_ms.get())
+            },
             celebration_seed: config.celebration_seed,
             start_seed: config.start_seed,
             start_game: None,
@@ -191,6 +197,7 @@ impl Headless {
             app,
             terminal,
             clock,
+            wall_ms,
             frame_id: 0,
             storage,
             clipboard,
@@ -201,14 +208,38 @@ impl Headless {
         })
     }
 
+    /// The virtual clock as Unix milliseconds from the epoch, the date a headless run shows.
+    fn sync_wall_ms(&self) {
+        let now = i64::try_from(self.clock.elapsed().as_millis()).unwrap_or(i64::MAX);
+        self.wall_ms.set(now);
+    }
+
+    /// Gives the history rows a step added the virtual date of the step: the in-memory storage
+    /// has no clock of its own, so its id-based time would not follow the virtual clock.
+    fn stamp_new_rows(&mut self, before: usize) {
+        let now = self.wall_ms.get();
+        let mut storage = self.storage.borrow_mut();
+        for row in storage.history.iter_mut().skip(before) {
+            row.started_at_ms = now;
+        }
+    }
+
+    fn history_rows(&self) -> usize {
+        self.storage.borrow().history.len()
+    }
+
     /// Starts `variant` at `seed` (or the next counter seed) and redraws frame `frame_id`.
     pub fn start_game(&mut self, variant: Variant, seed: Option<u64>, undo_allowed: bool) {
+        let rows_before = self.history_rows();
+        self.sync_wall_ms();
         self.app.handle(Input::Tick, self.clock.now());
         self.app.apply(crate::screens::Effect::Start {
             variant,
             seed,
             undo_allowed,
         });
+        self.app.dispatch_events();
+        self.stamp_new_rows(rows_before);
         self.last_trace = draw_traced(&mut self.terminal, &mut self.app);
         let snapshot = self.app.snapshot();
         self.warnings = lint::check(&LintInput {
@@ -222,6 +253,8 @@ impl Headless {
 
     /// Runs one synchronous step via the shared terminal step function and increments `frame_id`.
     pub fn step(&mut self, input: Input) -> io::Result<()> {
+        let rows_before = self.history_rows();
+        self.sync_wall_ms();
         let prev = self.app.snapshot();
         let mut drawn_trace = None;
         let Self {
@@ -234,6 +267,7 @@ impl Headless {
             drawn_trace = Some(draw_traced(terminal, app));
             Ok(())
         })?;
+        self.stamp_new_rows(rows_before);
         self.record_frame(prev, drawn_trace);
         Ok(())
     }

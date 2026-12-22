@@ -34,7 +34,7 @@ pub(super) fn count_from_column(value: i64) -> Result<u32, Fault> {
 }
 
 /// Current UTC time as Unix milliseconds.
-pub(super) fn now_millis() -> i64 {
+pub fn now_millis() -> i64 {
     let elapsed = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_millis())

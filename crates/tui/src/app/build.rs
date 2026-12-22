@@ -38,6 +38,7 @@ impl App {
             exporter,
             caps,
             seeds,
+            unix_ms,
             celebration_seed,
             start_seed,
             start_game,
@@ -56,7 +57,10 @@ impl App {
         let mut dispatcher = Dispatcher::new();
         dispatcher.register(Box::new(LogObserver));
         dispatcher.register(Box::new(CounterObserver::new(Rc::clone(&storage))));
-        dispatcher.register(Box::new(AchievementObserver::new(Rc::clone(&storage))));
+        dispatcher.register(Box::new(AchievementObserver::with_clock(
+            Rc::clone(&storage),
+            unix_ms,
+        )));
         let mut app = Self {
             storage,
             audio,

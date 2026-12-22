@@ -138,6 +138,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         exporter: Box::new(FileExporter::new(paths.data_dir(), zone)),
         caps,
         seeds: Box::new(seed::fresh),
+        unix_ms: Box::new(oxysol::storage::now_millis),
         celebration_seed: seed::fresh(),
         start_seed: args.seed,
         start_game: args.game,

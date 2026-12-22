@@ -132,7 +132,26 @@ fn dev_log_appends_structured_entries_and_errors_on_missing_parent() {
     assert!(count_kind("transition") >= 4);
     assert!(count_kind("focus") >= 2);
     assert!(count_kind("move") >= 4);
-    assert!(count_kind("error") >= 4);
+    assert_eq!(count_kind("error"), 2);
+    assert!(
+        entries
+            .iter()
+            .filter(|entry| entry["kind"] == "error")
+            .all(|entry| entry["source"] == "protocol"),
+        "{entries:?}"
+    );
+    assert!(
+        entries.iter().any(|entry| entry["kind"] == "move"
+            && entry["accepted"] == false
+            && entry["message"] == "Nothing to undo."),
+        "{entries:?}"
+    );
+    assert!(
+        !entries
+            .iter()
+            .any(|entry| entry["kind"] == "error" && entry["message"] == "Nothing to undo."),
+        "a refused move is a player notice, not a logged error: {entries:?}"
+    );
     assert!(entries.iter().all(|e| e.get("frame_id").is_some()));
 }
 
@@ -186,7 +205,14 @@ fn a_start_with_sound_lists_the_pieces_and_plays_them_on_the_virtual_clock() {
     assert!(ready.contains("0:05 / "), "{ready}");
     let without = last_text(r#"{"cmd":"start"}"#);
     assert!(!without.contains("First Deal"), "{without}");
-    assert!(without.contains("Sound is not included"), "{without}");
+    assert!(
+        without.contains(&*oxysol_tui::i18n::t("settings.audio.no_device")),
+        "{without}"
+    );
+    assert!(
+        !without.contains(&*oxysol_tui::i18n::t("settings.audio.not_built")),
+        "{without}"
+    );
 }
 
 #[test]
@@ -399,4 +425,117 @@ fn export_without_a_game_is_an_error_and_keeps_the_state() {
             .unwrap()
             .contains("no game is running to export")
     );
+}
+
+#[test]
+fn the_first_new_game_after_a_start_with_a_seed_deals_the_next_seed() {
+    let responses = drive(&[
+        r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+        r#"{"cmd":"key","key":"s"}"#,
+        r#"{"cmd":"key","key":"n"}"#,
+        r#"{"cmd":"key","key":"Left"}"#,
+        r#"{"cmd":"key","key":"Enter"}"#,
+        r#"{"cmd":"key","key":"s"}"#,
+        r#"{"cmd":"key","key":"n"}"#,
+        r#"{"cmd":"key","key":"Left"}"#,
+        r#"{"cmd":"key","key":"Enter"}"#,
+    ]);
+    let seeds: Vec<u64> = responses
+        .iter()
+        .map(|response| response["state"]["game_stats"]["seed"].as_u64().unwrap())
+        .collect();
+    assert_eq!(seeds[0], 12345);
+    assert_eq!(seeds[4], 12346, "{seeds:?}");
+    assert_eq!(seeds[8], 12347, "{seeds:?}");
+}
+
+#[test]
+fn a_menu_start_with_a_seed_deals_that_seed_first() {
+    let responses = drive(&[
+        r#"{"cmd":"start","seed":999}"#,
+        r#"{"cmd":"action","id":"new_game"}"#,
+        r#"{"cmd":"key","key":"Enter"}"#,
+    ]);
+    assert_eq!(
+        responses[2]["state"]["game_stats"]["seed"],
+        serde_json::json!(999),
+        "{responses:?}"
+    );
+}
+
+#[test]
+fn statistics_and_achievements_dates_follow_the_virtual_clock_every_run() {
+    let run = |target: &str| {
+        let escaped = format!(r#"{{"cmd":"action","id":"{target}"}}"#);
+        let responses = drive(&[
+            r#"{"cmd":"start","game":"klondike","seed":1}"#,
+            r#"{"cmd":"tick","ms":3661000}"#,
+            r#"{"cmd":"key","key":"s"}"#,
+            r#"{"cmd":"key","key":"n"}"#,
+            r#"{"cmd":"key","key":"Left"}"#,
+            r#"{"cmd":"key","key":"Enter"}"#,
+            r#"{"cmd":"key","key":"Escape"}"#,
+            escaped.as_str(),
+            r#"{"cmd":"snapshot","include_text":true}"#,
+        ]);
+        responses.last().unwrap()["text_frame"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let first_stats = run("stats");
+    let second_stats = run("stats");
+    assert_eq!(first_stats, second_stats, "two runs give the same dates");
+    assert!(
+        first_stats.contains("1970-01-01 00:00"),
+        "the first game started at the virtual epoch: {first_stats}"
+    );
+    assert!(
+        first_stats.contains("1970-01-01 01:01"),
+        "the new game started after the tick: {first_stats}"
+    );
+    let achievements = run("achievements");
+    assert!(
+        achievements.contains("1970-01-01 00:00"),
+        "the first-game achievement took the virtual time of its start: {achievements}"
+    );
+    assert!(!achievements.contains("1970-01-01 01:01"), "{achievements}");
+}
+
+#[cfg(debug_assertions)]
+#[test]
+fn export_logs_no_warning_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let log_path = dir.path().join("bridge.jsonl");
+    let script = [
+        r#"{"cmd":"start","game":"klondike","seed":12345}"#,
+        r#"{"cmd":"synthetic_trace","frames":1}"#,
+        r#"{"cmd":"export"}"#,
+        r#"{"cmd":"quit"}"#,
+    ]
+    .join("\n");
+    let mut log = DevLog::open(&log_path).unwrap();
+    let mut out = Vec::new();
+    run_with_options(
+        Cursor::new(script.as_bytes()),
+        &mut out,
+        None,
+        Some(&mut log),
+    )
+    .unwrap();
+    drop(log);
+    let responses: Vec<serde_json::Value> = String::from_utf8(out)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(responses[1]["warnings"].as_array().unwrap().len(), 1);
+    assert_eq!(responses[2]["warnings"].as_array().unwrap().len(), 1);
+    assert!(responses[2]["export"].is_string(), "{responses:?}");
+    let content = std::fs::read_to_string(&log_path).unwrap();
+    let warnings = content
+        .lines()
+        .filter(|line| line.contains(r#""kind":"warning""#))
+        .count();
+    assert_eq!(warnings, 1, "{content}");
 }
