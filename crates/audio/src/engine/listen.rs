@@ -115,7 +115,7 @@ impl Engine {
         self.win.stop();
         self.win_entry = None;
         self.listen.finished = running.listen.id;
-        self.music_fade = 1.0;
+        self.music_fade = if self.music_held { 0.0 } else { 1.0 };
         match (running.saved_music, running.saved_position) {
             (Some(entry), Some(position))
                 if self.playlist.contains(entry)
@@ -193,7 +193,11 @@ impl Engine {
             return false;
         }
         self.current_music = Some(entry);
-        self.music_fade = 1.0;
+        self.music_fade = if position.is_some() && self.music_held {
+            0.0
+        } else {
+            1.0
+        };
         let target_gain = MUSIC_GAIN * self.mix.gain(entry);
         if was_finished {
             self.music_gain.snap(target_gain);

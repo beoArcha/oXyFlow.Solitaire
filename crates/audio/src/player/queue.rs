@@ -15,9 +15,10 @@ pub(super) struct ChannelDisconnected;
 
 /// The interface thread's end of the command queue. What does not fit waits here, so the callback
 /// needs no lock: a `Play` is dropped, and a newer `Configure`, `Scene` or `Stop` of the same tag
-/// replaces the older one, as the newest start or end of an audition does. An audition starts with
-/// the mix before it, so a `Configure` ahead of a waiting one stays there. That keeps the backlog
-/// bounded: at most two `Configure`, one `Scene`, one `Stop` per tag and one audition command.
+/// replaces the older one, as does a newer `HoldMusic`, and the newest start or end of an audition
+/// does. An audition starts with the mix before it, so a `Configure` ahead of a waiting one stays
+/// there. That keeps the backlog bounded: at most two `Configure`, one `Scene`, one `HoldMusic`,
+/// one `Stop` per tag and one audition command.
 pub(super) struct CommandSender {
     tx: SyncSender<Command>,
     backlog: VecDeque<Command>,
@@ -77,6 +78,11 @@ impl CommandSender {
             Command::Scene(_) => {
                 self.backlog
                     .retain(|queued| !matches!(queued, Command::Scene(_)));
+                self.backlog.push_back(cmd);
+            }
+            Command::HoldMusic(_) => {
+                self.backlog
+                    .retain(|queued| !matches!(queued, Command::HoldMusic(_)));
                 self.backlog.push_back(cmd);
             }
             Command::Stop(tag) => {

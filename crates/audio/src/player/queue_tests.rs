@@ -175,11 +175,32 @@ fn backlog_stays_bounded_under_repeated_commands() {
     for _ in 0..500 {
         sender.send(Command::Configure(mix)).unwrap();
         sender.send(Command::Scene(Some(in_game))).unwrap();
+        sender.send(Command::HoldMusic(true)).unwrap();
         sender.send(Command::Stop(board)).unwrap();
         sender.send(Command::Stop(win_tag)).unwrap();
         sender.send(Command::Play(pick)).unwrap();
     }
-    assert_eq!(sender.backlog_len(), 4);
+    assert_eq!(sender.backlog_len(), 5);
+}
+
+#[test]
+fn full_queue_keeps_only_the_newest_hold() {
+    let bundle = TestBundle::new();
+    let lib = Arc::new(load_bundle(&bundle));
+    let pick = lib.sound("card_pick").unwrap();
+
+    let (mut sender, rx) = command_channel(1);
+    sender.send(Command::Play(pick)).unwrap();
+    sender.send(Command::HoldMusic(true)).unwrap();
+    sender.send(Command::HoldMusic(false)).unwrap();
+    sender.send(Command::HoldMusic(true)).unwrap();
+    assert_eq!(sender.backlog_len(), 1);
+
+    assert!(matches!(rx.try_recv(), Ok(Command::Play(_))));
+    sender.flush().unwrap();
+    assert_eq!(sender.backlog_len(), 0);
+    assert!(matches!(rx.try_recv(), Ok(Command::HoldMusic(true))));
+    assert!(rx.try_recv().is_err());
 }
 
 #[test]

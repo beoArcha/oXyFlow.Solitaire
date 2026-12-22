@@ -8,7 +8,9 @@ use super::Player;
 use super::STABLE_OUTPUT_DURATION;
 use super::active::IDLE_PAUSE_DELAY;
 use super::device::StreamOpError;
-use super::fake_device_tests::{FakeHandle, FakeScript, FakeStream, ScriptOpener, broken_loader};
+use super::fake_device_tests::{
+    FakeHandle, FakeScript, FakeStream, ScriptOpener, broken_loader, bundle_loader,
+};
 use super::log_capture_tests;
 use super::queue::QUEUE_CAPACITY;
 use super::reopen::REOPEN_INTERVAL;
@@ -236,4 +238,103 @@ fn library_load_failure_logs_reason_and_stops_reopen_attempts() {
     player.tick(t0 + Duration::from_secs(10));
     assert_eq!(script.attempts(), 1);
     assert_eq!(load_calls.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn a_held_music_stream_pauses_idle_and_the_release_wakes_it() {
+    let script = FakeScript::default();
+    script.push_ok(RATE);
+    let load_calls = Arc::new(Mutex::new(Vec::new()));
+    let mut player = running_player(&script, load_calls, 5);
+    player.configure(&settings_with("default", 100, true, &[]));
+    player.scene(Some("in-game"));
+    let handle = script.handle(0);
+    assert!(handle.pull(512).iter().any(|s| s.abs() > 1e-4));
+
+    player.hold_music(true);
+    let fading = handle.pull(RATE as usize);
+    assert!(fading[4096..].iter().all(|s| *s == 0.0));
+
+    let t0 = Instant::now();
+    player.tick(t0);
+    assert!(!player.is_paused());
+    player.tick(t0 + IDLE_PAUSE_DELAY);
+    assert!(player.is_paused(), "held silence must let the stream pause");
+
+    player.hold_music(true);
+    assert!(player.is_paused(), "holding again must not wake the stream");
+    let plays = handle.play_count();
+    player.hold_music(false);
+    assert!(!player.is_paused(), "the release must wake the stream");
+    assert_eq!(handle.play_count(), plays + 1);
+    let resumed = handle.pull(RATE as usize / 4);
+    assert!(resumed.iter().any(|s| s.abs() > 1e-4));
+}
+
+#[test]
+fn a_hold_survives_a_reopened_device_from_the_first_sample() {
+    let script = FakeScript::default();
+    script.push_ok(RATE);
+    let load_calls = Arc::new(Mutex::new(Vec::new()));
+    let mut player = running_player(&script, load_calls, 5);
+    player.configure(&settings_with("default", 100, true, &[]));
+    player.scene(Some("in-game"));
+    let first = script.handle(0);
+    assert!(first.pull(512).iter().any(|s| s.abs() > 1e-4));
+
+    player.hold_music(true);
+    let held = first.pull(RATE as usize);
+    assert!(held[4096..].iter().all(|s| *s == 0.0));
+
+    first.emit_error(NoticeKind::DeviceNotAvailable, Some("device lost"));
+    script.push_ok(RATE);
+    let t0 = Instant::now();
+    player.tick(t0);
+    assert!(!player.is_running());
+    finish_reopen(&mut player, t0);
+    assert!(player.is_running());
+
+    let second = script.handle(1);
+    let reopened = second.pull(RATE as usize);
+    assert!(
+        reopened.iter().all(|s| *s == 0.0),
+        "held music sounded on the reopened stream"
+    );
+
+    player.hold_music(false);
+    let resumed = second.pull(RATE as usize);
+    assert!(resumed[8192..].iter().any(|s| s.abs() > 1e-4));
+}
+
+#[test]
+fn a_hold_before_the_first_stream_applies_when_the_library_loads() {
+    let script = FakeScript::default();
+    script.push_err();
+    let load_calls = Arc::new(Mutex::new(Vec::new()));
+    let mut player = Player::start_with(
+        ScriptOpener(script.clone()),
+        bundle_loader(Arc::clone(&load_calls)),
+        3,
+    );
+    assert!(!player.is_running());
+    player.configure(&settings_with("default", 100, true, &[]));
+    player.scene(Some("in-game"));
+    player.hold_music(true);
+
+    script.push_ok(RATE);
+    let t0 = Instant::now();
+    player.tick(t0);
+    finish_reopen(&mut player, t0);
+    assert!(player.is_running());
+
+    let handle = script.handle(0);
+    let held = handle.pull(RATE as usize);
+    assert!(
+        held.iter().all(|s| *s == 0.0),
+        "held music sounded when the library loaded late"
+    );
+
+    player.hold_music(false);
+    let resumed = handle.pull(RATE as usize);
+    assert!(resumed[8192..].iter().any(|s| s.abs() > 1e-4));
 }

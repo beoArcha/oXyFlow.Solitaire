@@ -300,7 +300,7 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
 
     fn sync_scene(&mut self) {
         let scene = desired_scene(self.in_game, self.music_place, self.has_main_menu());
-        self.player.scene(scene.filter(|_| !self.music_held));
+        self.player.scene(scene);
     }
 }
 
@@ -377,7 +377,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
     fn hold_music(&mut self, held: bool) {
         if self.music_held != held {
             self.music_held = held;
-            self.sync_scene();
+            self.player.hold_music(held);
         }
     }
 

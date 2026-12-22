@@ -108,3 +108,29 @@ fn held_music_stays_silent_after_a_piece_stops_and_goes_on_afterwards() {
     runner.hold_music(false);
     assert!(peak(&pull(&output, 2 * SECOND)) > 1e-4);
 }
+
+#[test]
+fn held_music_goes_on_from_the_same_place_through_the_audio_trait() {
+    let options = loud();
+    let (mut runner, output) = runner(options);
+    assert!(peak(&pull(&output, SECOND / 2)) > 1e-4);
+
+    runner.hold_music(true);
+    pull(&output, 2 * SECOND);
+    assert_eq!(peak(&pull(&output, SECOND)), 0.0);
+
+    runner.hold_music(false);
+    let resumed = pull(&output, 16_384);
+
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let mut reference = configured_engine(&lib, "default", options, 7);
+    reference.apply(Command::Scene(lib.tag("main-menu")));
+    let ref_all = render_engine(&mut reference, 6 * SECOND);
+    let after_fade_in = &resumed[4_410..4_410 + 4_096];
+    assert!(
+        ref_all
+            .windows(after_fade_in.len())
+            .any(|window| window == after_fade_in),
+        "the music after the hold is not the uninterrupted piece at the held place"
+    );
+}
