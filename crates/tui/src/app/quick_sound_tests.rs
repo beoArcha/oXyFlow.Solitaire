@@ -274,6 +274,8 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
         seeds: Box::new(|| 5),
         celebration_seed: 0,
         start_seed: None,
+        start_game: None,
+        start_locale: None,
         sound_styles: sound_styles(),
         user_theme: crate::theme::UserTheme::Missing,
         solver: Box::new(StubSolver(Rc::new(RefCell::new(StubState::default())))),

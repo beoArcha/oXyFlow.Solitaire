@@ -30,6 +30,8 @@ fn every_cli_key_has_text_in_both_locales() {
         "cli.error_unknown",
         "cli.error_missing_value",
         "cli.error_invalid_value",
+        "cli.error_unknown_game",
+        "cli.error_unknown_language",
         "cli.error_requires",
         "cli.error_conflicts",
         "cli.paths_failed",
@@ -61,6 +63,29 @@ fn help_in_every_offered_locale_lists_the_short_options() {
             "{} lacks -f",
             locale.id()
         );
+        for needle in ["--game <id>", "--lang <tag>"] {
+            assert!(help.contains(needle), "{} lacks {needle}", locale.id());
+        }
+        let lines: Vec<&str> = help.lines().collect();
+        for code in ["  0  ", "  1  ", "  2  "] {
+            assert!(
+                lines.iter().any(|line| line.starts_with(code)),
+                "{} lacks exit code {code}",
+                locale.id()
+            );
+        }
     }
     i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn english_help_fits_80_columns() {
+    i18n::set_locale(Locale::EnUs);
+    for line in i18n::t("cli.help").lines() {
+        assert!(
+            line.chars().count() <= 80,
+            "{} columns: {line}",
+            line.chars().count()
+        );
+    }
 }

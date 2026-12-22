@@ -5,7 +5,8 @@ use std::path::PathBuf;
 
 use std::fmt;
 
-use oxysol_tui::i18n;
+use oxysol_core::Variant;
+use oxysol_tui::i18n::{self, Locale};
 use oxysol_tui::settings::ProcessPriority;
 
 /// Color depth argument.
@@ -32,7 +33,9 @@ pub struct Cli {
     pub ascii: bool,
     pub new_window: bool,
     pub colors: Option<ColorArg>,
+    pub game: Option<Variant>,
     pub seed: Option<u64>,
+    pub lang: Option<Locale>,
     /// `--fullscreen` / `-f` / `-fs` (`Some(true)`) or `--no-fullscreen` (`Some(false)`); the last one given wins.
     pub full_screen: Option<bool>,
     /// `--priority <level>`: the process priority for this run, whatever the setting says.
@@ -64,6 +67,8 @@ impl Cli {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliError {
     UnknownArgument(String),
+    UnknownGame(String),
+    UnknownLanguage(String),
     MissingValue(&'static str),
     InvalidValue {
         flag: &'static str,
@@ -87,6 +92,20 @@ impl CliError {
         match self {
             CliError::UnknownArgument(argument) => {
                 i18n::tf("cli.error_unknown", &[("arg", argument.as_str())])
+            }
+            CliError::UnknownGame(game) => {
+                let list = game_list();
+                i18n::tf(
+                    "cli.error_unknown_game",
+                    &[("game", game.as_str()), ("list", list.as_str())],
+                )
+            }
+            CliError::UnknownLanguage(language) => {
+                let list = locale_list();
+                i18n::tf(
+                    "cli.error_unknown_language",
+                    &[("lang", language.as_str()), ("list", list.as_str())],
+                )
             }
             CliError::MissingValue(flag) => i18n::tf("cli.error_missing_value", &[("flag", flag)]),
             CliError::InvalidValue { flag, value } => i18n::tf(
@@ -123,6 +142,48 @@ fn parse_colors(val: &str) -> Option<ColorArg> {
     }
 }
 
+fn game_list() -> String {
+    Variant::ALL
+        .iter()
+        .map(|variant| variant.spec().name)
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn locale_list() -> String {
+    Locale::offered()
+        .iter()
+        .map(|locale| locale.id())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn parse_language(tag: &str) -> Option<Locale> {
+    if let Some(exact) = Locale::offered()
+        .into_iter()
+        .find(|locale| locale.id().eq_ignore_ascii_case(tag))
+    {
+        return Some(exact);
+    }
+    Locale::from_language_tag(tag).filter(|locale| locale.is_complete())
+}
+
+/// The language of the last valid `--lang` on the line, for the error messages printed before
+/// the arguments are parsed.
+pub fn requested_locale(args: &[String]) -> Option<Locale> {
+    let mut found = None;
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        if arg == "--lang"
+            && let Some(value) = it.next()
+            && let Some(locale) = parse_language(value)
+        {
+            found = Some(locale);
+        }
+    }
+    found
+}
+
 #[cfg(feature = "dev-bridge")]
 fn parse_viewport(val: &str) -> Option<DevViewport> {
     let (cols, rows) = val.split_once('x')?;
@@ -141,7 +202,9 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
         ascii: false,
         new_window: false,
         colors: None,
+        game: None,
         seed: None,
+        lang: None,
         full_screen: None,
         priority: None,
         #[cfg(feature = "dev-bridge")]
@@ -202,6 +265,11 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
                 })?;
                 cli.colors = Some(color);
             }
+            "--game" => {
+                let val = it.next().ok_or(CliError::MissingValue("--game"))?;
+                let variant = Variant::from_slug(&val).ok_or(CliError::UnknownGame(val))?;
+                cli.game = Some(variant);
+            }
             "--seed" => {
                 let val = it.next().ok_or(CliError::MissingValue("--seed"))?;
                 let seed = val.parse::<u64>().map_err(|_err| CliError::InvalidValue {
@@ -209,6 +277,11 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
                     value: val,
                 })?;
                 cli.seed = Some(seed);
+            }
+            "--lang" => {
+                let val = it.next().ok_or(CliError::MissingValue("--lang"))?;
+                let locale = parse_language(&val).ok_or(CliError::UnknownLanguage(val))?;
+                cli.lang = Some(locale);
             }
             "--priority" => {
                 let val = it.next().ok_or(CliError::MissingValue("--priority"))?;
@@ -231,7 +304,34 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
             required: "--dev-bridge",
         });
     }
+    #[cfg(feature = "dev-bridge")]
+    reject_dev_mode_with_start(&cli)?;
     Ok(cli)
+}
+
+#[cfg(feature = "dev-bridge")]
+fn reject_dev_mode_with_start(cli: &Cli) -> Result<(), CliError> {
+    if !cli.is_dev_mode() {
+        return Ok(());
+    }
+    let other = if cli.dev_script.is_some() {
+        "--dev-script"
+    } else {
+        "--dev-bridge"
+    };
+    if cli.game.is_some() {
+        return Err(CliError::Conflicts {
+            flag: "--game",
+            other,
+        });
+    }
+    if cli.lang.is_some() {
+        return Err(CliError::Conflicts {
+            flag: "--lang",
+            other,
+        });
+    }
+    Ok(())
 }
 
 #[cfg(feature = "dev-bridge")]

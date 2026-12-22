@@ -94,6 +94,8 @@ fn setup_app(settings: Settings, status: AudioStatus) -> WinApp {
         seeds: Box::new(|| 1),
         celebration_seed: 0,
         start_seed: None,
+        start_game: None,
+        start_locale: None,
         sound_styles: sound_styles(),
         user_theme: UserTheme::Missing,
         solver: Box::new(NullSolver::default()),

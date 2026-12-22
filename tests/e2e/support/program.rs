@@ -112,7 +112,7 @@ pub(crate) fn version() -> &'static Run {
 /// The output of `--help`, from one process for every test that reads its text.
 pub(crate) fn help() -> &'static Run {
     static HELP: OnceLock<Run> = OnceLock::new();
-    HELP.get_or_init(|| Home::new().run(&["--help"]))
+    HELP.get_or_init(|| Home::new().run(&["--lang", "en-US", "--help"]))
 }
 
 /// Runs the built program with `home` as `OXYSOL_HOME`; `args` follow the program name.

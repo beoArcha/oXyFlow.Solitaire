@@ -390,6 +390,8 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
         seeds: Box::new(|| 1),
         celebration_seed: 0,
         start_seed: None,
+        start_game: None,
+        start_locale: None,
         sound_styles: sound_styles(),
         user_theme: UserTheme::Missing,
         solver: Box::new(NullSolver::default()),

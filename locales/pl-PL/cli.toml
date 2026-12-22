@@ -18,7 +18,9 @@ Wygląd:
   --no-fullscreen              start w oknie, wbrew ustawieniu
 
 Gra:
+  --game <id>                  od razu zacznij tę grę; porzuca zapisaną grę
   --seed <u64>                 od razu wybierz grę dla tego ziarna
+  --lang <tag>                 język tylko dla tego uruchomienia (np. pl-PL)
 
 Wydajność:
   --priority <poziom>          priorytet procesu, wygrywa z ustawieniem:
@@ -45,6 +47,11 @@ Pliki:
   oxysol.portable  plik obok programu: pliki leżą wtedy w katalogu
                    data obok niego
   OXYSOL_LOG       poziom dziennika: error, warn, info, debug lub trace
+
+Kody wyjścia:
+  0  powodzenie
+  1  gra zatrzymała się z powodu błędu
+  2  błędne argumenty lub nie otwarto okna konsoli
 """
 usage_error = "oxysol: {error}\nSpróbuj `oxysol --help`, aby zobaczyć listę opcji."
 error_unknown = "nieznany argument: {arg}"
@@ -52,6 +59,8 @@ error_missing_value = "brak wartości flagi `{flag}`"
 error_invalid_value = "nieprawidłowa wartość `{value}` flagi `{flag}`"
 error_requires = "flaga `{flag}` wymaga `{required}`"
 error_conflicts = "flaga `{flag}` nie może występować z `{other}`"
+error_unknown_game = "nieznana gra `{game}`; wybierz jedną z:\n{list}"
+error_unknown_language = "nieznany język `{lang}`; wybierz jeden z:\n{list}"
 paths_failed = "oXySol nie może znaleźć katalogu na swoje pliki. Ustaw OXYSOL_HOME na katalog z prawem zapisu."
 storage_failed = "oXySol nie może otworzyć swojej bazy danych. Szczegóły są w pliku dziennika."
 terminal_failed = "oXySol zakończył działanie z powodu błędu terminala. Szczegóły w pliku dziennika."

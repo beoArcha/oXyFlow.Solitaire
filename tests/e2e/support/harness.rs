@@ -9,12 +9,14 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use oxysol::storage::SqliteStorage;
+use oxysol_core::Variant;
 use oxysol_tui::app::DisplayDeps;
 use oxysol_tui::audio::AudioChannel;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
+use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
     App, Audio, AudioSettings, AudioStatus, Deps, Input, Modal, NullClipboard, NullExporter,
@@ -81,7 +83,34 @@ impl Harness {
         Self::build(folder.join(DB_FILE), None)
     }
 
+    /// A harness in `folder` whose application is started from the command line: `game`, the
+    /// optional `seed` and the optional run-only `locale`.
+    pub(crate) fn starting_at(
+        folder: &Path,
+        start_game: Variant,
+        start_seed: Option<u64>,
+        start_locale: Option<Locale>,
+    ) -> Self {
+        Self::build_with(
+            folder.join(DB_FILE),
+            None,
+            Some(start_game),
+            start_seed,
+            start_locale,
+        )
+    }
+
     fn build(db_file: PathBuf, dir: Option<TempDir>) -> Self {
+        Self::build_with(db_file, dir, None, None, None)
+    }
+
+    fn build_with(
+        db_file: PathBuf,
+        dir: Option<TempDir>,
+        start_game: Option<Variant>,
+        start_seed: Option<u64>,
+        start_locale: Option<Locale>,
+    ) -> Self {
         let storage = SqliteStorage::open_file(&db_file)
             .expect("the harness database opens in its temporary folder");
         let audio = Rc::new(RefCell::new(Vec::new()));
@@ -97,7 +126,9 @@ impl Harness {
             },
             seeds: Box::new(|| FIXED_SEED),
             celebration_seed: 0,
-            start_seed: None,
+            start_seed,
+            start_game,
+            start_locale,
             sound_styles: vec![
                 StyleInfo {
                     id: "default".to_owned(),

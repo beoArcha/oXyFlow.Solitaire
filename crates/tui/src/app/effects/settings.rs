@@ -34,6 +34,9 @@ impl App {
     /// Makes `settings` the ones in use without saving them: the console, priority, theme and
     /// running view follow.
     pub(in crate::app) fn show_settings(&mut self, mut settings: Settings) {
+        if self.settings.locale != settings.locale {
+            self.locale_baseline = None;
+        }
         let full_screen_changed = self.settings.full_screen != settings.full_screen;
         let window_size_changed = self.settings.window_size != settings.window_size;
         let console_font_changed = self.settings.console_font != settings.console_font
@@ -73,10 +76,13 @@ impl App {
     /// Saves the settings through storage. The first failure since the last successful write is
     /// logged and shown as an alert; later failures stay silent until a write succeeds again.
     pub(in crate::app) fn persist_settings(&mut self) {
-        let saved = match &self.interface_baseline {
+        let mut saved = match &self.interface_baseline {
             Some(baseline) => self.settings.with_interface_of(baseline),
             None => self.settings.clone(),
         };
+        if let Some(locale) = self.locale_baseline {
+            saved.locale = locale;
+        }
         let save_result = self.storage.borrow_mut().save_settings(&saved);
         let Err(error) = save_result else {
             self.settings_write_failed = false;

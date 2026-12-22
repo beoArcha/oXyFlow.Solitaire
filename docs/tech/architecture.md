@@ -658,6 +658,8 @@ pub struct Deps {
     pub seeds: Box<dyn FnMut() -> u64>,   // fresh seed for "New game"; a typed seed bypasses it
     pub celebration_seed: u64,            // entertainment RNG seed for win celebrations (T-54)
     pub start_seed: Option<u64>,          // `--seed`: the main menu opens on the games dealt from it
+    pub start_game: Option<Variant>,      // `--game`: dealt at once at the end of `App::new`
+    pub start_locale: Option<Locale>,     // `--lang`: the language of this run only
     pub version: &'static str,            // effective version (T-21), computed by the root `build.rs`
     pub sound_styles: Vec<StyleInfo>,     // every embedded sound style, in order (id + name from style.toml)
     pub user_theme: UserTheme,            // optional `theme.toml` in `AppPaths::data_dir()`, loaded once at start
@@ -1087,7 +1089,8 @@ pub struct NullClipboard;                                // every copy fails wit
   (`show_settings`, which also drives the console font and the theme) without saving and keeps the settings as they were in
   `interface_baseline` (`app/interface.rs`). While it is set, `persist_settings` writes the baseline's interface fields
   (`Settings::with_interface_of`), so a row outside the section saves without the preview and a closed program never keeps one. A
-  preview that returns to its start clears the baseline. Leaving the settings screen with a preview open (`leave_or_ask`) opens a
+  preview that returns to its start clears the baseline. A `--lang` run keeps its stored locale in `locale_baseline` the same way:
+  `persist_settings` saves it while the player changes other settings, and a language change clears the baseline and is saved. Leaving the settings screen with a preview open (`leave_or_ask`) opens a
   `Modal::Text(TextDialog::Confirm)` built with `Modal::confirm_or(prompt, on_yes, on_no)`: Yes is `Effect::LeaveSettings { keep: true, to }`, No and Esc are
   `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
   the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
@@ -1522,8 +1525,22 @@ without a restart, `-` for the undo rows; only finished games count, an abandone
   The kept copy carries the loaded value at that path, so the row keeps the unreadable value until
   the player changes that setting and going forward to the newer version restores it. Stored text
   that is not a readable JSON object behaves as before: the load fails, and a save replaces it.
-- **Command line (T-10, T-28, T-103):** `src/cli.rs` parses `--version` / `-V`, `--help` / `-h`, `--ascii`, `--colors`, `--seed`,
-  `--fullscreen` / `-f` / `-fs`, `--no-fullscreen` (the last full-screen flag wins), `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see [dev-bridge.md](dev-bridge.md)) over `stdin`/`stdout` without touching SQLite or the terminal, emitting layout-linter `warnings` in every bridge response and `"kind":"warning"` entries in `--dev-log` (P8-06). The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`) through the injected `oxysol-snapshot` crate (passing `headless.theme().default_rgb()` for the SVG options, and rasterizing the PNG with a font database holding only the embedded `oXySol Mono`, never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject the dev flags as unknown and `--help` never lists them. `--dev-script <file> --dev-out <dir>` (P7-08, `src/dev_bridge/script.rs`, `manifest.rs`, `entry.rs`; optional `--dev-viewport <cols>x<rows>` and `--dev-strict`) runs a scenario file through the same session and log as the bridge, with no `stdin` or terminal: details of flags, folder rules, strict mode and manifest are in [dev-bridge.md](dev-bridge.md). `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
+- **Command line (T-10, T-28, T-103):** `src/cli.rs` parses `--version` / `-V`, `--help` / `-h`, `--ascii`, `--colors`, `--game <id>`,
+  `--seed`, `--lang <tag>`, `--fullscreen` / `-f` / `-fs`, `--no-fullscreen` (the last full-screen flag wins),
+  `--priority <level>` and `--new-window` / `-n` by hand (`Cli::new_window`). A repeated value option takes its last
+  occurrence. `--game` accepts the variant ids `Variant::from_slug` accepts (the canonical `spec().name` and its
+  aliases) and starts the game through `Effect::Start` at the end of `App::new`: with `--seed` it deals that seed,
+  otherwise it uses the saved options, undo mode and winnable-only search, like the game picker. A stored unfinished
+  game is given up without a question as with a new game from the menu. An unknown game is a usage error listing the
+  canonical ids on their own line. `--lang` accepts an offered locale id or a language tag `Locale::from_language_tag`
+  matches that is complete; an unknown or incomplete language is a usage error listing the offered ids. It selects
+  the language of the help, the version, the errors and the game for this run only: `App` keeps the stored locale in
+  `locale_baseline`, applies the run locale to `Settings::locale` for the screen and writes the stored locale again
+  when another setting is saved, so the override never reaches storage; changing the language in Settings or the menu
+  clears the baseline and saves the new language. `main` selects the last valid `--lang` with `cli::requested_locale`
+  before `parse` so the error text uses the language of the line; `parse` is pure. `--game` and `--lang` conflict with
+  the dev modes. The help lists exit codes `0` (success), `1` (the game stopped because of an error) and `2` (wrong
+  arguments or no console window). Under feature `dev-bridge` (`dev-bridge = ["oxysol-tui/dev", "dep:oxysol-snapshot"]`, off by default), `--dev-bridge` (with optional `--dev-log <path>`) starts the synchronous JSON-lines bridge (`src/dev_bridge/`, decision T-42; see [dev-bridge.md](dev-bridge.md)) over `stdin`/`stdout` without touching SQLite or the terminal, emitting layout-linter `warnings` in every bridge response and `"kind":"warning"` entries in `--dev-log` (P8-06). The bridge writes frame images (P7-07, `src/dev_bridge/images.rs` and `capture.rs`) through the injected `oxysol-snapshot` crate (passing `headless.theme().default_rgb()` for the SVG options, and rasterizing the PNG with a font database holding only the embedded `oXySol Mono`, never system fonts), each file written atomically (temporary file in the same folder, then rename); default builds reject the dev flags as unknown and `--help` never lists them. `--dev-script <file> --dev-out <dir>` (P7-08, `src/dev_bridge/script.rs`, `manifest.rs`, `entry.rs`; optional `--dev-viewport <cols>x<rows>` and `--dev-strict`) runs a scenario file through the same session and log as the bridge, with no `stdin` or terminal: details of flags, folder rules, strict mode and manifest are in [dev-bridge.md](dev-bridge.md). `--version` prints two lines from `src/about.rs`: the effective version (`OXYSOL_VERSION`, T-21, R-23: the metadata version with the patch derived from git, `<version>+src` without git history; computed only by the root `build.rs` with `xtask/src/version_scheme.rs`; the binary gives it to the TUI as `Deps::version` for the main menu label, so `oxysol-tui` has no build script and does not rebuild after a commit; it is also the Windows file version) and the
   copyright with the license, built from `CARGO_PKG_AUTHORS` and `CARGO_PKG_LICENSE` through `cli.version_legal`. With `--new-window`, `main` starts only the log and calls
   `new_window::open`, which tries the plans of `new_window::plans(&Context)` in order and returns; the parent exits
   with 0, or with 2 (`AppError::NewWindow`) when no console could be started. `Context` holds the OS

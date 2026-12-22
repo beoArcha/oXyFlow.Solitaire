@@ -13,6 +13,7 @@ use ratatui::crossterm::event::{
 
 use crate::app::{App, Deps, DisplayDeps, Zone};
 use crate::caps::TerminalCaps;
+use crate::i18n::Locale;
 use crate::input::Input;
 use crate::storage::memory::MemoryStorage;
 use crate::theme::{Theme, UserTheme};
@@ -52,6 +53,8 @@ impl Harness {
             120,
             40,
             start_seed,
+            None,
+            None,
             display,
             Zone::Utc,
             user_theme,
@@ -61,6 +64,28 @@ impl Harness {
     /// A harness whose application was started with the command-line seed `seed`.
     pub fn starting_at_seed(seed: u64) -> Self {
         Self::open_default(MemoryStorage::new(), Some(seed), None, UserTheme::Missing)
+    }
+
+    /// A harness whose application was started from the command line with `start_game`, the
+    /// optional `start_seed` and the run-only `start_locale`.
+    pub fn starting_with(
+        storage: MemoryStorage,
+        start_game: Option<Variant>,
+        start_seed: Option<u64>,
+        start_locale: Option<Locale>,
+    ) -> Self {
+        Self::build(
+            storage,
+            TRUE_COLOR,
+            120,
+            40,
+            start_seed,
+            start_game,
+            start_locale,
+            None,
+            Zone::Utc,
+            UserTheme::Missing,
+        )
     }
 
     /// A harness whose application was given `display` for the full-screen switch.
@@ -79,6 +104,8 @@ impl Harness {
             caps,
             width,
             height,
+            None,
+            None,
             None,
             None,
             Zone::Utc,
@@ -101,6 +128,8 @@ impl Harness {
             height,
             None,
             None,
+            None,
+            None,
             zone,
             UserTheme::Missing,
         )
@@ -116,6 +145,8 @@ impl Harness {
         width: u16,
         height: u16,
         start_seed: Option<u64>,
+        start_game: Option<Variant>,
+        start_locale: Option<Locale>,
         display: Option<DisplayDeps>,
         zone: Zone,
         user_theme: UserTheme,
@@ -138,6 +169,8 @@ impl Harness {
             }),
             celebration_seed: 0,
             start_seed,
+            start_game,
+            start_locale,
             sound_styles: super::sound_styles(),
             user_theme,
             solver: Box::new(StubSolver(Rc::clone(&solver))),

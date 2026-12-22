@@ -95,7 +95,7 @@ impl HistoryRow {
 }
 
 /// Storage that keeps everything in memory. With `failing` set, every call fails, which lets
-/// tests exercise the error paths.
+/// tests exercise the error paths. `settings_load_fails` fails only the settings load.
 #[derive(Debug, Default)]
 pub struct MemoryStorage {
     pub settings: Option<Settings>,
@@ -105,6 +105,7 @@ pub struct MemoryStorage {
     pub achievements: BTreeMap<String, i64>,
     pub failing: bool,
     pub failing_assist: bool,
+    pub settings_load_fails: bool,
 }
 
 impl MemoryStorage {
@@ -134,6 +135,11 @@ impl MemoryStorage {
 
 impl Storage for MemoryStorage {
     fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
+        if self.settings_load_fails {
+            return Err(StorageError::Backend {
+                message: "injected settings load failure".to_owned(),
+            });
+        }
         self.check()?;
         Ok(self.settings.clone())
     }

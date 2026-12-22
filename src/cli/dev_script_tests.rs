@@ -7,6 +7,54 @@ fn to_args(args: &[&str]) -> Vec<String> {
 }
 
 #[test]
+fn dev_modes_reject_game_and_lang() {
+    assert_eq!(
+        parse(to_args(&["--dev-bridge", "--game", "klondike_one"])).unwrap_err(),
+        CliError::Conflicts {
+            flag: "--game",
+            other: "--dev-bridge",
+        }
+    );
+    assert_eq!(
+        parse(to_args(&["--dev-bridge", "--lang", "pl"])).unwrap_err(),
+        CliError::Conflicts {
+            flag: "--lang",
+            other: "--dev-bridge",
+        }
+    );
+    assert_eq!(
+        parse(to_args(&[
+            "--dev-script",
+            "a.jsonl",
+            "--dev-out",
+            "out",
+            "--game",
+            "golf",
+        ]))
+        .unwrap_err(),
+        CliError::Conflicts {
+            flag: "--game",
+            other: "--dev-script",
+        }
+    );
+    assert_eq!(
+        parse(to_args(&[
+            "--dev-script",
+            "a.jsonl",
+            "--dev-out",
+            "out",
+            "--lang",
+            "pl",
+        ]))
+        .unwrap_err(),
+        CliError::Conflicts {
+            flag: "--lang",
+            other: "--dev-script",
+        }
+    );
+}
+
+#[test]
 fn dev_script_and_dev_out_parse_together_with_seed() {
     let parsed = parse(to_args(&[
         "--dev-script",

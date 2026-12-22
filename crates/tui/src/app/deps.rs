@@ -5,10 +5,11 @@ use crate::audio::{Audio, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::clipboard::Clipboard;
 use crate::export::Exporter;
+use crate::i18n::Locale;
 use crate::solver::Solver;
 use crate::storage::Storage;
 use crate::theme::UserTheme;
-use oxysol_core::Catalog;
+use oxysol_core::{Catalog, Variant};
 
 /// Everything the application needs from the outside world.
 pub struct Deps {
@@ -23,6 +24,10 @@ pub struct Deps {
     pub celebration_seed: u64,
     /// A seed from the command line: the main menu opens on the games dealt from it.
     pub start_seed: Option<u64>,
+    /// A game from the command line: the board opens on this game at once, giving up a saved game.
+    pub start_game: Option<Variant>,
+    /// A language from the command line: used for this run only, not saved.
+    pub start_locale: Option<Locale>,
     /// The sound styles the settings offer, in order; the binary embeds them.
     pub sound_styles: Vec<StyleInfo>,
     /// Optional user theme (`theme.toml` in the data directory), loaded once at startup.
