@@ -53,7 +53,7 @@ fn relaxed_counts_its_two_recycles_then_refuses_the_third() {
         assert_eq!(status(&game), stock_status(recycles, 2 - recycles));
     }
     draw_until_empty(&mut game);
-    assert_rejected(&game, Move::Stock, MoveError::StockEmpty);
+    assert_rejected(&game, Move::Stock, MoveError::PassesExhausted);
     assert_eq!(status(&game), stock_status(2, 0));
 }
 
@@ -61,7 +61,7 @@ fn relaxed_counts_its_two_recycles_then_refuses_the_third() {
 fn classic_has_no_recycle_and_refuses_it_at_once() {
     let mut game = table(PyramidRules::Classic, ROWS, "AS 2S", "");
     draw_until_empty(&mut game);
-    assert_rejected(&game, Move::Stock, MoveError::StockEmpty);
+    assert_rejected(&game, Move::Stock, MoveError::PassesExhausted);
     assert_eq!(status(&game), stock_status(0, 0));
 }
 

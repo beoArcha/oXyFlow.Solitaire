@@ -3,8 +3,8 @@
 //! several entries share.
 //!
 //! The engine only lists the moves it accepts, so a refusal has no error of its own. The panel
-//! therefore asks a copy of the running game: every target the pick could reach is tried on it and
-//! the answer is the engine's own, never a rule restated here.
+//! therefore asks `Session::probe`: every target the pick could reach is tried and the answer is
+//! the engine's own, never a rule restated here.
 
 use oxysol_core::{Move, MoveError, PileRef, Session};
 
@@ -80,7 +80,7 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
 
 impl Reason {
     /// The reason for an error the engine returned, in the words of this game.
-    pub(super) fn of_error(session: &Session, error: &MoveError) -> Self {
+    pub(super) fn of_error(error: &MoveError) -> Self {
         match error {
             MoveError::Unsupported => Self::Blocked,
             MoveError::NoSuchPile(_) => Self::Blocked,
@@ -88,7 +88,6 @@ impl Reason {
             MoveError::FaceDown => Self::FaceDown,
             MoveError::InvalidSequence => Self::InvalidSequence,
             MoveError::TargetRejects => Self::TargetRejects,
-            MoveError::StockEmpty if passes_used_up(session) => Self::NoPasses,
             MoveError::StockEmpty => Self::NoStock,
             MoveError::EmptyColumnBlocksDeal => Self::EmptyColumn,
             MoveError::PassesExhausted => Self::NoPasses,
@@ -102,10 +101,8 @@ impl Reason {
     }
 }
 
-/// The status sentence of a refused move, one key per [`MoveError`]. It shares the distinction
-/// of [`Reason::of_error`]: draw-to-waste games with no recycles left report an empty stock as
-/// exhausted passes.
-pub(super) fn status_key(session: &Session, error: &MoveError) -> &'static str {
+/// The status sentence of a refused move, one key per [`MoveError`].
+pub(super) fn status_key(error: &MoveError) -> &'static str {
     match error {
         MoveError::Unsupported => "board.error.unsupported",
         MoveError::NoSuchPile(_) => "board.error.no_such_pile",
@@ -113,7 +110,6 @@ pub(super) fn status_key(session: &Session, error: &MoveError) -> &'static str {
         MoveError::FaceDown => "board.error.face_down",
         MoveError::InvalidSequence => "board.error.invalid_sequence",
         MoveError::TargetRejects => "board.error.target_rejects",
-        MoveError::StockEmpty if passes_used_up(session) => "board.error.passes_exhausted",
         MoveError::StockEmpty => "board.error.stock_empty",
         MoveError::EmptyColumnBlocksDeal => "board.error.empty_column_blocks_deal",
         MoveError::PassesExhausted => "board.error.passes_exhausted",
@@ -126,17 +122,6 @@ pub(super) fn status_key(session: &Session, error: &MoveError) -> &'static str {
     }
 }
 
-/// Whether every pass through the stock has been made: `true` for draw-to-waste games with no
-/// recycles left (Pyramid after its last pass, and one-pass games such as Golf, TriPeaks and
-/// Australian Patience), which the engine reports as an empty stock. A row-deal stock (Spider) has
-/// no passes, and its counters say so with `deals_left`.
-fn passes_used_up(session: &Session) -> bool {
-    session
-        .game()
-        .stock_status()
-        .is_some_and(|status| status.deals_left.is_none() && status.recycles_left == Some(0))
-}
-
 pub(super) fn pile_len(session: &Session, pile: PileRef) -> usize {
     session
         .game()
@@ -146,8 +131,9 @@ pub(super) fn pile_len(session: &Session, pile: PileRef) -> usize {
         .map_or(0, |snapshot| snapshot.cards.len())
 }
 
-/// Why the stock cannot be turned: the counters the game keeps, then the engine's own answer for
-/// the deal of a row (Spider's empty column, an exhausted pass).
+/// Why the stock cannot be turned: a row-deal stock with no deals left says so itself, and
+/// every other refusal is the engine's own answer for the stock move, unranked, so a refusal
+/// such as Spider's empty column keeps its reason.
 pub(super) fn stock_reason(session: &Session) -> Reason {
     let Some(stock) = session.game().stock_status() else {
         return Reason::Blocked;
@@ -155,20 +141,10 @@ pub(super) fn stock_reason(session: &Session) -> Reason {
     if stock.deals_left == Some(0) {
         return Reason::NoDeals;
     }
-    if pile_len(session, PileRef::Stock) == 0 && stock.recycles_left == Some(0) {
-        return Reason::NoPasses;
+    match session.probe(Move::Stock) {
+        Err(error) => Reason::of_error(&error),
+        Ok(()) => Reason::Blocked,
     }
-    match engine_error(session, Move::Stock) {
-        Some(error) => Reason::of_error(session, &error),
-        None => Reason::Blocked,
-    }
-}
-
-/// The engine's own error for `mv` on a copy of the game, unranked: a stock refusal such as
-/// Spider's empty column must keep its reason, which the ranking of [`engine_reason`] drops.
-fn engine_error(session: &Session, mv: Move) -> Option<MoveError> {
-    let mut copy = Session::restore(session.record()).ok()?;
-    copy.apply(mv).err()
 }
 
 /// Why the cards under the cursor cannot be picked up: carrying and stock checks first, then the
@@ -183,7 +159,7 @@ pub(super) fn select_reason(screen: &BoardScreen, session: &Session) -> Reason {
     }
     match screen.candidates(pile, depth) {
         Ok(_) => Reason::NoTarget,
-        Err(Refusal::Error(error)) => Reason::of_error(session, &error),
+        Err(Refusal::Error(error)) => Reason::of_error(&error),
         Err(Refusal::Probe(mv)) => engine_reason(session, &[mv]),
         Err(Refusal::NoTargets) => engine_reason(session, &pick_probes(session, pile, depth)),
     }
@@ -235,22 +211,21 @@ fn pick_probes(session: &Session, pile: PileRef, depth: usize) -> Vec<Move> {
     }
 }
 
-/// What the engine says about `probes`, tried on a copy of the game: the reason of the target
+/// What the engine says about `probes`, tried through [`Session::probe`]: the reason of the target
 /// that got furthest, or `NoTarget` when no probe names anything about the cards.
 fn engine_reason(session: &Session, probes: &[Move]) -> Reason {
     match ranked_error(session, probes) {
-        Some(error) => Reason::of_error(session, &error),
+        Some(error) => Reason::of_error(&error),
         None => Reason::NoTarget,
     }
 }
 
-/// The error of the target that got furthest among `probes`, tried on a copy of the game: `None`
-/// when a probe is accepted or none names anything about the cards.
+/// The error of the target that got furthest among `probes`, tried through [`Session::probe`]:
+/// `None` when a probe is accepted or none names anything about the cards.
 fn ranked_error(session: &Session, probes: &[Move]) -> Option<MoveError> {
-    let mut copy = Session::restore(session.record()).ok()?;
     let mut best: Option<(u8, MoveError)> = None;
     for &probe in probes {
-        match copy.apply(probe) {
+        match session.probe(probe) {
             Ok(()) => return None,
             Err(error) => {
                 if let Some(rank) = rank(&error)

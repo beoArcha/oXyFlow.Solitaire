@@ -27,14 +27,18 @@ impl Pyramid {
     }
 
     /// Moves the top stock card to the waste. An empty stock takes the waste back, reversed, so
-    /// the next pass deals the cards in the original order; after the last pass it is `StockEmpty`.
+    /// the next pass deals the cards in the original order; with both empty it is `StockEmpty`,
+    /// and with a waste but no pass left `PassesExhausted`, as in Klondike.
     fn draw_or_recycle(&mut self) -> Result<(), MoveError> {
         if let Some(card) = self.stock.pop() {
             self.waste.push(card);
             return Ok(());
         }
-        if !self.recycle_is_allowed() {
+        if self.waste.is_empty() {
             return Err(MoveError::StockEmpty);
+        }
+        if !self.recycle_is_allowed() {
+            return Err(MoveError::PassesExhausted);
         }
         self.stock = std::mem::take(&mut self.waste);
         self.stock.reverse();

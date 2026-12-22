@@ -472,6 +472,7 @@ impl Session {
     pub fn restore(record: SessionRecord) -> Result<Self, RestoreError>;
     pub fn record(&self) -> SessionRecord;
     pub fn apply(&mut self, mv: Move) -> Result<(), MoveError>;   // truncates the redo tail
+    pub fn probe(&self, mv: Move) -> Result<(), MoveError>;       // tries mv on a copy; changes nothing
     pub fn undo(&mut self) -> bool;
     pub fn redo(&mut self) -> bool;
     pub fn can_undo(&self) -> bool;                               // cursor > 0
@@ -494,7 +495,10 @@ impl Session {
 ```
 
 `restore` validates the whole log, including the redo tail after `cursor`. A rejected `apply` changes
-neither the game nor the history. `undo` replays `moves[..cursor - 1]` from the seed; `redo` applies
+neither the game nor the history. `probe` tries a move on a copy of the game and changes nothing —
+not the position, the undo and redo history, the counters or the kept answers — and its answer is
+the one `apply` would give now, so the interface asks it instead of replaying the log to learn why
+a move is refused. `undo` replays `moves[..cursor - 1]` from the seed; `redo` applies
 the next move to the live game. Tests inject a toy game through crate-private constructors that take a
 deal function; the public API only offers `new` and `restore`, which use `deal`.
 

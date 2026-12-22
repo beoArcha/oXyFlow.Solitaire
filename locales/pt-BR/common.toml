@@ -92,6 +92,7 @@ cancel = "Cancelar"
 
 [error]
 storage = "Falha ao salvar no banco de dados. O jogo continua sem salvar."
+clear_history = "Não foi possível limpar o histórico. Ele ainda está lá."
 settings_load = "Não foi possível ler as configurações salvas. Os padrões serão usados."
 resume = "Não foi possível restaurar o jogo salvo."
 
