@@ -12,6 +12,7 @@ use crate::screens::focus::marker;
 use crate::screens::game_ui::family_ui;
 use crate::theme::Token;
 use crate::widgets::menu_list::Highlight;
+use crate::widgets::text::width as text_width;
 
 /// Columns of the focus marker and the space after it.
 const MARKER_COLUMNS: usize = 2;
@@ -30,8 +31,8 @@ pub(super) fn block_width(content: &Content<'_>) -> u16 {
                 heading,
                 folded,
                 count,
-            } => MARKER_COLUMNS + heading_text(*heading, *folded, *count).chars().count(),
-            Row::Item(variant) => MARKS_WIDTH + (content.label_of)(*variant).chars().count(),
+            } => MARKER_COLUMNS + text_width(&heading_text(*heading, *folded, *count)),
+            Row::Item(variant) => MARKS_WIDTH + text_width(&(content.label_of)(*variant)),
             Row::Gap => 0,
         })
         .max()

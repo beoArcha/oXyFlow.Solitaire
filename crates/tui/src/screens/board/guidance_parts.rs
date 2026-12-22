@@ -8,7 +8,7 @@ use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::widgets::footer::Segment;
-use crate::widgets::text::clip;
+use crate::widgets::text::{clip, width as text_width};
 
 /// Separator between facts on the header row and between segments of the `Do:` row.
 pub(super) const SEPARATOR_KEY: &str = "board.action.separator";
@@ -116,7 +116,7 @@ impl Guidance {
             .chain(&self.shorter)
             .map(|text| tf("board.action.now", &[("text", text)]))
             .collect();
-        let fitting = lines.iter().find(|line| line.chars().count() <= width);
+        let fitting = lines.iter().find(|line| text_width(line) <= width);
         match (fitting, lines.last()) {
             (Some(line), _) | (None, Some(line)) => clip(line, width),
             (None, None) => String::new(),
@@ -162,10 +162,7 @@ impl Guidance {
     }
 
     fn do_row_fits(&self, parts: &[Part], width: usize) -> bool {
-        tf(DO_TEMPLATE_KEY, &[("text", &join(parts))])
-            .chars()
-            .count()
-            <= width
+        text_width(&tf(DO_TEMPLATE_KEY, &[("text", &join(parts))])) <= width
     }
 
     fn closed(now_key: &str, possible: Vec<Part>, mut usable: Vec<BoardInput>) -> Self {

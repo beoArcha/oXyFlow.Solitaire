@@ -11,7 +11,7 @@ use ratatui::text::Span;
 use ratatui::widgets::Widget;
 
 use super::guide::{FRAME_ROWS, SIDE, draw_titled_frame};
-use super::text::clip;
+use super::text::{clip, width as text_width};
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::tf;
 use crate::input::primary_key;
@@ -67,10 +67,10 @@ pub fn row_text(
         ctx.glyphs.entry_off
     };
     let head = format!("{}{marker_gap}{sign} ", marker(ctx, focused));
-    let key_width = entry.key.chars().count();
-    let room = width.saturating_sub(head.chars().count() + key_width + 1);
+    let key_width = text_width(&entry.key);
+    let room = width.saturating_sub(text_width(&head) + key_width + 1);
     let label = clip(&entry.label, room);
-    let used = head.chars().count() + label.chars().count() + key_width;
+    let used = text_width(&head) + text_width(&label) + key_width;
     let gap = " ".repeat(width.saturating_sub(used).max(1));
     format!("{head}{label}{gap}{}", entry.key)
 }
@@ -164,7 +164,7 @@ pub fn draw(
             .as_deref()
             .filter(|_| reasons && y < inner.bottom());
         if let Some(reason) = reason {
-            let indent = marker(ctx, false).chars().count() + 2;
+            let indent = text_width(marker(ctx, false)) + 2;
             let text = format!("{}{}", " ".repeat(indent), clip(reason, width - indent));
             draw_row(
                 buf,

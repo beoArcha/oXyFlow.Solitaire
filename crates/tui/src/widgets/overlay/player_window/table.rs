@@ -5,6 +5,7 @@ use std::time::Duration;
 use super::PieceRow;
 use crate::i18n::t;
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
+use crate::widgets::text::{pad_left, pad_right, width as text_width};
 
 /// Columns of the sign of the chosen piece, the sign of the playing one and the space after them.
 pub(super) const SIGN_COLUMNS: usize = 3;
@@ -15,10 +16,6 @@ const COLUMNS: usize = 5;
 const SECONDS_PER_MINUTE: u64 = 60;
 
 pub(super) type Cells = [String; COLUMNS];
-
-pub(super) fn columns_of(text: &str) -> usize {
-    text.chars().count()
-}
 
 /// `1:47` for a piece of 107 seconds.
 pub(super) fn clock(time: Duration) -> String {
@@ -61,10 +58,10 @@ pub(super) fn cells(row: &PieceRow, no_group: &str) -> Cells {
 
 /// The widest cell of every column, headings included.
 pub(super) fn column_widths(rows: &[PieceRow]) -> [usize; COLUMNS] {
-    let mut widths = headings().map(|heading| columns_of(&heading));
+    let mut widths = headings().map(|heading| text_width(&heading));
     for row in rows {
         for (width, cell) in widths.iter_mut().zip(cells(row, " ")) {
-            *width = (*width).max(columns_of(&cell));
+            *width = (*width).max(text_width(&cell));
         }
     }
     widths
@@ -74,15 +71,18 @@ pub(super) fn column_widths(rows: &[PieceRow]) -> [usize; COLUMNS] {
 pub(super) fn table_line(signs: &str, cells: &Cells, widths: &[usize; COLUMNS]) -> String {
     let [title, group, place, allowed, length] = cells;
     let [title_w, group_w, place_w, allowed_w, length_w] = widths;
-    let gap = COLUMN_GAP;
-    format!(
-        "{signs}{title:<title_w$}{gap}{group:<group_w$}{gap}{place:<place_w$}{gap}\
-         {allowed:<allowed_w$}{gap}{length:>length_w$}"
-    )
+    let texts = [
+        pad_right(title, *title_w),
+        pad_right(group, *group_w),
+        pad_right(place, *place_w),
+        pad_right(allowed, *allowed_w),
+        pad_left(length, *length_w),
+    ];
+    format!("{signs}{}", texts.join(COLUMN_GAP))
 }
 
 /// The columns of a whole table line, signs and gaps included.
 pub(super) fn table_width(rows: &[PieceRow]) -> usize {
-    let gaps = columns_of(COLUMN_GAP) * (COLUMNS - 1);
+    let gaps = text_width(COLUMN_GAP) * (COLUMNS - 1);
     SIGN_COLUMNS + column_widths(rows).iter().sum::<usize>() + gaps
 }

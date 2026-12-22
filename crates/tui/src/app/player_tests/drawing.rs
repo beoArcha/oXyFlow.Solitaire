@@ -4,6 +4,9 @@ use super::*;
 use crate::i18n::{Locale, t};
 use crate::settings::GlyphMode;
 use crate::test_support::PLAIN;
+use crate::wide_locale_tests::{
+    assert_buffer_clean, draw_buffer, find_text_cell, with_wide_locale,
+};
 
 fn main_menu_piece() -> PieceInfo {
     PieceInfo {
@@ -96,4 +99,26 @@ fn every_language_fits_the_smallest_screen_in_both_glyph_sets() {
             assert!(player.h.find("[Esc]").is_some(), "{}", locale.id());
         }
     }
+}
+
+#[test]
+fn two_cell_characters_keep_the_table_and_the_buttons_straight() {
+    with_wide_locale(|| {
+        let mut player = open_in(TRUE_COLOR, Locale::EnUs);
+        player.press(KeyCode::Enter);
+        let buffer = draw_buffer(&mut player.h);
+        assert_buffer_clean(&buffer, "player window", false);
+        let ends: Vec<_> = library()
+            .iter()
+            .map(|piece| {
+                let (column, row) = find_text_cell(&buffer, &piece.title).expect("drawn");
+                (column..buffer.area.width).find(|&x| buffer[(x, row)].symbol() == ":")
+            })
+            .collect();
+        assert!(ends[0].is_some());
+        assert!(ends.iter().all(|end| *end == ends[0]), "{ends:?}");
+        let next = find_text_cell(&buffer, &t("settings.player.next")).expect("drawn");
+        player.h.click(next.0, next.1);
+        assert_eq!(player.playing().as_deref(), Some(FIRST));
+    });
 }

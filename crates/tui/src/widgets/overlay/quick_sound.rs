@@ -21,6 +21,7 @@ use crate::screens::settings::unavailable_reason_key;
 use crate::settings::AuraStyle;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
+use crate::widgets::text::width as text_width;
 
 /// One row for Sound and one for Music.
 pub(super) const CHANNEL_ROWS: usize = 2;
@@ -155,7 +156,7 @@ fn row_text(
     let name = t(label_key);
     let leaders = leaders(&name);
     let extra = if blocked { BLOCKED_PARENS_COLUMNS } else { 0 };
-    let used = name.chars().count() + leaders.chars().count() + ROW_CHROME_COLUMNS + extra;
+    let used = text_width(&name) + text_width(&leaders) + ROW_CHROME_COLUMNS + extra;
     let used = u16::try_from(used).unwrap_or(u16::MAX);
     let track_width = sound_row::track_width_for(width.saturating_sub(used));
     let content = sound_row::value_text(value, track_width, unicode, None);

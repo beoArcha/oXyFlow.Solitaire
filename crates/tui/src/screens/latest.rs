@@ -8,6 +8,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::ViewCtx;
+use crate::widgets::text::width as text_width;
 
 /// Draws the latest achievement at the right end of `area` when its whole text fits there.
 pub(crate) fn draw_right(frame: &mut Frame, area: Rect, style: Style, ctx: &ViewCtx<'_>) {
@@ -15,7 +16,7 @@ pub(crate) fn draw_right(frame: &mut Frame, area: Rect, style: Style, ctx: &View
         return;
     };
     let text = latest.text(ctx.glyphs);
-    if text.chars().count() > usize::from(area.width) {
+    if text_width(&text) > usize::from(area.width) {
         return;
     }
     frame.render_widget(

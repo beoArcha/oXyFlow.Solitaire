@@ -23,16 +23,13 @@ use crate::screens::focus::{button_style, marker};
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
 use crate::widgets::scrollbar::{self, Metrics};
+use crate::widgets::text::columns_of as text_width;
 
 pub(super) fn centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
     frame.render_widget(
         Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
         area,
     );
-}
-
-fn text_width(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 fn block_x(area: Rect, width: u16) -> u16 {

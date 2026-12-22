@@ -11,9 +11,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::super::dialog::{self, BORDER_COLUMNS, Button, Geometry};
-use super::table::{
-    SIGN_COLUMNS, cells, clock, column_widths, columns_of, headings, table_line, table_width,
-};
+use super::table::{SIGN_COLUMNS, cells, clock, column_widths, headings, table_line, table_width};
 use super::{Focus, PieceRow, PlayerButton, PlayerWindow};
 use crate::action::{Nav, SettingsCommand};
 use crate::i18n::{t, tf};
@@ -23,6 +21,7 @@ use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::theme::Token;
 use crate::widgets::scrollbar;
+use crate::widgets::text::{pad_right, width as text_width};
 
 const HEADING_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
@@ -98,15 +97,15 @@ fn status_width(state: &PlayerWindow) -> usize {
         .iter()
         .filter_map(|row| row.silence)
         .chain(state.silence)
-        .map(|key| columns_of(&t(key)));
+        .map(|key| text_width(&t(key)));
     state
         .rows
         .iter()
-        .map(|row| columns_of(&playing_text(row, row.length)))
+        .map(|row| text_width(&playing_text(row, row.length)))
         .chain(reasons)
         .max()
         .unwrap_or_default()
-        .max(columns_of(&t("settings.player.stopped")))
+        .max(text_width(&t("settings.player.stopped")))
 }
 
 fn keyed(label: &str, key: &str) -> String {
@@ -117,11 +116,11 @@ fn keyed(label: &str, key: &str) -> String {
 /// the buttons keep their places.
 fn toggle_label(playing: bool) -> String {
     let words = ["settings.player.play", "settings.footer.stop"].map(|key| t(key).into_owned());
-    let width = words.iter().map(|word| columns_of(word)).max().unwrap_or(0);
+    let width = words.iter().map(|word| text_width(word)).max().unwrap_or(0);
     let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
     let label = keyed(&words[usize::from(playing)], &key);
-    let wanted = width + columns_of(&keyed("", &key));
-    format!("{label:<wanted$}")
+    let wanted = width + text_width(&keyed("", &key));
+    pad_right(&label, wanted)
 }
 
 fn button_label(button: PlayerButton, playing: bool) -> String {

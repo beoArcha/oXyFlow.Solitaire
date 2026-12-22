@@ -17,7 +17,7 @@ use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
-use crate::widgets::text::clip;
+use crate::widgets::text::{clip, width as cell_width};
 
 const ICON_COLS: usize = 2;
 const COL_GAP: usize = 2;
@@ -43,7 +43,7 @@ struct RowData {
 }
 
 pub(super) fn text_width(text: &str) -> usize {
-    text.chars().count()
+    cell_width(text)
 }
 
 fn pad_right(text: &str, width: usize) -> String {

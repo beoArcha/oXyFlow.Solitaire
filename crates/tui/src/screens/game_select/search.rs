@@ -14,6 +14,7 @@ use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::screens::focus::button_style;
 use crate::theme::Token;
+use crate::widgets::text::columns_of;
 
 use super::{Focus, GameSelect};
 
@@ -34,8 +35,8 @@ pub(super) fn draw_field(
         None => format!("[ / {label} ]"),
     };
     let tail = text.map_or_else(String::new, |_| format!("  {}", t("menu.search.clear")));
-    let width = u16::try_from(field.chars().count()).unwrap_or(u16::MAX);
-    let total = u16::try_from(field.chars().count() + tail.chars().count()).unwrap_or(u16::MAX);
+    let width = columns_of(&field);
+    let total = width.saturating_add(columns_of(&tail));
     let x = area.x + area.width.saturating_sub(total) / 2;
     let muted = ctx.theme.style(Token::TextMuted, Token::Background);
     let line = Line::from(vec![

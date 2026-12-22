@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use crate::i18n::tf;
-use crate::widgets::text::clip;
+use crate::widgets::text::{clip, width as text_width};
 
 /// Default display time for a queued notice, driven by the application clock.
 pub const NOTICE_DURATION: Duration = Duration::from_secs(4);
@@ -93,7 +93,7 @@ impl Notice {
         let total = usize::from(row_width);
         let room = total.saturating_sub(keys_width + 2);
         let shown = clip(&self.formatted(unicode), MAX_NOTICE_WIDTH.min(room));
-        let notice_width = shown.chars().count();
+        let notice_width = text_width(&shown);
         let centered_end = (total.saturating_sub(keys_width)) / 2 + keys_width;
         if centered_end + 2 <= total.saturating_sub(notice_width) {
             (shown, row_width, true)

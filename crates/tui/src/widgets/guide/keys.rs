@@ -17,7 +17,7 @@ use crate::screens::board::moves_panel::{
 use crate::screens::{ViewCtx, variant_ui};
 use crate::settings::{QUICK_GUIDE_KEY, WasteKey};
 use crate::theme::Token;
-use crate::widgets::text::{clip, wrap};
+use crate::widgets::text::{clip, pad_right, width as text_width, wrap};
 
 /// Columns between the key column and its label.
 const KEY_GAP: usize = 2;
@@ -197,10 +197,10 @@ fn row(
     } else {
         (" ", ctx.theme.style(Token::TextMuted, Token::Surface))
     };
-    let keys = keys_text(entry.actions);
+    let keys = pad_right(&keys_text(entry.actions), key_width);
     let label_width = width.saturating_sub(MARKER_WIDTH + key_width + KEY_GAP);
     let text = format!(
-        "{marker} {keys:<key_width$}{}{}",
+        "{marker} {keys}{}{}",
         " ".repeat(KEY_GAP),
         clip(&t(entry.label), label_width)
     );
@@ -237,7 +237,7 @@ pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
     );
     let key_width = rows
         .iter()
-        .map(|entry| keys_text(entry.actions).chars().count())
+        .map(|entry| text_width(&keys_text(entry.actions)))
         .max()
         .unwrap_or(0);
     rows.iter()
