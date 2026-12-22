@@ -12,7 +12,7 @@ use super::plan::{
     CARDS, PANE_LABEL_ROWS, PANE_TITLE_ROWS, Pane, card_gap, content_rows, content_width,
 };
 use crate::i18n::t;
-use crate::layout::{BoardGeometry, CardSize, PileGeometry};
+use crate::layout::{BoardGeometry, CardSize, InterfaceSize, PileGeometry};
 use crate::screens::ViewCtx;
 use crate::theme::{Token, table_feel};
 use crate::widgets::aura;
@@ -97,7 +97,7 @@ fn card_rects(area: Rect, size: CardSize, rings: u16) -> [Rect; CARDS as usize] 
     })
 }
 
-fn geometry(rects: &[Rect; CARDS as usize], size: CardSize) -> BoardGeometry {
+fn geometry(rects: &[Rect; CARDS as usize], size: CardSize, scale: InterfaceSize) -> BoardGeometry {
     let piles = (0..CARDS)
         .zip(rects)
         .map(|(slot, rect)| PileGeometry {
@@ -110,6 +110,7 @@ fn geometry(rects: &[Rect; CARDS as usize], size: CardSize) -> BoardGeometry {
         .collect();
     BoardGeometry {
         card: size,
+        scale,
         piles,
         redeal: None,
     }
@@ -188,7 +189,7 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     aura::draw(
         frame.buffer_mut(),
         area,
-        &geometry(&rects, size),
+        &geometry(&rects, size, view.settings.interface_size),
         &marks(),
         &view,
     );

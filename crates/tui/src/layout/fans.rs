@@ -159,9 +159,8 @@ pub(super) fn compute(
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
     let cols = u16::try_from(FAN_COLS).unwrap_or(6);
-    let scale = interface_size
-        .fit(|scale| fits_bounds(CardSize::smallest(), area, scale))
-        .scale();
+    let resolved = interface_size.fit(|scale| fits_bounds(CardSize::smallest(), area, scale));
+    let scale = resolved.scale();
     let limit = cap_limit(limit, scale.card_cap);
     let card = CardSize::largest_fit_within(limit, |size| fits_bounds(size, area, scale));
     let min_gap = scale.gaps.min_gap.max(MIN_FAN_GAP);
@@ -225,6 +224,7 @@ pub(super) fn compute(
     let has_redeal_slot = !fans.is_empty();
     BoardGeometry {
         card,
+        scale: resolved,
         piles: geometries,
         redeal: has_redeal_slot.then_some(redeal),
     }

@@ -511,6 +511,10 @@ The focused row frames its value as `◄ value ►` (`<` `>` in ASCII, the
 `focus_right` and `focus_left` glyphs); every other row keeps the same two columns blank, so the values line up.
 `settings/arrows.rs` records the arrows' cells when the screen draws: a click on `◄` steps the value back, a click on
 `►` forward, a click elsewhere on the row forward as before (`settings/values.rs::line`).
+The `Interface size` row shows the chosen step plain, or `XL (using L)` (`settings.value.using_step`) when the running
+game's board resolved to a smaller step at this window size; `App` recomputes that step through `BoardScreen::place` on
+every Settings draw (with the previewed settings and the current window size, for the board's own body), so a changed
+size or a resize updates the note at once, and without a running game the row shows the chosen step plain.
 
 ### Aids and quick options (P3-27, T-56, O-150, O-117)
 
@@ -948,7 +952,7 @@ that fits the window and is not above `min(Settings::card_size, scale.card_cap)`
 (`Settings::interface_size`: `S`, `M` default, `L`, `XL`; older saves without `interface_size` load as `M`, and
 it belongs to `Settings::with_interface_of` for Settings preview) jointly sets `card_cap`, gaps, fan steps,
 screen class thresholds/panel widths and overlay modal widths, falling back to the largest step that fits the
-viewport (`InterfaceSize::fit`). A column first tries a face-up step one larger than natural when it has spare rows (P3-15), then compresses
+viewport (`InterfaceSize::fit`); each board layout stores the step it resolved in `BoardGeometry.scale`. A column first tries a face-up step one larger than natural when it has spare rows (P3-15), then compresses
 face-down steps, then face-up steps, then collapses its face-down cards into one row with a counter. When even that
 would stack face-up cards of a tableau column, the next smaller card size is taken (O-107), so the last card of the
 longest column always stays fully drawn above the status rows.

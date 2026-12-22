@@ -19,8 +19,13 @@ use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{t, tf};
 use crate::screens::option_ui::value_text as option_value_text;
 use crate::settings::{
-    ColorMode, FullScreen, GlyphMode, Settings, TerminalKind, VALUE_OFF_KEY, VALUE_ON_KEY,
+    ColorMode, FullScreen, GlyphMode, InterfaceSize, Settings, TerminalKind, VALUE_OFF_KEY,
+    VALUE_ON_KEY,
 };
+
+/// The chosen interface size the running game's board was placed with, and the step its layout
+/// resolved to at the current window size.
+pub(crate) type BoardScale = (InterfaceSize, InterfaceSize);
 use crate::theme::ThemeId;
 
 const fn theme_key(theme: ThemeId) -> &'static str {
@@ -158,6 +163,23 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
     }
 }
 
+/// The value of the interface size row: the chosen step, naming the smaller step the running
+/// game's board uses instead when the chosen one does not fit its body.
+fn interface_size_value(settings: &Settings, board_scale: Option<BoardScale>) -> String {
+    let chosen = t(settings.interface_size.label_key());
+    if let Some((at, used)) = board_scale
+        && at == settings.interface_size
+        && used < settings.interface_size
+    {
+        let used = t(used.label_key());
+        return tf(
+            "settings.value.using_step",
+            &[("value", &chosen), ("used", &used)],
+        );
+    }
+    chosen.into_owned()
+}
+
 /// The value of the console font row: the option, and why it does not work when it does not.
 fn console_font_value(settings: &Settings, facts: FontFacts) -> String {
     if facts.card_font == CardFontState::Unavailable {
@@ -243,6 +265,7 @@ pub fn line(
         arrows,
         true,
         None,
+        None,
     )
 }
 
@@ -284,6 +307,7 @@ pub(super) fn line_for_draw(
     arrows: Option<(&str, &str)>,
     unicode: bool,
     typed: Option<&TypedValue>,
+    board_scale: Option<BoardScale>,
 ) -> String {
     let unavailable = is_unavailable(field, audio_available, facts);
     let value = value_for_draw(
@@ -294,6 +318,7 @@ pub(super) fn line_for_draw(
         (columns, facts),
         unicode,
         typed,
+        board_scale,
     );
     let blocked = blocking_switch(field, settings, audio_available, facts).is_some();
     let framed = match arrows {
@@ -332,6 +357,7 @@ fn value_for_draw(
     (columns, facts): (u16, FontFacts),
     unicode: bool,
     typed: Option<&TypedValue>,
+    board_scale: Option<BoardScale>,
 ) -> String {
     let unavailable = is_unavailable(field, audio_available, facts);
     match field {
@@ -354,6 +380,7 @@ fn value_for_draw(
         Field::Font(font) => font.value(settings, facts),
         Field::ConsoleFont => console_font_value(settings, facts),
         Field::Priority => priority_row::value(settings, facts),
+        Field::InterfaceSize => interface_size_value(settings, board_scale),
         Field::WindowSize if unavailable => t("settings.value.unavailable").into_owned(),
         Field::Language
         | Field::LowVision
@@ -369,7 +396,6 @@ fn value_for_draw(
         | Field::Glyphs
         | Field::Colors
         | Field::CardSize
-        | Field::InterfaceSize
         | Field::ReducedMotion
         | Field::AuraColour
         | Field::AuraStyle
@@ -401,6 +427,7 @@ pub(super) fn widest_value_width(
     unicode: bool,
     typed: Option<&TypedValue>,
     has_custom_theme: bool,
+    board_scale: Option<BoardScale>,
 ) -> u16 {
     let full_typed = if let Field::Sound(SoundField::Slider(slider)) = field {
         Some(TypedValue::new(slider, "1".repeat(MAX_TYPED_CHARS)))
@@ -420,6 +447,7 @@ pub(super) fn widest_value_width(
                 (columns, facts),
                 unicode,
                 entry,
+                board_scale,
             );
             widest = widest.max(columns_of(&value));
         }

@@ -185,6 +185,7 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
                 typed: None,
                 on_sound_tab: false,
                 other_pane_focused: false,
+                board_scale: None,
             },
             &mut sound_rows,
             &ctx,

@@ -14,8 +14,9 @@ use super::sound_rows::SLIDER_ROWS;
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use super::values::{
-    ARROWS_FRAMING, BLOCKED_FRAMING, LABEL_LEADERS_GAP_COLUMNS, LABEL_VALUE_GAP_COLUMNS,
-    PLAIN_FRAMING, is_unavailable, label_width, leaders_width, line_for_draw, widest_value_width,
+    ARROWS_FRAMING, BLOCKED_FRAMING, BoardScale, LABEL_LEADERS_GAP_COLUMNS,
+    LABEL_VALUE_GAP_COLUMNS, PLAIN_FRAMING, is_unavailable, label_width, leaders_width,
+    line_for_draw, widest_value_width,
 };
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
@@ -48,6 +49,7 @@ pub(super) struct ListView<'a> {
     pub typed: Option<&'a TypedValue>,
     pub on_sound_tab: bool,
     pub other_pane_focused: bool,
+    pub board_scale: Option<BoardScale>,
 }
 
 pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
@@ -60,6 +62,7 @@ fn row_text(
     focused: bool,
     columns: u16,
     typed: Option<&TypedValue>,
+    board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
 ) -> String {
     let text = line_for_draw(
@@ -72,6 +75,7 @@ fn row_text(
         focused.then(|| glyphs(ctx)),
         ctx.glyphs.unicode,
         typed,
+        board_scale,
     );
     format!("{} {text}", marker(ctx, focused))
 }
@@ -91,6 +95,7 @@ fn row_width(
     widest_label: usize,
     columns: u16,
     typed: Option<&TypedValue>,
+    board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let name = t(field.label_key());
@@ -113,6 +118,7 @@ fn row_width(
         ctx.glyphs.unicode,
         typed,
         ctx.theme.custom_palette().is_some(),
+        board_scale,
     );
     MARKER_COLUMNS
         .saturating_add(label_segment)
@@ -127,12 +133,13 @@ pub(super) fn list_width(
     fields: &[Field],
     columns: u16,
     typed: Option<&TypedValue>,
+    board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let widest_label = label_width(fields);
     let widest = fields
         .iter()
-        .map(|field| row_width(*field, widest_label, columns, typed, ctx))
+        .map(|field| row_width(*field, widest_label, columns, typed, board_scale, ctx))
         .max()
         .unwrap_or_default();
     let reserve = if fields == Tab::Sound.fields() {
@@ -181,6 +188,7 @@ pub(super) fn draw_list(
         typed,
         on_sound_tab,
         other_pane_focused,
+        board_scale,
     } = view;
     for row in sound_rows.iter_mut() {
         row.prepare_draw();
@@ -223,7 +231,7 @@ pub(super) fn draw_list(
         let index = first_shown + offset;
         let focused = index == focus;
         let blocked = is_blocked(field, ctx);
-        let text = row_text(field, fields, focused, columns, typed, ctx);
+        let text = row_text(field, fields, focused, columns, typed, board_scale, ctx);
         let cell = Rect::new(area.x, area.y + dy, row_width, 1);
         let text_width = if on_sound_tab {
             row_width.saturating_sub(LISTEN_RESERVE_COLUMNS)

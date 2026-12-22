@@ -364,4 +364,16 @@ impl BoardScreen {
     pub(crate) fn chrome_at(&self, area: Rect, ctx: &ViewCtx<'_>) -> layout::Chrome {
         self.place(area, ctx).chrome
     }
+
+    /// The interface size step the board of the running game resolves at `area` with the settings
+    /// of `ctx`, computed fresh; `None` without a game.
+    pub(crate) fn scale_at(
+        &self,
+        area: Rect,
+        ctx: &ViewCtx<'_>,
+    ) -> Option<crate::layout::InterfaceSize> {
+        self.place(area, ctx)
+            .geometry
+            .map(|geometry| geometry.scale)
+    }
 }
