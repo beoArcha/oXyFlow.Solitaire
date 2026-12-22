@@ -95,6 +95,7 @@ storage = "Salvataggio nel database non riuscito. La partita continua senza salv
 clear_history = "Impossibile cancellare la cronologia. È ancora presente."
 settings_load = "Impossibile leggere le impostazioni salvate. Si usano i valori predefiniti."
 resume = "Impossibile ripristinare la partita salvata."
+database_damaged = "Il database era danneggiato. È stato messo da parte come oxysol.db.corrupt, e il gioco inizia con un database vuoto."
 
 [celebration]
 drum_roll_1 = "Rullo di tamburo"

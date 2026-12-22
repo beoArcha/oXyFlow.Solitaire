@@ -95,6 +95,7 @@ storage = "Salvarea în baza de date a eșuat. Jocul continuă fără salvare."
 clear_history = "Istoricul nu a putut fi șters. Încă există."
 settings_load = "Setările salvate nu au putut fi citite. Se folosesc valorile implicite."
 resume = "Jocul salvat nu a putut fi restaurat."
+database_damaged = "Baza de date era deteriorată. A fost pusă deoparte ca oxysol.db.corrupt, iar jocul începe cu o bază de date goală."
 
 [celebration]
 drum_roll_1 = "Rulou constant de tobă"

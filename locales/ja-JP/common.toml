@@ -95,6 +95,7 @@ storage = "Saving to the database failed. The game continues without saving."
 clear_history = "The history could not be deleted. It is still there."
 settings_load = "Stored settings could not be read. Defaults are used."
 resume = "The saved game could not be restored."
+database_damaged = "The database was damaged. It was set aside as oxysol.db.corrupt, and the game starts with an empty one."
 
 [celebration]
 drum_roll_1 = "Steady drum roll"

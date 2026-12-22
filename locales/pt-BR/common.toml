@@ -95,6 +95,7 @@ storage = "Falha ao salvar no banco de dados. O jogo continua sem salvar."
 clear_history = "Não foi possível limpar o histórico. Ele ainda está lá."
 settings_load = "Não foi possível ler as configurações salvas. Os padrões serão usados."
 resume = "Não foi possível restaurar o jogo salvo."
+database_damaged = "O banco de dados estava danificado. Foi guardado como oxysol.db.corrupt, e o jogo começa com um banco vazio."
 
 [celebration]
 drum_roll_1 = "Rufo de tambor"

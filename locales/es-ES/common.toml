@@ -95,6 +95,7 @@ storage = "Error al guardar en la base de datos. La partida continúa sin guarda
 clear_history = "No se pudo borrar el historial. Sigue ahí."
 settings_load = "No se pudieron leer los ajustes guardados. Se usan los valores por defecto."
 resume = "No se pudo restaurar la partida guardada."
+database_damaged = "La base de datos estaba dañada. Se apartó como oxysol.db.corrupt, y el juego comienza con una base vacía."
 
 [celebration]
 drum_roll_1 = "Redoble de tambor"

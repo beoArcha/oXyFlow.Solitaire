@@ -95,6 +95,7 @@ storage = "Det gick inte att spara i databasen. Spelet fortsätter utan att spar
 clear_history = "Historiken kunde inte rensas. Den finns fortfarande kvar."
 settings_load = "De sparade inställningarna kunde inte läsas. Standardvärden används."
 resume = "Det sparade spelet kunde inte återställas."
+database_damaged = "Databasen var skadad. Den lades undan som oxysol.db.corrupt, och spelet börjar med en tom databas."
 
 [celebration]
 drum_roll_1 = "Jämn trumvirvel"

@@ -125,6 +125,9 @@ impl App {
             apply_calls: 0,
         };
         app.load_stored_state();
+        if app.storage.borrow().damaged_database_set_aside() {
+            app.push_alert(Modal::alert("common.error.database_damaged"));
+        }
         if let Some(locale) = start_locale {
             app.locale_baseline = Some(app.settings.locale);
             app.settings.locale = locale;
