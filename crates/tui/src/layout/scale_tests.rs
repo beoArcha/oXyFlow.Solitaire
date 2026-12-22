@@ -9,8 +9,7 @@ use super::{
     BOARD_MIN_WIDTH, CardSize, Class, InterfaceSize, SCALES, SIZES, chrome_panels_for,
     compute_for_scale,
 };
-use crate::action::Nav;
-use crate::app::Screen;
+use crate::action::{Nav, Screen};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;

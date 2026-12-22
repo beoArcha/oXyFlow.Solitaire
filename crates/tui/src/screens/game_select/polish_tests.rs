@@ -1,8 +1,7 @@
 //! The wording, the empty rows, the winnable-deals key and the footer of the game selection screen.
 //! The expected text is read from the locale; only the en-US spelling check names English words.
 
-use crate::action::{GameSelectCommand, Nav};
-use crate::app::Screen;
+use crate::action::{GameSelectCommand, Nav, Screen};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;

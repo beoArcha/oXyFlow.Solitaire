@@ -29,8 +29,8 @@ use super::game_select::GameSelect;
 #[cfg(feature = "dev")]
 use super::game_select::Purpose;
 use super::{Effect, ViewCtx};
-use crate::action::{Action, MainMenuInput, Nav};
-use crate::app::{Screen, Zone};
+use crate::action::{Action, MainMenuInput, Nav, Screen};
+use crate::app::Zone;
 use crate::i18n::Locale;
 #[cfg(feature = "dev")]
 use crate::settings::GameGroup;

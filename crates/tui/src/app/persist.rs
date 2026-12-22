@@ -4,7 +4,8 @@
 
 use std::time::Duration;
 
-use super::{App, Modal, Screen};
+use super::{App, Modal};
+use crate::action::Screen;
 use crate::events::AppEvent;
 use crate::storage::{AssistCounters, GameCounters, GameId, Outcome, SavedGame, StorageError};
 

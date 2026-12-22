@@ -8,8 +8,8 @@ use ratatui::crossterm::event::{
 use ratatui::layout::Rect;
 
 use super::quit::QUIT_PROMPT;
-use super::{App, Modal, Screen};
-use crate::action::{Action, BoardCommand, BoardInput, Nav, WorkCommand};
+use super::{App, Modal};
+use crate::action::{Action, BoardCommand, BoardInput, Nav, Screen, WorkCommand};
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
     without_caps_lock,

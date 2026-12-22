@@ -5,7 +5,8 @@ use std::time::Instant;
 
 use thiserror::Error;
 
-use super::{App, Modal, Screen};
+use super::{App, Modal};
+use crate::action::Screen;
 use crate::screens::Effect;
 use crate::screens::board::PlayError;
 use crate::widgets::overlay::TextDialog;

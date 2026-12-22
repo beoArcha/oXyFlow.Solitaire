@@ -9,8 +9,8 @@ use ratatui::crossterm::event::{
 };
 
 use super::*;
-use crate::action::Nav;
-use crate::app::{FontFacts, Screen};
+use crate::action::{Nav, Screen};
+use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::events::{achievement_condition_key, achievement_name_key};

@@ -647,7 +647,7 @@ scrolls). The footer names only the keys that act in the current focus (`Fold`/`
 `Play`/`Seed options` on a variant, `Change` on a toggle, `Clear` and `F1 Help` while typing in search).
 *Variant presentation table (P7-60, T-72):* `screens/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
 over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`difficulty_key`,
-`hint_key`, `goal_key`) and `slow_to_prove`, backing game-select hints, the guide goal and `solver::slow_to_prove`.
+`hint_key`, `goal_key`), backing game-select hints and the guide goal.
 The name of a variant and the two names of a family are put together from the key core gives them by
 `screens/game_ui.rs` (`variant_label_key`, `family_title_key`, `rules_name_key`), as are the name and the
 condition of an achievement from its identifier (`events/achievements.rs`); a test checks every such key
@@ -711,7 +711,7 @@ keys and the mouse: `Esc` cancels it and every other input waits instead of reac
 search and leaves the previous screen and game as they were. When all 40 answers are in and none is winnable the dialog offers
 "Play as unknown" (the first seed the solver could not decide; absent when every seed was proven unwinnable),
 "Keep searching" (another 40) and Cancel. In the game selection the variants that the solver rarely proves
-(`solver::slow_to_prove`, backed by `screens/variant_ui.rs`: Pyramid Classic, Yukon Russian Solitaire, Scorpion and
+(`solver::slow_to_prove`: Pyramid Classic, Yukon Russian Solitaire, Scorpion and
 Three Blind Mice) carry
 "(the search can take long)" while the option is on, and the dialog repeats it. A variant the solver has no model of
 (`oxysol_core::solver::has_model` false: Canfield and La Belle Lucie) is dealt from a fresh seed at once, without the

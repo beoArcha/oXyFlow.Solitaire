@@ -1,7 +1,8 @@
 //! Stopping the solver work from the key where there is no dialog and from the clickable lines
 //! of the board, the statistics and the quick options dialog.
 
-use super::{App, Modal, Screen};
+use super::{App, Modal};
+use crate::action::Screen;
 use crate::screens::board::WorkTarget;
 use crate::solver::DealCheck;
 use crate::widgets::overlay::TextDialog;

@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::caps::TerminalCaps;
 use crate::i18n::Locale;
 use crate::input::Input;

@@ -1,6 +1,6 @@
 //! The modal layer's state: which dialog is open and what confirming it does.
 
-use super::Screen;
+use crate::action::Screen;
 use crate::screens::Effect;
 use crate::widgets::overlay::{
     GuideWindow, HelpWindow, MovesWindow, PlayerWindow, QuickOptions, TextDialog, WinDialog,

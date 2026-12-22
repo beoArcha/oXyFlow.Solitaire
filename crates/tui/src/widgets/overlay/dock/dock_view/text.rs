@@ -4,7 +4,7 @@
 use oxysol_core::{GameFamily, GameOptions};
 
 use super::super::command_text;
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::settings::WasteKey;
 use crate::widgets::overlay::help;
 use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};

@@ -4,7 +4,8 @@ mod screen;
 mod types;
 
 use super::persist::millis;
-use super::{App, Modal, Screen};
+use super::{App, Modal};
+use crate::action::Screen;
 use crate::i18n::t;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;

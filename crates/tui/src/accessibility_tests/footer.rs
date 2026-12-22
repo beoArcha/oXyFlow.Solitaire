@@ -6,8 +6,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::style::Modifier;
 
-use crate::action::{Action, BoardCommand, Nav, StatsCommand};
-use crate::app::Screen;
+use crate::action::{Action, BoardCommand, Nav, Screen, StatsCommand};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key, primary_key_event};
 use crate::screens::Effect;

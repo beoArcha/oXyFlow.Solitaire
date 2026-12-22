@@ -5,8 +5,8 @@
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::{App, Modal, Screen};
-use crate::action::{Action, DockCommand, Nav};
+use super::{App, Modal};
+use crate::action::{Action, DockCommand, Nav, Screen};
 use crate::mouse::{self, left_press};
 use crate::screens::Effect;
 use crate::settings::DockSide;

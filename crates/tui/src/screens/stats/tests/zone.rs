@@ -1,5 +1,6 @@
 use super::support::three_games;
-use crate::app::{Screen, Zone};
+use crate::action::Screen;
+use crate::app::Zone;
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;

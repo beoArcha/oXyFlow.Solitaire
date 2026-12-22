@@ -2,7 +2,7 @@
 //! and what pressing the focused element does.
 
 use super::{Button, StatsScreen, Stop};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::screens::Effect;
 use crate::screens::focus::step;
 

@@ -11,7 +11,8 @@ use oxysol_core::Variant;
 use super::display::FullScreenState;
 use super::priority::PriorityState;
 use super::screen::Screens;
-use super::{App, Deps, Modal, Screen};
+use super::{App, Deps, Modal};
+use crate::action::Screen;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
 use crate::events::{

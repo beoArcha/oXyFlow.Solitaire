@@ -4,7 +4,7 @@ use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
 use super::super::values::changed_with_custom;
 use super::{changed, focus_in_tab, line_of};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::settings::{Settings, TableColour};

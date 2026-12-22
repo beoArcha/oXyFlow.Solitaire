@@ -11,8 +11,8 @@ use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 
-use super::{Modal, Screen};
-use crate::action::{Nav, SettingsCommand};
+use super::Modal;
+use crate::action::{Nav, Screen, SettingsCommand};
 use crate::audio::{
     Audio, AudioChannel, AudioSettings, AudioStatus, MusicGenre, MusicGenres, PieceInfo, SoundCue,
     SoundSample,

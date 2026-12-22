@@ -4,8 +4,8 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{HelpTab, WinDialog, handle, help};
-use crate::action::{BoardCommand, BoardInput};
-use crate::app::{Modal, Screen};
+use crate::action::{BoardCommand, BoardInput, Screen};
+use crate::app::Modal;
 use crate::i18n::t;
 use crate::input::action_for_key;
 use crate::screens::Effect;

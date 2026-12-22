@@ -81,7 +81,7 @@ impl DevMainMenu {
     }
 }
 
-/// Serializable mirror of [`Screen`](super::super::Screen).
+/// Serializable mirror of [`Screen`](crate::action::Screen).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScreenKind {

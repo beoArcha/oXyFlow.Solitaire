@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::caps::TerminalCaps;
 use crate::input::Input;
 use crate::screens::Effect;

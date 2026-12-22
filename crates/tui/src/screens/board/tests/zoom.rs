@@ -267,7 +267,7 @@ fn a_note_whose_size_fits_still_goes_before_the_stock_counter() {
 
 #[test]
 fn the_settings_interface_size_matches_the_step_in_the_board_geometry() {
-    use crate::app::Screen;
+    use crate::action::Screen;
     use crate::i18n::{t, tf};
     use crate::layout::InterfaceSize;
     use crate::screens::settings::options::Field;
