@@ -18,7 +18,10 @@ Pantalla:
   --no-fullscreen              inicia en ventana, según o no los ajustes
 
 Juego:
+  --game <id>                  inicia este juego al instante; abandona la
+                               partida guardada
   --seed <u64>                 elige una partida con esta semilla al instante
+  --lang <tag>                 idioma solo para esta ejecución (p. ej. pl-PL)
 
 Rendimiento:
   --priority <nivel>           prioridad del proceso, prevalece sobre el ajuste:
@@ -45,6 +48,11 @@ Archivos:
   oxysol.portable  archivo marcador junto al programa: los archivos quedan
                    en una subcarpeta data en esa misma ruta
   OXYSOL_LOG       nivel de registro: error, warn, info, debug o trace
+
+Códigos de salida:
+  0  éxito
+  1  el juego se detuvo por un error
+  2  argumentos incorrectos o sin ventana de consola
 """
 usage_error = "oxysol: {error}\nPrueba `oxysol --help` para ver la lista de opciones."
 error_unknown = "argumento desconocido: {arg}"
@@ -52,6 +60,8 @@ error_missing_value = "falta el valor de la opción `{flag}`"
 error_invalid_value = "valor no válido `{value}` para la opción `{flag}`"
 error_requires = "la opción `{flag}` requiere `{required}`"
 error_conflicts = "la opción `{flag}` no puede usarse con `{other}`"
+error_unknown_game = "juego desconocido `{game}`; elige uno de:\n{list}"
+error_unknown_language = "idioma desconocido `{lang}`; elige uno de:\n{list}"
 paths_failed = "oXySol no encuentra una carpeta para sus archivos. Define OXYSOL_HOME con una carpeta con permisos de escritura."
 storage_failed = "oXySol no puede abrir su base de datos. Los detalles están en el archivo de registro."
 terminal_failed = "oXySol se detuvo por un fallo en el terminal. Los detalles están en el archivo de registro."

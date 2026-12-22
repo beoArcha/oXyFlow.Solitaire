@@ -39,6 +39,8 @@ fn app_with(
         }),
         celebration_seed,
         start_seed: None,
+        start_game: None,
+        start_locale: None,
         sound_styles: sound_styles(),
         user_theme: UserTheme::Missing,
         solver: Box::new(NullSolver::default()),

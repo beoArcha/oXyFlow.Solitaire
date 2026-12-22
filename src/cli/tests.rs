@@ -19,7 +19,9 @@ fn test_no_arguments() {
             ascii: false,
             new_window: false,
             colors: None,
+            game: None,
             seed: None,
+            lang: None,
             full_screen: None,
             priority: None,
             #[cfg(feature = "dev-bridge")]
@@ -297,6 +299,130 @@ fn test_priority_flag_rejects_real_time_and_other_words() {
         parse(to_args(&["--priority"])).unwrap_err(),
         CliError::MissingValue("--priority")
     );
+}
+
+#[test]
+fn test_game_accepts_every_canonical_id_the_aliases_and_the_last_one_wins() {
+    for variant in Variant::ALL {
+        let id = variant.spec().name;
+        assert_eq!(
+            parse(to_args(&["--game", id])).unwrap().game,
+            Some(variant),
+            "{id}"
+        );
+    }
+    assert_eq!(
+        parse(to_args(&["--game", "klondike"])).unwrap().game,
+        Some(Variant::Klondike(oxysol_core::DrawCount::One))
+    );
+    assert_eq!(
+        parse(to_args(&["--game", "KLONDIKE_ONE"])).unwrap().game,
+        Some(Variant::Klondike(oxysol_core::DrawCount::One))
+    );
+    assert_eq!(
+        parse(to_args(&["--game", "klondike_one", "--game", "golf"]))
+            .unwrap()
+            .game,
+        Some(Variant::Golf)
+    );
+    assert_eq!(
+        parse(to_args(&["--game"])).unwrap_err(),
+        CliError::MissingValue("--game")
+    );
+}
+
+#[test]
+fn test_unknown_game_lists_the_canonical_ids_on_their_own_line() {
+    i18n::set_locale(Locale::EnUs);
+    let err = parse(to_args(&["--game", "no_such_game"])).unwrap_err();
+    assert_eq!(err, CliError::UnknownGame("no_such_game".to_owned()));
+    let text = err.localized();
+    let (message, list) = text
+        .split_once('\n')
+        .expect("the id list is on its own line");
+    assert!(message.contains("no_such_game"), "{message}");
+    assert_eq!(
+        list,
+        Variant::ALL
+            .iter()
+            .map(|variant| variant.spec().name)
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+}
+
+#[test]
+fn test_lang_accepts_offered_ids_short_tags_and_the_last_one_wins() {
+    for (tag, expected) in [
+        ("en-US", Locale::EnUs),
+        ("pl-PL", Locale::PlPl),
+        ("PL-pl", Locale::PlPl),
+        ("pl", Locale::PlPl),
+        ("de_AT.UTF-8", Locale::DeDe),
+        ("pt", Locale::PtBr),
+        ("pt-PT", Locale::PtBr),
+        ("uk", Locale::UkUa),
+    ] {
+        assert_eq!(
+            parse(to_args(&["--lang", tag])).unwrap().lang,
+            Some(expected),
+            "{tag}"
+        );
+    }
+    assert_eq!(
+        parse(to_args(&["--lang", "pl-PL", "--lang", "de"]))
+            .unwrap()
+            .lang,
+        Some(Locale::DeDe)
+    );
+    assert_eq!(
+        parse(to_args(&["--lang"])).unwrap_err(),
+        CliError::MissingValue("--lang")
+    );
+}
+
+#[test]
+fn test_unknown_and_incomplete_lang_fails_with_the_offered_ids_on_their_own_line() {
+    i18n::set_locale(Locale::EnUs);
+    for bad in ["xx", "ja", "ja-JP", "zh", "zh-CN", "zh-TW", ""] {
+        let err = parse(to_args(&["--lang", bad])).unwrap_err();
+        assert_eq!(err, CliError::UnknownLanguage(bad.to_owned()), "{bad}");
+        let text = err.localized();
+        let (message, list) = text
+            .split_once('\n')
+            .expect("the id list is on its own line");
+        assert!(message.contains(bad), "{message}");
+        assert_eq!(
+            list,
+            Locale::offered()
+                .iter()
+                .map(|locale| locale.id())
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+    }
+}
+
+#[test]
+fn test_requested_locale_is_the_last_valid_lang_on_the_line() {
+    assert_eq!(
+        requested_locale(&to_args(&["--bogus", "--lang", "pl"])),
+        Some(Locale::PlPl)
+    );
+    assert_eq!(
+        requested_locale(&to_args(&["--lang", "pl", "--lang", "de", "--bogus"])),
+        Some(Locale::DeDe)
+    );
+    assert_eq!(
+        requested_locale(&to_args(&["--lang", "de", "--lang", "xx"])),
+        Some(Locale::DeDe)
+    );
+    assert_eq!(
+        requested_locale(&to_args(&["--lang", "de", "--lang"])),
+        Some(Locale::DeDe)
+    );
+    assert_eq!(requested_locale(&to_args(&["--lang"])), None);
+    assert_eq!(requested_locale(&to_args(&["--lang", "xx"])), None);
 }
 
 #[test]

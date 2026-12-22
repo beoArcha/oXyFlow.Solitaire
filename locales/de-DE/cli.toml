@@ -18,7 +18,10 @@ Anzeige:
   --no-fullscreen              im Fenster starten, unabhängig von Einstellungen
 
 Spiel:
+  --game <id>                  dieses Spiel sofort starten; ein gespeichertes
+                               Spiel wird aufgegeben
   --seed <u64>                 direkt ein Spiel für diesen Seed wählen
+  --lang <tag>                 Sprache nur für diesen Lauf (z. B. pl-PL)
 
 Leistung:
   --priority <Stufe>           Prozesspriorität, gilt vor der Einstellung:
@@ -46,6 +49,11 @@ Dateien:
   oxysol.portable  Markierungsdatei neben dem Programm: Dateien liegen dann
                    dort in einem data-Ordner
   OXYSOL_LOG       Protokollstufe: error, warn, info, debug oder trace
+
+Exit-Codes:
+  0  Erfolg
+  1  das Spiel wurde wegen eines Fehlers beendet
+  2  falsche Argumente oder kein Konsolenfenster
 """
 usage_error = "oxysol: {error}\nVersuche `oxysol --help` für die Liste der Optionen."
 error_unknown = "unbekanntes Argument: {arg}"
@@ -53,6 +61,8 @@ error_missing_value = "fehlender Wert für Flag `{flag}`"
 error_invalid_value = "ungültiger Wert `{value}` für Flag `{flag}`"
 error_requires = "Flag `{flag}` erfordert `{required}`"
 error_conflicts = "Flag `{flag}` kann nicht mit `{other}` verwendet werden"
+error_unknown_game = "unbekanntes Spiel `{game}`; wähle eines aus:\n{list}"
+error_unknown_language = "unbekannte Sprache `{lang}`; wähle eine aus:\n{list}"
 paths_failed = "oXySol kann keinen Ordner für seine Dateien finden. Setze OXYSOL_HOME auf einen beschreibbaren Ordner."
 storage_failed = "oXySol kann seine Datenbank nicht öffnen. Details stehen in der Protokolldatei."
 terminal_failed = "oXySol wurde beendet, weil das Terminal fehlgeschlagen ist. Details stehen in der Protokolldatei."

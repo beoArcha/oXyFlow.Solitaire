@@ -16,6 +16,7 @@ use crate::events::{
     AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue, latest_earned,
 };
 use crate::glyphs::Glyphs;
+use crate::screens::Effect;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::storage::StorageError;
 use crate::theme::{Theme, ThemeId, UserTheme};
@@ -36,6 +37,8 @@ impl App {
             seeds,
             celebration_seed,
             start_seed,
+            start_game,
+            start_locale,
             sound_styles,
             user_theme,
             solver,
@@ -84,6 +87,7 @@ impl App {
                 &settings.back_style,
             ),
             interface_baseline: None,
+            locale_baseline: None,
             settings,
             saved: None,
             writes_failed: Vec::new(),
@@ -97,7 +101,12 @@ impl App {
             zone,
             sample: None,
             sample_piece: None,
-            screens: Screens::new(start_seed, version, zone, catalog),
+            screens: Screens::new(
+                start_seed.filter(|_| start_game.is_none()),
+                version,
+                zone,
+                catalog,
+            ),
             area: None,
             pointer: None,
             modal_footer: FooterMap::default(),
@@ -112,6 +121,10 @@ impl App {
             apply_calls: 0,
         };
         app.load_stored_state();
+        if let Some(locale) = start_locale {
+            app.locale_baseline = Some(app.settings.locale);
+            app.settings.locale = locale;
+        }
         app.load_latest_achievement();
         app.check_user_theme();
         app.fit_theme();
@@ -123,6 +136,13 @@ impl App {
         app.sync_window_size();
         app.sync_priority();
         app.refresh_view();
+        if let Some(variant) = start_game {
+            app.apply(Effect::Start {
+                variant,
+                seed: start_seed,
+                undo_allowed: app.settings.undo_allowed,
+            });
+        }
         app
     }
 

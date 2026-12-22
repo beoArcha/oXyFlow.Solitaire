@@ -18,7 +18,10 @@ Weergave:
   --no-fullscreen              start in venster, ongeacht instelling
 
 Spel:
+  --game <id>                  start dit spel direct; een opgeslagen spel
+                               wordt opgegeven
   --seed <u64>                 kies direct een spel voor deze seed
+  --lang <tag>                 taal alleen voor deze start (bijv. pl-PL)
 
 Prestaties:
   --priority <niveau>          procesprioriteit, wint van de instelling:
@@ -46,6 +49,11 @@ Bestanden:
   oxysol.portable  markeringsbestand naast het programma: bestanden staan
                    dan daar in een data-map
   OXYSOL_LOG       logniveau: error, warn, info, debug of trace
+
+Exitcodes:
+  0  gelukt
+  1  het spel is gestopt door een fout
+  2  verkeerde argumenten of geen consolevenster
 """
 usage_error = "oxysol: {error}\nProbeer `oxysol --help` voor de lijst met opties."
 error_unknown = "onbekend argument: {arg}"
@@ -53,6 +61,8 @@ error_missing_value = "ontbrekende waarde voor vlag `{flag}`"
 error_invalid_value = "ongeldige waarde `{value}` voor vlag `{flag}`"
 error_requires = "vlag `{flag}` vereist `{required}`"
 error_conflicts = "vlag `{flag}` kan niet samen met `{other}` worden gebruikt"
+error_unknown_game = "onbekend spel `{game}`; kies een van:\n{list}"
+error_unknown_language = "onbekende taal `{lang}`; kies een van:\n{list}"
 paths_failed = "oXySol kan geen map vinden voor bestanden. Stel OXYSOL_HOME in op een beschrijfbare map."
 storage_failed = "oXySol kan de database niet openen. Details staan in het logbestand."
 terminal_failed = "oXySol is gestopt omdat de terminal faalde. Details staan in het logbestand."

@@ -13,6 +13,7 @@ use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER}
 
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
+mod cli;
 mod scenarios;
 mod support;
 
@@ -66,6 +67,12 @@ fn help_prints_the_options_and_exits_zero() {
         "--seed",
         "--priority",
         "-n, --new-window",
+        "--game <id>",
+        "--lang <tag>",
+        "Exit codes:",
+        "  0  success",
+        "  1  the game stopped because of an error",
+        "  2  wrong arguments or no console window could be opened",
         "OXYSOL_HOME",
         "oxysol.portable",
         "OXYSOL_LOG",

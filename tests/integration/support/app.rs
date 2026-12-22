@@ -104,6 +104,8 @@ impl TestApp {
             seeds: Box::new(move || seed),
             celebration_seed: CELEBRATION_SEED,
             start_seed,
+            start_game: None,
+            start_locale: None,
             sound_styles: style_list(),
             user_theme,
             solver,

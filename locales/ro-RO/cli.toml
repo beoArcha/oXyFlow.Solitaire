@@ -18,7 +18,10 @@ Afișare:
   --no-fullscreen              pornește într-o fereastră, indiferent de setare
 
 Joc:
+  --game <id>                  pornește imediat acest joc; un joc salvat este
+                               abandonat
   --seed <u64>                 alege imediat un joc pentru această sămânță
+  --lang <tag>                 limba doar pentru această rulare (de ex. pl-PL)
 
 Performanță:
   --priority <level>           prioritatea procesului, peste setare:
@@ -44,6 +47,11 @@ Fișiere:
   oxysol.portable  fișier marcaj lângă program: fișierele stau atunci
                    într-un dosar de date de acolo
   OXYSOL_LOG       nivelul jurnalului: error, warn, info, debug sau trace
+
+Coduri de ieșire:
+  0  succes
+  1  jocul s-a oprit din cauza unei erori
+  2  argumente greșite sau nicio fereastră de consolă
 """
 usage_error = "oxysol: {error}\nÎncercați `oxysol --help` pentru lista de opțiuni."
 error_unknown = "argument necunoscut: {arg}"
@@ -51,6 +59,8 @@ error_missing_value = "lipsește valoarea pentru `{flag}`"
 error_invalid_value = "valoare invalidă `{value}` pentru `{flag}`"
 error_requires = "`{flag}` necesită `{required}`"
 error_conflicts = "`{flag}` nu poate fi folosit cu `{other}`"
+error_unknown_game = "joc necunoscut: `{game}`; alegeți unul dintre:\n{list}"
+error_unknown_language = "limbă necunoscută: `{lang}`; alegeți una dintre:\n{list}"
 paths_failed = "oXySol nu găsește un dosar pentru fișierele sale. Setați OXYSOL_HOME la un dosar accesibil în scriere."
 storage_failed = "oXySol nu poate deschide baza de date. Detaliile sunt în jurnal."
 terminal_failed = "oXySol s-a oprit pentru că terminalul a eșuat. Detaliile sunt în jurnal."

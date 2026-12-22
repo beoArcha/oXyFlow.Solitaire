@@ -27,7 +27,7 @@ use crate::events::{
 };
 use crate::export::Exporter;
 use crate::glyphs::Glyphs;
-use crate::i18n;
+use crate::i18n::{self, Locale};
 use crate::screens::PlayingPiece;
 use crate::screens::board::BoardScreen;
 use crate::screens::settings::options::Field;
@@ -109,6 +109,7 @@ pub struct App {
     user_theme: UserTheme,
     settings: Settings,
     interface_baseline: Option<Settings>,
+    locale_baseline: Option<Locale>,
     theme: Theme,
     glyphs: Glyphs,
     saved: Option<SavedGame>,
@@ -327,6 +328,8 @@ mod quick_sound_tests;
 
 #[cfg(test)]
 mod records_tests;
+#[cfg(test)]
+mod start_tests;
 
 #[cfg(test)]
 mod tests;

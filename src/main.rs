@@ -31,6 +31,9 @@ use time::error::IndeterminateOffset;
 fn main() -> ExitCode {
     i18n::set_locale(startup_locale::startup_locale());
     let raw: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(locale) = cli::requested_locale(&raw) {
+        i18n::set_locale(locale);
+    }
     match cli::parse(raw.iter().cloned()) {
         Ok(args) => {
             #[cfg(feature = "dev-bridge")]
@@ -131,6 +134,8 @@ fn start(args: &Cli) -> Result<(), AppError> {
         seeds: Box::new(seed::fresh),
         celebration_seed: seed::fresh(),
         start_seed: args.seed,
+        start_game: args.game,
+        start_locale: args.lang,
         sound_styles: audio::style_list(),
         user_theme,
         solver: start_solver(Arc::clone(&native)),
