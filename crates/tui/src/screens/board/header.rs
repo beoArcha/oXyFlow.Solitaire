@@ -182,18 +182,25 @@ impl Facts {
             .collect()
     }
 
-    /// Adds the card size as the fact to drop first, when there is one to show.
-    pub(super) fn with_card_size(mut self, text: Option<String>) -> Self {
-        if let Some(text) = text {
-            self.droppable.insert(0, self.facts.len());
+    /// Adds the card size note, when there is one to show: a size that is in use goes first when
+    /// the row is narrow, a fallen-back size goes last, after the stock counter and the winnable
+    /// answers, so the player sees that a smaller size is shown.
+    pub(super) fn with_card_size(mut self, note: Option<(String, bool)>) -> Self {
+        if let Some((text, fell_back)) = note {
+            if fell_back {
+                self.droppable.push(self.facts.len());
+            } else {
+                self.droppable.insert(0, self.facts.len());
+            }
             self.facts.push(text);
         }
         self
     }
 
-    /// The facts that fit `width`: the card size note goes first when present, then the stock
-    /// counter, the answer for the position and the one for the deal, so that the no-undo badge
-    /// and the restart count stay.
+    /// The facts that fit `width`: dropped first are the card size note when the chosen size is
+    /// in use, then the stock counter, the answer for the position and the one for the deal; a
+    /// fallen-back card size note goes last, so that the no-undo badge and the restart count
+    /// stay.
     fn fitting(&self, width: usize) -> Vec<usize> {
         let mut kept: Vec<usize> = (0..self.facts.len()).collect();
         for dropped in &self.droppable {
@@ -434,5 +441,84 @@ mod tests {
             }
         }
         assert_eq!(seen.len(), 10, "options pinned: {seen:?}");
+    }
+
+    const DEAL: &str = "This deal: winnable";
+    const HERE: &str = "From here: winnable";
+    const FALLEN: &str = "Cards: Small (auto)";
+    const CHOSEN: &str = "Cards: Medium";
+
+    fn crowded(note: &str, fell_back: bool) -> Facts {
+        set_locale(Locale::EnUs);
+        let session = Session::new(Variant::Klondike(oxysol_core::DrawCount::One), 7);
+        Facts::new(
+            &session,
+            Duration::ZERO,
+            false,
+            0,
+            Answers {
+                deal: Some(DEAL.to_owned()),
+                here: Some(HERE.to_owned()),
+            },
+        )
+        .with_card_size(Some((note.to_owned(), fell_back)))
+    }
+
+    fn stock_of(facts: &Facts) -> String {
+        facts
+            .facts
+            .iter()
+            .find(|fact| fact.contains("recycles"))
+            .expect("the Klondike stock counter is a fact")
+            .clone()
+    }
+
+    fn width_without(facts: &Facts, dropped: &[&str]) -> usize {
+        let kept: Vec<usize> = (0..facts.facts.len())
+            .filter(|index| !dropped.contains(&facts.facts[*index].as_str()))
+            .collect();
+        Facts::joined_width(&facts.shown(&kept))
+    }
+
+    #[test]
+    fn a_fallen_back_card_note_is_the_last_fact_dropped() {
+        let facts = crowded(FALLEN, true);
+        let stock = stock_of(&facts);
+        let all = width_without(&facts, &[]);
+        assert!(facts.shows(all, FALLEN) && facts.shows(all, &stock));
+        let one_short = all - 1;
+        assert!(
+            !facts.shows(one_short, &stock),
+            "the stock counter goes first"
+        );
+        assert!(facts.shows(one_short, HERE) && facts.shows(one_short, DEAL));
+        assert!(facts.shows(one_short, FALLEN));
+        let without_stock = width_without(&facts, &[&stock]);
+        assert!(!facts.shows(without_stock - 1, HERE));
+        assert!(facts.shows(without_stock - 1, DEAL));
+        assert!(facts.shows(without_stock - 1, FALLEN));
+        let without_here = width_without(&facts, &[&stock, HERE]);
+        assert!(!facts.shows(without_here - 1, DEAL));
+        assert!(facts.shows(without_here - 1, FALLEN));
+        let without_deal = width_without(&facts, &[&stock, HERE, DEAL]);
+        assert!(!facts.shows(without_deal - 1, FALLEN));
+        assert!(!facts.shows(0, FALLEN));
+        assert!(facts.shows(0, "No undo"));
+        let _ = facts.row(Rect::new(0, 0, 0, 1), Style::default());
+        let _ = facts.row(Rect::new(0, 0, 10, 1), Style::default());
+    }
+
+    #[test]
+    fn a_card_note_whose_size_is_in_use_still_goes_first() {
+        let facts = crowded(CHOSEN, false);
+        let stock = stock_of(&facts);
+        let all = width_without(&facts, &[]);
+        assert!(facts.shows(all, CHOSEN) && facts.shows(all, &stock));
+        assert!(!facts.shows(all - 1, CHOSEN));
+        assert!(facts.shows(all - 1, &stock));
+        assert!(facts.shows(all - 1, HERE) && facts.shows(all - 1, DEAL));
+        let without_note = width_without(&facts, &[CHOSEN]);
+        assert!(!facts.shows(without_note - 1, &stock));
+        assert!(facts.shows(without_note - 1, HERE));
     }
 }

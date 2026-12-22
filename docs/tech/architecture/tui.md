@@ -578,7 +578,8 @@ an exact value (and switches the row on, also for 0), Esc cancels, and invalid o
 default `Auto`, an older value without the field loads as `Auto`; Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
 the `Cards` tab. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls
 back to the largest that fits (`CardSize::largest_fit_within`) and the game information gets the fact `Cards: <size>` (dropped first
-when the header row is narrow), `Cards: <size> (auto)` when it fell back; with `Auto` there is no such fact. `BoardCommand::ZoomIn` (`]`),
+when the header row is narrow), `Cards: <size> (auto)` when it fell back, and a fallen-back note is the last header fact dropped, after
+the stock counter and the winnable answers, so the player sees that a smaller size is shown; with `Auto` there is no such fact. `BoardCommand::ZoomIn` (`]`),
 `ZoomOut` (`[`) and `ZoomAuto` (`0`) are rows of `KEY_TABLE` in the help group Display, and Ctrl+mouse wheel up or down is the same
 as `]` or `[` where the terminal delivers it; `+` and `-` stay `RunMore` / `RunLess`. The step is the pure
 `settings::zoom_step(shown, largest, Zoom) -> Zoomed::{To(setting), AtLimit}`: `shown` is the size drawn now and `largest` the size
@@ -646,8 +647,8 @@ and the `common.variant.<key>` text in every complete locale (and, when it has a
 counted (only when `undo_allowed` is false) and `App::restart_game` then calls `Storage::record_restart` at once, so
 a quit or a crash cannot lose it; a game with undo never counts one. The header shows `Restarts: N` (`Od nowa: N`)
 after the `No undo` badge once N is above 0 (`BoardScreen::restarts`); a resume reads N back from the history row
-(`App::stored_restarts`). When the header row is too narrow the stock counter goes first and the winnable answers next, so
-the badge and the count stay at 100 columns. The
+(`App::stored_restarts`). When the header row is too narrow the stock counter goes first and the winnable answers next (a fallen-back
+card size note goes after them; see Zoom), so the badge and the count stay at 100 columns. The
 saved game keeps the mode: `SavedGame::undo_allowed` has a serde default of `true`, and `SqliteStorage`
 reads it from the `games` row of the saved game's id (a left join), so the database schema is unchanged.
 *Copy the seed:* `BoardCommand::CopySeed`, key `c` (help group Game; `StatsCommand::CopySeed` on the statistics screen is the same
@@ -735,7 +736,8 @@ nothing happens, with a result the status line repeats the answer. The two answe
 winnable position makes the deal winnable (shown, and stored as for any proof); a deal that is not winnable is the answer
 for the position too: it is not asked, and a check of it that runs or has ended as unknown becomes not winnable. The
 answers are the facts `This deal: ...` and `From here: ...`, in this order (`Facts`, fed by `BoardScreen::answers`; the
-header drops the stock counter first, then the `From here` fact, then the `This deal` fact); when the facts have no room
+header drops the stock counter first, then the `From here` fact, then the `This deal` fact, and a fallen-back card size note after
+them); when the facts have no room
 for an answer, the status line (`event`) tells it once
 when it arrives (`board.status.winnable_*`), and says "Checking..." after the `SolverWorkWidget` sign only while a question is being checked. "Winnable"
 means that every card is known, face-down cards and stock included; that sentence stands in the guide window (`g`) and in "How to play", not
