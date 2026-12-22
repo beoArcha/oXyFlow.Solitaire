@@ -14,6 +14,7 @@ use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::widgets::slider::{self, STEP, Slider, TRACK_WIDTH};
+use crate::widgets::text::{columns_of, pad_right, width as text_width};
 
 const SWITCH_GAP: &str = "  ";
 /// Columns of the gap between the switch word and the track.
@@ -49,10 +50,7 @@ pub struct SoundRow {
 }
 
 fn switch_word_width() -> usize {
-    t(VALUE_ON_KEY)
-        .chars()
-        .count()
-        .max(t(VALUE_OFF_KEY).chars().count())
+    text_width(&t(VALUE_ON_KEY)).max(text_width(&t(VALUE_OFF_KEY)))
 }
 
 /// Track width that fits inside `value_budget` columns, capped at [`TRACK_WIDTH`].
@@ -76,14 +74,14 @@ pub fn value_text(
     let off = t(VALUE_OFF_KEY);
     let word_width = switch_word_width();
     let word = if value.enabled { &*on } else { &*off };
-    let pad = " ".repeat(word_width.saturating_sub(word.chars().count()));
+    let padded_word = pad_right(word, word_width);
     let level = value.level.min(100);
     let track = slider::track_text(track_width, level, value.enabled, unicode);
     let tail = match typed {
         Some(text) => format!("[{text}_]"),
         None => format!("{level:3}%"),
     };
-    format!("{word}{pad}{SWITCH_GAP}{track} {tail}")
+    format!("{padded_word}{SWITCH_GAP}{track} {tail}")
 }
 
 /// Steps a sound row by 5% when on, or switches it on at its remembered level when off.
@@ -197,14 +195,14 @@ impl SoundRow {
         let Some(close) = text[open + 1..].find(']').map(|at| open + 1 + at) else {
             return;
         };
-        let open_col = u16::try_from(text[..open].chars().count()).unwrap_or(u16::MAX);
-        let close_col = u16::try_from(text[..close].chars().count()).unwrap_or(u16::MAX);
+        let open_col = columns_of(&text[..open]);
+        let close_col = columns_of(&text[..close]);
         self.switch_end = area
             .x
             .saturating_add(open_col.saturating_sub(SWITCH_GAP_COLS));
         let after = &text[close + 1..];
         if let Some(pct_rel) = after.find('%') {
-            let pct_cols = u16::try_from(after[..=pct_rel].chars().count()).unwrap_or(u16::MAX);
+            let pct_cols = columns_of(&after[..=pct_rel]);
             self.percent_start = area.x.saturating_add(close_col).saturating_add(2);
             self.percent_end = area
                 .x

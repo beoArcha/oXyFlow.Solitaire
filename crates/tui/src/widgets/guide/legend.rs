@@ -7,6 +7,7 @@ use super::available_mark;
 use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::widgets::text::width as text_width;
 
 /// Columns between two legend items on a row.
 const GAP: &str = "  ";
@@ -29,7 +30,7 @@ pub(super) fn lines(width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
     let mut rows: Vec<String> = Vec::new();
     for item in items(ctx) {
         match rows.last_mut() {
-            Some(row) if row.chars().count() + GAP.len() + item.chars().count() <= width => {
+            Some(row) if text_width(row) + text_width(GAP) + text_width(&item) <= width => {
                 row.push_str(GAP);
                 row.push_str(&item);
             }

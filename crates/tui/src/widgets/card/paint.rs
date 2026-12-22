@@ -4,7 +4,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::Style;
 
-use crate::widgets::text::columns_of;
+use crate::widgets::text::{char_width, columns_of, take_cells};
 
 pub(super) struct Painter<'a> {
     pub(super) buf: &'a mut Buffer,
@@ -22,10 +22,34 @@ impl Painter<'_> {
     }
 
     pub(super) fn text(&mut self, x: u16, y: u16, text: &str, style: Style) {
+        if y < self.clip.top() || y >= self.clip.bottom() || x >= self.clip.right() {
+            return;
+        }
         let mut at = x;
-        for symbol in text.chars() {
-            self.put(at, y, symbol.encode_utf8(&mut [0; 4]), style);
-            at = at.saturating_add(1);
+        let mut start_byte = text.len();
+        for (byte, ch) in text.char_indices() {
+            let w = u16::try_from(char_width(ch)).unwrap_or(1);
+            if at >= self.clip.left() {
+                start_byte = byte;
+                break;
+            }
+            if at.saturating_add(w) > self.clip.left() {
+                self.put(self.clip.left(), y, " ", style);
+                at = at.saturating_add(w);
+                start_byte = byte + ch.len_utf8();
+                break;
+            }
+            at = at.saturating_add(w);
+        }
+        if at >= self.clip.right() || start_byte >= text.len() {
+            return;
+        }
+        let visible = &text[start_byte..];
+        let room = usize::from(self.clip.right().saturating_sub(at));
+        let fitted = take_cells(visible, room);
+        let (end_x, _) = self.buf.set_stringn(at, y, fitted, room, style);
+        if fitted.len() < visible.len() && end_x < self.clip.right() {
+            self.put(end_x, y, " ", style);
         }
     }
 

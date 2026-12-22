@@ -4,6 +4,7 @@
 use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
+use super::text::width as text_width;
 use crate::mouse::contains;
 
 /// Percentage points one step of a slider moves.
@@ -63,8 +64,8 @@ impl Slider {
             self.track = Rect::default();
             return;
         };
-        let column = text[..start].chars().count();
-        let width = text[start + 1..end].chars().count();
+        let column = text_width(&text[..start]);
+        let width = text_width(&text[start + 1..end]);
         let (Ok(column), Ok(width)) = (u16::try_from(column), u16::try_from(width)) else {
             self.track = Rect::default();
             return;
