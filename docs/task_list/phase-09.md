@@ -524,7 +524,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 
 Owner request 2026-12-02, decisions T-57, T-61 and T-105. State of 0.7: four targets, each with a normal and a `-portable`
 archive that differ only in the file `oxysol.portable`, and no installer. P8-18 chose the tools
-(`docs/tech/release-files.md`). P8-19 then does the whole work in six parts, a to f, one pull request each and in this
+(now in [workflow.md](../tech/workflow.md#release-files-and-packaging)). P8-19 then does the whole work in six parts, a to f, one pull request each and in this
 order, because they all change the release workflow; P8-25 comes after it (T-61). The parts were the cards P8-20, P8-21 and
 P8-24 until 2026-12-19 (T-105). These cards moved here from phase 8 on 2026-12-04 (T-68) and keep their IDs: they prepare
 the stable release. They change almost no Rust source, so they run beside the other cards, and are done before U-03, so
@@ -1359,7 +1359,7 @@ card still needs get a folder of their own, and everything else that no longer h
 - **Owner:** Medium
 - **Depends on:** P8-01
 - **Files:** fixes across the repository
-- **Scope:** review the whole project against `master_prompt.md` and `decisions.md`: architecture
+- **Scope:** review the whole project against the requirements in `docs/tech/architecture/README.md` and `decisions.md`: architecture
   boundaries, error handling and logging (one log at the boundary, `source` kept), justification of
   every exception (`#[allow]`, `unsafe`, `lint-exceptions.toml`), comments, naming, needless
   abstractions and dependencies, accessibility rules, test coverage of MVP requirements. Every

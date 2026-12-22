@@ -9,15 +9,101 @@ oXySol is a terminal solitaire game in Rust. The engine (`oxysol-core`) knows th
 The interface (`oxysol-tui`) draws the screens and turns input into commands for the engine. The application
 (`oxysol`) connects them to the terminal, the disk, the sound device and the clipboard. Sound is split three ways:
 `oxysol-music` turns MIDI into samples, `oxysol-audio` mixes and plays them, and `oxysol-mst` compiles the text
-scores into MIDI at authoring time. This page is the view from above. The files of this folder hold the contract of
+scores into MIDI at authoring time. This page gives the requirements of the product and the view from above. The files of this folder hold the contract of
 each area, and the diagrams here only summarise them.
 
 ## Contents
 
+- [What the product must be](#what-the-product-must-be)
 - [The packages and how they depend on each other](#the-packages-and-how-they-depend-on-each-other)
 - [What happens at run time](#what-happens-at-run-time)
 - [What happens at build time](#what-happens-at-build-time)
 - [The files of the contract](#the-files-of-the-contract)
+
+## What the product must be
+
+These are the requirements the project started from (the original brief, kept in git history) that still hold.
+[decisions.md](../decisions.md) refines them and wins where the two differ.
+
+### Identity and priorities
+
+The organization is `oXyFlow`, the repository `oXyFlow.Solitaire`, the product **oXySol** ("Ultimate Office Solitaire")
+and the executable `oxysol`. These names never change and get no variants. `metadata.toml` is the one source of the
+shared values (names, version, licence, address): the build, the documents and the release read them from there instead
+of repeating them. The licence is MIT for the code and for artwork, fonts and sound made from our own sources; a patched
+third-party base font keeps its own licence (R-10).
+
+The game must look and feel like a finished application, not like a demonstration of a terminal library. In order:
+
+1. readability of the table and the cards;
+2. ergonomics;
+3. smooth and predictable behaviour;
+4. an attractive look;
+5. low use of resources;
+6. stability across terminals and systems.
+
+**High quality without needless complication.** No layer, framework, crate, abstraction, process or document is added
+unless it solves a concrete problem of the requirements. Open-closed design is no reason to build abstractions in
+advance, and shared code is not forced on game rules that only look alike: oXySol is a game with an architecture that
+lets it grow, not a framework for making solitaire games.
+
+### Terminal and platforms
+
+oXySol runs in the terminal the player already has, on Windows 10 and 11, Linux and macOS (R-06): Windows CMD and
+PowerShell, Linux and macOS terminals, SSH, and PuTTY within what it can do. Started from a terminal it uses that
+terminal; started by a double-click on Windows it gets its own console window (T-10).
+
+- **Capabilities are detected, never assumed.** Colours work with 16, 256 or true colour; drawing works with Unicode and
+  box-drawing characters or falls back to ASCII. Whatever the game changes in the terminal is restored when it ends,
+  also after a panic.
+- **Keyboard and mouse.** The keyboard alone is enough to play everything; the mouse selects and moves cards, with
+  dragging as far as the terminal reports it (R-05).
+- **The font is the player's.** The game never forces a font. It may recommend one, and the optional card font is
+  installed by the player (D-06). Vector artwork reaches the terminal as glyphs of that font, never as a claimed SVG
+  support (R-03).
+- **One adaptive layout.** Sizes are counted in cells, not pixels: the smallest grid is 100 × 30 cells, below that a
+  notice screen (T-11), and a larger window makes the table, cards, texts and spacing larger (T-13). There are no
+  separate compact or minimal layouts.
+
+### Cards and games
+
+The card model keeps apart what games treat differently: identity, rank, suit and colour, value, order, the picture and
+the back. A card's value is not its rank or its order: the rules of each game decide. A deck style is graphics only, on
+the same 52 cards, and fronts and backs are chosen independently (R-02, R-13). The rules of every game follow the real
+rules of that variant.
+
+### Interface, themes, languages and accessibility
+
+User-facing text comes only from the locale files, with `en-US` as the source and every other language a translation
+(R-01): menus, names of games and variants, settings, hints, messages, errors, and dates and numbers where they are
+shown. Colours come only from semantic theme tokens, never from palettes written into a component.
+
+Accessibility ranks with localization (R-05): full keyboard play, a visible focus and a clear selection, colour never the
+only carrier of information, readable ranks and suits, enough contrast, predictable navigation, and messages about
+errors and status. oXySol does not claim screen-reader support of the level of a graphical application.
+
+### How quality is controlled
+
+Three levels, each doing only what it can do well:
+
+1. **Lints and the syntax tree** check what can be decided mechanically: types, patterns and the explicit code rules of
+   `AGENTS.md`. Standard tools (rustfmt, Clippy, compiler lints) come first; the project's own checker is small and
+   checks only the rules special to it.
+2. **Architecture tests** enforce the real boundaries: which package may use which, the direction of dependencies, no
+   cycles, no forbidden imports.
+3. **Review** judges what no tool can: whether errors are handled and logged right along the whole flow, whether an
+   exception is justified, naming, comments and maintainability. A finding names a rule and a place; a style preference
+   is not a finding.
+
+Tests are written with the feature, in four kinds: unit (the rules of each game, moves, state, dealing, undo and redo,
+winning, serialization), integration (the engine with the games, game flows, persistence, the application layer),
+end-to-end (start, menus, a game, moves, undo, save and resume, errors, exit) and architecture.
+
+### Documents
+
+Documents are written in English; other languages are translations. `docs/wiki/` and the player site are for players;
+`docs/tech/` is for the people and agents who build the game. No other main area of documentation is added without a
+reason. `assets/` stays a separate folder at the root.
 
 ## The packages and how they depend on each other
 
