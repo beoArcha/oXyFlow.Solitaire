@@ -18,7 +18,7 @@ use crate::i18n::tf;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap};
-use crate::widgets::text::{clip, clip_start};
+use crate::widgets::text::{clip, clip_start, columns_of, width as text_width};
 
 /// Longest event text (including the 2-cell status sign), in columns.
 const EVENT_WIDTH: usize = 42;
@@ -64,13 +64,11 @@ fn draw_now(
     let width = usize::from(area.width);
     let budget = EVENT_WIDTH.min(width / 2);
     let shortest_body = guidance.shorter.last().unwrap_or(&guidance.now);
-    let min_now = tf("board.action.now", &[("text", shortest_body)])
-        .chars()
-        .count();
+    let min_now = text_width(&tf("board.action.now", &[("text", shortest_body)]));
     let shown = event
         .map(|event| {
             let sign = event_sign(event.tone, ctx.glyphs.unicode);
-            let room = budget.saturating_sub(sign.chars().count());
+            let room = budget.saturating_sub(text_width(sign));
             let body = if event.from_end {
                 clip_start(&event.text, room, ctx.glyphs.unicode)
             } else {
@@ -83,9 +81,7 @@ fn draw_now(
                 .and_then(|notice| fit_notice(width, budget, min_now, notice, ctx.glyphs.unicode))
                 .map(|text| (text, Tone::Success))
         });
-    let event_width = shown
-        .as_ref()
-        .map_or(0, |(text, _)| text.chars().count() + 2);
+    let event_width = shown.as_ref().map_or(0, |(text, _)| text_width(text) + 2);
     let now = guidance.now_line(width.saturating_sub(event_width));
     let theme = ctx.theme;
     frame.render_widget(
@@ -94,9 +90,7 @@ fn draw_now(
     );
     let mut event_rect = None;
     if let Some((text, tone)) = shown {
-        let columns = u16::try_from(text.chars().count())
-            .unwrap_or(u16::MAX)
-            .min(area.width);
+        let columns = columns_of(&text).min(area.width);
         let x = area
             .x
             .saturating_add(area.width.saturating_sub(columns + 1));

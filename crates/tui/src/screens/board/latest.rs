@@ -10,6 +10,7 @@ use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::guide;
+use crate::widgets::text::columns_of;
 
 /// The corner on the header row: right aligned in the columns from `shown_end` (one past the
 /// last fact) to the right end of `header`.
@@ -33,7 +34,7 @@ pub(super) fn on_game_box(frame: &mut Frame, panel: Rect, ctx: &ViewCtx<'_>) {
     if text.width == 0 || text.y == panel.y {
         return;
     }
-    let heading = u16::try_from(t("board.guide.game_title").chars().count()).unwrap_or(u16::MAX);
+    let heading = columns_of(&t("board.guide.game_title"));
     let left = text.x.saturating_add(heading).saturating_add(1);
     let right =
         guide::new_game::button(panel).map_or(text.right(), |button| button.x.saturating_sub(1));

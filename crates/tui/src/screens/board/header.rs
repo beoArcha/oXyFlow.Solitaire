@@ -19,6 +19,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::screens::option_ui::option_ui;
 use crate::screens::variant_label_key;
+use crate::widgets::text::{width as cell_width, wrap_tokens};
 
 fn work_wrap(text: &str, width: usize) -> Vec<String> {
     let mut tokens: Vec<String> = Vec::new();
@@ -32,17 +33,7 @@ fn work_wrap(text: &str, width: usize) -> Vec<String> {
             tokens.push(word.to_owned());
         }
     }
-    let mut lines: Vec<String> = Vec::new();
-    for token in tokens {
-        match lines.last_mut() {
-            Some(line) if line.chars().count() + 1 + token.chars().count() <= width => {
-                line.push(' ');
-                line.push_str(&token);
-            }
-            _ => lines.push(token),
-        }
-    }
-    lines
+    wrap_tokens(tokens.iter().map(String::as_str), width)
 }
 
 /// Index of the seed among the facts, and so the row of it in the `Game` box.
@@ -55,6 +46,7 @@ pub(super) struct Facts {
     droppable: Vec<usize>,
     seed_at: usize,
     seed_len: usize,
+    seed_bytes: (usize, usize),
     deal_at: Option<usize>,
     here_at: Option<usize>,
 }
@@ -83,11 +75,7 @@ pub(super) struct Row {
 }
 
 fn cells(text: &str) -> usize {
-    text.chars().count()
-}
-
-fn span_of(text: &str, from: usize, to: usize) -> String {
-    text.chars().skip(from).take(to - from).collect()
+    cell_width(text)
 }
 
 /// One fact for every rule option of `variant` that differs from the default, as words.
@@ -117,9 +105,10 @@ impl Facts {
     ) -> Self {
         let seed = session.seed().to_string();
         let seed_fact = tf("board.header.seed", &[("seed", &seed)]);
-        let seed_at = seed_fact
-            .find(&seed)
-            .map_or(0, |byte| cells(&seed_fact[..byte]));
+        let (seed_at, seed_bytes) = match seed_fact.find(&seed) {
+            Some(byte) => (cells(&seed_fact[..byte]), (byte, byte + seed.len())),
+            None => (0, (0, 0)),
+        };
         let mut facts = vec![
             t(&variant_label_key(session.variant())).into_owned(),
             seed_fact,
@@ -164,6 +153,7 @@ impl Facts {
             droppable,
             seed_at,
             seed_len: cells(&seed),
+            seed_bytes,
             deal_at,
             here_at,
         }
@@ -275,15 +265,23 @@ impl Facts {
         if index != usize::from(SEED_ROW) {
             return vec![Span::styled(fact.to_owned(), style)];
         }
-        let end = self.seed_at + self.seed_len;
-        vec![
-            Span::styled(span_of(fact, 0, self.seed_at), style),
-            Span::styled(
-                span_of(fact, self.seed_at, end),
-                style.add_modifier(Modifier::UNDERLINED),
-            ),
-            Span::styled(span_of(fact, end, cells(fact)), style),
-        ]
+        let (start, end) = self.seed_bytes;
+        if start <= end
+            && end <= fact.len()
+            && fact.is_char_boundary(start)
+            && fact.is_char_boundary(end)
+        {
+            vec![
+                Span::styled(fact[..start].to_owned(), style),
+                Span::styled(
+                    fact[start..end].to_owned(),
+                    style.add_modifier(Modifier::UNDERLINED),
+                ),
+                Span::styled(fact[end..].to_owned(), style),
+            ]
+        } else {
+            vec![Span::styled(fact.to_owned(), style)]
+        }
     }
 
     /// The facts as the lines of the `Game` box, one per fact, the seed underlined.
