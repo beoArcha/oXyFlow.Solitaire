@@ -19,6 +19,7 @@ layout = "Tata letak"
 moves = "Langkah"
 controls = "Kendali"
 tips = "Kiat"
+options = "Opsi aturan"
 
 [control]
 navigate = "Pindahkan kursor. Atas dan Bawah juga memilih kartu di dalam kolom."

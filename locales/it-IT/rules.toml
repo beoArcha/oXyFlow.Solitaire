@@ -19,6 +19,7 @@ layout = "Disposizione"
 moves = "Mosse"
 controls = "Comandi"
 tips = "Consigli"
+options = "Opzioni delle regole"
 
 [control]
 navigate = "Muovi il cursore. Su e Giù scelgono anche una carta all'interno della colonna."

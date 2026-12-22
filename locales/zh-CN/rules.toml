@@ -19,6 +19,7 @@ layout = "Layout"
 moves = "Moves"
 controls = "Controls"
 tips = "Tips"
+options = "Rule options"
 
 [control]
 navigate = "Move the cursor. Up and Down also choose a card inside a column."

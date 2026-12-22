@@ -8,3 +8,7 @@ site-url = "/oXyFlow.Solitaire/"
 additional-css = ["landing.css"]
 additional-js = ["landing.js"]
 git-repository-url = "https://github.com/beoArcha/oXyFlow.Solitaire"
+
+[output.html.fold]
+enable = true
+level = 0

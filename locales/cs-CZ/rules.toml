@@ -19,6 +19,7 @@ layout = "Rozložení"
 moves = "Tahy"
 controls = "Ovládání"
 tips = "Tipy"
+options = "Možnosti pravidel"
 
 [control]
 navigate = "Posunujte kurzor. Nahoru a dolů také volí kartu uvnitř sloupce."
