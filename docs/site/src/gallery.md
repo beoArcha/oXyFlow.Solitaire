@@ -47,6 +47,14 @@ program draws.
 
 ![TriPeaks](img/en/tripeaks.svg)
 
+### Canfield
+
+![Canfield](img/en/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](img/en/la-belle-lucie.svg)
+
 ## Screens
 
 ### Main menu

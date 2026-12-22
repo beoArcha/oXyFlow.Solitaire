@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { pickLanguage, browserLanguages, LANGUAGES } = require('./landing.js');
 
 assert.equal(pickLanguage(['pl-PL', 'en-US']), 'pl');
@@ -29,6 +31,26 @@ for (const code of codes) {
   assert.equal(entry.links.length, 4, code);
   assert.equal(entry.pages.length, 4, code);
 }
+
+// The introduction of a page has the games in bold and starts with their number; the description
+// that landing.js shows must name the same games and the same number.
+function introduction(code) {
+  const page = readFileSync(join(__dirname, 'src', code, 'index.md'), 'utf8').replace(/\s+/g, ' ');
+  const [, opening, games] = page.match(/# oXySol (.*?)\*\*(.*?)\*\*/);
+  return { number: opening.match(NUMBER_WORDS[code])[0].toLowerCase(), games };
+}
+
+const NUMBER_WORDS = {
+  en: /^\S+/, pl: /^\S+ \S+/, de: /^\S+/, es: /^\S+/, fr: /^.+?(?= jeux)/, it: /^\S+/, nl: /^\S+/, 'pt-br': /^\S+ e \S+/, uk: /^\S+ \S+/,
+};
+for (const code of codes) {
+  const description = LANGUAGES[code].description;
+  const { number, games } = introduction(code);
+  assert.ok(description.includes(games), `${code}: landing.js does not list the games of index.md: ${games}`);
+  assert.ok(description.toLowerCase().includes(`${number} `), `${code}: landing.js does not say "${number}" as index.md does`);
+}
+const startPage = readFileSync(join(__dirname, 'src', 'index.md'), 'utf8');
+assert.ok(startPage.includes(`>${LANGUAGES.en.description}<`), 'the English description in src/index.md differs from landing.js');
 
 function fakeElement(tag) {
   const element = {

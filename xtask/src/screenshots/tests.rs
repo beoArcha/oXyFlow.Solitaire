@@ -82,6 +82,8 @@ fn stills_pick_the_named_games() {
         ("three-blind-mice", "Three Blind Mice"),
         ("golf", "Golf"),
         ("tripeaks", "TriPeaks"),
+        ("canfield", "Canfield"),
+        ("la-belle-lucie", "La Belle Lucie"),
         ("achievements", "Achievements"),
         ("settings", "Settings"),
     ];

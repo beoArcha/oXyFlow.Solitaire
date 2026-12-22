@@ -4,7 +4,7 @@
 
 ## Spellen
 
-Eenentwintig spellen in acht families, één programma, één set toetsen:
+Drieëntwintig spellen in tien families, één programma, één set toetsen:
 
 - **Klondike**: 1 of 3 kaarten trekken.
 - **Spider**: 1, 2 of 4 kleuren.
@@ -14,6 +14,8 @@ Eenentwintig spellen in acht families, één programma, één set toetsen:
 - **Schorpioen-familie**: Schorpioen, Wesp en Drie blinde muizen.
 - **Golf**: ruim zeven kolommen op de aflegstapel op, steeds één rang hoger of lager.
 - **TriPeaks**: ruim drie pieken op de aflegstapel op, steeds één rang hoger of lager.
+- **Canfield**: bouw vier basissen op vanaf een startrang; een reserve van 13 kaarten vult lege kolommen.
+- **La Belle Lucie**: bouw achttien open waaiers aflopend per kleur, met twee herdelingen.
 
 Het spelmenu zet de spellen onder familiekoppen die je kunt in- en uitvouwen, geeft de populaire spellen een ster, houdt
 je favorieten in een eigen lijst en vindt een spel terwijl je de naam typt. De regels van elk spel staan in het

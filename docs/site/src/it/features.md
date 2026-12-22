@@ -4,7 +4,7 @@
 
 ## Giochi
 
-Ventuno giochi in otto famiglie, un solo programma, un solo insieme di tasti:
+Ventitré giochi in dieci famiglie, un solo programma, un solo insieme di tasti:
 
 - **Klondike**: pescare 1 o pescare 3.
 - **Spider**: 1, 2 o 4 semi.
@@ -14,6 +14,8 @@ Ventuno giochi in otto famiglie, un solo programma, un solo insieme di tasti:
 - **Famiglia Scorpione**: Scorpione, Vespa e Tre topolini ciechi.
 - **Golf**: svuotare sette colonne sugli scarti, un grado più alto o più basso alla volta.
 - **TriPeaks**: svuotare tre picchi sugli scarti, un grado più alto o più basso alla volta.
+- **Canfield**: costruire quattro fondazioni a partire da un grado base; una riserva di 13 carte riempie le colonne vuote.
+- **La Belle Lucie**: ordinare diciotto ventagli scoperti in ordine decrescente per seme, con due ridistribuzioni.
 
 Il menu dei giochi elenca i giochi sotto intestazioni di famiglia che si chiudono e si aprono, mette una stella ai più
 popolari, tiene i preferiti in un elenco a parte e trova un gioco mentre digiti il suo nome. Le regole di ogni gioco sono

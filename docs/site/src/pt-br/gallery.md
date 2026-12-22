@@ -47,6 +47,14 @@ o que o programa desenha.
 
 ![TriPeaks](../img/pt/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/pt/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/pt/la-belle-lucie.svg)
+
 ## Telas
 
 ### Menu principal

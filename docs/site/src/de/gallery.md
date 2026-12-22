@@ -47,6 +47,14 @@ Programm zeichnet.
 
 ![TriPeaks](../img/de/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/de/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/de/la-belle-lucie.svg)
+
 ## Bildschirme
 
 ### Hauptmenü

@@ -2,7 +2,7 @@
 
 use oxysol_tui::i18n::Locale;
 
-const LABELS: [(&str, &str, &str); 25] = [
+const LABELS: [(&str, &str, &str); 27] = [
     ("menu", "The oXySol main menu", "Menu główne oXySol"),
     (
         "klondike",
@@ -22,6 +22,8 @@ const LABELS: [(&str, &str, &str); 25] = [
     ("three-blind-mice", "Three Blind Mice", "Trzy ślepe myszki"),
     ("golf", "Golf", "Golf"),
     ("tripeaks", "TriPeaks", "TriPeaks"),
+    ("canfield", "Canfield", "Canfield"),
+    ("la-belle-lucie", "La Belle Lucie", "La Belle Lucie"),
     ("settings", "The settings screen", "Ekran ustawień"),
     (
         "help",

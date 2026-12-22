@@ -2,9 +2,9 @@
 
 # oXySol
 
-Twenty-one solitaire games for the terminal: **Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the
-Scorpion family, Golf and TriPeaks**, in one program, `oxysol`. It runs in any modern terminal and is played with the
-keyboard or the mouse.
+Twenty-three solitaire games for the terminal: **Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the
+Scorpion family, Golf, TriPeaks, Canfield and La Belle Lucie**, in one program, `oxysol`. It runs in any modern
+terminal and is played with the keyboard or the mouse.
 
 ![Klondike in oXySol: the board, the guide panel and the possible moves panel](../img/en/klondike.svg)
 

@@ -2,9 +2,9 @@
 
 # oXySol
 
-Ventuno giochi di solitario per il terminale: **Klondike, Spider, la famiglia FreeCell, Piramide, la famiglia Yukon, la
-famiglia Scorpione, Golf e TriPeaks**, in un unico programma, `oxysol`. Funziona in qualsiasi terminale moderno e si
-gioca con la tastiera o con il mouse.
+Ventitré giochi di solitario per il terminale: **Klondike, Spider, la famiglia FreeCell, Piramide, la famiglia Yukon, la
+famiglia Scorpione, Golf, TriPeaks, Canfield e La Belle Lucie**, in un unico programma, `oxysol`. Funziona in
+qualsiasi terminale moderno e si gioca con la tastiera o con il mouse.
 
 ![Klondike in oXySol: il tavolo, il pannello della guida e il pannello delle mosse possibili](../img/it/klondike.svg)
 

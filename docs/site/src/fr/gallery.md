@@ -47,6 +47,14 @@ le programme affiche.
 
 ![TriPeaks](../img/fr/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/fr/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/fr/la-belle-lucie.svg)
+
 ## Écrans
 
 ### Menu principal

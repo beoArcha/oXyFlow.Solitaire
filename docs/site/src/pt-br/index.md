@@ -2,9 +2,9 @@
 
 # oXySol
 
-Vinte e um jogos de paciência para o terminal: **Klondike, Spider, a família FreeCell, Pirâmide, a família Yukon, a
-família Escorpião, Golf e TriPeaks**, em um único programa, `oxysol`. Roda em qualquer terminal moderno e se joga com o
-teclado ou o mouse.
+Vinte e três jogos de paciência para o terminal: **Klondike, Spider, a família FreeCell, Pirâmide, a família Yukon, a
+família Escorpião, Golf, TriPeaks, Canfield e La Belle Lucie**, em um único programa, `oxysol`. Roda em qualquer
+terminal moderno e se joga com o teclado ou o mouse.
 
 ![Klondike no oXySol: a mesa, o painel guia e o painel de movimentos](../img/pt/klondike.svg)
 
