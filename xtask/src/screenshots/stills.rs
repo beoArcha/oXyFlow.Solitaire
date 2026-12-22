@@ -25,6 +25,8 @@ const WASP: Variant = Variant::Scorpion(ScorpionRules::Wasp);
 const THREE_BLIND_MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
 const GOLF: Variant = Variant::Golf;
 const TRIPEAKS: Variant = Variant::TriPeaks;
+const CANFIELD: Variant = Variant::Canfield;
+const LA_BELLE_LUCIE: Variant = Variant::BelleLucie;
 
 const THEMES: [(&str, ThemeId); 7] = [
     ("theme-dark", ThemeId::Dark),
@@ -52,6 +54,11 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
         ),
         still("golf", board(locale, ThemeId::Dark, GOLF)?),
         still("tripeaks", board(locale, ThemeId::Dark, TRIPEAKS)?),
+        still("canfield", board(locale, ThemeId::Dark, CANFIELD)?),
+        still(
+            "la-belle-lucie",
+            board(locale, ThemeId::Dark, LA_BELLE_LUCIE)?,
+        ),
         still("settings", settings(locale, None)?),
         still("help", help(locale)?),
         still("guide", hinted(locale, ThemeId::Dark)?),

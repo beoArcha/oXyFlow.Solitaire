@@ -47,6 +47,14 @@ quello che il programma disegna.
 
 ![TriPeaks](../img/it/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/it/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/it/la-belle-lucie.svg)
+
 ## Schermate
 
 ### Menu principale

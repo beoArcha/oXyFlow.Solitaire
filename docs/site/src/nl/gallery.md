@@ -47,6 +47,14 @@ programma tekent.
 
 ![TriPeaks](../img/nl/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/nl/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/nl/la-belle-lucie.svg)
+
 ## Schermen
 
 ### Hoofdmenu

@@ -4,7 +4,7 @@
 
 ## Games
 
-Twenty-one games in eight families, one program, one set of keys:
+Twenty-three games in ten families, one program, one set of keys:
 
 - **Klondike**: draw 1 or draw 3.
 - **Spider**: 1, 2 or 4 suits.
@@ -14,6 +14,8 @@ Twenty-one games in eight families, one program, one set of keys:
 - **Scorpion family**: Scorpion, Wasp and Three Blind Mice.
 - **Golf**: clear seven columns onto the waste, one rank up or down at a time.
 - **TriPeaks**: clear three peaks onto the waste, one rank up or down at a time.
+- **Canfield**: build four foundations up from a base rank; a reserve of 13 cards fills empty columns.
+- **La Belle Lucie**: build eighteen face-up fans down in suit, with two redeals.
 
 The game menu lists the games under family headings that fold and unfold, stars the popular ones, keeps your
 favorites in their own list and finds a game as you type its name. The rules of every game are in the help window

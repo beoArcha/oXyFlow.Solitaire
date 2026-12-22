@@ -4,7 +4,7 @@
 
 ## Gry
 
-Dwadzieścia jeden gier w ośmiu rodzinach, jeden program, jeden zestaw klawiszy:
+Dwadzieścia trzy gry w dziesięciu rodzinach, jeden program, jeden zestaw klawiszy:
 
 - **Klondike**: dobieranie 1 karty albo 3 kart.
 - **Pająk**: 1, 2 lub 4 kolory.
@@ -14,6 +14,8 @@ Dwadzieścia jeden gier w ośmiu rodzinach, jeden program, jeden zestaw klawiszy
 - **Rodzina Skorpiona**: Skorpion, Osa i Trzy ślepe myszki.
 - **Golf**: opróżnianie siedmiu kolumn na stos odrzuconych, po jednej randze w górę lub w dół naraz.
 - **TriPeaks**: opróżnianie trzech szczytów na stos odrzuconych, po jednej randze w górę lub w dół naraz.
+- **Canfield**: budowanie czterech stosów końcowych w górę od rangi bazowej; rezerwa 13 kart uzupełnia puste kolumny.
+- **La Belle Lucie**: układanie osiemnastu odkrytych wachlarzy malejąco w kolorze, z dwoma ponownymi rozdaniami.
 
 Menu gier grupuje gry pod zwijanymi i rozwijanymi nagłówkami rodzin, oznacza gwiazdką te popularne, trzyma
 ulubione na osobnej liście i znajduje grę, kiedy wpisujesz jej nazwę. Zasady każdej gry są w oknie pomocy

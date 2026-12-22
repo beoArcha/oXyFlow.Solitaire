@@ -78,6 +78,10 @@ macOS. It is a test release (0.7): every game plays from start to finish.
     <td><img alt="TriPeaks" src="docs/site/src/img/en/tripeaks.svg"></td>
   </tr>
   <tr>
+    <td><img alt="Canfield" src="docs/site/src/img/en/canfield.svg"></td>
+    <td><img alt="La Belle Lucie" src="docs/site/src/img/en/la-belle-lucie.svg"></td>
+  </tr>
+  <tr>
     <td><img alt="The Achievements screen" src="docs/site/src/img/en/achievements.svg"></td>
     <td><img alt="The Dracula theme" src="docs/site/src/img/en/theme-dracula.svg"></td>
   </tr>

@@ -47,6 +47,14 @@
 
 ![TriPeaks](../img/uk/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/uk/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/uk/la-belle-lucie.svg)
+
 ## Екрани
 
 ### Головне меню

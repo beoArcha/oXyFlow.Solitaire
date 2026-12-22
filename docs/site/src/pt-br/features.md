@@ -4,7 +4,7 @@
 
 ## Jogos
 
-Vinte e um jogos em oito famílias, um só programa, um só conjunto de teclas:
+Vinte e três jogos em dez famílias, um só programa, um só conjunto de teclas:
 
 - **Klondike**: comprar 1 ou comprar 3.
 - **Spider**: 1, 2 ou 4 naipes.
@@ -14,6 +14,8 @@ Vinte e um jogos em oito famílias, um só programa, um só conjunto de teclas:
 - **Família Escorpião**: Escorpião, Vespa e Três ratos cegos.
 - **Golf**: limpe sete colunas jogando as cartas no descarte, um valor acima ou abaixo de cada vez.
 - **TriPeaks**: limpe os três picos no descarte, um valor acima ou abaixo de cada vez.
+- **Canfield**: monte quatro fundações a partir de um valor base; uma reserva de 13 cartas preenche as colunas vazias.
+- **La Belle Lucie**: organize dezoito leques abertos em ordem decrescente no mesmo naipe, com duas redistribuições.
 
 O menu de jogos lista os jogos sob títulos de família que se recolhem e se expandem, marca os populares com uma
 estrela, guarda seus favoritos em uma lista própria e encontra um jogo enquanto você digita o nome dele. As regras de

@@ -4,7 +4,7 @@
 
 ## Spiele
 
-Einundzwanzig Spiele in acht Familien, ein Programm, ein Satz Tasten:
+Dreiundzwanzig Spiele in zehn Familien, ein Programm, ein Satz Tasten:
 
 - **Klondike**: 1 oder 3 Karten ziehen.
 - **Spider**: 1, 2 oder 4 Farben.
@@ -14,6 +14,8 @@ Einundzwanzig Spiele in acht Familien, ein Programm, ein Satz Tasten:
 - **Skorpion-Familie**: Skorpion, Wespe und Drei blinde Mäuse.
 - **Golf**: sieben Spalten auf den Ablagestapel abräumen, jeweils einen Rang höher oder tiefer.
 - **TriPeaks**: drei Gipfel auf den Ablagestapel abräumen, jeweils einen Rang höher oder tiefer.
+- **Canfield**: vier Fundamente ab einem Startrang aufbauen; eine Reserve aus 13 Karten füllt leere Spalten.
+- **La Belle Lucie**: achtzehn offene Fächer absteigend in Farbe bauen, mit zwei Neuausteilungen.
 
 Das Spielmenü listet die Spiele unter Familienüberschriften, die sich ein- und ausklappen lassen, markiert die
 beliebten mit einem Stern, hält deine Favoriten in einer eigenen Liste und findet ein Spiel, sobald du seinen Namen

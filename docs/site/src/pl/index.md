@@ -2,9 +2,9 @@
 
 # oXySol
 
-Dwadzieścia jeden gier pasjansa w terminalu: **Klondike, Pająk, rodzina FreeCell, Piramida, rodzina Yukon, rodzina
-Skorpiona, Golf i TriPeaks**, w jednym programie, `oxysol`. Działa w każdym nowoczesnym terminalu, a grać można
-klawiaturą lub myszą.
+Dwadzieścia trzy gry pasjansa w terminalu: **Klondike, Pająk, rodzina FreeCell, Piramida, rodzina Yukon, rodzina
+Skorpiona, Golf, TriPeaks, Canfield i La Belle Lucie**, w jednym programie, `oxysol`. Działa w każdym nowoczesnym
+terminalu, a grać można klawiaturą lub myszą.
 
 ![Klondike w oXySol: plansza, panel przewodnika i panel możliwych ruchów](../img/pl/klondike.svg)
 

@@ -47,6 +47,14 @@ que dibuja el programa.
 
 ![TriPeaks](../img/es/tripeaks.svg)
 
+### Canfield
+
+![Canfield](../img/es/canfield.svg)
+
+### La Belle Lucie
+
+![La Belle Lucie](../img/es/la-belle-lucie.svg)
+
 ## Pantallas
 
 ### Menú principal

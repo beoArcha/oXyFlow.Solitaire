@@ -4,7 +4,7 @@
 
 ## Jeux
 
-Vingt et un jeux en huit familles, un seul programme, un seul jeu de touches :
+Vingt-trois jeux en dix familles, un seul programme, un seul jeu de touches :
 
 - **Klondike** : tirer 1 ou 3 cartes.
 - **Spider** : 1, 2 ou 4 couleurs.
@@ -14,6 +14,8 @@ Vingt et un jeux en huit familles, un seul programme, un seul jeu de touches :
 - **Famille Scorpion** : Scorpion, Guêpe et Trois souris aveugles.
 - **Golf** : vider sept colonnes sur la défausse, un rang plus haut ou plus bas à la fois.
 - **TriPeaks** : vider trois pics sur la défausse, un rang plus haut ou plus bas à la fois.
+- **Canfield** : monter quatre fondations à partir d’un rang de base ; une réserve de 13 cartes remplit les colonnes vides.
+- **La Belle Lucie** : ordonner dix-huit éventails face visible en ordre décroissant à la couleur, avec deux redistributions.
 
 Le menu des jeux range les jeux sous des titres de famille qui se plient et se déplient, met une étoile aux jeux
 populaires, garde vos favoris dans leur propre liste et trouve un jeu dès que vous tapez son nom. Les règles de chaque

@@ -4,7 +4,7 @@
 
 ## Juegos
 
-Veintiún juegos en ocho familias, un solo programa, un solo conjunto de teclas:
+Veintitrés juegos en diez familias, un solo programa, un solo conjunto de teclas:
 
 - **Klondike**: robar 1 o robar 3.
 - **Spider**: 1, 2 o 4 palos.
@@ -14,6 +14,8 @@ Veintiún juegos en ocho familias, un solo programa, un solo conjunto de teclas:
 - **Familia Escorpión**: Escorpión, Avispa y Tres ratones ciegos.
 - **Golf**: despejar siete columnas sobre el descarte, un rango más alto o más bajo cada vez.
 - **TriPeaks**: despejar tres picos sobre el descarte, un rango más alto o más bajo cada vez.
+- **Canfield**: construir cuatro bases desde un rango base; una reserva de 13 cartas llena las columnas vacías.
+- **La Belle Lucie**: ordenar dieciocho abanicos boca arriba en orden descendente por palo, con dos repartos nuevos.
 
 El menú de juegos lista los juegos bajo encabezados de familia que se pliegan y despliegan, marca con una estrella
 los populares, guarda tus favoritos en su propia lista y encuentra un juego mientras escribes su nombre. Las reglas
