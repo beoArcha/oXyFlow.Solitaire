@@ -92,6 +92,7 @@ cancel = "Annuleren"
 
 [error]
 storage = "Opslaan in database mislukt. Het spel gaat door zonder opslaan."
+clear_history = "De geschiedenis kon niet worden gewist. Hij is er nog."
 settings_load = "Opgeslagen instellingen konden niet worden gelezen. Standaardwaarden worden gebruikt."
 resume = "Het opgeslagen spel kon niet worden hersteld."
 

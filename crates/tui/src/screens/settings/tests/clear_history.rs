@@ -207,13 +207,16 @@ fn a_failing_clear_history_opens_an_alert_without_dropping_history() {
     h.press(KeyCode::Enter);
     h.press(KeyCode::Left);
     h.press(KeyCode::Enter);
-    assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.storage")));
+    assert_eq!(
+        h.app.modal(),
+        Some(&Modal::alert("common.error.clear_history"))
+    );
     h.storage.borrow_mut().failing = false;
     assert!(h.storage.borrow().history().is_ok_and(|r| r.len() == 2));
 }
 
 #[test]
-fn clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale() {
+fn clear_history_row_confirm_and_failure_alert_fit_100_by_30_in_every_offered_locale() {
     for caps in [TRUE_COLOR, PLAIN] {
         let mut h = Harness::with(
             MemoryStorage {
@@ -255,6 +258,38 @@ fn clear_history_row_and_confirm_modal_fit_100_by_30_in_every_offered_locale() {
                     assert!(ch.is_ascii(), "{locale:?}: non-ASCII {ch:?}");
                 }
             }
+
+            h.storage.borrow_mut().failing = true;
+            h.press(KeyCode::Left);
+            h.press(KeyCode::Enter);
+            assert_eq!(
+                h.app.modal(),
+                Some(&Modal::alert("common.error.clear_history"))
+            );
+
+            let lines = h.lines();
+            assert!(lines.len() <= 30, "{locale:?}");
+            assert!(
+                lines.iter().all(|line| line.chars().count() <= 100),
+                "{locale:?} overflow"
+            );
+            let text = lines.join("\n");
+            assert!(
+                text.contains(&*t("common.dialog.alert_title")),
+                "{locale:?}"
+            );
+            assert!(text.contains(&*t("common.dialog.ok")), "{locale:?}");
+            for word in t("common.error.clear_history").split_whitespace() {
+                assert!(text.contains(word), "{locale:?}: {word}");
+            }
+            for ch in lines.iter().flat_map(|line| line.chars()) {
+                if caps.unicode {
+                    assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
+                } else if locale == Locale::EnUs {
+                    assert!(ch.is_ascii(), "{locale:?}: non-ASCII {ch:?}");
+                }
+            }
+            h.storage.borrow_mut().failing = false;
             h.press(KeyCode::Esc);
         }
     }
