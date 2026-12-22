@@ -13,6 +13,7 @@ use crate::theme::Token;
 use crate::widgets::footer;
 use crate::widgets::logo::logo;
 use crate::widgets::menu_list::{MenuList, Row};
+use crate::widgets::text::width as text_width;
 
 impl MainMenu {
     /// Draws the current stage: the logo and items, the game picker, or the seed screen.
@@ -96,7 +97,7 @@ impl MainMenu {
         let segments = footer::key_segments(&FOOTER);
         let (keys_w, align, right_line) = match ctx.notice {
             Some(notice) => {
-                let kw: usize = segments.iter().map(|s| s.text.chars().count()).sum();
+                let kw: usize = segments.iter().map(|s| text_width(&s.text)).sum();
                 let (shown, area_w, centered) =
                     notice.fit_right(footer_area.width, kw, ctx.glyphs.unicode);
                 let align = if centered {
