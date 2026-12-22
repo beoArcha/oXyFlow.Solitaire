@@ -94,7 +94,10 @@ impl<S: AudioStream + 'static> Player<S> {
                 player.attach(opened);
             }
             Err(PlayerError::Library(error)) => player.fail_library(&error),
-            Err(error) => tracing::warn!(error = &error as &dyn Error, "no sound output"),
+            Err(error) => {
+                tracing::warn!(kind = ?error.notice_kind(), "no sound output");
+                tracing::debug!(error = &error as &dyn Error, "no sound output");
+            }
         }
         if !library_failed {
             player.worker = Some(ReopenWorker::spawn(opener, load, cached));

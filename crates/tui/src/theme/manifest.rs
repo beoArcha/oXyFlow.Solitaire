@@ -72,9 +72,9 @@ pub enum UserTheme {
     Missing,
     /// A valid user theme palette ready to be offered as `Custom`.
     Valid(Palette),
-    /// The file existed at `path` but could not be read or parsed.
+    /// The file named `path`, without its folder, could not be read or parsed.
     Unreadable { path: String, detail: String },
-    /// The file parsed at `path` but failed a contrast check.
+    /// The file named `path`, without its folder, parsed but failed a contrast check.
     LowContrast {
         path: String,
         fg: Token,
@@ -85,7 +85,7 @@ pub enum UserTheme {
 }
 
 impl UserTheme {
-    /// Parses `text` (loaded from `path`) and validates it against the Dark theme contrast rules.
+    /// Parses `text` of the file named `path` and validates it against the Dark theme contrast rules.
     pub fn from_toml(path: impl Into<String>, text: &str) -> Self {
         let path = path.into();
         let palette = match parse_palette(text) {

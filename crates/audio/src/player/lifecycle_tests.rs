@@ -162,6 +162,32 @@ fn dropping_player_while_reopen_blocks_does_not_wait_and_drops_late_stream() {
 }
 
 #[test]
+fn initial_open_failure_logs_only_its_kind_and_puts_backend_detail_at_debug() {
+    log_capture_tests::start();
+    let script = FakeScript::default();
+    script.push_err();
+    let load_calls = Arc::new(Mutex::new(Vec::new()));
+    let player = Player::start_with(ScriptOpener(script), bundle_loader(load_calls), 3);
+    assert!(!player.is_running());
+
+    let warnings = log_capture_tests::messages(Level::WARN);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].contains("no sound output"), "{warnings:?}");
+    assert!(warnings[0].contains("DeviceNotAvailable"), "{warnings:?}");
+    assert!(
+        !warnings[0].contains("there is no default sound output device"),
+        "{warnings:?}"
+    );
+    let debug = log_capture_tests::messages(Level::DEBUG);
+    assert!(
+        debug
+            .iter()
+            .any(|message| message.contains("there is no default sound output device")),
+        "{debug:?}"
+    );
+}
+
+#[test]
 fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     log_capture_tests::start();
 
@@ -177,8 +203,16 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t0);
     finish_reopen(&mut player, t0);
-    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 1);
-    assert!(log_capture_tests::messages(Level::ERROR)[0].contains("usb unplugged"));
+    let errors = log_capture_tests::messages(Level::ERROR);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("DeviceNotAvailable"), "{errors:?}");
+    assert!(!errors[0].contains("usb unplugged"), "{errors:?}");
+    assert!(
+        log_capture_tests::messages(Level::DEBUG)
+            .iter()
+            .any(|message| message.contains("usb unplugged")),
+        "backend detail is missing from debug"
+    );
     assert_eq!(log_capture_tests::messages(Level::INFO).len(), 1);
 
     let t1 = t0 + REOPEN_INTERVAL;
@@ -198,8 +232,16 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t2);
     finish_reopen(&mut player, t2);
-    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 2);
-    assert!(log_capture_tests::messages(Level::ERROR)[1].contains("access denied"));
+    let errors = log_capture_tests::messages(Level::ERROR);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(errors[1].contains("PermissionDenied"), "{errors:?}");
+    assert!(!errors[1].contains("access denied"), "{errors:?}");
+    assert!(
+        log_capture_tests::messages(Level::DEBUG)
+            .iter()
+            .any(|message| message.contains("access denied")),
+        "backend detail is missing from debug"
+    );
     assert_eq!(log_capture_tests::messages(Level::INFO).len(), 2);
 
     let t_stable = t2 + STABLE_OUTPUT_DURATION;

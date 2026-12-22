@@ -43,10 +43,11 @@ pub(super) struct LossLog {
 impl LossLog {
     pub(super) fn lost(&mut self, loss: Loss) {
         if self.last.as_ref() == Some(&loss) {
-            tracing::debug!(error = %loss.message, "audio output stopped again");
+            tracing::debug!(error = %loss.message, kind = ?loss.kind, "audio output stopped again");
             return;
         }
-        tracing::error!(error = %loss.message, "audio output stopped");
+        tracing::error!(kind = ?loss.kind, "audio output stopped");
+        tracing::debug!(error = %loss.message, kind = ?loss.kind, "audio output stopped");
         self.last = Some(loss);
         self.reopen_logged = false;
     }
