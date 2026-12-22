@@ -489,7 +489,7 @@ The reason names the refusal the engine gives for the move the entry would play 
 `Reason::of_error`): the pick at the cursor and the turn of the stock are tried with
 `Session::probe`, so a card that exists but has no target says `No target for this card`
 instead of reporting an empty pile, a FreeCell run with no room says `Not enough free space`, and an empty
-stock says `No passes left` when the waste could go back but no pass is left (Klondike, Pyramid, Canfield) and
+stock says `No passes left` when the waste could go back but no pass is left (Klondike, Pyramid) and
 `Nothing to turn over` when it never can (Golf, TriPeaks, Yukon). The pick row uses
 Pyramid's own words of its guide (`board.moves.label.pick` and `board.moves.label.remove`), and the stock is
 one row: with the cursor on the stock the pick row is left out. Key `v`
