@@ -92,6 +92,7 @@ cancel = "Annulla"
 
 [error]
 storage = "Salvataggio nel database non riuscito. La partita continua senza salvare."
+clear_history = "Impossibile cancellare la cronologia. È ancora presente."
 settings_load = "Impossibile leggere le impostazioni salvate. Si usano i valori predefiniti."
 resume = "Impossibile ripristinare la partita salvata."
 

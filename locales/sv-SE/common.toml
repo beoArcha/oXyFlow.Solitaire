@@ -92,6 +92,7 @@ cancel = "Avbryt"
 
 [error]
 storage = "Det gick inte att spara i databasen. Spelet fortsätter utan att sparas."
+clear_history = "Historiken kunde inte rensas. Den finns fortfarande kvar."
 settings_load = "De sparade inställningarna kunde inte läsas. Standardvärden används."
 resume = "Det sparade spelet kunde inte återställas."
 

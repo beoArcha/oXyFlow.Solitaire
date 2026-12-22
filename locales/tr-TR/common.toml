@@ -92,6 +92,7 @@ cancel = "İptal"
 
 [error]
 storage = "Veritabanına kaydetme başarısız oldu. Oyun kaydetmeden devam ediyor."
+clear_history = "Geçmiş silinemedi. Hâlâ duruyor."
 settings_load = "Kayıtlı ayarlar okunamadı. Varsayılanlar kullanılıyor."
 resume = "Kayıtlı oyun geri yüklenemedi."
 

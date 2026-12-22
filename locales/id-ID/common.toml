@@ -92,6 +92,7 @@ cancel = "Batal"
 
 [error]
 storage = "Menyimpan ke basis data gagal. Permainan berlanjut tanpa menyimpan."
+clear_history = "Riwayat tidak dapat dihapus. Masih ada di sana."
 settings_load = "Pengaturan tersimpan tidak dapat dibaca. Nilai bawaan dipakai."
 resume = "Permainan tersimpan tidak dapat dipulihkan."
 

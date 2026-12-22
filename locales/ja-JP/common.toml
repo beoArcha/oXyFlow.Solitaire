@@ -92,6 +92,7 @@ cancel = "Cancel"
 
 [error]
 storage = "Saving to the database failed. The game continues without saving."
+clear_history = "The history could not be deleted. It is still there."
 settings_load = "Stored settings could not be read. Defaults are used."
 resume = "The saved game could not be restored."
 

@@ -92,6 +92,7 @@ cancel = "Cancelar"
 
 [error]
 storage = "Error al guardar en la base de datos. La partida continúa sin guardar."
+clear_history = "No se pudo borrar el historial. Sigue ahí."
 settings_load = "No se pudieron leer los ajustes guardados. Se usan los valores por defecto."
 resume = "No se pudo restaurar la partida guardada."
 
