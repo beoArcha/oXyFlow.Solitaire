@@ -310,6 +310,29 @@ mod tests {
     }
 
     #[test]
+    fn wrapped_rows_matches_ratatui_paragraph_for_unspaced_wide_text() {
+        use ratatui::buffer::Buffer;
+        use ratatui::widgets::Widget;
+
+        let sample = "中文牌局遊戲設定勝利提示選項規則中文牌局遊戲設定";
+        for width in [6_u16, 7, 10, 15, 22] {
+            let expected = wrapped_rows(sample, width);
+            let mut buf = Buffer::empty(Rect::new(0, 0, width, 20));
+            Paragraph::new(sample)
+                .wrap(Wrap { trim: true })
+                .render(buf.area, &mut buf);
+            let drawn_rows = (0..20_u16)
+                .filter(|&y| (0..width).any(|x| buf[(x, y)].symbol() != " "))
+                .count();
+            assert_eq!(
+                usize::from(expected),
+                drawn_rows,
+                "wrapped_rows({width}) disagreed with Paragraph::wrap"
+            );
+        }
+    }
+
+    #[test]
     fn buttons_are_centered_and_do_not_overlap() {
         let buttons = [button("Yes", true), button("No", false)];
         let geometry = boxed(Rect::new(0, 0, 40, 10), 30, 1, &buttons);

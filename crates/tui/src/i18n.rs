@@ -103,6 +103,41 @@ fn catalog(locale: Locale) -> &'static Catalog {
 
 thread_local! {
     static CURRENT: Cell<Locale> = const { Cell::new(Locale::EnUs) };
+    #[cfg(test)]
+    static TEST_CATALOG: Cell<Option<&'static Catalog>> = const { Cell::new(None) };
+}
+
+#[cfg(test)]
+fn active_catalog() -> &'static Catalog {
+    TEST_CATALOG
+        .with(Cell::get)
+        .unwrap_or_else(|| catalog(locale()))
+}
+
+#[cfg(not(test))]
+fn active_catalog() -> &'static Catalog {
+    catalog(locale())
+}
+
+/// Installs `override_catalog` as the active catalog on this thread until the guard drops.
+#[cfg(test)]
+pub(crate) struct TestCatalogGuard {
+    previous: Option<&'static Catalog>,
+}
+
+#[cfg(test)]
+impl TestCatalogGuard {
+    pub(crate) fn install(override_catalog: &'static Catalog) -> Self {
+        let previous = TEST_CATALOG.with(|cell| cell.replace(Some(override_catalog)));
+        Self { previous }
+    }
+}
+
+#[cfg(test)]
+impl Drop for TestCatalogGuard {
+    fn drop(&mut self) {
+        TEST_CATALOG.with(|cell| cell.set(self.previous));
+    }
 }
 
 /// Selects the language used by [`t`], [`tf`], [`t_keys`] and [`tn`] on this thread. The TUI is
@@ -156,7 +191,7 @@ fn counted(
 
 /// The text for `key` in the current locale, else in `en-US`, else the key itself.
 pub fn t(key: &str) -> Cow<'_, str> {
-    match lookup(catalog(locale()), catalog(Locale::EnUs), key) {
+    match lookup(active_catalog(), catalog(Locale::EnUs), key) {
         Some(text) => Cow::Borrowed(text),
         None => Cow::Borrowed(key),
     }
@@ -190,7 +225,7 @@ pub fn tn(key: &str, count: usize, params: &[(&str, &str)]) -> String {
     let number = count.to_string();
     let mut all = vec![("count", number.as_str())];
     all.extend_from_slice(params);
-    counted(catalog(locale()), catalog(Locale::EnUs), key, form, &all)
+    counted(active_catalog(), catalog(Locale::EnUs), key, form, &all)
 }
 
 /// The text folded for a case-insensitive search in `locale`. Turkish keeps its two dotted

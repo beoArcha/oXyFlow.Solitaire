@@ -32,6 +32,8 @@ mod accessibility_tests;
 mod test_doubles;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod wide_locale_tests;
 
 #[cfg(feature = "dev")]
 pub use app::snapshot::{
