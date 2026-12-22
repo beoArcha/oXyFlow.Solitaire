@@ -22,6 +22,7 @@ use crate::settings::WasteKey;
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
+use crate::widgets::text::{pad_right, width as text_width};
 
 /// Leading topics placed in the left column on the board, before the win topic moves under them.
 const LEFT_TOPICS: usize = 2;
@@ -257,7 +258,7 @@ impl Columns {
             .iter()
             .chain(&right)
             .flat_map(|section| &section.rows)
-            .map(|row| row.keys.chars().count())
+            .map(|row| text_width(&row.keys))
             .max()
             .unwrap_or(0)
             + key_padding;
@@ -272,7 +273,7 @@ impl Columns {
         let text = sections
             .iter()
             .flat_map(|section| &section.rows)
-            .map(|row| row.text.chars().count())
+            .map(|row| text_width(&row.text))
             .max()
             .unwrap_or(0);
         u16::try_from(self.key_width + text).unwrap_or(u16::MAX)
@@ -288,7 +289,7 @@ impl Columns {
             for row in &section.rows {
                 lines.push(Line::from(vec![
                     Span::styled(
-                        format!("{:<width$}", row.keys, width = self.key_width),
+                        pad_right(&row.keys, self.key_width),
                         ctx.theme.style(Token::Accent, Token::Surface),
                     ),
                     Span::styled(row.text.clone(), ctx.theme.surface()),

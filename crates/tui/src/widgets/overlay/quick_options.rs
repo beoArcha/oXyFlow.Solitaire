@@ -27,6 +27,7 @@ use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Aids, Settings};
 use crate::theme::Token;
 use crate::widgets::sound_row::SoundRow;
+use crate::widgets::text::width as text_width;
 
 /// Localization key of the Sound row label.
 pub(super) const SOUND_LABEL_KEY: &str = "board.options.sound";
@@ -194,7 +195,7 @@ pub(super) fn label_width() -> usize {
         .iter()
         .map(|aid| t(aid.label_key()))
         .chain([t(SOUND_LABEL_KEY), t(MUSIC_LABEL_KEY)])
-        .map(|name| name.chars().count())
+        .map(|name| text_width(&name))
         .max()
         .unwrap_or_default()
 }
@@ -202,7 +203,7 @@ pub(super) fn label_width() -> usize {
 /// The leaders between a row label and its value, two cells at least, so every value starts in the
 /// same column.
 pub(super) fn leaders(name: &str) -> String {
-    ".".repeat(label_width().saturating_sub(name.chars().count()) + MIN_LEADER_COLUMNS)
+    ".".repeat(label_width().saturating_sub(text_width(name)) + MIN_LEADER_COLUMNS)
 }
 
 /// The focused row takes the selection style of the other lists (`Theme::focus`), the others the

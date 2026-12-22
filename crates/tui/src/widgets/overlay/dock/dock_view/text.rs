@@ -10,7 +10,7 @@ use crate::widgets::overlay::help;
 use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};
 use crate::widgets::overlay::nav::HelpWindow;
 use crate::widgets::overlay::tabs::HelpTab;
-use crate::widgets::text::wrap;
+use crate::widgets::text::{pad_right, width as text_width, wrap};
 
 /// Indentation for wrapped detail and continuation lines in docked views.
 pub(in crate::widgets::overlay::dock) const DETAIL_INDENT: &str = "  ";
@@ -36,7 +36,7 @@ pub(in crate::widgets::overlay::dock) fn push(
     lead: &str,
     kind: Kind,
 ) {
-    let lead_width = lead.chars().count();
+    let lead_width = text_width(lead);
     let lines = wrap(text, width.saturating_sub(lead_width).max(1));
     if lines.is_empty() {
         rows.push(Row {
@@ -72,11 +72,11 @@ fn push_key_only(rows: &mut Vec<Row>, keys: &str, width: usize) {
 
 fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize, key_column: usize) {
     let desc_width = width.saturating_sub(key_column);
-    let fits_beside = keys.chars().count() + KEY_GAP <= key_column
+    let fits_beside = text_width(keys) + KEY_GAP <= key_column
         && desc_width > 0
         && text
             .split_whitespace()
-            .all(|word| word.chars().count() <= desc_width);
+            .all(|word| text_width(word) <= desc_width);
     if !fits_beside {
         push_key_only(rows, keys, width);
         push(rows, text, width, DETAIL_INDENT, Kind::Body);
@@ -85,7 +85,7 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize, key_c
     let lines = wrap(text, desc_width);
     if lines.is_empty() {
         rows.push(Row {
-            lead: format!("{keys:<key_column$}"),
+            lead: pad_right(keys, key_column),
             text: String::new(),
             kind: Kind::Key,
         });
@@ -93,7 +93,7 @@ fn push_key_row(rows: &mut Vec<Row>, keys: &str, text: &str, width: usize, key_c
     }
     for (index, line) in lines.into_iter().enumerate() {
         let (lead, kind) = if index == 0 {
-            (format!("{keys:<key_column$}"), Kind::Key)
+            (pad_right(keys, key_column), Kind::Key)
         } else {
             (" ".repeat(key_column), Kind::Body)
         };
@@ -110,7 +110,7 @@ fn keys_body(scope: Screen, waste_key: WasteKey, best_move: bool, width: usize) 
     let longest = sections
         .iter()
         .flat_map(|section| &section.rows)
-        .map(|row| row.keys.chars().count())
+        .map(|row| text_width(&row.keys))
         .max()
         .unwrap_or(0);
     let key_column = (longest + KEY_GAP).clamp(KEY_COLUMN, MAX_KEY_COLUMN);

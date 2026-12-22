@@ -4,7 +4,7 @@
 use super::super::command_line;
 use super::super::how_to_play::content::{Kind, Row};
 use super::dock_view::{DETAIL_INDENT, push};
-use crate::widgets::text::wrap;
+use crate::widgets::text::{pad_right, width as text_width, wrap};
 
 const BASE_INDENT: usize = 2;
 const FALLBACK_INDENT: &str = "    ";
@@ -66,14 +66,14 @@ fn push_option(rows: &mut Vec<Row>, name: &str, col: usize, desc: &str, width: u
         && desc_width >= MIN_DESC_WIDTH
         && desc
             .split_whitespace()
-            .all(|word| word.chars().count() <= desc_width);
+            .all(|word| text_width(word) <= desc_width);
     if !fits_beside {
         push(rows, name, width, DETAIL_INDENT, Kind::Body);
         push(rows, desc, width, FALLBACK_INDENT, Kind::Body);
         return;
     }
     let label_width = col.saturating_sub(BASE_INDENT);
-    let first_lead = format!("{DETAIL_INDENT}{name:<label_width$}");
+    let first_lead = format!("{DETAIL_INDENT}{}", pad_right(name, label_width));
     let lines = wrap(desc, desc_width);
     if lines.is_empty() {
         rows.push(Row {
@@ -137,7 +137,7 @@ pub(super) fn body(width: usize) -> Vec<Row> {
             let name = name.trim_end();
             let desc = after.trim();
             let gap = COLUMN_GAP.len() + after.chars().take_while(|ch| *ch == ' ').count();
-            let col = indent + name.chars().count() + gap;
+            let col = indent + text_width(name) + gap;
             current = Some(Block::Option {
                 name: name.to_owned(),
                 col,

@@ -13,6 +13,7 @@ use crate::layout::InterfaceSize;
 use crate::screens::game_ui::family_ui;
 use crate::settings::WasteKey;
 pub use crate::widgets::text::wrap;
+use crate::widgets::text;
 
 /// Rows of text visible at once at 100 by 30 (the smallest window): the first value before any
 /// event.
@@ -89,7 +90,7 @@ pub fn keys_of(actions: &[Action]) -> String {
 }
 
 fn push_led(rows: &mut Vec<Row>, lead: &str, kind: Kind, text: &str, text_width: usize) {
-    let lead_width = lead.chars().count();
+    let lead_width = text::width(lead);
     let lines = wrap(text, text_width.saturating_sub(lead_width).max(1));
     for (index, line) in lines.into_iter().enumerate() {
         let first = index == 0;
@@ -224,12 +225,12 @@ pub fn rows_for_mode(
             Block::Controls { entries, note } => {
                 let key_width = entries
                     .iter()
-                    .map(|(keys, _)| keys.chars().count())
+                    .map(|(keys, _)| text::width(keys))
                     .max()
                     .unwrap_or(0)
                     + KEY_GAP;
                 for (keys, text) in entries {
-                    let lead = format!("{keys:<key_width$}");
+                    let lead = text::pad_right(&keys, key_width);
                     push_led(&mut rows, &lead, Kind::Key, &text, text_width);
                 }
                 push_led(&mut rows, "", Kind::Body, &note, text_width);

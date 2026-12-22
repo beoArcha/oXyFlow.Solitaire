@@ -233,11 +233,11 @@ fn tips_name_the_current_keys_instead_of_hard_coded_ones() {
 }
 
 #[test]
-fn wrapping_packs_words_and_keeps_long_words_whole() {
+fn wrapping_packs_words_and_splits_long_tokens() {
     assert_eq!(content::wrap("one two three", 7), vec!["one two", "three"]);
     assert_eq!(content::wrap("", 7), Vec::<String>::new());
     assert_eq!(
         content::wrap("a verylongword b", 4),
-        vec!["a", "verylongword", "b"]
+        vec!["a", "very", "long", "word", "b"]
     );
 }
