@@ -12,6 +12,7 @@ use crate::input::{KeySpec, primary_key};
 use crate::screens::settings::unavailable_reason_key;
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
+use crate::widgets::text::width as text_width;
 
 const WIN_ENABLED_KEY: &str = "settings.row.win_enabled";
 const MUTE_NOW_KEY: &str = "common.dialog.win_mute_now";
@@ -38,7 +39,7 @@ pub(super) fn slider_text(win: &WinState, focused: bool, unicode: bool, width: u
         ">"
     };
     let name = t(WIN_ENABLED_KEY);
-    let used = u16::try_from(name.chars().count() + SLIDER_ROW_CHROME_COLUMNS).unwrap_or(u16::MAX);
+    let used = u16::try_from(text_width(&name) + SLIDER_ROW_CHROME_COLUMNS).unwrap_or(u16::MAX);
     let track_width = sound_row::track_width_for(width.saturating_sub(used));
     let content = sound_row::value_text(win.win_channel, track_width, unicode, None);
     let shown = if active {
@@ -52,7 +53,7 @@ pub(super) fn slider_text(win: &WinState, focused: bool, unicode: bool, width: u
 pub(in crate::widgets::overlay) fn slider_wanted_width() -> u16 {
     let name = t(WIN_ENABLED_KEY);
     let sample = sound_row::value_text(ChannelSettings::default(), TRACK_WIDTH, true, None);
-    u16::try_from(name.chars().count() + sample.chars().count() + SLIDER_WANTED_CHROME_COLUMNS)
+    u16::try_from(text_width(&name) + text_width(&sample) + SLIDER_WANTED_CHROME_COLUMNS)
         .unwrap_or(u16::MAX)
 }
 

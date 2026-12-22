@@ -24,6 +24,7 @@ use crate::screens::focus::marker;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
+use crate::widgets::text::width as text_width;
 
 /// Columns of the focus marker and the space after it at the start of a row.
 const MARKER_COLUMNS: u16 = 2;
@@ -99,13 +100,10 @@ fn row_width(
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let name = t(field.label_key());
-    let leaders = u16::try_from(leaders_width(
-        widest_label,
-        name.chars().count(),
-        field.indent(),
-    ))
-    .unwrap_or(u16::MAX);
-    let label_segment = u16::try_from(field.indent() + name.chars().count())
+    let name_width = text_width(&name);
+    let leaders =
+        u16::try_from(leaders_width(widest_label, name_width, field.indent())).unwrap_or(u16::MAX);
+    let label_segment = u16::try_from(field.indent() + name_width)
         .unwrap_or(u16::MAX)
         .saturating_add(LABEL_LEADERS_GAP_COLUMNS)
         .saturating_add(leaders);

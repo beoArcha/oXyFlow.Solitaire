@@ -17,6 +17,7 @@ use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker, step, tab_forward};
 use crate::theme::Token;
+use crate::widgets::text::{columns_of, pad_right};
 
 /// Columns the seed field pads its text to; a longer text widens the field.
 const FIELD_WIDTH: usize = 22;
@@ -281,7 +282,11 @@ impl SeedField {
         let focused = self.stop() == Stop::Field;
         let caret = if focused { CARET } else { "" };
         let shown = format!("{}{caret}", self.text);
-        let field = format!("{} [ {shown:<FIELD_WIDTH$}]", marker(ctx, focused));
+        let field = format!(
+            "{} [ {}]",
+            marker(ctx, focused),
+            pad_right(&shown, FIELD_WIDTH)
+        );
         let style = if focused && !muted {
             ctx.theme.focus()
         } else if focused {
@@ -304,11 +309,8 @@ impl SeedField {
                 (*button, format!("{} [ {label} ]", marker(ctx, focused)))
             })
             .collect();
-        let widths: Vec<u16> = texts
-            .iter()
-            .map(|(_, text)| u16::try_from(text.chars().count()).unwrap_or(u16::MAX))
-            .collect();
-        let gap_width = u16::try_from(BUTTON_GAP.chars().count()).unwrap_or(u16::MAX);
+        let widths: Vec<u16> = texts.iter().map(|(_, text)| columns_of(text)).collect();
+        let gap_width = columns_of(BUTTON_GAP);
         let total = widths.iter().sum::<u16>() + gap_width;
         let mut x = area.x + area.width.saturating_sub(total) / 2;
         self.buttons.clear();

@@ -17,6 +17,7 @@ use crate::screens::focus::marker;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::TerminalKind;
 use crate::theme::Token;
+use crate::widgets::text::columns_of as width_of;
 
 /// Rows needed by the framed banner (top border, prompt, buttons, bottom border).
 pub(super) const HEIGHT: u16 = 4;
@@ -59,10 +60,6 @@ impl BannerButton {
 pub(super) struct Banner {
     yes: Rect,
     not_now: Rect,
-}
-
-fn width_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 fn button_label(key: &str, focused: bool, ctx: &ViewCtx<'_>) -> String {

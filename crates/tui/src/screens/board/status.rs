@@ -14,7 +14,7 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::solver::Proof;
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
-use crate::widgets::text::clip;
+use crate::widgets::text::{clip, width as text_width};
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";
@@ -80,7 +80,7 @@ pub(super) fn fit_notice(
     let prefix = if icon.is_empty() {
         0
     } else {
-        icon.chars().count() + 1
+        text_width(icon) + 1
     };
     if budget < prefix + MIN_NOTICE_BODY {
         return None;

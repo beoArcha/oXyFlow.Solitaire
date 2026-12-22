@@ -19,6 +19,7 @@ use crate::settings::{Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::solver_covers;
 use crate::theme::Token;
 use crate::widgets::menu_list::Highlight;
+use crate::widgets::text::columns_of as width_of;
 
 use super::{Effect, Focus, GameSelect};
 
@@ -53,10 +54,6 @@ pub(super) struct Switch {
     command: GameSelectCommand,
     on: bool,
     highlight: Highlight,
-}
-
-fn width_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>) -> SwitchHits {

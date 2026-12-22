@@ -32,6 +32,8 @@ mod accessibility_tests;
 mod test_doubles;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod wide_locale_tests;
 
 pub use action::Screen;
 #[cfg(feature = "dev")]

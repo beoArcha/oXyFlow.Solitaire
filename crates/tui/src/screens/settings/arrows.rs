@@ -4,6 +4,7 @@
 use ratatui::layout::Rect;
 
 use crate::screens::ViewCtx;
+use crate::widgets::text::columns_of;
 
 /// The arrows of the focused row: the row's index and the cell of each arrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,7 +24,7 @@ pub fn glyphs(ctx: &ViewCtx<'_>) -> (&'static str, &'static str) {
 /// of the label can be the same glyph as the right arrow.
 pub fn locate(row: usize, text: &str, cell: Rect, (left, right): (&str, &str)) -> Option<Arrows> {
     let at = |byte: usize| {
-        let column = u16::try_from(text[..byte].chars().count()).ok()?;
+        let column = columns_of(&text[..byte]);
         Some(Rect::new(cell.x.saturating_add(column), cell.y, 1, 1))
     };
     Some(Arrows {

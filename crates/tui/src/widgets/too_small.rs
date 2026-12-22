@@ -11,7 +11,7 @@ use crate::i18n::{t, tf};
 use crate::layout::BOARD_MIN_WIDTH;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
-use crate::widgets::text::wrap;
+use crate::widgets::text::{columns_of, wrap};
 
 /// Columns of the smallest terminal the game draws on: the board's minimum width.
 pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;
@@ -289,11 +289,7 @@ fn wrapped(text: &str, width: u16) -> Vec<String> {
 }
 
 fn quit_button_rects(area: Rect, y: u16) -> [Rect; 2] {
-    let widths = QUIT_BUTTONS.map(|key| {
-        u16::try_from(t(key).chars().count())
-            .unwrap_or(u16::MAX)
-            .saturating_add(BUTTON_CHROME_COLUMNS)
-    });
+    let widths = QUIT_BUTTONS.map(|key| columns_of(&t(key)).saturating_add(BUTTON_CHROME_COLUMNS));
     let total = widths[0]
         .saturating_add(BUTTON_GAP)
         .saturating_add(widths[1]);

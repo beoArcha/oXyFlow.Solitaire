@@ -62,10 +62,7 @@ const ASCII_BORDER: border::Set<'static> = border::Set {
     horizontal_bottom: "-",
 };
 
-/// The display width of `text` in terminal columns, saturating at [`u16::MAX`].
-pub(super) fn columns_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
-}
+pub(super) use crate::widgets::text::columns_of;
 
 fn button_width(button: &Button, scale: DialogScale) -> u16 {
     columns_of(&button.label).saturating_add(scale.marker_columns)
@@ -93,23 +90,10 @@ pub fn centered(area: Rect, width: u16, height: u16) -> Rect {
     )
 }
 
-/// How many rows `text` takes when word-wrapped to `width` columns; an empty line takes one row.
+/// How many rows `text` takes when wrapped to `width` cells; an empty line takes one row.
 pub fn wrapped_rows(text: &str, width: u16) -> u16 {
-    let width = usize::from(width.max(1));
-    let mut rows = 1_u16;
-    let mut used = 0_usize;
-    for word in text.split_whitespace() {
-        let len = word.chars().count();
-        if used == 0 {
-            used = len;
-        } else if used + 1 + len <= width {
-            used += 1 + len;
-        } else {
-            rows = rows.saturating_add(1);
-            used = len;
-        }
-    }
-    rows
+    let rows = crate::widgets::text::wrap(text, usize::from(width.max(1))).len();
+    u16::try_from(rows.max(1)).unwrap_or(u16::MAX)
 }
 
 fn button_rects(inner: Rect, buttons: &[Button], scale: DialogScale) -> Vec<Rect> {
@@ -316,11 +300,36 @@ mod tests {
     }
 
     #[test]
-    fn wrapping_counts_rows_by_words() {
+    fn wrapping_counts_rows_by_cells() {
         assert_eq!(wrapped_rows("", 10), 1);
         assert_eq!(wrapped_rows("one two", 7), 1);
         assert_eq!(wrapped_rows("one two three", 7), 2);
-        assert_eq!(wrapped_rows("a verylongword", 4), 2);
+        assert_eq!(wrapped_rows("a verylongword", 4), 4);
+        assert_eq!(wrapped_rows("中文测试文字", 6), 2);
+        assert_eq!(wrapped_rows("中文测试文字", 5), 3);
+    }
+
+    #[test]
+    fn wrapped_rows_matches_ratatui_paragraph_for_unspaced_wide_text() {
+        use ratatui::buffer::Buffer;
+        use ratatui::widgets::Widget;
+
+        let sample = "中文牌局遊戲設定勝利提示選項規則中文牌局遊戲設定";
+        for width in [6_u16, 7, 10, 15, 22] {
+            let expected = wrapped_rows(sample, width);
+            let mut buf = Buffer::empty(Rect::new(0, 0, width, 20));
+            Paragraph::new(sample)
+                .wrap(Wrap { trim: true })
+                .render(buf.area, &mut buf);
+            let drawn_rows = (0..20_u16)
+                .filter(|&y| (0..width).any(|x| buf[(x, y)].symbol() != " "))
+                .count();
+            assert_eq!(
+                usize::from(expected),
+                drawn_rows,
+                "wrapped_rows({width}) disagreed with Paragraph::wrap"
+            );
+        }
     }
 
     #[test]

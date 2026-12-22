@@ -23,6 +23,7 @@ use crate::settings::{
     VALUE_ON_KEY,
 };
 use crate::theme::ThemeId;
+use crate::widgets::text::{columns_of, width as text_width};
 
 /// The chosen interface size the running game's board was placed with, and the step its layout
 /// resolved to at the current window size.
@@ -111,12 +112,12 @@ fn back_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-/// The widest label of `fields`, in characters, counting the indent of the nested rows: the column
-/// the values of that tab start after.
+/// The widest label of `fields`, in terminal cells, counting the indent of the nested rows: the
+/// column the values of that tab start after.
 pub(super) fn label_width(fields: &[Field]) -> usize {
     fields
         .iter()
-        .map(|field| t(field.label_key()).chars().count() + field.indent())
+        .map(|field| text_width(&t(field.label_key())) + field.indent())
         .max()
         .unwrap_or_default()
 }
@@ -335,7 +336,7 @@ pub(super) fn line_for_draw(
     let prefix = " ".repeat(indent);
     let leaders = ".".repeat(leaders_width(
         label_width(fields),
-        name.chars().count(),
+        text_width(&name),
         indent,
     ));
     let label = format!("{prefix}{name} {leaders}");
@@ -408,10 +409,6 @@ fn value_for_draw(
         | Field::GameOption(..)
         | Field::ClearHistory => value_text_with(field, settings, sound_styles),
     }
-}
-
-fn columns_of(text: &str) -> u16 {
-    u16::try_from(text.chars().count()).unwrap_or(u16::MAX)
 }
 
 #[allow(

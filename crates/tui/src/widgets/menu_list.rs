@@ -11,6 +11,7 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
+use super::text::width as text_width;
 use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
@@ -67,8 +68,8 @@ impl Row {
     }
 
     fn width(&self) -> usize {
-        let detail = self.detail.as_ref().map_or(0, |text| text.chars().count());
-        self.label.chars().count() + detail
+        let detail = self.detail.as_ref().map_or(0, |text| text_width(text));
+        text_width(&self.label) + detail
     }
 
     fn height(&self) -> u16 {

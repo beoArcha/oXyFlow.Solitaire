@@ -10,6 +10,7 @@ use super::{Notice, StatsScreen};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::widgets::text::columns_of;
 
 impl StatsScreen {
     /// The assist line of the selected game, or the keys of the checks when it has no counted
@@ -25,9 +26,7 @@ impl StatsScreen {
     pub(super) fn draw_status(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.progress_rect = None;
         if let Some(progress) = self.progress_text() {
-            let width = u16::try_from(progress.chars().count())
-                .unwrap_or(u16::MAX)
-                .min(area.width);
+            let width = columns_of(&progress).min(area.width);
             let x = area.x + area.width.saturating_sub(width) / 2;
             self.progress_rect = Some(Rect::new(x, area.y, width, 1));
             centered(
