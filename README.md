@@ -1,7 +1,8 @@
 <h1 align="center">oXySol</h1>
 
-<p align="center"><strong>Twenty-one solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
-Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion family, Golf and TriPeaks, in one small program.</p>
+<p align="center"><strong>Twenty-three solitaire games in your terminal, playable by keyboard or mouse.</strong><br>
+Klondike, Spider, the FreeCell family, Pyramid, the Yukon family, the Scorpion family, Golf, TriPeaks,
+Canfield and La Belle Lucie, in one small program.</p>
 
 <p align="center">
   <a href="https://github.com/beoArcha/oXyFlow.Solitaire/actions/workflows/main.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/beoArcha/oXyFlow.Solitaire/main.yml?branch=main&label=CI"></a>
@@ -21,14 +22,14 @@ macOS. It is a test release (0.7): every game plays from start to finish.
 
 ## Highlights
 
-- **Twenty-one games in eight families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), the FreeCell family
+- **Twenty-three games in ten families.** Klondike (draw 1 and draw 3), Spider (1, 2 and 4 suits), the FreeCell family
   (FreeCell, Baker's Game, Eight Off and Seahaven Towers), Pyramid (Relaxed and Classic), the Yukon family (Yukon,
   Russian Solitaire, Alaska, Moosehide and Australian Patience), the Scorpion family (Scorpion, Wasp and Three Blind
-  Mice), Golf and TriPeaks. The game menu groups them by family, stars the popular ones, keeps your favorites and finds
-  a game as you type its name.
-- **Rules you can adjust.** Settings, Gameplay holds seven rule options: Klondike stock passes and empty column, the
-  Spider deal rule, 1 to 4 free cells for FreeCell and Baker's Game, Golf King and Ace, Golf on a King, and TriPeaks
-  King and Ace.
+  Mice), Golf, TriPeaks, Canfield and La Belle Lucie. The game menu groups them by family, stars the popular ones, keeps
+  your favorites and finds a game as you type its name.
+- **Rules you can adjust.** Settings, Gameplay holds ten rule options: Klondike stock passes and empty column, the
+  Spider deal rule, 1 to 4 free cells for FreeCell and Baker's Game, Golf King and Ace, Golf on a King, TriPeaks
+  King and Ace, Canfield stock draw and column moves, and La Belle Lucie merci.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
   has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. During a
   game, `w` asks whether this deal and the position you are in can still be won. All of this works in every game
@@ -38,7 +39,7 @@ macOS. It is a test release (0.7): every game plays from start to finish.
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
   pile under the cursor or be switched off), auto-finish once the win is certain, and a no moves left window that you
   can switch off.
-- **Achievements.** 21 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
+- **Achievements.** 23 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
   when you earn one, the latest one stays in the corner when there is room, and the Achievements screen in the main menu
   lists them all with the date each was earned.
 - **Built for every pair of eyes.** A low-vision mode with 7:1 contrast and larger, bolder cards; eleven themes,
@@ -143,6 +144,7 @@ the guide and the possible moves sit beside the board. Press `?` in the game for
 | `Enter` or `Space` | Pick up cards, then drop them |
 | `Esc` | Put the cards back |
 | `s` | Turn stock; in Spider, Scorpion and Wasp, deal a row |
+| `Shift+D` | Redeal the fans in La Belle Lucie |
 | `a` / `e` | Quick move the card under the cursor / the waste card |
 | `+` / `-` | Change run size |
 | `u` (`Ctrl+Z`) / `r` (`Ctrl+Y`) | Undo / redo |
