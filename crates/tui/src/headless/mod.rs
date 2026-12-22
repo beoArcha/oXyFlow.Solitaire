@@ -161,6 +161,8 @@ impl Headless {
             }),
             celebration_seed: config.celebration_seed,
             start_seed: config.start_seed,
+            start_game: None,
+            start_locale: None,
             sound_styles: config.sound_styles,
             user_theme: UserTheme::Missing,
             solver: Box::new(SyncSolver::default()),

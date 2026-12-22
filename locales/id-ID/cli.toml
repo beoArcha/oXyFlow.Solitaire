@@ -18,7 +18,10 @@ Tampilan:
   --no-fullscreen              mulai berjendela, apa pun pengaturannya
 
 Permainan:
+  --game <id>                  mulai permainan ini sekarang; permainan
+                               tersimpan ditinggalkan
   --seed <u64>                 pilih permainan untuk seed ini segera
+  --lang <tag>                 bahasa hanya untuk proses ini (mis. pl-PL)
 
 Kinerja:
   --priority <level>           prioritas proses, mengatasi pengaturan:
@@ -46,6 +49,11 @@ Berkas:
   oxysol.portable  berkas penanda di samping program: berkas lalu hidup
                    di folder data di sana
   OXYSOL_LOG       tingkat log: error, warn, info, debug atau trace
+
+Kode keluar:
+  0  berhasil
+  1  permainan berhenti karena kesalahan
+  2  argumen salah atau jendela konsol tidak tersedia
 """
 usage_error = "oxysol: {error}\nCoba `oxysol --help` untuk daftar opsi."
 error_unknown = "argumen tidak dikenal: {arg}"
@@ -53,6 +61,8 @@ error_missing_value = "nilai hilang untuk flag `{flag}`"
 error_invalid_value = "nilai tidak valid `{value}` untuk flag `{flag}`"
 error_requires = "flag `{flag}` memerlukan `{required}`"
 error_conflicts = "flag `{flag}` tidak dapat digunakan bersama `{other}`"
+error_unknown_game = "permainan tidak dikenal: `{game}`; pilih salah satu:\n{list}"
+error_unknown_language = "bahasa tidak dikenal: `{lang}`; pilih salah satu:\n{list}"
 paths_failed = "oXySol tidak dapat menemukan folder untuk berkasnya. Tetapkan OXYSOL_HOME ke folder yang dapat ditulis."
 storage_failed = "oXySol tidak dapat membuka basis datanya. Rinciannya ada di berkas log."
 terminal_failed = "oXySol berhenti karena terminal gagal. Rinciannya ada di berkas log."

@@ -234,6 +234,8 @@ fn user_theme_alerts_and_custom_label_exist_and_fit_in_every_offered_locale() {
             30,
             None,
             None,
+            None,
+            None,
             Zone::Utc,
             UserTheme::Valid(palette),
         );

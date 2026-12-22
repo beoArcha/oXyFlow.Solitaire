@@ -19,7 +19,10 @@ Zobrazení:
   --no-fullscreen              spustit v okně bez ohledu na nastavení
 
 Hra:
+  --game <id>                  okamžitě spustit tuto hru; vzdát rozehranou
+                               partii
   --seed <u64>                 okamžitě zvolit hru pro tento seed
+  --lang <tag>                 jazyk jen pro toto spuštění (např. pl-PL)
 
 Výkon:
   --priority <level>           priorita procesu, přebíjí nastavení:
@@ -47,6 +50,11 @@ Soubory:
   oxysol.portable  soubor značky vedle programu: soubory pak žijí
                    v datové složce tamtéž
   OXYSOL_LOG       úroveň protokolu: error, warn, info, debug nebo trace
+
+Kódy ukončení:
+  0  úspěch
+  1  hra se zastavila kvůli chybě
+  2  chybné argumenty nebo žádné okno konzoly
 """
 usage_error = "oxysol: {error}\nZkuste `oxysol --help` pro seznam možností."
 error_unknown = "neznámý argument: {arg}"
@@ -54,6 +62,8 @@ error_missing_value = "chybí hodnota příznaku `{flag}`"
 error_invalid_value = "neplatná hodnota `{value}` pro příznak `{flag}`"
 error_requires = "příznak `{flag}` vyžaduje `{required}`"
 error_conflicts = "příznak `{flag}` nelze použít s `{other}`"
+error_unknown_game = "neznámá hra `{game}`; vyberte jednu z:\n{list}"
+error_unknown_language = "neznámý jazyk `{lang}`; vyberte jeden z:\n{list}"
 paths_failed = "oXySol nemůže najít složku pro své soubory. Nastavte OXYSOL_HOME na zapisovatelnou složku."
 storage_failed = "oXySol nemůže otevřít svou databázi. Podrobnosti jsou v souboru protokolu."
 terminal_failed = "oXySol se zastavil, protože terminál selhal. Podrobnosti jsou v souboru protokolu."

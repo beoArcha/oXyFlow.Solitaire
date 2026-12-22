@@ -18,7 +18,9 @@ Görünüm:
   --no-fullscreen              ayar ne derse desin pencerede başla
 
 Oyun:
+  --game <id>                  bu oyunu hemen başlat; kayıtlı oyundan vazgeç
   --seed <u64>                 bu tohum için hemen bir oyun seç
+  --lang <tag>                 dil yalnızca bu çalıştırma için (ör. pl-PL)
 
 Performans:
   --priority <düzey>           işlem önceliği, ayarı geçer:
@@ -46,6 +48,11 @@ Dosyalar:
   oxysol.portable  programın yanındaki işaret dosyası: dosyalar oradaki
                    bir veri klasöründe yaşar
   OXYSOL_LOG       günlük düzeyi: error, warn, info, debug veya trace
+
+Çıkış kodları:
+  0  başarılı
+  1  oyun bir hata yüzünden durdu
+  2  yanlış argümanlar veya konsol penceresi açılamadı
 """
 usage_error = "oxysol: {error}\nSeçenekler listesi için `oxysol --help` deneyin."
 error_unknown = "bilinmeyen argüman: {arg}"
@@ -53,6 +60,8 @@ error_missing_value = "`{flag}` bayrağı için değer eksik"
 error_invalid_value = "`{flag}` bayrağı için geçersiz değer `{value}`"
 error_requires = "`{flag}` bayrağı `{required}` gerektirir"
 error_conflicts = "`{flag}` bayrağı `{other}` ile birlikte kullanılamaz"
+error_unknown_game = "bilinmeyen oyun `{game}`; şunlardan birini seçin:\n{list}"
+error_unknown_language = "bilinmeyen dil `{lang}`; şunlardan birini seçin:\n{list}"
 paths_failed = "oXySol dosyaları için bir klasör bulamıyor. OXYSOL_HOME'u yazılabilir bir klasöre ayarlayın."
 storage_failed = "oXySol veritabanını açamıyor. Ayrıntılar günlük dosyasında."
 terminal_failed = "oXySol terminal hata verdiği için durdu. Ayrıntılar günlük dosyasında."

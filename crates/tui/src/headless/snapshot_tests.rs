@@ -132,6 +132,8 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         seeds: Box::new(|| 1),
         celebration_seed: 0,
         start_seed: None,
+        start_game: None,
+        start_locale: None,
         sound_styles: styles,
         user_theme: UserTheme::Missing,
         solver: Box::new(NullSolver::default()),

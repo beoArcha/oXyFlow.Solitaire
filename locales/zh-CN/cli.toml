@@ -18,7 +18,9 @@ Display:
   --no-fullscreen              start in a window, whatever the setting says
 
 Game:
+  --game <id>                  start this game at once; a saved game is given up
   --seed <u64>                 choose a game for this seed at once
+  --lang <tag>                 language for this run only (e.g. pl-PL)
 
 Performance:
   --priority <level>           process priority, beats the setting:
@@ -45,6 +47,11 @@ Files:
   oxysol.portable  marker file next to the program: the files then live
                    in a data folder there
   OXYSOL_LOG       log level: error, warn, info, debug or trace
+
+Exit codes:
+  0  success
+  1  the game stopped because of an error
+  2  wrong arguments or no console window could be opened
 """
 usage_error = "oxysol: {error}\nTry `oxysol --help` for the list of options."
 error_unknown = "unknown argument: {arg}"
@@ -52,6 +59,8 @@ error_missing_value = "missing value for flag `{flag}`"
 error_invalid_value = "invalid value `{value}` for flag `{flag}`"
 error_requires = "flag `{flag}` requires `{required}`"
 error_conflicts = "flag `{flag}` cannot be used with `{other}`"
+error_unknown_game = "unknown game `{game}`; choose one of:\n{list}"
+error_unknown_language = "unknown language `{lang}`; choose one of:\n{list}"
 paths_failed = "oXySol cannot find a folder for its files. Set OXYSOL_HOME to a writable folder."
 storage_failed = "oXySol cannot open its database. The details are in the log file."
 terminal_failed = "oXySol stopped because the terminal failed. The details are in the log file."

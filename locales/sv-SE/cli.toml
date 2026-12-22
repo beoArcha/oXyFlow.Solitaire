@@ -18,7 +18,10 @@ Visning:
   --no-fullscreen              starta i ett fönster, oavsett vad inställningen säger
 
 Spel:
+  --game <id>                  starta detta spel direkt; ett sparat spel ges
+                               upp
   --seed <u64>                 välj ett spel för den här seeden direkt
+  --lang <tag>                 språk bara för den här körningen (t.ex. pl-PL)
 
 Prestanda:
   --priority <level>           processprioritet, slår inställningen:
@@ -45,6 +48,11 @@ Filer:
   oxysol.portable  markörfil bredvid programmet: filerna hamnar då
                    i en datamapp där
   OXYSOL_LOG       loggnivå: error, warn, info, debug eller trace
+
+Slutkoder:
+  0  lyckad
+  1  spelet stoppade på grund av ett fel
+  2  fel argument eller inget konsolfönster
 """
 usage_error = "oxysol: {error}\nSe `oxysol --help` för listan över alternativ."
 error_unknown = "okänt argument: {arg}"
@@ -52,6 +60,8 @@ error_missing_value = "saknat värde för flaggan `{flag}`"
 error_invalid_value = "ogiltigt värde `{value}` för flaggan `{flag}`"
 error_requires = "flaggan `{flag}` kräver `{required}`"
 error_conflicts = "flaggan `{flag}` kan inte användas med `{other}`"
+error_unknown_game = "okänt spel `{game}`; välj ett av:\n{list}"
+error_unknown_language = "okänt språk `{lang}`; välj ett av:\n{list}"
 paths_failed = "oXySol hittar ingen mapp för sina filer. Ange OXYSOL_HOME till en skrivbar mapp."
 storage_failed = "oXySol kan inte öppna sin databas. Detaljerna finns i loggfilen."
 terminal_failed = "oXySol stoppade eftersom terminalen misslyckades. Detaljerna finns i loggfilen."

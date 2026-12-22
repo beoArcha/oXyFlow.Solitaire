@@ -18,7 +18,10 @@ Affichage :
   --no-fullscreen              démarrer en mode fenêtre, quelle que soit la configuration
 
 Jeu :
+  --game <id>                  lancer ce jeu tout de suite ; la partie
+                               enregistrée est abandonnée
   --seed <u64>                 choisir directement une partie pour cette graine
+  --lang <tag>                 langue de cette exécution seulement (ex. pl-PL)
 
 Performances :
   --priority <niveau>          priorité du processus, prime sur le paramètre :
@@ -46,6 +49,11 @@ Fichiers :
   oxysol.portable  fichier marqueur à côté du programme : les fichiers résident
                    alors dans un dossier data à cet emplacement
   OXYSOL_LOG       niveau de journalisation : error, warn, info, debug ou trace
+
+Codes de sortie :
+  0  succès
+  1  le jeu s'est arrêté à cause d'une erreur
+  2  arguments incorrects ou aucune fenêtre de console
 """
 usage_error = "oxysol : {error}\nEssaie `oxysol --help` pour voir la liste des options."
 error_unknown = "argument inconnu : {arg}"
@@ -53,6 +61,8 @@ error_missing_value = "valeur manquante pour l'option `{flag}`"
 error_invalid_value = "valeur invalide `{value}` pour l'option `{flag}`"
 error_requires = "l'option `{flag}` requiert `{required}`"
 error_conflicts = "l'option `{flag}` ne peut pas être utilisée avec `{other}`"
+error_unknown_game = "jeu inconnu : `{game}` ; choix possibles :\n{list}"
+error_unknown_language = "langue inconnue : `{lang}` ; choix possibles :\n{list}"
 paths_failed = "oXySol ne trouve aucun dossier pour ses fichiers. Définis OXYSOL_HOME sur un dossier accessible en écriture."
 storage_failed = "oXySol ne peut pas ouvrir sa base de données. Les détails se trouvent dans le fichier journal."
 terminal_failed = "oXySol s'est arrêté suite à une erreur du terminal. Les détails se trouvent dans le fichier journal."

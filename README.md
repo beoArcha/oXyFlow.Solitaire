@@ -168,13 +168,18 @@ cards back.
 
 | Option | What it does |
 |---|---|
+| `--game <id>` | Start that game at once, for example `klondike_one`, `golf` or `spider_two`; a saved unfinished game is given up without a question. With `--seed <number>`, deal that seed |
 | `--seed <number>` | Open the game choice with this seed (every game is dealt from it) |
+| `--lang <tag>` | Use this language for this run only, for example `pl-PL` or `pl`; the saved setting stays unchanged |
 | `-n`, `--new-window` | Open the game in its own console window and return to the prompt |
 | `-f`, `-fs`, `--fullscreen` / `--no-fullscreen` | Start in full screen or in a window, whatever the setting says |
 | `--ascii` | Draw cards with ASCII characters only |
 | `--colors <16\|256\|truecolor>` | Set the color depth of the terminal |
 | `--priority <level>` | Process priority for this run: `highest`, `high`, `normal`, `low` or `lowest` |
 | `-h`, `--help` / `-V`, `--version` | Print the help or the version, and exit |
+
+The game exits with code `0` on success, `1` when it stops because of an error, and `2` for wrong arguments
+or when no console window could be opened.
 
 Developer builds compiled with the `dev-bridge` feature accept additional `--dev-*` options; see
 [`docs/tech/dev-bridge.md`](docs/tech/dev-bridge.md).
