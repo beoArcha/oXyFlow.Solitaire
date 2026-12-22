@@ -1,17 +1,18 @@
 //! The commands that need the application crates and the snapshot renderer (`icon`, `locale-diff`,
-//! `screenshots`, `curated-seeds`, `scenarios`). They sit behind the `art` feature so the other
+//! `screenshots`, `curated-seeds`, `scenarios`, `site-pages`). They sit behind the `art` feature so the other
 //! commands build without `oxysol-tui`, `oxysol-core`, `ratatui` and `oxysol-snapshot`; run them
 //! with `cargo xtask-art`. `scenarios` reads the game's minimum grid from `oxysol-tui`, so it
 //! cannot join the plain build either.
 
 use crate::error::XtaskError;
 
-pub const COMMANDS: [&str; 5] = [
+pub const COMMANDS: [&str; 6] = [
     "icon",
     "locale-diff",
     "screenshots",
     "curated-seeds",
     "scenarios",
+    "site-pages",
 ];
 
 #[cfg(not(feature = "art"))]
@@ -27,7 +28,7 @@ pub fn run(command: &str, _flags: &[String]) -> Result<(), XtaskError> {
 #[cfg(feature = "art")]
 pub fn run(command: &str, flags: &[String]) -> Result<(), XtaskError> {
     use crate::check::workspace_root;
-    use crate::{curated_seeds, icon, locale_diff, scenarios, screenshots};
+    use crate::{curated_seeds, icon, locale_diff, scenarios, screenshots, site_pages};
 
     let root = workspace_root()?;
     match command {
@@ -41,6 +42,7 @@ pub fn run(command: &str, flags: &[String]) -> Result<(), XtaskError> {
             let options = locale_diff::parse_options(flags).ok_or_else(crate::usage)?;
             Ok(locale_diff::run(&root, &options)?)
         }
+        "site-pages" if flags.is_empty() => Ok(site_pages::run(&root)?),
         _ => Err(crate::usage()),
     }
 }

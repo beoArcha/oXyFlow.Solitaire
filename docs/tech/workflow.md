@@ -60,6 +60,7 @@ names the file and the line. A debugger that needs the full information gets it 
 | `cargo xtask-art scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...]` | builds `oxysol` with `--features dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50` into `target/scenarios/` (a viewport below the minimum grid is skipped for a scenario that opens entries by id); `--strict` passes `--dev-strict` through | after a change to the interface |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys against `en-US` (from the working tree or `--ref <git-ref>`) | translations |
 | `cargo xtask-art screenshots` | regenerates the SVG screenshots and animations of the player site (see "Player site") | run by hand; commit the result |
+| `cargo xtask-art site-pages` | writes the generated controls page for every offered language and its `SUMMARY.md` entry under `docs/site/src` (see "Player site"); a unit test fails on a stale page and names the command | run after a change to the help window or keys; its test runs in every check |
 | `cargo xtask preflight [--card <ID>] [--base <ref>] [--ci]` | fetches `origin` (prints a note and continues if offline); reports how far the branch is behind and ahead of `<base>` (default `origin/main`, warning when behind); runs the conflict-marker and decision-ID lints; with `--card`, warns about changed files that the card's `Files` line does not name; `--ci` then runs `check --pr <base>` | run before `check --quick` (see "Before you open a PR") |
 | `cargo xtask worktrees [--remove [--force]]` | lists every worktree with its state (`main`, `merged`, `open`) and the orphan folders git no longer knows; `--remove` deletes the clean merged ones and prunes; a dry run without it | run by hand (see "Worktrees") |
 
@@ -98,8 +99,8 @@ changed files the card does not name; only lint errors or an unknown card make i
 check --pr origin/main` is the same gate CI runs (`preflight --ci` runs it after the preflight).
 
 Affected packages (T-22): `crates/audio` selects `oxysol-audio`, `oxysol` and `xtask`; `crates/core` selects `oxysol-core`, `oxysol-tui` and `oxysol`;
-`crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio`, `oxysol` and `xtask`; `crates/tui` selects `oxysol-tui` and `oxysol`;
-`src/` and `tests/` select `oxysol`; `dev/mcp-server/` selects `oxysol-mcp` (its tests plus the live
+`crates/mst` selects `oxysol-mst`; `crates/music` selects `oxysol-music`, `oxysol-audio`, `oxysol` and `xtask`; `crates/tui` selects `oxysol-tui` and `oxysol`, and also `xtask` for the files the generated site pages are made from (the help window and its key sections, the key table and shown key names, action and screen labels, the screen list and the default settings);
+`docs/site/src/` selects `xtask`; `src/` and `tests/` select `oxysol`; `dev/mcp-server/` selects `oxysol-mcp` (its tests plus the live
 game tests);
 `dev/snapshot/` selects `oxysol-snapshot`, `oxysol` and `xtask`; `xtask/` selects `xtask`; `metadata.toml` selects `xtask` and
 `oxysol`; `assets/audio/` selects `oxysol` and `xtask`. `check --pr` tests `oxysol-audio` with `--features device`, so its
@@ -114,7 +115,7 @@ nothing on every pull request.
 A PR that also touches any other file runs the full gate.
 
 The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`,
-`curated-seeds`, `scenarios`) are behind the `art` feature of `xtask`, so the other commands build in
+`curated-seeds`, `scenarios`, `site-pages`) are behind the `art` feature of `xtask`, so the other commands build in
 seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask --features art --`).
 
 ## Workflows
@@ -270,10 +271,10 @@ the site keeps the content of the last successful run.
 ## Player site
 
 The site is an mdBook in `docs/site` in every offered language. `docs/site/src/index.md` chooses the language; the English pages are
-`en/index.md` and, directly in `docs/site/src`, `features.md`, `gallery.md` and `install.md`. Every other language has its four pages in
-a folder of its own (`pl`, `de`, `es`, `fr`, `it`, `nl`, `pt-br`, `uk`). One
+`en/index.md` and, directly in `docs/site/src`, `features.md`, `gallery.md`, `install.md` and the generated `controls.md`. Every other language has its four pages in
+a folder of its own (`pl`, `de`, `es`, `fr`, `it`, `nl`, `pt-br`, `uk`) and its generated `controls.md` in the same folder; a language offered by the game without a folder gets one with this page alone. One
 `SUMMARY.md` holds a part for each language, and one build makes the whole site. Every page starts with links to its twins in the other languages. Text lives in the pages; the release link is injected by
-the `site` job. To check the site locally, install mdBook (the release binary of the pinned version, or
+the `site` job. `cargo xtask-art site-pages` writes the controls page in every offered language from the game's key table and help window, right after Features in `SUMMARY.md`; commit the result. To check the site locally, install mdBook (the release binary of the pinned version, or
 `cargo install mdbook --version 0.4.52 --locked`) and run `mdbook build docs/site`. Locally the placeholders
 `{{VERSION}}` and `{{RELEASE_URL}}` stay as they are.
 

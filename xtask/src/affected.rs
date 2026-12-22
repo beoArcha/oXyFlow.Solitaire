@@ -19,6 +19,23 @@ pub const XTASK: &str = "xtask";
 
 const PULL_REQUEST_TEMPLATE: &str = ".github/pull_request_template.md";
 const AUDIO_ASSETS_PREFIX: &str = "assets/audio/";
+/// TUI files whose change can change the generated site pages: the help window and its key
+/// sections, the key table and displayed key names, action and group labels, the screen list and
+/// the default settings the controls page describes. `xtask` holds the test that catches a stale
+/// committed page.
+const SITE_PAGE_SOURCES: [&str; 11] = [
+    "crates/tui/src/action.rs",
+    "crates/tui/src/app.rs",
+    "crates/tui/src/i18n/",
+    "crates/tui/src/input/",
+    "crates/tui/src/screens/game_ui.rs",
+    "crates/tui/src/settings.rs",
+    "crates/tui/src/settings/waste_key.rs",
+    "crates/tui/src/widgets/overlay/help.rs",
+    "crates/tui/src/widgets/overlay/help/",
+    "crates/tui/src/widgets/overlay/how_to_play/",
+    "crates/tui/src/widgets/overlay/mod.rs",
+];
 const ALL_FILE_NAMES: [&str; 4] = [
     "Cargo.toml",
     "Cargo.lock",
@@ -81,7 +98,9 @@ fn is_all_trigger(path: &str) -> bool {
 }
 
 fn owners(path: &str) -> &'static [&'static str] {
-    if path.starts_with("docs/") || path.ends_with(".md") {
+    if path.starts_with("docs/site/src/") {
+        &[XTASK]
+    } else if path.starts_with("docs/") || path.ends_with(".md") {
         &[]
     } else if path == "metadata.toml" || path.starts_with(AUDIO_ASSETS_PREFIX) {
         &[XTASK, ROOT]
@@ -94,7 +113,14 @@ fn owners(path: &str) -> &'static [&'static str] {
     } else if path.starts_with("crates/music/") {
         &[MUSIC]
     } else if path.starts_with("crates/tui/") {
-        &[TUI]
+        if SITE_PAGE_SOURCES
+            .iter()
+            .any(|source| path.starts_with(source))
+        {
+            &[TUI, XTASK]
+        } else {
+            &[TUI]
+        }
     } else if path.starts_with("dev/snapshot/") {
         &[SNAPSHOT]
     } else if path.starts_with("dev/mcp-server/") {
@@ -178,12 +204,13 @@ mod tests {
     }
 
     #[test]
-    fn site_sources_are_not_docs_only() {
-        let cases = ["docs/site/src/intro.md", "docs/site/book.toml"];
+    fn site_sources_select_xtask_and_site_pages_select_xtask() {
+        let cases = ["docs/site/src/intro.md", "docs/site/src/SUMMARY.md"];
 
         for path in cases {
-            assert_eq!(select([path]), packages(&[]), "{path}");
+            assert_eq!(select([path]), packages(&[XTASK]), "{path}");
         }
+        assert_eq!(select(["docs/site/book.toml"]), packages(&[]));
     }
 
     #[test]
@@ -262,7 +289,28 @@ mod tests {
 
     #[test]
     fn tui_source_selects_tui_and_root() {
-        assert_eq!(select(["crates/tui/src/app.rs"]), packages(&[TUI, ROOT]));
+        assert_eq!(select(["crates/tui/src/theme.rs"]), packages(&[TUI, ROOT]));
+    }
+
+    #[test]
+    fn tui_site_page_sources_select_xtask_too() {
+        let cases = [
+            "crates/tui/src/action.rs",
+            "crates/tui/src/app.rs",
+            "crates/tui/src/i18n/locale.rs",
+            "crates/tui/src/input/table/bindings.rs",
+            "crates/tui/src/screens/game_ui.rs",
+            "crates/tui/src/settings.rs",
+            "crates/tui/src/settings/waste_key.rs",
+            "crates/tui/src/widgets/overlay/help.rs",
+            "crates/tui/src/widgets/overlay/help/win.rs",
+            "crates/tui/src/widgets/overlay/how_to_play/mod.rs",
+            "crates/tui/src/widgets/overlay/mod.rs",
+        ];
+
+        for path in cases {
+            assert_eq!(select([path]), packages(&[TUI, ROOT, XTASK]), "{path}");
+        }
     }
 
     #[test]
