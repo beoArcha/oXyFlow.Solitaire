@@ -5,6 +5,7 @@ use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 
 use oxysol_core::Move;
+use oxysol_core::curated::Difficulty;
 
 use crate::solver::{Answer, Lane, Proof, Query, Solver};
 
@@ -30,6 +31,10 @@ pub struct StubState {
     pub position_proof: Option<Proof>,
     /// Winning line returned for position queries when `position_proof` is winnable.
     pub position_moves: Option<Vec<Move>>,
+    /// The level of every win of a deal.
+    pub deal_level: Option<Difficulty>,
+    /// The level of every win from a position in play.
+    pub position_level: Option<Difficulty>,
     late: Vec<Answer>,
 }
 
@@ -112,9 +117,14 @@ impl Solver for StubSolver {
             } else {
                 Vec::new()
             };
+            let level = match query.lane() {
+                Lane::Deals => state.deal_level,
+                Lane::Position => state.position_level,
+            };
             Answer {
                 proof,
                 moves,
+                level,
                 ..Answer::unknown(query.id)
             }
         });

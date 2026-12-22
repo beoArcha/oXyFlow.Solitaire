@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use oxysol_core::{GameOptions, Move, Variant};
 
-use crate::solver::{Answer, Proof};
+use crate::solver::{Answer, Proof, Win};
 use crate::widgets::solver_work::SolverWorkWidget;
 
 /// How many seeds one search tries before it asks the player what to do.
@@ -84,6 +84,8 @@ pub(super) struct Search {
     pub found: Option<u64>,
     /// The winning line returned with `found`, cached so move 0 needs no new search.
     pub found_moves: Vec<Move>,
+    /// What is told about that win.
+    pub found_win: Option<Win>,
     first_id: u64,
     seeds: Vec<u64>,
     tried: u32,
@@ -106,6 +108,7 @@ impl Search {
             shown: None,
             found: None,
             found_moves: Vec::new(),
+            found_win: None,
             first_id: 0,
             seeds: Vec::new(),
             tried: 0,

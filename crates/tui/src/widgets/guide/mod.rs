@@ -66,6 +66,9 @@ pub struct Guide<'a> {
     pub undo_allowed: bool,
     /// The game information, one line per fact, below the `Game` heading.
     pub game: &'a [Line<'static>],
+    /// What is known about the wins the solver found, one sentence each; only the window has room
+    /// for them, in its section about the winnable check.
+    pub wins: &'a [String],
 }
 
 /// The row of the panel that carries the title, its top border; a click on it hides the panel.
@@ -198,7 +201,7 @@ pub fn window_lines(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<L
         0,
         section(
             "board.guide.winnable_title",
-            keys::winnable_note(width, ctx),
+            keys::winnable_note(guide.wins, width, ctx),
             ctx,
         ),
     ));

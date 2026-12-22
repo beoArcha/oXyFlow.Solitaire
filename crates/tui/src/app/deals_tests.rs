@@ -1,13 +1,15 @@
 use std::time::Duration;
 
-use oxysol_core::{DrawCount, Session, Variant};
+use oxysol_core::curated::Difficulty;
+use oxysol_core::{DrawCount, Move, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
 use crate::input::Input;
 use crate::screens::Effect;
+use crate::screens::board::Question;
 use crate::settings::Settings;
-use crate::solver::{Answer, DealCheck, Proof};
+use crate::solver::{Answer, DealCheck, Proof, Win};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
@@ -253,6 +255,24 @@ fn a_quick_search_never_opens_its_dialog() {
     assert_eq!(h.app.board().deal(), DealCheck::Known(Proof::Winnable));
     advance_ms(&mut h, 2000);
     assert!(search_modal(&h).is_none());
+}
+
+#[test]
+fn a_found_deal_brings_its_win_to_the_board() {
+    let mut h = harness_with(true, 120, 40);
+    {
+        let mut solver = h.solver.borrow_mut();
+        solver.verdicts.insert(42, Proof::Winnable);
+        solver.deal_moves.insert(42, vec![Move::Stock; 148]);
+        solver.deal_level = Some(Difficulty::Hard);
+    }
+    h.start_first_game();
+    assert_eq!(seed_of_board(&h), Some(42));
+    let win = Win {
+        level: Some(Difficulty::Hard),
+        length: 148,
+    };
+    assert_eq!(h.app.board().win(Question::Deal), Some(win));
 }
 
 #[test]

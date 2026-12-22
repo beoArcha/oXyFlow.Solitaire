@@ -1,14 +1,15 @@
 //! Every curated seed is proven winnable at `SolveBudget::default_for` and its move list wins the
 //! deal when replayed; on that winning line the first forced finish is replayed from the record at
-//! that point. Solving every curated deal is slow, so it runs in release only; the first very easy
+//! that point. The win also gets the level the deal is listed under. Solving every curated deal is slow, so it runs in release only; the first very easy
 //! deal of every variant runs in the normal suite.
 
 #[path = "support/forced_finish.rs"]
 mod forced_finish;
 
+use oxysol_core::curated::rating::level_of_win;
 use oxysol_core::curated::{Difficulty, seeds};
 use oxysol_core::solver::{SolveBudget, Verdict, has_model, solve_report};
-use oxysol_core::{Move, Session, Variant};
+use oxysol_core::{GameOptions, Move, Session, Variant};
 use std::time::{Duration, Instant};
 
 /// The variants whose winning lines are expected to present no forced finish: a game whose
@@ -53,15 +54,17 @@ fn before_the_end(left: usize) -> String {
 }
 
 /// Solves `seed` of `variant` at `SolveBudget::default_for`, replays the winning line through a
-/// [`Session`] and requires a win. On the way it asks `forced_finish()` after every move but the
+/// [`Session`] and requires a win of the listed `level`. On the way it asks `forced_finish()` after every move but the
 /// last and replays the first answer from a session restored from the record at that point.
 fn solve_and_replay(variant: Variant, level: Difficulty, seed: u64) -> Solved {
     let report = solve_report(variant, seed, SolveBudget::default_for(variant));
+    let rated = level_of_win(variant, seed, GameOptions::DEFAULT, &[], &report, &|| false);
     let moves = winning_moves(report.verdict);
     assert!(
         moves.is_some(),
         "{variant:?} {level:?} seed {seed} is not proven winnable"
     );
+    assert_eq!(rated, Some(level), "{variant:?} seed {seed}");
     let moves = moves.unwrap_or_default();
     let mut session = Session::new(variant, seed);
     let mut forced_at = None;

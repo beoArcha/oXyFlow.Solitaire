@@ -6,6 +6,7 @@ use std::time::Instant;
 use oxysol_core::{Move, PileSnapshot};
 
 use super::BoardScreen;
+use super::win_told::WinNote;
 use super::winnable::{self, Question};
 use crate::action::WorkCommand;
 use crate::announce::Look;
@@ -135,6 +136,8 @@ impl Event {
 pub(super) enum StatusNote {
     /// A message key of `board.status.*`.
     Message(&'static str),
+    /// How hard or how long the win is that the solver found.
+    Win(WinNote),
     /// A seed copied to the clipboard, or a copy that failed.
     SeedCopy { seed: u64, copied: bool },
     /// The name of the file an export wrote.
@@ -148,9 +151,10 @@ impl StatusNote {
     pub(super) const fn status_key(&self) -> Option<&'static str> {
         match self {
             StatusNote::Message(key) => Some(*key),
-            StatusNote::SeedCopy { .. } | StatusNote::Exported(_) | StatusNote::ExportFailed => {
-                None
-            }
+            StatusNote::Win(_)
+            | StatusNote::SeedCopy { .. }
+            | StatusNote::Exported(_)
+            | StatusNote::ExportFailed => None,
         }
     }
 }
@@ -208,6 +212,7 @@ impl BoardScreen {
                 Event::new(text, tone_of(key))
             }
             StatusNote::Message(key) => Event::new(t(key).into_owned(), tone_of(key)),
+            StatusNote::Win(note) => Event::new(note.text(), Tone::Success),
             StatusNote::SeedCopy { seed, copied: true } => Event::new(
                 tf("board.status.seed_copied", &[("seed", &seed.to_string())]),
                 Tone::Success,

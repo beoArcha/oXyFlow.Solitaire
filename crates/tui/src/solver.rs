@@ -3,6 +3,8 @@
 //! has one worker thread per lane; tests use stubs) and the application collects the
 //! [`Answer`]s on every input and tick.
 
+use oxysol_core::curated::Difficulty;
+use oxysol_core::curated::rating::level_of_win;
 use oxysol_core::{
     GameOptions, Move, PyramidRules, Report, ScorpionRules, SolveBudget, Variant, Verdict,
     YukonRules, is_heavy_search, solve_stoppable_with,
@@ -37,6 +39,15 @@ pub enum DealCheck {
     /// The solver is working on it.
     Checking,
     Known(Proof),
+}
+
+/// What is told about a win the solver found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Win {
+    /// How hard it is, or `None` when the rules in play have no measured levels.
+    pub level: Option<Difficulty>,
+    /// The moves of the win, which need not be the shortest one.
+    pub length: usize,
 }
 
 /// The queue a query waits in. A solver works at most one search per lane at the same time, so
@@ -95,7 +106,9 @@ impl Query {
 }
 
 /// Checks `query` with the default budget of its variant and options, polling `stop` every
-/// [`oxysol_core::solver::STOP_POLL_NODES`] candidates.
+/// [`oxysol_core::solver::STOP_POLL_NODES`] candidates. A win also gets its level, from the measures
+/// of this one search; a stop while it is worked out makes the answer a stopped one, never a win
+/// that seems to have no level.
 pub fn solve_query(query: &Query, stop: &dyn Fn() -> bool) -> Answer {
     let budget = SolveBudget::default_for_with(query.variant, query.options);
     let report = solve_stoppable_with(
@@ -106,7 +119,24 @@ pub fn solve_query(query: &Query, stop: &dyn Fn() -> bool) -> Answer {
         budget,
         stop,
     );
-    Answer::from_report(query.id, report)
+    let level = level_of_win(
+        query.variant,
+        query.seed,
+        query.options,
+        &query.played,
+        &report,
+        stop,
+    );
+    if matches!(report.verdict, Verdict::Winnable { .. }) && stop() {
+        return Answer {
+            stopped: true,
+            ..Answer::unknown(query.id)
+        };
+    }
+    Answer {
+        level,
+        ..Answer::from_report(query.id, report)
+    }
 }
 
 /// The proof for `query`, from the engine with the default budget of its variant and options.
@@ -116,12 +146,14 @@ pub fn prove(query: &Query) -> Proof {
 }
 
 /// The verdict for the query with the same `id`, together with its winning line (empty unless
-/// `proof` is [`Proof::Winnable`]), generated positions and whether a stop signal ended it.
+/// `proof` is [`Proof::Winnable`]), the level of that win, generated positions and whether a stop
+/// signal ended it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Answer {
     pub id: u64,
     pub proof: Proof,
     pub moves: Vec<Move>,
+    pub level: Option<Difficulty>,
     pub nodes: u64,
     pub stopped: bool,
 }
@@ -133,9 +165,18 @@ impl Answer {
             id,
             proof: Proof::Unknown,
             moves: Vec::new(),
+            level: None,
             nodes: 0,
             stopped: false,
         }
+    }
+
+    /// What is told about the win, when the answer carries one.
+    pub fn win(&self) -> Option<Win> {
+        (self.proof == Proof::Winnable && !self.moves.is_empty()).then_some(Win {
+            level: self.level,
+            length: self.moves.len(),
+        })
     }
 
     fn from_report(id: u64, report: Report) -> Self {
@@ -148,6 +189,7 @@ impl Answer {
             id,
             proof,
             moves,
+            level: None,
             nodes: report.nodes,
             stopped: report.stopped,
         }

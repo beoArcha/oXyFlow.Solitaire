@@ -6,13 +6,14 @@ use std::time::Instant;
 
 use super::BoardScreen;
 use super::header::Answers;
+use super::win_told::level_text;
 use crate::action::WorkCommand;
 use crate::audio::SoundCue;
 use crate::glyphs::Glyphs;
 use crate::i18n::tf;
 use crate::input::primary_key;
 use crate::screens::Effect;
-use crate::solver::{DealCheck, Proof, solver_covers};
+use crate::solver::{DealCheck, Proof, Win, solver_covers};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
 pub(super) const NO_CHECK: &str = "board.status.winnable_off";
@@ -66,10 +67,44 @@ const fn word_key(proof: Proof) -> &'static str {
     }
 }
 
-/// The fact about one question: a sign and a word, or the solver work widget while it works.
+/// How much an answer says about a win.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Detail {
+    /// That it is one, and its level.
+    Full,
+    /// Its level alone beside the sign, for a place without room for more.
+    LevelOnly,
+}
+
+fn known(
+    question: Question,
+    proof: Proof,
+    win: Option<Win>,
+    detail: Detail,
+    glyphs: &Glyphs,
+) -> String {
+    let sign = glyphs.proof_mark(Some(proof));
+    match win.filter(|_| proof == Proof::Winnable) {
+        None => tf(word_key(proof), &[("sign", sign)]),
+        Some(win) => {
+            let level = level_text(question, win);
+            match detail {
+                Detail::Full => tf(
+                    "board.header.answer_yes_level",
+                    &[("sign", sign), ("level", &level)],
+                ),
+                Detail::LevelOnly => format!("{sign} {level}"),
+            }
+        }
+    }
+}
+
+/// The fact about one question: a sign and a word with the level of a win, or the solver work
+/// widget while it works.
 fn fact(
     question: Question,
-    check: DealCheck,
+    (check, win): (DealCheck, Option<Win>),
+    detail: Detail,
     glyphs: &Glyphs,
     reduced_motion: bool,
     frame: usize,
@@ -83,7 +118,7 @@ fn fact(
             let key = primary_key(WorkCommand::Stop).unwrap_or_default();
             with_stop_hint(text, "board.header.work_stop", seconds, &key)
         }
-        DealCheck::Known(proof) => tf(word_key(proof), &[("sign", glyphs.proof_mark(Some(proof)))]),
+        DealCheck::Known(proof) => known(question, proof, win, detail, glyphs),
     };
     Some(tf(fact_key(question), &[("answer", &answer)]))
 }
@@ -140,11 +175,21 @@ impl BoardScreen {
 
     /// The texts of the two facts about winnability.
     pub(crate) fn answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
+        self.answers_in(Detail::Full, glyphs, now)
+    }
+
+    /// The two facts with the level of a win but without the word for it, which the sign says too.
+    pub(crate) fn short_answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
+        self.answers_in(Detail::LevelOnly, glyphs, now)
+    }
+
+    fn answers_in(&self, detail: Detail, glyphs: &Glyphs, now: Instant) -> Answers {
         let (reduced_motion, frame) = (self.drawn.reduced_motion, self.work_frame);
         Answers {
             deal: fact(
                 Question::Deal,
-                self.deal,
+                (self.deal, self.deal_win),
+                detail,
                 glyphs,
                 reduced_motion,
                 frame,
@@ -152,7 +197,8 @@ impl BoardScreen {
             ),
             here: fact(
                 Question::Here,
-                self.here,
+                (self.here, self.here_win),
+                detail,
                 glyphs,
                 reduced_motion,
                 frame,
@@ -206,9 +252,11 @@ impl BoardScreen {
         self.here
     }
 
-    /// Tells the facts what is known about the position.
+    /// Tells the facts what is known about the position; what was told about an earlier win is
+    /// forgotten.
     pub fn set_here(&mut self, here: DealCheck) {
         self.here = here;
+        self.here_win = None;
         if here != DealCheck::Checking {
             self.here_started = None;
         }
@@ -232,7 +280,8 @@ impl BoardScreen {
         }
     }
 
-    /// Puts the status line to work for an answer that has just arrived, but only when the facts
+    /// Puts the status line to work for an answer that has just arrived: for a win with a level
+    /// always, because the facts leave its length out, and for any other answer only when the facts
     /// have no room for it, so the answer is told once and never lost.
     pub fn announce_answer(
         &mut self,
@@ -242,16 +291,20 @@ impl BoardScreen {
         glyphs: &Glyphs,
     ) {
         let check = DealCheck::Known(proof);
+        let win = self.win(question).filter(|_| proof == Proof::Winnable);
         let shown = fact(
             question,
-            check,
+            (check, win),
+            Detail::Full,
             glyphs,
             self.drawn.reduced_motion,
             self.work_frame,
             None,
         )
         .is_some_and(|text| self.fact_visible(&text, now, glyphs));
-        if !shown {
+        if let Some(win) = win {
+            self.announce_win(question, win, shown);
+        } else if !shown {
             self.set_message(answer_key(question, proof));
         } else if matches!(
             self.status,
@@ -266,7 +319,8 @@ impl BoardScreen {
     pub fn announce_asked(&mut self, now: Instant, glyphs: &Glyphs) {
         let sample = fact(
             Question::Here,
-            DealCheck::Checking,
+            (DealCheck::Checking, None),
+            Detail::Full,
             glyphs,
             self.drawn.reduced_motion,
             self.work_frame,
@@ -290,7 +344,8 @@ impl BoardScreen {
         };
         let sample = fact(
             question,
-            DealCheck::Checking,
+            (DealCheck::Checking, None),
+            Detail::Full,
             glyphs,
             self.drawn.reduced_motion,
             self.work_frame,
@@ -312,8 +367,11 @@ impl BoardScreen {
     }
 
     /// Repeats an answer in the status line, which is what `w` does at a position it already
-    /// knows.
+    /// knows. Of a win with a level it tells the length and the level in turn.
     pub fn repeat_answer(&mut self, question: Question, proof: Proof) {
-        self.set_message(answer_key(question, proof));
+        match self.win(question).filter(|_| proof == Proof::Winnable) {
+            Some(win) => self.repeat_win(question, win),
+            None => self.set_message(answer_key(question, proof)),
+        }
     }
 }

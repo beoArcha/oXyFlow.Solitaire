@@ -2,7 +2,11 @@
 //! each, every one proven winnable by the solver. The table is generated offline by
 //! `cargo xtask-art curated-seeds` from solver and hint measurements and checked into [`table`];
 //! this module only reads it.
+//!
+//! [`rating`] gives the same five levels to every other win of the solver.
 
+mod limits;
+pub mod rating;
 mod table;
 
 use crate::game::Variant;
@@ -11,7 +15,7 @@ use crate::game::Variant;
 pub const PER_LEVEL: usize = 3;
 
 /// How hard a curated deal is, from the easiest to the hardest.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Difficulty {
     VeryEasy,
     Easy,

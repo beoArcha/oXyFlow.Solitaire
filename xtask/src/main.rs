@@ -36,6 +36,8 @@ mod version;
     reason = "the file is shared with the build scripts; xtask uses only the git-based part"
 )]
 mod version_scheme;
+#[cfg(feature = "art")]
+mod win_levels;
 mod worktrees;
 
 use std::env;
@@ -46,7 +48,7 @@ use check::Mode;
 use error::XtaskError;
 use version::Output;
 
-const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | release <name --target <t> --version <v> [--portable] [--stem] | package-name --format <deb|rpm|exe|pkg> --target <t> --version <v> | files --target <t> | portable-marker --target <t> --out <p> | sums --dir <d> [--out <p>] | licenses --target <t> [--no-default-features] [--out <p>] | sbom --target <t> --version <v> [--no-default-features] [--out-dir <d>] | sbom-bundle --tag <tag> --in <d> [--out <p>] [--remove-sources]> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...] | site-pages)";
+const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | release <name --target <t> --version <v> [--portable] [--stem] | package-name --format <deb|rpm|exe|pkg> --target <t> --version <v> | files --target <t> | portable-marker --target <t> --out <p> | sums --dir <d> [--out <p>] | licenses --target <t> [--no-default-features] [--out <p>] | sbom --target <t> --version <v> [--no-default-features] [--out-dir <d>] | sbom-bundle --tag <tag> --in <d> [--out <p>] [--remove-sources]> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds | win-levels | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...] | site-pages)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();

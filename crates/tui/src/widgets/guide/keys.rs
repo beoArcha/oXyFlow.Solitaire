@@ -9,7 +9,7 @@ use ratatui::text::Line;
 
 use super::{Guide, available_mark};
 use crate::action::{BoardCommand, BoardInput};
-use crate::i18n::t;
+use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::screens::board::moves_panel::{
     BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, stock_label_key,
@@ -216,11 +216,22 @@ pub(super) fn goal(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Lin
         .collect()
 }
 
-/// The lines of the section that says what "winnable" means, for the guide window.
-pub(super) fn winnable_note(width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
+/// The lines of the section about the winnable check, for the guide window: the wins found, what
+/// "winnable" means and what a level says.
+pub(super) fn winnable_note(
+    wins: &[String],
+    width: usize,
+    ctx: &ViewCtx<'_>,
+) -> Vec<Line<'static>> {
     let plain = ctx.theme.style(Token::Text, Token::Surface);
-    wrap(&t("board.guide.winnable_note"), width)
-        .into_iter()
+    let key = primary_key(BoardCommand::Winnable).unwrap_or_default();
+    let notes = [
+        t("board.guide.winnable_note").into_owned(),
+        tf("board.guide.level_note", &[("key", &key)]),
+    ];
+    wins.iter()
+        .chain(&notes)
+        .flat_map(|text| wrap(text, width))
         .map(|text| Line::styled(text, plain))
         .collect()
 }

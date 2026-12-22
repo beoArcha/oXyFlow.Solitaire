@@ -15,7 +15,7 @@ use oxysol_core::{GameOptions, Move, Session, Variant};
 
 use super::App;
 use crate::screens::board::Question;
-use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
+use crate::solver::{Answer, DealCheck, Lane, Proof, Query, Win};
 
 /// The position a question was asked about.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,11 +86,17 @@ pub(super) struct Asked {
     spot: Spot,
     stage: Stage,
     moves: Vec<Move>,
+    win: Option<Win>,
 }
 
 impl Asked {
     pub(super) fn new(spot: Spot, stage: Stage, moves: Vec<Move>) -> Self {
-        Self { spot, stage, moves }
+        Self {
+            spot,
+            stage,
+            moves,
+            win: None,
+        }
     }
 
     pub(super) fn at_deal(spot: Spot) -> Self {
@@ -203,7 +209,13 @@ impl App {
 
     pub(super) fn show_here(&mut self) {
         let here = self.here_check();
+        let win = match self.winnable.as_ref() {
+            Some(asked) if asked.is_at_deal() => self.screens.board.win(Question::Deal),
+            Some(asked) => asked.win,
+            None => None,
+        };
         self.screens.board.set_here(here);
+        self.screens.board.set_win(Question::Here, win);
     }
 
     /// Called after every input, once all its moves are made: an answer about a position the game
@@ -248,12 +260,13 @@ impl App {
 
     /// The answer of the solver for the position asked about.
     pub(super) fn on_position_answer(&mut self, answer: Answer) {
-        let proof = answer.proof;
+        let (proof, win) = (answer.proof, answer.win());
         let moves = answer.moves;
         self.set_stage(Stage::Known(proof));
         let spot = self.winnable.as_ref().map(|asked| asked.spot.clone());
         if let Some(asked) = self.winnable.as_mut() {
             asked.moves = moves.clone();
+            asked.win = win;
         }
         if proof == Proof::Winnable {
             if let Some(base) = spot {
@@ -270,6 +283,8 @@ impl App {
         }
     }
 
+    /// A position that can be won makes the deal winnable and ends a check of the deal that still
+    /// runs. The level of the deal then stays unknown, because only that check measures it.
     fn deal_follows_position(&mut self) {
         if self.screens.board.deal() == DealCheck::Known(Proof::Winnable) {
             return;
@@ -284,7 +299,8 @@ impl App {
     }
 
     /// The check of the deal has answered. While a question is open, a deal that cannot be won
-    /// settles a position that was being checked or was left unknown, and both answers are told.
+    /// settles a position that was being checked or was left unknown. The status line belongs to the
+    /// question asked last: after a question about a position the facts alone tell about the deal.
     pub(super) fn on_deal_answer(&mut self, proof: Proof, moves: &[Move]) {
         let Some(stage) = self.winnable.as_ref().map(|asked| asked.stage) else {
             return;
@@ -297,9 +313,11 @@ impl App {
             self.set_stage(Stage::Known(Proof::Unwinnable));
         }
         self.show_here();
-        self.screens
-            .board
-            .announce_answer(Question::Deal, proof, self.now, &self.glyphs);
+        if stage == Stage::AtDeal {
+            self.screens
+                .board
+                .announce_answer(Question::Deal, proof, self.now, &self.glyphs);
+        }
         if refutes {
             self.screens
                 .board

@@ -58,6 +58,7 @@ names the file and the line. A debugger that needs the full information gets it 
 | `cargo xtask report` | prints the last check result as Markdown (including the `## Check result` heading); paste it into the PR | run after `check` |
 | `cargo xtask-art icon [--check]` | builds the application icons from SVG sources; `--check` verifies without writing | authoring |
 | `cargo xtask-art curated-seeds` | scans and prints curated seed candidates for the catalog | authoring |
+| `cargo xtask-art win-levels` | measures how hard the wins of every set of rules are and writes the limits of the five levels, `limits.toml` and `limits.rs` under `crates/core/src/curated/`; run it in a release build | after a change to a solver, a budget, a rule option or the rule hints |
 | `cargo xtask-art scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...]` | builds `oxysol` with `--features dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50` into `target/scenarios/` (a viewport below the minimum grid is skipped for a scenario that opens entries by id); `--strict` passes `--dev-strict` through | after a change to the interface |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys against `en-US` (from the working tree or `--ref <git-ref>`) | translations |
 | `cargo xtask-art screenshots` | regenerates the SVG screenshots and animations of the player site (see "Player site") | run by hand; commit the result |
@@ -116,7 +117,7 @@ nothing on every pull request.
 A PR that also touches any other file runs the full gate.
 
 The commands that need the application crates or the SVG renderer (`icon`, `locale-diff`, `screenshots`,
-`curated-seeds`, `scenarios`, `site-pages`) are behind the `art` feature of `xtask`, so the other commands build in
+`curated-seeds`, `win-levels`, `scenarios`, `site-pages`) are behind the `art` feature of `xtask`, so the other commands build in
 seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask --features art --`).
 
 ## Workflows
