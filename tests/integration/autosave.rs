@@ -3,6 +3,7 @@
 //! full game cannot be driven from outside, because the cursor is internal to the board.
 
 use oxysol::solver::ThreadSolver;
+use oxysol::storage::quarantine_path;
 use oxysol::theme::load_user_theme;
 use oxysol_core::{DrawCount, PileSnapshot, Session, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
@@ -144,6 +145,49 @@ fn a_corrupt_save_alerts_is_removed_and_the_menu_stays() {
     drop(player);
 
     assert!(matches!(home.open().load_game(), Ok(None)));
+}
+
+#[test]
+fn a_damaged_database_alerts_once_and_the_next_start_is_quiet() {
+    let home = TempHome::new();
+    std::fs::write(home.database_file(), b"not a database".repeat(80)).expect("the damaged file");
+
+    let mut player = launch(Box::new(home.open()));
+    assert_eq!(player.app.screen(), Screen::MainMenu);
+    assert_eq!(player.alert_key(), Some("common.error.database_damaged"));
+    player.press(KeyCode::Enter);
+    assert!(player.app.modal().is_none());
+    play_some_moves(&mut player);
+    drop(player);
+    assert!(quarantine_path(&home.database_file()).exists());
+
+    let player = launch(Box::new(home.open()));
+    assert!(player.app.modal().is_none());
+    assert!(matches!(home.open().load_game(), Ok(Some(_))));
+}
+
+#[test]
+fn a_damaged_database_and_an_unreadable_theme_alert_one_after_the_other() {
+    let home = TempHome::new();
+    std::fs::write(home.database_file(), b"not a database".repeat(80)).expect("the damaged file");
+    std::fs::write(home.paths().theme_file(), "field_edge = ").expect("the broken theme");
+
+    let theme = load_user_theme(home.paths());
+    let mut player = TestApp::with_user_theme(Box::new(home.open()), SEED, theme);
+    let first = player.alert_key();
+    player.press(KeyCode::Enter);
+    let second = player.alert_key();
+    player.press(KeyCode::Enter);
+    assert!(player.app.modal().is_none());
+    let shown = [first, second];
+    assert!(
+        shown.contains(&Some("common.error.database_damaged")),
+        "{shown:?}"
+    );
+    assert!(
+        shown.contains(&Some("settings.theme.user_unreadable")),
+        "{shown:?}"
+    );
 }
 
 #[test]

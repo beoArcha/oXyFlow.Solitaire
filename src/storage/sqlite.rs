@@ -249,6 +249,10 @@ impl SqliteStorage {
 }
 
 impl Storage for SqliteStorage {
+    fn damaged_database_set_aside(&self) -> bool {
+        self.quarantined.is_some()
+    }
+
     fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
         Ok(self.read_settings()?)
     }

@@ -43,20 +43,17 @@ fn a_fresh_database_is_stamped_with_the_supported_version() {
 }
 
 #[test]
-fn a_corrupt_file_is_renamed_and_the_next_open_starts_empty() {
+fn a_corrupt_file_is_set_aside_and_a_new_empty_database_opens() {
     let home = TempHome::new();
     let file = home.database_file();
     let garbage = b"this is certainly not a sqlite database file".repeat(40);
     assert!(std::fs::write(&file, &garbage).is_ok());
 
-    let first = SqliteStorage::open(home.paths());
-    assert!(matches!(first, Err(StorageError::Corrupt { .. })));
-    assert!(!file.exists());
+    let storage = SqliteStorage::open(home.paths()).expect("a new empty database opens");
     let quarantined = quarantine_path(&file);
     assert!(quarantined.ends_with(format!("{DATABASE_FILE}.corrupt")));
     assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == garbage));
-
-    let storage = home.open();
+    assert!(storage.damaged_database_set_aside());
     assert!(matches!(storage.load_settings(), Ok(None)));
     assert!(matches!(storage.load_game(), Ok(None)));
     assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
@@ -71,20 +68,44 @@ fn a_corrupt_file_replaces_an_older_quarantined_one() {
 
     let first = b"this is certainly not a sqlite database file".repeat(20);
     assert!(std::fs::write(&file, &first).is_ok());
-    let result = SqliteStorage::open(home.paths());
-    assert!(matches!(result, Err(StorageError::Corrupt { .. })));
-    assert!(!file.exists());
+    let storage = SqliteStorage::open(home.paths()).expect("a new empty database opens");
     assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == first));
+    assert!(storage.damaged_database_set_aside());
+    drop(storage);
 
     let second = b"nor is this one a database file".repeat(20);
     assert!(std::fs::write(&file, &second).is_ok());
-    let again = SqliteStorage::open(home.paths());
-    assert!(matches!(again, Err(StorageError::Corrupt { .. })));
+    let again = SqliteStorage::open(home.paths()).expect("a new empty database opens");
     assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == second));
+    assert!(again.damaged_database_set_aside());
+    drop(again);
 
     let storage = home.open();
     assert!(matches!(storage.load_settings(), Ok(None)));
     assert!(matches!(storage.history(), Ok(ref rows) if rows.is_empty()));
+}
+
+#[test]
+fn a_damaged_database_with_a_journal_still_opens_a_new_empty_database() {
+    let home = TempHome::new();
+    let file = home.database_file();
+    let garbage = b"this is certainly not a sqlite database file".repeat(40);
+    assert!(std::fs::write(&file, &garbage).is_ok());
+
+    let journal = {
+        let mut name = file.as_os_str().to_owned();
+        name.push("-journal");
+        std::path::PathBuf::from(name)
+    };
+    assert!(std::fs::write(&journal, b"journal data").is_ok());
+
+    let storage = SqliteStorage::open(home.paths()).expect("a new empty database opens");
+    let quarantined = quarantine_path(&file);
+
+    assert!(quarantined.exists());
+    assert!(matches!(std::fs::read(&quarantined), Ok(ref bytes) if *bytes == garbage));
+    assert!(storage.damaged_database_set_aside());
+    assert!(matches!(storage.load_settings(), Ok(None)));
 }
 
 #[test]

@@ -95,6 +95,7 @@ storage = "Zapis do bazy danych nie powiódł się. Gra toczy się dalej bez zap
 clear_history = "Nie udało się wyczyścić historii. Wciąż istnieje."
 settings_load = "Nie udało się odczytać zapisanych ustawień. Zastosowano domyślne."
 resume = "Nie udało się przywrócić zapisanej gry."
+database_damaged = "Baza danych była uszkodzona. Została odłożona jako oxysol.db.corrupt, a gra zaczyna z pustą bazą."
 
 [celebration]
 drum_roll_1 = "Równy werbel"

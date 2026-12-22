@@ -95,6 +95,7 @@ storage = "Veritabanına kaydetme başarısız oldu. Oyun kaydetmeden devam ediy
 clear_history = "Geçmiş silinemedi. Hâlâ duruyor."
 settings_load = "Kayıtlı ayarlar okunamadı. Varsayılanlar kullanılıyor."
 resume = "Kayıtlı oyun geri yüklenemedi."
+database_damaged = "Veritabanı bozuktu. oxysol.db.corrupt olarak kenara alındı ve oyun boş bir veritabanıyla başlıyor."
 
 [celebration]
 drum_roll_1 = "Sabit davul gümbürtüsü"
