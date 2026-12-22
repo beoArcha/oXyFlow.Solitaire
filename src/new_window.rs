@@ -215,9 +215,11 @@ pub fn plans(context: &Context) -> Vec<Plan> {
     }
 }
 
-fn command_of(plan: &Plan) -> Command {
+fn command_of(plan: &Plan, env: &[(String, String)]) -> Command {
     let mut command = Command::new(&plan.program);
-    command.args(&plan.args);
+    command
+        .args(&plan.args)
+        .envs(env.iter().map(|(name, value)| (name, value)));
     #[cfg(windows)]
     if plan.new_console {
         std::os::windows::process::CommandExt::creation_flags(&mut command, CREATE_NEW_CONSOLE);
@@ -236,7 +238,7 @@ pub fn open(context: &Context) -> Result<(), NewWindowError> {
     let mut tried = Vec::new();
     let mut last = None;
     for plan in plans(context) {
-        match command_of(&plan).spawn() {
+        match command_of(&plan, &context.env).spawn() {
             Ok(_child) => return Ok(()),
             Err(error) => {
                 tracing::debug!(program = %plan.label(), %error, "the console window cannot be started");

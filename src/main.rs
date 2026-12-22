@@ -76,24 +76,12 @@ fn relaunch(raw: &[String]) -> Result<(), AppError> {
     let level = std::env::var(logging::LEVEL_VARIABLE).ok();
     let _log = start_logging(&paths, level.as_deref(), true);
     let mut context = new_window::Context::current(raw)?;
-    mark_relaunch(&mut context);
-    tracing::info!(exe = %context.exe.display(), "opening oXySol in a new console window");
-    new_window::open(&context)?;
-    Ok(())
-}
-
-#[allow(
-    unsafe_code,
-    reason = "the relaunch marker has to reach the child process before any thread starts"
-)]
-fn mark_relaunch(context: &mut new_window::Context) {
-    // SAFETY: `relaunch` runs on the only thread before the game starts any worker or audio thread.
-    unsafe {
-        std::env::set_var(logging::RELAUNCH_VARIABLE, "1");
-    }
     context
         .env
         .push((logging::RELAUNCH_VARIABLE.to_owned(), "1".to_owned()));
+    tracing::info!(exe = %context.exe.display(), "opening oXySol in a new console window");
+    new_window::open(&context)?;
+    Ok(())
 }
 
 fn start_logging(
