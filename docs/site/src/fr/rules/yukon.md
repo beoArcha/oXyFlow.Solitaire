@@ -9,7 +9,7 @@ Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construit
 ## Disposition
 
 - Sept colonnes. La première contient une carte visible ; les autres, de 1 à 6 cartes face cachée sous cinq cartes visibles.
-- Les 52 cartes sont distribuées. Il n'y a ni pioche ni nouvelle donne.
+- Yukon, Solitaire russe, Alaska et Moosehide distribuent les 52 cartes ; il n'y a ni pioche ni nouvelle donne.
 - Le solitaire russe distribue de la même façon, mais construit les colonnes en descendant dans une même enseigne au lieu d'alterner les couleurs : un 6 de cœur ne va que sur un 7 de cœur.
 - Alaska distribue de la même façon, mais construit les colonnes en montant ou en descendant d'un rang dans une même enseigne : un 6 de cœur ne va que sur un 5 ou un 7 de cœur.
 - Moosehide distribue de la même façon, mais construit les colonnes en descendant d'un rang dans n'importe quelle enseigne sauf la même : un 6 de trèfle va sur un 7 de pique, un 6 de pique non.
@@ -34,7 +34,7 @@ Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construit
 - **h** — Met en surbrillance un coup possible.
 - **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
-À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher.
+À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible.
 
 ## Conseils
 

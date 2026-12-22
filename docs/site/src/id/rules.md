@@ -10,7 +10,7 @@
   - **Eight Off** — Delapan sel bebas, empat terisi di awal; susun menurut jenis, raja di kolom kosong.
   - **Seahaven Towers** — Sepuluh kolom, empat sel (dua terisi); susun menurut jenis, raja di kolom kosong.
 - [Piramida](rules/pyramid.md) — Hapus pasangan yang berjumlah 13; raja dihapus sendiri.
-- [Yukon](rules/yukon.md) — Pindahkan kartu terbuka apa pun beserta semua kartu di atasnya; tidak ada stok.
+- [Yukon](rules/yukon.md) — Pindahkan kartu terbuka apa pun beserta semua kartu di atasnya.
 - [Kalajengking](rules/scorpion.md)
   - **Kalajengking** — Susun empat rangkaian turun dari raja ke as dalam satu jenis; kolom kosong hanya untuk raja.
   - **Tawon** — Susun empat rangkaian turun dari raja ke as dalam satu jenis; kartu apa pun boleh di kolom kosong.

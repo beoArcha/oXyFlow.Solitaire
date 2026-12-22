@@ -10,7 +10,7 @@
   - **Eight Off** — Acht vrije cellen, vier gevuld; bouw in kleur, koningen op lege kolommen.
   - **Seahaven Towers** — Tien kolommen, vier cellen (twee gevuld); in kleur, koningen op lege.
 - [Piramide](rules/pyramid.md) — Verwijder paren die samen 13 vormen; een koning telt alleen.
-- [Yukon](rules/yukon.md) — Elke open kaart verhuist met alle kaarten erop; er is geen stapel.
+- [Yukon](rules/yukon.md) — Elke open kaart verhuist met alle kaarten erop.
 - [Schorpioen](rules/scorpion.md)
   - **Schorpioen** — Bouw vier reeksen van koning tot aas in één kleur; lege kolommen voor koningen.
   - **Wesp** — Bouw vier reeksen van koning tot aas in één kleur; elke kaart past op een lege kolom.

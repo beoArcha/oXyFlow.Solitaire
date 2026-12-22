@@ -9,7 +9,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hrom�
 ## Rozložení
 
 - Sedm sloupců. První drží jednu kartu lícem nahoru; ostatní mají 1 až 6 zakrytých karet pod pěti kartami lícem nahoru.
-- Všech 52 karet je rozdáno. Balíček není a znovu se nerozdává.
+- Yukon, Ruský pasiáns, Aljaška a Moosehide rozdávají všech 52 karet; balíček není a znovu se nerozdává.
 - Ruský pasiáns rozdává stejně, ale sloupce staví sestupně v jedné barvě místo střídání barev: srdcová šestka jde jen na srdcovou sedmičku.
 - Aljaška rozdává stejně, ale sloupce staví nahoru nebo dolů o jednu hodnotu v jedné barvě: srdcová šestka jde jen na srdcovou pětku nebo srdcovou sedmičku.
 - Moosehide rozdává stejně, ale sloupce staví dolů o jednu hodnotu v libovolné barvě kromě téže: křížová šestka jde na pikovou sedmičku, piková šestka ne.
@@ -34,7 +34,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hrom�
 - **h** — Zvýrazněte možný tah.
 - **w** — Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet.
 
-Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu.
+Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl.
 
 ## Tipy
 

@@ -29,7 +29,7 @@ Mută toate cele 52 de cărți pe cele patru fundații, construind fiecare culoa
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.
 
-Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație; clic pe pachet ca să tragi.
+Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație.
 
 ## Sfaturi
 

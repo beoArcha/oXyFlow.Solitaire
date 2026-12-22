@@ -251,6 +251,35 @@ fn longest<I: IntoIterator<Item = String>>(names: I) -> String {
 }
 
 #[test]
+fn en_us_wording_uses_one_spelling_one_term_and_one_name() {
+    set_locale(Locale::EnUs);
+    let back = t("settings.graphics.back");
+    assert!(
+        back.contains("center") && !back.contains("centre"),
+        "{back}"
+    );
+    assert_eq!(
+        t("settings.hint_knowledge.player").as_ref(),
+        "Player's view"
+    );
+    assert_eq!(t("menu.footer.close").as_ref(), "Close");
+    assert_eq!(
+        t("board.status.no_waste_card").as_ref(),
+        "The waste is empty."
+    );
+    assert_eq!(
+        t("common.variant.yukon_australian").as_ref(),
+        "Australian Patience"
+    );
+    assert_eq!(t("help.action.run_more").as_ref(), "Larger run size");
+    assert_eq!(t("help.action.run_less").as_ref(), "Smaller run size");
+    assert!(t("rules.control.run").contains("run size"));
+    assert!(t("board.action.run").contains("run size"));
+    assert_eq!(t("board.guide.run").as_ref(), "run size");
+    set_locale(Locale::EnUs);
+}
+
+#[test]
 fn now_row_names_fit_forty_columns_for_a_tableau_pile() {
     for locale in Locale::ALL {
         set_locale(locale);

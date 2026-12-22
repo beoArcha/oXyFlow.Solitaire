@@ -33,7 +33,7 @@ Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe v
 - **h** — Hebe einen möglichen Zug hervor.
 - **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
-Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht.
+Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel.
 
 ## Tipps
 

@@ -475,3 +475,31 @@ fn the_footer_shows_the_tab_entry_at_100x30_in_every_offered_locale() {
         );
     }
 }
+
+#[test]
+fn the_open_language_list_footer_says_esc_close_and_closes_by_click() {
+    for locale in Locale::offered() {
+        let mut h = harness(locale, TRUE_COLOR, 100, 30);
+        focus_selector(&mut h);
+        h.press(KeyCode::Enter);
+        let footer = h.lines().last().cloned().unwrap_or_default();
+        let close = crate::i18n::t("menu.footer.close");
+        let expected = format!("Esc {close}");
+        assert!(
+            footer.contains(&expected),
+            "footer in {locale:?} should contain {expected:?}, got: {footer:?}"
+        );
+        assert!(
+            !footer.contains(crate::i18n::t("help.action.quit").as_ref()),
+            "footer in {locale:?} should not say Quit, got: {footer:?}"
+        );
+        let Some((column, row)) = h.find(&expected) else {
+            panic!("{locale:?}: {expected:?} not found in footer");
+        };
+        h.click(column, row);
+        assert!(
+            !h.text().contains('●'),
+            "{locale:?}: clicking Close leaves the list open"
+        );
+    }
+}

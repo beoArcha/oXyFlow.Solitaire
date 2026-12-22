@@ -33,7 +33,7 @@ Sposta tutte le 52 carte sulle quattro fondazioni. Ciascuna fondazione cresce pe
 - **h** — Evidenzia una mossa disponibile.
 - **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
-Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare.
+Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore.
 
 ## Consigli
 

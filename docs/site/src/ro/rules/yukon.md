@@ -9,7 +9,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se con
 ## Așezare
 
 - Șapte coloane. Prima are o carte cu fața în sus; celelalte au de la 1 la 6 cărți întoarse sub cinci cărți cu fața în sus.
-- Toate cele 52 de cărți sunt împărțite. Nu există pachet și nicio reîmpărțire.
+- Yukon, Solitaire rusesc, Alaska și Moosehide împart toate cele 52 de cărți; nu există pachet și nicio reîmpărțire.
 - Solitaire rusesc împarte la fel, dar construiește coloanele descrescător într-o singură culoare în loc de culori alternate: un 6 de inimă merge doar pe un 7 de inimă.
 - Alaska împarte la fel, dar construiește coloanele în sus sau în jos cu un rang, într-o singură culoare: un 6 de inimă merge doar pe un 5 de inimă sau pe un 7 de inimă.
 - Moosehide împarte la fel, dar construiește coloanele descrescător cu un rang, în orice culoare diferită de a ei: un 6 de treflă merge pe un 7 de pică, un 6 de pică nu.
@@ -34,7 +34,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se con
 - **h** — Evidențiază o mutare pe care o poți face.
 - **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
-Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație; clic pe pachet ca să tragi.
+Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație.
 
 ## Sfaturi
 

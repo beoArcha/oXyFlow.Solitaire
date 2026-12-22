@@ -33,7 +33,7 @@ bakers_game = "Como FreeCell, mas as colunas descem no mesmo naipe."
 eight_off = "Oito células livres, quatro cheias; mesmo naipe, reis em colunas vazias."
 seahaven_towers = "Dez colunas, quatro células (duas cheias); mesmo naipe, reis em vazias."
 pyramid = "Remova pares que somam 13; o rei é removido sozinho."
-yukon = "Qualquer carta aberta se move com as cartas sobre ela; não há monte."
+yukon = "Qualquer carta aberta se move com as cartas sobre ela."
 scorpion = "Monte quatro sequências de rei a ás no mesmo naipe; colunas vazias só para reis."
 wasp = "Monte quatro sequências de rei a ás no mesmo naipe; qualquer carta vai em coluna vazia."
 three_blind_mice = "Monte quatro sequências de rei a ás; dez colunas, duas cartas de reserva e sem monte."
@@ -78,6 +78,7 @@ label = "Como jogar"
 
 [footer]
 open = "Abrir"
+close = "Fechar"
 play = "Jogar"
 seed_options = "Opções de semente"
 language = "Idioma"
@@ -107,7 +108,7 @@ clear = "Esc limpa"
 [winnable]
 on_hint = "Ativo: um novo jogo busca uma partida com vitória comprovada; sementes digitadas são usadas diretamente"
 off_hint = "Desativado: um novo jogo sorteia qualquer partida, vencível ou não"
-options_hint = "Ligado: um jogo novo busca uma partida vencível, exceto jogos com regras alteradas (Configurações)"
+options_hint = "Ligado: um jogo novo busca uma partida vencível, também com regras alteradas (Configurações)"
 no_search_hint = "Ligado, mas este jogo não tem busca: qualquer partida pode sair"
 
 [low_vision]

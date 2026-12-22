@@ -144,7 +144,7 @@ the guide and the possible moves sit beside the board. Press `?` in the game for
 | `Esc` | Put the cards back |
 | `s` | Turn stock; in Spider, Scorpion and Wasp, deal a row |
 | `a` / `e` | Quick move the card under the cursor / the waste card |
-| `+` / `-` | Select more / fewer cards in a run |
+| `+` / `-` | Change run size |
 | `u` (`Ctrl+Z`) / `r` (`Ctrl+Y`) | Undo / redo |
 | `h` / `w` | Hint / is it winnable? |
 | `t` | Stop the winnable check |

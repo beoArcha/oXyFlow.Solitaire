@@ -190,7 +190,7 @@ fn e_does_nothing_with_no_waste_card_or_no_legal_destination() {
         put_cursor(&mut h, PileRef::Tableau(0));
         h.type_char('e');
         assert_eq!(moves_made(&h), 0, "{variant:?} empty waste");
-        assert_eq!(status(&h), Some(status::NO_TARGETS), "{variant:?}");
+        assert_eq!(status(&h), Some(status::NO_WASTE_CARD), "{variant:?}");
         assert_eq!(cues(&h).last(), Some(&SoundCue::Illegal), "{variant:?}");
         assert_eq!(cursor(&h).0, PileRef::Tableau(0), "{variant:?}");
 
@@ -219,7 +219,16 @@ fn e_does_nothing_with_no_waste_card_or_no_legal_destination() {
         let mut h = start(no_waste, 5);
         h.type_char('e');
         assert_eq!(moves_made(&h), 0, "{no_waste:?}");
-        assert_eq!(status(&h), Some(status::NO_TARGETS), "{no_waste:?}");
+        assert_eq!(status(&h), Some(status::NO_WASTE_CARD), "{no_waste:?}");
         assert_eq!(cues(&h).last(), Some(&SoundCue::Illegal), "{no_waste:?}");
     }
+}
+
+#[test]
+fn an_empty_waste_says_the_waste_is_empty() {
+    crate::i18n::set_locale(crate::i18n::Locale::EnUs);
+    assert_eq!(
+        crate::i18n::t(status::NO_WASTE_CARD).as_ref(),
+        "The waste is empty."
+    );
 }

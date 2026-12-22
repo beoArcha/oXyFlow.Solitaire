@@ -10,7 +10,7 @@
   - **Eight Off** — Ocho celdas libres, cuatro llenas; mismo palo, reyes en columnas vacías.
   - **Seahaven Towers** — Diez columnas, cuatro celdas (dos llenas); mismo palo, reyes en vacías.
 - [Pirámide](rules/pyramid.md) — Elimina parejas que sumen 13; el rey se elimina solo.
-- [Yukon](rules/yukon.md) — Cualquier carta boca arriba se mueve con las que tiene encima; no hay mazo.
+- [Yukon](rules/yukon.md) — Cualquier carta boca arriba se mueve con las que tiene encima.
 - [Escorpión](rules/scorpion.md)
   - **Escorpión** — Forma cuatro secuencias del rey al as del mismo palo; huecos solo para reyes.
   - **Avispa** — Forma cuatro secuencias del rey al as del mismo palo; cualquier carta va en un hueco.

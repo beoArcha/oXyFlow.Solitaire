@@ -6,7 +6,7 @@ use ratatui::widgets::Paragraph;
 use super::banner;
 use super::items::entries;
 use super::resume;
-use super::{FOOTER, FOOTER_MARGIN, MainMenu, MenuFocus, Stage};
+use super::{FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, Stage};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::theme::Token;
@@ -93,7 +93,11 @@ impl MainMenu {
         } else {
             self.banner.clear();
         }
-        let segments = footer::key_segments(&FOOTER);
+        let segments = if self.picker.is_open() {
+            footer::key_segments(&LANGUAGE_FOOTER)
+        } else {
+            footer::key_segments(&FOOTER)
+        };
         let (keys_w, align, right_line) = match ctx.notice {
             Some(notice) => {
                 let kw: usize = segments.iter().map(|s| s.text.chars().count()).sum();

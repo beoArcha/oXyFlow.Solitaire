@@ -38,6 +38,7 @@ undo = "Annule le dernier coup."
 hint = "Met en surbrillance un coup possible."
 winnable = "Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes."
 mouse = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher."
+mouse_no_stock = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible."
 mouse_scorpion = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Au Scorpion et à Guêpe, clique sur la pioche pour distribuer."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Appuie sur {hint} pour afficher une paire ou un tirage disponible."
 [yukon]
 goal = "Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construite par couleur, de l'as au roi."
 layout_1 = "Sept colonnes. La première contient une carte visible ; les autres, de 1 à 6 cartes face cachée sous cinq cartes visibles."
-layout_2 = "Les 52 cartes sont distribuées. Il n'y a ni pioche ni nouvelle donne."
+layout_2 = "Yukon, Solitaire russe, Alaska et Moosehide distribuent les 52 cartes ; il n'y a ni pioche ni nouvelle donne."
 layout_3 = "Le solitaire russe distribue de la même façon, mais construit les colonnes en descendant dans une même enseigne au lieu d'alterner les couleurs : un 6 de cœur ne va que sur un 7 de cœur."
 layout_4 = "Alaska distribue de la même façon, mais construit les colonnes en montant ou en descendant d'un rang dans une même enseigne : un 6 de cœur ne va que sur un 5 ou un 7 de cœur."
 layout_5 = "Moosehide distribue de la même façon, mais construit les colonnes en descendant d'un rang dans n'importe quelle enseigne sauf la même : un 6 de trèfle va sur un 7 de pique, un 6 de pique non."

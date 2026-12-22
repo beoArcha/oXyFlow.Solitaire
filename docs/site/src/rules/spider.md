@@ -26,7 +26,7 @@ Build eight complete runs of one suit, from king down to ace. Each finished run 
 - **Enter / Space** — Pick up the cards under the cursor, then press again on a target pile to drop them.
 - **Esc** — Cancel the cards you picked up, or leave the game.
 - **s** — Deal a new row from the stock.
-- **+/-** — Pick up more or fewer cards of a column.
+- **+/-** — Change the run size: pick up more or fewer cards of a column.
 - **a** — Send the cards under the cursor to the best target.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.

@@ -38,6 +38,7 @@ undo = "Annulla l'ultima mossa."
 hint = "Evidenzia una mossa disponibile."
 winnable = "Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte."
 mouse = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare."
+mouse_no_stock = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore."
 mouse_scorpion = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. A Scorpione e Vespa, clicca sul mazzo per distribuire."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Premi {hint} per vedere una coppia o una pescata disponibile."
 [yukon]
 goal = "Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per seme, dall'asso al re."
 layout_1 = "Sette colonne. La prima contiene una carta scoperta; le altre da 1 a 6 carte coperte sotto cinque carte scoperte."
-layout_2 = "Vengono distribuite tutte le 52 carte. Non c'è mazzo né nuova distribuzione."
+layout_2 = "Yukon, Solitario russo, Alaska e Moosehide distribuiscono tutte le 52 carte; non c'è mazzo né nuova distribuzione."
 layout_3 = "Il solitario russo distribuisce allo stesso modo, ma costruisce le colonne in ordine decrescente nello stesso seme invece che a colori alternati: un 6 di cuori va solo su un 7 di cuori."
 layout_4 = "Alaska distribuisce allo stesso modo, ma le colonne si costruiscono salendo o scendendo di un valore nello stesso seme: un 6 di cuori va solo su un 5 o un 7 di cuori."
 layout_5 = "Moosehide distribuisce allo stesso modo, ma le colonne si costruiscono scendendo di un valore in qualsiasi seme tranne lo stesso: un 6 di fiori va su un 7 di picche, un 6 di picche no."

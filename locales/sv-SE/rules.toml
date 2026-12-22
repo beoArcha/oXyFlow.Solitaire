@@ -38,6 +38,7 @@ undo = "Ta tillbaka det sista draget."
 hint = "Markera ett drag du kan göra."
 winnable = "Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt."
 mouse = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra."
+mouse_no_stock = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål."
 mouse_scorpion = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. I Skorpionen och Getingen: klicka på talongen för att dela ut."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Tryck {hint} för att se ett tillgängligt par eller vilka kort du kan
 [yukon]
 goal = "Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en färg, från ess till kung."
 layout_1 = "Sju kolumner. Den första håller ett uppåtvänt kort; de andra håller 1 till 6 nedåtvända kort med fem uppåtvända kort överst."
-layout_2 = "Alla 52 kort delas ut. Det finns ingen talong, och korten delas inte ut på nytt."
+layout_2 = "Yukon, Rysk patiens, Alaska och Moosehide delar ut alla 52 kort; det finns ingen talong, och korten delas inte ut på nytt."
 layout_3 = "Rysk patiens delas ut på samma sätt, men bygger kolumner neråt i en färg i stället för växlande kulörer: en hjärter sexa går endast på en hjärter sjua."
 layout_4 = "Alaska delas ut på samma sätt, men bygger kolumner uppåt eller neråt med en valör i en färg: en hjärter sexa går endast på en hjärter femma eller hjärter sjua."
 layout_5 = "Moosehide delas ut på samma sätt, men bygger kolumner neråt med en valör i valfri färg utom samma: en klöver sexa går på en spader sjua, en spader sexa gör det inte."

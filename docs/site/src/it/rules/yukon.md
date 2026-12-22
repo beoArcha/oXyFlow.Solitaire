@@ -9,7 +9,7 @@ Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per se
 ## Disposizione
 
 - Sette colonne. La prima contiene una carta scoperta; le altre da 1 a 6 carte coperte sotto cinque carte scoperte.
-- Vengono distribuite tutte le 52 carte. Non c'è mazzo né nuova distribuzione.
+- Yukon, Solitario russo, Alaska e Moosehide distribuiscono tutte le 52 carte; non c'è mazzo né nuova distribuzione.
 - Il solitario russo distribuisce allo stesso modo, ma costruisce le colonne in ordine decrescente nello stesso seme invece che a colori alternati: un 6 di cuori va solo su un 7 di cuori.
 - Alaska distribuisce allo stesso modo, ma le colonne si costruiscono salendo o scendendo di un valore nello stesso seme: un 6 di cuori va solo su un 5 o un 7 di cuori.
 - Moosehide distribuisce allo stesso modo, ma le colonne si costruiscono scendendo di un valore in qualsiasi seme tranne lo stesso: un 6 di fiori va su un 7 di picche, un 6 di picche no.
@@ -34,7 +34,7 @@ Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per se
 - **h** — Evidenzia una mossa disponibile.
 - **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
-Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare.
+Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore.
 
 ## Consigli
 

@@ -33,7 +33,7 @@ bakers_game = "Jako FreeCell, ale sloupce se staví dolů v jedné barvě."
 eight_off = "Osm volných polí, čtyři na začátku obsazená; staví se podle barvy, na prázdné místo jen králové."
 seahaven_towers = "Deset sloupců, čtyři pole (dvě obsazená); staví se podle barvy, na prázdné místo jen králové."
 pyramid = "Odstraňujte dvojice, které dávají 13; král se odstraňuje sám."
-yukon = "Přesunout lze libovolnou odkrytou kartu se všemi kartami na ní; balíček tu není."
+yukon = "Přesunout lze libovolnou odkrytou kartu se všemi kartami na ní."
 scorpion = "Sestavte čtyři řady od krále dolů k esu v jedné barvě; prázdný sloupec přijme jen krále."
 wasp = "Sestavte čtyři řady od krále dolů k esu v jedné barvě; libovolná karta smí na prázdný sloupec."
 three_blind_mice = "Sestavte čtyři řady podle barvy od krále k esu; deset sloupců, dvě záložní karty a žádný balíček."
@@ -79,6 +79,7 @@ label = "Jak hrát"
 
 [footer]
 open = "Otevřít"
+close = "Zavřít"
 play = "Hrát"
 seed_options = "Možnosti seedu"
 language = "Jazyk"
@@ -108,7 +109,7 @@ clear = "Esc vymaže"
 [winnable]
 on_hint = "Zapnuto: nová hra hledá vyhratelné rozdání; zadaný seed se rozdá tak, jak je"
 off_hint = "Vypnuto: nová hra rozdá libovolné rozdání, vyhratelné i ne"
-options_hint = "Zapnuto: nová hra hledá vyhratelné rozdání, kromě her se změněnými pravidly (Nastavení)"
+options_hint = "Zapnuto: nová hra hledá vyhratelné rozdání, i se změněnými pravidly (Nastavení)"
 no_search_hint = "Zapnuto, ale tato hra hledání nemá: může vyjít libovolné rozdání"
 
 [low_vision]

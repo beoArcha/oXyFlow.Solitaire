@@ -38,6 +38,7 @@ undo = "Vraťte poslední tah."
 hint = "Zvýrazněte možný tah."
 winnable = "Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet."
 mouse = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu."
+mouse_no_stock = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl."
 mouse_scorpion = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Ve Škorpionu a Vosě kliknutím na balíček rozdáte."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Stiskněte {hint} a uvidíte dostupnou dvojici nebo otočení."
 [yukon]
 goal = "Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hromádka se staví podle barvy, od esa ke králi."
 layout_1 = "Sedm sloupců. První drží jednu kartu lícem nahoru; ostatní mají 1 až 6 zakrytých karet pod pěti kartami lícem nahoru."
-layout_2 = "Všech 52 karet je rozdáno. Balíček není a znovu se nerozdává."
+layout_2 = "Yukon, Ruský pasiáns, Aljaška a Moosehide rozdávají všech 52 karet; balíček není a znovu se nerozdává."
 layout_3 = "Ruský pasiáns rozdává stejně, ale sloupce staví sestupně v jedné barvě místo střídání barev: srdcová šestka jde jen na srdcovou sedmičku."
 layout_4 = "Aljaška rozdává stejně, ale sloupce staví nahoru nebo dolů o jednu hodnotu v jedné barvě: srdcová šestka jde jen na srdcovou pětku nebo srdcovou sedmičku."
 layout_5 = "Moosehide rozdává stejně, ale sloupce staví dolů o jednu hodnotu v libovolné barvě kromě téže: křížová šestka jde na pikovou sedmičku, piková šestka ne."
