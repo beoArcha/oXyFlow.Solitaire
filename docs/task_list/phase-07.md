@@ -849,7 +849,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Owner:** Large (writes the English base); the translations follow on the same branch, one task per language.
 - **Priority:** P2. Orchestrator request 2026-12-09, for the 0.7 test release.
 - **Depends on:** O-159
-- **Files:** `README.md`, `docs/wiki/**`, `docs/site/src/index.md`, `docs/site/src/features.md`, `docs/site/src/install.md`, `docs/site/src/gallery.md`, `docs/site/src/en/**`, `docs/site/landing.js` (the English description only), `docs/task_list/phase-7.md` and `docs/task_list/README.md` (this card only); in the translation commits `docs/site/src/de/**`, `docs/site/src/es/**`, `docs/site/src/fr/**`, `docs/site/src/it/**`, `docs/site/src/nl/**`, `docs/site/src/pl/**`, `docs/site/src/pt-br/**`, `docs/site/src/uk/**`
+- **Files:** `README.md`, `docs/wiki/**`, `docs/site/src/index.md`, `docs/site/src/features.md`, `docs/site/src/install.md`, `docs/site/src/gallery.md`, `docs/site/src/en/**`, `docs/site/landing.js` (the English description only), `docs/task_list/phase-07.md` and `docs/task_list/README.md` (this card only); in the translation commits `docs/site/src/de/**`, `docs/site/src/es/**`, `docs/site/src/fr/**`, `docs/site/src/it/**`, `docs/site/src/nl/**`, `docs/site/src/pl/**`, `docs/site/src/pt-br/**`, `docs/site/src/uk/**`
 - **Problem:** the player documentation describes 0.6. It does not name Baker's Game, Eight Off and Seahaven Towers, the
   game options of the rules (FreeCell cells, TriPeaks and Golf King–Ace, Klondike passes and empty column, Spider deal),
   the winnable check during a game, the waste key setting, "Turn stock", `q` from every screen or the achievements; the
@@ -873,7 +873,7 @@ beside them and go to phase 8 if the test release comes first. P7-71 runs last.
 - **Owner:** Small (implementer DeepSeek Flash; reviewer Opus)
 - **Priority:** P3. Owner decision 2026-12-08 (P7-65).
 - **Depends on:** P7-65
-- **Files:** `locales/*/help.toml`, `crates/tui/src/widgets/overlay/help_rules_tests.rs`, `docs/task_list/phase-7.md` (this card)
+- **Files:** `locales/*/help.toml`, `crates/tui/src/widgets/overlay/help_rules_tests.rs`, `docs/task_list/phase-07.md` (this card)
 - **Problem:** P7-65 gave the stock action one name, "Turn stock", in the possible moves, the `Do:` row and the guide, but
   the help key list still says "Stock": `Action::Stock` maps to `help.action.stock` (`crates/tui/src/action.rs:162`) and
   `locales/*/help.toml` line 30 holds a short noun in every language. One action has two names, and the help names a pile
@@ -2006,7 +2006,7 @@ other seven start.
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** none
-- **Files:** `crates/tui/src/**`, `locales/**`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, `docs/task_list/phase-7.md`
+- **Files:** `crates/tui/src/**`, `locales/**`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, `docs/task_list/phase-07.md`
 - **Scope:** two rows in the quick options window: Sound (on or off) and Master volume (slider). Off sets the master volume to 0 and on restores the last level. Both work at once and are saved at once for every game; the aids stay choices of the running game.
 - **Acceptance:** both rows work by keyboard and by mouse, including a drag; the level returns after off and on, also when the window was closed in between; the aids of the running game are not saved by a sound change; the window fits 100 x 30 at every interface size.
 

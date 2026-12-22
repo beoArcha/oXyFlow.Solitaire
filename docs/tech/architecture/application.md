@@ -1,7 +1,7 @@
 # Application (`oxysol`)
 
 The binary that wires the packages together: persistence, the command line, seeds, the console,
-priority and the clipboard. Part of the [architecture contract](../README.md).
+priority and the clipboard. Part of the [architecture contract](README.md).
 
 - **Persistence:** `SqliteStorage` implements `Storage` over `oxysol.db` in the data directory
   (`OXYSOL_HOME` overrides; an `oxysol.portable` file beside the executable selects `data/` beside it, R-21). Tables: `settings` (one row, JSON), `games` (id, variant, seed,
@@ -84,4 +84,4 @@ priority and the clipboard. Part of the [architecture contract](../README.md).
 - **Clipboard (T-27):** `src/clipboard.rs` implements `Clipboard` with `SystemClipboard`: the native clipboard
   through `arboard` (kept alive between copies), else, or when the session is remote, the OSC 52 escape
   sequence written to standard output. A terminal does not answer OSC 52, so that path reports "sent".
-- **Audio:** the sound runtime (`oxysol-music`, `oxysol-audio`, the root `build.rs` and `src/audio/`) is described in [audio.md](../audio.md#runtime-contract).
+- **Audio:** the sound runtime (`oxysol-music`, `oxysol-audio`, the root `build.rs` and `src/audio/`) is described in [audio.md](audio.md#runtime-contract).

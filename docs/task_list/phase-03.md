@@ -624,7 +624,7 @@ Rules for the whole phase:
   the choice remembered; keyboard and mouse; both locales.
 - **Done:** #126 (only the help window docks; `d` cycles, F6 moves focus, Esc closes the docked help first; Keys tab scrolls at small heights)
 
-P3-29 — Moved to phase-4.md (R-25).
+P3-29 — Moved to phase-04.md (R-25).
 
 ### P3-30 — Themes Monokai and Dracula
 
@@ -675,15 +675,15 @@ P3-29 — Moved to phase-4.md (R-25).
 - **Deviation (accepted):** High Contrast keeps the black field (Table on Background 1:1, listed in GRAPHIC_GAPS); the field edge becomes a drawn frame in P3-23. The Light focus frame is near-black, and the Dark card backs are light blue with a dark mark (forced by the 3:1 bar).
 - **Done:** #92
 
-P3-32 — Moved to phase-5.md (R-25).
+P3-32 — Moved to phase-05.md (R-25).
 
-P3-33 — Moved to phase-5.md (R-25).
+P3-33 — Moved to phase-05.md (R-25).
 
-P3-34 — Moved to phase-5.md (R-25).
+P3-34 — Moved to phase-05.md (R-25).
 
-P3-35 — Moved to phase-5.md (R-25).
+P3-35 — Moved to phase-05.md (R-25).
 
-P3-36 — Moved to phase-6.md (R-25).
+P3-36 — Moved to phase-06.md (R-25).
 
 ### P3-10 — How-to-play overlay and first-steps hint
 
@@ -745,7 +745,7 @@ P3-36 — Moved to phase-6.md (R-25).
 - **Depends on:** —
 - **Files:** `docs/task_list/{README,phase-3}.md`
 - **Scope:** Cards U-04 (interface review), P3-14 (readable card faces), P3-15 (game information apart from controls, framed guide panel), P3-16 (zoom by keyboard and console font, terminal zoom in Help), P3-17 (Tab and Shift+Tab move the focus) and O-16 (full-screen option). README rows added; O-12, O-13, P3-12, P3-13 and P4-04 marked DONE.
-- **Acceptance:** Cards are in `phase-3.md` and the README rows match them (PR #68).
+- **Acceptance:** Cards are in `phase-03.md` and the README rows match them (PR #68).
 - **Done:** #68
 
 ### O-18 — Task cards for the owner's feedback of 2026-11-16 (second round)

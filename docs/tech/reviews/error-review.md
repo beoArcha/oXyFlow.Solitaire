@@ -26,7 +26,7 @@ This review audits error propagation, logging, player-facing messages, error typ
 
 ## 1. Scope, Method, and Relationship to Architecture Review P8-13
 
-This document fulfills card `P8-43` in [`docs/task_list/phase-8.md`](../../task_list/phase-8.md#L1119-L1139) against repository baseline `origin/main` (`1de12bb4`), checked statically against [`AGENTS.md`](../../../AGENTS.md) and [`docs/tech/architecture/`](../architecture/README.md).
+This document fulfills card `P8-43` in [`docs/task_list/phase-08.md`](../../task_list/phase-08.md#L1119-L1139) against repository baseline `origin/main` (`1de12bb4`), checked statically against [`AGENTS.md`](../../../AGENTS.md) and [`docs/tech/architecture/`](../architecture/README.md).
 
 Method:
 

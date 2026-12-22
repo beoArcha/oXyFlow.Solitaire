@@ -30,7 +30,7 @@ Static audit of every `tracing` callsite, `src/logging.rs`, and `src/panic_hook.
 
 ## 1. Scope, Baseline, and Relationship to `P8-13` and `P8-43`
 
-This document fulfills card `P8-44` in [`docs/task_list/phase-8.md`](../../task_list/phase-8.md#L1140-L1158) against `origin/main` (`b4c77658`), using read-only inspection of source files and git history (no `cargo` builds or test executions were run).
+This document fulfills card `P8-44` in [`docs/task_list/phase-08.md`](../../task_list/phase-08.md#L1140-L1158) against `origin/main` (`b4c77658`), using read-only inspection of source files and git history (no `cargo` builds or test executions were run).
 
 Configuration audited:
 

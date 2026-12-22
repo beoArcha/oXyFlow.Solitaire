@@ -1,6 +1,6 @@
 # Build tools and quality gates
 
-How the card font is built and which commands gate a change. Part of the [architecture contract](../README.md).
+How the card font is built and which commands gate a change. Part of the [architecture contract](README.md).
 
 ## Contents
 

@@ -9,7 +9,7 @@ Goal: clean-up, small fixes and better tests after the stable 0.9 release. The p
 - **Priority:** P2. Owner request 2026-12-02.
 - **Depends on:** P8-16, O-152
 - **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
-- **Scope:** the rules for P8-14 to P8-17 in `phase-8.md`, section "Code review: Clean Code and Clean Architecture". In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
+- **Scope:** the rules for P8-14 to P8-17 in `phase-08.md`, section "Code review: Clean Code and Clean Architecture". In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
 - **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
 
 ### O-193 — Solver: Klondike and Yukon once more, and a look at Golf and TriPeaks
@@ -128,7 +128,7 @@ O-200 → O-203, O-201 and O-202 on their own.
   shows which part of the state a function changes.
 - **Scope:** the fields go into a few structs named after what they hold, for example services, solver state, save
   status and view; each `app/*.rs` file takes the part it needs where that is possible without new traits. No behavior
-  change (the rules of P8-14 to P8-17 in `phase-8.md`). More than about 400 changed lines become several PRs, one part each.
+  change (the rules of P8-14 to P8-17 in `phase-08.md`). More than about 400 changed lines become several PRs, one part each.
 - **Acceptance:** all tests pass unchanged; `App` has at most about 12 direct fields; the real screens over `--dev-bridge`
   look as before.
 

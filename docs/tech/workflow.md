@@ -387,7 +387,7 @@ resolved in the branch and checked with `cargo xtask check --quick` before it is
 ## Translations
 
 A locale is offered to players only when `locales/<lang>/meta.toml` says `complete = true`
-([tui.md](architecture/tui.md), "Adding or translating a locale"). Translation tasks are text-only and run one
+([tui.md](architecture/tui.md#adding-or-translating-a-locale)). Translation tasks are text-only and run one
 language at a time: the translator replaces the area files of a locale, keeps keys, order and
 `{placeholders}`, sets `complete = true` and writes `docs/tech/glossaries/<lang>.md`. The
 orchestrator then merges `main`, compares the keys with `en-US` (`cargo xtask-art locale-diff <lang>`

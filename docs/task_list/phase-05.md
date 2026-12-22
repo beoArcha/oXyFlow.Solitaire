@@ -761,7 +761,7 @@ Owner visual review of 0.5.0 (2026-11-21; batch 1: O-69 to O-81, batch 2: O-82 t
   `cargo xtask fonts`, Windows Terminal supported from documentation, single-cell glyphs plus 2 × 2 mosaics,
   code points U+E6BC–U+E6FF. The glyph box, the artwork rules and the code point table are the style guide on
   the card of M-19…M-24; M-19…M-24 are `READY`; P5-01 and P5-02 are adjusted below; follow-ups O-34 (here)
-  and O-35 (`phase-0.md`).
+  and O-35 (`phase-00.md`).
 - **Done:** X-01 report (#113) and this PR (#115).
 
 ### P5-01 — Font builder and preview sheet

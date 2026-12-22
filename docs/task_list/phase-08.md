@@ -623,7 +623,7 @@ composition root `oxysol` uses it, under the feature `dev-mcp`, and default and 
 
 ## Music: the second set
 
-One PR per piece. The rules, the structure and the acceptance are in `phase-7.md`, section "Every piece"; the format is in
+One PR per piece. The rules, the structure and the acceptance are in `phase-07.md`, section "Every piece"; the format is in
 `docs/tech/architecture/mst.md` (P7-38).
 
 ### P8-09 — Jazz piece 2
@@ -634,7 +634,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/jazz_2.mst`, `assets/audio/music/jazz_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
 - **Description:** "A sunny café on a Sunday morning: coffee, small talk, and a quick game between two jokes."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P8-10 — Pop piece 2
 
@@ -644,7 +644,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/pop_2.mst`, `assets/audio/music/pop_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
 - **Description:** "A drive to the sea with friends: the windows are down and everybody sings."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P8-11 — Electro piece 2
 
@@ -656,7 +656,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Description:** "A dance floor wakes up: the beat pulls everybody in, holds its breath, and lifts off."
 - **Changed (T-83):** the first piece for this card, about a city at night, sounded calm and not electro to the owner. It
   became P9-11, and this card got a new description.
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P8-12 — Calm piece 2
 
@@ -666,7 +666,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/calm_2.mst`, `assets/audio/music/calm_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
 - **Description:** "A lake at dawn: the mist rises slowly and nobody has to be anywhere."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ## Settings: the rest of the review of 2026-12-02
 
@@ -1904,7 +1904,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Owner:** Small
 - **Priority:** P3. Found on #645 and #646 (2026-12-16).
 - **Depends on:** —
-- **Files:** `.github/workflows/*.yml`, `docs/task_list/phase-8.md` (this card)
+- **Files:** `.github/workflows/*.yml`, `docs/task_list/phase-08.md` (this card)
 - **Problem:** `install-scripts-lint` pulls `ubuntu:24.04` from Docker Hub; anonymous pulls fail with 429 or an authentication error, so the job fails for reasons outside the code.
 - **Fix:** pull the official image from `public.ecr.aws/ubuntu/ubuntu:24.04`; the step checks the same output.
 - **Acceptance:** `install-scripts-lint` passes on the PR; no workflow pulls an anonymous Docker Hub image where an official mirror exists.
@@ -1914,7 +1914,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Owner:** Small
 - **Priority:** P3. Owner request 2026-12-17.
 - **Depends on:** —
-- **Files:** `.coderabbit.yaml` (new), `docs/tech/workflow.md`, `docs/task_list/phase-8.md` (this card)
+- **Files:** `.coderabbit.yaml` (new), `docs/tech/workflow.md`, `docs/task_list/phase-08.md` (this card)
 - **Problem:** the CodeRabbit app is installed but skips every PR ("fewer than 10 stars"), and with no
   configuration it would review in its own language and style, without the rules of `AGENTS.md`.
 - **Fix:** `.coderabbit.yaml` with auto-review off (the allowance is 1 to 10 reviews an hour, so it goes to code PRs), English, per-path

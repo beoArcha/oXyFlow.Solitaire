@@ -1,7 +1,7 @@
 # Packages and repository layout
 
 Which package owns what, which packages may depend on which, and where every file lives.
-Part of the [architecture contract](../README.md).
+Part of the [architecture contract](README.md).
 
 ## Contents
 

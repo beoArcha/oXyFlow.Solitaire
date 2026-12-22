@@ -283,7 +283,7 @@ crowds the tab.
 
 ## Music: the third and fourth sets
 
-One PR per piece. The rules, the structure and the acceptance are in `phase-7.md`, section "Every piece"; the format is in
+One PR per piece. The rules, the structure and the acceptance are in `phase-07.md`, section "Every piece"; the format is in
 `docs/tech/architecture/mst.md` (P7-38).
 
 ### P9-08 — Jazz piece 3
@@ -294,7 +294,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/jazz_3.mst`, `assets/audio/music/jazz_3.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
 - **Description:** "A night train: the beat of the wheels, passing lights, and strangers who share a deck of cards."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-09 — Pop piece 3
 
@@ -304,7 +304,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/pop_3.mst`, `assets/audio/music/pop_3.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
 - **Description:** "A roof above the city in the evening: warm air, distant lights, and somebody close."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-10 — Electro piece 3
 
@@ -314,7 +314,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/electro_3.mst`, `assets/audio/music/electro_3.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
 - **Description:** "A ship in orbit: weightless and wide, with the whole planet turning below."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-11 — Calm piece 3
 
@@ -325,7 +325,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own: "Green Wave".
 - **Description:** "A city seen from a car at night: neon on wet asphalt, always moving, never in a hurry."
 - **Changed (T-83):** done early, on 2026-12-11. The piece was written for P8-11, and the owner heard it as calm.
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-12 — Jazz piece 4
 
@@ -335,7 +335,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/jazz_4.mst`, `assets/audio/music/jazz_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
 - **Description:** "Rain on the window of an old library: a slow dance with the memory of a game long ago."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-13 — Pop piece 4
 
@@ -345,7 +345,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/pop_4.mst`, `assets/audio/music/pop_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
 - **Description:** "One more deal after a losing streak: stubborn good mood that ends in a grin."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-14 — Electro piece 4
 
@@ -355,7 +355,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/electro_4.mst`, `assets/audio/music/electro_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `electro`; a title of its own.
 - **Description:** "An arcade just before closing time: the last coin, quick fingers, and a new record in sight."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P9-15 — Calm piece 4
 
@@ -365,7 +365,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/calm_4.mst`, `assets/audio/music/calm_4.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
 - **Description:** "A field under the stars: wonder, distance, and a lot of silence between the notes."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ## Winnable check
 
@@ -1271,7 +1271,7 @@ once: each is an ordinary choice in Settings.
   melody is taken, from the old public-domain tune; the harmony, bass, drums and form are written here, never copied from
   a modern arrangement, and no lyrics appear. The form follows the carol instead of the fixed form of "Every piece":
   intro, the tune, a variation, the tune, outro; 60-120 s; at least 4 instruments at once outside the intro and outro.
-  The other rules of "Every piece" (`phase-7.md`) hold.
+  The other rules of "Every piece" (`phase-07.md`) hold.
 - **Acceptance:** `mst check` and the piece tests pass; each sheet is reviewed before it is built; WAV files in both styles
   for the owner; the PR states the size change and lists the origin of every melody.
 
@@ -1331,7 +1331,9 @@ card still needs get a folder of their own, and everything else that no longer h
     (packages, direction of dependencies, the flow of data, in Mermaid diagrams), then one file per contract area. Sound
     gets `audio.md`: the way from `.mst` text through MIDI and the synthesizer to the device, with diagrams, and the
     still valid design of `sound.md`; `mst.md`, `game-rules.md`, `ui-inventory.md`, `dev-bridge.md` and `snapshot.md`
-    move in beside it. Every link and the reading list of `AGENTS.md` follow; no contract changes its meaning.
+    move in beside it. `engine.md` and `tui.md` turn their topics into headings with a linked table of contents. The
+    phase files get two-digit numbers (`phase-00.md` to `phase-10.md`), so that they sort in order (owner, 2026-12-22).
+    Every link and the reading list of `AGENTS.md` follow; no contract changes its meaning.
   - **d — the rest:** `docs/tech/README.md` lists what is where; the requirements of `master_prompt.md` that still hold
     go into the architecture overview and the file is deleted; the parts of `release-files.md` that still hold go into
     `workflow.md`. `decisions.md`, `workflow.md` and `curated-seeds.md` keep their paths, which code and CI read.

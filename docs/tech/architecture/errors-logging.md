@@ -1,6 +1,6 @@
 # Errors and logging
 
-How each kind of failure is handled and where it is logged. Part of the [architecture contract](../README.md).
+How each kind of failure is handled and where it is logged. Part of the [architecture contract](README.md).
 
 | Kind | Example | Handling |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-This document reviews the published assets of release `v0.7.269` (checked on 2026-12-19), recommends how to shorten and clarify the release file list for players, and selects the packaging, signing, and CI runner setup for the five release targets defined in [decisions.md](decisions.md) (`T-57`, `T-61`) and [phase-9.md](../task_list/phase-9.md) (`P8-18` to `P8-21`, `P8-24`, `P8-25`). It also confirms whether Linux with sound (`P8-20`) can run before Windows installers (`P8-19`) and whether GitHub's free runners can build and test Windows on ARM64.
+This document reviews the published assets of release `v0.7.269` (checked on 2026-12-19), recommends how to shorten and clarify the release file list for players, and selects the packaging, signing, and CI runner setup for the five release targets defined in [decisions.md](decisions.md) (`T-57`, `T-61`) and [phase-09.md](../task_list/phase-09.md) (`P8-18` to `P8-21`, `P8-24`, `P8-25`). It also confirms whether Linux with sound (`P8-20`) can run before Windows installers (`P8-19`) and whether GitHub's free runners can build and test Windows on ARM64.
 
 The review below describes the state before the work. What was built is in [State after P8-19](#state-after-p8-19-2026-12-20).
 
@@ -270,7 +270,7 @@ Because `cpal` uses `alsa-sys` and links dynamically to `libasound.so.2` via `pk
 
 - `P8-19` builds Windows ARM64 + Inno Setup installers under `packaging/windows/`.
 - `P8-20` builds Linux glibc `.deb`/`.rpm` packages with sound under `packaging/linux/`.
-- The only reason [phase-9.md](../task_list/phase-9.md) lists `Depends on: P8-19` is to serialize edits to shared files: `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, and `README.md`.
+- The only reason [phase-09.md](../task_list/phase-09.md) lists `Depends on: P8-19` is to serialize edits to shared files: `.github/workflows/release.yml`, `docs/tech/workflow.md`, `docs/tech/decisions.md`, `docs/site/src/**`, and `README.md`.
 
 Doing `P8-20` before `P8-19` is completely safe (and avoids waiting on any Windows runner or SignPath decision), as long as only one of the two cards is merged at a time and the second merges `origin/main` before finishing.
 
