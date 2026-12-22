@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 25 | 48 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 29 | 44 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18 | planned | 0 | 11 |
 
 ## Roles
@@ -628,7 +628,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P8-18 | Review of the release files and choice of the tools | Medium | — | DONE |
 | P8-19 | Installers and portable builds for every system, with thin workflows (parts a to f; was P8-19 to P8-21 and P8-24) | Medium | P8-18 | DONE |
 | P8-25 | Player site: a download page for people who have never used a terminal | Medium | P8-19 | TODO |
-| P9-32 | Player site: the rules and the keys come from the game | Medium | — | TODO |
+| P9-32 | Player site: the rules and the keys come from the game | Medium | — | DONE |
 | P7-02 | Player site and stable release procedure | Small | P9-32 | TODO |
 | P9-33 | New themes: Tokyo Night and Miami Day | Small | O-189 | DONE |
 | P9-34 | The stock tells why it is blocked, and the interface asks `Session` instead of replaying | Small | — | TODO |
@@ -638,7 +638,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-37 | No cycles in the visual settings and between the sound library and engine | Small | — | TODO |
 | P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36a | TODO |
 | P9-39 | A check for cycles between crates and modules | Small | — | DONE |
-| P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | TODO |
+| P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | DONE |
 | P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | DONE |
 | P9-42 | Clearing the history that fails says so | Small | P9-40 | TODO |
 | P9-43 | A damaged database: the game starts with an empty one and says where the old one went | Small | P9-40 | TODO |
@@ -648,7 +648,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | TODO |
 | P9-48 | No module cycles are left, and the exception list goes | Small | P9-36a, P9-36b, P9-37, P9-38, P9-39 | TODO |
 | P9-49 | One word per concept in the seven new languages | Small | P8-67 | TODO |
-| P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | TODO |
+| P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | DONE |
 | P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | TODO |
 | P9-52 | Docked Help and the side panels: width, padding, footer and paging | Small | — | DONE |
 | P9-53 | The player sees when a size falls back | Small | — | TODO |
@@ -667,7 +667,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-66 | Eight carols for the holiday genre | Medium | P9-65 | DONE |
 | P9-67 | Holiday themes: Snowy Holidays and Fireworks Eve | Small | O-189 | DONE |
 | P9-68 | Card back: snowmen | Small | — | DONE |
-| P9-69 | Technical documents: glossaries, architecture folder, reviews, clean-up | Medium | — | TODO |
+| P9-69 | Technical documents: glossaries, architecture folder, reviews, clean-up | Medium | — | DONE |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
 | P8-02 | Final review | Medium | P8-01 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |

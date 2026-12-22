@@ -1081,8 +1081,9 @@ from a clean board.
 - **Owner:** Small
 - **Priority:** P3. Acceptance test of 0.7: A1, A3, B5, B10, B11.
 - **Depends on:** —
-- **Files:** `locales/en-US/*.toml`, `locales/*/settings.toml` (only the keys whose meaning changes), the screens whose
-  key changes (`crates/tui/src/screens/**`), tests
+- **Files:** `locales/en-US/*.toml`, `locales/*/{settings,rules,menu}.toml` (only the keys whose meaning changes), the
+  screens whose key changes (`crates/tui/src/screens/**`), `crates/tui/src/widgets/overlay/how_to_play/**`, the generated
+  pages under `docs/site/src/`, tests
 - **Scope:**
   - The rule-option and winnable-only texts say that the winnable search works with every rule option and that curated
     deals keep the default rules; every complete locale gets the corrected meaning.
@@ -1090,8 +1091,13 @@ from a clean board.
   - `en-US` spells `center`; "The player's" becomes "Player's view"; the Settings footer names each key once; one name for
     Australian Patience and one wording for the run size, in the game and in the README.
   - The size notice at 80x24 leaves no single word on the last line.
+  - The texts ask for a stock only where the game has one. The mouse note of How to play tells the player to click the stock
+    in FreeCell, La Belle Lucie and Yukon, where only Australian Patience has one; the Yukon hint in the menu says that
+    there is no stock, which is wrong for Australian Patience. Every complete locale gets the corrected texts in the same
+    pull request, and `cargo xtask-art site-pages` brings them to the player site.
 - **Acceptance:** `locale-diff` clean; the changed keys have tests or snapshots; no text in `en-US` says the winnable
-  search needs the default rules.
+  search needs the default rules; a test over every variant finds no text that asks for a stock the variant does not have,
+  and none that denies one it has.
 
 ### P9-55 — Player site and wiki match the game
 
@@ -1156,6 +1162,8 @@ from a clean board.
     unknown one is a usage error that lists them.
   - `--lang <tag>` sets the language of this run (game and help) without changing the saved setting.
   - The help lists the exit codes.
+  - A saved unfinished game with at least one move is given up only after a question; "no" keeps it and stays on the main
+    menu (owner, 2026-12-22).
 - **Acceptance:** e2e tests for each option and for an unknown game and language; every complete locale's help has the new
   lines.
 
