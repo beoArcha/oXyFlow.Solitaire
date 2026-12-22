@@ -663,6 +663,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-61 | Dev bridge: click a pile, a card or a button by its name | Medium | P9-60 | TODO |
 | P9-62 | Dev bridge: the pointer on the pictures | Small | P9-60 | TODO |
 | P9-63 | Small polish from the acceptance test | Small | — | TODO |
+| P9-71 | Centre pips of the Latin decks: coin, cup, sword and baton | Large | — | TODO |
 | P9-64 | Czech, Swedish, Turkish, Indonesian and Romanian are offered now | Small | P9-18 to P9-22 | DONE |
 | P9-65 | Music genre "Winter holidays", off by default | Medium | — | DONE |
 | P9-66 | Eight carols for the holiday genre | Medium | P9-65 | DONE |

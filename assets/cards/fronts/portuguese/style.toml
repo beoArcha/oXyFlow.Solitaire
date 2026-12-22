@@ -9,6 +9,8 @@
 # Colours: coins and cups are red, batons and swords black, as in the Spanish and Italian pairs.
 
 name = "settings.style.portuguese"
+# The suit pictures in the centre of the card: batons, coins, cups and swords (absent: the French ones).
+pictograms = "latin"
 
 [ranks]
 ace = "A"

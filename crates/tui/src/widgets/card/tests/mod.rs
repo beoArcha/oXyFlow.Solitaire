@@ -12,6 +12,7 @@ mod faces;
 mod focus;
 mod low_vision;
 mod marks;
+mod pictograms;
 mod slots;
 mod styles;
 

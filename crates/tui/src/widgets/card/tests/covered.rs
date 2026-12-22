@@ -5,7 +5,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use super::*;
-use crate::card_style::{FONT_FIRST, FONT_LAST};
+use crate::card_style::{FONT_FIRST, FONT_LAST, Pictograms};
 use crate::widgets::card::art::{Scale, suit_art};
 
 const ALL_MODES: [GlyphMode; 3] = [GlyphMode::Font, GlyphMode::Unicode, GlyphMode::Ascii];
@@ -55,7 +55,7 @@ fn assert_pip_present(lines: &[String], mode: GlyphMode, size: (u16, u16), c: Ca
             );
         }
         (_, Some(scale)) => {
-            let art = suit_art(scale, c.suit, mode != GlyphMode::Ascii);
+            let art = suit_art(Pictograms::French, scale, c.suit, mode != GlyphMode::Ascii);
             for art_row in art {
                 assert!(
                     body.iter().any(|row| row.contains(art_row)),

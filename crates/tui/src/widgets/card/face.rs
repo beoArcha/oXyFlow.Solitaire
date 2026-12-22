@@ -3,7 +3,8 @@
 //! looks like another. The smallest card keeps a single suit symbol. From an interior of seven
 //! rows (the 11 × 9 and 13 × 11 cards) the text row is dropped and the pictogram takes its
 //! rows: the rank and the suit stay in the corners. In `Font` mode the pictogram is one glyph
-//! of the oXySol font: the court emblem of a court card, else the suit.
+//! of the oXySol font: the court emblem of a court card, else the suit. The other modes, and a
+//! style without font glyphs, draw the rows of the pictogram set that the style names.
 
 use oxysol_core::Card;
 use ratatui::layout::Rect;
@@ -12,6 +13,7 @@ use ratatui::style::{Modifier, Style};
 use super::art::{Scale, suit_art};
 use super::paint::{Painter, centered};
 use super::rank_in;
+use crate::card_style::Pictograms;
 use crate::glyphs::Glyphs;
 use crate::widgets::text::columns_of;
 
@@ -101,7 +103,11 @@ fn paint_large(
         painter.text(centered(interior, glyph), middle, glyph, style);
         return;
     }
-    for (offset, row) in (0..).zip(suit_art(scale, card.suit, glyphs.unicode)) {
+    let pictograms = glyphs
+        .front
+        .map_or_else(Pictograms::default, |front| front.pictograms);
+    let art = suit_art(pictograms, scale, card.suit, glyphs.unicode);
+    for (offset, row) in (0..).zip(art) {
         painter.text(centered(interior, row), top + offset, row, style);
     }
 }
