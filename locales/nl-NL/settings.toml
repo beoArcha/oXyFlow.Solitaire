@@ -62,6 +62,7 @@ menu_enabled = "Menueffecten"
 music_place = "Waar het speelt"
 fades_on_win = "Dempt bij winst"
 win_celebration = "Winstviering"
+player = "Muziekspeler"
 
 [tab]
 popular = "Populair"
@@ -158,6 +159,7 @@ celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel of Fanfares
 hint_knowledge = "Een hint weet alles, het zichtbare of alleen de regels. Volledige kennis en alleen regels blokkeren het stapelgeheugen."
 stock_memory = "Hoeveel stapelkaarten de speler onthoudt, 1 tot 24. Geblokkeerd bij volledige kennis en alleen regels."
 best_move = "De oplosser vindt een winnende zet met dichte kaarten. Telt als hint."
+player = "Beluister elk muziekstuk en elk winstuk helemaal."
 
 [value]
 on = "Aan"
@@ -181,6 +183,7 @@ in_game_only = "Alleen in spel"
 everywhere = "Spel en hoofdmenu"
 invalid_level = "Voer een geheel getal van 0 tot 100 in."
 last_genre = "Minstens één genre moet ingeschakeld blijven."
+open = "Openen..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "Aan/Uit"
 listen = "Luisteren"
 stop = "Stop"
 editing = "Enter: toepassen  Esc: annuleren"
+open = "Openen"
 
 [graphics]
 title = "Grafische controle"
@@ -392,3 +396,17 @@ automatic = "Automatisch"
 player = "Die van de speler"
 full = "Volledige kennis"
 rules = "Alleen regels"
+
+[player]
+title_column = "Titel"
+genre = "Genre"
+allowed = "Toegestaan"
+length = "Lengte"
+in_game = "In het spel"
+main_menu = "Hoofdmenu"
+after_win = "Na winst"
+play = "Afspelen"
+previous = "Vorige"
+next = "Volgende"
+playing = "Speelt: {piece}   {time} / {length}"
+stopped = "Er speelt niets."

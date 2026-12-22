@@ -11,6 +11,7 @@ use crate::action::{Action, Nav, Screen, SettingsCommand, SettingsInput};
 use crate::app::Modal;
 use crate::audio::ChannelSettings;
 use crate::screens::{Effect, ViewCtx};
+use crate::widgets::overlay::PlayerWindow;
 use crate::widgets::sound_row::{self, KeyOutcome};
 
 impl SettingsScreen {
@@ -60,6 +61,9 @@ impl SettingsScreen {
                 "settings.confirm.clear_history",
                 Effect::ClearHistory,
             )),
+            Some(Field::Sound(SoundField::Player)) => {
+                Effect::Open(Modal::Player(PlayerWindow::default()))
+            }
             Some(field) => self.change_field(Some(field), Step::Next, ctx),
         }
     }

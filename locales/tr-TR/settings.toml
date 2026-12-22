@@ -62,6 +62,7 @@ menu_enabled = "Menü efektleri"
 music_place = "Nerede çalar"
 fades_on_win = "Kazanınca kısılır"
 win_celebration = "Kazanma kutlaması"
+player = "Çalar"
 
 [tab]
 popular = "Popüler"
@@ -158,6 +159,7 @@ celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastg
 hint_knowledge = "İpucu tüm eli, görüneni ya da yalnızca kuralları bilir. Tam bilgi ve yalnızca kurallar deste hafızasını engeller."
 stock_memory = "Oyuncunun hatırladığı deste kartı sayısı, 1–24. Tam bilgi ve yalnızca kurallarla engellenir."
 best_move = "Çözücü, kapalı kartları kullanarak kazandıran bir hamle bulur. İpucu sayılır."
+player = "Her müzik parçasını ve her kazanma parçasını baştan sona dinleyin."
 
 [value]
 on = "Açık"
@@ -181,6 +183,7 @@ in_game_only = "Yalnızca oyun"
 everywhere = "Oyun ve ana menü"
 invalid_level = "0 ile 100 arasında bir tam sayı yazın."
 last_genre = "En az bir tür açık kalmalı."
+open = "Aç..."
 
 [full_screen]
 auto = "Otomatik"
@@ -273,6 +276,7 @@ toggle = "Açık/Kapalı"
 listen = "Dinle"
 stop = "Durdur"
 editing = "Enter: uygula  Esc: iptal"
+open = "Aç"
 
 [graphics]
 title = "Grafik denetimi"
@@ -392,3 +396,17 @@ automatic = "Otomatik"
 player = "Oyuncunun bilgisi"
 full = "Tam bilgi"
 rules = "Yalnızca kurallar"
+
+[player]
+title_column = "Başlık"
+genre = "Tür"
+allowed = "İzinli"
+length = "Süre"
+in_game = "Oyunda"
+main_menu = "Ana menü"
+after_win = "Kazanınca"
+play = "Çal"
+previous = "Önceki"
+next = "Sonraki"
+playing = "Çalıyor: {piece}   {time} / {length}"
+stopped = "Hiçbir şey çalmıyor."

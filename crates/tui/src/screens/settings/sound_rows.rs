@@ -31,6 +31,8 @@ pub enum SoundField {
     MusicPlace,
     FadesOnWin,
     Celebration,
+    /// Opens the player window.
+    Player,
 }
 
 impl SoundSlider {
@@ -123,7 +125,7 @@ impl SoundField {
 
     /// Every Sound tab row, in canonical order.
     #[cfg(test)]
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::MASTER,
         Self::Style,
         Self::MUSIC,
@@ -138,6 +140,7 @@ impl SoundField {
         Self::Slider(SoundSlider::Channel(AudioChannel::Win)),
         Self::Slider(SoundSlider::Channel(AudioChannel::Menu)),
         Self::Celebration,
+        Self::Player,
     ];
 
     /// Whether this row needs audio output to be available.
@@ -148,7 +151,20 @@ impl SoundField {
             | Self::Genre(_)
             | Self::MusicPlace
             | Self::FadesOnWin => true,
-            Self::Celebration => false,
+            Self::Celebration | Self::Player => false,
+        }
+    }
+
+    /// Whether this row opens something instead of changing a setting.
+    pub const fn is_action(self) -> bool {
+        match self {
+            Self::Player => true,
+            Self::Style
+            | Self::Slider(_)
+            | Self::Genre(_)
+            | Self::MusicPlace
+            | Self::FadesOnWin
+            | Self::Celebration => false,
         }
     }
 
@@ -160,7 +176,8 @@ impl SoundField {
             | Self::Genre(_)
             | Self::MusicPlace
             | Self::FadesOnWin
-            | Self::Celebration => false,
+            | Self::Celebration
+            | Self::Player => false,
         }
     }
 
@@ -168,7 +185,7 @@ impl SoundField {
     pub const fn indent(self) -> usize {
         match self {
             Self::MusicPlace | Self::Genre(_) | Self::FadesOnWin => NESTED_INDENT_COLUMNS,
-            Self::Style | Self::Slider(_) | Self::Celebration => 0,
+            Self::Style | Self::Slider(_) | Self::Celebration | Self::Player => 0,
         }
     }
 
@@ -181,6 +198,7 @@ impl SoundField {
             Self::MusicPlace => "settings.row.music_place",
             Self::FadesOnWin => "settings.row.fades_on_win",
             Self::Celebration => "settings.row.win_celebration",
+            Self::Player => "settings.row.player",
         }
     }
 
@@ -193,6 +211,7 @@ impl SoundField {
             Self::MusicPlace => "settings.desc.music_place",
             Self::FadesOnWin => "settings.desc.fades_on_win",
             Self::Celebration => "settings.desc.celebration",
+            Self::Player => "settings.desc.player",
         }
     }
 
@@ -212,6 +231,7 @@ impl SoundField {
             Self::Celebration => {
                 t(CelebrationChoice::from_families(settings.celebrations).label_key()).into_owned()
             }
+            Self::Player => t("settings.value.open").into_owned(),
         }
     }
 
@@ -239,6 +259,7 @@ impl SoundField {
                 let current = CelebrationChoice::from_families(settings.celebrations);
                 next.celebrations = cycle(&CelebrationChoice::ALL, current, step).to_families();
             }
+            Self::Player => {}
         }
         next
     }
@@ -256,7 +277,9 @@ impl SoundField {
             }),
             Self::Genre(genre) => Some(SoundSample::Genre(genre)),
             Self::Celebration => Some(SoundSample::Win(settings.celebrations)),
-            Self::Slider(SoundSlider::Master | SoundSlider::Channel(_)) | Self::MusicPlace => None,
+            Self::Slider(SoundSlider::Master | SoundSlider::Channel(_))
+            | Self::MusicPlace
+            | Self::Player => None,
         }
     }
 }

@@ -21,7 +21,9 @@ const fn dependent_sound_switch(
                 Some(Field::Sound(SoundField::MASTER))
             }
         }
-        SoundField::Slider(super::options::SoundSlider::Master) | SoundField::Celebration => None,
+        SoundField::Slider(super::options::SoundSlider::Master)
+        | SoundField::Celebration
+        | SoundField::Player => None,
         SoundField::Slider(super::options::SoundSlider::Channel(
             AudioChannel::Music | AudioChannel::Game | AudioChannel::Win | AudioChannel::Menu,
         )) => {

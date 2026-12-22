@@ -62,6 +62,7 @@ menu_enabled = "Menu effects"
 music_place = "Where it plays"
 fades_on_win = "Fades on a win"
 win_celebration = "Win celebration"
+player = "Player"
 
 [tab]
 popular = "Popular"
@@ -158,6 +159,7 @@ celebration = "Choose which celebration plays on the win screen: Random, Drum ro
 hint_knowledge = "What a hint in play may know: the whole deal, the player's view, or the rules only. Full and rules only block memory."
 stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge and rules only."
 best_move = "Solver finds a winning move using hidden cards. Counts as a hint."
+player = "Hear every piece of music and every win piece in full."
 
 [value]
 on = "On"
@@ -181,6 +183,7 @@ in_game_only = "Game only"
 everywhere = "Game and main menu"
 invalid_level = "Enter a whole number from 0 to 100."
 last_genre = "At least one genre must stay on."
+open = "Open..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "On/Off"
 listen = "Listen"
 stop = "Stop"
 editing = "Enter: apply  Esc: cancel"
+open = "Open"
 
 [graphics]
 title = "Graphics check"
@@ -392,3 +396,17 @@ automatic = "Automatic"
 player = "Player's view"
 full = "Full knowledge"
 rules = "Rules only"
+
+[player]
+title_column = "Title"
+genre = "Genre"
+allowed = "Allowed"
+length = "Length"
+in_game = "In the game"
+main_menu = "Main menu"
+after_win = "After a win"
+play = "Play"
+previous = "Previous"
+next = "Next"
+playing = "Playing: {piece}   {time} / {length}"
+stopped = "Nothing is playing."

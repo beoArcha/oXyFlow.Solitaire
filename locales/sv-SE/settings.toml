@@ -62,6 +62,7 @@ menu_enabled = "Menyeffekter"
 music_place = "Var musiken spelas"
 fades_on_win = "Tona vid vinst"
 win_celebration = "Vinstfirande"
+player = "Spelare"
 
 [tab]
 popular = "Populärt"
@@ -158,6 +159,7 @@ celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt,
 hint_knowledge = "Vad tipset får veta: hela given, det synliga eller bara reglerna. Full kunskap och bara regler blockerar talongminnet."
 stock_memory = "Hur många talongkort spelaren minns, 1 till 24. Blockerat av full kunskap och bara regler."
 best_move = "Lösaren hittar ett vinnande drag med nedåtvända kort. Räknas som ett tips."
+player = "Lyssna på varje musikstycke och varje vinststycke i sin helhet."
 
 [value]
 on = "På"
@@ -181,6 +183,7 @@ in_game_only = "Endast spelet"
 everywhere = "Spelet och huvudmenyn"
 invalid_level = "Ange ett heltal från 0 till 100."
 last_genre = "Minst en genre måste förbli på."
+open = "Öppna..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "På/Av"
 listen = "Lyssna"
 stop = "Stoppa"
 editing = "Enter: tillämpa  Esc: avbryt"
+open = "Öppna"
 
 [graphics]
 title = "Grafikkontroll"
@@ -392,3 +396,17 @@ automatic = "Automatisk"
 player = "Spelarens"
 full = "Full kunskap"
 rules = "Bara regler"
+
+[player]
+title_column = "Titel"
+genre = "Genre"
+allowed = "Tillåten"
+length = "Längd"
+in_game = "I spelet"
+main_menu = "Huvudmenyn"
+after_win = "Efter vinst"
+play = "Spela"
+previous = "Föregående"
+next = "Nästa"
+playing = "Spelar: {piece}   {time} / {length}"
+stopped = "Inget spelas."

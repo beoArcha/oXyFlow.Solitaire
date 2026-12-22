@@ -9,8 +9,8 @@ use ratatui::layout::Rect;
 
 use super::render_tests::{assert_renders_cleanly, timed_board};
 use super::{
-    GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, QuickOptions,
-    TextDialog,
+    GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, PlayerWindow,
+    QuickOptions, TextDialog,
 };
 use crate::action::{Action, Nav};
 use crate::app::{Modal, SearchProgress};
@@ -40,6 +40,7 @@ fn all_modals() -> Vec<Modal> {
         Modal::Guide(GuideWindow::new(40)),
         Modal::Moves(MovesWindow::new(Vec::new())),
         Modal::Quick(QuickOptions::new(&settings, true)),
+        Modal::Player(PlayerWindow::default()),
         Modal::win(),
         Modal::pause(true),
         Modal::confirm("board.confirm.quit", Effect::Quit),
@@ -67,6 +68,7 @@ fn focus_and_enter(modal: &Modal) -> (usize, bool) {
         Modal::Guide(_) => (0, true),
         Modal::Moves(state) => (state.focus, true),
         Modal::Quick(state) => (state.focus, false),
+        Modal::Player(_) => (0, false),
         Modal::Win(dialog) => (dialog.focus, true),
         Modal::Text(dialog) => (dialog.focus_index(), true),
     }

@@ -286,6 +286,7 @@ fn overlay_name(overlay: OverlayKind) -> &'static str {
         OverlayKind::Guide => "guide",
         OverlayKind::Moves => "moves",
         OverlayKind::Quick => "quick",
+        OverlayKind::Player => "player",
         OverlayKind::Pause => "pause",
         OverlayKind::Confirm => "confirm",
         OverlayKind::GraphicsCheck => "graphics_check",

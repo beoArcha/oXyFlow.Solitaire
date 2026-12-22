@@ -31,9 +31,12 @@ type ModalKind = (Discriminant<Modal>, Option<Discriminant<TextDialog>>);
 fn modal_kind(modal: &Modal) -> ModalKind {
     let text = match modal {
         Modal::Text(dialog) => Some(discriminant(dialog)),
-        Modal::Help(_) | Modal::Guide(_) | Modal::Moves(_) | Modal::Quick(_) | Modal::Win(_) => {
-            None
-        }
+        Modal::Help(_)
+        | Modal::Guide(_)
+        | Modal::Moves(_)
+        | Modal::Quick(_)
+        | Modal::Player(_)
+        | Modal::Win(_) => None,
     };
     (discriminant(modal), text)
 }
@@ -151,8 +154,14 @@ impl App {
     fn place(&self) -> Place {
         let win_playing = match &self.modal {
             Some(Modal::Win(dialog)) => Some((dialog.win.is_animating(), dialog.win.muted_now)),
-            Some(Modal::Help(_) | Modal::Guide(_) | Modal::Moves(_) | Modal::Quick(_))
-            | Some(Modal::Text(_))
+            Some(
+                Modal::Help(_)
+                | Modal::Guide(_)
+                | Modal::Moves(_)
+                | Modal::Quick(_)
+                | Modal::Player(_)
+                | Modal::Text(_),
+            )
             | None => None,
         };
         let active = self.active();

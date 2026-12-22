@@ -197,6 +197,7 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
 
     for expected in [
         Field::Sound(SoundField::Celebration),
+        Field::Sound(SoundField::Player),
         Field::Sound(SoundField::MASTER),
     ] {
         assert_eq!(
@@ -206,6 +207,7 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
         assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(expected));
     }
     for expected in [
+        Field::Sound(SoundField::Player),
         Field::Sound(SoundField::Celebration),
         Field::Sound(SoundField::MASTER),
     ] {

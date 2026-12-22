@@ -33,6 +33,7 @@ fn fixed_config(base: Instant) -> HeadlessConfig {
         settings: None,
         saved: None,
         audio_status: AudioStatus::NotBuilt,
+        pieces: Vec::new(),
         start_seed: None,
         seed_start: 42,
         celebration_seed: 1,

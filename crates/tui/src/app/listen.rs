@@ -90,15 +90,19 @@ impl App {
 }
 
 fn piece_line(piece: &PieceInfo, pieces: &[PieceInfo]) -> Option<PlayingPiece> {
+    let (tag, group_key) = piece_group(piece)?;
+    piece_in_group(piece, pieces, tag, group_key)
+}
+
+/// The tag and the localization key of the genre or the win family of `piece`; `None` for a piece
+/// of neither, as the one of the main menu.
+pub(super) fn piece_group(piece: &PieceInfo) -> Option<(&'static str, &'static str)> {
     if let Some(genre) = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag)) {
-        return piece_in_group(piece, pieces, genre.id(), genre.label_key());
+        return Some((genre.id(), genre.label_key()));
     }
-    for (tag, group_key) in WIN_FAMILIES {
-        if piece.tags.iter().any(|candidate| candidate == tag) {
-            return piece_in_group(piece, pieces, tag, group_key);
-        }
-    }
-    None
+    WIN_FAMILIES
+        .into_iter()
+        .find(|(tag, _)| piece.tags.iter().any(|candidate| candidate == tag))
 }
 
 fn piece_in_group(

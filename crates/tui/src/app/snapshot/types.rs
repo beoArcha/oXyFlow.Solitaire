@@ -103,6 +103,7 @@ pub enum OverlayKind {
     Guide,
     Moves,
     Quick,
+    Player,
     Pause,
     Confirm,
     GraphicsCheck,
@@ -124,6 +125,7 @@ impl OverlayKind {
             Modal::Guide(_) => Self::Guide,
             Modal::Moves(_) => Self::Moves,
             Modal::Quick(_) => Self::Quick,
+            Modal::Player(_) => Self::Player,
             Modal::Win(_) => Self::Win,
             Modal::Text(dialog) => match dialog {
                 crate::widgets::overlay::TextDialog::Pause { .. } => Self::Pause,

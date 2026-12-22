@@ -32,6 +32,7 @@ use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use self::arrows::Arrows;
 use self::dependencies::is_blocked;
 use self::list::{first_shown, repair_focus, step_reachable};
+pub(crate) use self::listen::{LEVEL_ZERO_KEY, output_silence};
 use self::options::{Field, SoundField};
 use self::plan::{Pane, Places, list_box_width, plan};
 use self::sound_rows::SLIDER_ROWS;

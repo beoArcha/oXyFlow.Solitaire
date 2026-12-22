@@ -3,6 +3,7 @@
 //! with the tag of that channel.
 
 use oxysol_audio::{Assets, Library, LibraryError};
+#[cfg(any(feature = "audio", test))]
 use oxysol_tui::audio::AudioChannel;
 
 use super::{TAG_BOARD, TAG_WIN, assets};
@@ -12,6 +13,7 @@ const BOARD_STEP: &str = "menu_step_board";
 const WIN_STEP: &str = "menu_step_win";
 const ROUTES: [(&str, &str); 2] = [(BOARD_STEP, TAG_BOARD), (WIN_STEP, TAG_WIN)];
 
+#[cfg(any(feature = "audio", test))]
 pub(super) const fn sound_id(channel: AudioChannel) -> &'static str {
     match channel {
         AudioChannel::Game => BOARD_STEP,

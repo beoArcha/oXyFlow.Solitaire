@@ -1,0 +1,110 @@
+//! A piece played in full by the runner, its time and the music held silent meanwhile.
+
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use oxysol_audio::player::device::RenderCallback;
+
+use super::scene::runner_scene_tests::{CaptureOpener, DummyStream, pull};
+use super::*;
+
+const PIECE: &str = "drum_roll_1";
+
+type Output = Arc<Mutex<Option<RenderCallback>>>;
+
+fn runner(options: AudioOptions) -> (RunnerAudio<DummyStream>, Output) {
+    let slot = Arc::new(Mutex::new(None));
+    let opener = CaptureOpener {
+        render: Arc::clone(&slot),
+    };
+    let mut runner = RunnerAudio::new(Player::start_with(opener, loader(), 7), 0);
+    runner.configure(&AudioSettings {
+        style: "default".to_owned(),
+        audio: options,
+    });
+    (runner, slot)
+}
+
+fn loud() -> AudioOptions {
+    let mut options = settings().audio;
+    options.master = 100;
+    options.music_place = MusicPlace::Everywhere;
+    options
+}
+
+fn length_of(runner: &RunnerAudio<DummyStream>, id: &str) -> Duration {
+    let piece = runner.pieces().iter().find(|piece| piece.id == id);
+    piece.map(|piece| piece.length).expect("a known piece")
+}
+
+#[test]
+fn a_piece_plays_to_its_end_although_its_switch_is_off() {
+    let mut options = loud();
+    options.win.enabled = false;
+    let (mut runner, output) = runner(options);
+    runner.play_piece(PIECE);
+    assert_eq!(runner.playing_piece(), Some(PIECE));
+    let length = length_of(&runner, PIECE).as_secs();
+    let mut seconds = 0;
+    while runner.sample_playing() && seconds < 2 * length {
+        assert!(seconds > 0 || peak(&pull(&output, SECOND)) > 1e-4);
+        if seconds > 0 {
+            pull(&output, SECOND);
+        }
+        seconds += 1;
+    }
+    assert!(
+        (length..=length + 2).contains(&seconds),
+        "{seconds} of {length}"
+    );
+    assert_eq!(runner.playing_piece(), None);
+    assert_eq!(runner.piece_position(), None);
+}
+
+#[test]
+fn the_position_counts_from_the_first_tick_and_stops_at_the_length() {
+    let (mut runner, _output) = runner(loud());
+    let start = Instant::now();
+    assert_eq!(runner.piece_position(), None);
+    runner.play_piece(PIECE);
+    assert_eq!(runner.piece_position(), Some(Duration::ZERO));
+    runner.tick(start);
+    runner.tick(start + Duration::from_secs(3));
+    assert_eq!(runner.piece_position(), Some(Duration::from_secs(3)));
+    runner.play_piece(PIECE);
+    assert_eq!(runner.piece_position(), Some(Duration::ZERO));
+    let length = length_of(&runner, PIECE);
+    runner.tick(start);
+    runner.tick(start + 2 * length);
+    assert_eq!(runner.piece_position(), Some(length));
+    runner.start_sample(SoundSample::Overall);
+    assert_eq!(runner.piece_position(), None);
+    runner.stop_sample();
+    runner.play_piece("no_such_piece");
+    assert!(!runner.sample_playing());
+}
+
+#[test]
+fn held_music_stays_silent_after_a_piece_stops_and_goes_on_afterwards() {
+    let options = loud();
+    let (mut runner, output) = runner(options);
+    assert!(peak(&pull(&output, SECOND)) > 1e-4);
+    runner.hold_music(true);
+    pull(&output, 3 * SECOND);
+    assert_eq!(peak(&pull(&output, SECOND)), 0.0);
+
+    runner.play_piece(PIECE);
+    assert!(peak(&pull(&output, SECOND)) > 1e-4);
+    runner.set_in_game(true);
+    runner.configure(&AudioSettings {
+        style: "default".to_owned(),
+        audio: options,
+    });
+    assert!(runner.sample_playing(), "new settings do not end the piece");
+    runner.stop_sample();
+    pull(&output, 3 * SECOND);
+    assert_eq!(peak(&pull(&output, SECOND)), 0.0);
+
+    runner.hold_music(false);
+    assert!(peak(&pull(&output, 2 * SECOND)) > 1e-4);
+}

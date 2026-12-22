@@ -62,6 +62,7 @@ menu_enabled = "Effetti menu"
 music_place = "Dove suona"
 fades_on_win = "Sfuma alla vittoria"
 win_celebration = "Celebrazione"
+player = "Lettore"
 
 [tab]
 popular = "Popolari"
@@ -158,6 +159,7 @@ celebration = "Sceglie la celebrazione alla vittoria: Casuale, Rulli di tamburo 
 hint_knowledge = "Un suggerimento in gioco sa tutto, il visibile o solo le regole. Completo e solo regole bloccano il mazzo."
 stock_memory = "Quante carte del mazzo il giocatore ricorda, da 1 a 24. Bloccato da completo e solo regole."
 best_move = "Il risolutore trova con le carte coperte una mossa vincente. Conta come suggerimento."
+player = "Ascolta per intero ogni brano e ogni musica di vittoria."
 
 [value]
 on = "Sì"
@@ -181,6 +183,7 @@ in_game_only = "Solo in gioco"
 everywhere = "Gioco e menu principale"
 invalid_level = "Inserisci un numero intero da 0 a 100."
 last_genre = "Almeno un genere deve restare attivo."
+open = "Apri..."
 
 [full_screen]
 auto = "Auto"
@@ -273,6 +276,7 @@ toggle = "Sì/No"
 listen = "Ascolta"
 stop = "Ferma"
 editing = "Invio: applica  Esc: annulla"
+open = "Apri"
 
 [graphics]
 title = "Controllo grafico"
@@ -392,3 +396,17 @@ automatic = "Automatico"
 player = "Quella del giocatore"
 full = "Conoscenza completa"
 rules = "Solo regole"
+
+[player]
+title_column = "Titolo"
+genre = "Genere"
+allowed = "Consentito"
+length = "Durata"
+in_game = "In gioco"
+main_menu = "Menu principale"
+after_win = "Dopo una vittoria"
+play = "Riproduci"
+previous = "Precedente"
+next = "Successivo"
+playing = "In riproduzione: {piece}   {time} / {length}"
+stopped = "Nessun brano in riproduzione."

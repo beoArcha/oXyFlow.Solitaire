@@ -11,6 +11,8 @@ use super::*;
 mod genres;
 mod menu;
 mod pinned;
+#[cfg(feature = "audio")]
+mod player;
 mod samples;
 mod scene;
 mod status;

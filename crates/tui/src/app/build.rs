@@ -104,6 +104,7 @@ impl App {
             zone,
             sample: None,
             sample_piece: None,
+            player_open: false,
             screens: Screens::new(
                 start_seed.filter(|_| start_game.is_none()),
                 version,

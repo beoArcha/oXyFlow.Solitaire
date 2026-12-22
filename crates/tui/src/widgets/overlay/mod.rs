@@ -34,6 +34,7 @@ mod no_moves;
 #[cfg(test)]
 mod no_moves_tests;
 mod pause;
+mod player_window;
 mod quick_aids;
 mod quick_buttons;
 #[cfg(test)]
@@ -87,6 +88,8 @@ pub use self::how_to_play::{
 pub use self::how_to_play::{HowToPlay, RulesContext};
 pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
+pub use self::player_window::PlayerWindow;
+pub(crate) use self::player_window::{NowPlaying, PieceRow, PlayerRequest};
 pub use self::quick_options::QuickOptions;
 pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
@@ -127,6 +130,7 @@ fn geometry_for(
         Modal::Guide(_) => guide_window::geometry_for(area, size),
         Modal::Moves(state) => moves_window::geometry_for(area, state, size),
         Modal::Quick(state) => quick_buttons::geometry_for(area, state, size),
+        Modal::Player(state) => player_window::geometry_for(area, state, size),
         Modal::Win(dialog) => win::geometry_for(area, board, now, dialog, size),
         Modal::Text(dialog) => dialog.geometry_for(area, size),
     }
@@ -169,6 +173,10 @@ pub fn draw(
         Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
         Modal::Quick(state) => {
             quick_options::draw(frame, area, state, board, ctx);
+            FooterMap::default()
+        }
+        Modal::Player(state) => {
+            player_window::draw(frame, area, state, ctx);
             FooterMap::default()
         }
         Modal::Win(dialog) => {
@@ -236,6 +244,7 @@ pub fn handle_for_size(
                 quick_options::handle(state, key, action)
             }
         }
+        Modal::Player(state) => player_window::handle(state, action, area),
         Modal::Win(dialog) => win::handle(dialog, key, action),
         Modal::Help(state) => nav::handle_for(state, key, action.and_then(Action::nav), area, size),
         Modal::Text(dialog) => {
@@ -274,6 +283,7 @@ pub fn handle_mouse_for(
         Modal::Guide(state) => guide_window::handle_mouse_for(state, area, event, size),
         Modal::Moves(state) => moves_window::handle_mouse_for(state, area, event, size),
         Modal::Quick(state) => quick_options::handle_mouse_for(state, area, event, size),
+        Modal::Player(state) => player_window::handle_mouse_for(state, area, event, size),
         Modal::Win(dialog) => win::handle_mouse(area, board, now, dialog, event, size),
         Modal::Help(state) => nav::handle_mouse_for(state, area, event, size),
         Modal::Text(dialog) => dialog.handle_mouse(area, event, size),
@@ -292,6 +302,7 @@ pub(crate) fn dev_focus(modal: &Modal) -> (&'static str, Option<usize>) {
         Modal::Guide(_) => ("close", None),
         Modal::Moves(s) => ("moves_entry", Some(s.focus)),
         Modal::Quick(s) => ("quick_option", Some(s.focus)),
+        Modal::Player(s) => s.dev_focus(),
         Modal::Win(dialog) => win::dev_focus(dialog.focus),
         Modal::Text(dialog) => dialog.dev_focus(),
     }
@@ -302,6 +313,7 @@ pub(crate) fn focus_index(modal: &Modal) -> usize {
     match modal {
         Modal::Quick(s) => s.focus,
         Modal::Moves(s) => s.focus,
+        Modal::Player(s) => s.focus_index(),
         Modal::Win(dialog) => dialog.focus,
         Modal::Text(dialog) => dialog.focus_index(),
         Modal::Help(_) | Modal::Guide(_) => 0,
@@ -313,6 +325,7 @@ pub(crate) fn take_refused(modal: &mut Modal) -> bool {
     match modal {
         Modal::Quick(state) => std::mem::take(&mut state.refused),
         Modal::Moves(state) => std::mem::take(&mut state.refused),
+        Modal::Player(state) => std::mem::take(&mut state.refused),
         Modal::Win(dialog) => std::mem::take(&mut dialog.win.refused),
         Modal::Help(_) | Modal::Guide(_) | Modal::Text(_) => false,
     }

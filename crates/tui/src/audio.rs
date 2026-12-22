@@ -3,6 +3,8 @@
 mod genres;
 mod options;
 mod sample;
+#[cfg(any(test, feature = "dev"))]
+pub(crate) mod simulated;
 pub use genres::{MusicGenre, MusicGenres, MusicPlace};
 pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
 pub use sample::SoundSample;
@@ -130,9 +132,20 @@ pub trait Audio {
     /// are those of the last [`Audio::configure`], also when they change meanwhile. The background
     /// music waits and goes on when the sample ends.
     fn start_sample(&mut self, _sample: SoundSample) {}
-    /// Ends the sample that plays, if any.
+    /// Plays the piece `id` of [`Audio::pieces`] from its start to its end, as a sample that is not
+    /// cut: it replaces the one that plays, its switches are ignored and the levels and timbre apply.
+    fn play_piece(&mut self, _id: &str) {}
+    /// How much of the piece started by [`Audio::play_piece`] has played, as of the last tick;
+    /// `None` when none plays.
+    fn piece_position(&self) -> Option<Duration> {
+        None
+    }
+    /// Keeps the background music silent while `held`, also when no sample plays, and lets it play
+    /// again afterwards.
+    fn hold_music(&mut self, _held: bool) {}
+    /// Ends the sample or the piece that plays, if any.
     fn stop_sample(&mut self) {}
-    /// Whether a sample plays; it also ends by itself and with the output device.
+    /// Whether a sample or a piece plays; it also ends by itself and with the output device.
     fn sample_playing(&self) -> bool {
         false
     }
@@ -141,8 +154,8 @@ pub trait Audio {
     fn pieces(&self) -> &[PieceInfo] {
         &[]
     }
-    /// The id of the music or win piece the playing sample names, or `None` when no sample plays
-    /// or its sample names no piece (for example the Timbre sample).
+    /// The id of the piece that plays, whole or as a sample, or `None` when nothing plays or the
+    /// sample names no piece (for example the Timbre sample).
     fn playing_piece(&self) -> Option<&str> {
         None
     }
