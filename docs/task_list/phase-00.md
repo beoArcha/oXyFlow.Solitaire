@@ -175,7 +175,7 @@ shared file already has its final shape so later tasks do not collide.
 - **Acceptance:** `cargo xtask check --quick`, the clippy run and the `--no-default-features` tests pass locally, and cargo-about generation was run locally; the release workflow was not run (PR #85).
 - **Done:** #85
 
-O-35 — Moved to phase-4.md (R-25).
+O-35 — Moved to phase-04.md (R-25).
 
 ### O-36 — Version scheme: patch counts merges, minor counts phases, the plan ends at 0.9
 
@@ -190,11 +190,11 @@ O-35 — Moved to phase-4.md (R-25).
 - **Acceptance:** unit and temporary-repository tests; `cargo xtask version` and `oxysol --version` shown in the PR.
 - **Done:** #119
 
-O-37 — Moved to phase-4.md (R-25).
+O-37 — Moved to phase-04.md (R-25).
 
-O-38 — Moved to phase-4.md (R-25).
+O-38 — Moved to phase-04.md (R-25).
 
-O-39 — Moved to phase-4.md (R-25).
+O-39 — Moved to phase-04.md (R-25).
 
 ### O-40 — Player site in nine languages and a refreshed README
 
@@ -297,38 +297,38 @@ O-39 — Moved to phase-4.md (R-25).
 - **Done:** #133 (26 findings, cards O-50…O-67; the documentation-only items B3a, B5, the C4 rule, C5 and F1 were
   applied directly in AGENTS.md, `workflow.md`, `architecture.md` and `decisions.md`)
 
-O-50 — Moved to phase-4.md (R-25).
+O-50 — Moved to phase-04.md (R-25).
 
-O-51 — Moved to phase-4.md (R-25).
+O-51 — Moved to phase-04.md (R-25).
 
-O-52 — Moved to phase-4.md (R-25).
+O-52 — Moved to phase-04.md (R-25).
 
-O-53 — Moved to phase-4.md (R-25).
+O-53 — Moved to phase-04.md (R-25).
 
-O-54 — Moved to phase-4.md (R-25).
+O-54 — Moved to phase-04.md (R-25).
 
-O-55 — Moved to phase-4.md (R-25).
+O-55 — Moved to phase-04.md (R-25).
 
-O-56 — Moved to phase-4.md (R-25).
+O-56 — Moved to phase-04.md (R-25).
 
-O-57 — Moved to phase-4.md (R-25).
+O-57 — Moved to phase-04.md (R-25).
 
-O-58 — Moved to phase-4.md (R-25).
+O-58 — Moved to phase-04.md (R-25).
 
-O-59 — Moved to phase-4.md (R-25).
+O-59 — Moved to phase-04.md (R-25).
 
-O-60 — Moved to phase-4.md (R-25).
+O-60 — Moved to phase-04.md (R-25).
 
-O-61 — Moved to phase-4.md (R-25).
+O-61 — Moved to phase-04.md (R-25).
 
-O-62 — Moved to phase-4.md (R-25).
+O-62 — Moved to phase-04.md (R-25).
 
-O-63 — Moved to phase-4.md (R-25).
+O-63 — Moved to phase-04.md (R-25).
 
-O-64 — Moved to phase-4.md (R-25).
+O-64 — Moved to phase-04.md (R-25).
 
-O-65 — Moved to phase-4.md (R-25).
+O-65 — Moved to phase-04.md (R-25).
 
-O-66 — Moved to phase-4.md (R-25).
+O-66 — Moved to phase-04.md (R-25).
 
-O-67 — Moved to phase-4.md (R-25).
+O-67 — Moved to phase-04.md (R-25).

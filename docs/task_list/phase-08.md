@@ -123,7 +123,7 @@ gate P8-07.
   - the draw calls that record into the trace: footer, status line (`Now:` row), card columns, overlays, docked panes
     and the language tooltip, each with `#[cfg(feature = "dev")]` and nothing else changed;
   - `src/dev_bridge/**` (the `warnings` field);
-  - `docs/tech/architecture.md`;
+  - `docs/tech/architecture/**`;
   - tests.
 - **Scope:**
   - A dev-only `LayoutTrace` is filled during each draw. Each widget records its assigned `Rect`, the width of the text
@@ -229,7 +229,7 @@ gate P8-07.
   options), `crates/core/src/rules.rs` (only the direction of `rank_plays_onto`), `crates/tui/src/solver.rs` (the
   `solver_covers` gate), `crates/tui/src/app/deals.rs`, `crates/tui/src/screens/game_select/**` (the "winnable search is
   off" note goes away for options the solver covers), `crates/core/tests/solver_perf.rs`,
-  `docs/tech/architecture.md` (the `solve_from` contract), `docs/tech/decisions.md` (T-29), tests
+  `docs/tech/architecture/**` (the `solve_from` contract), `docs/tech/decisions.md` (T-29), tests
 - **Scope:** the solver models every option of `GameOptions` (Klondike passes through the stock and any card on an
   empty column, FreeCell and Baker's Game cell counts `1..=4` via `GameOptions::freecell_cells` [ignored by Eight Off
   and Seahaven Towers], Spider deal with an empty column, Golf King-to-Ace wrap and a Queen on a King, TriPeaks without
@@ -246,7 +246,7 @@ gate P8-07.
     `rank_plays_onto` of P8-60 is symmetric, so this card adds the direction;
   - `tripeaks_no_wrap`: `Model::is_dead` of TriPeaks (about 11 % of the positions, measured in P6-16) builds its rank
     groups without the King–Ace wrap.
-- **Contract:** `docs/tech/architecture.md` says today that `solve_from` covers only the default `GameOptions`; this PR
+- **Contract:** `docs/tech/architecture/**` says today that `solve_from` covers only the default `GameOptions`; this PR
   changes that text in the same PR.
 - **Acceptance:** model tests against the engine move by move for every option; a test per safety rule with a position
   that the rule keeps from being called lost; the solver table for seeds 0-49 per option recorded in T-29; the game
@@ -264,7 +264,7 @@ gate P8-07.
   T-60). It does not wait for any new game's solver.
 - **Depends on:** O-134, P6-14, P6-15, P6-16, P6-17, P7-55, P7-56, P7-10, P7-11, P8-60, P8-61; part 2 also on P7-13 (T-99)
 - **Files:** `crates/core/src/solver/**`, `crates/core/src/curated/{mod,table}.rs`, `crates/core/tests/curated_seeds.rs`,
-  `xtask/src/**` (the command that writes the curated table), `docs/tech/architecture.md` (the solver contract),
+  `xtask/src/**` (the command that writes the curated table), `docs/tech/architecture/**` (the solver contract),
   `docs/tech/decisions.md` (T-29, T-49), tests
 - **Scope:** two parts, each one or more PRs, with P7-13 between them (T-99). **Part 1** is the first two items below and
   changes no behaviour; **part 2** is the curated table and its key.
@@ -335,7 +335,7 @@ gate P8-07.
 - **Files:** `crates/core/src/games/progress.rs`, `crates/core/src/game.rs` (a hint call that takes the knowledge),
   `crates/core/src/solver/**` (only the in-play position check of O-115), `crates/tui/src/settings.rs`,
   `crates/tui/src/screens/settings/**` (Gameplay section), `crates/tui/src/widgets/overlay/quick_options.rs`,
-  the board hint call, `locales/*/{settings,board}.toml`, `docs/tech/architecture.md`, `docs/tech/decisions.md`, tests
+  the board hint call, `locales/*/{settings,board}.toml`, `docs/tech/architecture/**`, `docs/tech/decisions.md`, tests
 - **Shared files:** `crates/tui/src/settings.rs`, `crates/tui/src/screens/settings/**`, `locales/en-US/*.toml`
 - **Problem:** a hint in play (P5-07) always uses the player's knowledge with a fixed stock memory of 3; the owner wants
   it to be a choice.
@@ -406,7 +406,7 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
 - **Priority:** P1. The core half of P8-31, split off on 2026-12-06 (decision T-70).
 - **Depends on:** P8-58 (the same files)
 - **Files:** `crates/core/src/solver/search/**`, `crates/core/src/solver/{mod,position_search}.rs`,
-  `crates/core/src/solver/spider/multi.rs`, `crates/core/src/lib.rs` (the exports), `docs/tech/architecture.md` (the
+  `crates/core/src/solver/spider/multi.rs`, `crates/core/src/lib.rs` (the exports), `docs/tech/architecture/**` (the
   solver contract), tests
 - **Scope:**
   - All four drivers (depth-first, best-first, weighted best-first, beam) poll a stop signal passed in from outside,
@@ -427,7 +427,7 @@ the old paths go last (O-137). The order of lane C is in "Order of work and pair
 - **Files:** `crates/core/src/solver/search/**`, `crates/core/src/solver/board/**` (new),
   `crates/core/src/solver/{mod,position_search,packed}.rs`, `crates/core/src/solver/*/{mod,steps,position}.rs` (only the
   contract methods), `crates/core/src/rules.rs`, `crates/core/src/games/{freecell,yukon,golf,tripeaks}/**` (only the calls
-  of the shared rules), `crates/core/src/solver/tests/**` (new `contract.rs`, `oracle.rs`), `docs/tech/architecture.md`
+  of the shared rules), `crates/core/src/solver/tests/**` (new `contract.rs`, `oracle.rs`), `docs/tech/architecture/**`
   (the solver contract), `docs/tech/decisions.md` (T-29), tests
 - **Result (2026-12-12):** done in eight PRs, #542, #544, #546 and #548 to #552. `search::Finisher` is now `Hooks`. A stored
   node is 24 or 32 bytes for Klondike and FreeCell and 104 for Spider, whose code alone is 96. The dead test of Pyramid
@@ -551,7 +551,7 @@ composition root `oxysol` uses it, under the feature `dev-mcp`, and default and 
   and `crates/tui/Cargo.toml` (only what the move needs); `src/dev_bridge/images.rs` and its tests; `Cargo.toml` of
   `oxysol` and `xtask` (the optional dependency behind `dev-bridge` and `art`); `xtask/src/screenshots/**`,
   `xtask/src/icon/render.rs`; `tests/architecture/main.rs`; `AGENTS.md` (the boundary and the dependency direction);
-  `docs/tech/architecture.md`; `docs/tech/dev-bridge.md`; tests
+  `docs/tech/architecture/**`; `docs/tech/architecture/dev-bridge.md`; tests
 - **Problem:** the pictures of the developer tools live in three places: `oxysol-tui` renders a `Buffer` to SVG under
   feature `dev` (`headless/svg`, reading `Theme` only for the default text and background colours), the dev bridge
   rasterizes the SVG to PNG with the embedded font (`src/dev_bridge/images.rs`), and `xtask` has a second rasterizer for
@@ -589,7 +589,7 @@ composition root `oxysol` uses it, under the feature `dev-mcp`, and default and 
     command handler);
   - `deny.toml` (only if a new licence must be allowed; say which);
   - `tests/architecture/main.rs`, `tests/integration/**` (the MCP session test);
-  - `AGENTS.md` (the package and the dependency direction), `docs/tech/architecture.md`, `docs/tech/dev-bridge.md`,
+  - `AGENTS.md` (the package and the dependency direction), `docs/tech/architecture/**`, `docs/tech/architecture/dev-bridge.md`,
     `docs/tech/workflow.md`;
   - tests.
 - **What it is (T-78):** `oxysol --dev-mcp` serves the game over MCP on stdio: the same commands, the same session and the
@@ -623,8 +623,8 @@ composition root `oxysol` uses it, under the feature `dev-mcp`, and default and 
 
 ## Music: the second set
 
-One PR per piece. The rules, the structure and the acceptance are in `phase-7.md`, section "Every piece"; the format is in
-`docs/tech/mst.md` (P7-38).
+One PR per piece. The rules, the structure and the acceptance are in `phase-07.md`, section "Every piece"; the format is in
+`docs/tech/architecture/mst.md` (P7-38).
 
 ### P8-09 — Jazz piece 2
 
@@ -634,7 +634,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/jazz_2.mst`, `assets/audio/music/jazz_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `jazz`; a title of its own.
 - **Description:** "A sunny café on a Sunday morning: coffee, small talk, and a quick game between two jokes."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P8-10 — Pop piece 2
 
@@ -644,7 +644,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/pop_2.mst`, `assets/audio/music/pop_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `pop`; a title of its own.
 - **Description:** "A drive to the sea with friends: the windows are down and everybody sings."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P8-11 — Electro piece 2
 
@@ -656,7 +656,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Description:** "A dance floor wakes up: the beat pulls everybody in, holds its breath, and lifts off."
 - **Changed (T-83):** the first piece for this card, about a city at night, sounded calm and not electro to the owner. It
   became P9-11, and this card got a new description.
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ### P8-12 — Calm piece 2
 
@@ -666,7 +666,7 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-7.md
 - **Files:** `assets/audio/music/calm_2.mst`, `assets/audio/music/calm_2.mid`, `assets/audio/manifest.toml`
 - **Scope:** music structure; tags `in-game`, `calm`; a title of its own.
 - **Description:** "A lake at dawn: the mist rises slowly and nobody has to be anywhere."
-- **Acceptance:** as "Every piece" in `phase-7.md`.
+- **Acceptance:** as "Every piece" in `phase-07.md`.
 
 ## Settings: the rest of the review of 2026-12-02
 
@@ -949,7 +949,7 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31, then P8-32 in pha
 - **Priority:** P1. Owner request 2026-12-04.
 - **Depends on:** P8-29
 - **Files:** `crates/core/src/session.rs`, `crates/core/src/games/progress.rs`, `crates/tui/src/screens/board/**` (the hint, the
-  status line, the guide), `locales/*/board.toml`, `docs/tech/architecture.md`, tests
+  status line, the guide), `locales/*/board.toml`, `docs/tech/architecture/**`, tests
 - **Scope:**
   - Today the game sees a dead end only when no move is legal at all. With a stock that may be turned again, or a card that
     can go back and forth, there is always a legal move.
@@ -974,7 +974,7 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31, then P8-32 in pha
 - **Depends on:** O-115, O-137, P8-59
 - **Files:** `src/solver.rs`, `crates/tui/src/solver.rs`, `crates/tui/src/app/{deals,search}.rs`,
   `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/{board,stats}/**`, `crates/tui/src/glyphs/**`,
-  `locales/*/{board,stats,common}.toml`, `docs/tech/architecture.md` (the solver contract), tests
+  `locales/*/{board,stats,common}.toml`, `docs/tech/architecture/**` (the solver contract), tests
 - **Problem:** while the solver works the screen stands still, and cancelling only drops the answer: the running search goes
   on to the end of its budget and the next question waits behind it.
 - **Scope:**
@@ -1005,7 +1005,7 @@ a hint may know) of phase 7. Order: P8-29 → P8-30 → P8-31, then P8-32 in pha
 - **Depends on:** none
 - **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`,
   `crates/tui/src/widgets/overlay/quick_options.rs`, `crates/tui/src/screens/board/{moves,guidance_parts}.rs`,
-  `locales/*/{settings,board}.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`, tests
+  `locales/*/{settings,board}.toml`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Scope:**
   - A switch **No moves dialog** in Settings (Gameplay) and in the quick options, on by default, saved for all games (T-56).
   - Off: nothing opens by itself. The status line and the guide say that the game can no longer be won and name undo, restart
@@ -1065,7 +1065,7 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (a
 - **Owner:** Small
 - **Depends on:** — (the contract is P8-34, decision T-77)
 - **Files:** `crates/core/src/notation.rs` and `crates/core/src/notation/**` (new), `crates/core/src/lib.rs`,
-  `crates/core/tests/flows/common.rs`, `docs/tech/architecture.md`, tests
+  `crates/core/tests/flows/common.rs`, `docs/tech/architecture/**`, tests
 - **Scope:** writing and reading of every code of P8-34, each with its description, for every game of the menu, and an error
   type that names the wrong place in the text. The golden deals of the tests use these codes instead of their own.
 - **Acceptance:** every card, pile and move is read back as it was written; no two things of one game share a code; wrong
@@ -1076,7 +1076,7 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (a
 - **Owner:** Small
 - **Depends on:** P8-35
 - **Files:** `src/snapshot.rs` and `src/snapshot/**` (new), `src/lib.rs`, `assets/snapshot/**` (new: the rules text of each
-  game and the guide), `docs/tech/snapshot.md` (new, a short description of the format), `docs/tech/architecture.md`, tests
+  game and the guide), `docs/tech/architecture/snapshot.md` (new, a short description of the format), `docs/tech/architecture/**`, tests
 - **Scope:**
   - A pure function that makes the export from a `Session`, a view (player or full) and a format (JSON or TOML), with the
     fields of P8-34 in their order. The same game gives the same bytes.
@@ -1109,7 +1109,7 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (a
 
 - **Owner:** Small
 - **Depends on:** P8-37, P7-08
-- **Files:** `src/dev_bridge/**`, `docs/tech/dev-bridge.md`, `tests/integration/dev_bridge.rs`
+- **Files:** `src/dev_bridge/**`, `docs/tech/architecture/dev-bridge.md`, `tests/integration/dev_bridge.rs`
 - **Scope:** `snapshot` of the bridge accepts `json_path` beside `svg_path` and `png_path`, with the view (full by default
   for the developer tools); a batch run writes a `.json` with the same name beside each picture and lists it in the
   manifest.
@@ -1120,7 +1120,7 @@ Order: P8-35 → P8-37 → P8-41 and P8-40 (P8-40 also after P8-62) → P8-70 (a
 
 - **Owner:** Small
 - **Depends on:** P8-37, P8-41, P8-08 (decision T-79)
-- **Files:** `src/dev_bridge/**`, `dev/mcp-server/src/**`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`,
+- **Files:** `src/dev_bridge/**`, `dev/mcp-server/src/**`, `dev/mcp-server/README.md`, `docs/tech/architecture/dev-bridge.md`,
   `tests/integration/dev_bridge.rs`, `tests/integration/dev_mcp.rs`
 - **Problem:** through `--dev-mcp` an AI sees the text frame and the interface state, but not the game itself in the codes of
   P8-34, so it reads cards off a drawing and cannot name a move the way the export does.
@@ -1149,7 +1149,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
 - **Priority:** P2.
 - **Depends on:** P8-13
 - **Files:** `docs/tech/reviews/error-review.md` (new); for the fixes `src/**`, `crates/*/src/**`, `locales/*/common.toml`,
-  `docs/tech/architecture.md`, tests
+  `docs/tech/architecture/**`, tests
 - **Scope:**
   - **Every error from its source to its end:** database, files, audio device, clipboard, console, fonts, solver thread, command
     line, themes, music files, the panic hook. Who decides, what the player sees, what is logged, and whether the game goes on
@@ -1171,7 +1171,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
 - **Priority:** P2.
 - **Depends on:** P8-43
 - **Files:** `docs/tech/reviews/logging-review.md` (new); for the fixes `src/logging.rs`, `src/panic_hook.rs` and the log calls in `src/**`
-  and `crates/*/src/**`, `docs/tech/architecture.md`, tests
+  and `crates/*/src/**`, `docs/tech/architecture/**`, tests
 - **Scope:**
   - **Is a fault report enough?** Take five real faults (a game that does not resume, no sound, a wrong font, a crash, a slow
     solver) and say for each whether `oxysol.log` at the normal level shows the cause.
@@ -1188,7 +1188,7 @@ every change of a contract. Both run before the clean code cards P8-14 to P8-16,
 
 ## Interface inventory (moved from phase 7)
 
-Found when `docs/tech/ui-inventory.md` was compared with the code (#385); moved from phase 7 on 2026-12-04. O-153 first, then
+Found when `docs/tech/architecture/ui-inventory.md` was compared with the code (#385); moved from phase 7 on 2026-12-04. O-153 first, then
 O-154, because both change code of the theme; O-155 goes with P8-57.
 
 ### O-154 — WGL4 test: the real character set; old comments of the interface code
@@ -1198,7 +1198,7 @@ O-154, because both change code of the theme; O-155 goes with P8-57.
 - **Depends on:** O-153
 - **Files:** `crates/tui/src/glyphs/**`, `crates/tui/src/glyphs.rs`, `crates/tui/src/celebration/**`,
   `crates/tui/src/settings.rs`, `crates/tui/src/settings/aids.rs`, `crates/tui/src/theme/{contrast,ansi}.rs`,
-  `crates/tui/src/widgets/card/**`, `crates/tui/src/widgets/guide/legend.rs`, `docs/tech/ui-inventory.md`, snapshots
+  `crates/tui/src/widgets/card/**`, `crates/tui/src/widgets/guide/legend.rs`, `docs/tech/architecture/ui-inventory.md`, snapshots
 - **Scope:**
   - `is_wgl4` accepts `✓`, `✗` and `★`. Compare the whole list with the published WGL4 table and remove what is not in it.
     Replace such a character where the game draws it as text, unless the classic Windows console fonts are shown to have
@@ -1232,7 +1232,7 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Priority:** P2. Owner request 2026-12-04.
 - **Depends on:** O-148
 - **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/widgets/sound_row.rs`, `crates/tui/src/glyphs.rs` and `crates/tui/src/glyphs/**`,
-  `locales/*/{settings,help}.toml`, `docs/tech/ui-inventory.md`, tests
+  `locales/*/{settings,help}.toml`, `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** a sample plays only with `p`, which the footer names. A player with a mouse has nothing to click, and nothing on
   the screen says that a sample is playing.
 - **Scope:**
@@ -1262,7 +1262,7 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Priority:** P2. Owner request 2026-12-04.
 - **Depends on:** O-148
 - **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/screens/game_select/**`, `locales/*/{settings,menu}.toml`,
-  `docs/tech/ui-inventory.md`, tests
+  `docs/tech/architecture/ui-inventory.md`, tests
 - **Problem:** the setting `winnable_only` is saved but can be changed only in "Choose a game". There it reads
   `[ w Winnable deals only: off ]`: the key looks like a part of the name, and nothing shows that this is a switch.
 - **Scope:**
@@ -1297,7 +1297,7 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Depends on:** P8-53
 - **Files:** `crates/tui/src/screens/settings/**`, `crates/tui/src/glyphs.rs`, `crates/tui/src/glyphs/**`,
   `crates/tui/src/app/listen.rs`, `crates/tui/src/app/listen_tests.rs`, `crates/tui/src/app/listen_tests/**`,
-  `crates/tui/src/app/menu_cues/**`, `locales/*/settings.toml`, `docs/tech/architecture.md`, `docs/tech/ui-inventory.md`
+  `crates/tui/src/app/menu_cues/**`, `locales/*/settings.toml`, `docs/tech/architecture/**`, `docs/tech/architecture/ui-inventory.md`
 - **Problem:** all 13 rows end with the same `[►]`, which is also the focus marker and the value arrow, so every row looks as if
   it played. The 13 buttons have 10 different samples: Sound plays the same as Timbre, Where it plays the same as Music, Win
   effects the same as Win celebration. The footer says "Listen" while the same key stops. At a level of 0% the button shows
@@ -1322,7 +1322,7 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Files:** `crates/audio/src/library.rs`, `crates/audio/src/library/**`, `crates/audio/src/engine/listen.rs`,
   `crates/tui/src/audio.rs`, `crates/tui/src/audio/**`, `crates/tui/src/app/**`, `crates/tui/src/screens/mod.rs`,
   `crates/tui/src/screens/settings/**`, `crates/tui/src/test_doubles.rs`, `src/audio/**`, `locales/*/settings.toml`,
-  `docs/tech/architecture.md`
+  `docs/tech/architecture/**`
 - **Problem:** the library reads the titles of the manifest and drops them, so nobody knows which piece plays. All rows share one
   counter (`src/audio/sample.rs`), so going back and forth between two genres with two pieces always plays the same piece of each.
   The sample of "Fades on a win" starts the menu music again from its beginning, where O-157 asked for "as it was before".
@@ -1373,7 +1373,7 @@ share `crates/tui/src/screens/settings/**` (O-148, P8-33, P8-53, P8-54 and P8-56
 - **Priority:** P2. Owner request 2026-12-10 (decision T-80).
 - **Depends on:** P8-62, P8-68 (its scenes)
 - **Files:** `crates/tui/src/headless/**`, `crates/tui/src/screens/{main_menu,settings}/**` (the list of entries made
-  readable), `src/dev_bridge/**`, `docs/tech/dev-bridge.md`, `dev/scenarios/**`, `xtask/src/screenshots/**`,
+  readable), `src/dev_bridge/**`, `docs/tech/architecture/dev-bridge.md`, `dev/scenarios/**`, `xtask/src/screenshots/**`,
   `tests/integration/support/**`, the tests that walk a menu, `docs/tech/test-review.md`
 - **Problem:** a script that reaches a menu entry by pressing Down a fixed number of times breaks silently when the menu
   changes. The screenshot scene `settings` pressed Down three times; after Statistics and Achievements were added it opened
@@ -1582,7 +1582,7 @@ The rest of the list of 2026-12-04 comes here.
 - **Depends on:** O-159
 - **Files:** `crates/core/src/achievements/**`, `crates/tui/src/events/**`, `crates/tui/src/screens/board/header.rs`,
   `crates/tui/src/screens/main_menu.rs`, `crates/tui/src/screens/achievements.rs`, `crates/tui/src/glyphs.rs`,
-  `locales/*/achievements.toml`, `docs/tech/architecture.md`, tests
+  `locales/*/achievements.toml`, `docs/tech/architecture/**`, tests
 - **Scope:**
   - **New counters and rules** in the registry of O-121, each a condition on counters: every variant of a family won
     (one per family), every variant started, wins in a row 3, 5 and 10 (`best_win_streak`), wins in total 50, 100 and 500,
@@ -1604,7 +1604,7 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
 - **Priority:** P2 for the first group, P3 for the rest. Owner request 2026-12-09 (decision T-74).
 - **Depends on:** —; the first group goes before O-160 and P8-62, which change `main_menu.rs` and the game menu (Group 2's
   `achievements.rs` is also changed by O-160).
-- **Files:** the files below, the new modules split off them, `lint-exceptions.toml` (a reasoned entry for a data-only table), `docs/tech/architecture.md` where a module path in a contract
+- **Files:** the files below, the new modules split off them, `lint-exceptions.toml` (a reasoned entry for a data-only table), `docs/tech/architecture/**` where a module path in a contract
   changes, tests that move with their code
 - **Problem:** `cargo xtask lint` on 2026-12-09 (code lines, warning above 300, error above 500):
   - **near the error:** `crates/tui/src/app/snapshot.rs` 499, `crates/tui/src/storage/memory.rs` 492,
@@ -1641,7 +1641,7 @@ over 300 lines, five of them within 20 lines of the error; the next feature in o
   request, each agent with its own script, so the numbers of two PRs could not be compared and a file could slip back.
 - **Depends on:** —
 - **Files:** `xtask/src/lint/{mod,ccn,duplication}.rs` (two new rules beside `nesting.rs`), `xtask/src/lint/tests.rs` or
-  test files of the new modules, `lint-exceptions.toml`, `docs/tech/architecture.md` (the definitions used by `xtask lint`),
+  test files of the new modules, `lint-exceptions.toml`, `docs/tech/architecture/**` (the definitions used by `xtask lint`),
   `AGENTS.md` (the code rules name the two limits), `docs/tech/decisions.md` only if the orchestrator gives a decision ID
 - **Scope:**
   - **CCN**, on the `syn` tree as `nesting.rs` does: per function 1 + one for each `if`, `while`, `for`, `loop`, `match`
@@ -1822,7 +1822,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Owner:** Small
 - **Priority:** P2. Found by the review of #615.
 - **Depends on:** —
-- **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `src/storage/**`, `docs/tech/architecture.md`, tests
+- **Files:** `crates/tui/src/settings.rs`, `crates/tui/src/settings/**`, `src/storage/**`, `docs/tech/architecture/**`, tests
 - **Problem:** the settings are one JSON row that is read as a whole. One value that this version does not know, such as a theme of
   a newer version after going back to an older one, makes the whole row unreadable: the game starts with the defaults, and the next
   change of any setting writes these defaults over the row (`merged_json` without a kept value). All other settings are lost.
@@ -1904,7 +1904,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Owner:** Small
 - **Priority:** P3. Found on #645 and #646 (2026-12-16).
 - **Depends on:** —
-- **Files:** `.github/workflows/*.yml`, `docs/task_list/phase-8.md` (this card)
+- **Files:** `.github/workflows/*.yml`, `docs/task_list/phase-08.md` (this card)
 - **Problem:** `install-scripts-lint` pulls `ubuntu:24.04` from Docker Hub; anonymous pulls fail with 429 or an authentication error, so the job fails for reasons outside the code.
 - **Fix:** pull the official image from `public.ecr.aws/ubuntu/ubuntu:24.04`; the step checks the same output.
 - **Acceptance:** `install-scripts-lint` passes on the PR; no workflow pulls an anonymous Docker Hub image where an official mirror exists.
@@ -1914,7 +1914,7 @@ gate cards P7-75 and P7-76. The findings below go to new cards here or are added
 - **Owner:** Small
 - **Priority:** P3. Owner request 2026-12-17.
 - **Depends on:** —
-- **Files:** `.coderabbit.yaml` (new), `docs/tech/workflow.md`, `docs/task_list/phase-8.md` (this card)
+- **Files:** `.coderabbit.yaml` (new), `docs/tech/workflow.md`, `docs/task_list/phase-08.md` (this card)
 - **Problem:** the CodeRabbit app is installed but skips every PR ("fewer than 10 stars"), and with no
   configuration it would review in its own language and style, without the rules of `AGENTS.md`.
 - **Fix:** `.coderabbit.yaml` with auto-review off (the allowance is 1 to 10 reviews an hour, so it goes to code PRs), English, per-path
@@ -1935,7 +1935,7 @@ O-185 is an analysis beside them: the whole program should know its games, their
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P2. Owner request 2026-12-12 (decision T-87).
 - **Depends on:** P8-08
-- **Files:** `.mcp.json` (new), `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`, `docs/tech/workflow.md`
+- **Files:** `.mcp.json` (new), `dev/mcp-server/README.md`, `docs/tech/architecture/dev-bridge.md`, `docs/tech/workflow.md`
 - **Problem:** the README shows how to register the server, but the repository registers nothing, so every agent drives the game through
   `--dev-bridge` in a shell and looks at pictures by reading files.
 - **Scope:**
@@ -1952,7 +1952,7 @@ O-185 is an analysis beside them: the whole program should know its games, their
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P2. Owner request 2026-12-12 (decision T-87).
 - **Depends on:** P8-74
-- **Files:** `dev/mcp-server/src/**`, `src/dev_bridge/**`, `docs/tech/architecture.md`, `docs/tech/dev-bridge.md`,
+- **Files:** `dev/mcp-server/src/**`, `src/dev_bridge/**`, `docs/tech/architecture/**`, `docs/tech/architecture/dev-bridge.md`,
   `tests/integration/dev_mcp.rs`
 - **Problem:** `new_game` accepts all 21 variants, because the bridge asks `Variant::from_slug`, but its description names 15: it is a
   copy typed by hand in `dev/mcp-server/src/tools.rs`. The names of the themes there are a copy too.
@@ -1967,7 +1967,7 @@ O-185 is an analysis beside them: the whole program should know its games, their
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P3. Owner request 2026-12-12 (decision T-87).
 - **Depends on:** P8-75
-- **Files:** `dev/mcp-server/src/**`, `dev/mcp-server/README.md`, `docs/tech/dev-bridge.md`, `tests/integration/dev_mcp.rs`
+- **Files:** `dev/mcp-server/src/**`, `dev/mcp-server/README.md`, `docs/tech/architecture/dev-bridge.md`, `tests/integration/dev_mcp.rs`
 - **Problem:** the text frame comes only with `new_game` and, on request, with `step`. Between two steps a model must ask for a picture.
 - **Fix:** a tool `get_screen` that answers with the text frame as text content and with the state and warnings as the structured
   result, through the bridge's `snapshot` command, without advancing the frame.
@@ -1978,7 +1978,7 @@ O-185 is an analysis beside them: the whole program should know its games, their
 - **Owner:** Small (reviewer Opus)
 - **Priority:** P3. Owner request 2026-12-12 (decision T-87).
 - **Depends on:** P8-78, P8-81 (the names and values of the options come from their definitions, `OptionDef`)
-- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`,
+- **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `dev/mcp-server/src/**`, `docs/tech/architecture/dev-bridge.md`,
   `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
 - **Problem:** a game with other rules (three passes in Klondike, two free cells) can only be reached by clicking through the settings.
 - **Fix:** `start` and `new_game` take `options`, an object in the serialized form of `GameOptions`, and `undo` (default true). An
@@ -1993,7 +1993,7 @@ O-185 is an analysis beside them: the whole program should know its games, their
 - **Priority:** P2. Owner request 2026-12-12 (decision T-87).
 - **Depends on:** P8-76
 - **Files:** `src/dev_bridge/**`, `crates/tui/src/headless/**`, `crates/tui/src/screens/board/**` (one entry point), `crates/tui/src/app.rs`,
-  `crates/tui/src/app/{event,play}.rs`, `dev/mcp-server/src/**`, `docs/tech/dev-bridge.md`, `tests/integration/main.rs`,
+  `crates/tui/src/app/{event,play}.rs`, `dev/mcp-server/src/**`, `docs/tech/architecture/dev-bridge.md`, `tests/integration/main.rs`,
   `tests/integration/dev_bridge*.rs`, `tests/integration/dev_mcp.rs`
 - **Two pull requests:** the bridge command `play`, then the `step` action of the MCP server.
 - **Problem:** `get_state` lists the legal moves in the codes of the snapshot, but none can be played by its code. The model must find the
@@ -2058,7 +2058,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **The pull request comes last**, when every step is accepted: rebase on `main`, `cargo xtask preflight`,
   `cargo xtask check --quick`, one pull request for the whole card. The last review looks only at how the steps fit
   together. Cards P8-80 and P8-81 may grow past 400 lines for this reason.
-- **The review rules** are the checklist that P8-79 writes into `docs/tech/game-rules.md`. A step that cannot follow the
+- **The review rules** are the checklist that P8-79 writes into `docs/tech/architecture/games.md`. A step that cannot follow the
   pattern is a question to the orchestrator, never a new pattern of the implementer.
 - **Nothing changes for the player** in all seven cards: the same deals, hints, verdicts, node counts, texts, and saved data.
 
@@ -2067,7 +2067,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Owner:** Large
 - **Priority:** P1. Everything below and the solver cards wait for it.
 - **Depends on:** O-185
-- **Files:** `docs/tech/game-rules.md` (new), `docs/tech/architecture.md`, `crates/core/src/game.rs`,
+- **Files:** `docs/tech/architecture/games.md` (new), `docs/tech/architecture/**`, `crates/core/src/game.rs`,
   `crates/core/src/game/**`, `crates/core/src/games/{yukon,golf}/**`, `crates/core/src/solver/{mod,recipe}.rs`,
   `crates/core/src/solver/{yukon,golf}/mod.rs`, `crates/core/src/lib.rs`, the tests of `crates/core/src/{solver,achievements}`,
   `xtask/src/lint/wildcard_arms/**` (the lint has to find the enums that the macro writes)
@@ -2083,7 +2083,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
     and two options. Each has `games/<family>/family.rs`. The old tables stay and stay in use; a test compares every answer
     of the trait with the old table for the families that have moved. The one exception (T-89): a family that has moved is solved
     through its recipe, so its arm of the solver dispatch changes at once; its verdicts and node counts are pinned in step a.
-  - **e) `docs/tech/game-rules.md`**, short: the file tree after all seven cards; what belongs into which file; the trait with the
+  - **e) `docs/tech/architecture/games.md`**, short: the file tree after all seven cards; what belongs into which file; the trait with the
     meaning of each method; the signature of the interface traits and tables for P8-83 and P8-84 (`BoardLayout`,
     `FamilyUi`, `OptionUi`); a worked example "add a variant" and "add a family"; and **the review checklist**, where every line can be answered
     with yes or no by reading the diff.
@@ -2122,7 +2122,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
   `crates/core/src/solver/freecell/{mod,layout}.rs`, `crates/core/src/solver/klondike/position.rs`,
   `crates/core/src/achievements/**`, `crates/core/src/notation/pile.rs`, `crates/core/tests/playout/options.rs`, the solver tests that name
   a deleted constant,
-  `crates/tui/src/solver.rs`, callers that the compiler names because a function is no longer `const`, `docs/tech/architecture.md`
+  `crates/tui/src/solver.rs`, callers that the compiler names because a function is no longer `const`, `docs/tech/architecture/**`
 - **Scope:**
   - **a) One dispatch.** `Variant::rules()`, written by the list of names, is the only `match` from a variant to its rules;
     `spec()`, `family()`, `from_slug` and `deal_with` ask it. The long `match` of `variant_spec.rs` goes. **[large]**
@@ -2161,7 +2161,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Files:** `crates/tui/src/screens/{game_ui,variant_ui,mod}.rs`, `crates/tui/src/screens/game_select/{catalog,rows}.rs`,
   `crates/tui/src/screens/board/{state,zoom}.rs`, the callers of the old key functions,
   `crates/tui/src/widgets/overlay/how_to_play/**`, `crates/tui/src/layout/**`, `crates/tui/src/events/achievements.rs`,
-  `docs/tech/architecture.md`
+  `docs/tech/architecture/**`
 - **Scope:**
   - **a) Names by key.** The name of a variant is `common.variant.<key>` and of a family `menu.family.<key>` and
     `rules.game.<key>`, put together in one function each; `label_key`, `title_key` and `name_key` go. First a test that every such key
@@ -2172,7 +2172,7 @@ A large model writes the shape once; a small model fills it in, in small steps t
     from its identifier, as in step a.
   - **d)** The fanned waste of Klondike asks the facts how many cards are drawn, and names no game.
 - **Two pull requests:** step a, then steps b to d.
-- **Structure:** signatures and tables are in `docs/tech/game-rules.md`, section 6.
+- **Structure:** signatures and tables are in `docs/tech/architecture/games.md`, section 6.
 - **Acceptance:** the snapshots of every screen are unchanged in every locale; the real board looks the same for one variant of
   each family at 100 × 30 and 160 × 50 (`--dev-bridge`).
 
@@ -2182,14 +2182,14 @@ A large model writes the shape once; a small model fills it in, in small steps t
 - **Priority:** P2.
 - **Depends on:** P8-81, P8-82
 - **Files:** `crates/tui/src/screens/settings/{game_option_rows,tab_fields,options,values,change,descriptions}.rs` and the settings
-  tests, `crates/tui/src/screens/board/header.rs`, `crates/tui/src/screens/{option_ui,mod}.rs`, `docs/tech/architecture.md`
+  tests, `crates/tui/src/screens/board/header.rs`, `crates/tui/src/screens/{option_ui,mod}.rs`, `docs/tech/architecture/**`
 - **Scope:** the options stay in the Gameplay tab (owner, T-88).
   - **a) `option_ui`**: label, description, value and header keys of each option in one exhaustive table, with a test that an option has as
     many value texts as values.
   - **b)** The rows of the tab, their values and the change to the next value come from the option definitions; `GameOptionField`
     and its lists go.
   - **c)** The header of the board shows the options that differ from their default, from the same definitions.
-- **Structure:** `docs/tech/game-rules.md`, section 6. `option_ui` has a file of its own, `screens/option_ui.rs`.
+- **Structure:** `docs/tech/architecture/games.md`, section 6. `option_ui` has a file of its own, `screens/option_ui.rs`.
 - **Acceptance:** the same rows in the same order with the same texts; no file of the interface lists the seven options except `option_ui`
   and the one test that pins the order of the rows (`settings/tests/hints.rs`).
 
@@ -2341,7 +2341,7 @@ The translations are best after O-160, P8-67, P8-72 and P8-73, which still chang
 - **Owner:** Small
 - **Depends on:** none
 - **Files:** `crates/tui/src/i18n/**`, `crates/tui/src/widgets/language_picker/**`, `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO,zh-CN,ja-JP}/**` (new),
-  `crates/tui/src/glyphs/wgl4.rs` (tests), `docs/tech/architecture.md`
+  `crates/tui/src/glyphs/wgl4.rs` (tests), `docs/tech/architecture/**`
 - **Scope:**
   - The seven locales as incomplete copies of `en-US`, as T-36 describes, with the CLDR plural rules for whole numbers: Czech
     one/few/other, Romanian one/few/other with its own ranges, Swedish and Turkish one/other, Indonesian, Chinese and

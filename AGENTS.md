@@ -10,8 +10,9 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
 
 - **Micro task** (a small or very small model): this file and your card in
   `docs/task_list/micro.md`. Nothing else unless the card names it.
-- **Phase task** (a medium or small model, dispatched and reviewed by the orchestrator): this file, `docs/tech/architecture.md`, and your card in
-  `docs/task_list/phase-N.md`.
+- **Phase task** (a medium or small model, dispatched and reviewed by the orchestrator): this file,
+  `docs/tech/architecture/README.md` (the view from above), the files of that folder for the areas your card
+  touches, and your card in `docs/task_list/phase-NN.md`.
 - If sources disagree: `docs/tech/decisions.md` overrides `docs/tech/master_prompt.md`.
 
 ## Architecture boundaries
@@ -86,13 +87,13 @@ with twenty-one games in eight families, from Klondike to TriPeaks. Do not renam
   Never push to `main` or `release`.
 - Change only the files listed in your card. If you need anything else — including a new
   dependency in `Cargo.toml` — stop and say so in the report.
-- If you change a contract in `architecture.md`, update the contract text in the same PR and say so.
-  Never edit its `Status:` line: it is not a changelog.
+- If you change a contract in `docs/tech/architecture/`, update the contract text in the same PR and say so.
+  Never edit the `Status:` line of its `README.md`: it is not a changelog.
 - Decision IDs (`R-`, `T-`, `D-`) in `docs/tech/decisions.md` are assigned by the orchestrator in your
   card. Never pick the next free number yourself; if the card names none, ask in the report.
 - Tests are written together with the feature.
 - After a change to the interface, look at the real screens: drive the game with `--dev-bridge`, as described in
-  `docs/tech/dev-bridge.md`, and say in the report what you checked.
+  `docs/tech/architecture/dev-bridge.md`, and say in the report what you checked.
 - Before opening the PR run `cargo xtask preflight --card <ID>` (branch against `origin/main`, lints, card files), then `cargo xtask check --quick` in the foreground and wait for it. It must pass.
   Never end your turn while a check runs in the background.
 - Do not edit the task list; status is updated by the phase gate.

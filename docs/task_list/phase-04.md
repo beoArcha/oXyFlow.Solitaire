@@ -81,7 +81,7 @@ Micro cards in this phase (micro.md): M-19, M-20, M-21, M-22, M-23, M-24 (artwor
 
 - **Owner:** Sonnet
 - **Depends on:** O-49, O-41
-- **Files:** `crates/tui/src/i18n*`, `xtask/src/**`, locale tests, `docs/tech/architecture.md`
+- **Files:** `crates/tui/src/i18n*`, `xtask/src/**`, locale tests, `docs/tech/architecture/**`
 - **Scope:** B6 (P1): an incomplete locale need not mirror every English key; missing keys fall back to en-US, so a new English key no longer touches nine folders. Complete locales keep full parity. `cargo xtask locale-diff <lang>` lists missing, extra and placeholder-mismatched keys.
 - **Acceptance:** Parity enforced for complete locales only; locale-diff tests.
 - **Done:** #151 (T-38; all nine locales complete, so new keys still go to every locale unless one is set `complete = false`)
@@ -419,7 +419,7 @@ Micro cards in this phase (micro.md): M-19, M-20, M-21, M-22, M-23, M-24 (artwor
 
 - **Owner:** Opus
 - **Depends on:** P4-09, P1-02
-- **Files:** `crates/core/src/games/yukon/**`, `crates/core/src/games/mod.rs` and the variant list where games are matched, `crates/tui/src/screens/game_select/catalog.rs` (the `Family` / variant entry), `locales/*/{common,rules,menu}.toml` (all nine locales), `docs/wiki/rules/yukon.md`, `docs/tech/architecture.md` (games list), tests
+- **Files:** `crates/core/src/games/yukon/**`, `crates/core/src/games/mod.rs` and the variant list where games are matched, `crates/tui/src/screens/game_select/catalog.rs` (the `Family` / variant entry), `locales/*/{common,rules,menu}.toml` (all nine locales), `docs/wiki/rules/yukon.md`, `docs/tech/architecture/**` (games list), tests
 - **Scope:** Rules sources: [Yukon (solitaire)](https://en.wikipedia.org/wiki/Yukon_(solitaire)), [Russian Solitaire](https://en.wikipedia.org/wiki/Russian_Solitaire) and the PySolFC rule descriptions (owner choice, 2026-11-20).
   - One deck, no stock. Seven columns: column 1 one face-up card; columns 2–7 have 1…6 face-down cards with five
     face-up cards on top (21 face down, 31 face up).
@@ -546,7 +546,7 @@ Micro cards in this phase (micro.md): M-19, M-20, M-21, M-22, M-23, M-24 (artwor
 - **Depends on:** P3-29 (Settings rows; start after it is merged)
 - **Files:** `src/` (argument parser, a new `src/console/priority.rs` or `src/priority.rs` next to the kernel32 FFI of
   `src/console/font.rs`), `crates/tui/src/settings*` and the settings screen, the solver worker in
-  `crates/tui/src/app/deals.rs` (thread priority only), `locales/*` (all nine), `docs/tech/architecture.md`, tests
+  `crates/tui/src/app/deals.rs` (thread priority only), `locales/*` (all nine), `docs/tech/architecture/**`, tests
 - **Scope:** owner request 2026-11-20: under heavy CPU load from other programs the game reacts slowly.
   - Five levels: Highest, High, Normal (default), Low, Lowest. Windows: `SetPriorityClass` with
     `HIGH_PRIORITY_CLASS`, `ABOVE_NORMAL_PRIORITY_CLASS`, `NORMAL_PRIORITY_CLASS`, `BELOW_NORMAL_PRIORITY_CLASS`,
@@ -571,7 +571,7 @@ Micro cards in this phase (micro.md): M-19, M-20, M-21, M-22, M-23, M-24 (artwor
 - **Owner:** Sonnet
 - **Depends on:** O-62, O-64
 - **Files:** `.github/workflows/pr.yml`, `xtask/Cargo.toml`, `xtask/src/**`, `xtask/src/affected.rs`,
-  `docs/tech/workflow.md`, `docs/tech/architecture.md` (the xtask/CI table only)
+  `docs/tech/workflow.md`, `docs/tech/architecture/**` (the xtask/CI table only)
 - **Scope:** owner request 2026-11-20: a PR that changes only documentation (`*.md` anywhere, `docs/**` except
   `docs/site/**`, which the `site` job already builds; `LICENSE`, `.github/pull_request_template.md`) should not
   build and test the whole workspace.
@@ -716,7 +716,7 @@ Micro cards in this phase (micro.md): M-19, M-20, M-21, M-22, M-23, M-24 (artwor
 
 - **Owner:** not recorded (follow-up)
 - **Depends on:** P3-10
-- **Files:** `src/{main,seed}.rs`, `crates/tui/src/{app,input,test_support}.rs`, `crates/tui/src/app/tests.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/cli.toml`, `tests/integration/{audio,autosave}.rs`, `docs/tech/architecture.md`
+- **Files:** `src/{main,seed}.rs`, `crates/tui/src/{app,input,test_support}.rs`, `crates/tui/src/app/tests.rs`, `crates/tui/src/screens/main_menu.rs`, `locales/*/cli.toml`, `tests/integration/{audio,autosave}.rs`, `docs/tech/architecture/**`
 - **Scope:** `oxysol --seed N` opens the game selection for seed N; picking a variant deals that game. The interim override that made only the first new game use N is removed; later new games get fresh seeds. While the seed field is open, a character key is text: `?` and `i` no longer open overlays there. F1 and Ctrl+C still work everywhere (`MainMenu::captures_text`, `is_text_key`). Not included: Backspace in `KEY_TABLE` (item 3 of O-11), because it needs a new `Action` variant that would change the board while P3-11 edits it; the seed field handles Backspace directly.
 - **Acceptance:** Tests: `--seed` opens the games of that seed; Enter deals with the chosen variant; a later new game gets a fresh seed; Esc keeps the seed; `?` and `i` are typed inside the field and open overlays outside it; F1 still opens Help. `cargo xtask check --quick` passed (PR #58).
 - **Done:** #58

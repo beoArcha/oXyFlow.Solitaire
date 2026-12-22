@@ -2,7 +2,7 @@
 
 ## Abstract
 
-This review audits `oXyFlow.Solitaire` against the crate boundaries, layer contracts, and ownership rules in `AGENTS.md` and `docs/tech/architecture.md`, building on the game-catalog consolidation already decided in decision T-88 (`O-185`, landed in `P8-79` through `P8-85`).
+This review audits `oXyFlow.Solitaire` against the crate boundaries, layer contracts, and ownership rules in `AGENTS.md` and `docs/tech/architecture/`, building on the game-catalog consolidation already decided in decision T-88 (`O-185`, landed in `P8-79` through `P8-85`).
 
 The crate-level dependency graph is healthy and strictly enforced by automated tests in `tests/architecture/` and `xtask lint`: `oxysol-core`, `oxysol-music`, `oxysol-mst`, `oxysol-snapshot`, and `oxysol-mcp` remain cleanly isolated, and domain events in `oxysol-tui` cleanly separate counters and achievements from board execution. The real architectural problems sit inside `oxysol-tui` and along two thin seams of the `Session` and `Storage` contracts: (1) stock-exhaustion rule leakage in `moves_reasons.rs` combined with full-history `Session::restore` probing—which currently misreports empty stock as exhausted passes in single-pass games and replays deals during panel draws; (2) bidirectional `widgets <-> screens <-> app` cycles caused by modal overlays taking `&BoardScreen` directly and screens constructing `app::Modal`; (3) `Storage::history()` forcing full-table history loads on every resume and every win; and (4) smaller intra-crate cycles (`screens <-> solver`, `action -> app::Screen`, `settings <-> theme`, `audio::library <-> engine`).
 
@@ -27,13 +27,13 @@ The crate-level dependency graph is healthy and strictly enforced by automated t
 
 ## 1. Scope and Baseline
 
-This review compares the workspace on `origin/main` against the boundaries specified in `AGENTS.md` and `docs/tech/architecture.md`:
+This review compares the workspace on `origin/main` against the boundaries specified in `AGENTS.md` and `docs/tech/architecture/`:
 
 - **Game rules outside `oxysol-core`** and **state mutated or probed around `Session`**.
 - **Storage or audio implementation details leaking into UI modules**.
 - **Types that know too much**, **circular module dependencies**, and **the same knowledge maintained in two places**.
 
-Work already decided and implemented under `O-185` (decision T-88 and `docs/tech/game-rules.md`)—specifically `game_list!`, `GameRules`, `OptionDef`, `SolverRecipe`, `BoardLayout`, `FamilyUi`, and `OptionUi`—is treated as settled baseline and is not re-opened here. Cosmetic refactors without concrete failure modes or change-cost penalties are omitted.
+Work already decided and implemented under `O-185` (decision T-88 and `docs/tech/architecture/games.md`)—specifically `game_list!`, `GameRules`, `OptionDef`, `SolverRecipe`, `BoardLayout`, `FamilyUi`, and `OptionUi`—is treated as settled baseline and is not re-opened here. Cosmetic refactors without concrete failure modes or change-cost penalties are omitted.
 
 ---
 
@@ -56,7 +56,7 @@ Work already decided and implemented under `O-185` (decision T-88 and `docs/tech
   - **Active bug**: `Golf::stock_status()`, `TriPeaks::stock_status()`, and `Yukon::stock_status()` (when Yukon has a stock) all report `StockStatus { recycles: 0, recycles_left: Some(0), deals_left: None }`. As a result, `passes_used_up(session)` evaluates to `true` for those single-pass games (and for Pyramid even when both stock and waste are empty), displaying `"no more passes"` instead of `"the stock is empty"`. Likewise, `stock_reason` (`moves_reasons.rs:148-150`) short-circuits `pile_len(Stock) == 0 && stock.recycles_left == Some(0)` to `Reason::NoPasses` regardless of whether the game has recycles or cards in the waste.
   - **Per-frame replay work**: Whenever the Possible Moves panel is drawn or updated, `BoardScreen::move_entries` (`moves_panel.rs:67`) queries `reason_for` for every inactive action, which triggers `Session::restore(session.record())` on every probe.
 - **Smallest fix and cost**:
-  - In `crates/core`: make `Pyramid::draw_or_recycle` return `MoveError::PassesExhausted` when `!self.waste.is_empty()` and `!self.recycle_is_allowed()` (keeping `MoveError::StockEmpty` when both stock and waste are empty), and add `Session::probe(&self, mv: Move) -> Result<(), MoveError>` implemented via `self.game.fork().apply(mv)` *(touches the `Session` contract in `docs/tech/architecture.md:401-405` → **needs owner decision**)*.
+  - In `crates/core`: make `Pyramid::draw_or_recycle` return `MoveError::PassesExhausted` when `!self.waste.is_empty()` and `!self.recycle_is_allowed()` (keeping `MoveError::StockEmpty` when both stock and waste are empty), and add `Session::probe(&self, mv: Move) -> Result<(), MoveError>` implemented via `self.game.fork().apply(mv)` *(touches the `Session` contract in `docs/tech/architecture/engine.md` → **needs owner decision**)*.
   - In `crates/tui`: delete `passes_used_up` and the conditional `StockEmpty if passes_used_up(session)` arms in `moves_reasons.rs`, let `stock_reason` ask `session.probe(Move::Stock)` when stock is empty, and switch `moves_reasons.rs` and `play_code.rs` to `session.probe(mv)`.
   - **Cost**: Small (localized changes in two files plus updating Pyramid rule tests that assert `StockEmpty`).
 
@@ -74,7 +74,7 @@ Work already decided and implemented under `O-185` (decision T-88 and `docs/tech
   - `crates/tui/src/widgets/guide/keys.rs:14-17`
   - Reverse edges: `crates/tui/src/screens/game_ui.rs:7-10`, `41`; `crates/tui/src/screens/board/moves_panel.rs:23-24`
 - **Boundary / responsibility broken**:
-  - **Circular module dependencies and types knowing too much**: Instead of sitting as a reusable UI layer below screens, `widgets` imports concrete controller state (`BoardScreen`), `screens::{Effect, ViewCtx, variant_ui, variant_label_key}`, `screens::board::moves_panel::BOARD_ENTRIES`, and `app::{Modal, Screen}`. Meanwhile `screens::game_ui` (`P8-83c`, `docs/tech/game-rules.md:206,219`) imports `Page` constants from `widgets::overlay::how_to_play::pages::data`, and `screens::board` imports `widgets::guide`, `widgets::moves`, and `widgets::overlay::MovesWindow`.
+  - **Circular module dependencies and types knowing too much**: Instead of sitting as a reusable UI layer below screens, `widgets` imports concrete controller state (`BoardScreen`), `screens::{Effect, ViewCtx, variant_ui, variant_label_key}`, `screens::board::moves_panel::BOARD_ENTRIES`, and `app::{Modal, Screen}`. Meanwhile `screens::game_ui` (`P8-83c`, `docs/tech/architecture/games.md#L206,219`) imports `Page` constants from `widgets::overlay::how_to_play::pages::data`, and `screens::board` imports `widgets::guide`, `widgets::moves`, and `widgets::overlay::MovesWindow`.
   - Contrast `widgets/overlay/moves_window.rs:24,29-31`, which already demonstrates the clean boundary: `MovesWindow` receives a plain `Vec<MoveEntry>` and never imports `BoardScreen`.
 - **Real consequence**:
   - Modal widgets cannot be sized, drawn, or unit-tested without constructing a full `BoardScreen` (`win_tests.rs`, `render_tests.rs`, `quick_buttons_tests.rs`, `no_moves_tests.rs`, `overlay/tests.rs` all construct `BoardScreen::new()`).
@@ -82,7 +82,7 @@ Work already decided and implemented under `O-185` (decision T-88 and `docs/tech
 - **Smallest fix and cost**:
   - Pass narrow read-only view structs to overlay functions instead of `&BoardScreen`: rendered `Guide` lines to `GuideWindow`, header `Answers` / `winnable_available` / game flags to `QuickOptions`/`quick_buttons`, and `WinSummary { variant_label, elapsed, moves }` to `WinDialog`/`win_layout`.
   - Break the `widgets::guide <-> screens::board` cycle either by having `BoardScreen` pass the filtered/ordered entries to `Guide` (as it already passes `game: &[Line]` in `widgets/guide/mod.rs:49-56`) or by moving `BOARD_ENTRIES` and `stock_label_key` into a pure board-descriptor leaf module below both `screens` and `widgets`. Keep `FamilyUi::page` from `O-185`, moving `how_to_play/pages/data` to a leaf module if `screens` is kept strictly above `widgets`.
-  - **Cost**: Medium (straightforward signature changes across `widgets/overlay/` and its tests; **needs owner decision** if moving `Page` / `BOARD_ENTRIES` changes paths documented in `docs/tech/game-rules.md` or `docs/tech/architecture.md`).
+  - **Cost**: Medium (straightforward signature changes across `widgets/overlay/` and its tests; **needs owner decision** if moving `Page` / `BOARD_ENTRIES` changes paths documented in `docs/tech/architecture/games.md` or `docs/tech/architecture/`).
 
 ---
 
@@ -90,7 +90,7 @@ Work already decided and implemented under `O-185` (decision T-88 and `docs/tech
 
 - **Severity**: High (unbounded `O(N)` SQLite read + JSON decode on resume and win).
 - **Locations**:
-  - `crates/tui/src/storage.rs` (`Storage::history`, contract at `docs/tech/architecture.md:544-560`)
+  - `crates/tui/src/storage.rs` (`Storage::history`, contract at `docs/tech/architecture/engine.md`)
   - `crates/tui/src/app/persist.rs:125-137` (`App::stored_counters`)
   - `crates/tui/src/app/records.rs:63-85` (`App::personal_best`)
   - `src/storage/history.rs:88-101` (`read_all`)
@@ -101,7 +101,7 @@ Work already decided and implemented under `O-185` (decision T-88 and `docs/tech
   - Resuming a saved game (`stored_counters`, `app/persist.rs:125-137`) loads and deserializes the entire `games` table in SQLite just to `.find(|r| r.id == id)`.
   - Winning any game (`personal_best`, `app/records.rs:63-85`) loads and deserializes the entire `games` table on the UI thread just to compute `min(elapsed_ms)` and `min(moves)` for a single `(variant, undo_allowed)` pair. Both paths degrade linearly as the player's lifetime history grows.
 - **Smallest fix and cost**:
-  - Add two narrow read methods to `trait Storage` *(changes `Storage` contract in `docs/tech/architecture.md:544-560` → **needs owner decision**)*:
+  - Add two narrow read methods to `trait Storage` *(changes `Storage` contract in `docs/tech/architecture/engine.md` → **needs owner decision**)*:
     - `game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError>` (`WHERE id = ? AND is_deleted = 0` in SQLite).
     - `best_win(&self, variant: Variant, undo_allowed: bool, exclude_id: GameId) -> Result<(Option<u64>, Option<u32>), StorageError>` (`MIN(elapsed_ms), MIN(moves)` with SQL `WHERE` in SQLite, or pre-computed before inserting/updating `Won`).
   - Keep `Storage::history()` only for views that genuinely display the history list (`StatsScreen` and `Played::read`).
@@ -123,7 +123,7 @@ Work already decided and implemented under `O-185` (decision T-88 and `docs/tech
 - **Real consequence**:
   - A background solver service module depends upward on UI layout/help chrome (`screens::variant_ui -> game_ui -> how_to_play/pages`), and solver behavior (`slow_to_prove` vs `solver_covers`) is split across UI and solver modules.
 - **Smallest fix and cost**:
-  - Move the exhaustive `slow_to_prove(variant: Variant) -> bool` match directly into `crates/tui/src/solver.rs` and remove `slow_to_prove` from `VariantUi` (`screens/variant_ui.rs`). Note: `variant_ui.rs` and `solver.rs` both match `Variant` exhaustively by design (`docs/tech/game-rules.md`), so placing solver heuristic metadata in `solver.rs` keeps compile-time exhaustiveness while removing the `solver -> screens` edge.
+  - Move the exhaustive `slow_to_prove(variant: Variant) -> bool` match directly into `crates/tui/src/solver.rs` and remove `slow_to_prove` from `VariantUi` (`screens/variant_ui.rs`). Note: `variant_ui.rs` and `solver.rs` both match `Variant` exhaustively by design (`docs/tech/architecture/games.md`), so placing solver heuristic metadata in `solver.rs` keeps compile-time exhaustiveness while removing the `solver -> screens` edge.
   - **Cost**: Small.
 
 ---
@@ -218,11 +218,11 @@ To prevent duplicate or conflicting work across upcoming Phase 8 cards:
 
 ## 5. Proposed Cards
 
-Card IDs are omitted and left for the orchestrator to assign. Items that modify a documented contract in `docs/tech/architecture.md` (or module placement documented in `docs/tech/game-rules.md`) are explicitly marked as needing the **owner's decision**.
+Card IDs are omitted and left for the orchestrator to assign. Items that modify a documented contract in `docs/tech/architecture/` (or module placement documented in `docs/tech/architecture/games.md`) are explicitly marked as needing the **owner's decision**.
 
 ### 1. Fix stock-exhaustion errors in `oxysol-core` and add `Session::probe` (Small)
-- **Contract change**: **Needs owner decision** — adds `Session::probe(&self, mv: Move) -> Result<(), MoveError>` to the `Session` contract in `docs/tech/architecture.md` (`## Engine (oxysol-core)`).
-- **Files**: `crates/core/src/session.rs`, `crates/core/src/games/pyramid/rules.rs`, `crates/core/src/games/pyramid/tests/rules.rs`, `crates/tui/src/screens/board/moves_reasons.rs`, `crates/tui/src/screens/board/play_code.rs`, `docs/tech/architecture.md`.
+- **Contract change**: **Needs owner decision** — adds `Session::probe(&self, mv: Move) -> Result<(), MoveError>` to the `Session` contract in `docs/tech/architecture/` (`## Engine (oxysol-core)`).
+- **Files**: `crates/core/src/session.rs`, `crates/core/src/games/pyramid/rules.rs`, `crates/core/src/games/pyramid/tests/rules.rs`, `crates/tui/src/screens/board/moves_reasons.rs`, `crates/tui/src/screens/board/play_code.rs`, `docs/tech/architecture/`.
 - **Scope**: Update `Pyramid::draw_or_recycle` to return `MoveError::PassesExhausted` when `!self.waste.is_empty()` and `!self.recycle_is_allowed()` (matching Klondike) and `MoveError::StockEmpty` when both stock and waste are empty. Expose `Session::probe` via `self.game.fork().apply(mv)`. Delete `passes_used_up` and `Session::restore` probe replays in `moves_reasons.rs`, update `stock_reason` to use `session.probe(Move::Stock)`, and update `play_code.rs` to use `session.probe`.
 - **Acceptance**:
   - Golf, TriPeaks, Yukon, and empty-waste Pyramid report `"board.error.stock_empty"` on blocked `Move::Stock`; exhausted-pass Pyramid reports `"board.error.passes_exhausted"`.
@@ -230,8 +230,8 @@ Card IDs are omitted and left for the orchestrator to assign. Items that modify 
   - `cargo xtask check --quick` passes with new tests covering Pyramid vs Golf/TriPeaks/Yukon stock errors.
 
 ### 2. Add targeted `game_counters` and `best_win` queries to `Storage` (Small)
-- **Contract change**: **Needs owner decision** — extends `trait Storage` in `docs/tech/architecture.md` (`## TUI (oxysol-tui)`).
-- **Files**: `crates/tui/src/storage.rs`, `crates/tui/src/storage/memory.rs`, `src/storage/sqlite.rs`, `src/storage/history.rs` (or `src/storage/counters.rs`), `crates/tui/src/app/persist.rs`, `crates/tui/src/app/records.rs`, `docs/tech/architecture.md`.
+- **Contract change**: **Needs owner decision** — extends `trait Storage` in `docs/tech/architecture/` (`## TUI (oxysol-tui)`).
+- **Files**: `crates/tui/src/storage.rs`, `crates/tui/src/storage/memory.rs`, `src/storage/sqlite.rs`, `src/storage/history.rs` (or `src/storage/counters.rs`), `crates/tui/src/app/persist.rs`, `crates/tui/src/app/records.rs`, `docs/tech/architecture/`.
 - **Scope**: Add `game_counters(&self, id: GameId) -> Result<Option<GameCounters>, StorageError>` and `best_win(&self, variant: Variant, undo_allowed: bool, exclude_id: GameId) -> Result<(Option<u64>, Option<u32>), StorageError>` to `Storage`. Implement them with direct SQL `WHERE` / `MIN(...)` queries in `SqliteStorage` and replace `Storage::history()` calls in `App::stored_counters` and `App::personal_best`.
 - **Acceptance**:
   - `App::stored_counters` and `App::personal_best` never call `Storage::history()`.
@@ -239,7 +239,7 @@ Card IDs are omitted and left for the orchestrator to assign. Items that modify 
   - `cargo xtask check --quick` passes.
 
 ### 3. Decouple `widgets::overlay` and `widgets::guide` from `BoardScreen` and `screens::board` (Medium)
-- **Contract / doc note**: **Needs owner decision** if relocating `how_to_play/pages/data` (`FamilyUi::page`) or `BOARD_ENTRIES` changes module paths cited in `docs/tech/game-rules.md` or `docs/tech/architecture.md`.
+- **Contract / doc note**: **Needs owner decision** if relocating `how_to_play/pages/data` (`FamilyUi::page`) or `BOARD_ENTRIES` changes module paths cited in `docs/tech/architecture/games.md` or `docs/tech/architecture/`.
 - **Files**: `crates/tui/src/widgets/overlay/{mod,guide_window,quick_options,quick_buttons,win,win_layout}.rs`, `crates/tui/src/widgets/guide/keys.rs`, `crates/tui/src/screens/board/{mod,moves_panel,moves_panel/entries}.rs`, `crates/tui/src/screens/game_ui.rs`, plus affected `widgets/overlay/*_tests.rs`.
 - **Scope**: Replace `&BoardScreen` arguments in `widgets/overlay` with small pure view structs (`GuideContent`, `QuickBoardView`, `WinSummary`, matching `MovesWindow`'s pattern). Pass pre-filtered/ordered entries into `Guide` or move `BOARD_ENTRIES`/`stock_label_key` into a leaf descriptor module below both `screens` and `widgets`; optionally lift `how_to_play/pages` data out of `widgets/overlay` so `screens/game_ui` does not import `widgets`.
 - **Acceptance**:

@@ -17,7 +17,7 @@ const MUSIC_SECONDS: (u32, u32) = (60, 120);
 const WIN_SECONDS: (u32, u32) = (8, 15);
 const EFFECT_SECONDS: (u32, u32) = (0, 1);
 
-/// The rules of `docs/tech/mst.md` that [`crate::parse`] does not enforce, sorted by position.
+/// The rules of `docs/tech/architecture/mst.md` that [`crate::parse`] does not enforce, sorted by position.
 pub fn check(sheet: &Sheet) -> Vec<Problem> {
     let mut problems = Vec::new();
     tags::check_tags(sheet, &mut problems);

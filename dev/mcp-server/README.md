@@ -1,6 +1,6 @@
 # oXySol MCP server (`oxysol-mcp`)
 
-`oxysol-mcp` (decision T-91) is a standalone MCP stdio server that builds oXySol in the background and drives it as a child process over `--dev-bridge` (see [`docs/tech/dev-bridge.md`](../../docs/tech/dev-bridge.md)). Because `oxysol-mcp` depends on no game crate, it answers MCP `initialize`, `ping` and `tools/list` immediately while the game compiles.
+`oxysol-mcp` (decision T-91) is a standalone MCP stdio server that builds oXySol in the background and drives it as a child process over `--dev-bridge` (see [`docs/tech/architecture/dev-bridge.md`](../../docs/tech/architecture/dev-bridge.md)). Because `oxysol-mcp` depends on no game crate, it answers MCP `initialize`, `ping` and `tools/list` immediately while the game compiles.
 
 ## Starting it from this repository
 

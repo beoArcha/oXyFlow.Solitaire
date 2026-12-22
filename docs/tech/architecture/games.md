@@ -1,10 +1,10 @@
 # Game rules, variants, options and solver recipes
 
-Guide and review checklist for cards P8-79 to P8-85 (decisions [T-88](decisions.md) and [T-89](decisions.md), from the analysis O-185).
+Guide and review checklist for cards P8-79 to P8-85 (decisions [T-88](../decisions.md) and [T-89](../decisions.md), from the analysis O-185).
 
 ## Abstract
 
-One macro (`game_list!`) names every solitaire family and variant once. Each family describes itself in its own `family.rs` by implementing `GameRules` without default methods: its family, stable key, explicit domain `Facts`, per-game `OptionDef`s, deal entry point and `SolverRecipe`. The solver engine stays universal while each family supplies its own model, budget and strategy. Presentation stays in `oxysol-tui` behind `BoardLayout`, `FamilyUi` and `OptionUi`, meeting the core only through `GameFamily`, `Variant::rules().key()` and `OptionId`. Three adjustments to the design of the analysis O-185 are recorded in decision [T-89](decisions.md).
+One macro (`game_list!`) names every solitaire family and variant once. Each family describes itself in its own `family.rs` by implementing `GameRules` without default methods: its family, stable key, explicit domain `Facts`, per-game `OptionDef`s, deal entry point and `SolverRecipe`. The solver engine stays universal while each family supplies its own model, budget and strategy. Presentation stays in `oxysol-tui` behind `BoardLayout`, `FamilyUi` and `OptionUi`, meeting the core only through `GameFamily`, `Variant::rules().key()` and `OptionId`. Three adjustments to the design of the analysis O-185 are recorded in decision [T-89](../decisions.md).
 
 ## Contents
 

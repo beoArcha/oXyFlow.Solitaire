@@ -92,7 +92,7 @@ length   = 1 2 4 8 16 32, with "." (dotted) or "t" (triplet)
 
 ## Example
 
-[assets/audio/win/drum_roll_1.mst](../../assets/audio/win/drum_roll_1.mst) is a complete win sheet: solo drums in the intro and outro around two main sections, in 2/4 at 132 BPM, with the parts lead, answer, brass, keys, bass, drums and fireworks. Every bar adds up to the time signature.
+[assets/audio/win/drum_roll_1.mst](../../../assets/audio/win/drum_roll_1.mst) is a complete win sheet: solo drums in the intro and outro around two main sections, in 2/4 at 132 BPM, with the parts lead, answer, brass, keys, bass, drums and fireworks. Every bar adds up to the time signature.
 
 A tie with explicit velocities, from `assets/audio/music/calm_2.mst`:
 
