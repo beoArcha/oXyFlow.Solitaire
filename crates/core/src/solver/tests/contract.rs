@@ -47,11 +47,9 @@ struct Expected {
 const fn expected(variant: Variant) -> Expected {
     let (settles, finishes) = match variant {
         Variant::Klondike(_) | Variant::FreeCell(_) | Variant::Yukon(_) => (true, true),
-        Variant::Pyramid(_) => (true, false),
+        Variant::Pyramid(_) | Variant::Canfield => (true, false),
         Variant::Spider(_) | Variant::Scorpion(_) => (false, true),
-        Variant::Golf | Variant::TriPeaks | Variant::Canfield | Variant::BelleLucie => {
-            (false, false)
-        }
+        Variant::Golf | Variant::TriPeaks | Variant::BelleLucie => (false, false),
     };
     Expected { settles, finishes }
 }
@@ -272,6 +270,19 @@ fn freecell_cells_steps_agree_with_the_engine() {
     }
 }
 
+#[test]
+fn canfield_options_steps_and_settling_agree_with_the_engine() {
+    let variant = Variant::Canfield;
+    for (canfield_draw_one, canfield_partial_move) in [(true, false), (false, true), (true, true)] {
+        let options = GameOptions {
+            canfield_draw_one,
+            canfield_partial_move,
+            ..GameOptions::DEFAULT
+        };
+        with_model_with(variant, options, CheckOptionWalk(variant, options));
+    }
+}
+
 fn check_family(family: GameFamily) {
     let of_family = |&variant: &Variant| variant.family() == family && has_model(variant);
     let variants: Vec<Variant> = Variant::ALL.into_iter().filter(of_family).collect();
@@ -319,6 +330,11 @@ fn tripeaks_steps_settling_and_finish_agree_with_the_engine() {
 #[test]
 fn scorpion_steps_settling_and_finish_agree_with_the_engine() {
     check_family(GameFamily::Scorpion);
+}
+
+#[test]
+fn canfield_steps_and_settling_agree_with_the_engine() {
+    check_family(GameFamily::Canfield);
 }
 
 struct CanRead(Variant);

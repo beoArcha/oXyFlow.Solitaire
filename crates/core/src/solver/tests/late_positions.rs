@@ -68,8 +68,9 @@ fn truth(variant: Variant, game: &dyn Game) -> Option<bool> {
         | Variant::Pyramid(_)
         | Variant::Scorpion(_)
         | Variant::Golf
-        | Variant::TriPeaks => can_win(game.fork(), EXHAUSTIVE_LIMIT),
-        Variant::Canfield | Variant::BelleLucie => None,
+        | Variant::TriPeaks
+        | Variant::Canfield => can_win(game.fork(), EXHAUSTIVE_LIMIT),
+        Variant::BelleLucie => None,
     }
 }
 
@@ -240,6 +241,11 @@ fn late_golf_positions_are_judged_as_the_oracle_judges_them() {
 #[test]
 fn late_tripeaks_positions_are_judged_as_the_oracle_judges_them() {
     check_family(GameFamily::TriPeaks, 50, 50);
+}
+
+#[test]
+fn late_canfield_positions_are_judged_as_the_oracle_judges_them() {
+    check_family(GameFamily::Canfield, 0, 0);
 }
 
 #[test]

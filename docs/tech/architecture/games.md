@@ -258,7 +258,7 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, build rule, deal, budget).
 3. Add its `VariantUi` arm in `crates/tui/src/screens/variant_ui.rs`, its `common.variant.<key>` text in `locales/*/common.toml`, and regenerate `crates/core/src/curated/table.rs` if it has a solver.
 
-### Add a new family without a solver (e.g. Canfield)
+### Add a new family without a solver (e.g. La Belle Lucie)
 
 1. Add the rule-set enum (or marker) and one line to `game_list!` in `crates/core/src/game/names.rs`.
 2. Create `crates/core/src/games/<family>/{mod,rules,moves,family}.rs` (with `solver()` returning `None`) and declare `pub(crate) mod <family>;` in `crates/core/src/games/mod.rs`.

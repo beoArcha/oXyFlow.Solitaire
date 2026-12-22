@@ -13,6 +13,7 @@
 //! with no nodes spent.
 
 mod board;
+pub(crate) mod canfield;
 mod face;
 pub(crate) mod freecell;
 pub(crate) mod golf;

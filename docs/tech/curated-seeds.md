@@ -10,7 +10,7 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
   nearest the quintile's median D.
-- Run time of this generation: 84 s.
+- Run time of this generation: 119 s.
 
 ## Klondike(One)
 
@@ -473,4 +473,26 @@ Pool: 60 winnable seeds; scanned seeds 0 to 62.
 | very hard | 1 | 10919 | 50 | 0 | 0.8102 |
 | very hard | 8 | 3103 | 51 | 0 | 0.8136 |
 | very hard | 44 | 18301 | 50 | 0 | 0.8203 |
+
+## Canfield
+
+Pool: 60 winnable seeds; scanned seeds 0 to 84.
+
+| Level | Seed | E | L | H | D |
+| --- | --- | --- | --- | --- | --- |
+| very easy | 40 | 274 | 178 | 0 | 0.1932 |
+| very easy | 44 | 145 | 230 | 0 | 0.2237 |
+| very easy | 81 | 15825 | 190 | 1 | 0.2017 |
+| easy | 33 | 258 | 232 | 0 | 0.4017 |
+| easy | 58 | 226 | 241 | 0 | 0.3898 |
+| easy | 69 | 459 | 217 | 0 | 0.4000 |
+| medium | 11 | 218 | 253 | 0 | 0.4678 |
+| medium | 45 | 357 | 231 | 0 | 0.4678 |
+| medium | 76 | 4089 | 201 | 0 | 0.4746 |
+| hard | 19 | 2003 | 225 | 0 | 0.5966 |
+| hard | 62 | 22160 | 215 | 0 | 0.5966 |
+| hard | 64 | 173384 | 187 | 0 | 0.5864 |
+| very hard | 7 | 190971 | 218 | 0 | 0.7186 |
+| very hard | 39 | 1213 | 248 | 0 | 0.7356 |
+| very hard | 53 | 1650 | 243 | 0 | 0.7085 |
 

@@ -263,7 +263,7 @@ only a whole column moves onto another column unless `GameOptions::canfield_part
 any ordered top run. An empty column refills immediately from the reserve; once the reserve is empty, the
 top waste card or a column may fill it. The stock turns three cards (or one with
 `GameOptions::canfield_draw_one`) with unlimited recycles. Won when all 52 cards reach the foundations.
-No solver yet (`has_model` is `false`, P9-28).
+The solver covers both options ([Solver](#solver)).
 
 ### La Belle Lucie (P9-06, T-98)
 
@@ -308,7 +308,15 @@ pub fn is_heavy_search(variant: Variant, options: GameOptions) -> bool; // asks 
 pub struct SolverRecipe { /* private budget, budget fn, covers fn, heavy fn and monomorphized search fn */ } // P8-79, T-88/T-89: budget(), budget_for(variant_options), covers(variant_options), is_heavy(variant_options)
 ```
 
-Every variant except Canfield and La Belle Lucie has a model. The Scorpion family (P9-27, decision T-82) is one packed 128-bit
+Every variant except La Belle Lucie has a model. Canfield (P9-28, decision T-82) is one packed 128-bit
+best-first model (`solver/canfield/`) for both values of both options, searched with
+`VisitedTable<u128>` at 400,000 nodes (heavy). It counts ranks from the deal's base rank, so the shared
+foundations, columns and talon serve it unchanged; the refill of an emptied column from the reserve
+belongs to the step that emptied it, and the stock turns before a waste play belong to that play. A card
+goes home at once when both cards that could lie on it are home, or when every card at least two ranks
+below it is home (not for the base card and the rank above it); the waste card only with one card a turn, because
+otherwise the play shifts the later turns. The only step left out moves a whole column onto an empty
+one, which changes nothing, so an exhausted space is a proof. The Scorpion family (P9-27, decision T-82) is one packed 128-bit
 best-first model (`solver/scorpion/`) for Scorpion, Wasp and Three Blind Mice: columns build down
 in the same suit, complete king-to-ace runs collect automatically to the foundations, `Move::Stock`
 deals the three stock cards onto the first three columns at any time (even onto empty columns;
@@ -397,7 +405,7 @@ order), so "winnable" means thoroughly solvable. Each game has a compact model o
 from `piles()`; the search never calls the engine except for the replays and for `forced_finish`,
 which ends the search early when a model predicts a certain win. Spider with 1 suit, Pyramid
 Classic, Golf and TriPeaks use a depth-first search, while Klondike, FreeCell, Pyramid Relaxed,
-the Yukon family and the Scorpion family use a best-first search (with a 5,000-node depth-first probe for Klondike
+the Yukon family, the Scorpion family and Canfield use a best-first search (with a 5,000-node depth-first probe for Klondike
 and for Yukon Classic, Alaska and Moosehide, via `SolverRecipe::probe_then_best_first`); Golf keeps exact 32-bit keys and TriPeaks and
 Pyramid keep exact 64-bit keys in the visited set (the whole position relative to the root of the
 search, in fixed bit fields), and the other games keep 128-bit canonical keys (column and cell
@@ -417,7 +425,8 @@ combinations of `klondike_passes` and `klondike_any_empty` across draw 1 and dra
 Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
 `[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout/`),
 the Scorpion family into `[u64; 2]` (`solver/scorpion/layout/`: Classic 99 payload + 29 check
-bits, Wasp 113 + 15, Three Blind Mice 94 + 34), FreeCell into `[u64; 3]` (192 bits,
+bits, Wasp 113 + 15, Three Blind Mice 94 + 34), Canfield into `[u64; 2]` (`solver/canfield/layout/`:
+110 payload + 18 check bits), FreeCell into `[u64; 3]` (192 bits,
 `solver/freecell/layout/`, for one to eight cells and eight or ten columns, P7-13) and Spider
 into `[u8; 96]` (`solver/spider/layout/`, covering
 `GameOptions::spider_deal_empty` across 1, 2 and 4 suits and disabling the "fewer than ten
@@ -436,7 +445,7 @@ their face-down counts, `Talon<CARDS>` (drawn once or with unlimited/finite cycl
 (covering both draw-1 waste settling and draw-3 column-only settling) and `settle_with_cells`. It
 names no game. A model composes the parts and passes its own `is_safe` to the loop, because when
 a card may stay home for good depends on the rules; no game's test may serve another. Yukon,
-Scorpion, Spider, FreeCell and Klondike are built on it (P8-60, O-137, P9-27).
+Scorpion, Spider, FreeCell, Klondike and Canfield are built on it (P8-60, O-137, P9-27, P9-28).
 
 Every model is held to one contract by `solver/tests/` (P8-60), with one list of models in
 `models.rs`. `contract.rs` plays the steps of `steps` and `ranked_steps` and the moves of `settle`

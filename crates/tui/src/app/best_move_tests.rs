@@ -16,7 +16,7 @@ use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::overlay::{TextDialog, sections_for_opts};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
-const CANFIELD: Variant = Variant::Canfield;
+const BELLE_LUCIE: Variant = Variant::BelleLucie;
 const SEED: u64 = 0;
 
 fn game_with(settings: Settings, variant: Variant, seed: u64, size: (u16, u16)) -> Harness {
@@ -388,7 +388,7 @@ fn switch_off_refuses_with_setting_name_hides_surfaces_and_starts_no_search() {
 
 #[test]
 fn variant_without_solver_refuses_best_move_and_keeps_normal_hint() {
-    let mut h = game_with(Settings::default(), CANFIELD, SEED, (130, 40));
+    let mut h = game_with(Settings::default(), BELLE_LUCIE, SEED, (130, 40));
     h.type_char('b');
     assert_eq!(
         h.app.board().status_key(),
