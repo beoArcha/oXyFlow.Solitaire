@@ -5,7 +5,10 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, SoundField, SoundSlider, Step};
 use super::super::tabs::Tab;
-use super::{changed, focus_in_tab, is_console_font_row, open_settings, row, value};
+use super::{
+    bare, changed, focus_in_tab, goto_settings, is_console_font_row, line_of, open_settings, row,
+    value,
+};
 
 fn look_fields() -> Vec<Field> {
     Tab::Cards
@@ -15,11 +18,16 @@ fn look_fields() -> Vec<Field> {
         .copied()
         .collect()
 }
+use oxysol_core::{DrawCount, PyramidRules, Variant};
+
 use crate::app::{Modal, Screen};
 use crate::audio::AudioChannel;
 use crate::i18n::{Locale, set_locale, t};
+use crate::layout::InterfaceSize;
+use crate::screens::Effect;
 use crate::settings::{AuraColour, AuraSize, AuraStyle, CardBack, Settings};
-use crate::test_support::Harness;
+use crate::storage::memory::MemoryStorage;
+use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::ThemeId;
 use crate::widgets::overlay::TextDialog;
 
@@ -276,4 +284,137 @@ fn interface_size_previews_at_once_and_reverts_when_declined() {
         h.app.settings().interface_size,
         crate::layout::InterfaceSize::M
     );
+}
+
+fn xl_game(variant: Variant, size: (u16, u16)) -> Harness {
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            interface_size: InterfaceSize::XL,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, size.0, size.1);
+    h.app.apply(Effect::Start {
+        variant,
+        seed: Some(7),
+        undo_allowed: true,
+    });
+    h.lines();
+    h
+}
+
+fn interface_row(h: &mut Harness) -> String {
+    goto_settings(h);
+    focus_in_tab(h, Tab::Screen, Field::InterfaceSize);
+    bare(&line_of(h, &t("settings.row.interface_size"))).to_owned()
+}
+
+#[test]
+fn interface_size_names_the_step_the_board_uses_at_100_by_30() {
+    set_locale(Locale::EnUs);
+    let plain = interface_row(&mut xl_game(Variant::Klondike(DrawCount::One), (100, 30)));
+    assert!(plain.ends_with("XL") && !plain.contains("using"), "{plain}");
+    for variant in [Variant::Pyramid(PyramidRules::Relaxed), Variant::BelleLucie] {
+        let noted = interface_row(&mut xl_game(variant, (100, 30)));
+        assert!(noted.ends_with("XL (using L)"), "{variant:?}: {noted}");
+    }
+    let mut no_game = Harness::with(
+        MemoryStorage {
+            settings: Some(Settings {
+                interface_size: InterfaceSize::XL,
+                ..Settings::default()
+            }),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        100,
+        30,
+    );
+    let plain = interface_row(&mut no_game);
+    assert!(plain.ends_with("XL") && !plain.contains("using"), "{plain}");
+}
+
+#[test]
+fn interface_size_is_plain_xl_where_it_fits() {
+    set_locale(Locale::EnUs);
+    let mut h = xl_game(Variant::Pyramid(PyramidRules::Relaxed), (200, 60));
+    let plain = interface_row(&mut h);
+    assert!(plain.ends_with("XL") && !plain.contains("using"), "{plain}");
+}
+
+#[test]
+fn the_interface_size_note_and_its_description_fit_at_100_by_30_in_every_offered_locale() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                locale,
+                interface_size: InterfaceSize::XL,
+                ..Settings::default()
+            }),
+            ..MemoryStorage::default()
+        };
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+        h.app.apply(Effect::Start {
+            variant: Variant::Pyramid(PyramidRules::Relaxed),
+            seed: Some(7),
+            undo_allowed: true,
+        });
+        h.lines();
+        let row = interface_row(&mut h);
+        let expected = crate::i18n::tf(
+            "settings.value.using_step",
+            &[
+                ("value", &t(InterfaceSize::XL.label_key())),
+                ("used", &t(InterfaceSize::L.label_key())),
+            ],
+        );
+        assert!(row.ends_with(&expected), "{}: {row}", locale.id());
+        let text = h.text();
+        let flat: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let description: String = t("settings.desc.interface_size")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(flat.contains(&description), "{}: {text}", locale.id());
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_interface_size_note_follows_a_change_and_a_resize_with_settings_open() {
+    set_locale(Locale::EnUs);
+    let mut h = xl_game(Variant::Pyramid(PyramidRules::Relaxed), (100, 30));
+    goto_settings(&mut h);
+    focus_in_tab(&mut h, Tab::Screen, Field::InterfaceSize);
+    let label = t("settings.row.interface_size").into_owned();
+    let row_now = |h: &mut Harness| bare(&line_of(h, &label)).to_owned();
+    assert!(row_now(&mut h).ends_with("XL (using L)"));
+    h.press(KeyCode::Left);
+    assert_eq!(h.app.settings().interface_size, InterfaceSize::L);
+    let plain_l = row_now(&mut h);
+    assert!(
+        plain_l.ends_with("L") && !plain_l.contains("using"),
+        "{plain_l}"
+    );
+    h.press(KeyCode::Right);
+    assert!(row_now(&mut h).ends_with("XL (using L)"));
+    h.resize(200, 60);
+    let wide = row_now(&mut h);
+    assert!(wide.ends_with("XL") && !wide.contains("using"), "{wide}");
+    h.resize(100, 30);
+    assert!(row_now(&mut h).ends_with("XL (using L)"));
+}
+
+#[test]
+fn the_interface_size_note_counts_the_room_a_docked_help_window_leaves() {
+    set_locale(Locale::EnUs);
+    let mut h = xl_game(Variant::BelleLucie, (160, 50));
+    let alone = interface_row(&mut h);
+    assert!(alone.ends_with("XL"), "{alone}");
+    h.press(KeyCode::F(1));
+    h.type_char('d');
+    let row = line_of(&mut h, &t("settings.row.interface_size"));
+    assert!(row.contains("XL (using "), "{row}");
 }

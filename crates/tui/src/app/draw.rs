@@ -3,7 +3,7 @@
 use ratatui::Frame;
 use ratatui::widgets::Block;
 
-use super::App;
+use super::{App, Screen};
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay;
@@ -23,6 +23,14 @@ impl App {
         }
         let split = self.dock_split();
         let screen = split.map_or(area, |(_, rest)| rest);
+        if self.screen == Screen::Settings {
+            let board_scale = self
+                .screens
+                .board
+                .scale_at(screen, &ctx)
+                .map(|used| (self.settings.interface_size, used));
+            self.screens.settings.set_board_scale(board_scale);
+        }
         let other_focused = split.is_some() && self.dock.focused;
         self.screens
             .active_mut(self.screen)

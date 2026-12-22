@@ -38,7 +38,7 @@ use self::sound_rows::SLIDER_ROWS;
 pub use self::tabs::Tab;
 use self::tabs::{TabBar, draw_tabs};
 use self::typed_value::TypedValue;
-pub(crate) use self::values::unavailable_reason_key;
+pub(crate) use self::values::{BoardScale, unavailable_reason_key};
 use self::view::{ListView, draw_description, draw_list, draw_title, list_width};
 use super::{Effect, ViewCtx};
 use crate::action::{Action, Nav};
@@ -76,6 +76,7 @@ pub struct SettingsScreen {
     focus: [usize; Tab::ALL.len()],
     first_shown: [usize; Tab::ALL.len()],
     previewing: bool,
+    board_scale: Option<BoardScale>,
     tab_bar: Option<TabBar>,
     rows: Vec<(usize, Rect)>,
     arrows: Option<Arrows>,
@@ -94,6 +95,11 @@ impl SettingsScreen {
     /// A settings screen opened on the `Popular` tab with its first row focused.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Tells the screen which step the running game's board resolved, for the interface size row.
+    pub(crate) fn set_board_scale(&mut self, board_scale: Option<BoardScale>) {
+        self.board_scale = board_scale;
     }
 
     /// Tells the screen whether interface changes wait for confirmation (the note under the list).
@@ -196,7 +202,13 @@ impl SettingsScreen {
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.repair_focus(ctx);
         let fields = self.active_fields();
-        let content_width = list_width(fields, area.width, self.typed.as_ref(), ctx);
+        let content_width = list_width(
+            fields,
+            area.width,
+            self.typed.as_ref(),
+            self.board_scale,
+            ctx,
+        );
         let body_rows = area.height.saturating_sub(CHROME_ROWS);
         let mut plan = plan(area.width, body_rows, content_width, fields.len());
         if !self.tab.has_preview() {
@@ -281,6 +293,7 @@ impl SettingsScreen {
                 typed: self.typed.as_ref(),
                 on_sound_tab: self.tab == Tab::Sound,
                 other_pane_focused: self.other_pane_focused,
+                board_scale: self.board_scale,
             },
             &mut self.sound_rows,
             ctx,

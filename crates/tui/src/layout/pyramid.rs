@@ -139,9 +139,8 @@ pub(super) fn compute(
     interface_size: InterfaceSize,
 ) -> BoardGeometry {
     let area = room.area;
-    let scale = interface_size
-        .fit(|scale| fits(CardSize::smallest(), room, scale.fan))
-        .scale();
+    let resolved = interface_size.fit(|scale| fits(CardSize::smallest(), room, scale.fan));
+    let scale = resolved.scale();
     let fan = scale.fan;
     let limit = cap_limit(limit, scale.card_cap);
     let size = CardSize::largest_fit_within(limit, |size| fits(size, room, fan));
@@ -170,6 +169,7 @@ pub(super) fn compute(
         .collect();
     BoardGeometry {
         card: size,
+        scale: resolved,
         piles: placed,
         redeal: None,
     }

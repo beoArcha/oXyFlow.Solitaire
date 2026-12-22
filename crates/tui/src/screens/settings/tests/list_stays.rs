@@ -39,7 +39,7 @@ fn width_for(settings: &Settings, tab: Tab) -> u16 {
         latest_achievement: None,
         playing_sample: None,
     };
-    list_width(tab.fields(), 100, None, &ctx)
+    list_width(tab.fields(), 100, None, None, &ctx)
 }
 
 #[test]

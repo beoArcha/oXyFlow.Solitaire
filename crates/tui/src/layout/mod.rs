@@ -92,6 +92,8 @@ pub struct Hit {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BoardGeometry {
     pub card: CardSize,
+    /// The interface size step the layout resolved for this geometry.
+    pub scale: InterfaceSize,
     pub piles: Vec<PileGeometry>,
     /// Clickable redeal button slot placed by layouts whose game redeals without a stock pile.
     pub redeal: Option<Rect>,

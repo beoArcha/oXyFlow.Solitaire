@@ -127,6 +127,7 @@ fn fits(
 
 struct Grid {
     size: CardSize,
+    scale: InterfaceSize,
     x0: u16,
     pitch: u16,
     waste_columns: u16,
@@ -151,9 +152,9 @@ impl Grid {
         interface_size: InterfaceSize,
     ) -> Self {
         let area = room.area;
-        let scale = interface_size
-            .fit(|scale| fits_bounds(counts, fanned, CardSize::smallest(), room, scale))
-            .scale();
+        let resolved = interface_size
+            .fit(|scale| fits_bounds(counts, fanned, CardSize::smallest(), room, scale));
+        let scale = resolved.scale();
         let limit = cap_limit(limit, scale.card_cap);
         let size = CardSize::largest_fit_within(limit, |size| {
             fits(counts, fanned, piles, size, room, wider_fan, scale)
@@ -189,6 +190,7 @@ impl Grid {
         let columns = columns_for(counts, size, (waste_step, gap), fanned);
         Self {
             size,
+            scale: resolved,
             x0: area.x + margin,
             pitch: size.width + gap,
             waste_columns: waste_columns(size, waste_step, gap, fanned),
@@ -321,6 +323,7 @@ pub(super) fn compute(
         .collect();
     BoardGeometry {
         card: grid.size,
+        scale: grid.scale,
         piles: placed,
         redeal: None,
     }

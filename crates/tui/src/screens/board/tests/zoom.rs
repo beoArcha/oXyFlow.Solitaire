@@ -266,6 +266,57 @@ fn a_note_whose_size_fits_still_goes_before_the_stock_counter() {
 }
 
 #[test]
+fn the_settings_interface_size_matches_the_step_in_the_board_geometry() {
+    use crate::app::Screen;
+    use crate::i18n::{t, tf};
+    use crate::layout::InterfaceSize;
+    use crate::screens::settings::options::Field;
+    use crate::screens::settings::tabs::Tab;
+
+    crate::i18n::set_locale(crate::i18n::Locale::EnUs);
+    let settings = Settings {
+        interface_size: InterfaceSize::XL,
+        ..Settings::default()
+    };
+    for size in [(100_u16, 30_u16), (120, 40), (160, 50)] {
+        for variant in Variant::ALL {
+            let mut h = board(variant, size, settings.clone());
+            let used = placed(&h).scale;
+            h.lines();
+            h.app.apply(crate::screens::Effect::Goto(Screen::Settings));
+            h.open_settings_tab("screen");
+            let target = Tab::Screen
+                .fields()
+                .iter()
+                .position(|field| *field == Field::InterfaceSize)
+                .unwrap_or_default();
+            for _ in 0..Tab::Screen.fields().len() {
+                if h.app.settings_focus() == (Tab::Screen.index(), target) {
+                    break;
+                }
+                h.press(KeyCode::Down);
+            }
+            let expected = if used == InterfaceSize::XL {
+                t(InterfaceSize::XL.label_key()).into_owned()
+            } else {
+                tf(
+                    "settings.value.using_step",
+                    &[
+                        ("value", &t(InterfaceSize::XL.label_key())),
+                        ("used", &t(used.label_key())),
+                    ],
+                )
+            };
+            let text = h.text();
+            assert!(
+                text.contains(&expected),
+                "{variant:?} at {size:?} uses {used:?}: {text}"
+            );
+        }
+    }
+}
+
+#[test]
 fn the_guide_panel_lists_the_zoom_keys_in_both_locales() {
     for (locale, label) in [
         (crate::i18n::Locale::EnUs, "card size"),
