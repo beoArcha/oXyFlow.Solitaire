@@ -1074,13 +1074,12 @@ from a clean board.
 - **Scope:** when the chosen card size falls back, its note is the last header field to go, after the stock and the
   winnable answers; Settings shows a fallen-back interface size with the step in use, for example `XL (using S)`, as the
   side-panel rows already say what they need.
-  - **State (2026-12-22):** the header note is done (#774). Settings waits for the owner: there is no single step in use. At
-    100x30 with XL the column games and TriPeaks keep XL, Pyramid and La Belle Lucie use L, and the help window uses M, L
-    or XL, depending on the language. Choices: **A** Settings shows the step of the running game's board, and without a
-    game the chosen step, with a description that says a small window may use a smaller one (recommended); **B** one step
-    for the whole program in a given window; **C** only the sentence in the description.
+  - **State (2026-12-22):** the header note is done (#774). There is no single step in use: at 100x30 with XL the column
+    games and TriPeaks keep XL, Pyramid and La Belle Lucie use L, and the help window uses M, L or XL, depending on the
+    language. So Settings shows the step of the running game's board, for example `XL (using L)`; without a game it shows
+    the chosen step, and the description of the row says that a small window may use a smaller one (owner, 2026-12-22).
 - **Acceptance:** at 100 to 115 columns with Huge cards the header shows the fallback note; Settings at 100x30 with XL
-  shows the step in use; tests for both.
+  and a running Pyramid game shows the step in use; tests for both.
 
 ### P9-54 — English texts: one claim, one word, one spelling
 
