@@ -92,6 +92,7 @@ cancel = "Zrušit"
 
 [error]
 storage = "Uložení do databáze se nezdařilo. Hra pokračuje bez uložení."
+clear_history = "Historii se nepodařilo vymazat. Historie stále existuje."
 settings_load = "Uložené nastavení se nepodařilo načíst. Použijí se výchozí hodnoty."
 resume = "Uloženou partii se nepodařilo obnovit."
 

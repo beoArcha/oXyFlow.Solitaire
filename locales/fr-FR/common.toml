@@ -92,6 +92,7 @@ cancel = "Annuler"
 
 [error]
 storage = "Échec de l'enregistrement en base. La partie continue sans sauvegarde."
+clear_history = "Impossible d'effacer l'historique. Il est toujours là."
 settings_load = "Impossible de lire les paramètres enregistrés. Valeurs par défaut utilisées."
 resume = "Impossible de restaurer la partie sauvegardée."
 
