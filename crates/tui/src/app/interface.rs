@@ -3,7 +3,8 @@
 //! the settings as they were saved before the first preview; while it is set, storage receives the
 //! baseline's interface fields, so a closed program never keeps a preview.
 
-use super::{App, Modal, Screen};
+use super::{App, Modal};
+use crate::action::Screen;
 use crate::screens::Effect;
 use crate::settings::Settings;
 

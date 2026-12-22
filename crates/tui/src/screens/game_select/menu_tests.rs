@@ -2,7 +2,7 @@ use oxysol_core::{Catalog, DrawCount, GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::rows::{self, Heading, Row, items};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::caps::TerminalCaps;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};

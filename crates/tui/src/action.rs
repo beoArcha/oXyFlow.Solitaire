@@ -11,7 +11,16 @@ pub use commands::{
 };
 pub use screen_input::{BoardInput, GameSelectInput, MainMenuInput, SettingsInput, StatsInput};
 
-use crate::app::Screen;
+/// The screen behind the modal layer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Screen {
+    MainMenu,
+    GameSelect,
+    Board,
+    Settings,
+    Stats,
+    Achievements,
+}
 
 /// Where a key binding applies and appears in the Help window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

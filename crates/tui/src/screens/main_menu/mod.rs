@@ -29,8 +29,8 @@ use super::game_select::GameSelect;
 #[cfg(feature = "dev")]
 use super::game_select::Purpose;
 use super::{Effect, ViewCtx};
-use crate::action::{Action, MainMenuInput, Nav};
-use crate::app::{Screen, Zone};
+use crate::action::{Action, MainMenuInput, Nav, Screen};
+use crate::app::Zone;
 use crate::i18n::Locale;
 #[cfg(feature = "dev")]
 use crate::settings::GameGroup;
@@ -62,6 +62,9 @@ pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Nav(Nav::Back), "help.action.quit"),
     (Action::Nav(Nav::Help), "help.action.help"),
 ];
+
+/// The key line while the language list is open. Esc closes the list.
+pub(crate) const LANGUAGE_FOOTER: [KeyHint; 1] = [(Action::Nav(Nav::Back), "menu.footer.close")];
 
 /// Where the keyboard focus is on the item page: the language selector, the item list, or one of
 /// the buttons of the low-vision banner.

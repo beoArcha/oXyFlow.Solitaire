@@ -8,8 +8,14 @@ card = "P9-48"
 
 [[exception]]
 package = "oxysol-tui"
-modules = ["action", "app", "audio", "card_style", "celebration", "events", "glyphs", "headless", "input", "mouse", "screens", "settings", "solver", "storage", "terminal", "test_doubles", "widgets"]
-reason = "solver -> screens::variant_ui, action -> app::Screen and screens -> app::Modal are removed by P9-36; screens <-> widgets through BoardScreen in widgets::overlay and widgets::guide is removed by P9-38; the remaining mutual edges (app <-> screens/input/widgets, headless -> app/screens, audio and celebration -> settings) are left for P9-48, which deletes this list"
+modules = ["app", "audio", "celebration", "events", "headless", "screens", "settings", "storage", "terminal", "test_doubles", "widgets"]
+reason = "screens -> app::Modal is removed by P9-36b; screens <-> widgets through BoardScreen in widgets::overlay and widgets::guide is removed by P9-38; the remaining mutual edges (app <-> screens/widgets, headless -> app/screens, audio and celebration -> settings) are left for P9-48, which deletes this list"
+card = "P9-48"
+
+[[exception]]
+package = "oxysol-tui"
+modules = ["card_style", "glyphs"]
+reason = "card_style names glyphs::GlyphMode while glyphs draws with card_style::BackStyle, CardStyles and FrontStyle; the smallest leaf move is left to P9-48"
 card = "P9-48"
 
 [[exception]]

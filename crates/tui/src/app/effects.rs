@@ -4,8 +4,8 @@
 use oxysol_core::Session;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{App, Modal, Screen};
-use crate::action::BoardInput;
+use super::{App, Modal};
+use crate::action::{BoardInput, Screen};
 use crate::events::AppEvent;
 use crate::screens::{Effect, ViewCtx};
 

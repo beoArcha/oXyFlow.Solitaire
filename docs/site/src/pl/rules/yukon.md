@@ -9,7 +9,7 @@ Przenieś wszystkie 52 karty na cztery stosy końcowe. Każdy stos budujesz kolo
 ## Układ
 
 - Siedem kolumn. Pierwsza ma jedną odkrytą kartę, pozostałe od 1 do 6 zakrytych kart pod pięcioma odkrytymi.
-- Rozdaje się wszystkie 52 karty. Nie ma talii ani ponownego rozdania.
+- Yukon, Rosyjski pasjans, Alaska i Moosehide rozdają wszystkie 52 karty; nie ma talii ani ponownego rozdania.
 - Rosyjski pasjans rozdaje tak samo, ale kolumny buduj malejąco w jednym kolorze zamiast naprzemiennie w czerwieni i czerni: szóstka kier kładzie się tylko na siódemkę kier.
 - Alaska rozdaje tak samo, ale kolumny buduje się o jedną wartość w górę lub w dół w jednym kolorze: szóstka kier kładzie się tylko na piątkę albo siódemkę kier.
 - Moosehide rozdaje tak samo, ale kolumny buduje się w dół o jedną wartość w dowolnym kolorze oprócz tego samego: szóstka trefl kładzie się na siódemkę pik, szóstka pik nie.
@@ -34,7 +34,7 @@ Przenieś wszystkie 52 karty na cztery stosy końcowe. Każdy stos budujesz kolo
 - **h** — Podświetla możliwy ruch.
 - **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
-Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę.
+Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce.
 
 ## Wskazówki
 

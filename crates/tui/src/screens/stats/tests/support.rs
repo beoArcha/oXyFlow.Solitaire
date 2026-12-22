@@ -1,7 +1,8 @@
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
 
-use crate::app::{Screen, Zone};
+use crate::action::Screen;
+use crate::app::Zone;
 use crate::glyphs::Glyphs;
 use crate::input::Input;
 use crate::screens::stats::format::history_columns;

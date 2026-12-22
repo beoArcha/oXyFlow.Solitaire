@@ -29,7 +29,7 @@ Flytta alla 52 kort till de fyra grundhögarna och bygg varje färg upp från es
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.
 
-Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra.
+Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål.
 
 ## Tips
 

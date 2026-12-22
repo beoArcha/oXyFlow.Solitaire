@@ -3,7 +3,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::Field;
 use super::super::tabs::Tab;
 use super::{bare, focus_in_tab, goto_settings, line_of, open_settings, switch_to_tab};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::Effect;
 use crate::settings::Settings;
@@ -82,6 +82,40 @@ fn the_winnable_row_is_explained_in_the_description_in_every_locale_at_100_by_30
             h.text()
         );
     }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_winnable_texts_cover_every_rule_option_and_default_curated_deals() {
+    set_locale(Locale::EnUs);
+    for key in [
+        "settings.desc.klondike_passes",
+        "settings.desc.klondike_empty_column",
+        "settings.desc.spider_deal",
+        "settings.desc.freecell_cells",
+        "settings.desc.golf_wrap",
+        "settings.desc.golf_king_stops",
+        "settings.desc.tripeaks_wrap",
+    ] {
+        let text = t(key);
+        assert!(
+            text.contains("winnable search works with every rule option"),
+            "{key}: {text}"
+        );
+        assert!(!text.contains("has the winnable search"), "{key}: {text}");
+    }
+    let winnable = t("settings.desc.winnable_only");
+    assert!(
+        winnable.contains("every rule option")
+            && winnable.contains("curated deals keep the default rules"),
+        "{winnable}"
+    );
+    assert!(
+        !winnable.contains("changed rules") && !winnable.contains("none has it"),
+        "{winnable}"
+    );
+    let hint = t("menu.winnable.options_hint");
+    assert!(hint.contains("also with changed rules"), "{hint}");
     set_locale(Locale::EnUs);
 }
 

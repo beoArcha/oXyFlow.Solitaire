@@ -2,7 +2,7 @@ use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyCode, MouseEventKind};
 
 use super::support::{many_games, open_stats, row, three_games, wheel};
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::Settings;
 use crate::solver::Proof;

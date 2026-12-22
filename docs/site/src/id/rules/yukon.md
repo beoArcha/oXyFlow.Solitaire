@@ -9,7 +9,7 @@ Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut j
 ## Tata letak
 
 - Tujuh kolom. Yang pertama memuat satu kartu terbuka; yang lain memuat 1 sampai 6 kartu tertutup di bawah lima kartu terbuka.
-- Semua 52 kartu dibagikan. Tidak ada stok dan tidak ada pembagian ulang.
+- Yukon, Solitaire Rusia, Alaska, dan Moosehide membagikan semua 52 kartu; tidak ada stok dan tidak ada pembagian ulang.
 - Solitaire Rusia dibagikan dengan cara yang sama, tetapi menyusun kolom turun dalam satu jenis alih-alih warna bergantian: 6 hati hanya pergi ke 7 hati.
 - Alaska dibagikan dengan cara yang sama, tetapi menyusun kolom naik atau turun satu tingkat dalam satu jenis: 6 hati hanya pergi ke 5 hati atau 7 hati.
 - Moosehide dibagikan dengan cara yang sama, tetapi menyusun kolom turun satu tingkat dalam jenis apa pun kecuali jenis yang sama: 6 keriting pergi ke 7 sekop, 6 sekop tidak.
@@ -34,7 +34,7 @@ Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut j
 - **h** — Sorot langkah yang dapat Anda lakukan.
 - **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
-Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil.
+Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik.
 
 ## Kiat
 

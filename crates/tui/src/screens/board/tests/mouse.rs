@@ -8,7 +8,7 @@ use ratatui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEven
 use ratatui::layout::Rect;
 
 use super::*;
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::input::Input;
 use crate::layout::{BoardGeometry, Hit};
 use crate::settings::Settings;

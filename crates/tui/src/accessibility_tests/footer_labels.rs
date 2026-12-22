@@ -5,8 +5,7 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::accessibility_tests::footer::{each_locale, harness, sized};
-use crate::action::{Action, Nav};
-use crate::app::Screen;
+use crate::action::{Action, Nav, Screen};
 use crate::i18n::{Locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;

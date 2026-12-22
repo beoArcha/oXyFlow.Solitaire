@@ -10,7 +10,7 @@
   - **Eight Off** — Åtta fria celler, fyra fyllda från start; bygg i färg, kungar på tom plats.
   - **Seahaven Towers** — Tio kolumner, fyra celler (två fyllda); bygg i färg, kungar på tom plats.
 - [Pyramiden](rules/pyramid.md) — Ta bort par som blir 13; en kung tas bort ensam.
-- [Yukon](rules/yukon.md) — Flytta valfritt uppåtvänt kort med alla korten ovanpå; det finns ingen talong.
+- [Yukon](rules/yukon.md) — Flytta valfritt uppåtvänt kort med alla korten ovanpå.
 - [Skorpionen](rules/scorpion.md)
   - **Skorpionen** — Bygg fyra sekvenser från kung ner till ess i en färg; tomma kolumner tar bara kungar.
   - **Getingen** — Bygg fyra sekvenser från kung ner till ess i en färg; vilket kort som helst kan gå till en tom kolumn.

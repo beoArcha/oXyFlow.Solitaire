@@ -233,7 +233,7 @@ current screen (or to the open modal) → the screen returns an `Effect` (`None`
 Opened from the main menu (`menu.achievements`), receives `Storage::earned_achievements()` when navigated to, and lists every entry of `oxysol_core::achievements::REGISTRY` with its sign (its WGL4 Unicode / printable ASCII icon when earned via `Glyphs::achievement_sign`, `·` / `-` via `Glyphs::achievement_unearned` when not yet earned), localized name, condition, and earned date/time (`stats::format_date_time` in `Zone`) or `achievements.status.not_yet`; earned rows render in `Token::Success` + `Token::Text` and unearned rows in `Token::TextMuted`; the status column reserves the width of a date from the start, so the table never moves when a date replaces the not-yet words (QA-R1-04). Supports keyboard (`Up`/`Down`, `PageUp`/`PageDown`, `Home`/`End`, `Tab`/`Shift+Tab` between the list and `[ Back ]`, `Esc`) and mouse (wheel, row click, scrollbar click/drag, `[ Back ]`, clickable footer).
 The key table `KEY_TABLE` in `input/table/bindings.rs` (re-exported from `input.rs`) is the single source for scoped key mapping (`Scope::Global` or `Scope::Screens`), the help overlay (`sections_for`) and the footer (`action_for_key_in`); `Action` wraps `Nav` (shared navigation/global commands), `DockCommand`, `BoardCommand`, `GameSelectCommand`, `SettingsCommand`, `StatsCommand` and `WorkCommand`, and `App` projects `Action` into each screen's own input enum (`MainMenuInput`, `GameSelectInput`, `BoardInput`, `SettingsInput`, `StatsInput`, `Nav`) so screen and window handlers match exhaustively with no dead arms from other screens; while a modal or confirm layer holds keys, `action_for_overlay_key` adds overlay navigation (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) without listing them on screens where they do nothing;
 each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
-that screen, and each is labelled in that screen's words (main menu: `Enter` Open, `Esc` Quit; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
+that screen, and each is labelled in that screen's words (main menu: `Enter` Open, `Esc` Quit; settings: `◄ ► / Enter` Change, or `◄ ► Change` beside `Enter` On/off on a sound row, and `Shift+Tab / Tab: tab` as plain text, O-96, O-103).
 `Nav::ForceQuit` (Ctrl+C) is handled by `App` on every screen before anything else: it opens
 the quit question above every window and quits at once when that question is already open;
 `Nav::Quit` (`q`) is handled once beside `Help` and `Rules` outside text fields and opens the same `quit_asked` question on every screen; beneath the size notice the notice draws that question itself, so both keys ask there too; a key release maps to nothing.
@@ -641,7 +641,7 @@ scrolls). The footer names only the keys that act in the current focus (`Fold`/`
 `Play`/`Seed options` on a variant, `Change` on a toggle, `Clear` and `F1 Help` while typing in search).
 *Variant presentation table (P7-60, T-72):* `screens/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
 over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`difficulty_key`,
-`hint_key`, `goal_key`) and `slow_to_prove`, backing game-select hints, the guide goal and `solver::slow_to_prove`.
+`hint_key`, `goal_key`), backing game-select hints and the guide goal.
 The name of a variant and the two names of a family are put together from the key core gives them by
 `screens/game_ui.rs` (`variant_label_key`, `family_title_key`, `rules_name_key`), as are the name and the
 condition of an achievement from its identifier (`events/achievements.rs`); a test checks every such key
@@ -705,7 +705,7 @@ keys and the mouse: `Esc` cancels it and every other input waits instead of reac
 search and leaves the previous screen and game as they were. When all 40 answers are in and none is winnable the dialog offers
 "Play as unknown" (the first seed the solver could not decide; absent when every seed was proven unwinnable),
 "Keep searching" (another 40) and Cancel. In the game selection the variants that the solver rarely proves
-(`solver::slow_to_prove`, backed by `screens/variant_ui.rs`: Pyramid Classic, Yukon Russian Solitaire, Scorpion and
+(`solver::slow_to_prove`: Pyramid Classic, Yukon Russian Solitaire, Scorpion and
 Three Blind Mice) carry
 "(the search can take long)" while the option is on, and the dialog repeats it. A variant the solver has no model of
 (`oxysol_core::solver::has_model` false: Canfield and La Belle Lucie) is dealt from a fresh seed at once, without the

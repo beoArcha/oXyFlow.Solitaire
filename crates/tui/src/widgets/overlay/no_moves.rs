@@ -3,8 +3,7 @@
 
 use super::dialog::{Button, Text};
 use super::{MENU_KEY, NEW_GAME_KEY, RESTART_KEY};
-use crate::action::{BoardCommand, BoardInput};
-use crate::app::Screen;
+use crate::action::{BoardCommand, BoardInput, Screen};
 use crate::i18n::t;
 use crate::screens::Effect;
 

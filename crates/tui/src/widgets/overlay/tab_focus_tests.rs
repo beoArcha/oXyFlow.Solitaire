@@ -5,7 +5,8 @@
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
-use crate::app::{Modal, Screen};
+use crate::action::Screen;
+use crate::app::Modal;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale, t, tf};

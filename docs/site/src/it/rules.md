@@ -10,7 +10,7 @@
   - **Eight Off** — Otto celle libere, quattro piene; stesso seme, re su colonne vuote.
   - **Seahaven Towers** — Dieci colonne, quattro celle (due piene); stesso seme, re su colonne vuote.
 - [Piramide](rules/pyramid.md) — Elimina le coppie la cui somma fa 13; il re si elimina da solo.
-- [Yukon](rules/yukon.md) — Ogni carta scoperta si sposta con tutte le carte sopra; non c'è mazzo.
+- [Yukon](rules/yukon.md) — Ogni carta scoperta si sposta con tutte le carte sopra.
 - [Scorpione](rules/scorpion.md)
   - **Scorpione** — Crea quattro sequenze dal re all'asso dello stesso seme; colonne vuote solo ai re.
   - **Vespa** — Crea quattro sequenze dal re all'asso dello stesso seme; qualsiasi carta su colonna vuota.

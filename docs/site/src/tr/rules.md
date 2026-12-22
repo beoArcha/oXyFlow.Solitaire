@@ -10,7 +10,7 @@
   - **Eight Off** — Sekiz serbest hücre, dördü baştan dolu; aynı takımda dizin, papazlar boşa.
   - **Seahaven Towers** — On sütun, dört hücre (ikisi dolu); aynı takımda dizin, papazlar boşa.
 - [Piramit](rules/pyramid.md) — Toplamı 13 eden çiftleri kaldırın; papaz tek başına kaldırılır.
-- [Yukon](rules/yukon.md) — Herhangi bir açık kartı üstündeki tüm kartlarla taşıyın; deste yok.
+- [Yukon](rules/yukon.md) — Herhangi bir açık kartı üstündeki tüm kartlarla taşıyın.
 - [Akrep](rules/scorpion.md)
   - **Akrep** — Tek takımda papazdan asa doğru dört dizi dizin; boş sütunlara yalnız papaz.
   - **Yaban Arısı** — Tek takımda papazdan asa doğru dört dizi dizin; boş sütuna her kart.

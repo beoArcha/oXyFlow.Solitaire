@@ -2,7 +2,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use crate::app::Screen;
+use crate::action::Screen;
 use crate::i18n::Locale;
 use crate::screens::focus::marked_text;
 use crate::settings::Settings;

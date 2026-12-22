@@ -4,11 +4,10 @@
 //! [`Answer`]s on every input and tick.
 
 use oxysol_core::{
-    GameOptions, Move, Report, SolveBudget, Variant, Verdict, is_heavy_search, solve_stoppable_with,
+    GameOptions, Move, PyramidRules, Report, ScorpionRules, SolveBudget, Variant, Verdict,
+    YukonRules, is_heavy_search, solve_stoppable_with,
 };
 use serde::{Deserialize, Serialize};
-
-use crate::screens::variant_ui;
 
 /// What is known about one deal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -234,7 +233,12 @@ pub(crate) fn solver_covers(variant: Variant, options: GameOptions) -> bool {
 /// can take long. Spider with
 /// 2 and 4 suits is not one of them; it has its own search.
 pub const fn slow_to_prove(variant: Variant) -> bool {
-    variant_ui(variant).slow_to_prove
+    matches!(
+        variant,
+        Variant::Pyramid(PyramidRules::Classic)
+            | Variant::Yukon(YukonRules::Russian)
+            | Variant::Scorpion(ScorpionRules::Classic | ScorpionRules::ThreeBlindMice)
+    )
 }
 
 #[cfg(test)]

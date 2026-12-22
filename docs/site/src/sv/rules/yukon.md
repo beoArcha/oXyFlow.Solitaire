@@ -9,7 +9,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en f
 ## Upplägget
 
 - Sju kolumner. Den första håller ett uppåtvänt kort; de andra håller 1 till 6 nedåtvända kort med fem uppåtvända kort överst.
-- Alla 52 kort delas ut. Det finns ingen talong, och korten delas inte ut på nytt.
+- Yukon, Rysk patiens, Alaska och Moosehide delar ut alla 52 kort; det finns ingen talong, och korten delas inte ut på nytt.
 - Rysk patiens delas ut på samma sätt, men bygger kolumner neråt i en färg i stället för växlande kulörer: en hjärter sexa går endast på en hjärter sjua.
 - Alaska delas ut på samma sätt, men bygger kolumner uppåt eller neråt med en valör i en färg: en hjärter sexa går endast på en hjärter femma eller hjärter sjua.
 - Moosehide delas ut på samma sätt, men bygger kolumner neråt med en valör i valfri färg utom samma: en klöver sexa går på en spader sjua, en spader sexa gör det inte.
@@ -34,7 +34,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en f
 - **h** — Markera ett drag du kan göra.
 - **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
-Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra.
+Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål.
 
 ## Tips
 

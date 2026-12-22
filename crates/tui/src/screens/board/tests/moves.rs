@@ -73,7 +73,7 @@ fn picking_the_same_pile_again_or_esc_cancels() {
     assert!(board(&h).marks().selected.is_some());
     h.press(KeyCode::Esc);
     assert!(board(&h).marks().selected.is_none());
-    assert_eq!(h.app.screen(), crate::app::Screen::Board);
+    assert_eq!(h.app.screen(), crate::action::Screen::Board);
     assert_eq!(moves_made(&h), 0);
 }
 

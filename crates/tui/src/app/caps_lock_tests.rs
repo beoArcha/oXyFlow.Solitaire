@@ -2,8 +2,9 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+use super::Modal;
 use super::menu_cues_tests::playing;
-use super::{Modal, Screen};
+use crate::action::Screen;
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::test_support::Harness;

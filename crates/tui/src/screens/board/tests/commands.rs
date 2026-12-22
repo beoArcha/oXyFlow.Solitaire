@@ -2,7 +2,8 @@ use oxysol_core::{DrawCount, Move, MoveError, PileRef, PyramidRules, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::*;
-use crate::app::{Modal, Screen};
+use crate::action::Screen;
+use crate::app::Modal;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::board::moves_reasons::status_key;

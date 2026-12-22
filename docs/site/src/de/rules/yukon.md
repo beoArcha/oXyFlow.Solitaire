@@ -9,7 +9,7 @@ Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe v
 ## Aufbau
 
 - Sieben Spalten. Die erste enthält eine offene Karte, die anderen 1 bis 6 verdeckte Karten unter fünf offenen Karten.
-- Alle 52 Karten werden ausgeteilt. Es gibt keinen Talon und kein neues Austeilen.
+- Yukon, Russisches Solitaire, Alaska und Moosehide teilen alle 52 Karten aus; es gibt keinen Talon und kein neues Austeilen.
 - Russisches Solitaire wird gleich ausgeteilt, aber Spalten werden absteigend in einer Kartenfarbe aufgebaut statt in wechselnden Farben: eine Herz 6 kommt nur auf eine Herz 7.
 - Alaska wird gleich ausgeteilt, aber Spalten werden in einer Kartenfarbe um eine Stufe auf- oder absteigend aufgebaut: eine Herz 6 kommt nur auf eine Herz 5 oder eine Herz 7.
 - Moosehide wird genauso ausgeteilt, aber Spalten werden abwärts um eine Stufe aufgebaut, in jeder anderen Kartenfarbe: eine Kreuz 6 kommt auf eine Pik 7, eine Pik 6 nicht.
@@ -34,7 +34,7 @@ Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe v
 - **h** — Hebe einen möglichen Zug hervor.
 - **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
-Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht.
+Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel.
 
 ## Tipps
 

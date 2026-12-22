@@ -10,7 +10,7 @@
   - **Eight Off** — Osm volných polí, čtyři na začátku obsazená; staví se podle barvy, na prázdné místo jen králové.
   - **Seahaven Towers** — Deset sloupců, čtyři pole (dvě obsazená); staví se podle barvy, na prázdné místo jen králové.
 - [Pyramida](rules/pyramid.md) — Odstraňujte dvojice, které dávají 13; král se odstraňuje sám.
-- [Yukon](rules/yukon.md) — Přesunout lze libovolnou odkrytou kartu se všemi kartami na ní; balíček tu není.
+- [Yukon](rules/yukon.md) — Přesunout lze libovolnou odkrytou kartu se všemi kartami na ní.
 - [Škorpion](rules/scorpion.md)
   - **Škorpion** — Sestavte čtyři řady od krále dolů k esu v jedné barvě; prázdný sloupec přijme jen krále.
   - **Vosa** — Sestavte čtyři řady od krále dolů k esu v jedné barvě; libovolná karta smí na prázdný sloupec.
