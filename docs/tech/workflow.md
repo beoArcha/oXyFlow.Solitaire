@@ -369,7 +369,7 @@ The version is `major.minor.patch`.
 ## Parallel work and shared files
 
 Two tasks run in parallel only when their file lists do not overlap. Some files are touched by most
-tasks (measured over 60 PRs in `workflow-review-2026-11.md`, C5); a card that edits one of them names
+tasks (measured over 60 PRs in the workflow review of 2026-11); a card that edits one of them names
 it on a **Shared files** line, and the orchestrator either serializes such cards or merges the first
 before dispatching the second. Current hotspots:
 

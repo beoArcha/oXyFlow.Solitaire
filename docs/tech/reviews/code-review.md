@@ -2,7 +2,7 @@
 
 ## Abstract
 
-This review audits `oXyFlow.Solitaire` against the crate boundaries, layer contracts, and ownership rules in `AGENTS.md` and `docs/tech/architecture.md`, building on the game-catalog consolidation already decided in `docs/tech/game-catalog-review.md` (`O-185`, landed in `P8-79` through `P8-85`).
+This review audits `oXyFlow.Solitaire` against the crate boundaries, layer contracts, and ownership rules in `AGENTS.md` and `docs/tech/architecture.md`, building on the game-catalog consolidation already decided in decision T-88 (`O-185`, landed in `P8-79` through `P8-85`).
 
 The crate-level dependency graph is healthy and strictly enforced by automated tests in `tests/architecture/` and `xtask lint`: `oxysol-core`, `oxysol-music`, `oxysol-mst`, `oxysol-snapshot`, and `oxysol-mcp` remain cleanly isolated, and domain events in `oxysol-tui` cleanly separate counters and achievements from board execution. The real architectural problems sit inside `oxysol-tui` and along two thin seams of the `Session` and `Storage` contracts: (1) stock-exhaustion rule leakage in `moves_reasons.rs` combined with full-history `Session::restore` probing—which currently misreports empty stock as exhausted passes in single-pass games and replays deals during panel draws; (2) bidirectional `widgets <-> screens <-> app` cycles caused by modal overlays taking `&BoardScreen` directly and screens constructing `app::Modal`; (3) `Storage::history()` forcing full-table history loads on every resume and every win; and (4) smaller intra-crate cycles (`screens <-> solver`, `action -> app::Screen`, `settings <-> theme`, `audio::library <-> engine`).
 
@@ -33,7 +33,7 @@ This review compares the workspace on `origin/main` against the boundaries speci
 - **Storage or audio implementation details leaking into UI modules**.
 - **Types that know too much**, **circular module dependencies**, and **the same knowledge maintained in two places**.
 
-Work already decided and implemented under `O-185` (`docs/tech/game-catalog-review.md` and `docs/tech/game-rules.md`)—specifically `game_list!`, `GameRules`, `OptionDef`, `SolverRecipe`, `BoardLayout`, `FamilyUi`, and `OptionUi`—is treated as settled baseline and is not re-opened here. Cosmetic refactors without concrete failure modes or change-cost penalties are omitted.
+Work already decided and implemented under `O-185` (decision T-88 and `docs/tech/game-rules.md`)—specifically `game_list!`, `GameRules`, `OptionDef`, `SolverRecipe`, `BoardLayout`, `FamilyUi`, and `OptionUi`—is treated as settled baseline and is not re-opened here. Cosmetic refactors without concrete failure modes or change-cost penalties are omitted.
 
 ---
 
