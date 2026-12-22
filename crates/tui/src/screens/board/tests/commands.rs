@@ -398,12 +398,12 @@ fn every_move_error_has_a_message_in_every_locale() {
         MoveError::NotAPair,
         MoveError::Blocked,
     ];
-    let h = start(KLONDIKE, SEED);
+    let _h = start(KLONDIKE, SEED);
     let mut seen = Vec::new();
     for locale in Locale::offered() {
         set_locale(locale);
         for error in &errors {
-            let key = status_key(session(&h), error);
+            let key = status_key(error);
             assert_ne!(t(key), key, "{key}");
             seen.push(key);
         }

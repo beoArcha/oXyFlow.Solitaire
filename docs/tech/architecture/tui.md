@@ -486,10 +486,11 @@ or a waste the game does not have is left out. Any other inactive entry stays
 listed, dimmed and marked `×` (ASCII `x`; active `•`, ASCII `o`: `Glyphs::entry_on/entry_off`), and carries a
 short reason (`board.moves.reason.*`) that is drawn under it when every reason fits in the panel.
 The reason names the refusal the engine gives for the move the entry would play (`moves_reasons.rs`,
-`Reason::of_error`): the pick at the cursor and the turn of the stock are probed on a copy of the session
-(`Session::record` and `restore`), so a card that exists but has no target says `No target for this card`
-instead of reporting an empty pile, a FreeCell run with no room says `Not enough free space`, and a stock
-with every pass made says `No passes left` where Pyramid itself reports an empty stock. The pick row uses
+`Reason::of_error`): the pick at the cursor and the turn of the stock are tried with
+`Session::probe`, so a card that exists but has no target says `No target for this card`
+instead of reporting an empty pile, a FreeCell run with no room says `Not enough free space`, and an empty
+stock says `No passes left` when the waste could go back but no pass is left (Klondike, Pyramid) and
+`Nothing to turn over` when it never can (Golf, TriPeaks, Yukon). The pick row uses
 Pyramid's own words of its guide (`board.moves.label.pick` and `board.moves.label.remove`), and the stock is
 one row: with the cursor on the stock the pick row is left out. Key `v`
 (`BoardCommand::Moves`, help group Moves) and a click on the title toggle `Settings::moves_panel` (default `true`; an
@@ -901,10 +902,8 @@ jump to the deepest one; `+` deepens and, at the deepest card, returns to the to
 more than one card wraps; a one-card pile lets Down leave it. Empty Pyramid positions are skipped. Enter/Space on a
 pile picks, on a target drops, on the stock draws; a drop on a pile that is not a target is tried
 against the engine and shows its `MoveError` message. Esc cancels a pick, otherwise leaves for the
-menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`; Pyramid's last
-pass reports an empty stock and shows the exhausted-passes text instead (`moves_reasons::status_key`).
-Restart,
-new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
+menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
+Restart, new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
 The screen collects `SoundCue`s and `App` plays them after each input (`BoardScreen::take_cues`);
 `persist()` raises a flag after every session change; `App` reads it (`BoardScreen::take_dirty`)
 at the end of each `apply` and saves (see Autosave below). A win opens `Modal::win()` (help, pause, win and dialogs are drawn by `widgets/overlay/`); a
