@@ -12,6 +12,7 @@ use crate::screens::variant_label_key;
 use crate::solver::Proof;
 use crate::storage::{GameRecord, Outcome};
 use crate::theme::Token;
+use crate::widgets::text::{pad_left, pad_right, width as text_width};
 use oxysol_core::Variant;
 
 const NONE: &str = "-";
@@ -78,7 +79,7 @@ fn variant_label(variant: Variant) -> String {
 }
 
 fn char_width(text: &str) -> usize {
-    text.chars().count()
+    text_width(text)
 }
 
 fn pad_cells(cells: &[String], widths: &[usize], right_from: usize) -> Vec<String> {
@@ -88,9 +89,9 @@ fn pad_cells(cells: &[String], widths: &[usize], right_from: usize) -> Vec<Strin
         .enumerate()
         .map(|(column, (cell, width))| {
             if column >= right_from {
-                format!("{cell:>width$}")
+                pad_left(cell, *width)
             } else {
-                format!("{cell:<width$}")
+                pad_right(cell, *width)
             }
         })
         .collect()
