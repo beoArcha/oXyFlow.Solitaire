@@ -10,7 +10,7 @@
   - **Eight Off** — Huit cellules libres, quatre remplies ; même couleur, rois sur vide.
   - **Seahaven Towers** — Dix colonnes, quatre cellules (deux remplies) ; même couleur, rois sur vide.
 - [Pyramide](rules/pyramid.md) — Retire les paires dont la somme vaut 13 ; le roi se retire seul.
-- [Yukon](rules/yukon.md) — Toute carte visible se déplace avec les cartes posées dessus ; il n'y a pas de pioche.
+- [Yukon](rules/yukon.md) — Toute carte visible se déplace avec les cartes posées dessus.
 - [Scorpion](rules/scorpion.md)
   - **Scorpion** — Forme quatre suites du roi à l'as dans une couleur ; colonnes vides réservées aux rois.
   - **Guêpe** — Forme quatre suites du roi à l'as dans une couleur ; toute carte va sur une colonne vide.

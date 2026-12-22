@@ -38,6 +38,7 @@ undo = "Cofa ostatni ruch."
 hint = "Podświetla możliwy ruch."
 winnable = "Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach."
 mouse = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę."
+mouse_no_stock = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce."
 mouse_scorpion = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. W Skorpionie i Osie kliknięcie talii rozdaje karty."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Naciśnij {hint}, aby zobaczyć dostępną parę lub dobranie."
 [yukon]
 goal = "Przenieś wszystkie 52 karty na cztery stosy końcowe. Każdy stos budujesz kolorami, od asa do króla."
 layout_1 = "Siedem kolumn. Pierwsza ma jedną odkrytą kartę, pozostałe od 1 do 6 zakrytych kart pod pięcioma odkrytymi."
-layout_2 = "Rozdaje się wszystkie 52 karty. Nie ma talii ani ponownego rozdania."
+layout_2 = "Yukon, Rosyjski pasjans, Alaska i Moosehide rozdają wszystkie 52 karty; nie ma talii ani ponownego rozdania."
 layout_3 = "Rosyjski pasjans rozdaje tak samo, ale kolumny buduj malejąco w jednym kolorze zamiast naprzemiennie w czerwieni i czerni: szóstka kier kładzie się tylko na siódemkę kier."
 layout_4 = "Alaska rozdaje tak samo, ale kolumny buduje się o jedną wartość w górę lub w dół w jednym kolorze: szóstka kier kładzie się tylko na piątkę albo siódemkę kier."
 layout_5 = "Moosehide rozdaje tak samo, ale kolumny buduje się w dół o jedną wartość w dowolnym kolorze oprócz tego samego: szóstka trefl kładzie się na siódemkę pik, szóstka pik nie."

@@ -33,7 +33,9 @@ impl SettingsScreen {
         }
         let focus = self.focused_field();
         let inert = focus.is_some_and(|field| is_unavailable_field(field, ctx));
-        let hints = if focus.is_some_and(Field::is_sound_row) {
+        let is_sound_row = focus.is_some_and(Field::is_sound_row);
+        let has_arrows = !inert && !focus.is_some_and(Field::is_action);
+        let hints = if is_sound_row {
             SOUND_FOOTER
         } else if focus == Some(Field::Sound(SoundField::Player)) {
             PLAYER_FOOTER
@@ -41,12 +43,16 @@ impl SettingsScreen {
             FOOTER
         };
         let mut groups = Vec::new();
-        if !inert && !focus.is_some_and(Field::is_action) {
+        if has_arrows && is_sound_row {
             groups.push(vec![arrows(ctx)]);
         }
         groups.push(vec![tabs()]);
         if !inert {
-            groups.push(key_segments(&hints[..1]));
+            let mut select = key_segments(&hints[..1]);
+            if has_arrows && !is_sound_row {
+                select.insert(0, arrows_before_select(ctx));
+            }
+            groups.push(select);
         }
         if self.tab == Tab::Sound
             && let Some(segment) = listen::segment(ctx, focus)
@@ -56,6 +62,13 @@ impl SettingsScreen {
         groups.push(key_segments(&hints[1..]));
         joined(groups)
     }
+}
+
+/// The arrows in front of the select key, for a row where both change the value: one word names
+/// what they do.
+fn arrows_before_select(ctx: &ViewCtx<'_>) -> Segment {
+    let (left, right) = glyphs(ctx);
+    Segment::plain(format!("{left} {right} / "))
 }
 
 fn arrows(ctx: &ViewCtx<'_>) -> Segment {

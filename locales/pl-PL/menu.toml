@@ -33,7 +33,7 @@ bakers_game = "Jak FreeCell, ale kolumny buduje się malejąco w tym samym kolor
 eight_off = "Osiem wolnych komórek, cztery zajęte; buduj w kolorze, króle na puste."
 seahaven_towers = "Dziesięć kolumn, cztery komórki (dwie zajęte); w kolorze, króle na puste."
 pyramid = "Usuwaj pary o sumie 13; króla usuwaj samego."
-yukon = "Przenoś dowolną odkrytą kartę razem z kartami na niej; nie ma talii."
+yukon = "Przenoś dowolną odkrytą kartę razem z kartami na niej."
 scorpion = "Zbuduj cztery ciągi od króla do asa w jednym kolorze; puste kolumny tylko dla króli."
 wasp = "Zbuduj cztery ciągi od króla do asa w jednym kolorze; na pustą kolumnę dowolna karta."
 three_blind_mice = "Zbuduj cztery ciągi od króla do asa; dziesięć kolumn, dwie karty rezerwy, bez talii."
@@ -78,6 +78,7 @@ label = "Jak grać"
 
 [footer]
 open = "Otwórz"
+close = "Zamknij"
 play = "Zagraj"
 seed_options = "Opcje ziarna"
 language = "Język"
@@ -107,7 +108,7 @@ clear = "Esc czyści"
 [winnable]
 on_hint = "Włączone: nowa gra szuka rozdania możliwego do wygrania; wpisane ziarno zostaje bez zmian"
 off_hint = "Wyłączone: nowa gra może być dowolnym rozdaniem, do wygrania lub nie"
-options_hint = "Włączone: nowa gra szuka rozdania do wygrania, poza grami ze zmienionymi zasadami (Ustawienia)"
+options_hint = "Włączone: nowa gra szuka rozdania do wygrania, także przy zmienionych zasadach (Ustawienia)"
 no_search_hint = "Włączone, ale ta gra nie ma szukania: może wypaść dowolne rozdanie"
 
 [low_vision]

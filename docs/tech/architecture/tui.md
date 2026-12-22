@@ -236,7 +236,7 @@ current screen (or to the open modal) → the screen returns an `Effect` (`None`
 Opened from the main menu (`menu.achievements`), receives `Storage::earned_achievements()` when navigated to, and lists every entry of `oxysol_core::achievements::REGISTRY` with its sign (its WGL4 Unicode / printable ASCII icon when earned via `Glyphs::achievement_sign`, `·` / `-` via `Glyphs::achievement_unearned` when not yet earned), localized name, condition, and earned date/time (`stats::format_date_time` in `Zone`) or `achievements.status.not_yet`; earned rows render in `Token::Success` + `Token::Text` and unearned rows in `Token::TextMuted`; the status column reserves the width of a date from the start, so the table never moves when a date replaces the not-yet words (QA-R1-04). Supports keyboard (`Up`/`Down`, `PageUp`/`PageDown`, `Home`/`End`, `Tab`/`Shift+Tab` between the list and `[ Back ]`, `Esc`) and mouse (wheel, row click, scrollbar click/drag, `[ Back ]`, clickable footer).
 The key table `KEY_TABLE` in `input/table/bindings.rs` (re-exported from `input.rs`) is the single source for scoped key mapping (`Scope::Global` or `Scope::Screens`), the help overlay (`sections_for`) and the footer (`action_for_key_in`); `Action` wraps `Nav` (shared navigation/global commands), `DockCommand`, `BoardCommand`, `GameSelectCommand`, `SettingsCommand`, `StatsCommand` and `WorkCommand`, and `App` projects `Action` into each screen's own input enum (`MainMenuInput`, `GameSelectInput`, `BoardInput`, `SettingsInput`, `StatsInput`, `Nav`) so screen and window handlers match exhaustively with no dead arms from other screens; while a modal or confirm layer holds keys, `action_for_overlay_key` adds overlay navigation (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) without listing them on screens where they do nothing;
 each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
-that screen, and each is labelled in that screen's words (main menu: `Enter` Open, `Esc` Quit; settings: `◄ ►` Change and `Shift+Tab / Tab: tab` as plain text, then `Enter` Change, O-96, O-103).
+that screen, and each is labelled in that screen's words (main menu: `Enter` Open, `Esc` Quit; settings: `◄ ► / Enter` Change, or `◄ ► Change` beside `Enter` On/off on a sound row, and `Shift+Tab / Tab: tab` as plain text, O-96, O-103).
 `Nav::ForceQuit` (Ctrl+C) is handled by `App` on every screen before anything else: it opens
 the quit question above every window and quits at once when that question is already open;
 `Nav::Quit` (`q`) is handled once beside `Help` and `Rules` outside text fields and opens the same `quit_asked` question on every screen; beneath the size notice the notice draws that question itself, so both keys ask there too; a key release maps to nothing.
@@ -489,10 +489,11 @@ or a waste the game does not have is left out. Any other inactive entry stays
 listed, dimmed and marked `×` (ASCII `x`; active `•`, ASCII `o`: `Glyphs::entry_on/entry_off`), and carries a
 short reason (`board.moves.reason.*`) that is drawn under it when every reason fits in the panel.
 The reason names the refusal the engine gives for the move the entry would play (`moves_reasons.rs`,
-`Reason::of_error`): the pick at the cursor and the turn of the stock are probed on a copy of the session
-(`Session::record` and `restore`), so a card that exists but has no target says `No target for this card`
-instead of reporting an empty pile, a FreeCell run with no room says `Not enough free space`, and a stock
-with every pass made says `No passes left` where Pyramid itself reports an empty stock. The pick row uses
+`Reason::of_error`): the pick at the cursor and the turn of the stock are tried with
+`Session::probe`, so a card that exists but has no target says `No target for this card`
+instead of reporting an empty pile, a FreeCell run with no room says `Not enough free space`, and an empty
+stock says `No passes left` when the waste could go back but no pass is left (Klondike, Pyramid) and
+`Nothing to turn over` when it never can (Golf, TriPeaks, Yukon). The pick row uses
 Pyramid's own words of its guide (`board.moves.label.pick` and `board.moves.label.remove`), and the stock is
 one row: with the cursor on the stock the pick row is left out. Key `v`
 (`BoardCommand::Moves`, help group Moves) and a click on the title toggle `Settings::moves_panel` (default `true`; an
@@ -907,10 +908,8 @@ jump to the deepest one; `+` deepens and, at the deepest card, returns to the to
 more than one card wraps; a one-card pile lets Down leave it. Empty Pyramid positions are skipped. Enter/Space on a
 pile picks, on a target drops, on the stock draws; a drop on a pile that is not a target is tried
 against the engine and shows its `MoveError` message. Esc cancels a pick, otherwise leaves for the
-menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`; Pyramid's last
-pass reports an empty stock and shows the exhausted-passes text instead (`moves_reasons::status_key`).
-Restart,
-new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
+menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
+Restart, new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
 The screen collects `SoundCue`s and `App` plays them after each input (`BoardScreen::take_cues`);
 `persist()` raises a flag after every session change; `App` reads it (`BoardScreen::take_dirty`)
 at the end of each `apply` and saves (see Autosave below). A win opens `Modal::win()` (help, pause, win and dialogs are drawn by `widgets/overlay/`); a

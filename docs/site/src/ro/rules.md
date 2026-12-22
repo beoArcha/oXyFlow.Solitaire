@@ -10,7 +10,7 @@
   - **Eight Off** — Opt celule libere, patru pline la început; construiește pe culoare, regi pe coloana goală.
   - **Seahaven Towers** — Zece coloane, patru celule (două pline); construiește pe culoare, regi pe coloana goală.
 - [Piramidă](rules/pyramid.md) — Elimină perechi care însumează 13; un rege se elimină singur.
-- [Yukon](rules/yukon.md) — Mută orice carte descoperită împreună cu toate cărțile de pe ea; nu există pachet.
+- [Yukon](rules/yukon.md) — Mută orice carte descoperită împreună cu toate cărțile de pe ea.
 - [Scorpion](rules/scorpion.md)
   - **Scorpion** — Construiește patru secvențe de la rege la as într-o culoare; coloanele goale primesc doar regi.
   - **Viespe** — Construiește patru secvențe de la rege la as într-o culoare; orice carte merge pe o coloană goală.

@@ -9,7 +9,7 @@ Move all 52 cards to the four foundations. Each foundation is built up by suit, 
 ## Layout
 
 - Seven columns. The first holds one face-up card; the others hold 1 to 6 face-down cards under five face-up cards.
-- All 52 cards are dealt. There is no stock and no redeal.
+- Yukon, Russian Solitaire, Alaska and Moosehide deal all 52 cards with no stock and no redeal.
 - Russian Solitaire deals the same way, but builds columns downward in one suit instead of alternating colors: a 6 of hearts goes on a 7 of hearts only.
 - Alaska deals the same way, but builds columns up or down by one rank in one suit: a 6 of hearts goes on a 5 of hearts or a 7 of hearts only.
 - Moosehide deals the same way, but builds columns down by one rank in any suit but the same one: a 6 of clubs goes on a 7 of spades, a 6 of spades does not.
@@ -28,13 +28,13 @@ Move all 52 cards to the four foundations. Each foundation is built up by suit, 
 - **Left/Right/Up/Down** — Move the cursor. Up and Down also choose a card inside a column.
 - **Enter / Space** — Pick up the cards under the cursor, then press again on a target pile to drop them.
 - **Esc** — Cancel the cards you picked up, or leave the game.
-- **+/-** — Pick up more or fewer cards of a column.
+- **+/-** — Change the run size: pick up more or fewer cards of a column.
 - **a** — Send the cards under the cursor to the best target.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
 - **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
-With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw.
+With the mouse: click a card, then click its target; double-click sends a card to its best target.
 
 ## Tips
 

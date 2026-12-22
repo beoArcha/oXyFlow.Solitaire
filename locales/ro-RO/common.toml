@@ -92,6 +92,7 @@ cancel = "Anulează"
 
 [error]
 storage = "Salvarea în baza de date a eșuat. Jocul continuă fără salvare."
+clear_history = "Istoricul nu a putut fi șters. Încă există."
 settings_load = "Setările salvate nu au putut fi citite. Se folosesc valorile implicite."
 resume = "Jocul salvat nu a putut fi restaurat."
 

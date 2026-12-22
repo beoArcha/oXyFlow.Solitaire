@@ -51,14 +51,10 @@ impl BoardScreen {
             code: code.to_owned(),
             source,
         })?;
-        session
-            .game()
-            .fork()
-            .apply(mv)
-            .map_err(|source| PlayError::Illegal {
-                code: code.to_owned(),
-                source,
-            })?;
+        session.probe(mv).map_err(|source| PlayError::Illegal {
+            code: code.to_owned(),
+            source,
+        })?;
         Ok(mv)
     }
 }

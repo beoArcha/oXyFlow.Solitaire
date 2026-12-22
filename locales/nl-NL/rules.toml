@@ -38,6 +38,7 @@ undo = "Maak de laatste zet ongedaan."
 hint = "Licht een mogelijke zet op."
 winnable = "Vraagt de oplosser of het spel, en de stand vanaf hier, te winnen is met alle kaarten bekend."
 mouse = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel; klik op de stapel om hem om te draaien."
+mouse_no_stock = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel."
 mouse_scorpion = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel. In Schorpioen en Wesp deelt een klik op de stapel."
 
 [klondike]
@@ -112,7 +113,7 @@ tips_3 = "Druk op {hint} om een beschikbaar paar of trekzet te zien."
 [yukon]
 goal = "Verplaats alle 52 kaarten naar de vier basissen. Elke basis wordt opgebouwd per kleur, van aas tot koning."
 layout_1 = "Zeven kolommen. De eerste bevat één open kaart; de andere 1 tot 6 dichte kaarten onder vijf open kaarten."
-layout_2 = "Alle 52 kaarten worden gedeeld. Er is geen stapel en er wordt niet opnieuw gedeeld."
+layout_2 = "Yukon, Russisch solitair, Alaska en Moosehide delen alle 52 kaarten; er is geen stapel en er wordt niet opnieuw gedeeld."
 layout_3 = "Russisch solitair deelt op dezelfde manier, maar bouwt kolommen aflopend in dezelfde kaartkleur in plaats van afwisselend rood en zwart: een harten 6 komt alleen op een harten 7."
 layout_4 = "Alaska deelt op dezelfde manier, maar bouwt kolommen één stap omhoog of omlaag in dezelfde kaartkleur: een harten 6 komt alleen op een harten 5 of een harten 7."
 layout_5 = "Moosehide deelt op dezelfde manier, maar bouwt kolommen één stap omlaag in elke kaartkleur behalve dezelfde: een klaveren 6 komt op een schoppen 7, een schoppen 6 niet."

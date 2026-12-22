@@ -417,6 +417,42 @@ fn a_rejected_move_keeps_game_and_history() {
 }
 
 #[test]
+fn probe_answers_without_changing_position_history_or_counters() {
+    let mut session = session(0);
+    play(&mut session, 3);
+    assert!(session.undo());
+    let before = session.record();
+    let piles = session.game().piles();
+    assert_eq!(session.probe(Move::Stock), Ok(()));
+    assert_eq!(
+        session.probe(Move::Remove {
+            first: PileRef::Waste,
+            second: None,
+        }),
+        Err(MoveError::Unsupported)
+    );
+    assert_eq!(session.record(), before);
+    assert_eq!(session.game().piles(), piles);
+    assert_eq!(count(&session), 2);
+    assert_eq!(session.moves_made(), 2);
+    assert!(session.can_undo());
+    assert!(session.can_redo());
+    assert!(session.redo());
+    assert_eq!(count(&session), 3);
+}
+
+#[test]
+fn probe_gives_the_same_refusal_as_apply_at_the_limit() {
+    let mut session = session(0);
+    play(&mut session, usize::from(LIMIT));
+    let before = session.record();
+    assert_eq!(session.probe(Move::Stock), Err(MoveError::Unsupported));
+    assert_eq!(session.apply(Move::Stock), Err(MoveError::Unsupported));
+    assert_eq!(session.record(), before);
+    assert_eq!(count(&session), usize::from(LIMIT));
+}
+
+#[test]
 fn restart_returns_to_the_same_deal() {
     let mut session = session(5);
     let dealt = session.game().piles();

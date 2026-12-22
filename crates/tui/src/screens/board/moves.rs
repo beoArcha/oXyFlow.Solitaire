@@ -85,18 +85,24 @@ impl BoardScreen {
         if let Some(choice) = self.waste_move(legal) {
             return self.play_from(choice.mv, MoveSource::Quick);
         }
+        let has_waste = session
+            .game()
+            .piles()
+            .iter()
+            .any(|snapshot| snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty());
         match self.drawn.aids.waste_key {
             WasteKey::Off => Effect::None,
             WasteKey::SemiAutomatic => {
-                let has_waste =
-                    session.game().piles().iter().any(|snapshot| {
-                        snapshot.pile == PileRef::Waste && !snapshot.cards.is_empty()
-                    });
                 self.set_message(if has_waste {
                     status::WASTE_TARGET_REJECTS
                 } else {
                     status::NO_WASTE_CARD
                 });
+                self.cue(SoundCue::Illegal);
+                Effect::None
+            }
+            WasteKey::Automatic if !has_waste => {
+                self.set_message(status::NO_WASTE_CARD);
                 self.cue(SoundCue::Illegal);
                 Effect::None
             }
@@ -278,7 +284,7 @@ impl BoardScreen {
     /// The sentence of a refused move: "solved" once the game is won, else the engine's reason.
     fn refusal_key(&self, error: &MoveError) -> &'static str {
         match self.session.as_ref() {
-            Some(session) if !self.is_won() => status_key(session, error),
+            Some(_) if !self.is_won() => status_key(error),
             _ => status::SOLVED,
         }
     }

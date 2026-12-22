@@ -30,7 +30,7 @@ yukon_classic = "Yukon"
 yukon_russian = "Russian Solitaire"
 yukon_alaska = "Alaska"
 yukon_moosehide = "Moosehide"
-yukon_australian = "Australian"
+yukon_australian = "Australian Patience"
 scorpion_classic = "Scorpion"
 scorpion_wasp = "Wasp"
 scorpion_three_blind_mice = "Three Blind Mice"
@@ -46,7 +46,7 @@ title = "Settings"
 title = "Terminal too small"
 current = "Current size: {width} x {height}"
 required = "Required size: {width} x {height}"
-hint = "Enlarge the window or zoom out: Ctrl+Minus (Cmd+Minus on a Mac). Press q to quit."
+hint = "Enlarge the window or zoom out: Ctrl+Minus (Cmd+Minus on Mac). Press q to quit."
 
 [dialog]
 ok = "OK"
@@ -92,6 +92,7 @@ cancel = "Cancel"
 
 [error]
 storage = "Saving to the database failed. The game continues without saving."
+clear_history = "The history could not be deleted. It is still there."
 settings_load = "Stored settings could not be read. Defaults are used."
 resume = "The saved game could not be restored."
 

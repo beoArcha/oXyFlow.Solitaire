@@ -478,11 +478,11 @@ fn golf_and_tripeaks_hide_waste_quick_move_and_golf_hides_run_size_hint() {
 }
 
 #[test]
-fn the_stock_row_names_the_used_up_passes_of_an_empty_stock() {
-    for variant in [
-        Variant::Golf,
-        Variant::TriPeaks,
-        Variant::Pyramid(PyramidRules::Classic),
+fn the_stock_row_names_the_empty_stock_or_the_used_up_passes() {
+    for (variant, reason) in [
+        (Variant::Golf, "Nothing to turn over"),
+        (Variant::TriPeaks, "Nothing to turn over"),
+        (Variant::Pyramid(PyramidRules::Classic), "No passes left"),
     ] {
         let mut h = start(variant, SEED);
         while pile_len(&h, PileRef::Stock) > 0 {
@@ -491,11 +491,7 @@ fn the_stock_row_names_the_used_up_passes_of_an_empty_stock() {
         put_cursor(&mut h, PileRef::Stock);
         let stock_entry = entry(&h, BoardCommand::Stock);
         assert!(!stock_entry.active, "{variant:?}");
-        assert_eq!(
-            stock_entry.reason.as_deref(),
-            Some("No passes left"),
-            "{variant:?}"
-        );
+        assert_eq!(stock_entry.reason.as_deref(), Some(reason), "{variant:?}");
         assert!(
             !entries(&h)
                 .iter()

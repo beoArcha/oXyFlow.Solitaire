@@ -27,13 +27,13 @@ Move all 52 cards to the four foundations. Each foundation is built up by suit, 
 - **Left/Right/Up/Down** — Move the cursor. Up and Down also choose a card inside a column.
 - **Enter / Space** — Pick up the cards under the cursor, then press again on a target pile to drop them.
 - **Esc** — Cancel the cards you picked up, or leave the game.
-- **+/-** — Pick up more or fewer cards of a column.
+- **+/-** — Change the run size: pick up more or fewer cards of a column.
 - **a** — Send the cards under the cursor to the best target.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
 - **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
-With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw.
+With the mouse: click a card, then click its target; double-click sends a card to its best target.
 
 ## Tips
 

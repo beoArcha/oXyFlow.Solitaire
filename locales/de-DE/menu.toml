@@ -33,7 +33,7 @@ bakers_game = "Wie FreeCell, aber Spalten werden absteigend in derselben Farbe g
 eight_off = "Acht freie Zellen, vier belegt; bau in Farbe, Könige auf leere Spalten."
 seahaven_towers = "Zehn Spalten, vier Zellen (zwei belegt); in Farbe, Könige auf leere."
 pyramid = "Kartenpaare mit Summe 13 abräumen; Könige zählen einzeln."
-yukon = "Jede offene Karte bewegt sich mit allen Karten darauf; es gibt keinen Talon."
+yukon = "Jede offene Karte bewegt sich mit allen Karten darauf."
 scorpion = "Bilde vier Folgen von König bis Ass in einer Farbe; leere Spalten nur für Könige."
 wasp = "Bilde vier Folgen von König bis Ass in einer Farbe; auf leere Spalten passt jede Karte."
 three_blind_mice = "Bilde vier Folgen von König bis Ass; zehn Spalten, zwei Reservekarten, kein Talon."
@@ -78,6 +78,7 @@ label = "Spielanleitung"
 
 [footer]
 open = "Öffnen"
+close = "Schließen"
 play = "Spielen"
 seed_options = "Seed-Optionen"
 language = "Sprache"
@@ -107,7 +108,7 @@ clear = "Esc löscht"
 [winnable]
 on_hint = "An: Es wird ein nachweislich lösbares Spiel gesucht; ein Seed wird direkt ausgeteilt"
 off_hint = "Aus: Jedes Spiel wird ausgeteilt, lösbar oder nicht"
-options_hint = "An: Es wird ein lösbares Spiel gesucht, außer bei geänderten Regeln (Einstellungen)"
+options_hint = "An: Es wird ein lösbares Spiel gesucht, auch bei geänderten Regeln (Einstellungen)"
 no_search_hint = "An, aber diese Variante hat keine Suche: Jedes Spiel ist möglich"
 
 [low_vision]

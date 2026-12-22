@@ -291,6 +291,22 @@ fn a_click_on_each_button_under_the_notice_chooses_it() {
 }
 
 #[test]
+fn the_size_notice_hint_has_no_single_word_on_its_last_line_at_80_by_24() {
+    set_locale(Locale::EnUs);
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 80, 24);
+    let lines = h.lines();
+    let last = lines
+        .iter()
+        .rfind(|line| !line.trim().is_empty())
+        .map(|line| line.trim())
+        .unwrap_or_default();
+    assert!(
+        last.split_whitespace().count() > 1,
+        "the notice leaves a single word on its last line: {last:?}"
+    );
+}
+
+#[test]
 fn the_question_and_its_buttons_fit_a_short_terminal() {
     for (width, height) in [(90, 6), (100, 3)] {
         let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);

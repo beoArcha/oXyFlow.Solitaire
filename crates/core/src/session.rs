@@ -170,6 +170,12 @@ impl Session {
         Ok(())
     }
 
+    /// Tries `mv` on a copy of the game and changes nothing: not the position, the history or the
+    /// counters. The answer is the one [`Session::apply`] would give for the move now.
+    pub fn probe(&self, mv: Move) -> Result<(), MoveError> {
+        self.game.fork().apply(mv)
+    }
+
     /// Steps one move back. `false` at the start of the history.
     pub fn undo(&mut self) -> bool {
         let Some(target) = self.cursor.checked_sub(1) else {

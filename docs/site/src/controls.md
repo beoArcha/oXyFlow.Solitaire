@@ -23,8 +23,8 @@
 - **Shift+D** — Redeal fans
 - **a** — Quick move
 - **e** — Waste: quick move
-- **+** — Select more cards
-- **-** — Select fewer cards
+- **+** — Larger run size
+- **-** — Smaller run size
 - **u / Ctrl+Z** — Undo (Game)
 - **r / Ctrl+Y** — Redo
 - **h** — Hint

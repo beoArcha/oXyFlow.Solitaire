@@ -71,7 +71,7 @@ fn pyramid_relaxed_counts_passes_and_survives_restore() {
     draw(&mut session, 1);
     assert_eq!(status(&session), stock_status(2, Some(0)));
     draw(&mut session, PYRAMID_STOCK);
-    assert_eq!(session.apply(Move::Stock), Err(MoveError::StockEmpty));
+    assert_eq!(session.apply(Move::Stock), Err(MoveError::PassesExhausted));
     assert_eq!(status(&session), stock_status(2, Some(0)));
 
     let restored = Session::restore(session.record()).expect("the record restores");
