@@ -225,6 +225,46 @@ fn the_polish_game_says_the_same_in_polish() {
     crate::i18n::set_locale(crate::i18n::Locale::EnUs);
 }
 
+fn header_with_answers(variant: Variant, size: (u16, u16), settings: Settings) -> String {
+    let mut h = board(variant, size, settings);
+    {
+        let mut solver = h.solver.borrow_mut();
+        solver.verdicts.insert(7, crate::solver::Proof::Winnable);
+        solver.position_proof = Some(crate::solver::Proof::Winnable);
+    }
+    h.type_char('s');
+    h.type_char('w');
+    h.send(Input::Tick);
+    h.lines().into_iter().next().unwrap_or_default()
+}
+
+#[test]
+fn a_fallen_back_note_outlives_the_stock_counter_and_the_answers_at_100_to_115_columns() {
+    let settings = Settings {
+        card_size: CardSizeSetting::Huge,
+        ..Settings::default()
+    };
+    for width in [100_u16, 107, 115] {
+        let header = header_with_answers(KLONDIKE, (width, 30), settings.clone());
+        assert!(header.contains("Cards:"), "{width}: {header}");
+        assert!(header.contains("(auto)"), "{width}: {header}");
+        assert!(!header.contains("Stock recycles"), "{width}: {header}");
+        assert!(!header.contains("From here:"), "{width}: {header}");
+        assert!(header.contains("This deal:"), "{width}: {header}");
+    }
+}
+
+#[test]
+fn a_note_whose_size_fits_still_goes_before_the_stock_counter() {
+    let settings = Settings {
+        card_size: CardSizeSetting::Medium,
+        ..Settings::default()
+    };
+    let header = header_with_answers(KLONDIKE, (120, 40), settings);
+    assert!(header.contains("Stock recycles"), "{header}");
+    assert!(!header.contains("Cards:"), "{header}");
+}
+
 #[test]
 fn the_guide_panel_lists_the_zoom_keys_in_both_locales() {
     for (locale, label) in [
