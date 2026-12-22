@@ -34,8 +34,6 @@ fn fixed_config(base: Instant) -> HeadlessConfig {
         saved: None,
         audio_status: AudioStatus::NotBuilt,
         start_seed: None,
-        start_game: None,
-        start_locale: None,
         seed_start: 42,
         celebration_seed: 1,
         sound_styles: sound_styles(),

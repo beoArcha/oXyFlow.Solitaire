@@ -21,8 +21,6 @@ fn config(cols: u16, rows: u16) -> HeadlessConfig {
         saved: None,
         audio_status: AudioStatus::NotBuilt,
         start_seed: None,
-        start_game: None,
-        start_locale: None,
         seed_start: 12345,
         celebration_seed: 1,
         sound_styles: sound_styles(),
