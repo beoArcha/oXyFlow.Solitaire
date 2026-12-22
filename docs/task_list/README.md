@@ -600,8 +600,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | P8-32 | Super hint: the best move, found by the solver | Medium | P8-30, P8-31 | DONE |
-| P9-30 | Player window: every piece in one list | Medium | P8-73 | TODO |
-| P9-70 | The music goes on where the player window stopped it | Small | P9-30 | TODO |
+| P9-30 | Player window: every piece in one list | Medium | P8-73 | DONE |
+| P9-70 | The music goes on where the player window stopped it | Small | P9-30 | DONE |
 | P9-31 | Player window: timbre, volume and the next piece | Small | P9-30 | TODO |
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03, P9-31 | TODO |
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
@@ -619,9 +619,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-14 | Electro piece 4 | Medium | P8-09 to P8-12, P9-10 | DONE |
 | P9-15 | Calm piece 4 | Medium | P8-09 to P8-12, P9-11 | DONE |
 | P9-27 | Solver: the Scorpion family | Medium | O-137 | DONE |
-| P9-28 | Solver: Canfield | Medium | O-137, P8-05 | TODO |
-| P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06, P9-27, P9-28 | TODO |
-| P9-16 | Text width: characters that take two cells | Medium | — | TODO |
+| P9-28 | Solver: Canfield | Medium | O-137, P8-05 | DONE |
+| P9-26 | Winnable check: how hard is the win? | Medium | O-115, O-137, P9-06, P9-27, P9-28 | DONE |
+| P9-16 | Text width: characters that take two cells | Medium | — | DONE |
 | P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
 | P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
 | P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P9-49, P8-05, P8-32, P9-06, P9-26, P9-31 | TODO |
@@ -632,19 +632,19 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-32 | Player site: the rules and the keys come from the game | Medium | — | DONE |
 | P7-02 | Player site and stable release procedure | Small | P9-32 | TODO |
 | P9-33 | New themes: Tokyo Night and Miami Day | Small | O-189 | DONE |
-| P9-34 | The stock tells why it is blocked, and the interface asks `Session` instead of replaying | Small | — | TODO |
-| P9-35 | Storage answers one game and the best win without reading the whole history | Small | — | TODO |
-| P9-36a | No cycles between `solver` and `screens`, and between `action` and `app` | Small | — | TODO |
-| P9-36b | `screens` asks for a dialog and no longer builds `Modal` | Medium | P9-36a | TODO |
-| P9-37 | No cycles in the visual settings and between the sound library and engine | Small | — | TODO |
+| P9-34 | The stock tells why it is blocked, and the interface asks `Session` instead of replaying | Small | — | DONE |
+| P9-35 | Storage answers one game and the best win without reading the whole history | Small | — | DONE |
+| P9-36a | No cycles between `solver` and `screens`, and between `action` and `app` | Small | — | DONE |
+| P9-36b | `screens` asks for a dialog and no longer builds `Modal` | Medium | P9-36a | DONE |
+| P9-37 | No cycles in the visual settings and between the sound library and engine | Small | — | DONE |
 | P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36a | TODO |
 | P9-39 | A check for cycles between crates and modules | Small | — | DONE |
 | P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | DONE |
 | P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | DONE |
-| P9-42 | Clearing the history that fails says so | Small | P9-40 | TODO |
-| P9-43 | A damaged database: the game starts with an empty one and says where the old one went | Small | P9-40 | TODO |
-| P9-44 | The log keeps the last run: two files of 512 KiB | Small | — | TODO |
-| P9-45 | The log names no user paths | Small | — | TODO |
+| P9-42 | Clearing the history that fails says so | Small | P9-40 | DONE |
+| P9-43 | A damaged database: the game starts with an empty one and says where the old one went | Small | P9-40 | DONE |
+| P9-44 | The log keeps the last run: two files of 512 KiB | Small | — | DONE |
+| P9-45 | The log names no user paths | Small | — | DONE |
 | P9-46 | The log says what broke | Small | P9-41, P9-44 | TODO |
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | TODO |
 | P9-48 | No module cycles are left, and the exception list goes | Small | P9-36a, P9-36b, P9-37, P9-38, P9-39 | TODO |
@@ -653,17 +653,21 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | TODO |
 | P9-52 | Docked Help and the side panels: width, padding, footer and paging | Small | — | DONE |
 | P9-53 | The player sees when a size falls back | Small | — | DONE |
-| P9-54 | English texts: one claim, one word, one spelling | Small | — | TODO |
+| P9-54 | English texts: one claim, one word, one spelling | Small | — | DONE |
 | P9-55 | Player site and wiki match the game | Small | — | DONE |
 | P9-56 | The win screen and the achievement notice | Small | — | TODO |
-| P9-57 | Dev bridge: seed, clock, sound and log | Small | — | TODO |
+| P9-57 | Dev bridge: seed, clock, sound and log | Small | — | DONE |
 | P9-58 | Command line: language, error text and short options | Small | — | DONE |
 | P9-59 | Command line: `--game`, `--lang` and the exit codes | Medium | P9-58 | DONE |
 | P9-60 | Dev bridge: drag, wheel and every button | Small | — | TODO |
 | P9-61 | Dev bridge: click a pile, a card or a button by its name | Medium | P9-60 | TODO |
 | P9-62 | Dev bridge: the pointer on the pictures | Small | P9-60 | TODO |
-| P9-63 | Small polish from the acceptance test | Small | — | TODO |
-| P9-71 | Centre pips of the Latin decks: coin, cup, sword and baton | Large | — | TODO |
+| P9-63 | Small polish from the acceptance test | Small | — | DONE |
+| P9-71 | Centre pips of the Latin decks: coin, cup, sword and baton | Large | — | DONE |
+| P9-72 | README: Canfield and La Belle Lucie | Large | P8-05, P9-26 | TODO |
+| P9-73 | Player site: Canfield and La Belle Lucie | Large | P9-72 | TODO |
+| P9-74 | Ukrainian texts of La Belle Lucie are question marks | Large | P9-73 | TODO |
+| P9-76 | The Polish guide window cuts the last letter of its footer | Small | P9-26 | TODO |
 | P9-64 | Czech, Swedish, Turkish, Indonesian and Romanian are offered now | Small | P9-18 to P9-22 | DONE |
 | P9-65 | Music genre "Winter holidays", off by default | Medium | — | DONE |
 | P9-66 | Eight carols for the holiday genre | Medium | P9-65 | DONE |
@@ -671,7 +675,8 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-68 | Card back: snowmen | Small | — | DONE |
 | P9-69 | Technical documents: glossaries, architecture folder, reviews, clean-up | Medium | — | DONE |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
-| P8-02 | Final review | Medium | P8-01 | TODO |
+| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-25, P9-74, P9-76 | TODO |
+| P8-02 | Final review | Medium | P8-01, P9-75 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
 | P8-03 | Stable 0.9 release that ends the plan | Small + User | F-03, P7-02, P8-25, P9-25 | TODO |
 

@@ -43,12 +43,12 @@ Toda distribuição tem uma **semente**. Copie-a com `c` para repetir a distribu
 - **Novo jogo com semente.** Escolha primeiro o jogo, depois de onde vem a semente: digitar uma, escolher uma das
   distribuições que você já jogou (a mais recente primeiro, com o resultado e o tempo), deixar o jogo sortear uma delas
   ou pegar uma das **partidas selecionadas**.
-- **Cinco níveis de dificuldade.** Todo jogo exceto a família Escorpião oferece três partidas selecionadas para cada
+- **Cinco níveis de dificuldade.** Todo jogo exceto La Belle Lucie oferece três partidas selecionadas para cada
   nível, de muito fácil a muito difícil. Todas são comprovadamente vencíveis. Os níveis vêm de medições: quanto trabalho
   o resolvedor precisou, quão longa é a linha vencedora e se seguir apenas as dicas basta para vencer a distribuição.
 
-Jogos vencíveis, a verificação "Vencível?" e as partidas selecionadas funcionam em todos os jogos, exceto na família
-Escorpião.
+Jogos vencíveis, a verificação "Vencível?" e as partidas selecionadas funcionam em todos os jogos, exceto em
+La Belle Lucie.
 
 ## Ajuda durante o jogo
 

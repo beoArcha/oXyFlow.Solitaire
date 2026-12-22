@@ -24,14 +24,33 @@ R-17, T-19, T-21, T-22, T-23). Gates: [the quality gates](architecture/tooling.m
 Branch naming, pull request titles, and the rule that agents never push to `main` or `release` and
 never enable auto-merge live in [AGENTS.md](../../AGENTS.md#workflow).
 
-- Pull requests are squash-merged by GitHub auto-merge (decided in O-50). After the review the orchestrator runs
-  `gh pr merge <n> --squash --auto`; GitHub merges once the branch is up to date with `main` and the required
-  checks `check`, `check-windows`, `deny` and `site` pass.
+- A pull request that stands alone is squash-merged by GitHub auto-merge (decided in O-50). After the review the
+  orchestrator runs `gh pr merge <n> --squash --auto`; GitHub merges once the branch is up to date with `main` and the
+  required checks `check`, `check-windows`, `deny` and `site` pass.
+- Several reviewed pull requests at once go in as a stack (T-108), see
+  [Stacks of pull requests](#stacks-of-pull-requests).
 - CodeRabbit is an advisory reviewer (O-197): it reviews only when the orchestrator comments
   `@coderabbitai review` on a PR, so its open-source allowance (1 to 10 reviews an hour) is not spent on
   documentation PRs, and auto-merge never waits for it. Its settings and per-path instructions are in
   `.coderabbit.yaml`.
 - Nothing is pushed to `main` or `release` by hand (only the `promote` job pushes to `release`).
+
+### Stacks of pull requests
+
+`main` requires an up-to-date branch, so pull requests merged one by one each wait for a CI round of their own. A stack
+(`main` ← PR 1 ← PR 2 ← …) needs one round, because the checks of all its pull requests run side by side. Only the
+orchestrator builds and merges stacks; an agent opens its pull request to `main` as always.
+
+1. Review each pull request first. Squash its branch by hand to **one commit**, titled like the pull request, and rebase it
+   on the branch below: `git rebase --onto <branch below> <old base>`. With one commit per branch, git recognises a change
+   that is already in `main` and skips it, so a squash merge breaks nothing above it.
+2. Run the tests on the new top **before** pushing it, then push with `--force-with-lease`.
+3. Set the base of the pull request to the branch below and register the stack, bottom first:
+   `gh api --method POST repos/{owner}/{repo}/stacks --input -` with `{"pull_requests": [1, 2]}`. A later one goes on top with
+   `POST .../stacks/<number>/add`. GitHub then runs `pr.yml` for every layer as if it targeted `main`.
+4. When the required checks of every layer are green, merge the top one with the squash method: GitHub merges it and everything
+   below it at once, or nothing. Auto-merge does not work for a stack. Merging only a lower part sends the layers above
+   through CI again.
 
 ## Local checks
 
@@ -426,7 +445,7 @@ The version is `major.minor.patch`.
 2. Rulesets (Settings, Rules, Rulesets):
    - `main`: require a pull request before merging (no approvals required); required status checks
      `check`, `check-windows`, `deny` and `site` (jobs of `pr.yml`, available after its first run);
-     require branches to be up to date before merging; allow squash merges only; block force pushes
+     require branches to be up to date before merging; allow squash and rebase merges only; block force pushes
      and deletion. In the repository's general settings, allow auto-merge.
    - `release`: restrict updates; block force pushes and deletion; add the deploy key from step 1
      as the only bypass actor.
