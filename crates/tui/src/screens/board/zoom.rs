@@ -109,16 +109,18 @@ impl BoardScreen {
     }
 
     /// The game information about the card size: the size on the board when the player chose one,
-    /// marked `(auto)` when the window is too small for it and a smaller one is shown.
-    pub(super) fn card_size_note(&self) -> Option<String> {
+    /// marked `(auto)` when the window is too small for it and a smaller one is shown. The flag
+    /// says whether the size shown fell back from the chosen one.
+    pub(super) fn card_size_note(&self) -> Option<(String, bool)> {
         let chosen = self.drawn.card_size.size()?;
         let (shown, _) = self.card_sizes()?;
         let name = t(CardSizeSetting::of(shown).label_key()).into_owned();
-        let key = if shown == chosen {
-            "board.header.card_size"
-        } else {
+        let fell_back = shown != chosen;
+        let key = if fell_back {
             "board.header.card_size_auto"
+        } else {
+            "board.header.card_size"
         };
-        Some(tf(key, &[("size", &name)]))
+        Some((tf(key, &[("size", &name)]), fell_back))
     }
 }
