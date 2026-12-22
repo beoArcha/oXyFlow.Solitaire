@@ -19,6 +19,26 @@ const _: () = {
     assert!(TAG.bits + DRAWS.bits + DEST.bits <= u16::BITS);
 };
 
+fn unpack_payload(tag: u8, raw: &mut u16) -> Option<Step> {
+    match tag {
+        TAG_RUN => {
+            let (from, to, count) = unpack_run((COLUMN, CARDS), raw)?;
+            Some(Step::Run { from, to, count })
+        }
+        TAG_UP => COLUMN.take(raw).map(|from| Step::Up { from }),
+        _ => unpack_placed(tag, raw),
+    }
+}
+
+fn unpack_placed(tag: u8, raw: &mut u16) -> Option<Step> {
+    let (draws, to) = unpack_talon(DRAWS, DEST, COLUMNS, raw)?;
+    match (tag, draws) {
+        (TAG_TALON, _) => Some(Step::Talon { draws, to }),
+        (TAG_RESERVE, 0) => Some(Step::Reserve { to }),
+        _ => None,
+    }
+}
+
 impl Step {
     pub(in crate::solver::canfield) fn pack(self) -> Option<u16> {
         let talon = |draws, to| pack_talon(DRAWS, COLUMNS, COLUMN, draws, to);
@@ -34,23 +54,8 @@ impl Step {
     }
 
     pub(in crate::solver::canfield) fn unpack(mut raw: u16) -> Option<Self> {
-        let step = match TAG.take(&mut raw)? {
-            TAG_RUN => {
-                let (from, to, count) = unpack_run((COLUMN, CARDS), &mut raw)?;
-                Self::Run { from, to, count }
-            }
-            TAG_UP => Self::Up {
-                from: COLUMN.take(&mut raw)?,
-            },
-            tag => {
-                let (draws, to) = unpack_talon(DRAWS, DEST, COLUMNS, &mut raw)?;
-                match (tag, draws) {
-                    (TAG_TALON, _) => Self::Talon { draws, to },
-                    (_, 0) => Self::Reserve { to },
-                    _ => return None,
-                }
-            }
-        };
+        let tag = TAG.take(&mut raw)?;
+        let step = unpack_payload(tag, &mut raw)?;
         (raw == 0).then_some(step)
     }
 }
