@@ -8,6 +8,7 @@ Default and release builds exclude all bridge and dev-log code (`--dev-bridge` a
 
 - [Building and starting](#building-and-starting)
 - [Protocol commands (`stdin`)](#protocol-commands-stdin)
+- [The mouse](#the-mouse)
 - [Rule options of a deal](#rule-options-of-a-deal)
 - [What a start offers](#what-a-start-offers)
 - [Actions by id](#actions-by-id)
@@ -45,7 +46,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named; `0` is refused), `game` (`"menu"` or variant slug; omitted or empty opens `"menu"`), `seed`, `options`, `undo` (`true`), `ascii` (`false`), `sound` (`false`), `colors` (`"truecolor"`; accepts `"16"`/`"ansi16"`, `"256"`/`"ansi256"`, `"truecolor"`/`"true_color"`, `"auto"`), `lang` (`"en-US"`; accepts offered locale ids or complete POSIX/BCP 47 tags), `theme` (`"dark"`; also accepts `"highcontrast"` for `"high_contrast"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). Without `sound` the session has no sound device; with it a simulated output is ready with the pieces of the embedded library, makes no sound, and plays each piece on the virtual clock, so a `tick` moves its time and ends it. |
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`/`"control"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter` (`Return`), `Esc` (`Escape`), `Tab` (with `shift` becomes `BackTab`), `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp` (`page_up`/`pgup`), `PageDown` (`page_down`/`pgdn`), `Delete` (`del`), `Insert` (`ins`), `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `play` | `code`, `include_text` (`false`), `include_state` (`true`), `capture` | Plays one move by its code (`S`, `T2-T5x3`, `W-P4.2`, …), the codes the export writes in `legal_moves` and `moves`, as the player's own move: the same counters, sounds, save, undo, hints and win handling, one frame per move. A refused code is `ok: false` with the reason and changes nothing, not even the frame. See [Playing a move by its code](#playing-a-move-by-its-code). |
-| `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`), `x`, `y`, `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. |
+| `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"`, `"scroll_up"`, `"scroll_down"`), `x`, `y`, `to_x`, `to_y` (`drag` only), `button` (`"left"`; `"right"`, `"middle"`; `down` and `up` only), `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. See [The mouse](#the-mouse). |
 | `action` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Selects and opens the menu entry or the settings tab `id` by the keys a player presses: `Down`/`Up` to the entry and `Enter`, or `Tab` to the tab. The ids are the ones the state reports in `actions`, described under [Actions by id](#actions-by-id). |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. `cols` or `rows` of `0` is refused with `invalid terminal dimensions`. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
@@ -54,6 +55,17 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `describe` | — | Answers what a `start` accepts, in the `offered` field: the games, the themes, the languages and the rule options of the games (see [What a start offers](#what-a-start-offers)). It takes no field, may be sent before any `start`, creates no session, draws no frame and changes nothing; `frame_id` is the running frame or `null`. Refused in a script. |
 | `synthetic_trace` | `frames` (`1`) | Debug builds only (`#[cfg(debug_assertions)]`): records synthetic hovered-footer frames for warning-plumbing tests of the bridge and returns their `warnings` without `state` or `text_frame`. |
 | `quit` | — | Emits a `quit` event and terminates the bridge loop cleanly (includes the final `state`, `frame_id` and `warnings` when a session was running). |
+
+## The mouse
+
+The bridge sends what a terminal reports, so a script can do all a mouse can:
+
+- `down` presses `button` and `up` releases it. While a button is held, `move` is a drag of that button, not a plain move; if another button is pressed, the last one counts. It is released by its `up` (also the one inside a click of that button) or by a new `start`; keys and other commands keep it.
+- `drag` presses the left button at `x`,`y`, drags through the cells of the straight line to `to_x`,`to_y` (one event and one frame per column or row of the longer side) and releases it there. Both ends must be inside the terminal.
+- `scroll_up` and `scroll_down` turn the wheel one step over `x`,`y`. The board zooms only with `"modifiers": ["ctrl"]`.
+- `click`, `double_click` and `right_click` press and release at once.
+
+An unknown `action` or `button`, a `button` on another action, `to_x`/`to_y` outside `drag` or a `drag` without both is `ok: false`; it draws nothing and keeps the held button.
 
 ## Rule options of a deal
 

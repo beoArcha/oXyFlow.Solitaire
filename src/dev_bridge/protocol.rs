@@ -6,13 +6,14 @@ use serde::{Deserialize, Serialize};
 use crate::snapshot::{Format, View};
 
 use super::capture::ImageInfo;
+use super::mouse::MouseArgs;
 
 /// Columns of a `start` that names none, and of the bridge's own default session.
 pub const DEFAULT_COLS: u16 = 120;
 /// Rows of a `start` that names none, and of the bridge's own default session.
 pub const DEFAULT_ROWS: u16 = 40;
 
-const fn default_true() -> bool {
+pub(super) const fn default_true() -> bool {
     true
 }
 
@@ -88,22 +89,6 @@ pub struct KeyArgs {
 #[serde(deny_unknown_fields)]
 pub struct PlayArgs {
     pub code: String,
-    #[serde(default)]
-    pub include_text: bool,
-    #[serde(default = "default_true")]
-    pub include_state: bool,
-    pub capture: Option<CaptureArgs>,
-}
-
-/// Parameters of the `mouse` command.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct MouseArgs {
-    pub action: String,
-    pub x: u16,
-    pub y: u16,
-    #[serde(default)]
-    pub modifiers: Vec<String>,
     #[serde(default)]
     pub include_text: bool,
     #[serde(default = "default_true")]

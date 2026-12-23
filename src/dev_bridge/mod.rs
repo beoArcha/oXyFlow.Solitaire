@@ -13,6 +13,9 @@ mod images;
 mod input_map;
 pub mod log;
 mod manifest;
+mod mouse;
+#[cfg(test)]
+mod mouse_tests;
 mod offered;
 mod options;
 pub mod protocol;
@@ -25,6 +28,7 @@ mod tests;
 use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::Path;
 
+use oxysol_tui::crossterm::event::MouseButton;
 use oxysol_tui::{Headless, UiSnapshot};
 
 pub use self::error::{BridgeError, ProtocolError};
@@ -116,6 +120,8 @@ struct BridgeSession {
     default_seed: Option<u64>,
     default_size: (u16, u16),
     headless: Option<Headless>,
+    /// The mouse button a `down` left pressed; a new `start` releases it.
+    held: Option<MouseButton>,
     script: ScriptRun,
 }
 
@@ -125,6 +131,7 @@ impl BridgeSession {
             default_seed,
             default_size: (DEFAULT_COLS, DEFAULT_ROWS),
             headless: None,
+            held: None,
             script: ScriptRun::default(),
         }
     }
@@ -134,6 +141,7 @@ impl BridgeSession {
             default_seed,
             default_size,
             headless: None,
+            held: None,
             script,
         }
     }

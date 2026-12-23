@@ -1,14 +1,12 @@
-//! Mapping JSON protocol fields (game names, colors, locales, themes, keys, mouse) to TUI types.
+//! Mapping JSON protocol fields (game names, colors, locales, themes, keys) to TUI types.
 
 use oxysol_core::Variant;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
-use oxysol_tui::crossterm::event::{
-    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
-};
+use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::{ColorMode, GlyphMode, Settings};
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{AudioStatus, HeadlessConfig, Input};
+use oxysol_tui::{AudioStatus, HeadlessConfig};
 
 use super::ProtocolError;
 use super::offered::{MENU, game_names, locale_names, theme_names};
@@ -220,43 +218,4 @@ fn single_char(key: &str) -> Option<char> {
 fn parse_function_key(lower: &str) -> Option<KeyCode> {
     let num = lower.strip_prefix('f')?.parse::<u8>().ok()?;
     (1..=12).contains(&num).then_some(KeyCode::F(num))
-}
-
-/// Converts a mouse command into the sequence of [`Input`] events sent to `Headless`.
-pub fn parse_mouse_inputs(
-    action: &str,
-    x: u16,
-    y: u16,
-    modifier_names: &[String],
-) -> Result<Vec<Input>, ProtocolError> {
-    let modifiers = parse_modifiers(modifier_names)?;
-    let event = |kind| {
-        Input::Mouse(MouseEvent {
-            kind,
-            column: x,
-            row: y,
-            modifiers,
-        })
-    };
-    let inputs = match action.trim().to_ascii_lowercase().as_str() {
-        "move" => vec![event(MouseEventKind::Moved)],
-        "down" => vec![event(MouseEventKind::Down(MouseButton::Left))],
-        "up" => vec![event(MouseEventKind::Up(MouseButton::Left))],
-        "click" => vec![
-            event(MouseEventKind::Down(MouseButton::Left)),
-            event(MouseEventKind::Up(MouseButton::Left)),
-        ],
-        "double_click" => vec![
-            event(MouseEventKind::Down(MouseButton::Left)),
-            event(MouseEventKind::Up(MouseButton::Left)),
-            event(MouseEventKind::Down(MouseButton::Left)),
-            event(MouseEventKind::Up(MouseButton::Left)),
-        ],
-        "right_click" => vec![
-            event(MouseEventKind::Down(MouseButton::Right)),
-            event(MouseEventKind::Up(MouseButton::Right)),
-        ],
-        _ => return Err(ProtocolError::InvalidMouseAction(action.to_owned())),
-    };
-    Ok(inputs)
 }

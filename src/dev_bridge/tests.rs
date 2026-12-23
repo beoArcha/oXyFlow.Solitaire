@@ -4,9 +4,9 @@ use oxysol_core::Variant;
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{Clock, Input, OverlayKind, ScreenKind};
+use oxysol_tui::{Clock, OverlayKind, ScreenKind};
 
-use super::input_map::{StartTarget, parse_game, parse_key_event, parse_mouse_inputs};
+use super::input_map::{StartTarget, parse_game, parse_key_event};
 use super::log::DevLog;
 use super::{BridgeError, BridgeSession, run_streams, run_with_options};
 
@@ -42,18 +42,6 @@ fn key_mapping_handles_named_keys_chars_and_modifiers() {
 
     assert!(parse_key_event("NotAKey", &[]).is_err());
     assert!(parse_key_event("Enter", &["hyper".to_owned()]).is_err());
-}
-
-#[test]
-fn mouse_mapping_splits_click_and_double_click() {
-    let click = parse_mouse_inputs("click", 4, 5, &[]).unwrap();
-    assert_eq!(click.len(), 2);
-    assert!(matches!(click[0], Input::Mouse(_)));
-
-    let dbl = parse_mouse_inputs("double_click", 4, 5, &[]).unwrap();
-    assert_eq!(dbl.len(), 4);
-
-    assert!(parse_mouse_inputs("triple_click", 4, 5, &[]).is_err());
 }
 
 #[test]
