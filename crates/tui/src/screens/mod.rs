@@ -23,7 +23,7 @@ use crate::console::FontFacts;
 use crate::dialog::DialogRequest;
 use crate::events::{LatestAchievement, Notice};
 use crate::glyphs::Glyphs;
-use crate::settings::{CardSizeSetting, Settings};
+use crate::settings::{CardSizeSetting, Settings, SoundField};
 use crate::theme::Theme;
 
 /// The saved game as the main menu names it in its Resume row.
@@ -37,7 +37,7 @@ pub struct SavedSummary {
 /// The Sound row sample that plays now, and the piece it names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlayingSample<'a> {
-    pub field: settings::options::Field,
+    pub field: SoundField,
     pub sample: SoundSample,
     pub piece: Option<&'a PlayingPiece>,
 }

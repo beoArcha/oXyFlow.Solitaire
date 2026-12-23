@@ -120,7 +120,7 @@ impl FontField {
     }
 
     /// Steps this row's setting in `settings`.
-    pub fn changed(self, settings: &mut Settings, step: Step) {
+    pub(crate) fn changed(self, settings: &mut Settings, step: Step) {
         match self {
             Self::Face => {
                 settings.console_face = cycle(&ConsoleFace::ALL, settings.console_face, step);

@@ -6,13 +6,13 @@
 use oxysol_core::OptionId;
 
 pub use super::font_rows::FontField;
-pub use super::sound_rows::{SoundField, SoundSlider};
 use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
 use crate::game_ui::option_ui::option_ui;
 use crate::settings::{
     Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
 };
+pub(crate) use crate::settings::{SoundField, SoundSlider, Step};
 use crate::theme::ThemeId;
 
 /// One setting row.
@@ -49,13 +49,6 @@ pub enum Field {
     GameOption(OptionId),
     Font(FontField),
     ClearHistory,
-}
-
-/// Which way a change moves through the options.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Step {
-    Next,
-    Previous,
 }
 
 /// The ids of the front styles found, the default first.

@@ -4,7 +4,7 @@
 mod arrows;
 mod change;
 mod controls;
-pub(crate) mod dependencies;
+mod dependencies;
 mod descriptions;
 mod font_rows;
 mod key_line;
@@ -41,7 +41,7 @@ use self::sound_rows::SLIDER_ROWS;
 pub use self::tabs::Tab;
 use self::tabs::{TabBar, draw_tabs};
 use self::typed_value::TypedValue;
-pub(crate) use self::values::{BoardScale, unavailable_reason_key};
+pub(crate) use self::values::BoardScale;
 use self::view::{ListView, draw_description, draw_list, draw_title, list_width};
 use super::{Effect, ViewCtx};
 use crate::action::{Action, Nav};

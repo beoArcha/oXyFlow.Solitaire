@@ -15,6 +15,7 @@ mod interface;
 mod low_vision;
 mod modes;
 mod priority;
+mod sound_field;
 mod waste_key;
 mod window_size;
 pub use crate::celebration::{CelebrationFamilies, CelebrationFamily};
@@ -33,6 +34,7 @@ pub use interface::{AuraColour, AuraSize, AuraStyle, InterfaceSize};
 pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
 pub use modes::{AuraMode, ColorMode, GameGroup};
 pub use priority::ProcessPriority;
+pub(crate) use sound_field::{SoundField, SoundSlider};
 pub(crate) use waste_key::{
     QUICK_ACTION_KEY, QUICK_FOUNDATION_ACTION_KEY, QUICK_GUIDE_KEY, QUICK_MOVES_KEY,
     QUICK_RULES_KEY, WASTE_QUICK_RULES_KEY,
@@ -56,6 +58,13 @@ pub(crate) const VALUE_ON_KEY: &str = "settings.value.on";
 /// Localization key for the "Off" label shared by switches across settings, game selection and
 /// sound rows.
 pub(crate) const VALUE_OFF_KEY: &str = "settings.value.off";
+
+/// Which way a change moves through the options.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Step {
+    Next,
+    Previous,
+}
 
 /// Everything the player can change in the settings screen. Styles are folder ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

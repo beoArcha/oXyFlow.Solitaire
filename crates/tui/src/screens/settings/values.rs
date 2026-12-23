@@ -12,7 +12,7 @@ use super::tab_fields::CANONICAL_TABS;
 #[cfg(test)]
 use super::tabs::Tab;
 use super::typed_value::{MAX_TYPED_CHARS, TypedValue};
-use crate::audio::{AudioStatus, StyleInfo};
+use crate::audio::StyleInfo;
 use crate::card_style::CardStyles;
 use crate::console::{CardFontState, FontFacts};
 use crate::export::{ExportFormat, ExportView};
@@ -82,17 +82,6 @@ const fn export_format_key(format: ExportFormat) -> &'static str {
     match format {
         ExportFormat::Json => "settings.export_format.json",
         ExportFormat::Toml => "settings.export_format.toml",
-    }
-}
-
-/// Localization key of the reason why sound is unavailable; `None` when it is available.
-pub const fn unavailable_reason_key(status: AudioStatus) -> Option<&'static str> {
-    match status {
-        AudioStatus::Ready => None,
-        AudioStatus::RemoteSession => Some("settings.audio.remote"),
-        AudioStatus::NotBuilt => Some("settings.audio.not_built"),
-        AudioStatus::NoDevice => Some("settings.audio.no_device"),
-        AudioStatus::StyleFailed => Some("settings.audio.style_failed"),
     }
 }
 

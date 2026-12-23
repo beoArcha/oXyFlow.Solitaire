@@ -1,10 +1,12 @@
 //! Sound-tab rows and their changes, kept separate from the settings screen and shared widget.
 
 use super::change::{cycle, cycle_str};
-use super::options::{NESTED_INDENT_COLUMNS, Step};
-use crate::audio::{AudioChannel, ChannelSettings, MusicGenre, MusicPlace, SoundSample, StyleInfo};
+use super::options::NESTED_INDENT_COLUMNS;
+use crate::audio::{AudioChannel, ChannelSettings, MusicPlace, SoundSample, StyleInfo};
 use crate::i18n::t;
-use crate::settings::{CelebrationChoice, Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
+use crate::settings::{
+    CelebrationChoice, Settings, SoundField, SoundSlider, Step, VALUE_OFF_KEY, VALUE_ON_KEY,
+};
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
 
@@ -14,26 +16,6 @@ const TIMBRE_RETRO: &str = "retro";
 pub(super) const MAX_LEVEL: u8 = 100;
 /// Combined sound rows, one per slider slot of `SettingsScreen::sound_rows`.
 pub(super) const SLIDER_ROWS: usize = 5;
-
-/// A combined sound row (switch, track and typed percentage).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum SoundSlider {
-    Master,
-    Channel(AudioChannel),
-}
-
-/// Any row of the Sound tab.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum SoundField {
-    Style,
-    Slider(SoundSlider),
-    Genre(MusicGenre),
-    MusicPlace,
-    FadesOnWin,
-    Celebration,
-    /// Opens the player window.
-    Player,
-}
 
 impl SoundSlider {
     /// Every combined sound row, in slot order.
@@ -113,36 +95,13 @@ impl SoundSlider {
     }
 
     /// Copy of `settings` after stepping this slider one increment.
-    pub fn changed(self, settings: &Settings, step: Step) -> Settings {
+    pub(crate) fn changed(self, settings: &Settings, step: Step) -> Settings {
         let updated = sound_row::step_value(self.channel_settings(settings), step == Step::Next);
         self.with_channel_settings(settings, updated)
     }
 }
 
 impl SoundField {
-    pub const MASTER: Self = Self::Slider(SoundSlider::Master);
-    pub const MUSIC: Self = Self::Slider(SoundSlider::Channel(AudioChannel::Music));
-
-    /// Every Sound tab row, in canonical order.
-    #[cfg(test)]
-    pub const ALL: [Self; 15] = [
-        Self::MASTER,
-        Self::Style,
-        Self::MUSIC,
-        Self::MusicPlace,
-        Self::Genre(MusicGenre::Jazz),
-        Self::Genre(MusicGenre::Pop),
-        Self::Genre(MusicGenre::Electro),
-        Self::Genre(MusicGenre::Calm),
-        Self::Genre(MusicGenre::Holiday),
-        Self::FadesOnWin,
-        Self::Slider(SoundSlider::Channel(AudioChannel::Game)),
-        Self::Slider(SoundSlider::Channel(AudioChannel::Win)),
-        Self::Slider(SoundSlider::Channel(AudioChannel::Menu)),
-        Self::Celebration,
-        Self::Player,
-    ];
-
     /// Whether this row needs audio output to be available.
     pub const fn needs_output(self) -> bool {
         match self {
@@ -236,7 +195,12 @@ impl SoundField {
     }
 
     /// `settings` after one step on this row.
-    pub fn changed(self, settings: &Settings, step: Step, sound_styles: &[StyleInfo]) -> Settings {
+    pub(crate) fn changed(
+        self,
+        settings: &Settings,
+        step: Step,
+        sound_styles: &[StyleInfo],
+    ) -> Settings {
         let mut next = settings.clone();
         match self {
             Self::Style => {

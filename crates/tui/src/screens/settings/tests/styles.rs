@@ -2,7 +2,6 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, SoundField, Step, back_styles, front_styles};
 use super::super::tabs::Tab;
-use super::super::values::unavailable_reason_key;
 use super::{changed, focus_in_tab, open_settings, value};
 use crate::audio::{AudioSettings, AudioStatus};
 use crate::i18n::{Locale, set_locale, t};
@@ -90,7 +89,7 @@ fn every_unavailable_status_has_its_own_reason_in_both_locales() {
         let mut texts: Vec<String> = statuses
             .iter()
             .map(|status| {
-                let key = unavailable_reason_key(*status).unwrap_or("missing");
+                let key = status.unavailable_reason_key().unwrap_or("missing");
                 let text = t(key).into_owned();
                 assert_ne!(text, key, "{status:?} lacks its text in {}", locale.id());
                 text
@@ -101,7 +100,7 @@ fn every_unavailable_status_has_its_own_reason_in_both_locales() {
         assert_eq!(texts.len(), statuses.len(), "{}", locale.id());
     }
     set_locale(Locale::EnUs);
-    assert!(unavailable_reason_key(AudioStatus::Ready).is_none());
+    assert!(AudioStatus::Ready.unavailable_reason_key().is_none());
 }
 
 #[test]

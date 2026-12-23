@@ -31,8 +31,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::screens::PlayingPiece;
 use crate::screens::board::BoardScreen;
-use crate::screens::settings::options::Field;
-use crate::settings::Settings;
+use crate::settings::{Settings, SoundField};
 use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame};
 use crate::theme::{Theme, UserTheme};
@@ -114,7 +113,7 @@ pub struct App {
     quit_asked: Option<usize>,
     dock: overlay::dock::DockState,
     zone: Zone,
-    sample: Option<(Field, SoundSample)>,
+    sample: Option<(SoundField, SoundSample)>,
     sample_piece: Option<PlayingPiece>,
     /// Whether the background music is held silent for the open player window.
     player_open: bool,

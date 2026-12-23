@@ -23,7 +23,7 @@ pub(super) use self::targets::dev_regions;
 pub(super) use self::view::{draw, geometry_for};
 use crate::audio::ChannelSettings;
 use crate::screens::Effect;
-use crate::screens::settings::options::Step;
+use crate::settings::Step;
 use crate::widgets::scrollbar::Metrics;
 use crate::widgets::sound_row::SoundRow;
 

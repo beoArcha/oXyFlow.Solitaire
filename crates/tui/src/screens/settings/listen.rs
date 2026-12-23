@@ -6,16 +6,14 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::dependencies::dependent_switch;
 use super::options::Field;
 use super::tabs::Tab;
-use super::values::unavailable_reason_key;
 use super::{Effect, SettingsScreen, ViewCtx};
 use crate::action::SettingsCommand;
 use crate::audio::{AudioStatus, SoundSample};
 use crate::i18n::t;
 use crate::input::primary_key;
-use crate::settings::Settings;
+use crate::settings::{Settings, SoundField};
 use crate::theme::Token;
 use crate::widgets::footer::Segment;
 
@@ -46,7 +44,7 @@ fn channels_silent(sample: SoundSample, settings: &Settings) -> bool {
 /// Why nothing at all can be heard now: the key of the reason, or `None` when the output works and
 /// Sound is on at an audible level.
 pub(crate) fn output_silence(settings: &Settings, status: AudioStatus) -> Option<&'static str> {
-    if let Some(key) = unavailable_reason_key(status) {
+    if let Some(key) = status.unavailable_reason_key() {
         return Some(key);
     }
     if !settings.audio.enabled {
@@ -70,15 +68,8 @@ pub(super) fn listen_decision(
     let Some(sample) = sound.sample(settings) else {
         return ListenDecision::NoButton;
     };
-    let blocked = dependent_switch(
-        field,
-        settings.audio.enabled,
-        settings.audio.music.enabled,
-        settings.aura_style,
-        settings.quick_move,
-    )
-    .is_some();
-    if blocked {
+    let audio = &settings.audio;
+    if sound.blocker(audio.enabled, audio.music.enabled).is_some() {
         return ListenDecision::NoButton;
     }
     if channels_silent(sample, settings) {
@@ -97,7 +88,7 @@ pub(super) fn segment(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<Segme
     let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
     let word = if ctx
         .playing_sample
-        .is_some_and(|playing| playing.field == field && playing.sample == sample)
+        .is_some_and(|playing| Field::Sound(playing.field) == field && playing.sample == sample)
     {
         t("settings.footer.stop")
     } else {
@@ -141,13 +132,15 @@ impl SettingsScreen {
         &self,
         settings: &Settings,
         status: AudioStatus,
-    ) -> Option<(Field, SoundSample)> {
+    ) -> Option<(SoundField, SoundSample)> {
         if self.tab != Tab::Sound {
             return None;
         }
-        let field = self.focused_field()?;
-        match listen_decision(field, settings, status) {
-            ListenDecision::Play(sample) => Some((field, sample)),
+        let Field::Sound(sound) = self.focused_field()? else {
+            return None;
+        };
+        match listen_decision(Field::Sound(sound), settings, status) {
+            ListenDecision::Play(sample) => Some((sound, sample)),
             ListenDecision::Silent(_) | ListenDecision::NoButton => None,
         }
     }
