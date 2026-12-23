@@ -1,0 +1,163 @@
+//! The rows Timbre and Sound under the list. They show the real settings; a change is a request
+//! that the application applies and saves, so the piece that plays goes on.
+
+use ratatui::Frame;
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+use ratatui::layout::Rect;
+use ratatui::text::Line;
+use ratatui::widgets::Paragraph;
+
+use super::{Focus, PlayerRequest, PlayerWindow};
+use crate::action::Nav;
+use crate::audio::ChannelSettings;
+use crate::i18n::t;
+use crate::mouse::{self, contains};
+use crate::screens::ViewCtx;
+use crate::screens::focus::marker;
+use crate::screens::settings::options::Step;
+use crate::theme::Token;
+use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome};
+use crate::widgets::text::width as text_width;
+
+const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
+const SOUND_LABEL_KEY: &str = "board.options.sound";
+const MIN_LEADER_COLUMNS: usize = 2;
+/// Columns of a row besides its label, leaders and value: the focus mark and the spaces around
+/// them.
+const ROW_CHROME_COLUMNS: usize = 4;
+
+fn leaders(label_key: &str) -> String {
+    let widest = [TIMBRE_LABEL_KEY, SOUND_LABEL_KEY]
+        .map(|key| text_width(&t(key)))
+        .into_iter()
+        .max()
+        .unwrap_or_default();
+    ".".repeat(widest.saturating_sub(text_width(&t(label_key))) + MIN_LEADER_COLUMNS)
+}
+
+fn line(mark: &str, label_key: &str, value: &str) -> String {
+    format!("{mark} {} {} {value}", t(label_key), leaders(label_key))
+}
+
+fn sound_text(sound: ChannelSettings, width: u16, mark: &str, unicode: bool) -> String {
+    let used = text_width(&t(SOUND_LABEL_KEY))
+        + text_width(&leaders(SOUND_LABEL_KEY))
+        + ROW_CHROME_COLUMNS;
+    let used = u16::try_from(used).unwrap_or(u16::MAX);
+    let track = sound_row::track_width_for(width.saturating_sub(used));
+    let value = sound_row::value_text(sound, track, unicode, None);
+    line(mark, SOUND_LABEL_KEY, &value)
+}
+
+impl PlayerWindow {
+    /// Asks for the next or the previous timbre.
+    pub(super) fn step_timbre(&mut self, step: Step) {
+        if self.available {
+            self.request = Some(PlayerRequest::Timbre(step));
+        } else {
+            self.refused = true;
+        }
+    }
+
+    pub(super) fn set_sound(&mut self, sound: ChannelSettings) {
+        if self.available {
+            self.sound = sound;
+            self.request = Some(PlayerRequest::Sound(sound));
+        } else {
+            self.refused = true;
+        }
+    }
+
+    /// The keys of the focused row; `false` for a key that the row does not take.
+    pub(super) fn row_key(&mut self, key: &KeyEvent, nav: Nav) -> bool {
+        match self.focus {
+            Focus::Timbre => self.timbre_key(nav),
+            Focus::Sound => self.sound_key(key, nav),
+            Focus::List | Focus::Button(_) => false,
+        }
+    }
+
+    fn timbre_key(&mut self, nav: Nav) -> bool {
+        let step = match nav {
+            Nav::Left => Step::Previous,
+            Nav::Right | Nav::Select => Step::Next,
+            Nav::Up
+            | Nav::Down
+            | Nav::FocusNext
+            | Nav::FocusPrevious
+            | Nav::Back
+            | Nav::PageUp
+            | Nav::PageDown
+            | Nav::Home
+            | Nav::End
+            | Nav::Quit
+            | Nav::ForceQuit
+            | Nav::Help
+            | Nav::Rules => return false,
+        };
+        self.step_timbre(step);
+        true
+    }
+
+    fn sound_key(&mut self, key: &KeyEvent, nav: Nav) -> bool {
+        match sound_row::handle_key(key, Some(nav), self.sound, false) {
+            KeyOutcome::Changed(next) => self.set_sound(next),
+            KeyOutcome::Consumed => self.refused = !self.available,
+            KeyOutcome::Ignored | KeyOutcome::StartTyping(_) => return false,
+        }
+        true
+    }
+
+    /// A click or a drag on a row; `false` leaves the event to the rest of the window.
+    pub(super) fn row_mouse(&mut self, timbre: Rect, sound: Rect, event: &MouseEvent) -> bool {
+        let text = sound_text(self.sound, sound.width, " ", true);
+        self.sound_row.record(&text, sound);
+        if let RowOutcome::Handled { changed, .. } =
+            self.sound_row.handle_mouse(event, self.sound, false)
+        {
+            self.focus = Focus::Sound;
+            match changed {
+                Some(next) => self.set_sound(next),
+                None => self.refused = !self.available,
+            }
+            return true;
+        }
+        match mouse::left_press(event) {
+            Some(cell) if contains(timbre, cell) => {
+                self.focus = Focus::Timbre;
+                self.step_timbre(Step::Next);
+                true
+            }
+            Some(_) | None => false,
+        }
+    }
+}
+
+pub(super) fn draw(
+    frame: &mut Frame,
+    timbre: Rect,
+    sound: Rect,
+    state: &PlayerWindow,
+    ctx: &ViewCtx<'_>,
+) {
+    let style = |focused: bool| {
+        if focused {
+            ctx.theme.focus()
+        } else if state.available {
+            ctx.theme.style(Token::Text, Token::Surface)
+        } else {
+            ctx.theme.style(Token::TextMuted, Token::Surface)
+        }
+    };
+    let focused = state.focus == Focus::Timbre;
+    let text = line(marker(ctx, focused), TIMBRE_LABEL_KEY, &state.timbre);
+    frame.render_widget(Paragraph::new(Line::styled(text, style(focused))), timbre);
+    let focused = state.focus == Focus::Sound;
+    let text = sound_text(
+        state.sound,
+        sound.width,
+        marker(ctx, focused),
+        ctx.glyphs.unicode,
+    );
+    sound_row::draw(frame, sound, &text, style(focused));
+}

@@ -1,9 +1,11 @@
 //! The player window: every music and win piece of the library in one list, each played in full.
 //! Up and Down choose a piece, Enter or a click plays it, the Listen key stops or plays, and Tab
-//! walks from the list to the buttons Previous, Play or Stop, Next and Close. The window only asks
-//! for sound; the application plays it and reports what plays through [`PlayerWindow::refresh`].
+//! walks from the list over the rows Timbre and Sound to the buttons Previous, Play or Stop, Next
+//! and Close. When a piece ends, the next one in the list starts. The window only asks for sound
+//! and settings; the application acts and reports back through [`PlayerWindow::refresh`].
 
 mod input;
+mod rows;
 mod table;
 mod view;
 
@@ -13,8 +15,11 @@ use ratatui::layout::Rect;
 
 pub(super) use self::input::{handle, handle_mouse_for};
 pub(super) use self::view::{draw, geometry_for};
+use crate::audio::ChannelSettings;
 use crate::screens::Effect;
+use crate::screens::settings::options::Step;
 use crate::widgets::scrollbar::Metrics;
+use crate::widgets::sound_row::SoundRow;
 
 /// One piece as the list shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,11 +44,22 @@ pub(crate) struct NowPlaying {
     pub position: Duration,
 }
 
+/// The settings the window shows and changes, and whether there is an output to change them for.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct PlayerSound {
+    /// The name of the timbre.
+    pub timbre: String,
+    pub sound: ChannelSettings,
+    pub available: bool,
+}
+
 /// What the player asked the window for and the application has not done yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PlayerRequest {
     Play(String),
     Stop,
+    Timbre(Step),
+    Sound(ChannelSettings),
 }
 
 /// A button of the window, in the order they are drawn.
@@ -64,23 +80,31 @@ impl PlayerButton {
 enum Focus {
     #[default]
     List,
+    Timbre,
+    Sound,
     Button(usize),
 }
 
 impl Focus {
-    const RING: usize = PlayerButton::ALL.len() + 1;
+    /// The places before the buttons: the list and the two rows.
+    const BEFORE_BUTTONS: usize = 3;
+    const RING: usize = Self::BEFORE_BUTTONS + PlayerButton::ALL.len();
 
     const fn place(self) -> usize {
         match self {
             Self::List => 0,
-            Self::Button(index) => index + 1,
+            Self::Timbre => 1,
+            Self::Sound => 2,
+            Self::Button(index) => Self::BEFORE_BUTTONS + index,
         }
     }
 
     const fn at(place: usize) -> Self {
         match place {
             0 => Self::List,
-            place => Self::Button(place - 1),
+            1 => Self::Timbre,
+            2 => Self::Sound,
+            place => Self::Button(place - Self::BEFORE_BUTTONS),
         }
     }
 }
@@ -95,6 +119,10 @@ pub struct PlayerWindow {
     drag: Option<u16>,
     playing: Option<NowPlaying>,
     silence: Option<&'static str>,
+    timbre: String,
+    sound: ChannelSettings,
+    available: bool,
+    sound_row: SoundRow,
     request: Option<PlayerRequest>,
     pub(super) refused: bool,
 }
@@ -106,11 +134,36 @@ impl PlayerWindow {
         rows: Vec<PieceRow>,
         playing: Option<NowPlaying>,
         silence: Option<&'static str>,
+        sound: PlayerSound,
     ) {
         self.chosen = self.chosen.min(rows.len().saturating_sub(1));
         self.rows = rows;
         self.playing = playing;
         self.silence = silence;
+        self.timbre = sound.timbre;
+        self.sound = sound.sound;
+        self.available = sound.available;
+    }
+
+    /// The id of the piece that played at the last refresh.
+    pub(crate) fn playing_id(&self) -> Option<&str> {
+        self.playing.as_ref().map(|now| now.id.as_str())
+    }
+
+    /// The piece to play after `finished` ended by itself, if the list has one that can be heard.
+    /// The chosen piece moves with it only if it was the finished one, so that a player who looks
+    /// at another piece keeps the place.
+    pub(crate) fn follow(&mut self, finished: &str) -> Option<String> {
+        let index = self.rows.iter().position(|row| row.id == finished)?;
+        let next = self
+            .rows
+            .get(index + 1)
+            .filter(|row| row.silence.is_none())?;
+        let id = next.id.clone();
+        if self.chosen == index {
+            self.chosen = index + 1;
+        }
+        Some(id)
     }
 
     /// What the player asked for; reading it forgets it.
@@ -129,7 +182,9 @@ impl PlayerWindow {
     pub(super) fn focus_index(&self) -> usize {
         match self.focus {
             Focus::List => self.chosen,
-            Focus::Button(index) => self.rows.len() + index,
+            focus @ (Focus::Timbre | Focus::Sound | Focus::Button(_)) => {
+                self.rows.len() + focus.place() - 1
+            }
         }
     }
 
@@ -137,6 +192,8 @@ impl PlayerWindow {
     pub(super) fn dev_focus(&self) -> (&'static str, Option<usize>) {
         match self.focus {
             Focus::List => ("player_piece", Some(self.chosen)),
+            Focus::Timbre => ("player_timbre", None),
+            Focus::Sound => ("player_sound", None),
             Focus::Button(index) => ("player_button", Some(index)),
         }
     }
@@ -209,6 +266,7 @@ impl PlayerWindow {
                 None
             }
             Focus::Button(index) => self.press(index),
+            Focus::Timbre | Focus::Sound => None,
         }
     }
 

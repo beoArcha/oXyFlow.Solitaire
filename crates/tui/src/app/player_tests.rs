@@ -1,13 +1,17 @@
 //! The player window: every action by key and by mouse, what plays, and every way a piece ends.
 
 mod drawing;
+mod following;
+mod rows;
 mod silence;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEventKind};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
 
 use super::{Modal, Screen};
 use crate::audio::simulated::{SimulatedAudio, SimulatedSound};
@@ -210,7 +214,9 @@ fn p_plays_the_chosen_piece_and_stops_whichever_plays() {
 fn tab_walks_from_the_list_over_every_button_and_enter_presses_it() {
     let mut player = Player::open();
     player.press(KeyCode::Down);
-    player.press(KeyCode::Tab);
+    for _ in 0..3 {
+        player.press(KeyCode::Tab);
+    }
     player.press(KeyCode::Enter);
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     player.press(KeyCode::Tab);
@@ -299,7 +305,7 @@ fn the_keys_scroll_a_long_list_to_the_chosen_piece() {
 }
 
 #[test]
-fn a_piece_plays_to_its_end_and_then_the_window_is_silent_and_open() {
+fn a_piece_plays_to_its_end_and_the_window_stays_open() {
     let mut player = Player::open();
     player.press(KeyCode::Enter);
     player.h.advance(0);
@@ -307,9 +313,8 @@ fn a_piece_plays_to_its_end_and_then_the_window_is_silent_and_open() {
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     assert!(player.has_line("Playing: Quiet Foundation (Calm)   1:35 / 1:36"));
     player.h.advance(1);
-    assert_eq!(player.playing(), None);
+    assert_eq!(player.playing().as_deref(), Some(SECOND));
     assert!(player.is_open());
-    assert!(player.has_line("Nothing is playing."));
 }
 
 #[test]

@@ -1,12 +1,16 @@
 //! The player window in the application: it fills the window with the pieces of the library, plays
-//! and stops what the window asks for, and keeps the background music silent while it is open.
+//! and stops what the window asks for, goes on to the next piece when one ends, applies the changes
+//! of timbre and sound, and keeps the background music silent while it is open.
+
+use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::app::listen::piece_group;
 use crate::audio::{AudioStatus, MusicGenre, MusicPlace, PieceInfo};
+use crate::screens::settings::options::{SoundField, Step};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
 use crate::settings::{CelebrationFamily, Settings};
-use crate::widgets::overlay::{NowPlaying, PieceRow, PlayerRequest};
+use crate::widgets::overlay::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 
 const TAG_WIN: &str = "win";
 const TAG_MAIN_MENU: &str = "main-menu";
@@ -30,11 +34,52 @@ impl App {
         let Some(Modal::Player(window)) = &mut self.modal else {
             return;
         };
-        match window.take_request() {
+        let was_playing = window.playing_id().map(str::to_owned);
+        let request = window.take_request();
+        let by_request = matches!(request, Some(PlayerRequest::Play(_) | PlayerRequest::Stop));
+        match request {
             Some(PlayerRequest::Play(id)) => self.audio.play_piece(&id),
             Some(PlayerRequest::Stop) => self.audio.stop_sample(),
+            Some(PlayerRequest::Timbre(step)) => self.step_timbre(step),
+            Some(PlayerRequest::Sound(sound)) => {
+                let mut settings = self.settings.clone();
+                settings.audio.set_sound(sound);
+                self.apply_settings(settings);
+            }
             None => {}
         }
+        self.refresh_player();
+        if let Some(finished) = was_playing.filter(|_| !by_request && self.has_piece_ended()) {
+            self.play_next(&finished);
+        }
+    }
+
+    /// A piece that fell silent while the output works ended by itself; a lost output or a failed
+    /// style is no end.
+    fn has_piece_ended(&self) -> bool {
+        self.audio.playing_piece().is_none() && self.audio.status().is_ready()
+    }
+
+    fn play_next(&mut self, finished: &str) {
+        let Some(Modal::Player(window)) = &mut self.modal else {
+            return;
+        };
+        let Some(id) = window.follow(finished) else {
+            return;
+        };
+        if let Some((width, height)) = self.area {
+            window.reveal(Rect::new(0, 0, width, height));
+        }
+        self.audio.play_piece(&id);
+        self.refresh_player();
+    }
+
+    fn step_timbre(&mut self, step: Step) {
+        let settings = SoundField::Style.changed(&self.settings, step, &self.sound_styles);
+        self.apply_settings(settings);
+    }
+
+    fn refresh_player(&mut self) {
         let status = self.audio.status();
         let rows = self
             .audio
@@ -50,7 +95,15 @@ impl App {
                 id: id.to_owned(),
                 position,
             });
-        window.refresh(rows, playing, output_silence(&self.settings, status));
+        let sound = PlayerSound {
+            timbre: SoundField::Style.value_text(&self.settings, &self.sound_styles),
+            sound: self.settings.audio.sound(),
+            available: status.is_ready(),
+        };
+        let silence = output_silence(&self.settings, status);
+        if let Some(Modal::Player(window)) = &mut self.modal {
+            window.refresh(rows, playing, silence, sound);
+        }
     }
 }
 

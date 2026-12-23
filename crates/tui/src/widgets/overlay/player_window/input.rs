@@ -1,10 +1,10 @@
 //! Keys and mouse of the player window.
 
-use ratatui::crossterm::event::MouseEvent;
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
 use super::super::dialog;
-use super::view::list_area;
+use super::view::{list_area, row_areas};
 use super::{Focus, PlayerWindow, geometry_for};
 use crate::action::{Action, Nav, SettingsCommand};
 use crate::layout::InterfaceSize;
@@ -19,6 +19,7 @@ const WHEEL_ROWS: usize = 3;
 /// Handles a key while the window is open. `None` keeps it open; `Some(effect)` closes it.
 pub(in crate::widgets::overlay) fn handle(
     state: &mut PlayerWindow,
+    key: &KeyEvent,
     action: Option<Action>,
     area: Rect,
 ) -> Option<Effect> {
@@ -36,7 +37,10 @@ pub(in crate::widgets::overlay) fn handle(
         | Action::Work(_) => return None,
     };
     if let Some(forward) = tab_forward(nav) {
-        state.focus = Focus::at(step(state.focus.place(), Focus::RING, forward));
+        state.walk(forward);
+        return None;
+    }
+    if state.row_key(key, nav) {
         return None;
     }
     let outcome = handle_nav(state, nav, state.metrics(area).view);
@@ -44,8 +48,17 @@ pub(in crate::widgets::overlay) fn handle(
     outcome
 }
 
+impl PlayerWindow {
+    fn walk(&mut self, forward: bool) {
+        self.focus = Focus::at(step(self.focus.place(), Focus::RING, forward));
+    }
+}
+
 fn handle_nav(state: &mut PlayerWindow, nav: Nav, page: usize) -> Option<Effect> {
     match nav {
+        Nav::Up | Nav::Down if matches!(state.focus, Focus::Timbre | Focus::Sound) => {
+            state.walk(nav == Nav::Down);
+        }
         Nav::Up => state.choose(state.chosen.saturating_sub(1)),
         Nav::Down => state.choose(state.chosen.saturating_add(1)),
         Nav::PageUp => state.choose(state.chosen.saturating_sub(page)),
@@ -66,8 +79,8 @@ fn handle_nav(state: &mut PlayerWindow, nav: Nav, page: usize) -> Option<Effect>
     None
 }
 
-/// Handles a mouse event: a click on a piece plays it, a click on a button presses it, and the
-/// wheel and the scroll bar scroll the list without choosing another piece.
+/// Handles a mouse event: a click on a piece plays it, a click on a button presses it, a click or
+/// drag on a row changes it, and the wheel and the scroll bar scroll the list without choosing another piece.
 pub(in crate::widgets::overlay) fn handle_mouse_for(
     state: &mut PlayerWindow,
     area: Rect,
@@ -93,6 +106,10 @@ pub(in crate::widgets::overlay) fn handle_mouse_for(
         } else {
             metrics.offset.saturating_sub(WHEEL_ROWS)
         };
+        return None;
+    }
+    let (timbre, sound) = row_areas(geometry.body);
+    if state.row_mouse(timbre, sound, event) {
         return None;
     }
     let cell = mouse::left_press(event)?;
