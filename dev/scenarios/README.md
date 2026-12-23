@@ -58,5 +58,6 @@ and `g` / `v` open modal windows instead of toggling side panels.
 | `settings.jsonl` | `popular`, `cards`, `screen`, `sound`, `gameplay` | Every Settings tab (`Popular`, `Cards`, `Screen`, `Sound`, `Gameplay`), preview visibility, row alignment and descriptions |
 | `spider.jsonl` | `board`, `quick-options` | Spider deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `stats.jsonl` | `statistics` | Statistics screen on a fresh session (empty history notice, action buttons, footer) |
+| `tripeaks.jsonl` | `board`, `quick-options`, `picked`, `opened`, `stock-empty` | TriPeaks deal (seed 12345) with three peaks, stock and waste, Quick options (`o`), a picked free card between neighbours (seed 1), an opened card after two neighbours are gone (seed 1), and the spent stock on a deal that still has a move (seed 2, twenty-three `s`) |
 | `winnable.jsonl` | `before`, `answers`, `after-a-move`, `no-solver` | The winnable check (`w`) on Klondike (seed 12345): the deal fact before it is asked, both answers (the dev solver answers at once, so "checking" is not shown), the position answer gone after the next move, and the refusal in La Belle Lucie, which has no solver |
 | `yukon.jsonl` | `board`, `quick-options` | Yukon deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
