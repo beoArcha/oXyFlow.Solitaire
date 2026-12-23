@@ -1,6 +1,6 @@
 //! Hints, guide, help and quick-move setting coverage for `e` (`Action::WasteQuickMove`, O-110).
 
-use oxysol_core::{DrawCount, PileRef, PyramidRules, Variant, YukonRules};
+use oxysol_core::{DrawCount, PileRef, PyramidRules, SuitCount, Variant, YukonRules};
 
 use super::footer::board_game;
 use super::waste_quick::{KLONDIKE_ONE, find_playable_waste};
@@ -10,8 +10,9 @@ use crate::action::BoardCommand;
 use crate::audio::SoundCue;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
+use crate::layout::InterfaceSize;
 use crate::screens::board::status;
-use crate::settings::Settings;
+use crate::settings::{CardSizeSetting, Settings};
 
 fn game_in(locale: Locale, variant: Variant, seed: u64, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -215,4 +216,119 @@ fn every_panel_entry_and_the_guide_fit_at_130x40_with_both_panels_open() {
         }
     }
     set_locale(Locale::EnUs);
+}
+
+fn panel_game(
+    locale: Locale,
+    variant: Variant,
+    seed: u64,
+    size: (u16, u16),
+    interface: InterfaceSize,
+    card_size: CardSizeSetting,
+) -> Harness {
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            locale,
+            interface_size: interface,
+            card_size,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, size.0, size.1);
+    h.app.apply(Effect::Start {
+        variant,
+        seed: Some(seed),
+        undo_allowed: true,
+    });
+    set_locale(locale);
+    h.lines();
+    h
+}
+
+fn assert_guide_keys_and_headings(h: &mut Harness, locale: Locale, context: &str) {
+    let lines = h.lines();
+    let panel: Vec<String> = lines
+        .iter()
+        .map(|l| l.chars().skip(100).collect())
+        .collect();
+    let chrome = board(h).chrome();
+    let guide = chrome.guide.expect("guide panel");
+    let moves = chrome.moves.expect("moves panel");
+    let guide_text = panel[..usize::from(guide.height)].join("\n");
+    let moves_text = panel[usize::from(moves.y)..].join("\n");
+    assert!(
+        guide_text.contains(" ?  "),
+        "{locale:?} {context}: the keys are cut\n{guide_text}"
+    );
+    let arrows = t("board.guide.arrows").into_owned();
+    assert!(
+        guide_text.contains(&arrows),
+        "{locale:?} {context}: the guide lost its keys\n{guide_text}"
+    );
+    for key in ["board.guide.game_title", "board.guide.keys_title"] {
+        let title = t(key).into_owned();
+        assert!(
+            guide_text.contains(&title),
+            "{locale:?} {context}: {title}\n{guide_text}"
+        );
+    }
+    for entry in board(h).move_entries() {
+        let prefix: String = entry.label.chars().take(8).collect();
+        assert!(
+            moves_text.contains(&prefix),
+            "{locale:?} {context}: {:?}",
+            entry.label
+        );
+    }
+}
+
+#[test]
+fn every_panel_entry_and_the_guide_fit_at_s_126x40_with_both_panels_open() {
+    let variants = [
+        KLONDIKE_ONE,
+        Variant::Klondike(DrawCount::Three),
+        Variant::Pyramid(PyramidRules::Relaxed),
+        Variant::Yukon(YukonRules::Australian),
+    ];
+    for locale in Locale::offered() {
+        for variant in variants {
+            let mut h = panel_game(
+                locale,
+                variant,
+                5,
+                (126, 40),
+                InterfaceSize::S,
+                CardSizeSetting::Auto,
+            );
+            assert_guide_keys_and_headings(&mut h, locale, &format!("{variant:?} S 126x40"));
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn spider_one_suit_with_huge_cards_keeps_the_guide_keys_at_xl_138x40() {
+    let variant = Variant::Spider(SuitCount::One);
+    for locale in Locale::offered() {
+        let mut h = panel_game(
+            locale,
+            variant,
+            5,
+            (138, 40),
+            InterfaceSize::XL,
+            CardSizeSetting::Huge,
+        );
+        assert_guide_keys_and_headings(&mut h, locale, "Spider one suit XL 138x40 Huge");
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_winnable_scenario_keeps_the_guide_keys_at_130x40() {
+    let mut h = board_game(Locale::EnUs, KLONDIKE_ONE, 12345, 130, 40);
+    set_locale(Locale::EnUs);
+    h.type_char('s');
+    h.type_char('w');
+    assert_guide_keys_and_headings(&mut h, Locale::EnUs, "winnable scenario 130x40");
 }

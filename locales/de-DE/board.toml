@@ -314,7 +314,7 @@ best_move = "Bester Zug"
 winnable = "Lösbar?"
 undo = "Rückgängig"
 redo = "Wiederholen"
-finish = "Spiel fertigstellen"
+finish = "Fertigstellen"
 restart = "Neu starten"
 new_game = "Neues Spiel"
 

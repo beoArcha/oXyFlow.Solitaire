@@ -1318,7 +1318,8 @@ from a clean board.
   `docs/tech/architecture/tui.md` (when a size changes); tests
 - **Problem:** at some sizes the texts beside the board are cut or run into a border. No rule of the game is hidden, but a player
   can lose the key of an action.
-- **Scope:** three parts, one pull request each, in this order. Each one is first reproduced through `--dev-bridge` at the sizes named.
+- **Scope:** three parts, in this order: a in its own pull request, b and c together, since both change how the guide spends its
+  rows. Each one is first reproduced through `--dev-bridge` at the sizes named.
   - **a — the `Do:` row:** a full row touches the border of the panel on its right (Eight Off, interface M, 200×60; Spider 1 suit, XL,
     138×40; Spider 2 suits, S, 126×40). It keeps one free cell at its right end; an entry that then has no room is dropped by its
     priority, as today.
@@ -1329,7 +1330,10 @@ from a clean board.
   - **c — the guide above the possible moves:** in Spider 1 suit the guide loses its last row (XL, 138×40; S, 126×40 with Huge cards).
     The guide never drops its keys, so either it gets the row from the list below it, which can show fewer reasons, or a part that
     may be dropped goes first. No row is lost without a sign. The same fault shows in the `winnable` scenario at 130×40, where the
-    guide wants 27 rows and has 25.
+    guide wants 27 rows and has 25. The guide gives up, in this order, the parts it may drop, then the key rows whose every action
+    the open possible moves list shows, then the second rows of its labels.
+- **Known limit:** where every row of the possible moves is taken, a long label stays shortened, mostly the quick move from the
+  waste: in 11 languages at S and 5 at M. Its key stays visible, and the test names these languages.
 - **Out of scope:** new rules or exceptions of the linter; the footer of the guide window (P9-76); the title of docked Help,
   which is shortened on purpose where its button needs the room, with the full name one row below.
 - **Acceptance:** for each part a test at the sizes named that fails before the fix, in every offered language where a text changes; the

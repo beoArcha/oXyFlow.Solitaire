@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
 
-use super::{Guide, available_mark};
+use super::{Guide, available_mark, wrapped_lines};
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
@@ -21,8 +21,6 @@ use crate::widgets::text::{clip, pad_right, width as text_width, wrap};
 
 /// Columns between the key column and its label.
 const KEY_GAP: usize = 2;
-/// Columns of the usable mark and the space after it.
-const MARKER_WIDTH: usize = 2;
 const MOUSE_CLICK: &str = "board.guide.mouse.click";
 const MOUSE_DOUBLE: &str = "board.guide.mouse.double_click";
 const MOUSE_STOCK: &str = "board.guide.mouse.stock";
@@ -182,7 +180,8 @@ fn row(
     width: usize,
     guide: &Guide<'_>,
     ctx: &ViewCtx<'_>,
-) -> Line<'static> {
+    wrapped: bool,
+) -> Vec<Line<'static>> {
     let usable = entry
         .actions
         .iter()
@@ -198,13 +197,18 @@ fn row(
         (" ", ctx.theme.style(Token::TextMuted, Token::Surface))
     };
     let keys = pad_right(&keys_text(entry.actions), key_width);
-    let label_width = width.saturating_sub(MARKER_WIDTH + key_width + KEY_GAP);
-    let text = format!(
-        "{marker} {keys}{}{}",
-        " ".repeat(KEY_GAP),
-        clip(&t(entry.label), label_width)
-    );
-    Line::styled(text, style)
+    let prefix = format!("{marker} {keys}{}", " ".repeat(KEY_GAP));
+    if !wrapped {
+        let label_width = width.saturating_sub(text_width(&prefix));
+        return vec![Line::styled(
+            format!("{prefix}{}", clip(&t(entry.label), label_width)),
+            style,
+        )];
+    }
+    wrapped_lines(&prefix, &t(entry.label), width)
+        .into_iter()
+        .map(|text| Line::styled(text, style))
+        .collect()
 }
 
 /// The lines of the `Goal` section below its heading.
@@ -237,7 +241,27 @@ pub(super) fn winnable_note(
 }
 
 /// The lines of the `Keys` section below its heading, the `n` row last.
+#[cfg(test)]
 pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
+    let (mut lines, new_game) = key_parts(guide, width, ctx, true, &[]);
+    lines.extend(new_game);
+    lines
+}
+
+fn covered(entry: &Entry, listed: &[BoardInput]) -> bool {
+    !listed.is_empty()
+        && !entry.actions.is_empty()
+        && entry.actions.iter().all(|action| listed.contains(action))
+}
+
+/// The lines of the `Keys` section without its last entry, and the lines of that `n` row.
+pub(super) fn key_parts(
+    guide: &Guide<'_>,
+    width: usize,
+    ctx: &ViewCtx<'_>,
+    wrapped: bool,
+    listed: &[BoardInput],
+) -> (Vec<Line<'static>>, Vec<Line<'static>>) {
     let waste_key = ctx.settings.effective_waste_key();
     let rows = entries(
         guide.variant,
@@ -251,9 +275,21 @@ pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
         .map(|entry| text_width(&keys_text(entry.actions)))
         .max()
         .unwrap_or(0);
-    rows.iter()
-        .map(|entry| row(entry, key_width, width, guide, ctx))
-        .collect()
+    let last = rows.len().saturating_sub(1);
+    let mut lines = Vec::new();
+    let mut new_game = Vec::new();
+    for (index, entry) in rows.iter().enumerate() {
+        if covered(entry, listed) {
+            continue;
+        }
+        let built = row(entry, key_width, width, guide, ctx, wrapped);
+        if index == last {
+            new_game = built;
+        } else {
+            lines.extend(built);
+        }
+    }
+    (lines, new_game)
 }
 
 /// The lines of the `Mouse` section below its heading.
@@ -261,7 +297,8 @@ pub(super) fn mouse(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Li
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     mouse_gestures(variant, ctx.settings.quick_move)
         .iter()
-        .map(|key| Line::styled(clip(&t(key), width), muted))
+        .flat_map(|key| wrap(&t(key), width))
+        .map(|text| Line::styled(text, muted))
         .collect()
 }
 
