@@ -1,7 +1,6 @@
-# Screenshots und Animationen
+# Bilder
 
-Jedes Bild auf dieser Seite wird von `cargo xtask-art screenshots` aus dem echten Spiel erzeugt und zeigt also, was das
-Programm zeichnet.
+Das Spiel zeichnet jedes Bild auf dieser Seite selbst, du siehst hier also, was es anzeigt.
 
 ## Spiele
 
@@ -81,11 +80,11 @@ Programm zeichnet.
 
 ![Animation: Der Cursor nimmt das Kreuz-Ass auf und legt es auf ein Fundament](../img/de/anim-move.svg)
 
-Wenn dein System reduzierte Bewegung wünscht, zeigen die Animationen ihr letztes Bild, statt sich zu bewegen.
+Wenn dein System um reduzierte Bewegung bittet, zeigen die Animationen ihr letztes Bild, statt sich zu bewegen.
 
-## Designs
+## Designs {#themes}
 
-Die sieben Designs, alle auf derselben Position:
+Sieben der elf Designs, jeweils mit denselben Karten:
 
 ![Das Design Dunkel](../img/de/theme-dark.svg)
 

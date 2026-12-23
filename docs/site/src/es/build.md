@@ -1,29 +1,32 @@
-# Compila desde el código fuente
+# Compilar desde el código fuente
 
-Se compila la rama `release`, que contiene el último commit que superó la comprobación completa en Linux, Windows y
-macOS.
+La mayoría de la gente no necesita esta página: la [página de descarga](install.md) tiene un juego listo para Windows, Mac y Linux. Los
+scripts y sus opciones están descritos por completo en
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
+
+Compilas la rama `release`, que contiene el último commit que pasó la comprobación completa en Linux, Windows y macOS.
 
 ## Con los scripts de instalación (recomendado)
 
-Los scripts de la carpeta `build/` comprueban primero todas las dependencias necesarias y solo después compilan e
-instalan `oxysol` en `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` en Windows):
+Los scripts en `build/` comprueban cada dependencia necesaria antes de compilar e instalar `oxysol` en `~/.cargo/bin`
+(`%USERPROFILE%\.cargo\bin` en Windows):
 
 - `--check` — se detiene en la primera dependencia que falte, con un código de salida distinto de cero.
-- `--list` — muestra todas las dependencias que faltan y el comando de instalación para tu sistema.
+- `--list` — enumera cada dependencia que falte y el comando de instalación para tu sistema.
 - `--install` — pide confirmación antes de instalar las dependencias que falten con tu gestor de paquetes, vuelve a
   comprobar y compila solo si la segunda comprobación pasa.
-- `--no-audio` — omite en Linux la comprobación de ALSA/`pkg-config` y compila con `--no-default-features`.
+- `--no-audio` — omite la comprobación de ALSA/`pkg-config` en Linux y compila con `--no-default-features`.
 
-Sin opción de modo, una terminal interactiva pregunta qué modo usar; una ejecución no interactiva se comporta como
+Sin ningún indicador de modo, un terminal interactivo pregunta qué modo usar; una ejecución no interactiva se comporta como
 `--list`.
 
-**Linux y macOS** (`--check` y `--list` comprobados en CI; `--install` aún no comprobado):
+**Linux y macOS** (`--check` y `--list` verificados en CI; `--install` aún no verificado):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
 ```
 
-**Windows (PowerShell)** (`--check` y `--list` comprobados en Windows; `--install` aún no comprobado):
+**Windows (PowerShell)** (`--check` y `--list` verificados en Windows; `--install` aún no verificado):
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
@@ -33,23 +36,23 @@ Sustituye `--list` por `--install` para instalar las dependencias que falten y c
 
 ## Pasos manuales
 
-**Necesitas Rust.** Instálalo con [rustup](https://rustup.rs). La cadena de herramientas exacta está fijada en
-`rust-toolchain.toml`; rustup la detecta por sí sola y la instala en la primera compilación, así que no hace falta
-ninguna otra configuración. La compilación también incluye un poco de código C (SQLite), por lo que se necesita una
+**Rust es necesario.** Instálalo con [rustup](https://rustup.rs). La cadena de herramientas exacta está fijada en
+`rust-toolchain.toml`; rustup la detecta por sí sola y la instala en la primera compilación, así que no necesitas
+ninguna otra configuración. La compilación también compila un poco de código C (SQLite), así que se necesita una
 cadena de herramientas de C:
 
 - **Windows:** las Build Tools de Visual Studio (o Visual Studio) con la carga de trabajo «Desarrollo para el escritorio
-  con C++» («Desktop development with C++»). rustup ofrece instalarlas.
+  con C++». rustup ofrece instalarlas.
 - **macOS:** las herramientas de línea de comandos de Xcode: `xcode-select --install`.
 - **Linux:** un compilador de C (`gcc` o `cc`), `curl` y `tar`. Para el sonido, también `pkg-config` y las cabeceras de
   ALSA, por ejemplo `sudo apt install build-essential pkg-config libasound2-dev` en Debian y Ubuntu. Sin ellas, compila con
-  `cargo build --release --no-default-features`, que deja fuera el sonido.
+  `cargo build --release --no-default-features`, que deja el sonido fuera.
 
 La primera compilación tarda unos minutos.
 
 ## Windows (PowerShell)
 
-Comprobado en Windows 10 el 19/11/2026.
+Verificado en Windows 10 el 19/11/2026.
 
 ```powershell
 curl.exe -L -o oxysol-source.zip https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.zip
@@ -61,7 +64,7 @@ cargo build --release
 
 ## Linux
 
-Aún no comprobado: los comandos están escritos, pero no se han ejecutado.
+Aún no verificado: los comandos están escritos, no ejecutados.
 
 ```sh
 curl -L -o oxysol-source.tar.gz https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz
@@ -73,7 +76,7 @@ cargo build --release
 
 ## macOS
 
-Aún no comprobado: los comandos están escritos, pero no se han ejecutado.
+Aún no verificado: los comandos están escritos, no ejecutados.
 
 ```sh
 curl -L -o oxysol-source.tar.gz https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz
@@ -86,19 +89,19 @@ cargo build --release
 ## Dónde acaba el programa
 
 La compilación escribe el programa en `target/release/oxysol` (`target\release\oxysol.exe` en Windows) dentro de la
-carpeta descomprimida. Ejecútalo desde ahí o cópialo a una carpeta de tu `PATH`.
+carpeta descomprimida. Ejecútalo desde ahí, o cópialo a una carpeta de tu `PATH`.
 
 ## Alternativa: cargo install
 
-Si lo prefieres, cargo puede descargar, compilar e instalar el programa en un solo paso. Los requisitos son los mismos
-que arriba.
+Si lo prefieres, cargo puede descargar, compilar e instalar el programa en un solo paso. Necesita los mismos
+requisitos que arriba.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
-Así `oxysol` queda en la carpeta `bin` de cargo (`~/.cargo/bin`, o `%USERPROFILE%\.cargo\bin` en Windows), que rustup
-añade a tu `PATH`. Después ejecuta `oxysol`. Comprobado en Windows 10 el 19/11/2026; en Linux y macOS aún no se ha
-comprobado.
+Esto pone `oxysol` en la carpeta `bin` de cargo (`~/.cargo/bin`, o `%USERPROFILE%\.cargo\bin` en Windows), que rustup
+añade a tu `PATH`. Luego ejecuta `oxysol`. Verificado en Windows 10 el 19/11/2026; en Linux y macOS aún no está
+verificado.
 
-Para actualizar, repite los pasos: la descarga siempre contiene la versión más reciente de la rama `release`.
+Para actualizar, repite los pasos: la descarga siempre contiene la rama `release` más nueva.

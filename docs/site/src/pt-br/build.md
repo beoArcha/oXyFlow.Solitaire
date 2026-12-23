@@ -1,19 +1,24 @@
-# Compile a partir do código-fonte
+# Compilar a partir do código-fonte
 
-Você compila o branch `release`, que contém o último commit aprovado na verificação completa no Linux, Windows e macOS.
+A maioria das pessoas não precisa desta página: a [página de download](install.md) tem um jogo pronto para Windows, Mac
+e Linux. Os scripts e suas opções são descritos por completo em
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
 
-## Com os scripts de instalação (recomendado)
+Você compila o branch `release`, que contém o último commit que passou na verificação completa no Linux, Windows e macOS.
 
-Os scripts na pasta `build/` verificam primeiro todas as dependências necessárias e só então compilam e instalam o
-`oxysol` em `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` no Windows):
+## Usando os scripts de instalação (recomendado)
+
+Os scripts em `build/` verificam cada dependência necessária antes de compilar e instalar o `oxysol` em `~/.cargo/bin`
+(`%USERPROFILE%\.cargo\bin` no Windows):
 
 - `--check` — para na primeira dependência ausente, com código de saída diferente de zero.
 - `--list` — lista todas as dependências ausentes e o comando de instalação para o seu sistema.
-- `--install` — pede confirmação antes de instalar as dependências ausentes pelo gerenciador de pacotes, verifica de novo
+- `--install` — pergunta antes de instalar as dependências ausentes pelo seu gerenciador de pacotes, verifica de novo,
   e compila somente se a segunda verificação passar.
 - `--no-audio` — pula no Linux a verificação de ALSA/`pkg-config` e compila com `--no-default-features`.
 
-Sem uma flag de modo, um terminal interativo pergunta qual modo usar; uma execução não interativa age como `--list`.
+Sem uma flag de modo, um terminal interativo pergunta qual modo usar; uma execução não interativa se comporta como
+`--list`.
 
 **Linux e macOS** (`--check` e `--list` verificados no CI; `--install` ainda não verificado):
 
@@ -31,18 +36,18 @@ Troque `--list` por `--install` para instalar as dependências ausentes e compil
 
 ## Passos manuais
 
-**É preciso ter Rust.** Instale-o com o [rustup](https://rustup.rs). A toolchain exata está fixada em
-`rust-toolchain.toml`; o rustup a detecta sozinho e a instala na primeira compilação, então nenhuma outra configuração é
-necessária. A compilação também inclui um pouco de código C (SQLite), por isso é preciso uma toolchain de C:
+**É preciso ter Rust.** Instale com [rustup](https://rustup.rs). A toolchain exata está fixada em
+`rust-toolchain.toml`; o rustup a detecta sozinho e a instala no primeiro build, então você não precisa de outra
+configuração. O build também compila um pouco de código C (SQLite), então você precisa de uma toolchain de C:
 
-- **Windows:** as Build Tools do Visual Studio (ou o Visual Studio) com a carga de trabalho “Desenvolvimento para
-  desktop com C++” (“Desktop development with C++”). O rustup oferece a instalação.
+- **Windows:** as Build Tools do Visual Studio (ou o Visual Studio) com a carga de trabalho "Desktop development with
+  C++". O rustup oferece instalá-las.
 - **macOS:** as ferramentas de linha de comando do Xcode: `xcode-select --install`.
-- **Linux:** um compilador C (`gcc` ou `cc`), `curl` e `tar`. Para ter som, também `pkg-config` e os cabeçalhos do ALSA,
-  por exemplo `sudo apt install build-essential pkg-config libasound2-dev` no Debian e no Ubuntu. Sem eles, compile com
-  `cargo build --release --no-default-features`, que deixa o som de fora.
+- **Linux:** um compilador C (`gcc` ou `cc`), `curl` e `tar`. Para ter som, também `pkg-config` e os cabeçalhos do
+  ALSA, por exemplo `sudo apt install build-essential pkg-config libasound2-dev` no Debian e no Ubuntu. Sem eles,
+  compile com `cargo build --release --no-default-features`, que deixa o som de fora.
 
-A primeira compilação leva alguns minutos.
+O primeiro build leva alguns minutos.
 
 ## Windows (PowerShell)
 
@@ -58,7 +63,7 @@ cargo build --release
 
 ## Linux
 
-Ainda não verificado: os comandos foram escritos, mas não executados.
+Ainda não verificado: os comandos estão escritos, não executados.
 
 ```sh
 curl -L -o oxysol-source.tar.gz https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz
@@ -70,7 +75,7 @@ cargo build --release
 
 ## macOS
 
-Ainda não verificado: os comandos foram escritos, mas não executados.
+Ainda não verificado: os comandos estão escritos, não executados.
 
 ```sh
 curl -L -o oxysol-source.tar.gz https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz
@@ -82,19 +87,19 @@ cargo build --release
 
 ## Onde o programa fica
 
-A compilação grava o programa em `target/release/oxysol` (`target\release\oxysol.exe` no Windows) dentro da pasta
-descompactada. Execute-o de lá ou copie-o para uma pasta do seu `PATH`.
+O build grava o programa em `target/release/oxysol` (`target\release\oxysol.exe` no Windows) dentro da pasta
+descompactada. Execute-o de lá, ou copie para uma pasta no seu `PATH`.
 
 ## Alternativa: cargo install
 
-Se preferir, o cargo pode baixar, compilar e instalar o programa em um só passo. Os requisitos são os mesmos de cima.
+Se você preferir, o cargo pode baixar, compilar e instalar o programa em um só passo. Os requisitos são os mesmos de cima.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
-Isso coloca o `oxysol` na pasta `bin` do cargo (`~/.cargo/bin`, ou `%USERPROFILE%\.cargo\bin` no Windows), que o rustup
-adiciona ao seu `PATH`. Depois execute `oxysol`. Verificado no Windows 10 em 19/11/2026; no Linux e no macOS ainda não
-foi verificado.
+Isso coloca o `oxysol` na pasta `bin` do cargo (`~/.cargo/bin`, ou `%USERPROFILE%\.cargo\bin` no Windows), que o
+rustup adiciona ao seu `PATH`. Depois execute `oxysol`. Verificado no Windows 10 em 19/11/2026; no Linux e no macOS
+ainda não verificado.
 
-Para atualizar, repita os passos: o download sempre traz a versão mais recente do branch `release`.
+Para atualizar, repita os passos: o download sempre traz o branch `release` mais recente.

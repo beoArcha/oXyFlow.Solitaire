@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: dua puluh tiga permainan solitaire gratis dalam satu program kecil untuk Windows, Mac, dan Linux. Mainkan dengan tetikus atau papan ketik.",
+  "menu": {
+    "home": "Beranda",
+    "download": "Unduh",
+    "language": "Bahasa",
+    "skip": "Lewati ke teks",
+    "contents": "Daftar isi",
+    "toggle": "Tampilkan atau sembunyikan menu",
+    "theme": "Ubah warna halaman ini",
+    "search": "Cari di situs ini",
+    "code": "Kode sumber di GitHub",
+    "pages": "Halaman sebelumnya dan berikutnya",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya"
+  },
+  "suggestion": {
+    "text": "Halaman ini juga tersedia dalam Bahasa Indonesia.",
+    "open": "Baca dalam Bahasa Indonesia",
+    "close": "Tutup"
+  },
+  "home": {
+    "tagline": "Dua puluh tiga permainan solitaire dalam satu program kecil",
+    "lead": "Klondike, Laba-laba, FreeCell dan banyak lagi, dengan tetikus atau papan ketik. Gratis, tanpa iklan dan tanpa akun, dan tidak perlu internet.",
+    "button": "Unduh permainan",
+    "button_for": "Unduh untuk {system}",
+    "under": "Versi {version}, untuk Windows, Mac dan Linux",
+    "picture": "Permainan Klondike di oXySol: tujuh kolom kartu di meja hijau",
+    "terminal_title": "Permainan ini berjalan di terminal. Apa itu?",
+    "terminal": "Terminal adalah jendela polos yang hanya menampilkan teks. oXySol menggambar kartunya di sana dengan karakter dan warna. Di Windows Anda membukanya dari menu Start seperti program lain. Di Mac Anda mengetik satu kata, <code>oxysol</code>.",
+    "why_title": "Mengapa Anda akan menyukainya",
+    "why": [
+      [
+        "Pembagian yang bisa dimenangkan",
+        "Minta pembagian yang terbukti bisa dimenangkan, atau pilih salah satu dari lima tingkat kesulitan."
+      ],
+      [
+        "Bantuan saat Anda membutuhkannya",
+        "Petunjuk, pengurungan langkah, dan panel berisi semua langkah yang bisa Anda ambil sekarang."
+      ],
+      [
+        "Nyaman di mata",
+        "Kartu besar, kontras kuat, mode untuk buta warna, dan tanda selain warna."
+      ],
+      [
+        "Bahasa Anda",
+        "Permainan ini tersedia dalam enam belas bahasa. Anda bisa menggantinya kapan saja."
+      ]
+    ],
+    "more_title": "Jelajahi situs ini",
+    "more": [
+      [
+        "rules.html",
+        "Aturan setiap permainan"
+      ],
+      [
+        "controls.html",
+        "Papan ketik dan tetikus"
+      ],
+      [
+        "questions.html",
+        "Pertanyaan dan jawaban"
+      ],
+      [
+        "looks.html",
+        "Kartu, tema dan suara"
+      ],
+      [
+        "accessibility.html",
+        "Aksesibilitas"
+      ],
+      [
+        "gallery.html",
+        "Gambar"
+      ],
+      [
+        "features.html",
+        "Semua fitur"
+      ]
+    ],
+    "languages_title": "Situs ini dalam bahasa Anda",
+    "mistake": "Apakah Anda menemukan kesalahan, di situs ini atau dalam permainan? <a href=\"{issues}\">Beri tahu kami</a>, boleh dalam Bahasa Indonesia."
+  },
+  "download": {
+    "title": "Unduh oXySol",
+    "lead": "Versi {version}. Gratis, dalam enam belas bahasa. Pilih komputer Anda, lalu ikuti langkah-langkah menuju permainan pertama Anda.",
+    "phone": "oXySol berjalan di komputer, bukan di ponsel atau tablet. Buka halaman ini di komputer Anda untuk mengunduhnya.",
+    "yours": "Sepertinya ini komputer Anda",
+    "jump": "Langsung ke:",
+    "install": "Instal",
+    "install_best": "Pilihan terbaik untuk kebanyakan orang",
+    "portable": "Tanpa instalasi",
+    "steps_install": "Dari unduhan ke permainan pertama",
+    "steps_portable": "Langkah tanpa instalasi",
+    "update": "Perbarui ke versi baru",
+    "remove": "Hapus permainan",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 atau 11",
+      "install_text": "Permainan muncul di menu Start dan dihapus seperti program lain. Tidak perlu kata sandi administrator.",
+      "portable_text": "Ekstrak foldernya dan jalankan permainan. Semuanya tetap di folder itu, bahkan di stik USB.",
+      "files_install": [
+        "Unduh penginstal",
+        "Untuk prosesor ARM"
+      ],
+      "files_portable": [
+        "Unduh folder",
+        "Untuk prosesor ARM"
+      ],
+      "which": "Tidak tahu prosesor Anda? Untuk hampir semua PC, tombol besar adalah pilihan yang tepat. Jika PC Anda memiliki prosesor Snapdragon, ambil berkas ARM. Windows menunjukkannya di Pengaturan, Sistem, Tentang, “Jenis sistem”.",
+      "steps": [
+        "Buka berkas yang Anda unduh. Berkas itu ada di folder <b>Unduhan</b> Anda.",
+        "Windows mungkin menampilkan jendela biru, <b>“Windows melindungi PC Anda”</b>. Jendela itu muncul karena berkasnya tidak ditandatangani: sertifikat itu berbayar, sedangkan permainan ini gratis. Klik <b>Info selengkapnya</b>, lalu <b>Tetap jalankan</b>.",
+        "Penginstal Windows hanya berbahasa Inggris. Terima lisensi (<b>I accept the agreement</b>), lalu klik <b>Next</b> sampai penginstalan selesai. Pilihan lainnya bisa dibiarkan apa adanya.",
+        "Buka <b>menu Start</b>, ketik <b>oXySol</b> dan tekan <kbd>Enter</kbd>. Permainan akan memenuhi layar.",
+        "Pertama kali, permainan menawarkan mode penglihatan rendah; pilih <b>Tidak sekarang</b> jika Anda tidak membutuhkannya. Lalu pilih <b>Permainan baru</b> dengan tetikus atau tombol panah, dan sebuah permainan, misalnya Klondike. Tekan <kbd>?</kbd> untuk bantuan dan <kbd>q</kbd> untuk keluar."
+      ],
+      "steps_portable": [
+        "Buka folder <b>Unduhan</b>, klik kanan berkasnya dan pilih <b>Ekstrak Semua</b>. Jangan jalankan permainan dari dalam berkas zip.",
+        "Buka folder baru itu dan klik dua kali <b>oxysol</b> (atau <b>oxysol.exe</b>).",
+        "Jika Windows menampilkan <b>“Windows melindungi PC Anda”</b>, klik <b>Info selengkapnya</b>, lalu <b>Tetap jalankan</b>."
+      ],
+      "update": "Unduh penginstal baru dan jalankan. Permainan, statistik dan pengaturan Anda tetap tersimpan. Tanpa instalasi: ekstrak folder baru, lalu salin folder <b>data</b> dari yang lama ke dalamnya.",
+      "remove": "Buka Pengaturan, Aplikasi, Aplikasi terpasang, temukan oXySol dan pilih <b>Uninstal</b>. Permainan tersimpan Anda tetap di <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> sampai Anda menghapus folder itu. Tanpa instalasi: hapus folder permainannya."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Chip Apple: M1 atau lebih baru",
+      "install_text": "Menambahkan permainan ke Mac Anda. Anda menjalankannya dengan mengetik satu kata di app Terminal; tidak ada ikon di antara app Anda.",
+      "portable_text": "Ekstrak foldernya dan klik dua kali permainannya. Semuanya tetap di folder itu.",
+      "files_install": [
+        "Unduh penginstal"
+      ],
+      "files_portable": [
+        "Unduh folder"
+      ],
+      "which": "Buka menu Apple, Tentang Mac Ini. Jika pada baris “Chip” tertulis Apple, berkas ini untuk Anda. Tidak ada unduhan untuk Mac dengan prosesor Intel, tetapi Anda bisa <a href=\"{build}\">membangun permainan dari kode sumber</a>.",
+      "steps": [
+        "Buka berkas yang Anda unduh. macOS menyatakan tidak bisa memeriksa berkas itu, karena tidak ditandatangani oleh pengembang terdaftar. Klik <b>Selesai</b>.",
+        "Buka <b>Pengaturan Sistem</b>, lalu <b>Privasi & Keamanan</b>. Gulir ke bawah ke <b>Keamanan</b> dan klik <b>Tetap Buka</b> di samping nama berkas. Konfirmasi dengan kata sandi Anda.",
+        "Ikuti penginstal sampai selesai.",
+        "Tekan <kbd>Command</kbd>+<kbd>Spasi</kbd>, ketik <b>Terminal</b> dan tekan <kbd>Enter</kbd>. Sebuah jendela teks terbuka.",
+        "Buat jendela itu sebesar mungkin: permainan membutuhkan 100 kolom dan 30 baris. Lalu ketik <code>oxysol</code> dan tekan <kbd>Enter</kbd>.",
+        "Pertama kali, permainan menawarkan mode penglihatan rendah; pilih <b>Tidak sekarang</b> jika Anda tidak membutuhkannya. Lalu pilih <b>Permainan baru</b> dan sebuah permainan, misalnya Klondike. Tekan <kbd>?</kbd> untuk bantuan dan <kbd>q</kbd> untuk keluar."
+      ],
+      "steps_portable": [
+        "Klik dua kali berkas yang Anda unduh. Sebuah folder muncul di sampingnya.",
+        "Buka folder itu dan klik dua kali <b>oxysol</b>. macOS menghentikannya pertama kali: klik <b>Selesai</b>, lalu izinkan di <b>Pengaturan Sistem</b>, <b>Privasi & Keamanan</b>, <b>Tetap Buka</b>.",
+        "Klik dua kali <b>oxysol</b> lagi. Permainan terbuka di jendela Terminal; buat jendela itu sebesar mungkin."
+      ],
+      "update": "Unduh penginstal baru dan jalankan. Permainan, statistik dan pengaturan Anda tetap tersimpan. Tanpa instalasi: ekstrak folder baru, lalu salin folder <b>data</b> dari yang lama ke dalamnya.",
+      "remove": "Buka Terminal, ketik <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, tekan <kbd>Enter</kbd> dan masukkan kata sandi Anda. Permainan tersimpan Anda tetap di <code>~/Library/Application Support/oXyFlow.oXySol</code>. Tanpa instalasi: hapus folder permainannya."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora dan lainnya",
+      "install_text": "Permainan muncul di antara program Anda, dengan suara. Berkas pertama untuk Ubuntu 22.04, Debian 12 dan lebih baru, yang kedua untuk Fedora 44 dan lebih baru.",
+      "portable_text": "Untuk Linux lainnya. Semuanya tetap dalam satu folder. Versi ini tidak bersuara.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb untuk ARM",
+        ".rpm untuk ARM"
+      ],
+      "files_portable": [
+        "Unduh folder",
+        "Untuk prosesor ARM"
+      ],
+      "which": "ARM adalah prosesor Raspberry Pi dan beberapa laptop. Ketik <code>uname -m</code> di terminal: <code>x86_64</code> berarti berkas biasa, <code>aarch64</code> berkas ARM.",
+      "steps": [
+        "Buka terminal di folder dengan berkasnya. Banyak pengelola berkas menyediakannya saat Anda mengeklik kanan di dalam folder.",
+        "Di Ubuntu atau Debian ketik <code>sudo apt install ./{deb}</code>. Di Fedora ketik <code>sudo dnf install ./{rpm}</code>. Paket tidak ditandatangani, jadi sistem Anda mungkin meminta konfirmasi. Jika diminta kata sandi, ketik lalu tekan <kbd>Enter</kbd>; tidak ada yang muncul saat Anda mengetik.",
+        "Perbesar jendela terminal: permainan membutuhkan 100 kolom dan 30 baris. Ketik <code>oxysol</code> dan tekan <kbd>Enter</kbd>, atau jalankan oXySol dari daftar program Anda.",
+        "Pertama kali, permainan menawarkan mode penglihatan rendah; pilih <b>Tidak sekarang</b> jika Anda tidak membutuhkannya. Lalu pilih <b>Permainan baru</b> dan sebuah permainan, misalnya Klondike. Tekan <kbd>?</kbd> untuk bantuan dan <kbd>q</kbd> untuk keluar."
+      ],
+      "steps_portable": [
+        "Ekstrak berkas dengan pengelola berkas Anda, atau dengan <code>tar -xzf</code> dan namanya.",
+        "Buka terminal di folder baru, perbesar jendelanya, ketik <code>./oxysol</code> dan tekan <kbd>Enter</kbd>."
+      ],
+      "update": "Unduh paket baru dan pasang dengan cara yang sama. Permainan, statistik dan pengaturan Anda tetap tersimpan. Tanpa instalasi: ekstrak folder baru, lalu salin folder <b>data</b> dari yang lama ke dalamnya.",
+      "remove": "Ketik <code>sudo apt remove oxysol</code> atau <code>sudo dnf remove oxysol</code>. Permainan tersimpan Anda tetap di <code>~/.local/share/oxysol</code>. Tanpa instalasi: hapus folder permainannya."
+    },
+    "other_title": "Perlu diketahui",
+    "other": [
+      "<b>“Terminal terlalu kecil”?</b> Perbesar jendela, atau perkecil teks dengan <kbd>Ctrl</kbd>+<kbd>-</kbd> (di Mac <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Bahasanya salah?</b> Klik bendera di sudut kiri atas menu utama, atau buka Pengaturan.",
+      "<b>Gambarnya tampak salah?</b> Jika Anda melihat kotak atau tanda tanya, jalankan permainan dengan <code>oxysol --ascii</code>.",
+      "<b>Memeriksa berkas:</b> <a href=\"{sums}\">daftar checksum</a> menunjukkan apakah unduhan Anda lengkap dan tidak berubah.",
+      "<b>Versi lain:</b> semuanya ada di <a href=\"{releases}\">halaman rilis</a>.",
+      "<b>Sistem lain:</b> lihat <a href=\"{build}\">Bangun dari kode sumber</a>."
+    ]
+  }
+}

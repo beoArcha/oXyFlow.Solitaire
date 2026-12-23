@@ -1,7 +1,6 @@
-# Screenshot e animazioni
+# Immagini
 
-Ogni immagine di questa pagina è generata dal gioco vero e proprio con `cargo xtask-art screenshots`, quindi mostra
-quello che il programma disegna.
+Il gioco stesso disegna ogni immagine in questa pagina, quindi questo è ciò che vedrai.
 
 ## Giochi
 
@@ -33,9 +32,9 @@ quello che il programma disegna.
 
 ![Vespa](../img/it/wasp.svg)
 
-### Tre topi ciechi
+### Tre topolini ciechi
 
-![Tre topi ciechi](../img/it/three-blind-mice.svg)
+![Tre topolini ciechi](../img/it/three-blind-mice.svg)
 
 ### Golf
 
@@ -65,27 +64,27 @@ quello che il programma disegna.
 
 ### Aiuto
 
-![La finestra di aiuto con l’elenco di tutti i tasti](../img/it/help.svg)
+![La finestra di aiuto che elenca ogni tasto](../img/it/help.svg)
 
 ### Suggerimenti e pannello della guida
 
-![Un suggerimento evidenziato sul tavolo e spiegato nel pannello della guida](../img/it/guide.svg)
+![Un suggerimento segnato sul tavolo, spiegato nel pannello della guida](../img/it/guide.svg)
 
 ### Obiettivi
 
-![La schermata degli obiettivi](../img/it/achievements.svg)
+![La schermata degli Obiettivi](../img/it/achievements.svg)
 
 ## Animazioni
 
 ### Una mossa
 
-![Animazione: il cursore prende l’asso di fiori e lo posa su una pila di base](../img/it/anim-move.svg)
+![Animazione: il cursore prende l'asso di fiori e lo posa su una fondazione](../img/it/anim-move.svg)
 
-Se il tuo sistema chiede di ridurre il movimento, le animazioni mostrano l’ultimo fotogramma invece di muoversi.
+Se il tuo sistema chiede movimento ridotto, le animazioni mostrano l'ultimo fotogramma invece di muoversi.
 
-## Temi
+## Temi {#themes}
 
-I sette temi, ciascuno nella stessa posizione:
+Sette degli undici temi, ciascuno con le stesse carte:
 
 ![Il tema Scuro](../img/it/theme-dark.svg)
 

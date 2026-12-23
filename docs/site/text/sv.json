@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: tjugotre gratis patiensspel i ett litet program för Windows, Mac och Linux. Spela med musen eller tangentbordet.",
+  "menu": {
+    "home": "Hem",
+    "download": "Ladda ner",
+    "language": "Språk",
+    "skip": "Hoppa till texten",
+    "contents": "Innehåll",
+    "toggle": "Visa eller dölj menyn",
+    "theme": "Ändra färgerna på den här sidan",
+    "search": "Sök på webbplatsen",
+    "code": "Källkod på GitHub",
+    "pages": "Föregående och nästa sida",
+    "previous": "Föregående sida",
+    "next": "Nästa sida"
+  },
+  "suggestion": {
+    "text": "Den här sidan finns också på svenska.",
+    "open": "Läs den på svenska",
+    "close": "Stäng"
+  },
+  "home": {
+    "tagline": "Tjugotre patiensspel i ett litet program",
+    "lead": "Klondike, Spindeln, FreeCell och många fler, med musen eller tangentbordet. Gratis, utan reklam och utan konto, och det fungerar utan internet.",
+    "button": "Ladda ner spelet",
+    "button_for": "Ladda ner för {system}",
+    "under": "Version {version}, för Windows, Mac och Linux",
+    "picture": "Ett parti Klondike i oXySol: sju kolumner med kort på ett grönt bord",
+    "terminal_title": "Spelet körs i en terminal. Vad är det?",
+    "terminal": "En terminal är ett enkelt fönster som bara visar text. oXySol ritar sina kort där med tecken och färger. I Windows startar du det från Startmenyn precis som andra program. På en Mac skriver du ett ord, <code>oxysol</code>.",
+    "why_title": "Därför kan du gilla det",
+    "why": [
+      [
+        "Givar du kan vinna",
+        "Be om en giv som bevisligen går att vinna, eller välj en av fem svårighetsnivåer."
+      ],
+      [
+        "Hjälp när du behöver den",
+        "Tips, ångra-funktion och en panel som listar varje drag du kan göra just nu."
+      ],
+      [
+        "Skonsamt för ögonen",
+        "Stora kort, stark kontrast, lägen för färgblindhet och tecken utöver färgerna."
+      ],
+      [
+        "Ditt språk",
+        "Spelet finns på sexton språk. Du kan byta när som helst."
+      ]
+    ],
+    "more_title": "Se dig omkring",
+    "more": [
+      [
+        "rules.html",
+        "Regler för varje spel"
+      ],
+      [
+        "controls.html",
+        "Tangenter och mus"
+      ],
+      [
+        "questions.html",
+        "Frågor och svar"
+      ],
+      [
+        "looks.html",
+        "Kort, teman och ljud"
+      ],
+      [
+        "accessibility.html",
+        "Tillgänglighet"
+      ],
+      [
+        "gallery.html",
+        "Bilder"
+      ],
+      [
+        "features.html",
+        "Allt spelet kan"
+      ]
+    ],
+    "languages_title": "Den här webbplatsen på ditt språk",
+    "mistake": "Hittade du ett fel, på den här webbplatsen eller i spelet? <a href=\"{issues}\">Skriv till oss</a>, gärna på svenska."
+  },
+  "download": {
+    "title": "Ladda ner oXySol",
+    "lead": "Version {version}. Gratis, på alla sexton språk. Välj din dator, följ sedan stegen till ditt första spel.",
+    "phone": "oXySol fungerar på datorer, inte på telefoner eller surfplattor. Öppna den här sidan på din dator för att ladda ner det.",
+    "yours": "Det ser ut som din dator",
+    "jump": "Gå till:",
+    "install": "Installera",
+    "install_best": "Bäst för de flesta",
+    "portable": "Utan att installera",
+    "steps_install": "Från nedladdning till första spelet",
+    "steps_portable": "Steg utan installation",
+    "update": "Uppdatera till en ny version",
+    "remove": "Ta bort spelet",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 eller 11",
+      "install_text": "Spelet visas i Startmenyn och tas bort precis som andra program. Inget administratörslösenord behövs.",
+      "portable_text": "Packa upp mappen och starta spelet. Allt stannar i den mappen, även på ett USB-minne.",
+      "files_install": [
+        "Ladda ner installationsprogrammet",
+        "För en ARM-processor"
+      ],
+      "files_portable": [
+        "Ladda ner mappen",
+        "För en ARM-processor"
+      ],
+      "which": "Osäker på processorn? För nästan alla datorer är den stora knappen rätt. Om din PC har en Snapdragon-processor tar du ARM-filen. Windows visar det under Inställningar, System, Om, ”Systemtyp”.",
+      "steps": [
+        "Öppna filen du laddade ner. Den finns i mappen <b>Hämtade filer</b>.",
+        "Windows kan visa ett blått fönster, <b>”Windows skyddade datorn”</b>. Det visas eftersom filen inte är signerad: ett certifikat kostar pengar och det här spelet är gratis. Klicka på <b>Mer information</b>, sedan på <b>Kör ändå</b>.",
+        "Installationsprogrammet finns bara på engelska. Acceptera licensen (<b>I accept the agreement</b>) och klicka sedan på <b>Next</b> tills installationen är klar. Du kan lämna resten som det är.",
+        "Öppna <b>Startmenyn</b>, skriv <b>oXySol</b> och tryck på <kbd>Enter</kbd>. Spelet fyller skärmen.",
+        "Första gången erbjuder spelet sitt läge för nedsatt syn; välj <b>Inte nu</b> om du inte behöver det. Välj sedan <b>Nytt spel</b> med musen eller piltangenterna och ett spel, till exempel Klondike. Tryck på <kbd>?</kbd> för hjälp och <kbd>q</kbd> för att avsluta."
+      ],
+      "steps_portable": [
+        "Öppna mappen <b>Hämtade filer</b>, högerklicka på filen och välj <b>Extrahera alla</b>. Starta inte spelet från zip-filen.",
+        "Öppna den nya mappen och dubbelklicka på <b>oxysol</b> (eller <b>oxysol.exe</b>).",
+        "Om Windows visar <b>”Windows skyddade datorn”</b>, klicka på <b>Mer information</b>, sedan på <b>Kör ändå</b>."
+      ],
+      "update": "Ladda ner det nya installationsprogrammet och kör det. Dina spel, din statistik och dina inställningar finns kvar. Utan installation: packa upp den nya mappen och kopiera sedan mappen <b>data</b> från den gamla till den nya.",
+      "remove": "Öppna Inställningar, Appar, Installerade appar, hitta oXySol och välj <b>Avinstallera</b>. Dina sparade spel finns kvar i <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> tills du tar bort den mappen. Utan installation: ta bort spelets mapp."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Apple-chip: M1 eller senare",
+      "install_text": "Lägger till spelet på din Mac. Du startar det genom att skriva ett ord i appen Terminal; det finns ingen ikon bland dina appar.",
+      "portable_text": "Packa upp mappen och dubbelklicka på spelet. Allt stannar i den mappen.",
+      "files_install": [
+        "Ladda ner installationsprogrammet"
+      ],
+      "files_portable": [
+        "Ladda ner mappen"
+      ],
+      "which": "Öppna Apple-menyn, Om den här datorn. Om det står Apple på raden ”Chip” är den här filen för dig. Det finns ingen nedladdning för en Mac med Intel-processor, men du kan <a href=\"{build}\">bygga spelet själv</a>.",
+      "steps": [
+        "Öppna filen du laddade ner. macOS säger att den inte kan kontrollera filen eftersom den inte är signerad av en registrerad utvecklare. Klicka på <b>Klar</b>.",
+        "Öppna <b>Systeminställningar</b>, sedan <b>Integritet och säkerhet</b>. Bläddra ner till <b>Säkerhet</b> och klicka på <b>Öppna ändå</b> bredvid filens namn. Bekräfta med ditt lösenord.",
+        "Följ installationsprogrammet till slutet.",
+        "Tryck på <kbd>Command</kbd>+<kbd>Mellanslag</kbd>, skriv <b>Terminal</b> och tryck på <kbd>Enter</kbd>. Ett fönster med text öppnas.",
+        "Gör det fönstret så stort du kan: spelet behöver 100 kolumner och 30 rader. Skriv sedan <code>oxysol</code> och tryck på <kbd>Enter</kbd>.",
+        "Första gången erbjuder spelet sitt läge för nedsatt syn; välj <b>Inte nu</b> om du inte behöver det. Välj sedan <b>Nytt spel</b> och ett spel, till exempel Klondike. Tryck på <kbd>?</kbd> för hjälp och <kbd>q</kbd> för att avsluta."
+      ],
+      "steps_portable": [
+        "Dubbelklicka på filen du laddade ner. En mapp visas bredvid den.",
+        "Öppna mappen och dubbelklicka på <b>oxysol</b>. macOS stoppar det första gången: klicka på <b>Klar</b>, tillåt det sedan under <b>Systeminställningar</b>, <b>Integritet och säkerhet</b>, <b>Öppna ändå</b>.",
+        "Dubbelklicka på <b>oxysol</b> igen. Det öppnas i ett Terminal-fönster; gör det fönstret så stort du kan."
+      ],
+      "update": "Ladda ner det nya installationsprogrammet och kör det. Dina spel, din statistik och dina inställningar finns kvar. Utan installation: packa upp den nya mappen och kopiera sedan mappen <b>data</b> från den gamla till den nya.",
+      "remove": "Öppna Terminal, skriv <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, tryck på <kbd>Enter</kbd> och ange ditt lösenord. Dina sparade spel finns kvar i <code>~/Library/Application Support/oXyFlow.oXySol</code>. Utan installation: ta bort spelets mapp."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora och andra",
+      "install_text": "Spelet visas bland dina program, med ljud. Den första filen är för Ubuntu 22.04, Debian 12 och senare, den andra för Fedora 44 och senare.",
+      "portable_text": "För alla andra Linux-system. Allt stannar i en mapp. Den här versionen har inget ljud.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb för ARM",
+        ".rpm för ARM"
+      ],
+      "files_portable": [
+        "Ladda ner mappen",
+        "För en ARM-processor"
+      ],
+      "which": "ARM är processorn i en Raspberry Pi och i vissa bärbara datorer. Skriv <code>uname -m</code> i en terminal: <code>x86_64</code> betyder de vanliga filerna, <code>aarch64</code> ARM-filerna.",
+      "steps": [
+        "Öppna en terminal i mappen med filen. I många filhanterare går det med ett högerklick i mappen.",
+        "På Ubuntu eller Debian skriver du <code>sudo apt install ./{deb}</code>. På Fedora skriver du <code>sudo dnf install ./{rpm}</code>. Paketen är inte signerade, så ditt system kan be dig bekräfta. Om det frågar efter ditt lösenord skriver du det och trycker på <kbd>Enter</kbd>; inget syns medan du skriver.",
+        "Gör terminalfönstret stort: spelet behöver 100 kolumner och 30 rader. Skriv <code>oxysol</code> och tryck på <kbd>Enter</kbd>, eller starta oXySol från din programlista.",
+        "Första gången erbjuder spelet sitt läge för nedsatt syn; välj <b>Inte nu</b> om du inte behöver det. Välj sedan <b>Nytt spel</b> och ett spel, till exempel Klondike. Tryck på <kbd>?</kbd> för hjälp och <kbd>q</kbd> för att avsluta."
+      ],
+      "steps_portable": [
+        "Packa upp filen med din filhanterare, eller med <code>tar -xzf</code> och dess namn.",
+        "Öppna en terminal i den nya mappen, gör fönstret stort, skriv <code>./oxysol</code> och tryck på <kbd>Enter</kbd>."
+      ],
+      "update": "Ladda ner det nya paketet och installera det på samma sätt. Dina spel, din statistik och dina inställningar finns kvar. Utan installation: packa upp den nya mappen och kopiera sedan mappen <b>data</b> från den gamla till den nya.",
+      "remove": "Skriv <code>sudo apt remove oxysol</code> eller <code>sudo dnf remove oxysol</code>. Dina sparade spel finns kvar i <code>~/.local/share/oxysol</code>. Utan installation: ta bort spelets mapp."
+    },
+    "other_title": "Bra att veta",
+    "other": [
+      "<b>”Terminalen är för liten”?</b> Gör fönstret större, eller gör texten mindre med <kbd>Ctrl</kbd>+<kbd>-</kbd> (på en Mac <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Fel språk?</b> Klicka på flaggan i det övre vänstra hörnet av huvudmenyn, eller öppna Inställningar.",
+      "<b>Bilden ser fel ut?</b> Om du ser rutor eller frågetecken, starta spelet med <code>oxysol --ascii</code>.",
+      "<b>Kontrollera en fil:</b> <a href=\"{sums}\">listan över kontrollsummor</a> visar om din nedladdning är komplett och oförändrad.",
+      "<b>En annan version:</b> alla finns på <a href=\"{releases}\">versionssidan</a>.",
+      "<b>Ett annat system:</b> se <a href=\"{build}\">Bygg från källkod</a>."
+    ]
+  }
+}

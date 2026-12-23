@@ -1,0 +1,52 @@
+# Karten, Designs und Ton
+
+Alles auf dieser Seite findest du in den **Einstellungen**. Der Reiter **Beliebt** sammelt, was am häufigsten geändert
+wird. Auf den Reitern mit Bildern zeigt die Vorschau neben der Liste eine Änderung, bevor du sie übernimmst.
+
+## Karten
+
+- **Neun Vorderseiten-Stile:** International, Französisch, Deutsch, Italienisch, Spanisch, Portugiesisch, Schweizer,
+  Ungarisch und Russisch, jeder mit eigenen Farbzeichen oder Buchstaben auf Buben, Damen und Königen.
+- **Drei Rückseiten-Stile:** Gitter, Ornament und Schneemänner. Die **Rückseitenfarbe** ist eine eigene Wahl.
+- **Vorderseitenfarbe:** die Farbe des Designs, Weiß, Elfenbein, Hellgrau oder Dunkel.
+- **Vierfarbiges Deck:** Pik schwarz, Herz rot, Karo blau und Kreuz grün.
+- **Kartengröße:** `]` macht die Karten größer, `[` macht sie kleiner und `0` lässt das Spiel die Größe wählen, die
+  ins Fenster passt.
+- **Tisch:** seine Farbe (die des Designs, Grünfilz, Blau, Rot, Grau, Braun oder Schwarz) und seine Struktur
+  (Schlicht, Filz oder Linien).
+
+## Designs
+
+Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt elf: Dunkel, Hell, Hoher Kontrast, Monokai,
+Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night und Miami-Tag. Sieben davon stehen in den
+[Bildern](gallery.md#themes).
+
+Du kannst auch ein eigenes erstellen: Lege eine Datei namens `theme.toml` in den
+[Ordner des Spiels](questions.md#files). Sie erscheint dann in der Liste als **Benutzerdefiniert**, wenn ihre Farben
+gut lesbar sind.
+
+## Die Kartenschrift {#card-font}
+
+Das Spiel braucht keine besondere Schrift. Wenn du feinere Kartenbilder möchtest, bringt es seine eigene Schrift mit:
+**oXySol Mono**.
+
+1. **Installiere die Schrift.** Wenn du das Spiel installiert hast, ist das schon erledigt. Wenn du es ohne Installation
+   nutzt, öffne den Ordner `fonts` neben dem Spiel und installiere die Datei `oXySolMono-Regular.ttf`.
+2. **Lass dein Terminal sie nutzen.** In der klassischen Windows-Konsole stellst du in den Einstellungen, Bildschirm,
+   **oXySol-Schrift** auf Ein. In jedem anderen Terminal wählst du die Schrift `oXySol Mono` in den Einstellungen
+   dieses Terminals.
+3. **Wähle sie unter Symbole** in den Einstellungen, Bildschirm. Das Spiel zeigt einige Kartenzeichen und fragt, ob sie
+   richtig aussehen. Wenn du mit Nein antwortest, ändert sich nichts.
+
+## Ton und Musik
+
+Der Reiter **Ton** hat einen Schalter und eine Lautstärke für die Musik, die Spieleffekte, die Gewinneffekte und die
+Menüeffekte.
+
+- **Klangfarbe:** Sanft oder Retro. Sie ändert, wie jeder Ton und jedes Musikstück gespielt wird.
+- **Musik:** Jazz, Pop, Elektro, Ruhig und Winterfeiertage. Die Stücke der Winterfeiertage sind Winterlieder und bleiben
+  aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in den Menüs.
+- **Gewinnfeier:** ein Trommelwirbel, Fanfaren oder eine zufällige Wahl.
+- **Player:** jedes Stück in voller Länge hören.
+
+Keinen Ton gibt es in der Linux-Version ohne Installation und bei einer entfernten Verbindung (SSH).

@@ -1,20 +1,23 @@
 # Compila dai sorgenti
 
-Si compila il branch `release`, che contiene l’ultimo commit ad aver superato il controllo completo su Linux, Windows
-e macOS.
+Quasi nessuno ha bisogno di questa pagina: la [pagina di download](install.md) ha un gioco pronto per
+Windows, Mac e Linux. Gli script e le loro opzioni sono descritti in dettaglio in
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
+
+Compili il branch `release`, che contiene l'ultimo commit che ha passato il controllo completo su Linux, Windows e macOS.
 
 ## Con gli script di installazione (consigliato)
 
-Gli script nella cartella `build/` controllano prima tutte le dipendenze richieste, poi compilano e installano `oxysol`
-in `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` su Windows):
+Gli script in `build/` controllano ogni dipendenza richiesta prima di compilare e installare `oxysol` in `~/.cargo/bin`
+(`%USERPROFILE%\.cargo\bin` su Windows):
 
 - `--check` — si ferma alla prima dipendenza mancante, con un codice di uscita diverso da zero.
-- `--list` — elenca tutte le dipendenze mancanti e il comando di installazione per il tuo sistema.
-- `--install` — chiede conferma prima di installare le dipendenze mancanti con il gestore di pacchetti, ricontrolla e
-  compila solo se il secondo controllo ha successo.
-- `--no-audio` — salta su Linux il controllo di ALSA/`pkg-config` e compila con `--no-default-features`.
+- `--list` — elenca ogni dipendenza mancante e il comando di installazione per il tuo sistema.
+- `--install` — chiede prima di installare le dipendenze mancanti tramite il tuo gestore di pacchetti, ricontrolla, e
+  compila solo se il secondo controllo passa.
+- `--no-audio` — salta il controllo di ALSA/`pkg-config` su Linux e compila con `--no-default-features`.
 
-Senza un’opzione di modalità, un terminale interattivo chiede quale modalità usare; un’esecuzione non interattiva si
+Senza un flag di modalità, un terminale interattivo chiede quale modalità usare; un'esecuzione non interattiva si
 comporta come `--list`.
 
 **Linux e macOS** (`--check` e `--list` verificati in CI; `--install` non ancora verificato):
@@ -33,22 +36,22 @@ Sostituisci `--list` con `--install` per installare le dipendenze mancanti e com
 
 ## Passaggi manuali
 
-**Serve Rust.** Installalo con [rustup](https://rustup.rs). La toolchain esatta è fissata in `rust-toolchain.toml`;
-rustup la riconosce da solo e la installa alla prima compilazione, quindi non serve nessun’altra configurazione. La
-compilazione include anche un po’ di codice C (SQLite), quindi serve una toolchain C:
+**Rust è richiesto.** Installalo con [rustup](https://rustup.rs). La toolchain esatta è fissata in
+`rust-toolchain.toml`; rustup la sceglie da solo e la installa al primo build, quindi non serve altra configurazione.
+Il build compila anche un po' di codice C (SQLite), quindi serve una toolchain C:
 
-- **Windows:** i Build Tools di Visual Studio (o Visual Studio) con il carico di lavoro «Sviluppo di applicazioni
-  desktop con C++» («Desktop development with C++»). rustup si offre di installarli.
+- **Windows:** i Build Tools di Visual Studio (o Visual Studio) con il workload "Desktop development with C++".
+  rustup offre di installarli.
 - **macOS:** gli strumenti da riga di comando di Xcode: `xcode-select --install`.
-- **Linux:** un compilatore C (`gcc` o `cc`), `curl` e `tar`. Per l’audio servono anche `pkg-config` e gli header di ALSA,
-  per esempio `sudo apt install build-essential pkg-config libasound2-dev` su Debian e Ubuntu. Senza di essi compila con
-  `cargo build --release --no-default-features`, che esclude l’audio.
+- **Linux:** un compilatore C (`gcc` o `cc`), `curl` e `tar`. Per il suono, anche `pkg-config` e gli header ALSA, per
+  esempio `sudo apt install build-essential pkg-config libasound2-dev` su Debian e Ubuntu. Senza di essi, compila con
+  `cargo build --release --no-default-features`, che lascia fuori il suono.
 
-La prima compilazione richiede qualche minuto.
+Il primo build richiede qualche minuto.
 
 ## Windows (PowerShell)
 
-Verificato su Windows 10 il 19/11/2026.
+Verificato su Windows 10 il 2026-11-19.
 
 ```powershell
 curl.exe -L -o oxysol-source.zip https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.zip
@@ -84,20 +87,19 @@ cargo build --release
 
 ## Dove finisce il programma
 
-La compilazione scrive il programma in `target/release/oxysol` (`target\release\oxysol.exe` su Windows) dentro la
-cartella estratta. Avvialo da lì oppure copialo in una cartella del tuo `PATH`.
+Il build scrive il programma in `target/release/oxysol` (`target\release\oxysol.exe` su Windows) dentro la cartella
+decompattata. Avvialo da lì, o copialo in una cartella del tuo `PATH`.
 
-## In alternativa: cargo install
+## Alternativa: cargo install
 
-Se preferisci, cargo può scaricare, compilare e installare il programma in un solo passaggio. I requisiti sono gli
-stessi indicati sopra.
+Se preferisci, cargo può scaricare, compilare e installare il programma in un solo passo. Servono gli stessi requisiti indicati sopra.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
-Così `oxysol` finisce nella cartella `bin` di cargo (`~/.cargo/bin`, oppure `%USERPROFILE%\.cargo\bin` su Windows), che
-rustup aggiunge al tuo `PATH`. Poi esegui `oxysol`. Verificato su Windows 10 il 19/11/2026; su Linux e macOS non ancora
-verificato.
+Questo mette `oxysol` nella cartella `bin` di cargo (`~/.cargo/bin`, o `%USERPROFILE%\.cargo\bin` su Windows), che
+rustup aggiunge al tuo `PATH`. Poi esegui `oxysol`. Verificato su Windows 10 il 2026-11-19; su Linux e macOS non è
+ancora verificato.
 
-Per aggiornare, ripeti i passaggi: il download contiene sempre la versione più recente del branch `release`.
+Per aggiornare, ripeti i passi: il download contiene sempre il branch `release` più nuovo.

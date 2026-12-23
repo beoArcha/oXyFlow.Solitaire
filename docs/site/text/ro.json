@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: douăzeci și trei de jocuri solitaire gratuite într-un singur program mic pentru Windows, Mac și Linux. Joacă cu mouse-ul sau cu tastatura.",
+  "menu": {
+    "home": "Acasă",
+    "download": "Descărcare",
+    "language": "Limbă",
+    "skip": "Sari la text",
+    "contents": "Cuprins",
+    "toggle": "Arată sau ascunde meniul",
+    "theme": "Schimbă culorile acestei pagini",
+    "search": "Caută pe acest site",
+    "code": "Cod sursă pe GitHub",
+    "pages": "Pagina anterioară și următoarea",
+    "previous": "Pagina anterioară",
+    "next": "Pagina următoare"
+  },
+  "suggestion": {
+    "text": "Această pagină există și în română.",
+    "open": "Citește-o în română",
+    "close": "Închide"
+  },
+  "home": {
+    "tagline": "Douăzeci și trei de jocuri solitaire într-un program mic",
+    "lead": "Klondike, Spider, FreeCell și multe altele, cu mouse-ul sau cu tastatura. Gratuit, fără reclame și fără cont. Nu are nevoie de internet.",
+    "button": "Descarcă jocul",
+    "button_for": "Descarcă pentru {system}",
+    "under": "Versiunea {version}, pentru Windows, Mac și Linux",
+    "picture": "O partidă de Klondike în oXySol: șapte coloane de cărți pe o masă verde",
+    "terminal_title": "Rulează într-un terminal. Ce este acela?",
+    "terminal": "Un terminal este o fereastră simplă care arată doar text. oXySol își desenează cărțile acolo cu caractere și culori. Pe Windows îl pornești din meniul Start ca orice alt program. Pe Mac scrii un singur cuvânt, <code>oxysol</code>.",
+    "why_title": "De ce ți-ar putea plăcea",
+    "why": [
+      [
+        "Mâini care se pot câștiga",
+        "Cere o mână despre care s-a dovedit că se poate câștiga sau alege unul dintre cele cinci nivele de dificultate."
+      ],
+      [
+        "Ajutor când ai nevoie",
+        "Indicii, anularea mutărilor și un panou cu toate mutările pe care le poți face acum."
+      ],
+      [
+        "Odihnitor pentru ochi",
+        "Cărți mari, contrast puternic, moduri pentru daltonism și semne pe lângă culori."
+      ],
+      [
+        "Limba ta",
+        "Jocul este disponibil în șaisprezece limbi. Poți schimba limba oricând."
+      ]
+    ],
+    "more_title": "Descoperă site-ul",
+    "more": [
+      [
+        "rules.html",
+        "Regulile fiecărui joc"
+      ],
+      [
+        "controls.html",
+        "Taste și mouse"
+      ],
+      [
+        "questions.html",
+        "Întrebări și răspunsuri"
+      ],
+      [
+        "looks.html",
+        "Cărți, teme și sunet"
+      ],
+      [
+        "accessibility.html",
+        "Accesibilitate"
+      ],
+      [
+        "gallery.html",
+        "Imagini din joc"
+      ],
+      [
+        "features.html",
+        "Tot ce poate face jocul"
+      ]
+    ],
+    "languages_title": "Acest site în limba ta",
+    "mistake": "Ai găsit o greșeală, pe acest site sau în joc? <a href=\"{issues}\">Spune-ne</a>. Poți scrie și în română."
+  },
+  "download": {
+    "title": "Descarcă oXySol",
+    "lead": "Versiunea {version}. Gratuit, în toate cele șaisprezece limbi. Alege-ți computerul, apoi urmează pașii până la primul joc.",
+    "phone": "oXySol funcționează pe computere, nu pe telefoane sau tablete. Deschide această pagină pe computer ca să îl descarci.",
+    "yours": "Se pare că acesta este computerul tău",
+    "jump": "Mergi la:",
+    "install": "Instalare",
+    "install_best": "Cea mai bună alegere pentru majoritatea",
+    "portable": "Fără instalare",
+    "steps_install": "De la descărcare până la primul joc",
+    "steps_portable": "Pașii fără instalare",
+    "update": "Actualizare la o versiune nouă",
+    "remove": "Dezinstalarea jocului",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 sau 11",
+      "install_text": "Jocul apare în meniul Start și se dezinstalează ca orice alt program. Nu ai nevoie de parola de administrator.",
+      "portable_text": "Dezarhivează folderul și pornește jocul. Totul rămâne în acel folder, chiar și pe un stick USB.",
+      "files_install": [
+        "Descarcă instalatorul",
+        "Pentru un procesor ARM"
+      ],
+      "files_portable": [
+        "Descarcă folderul",
+        "Pentru un procesor ARM"
+      ],
+      "which": "Nu știi ce procesor ai? Pentru aproape orice PC, alege fișierul de la butonul mare. Dacă PC-ul tău are un procesor Snapdragon, alege fișierul ARM. Windows arată acest lucru în Setări, Sistem, Despre, „Tip sistem”.",
+      "steps": [
+        "Deschide fișierul pe care l-ai descărcat. Este în folderul <b>Descărcări</b>.",
+        "Windows poate afișa o fereastră albastră, <b>„Windows a protejat computerul”</b>. Apare pentru că fișierul nu este semnat: un certificat costă bani, iar acest joc este gratuit. Dă clic pe <b>Mai multe informații</b>, apoi pe <b>Rulați oricum</b>.",
+        "Instalatorul este doar în engleză. Acceptă licența (<b>I accept the agreement</b>), apoi dă clic pe <b>Next</b> până se termină instalarea. Restul îl poți lăsa așa cum este.",
+        "Deschide <b>meniul Start</b>, scrie <b>oXySol</b> și apasă <kbd>Enter</kbd>. Jocul umple ecranul.",
+        "Prima dată, jocul îți oferă modul pentru vedere scăzută; alege <b>Nu acum</b> dacă nu ai nevoie de el. Apoi alege <b>Joc nou</b> cu mouse-ul sau cu tastele săgeți și un joc, de exemplu Klondike. Apasă <kbd>?</kbd> pentru ajutor și <kbd>q</kbd> pentru a ieși."
+      ],
+      "steps_portable": [
+        "Deschide folderul <b>Descărcări</b>, dă clic dreapta pe fișier și alege <b>Extragere totală</b>. Nu porni jocul din interiorul fișierului zip.",
+        "Deschide folderul nou și dă dublu clic pe <b>oxysol</b> (sau pe <b>oxysol.exe</b>).",
+        "Dacă Windows afișează <b>„Windows a protejat computerul”</b>, dă clic pe <b>Mai multe informații</b>, apoi pe <b>Rulați oricum</b>."
+      ],
+      "update": "Descarcă noul instalator și rulează-l. Jocurile, statisticile și setările tale se păstrează. Fără instalare: dezarhivează folderul nou, apoi copiază în el folderul <b>data</b> din cel vechi.",
+      "remove": "Deschide Setări, Aplicații, Aplicații instalate, găsește oXySol și alege <b>Dezinstalează</b>. Jocurile salvate rămân în <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> până ștergi acel folder. Fără instalare: șterge folderul jocului."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Cip Apple: M1 sau mai nou",
+      "install_text": "Adaugă jocul pe Macul tău. Îl pornești scriind un singur cuvânt în aplicația Terminal; nu are o pictogramă între aplicațiile tale.",
+      "portable_text": "Dezarhivează folderul și dă dublu clic pe joc. Totul rămâne în acel folder.",
+      "files_install": [
+        "Descarcă instalatorul"
+      ],
+      "files_portable": [
+        "Descarcă folderul"
+      ],
+      "which": "Deschide meniul Apple, Despre acest Mac. Dacă la linia „Cip” scrie Apple, acest fișier este pentru tine. Nu există o descărcare pentru un Mac cu procesor Intel, dar poți <a href=\"{build}\">compila jocul din codul sursă</a>.",
+      "steps": [
+        "Deschide fișierul pe care l-ai descărcat. macOS spune că nu poate verifica fișierul, pentru că nu este semnat de un dezvoltator înregistrat. Dă clic pe <b>Gata</b>.",
+        "Deschide <b>Setări sistem</b>, apoi <b>Confidențialitate și securitate</b>. Derulează în jos până la <b>Securitate</b> și dă clic pe <b>Deschide oricum</b> lângă numele fișierului. Confirmă cu parola ta.",
+        "Urmează instalatorul până la capăt.",
+        "Apasă <kbd>Command</kbd>+<kbd>Spațiu</kbd>, scrie <b>Terminal</b> și apasă <kbd>Enter</kbd>. Se deschide o fereastră cu text.",
+        "Fă acea fereastră cât mai mare: jocul are nevoie de 100 de coloane și 30 de rânduri. Apoi scrie <code>oxysol</code> și apasă <kbd>Enter</kbd>.",
+        "Prima dată, jocul îți oferă modul pentru vedere scăzută; alege <b>Nu acum</b> dacă nu ai nevoie de el. Apoi alege <b>Joc nou</b> și un joc, de exemplu Klondike. Apasă <kbd>?</kbd> pentru ajutor și <kbd>q</kbd> pentru a ieși."
+      ],
+      "steps_portable": [
+        "Dă dublu clic pe fișierul pe care l-ai descărcat. Lângă el apare un folder.",
+        "Deschide folderul și dă dublu clic pe <b>oxysol</b>. Prima dată macOS îl blochează: dă clic pe <b>Gata</b>, apoi permite-l în <b>Setări sistem</b>, <b>Confidențialitate și securitate</b>, <b>Deschide oricum</b>.",
+        "Dă din nou dublu clic pe <b>oxysol</b>. Se deschide într-o fereastră Terminal; fă acea fereastră cât mai mare."
+      ],
+      "update": "Descarcă noul instalator și rulează-l. Jocurile, statisticile și setările tale se păstrează. Fără instalare: dezarhivează folderul nou, apoi copiază în el folderul <b>data</b> din cel vechi.",
+      "remove": "Deschide Terminal, scrie <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, apasă <kbd>Enter</kbd> și introdu parola. Jocurile salvate rămân în <code>~/Library/Application Support/oXyFlow.oXySol</code>. Fără instalare: șterge folderul jocului."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora și altele",
+      "install_text": "Jocul apare între programele tale, cu sunet. Primul fișier este pentru Ubuntu 22.04, Debian 12 și mai noi, al doilea pentru Fedora 44 și mai noi.",
+      "portable_text": "Pentru orice alt Linux. Totul rămâne într-un singur folder. Această versiune nu are sunet.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb pentru ARM",
+        ".rpm pentru ARM"
+      ],
+      "files_portable": [
+        "Descarcă folderul",
+        "Pentru un procesor ARM"
+      ],
+      "which": "ARM este procesorul de la Raspberry Pi și de la unele laptopuri. Scrie <code>uname -m</code> într-un terminal: <code>x86_64</code> înseamnă fișierele normale, <code>aarch64</code> fișierele ARM.",
+      "steps": [
+        "Deschide un terminal în folderul cu fișierul. În multe programe de gestionare a fișierelor poți face asta cu clic dreapta în folder.",
+        "Pe Ubuntu sau Debian scrie <code>sudo apt install ./{deb}</code>. Pe Fedora scrie <code>sudo dnf install ./{rpm}</code>. Pachetele nu sunt semnate, așa că sistemul tău poate cere să confirmi. Dacă îți cere parola, scrie-o și apasă <kbd>Enter</kbd>; nu apare nimic în timp ce scrii.",
+        "Fă fereastra terminalului mare: jocul are nevoie de 100 de coloane și 30 de rânduri. Scrie <code>oxysol</code> și apasă <kbd>Enter</kbd>, sau pornește oXySol din lista de programe.",
+        "Prima dată, jocul îți oferă modul pentru vedere scăzută; alege <b>Nu acum</b> dacă nu ai nevoie de el. Apoi alege <b>Joc nou</b> și un joc, de exemplu Klondike. Apasă <kbd>?</kbd> pentru ajutor și <kbd>q</kbd> pentru a ieși."
+      ],
+      "steps_portable": [
+        "Dezarhivează fișierul cu managerul de fișiere sau cu <code>tar -xzf</code> și numele lui.",
+        "Deschide un terminal în folderul nou, fă fereastra mare, scrie <code>./oxysol</code> și apasă <kbd>Enter</kbd>."
+      ],
+      "update": "Descarcă noul pachet și instalează-l la fel. Jocurile, statisticile și setările tale se păstrează. Fără instalare: dezarhivează folderul nou, apoi copiază în el folderul <b>data</b> din cel vechi.",
+      "remove": "Scrie <code>sudo apt remove oxysol</code> sau <code>sudo dnf remove oxysol</code>. Jocurile salvate rămân în <code>~/.local/share/oxysol</code>. Fără instalare: șterge folderul jocului."
+    },
+    "other_title": "Bine de știut",
+    "other": [
+      "<b>„Terminalul e prea mic”?</b> Mărește fereastra sau micșorează textul cu <kbd>Ctrl</kbd>+<kbd>-</kbd> (pe Mac <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Limbă greșită?</b> Dă clic pe steagul din colțul stâng de sus al meniului principal sau deschide Setări.",
+      "<b>Imaginea arată greșit?</b> Dacă vezi pătrate sau semne de întrebare, pornește jocul cu <code>oxysol --ascii</code>.",
+      "<b>Verifică un fișier:</b> <a href=\"{sums}\">lista de sume de control</a> arată dacă descărcarea ta este completă și neschimbată.",
+      "<b>Altă versiune:</b> toate sunt pe <a href=\"{releases}\">pagina de versiuni</a>.",
+      "<b>Alt sistem:</b> vezi <a href=\"{build}\">Compilare din codul sursă</a>."
+    ]
+  }
+}

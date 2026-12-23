@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: Windows, Mac ve Linux için tek bir küçük programda yirmi üç ücretsiz solitaire oyunu. Fareyle veya klavyeyle oynayın.",
+  "menu": {
+    "home": "Ana sayfa",
+    "download": "İndirme",
+    "language": "Dil",
+    "skip": "Metne geç",
+    "contents": "İçindekiler",
+    "toggle": "Menüyü göster veya gizle",
+    "theme": "Bu sayfanın renklerini değiştirin",
+    "search": "Bu sitede arayın",
+    "code": "GitHub'da kaynak kodu",
+    "pages": "Önceki ve sonraki sayfa",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa"
+  },
+  "suggestion": {
+    "text": "Bu sayfanın Türkçesi de var.",
+    "open": "Türkçesini okuyun",
+    "close": "Kapat"
+  },
+  "home": {
+    "tagline": "Tek bir küçük programda yirmi üç solitaire oyunu",
+    "lead": "Klondike, Spider, FreeCell ve daha birçoğu; fareyle ya da klavyeyle oynanır. Ücretsizdir, reklam ve hesap yoktur, internet gerektirmez.",
+    "button": "Oyunu indirin",
+    "button_for": "{system} için indirin",
+    "under": "Sürüm {version}, Windows, Mac ve Linux için",
+    "picture": "oXySol'da bir Klondike oyunu: yeşil masada yedi kart sütunu",
+    "terminal_title": "Terminalde çalışır. Terminal nedir?",
+    "terminal": "Terminal, yalnızca metin gösteren düz bir penceredir. oXySol kartlarını orada karakterlerle ve renklerle çizer. Windows'ta onu diğer programlar gibi Başlangıç menüsünden başlatırsınız. Mac'te tek bir kelime yazarsınız: <code>oxysol</code>.",
+    "why_title": "Neden hoşunuza gidebilir",
+    "why": [
+      [
+        "Kazanılabilen eller",
+        "Kazanılabilir olduğu kanıtlanmış bir el isteyin ya da beş zorluk düzeyinden birini seçin."
+      ],
+      [
+        "İhtiyacınız olduğunda yardım",
+        "İpuçları, geri alma ve şu anda yapabileceğiniz her hamleyi listeleyen bir panel."
+      ],
+      [
+        "Gözü yormaz",
+        "Büyük kartlar, güçlü karşıtlık, renk körlüğü modları ve renklerin yanında işaretler."
+      ],
+      [
+        "Sizin diliniz",
+        "Oyun on altı dilde oynanabilir. Dili istediğiniz zaman değiştirebilirsiniz."
+      ]
+    ],
+    "more_title": "Siteyi keşfedin",
+    "more": [
+      [
+        "rules.html",
+        "Tüm oyunların kuralları"
+      ],
+      [
+        "controls.html",
+        "Tuşlar ve fare"
+      ],
+      [
+        "questions.html",
+        "Sorular ve yanıtlar"
+      ],
+      [
+        "looks.html",
+        "Kartlar, temalar ve ses"
+      ],
+      [
+        "accessibility.html",
+        "Erişilebilirlik"
+      ],
+      [
+        "gallery.html",
+        "Resimler"
+      ],
+      [
+        "features.html",
+        "Oyunun tüm özellikleri"
+      ]
+    ],
+    "languages_title": "Bu site sizin dilinizde",
+    "mistake": "Bu sitede ya da oyunda bir hata mı buldunuz? <a href=\"{issues}\">Bize yazın</a>; Türkçe yazabilirsiniz."
+  },
+  "download": {
+    "title": "oXySol'u indirin",
+    "lead": "Sürüm {version}. Ücretsiz, on altı dilin hepsinde. Bilgisayarınızı seçin, sonra ilk oyununuza giden adımları izleyin.",
+    "phone": "oXySol bilgisayarda çalışır, telefonda veya tablette çalışmaz. İndirmek için bu sayfayı bilgisayarınızda açın.",
+    "yours": "Büyük olasılıkla sizin bilgisayarınız",
+    "jump": "Git:",
+    "install": "Kur",
+    "install_best": "Çoğu kişi için en iyi seçenek",
+    "portable": "Kurulum olmadan",
+    "steps_install": "İndirmeden ilk oyuna",
+    "steps_portable": "Kurulum olmadan adımlar",
+    "update": "Yeni bir sürüme güncelleme",
+    "remove": "Oyunu kaldırma",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 veya 11",
+      "install_text": "Oyun Başlangıç menüsünde görünür ve diğer programlar gibi kaldırılır. Yönetici parolası gerekmez.",
+      "portable_text": "Klasörü ayıklayın ve oyunu başlatın. Her şey o klasörde kalır, USB bellekte bile.",
+      "files_install": [
+        "Kurulum dosyasını indirin",
+        "ARM işlemci için"
+      ],
+      "files_portable": [
+        "Klasörü indirin",
+        "ARM işlemci için"
+      ],
+      "which": "İşlemcinizden emin değil misiniz? Neredeyse her PC için doğru olan büyük düğmedir. PC'nizde Snapdragon işlemci varsa ARM dosyasını alın. Windows bunu Ayarlar, Sistem, Hakkında, “Sistem türü” altında gösterir.",
+      "steps": [
+        "İndirdiğiniz dosyayı açın. <b>İndirilenler</b> klasöründedir.",
+        "Windows mavi bir pencere gösterebilir: <b>“Windows kişisel bilgisayarınızı korudu”</b>. Dosya imzalı olmadığı için görünür: sertifika para ister, bu oyun ise ücretsizdir. <b>Ek bilgi</b> düğmesine tıklayın, ardından <b>Yine de çalıştır</b> düğmesine.",
+        "Kurulum programı yalnızca İngilizcedir. Lisansı kabul edin (<b>I accept the agreement</b>), ardından kurulum bitene kadar <b>Next</b> düğmesine tıklayın. Geri kalanını olduğu gibi bırakabilirsiniz.",
+        "<b>Başlangıç menüsünü</b> açın, <b>oXySol</b> yazın ve <kbd>Enter</kbd> tuşuna basın. Oyun ekranı doldurur.",
+        "İlk seferinde oyun size az görme modunu önerir; buna ihtiyacınız yoksa <b>Şimdi değil</b> seçeneğini seçin. Sonra fareyle veya ok tuşlarıyla <b>Yeni oyun</b> ve bir oyun, örneğin Klondike seçin. Yardım için <kbd>?</kbd>, çıkmak için <kbd>q</kbd> tuşuna basın."
+      ],
+      "steps_portable": [
+        "<b>İndirilenler</b> klasörünü açın, dosyaya sağ tıklayın ve <b>Tümünü ayıkla</b> seçeneğini seçin. Oyunu zip dosyasının içinden başlatmayın.",
+        "Yeni klasörü açın ve <b>oxysol</b> (veya <b>oxysol.exe</b>) dosyasına çift tıklayın.",
+        "Windows <b>“Windows kişisel bilgisayarınızı korudu”</b> penceresini gösterirse <b>Ek bilgi</b>, ardından <b>Yine de çalıştır</b> düğmesine tıklayın."
+      ],
+      "update": "Yeni kurulum dosyasını indirin ve çalıştırın. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
+      "remove": "Ayarlar, Uygulamalar, Yüklü uygulamalar'ı açın, oXySol'u bulun ve <b>Kaldır</b> seçeneğini seçin. Kayıtlı oyunlarınız <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> içinde, o klasörü silene kadar kalır. Kurulum olmadan: oyunun klasörünü silin."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Apple çipi: M1 veya daha yeni",
+      "install_text": "Oyunu Mac'inize ekler. Oyunu Terminal uygulamasında tek bir kelime yazarak başlatırsınız; uygulamalarınız arasında simgesi yoktur.",
+      "portable_text": "Klasörü ayıklayın ve oyuna çift tıklayın. Her şey o klasörde kalır.",
+      "files_install": [
+        "Kurulum dosyasını indirin"
+      ],
+      "files_portable": [
+        "Klasörü indirin"
+      ],
+      "which": "Elma menüsünden “Bu Mac Hakkında” bölümünü açın. “Çip” satırında Apple yazıyorsa bu dosya sizin içindir. Intel işlemcili bir Mac için indirme yoktur, ama <a href=\"{build}\">oyunu kendiniz derleyebilirsiniz</a>.",
+      "steps": [
+        "İndirdiğiniz dosyayı açın. macOS, kayıtlı bir geliştirici tarafından imzalanmadığı için dosyayı denetleyemediğini söyler. <b>Bitti</b> düğmesine tıklayın.",
+        "<b>Sistem Ayarları</b> bölümünü, ardından <b>Gizlilik ve Güvenlik</b> bölümünü açın. <b>Güvenlik</b> bölümüne kaydırın ve dosyanın adının yanındaki <b>Yine de Aç</b> düğmesine tıklayın. Parolanızla onaylayın.",
+        "Kurulumu sonuna kadar izleyin.",
+        "<kbd>Command</kbd>+<kbd>Boşluk</kbd> tuşlarına basın, <b>Terminal</b> yazın ve <kbd>Enter</kbd> tuşuna basın. Metin içeren bir pencere açılır.",
+        "Bu pencereyi olabildiğince büyütün: oyun 100 sütun ve 30 satır ister. Sonra <code>oxysol</code> yazın ve <kbd>Enter</kbd> tuşuna basın.",
+        "İlk seferinde oyun size az görme modunu önerir; buna ihtiyacınız yoksa <b>Şimdi değil</b> seçeneğini seçin. Sonra <b>Yeni oyun</b> ve bir oyun, örneğin Klondike seçin. Yardım için <kbd>?</kbd>, çıkmak için <kbd>q</kbd> tuşuna basın."
+      ],
+      "steps_portable": [
+        "İndirdiğiniz dosyaya çift tıklayın. Yanında bir klasör belirir.",
+        "Klasörü açın ve <b>oxysol</b> dosyasına çift tıklayın. macOS onu ilk seferinde durdurur: <b>Bitti</b> düğmesine tıklayın, sonra <b>Sistem Ayarları</b>, <b>Gizlilik ve Güvenlik</b>, <b>Yine de Aç</b> altında izin verin.",
+        "<b>oxysol</b> dosyasına yeniden çift tıklayın. Bir Terminal penceresinde açılır; o pencereyi olabildiğince büyütün."
+      ],
+      "update": "Yeni kurulum dosyasını indirin ve çalıştırın. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
+      "remove": "Terminal'i açın, <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code> yazın, <kbd>Enter</kbd> tuşuna basın ve parolanızı girin. Kayıtlı oyunlarınız <code>~/Library/Application Support/oXyFlow.oXySol</code> içinde kalır. Kurulum olmadan: oyunun klasörünü silin."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora ve diğerleri",
+      "install_text": "Oyun programlarınız arasında görünür ve sesi vardır. İlk dosya Ubuntu 22.04, Debian 12 ve daha yeni sürümler için, ikincisi Fedora 44 ve daha yeni sürümler içindir.",
+      "portable_text": "Diğer tüm Linux sistemleri için. Her şey tek bir klasörde kalır. Bu sürümde ses yoktur.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        "ARM için .deb",
+        "ARM için .rpm"
+      ],
+      "files_portable": [
+        "Klasörü indirin",
+        "ARM işlemci için"
+      ],
+      "which": "ARM, Raspberry Pi'nin ve bazı dizüstü bilgisayarların işlemcisidir. Bir terminalde <code>uname -m</code> yazın: <code>x86_64</code> normal dosyaları, <code>aarch64</code> ARM dosyalarını gösterir.",
+      "steps": [
+        "Dosyanın bulunduğu klasörde bir terminal açın. Birçok dosya yöneticisinde bunu klasörde sağ tıklayarak yapabilirsiniz.",
+        "Ubuntu veya Debian'da <code>sudo apt install ./{deb}</code> yazın. Fedora'da <code>sudo dnf install ./{rpm}</code> yazın. Paketler imzalı değildir, bu yüzden sisteminiz onay isteyebilir. Parolanızı sorarsa yazın ve <kbd>Enter</kbd> tuşuna basın; yazarken ekranda hiçbir şey görünmez.",
+        "Terminal penceresini büyütün: oyun 100 sütun ve 30 satır ister. <code>oxysol</code> yazın ve <kbd>Enter</kbd> tuşuna basın ya da oXySol'u program listesinden başlatın.",
+        "İlk seferinde oyun size az görme modunu önerir; buna ihtiyacınız yoksa <b>Şimdi değil</b> seçeneğini seçin. Sonra <b>Yeni oyun</b> ve bir oyun, örneğin Klondike seçin. Yardım için <kbd>?</kbd>, çıkmak için <kbd>q</kbd> tuşuna basın."
+      ],
+      "steps_portable": [
+        "Dosyayı dosya yöneticinizle ya da <code>tar -xzf</code> ve adıyla açın.",
+        "Yeni klasörde bir terminal açın, pencereyi büyütün, <code>./oxysol</code> yazın ve <kbd>Enter</kbd> tuşuna basın."
+      ],
+      "update": "Yeni paketi indirin ve aynı şekilde kurun. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
+      "remove": "<code>sudo apt remove oxysol</code> veya <code>sudo dnf remove oxysol</code> yazın. Kayıtlı oyunlarınız <code>~/.local/share/oxysol</code> içinde kalır. Kurulum olmadan: oyunun klasörünü silin."
+    },
+    "other_title": "Bilmeniz iyi olur",
+    "other": [
+      "<b>“Terminal çok küçük” mü?</b> Pencereyi büyütün ya da metni <kbd>Ctrl</kbd>+<kbd>-</kbd> ile küçültün (Mac'te <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Yanlış dil mi?</b> Ana menünün sol üst köşesindeki bayrağa tıklayın ya da Ayarlar'ı açın.",
+      "<b>Görüntü bozuk mu?</b> Kareler veya soru işaretleri görüyorsanız oyunu <code>oxysol --ascii</code> ile başlatın.",
+      "<b>Dosyayı denetleme:</b> <a href=\"{sums}\">sağlama toplamları listesi</a> indirmenizin eksiksiz ve değişmemiş olduğunu gösterir.",
+      "<b>Başka bir sürüm:</b> hepsi <a href=\"{releases}\">sürümler sayfasında</a>.",
+      "<b>Başka bir sistem:</b> <a href=\"{build}\">Kaynaktan derleme</a> bölümüne bakın."
+    ]
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "description": "oXySol：二十三种免费单人纸牌游戏，都在一个适用于 Windows、Mac 和 Linux 的小程序里。可以用鼠标或键盘来玩。",
+  "menu": {
+    "home": "首页",
+    "download": "下载",
+    "language": "语言",
+    "skip": "跳到正文",
+    "contents": "目录",
+    "toggle": "显示或隐藏菜单",
+    "theme": "更改此页面的颜色",
+    "search": "搜索本站",
+    "code": "GitHub 上的源代码",
+    "pages": "上一页和下一页",
+    "previous": "上一页",
+    "next": "下一页"
+  },
+  "suggestion": {
+    "text": "此页面也有简体中文版。",
+    "open": "阅读简体中文版",
+    "close": "关闭"
+  },
+  "home": {
+    "tagline": "二十三种单人纸牌游戏，尽在一个小程序里",
+    "lead": "克朗代克、蜘蛛纸牌、空当接龙等众多玩法，用鼠标或键盘都能玩。免费，没有广告，无需账号，也不需要联网。",
+    "button": "下载游戏",
+    "button_for": "下载 {system} 版",
+    "under": "版本 {version}，适用于 Windows、Mac 和 Linux",
+    "picture": "oXySol 中的一局克朗代克：绿色桌面上摆着七列纸牌",
+    "terminal_title": "它在终端里运行。什么是终端？",
+    "terminal": "终端是一个只显示文字的普通窗口。oXySol 用字符和颜色在其中画出纸牌。在 Windows 上，从开始菜单像启动其他程序一样启动它。在 Mac 上，输入一个词即可：<code>oxysol</code>。",
+    "why_title": "值得一试的理由",
+    "why": [
+      [
+        "能赢的牌局",
+        "可以要求发一副已证明可解的牌局，也可以选择五个难度等级之一。"
+      ],
+      [
+        "需要时就有帮助",
+        "提示、撤销，以及一个列出当前所有可走步骤的面板。"
+      ],
+      [
+        "眼睛也轻松",
+        "大牌面、高对比度、色盲模式，而且除了颜色还有符号。"
+      ],
+      [
+        "你的语言",
+        "游戏提供十六种语言，随时都可以切换。"
+      ]
+    ],
+    "more_title": "四处看看",
+    "more": [
+      [
+        "rules.html",
+        "每个游戏的规则"
+      ],
+      [
+        "controls.html",
+        "按键与鼠标"
+      ],
+      [
+        "questions.html",
+        "问题与解答"
+      ],
+      [
+        "looks.html",
+        "纸牌、主题与声音"
+      ],
+      [
+        "accessibility.html",
+        "无障碍"
+      ],
+      [
+        "gallery.html",
+        "图片"
+      ],
+      [
+        "features.html",
+        "全部功能"
+      ]
+    ],
+    "languages_title": "用你的语言浏览本站",
+    "mistake": "在网站或游戏中发现了错误？<a href=\"{issues}\">请告诉我们</a>，可以用简体中文写。"
+  },
+  "download": {
+    "title": "下载 oXySol",
+    "lead": "版本 {version}。免费，支持全部十六种语言。选择你的电脑，然后按照步骤开始第一局游戏。",
+    "phone": "oXySol 适用于电脑，不适用于手机或平板电脑。请在电脑上打开此页面下载。",
+    "yours": "这看起来是你的电脑",
+    "jump": "转到：",
+    "install": "安装版",
+    "install_best": "适合大多数人",
+    "portable": "免安装版",
+    "steps_install": "从下载到开始第一局游戏",
+    "steps_portable": "免安装的步骤",
+    "update": "更新到新版本",
+    "remove": "移除游戏",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 或 11",
+      "install_text": "游戏会出现在开始菜单中，也可以像其他程序一样卸载。无需管理员密码。",
+      "portable_text": "解压一个文件夹并启动游戏。所有内容都会保存在该文件夹中，放在 U 盘里也一样。",
+      "files_install": [
+        "下载安装程序",
+        "适用于 ARM 处理器"
+      ],
+      "files_portable": [
+        "下载文件夹",
+        "适用于 ARM 处理器"
+      ],
+      "which": "不确定处理器类型？几乎所有电脑都选较大的按钮。如果电脑使用骁龙处理器，请选择 ARM 文件。可在 Windows 的“设置”>“系统”>“关于”>“系统类型”中查看。",
+      "steps": [
+        "打开下载的文件。它位于<b>“下载”</b>文件夹中。",
+        "Windows 可能会显示一个蓝色窗口：<b>“Windows 已保护你的电脑”</b>。出现该提示是因为文件没有签名：证书需要花钱，而这款游戏是免费的。点击<b>更多信息</b>，然后点击<b>仍要运行</b>。",
+        "安装程序只有英文界面。请先接受许可协议（<b>I accept the agreement</b>），然后一直点击 <b>Next</b>，直到安装完成。其余选项保持默认即可。",
+        "打开<b>开始菜单</b>，输入 <b>oXySol</b> 并按 <kbd>Enter</kbd>。游戏会铺满整个屏幕。",
+        "第一次启动时，游戏会询问是否开启低视力模式；如果不需要，请选择<b>暂不</b>。然后用鼠标或方向键选择<b>新游戏</b>，再选择一个游戏，例如克朗代克。按 <kbd>?</kbd> 打开帮助，按 <kbd>q</kbd> 退出。"
+      ],
+      "steps_portable": [
+        "打开<b>“下载”</b>文件夹，右键点击该文件并选择<b>“全部解压缩”</b>。不要直接在压缩包内启动游戏。",
+        "打开新文件夹，双击 <b>oxysol</b>（或 <b>oxysol.exe</b>）。",
+        "如果 Windows 显示<b>“Windows 已保护你的电脑”</b>，请点击<b>更多信息</b>，然后点击<b>仍要运行</b>。"
+      ],
+      "update": "下载新的安装程序并运行。游戏、统计和设置都会保留。如果使用免安装版：解压新文件夹，然后把旧文件夹中的 <b>data</b> 文件夹复制进去。",
+      "remove": "打开“设置”>“应用”>“已安装的应用”，找到 oXySol 并选择<b>卸载</b>。已保存的游戏会留在 <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>，直到删除该文件夹。如果使用免安装版：删除游戏文件夹。"
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Apple 芯片：M1 或更新型号",
+      "install_text": "将游戏添加到 Mac。在“终端”应用中输入一个词即可启动；应用程序列表中不会出现图标。",
+      "portable_text": "解压文件夹并双击游戏。所有内容都会保存在该文件夹中。",
+      "files_install": [
+        "下载安装程序"
+      ],
+      "files_portable": [
+        "下载文件夹"
+      ],
+      "which": "打开 Apple 菜单，选择“关于本机”。如果“芯片”一行显示 Apple，请使用这个文件。Intel 处理器的 Mac 没有可下载的版本，但可以<a href=\"{build}\">自行构建游戏</a>。",
+      "steps": [
+        "打开下载的文件。macOS 会提示无法检查该文件，因为它没有经过注册开发者签名。点击<b>完成</b>。",
+        "打开<b>系统设置</b>，然后进入<b>隐私与安全性</b>。向下滚动到<b>安全性</b>，点击文件名旁的<b>仍要打开</b>。输入密码确认。",
+        "按照安装程序的提示完成安装。",
+        "按 <kbd>Command</kbd>+<kbd>Space</kbd>，输入<b>终端</b>并按 <kbd>Enter</kbd>。会打开一个显示文字的窗口。",
+        "把这个窗口尽量放大：游戏需要 100 列和 30 行。然后输入 <code>oxysol</code> 并按 <kbd>Enter</kbd>。",
+        "第一次启动时，游戏会询问是否开启低视力模式；如果不需要，请选择<b>暂不</b>。然后选择<b>新游戏</b>和一个游戏，例如克朗代克。按 <kbd>?</kbd> 打开帮助，按 <kbd>q</kbd> 退出。"
+      ],
+      "steps_portable": [
+        "双击下载的文件。旁边会出现一个文件夹。",
+        "打开文件夹并双击 <b>oxysol</b>。macOS 第一次会阻止它：点击<b>完成</b>，然后在<b>系统设置</b>的<b>隐私与安全性</b>里选择<b>仍要打开</b>。",
+        "再次双击 <b>oxysol</b>。它会在“终端”窗口中打开；把这个窗口尽量放大。"
+      ],
+      "update": "下载新的安装程序并运行。游戏、统计和设置都会保留。如果使用免安装版：解压新文件夹，然后把旧文件夹中的 <b>data</b> 文件夹复制进去。",
+      "remove": "打开“终端”，输入 <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>，按 <kbd>Enter</kbd> 并输入密码。已保存的游戏会留在 <code>~/Library/Application Support/oXyFlow.oXySol</code>。如果使用免安装版：删除游戏文件夹。"
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu、Debian、Fedora 等",
+      "install_text": "游戏会出现在程序列表中，并且带声音。第一个文件适用于 Ubuntu 22.04、Debian 12 及更新版本，第二个文件适用于 Fedora 44 及更新版本。",
+      "portable_text": "适用于其他所有 Linux。所有内容保存在一个文件夹中。此版本没有声音。",
+      "files_install": [
+        "Ubuntu、Debian（.deb）",
+        "Fedora（.rpm）",
+        "ARM 版 .deb",
+        "ARM 版 .rpm"
+      ],
+      "files_portable": [
+        "下载文件夹",
+        "适用于 ARM 处理器"
+      ],
+      "which": "ARM 是树莓派和部分笔记本电脑使用的处理器。在终端中输入 <code>uname -m</code>：<code>x86_64</code> 表示使用普通文件，<code>aarch64</code> 表示使用 ARM 文件。",
+      "steps": [
+        "在存放该文件的文件夹中打开终端。在许多文件管理器中，在文件夹里点击右键即可打开。",
+        "在 Ubuntu 或 Debian 上输入 <code>sudo apt install ./{deb}</code>。在 Fedora 上输入 <code>sudo dnf install ./{rpm}</code>。这些软件包没有签名，因此系统可能会要求确认。如果要求输入密码，请输入密码并按 <kbd>Enter</kbd>；输入时屏幕上不会显示任何内容。",
+        "把终端窗口放大：游戏需要 100 列和 30 行。输入 <code>oxysol</code> 并按 <kbd>Enter</kbd>，或者从程序列表中启动 oXySol。",
+        "第一次启动时，游戏会询问是否开启低视力模式；如果不需要，请选择<b>暂不</b>。然后选择<b>新游戏</b>和一个游戏，例如克朗代克。按 <kbd>?</kbd> 打开帮助，按 <kbd>q</kbd> 退出。"
+      ],
+      "steps_portable": [
+        "用文件管理器解压该文件，或者用 <code>tar -xzf</code> 加上文件名。",
+        "在新文件夹中打开终端，把窗口放大，输入 <code>./oxysol</code> 并按 <kbd>Enter</kbd>。"
+      ],
+      "update": "下载新的软件包，用同样的方法安装。游戏、统计和设置都会保留。如果使用免安装版：解压新文件夹，然后把旧文件夹中的 <b>data</b> 文件夹复制进去。",
+      "remove": "输入 <code>sudo apt remove oxysol</code> 或 <code>sudo dnf remove oxysol</code>。已保存的游戏会留在 <code>~/.local/share/oxysol</code>。如果使用免安装版：删除游戏文件夹。"
+    },
+    "other_title": "值得了解",
+    "other": [
+      "<b>看到“终端窗口过小”提示？</b>请放大窗口，或者按 <kbd>Ctrl</kbd>+<kbd>-</kbd> 缩小文字（Mac 上为 <kbd>Command</kbd>+<kbd>-</kbd>）。",
+      "<b>语言不对？</b>点击主菜单左上角的旗帜，或者打开“设置”。",
+      "<b>画面显示异常？</b>如果看到方块或问号，请用 <code>oxysol --ascii</code> 启动游戏。",
+      "<b>检查文件：</b><a href=\"{sums}\">校验和列表</a>可以查看下载是否完整、是否被改动。",
+      "<b>其他版本：</b>所有版本都在<a href=\"{releases}\">发布页面</a>上。",
+      "<b>其他系统：</b>请参阅<a href=\"{build}\">自行构建</a>。"
+    ]
+  }
+}

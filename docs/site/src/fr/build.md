@@ -1,21 +1,21 @@
 # Compiler depuis les sources
 
-On compile la branche `release`, qui contient le dernier commit ayant passé la vérification complète sous Linux,
-Windows et macOS.
+La plupart des gens n’ont pas besoin de cette page : la [page de téléchargement](install.md) a un jeu prêt pour Windows, Mac et Linux. Les scripts et leurs options sont décrits en entier dans
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
+
+Vous compilez la branche `release`, qui contient le dernier commit ayant passé la vérification complète sous Linux, Windows et macOS.
 
 ## Avec les scripts d’installation (recommandé)
 
-Les scripts du dossier `build/` vérifient d’abord toutes les dépendances requises, puis compilent et installent `oxysol`
-dans `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` sous Windows) :
+Les scripts du dossier `build/` vérifient chaque dépendance requise avant de compiler et d’installer `oxysol` dans `~/.cargo/bin`
+(`%USERPROFILE%\.cargo\bin` sous Windows) :
 
 - `--check` — s’arrête à la première dépendance manquante, avec un code de sortie non nul.
-- `--list` — liste toutes les dépendances manquantes et la commande d’installation pour votre système.
-- `--install` — demande confirmation avant d’installer les dépendances manquantes via votre gestionnaire de paquets,
-  vérifie à nouveau, et ne compile que si la seconde vérification réussit.
-- `--no-audio` — ignore sous Linux la vérification ALSA/`pkg-config` et compile avec `--no-default-features`.
+- `--list` — liste chaque dépendance manquante et la commande d’installation pour votre système.
+- `--install` — demande avant d’installer les dépendances manquantes via votre gestionnaire de paquets, revérifie, et ne compile que si la seconde vérification réussit.
+- `--no-audio` — ignore la vérification ALSA/`pkg-config` sous Linux et compile avec `--no-default-features`.
 
-Sans option de mode, un terminal interactif demande le mode à utiliser ; une exécution non interactive se comporte comme
-`--list`.
+Sans option de mode, un terminal interactif demande quel mode utiliser ; une exécution non interactive se comporte comme `--list`.
 
 **Linux et macOS** (`--check` et `--list` vérifiés en CI ; `--install` pas encore vérifié) :
 
@@ -33,23 +33,22 @@ Remplacez `--list` par `--install` pour installer les dépendances manquantes et
 
 ## Étapes manuelles
 
-**Rust est nécessaire.** Installez-le avec [rustup](https://rustup.rs). La chaîne d’outils exacte est fixée dans
-`rust-toolchain.toml` ; rustup la détecte tout seul et l’installe lors de la première compilation, aucune autre
-configuration n’est donc nécessaire. La compilation inclut aussi un peu de code C (SQLite), il faut donc une chaîne
-d’outils C :
+**Rust est requis.** Installez-le avec [rustup](https://rustup.rs). La chaîne d’outils exacte est fixée dans
+`rust-toolchain.toml` ; rustup la détecte tout seul et l’installe à la première compilation, vous n’avez donc aucune autre
+configuration à faire. La compilation utilise aussi un peu de code C (SQLite) ; il faut donc une chaîne d’outils C :
 
-- **Windows :** les Build Tools de Visual Studio (ou Visual Studio) avec la charge de travail « Développement Desktop
-  en C++ » (« Desktop development with C++ »). rustup propose de les installer.
+- **Windows :** les Visual Studio Build Tools (ou Visual Studio) avec la charge de travail « Desktop development with C++ »
+  (« Développement desktop en C++ »). rustup propose de les installer.
 - **macOS :** les outils en ligne de commande Xcode : `xcode-select --install`.
-- **Linux :** un compilateur C (`gcc` ou `cc`), `curl` et `tar`. Pour le son, il faut aussi `pkg-config` et les en-têtes
-  ALSA, par exemple `sudo apt install build-essential pkg-config libasound2-dev` sous Debian et Ubuntu. Sans eux, compilez avec
+- **Linux :** un compilateur C (`gcc` ou `cc`), `curl` et `tar`. Pour le son, `pkg-config` et les en-têtes ALSA aussi, par exemple
+  `sudo apt install build-essential pkg-config libasound2-dev` sous Debian et Ubuntu. Sans eux, compilez avec
   `cargo build --release --no-default-features`, qui laisse le son de côté.
 
 La première compilation prend quelques minutes.
 
 ## Windows (PowerShell)
 
-Vérifié sous Windows 10 le 19/11/2026.
+Vérifié sous Windows 10 le 2026-11-19.
 
 ```powershell
 curl.exe -L -o oxysol-source.zip https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.zip
@@ -61,7 +60,7 @@ cargo build --release
 
 ## Linux
 
-Pas encore vérifié : les commandes sont écrites, mais n’ont pas été exécutées.
+Pas encore vérifié : les commandes sont écrites, pas exécutées.
 
 ```sh
 curl -L -o oxysol-source.tar.gz https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz
@@ -73,7 +72,7 @@ cargo build --release
 
 ## macOS
 
-Pas encore vérifié : les commandes sont écrites, mais n’ont pas été exécutées.
+Pas encore vérifié : les commandes sont écrites, pas exécutées.
 
 ```sh
 curl -L -o oxysol-source.tar.gz https://github.com/beoArcha/oXyFlow.Solitaire/archive/refs/heads/release.tar.gz
@@ -85,21 +84,18 @@ cargo build --release
 
 ## Où se trouve le programme
 
-La compilation place le programme dans `target/release/oxysol` (`target\release\oxysol.exe` sous Windows), à
-l’intérieur du dossier décompressé. Lancez-le depuis là, ou copiez-le dans un dossier de votre `PATH`.
+La compilation écrit le programme dans `target/release/oxysol` (`target\release\oxysol.exe` sous Windows), dans le dossier
+décompressé. Lancez-le depuis là, ou copiez-le dans un dossier de votre `PATH`.
 
 ## Autre possibilité : cargo install
 
-Si vous préférez, cargo peut récupérer, compiler et installer le programme en une seule étape. Les prérequis sont les
-mêmes que ci-dessus.
+Si vous préférez, cargo peut récupérer, compiler et installer le programme en une étape. Il demande les mêmes prérequis que ci-dessus.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
-`oxysol` est alors placé dans le dossier `bin` de cargo (`~/.cargo/bin`, ou `%USERPROFILE%\.cargo\bin` sous Windows),
-que rustup ajoute à votre `PATH`. Lancez ensuite `oxysol`. Vérifié sous Windows 10 le 19/11/2026 ; pas encore vérifié
-sous Linux et macOS.
+Cela met `oxysol` dans le dossier `bin` de cargo (`~/.cargo/bin`, ou `%USERPROFILE%\.cargo\bin` sous Windows), que rustup
+ajoute à votre `PATH`. Puis lancez `oxysol`. Vérifié sous Windows 10 le 2026-11-19 ; pas encore vérifié sous Linux et macOS.
 
-Pour mettre à jour, refaites les mêmes étapes : le téléchargement contient toujours la version la plus récente de la
-branche `release`.
+Pour mettre à jour, refaites les étapes : le téléchargement contient toujours la branche `release` la plus récente.

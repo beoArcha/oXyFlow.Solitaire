@@ -1,13 +1,12 @@
-# Schermafbeeldingen en animaties
+# Afbeeldingen
 
-Elke afbeelding op deze pagina wordt door `cargo xtask-art screenshots` uit het echte spel gemaakt en laat dus zien wat het
-programma tekent.
+Het spel tekent zelf elke afbeelding op deze pagina, dus dit is wat je zult zien.
 
 ## Spellen
 
 ### Klondike
 
-![Klondike met het gidspaneel en het paneel met mogelijke zetten naast het speelveld](../img/nl/klondike.svg)
+![Klondike met het gidspaneel en het zettenpaneel naast het speelveld](../img/nl/klondike.svg)
 
 ### Spider
 
@@ -65,7 +64,7 @@ programma tekent.
 
 ### Help
 
-![Het helpvenster met alle toetsen](../img/nl/help.svg)
+![Het helpvenster met elke toets](../img/nl/help.svg)
 
 ### Hints en het gidspaneel
 
@@ -79,13 +78,13 @@ programma tekent.
 
 ### Een zet
 
-![Animatie: de cursor pakt klaveren aas op en legt hem op een fundament](../img/nl/anim-move.svg)
+![Animatie: de cursor pakt klaveraas op en legt het op een basis](../img/nl/anim-move.svg)
 
 Als je systeem om minder beweging vraagt, tonen de animaties hun laatste beeld in plaats van te bewegen.
 
-## Thema’s
+## Thema's {#themes}
 
-De zeven thema’s, elk op dezelfde positie:
+Zeven van de elf thema's, elk met dezelfde kaarten:
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 

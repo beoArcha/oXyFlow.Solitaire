@@ -1,21 +1,25 @@
 # Bouwen vanuit de broncode
 
+De meeste mensen hebben deze pagina niet nodig: op de [downloadpagina](install.md) staat een kant-en-klaar spel voor
+Windows, Mac en Linux. De scripts en hun opties staan volledig beschreven in
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
+
 Je bouwt de branch `release`, met de laatste commit die de volledige controle op Linux, Windows en macOS heeft
 doorstaan.
 
 ## Met de installatiescripts (aanbevolen)
 
-De scripts in de map `build/` controleren eerst alle vereiste afhankelijkheden en bouwen en installeren `oxysol` daarna
-in `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` op Windows):
+De scripts in `build/` controleren elke vereiste afhankelijkheid voordat ze bouwen en `oxysol` installeren in `~/.cargo/bin`
+(`%USERPROFILE%\.cargo\bin` op Windows):
 
 - `--check` — stopt bij de eerste ontbrekende afhankelijkheid, met een exitcode ongelijk aan nul.
-- `--list` — somt alle ontbrekende afhankelijkheden op, met het installatiecommando voor jouw systeem.
-- `--install` — vraagt om toestemming voordat ontbrekende afhankelijkheden via je pakketbeheerder worden geïnstalleerd,
-  controleert opnieuw en bouwt alleen als de tweede controle slaagt.
-- `--no-audio` — slaat op Linux de ALSA/`pkg-config`-controle over en bouwt met `--no-default-features`.
+- `--list` — somt elke ontbrekende afhankelijkheid op, met het installatiecommando voor jouw systeem.
+- `--install` — vraagt voordat ontbrekende afhankelijkheden via je pakketbeheerder worden geïnstalleerd, controleert
+  opnieuw en bouwt alleen als
+  de tweede controle slaagt.
+- `--no-audio` — slaat de ALSA/`pkg-config`-controle op Linux over en bouwt met `--no-default-features`.
 
-Zonder modusvlag vraagt een interactieve terminal welke modus je wilt; een niet-interactieve run gedraagt zich als
-`--list`.
+Zonder modusvlag vraagt een interactieve terminal welke modus je wilt; een niet-interactieve run gedraagt zich als `--list`.
 
 **Linux en macOS** (`--check` en `--list` gecontroleerd in CI; `--install` nog niet gecontroleerd):
 
@@ -34,15 +38,15 @@ Vervang `--list` door `--install` om ontbrekende afhankelijkheden te installeren
 ## Handmatige stappen
 
 **Rust is nodig.** Installeer het met [rustup](https://rustup.rs). De exacte toolchain staat vast in
-`rust-toolchain.toml`; rustup herkent die vanzelf en installeert hem bij de eerste build, dus verder hoef je niets in te
+`rust-toolchain.toml`; rustup pakt die zelf op en installeert hem bij de eerste build, dus verder hoef je niets in te
 stellen. De build compileert ook een beetje C-code (SQLite), dus je hebt een C-toolchain nodig:
 
-- **Windows:** de Visual Studio Build Tools (of Visual Studio) met de workload ‘Desktopontwikkeling met C++’
-  (‘Desktop development with C++’). rustup biedt aan ze te installeren.
+- **Windows:** de Visual Studio Build Tools (of Visual Studio) met de workload „Desktopontwikkeling met C++”.
+  rustup biedt aan ze te installeren.
 - **macOS:** de Xcode-opdrachtregeltools: `xcode-select --install`.
-- **Linux:** een C-compiler (`gcc` of `cc`), `curl` en `tar`. Voor geluid ook `pkg-config` en de ALSA-headers,
-  bijvoorbeeld `sudo apt install build-essential pkg-config libasound2-dev` op Debian en Ubuntu. Zonder die headers bouw
-  je met `cargo build --release --no-default-features`, dan zonder geluid.
+- **Linux:** een C-compiler (`gcc` of `cc`), `curl` en `tar`. Voor geluid ook `pkg-config` en de ALSA-headers, bijvoorbeeld
+  `sudo apt install build-essential pkg-config libasound2-dev` op Debian en Ubuntu. Zonder die bouw je met
+  `cargo build --release --no-default-features`, dan zonder geluid.
 
 De eerste build duurt een paar minuten.
 
@@ -85,18 +89,18 @@ cargo build --release
 ## Waar het programma terechtkomt
 
 De build schrijft het programma naar `target/release/oxysol` (`target\release\oxysol.exe` op Windows) in de uitgepakte
-map. Start het vanaf daar of kopieer het naar een map in je `PATH`.
+map. Start het vanaf daar, of kopieer het naar een map op je `PATH`.
 
 ## Alternatief: cargo install
 
-Als je dat liever hebt, kan cargo het programma in één stap ophalen, bouwen en installeren. De vereisten zijn dezelfde
-als hierboven.
+Als je dat liever hebt, kan cargo het programma in één stap ophalen, bouwen en installeren. Het heeft dezelfde
+vereisten als hierboven.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
-Daarmee komt `oxysol` in de `bin`-map van cargo (`~/.cargo/bin`, of `%USERPROFILE%\.cargo\bin` op Windows), die rustup
+Dit zet `oxysol` in de `bin`-map van cargo (`~/.cargo/bin`, of `%USERPROFILE%\.cargo\bin` op Windows), die rustup
 aan je `PATH` toevoegt. Start daarna `oxysol`. Gecontroleerd op Windows 10 op 19-11-2026; op Linux en macOS nog niet.
 
 Om bij te werken herhaal je de stappen: de download bevat altijd de nieuwste stand van de branch `release`.

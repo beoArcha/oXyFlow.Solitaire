@@ -1,17 +1,16 @@
-# Captures d’écran et animations
+# Images
 
-Chaque image de cette page est générée à partir du vrai jeu par `cargo xtask-art screenshots` : elle montre donc ce que
-le programme affiche.
+Le jeu dessine lui-même chaque image de cette page, voici donc ce que vous verrez.
 
 ## Jeux
 
 ### Klondike
 
-![Klondike avec le panneau du guide et le panneau des coups possibles à côté du plateau](../img/fr/klondike.svg)
+![Klondike avec les panneaux du guide et des coups possibles à côté du plateau](../img/fr/klondike.svg)
 
 ### Spider
 
-![Spider à deux couleurs](../img/fr/spider.svg)
+![Spider avec deux couleurs](../img/fr/spider.svg)
 
 ### FreeCell
 
@@ -61,7 +60,7 @@ le programme affiche.
 
 ### Paramètres
 
-![L’écran des paramètres](../img/fr/settings.svg)
+![L’écran des Paramètres](../img/fr/settings.svg)
 
 ### Aide
 
@@ -69,11 +68,11 @@ le programme affiche.
 
 ### Indices et panneau du guide
 
-![Un indice signalé sur le plateau et expliqué dans le panneau du guide](../img/fr/guide.svg)
+![Un indice signalé sur le plateau, expliqué dans le panneau du guide](../img/fr/guide.svg)
 
 ### Succès
 
-![L’écran des succès](../img/fr/achievements.svg)
+![L’écran Succès](../img/fr/achievements.svg)
 
 ## Animations
 
@@ -81,11 +80,11 @@ le programme affiche.
 
 ![Animation : le curseur prend l’as de trèfle et le pose sur une fondation](../img/fr/anim-move.svg)
 
-Si votre système demande de réduire les animations, elles affichent leur dernière image au lieu de bouger.
+Si votre système demande de réduire les animations, celles-ci affichent leur dernière image au lieu de bouger.
 
-## Thèmes
+## Thèmes {#themes}
 
-Les sept thèmes, chacun sur la même position :
+Sept des onze thèmes, chacun avec les mêmes cartes :
 
 ![Le thème Sombre](../img/fr/theme-dark.svg)
 

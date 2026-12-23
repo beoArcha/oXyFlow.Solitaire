@@ -37,8 +37,11 @@
   - [Canfield](pl/rules/canfield.md)
   - [La Belle Lucie](pl/rules/belle_lucie.md)
 - [Sterowanie](pl/controls.md)
-- [Zrzuty ekranu i animacje](pl/gallery.md)
-- [Funkcje](pl/features.md)
+- [Pytania i odpowiedzi](pl/questions.md)
+- [Karty, motywy i dźwięk](pl/looks.md)
+- [Ułatwienia dostępu](pl/accessibility.md)
+- [Obrazki z gry](pl/gallery.md)
+- [Wszystko, co potrafi](pl/features.md)
 - [Zbuduj ze źródeł](pl/build.md)
 
 ---
@@ -57,7 +60,10 @@
   - [Canfield](de/rules/canfield.md)
   - [La Belle Lucie](de/rules/belle_lucie.md)
 - [Steuerung](de/controls.md)
-- [Screenshots und Animationen](de/gallery.md)
+- [Fragen und Antworten](de/questions.md)
+- [Karten, Designs und Ton](de/looks.md)
+- [Barrierefreiheit](de/accessibility.md)
+- [Bilder](de/gallery.md)
 - [Funktionen](de/features.md)
 - [Aus dem Quellcode bauen](de/build.md)
 
@@ -77,9 +83,12 @@
   - [Canfield](es/rules/canfield.md)
   - [La Belle Lucie](es/rules/belle_lucie.md)
 - [Controles](es/controls.md)
-- [Capturas de pantalla y animaciones](es/gallery.md)
+- [Preguntas](es/questions.md)
+- [Cartas, temas y sonido](es/looks.md)
+- [Accesibilidad](es/accessibility.md)
+- [Imágenes](es/gallery.md)
 - [Funciones](es/features.md)
-- [Compila desde el código fuente](es/build.md)
+- [Compilar desde el código fuente](es/build.md)
 
 ---
 
@@ -97,7 +106,10 @@
   - [Canfield](fr/rules/canfield.md)
   - [La Belle Lucie](fr/rules/belle_lucie.md)
 - [Commandes](fr/controls.md)
-- [Captures d’écran et animations](fr/gallery.md)
+- [Questions](fr/questions.md)
+- [Cartes, thèmes et son](fr/looks.md)
+- [Accessibilité](fr/accessibility.md)
+- [Images](fr/gallery.md)
 - [Fonctionnalités](fr/features.md)
 - [Compiler depuis les sources](fr/build.md)
 
@@ -117,7 +129,10 @@
   - [Canfield](it/rules/canfield.md)
   - [La Belle Lucie](it/rules/belle_lucie.md)
 - [Comandi](it/controls.md)
-- [Screenshot e animazioni](it/gallery.md)
+- [Domande](it/questions.md)
+- [Carte, temi e suono](it/looks.md)
+- [Accessibilità](it/accessibility.md)
+- [Immagini](it/gallery.md)
 - [Funzionalità](it/features.md)
 - [Compila dai sorgenti](it/build.md)
 
@@ -137,7 +152,10 @@
   - [Canfield](nl/rules/canfield.md)
   - [La Belle Lucie](nl/rules/belle_lucie.md)
 - [Bediening](nl/controls.md)
-- [Schermafbeeldingen en animaties](nl/gallery.md)
+- [Vragen en antwoorden](nl/questions.md)
+- [Kaarten, thema's en geluid](nl/looks.md)
+- [Toegankelijkheid](nl/accessibility.md)
+- [Afbeeldingen](nl/gallery.md)
 - [Functies](nl/features.md)
 - [Bouwen vanuit de broncode](nl/build.md)
 
@@ -157,9 +175,12 @@
   - [Canfield](pt-br/rules/canfield.md)
   - [La Belle Lucie](pt-br/rules/belle_lucie.md)
 - [Controles](pt-br/controls.md)
-- [Capturas de tela e animações](pt-br/gallery.md)
+- [Perguntas](pt-br/questions.md)
+- [Cartas, temas e som](pt-br/looks.md)
+- [Acessibilidade](pt-br/accessibility.md)
+- [Imagens](pt-br/gallery.md)
 - [Recursos](pt-br/features.md)
-- [Compile a partir do código-fonte](pt-br/build.md)
+- [Compilar a partir do código-fonte](pt-br/build.md)
 
 ---
 
@@ -177,7 +198,10 @@
   - [Canfield](uk/rules/canfield.md)
   - [La Belle Lucie](uk/rules/belle_lucie.md)
 - [Керування](uk/controls.md)
-- [Знімки екрана та анімації](uk/gallery.md)
+- [Питання](uk/questions.md)
+- [Карти, теми й звук](uk/looks.md)
+- [Доступність](uk/accessibility.md)
+- [Зображення](uk/gallery.md)
 - [Можливості](uk/features.md)
 - [Зібрати з вихідного коду](uk/build.md)
 
@@ -197,6 +221,12 @@
   - [Canfield](cs/rules/canfield.md)
   - [La Belle Lucie](cs/rules/belle_lucie.md)
 - [Ovládání](cs/controls.md)
+- [Otázky a odpovědi](cs/questions.md)
+- [Karty, motivy a zvuk](cs/looks.md)
+- [Přístupnost](cs/accessibility.md)
+- [Obrázky](cs/gallery.md)
+- [Vše, co hra umí](cs/features.md)
+- [Sestavení ze zdrojového kódu](cs/build.md)
 
 ---
 
@@ -214,6 +244,12 @@
   - [Canfield](sv/rules/canfield.md)
   - [La Belle Lucie](sv/rules/belle_lucie.md)
 - [Styrning](sv/controls.md)
+- [Frågor](sv/questions.md)
+- [Kort, teman och ljud](sv/looks.md)
+- [Tillgänglighet](sv/accessibility.md)
+- [Bilder](sv/gallery.md)
+- [Funktioner](sv/features.md)
+- [Bygg från källkod](sv/build.md)
 
 ---
 
@@ -231,6 +267,12 @@
   - [Canfield](tr/rules/canfield.md)
   - [La Belle Lucie](tr/rules/belle_lucie.md)
 - [Kontroller](tr/controls.md)
+- [Sorular ve yanıtlar](tr/questions.md)
+- [Kartlar, temalar ve ses](tr/looks.md)
+- [Erişilebilirlik](tr/accessibility.md)
+- [Resimler](tr/gallery.md)
+- [Oyunun tüm özellikleri](tr/features.md)
+- [Kaynaktan derleme](tr/build.md)
 
 ---
 
@@ -248,6 +290,12 @@
   - [Canfield](id/rules/canfield.md)
   - [La Belle Lucie](id/rules/belle_lucie.md)
 - [Kendali](id/controls.md)
+- [Pertanyaan](id/questions.md)
+- [Kartu, tema dan suara](id/looks.md)
+- [Aksesibilitas](id/accessibility.md)
+- [Gambar](id/gallery.md)
+- [Fitur](id/features.md)
+- [Bangun dari kode sumber](id/build.md)
 
 ---
 
@@ -265,6 +313,12 @@
   - [Canfield](ro/rules/canfield.md)
   - [La Belle Lucie](ro/rules/belle_lucie.md)
 - [Comenzi](ro/controls.md)
+- [Întrebări și răspunsuri](ro/questions.md)
+- [Cărți, teme și sunet](ro/looks.md)
+- [Accesibilitate](ro/accessibility.md)
+- [Imagini din joc](ro/gallery.md)
+- [Tot ce poate face jocul](ro/features.md)
+- [Compilare din codul sursă](ro/build.md)
 
 ---
 
@@ -282,6 +336,12 @@
   - [坎菲尔德](zh/rules/canfield.md)
   - [美丽露西](zh/rules/belle_lucie.md)
 - [操作](zh/controls.md)
+- [问题](zh/questions.md)
+- [纸牌、主题与声音](zh/looks.md)
+- [无障碍](zh/accessibility.md)
+- [图片](zh/gallery.md)
+- [功能](zh/features.md)
+- [从源代码构建](zh/build.md)
 
 ---
 
@@ -299,3 +359,9 @@
   - [キャンフィールド](ja/rules/canfield.md)
   - [ラ・ベル・ルーシー](ja/rules/belle_lucie.md)
 - [操作](ja/controls.md)
+- [よくある質問](ja/questions.md)
+- [カード、テーマ、サウンド](ja/looks.md)
+- [アクセシビリティ](ja/accessibility.md)
+- [画像](ja/gallery.md)
+- [機能](ja/features.md)
+- [ソースからビルド](ja/build.md)

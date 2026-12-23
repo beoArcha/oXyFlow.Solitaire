@@ -1,17 +1,21 @@
 # Зібрати з вихідного коду
 
-Збирають гілку `release`: у ній останній коміт, що пройшов повну перевірку в Linux, Windows і macOS.
+Більшості людей ця сторінка не потрібна: на [сторінці завантаження](install.md) є готова гра для Windows, Mac і Linux.
+Скрипти та їхні параметри докладно описано в
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
+
+Ти збираєш гілку `release`, у якій лежить останній коміт, що пройшов повну перевірку на Linux, Windows і macOS.
 
 ## За допомогою скриптів встановлення (рекомендовано)
 
-Скрипти в теці `build/` спершу перевіряють усі потрібні залежності, і лише потім збирають та встановлюють `oxysol` у
-`~/.cargo/bin` (у Windows — `%USERPROFILE%\.cargo\bin`):
+Скрипти в папці `build/` перевіряють кожну потрібну залежність, перш ніж зібрати й установити `oxysol` у `~/.cargo/bin`
+(у Windows — `%USERPROFILE%\.cargo\bin`):
 
 - `--check` — зупиняється на першій відсутній залежності з ненульовим кодом виходу.
-- `--list` — перелічує всі відсутні залежності та команду встановлення для вашої системи.
-- `--install` — запитує дозвіл перед встановленням відсутніх залежностей через менеджер пакетів, перевіряє знову і
-  збирає лише тоді, коли друга перевірка пройшла.
-- `--no-audio` — пропускає в Linux перевірку ALSA та `pkg-config` і збирає з `--no-default-features`.
+- `--list` — перелічує всі відсутні залежності та команду встановлення для твоєї системи.
+- `--install` — питає перед установленням відсутніх залежностей через менеджер пакетів, перевіряє ще раз і збирає лише
+  тоді, коли друга перевірка проходить.
+- `--no-audio` — пропускає в Linux перевірку ALSA/`pkg-config` і збирає з `--no-default-features`.
 
 Без прапорця режиму інтерактивний термінал запитує, який режим використати; неінтерактивний запуск поводиться як `--list`.
 
@@ -27,20 +31,20 @@ curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/bui
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
 ```
 
-Замініть `--list` на `--install`, щоб встановити відсутні залежності та зібрати програму.
+Заміни `--list` на `--install`, щоб установити відсутні залежності й зібрати програму.
 
 ## Ручні кроки
 
-**Потрібен Rust.** Встановіть його за допомогою [rustup](https://rustup.rs). Точну версію інструментарію закріплено в
-`rust-toolchain.toml`; rustup сам її розпізнає та встановить під час першої збірки, тож інших налаштувань не потрібно.
+**Потрібен Rust.** Установи його через [rustup](https://rustup.rs). Точний набір інструментів закріплено в
+`rust-toolchain.toml`; rustup сам його підхоплює й установлює під час першої збірки, тож інших налаштувань не треба.
 Збірка також компілює трохи коду на C (SQLite), тому потрібен інструментарій C:
 
 - **Windows:** Visual Studio Build Tools (або Visual Studio) з робочим навантаженням «Розробка класичних застосунків
-  на C++» («Desktop development with C++»). rustup запропонує їх встановити.
+  на C++» («Desktop development with C++»). rustup запропонує їх установити.
 - **macOS:** інструменти командного рядка Xcode: `xcode-select --install`.
-- **Linux:** компілятор C (`gcc` або `cc`), `curl` і `tar`. Для звуку — також `pkg-config` і заголовки ALSA, наприклад
-  `sudo apt install build-essential pkg-config libasound2-dev` у Debian та Ubuntu. Без них збирайте командою
-  `cargo build --release --no-default-features`, тоді звуку не буде.
+- **Linux:** компілятор C (`gcc` або `cc`), `curl` і `tar`. Для звуку також потрібні `pkg-config` і заголовки ALSA,
+  наприклад `sudo apt install build-essential pkg-config libasound2-dev` у Debian і Ubuntu. Без них збирай командою
+  `cargo build --release --no-default-features` — тоді звуку не буде.
 
 Перша збірка триває кілька хвилин.
 
@@ -83,17 +87,17 @@ cargo build --release
 ## Де опиниться програма
 
 Збірка записує програму в `target/release/oxysol` (у Windows — `target\release\oxysol.exe`) усередині розпакованої
-теки. Запускайте її звідти або скопіюйте в теку зі свого `PATH`.
+теки. Запускай її звідти або скопіюй у теку зі свого `PATH`.
 
 ## Інший спосіб: cargo install
 
-Якщо хочете, cargo може завантажити, зібрати й встановити програму за один крок. Вимоги ті самі, що й вище.
+Якщо хочеш, cargo може завантажити, зібрати й установити програму за один крок. Потрібні ті самі вимоги, що й вище.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
-Так `oxysol` потрапить у теку `bin` cargo (`~/.cargo/bin`, у Windows — `%USERPROFILE%\.cargo\bin`), яку rustup додає до
-вашого `PATH`. Потім запустіть `oxysol`. Перевірено у Windows 10 19.11.2026; у Linux і macOS ще не перевірено.
+Так `oxysol` потрапляє в теку `bin` cargo (`~/.cargo/bin`, у Windows — `%USERPROFILE%\.cargo\bin`), яку rustup додає до
+твого `PATH`. Потім запусти `oxysol`. Перевірено у Windows 10 19.11.2026; у Linux і macOS ще не перевірено.
 
-Щоб оновити гру, повторіть ці кроки: завантаження завжди містить найновіший стан гілки `release`.
+Щоб оновити гру, повтори ці кроки: завантаження завжди містить найновіший стан гілки `release`.

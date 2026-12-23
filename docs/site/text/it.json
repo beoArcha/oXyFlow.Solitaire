@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: ventitré giochi di solitario gratuiti in un piccolo programma per Windows, Mac e Linux. Giocaci con il mouse o la tastiera.",
+  "menu": {
+    "home": "Home",
+    "download": "Download",
+    "language": "Lingua",
+    "skip": "Vai al testo",
+    "contents": "Contenuti",
+    "toggle": "Mostra o nascondi il menu",
+    "theme": "Cambia i colori di questa pagina",
+    "search": "Cerca in questo sito",
+    "code": "Codice sorgente su GitHub",
+    "pages": "Pagina precedente e successiva",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva"
+  },
+  "suggestion": {
+    "text": "Questa pagina esiste anche in italiano.",
+    "open": "Leggila in italiano",
+    "close": "Chiudi"
+  },
+  "home": {
+    "tagline": "Ventitré giochi di solitario in un piccolo programma",
+    "lead": "Klondike, Spider, FreeCell e molti altri, con il mouse o la tastiera. Gratuito, senza pubblicità e senza account, e non serve internet.",
+    "button": "Scarica il gioco",
+    "button_for": "Scarica per {system}",
+    "under": "Versione {version}, per Windows, Mac e Linux",
+    "picture": "Una partita di Klondike in oXySol: sette colonne di carte su un tavolo verde",
+    "terminal_title": "Funziona in un terminale. Cos'è?",
+    "terminal": "Un terminale è una finestra semplice che mostra solo testo. Lì oXySol disegna le carte con caratteri e colori. Su Windows lo apri dal menu Start come qualsiasi altro programma. Su un Mac digiti una parola, <code>oxysol</code>.",
+    "why_title": "Perché potrebbe piacerti",
+    "why": [
+      [
+        "Partite che si possono vincere",
+        "Chiedi una partita di cui è dimostrato che si può vincere, o scegli uno di cinque livelli di difficoltà."
+      ],
+      [
+        "Aiuto quando serve",
+        "Suggerimenti, mosse annullabili e un pannello con tutte le mosse possibili in quel momento."
+      ],
+      [
+        "Riposante per gli occhi",
+        "Carte grandi, contrasto forte, modalità per daltonici e segni oltre ai colori."
+      ],
+      [
+        "La tua lingua",
+        "Il gioco è disponibile in sedici lingue. Puoi cambiare lingua in ogni momento."
+      ]
+    ],
+    "more_title": "Esplora il sito",
+    "more": [
+      [
+        "rules.html",
+        "Regole di ogni gioco"
+      ],
+      [
+        "controls.html",
+        "Comandi: tasti e mouse"
+      ],
+      [
+        "questions.html",
+        "Domande e risposte"
+      ],
+      [
+        "looks.html",
+        "Carte, temi e suono"
+      ],
+      [
+        "accessibility.html",
+        "Accessibilità"
+      ],
+      [
+        "gallery.html",
+        "Immagini"
+      ],
+      [
+        "features.html",
+        "Tutto ciò che sa fare"
+      ]
+    ],
+    "languages_title": "Questo sito nella tua lingua",
+    "mistake": "Hai trovato un errore, su questo sito o nel gioco? <a href=\"{issues}\">Scrivici</a>, anche in italiano."
+  },
+  "download": {
+    "title": "Scarica oXySol",
+    "lead": "Versione {version}. Gratuito, in tutte e sedici le lingue. Scegli il tuo computer, poi segui i passi fino alla prima partita.",
+    "phone": "oXySol funziona sui computer, non su telefoni o tablet. Apri questa pagina sul tuo computer per scaricarlo.",
+    "yours": "Sembra il tuo computer",
+    "jump": "Vai a:",
+    "install": "Installa",
+    "install_best": "La scelta migliore per quasi tutti",
+    "portable": "Senza installare",
+    "steps_install": "Dal download alla prima partita",
+    "steps_portable": "Passi senza installare",
+    "update": "Aggiorna a una nuova versione",
+    "remove": "Rimuovi il gioco",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 o 11",
+      "install_text": "Il gioco compare nel menu Start e lo rimuovi come qualsiasi altro programma. Nessuna password di amministratore.",
+      "portable_text": "Estrai il file compresso e avvia il gioco. Tutto resta in quella cartella, anche su una chiavetta USB.",
+      "files_install": [
+        "Scarica l'installatore",
+        "Per un processore ARM"
+      ],
+      "files_portable": [
+        "Scarica la cartella",
+        "Per un processore ARM"
+      ],
+      "which": "Non sai quale processore hai? Per quasi tutti i PC va bene il pulsante grande. Se il tuo PC ha un processore Snapdragon, prendi il file ARM. Windows lo mostra in Impostazioni, Sistema, Informazioni sul sistema, \"Tipo di sistema\".",
+      "steps": [
+        "Apri il file che hai scaricato. È nella cartella <b>Download</b>.",
+        "Windows può mostrare una finestra blu, <b>\"PC protetto da Windows\"</b>. Compare perché il file non è firmato: un certificato costa soldi, e questo gioco è gratuito. Clicca su <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.",
+        "L'installatore è solo in inglese. Accetta la licenza (<b>I accept the agreement</b>), poi clicca su <b>Next</b> finché l'installazione non è finita. Puoi lasciare il resto com'è.",
+        "Apri il <b>menu Start</b>, digita <b>oXySol</b> e premi <kbd>Invio</kbd>. Il gioco riempie lo schermo.",
+        "La prima volta, il gioco propone la sua modalità per ipovisione; scegli <b>Non ora</b> se non ti serve. Poi scegli <b>Nuova partita</b> con il mouse o i tasti freccia, e un gioco, per esempio Klondike. Premi <kbd>?</kbd> per l'aiuto e <kbd>q</kbd> per uscire."
+      ],
+      "steps_portable": [
+        "Apri la cartella <b>Download</b>, clicca con il tasto destro sul file e scegli <b>Estrai tutto</b>. Non avviare il gioco dall'interno del file zip.",
+        "Apri la nuova cartella e fai doppio clic su <b>oxysol</b> (o <b>oxysol.exe</b>).",
+        "Se Windows mostra <b>\"PC protetto da Windows\"</b>, clicca su <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>."
+      ],
+      "update": "Scarica il nuovo installatore ed eseguilo. Le tue partite, le statistiche e le impostazioni restano. Senza installare: estrai la nuova cartella, poi copiaci dentro la cartella <b>data</b> di quella vecchia.",
+      "remove": "Apri Impostazioni, App, App installate, trova oXySol e scegli <b>Disinstalla</b>. Le partite salvate restano in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> finché non elimini quella cartella. Senza installare: elimina la cartella del gioco."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Chip Apple: M1 o successivo",
+      "install_text": "Aggiunge il gioco al tuo Mac. Lo avvii digitando una parola nell'app Terminale; non c'è un'icona tra le tue app.",
+      "portable_text": "Estrai il file compresso e fai doppio clic sul gioco. Tutto resta in quella cartella.",
+      "files_install": [
+        "Scarica l'installatore"
+      ],
+      "files_portable": [
+        "Scarica la cartella"
+      ],
+      "which": "Apri il menu Apple, Informazioni su questo Mac. Se la riga \"Chip\" dice Apple, questo file è per te. Non c'è un download per un Mac con processore Intel, ma puoi <a href=\"{build}\">compilare il gioco dal codice sorgente</a>.",
+      "steps": [
+        "Apri il file che hai scaricato. macOS dice che non può controllarlo, perché non è firmato da uno sviluppatore registrato. Clicca su <b>Fine</b>.",
+        "Apri <b>Impostazioni di sistema</b>, poi <b>Privacy e sicurezza</b>. Scorri fino a <b>Sicurezza</b> e clicca su <b>Apri comunque</b> accanto al nome del file. Conferma con la tua password.",
+        "Segui l'installatore fino alla fine.",
+        "Premi <kbd>Command</kbd>+<kbd>Spazio</kbd>, digita <b>Terminale</b> e premi <kbd>Invio</kbd>. Si apre una finestra di testo.",
+        "Rendi quella finestra il più grande possibile: il gioco ha bisogno di 100 colonne e 30 righe. Poi digita <code>oxysol</code> e premi <kbd>Invio</kbd>.",
+        "La prima volta, il gioco propone la sua modalità per ipovisione; scegli <b>Non ora</b> se non ti serve. Poi scegli <b>Nuova partita</b> e un gioco, per esempio Klondike. Premi <kbd>?</kbd> per l'aiuto e <kbd>q</kbd> per uscire."
+      ],
+      "steps_portable": [
+        "Fai doppio clic sul file che hai scaricato. Accanto compare una cartella.",
+        "Apri la cartella e fai doppio clic su <b>oxysol</b>. macOS lo blocca la prima volta: clicca su <b>Fine</b>, poi consentilo in <b>Impostazioni di sistema</b>, <b>Privacy e sicurezza</b>, <b>Apri comunque</b>.",
+        "Fai di nuovo doppio clic su <b>oxysol</b>. Si apre in una finestra del Terminale; rendi quella finestra il più grande possibile."
+      ],
+      "update": "Scarica il nuovo installatore ed eseguilo. Le tue partite, le statistiche e le impostazioni restano. Senza installare: estrai la nuova cartella, poi copiaci dentro la cartella <b>data</b> di quella vecchia.",
+      "remove": "Apri Terminale, digita <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, premi <kbd>Invio</kbd> e inserisci la tua password. Le partite salvate restano in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Senza installare: elimina la cartella del gioco."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora e altri",
+      "install_text": "Il gioco compare tra i tuoi programmi, con suono. Il primo file è per Ubuntu 22.04, Debian 12 e successivi, il secondo per Fedora 44 e successivi.",
+      "portable_text": "Per ogni altro Linux. Tutto resta in una cartella. Questa versione non ha suono.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb per ARM",
+        ".rpm per ARM"
+      ],
+      "files_portable": [
+        "Scarica la cartella",
+        "Per un processore ARM"
+      ],
+      "which": "ARM è il processore di un Raspberry Pi e di alcuni laptop. Digita <code>uname -m</code> in un terminale: <code>x86_64</code> significa i file normali, <code>aarch64</code> i file ARM.",
+      "steps": [
+        "Apri un terminale nella cartella con il file. Molti gestori di file lo offrono con un clic destro nella cartella.",
+        "Su Ubuntu o Debian digita <code>sudo apt install ./{deb}</code>. Su Fedora digita <code>sudo dnf install ./{rpm}</code>. I pacchetti non sono firmati, quindi il tuo sistema può chiederti di confermare. Se ti chiede la password, digitala e premi <kbd>Invio</kbd>; mentre scrivi non appare nulla.",
+        "Rendi la finestra del terminale grande: il gioco ha bisogno di 100 colonne e 30 righe. Digita <code>oxysol</code> e premi <kbd>Invio</kbd>, o avvia oXySol dal tuo elenco di programmi.",
+        "La prima volta, il gioco propone la sua modalità per ipovisione; scegli <b>Non ora</b> se non ti serve. Poi scegli <b>Nuova partita</b> e un gioco, per esempio Klondike. Premi <kbd>?</kbd> per l'aiuto e <kbd>q</kbd> per uscire."
+      ],
+      "steps_portable": [
+        "Estrai il file con il tuo gestore di file, o con <code>tar -xzf</code> e il suo nome.",
+        "Apri un terminale nella nuova cartella, rendi la finestra grande, digita <code>./oxysol</code> e premi <kbd>Invio</kbd>."
+      ],
+      "update": "Scarica il nuovo pacchetto e installalo allo stesso modo. Le tue partite, le statistiche e le impostazioni restano. Senza installare: estrai la nuova cartella, poi copiaci dentro la cartella <b>data</b> di quella vecchia.",
+      "remove": "Digita <code>sudo apt remove oxysol</code> o <code>sudo dnf remove oxysol</code>. Le partite salvate restano in <code>~/.local/share/oxysol</code>. Senza installare: elimina la cartella del gioco."
+    },
+    "other_title": "Buono a sapersi",
+    "other": [
+      "<b>\"Terminale troppo piccolo\"?</b> Rendi la finestra più grande, o rimpiccisci il testo con <kbd>Ctrl</kbd>+<kbd>-</kbd> (su un Mac <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Lingua sbagliata?</b> Clicca sulla bandiera nell'angolo in alto a sinistra del menu principale, o apri Impostazioni.",
+      "<b>L'immagine sembra sbagliata?</b> Se vedi quadrati o punti di domanda, avvia il gioco con <code>oxysol --ascii</code>.",
+      "<b>Controlla un file:</b> l'<a href=\"{sums}\">elenco dei checksum</a> mostra se il tuo download è completo e invariato.",
+      "<b>Altra versione:</b> tutte sono nella <a href=\"{releases}\">pagina delle release</a>.",
+      "<b>Altro sistema:</b> vedi <a href=\"{build}\">Compila dai sorgenti</a>."
+    ]
+  }
+}
