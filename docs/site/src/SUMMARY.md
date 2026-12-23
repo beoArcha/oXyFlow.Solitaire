@@ -301,6 +301,12 @@
   - [Canfield](ro/rules/canfield.md)
   - [La Belle Lucie](ro/rules/belle_lucie.md)
 - [Comenzi](ro/controls.md)
+- [Întrebări și răspunsuri](ro/questions.md)
+- [Cărți, teme și sunet](ro/looks.md)
+- [Accesibilitate](ro/accessibility.md)
+- [Imagini din joc](ro/gallery.md)
+- [Tot ce poate face jocul](ro/features.md)
+- [Compilare din codul sursă](ro/build.md)
 
 ---
 
