@@ -60,7 +60,10 @@
   - [Canfield](de/rules/canfield.md)
   - [La Belle Lucie](de/rules/belle_lucie.md)
 - [Steuerung](de/controls.md)
-- [Screenshots und Animationen](de/gallery.md)
+- [Fragen und Antworten](de/questions.md)
+- [Karten, Designs und Ton](de/looks.md)
+- [Barrierefreiheit](de/accessibility.md)
+- [Bilder](de/gallery.md)
 - [Funktionen](de/features.md)
 - [Aus dem Quellcode bauen](de/build.md)
 
