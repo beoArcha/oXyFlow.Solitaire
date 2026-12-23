@@ -14,7 +14,10 @@
   - [Canfield](rules/canfield.md)
   - [La Belle Lucie](rules/belle_lucie.md)
 - [Controls](controls.md)
-- [Screenshots and animations](gallery.md)
+- [Questions](questions.md)
+- [Cards, themes and sound](looks.md)
+- [Accessibility](accessibility.md)
+- [Pictures](gallery.md)
 - [Features](features.md)
 - [Build from source](build.md)
 

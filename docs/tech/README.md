@@ -1,6 +1,6 @@
 # Technical documents
 
-Everything here is for the people and agents who build oXySol; the player documents are in [docs/wiki](../wiki/) and
+Everything here is for the people and agents who build oXySol; the player documents are in
 on the player site. Every file describes the state of today; a document that stops being true is updated or deleted,
 and git history keeps the old text. The task cards are in [docs/task_list](../task_list/README.md).
 

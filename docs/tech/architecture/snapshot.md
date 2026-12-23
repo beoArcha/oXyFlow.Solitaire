@@ -19,7 +19,7 @@ In this order (the contract of P8-34):
 | `counters` | `moves` played so far, `elapsed_seconds`, and the stock counters that apply: `recycles`, `recycles_left`, `deals_left`. A counter that does not apply is left out. |
 | `piles` | Each pile code with its cards from bottom to top. An empty pile has no `cards`; player-view stock carries `count`; full-view piles with face-down cards at the bottom carry `face_down`. |
 | `legal_moves` | The move codes the rules allow now. |
-| `rules` | A short text of this game's rules, shortened from `docs/wiki/rules/`. |
+| `rules` | A short text of this game's rules. |
 | `guide` | How to read the codes and the views. |
 | `seed`, `moves` | The full view only: the seed as a decimal string and the move codes from the start. |
 

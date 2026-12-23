@@ -3,6 +3,7 @@
 const { LANGUAGES, SOURCE_CODE, folderOf, hasText, textOf } = require('./languages.js');
 const { fill, pageLink } = require('./links.js');
 
+const ISSUES_URL = 'https://github.com/beoArcha/oXyFlow.Solitaire/issues';
 const PICTURE = { file: 'klondike.svg', width: 1260, height: 760 };
 
 function list(className, items) {
@@ -50,6 +51,7 @@ function homePage(language, version) {
     `## ${home.languages_title}`,
     '',
     list('languages', LANGUAGES.map((other) => languageLink(other, language.code, up))),
+    `<p>${fill(home.mistake, { issues: ISSUES_URL })}</p>`,
     '</div>',
     '',
   ].join('\n');

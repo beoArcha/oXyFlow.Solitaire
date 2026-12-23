@@ -208,7 +208,7 @@ or `trace`). A `-portable` build includes an `oxysol.portable` marker file next 
 ## Accessibility
 
 Accessibility is a requirement in oXySol, not a finishing touch. The details are on the
-[accessibility page](docs/wiki/accessibility.md) of the wiki.
+[accessibility page](https://beoarcha.github.io/oXyFlow.Solitaire/accessibility.html) of the website.
 
 - Every action works by keyboard and by mouse.
 - Focus is marked by a symbol (`►`, or `>` in ASCII), and the two lines under the board say in words where the
@@ -221,7 +221,7 @@ Accessibility is a requirement in oXySol, not a finishing touch. The details are
   previous settings.
 - **Color vision** remaps colors for protanopia, deuteranopia, tritanopia or monochrome, and the four-color deck
   gives every suit its own color.
-- `--ascii` and `--colors 16` serve limited terminals. The [Card font](docs/wiki/card-font.md) page says which
+- `--ascii` and `--colors 16` serve limited terminals. The [Card font](https://beoarcha.github.io/oXyFlow.Solitaire/looks.html#card-font) page says which
   Symbols to choose when a terminal shows squares instead of suits.
 
 ## Development
@@ -251,7 +251,7 @@ version: the MCP server and the game behind it. They install nothing.
 
 Start with [`AGENTS.md`](AGENTS.md) for the rules of the code, then [`docs/tech/`](docs/tech): the
 [architecture](docs/tech/architecture/README.md), the [workflow](docs/tech/workflow.md) and the
-[decisions](docs/tech/decisions.md). The rules of every game are in [`docs/wiki/rules/`](docs/wiki/rules), and the
+[decisions](docs/tech/decisions.md). The rules of every game are on the [website](https://beoarcha.github.io/oXyFlow.Solitaire/rules.html), and the
 website is built from [`docs/site`](docs/site) with mdBook.
 
 ## Links

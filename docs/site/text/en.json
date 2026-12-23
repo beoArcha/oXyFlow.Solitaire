@@ -58,6 +58,18 @@
         "Keys and mouse"
       ],
       [
+        "questions.html",
+        "Questions and answers"
+      ],
+      [
+        "looks.html",
+        "Cards, themes and sound"
+      ],
+      [
+        "accessibility.html",
+        "Accessibility"
+      ],
+      [
         "gallery.html",
         "Pictures"
       ],
@@ -66,7 +78,8 @@
         "Everything it can do"
       ]
     ],
-    "languages_title": "This site in your language"
+    "languages_title": "This site in your language",
+    "mistake": "Did you find a mistake, on this site or in the game? <a href=\"{issues}\">Tell us</a>."
   },
   "download": {
     "title": "Download oXySol",
@@ -155,8 +168,8 @@
       ],
       "which": "ARM is the processor of a Raspberry Pi and of some laptops. Type <code>uname -m</code> in a terminal: <code>x86_64</code> means the normal files, <code>aarch64</code> the ARM files.",
       "steps": [
-        "Open a terminal in the folder with the file.",
-        "On Ubuntu or Debian type <code>sudo apt install ./{deb}</code>. On Fedora type <code>sudo dnf install ./{rpm}</code>. The packages are not signed, so your system may ask you to confirm.",
+        "Open a terminal in the folder with the file. Many file managers offer this when you right-click in the folder.",
+        "On Ubuntu or Debian type <code>sudo apt install ./{deb}</code>. On Fedora type <code>sudo dnf install ./{rpm}</code>. The packages are not signed, so your system may ask you to confirm. If it asks for your password, type it and press <kbd>Enter</kbd>; nothing appears while you type.",
         "Make the terminal window large: the game needs 100 columns and 30 rows. Type <code>oxysol</code> and press <kbd>Enter</kbd>, or start oXySol from your list of programs.",
         "The first time, the game asks about its mode for low vision; choose <b>Not now</b> if you do not need it. Then choose <b>New game</b> and a game, for example Klondike. Press <kbd>?</kbd> for help and <kbd>q</kbd> to quit."
       ],

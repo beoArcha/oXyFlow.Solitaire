@@ -58,6 +58,18 @@
         "Klawisze i mysz"
       ],
       [
+        "questions.html",
+        "Pytania i odpowiedzi"
+      ],
+      [
+        "looks.html",
+        "Karty, motywy i dźwięk"
+      ],
+      [
+        "accessibility.html",
+        "Ułatwienia dostępu"
+      ],
+      [
         "gallery.html",
         "Obrazki z gry"
       ],
@@ -66,7 +78,8 @@
         "Wszystko, co potrafi"
       ]
     ],
-    "languages_title": "Ta strona w Twoim języku"
+    "languages_title": "Ta strona w Twoim języku",
+    "mistake": "Widzisz błąd w tłumaczeniu albo w grze? <a href=\"{issues}\">Napisz do nas</a>, także po polsku."
   },
   "download": {
     "title": "Pobierz oXySol",
@@ -155,8 +168,8 @@
       ],
       "which": "ARM to procesor Raspberry Pi i niektórych laptopów. Wpisz w terminalu <code>uname -m</code>: <code>x86_64</code> oznacza zwykłe pliki, <code>aarch64</code> pliki ARM.",
       "steps": [
-        "Otwórz terminal w folderze z pobranym plikiem.",
-        "W Ubuntu lub Debianie wpisz <code>sudo apt install ./{deb}</code>, w Fedorze <code>sudo dnf install ./{rpm}</code>. Pakiety nie są podpisane, więc system może poprosić o potwierdzenie.",
+        "Otwórz terminal w folderze z pobranym plikiem. W wielu menedżerach plików wystarczy kliknąć w folderze prawym przyciskiem myszy.",
+        "W Ubuntu lub Debianie wpisz <code>sudo apt install ./{deb}</code>, w Fedorze <code>sudo dnf install ./{rpm}</code>. Pakiety nie są podpisane, więc system może poprosić o potwierdzenie. Jeśli system zapyta o hasło, wpisz je i naciśnij <kbd>Enter</kbd>; podczas pisania nic się nie pojawia.",
         "Powiększ okno terminala: gra potrzebuje 100 kolumn i 30 wierszy. Wpisz <code>oxysol</code> i naciśnij <kbd>Enter</kbd> albo uruchom oXySol z listy programów.",
         "Za pierwszym razem gra zapyta o tryb słabowidzący; jeśli go nie potrzebujesz, wybierz <b>Nie teraz</b>. Potem wybierz <b>Nowa gra</b> i grę, na przykład Klondike. Klawisz <kbd>?</kbd> otwiera pomoc, a <kbd>q</kbd> kończy grę."
       ],
