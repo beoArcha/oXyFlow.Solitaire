@@ -46,6 +46,7 @@ and `g` / `v` open modal windows instead of toggling side panels.
 |---|---|---|
 | `achievements.jsonl` | `unearned`, `notice-first-game`, `earned` | Achievements screen before any game, the `First game` unlock notice on the board, and the screen after earning it |
 | `board_windows.jsonl` | `guide`, `moves` | Klondike guide (`g`) and possible moves (`v`) windows on compact screens (`100x30`, `120x40`), and side-panel toggles on wide screens (`160x50`) |
+| `canfield.jsonl` | `board`, `quick-options`, `waste`, `picked`, `turned-over`, `reserve-empty` | Canfield deal (seed 12345) with the reserve count and base rank, Quick options (`o`), three waste cards beside the stock after `s`, a picked whole column with its target columns (seed 2), the empty stock showing the waste can be turned back (seed 0, twelve `s`), and the empty reserve beside an empty column (seed 2) |
 | `dialogs.jsonl` | `new-game`, `restart`, `pause`, `quit` | Board confirmation and pause modals (`n`, `R`, `p`, `q`) over Klondike: button focus, prompt wrapping and board hiding under Pause |
 | `freecell.jsonl` | `board`, `quick-options` | FreeCell deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `game_select.jsonl` | `choose-a-game` | Choose a game screen: family headings, badges, search box, toggles and footer |
