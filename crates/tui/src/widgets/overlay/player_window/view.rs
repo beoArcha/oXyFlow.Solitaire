@@ -1,5 +1,5 @@
-//! Drawing of the player window: a table of the pieces with its headings, the line that names what
-//! plays or why nothing can be heard, and the buttons. The chosen piece has the focus sign in the
+//! Drawing of the player window: a table of the pieces with its headings, the rows Timbre and Sound,
+//! the line that names what plays or why nothing can be heard, and the buttons. The chosen piece has the focus sign in the
 //! first column and the playing one its own sign in the second, so both show without color.
 
 use std::time::Duration;
@@ -12,7 +12,7 @@ use ratatui::widgets::Paragraph;
 
 use super::super::dialog::{self, BORDER_COLUMNS, Button, Geometry};
 use super::table::{SIGN_COLUMNS, cells, clock, column_widths, headings, table_line, table_width};
-use super::{Focus, PieceRow, PlayerButton, PlayerWindow};
+use super::{Focus, PieceRow, PlayerButton, PlayerWindow, rows};
 use crate::action::{Nav, SettingsCommand};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -26,8 +26,9 @@ use crate::widgets::text::{pad_right, width as text_width};
 const HEADING_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
 const STATUS_ROWS: u16 = 1;
+const SETTING_ROWS: u16 = 1;
 /// Rows of the body that are not pieces.
-const FIXED_ROWS: u16 = HEADING_ROWS + GAP_ROWS + STATUS_ROWS;
+const FIXED_ROWS: u16 = HEADING_ROWS + GAP_ROWS + 2 * SETTING_ROWS + GAP_ROWS + STATUS_ROWS;
 /// Rows of the box around the body: the border, the button row and the gap above it.
 const FRAME_ROWS: u16 = 4;
 /// Rows of the screen that stay free above and below the box.
@@ -48,14 +49,24 @@ pub(super) fn shown_rows(total: usize, area: Rect) -> usize {
 
 /// The rows of the pieces inside the body of the box.
 pub(super) fn list_area(body: Rect) -> Rect {
-    let [_, list, _, _] = parts(body);
+    let [_, list, ..] = parts(body);
     list
 }
 
-fn parts(body: Rect) -> [Rect; 4] {
+/// The rows Timbre and Sound inside the body of the box.
+pub(super) fn row_areas(body: Rect) -> (Rect, Rect) {
+    let [_, _, _, timbre, sound, ..] = parts(body);
+    let margin = Margin::new(MARGIN_COLUMNS, 0);
+    (timbre.inner(margin), sound.inner(margin))
+}
+
+fn parts(body: Rect) -> [Rect; 7] {
     Layout::vertical([
         Constraint::Length(HEADING_ROWS),
         Constraint::Fill(1),
+        Constraint::Length(GAP_ROWS),
+        Constraint::Length(SETTING_ROWS),
+        Constraint::Length(SETTING_ROWS),
         Constraint::Length(GAP_ROWS),
         Constraint::Length(STATUS_ROWS),
     ])
@@ -212,7 +223,7 @@ pub(in crate::widgets::overlay) fn draw(
 ) {
     let geometry = geometry_for(area, state, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("settings.row.player"), ctx);
-    let [heading, list, _, status] = parts(geometry.body);
+    let [heading, list, .., status] = parts(geometry.body);
     let margin = Margin::new(MARGIN_COLUMNS, 0);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     let blank = " ".repeat(SIGN_COLUMNS);
@@ -222,6 +233,8 @@ pub(in crate::widgets::overlay) fn draw(
         heading.inner(margin),
     );
     draw_list(frame, list, state, ctx);
+    let (timbre, sound) = row_areas(geometry.body);
+    rows::draw(frame, timbre, sound, state, ctx);
     frame.render_widget(
         Paragraph::new(Line::styled(
             status_text(state),

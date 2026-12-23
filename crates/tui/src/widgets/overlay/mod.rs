@@ -91,7 +91,7 @@ pub use self::modal::Modal;
 pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
 pub use self::player_window::PlayerWindow;
-pub(crate) use self::player_window::{NowPlaying, PieceRow, PlayerRequest};
+pub(crate) use self::player_window::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 pub use self::quick_options::QuickOptions;
 pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
@@ -245,7 +245,7 @@ pub fn handle_for_size(
                 quick_options::handle(state, key, action)
             }
         }
-        Modal::Player(state) => player_window::handle(state, action, area),
+        Modal::Player(state) => player_window::handle(state, key, action, area),
         Modal::Win(dialog) => win::handle(dialog, key, action),
         Modal::Help(state) => nav::handle_for(state, key, action.and_then(Action::nav), area, size),
         Modal::Text(dialog) => {

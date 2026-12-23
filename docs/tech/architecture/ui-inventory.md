@@ -336,7 +336,7 @@ the window in `BoardScreen::screen`; every draw sets it first, so its start valu
 | Guide, where there is no panel | box 60 / 62 / 70 / 78, text 56 / 58 / 66 / 74 columns, 16 / 17 / 19 / 21 rows, then it scrolls | `GuideWindowScale`, `widgets/overlay/guide_window.rs` |
 | Possible moves, where there is no panel | 50 / 54 / 62 / 70 columns | `MovesWindowScale`, `widgets/overlay/moves_window.rs` |
 | Quick options | 74 / 76 / 84 / 92 columns | `QuickOptionsScale`, `widgets/overlay/quick_options.rs` |
-| Player | width of its widest line (the table, the playing line or the buttons), at least one row of the list, and as many as fit above and below one free row; then it scrolls | `widgets/overlay/player_window/view.rs` |
+| Player | width of its widest line (the table, the playing line or the buttons), the rows Timbre and Sound under the list, at least one row of the list, and as many as fit above and below one free row; then it scrolls | `widgets/overlay/player_window/view.rs` |
 | Win screen | section 8 | `widgets/overlay/win_layout.rs` |
 | Low-vision banner | 4 rows, at most 78 columns | `screens/main_menu/banner.rs` |
 | Last event in the controls strip | 42 columns with its sign (`EVENT_WIDTH`), at most half the row | `screens/board/controls.rs` |
@@ -488,7 +488,7 @@ line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 | Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
 | Win celebration | Random, Drum roll, Trumpets | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
-| Player | opens the player window | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
+| Player | opens the player window, which also changes Timbre and Sound | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | on | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide panel | on / off | on | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
 
