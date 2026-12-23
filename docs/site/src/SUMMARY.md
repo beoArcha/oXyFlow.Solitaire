@@ -244,6 +244,12 @@
   - [Canfield](sv/rules/canfield.md)
   - [La Belle Lucie](sv/rules/belle_lucie.md)
 - [Styrning](sv/controls.md)
+- [Frågor](sv/questions.md)
+- [Kort, teman och ljud](sv/looks.md)
+- [Tillgänglighet](sv/accessibility.md)
+- [Bilder](sv/gallery.md)
+- [Funktioner](sv/features.md)
+- [Bygg från källkod](sv/build.md)
 
 ---
 
