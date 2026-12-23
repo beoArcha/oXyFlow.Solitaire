@@ -92,6 +92,7 @@ targets_other = "{count} targets"
 [status]
 no_targets = "These cards have nowhere to go."
 nothing_to_undo = "Nothing to undo."
+won_no_undo = "The game is won, so there is nothing to undo."
 nothing_to_redo = "Nothing to redo."
 no_hint = "There is no hint."
 best_move_off = "Best move is off in Settings."

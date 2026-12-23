@@ -244,6 +244,13 @@ pub(super) fn draw_list(
         } else {
             ctx.theme.base()
         };
+        let filled_style = if focused && !other_pane_focused
+            || !focused && !blocked && !is_unavailable_field(field, ctx)
+        {
+            ctx.theme.style(Token::Accent, Token::Surface)
+        } else {
+            style
+        };
         if focused && !blocked && !field.is_sound_row() {
             drawn.arrows = locate(index, &text, text_cell, glyphs(ctx));
         }
@@ -252,7 +259,7 @@ pub(super) fn draw_list(
             && !blocked
             && let Some(row) = sound_rows.get_mut(slider.slot())
         {
-            row.draw(frame, text_cell, &text, style);
+            row.draw(frame, text_cell, &text, style, filled_style);
         } else {
             frame.render_widget(Paragraph::new(Line::styled(text, style)), text_cell);
         }

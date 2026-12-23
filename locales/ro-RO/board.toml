@@ -93,6 +93,7 @@ targets_other = "{count} de destinații"
 [status]
 no_targets = "Aceste cărți nu au unde să meargă."
 nothing_to_undo = "Nimic de anulat."
+won_no_undo = "Jocul este câștigat, așa că nu este nimic de anulat."
 nothing_to_redo = "Nimic de refăcut."
 no_hint = "Nu există indiciu."
 best_move_off = "Mutare optimă este oprită în Setări."

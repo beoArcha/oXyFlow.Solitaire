@@ -93,6 +93,7 @@ targets_many = "{count} celów"
 [status]
 no_targets = "Te karty nie mają dokąd trafić."
 nothing_to_undo = "Nie ma nic do cofnięcia."
+won_no_undo = "Gra jest wygrana, więc nie ma nic do cofnięcia."
 nothing_to_redo = "Nie ma nic do ponowienia."
 no_hint = "Brak podpowiedzi."
 best_move_off = "Najlepszy ruch wyłączony w Ustawieniach."

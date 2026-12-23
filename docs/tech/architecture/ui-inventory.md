@@ -593,7 +593,7 @@ font and font size outside the classic Windows console, single aura and frame gl
 | Skip, while the picture plays | Esc | shows the last frame and stops the win sound |
 | New game, Same seed, Menu | Tab or the arrows, then Enter | Esc closes the screen once the picture stands still |
 
-Sound controls that cannot work are drawn in `TextMuted`, are skipped by the focus, and a line says why.
+Without a working sound (no device, no sound in the build, or Sound off) the win screen draws no sound controls at all: no slider, no mute buttons, no focus stops and no mouse targets, and their keys (`x`, `X`, `+`, `-`) do nothing there; a line says why there is no sound. Pressing `u` (undo) on the win screen shows `board.status.won_no_undo` in the footer until the next key, because a won game cannot be undone.
 
 ---
 

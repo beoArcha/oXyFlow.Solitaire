@@ -21,6 +21,7 @@ const MUTED_NOW_KEY: &str = "common.dialog.win_muted_now";
 const MUTE_ALWAYS_KEY: &str = "common.dialog.win_mute_always";
 const MUTE_ALWAYS_PLAIN_KEY: &str = "common.dialog.win_mute_always_plain";
 const SOUND_ON_KEY: &str = "common.dialog.win_sound_on";
+const WON_NO_UNDO_KEY: &str = "board.status.won_no_undo";
 
 /// Columns besides the row name and the value text in a slider row, leaving a two-column margin.
 const SLIDER_ROW_CHROME_COLUMNS: usize = 6;
@@ -158,6 +159,9 @@ pub(in crate::widgets::overlay) fn footer_text(
     focus: usize,
     unicode: bool,
 ) -> String {
+    if win.undo_note {
+        return t(WON_NO_UNDO_KEY).into_owned();
+    }
     build_footer(win, focus == WIN_SLIDER, unicode, win.is_animating())
 }
 
@@ -175,4 +179,5 @@ pub(in crate::widgets::overlay) fn max_footer_width(win: &WinState, unicode: boo
         })
         .max()
         .unwrap_or(0)
+        .max(dialog::columns_of(&t(WON_NO_UNDO_KEY)))
 }

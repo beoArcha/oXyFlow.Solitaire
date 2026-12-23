@@ -13,7 +13,7 @@ use super::{
     handle,
 };
 use crate::Modal;
-use crate::audio::{AudioOptions, AudioStatus};
+use crate::audio::{AudioOptions, AudioStatus, ChannelSettings};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::celebration::{CelebrationFrame, CelebrationId};
 use crate::glyphs::Glyphs;
@@ -22,7 +22,7 @@ use crate::input::action_for_key;
 use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
-use crate::theme::{Theme, ThemeId};
+use crate::theme::{Theme, ThemeId, Token};
 
 static MULTI_FRAMES: [CelebrationFrame; 3] = [
     CelebrationFrame {
@@ -54,8 +54,19 @@ fn caps(unicode: bool) -> TerminalCaps {
 }
 
 fn render_win(modal: &Modal, unicode: bool, locale: Locale, now: Instant) -> (String, Rect) {
+    let (text, frame, _) = render_win_full(modal, unicode, locale, now, ThemeId::Dark);
+    (text, frame)
+}
+
+fn render_win_full(
+    modal: &Modal,
+    unicode: bool,
+    locale: Locale,
+    now: Instant,
+    theme_id: ThemeId,
+) -> (String, Rect, ratatui::buffer::Buffer) {
     i18n::set_locale(locale);
-    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let theme = Theme::new(theme_id, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(if unicode {
         GlyphMode::Unicode
     } else {
@@ -94,7 +105,7 @@ fn render_win(modal: &Modal, unicode: bool, locale: Locale, now: Instant) -> (St
         })
         .collect::<Vec<_>>()
         .join("\n");
-    (text, geom.frame)
+    (text, geom.frame, terminal.backend().buffer().clone())
 }
 
 fn modal_with(
@@ -306,6 +317,153 @@ fn dialog_width_in_en_and_pl_is_compact() {
                 geom.frame.width <= 75,
                 "{locale:?} {name} width was {}",
                 geom.frame.width
+            );
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn without_sound_no_sound_controls_are_shown_shaped_or_keyed() {
+    let now = Instant::now();
+    for (status, enabled, reason_key) in [
+        (
+            AudioStatus::Ready,
+            false,
+            Some("common.dialog.win_sound_off"),
+        ),
+        (AudioStatus::NoDevice, true, None),
+        (AudioStatus::NotBuilt, true, None),
+    ] {
+        let modal = modal_with(false, status, enabled, now);
+        let (text, _) = render_win(&modal, true, Locale::EnUs, now);
+        assert!(
+            !text.contains(&*t("settings.row.win_enabled")),
+            "{status:?}: {text}"
+        );
+        assert!(
+            !text.contains(&*t("common.dialog.win_mute_now_plain")),
+            "{status:?}: {text}"
+        );
+        assert!(
+            !text.contains(&*t("common.dialog.win_mute_always_plain")),
+            "{status:?}: {text}"
+        );
+        let reason = reason_key
+            .map(|key| t(key).into_owned())
+            .or_else(|| {
+                crate::screens::settings::unavailable_reason_key(status)
+                    .map(|key| t(key).into_owned())
+            })
+            .unwrap_or_default();
+        let flat_text = text
+            .replace('║', " ")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let flat_reason = reason.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(
+            !flat_reason.is_empty() && flat_text.contains(&flat_reason),
+            "{status:?} reason {flat_reason:?}: {text}"
+        );
+        if let Modal::Win(dialog) = &modal {
+            let layout = layout_for(
+                Rect::new(0, 0, 100, 30),
+                dialog,
+                true,
+                InterfaceSize::default(),
+            );
+            assert_eq!(layout.controls.slider.width, 0, "{status:?}");
+            assert_eq!(layout.controls.mute_now.width, 0, "{status:?}");
+            assert_eq!(layout.controls.mute_always.width, 0, "{status:?}");
+        }
+
+        let mut pressed = modal.clone();
+        let before = match &pressed {
+            Modal::Win(dialog) => (dialog.focus, dialog.win.win_channel),
+            _ => unreachable!("modal_with builds a win dialog"),
+        };
+        for code in [
+            KeyCode::Char('x'),
+            KeyCode::Char('X'),
+            KeyCode::Char('+'),
+            KeyCode::Char('-'),
+        ] {
+            let key = KeyEvent::new(code, KeyModifiers::NONE);
+            handle(&mut pressed, &key, action_for_key(&key));
+        }
+        match &pressed {
+            Modal::Win(dialog) => {
+                assert_eq!((dialog.focus, dialog.win.win_channel), before, "{status:?}");
+                assert!(!dialog.win.refused, "{status:?}");
+            }
+            _ => unreachable!("modal_with builds a win dialog"),
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn undo_on_the_win_screen_says_why_nothing_is_undone_until_the_next_key() {
+    let now = Instant::now();
+    let mut modal = modal_with(true, AudioStatus::Ready, true, now);
+    let undo = KeyEvent::new(KeyCode::Char('u'), KeyModifiers::NONE);
+    handle(&mut modal, &undo, action_for_key(&undo));
+    let (text, _) = render_win(&modal, true, Locale::EnUs, now);
+    let note = t("board.status.won_no_undo").into_owned();
+    assert!(text.contains(&note), "{text}");
+    assert!(matches!(modal, Modal::Win(_)));
+
+    let tab = KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE);
+    handle(&mut modal, &tab, action_for_key(&tab));
+    let (text, _) = render_win(&modal, true, Locale::EnUs, now);
+    assert!(!text.contains(&note), "{text}");
+    assert!(text.contains("Esc: skip"), "{text}");
+    i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_focused_win_slider_keeps_its_filled_part_visible_in_every_theme_and_glyphset() {
+    let now = Instant::now();
+    for theme_id in [ThemeId::Dark, ThemeId::Light, ThemeId::HighContrast] {
+        for unicode in [true, false] {
+            let mut modal = modal_with(true, AudioStatus::Ready, true, now);
+            if let Modal::Win(dialog) = &mut modal {
+                dialog.focus = WIN_SLIDER;
+                dialog.win.win_channel = ChannelSettings {
+                    enabled: true,
+                    level: 50,
+                };
+            }
+            let (text, _, buffer) = render_win_full(&modal, unicode, Locale::EnUs, now, theme_id);
+            let theme = Theme::new(theme_id, ColorDepth::TrueColor);
+            let row = text
+                .lines()
+                .position(|line| line.contains("Win effects"))
+                .unwrap_or_default();
+            let line = text.lines().nth(row).unwrap_or_default();
+            let open = line.find('[').unwrap_or_default();
+            let filled_column = u16::try_from(line[..open].chars().count() + 1).unwrap_or_default();
+            let row_u16 = u16::try_from(row).unwrap_or_default();
+            let filled = &buffer[(filled_column, row_u16)];
+            assert_eq!(
+                Some(filled.fg),
+                theme.style(Token::Accent, Token::Surface).fg,
+                "{theme_id:?} unicode={unicode}: {line:?}"
+            );
+            assert_ne!(
+                Some(filled.fg),
+                theme.focus().fg,
+                "{theme_id:?} unicode={unicode}: {line:?}"
+            );
+            let close = line.find(']').unwrap_or_default();
+            let empty_column =
+                u16::try_from(line[..close].chars().count().saturating_sub(1)).unwrap_or_default();
+            let empty = &buffer[(empty_column, row_u16)];
+            assert_eq!(
+                Some(empty.fg),
+                theme.focus().fg,
+                "{theme_id:?} unicode={unicode}: {line:?}"
             );
         }
     }

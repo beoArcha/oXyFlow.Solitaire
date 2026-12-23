@@ -66,11 +66,13 @@ fn a_win_with_sound_offers_the_volume_slider_and_its_switch() {
 }
 
 #[test]
-fn a_win_without_sound_offers_the_volume_as_a_row_only() {
+fn a_win_without_sound_offers_no_sound_controls_at_all() {
     let modal = Modal::Win(WinDialog::default());
 
-    assert_eq!(kind_of(&modal, "win_volume"), Some(TargetKind::Entry));
+    assert_eq!(kind_of(&modal, "win_volume"), None);
     assert_eq!(kind_of(&modal, "win_volume.switch"), None);
+    assert_eq!(kind_of(&modal, "mute_now"), None);
+    assert_eq!(kind_of(&modal, "mute_always"), None);
 }
 
 #[test]

@@ -235,7 +235,12 @@ pub(super) fn draw(
     } else {
         row_style(sound_focused, ctx)
     };
-    sound_row::draw(frame, sound, &sound_text, sound_style);
+    let sound_filled = if available || sound_focused {
+        ctx.theme.style(Token::Accent, Token::Surface)
+    } else {
+        sound_style
+    };
+    sound_row::draw(frame, sound, &sound_text, sound_style, sound_filled);
     let blocked = is_music_blocked(state);
     let music_focused = !blocked && state.focus == MUSIC;
     let music_text = row_text(
@@ -251,5 +256,10 @@ pub(super) fn draw(
     } else {
         row_style(music_focused, ctx)
     };
-    sound_row::draw(frame, music, &music_text, music_style);
+    let music_filled = if !blocked && (available || music_focused) {
+        ctx.theme.style(Token::Accent, Token::Surface)
+    } else {
+        music_style
+    };
+    sound_row::draw(frame, music, &music_text, music_style, music_filled);
 }

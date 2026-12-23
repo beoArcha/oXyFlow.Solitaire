@@ -18,7 +18,7 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
     key: &KeyEvent,
     action: Option<Action>,
 ) -> bool {
-    if !key.modifiers.contains(KeyModifiers::CONTROL) {
+    if !key.modifiers.contains(KeyModifiers::CONTROL) && win.sound_controls_active() {
         match key.code {
             KeyCode::Char(MUTE_NOW_SHORTCUT) => {
                 win.mute_now(focus);
@@ -44,12 +44,16 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
         | None => return false,
     };
     match cmd {
-        BoardCommand::RunMore => {
+        BoardCommand::RunMore if win.sound_controls_active() => {
             win.step_volume(true);
             true
         }
-        BoardCommand::RunLess => {
+        BoardCommand::RunLess if win.sound_controls_active() => {
             win.step_volume(false);
+            true
+        }
+        BoardCommand::Undo => {
+            win.note_undo();
             true
         }
         BoardCommand::Stock
@@ -59,12 +63,13 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
         | BoardCommand::ZoomIn
         | BoardCommand::ZoomOut
         | BoardCommand::ZoomAuto
-        | BoardCommand::Undo
         | BoardCommand::Redo
         | BoardCommand::Hint
         | BoardCommand::BestMove
         | BoardCommand::Winnable
         | BoardCommand::Finish
+        | BoardCommand::RunMore
+        | BoardCommand::RunLess
         | BoardCommand::Guide
         | BoardCommand::Moves
         | BoardCommand::Options
@@ -136,18 +141,16 @@ pub(in crate::widgets::overlay) fn handle_mouse_controls(
         win.skip(focus);
         return true;
     }
-    if contains(rects.mute_now, cell) {
+    if win.sound_controls_active() && contains(rects.mute_now, cell) {
         win.mute_now(focus);
         return true;
     }
-    if contains(rects.mute_always, cell) {
-        if win.sound_controls_active() {
-            *focus = MUTE_ALWAYS;
-        }
+    if win.sound_controls_active() && contains(rects.mute_always, cell) {
+        *focus = MUTE_ALWAYS;
         win.toggle_always(focus);
         return true;
     }
-    if contains(rects.slider, cell) {
+    if win.sound_controls_active() && contains(rects.slider, cell) {
         win.refused = true;
         return true;
     }

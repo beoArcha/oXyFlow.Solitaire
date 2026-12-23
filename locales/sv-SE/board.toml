@@ -92,6 +92,7 @@ targets_other = "{count} mål"
 [status]
 no_targets = "De här korten har ingenstans att ta vägen."
 nothing_to_undo = "Inget att ångra."
+won_no_undo = "Spelet är vunnet, så det finns inget att ångra."
 nothing_to_redo = "Inget att göra om."
 no_hint = "Det finns inget tips."
 best_move_off = "Bästa drag är av i Inställningar."

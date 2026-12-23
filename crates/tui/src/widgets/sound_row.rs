@@ -5,7 +5,7 @@ use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use crate::action::Nav;
@@ -158,8 +158,35 @@ pub fn handle_key(
     }
 }
 
-pub fn draw(frame: &mut Frame, area: Rect, text: &str, style: Style) {
-    frame.render_widget(Paragraph::new(Line::styled(text, style)), area);
+pub fn draw(frame: &mut Frame, area: Rect, text: &str, style: Style, filled_style: Style) {
+    frame.render_widget(Paragraph::new(styled_line(text, style, filled_style)), area);
+}
+
+fn styled_line(text: &str, style: Style, filled_style: Style) -> Line<'static> {
+    let Some(open) = text.find('[') else {
+        return Line::styled(text.to_owned(), style);
+    };
+    let Some(close) = text[open + 1..].find(']').map(|at| open + 1 + at) else {
+        return Line::styled(text.to_owned(), style);
+    };
+    let track = &text[open + 1..close];
+    let filled_len = track
+        .chars()
+        .take_while(|c| *c == '█' || *c == '#')
+        .map(|c| c.len_utf8())
+        .sum::<usize>();
+    let mut spans = vec![Span::styled(text[..=open].to_owned(), style)];
+    if filled_len > 0 {
+        spans.push(Span::styled(
+            text[open + 1..open + 1 + filled_len].to_owned(),
+            filled_style,
+        ));
+    }
+    spans.push(Span::styled(
+        text[open + 1 + filled_len..].to_owned(),
+        style,
+    ));
+    Line::from(spans)
 }
 
 impl SoundRow {
@@ -212,9 +239,16 @@ impl SoundRow {
         }
     }
 
-    pub fn draw(&mut self, frame: &mut Frame, area: Rect, text: &str, style: Style) {
+    pub fn draw(
+        &mut self,
+        frame: &mut Frame,
+        area: Rect,
+        text: &str,
+        style: Style,
+        filled_style: Style,
+    ) {
         self.record(text, area);
-        draw(frame, area, text, style);
+        draw(frame, area, text, style, filled_style);
     }
 
     /// Names the parts of the row that react to a click: the track `id`, the switch and, where a

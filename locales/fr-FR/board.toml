@@ -92,6 +92,7 @@ targets_other = "{count} cibles"
 [status]
 no_targets = "Ces cartes n'ont nulle part où aller."
 nothing_to_undo = "Rien à annuler."
+won_no_undo = "La partie est gagnée, il n'y a donc rien à annuler."
 nothing_to_redo = "Rien à rétablir."
 no_hint = "Aucun indice disponible."
 best_move_off = "Meilleur coup désactivé dans Paramètres."

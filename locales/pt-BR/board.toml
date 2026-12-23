@@ -92,6 +92,7 @@ targets_other = "{count} destinos"
 [status]
 no_targets = "Estas cartas não têm para onde ir."
 nothing_to_undo = "Nada a desfazer."
+won_no_undo = "O jogo está vencido, então não há nada a desfazer."
 nothing_to_redo = "Nada a refazer."
 no_hint = "Nenhuma dica disponível."
 best_move_off = "Melhor jogada: ative em Configurações."

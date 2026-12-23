@@ -124,35 +124,31 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
     dialog::draw_box(frame, &layout.geometry, &t(WIN_TITLE_KEY), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
     draw_picture(frame, &layout, ctx);
-    draw_slider_row(
-        frame,
-        layout.controls.slider,
-        win,
-        *focus == WIN_SLIDER,
-        ctx,
-    );
-    let mute_now = Button {
-        label: mute_now_label(win),
-        focused: *focus == MUTE_NOW,
-    };
-    let mute_always = Button {
-        label: mute_always_label(win),
-        focused: *focus == MUTE_ALWAYS,
-    };
-    draw_inline_button(
-        frame,
-        layout.controls.mute_now,
-        &mute_now,
-        win.can_mute_now(),
-        ctx,
-    );
-    draw_inline_button(
-        frame,
-        layout.controls.mute_always,
-        &mute_always,
-        win.sound_controls_active(),
-        ctx,
-    );
+    if win.sound_controls_active() {
+        draw_slider_row(
+            frame,
+            layout.controls.slider,
+            win,
+            *focus == WIN_SLIDER,
+            ctx,
+        );
+        let mute_now = Button {
+            label: mute_now_label(win),
+            focused: *focus == MUTE_NOW,
+        };
+        let mute_always = Button {
+            label: mute_always_label(win),
+            focused: *focus == MUTE_ALWAYS,
+        };
+        draw_inline_button(
+            frame,
+            layout.controls.mute_now,
+            &mute_now,
+            win.can_mute_now(),
+            ctx,
+        );
+        draw_inline_button(frame, layout.controls.mute_always, &mute_always, true, ctx);
+    }
     if let Some(skip_rect) = layout.controls.skip {
         let skip = Button {
             label: skip_label(),
@@ -202,6 +198,12 @@ pub(super) fn handle(
 ) -> Option<Effect> {
     let WinDialog { focus, win, .. } = dialog;
     win.repair_focus(focus);
+    if !matches!(
+        action,
+        Some(Action::Board(crate::action::BoardCommand::Undo))
+    ) {
+        win.undo_note = false;
+    }
     if handle_shortcuts(focus, win, key, action) {
         return None;
     }
@@ -247,6 +249,7 @@ pub(super) fn handle_mouse(
     size: InterfaceSize,
 ) -> Option<Effect> {
     dialog.win.repair_focus(&mut dialog.focus);
+    dialog.win.undo_note = false;
     let layout = layout_for(area, dialog, true, size);
     let WinDialog { focus, win, .. } = dialog;
     if handle_mouse_controls(focus, win, &layout.controls, event) {

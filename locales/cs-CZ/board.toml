@@ -93,6 +93,7 @@ targets_other = "{count} cílů"
 [status]
 no_targets = "Tyto karty nemají kam jít."
 nothing_to_undo = "Nelze vrátit tah."
+won_no_undo = "Partie je vyhraná, takže nelze vrátit tah."
 nothing_to_redo = "Nelze tah zopakovat."
 no_hint = "Rada není k dispozici."
 best_move_off = "Nejlepší tah je vypnutý v Nastavení."

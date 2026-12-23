@@ -92,6 +92,7 @@ targets_other = "{count} mete"
 [status]
 no_targets = "Queste carte non hanno dove andare."
 nothing_to_undo = "Nulla da annullare."
+won_no_undo = "La partita è vinta, quindi non c'è nulla da annullare."
 nothing_to_redo = "Nulla da ripetere."
 no_hint = "Nessun suggerimento."
 best_move_off = "Mossa migliore: spenta in Impostazioni."

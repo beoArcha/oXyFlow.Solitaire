@@ -56,7 +56,12 @@ pub(in crate::widgets::overlay) fn draw_slider_row(
     } else {
         ctx.theme.style(Token::TextMuted, Token::Surface)
     };
-    sound_row::draw(frame, area, &text, style);
+    let filled_style = if active {
+        ctx.theme.style(Token::Accent, Token::Surface)
+    } else {
+        style
+    };
+    sound_row::draw(frame, area, &text, style, filled_style);
 }
 
 pub(in crate::widgets::overlay) fn draw_muted_wrapped(

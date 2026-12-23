@@ -198,13 +198,12 @@ fn a_click_on_the_blocked_music_row_of_the_quick_options_is_unavailable() {
 }
 
 #[test]
-fn the_inactive_controls_of_the_win_dialog_are_unavailable() {
+fn the_win_dialog_without_sound_has_no_sound_controls_to_refuse() {
     let mut h = win_without_sound();
     for code in ['x', 'X', '+', '-'] {
-        assert_eq!(
-            key(&mut h, KeyCode::Char(code)),
-            [SoundCue::MenuUnavailable],
-            "{code}"
+        assert!(
+            key(&mut h, KeyCode::Char(code)).is_empty(),
+            "{code} does nothing without sound"
         );
     }
     for label in [
@@ -212,11 +211,7 @@ fn the_inactive_controls_of_the_win_dialog_are_unavailable() {
         "common.dialog.win_mute_always_plain",
         "settings.row.win_enabled",
     ] {
-        assert_eq!(
-            click_label(&mut h, &t(label)),
-            [SoundCue::MenuUnavailable],
-            "{label}"
-        );
+        assert!(h.find(&t(label)).is_none(), "{label} is not drawn");
     }
     assert!(h.find(&t("common.dialog.win_sound_off")).is_some());
 }
