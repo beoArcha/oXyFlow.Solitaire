@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 71 | 14 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 72 | 13 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, and five features: equalizer, seeking, speed, menu music, winter wins (T-109) | planned | 0 | 16 |
 
 ## Roles
@@ -672,7 +672,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-77 | Side panels and the `Do:` row keep their texts whole | Small | P9-51 | DONE |
 | P9-78 | The last log lines that lose the cause of an error | Small | P9-46, P9-47 | DONE |
 | P9-79 | The game and its documents say what the test plan found | Small | P9-01 | DONE |
-| P9-80 | Scenarios for the five families that have none | Small | P9-01, P9-79 | TODO |
+| P9-80 | Scenarios for the five families that have none | Small | P9-01, P9-79 | DONE |
 | P9-64 | Czech, Swedish, Turkish, Indonesian and Romanian are offered now | Small | P9-18 to P9-22 | DONE |
 | P9-65 | Music genre "Winter holidays", off by default | Medium | — | DONE |
 | P9-66 | Eight carols for the holiday genre | Medium | P9-65 | DONE |
