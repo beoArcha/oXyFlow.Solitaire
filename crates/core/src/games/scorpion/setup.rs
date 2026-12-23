@@ -1,5 +1,5 @@
 //! The deal layouts of the Scorpion family ([`Deal`]). Each rule set picks one in
-//! `family.rs`, which also says what may go onto an empty column.
+//! `family.rs`.
 
 /// How the shuffled deck is dealt to the columns, column 1 first: `down[i]` face-down cards with
 /// `up[i]` face-up cards on top; the `stock` cards that remain stay in the stock pile, and

@@ -1,5 +1,4 @@
-//! Deal layouts of the Yukon family. Rule sets compose a [`Deal`] with a building rule in
-//! `family.rs`.
+//! Deal layouts of the Yukon family. Each rule set picks a [`Deal`] in `family.rs`.
 
 use super::COLUMNS;
 

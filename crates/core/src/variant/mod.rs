@@ -1,9 +1,10 @@
 //! The words every part of the engine shares about the games: the variants with their rule sets and
-//! options, the deck sizes and the stock counters. It asks no rules: what a variant answers about
-//! itself is in `game`.
+//! options, what each rule set fixes, the deck sizes and the stock counters. What a variant answers
+//! about itself through its rules is in `game`.
 
 mod names;
 mod options;
+mod parameters;
 
 pub use names::{
     BelleLucieRules, CanfieldRules, DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules,

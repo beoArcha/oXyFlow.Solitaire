@@ -15,11 +15,10 @@ impl Position {
         rules: ScorpionRules,
         piles: &[PileSnapshot],
     ) -> Option<Self> {
-        let plan = rules.deal_plan();
-        let active_columns = plan.down.len();
+        let active_columns = rules.column_count();
         let columns = read_columns(piles, active_columns)?;
         let (stock, stock_len) = read_stock(piles, rules.has_stock())?;
-        let (reserves, reserve_count) = read_reserves(piles, plan.reserves)?;
+        let (reserves, reserve_count) = read_reserves(piles, rules.reserve_count())?;
         let collected_mask = read_foundations(piles)?;
         Some(Self {
             rules,
