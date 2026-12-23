@@ -648,7 +648,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-45 | The log names no user paths | Small | — | DONE |
 | P9-46 | The log says what broke | Small | P9-41, P9-44 | DONE |
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | DONE |
-| P9-48 | No module cycles are left, and the exception list goes | Small | P9-36a, P9-36b, P9-37, P9-38, P9-39 | TODO |
+| P9-48 | No module cycles are left, and the exception list goes (parts a to e) | Small + Large | P9-36a, P9-36b, P9-37, P9-38, P9-39 | TODO |
 | P9-49 | One word per concept in the seven new languages | Small | P8-67 | DONE |
 | P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | DONE |
 | P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | DONE |
