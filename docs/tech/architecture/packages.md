@@ -72,7 +72,7 @@ assets/audio/<style>/          style.toml *.mst *.mid
 dev/snapshot/src/        lib.rs grid.rs shapes.rs raster.rs tests.rs
 dev/mcp-server/src/      lib.rs main.rs server.rs transport.rs offered.rs tools.rs error.rs build/ managed/ process/ test_support/ tests.rs real_game_tests.rs
 dev/scenarios/           *.jsonl sessions run by `cargo xtask-art scenarios`
-xtask/src/               main.rs art.rs check.rs check_capture.rs check_result.rs affected.rs docs.rs report.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/ curated_seeds/ win_levels/ locale_diff.rs preflight/ worktrees/ scenarios.rs scenarios/ icon/ screenshots/ site_pages/
+xtask/src/               main.rs art.rs check.rs check_capture.rs check_result.rs affected.rs docs.rs report.rs version.rs version_scheme.rs sync_metadata.rs lint/ fonts.rs mst/ curated_seeds/ win_levels/ locale_diff.rs preflight/ preflight_error.rs worktrees/ scenarios.rs scenarios/ scenarios_error.rs icon/ screenshots/ site_pages/
 tests/                   architecture/ integration/ e2e/   (each with main.rs)
 docs/                    site/ wiki/ tech/ task_list/
 .github/workflows/       pr.yml main.yml release.yml site.yml
