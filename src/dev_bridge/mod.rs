@@ -130,6 +130,8 @@ struct BridgeSession {
     headless: Option<Headless>,
     /// The mouse button a `down` left pressed; a new `start` releases it.
     held: Option<MouseButton>,
+    /// Cell `(column, row)` of the last mouse event sent in this session; a new `start` clears it.
+    last_pointer: Option<(u16, u16)>,
     script: ScriptRun,
 }
 
@@ -140,6 +142,7 @@ impl BridgeSession {
             default_size: (DEFAULT_COLS, DEFAULT_ROWS),
             headless: None,
             held: None,
+            last_pointer: None,
             script: ScriptRun::default(),
         }
     }
@@ -150,6 +153,7 @@ impl BridgeSession {
             default_size,
             headless: None,
             held: None,
+            last_pointer: None,
             script,
         }
     }

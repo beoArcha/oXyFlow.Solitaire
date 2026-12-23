@@ -114,6 +114,18 @@ pub fn held_after(inputs: &[Input], held: Option<MouseButton>) -> Option<MouseBu
     })
 }
 
+/// The cell `(column, row)` of the last mouse event in `inputs`, keeping `previous` if none.
+pub fn pointer_after(inputs: &[Input], previous: Option<(u16, u16)>) -> Option<(u16, u16)> {
+    inputs
+        .iter()
+        .rev()
+        .find_map(|input| match input {
+            Input::Mouse(MouseEvent { column, row, .. }) => Some((*column, *row)),
+            _ => None,
+        })
+        .or(previous)
+}
+
 fn refuse_foreign_fields(args: &MouseArgs, action: &str) -> Result<(), ProtocolError> {
     let buttons: (&[&str], _) = (&[DOWN, UP], "`down` and `up`");
     let drags: (&[&str], _) = (&[DRAG], "`drag`");

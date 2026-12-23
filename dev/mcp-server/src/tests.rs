@@ -713,3 +713,17 @@ fn a_mouse_step_forwards_the_names_of_its_targets_to_the_bridge() {
         ]
     );
 }
+
+#[test]
+fn capture_screenshot_forwards_pointer_only_when_set() {
+    let default_args: crate::tools::CaptureScreenshotArgs =
+        serde_json::from_value(json!({})).unwrap();
+    let marked_args: crate::tools::CaptureScreenshotArgs =
+        serde_json::from_value(json!({ "pointer": true })).unwrap();
+
+    let unmarked = default_args.into_bridge_command("a.png".to_owned());
+    let marked = marked_args.into_bridge_command("b.png".to_owned());
+
+    assert!(unmarked.get("pointer").is_none());
+    assert_eq!(marked["pointer"], true);
+}

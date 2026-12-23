@@ -61,6 +61,7 @@ pub struct FramePlan {
     index: u32,
     name: Option<String>,
     scale: Option<u32>,
+    pointer: bool,
     view: crate::snapshot::View,
 }
 
@@ -127,6 +128,7 @@ impl ScriptRun {
             index: self.snapshots,
             name: args.name.clone(),
             scale: args.scale,
+            pointer: args.pointer,
             view: args.view.unwrap_or(export::DEFAULT_VIEW_BESIDE_PICTURE),
         })
     }
@@ -137,6 +139,7 @@ impl ScriptRun {
         &mut self,
         headless: &Headless,
         plan: FramePlan,
+        pointer: Option<(u16, u16)>,
         mut response: Response,
     ) -> Response {
         let name = plan
@@ -148,10 +151,11 @@ impl ScriptRun {
             svg_path: Some(frames.join(format!("{stem}.svg")).display().to_string()),
             png_path: Some(frames.join(format!("{stem}.png")).display().to_string()),
             scale: plan.scale,
+            pointer: plan.pointer,
         };
         let json_path = frames.join(format!("{stem}.json")).display().to_string();
         let json = export::script_request(headless, json_path, plan.view);
-        match capture::write_frame(headless, Some(&files), json.as_ref()) {
+        match capture::write_frame(headless, Some(&files), json.as_ref(), pointer) {
             Ok(written) => {
                 self.record_frame(headless, &name, &stem, &written);
                 response.images = written.images;

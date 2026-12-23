@@ -237,3 +237,87 @@ fn a_frame_above_the_pixel_limit_is_refused_before_rasterizing() {
         })
     ));
 }
+
+#[test]
+fn pointer_none_matches_default_render_byte_for_byte() {
+    let buffer = buffer_of(&["ABC", "DEF", "GHI"]);
+    let default_options = opts(None);
+    let explicit_none = default_options.clone().with_pointer(None);
+
+    let default_svg = render(&buffer, &default_options);
+    let none_svg = render(&buffer, &explicit_none);
+
+    assert_eq!(default_svg, none_svg);
+    assert!(!default_svg.contains("data-pointer="));
+}
+
+#[test]
+fn pointer_frames_cell_outside_glyph_on_dark_and_light_backgrounds() {
+    let mut buffer = Buffer::empty(Rect::new(0, 0, 5, 3));
+    buffer.set_string(2, 1, "A", Style::new().fg(Color::Rgb(120, 130, 140)));
+    let cell = (2_u16, 1_u16);
+    let themes = [
+        ([232, 236, 244], [24, 28, 38]),
+        ([20, 24, 30], [245, 242, 234]),
+    ];
+
+    for (fg, bg) in themes {
+        let base_opts = Options::default().with_colors(fg, bg);
+        let mark_opts = base_opts.clone().with_pointer(Some(cell));
+
+        let base_svg = render(&buffer, &base_opts);
+        let mark_svg = render(&buffer, &mark_opts);
+        let mark_svg_again = render(&buffer, &mark_opts);
+        let base_canvas = Canvas::decode_png(&png_of(&base_svg, 1).expect("base png").bytes)
+            .expect("base canvas");
+        let mark_canvas = Canvas::decode_png(&png_of(&mark_svg, 1).expect("mark png").bytes)
+            .expect("mark canvas");
+
+        assert_eq!(mark_svg, mark_svg_again);
+        assert!(mark_svg.contains("data-pointer=\"2,1\""));
+        let left = u32::from(cell.0) * CELL_WIDTH;
+        let top = u32::from(cell.1) * CELL_HEIGHT;
+        for y in top..top + CELL_HEIGHT {
+            for x in left..left + CELL_WIDTH {
+                assert_eq!(
+                    mark_canvas.pixel(x, y),
+                    base_canvas.pixel(x, y),
+                    "pointer must not cover pixel ({x}, {y}) inside the cell"
+                );
+            }
+        }
+        assert_eq!(mark_canvas.pixel(left - 1, top + 5), [255, 212, 0, 255]);
+        assert_eq!(
+            mark_canvas.pixel(left + CELL_WIDTH, top + 5),
+            [255, 212, 0, 255]
+        );
+        assert_eq!(mark_canvas.pixel(left + 4, top - 1), [255, 212, 0, 255]);
+        assert_eq!(
+            mark_canvas.pixel(left + 4, top + CELL_HEIGHT),
+            [255, 212, 0, 255]
+        );
+        assert_eq!(mark_canvas.pixel(left - 2, top + 5), [0, 0, 0, 255]);
+        assert_eq!(
+            mark_canvas.pixel(left + CELL_WIDTH + 1, top + 5),
+            [0, 0, 0, 255]
+        );
+        assert_eq!(mark_canvas.pixel(left + 4, top - 2), [0, 0, 0, 255]);
+        assert_eq!(
+            mark_canvas.pixel(left + 4, top + CELL_HEIGHT + 1),
+            [0, 0, 0, 255]
+        );
+    }
+}
+
+#[test]
+fn pointer_outside_grid_draws_no_outline() {
+    let buffer = buffer_of(&["ABC", "DEF"]);
+    let base_opts = opts(None);
+    let base_svg = render(&buffer, &base_opts);
+
+    let past_right = render(&buffer, &base_opts.clone().with_pointer(Some((3, 0))));
+    let past_bottom = render(&buffer, &base_opts.clone().with_pointer(Some((0, 2))));
+
+    assert_eq!(past_right, base_svg);
+    assert_eq!(past_bottom, base_svg);
+}

@@ -33,7 +33,7 @@ fn letter_cell(headless: &Headless) -> Option<(u32, u32)> {
 #[test]
 fn png_has_signature_and_the_grid_size_at_scale_one_and_two() {
     let headless = menu_frame();
-    let svg = images::svg_of(&headless);
+    let svg = images::svg_of(&headless, None);
     let png = images::png_of(&svg, 1).expect("png at scale 1");
     assert_eq!(&png.bytes[..PNG_SIGNATURE.len()], &PNG_SIGNATURE);
     assert_eq!(png.width, 120 * CELL_WIDTH);
@@ -54,7 +54,7 @@ fn png_has_signature_and_the_grid_size_at_scale_one_and_two() {
 #[test]
 fn svg_parses_and_has_the_grid_view_box() {
     let headless = menu_frame();
-    let svg = images::svg_of(&headless);
+    let svg = images::svg_of(&headless, None);
     let expected = format!("viewBox=\"0 0 {} {}\"", 120 * CELL_WIDTH, 40 * CELL_HEIGHT);
     assert!(svg.contains(&expected), "missing {expected}");
     let tree = SvgTree::parse(&svg).expect("parsed SVG");
@@ -71,8 +71,8 @@ fn svg_parses_and_has_the_grid_view_box() {
 #[test]
 fn same_frame_gives_identical_svg_bytes_and_png_size() {
     let headless = menu_frame();
-    let first = images::svg_of(&headless);
-    let second = images::svg_of(&headless);
+    let first = images::svg_of(&headless, None);
+    let second = images::svg_of(&headless, None);
     assert_eq!(first.as_bytes(), second.as_bytes());
     let first_png = images::png_of(&first, 1).expect("first png");
     let second_png = images::png_of(&second, 1).expect("second png");
@@ -86,7 +86,7 @@ fn same_frame_gives_identical_svg_bytes_and_png_size() {
 fn text_is_drawn_inside_a_cell_with_a_letter() {
     let headless = menu_frame();
     let (column, row) = letter_cell(&headless).expect("a cell with a letter on the menu");
-    let png = images::png_of(&images::svg_of(&headless), 1).expect("png");
+    let png = images::png_of(&images::svg_of(&headless, None), 1).expect("png");
     let canvas = decode(&png.bytes);
     let left = column * CELL_WIDTH;
     let top = row * CELL_HEIGHT;
@@ -133,10 +133,10 @@ fn write_atomic_into_a_missing_folder_is_an_error_and_creates_nothing() {
 #[test]
 fn a_key_step_changes_the_svg_of_the_frame() {
     let mut headless = menu_frame();
-    let before = images::svg_of(&headless);
+    let before = images::svg_of(&headless, None);
     let key = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
     headless.step(Input::Key(key)).expect("key step");
-    assert_ne!(before, images::svg_of(&headless));
+    assert_ne!(before, images::svg_of(&headless, None));
 }
 
 #[test]
@@ -169,4 +169,168 @@ fn a_frame_above_the_pixel_limit_is_refused_before_rasterizing() {
 #[test]
 fn ansi16_reference_matches_svg_exporter_system_palette() {
     assert_eq!(ANSI16_REFERENCE, ANSI16_PALETTE);
+}
+
+fn run_bridge_json(
+    session: &mut super::BridgeSession,
+    command: serde_json::Value,
+) -> serde_json::Value {
+    let response = session.process_line(&command.to_string()).response;
+    assert!(response.ok, "{response:?}");
+    serde_json::to_value(response).expect("json response")
+}
+
+#[test]
+fn capture_pointer_marks_last_mouse_cell_without_changing_buffer_or_state() {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let plain_svg = dir.path().join("plain.svg");
+    let plain_png = dir.path().join("plain.png");
+    let marked_svg = dir.path().join("marked.svg");
+    let marked_png = dir.path().join("marked.png");
+    let drag_svg = dir.path().join("drag.svg");
+    let mut session = super::BridgeSession::new(None);
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({ "cmd": "start", "game": "klondike", "seed": 12345 }),
+    );
+
+    let click_response = run_bridge_json(
+        &mut session,
+        serde_json::json!({
+            "cmd": "mouse",
+            "action": "click",
+            "x": 10,
+            "y": 8,
+            "include_text": true,
+            "capture": {
+                "svg_path": plain_svg,
+                "png_path": plain_png,
+            }
+        }),
+    );
+    let expected_after_click = images::svg_of(session.headless.as_ref().expect("headless"), None);
+    let expected_after_click_png = images::png_of(&expected_after_click, 1).expect("expected png");
+    let before_buffer = session
+        .headless
+        .as_ref()
+        .expect("headless")
+        .buffer()
+        .clone();
+
+    let marked_response = run_bridge_json(
+        &mut session,
+        serde_json::json!({
+            "cmd": "snapshot",
+            "include_text": true,
+            "svg_path": marked_svg,
+            "png_path": marked_png,
+            "pointer": true,
+        }),
+    );
+    let after_buffer = session
+        .headless
+        .as_ref()
+        .expect("headless")
+        .buffer()
+        .clone();
+    let drag_response = run_bridge_json(
+        &mut session,
+        serde_json::json!({
+            "cmd": "mouse",
+            "action": "drag",
+            "x": 10,
+            "y": 8,
+            "to_x": 14,
+            "to_y": 11,
+            "capture": {
+                "svg_path": drag_svg,
+                "pointer": true,
+            }
+        }),
+    );
+
+    assert_eq!(
+        std::fs::read_to_string(&plain_svg).expect("plain svg"),
+        expected_after_click
+    );
+    assert_eq!(
+        std::fs::read(&plain_png).expect("plain png"),
+        expected_after_click_png.bytes
+    );
+    let marked_svg_text = std::fs::read_to_string(&marked_svg).expect("marked svg");
+    assert!(marked_svg_text.contains("data-pointer=\"10,8\""));
+    assert_ne!(
+        std::fs::read(&marked_png).expect("marked png"),
+        expected_after_click_png.bytes
+    );
+    assert_eq!(marked_response["text_frame"], click_response["text_frame"]);
+    assert_eq!(marked_response["state"], click_response["state"]);
+    assert_eq!(after_buffer, before_buffer);
+    let drag_svg_text = std::fs::read_to_string(&drag_svg).expect("drag svg");
+    assert!(drag_svg_text.contains("data-pointer=\"14,11\""));
+    assert_eq!(drag_response["ok"], true);
+}
+
+#[test]
+fn capture_pointer_omits_mark_before_mouse_after_shrinking_resize_and_after_restart() {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let before_mouse_svg = dir.path().join("before.svg");
+    let resized_plain_svg = dir.path().join("resized-plain.svg");
+    let resized_mark_svg = dir.path().join("resized-mark.svg");
+    let restarted_svg = dir.path().join("restarted.svg");
+    let mut session = super::BridgeSession::new(None);
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({ "cmd": "start", "game": "klondike", "seed": 12345, "cols": 120, "rows": 40 }),
+    );
+    let start_svg = images::svg_of(session.headless.as_ref().expect("headless"), None);
+
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({
+            "cmd": "snapshot",
+            "svg_path": before_mouse_svg,
+            "pointer": true,
+        }),
+    );
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({ "cmd": "mouse", "action": "click", "x": 115, "y": 35 }),
+    );
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({ "cmd": "resize", "cols": 100, "rows": 30 }),
+    );
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({ "cmd": "snapshot", "svg_path": resized_plain_svg }),
+    );
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({ "cmd": "snapshot", "svg_path": resized_mark_svg, "pointer": true }),
+    );
+    run_bridge_json(
+        &mut session,
+        serde_json::json!({
+            "cmd": "start",
+            "game": "klondike",
+            "seed": 12345,
+            "cols": 120,
+            "rows": 40,
+            "capture": { "svg_path": restarted_svg, "pointer": true },
+        }),
+    );
+
+    assert_eq!(
+        std::fs::read_to_string(&before_mouse_svg).expect("before"),
+        start_svg
+    );
+    assert_eq!(
+        std::fs::read_to_string(&resized_mark_svg).expect("resized mark"),
+        std::fs::read_to_string(&resized_plain_svg).expect("resized plain")
+    );
+    assert_eq!(
+        std::fs::read_to_string(&restarted_svg).expect("restarted"),
+        start_svg
+    );
 }

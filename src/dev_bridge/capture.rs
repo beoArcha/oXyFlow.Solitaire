@@ -72,6 +72,7 @@ pub fn write_frame(
     headless: &Headless,
     capture: Option<&CaptureArgs>,
     json: Option<&JsonRequest>,
+    pointer: Option<(u16, u16)>,
 ) -> Result<WrittenFrame, ProtocolError> {
     let mut written = WrittenFrame {
         images: Vec::new(),
@@ -85,7 +86,8 @@ pub fn write_frame(
     if let Some(capture) = capture
         && (capture.svg_path.is_some() || capture.png_path.is_some())
     {
-        let svg = images::svg_of(headless);
+        let mark = capture.pointer.then_some(pointer).flatten();
+        let svg = images::svg_of(headless, mark);
         let (svg_width, svg_height) = images::svg_size(headless);
         if let Some(path) = &capture.svg_path {
             let path = resolve(path)?;

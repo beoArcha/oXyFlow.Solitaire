@@ -179,7 +179,7 @@ impl OxysolServer {
 
     #[tool(
         name = "capture_screenshot",
-        description = "Capture the current frame as a PNG image (format \"png\" only, the default) without advancing the frame: returns the PNG as MCP image content, the written file path and pixel size in images[0], and the current state with its warnings. The file is written under a private temp folder with a random name, removed when the server ends."
+        description = "Capture the current frame as a PNG image (format \"png\" only, the default) without advancing the frame: returns the PNG as MCP image content, the written file path and pixel size in images[0], and the current state with its warnings. When pointer is true, draws a two-tone outline around the cell of the last mouse event without changing the screen buffer or state (no mark is drawn before any mouse event or if the last cell lies outside the frame after a resize). The file is written under a private temp folder with a random name, removed when the server ends."
     )]
     async fn capture_screenshot(
         &self,

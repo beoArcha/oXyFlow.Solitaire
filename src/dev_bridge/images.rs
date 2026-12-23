@@ -35,10 +35,12 @@ pub enum ImageError {
     },
 }
 
-/// SVG of the current frame, drawn with the theme and colors of the session.
-pub fn svg_of(headless: &Headless) -> String {
+/// SVG of the current frame, drawn with the theme and colors of the session, with an optional
+/// pointer outline on `(column, row)`.
+/// A cell outside the frame draws no outline.
+pub fn svg_of(headless: &Headless, pointer: Option<(u16, u16)>) -> String {
     let (fg, bg) = headless.theme().default_rgb();
-    let options = Options::default().with_colors(fg, bg);
+    let options = Options::default().with_colors(fg, bg).with_pointer(pointer);
     render(headless.buffer(), &options)
 }
 
