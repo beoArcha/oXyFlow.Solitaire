@@ -46,7 +46,7 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 | `start` | `cols` and `rows` (`120` and `40`; in a script, the `--dev-viewport` value of each one that is not named; `0` is refused), `game` (`"menu"` or variant slug; omitted or empty opens `"menu"`), `seed`, `options`, `undo` (`true`), `ascii` (`false`), `sound` (`false`), `colors` (`"truecolor"`; accepts `"16"`/`"ansi16"`, `"256"`/`"ansi256"`, `"truecolor"`/`"true_color"`, `"auto"`), `lang` (`"en-US"`; accepts offered locale ids or complete POSIX/BCP 47 tags), `theme` (`"dark"`; also accepts `"highcontrast"` for `"high_contrast"`), `include_text` (`false`), `include_state` (`true`), `capture` | Creates or replaces the headless session at `frame_id: 0`. `game` is `"menu"` or the slug of a variant; an unknown game, theme or language is answered with the valid names, for example ``unknown game `…`; valid games are: …``. `options` holds the rule options of the game and `undo` whether undo and redo are allowed (see [Rule options of a deal](#rule-options-of-a-deal)). Without `sound` the session has no sound device; with it a simulated output is ready with the pieces of the embedded library, makes no sound, and plays each piece on the virtual clock, so a `tick` moves its time and ends it. |
 | `key` | `key`, `modifiers` (`[]`: `"shift"`, `"ctrl"`/`"control"`, `"alt"`), `include_text` (`false`), `include_state` (`true`), `capture` | Sends a single key event and steps one frame. Named keys: `Enter` (`Return`), `Esc` (`Escape`), `Tab` (with `shift` becomes `BackTab`), `BackTab`, `Space`, `Backspace`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp` (`page_up`/`pgup`), `PageDown` (`page_down`/`pgdn`), `Delete` (`del`), `Insert` (`ins`), `F1`–`F12`, or any single character. An upper-case letter without modifiers is sent with Shift, so `"R"` is Restart and `"r"` is Redo. |
 | `play` | `code`, `include_text` (`false`), `include_state` (`true`), `capture` | Plays one move by its code (`S`, `T2-T5x3`, `W-P4.2`, …), the codes the export writes in `legal_moves` and `moves`, as the player's own move: the same counters, sounds, save, undo, hints and win handling, one frame per move. A refused code is `ok: false` with the reason and changes nothing, not even the frame. See [Playing a move by its code](#playing-a-move-by-its-code). |
-| `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"`, `"scroll_up"`, `"scroll_down"`), `x`, `y`, `to_x`, `to_y` (`drag` only), `button` (`"left"`; `"right"`, `"middle"`; `down` and `up` only), `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. See [The mouse](#the-mouse). |
+| `mouse` | `action` (`"move"`, `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"`, `"scroll_up"`, `"scroll_down"`), `target` or `x` and `y`; for a `drag` `from` or `x` and `y`, and `to` or `to_x` and `to_y`; `button` (`"left"`; `"right"`, `"middle"`; `down` and `up` only), `modifiers` (`[]`), `include_text` (`false`), `include_state` (`true`), `capture` | Dispatches mouse events in a single command without wall-clock waits. See [The mouse](#the-mouse). |
 | `action` | `id`, `include_text` (`false`), `include_state` (`true`), `capture` | Selects and opens the menu entry or the settings tab `id` by the keys a player presses: `Down`/`Up` to the entry and `Enter`, or `Tab` to the tab. The ids are the ones the state reports in `actions`, described under [Actions by id](#actions-by-id). |
 | `resize` | `cols`, `rows`, `include_text` (`false`), `include_state` (`true`), `capture` | Resizes `TestBackend` and emits a `resized` event. `cols` or `rows` of `0` is refused with `invalid terminal dimensions`. |
 | `tick` | `ms` (`0`), `include_text` (`false`), `include_state` (`true`), `capture` | Advances `VirtualClock` deterministically and steps one tick. |
@@ -61,11 +61,41 @@ Unknown fields are refused: a command with a field that no command takes (a miss
 The bridge sends what a terminal reports, so a script can do all a mouse can:
 
 - `down` presses `button` and `up` releases it. While a button is held, `move` is a drag of that button, not a plain move; if another button is pressed, the last one counts. It is released by its `up` (also the one inside a click of that button) or by a new `start`; keys and other commands keep it.
-- `drag` presses the left button at `x`,`y`, drags through the cells of the straight line to `to_x`,`to_y` (one event and one frame per column or row of the longer side) and releases it there. Both ends must be inside the terminal.
-- `scroll_up` and `scroll_down` turn the wheel one step over `x`,`y`. The board zooms only with `"modifiers": ["ctrl"]`.
+- `drag` presses the left button at its start, drags through the cells of the straight line to its end (one event and one frame per column or row of the longer side) and releases it there. Both ends must be inside the terminal.
+- `scroll_up` and `scroll_down` turn the wheel one step over the given place. The board zooms only with `"modifiers": ["ctrl"]`.
 - `click`, `double_click` and `right_click` press and release at once.
 
-An unknown `action` or `button`, a `button` on another action, `to_x`/`to_y` outside `drag` or a `drag` without both is `ok: false`; it draws nothing and keeps the held button.
+An unknown `action` or `button`, a `button` on another action, a field of `drag` outside `drag` or a missing place is `ok: false`; it draws nothing and keeps the held button.
+
+### Targets by name
+
+A place is a cell (`x` and `y`, or `to_x` and `to_y` for the end of a `drag`) or the name of a target. Every `state` lists the targets of its frame in `targets`, each with its `id`, its `kind` and the cell `x`,`y` a named event is sent to:
+
+```json
+{"id":"T3","kind":"pile","x":39,"y":11}
+```
+
+```json
+{"cmd":"mouse","action":"click","target":"S"}
+{"cmd":"mouse","action":"drag","from":"TC","to":"T7"}
+```
+
+- `target` is for every action except `drag`, which takes `from` and `to`. Each end of a `drag` is given on its own, so one can be a name and the other a cell.
+- The events are the same as for a cell: a name only finds the cell. The list comes from the places the mouse handling itself reads, and the cell is the middle of the part of the target that shows, so an overlapped card is clicked on a cell of its own.
+- A target that a click cannot reach, such as a card under an open window, is not in the list.
+- Names are read exactly as listed, and they hold for that frame: ask for the state again after a step.
+
+| `kind` | `id` |
+|---|---|
+| `pile` | The pile code of the snapshot notation (`S`, `W`, `T3`, `F1`, `C1`, `R1`, `P4.2`). The click lands on its top card, or on the empty slot. |
+| `card` | The card code (`KH`, `TC`) of a face-up card that shows. When a game of two decks shows one code more than once, each of those cards is named with its place, `<card>@<pile>.<position from the bottom>` (`KH@T2.5`). A face-down card has no name, and neither has a card under the top one of the waste, a reserve or a foundation: a click on it counts for the top card. |
+
+Refusals of a place, each before anything is drawn:
+
+- a name the frame does not offer: ``unknown target `T9`; the targets are: S, W, F1, …``, or ``unknown target `T9`; nothing on this frame can be clicked by name``;
+- a name and a coordinate for one place: ``give either `target` or `x` and `y`, not both``;
+- neither a name nor both coordinates: ``the mouse needs a place: `target`, or `x` and `y` ``;
+- `target` on a `drag`: ``` `drag` takes `from` and `to`, not `target` ```.
 
 ## Rule options of a deal
 
@@ -180,7 +210,7 @@ Every command returns one flushed JSON line:
 - `frame_id`: `u64` or `null`
 - `ok`: `true` or `false`
 - `error`: message explaining malformed JSON, unknown commands, invalid parameters or failed writes; left out when `ok` is `true`
-- `state`: `UiSnapshot` when `include_state` is `true` (left out otherwise)
+- `state`: `UiSnapshot` and the `targets` of the frame (see [Targets by name](#targets-by-name)) when `include_state` is `true` (left out otherwise)
 - `text_frame`: newline-joined screen buffer when `include_text` is `true` (left out otherwise)
 - `events`: semantic diffs from the step (`screen_changed`, `mode_changed`, `overlay_changed`, `focus_changed`, `hover_changed`, `move_applied`, `move_rejected`, `status_changed`, `game_won`, `resized`, `quit`)
 - `images`: the image files written by `capture` or `snapshot` (`path`, `format`, `width`, `height`); left out when no file was written
@@ -205,6 +235,8 @@ A `start` that ran is recorded (`started` or `restarted`) even when its response
 The MCP server is a program of its own, `oxysol-mcp` (`dev/mcp-server`, not part of `oxysol` and added by no feature): it builds the game, starts it as a child over `--dev-bridge` and turns each MCP tool call into one or more bridge commands, so the session and every rule stay in `oxysol`. It answers `initialize`, `ping` and `tools/list` while the game builds; the tools, the launch command, the waiting and the registration in MCP clients are in [`dev/mcp-server/README.md`](../../../dev/mcp-server/README.md). The repository registers it for its agents in `.mcp.json` at its root.
 
 The server learns the values a `start` accepts from the bridge's `describe` (see [What a start offers](#what-a-start-offers)): the games, the themes, the languages and the rule options become suggestions in the descriptions of the `new_game` arguments, never `enum`s, and a name the code no longer accepts is still refused by the game with its valid ones. `oxysol --dev-bridge` keeps taking any spelling it accepts; MCP is one more client of that protocol, not another bridge.
+
+The `mouse` action of the tool `step` takes `target`, `from` and `to` as the bridge does, and the `state` of every tool lists the `targets`.
 
 ## Running a script
 

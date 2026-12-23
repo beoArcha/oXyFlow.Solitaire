@@ -82,14 +82,20 @@ pub enum StepAction {
         /// A move code from the `legal_moves` of `get_state` at this position (for example `S`, `T2-T5x3` or `W-P4.2`). A code holds for the position it was listed for; ask `get_state` again after every move.
         code: String,
     },
-    /// A mouse event at cell coordinates.
+    /// A mouse event on a named target or at cell coordinates.
     Mouse {
-        /// `"move"` (a drag while a button is held by `down`), `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"` (left button from `x`,`y` to `to_x`,`to_y` through the cells between), `"scroll_up"` or `"scroll_down"`.
+        /// `"move"` (a drag while a button is held by `down`), `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"` (left button from `from` or `x`,`y` to `to` or `to_x`,`to_y`, through the cells between), `"scroll_up"` or `"scroll_down"`.
         action: String,
+        /// What to click, by its `id` in the `targets` of the state (for example `T3` or `KH`), instead of `x` and `y`. The list holds for the frame it came with. Not for `drag`.
+        target: Option<String>,
+        /// Target where a `drag` starts, instead of `x` and `y`.
+        from: Option<String>,
+        /// Target where a `drag` ends, instead of `to_x` and `to_y`.
+        to: Option<String>,
         /// Column of the event, 0-based from the left edge.
-        x: u16,
+        x: Option<u16>,
         /// Row of the event, 0-based from the top edge.
-        y: u16,
+        y: Option<u16>,
         /// Column where a `drag` ends.
         to_x: Option<u16>,
         /// Row where a `drag` ends.
@@ -140,6 +146,9 @@ impl StepAction {
             }
             Self::Mouse {
                 action,
+                target,
+                from,
+                to,
                 x,
                 y,
                 to_x,
@@ -149,8 +158,11 @@ impl StepAction {
             } => {
                 map.insert("cmd".to_owned(), Value::String("mouse".to_owned()));
                 map.insert("action".to_owned(), Value::String(action));
-                map.insert("x".to_owned(), Value::from(x));
-                map.insert("y".to_owned(), Value::from(y));
+                insert_opt(&mut map, "target", target);
+                insert_opt(&mut map, "from", from);
+                insert_opt(&mut map, "to", to);
+                insert_opt(&mut map, "x", x);
+                insert_opt(&mut map, "y", y);
                 insert_opt(&mut map, "to_x", to_x);
                 insert_opt(&mut map, "to_y", to_y);
                 insert_opt(&mut map, "button", button);

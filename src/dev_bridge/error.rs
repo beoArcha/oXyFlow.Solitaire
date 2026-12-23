@@ -94,8 +94,24 @@ pub enum ProtocolError {
         field: &'static str,
         actions: &'static str,
     },
-    #[error("`drag` needs its end: `to_x` and `to_y`")]
-    DragWithoutEnd,
+    #[error("`drag` takes `from` and `to`, not `target`")]
+    DragTarget,
+    #[error("give either `{name}` or `{x}` and `{y}`, not both")]
+    TargetAndCell {
+        name: &'static str,
+        x: &'static str,
+        y: &'static str,
+    },
+    #[error("the mouse needs a place: `{name}`, or `{x}` and `{y}`")]
+    NoPlace {
+        name: &'static str,
+        x: &'static str,
+        y: &'static str,
+    },
+    #[error("unknown target `{name}`; the targets are: {valid}")]
+    UnknownTarget { name: String, valid: String },
+    #[error("unknown target `{0}`; nothing on this frame can be clicked by name")]
+    NoTargets(String),
     #[error("`drag` cell {x},{y} is outside the {cols}x{rows} terminal")]
     DragOutside {
         x: u16,

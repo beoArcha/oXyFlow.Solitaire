@@ -5,6 +5,7 @@
 pub mod actions;
 pub mod lint;
 mod play;
+pub mod targets;
 pub mod trace;
 
 #[cfg(test)]
@@ -29,6 +30,7 @@ use ratatui::layout::Rect;
 
 pub use self::actions::ActionError;
 use self::lint::{LayoutWarning, LintInput};
+use self::targets::Target;
 use self::trace::LayoutTrace;
 
 use crate::app::snapshot::UiSnapshot;
@@ -348,6 +350,11 @@ impl Headless {
     /// Read-only snapshot of the current UI state.
     pub fn snapshot(&self) -> UiSnapshot {
         self.app.snapshot()
+    }
+
+    /// What a click reaches by name on the last drawn frame.
+    pub fn targets(&self) -> Vec<Target> {
+        self.app.targets()
     }
 
     /// The virtual clock driving this session.

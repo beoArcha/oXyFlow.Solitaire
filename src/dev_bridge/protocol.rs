@@ -1,12 +1,13 @@
 //! JSON-lines wire protocol types for `--dev-bridge`.
 
-use oxysol_tui::{CellPos, FocusSnapshot, LayoutWarning, OverlayKind, ScreenKind, UiSnapshot};
+use oxysol_tui::{CellPos, FocusSnapshot, LayoutWarning, OverlayKind, ScreenKind};
 use serde::{Deserialize, Serialize};
 
 use crate::snapshot::{Format, View};
 
 use super::capture::ImageInfo;
 use super::mouse::MouseArgs;
+use super::state::BridgeState;
 
 /// Columns of a `start` that names none, and of the bridge's own default session.
 pub const DEFAULT_COLS: u16 = 120;
@@ -250,7 +251,7 @@ pub struct Response {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub state: Option<UiSnapshot>,
+    pub state: Option<BridgeState>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text_frame: Option<String>,
     pub events: Vec<BridgeEvent>,

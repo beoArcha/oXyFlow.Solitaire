@@ -404,7 +404,10 @@ fn export_without_a_game_is_an_error_and_keeps_the_state() {
     assert!(!outcome.response.ok);
     assert_eq!(outcome.response.frame_id, Some(0));
     assert!(outcome.response.export.is_none());
-    assert_eq!(outcome.response.state.unwrap().screen, ScreenKind::MainMenu);
+    assert_eq!(
+        outcome.response.state.unwrap().ui.screen,
+        ScreenKind::MainMenu
+    );
     assert!(
         outcome
             .response

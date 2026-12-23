@@ -19,6 +19,7 @@ use super::protocol::{
     ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, PlayArgs, ResizeArgs, Response,
     SnapshotArgs, StartArgs, TickArgs,
 };
+use super::state::BridgeState;
 
 impl BridgeSession {
     pub(super) fn handle_start(&mut self, args: StartArgs) -> Result<Response, ProtocolError> {
@@ -69,7 +70,8 @@ impl BridgeSession {
         let held = self.held;
         let headless = self.headless_mut()?;
         let area = headless.buffer().area;
-        let inputs = mouse_inputs(&args, held, (area.width, area.height))?;
+        let size = (area.width, area.height);
+        let inputs = mouse_inputs(&args, held, size, &|| headless.targets())?;
         let held = held_after(&inputs, held);
         let before = headless.snapshot();
         let mut warnings = Vec::new();
@@ -347,7 +349,7 @@ fn step_response(
         frame_id: Some(headless.frame_id()),
         ok: true,
         error: None,
-        state: include_state.then_some(after),
+        state: include_state.then(|| BridgeState::of(headless)),
         text_frame: include_text.then(|| headless.text_frame()),
         events,
         images: Vec::new(),
@@ -368,7 +370,7 @@ fn response_of(
         frame_id: Some(headless.frame_id()),
         ok: true,
         error: None,
-        state: include_state.then(|| headless.snapshot()),
+        state: include_state.then(|| BridgeState::of(headless)),
         text_frame: include_text.then(|| headless.text_frame()),
         events,
         images: Vec::new(),

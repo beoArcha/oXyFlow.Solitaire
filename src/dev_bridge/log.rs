@@ -117,7 +117,7 @@ impl DevLog {
             self.record_start(
                 frame_id,
                 was_started,
-                after_state.or(response.state.as_ref()),
+                after_state.or(response.state.as_ref().map(|state| &state.ui)),
             )?;
         }
         for event in &response.events {

@@ -11,8 +11,8 @@ const PICKED: &str = "carrying";
 fn args(action: &str, x: u16, y: u16) -> MouseArgs {
     MouseArgs {
         action: action.to_owned(),
-        x,
-        y,
+        x: Some(x),
+        y: Some(y),
         ..MouseArgs::default()
     }
 }
@@ -31,32 +31,36 @@ fn events(inputs: &[Input]) -> Vec<(MouseEventKind, u16, u16)> {
 
 #[test]
 fn clicks_are_presses_and_releases_and_the_wheel_is_one_event() {
-    let count = |action| mouse_inputs(&args(action, 4, 5), None, SIZE).unwrap().len();
+    let count = |action| {
+        mouse_inputs(&args(action, 4, 5), None, SIZE, &Vec::new)
+            .unwrap()
+            .len()
+    };
     assert_eq!(count("click"), 2);
     assert_eq!(count("double_click"), 4);
     assert_eq!(count("scroll_up"), 1);
     assert_eq!(count("scroll_down"), 1);
-    assert!(mouse_inputs(&args("triple_click", 4, 5), None, SIZE).is_err());
+    assert!(mouse_inputs(&args("triple_click", 4, 5), None, SIZE, &Vec::new).is_err());
 }
 
 #[test]
 fn a_held_button_turns_a_move_into_its_drag_until_it_is_released() {
     let mut down = args("down", 1, 1);
     down.button = Some("middle".to_owned());
-    let inputs = mouse_inputs(&down, None, SIZE).unwrap();
+    let inputs = mouse_inputs(&down, None, SIZE, &Vec::new).unwrap();
     let held = held_after(&inputs, None);
     assert_eq!(held, Some(MouseButton::Middle));
 
-    let moved = mouse_inputs(&args("move", 2, 1), held, SIZE).unwrap();
+    let moved = mouse_inputs(&args("move", 2, 1), held, SIZE, &Vec::new).unwrap();
     assert_eq!(
         events(&moved),
         [(MouseEventKind::Drag(MouseButton::Middle), 2, 1)]
     );
 
-    let right = mouse_inputs(&args("right_click", 2, 1), held, SIZE).unwrap();
+    let right = mouse_inputs(&args("right_click", 2, 1), held, SIZE, &Vec::new).unwrap();
     assert_eq!(held_after(&right, held), None);
 
-    let left_up = mouse_inputs(&args("up", 2, 1), held, SIZE).unwrap();
+    let left_up = mouse_inputs(&args("up", 2, 1), held, SIZE, &Vec::new).unwrap();
     assert_eq!(held_after(&left_up, held), held);
 }
 
@@ -67,7 +71,7 @@ fn a_drag_passes_through_every_cell_of_the_line() {
     drag.to_y = Some(5);
     let button = MouseButton::Left;
     assert_eq!(
-        events(&mouse_inputs(&drag, None, SIZE).unwrap()),
+        events(&mouse_inputs(&drag, None, SIZE, &Vec::new).unwrap()),
         [
             (MouseEventKind::Down(button), 5, 3),
             (MouseEventKind::Drag(button), 4, 4),
