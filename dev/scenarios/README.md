@@ -49,6 +49,7 @@ and `g` / `v` open modal windows instead of toggling side panels.
 | `dialogs.jsonl` | `new-game`, `restart`, `pause`, `quit` | Board confirmation and pause modals (`n`, `R`, `p`, `q`) over Klondike: button focus, prompt wrapping and board hiding under Pause |
 | `freecell.jsonl` | `board`, `quick-options` | FreeCell deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `game_select.jsonl` | `choose-a-game` | Choose a game screen: family headings, badges, search box, toggles and footer |
+| `golf.jsonl` | `board`, `quick-options`, `picked`, `empty-column`, `stock-empty` | Golf deal (seed 12345) with the stock and waste only, Quick options (`o`) with its waste key row, a picked card whose only target is the waste (seed 0), a cleared column that keeps its empty place (seed 1), and the spent stock on a deal that still has a move (seed 0, sixteen `s`) |
 | `help.jsonl` | `centre-keys`, `centre-rules`, `centre-command-line`, `right-keys`, `right-rules`, `right-command-line`, `left-keys`, `left-rules`, `left-command-line` | Help overlay centred, docked right and docked left (`d`), across all three tabs (`Keys`, `Rules`, `Command line`) |
 | `klondike.jsonl` | `board`, `quick-options` | Klondike deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `menu.jsonl` | `main-menu`, `language-list` | Plain main menu (logo, low-vision banner, items, language selector) and with the language dropdown open |
