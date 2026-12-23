@@ -11,9 +11,9 @@ use super::win_controls::{
 use super::{MENU_KEY, NEW_GAME_KEY};
 use crate::celebration;
 use crate::clock::format_elapsed;
+use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
-use crate::screens::variant_label_key;
 
 /// Rows of the spacer between the text and the sound slider.
 const TEXT_SLIDER_GAP_ROWS: u16 = 1;

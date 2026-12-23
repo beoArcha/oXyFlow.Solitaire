@@ -9,7 +9,7 @@ pub use super::font_rows::FontField;
 pub use super::sound_rows::{SoundField, SoundSlider};
 use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
-use crate::screens::option_ui::option_ui;
+use crate::game_ui::option_ui::option_ui;
 use crate::settings::{
     Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
 };

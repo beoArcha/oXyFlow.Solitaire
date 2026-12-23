@@ -7,10 +7,10 @@ use ratatui::crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
 
 use super::{BoardScreen, status};
 use crate::action::{BoardCommand, BoardInput};
+use crate::game_ui::family_ui;
 use crate::i18n::{t, tf};
 use crate::layout::{self, CardSize};
 use crate::screens::Effect;
-use crate::screens::game_ui::family_ui;
 use crate::settings::{CardSizeSetting, Zoom, Zoomed, zoom_step};
 
 impl BoardScreen {

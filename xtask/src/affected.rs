@@ -23,17 +23,16 @@ const AUDIO_ASSETS_PREFIX: &str = "assets/audio/";
 /// key sections, the key table and displayed key names, action and screen labels, the screen list,
 /// the default settings the controls page describes, the game families, variants, rule options and
 /// their interface texts. `xtask` holds the test that catches a stale committed page.
-const SITE_PAGE_SOURCES: [&str; 16] = [
+const SITE_PAGE_SOURCES: [&str; 15] = [
     "crates/core/src/game/",
     "crates/core/src/games/",
     "crates/core/src/variant/",
     "crates/tui/src/action.rs",
     "crates/tui/src/app.rs",
+    "crates/tui/src/game_ui.rs",
+    "crates/tui/src/game_ui/",
     "crates/tui/src/i18n/",
     "crates/tui/src/input/",
-    "crates/tui/src/screens/game_ui.rs",
-    "crates/tui/src/screens/option_ui.rs",
-    "crates/tui/src/screens/variant_ui.rs",
     "crates/tui/src/settings.rs",
     "crates/tui/src/settings/waste_key.rs",
     "crates/tui/src/widgets/overlay/help.rs",
@@ -314,11 +313,12 @@ mod tests {
         let cases = [
             "crates/tui/src/action.rs",
             "crates/tui/src/app.rs",
+            "crates/tui/src/game_ui.rs",
+            "crates/tui/src/game_ui/option_ui.rs",
+            "crates/tui/src/game_ui/pages/data.rs",
+            "crates/tui/src/game_ui/variant_ui.rs",
             "crates/tui/src/i18n/locale.rs",
             "crates/tui/src/input/table/bindings.rs",
-            "crates/tui/src/screens/game_ui.rs",
-            "crates/tui/src/screens/option_ui.rs",
-            "crates/tui/src/screens/variant_ui.rs",
             "crates/tui/src/settings.rs",
             "crates/tui/src/settings/waste_key.rs",
             "crates/tui/src/widgets/overlay/help.rs",

@@ -7,20 +7,14 @@ pub mod achievements;
 pub mod board;
 pub mod focus;
 pub mod game_select;
-pub mod game_ui;
 pub mod latest;
 pub mod main_menu;
-pub mod option_ui;
 pub mod settings;
 pub mod stats;
-pub mod variant_ui;
 
 use std::time::{Duration, Instant};
 
 use oxysol_core::{GameOptions, Variant};
-
-pub use game_ui::{family_title_key, rules_name_key, variant_label_key};
-pub use variant_ui::{VariantUi, variant_ui};
 
 use crate::action::{BoardInput, Screen, SearchCommand};
 use crate::audio::{AudioStatus, SoundSample, StyleInfo};
@@ -210,23 +204,6 @@ pub(crate) use listed_enum;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::i18n::{Locale, set_locale, t};
-
-    #[test]
-    fn every_variant_has_its_hints_and_goal_in_every_locale() {
-        for locale in Locale::offered() {
-            set_locale(locale);
-            for variant in Variant::ALL {
-                let ui = variant_ui(variant);
-                for key in [ui.difficulty_key, ui.hint_key, ui.goal_key] {
-                    let text = t(key);
-                    assert_ne!(text.as_ref(), key, "{locale:?} {variant:?} {key}");
-                    assert!(!text.is_empty(), "{locale:?} {variant:?} {key}");
-                }
-            }
-        }
-        set_locale(Locale::EnUs);
-    }
 
     #[test]
     fn effect_is_silent_is_explicit_for_every_effect_and_search_command() {

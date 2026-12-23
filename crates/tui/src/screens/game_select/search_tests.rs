@@ -2,10 +2,10 @@ use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use crate::action::Screen;
+use crate::game_ui::{family_title_key, variant_label_key};
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::screens::focus::marked_text;
-use crate::screens::{family_title_key, variant_label_key};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 

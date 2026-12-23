@@ -1,7 +1,7 @@
 use super::options::Field;
 use crate::console::{CardFontState, FontFacts};
+use crate::game_ui::option_ui::option_ui;
 use crate::i18n::t;
-use crate::screens::option_ui::option_ui;
 use crate::settings::TerminalKind;
 
 fn window_size_key(facts: FontFacts) -> &'static str {

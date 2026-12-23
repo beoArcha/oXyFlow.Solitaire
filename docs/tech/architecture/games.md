@@ -52,9 +52,10 @@ crates/core/src/
 
 crates/tui/src/
   layout/mod.rs                BoardLayout trait + ColumnsLayout, PyramidLayout, PeaksLayout (P8-83)
-  screens/game_ui.rs           names by key, FamilyUi, family_ui(GameFamily) (P8-83)
-  screens/option_ui.rs         OptionUi, option_ui(OptionId) (P8-84)
-  screens/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal (names derived by key in game_ui.rs)
+  game_ui.rs                   names by key, FamilyUi, family_ui(GameFamily) (P8-83)
+  game_ui/option_ui.rs         OptionUi, option_ui(OptionId) (P8-84)
+  game_ui/pages/data.rs        the rules page of every family (P8-83)
+  game_ui/variant_ui.rs        variant_ui(Variant): difficulty, hint, goal (names derived by key in game_ui.rs)
 ```
 
 **What belongs where:**
@@ -159,7 +160,7 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
 
 Core knows no text keys and no screen geometry. The interface joins its tables to core by `GameFamily`, `Variant::rules().key()` and `OptionId`.
 
-### Names by key (`crates/tui/src/screens/game_ui.rs`)
+### Names by key (`crates/tui/src/game_ui.rs`)
 
 ```rust
 pub fn variant_label_key(variant: Variant) -> String;   // common.variant.<key>
@@ -197,7 +198,7 @@ pub trait BoardLayout: Sync {
 
 `facts.stock == StockKind::DrawToWaste && facts.draw_count > 1` takes the place of the comparison with Klondike. Only Klondike with three cards meets it today. A test covers that variant with three cards in the waste, and one game that draws one card.
 
-### `FamilyUi` (`crates/tui/src/screens/game_ui.rs`, P8-83c)
+### `FamilyUi` (`crates/tui/src/game_ui.rs`, P8-83c)
 
 ```rust
 pub struct FamilyUi {
@@ -216,9 +217,9 @@ pub fn family_ui(family: GameFamily) -> &'static FamilyUi { /* exhaustive match 
 | Yukon, Scorpion, Golf | no | columns |
 | TriPeaks | no | peaks |
 
-`page` is the rules page of the family in `crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`. The table replaces `is_popular` in `game_select/catalog.rs`, the `match` of `layout/mod.rs` and `page()` in `crates/tui/src/widgets/overlay/how_to_play/pages.rs`.
+`page` is the rules page of the family in `crates/tui/src/game_ui/pages/data.rs`. The table replaces `is_popular` in `game_select/catalog.rs`, the `match` of `layout/mod.rs` and `page()` in `crates/tui/src/game_ui/pages.rs`.
 
-### `OptionUi` (`crates/tui/src/screens/option_ui.rs`, P8-84a)
+### `OptionUi` (`crates/tui/src/game_ui/option_ui.rs`, P8-84a)
 
 ```rust
 pub struct OptionUi {
@@ -264,13 +265,13 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 
 1. Add the enum variant to `YukonRules` and to `[...]` in `game_list!` (`crates/core/src/variant/names.rs`). Omitting it from `game_list!` fails to compile (`E0004`).
 2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, deal, budget) and its arm of `YukonRules::build` in `crates/core/src/variant/parameters.rs` (building rule).
-3. Add its `VariantUi` arm in `crates/tui/src/screens/variant_ui.rs`, its `common.variant.<key>` text in `locales/*/common.toml`, and regenerate `crates/core/src/curated/table.rs` if it has a solver.
+3. Add its `VariantUi` arm in `crates/tui/src/game_ui/variant_ui.rs`, its `common.variant.<key>` text in `locales/*/common.toml`, and regenerate `crates/core/src/curated/table.rs` if it has a solver.
 
 ### Add a new family without a solver (e.g. La Belle Lucie)
 
 1. Add the rule-set enum (or marker) and one line to `game_list!` in `crates/core/src/variant/names.rs`, and an arm to `Variant::rules()` in `crates/core/src/game/rules.rs`.
 2. Create `crates/core/src/games/<family>/{mod,rules,moves,family}.rs` (with `solver()` returning `None`) and declare `pub(crate) mod <family>;` in `crates/core/src/games/mod.rs`.
-3. Follow compiler errors into the exhaustive tables: `family_ui` (`crates/tui/src/screens/game_ui.rs`), `variant_ui` (`crates/tui/src/screens/variant_ui.rs`), the rules page (`crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`), the export rules text (`src/snapshot/rules.rs`), and the locale files (`common.toml`, `menu.toml`, `rules.toml`, `achievements.toml`).
+3. Follow compiler errors into the exhaustive tables: `family_ui` (`crates/tui/src/game_ui.rs`), `variant_ui` (`crates/tui/src/game_ui/variant_ui.rs`), the rules page (`crates/tui/src/game_ui/pages/data.rs`), the export rules text (`src/snapshot/rules.rs`), and the locale files (`common.toml`, `menu.toml`, `rules.toml`, `achievements.toml`).
 
 ---
 

@@ -154,7 +154,7 @@ fn spider_and_golf_options_replace_matching_lines_for_every_combination() {
 /// Every option at its last value: the input that changes every field from its default.
 fn all_options_at_last_value() -> GameOptions {
     let mut options = GameOptions::DEFAULT;
-    for def in crate::screens::option_ui::all_option_defs() {
+    for def in crate::game_ui::option_ui::all_option_defs() {
         let last = def.values.as_strs().len() - 1;
         assert!(def.apply(&mut options, last), "{:?}", def.id);
     }

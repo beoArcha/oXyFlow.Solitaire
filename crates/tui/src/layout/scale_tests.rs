@@ -10,10 +10,10 @@ use super::{
     compute_for_scale,
 };
 use crate::action::{Nav, Screen};
+use crate::game_ui::family_ui;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;
-use crate::screens::game_ui::family_ui;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};

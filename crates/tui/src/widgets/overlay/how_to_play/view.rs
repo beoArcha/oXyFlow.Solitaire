@@ -12,10 +12,10 @@ use ratatui::widgets::Paragraph;
 
 use super::content::{self, Kind, Row};
 use super::state::HowToPlay;
+use crate::game_ui::rules_name_key;
 use crate::i18n::t;
 use crate::layout::{HowToPlayScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
-use crate::screens::game_ui::rules_name_key;
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::dialog::{self, Geometry};

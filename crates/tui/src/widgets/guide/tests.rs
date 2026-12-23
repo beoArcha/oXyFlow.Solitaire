@@ -272,7 +272,7 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
                         failures.push(format!("{context}: missing {key} {expected:?}"));
                     }
                 }
-                let goal = t(crate::screens::variant_ui(variant).goal_key);
+                let goal = t(crate::game_ui::variant_ui::variant_ui(variant).goal_key);
                 if !contains_wrapped(&joined, &goal) {
                     failures.push(format!("{context}: missing goal {goal:?}"));
                 }

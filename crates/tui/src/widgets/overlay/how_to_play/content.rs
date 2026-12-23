@@ -5,12 +5,12 @@
 use oxysol_core::{GameFamily, GameOptions};
 
 use super::super::help;
-use super::pages::{Control, resolve_key};
 use crate::action::{Action, BoardCommand, Nav};
+use crate::game_ui::family_ui;
+use crate::game_ui::pages::{Control, resolve_key};
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::InterfaceSize;
-use crate::screens::game_ui::family_ui;
 use crate::settings::WasteKey;
 use crate::text;
 pub use crate::text::wrap;

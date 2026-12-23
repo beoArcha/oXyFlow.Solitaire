@@ -657,7 +657,7 @@ on the label (which flips it), through `Effect::Apply`. A new game from the boar
 the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
 *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the order of
 its catalog (`Deps::catalog`, handed in as `Catalog::STANDARD`, which holds `GameFamily::ALL`)
-(`screens/game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
+(`game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
 marks the star), the favourites group first; a favourite appears only
 there. A folded or unfolded group is a `GameGroup` — `Favourites` or `Family(GameFamily)` — saved as `favourites` or
 the `GameFamily::key()` of the family, so the saved settings of an older version read back unchanged. A star (`Glyphs::star`, `*` in ASCII) marks the popular games (`family_ui(family).popular`, exhaustive on `GameFamily`). `Settings::favourites` (a list of
@@ -674,16 +674,16 @@ focus by one page, Home/End jump to the first/last variant, and when the list is
 shared vertical scroll bar (`widgets/scrollbar`) at its right edge (a click on the track pages, dragging the thumb
 scrolls). The footer names only the keys that act in the current focus (`Fold`/`Unfold` on a heading,
 `Play`/`Seed options` on a variant, `Change` on a toggle, `Clear` and `F1 Help` while typing in search).
-*Variant presentation table (P7-60, T-72):* `screens/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
+*Variant presentation table (P7-60, T-72):* `game_ui/variant_ui.rs` holds one exhaustive `const fn variant_ui(variant) -> VariantUi`
 over every concrete `Variant` (no `_` or `Family(_)` arm) with literal localization keys (`difficulty_key`,
 `hint_key`, `goal_key`), backing game-select hints and the guide goal.
 The name of a variant and the two names of a family are put together from the key core gives them by
-`screens/game_ui.rs` (`variant_label_key`, `family_title_key`, `rules_name_key`), as are the name and the
+`game_ui.rs` (`variant_label_key`, `family_title_key`, `rules_name_key`), as are the name and the
 condition of an achievement from its identifier (`events/achievements.rs`); a test checks every such key
-against the catalog of each offered locale. The family table `screens/game_ui.rs::family_ui` holds, for every
+against the catalog of each offered locale. The family table `game_ui.rs::family_ui` holds, for every
 `GameFamily` in one exhaustive match, whether the menu marks it as popular, its `BoardLayout` and its rules page,
 and `GameGroup` matches exhaustively on `GameFamily` too; board presentation and interaction (`marks::completion`, stock verbs, pair-removal fallback,
-guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches `screens/variant_ui.rs`
+guide waste/run/stock rows) read `Variant::spec()`. Adding a variant to an existing family therefore touches `game_ui/variant_ui.rs`
 and the `common.variant.<key>` text in every complete locale (and, when it has a solver, the curated table).
 *Restarts (P4-05):* Restart stays allowed without undo but is counted. `BoardScreen::restart` returns whether it
 counted (only when `undo_allowed` is false) and `App::restart_game` then calls `Storage::record_restart` at once, so

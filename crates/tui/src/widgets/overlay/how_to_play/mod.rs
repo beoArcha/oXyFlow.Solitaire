@@ -11,7 +11,6 @@ pub(super) mod content;
 mod focus_tests;
 #[cfg(test)]
 mod options_tests;
-pub(crate) mod pages;
 #[cfg(test)]
 mod render_tests;
 #[cfg(feature = "dev")]

@@ -3,10 +3,10 @@
 use oxysol_core::{GameFamily, GameOptions, OptionDef, Variant};
 
 use super::content::{self, Block};
+use crate::game_ui::{
+    option_ui::option_ui, rules_name_key, variant_label_key, variant_ui::variant_ui,
+};
 use crate::i18n::t;
-use crate::screens::game_ui::{rules_name_key, variant_label_key};
-use crate::screens::option_ui::option_ui;
-use crate::screens::variant_ui::variant_ui;
 use crate::settings::WasteKey;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

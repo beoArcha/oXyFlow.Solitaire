@@ -8,9 +8,10 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::{CHOICES, Choice, LIST_FOOTER, OPTIONS_FOOTER, Page, SeedScreen};
+use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
+use crate::screens::ViewCtx;
 use crate::screens::main_menu::seed_levels;
-use crate::screens::{ViewCtx, variant_label_key};
 use crate::theme::Token;
 use crate::widgets::footer::{self, KeyHint};
 use crate::widgets::menu_list::{Highlight, MenuList, Row};

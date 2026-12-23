@@ -2,9 +2,9 @@ use oxysol_core::{Catalog, DrawCount, GameFamily, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::action::Screen;
+use crate::game_ui::variant_label_key;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::focus::marked_text;
-use crate::screens::variant_label_key;
 use crate::settings::{GameGroup, Settings};
 use crate::test_support::{
     BarFrame, Harness, PLAIN, TRUE_COLOR, bar_column, bar_column_in, bar_x_in, open_screen, wheel,
