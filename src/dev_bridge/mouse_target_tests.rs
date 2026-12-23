@@ -17,7 +17,7 @@ pub(super) fn step(session: &mut BridgeSession, command: &Value) -> Value {
     response
 }
 
-fn start(game: &str, (cols, rows): (u16, u16)) -> (BridgeSession, Value) {
+pub(super) fn start(game: &str, (cols, rows): (u16, u16)) -> (BridgeSession, Value) {
     let mut session = BridgeSession::new(None);
     let command = json!({"cmd": "start", "game": game, "seed": 12345, "cols": cols, "rows": rows});
     let started = step(&mut session, &command);

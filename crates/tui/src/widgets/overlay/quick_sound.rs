@@ -69,6 +69,52 @@ pub(super) fn key(state: &mut QuickOptions, key: &KeyEvent, action: Option<Nav>)
     }
 }
 
+/// Places the parts of a row on `area`, as [`draw`] shows them there.
+fn record_row(row: &mut SoundRow, area: Rect, label_key: &str, value: ChannelSettings) {
+    row.record(
+        &row_text(label_key, value, area.width, " ", true, false),
+        area,
+    );
+}
+
+/// Names the Sound and Music rows: a working one by its parts, a refused one as a whole.
+#[cfg(feature = "dev")]
+pub(super) fn dev_regions(
+    state: &QuickOptions,
+    sound: Rect,
+    music: Rect,
+    regions: &mut crate::headless::regions::Regions,
+) {
+    let music_works = state.audio_available && !is_music_blocked(state);
+    let [sound_row, music_row] = &state.sound_rows;
+    for (id, area, row, value, label_key, works) in [
+        (
+            "sound",
+            sound,
+            sound_row,
+            state.sound,
+            SOUND_LABEL_KEY,
+            state.audio_available,
+        ),
+        (
+            "music",
+            music,
+            music_row,
+            state.music,
+            MUSIC_LABEL_KEY,
+            music_works,
+        ),
+    ] {
+        if works {
+            let mut row = row.clone();
+            record_row(&mut row, area, label_key, value);
+            row.dev_regions(id, false, regions);
+        } else {
+            regions.entry(id, area);
+        }
+    }
+}
+
 fn handle_row(
     row: &mut SoundRow,
     area: Rect,
@@ -76,8 +122,7 @@ fn handle_row(
     value: &mut ChannelSettings,
     event: &MouseEvent,
 ) -> bool {
-    let text = row_text(label_key, *value, area.width, " ", true, false);
-    row.record(&text, area);
+    record_row(row, area, label_key, *value);
     match row.handle_mouse(event, *value, false) {
         RowOutcome::Handled { changed, .. } => {
             if let Some(next) = changed {

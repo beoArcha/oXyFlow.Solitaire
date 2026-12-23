@@ -88,16 +88,20 @@ impl App {
         }
     }
 
-    fn stop_board_work(&mut self) -> bool {
-        let active = self.screens.board.deal() == DealCheck::Checking
+    /// Whether a solver check of the board runs or waits to run, so that there is one to stop.
+    pub(super) fn board_work_runs(&self) -> bool {
+        self.screens.board.deal() == DealCheck::Checking
             || self.screens.board.here() == DealCheck::Checking
             || self
                 .winnable
                 .as_ref()
                 .is_some_and(|asked| asked.is_checking())
             || self.best_move_wanted
-            || self.check.is_some();
-        if !active {
+            || self.check.is_some()
+    }
+
+    fn stop_board_work(&mut self) -> bool {
+        if !self.board_work_runs() {
             return false;
         }
         self.drop_winnable();

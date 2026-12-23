@@ -135,7 +135,7 @@ fn split(body: Rect) -> (Rect, Rect) {
     (text, footer)
 }
 
-fn entry_rows(area: Rect, state: &MovesWindow, size: InterfaceSize) -> Vec<Rect> {
+pub(super) fn entry_rows(area: Rect, state: &MovesWindow, size: InterfaceSize) -> Vec<Rect> {
     let text = split(geometry_for(area, state, size).body)
         .0
         .inner(Margin::new(1, 0));

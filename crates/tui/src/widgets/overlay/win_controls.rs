@@ -7,6 +7,8 @@ mod input;
 mod labels;
 
 pub(super) use self::draw::{draw_inline_button, draw_muted_wrapped, draw_slider_row};
+#[cfg(feature = "dev")]
+pub(super) use self::input::record_slider;
 pub(super) use self::input::{handle_mouse_controls, handle_shortcuts, handle_slider_key};
 pub(super) use self::labels::{
     footer_text, max_footer_width, mute_always_label, mute_now_label, mute_row_max_width,

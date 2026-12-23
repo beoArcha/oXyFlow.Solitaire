@@ -5,6 +5,9 @@
 //! is saved for all games. Rows and buttons form one focus ring: Tab, Shift+Tab, Up and Down walk
 //! it; Left and Right change a row and move between the buttons.
 
+#[cfg(feature = "dev")]
+mod targets;
+
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
@@ -12,6 +15,8 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
+#[cfg(feature = "dev")]
+pub(super) use self::targets::dev_regions;
 use super::dialog;
 use super::quick_buttons::QuickButton;
 use super::{quick_aids, quick_buttons, quick_sound};

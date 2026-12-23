@@ -89,15 +89,16 @@ A place is a cell (`x` and `y`, or `to_x` and `to_y` for the end of a `drag`) or
 |---|---|
 | `pile` | The pile code of the snapshot notation (`S`, `W`, `T3`, `F1`, `C1`, `R1`, `P4.2`). The click lands on its top card, or on the empty slot. |
 | `card` | The card code (`KH`, `TC`) of a face-up card that shows. When a game of two decks shows one code more than once, each of those cards is named with its place, `<card>@<pile>.<position from the bottom>` (`KH@T2.5`). A face-down card has no name, and neither has a card under the top one of the waste, a reserve or a foundation: a click on it counts for the top card. |
-| `button` | A button of a screen or a panel: `new_game`, `continue`, `back`. A control inside a row of the settings starts with the id of that row (`theme.next`, `master.listen`, `master.switch`), the favourite mark of a game is `favourite.<game>` (`favourite.klondike_one`), and a button of the key line starts with `footer.` (`footer.hint`). |
-| `entry` | A row of a menu, a list or a settings tab: `settings` in the main menu, `klondike_one` in the game menu, `theme` in the settings, `moves.undo` among the possible moves. |
-| `tab` | A tab of the settings: `popular`, `cards`, `screen`, `sound`, `gameplay`. |
-| `slider` | The track of a volume slider: `master` in the settings. A click sets the volume of its middle, a `drag` with the slider as `from` and a cell as its end sets any other. |
+| `button` | A button of a screen, a window or a panel: `new_game`, `close`, `yes`. A control inside a row of the settings starts with the id of that row (`theme.next`, `master.listen`, `master.switch`), the favourite mark of a game is `favourite.<game>` (`favourite.klondike_one`), and a button of the key line starts with `footer.` (`footer.hint`). |
+| `entry` | A row of a menu, a list or a settings tab: `settings` in the main menu, `klondike_one` in the game menu, `theme` in the settings, `option.aura` in the quick options, `moves.undo` among the possible moves. |
+| `tab` | A tab of the settings (`popular`, `cards`, `screen`, `sound`, `gameplay`) or of the help window (`help_window.rules`, `help_window.rules.golf`). |
+| `slider` | The track of a volume slider: `master` in the settings, `sound` in the quick options. A click sets the volume of its middle, a `drag` with the slider as `from` and a cell as its end sets any other. |
 
 The ids are the same in every language. On top of that:
 
-- The places of a window have no names: use cells for them. While a window or the quit question takes the mouse, the list is empty; a help window docked at the side leaves the screen beside it, which is still listed.
+- An open window offers only its own places. A help window docked at the side leaves the screen beside it, so both are listed; the names of the help window start with `help_window.`.
 - A slider that cannot be used now, for example without sound (`sound` of `start`), is an `entry` with the same id: a click on it only shows why.
+- The solver answers of the quick options (`answers`) are listed only while a check runs: a click on them stops it.
 - What is scrolled out of view is not in the list, and neither are the scroll bars: use `scroll_up` and `scroll_down`, or a `drag` between cells.
 - A game in a history is named by its place in the list (`game.1`), a deal of a chosen level by its seed (`seed.40`).
 

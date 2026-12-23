@@ -86,7 +86,7 @@ pub enum StepAction {
     Mouse {
         /// `"move"` (a drag while a button is held by `down`), `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"` (left button from `from` or `x`,`y` to `to` or `to_x`,`to_y`, through the cells between), `"scroll_up"` or `"scroll_down"`.
         action: String,
-        /// What to click, by its `id` in the `targets` of the state (for example `T3`, `KH` or `settings`), instead of `x` and `y`. The list holds for the frame it came with. Not for `drag`.
+        /// What to click, by its `id` in the `targets` of the state (for example `T3`, `KH`, `settings` or `close`), instead of `x` and `y`. The list holds for the frame it came with. Not for `drag`.
         target: Option<String>,
         /// Target where a `drag` starts, instead of `x` and `y`.
         from: Option<String>,

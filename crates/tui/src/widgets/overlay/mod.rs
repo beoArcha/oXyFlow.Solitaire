@@ -56,6 +56,10 @@ mod tab_click_tests;
 #[cfg(test)]
 mod tab_focus_tests;
 mod tabs;
+#[cfg(all(test, feature = "dev"))]
+mod target_tests;
+#[cfg(feature = "dev")]
+pub(crate) mod targets;
 #[cfg(test)]
 mod tests;
 mod text_dialog;

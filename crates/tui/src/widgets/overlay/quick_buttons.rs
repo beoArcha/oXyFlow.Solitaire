@@ -151,6 +151,17 @@ impl QuickButton {
         }
     }
 
+    #[cfg(feature = "dev")]
+    pub(super) const fn dev_id(self) -> &'static str {
+        match self {
+            Self::NewGame => "new_game",
+            Self::Restart => "restart",
+            Self::Winnable => "winnable",
+            Self::BestMove => "best_move",
+            Self::Close => "close",
+        }
+    }
+
     const fn word_key(self) -> &'static str {
         match self {
             Self::NewGame => "board.moves.label.new_game",

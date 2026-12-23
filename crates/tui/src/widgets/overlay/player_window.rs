@@ -7,6 +7,8 @@
 mod input;
 mod rows;
 mod table;
+#[cfg(feature = "dev")]
+mod targets;
 mod view;
 
 use std::time::Duration;
@@ -14,6 +16,8 @@ use std::time::Duration;
 use ratatui::layout::Rect;
 
 pub(super) use self::input::{handle, handle_mouse_for};
+#[cfg(feature = "dev")]
+pub(super) use self::targets::dev_regions;
 pub(super) use self::view::{draw, geometry_for};
 use crate::audio::ChannelSettings;
 use crate::screens::Effect;

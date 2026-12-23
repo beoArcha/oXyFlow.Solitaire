@@ -197,6 +197,7 @@ pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
 }
 
 /// Whether `cell` lies on the placement button of the box at `frame`.
+#[cfg(test)]
 pub fn button_hit(frame: Rect, side: DockSide, cell: (u16, u16)) -> bool {
     mouse::contains(button_rect(frame, side), cell)
 }
@@ -309,19 +310,31 @@ pub fn span(row: Rect, name: &str) -> (u16, u16) {
     (start, start.saturating_add(total))
 }
 
-/// The arrow of a row that a click lands on: `Some(true)` for the next one, `Some(false)` for the
-/// previous one.
-fn arrow_at(row: Rect, name: &str, cell: (u16, u16)) -> Option<bool> {
-    if !mouse::contains(row, cell) {
-        return None;
-    }
+/// The cells of a row's arrows that take a click: the previous one, then the next one.
+fn arrow_rects(row: Rect, name: &str) -> [Rect; 2] {
     let (start, end) = span(row, name);
-    if cell.0 >= start && cell.0 < start.saturating_add(ARROW_HIT) {
+    [start, end.saturating_sub(ARROW_HIT)]
+        .map(|x| Rect::new(x, row.y, ARROW_HIT, row.height).intersection(row))
+}
+
+/// The arrows of the tab row of the window docked at `rect`.
+pub fn tab_arrows(help: &HelpWindow, rect: Rect) -> [Rect; 2] {
+    arrow_rects(parts(rect).top, &t(help.tab.label_key()))
+}
+
+/// The arrows of the game row, on the tab that has one.
+pub fn game_arrows(help: &HelpWindow, rect: Rect) -> Option<[Rect; 2]> {
+    let label_key = help.sub_tab_label_key()?;
+    Some(arrow_rects(parts(rect).games, &t(&label_key)))
+}
+
+/// The arrow that a click lands on: `Some(true)` for the next one, `Some(false)` for the previous
+/// one.
+fn arrow_at([previous, next]: [Rect; 2], cell: (u16, u16)) -> Option<bool> {
+    if mouse::contains(previous, cell) {
         Some(false)
-    } else if cell.0 < end && cell.0 >= end.saturating_sub(ARROW_HIT) {
-        Some(true)
     } else {
-        None
+        mouse::contains(next, cell).then_some(true)
     }
 }
 
@@ -342,12 +355,11 @@ pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Op
     if mouse::contains(close_rect(rect), press) {
         return Some(Effect::None);
     }
-    let places = parts(rect);
-    if let Some(forward) = arrow_at(places.top, &t(help.tab.label_key()), press) {
+    if let Some(forward) = arrow_at(tab_arrows(help, rect), press) {
         switch_tab(help, forward);
     }
-    if let Some(label_key) = help.sub_tab_label_key()
-        && let Some(forward) = arrow_at(places.games, &t(&label_key), press)
+    if let Some(arrows) = game_arrows(help, rect)
+        && let Some(forward) = arrow_at(arrows, press)
     {
         step(help, forward);
     }
