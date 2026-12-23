@@ -103,7 +103,10 @@
   - [Canfield](fr/rules/canfield.md)
   - [La Belle Lucie](fr/rules/belle_lucie.md)
 - [Commandes](fr/controls.md)
-- [Captures d’écran et animations](fr/gallery.md)
+- [Questions](fr/questions.md)
+- [Cartes, thèmes et son](fr/looks.md)
+- [Accessibilité](fr/accessibility.md)
+- [Images](fr/gallery.md)
 - [Fonctionnalités](fr/features.md)
 - [Compiler depuis les sources](fr/build.md)
 
