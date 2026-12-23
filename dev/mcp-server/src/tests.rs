@@ -581,6 +581,11 @@ fn tool_descriptions_state_the_limits_of_the_tools() {
         let step = description_of("step");
         assert!(step.contains("play") && step.contains("legal_moves"));
         assert!(step.contains("position it was listed for"));
+        assert!(
+            ["target", "from", "to", "state.targets"]
+                .iter()
+                .all(|word| step.contains(word))
+        );
         assert!(description_of("capture_screenshot").contains("without advancing"));
         assert!(description_of("quit").contains("exits"));
 
@@ -679,4 +684,32 @@ fn a_mouse_step_forwards_the_drag_end_and_the_button_to_the_bridge() {
     }))
     .unwrap();
     assert_eq!(action.into_bridge_command(false, false)["button"], "right");
+}
+
+#[test]
+fn a_mouse_step_forwards_the_names_of_its_targets_to_the_bridge() {
+    let clicked: StepAction = serde_json::from_value(json!({
+        "kind": "mouse", "action": "click", "target": "T3",
+    }))
+    .unwrap();
+    let dragged: StepAction = serde_json::from_value(json!({
+        "kind": "mouse", "action": "drag", "from": "KH", "to": "T7",
+    }))
+    .unwrap();
+
+    let commands = [clicked, dragged].map(|action| action.into_bridge_command(false, false));
+
+    assert_eq!(
+        commands,
+        [
+            json!({
+                "cmd": "mouse", "action": "click", "target": "T3",
+                "include_state": false, "include_text": false,
+            }),
+            json!({
+                "cmd": "mouse", "action": "drag", "from": "KH", "to": "T7",
+                "include_state": false, "include_text": false,
+            }),
+        ]
+    );
 }

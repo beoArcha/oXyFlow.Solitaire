@@ -27,6 +27,8 @@ mod priority;
 mod redeal_slot;
 mod state;
 mod status;
+#[cfg(feature = "dev")]
+mod targets;
 #[cfg(test)]
 mod tests;
 mod view;

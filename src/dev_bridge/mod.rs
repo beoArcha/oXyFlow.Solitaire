@@ -14,6 +14,9 @@ mod input_map;
 pub mod log;
 mod manifest;
 mod mouse;
+mod mouse_places;
+#[cfg(test)]
+mod mouse_target_tests;
 #[cfg(test)]
 mod mouse_tests;
 mod offered;
@@ -22,6 +25,7 @@ pub mod protocol;
 pub mod script;
 #[cfg(test)]
 mod script_tests;
+mod state;
 #[cfg(test)]
 mod tests;
 

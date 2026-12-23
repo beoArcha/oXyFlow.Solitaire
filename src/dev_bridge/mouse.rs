@@ -1,12 +1,13 @@
 //! The `mouse` command: its fields, the events each action sends and the button held between
 //! commands.
 
-use oxysol_tui::Input;
 use oxysol_tui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use oxysol_tui::{Input, Target};
 use serde::Deserialize;
 
 use super::ProtocolError;
 use super::input_map::parse_modifiers;
+use super::mouse_places;
 use super::protocol::{CaptureArgs, default_true};
 
 const DRAG: &str = "drag";
@@ -18,11 +19,17 @@ const UP: &str = "up";
 #[serde(deny_unknown_fields)]
 pub struct MouseArgs {
     pub action: String,
-    pub x: u16,
-    pub y: u16,
+    pub x: Option<u16>,
+    pub y: Option<u16>,
+    /// The id of a target of the frame, in place of `x` and `y`.
+    pub target: Option<String>,
+    /// The start of a `drag` as a target, in place of `x` and `y`.
+    pub from: Option<String>,
     /// The end of a `drag`.
     pub to_x: Option<u16>,
     pub to_y: Option<u16>,
+    /// The end of a `drag` as a target, in place of `to_x` and `to_y`.
+    pub to: Option<String>,
     /// The button of `down` and `up`; the left one when omitted.
     pub button: Option<String>,
     #[serde(default)]
@@ -36,32 +43,63 @@ pub struct MouseArgs {
 
 /// The events one `mouse` command sends, in order. `held` is the button already down, which turns
 /// a `move` into a drag. A `drag` must stay inside `size`, so that it draws a bounded number of
-/// frames.
+/// frames. `targets` lists what the frame offers; it is asked only when a place is given by name.
 pub fn mouse_inputs(
     args: &MouseArgs,
     held: Option<MouseButton>,
     size: (u16, u16),
+    targets: &impl Fn() -> Vec<Target>,
 ) -> Result<Vec<Input>, ProtocolError> {
     let modifiers = parse_modifiers(&args.modifiers)?;
     let action = args.action.trim().to_ascii_lowercase();
+    let kinds = kinds_of(args, &action, held)?;
     refuse_foreign_fields(args, &action)?;
-    let start = (args.x, args.y);
-    let kinds = match action.as_str() {
+    let by_name = [&args.target, &args.from, &args.to];
+    let targets = if by_name.into_iter().any(Option::is_some) {
+        targets()
+    } else {
+        Vec::new()
+    };
+    let is_drag = action == DRAG;
+    let start = mouse_places::start(args, is_drag, &targets)?;
+    if is_drag {
+        return drag(start, mouse_places::end(args, &targets)?, modifiers, size);
+    }
+    Ok(kinds
+        .into_iter()
+        .map(|kind| event(kind, start, modifiers))
+        .collect())
+}
+
+/// The events `action` sends to its one place; none for a `drag`, whose events follow from its two
+/// ends.
+fn kinds_of(
+    args: &MouseArgs,
+    action: &str,
+    held: Option<MouseButton>,
+) -> Result<Vec<MouseEventKind>, ProtocolError> {
+    Ok(match action {
+        DRAG => Vec::new(),
         "move" => vec![held.map_or(MouseEventKind::Moved, MouseEventKind::Drag)],
         DOWN => vec![MouseEventKind::Down(button_of(args.button.as_deref())?)],
         UP => vec![MouseEventKind::Up(button_of(args.button.as_deref())?)],
+        _ => one_place_kinds(action)
+            .ok_or_else(|| ProtocolError::InvalidMouseAction(args.action.clone()))?,
+    })
+}
+
+/// The events of an action that needs neither a button nor the one held; `None` for an unknown
+/// action.
+fn one_place_kinds(action: &str) -> Option<Vec<MouseEventKind>> {
+    let kinds = match action {
         "click" => clicks(MouseButton::Left, 1),
         "double_click" => clicks(MouseButton::Left, 2),
         "right_click" => clicks(MouseButton::Right, 1),
         "scroll_up" => vec![MouseEventKind::ScrollUp],
         "scroll_down" => vec![MouseEventKind::ScrollDown],
-        DRAG => return drag(args, modifiers, size),
-        _ => return Err(ProtocolError::InvalidMouseAction(args.action.clone())),
+        _ => return None,
     };
-    Ok(kinds
-        .into_iter()
-        .map(|kind| event(kind, start, modifiers))
-        .collect())
+    Some(kinds)
 }
 
 /// The button held after `inputs`: the last one pressed and not yet released.
@@ -77,17 +115,22 @@ pub fn held_after(inputs: &[Input], held: Option<MouseButton>) -> Option<MouseBu
 }
 
 fn refuse_foreign_fields(args: &MouseArgs, action: &str) -> Result<(), ProtocolError> {
-    if args.button.is_some() && action != DOWN && action != UP {
-        return Err(ProtocolError::MouseField {
-            field: "button",
-            actions: "`down` and `up`",
-        });
+    let buttons: (&[&str], _) = (&[DOWN, UP], "`down` and `up`");
+    let drags: (&[&str], _) = (&[DRAG], "`drag`");
+    let fields = [
+        ("button", args.button.is_some(), buttons),
+        ("from", args.from.is_some(), drags),
+        ("to", args.to.is_some(), drags),
+        ("to_x`/`to_y", args.to_x.or(args.to_y).is_some(), drags),
+    ];
+    let foreign = fields
+        .into_iter()
+        .find(|(_, given, (takers, _))| *given && !takers.contains(&action));
+    if let Some((field, _, (_, actions))) = foreign {
+        return Err(ProtocolError::MouseField { field, actions });
     }
-    if (args.to_x.is_some() || args.to_y.is_some()) && action != DRAG {
-        return Err(ProtocolError::MouseField {
-            field: "to_x`/`to_y",
-            actions: "`drag`",
-        });
+    if action == DRAG && args.target.is_some() {
+        return Err(ProtocolError::DragTarget);
     }
     Ok(())
 }
@@ -118,14 +161,11 @@ fn event(kind: MouseEventKind, (column, row): (u16, u16), modifiers: KeyModifier
 }
 
 fn drag(
-    args: &MouseArgs,
+    from: (u16, u16),
+    to: (u16, u16),
     modifiers: KeyModifiers,
     (cols, rows): (u16, u16),
 ) -> Result<Vec<Input>, ProtocolError> {
-    let (Some(to_x), Some(to_y)) = (args.to_x, args.to_y) else {
-        return Err(ProtocolError::DragWithoutEnd);
-    };
-    let (from, to) = ((args.x, args.y), (to_x, to_y));
     if let Some((x, y)) = [from, to]
         .into_iter()
         .find(|&(x, y)| x >= cols || y >= rows)

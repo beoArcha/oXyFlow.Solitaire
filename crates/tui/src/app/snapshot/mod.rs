@@ -1,6 +1,7 @@
 //! Read-only, serializable UI state snapshot for the headless dev bridge.
 
 mod screen;
+mod targets;
 mod types;
 
 use super::persist::millis;

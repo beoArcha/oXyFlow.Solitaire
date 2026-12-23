@@ -53,6 +53,8 @@ pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter,
 #[cfg(feature = "dev")]
 pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
 #[cfg(feature = "dev")]
+pub use headless::targets::{Target, TargetKind};
+#[cfg(feature = "dev")]
 pub use headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 #[cfg(feature = "dev")]
 pub use headless::{ActionError, Headless, HeadlessConfig};
