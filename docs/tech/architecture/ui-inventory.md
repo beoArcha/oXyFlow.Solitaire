@@ -11,7 +11,7 @@ values in `theme/ansi.rs`; the player's actual terminal palette is **unknown** h
 
 **Counts.** 24 color tokens (`Token::ALL`), 11 built-in themes (`ThemeId::ALL`) plus an optional user theme, 4 card sizes
 (`SIZES`), 4 interface sizes (`SCALES`), 3 screen classes (`Class`), 3 glyph modes (`GlyphMode`), 4 color modes
-(`ColorMode`), 5 Settings tabs with 50 rows (`FIELDS`).
+(`ColorMode`), 5 Settings tabs (`Tab::ALL`).
 
 ---
 
@@ -455,13 +455,13 @@ are two sets: club, diamond, heart and spade, and baton, coin, cup and sword for
 ## 6. Configurable today (Settings screen)
 
 Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/settings.toml` (names), `settings.rs` and
-`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all 58
+`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all
 canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes with ←/→ or Enter. Rows that need the sound output are locked
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`).
 
-Eight rows of the Sound tab end with a listen button of three columns (`[♪]` silent, `[■]` while its
-sample plays, ASCII `[p]`/`[#]`; the playing form is also bold, and `Accent` on a row without the focus): Timbre, Music, the four
+These rows of the Sound tab end with a listen button of three columns (`[♪]` silent, `[■]` while its
+sample plays, ASCII `[p]`/`[#]`; the playing form is also bold, and `Accent` on a row without the focus): Timbre, Music, the
 genres, Fades on a win and Win celebration. Sound, Where it plays, the three effects rows and Player have no
 button; an effect is heard when its level moves instead. The button column is always reserved on the
 Sound tab, so rows never move. A click on a button focuses the row and plays or stops its sample
@@ -473,9 +473,9 @@ line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 
 | Row (`Field`) | Options | Default | Notes | Source | Changed by |
 |---|---|---|---|---|---|
-| Language | nine locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
+| Language | the complete locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
 | Theme | Dark, Light, High Contrast, Monokai, Dracula, Nord, Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Custom (when `theme.toml` valid) | Dark | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
-| Face style | the folders of `assets/cards/fronts/` (eight) | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
+| Face style | the folders of `assets/cards/fronts/` | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
 | Back style | Lattice, Ornament (`assets/cards/backs/`) | Lattice | tab Cards | `card_style.rs`; `settings.rs` | card back |
 | Symbols | Unicode, ASCII, oXySol font | Unicode | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
 | Reduced motion | on / off | off | tab Screen, after Interface size; shows final static celebration frame at once | `options.rs`; `settings.rs` | own setting (`reduced_motion`) |
@@ -484,7 +484,7 @@ line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 | Timbre | Soft, Retro (the folders of `assets/audio/` with a `style.toml`) | Soft | tab Sound; `sound_style` in the code, Soft is `default` | `settings.rs`; `screens/settings/sound_rows.rs` | own setting (sound) |
 | Music | as Sound | off, 100 | tabs Popular and Sound | `audio/options.rs` | own setting (sound) |
 | Where it plays | Game only, Game and main menu | Game only | tab Sound, under Music | `audio/genres.rs` | own setting (sound) |
-| Jazz, Pop, Electro, Calm | on / off each | all on | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
+| Jazz, Pop, Electro, Calm, Winter holidays | on / off each | all on except Winter holidays | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
 | Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
 | Win celebration | Random, Drum roll, Trumpets | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
@@ -518,7 +518,7 @@ The other rows that change the look:
 | oXySol font, Font, Font size | section 4.3 | off, Default, Default | Screen |
 
 Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish,
-Quick move, Waste key (`e`) (blocked when Quick move is off) and No moves dialog. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
+Quick move, Waste key (`e`) (blocked when Quick move is off), No moves dialog, Hint knowledge, Stock memory and Best move. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
 
 Saved in `Settings` but not on this screen:
 `undo_allowed` (default on) and `folded_families` (default empty — every

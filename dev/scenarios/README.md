@@ -23,6 +23,9 @@ Select viewports, an output folder, or specific scenarios by name (the file name
 cargo xtask-art scenarios --viewport 100x30 --viewport 120x40 --out target/scenarios menu help
 ```
 
+Add `--strict` to fail the run when the layout linter reports anything
+([what it finds](../../docs/tech/architecture/dev-bridge.md#what-the-linter-finds)).
+
 Output is written to `<out>/<cols>x<rows>/<scenario>/` (by default
 `target/scenarios/<cols>x<rows>/<scenario>/`), containing `frames/NNNN-<name>.svg`,
 `frames/NNNN-<name>.png`, for a frame with a game `frames/NNNN-<name>.json` (its export), `logs.jsonl` and

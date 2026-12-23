@@ -1,0 +1,573 @@
+# oXySol UI/UX test plan
+
+## Abstract
+
+This document is the UI/UX test plan for **oXySol** (`oxysol`, card P9-01). It lists every screen,
+overlay, dialog, and playable game variant present in the repository source code today (six screens,
+seven modal variants including seven `TextDialog` forms, inline main-menu stages, the global quit
+layer, the below-minimum size notice, and twenty-three variants across ten families). Each journey has
+a stable identifier (`J-<AREA>-<NN>`), a start state, keyboard and mouse paths where both exist, a
+yes/no expected result, and an automation mark (`auto` for P9-02 or `manual` for U-03). The plan
+also defines terminal-size coverage (`100×30`, `130×40`, `200×60`), the sixteen-locale fit scope for
+P9-03, the accessibility audit items for P9-04, coverage tables, an inventory of existing tests and
+scenarios, a PR-sized execution order for P9-02, and open questions, each with the card that
+settles it.
+
+## Contents
+
+- [Conventions and journey format](#conventions-and-journey-format)
+- [Terminal sizes and layout classes](#terminal-sizes-and-layout-classes)
+- [Global keys, quit layer and size notice](#global-keys-quit-layer-and-size-notice)
+- [Main menu, banner, language selector and seed flow](#main-menu-banner-language-selector-and-seed-flow)
+- [Game menu](#game-menu)
+- [Common board journeys](#common-board-journeys)
+  - [Common board journeys by game variant](#common-board-journeys-by-game-variant)
+- [Game-specific rule journeys](#game-specific-rule-journeys)
+- [Settings](#settings)
+- [Player window](#player-window)
+- [Help, How to play and docked help](#help-how-to-play-and-docked-help)
+- [Statistics](#statistics)
+- [Achievements](#achievements)
+- [Overlays and dialogs](#overlays-and-dialogs)
+- [Persistence, command-line startup and terminals](#persistence-command-line-startup-and-terminals)
+- [Sixteen locales fit plan (P9-03)](#sixteen-locales-fit-plan-p9-03)
+- [Accessibility audit items (P9-04)](#accessibility-audit-items-p9-04)
+- [Manual terminal matrix (U-03)](#manual-terminal-matrix-u-03)
+- [Coverage tables](#coverage-tables)
+  - [Screen and overlay coverage](#screen-and-overlay-coverage)
+  - [Game variant coverage](#game-variant-coverage)
+- [Existing tests and scenarios](#existing-tests-and-scenarios)
+- [Order of work for P9-02](#order-of-work-for-p9-02)
+- [Open questions](#open-questions)
+
+## Conventions and journey format
+
+- **Source of truth:** keys come from `crates/tui/src/input/table/bindings.rs` (`KEY_TABLE`), screens
+  from `crates/tui/src/action.rs` (`Screen`), overlays from `crates/tui/src/widgets/overlay/modal.rs`
+  (`Modal`) and `text_dialog.rs` (`TextDialog`), variants from `crates/core/src/game/names.rs`
+  (`game_list!`), and English texts from `locales/en-US/*.toml`.
+- **Journey ID:** `J-<AREA>-<NN>` where `<AREA>` is a three-letter code and `<NN>` is sequential per
+  area. Every ID is unique across the document.
+- **Marks:**
+  - `auto` — implement as an in-process E2E test in P9-02 (under `tests/e2e/` on the harness in
+    `tests/e2e/support/harness.rs`, or headless `--dev-bridge` where noted).
+  - `manual` — verify by hand in U-03 (real terminal, OS windowing, clipboard, audio hardware, or
+    live SSH/PuTTY behavior). Every `manual` row states why.
+- **Seeds:** only seeds verified in existing tests or scenarios are named (for example seed `5` in
+  `tests/e2e/scenarios.rs`, seed `12345` in `dev/scenarios/`). Unverified seeds are written as
+  `seed to be found in P9-02`.
+- **Mouse/keyboard parity:** actions supporting both keyboard and mouse list both paths. Actions
+  found to have only one path are marked inline and collected in [Open questions](#open-questions).
+
+Default start settings unless a journey states otherwise: `en-US`, `ThemeId::Dark`,
+`InterfaceSize::M`, `CardSizeSetting::Auto`, `GlyphMode::Unicode`, `ColorMode::TrueColor`,
+`guide_panel = true`, `moves_panel = true`, `auto_finish = true`, `quick_move = true`,
+`waste_key = Automatic`, `no_moves_dialog = true`, `best_move = true`, `undo_allowed = true`,
+`winnable_only = false`, `low_vision_offered = true` (except banner journeys), audio unavailable
+unless a journey states `sound = true` (simulated output in bridge / test double).
+
+## Terminal sizes and layout classes
+
+From `crates/tui/src/layout/scale_table.rs` and `crates/tui/src/widgets/too_small.rs`:
+
+| Interface size | Card cap | Compact (< Standard) | Standard min width | Wide min width | Guide width (Std / Wide) | Dock min / max width |
+|---|---|---|---|---|---|---|
+| `S` | `9×7` | `< 126` | `126` | `174` | `26 / 34` | `30 / 52` |
+| `M` (default) | `13×11` | `< 130` | `130` | `180` | `30 / 40` | `30 / 60` |
+| `L` | `13×11` | `< 134` | `134` | `186` | `34 / 46` | `34 / 68` |
+| `XL` | `13×11` | `< 138` | `138` | `192` | `38 / 52` | `38 / 76` |
+
+Standard test viewports used in this plan:
+
+| Viewport | Layout class at `M` | What it exercises | Journeys run at this size |
+|---|---|---|---|
+| `80×24` | Too small (`< 100×30`) | Minimum-size notice, quit prompt inside notice, resize recovery | `J-SIZ-01` to `J-SIZ-04` |
+| `100×30` | Compact | Minimum supported grid, header row, modal Guide/Moves windows, centred Help with `(d)` unavailable, Settings wrapping, Stats/Achievements scrolling, all 16 locales (P9-03) | All `J-MNU-*`, `J-SED-*`, `J-GSL-*`, `J-BRD-*`, game journeys, `J-SET-*`, `J-PLY-*`, `J-HLP-01` to `J-HLP-06`, `J-HLP-09`, `J-STA-*`, `J-ACH-*`, `J-OVL-*` |
+| `130×40` | Standard | Exact docking and side-panel threshold at `M` (100-col board + 30-col panel or docked Help), `Game` compartment, Guide + Moves split, Help docking left/right | `J-BRD-12`, `J-BRD-13`, `J-BRD-20`, `J-BRD-23`, `J-HLP-07`, `J-HLP-08`, `J-HLP-10`, `J-SET-07`, `J-SET-12`, `J-OVL-01`, `J-OVL-02` |
+| `200×60` | Wide | Wide panels (40-col Guide/Moves), max card size (`13×11`), docked Help max width (60 cols), board margin with both panels and docked Help (regression check for acceptance-0.7 B1/C1–C3) | `J-BRD-23`, `J-HLP-07`, `J-HLP-08`, `J-HLP-10`, `J-SET-04`, `J-STA-02`, `J-LBL-01`, `J-FRC-04`, `J-SPD-01` |
+
+## Global keys, quit layer and size notice
+
+Source: `crates/tui/src/input/table/bindings.rs`, `crates/tui/src/app/quit.rs`,
+`crates/tui/src/widgets/too_small.rs`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | Footer Help button (where shown) | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
+| `J-GLB-02` | Any non-text-entry screen, `100×30` | `i` | Main menu `How to play` or Board `Do:` / guide item (where shown) | Opens `Modal::Help` on the `Rules` tab for the running game's family, else Klondike. | auto |
+| `J-GLB-03` | Any non-text-entry screen (no quit layer), `100×30` | `q`, then `Esc` or `n` | Click `No` | `q` opens `App::quit_asked` (`"Quit oXySol?"`, focus on `"No"`); `Esc`/`n`/`No` closes it and restores the exact screen or modal below. | auto |
+| `J-GLB-04` | Board with `Modal::Pause` open, `100×30` | `Ctrl+C`, then `Ctrl+C` (or `Right`, `Enter`) | Click `Yes` | First `Ctrl+C` opens `App::quit_asked` above Pause without disturbing Pause; second `Ctrl+C` or `Yes` sets `should_quit() == true`. | auto |
+| `J-GLB-05` | Board, `100×30`, Caps Lock simulated (`Shift` on lowercase letter) | Shifted shortcuts (`r`/`w`/`x` via `without_caps_lock`) | N/A (keyboard-only modifier check) | Shortcuts still map as expected while typed text fields keep letter case (`crates/tui/src/app/caps_lock_tests.rs`). | auto |
+| `J-SIZ-01` | Main menu or Board, resized to `80×24` | Any non-quit key (e.g. `Enter`, `h`, `?`) | Click anywhere | Only `"Terminal too small"`, current size (`80 x 24`), required size (`100 x 30`), and hint naming `Ctrl+Minus` and `q` are drawn; non-quit inputs change nothing. | auto |
+| `J-SIZ-02` | `80×24` size notice shown | `q` or `Ctrl+C`, then `n` / `Esc` | Click `No` | Notice shows `"Quit oXySol?"` with `Yes` / `No` inside the notice; cancelling removes the question while staying on the notice. | auto |
+| `J-SIZ-03` | `80×24` size notice shown, then resized to `80×8` | `q` | Click `Yes` | Notice drops rows in `DROP_ORDER` (gap, blank, hint, required, current, title) so the quit question and buttons remain visible; `Yes` quits. | auto |
+| `J-SIZ-04` | Board active (Klondike seed `5`), resized `100×30` → `99×30` → `100×30` | N/A (resize event) | N/A (resize event) | At `99×30` the notice appears; restoring `100×30` returns to the exact Board state with no lost moves. | auto |
+
+## Main menu, banner, language selector and seed flow
+
+Sources: `crates/tui/src/screens/main_menu/items.rs`, `input.rs`, `banner.rs`, `seed_screen.rs`,
+`seed.rs`, `crates/tui/src/widgets/language_picker/`, `locales/en-US/menu.toml`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-MNU-01` | Fresh launch, no saved game, `low_vision_offered = true`, `100×30` | `Down` / `Up` / `Tab` / `Shift+Tab` | Move/click menu rows | Lists exactly 8 items in order: `New game`, `New game from seed`, `Statistics`, `Achievements`, `Settings`, `How to play`, `Help`, `Quit` (`Resume` absent). Focus marker `►` moves and wraps through the language selector and items. | auto |
+| `J-MNU-02` | Saved Klondike game present, `100×30` | `Enter` on `Resume` | Click `Resume` row | `Resume` appears first, showing variant, time, and moves when width allows; activating it opens `Screen::Board` with the saved state. | auto |
+| `J-MNU-03` | Main menu, no saved game, `100×30` | `Down` to `Quit`, `Enter`, then `Esc` | Click `Quit`, click `No` | Opens `"Quit oXySol?"` confirm modal (default focus `"No"`); cancelling keeps the menu open. Footer shows `Enter Open` and `Esc Quit`. | auto |
+| `J-MNU-04` | Main menu, `low_vision_offered = false`, `100×30` | `Left`/`Right` or `Down` past last item to banner; `Tab` between `Yes` and `Not now`; `Enter` on `Yes` | Click `Yes` | Inline banner (`"Low-vision mode? (7:1 contrast, larger cards, bold text)"`) enables low vision (`HighContrast`, `CardSizeSetting::Auto`, `AuraSize::Thick`), sets `low_vision_offered = true`, saves, and shows accepted notice. | auto |
+| `J-MNU-05` | Main menu, `low_vision_offered = false`, `100×30` | Focus `Not now`, `Enter` | Click `Not now` | Banner disappears, `low_vision` stays `false`, `low_vision_offered = true` is saved, and declined notice shows. | auto |
+| `J-MNU-06` | Main menu, `en-US`, `100×30` | `Shift+Tab` (or `Up` from first item) to language selector; `Right`/`Left` | Click right/left arrow on selector | Cycles through `Locale::offered()` (complete locales only), applies and saves immediately, and shows the language's own name (`meta.toml`) in the tooltip box. | auto |
+| `J-MNU-07` | Main menu, `en-US`, `100×30` | Focus selector, `Down`/`Enter`/`Space` to open list; `Down` to `Polski`, `Enter` | Click `▼` arrow, wheel scroll, click `Polski` | Dropdown opens (scrolling to fit 100×30), switches UI immediately to `pl-PL` and closes list; clicking outside closes without activating items below. | auto |
+| `J-MNU-08` | Main menu, language dropdown open, `100×30` | `Esc` | Click outside dropdown | Closes dropdown only; stays on Main menu with language unchanged. | auto |
+| `J-MNU-09` | Main menu, `100×30`, `ColorMode::Ansi16` or `GlyphMode::Ascii` | Focus selector | Hover selector | Selector renders `< EN > v` instead of the 4×2 block flag; tooltip still shows `English (US)`. | auto |
+| `J-SED-01` | Main menu, `100×30` | Select `New game from seed`, `Enter` on `Klondike, Draw 1` | Click `New game from seed`, click `Klondike, Draw 1` | Game picker opens with title `"New game from seed: choose a game"` and Enter label `"Seed options"`; `w` (winnable toggle) is not offered and does nothing. Selecting a variant opens `SeedScreen` options (`Type a seed`, `Played seeds`, `Random replay`, `Difficulty levels`). | auto |
+| `J-SED-02` | `SeedScreen` options for `Klondike, Draw 1`, `100×30` | Select `Type a seed`; submit empty, `"abc"`, `"99999999999999999999999"` | Click `Continue`, click `Back` (field click gap noted in Open questions) | Shows `error_empty`, `error_not_numeric`, and `error_out_of_range` respectively; valid digits (e.g. `"5"`) + `Enter`/`Continue` starts Klondike seed `5`. While field has focus, `?` and `i` type into field instead of opening Help/Rules. | auto |
+| `J-SED-03` | `SeedScreen` options with no played games for variant, `100×30` | `Enter` on `Played seeds`, then `Enter` on `Random replay` | Click `Played seeds`, click `Random replay` | Both refuse and display `"No game of this variant has been played yet."`; nothing starts. | auto |
+| `J-SED-04` | `SeedScreen` options with played history for variant, `100×30` | `Enter` on `Played seeds`, `Enter` on row; also test `Random replay` | Click row in `Played seeds`, click `Random replay` | Rows list `"{when} · {result} · seed {seed}"` newest first in `Deps::zone`. Selecting one (or `Random replay`) replays that variant, seed, options, and undo mode. | auto |
+| `J-SED-05` | `SeedScreen` options, default game options, `100×30` | `Enter` on `Difficulty levels`, select a seed row | Click `Difficulty levels`, click a seed row | Lists up to 15 curated seeds (5 levels × 3, easiest first) when present for the variant; for a variant without curated seeds shows `"No curated deals for this game yet."`. Selecting a seed starts that deal. | auto |
+| `J-SED-06` | `SeedScreen` options, non-default rule option (e.g. `klondike_passes = three`), `100×30` | `Enter` on `Difficulty levels` | Click `Difficulty levels` | Refuses with `"The levels are rated for the standard rules."` and stays on options. | auto |
+| `J-SED-07` | `SeedScreen` on `Typing` / `Played` / `Levels`, `100×30` | `Esc` repeatedly | Click `Back` (on typing page) or footer Back | Steps back one level each time: sub-page → options → game list → main menu. | auto |
+
+## Game menu
+
+Sources: `crates/tui/src/screens/game_select/`, `crates/tui/src/screens/game_ui.rs`,
+`crates/tui/src/screens/variant_ui.rs`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-GSL-01` | Main menu, `100×30` | `Enter` on `New game`; `Down`/`Up`/`PageDown`/`PageUp`/`Home`/`End` | Wheel scroll, click/drag scrollbar track/thumb | Opens `Screen::GameSelect` with all 10 family headings and 23 variants (popular families Klondike, Spider, FreeCell, Pyramid marked with `★` / `*`). Focus stays visible while scrolling; scrollbar appears when list exceeds viewport height. | auto |
+| `J-GSL-02` | Game menu, `100×30` | Focus a family heading (`[-]`), press `Enter`/`Space` or `Left`/`Right` | Click heading | Group folds to `[+] <Title> (<count>)` and persists in `folded_families`; repeating unfolds it. Left/Right on a variant inside the group also folds/unfolds the parent group. | auto |
+| `J-GSL-03` | Game menu, `100×30` | Focus a variant, press `f`; repeat `f` | Click favourite star column on variant | First press moves the variant into the `Favorites` group at the top (appearing only there) and saves; second press removes it and returns it to its family group. | auto |
+| `J-GSL-04` | Game menu, `100×30` | `/`, type `"klon"`, verify shortcuts ignored (`i`/`?`/`u`/`w` type text), `Esc`, `Esc` | Click search box, type text | Filters matching variants case-insensitively (temporarily expanding folded matching families without altering `folded_families`); `"No game matches: {text}"` shown for zero matches; first `Esc` clears/closes search, second returns to Main menu. | auto |
+| `J-GSL-05` | Game menu, `tr-TR` locale, `100×30` | `/`, type dotted/dotless `i`/`I`/`İ`/`ı` | Click search box | `i18n::fold_search` keeps Turkish dotted/dotless I distinct (`I` → `ı`, `İ` → `i`). | auto |
+| `J-GSL-06` | Game menu, `100×30` | `u` (or `Tab` to Undo toggle, `Left`/`Right`/`Enter`) | Click `Undo (u):` label or `On`/`Off` word | Toggles `undo_allowed` bracket display (`[On]  Off` / `On  [Off]`) and persists it for the next dealt game. | auto |
+| `J-GSL-07` | Game menu, `100×30` | `w` (or `Tab` to Winnable toggle, `Left`/`Right`/`Enter`) | Click `Winnable deals only (w):` label or `On`/`Off` word | Toggles `winnable_only` and persists it; matches Settings → Gameplay → `Winnable deals only`. | auto |
+| `J-GSL-08` | Game menu, `100×30` | `Tab` across list, Undo toggle, Winnable toggle; `Esc` | Click footer Back | Focus ring wraps cleanly; footer updates to show only active keys for the focused element (`Fold`/`Unfold` on heading, `Play` on variant, `Change` on toggle, `Clear` in search). | auto |
+
+## Common board journeys
+
+Sources: `crates/tui/src/screens/board/commands.rs`, `mouse.rs`, `zoom.rs`, `counters.rs`,
+`control_targets.rs`, `locales/en-US/board.toml`. Applicable games are mapped in
+[Common board journeys by game variant](#common-board-journeys-by-game-variant).
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-BRD-01` | Klondike Draw 1, seed `5`, `100×30` | `Left`, `Right`, `Up`, `Down`, `Tab`, `Shift+Tab` | Click any face-up card/slot | Moves focus `►` across all focusable piles (and into column depths with `Up`/`Down`); `Now:` updates to `"{pile}: {what}"`. | auto |
+| `J-BRD-02` | Klondike Draw 1, seed `5`, `100×30` | Move to `T3`, `Enter`, move to `T0`, `Enter` | Click `T3`, click `T0`; also test drag `T3` → `T0` | Carries card (`Carrying: ...`), highlights legal targets with `+` and target halo, drops cleanly, increments `Moves: 1`, shows `"Cards moved."`, clears selection. | auto |
+| `J-BRD-03` | Klondike Draw 1, seed `5`, `100×30` | Pick `T3` (`Enter`), move to illegal column, `Enter`; then `Esc` | Click `T3`, click illegal column; right-click to cancel | Refuses with `"Illegal move: the cards cannot go there."`, plays `SoundCue::Illegal`, keeps `Moves: 0` and picked card held; `Esc` or right-click puts the card back without leaving the board. | auto |
+| `J-BRD-04` | Klondike Draw 1, seed `5`, `100×30` | `s` | Click `S` (stock pile) | Deals from stock to waste, shows `"Dealt from the stock."`, updates waste and stock badge (`xN`). | auto |
+| `J-BRD-05` | La Belle Lucie, `seed to be found in P9-02`, `100×30` | `D` | Click redeal slot button | Redeals fans, decrements redeal counter, shows `"Fans redealt."`. After 0 redeals left, refuses with `"Illegal move: no redeals left."`. | auto |
+| `J-BRD-06` | Klondike Draw 1, seed `5`, `100×30` | Focus movable card, `a` | Double-click movable card | Quick-moves card to best legal target (foundation first); with `quick_move = false`, refuses with `"Quick move is off."` and hides `a`/`e` from `Do:` and guide. | auto |
+| `J-BRD-07` | Klondike Draw 1, seed `5`, after `s`, `100×30` | `e` under `WasteKey::Off`, `SemiAutomatic`, `Automatic` | Click `Waste quick move` / `Waste to here` in moves panel/window | `Off`: refuses `"Waste key is off."`. `SemiAutomatic`: plays waste top onto focused pile or refuses `"This pile does not accept the card."` / `"The waste is empty."`. `Automatic`: quick-moves waste from anywhere. | auto |
+| `J-BRD-08` | FreeCell or Klondike, `seed to be found in P9-02` (column with ≥2 movable cards), `100×30` | `+`, `-` | Click deeper/shallower face-up card in column (no dedicated `+/-` button — see Open questions) | `+` deepens selected run length (wrapping to top at max); `-` shrinks it (wrapping to deepest from top). `Now:` reflects `"{count} cards from {what}"`. | auto |
+| `J-BRD-09` | Klondike Draw 1, seed `5`, after 1 move, `100×30` | `u` / `Ctrl+Z`, then `r` / `Ctrl+Y` | Click `Undo` / `Redo` row in moves panel/window | Undoes to `Moves: 0` (`"Undone."`), redoes to `Moves: 1` (`"Redone."`); at ends shows `"Nothing to undo."` / `"Nothing to redo."`. | auto |
+| `J-BRD-10` | Klondike Draw 1, `undo_allowed = false`, seed `5`, `100×30` | `u`, `r`, then `R` → confirm `Yes` | Click `Undo` / `Redo` in moves panel; click `Restart` | Header shows `"No undo"`; `u`/`r` refuse with `"Undo is off in this game."`; restart prompt warns `"The restart will be counted."`; after confirming, header shows `"Restarts: 1"`. | auto |
+| `J-BRD-11` | Klondike Draw 1, seed `5`, `100×30` | `h` (with `HintMode::Player`, `Rules`, `Full`) | Click `Hint` row in moves panel/window | Marks hint source `?→` and target `→?` with hint border; `Now:` shows `"Hint: ..."`. `Full` delegates to solver path (`Effect::FullHint`). | auto |
+| `J-BRD-12` | Klondike Draw 1, seed `5`, `130×40` | `b`; repeat with `best_move = false`; repeat on La Belle Lucie | Click `Best move` in quick options or moves panel | Finds proven winning move (noting hidden cards) or no-win dialog or `"Not found; showing normal hint."`; when `best_move = false`, refuses `"Best move is off in Settings."`; on La Belle Lucie refuses `"Best move not available for this game."`. | auto |
+| `J-BRD-13` | Klondike Draw 1, seed `5`, `130×40` (and La Belle Lucie) | `w`; press `t` while searching (slow seed to be found in P9-02) | Click `Winnable?` in quick options/moves panel; click header/status stop line | Updates `This deal:` / `From here:` with sign (`√`/`×`/`?`/`·`) and level; `t`/click cancels active check; La Belle Lucie reports `"No winnable check for this game."`. | auto |
+| `J-BRD-14` | Variant in forced-win position (`seed to be found in P9-02`), `100×30` | Wait with `auto_finish = true`; interrupt with key, then `f`; repeat with `auto_finish = false` | Click `Finish game` in moves panel/window | Auto-finish plays moves every 400 ms (`"Game solved — finishing"`); any input stops it; `f` restarts paced finish (or finishes at once when `auto_finish = false`). When not a certain win, `f` says `"Not a certain win: nothing to finish."`. | auto |
+| `J-BRD-15` | Klondike Draw 1, seed `5`, `100×30` and `130×40` | `g` | Click `g: guide` footer button or Guide panel top border | At `100×30` opens `Modal::Guide`; at `130×40` toggles the right-hand Guide side panel (bringing back/hiding header row so game facts appear in exactly one place). | auto |
+| `J-BRD-16` | Klondike Draw 1, seed `5`, `100×30` and `130×40` | `v` | Click `v: moves` footer button or Moves panel top border | At `100×30` opens `Modal::Moves`; at `130×40` toggles the Moves side panel. At `130×40` `Tab` reaches panel entries after piles (`Up`/`Down`, `Enter`/`Space`, `Esc` returns to piles). | auto |
+| `J-BRD-17` | Klondike Draw 1, seed `5`, `100×30` | `o` | Click `o: options` footer button | Opens `Modal::Quick` (quick options). Changes persist immediately; `o`/`Esc`/`Close` closes. | auto |
+| `J-BRD-18` | Klondike Draw 1, seed `5`, `100×30` (card cap allows step) | `]`, `[`, `0` | `Ctrl+ScrollUp`, `Ctrl+ScrollDown` (no mouse button for `0` — see Open questions) | `]`/`[` step card size within window limits (or show `"Largest size that fits"` / `"Smallest size"`); `0` resets to `Auto` (`"Card size: auto"`). | auto |
+| `J-BRD-19` | Klondike Draw 1, seed `5`, `100×30` | `c` | Click underlined `seed 5` in header (or `Game` compartment at `130×40`) | Calls `Clipboard::copy("5")`, announces `"Seed 5 copied"` (or `"Could not copy the seed"` when unavailable). Real OS clipboard verification is in U-03. | auto |
+| `J-BRD-20` | Klondike Draw 1, seed `5`, `130×40` | `x` | Click `Export the game` row in moves panel/window | Calls `Deps::exporter` with `Settings::export_view` and `Settings::export_format`; shows `"Saved {name}"` (or `"Export failed"` on error). Player view omits face-down cards and stock order. | auto |
+| `J-BRD-21` | Klondike Draw 1, seed `5`, `100×30` | `p`, advance clock, `Esc`; `R`; `n`; `m` / `Esc` | Click `p: pause`, `new_game` button in Guide box (at `130×40`), `m: menu` / `Esc: menu` | `p` opens Pause (hides cards/panels, stops clock). `R` and `n` open confirm modals. `m`/`Esc` (when not carrying) returns to Main menu and keeps save. | auto |
+| `J-BRD-22` | Klondike Draw 1, win first game, `100×30` | Play winning move | Click winning target | `Now:` right slot / Win dialog shows achievement unlock notice (`"Achievement: {name}"`, 4 s) and `Game` compartment / header displays latest earned achievement badge without clipping other facts. | auto |
+| `J-BRD-23` | Klondike Draw 1, seed `5`, `200×60` with Guide + Moves + docked Help left/right | `g`, `v`, `?`, `d` | Click panel borders and dock button | Board keeps card frame and aura margin on all edges (no clip at col 0 or row 0; regression check for acceptance-0.7 B1/C1–C3). Closing/resizing across `130` cols updates `Guide`/`Moves` windows cleanly. | auto |
+
+### Common board journeys by game variant
+
+`Y` = applies fully; `–` = not applicable (game lacks that pile/action); `R` = applies with refusal message only.
+
+| Variant (`Variant` / slug) | `BRD-01..03` (move/pick/illegal) | `BRD-04` (stock `s`) | `BRD-05` (redeal `D`) | `BRD-06` (`a`) | `BRD-07` (`e` waste) | `BRD-08` (`+/-` run) | `BRD-09..11` (undo/hint) | `BRD-12..13` (`b`/`w` solver) | `BRD-14` (`f` finish) |
+|---|---|---|---|---|---|---|---|---|---|
+| Klondike, Draw 1 (`klondike_one`) | Y | Y | – | Y | Y | Y | Y | Y | Y |
+| Klondike, Draw 3 (`klondike_three`) | Y | Y | – | Y | Y | Y | Y | Y | Y |
+| Spider, 1 suit (`spider_one`) | Y | Y (deal row) | – | Y | – | Y | Y | Y | Y |
+| Spider, 2 suits (`spider_two`) | Y | Y (deal row) | – | Y | – | Y | Y | Y | Y |
+| Spider, 4 suits (`spider_four`) | Y | Y (deal row) | – | Y | – | Y | Y | Y | Y |
+| FreeCell (`free_cell`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Baker's Game (`bakers_game`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Eight Off (`eight_off`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Seahaven Towers (`seahaven_towers`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Pyramid, Relaxed (`pyramid_relaxed`) | Y (pairs/king) | Y | – | Y | Y | – | Y | Y | Y |
+| Pyramid, Classic (`pyramid_classic`) | Y (pairs/king) | Y | – | Y | Y | – | Y | Y | Y |
+| Yukon (`yukon_classic`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Russian Solitaire (`yukon_russian`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Alaska (`yukon_alaska`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Moosehide (`yukon_moosehide`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Australian Patience (`yukon_australian`) | Y | Y | – | Y | Y | Y | Y | Y | Y |
+| Scorpion (`scorpion_classic`) | Y | Y (deal 3) | – | Y | – | Y | Y | Y | Y |
+| Wasp (`scorpion_wasp`) | Y | Y (deal 3) | – | Y | – | Y | Y | Y | Y |
+| Three Blind Mice (`scorpion_three_blind_mice`) | Y | – | – | Y | – | Y | Y | Y | Y |
+| Golf (`golf`) | Y (to waste) | Y | – | Y | – | – | Y | Y | Y |
+| TriPeaks (`tri_peaks`) | Y (to waste) | Y | – | Y | – | – | Y | Y | Y |
+| Canfield (`canfield`) | Y | Y | – | Y | Y | Y | Y | Y | Y |
+| La Belle Lucie (`belle_lucie`) | Y | – | Y | Y | – | – | Y | R (no solver) | Y |
+
+All 23 variants also apply `J-BRD-15` through `J-BRD-23`.
+
+## Game-specific rule journeys
+
+Sources: `crates/core/src/games/*/family.rs`, `setup.rs`, `mod.rs`, and `crates/tui/src/screens/option_ui.rs`.
+Each journey runs at `100×30` unless another size is named. Acceptance-0.7 "Not tested" items (wins of
+FreeCell, Klondike, Spider, Yukon, Scorpion; `f` from a certain win; Eight Off run limit with empty
+columns) are explicitly covered below.
+
+| ID | Variant(s) & start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-KLO-01` | `klondike_one`, `klondike_three`, `seed to be found in P9-02` | `s` until stock empties, `s` again | Click `S` repeatedly | Draw 1 turns 1 card; Draw 3 turns 3 (waste fanned showing top playable). Options `klondike_passes` = `unlimited`/`three`/`one` enforce recycles and show `"No passes left"` when spent; `klondike_any_empty` allows non-King on empty column when on. | auto |
+| `J-KLO-02` | `klondike_one`, winnable `seed to be found in P9-02` | Play to win (or `f` at certain win) | Click winning target | Ace-to-King suit foundations hold all 52 cards; `Modal::Win` opens, history records `Won` (acceptance-0.7 gap). | auto |
+| `J-SPD-01` | `spider_one`, `spider_two`, `spider_four`, `seed to be found in P9-02` | `s` with an empty column; toggle `spider_deal_empty`; repeat `s` | Click `S` | Default refuses `"Illegal move: fill empty columns first."`. With `spider_deal_empty = true`, deals 10 cards even with an empty column. Double deck (104 cards), 10 columns, `"Deals left: N"` counter. | auto |
+| `J-SPD-02` | `spider_one`, winnable `seed to be found in P9-02` | Complete King-to-Ace same-suit run, then win | Click winning drop | Completed 13-card same-suit run moves to foundation automatically; 8 foundations win the game and open `Modal::Win` (acceptance-0.7 gap). | auto |
+| `J-FRC-01` | `free_cell`, `seed to be found in P9-02` | Play with `freecell_cells` = `four`/`three`/`two`/`one`; attempt oversized run | Click run/target | Cell count matches option (header badge shown for 3/2/1). Moving more cards than free cells + empty columns allow refuses `"Illegal move: not enough free space."`. Winnable run opens `Modal::Win` (acceptance-0.7 gap). | auto |
+| `J-FRC-02` | `bakers_game`, `seed to be found in P9-02` | Attempt alternating-color drop vs same-suit drop | Click source/target | Alternating-color drop refused; down same-suit accepted; any card fits an empty column; cell-count option applies. | auto |
+| `J-FRC-03` | `eight_off`, `seed to be found in P9-02` | Inspect start deal; attempt non-King on empty column; attempt run larger than capacity with empty columns | Click run/empty column | 8 free cells (first 4 filled), 8 columns of 6 cards; same-suit build; empty column accepts Kings only; run limit counts empty columns accurately (acceptance-0.7 gap). | auto |
+| `J-FRC-04` | `seahaven_towers`, `200×60` and `100×30`, `seed to be found in P9-02` | Inspect start deal; attempt non-King on empty column | Click source/target | 10 columns of 5 cards, 4 free cells (middle 2 filled); same-suit build; Kings only on empty columns. | auto |
+| `J-PYR-01` | `pyramid_relaxed`, `pyramid_classic`, `seed to be found in P9-02` | Pick two free cards not summing to 13; pick valid pair; pick King alone; exhaust stock | Click pairs/King/stock | Invalid pair refuses `"Illegal move: they do not add up to 13."`. Covered card refuses `"Illegal move: the card is covered."`. King removes immediately with no second target. Relaxed allows 3 passes (header `"Pass N of 3"` / `"Last pass"` / `"No passes left"`), Classic allows 1 pass. | auto |
+| `J-PYR-02` | `pyramid_relaxed`, winnable `seed to be found in P9-02` | Remove last pyramid card | Click last pair/King | Relaxed wins once pyramid is empty (even with stock cards left); Classic requires all 52 cards removed. Opens `Modal::Win`. | auto |
+| `J-YUK-01` | `yukon_classic`, `seed to be found in P9-02` | Pick buried face-up card in non-ordered stack, move onto alternating color +1; finish to win | Click buried card, click target | Entire sub-stack moves regardless of internal order; Kings only on empty columns; winning opens `Modal::Win` (acceptance-0.7 gap). | auto |
+| `J-YUK-02` | `yukon_russian`, `seed to be found in P9-02` | Attempt alternating-color drop vs same-suit drop | Click source/target | Columns build down in the same suit; alternating-color refused. | auto |
+| `J-YUK-03` | `yukon_alaska`, `seed to be found in P9-02` | Build both up (+1) and down (-1) in same suit | Click source/target | Up-or-down same-suit accepted; other suit refused. | auto |
+| `J-YUK-04` | `yukon_moosehide`, `seed to be found in P9-02` | Drop down onto same suit vs any other suit | Click source/target | Same suit refused; any other suit (including same color) accepted. | auto |
+| `J-YUK-05` | `yukon_australian`, `seed to be found in P9-02` | `s` to draw stock to waste; attempt recycle after empty; play waste to column | Click `S`, click `W` | 7×4 face-up deal + 24-card stock; draws 1 at a time with no recycle; waste top moves to columns (same-suit down) or foundations. | auto |
+| `J-SCR-01` | `scorpion_classic`, `seed to be found in P9-02` | Move face-up card with cards above; `s` to deal final 3 cards; attempt non-King on empty column; win | Click buried card, click `S` | 7×7 deal (first 4 columns have 3 face-down) + 3-card stock. Empty column requires King. Completing K–A same-suit run moves to foundation; 4 foundations win (acceptance-0.7 gap). | auto |
+| `J-SCR-02` | `scorpion_wasp`, `seed to be found in P9-02` | Move non-King (or group) onto empty column | Click source, click empty column | Same deal as Scorpion, but any face-up card or group is accepted on an empty column. | auto |
+| `J-SCR-03` | `scorpion_three_blind_mice`, `seed to be found in P9-02` | Inspect start deal; attempt `s`; play from 2 reserve cells | Click reserve card `R1`/`R2` | 10 columns of 5 (last 3 have 3 face-down), 2 reserve cards, no stock; `s` refuses `"Illegal move: the stock is empty."` / unsupported; empty column requires King. | auto |
+| `J-GLF-01` | `golf`, `seed to be found in P9-02` | Play column top ±1 onto waste; test `golf_wrap` (`false`/`true`) and `golf_king_stops` (`false`/`true`) | Click column card, click `S` | 7×5 face-up columns, stock feeds waste one at a time, no recycle. `golf_wrap` enables King–Ace wrap; `golf_king_stops` blocks Queen on King. Clearing all 35 column cards wins. | auto |
+| `J-TPK-01` | `tri_peaks`, `seed to be found in P9-02` | Play exposed peak card ±1 onto waste; test `tripeaks_no_wrap` (`false`/`true`); exhaust stock | Click peak card, click `S` | 28 cards in 3 peaks (rows 3/6/9/10); covered peak card refused; uncovering reveals parent card. `tripeaks_no_wrap = false` wraps King–Ace by default; `true` disables wrap. Clearing all 28 cards wins. | auto |
+| `J-CNF-01` | `canfield`, `seed to be found in P9-02` | Play from 13-card reserve, empty a column, draw stock with `canfield_draw_one` (`false`/`true`), move partial run with `canfield_partial_move` (`false`/`true`) | Click reserve, waste, stock, column | Foundations start at dealt base rank and wrap K→A. Empty column auto-fills from reserve (until empty, then waste/column allowed). Default draws 3 and moves whole column only; options toggle Draw 1 and partial runs. All 52 cards on foundations wins. | auto |
+| `J-LBL-01` | `belle_lucie`, `200×60` and `100×30`, `seed to be found in P9-02` | Play top card of fan; attempt non-matching empty-fan drop; `D` twice, then `D` a third time; test `belle_lucie_merci` (`false`/`true`) | Click fan card, click redeal slot | 17 fans of 3 + 1 fan of 1, all face up; empty fan stays empty; single card moves onto same-suit +1; 2 redeals fixed by seed and redeal number (undo restores exact fans). With Merci on, after last redeal one buried card may be extracted once (badge `"Merci"` shown); before/after refuses `"Illegal move: merci is not available now."`. | auto |
+
+## Settings
+
+Sources: `crates/tui/src/screens/settings/tabs.rs`, `tab_fields.rs`, `dependencies.rs`, `values.rs`,
+`mouse_controls.rs`, `key_line.rs`, `locales/en-US/settings.toml`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-SET-01` | Main menu, `100×30` | Enter `Settings`; `Tab`, `Shift+Tab`, `]`, `[` | Click tab names or `◄`/`►` arrows | Cycles all 5 tabs wrapping: `Popular`, `Cards`, `Screen`, `Sound`, `Gameplay`. Active tab shows `[Name]`; `Popular`, `Cards`, `Screen` show preview pane; `Sound`, `Gameplay` center list with no preview. | auto |
+| `J-SET-02` | Settings → `Popular`, `100×30` | `Down` through all 8 rows; change `Theme` and `Auto-finish` | Click `◄`/`►` value arrows | Lists 8 aliases (`Language`, `Theme`, `Low vision`, `Card size`, `Face style`, `Sound`, `Music`, `Auto-finish`). Changing an alias updates its canonical tab row and vice versa. | auto |
+| `J-SET-03` | Settings → `Cards`, `100×30` | Step all 13 rows (`FrontStyle`, `CardFace`, `FourColorDeck`, `BackStyle`, `CardBack`, `CardSize`, `TableColour`, `TableFeel`, `AuraStyle`, `AuraColour`, `AuraSize`, `Aura`, `TargetMarks`) | Click rows and arrows | Preview pane updates immediately. Setting `AuraStyle` to `Marks only` blocks `AuraColour`, `AuraSize`, and `Aura` (dimmed, value in parentheses, skipped by `Up`/`Down`; clicking jumps focus to `AuraStyle`). | auto |
+| `J-SET-04` | Settings → `Screen`, `100×30` and `200×60` | Step `Theme` (preview, no immediate save), press `Esc`; test both `Yes` and `No` | Click `Yes` / `No` in `"Keep the changed settings?"` | Interface preview shows live without saving; leaving asks `"Keep the changed settings?"` (`Yes` keeps & saves; `No`/`Esc` restores baseline). | auto |
+| `J-SET-05` | Settings → `Screen`, `Interface size` set to `XL`, Board active at `100×30` | Navigate to `Interface size` | Click row | Displays `"XL (using S)"` (or resolved fallback step) matching the running board's `scale_at`. | auto |
+| `J-SET-06` | Settings → `Screen`, `100×30` | Step `ColorVision` (5 modes), `Colors` (Auto/16/256/True color), `Glyphs` (`Unicode`/`ASCII`), `ReducedMotion`, `LowVision` | Click arrows | `LowVision` toggle saves/restores previous theme/card size/aura size/font size. Choosing `Symbols = oXySol font` without `font_confirmed` opens `GraphicsCheck` (`J-OVL-08`). | auto |
+| `J-SET-07` | Settings → `Screen`, classic console vs non-classic terminal | Focus `Full screen`, `Window size`, `oXySol font`, `Font`, `Font size`, `Process priority` | Click unavailable rows | In non-classic terminals / headless bridge, `Window size`, `oXySol font`, `Font`, and `Font size` are dimmed as unavailable (with terminal zoom shortcut in `Font`/`Font size` description) and ignore steps. Real Windows console switching is manual (U-03). | manual (classic Windows console font/window APIs) |
+| `J-SET-08` | Settings → `Sound`, `sound = true` (simulated ready output), `100×30` | Navigate all 15 rows (incl. `Winter holidays` genre); `Enter`/`Space` toggles, `Left`/`Right` steps 5%, `Home`/`End` sets 0%/100% | Click label/word to toggle, click/drag 21-cell slider track | Turning `Sound` off blocks timbre, music + its children, and game/win/menu effects (keeps `Win celebration` and `Player`). Turning `Music` off blocks `Where it plays`, all 5 genres (`Jazz`, `Pop`, `Electro`, `Calm`, `Winter holidays`), and `Fades on a win`. Trying to turn off the last enabled genre refuses (`"At least one genre must stay on."`). | auto |
+| `J-SET-09` | Settings → `Sound`, `sound = true`, focus on a slider row, `100×30` | Type digits `"42"`, `Enter`; also test `"999"` and `Esc` | Click percentage text to open typed field | Valid 0–100 sets exact level and turns row on (including `0`). Invalid value shows `"Enter a whole number from 0 to 100."` without clamping. `Esc` cancels without saving. | auto |
+| `J-SET-10` | Settings → `Sound`, `sound = true`, `100×30` | Focus `Timbre` / `Music` / a genre / `Fades on a win` / `Win celebration`, press `p`; step tick; press `p` again | Click `[♪]` button (becomes `[■]`) | Starts audition sample; playing line `"Playing: {title} ({genre}, {index} of {count})"` appears under list for music/win pieces (absent for `Timbre`). Stops on `p`, click `[■]`, row/tab change, silent level, or piece end. | auto |
+| `J-SET-11` | Settings → `Sound`, `sound = false` (no device), `100×30` | Move through rows, press `p` | Click `[♪]` area or slider | Rows needing output show `(unavailable)` with `"Sound is unavailable: no working audio device was found."` and ignore edits; no listen button appears. | auto |
+| `J-SET-12` | Settings → `Gameplay`, `100×30` and `130×40` | Scroll all 23 rows (12 fixed + 10 game options + `Clear history`); toggle `Quick move` off and `Hint knowledge` to `Full`/`Rules only` | Click rows, arrows, scrollbar | `Quick move` off blocks `Waste key (e)`. `Hint knowledge = Full` or `Rules only` blocks `Stock memory`. All 10 game options cycle values and persist. `Winnable deals only` syncs with Game menu. `Export view` (`Player`/`Full`) and `Export format` (`JSON`/`TOML`) persist. | auto |
+| `J-SET-13` | Settings → `Gameplay`, with non-empty history, `100×30` | Focus `Clear history and statistics`, `Enter`, confirm `Yes` (and test `No`/`Esc`) | Click `Clear...`, click `Yes` / `No` | Opens confirm dialog (`"Clear all game history..."`, default focus `"No"`). `Yes` soft-deletes history (keeping saved game, counters, achievements); `No`/`Esc` keeps history. | auto |
+| `J-SET-14` | Started with valid `theme.toml` vs unreadable/low-contrast `theme.toml`, `100×30` | Settings → `Screen` → `Theme` | Click `Theme` arrows | Valid file offers `Custom` at end of theme list; unreadable or low-contrast file omits `Custom` and shows alert on start (`settings.theme.user_unreadable` / `user_low_contrast`). Missing saved `custom` falls back to `Dark` with alert `user_missing`. | auto |
+| `J-SET-15` | Started with `--lang de-DE` when stored locale is `pl-PL`, `100×30` | Change another setting (e.g. `Auto-finish`), quit and reopen | Click setting | UI runs in `de-DE`, but saving another setting preserves stored `pl-PL` (`locale_baseline`); changing Language directly clears the baseline and saves the new locale. | auto |
+
+## Player window
+
+Sources: `crates/tui/src/widgets/overlay/player_window.rs`, `player_window/input.rs`,
+`locales/en-US/settings.toml`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-PLY-01` | Settings → `Sound`, `sound = true`, `100×30` | Focus `Player`, `Enter`; then `Esc` | Click `Open...` on `Player`, click `Close` | Opens `Modal::Player` listing every embedded music and win piece with Title, Genre, Where it plays, Allowed, Length. Holds background music silent while open. Closing stops playback, releases music hold, and returns focus to `Player`. | auto |
+| `J-PLY-02` | `Modal::Player` open, `sound = true`, `100×30` | `Up`/`Down`/`PageUp`/`PageDown`/`Home`/`End`, `Enter` or `p` | Click a piece row; click `Play` / `Stop` | Selection marker `►` moves; `Enter` or click plays piece from start with `■` (ASCII `#`) beside it and `"Playing: {piece}   {time} / {length}"`. `p` stops or plays chosen piece. Wheel/scrollbar scroll without changing `chosen`. | auto |
+| `J-PLY-03` | `Modal::Player` open, `sound = true`, `100×30` | `Tab` to `Timbre` and `Sound` rows; `Left`/`Right`/`Enter` | Click/drag `Timbre` or `Sound` row | Changes real saved `Settings` live without stopping the playing piece; `Up`/`Down` on those rows walk the focus ring. | auto |
+| `J-PLY-04` | `Modal::Player` open, `sound = true`, `100×30` | `Tab` to `Previous` / `Next` and press `Enter`; press `Previous` on first / `Next` on last | Click `Previous` / `Next` | Jumps to neighbour of playing (or chosen) piece; at list ends refuses with `SoundCue::MenuUnavailable`. | auto |
+| `J-PLY-05` | `Modal::Player` open, `sound = true`, `100×30` | Advance virtual clock past piece length (`tick`) | N/A (virtual clock) | Piece auto-advances to next piece in manifest order (stopping after last piece, manual Stop, or silent output). | auto |
+| `J-PLY-06` | `Modal::Player` open, `sound = false` (no device), `100×30` | Try `Enter` on piece, `Timbre`, `Sound` | Click rows/controls | Rows dimmed and refuse changes; line below list states silence reason (`settings.audio.*`). | auto |
+
+## Help, How to play and docked help
+
+Sources: `crates/tui/src/widgets/overlay/nav.rs`, `help.rs`, `tabs.rs`, `command_line.rs`,
+`dock.rs`, `how_to_play/state.rs`, `how_to_play/pages/data.rs`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-HLP-01` | Board, `100×30` | `?` or `F1`; `Up`/`Down`/`PgUp`/`PgDn`/`Home`/`End`; `Esc` or `Enter` | Click footer Help, wheel scroll, click/drag scrollbar, click `Close [Esc]` | Opens `Modal::Help` on `Keys` tab with two columns of topics from `KEY_TABLE` plus `Mouse` and `Win screen`. Scrollbar appears if overflowing; closes cleanly. | auto |
+| `J-HLP-02` | `Modal::Help` open, `100×30` | `Tab` / `Shift+Tab` | Click `Keys`, `Rules`, `Command line` tabs (and arrows when shown) | Switches across all 3 top tabs without moving or resizing the box (`MODAL_GEOMETRY_JUMP` check stays clean). | auto |
+| `J-HLP-03` | `Modal::Help` on `Rules` tab (or opened via `i` / Main menu `How to play`), `100×30` | `Left`/`Right` through all 10 families; scroll text | Click game sub-tab names/arrows, wheel, scrollbar | Cycles Klondike, Spider, FreeCell, Pyramid, Yukon, Scorpion, Golf, TriPeaks, Canfield, La Belle Lucie with Goal, Layout, Moves, Controls, Tips. Keys come from `KEY_TABLE`. | auto |
+| `J-HLP-04` | `Modal::Help` on `Command line` tab, `100×30` | Scroll to bottom and back to top | Wheel scroll, scrollbar drag | Displays exact `cli.help` text matching `oxysol --help`, headings bold, position `{from}-{to} / {total}` shown in footer. | auto |
+| `J-HLP-05` | `Modal::Help` centred at `100×30` (`< 130` cols) | `d` | Click `Dock: center (d)` on top border | Stays centred because docking requires `130` cols at `M`; button uses parentheses `(d)` and note says `"Docking needs 130 columns. Remembered side: ..."`. | auto |
+| `J-HLP-06` | `Modal::Help` open on `Keys`, switch to `Rules` and `Command line`, `100×30` | `?`, `i` | Click `Close [Esc]` | `?` jumps directly to `Keys`, `i` jumps directly to `Rules`; `Close [Esc]` closes from every tab. | auto |
+| `J-HLP-07` | Board, `130×40` and `200×60` | `?`, `d` (right), `d` (left), `d` (centre) | Click `Dock: <side> [d]` top-border button | Cycles `centre → right → left → centre`; docked window occupies full height (30 cols at `130×40`, up to 60 cols at `200×60`), board draws beside it, `help_dock` persists. | auto |
+| `J-HLP-08` | Board with Help docked right at `130×40` | `F6`, navigate board (`Left`/`Right`), advance clock, `F6`, `Tab`/`Down`, `Esc` | Click docked window to focus it; click board to return focus | While board has focus, board keys work and clock runs; `F6` (or click in docked pane) gives Help keys, stops clock, mutes board focus marker; `F6` again (or board click) returns keys and clock. | auto |
+| `J-HLP-09` | `Modal::Help` on `Rules` or `Command line`, scrolled mid-page, `130×40` | `d` to dock/undock; resize `130×40` ↔ `200×60` | Scroll wheel/scrollbar | Scroll anchor preserves the reading position across dock toggles and resizes (`scroll_anchor.rs`). | auto |
+| `J-HLP-10` | Board with Help docked right, `130×40` | `F6`, `Down`/`Left`/`Right` | Click tab/game arrows and `Close [Esc]` inside docked window | Docked single-column view wraps keys/descriptions cleanly; arrow clicks switch tabs/games; `Close [Esc]` closes. | auto |
+
+## Statistics
+
+Sources: `crates/tui/src/screens/stats.rs`, `stats/input.rs`, `locales/en-US/stats.toml`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-STA-01` | Main menu, empty history, `100×30` | Enter `Statistics`; `Esc` | Click `Statistics`, click `Back` | Shows `"No games played yet. Start one from the main menu."`, buttons, footer; `Esc`/`Back` returns to Main menu. | auto |
+| `J-STA-02` | Statistics with mixed wins/abandoned, undo and no-undo games (one restarted), `100×30` and `200×60` | `Up`/`Down`/`PgUp`/`PgDn`/`Home`/`End` | Click row, wheel, scrollbar | Summary shows Played, Won, Win rate, Best time, Fewest moves, Streak, Best streak, plus `No restart` (once a no-undo game finished) and `Assisted` (from 110 cols). History list shows newest first, `local time` or `times in UTC`, restarts (`-` for undo games), and assist line for selected row. | auto |
+| `J-STA-03` | Statistics with history row selected, `100×30` | `Enter` on list (or `Tab` to `Play this seed again`, `Enter`) | Click `Play this seed again` | Replays selected row's variant, seed, options, and undo mode on `Screen::Board`. | auto |
+| `J-STA-04` | Statistics with history row selected, `100×30` | `c` (or `Tab` to `Copy seed`, `Enter`) | Click `Copy seed` | Announces `"Seed {seed} copied"` or `"Could not copy the seed — it is shown here: {seed}"`. | auto |
+| `J-STA-05` | Statistics with unchecked history rows, `100×30` | `w`, then `W`, then `t` while checking | Click `Check`, `Check all`, click progress line to stop | `w` checks selected game; `W` checks all unchecked games; `t`/click cancels active batch; repeating on already-checked row/set shows `"This game is already checked"` / `"Every game is already checked"`. | auto |
+| `J-STA-06` | Statistics when `Storage::history()` fails, `100×30` | Open `Statistics` | Click `Statistics` | Displays `"The game history could not be read."` without crashing or panicking. | auto |
+
+## Achievements
+
+Sources: `crates/tui/src/screens/achievements.rs`, `achievements/input.rs`,
+`locales/en-US/achievements.toml`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-ACH-01` | Main menu, no achievements earned, `100×30` | Open `Achievements`, scroll all 23 entries (`Down`/`PgDn`/`Home`/`End`), `Tab` to `Back`, `Enter`/`Esc` | Click `Achievements`, wheel, scrollbar, click `Back` | Lists all 23 entries from `REGISTRY` with unearned sign (`·` / `-`), name, condition, and `"Not yet"`; count shows `"0 of 23 earned"`. Column widths reserve space for earned dates so rows never shift. | auto |
+| `J-ACH-02` | Achievements after starting and winning a game, `100×30` | Open `Achievements` | Click `Achievements` | Earned rows show icon (`Glyphs::achievement_sign`), `Token::Success`, and formatted earned date/time (in `Deps::zone`); count matches earned total. | auto |
+| `J-ACH-03` | Achievements when `Storage::earned_achievements()` fails, `100×30` | Open `Achievements` | Click `Achievements` | Displays `"The achievements could not be read."` cleanly without panicking. | auto |
+
+## Overlays and dialogs
+
+Sources: `crates/tui/src/widgets/overlay/modal.rs`, `text_dialog.rs`, `guide_window.rs`,
+`moves_window.rs`, `quick_options.rs`, `quick_buttons.rs`, `pause.rs`, `win.rs`, `no_moves.rs`,
+`search.rs`, `graphics_check.rs`.
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-OVL-01` | Board, `100×30`, open `Modal::Guide` via `g` | `Up`/`Down`/`PgUp`/`PgDn`/`Home`/`End`, `g`/`Esc`/`Enter` | Wheel, scrollbar, click `Close [Esc]` | Shows `Game`, `Goal`, `Keys`, `Mouse`, `Legend` in centred box with scrollbar and footer position; closes cleanly and resumes board clock. Auto-closes on resize to `130×40` (when `guide_panel = true`). | auto |
+| `J-OVL-02` | Board, `100×30`, open `Modal::Moves` via `v` | `Up`/`Down`/`Tab`, `Enter` on active and inactive entry, `v`/`Esc` | Click active entry, inactive entry, `Close [Esc]` | Available entries listed first; active entry executes and refreshes list (closing only if it opens another dialog or leaves board); inactive entry shows reason and refuses (`MenuUnavailable`). Auto-closes on resize to `130×40` (when `moves_panel = true`). | auto |
+| `J-OVL-03` | Board, `100×30`, open `Modal::Quick` via `o` (`sound = true`) | `Tab`/`Shift+Tab`/`Up`/`Down` through `Sound`, `Music`, 11 aids, and 5 buttons (`New game`, `Restart`, `Winnable?`, `Best move`, `Close`); `Left`/`Right` change rows/step buttons; `n`, `R`, `w`, `b` shortcuts | Click/drag sliders, click rows, click buttons | Blocking matches Settings (`Sound` off blocks `Music`; `Quick move` off blocks `Waste key`; `best_move` off hides `Best move` button). `Winnable?` keeps dialog open and updates reserved answers row; `New game`/`Restart` close and open confirm dialog. | auto |
+| `J-OVL-04` | Board, `100×30`, `Modal::Text(Pause)` via `p` | `Tab`/`Left`/`Right` between `Continue` and `Restart`; `Enter` on `Restart`; `Esc` to resume | Click `Continue`, click `Restart` | Cards and side panels hidden while header clock stays frozen at top. `Restart` opens restart confirm dialog; `Continue`/`Esc` restores board and resumes clock. | auto |
+| `J-OVL-05` | Won game (`Modal::Win`), `sound = true`, `reduced_motion = false`, `100×30` | `Tab`/`Arrows` through `New game`, `Same seed`, `Menu`, `Skip`, win-volume slider, `Mute now`, `Mute always`; shortcuts `x` (`Mute now`), `X` (`Mute always`), `+`/`-` (volume); `Esc` skips animation first, second closes | Click `Skip`, sliders, mute buttons, main buttons | Shows celebration animation (or final frame immediately when `reduced_motion = true`), time, move count, personal bests (`"Best time for {game}!"` / `"Fewest moves for {game}!"` when beaten, not on first win or tie). `Same seed` redeals same seed; `New game` opens Game menu; `Menu` opens Main menu. | auto |
+| `J-OVL-06` | Board in dead-end position with no legal moves (`seed to be found in P9-02`), `100×30` | With `no_moves_dialog = true`: cycle `Undo` (when allowed & possible), `Restart`, `New game`, `Menu`. With `no_moves_dialog = false`: check status then press `h` | Click buttons | Dialog opens automatically when switch is on (3 buttons if no undo, 4 with undo). When off, nothing opens by itself and `Now:` shows `"No legal moves: this game can no longer be won"`; pressing `h` still opens `NoMoves`. | auto |
+| `J-OVL-07` | Board in provably lost position with legal moves left (`seed to be found in P9-02`), `100×30` | Press `h` or `b` (even with `no_moves_dialog = false`) | Click `Undo`/`Restart`/`New game`/`Menu` | Opens `TextDialog::NoWin` (`"No win is possible from here"`), always bypassing `no_moves_dialog`. All 3/4 buttons match `NoMoves` behavior. | auto |
+| `J-OVL-08` | Settings → `Screen` → `Symbols = oXySol font` (unconfirmed), `100×30` | Focus defaults to `No`; test `No`/`Esc`, then repeat and pick `Yes` | Click `No`, click `Yes` | `GraphicsCheck` shows suits, court emblems, back tile/mosaic (and Windows Terminal font hint when applicable). `No`/`Esc` keeps `Unicode` and opens alert `settings.graphics.declined`. `Yes` sets `glyph_mode = Font` and `font_confirmed = true`. | auto |
+| `J-OVL-09` | Game menu with `winnable_only = true`, start new game, `100×30` | Wait `>= 1 s` (virtual clock) to see stop hint; press `Esc` to cancel; also test capped state (`SEED_CAP = 40` unreachable seeds) | Click `Keep searching`, `Play as unknown`, `Cancel` | `TextDialog::Search` shows spinner (`SolverWorkWidget`), tried count `of 40`, stop hint after 1 s, and slow-search note for slow variants. At cap offers `Keep searching`, `Play as unknown` (when candidate exists), and `Cancel`. | auto |
+| `J-OVL-10` | Failing storage write or corrupt save on start, `100×30` | `Enter` / `Esc` | Click `OK` | `TextDialog::Alert` displays message key (e.g. `common.error.storage`, `common.error.resume`, `common.error.database_damaged`) with single focused `OK` button; closes cleanly and continues session. | auto |
+
+## Persistence, command-line startup and terminals
+
+Sources: `tests/e2e/main.rs`, `tests/e2e/cli.rs`, `docs/tech/architecture/application.md`,
+`docs/task_list/phase-09.md` (`U-03`).
+
+| ID | Start state | Keys | Clicks | Expected result | Mark |
+|---|---|---|---|---|---|
+| `J-PER-01` | Fresh temp `OXYSOL_HOME` with real SQLite DB | Start Klondike seed `5`, make 1 move, quit, relaunch process, select `Resume` | Click `Resume` | Restores exact variant, seed `5`, `Moves: 1`, `undo_allowed`, `restarts`, `assist` counters, and elapsed time across two process runs (acceptance-0.7 "Not tested" gap). | auto |
+| `J-PER-02` | Corrupt `saved_game` JSON or damaged `oxysol.db` | Launch | Click `OK` on alert | Corrupt save alerts `common.error.resume`, discards bad save, opens Main menu. Damaged DB renames to `oxysol.db.corrupt`, alerts `common.error.database_damaged`, starts empty DB. | auto |
+| `J-PER-03` | CLI args `--game`, `--seed`, `--lang`, `--ascii`, `--colors`, `--version`, `--help` | Process invocation | N/A | Valid args start directly on specified board/seed/locale; invalid flag, unknown game, or incomplete language (`ja-JP`, `zh`) exits with code `2` and prints valid ids. | auto |
+| `J-PER-04` | Real binary with `oxysol.portable` marker beside executable; also unwritable `OXYSOL_HOME` | Process invocation | N/A | Portable copy keeps DB/logs beside marker; unwritable home exits `1` naming DB path; logs never leak the absolute data folder path. | auto |
+| `J-TRM-01` | Each U-03 terminal environment (Windows CMD, PowerShell, Windows Terminal, double-click EXE, Linux terminal, macOS Terminal, SSH musl, PuTTY) | Start, play full game keyboard-only, exit cleanly and via forced panic (`OXYSOL_TEST_PANIC=1`) | Play full game mouse-only, drag, wheel, resize | Terminal raw mode, alternate screen, cursor, and mouse capture are cleanly restored after exit and panic; double-click EXE opens own window with no extra console; SSH/PuTTY disable audio cleanly. | manual (real terminal emulator, console host, OS windowing) |
+| `J-TRM-02` | Real desktop environment with audio output | Play moves, trigger win celebration, open `Player`, switch both timbres (`Soft`, `Retro`) | Drag volume sliders | Real sound plays without blocking UI; win fade-out/in works; mute and channel levels audibly match settings; `oXySol Mono` card font renders PUA glyphs when installed. | manual (physical audio device and installed font) |
+| `J-TRM-03` | Board and Statistics in real terminal | Press `c` to copy seed; paste into external editor/shell | Click underlined seed / `Copy seed` | OS clipboard receives exact decimal seed string (no trailing garbage). | manual (OS clipboard integration) |
+
+## Sixteen locales fit plan (P9-03)
+
+Sources: `crates/tui/src/i18n/locale.rs` and `locales/*/meta.toml`. All sixteen locales are listed
+below. All are `complete = true` except `zh-CN` and `ja-JP`, which [P9-23 and P9-24](../task_list/phase-09.md)
+translate before P9-03 starts.
+
+| Locale ID | Own name | Plural rule | `complete` in `meta.toml` | Notes for P9-03 fit at `100×30` |
+|---|---|---|---|---|
+| `en-US` | English (US) | `OneOther` | `true` | Source locale; check `en-US` spelling consistency (`centre`/`center`). |
+| `pl-PL` | Polski | `Polish` | `true` | Primary translation; check `One`/`Few`/`Many` forms and `Restarts` (`Od nowa`). |
+| `de-DE` | Deutsch | `OneOther` | `true` | Long compound words; watch `moves.reason.undo_off` (acceptance-0.7). |
+| `fr-FR` | Français | `ZeroOneOther` | `true` | Watch `winnable.off_hint` and button widths (acceptance-0.7). |
+| `it-IT` | Italiano | `OneOther` | `true` | Watch `moves.reason.no_deals` and `row.spider_deal` (acceptance-0.7). |
+| `pt-BR` | Português (Brasil) | `ZeroOneOther` | `true` | Watch `moves.reason.undo_off` (acceptance-0.7). |
+| `uk-UA` | Українська | `EastSlavic` | `true` | Cyrillic glyphs; verify WGL4 rendering and 3 plural forms. |
+| `nl-NL` | Nederlands | `OneOther` | `true` | Watch `mode.no_undo` (acceptance-0.7). |
+| `es-ES` | Español | `OneOther` | `true` | Check accented characters and help two-column fit. |
+| `cs-CZ` | Čeština | `Czech` | `true` | Check Czech diacritics and `One`/`Few`/`Other` plural forms. |
+| `sv-SE` | svenska | `OneOther` | `true` | Check compound words and Settings tab bar width. |
+| `tr-TR` | Türkçe | `OneOther` | `true` | Check dotted/dotless `i`/`I`/`İ`/`ı` in Game menu search (`J-GSL-05`). |
+| `id-ID` | Bahasa Indonesia | `OtherOnly` | `true` | Check `OtherOnly` plural forms and longer phrases in `Do:` strip. |
+| `ro-RO` | Română | `Romanian` | `true` | Check `ș`/`ț` glyphs (note `is_wgl4_or_romanian` in tests) and Romanian plural rule. |
+| `zh-CN` | 简体中文 | `OtherOnly` | `false` | Two-cell wide CJK; verify cell measurement, unspaced wrapping, straight frames before setting `complete = true`. |
+| `ja-JP` | 日本語 | `OtherOnly` | `false` | Two-cell wide CJK; verify cell measurement, unspaced wrapping, straight frames before setting `complete = true`. |
+
+P9-03 checks every screen and overlay at `100×30` in every complete locale (and all 16 once `zh-CN`
+and `ja-JP` are marked complete) for: zero clipped/truncated strings, zero overlapping labels,
+straight box borders, `Now:` / `Do:` strip keeping its fixed tail, `Help` keeping constant outer width
+(`COMMON_WIDTHS` in `crates/tui/src/widgets/overlay/help.rs`), and Settings/Quick options button
+rows wrapping cleanly instead of overflowing.
+
+## Accessibility audit items (P9-04)
+
+Rules from `AGENTS.md` and `docs/tech/architecture/tui.md`:
+
+| Item | Requirement | How to check | Mode | Key source / test files |
+|---|---|---|---|---|
+| `A11Y-01` | Every action works by keyboard and mouse | Walk `Action::ALL` and every journey in this plan; confirm gaps listed in Open questions are resolved or documented | auto + manual | `crates/tui/src/input/table/bindings.rs`, `crates/tui/src/accessibility_tests.rs`, `footer.rs` |
+| `A11Y-02` | Focus visible without color | Verify `►` (ASCII `>`), bold reverse video on buttons (`Theme::focused_button`), active tab `[Name]` style (`Theme::active_tab`), and focus borders in `HighContrast`, `Monochrome`, and `Ascii` | auto | `crates/tui/src/accessibility_tests/focus.rs`, `crates/tui/src/screens/focus.rs` |
+| `A11Y-03` | Selection and targets visible without color | Verify picked cards (`●` / carry border/aura), targets (`+` / target halo), hints (`?→` / `→?` / hint border), and blocked settings values `(value)` render distinct shapes/symbols | auto | `crates/tui/src/accessibility_tests/board.rs`, `crates/tui/src/widgets/aura.rs`, `card/` |
+| `A11Y-04` | Color never the only carrier of information | Verify suits have distinct symbols/letters (`♣♦♥♠` / `cdhs`), winnability uses `√ × ? ·`, achievements use icon vs `·` + `"Not yet"`, unavailable dock key uses `(d)` vs `[d]`, and inactive moves use `×` + reason | auto | `crates/tui/src/widgets/card/`, `crates/tui/src/widgets/overlay/dock.rs`, `crates/tui/src/widgets/moves.rs` |
+| `A11Y-05` | Contrast ratios meet targets | Verify every built-in theme meets `TEXT_PAIRS` ≥ `4.5:1`, `GRAPHIC_PAIRS`/`MARK_PAIRS`/`field_edge` ≥ `3.0:1`, and `HighContrast` / low-vision mode ≥ `7.0:1` across true color, 256-color, and 16-color resolution | auto | `crates/tui/src/theme/`, `crates/tui/src/theme/exceptions_tests.rs`, `crates/tui/src/accessibility_tests.rs` |
+| `A11Y-06` | Color-vision deficiency modes | Inspect `Protanopia`, `Deuteranopia`, `Tritanopia`, and `Monochrome` (with and without `four_color_deck`): all 4 suits remain distinct in non-Monochrome modes | auto + manual | `crates/tui/src/theme/resolve.rs`, `candidates.rs` |
+| `A11Y-07` | ASCII fallback and WGL4 purity | Verify `GlyphMode::Ascii` emits printable ASCII only (`J-MNU-09`, board, dialogs, settings, stats, achievements) and `GlyphMode::Unicode` emits WGL4 only (plus Romanian `ș`/`ț`) | auto | `crates/tui/src/glyphs/wgl4.rs`, `crates/tui/src/accessibility_tests/focus.rs` |
+| `A11Y-08` | Reduced motion | Verify `reduced_motion = true` stops `SolverWorkWidget` spinner (`●` / `*`) and jumps win celebrations to their final frame | auto | `crates/tui/src/widgets/solver_work.rs`, `crates/tui/src/celebration/` |
+| `A11Y-09` | No information given by sound alone | Verify every `SoundCue` duplicates visible feedback (`Now:` status note, illegal refusal text, win dialog, menu cues) and the entire game is playable with `sound = false` | auto + manual | `crates/tui/src/accessibility_tests.rs`, `crates/tui/src/screens/board/status.rs` |
+| `A11Y-10` | Every control has a text label | Verify `Now:` plain-text readout (`announce.rs`), footer labels from `KEY_TABLE`, icon buttons accompanied by text (`Close [Esc]`, `Mute now [key]`, `Listen`/`Stop` footer), and no unlabeled interactive cells | auto | `crates/tui/src/announce.rs`, `crates/tui/src/accessibility_tests/footer_labels.rs` |
+| `A11Y-11` | Real-world readability | Human check of font sizing, flicker, drag feel, and `100×30` vs maximized legibility on physical screens | manual | U-03 terminal matrix |
+
+## Manual terminal matrix (U-03)
+
+Agents cannot verify real terminal emulators, OS window management, hardware audio, or physical
+clipboard behavior. U-03 (`docs/task_list/phase-09.md`) executes `J-TRM-01`, `J-TRM-02`, and
+`J-TRM-03` (plus `J-SET-07` on classic Windows console) across the 8 required environments:
+
+- Windows 10/11 CMD
+- Windows PowerShell
+- Windows Terminal
+- EXE by double click (own console window, no second window)
+- Linux graphical terminal
+- macOS Terminal
+- SSH to Linux (musl build; sound n/a)
+- PuTTY (sound n/a)
+
+In one environment, U-03 also exercises every theme (11 built-in), complete locales, every front and
+back style in each glyph mode (`Unicode`, `ASCII`, `oXySol font`), 16-color mode, `100×30` and
+maximized windows, both sound styles (`Soft`, `Retro`), keyboard-only and mouse-only full games, and
+terminal state after normal exit and forced panic.
+
+## Coverage tables
+
+### Screen and overlay coverage
+
+| Screen / overlay / layer | Source file(s) | Journey IDs |
+|---|---|---|
+| Global shortcuts & `quit_asked` layer | `crates/tui/src/app/quit.rs`, `input/table/bindings.rs` | `J-GLB-01`, `J-GLB-02`, `J-GLB-03`, `J-GLB-04`, `J-GLB-05` |
+| Size notice (`too_small`) | `crates/tui/src/widgets/too_small.rs` | `J-SIZ-01`, `J-SIZ-02`, `J-SIZ-03`, `J-SIZ-04` |
+| `Screen::MainMenu` (+ banner, language picker) | `crates/tui/src/screens/main_menu/` | `J-MNU-01`..`J-MNU-09` |
+| Seed flow (`BeforeSeed` + `SeedScreen` 4 pages) | `crates/tui/src/screens/main_menu/seed_screen.rs`, `seed.rs` | `J-SED-01`..`J-SED-07` |
+| `Screen::GameSelect` | `crates/tui/src/screens/game_select/` | `J-GSL-01`..`J-GSL-08` |
+| `Screen::Board` (common chrome & actions) | `crates/tui/src/screens/board/` | `J-BRD-01`..`J-BRD-23` |
+| `Screen::Settings` — `Popular` | `crates/tui/src/screens/settings/tab_fields.rs` | `J-SET-01`, `J-SET-02` |
+| `Screen::Settings` — `Cards` | `crates/tui/src/screens/settings/tab_fields.rs` | `J-SET-01`, `J-SET-03` |
+| `Screen::Settings` — `Screen` | `crates/tui/src/screens/settings/tab_fields.rs` | `J-SET-01`, `J-SET-04`..`J-SET-07`, `J-SET-14`, `J-SET-15` |
+| `Screen::Settings` — `Sound` | `crates/tui/src/screens/settings/tab_fields.rs` | `J-SET-01`, `J-SET-08`..`J-SET-11` |
+| `Screen::Settings` — `Gameplay` | `crates/tui/src/screens/settings/tab_fields.rs` | `J-SET-01`, `J-SET-12`, `J-SET-13` |
+| `Modal::Player` | `crates/tui/src/widgets/overlay/player_window.rs` | `J-PLY-01`..`J-PLY-06` |
+| `Modal::Help` — `Keys` tab | `crates/tui/src/widgets/overlay/help.rs` | `J-HLP-01`, `J-HLP-02`, `J-HLP-06` |
+| `Modal::Help` — `Rules` tab (10 families) | `crates/tui/src/widgets/overlay/how_to_play/` | `J-HLP-02`, `J-HLP-03`, `J-HLP-06` |
+| `Modal::Help` — `Command line` tab | `crates/tui/src/widgets/overlay/command_line.rs` | `J-HLP-02`, `J-HLP-04`, `J-HLP-06` |
+| Docked Help (`centre` / `right` / `left`) | `crates/tui/src/widgets/overlay/dock.rs`, `app/dock.rs` | `J-HLP-05`, `J-HLP-07`..`J-HLP-10`, `J-BRD-23` |
+| `Screen::Stats` | `crates/tui/src/screens/stats.rs` | `J-STA-01`..`J-STA-06` |
+| `Screen::Achievements` | `crates/tui/src/screens/achievements.rs` | `J-ACH-01`..`J-ACH-03` |
+| `Modal::Guide` | `crates/tui/src/widgets/overlay/guide_window.rs` | `J-OVL-01`, `J-BRD-15` |
+| `Modal::Moves` | `crates/tui/src/widgets/overlay/moves_window.rs` | `J-OVL-02`, `J-BRD-16` |
+| `Modal::Quick` | `crates/tui/src/widgets/overlay/quick_options.rs` | `J-OVL-03`, `J-BRD-17` |
+| `TextDialog::Pause` | `crates/tui/src/widgets/overlay/pause.rs` | `J-OVL-04`, `J-BRD-21`, `J-GLB-04` |
+| `Modal::Win` | `crates/tui/src/widgets/overlay/win.rs` | `J-OVL-05`, `J-KLO-02`, `J-SPD-02`, `J-FRC-01`, `J-PYR-02`, `J-YUK-01`, `J-SCR-01` |
+| `TextDialog::NoMoves` | `crates/tui/src/widgets/overlay/no_moves.rs` | `J-OVL-06` |
+| `TextDialog::NoWin` | `crates/tui/src/widgets/overlay/no_moves.rs` | `J-OVL-07` |
+| `TextDialog::Confirm` | `crates/tui/src/widgets/overlay/text_dialog.rs` | `J-MNU-03`, `J-BRD-10`, `J-BRD-21`, `J-SET-04`, `J-SET-13` |
+| `TextDialog::GraphicsCheck` | `crates/tui/src/widgets/overlay/graphics_check.rs` | `J-OVL-08`, `J-SET-06` |
+| `TextDialog::Search` | `crates/tui/src/widgets/overlay/search.rs` | `J-OVL-09` |
+| `TextDialog::Alert` | `crates/tui/src/widgets/overlay/text_dialog.rs` | `J-OVL-10`, `J-SET-14`, `J-PER-02` |
+| Persistence, CLI & real terminals | `src/`, `tests/e2e/`, U-03 | `J-PER-01`..`J-PER-04`, `J-TRM-01`..`J-TRM-03` |
+
+### Game variant coverage
+
+| Family | Variant (slug) | Rule journeys |
+|---|---|---|
+| Klondike | `klondike_one` | `J-KLO-01`, `J-KLO-02` |
+| Klondike | `klondike_three` | `J-KLO-01` |
+| Spider | `spider_one` | `J-SPD-01`, `J-SPD-02` |
+| Spider | `spider_two` | `J-SPD-01` |
+| Spider | `spider_four` | `J-SPD-01` |
+| FreeCell | `free_cell` | `J-FRC-01` |
+| FreeCell | `bakers_game` | `J-FRC-02` |
+| FreeCell | `eight_off` | `J-FRC-03` |
+| FreeCell | `seahaven_towers` | `J-FRC-04` |
+| Pyramid | `pyramid_relaxed` | `J-PYR-01`, `J-PYR-02` |
+| Pyramid | `pyramid_classic` | `J-PYR-01` |
+| Yukon | `yukon_classic` | `J-YUK-01` |
+| Yukon | `yukon_russian` | `J-YUK-02` |
+| Yukon | `yukon_alaska` | `J-YUK-03` |
+| Yukon | `yukon_moosehide` | `J-YUK-04` |
+| Yukon | `yukon_australian` | `J-YUK-05` |
+| Scorpion | `scorpion_classic` | `J-SCR-01` |
+| Scorpion | `scorpion_wasp` | `J-SCR-02` |
+| Scorpion | `scorpion_three_blind_mice` | `J-SCR-03` |
+| Golf | `golf` | `J-GLF-01` |
+| TriPeaks | `tri_peaks` | `J-TPK-01` |
+| Canfield | `canfield` | `J-CNF-01` |
+| La Belle Lucie | `belle_lucie` | `J-LBL-01` |
+
+Every variant is also covered by the applicable common journeys in
+[Common board journeys by game variant](#common-board-journeys-by-game-variant) and its `Rules`
+sub-tab in `J-HLP-03`.
+
+## Existing tests and scenarios
+
+| Location | What it already covers | Gap left for P9-02 |
+|---|---|---|
+| `tests/e2e/main.rs` | Binary `--version`, `--help`, unknown/bad args, unwritable `OXYSOL_HOME`, portable marker, log redaction, child env isolation, panic hook & log rotation, non-`dev-bridge` rejection | None for CLI smoke |
+| `tests/e2e/cli.rs` | `--lang` on help/version/errors, unknown game/incomplete lang errors, `--game`/`--seed`/`--lang` startup, abandoning saved game while preserving stored language | Full menu/board CLI interplay still in `J-PER-03` |
+| `tests/e2e/scenarios.rs` | Menu open & Quit, Klondike seed `5` move/undo/redo/hint, illegal move refusal, cross-instance SQLite save/resume, corrupt save alert, Pause stopping clock | Only covers Klondike seed `5`; lacks other 22 variants, mouse drags, wins, Settings, Player, Stats, Achievements |
+| `dev/scenarios/*.jsonl` | Baseline visual frames + layout linter checks (`80×24`, `100×30`, `120×40`, `160×50`): `menu`, `game_select`, `settings`, `stats`, `achievements`, `help`, `board_windows`, `dialogs`, `winnable`, `klondike`, `freecell`, `spider`, `pyramid`, `yukon` | Missing `player`, `seed_screen`, `win`, `no_moves`, `no_win`, `graphics_check`, `search`. The boards of Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, and their `200×60` run, are card [P9-80](../task_list/phase-09.md) |
+| `tests/integration/*.rs` (17 modules) | `audio`, `autosave`, `migration`, `sqlite_storage`, `storage_queries`, and all `dev_bridge*` protocol/script/warning/action/play/options/describe/capture tests | Unit/integration level, not full player UI journeys |
+| `crates/tui/src/accessibility_tests.rs` + `board.rs`, `focus.rs`, `footer.rs`, `footer_hover.rs`, `footer_labels.rs` | `Action::ALL` keys & help lines, keyboard reachability of menu/variants/settings/dialogs, contrast of `TEXT_PAIRS`, WGL4/ASCII checks, board pile reachability, footer clicks/hover/labels | `REJECTIONS` omits `no_redeals_left` and `merci_unavailable` (P9-79) |
+| `crates/tui/src/wide_locale_tests.rs` + `wide_locale_tests/screens.rs` | Synthetic two-cell wide locale checks on screens and overlays at `100×30` (straight frames, no split wide chars, wrapping, hitboxes) | Real `zh-CN` and `ja-JP` locales remain `complete = false` |
+| `crates/core/tests/` | Golden deals, flow tests (`golf`, `tripeaks`, `stock`), playout contract across variants/options, curated seeds, solver memory/perf/stop, `no_win_claims`, `hint_no_op` | Core engine only; UI wiring and win/no-win dialogs need P9-02 |
+| `crates/tui/src/app/*_tests.rs` & `screens/*/tests*` | Deep component tests for `best_move`, `deals`, `dock`, `events`, `listen`, `menu_cues`, `persist`, `player`, `priority`, `quick_sound`, `quit`, `records`, `user_theme`, `win`, `belle_lucie`, `canfield`, `three_blind_mice`, etc. | Fragmented unit tests; P9-02 ties full journeys together under `J-<AREA>-<NN>` names |
+
+## Order of work for P9-02
+
+Split P9-02 into small PR-sized pieces so each PR compiles cleanly, runs fast, and isolates failures:
+
+1. **PR 1 — Harness helpers & seed discovery:** add shared mouse/keyboard helpers to
+   `tests/e2e/support/` and resolve deterministic seeds for all `"seed to be found in P9-02"` cases
+   (winnable, forced-finish, no-moves, no-win, slow solver, multi-card run, merci/redeal). Verify
+   `J-PER-01`..`J-PER-04` (including cross-run SQLite counters/restarts/assist persistence).
+2. **PR 2 — Global, size notice, main menu & seed flow:** implement `J-GLB-01`..`J-GLB-05`,
+   `J-SIZ-01`..`J-SIZ-04`, `J-MNU-01`..`J-MNU-09`, `J-SED-01`..`J-SED-07`. Fast, high-value shell
+   checks that every later PR relies on.
+3. **PR 3 — Game menu & common board chrome:** implement `J-GSL-01`..`J-GSL-08` and
+   `J-BRD-01`..`J-BRD-11`, `J-BRD-15`..`J-BRD-23` (including `200×60` margin regression checks for
+   acceptance-0.7 B1/C1–C3).
+4. **PR 4 — Solver-backed board actions & dead-end overlays:** implement `J-BRD-12`..`J-BRD-14`,
+   `J-OVL-01`..`J-OVL-10` (Guide, Moves, Quick options, Pause, Win, NoMoves, NoWin, GraphicsCheck,
+   Search, Alerts).
+5. **PR 5 — Variant wins (acceptance-0.7 gaps):** implement `J-KLO-01`..`J-KLO-02`,
+   `J-SPD-01`..`J-SPD-02`, `J-FRC-01`..`J-FRC-04`, `J-PYR-01`..`J-PYR-02`,
+   `J-YUK-01`..`J-YUK-05`, `J-SCR-01`..`J-SCR-03`.
+6. **PR 6 — Remaining single-variant families:** implement `J-GLF-01`, `J-TPK-01`, `J-CNF-01`,
+   `J-LBL-01` (covering redeal undo and Merci states).
+7. **PR 7 — Settings, Player, Help/Dock, Statistics & Achievements:** implement
+   `J-SET-01`..`J-SET-06`, `J-SET-08`..`J-SET-15`, `J-PLY-01`..`J-PLY-06`,
+   `J-HLP-01`..`J-HLP-10`, `J-STA-01`..`J-STA-06`, `J-ACH-01`..`J-ACH-03`.
+8. **PR 8 — Missing baseline scenarios (optional follow-up):** add `dev/scenarios/` entries for `player`
+   and `seed_screen`.
+
+The scenarios of the five families that have none, also at `200×60`, are not part of P9-02: they are card
+[P9-80](../task_list/phase-09.md).
+
+## Open questions
+
+Every point names the card that settles it.
+
+### Actions with only one input path (keyboard-only or mouse-only)
+
+[P9-79](../task_list/phase-09.md) adds the missing path of the first point; the accessibility audit
+[P9-04](../task_list/phase-09.md) decides about the others.
+
+| Action | Gap | Card |
+|---|---|---|
+| Focus of the seed field (`crates/tui/src/screens/main_menu/seed.rs`) | `handle_mouse` tests only the `Continue` and `Back` buttons, so a click on the field does not give it the focus back after a button had it. | P9-79 |
+| `BoardCommand::ZoomAuto` (`0`, `crates/tui/src/screens/board/zoom.rs`) | No mouse button on the board sets the card size to `Auto`; `Ctrl+ScrollUp` and `Ctrl+ScrollDown` only step it. With the mouse the way is Settings → `Cards` → `Card size` → `Auto`. | P9-04 |
+| `BoardCommand::Export` (`x`, `crates/tui/src/screens/board/control_targets.rs`) | Clickable as a row of the possible moves panel or window, but without a button in the `Do:` row. | P9-04 |
+| `BoardCommand::RunMore` (`+`) and `RunLess` (`-`, `crates/tui/src/screens/board/commands.rs`) | No buttons, by design: the mouse clicks the card at the wanted depth. | P9-04 |
+| Typed sound level, 0–100 (`crates/tui/src/screens/settings/mouse_controls.rs`) | Digits need the keyboard; the slider snaps to multiples of 5%. | P9-04 |
+| `Ctrl+C` (`Nav::ForceQuit`) and `q` (`Nav::Quit`) | Keyboard-only over an open window and the size notice; else the main menu has `Quit`. | P9-04 |
+| Win-screen keys `x`, `X`, `+`, `-`, `Esc` (`crates/tui/src/widgets/overlay/win_controls.rs`, `win_controls/input.rs`) | Buttons and a slider exist beside them; check that every one matches the key its label names. | P9-04 |
+
+### Texts and tests that do not match the game
+
+All of them belong to P9-79.
+
+1. **Winnable check in How to play:** `crates/tui/src/widgets/overlay/how_to_play/pages/data.rs` leaves `WINNABLE` out of the controls
+   of `SCORPION` and `CANFIELD`, although both families have a solver. Only La Belle Lucie has none.
+2. **Mouse notes in How to play:** the same file gives `YUKON` the note `MOUSE_NOTE_NO_STOCK`, although Australian Patience has a stock,
+   and gives it to `BELLE_LUCIE` without a word about a click on the redeal slot (`redeal_rect()` in `board/mouse.rs`).
+3. **Refused moves in the accessibility test:** `REJECTIONS` in `crates/tui/src/accessibility_tests.rs` leaves out
+   `board.error.no_redeals_left` and `board.error.merci_unavailable`, and the name of the test still says `in_both_locales`, although
+   it runs in every offered locale.
+
+### Work that is left to P9-02
+
+- The seeds of all rows with `seed to be found in P9-02` are pinned in PR 1 of the [order of work](#order-of-work-for-p9-02), before
+  PRs 4 to 6 use them.
+- PR 8 decides whether the player window and the seed screen get baseline scenarios.

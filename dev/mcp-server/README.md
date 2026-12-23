@@ -69,7 +69,7 @@ cargo build --no-default-features --features dev-bridge --target-dir target/mcp
 ## Which tool when
 
 - `new_game` first: starts a session on the current code (rebuilding automatically after edits). `options` and `undo` choose the rules and whether undo is allowed, for example `{"game": "klondike", "seed": 12345, "options": {"klondike_passes": "three"}}` or `{"game": "freecell", "options": {"freecell_cells": "two"}, "undo": false}`.
-- `step` to play: keys, mouse clicks on cells or on `targets` of the state (`{"kind": "mouse", "action": "click", "target": "T3"}`), `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`.
+- `step` to play: keys, the mouse (clicks, drags, the wheel and every button) on cells or on `targets` of the state (`{"kind": "mouse", "action": "click", "target": "T3"}`, `{"kind": "mouse", "action": "drag", "from": "T3", "to": "F1"}`), `play` codes from `get_state`, `action` ids from the state, `resize`, `tick`.
 - `get_screen` when the words, focus or dialogs matter between steps.
 - `capture_screenshot` when visual layout, colour or card rendering matters.
 - `get_state` when piles, `legal_moves` codes or counters matter.

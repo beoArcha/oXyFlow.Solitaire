@@ -51,8 +51,8 @@ macOS. It is a test release (0.7): every game plays from start to finish.
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
-- **Nine languages.** English, Polski, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil) and
-  Українська. Pick a language from the main menu or in Settings; it applies at once.
+- **In your language.** English, Polski, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil),
+  Українська, Čeština, Svenska, Türkçe, Bahasa Indonesia and Română. Pick a language from the main menu or in Settings; it applies at once.
 
 ## Screenshots
 
