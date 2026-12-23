@@ -1,0 +1,49 @@
+# Karty, motivy a zvuk
+
+Všechno na této stránce najdete v **Nastavení**. Karta **Oblíbené** shromažďuje to, co lidé mění nejčastěji. Na kartách
+s obrázky náhled vedle seznamu ukáže změnu dřív, než ji potvrdíte.
+
+## Karty
+
+- **Devět stylů líce:** mezinárodní, francouzský, německý, italský, španělský, portugalský, švýcarský, maďarský a
+  ruský, každý
+  s vlastními znaky barev nebo písmeny na klucích, dámách a králích.
+- **Tři styly rubu:** Mřížka, Ornament a Sněhuláci. **Barva rubu** je samostatná volba.
+- **Barva líce:** podle motivu, bílá, slonovinová, světle šedá nebo tmavá.
+- **Čtyřbarevný balíček:** piky černé, srdce červená, káry modré a kříže zelené.
+- **Velikost karet:** `]` karty zvětší, `[` je zmenší a `0` nechá hru zvolit velikost, která se do okna vejde.
+- **Stůl:** jeho barva (podle motivu, zelená plst, modrá, červená, šedá, hnědá nebo černá) a textura (prostá, plst
+  nebo linkovaná).
+
+## Motivy
+
+Motiv je sada barev pro celou hru. Je jich jedenáct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
+Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night a Miamský den. Sedm z nich je na stránce
+[Obrázky](gallery.md#themes).
+
+Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do
+[složky hry](questions.md#files). Pak se objeví v seznamu jako **Vlastní**, pokud se jeho barvy dají snadno přečíst.
+
+## Písmo karet {#card-font}
+
+Hra nepotřebuje žádné zvláštní písmo. Pokud chcete jemnější obrázky karet, má vlastní písmo, **oXySol Mono**.
+
+1. **Nainstalujte písmo.** Pokud jste hru instalovali, je to hotové. Pokud ji používáte bez instalace, otevřete složku
+   `fonts`
+   vedle hry a nainstalujte soubor `oXySolMono-Regular.ttf`.
+2. **Nastavte ho v terminálu.** V klasické konzoli Windows nastavte v Nastavení na kartě Obrazovka **Písmo oXySol** na
+   Zapnuto. V každém jiném terminálu vyberte v jeho nastavení písmo `oXySol Mono`.
+3. **Vyberte ho v položce Symboly** v Nastavení na kartě Obrazovka. Hra ukáže několik znaků karet a zeptá se, jestli vypadají
+   správně. Pokud odpovíte Ne, nic se nezmění.
+
+## Zvuk a hudba
+
+Karta **Zvuk** má přepínač a hlasitost pro hudbu, zvuky hry, výhry a nabídky.
+
+- **Barva zvuku:** Měkký nebo Retro. Mění, jak zní každý zvuk a každá skladba.
+- **Hudba:** Jazz, Pop, Electro, Klidná a Zimní svátky. Skladby žánru Zimní svátky jsou zimní písně a jsou vypnuté,
+  dokud je nezapnete. Hudba hraje jen během hry, nebo i v nabídkách.
+- **Oslava výhry:** Víření bubnů, Trubky nebo Náhodná.
+- **Přehrávač:** poslechněte si každou skladbu celou.
+
+V linuxové verzi bez instalace není zvuk, ani když hrajete přes vzdálené připojení (SSH).

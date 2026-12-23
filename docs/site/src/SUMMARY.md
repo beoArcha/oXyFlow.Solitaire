@@ -218,6 +218,12 @@
   - [Canfield](cs/rules/canfield.md)
   - [La Belle Lucie](cs/rules/belle_lucie.md)
 - [Ovládání](cs/controls.md)
+- [Otázky a odpovědi](cs/questions.md)
+- [Karty, motivy a zvuk](cs/looks.md)
+- [Přístupnost](cs/accessibility.md)
+- [Obrázky](cs/gallery.md)
+- [Vše, co hra umí](cs/features.md)
+- [Sestavení ze zdrojového kódu](cs/build.md)
 
 ---
 

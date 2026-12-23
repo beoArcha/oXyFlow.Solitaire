@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: dvacet tři pasiánsů zdarma v jednom malém programu pro Windows, Mac a Linux. Hrajete myší nebo klávesnicí.",
+  "menu": {
+    "home": "Domů",
+    "download": "Stáhnout",
+    "language": "Jazyk",
+    "skip": "Přeskočit na text",
+    "contents": "Obsah",
+    "toggle": "Zobrazit nebo skrýt nabídku",
+    "theme": "Změnit barvy této stránky",
+    "search": "Hledat na tomto webu",
+    "code": "Zdrojový kód na GitHubu",
+    "pages": "Předchozí a další stránka",
+    "previous": "Předchozí stránka",
+    "next": "Další stránka"
+  },
+  "suggestion": {
+    "text": "Tato stránka je i v češtině.",
+    "open": "Číst česky",
+    "close": "Zavřít"
+  },
+  "home": {
+    "tagline": "Dvacet tři pasiánsů v jednom malém programu",
+    "lead": "Klondike, Pavouk, FreeCell a mnoho dalších. Hrajete myší nebo klávesnicí. Zdarma, bez reklam, bez účtu a bez internetu.",
+    "button": "Stáhnout hru",
+    "button_for": "Stáhnout pro {system}",
+    "under": "Verze {version}, pro Windows, Mac a Linux",
+    "picture": "Partie Klondike v oXySol: sedm sloupců karet na zeleném stole",
+    "terminal_title": "Běží v terminálu. Co to je?",
+    "terminal": "Terminál je jednoduché okno, které zobrazuje jen text. oXySol v něm kreslí karty znaky a barvami. Ve Windows hru spustíte z nabídky Start jako každý jiný program. Na Macu napíšete jedno slovo, <code>oxysol</code>.",
+    "why_title": "Proč se vám může líbit",
+    "why": [
+      [
+        "Rozdání, která lze vyhrát",
+        "Požádejte o rozdání, u kterého je prokázáno, že se dá vyhrát, nebo si vyberte jeden z pěti stupňů obtížnosti."
+      ],
+      [
+        "Pomoc, kdykoli ji chcete",
+        "Rady, vracení tahů a panel se seznamem všech tahů, které teď můžete udělat."
+      ],
+      [
+        "Příjemné pro oči",
+        "Velké karty, silný kontrast, režimy pro poruchy barevného vidění a znaky vedle barev."
+      ],
+      [
+        "Váš jazyk",
+        "Hra je k dispozici v šestnácti jazycích. Jazyk můžete kdykoli změnit."
+      ]
+    ],
+    "more_title": "Rozhlédněte se",
+    "more": [
+      [
+        "rules.html",
+        "Pravidla"
+      ],
+      [
+        "controls.html",
+        "Ovládání"
+      ],
+      [
+        "questions.html",
+        "Otázky a odpovědi"
+      ],
+      [
+        "looks.html",
+        "Karty, motivy a zvuk"
+      ],
+      [
+        "accessibility.html",
+        "Přístupnost"
+      ],
+      [
+        "gallery.html",
+        "Obrázky"
+      ],
+      [
+        "features.html",
+        "Vše, co hra umí"
+      ]
+    ],
+    "languages_title": "Tento web ve vašem jazyce",
+    "mistake": "Našli jste chybu v překladu nebo ve hře? <a href=\"{issues}\">Napište nám</a>, můžete i česky."
+  },
+  "download": {
+    "title": "Stáhnout oXySol",
+    "lead": "Verze {version}. Zdarma, ve všech šestnácti jazycích. Vyberte svůj počítač a pak postupujte podle kroků k první hře.",
+    "phone": "oXySol funguje na počítačích, ne na telefonech ani tabletech. Hru si stáhnete, když tuto stránku otevřete na počítači.",
+    "yours": "Nejspíš váš počítač",
+    "jump": "Přejít na:",
+    "install": "Instalace",
+    "install_best": "Nejlepší volba pro většinu",
+    "portable": "Bez instalace",
+    "steps_install": "Od stažení k první hře",
+    "steps_portable": "Kroky bez instalace",
+    "update": "Aktualizace na novou verzi",
+    "remove": "Odstranění hry",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 nebo 11",
+      "install_text": "Hra se objeví v nabídce Start a odstraníte ji jako každý jiný program. Heslo správce není potřeba.",
+      "portable_text": "Rozbalte složku a hru spusťte. Všechno zůstane v té složce, i na USB flash disku.",
+      "files_install": [
+        "Stáhnout instalátor",
+        "Pro procesor ARM"
+      ],
+      "files_portable": [
+        "Stáhnout složku",
+        "Pro procesor ARM"
+      ],
+      "which": "Nevíte, jaký máte procesor? Téměř pro každý počítač je správné velké tlačítko. Pokud má váš počítač procesor Snapdragon, vezměte soubor pro ARM. Windows to ukazuje v Nastavení, Systém, Informace o systému, „Typ systému“.",
+      "steps": [
+        "Otevřete soubor, který jste stáhli. Je ve složce <b>Stažené soubory</b>.",
+        "Windows může ukázat modré okno <b>„Systém Windows ochránil váš počítač“</b>. Objeví se, protože soubor není podepsaný: certifikát stojí peníze a tato hra je zdarma. Klikněte na <b>Další informace</b> a potom na <b>Přesto spustit</b>.",
+        "Instalátor je jen v angličtině. Přijměte licenci (<b>I accept the agreement</b>), potom klikejte na <b>Next</b>, dokud instalace neskončí. Ostatní můžete nechat beze změny.",
+        "Otevřete <b>nabídku Start</b>, napište <b>oXySol</b> a stiskněte <kbd>Enter</kbd>. Hra vyplní obrazovku.",
+        "Při prvním spuštění hra nabídne režim pro slabý zrak; pokud ho nepotřebujete, zvolte <b>Teď ne</b>. Potom myší nebo šipkami vyberte <b>Nová hra</b> a některou hru, například Klondike. Stiskem <kbd>?</kbd> otevřete nápovědu a <kbd>q</kbd> ukončíte hru."
+      ],
+      "steps_portable": [
+        "Otevřete složku <b>Stažené soubory</b>, klikněte pravým tlačítkem na soubor a zvolte <b>Extrahovat vše</b>. Hru nespouštějte přímo uvnitř souboru ZIP.",
+        "Otevřete novou složku a dvojklikem spusťte <b>oxysol</b> (nebo <b>oxysol.exe</b>).",
+        "Jestliže Windows zobrazí <b>„Systém Windows ochránil váš počítač“</b>, klikněte na <b>Další informace</b> a potom na <b>Přesto spustit</b>."
+      ],
+      "update": "Stáhněte nový instalátor a spusťte ho. Vaše hry, statistiky a nastavení zůstanou zachovány. Bez instalace: rozbalte novou složku a zkopírujte do ní složku <b>data</b> ze staré.",
+      "remove": "Otevřete Nastavení, Aplikace, Nainstalované aplikace, najděte oXySol a zvolte <b>Odinstalovat</b>. Vaše uložené hry zůstanou v <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dokud tuto složku neodstraníte. Bez instalace: odstraňte složku hry."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Čip Apple: M1 nebo novější",
+      "install_text": "Přidá hru do Macu. Spustíte ji napsáním jednoho slova v aplikaci Terminál; mezi aplikacemi není žádná ikona.",
+      "portable_text": "Rozbalte složku a dvojklikem hru spusťte. Všechno zůstane v té složce.",
+      "files_install": [
+        "Stáhnout instalátor"
+      ],
+      "files_portable": [
+        "Stáhnout složku"
+      ],
+      "which": "Otevřete nabídku Apple a zvolte O tomto Macu. Jestliže v řádku „Čip“ stojí Apple, tento soubor je pro vás. Pro Mac s procesorem Intel není žádný soubor ke stažení, ale můžete si <a href=\"{build}\">hru sestavit sami</a>.",
+      "steps": [
+        "Otevřete soubor, který jste stáhli. macOS oznámí, že soubor nemůže zkontrolovat, protože ho nepodepsal registrovaný vývojář. Klikněte na <b>Hotovo</b>.",
+        "Otevřete <b>Nastavení systému</b> a potom <b>Soukromí a zabezpečení</b>. Sjeďte dolů k části <b>Zabezpečení</b> a vedle názvu souboru klikněte na <b>Přesto otevřít</b>. Potvrďte svým heslem.",
+        "Pokračujte v instalátoru až do konce.",
+        "Stiskněte <kbd>Command</kbd>+<kbd>Mezerník</kbd>, napište <b>Terminál</b> a stiskněte <kbd>Enter</kbd>. Otevře se okno s textem.",
+        "Zvětšete to okno, jak nejvíc to jde: hra potřebuje 100 sloupců a 30 řádků. Potom napište <code>oxysol</code> a stiskněte <kbd>Enter</kbd>.",
+        "Při prvním spuštění hra nabídne režim pro slabý zrak; pokud ho nepotřebujete, zvolte <b>Teď ne</b>. Potom zvolte <b>Nová hra</b> a hru, například Klondike. Stiskem <kbd>?</kbd> otevřete nápovědu a <kbd>q</kbd> ukončíte hru."
+      ],
+      "steps_portable": [
+        "Dvojklikem otevřete soubor, který jste stáhli. Vedle něj se objeví složka.",
+        "Otevřete složku a dvojklikem spusťte <b>oxysol</b>. Při prvním spuštění ho macOS zastaví: klikněte na <b>Hotovo</b> a potom ho povolte v <b>Nastavení systému</b>, <b>Soukromí a zabezpečení</b>, <b>Přesto otevřít</b>.",
+        "Dvojklikem spusťte <b>oxysol</b> znovu. Otevře se v okně Terminálu; to okno zvětšete, jak nejvíc to jde."
+      ],
+      "update": "Stáhněte nový instalátor a spusťte ho. Vaše hry, statistiky a nastavení zůstanou zachovány. Bez instalace: rozbalte novou složku a zkopírujte do ní složku <b>data</b> ze staré.",
+      "remove": "Otevřete Terminál, napište <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, stiskněte <kbd>Enter</kbd> a zadejte své heslo. Vaše uložené hry zůstanou v <code>~/Library/Application Support/oXyFlow.oXySol</code>. Bez instalace: odstraňte složku hry."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora a další",
+      "install_text": "Hra se objeví mezi vašimi programy a má zvuk. První soubor je pro Ubuntu 22.04, Debian 12 a novější, druhý pro Fedoru 44 a novější.",
+      "portable_text": "Pro každý jiný Linux. Všechno zůstane v jedné složce. Tato verze nemá zvuk.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb pro ARM",
+        ".rpm pro ARM"
+      ],
+      "files_portable": [
+        "Stáhnout složku",
+        "Pro procesor ARM"
+      ],
+      "which": "ARM je procesor v Raspberry Pi a v některých přenosných počítačích. Napište v terminálu <code>uname -m</code>: <code>x86_64</code> znamená běžné soubory, <code>aarch64</code> soubory pro ARM.",
+      "steps": [
+        "Otevřete terminál ve složce se souborem. V mnoha správcích souborů to jde kliknutím pravým tlačítkem ve složce.",
+        "V Ubuntu nebo Debianu napište <code>sudo apt install ./{deb}</code>. Ve Fedoře napište <code>sudo dnf install ./{rpm}</code>. Balíčky nejsou podepsané, takže váš systém vás může požádat o potvrzení. Pokud se zeptá na heslo, napište ho a stiskněte <kbd>Enter</kbd>; při psaní se nic nezobrazuje.",
+        "Zvětšete okno terminálu: hra potřebuje 100 sloupců a 30 řádků. Napište <code>oxysol</code> a stiskněte <kbd>Enter</kbd>, nebo spusťte oXySol ze seznamu programů.",
+        "Při prvním spuštění hra nabídne režim pro slabý zrak; pokud ho nepotřebujete, zvolte <b>Teď ne</b>. Potom zvolte <b>Nová hra</b> a hru, například Klondike. Stiskem <kbd>?</kbd> otevřete nápovědu a <kbd>q</kbd> ukončíte hru."
+      ],
+      "steps_portable": [
+        "Rozbalte soubor ve správci souborů nebo příkazem <code>tar -xzf</code> s jeho názvem.",
+        "Otevřete terminál v nové složce, zvětšete okno, napište <code>./oxysol</code> a stiskněte <kbd>Enter</kbd>."
+      ],
+      "update": "Stáhněte nový balíček a nainstalujte ho stejným způsobem. Vaše hry, statistiky a nastavení zůstanou zachovány. Bez instalace: rozbalte novou složku a zkopírujte do ní složku <b>data</b> ze staré.",
+      "remove": "Napište <code>sudo apt remove oxysol</code> nebo <code>sudo dnf remove oxysol</code>. Vaše uložené hry zůstanou v <code>~/.local/share/oxysol</code>. Bez instalace: odstraňte složku hry."
+    },
+    "other_title": "Dobré vědět",
+    "other": [
+      "<b>„Terminál je příliš malý“?</b> Zvětšete okno nebo zmenšete text pomocí <kbd>Ctrl</kbd>+<kbd>-</kbd> (na Macu <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Špatný jazyk?</b> Klikněte na vlajku v levém horním rohu hlavní nabídky nebo otevřete Nastavení.",
+      "<b>Obraz vypadá špatně?</b> Pokud vidíte čtverce nebo otazníky, spusťte hru příkazem <code>oxysol --ascii</code>.",
+      "<b>Kontrola souboru:</b> <a href=\"{sums}\">seznam kontrolních součtů</a> ukazuje, zda je stažený soubor celý a nezměněný.",
+      "<b>Jiná verze:</b> všechny jsou na <a href=\"{releases}\">stránce vydání</a>.",
+      "<b>Jiný systém:</b> viz <a href=\"{build}\">Sestavení ze zdrojového kódu</a>."
+    ]
+  }
+}
