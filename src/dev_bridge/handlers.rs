@@ -10,13 +10,14 @@ use super::capture::{self, JsonRequest};
 use super::describe;
 use super::events::diff_events;
 use super::export;
-use super::input_map::{StartTarget, build_start_config, parse_key_event, parse_mouse_inputs};
+use super::input_map::{StartTarget, build_start_config, parse_key_event};
+use super::mouse::{MouseArgs, held_after, mouse_inputs};
 use super::offered::offered;
 #[cfg(debug_assertions)]
 use super::protocol::SyntheticTraceArgs;
 use super::protocol::{
-    ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, MouseArgs, PlayArgs, ResizeArgs,
-    Response, SnapshotArgs, StartArgs, TickArgs,
+    ActionArgs, BridgeEvent, CaptureArgs, ExportArgs, KeyArgs, PlayArgs, ResizeArgs, Response,
+    SnapshotArgs, StartArgs, TickArgs,
 };
 
 impl BridgeSession {
@@ -42,6 +43,7 @@ impl BridgeSession {
         }
         let response = response_of(&headless, Vec::new(), include_text, include_state);
         self.headless = Some(headless);
+        self.held = None;
         self.finish(response, args.capture.as_ref(), None)
     }
 
@@ -64,11 +66,15 @@ impl BridgeSession {
 
     pub(super) fn handle_mouse(&mut self, args: MouseArgs) -> Result<Response, ProtocolError> {
         self.check_capture(args.capture.as_ref())?;
-        let inputs = parse_mouse_inputs(&args.action, args.x, args.y, &args.modifiers)?;
+        let held = self.held;
         let headless = self.headless_mut()?;
+        let area = headless.buffer().area;
+        let inputs = mouse_inputs(&args, held, (area.width, area.height))?;
+        let held = held_after(&inputs, held);
         let before = headless.snapshot();
         let mut warnings = Vec::new();
         headless.step_all(inputs, &mut warnings)?;
+        self.held = held;
         let response = self.stepped(
             before,
             Vec::new(),

@@ -14,6 +14,7 @@ use crate::test_support::{
     BuildStep, FakeBehavior, FakeBuilder, FakeLauncher, FakeLauncherState, FakeReply, McpClient,
     built_game, standard_reply,
 };
+use crate::tools::StepAction;
 use crate::transport::serve_managed_transport;
 
 /// The first bytes of every PNG, written by the fake `snapshot`.
@@ -658,4 +659,24 @@ fn decode_base64(text: &str) -> Vec<u8> {
         }
     }
     out
+}
+
+#[test]
+fn a_mouse_step_forwards_the_drag_end_and_the_button_to_the_bridge() {
+    let action: StepAction = serde_json::from_value(json!({
+        "kind": "mouse", "action": "drag", "x": 1, "y": 2, "to_x": 3, "to_y": 4,
+    }))
+    .unwrap();
+    assert_eq!(
+        action.into_bridge_command(false, false),
+        json!({
+            "cmd": "mouse", "action": "drag", "x": 1, "y": 2, "to_x": 3, "to_y": 4,
+            "include_state": false, "include_text": false,
+        })
+    );
+    let action: StepAction = serde_json::from_value(json!({
+        "kind": "mouse", "action": "down", "x": 1, "y": 2, "button": "right",
+    }))
+    .unwrap();
+    assert_eq!(action.into_bridge_command(false, false)["button"], "right");
 }

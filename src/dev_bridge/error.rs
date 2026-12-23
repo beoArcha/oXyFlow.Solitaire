@@ -87,6 +87,22 @@ pub enum ProtocolError {
     InvalidModifier(String),
     #[error("unknown mouse action `{0}`")]
     InvalidMouseAction(String),
+    #[error("unknown mouse button `{0}`; the buttons are: left, right, middle")]
+    InvalidMouseButton(String),
+    #[error("`{field}` is only for the mouse actions {actions}")]
+    MouseField {
+        field: &'static str,
+        actions: &'static str,
+    },
+    #[error("`drag` needs its end: `to_x` and `to_y`")]
+    DragWithoutEnd,
+    #[error("`drag` cell {x},{y} is outside the {cols}x{rows} terminal")]
+    DragOutside {
+        x: u16,
+        y: u16,
+        cols: u16,
+        rows: u16,
+    },
     #[error("scale must be from 1 to {max}, got {scale}", max = images::MAX_SCALE)]
     InvalidScale { scale: u32 },
     #[error("`{0}` is not allowed in a script: the runner chooses the frame files")]

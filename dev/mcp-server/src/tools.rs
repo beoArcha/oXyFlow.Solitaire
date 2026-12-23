@@ -84,12 +84,18 @@ pub enum StepAction {
     },
     /// A mouse event at cell coordinates.
     Mouse {
-        /// `"move"`, `"down"`, `"up"`, `"click"`, `"double_click"` or `"right_click"`.
+        /// `"move"` (a drag while a button is held by `down`), `"down"`, `"up"`, `"click"`, `"double_click"`, `"right_click"`, `"drag"` (left button from `x`,`y` to `to_x`,`to_y` through the cells between), `"scroll_up"` or `"scroll_down"`.
         action: String,
         /// Column of the event, 0-based from the left edge.
         x: u16,
         /// Row of the event, 0-based from the top edge.
         y: u16,
+        /// Column where a `drag` ends.
+        to_x: Option<u16>,
+        /// Row where a `drag` ends.
+        to_y: Option<u16>,
+        /// `"left"` (default), `"right"` or `"middle"`; only for `down` and `up`.
+        button: Option<String>,
         /// Key modifiers held during the event (default none).
         modifiers: Option<Vec<String>>,
     },
@@ -136,12 +142,18 @@ impl StepAction {
                 action,
                 x,
                 y,
+                to_x,
+                to_y,
+                button,
                 modifiers,
             } => {
                 map.insert("cmd".to_owned(), Value::String("mouse".to_owned()));
                 map.insert("action".to_owned(), Value::String(action));
                 map.insert("x".to_owned(), Value::from(x));
                 map.insert("y".to_owned(), Value::from(y));
+                insert_opt(&mut map, "to_x", to_x);
+                insert_opt(&mut map, "to_y", to_y);
+                insert_opt(&mut map, "button", button);
                 insert_opt(&mut map, "modifiers", modifiers);
             }
             Self::Action { id } => {
