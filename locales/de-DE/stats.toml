@@ -15,8 +15,8 @@ copied = "Seed {seed} kopiert"
 copy_failed = "Seed konnte nicht kopiert werden — er wird hier angezeigt: {seed}"
 
 [mode]
-undo = "mit Rückgängig"
-no_undo = "ohne Rückgängig"
+undo = "mit Rückg."
+no_undo = "ohne Rückg."
 
 [outcome]
 won = "Gewonnen"
@@ -26,7 +26,7 @@ open = "Laufend"
 [summary]
 game = "Spiel"
 played = "Gespielt"
-won = "Gewonnen"
+won = "Siege"
 clean = "Ohne Neustart"
 rate = "Gewinnquote"
 best_time = "Bestzeit"

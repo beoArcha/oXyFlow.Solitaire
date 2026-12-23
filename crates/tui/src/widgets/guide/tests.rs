@@ -3,28 +3,32 @@
 
 use std::time::Instant;
 
-use oxysol_core::{DrawCount, Variant};
+use oxysol_core::{DrawCount, StockKind, Variant};
 use ratatui::text::Line;
 
-use super::{Guide, available_mark, keys, legend};
+use super::{Guide, available_mark, keys, legend, window_lines};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::i18n::{Locale, set_locale, t};
+use crate::i18n::{Locale, set_locale, t, tf};
+use crate::input::primary_key;
 use crate::screens::ViewCtx;
-use crate::settings::{GlyphMode, Settings};
-use crate::test_support::TRUE_COLOR;
+use crate::settings::{GlyphMode, Settings, WasteKey};
+use crate::test_support::{TRUE_COLOR, contains_wrapped};
 use crate::theme::{Theme, ThemeId};
 
 const MODES: [GlyphMode; 2] = [GlyphMode::Unicode, GlyphMode::Ascii];
 const KEYS_WIDTH: usize = 60;
 const LEGEND_WIDTH: usize = 200;
 
-fn with_ctx<R>(mode: GlyphMode, check: impl FnOnce(&ViewCtx<'_>) -> R) -> R {
+fn context_with<R>(
+    mode: GlyphMode,
+    settings: Settings,
+    check: impl FnOnce(&ViewCtx<'_>) -> R,
+) -> R {
     let glyphs = Glyphs::new(mode);
     let theme = Theme::new(ThemeId::Dark, crate::caps::ColorDepth::TrueColor);
-    let settings = Settings::for_caps(&TRUE_COLOR);
     let ctx = ViewCtx {
         theme: &theme,
         glyphs: &glyphs,
@@ -41,6 +45,10 @@ fn with_ctx<R>(mode: GlyphMode, check: impl FnOnce(&ViewCtx<'_>) -> R) -> R {
         playing_sample: None,
     };
     check(&ctx)
+}
+
+fn with_ctx<R>(mode: GlyphMode, check: impl FnOnce(&ViewCtx<'_>) -> R) -> R {
+    context_with(mode, Settings::for_caps(&TRUE_COLOR), check)
 }
 
 fn text(line: &Line<'_>) -> String {
@@ -154,4 +162,153 @@ fn the_legend_explains_the_focus_symbol_and_the_available_mark() {
             );
         });
     }
+}
+
+#[test]
+fn every_guide_label_fits_the_window_in_every_offered_locale() {
+    let static_keys = [
+        "board.guide.game_title",
+        "board.guide.goal_title",
+        "board.guide.keys_title",
+        "board.guide.mouse_title",
+        "board.guide.legend_title",
+        "board.guide.legend_focus",
+        "board.guide.legend_picked",
+        "board.guide.legend_target",
+        "board.guide.legend_hint",
+        "board.guide.legend_available",
+        "board.guide.arrows",
+        "board.guide.move",
+        "board.guide.back",
+        "board.guide.zoom",
+        "board.guide.copy_seed",
+        "board.guide.rules",
+        "board.guide.help",
+        "board.guide.winnable",
+        "board.guide.winnable_title",
+        "board.guide.winnable_note",
+        "board.guide.hint_best",
+        "board.guide.new_game",
+        "board.guide.mouse.click",
+        "board.guide.mouse.double_click",
+        "board.guide.mouse.right_click",
+    ];
+    let mut failures = Vec::new();
+    for locale in Locale::offered() {
+        set_locale(locale);
+        for variant in Variant::ALL {
+            let wins = vec![
+                tf("board.guide.win_deal", &[("level", "A"), ("moves", "60")]),
+                tf("board.guide.win_here", &[("level", "A"), ("moves", "60")]),
+            ];
+            let settings = Settings::for_caps(&TRUE_COLOR);
+            context_with(GlyphMode::Unicode, settings, |ctx| {
+                let content = Guide {
+                    variant,
+                    usable: &[],
+                    undo_allowed: true,
+                    game: &[],
+                    wins: &wins,
+                    listed: &[],
+                };
+                let width = crate::widgets::overlay::guide_window::TEXT_WIDTH;
+                let lines = window_lines(&content, width, ctx);
+                let drawn: Vec<String> = lines.iter().map(text).collect();
+                let context = format!("{locale:?} {variant:?}");
+                for line in &drawn {
+                    if crate::widgets::text::width(line) > width {
+                        failures.push(format!("{context}: line too wide: {line:?}"));
+                    }
+                }
+                let joined = drawn.join("\n");
+                for key in static_keys {
+                    let expected = t(key);
+                    if !contains_wrapped(&joined, &expected) {
+                        failures.push(format!("{context}: missing {key} {expected:?}"));
+                    }
+                }
+                let key = primary_key(BoardCommand::Winnable).unwrap_or_default();
+                let level_note = tf("board.guide.level_note", &[("key", &key)]);
+                if !contains_wrapped(&joined, &level_note) {
+                    failures.push(format!("{context}: missing level_note {level_note:?}"));
+                }
+                for win in &wins {
+                    if !contains_wrapped(&joined, win) {
+                        failures.push(format!("{context}: missing win line {win:?}"));
+                    }
+                }
+                let spec = variant.spec();
+                let quick = if spec.waste_moves {
+                    "board.guide.quick_waste"
+                } else {
+                    "board.guide.quick"
+                };
+                let mut expected_keys = vec![quick];
+                if spec.runs {
+                    expected_keys.push("board.guide.run");
+                }
+                expected_keys.push(if spec.pair_removal {
+                    "board.guide.select_pair"
+                } else {
+                    "board.guide.select"
+                });
+                if spec.stock == StockKind::DealRows {
+                    expected_keys.push("board.guide.deal_row");
+                } else if variant.has_stock() {
+                    expected_keys.push("board.guide.stock");
+                }
+                if variant.has_redeal() {
+                    expected_keys.push("board.guide.redeal");
+                }
+                if variant.has_stock() {
+                    expected_keys.push("board.guide.mouse.stock");
+                }
+                if variant.has_redeal() {
+                    expected_keys.push("board.guide.mouse.redeal");
+                }
+                for key in expected_keys {
+                    let expected = t(key);
+                    if !contains_wrapped(&joined, &expected) {
+                        failures.push(format!("{context}: missing {key} {expected:?}"));
+                    }
+                }
+                let goal = t(crate::screens::variant_ui(variant).goal_key);
+                if !contains_wrapped(&joined, &goal) {
+                    failures.push(format!("{context}: missing goal {goal:?}"));
+                }
+            });
+        }
+        let settings = Settings {
+            waste_key: WasteKey::SemiAutomatic,
+            best_move: false,
+            ..Settings::for_caps(&TRUE_COLOR)
+        };
+        context_with(GlyphMode::Unicode, settings, |ctx| {
+            let content = Guide {
+                variant: Variant::Klondike(DrawCount::One),
+                usable: &[],
+                undo_allowed: true,
+                game: &[],
+                wins: &[],
+                listed: &[],
+            };
+            let width = crate::widgets::overlay::guide_window::TEXT_WIDTH;
+            let lines = window_lines(&content, width, ctx);
+            let joined = lines.iter().map(text).collect::<Vec<_>>().join("\n");
+            for key in [
+                "board.guide.quick",
+                "board.guide.waste_to_here",
+                "board.guide.hint",
+            ] {
+                let expected = t(key);
+                if !contains_wrapped(&joined, &expected) {
+                    failures.push(format!(
+                        "{locale:?} semi-automatic: missing {key} {expected:?}"
+                    ));
+                }
+            }
+        });
+    }
+    set_locale(Locale::EnUs);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

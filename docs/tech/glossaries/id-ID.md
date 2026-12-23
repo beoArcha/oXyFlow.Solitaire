@@ -26,7 +26,7 @@ Indonesian texts in oXySol must use this glossary for consistency. Indonesian no
 | no undo | tanpa undo | Board header and statistics tag, short: `Tanpa undo` / `tanpa undo` (status: `Tidak ada yang bisa diurungkan`) |
 | undo / redo | urungkan / ulangi | Undo takes a move back; `ulangi` is for a move action, while restarting a game is `mulai ulang` |
 | win rate | tingkat kemenangan | Statistics column, short: `% menang` |
-| best time | waktu terbaik | Statistics column |
+| best time | waktu terbaik | Statistics column: `Tercepat` |
 | fewest moves | min. langkah | Statistics column, short for the 100-column width |
 | unknown (solvable?) | belum pasti | Solvability not decided: `Pembagian ini: belum pasti` |
 | not checked | belum diperiksa | Solvability not checked (statistics legend) |
@@ -69,7 +69,7 @@ Indonesian texts in oXySol must use this glossary for consistency. Indonesian no
 | dock (help window) | sematkan | Dock the help window to a side: `sematkan` |
 | achievement | prestasi | Screen: `Prestasi` |
 | statistics | statistik | — |
-| streak | beruntun | A win streak is a win `beruntun` in prose |
+| streak | beruntun | A win streak is a win `beruntun` in prose; statistics column: `Deret` |
 | assisted | dibantu | Statistics assist tag |
 | low vision | penglihatan rendah | Accessibility mode |
 | guide (panel) | panduan | Side panel with hints for the focused card and the keys |

@@ -18,12 +18,13 @@ use crate::action::{Nav, SettingsInput};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::i18n::{Locale, set_locale, t};
+use crate::i18n::{Locale, set_locale, t, tf};
+use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, sound_styles};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, contains_wrapped, sound_styles};
 use crate::theme::{Theme, ThemeId};
 
 fn active_tab_label(tab: Tab) -> String {
@@ -208,7 +209,7 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
     }
 }
 
-fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
+fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &mut Vec<String>) {
     use std::time::Instant;
 
     use ratatui::Terminal;
@@ -268,6 +269,52 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
                 "{locale:?} {tab:?} missing focus on {field:?}:\n{}",
                 lines.join("\n")
             );
+            let description = field.describe(ctx.font);
+            if !contains_wrapped(&text, &description) {
+                failures.push(format!(
+                    "{locale:?} {caps:?} {tab:?} {field:?} description cut: {description:?}"
+                ));
+            }
+            let footer = lines.last().cloned().unwrap_or_default();
+            let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
+            let next = primary_key(Nav::FocusNext).unwrap_or_default();
+            for expected in [
+                tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]),
+                format!(
+                    "{} {}",
+                    primary_key(Nav::Back).unwrap_or_default(),
+                    t("help.action.back")
+                ),
+                format!(
+                    "{} {}",
+                    primary_key(Nav::Help).unwrap_or_default(),
+                    t("help.action.help")
+                ),
+            ] {
+                if !footer.contains(&expected) {
+                    failures.push(format!(
+                        "{locale:?} {caps:?} {tab:?} {field:?} footer cut: {expected:?} in {footer:?}"
+                    ));
+                }
+            }
+            let unavailable =
+                super::super::values::is_unavailable(*field, ctx.audio_status.is_ready(), ctx.font);
+            if !unavailable {
+                let (action_key, label_key) = if field.is_sound_row() {
+                    (Nav::Select, "settings.footer.toggle")
+                } else if *field == Field::Sound(SoundField::Player) {
+                    (Nav::Select, "settings.footer.open")
+                } else {
+                    (Nav::Select, "settings.footer.change")
+                };
+                let key = primary_key(action_key).unwrap_or_default();
+                let expected = format!("{key} {}", t(label_key));
+                if !footer.contains(&expected) {
+                    failures.push(format!(
+                        "{locale:?} {caps:?} {tab:?} {field:?} footer cut: {expected:?} in {footer:?}"
+                    ));
+                }
+            }
             screen.handle(&null, Some(SettingsInput::Nav(Nav::Down)), &ctx);
         }
         screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
@@ -277,13 +324,15 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
 #[test]
 fn all_sixteen_locales_fit_at_100_by_30_across_all_five_tabs() {
     assert_eq!(Locale::ALL.len(), 16);
+    let mut failures = Vec::new();
     for locale in Locale::ALL {
         set_locale(locale);
         for caps in [TRUE_COLOR, PLAIN] {
-            check_locale_fit_at_100_by_30(locale, caps);
+            check_locale_fit_at_100_by_30(locale, caps, &mut failures);
         }
     }
     set_locale(Locale::EnUs);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 fn check_active_tab_style(theme_id: ThemeId, unicode: bool) {

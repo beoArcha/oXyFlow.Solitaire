@@ -382,6 +382,21 @@ straight box borders, `Now:` / `Do:` strip keeping its fixed tail, `Help` keepin
 (`COMMON_WIDTHS` in `crates/tui/src/widgets/overlay/help.rs`), and Settings/Quick options button
 rows wrapping cleanly instead of overflowing.
 
+Automated fit coverage for P9-03:
+
+| Test | What it checks |
+|---|---|
+| `app::tests::locale_fit::every_offered_locale_shows_whole_text_at_100_by_30` | At `100×30` in every offered locale: main menu, seed typing and refusal, seed levels, game search, board `Now:`/`Do:` rows, Guide window (all scroll pages), Moves window entries and reasons, Quick options rows and descriptions, confirmation and alert dialogs, Statistics empty and filled (summary with the clean column, history header, legend, buttons and position), Achievements empty and filled |
+| `screens::settings::tests::tabs::all_sixteen_locales_fit_at_100_by_30_across_all_five_tabs` | Settings tab bar, every row, focused description and footer on all five tabs, both glyph sets, every offered locale |
+| `screens::board::tests::locale_fit::the_guide_and_moves_panels_have_no_cut_section_text_at_130_by_40_in_every_offered_locale` | Both side panels at `130×40`, all variants and offered locales: no shortened section or entry text |
+| `widgets::guide::tests::every_guide_label_fits_the_window_in_every_offered_locale` | Every `board.guide.*` label, win note and goal in the Guide window width, all variants and offered locales, including the semi-automatic waste key and hint modes |
+| `widgets::overlay::moves_window::tests::every_label_and_its_reasons_fit_the_window_at_100_by_30_in_every_offered_locale` | Every `board.moves.*` title, label and applicable reason in the Moves window at `100×30`, every offered locale |
+| `screens::stats::tests` and the other existing locale fit tests | Player, Help/How to play, Dock, Win, No moves, No win, searching, alarms and theme/achievement screens at `100×30` |
+
+Known limit at `100×30` outside the tested history: a Statistics summary row combining the
+longest variant name with the longest mode name in one row is wider than 100 columns in
+`de-DE` (104), `es-ES` (102), `nl-NL` (107) and `ro-RO` (102).
+
 ## Accessibility audit items (P9-04)
 
 Rules from `AGENTS.md` and `docs/tech/architecture/tui.md`:
