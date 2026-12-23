@@ -1,0 +1,48 @@
+# Karty, motywy i dźwięk
+
+Wszystko z tej strony jest w **Ustawieniach**. Zakładka **Popularne** zbiera to, co ludzie zmieniają najczęściej. Na
+zakładkach z obrazkami podgląd obok listy pokazuje zmianę, zanim ją zachowasz.
+
+## Karty
+
+- **Dziewięć stylów awersów:** Międzynarodowy, Francuski, Niemiecki, Włoski, Hiszpański, Portugalski, Szwajcarski,
+  Węgierski i Rosyjski, każdy z własnymi znakami kolorów albo literami na waletach, damach i królach.
+- **Trzy style rewersów:** Kratka, Ornament i Bałwanki. **Kolor rewersów** wybiera się osobno.
+- **Kolor awersów:** kolor motywu, biały, kremowy, jasnoszary albo ciemny.
+- **Talia czterokolorowa:** piki są czarne, kiery czerwone, kara niebieskie, a trefle zielone.
+- **Rozmiar kart:** `]` powiększa karty, `[` je zmniejsza, a `0` pozwala grze wybrać rozmiar dopasowany do okna.
+- **Stół:** jego kolor (kolor motywu, zielony filc, niebieski, czerwony, szary, brązowy albo czarny) i faktura
+  (gładki, filc albo liniowany).
+
+## Motywy
+
+Motyw to zestaw kolorów dla całej gry. Jest ich jedenaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
+Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night i Miamski dzień. Siedem z nich jest na stronie
+[Obrazki z gry](gallery.md#themes).
+
+Możesz też zrobić własny: wstaw plik o nazwie `theme.toml` do [folderu gry](questions.md#files). Wtedy pojawi się na
+liście jako **Własny**, jeśli jego kolory są wystarczająco łatwe do odczytania.
+
+## Czcionka kart {#card-font}
+
+Gra nie potrzebuje żadnej specjalnej czcionki. Jeśli chcesz ładniejszych obrazków kart, ma własną czcionkę
+**oXySol Mono**.
+
+1. **Zainstaluj czcionkę.** Jeśli gra jest zainstalowana, nie musisz nic robić. Jeśli używasz wersji bez instalowania,
+   otwórz folder `fonts` obok gry i zainstaluj plik `oXySolMono-Regular.ttf`.
+2. **Pozwól terminalowi jej użyć.** W klasycznej konsoli Windows ustaw w Ustawieniach, na zakładce Ekran,
+   **Czcionka oXySol** na Tak. W każdym innym terminalu wybierz czcionkę `oXySol Mono` w jego ustawieniach.
+3. **Wybierz ją w ustawieniu Symbole** w Ustawieniach, na zakładce Ekran. Gra pokazuje kilka znaków kart i pyta, czy
+   wyglądają dobrze. Jeśli odpowiesz Nie, nic się nie zmieni.
+
+## Dźwięk i muzyka
+
+Zakładka **Dźwięk** ma przełącznik i głośność dla muzyki, efektów gry, efektów wygranej i efektów menu.
+
+- **Brzmienie:** Łagodne albo Retro. Zmienia ono, jak brzmi każdy dźwięk i każdy utwór.
+- **Muzyka:** Jazz, Pop, Electro, Spokojna i Święta zimowe. Utwory świąteczne to zimowe kolędy i są wyłączone,
+  dopóki ich nie włączysz. Muzyka gra tylko w trakcie gry albo także w menu.
+- **Celebracja wygranej:** Werbel, Fanfary albo Losowa.
+- **Odtwarzacz:** posłuchaj w całości każdego utworu.
+
+W wersji dla Linuksa bez instalowania nie ma dźwięku, podobnie jak przy grze przez połączenie zdalne (SSH).

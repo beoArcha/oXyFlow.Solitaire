@@ -1,7 +1,6 @@
-# Zrzuty ekranu i animacje
+# Obrazki z gry
 
-Każdy obraz na tej stronie powstał z prawdziwej gry za pomocą `cargo xtask-art screenshots`, więc pokazuje to, co
-rysuje program.
+Gra sama rysuje każdy obrazek na tej stronie, więc to właśnie zobaczysz.
 
 ## Gry
 
@@ -79,13 +78,13 @@ rysuje program.
 
 ### Ruch
 
-![Animacja: kursor podnosi asa trefl i kładzie go na stosie końcowym](../img/pl/anim-move.svg)
+![Animacja: kursor podnosi asa trefl i kładzie go na stos końcowy](../img/pl/anim-move.svg)
 
-Jeśli system prosi o ograniczenie ruchu, animacje pokazują ostatnią klatkę zamiast się poruszać.
+Jeśli system prosi o ograniczenie ruchu, animacje pokazują swoją ostatnią klatkę zamiast się poruszać.
 
-## Motywy
+## Motywy {#themes}
 
-Siedem motywów, każdy na tej samej pozycji:
+Siedem z jedenastu motywów, każdy z tymi samymi kartami:
 
 ![Motyw Ciemny](../img/pl/theme-dark.svg)
 

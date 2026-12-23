@@ -37,8 +37,11 @@
   - [Canfield](pl/rules/canfield.md)
   - [La Belle Lucie](pl/rules/belle_lucie.md)
 - [Sterowanie](pl/controls.md)
-- [Zrzuty ekranu i animacje](pl/gallery.md)
-- [Funkcje](pl/features.md)
+- [Pytania i odpowiedzi](pl/questions.md)
+- [Karty, motywy i dźwięk](pl/looks.md)
+- [Ułatwienia dostępu](pl/accessibility.md)
+- [Obrazki z gry](pl/gallery.md)
+- [Wszystko, co potrafi](pl/features.md)
 - [Zbuduj ze źródeł](pl/build.md)
 
 ---

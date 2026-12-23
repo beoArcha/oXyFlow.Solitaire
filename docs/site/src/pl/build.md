@@ -1,27 +1,32 @@
 # Zbuduj ze źródeł
 
-Budujesz gałąź `release`, czyli ostatni commit, który przeszedł pełną kontrolę w systemach Linux, Windows i macOS.
+Większość osób nie potrzebuje tej strony: na [stronie pobierania](install.md) jest gotowa gra dla Windows, Maca
+i Linuksa. Skrypty i wszystkie ich opcje opisano w pełni w
+[`build/README.md`](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/build/README.md).
 
-## Przez skrypt instalacyjny (zalecane)
+Budujesz gałąź `release`, czyli ostatni commit, który przeszedł pełne sprawdzenie w systemach Linux, Windows i macOS.
 
-Skrypty w katalogu `build/` najpierw sprawdzają wszystkie wymagane zależności, a dopiero potem budują i instalują
-`oxysol` w `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` w systemie Windows):
+## Skrypty instalacyjne (zalecane)
+
+Skrypty w katalogu `build/` sprawdzają każdą wymaganą zależność, zanim zbudują i zainstalują `oxysol`
+w `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` w systemie Windows):
 
 - `--check` — zatrzymuje się przy pierwszej brakującej zależności z niezerowym kodem wyjścia.
-- `--list` — wypisuje wszystkie brakujące zależności wraz z dokładnym poleceniem instalacji dla tego systemu.
-- `--install` — pyta o zgodę przed instalacją brakujących zależności przez menedżer pakietów, sprawdza ponownie i
-  buduje dopiero wtedy, gdy drugie sprawdzenie przejdzie.
+- `--list` — wypisuje wszystkie brakujące zależności i polecenie instalacji dla Twojego systemu.
+- `--install` — pyta przed instalacją brakujących zależności przez menedżer pakietów, sprawdza ponownie i
+  buduje tylko wtedy, gdy drugie sprawdzenie przejdzie.
 - `--no-audio` — pomija sprawdzanie ALSA i `pkg-config` w systemie Linux i buduje z `--no-default-features`.
 
 Bez flagi trybu interaktywny terminal pyta, którego trybu użyć; uruchomienie nieinteraktywne działa jak `--list`.
 
-**Linux i macOS** (tryby `--check` i `--list` sprawdzone w CI; `--install` jeszcze niesprawdzone):
+**Linux i macOS** (tryby `--check` i `--list` sprawdzone w CI; tryb `--install` jeszcze niesprawdzony):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
 ```
 
-**Windows (PowerShell)** (tryby `--check` i `--list` sprawdzone w systemie Windows; `--install` jeszcze niesprawdzone):
+**Windows (PowerShell)** (tryby `--check` i `--list` sprawdzone w systemie Windows; tryb `--install` jeszcze
+niesprawdzony):
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
@@ -29,18 +34,16 @@ curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/bui
 
 Zamień `--list` na `--install`, aby zainstalować brakujące zależności i zbudować grę.
 
-## Ręcznie
+## Ręczne kroki
 
-**Potrzebny jest Rust.** Zainstaluj go przez [rustup](https://rustup.rs). Dokładna wersja narzędzi jest przypięta w
-pliku `rust-toolchain.toml`; rustup sam ją znajdzie i zainstaluje przy pierwszej kompilacji, więc nic więcej nie
-trzeba ustawiać. Kompilacja buduje też odrobinę kodu w C (SQLite), więc potrzebny jest kompilator C:
+**Potrzebny jest Rust.** Zainstaluj go przez [rustup](https://rustup.rs). Dokładna wersja narzędzi jest zapisana w `rust-toolchain.toml`; rustup sam ją znajdzie i zainstaluje przy pierwszej kompilacji, więc nic więcej nie trzeba ustawiać. Kompilacja buduje też trochę kodu w C (SQLite), więc potrzebny jest kompilator C:
 
-- **Windows:** Visual Studio Build Tools (lub Visual Studio) z pakietem „Programowanie aplikacji klasycznych w
-  języku C++” (ang. „Desktop development with C++”). rustup proponuje ich instalację.
+- **Windows:** Visual Studio Build Tools (albo Visual Studio) z pakietem „Programowanie aplikacji klasycznych w języku
+  C++” (ang. „Desktop development with C++”). rustup proponuje ich instalację.
 - **macOS:** narzędzia wiersza poleceń Xcode: `xcode-select --install`.
-- **Linux:** kompilator C (`gcc` lub `cc`), `curl` i `tar`. Dla dźwięku także `pkg-config` i nagłówki ALSA, na przykład
-  `sudo apt install build-essential pkg-config libasound2-dev` w Debianie i Ubuntu. Bez nich zbuduj program poleceniem
-  `cargo build --release --no-default-features`, które pomija dźwięk.
+- **Linux:** kompilator C (`gcc` lub `cc`), `curl` i `tar`. Do dźwięku potrzebne są też `pkg-config` i nagłówki ALSA, na
+  przykład `sudo apt install build-essential pkg-config libasound2-dev` w Debianie i Ubuntu. Bez nich zbuduj program
+  poleceniem `cargo build --release --no-default-features`, które pomija dźwięk.
 
 Pierwsza kompilacja trwa kilka minut.
 
@@ -80,22 +83,22 @@ cargo build --release
 ./target/release/oxysol
 ```
 
-## Gdzie ląduje program
+## Gdzie trafia program
 
-Kompilacja zapisuje program w `target/release/oxysol` (w systemie Windows `target\release\oxysol.exe`) wewnątrz
+Kompilacja zapisuje program w `target/release/oxysol` (w systemie Windows `target\release\oxysol.exe`) w środku
 rozpakowanego folderu. Uruchom go stamtąd albo skopiuj do folderu z listy `PATH`.
 
-## Inaczej: cargo install
+## Alternatywa: cargo install
 
-Jeśli wolisz, cargo może pobrać, zbudować i zainstalować program jednym poleceniem. Obowiązują te same wymagania
-co wyżej.
+Jeśli wolisz, cargo może pobrać, zbudować i zainstalować program jednym krokiem. Potrzebuje tych samych wymagań co
+wyżej.
 
 ```sh
 cargo install --git https://github.com/beoArcha/oXyFlow.Solitaire --branch release --locked oxysol
 ```
 
 Polecenie umieszcza `oxysol` w folderze `bin` cargo (`~/.cargo/bin`, a w systemie Windows
-`%USERPROFILE%\.cargo\bin`), który rustup dodaje do `PATH`. Potem uruchom `oxysol`. Sprawdzone w systemie
-Windows 10 dnia 2026-11-19; w systemach Linux i macOS jeszcze niesprawdzone.
+`%USERPROFILE%\.cargo\bin`), który rustup dodaje do `PATH`. Potem uruchom `oxysol`. Sprawdzone w systemie Windows 10
+dnia 2026-11-19; w systemach Linux i macOS jeszcze niesprawdzone.
 
 Aby zaktualizować, powtórz kroki: pobrane archiwum zawsze zawiera najnowszą gałąź `release`.
