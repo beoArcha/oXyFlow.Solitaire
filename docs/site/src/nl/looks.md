@@ -1,0 +1,54 @@
+# Kaarten, thema's en geluid
+
+Alles op deze pagina staat in **Instellingen**. Het tabblad **Populair** bundelt wat mensen het vaakst veranderen. Op
+de tabbladen met
+afbeeldingen toont een voorbeeld naast de lijst een wijziging voordat je die bevestigt.
+
+## Kaarten
+
+- **Negen voorkantstijlen:** Internationaal, Frans, Duits, Italiaans, Spaans, Portugees, Zwitsers, Hongaars en Russisch, elk
+  met zijn eigen kleurtekens of letters op de boeren, vrouwen en koningen.
+- **Drie achterkantstijlen:** Rooster, Ornament en Sneeuwpoppen. De **kleur van de achterkant** is een aparte keuze.
+- **Kleur van de voorkant:** de kleur van het thema, wit, ivoor, lichtgrijs of donker.
+- **Vierkleurendek:** schoppen zwart, harten rood, ruiten blauw en klaveren groen.
+- **Kaartgrootte:** `]` maakt de kaarten groter, `[` maakt ze kleiner en `0` laat het spel de grootte kiezen die in het
+  venster past.
+- **Tafel:** de kleur (die van het thema, groen laken, blauw, rood, grijs, bruin of zwart) en de structuur (effen, vilt of
+  gelijnd).
+
+## Thema's
+
+Een thema is een set kleuren voor het hele spel. Er zijn er elf: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
+Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night en Miami-dag. Zeven daarvan staan in de
+[afbeeldingen](gallery.md#themes).
+
+Je kunt ook zelf een thema maken: zet een bestand met de naam `theme.toml` in de
+[map van het spel](questions.md#files). Het verschijnt dan in de lijst als **Aangepast**, als de kleuren makkelijk genoeg
+leesbaar zijn.
+
+## Het kaartlettertype {#card-font}
+
+Het spel heeft geen speciaal lettertype nodig. Wil je mooiere kaartafbeeldingen, dan heeft het zijn eigen lettertype,
+**oXySol Mono**.
+
+1. **Installeer het lettertype.** Als je het spel hebt geïnstalleerd, is dat al gebeurd. Gebruik je het zonder installeren,
+   open dan de map `fonts` naast het spel en installeer het bestand `oXySolMono-Regular.ttf`.
+2. **Laat je terminal het gebruiken.** In de klassieke Windows-console zet je **oXySol-lettertype** op Aan in
+   Instellingen, Scherm.
+   Kies in elke andere terminal het lettertype `oXySol Mono` in de instellingen van die terminal.
+3. **Kies het onder Symbolen** in Instellingen, Scherm. Het spel toont een paar kaartsymbolen en vraagt of ze er goed
+   uitzien.
+   Antwoord je met Nee, dan verandert er niets.
+
+## Geluid en muziek
+
+Het tabblad **Geluid** heeft een schakelaar en een volume voor de muziek, de spelgeluiden, de winst en het menu.
+
+- **Klankkleur:** Zacht of Retro. Het verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
+- **Muziek:** jazz, pop, electro, rustig en winterfeestdagen. De stukken van winterfeestdagen zijn winterliederen en
+  staan uit
+  tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.
+- **Winstviering:** een tromgeroffel, fanfares of een willekeurige keuze.
+- **Muziekspeler:** beluister elk stuk helemaal.
+
+Er is geen geluid in de Linux-versie zonder installatie, of als je via een externe (SSH-)verbinding speelt.

@@ -1,0 +1,193 @@
+{
+  "description": "oXySol: drieëntwintig gratis solitairespellen in één klein programma voor Windows, Mac en Linux. Speel met de muis of het toetsenbord.",
+  "menu": {
+    "home": "Start",
+    "download": "Downloaden",
+    "language": "Taal",
+    "skip": "Ga naar de tekst",
+    "contents": "Inhoud",
+    "toggle": "Menu tonen of verbergen",
+    "theme": "De kleuren van deze pagina veranderen",
+    "search": "Deze site doorzoeken",
+    "code": "Broncode op GitHub",
+    "pages": "Vorige en volgende pagina",
+    "previous": "Vorige pagina",
+    "next": "Volgende pagina"
+  },
+  "suggestion": {
+    "text": "Deze pagina is ook in het Nederlands.",
+    "open": "Lees verder in het Nederlands",
+    "close": "Sluiten"
+  },
+  "home": {
+    "tagline": "Drieëntwintig solitairespellen in één klein programma",
+    "lead": "Klondike, Spider, FreeCell en nog veel meer, te spelen met de muis of het toetsenbord. Gratis, zonder advertenties en zonder account, en je hebt geen internet nodig.",
+    "button": "Download het spel",
+    "button_for": "Download voor {system}",
+    "under": "Versie {version}, voor Windows, Mac en Linux",
+    "picture": "Een spel Klondike in oXySol: zeven kolommen kaarten op een groene tafel",
+    "terminal_title": "Het werkt in een terminal. Wat is dat?",
+    "terminal": "Een terminal is een gewoon venster dat alleen tekst toont. oXySol tekent zijn kaarten daar met tekens en kleuren. In Windows start je het vanuit het Startmenu zoals elk ander programma. Op een Mac typ je één woord: <code>oxysol</code>.",
+    "why_title": "Waarom je het leuk zult vinden",
+    "why": [
+      [
+        "Spellen die je kunt winnen",
+        "Vraag om een spel dat bewezen winbaar is, of kies een van vijf moeilijkheidsniveaus."
+      ],
+      [
+        "Hulp als je die nodig hebt",
+        "Hints, zetten ongedaan maken en een paneel met elke zet die je nu kunt doen."
+      ],
+      [
+        "Vriendelijk voor je ogen",
+        "Grote kaarten, sterk contrast, modi voor kleurblindheid, en tekens naast de kleuren."
+      ],
+      [
+        "Jouw taal",
+        "Het spel is er in zestien talen. Je kunt op elk moment wisselen."
+      ]
+    ],
+    "more_title": "Kijk verder",
+    "more": [
+      [
+        "rules.html",
+        "Regels van elk spel"
+      ],
+      [
+        "controls.html",
+        "Toetsen en muis"
+      ],
+      [
+        "questions.html",
+        "Vragen en antwoorden"
+      ],
+      [
+        "looks.html",
+        "Kaarten, thema's en geluid"
+      ],
+      [
+        "accessibility.html",
+        "Toegankelijkheid"
+      ],
+      [
+        "gallery.html",
+        "Afbeeldingen"
+      ],
+      [
+        "features.html",
+        "Alles wat het kan"
+      ]
+    ],
+    "languages_title": "Deze site in jouw taal",
+    "mistake": "Zie je een fout in de vertaling of in het spel? <a href=\"{issues}\">Stuur ons een bericht</a>, ook in het Nederlands."
+  },
+  "download": {
+    "title": "Download oXySol",
+    "lead": "Versie {version}. Gratis, in alle zestien talen. Kies je computer en volg dan de stappen naar je eerste spel.",
+    "phone": "oXySol is voor computers, niet voor telefoons of tablets. Open deze pagina op je computer om het te downloaden.",
+    "yours": "Dit lijkt op je computer",
+    "jump": "Ga naar:",
+    "install": "Installeren",
+    "install_best": "De beste keuze voor de meesten",
+    "portable": "Zonder installeren",
+    "steps_install": "Van download tot het eerste spel",
+    "steps_portable": "Stappen zonder installeren",
+    "update": "Bijwerken naar een nieuwe versie",
+    "remove": "Het spel verwijderen",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 of 11",
+      "install_text": "Het spel verschijnt in het Startmenu en je verwijdert het zoals elk ander programma. Je hebt geen beheerderswachtwoord nodig.",
+      "portable_text": "Pak de map uit en start het spel. Alles blijft in die map, ook op een usb-stick.",
+      "files_install": [
+        "Download het installatieprogramma",
+        "Voor een ARM-processor"
+      ],
+      "files_portable": [
+        "Download de map",
+        "Voor een ARM-processor"
+      ],
+      "which": "Weet je niet welke processor je hebt? Voor vrijwel elke pc is de grote knop goed. Heeft je pc een Snapdragon-processor, neem dan het ARM-bestand. Windows toont dat onder Instellingen, Systeem, Info, „Type systeem”.",
+      "steps": [
+        "Open het bestand dat je hebt gedownload. Het staat in je map <b>Downloads</b>.",
+        "Windows kan een blauw venster tonen, <b>„Windows heeft uw pc beschermd”</b>. Dat komt omdat het bestand niet is ondertekend: een certificaat kost geld, en dit spel is gratis. Klik op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>.",
+        "Het installatieprogramma is alleen in het Engels. Accepteer de licentie (<b>I accept the agreement</b>) en klik daarna op <b>Next</b> tot de installatie klaar is. De rest kun je laten zoals hij is.",
+        "Open het <b>Startmenu</b>, typ <b>oXySol</b> en druk op <kbd>Enter</kbd>. Het spel vult het scherm.",
+        "Bij de eerste start biedt het spel zijn modus voor slechtziendheid aan; kies <b>Niet nu</b> als je die niet nodig hebt. Kies daarna met de muis of de pijltjestoetsen <b>Nieuw spel</b> en een spel, bijvoorbeeld Klondike. Druk op <kbd>?</kbd> voor hulp en op <kbd>q</kbd> om af te sluiten."
+      ],
+      "steps_portable": [
+        "Open de map <b>Downloads</b>, klik met de rechtermuisknop op het bestand en kies <b>Alles uitpakken</b>. Start het spel niet vanuit het zip-bestand.",
+        "Open de nieuwe map en dubbelklik op <b>oxysol</b> (of <b>oxysol.exe</b>).",
+        "Toont Windows <b>„Windows heeft uw pc beschermd”</b>, klik dan op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>."
+      ],
+      "update": "Download het nieuwe installatieprogramma en voer het uit. Je spellen, statistieken en instellingen blijven bewaard. Zonder installeren: pak de nieuwe map uit en kopieer de map <b>data</b> uit de oude map erin.",
+      "remove": "Open Instellingen, Apps, Geïnstalleerde apps, zoek oXySol en kies <b>Verwijderen</b>. Je opgeslagen spellen blijven staan in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> tot je die map verwijdert. Zonder installeren: verwijder de map van het spel."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Apple-chip: M1 of nieuwer",
+      "install_text": "Zet het spel op je Mac. Je start het door één woord te typen in de app Terminal; er is geen pictogram tussen je apps.",
+      "portable_text": "Pak de map uit en dubbelklik op het spel. Alles blijft in die map.",
+      "files_install": [
+        "Download het installatieprogramma"
+      ],
+      "files_portable": [
+        "Download de map"
+      ],
+      "which": "Open het Apple-menu, Over deze Mac. Staat op de regel „Chip” Apple, dan is dit bestand voor jou. Voor een Mac met een Intel-processor is er geen download, maar je kunt <a href=\"{build}\">het spel zelf bouwen</a>.",
+      "steps": [
+        "Open het bestand dat je hebt gedownload. macOS meldt dat het bestand niet kan worden gecontroleerd, omdat het niet is ondertekend door een geregistreerde ontwikkelaar. Klik op <b>Gereed</b>.",
+        "Open <b>Systeeminstellingen</b> en daarna <b>Privacy en beveiliging</b>. Scroll omlaag naar <b>Beveiliging</b> en klik naast de naam van het bestand op <b>Toch openen</b>. Bevestig met je wachtwoord.",
+        "Volg het installatieprogramma tot het einde.",
+        "Druk op <kbd>Command</kbd>+<kbd>Spatie</kbd>, typ <b>Terminal</b> en druk op <kbd>Enter</kbd>. Er opent een venster met tekst.",
+        "Maak dat venster zo groot als je kunt: het spel heeft 100 kolommen en 30 rijen nodig. Typ daarna <code>oxysol</code> en druk op <kbd>Enter</kbd>.",
+        "Bij de eerste start biedt het spel zijn modus voor slechtziendheid aan; kies <b>Niet nu</b> als je die niet nodig hebt. Kies daarna <b>Nieuw spel</b> en een spel, bijvoorbeeld Klondike. Druk op <kbd>?</kbd> voor hulp en op <kbd>q</kbd> om af te sluiten."
+      ],
+      "steps_portable": [
+        "Dubbelklik op het bestand dat je hebt gedownload. Er verschijnt een map naast het bestand.",
+        "Open de map en dubbelklik op <b>oxysol</b>. macOS stopt het de eerste keer: klik op <b>Gereed</b> en sta het daarna toe via <b>Systeeminstellingen</b>, <b>Privacy en beveiliging</b>, <b>Toch openen</b>.",
+        "Dubbelklik opnieuw op <b>oxysol</b>. Het opent in een Terminalvenster; maak dat venster zo groot als je kunt."
+      ],
+      "update": "Download het nieuwe installatieprogramma en voer het uit. Je spellen, statistieken en instellingen blijven bewaard. Zonder installeren: pak de nieuwe map uit en kopieer de map <b>data</b> uit de oude map erin.",
+      "remove": "Open Terminal, typ <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, druk op <kbd>Enter</kbd> en voer je wachtwoord in. Je opgeslagen spellen blijven staan in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Zonder installeren: verwijder de map van het spel."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora en anderen",
+      "install_text": "Het spel verschijnt tussen je programma's, met geluid. Het eerste bestand is voor Ubuntu 22.04, Debian 12 en nieuwer, het tweede voor Fedora 44 en nieuwer.",
+      "portable_text": "Voor elke andere Linux. Alles blijft in één map. Deze versie heeft geen geluid.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb voor ARM",
+        ".rpm voor ARM"
+      ],
+      "files_portable": [
+        "Download de map",
+        "Voor een ARM-processor"
+      ],
+      "which": "ARM is de processor van een Raspberry Pi en van sommige laptops. Typ <code>uname -m</code> in een terminal: <code>x86_64</code> betekent de gewone bestanden, <code>aarch64</code> de ARM-bestanden.",
+      "steps": [
+        "Open een terminal in de map met het bestand. In veel bestandsbeheerders kan dat met een rechtermuisklik in de map.",
+        "Typ op Ubuntu of Debian <code>sudo apt install ./{deb}</code>. Typ op Fedora <code>sudo dnf install ./{rpm}</code>. De pakketten zijn niet ondertekend, dus je systeem kan om bevestiging vragen. Als er om je wachtwoord wordt gevraagd, typ het en druk op <kbd>Enter</kbd>; tijdens het typen verschijnt er niets.",
+        "Maak het terminalvenster groot: het spel heeft 100 kolommen en 30 rijen nodig. Typ <code>oxysol</code> en druk op <kbd>Enter</kbd>, of start oXySol vanuit je lijst met programma's.",
+        "Bij de eerste start biedt het spel zijn modus voor slechtziendheid aan; kies <b>Niet nu</b> als je die niet nodig hebt. Kies daarna <b>Nieuw spel</b> en een spel, bijvoorbeeld Klondike. Druk op <kbd>?</kbd> voor hulp en op <kbd>q</kbd> om af te sluiten."
+      ],
+      "steps_portable": [
+        "Pak het bestand uit met je bestandsbeheerder, of met <code>tar -xzf</code> en de naam ervan.",
+        "Open een terminal in de nieuwe map, maak het venster groot, typ <code>./oxysol</code> en druk op <kbd>Enter</kbd>."
+      ],
+      "update": "Download het nieuwe pakket en installeer het op dezelfde manier. Je spellen, statistieken en instellingen blijven bewaard. Zonder installeren: pak de nieuwe map uit en kopieer de map <b>data</b> uit de oude map erin.",
+      "remove": "Typ <code>sudo apt remove oxysol</code> of <code>sudo dnf remove oxysol</code>. Je opgeslagen spellen blijven staan in <code>~/.local/share/oxysol</code>. Zonder installeren: verwijder de map van het spel."
+    },
+    "other_title": "Goed om te weten",
+    "other": [
+      "<b>„Terminal te klein”?</b> Maak het venster groter, of maak de tekst kleiner met <kbd>Ctrl</kbd>+<kbd>-</kbd> (op een Mac <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>De verkeerde taal?</b> Klik op de vlag linksboven in het hoofdmenu, of open Instellingen.",
+      "<b>Ziet het beeld er vreemd uit?</b> Zie je vierkantjes of vraagtekens, start het spel dan met <code>oxysol --ascii</code>.",
+      "<b>Een bestand controleren:</b> de <a href=\"{sums}\">lijst met controlesommen</a> toont of je download compleet en ongewijzigd is.",
+      "<b>Een andere versie:</b> alle versies staan op de <a href=\"{releases}\">pagina met releases</a>.",
+      "<b>Een ander systeem:</b> zie <a href=\"{build}\">Bouwen vanuit de broncode</a>."
+    ]
+  }
+}

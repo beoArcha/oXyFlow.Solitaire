@@ -152,7 +152,10 @@
   - [Canfield](nl/rules/canfield.md)
   - [La Belle Lucie](nl/rules/belle_lucie.md)
 - [Bediening](nl/controls.md)
-- [Schermafbeeldingen en animaties](nl/gallery.md)
+- [Vragen en antwoorden](nl/questions.md)
+- [Kaarten, thema's en geluid](nl/looks.md)
+- [Toegankelijkheid](nl/accessibility.md)
+- [Afbeeldingen](nl/gallery.md)
 - [Functies](nl/features.md)
 - [Bouwen vanuit de broncode](nl/build.md)
 
