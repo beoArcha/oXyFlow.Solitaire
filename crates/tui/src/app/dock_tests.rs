@@ -583,3 +583,52 @@ fn docked_rules_stays_at_the_start_and_the_end_over_a_resize() {
     h.resize(160, 50);
     assert_eq!(tab_scroll(&h, HelpTab::Rules), end_offset);
 }
+
+/// A game beside Help docked at the left, and the column of the border between them.
+fn game_beside_help_on_the_left(width: u16) -> (Harness, usize) {
+    let mut storage = MemoryStorage::new();
+    storage.settings = Some(Settings {
+        help_dock: DockSide::Left,
+        ..Settings::default()
+    });
+    let mut h = Harness::with(storage, TRUE_COLOR, width, 40);
+    h.start_first_game();
+    h.type_char('?');
+    let corner = h.lines()[0].chars().position(|symbol| symbol == '╗');
+    (h, corner.expect("the corner of the docked window"))
+}
+
+#[test]
+fn the_rows_of_the_board_keep_a_free_cell_beside_help_docked_at_the_left() {
+    for width in [130, 160, 200] {
+        let (mut h, border) = game_beside_help_on_the_left(width);
+
+        let lines = h.lines();
+
+        let [.., now, possible] = lines.as_slice() else {
+            panic!("the two rows under the board");
+        };
+        for row in [now, possible] {
+            let beside: String = row.chars().skip(border + 1).take(2).collect();
+            assert!(beside.starts_with(' ') && !beside.ends_with(' '), "{row}");
+        }
+        let header: Vec<char> = lines[0].chars().collect();
+        assert_eq!(header[border + 1], ' ', "{}", lines[0]);
+    }
+}
+
+#[test]
+fn a_click_on_the_first_button_beside_help_docked_at_the_left_runs_it() {
+    let (mut h, border) = game_beside_help_on_the_left(160);
+    let row = u16::try_from(h.lines().len() - 1).expect("row");
+    let line = h.lines().pop().expect("the Do: row");
+    let start = line.chars().skip(border).position(|symbol| symbol == 's');
+    let column = u16::try_from(border + start.expect("the stock button")).expect("column");
+    let before = h.app.board().session().map(|session| session.moves_made());
+
+    h.click(column, row);
+
+    let after = h.app.board().session().map(|session| session.moves_made());
+    assert_eq!(before, Some(0), "{line}");
+    assert_eq!(after, Some(1), "{line}");
+}

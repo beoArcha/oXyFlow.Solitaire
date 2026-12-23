@@ -38,7 +38,7 @@ use ratatui::layout::{Margin, Position, Rect};
 pub use chrome::{
     BOARD_MIN_WIDTH, Chrome, Class, FRAME_INSET, GUIDE_WIDTH, GUIDE_WIDTH_WIDE, MOVES_ROWS,
     MOVES_ROWS_TALL, STANDARD_MIN_WIDTH, WIDE_MIN_WIDTH, chrome, chrome_panels, chrome_panels_for,
-    chrome_with,
+    chrome_with, text_row,
 };
 pub use scale::{
     ChromeScale, DialogScale, DockScale, FanScale, GapsScale, GuideWindowScale, HelpScale,

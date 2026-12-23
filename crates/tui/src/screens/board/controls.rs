@@ -15,6 +15,7 @@ use super::guidance::Guidance;
 use super::status::{Event, Tone, fit_notice};
 use crate::action::Action;
 use crate::i18n::tf;
+use crate::layout::text_row;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap};
@@ -126,7 +127,8 @@ fn draw_do(buf: &mut Buffer, area: Rect, guidance: &Guidance, ctx: &ViewCtx<'_>)
     footer::draw_to(buf, area, &segments, Alignment::Left, surface, ctx)
 }
 
-/// Draws the two rows and returns their buttons. Without guidance (no game, or the board is
+/// Draws the two rows and returns their buttons. Their background fills them from edge to edge,
+/// their text keeps free the cells [`text_row`] names. Without guidance (no game, or the board is
 /// covered) they stay empty.
 pub(super) fn draw(
     frame: &mut Frame,
@@ -142,8 +144,8 @@ pub(super) fn draw(
     let Some(guidance) = guidance else {
         return Buttons::default();
     };
-    let event_rect = draw_now(frame, now, guidance, event, ctx);
-    let do_row = draw_do(frame.buffer_mut(), possible, guidance, ctx);
+    let event_rect = draw_now(frame, text_row(now), guidance, event, ctx);
+    let do_row = draw_do(frame.buffer_mut(), text_row(possible), guidance, ctx);
     Buttons {
         do_row,
         event: event_rect,

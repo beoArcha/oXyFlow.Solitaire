@@ -983,6 +983,8 @@ right and drops the header row when the panel is there (see Board guidance), and
 (one cell) when `frame` is set, which is `Theme::field_edge()`: only a theme whose felt has no edge of its own
 (High Contrast, `Table` = `Background` = black, or a dark felt in low-vision mode) draws the one-cell `Border` field frame (`widgets/edge.rs`,
 `┌─┐│└┘`, ASCII `+-|`) on the ring of `field`; in every other theme `body == field` and no frame is drawn.
+Beside a help window docked at the left, `text_row` keeps one free cell between its border and the text of the header
+row and of the two rows of the controls strip.
 `BoardScreen` places the screen in `draw`: it keeps the aids, the screen split and the piles it drew as one value
 (`Drawn`), and the keys, the mouse and `commands.rs` read that value, so a click meets the screen the player saw
 even when a setting changed after the last draw.

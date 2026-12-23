@@ -72,6 +72,20 @@ pub const MOVES_ROWS: u16 = InterfaceSize::M.scale().chrome.moves_rows;
 /// Rows of the moves panel when the screen is tall enough for the reasons at the default scale.
 pub const MOVES_ROWS_TALL: u16 = InterfaceSize::M.scale().chrome.moves_rows_tall;
 
+/// Free columns a row of text keeps at the border of a window docked at its left.
+const DOCK_GAP: u16 = 1;
+
+/// The cells of `row` its text may use. A screen that does not start at the left edge of the
+/// terminal has the docked help window there, and the text keeps a free cell to its border.
+pub fn text_row(row: Rect) -> Rect {
+    let gap = if row.x > 0 {
+        DOCK_GAP.min(row.width)
+    } else {
+        0
+    };
+    Rect::new(row.x + gap, row.y, row.width - gap, row.height)
+}
+
 /// The parts of the board screen. `header` is the game-information row, present exactly when
 /// there is no guide panel; `guide` is the framed guide panel and `moves` the framed possible
 /// moves panel, both in the side column (alone, either takes the full height; together the guide
@@ -166,7 +180,7 @@ pub fn chrome_panels_for(
     let inset = if frame { FRAME_INSET } else { 0 };
     Chrome {
         class,
-        header: guide.is_none().then_some(header),
+        header: guide.is_none().then_some(text_row(header)),
         field,
         body: field.inner(Margin::new(inset, inset)),
         guide,
