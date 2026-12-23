@@ -118,6 +118,6 @@ oXySol ships official releases for five platforms (seven Rust target triples, be
 
 The workflows hold only their steps; what a step does lives here, so it can be run on a computer too. `check-no-audio.sh`
 runs Clippy and the tests without the audio feature, the way the static Linux archives are built. `site-tag.sh` prints
-the release tag the player site links to, and `site-pages.sh` puts that tag into the pages of `docs/site/src`.
+the release tag the player site links to.
 `lint-scripts.sh` and `lint-scripts.ps1` lint the build scripts with ShellCheck and PSScriptAnalyzer, and
 `test-build-dev.sh` and `test-build-dev.ps1` run the developer build with a stand-in `cargo`.

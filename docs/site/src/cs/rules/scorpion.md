@@ -1,5 +1,3 @@
-[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · **čeština** · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md) · [简体中文](../../zh/rules/scorpion.md) · [日本語](../../ja/rules/scorpion.md)
-
 # Škorpion
 
 ## Cíl hry

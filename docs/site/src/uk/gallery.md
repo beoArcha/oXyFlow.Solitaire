@@ -1,5 +1,3 @@
-[English](../gallery.md) · [Polski](../pl/gallery.md) · [Deutsch](../de/gallery.md) · [Español](../es/gallery.md) · [Français](../fr/gallery.md) · [Italiano](../it/gallery.md) · [Nederlands](../nl/gallery.md) · [Português (Brasil)](../pt-br/gallery.md) · **Українська**
-
 # Знімки екрана та анімації
 
 Кожне зображення на цій сторінці створено зі справжньої гри командою `cargo xtask-art screenshots`, тож воно показує те,
@@ -82,14 +80,6 @@
 ### Хід
 
 ![Анімація: курсор бере трефового туза й кладе його на базу](../img/uk/anim-move.svg)
-
-### Автозавершення
-
-![Анімація: автозавершення дограє виграну партію хід за ходом](../img/uk/anim-auto-finish.svg)
-
-### Перемога
-
-![Анімація: останні ходи виграної партії та вікно перемоги](../img/uk/anim-win.svg)
 
 Якщо ваша система просить зменшити рух, анімації показують останній кадр замість руху.
 

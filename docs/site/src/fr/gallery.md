@@ -1,5 +1,3 @@
-[English](../gallery.md) · [Polski](../pl/gallery.md) · [Deutsch](../de/gallery.md) · [Español](../es/gallery.md) · **Français** · [Italiano](../it/gallery.md) · [Nederlands](../nl/gallery.md) · [Português (Brasil)](../pt-br/gallery.md) · [Українська](../uk/gallery.md)
-
 # Captures d’écran et animations
 
 Chaque image de cette page est générée à partir du vrai jeu par `cargo xtask-art screenshots` : elle montre donc ce que
@@ -82,14 +80,6 @@ le programme affiche.
 ### Un coup
 
 ![Animation : le curseur prend l’as de trèfle et le pose sur une fondation](../img/fr/anim-move.svg)
-
-### Fin automatique
-
-![Animation : la fin automatique joue une partie gagnée coup par coup](../img/fr/anim-auto-finish.svg)
-
-### Une victoire
-
-![Animation : les derniers coups d’une partie gagnée et la fenêtre de victoire](../img/fr/anim-win.svg)
 
 Si votre système demande de réduire les animations, elles affichent leur dernière image au lieu de bouger.
 

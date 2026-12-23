@@ -1,5 +1,3 @@
-[English](../gallery.md) · [Polski](../pl/gallery.md) · **Deutsch** · [Español](../es/gallery.md) · [Français](../fr/gallery.md) · [Italiano](../it/gallery.md) · [Nederlands](../nl/gallery.md) · [Português (Brasil)](../pt-br/gallery.md) · [Українська](../uk/gallery.md)
-
 # Screenshots und Animationen
 
 Jedes Bild auf dieser Seite wird von `cargo xtask-art screenshots` aus dem echten Spiel erzeugt und zeigt also, was das
@@ -82,14 +80,6 @@ Programm zeichnet.
 ### Ein Zug
 
 ![Animation: Der Cursor nimmt das Kreuz-Ass auf und legt es auf ein Fundament](../img/de/anim-move.svg)
-
-### Automatisches Beenden
-
-![Animation: Das automatische Beenden spielt ein gewonnenes Spiel Zug um Zug zu Ende](../img/de/anim-auto-finish.svg)
-
-### Ein Sieg
-
-![Animation: die letzten Züge eines gewonnenen Spiels und das Siegesfenster](../img/de/anim-win.svg)
 
 Wenn dein System reduzierte Bewegung wünscht, zeigen die Animationen ihr letztes Bild, statt sich zu bewegen.
 

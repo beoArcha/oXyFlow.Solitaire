@@ -1,5 +1,3 @@
-[English](../gallery.md) · [Polski](../pl/gallery.md) · [Deutsch](../de/gallery.md) · [Español](../es/gallery.md) · [Français](../fr/gallery.md) · [Italiano](../it/gallery.md) · **Nederlands** · [Português (Brasil)](../pt-br/gallery.md) · [Українська](../uk/gallery.md)
-
 # Schermafbeeldingen en animaties
 
 Elke afbeelding op deze pagina wordt door `cargo xtask-art screenshots` uit het echte spel gemaakt en laat dus zien wat het
@@ -82,14 +80,6 @@ programma tekent.
 ### Een zet
 
 ![Animatie: de cursor pakt klaveren aas op en legt hem op een fundament](../img/nl/anim-move.svg)
-
-### Automatisch voltooien
-
-![Animatie: automatisch voltooien speelt een gewonnen spel zet voor zet uit](../img/nl/anim-auto-finish.svg)
-
-### Een overwinning
-
-![Animatie: de laatste zetten van een gewonnen spel en het winvenster](../img/nl/anim-win.svg)
 
 Als je systeem om minder beweging vraagt, tonen de animaties hun laatste beeld in plaats van te bewegen.
 

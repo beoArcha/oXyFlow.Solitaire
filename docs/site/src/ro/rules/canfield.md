@@ -1,5 +1,3 @@
-[English (US)](../../rules/canfield.md) · [Polski](../../pl/rules/canfield.md) · [Deutsch](../../de/rules/canfield.md) · [Français](../../fr/rules/canfield.md) · [Italiano](../../it/rules/canfield.md) · [Português (Brasil)](../../pt-br/rules/canfield.md) · [Українська](../../uk/rules/canfield.md) · [Nederlands](../../nl/rules/canfield.md) · [Español](../../es/rules/canfield.md) · [čeština](../../cs/rules/canfield.md) · [svenska](../../sv/rules/canfield.md) · [Türkçe](../../tr/rules/canfield.md) · [Bahasa Indonesia](../../id/rules/canfield.md) · **Română** · [简体中文](../../zh/rules/canfield.md) · [日本語](../../ja/rules/canfield.md)
-
 # Canfield
 
 ## Scop

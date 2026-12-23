@@ -1,5 +1,3 @@
-[English](../install.md) · [Polski](../pl/install.md) · [Deutsch](../de/install.md) · **Español** · [Français](../fr/install.md) · [Italiano](../it/install.md) · [Nederlands](../nl/install.md) · [Português (Brasil)](../pt-br/install.md) · [Українська](../uk/install.md)
-
 # Instalación
 
 ## Descarga una compilación

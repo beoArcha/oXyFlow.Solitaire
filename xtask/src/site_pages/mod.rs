@@ -79,13 +79,9 @@ fn render(src: &Path) -> Result<Vec<GeneratedFile>, XtaskError> {
         fs::read_to_string(&summary_path).map_err(|source| io_error(&summary_path, source))?;
     let _guard = LocaleGuard(i18n::locale());
     let folders = offered_folders(src);
-    let controls_targets = targets(&folders, CONTROLS_PAGE);
-    let rules_targets = targets(&folders, RULES_PAGE);
     let rendered: Vec<RenderedLocale> = folders
         .iter()
-        .map(|(locale, folder)| {
-            locale_pages(*locale, folder, &folders, &controls_targets, &rules_targets)
-        })
+        .map(|(locale, folder)| locale_pages(*locale, folder))
         .collect();
     let languages = summary_languages(&rendered);
     let mut files = generated_files(rendered);
@@ -103,16 +99,10 @@ fn offered_folders(src: &Path) -> Vec<(Locale, String)> {
         .collect()
 }
 
-fn locale_pages(
-    locale: Locale,
-    folder: &str,
-    folders: &[(Locale, String)],
-    controls_targets: &[(Locale, String)],
-    rules_targets: &[(Locale, String)],
-) -> RenderedLocale {
+fn locale_pages(locale: Locale, folder: &str) -> RenderedLocale {
     i18n::set_locale(locale);
-    let controls = controls_page(locale, folder, controls_targets);
-    let (rules, families) = rules_pages(locale, folder, folders, rules_targets);
+    let controls = controls_page(locale, folder);
+    let (rules, families) = rules_pages(locale, folder);
     RenderedLocale {
         locale,
         folder: folder.to_owned(),
@@ -122,11 +112,11 @@ fn locale_pages(
     }
 }
 
-fn controls_page(locale: Locale, folder: &str, targets: &[(Locale, String)]) -> RenderedPage {
+fn controls_page(locale: Locale, folder: &str) -> RenderedPage {
     let target = target_for(locale, folder, CONTROLS_PAGE);
     let title = i18n::t(CONTROLS_TITLE_KEY).into_owned();
     let rows = oxysol_tui::widgets::overlay::site_key_rows();
-    let body = controls::body(&markdown::language_line(&target, targets), &title, &rows);
+    let body = controls::body(&title, &rows);
     RenderedPage {
         target,
         title,
@@ -134,20 +124,15 @@ fn controls_page(locale: Locale, folder: &str, targets: &[(Locale, String)]) -> 
     }
 }
 
-fn rules_pages(
-    locale: Locale,
-    folder: &str,
-    folders: &[(Locale, String)],
-    targets: &[(Locale, String)],
-) -> (RenderedPage, Vec<RenderedPage>) {
+fn rules_pages(locale: Locale, folder: &str) -> (RenderedPage, Vec<RenderedPage>) {
     let target = target_for(locale, folder, RULES_PAGE);
     let title = i18n::t(RULES_LIST_TITLE_KEY).into_owned();
     let pages = oxysol_tui::widgets::overlay::site_rule_pages();
-    let body = rules::list_body(&markdown::language_line(&target, targets), &title, &pages);
+    let body = rules::list_body(&title, &pages);
     let options_heading = i18n::t(OPTIONS_TITLE_KEY).into_owned();
     let families = pages
         .iter()
-        .map(|page| family_page(locale, folder, page, folders, &options_heading))
+        .map(|page| family_page(locale, folder, page, &options_heading))
         .collect();
     (
         RenderedPage {
@@ -163,17 +148,11 @@ fn family_page(
     locale: Locale,
     folder: &str,
     page: &oxysol_tui::widgets::overlay::SiteRulePage,
-    folders: &[(Locale, String)],
     options_heading: &str,
 ) -> RenderedPage {
     let relative = format!("rules/{}.md", page.key);
     let target = target_for(locale, folder, &relative);
-    let family_targets = targets(folders, &relative);
-    let body = rules::family_body(
-        &markdown::language_line(&target, &family_targets),
-        page,
-        options_heading,
-    );
+    let body = rules::family_body(page, options_heading);
     RenderedPage {
         target,
         title: page.title.clone(),
@@ -225,13 +204,6 @@ fn generated_file(page: RenderedPage) -> GeneratedFile {
         target: page.target,
         content: page.body,
     }
-}
-
-fn targets(folders: &[(Locale, String)], relative: &str) -> Vec<(Locale, String)> {
-    folders
-        .iter()
-        .map(|(locale, folder)| (*locale, target_for(*locale, folder, relative)))
-        .collect()
 }
 
 fn site_folder(src: &Path, locale: Locale) -> String {

@@ -4,13 +4,8 @@ use oxysol_tui::widgets::overlay::{Block, SiteRulePage, SiteRuleSummary};
 
 use super::markdown;
 
-pub(super) fn list_body(switcher: &str, title: &str, pages: &[SiteRulePage]) -> String {
-    let mut lines = vec![
-        switcher.to_owned(),
-        String::new(),
-        format!("# {}", markdown::escape(title)),
-        String::new(),
-    ];
+pub(super) fn list_body(title: &str, pages: &[SiteRulePage]) -> String {
+    let mut lines = vec![format!("# {}", markdown::escape(title)), String::new()];
     for page in pages {
         let link = format!(
             "- [{}](rules/{}.md)",
@@ -40,12 +35,8 @@ pub(super) fn list_body(switcher: &str, title: &str, pages: &[SiteRulePage]) -> 
     finish(lines)
 }
 
-pub(super) fn family_body(switcher: &str, page: &SiteRulePage, options_heading: &str) -> String {
-    let mut lines = vec![
-        switcher.to_owned(),
-        String::new(),
-        format!("# {}", markdown::escape(&page.title)),
-    ];
+pub(super) fn family_body(page: &SiteRulePage, options_heading: &str) -> String {
+    let mut lines = vec![format!("# {}", markdown::escape(&page.title))];
     for block in &page.blocks {
         push_block(&mut lines, block);
     }

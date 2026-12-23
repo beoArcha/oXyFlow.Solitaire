@@ -143,7 +143,7 @@ seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask -
 
 | File | Trigger | Runs |
 |---|---|---|
-| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the landing test and the wiki and README link check, and builds `docs/site` with mdBook and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs `build/lint-scripts.sh` (`sh -n` and ShellCheck on the POSIX scripts it lists) and `build/lint-scripts.ps1` (PSScriptAnalyzer on the PowerShell scripts it lists, all of them before it decides the exit code), and `install.sh --list` on a minimal Ubuntu container (checking `libasound2-dev` and `pkg-config`), and `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build/test-build-dev.sh`/`build/test-build-dev.ps1` (`build-dev` with a stand-in `cargo`) on Ubuntu, macOS and Windows (non-required) |
+| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`) and is restored before the documentation-only detection; a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the tests of the site scripts and the wiki and README link check, and builds `docs/site` and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs `build/lint-scripts.sh` (`sh -n` and ShellCheck on the POSIX scripts it lists) and `build/lint-scripts.ps1` (PSScriptAnalyzer on the PowerShell scripts it lists, all of them before it decides the exit code), and `install.sh --list` on a minimal Ubuntu container (checking `libasound2-dev` and `pkg-config`), and `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build/test-build-dev.sh`/`build/test-build-dev.ps1` (`build-dev` with a stand-in `cargo`) on Ubuntu, macOS and Windows (non-required) |
 | `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the `not_built` tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
 | `.github/workflows/release.yml` | manual dispatch only (R-20), inputs `stable` (default `false`) and `dry_run` (default `false`) | `guard`, `check`, `tag`, `stabilize`, `build`, `test-linux-packages`, `test-windows-installers`, `test-macos-package`, `package`, `publish`, `site` (see "Release workflow") |
 | `.github/workflows/site.yml` | manual dispatch only, optional input `tag` | redeploys the player site to GitHub Pages without running a release build (see "Redeploying the site without a release") |
@@ -152,8 +152,8 @@ Every workflow is thin (T-105): it holds the triggers, permissions, matrix, valu
 calls an action or a script. Steps that only CI needs and several jobs share are composite actions in `.github/actions/`:
 `detect-docs-only`, `install-alsa`, `setup-mdbook` (the pinned mdBook and its SHA-256), `promote-release` (the deploy-key
 push of `promote`), and the release actions below. What a person can run on their own computer is a script in `build/`:
-`check-no-audio.sh` (Clippy and the `not_built` tests without `audio`), `site-tag.sh` and `site-pages.sh` (the tag of the
-player site and the placeholders in its pages), `lint-scripts.sh` and `lint-scripts.ps1`, and `test-build-dev.sh` and
+`check-no-audio.sh` (Clippy and the `not_built` tests without `audio`), `site-tag.sh` (the tag of the
+player site), `lint-scripts.sh` and `lint-scripts.ps1`, and `test-build-dev.sh` and
 `test-build-dev.ps1`.
 
 `promote` runs one at a time and is never cancelled. It stops when `release` already contains the
@@ -267,8 +267,8 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
    is set. It fails when the release already exists: published assets are never edited, replaced or
    re-uploaded (no `--clobber`). To change a release, publish a new version.
 10. `site` (skipped for `dry_run: true`) builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256
-   checked), inserts the tag and the release link into every page (`{{VERSION}}` and
-   `{{RELEASE_URL}}`, in every offered language, and fails if a placeholder is left), and deploys
+   checked) after the tests of its scripts, inserts the tag and the release link into every page (`{{VERSION}}` and
+   `{{RELEASE_URL}}`, in every offered language, and fails if a placeholder is left), checks the internal links, and deploys
    GitHub Pages. The link points at the release that this run just published, so it is always the
    newest build, pre-releases included (`/releases/latest` ignores them).
 
@@ -365,19 +365,32 @@ Two ways out, both left for a card after 0.9 (owner, 2026-12-19):
 
 ## Player site
 
-The site is an mdBook in `docs/site` in every offered language. `docs/site/src/index.md` chooses the language; the English pages are
-`en/index.md` and, directly in `docs/site/src`, `features.md`, `gallery.md`, `install.md`, the generated `controls.md`, the generated `rules.md` and the ten generated pages under `rules/` (one per family). Every other language has its four pages in
-a folder of its own (`pl`, `de`, `es`, `fr`, `it`, `nl`, `pt-br`, `uk`) and the same generated controls and rules pages in the same folder; a language offered by the game without a folder gets one with these pages alone. One
-`SUMMARY.md` holds a part for each language, with the generated rules entries nested under the rules list page, and one build makes the whole site; `docs/site/book.toml` folds the sidebar chapters at level 0 so the rules pages stay folded under Rules. Every page starts with links to its twins in the other languages. Text lives in the pages; the release link is injected by
-the `site` job. `cargo xtask-art site-pages` writes the generated pages in every offered language from the game's key table, help window, How to play texts and rule options, right after Features in `SUMMARY.md`; commit the result. To check the site locally, install mdBook (the release binary of the pinned version, or
-`cargo install mdbook --version 0.4.52 --locked`) and run `mdbook build docs/site`. Locally the placeholders
-`{{VERSION}}` and `{{RELEASE_URL}}` stay as they are.
+The site has one mdBook for each language of the game, all built from `docs/site`. One book for each language keeps the side
+menu, the search, the arrows between the pages and the `lang` of a page in one language, also without JavaScript. English lies in
+the root of the site and every other language in a folder of its own, so the addresses of the pages did not change.
+
+| Path in `docs/site` | What it holds |
+|---|---|
+| `languages.json` | the languages: code (also the folder), tag, own name, and the folder of the pictures; a language without pictures of its own uses the English ones |
+| `text/<code>.json` | the texts of the start page, the menus and the suggestion of a language; a missing file means English |
+| `src/` | the pages in Markdown, English directly in it and the others in their folders; `controls.md`, `rules.md` and `rules/` are generated |
+| `src/SUMMARY.md` | a part for each language; the build gives each book its own part |
+| `build.js`, `builder/` | the build: the start pages, the 16 books, then the language menu and the translated labels in every page |
+| `site.css`, `site.js` | the look, and the little that needs a script: the suggested language, the name of the visitor's system, closing the menu |
+
+To look at the site, install the pinned mdBook (its release binary, or `cargo install mdbook --version 0.4.52 --locked`) and
+Node.js, and run `node docs/site/build.js`; the site is then in `docs/site/book`. The build changes labels that mdBook writes and
+fails when it does not find one, so another version of mdBook usually does not work. Without `--tag` and `--repo` the marks
+`{{VERSION}}` and `{{RELEASE_URL}}` stay in the pages. `node --test docs/site/site.test.js` runs the tests.
+
+`cargo xtask-art site-pages` writes the generated pages in every offered language from the game's key table, help window, How to
+play texts and rule options, with their entries in `SUMMARY.md`; commit the result.
 
 ### Redeploying the site without a release
 
 To redeploy the player site without publishing a new release (e.g. for typo fixes or documentation updates),
 trigger the `.github/workflows/site.yml` workflow via GitHub Actions (`Deploy site`) or `gh workflow run site.yml`.
-It runs the landing test, chooses the release tag from the optional `tag` input (or `cargo xtask version --tag`
+It tests the scripts of the site, chooses the release tag from the optional `tag` input (or `cargo xtask version --tag`
 if a release for that tag exists, else the newest non-draft GitHub Release; it fails if none exists), rebuilds
 `docs/site`, checks internal links, and deploys to GitHub Pages directly, keeping the release workflow and
 published binary assets untouched.
@@ -390,7 +403,7 @@ services, drives it with key presses on a Ratatui `TestBackend` terminal and wri
 they join in any font). It writes every offered language to its folder `docs/site/src/img/<language>/` (named by the
 first subtag of the locale ID, such as `pt` for `pt-BR`): the `menu`, `settings`, `help`,
 `guide` and `achievements` screens, one board of each game family and of Wasp and Three Blind Mice, the board in each theme (`theme-dark`, `theme-light`, `theme-high-contrast`, `theme-monokai`,
-`theme-dracula`, `theme-nord`, `theme-gruvbox`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`). An animation is one SVG:
+`theme-dracula`, `theme-nord`, `theme-gruvbox`) and three animations (`anim-move`, `anim-auto-finish`, `anim-win`; the site has only the first until the other two stop showing an error message of the program). An animation is one SVG:
 the first frame, then for each next frame only the changed runs of cells, shown by CSS keyframes in a loop (with
 `prefers-reduced-motion` it shows the last frame and does not move).
 

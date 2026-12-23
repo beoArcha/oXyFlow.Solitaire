@@ -1,5 +1,3 @@
-[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · **Español** · [čeština](../../cs/rules/yukon.md) · [svenska](../../sv/rules/yukon.md) · [Türkçe](../../tr/rules/yukon.md) · [Bahasa Indonesia](../../id/rules/yukon.md) · [Română](../../ro/rules/yukon.md) · [简体中文](../../zh/rules/yukon.md) · [日本語](../../ja/rules/yukon.md)
-
 # Yukon
 
 ## Objetivo

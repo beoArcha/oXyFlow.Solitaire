@@ -1,5 +1,3 @@
-[English (US)](../../rules/tri_peaks.md) · **Polski** · [Deutsch](../../de/rules/tri_peaks.md) · [Français](../../fr/rules/tri_peaks.md) · [Italiano](../../it/rules/tri_peaks.md) · [Português (Brasil)](../../pt-br/rules/tri_peaks.md) · [Українська](../../uk/rules/tri_peaks.md) · [Nederlands](../../nl/rules/tri_peaks.md) · [Español](../../es/rules/tri_peaks.md) · [čeština](../../cs/rules/tri_peaks.md) · [svenska](../../sv/rules/tri_peaks.md) · [Türkçe](../../tr/rules/tri_peaks.md) · [Bahasa Indonesia](../../id/rules/tri_peaks.md) · [Română](../../ro/rules/tri_peaks.md) · [简体中文](../../zh/rules/tri_peaks.md) · [日本語](../../ja/rules/tri_peaks.md)
-
 # TriPeaks
 
 ## Cel gry

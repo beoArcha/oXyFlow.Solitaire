@@ -562,13 +562,13 @@ in P9-49: the words come first, and the translations follow from them (owner, 20
 
 - **Owner:** Medium
 - **Depends on:** P7-02, P8-25, P9-18 to P9-24, P9-29
-- **Files:** `docs/site/**`
+- **Files:** `docs/site/**`, `docs/tech/glossaries/**`
 - **Scope:** the pages the present languages have, in the seven new ones, with the glossaries of the game. The rules and the
-  controls come from the generator of P9-32; the other pages are translated. The landing page
-  shows sixteen languages without getting crowded, also at phone width. Every language page asks, in that language, for
+  controls come from the generator of P9-32; the other pages are translated. The start page and
+  the language menu show sixteen languages by their own names, without flags (owner, 2026-12-23), also at phone width. Every language page asks, in that language, for
   corrections of the translation and links to the issue form, because the project has no native reviewer for most of them.
-- **Acceptance:** `node docs/site/landing.test.js` and the site build pass; every page exists in every language; the PR shows the
-  landing page at desktop and phone width.
+- **Acceptance:** `node --test docs/site/site.test.js` and the site build pass; every page exists in every language; the PR shows the
+  start page at desktop and phone width.
 
 ## Release files and installers
 
@@ -715,9 +715,13 @@ the system's `tar` and `zip` tools, not with a new crate. A new dependency in `C
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-03, decision T-61.
 - **Depends on:** P8-19
-- **Files:** `docs/site/**`, `.github/workflows/release.yml`, `README.md`, `docs/tech/workflow.md`
+- **Files:** `docs/site/**`, `.github/workflows/{pr,release,site}.yml`, `build/**`, `README.md`, `docs/tech/**`, `.codacy.yml`,
+  `xtask/src/site_pages/**`
 - **Scope:**
-  - The landing page has a download link. The download page shows first the file for the visitor's system, with all
+  - The look of the site (owner, 2026-12-23): one start page for each language with one button for the download, a side menu
+    of one language, and a language menu on every page that leads to the same page in the other language. The build makes
+    one mdBook for each language; the start and download pages are templates with a file of texts for each language.
+  - The start page has a download link. The download page shows first the file for the visitor's system, with all
     others below it; without JavaScript the full list is there. Where the browser does not tell the processor, the page
     helps the visitor to choose.
   - Every button downloads the file itself, not the release page. The release workflow inserts the version into the links
@@ -728,10 +732,10 @@ the system's `tar` and `zip` tools, not with a new crate. A new dependency in `C
   - For each system: numbered steps from the click to the first game, with the warning the system shows for this file and
     what to do then, how to update and how to remove. Linux says which package fits which distribution and that the
     portable build has no sound.
-  - The part about building from source moves to its own page and links to `build/README.md`. All nine languages.
+  - The part about building from source moves to its own page and links to `build/README.md`. All sixteen languages.
   - What the game needs (from M-30, T-93): the smallest window, what a terminal without colors or Unicode shows, where the
     files are, and the card font. The FAQ of P7-02 gets its questions about installing, updating, removing and the sound on
-    Linux here, in all nine languages.
+    Linux here, in all sixteen languages.
 - **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
   owner follows the Windows steps on a real computer.
 
@@ -766,7 +770,7 @@ wait for no installer.
 - **Owner:** Small (pages and translation), Medium (review)
 - **Depends on:** P9-32 for step b and c; step a waits for nothing
 - **Files:** a) `docs/tech/workflow.md`, `.github/workflows/{release,site}.yml`; b) and c) `docs/site/**`, `docs/wiki/**`, `README.md`,
-  `.github/workflows/pr.yml` (the link check of the wiki)
+  `.github/workflows/pr.yml` (the link check of the wiki), `docs/tech/glossaries/**`
 - **Scope:** one pull request for each step.
   - **a) The stable release, step by step,** in `workflow.md`: check that `metadata.toml` has the minor to release
     (the pull request that closes the phase before raises it, R-23), wait until `release` is at the tested commit (with
@@ -774,17 +778,16 @@ wait for no installer.
     attestation, the fonts in an archive, the first start, the links of the site. A stable version is released directly
     (T-93); turning a pre-release into a stable one is described only as a way out that nobody has tried with immutable
     releases. In the workflows: the lists of components (SBOM) get the attestation that `workflow.md` promises, the `site` job
-    of a release runs the same landing test and link check as `site.yml`, and the step names say nine languages.
+    of a release runs the same tests and link check as `site.yml`.
   - **b) Three short English pages:** **Cards, themes and sound**; **Accessibility**, from `docs/wiki/accessibility.md`, with what is not
     supported said plainly, such as no promise about screen readers; and **Questions**: sharing and repeating a deal, what
     "winnable" means and where it ends, where the files are, the notice about the size, changing the language. Every answer is
     checked in the code. Questions about installing wait for P8-25.
   - **c) The other eight languages, and the way there:** the translations with the glossaries of the game; links from the start
     page and from every language page; the parts of `features.md` that a new page says better become a link; `docs/wiki` keeps
-    only links to the site. The pictures are made again with `cargo xtask-art screenshots`: since P9-50 the boards keep a
-    margin for the aura, and the languages added in P9-64 have none yet.
+    only links to the site. New pictures are made in P9-75; until then a language without its own shows the English ones.
 - **Acceptance:** no page repeats the key table or the rules; nobody is sent to an English page from another language; the
-  landing test, the site build and the link check pass; someone who has not released before can follow step a without a question.
+  tests of the site, its build and the link check pass; someone who has not released before can follow step a without a question.
 - **Out of scope:** the download page (P8-25), the seven new languages (P9-25), a browser version of the game.
 
 ## More themes (2026-12-16)
@@ -1672,6 +1675,10 @@ card still needs get a folder of their own, and everything else that no longer h
   - All pictures and animations made again in one run of `cargo xtask-art screenshots`, for every language of the site, and the
     pages of `cargo xtask-art site-pages`. Folders for languages without a site are not committed.
   - Every picture looked at: no cut text, no question marks, the right language.
+  - The animations of auto-finish and of a win ended with the message "Saving to the database failed", so they were taken
+    off the site (owner, 2026-12-23). The scenes in `xtask/src/screenshots/motion.rs` give the program a working store, and
+    both animations return to `gallery.md` in every language.
+  - Each language that has its own pictures now names their folder in `docs/site/languages.json`.
   - README, site and wiki read against the game: games, families, themes (the site says seven, the game has eleven), card faces,
     rule options, achievements, keys, version.
 - **Out of scope:** changes of the game. A fault found in a picture gets its own card, and the pictures are made again after it.

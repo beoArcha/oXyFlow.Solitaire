@@ -4,12 +4,8 @@ use oxysol_tui::widgets::overlay::SiteKeyRow;
 
 use super::markdown;
 
-pub(super) fn body(switcher: &str, title: &str, rows: &[SiteKeyRow]) -> String {
-    let mut lines = vec![
-        switcher.to_owned(),
-        String::new(),
-        format!("# {}", markdown::escape(title)),
-    ];
+pub(super) fn body(title: &str, rows: &[SiteKeyRow]) -> String {
+    let mut lines = vec![format!("# {}", markdown::escape(title))];
     let mut section: Option<(Option<oxysol_tui::action::HelpGroup>, &str)> = None;
     for (index, row) in rows.iter().enumerate() {
         let key = (row.group, row.title.as_str());

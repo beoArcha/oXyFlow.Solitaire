@@ -1,0 +1,70 @@
+{
+  "description": "oXySol: dwadzieścia trzy darmowe pasjanse w jednym małym programie na Windows, Maca i Linuksa. Grasz myszą lub klawiaturą.",
+  "menu": {
+    "home": "Start",
+    "language": "Język",
+    "skip": "Przejdź do treści",
+    "contents": "Spis treści",
+    "toggle": "Pokaż lub ukryj menu",
+    "theme": "Zmień kolory strony",
+    "search": "Szukaj na stronie",
+    "code": "Kod źródłowy na GitHubie",
+    "pages": "Poprzednia i następna strona",
+    "previous": "Poprzednia strona",
+    "next": "Następna strona"
+  },
+  "suggestion": {
+    "text": "Ta strona jest też po polsku.",
+    "open": "Czytaj po polsku",
+    "close": "Zamknij"
+  },
+  "home": {
+    "tagline": "Dwadzieścia trzy pasjanse w jednym małym programie",
+    "lead": "Klondike, Pająk, FreeCell i wiele innych. Grasz myszą lub klawiaturą. Za darmo, bez reklam, bez konta i bez internetu.",
+    "button": "Pobierz grę",
+    "button_for": "Pobierz na {system}",
+    "under": "Wersja {version}, na Windows, Maca i Linuksa",
+    "picture": "Partia Klondike w oXySol: siedem kolumn kart na zielonym stole",
+    "terminal_title": "Gra działa w terminalu. Co to jest?",
+    "terminal": "Terminal to proste okno, które pokazuje sam tekst. oXySol rysuje w nim karty znakami i kolorami. W Windows uruchamiasz grę z menu Start, jak każdy inny program. Na Macu wpisujesz jedno słowo: <code>oxysol</code>.",
+    "why_title": "Co tu znajdziesz",
+    "why": [
+      [
+        "Rozdania do wygrania",
+        "Poproś o rozdanie, które na pewno da się wygrać, albo wybierz jeden z pięciu poziomów trudności."
+      ],
+      [
+        "Pomoc, kiedy jej chcesz",
+        "Podpowiedzi, cofanie ruchów i panel z listą ruchów możliwych w tej chwili."
+      ],
+      [
+        "Wygoda dla oczu",
+        "Duże karty, mocny kontrast, tryby dla daltonistów i znaki obok kolorów."
+      ],
+      [
+        "Twój język",
+        "Gra zna szesnaście języków. Język zmienisz w każdej chwili."
+      ]
+    ],
+    "more_title": "Rozejrzyj się",
+    "more": [
+      [
+        "rules.html",
+        "Zasady wszystkich gier"
+      ],
+      [
+        "controls.html",
+        "Klawisze i mysz"
+      ],
+      [
+        "gallery.html",
+        "Obrazki z gry"
+      ],
+      [
+        "features.html",
+        "Wszystko, co potrafi"
+      ]
+    ],
+    "languages_title": "Ta strona w Twoim języku"
+  }
+}

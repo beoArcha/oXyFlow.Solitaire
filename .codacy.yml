@@ -73,16 +73,6 @@ engines:
 # the `id-token` write permission, and excluding workflow files would silence the workflow-injection rules,
 # which have real value there.
 
-# Dismissed in the UI (2026-12-01, O-131): rule "Variable Assigned to Object Injection Sink"
-# (eslint-plugin-security detect-object-injection) on docs/site/landing.js.
-# - docs/site/landing.js:80 — `var data = LANGUAGES[language];`. `LANGUAGES` is a null-prototype
-#   object and `language` is checked with `Object.prototype.hasOwnProperty.call(LANGUAGES, code)`
-#   (falling back to the default language) on the line before, so no inherited or unknown key can be
-#   read. Revisit if the lookup or the guard changes.
-# - docs/site/landing.js:91 (added 2026-12-03, O-132) — `anchor.href = data.pages[index];`. `index`
-#   is the counter of `data.links.forEach`, never input, and `pages` is a fixed array of local page
-#   paths in the same file. The value is only read. Revisit if `links` or `pages` stop being literals.
-
 # Dismissed in the UI (2026-12-03, O-132): the Python XML rules on xtask/fonts/build_font.py (Bandit
 # B405 and B314, `use-defused-xml`), group A of the 2026-12-01 findings. A developer-only tool that
 # parses the glyph SVGs of this repository; `defusedxml` would be a new dependency for no gain.

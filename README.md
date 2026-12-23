@@ -253,7 +253,7 @@ website is built from [`docs/site`](docs/site) with mdBook.
 
 ## Links
 
-- Website, in nine languages: <https://beoarcha.github.io/oXyFlow.Solitaire/>
+- Website, in sixteen languages: <https://beoarcha.github.io/oXyFlow.Solitaire/>
 - Releases: <https://github.com/beoArcha/oXyFlow.Solitaire/releases>
 - Issues and ideas: <https://github.com/beoArcha/oXyFlow.Solitaire/issues>
 - Po polsku: [polska wersja strony](https://beoarcha.github.io/oXyFlow.Solitaire/pl/index.html)

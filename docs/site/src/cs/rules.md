@@ -1,5 +1,3 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · **čeština** · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md) · [简体中文](../zh/rules.md) · [日本語](../ja/rules.md)
-
 # Pravidla
 
 - [Klondike](rules/klondike.md) — Stavějte cílové hromádky od esa nahoru podle barvy; balíček zásobuje sloupce.
