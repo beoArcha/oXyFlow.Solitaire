@@ -98,7 +98,10 @@ impl<S: AudioStream + 'static> ReopenWorker<S> {
             });
         let gone = spawned.is_err();
         if let Err(error) = spawned {
-            tracing::warn!(%error, "cannot spawn audio reopen worker thread");
+            tracing::warn!(
+                error = &error as &dyn std::error::Error,
+                "cannot spawn audio reopen worker thread"
+            );
         }
         Self {
             req_tx,

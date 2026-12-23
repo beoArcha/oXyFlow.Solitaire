@@ -8,7 +8,7 @@ use crate::dialog::DialogRequest;
 use crate::screens::Effect;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome};
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, capture_logs};
 use crate::widgets::overlay::{PersonalBest, WinDialog};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
@@ -104,4 +104,26 @@ fn same_seed_deals_the_won_game_again_from_the_win_dialog() {
         .session()
         .map(|session| (session.variant(), session.seed()));
     assert_eq!(dealt, Some((Variant::Pyramid(PyramidRules::Relaxed), 9)));
+}
+
+#[test]
+fn a_failed_read_of_the_personal_bests_logs_the_error_itself() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 120, 40);
+    h.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(7),
+        undo_allowed: true,
+    });
+    h.storage.borrow_mut().failing = true;
+
+    let events = capture_logs(|| h.app.apply(Effect::Open(DialogRequest::Win)));
+
+    let warning = events
+        .iter()
+        .find(|event| event.message == "the personal bests could not be read")
+        .expect("personal bests warning");
+    assert_eq!(
+        warning.error_chain,
+        ["storage backend failed: injected failure"]
+    );
 }

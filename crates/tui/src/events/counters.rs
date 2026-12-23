@@ -64,7 +64,10 @@ impl Observer for CounterObserver {
             && !self.error_logged
         {
             self.error_logged = true;
-            tracing::warn!(%error, "achievement counters could not be updated");
+            tracing::warn!(
+                error = &error as &dyn std::error::Error,
+                "achievement counters could not be updated"
+            );
         }
     }
 }

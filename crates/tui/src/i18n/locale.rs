@@ -142,7 +142,11 @@ impl Locale {
         METAS[self.index()].get_or_init(|| match parse_meta(self.sources().meta) {
             Ok(meta) => meta,
             Err(error) => {
-                tracing::error!(locale = self.id(), %error, "embedded meta.toml is broken");
+                tracing::error!(
+                    locale = self.id(),
+                    error = &error as &dyn std::error::Error,
+                    "embedded meta.toml is broken"
+                );
                 Meta {
                     own_name: self.id().to_owned(),
                     complete: false,

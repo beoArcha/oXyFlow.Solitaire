@@ -72,7 +72,10 @@ impl App {
         match best {
             Ok(best) => personal_best(best, game),
             Err(error) => {
-                tracing::warn!(%error, "the personal bests could not be read");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the personal bests could not be read"
+                );
                 PersonalBest::default()
             }
         }

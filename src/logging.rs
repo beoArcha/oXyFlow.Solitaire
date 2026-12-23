@@ -262,7 +262,10 @@ pub fn start(
     let handle = LogHandle::new(writer, log_path);
     install(handle.clone(), requested)?;
     if let Some(error) = rotation_error {
-        tracing::warn!(%error, "the previous log cannot be moved aside; appending to the present log");
+        tracing::warn!(
+            error = &error as &dyn std::error::Error,
+            "the previous log cannot be moved aside; appending to the present log"
+        );
     }
     Ok(handle)
 }

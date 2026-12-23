@@ -1357,7 +1357,7 @@ from a clean board.
   A chain that now becomes visible names no folder of the user.
 - **Out of scope:** new log lines, levels, "once" rules, and any text the player sees.
 - **Acceptance:** a search for `%error` and `error = %` in `src/` and `crates/` finds only the two texts named above; a test shows
-  the cause below the top line for one failed write of the settings and one failed read of the personal bests.
+  that the error itself, not its text, reaches the log for a failed write of the settings and a failed read of the personal bests.
 
 ## The five translated languages, offered now (2026-12-19)
 

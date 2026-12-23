@@ -114,7 +114,11 @@ fn remove_leftover(temp: &Path) {
     if let Err(source) = fs::remove_file(temp)
         && source.kind() != io::ErrorKind::NotFound
     {
-        tracing::warn!(path = %crate::paths::file_name(temp), error = %source, "cannot remove temporary image file");
+        tracing::warn!(
+            path = %crate::paths::file_name(temp),
+            error = &source as &dyn std::error::Error,
+            "cannot remove temporary image file"
+        );
     }
 }
 

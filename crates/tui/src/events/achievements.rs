@@ -114,7 +114,7 @@ impl AchievementObserver {
     fn note_error(&mut self, error: &StorageError, message: &'static str) {
         if !self.error_logged {
             self.error_logged = true;
-            tracing::warn!(%error, "{message}");
+            tracing::warn!(error = error as &dyn std::error::Error, "{message}");
         }
     }
 
