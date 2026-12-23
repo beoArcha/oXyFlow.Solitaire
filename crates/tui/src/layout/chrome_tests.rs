@@ -200,3 +200,14 @@ fn the_frame_and_the_moves_panel_combine_without_touching_each_other() {
         );
     }
 }
+
+#[test]
+fn the_header_keeps_a_free_cell_beside_a_window_docked_at_the_left() {
+    let docked_left = Rect::new(30, 0, 100, 40);
+
+    let beside = chrome_with(docked_left, false, false);
+    let alone = chrome_with(area(100, 40), false, false);
+
+    assert_eq!(beside.header, Some(Rect::new(31, 0, 99, 1)));
+    assert_eq!(alone.header, Some(Rect::new(0, 0, 100, 1)));
+}
