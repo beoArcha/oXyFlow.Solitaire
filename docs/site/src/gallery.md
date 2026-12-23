@@ -1,5 +1,3 @@
-**English** · [Polski](pl/gallery.md) · [Deutsch](de/gallery.md) · [Español](es/gallery.md) · [Français](fr/gallery.md) · [Italiano](it/gallery.md) · [Nederlands](nl/gallery.md) · [Português (Brasil)](pt-br/gallery.md) · [Українська](uk/gallery.md)
-
 # Screenshots and animations
 
 Every image on this page is generated from the real game by `cargo xtask-art screenshots`, so it shows what the
@@ -82,14 +80,6 @@ program draws.
 ### A move
 
 ![Animation: the cursor picks up the ace of clubs and drops it on a foundation](img/en/anim-move.svg)
-
-### Auto-finish
-
-![Animation: auto-finish plays out a won game move by move](img/en/anim-auto-finish.svg)
-
-### A win
-
-![Animation: the last moves of a won game and the win window](img/en/anim-win.svg)
 
 If your system asks for reduced motion, the animations show their last frame instead of moving.
 

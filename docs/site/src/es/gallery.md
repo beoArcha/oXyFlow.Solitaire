@@ -1,5 +1,3 @@
-[English](../gallery.md) · [Polski](../pl/gallery.md) · [Deutsch](../de/gallery.md) · **Español** · [Français](../fr/gallery.md) · [Italiano](../it/gallery.md) · [Nederlands](../nl/gallery.md) · [Português (Brasil)](../pt-br/gallery.md) · [Українська](../uk/gallery.md)
-
 # Capturas de pantalla y animaciones
 
 Todas las imágenes de esta página se generan a partir del juego real con `cargo xtask-art screenshots`, así que muestran lo
@@ -82,14 +80,6 @@ que dibuja el programa.
 ### Una jugada
 
 ![Animación: el cursor coge el as de tréboles y lo deja en una base](../img/es/anim-move.svg)
-
-### Final automático
-
-![Animación: el final automático termina una partida ganada jugada a jugada](../img/es/anim-auto-finish.svg)
-
-### Una victoria
-
-![Animación: las últimas jugadas de una partida ganada y la ventana de victoria](../img/es/anim-win.svg)
 
 Si tu sistema pide reducir el movimiento, las animaciones muestran su último fotograma en lugar de moverse.
 

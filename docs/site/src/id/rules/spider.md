@@ -1,5 +1,3 @@
-[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · **Bahasa Indonesia** · [Română](../../ro/rules/spider.md) · [简体中文](../../zh/rules/spider.md) · [日本語](../../ja/rules/spider.md)
-
 # Laba-laba
 
 ## Tujuan

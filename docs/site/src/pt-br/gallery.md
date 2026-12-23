@@ -1,5 +1,3 @@
-[English](../gallery.md) · [Polski](../pl/gallery.md) · [Deutsch](../de/gallery.md) · [Español](../es/gallery.md) · [Français](../fr/gallery.md) · [Italiano](../it/gallery.md) · [Nederlands](../nl/gallery.md) · **Português (Brasil)** · [Українська](../uk/gallery.md)
-
 # Capturas de tela e animações
 
 Todas as imagens desta página são geradas a partir do jogo de verdade por `cargo xtask-art screenshots`, então mostram
@@ -82,14 +80,6 @@ o que o programa desenha.
 ### Uma jogada
 
 ![Animação: o cursor pega o ás de paus e o coloca em uma fundação](../img/pt/anim-move.svg)
-
-### Conclusão automática
-
-![Animação: a conclusão automática joga uma partida vencida jogada por jogada](../img/pt/anim-auto-finish.svg)
-
-### Uma vitória
-
-![Animação: as últimas jogadas de uma partida vencida e a janela de vitória](../img/pt/anim-win.svg)
 
 Se o seu sistema pede movimento reduzido, as animações mostram o último quadro em vez de se mover.
 

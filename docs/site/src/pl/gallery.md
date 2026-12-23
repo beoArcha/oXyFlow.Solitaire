@@ -1,5 +1,3 @@
-[English](../gallery.md) · **Polski** · [Deutsch](../de/gallery.md) · [Español](../es/gallery.md) · [Français](../fr/gallery.md) · [Italiano](../it/gallery.md) · [Nederlands](../nl/gallery.md) · [Português (Brasil)](../pt-br/gallery.md) · [Українська](../uk/gallery.md)
-
 # Zrzuty ekranu i animacje
 
 Każdy obraz na tej stronie powstał z prawdziwej gry za pomocą `cargo xtask-art screenshots`, więc pokazuje to, co
@@ -82,14 +80,6 @@ rysuje program.
 ### Ruch
 
 ![Animacja: kursor podnosi asa trefl i kładzie go na stosie końcowym](../img/pl/anim-move.svg)
-
-### Automatyczne kończenie
-
-![Animacja: automatyczne kończenie rozgrywa wygraną partię ruch po ruchu](../img/pl/anim-auto-finish.svg)
-
-### Wygrana
-
-![Animacja: ostatnie ruchy wygranej partii i okno wygranej](../img/pl/anim-win.svg)
 
 Jeśli system prosi o ograniczenie ruchu, animacje pokazują ostatnią klatkę zamiast się poruszać.
 

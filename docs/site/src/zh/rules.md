@@ -1,5 +1,3 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md) · **简体中文** · [日本語](../ja/rules.md)
-
 # 规则
 
 - [克朗代克](rules/klondike.md) — 按花色从 A 开始向上搭建基础牌堆；抽牌堆向各列发牌。

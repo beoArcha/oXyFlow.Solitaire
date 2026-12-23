@@ -1,5 +1,3 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · [Bahasa Indonesia](../id/rules.md) · **Română** · [简体中文](../zh/rules.md) · [日本語](../ja/rules.md)
-
 # Reguli
 
 - [Klondike](rules/klondike.md) — Construiește fundațiile de la ași în sus, pe culori; pachetul alimentează coloanele.

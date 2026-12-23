@@ -1,5 +1,3 @@
-[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md) · [简体中文](../zh/controls.md) · **日本語**
-
 # 操作
 
 ## 移動

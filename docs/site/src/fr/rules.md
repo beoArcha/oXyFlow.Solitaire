@@ -1,5 +1,3 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · **Français** · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md) · [简体中文](../zh/rules.md) · [日本語](../ja/rules.md)
-
 # Règles
 
 - [Klondike](rules/klondike.md) — Construis les fondations de l'as au roi par couleur ; la pioche alimente les colonnes.

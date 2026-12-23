@@ -82,8 +82,8 @@ jobs:
           else
             echo "site=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Run the landing test
-        run: node docs/site/landing.test.js
+      - name: Test the scripts of the site
+        run: node --test docs/site/site.test.js
       - name: Check the links in the wiki and the README
         run: node docs/site/check-links.js --markdown README.md docs/wiki
       - name: Install mdBook
@@ -91,7 +91,7 @@ jobs:
         uses: ./.github/actions/setup-mdbook
       - name: Build the site
         if: steps.filter.outputs.site == 'true'
-        run: mdbook build docs/site
+        run: node docs/site/build.js
       - name: Check internal links and fragments
         if: steps.filter.outputs.site == 'true'
         run: node docs/site/check-links.js --html docs/site/book

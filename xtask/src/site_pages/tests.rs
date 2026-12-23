@@ -179,7 +179,7 @@ fn conflicting_keys_are_marked_by_spec() {
             "Game",
         ),
     ];
-    let page = controls::body("Switcher", "Title", &rows);
+    let page = controls::body("Title", &rows);
     assert!(page.contains("- **Up / k** — Move up (Game)"), "{page}");
     assert!(
         page.contains("- **k** — Other action (Choose a game)"),
@@ -190,7 +190,7 @@ fn conflicting_keys_are_marked_by_spec() {
 
 #[test]
 fn summary_update_is_idempotent_and_adds_missing_parts() {
-    let existing = "# Summary\n\n---\n\n# English\n\n- [Introduction](en/index.md)\n- [Features](features.md)\n";
+    let existing = "# Summary\n\n---\n\n# English\n\n- [Features](features.md)\n";
     let languages = vec![
         summary::Language {
             name: "English".to_owned(),

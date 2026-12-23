@@ -3,7 +3,7 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-scripts="build/install.sh build/build-dev.sh build/check-no-audio.sh build/site-tag.sh build/site-pages.sh build/test-build-dev.sh build/lint-scripts.sh"
+scripts="build/install.sh build/build-dev.sh build/check-no-audio.sh build/site-tag.sh build/test-build-dev.sh build/lint-scripts.sh"
 for script in $scripts; do
     sh -n "$script"
 done

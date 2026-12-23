@@ -1,5 +1,3 @@
-[English (US)](../../rules/free_cell.md) · **Polski** · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md) · [简体中文](../../zh/rules/free_cell.md) · [日本語](../../ja/rules/free_cell.md)
-
 # FreeCell
 
 ## Cel gry

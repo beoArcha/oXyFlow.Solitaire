@@ -1,3 +1,5 @@
+# `build.js` builds one book for each language from this file: it sets the language, the source folder and the
+# address of each. A plain `mdbook build` misses the start pages and the language menu.
 [book]
 title = "oXySol"
 language = "en"
@@ -5,9 +7,13 @@ src = "src"
 
 [output.html]
 site-url = "/oXyFlow.Solitaire/"
-additional-css = ["landing.css"]
-additional-js = ["landing.js"]
+additional-css = ["site.css"]
+additional-js = ["site.js"]
+no-section-label = true
 git-repository-url = "https://github.com/beoArcha/oXyFlow.Solitaire"
+
+[output.html.print]
+enable = false
 
 [output.html.fold]
 enable = true

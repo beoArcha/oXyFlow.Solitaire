@@ -1,5 +1,3 @@
-[English (US)](../../rules/pyramid.md) · [Polski](../../pl/rules/pyramid.md) · [Deutsch](../../de/rules/pyramid.md) · [Français](../../fr/rules/pyramid.md) · [Italiano](../../it/rules/pyramid.md) · **Português (Brasil)** · [Українська](../../uk/rules/pyramid.md) · [Nederlands](../../nl/rules/pyramid.md) · [Español](../../es/rules/pyramid.md) · [čeština](../../cs/rules/pyramid.md) · [svenska](../../sv/rules/pyramid.md) · [Türkçe](../../tr/rules/pyramid.md) · [Bahasa Indonesia](../../id/rules/pyramid.md) · [Română](../../ro/rules/pyramid.md) · [简体中文](../../zh/rules/pyramid.md) · [日本語](../../ja/rules/pyramid.md)
-
 # Pirâmide
 
 ## Objetivo
