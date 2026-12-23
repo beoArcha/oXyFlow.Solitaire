@@ -1041,16 +1041,26 @@ dependencies.
 
 ### P9-48 — No module cycles are left, and the exception list goes
 
-- **Owner:** Small
-- **Priority:** P3. Owner request 2026-12-16.
-- **Depends on:** P9-36a, P9-36b, P9-37, P9-38, P9-39
+- **Owner:** Small (a, b, e), Large (c, d)
+- **Priority:** P3. Owner request 2026-12-16; split into parts on 2026-12-23, because the cycles left are of very different sizes.
+- **Depends on:** P9-36a, P9-36b, P9-37, P9-38, P9-39; e waits for a to d, c and d may run beside each other
 - **Decision:** T-97
-- **Files:** the modules of every cycle still in the exception list of P9-39, the list and the code that reads it, tests
+- **Files:** the modules of every cycle still in `tests/architecture/cycle-exceptions.toml`, the list and the code that reads it, `docs/tech/architecture/**`
+  where a module moves, tests
 - **Scope:** remove every cycle that is still listed after P9-36a to P9-38, with the smallest move of a type or a function
-  to a leaf module. Then delete the exception list and its reading code, so that any cycle between modules fails the check
-  at once.
-- **Acceptance:** the exception list and its code are gone; the check passes on the code; a test with a new cycle between
-  two top-level modules fails it.
+  to a leaf module. No change of behaviour, no new trait or indirection only to turn an edge round, and no `pub` wider than
+  before without a reason. Each part is one pull request (d a few) and takes its entry out of the list.
+  - **a — Two pairs:** `headers` and `problems` of `oxysol-mst`; `card_style` and `glyphs` of `oxysol-tui`.
+  - **b — `xtask`:** the cycle of eight modules around `error`, `check` and `lint`.
+  - **c — `oxysol-core`:** `game`, `games` and `solver`. First a short plan of which edges go and where the types land, since the public
+    API of the crate and the speed of the solver must stay.
+  - **d — `oxysol-tui`:** the cycle of eleven modules around `app`, `screens`, `settings` and `widgets`. First a plan that cuts it into steps, each a
+    small pull request that leaves a smaller cycle in the list. It prepares O-199 and O-200, but does not do their work.
+  - **e — The list goes:** delete the exception list and its reading code, so that any cycle between modules fails the check at once.
+- **Acceptance:** each part: its entry is gone or smaller, all tests pass unchanged except for paths, and the frames of the scenarios are
+  identical (a, d). c: the solver tests give the same verdicts, and the timing before and after is in the pull request. e: the
+  exception list and its code are gone; the check passes on the code; a test with a new cycle between two top-level
+  modules fails it.
 
 ## Fixes from the acceptance test of 0.7 (2026-12-19)
 

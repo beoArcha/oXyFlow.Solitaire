@@ -13,6 +13,7 @@ pub mod clock;
 pub mod dialog;
 pub mod events;
 pub mod export;
+mod glyph_mode;
 pub mod glyphs;
 #[cfg(feature = "dev")]
 pub mod headless;
@@ -26,6 +27,7 @@ pub mod solver;
 pub mod storage;
 pub mod terminal;
 pub mod theme;
+mod wgl4;
 pub mod widgets;
 
 #[cfg(test)]

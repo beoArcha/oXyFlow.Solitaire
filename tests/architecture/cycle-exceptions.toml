@@ -13,18 +13,6 @@ reason = "widgets no longer reaches screens::board; the remaining mutual edges (
 card = "P9-48"
 
 [[exception]]
-package = "oxysol-tui"
-modules = ["card_style", "glyphs"]
-reason = "card_style names glyphs::GlyphMode while glyphs draws with card_style::BackStyle, CardStyles and FrontStyle; the smallest leaf move is left to P9-48"
-card = "P9-48"
-
-[[exception]]
-package = "oxysol-mst"
-modules = ["headers", "problems"]
-reason = "headers uses problems::Problem and problems::ProblemKind while problems uses headers::ticks_per_second; the smallest leaf move is left to P9-48"
-card = "P9-48"
-
-[[exception]]
 package = "xtask"
 modules = ["affected", "check", "check_capture", "docs", "error", "lint", "preflight", "scenarios"]
 reason = "affected, check_capture and scenarios only report through error, while check drives affected, docs and lint, docs drives lint, lint uses error, error names preflight and scenarios, and preflight drives check; no single leaf move is known, so P9-48 removes or re-cuts this entry"

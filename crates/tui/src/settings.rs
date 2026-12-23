@@ -17,7 +17,7 @@ mod modes;
 mod priority;
 mod waste_key;
 mod window_size;
-pub use crate::glyphs::GlyphMode;
+pub use crate::glyph_mode::GlyphMode;
 pub use crate::theme::{CardBack, CardFaceTint, ColorVision, TableColour, TableFeel};
 pub(crate) use aids::AidBlocker;
 pub use aids::{Aid, Aids};

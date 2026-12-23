@@ -3,8 +3,8 @@
 use oxysol_music::Role;
 
 use crate::bars::target::parse_target;
-use crate::headers::TICKS_PER_WHOLE;
 use crate::problems::{Problem, ProblemKind};
+use crate::timing::TICKS_PER_WHOLE;
 use crate::tokens::Token;
 
 pub const MAX_REPEAT_COUNT: usize = 256;

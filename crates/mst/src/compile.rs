@@ -5,7 +5,8 @@ use midly::{Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, T
 
 use crate::Sheet;
 use crate::bars::resolve::ResolvedEvent;
-use crate::headers::{PartDecl, TICKS_PER_QUARTER};
+use crate::headers::PartDecl;
+use crate::timing::TICKS_PER_QUARTER;
 
 const MICROSECONDS_PER_MINUTE: u32 = 60_000_000;
 const DRUM_CHANNEL: u8 = 9;

@@ -9,6 +9,7 @@ use std::collections::HashSet;
 use oxysol_music::Role;
 
 use crate::problems::{Problem, ProblemKind};
+use crate::timing::TICKS_PER_WHOLE;
 use crate::tokens::{Statement, Token};
 use description::TextHeader;
 use fields::HeaderState;
@@ -17,9 +18,6 @@ pub const MAX_PITCHED_PARTS: usize = 14;
 pub const MAX_ORDER_LEN: usize = 256;
 pub const MIN_TEMPO: u16 = 20;
 pub const MAX_TEMPO: u16 = 300;
-pub const TICKS_PER_QUARTER: u32 = 480;
-pub const TICKS_PER_WHOLE: u32 = 1920;
-const SECONDS_PER_MINUTE: u64 = 60;
 const MAX_IDENT_LEN: usize = 64;
 
 /// Sheet category declared by `kind`.
@@ -89,11 +87,6 @@ pub(crate) struct ParsedHeaders {
     pub parts: Option<Vec<PartDecl>>,
     pub order: Option<Vec<OrderEntry>>,
     pub body_start: usize,
-}
-
-/// Exact for every tempo, because a minute divides the ticks of a quarter note.
-pub(crate) fn ticks_per_second(tempo: u16) -> u64 {
-    u64::from(TICKS_PER_QUARTER) / SECONDS_PER_MINUTE * u64::from(tempo)
 }
 
 pub(crate) fn is_header_keyword(word: &str) -> bool {

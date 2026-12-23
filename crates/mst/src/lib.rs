@@ -9,6 +9,7 @@ mod headers;
 mod meta;
 mod problems;
 mod rules;
+mod timing;
 mod tokens;
 
 use std::collections::{BTreeMap, HashMap};
@@ -18,11 +19,11 @@ pub use bars::resolve::ResolvedEvent;
 pub use compile::compile;
 pub use format::format;
 pub use headers::{
-    MAX_ORDER_LEN, MAX_PITCHED_PARTS, MAX_TEMPO, MIN_TEMPO, PartDecl, SheetKind, TICKS_PER_QUARTER,
-    TimeSignature,
+    MAX_ORDER_LEN, MAX_PITCHED_PARTS, MAX_TEMPO, MIN_TEMPO, PartDecl, SheetKind, TimeSignature,
 };
 pub use problems::{Problem, ProblemKind};
 pub use rules::check;
+pub use timing::TICKS_PER_QUARTER;
 
 use bars::ParsedBody;
 use headers::parse_headers;
