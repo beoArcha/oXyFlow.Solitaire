@@ -373,12 +373,11 @@ fn the_interface_size_note_and_its_description_fit_at_100_by_30_in_every_offered
         );
         assert!(row.ends_with(&expected), "{}: {row}", locale.id());
         let text = h.text();
-        let flat: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
-        let description: String = t("settings.desc.interface_size")
-            .split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ");
-        assert!(flat.contains(&description), "{}: {text}", locale.id());
+        assert!(
+            crate::test_support::contains_wrapped(&text, &t("settings.desc.interface_size")),
+            "{}: {text}",
+            locale.id()
+        );
     }
     set_locale(Locale::EnUs);
 }

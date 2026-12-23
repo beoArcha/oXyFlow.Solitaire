@@ -1,4 +1,4 @@
-[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · **svenska** · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md)
+[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · **svenska** · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md) · [简体中文](../../zh/rules/scorpion.md) · [日本語](../../ja/rules/scorpion.md)
 
 # Skorpionen
 
@@ -28,7 +28,7 @@ Bygg fyra kompletta sekvenser i en färg, från kung ner till ess. Varje färdig
 - **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
 - **s** — I Skorpionen och Getingen: dela ut talongens tre kort.
-- **+/-** — Ta upp fler eller färre kort i en kolumn.
+- **+/-** — Ändra sekvensstorleken: ta upp fler eller färre kort i en kolumn.
 - **a** — Skicka korten under markören till bästa målet.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.

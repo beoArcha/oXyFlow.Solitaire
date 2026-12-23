@@ -77,7 +77,7 @@ fn the_winnable_row_is_explained_in_the_description_in_every_locale_at_100_by_30
         focus_in_tab(&mut h, Tab::Gameplay, Field::WinnableOnly);
         let description = normalized(&t("settings.desc.winnable_only"));
         assert!(
-            normalized(&h.text()).contains(&description),
+            crate::test_support::contains_wrapped(&h.text(), &description),
             "{locale:?} at 100x30: {}",
             h.text()
         );

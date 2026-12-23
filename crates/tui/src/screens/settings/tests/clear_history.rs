@@ -16,7 +16,7 @@ use crate::settings::Settings;
 use crate::solver::Proof;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome, SavedGame, Storage};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -254,7 +254,7 @@ fn clear_history_row_confirm_and_failure_alert_fit_100_by_30_in_every_offered_lo
             assert!(text.contains(&*t("common.dialog.no")));
             for ch in lines.iter().flat_map(|line| line.chars()) {
                 if caps.unicode {
-                    assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
+                    assert!(is_wgl4_or_locale_script(ch), "{locale:?}: {ch:?}");
                 } else if locale == Locale::EnUs {
                     assert!(ch.is_ascii(), "{locale:?}: non-ASCII {ch:?}");
                 }
@@ -285,7 +285,7 @@ fn clear_history_row_confirm_and_failure_alert_fit_100_by_30_in_every_offered_lo
             }
             for ch in lines.iter().flat_map(|line| line.chars()) {
                 if caps.unicode {
-                    assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
+                    assert!(is_wgl4_or_locale_script(ch), "{locale:?}: {ch:?}");
                 } else if locale == Locale::EnUs {
                     assert!(ch.is_ascii(), "{locale:?}: non-ASCII {ch:?}");
                 }

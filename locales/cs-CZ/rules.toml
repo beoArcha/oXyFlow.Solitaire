@@ -30,7 +30,7 @@ stock = "Otočte kartu z balíčku."
 redeal = "Seberte vějíře, deterministicky zamíchejte a znovu je rozdejte."
 deal = "Rozdejte novou řadu z balíčku."
 deal_scorpion = "Ve Škorpionu a Vosě: rozdejte tři karty z balíčku."
-run = "Vezměte více nebo méně karet sloupce."
+run = "Změňte velikost řady: vezměte více nebo méně karet sloupce."
 quick_move = "Pošlete karty pod kurzorem na nejlepší cíl."
 waste_quick_move = "Pošlete vrchní kartu odkládací hromádky z libovolného místa na její nejlepší cíl, bez posunu kurzoru."
 waste_to_here = "Pošlete vrchní kartu odkládací hromádky na hromádku pod kurzorem."
@@ -177,8 +177,8 @@ tips_3 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu.
 
 [canfield]
 goal = "Přesuňte všech 52 karet na čtyři cílové hromádky. Každá roste v barvě od základní hodnoty rozdání, s přechodem z krále na eso."
-layout_1 = "Třináct otočených karet tvoří rezervu; hrát lze jen vrchní kartu. Další karta začne první cílovou hromádku a určí základní hodnotu pro všechny čtyři."
-layout_2 = "Čtyři otočené karty začínají čtyři sloupce. Zbylých 34 karet tvoří balíček otáčený na odkládací hromádku."
+layout_1 = "Třináct odkrytých karet tvoří rezervu; hrát lze jen vrchní kartu. Další karta začne první cílovou hromádku a určí základní hodnotu pro všechny čtyři."
+layout_2 = "Čtyři odkryté karty začínají čtyři sloupce. Zbylých 34 karet tvoří balíček otáčený na odkládací hromádku."
 layout_3 = "Prázdné cílové hromádky ukazují základní hodnotu rozdání a rezerva ukazuje počet zbývajících karet."
 moves_1 = "Stavte sloupce sestupně ve střídavých barvách s přechodem přes roh: král smí na eso."
 moves_2 = "Na jiný sloupec se přesouvá pouze celý sloupec jako celek."
@@ -193,7 +193,7 @@ tips_3 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu.
 
 [belle_lucie]
 goal = "Přesuňte všech 52 karet na čtyři cílové hromádky a každou stavte v barvě vzestupně od esa ke králi."
-layout_1 = "Sedmnáct vějířů drží po třech otočených kartách a osmnáctý vějíř jednu kartu."
+layout_1 = "Sedmnáct vějířů drží po třech odkrytých kartách a osmnáctý vějíř jednu kartu."
 layout_2 = "Není zde balíček ani odkládací hromádka. Místo na nové rozdání vedle cílových hromádek ukazuje, kolik nových rozdání zbývá."
 moves_1 = "Přesouvejte po jedné kartě z vrcholu vějíře."
 moves_2 = "Cílové hromádky začínají esy a staví se v barvě až ke králi. Karty z cílových hromádek neodcházejí."

@@ -1,118 +1,118 @@
 # Strings of the achievements screen and achievement unlock notices.
-title = "Achievements"
-earned_count = "{earned} of {total} earned"
-empty = "No achievements are defined."
-load_failed = "The achievements could not be read."
+title = "成就"
+earned_count = "已获得 {earned}/{total}"
+empty = "未定义任何成就。"
+load_failed = "无法读取成就。"
 
 [header]
-achievement = "Achievement"
-condition = "Condition"
-status_utc = "Earned (UTC)"
-status_local = "Earned (local)"
+achievement = "成就"
+condition = "条件"
+status_utc = "获得 (UTC)"
+status_local = "获得 (本地)"
 
 [status]
-not_yet = "Not yet"
+not_yet = "未获得"
 
 [button]
-back = "Back"
+back = "返回"
 
 [footer]
-scroll = "{up} {down} Scroll"
-button = "Button"
-list = "List"
-back = "Back"
+scroll = "{up} {down} 滚动"
+button = "按钮"
+list = "列表"
+back = "返回"
 
 [notice]
-earned = "Achievement: {name}"
+earned = "成就：{name}"
 
 [item.first_game]
-name = "First game"
-condition = "Start your first game"
+name = "首次游戏"
+condition = "开始第一局游戏"
 
 [item.first_win]
-name = "First win"
-condition = "Win a game"
+name = "首次获胜"
+condition = "赢一局游戏"
 
 [item.first_restart]
-name = "First restart"
-condition = "Restart a game"
+name = "首次重开"
+condition = "重开一局游戏"
 
 [item.win_after_restart]
-name = "Win after restart"
-condition = "Win a game after restarting"
+name = "重开后获胜"
+condition = "重开后赢一局游戏"
 
 [item.ten_wins]
-name = "Ten wins"
-condition = "Win 10 games"
+name = "十次获胜"
+condition = "赢 10 局游戏"
 
 [item.klondike_family_won]
-name = "Klondike family won"
-condition = "Win every Klondike variant"
+name = "克朗代克家族全胜"
+condition = "赢得所有克朗代克玩法"
 
 [item.spider_family_won]
-name = "Spider family won"
-condition = "Win every Spider variant"
+name = "蜘蛛纸牌家族全胜"
+condition = "赢得所有蜘蛛纸牌玩法"
 
 [item.free_cell_family_won]
-name = "FreeCell family won"
-condition = "Win every FreeCell variant"
+name = "空当接龙家族全胜"
+condition = "赢得所有空当接龙玩法"
 
 [item.pyramid_family_won]
-name = "Pyramid family won"
-condition = "Win every Pyramid variant"
+name = "金字塔家族全胜"
+condition = "赢得所有金字塔玩法"
 
 [item.yukon_family_won]
-name = "Yukon family won"
-condition = "Win every Yukon variant"
+name = "育空家族全胜"
+condition = "赢得所有育空玩法"
 
 [item.scorpion_family_won]
-name = "Scorpion family won"
-condition = "Win every Scorpion variant"
+name = "蝎子家族全胜"
+condition = "赢得所有蝎子纸牌玩法"
 
 [item.golf_family_won]
-name = "Golf family won"
-condition = "Win every Golf variant"
+name = "高尔夫家族全胜"
+condition = "赢得所有高尔夫玩法"
 
 [item.tri_peaks_family_won]
-name = "TriPeaks family won"
-condition = "Win every TriPeaks variant"
+name = "三峰家族全胜"
+condition = "赢得所有三峰纸牌玩法"
 
 [item.canfield_family_won]
-name = "Canfield family won"
-condition = "Win every Canfield variant"
+name = "坎菲尔德家族全胜"
+condition = "赢得所有坎菲尔德玩法"
 
 [item.belle_lucie_family_won]
-name = "La Belle Lucie family won"
-condition = "Win every La Belle Lucie variant"
+name = "美丽露西家族全胜"
+condition = "赢得所有美丽露西玩法"
 
 [item.every_variant_started]
-name = "Every variant started"
-condition = "Start every variant at least once"
+name = "开始过所有玩法"
+condition = "每种玩法至少开始一次"
 
 [item.win_streak_3]
-name = "Three wins in a row"
-condition = "Win 3 games in a row"
+name = "三连胜"
+condition = "连续赢 3 局游戏"
 
 [item.win_streak_5]
-name = "Five wins in a row"
-condition = "Win 5 games in a row"
+name = "五连胜"
+condition = "连续赢 5 局游戏"
 
 [item.win_streak_10]
-name = "Ten wins in a row"
-condition = "Win 10 games in a row"
+name = "十连胜"
+condition = "连续赢 10 局游戏"
 
 [item.fifty_wins]
-name = "Fifty wins"
-condition = "Win 50 games"
+name = "五十次获胜"
+condition = "赢 50 局游戏"
 
 [item.hundred_wins]
-name = "A hundred wins"
-condition = "Win 100 games"
+name = "一百次获胜"
+condition = "赢 100 局游戏"
 
 [item.five_hundred_wins]
-name = "Five hundred wins"
-condition = "Win 500 games"
+name = "五百次获胜"
+condition = "赢 500 局游戏"
 
 [item.win_without_help]
-name = "Win without help"
-condition = "Win a game without a hint or an undo"
+name = "不使用帮助获胜"
+condition = "不使用提示或撤销赢一局游戏"

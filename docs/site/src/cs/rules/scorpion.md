@@ -1,4 +1,4 @@
-[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · **čeština** · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md)
+[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · **čeština** · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md) · [简体中文](../../zh/rules/scorpion.md) · [日本語](../../ja/rules/scorpion.md)
 
 # Škorpion
 
@@ -28,7 +28,7 @@ Sestavte čtyři úplné řady jedné barvy, od krále dolů k esu. Každá doko
 - **Enter / Mezerník** — Vezměte karty pod kurzorem a opětovným stiskem na cíli je pusťte.
 - **Esc** — Zrušte vzaté karty, nebo opusťte hru.
 - **s** — Ve Škorpionu a Vosě: rozdejte tři karty z balíčku.
-- **+/-** — Vezměte více nebo méně karet sloupce.
+- **+/-** — Změňte velikost řady: vezměte více nebo méně karet sloupce.
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.

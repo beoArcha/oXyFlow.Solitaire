@@ -71,14 +71,9 @@ fn draw_screen(
 }
 
 fn buffer_lines(buf: &Buffer) -> Vec<String> {
-    (0..buf.area.height)
-        .map(|y| {
-            (0..buf.area.width)
-                .map(|x| buf[(x, y)].symbol())
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
-        })
+    crate::test_support::buffer_lines(buf)
+        .into_iter()
+        .map(|line| line.trim_end().to_owned())
         .collect()
 }
 
@@ -86,7 +81,7 @@ fn find_row_with(lines: &[String], needle: &str) -> Option<(u16, u16)> {
     lines.iter().enumerate().find_map(|(y, line)| {
         let byte = line.find(needle)?;
         Some((
-            u16::try_from(line[..byte].chars().count()).ok()?,
+            u16::try_from(crate::widgets::text::width(&line[..byte])).ok()?,
             u16::try_from(y).ok()?,
         ))
     })
@@ -366,7 +361,10 @@ fn the_table_columns_do_not_move_when_dates_appear() {
         let at = |lines: &[String], needle: &str| {
             lines
                 .iter()
-                .find_map(|line| line.find(needle).map(|byte| line[..byte].chars().count()))
+                .find_map(|line| {
+                    line.find(needle)
+                        .map(|byte| crate::widgets::text::width(&line[..byte]))
+                })
                 .unwrap_or_else(|| panic!("{needle:?} missing in {lines:?}"))
         };
         assert_eq!(

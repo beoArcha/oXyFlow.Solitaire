@@ -1,8 +1,7 @@
 # Czech Glossary (cs-CZ)
 
 Czech texts in oXySol must use this glossary for consistency. The translation follows
-`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
-commit to find every English text that changed after it.
+`locales/en-US` at commit `be341e8fdeac5ff35dc14b845c5a32a15c30a4cf` (P9-29).
 
 | English | Czech | Notes |
 |---|---|---|
@@ -52,7 +51,7 @@ commit to find every English text that changed after it.
 | Wasp | Vosa | Czech for wasp |
 | Three Blind Mice | Tři slepé myši | Translated, as in other locales |
 | Russian Solitaire | Ruský pasiáns | Usual Czech name |
-| Australian | Australský | Adjective alone, as in other locales |
+| Australian Patience | Australský pasiáns | As in rules.yukon.layout_6 |
 | Klondike | Klondike | Unchanged |
 | FreeCell | FreeCell | Unchanged |
 | Baker's Game | Baker's Game | Unchanged proper name, as in other locales |
@@ -67,6 +66,13 @@ commit to find every English text that changed after it.
 | Relaxed / Classic | Uvolněná / Klasická | Pyramid variants (feminine, agreeing with Pyramida) |
 | tab (UI) | karta (záložka) | Settings tab; the key is Tab — labels: `Karty`, `Obrazovka`, `Zvuk`, `Hra`, `Oblíbené` |
 | dock (help window) | ukotvit | Dock the help window to a side |
+| Canfield | Canfield | Unchanged proper name |
+| La Belle Lucie | La Belle Lucie | Unchanged proper name |
+| fan (La Belle Lucie pile) | vějíř | La Belle Lucie fan (plural: vějíře) |
+| merci | merci | Loanword kept unchanged: the buried-card extraction in La Belle Lucie |
+| redeal | znovu rozdat / nové rozdání | `znovu rozdat vějíře`; counter: `Nová rozdání: {count}` |
+| base rank | základní hodnota | The rank a Canfield foundation starts from |
+| best move | nejlepší tah | Solver move (`{key}: nejlepší tah`) |
 
 Sources for the Czech game and pile names:
 

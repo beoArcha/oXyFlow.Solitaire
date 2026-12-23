@@ -1,8 +1,7 @@
 # Romanian Glossary (ro-RO)
 
 Romanian texts in oXySol must use this glossary for consistency. The translation follows
-`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
-commit to find every English text that changed after it.
+`locales/en-US` at commit `be341e8fdeac5ff35dc14b845c5a32a15c30a4cf` (P9-29).
 
 | English | Romanian | Notes |
 |---|---|---|
@@ -62,6 +61,13 @@ commit to find every English text that changed after it.
 | theme | temă | Schema de culori |
 | title-bar short pile codes | C / F / CL / RE / R | Coloană, fundație, celulă liberă, rezervă, rândul piramidei (`C10`, `F1`, `CL2`, `RE1`, `R3.4`) |
 | every new text | — | Păstrat scurt pentru lățimea ecranului; `board.error.*` și `board.status.*` au cel mult 40 de coloane |
+| Canfield | Canfield | Neschimbat |
+| La Belle Lucie | La Belle Lucie | Neschimbat |
+| fan (grămada La Belle Lucie) | evantai | Evantai La Belle Lucie (Plural: evantaie) |
+| merci | merci | Cuvânt împrumutat păstrat: extragerea unei cărți acoperite în La Belle Lucie |
+| redeal | reîmparte / reîmpărțire | `Reîmparte evantaiele`; counter: `Reîmpărțiri: {count}` |
+| base rank | rang de bază | Rangul de la care începe o fundație Canfield |
+| best move | mutare optimă | Mutarea solverului (`{key}: mutare optimă`) |
 
 ## Sources
 

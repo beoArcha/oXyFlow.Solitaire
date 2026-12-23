@@ -1,10 +1,10 @@
-[English (US)](../../rules/canfield.md) · [Polski](../../pl/rules/canfield.md) · [Deutsch](../../de/rules/canfield.md) · [Français](../../fr/rules/canfield.md) · [Italiano](../../it/rules/canfield.md) · [Português (Brasil)](../../pt-br/rules/canfield.md) · [Українська](../../uk/rules/canfield.md) · [Nederlands](../../nl/rules/canfield.md) · [Español](../../es/rules/canfield.md) · [čeština](../../cs/rules/canfield.md) · [svenska](../../sv/rules/canfield.md) · [Türkçe](../../tr/rules/canfield.md) · [Bahasa Indonesia](../../id/rules/canfield.md) · **Română**
+[English (US)](../../rules/canfield.md) · [Polski](../../pl/rules/canfield.md) · [Deutsch](../../de/rules/canfield.md) · [Français](../../fr/rules/canfield.md) · [Italiano](../../it/rules/canfield.md) · [Português (Brasil)](../../pt-br/rules/canfield.md) · [Українська](../../uk/rules/canfield.md) · [Nederlands](../../nl/rules/canfield.md) · [Español](../../es/rules/canfield.md) · [čeština](../../cs/rules/canfield.md) · [svenska](../../sv/rules/canfield.md) · [Türkçe](../../tr/rules/canfield.md) · [Bahasa Indonesia](../../id/rules/canfield.md) · **Română** · [简体中文](../../zh/rules/canfield.md) · [日本語](../../ja/rules/canfield.md)
 
 # Canfield
 
 ## Scop
 
-Mută toate cele 52 de cărți pe cele patru fundații. Fiecare crește după simbol de la rangul de bază, trecând de la rege la as.
+Mută toate cele 52 de cărți pe cele patru fundații. Fiecare crește după culoare de la rangul de bază, trecând de la rege la as.
 
 ## Așezare
 
@@ -16,7 +16,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare crește după si
 
 - Construiește coloane descrescător în culori alternante, trecând peste capăt: un rege poate merge pe un as.
 - Doar o coloană întreagă se mută ca un tot pe altă coloană.
-- Fundațiile cresc după simbol de la rangul de bază, de la rege la as, până la 13 cărți fiecare. Cărțile nu ies din fundații.
+- Fundațiile cresc după culoare de la rangul de bază, de la rege la as, până la 13 cărți fiecare. Cărțile nu ies din fundații.
 - O coloană goală se umple imediat cu cartea de sus din rezervă. Când rezerva e goală, o poate umple cartea de sus de pe grămadă sau o coloană.
 - Pachetul întoarce trei cărți pe grămadă și doar cea de sus poate fi jucată. Când se termină, grămada se întoarce fără limită.
 
@@ -26,7 +26,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare crește după si
 - **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
 - **s** — Trage o carte din pachet.
-- **+/-** — Ridică mai multe sau mai puține cărți dintr-o coloană.
+- **+/-** — Schimbă mărimea secvenței: ridică mai multe sau mai puține cărți dintr-o coloană.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **e** — Trimite cartea de sus a grămezii la cea mai bună destinație de oriunde, fără a muta cursorul.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
@@ -44,6 +44,6 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 ## Opțiuni ale regulilor
 
 - **Tragere din pachet Canfield**
-  - Trage 1 — Pachetul întoarce câte o carte pe grămadă. Când se termină, grămada se întoarce fără limită.
+  - 1 carte — Pachetul întoarce câte o carte pe grămadă. Când se termină, grămada se întoarce fără limită.
 - **Mutări de coloană Canfield**
   - Parte de coloană — Orice secvență ordonată din vârful unei coloane se poate muta pe altă coloană.

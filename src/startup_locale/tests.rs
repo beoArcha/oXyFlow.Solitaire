@@ -11,7 +11,7 @@ fn the_saved_language_beats_the_system_and_the_environment() {
     );
     assert_eq!(
         pick_startup_locale(Some(Locale::JaJp), Some("de-DE"), &env),
-        Locale::EnUs
+        Locale::JaJp
     );
 }
 

@@ -1,4 +1,4 @@
-[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · **Bahasa Indonesia** · [Română](../ro/controls.md)
+[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · **Bahasa Indonesia** · [Română](../ro/controls.md) · [简体中文](../zh/controls.md) · [日本語](../ja/controls.md)
 
 # Kendali
 
@@ -23,8 +23,8 @@
 - **Shift+D** — Bagi ulang kipas
 - **a** — Langkah cepat
 - **e** — Langkah cepat buangan
-- **+** — Pilih lebih banyak
-- **-** — Pilih lebih sedikit
+- **+** — Ukuran rangkaian lebih besar
+- **-** — Ukuran rangkaian lebih kecil
 - **u / Ctrl+Z** — Urungkan (Permainan)
 - **r / Ctrl+Y** — Ulangi
 - **h** — Petunjuk

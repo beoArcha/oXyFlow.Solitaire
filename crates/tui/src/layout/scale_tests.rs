@@ -235,7 +235,7 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
                     assert!(
                         lines
                             .iter()
-                            .all(|line| line.chars().count() == usize::from(size.0)),
+                            .all(|line| crate::widgets::text::width(line) == usize::from(size.0)),
                         "{locale:?} {step:?} {size:?} {variant:?}"
                     );
                 }

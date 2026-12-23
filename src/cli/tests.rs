@@ -384,7 +384,7 @@ fn test_lang_accepts_offered_ids_short_tags_and_the_last_one_wins() {
 #[test]
 fn test_unknown_and_incomplete_lang_fails_with_the_offered_ids_on_their_own_line() {
     i18n::set_locale(Locale::EnUs);
-    for bad in ["xx", "ja", "ja-JP", "zh", "zh-CN", "zh-TW", ""] {
+    for bad in ["xx", "zh-TW", "ko-KR", ""] {
         let err = parse(to_args(&["--lang", bad])).unwrap_err();
         assert_eq!(err, CliError::UnknownLanguage(bad.to_owned()), "{bad}");
         let text = err.localized();

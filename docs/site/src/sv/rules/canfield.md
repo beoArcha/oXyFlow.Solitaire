@@ -1,4 +1,4 @@
-[English (US)](../../rules/canfield.md) · [Polski](../../pl/rules/canfield.md) · [Deutsch](../../de/rules/canfield.md) · [Français](../../fr/rules/canfield.md) · [Italiano](../../it/rules/canfield.md) · [Português (Brasil)](../../pt-br/rules/canfield.md) · [Українська](../../uk/rules/canfield.md) · [Nederlands](../../nl/rules/canfield.md) · [Español](../../es/rules/canfield.md) · [čeština](../../cs/rules/canfield.md) · **svenska** · [Türkçe](../../tr/rules/canfield.md) · [Bahasa Indonesia](../../id/rules/canfield.md) · [Română](../../ro/rules/canfield.md)
+[English (US)](../../rules/canfield.md) · [Polski](../../pl/rules/canfield.md) · [Deutsch](../../de/rules/canfield.md) · [Français](../../fr/rules/canfield.md) · [Italiano](../../it/rules/canfield.md) · [Português (Brasil)](../../pt-br/rules/canfield.md) · [Українська](../../uk/rules/canfield.md) · [Nederlands](../../nl/rules/canfield.md) · [Español](../../es/rules/canfield.md) · [čeština](../../cs/rules/canfield.md) · **svenska** · [Türkçe](../../tr/rules/canfield.md) · [Bahasa Indonesia](../../id/rules/canfield.md) · [Română](../../ro/rules/canfield.md) · [简体中文](../../zh/rules/canfield.md) · [日本語](../../ja/rules/canfield.md)
 
 # Canfield
 
@@ -8,8 +8,8 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje hög byggs uppåt i färg 
 
 ## Upplägget
 
-- Tretton öppna kort bildar reserven; bara översta kortet kan spelas. Nästa kort startar första grundhögen och sätter basvalören för alla fyra.
-- Fyra öppna kort startar de fyra kolumnerna. Övriga 34 kort bildar talongen som vänds till kasthögen.
+- Tretton uppåtvända kort bildar reserven; bara översta kortet kan spelas. Nästa kort startar första grundhögen och sätter basvalören för alla fyra.
+- Fyra uppåtvända kort startar de fyra kolumnerna. Övriga 34 kort bildar talongen som vänds till kasthögen.
 - Tomma grundhögar visar givens basvalör, och reserven visar hur många kort den har kvar.
 
 ## Drag
@@ -26,7 +26,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje hög byggs uppåt i färg 
 - **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
 - **s** — Dra ett kort från talongen.
-- **+/-** — Ta upp fler eller färre kort i en kolumn.
+- **+/-** — Ändra sekvensstorleken: ta upp fler eller färre kort i en kolumn.
 - **a** — Skicka korten under markören till bästa målet.
 - **e** — Skicka kasthögens översta kort till dess bästa mål varifrån som helst, utan att flytta markören.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
@@ -44,6 +44,6 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 ## Regelalternativ
 
 - **Canfield: vända talong**
-  - Vänd 1 — Talongen vänder ett kort i taget till kasthögen. När den tar slut vänds kasthögen tillbaka utan gräns.
+  - Dra 1 — Talongen vänder ett kort i taget till kasthögen. När den tar slut vänds kasthögen tillbaka utan gräns.
 - **Canfield: flytta kolumner**
   - Del av kolumn — Valfri ordnad sekvens överst i en kolumn får flyttas till en annan kolumn.

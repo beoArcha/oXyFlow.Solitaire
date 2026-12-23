@@ -1,4 +1,4 @@
-[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · **čeština** · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · [Bahasa Indonesia](../../id/rules/spider.md) · [Română](../../ro/rules/spider.md)
+[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · **čeština** · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · [Bahasa Indonesia](../../id/rules/spider.md) · [Română](../../ro/rules/spider.md) · [简体中文](../../zh/rules/spider.md) · [日本語](../../ja/rules/spider.md)
 
 # Pavouk
 
@@ -26,7 +26,7 @@ Sestavte osm úplných řad jedné barvy, od krále dolů k esu. Každá dokonč
 - **Enter / Mezerník** — Vezměte karty pod kurzorem a opětovným stiskem na cíli je pusťte.
 - **Esc** — Zrušte vzaté karty, nebo opusťte hru.
 - **s** — Rozdejte novou řadu z balíčku.
-- **+/-** — Vezměte více nebo méně karet sloupce.
+- **+/-** — Změňte velikost řady: vezměte více nebo méně karet sloupce.
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.

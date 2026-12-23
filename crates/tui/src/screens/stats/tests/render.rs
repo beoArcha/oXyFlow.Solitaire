@@ -8,7 +8,7 @@ use crate::settings::Settings;
 use crate::solver::Proof;
 use crate::storage::Outcome::{Abandoned, Won};
 use crate::storage::memory::{HistoryRow, MemoryStorage};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 
 #[test]
 fn the_list_scrolls_by_key_page_and_wheel_and_a_click_selects_a_row() {
@@ -70,7 +70,7 @@ fn the_screen_fits_100_by_60_in_both_locales_with_only_wgl4_glyphs() {
             assert_eq!(lines.len(), 60);
             for line in &lines {
                 for ch in line.chars() {
-                    assert!(is_wgl4_or_romanian(ch), "{ch:?} in {line:?}");
+                    assert!(is_wgl4_or_locale_script(ch), "{ch:?} in {line:?}");
                 }
             }
             let text = lines.join("\n");

@@ -1,4 +1,4 @@
-[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · **Română**
+[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · **Română** · [简体中文](../../zh/rules/free_cell.md) · [日本語](../../ja/rules/free_cell.md)
 
 # FreeCell
 
@@ -27,7 +27,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se con
 - **Stânga/Dreapta/Sus/Jos** — Mută cursorul. Sus și Jos aleg și o carte într-o coloană.
 - **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
-- **+/-** — Ridică mai multe sau mai puține cărți dintr-o coloană.
+- **+/-** — Schimbă mărimea secvenței: ridică mai multe sau mai puține cărți dintr-o coloană.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.

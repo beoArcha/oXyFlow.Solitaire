@@ -187,7 +187,8 @@ fn assert_frames_stay_in_place(id: CelebrationId, settings: &Settings, unicode: 
 }
 
 #[test]
-fn fireworks_fit_every_locale_size_and_sound_state_without_widening_the_dialog() {
+fn fireworks_fit_every_locale_size_and_sound_state_and_widen_the_dialog_only_to_their_own_width() {
+    let picture = u16::try_from(FIREWORKS[0].unicode[0].chars().count()).expect("a narrow picture");
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for size in InterfaceSize::ALL {
@@ -217,7 +218,12 @@ fn fireworks_fit_every_locale_size_and_sound_state_without_widening_the_dialog()
                     true,
                     status,
                 );
-                assert_eq!(shown.rect.width, narrow.rect.width, "{case}");
+                let around_picture = picture + size.scale().dialog.chrome_columns;
+                assert_eq!(
+                    shown.rect.width,
+                    narrow.rect.width.max(around_picture),
+                    "{case}"
+                );
                 let extra_rows = u16::try_from(FIREWORKS[0].unicode.len() - 1).expect("few rows");
                 assert_eq!(shown.rect.height, narrow.rect.height + extra_rows, "{case}");
                 assert!(shown.rect.height < AREA.height, "{case}");

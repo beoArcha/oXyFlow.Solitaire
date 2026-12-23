@@ -1,4 +1,4 @@
-[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · [Español](../../es/rules/yukon.md) · [čeština](../../cs/rules/yukon.md) · [svenska](../../sv/rules/yukon.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/yukon.md) · [Română](../../ro/rules/yukon.md)
+[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · [Español](../../es/rules/yukon.md) · [čeština](../../cs/rules/yukon.md) · [svenska](../../sv/rules/yukon.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/yukon.md) · [Română](../../ro/rules/yukon.md) · [简体中文](../../zh/rules/yukon.md) · [日本語](../../ja/rules/yukon.md)
 
 # Yukon
 
@@ -28,7 +28,7 @@
 - **Sol/Sağ/Yukarı/Aşağı** — İmleci taşıyın. Yukarı ve Aşağı ayrıca bir sütun içindeki kartı seçer.
 - **Enter / Boşluk** — İmlecin altındaki kartları alın, sonra hedef desteye bırakmak için yeniden basın.
 - **Esc** — Aldığınız kartları iptal edin veya oyundan çıkın.
-- **+/-** — Bir sütundan daha fazla veya daha az kart seçin.
+- **+/-** — Dizi boyutunu değiştirin: bir sütundan daha fazla veya daha az kart seçin.
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.

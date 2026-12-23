@@ -45,17 +45,19 @@ fn a_short_panel_drops_the_n_row_first_and_keeps_its_keys_heading() {
     for locale in Locale::offered() {
         let mut h = board_game(locale, KLONDIKE, 5, 130, 30);
         let lines = h.lines();
+        let guide = h.app.board().chrome().guide.expect("guide panel at 130x30");
+        let guide_rows = &lines[usize::from(guide.y)..usize::from(guide.bottom())];
         let label = t("board.guide.new_game").into_owned();
         assert!(
-            !listed(&lines, &label),
+            !listed(guide_rows, &label),
             "{locale:?}: the `n` row is the first one a short panel drops\n{}",
-            lines.join("\n")
+            guide_rows.join("\n")
         );
         let keys = t("board.guide.keys_title").into_owned();
         assert!(
-            lines.iter().any(|line| line.contains(&keys)),
+            guide_rows.iter().any(|line| line.contains(&keys)),
             "{locale:?}: the Keys section is gone\n{}",
-            lines.join("\n")
+            guide_rows.join("\n")
         );
     }
     set_locale(Locale::EnUs);

@@ -19,11 +19,24 @@ fn custom_palette() -> Palette {
 }
 
 fn modal_text(h: &mut Harness) -> String {
-    h.lines()
+    let lines = h.lines();
+    let mut inside = false;
+    lines
         .iter()
         .filter_map(|line| {
+            if line.contains('╔') && line.contains('╗') {
+                inside = true;
+                return None;
+            }
+            if line.contains('╚') && line.contains('╝') {
+                inside = false;
+                return None;
+            }
+            if !inside {
+                return None;
+            }
             let (_, after) = line.split_once('║')?;
-            let (inner, _) = after.rsplit_once('║')?;
+            let (inner, _) = after.split_once('║')?;
             Some(inner)
         })
         .collect::<Vec<_>>()
@@ -260,7 +273,7 @@ fn user_theme_alerts_and_custom_label_exist_and_fit_in_every_offered_locale() {
             h.app.apply(Effect::Open(DialogRequest::alert(alert_key)));
             let box_text = modal_text(&mut h);
             assert!(
-                box_text.contains(&*t(alert_key)),
+                crate::test_support::contains_wrapped(&box_text, &t(alert_key)),
                 "{locale:?} {alert_key}: {box_text:?}"
             );
             h.press(KeyCode::Enter);

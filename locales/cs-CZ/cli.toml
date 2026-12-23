@@ -14,13 +14,12 @@ Možnosti:
 Zobrazení:
   --ascii                      kreslit karty jen znaky ASCII
   --colors <16|256|truecolor>  barevná hloubka terminálu
-  -f, -fs, --fullscreen        spustit na celou obrazovku bez ohledu na
-                               nastavení
+  -f, -fs, --fullscreen        spustit na celou obrazovku bez ohledu na nastavení
   --no-fullscreen              spustit v okně bez ohledu na nastavení
 
 Hra:
   --game <id>                  okamžitě spustit tuto hru; zeptá se před
-                               vzdáním rozehrané partie
+                               vzdáním rozehrané hry
   --seed <u64>                 okamžitě zvolit hru pro tento seed
   --lang <tag>                 jazyk jen pro toto spuštění (např. pl-PL)
 
@@ -39,11 +38,10 @@ Dvojklik nebo konzola:
   na Enter.
 
 Celá obrazovka:
-  Volba Celá obrazovka (Auto, Zapnuto, Vypnuto) je v Nastavení.
-  Auto jde na celou obrazovku jen v okně, které hra sama otevřela.
-  Klasickou konzolu Windows přepne hra; jinde stiskněte Alt+Enter
-  nebo F11 (na macOS Ctrl+Cmd+F). Hra se kvůli tomu nikdy sama
-  znovu nespouští.
+  Volba Celá obrazovka (Auto, Zapnuto, Vypnuto) je v Nastavení. Auto jde na
+  celou obrazovku jen v okně, které hra sama otevřela. Klasickou konzoli
+  Windows přepne hra; jinde stiskněte Alt+Enter nebo F11 (na macOS
+  Ctrl+Cmd+F). Hra se kvůli tomu nikdy sama znovu nespouští.
 
 Soubory:
   OXYSOL_HOME      složka pro databázi a protokol (vždy má přednost)

@@ -275,3 +275,37 @@
   - [TriPeaks](ro/rules/tri_peaks.md)
   - [Canfield](ro/rules/canfield.md)
   - [La Belle Lucie](ro/rules/belle_lucie.md)
+
+---
+
+# 简体中文
+
+- [操作](zh/controls.md)
+- [规则](zh/rules.md)
+  - [克朗代克](zh/rules/klondike.md)
+  - [蜘蛛纸牌](zh/rules/spider.md)
+  - [空当接龙](zh/rules/free_cell.md)
+  - [金字塔](zh/rules/pyramid.md)
+  - [育空](zh/rules/yukon.md)
+  - [蝎子纸牌](zh/rules/scorpion.md)
+  - [高尔夫](zh/rules/golf.md)
+  - [三峰纸牌](zh/rules/tri_peaks.md)
+  - [坎菲尔德](zh/rules/canfield.md)
+  - [美丽露西](zh/rules/belle_lucie.md)
+
+---
+
+# 日本語
+
+- [操作](ja/controls.md)
+- [ルール](ja/rules.md)
+  - [クロンダイク](ja/rules/klondike.md)
+  - [スパイダー](ja/rules/spider.md)
+  - [フリーセル](ja/rules/free_cell.md)
+  - [ピラミッド](ja/rules/pyramid.md)
+  - [ユーコン](ja/rules/yukon.md)
+  - [スコーピオン](ja/rules/scorpion.md)
+  - [ゴルフ](ja/rules/golf.md)
+  - [トライピークス](ja/rules/tri_peaks.md)
+  - [キャンフィールド](ja/rules/canfield.md)
+  - [ラ・ベル・ルーシー](ja/rules/belle_lucie.md)

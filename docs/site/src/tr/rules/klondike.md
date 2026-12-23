@@ -1,4 +1,4 @@
-[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · [svenska](../../sv/rules/klondike.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/klondike.md) · [Română](../../ro/rules/klondike.md)
+[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · [svenska](../../sv/rules/klondike.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/klondike.md) · [Română](../../ro/rules/klondike.md) · [简体中文](../../zh/rules/klondike.md) · [日本語](../../ja/rules/klondike.md)
 
 # Klondike
 
@@ -26,7 +26,7 @@
 - **Enter / Boşluk** — İmlecin altındaki kartları alın, sonra hedef desteye bırakmak için yeniden basın.
 - **Esc** — Aldığınız kartları iptal edin veya oyundan çıkın.
 - **s** — Desteden bir kart çekin.
-- **+/-** — Bir sütundan daha fazla veya daha az kart seçin.
+- **+/-** — Dizi boyutunu değiştirin: bir sütundan daha fazla veya daha az kart seçin.
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
 - **e** — Iskartanın en üst kartını, imleci taşımadan her yerden en iyi hedefine gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.

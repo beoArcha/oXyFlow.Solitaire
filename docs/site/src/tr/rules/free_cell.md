@@ -1,4 +1,4 @@
-[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md)
+[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md) · [简体中文](../../zh/rules/free_cell.md) · [日本語](../../ja/rules/free_cell.md)
 
 # FreeCell
 
@@ -27,7 +27,7 @@
 - **Sol/Sağ/Yukarı/Aşağı** — İmleci taşıyın. Yukarı ve Aşağı ayrıca bir sütun içindeki kartı seçer.
 - **Enter / Boşluk** — İmlecin altındaki kartları alın, sonra hedef desteye bırakmak için yeniden basın.
 - **Esc** — Aldığınız kartları iptal edin veya oyundan çıkın.
-- **+/-** — Bir sütundan daha fazla veya daha az kart seçin.
+- **+/-** — Dizi boyutunu değiştirin: bir sütundan daha fazla veya daha az kart seçin.
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.

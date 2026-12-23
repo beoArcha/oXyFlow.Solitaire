@@ -1,4 +1,4 @@
-[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · **Română**
+[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · [Bahasa Indonesia](../../id/rules/scorpion.md) · **Română** · [简体中文](../../zh/rules/scorpion.md) · [日本語](../../ja/rules/scorpion.md)
 
 # Scorpion
 
@@ -28,7 +28,7 @@ Construiește patru secvențe complete de o singură culoare, de la rege la as. 
 - **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
 - **s** — În Scorpion și Viespe: împarte cele trei cărți din pachet.
-- **+/-** — Ridică mai multe sau mai puține cărți dintr-o coloană.
+- **+/-** — Schimbă mărimea secvenței: ridică mai multe sau mai puține cărți dintr-o coloană.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.

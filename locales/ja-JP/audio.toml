@@ -1,8 +1,8 @@
 # Strings of the audio area.
 
 [genre]
-jazz = "Jazz"
-pop = "Pop"
-electro = "Electro"
-calm = "Calm"
-holiday = "Winter holidays"
+jazz = "ジャズ"
+pop = "ポップ"
+electro = "エレクトロ"
+calm = "穏やか"
+holiday = "冬のホリデー"

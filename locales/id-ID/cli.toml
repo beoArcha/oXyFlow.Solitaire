@@ -38,11 +38,10 @@ Klik dua kali atau konsol:
   jendela menunggu Enter.
 
 Layar penuh:
-  Pilihan Layar penuh (Otomatis, Aktif, Nonaktif) ada di Pengaturan.
-  Otomatis masuk layar penuh hanya di jendela yang dibuka permainan sendiri.
-  Konsol Windows klasik dialihkan oleh permainan; di tempat lain tekan
-  Alt+Enter atau F11 (Ctrl+Cmd+F di macOS). Permainan tidak pernah
-  menjalankan ulang dirinya untuk ini.
+  Pilihan Layar penuh (Otomatis, Aktif, Nonaktif) ada di Pengaturan. Otomatis
+  masuk layar penuh hanya di jendela yang dibuka permainan sendiri. Konsol
+  Windows klasik dialihkan oleh permainan; di tempat lain tekan Alt+Enter
+  atau F11 (Ctrl+Cmd+F di macOS). Permainan tak pernah memuat ulang untuk ini.
 
 Berkas:
   OXYSOL_HOME      folder untuk basis data dan log (selalu diutamakan)

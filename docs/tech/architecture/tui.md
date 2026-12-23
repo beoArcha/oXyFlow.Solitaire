@@ -903,8 +903,8 @@ and the startup messages pick their language in `src/startup_locale.rs`: the sav
 `storage::saved_locale_id`, never creating the database), else the system language (on Windows the user interface
 language), else `LC_ALL`, `LC_MESSAGES` and `LANG`, else `en-US`. UI tests that check fit or text iterate
 `Locale::offered()`, so a translation is checked as soon as it is marked complete. A listed
-locale with `complete = false` is invisible until its translation card turns it on; today these
-are `zh-CN` and `ja-JP`.
+locale with `complete = false` is invisible until its translation card turns it on; today every
+locale is complete.
 
 ### Plurals
 

@@ -347,20 +347,22 @@ fn a_hint_wrapped_at_forty_columns_leaves_the_question_and_buttons_visible() {
         h.type_char('q');
         let rows = h.lines();
         let question = rows.iter().position(|line| line.contains(&question_text));
-        let last_word = hint.split_whitespace().last().unwrap_or_default();
-        let hint_end = rows.iter().rposition(|line| line.contains(last_word));
         let yes = rows.iter().position(|line| line.contains(&yes_label));
         let no = rows.iter().position(|line| line.contains(&no_label));
         assert!(
-            question.is_some() && hint_end.is_some() && yes.is_some() && no.is_some(),
-            "{}: question {question:?}, hint end {hint_end:?}, yes {yes:?}, no {no:?}",
+            question.is_some() && yes.is_some() && no.is_some(),
+            "{}: question {question:?}, yes {yes:?}, no {no:?}",
             locale.id()
         );
         let question = question.unwrap_or_default();
-        let hint_end = hint_end.unwrap_or_default();
         let yes = yes.unwrap_or_default();
         let no = no.unwrap_or_default();
-        assert!(hint_end < question, "{}", locale.id());
+        let above = rows[..question].join("\n");
+        assert!(
+            crate::test_support::contains_wrapped(&above, &hint),
+            "{}: hint missing above question at row {question}:\n{above}",
+            locale.id()
+        );
         assert!(question < yes && yes == no, "{}", locale.id());
     }
     set_locale(Locale::EnUs);

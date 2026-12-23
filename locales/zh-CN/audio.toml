@@ -1,8 +1,8 @@
 # Strings of the audio area.
 
 [genre]
-jazz = "Jazz"
-pop = "Pop"
-electro = "Electro"
-calm = "Calm"
-holiday = "Winter holidays"
+jazz = "爵士"
+pop = "流行"
+electro = "电子乐"
+calm = "舒缓"
+holiday = "冬季节日"

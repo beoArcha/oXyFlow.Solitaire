@@ -39,10 +39,9 @@ Pencere:
 
 Tam ekran:
   Tam ekran ayarı (Otomatik, Açık, Kapalı) Ayarlar'dadır. Otomatik yalnızca
-  oyunun kendi açtığı pencerede tam ekrana geçer. Klasik Windows
-  konsolunu oyun değiştirir; başka yerde Alt+Enter veya F11'e
-  (macOS'ta Ctrl+Cmd+F) basın. Oyun bunun için kendini asla
-  yeniden başlatmaz.
+  oyunun kendi açtığı pencerede tam ekrana geçer. Klasik Windows konsolunu
+  oyun değiştirir; başka yerde Alt+Enter veya F11'e (macOS'ta Ctrl+Cmd+F)
+  basın. Oyun bunun için kendini asla yeniden başlatmaz.
 
 Dosyalar:
   OXYSOL_HOME      veritabanı ve günlük klasörü (her zaman geçerli)

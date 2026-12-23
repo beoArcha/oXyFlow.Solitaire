@@ -5,19 +5,23 @@ use ratatui::layout::Rect;
 
 use crate::settings::CardBack;
 use crate::theme::{Theme, Token};
+use crate::widgets::text;
+
+use super::buffer_lines;
 
 fn find_pane_title(buffer: &Buffer) -> Option<(u16, u16, u16)> {
     let title = crate::i18n::t("settings.pane.title");
-    let width = u16::try_from(title.chars().count()).ok()?;
+    let width = u16::try_from(text::width(&title)).ok()?;
     let area = buffer.area;
-    (area.top()..area.bottom()).find_map(|y| {
-        let row: String = (area.left()..area.right())
-            .map(|x| buffer[(x, y)].symbol())
-            .collect();
-        let byte = row.find(&*title)?;
-        let col = area.left() + u16::try_from(row[..byte].chars().count()).ok()?;
-        Some((col, y, width))
-    })
+    buffer_lines(buffer)
+        .into_iter()
+        .enumerate()
+        .find_map(|(i, row)| {
+            let byte = row.find(&*title)?;
+            let col = area.left() + u16::try_from(text::width(&row[..byte])).ok()?;
+            let y = area.top() + u16::try_from(i).ok()?;
+            Some((col, y, width))
+        })
 }
 
 fn same_bg_pane_bounds(buffer: &Buffer, theme: &Theme) -> Option<Rect> {

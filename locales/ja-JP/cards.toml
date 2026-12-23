@@ -1,19 +1,19 @@
 # Strings of the cards area.
 
 [suit]
-rose = "roses"
-shield = "shields"
-acorn = "acorns"
-bell = "bells"
-leaf = "leaves"
-baton = "batons"
-coin = "coins"
-cup = "cups"
-sword = "swords"
-kresti = "kresti"
-bubny = "bubny"
-chervi = "chervi"
-piki = "piki"
+rose = "バラ"
+shield = "盾"
+acorn = "どんぐり"
+bell = "鈴"
+leaf = "葉"
+baton = "こん棒"
+coin = "金貨"
+cup = "聖杯"
+sword = "剣"
+kresti = "クレスティ"
+bubny = "ブブヌィ"
+chervi = "チェルヴィ"
+piki = "ピキ"
 
 [style]
-spanish = "Spanish"
+spanish = "スペイン式"

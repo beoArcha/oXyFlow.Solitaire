@@ -258,15 +258,11 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
             &ctx,
         );
         let mut terminal =
-            Terminal::new(TestBackend::new(80, 30)).unwrap_or_else(|never| match never {});
+            Terminal::new(TestBackend::new(72, 30)).unwrap_or_else(|never| match never {});
         terminal
             .draw(|frame| screen.draw(frame, frame.area(), &ctx))
             .unwrap_or_else(|never| match never {});
-        let buffer = terminal.backend().buffer();
-        let text: String = (0..30)
-            .map(|y| (0..80).map(|x| buffer[(x, y)].symbol()).collect::<String>())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let text = crate::test_support::buffer_lines(terminal.backend().buffer()).join("\n");
         assert!(text.contains(&*t("settings.pane.hidden")), "{locale:?}");
         let title = t("settings.pane.title");
         assert!(text.lines().all(|line| line.trim() != title), "{locale:?}");

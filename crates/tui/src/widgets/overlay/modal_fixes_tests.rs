@@ -13,7 +13,7 @@ use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
 const CLOSE: [(Locale, &str); 2] = [
@@ -216,7 +216,7 @@ fn assert_renders_cleanly(window: Window, locale: Locale, caps: TerminalCaps) {
         assert_eq!(lines.len(), 30);
         let drawn = lines.iter().flat_map(|line| line.chars());
         for ch in drawn {
-            assert!(is_wgl4_or_romanian(ch), "{window:?} {locale:?} {ch:?}");
+            assert!(is_wgl4_or_locale_script(ch), "{window:?} {locale:?} {ch:?}");
         }
     }
 }
@@ -296,17 +296,9 @@ fn no_card_shows_inside_or_beside_the_quit_dialog_frame_in_any_locale() {
         let modal = Modal::confirm("board.confirm.quit", Effect::Quit);
         let frame =
             super::geometry_for(area, &modal, crate::layout::InterfaceSize::default()).frame;
-        let grid: Vec<Vec<char>> = h
-            .lines()
-            .iter()
-            .map(|line| line.chars().collect())
-            .collect();
-        let at = |x: u16, y: u16| {
-            grid.get(usize::from(y))
-                .and_then(|row| row.get(usize::from(x)))
-                .copied()
-                .unwrap_or(' ')
-        };
+        h.lines();
+        let buffer = h.terminal.backend().buffer();
+        let at = |x: u16, y: u16| buffer[(x, y)].symbol().chars().next().unwrap_or(' ');
         for y in frame.y..frame.bottom() {
             for x in [frame.x.saturating_sub(1), frame.right()] {
                 let symbol = at(x, y);

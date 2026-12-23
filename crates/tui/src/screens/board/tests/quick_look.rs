@@ -194,7 +194,7 @@ fn the_aura_row_has_the_settings_name_in_every_complete_locale() {
             panic!("{locale:?}: the description {description:?} does not start with {name:?}");
         };
         assert!(
-            rest.starts_with(':') || rest.starts_with(" :"),
+            rest.starts_with(':') || rest.starts_with(" :") || rest.starts_with('：'),
             "{locale:?}: {description:?}"
         );
     }

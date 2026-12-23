@@ -24,7 +24,7 @@ use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
@@ -178,26 +178,32 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
         })
         .expect("draw");
     let buf = terminal.backend().buffer();
-    let rows: Vec<String> = (0..AREA.height)
-        .map(|r| (0..AREA.width).map(|c| buf[(c, r)].symbol()).collect())
-        .collect();
+    let rows = crate::test_support::buffer_lines(buf);
     let full = rows.join("\n");
     let geometry = text_for(kind, can_undo, 0).geometry_for(AREA, InterfaceSize::M);
-    let body_text: String = (geometry.body.y..geometry.body.bottom())
-        .map(|r| {
-            (geometry.body.x..geometry.body.right())
-                .map(|c| buf[(c, r)].symbol())
-                .collect::<String>()
+    let body_text: String = rows
+        .iter()
+        .skip(usize::from(geometry.body.y))
+        .take(usize::from(geometry.body.height))
+        .map(|line| {
+            crate::test_support::slice_cells(
+                line,
+                usize::from(geometry.body.x),
+                usize::from(geometry.body.right()),
+            )
         })
         .collect::<Vec<_>>()
-        .join(" ");
-    let normalized = body_text.split_whitespace().collect::<Vec<_>>().join(" ");
+        .join("\n");
     let (title_key, body_key) = match kind {
         DeadEnd::NoMoves => ("board.no_moves.title", "board.no_moves.body"),
         DeadEnd::NoWin => ("board.no_win.title", "board.no_win.body"),
     };
     assert!(full.contains(&*t(title_key)), "{}", locale.id());
-    assert!(normalized.contains(&*t(body_key)), "{}", locale.id());
+    assert!(
+        crate::test_support::contains_wrapped(&body_text, &t(body_key)),
+        "{}",
+        locale.id()
+    );
     let undo = t("board.moves.label.undo");
     assert_eq!(full.contains(&*undo), can_undo, "{}", locale.id());
     for key in [
@@ -223,7 +229,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
         .find_map(|(r, line)| {
             let byte = line.find(&marker)?;
             Some((
-                u16::try_from(line[..byte].chars().count()).ok()?,
+                u16::try_from(crate::widgets::text::width(&line[..byte])).ok()?,
                 u16::try_from(r).ok()?,
             ))
         })
@@ -235,7 +241,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
     );
     for ch in full.chars().filter(|ch| *ch != '\n') {
         if unicode {
-            assert!(is_wgl4_or_romanian(ch));
+            assert!(is_wgl4_or_locale_script(ch));
         } else if locale == Locale::EnUs {
             assert!(ch.is_ascii(), "{locale:?}: {ch:?}");
         }

@@ -1,4 +1,4 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · **čeština** · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md)
+[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · **čeština** · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md) · [简体中文](../zh/rules.md) · [日本語](../ja/rules.md)
 
 # Pravidla
 
@@ -18,4 +18,4 @@
 - [Golf](rules/golf.md) — Hrajte karty ze sloupců na odkládací hromádku, když jsou o jednu hodnotu vyšší nebo nižší.
 - [TriPeaks](rules/tri_peaks.md) — Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu hodnotu vyššími nebo nižšími.
 - [Canfield](rules/canfield.md) — Stavte čtyři cílové hromádky nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce.
-- [La Belle Lucie](rules/belle_lucie.md) — Osmnáct otočených vějířů sestupně v barvě, dvě nová rozdání a volitelné merci.
+- [La Belle Lucie](rules/belle_lucie.md) — Osmnáct odkrytých vějířů sestupně v barvě, dvě nová rozdání a volitelné merci.

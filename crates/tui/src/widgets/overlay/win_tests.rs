@@ -97,14 +97,7 @@ fn render_win_full(
             draw(frame, frame.area(), modal, &BoardView::None, &ctx);
         })
         .expect("draw");
-    let text = (0..30)
-        .map(|y| {
-            (0..100)
-                .map(|x| terminal.backend().buffer()[(x, y)].symbol())
-                .collect::<String>()
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
+    let text = crate::test_support::buffer_lines(terminal.backend().buffer()).join("\n");
     (text, geom.frame, terminal.backend().buffer().clone())
 }
 

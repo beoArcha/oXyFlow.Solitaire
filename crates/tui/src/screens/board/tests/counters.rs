@@ -7,7 +7,7 @@ use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::board::counters::{stock_text, stock_text_of};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{PLAIN, is_wgl4_or_romanian};
+use crate::test_support::{PLAIN, is_wgl4_or_locale_script};
 use crate::widgets::text::width as cell_width;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -343,7 +343,7 @@ fn the_board_draws_at_100_by_30_in_both_locales_with_only_wgl4_or_ascii_glyphs()
                 });
                 let text = h.text();
                 for ch in text.chars().filter(|ch| *ch != '\n') {
-                    assert!(is_wgl4_or_romanian(ch), "{ch:?} in {locale:?}");
+                    assert!(is_wgl4_or_locale_script(ch), "{ch:?} in {locale:?}");
                     assert!(
                         caps.unicode || locale != Locale::EnUs || ch.is_ascii(),
                         "{ch:?} in ASCII mode"

@@ -247,13 +247,12 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps) {
             terminal
                 .draw(|frame| screen.draw(frame, frame.area(), &ctx))
                 .unwrap_or_else(|never| match never {});
-            let buf = terminal.backend().buffer();
-            let lines: Vec<String> = (0..buf.area.height)
-                .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
-                .collect();
+            let lines = crate::test_support::buffer_lines(terminal.backend().buffer());
             assert!(lines.len() <= 30, "{locale:?} {tab:?}");
             assert!(
-                lines.iter().all(|line| line.chars().count() <= 100),
+                lines
+                    .iter()
+                    .all(|line| crate::widgets::text::width(line) <= 100),
                 "{locale:?} {tab:?} overflow"
             );
             let text = lines.join("\n");

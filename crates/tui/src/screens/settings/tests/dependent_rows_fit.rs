@@ -32,10 +32,7 @@ use crate::widgets::sound_row::SoundRow;
 const SHORT_HEIGHT: u16 = 16;
 
 fn buffer_lines(terminal: &Terminal<TestBackend>) -> Vec<String> {
-    let buf = terminal.backend().buffer();
-    (0..buf.area.height)
-        .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
-        .collect()
+    crate::test_support::buffer_lines(terminal.backend().buffer())
 }
 
 fn draw_screen(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, w: u16, h: u16) -> Vec<String> {
@@ -104,12 +101,10 @@ fn check_description_80x24(locale: Locale, tab: Tab, field: Field, styles: &[Sty
     );
     let expected = field.describe(ctx.font);
     let joined: String = lines.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
-    for word in expected.split_whitespace() {
-        assert!(
-            joined.contains(word),
-            "{locale:?} {field:?} missing {word:?} at 80x24"
-        );
-    }
+    assert!(
+        crate::test_support::contains_wrapped(&joined, &expected),
+        "{locale:?} {field:?} missing {expected:?} at 80x24"
+    );
 }
 
 fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleInfo]) {
@@ -142,7 +137,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
         let lines = draw_screen(&mut screen, &ctx, 100, 30);
         assert!(lines.len() <= 30, "{locale:?} {tab:?}");
         assert!(
-            lines.iter().all(|l| l.chars().count() <= 100),
+            lines.iter().all(|l| crate::widgets::text::width(l) <= 100),
             "{locale:?} {tab:?}"
         );
         screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);

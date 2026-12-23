@@ -1,8 +1,7 @@
 # Indonesian Glossary (id-ID)
 
 Indonesian texts in oXySol must use this glossary for consistency. Indonesian noun phrases put the modifier after the noun (`tumpukan fondasi`, `sel bebas`, `kartu tertutup`), and nouns do not change for number, so a counted text has only the `_other` form. The translation follows
-`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
-commit to find every English text that changed after it.
+`locales/en-US` at commit `be341e8fdeac5ff35dc14b845c5a32a15c30a4cf` (P9-29).
 
 | English | Indonesian | Notes |
 |---|---|---|
@@ -53,7 +52,7 @@ commit to find every English text that changed after it.
 | Wasp | Tawon | Indonesian for wasp |
 | Three Blind Mice | Tiga Tikus Buta | Translated, as in other locales |
 | Russian Solitaire | Solitaire Rusia | Modifier after the noun |
-| Australian | Australia | Adjective alone, as in other locales |
+| Australian Patience | Australian Patience | Kept in English, as in rules.yukon.layout_6 |
 | Klondike | Klondike | Unchanged |
 | FreeCell | FreeCell | Unchanged proper name, as in other locales |
 | Baker's Game | Baker's Game | Unchanged proper name, as in other locales |
@@ -74,6 +73,13 @@ commit to find every English text that changed after it.
 | assisted | dibantu | Statistics assist tag |
 | low vision | penglihatan rendah | Accessibility mode |
 | guide (panel) | panduan | Side panel with hints for the focused card and the keys |
+| Canfield | Canfield | Unchanged proper name |
+| La Belle Lucie | La Belle Lucie | Unchanged proper name |
+| fan (La Belle Lucie pile) | kipas | La Belle Lucie fan; nouns do not change for number |
+| merci | merci | Loanword kept unchanged: the buried-card extraction in La Belle Lucie |
+| redeal | bagi ulang / pembagian ulang | `Bagi ulang kipas`; counter: `Pembagian ulang: {count}` |
+| base rank | tingkat dasar | The rank a Canfield foundation starts from |
+| best move | langkah terbaik | Solver move (`{key}: langkah terbaik`) |
 
 Sources for the Indonesian game and pile names:
 

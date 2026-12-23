@@ -346,7 +346,7 @@ Sources: `tests/e2e/main.rs`, `tests/e2e/cli.rs`, `docs/tech/architecture/applic
 |---|---|---|---|---|---|
 | `J-PER-01` | Fresh temp `OXYSOL_HOME` with real SQLite DB | Start Klondike seed `5`, make 1 move, quit, relaunch process, select `Resume` | Click `Resume` | Restores exact variant, seed `5`, `Moves: 1`, `undo_allowed`, `restarts`, `assist` counters, and elapsed time across two process runs (acceptance-0.7 "Not tested" gap). | auto |
 | `J-PER-02` | Corrupt `saved_game` JSON or damaged `oxysol.db` | Launch | Click `OK` on alert | Corrupt save alerts `common.error.resume`, discards bad save, opens Main menu. Damaged DB renames to `oxysol.db.corrupt`, alerts `common.error.database_damaged`, starts empty DB. | auto |
-| `J-PER-03` | CLI args `--game`, `--seed`, `--lang`, `--ascii`, `--colors`, `--version`, `--help` | Process invocation | N/A | Valid args start directly on specified board/seed/locale; invalid flag, unknown game, or incomplete language (`ja-JP`, `zh`) exits with code `2` and prints valid ids. | auto |
+| `J-PER-03` | CLI args `--game`, `--seed`, `--lang`, `--ascii`, `--colors`, `--version`, `--help` | Process invocation | N/A | Valid args start directly on specified board/seed/locale; invalid flag, unknown game, or unknown language (`ko-KR`, `zh-TW`) exits with code `2` and prints valid ids. | auto |
 | `J-PER-04` | Real binary with `oxysol.portable` marker beside executable; also unwritable `OXYSOL_HOME` | Process invocation | N/A | Portable copy keeps DB/logs beside marker; unwritable home exits `1` naming DB path; logs never leak the absolute data folder path. | auto |
 | `J-TRM-01` | Each U-03 terminal environment (Windows CMD, PowerShell, Windows Terminal, double-click EXE, Linux terminal, macOS Terminal, SSH musl, PuTTY) | Start, play full game keyboard-only, exit cleanly and via forced panic (`OXYSOL_TEST_PANIC=1`) | Play full game mouse-only, drag, wheel, resize | Terminal raw mode, alternate screen, cursor, and mouse capture are cleanly restored after exit and panic; double-click EXE opens own window with no extra console; SSH/PuTTY disable audio cleanly. | manual (real terminal emulator, console host, OS windowing) |
 | `J-TRM-02` | Real desktop environment with audio output | Play moves, trigger win celebration, open `Player`, switch both timbres (`Soft`, `Retro`) | Drag volume sliders | Real sound plays without blocking UI; win fade-out/in works; mute and channel levels audibly match settings; `oXySol Mono` card font renders PUA glyphs when installed. | manual (physical audio device and installed font) |
@@ -355,8 +355,7 @@ Sources: `tests/e2e/main.rs`, `tests/e2e/cli.rs`, `docs/tech/architecture/applic
 ## Sixteen locales fit plan (P9-03)
 
 Sources: `crates/tui/src/i18n/locale.rs` and `locales/*/meta.toml`. All sixteen locales are listed
-below. All are `complete = true` except `zh-CN` and `ja-JP`, which [P9-23 and P9-24](../task_list/phase-09.md)
-translate before P9-03 starts.
+below, and all are `complete = true`.
 
 | Locale ID | Own name | Plural rule | `complete` in `meta.toml` | Notes for P9-03 fit at `100×30` |
 |---|---|---|---|---|
@@ -373,12 +372,12 @@ translate before P9-03 starts.
 | `sv-SE` | svenska | `OneOther` | `true` | Check compound words and Settings tab bar width. |
 | `tr-TR` | Türkçe | `OneOther` | `true` | Check dotted/dotless `i`/`I`/`İ`/`ı` in Game menu search (`J-GSL-05`). |
 | `id-ID` | Bahasa Indonesia | `OtherOnly` | `true` | Check `OtherOnly` plural forms and longer phrases in `Do:` strip. |
-| `ro-RO` | Română | `Romanian` | `true` | Check `ș`/`ț` glyphs (note `is_wgl4_or_romanian` in tests) and Romanian plural rule. |
-| `zh-CN` | 简体中文 | `OtherOnly` | `false` | Two-cell wide CJK; verify cell measurement, unspaced wrapping, straight frames before setting `complete = true`. |
-| `ja-JP` | 日本語 | `OtherOnly` | `false` | Two-cell wide CJK; verify cell measurement, unspaced wrapping, straight frames before setting `complete = true`. |
+| `ro-RO` | Română | `Romanian` | `true` | Check `ș`/`ț` glyphs (note `is_wgl4_or_locale_script` in tests) and Romanian plural rule. |
+| `zh-CN` | 简体中文 | `OtherOnly` | `true` | Two-cell wide CJK; check cell measurement, unspaced wrapping and straight frames. |
+| `ja-JP` | 日本語 | `OtherOnly` | `true` | Two-cell wide CJK; check cell measurement, unspaced wrapping and straight frames. |
 
-P9-03 checks every screen and overlay at `100×30` in every complete locale (and all 16 once `zh-CN`
-and `ja-JP` are marked complete) for: zero clipped/truncated strings, zero overlapping labels,
+P9-03 checks every screen and overlay at `100×30` in all sixteen locales
+for: zero clipped/truncated strings, zero overlapping labels,
 straight box borders, `Now:` / `Do:` strip keeping its fixed tail, `Help` keeping constant outer width
 (`COMMON_WIDTHS` in `crates/tui/src/widgets/overlay/help.rs`), and Settings/Quick options button
 rows wrapping cleanly instead of overflowing.
@@ -500,7 +499,7 @@ sub-tab in `J-HLP-03`.
 | `dev/scenarios/*.jsonl` | Baseline visual frames + layout linter checks (`80×24`, `100×30`, `120×40`, `160×50`): `menu`, `game_select`, `settings`, `stats`, `achievements`, `help`, `board_windows`, `dialogs`, `winnable`, `klondike`, `freecell`, `spider`, `pyramid`, `yukon` | Missing `player`, `seed_screen`, `win`, `no_moves`, `no_win`, `graphics_check`, `search`. The boards of Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, and their `200×60` run, are card [P9-80](../task_list/phase-09.md) |
 | `tests/integration/*.rs` (17 modules) | `audio`, `autosave`, `migration`, `sqlite_storage`, `storage_queries`, and all `dev_bridge*` protocol/script/warning/action/play/options/describe/capture tests | Unit/integration level, not full player UI journeys |
 | `crates/tui/src/accessibility_tests.rs` + `board.rs`, `focus.rs`, `footer.rs`, `footer_hover.rs`, `footer_labels.rs` | `Action::ALL` keys & help lines, keyboard reachability of menu/variants/settings/dialogs, contrast of `TEXT_PAIRS`, WGL4/ASCII checks, board pile reachability, footer clicks/hover/labels | `REJECTIONS` omits `no_redeals_left` and `merci_unavailable` (P9-79) |
-| `crates/tui/src/wide_locale_tests.rs` + `wide_locale_tests/screens.rs` | Synthetic two-cell wide locale checks on screens and overlays at `100×30` (straight frames, no split wide chars, wrapping, hitboxes) | Real `zh-CN` and `ja-JP` locales remain `complete = false` |
+| `crates/tui/src/wide_locale_tests.rs` + `wide_locale_tests/screens.rs` | Synthetic two-cell wide locale checks on screens and overlays at `100×30` (straight frames, no split wide chars, wrapping, hitboxes) | The real `zh-CN` and `ja-JP` are checked by the tests over every offered locale |
 | `crates/core/tests/` | Golden deals, flow tests (`golf`, `tripeaks`, `stock`), playout contract across variants/options, curated seeds, solver memory/perf/stop, `no_win_claims`, `hint_no_op` | Core engine only; UI wiring and win/no-win dialogs need P9-02 |
 | `crates/tui/src/app/*_tests.rs` & `screens/*/tests*` | Deep component tests for `best_move`, `deals`, `dock`, `events`, `listen`, `menu_cues`, `persist`, `player`, `priority`, `quick_sound`, `quit`, `records`, `user_theme`, `win`, `belle_lucie`, `canfield`, `three_blind_mice`, etc. | Fragmented unit tests; P9-02 ties full journeys together under `J-<AREA>-<NN>` names |
 

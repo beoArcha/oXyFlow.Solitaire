@@ -1,4 +1,4 @@
-[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · [Bahasa Indonesia](../../id/rules/spider.md) · **Română**
+[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · [Bahasa Indonesia](../../id/rules/spider.md) · **Română** · [简体中文](../../zh/rules/spider.md) · [日本語](../../ja/rules/spider.md)
 
 # Spider
 
@@ -26,7 +26,7 @@ Construiește opt secvențe complete de o singură culoare, de la rege la as. Fi
 - **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
 - **s** — Împarte un rând nou din pachet.
-- **+/-** — Ridică mai multe sau mai puține cărți dintr-o coloană.
+- **+/-** — Schimbă mărimea secvenței: ridică mai multe sau mai puține cărți dintr-o coloană.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.

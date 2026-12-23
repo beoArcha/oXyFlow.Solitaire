@@ -1,4 +1,4 @@
-[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · [Español](../../es/rules/yukon.md) · [čeština](../../cs/rules/yukon.md) · [svenska](../../sv/rules/yukon.md) · [Türkçe](../../tr/rules/yukon.md) · [Bahasa Indonesia](../../id/rules/yukon.md) · **Română**
+[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · [Español](../../es/rules/yukon.md) · [čeština](../../cs/rules/yukon.md) · [svenska](../../sv/rules/yukon.md) · [Türkçe](../../tr/rules/yukon.md) · [Bahasa Indonesia](../../id/rules/yukon.md) · **Română** · [简体中文](../../zh/rules/yukon.md) · [日本語](../../ja/rules/yukon.md)
 
 # Yukon
 
@@ -28,7 +28,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se con
 - **Stânga/Dreapta/Sus/Jos** — Mută cursorul. Sus și Jos aleg și o carte într-o coloană.
 - **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
-- **+/-** — Ridică mai multe sau mai puține cărți dintr-o coloană.
+- **+/-** — Schimbă mărimea secvenței: ridică mai multe sau mai puține cărți dintr-o coloană.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.

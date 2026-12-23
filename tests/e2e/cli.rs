@@ -92,7 +92,7 @@ fn an_unknown_game_is_a_usage_error_that_lists_the_canonical_ids() {
 
 #[test]
 fn an_unknown_or_incomplete_language_lists_the_offered_ids_and_exits_with_two() {
-    for bad in ["xx", "ja-JP", "zh"] {
+    for bad in ["xx", "zh-TW", "ko-KR"] {
         let home = Home::new();
         let run = home.run(&["--lang", "en-US", "--lang", bad]);
         assert_eq!(run.code(), Some(2), "{bad}: {:?}", run.stderr());

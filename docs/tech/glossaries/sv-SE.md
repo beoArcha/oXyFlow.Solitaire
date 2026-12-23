@@ -1,8 +1,7 @@
 # Swedish Glossary (sv-SE)
 
 Swedish texts in oXySol must use this glossary for consistency. Where Swedish offers a choice, the plain word that readers of Danish and Norwegian also know is preferred (talong, kolumn, sekvens, mål, hjälp, ljud, skärm). The translation follows
-`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
-commit to find every English text that changed after it.
+`locales/en-US` at commit `be341e8fdeac5ff35dc14b845c5a32a15c30a4cf` (P9-29).
 
 | English | Swedish | Notes |
 |---|---|---|
@@ -54,7 +53,7 @@ commit to find every English text that changed after it.
 | Wasp | Getingen | Swedish for wasp |
 | Three Blind Mice | Tre blinda möss | Translated, as in other locales |
 | Russian Solitaire | Rysk patiens | Usual Swedish name |
-| Australian | Australisk | Adjective alone, as in other locales |
+| Australian Patience | Australisk patiens | As in rules.yukon.layout_6 |
 | Klondike | Klondike | Unchanged (Harpan is the old Swedish Windows name of the Las Vegas variant) |
 | FreeCell | FreeCell | Unchanged proper name, as in other locales (KDE Swedish calls it Kungen) |
 | Baker's Game | Baker's Game | Unchanged proper name, as in other locales |
@@ -75,6 +74,13 @@ commit to find every English text that changed after it.
 | assisted | med hjälp | Statistics assist tag |
 | low vision | nedsatt syn | Accessibility mode |
 | guide (panel) | guidepanel | Side panel with hints for the focused card and the keys |
+| Canfield | Canfield | Unchanged proper name |
+| La Belle Lucie | La Belle Lucie | Unchanged proper name |
+| fan (La Belle Lucie pile) | solfjäder | La Belle Lucie fan (plural: solfjädrar) |
+| merci | merci | Loanword kept unchanged: the buried-card extraction in La Belle Lucie |
+| redeal | dela ut igen / omdelning | `dela ut solfjädrarna igen`; counter: `Omdelningar: {count}` |
+| base rank | basvalör | The rank a Canfield foundation starts from |
+| best move | bästa drag | Solver move (`{key}: bästa drag`) |
 
 Sources for the Swedish game and pile names:
 

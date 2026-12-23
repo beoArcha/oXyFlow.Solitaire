@@ -8,7 +8,7 @@ use super::*;
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, tf};
 use crate::settings::Settings;
-use crate::test_support::{GAMES, PLAIN, is_wgl4_or_romanian};
+use crate::test_support::{GAMES, PLAIN, is_wgl4_or_locale_script};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::Three);
 const SEED: u64 = 5;
@@ -54,7 +54,7 @@ fn shown(variant: Variant, size: (u16, u16), locale: Locale, caps: TerminalCaps)
 }
 
 fn columns(line: &str, from: usize, to: usize) -> String {
-    line.chars().skip(from).take(to - from).collect()
+    crate::test_support::slice_cells(line, from, to)
 }
 
 fn count(text: &str, needle: &str) -> usize {
@@ -90,7 +90,7 @@ fn every_size_locale_and_glyph_mode_draws_inside_wgl4_or_ascii() {
         assert_eq!(lines.len(), usize::from(size.1));
         let plain_english = !caps.unicode && locale == Locale::EnUs;
         for ch in lines.concat().chars() {
-            assert!(is_wgl4_or_romanian(ch), "{size:?} {variant:?}: {ch:?}");
+            assert!(is_wgl4_or_locale_script(ch), "{size:?} {variant:?}: {ch:?}");
             assert!(!plain_english || ch.is_ascii(), "{size:?}: {ch:?}");
         }
     }
