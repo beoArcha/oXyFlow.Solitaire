@@ -284,6 +284,12 @@
   - [Canfield](id/rules/canfield.md)
   - [La Belle Lucie](id/rules/belle_lucie.md)
 - [Kendali](id/controls.md)
+- [Pertanyaan](id/questions.md)
+- [Kartu, tema dan suara](id/looks.md)
+- [Aksesibilitas](id/accessibility.md)
+- [Gambar](id/gallery.md)
+- [Fitur](id/features.md)
+- [Bangun dari kode sumber](id/build.md)
 
 ---
 

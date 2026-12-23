@@ -1,0 +1,53 @@
+# Kartu, tema dan suara
+
+Semua di halaman ini ada di **Pengaturan**. Tab **Populer** mengumpulkan apa yang paling sering diubah orang. Di tab dengan
+gambar, pratinjau di samping daftar menunjukkan perubahan sebelum Anda menerapkannya.
+
+## Kartu
+
+- **Sembilan gaya muka:** Internasional, Prancis, Jerman, Italia, Spanyol, Portugis, Swiss, Hungaria dan Rusia, masing-masing
+  dengan tanda jenis atau huruf sendiri di jack, ratu dan raja.
+- **Tiga gaya punggung:** Kisi, Ornamen dan Manusia salju. **Warna punggung** adalah pilihan terpisah.
+- **Warna muka:** warna tema, putih, gading, abu muda atau gelap.
+- **Dek empat warna:** sekop hitam, hati merah, wajik biru dan keriting hijau.
+- **Ukuran kartu:** `]` membuat kartu lebih besar, `[` membuatnya lebih kecil dan `0` membiarkan permainan memilih
+  ukuran yang muat di
+  jendela.
+- **Meja:** warnanya (milik tema, beludru hijau, biru, merah, abu-abu, cokelat atau hitam) dan teksturnya (polos,
+  beludru atau
+  bergaris).
+
+## Tema
+
+Tema adalah kumpulan warna untuk seluruh permainan. Ada sebelas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
+Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night dan Siang Miami. Tujuh di antaranya ada di
+[gambar](gallery.md#themes).
+
+Anda juga bisa membuat sendiri: taruh sebuah berkas bernama `theme.toml` ke dalam
+[folder permainan](questions.md#files). Tema itu lalu muncul di daftar sebagai **Kustom**, jika warnanya cukup mudah dibaca.
+
+## Font kartu {#card-font}
+
+Permainan tidak membutuhkan font khusus. Jika Anda ingin gambar kartu lebih halus, permainan ini punya font sendiri,
+**oXySol Mono**.
+
+1. **Pasang font.** Jika Anda memasang permainan, fontnya sudah terpasang. Jika Anda memakainya tanpa instalasi, buka
+   folder `fonts`
+   di samping permainan dan pasang berkas `oXySolMono-Regular.ttf`.
+2. **Pilih di terminal Anda.** Di konsol Windows klasik, setel **Font oXySol** ke Aktif di Pengaturan, Layar. Di terminal
+   lain, pilih font `oXySol Mono` di pengaturan terminal itu.
+3. **Pilih di baris Simbol** di Pengaturan, Layar. Permainan menunjukkan beberapa tanda kartu dan bertanya apakah
+   tampak benar. Jika
+   Anda menjawab Tidak, tidak ada yang berubah.
+
+## Suara dan musik
+
+Tab **Suara** memiliki sakelar dan volume untuk musik, suara permainan, kemenangan dan menu.
+
+- **Timbre:** Lembut atau Retro. Pilihan ini mengubah bunyi setiap suara dan setiap lagu.
+- **Musik:** jazz, pop, electro, tenang dan liburan musim dingin. Lagu liburan adalah lagu musim dingin dan mati
+  sampai Anda menyalakannya. Musik diputar hanya selama permainan, atau juga di menu.
+- **Perayaan kemenangan:** tabuhan drum, terompet atau pilihan acak.
+- **Pemutar:** dengarkan setiap lagu sampai selesai.
+
+Tidak ada suara di versi Linux tanpa instalasi, atau saat Anda bermain melalui koneksi jarak jauh (SSH).
