@@ -7,60 +7,11 @@ use std::time::Instant;
 use oxysol_core::{GameOptions, Move, Variant};
 
 use crate::solver::{Answer, Proof, Win};
+use crate::widgets::overlay::SearchProgress;
 use crate::widgets::solver_work::SolverWorkWidget;
 
 /// How many seeds one search tries before it asks the player what to do.
 pub const SEED_CAP: u32 = 40;
-
-/// What a button of the search dialog asks for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SearchCommand {
-    /// Try another [`SEED_CAP`] seeds.
-    More,
-    /// Play the best candidate, a deal whose winnability is unknown.
-    PlayUnproven,
-    /// Stop searching and keep what was on the screen.
-    Cancel,
-}
-
-/// What the search dialog shows: progress while it runs, the choices once the cap is reached.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SearchProgress {
-    pub variant: Variant,
-    pub tried: u32,
-    pub cap: u32,
-    pub capped: bool,
-    pub can_play_unproven: bool,
-    pub focus: usize,
-    pub frame: usize,
-    /// Whole seconds the search has worked once the stop hint is shown.
-    pub seconds: Option<u64>,
-}
-
-impl SearchProgress {
-    /// The buttons of the dialog, in order.
-    pub fn choices(&self) -> Vec<SearchCommand> {
-        match (self.capped, self.can_play_unproven) {
-            (false, _) => vec![SearchCommand::Cancel],
-            (true, true) => vec![
-                SearchCommand::PlayUnproven,
-                SearchCommand::More,
-                SearchCommand::Cancel,
-            ],
-            (true, false) => vec![SearchCommand::More, SearchCommand::Cancel],
-        }
-    }
-
-    /// Moves the focus to the next or the previous button, wrapping.
-    pub fn step_focus(&mut self, forward: bool) {
-        let count = self.choices().len();
-        self.focus = if forward {
-            (self.focus + 1) % count
-        } else {
-            (self.focus + count - 1) % count
-        };
-    }
-}
 
 /// How an answer changed the search.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -185,6 +136,7 @@ impl Search {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::action::SearchCommand;
 
     fn search(seeds: u64) -> Search {
         let mut search = Search::new(
@@ -243,24 +195,6 @@ mod tests {
         let search = search(2);
         assert!(search.owns(10) && search.owns(11));
         assert!(!search.owns(9) && !search.owns(12));
-    }
-
-    #[test]
-    fn the_focus_wraps_both_ways() {
-        let mut progress = SearchProgress {
-            variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
-            tried: 40,
-            cap: SEED_CAP,
-            capped: true,
-            can_play_unproven: true,
-            focus: 0,
-            frame: 0,
-            seconds: None,
-        };
-        progress.step_focus(false);
-        assert_eq!(progress.focus, 2);
-        progress.step_focus(true);
-        assert_eq!(progress.focus, 0);
     }
 
     #[test]

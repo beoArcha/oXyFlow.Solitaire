@@ -78,6 +78,27 @@ impl Clock for VirtualClock {
     }
 }
 
+/// The time zone the statistics history shows its times in. The binary reads the system's offset
+/// from UTC once at startup; when the system cannot give it, the history stays in UTC.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Zone {
+    /// The system's local time zone, `minutes` east of UTC (negative to the west).
+    Local { minutes: i32 },
+    /// UTC, because the local offset is unknown.
+    #[default]
+    Utc,
+}
+
+impl Zone {
+    /// The offset from UTC in whole minutes; zero for UTC.
+    pub const fn minutes(self) -> i32 {
+        match self {
+            Self::Local { minutes } => minutes,
+            Self::Utc => 0,
+        }
+    }
+}
+
 /// Elapsed playing time that can be paused and resumed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GameClock {

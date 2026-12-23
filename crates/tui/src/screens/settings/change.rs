@@ -5,8 +5,8 @@ use super::options::{
     FULL_SCREEN_MODES, Field, GLYPH_MODES, Step, WINDOW_SIZES, back_styles, front_styles,
     theme_options,
 };
-use crate::app::FontFacts;
 use crate::audio::StyleInfo;
+use crate::console::FontFacts;
 use crate::i18n::Locale;
 use crate::screens::option_ui::stepped;
 use crate::settings::{

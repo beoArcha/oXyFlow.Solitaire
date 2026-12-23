@@ -5,7 +5,7 @@
 
 use super::change::cycle;
 use super::options::Step;
-use crate::app::{CardFontState, FontFacts};
+use crate::console::{CardFontState, FontFacts};
 use crate::i18n::{t, tf};
 use crate::settings::{CONSOLE_FONT_SIZES, ConsoleFace, Settings, TerminalKind};
 

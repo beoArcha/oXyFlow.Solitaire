@@ -6,13 +6,13 @@ use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
 
-use super::Zone;
 #[cfg(feature = "dev")]
 use super::snapshot::ScreenKind;
 use crate::action::{
     Action, BoardInput, GameSelectInput, MainMenuInput, Screen, SettingsInput, StatsInput,
 };
 use crate::audio::SoundCue;
+use crate::clock::Zone;
 use crate::screens::achievements::AchievementsScreen;
 use crate::screens::board::BoardScreen;
 use crate::screens::game_select::GameSelect;

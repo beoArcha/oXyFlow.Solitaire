@@ -13,7 +13,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use crate::action::Action;
-use crate::app::Zone;
+use crate::clock::Zone;
 #[cfg(feature = "dev")]
 use crate::events::achievement_name_key;
 #[cfg(feature = "dev")]

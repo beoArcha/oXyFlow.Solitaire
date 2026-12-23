@@ -11,7 +11,7 @@ use ratatui::widgets::Paragraph;
 use super::super::focus::marker;
 use super::super::stats::format_date_time;
 use super::{AchievementsScreen, Stop, centered};
-use crate::app::Zone;
+use crate::clock::Zone;
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::i18n::t;
 use crate::screens::ViewCtx;

@@ -8,11 +8,10 @@ use ratatui::layout::Rect;
 use super::render_tests::{SUMMARY, assert_renders_cleanly};
 use super::{
     GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, PlayerWindow,
-    QuickOptions, TextDialog,
+    QuickOptions, SearchProgress, TextDialog,
 };
 use crate::Modal;
 use crate::action::{Action, Nav};
-use crate::app::SearchProgress;
 use crate::i18n::{self, Locale};
 use crate::screens::Effect;
 use crate::settings::Settings;

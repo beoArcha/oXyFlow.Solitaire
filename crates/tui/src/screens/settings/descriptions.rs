@@ -1,5 +1,5 @@
 use super::options::Field;
-use crate::app::{CardFontState, FontFacts};
+use crate::console::{CardFontState, FontFacts};
 use crate::i18n::t;
 use crate::screens::option_ui::option_ui;
 use crate::settings::TerminalKind;

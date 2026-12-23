@@ -5,7 +5,7 @@ use std::cmp::Reverse;
 
 use oxysol_core::{SplitMix64, Variant};
 
-use crate::app::Zone;
+use crate::clock::Zone;
 use crate::i18n::tf;
 use crate::screens::stats::{format_date_time, outcome_label};
 use crate::storage::{GameRecord, StorageError};

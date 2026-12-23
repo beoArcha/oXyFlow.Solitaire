@@ -6,6 +6,8 @@
 //! games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
 
 mod banner;
+#[cfg(feature = "dev")]
+mod dev_state;
 mod input;
 mod items;
 mod render;
@@ -24,6 +26,8 @@ use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use self::banner::{Banner, BannerButton};
 #[cfg(feature = "dev")]
+use self::dev_state::DevMainMenu;
+#[cfg(feature = "dev")]
 use self::items::entries;
 use self::seed_played::Played;
 use self::seed_screen::SeedScreen;
@@ -32,7 +36,7 @@ use super::game_select::GameSelect;
 use super::game_select::Purpose;
 use super::{Effect, ViewCtx};
 use crate::action::{Action, MainMenuInput, Nav, Screen};
-use crate::app::Zone;
+use crate::clock::Zone;
 use crate::i18n::Locale;
 #[cfg(feature = "dev")]
 use crate::settings::GameGroup;
@@ -43,6 +47,8 @@ use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
 use oxysol_core::Catalog;
 
+#[cfg(feature = "dev")]
+pub(crate) use self::dev_state::{MENU_ITEM_TARGET, MENU_ITEMS_MODE};
 pub use self::items::MenuItem;
 #[cfg(any(test, feature = "dev"))]
 pub(crate) use self::items::move_keys;
@@ -265,8 +271,7 @@ impl MainMenu {
         saved: bool,
         favs: &[Variant],
         folded: &[GameGroup],
-    ) -> crate::app::snapshot::DevMainMenu {
-        use crate::app::snapshot::DevMainMenu;
+    ) -> DevMainMenu {
         match &self.stage {
             Stage::Items => DevMainMenu::items(
                 (

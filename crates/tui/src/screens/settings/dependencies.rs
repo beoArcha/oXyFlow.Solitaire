@@ -3,8 +3,8 @@
 
 use super::options::{Field, SoundField};
 use super::values::is_unavailable;
-use crate::app::FontFacts;
 use crate::audio::AudioChannel;
+use crate::console::FontFacts;
 use crate::screens::ViewCtx;
 use crate::settings::{Aid, AidBlocker, Aids, AuraStyle, HintMode, Settings};
 

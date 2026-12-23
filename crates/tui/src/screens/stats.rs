@@ -33,7 +33,7 @@ use self::list::ListState;
 use self::summary::{Summary, has_several_modes, summarize};
 use super::Effect;
 use crate::action::Action;
-use crate::app::Zone;
+use crate::clock::Zone;
 use crate::storage::GameRecord;
 use crate::widgets::footer::FooterMap;
 use oxysol_core::Catalog;

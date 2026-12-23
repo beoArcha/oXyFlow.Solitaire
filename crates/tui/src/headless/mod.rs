@@ -30,12 +30,12 @@ pub use self::actions::ActionError;
 use self::lint::{LayoutWarning, LintInput};
 
 use crate::app::snapshot::UiSnapshot;
-use crate::app::{App, Deps, DisplayDeps, Zone};
+use crate::app::{App, Deps, DisplayDeps};
 use crate::audio::simulated::SimulatedAudio;
 use crate::audio::{AudioStatus, PieceInfo, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::click_targets::Target;
-use crate::clock::{Clock, VirtualClock};
+use crate::clock::{Clock, VirtualClock, Zone};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::solver::SyncSolver;

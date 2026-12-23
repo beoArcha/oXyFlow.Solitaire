@@ -9,8 +9,8 @@ use super::quick_options::{
     MUSIC, MUSIC_LABEL_KEY, QuickOptions, SOUND, SOUND_LABEL_KEY, leaders, row_style,
 };
 use crate::action::Nav;
-use crate::app::FontFacts;
 use crate::audio::ChannelSettings;
+use crate::console::FontFacts;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;

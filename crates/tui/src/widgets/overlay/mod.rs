@@ -95,6 +95,7 @@ pub use self::nav::HelpWindow;
 pub use self::player_window::PlayerWindow;
 pub(crate) use self::player_window::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 pub use self::quick_options::{QuickBoardView, QuickOptions, WinnableAnswers};
+pub use self::search::SearchProgress;
 pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
 pub use self::win::{PersonalBest, WinDialog, WinState, WinSummary};

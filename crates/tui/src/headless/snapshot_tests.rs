@@ -6,7 +6,7 @@ use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 
 use crate::Modal;
-use crate::app::{App, Deps, DisplayDeps, SearchProgress, Zone};
+use crate::app::{App, Deps, DisplayDeps, Zone};
 use crate::audio::{AudioStatus, NullAudio};
 use crate::clipboard::NullClipboard;
 use crate::dialog::DialogRequest;
@@ -21,7 +21,7 @@ use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, UserTheme};
 use crate::widgets::overlay::{
     self, BoardView, GraphicsCheck, GuideWindow, HelpWindow, HowToPlay, MovesWindow, QuickOptions,
-    TextDialog, WinSummary,
+    SearchProgress, TextDialog, WinSummary,
 };
 
 #[test]

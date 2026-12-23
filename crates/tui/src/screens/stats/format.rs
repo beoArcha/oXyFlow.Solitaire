@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use super::summary::Summary;
 use super::time::format_date_time;
-use crate::app::Zone;
+use crate::clock::Zone;
 use crate::clock::format_elapsed;
 use crate::glyphs::Glyphs;
 use crate::i18n::t;

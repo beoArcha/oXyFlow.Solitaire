@@ -2,7 +2,7 @@
 //! has no time zones, so the offset is added to the Unix milliseconds here, and the heading
 //! names the zone.
 
-use crate::app::Zone;
+use crate::clock::Zone;
 
 const MILLIS_PER_DAY: i64 = 86_400_000;
 const MILLIS_PER_MINUTE: i64 = 60_000;

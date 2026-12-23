@@ -2,11 +2,11 @@ use oxysol_core::PileRef;
 
 use super::super::screen::Active;
 use super::super::{App, Modal};
-use super::types::{FocusSnapshot, MENU_AREA, MENU_ITEMS_MODE, SETTINGS_AREA, ScreenAction};
+use super::types::{FocusSnapshot, MENU_AREA, SETTINGS_AREA, ScreenAction};
 use crate::action::Action;
 use crate::i18n::t;
 use crate::screens::game_select::DevGameSelect;
-use crate::screens::main_menu::MenuItem;
+use crate::screens::main_menu::{MENU_ITEMS_MODE, MenuItem};
 use crate::screens::settings::tabs::Tab;
 use crate::screens::variant_label_key;
 use crate::widgets::overlay;

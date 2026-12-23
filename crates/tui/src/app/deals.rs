@@ -6,8 +6,9 @@ use std::time::Duration;
 
 use oxysol_core::{GameOptions, Variant};
 
-use super::search::{SEED_CAP, Search, SearchCommand, Step};
+use super::search::{SEED_CAP, Search, Step};
 use super::{App, Modal};
+use crate::action::SearchCommand;
 use crate::screens::board::Question;
 use crate::screens::stats::Target;
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query};

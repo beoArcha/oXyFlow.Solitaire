@@ -22,6 +22,17 @@ pub enum Screen {
     Achievements,
 }
 
+/// What a button of the search dialog asks for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SearchCommand {
+    /// Try another batch of seeds.
+    More,
+    /// Play the best candidate, a deal whose winnability is unknown.
+    PlayUnproven,
+    /// Stop searching and keep what was on the screen.
+    Cancel,
+}
+
 /// Where a key binding applies and appears in the Help window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Scope {

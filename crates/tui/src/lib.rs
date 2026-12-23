@@ -12,6 +12,7 @@ pub mod celebration;
 pub mod click_targets;
 pub mod clipboard;
 pub mod clock;
+mod console;
 pub mod dialog;
 pub mod events;
 pub mod export;
@@ -44,13 +45,13 @@ mod test_support;
 #[cfg(test)]
 mod wide_locale_tests;
 
-pub use action::Screen;
+pub use action::{Screen, SearchCommand};
 #[cfg(feature = "dev")]
 pub use app::snapshot::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
     ScreenAction, ScreenKind, UiSnapshot,
 };
-pub use app::{App, Deps, SearchCommand, SearchProgress, Zone};
+pub use app::{App, Deps};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
 pub use celebration::CelebrationId;
 #[cfg(feature = "dev")]
@@ -58,7 +59,7 @@ pub use click_targets::{Target, TargetKind};
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
 #[cfg(feature = "dev")]
 pub use clock::VirtualClock;
-pub use clock::{Clock, SystemClock};
+pub use clock::{Clock, SystemClock, Zone};
 pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter, NullExporter};
 #[cfg(feature = "dev")]
 pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
@@ -80,4 +81,4 @@ pub use storage::{
 pub use terminal::{TuiError, restore_terminal, run};
 #[cfg(feature = "dev")]
 pub use trace::{LayoutTrace, TraceEntry, TraceRole};
-pub use widgets::overlay::Modal;
+pub use widgets::overlay::{Modal, SearchProgress};

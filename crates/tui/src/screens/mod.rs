@@ -22,10 +22,10 @@ use oxysol_core::{GameOptions, Variant};
 pub use game_ui::{family_title_key, rules_name_key, variant_label_key};
 pub use variant_ui::{VariantUi, variant_ui};
 
-use crate::action::{BoardInput, Screen};
-use crate::app::{FontFacts, SearchCommand};
+use crate::action::{BoardInput, Screen, SearchCommand};
 use crate::audio::{AudioStatus, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
+use crate::console::FontFacts;
 use crate::dialog::DialogRequest;
 use crate::events::{LatestAchievement, Notice};
 use crate::glyphs::Glyphs;

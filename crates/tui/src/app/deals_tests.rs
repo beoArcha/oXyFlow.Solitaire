@@ -12,7 +12,7 @@ use crate::settings::Settings;
 use crate::solver::{Answer, DealCheck, Proof, Win};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
-use crate::widgets::overlay::TextDialog;
+use crate::widgets::overlay::{SearchProgress, TextDialog};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
