@@ -1,7 +1,6 @@
-# Screenshots and animations
+# Pictures
 
-Every image on this page is generated from the real game by `cargo xtask-art screenshots`, so it shows what the
-program draws.
+The game itself draws every picture on this page, so this is what you will see.
 
 ## Games
 
@@ -83,9 +82,9 @@ program draws.
 
 If your system asks for reduced motion, the animations show their last frame instead of moving.
 
-## Themes
+## Themes {#themes}
 
-The seven themes, each on the same position:
+Seven of the eleven themes, each with the same cards:
 
 ![The Dark theme](img/en/theme-dark.svg)
 

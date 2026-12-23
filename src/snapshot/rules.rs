@@ -1,5 +1,5 @@
-//! The texts built into every export: the short rules of each game (shortened from
-//! `docs/wiki/rules/`) and the guide, from `assets/snapshot/`.
+//! The texts built into every export: the short rules of each game and the guide, from
+//! `assets/snapshot/`.
 
 use oxysol_core::Variant;
 

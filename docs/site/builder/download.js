@@ -83,7 +83,7 @@ function downloadPage(language, release) {
     ids.map((id) => systemSection(page, id)).join('\n'),
     '</div>',
     '',
-    `## ${text.other_title}`,
+    `## ${text.other_title} {#good-to-know}`,
     '',
     `<ul>${text.other.map((item) => `<li>${fill(item, values)}</li>`).join('')}</ul>`,
     '',

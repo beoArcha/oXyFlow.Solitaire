@@ -1,0 +1,48 @@
+# Cards, themes and sound
+
+Everything on this page is in **Settings**. The tab **Popular** gathers what people change most often. On the tabs with
+pictures a preview beside the list shows a change before you keep it.
+
+## Cards
+
+- **Nine face styles:** International, French, German, Italian, Spanish, Portuguese, Swiss, Hungarian and Russian, each
+  with its own suit signs or letters on the jacks, queens and kings.
+- **Three back styles:** Lattice, Ornament and Snowmen. The **back color** is a separate choice.
+- **Face color:** the color of the theme, white, ivory, light gray or dark.
+- **Four-color deck:** black spades, red hearts, blue diamonds and green clubs.
+- **Card size:** `]` makes the cards larger, `[` makes them smaller and `0` lets the game choose the size that fits the
+  window.
+- **Table:** its color (the theme's own, green felt, blue, red, gray, brown or black) and its texture (plain, felt or
+  lined).
+
+## Themes
+
+A theme is a set of colors for the whole game. There are eleven: Dark, Light, High contrast, Monokai, Dracula, Nord,
+Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night and Miami Day. Seven of them are in the [pictures](gallery.md#themes).
+
+You can also make your own: put a file named `theme.toml` into the
+[folder of the game](questions.md#files). It then appears in the list as **Custom**, if its
+colors are easy enough to read.
+
+## The card font {#card-font}
+
+The game needs no special font. If you want finer card pictures, it brings its own font, **oXySol Mono**.
+
+1. **Install the font.** If you installed the game, this is done. If you use it without installing, open the folder `fonts`
+   beside the game and install the file `oXySolMono-Regular.ttf`.
+2. **Let your terminal use it.** In the classic Windows console, set **oXySol font** to On in Settings, Screen. In any other
+   terminal, choose the font `oXySol Mono` in the settings of that terminal.
+3. **Choose it under Symbols** in Settings, Screen. The game shows a few card signs and asks whether they look right. If
+   you answer No, nothing changes.
+
+## Sound and music
+
+The tab **Sound** has a switch and a volume for the music, the sounds of the game, the win and the menu.
+
+- **Timbre:** Soft or Retro. It changes how every sound and every piece of music is played.
+- **Music:** jazz, pop, electro, calm and holiday. The holiday pieces are winter carols and are off until you turn them
+  on. The music plays only during a game, or in the menus too.
+- **Win celebration:** a drum roll, trumpets or a random choice.
+- **Player:** hear every piece in full.
+
+There is no sound in the Linux version without installing, or when you play over a remote (SSH) connection.

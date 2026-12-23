@@ -101,7 +101,7 @@ end-to-end (start, menus, a game, moves, undo, save and resume, errors, exit) an
 
 ### Documents
 
-Documents are written in English; other languages are translations. `docs/wiki/` and the player site are for players;
+Documents are written in English; other languages are translations. The player site is for players, and `docs/wiki/` only links to it;
 `docs/tech/` is for the people and agents who build the game. No other main area of documentation is added without a
 reason. `assets/` stays a separate folder at the root.
 
