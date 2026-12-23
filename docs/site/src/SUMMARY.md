@@ -192,7 +192,10 @@
   - [Canfield](uk/rules/canfield.md)
   - [La Belle Lucie](uk/rules/belle_lucie.md)
 - [Керування](uk/controls.md)
-- [Знімки екрана та анімації](uk/gallery.md)
+- [Питання](uk/questions.md)
+- [Карти, теми й звук](uk/looks.md)
+- [Доступність](uk/accessibility.md)
+- [Зображення](uk/gallery.md)
 - [Можливості](uk/features.md)
 - [Зібрати з вихідного коду](uk/build.md)
 
