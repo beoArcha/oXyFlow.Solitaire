@@ -27,9 +27,9 @@ use super::{Effect, Focus, GameSelect};
 /// Off answer.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct SwitchHits {
-    label: Rect,
-    on: Rect,
-    off: Rect,
+    pub(super) label: Rect,
+    pub(super) on: Rect,
+    pub(super) off: Rect,
 }
 
 impl SwitchHits {

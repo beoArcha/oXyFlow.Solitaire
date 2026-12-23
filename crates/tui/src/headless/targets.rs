@@ -9,6 +9,11 @@ use serde::Serialize;
 pub enum TargetKind {
     Pile,
     Card,
+    Button,
+    /// A row of a menu, a list or a settings tab.
+    Entry,
+    Tab,
+    Slider,
 }
 
 /// Something a click reaches, and the cell to click.

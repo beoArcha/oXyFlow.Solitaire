@@ -182,11 +182,8 @@ impl BoardScreen {
         Some(self.dispatch(action))
     }
 
-    /// Whether a click at `cell` lands on the panel's title row.
-    pub(super) fn on_moves_title(&self, cell: (u16, u16)) -> bool {
-        self.chrome()
-            .moves
-            .map(crate::widgets::moves::title_row)
-            .is_some_and(|row| crate::mouse::contains(row, cell))
+    /// The title row of the panel, which a click hides.
+    pub(super) fn moves_title_rect(&self) -> Option<ratatui::layout::Rect> {
+        self.chrome().moves.map(crate::widgets::moves::title_row)
     }
 }

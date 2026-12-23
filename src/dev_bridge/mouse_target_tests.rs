@@ -4,14 +4,14 @@ use serde_json::{Value, json};
 
 use super::BridgeSession;
 
-const SIZES: [(u16, u16); 2] = [(100, 30), (200, 60)];
+pub(super) const SIZES: [(u16, u16); 2] = [(100, 30), (200, 60)];
 
 fn run(session: &mut BridgeSession, command: &Value) -> Value {
     let response = session.process_line(&command.to_string()).response;
     serde_json::to_value(response).unwrap()
 }
 
-fn step(session: &mut BridgeSession, command: &Value) -> Value {
+pub(super) fn step(session: &mut BridgeSession, command: &Value) -> Value {
     let response = run(session, command);
     assert_eq!(response["ok"], true, "{command}: {response}");
     response
@@ -24,14 +24,14 @@ fn start(game: &str, (cols, rows): (u16, u16)) -> (BridgeSession, Value) {
     (session, started)
 }
 
-fn click(session: &mut BridgeSession, target: &str) -> Value {
+pub(super) fn click(session: &mut BridgeSession, target: &str) -> Value {
     step(
         session,
         &json!({"cmd": "mouse", "action": "click", "target": target}),
     )
 }
 
-fn ids(response: &Value) -> Vec<String> {
+pub(super) fn ids(response: &Value) -> Vec<String> {
     let targets = response["state"]["targets"].as_array().unwrap();
     targets
         .iter()

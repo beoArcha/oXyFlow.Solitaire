@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use oxysol_core::{CardId, PileRef, PileSnapshot};
 use ratatui::crossterm::event::MouseEvent;
-use ratatui::layout::Position;
+use ratatui::layout::{Position, Rect};
 use ratatui::style::Style;
 
 use super::cursor::{Cursor, focusable};
@@ -19,7 +19,7 @@ use super::winnable::{ASKED, BEST_MOVE_ASKED, WorkTarget};
 use super::{BoardScreen, status, toggle_guide};
 use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::glyphs::Glyphs;
-use crate::mouse::{left_press, left_release, right_press};
+use crate::mouse::{contains, left_press, left_release, right_press};
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::guide;
 
@@ -80,24 +80,25 @@ impl BoardScreen {
             if self.on_work_stop(cell) {
                 return Effect::None;
             }
-            if self.on_guide_title(cell) {
+            let on = |rect: Option<Rect>| rect.is_some_and(|rect| contains(rect, cell));
+            if on(self.guide_title_rect()) {
                 return toggle_guide(ctx);
             }
-            if self.on_new_game_button(cell) {
+            if on(self.new_game_rect()) {
                 self.leave_panel();
                 return self.dispatch(BoardInput::Command(BoardCommand::NewGame));
             }
-            if self.on_moves_title(cell) {
+            if on(self.moves_title_rect()) {
                 return toggle_moves(ctx);
             }
             if let Some(effect) = self.press_panel(cell) {
                 return effect;
             }
             self.leave_panel();
-            if self.on_seed(cell, ctx.now, ctx.glyphs) {
+            if on(self.seed_rect(ctx.now, ctx.glyphs)) {
                 return self.dispatch(BoardInput::Command(BoardCommand::CopySeed));
             }
-            if self.on_redeal_slot(cell) {
+            if on(self.redeal_rect()) {
                 return self.dispatch(BoardInput::Command(BoardCommand::Redeal));
             }
             return self.press(cell, ctx.now);
@@ -113,11 +114,9 @@ impl BoardScreen {
 
     fn on_work_stop(&mut self, cell: (u16, u16)) -> bool {
         let point = Position::new(cell.0, cell.1);
-        let on_status = self.buttons.event.is_some_and(|rect| rect.contains(point))
-            && matches!(
-                self.status.as_ref(),
-                Some(status::StatusNote::Message(key)) if *key == ASKED || *key == BEST_MOVE_ASKED
-            );
+        let on_status = self
+            .status_stop_rect()
+            .is_some_and(|rect| rect.contains(point));
         let target = if self.work_hits.here.is_some_and(|rect| rect.contains(point)) || on_status {
             Some(WorkTarget::Here)
         } else if self.work_hits.deal.is_some_and(|rect| rect.contains(point)) {
@@ -132,37 +131,35 @@ impl BoardScreen {
         true
     }
 
-    fn on_seed(&self, cell: (u16, u16), now: Instant, glyphs: &Glyphs) -> bool {
+    /// The status line while it names a solver check that a click on it stops.
+    pub(super) fn status_stop_rect(&self) -> Option<Rect> {
+        let names_work = matches!(
+            self.status.as_ref(),
+            Some(status::StatusNote::Message(key)) if *key == ASKED || *key == BEST_MOVE_ASKED
+        );
+        self.buttons.event.filter(|_| names_work)
+    }
+
+    pub(super) fn seed_rect(&self, now: Instant, glyphs: &Glyphs) -> Option<Rect> {
         let parts = self.chrome();
-        let Some(facts) = self.facts(now, glyphs) else {
-            return false;
-        };
-        let seed = match (parts.header, parts.guide) {
-            (Some(header), _) => facts.row(header, Style::default()).seed,
-            (None, Some(panel)) => facts.seed_in_box(guide::game_text(panel)),
-            (None, None) => return false,
-        };
-        seed.contains(Position::new(cell.0, cell.1))
+        let facts = self.facts(now, glyphs)?;
+        match (parts.header, parts.guide) {
+            (Some(header), _) => Some(facts.row(header, Style::default()).seed),
+            (None, Some(panel)) => Some(facts.seed_in_box(guide::game_text(panel))),
+            (None, None) => None,
+        }
     }
 
-    fn on_new_game_button(&self, cell: (u16, u16)) -> bool {
-        self.chrome()
-            .guide
-            .and_then(guide::new_game::button)
-            .is_some_and(|rect| rect.contains(Position::new(cell.0, cell.1)))
+    pub(super) fn new_game_rect(&self) -> Option<Rect> {
+        self.chrome().guide.and_then(guide::new_game::button)
     }
 
-    fn on_redeal_slot(&self, cell: (u16, u16)) -> bool {
-        self.placed()
-            .and_then(|geometry| geometry.redeal)
-            .is_some_and(|rect| rect.contains(Position::new(cell.0, cell.1)))
+    pub(super) fn redeal_rect(&self) -> Option<Rect> {
+        self.placed().and_then(|geometry| geometry.redeal)
     }
 
-    fn on_guide_title(&self, cell: (u16, u16)) -> bool {
-        self.chrome()
-            .guide
-            .map(guide::title_row)
-            .is_some_and(|row| row.contains(Position::new(cell.0, cell.1)))
+    pub(super) fn guide_title_rect(&self) -> Option<Rect> {
+        self.chrome().guide.map(guide::title_row)
     }
 
     fn press(&mut self, cell: (u16, u16), now: Instant) -> Effect {

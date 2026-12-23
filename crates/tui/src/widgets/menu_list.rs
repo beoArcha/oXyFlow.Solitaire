@@ -123,6 +123,12 @@ impl MenuList {
         (action == Nav::Select).then_some(self.focus)
     }
 
+    /// The rectangles of the last draw that take a click.
+    #[cfg(feature = "dev")]
+    pub(crate) fn hits(&self) -> &[Rect] {
+        &self.hits
+    }
+
     /// Handles the wheel and left clicks. Returns the index of a clicked item.
     pub fn on_mouse(&mut self, event: &MouseEvent, len: usize) -> Option<usize> {
         if let Some(action) = wheel_action(event) {

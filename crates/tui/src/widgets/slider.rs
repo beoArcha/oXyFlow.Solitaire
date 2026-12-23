@@ -79,6 +79,11 @@ impl Slider {
         .intersection(area);
     }
 
+    #[cfg(feature = "dev")]
+    pub(super) const fn track(&self) -> Rect {
+        self.track
+    }
+
     /// Handles a click or drag on the recorded track and returns the new percentage.
     pub fn mouse_value(&mut self, event: &MouseEvent) -> Option<u8> {
         match event.kind {

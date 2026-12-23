@@ -38,6 +38,12 @@ pub struct PanelMap {
 }
 
 impl PanelMap {
+    /// The rectangles of the last draw that take a click.
+    #[cfg(feature = "dev")]
+    pub(crate) fn hits(&self) -> &[(Rect, BoardInput)] {
+        &self.hits
+    }
+
     /// The action of the active entry at `cell`; inactive entries and the frame give `None`.
     pub fn action_at(&self, cell: (u16, u16)) -> Option<BoardInput> {
         self.hits

@@ -7,6 +7,8 @@
 
 mod draw;
 mod input;
+#[cfg(feature = "dev")]
+mod targets;
 
 use super::OPEN_KEY;
 use super::seed::{SeedField, Step};
@@ -243,11 +245,16 @@ impl SeedScreen {
         }
     }
 
-    /// The footer button under `cell`; the typing page has its own key line instead.
+    /// The footer button under `cell`, if any.
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
+        self.clickable_footer()?.action_at(cell)
+    }
+
+    /// The footer whose buttons take clicks; the typing page has its own key line instead.
+    pub(crate) fn clickable_footer(&self) -> Option<&FooterMap> {
         match self.page {
             Page::Typing(_) => None,
-            Page::Options | Page::Played | Page::Levels(_) => self.footer.action_at(cell),
+            Page::Options | Page::Played | Page::Levels(_) => Some(&self.footer),
         }
     }
 

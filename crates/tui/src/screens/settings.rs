@@ -20,6 +20,8 @@ mod priority_row;
 mod sound_rows;
 pub(crate) mod tab_fields;
 pub(crate) mod tabs;
+#[cfg(feature = "dev")]
+mod targets;
 #[cfg(test)]
 mod tests;
 mod typed_value;

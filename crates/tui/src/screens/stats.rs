@@ -14,6 +14,8 @@ mod input;
 mod list;
 mod status;
 mod summary;
+#[cfg(feature = "dev")]
+mod targets;
 mod time;
 mod view;
 

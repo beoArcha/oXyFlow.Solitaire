@@ -15,6 +15,8 @@ mod seed_levels;
 mod seed_played;
 mod seed_screen;
 mod stages;
+#[cfg(feature = "dev")]
+mod targets;
 
 #[cfg(feature = "dev")]
 use oxysol_core::Variant;

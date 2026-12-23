@@ -5,6 +5,8 @@
 mod assist;
 mod choices;
 mod commands;
+#[cfg(feature = "dev")]
+mod control_targets;
 mod controls;
 mod counters;
 mod cursor;

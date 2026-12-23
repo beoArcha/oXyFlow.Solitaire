@@ -10,6 +10,8 @@
 //! same setting as the Language row of the settings screen.
 
 mod draw;
+#[cfg(feature = "dev")]
+mod targets;
 
 use ratatui::crossterm::event::{MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;

@@ -24,6 +24,8 @@ use crate::widgets::footer::FooterMap;
 mod input;
 mod render;
 mod table;
+#[cfg(feature = "dev")]
+mod targets;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum Stop {
