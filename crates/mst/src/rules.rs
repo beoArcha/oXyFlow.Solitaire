@@ -6,8 +6,9 @@ mod tags;
 use std::collections::HashSet;
 
 use crate::Sheet;
-use crate::headers::{SheetKind, ticks_per_second};
+use crate::headers::SheetKind;
 use crate::problems::{Problem, ProblemKind};
+use crate::timing::ticks_per_second;
 
 /// MIDI key of C1.
 const MIN_PLAYABLE_PITCH: u8 = 24;

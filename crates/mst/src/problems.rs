@@ -4,7 +4,7 @@ use std::fmt;
 
 use thiserror::Error;
 
-use crate::headers::ticks_per_second;
+use crate::timing::ticks_per_second;
 
 /// A single error found while parsing an `.mst` sheet, with 1-based line and character column.
 #[derive(Debug, Clone, PartialEq, Eq)]

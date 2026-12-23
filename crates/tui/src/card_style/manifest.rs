@@ -10,8 +10,8 @@ use super::{
     BackStyle, CardStyleError, FONT_FIRST, FONT_LAST, FrontStyle, Mosaic, Pictograms, Ranks,
     SuitStyle, Tile,
 };
-use crate::glyphs::is_wgl4;
 use crate::theme::Token;
+use crate::wgl4::is_wgl4;
 
 /// The glyph registry `assets/cards/codepoints.toml`: a key and the character of its code point.
 #[derive(Debug, Default)]

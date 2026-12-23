@@ -7,23 +7,13 @@
 use oxysol_core::achievements::AchievementIcon;
 use oxysol_core::{Color as SuitColor, Rank, Suit};
 use ratatui::widgets::BorderType;
-use serde::{Deserialize, Serialize};
 
-pub mod wgl4;
-pub use wgl4::is_wgl4;
+pub use crate::glyph_mode::GlyphMode;
+pub use crate::wgl4::is_wgl4;
 
 use crate::card_style::{BackStyle, CardStyles, FrontStyle};
 use crate::solver::Proof;
 use crate::theme::Token;
-
-/// How cards and markers are drawn.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum GlyphMode {
-    Font,
-    Unicode,
-    Ascii,
-}
 
 /// The symbols one glyph mode draws with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

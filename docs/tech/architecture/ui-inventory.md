@@ -359,7 +359,7 @@ running animation.
 
 ### 4.1 Glyph modes and how they are chosen
 
-- `GlyphMode { Font, Unicode, Ascii }` (`glyphs.rs`), the Settings row "Symbols". The default is Unicode, or ASCII where
+- `GlyphMode { Font, Unicode, Ascii }` (`glyph_mode.rs`), the Settings row "Symbols". The default is Unicode, or ASCII where
   Unicode is not detected (`Settings::for_caps`).
 - `detect_unicode` (`caps.rs`) is always true on Windows. Elsewhere the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set
   must name UTF-8.
@@ -370,7 +370,7 @@ running animation.
 ### 4.2 The symbol sets
 
 The sets are the constants `UNICODE` and `ASCII` in `glyphs.rs`. `every_unicode_glyph_field_is_wgl4` and the screen tests in
-`glyphs/wgl4/tests.rs` check Unicode symbols against the list in `is_wgl4`; `ascii_set_is_pure_ascii` checks the other set.
+`wgl4/tests.rs` check Unicode symbols against the list in `is_wgl4`; `ascii_set_is_pure_ascii` checks the other set.
 
 | Field | Unicode | ASCII | Drawn as |
 |---|---|---|---|
