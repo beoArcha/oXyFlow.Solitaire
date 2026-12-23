@@ -10,9 +10,9 @@ use super::Content;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::screens::game_ui::family_ui;
+use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::menu_list::Highlight;
-use crate::widgets::text::width as text_width;
 
 /// Columns of the focus marker and the space after it.
 const MARKER_COLUMNS: usize = 2;

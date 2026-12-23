@@ -1,6 +1,6 @@
 use super::*;
+use crate::celebration::{CelebrationFamilies, CelebrationFamily};
 use crate::glyphs::is_wgl4;
-use crate::settings::{CelebrationFamilies, CelebrationFamily};
 
 fn empty_families() -> CelebrationFamilies {
     CelebrationFamilies {

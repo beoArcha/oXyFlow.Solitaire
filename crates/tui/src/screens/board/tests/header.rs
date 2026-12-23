@@ -7,7 +7,7 @@ use oxysol_core::FreeCellRules;
 use oxysol_core::achievements::ids;
 
 use super::*;
-use crate::widgets::text::width as cell_width;
+use crate::text::width as cell_width;
 
 const FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
 const SEED: u64 = 5;

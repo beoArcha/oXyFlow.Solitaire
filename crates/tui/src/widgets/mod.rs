@@ -15,5 +15,4 @@ pub mod scrollbar;
 pub mod slider;
 pub mod solver_work;
 pub mod sound_row;
-pub mod text;
 pub mod too_small;

@@ -9,11 +9,11 @@ use super::resume;
 use super::{FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, Stage};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
+use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::footer;
 use crate::widgets::logo::logo;
 use crate::widgets::menu_list::{MenuList, Row};
-use crate::widgets::text::width as text_width;
 
 impl MainMenu {
     /// Draws the current stage: the logo and items, the game picker, or the seed screen.

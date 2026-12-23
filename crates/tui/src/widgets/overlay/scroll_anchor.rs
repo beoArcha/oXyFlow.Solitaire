@@ -47,7 +47,7 @@ pub(super) fn offset_of(counts: &[usize], anchor: usize, view: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::widgets::text::wrap;
+    use crate::text::wrap;
 
     fn counts_of(texts: &[&str]) -> Vec<usize> {
         texts.iter().map(|text| non_blank_chars(text)).collect()

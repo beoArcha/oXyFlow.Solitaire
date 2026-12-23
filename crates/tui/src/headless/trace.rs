@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 use ratatui::text::Line;
 use serde::Serialize;
 
-use crate::widgets::text::columns_of;
+use crate::text::columns_of;
 
 /// The UI role of a traced widget draw call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

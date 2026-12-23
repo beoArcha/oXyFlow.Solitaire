@@ -216,7 +216,7 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
                 let drawn: Vec<String> = lines.iter().map(text).collect();
                 let context = format!("{locale:?} {variant:?}");
                 for line in &drawn {
-                    if crate::widgets::text::width(line) > width {
+                    if crate::text::width(line) > width {
                         failures.push(format!("{context}: line too wide: {line:?}"));
                     }
                 }

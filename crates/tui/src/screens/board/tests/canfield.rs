@@ -101,9 +101,7 @@ fn every_offered_locale_draws_canfield_cleanly_at_100_by_30() {
         let lines = h.lines();
         assert_eq!(lines.len(), 30, "{locale:?}");
         assert!(
-            lines
-                .iter()
-                .all(|line| crate::widgets::text::width(line) == 100),
+            lines.iter().all(|line| crate::text::width(line) == 100),
             "{locale:?}"
         );
         let text = h.text();

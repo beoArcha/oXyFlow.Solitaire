@@ -19,9 +19,9 @@ use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
+use crate::text::{pad_right, width as text_width};
 use crate::theme::Token;
 use crate::widgets::scrollbar;
-use crate::widgets::text::{pad_right, width as text_width};
 
 const HEADING_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;

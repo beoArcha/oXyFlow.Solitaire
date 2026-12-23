@@ -4,7 +4,7 @@
 use super::super::command_line;
 use super::super::how_to_play::content::{Kind, Row};
 use super::dock_view::{DETAIL_INDENT, push};
-use crate::widgets::text::{pad_right, width as text_width, wrap};
+use crate::text::{pad_right, width as text_width, wrap};
 
 const BASE_INDENT: usize = 2;
 const FALLBACK_INDENT: &str = "    ";

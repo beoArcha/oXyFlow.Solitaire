@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::PieceRow;
 use crate::i18n::t;
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
-use crate::widgets::text::{pad_left, pad_right, width as text_width};
+use crate::text::{pad_left, pad_right, width as text_width};
 
 /// Columns of the sign of the chosen piece, the sign of the playing one and the space after them.
 pub(super) const SIGN_COLUMNS: usize = 3;

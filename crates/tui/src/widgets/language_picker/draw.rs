@@ -15,10 +15,10 @@ use crate::i18n::Locale;
 use crate::i18n::flags::{PIXELS, Rgb, flag};
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
+use crate::text::columns_of;
 use crate::theme::Token;
 use crate::theme::palette::swatch;
 use crate::widgets::guide::ASCII_BORDER;
-use crate::widgets::text::columns_of;
 use entry::{Entry, entry_lines};
 
 /// Columns of a list entry besides the language name, flag form: marker and space (2), the

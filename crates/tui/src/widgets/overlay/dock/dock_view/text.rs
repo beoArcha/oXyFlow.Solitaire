@@ -6,11 +6,11 @@ use oxysol_core::{GameFamily, GameOptions};
 use super::super::command_text;
 use crate::action::Screen;
 use crate::settings::WasteKey;
+use crate::text::{pad_right, width as text_width, wrap};
 use crate::widgets::overlay::help;
 use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};
 use crate::widgets::overlay::nav::HelpWindow;
 use crate::widgets::overlay::tabs::HelpTab;
-use crate::widgets::text::{pad_right, width as text_width, wrap};
 
 /// Indentation for wrapped detail and continuation lines in docked views.
 pub(in crate::widgets::overlay::dock) const DETAIL_INDENT: &str = "  ";

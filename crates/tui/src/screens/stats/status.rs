@@ -9,8 +9,8 @@ use super::view::centered;
 use super::{Notice, StatsScreen};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
+use crate::text::columns_of;
 use crate::theme::Token;
-use crate::widgets::text::columns_of;
 
 impl StatsScreen {
     /// The assist line of the selected game, or the keys of the checks when it has no counted

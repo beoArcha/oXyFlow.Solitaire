@@ -29,9 +29,9 @@ use crate::mouse::{self, contains};
 use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Aids, Settings};
+use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::sound_row::SoundRow;
-use crate::widgets::text::width as text_width;
 
 /// Localization key of the Sound row label.
 pub(super) const SOUND_LABEL_KEY: &str = "board.options.sound";

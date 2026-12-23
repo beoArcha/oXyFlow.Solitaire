@@ -19,8 +19,8 @@ use crate::i18n::{t, t_keys};
 use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker, step, tab_forward};
+use crate::text::{columns_of, pad_right};
 use crate::theme::Token;
-use crate::widgets::text::{columns_of, pad_right};
 
 /// Columns the seed field pads its text to; a longer text widens the field.
 const FIELD_WIDTH: usize = 22;

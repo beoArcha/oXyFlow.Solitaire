@@ -22,8 +22,8 @@ use crate::settings::{
     ColorMode, FullScreen, GlyphMode, InterfaceSize, Settings, TerminalKind, VALUE_OFF_KEY,
     VALUE_ON_KEY,
 };
+use crate::text::{columns_of, width as text_width};
 use crate::theme::ThemeId;
-use crate::widgets::text::{columns_of, width as text_width};
 
 /// The chosen interface size the running game's board was placed with, and the step its layout
 /// resolved to at the current window size.

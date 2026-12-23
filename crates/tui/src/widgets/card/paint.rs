@@ -4,7 +4,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::Style;
 
-use crate::widgets::text::{char_width, columns_of, take_cells};
+use crate::text::{char_width, columns_of, take_cells};
 
 pub(super) struct Painter<'a> {
     pub(super) buf: &'a mut Buffer,

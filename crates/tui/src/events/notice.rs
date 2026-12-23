@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use crate::i18n::tf;
-use crate::widgets::text::{clip, width as text_width};
+use crate::text::{clip, width as text_width};
 
 /// Default display time for a queued notice, driven by the application clock.
 pub const NOTICE_DURATION: Duration = Duration::from_secs(4);

@@ -229,7 +229,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
         .find_map(|(r, line)| {
             let byte = line.find(&marker)?;
             Some((
-                u16::try_from(crate::widgets::text::width(&line[..byte])).ok()?,
+                u16::try_from(crate::text::width(&line[..byte])).ok()?,
                 u16::try_from(r).ok()?,
             ))
         })

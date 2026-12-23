@@ -8,6 +8,7 @@ use ratatui::layout::Rect;
 use super::TextDialog;
 use crate::Modal;
 use crate::caps::TerminalCaps;
+use crate::clock::INTERFACE_TICK;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::layout::InterfaceSize;
@@ -15,7 +16,6 @@ use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::solver::Lane;
 use crate::storage::memory::MemoryStorage;
-use crate::terminal::INTERFACE_TICK;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 
 const WIDTH: u16 = 100;

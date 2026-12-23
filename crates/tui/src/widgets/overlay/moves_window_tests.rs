@@ -103,7 +103,7 @@ fn rendered_at(state: &MovesWindow, locale: Locale) -> String {
 fn find(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u16)> {
     lines_of(terminal).iter().enumerate().find_map(|(y, line)| {
         let byte = line.find(needle)?;
-        let x = crate::widgets::text::width(&line[..byte]);
+        let x = crate::text::width(&line[..byte]);
         Some((u16::try_from(x).ok()?, u16::try_from(y).ok()?))
     })
 }

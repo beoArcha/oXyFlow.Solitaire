@@ -193,8 +193,8 @@ fn a_row_with_restarts_stays_as_wide_as_the_header_in_both_locales() {
         };
         for short in [false, true] {
             assert_eq!(
-                crate::widgets::text::width(&history_row(&worst, &glyphs, short)),
-                crate::widgets::text::width(&history_header(&glyphs, short))
+                crate::text::width(&history_row(&worst, &glyphs, short)),
+                crate::text::width(&history_header(&glyphs, short))
             );
             let widest = if short {
                 100
@@ -202,7 +202,7 @@ fn a_row_with_restarts_stays_as_wide_as_the_header_in_both_locales() {
                 usize::from(WINNABLE_TEXT_MIN_WIDTH)
             };
             assert!(
-                crate::widgets::text::width(&history_header(&glyphs, short)) <= widest,
+                crate::text::width(&history_header(&glyphs, short)) <= widest,
                 "{}",
                 history_header(&glyphs, short)
             );

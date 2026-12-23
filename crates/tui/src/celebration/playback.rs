@@ -6,7 +6,7 @@ use std::time::Duration;
 pub const MAX_DURATION: Duration = Duration::from_secs(4);
 
 /// One celebration frame per interface tick.
-pub const FRAME_STEP: Duration = crate::terminal::INTERFACE_TICK;
+pub const FRAME_STEP: Duration = crate::clock::INTERFACE_TICK;
 
 /// Total duration of a celebration with `frame_count` frames, capped at [`MAX_DURATION`].
 pub fn duration(frame_count: usize) -> Duration {

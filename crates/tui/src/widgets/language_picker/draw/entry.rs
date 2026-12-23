@@ -6,8 +6,8 @@ use crate::i18n::Locale;
 use crate::i18n::flags::flag;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
+use crate::text::columns_of;
 use crate::theme::Token;
-use crate::widgets::text::columns_of;
 
 pub(super) struct Entry {
     pub(super) locale: Locale,

@@ -13,8 +13,8 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::screens::focus::button_style;
+use crate::text::columns_of;
 use crate::theme::Token;
-use crate::widgets::text::columns_of;
 
 use super::{Focus, GameSelect};
 

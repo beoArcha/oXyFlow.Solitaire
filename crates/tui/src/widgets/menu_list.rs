@@ -11,11 +11,11 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use super::text::width as text_width;
 use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{marker, step, tab_forward};
+use crate::text::width as text_width;
 use crate::theme::Token;
 
 /// Columns before a row label: the focus marker and the space after it.

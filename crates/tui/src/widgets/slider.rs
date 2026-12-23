@@ -4,8 +4,8 @@
 use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
-use super::text::width as text_width;
 use crate::mouse::contains;
+use crate::text::width as text_width;
 
 /// Percentage points one step of a slider moves.
 pub const STEP: u8 = 5;

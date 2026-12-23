@@ -14,13 +14,8 @@ use ratatui::crossterm::terminal::{
 use thiserror::Error;
 
 use crate::app::{App, Deps};
-use crate::clock::{Clock, SystemClock};
+use crate::clock::{Clock, INTERFACE_TICK, SystemClock};
 use crate::input::Input;
-
-/// Interval between ticks of the interface loop. Each tick advances notices, audio playback,
-/// the win dialog animation, auto-finish, solver polling, search dialog delays, and sample
-/// cleanup, then redraws the frame so the board clock and solver work sign advance.
-pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
 
 /// An operational failure of the terminal: raw mode refused, output failed.
 #[derive(Debug, Error)]

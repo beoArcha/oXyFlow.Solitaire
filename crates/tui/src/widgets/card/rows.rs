@@ -5,7 +5,7 @@ use ratatui::layout::Rect;
 use super::paint::Painter;
 use super::{Face, Look, Mark, label};
 use crate::glyphs::Glyphs;
-use crate::widgets::text::columns_of;
+use crate::text::columns_of;
 
 fn fitting(symbols: Vec<&'static str>, room: u16) -> String {
     let mut shown = String::new();
