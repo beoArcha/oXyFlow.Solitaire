@@ -475,7 +475,8 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 ### P9-29 — The last texts of the five languages from phase 8
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-18 to P9-22, P9-49, P8-05, P8-32, P9-06, P9-26, P9-31
+- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31. The part of P9-49 for these five languages is done; its part for
+  `ja-JP` and `zh-CN` is not needed here.
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
   commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true` (P9-64 already turned the five on, T-104, so here they only get the later texts). One commit per language on one branch.
@@ -1455,7 +1456,7 @@ card still needs get a folder of their own, and everything else that no longer h
 
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-22: a condition of the phase gate and of the last update of the documents.
-- **Depends on:** P8-01, P9-25, P9-74, P9-76, and every other card of this phase that changes what the game shows
+- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, and every other card of this phase that changes what the game shows
 - **Files:** `docs/site/src/img/**`, `docs/site/src/**` (the pages with pictures, the generated pages, lists and numbers), `README.md`,
   `docs/wiki/**`, `xtask/src/screenshots/**` (only when a scene is missing)
 - **Problem:** the pictures of the player site are made by hand with a command, and nothing fails when they grow old. On 2026-12-22 all 225
@@ -1520,7 +1521,8 @@ Decision T-75. Findings of the QA before 0.7 that belong to cards of this phase:
   empty-pile letters 3.52:1 in Dark truecolor (QA-R2-03); marks with little headroom, 3.11 to 3.44:1, and the Dracula error
   text 4.54:1 (QA-R5-08).
 - P8-01 (polish): the focus aura's bottom row is cut on the last body row (QA-R2-01); empty rows under the menu after the
-  banner, the language picker's cue only on the flag, the seed prompt spells out 18446744073709551615 (QA-R1-10 to -12).
+  banner, the language picker's cue only on the flag, the seed prompt spells out 18446744073709551615 (QA-R1-10 to -12). Found in P9-31
+  (2026-12-23): under the open player window the Settings footer still offers "Tab: tab" and "Enter Open", which do something else there.
 - P8-25 (player site): `lang="en"` on every page and the mdBook buttons in English (QA-R7-02, -03); link contrast on the
   dark mdBook themes (QA-R7-04); previous and next cross languages (QA-R7-06); title, description, `hreflang`,
   `aria-current` and the English flag (QA-R7-17 to -21).
