@@ -8,8 +8,8 @@ use super::{LayoutWarning, LintCode, LintInput, Severity, check};
 use crate::app::snapshot::{
     CellPos, DockSnapshot, GameStats, OverlayKind, RectSnapshot, ScreenKind, UiSnapshot,
 };
-use crate::headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 use crate::settings::DockSide;
+use crate::trace::{LayoutTrace, TraceEntry, TraceRole};
 
 pub(super) fn base_snapshot() -> UiSnapshot {
     UiSnapshot {

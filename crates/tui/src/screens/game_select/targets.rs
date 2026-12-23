@@ -2,7 +2,7 @@
 
 use super::GameSelect;
 use super::toggles::SwitchHits;
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::widgets::footer::FooterMap;
 
 impl GameSelect {

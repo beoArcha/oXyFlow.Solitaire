@@ -3,7 +3,7 @@
 use oxysol_core::achievements::REGISTRY;
 
 use super::AchievementsScreen;
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::widgets::footer::FooterMap;
 
 impl AchievementsScreen {

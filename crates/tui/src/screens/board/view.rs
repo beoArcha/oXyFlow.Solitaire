@@ -44,9 +44,9 @@ pub(super) struct Scene<'a> {
 #[cfg(feature = "dev")]
 fn record_board_trace(geometry: &layout::BoardGeometry, pane: Rect) {
     for whole in &geometry.whole {
-        crate::headless::trace::record(
-            crate::headless::trace::TraceEntry::new(
-                crate::headless::trace::TraceRole::Column,
+        crate::trace::record(
+            crate::trace::TraceEntry::new(
+                crate::trace::TraceRole::Column,
                 whole.intersection(pane),
                 whole.width,
                 false,
@@ -148,7 +148,7 @@ pub(super) fn render(
             .x
             .saturating_add(u16::try_from(row.line.width()).unwrap_or(u16::MAX));
         #[cfg(feature = "dev")]
-        crate::headless::trace::record_lines("header_row", rect, std::slice::from_ref(&row.line));
+        crate::trace::record_lines("header_row", rect, std::slice::from_ref(&row.line));
         frame.render_widget(Paragraph::new(row.line), row.area);
         super::latest::on_header(frame, rect, shown_end, ctx);
     }
@@ -182,9 +182,9 @@ pub(super) fn render(
         && scene.marks.focus.is_some()
         && scene.focus.is_none();
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Pane,
+    crate::trace::record(
+        crate::trace::TraceEntry::new(
+            crate::trace::TraceRole::Pane,
             parts.field,
             parts.field.width,
             board_has_focus,
@@ -254,7 +254,7 @@ pub(super) fn draw(
             .map(guide::game_text)
             .or(scene.chrome.header),
     ) {
-        crate::headless::trace::record_fallback("card size", note, place);
+        crate::trace::record_fallback("card size", note, place);
     }
     render(frame, &scene, ctx)
 }
@@ -264,8 +264,8 @@ mod trace_tests {
     use oxysol_core::PileRef;
 
     use super::*;
-    use crate::headless::trace::capture;
     use crate::layout::{BoardGeometry, CardSize, InterfaceSize, PileGeometry};
+    use crate::trace::capture;
 
     /// The board beside a window docked at the left.
     const PANE: Rect = Rect::new(30, 1, 40, 12);

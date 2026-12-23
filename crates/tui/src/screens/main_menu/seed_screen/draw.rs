@@ -52,9 +52,9 @@ impl SeedScreen {
             Page::Typing(field) => {
                 field.draw(frame, area, ctx, &title, self.other_pane_focused);
                 #[cfg(feature = "dev")]
-                crate::headless::trace::record(
-                    crate::headless::trace::TraceEntry::new(
-                        crate::headless::trace::TraceRole::Pane,
+                crate::trace::record(
+                    crate::trace::TraceEntry::new(
+                        crate::trace::TraceRole::Pane,
                         area,
                         area.width,
                         !self.other_pane_focused,

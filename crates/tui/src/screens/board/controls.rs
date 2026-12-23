@@ -107,9 +107,9 @@ fn draw_now(
         );
     }
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Status,
+    crate::trace::record(
+        crate::trace::TraceEntry::new(
+            crate::trace::TraceRole::Status,
             area,
             u16::try_from(min_now.saturating_add(event_width)).unwrap_or(u16::MAX),
             false,

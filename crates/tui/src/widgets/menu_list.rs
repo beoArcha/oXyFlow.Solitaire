@@ -157,9 +157,9 @@ impl MenuList {
         let width = wanted_width.min(area.width);
         let x = area.x + (area.width - width) / 2;
         #[cfg(feature = "dev")]
-        crate::headless::trace::record(
-            crate::headless::trace::TraceEntry::new(
-                crate::headless::trace::TraceRole::Pane,
+        crate::trace::record(
+            crate::trace::TraceEntry::new(
+                crate::trace::TraceRole::Pane,
                 area,
                 wanted_width,
                 highlight == Highlight::Focused,

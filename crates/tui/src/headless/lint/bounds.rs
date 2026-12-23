@@ -5,7 +5,7 @@ use super::rules::{
     rect_inside, rects_intersect,
 };
 use super::{LayoutWarning, LintCode, LintInput};
-use crate::headless::trace::{TraceEntry, TraceRole};
+use crate::trace::{TraceEntry, TraceRole};
 
 /// Shortest error message checked for bleed onto the footer, avoiding incidental short matches.
 const MIN_ERROR_BLEED_LEN: usize = 4;

@@ -179,9 +179,9 @@ pub fn draw(
     #[cfg(feature = "dev")]
     {
         let frame_rect = geometry_for(area, modal, ctx.settings.interface_size).frame;
-        crate::headless::trace::record(
-            crate::headless::trace::TraceEntry::new(
-                crate::headless::trace::TraceRole::Modal,
+        crate::trace::record(
+            crate::trace::TraceEntry::new(
+                crate::trace::TraceRole::Modal,
                 frame_rect,
                 frame_rect.width,
                 false,

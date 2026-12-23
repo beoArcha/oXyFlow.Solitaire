@@ -3,7 +3,7 @@
 use ratatui::layout::Rect;
 
 use super::{Part, stacked};
-use crate::headless::trace::{TraceEntry, TraceRole, record, record_lines};
+use crate::trace::{TraceEntry, TraceRole, record, record_lines};
 
 const TAG: &str = "guide_panel";
 

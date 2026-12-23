@@ -10,13 +10,13 @@ use super::LintCode;
 use crate::app::Zone;
 use crate::app::snapshot::ScreenKind;
 use crate::audio::AudioStatus;
-use crate::headless::trace::TraceRole;
 use crate::headless::{Headless, HeadlessConfig};
 use crate::i18n::{Locale, set_locale};
 use crate::input::Input;
 use crate::layout::{InterfaceSize, chrome_panels_for};
 use crate::settings::{CardSizeSetting, Settings};
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
+use crate::trace::TraceRole;
 
 fn config(cols: u16, rows: u16) -> HeadlessConfig {
     HeadlessConfig {

@@ -1,7 +1,7 @@
 //! The buttons of the seed field a click reaches by name.
 
 use super::{Button, SeedField};
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 
 impl SeedField {
     pub(in crate::screens::main_menu) fn dev_regions(&self, regions: &mut Regions) {

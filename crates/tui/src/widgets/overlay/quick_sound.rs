@@ -83,7 +83,7 @@ pub(super) fn dev_regions(
     state: &QuickOptions,
     sound: Rect,
     music: Rect,
-    regions: &mut crate::headless::regions::Regions,
+    regions: &mut crate::click_targets::Regions,
 ) {
     let music_works = state.audio_available && !is_music_blocked(state);
     let [sound_row, music_row] = &state.sound_rows;

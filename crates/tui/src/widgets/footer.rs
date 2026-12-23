@@ -12,6 +12,8 @@ use ratatui::text::{Line, Span};
 use crate::action::Action;
 #[cfg(test)]
 use crate::action::{BoardCommand, Nav};
+#[cfg(feature = "dev")]
+use crate::click_targets::{Regions, key_name};
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::mouse::contains;
@@ -71,6 +73,21 @@ impl FooterMap {
             .iter()
             .find(|entry| column >= entry.col_start && column < entry.col_end)
             .map(|entry| entry.action)
+    }
+}
+
+#[cfg(feature = "dev")]
+impl Regions {
+    /// The buttons of a key line, named after their actions. The prefix keeps them apart from the
+    /// entries of the main menu that have the same names.
+    pub(crate) fn footer(&mut self, map: &FooterMap) {
+        for entry in &map.entries {
+            let width = entry.col_end.saturating_sub(entry.col_start);
+            self.button(
+                format!("footer.{}", key_name(entry.action.label_key())),
+                Rect::new(entry.col_start, map.row, width, 1),
+            );
+        }
     }
 }
 
@@ -209,15 +226,10 @@ pub fn draw_to(
         x += w;
     }
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Footer,
-            area,
-            width,
-            false,
-        )
-        .with_hovered(any_hovered)
-        .with_tag("footer"),
+    crate::trace::record(
+        crate::trace::TraceEntry::new(crate::trace::TraceRole::Footer, area, width, false)
+            .with_hovered(any_hovered)
+            .with_tag("footer"),
     );
     map
 }

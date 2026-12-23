@@ -2,9 +2,8 @@
 
 use ratatui::layout::Rect;
 
-use super::targets::{Target, TargetKind, middle_of};
+use super::{Target, TargetKind, middle_of};
 use crate::mouse::contains;
-use crate::widgets::footer::FooterMap;
 
 struct Region {
     /// `None` for a place that takes the click and has nothing to name.
@@ -36,18 +35,6 @@ impl Regions {
     /// Takes the cells of `rect` that no earlier place has, without naming them.
     pub(crate) fn cover(&mut self, rect: Rect) {
         self.0.push(Region { name: None, rect });
-    }
-
-    /// The buttons of a key line, named after their actions. The prefix keeps them apart from the
-    /// entries of the main menu that have the same names.
-    pub(crate) fn footer(&mut self, map: &FooterMap) {
-        for entry in &map.entries {
-            let width = entry.col_end.saturating_sub(entry.col_start);
-            self.button(
-                format!("footer.{}", key_name(entry.action.label_key())),
-                Rect::new(entry.col_start, map.row, width, 1),
-            );
-        }
     }
 
     fn add(&mut self, id: impl Into<String>, kind: TargetKind, rect: Rect) {

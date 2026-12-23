@@ -6,8 +6,8 @@ use ratatui::layout::Rect;
 
 use super::rules::{is_covered, push_warning};
 use super::{LayoutWarning, LintCode, LintInput};
-use crate::headless::trace::{TraceEntry, TraceRole};
 use crate::text::columns_of;
+use crate::trace::{TraceEntry, TraceRole};
 
 const fn is_text(role: TraceRole) -> bool {
     match role {

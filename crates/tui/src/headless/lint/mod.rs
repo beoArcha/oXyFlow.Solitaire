@@ -21,8 +21,8 @@ use ratatui::layout::Rect;
 use serde::Serialize;
 
 use super::Headless;
-use super::trace::{LayoutTrace, TraceEntry, TraceRole};
 use crate::app::snapshot::{RectSnapshot, UiSnapshot};
+use crate::trace::{LayoutTrace, TraceEntry, TraceRole};
 
 /// Fixed severity of a layout linter rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

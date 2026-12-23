@@ -1,7 +1,7 @@
 //! The places of the language selector a click reaches by name.
 
 use super::LanguagePicker;
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::i18n::Locale;
 
 impl LanguagePicker {

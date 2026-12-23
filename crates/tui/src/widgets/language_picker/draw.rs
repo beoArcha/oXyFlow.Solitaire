@@ -271,16 +271,11 @@ fn draw_tooltip(
         Paragraph::new(Line::styled(format!(" {name} "), ctx.theme.surface())).block(boxed(ctx));
     frame.render_widget(text, rect);
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Tooltip,
-            rect,
-            width,
-            false,
-        )
-        .with_wanted_height(TOOLTIP_ROWS)
-        .with_hovered(!focused)
-        .with_tag("language_tooltip"),
+    crate::trace::record(
+        crate::trace::TraceEntry::new(crate::trace::TraceRole::Tooltip, rect, width, false)
+            .with_wanted_height(TOOLTIP_ROWS)
+            .with_hovered(!focused)
+            .with_tag("language_tooltip"),
     );
     #[cfg(not(feature = "dev"))]
     let _ = focused;

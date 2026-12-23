@@ -8,6 +8,8 @@ mod board_entries;
 pub mod caps;
 pub mod card_style;
 pub mod celebration;
+#[cfg(feature = "dev")]
+pub mod click_targets;
 pub mod clipboard;
 pub mod clock;
 pub mod dialog;
@@ -28,6 +30,8 @@ pub mod storage;
 pub mod terminal;
 pub mod text;
 pub mod theme;
+#[cfg(feature = "dev")]
+pub mod trace;
 mod wgl4;
 pub mod widgets;
 
@@ -49,6 +53,8 @@ pub use app::snapshot::{
 pub use app::{App, Deps, SearchCommand, SearchProgress, Zone};
 pub use audio::{Audio, AudioSettings, AudioStatus, NullAudio, SoundCue, StyleInfo};
 pub use celebration::CelebrationId;
+#[cfg(feature = "dev")]
+pub use click_targets::{Target, TargetKind};
 pub use clipboard::{Clipboard, ClipboardError, NullClipboard};
 #[cfg(feature = "dev")]
 pub use clock::VirtualClock;
@@ -56,10 +62,6 @@ pub use clock::{Clock, SystemClock};
 pub use export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter, NullExporter};
 #[cfg(feature = "dev")]
 pub use headless::lint::{LayoutWarning, LintCode, LintInput, Severity};
-#[cfg(feature = "dev")]
-pub use headless::targets::{Target, TargetKind};
-#[cfg(feature = "dev")]
-pub use headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 #[cfg(feature = "dev")]
 pub use headless::{ActionError, Headless, HeadlessConfig};
 pub use input::Input;
@@ -76,4 +78,6 @@ pub use storage::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
 };
 pub use terminal::{TuiError, restore_terminal, run};
+#[cfg(feature = "dev")]
+pub use trace::{LayoutTrace, TraceEntry, TraceRole};
 pub use widgets::overlay::Modal;

@@ -5,12 +5,12 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
 
 use super::lint::LintCode;
-use super::trace::{LayoutTrace, TraceEntry, TraceRole};
 use super::{ActionError, Headless, HeadlessConfig};
 use crate::app::snapshot::{MENU_ITEM_TARGET, ScreenKind, UiSnapshot};
 use crate::input::Input;
 use crate::screens::settings::tabs::Tab;
 use crate::storage::{GameId, SavedGame};
+use crate::trace::{LayoutTrace, TraceEntry, TraceRole};
 
 fn saved_game() -> SavedGame {
     SavedGame {

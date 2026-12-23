@@ -5,9 +5,6 @@
 pub mod actions;
 pub mod lint;
 mod play;
-pub(crate) mod regions;
-pub mod targets;
-pub mod trace;
 
 #[cfg(test)]
 mod action_tests;
@@ -31,14 +28,13 @@ use ratatui::layout::Rect;
 
 pub use self::actions::ActionError;
 use self::lint::{LayoutWarning, LintInput};
-use self::targets::Target;
-use self::trace::LayoutTrace;
 
 use crate::app::snapshot::UiSnapshot;
 use crate::app::{App, Deps, DisplayDeps, Zone};
 use crate::audio::simulated::SimulatedAudio;
 use crate::audio::{AudioStatus, PieceInfo, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
+use crate::click_targets::Target;
 use crate::clock::{Clock, VirtualClock};
 use crate::input::Input;
 use crate::settings::Settings;
@@ -50,6 +46,7 @@ use crate::test_doubles::{
     ClipboardLog, ExporterLog, RecordingClipboard, RecordingExporter, SharedStorage, sound_styles,
 };
 use crate::theme::{Theme, UserTheme};
+use crate::trace::{self, LayoutTrace};
 
 /// Configuration for building a [`Headless`] session.
 #[derive(Debug, Clone)]
