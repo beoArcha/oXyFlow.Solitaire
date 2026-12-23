@@ -4,13 +4,13 @@
 use super::Position;
 use crate::card::{Rank, Suit};
 use crate::game::{GameOptions, Variant, deal, deal_with};
-use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rng::SplitMix64;
 use crate::solver::search::{Outcome, Strategy, run};
 use crate::solver::tests::{NO_HOOKS, Table, Tally, advanced, can_win, check_table_rules, pile};
 use crate::solver::{SolveBudget, Verdict, solve};
+use crate::table_shape::golf::{COLUMN_CARDS, COLUMNS};
 
 const ENGINE_PER_VERDICT: u32 = 30;
 const LEAST_LATE: Tally = Tally {

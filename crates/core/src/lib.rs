@@ -13,6 +13,7 @@ pub mod rng;
 pub mod rules;
 pub mod session;
 pub mod solver;
+mod table_shape;
 #[cfg(test)]
 mod test_support;
 

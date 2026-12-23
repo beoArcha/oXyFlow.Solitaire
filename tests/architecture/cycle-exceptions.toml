@@ -2,8 +2,8 @@
 
 [[exception]]
 package = "oxysol-core"
-modules = ["game", "games", "solver"]
-reason = "game dispatch (game.rs, game::rules) reaches games::progress and the solver recipes, each games::*::family reaches game types and builds its solver recipe, and solver::* reads game types such as Variant and Move; no leaf move is known, so P9-48 removes or re-cuts this entry"
+modules = ["game", "solver"]
+reason = "GameRules in game::rules returns the SolverRecipe of solver, whose models read Variant, GameOptions and the rule sets of game, and whose public functions deal through game; the next steps of P9-48 c move those types to a leaf module and split the models from the public solver functions"
 card = "P9-48"
 
 [[exception]]

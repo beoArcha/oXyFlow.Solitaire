@@ -19,27 +19,11 @@ use crate::games::index_ref;
 use crate::games::progress::{self, HintProfile};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
-
-pub(crate) const ROWS: usize = 4;
-pub(crate) const ROW_LENS: [usize; ROWS] = [3, 6, 9, 10];
-pub(crate) const POSITIONS: usize = 28;
+use crate::table_shape::tripeaks::{ROW_LENS, ROWS, children_of};
 
 /// Whether `(row, index)` is a valid peak slot.
 pub(crate) fn slot_exists(row: usize, index: usize) -> bool {
     ROW_LENS.get(row).is_some_and(|&len| index < len)
-}
-
-/// The two indices in `row + 1` that cover `(row, index)`, or `None` for the bottom row.
-pub(crate) const fn children_of(row: usize, index: usize) -> Option<[usize; 2]> {
-    match row {
-        0 => Some([2 * index, 2 * index + 1]),
-        1 => {
-            let left = index + index / 2;
-            Some([left, left + 1])
-        }
-        2 => Some([index, index + 1]),
-        _ => None,
-    }
 }
 
 /// A TriPeaks game. `rows[r][i]` holds the card at row *r*, index *i*, or `None` once played.

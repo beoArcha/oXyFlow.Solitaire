@@ -1,9 +1,9 @@
 use super::*;
 use crate::game::{GameOptions, Variant};
-use crate::games::golf::{COLUMN_CARDS, COLUMNS};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Model, Outcome, Strategy, run};
 use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk_with};
+use crate::table_shape::golf::{COLUMN_CARDS, COLUMNS};
 use std::collections::HashSet;
 
 fn option_cases() -> [(bool, bool); 4] {
