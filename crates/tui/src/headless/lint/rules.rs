@@ -4,7 +4,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use super::{LayoutWarning, LintCode, LintInput};
-use crate::app::snapshot::RectSnapshot;
+use crate::app::snapshot::{OverlayKind, RectSnapshot};
 use crate::headless::trace::{TraceEntry, TraceRole};
 use crate::mouse::contains;
 
@@ -24,8 +24,21 @@ pub(super) fn push_warning(
     });
 }
 
-pub(super) fn is_docked(input: &LintInput<'_>) -> bool {
-    input.snapshot.dock_mode.is_some_and(|dock| dock.docked)
+pub(super) const fn is_help_tab(overlay: OverlayKind) -> bool {
+    matches!(
+        overlay,
+        OverlayKind::Help | OverlayKind::HowToPlay | OverlayKind::CommandLine
+    )
+}
+
+/// Whether a window lies over the screen, so what is under it is hidden on purpose. Docked help
+/// stands beside the screen, but another window can lie over both.
+pub(super) fn is_covered(input: &LintInput<'_>) -> bool {
+    let docked = input.snapshot.dock_mode.is_some_and(|dock| dock.docked);
+    input
+        .snapshot
+        .active_overlay
+        .is_some_and(|overlay| !(docked && is_help_tab(overlay)))
 }
 
 pub(super) fn rect_from_snapshot(rect: RectSnapshot) -> Rect {
@@ -78,7 +91,7 @@ fn entry_in_modal(entry: &TraceEntry, modal: Option<Rect>) -> bool {
 }
 
 pub(super) fn overlay_tooltip_leak(input: &LintInput<'_>, out: &mut Vec<LayoutWarning>) {
-    if input.snapshot.active_overlay.is_none() || is_docked(input) {
+    if !is_covered(input) {
         return;
     }
     let modal = overlay_rect(input);

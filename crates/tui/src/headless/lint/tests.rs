@@ -11,7 +11,7 @@ use crate::app::snapshot::{
 use crate::headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 use crate::settings::DockSide;
 
-fn base_snapshot() -> UiSnapshot {
+pub(super) fn base_snapshot() -> UiSnapshot {
     UiSnapshot {
         screen: ScreenKind::Board,
         mode: None,
@@ -37,7 +37,7 @@ fn base_snapshot() -> UiSnapshot {
     }
 }
 
-fn codes(warnings: &[LayoutWarning]) -> Vec<LintCode> {
+pub(super) fn codes(warnings: &[LayoutWarning]) -> Vec<LintCode> {
     warnings.iter().map(|warning| warning.code).collect()
 }
 

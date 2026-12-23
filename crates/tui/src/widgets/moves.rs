@@ -11,6 +11,8 @@ use ratatui::text::Span;
 use ratatui::widgets::Widget;
 
 use super::guide::{FRAME_ROWS, SIDE, draw_titled_frame};
+#[cfg(feature = "dev")]
+use super::text::columns_of;
 use super::text::{clip, width as text_width};
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::tf;
@@ -79,6 +81,16 @@ pub fn row_text(
     let used = text_width(&head) + text_width(&label) + key_width;
     let gap = " ".repeat(width.saturating_sub(used).max(1));
     format!("{head}{label}{gap}{}", entry.key)
+}
+
+/// Columns the panel row of `entry` takes with its whole label.
+#[cfg(feature = "dev")]
+fn wanted_columns(entry: &MoveEntry, ctx: &ViewCtx<'_>) -> u16 {
+    let bare = MoveEntry {
+        label: String::new(),
+        ..entry.clone()
+    };
+    columns_of(&row_text(&bare, false, "", 0, ctx)).saturating_add(columns_of(&entry.label))
 }
 
 /// The style of an entry that cannot run now and of its reason. It is the muted text on the
@@ -160,6 +172,8 @@ pub fn draw(
             any_hovered |= hovered;
         }
         let text = row_text(entry, focused, "", width, ctx);
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record_text("moves_panel", row, wanted_columns(entry, ctx));
         draw_row(buf, row, &text, entry_style(entry, focused, hovered, ctx));
         if entry.active {
             map.hits.push((row, entry.action));
@@ -172,12 +186,16 @@ pub fn draw(
         if let Some(reason) = reason {
             let indent = text_width(marker(ctx, false)) + 2;
             let text = format!("{}{}", " ".repeat(indent), clip(reason, width - indent));
-            draw_row(
-                buf,
-                Rect::new(inner.x, y, inner.width, 1),
-                &text,
-                unavailable_style(ctx.theme),
+            let row = Rect::new(inner.x, y, inner.width, 1);
+            #[cfg(feature = "dev")]
+            crate::headless::trace::record_text(
+                "moves_panel",
+                row,
+                u16::try_from(indent)
+                    .unwrap_or(u16::MAX)
+                    .saturating_add(columns_of(reason)),
             );
+            draw_row(buf, row, &text, unavailable_style(ctx.theme));
             y += 1;
         }
     }
@@ -189,8 +207,13 @@ pub fn draw(
             area.width,
             focus.is_some(),
         )
-        .with_wanted_height(area.height)
+        .with_wanted_height(
+            u16::try_from(entries.len())
+                .unwrap_or(u16::MAX)
+                .saturating_add(FRAME_ROWS),
+        )
         .with_hovered(any_hovered)
+        .with_border()
         .with_tag("moves_panel"),
     );
     map

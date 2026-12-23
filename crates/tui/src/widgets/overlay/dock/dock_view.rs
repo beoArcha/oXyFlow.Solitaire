@@ -14,11 +14,15 @@ use super::super::dialog;
 use super::super::help;
 use super::super::how_to_play::content::{Kind, Row};
 use super::super::nav::HelpWindow;
+#[cfg(feature = "dev")]
+use super::MIN_TITLE_ROOM;
 use super::{
     DockState, TITLE_BORDER_CELLS, button_label_for, button_rect, button_rect_for, close_label,
     close_rect, parts, span, text_width, width_in_for,
 };
 use crate::action::DockCommand;
+#[cfg(feature = "dev")]
+use crate::headless::trace;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
@@ -29,6 +33,10 @@ use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::text::clip_end;
 
 mod text;
+
+/// What the layout trace calls the docked window.
+#[cfg(feature = "dev")]
+const TAG: &str = "dock_help";
 
 pub use self::text::body;
 pub(in crate::widgets::overlay::dock) use self::text::{DETAIL_INDENT, push};
@@ -59,7 +67,19 @@ fn draw_row(frame: &mut Frame, row: Rect, name: &str, ctx: &ViewCtx<'_>) {
     let style = ctx.theme.active_tab();
     let (start, end) = span(row, name);
     let placed = Rect::new(start, row.y, end.saturating_sub(start), row.height).intersection(row);
+    #[cfg(feature = "dev")]
+    trace::record_text(TAG, placed, dialog::columns_of(&text));
     frame.render_widget(Paragraph::new(Line::styled(text, style)), placed);
+}
+
+/// Records the `shown` title of a docked window at `rect` in the cells before the placement button.
+/// It is shortened on purpose, because the tab row names the page in full, but it keeps the least
+/// room of a title.
+#[cfg(feature = "dev")]
+fn record_title(rect: Rect, button: Rect, shown: &str) {
+    let room = button.x.saturating_sub(rect.x + TITLE_BORDER_CELLS);
+    let row = Rect::new(rect.x + TITLE_BORDER_CELLS / 2, rect.y, room, 1);
+    trace::record_text(TAG, row, dialog::columns_of(shown).max(MIN_TITLE_ROOM));
 }
 
 /// Draws the placement button on the top border of the box at `frame`, showing `side`. When
@@ -79,6 +99,8 @@ pub fn draw_button(
     let style = ctx.theme.style(token, Token::Surface);
     let label = button_label_for(boxed, side, available);
     let rect = button_rect_for(boxed, &label);
+    #[cfg(feature = "dev")]
+    trace::record_text(TAG, rect, dialog::columns_of(&label));
     frame.render_widget(Paragraph::new(Line::styled(label, style)), rect);
 }
 
@@ -123,6 +145,8 @@ pub fn draw_help(
     )
     .max(1);
     let title = clip_end(&title, room, ctx.glyphs.unicode);
+    #[cfg(feature = "dev")]
+    record_title(rect, button, &title);
     let block = Block::bordered()
         .border_set(dialog::border_set(ctx))
         .border_style(ctx.theme.style(Token::BorderFocus, Token::Surface))
@@ -146,6 +170,8 @@ pub fn draw_help(
     }
     let shown = visible.len();
     let lines: Vec<Line> = visible.into_iter().map(|row| line_of(row, ctx)).collect();
+    #[cfg(feature = "dev")]
+    trace::record_lines(TAG, places.text.inner(Margin::new(1, 0)), &lines);
     frame.render_widget(
         Paragraph::new(lines).style(ctx.theme.surface()),
         places.text.inner(Margin::new(1, 0)),
@@ -170,31 +196,37 @@ pub fn draw_help(
             ],
         );
         let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
+        #[cfg(feature = "dev")]
+        trace::record_text(
+            TAG,
+            places.position.inner(Margin::new(1, 0)),
+            dialog::columns_of(&position),
+        );
         frame.render_widget(
             Paragraph::new(Line::styled(position, muted)).alignment(Alignment::Right),
             places.position.inner(Margin::new(1, 0)),
         );
     }
+    let hints = footer_hints_for(rect);
+    #[cfg(feature = "dev")]
+    trace::record_text(TAG, hints_rect(rect), dialog::columns_of(&hints));
     frame.render_widget(
-        Paragraph::new(Line::styled(footer_hints_for(rect), ctx.theme.surface())),
+        Paragraph::new(Line::styled(hints, ctx.theme.surface())),
         hints_rect(rect),
     );
     let close_style = ctx.theme.focused_button();
+    #[cfg(feature = "dev")]
+    trace::record_text(TAG, close_rect(rect), dialog::columns_of(&close_label()));
     frame.render_widget(
         Paragraph::new(Line::styled(close_label(), close_style)),
         close_rect(rect),
     );
     draw_button(frame, rect, side, true, ctx);
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Pane,
-            rect,
-            rect.width,
-            state.focused,
-        )
-        .with_wanted_height(rect.height)
-        .with_tag("dock_help"),
+    trace::record(
+        trace::TraceEntry::new(trace::TraceRole::Pane, rect, rect.width, state.focused)
+            .with_border()
+            .with_tag(TAG),
     );
 }
 

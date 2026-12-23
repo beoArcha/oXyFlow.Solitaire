@@ -5,6 +5,8 @@
 
 use oxysol_core::PileRef;
 use ratatui::buffer::Buffer;
+#[cfg(feature = "dev")]
+use ratatui::layout::Margin;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::{Modifier, Style};
 
@@ -33,6 +35,10 @@ const FOCUS_FRAME: [&str; FRAME_PARTS] = ["┌", "┐", "└", "┘", "─", "�
 const CARRY_FRAME: [&str; FRAME_PARTS] = ["╔", "╗", "╚", "╝", "═", "║"];
 const FOCUS_FRAME_ASCII: [&str; FRAME_PARTS] = ["+", "+", "+", "+", "-", "|"];
 const CARRY_FRAME_ASCII: [&str; FRAME_PARTS] = ["#", "#", "#", "#", "=", "H"];
+
+/// Rings of the thinnest halo, the least a card shows when a thick one has no room.
+#[cfg(feature = "dev")]
+const THINNEST: u16 = 1;
 
 /// The three halos of the board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -160,6 +166,22 @@ struct Look {
     style: Style,
 }
 
+/// Records the halo that was drawn around `rect` against the whole one it wants.
+#[cfg(feature = "dev")]
+fn record_halo(rect: Rect, clip: Rect, rings: u16) {
+    let grown = 2 * rings.max(THINNEST);
+    crate::headless::trace::record(
+        crate::headless::trace::TraceEntry::new(
+            crate::headless::trace::TraceRole::Aura,
+            rect.outer(Margin::new(rings, rings)).intersection(clip),
+            rect.width.saturating_add(grown),
+            false,
+        )
+        .with_wanted_height(rect.height.saturating_add(grown))
+        .with_tag("aura"),
+    );
+}
+
 fn paint(
     buf: &mut Buffer,
     geometry: &BoardGeometry,
@@ -167,6 +189,8 @@ fn paint(
     rect: Rect,
     (look, rings): (&Look, u16),
 ) {
+    #[cfg(feature = "dev")]
+    record_halo(rect, clip, rings);
     for depth in 1..=rings {
         for (x, y, part) in ring_at(rect, clip, depth) {
             if occupied(geometry, x, y) {
@@ -198,6 +222,9 @@ pub fn draw(
     let settings = ctx.settings;
     let theme = ctx.theme;
     let glyphs = ctx.glyphs;
+    if settings.aura_rings() == 0 {
+        return;
+    }
     let rings = settings.aura_rings().min(geometry.margin(clip));
     let framed = settings.aura_style == AuraStyle::Frame;
     let tint = settings.aura_colour.token();

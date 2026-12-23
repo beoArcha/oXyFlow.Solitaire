@@ -1,15 +1,40 @@
-//! The places of the settings a click reaches by name.
+//! What the developer tools read from the drawn settings: the places a click reaches by name, and
+//! the interface size that fell back.
 
 use super::SettingsScreen;
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField};
 use super::view::is_unavailable_field;
 use crate::headless::regions::{Regions, key_name};
+use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::sound_row::SoundRow;
 
 impl SettingsScreen {
+    /// Records that the board uses a smaller interface size than the chosen one, with the note the
+    /// row must show. The note is built here and not taken from the row, or a row that lost it
+    /// would never be found.
+    pub(super) fn record_interface_fallback(&self, ctx: &ViewCtx<'_>) {
+        let chosen = ctx.settings.interface_size;
+        let Some((at, used)) = self.board_scale else {
+            return;
+        };
+        let fields = self.active_fields();
+        let row = self
+            .rows
+            .iter()
+            .find(|(index, _)| fields.get(*index) == Some(&Field::InterfaceSize));
+        if let Some((_, place)) = row.filter(|_| at == chosen && used < chosen) {
+            let (value, used) = (t(chosen.label_key()), t(used.label_key()));
+            let note = tf(
+                "settings.value.using_step",
+                &[("value", &value), ("used", &used)],
+            );
+            crate::headless::trace::record_fallback("interface size", note, *place);
+        }
+    }
+
     pub(crate) fn dev_footer(&self) -> &FooterMap {
         &self.footer
     }

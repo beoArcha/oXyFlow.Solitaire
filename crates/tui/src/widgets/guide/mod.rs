@@ -10,6 +10,8 @@ mod legend;
 pub mod new_game;
 #[cfg(test)]
 mod tests;
+#[cfg(feature = "dev")]
+mod trace;
 
 use oxysol_core::Variant;
 use ratatui::buffer::Buffer;
@@ -117,6 +119,7 @@ fn section(key: &str, body: Vec<Line<'static>>, ctx: &ViewCtx<'_>) -> Vec<Line<'
 
 /// A part of the panel: its lines, the rank at which a short panel drops it (0 is never dropped, a
 /// higher rank goes first), and whether it continues the part above it, with no blank row between.
+#[cfg_attr(feature = "dev", derive(Clone))]
 struct Part {
     rank: u8,
     glued: bool,
@@ -234,6 +237,17 @@ fn draw_frame(buf: &mut Buffer, area: Rect, ctx: &ViewCtx<'_>) {
 
 /// Draws the frame of a side panel with `title` in its top border.
 pub(super) fn draw_titled_frame(buf: &mut Buffer, area: Rect, title: &str, ctx: &ViewCtx<'_>) {
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record_text(
+        "panel_title",
+        Rect::new(
+            area.x + SIDE,
+            area.y,
+            area.width.saturating_sub(SIDE * 2),
+            1,
+        ),
+        super::text::columns_of(title),
+    );
     let title = clip(title, usize::from(area.width.saturating_sub(SIDE * 2)));
     Block::bordered()
         .border_set(border_set(ctx))
@@ -287,6 +301,8 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
         area.width - 2 * SIDE,
         rule.min(last) - area.y - 1,
     );
+    #[cfg(feature = "dev")]
+    crate::headless::trace::record_lines("guide_panel", top, &game);
     Paragraph::new(game).render(top, buf);
     if let Some(rect) = new_game::button(area) {
         let segments = [Segment::button(BoardCommand::NewGame, new_game::text())];
@@ -294,6 +310,8 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
         footer::draw_to(buf, rect, &segments, Alignment::Left, base, ctx);
     }
     if rule + 1 >= last {
+        #[cfg(feature = "dev")]
+        trace::panel(area, rule, &fitted(sections(guide, width, ctx), 0));
         return;
     }
     draw_rule(
@@ -304,16 +322,10 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
     );
     let rest = Rect::new(top.x, rule + 1, top.width, last - rule - 1);
     let parts = fitted(sections(guide, width, ctx), usize::from(rest.height));
-    Paragraph::new(stacked(parts, usize::from(rest.height))).render(rest, buf);
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Pane,
-            area,
-            area.width,
-            false,
-        )
-        .with_wanted_height(area.height)
-        .with_tag("guide_panel"),
-    );
+    {
+        trace::panel(area, rule, &parts);
+        trace::texts(rest, &parts, sections(guide, usize::from(u16::MAX), ctx));
+    }
+    Paragraph::new(stacked(parts, usize::from(rest.height))).render(rest, buf);
 }
