@@ -180,6 +180,7 @@ fn footer_and_guide_labels_match_every_focus_state() {
         })
         .expect("has an unplayable bottom card");
 
+    h.resize(200, 40);
     put_cursor(&mut h, playable);
     let text = h.text();
     assert!(text.contains("Now: Row 4, card "), "{text}");

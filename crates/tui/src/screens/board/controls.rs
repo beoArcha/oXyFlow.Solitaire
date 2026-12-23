@@ -83,7 +83,7 @@ fn draw_now(
                 .map(|text| (text, Tone::Success))
         });
     let event_width = shown.as_ref().map_or(0, |(text, _)| text_width(text) + 2);
-    let now = guidance.now_line(width.saturating_sub(event_width));
+    let now = guidance.now_line(width.saturating_sub(event_width).saturating_sub(1));
     let theme = ctx.theme;
     frame.render_widget(
         Paragraph::new(Line::styled(now, theme.style(Token::Text, Token::Surface))),
@@ -120,16 +120,22 @@ fn draw_now(
 }
 
 /// Draws the `Do:` row as buttons and returns them. The entries that fit are the ones the row
-/// shows; the rest are dropped by [`Guidance::do_segments`].
+/// shows; the rest are dropped by [`Guidance::do_segments`]. Beside a panel at its right the text
+/// keeps the last cell of the row free; at the edge of the screen it may use the whole row.
 fn draw_do(buf: &mut Buffer, area: Rect, guidance: &Guidance, ctx: &ViewCtx<'_>) -> FooterMap {
-    let segments = guidance.do_segments(usize::from(area.width));
+    let gap = u16::from(area.right() < buf.area.right());
+    let text_area = Rect {
+        width: area.width.saturating_sub(gap),
+        ..area
+    };
+    let segments = guidance.do_segments(usize::from(text_area.width));
     let surface = ctx.theme.style(Token::Text, Token::Surface);
-    footer::draw_to(buf, area, &segments, Alignment::Left, surface, ctx)
+    footer::draw_to(buf, text_area, &segments, Alignment::Left, surface, ctx)
 }
 
 /// Draws the two rows and returns their buttons. Their background fills them from edge to edge,
-/// their text keeps free the cells [`text_row`] names. Without guidance (no game, or the board is
-/// covered) they stay empty.
+/// their text keeps free the cells [`text_row`] names and the last cell before a panel. Without
+/// guidance (no game, or the board is covered) they stay empty.
 pub(super) fn draw(
     frame: &mut Frame,
     now: Rect,
