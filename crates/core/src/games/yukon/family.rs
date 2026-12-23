@@ -7,7 +7,7 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     SINGLE_DECK_SIZE, StockKind, YukonRules,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Yukon variants without a stock: packed best-first with a 5,000-node
 /// DFS probe for Classic/Alaska/Moosehide and plain best-first for Russian; on seeds 0–49 quiet
@@ -113,6 +113,6 @@ impl GameRules for YukonRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::yukon::recipe(*self, self.plan().budget))
+        Some(solver_models::yukon::recipe(*self, self.plan().budget))
     }
 }

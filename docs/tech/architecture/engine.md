@@ -190,10 +190,11 @@ with a `RankWrap`. A solver family never writes such a rule again.
 ### The Yukon family (P4-10a)
 
 `games/yukon/` plays every rule set with one move code. A rule set is a
-`YukonRules` value; `games/yukon/setup.rs` maps it to its building rule (`YukonRules::build` →
-`BuildRule`, checked by `BuildRule::fits(top, card)`) and its deal (`YukonRules::deal_plan` → `Deal
-{ down: [usize; 7], up: [usize; 7], stock: usize }`, face-down and face-up cards per column and the
-cards left for the stock; the deal uses the whole deck). Any face-up card moves with every card above it, in or out of sequence; only the bottom
+`YukonRules` value. `variant/parameters.rs` maps it to its building rule (`YukonRules::build` →
+`BuildRule`, checked by `BuildRule::fits(top, card)`) and `games/yukon/family.rs` to its deal
+(`YukonRules::deal_plan` → `Deal { down: [usize; 7], up: [usize; 7], stock: usize }`, face-down and
+face-up cards per column and the cards left for the stock; the deal uses the whole deck).
+`games/yukon/setup.rs` holds the deals. Any face-up card moves with every card above it, in or out of sequence; only the bottom
 card of the group is checked (`BuildRule::fits` on a column top, a king on an empty column, one card
 to a foundation). A foundation card may come back to a column. Classic: `BuildRule::DownAlternating`,
 `down = [0, 1, 2, 3, 4, 5, 6]`, `up = [1, 5, 5, 5, 5, 5, 5]`. Russian Solitaire: the same deal with
@@ -212,7 +213,9 @@ rests on a card it fits, so following the hints cannot cycle.
 ### The Scorpion family (P7-05, P7-57)
 
 `games/scorpion/` plays Scorpion (`Classic`), Wasp (`Wasp`) and
-Three Blind Mice (`ThreeBlindMice`) with one engine (`setup.rs` holds `EmptyColumn` and `Deal`).
+Three Blind Mice (`ThreeBlindMice`) with one engine. `ScorpionRules::empty_column` and the
+numbers of columns and reserve cards are in `variant/parameters.rs`, `ScorpionRules::deal_plan` in
+`games/scorpion/family.rs`, and `games/scorpion/setup.rs` holds the deals.
 Scorpion and Wasp: seven columns of seven cards (the first four
 hold 3 face-down cards under 4 face-up ones, the other three all face up) and 3 cards in the stock.
 Columns build down in the same suit; any face-up card moves with every card above it in any order
@@ -289,7 +292,7 @@ pub enum Verdict { Winnable { moves: Vec<Move> }, Unwinnable, Unknown }
 pub struct SolveBudget { pub nodes: u64 }                 // a count of generated positions, never time
 impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self; pub fn default_for_with(v: Variant, o: GameOptions) -> Self } // default_for[_with] asks default_budget[_with]
 pub fn default_budget(variant: Variant) -> Option<u64>; // asks default_budget_with(variant, GameOptions::DEFAULT)
-pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); Some(nodes) for every modeled variant, None for any variant without a recipe; each family budget stands in its family.rs (with Klondike option-aware overrides in solver/klondike/)
+pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); Some(nodes) for every modeled variant, None for any variant without a recipe; each family budget stands in its family.rs (with Klondike option-aware overrides in solver_models/klondike/)
 pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
 pub fn solve_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Verdict;
 pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used
@@ -310,7 +313,7 @@ pub struct SolverRecipe { /* private budget, budget fn, covers fn, heavy fn and 
 ```
 
 Every variant except La Belle Lucie has a model. Canfield (P9-28, decision T-82) is one packed 128-bit
-best-first model (`solver/canfield/`) for both values of both options, searched with
+best-first model (`solver_models/canfield/`) for both values of both options, searched with
 `VisitedTable<u128>` at 400,000 nodes (heavy). It counts ranks from the deal's base rank, so the shared
 foundations, columns and talon serve it unchanged; the refill of an emptied column from the reserve
 belongs to the step that emptied it, and the stock turns before a waste play belong to that play. A card
@@ -318,7 +321,7 @@ goes home at once when both cards that could lie on it are home, or when every c
 below it is home (not for the base card and the rank above it); the waste card only with one card a turn, because
 otherwise the play shifts the later turns. The only step left out moves a whole column onto an empty
 one, which changes nothing, so an exhausted space is a proof. The Scorpion family (P9-27, decision T-82) is one packed 128-bit
-best-first model (`solver/scorpion/`) for Scorpion, Wasp and Three Blind Mice: columns build down
+best-first model (`solver_models/scorpion/`) for Scorpion, Wasp and Three Blind Mice: columns build down
 in the same suit, complete king-to-ace runs collect automatically to the foundations, `Move::Stock`
 deals the three stock cards onto the first three columns at any time (even onto empty columns;
 those columns stay ordered in the canonical key and empty-column targets while the stock holds
@@ -364,7 +367,7 @@ played. The search itself
 (`solver/position_search.rs`, `search_from_piles`) takes `options` along with `piles()` and `stock_status()`.
 Every family is described by `GameRules` (Yukon and Golf in P8-79, the rest in P8-80) and dispatch
 goes through `Variant::rules()` (P8-81; see [games.md](games.md)); the families run through
-their `SolverRecipe` (`solver/recipe.rs`), which binds a
+their `SolverRecipe` (`solver_models/recipe.rs`), which binds a
 concrete `Model` (`FromStart`) and strategy into one function pointer so the inner search loop stays
 statically monomorphized.
 
@@ -418,21 +421,21 @@ with `u64`, 24 B with `[u64; 2]`, 32 B with `[u64; 3]`, 104 B with Spider's `[u8
 steps through `Model::pack_step` / `Model::unpack_step`. Each family lists its own step fields and
 builds the code from the shared parts in `search/step_bits.rs` (a range-checked `Field`, a run, a
 draw or a play). Pyramid packs positions into an exact `u64` (59 bits, no check bits,
-`solver/pyramid/layout.rs`, searched with `VisitedTable<u64>` via `SolverRecipe::best_first_table`),
+`solver_models/pyramid/layout.rs`, searched with `VisitedTable<u64>` via `SolverRecipe::best_first_table`),
 Klondike packs positions into `[u64; 2]` (128 bits: 117 payload bits for default options and 119
 bits with limited `klondike_passes`) or `[u64; 3]` (192 bits when `klondike_any_empty` is on,
-extending each column base from 4 to 6 bits, `solver/klondike/layout/`), covering all
+extending each column base from 4 to 6 bits, `solver_models/klondike/layout/`), covering all
 combinations of `klondike_passes` and `klondike_any_empty` across draw 1 and draw 3 (P7-13); Yukon packs Russian Solitaire (92 bits) and Australian
 Patience (121 bits, searched with `VisitedTable<u128>` via `SolverRecipe::best_first_table`) into
-`[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver/yukon/layout/`),
-the Scorpion family into `[u64; 2]` (`solver/scorpion/layout/`: Classic 99 payload + 29 check
-bits, Wasp 113 + 15, Three Blind Mice 94 + 34), Canfield into `[u64; 2]` (`solver/canfield/layout/`:
+`[u64; 2]` and Classic, Alaska and Moosehide (148 bits) into `[u64; 3]` (`solver_models/yukon/layout/`),
+the Scorpion family into `[u64; 2]` (`solver_models/scorpion/layout/`: Classic 99 payload + 29 check
+bits, Wasp 113 + 15, Three Blind Mice 94 + 34), Canfield into `[u64; 2]` (`solver_models/canfield/layout/`:
 110 payload + 18 check bits), FreeCell into `[u64; 3]` (192 bits,
-`solver/freecell/layout/`, for one to eight cells and eight or ten columns, P7-13) and Spider
-into `[u8; 96]` (`solver/spider/layout/`, covering
+`solver_models/freecell/layout/`, for one to eight cells and eight or ten columns, P7-13) and Spider
+into `[u8; 96]` (`solver_models/spider/layout/`, covering
 `GameOptions::spider_deal_empty` across 1, 2 and 4 suits and disabling the "fewer than ten
 cards on the table" dead check when enabled, P7-13) relative to
-the root (`solver/packed/` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
+the root (`solver_models/packed/` defines the `Word` trait for `u64`, `[u64; 2]` and `[u64; 3]`, and
 writes and checks the fields). A root that does not fit its codec is searched with `Whole`
 positions; any codec failure, out-of-range or invalid step code, or `parent`/`depth` bound
 overflow ends the search cleanly as `Unknown` without panicking or claiming exhaustion. Spider
@@ -441,14 +444,14 @@ second per deal in a release build; `SolveBudget::default_for_with` raises Klond
 positions when `klondike_passes` is `Three` or `One` while staying within the 32 MiB paired-lane
 cap and T-100 time targets.
 
-`solver/board/` holds the parts a table is made of: `Foundations`, `Columns<COLUMNS, DEPTH>` with
+`solver_models/board/` holds the parts a table is made of: `Foundations`, `Columns<COLUMNS, DEPTH>` with
 their face-down counts, `Talon<CARDS>` (drawn once or with unlimited/finite cycling redeals), `settle_foundations`
 (covering both draw-1 waste settling and draw-3 column-only settling) and `settle_with_cells`. It
 names no game. A model composes the parts and passes its own `is_safe` to the loop, because when
 a card may stay home for good depends on the rules; no game's test may serve another. Yukon,
 Scorpion, Spider, FreeCell, Klondike and Canfield are built on it (P8-60, O-137, P9-27, P9-28).
 
-Every model is held to one contract by `solver/tests/` (P8-60), with one list of models in
+Every model is held to one contract by `solver_models/tests/` (P8-60), with one list of models in
 `models.rs`. `contract.rs` plays the steps of `steps` and `ranked_steps` and the moves of `settle`
 on the engine and compares the positions, compares `apply` with `replay`, confirms `may_finish`
 with `forced_finish`, and reads all 65,536 step codes. `contract/codecs.rs` gives a family the

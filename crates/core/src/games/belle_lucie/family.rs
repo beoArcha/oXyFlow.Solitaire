@@ -5,7 +5,7 @@ use crate::game::{
     BelleLucieRules, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver::SolverRecipe;
+use crate::solver_models::recipe::SolverRecipe;
 
 const OPTIONS: &[OptionDef] = &[OptionDef::bool(
     OptionId::BelleLucieMerci,

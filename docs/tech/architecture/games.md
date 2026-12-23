@@ -23,11 +23,11 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 
 ```text
 crates/core/src/
-  variant/                     the shared words below `game` and the solver models; asks no rules
+  variant/                     the shared words below `game` and the solver models; asks no `GameRules`
     mod.rs                     SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockStatus
     names.rs                   rule-set enums, game_list! (GameFamily, Variant, ALL, VariantWire), legacy "free_cell"
     options.rs                 FreeCellCells, StockPasses, GameOptions
-    parameters.rs              what a rule set fixes for its rules and its solver model alike: BuildRule, EmptyColumn, numbers of piles (FreeCell, Scorpion, Yukon)
+    parameters.rs              what a rule set fixes for its rules and its solver model alike: BuildRule, EmptyColumn, numbers of piles (FreeCell, Scorpion, Yukon), cards per draw (Klondike, Canfield)
   game.rs                      re-exports (also of `variant`), Game trait, deal, deal_with
   game/
     options.rs                 OptionId, OptionValues, OptionDef, GameOptions::{for_variant, is_default_for}
@@ -40,10 +40,12 @@ crates/core/src/
   table_shape.rs               table constants that the rules and the solver model of a game share (Golf, TriPeaks)
   games/<family>/
     family.rs                  GameRules impl, Plan/budget constants, family OptionDef constants
-    setup.rs                   deal grids / rule parameters shared by the family (Yukon, Scorpion, FreeCell)
+    setup.rs                   deals and setup that only the family uses (Yukon, Scorpion, FreeCell)
     mod.rs rules.rs moves.rs finish.rs  game state, move rules and forced finish (reads only its own options)
   solver/
     mod.rs                     public solver API (delegates to Variant::rules().solver())
+    position_search.rs         the search of one position, given as piles
+  solver_models/               what the solver searches with; knows neither the engine nor the games
     recipe.rs                  Start, FromStart, PrunedPlan, SolverRecipe, HEAVY_THRESHOLD_BYTES
     board/                     what the models share: columns, foundations, talon
     <family>/mod.rs            Model impl, FromStart impl, pub(crate) const fn recipe(...) -> SolverRecipe
@@ -62,8 +64,8 @@ crates/tui/src/
 - **Allowed `match` sites on `Variant`, `GameFamily` or rule-set enums in `crates/core/src`:**
   1. `variant/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim) and `game/rules.rs` (`Variant::rules`, the one match from a variant to its rules);
   2. `variant/parameters.rs` and `games/<family>/family.rs` (one family matching on its own rule-set enum);
-  3. `games/<family>/**` and `solver/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
-  4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`);
+  3. `games/<family>/**` and `solver_models/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
+  4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/api.rs`, `solver_models/tests/{models,contract}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`);
   5. `achievements/registry.rs` (`family_achievement`, one exhaustive match on `GameFamily`).
 
 ---
@@ -94,22 +96,22 @@ Reference implementations:
 - `OptionDef` is constructed with `OptionDef::bool(id, name, get, set)` (for booleans) or `OptionDef::choice(id, name, choices, get, set)` (for enums).
 - `index(&self, &GameOptions) -> usize` reads the current index; `#[must_use] apply(&self, &mut GameOptions, usize) -> bool` returns `false` without mutating on any out-of-range index; `is_default(&self, &GameOptions) -> bool` checks index `0`; `value_str(&self, &GameOptions) -> Option<&'static str>` returns `None` if an index is out of range.
 
-### `SolverRecipe` (`crates/core/src/solver/recipe.rs`)
+### `SolverRecipe` (`crates/core/src/solver_models/recipe.rs`)
 
 - `SolverRecipe` is `pub` with private fields (`budget: u64`, `budget_for: BudgetFn`, `covers: CoversFn`, `heavy: HeavyFn`, `search: SearchFn`), `pub const fn budget(&self) -> u64`, `pub fn budget_for(&self, variant_options: GameOptions) -> u64`, `pub fn covers(&self, variant_options: GameOptions) -> bool`, and `pub fn is_heavy(&self, variant_options: GameOptions) -> bool` (each option method expects options already narrowed via `GameOptions::for_variant`).
-- `Start<'a>` and `FromStart` stay `pub(in crate::solver)`: solver internals never leak into `games/` or outside `oxysol-core`.
+- `FromStart` and `Model` stay inside `solver_models`; `Start<'a>`, `Hooks`, `Searched` and `Outcome` are `pub(crate)` for `crate::solver`, which starts the search and reads its result. Solver internals never leak into `games/` or outside `oxysol-core`.
 - A recipe is made in one of four ways: `complete::<M>(strategy, budget)` for a complete depth-first or best-first search, `best_first_table::<M>(budget)` for a complete best-first search backed by an open-addressed visited table, `probe_then_best_first::<M, PROBE>(budget)` for a depth-first probe followed by best-first (used by Klondike and Yukon Classic/Alaska/Moosehide), and `pruned::<P>(budget)` for a plan that drops positions, whose own failure therefore never proves that a deal is lost (Spider with 2 and 4 suits).
 - `Start::options` carries the narrowed `GameOptions` and `Start::stock` carries the state of the stock for the models that need it.
-- Each solver family exposes `pub(crate) const fn recipe(...) -> SolverRecipe` in `crates/core/src/solver/<family>/mod.rs`. Inside the bound search function the model type is concrete, so the search loop is statically monomorphized with zero dynamic dispatch.
+- Each solver family exposes `pub(crate) const fn recipe(...) -> SolverRecipe` in `crates/core/src/solver_models/<family>/mod.rs`. Inside the bound search function the model type is concrete, so the search loop is statically monomorphized with zero dynamic dispatch.
 
 ---
 
 ## 3. Solver options and heavy searches
 
-All solver extensions for per-game options and memory scheduling are implemented in `crates/core/src/solver/recipe.rs`:
+All solver extensions for per-game options and memory scheduling are implemented in `crates/core/src/solver_models/recipe.rs`:
 
 - `Start::options: GameOptions` passes the variant-narrowed options into every `FromStart` implementation.
-- `SolverRecipe::with_covers(covers)` lets each family state which option combinations its model supports; every solver now accepts all rule options of its own family (`crates/core/src/solver/{freecell,golf,spider,tripeaks}/mod.rs` and `crates/core/src/solver/klondike/position.rs`).
+- `SolverRecipe::with_covers(covers)` lets each family state which option combinations its model supports; every solver now accepts all rule options of its own family (`crates/core/src/solver_models/{freecell,golf,spider,tripeaks}/mod.rs` and `crates/core/src/solver_models/klondike/position.rs`).
 - `SolverRecipe::with_budget(budget_for)` adjusts the node budget for options (for example Klondike uses `LIMITED_PASSES_BUDGET = 350_000` when `klondike_passes` is `Three` or `One`).
 - `SolverRecipe::with_heavy(heavy)` marks searches whose heap can exceed `HEAVY_THRESHOLD_BYTES` (10 MiB) so only one heavy search runs at a time.
 - Curated deals remain offered only with each variant's default rules (`crates/tui/src/screens/main_menu/seed_screen.rs`).
@@ -128,8 +130,8 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
    - State every field of `Facts` explicitly (no `..BASE`).
    - Define the family's options with `OptionDef::bool` or `OptionDef::choice` (default value at index `0`).
    - State the family's solver budget constant here together with a `///` comment explaining the measurement or rationale in words (without decision or card IDs).
-3. **Add `FromStart` and `recipe` in `crates/core/src/solver/<family>/mod.rs`** *(skip if no solver)*:
-   - Expose `pub(crate) mod <family>;` in `crates/core/src/solver/mod.rs`.
+3. **Add `FromStart` and `recipe` in `crates/core/src/solver_models/<family>/mod.rs`** *(skip if no solver)*:
+   - Expose `pub(crate) mod <family>;` in `crates/core/src/solver_models/mod.rs`.
    - Implement `FromStart for Position` and `pub(crate) const fn recipe(...) -> SolverRecipe`.
 4. **Enter the family in `game_list!`**:
    - The search asks `variant.rules().solver()`; there is no arm to switch in `position_search.rs`.
@@ -261,7 +263,7 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 ### Add a variant to an existing family (e.g. a new Yukon variant)
 
 1. Add the enum variant to `YukonRules` and to `[...]` in `game_list!` (`crates/core/src/variant/names.rs`). Omitting it from `game_list!` fails to compile (`E0004`).
-2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, build rule, deal, budget).
+2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, deal, budget) and its arm of `YukonRules::build` in `crates/core/src/variant/parameters.rs` (building rule).
 3. Add its `VariantUi` arm in `crates/tui/src/screens/variant_ui.rs`, its `common.variant.<key>` text in `locales/*/common.toml`, and regenerate `crates/core/src/curated/table.rs` if it has a solver.
 
 ### Add a new family without a solver (e.g. La Belle Lucie)
@@ -281,7 +283,7 @@ Every item can be answered **yes** or **no** from the diff alone:
 3. Does `facts()` derive `stock` / `waste_moves` / `draw_count` from the deal plan where variants differ only by deal (no second `has_stock` table)?
 4. Does every option use `OptionDef::bool` or `OptionDef::choice`, with the default value at index `0`, and return `false` without mutating on an out-of-range index?
 5. Does every solver budget constant in `family.rs` carry a `///` comment stating its measurement or rationale in words (without decision or card IDs)?
-6. Is `FromStart` + `pub(crate) const fn recipe(...) -> SolverRecipe` placed in `solver/<family>/mod.rs` (keeping `Model`, `Hooks`, `Searched` and `Start` inside `crate::solver`)?
+6. Is `FromStart` + `pub(crate) const fn recipe(...) -> SolverRecipe` placed in `solver_models/<family>/mod.rs` (keeping `Model` inside `crate::solver_models`, and `Hooks`, `Searched` and `Start` out of `games/`)?
 7. Does the family reach the solver only through `Variant::rules().solver()` (entered in `game_list!`), with no arm to switch in `position_search.rs`?
 8. Are there zero comments inside function bodies, zero `unwrap`/`expect`/`panic` outside tests, zero unjustified `#[allow]` attributes, zero `_` arms on project enums, and zero production files above 300 code lines?
 9. Are all `family.rs` doc comments and neighboring module docs (such as `games/<family>/mod.rs`) free of stale references to deleted tables?

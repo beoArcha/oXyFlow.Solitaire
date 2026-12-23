@@ -7,7 +7,7 @@ use crate::game::{
     DOUBLE_DECK_SIZE, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, StockKind, SuitCount,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for 1-suit Spider: complete depth-first search; on seeds 0–49 in release
 /// builds it solves 94 % averaging 39 ms, 500 ms worst case.
@@ -87,6 +87,6 @@ impl GameRules for SuitCount {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::spider::recipe(*self, self.plan().budget))
+        Some(solver_models::spider::recipe(*self, self.plan().budget))
     }
 }

@@ -7,7 +7,7 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     SINGLE_DECK_SIZE, ScorpionRules, StockKind,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Scorpion and Three Blind Mice: packed 128-bit best-first with a flat
 /// visited table (heavy; 21.46 MiB calculated, 17.94 MiB measured peak heap).
@@ -109,6 +109,6 @@ impl GameRules for ScorpionRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::scorpion::recipe(*self, self.plan().budget))
+        Some(solver_models::scorpion::recipe(*self, self.plan().budget))
     }
 }

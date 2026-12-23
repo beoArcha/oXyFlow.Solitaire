@@ -13,16 +13,6 @@ pub enum DrawCount {
     Three,
 }
 
-impl DrawCount {
-    /// The number of cards one draw turns over.
-    pub(crate) const fn cards(self) -> u8 {
-        match self {
-            Self::One => 1,
-            Self::Three => 3,
-        }
-    }
-}
-
 /// Number of suits in a Spider deal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -71,8 +61,8 @@ pub enum FreeCellRules {
     SeahavenTowers,
 }
 
-/// Rule set of the Scorpion family: the same moves; the deal and the empty-column rule differ
-/// (`games::scorpion`).
+/// Rule set of the Scorpion family: the same moves; the deal (`games::scorpion`) and
+/// the empty-column rule (`variant::parameters`) differ.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScorpionRules {
@@ -223,11 +213,6 @@ game_list! {
     TriPeaks = TriPeaksRules;
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
-}
-
-impl CanfieldRules {
-    /// Cards turned over from the stock at once, unless the option for one card is on.
-    pub(crate) const DRAW_COUNT: u8 = 3;
 }
 
 impl GameFamily {

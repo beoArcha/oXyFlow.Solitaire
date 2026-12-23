@@ -193,10 +193,12 @@ fn is_excepted(finding: &Finding, exceptions: &[Exception]) -> bool {
     })
 }
 
-/// Whether `path` is in the solver module that enforces the T-101 limits as errors.
+/// The modules of the solver: its public functions, and the models and searches behind them.
+const SOLVER_MODULES: [&str; 2] = ["crates/core/src/solver", "crates/core/src/solver_models"];
+
+/// Whether `path` is in a solver module, where the complexity and duplication limits are errors.
 pub(crate) fn is_solver_path(path: &Path) -> bool {
-    let path = display_path(path);
-    path == "crates/core/src/solver" || path.starts_with("crates/core/src/solver/")
+    SOLVER_MODULES.iter().any(|module| path.starts_with(module))
 }
 
 fn collect_sources(root: &Path) -> Result<Vec<SourceFile>, XtaskError> {

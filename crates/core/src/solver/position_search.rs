@@ -3,9 +3,9 @@
 
 use crate::game::{GameOptions, StockStatus, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::recipe::{Start, unknown_search};
-use crate::solver::search::{Hooks, Outcome, Searched};
 use crate::solver::{SolveBudget, Verdict, never_stop};
+use crate::solver_models::recipe::{Start, unknown_search};
+use crate::solver_models::search::{Hooks, Outcome, Searched};
 
 /// Solves the position described by `piles` and `stock_status` for `variant` under `options`,
 /// within `budget`. Answers `Verdict::Unknown` when `variant` has no model, does not cover
@@ -55,8 +55,10 @@ pub(super) fn search_from_piles(
 mod tests {
     use super::*;
     use crate::card::{Card, CardId, Rank, Suit};
-    use crate::game::{DrawCount, ScorpionRules, deal};
+    use crate::game::{DrawCount, ScorpionRules, SuitCount, deal};
+    use crate::games::snapshot;
     use crate::pile::{PileRef, TableCard};
+    use crate::test_support::cards;
 
     #[test]
     fn solve_from_piles_solves_a_winnable_deal() {
@@ -117,6 +119,38 @@ mod tests {
             ),
             Verdict::Unwinnable
         );
+    }
+
+    #[test]
+    fn a_dead_spider_position_is_proved_lost_at_its_first_node() {
+        let piles = [
+            snapshot(
+                PileRef::Stock,
+                &cards("AS 2S 3S 4S 5S 6S 7S 8S 9S 10S"),
+                &[],
+            ),
+            snapshot(PileRef::Tableau(0), &[], &cards("KS")),
+            snapshot(PileRef::Tableau(1), &[], &cards("QS")),
+        ];
+        for suits in [SuitCount::Two, SuitCount::Four] {
+            let hooks = Hooks {
+                finish: &|_| None,
+                stop: &never_stop,
+            };
+            let searched = search_from_piles(
+                Variant::Spider(suits),
+                GameOptions::DEFAULT,
+                &piles,
+                None,
+                SolveBudget::nodes(10_000),
+                hooks,
+            );
+            assert!(
+                matches!(searched.outcome, Outcome::Exhausted(_)),
+                "{suits:?}"
+            );
+            assert_eq!(searched.nodes, 1, "{suits:?}");
+        }
     }
 
     #[test]

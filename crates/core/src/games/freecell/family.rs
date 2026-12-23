@@ -6,7 +6,7 @@ use crate::game::{
     Facts, FoundationOrder, FreeCellCells, FreeCellRules, Game, GameFamily, GameOptions, GameRules,
     OptionDef, OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for FreeCell variants: on seeds 0–49 it decided 98% winnable, 0%
 /// unwinnable and 2% unknown, with 210 ms the slowest deal in a release build.
@@ -99,6 +99,6 @@ impl GameRules for FreeCellRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::freecell::recipe(SOLVER_BUDGET))
+        Some(solver_models::freecell::recipe(SOLVER_BUDGET))
     }
 }

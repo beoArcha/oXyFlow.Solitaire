@@ -159,7 +159,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Owner:** Medium
 - **Priority:** P3. Architecture review 2026-12-18. A solver card: waits for the owner (solver line).
 - **Depends on:** O-193, P8-14
-- **Files:** `crates/core/src/solver/tests/walk.rs`, `crates/core/src/solver/*/tests.rs`, tests
+- **Files:** `crates/core/src/solver_models/tests/walk.rs`, `crates/core/src/solver_models/*/tests.rs`, tests
 - **Problem:** a "Winnable" verdict is safe, because its moves are replayed on the engine. An "Unwinnable" verdict cannot be
   checked that way: a model that misses a legal move answers "unwinnable" for a deal that can be won, against the goal of
   no wrong verdicts. `same_moves` over the random playouts of `walk` compares each model with the engine, but each family

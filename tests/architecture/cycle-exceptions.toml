@@ -1,12 +1,6 @@
 # Each entry is identified by its exact member set, so when P9-36, P9-37 or P9-38 shrinks a cycle the entry no longer matches and the check fails until that card re-cuts it, which keeps the list shrinking only.
 
 [[exception]]
-package = "oxysol-core"
-modules = ["game", "solver"]
-reason = "GameRules in game::rules returns the SolverRecipe of solver, and the public functions of solver (mod.rs, position_search.rs) deal and ask the rules through game; the models of solver no longer reach game, so the last step of P9-48 c splits them from the public functions"
-card = "P9-48"
-
-[[exception]]
 package = "oxysol-tui"
 modules = ["app", "headless", "screens", "terminal", "widgets"]
 reason = "widgets reaches screens (Effect, ViewCtx, focus, the names and rules of the games, and the sound and aid rules of the settings rows) and app (FontFacts, SearchCommand, SearchProgress); screens reaches app (FontFacts, CardFontState, Zone, SearchCommand, DevMainMenu); app, screens and widgets reach the layout trace and the click targets of headless, which drives app through terminal; the next steps of P9-48 move these types to leaf modules"

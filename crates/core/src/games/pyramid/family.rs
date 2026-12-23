@@ -7,7 +7,7 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     PyramidRules, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Pyramid variants: best-first for Relaxed, depth-first for Classic; on
 /// seeds 0–49 in release builds, Relaxed averages 28 ms with 427 ms slowest and Classic averages
@@ -68,6 +68,6 @@ impl GameRules for PyramidRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::pyramid::recipe(*self, SOLVER_BUDGET))
+        Some(solver_models::pyramid::recipe(*self, SOLVER_BUDGET))
     }
 }

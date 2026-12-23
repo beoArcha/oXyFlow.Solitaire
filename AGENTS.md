@@ -45,7 +45,7 @@ with twenty-three games in ten families, from Klondike to TriPeaks. Do not renam
 
 - File size: above 300 LOC is a warning, above 500 LOC an error; a test file (`tests.rs`, `*_tests.rs`, or under
   `tests/`, `*_tests/`, `test_support/`) gets twice that, 600 and 1000 (T-74). Nesting depth: 5 warning, 7 error.
-- Cyclomatic complexity: 8 per function, 30 per file; duplication: 45 % per file, 30 % per module (aims 30 % and 15 %); errors in `crates/core/src/solver/**`, warnings elsewhere (T-101).
+- Cyclomatic complexity: 8 per function, 30 per file; duplication: 45 % per file, 30 % per module (aims 30 % and 15 %); errors in `crates/core/src/solver/**` and `crates/core/src/solver_models/**`, warnings elsewhere (T-101).
 - No ordinary comments inside function bodies and no decorative separators. Allowed: `///`, `//!`,
   `// SAFETY:`. Prefer a well-named function or constant over a comment.
 - A comment must help the reader, and comments stay as few as that allows, so they never become a burden of

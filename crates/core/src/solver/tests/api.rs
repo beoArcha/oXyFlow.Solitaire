@@ -35,7 +35,7 @@ const TRIPEAKS: Variant = Variant::TriPeaks;
 const CANFIELD: Variant = Variant::Canfield;
 
 /// Deals the solver wins, with the positions that win them.
-pub(super) const WINNABLE: [(Variant, u64, u64); 30] = [
+pub(crate) const WINNABLE: [(Variant, u64, u64); 30] = [
     (KLONDIKE_1, 71, 42),
     (KLONDIKE_1, 111, 63),
     (KLONDIKE_3, 156, 45),

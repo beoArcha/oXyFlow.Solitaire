@@ -133,7 +133,7 @@ impl MemorySpec {
     }
 }
 
-/// The 2- and 4-suit Spider search (`solver/spider/multi.rs`): best-first phases capped at
+/// The 2- and 4-suit Spider search (`solver_models/spider/multi.rs`): best-first phases capped at
 /// 120,000 positions, the widest beam 1,000 wide with 10 children, 96-byte codes. No deal of seeds
 /// 0-199 fills a beam to the budget (the beam limit is unit-tested in `search/store_tests.rs`), so
 /// the measured seeds are the real peaks: 4-suit seed 44 is `Unknown` and runs the last phase to

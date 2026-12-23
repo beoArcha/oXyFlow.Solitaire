@@ -5,7 +5,7 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, GolfRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Golf: decides every deal of seeds 0–999 (the largest needs 1,549,915)
 /// within the 32 MiB memory limit.
@@ -60,6 +60,6 @@ impl GameRules for GolfRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::golf::recipe(SOLVER_BUDGET))
+        Some(solver_models::golf::recipe(SOLVER_BUDGET))
     }
 }
