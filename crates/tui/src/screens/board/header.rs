@@ -328,13 +328,12 @@ impl Facts {
         (self.deal_at, self.here_at)
     }
 
-    /// The lines of the `Game` box of `width` columns: a work answer that does not fit wraps
-    /// rather than loses its time and stop text, so the box shows all of it.
+    /// The lines of the `Game` box of `width` columns: a fact that does not fit wraps rather
+    /// than loses its text, so the box shows all of it.
     pub(super) fn box_lines(&self, width: usize, style: Style) -> Vec<BoxLine> {
         let mut lines = Vec::new();
         for (index, fact) in self.facts.iter().enumerate() {
-            let work = Some(index) == self.deal_at || Some(index) == self.here_at;
-            if work && cells(fact) > width {
+            if cells(fact) > width {
                 for row in work_wrap(fact, width) {
                     lines.push(BoxLine {
                         fact: Some(index),

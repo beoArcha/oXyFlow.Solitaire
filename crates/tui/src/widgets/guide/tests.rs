@@ -57,6 +57,7 @@ fn guide<'a>(usable: &'a [BoardInput], game: &'a [Line<'static>]) -> Guide<'a> {
         undo_allowed: true,
         game,
         wins: &[],
+        listed: &[],
     }
 }
 

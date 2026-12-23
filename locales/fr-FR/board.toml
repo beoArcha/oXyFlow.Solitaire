@@ -212,7 +212,7 @@ menu = "{key} : menu"
 finish = "{key} : terminer partie"
 
 [counter]
-recycled = "Recyclages de la pioche : {count}"
+recycled = "Recyclages : {count}"
 pass = "Passage {pass} sur {total}"
 last_pass = "Dernier passage ({pass} sur {total})"
 no_passes = "Plus aucun passage"
@@ -314,7 +314,7 @@ best_move = "Meilleur coup"
 winnable = "Gagnable?"
 undo = "Annuler"
 redo = "Rétablir"
-finish = "Terminer la partie"
+finish = "Finir la partie"
 restart = "Recommencer"
 new_game = "Nouvelle partie"
 

@@ -288,8 +288,8 @@ music_desc = "Musik latar: Enter mengalihkan, Kiri/Kanan 5%."
 button = "{label} [{key}]"
 
 [moves]
-title = "Langkah yang mungkin ({key}: sembunyikan)"
-window_title = "Langkah yang mungkin"
+title = "Langkah tersedia ({key}: sembunyikan)"
+window_title = "Langkah tersedia"
 window_footer = "{up}/{down}: pilih, {select}: jalankan"
 window_close = "{key}/{back}: tutup"
 
@@ -313,7 +313,7 @@ best_move = "Langkah terbaik"
 winnable = "Bisa dimenangkan?"
 undo = "Urungkan"
 redo = "Ulangi"
-finish = "Selesaikan permainan"
+finish = "Selesaikan"
 restart = "Mulai ulang"
 new_game = "Permainan baru"
 

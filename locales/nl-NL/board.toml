@@ -315,7 +315,7 @@ winnable = "Winbaar?"
 undo = "Ongedaan maken"
 redo = "Opnieuw"
 finish = "Spel afronden"
-restart = "Opnieuw starten"
+restart = "Herstarten"
 new_game = "Nieuw spel"
 
 [moves.reason]

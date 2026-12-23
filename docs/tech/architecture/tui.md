@@ -447,13 +447,18 @@ text is what a screen reader reads; `announce.rs` keeps only the names (`pile_na
 `targets_text`), the separate announcer line and its `focus`/`announce` functions are gone. The texts `Cards
 picked up…` and the stock counter are not in `Now:`.
 *Guide panel (P3-11, framed by P3-15):* `widgets/guide/` (`mod.rs` frame and layout, `keys.rs` goal, keys and
-mouse sections, `legend.rs`). A framed panel (WGL4 light box `┌─┐│└─┘`, ASCII `+-+|`) with its title in the
-top border (`Guide (g: hide)`; a click on the top border toggles it), full height at the right of the board:
-30 columns at Standard, 40 at Wide. From the top: a `Game` compartment (heading plus the game facts, closed by a
-rule `├──┤`; the heading row carries the `[n: new game]` button, right aligned, drawn and hit-tested from one
-rectangle, `guide::new_game::button`, and hidden when it does not fit beside the heading, O-113), then `Goal`, `Keys` (usable ones carry the available mark `•`, `o` in ASCII, and bold type; the
+mouse sections, `legend.rs`, `title.rs` frame title, `rows.rs` wrapped rows). A framed panel (WGL4 light box
+`┌─┐│└─┘`, ASCII `+-+|`) with its title in the
+top border (`Guide (g: hide)` while it fits; a click on the top border toggles it), full height at the right of the board:
+30 columns at Standard, 40 at Wide. When a panel title does not fit its width, it shows the bare name from
+`board.guide.window_title` or `board.moves.window_title` with the key alone (`Guide (g)`), and only the name is
+shortened further when even that does not fit; the key is never shortened. From the top: a `Game` compartment
+(heading plus the game facts, closed by a
+rule `├──┤`; a fact that does not fit the box width wraps; the heading row carries the `[n: new game]` button,
+right aligned, drawn and hit-tested from one rectangle, `guide::new_game::button`, and hidden when it does not
+fit beside the heading, O-113), then `Goal`, `Keys` (usable ones carry the available mark `•`, `o` in ASCII, and bold type; the
 focus symbol `►` never marks a key), `Mouse` and `Legend` (`►` focus, `•` available, `●` picked, `+` target,
-`?→` hint, in the symbols of the glyph set). Blank rows between the sections
+`?→` hint, in the symbols of the glyph set). Long key labels, mouse texts and goals wrap with their continuation rows indented under the text; blank rows between the sections
 appear only when every section still fits. It never repeats a fact of the controls strip. `Settings::guide_panel`
 (default `true`; an older saved value without the field loads as `true`) switches it; `BoardCommand::Guide`, key `g`,
 and the title click toggle it through `Effect::Apply`.
@@ -466,8 +471,13 @@ has it; the terminal is never smaller than 100 × 30, so the board keeps its 100
 beside it). Chrome rows: Compact has the header row plus the two strip rows; Standard and Wide have the two
 strip rows only, the facts moving into the `Game` compartment. When the panel is off (setting) the header row
 comes back, so the game information has exactly one place at all times. When the panel is shorter than its
-sections, `widgets/guide` drops the last `Keys` row (`n: new game`, O-113) first, then the `Mouse` section, then the
-`Legend`, then the `Goal` (`fitted`), so a heading never stands without its lines and the keys are never cut.
+sections, `widgets/guide` gives up rows in this order and stops as soon as the rest fits: first the parts it
+already drops — the last `Keys` row (`n: new game`, O-113), then the `Mouse` section, the `Legend` and the `Goal`
+(`fitted`); then, only while the possible moves panel is open below it, all `Keys` rows whose every action the
+panel lists (`Guide::listed`, filled by the board from the panel's entries; they remain in the panel below),
+such as Enter, Esc, a/e, s, u/r and w, while rows with an action not listed there stay; finally it shows each key
+label in one row, shortened as before wrapping existed. A key row is lost only if the panel is shorter than all
+of that, and the layout linter reports it.
 *Guide window (P3-18):* below the active `standard_min_width` the setting stays on and its effect stays visible. `g`
 (`BoardScreen::panel_unavailable`, the class of the last drawn size) opens `Modal::Guide(GuideWindow)`
 (`widgets/overlay/guide_window.rs`, a `dialog::boxed_for` sized from `GuideWindowScale` in `layout::SCALES`; 62
@@ -485,14 +495,20 @@ the Guide window refits its line count, visible rows and scroll to the new size.
 
 ### Possible moves panel (P3-26)
 
-`widgets/moves.rs` (the framed list, `MoveEntry`, `PanelMap`),
+`widgets/moves.rs` (the framed list, `MoveEntry`, `PanelMap`; `moves/moves_panel.rs` draws the frame, rows,
+reasons and clicks),
 `screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. Every board
 action (stock draw, deal or recycle, pick up or drop, quick move or send to foundation, put back, hint, undo,
 redo, finish, restart, new game) is one button; `BoardScreen::move_entries` takes "active" from
 `Guidance::usable`, the same source as the `Do:` row, so the panel never decides a rule. An action for a stock
 or a waste the game does not have is left out. Any other inactive entry stays
 listed, dimmed and marked `×` (ASCII `x`; active `•`, ASCII `o`: `Glyphs::entry_on/entry_off`), and carries a
-short reason (`board.moves.reason.*`) that is drawn under it when every reason fits in the panel.
+short reason (`board.moves.reason.*`) that is drawn under it, wrapped with continuation rows indented under the
+reason, when every wrapped reason fits in the panel (`reasons_fit` counts the wrapped rows); otherwise no reason is
+drawn. An entry label that does not fit wraps like a reason, with its continuation rows indented under the label,
+only when the panel has the rows for all the wrapped labels; otherwise it is shortened with an ellipsis as before
+and its key always stays. A click on an active entry runs the action of the rows drawn there, after the wrapped
+labels and reasons above it.
 The reason names the refusal the engine gives for the move the entry would play (`moves_reasons.rs`,
 `Reason::of_error`): the pick at the cursor and the turn of the stock are tried with
 `Session::probe`, so a card that exists but has no target says `No target for this card`

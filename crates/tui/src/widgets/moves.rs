@@ -4,20 +4,15 @@
 //! fill the moves window of a Compact screen. The list is built by the board from the legal
 //! moves; nothing is decided here.
 
-use ratatui::buffer::Buffer;
+mod moves_panel;
+
+pub use self::moves_panel::{draw, reasons_fit};
+
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::text::Span;
-use ratatui::widgets::Widget;
 
-use super::guide::{FRAME_ROWS, SIDE, draw_titled_frame};
-#[cfg(feature = "dev")]
-use super::text::columns_of;
 use super::text::{clip, width as text_width};
-use crate::action::{BoardCommand, BoardInput};
-use crate::i18n::tf;
-use crate::input::primary_key;
-use crate::mouse::contains;
+use crate::action::BoardInput;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::theme::{Theme, Token};
@@ -40,6 +35,11 @@ pub struct PanelMap {
 }
 
 impl PanelMap {
+    /// Records that `rect` runs `action` when clicked.
+    pub(in crate::widgets) fn push_hit(&mut self, rect: Rect, action: BoardInput) {
+        self.hits.push((rect, action));
+    }
+
     /// The rectangles of the last draw that take a click.
     #[cfg(feature = "dev")]
     pub(crate) fn hits(&self) -> &[(Rect, BoardInput)] {
@@ -50,7 +50,7 @@ impl PanelMap {
     pub fn action_at(&self, cell: (u16, u16)) -> Option<BoardInput> {
         self.hits
             .iter()
-            .find(|(rect, _)| contains(*rect, cell))
+            .find(|(rect, _)| crate::mouse::contains(*rect, cell))
             .map(|(_, action)| *action)
     }
 }
@@ -58,6 +58,15 @@ impl PanelMap {
 /// The row of the panel that carries the title, its top border; a click on it hides the panel.
 pub fn title_row(area: Rect) -> Rect {
     Rect::new(area.x, area.y, area.width, area.height.min(1))
+}
+
+fn entry_head(entry: &MoveEntry, focused: bool, marker_gap: &str, ctx: &ViewCtx<'_>) -> String {
+    let sign = if entry.active {
+        ctx.glyphs.entry_on
+    } else {
+        ctx.glyphs.entry_off
+    };
+    format!("{}{marker_gap}{sign} ", marker(ctx, focused))
 }
 
 /// The text of the entry row: marker, `marker_gap`, sign, label, and the key at the right end.
@@ -69,28 +78,13 @@ pub fn row_text(
     width: usize,
     ctx: &ViewCtx<'_>,
 ) -> String {
-    let sign = if entry.active {
-        ctx.glyphs.entry_on
-    } else {
-        ctx.glyphs.entry_off
-    };
-    let head = format!("{}{marker_gap}{sign} ", marker(ctx, focused));
+    let head = entry_head(entry, focused, marker_gap, ctx);
     let key_width = text_width(&entry.key);
     let room = width.saturating_sub(text_width(&head) + key_width + 1);
     let label = clip(&entry.label, room);
     let used = text_width(&head) + text_width(&label) + key_width;
     let gap = " ".repeat(width.saturating_sub(used).max(1));
     format!("{head}{label}{gap}{}", entry.key)
-}
-
-/// Columns the panel row of `entry` takes with its whole label.
-#[cfg(feature = "dev")]
-fn wanted_columns(entry: &MoveEntry, ctx: &ViewCtx<'_>) -> u16 {
-    let bare = MoveEntry {
-        label: String::new(),
-        ..entry.clone()
-    };
-    columns_of(&row_text(&bare, false, "", 0, ctx)).saturating_add(columns_of(&entry.label))
 }
 
 /// The style of an entry that cannot run now and of its reason. It is the muted text on the
@@ -122,101 +116,6 @@ pub fn available_first(entries: &[MoveEntry]) -> Vec<MoveEntry> {
     let mut ordered = entries.to_vec();
     ordered.sort_by_key(|entry| !entry.active);
     ordered
-}
-
-/// Whether every inactive entry can show its reason in `rows` rows.
-pub fn reasons_fit(entries: &[MoveEntry], rows: usize) -> bool {
-    let reasons = entries.iter().filter(|entry| !entry.active).count();
-    entries.len() + reasons <= rows
-}
-
-fn draw_row(buf: &mut Buffer, row: Rect, text: &str, style: Style) {
-    Span::styled(text.to_owned(), style).render(row, buf);
-}
-
-/// Draws the panel into `area`: the frame with its title, then one row per entry (and one per
-/// reason when they fit). `focus` is the entry that has the focus. Returns the active rows.
-pub fn draw(
-    buf: &mut Buffer,
-    area: Rect,
-    entries: &[MoveEntry],
-    focus: Option<usize>,
-    ctx: &ViewCtx<'_>,
-) -> PanelMap {
-    let mut map = PanelMap::default();
-    if area.width <= 2 * SIDE || area.height <= FRAME_ROWS {
-        return map;
-    }
-    let hide = primary_key(BoardCommand::Moves).unwrap_or_default();
-    draw_titled_frame(buf, area, &tf("board.moves.title", &[("key", &hide)]), ctx);
-    let inner = Rect::new(
-        area.x + SIDE,
-        area.y + 1,
-        area.width - 2 * SIDE,
-        area.height - FRAME_ROWS,
-    );
-    let reasons = reasons_fit(entries, usize::from(inner.height));
-    let width = usize::from(inner.width);
-    let mut y = inner.y;
-    #[cfg(feature = "dev")]
-    let mut any_hovered = false;
-    for (index, entry) in entries.iter().enumerate() {
-        if y >= inner.bottom() {
-            break;
-        }
-        let row = Rect::new(inner.x, y, inner.width, 1);
-        let focused = focus == Some(index);
-        let hovered = entry.active && ctx.pointer.is_some_and(|cell| contains(row, cell));
-        #[cfg(feature = "dev")]
-        {
-            any_hovered |= hovered;
-        }
-        let text = row_text(entry, focused, "", width, ctx);
-        #[cfg(feature = "dev")]
-        crate::headless::trace::record_text("moves_panel", row, wanted_columns(entry, ctx));
-        draw_row(buf, row, &text, entry_style(entry, focused, hovered, ctx));
-        if entry.active {
-            map.hits.push((row, entry.action));
-        }
-        y += 1;
-        let reason = entry
-            .reason
-            .as_deref()
-            .filter(|_| reasons && y < inner.bottom());
-        if let Some(reason) = reason {
-            let indent = text_width(marker(ctx, false)) + 2;
-            let text = format!("{}{}", " ".repeat(indent), clip(reason, width - indent));
-            let row = Rect::new(inner.x, y, inner.width, 1);
-            #[cfg(feature = "dev")]
-            crate::headless::trace::record_text(
-                "moves_panel",
-                row,
-                u16::try_from(indent)
-                    .unwrap_or(u16::MAX)
-                    .saturating_add(columns_of(reason)),
-            );
-            draw_row(buf, row, &text, unavailable_style(ctx.theme));
-            y += 1;
-        }
-    }
-    #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Pane,
-            area,
-            area.width,
-            focus.is_some(),
-        )
-        .with_wanted_height(
-            u16::try_from(entries.len())
-                .unwrap_or(u16::MAX)
-                .saturating_add(FRAME_ROWS),
-        )
-        .with_hovered(any_hovered)
-        .with_border()
-        .with_tag("moves_panel"),
-    );
-    map
 }
 
 #[cfg(test)]

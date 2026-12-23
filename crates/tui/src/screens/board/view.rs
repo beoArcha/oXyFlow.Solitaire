@@ -15,6 +15,7 @@ use super::header::Facts;
 use super::state::WorkHits;
 use super::status::Event;
 use super::{BoardScreen, counters};
+use crate::action::BoardInput;
 use crate::layout;
 use crate::screens::ViewCtx;
 use crate::theme::{Token, table_feel};
@@ -35,6 +36,7 @@ pub(super) struct Scene<'a> {
     pub chrome: layout::Chrome,
     pub geometry: Option<&'a layout::BoardGeometry>,
     pub entries: &'a [MoveEntry],
+    pub listed: &'a [BoardInput],
     pub focus: Option<usize>,
 }
 
@@ -122,6 +124,7 @@ fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_
         undo_allowed: scene.undo_allowed,
         game: &lines,
         wins: &[],
+        listed: scene.listed,
     };
     guide::draw(frame.buffer_mut(), rect, &panel, ctx);
     super::latest::on_game_box(frame, rect, ctx);
@@ -219,6 +222,11 @@ pub(super) fn draw(
 ) -> (controls::Buttons, PanelMap, WorkHits) {
     let guidance = board.guidance();
     let entries = board.move_entries();
+    let listed: Vec<BoardInput> = if board.chrome().moves.is_some() {
+        entries.iter().map(|entry| entry.action).collect()
+    } else {
+        Vec::new()
+    };
     let facts = board.facts(ctx.now, ctx.glyphs);
     let event = board.event(ctx.now);
     let scene = Scene {
@@ -232,6 +240,7 @@ pub(super) fn draw(
         chrome: board.chrome(),
         geometry: board.placed(),
         entries: &entries,
+        listed: &listed,
         focus: board
             .panel_focus
             .filter(|_| board.moves_shown() && !board.other_pane_focused),

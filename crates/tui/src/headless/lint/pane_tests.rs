@@ -133,6 +133,7 @@ fn guide_with(fact: &'static str, width: u16) -> Vec<LayoutWarning> {
             undo_allowed: true,
             game: &[Line::raw(fact)],
             wins: &[],
+            listed: &[],
         };
         guide::draw(frame.buffer_mut(), Rect::new(0, 0, width, 60), &guide, ctx);
     })
@@ -150,13 +151,13 @@ fn a_guide_panel_reports_the_texts_it_cuts() {
 }
 
 #[test]
-fn a_guide_panel_reports_a_key_label_shortened_with_an_ellipsis() {
+fn a_guide_panel_wraps_a_key_label_instead_of_cutting_it() {
     let narrow = guide_with("Moves: 0", 26);
 
     let cut = narrow.iter().filter(|warning| {
         warning.code == LintCode::RectClipOrOverflow && warning.message.contains("guide_panel")
     });
-    assert!(cut.count() > 0, "{narrow:?}");
+    assert_eq!(cut.count(), 0, "{narrow:?}");
 }
 
 fn moves_panel(area: Rect) -> Vec<LayoutWarning> {
@@ -177,17 +178,25 @@ fn moves_panel(area: Rect) -> Vec<LayoutWarning> {
 }
 
 #[test]
-fn a_moves_panel_reports_a_shortened_label_and_reason() {
+fn a_moves_panel_wraps_a_long_label_and_reason_when_it_has_the_rows() {
     let narrow = moves_panel(Rect::new(0, 0, 28, 20));
     let wide = moves_panel(Rect::new(0, 0, 40, 20));
 
-    let found: Vec<_> = narrow
-        .iter()
-        .map(|warning| (warning.code, warning.rect.y))
-        .collect();
-    let cut = LintCode::RectClipOrOverflow;
-    assert_eq!(found, [(cut, 1), (cut, 3)]);
+    assert_eq!(codes(&narrow), []);
     assert_eq!(codes(&wide), []);
+}
+
+#[test]
+fn a_moves_panel_reports_a_shortened_label_when_the_rows_are_missing() {
+    let short = moves_panel(Rect::new(0, 0, 28, 3));
+
+    assert!(
+        short.iter().any(|warning| {
+            warning.code == LintCode::RectClipOrOverflow
+                && warning.message.starts_with("Text `moves_panel`")
+        }),
+        "{short:?}"
+    );
 }
 
 #[test]
@@ -240,6 +249,7 @@ fn a_guide_panel_too_short_for_its_keys_reports_its_height() {
                 undo_allowed: true,
                 game: &[Line::raw("Moves: 0")],
                 wins: &[],
+                listed: &[],
             };
             guide::draw(frame.buffer_mut(), Rect::new(0, 0, 60, height), &guide, ctx);
         })

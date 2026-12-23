@@ -26,6 +26,7 @@ impl BoardScreen {
             undo_allowed: self.undo_allowed,
             game: &game,
             wins: &wins,
+            listed: &[],
         };
         guide::window_lines(&guide, width, ctx)
     }
