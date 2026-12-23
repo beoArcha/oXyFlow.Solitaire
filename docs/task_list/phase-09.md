@@ -1340,6 +1340,25 @@ from a clean board.
   linter reports nothing for these scenes nor for the baseline scenarios at the four sizes; both glyph modes, Unicode and ASCII,
   are looked at; pictures before and after in the pull request.
 
+### P9-78 — The last log lines that lose the cause of an error
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-23; the places P9-46 and P9-47 left out, since their cards did not name them.
+- **Depends on:** P9-46, P9-47
+- **Decision:** T-96
+- **Files:** `crates/audio/src/player/worker.rs`, `crates/tui/src/app/{records,effects/settings}.rs`,
+  `crates/tui/src/events/{achievements,counters}.rs`, `crates/tui/src/i18n/locale.rs`, `crates/tui/src/terminal.rs`,
+  `crates/tui/src/theme/manifest.rs`, `src/{clipboard,console,logging,new_window}.rs`, `src/dev_bridge/images.rs`,
+  `src/snapshot/file.rs`, tests
+- **Problem:** sixteen log lines still write an error with `%`, so the log shows its top line and not the causes below it. The
+  contract in `errors-logging.md` already says that every logged error keeps its whole chain.
+- **Scope:** each of these lines passes the error as `error = &error as &dyn std::error::Error`. The level, the message and the other
+  fields stay. A field that holds a text and not an error keeps `%`: `loss.message` in `loss.rs` and `detail` in `app/build.rs`.
+  A chain that now becomes visible names no folder of the user.
+- **Out of scope:** new log lines, levels, "once" rules, and any text the player sees.
+- **Acceptance:** a search for `%error` and `error = %` in `src/` and `crates/` finds only the two texts named above; a test shows
+  the cause below the top line for one failed write of the settings and one failed read of the personal bests.
+
 ## The five translated languages, offered now (2026-12-19)
 
 ### P9-64 — Czech, Swedish, Turkish, Indonesian and Romanian are offered now
