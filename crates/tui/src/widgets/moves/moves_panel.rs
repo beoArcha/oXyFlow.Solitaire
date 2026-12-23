@@ -16,8 +16,8 @@ use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 #[cfg(feature = "dev")]
-use crate::widgets::text::columns_of;
-use crate::widgets::text::{width as text_width, wrap};
+use crate::text::columns_of;
+use crate::text::{width as text_width, wrap};
 
 /// Columns a continuation row of a label or reason is indented under the text.
 fn indent(ctx: &ViewCtx<'_>) -> usize {

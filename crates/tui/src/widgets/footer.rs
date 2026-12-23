@@ -16,8 +16,8 @@ use crate::i18n::t;
 use crate::input::primary_key;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
+use crate::text::columns_of;
 use crate::theme::{Theme, Token};
-use crate::widgets::text::columns_of;
 
 /// One piece of a row: text, and the action a click on it runs when it is a button.
 #[derive(Debug, Clone, PartialEq, Eq)]

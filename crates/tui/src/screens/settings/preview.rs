@@ -14,11 +14,11 @@ use super::plan::{
 use crate::i18n::t;
 use crate::layout::{BoardGeometry, CardSize, InterfaceSize, PileGeometry};
 use crate::screens::ViewCtx;
+use crate::text::take_cells;
 use crate::theme::{Token, table_feel};
 use crate::widgets::aura;
 use crate::widgets::card::{self, Face, Mark};
 use crate::widgets::pile::{CardPos, Marks};
-use crate::widgets::text::take_cells;
 
 const FOCUS_CARD: Card = Card {
     id: CardId(0),

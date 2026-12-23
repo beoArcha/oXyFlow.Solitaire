@@ -3,8 +3,8 @@
 
 use std::time::{Duration, Instant};
 
+use crate::clock::INTERFACE_TICK;
 use crate::i18n::{t, tf};
-use crate::terminal::INTERFACE_TICK;
 
 /// How long the solver works before its line also says how long it has worked and how to stop it.
 pub const STOP_HINT_AFTER: Duration = Duration::from_secs(1);

@@ -20,10 +20,10 @@ use crate::action::{Action, Nav, StatsCommand};
 use crate::i18n::{t, t_keys, tf};
 use crate::screens::ViewCtx;
 use crate::screens::focus::{button_style, marker};
+use crate::text::columns_of as text_width;
 use crate::theme::Token;
 use crate::widgets::footer::{self, Segment};
 use crate::widgets::scrollbar::{self, Metrics};
-use crate::widgets::text::columns_of as text_width;
 
 pub(super) fn centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
     frame.render_widget(

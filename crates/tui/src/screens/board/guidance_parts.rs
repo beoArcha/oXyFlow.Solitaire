@@ -10,8 +10,8 @@ use crate::board_entries::{
 };
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
+use crate::text::{clip, width as text_width};
 use crate::widgets::footer::Segment;
-use crate::widgets::text::{clip, width as text_width};
 
 /// Separator between facts on the header row and between segments of the `Do:` row.
 pub(super) const SEPARATOR_KEY: &str = "board.action.separator";

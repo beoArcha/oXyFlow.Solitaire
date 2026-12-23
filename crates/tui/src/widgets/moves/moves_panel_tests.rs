@@ -99,7 +99,7 @@ fn cell_columns(line: &str, start: u16, end: u16) -> String {
     let mut out = String::new();
     let mut x = 0_u16;
     for ch in line.chars() {
-        let w = u16::try_from(crate::widgets::text::char_width(ch)).unwrap_or(1);
+        let w = u16::try_from(crate::text::char_width(ch)).unwrap_or(1);
         if x >= start && x < end {
             out.push(ch);
         }
@@ -185,7 +185,7 @@ fn every_panel_title_keeps_its_key_in_every_offered_locale() {
 fn find_cell(h: &Headless, needle: &str) -> Option<(u16, u16)> {
     h.lines().iter().enumerate().find_map(|(row, line)| {
         let byte = line.find(needle)?;
-        let column = crate::widgets::text::width(&line[..byte]);
+        let column = crate::text::width(&line[..byte]);
         Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
     })
 }

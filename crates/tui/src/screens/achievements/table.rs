@@ -15,9 +15,9 @@ use crate::app::Zone;
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::i18n::t;
 use crate::screens::ViewCtx;
+use crate::text::{clip, width as cell_width};
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
-use crate::widgets::text::{clip, width as cell_width};
 
 const ICON_COLS: usize = 2;
 const COL_GAP: usize = 2;

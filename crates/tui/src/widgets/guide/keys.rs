@@ -16,8 +16,8 @@ use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::screens::{ViewCtx, variant_ui};
 use crate::settings::{QUICK_GUIDE_KEY, WasteKey};
+use crate::text::{clip, pad_right, width as text_width, wrap};
 use crate::theme::Token;
-use crate::widgets::text::{clip, pad_right, width as text_width, wrap};
 
 /// Columns between the key column and its label.
 const KEY_GAP: usize = 2;

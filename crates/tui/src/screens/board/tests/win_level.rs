@@ -11,7 +11,7 @@ use crate::input::Input;
 use crate::screens::board::Question;
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query, solve_query};
 use crate::test_support::Harness;
-use crate::widgets::text::width;
+use crate::text::width;
 
 /// Columns the status line leaves for the text of an answer, its sign taken off.
 const STATUS_ROOM: usize = 40;

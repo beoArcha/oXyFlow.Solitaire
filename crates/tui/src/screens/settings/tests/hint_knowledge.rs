@@ -422,9 +422,7 @@ fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
             );
             assert!(
                 text.lines().count() <= 30
-                    && text
-                        .lines()
-                        .all(|line| crate::widgets::text::width(line) <= 100),
+                    && text.lines().all(|line| crate::text::width(line) <= 100),
                 "{locale:?} {mode:?} settings at 100x30: {text}"
             );
             if mode == HintMode::Player {
@@ -463,9 +461,7 @@ fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
             );
             assert!(quick.lines().count() <= 30, "{locale:?} {mode:?}: {quick}");
             assert!(
-                quick
-                    .lines()
-                    .all(|line| crate::widgets::text::width(line) <= 100),
+                quick.lines().all(|line| crate::text::width(line) <= 100),
                 "{locale:?} {mode:?}: {quick}"
             );
             if mode == HintMode::Player {

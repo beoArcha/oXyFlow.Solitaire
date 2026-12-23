@@ -13,7 +13,7 @@ use crate::settings::Settings;
 use crate::storage::counters::{ASSISTED_ABOVE_PERCENT, ASSISTED_MIN_MOVES};
 use crate::storage::memory::HistoryRow;
 use crate::storage::{AssistCounters, GameCounters, GameRecord, Outcome};
-use crate::widgets::text::width as text_width;
+use crate::text::width as text_width;
 
 fn with_assist(id: i64, assist: AssistCounters) -> GameRecord {
     GameRecord {

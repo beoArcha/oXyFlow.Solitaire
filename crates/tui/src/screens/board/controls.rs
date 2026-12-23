@@ -17,9 +17,9 @@ use crate::action::Action;
 use crate::i18n::tf;
 use crate::layout::text_row;
 use crate::screens::ViewCtx;
+use crate::text::{clip, clip_start, columns_of, width as text_width};
 use crate::theme::Token;
 use crate::widgets::footer::{self, FooterMap};
-use crate::widgets::text::{clip, clip_start, columns_of, width as text_width};
 
 /// Longest event text (including the 2-cell status sign), in columns.
 const EVENT_WIDTH: usize = 42;

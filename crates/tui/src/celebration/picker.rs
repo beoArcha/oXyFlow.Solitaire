@@ -1,7 +1,6 @@
 //! Deterministic entertainment RNG and no-repeat celebration picker.
 
-use super::CelebrationId;
-use crate::settings::CelebrationFamilies;
+use super::{CelebrationFamilies, CelebrationId};
 
 #[derive(Debug, Clone, Copy)]
 struct EntertainmentRng {

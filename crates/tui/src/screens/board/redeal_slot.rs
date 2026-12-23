@@ -9,9 +9,9 @@ use crate::action::BoardCommand;
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
+use crate::text::columns_of;
 use crate::theme::Token;
 use crate::widgets::guide::ASCII_BORDER;
-use crate::widgets::text::columns_of;
 
 /// Draws the redeal button slot inside `rect`, showing the key hint, remaining redeals, and an
 /// optional merci badge when a free buried-card extract is ready.

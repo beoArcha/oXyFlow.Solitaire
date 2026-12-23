@@ -17,8 +17,8 @@ use crate::settings::{Aid, Settings};
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameCounters, Outcome};
 use crate::test_support::{Harness, TRUE_COLOR, buffer_lines, contains_wrapped, slice_cells};
+use crate::text;
 use crate::widgets::overlay::guide_window;
-use crate::widgets::text;
 
 const WIDTH: u16 = 100;
 const HEIGHT: u16 = 30;

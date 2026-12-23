@@ -19,7 +19,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::screens::option_ui::option_ui;
 use crate::screens::variant_label_key;
-use crate::widgets::text::{width as cell_width, wrap_tokens};
+use crate::text::{width as cell_width, wrap_tokens};
 
 /// One cell at the right edge of the header row stays free, so no fact and no corner beside the
 /// facts touch the last column.

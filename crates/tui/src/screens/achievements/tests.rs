@@ -81,7 +81,7 @@ fn find_row_with(lines: &[String], needle: &str) -> Option<(u16, u16)> {
     lines.iter().enumerate().find_map(|(y, line)| {
         let byte = line.find(needle)?;
         Some((
-            u16::try_from(crate::widgets::text::width(&line[..byte])).ok()?,
+            u16::try_from(crate::text::width(&line[..byte])).ok()?,
             u16::try_from(y).ok()?,
         ))
     })
@@ -363,7 +363,7 @@ fn the_table_columns_do_not_move_when_dates_appear() {
                 .iter()
                 .find_map(|line| {
                     line.find(needle)
-                        .map(|byte| crate::widgets::text::width(&line[..byte]))
+                        .map(|byte| crate::text::width(&line[..byte]))
                 })
                 .unwrap_or_else(|| panic!("{needle:?} missing in {lines:?}"))
         };

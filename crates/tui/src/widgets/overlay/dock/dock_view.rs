@@ -28,9 +28,9 @@ use crate::input::primary_key;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::screens::ViewCtx;
 use crate::settings::DockSide;
+use crate::text::clip_end;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
-use crate::widgets::text::clip_end;
 
 mod text;
 

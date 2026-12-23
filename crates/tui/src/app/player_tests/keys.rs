@@ -298,7 +298,7 @@ fn the_key_line_and_labels_fit_at_100_by_30_in_every_language_and_glyph_set() {
                     locale.id()
                 );
                 let shadow = line.trim();
-                let width = crate::widgets::text::width(shadow);
+                let width = crate::text::width(shadow);
                 assert!(width <= 98, "{} {place}: {width} {line:?}", locale.id());
                 let key = primary_key(SettingsCommand::Timbre).unwrap_or_default();
                 let timbre = format!("{} [{key}]", t("settings.row.sound_style"));

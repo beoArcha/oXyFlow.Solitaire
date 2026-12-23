@@ -11,10 +11,10 @@ pub use self::moves_panel::{draw, reasons_fit};
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 
-use super::text::{clip, width as text_width};
 use crate::action::BoardInput;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
+use crate::text::{clip, width as text_width};
 use crate::theme::{Theme, Token};
 
 /// One board action in the list.

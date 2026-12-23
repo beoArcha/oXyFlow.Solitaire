@@ -233,7 +233,7 @@ impl App {
     }
 
     /// Collects what the solver has answered; called on every input, so
-    /// [`crate::terminal::INTERFACE_TICK`] also advances a search.
+    /// [`crate::clock::INTERFACE_TICK`] also advances a search.
     pub(super) fn poll_solver(&mut self) {
         for answer in self.solver.poll() {
             self.on_answer(answer);

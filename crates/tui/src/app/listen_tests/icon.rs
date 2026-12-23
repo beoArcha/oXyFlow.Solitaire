@@ -14,7 +14,7 @@ fn icon_cell(h: &mut Harness, field: Field) -> (u16, u16) {
         .iter()
         .find_map(|icon| line.find(icon))
         .unwrap_or_else(|| panic!("no listen icon on {label:?}: {line:?}"));
-    let column = crate::widgets::text::width(&line[..at]);
+    let column = crate::text::width(&line[..at]);
     (
         u16::try_from(column).unwrap_or_default() + 1,
         u16::try_from(row).unwrap_or_default(),

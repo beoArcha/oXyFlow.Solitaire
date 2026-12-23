@@ -1,6 +1,6 @@
 use super::MusicGenre;
 use super::MusicGenres;
-use crate::settings::CelebrationFamilies;
+use crate::celebration::CelebrationFamilies;
 
 /// A short sound the player asks for in order to judge the settings, whatever the switches say.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

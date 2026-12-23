@@ -26,6 +26,7 @@ pub mod settings;
 pub mod solver;
 pub mod storage;
 pub mod terminal;
+pub mod text;
 pub mod theme;
 mod wgl4;
 pub mod widgets;

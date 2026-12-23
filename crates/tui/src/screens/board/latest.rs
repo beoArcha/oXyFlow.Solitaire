@@ -9,9 +9,9 @@ use ratatui::layout::Rect;
 use super::header::RIGHT_EDGE_MARGIN;
 use crate::i18n::t;
 use crate::screens::ViewCtx;
+use crate::text::columns_of;
 use crate::theme::Token;
 use crate::widgets::guide;
-use crate::widgets::text::columns_of;
 
 /// The corner on the header row: right aligned in the columns from `shown_end` (one past the
 /// last fact) to one cell before the right end of `header`, which stays free like the facts'.

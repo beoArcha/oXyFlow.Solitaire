@@ -137,7 +137,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
         let lines = draw_screen(&mut screen, &ctx, 100, 30);
         assert!(lines.len() <= 30, "{locale:?} {tab:?}");
         assert!(
-            lines.iter().all(|l| crate::widgets::text::width(l) <= 100),
+            lines.iter().all(|l| crate::text::width(l) <= 100),
             "{locale:?} {tab:?}"
         );
         screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);

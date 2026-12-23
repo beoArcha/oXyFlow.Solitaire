@@ -4,6 +4,7 @@
 #[cfg(test)]
 mod dialog_tests;
 mod drums;
+mod family;
 mod fireworks;
 #[cfg(test)]
 mod opening_tests;
@@ -20,8 +21,8 @@ mod trumpets;
 use serde::{Deserialize, Serialize};
 
 use self::fireworks::FIREWORKS;
-use crate::settings::CelebrationFamily;
 
+pub use family::{CelebrationFamilies, CelebrationFamily};
 pub use picker::CelebrationPicker;
 pub use playback::{FRAME_STEP, MAX_DURATION, duration, frame_at};
 

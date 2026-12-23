@@ -15,7 +15,7 @@ use super::paint::{Painter, centered};
 use super::rank_in;
 use crate::card_style::Pictograms;
 use crate::glyphs::Glyphs;
-use crate::widgets::text::columns_of;
+use crate::text::columns_of;
 
 /// Rows reserved above the pictogram for the centred text row and the air around it when the
 /// scale is chosen.

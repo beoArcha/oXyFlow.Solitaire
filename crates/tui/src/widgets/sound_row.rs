@@ -13,8 +13,8 @@ use crate::audio::ChannelSettings;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
+use crate::text::{columns_of, pad_right, width as text_width};
 use crate::widgets::slider::{self, STEP, Slider, TRACK_WIDTH};
-use crate::widgets::text::{columns_of, pad_right, width as text_width};
 
 const SWITCH_GAP: &str = "  ";
 /// Columns of the gap between the switch word and the track.
