@@ -18,12 +18,12 @@ use play::is_safe;
 pub(in crate::solver) use position::Position;
 pub(in crate::solver) use steps::{Dest, Step};
 
-use crate::game::Variant;
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 #[cfg(test)]
 use crate::solver::search::HashSetVisited;
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf};
+use crate::variant::Variant;
 use layout::{Layout, Word, Word192};
 
 /// Positions given to the depth-first pass before best-first starts: 5,000 solves easy deals

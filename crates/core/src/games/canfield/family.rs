@@ -1,7 +1,7 @@
 //! Description of the Canfield family: one variant, two boolean rule options and its solver
 //! budget.
 
-use super::{Canfield, DRAW_THREE};
+use super::Canfield;
 use crate::game::{
     CanfieldRules, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
@@ -43,7 +43,7 @@ impl GameRules for CanfieldRules {
             aliases: &[],
             deck_size: SINGLE_DECK_SIZE,
             stock: StockKind::DrawToWaste,
-            draw_count: DRAW_THREE,
+            draw_count: Self::DRAW_COUNT,
             has_reserve: true,
             has_redeal: false,
             waste_moves: true,

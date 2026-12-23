@@ -1,8 +1,12 @@
-//! The [`GameRules`] trait and the domain [`Facts`] each concrete variant states about itself.
+//! The [`GameRules`] trait and the domain [`Facts`] each concrete variant states about itself, and
+//! the one way from a [`Variant`] to them.
 
 use crate::solver::SolverRecipe;
 
-use super::{FoundationOrder, Game, GameFamily, GameOptions, OptionDef, StockKind};
+use super::{
+    BelleLucieRules, CanfieldRules, FoundationOrder, Game, GameFamily, GameOptions, GolfRules,
+    OptionDef, StockKind, TriPeaksRules, Variant,
+};
 
 /// Whether a variant uses pyramid or peak positions (`PileRef::Pyramid`), and what notation calls
 /// them.
@@ -62,4 +66,27 @@ pub trait GameRules {
 
     /// Search recipe for this variant, or `None` when the solver has no model for it.
     fn solver(&self) -> Option<SolverRecipe>;
+}
+
+impl Variant {
+    /// The rule description of this variant.
+    pub fn rules(&self) -> &dyn GameRules {
+        match self {
+            Self::Klondike(rules) => rules,
+            Self::Spider(rules) => rules,
+            Self::FreeCell(rules) => rules,
+            Self::Pyramid(rules) => rules,
+            Self::Yukon(rules) => rules,
+            Self::Scorpion(rules) => rules,
+            Self::Golf => &GolfRules,
+            Self::TriPeaks => &TriPeaksRules,
+            Self::Canfield => &CanfieldRules,
+            Self::BelleLucie => &BelleLucieRules,
+        }
+    }
+
+    /// Game family that owns this variant.
+    pub fn family(self) -> GameFamily {
+        self.rules().family()
+    }
 }

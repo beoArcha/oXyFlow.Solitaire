@@ -22,9 +22,6 @@ use crate::pile::{PileRef, PileSnapshot};
 const COLUMNS: usize = 7;
 const FOUNDATIONS: usize = 4;
 
-/// Cards turned over per stock draw in Klondike Draw 3.
-const DRAW_THREE: u8 = 3;
-
 /// Recycles allowed through the stock in the three-pass variant: three passes are the first
 /// traversal and two recycles.
 const THREE_PASS_RECYCLES: u32 = 2;

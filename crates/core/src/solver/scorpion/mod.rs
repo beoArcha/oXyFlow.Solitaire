@@ -18,10 +18,10 @@ mod tests;
 pub(in crate::solver) use position::Position;
 pub(in crate::solver) use steps::Step;
 
-use crate::game::{ScorpionRules, Variant};
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy};
+use crate::variant::{ScorpionRules, Variant};
 use layout::{ClassicLayout, MiceLayout, WaspLayout};
 
 impl Model for Position {

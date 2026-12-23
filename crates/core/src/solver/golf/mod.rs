@@ -13,10 +13,10 @@ pub(in crate::solver) use crate::solver::waste::Step;
 pub(crate) use model::recipe;
 pub(in crate::solver) use position::Position;
 
-use crate::game::GameOptions;
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps};
 use crate::table_shape::golf::COLUMNS;
+use crate::variant::GameOptions;
 
 /// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
 /// `u32` score so order matches `Option<(usize, usize)>`.

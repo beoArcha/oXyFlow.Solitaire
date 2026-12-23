@@ -1,13 +1,13 @@
 //! The Klondike position of the solver: columns with their face-down counts, the talon (stock and
 //! waste, order known), the foundation heights and where the engine keeps each foundation.
 
-use crate::game::{DrawCount, GameOptions, GameRules, SINGLE_DECK_SIZE, StockPasses};
 use crate::pile::PileSnapshot;
 use crate::solver::board::{
     Columns, Foundations, SUITS as BOARD_SUITS, Talon, same_talon_parts, talon_parts,
 };
 use crate::solver::face::{self, Face, rank};
 use crate::solver::hash::PositionHash;
+use crate::variant::{DrawCount, GameOptions, SINGLE_DECK_SIZE, StockPasses};
 
 pub(super) const COLUMNS: usize = 7;
 pub(super) const SUITS: usize = BOARD_SUITS;
@@ -82,7 +82,7 @@ impl Position {
         let (columns, mut talon, foundations) = talon_parts(piles)?;
         talon.set_recycles_left(recycles_left);
         Some(Self {
-            draw: usize::from(draw.facts().draw_count),
+            draw: usize::from(draw.cards()),
             any_empty: options.klondike_any_empty,
             columns,
             talon,

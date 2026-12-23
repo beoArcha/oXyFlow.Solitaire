@@ -1,8 +1,8 @@
 //! Heuristic evaluation and dead-end detection for 2- and 4-suit Spider positions.
 
 use super::position::{COLUMNS, Position, RUN};
-use crate::game::DOUBLE_DECK_SIZE;
 use crate::solver::face::{Face, KING, rank, suit};
+use crate::variant::DOUBLE_DECK_SIZE;
 
 const DECK_CARDS: u32 = DOUBLE_DECK_SIZE as u32;
 const CARDS_PER_RUN: u32 = RUN as u32;

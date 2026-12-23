@@ -1,7 +1,7 @@
 //! Description of the Klondike family: draw-1 and draw-3 variants sharing two rule options and a
 //! multi-stage depth-first + packed best-first solver.
 
-use super::{DRAW_THREE, Klondike};
+use super::Klondike;
 use crate::game::{
     DrawCount, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind, StockPasses,
@@ -52,7 +52,6 @@ const OPTIONS: &[OptionDef] = &[
 struct Plan {
     key: &'static str,
     aliases: &'static [&'static str],
-    draw_count: u8,
 }
 
 impl DrawCount {
@@ -61,12 +60,10 @@ impl DrawCount {
             Self::One => Plan {
                 key: "klondike_one",
                 aliases: &["klondike", "klondike_1"],
-                draw_count: 1,
             },
             Self::Three => Plan {
                 key: "klondike_three",
                 aliases: &["klondike_3"],
-                draw_count: DRAW_THREE,
             },
         }
     }
@@ -87,7 +84,7 @@ impl GameRules for DrawCount {
             aliases: plan.aliases,
             deck_size: SINGLE_DECK_SIZE,
             stock: StockKind::DrawToWaste,
-            draw_count: plan.draw_count,
+            draw_count: self.cards(),
             has_reserve: false,
             has_redeal: false,
             waste_moves: true,

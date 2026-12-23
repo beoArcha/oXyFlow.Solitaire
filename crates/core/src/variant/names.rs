@@ -1,7 +1,7 @@
 //! The one list of game families and variants. `game_list!` defines [`GameFamily`], [`Variant`],
-//! both `ALL` lists, [`Variant::rules`], [`Variant::family`], the marker structs of single-variant
-//! families, the save deserialization wire enum, and a compile-time exhaustiveness check per
-//! rule-set enum so a rule-set value left out of the list does not compile.
+//! both `ALL` lists, the marker structs of single-variant families, the save deserialization wire
+//! enum, and a compile-time exhaustiveness check per rule-set enum so a rule-set value left out of
+//! the list does not compile. What a variant answers about its rules is in `game::rules`.
 
 use serde::{Deserialize, Serialize};
 
@@ -11,6 +11,16 @@ use serde::{Deserialize, Serialize};
 pub enum DrawCount {
     One,
     Three,
+}
+
+impl DrawCount {
+    /// The number of cards one draw turns over.
+    pub(crate) const fn cards(self) -> u8 {
+        match self {
+            Self::One => 1,
+            Self::Three => 3,
+        }
+    }
 }
 
 /// Number of suits in a Spider deal.
@@ -90,7 +100,6 @@ macro_rules! game_list {
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
-        rules_arms: [ $( $rules_arm:tt )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: []
@@ -140,18 +149,6 @@ macro_rules! game_list {
             pub const ALL: [Variant; [ $( $all_item ),* ].len()] = [
                 $( $all_item, )*
             ];
-
-            /// The rule description of this variant.
-            pub fn rules(&self) -> &dyn super::GameRules {
-                match self {
-                    $( $rules_arm )*
-                }
-            }
-
-            /// Game family that owns this variant.
-            pub fn family(self) -> GameFamily {
-                self.rules().family()
-            }
         }
 
         $( $check )*
@@ -162,7 +159,6 @@ macro_rules! game_list {
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
-        rules_arms: [ $( $rules_arm:tt )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: [ $name:ident ( $rules:ident ) [ $( $member:ident ),+ $(,)? ]; $( $rest:tt )* ]
@@ -172,7 +168,6 @@ macro_rules! game_list {
             variants: [ $( $variant )* $name($rules), ]
             markers: [ $( $marker, )* ]
             all: [ $( $all_item, )* $( Variant::$name($rules::$member), )+ ]
-            rules_arms: [ $( $rules_arm )* Self::$name(rules) => rules, ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name(rules) => Self::$name(rules), ]
             checks: [
                 $( $check )*
@@ -189,7 +184,6 @@ macro_rules! game_list {
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
-        rules_arms: [ $( $rules_arm:tt )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: [ $name:ident = $unit_rules:ident; $( $rest:tt )* ]
@@ -199,7 +193,6 @@ macro_rules! game_list {
             variants: [ $( $variant )* $name, ]
             markers: [ $( $marker, )* $unit_rules, ]
             all: [ $( $all_item, )* Variant::$name, ]
-            rules_arms: [ $( $rules_arm )* Self::$name => &$unit_rules, ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
             checks: [ $( $check )* ]
             rest: [ $( $rest )* ]
@@ -212,7 +205,6 @@ macro_rules! game_list {
             variants: []
             markers: []
             all: []
-            rules_arms: []
             wire_arms: []
             checks: []
             rest: [ $( $entry )* ]
@@ -231,6 +223,11 @@ game_list! {
     TriPeaks = TriPeaksRules;
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
+}
+
+impl CanfieldRules {
+    /// Cards turned over from the stock at once, unless the option for one card is on.
+    pub(crate) const DRAW_COUNT: u8 = 3;
 }
 
 impl GameFamily {

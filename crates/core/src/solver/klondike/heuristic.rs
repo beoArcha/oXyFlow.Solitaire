@@ -46,9 +46,9 @@ impl Position {
 mod tests {
     use super::super::position::SUITS;
     use super::*;
-    use crate::game::DrawCount;
     use crate::pile::PileRef;
     use crate::solver::tests::{pile, run_of};
+    use crate::variant::DrawCount;
 
     fn position(piles: &[crate::pile::PileSnapshot]) -> Position {
         Position::from_piles(DrawCount::One, piles).unwrap()

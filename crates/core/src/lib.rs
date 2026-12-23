@@ -16,6 +16,7 @@ pub mod solver;
 mod table_shape;
 #[cfg(test)]
 mod test_support;
+mod variant;
 
 pub use card::{Card, CardId, Color, Rank, Suit};
 pub use game::{

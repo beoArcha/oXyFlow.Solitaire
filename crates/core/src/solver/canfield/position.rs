@@ -5,7 +5,6 @@
 //! rank changes none of their rules.
 
 use crate::card::{Card, Rank};
-use crate::game::{CanfieldRules, GameOptions, GameRules};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 use crate::rules::next_rank_down_wrap;
 use crate::solver::board::{
@@ -13,6 +12,7 @@ use crate::solver::board::{
 };
 use crate::solver::face::{self, Face, NONE, RANKS, fill, is_red, rank};
 use crate::solver::hash::PositionHash;
+use crate::variant::{CanfieldRules, GameOptions};
 
 pub(super) const COLUMNS: usize = 4;
 /// Building goes round the corner, so one column can grow to the whole deck.
@@ -86,7 +86,7 @@ impl Position {
         let draw = if options.canfield_draw_one {
             DRAW_ONE
         } else {
-            usize::from(CanfieldRules.facts().draw_count)
+            usize::from(CanfieldRules::DRAW_COUNT)
         };
         let position = Self {
             draw,

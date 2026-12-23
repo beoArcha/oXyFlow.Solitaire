@@ -4,12 +4,12 @@
 //! pointer at compile time, so the universal solver dispatches once per search with zero dynamic
 //! dispatch in the inner loop.
 
-use crate::game::{GameOptions, StockStatus, Variant};
 use crate::moves::Move;
 use crate::pile::PileSnapshot;
 use crate::solver::search::{
     self, HashSetVisited, Hooks, Model, Outcome, PrunedSearched, Searched, Strategy, VisitedKey,
 };
+use crate::variant::{GameOptions, StockStatus, Variant};
 
 /// Snapshot inputs a solver model reads to construct its root position. `options` is already
 /// narrowed to `variant` with [`GameOptions::for_variant`].
@@ -251,7 +251,7 @@ impl SolverRecipe {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game::{DrawCount, FreeCellCells, StockPasses};
+    use crate::variant::{DrawCount, FreeCellCells, StockPasses};
 
     #[test]
     fn default_recipe_rejects_non_default_options_at_zero_nodes() {

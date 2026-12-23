@@ -15,10 +15,10 @@ mod tests;
 pub(in crate::solver) use position::Position;
 pub(in crate::solver) use steps::Step;
 
-use crate::game::{GameOptions, Variant};
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf};
+use crate::variant::{GameOptions, Variant};
 use layout::Layout;
 
 impl Model for Position {

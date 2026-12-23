@@ -22,11 +22,11 @@ mod tests;
 use multi::search as search_multi;
 pub(in crate::solver) use position::Position;
 
-use crate::game::{GameOptions, SuitCount};
 use crate::moves::Move;
 use crate::solver::board::{tableau, transfer};
 use crate::solver::recipe::{FromStart, PrunedPlan, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{Hooks, Model, MoveSink, NoMoves, PrunedSearched, StepBuf, Strategy};
+use crate::variant::{GameOptions, SuitCount};
 use multi_moves::collect_pruned_moves;
 use position::COLUMNS;
 pub(in crate::solver) use steps::Step;

@@ -34,9 +34,9 @@ impl Position {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game::PyramidRules;
     use crate::pile::PileRef;
     use crate::solver::tests::pile;
+    use crate::variant::PyramidRules;
 
     #[test]
     fn a_won_position_has_zero_work_left() {

@@ -4,11 +4,11 @@
 
 mod parse;
 
-use crate::game::{SINGLE_DECK_SIZE, ScorpionRules};
 use crate::rules::EmptyColumn;
 use crate::solver::board::{Columns, SUITS};
 use crate::solver::face::{Face, KING, RANKS, rank};
 use crate::solver::hash::{PositionHash, column_hash, feed_unordered};
+use crate::variant::{SINGLE_DECK_SIZE, ScorpionRules};
 
 pub(super) const MAX_COLUMNS: usize = 10;
 pub(super) const CLASSIC_COLUMNS: usize = 7;

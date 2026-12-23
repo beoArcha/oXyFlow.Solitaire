@@ -4,8 +4,8 @@
 mod table;
 mod talon;
 
-use crate::game::PyramidRules;
 use crate::pile::PileSnapshot;
+use crate::variant::PyramidRules;
 
 pub(super) use table::{COVERS, PLACES, POSITIONS, ROWS, TALON_CAPACITY, row_start};
 

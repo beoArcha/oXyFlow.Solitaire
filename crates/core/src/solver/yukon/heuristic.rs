@@ -1,9 +1,9 @@
 //! Work-left estimate for Yukon-family best-first search (lower is closer to a win).
 
 use super::position::{COLUMNS, Position};
-use crate::game::SINGLE_DECK_SIZE;
 use crate::solver::board::SUITS;
 use crate::solver::face::{RANKS, rank};
+use crate::variant::SINGLE_DECK_SIZE;
 
 const DECK: u32 = SINGLE_DECK_SIZE as u32;
 /// One card not on its foundation yet.
@@ -96,9 +96,9 @@ impl Position {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game::YukonRules;
     use crate::pile::PileRef;
     use crate::solver::tests::{pile, run_of};
+    use crate::variant::YukonRules;
 
     #[test]
     fn a_won_position_has_zero_work_left() {

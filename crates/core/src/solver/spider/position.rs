@@ -1,12 +1,12 @@
 //! The Spider position of the solver: ten columns with their face-down counts, the stock in the
 //! order it will be dealt, and the number of complete runs already collected.
 
-use crate::game::GameOptions;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::BuildRule;
 use crate::solver::board::Columns;
 use crate::solver::face::{self, Face, NONE, fill, rank};
 use crate::solver::hash::PositionHash;
+use crate::variant::GameOptions;
 
 pub(super) const COLUMNS: usize = 10;
 pub(super) const RUN: usize = 13;

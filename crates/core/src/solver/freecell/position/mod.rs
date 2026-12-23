@@ -2,12 +2,12 @@
 
 mod parse;
 
-use crate::game::{FreeCellRules, SINGLE_DECK_SIZE};
 use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
 pub(super) use crate::solver::board::SUITS;
 use crate::solver::board::{Columns, Foundations};
 use crate::solver::face::{self, Face, NONE, RANKS, rank};
 use crate::solver::hash::PositionHash;
+use crate::variant::{FreeCellRules, SINGLE_DECK_SIZE};
 
 pub(super) const MAX_COLUMNS: usize = 10;
 pub(super) const MAX_CELLS: usize = 8;
