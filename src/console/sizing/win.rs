@@ -221,7 +221,12 @@ pub(super) fn apply_window_size(
     if unsafe { SetConsoleWindowInfo(handle.stdout.0, 1, &rect) } == 0 {
         let error = std::io::Error::last_os_error();
         if !resize_with_vt(handle.stdout.0, target) {
-            tracing::debug!(target_x, target_y, %error, "failed to resize console window");
+            tracing::debug!(
+                target_x,
+                target_y,
+                error = &error as &dyn std::error::Error,
+                "failed to resize console window"
+            );
             return false;
         }
     }
@@ -229,8 +234,16 @@ pub(super) fn apply_window_size(
         x: target_x,
         y: target_y,
     };
-    if exact_buffer && exact != safe_buffer && !set_buffer(handle.stdout.0, exact) {
-        let _ = resize_with_vt(handle.stdout.0, target);
+    if exact_buffer
+        && exact != safe_buffer
+        && !set_buffer(handle.stdout.0, exact)
+        && !resize_with_vt(handle.stdout.0, target)
+    {
+        tracing::debug!(
+            target_x,
+            target_y,
+            "VT fallback resize did not apply the exact buffer size"
+        );
     }
     true
 }

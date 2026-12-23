@@ -43,7 +43,13 @@ pub fn widen_owned_window() {
     let Some(target) = widened(handle.current, handle.largest) else {
         return;
     };
-    let _ = win::apply_window_size(&handle, target, false);
+    if !win::apply_window_size(&handle, target, false) {
+        tracing::debug!(
+            columns = target.0,
+            rows = target.1,
+            "the owned console window could not be widened"
+        );
+    }
 }
 
 /// Resizing an owned console window is only implemented on Windows.

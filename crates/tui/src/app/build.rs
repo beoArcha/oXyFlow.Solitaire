@@ -100,6 +100,7 @@ impl App {
             writes_failed: Vec::new(),
             assist_written: None,
             settings_write_failed: false,
+            menu_history_read_failed: false,
             screen: Screen::MainMenu,
             modal: None,
             pending_alerts: VecDeque::new(),

@@ -6,7 +6,8 @@ use super::ProtocolError;
 use super::images::ImageError;
 use super::manifest::{ExitReason, FrameEntry, Manifest, Viewport};
 use super::script::{
-    MARKER_FILE, frame_failure_message, is_frame_file, is_ours, scenario_text, validate_name,
+    MARKER_FILE, error_message, frame_failure_message, is_frame_file, is_ours, scenario_text,
+    validate_name,
 };
 
 fn names(list: &[&str]) -> Vec<OsString> {
@@ -152,4 +153,21 @@ fn manifest_json_is_pretty_and_ends_with_a_line_break() {
     assert!(text.contains("\"seed\": null"));
     assert!(text.contains("\"frames\": []"));
     assert!(text.contains("\"exit_reason\": \"ok\""));
+}
+
+#[test]
+fn a_failed_bridge_response_never_uses_an_empty_error_message() {
+    assert_eq!(error_message(None), "command failed without message");
+    assert_eq!(
+        error_message(Some(String::new())),
+        "command failed without message"
+    );
+    assert_eq!(
+        error_message(Some("   ".to_owned())),
+        "command failed without message"
+    );
+    assert_eq!(
+        error_message(Some("bad argument".to_owned())),
+        "bad argument"
+    );
 }

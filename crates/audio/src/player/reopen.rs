@@ -34,9 +34,7 @@ impl<S: AudioStream + 'static> Player<S> {
                 }
             }
             Err(PlayerError::Library(error)) => self.fail_library(&error),
-            Err(error) => {
-                tracing::debug!(error = &error as &dyn Error, "sound output reopen failed");
-            }
+            Err(error) => self.losses.reopen_failed(&error),
         }
     }
 
@@ -178,5 +176,111 @@ mod tests {
             2,
             "the worker is not asked again"
         );
+    }
+
+    #[test]
+    fn reopen_failure_logs_only_when_it_changes_and_again_after_a_success() {
+        use std::collections::VecDeque;
+
+        struct SequencedOpener {
+            inner: ScriptOpener,
+            outcomes: Arc<Mutex<VecDeque<Result<u32, PlayerError>>>>,
+            attempts: Arc<AtomicUsize>,
+        }
+
+        impl AudioOpener for SequencedOpener {
+            type Stream = FakeStream;
+
+            fn open(
+                &mut self,
+                prepare: &mut dyn FnMut(u32) -> Result<RenderCallback, PlayerError>,
+                on_error: ErrorCallback,
+            ) -> Result<(u32, Self::Stream), PlayerError> {
+                self.attempts.fetch_add(1, Ordering::Relaxed);
+                let next = self
+                    .outcomes
+                    .lock()
+                    .unwrap()
+                    .pop_front()
+                    .unwrap_or(Err(PlayerError::NoDevice));
+                match next {
+                    Ok(rate) => {
+                        self.inner.0.push_ok(rate);
+                        self.inner.open(prepare, on_error)
+                    }
+                    Err(error) => Err(error),
+                }
+            }
+        }
+
+        let wait_attempt = |player: &mut Player<FakeStream>,
+                            attempts: &AtomicUsize,
+                            target: usize,
+                            now: Instant| {
+            player.tick(now);
+            let deadline = Instant::now() + Duration::from_secs(15);
+            while Instant::now() < deadline
+                && (attempts.load(Ordering::Relaxed) < target || player.is_reopening())
+            {
+                player.tick(now);
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            assert_eq!(attempts.load(Ordering::Relaxed), target);
+            assert!(!player.is_reopening());
+        };
+        let reopen_debug = || -> Vec<String> {
+            log_capture_tests::messages(Level::DEBUG)
+                .into_iter()
+                .filter(|m| m.contains("sound output reopen failed"))
+                .collect()
+        };
+
+        log_capture_tests::start();
+        let script = FakeScript::default();
+        let outcomes = Arc::new(Mutex::new(VecDeque::from([
+            Ok(RATE),
+            Err(PlayerError::NoDevice),
+            Err(PlayerError::NoDevice),
+            Err(PlayerError::Format(cpal::SampleFormat::F64)),
+            Ok(RATE),
+            Err(PlayerError::Format(cpal::SampleFormat::F64)),
+        ])));
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let mut player = Player::start_with(
+            SequencedOpener {
+                inner: ScriptOpener(script.clone()),
+                outcomes,
+                attempts: Arc::clone(&attempts),
+            },
+            bundle_loader(Arc::new(Mutex::new(Vec::new()))),
+            5,
+        );
+        assert!(player.is_running());
+
+        let mut now = Instant::now();
+        script
+            .handle(0)
+            .emit_error(NoticeKind::DeviceNotAvailable, Some("lost"));
+        wait_attempt(&mut player, &attempts, 2, now);
+        assert_eq!(reopen_debug().len(), 1, "{:?}", reopen_debug());
+
+        now += REOPEN_INTERVAL;
+        wait_attempt(&mut player, &attempts, 3, now);
+        assert_eq!(reopen_debug().len(), 1, "{:?}", reopen_debug());
+
+        now += REOPEN_INTERVAL;
+        wait_attempt(&mut player, &attempts, 4, now);
+        assert_eq!(reopen_debug().len(), 2, "{:?}", reopen_debug());
+
+        now += REOPEN_INTERVAL;
+        wait_attempt(&mut player, &attempts, 5, now);
+        assert!(player.is_running());
+
+        script
+            .handle(1)
+            .emit_error(NoticeKind::DeviceNotAvailable, Some("lost again"));
+        now += REOPEN_INTERVAL;
+        wait_attempt(&mut player, &attempts, 6, now);
+        assert_eq!(reopen_debug().len(), 3, "{:?}", reopen_debug());
     }
 }

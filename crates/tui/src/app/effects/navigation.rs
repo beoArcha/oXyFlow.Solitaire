@@ -87,11 +87,17 @@ impl App {
     /// move on an empty history.
     pub(in crate::app) fn refresh_menu_history(&mut self) {
         let history = self.storage.borrow().history();
-        if let Err(error) = &history {
-            tracing::warn!(
-                error = error as &dyn std::error::Error,
-                "the game history could not be read"
-            );
+        match &history {
+            Ok(_) => self.menu_history_read_failed = false,
+            Err(error) => {
+                if !self.menu_history_read_failed {
+                    tracing::warn!(
+                        error = error as &dyn std::error::Error,
+                        "the game history could not be read"
+                    );
+                    self.menu_history_read_failed = true;
+                }
+            }
         }
         let fresh_seed = match &history {
             Ok(games) if !games.is_empty() => (self.seeds)(),
@@ -147,52 +153,4 @@ impl App {
 }
 
 #[cfg(test)]
-mod tests {
-    use tracing::Level;
-
-    use crate::export::{ExportError, ExportRequest, Exporter};
-    use crate::test_support::{Harness, capture_logs};
-
-    #[derive(Debug, thiserror::Error)]
-    #[error("the export of `{game}` is not valid JSON")]
-    struct Invalid {
-        game: String,
-    }
-
-    struct FailingExporter;
-
-    impl Exporter for FailingExporter {
-        fn export(&mut self, _request: ExportRequest<'_>) -> Result<String, ExportError> {
-            Err(ExportError::Io(std::io::Error::other(Invalid {
-                game: "klondike_one".to_owned(),
-            })))
-        }
-    }
-
-    #[test]
-    fn export_failure_logs_the_step_and_its_source_chain() {
-        let mut h = Harness::new();
-        h.app.exporter = Box::new(FailingExporter);
-        h.press(ratatui::crossterm::event::KeyCode::Enter);
-        h.press(ratatui::crossterm::event::KeyCode::Enter);
-
-        let events = capture_logs(|| h.app.export_game());
-
-        let warn = events
-            .iter()
-            .find(|e| {
-                e.level == Level::WARN && e.message.contains("the game could not be exported")
-            })
-            .expect("export warning");
-        assert!(
-            warn.error_chain
-                .iter()
-                .any(|c| c.contains("the export could not be written")),
-            "{warn:?}"
-        );
-        assert!(
-            warn.error_chain.iter().any(|c| c.contains("klondike_one")),
-            "{warn:?}"
-        );
-    }
-}
+mod tests;

@@ -35,7 +35,11 @@ impl ConsoleDisplay for ConsoleWindow {
                 true
             }
             Err(error) => {
-                tracing::info!(on, %error, "the console refused to switch full screen");
+                tracing::debug!(
+                    on,
+                    error = &error as &dyn std::error::Error,
+                    "the console refused to switch full screen"
+                );
                 false
             }
         }
@@ -43,7 +47,11 @@ impl ConsoleDisplay for ConsoleWindow {
 
     fn set_window_size(&mut self, columns: u16, rows: u16) -> bool {
         let applied = crate::console::set_owned_window_size(columns, rows);
-        tracing::info!(columns, rows, applied, "the console window size request");
+        if applied {
+            tracing::info!(columns, rows, "the console window size was applied");
+        } else {
+            tracing::debug!(columns, rows, "the console refused the window size");
+        }
         applied
     }
 }
@@ -53,7 +61,10 @@ impl Drop for ConsoleWindow {
         if self.entered
             && let Err(error) = switch(false)
         {
-            tracing::debug!(%error, "the console stayed in full screen at exit");
+            tracing::debug!(
+                error = &error as &dyn std::error::Error,
+                "the console stayed in full screen at exit"
+            );
         }
     }
 }
@@ -110,7 +121,10 @@ mod platform {
 
     pub fn switch(full_screen: bool) -> io::Result<()> {
         set_display_mode(full_screen).or_else(|refused| {
-            tracing::debug!(%refused, "SetConsoleDisplayMode refused; trying Alt+Enter");
+            tracing::debug!(
+                error = &refused as &dyn std::error::Error,
+                "SetConsoleDisplayMode refused; trying Alt+Enter"
+            );
             toggle_with_alt_enter(full_screen)
         })
     }

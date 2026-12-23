@@ -4,6 +4,7 @@
 //! through `ConsoleFont`; [`FontZoom`] answers with the pure step of [`target_height`] and a
 //! [`Console`], the one place that talks to the system.
 
+use std::cell::Cell;
 use std::io;
 
 use super::card_font;
@@ -26,6 +27,16 @@ pub struct FontInfo {
     pub family: u32,
     pub weight: u32,
     pub face: [u16; 32],
+}
+
+impl FontInfo {
+    fn cell_size(&self) -> Option<(u16, u16)> {
+        let width = u16::try_from(self.width).ok().filter(|width| *width > 0)?;
+        let height = u16::try_from(self.height)
+            .ok()
+            .filter(|height| *height > 0)?;
+        Some((width, height))
+    }
 }
 
 /// What the game needs from a console window. [`ClassicConsole`] implements it for the classic Windows
@@ -55,6 +66,8 @@ pub struct FontZoom {
     saved: Option<FontInfo>,
     card_active: bool,
     dirty: bool,
+    /// Whether the last read gave no cell size. Every drawn frame asks, so only a change is logged.
+    cell_size_missing: Cell<bool>,
 }
 
 impl FontZoom {
@@ -68,6 +81,7 @@ impl FontZoom {
                 saved: None,
                 card_active: false,
                 dirty: false,
+                cell_size_missing: Cell::new(false),
             }),
             Err(error) => {
                 tracing::info!(
@@ -113,12 +127,28 @@ impl ConsoleFont for FontZoom {
     }
 
     fn cell_size(&self) -> Option<(u16, u16)> {
-        let font = self.console.font().ok()?;
-        let width = u16::try_from(font.width).ok().filter(|width| *width > 0)?;
-        let height = u16::try_from(font.height)
-            .ok()
-            .filter(|height| *height > 0)?;
-        Some((width, height))
+        let font = match self.console.font() {
+            Ok(font) => font,
+            Err(error) => {
+                if !self.cell_size_missing.replace(true) {
+                    tracing::debug!(
+                        error = &error as &dyn std::error::Error,
+                        "the console font cannot be read for cell size"
+                    );
+                }
+                return None;
+            }
+        };
+        let size = font.cell_size();
+        if size.is_none() && !self.cell_size_missing.get() {
+            tracing::debug!(
+                width = font.width,
+                height = font.height,
+                "the console font cell size is unusable"
+            );
+        }
+        self.cell_size_missing.set(size.is_none());
+        size
     }
 
     fn use_card_font(&mut self, on: bool) -> CardFontState {
@@ -317,4 +347,4 @@ mod platform {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

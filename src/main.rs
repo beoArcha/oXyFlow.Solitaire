@@ -265,7 +265,7 @@ fn print_stdout(text: &str) -> Result<(), AppError> {
 fn write_stderr(text: &str) {
     if let Err(write_error) = writeln!(io::stderr(), "{text}") {
         tracing::warn!(
-            write_error = &write_error as &dyn std::error::Error,
+            error = &write_error as &dyn std::error::Error,
             "stderr cannot be written"
         );
     }

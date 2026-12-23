@@ -31,6 +31,7 @@ const OUTPUT_FILES: [&str; 4] = [MARKER_FILE, FRAMES_DIR, LOG_FILE, MANIFEST_FIL
 const FRAME_DIGITS: usize = 4;
 /// The kinds of files a run writes for a frame.
 const FRAME_EXTENSIONS: [&str; 3] = ["svg", "png", "json"];
+const MISSING_ERROR_MESSAGE: &str = "command failed without message";
 
 /// What a finished run left behind: how many commands failed, how many lint issues occurred,
 /// the exit reason, and where the manifest is.
@@ -255,7 +256,7 @@ pub fn run(
                 cmd: cmd
                     .filter(|name| COMMANDS.contains(&name.as_str()))
                     .or_else(|| known_command_of(line)),
-                message: response.error.unwrap_or_default(),
+                message: error_message(response.error),
             });
         }
         if stop {
@@ -280,6 +281,12 @@ pub fn run(
         exit_reason,
         manifest: manifest_path,
     })
+}
+
+pub(super) fn error_message(error: Option<String>) -> String {
+    error
+        .filter(|text| !text.trim().is_empty())
+        .unwrap_or_else(|| MISSING_ERROR_MESSAGE.to_owned())
 }
 
 pub(super) fn scenario_text(scenario: &Path) -> String {
