@@ -37,6 +37,11 @@ const DEFAULT_VIEWPORTS: [Viewport; 4] = [
         rows: 50,
     },
 ];
+const WIDE_VIEWPORT: Viewport = Viewport {
+    cols: 200,
+    rows: 60,
+};
+const WIDE_PANEL_SCENARIOS: [&str; 2] = ["klondike", "spider"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Viewport {
@@ -67,10 +72,23 @@ impl fmt::Display for Viewport {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
-    pub viewports: Vec<Viewport>,
+    pub viewports: Option<Vec<Viewport>>,
     pub out_dir: PathBuf,
     pub names: Vec<String>,
     pub strict: bool,
+}
+
+impl Options {
+    pub fn viewports_for(&self, scenario: &str) -> Vec<Viewport> {
+        if let Some(viewports) = &self.viewports {
+            return viewports.clone();
+        }
+        let mut viewports = DEFAULT_VIEWPORTS.to_vec();
+        if WIDE_PANEL_SCENARIOS.contains(&scenario) {
+            viewports.push(WIDE_VIEWPORT);
+        }
+        viewports
+    }
 }
 
 pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
@@ -120,11 +138,8 @@ pub fn parse_options(flags: &[String]) -> Result<Options, XtaskError> {
         index += 1;
     }
 
-    if viewports.is_empty() {
-        viewports.extend_from_slice(&DEFAULT_VIEWPORTS);
-    }
     Ok(Options {
-        viewports,
+        viewports: (!viewports.is_empty()).then_some(viewports),
         out_dir: out_dir.unwrap_or_else(|| PathBuf::from(DEFAULT_OUT_REL)),
         names,
         strict,
@@ -143,8 +158,8 @@ pub fn run(root: &Path, options: &Options) -> Result<(), ScenariosError> {
     };
 
     let mut rows = Vec::new();
-    for viewport in &options.viewports {
-        for name in &selected {
+    for name in &selected {
+        for viewport in &options.viewports_for(name) {
             if !viewport.is_supported() && opens_entries(root, name)? {
                 println!(
                     "skipping {name} at {viewport}: it opens entries by id and the game takes no key below {MIN_WIDTH}x{MIN_HEIGHT}"

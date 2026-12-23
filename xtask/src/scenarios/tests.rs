@@ -22,7 +22,7 @@ fn strings(items: &[&str]) -> Vec<String> {
 fn default_options_cover_four_viewports_and_target_scenarios() {
     let options = parse_options(&[]).expect("default flags");
     assert_eq!(
-        options.viewports,
+        options.viewports_for("menu"),
         vec![
             Viewport { cols: 80, rows: 24 },
             Viewport {
@@ -45,6 +45,21 @@ fn default_options_cover_four_viewports_and_target_scenarios() {
 }
 
 #[test]
+fn default_options_add_the_wide_viewport_only_to_klondike_and_spider() {
+    let options = parse_options(&[]).expect("default flags");
+    let wide = Viewport {
+        cols: 200,
+        rows: 60,
+    };
+
+    assert!(options.viewports_for("klondike").contains(&wide));
+    assert!(options.viewports_for("spider").contains(&wide));
+    for name in ["pyramid", "yukon", "menu", "help", "settings"] {
+        assert!(!options.viewports_for(name).contains(&wide), "{name}");
+    }
+}
+
+#[test]
 fn custom_viewports_out_dir_and_names_are_parsed() {
     let flags = strings(&[
         "--viewport",
@@ -61,7 +76,7 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
     ]);
     let options = parse_options(&flags).expect("custom flags");
     assert_eq!(
-        options.viewports,
+        options.viewports_for("menu"),
         vec![
             Viewport {
                 cols: 100,
@@ -72,6 +87,10 @@ fn custom_viewports_out_dir_and_names_are_parsed() {
                 rows: 50
             },
         ]
+    );
+    assert_eq!(
+        options.viewports_for("klondike"),
+        options.viewports_for("menu")
     );
     assert_eq!(options.out_dir, PathBuf::from("tmp/out"));
     assert_eq!(options.names, strings(&["menu", "help"]));
