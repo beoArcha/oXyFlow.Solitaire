@@ -282,6 +282,12 @@
   - [坎菲尔德](zh/rules/canfield.md)
   - [美丽露西](zh/rules/belle_lucie.md)
 - [操作](zh/controls.md)
+- [问题](zh/questions.md)
+- [纸牌、主题与声音](zh/looks.md)
+- [无障碍](zh/accessibility.md)
+- [图片](zh/gallery.md)
+- [功能](zh/features.md)
+- [从源代码构建](zh/build.md)
 
 ---
 
@@ -299,3 +305,9 @@
   - [キャンフィールド](ja/rules/canfield.md)
   - [ラ・ベル・ルーシー](ja/rules/belle_lucie.md)
 - [操作](ja/controls.md)
+- [よくある質問](ja/questions.md)
+- [カード、テーマ、サウンド](ja/looks.md)
+- [アクセシビリティ](ja/accessibility.md)
+- [画像](ja/gallery.md)
+- [機能](ja/features.md)
+- [ソースからビルド](ja/build.md)
