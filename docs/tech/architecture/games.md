@@ -23,11 +23,11 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 
 ```text
 crates/core/src/
-  variant/                     the shared words below `game` and the solver models; asks no rules
+  variant/                     the shared words below `game` and the solver models; asks no `GameRules`
     mod.rs                     SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockStatus
     names.rs                   rule-set enums, game_list! (GameFamily, Variant, ALL, VariantWire), legacy "free_cell"
     options.rs                 FreeCellCells, StockPasses, GameOptions
-    parameters.rs              what a rule set fixes for its rules and its solver model alike: BuildRule, EmptyColumn, numbers of piles (FreeCell, Scorpion, Yukon)
+    parameters.rs              what a rule set fixes for its rules and its solver model alike: BuildRule, EmptyColumn, numbers of piles (FreeCell, Scorpion, Yukon), cards per draw (Klondike, Canfield)
   game.rs                      re-exports (also of `variant`), Game trait, deal, deal_with
   game/
     options.rs                 OptionId, OptionValues, OptionDef, GameOptions::{for_variant, is_default_for}
@@ -40,7 +40,7 @@ crates/core/src/
   table_shape.rs               table constants that the rules and the solver model of a game share (Golf, TriPeaks)
   games/<family>/
     family.rs                  GameRules impl, Plan/budget constants, family OptionDef constants
-    setup.rs                   deal grids / rule parameters shared by the family (Yukon, Scorpion, FreeCell)
+    setup.rs                   deals and setup that only the family uses (Yukon, Scorpion, FreeCell)
     mod.rs rules.rs moves.rs finish.rs  game state, move rules and forced finish (reads only its own options)
   solver/
     mod.rs                     public solver API (delegates to Variant::rules().solver())
@@ -263,7 +263,7 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 ### Add a variant to an existing family (e.g. a new Yukon variant)
 
 1. Add the enum variant to `YukonRules` and to `[...]` in `game_list!` (`crates/core/src/variant/names.rs`). Omitting it from `game_list!` fails to compile (`E0004`).
-2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, build rule, deal, budget).
+2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, deal, budget) and its arm of `YukonRules::build` in `crates/core/src/variant/parameters.rs` (building rule).
 3. Add its `VariantUi` arm in `crates/tui/src/screens/variant_ui.rs`, its `common.variant.<key>` text in `locales/*/common.toml`, and regenerate `crates/core/src/curated/table.rs` if it has a solver.
 
 ### Add a new family without a solver (e.g. La Belle Lucie)

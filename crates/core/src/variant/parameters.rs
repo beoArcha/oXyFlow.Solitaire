@@ -1,7 +1,9 @@
 //! What a rule set fixes for its rules and for its solver model alike: how columns build, what an
-//! empty column takes, and how many piles are on the table.
+//! empty column takes, how many piles are on the table, and how many cards a draw turns over.
 
-use super::{FreeCellCells, FreeCellRules, GameOptions, ScorpionRules, YukonRules};
+use super::{
+    CanfieldRules, DrawCount, FreeCellCells, FreeCellRules, GameOptions, ScorpionRules, YukonRules,
+};
 use crate::rules::{BuildRule, EmptyColumn};
 
 const CLASSIC_COLUMNS: usize = 8;
@@ -12,6 +14,21 @@ const EIGHT_OFF_CELLS: usize = 8;
 const SCORPION_COLUMNS: usize = 7;
 const THREE_BLIND_MICE_COLUMNS: usize = 10;
 const THREE_BLIND_MICE_RESERVES: usize = 2;
+
+impl DrawCount {
+    /// The number of cards one draw turns over.
+    pub(crate) const fn cards(self) -> u8 {
+        match self {
+            Self::One => 1,
+            Self::Three => 3,
+        }
+    }
+}
+
+impl CanfieldRules {
+    /// Cards turned over from the stock at once, unless the option for one card is on.
+    pub(crate) const DRAW_COUNT: u8 = 3;
+}
 
 impl FreeCellRules {
     /// Building rule of this variant on non-empty columns.

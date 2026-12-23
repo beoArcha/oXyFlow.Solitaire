@@ -190,10 +190,11 @@ with a `RankWrap`. A solver family never writes such a rule again.
 ### The Yukon family (P4-10a)
 
 `games/yukon/` plays every rule set with one move code. A rule set is a
-`YukonRules` value; `games/yukon/setup.rs` maps it to its building rule (`YukonRules::build` →
-`BuildRule`, checked by `BuildRule::fits(top, card)`) and its deal (`YukonRules::deal_plan` → `Deal
-{ down: [usize; 7], up: [usize; 7], stock: usize }`, face-down and face-up cards per column and the
-cards left for the stock; the deal uses the whole deck). Any face-up card moves with every card above it, in or out of sequence; only the bottom
+`YukonRules` value. `variant/parameters.rs` maps it to its building rule (`YukonRules::build` →
+`BuildRule`, checked by `BuildRule::fits(top, card)`) and `games/yukon/family.rs` to its deal
+(`YukonRules::deal_plan` → `Deal { down: [usize; 7], up: [usize; 7], stock: usize }`, face-down and
+face-up cards per column and the cards left for the stock; the deal uses the whole deck).
+`games/yukon/setup.rs` holds the deals. Any face-up card moves with every card above it, in or out of sequence; only the bottom
 card of the group is checked (`BuildRule::fits` on a column top, a king on an empty column, one card
 to a foundation). A foundation card may come back to a column. Classic: `BuildRule::DownAlternating`,
 `down = [0, 1, 2, 3, 4, 5, 6]`, `up = [1, 5, 5, 5, 5, 5, 5]`. Russian Solitaire: the same deal with
@@ -212,7 +213,9 @@ rests on a card it fits, so following the hints cannot cycle.
 ### The Scorpion family (P7-05, P7-57)
 
 `games/scorpion/` plays Scorpion (`Classic`), Wasp (`Wasp`) and
-Three Blind Mice (`ThreeBlindMice`) with one engine (`setup.rs` holds `EmptyColumn` and `Deal`).
+Three Blind Mice (`ThreeBlindMice`) with one engine. `ScorpionRules::empty_column` and the
+numbers of columns and reserve cards are in `variant/parameters.rs`, `ScorpionRules::deal_plan` in
+`games/scorpion/family.rs`, and `games/scorpion/setup.rs` holds the deals.
 Scorpion and Wasp: seven columns of seven cards (the first four
 hold 3 face-down cards under 4 face-up ones, the other three all face up) and 3 cards in the stock.
 Columns build down in the same suit; any face-up card moves with every card above it in any order
