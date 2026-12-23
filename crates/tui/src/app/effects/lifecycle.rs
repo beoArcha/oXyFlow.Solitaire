@@ -116,6 +116,12 @@ impl App {
         };
         let moves = move_count(saved.record.cursor);
         let (id, elapsed_ms) = (saved.id, saved.elapsed_ms);
+        let (saved_variant, saved_seed, cursor, moves_len) = (
+            saved.record.variant,
+            saved.record.seed,
+            saved.record.cursor,
+            saved.record.moves.len(),
+        );
         match Session::restore(saved.record) {
             Ok(session) => {
                 let elapsed = Duration::from_millis(elapsed_ms);
@@ -143,9 +149,18 @@ impl App {
                 if solvable {
                     self.start_check(variant, seed, options);
                 }
+                tracing::info!(id = id.0, ?variant, seed, moves, "saved game resumed");
             }
             Err(error) => {
-                tracing::warn!(%error, "the saved game could not be restored; removing it");
+                tracing::warn!(
+                    id = id.0,
+                    variant = ?saved_variant,
+                    seed = saved_seed,
+                    cursor,
+                    moves_len,
+                    error = &error as &dyn std::error::Error,
+                    "the saved game could not be restored; removing it"
+                );
                 self.discard_unusable_save(Some((id, elapsed_ms, moves)));
                 self.push_alert(Modal::alert("common.error.resume"));
             }
@@ -162,3 +177,6 @@ impl App {
         self.start_game(variant, Some(seed), options, undo_allowed);
     }
 }
+
+#[cfg(test)]
+mod tests;

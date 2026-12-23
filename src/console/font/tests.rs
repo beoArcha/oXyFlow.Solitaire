@@ -158,3 +158,84 @@ fn a_platform_without_a_console_api_has_no_font() {
     assert!(ClassicConsole.font().is_err());
     assert!(FontZoom::new(Box::new(ClassicConsole)).is_none());
 }
+
+fn capture_font_logs(level: tracing::Level, f: impl FnOnce()) -> String {
+    use std::io;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Default)]
+    struct Buf(Arc<Mutex<Vec<u8>>>);
+    struct Guard(Arc<Mutex<Vec<u8>>>);
+
+    impl io::Write for Guard {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if let Ok(mut guard) = self.0.lock() {
+                guard.extend_from_slice(buf);
+            }
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Buf {
+        type Writer = Guard;
+        fn make_writer(&'a self) -> Self::Writer {
+            Guard(Arc::clone(&self.0))
+        }
+    }
+
+    let buffer = Buf::default();
+    let subscriber = tracing_subscriber::fmt()
+        .with_writer(buffer.clone())
+        .with_ansi(false)
+        .with_max_level(level)
+        .finish();
+    tracing::subscriber::with_default(subscriber, || {
+        tracing::callsite::rebuild_interest_cache();
+        f();
+    });
+    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[test]
+fn apply_face_unregistered_logs_requested_and_actual_face() {
+    struct KeepsConsolas(FontInfo);
+    impl Console for KeepsConsolas {
+        fn font(&self) -> io::Result<FontInfo> {
+            Ok(self.0)
+        }
+        fn set_font(&mut self, _font: &FontInfo) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut console = KeepsConsolas(info(START));
+    let mut saved = None;
+
+    let log = capture_font_logs(tracing::Level::INFO, || {
+        assert_eq!(
+            card_font::apply_face(&mut console, &mut saved, "Lucida Console"),
+            CardFontState::NotRegistered
+        );
+    });
+
+    assert!(log.contains("face=\"Lucida Console\""), "{log}");
+    assert!(log.contains("actual=Consolas"), "{log}");
+    assert!(log.contains("not registered"), "{log}");
+}
+
+#[test]
+fn use_size_refused_logs_height_and_cause() {
+    let state = state_with(Some(info(START)));
+    let mut zoom = zoom_of(&state);
+    state.borrow_mut().refuse_set = true;
+
+    let log = capture_font_logs(tracing::Level::INFO, || {
+        assert!(!zoom.use_size(Some(24)));
+    });
+
+    assert!(log.contains("height=Some(24)"), "{log}");
+    assert!(log.contains("permission denied"), "{log}");
+}

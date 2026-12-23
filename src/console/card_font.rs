@@ -32,7 +32,11 @@ fn shows(font: &FontInfo, face: &str) -> bool {
 /// Sets `font` on the console. A refusal is logged, never fatal: the console keeps what it has.
 pub fn put_back(console: &mut dyn Console, font: &FontInfo) {
     if let Err(error) = console.set_font(font) {
-        tracing::info!(%error, "the previous console font could not be set back");
+        tracing::info!(
+            face = %face_name(&font.face),
+            error = &error as &dyn std::error::Error,
+            "the previous console font could not be set back"
+        );
     }
 }
 
@@ -53,7 +57,11 @@ pub fn apply_face(
     let current = match console.font() {
         Ok(font) => font,
         Err(error) => {
-            tracing::info!(%error, "the console font cannot be read; the card font is not used");
+            tracing::info!(
+                face = name,
+                error = &error as &dyn std::error::Error,
+                "the console font cannot be read; the requested font is not used"
+            );
             return CardFontState::Refused;
         }
     };
@@ -65,7 +73,11 @@ pub fn apply_face(
         ..current
     };
     if let Err(error) = console.set_font(&wanted) {
-        tracing::info!(%error, "the console refused the card font");
+        tracing::info!(
+            face = name,
+            error = &error as &dyn std::error::Error,
+            "the console refused the requested font"
+        );
         return CardFontState::Refused;
     }
     match console.font() {
@@ -73,13 +85,21 @@ pub fn apply_face(
             saved.get_or_insert(current);
             CardFontState::Active
         }
-        Ok(_) => {
-            tracing::info!("the card font is not registered in this console");
+        Ok(now) => {
+            tracing::info!(
+                face = name,
+                actual = %face_name(&now.face),
+                "the requested font is not registered in this console"
+            );
             put_back(console, &current);
             CardFontState::NotRegistered
         }
         Err(error) => {
-            tracing::info!(%error, "the console font cannot be read back");
+            tracing::info!(
+                face = name,
+                error = &error as &dyn std::error::Error,
+                "the console font cannot be read back"
+            );
             put_back(console, &current);
             CardFontState::Refused
         }

@@ -87,3 +87,84 @@ fn the_solver_nice_is_above_every_level_the_player_can_choose() {
         assert!(SOLVER_NICE > native_value(Flavour::Unix, level));
     }
 }
+
+fn capture_priority_logs(level: tracing::Level, f: impl FnOnce()) -> String {
+    use std::io;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Default)]
+    struct Buf(Arc<Mutex<Vec<u8>>>);
+    struct Guard(Arc<Mutex<Vec<u8>>>);
+
+    impl io::Write for Guard {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if let Ok(mut guard) = self.0.lock() {
+                guard.extend_from_slice(buf);
+            }
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Buf {
+        type Writer = Guard;
+        fn make_writer(&'a self) -> Self::Writer {
+            Guard(Arc::clone(&self.0))
+        }
+    }
+
+    let buffer = Buf::default();
+    let subscriber = tracing_subscriber::fmt()
+        .with_writer(buffer.clone())
+        .with_ansi(false)
+        .with_max_level(level)
+        .finish();
+    tracing::subscriber::with_default(subscriber, || {
+        tracing::callsite::rebuild_interest_cache();
+        f();
+    });
+    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[test]
+fn non_default_applied_priority_logs_at_info_and_normal_does_not() {
+    let (mut low_control, _) = control(Flavour::Unix, Answer::Accept);
+    let (mut normal_control, _) = control(Flavour::Unix, Answer::Accept);
+
+    let low_log = capture_priority_logs(tracing::Level::INFO, || {
+        assert_eq!(
+            low_control.apply(ProcessPriority::Low),
+            PriorityOutcome::Applied
+        );
+    });
+    let normal_log = capture_priority_logs(tracing::Level::INFO, || {
+        assert_eq!(
+            normal_control.apply(ProcessPriority::Normal),
+            PriorityOutcome::Applied
+        );
+    });
+
+    assert!(low_log.contains("INFO"), "{low_log}");
+    assert!(low_log.contains("level=\"low\""), "{low_log}");
+    assert!(low_log.contains("the process priority is set"), "{low_log}");
+    assert!(
+        !normal_log.contains("the process priority is set"),
+        "{normal_log}"
+    );
+}
+
+#[test]
+fn refused_priority_logs_its_underlying_io_cause() {
+    let (mut control, _) = control(Flavour::Windows, Answer::Refuse);
+
+    let log = capture_priority_logs(tracing::Level::INFO, || {
+        assert_eq!(control.apply(ProcessPriority::Low), PriorityOutcome::Failed);
+    });
+
+    assert!(log.contains("the priority was refused"), "{log}");
+    assert!(log.contains("error.sources="), "{log}");
+    assert!(log.contains("invalid input"), "{log}");
+}

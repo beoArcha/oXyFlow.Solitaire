@@ -108,3 +108,63 @@ fn the_damaged_database_text_names_the_real_corrupt_file_in_every_locale() {
     }
     i18n::set_locale(Locale::EnUs);
 }
+
+#[test]
+fn storage_and_tui_io_errors_keep_their_sources_in_formatted_logs() {
+    use oxysol_tui::{StorageError, TuiError};
+    use std::io;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Default)]
+    struct Buf(Arc<Mutex<Vec<u8>>>);
+    struct Guard(Arc<Mutex<Vec<u8>>>);
+    impl io::Write for Guard {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if let Ok(mut guard) = self.0.lock() {
+                guard.extend_from_slice(buf);
+            }
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Buf {
+        type Writer = Guard;
+        fn make_writer(&'a self) -> Self::Writer {
+            Guard(Arc::clone(&self.0))
+        }
+    }
+
+    let buffer = Buf::default();
+    let subscriber = tracing_subscriber::fmt()
+        .with_writer(buffer.clone())
+        .with_ansi(false)
+        .with_max_level(tracing::Level::ERROR)
+        .finish();
+    let storage_err = StorageError::Io(io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        "disk locked",
+    ));
+    let tui_err = TuiError::Io(io::Error::new(io::ErrorKind::BrokenPipe, "pipe closed"));
+
+    tracing::subscriber::with_default(subscriber, || {
+        tracing::callsite::rebuild_interest_cache();
+        tracing::error!(
+            target: "oxysol::critical",
+            error = &storage_err as &dyn std::error::Error,
+            "the database cannot be opened"
+        );
+        tracing::error!(
+            error = &tui_err as &dyn std::error::Error,
+            "the terminal interface stopped"
+        );
+    });
+
+    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
+    let log = String::from_utf8_lossy(&bytes);
+    assert!(log.contains("storage I/O failed"), "{log}");
+    assert!(log.contains("disk locked"), "{log}");
+    assert!(log.contains("terminal input or output failed"), "{log}");
+    assert!(log.contains("pipe closed"), "{log}");
+}

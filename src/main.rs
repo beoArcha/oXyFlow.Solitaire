@@ -125,7 +125,11 @@ fn start(args: &Cli) -> Result<(), AppError> {
     panic_hook::panic_if_requested();
     let zone = zone_of(local_offset);
     let storage = SqliteStorage::open(&paths).map_err(|error| {
-        tracing::error!(target: "oxysol::critical", %error, "the database cannot be opened");
+        tracing::error!(
+            target: "oxysol::critical",
+            error = &error as &dyn std::error::Error,
+            "the database cannot be opened"
+        );
         AppError::from(error)
     })?;
     let caps = terminal_caps(args);
@@ -152,7 +156,10 @@ fn start(args: &Cli) -> Result<(), AppError> {
         catalog: oxysol_core::Catalog::STANDARD,
     };
     oxysol_tui::run(deps).map_err(|error| {
-        tracing::error!(%error, "the terminal interface stopped");
+        tracing::error!(
+            error = &error as &dyn std::error::Error,
+            "the terminal interface stopped"
+        );
         AppError::from(error)
     })
 }
@@ -171,7 +178,10 @@ fn zone_of(offset: Result<UtcOffset, IndeterminateOffset>) -> Zone {
             minutes: i32::from(offset.whole_minutes()),
         },
         Err(error) => {
-            tracing::info!(%error, "the local UTC offset is unknown; the statistics stay in UTC");
+            tracing::info!(
+                error = &error as &dyn std::error::Error,
+                "the local UTC offset is unknown; the statistics stay in UTC"
+            );
             Zone::Utc
         }
     }
@@ -209,7 +219,10 @@ fn start_solver(native: Arc<dyn Native>) -> Box<dyn Solver> {
     match ThreadSolver::spawn_with(native) {
         Ok(solver) => Box::new(solver),
         Err(error) => {
-            tracing::warn!(%error, "no solver thread; deals are never proven winnable");
+            tracing::warn!(
+                error = &error as &dyn std::error::Error,
+                "no solver thread; deals are never proven winnable"
+            );
             Box::new(NullSolver::default())
         }
     }
@@ -251,7 +264,10 @@ fn print_stdout(text: &str) -> Result<(), AppError> {
 
 fn write_stderr(text: &str) {
     if let Err(write_error) = writeln!(io::stderr(), "{text}") {
-        tracing::warn!(%write_error, "stderr cannot be written");
+        tracing::warn!(
+            write_error = &write_error as &dyn std::error::Error,
+            "stderr cannot be written"
+        );
     }
 }
 

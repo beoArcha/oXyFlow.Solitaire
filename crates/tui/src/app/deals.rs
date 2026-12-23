@@ -136,8 +136,26 @@ impl App {
         }
     }
 
+    fn log_search_summary(&self, outcome: &'static str) {
+        if let Some(search) = self.search.as_ref() {
+            tracing::info!(
+                variant = ?search.variant,
+                tried = search.progress(0, self.now).tried,
+                outcome,
+                elapsed_ms = u64::try_from(
+                    self.now
+                        .saturating_duration_since(search.started)
+                        .as_millis()
+                )
+                .unwrap_or(u64::MAX),
+                "winnable search finished"
+            );
+        }
+    }
+
     /// Ends a search without dealing: the screen and the game below stay as they were.
     pub(super) fn cancel_search(&mut self) {
+        self.log_search_summary("cancelled");
         self.end_search();
     }
 
@@ -152,6 +170,7 @@ impl App {
             search.found_win,
             search.found_moves.clone(),
         );
+        self.log_search_summary("found");
         self.end_search();
         if matches!(self.modal, Some(Modal::Text(TextDialog::Search(_)))) {
             self.close_modal();
@@ -177,7 +196,10 @@ impl App {
     /// Applies a button of the search dialog; the dialog is already closed.
     pub(super) fn search_step(&mut self, command: SearchCommand) {
         match command {
-            SearchCommand::Cancel => self.end_search(),
+            SearchCommand::Cancel => {
+                self.log_search_summary("cancelled");
+                self.end_search();
+            }
             SearchCommand::More => {
                 self.submit_batch();
                 self.show_search(0);
@@ -190,6 +212,7 @@ impl App {
                     .map(|(search, seed)| {
                         (search.variant, search.options, seed, search.undo_allowed)
                     });
+                self.log_search_summary("play_unproven");
                 self.end_search();
                 if let Some((variant, options, seed, undo_allowed)) = chosen {
                     self.begin_game(
@@ -272,7 +295,8 @@ impl App {
             return;
         };
         let (win, moves) = (answer.win(), answer.moves.clone());
-        match search.record(answer) {
+        let step = search.record(answer);
+        match step {
             Step::Found(seed) => {
                 self.solver.cancel(Lane::Deals);
                 if let Some(search) = self.search.as_mut() {
@@ -282,7 +306,11 @@ impl App {
                 }
                 self.advance_search();
             }
-            Step::Searching | Step::Capped => self.advance_search(),
+            Step::Searching => self.advance_search(),
+            Step::Capped => {
+                self.log_search_summary("capped");
+                self.advance_search();
+            }
         }
     }
 
@@ -341,7 +369,10 @@ impl App {
     pub(super) fn store_proof(&mut self, id: GameId, proof: Proof) {
         let result = self.storage.borrow_mut().record_proof(id, proof);
         if let Err(error) = result {
-            tracing::warn!(%error, "the winnability of the deal could not be recorded");
+            tracing::warn!(
+                error = &error as &dyn std::error::Error,
+                "the winnability of the deal could not be recorded"
+            );
         }
     }
 }

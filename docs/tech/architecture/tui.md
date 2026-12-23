@@ -1125,10 +1125,10 @@ never replace, visible feedback.
 
 `app/persist.rs`. A new game calls `Storage::start_game` and logs the deal at
 `info`. After every session change, when leaving the board and on quit, `App` writes
-`SavedGame { id, record, elapsed_ms, undo_allowed }` and keeps a copy in memory (the Resume item reads it; its row names the variant, the time and the moves, `main_menu/resume.rs`, and shortens itself when the row is narrow). A won
+`SavedGame { id, record, elapsed_ms, undo_allowed }` and keeps a copy in memory (the Resume item reads it; its row names the variant, the time and the moves, `main_menu/resume.rs`, and shortens itself when the row is narrow). A resumed game is logged at `info` with its id, variant, seed and move count. A won
 game calls `finish_game(Won)` and `clear_game`; dealing over a save calls `finish_game(Abandoned)`
-first; quitting keeps the save. A corrupt or incompatible save at startup, or one that
-`Session::restore` rejects, gives one alert, `clear_game` (and `Abandoned` for a known id) and the
+first; each finished game is logged at `info`; quitting keeps the save. A corrupt or incompatible save at startup, or one that
+`Session::restore` rejects, logs the save metadata and full error cause chain at `warn`, gives one alert, `clear_game` (and `Abandoned` for a known id) and the
 menu. A failed write is logged once and alerts once per operation until that write succeeds
 again; the game goes on. `oxysol-tui`
 re-exports `ratatui::crossterm` so that callers can build `Input` without their own dependency.

@@ -70,7 +70,10 @@ impl FontZoom {
                 dirty: false,
             }),
             Err(error) => {
-                tracing::info!(%error, "the console font cannot be read; no font zoom");
+                tracing::info!(
+                    error = &error as &dyn std::error::Error,
+                    "the console font cannot be read; no font zoom"
+                );
                 None
             }
         }
@@ -99,7 +102,11 @@ impl ConsoleFont for FontZoom {
                 changed
             }
             Err(error) => {
-                tracing::info!(?step, %error, "the console refused the font size");
+                tracing::info!(
+                    ?step,
+                    error = &error as &dyn std::error::Error,
+                    "the console refused the font size"
+                );
                 false
             }
         }
@@ -129,6 +136,10 @@ impl ConsoleFont for FontZoom {
 
     fn use_face(&mut self, face: Option<&str>) -> CardFontState {
         if self.card_active {
+            tracing::debug!(
+                ?face,
+                "keeping the active card font instead of applying a console face"
+            );
             return CardFontState::Off;
         }
         self.dirty = true;
@@ -157,9 +168,16 @@ impl ConsoleFont for FontZoom {
             self.console.set_font(&font)
         });
         match result {
-            Ok(()) => true,
+            Ok(()) => {
+                tracing::debug!(?height, "the console font size was applied");
+                true
+            }
             Err(error) => {
-                tracing::info!(%error, "the console refused the font size");
+                tracing::info!(
+                    ?height,
+                    error = &error as &dyn std::error::Error,
+                    "the console refused the font size"
+                );
                 false
             }
         }

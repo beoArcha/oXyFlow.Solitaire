@@ -5,6 +5,7 @@ mod audio;
 mod fixtures;
 mod harness;
 mod layout;
+mod log;
 mod menu;
 mod pane;
 mod render;
@@ -20,6 +21,7 @@ pub use harness::Harness;
 pub use layout::{
     compute, compute_on_screen, compute_on_screen_within, compute_with, compute_within,
 };
+pub use log::capture_logs;
 pub use pane::pane_bounds;
 pub use render::{lines_without_pane, pane_cells};
 pub use scrollbar::{BarFrame, bar_column, bar_column_in, bar_x_in, open_screen, wheel};
