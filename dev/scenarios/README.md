@@ -11,6 +11,10 @@ Run every scenario at all four baseline viewports (`80x24`, `100x30`, `120x40`, 
 cargo xtask-art scenarios
 ```
 
+Only `klondike` and `spider` also run at `200x60` by default, for their wide side panels and
+the largest cards beside them. An explicit `--viewport` replaces the whole list for every
+scenario.
+
 A scenario that opens a screen entry by id (`action`) cannot run at a viewport smaller than the
 game's minimum grid (`100x30`, `oxysol_tui::widgets::too_small`): there the app takes no key at all
 and every frame is the too-small notice. The runner skips that pair with a line saying so, and a
