@@ -119,3 +119,28 @@ test('a release without a linked file, or with two for one link, is refused', ()
   assert.throws(() => linkedFiles({ tagName: 'v1', assets: others }), /found 0/);
   assert.throws(() => assetOf({ tagName: 'v1', assets: [first, first] }, first.name), /found 2/);
 });
+
+/** What a translation keeps: the headings, the links, the pictures without their folder, the keys and the code. */
+function skeletonOf(markdown) {
+  const all = (pattern) => [...markdown.matchAll(pattern)].map((match) => match[1]);
+  return {
+    headings: all(/^(#+) .*$/gm),
+    anchors: all(/\{(#[\w-]+)\}$/gm),
+    links: all(/(?<!!)\[[^\]]*\]\(([^)]+)\)/g).sort(),
+    pictures: all(/!\[[^\]]*\]\([^)]*\/([^/)]+)\)/g),
+    keys: all(/<kbd>(.*?)<\/kbd>/g).length,
+    blocks: all(/^```(\w*)$/gm),
+  };
+}
+
+test('every language has every written page, built like the English one', () => {
+  const pages = ['accessibility.md', 'build.md', 'features.md', 'gallery.md', 'looks.md', 'questions.md'];
+  const wanted = (process.env.SITE_LANGUAGES ?? '').split(',').filter(Boolean);
+  for (const { code } of LANGUAGES.filter((language) => wanted.length === 0 || wanted.includes(language.code))) {
+    assert.ok(hasText(code), `text/${code}.json is missing`);
+    for (const page of pages) {
+      const read = (folder) => fs.readFileSync(path.join(SITE, 'src', folder, page), 'utf8').replace(/\r\n/g, '\n');
+      assert.deepEqual(skeletonOf(read(folderOf(code))), skeletonOf(read('')), `${code}: ${page}`);
+    }
+  }
+});
