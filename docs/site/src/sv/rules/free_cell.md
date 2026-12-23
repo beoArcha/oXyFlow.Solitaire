@@ -1,4 +1,4 @@
-[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · **svenska** · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md)
+[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · **svenska** · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md) · [简体中文](../../zh/rules/free_cell.md) · [日本語](../../ja/rules/free_cell.md)
 
 # FreeCell
 
@@ -27,7 +27,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en f
 - **Vänster/Höger/Upp/Ner** — Flytta markören. Upp och Ner väljer också ett kort inne i en kolumn.
 - **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
-- **+/-** — Ta upp fler eller färre kort i en kolumn.
+- **+/-** — Ändra sekvensstorleken: ta upp fler eller färre kort i en kolumn.
 - **a** — Skicka korten under markören till bästa målet.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.

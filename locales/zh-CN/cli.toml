@@ -1,72 +1,72 @@
 # Strings of the cli area.
 
 version = "oXySol {version}"
-version_legal = "Copyright (c) {year} {authors}. {license} License."
+version_legal = "版权所有 (c) {year} {authors}。{license} 许可证。"
 help = """
-oXySol: Ultimate Office Solitaire for the terminal
+oXySol：终极办公单人纸牌，尽在终端
 
-Usage: oxysol [options]
+用法：oxysol [options]
 
-Options:
-  -V, --version                print the version and license, and exit
-  -h, --help                   print this help and exit
+选项：
+  -V, --version                输出版本和许可证并退出
+  -h, --help                   显示此帮助并退出
 
-Display:
-  --ascii                      draw cards with ASCII characters only
-  --colors <16|256|truecolor>  color depth of the terminal
-  -f, -fs, --fullscreen        start in full screen, whatever the setting says
-  --no-fullscreen              start in a window, whatever the setting says
+显示：
+  --ascii                      仅用 ASCII 字符绘制牌面
+  --colors <16|256|truecolor>  终端的色深
+  -f, -fs, --fullscreen        无论设置如何，都以全屏启动
+  --no-fullscreen              无论设置如何，都以窗口启动
 
-Game:
-  --game <id>                  立即开始此游戏；放弃已保存的
-                               未完成游戏前会先询问
-  --seed <u64>                 choose a game for this seed at once
-  --lang <tag>                 language for this run only (e.g. pl-PL)
+游戏：
+  --game <id>                  立即开始此游戏；若要放弃已保存的游戏，
+                               会先询问
+  --seed <u64>                 按此种子立即选择一局游戏
+  --lang <tag>                 仅本次运行使用的语言（例如 pl-PL）
 
-Performance:
-  --priority <level>           process priority, beats the setting:
+性能：
+  --priority <level>           进程优先级，会覆盖设置：
                                highest, high, normal, low, lowest
 
-Window:
-  -n, --new-window             open the game in a new console window and
-                               return to the prompt at once
+窗口：
+  -n, --new-window             在新的控制台窗口中打开游戏并
+                               立即返回命令提示符
 
-Double-click or console:
-  A double-click opens the game in its own console window, which closes
-  when the game exits. Started from a console, the game runs inside that
-  console, unless --new-window is given. After an error at startup the
-  window waits for Enter.
+双击或控制台：
+  双击会在独立的控制台窗口中打开游戏，该窗口
+  会在游戏退出时关闭。从控制台启动时，游戏会
+  在该控制台中运行，除非指定了 --new-window。
+  启动出错后，窗口会等待按 Enter。
 
-Full screen:
-  The setting Full screen (Auto, On, Off) is in Settings. Auto goes full
-  screen only in a window the game opened itself. A classic Windows console
-  is switched by the game; elsewhere press Alt+Enter or F11 (Ctrl+Cmd+F on
-  macOS). The game never relaunches itself for this.
+全屏：
+  “全屏”设置（自动、开、关）位于“设置”中。自动仅对游戏
+  自行打开的窗口启用全屏。经典 Windows 控制台由游戏切换
+  全屏；其他环境请按 Alt+Enter 或 F11（macOS 上为 Ctrl+Cmd+F）。
+  游戏绝不会为此重新启动自身。
 
-Files:
-  OXYSOL_HOME      folder for the database and the log (always wins)
-  oxysol.portable  marker file next to the program: the files then live
-                   in a data folder there
-  OXYSOL_LOG       log level: error, warn, info, debug or trace
+文件：
+  OXYSOL_HOME      数据库和日志所在的文件夹（始终优先）
+  oxysol.portable  程序旁的标记文件：之后文件会存放在
+                   该处的 data 文件夹中
+  OXYSOL_LOG       日志级别：error、warn、info、debug 或 trace
 
-Exit codes:
-  0  success
-  1  the game stopped because of an error
-  2  wrong arguments or no console window could be opened
+退出代码：
+  0  成功
+  1  游戏因错误而停止
+  2  参数错误或无法打开控制台窗口
 """
-usage_error = "oxysol: {error}\nTry `oxysol --help` for the list of options."
-error_unknown = "unknown argument: {arg}"
-error_missing_value = "missing value for flag `{flag}`"
-error_invalid_value = "invalid value `{value}` for flag `{flag}`"
-error_requires = "flag `{flag}` requires `{required}`"
-error_conflicts = "flag `{flag}` cannot be used with `{other}`"
-error_unknown_game = "unknown game `{game}`; choose one of:\n{list}"
-error_unknown_language = "unknown language `{lang}`; choose one of:\n{list}"
-paths_failed = "oXySol cannot find a folder for its files. Set OXYSOL_HOME to a writable folder."
-storage_failed = "oXySol cannot open its database. The details are in the log file."
-terminal_failed = "oXySol stopped because the terminal failed. The details are in the log file."
-output_failed = "oXySol cannot write to the terminal."
-new_window_failed = "oXySol cannot open a new console window (tried: {tried}). Run it without --new-window."
-log_unavailable = "oXySol cannot write its log file {path}. It continues without a log."
-panic = "oXySol stopped unexpectedly at {location}. The details are in {path}."
-press_enter = "Press Enter to close this window."
+usage_error = "oxysol: {error}\n请运行 `oxysol --help` 查看选项列表。"
+error_unknown = "未知参数：{arg}"
+error_missing_value = "选项 `{flag}` 缺少值"
+error_invalid_value = "选项 `{flag}` 的值 `{value}` 无效"
+error_requires = "选项 `{flag}` 需要 `{required}`"
+error_conflicts = "选项 `{flag}` 不能与 `{other}` 同时使用"
+error_unknown_game = "未知游戏 `{game}`；请选择以下之一：\n{list}"
+error_unknown_language = "未知语言 `{lang}`；请选择以下之一：\n{list}"
+paths_failed = "oXySol 找不到存放文件的文件夹。请将 OXYSOL_HOME 设置为可写文件夹。"
+storage_failed = "oXySol 无法打开数据库。详情见日志文件。"
+terminal_failed = "oXySol 因终端故障而停止。详情见日志文件。"
+output_failed = "oXySol 无法写入终端。"
+new_window_failed = "oXySol 无法打开新的控制台窗口（已尝试：{tried}）。请去掉 --new-window 后运行。"
+log_unavailable = "oXySol 无法写入日志文件 {path}。将继续运行但不记录日志。"
+panic = "oXySol 在 {location} 意外停止。详情见 {path}。"
+press_enter = "按 Enter 关闭此窗口。"

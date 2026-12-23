@@ -1,4 +1,4 @@
-[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · **Bahasa Indonesia** · [Română](../../ro/rules/scorpion.md)
+[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · [svenska](../../sv/rules/scorpion.md) · [Türkçe](../../tr/rules/scorpion.md) · **Bahasa Indonesia** · [Română](../../ro/rules/scorpion.md) · [简体中文](../../zh/rules/scorpion.md) · [日本語](../../ja/rules/scorpion.md)
 
 # Kalajengking
 
@@ -28,7 +28,7 @@ Susun empat rangkaian lengkap satu jenis, dari raja turun ke as. Setiap rangkaia
 - **Enter / Spasi** — Ambil kartu di bawah kursor, lalu tekan lagi pada tumpukan target untuk meletakkannya.
 - **Esc** — Batalkan kartu yang Anda ambil, atau tinggalkan permainan.
 - **s** — Di Kalajengking dan Tawon: bagikan tiga kartu stok.
-- **+/-** — Ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
+- **+/-** — Ubah ukuran rangkaian: ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.

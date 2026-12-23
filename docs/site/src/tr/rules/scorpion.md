@@ -1,4 +1,4 @@
-[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · [svenska](../../sv/rules/scorpion.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md)
+[English (US)](../../rules/scorpion.md) · [Polski](../../pl/rules/scorpion.md) · [Deutsch](../../de/rules/scorpion.md) · [Français](../../fr/rules/scorpion.md) · [Italiano](../../it/rules/scorpion.md) · [Português (Brasil)](../../pt-br/rules/scorpion.md) · [Українська](../../uk/rules/scorpion.md) · [Nederlands](../../nl/rules/scorpion.md) · [Español](../../es/rules/scorpion.md) · [čeština](../../cs/rules/scorpion.md) · [svenska](../../sv/rules/scorpion.md) · **Türkçe** · [Bahasa Indonesia](../../id/rules/scorpion.md) · [Română](../../ro/rules/scorpion.md) · [简体中文](../../zh/rules/scorpion.md) · [日本語](../../ja/rules/scorpion.md)
 
 # Akrep
 
@@ -28,7 +28,7 @@ Tek takımda papazdan asa doğru dört tam dizi oluşturun. Tamamlanan her dizi 
 - **Enter / Boşluk** — İmlecin altındaki kartları alın, sonra hedef desteye bırakmak için yeniden basın.
 - **Esc** — Aldığınız kartları iptal edin veya oyundan çıkın.
 - **s** — Akrep ve Yaban Arısı'nda: destenin üç kartını dağıtın.
-- **+/-** — Bir sütundan daha fazla veya daha az kart seçin.
+- **+/-** — Dizi boyutunu değiştirin: bir sütundan daha fazla veya daha az kart seçin.
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.

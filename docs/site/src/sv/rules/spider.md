@@ -1,4 +1,4 @@
-[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · **svenska** · [Türkçe](../../tr/rules/spider.md) · [Bahasa Indonesia](../../id/rules/spider.md) · [Română](../../ro/rules/spider.md)
+[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · **svenska** · [Türkçe](../../tr/rules/spider.md) · [Bahasa Indonesia](../../id/rules/spider.md) · [Română](../../ro/rules/spider.md) · [简体中文](../../zh/rules/spider.md) · [日本語](../../ja/rules/spider.md)
 
 # Spindeln
 
@@ -26,7 +26,7 @@ Bygg åtta kompletta sekvenser i en färg, från kung ner till ess. Varje färdi
 - **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
 - **s** — Dela ut en ny rad från talongen.
-- **+/-** — Ta upp fler eller färre kort i en kolumn.
+- **+/-** — Ändra sekvensstorleken: ta upp fler eller färre kort i en kolumn.
 - **a** — Skicka korten under markören till bästa målet.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.

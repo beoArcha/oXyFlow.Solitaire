@@ -1,4 +1,4 @@
-[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · [svenska](../../sv/rules/klondike.md) · [Türkçe](../../tr/rules/klondike.md) · [Bahasa Indonesia](../../id/rules/klondike.md) · **Română**
+[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · [svenska](../../sv/rules/klondike.md) · [Türkçe](../../tr/rules/klondike.md) · [Bahasa Indonesia](../../id/rules/klondike.md) · **Română** · [简体中文](../../zh/rules/klondike.md) · [日本語](../../ja/rules/klondike.md)
 
 # Klondike
 
@@ -26,7 +26,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se con
 - **Enter / Spațiu** — Ridică cărțile de sub cursor, apoi apasă din nou pe o grămadă destinație ca să le lași.
 - **Esc** — Anulează cărțile ridicate sau părăsește jocul.
 - **s** — Trage o carte din pachet.
-- **+/-** — Ridică mai multe sau mai puține cărți dintr-o coloană.
+- **+/-** — Schimbă mărimea secvenței: ridică mai multe sau mai puține cărți dintr-o coloană.
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **e** — Trimite cartea de sus a grămezii la cea mai bună destinație de oriunde, fără a muta cursorul.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.

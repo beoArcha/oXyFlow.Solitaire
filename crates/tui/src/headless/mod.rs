@@ -120,6 +120,7 @@ fn draw_traced(terminal: &mut Terminal<TestBackend>, app: &mut App) -> LayoutTra
     let size = terminal.size().unwrap_or_else(|never| match never {});
     let viewport = Rect::new(0, 0, size.width, size.height);
     let (_, trace) = trace::capture(viewport, || {
+        terminal.clear().unwrap_or_else(|never| match never {});
         terminal
             .draw(|frame| app.draw(frame))
             .unwrap_or_else(|never| match never {});

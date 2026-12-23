@@ -4,9 +4,10 @@
 "game", a "hand" and a "distribution" in the same language, a hint is called help, a goal and a target are one word.
 This table fixes one word per concept and language and lists every value that has to change. It replaces the term
 table of the R6 report, which is not in the repository. It was built on 2026-12-16 from `main` (a5dc3d92) for the
-eight languages of phase 8 and extended on 2026-12-21 from `main` (622fcb50) for the five languages of phase 9
-(`ja-JP` and `zh-CN` follow after P9-23 and P9-24). The language glossaries in this folder, the Polish one
-among them, follow it. A glossary entry that disagrees is corrected in the same task.
+eight languages of phase 8, extended on 2026-12-21 from `main` (622fcb50) for the five languages of phase 9, and
+completed on 2026-12-23 from `main` (be341e8f) for `zh-CN` and `ja-JP` before their translations started. The
+language glossaries in this folder, the Polish one among them, follow it. A glossary entry that disagrees is
+corrected in the same task.
 
 ## Contents
 
@@ -35,20 +36,20 @@ among them, follow it. A glossary entry that disagrees is corrected in the same 
 
 ## 2. The table: one word per concept and language
 
-| Concept | de-DE | es-ES | fr-FR | it-IT | nl-NL | pl-PL | pt-BR | uk-UA | cs-CZ | sv-SE | tr-TR | id-ID | ro-RO |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| deal (A), one arrangement | Spiel | partida | donne | partita | spel | rozdanie | partida | роздача | rozdání | giv | el | pembagian | mână |
-| deal (B), to deal / a deal of a row | austeilen / Austeilen | repartir / reparto | distribuer / distribution | distribuire / distribuzione | delen / delen | rozdać / rozdanie | distribuir / distribuição | роздати / роздача | rozdat / rozdání | dela ut / utdelning | dağıt / dağıtım | membagikan / pembagian | împărți / împărțire |
-| winnable | lösbar | ganable | gagnable | vincibile | winbaar | do wygrania | vencível | виграшна (-ий, -і) | vyhratelný (-á, -é) | lösbar | kazanılabilir | bisa dimenangkan (short in answers: bisa menang) | câștigabil |
-| foundation | Fundament | base | fondation | fondazione | basis (pl. basissen) | stos końcowy | fundação | база | cílová hromádka | grundhög | temel | fondasi | fundație |
-| stock (the pile) | Talon | mazo | pioche | mazzo | stapel | talia | monte | колода | dobírací balíček (short: balíček) | talong | deste | stok | pachet |
-| turn the stock (action) | ziehen ("Vom Talon ziehen") | pasar ("pasar mazo") | piocher | girare ("gira mazzo") | omdraaien ("stapel omdraaien") | dobierz ("dobierz z talii") | virar ("virar monte") | взяти з колоди | otočit ("otočit balíček") | vända ("vänd talongen") | çevir ("desteyi çevir") | balik ("balik stok") | întoarce ("întoarce pachetul") |
-| goal | Spielziel | objetivo | objectif | scopo | speldoel | cel gry | objetivo | мета | cíl hry | spelets mål | amaç | tujuan | scop |
-| target | Ziel | destino | cible | meta | doel | cel | destino | ціль | cíl | mål | hedef | target | destinație |
-| hint | Hinweis | pista | indice | suggerimento | hint | podpowiedź | dica | підказка | rada | tips | ipucu | petunjuk | indiciu |
-| help | Hilfe | ayuda | aide | aiuto | help | pomoc | ajuda | довідка | nápověda | hjälp | yardım | bantuan | ajutor |
-| Settings (the screen) | Einstellungen | Ajustes | Paramètres | Impostazioni | Instellingen | Ustawienia | Configurações | Налаштування | Nastavení | Inställningar | Ayarlar | Pengaturan | Setări |
-| restart | Neustart / neu starten | reinicio / reiniciar | reprise / recommencer | riavvio / riavvia | herstart / opnieuw | od nowa | reinício / reiniciar | спочатку (action); in a noun position, rephrase around "гра спочатку" | restart / restartovat | omstart / starta om | yeniden başlatma / yeniden başlat | mulai ulang (short: Ulang) | repornire / repornește |
+| Concept | de-DE | es-ES | fr-FR | it-IT | nl-NL | pl-PL | pt-BR | uk-UA | cs-CZ | sv-SE | tr-TR | id-ID | ro-RO | zh-CN | ja-JP |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| deal (A), one arrangement | Spiel | partida | donne | partita | spel | rozdanie | partida | роздача | rozdání | giv | el | pembagian | mână | 牌局 | ディール |
+| deal (B), to deal / a deal of a row | austeilen / Austeilen | repartir / reparto | distribuer / distribution | distribuire / distribuzione | delen / delen | rozdać / rozdanie | distribuir / distribuição | роздати / роздача | rozdat / rozdání | dela ut / utdelning | dağıt / dağıtım | membagikan / pembagian | împărți / împărțire | 发牌 / 发一行 | 配る / ディール |
+| winnable | lösbar | ganable | gagnable | vincibile | winbaar | do wygrania | vencível | виграшна (-ий, -і) | vyhratelný (-á, -é) | lösbar | kazanılabilir | bisa dimenangkan (short in answers: bisa menang) | câștigabil | 可解的（短答：可解 / 不可解） | 勝てる |
+| foundation | Fundament | base | fondation | fondazione | basis (pl. basissen) | stos końcowy | fundação | база | cílová hromádka | grundhög | temel | fondasi | fundație | 基础牌堆 | 組札 |
+| stock (the pile) | Talon | mazo | pioche | mazzo | stapel | talia | monte | колода | dobírací balíček (short: balíček) | talong | deste | stok | pachet | 抽牌堆 | 山札 |
+| turn the stock (action) | ziehen ("Vom Talon ziehen") | pasar ("pasar mazo") | piocher | girare ("gira mazzo") | omdraaien ("stapel omdraaien") | dobierz ("dobierz z talii") | virar ("virar monte") | взяти з колоди | otočit ("otočit balíček") | vända ("vänd talongen") | çevir ("desteyi çevir") | balik ("balik stok") | întoarce ("întoarce pachetul") | 翻抽牌堆 | 山札をめくる |
+| goal | Spielziel | objetivo | objectif | scopo | speldoel | cel gry | objetivo | мета | cíl hry | spelets mål | amaç | tujuan | scop | 游戏目标 | 目標 |
+| target | Ziel | destino | cible | meta | doel | cel | destino | ціль | cíl | mål | hedef | target | destinație | 目标 | 移動先 |
+| hint | Hinweis | pista | indice | suggerimento | hint | podpowiedź | dica | підказка | rada | tips | ipucu | petunjuk | indiciu | 提示 | ヒント |
+| help | Hilfe | ayuda | aide | aiuto | help | pomoc | ajuda | довідка | nápověda | hjälp | yardım | bantuan | ajutor | 帮助 | ヘルプ |
+| Settings (the screen) | Einstellungen | Ajustes | Paramètres | Impostazioni | Instellingen | Ustawienia | Configurações | Налаштування | Nastavení | Inställningar | Ayarlar | Pengaturan | Setări | 设置 | 設定 |
+| restart | Neustart / neu starten | reinicio / reiniciar | reprise / recommencer | riavvio / riavvia | herstart / opnieuw | od nowa | reinício / reiniciar | спочатку (action); in a noun position, rephrase around "гра спочатку" | restart / restartovat | omstart / starta om | yeniden başlatma / yeniden başlat | mulai ulang (short: Ulang) | repornire / repornește | 重新开始（短：重开） | リスタート |
 
 The turn-the-stock verbs of es, it, pl, pt, cs, sv, tr, id and ro are the ones these languages already use in every
 value; they are listed so that a new value does not bring a second verb. French and Dutch use two verbs today and

@@ -39,8 +39,8 @@ wasp = "Susun empat rangkaian turun dari raja ke as dalam satu jenis; kartu apa 
 three_blind_mice = "Susun empat rangkaian sejenis dari raja ke as; sepuluh kolom, dua kartu cadangan dan tidak ada stok."
 golf = "Mainkan kartu kolom ke buangan bila tingkatnya satu lebih tinggi atau lebih rendah."
 tripeaks = "Habiskan tiga puncak ke buangan dengan memainkan kartu satu tingkat lebih tinggi atau lebih rendah."
-canfield = "Susun empat fondasi naik dari peringkat dasar; cadangan 13 kartu mengisi kolom kosong."
-belle_lucie = "Delapan belas kipas terbuka menurun sesuai lambang, dua pembagian ulang, dan merci opsional."
+canfield = "Susun empat fondasi naik dari tingkat dasar; cadangan 13 kartu mengisi kolom kosong."
+belle_lucie = "Delapan belas kipas terbuka menurun sesuai jenis, dua pembagian ulang, dan merci opsional."
 
 
 [seed]

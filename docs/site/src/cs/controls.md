@@ -1,4 +1,4 @@
-[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · **čeština** · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md)
+[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · **čeština** · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md) · [简体中文](../zh/controls.md) · [日本語](../ja/controls.md)
 
 # Ovládání
 
@@ -23,8 +23,8 @@
 - **Shift+D** — Znovu rozdat vějíře
 - **a** — Rychlý tah
 - **e** — Odkládací: rychlý tah
-- **+** — Vybrat více karet
-- **-** — Vybrat méně karet
+- **+** — Větší velikost řady
+- **-** — Menší velikost řady
 - **u / Ctrl+Z** — Zpět (Hra)
 - **r / Ctrl+Y** — Znovu
 - **h** — Rada

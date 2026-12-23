@@ -210,13 +210,10 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
         terminal
             .draw(|frame| screen.draw(frame, frame.area(), &ctx))
             .unwrap_or_else(|never| match never {});
-        let buf = terminal.backend().buffer();
-        let lines: Vec<String> = (0..buf.area.height)
-            .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
-            .collect();
+        let lines = crate::test_support::buffer_lines(terminal.backend().buffer());
         assert!(lines.len() <= 30, "{locale:?} {size:?}");
         assert!(
-            lines.iter().all(|l| l.chars().count() <= 100),
+            lines.iter().all(|l| crate::widgets::text::width(l) <= 100),
             "{locale:?} {size:?} overflow"
         );
         let text = lines.join("\n");

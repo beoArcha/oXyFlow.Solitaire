@@ -32,9 +32,10 @@ Fereastră:
                                revine imediat la prompt
 
 Dublu clic sau consolă:
-  Un dublu clic deschide jocul în propria fereastră de consolă, care se închide
-  la ieșirea din joc. Pornit dintr-o consolă, jocul rulează în acea consolă,
-  dacă nu se dă --new-window. După o eroare la pornire fereastra așteaptă Enter.
+  Un dublu clic deschide jocul în propria fereastră de consolă, care se
+  închide la ieșirea din joc. Pornit dintr-o consolă, jocul rulează în
+  acea consolă, dacă nu se dă --new-window. După o eroare la pornire
+  fereastra așteaptă Enter.
 
 Ecran complet:
   Setarea Ecran complet (Automat, Pornit, Oprit) este în Setări. Automat trece

@@ -109,10 +109,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
                 overlay::draw(frame, frame.area(), &modal, &BoardView::None, &ctx);
             })
             .unwrap_or_else(|never| match never {});
-            let buf = term.backend().buffer();
-            let lines: Vec<String> = (0..buf.area.height)
-                .map(|y| (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect())
-                .collect();
+            let lines = crate::test_support::buffer_lines(term.backend().buffer());
             let music = lines
                 .iter()
                 .find(|l| l.contains(&*t("settings.row.music_enabled")))

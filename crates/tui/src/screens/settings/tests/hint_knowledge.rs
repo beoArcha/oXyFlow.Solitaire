@@ -417,18 +417,21 @@ fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
             );
             let description = normalized(&t("settings.desc.hint_knowledge"));
             assert!(
-                normalized(&text).contains(&description),
+                crate::test_support::contains_wrapped(&normalized(&text), &description),
                 "{locale:?} {mode:?} settings description at 100x30: {text}"
             );
             assert!(
-                text.lines().count() <= 30 && text.lines().all(|line| line.chars().count() <= 100),
+                text.lines().count() <= 30
+                    && text
+                        .lines()
+                        .all(|line| crate::widgets::text::width(line) <= 100),
                 "{locale:?} {mode:?} settings at 100x30: {text}"
             );
             if mode == HintMode::Player {
                 focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::StockMemory));
                 let description = normalized(&t("settings.desc.stock_memory"));
                 assert!(
-                    normalized(&h.text()).contains(&description),
+                    crate::test_support::contains_wrapped(&normalized(&h.text()), &description),
                     "{locale:?} stock memory description at 100x30: {}",
                     h.text()
                 );
@@ -455,12 +458,14 @@ fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
             );
             let description = normalized(&t("settings.desc.hint_knowledge"));
             assert!(
-                normalized(&quick).contains(&description),
+                crate::test_support::contains_wrapped(&normalized(&quick), &description),
                 "{locale:?} {mode:?} quick options description at 100x30: {quick}"
             );
             assert!(quick.lines().count() <= 30, "{locale:?} {mode:?}: {quick}");
             assert!(
-                quick.lines().all(|line| line.chars().count() <= 100),
+                quick
+                    .lines()
+                    .all(|line| crate::widgets::text::width(line) <= 100),
                 "{locale:?} {mode:?}: {quick}"
             );
             if mode == HintMode::Player {
@@ -468,7 +473,7 @@ fn quick_options_and_gameplay_show_both_rows_in_every_locale() {
                 assert_eq!(quick_focus(&game), Some(quick_index(Aid::StockMemory)));
                 let description = normalized(&t("settings.desc.stock_memory"));
                 assert!(
-                    normalized(&game.text()).contains(&description),
+                    crate::test_support::contains_wrapped(&normalized(&game.text()), &description),
                     "{locale:?} stock memory quick description at 100x30: {}",
                     game.text()
                 );

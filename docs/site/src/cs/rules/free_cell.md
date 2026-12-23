@@ -1,4 +1,4 @@
-[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · **čeština** · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md)
+[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · **čeština** · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · [Bahasa Indonesia](../../id/rules/free_cell.md) · [Română](../../ro/rules/free_cell.md) · [简体中文](../../zh/rules/free_cell.md) · [日本語](../../ja/rules/free_cell.md)
 
 # FreeCell
 
@@ -27,7 +27,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hrom�
 - **Vlevo/Vpravo/Nahoru/Dolů** — Posunujte kurzor. Nahoru a dolů také volí kartu uvnitř sloupce.
 - **Enter / Mezerník** — Vezměte karty pod kurzorem a opětovným stiskem na cíli je pusťte.
 - **Esc** — Zrušte vzaté karty, nebo opusťte hru.
-- **+/-** — Vezměte více nebo méně karet sloupce.
+- **+/-** — Změňte velikost řady: vezměte více nebo méně karet sloupce.
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.

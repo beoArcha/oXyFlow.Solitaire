@@ -1,4 +1,4 @@
-[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · **Türkçe** · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md)
+[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · **Türkçe** · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md) · [简体中文](../zh/controls.md) · [日本語](../ja/controls.md)
 
 # Kontroller
 
@@ -23,8 +23,8 @@
 - **Shift+D** — Yelpazeleri yeniden dağıt
 - **a** — Hızlı taşıma
 - **e** — Iskarta: hızlı taşıma
-- **+** — Daha fazla kart seç
-- **-** — Daha az kart seç
+- **+** — Daha büyük dizi boyutu
+- **-** — Daha küçük dizi boyutu
 - **u / Ctrl+Z** — Geri al (Oyun)
 - **r / Ctrl+Y** — Yinele
 - **h** — İpucu

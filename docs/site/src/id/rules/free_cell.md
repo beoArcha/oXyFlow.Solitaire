@@ -1,4 +1,4 @@
-[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · **Bahasa Indonesia** · [Română](../../ro/rules/free_cell.md)
+[English (US)](../../rules/free_cell.md) · [Polski](../../pl/rules/free_cell.md) · [Deutsch](../../de/rules/free_cell.md) · [Français](../../fr/rules/free_cell.md) · [Italiano](../../it/rules/free_cell.md) · [Português (Brasil)](../../pt-br/rules/free_cell.md) · [Українська](../../uk/rules/free_cell.md) · [Nederlands](../../nl/rules/free_cell.md) · [Español](../../es/rules/free_cell.md) · [čeština](../../cs/rules/free_cell.md) · [svenska](../../sv/rules/free_cell.md) · [Türkçe](../../tr/rules/free_cell.md) · **Bahasa Indonesia** · [Română](../../ro/rules/free_cell.md) · [简体中文](../../zh/rules/free_cell.md) · [日本語](../../ja/rules/free_cell.md)
 
 # FreeCell
 
@@ -27,7 +27,7 @@ Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut j
 - **Kiri/Kanan/Atas/Bawah** — Pindahkan kursor. Atas dan Bawah juga memilih kartu di dalam kolom.
 - **Enter / Spasi** — Ambil kartu di bawah kursor, lalu tekan lagi pada tumpukan target untuk meletakkannya.
 - **Esc** — Batalkan kartu yang Anda ambil, atau tinggalkan permainan.
-- **+/-** — Ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
+- **+/-** — Ubah ukuran rangkaian: ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.

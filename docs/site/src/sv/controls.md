@@ -1,4 +1,4 @@
-[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · **svenska** · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md)
+[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · **svenska** · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · [Română](../ro/controls.md) · [简体中文](../zh/controls.md) · [日本語](../ja/controls.md)
 
 # Styrning
 
@@ -23,12 +23,12 @@
 - **Shift+D** — Dela ut solfjädrarna igen
 - **a** — Snabbdrag
 - **e** — Kasthög: snabbdrag
-- **+** — Välj fler kort
-- **-** — Välj färre kort
+- **+** — Större sekvensstorlek
+- **-** — Mindre sekvensstorlek
 - **u / Ctrl+Z** — Ångra (Spelet)
 - **r / Ctrl+Y** — Gör om
 - **h** — Tips
-- **b** — Bästa drag (dolda kort)
+- **b** — Bästa drag (nedåtvända kort)
 - **w** — Lösbar? (Spelet)
 - **f** — Avsluta spelet (Spelet)
 - **g** — Guidepanel

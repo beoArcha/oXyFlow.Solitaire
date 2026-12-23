@@ -1,8 +1,7 @@
 # Turkish Glossary (tr-TR)
 
 Turkish texts in oXySol must use this glossary for consistency. The translation follows
-`locales/en-US` at commit `2981de712d7d7f8d1b77f16ca10e3c7efd8703f2` (P9-64); P9-29 uses that
-commit to find every English text that changed after it.
+`locales/en-US` at commit `be341e8fdeac5ff35dc14b845c5a32a15c30a4cf` (P9-29).
 
 | English | Turkish | Notes |
 |---|---|---|
@@ -61,6 +60,13 @@ commit to find every English text that changed after it.
 | theme | tema | Renk şeması |
 | title-bar short pile codes | S / T / SH / Y / S | Sütun, temel, serbest hücre, yedek, piramit satırı (`S10`, `T1`, `SH2`, `Y1`, `S3.4`) |
 | every new text | — | Ekran genişliği için kısa tutulur; `board.error.*` ve `board.status.*` en çok 40 sütun |
+| Canfield | Canfield | Değişmeden |
+| La Belle Lucie | La Belle Lucie | Değişmeden |
+| fan (La Belle Lucie yığını) | yelpaze | La Belle Lucie yelpazesi (Çoğul: yelpazeler) |
+| merci | merci | Kelime değiştirilmedi: La Belle Lucie'de gömülü bir kartı çıkarma |
+| redeal | yeniden dağıt / yeniden dağıtım | `Yelpazeleri yeniden dağıt`; sayaç: `Yeniden dağıtım: {count}` |
+| base rank | temel sıra | Canfield temellerinin başladığı sıra |
+| best move | en iyi hamle | Çözücü hamlesi (`{key}: en iyi hamle`) |
 
 ## Sources
 

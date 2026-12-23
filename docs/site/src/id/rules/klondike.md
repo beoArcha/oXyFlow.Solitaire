@@ -1,4 +1,4 @@
-[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · [svenska](../../sv/rules/klondike.md) · [Türkçe](../../tr/rules/klondike.md) · **Bahasa Indonesia** · [Română](../../ro/rules/klondike.md)
+[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · [svenska](../../sv/rules/klondike.md) · [Türkçe](../../tr/rules/klondike.md) · **Bahasa Indonesia** · [Română](../../ro/rules/klondike.md) · [简体中文](../../zh/rules/klondike.md) · [日本語](../../ja/rules/klondike.md)
 
 # Klondike
 
@@ -26,7 +26,7 @@ Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut j
 - **Enter / Spasi** — Ambil kartu di bawah kursor, lalu tekan lagi pada tumpukan target untuk meletakkannya.
 - **Esc** — Batalkan kartu yang Anda ambil, atau tinggalkan permainan.
 - **s** — Ambil kartu dari stok.
-- **+/-** — Ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
+- **+/-** — Ubah ukuran rangkaian: ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
 - **e** — Kirim kartu teratas buangan ke target terbaiknya dari mana saja, tanpa memindahkan kursor.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.

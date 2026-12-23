@@ -25,11 +25,7 @@ const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
 const SCREEN_200: Rect = Rect::new(0, 0, 200, 60);
 
 fn screen_lines(terminal: &Terminal<TestBackend>) -> Vec<String> {
-    let buffer = terminal.backend().buffer();
-    let area = buffer.area;
-    (0..area.height)
-        .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
-        .collect()
+    crate::test_support::buffer_lines(terminal.backend().buffer())
 }
 
 fn draw_docked(screen: Rect, side: DockSide, locale: Locale) -> (Vec<String>, Rect) {
@@ -174,11 +170,10 @@ fn the_docked_footer_shows_the_dock_and_focus_hints_at_docking_width() {
 fn the_narrowest_dock_keeps_a_free_cell_at_each_footer_border_and_whole_hints() {
     let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, Locale::EnUs);
     let footer = row_of(&lines, dock::parts(rect).footer.y);
-    let segment: Vec<char> = footer
-        .chars()
-        .skip(usize::from(rect.x))
-        .take(usize::from(rect.width))
-        .collect();
+    let segment: Vec<char> =
+        crate::test_support::slice_cells(footer, usize::from(rect.x), usize::from(rect.right()))
+            .chars()
+            .collect();
     assert_eq!(segment[1], ' ', "{footer:?}");
     assert_eq!(segment[segment.len() - 2], ' ', "{footer:?}");
     assert!(footer.contains("d Dock"), "{footer:?}");
@@ -301,13 +296,13 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
 /// The top row of the docked window at `rect` as chars, the char index where the placement
 /// label starts inside it, and the title text shown before the border cell next to the label.
 fn docked_top(lines: &[String], rect: Rect, side: DockSide) -> (String, String, char) {
-    let top: Vec<char> = row_of(lines, rect.y).chars().collect();
-    let segment: Vec<char> = top
-        .iter()
-        .skip(usize::from(rect.x))
-        .take(usize::from(rect.width))
-        .copied()
-        .collect();
+    let segment: Vec<char> = crate::test_support::slice_cells(
+        row_of(lines, rect.y),
+        usize::from(rect.x),
+        usize::from(rect.right()),
+    )
+    .chars()
+    .collect();
     let label: Vec<char> = dock::button_label_for(rect, side, true).chars().collect();
     let at = segment
         .windows(label.len())

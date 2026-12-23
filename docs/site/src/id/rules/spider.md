@@ -1,4 +1,4 @@
-[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · **Bahasa Indonesia** · [Română](../../ro/rules/spider.md)
+[English (US)](../../rules/spider.md) · [Polski](../../pl/rules/spider.md) · [Deutsch](../../de/rules/spider.md) · [Français](../../fr/rules/spider.md) · [Italiano](../../it/rules/spider.md) · [Português (Brasil)](../../pt-br/rules/spider.md) · [Українська](../../uk/rules/spider.md) · [Nederlands](../../nl/rules/spider.md) · [Español](../../es/rules/spider.md) · [čeština](../../cs/rules/spider.md) · [svenska](../../sv/rules/spider.md) · [Türkçe](../../tr/rules/spider.md) · **Bahasa Indonesia** · [Română](../../ro/rules/spider.md) · [简体中文](../../zh/rules/spider.md) · [日本語](../../ja/rules/spider.md)
 
 # Laba-laba
 
@@ -26,7 +26,7 @@ Susun delapan rangkaian lengkap satu jenis, dari raja turun ke as. Setiap rangka
 - **Enter / Spasi** — Ambil kartu di bawah kursor, lalu tekan lagi pada tumpukan target untuk meletakkannya.
 - **Esc** — Batalkan kartu yang Anda ambil, atau tinggalkan permainan.
 - **s** — Bagikan baris baru dari stok.
-- **+/-** — Ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
+- **+/-** — Ubah ukuran rangkaian: ambil lebih banyak atau lebih sedikit kartu dari satu kolom.
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.

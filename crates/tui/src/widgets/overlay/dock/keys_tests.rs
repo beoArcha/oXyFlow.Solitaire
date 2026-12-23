@@ -71,12 +71,12 @@ fn render_docked(
 }
 
 fn dock_lines(terminal: &Terminal<TestBackend>, rect: Rect) -> Vec<String> {
-    let buffer = terminal.backend().buffer();
-    (rect.y..rect.bottom())
-        .map(|y| {
-            (rect.x..rect.right())
-                .map(|x| buffer[(x, y)].symbol())
-                .collect()
+    crate::test_support::buffer_lines(terminal.backend().buffer())
+        .into_iter()
+        .skip(usize::from(rect.y))
+        .take(usize::from(rect.height))
+        .map(|line| {
+            crate::test_support::slice_cells(&line, usize::from(rect.x), usize::from(rect.right()))
         })
         .collect()
 }
@@ -151,7 +151,8 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
         i18n::set_locale(locale);
         for width in 26_u16..=56 {
             for row in dock_view::body(&HelpWindow::new(), width) {
-                let used = row.lead.chars().count() + row.text.chars().count();
+                let used =
+                    crate::widgets::text::width(&row.lead) + crate::widgets::text::width(&row.text);
                 assert!(
                     used <= usize::from(width),
                     "{} width {width}: {used} > {width} in {row:?}",
@@ -187,14 +188,12 @@ fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
                 locale.id(),
                 row.keys
             );
-            for word in row.text.split_whitespace() {
-                assert!(
-                    joined.contains(word),
-                    "{} {screen:?} {side:?}: clipped word {word:?} from {:?}",
-                    locale.id(),
-                    row.text
-                );
-            }
+            assert!(
+                crate::test_support::contains_wrapped(&joined, &row.text),
+                "{} {screen:?} {side:?}: clipped description {:?}",
+                locale.id(),
+                row.text
+            );
         }
     }
     let max = dock::max_scroll(&HelpWindow::new(), rect);

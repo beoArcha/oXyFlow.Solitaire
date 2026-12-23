@@ -65,11 +65,7 @@ fn rendered(state: &MovesWindow) -> String {
 }
 
 fn lines_of(terminal: &Terminal<TestBackend>) -> Vec<String> {
-    let buffer = terminal.backend().buffer();
-    let area = buffer.area;
-    (0..area.height)
-        .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
-        .collect()
+    crate::test_support::buffer_lines(terminal.backend().buffer())
 }
 
 fn rendered_at(state: &MovesWindow, locale: Locale) -> String {
@@ -100,19 +96,13 @@ fn rendered_at(state: &MovesWindow, locale: Locale) -> String {
             draw(frame, area, state, &ctx);
         })
         .unwrap_or_else(|never| match never {});
-    terminal
-        .backend()
-        .buffer()
-        .content()
-        .iter()
-        .map(|cell| cell.symbol())
-        .collect()
+    lines_of(&terminal).join("\n")
 }
 
 fn find(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u16)> {
     lines_of(terminal).iter().enumerate().find_map(|(y, line)| {
         let byte = line.find(needle)?;
-        let x = line[..byte].chars().count();
+        let x = crate::widgets::text::width(&line[..byte]);
         Some((u16::try_from(x).ok()?, u16::try_from(y).ok()?))
     })
 }

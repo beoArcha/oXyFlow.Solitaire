@@ -183,13 +183,13 @@ fn every_panel_entry_and_the_guide_fit_at_130x40_with_both_panels_open() {
             let mut h = board_game(locale, variant, 5, 130, 40);
             set_locale(locale);
             let lines = h.lines();
-            let panel: Vec<String> = lines
-                .iter()
-                .map(|l| l.chars().skip(100).collect())
-                .collect();
             let chrome = board(&h).chrome();
             let guide = chrome.guide.expect("guide panel at 130x40");
             let moves = chrome.moves.expect("moves panel at 130x40");
+            let panel: Vec<String> = lines
+                .iter()
+                .map(|l| crate::test_support::slice_cells(l, usize::from(guide.x), usize::MAX))
+                .collect();
             let guide_text = panel[..usize::from(guide.height)].join("\n");
             let moves_text = panel[usize::from(moves.y)..].join("\n");
             assert!(
@@ -248,13 +248,13 @@ fn panel_game(
 
 fn assert_guide_keys_and_headings(h: &mut Harness, locale: Locale, context: &str) {
     let lines = h.lines();
-    let panel: Vec<String> = lines
-        .iter()
-        .map(|l| l.chars().skip(100).collect())
-        .collect();
     let chrome = board(h).chrome();
     let guide = chrome.guide.expect("guide panel");
     let moves = chrome.moves.expect("moves panel");
+    let panel: Vec<String> = lines
+        .iter()
+        .map(|l| crate::test_support::slice_cells(l, usize::from(guide.x), usize::MAX))
+        .collect();
     let guide_text = panel[..usize::from(guide.height)].join("\n");
     let moves_text = panel[usize::from(moves.y)..].join("\n");
     assert!(

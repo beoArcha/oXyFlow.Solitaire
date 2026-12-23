@@ -20,7 +20,7 @@ use crate::i18n::{self, Locale};
 use crate::input::{action_for_key, action_for_overlay_key};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 use crate::theme::{Theme, ThemeId};
 use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
 
@@ -103,11 +103,7 @@ fn render(
 }
 
 fn lines_of(terminal: &Terminal<TestBackend>) -> Vec<String> {
-    let buffer = terminal.backend().buffer();
-    let area = buffer.area;
-    (0..area.height)
-        .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
-        .collect()
+    crate::test_support::buffer_lines(terminal.backend().buffer())
 }
 
 fn text_of(terminal: &Terminal<TestBackend>) -> String {
@@ -120,7 +116,7 @@ fn position_of(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u
         .enumerate()
         .find_map(|(row, line)| {
             let byte = line.find(needle)?;
-            let column = line[..byte].chars().count();
+            let column = crate::widgets::text::width(&line[..byte]);
             Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
         })
 }
@@ -157,7 +153,7 @@ pub(super) fn assert_renders_cleanly(
             assert!(!text.contains(glyph), "{context}: {glyph}");
         }
     } else if !shows_card_font_glyphs(modal) {
-        assert!(text.chars().all(is_wgl4_or_romanian), "{context}");
+        assert!(text.chars().all(is_wgl4_or_locale_script), "{context}");
     }
 }
 
@@ -445,7 +441,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
 #[test]
 fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
     use crate::celebration::{self, CelebrationId};
-    use crate::test_support::is_wgl4_or_romanian;
+    use crate::test_support::is_wgl4_or_locale_script;
 
     let now = Instant::now();
     for id in CelebrationId::ALL {
@@ -473,7 +469,7 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
                 assert!(text.contains(&*i18n::t("help.overlay.menu")));
                 for ch in text.chars() {
                     if unicode {
-                        assert!(is_wgl4_or_romanian(ch), "{id:?} {locale:?}: {ch:?}");
+                        assert!(is_wgl4_or_locale_script(ch), "{id:?} {locale:?}: {ch:?}");
                     } else if locale == Locale::EnUs {
                         assert!(ch.is_ascii(), "{id:?} EnUs ascii: {ch:?}");
                     }

@@ -1,4 +1,4 @@
-[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · **svenska** · [Türkçe](../../tr/rules/klondike.md) · [Bahasa Indonesia](../../id/rules/klondike.md) · [Română](../../ro/rules/klondike.md)
+[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · [čeština](../../cs/rules/klondike.md) · **svenska** · [Türkçe](../../tr/rules/klondike.md) · [Bahasa Indonesia](../../id/rules/klondike.md) · [Română](../../ro/rules/klondike.md) · [简体中文](../../zh/rules/klondike.md) · [日本語](../../ja/rules/klondike.md)
 
 # Klondike
 
@@ -26,7 +26,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en f
 - **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
 - **s** — Dra ett kort från talongen.
-- **+/-** — Ta upp fler eller färre kort i en kolumn.
+- **+/-** — Ändra sekvensstorleken: ta upp fler eller färre kort i en kolumn.
 - **a** — Skicka korten under markören till bästa målet.
 - **e** — Skicka kasthögens översta kort till dess bästa mål varifrån som helst, utan att flytta markören.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.

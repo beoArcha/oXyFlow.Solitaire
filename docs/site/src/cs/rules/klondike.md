@@ -1,4 +1,4 @@
-[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · **čeština** · [svenska](../../sv/rules/klondike.md) · [Türkçe](../../tr/rules/klondike.md) · [Bahasa Indonesia](../../id/rules/klondike.md) · [Română](../../ro/rules/klondike.md)
+[English (US)](../../rules/klondike.md) · [Polski](../../pl/rules/klondike.md) · [Deutsch](../../de/rules/klondike.md) · [Français](../../fr/rules/klondike.md) · [Italiano](../../it/rules/klondike.md) · [Português (Brasil)](../../pt-br/rules/klondike.md) · [Українська](../../uk/rules/klondike.md) · [Nederlands](../../nl/rules/klondike.md) · [Español](../../es/rules/klondike.md) · **čeština** · [svenska](../../sv/rules/klondike.md) · [Türkçe](../../tr/rules/klondike.md) · [Bahasa Indonesia](../../id/rules/klondike.md) · [Română](../../ro/rules/klondike.md) · [简体中文](../../zh/rules/klondike.md) · [日本語](../../ja/rules/klondike.md)
 
 # Klondike
 
@@ -26,7 +26,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hrom�
 - **Enter / Mezerník** — Vezměte karty pod kurzorem a opětovným stiskem na cíli je pusťte.
 - **Esc** — Zrušte vzaté karty, nebo opusťte hru.
 - **s** — Otočte kartu z balíčku.
-- **+/-** — Vezměte více nebo méně karet sloupce.
+- **+/-** — Změňte velikost řady: vezměte více nebo méně karet sloupce.
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
 - **e** — Pošlete vrchní kartu odkládací hromádky z libovolného místa na její nejlepší cíl, bez posunu kurzoru.
 - **u / Ctrl+Z** — Vraťte poslední tah.

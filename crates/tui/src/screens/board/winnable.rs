@@ -324,7 +324,7 @@ impl BoardScreen {
             glyphs,
             self.drawn.reduced_motion,
             self.work_frame,
-            self.here_seconds(now),
+            self.here_seconds(now).or(Some(1)),
         );
         if !sample.is_some_and(|text| self.fact_visible(&text, now, glyphs)) {
             self.set_message(ASKED);

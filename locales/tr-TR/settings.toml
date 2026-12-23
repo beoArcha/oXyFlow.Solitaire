@@ -393,7 +393,7 @@ semi_automatic = "Yarı otomatik"
 automatic = "Otomatik"
 
 [hint_knowledge]
-player = "Oyuncunun bilgisi"
+player = "Oyuncu görünümü"
 full = "Tam bilgi"
 rules = "Yalnızca kurallar"
 

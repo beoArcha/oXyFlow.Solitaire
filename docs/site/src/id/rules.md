@@ -1,4 +1,4 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · **Bahasa Indonesia** · [Română](../ro/rules.md)
+[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · [Türkçe](../tr/rules.md) · **Bahasa Indonesia** · [Română](../ro/rules.md) · [简体中文](../zh/rules.md) · [日本語](../ja/rules.md)
 
 # Aturan
 
@@ -17,5 +17,5 @@
   - **Tiga Tikus Buta** — Susun empat rangkaian sejenis dari raja ke as; sepuluh kolom, dua kartu cadangan dan tidak ada stok.
 - [Golf](rules/golf.md) — Mainkan kartu kolom ke buangan bila tingkatnya satu lebih tinggi atau lebih rendah.
 - [TriPeaks](rules/tri_peaks.md) — Habiskan tiga puncak ke buangan dengan memainkan kartu satu tingkat lebih tinggi atau lebih rendah.
-- [Canfield](rules/canfield.md) — Susun empat fondasi naik dari peringkat dasar; cadangan 13 kartu mengisi kolom kosong.
-- [La Belle Lucie](rules/belle_lucie.md) — Delapan belas kipas terbuka menurun sesuai lambang, dua pembagian ulang, dan merci opsional.
+- [Canfield](rules/canfield.md) — Susun empat fondasi naik dari tingkat dasar; cadangan 13 kartu mengisi kolom kosong.
+- [La Belle Lucie](rules/belle_lucie.md) — Delapan belas kipas terbuka menurun sesuai jenis, dua pembagian ulang, dan merci opsional.

@@ -1,4 +1,4 @@
-[English (US)](../../rules/golf.md) · [Polski](../../pl/rules/golf.md) · [Deutsch](../../de/rules/golf.md) · [Français](../../fr/rules/golf.md) · [Italiano](../../it/rules/golf.md) · [Português (Brasil)](../../pt-br/rules/golf.md) · [Українська](../../uk/rules/golf.md) · [Nederlands](../../nl/rules/golf.md) · [Español](../../es/rules/golf.md) · [čeština](../../cs/rules/golf.md) · [svenska](../../sv/rules/golf.md) · [Türkçe](../../tr/rules/golf.md) · [Bahasa Indonesia](../../id/rules/golf.md) · **Română**
+[English (US)](../../rules/golf.md) · [Polski](../../pl/rules/golf.md) · [Deutsch](../../de/rules/golf.md) · [Français](../../fr/rules/golf.md) · [Italiano](../../it/rules/golf.md) · [Português (Brasil)](../../pt-br/rules/golf.md) · [Українська](../../uk/rules/golf.md) · [Nederlands](../../nl/rules/golf.md) · [Español](../../es/rules/golf.md) · [čeština](../../cs/rules/golf.md) · [svenska](../../sv/rules/golf.md) · [Türkçe](../../tr/rules/golf.md) · [Bahasa Indonesia](../../id/rules/golf.md) · **Română** · [简体中文](../../zh/rules/golf.md) · [日本語](../../ja/rules/golf.md)
 
 # Golf
 

@@ -1,10 +1,10 @@
-[English (US)](../../rules/belle_lucie.md) · [Polski](../../pl/rules/belle_lucie.md) · [Deutsch](../../de/rules/belle_lucie.md) · [Français](../../fr/rules/belle_lucie.md) · [Italiano](../../it/rules/belle_lucie.md) · [Português (Brasil)](../../pt-br/rules/belle_lucie.md) · [Українська](../../uk/rules/belle_lucie.md) · [Nederlands](../../nl/rules/belle_lucie.md) · [Español](../../es/rules/belle_lucie.md) · [čeština](../../cs/rules/belle_lucie.md) · [svenska](../../sv/rules/belle_lucie.md) · [Türkçe](../../tr/rules/belle_lucie.md) · **Bahasa Indonesia** · [Română](../../ro/rules/belle_lucie.md)
+[English (US)](../../rules/belle_lucie.md) · [Polski](../../pl/rules/belle_lucie.md) · [Deutsch](../../de/rules/belle_lucie.md) · [Français](../../fr/rules/belle_lucie.md) · [Italiano](../../it/rules/belle_lucie.md) · [Português (Brasil)](../../pt-br/rules/belle_lucie.md) · [Українська](../../uk/rules/belle_lucie.md) · [Nederlands](../../nl/rules/belle_lucie.md) · [Español](../../es/rules/belle_lucie.md) · [čeština](../../cs/rules/belle_lucie.md) · [svenska](../../sv/rules/belle_lucie.md) · [Türkçe](../../tr/rules/belle_lucie.md) · **Bahasa Indonesia** · [Română](../../ro/rules/belle_lucie.md) · [简体中文](../../zh/rules/belle_lucie.md) · [日本語](../../ja/rules/belle_lucie.md)
 
 # La Belle Lucie
 
 ## Tujuan
 
-Pindahkan semua 52 kartu ke empat fondasi, menyusun tiap lambang naik dari as ke raja.
+Pindahkan semua 52 kartu ke empat fondasi, menyusun tiap jenis naik dari as ke raja.
 
 ## Tata letak
 
@@ -14,8 +14,8 @@ Pindahkan semua 52 kartu ke empat fondasi, menyusun tiap lambang naik dari as ke
 ## Langkah
 
 - Pindahkan satu kartu sekaligus dari atas kipas.
-- Fondasi dimulai dengan as dan naik sesuai lambang hingga raja. Kartu tidak keluar dari fondasi.
-- Sebuah kipas menerima kartu satu tingkat lebih rendah dengan lambang yang sama.
+- Fondasi dimulai dengan as dan naik sesuai jenis hingga raja. Kartu tidak keluar dari fondasi.
+- Sebuah kipas menerima kartu satu tingkat lebih rendah dengan jenis yang sama.
 - Kipas kosong tetap kosong dan tidak menerima kartu.
 - Dua kali per permainan, tekan Shift+D atau klik slot pembagian ulang untuk mengumpulkan, mengocok, dan membagikan ulang kartu yang tersisa tiga-tiga.
 

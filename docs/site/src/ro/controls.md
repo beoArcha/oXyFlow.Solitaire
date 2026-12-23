@@ -1,4 +1,4 @@
-[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · **Română**
+[English (US)](../controls.md) · [Polski](../pl/controls.md) · [Deutsch](../de/controls.md) · [Français](../fr/controls.md) · [Italiano](../it/controls.md) · [Português (Brasil)](../pt-br/controls.md) · [Українська](../uk/controls.md) · [Nederlands](../nl/controls.md) · [Español](../es/controls.md) · [čeština](../cs/controls.md) · [svenska](../sv/controls.md) · [Türkçe](../tr/controls.md) · [Bahasa Indonesia](../id/controls.md) · **Română** · [简体中文](../zh/controls.md) · [日本語](../ja/controls.md)
 
 # Comenzi
 
@@ -23,8 +23,8 @@
 - **Shift+D** — Reîmparte evantaiele
 - **a** — Mutare rapidă
 - **e** — Grămadă: rapid
-- **+** — Mai multe cărți
-- **-** — Mai puține cărți
+- **+** — Mărime mai mare a secvenței
+- **-** — Mărime mai mică a secvenței
 - **u / Ctrl+Z** — Anulează (Joc)
 - **r / Ctrl+Y** — Refă
 - **h** — Indiciu

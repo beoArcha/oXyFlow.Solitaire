@@ -1,4 +1,4 @@
-[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · **Türkçe** · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md)
+[English (US)](../rules.md) · [Polski](../pl/rules.md) · [Deutsch](../de/rules.md) · [Français](../fr/rules.md) · [Italiano](../it/rules.md) · [Português (Brasil)](../pt-br/rules.md) · [Українська](../uk/rules.md) · [Nederlands](../nl/rules.md) · [Español](../es/rules.md) · [čeština](../cs/rules.md) · [svenska](../sv/rules.md) · **Türkçe** · [Bahasa Indonesia](../id/rules.md) · [Română](../ro/rules.md) · [简体中文](../zh/rules.md) · [日本語](../ja/rules.md)
 
 # Kurallar
 
@@ -17,5 +17,5 @@
   - **Üç Kör Fare** — Dört takım dizisini papazdan asa dizin; on sütun, iki yedek ve deste yok.
 - [Golf](rules/golf.md) — Sütun kartlarını, ıskarta üstündeki karttan bir sıra yüksek veya düşükse ıskartaya oynayın.
 - [TriPeaks](rules/tri_peaks.md) — Üç tepenin kartlarını, bir sıra yüksek veya düşük kart oynayarak ıskartaya temizleyin.
-- [Canfield](rules/canfield.md) — Temel sıradan yukarı dört temel deste kurun; 13 kartlık yedek boş sütunları doldurur.
+- [Canfield](rules/canfield.md) — Temel sıradan yukarı dört temel kurun; 13 kartlık yedek boş sütunları doldurur.
 - [La Belle Lucie](rules/belle_lucie.md) — Aynı takımda aşağı dizilen on sekiz açık yelpaze; iki yeniden dağıtım ve isteğe bağlı merci.

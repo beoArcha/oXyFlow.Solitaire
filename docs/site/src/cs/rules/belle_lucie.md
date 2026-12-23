@@ -1,4 +1,4 @@
-[English (US)](../../rules/belle_lucie.md) · [Polski](../../pl/rules/belle_lucie.md) · [Deutsch](../../de/rules/belle_lucie.md) · [Français](../../fr/rules/belle_lucie.md) · [Italiano](../../it/rules/belle_lucie.md) · [Português (Brasil)](../../pt-br/rules/belle_lucie.md) · [Українська](../../uk/rules/belle_lucie.md) · [Nederlands](../../nl/rules/belle_lucie.md) · [Español](../../es/rules/belle_lucie.md) · **čeština** · [svenska](../../sv/rules/belle_lucie.md) · [Türkçe](../../tr/rules/belle_lucie.md) · [Bahasa Indonesia](../../id/rules/belle_lucie.md) · [Română](../../ro/rules/belle_lucie.md)
+[English (US)](../../rules/belle_lucie.md) · [Polski](../../pl/rules/belle_lucie.md) · [Deutsch](../../de/rules/belle_lucie.md) · [Français](../../fr/rules/belle_lucie.md) · [Italiano](../../it/rules/belle_lucie.md) · [Português (Brasil)](../../pt-br/rules/belle_lucie.md) · [Українська](../../uk/rules/belle_lucie.md) · [Nederlands](../../nl/rules/belle_lucie.md) · [Español](../../es/rules/belle_lucie.md) · **čeština** · [svenska](../../sv/rules/belle_lucie.md) · [Türkçe](../../tr/rules/belle_lucie.md) · [Bahasa Indonesia](../../id/rules/belle_lucie.md) · [Română](../../ro/rules/belle_lucie.md) · [简体中文](../../zh/rules/belle_lucie.md) · [日本語](../../ja/rules/belle_lucie.md)
 
 # La Belle Lucie
 
@@ -8,7 +8,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky a každou stavte v barv
 
 ## Rozložení
 
-- Sedmnáct vějířů drží po třech otočených kartách a osmnáctý vějíř jednu kartu.
+- Sedmnáct vějířů drží po třech odkrytých kartách a osmnáctý vějíř jednu kartu.
 - Není zde balíček ani odkládací hromádka. Místo na nové rozdání vedle cílových hromádek ukazuje, kolik nových rozdání zbývá.
 
 ## Tahy

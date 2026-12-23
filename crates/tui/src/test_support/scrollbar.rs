@@ -10,7 +10,8 @@ use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 
-use super::Harness;
+use super::{Harness, char_at_cell};
+use crate::widgets::text;
 
 /// Where the scroll bar of a screen is read from.
 #[derive(Clone, Copy)]
@@ -34,8 +35,8 @@ impl BarFrame {
     fn column_in(self, line: &str, (thumb, groove): (char, char)) -> Option<u16> {
         match self {
             Self::Screen => {
-                let pos = line.chars().position(|ch| ch == thumb || ch == groove)?;
-                u16::try_from(pos).ok()
+                let byte = line.find([thumb, groove])?;
+                u16::try_from(text::width(&line[..byte])).ok()
             }
             Self::WithoutPane => {
                 let trimmed = line.trim_end();
@@ -43,7 +44,7 @@ impl BarFrame {
                 if last != thumb && last != groove {
                     return None;
                 }
-                u16::try_from(trimmed.chars().count().saturating_sub(1)).ok()
+                u16::try_from(text::width(trimmed).saturating_sub(text::char_width(last))).ok()
             }
         }
     }
@@ -98,7 +99,7 @@ pub fn bar_column_in(lines: &[String], glyphs: (char, char), frame: BarFrame) ->
         .iter()
         .enumerate()
         .filter_map(|(row, line)| {
-            let ch = line.chars().nth(usize::from(x))?;
+            let ch = char_at_cell(line, usize::from(x))?;
             (ch == thumb || ch == groove)
                 .then(|| u16::try_from(row).ok().map(|r| (r, ch)))
                 .flatten()

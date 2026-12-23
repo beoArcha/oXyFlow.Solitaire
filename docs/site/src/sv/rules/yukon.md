@@ -1,4 +1,4 @@
-[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · [Español](../../es/rules/yukon.md) · [čeština](../../cs/rules/yukon.md) · **svenska** · [Türkçe](../../tr/rules/yukon.md) · [Bahasa Indonesia](../../id/rules/yukon.md) · [Română](../../ro/rules/yukon.md)
+[English (US)](../../rules/yukon.md) · [Polski](../../pl/rules/yukon.md) · [Deutsch](../../de/rules/yukon.md) · [Français](../../fr/rules/yukon.md) · [Italiano](../../it/rules/yukon.md) · [Português (Brasil)](../../pt-br/rules/yukon.md) · [Українська](../../uk/rules/yukon.md) · [Nederlands](../../nl/rules/yukon.md) · [Español](../../es/rules/yukon.md) · [čeština](../../cs/rules/yukon.md) · **svenska** · [Türkçe](../../tr/rules/yukon.md) · [Bahasa Indonesia](../../id/rules/yukon.md) · [Română](../../ro/rules/yukon.md) · [简体中文](../../zh/rules/yukon.md) · [日本語](../../ja/rules/yukon.md)
 
 # Yukon
 
@@ -28,7 +28,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en f
 - **Vänster/Höger/Upp/Ner** — Flytta markören. Upp och Ner väljer också ett kort inne i en kolumn.
 - **Enter / Blanksteg** — Ta upp korten under markören, tryck sedan igen på en målhög för att släppa dem.
 - **Esc** — Avbryt korten du tog upp, eller lämna spelet.
-- **+/-** — Ta upp fler eller färre kort i en kolumn.
+- **+/-** — Ändra sekvensstorleken: ta upp fler eller färre kort i en kolumn.
 - **a** — Skicka korten under markören till bästa målet.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.

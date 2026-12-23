@@ -125,7 +125,7 @@ fn the_focused_aid_row_is_explained_in_every_locale() {
             focus_in_tab(&mut h, canonical_tab(field), field);
             let text = h.text();
             assert!(
-                text.contains(t(aid.description_key()).as_ref()),
+                crate::test_support::contains_wrapped(&text, t(aid.description_key()).as_ref()),
                 "{locale:?} {aid:?}"
             );
         }

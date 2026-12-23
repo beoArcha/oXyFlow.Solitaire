@@ -250,7 +250,7 @@ fn scrollbar_never_cuts_row_text_in_any_offered_locale() {
             for (row, _) in bar_column_in(&lines, ('█', '░'), BarFrame::Screen) {
                 let line = &lines[usize::from(row)];
                 assert_eq!(
-                    line.chars().nth(gap_x),
+                    crate::test_support::char_at_cell(line, gap_x),
                     Some(' '),
                     "{locale:?} winnable={winnable_only} row={row}: {line:?}"
                 );

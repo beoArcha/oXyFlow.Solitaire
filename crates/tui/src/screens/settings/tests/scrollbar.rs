@@ -124,14 +124,7 @@ impl ScrollScreen {
 
     fn lines(&mut self) -> Vec<String> {
         self.draw();
-        let buffer = self.terminal.backend().buffer();
-        (0..buffer.area.height)
-            .map(|y| {
-                (0..buffer.area.width)
-                    .map(|x| buffer[(x, y)].symbol())
-                    .collect()
-            })
-            .collect()
+        crate::test_support::buffer_lines(self.terminal.backend().buffer())
     }
 
     fn lines_without_pane(&mut self) -> Vec<String> {
@@ -318,27 +311,22 @@ fn assert_rows_unclipped(locale: Locale, size: InterfaceSize, width: u16) {
         assert!(
             lines
                 .iter()
-                .all(|line| line.chars().count() <= usize::from(width))
+                .all(|line| crate::widgets::text::width(line) <= usize::from(width))
         );
         let focused_row = lines
             .iter()
             .find(|line| line.trim_start().starts_with('►'))
             .expect("focused row");
         assert_eq!(
-            focused_row.chars().nth(gap_x),
+            crate::test_support::char_at_cell(focused_row, gap_x),
             Some(' '),
             "{locale:?} {size:?} {width}: {focused_row:?}"
         );
         if focused_row.contains('◄') {
+            let before_gap = crate::test_support::slice_cells(focused_row, 0, gap_x);
+            let after_first = crate::test_support::slice_cells(focused_row, 1, gap_x);
             assert!(
-                focused_row.chars().take(gap_x).any(|ch| ch == '►')
-                    && focused_row
-                        .chars()
-                        .skip(1)
-                        .take(gap_x - 1)
-                        .collect::<String>()
-                        .trim_end()
-                        .ends_with('►'),
+                before_gap.contains('►') && after_first.trim_end().ends_with('►'),
                 "{locale:?} {size:?} {width}: right arrow cut in {focused_row:?}"
             );
         }

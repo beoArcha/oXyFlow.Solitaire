@@ -13,7 +13,7 @@ use crate::settings::Settings;
 use crate::solver::{DealCheck, Lane};
 use crate::storage::memory::MemoryStorage;
 use crate::terminal::INTERFACE_TICK;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
@@ -246,7 +246,7 @@ fn the_working_board_fits_100_by_30_in_every_offered_locale() {
         let lines = h.lines();
         let text = lines.join("\n");
         for ch in text.chars() {
-            assert!(is_wgl4_or_romanian(ch), "{locale:?}: {ch:?}");
+            assert!(is_wgl4_or_locale_script(ch), "{locale:?}: {ch:?}");
         }
         assert!(
             lines

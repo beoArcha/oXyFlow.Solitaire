@@ -20,7 +20,8 @@ use crate::theme::{Theme, UserTheme};
 
 use super::{
     AudioLog, ClipboardLog, ExporterLog, RecordingAudio, RecordingClipboard, RecordingExporter,
-    SharedStorage, StubSolver, StubState, TEST_VERSION, TRUE_COLOR, lines_without_pane, pane_cells,
+    SharedStorage, StubSolver, StubState, TEST_VERSION, TRUE_COLOR, buffer_lines,
+    lines_without_pane, pane_cells,
 };
 
 /// An application with its storage, doubles and terminal, driven one input at a time.
@@ -232,14 +233,11 @@ impl Harness {
 
     pub fn lines(&mut self) -> Vec<String> {
         let Harness { app, terminal, .. } = self;
+        terminal.clear().unwrap_or_else(|never| match never {});
         terminal
             .draw(|frame| app.draw(frame))
             .unwrap_or_else(|never| match never {});
-        let buffer = terminal.backend().buffer();
-        let area = buffer.area;
-        (0..area.height)
-            .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
-            .collect()
+        buffer_lines(terminal.backend().buffer())
     }
 
     pub fn text(&mut self) -> String {
@@ -253,6 +251,7 @@ impl Harness {
             caps,
             ..
         } = self;
+        terminal.clear().unwrap_or_else(|never| match never {});
         terminal
             .draw(|frame| app.draw(frame))
             .unwrap_or_else(|never| match never {});
@@ -279,7 +278,7 @@ impl Harness {
         let lines = self.lines();
         lines.iter().enumerate().find_map(|(row, line)| {
             let byte = line.find(needle)?;
-            let column = line[..byte].chars().count();
+            let column = crate::widgets::text::width(&line[..byte]);
             Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
         })
     }
