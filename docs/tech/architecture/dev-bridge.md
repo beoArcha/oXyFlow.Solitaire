@@ -9,6 +9,7 @@ Default and release builds exclude all bridge and dev-log code (`--dev-bridge` a
 - [Building and starting](#building-and-starting)
 - [Protocol commands (`stdin`)](#protocol-commands-stdin)
 - [The mouse](#the-mouse)
+  - [Targets by name](#targets-by-name)
 - [Rule options of a deal](#rule-options-of-a-deal)
 - [What a start offers](#what-a-start-offers)
 - [Actions by id](#actions-by-id)

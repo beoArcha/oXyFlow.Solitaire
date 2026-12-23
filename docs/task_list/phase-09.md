@@ -20,7 +20,7 @@ Exit criteria:
 - the P8-02 report and the F-03 verdict are go;
 - a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
-Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 (parts a to f) → P8-25 (T-105), and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan; the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the new languages, which wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
+Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 (parts a to f) → P8-25 (T-105), and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan, then what it found (P9-79) and the missing scenarios (P9-80); the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the last texts of the five languages (P9-29), whose words are done; the words of Chinese and Japanese (P9-49), then their translations (P9-23 and P9-24), which also wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
 Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E scenarios, DRAFT until P7-01 of phase 8 is merged; they may then run at any time). M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).
 
@@ -453,8 +453,9 @@ One PR per piece. The rules, the structure and the acceptance are in `phase-07.m
 
 Owner decision 2026-12-03, T-62. Swedish also serves readers of Danish and Norwegian. Since 2026-12-12
 (T-84) five of them, P9-18 to P9-22, are translated in phase 8 with the texts the game has then, and P9-17 comes before them.
-P9-29 adds the last texts here and turns them on. Chinese and Japanese, P9-23 and P9-24, wait for P9-16 and for the last
-texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the difficulty texts of P9-26, T-70).
+P9-29 adds the last texts here. Chinese and Japanese, P9-23 and P9-24, wait for P9-16, for the last
+texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the difficulty texts of P9-26, T-70) and for their words
+in P9-49: the words come first, and the translations follow from them (owner, 2026-12-23).
 
 ### P9-16 — Text width: characters that take two cells
 
@@ -475,8 +476,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 ### P9-29 — The last texts of the five languages from phase 8
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31. The part of P9-49 for these five languages is done; its part for
-  `ja-JP` and `zh-CN` is not needed here.
+- **Depends on:** P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31, P9-49 (its part for these five languages is done)
 - **Files:** `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, `docs/tech/glossaries/**`
 - **Scope:** the texts that are new or changed since P9-18 to P9-22, found with `git diff` of `locales/en-US` from the
   commit that the glossary of each language names (T-84), in the words of that glossary; then `complete = true` (P9-64 already turned the five on, T-104, so here they only get the later texts). One commit per language on one branch.
@@ -494,11 +494,12 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 
 - **Owner:** Small (implementer DeepSeek Flash, one step per language on one branch; reviewer Opus)
 - **Priority:** P3. Owner request 2026-12-17, after P8-67.
-- **Depends on:** P8-67; `ja-JP` and `zh-CN` when P9-23 and P9-24 are done
+- **Depends on:** P8-67
 - **Progress:** the five languages `cs-CZ`, `sv-SE`, `tr-TR`, `id-ID` and `ro-RO` are done (2026-12-21); the card stays open for
-  `ja-JP` and `zh-CN`.
+  `ja-JP` and `zh-CN`. Owner decision 2026-12-23: their words come first, and the translations P9-23 and P9-24 follow from them.
 - **Files:** `docs/tech/glossaries/one-word-per-concept.md`, `docs/tech/glossaries/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}.md`,
-  `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, later the same for `ja-JP` and `zh-CN`, tests
+  `locales/{cs-CZ,sv-SE,tr-TR,id-ID,ro-RO}/*.toml`, tests; for `ja-JP` and `zh-CN` only the table, since their texts and glossaries
+  are written in P9-23 and P9-24
 - **Problem:** P8-67 fixed one word per concept only in the eight older translations; the term table has no column for the
   languages added in phase 9, so a deal, a hint and help, a goal and a target may still have several words or share one.
 - **Fix:** first add a column per new language to the table of `one-word-per-concept.md`, by the rules of its section 1
@@ -510,7 +511,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 ### P9-23 — Translation: Simplified Chinese (`zh-CN`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31
+- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31, P9-49, P9-79
 - **Files:** `locales/zh-CN/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the card and solitaire terms of the region; texts stay within the cells, not the characters, of the English layout.
@@ -520,7 +521,7 @@ texts of the game (P8-05, P8-32, P9-06, the player P9-30 and P9-31, and the diff
 ### P9-24 — Translation: Japanese (`ja-JP`)
 
 - **Owner:** Small (translation), Medium (review by another model)
-- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31
+- **Depends on:** P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31, P9-49, P9-79
 - **Files:** `locales/ja-JP/*.toml`, `docs/tech/glossaries/**` (a new glossary for this language)
 - **Scope:** first the glossary: the usual names of the games, piles and actions in this language, with sources. Then all
   texts in natural language, not word by word, and `complete = true`. Use the polite form (です/ます) in sentences and short noun forms on buttons; texts stay within the cells, not the characters, of the English layout.
@@ -1358,6 +1359,120 @@ from a clean board.
 - **Out of scope:** new log lines, levels, "once" rules, and any text the player sees.
 - **Acceptance:** a search for `%error` and `error = %` in `src/` and `crates/` finds only the two texts named above; a test shows
   that the error itself, not its text, reaches the log for a failed write of the settings and a failed read of the personal bests.
+
+### P9-79 — The game and its documents say what the test plan found
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-23; the differences between code and texts listed in "Open questions" of the
+  [test plan](../tech/ui-test-plan.md#open-questions) (P9-01). Before the last translations are checked, since it changes English texts.
+- **Depends on:** P9-01
+- **Files:** `crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`, `crates/tui/src/screens/main_menu/seed.rs`,
+  `crates/tui/src/accessibility_tests.rs`, `locales/*/{rules,board}.toml`, `locales/ro-RO/menu.toml`,
+  `docs/tech/ui-test-plan.md`, `docs/site/src/**` (only what `cargo xtask-art site-pages` writes), tests
+- **Scope:**
+  - **How to play, controls:** Canfield and the Scorpion family list the winnable check, as every game with a solver does. A test
+    ties the list to the solver of the family, so a new solver cannot be forgotten.
+  - **How to play, mouse note:** the Yukon page says that in Australian Patience a click on the stock draws; the page of La Belle
+    Lucie says that a click on the redeal place deals the fans again. Both in the pattern of the present Scorpion note, in all
+    languages that are offered; `zh-CN` and `ja-JP` get the English text, and P9-23 and P9-24 translate it.
+  - **Seed field:** a click on the field gives it the focus back, also when a button has it.
+  - **Accessibility test:** the list of refused moves also holds `no_redeals_left` and `merci_unavailable`, and the name of the test
+    says that it runs in every offered language. Both texts must then start with the words of the other refusals and have at most 40
+    characters, as the test asks; in 11 languages, English among them, they do not, so they are made shorter.
+  - **Letters lost as `?`:** five texts that came with La Belle Lucie show question marks for letters: `board.error.merci_unavailable`
+    in `pt-BR`, `sv-SE` and `tr-TR`, `board.error.no_redeals_left` in `ro-RO`, and the line of the game in `menu.toml` of `ro-RO`, which is
+    also on the player site. They get their letters back, and a test refuses a `?` between two letters in any text of any language.
+    P9-74 repaired the same fault in Ukrainian.
+- **Out of scope:** a mouse button for the automatic card size (`0`) and for the export in the `Do:` row (P9-04); the new
+  scenarios (P9-80).
+- **Acceptance:** a test per point of the code that fails before the fix; the pages and the seed screen are looked at through
+  `--dev-bridge` at 100×30 in English, Polish and the language with the longest new note; the points solved here leave the open
+  questions of the test plan.
+
+### P9-80 — Scenarios for the five families that have none
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-23. The baseline scenarios show the boards of Klondike, Spider, FreeCell, Pyramid and Yukon
+  only.
+- **Depends on:** P9-01, P9-79
+- **Files:** `dev/scenarios/**`, `dev/scenarios/README.md`, `xtask/src/scenarios/**` (the extra size of two scenarios); the code of a screen only if a frame shows a fault there
+- **Scope:** five parts, one new file in `dev/scenarios/` and one small commit each, in one pull request; the extra size
+    of `klondike` and `spider` is a commit of its own before them.
+  - **Form:** as `klondike.jsonl`, `pyramid.jsonl` and `yukon.jsonl`: a `start` without a size, the steps, named snapshots, `quit`, and
+    a row in the table of the README. Every file has the frame `board` (the deal, seed 12345) and the frame `quick-options` (key `o`).
+    The other frames are named below; each picture of a new rule set or position starts from its own `start`.
+  - **Keys only:** the steps are `key` commands. The runner also runs these files at 80×24, where a key does nothing, but `play`
+    and a `mouse` target are refused and would fail the run.
+  - **Seeds:** a frame that needs a certain position says "seed to be found": the seed and the keys are looked for over
+    `--dev-bridge` and then written into the scenario. No seed is guessed.
+  - **Sizes:** the four sizes of the baseline run (80×24 shows only the size notice). 200×60 joins the baseline for two games only,
+    `klondike` (the game played most) and `spider` (ten columns, the widest board), so that the wide side panels, which are drawn from
+    180 columns (interface size M), and the largest cards beside them are checked at each run without a longer run for all the
+    others. The runner in `xtask` gets the extra size for these two names; an explicit `--viewport` still replaces the whole list.
+    The five new files run at 200×60 once by hand with `--viewport 200x60`. The README names both.
+  - **a — Scorpion** (`scorpion.jsonl`: Scorpion, Wasp, Three Blind Mice). The family has the longest columns, because any face-up card
+    moves with everything on it, and its three games differ in the deal and in the empty column.
+
+    | Frame | Why |
+    |---|---|
+    | `board` (Scorpion) | four columns start with three face-down cards, which small cards show as one counted row; a stock without a waste |
+    | `after-deal` (Scorpion, key `s`) | the three stock cards lie on the first three columns, and the stock place is empty for good |
+    | `picked` (Scorpion, seed to be found) | a buried card is picked: the marks and the aura go around the whole group, and its targets are marked |
+    | `long-column` (Scorpion, seed to be found) | a column of more than 13 cards: the steps shrink or a smaller card is taken, and the last card stays whole above the two rows |
+    | `wasp-empty-column` (Wasp, seed to be found) | a card that is no king is picked and the empty column is a target, the one rule that is different from Scorpion |
+    | `mice-board` (Three Blind Mice, seed 12345) | ten columns and two reserve places beside the four foundations, the widest board of the family, without a stock |
+    | `mice-reserve` (Three Blind Mice, seed to be found) | a reserve card is picked, with its targets in the columns |
+
+    Look closest at 100×30 (ten columns, long columns) and at 200×60 (the largest cards beside both panels).
+  - **b — Golf** (`golf.jsonl`). There are no foundations: seven short columns, the stock and the waste, and every card goes to the waste.
+
+    | Frame | Why |
+    |---|---|
+    | `board` | seven columns of five face-up cards, and a top row with the stock and the waste only |
+    | `picked` (seed to be found) | the waste is the only target of a picked card, marked in the top row, far from the card |
+    | `empty-column` (seed to be found) | a cleared column stays an empty place that takes no card |
+    | `stock-empty` (sixteen times `s`, seed to be found) | the spent stock shows that no pass is left; the seed leaves a move, else the no moves dialog covers the board |
+
+    `quick-options` keeps its waste key row here, although no card ever leaves the waste. Look closest at 100×30 and 160×50.
+  - **c — TriPeaks** (`tripeaks.jsonl`). The only board of its layout: three peaks of overlapping cards with the stock and the waste under them.
+
+    | Frame | Why |
+    |---|---|
+    | `board` | rows of 3, 6, 9 and 10 cards, only the last one face up; the ten cards of the last row touch each other and set the width |
+    | `picked` (seed to be found) | a free card between two neighbors is picked: its aura has no free cell at the sides, and the target is the waste under the peaks |
+    | `opened` (seed to be found) | two neighbors of the last row are gone: the card they covered is face up, and the free table shows between the peaks |
+    | `stock-empty` (23 times `s`, seed to be found) | the spent stock in the row under the peaks; the seed leaves a move, as in Golf |
+
+    Look closest at 100×30 (the four rows, the row under them and the two rows of the controls strip share 30 rows) and at 200×60.
+  - **d — Canfield** (`canfield.jsonl`). The fullest top row: the stock, a fanned waste, the reserve and four foundations over four columns.
+
+    | Frame | Why |
+    |---|---|
+    | `board` | the reserve with its count, one foundation filled, and the base rank in the three empty ones |
+    | `waste` (key `s`) | three waste cards side by side between the stock and the reserve: no card may touch or hide the next pile |
+    | `picked` (seed to be found) | a whole column is picked, since by default no part of it moves, and the columns that take it are marked |
+    | `turned-over` (twelve times `s`, seed to be found) | the empty stock shows that the waste can be turned back; the seed leaves this state without a dialog |
+    | `reserve-empty` (seed to be found) | the reserve is an empty place without a count, and an empty column waits for a card |
+
+    Look closest at 100×30, where the top row is the tightest, and at 160×50 with both panels.
+  - **e — La Belle Lucie** (`belle_lucie.jsonl`). The only board of sideways fans, the only one with a redeal place, and the only game
+    without a solver.
+
+    | Frame | Why |
+    |---|---|
+    | `board` | eighteen fans in three rows of six, and the redeal place with its key and the count 2 |
+    | `picked` (seed to be found) | the top card of a fan is picked, with a fan and a foundation as targets; the covered cards keep their rank and suit |
+    | `long-fan` (seed to be found) | a fan of more than three cards: its row moves closer together and no fan covers the next one |
+    | `no-redeals` (seed 42, twice `D`) | the redeal place shows that none is left, not by color alone |
+    | `merci` (seed 42, rule option `belle_lucie_merci`, twice `D`) | the redeal place has the badge of the free extraction |
+
+    In `quick-options` the row of the winnable check says that this game has none. Seed 42 is used by the tests of this board
+    (`crates/tui/src/screens/board/tests/belle_lucie.rs`). Look closest at 100×30, where all eighteen fans have to fit, and at 200×60.
+- **Out of scope:** new linter rules or exceptions, a new default size for all scenarios, and scenarios of other screens.
+- **Acceptance:** for each part `cargo xtask-art scenarios --strict <name>` ends without an error or a finding of the layout linter, at the
+  four sizes and with `--viewport 200x60`; a test shows that only `klondike` and `spider` run at 200×60 by default, and both are clean
+  there; every picture is looked at, and the pull request shows one of each part. A fault of a screen is
+  fixed in its own commit with a test, or reported when the fix is larger than this card.
 
 ## The five translated languages, offered now (2026-12-19)
 
