@@ -4,8 +4,8 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Position;
 
+use crate::text;
 use crate::theme::Theme;
-use crate::widgets::text;
 
 use super::pane_bounds;
 

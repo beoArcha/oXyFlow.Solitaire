@@ -9,7 +9,7 @@ use super::{FRAME_ROWS, GAME_TITLE_KEY, SIDE};
 use crate::action::BoardCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
-use crate::widgets::text::columns_of;
+use crate::text::columns_of;
 
 pub fn text() -> String {
     let key = primary_key(BoardCommand::NewGame).unwrap_or_default();

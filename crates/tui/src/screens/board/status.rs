@@ -14,8 +14,8 @@ use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::solver::Proof;
+use crate::text::{clip, width as text_width};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
-use crate::widgets::text::{clip, width as text_width};
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";

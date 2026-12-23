@@ -10,9 +10,9 @@ use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::{KeySpec, primary_key};
 use crate::screens::settings::unavailable_reason_key;
+use crate::text::width as text_width;
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
-use crate::widgets::text::width as text_width;
 
 const WIN_ENABLED_KEY: &str = "settings.row.win_enabled";
 const MUTE_NOW_KEY: &str = "common.dialog.win_mute_now";

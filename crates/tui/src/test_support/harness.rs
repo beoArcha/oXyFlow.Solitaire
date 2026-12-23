@@ -278,7 +278,7 @@ impl Harness {
         let lines = self.lines();
         lines.iter().enumerate().find_map(|(row, line)| {
             let byte = line.find(needle)?;
-            let column = crate::widgets::text::width(&line[..byte]);
+            let column = crate::text::width(&line[..byte]);
             Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
         })
     }

@@ -16,8 +16,8 @@ use crate::mouse::{contains, left_press};
 use crate::screens::focus::marker;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::TerminalKind;
+use crate::text::columns_of as width_of;
 use crate::theme::Token;
-use crate::widgets::text::columns_of as width_of;
 
 /// Rows needed by the framed banner (top border, prompt, buttons, bottom border).
 pub(super) const HEIGHT: u16 = 4;

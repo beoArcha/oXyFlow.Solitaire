@@ -11,8 +11,8 @@ use crate::i18n::t;
 use crate::screens::variant_label_key;
 use crate::solver::Proof;
 use crate::storage::{GameRecord, Outcome};
+use crate::text::{pad_left, pad_right, width as text_width};
 use crate::theme::Token;
-use crate::widgets::text::{pad_left, pad_right, width as text_width};
 use oxysol_core::Variant;
 
 const NONE: &str = "-";

@@ -62,7 +62,7 @@ const ASCII_BORDER: border::Set<'static> = border::Set {
     horizontal_bottom: "-",
 };
 
-pub(super) use crate::widgets::text::columns_of;
+pub(super) use crate::text::columns_of;
 
 fn button_width(button: &Button, scale: DialogScale) -> u16 {
     columns_of(&button.label).saturating_add(scale.marker_columns)
@@ -92,7 +92,7 @@ pub fn centered(area: Rect, width: u16, height: u16) -> Rect {
 
 /// How many rows `text` takes when wrapped to `width` cells; an empty line takes one row.
 pub fn wrapped_rows(text: &str, width: u16) -> u16 {
-    let rows = crate::widgets::text::wrap(text, usize::from(width.max(1))).len();
+    let rows = crate::text::wrap(text, usize::from(width.max(1))).len();
     u16::try_from(rows.max(1)).unwrap_or(u16::MAX)
 }
 

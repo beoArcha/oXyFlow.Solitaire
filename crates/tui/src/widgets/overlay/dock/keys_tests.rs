@@ -151,8 +151,7 @@ fn every_docked_keys_row_fits_every_allowed_width_in_all_locales() {
         i18n::set_locale(locale);
         for width in 26_u16..=56 {
             for row in dock_view::body(&HelpWindow::new(), width) {
-                let used =
-                    crate::widgets::text::width(&row.lead) + crate::widgets::text::width(&row.text);
+                let used = crate::text::width(&row.lead) + crate::text::width(&row.text);
                 assert!(
                     used <= usize::from(width),
                     "{} width {width}: {used} > {width} in {row:?}",

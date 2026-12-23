@@ -3,6 +3,11 @@
 
 use std::time::{Duration, Instant};
 
+/// Interval between ticks of the interface loop. Each tick advances notices, audio playback,
+/// the win dialog animation, auto-finish, solver polling, search dialog delays, and sample
+/// cleanup, then redraws the frame so the board clock and solver work sign advance.
+pub const INTERFACE_TICK: Duration = Duration::from_millis(200);
+
 /// Source of the current [`Instant`]. The interactive loop uses [`SystemClock`]; tests and
 /// headless runs use [`VirtualClock`].
 pub trait Clock {

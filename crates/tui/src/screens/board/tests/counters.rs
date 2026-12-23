@@ -8,7 +8,7 @@ use crate::screens::board::counters::{stock_text, stock_text_of};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{PLAIN, is_wgl4_or_locale_script};
-use crate::widgets::text::width as cell_width;
+use crate::text::width as cell_width;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const PYRAMID: Variant = Variant::Pyramid(PyramidRules::Relaxed);

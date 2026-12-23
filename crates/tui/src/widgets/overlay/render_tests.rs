@@ -116,7 +116,7 @@ fn position_of(terminal: &Terminal<TestBackend>, needle: &str) -> Option<(u16, u
         .enumerate()
         .find_map(|(row, line)| {
             let byte = line.find(needle)?;
-            let column = crate::widgets::text::width(&line[..byte]);
+            let column = crate::text::width(&line[..byte]);
             Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
         })
 }

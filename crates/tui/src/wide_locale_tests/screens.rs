@@ -26,9 +26,9 @@ use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::text;
 use crate::theme::Theme;
 use crate::widgets::overlay::{self, BoardView, WinState, WinSummary};
-use crate::widgets::text;
 
 #[test]
 fn main_menu_banner_and_clicks_work_at_100_by_30_in_wide_locale() {

@@ -17,7 +17,7 @@ use crate::i18n::{Catalog, Locale, TestCatalogGuard, load_catalog, set_locale, t
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, Outcome, SavedGame};
 use crate::test_support::Harness;
-use crate::widgets::text;
+use crate::text;
 
 /// The first of the ideographs the test texts are written with, and how many there are. They are
 /// used in turn, so a text of one key is not found inside the text of another.

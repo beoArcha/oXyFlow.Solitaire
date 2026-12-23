@@ -11,7 +11,7 @@ use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 
 use super::{Harness, char_at_cell};
-use crate::widgets::text;
+use crate::text;
 
 /// Where the scroll bar of a screen is read from.
 #[derive(Clone, Copy)]

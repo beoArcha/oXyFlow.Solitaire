@@ -16,8 +16,8 @@ use crate::input::{binding_for, primary_key};
 use crate::layout::{InterfaceSize, Scale};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Aid;
+use crate::text::width as text_width;
 use crate::theme::Token;
-use crate::widgets::text::width as text_width;
 
 /// The ring index of the first button, right after the aid rows.
 pub(super) const BUTTON_START: usize = AID_START + Aid::ALL.len();

@@ -311,7 +311,7 @@ fn assert_rows_unclipped(locale: Locale, size: InterfaceSize, width: u16) {
         assert!(
             lines
                 .iter()
-                .all(|line| crate::widgets::text::width(line) <= usize::from(width))
+                .all(|line| crate::text::width(line) <= usize::from(width))
         );
         let focused_row = lines
             .iter()

@@ -10,8 +10,8 @@ use ratatui::widgets::{Block, Widget};
 
 use super::{ASCII_BORDER, SIDE};
 use crate::screens::ViewCtx;
+use crate::text::{clip, width};
 use crate::theme::Token;
-use crate::widgets::text::{clip, width};
 
 fn border_set(ctx: &ViewCtx<'_>) -> border::Set<'static> {
     if ctx.glyphs.unicode {
@@ -29,9 +29,9 @@ fn short_title(name: &str, key: &str) -> String {
 #[cfg(feature = "dev")]
 fn wanted_columns(full: &str, name: &str, key: &str, columns: usize) -> u16 {
     if width(full) <= columns {
-        crate::widgets::text::columns_of(full)
+        crate::text::columns_of(full)
     } else {
-        crate::widgets::text::columns_of(&short_title(name, key))
+        crate::text::columns_of(&short_title(name, key))
     }
 }
 

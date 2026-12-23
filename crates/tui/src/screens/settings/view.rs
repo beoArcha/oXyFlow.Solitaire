@@ -21,10 +21,10 @@ use super::values::{
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
+use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
-use crate::widgets::text::width as text_width;
 
 /// Columns of the focus marker and the space after it at the start of a row.
 const MARKER_COLUMNS: u16 = 2;

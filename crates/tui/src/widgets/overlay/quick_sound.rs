@@ -19,9 +19,9 @@ use crate::screens::settings::dependencies::blocking_switch_parts;
 use crate::screens::settings::options::{Field, SoundField};
 use crate::screens::settings::unavailable_reason_key;
 use crate::settings::AuraStyle;
+use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
-use crate::widgets::text::width as text_width;
 
 /// One row for Sound and one for Music.
 pub(super) const CHANNEL_ROWS: usize = 2;

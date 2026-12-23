@@ -18,10 +18,10 @@ use crate::input::{Binding, KEY_TABLE, KeySpec, primary_key};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
 use crate::screens::ViewCtx;
 use crate::settings::WasteKey;
+use crate::text::{pad_right, width as text_width};
 use crate::theme::Token;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
-use crate::widgets::text::{pad_right, width as text_width};
 
 /// Leading topics placed in the left column on the board, before the win topic moves under them.
 const LEFT_TOPICS: usize = 2;

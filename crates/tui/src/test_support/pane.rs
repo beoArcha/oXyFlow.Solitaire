@@ -4,8 +4,8 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use crate::settings::CardBack;
+use crate::text;
 use crate::theme::{Theme, Token};
-use crate::widgets::text;
 
 use super::buffer_lines;
 

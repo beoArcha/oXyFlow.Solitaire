@@ -370,7 +370,7 @@ fn find_on_line(h: &mut Harness, line: &str, text: &str) -> Option<(u16, u16)> {
         }
         let byte = drawn.find(text)?;
         Some((
-            u16::try_from(crate::widgets::text::width(&drawn[..byte])).ok()?,
+            u16::try_from(crate::text::width(&drawn[..byte])).ok()?,
             u16::try_from(row).ok()?,
         ))
     })

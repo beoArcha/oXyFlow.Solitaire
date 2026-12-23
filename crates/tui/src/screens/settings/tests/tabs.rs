@@ -251,9 +251,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
             let lines = crate::test_support::buffer_lines(terminal.backend().buffer());
             assert!(lines.len() <= 30, "{locale:?} {tab:?}");
             assert!(
-                lines
-                    .iter()
-                    .all(|line| crate::widgets::text::width(line) <= 100),
+                lines.iter().all(|line| crate::text::width(line) <= 100),
                 "{locale:?} {tab:?} overflow"
             );
             let text = lines.join("\n");

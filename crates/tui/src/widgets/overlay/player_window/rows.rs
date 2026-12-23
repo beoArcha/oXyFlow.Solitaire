@@ -16,9 +16,9 @@ use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::screens::settings::options::Step;
+use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
-use crate::widgets::text::width as text_width;
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
 const SOUND_LABEL_KEY: &str = "board.options.sound";

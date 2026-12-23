@@ -11,8 +11,8 @@ use crate::action::Nav;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
+use crate::text::width as text_width;
 use crate::theme::Token;
-use crate::widgets::text::width as text_width;
 
 const HINT_KEY: &str = "settings.player.key_hint";
 const GAP: &str = "   ";
