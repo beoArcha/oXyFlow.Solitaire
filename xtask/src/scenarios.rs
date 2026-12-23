@@ -10,7 +10,6 @@ use std::collections::BTreeSet;
 use std::env;
 use std::fmt;
 use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
 
 use runner::{build_dev_binary, print_table, run_one};
@@ -18,6 +17,8 @@ use runner::{build_dev_binary, print_table, run_one};
 use oxysol_tui::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
 
 use crate::error::XtaskError;
+
+pub use crate::scenarios_error::ScenariosError;
 
 const SCENARIOS_REL: &str = "dev/scenarios";
 const DEFAULT_OUT_REL: &str = "target/scenarios";
@@ -36,60 +37,6 @@ const DEFAULT_VIEWPORTS: [Viewport; 4] = [
         rows: 50,
     },
 ];
-
-#[derive(Debug, thiserror::Error)]
-pub enum ScenariosError {
-    #[error("cannot read `{path}`")]
-    Io {
-        path: PathBuf,
-        #[source]
-        source: io::Error,
-    },
-    #[error("cannot start `{program}`")]
-    Spawn {
-        program: String,
-        #[source]
-        source: io::Error,
-    },
-    #[error("cannot read output from `{program}`")]
-    ReadOutput {
-        program: String,
-        #[source]
-        source: io::Error,
-    },
-    #[error("cannot wait for `{program}`")]
-    Wait {
-        program: String,
-        #[source]
-        source: io::Error,
-    },
-    #[error("building `oxysol` with `--features dev-bridge` failed (exit code {code:?})")]
-    BuildFailed { code: Option<i32> },
-    #[error("cargo output did not report the `oxysol` binary path")]
-    ExecutableNotFound,
-    #[error("no `.jsonl` scenarios found in `{dir}`")]
-    NoScenarios { dir: PathBuf },
-    #[error("unknown scenario `{name}`; known scenarios: {known}")]
-    UnknownScenario { name: String, known: String },
-    #[error("invalid scenario line in `{path}`")]
-    Scenario {
-        path: PathBuf,
-        #[source]
-        source: serde_json::Error,
-    },
-    #[error("no scenario could run at the requested viewports")]
-    NoSupportedViewport,
-    #[error("invalid viewport `{value}`; expected <cols>x<rows> with non-zero sizes")]
-    InvalidViewport { value: String },
-    #[error("invalid manifest `{path}`")]
-    Manifest {
-        path: PathBuf,
-        #[source]
-        source: serde_json::Error,
-    },
-    #[error("{count} scenario run(s) failed")]
-    Failed { count: usize },
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Viewport {
