@@ -16,7 +16,6 @@ fn the_next_piece_of_the_list_starts_once_when_one_ends() {
     assert_eq!(player.playing().as_deref(), Some(SECOND));
     player.h.advance(0);
     player.h.advance(1);
-    player.press(KeyCode::Down);
     assert_eq!(player.playing().as_deref(), Some(SECOND));
     assert_eq!(player.sound.borrow().position, Duration::from_secs(1));
     assert!(player.has_line("Playing: Lifting Mist (Calm)   0:01 / 1:44"));

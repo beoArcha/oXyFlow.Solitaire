@@ -65,6 +65,7 @@
 - **\]** — Nächster Reiter (Einstellungen)
 - **\[** — Vorheriger Reiter (Einstellungen)
 - **p** — Anhören (Einstellungen)
+- **t** — Nächste Klangfarbe (Einstellungen)
 
 ## Statistik
 
@@ -74,7 +75,7 @@
 
 ## Programm
 
-- **t** — Solver-Arbeit stoppen
+- **t** — Solver-Arbeit stoppen (Spiel, Statistik)
 - **q** — Beenden
 - **Ctrl+C** — Beenden: fragt, dann nochmal
 - **? / F1** — Hilfe

@@ -65,6 +65,7 @@
 - **\]** — Tab berikutnya (Pengaturan)
 - **\[** — Tab sebelumnya (Pengaturan)
 - **p** — Dengar (Pengaturan)
+- **t** — Timbre berikutnya (Pengaturan)
 
 ## Statistik
 
@@ -74,7 +75,7 @@
 
 ## Aplikasi
 
-- **t** — Hentikan kerja solver
+- **t** — Hentikan kerja solver (Permainan, Statistik)
 - **q** — Keluar
 - **Ctrl+C** — Keluar: tanya dulu, tekan lagi
 - **? / F1** — Bantuan

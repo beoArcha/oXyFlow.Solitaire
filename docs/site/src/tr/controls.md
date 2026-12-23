@@ -65,6 +65,7 @@
 - **\]** — Sonraki sekme (Ayarlar)
 - **\[** — Önceki sekme (Ayarlar)
 - **p** — Dinle (Ayarlar)
+- **t** — Sonraki tını (Ayarlar)
 
 ## İstatistikler
 
@@ -74,7 +75,7 @@
 
 ## Uygulama
 
-- **t** — Çözücünün işini durdur
+- **t** — Çözücünün işini durdur (Oyun, İstatistikler)
 - **q** — Çık
 - **Ctrl+C** — Çık: sorar, tekrar bas
 - **? / F1** — Yardım

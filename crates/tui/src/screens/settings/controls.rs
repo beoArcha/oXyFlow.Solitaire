@@ -4,6 +4,7 @@ use super::SettingsScreen;
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField, SoundSlider, Step};
 use super::sound_rows::MAX_LEVEL;
+use super::tabs::Tab;
 use super::typed_value::{TypedOutcome, TypedValue};
 use super::values::changed_for_facts;
 use super::view::is_unavailable_field;
@@ -145,6 +146,13 @@ impl SettingsScreen {
             },
             Some(SettingsInput::Command(cmd)) => match cmd {
                 SettingsCommand::Listen => self.listen(ctx),
+                SettingsCommand::Timbre => {
+                    if self.tab == Tab::Sound {
+                        self.change_field(Some(Field::Sound(SoundField::Style)), Step::Next, ctx)
+                    } else {
+                        Effect::None
+                    }
+                }
                 SettingsCommand::NextTab => {
                     self.switch_tab(self.tab.next());
                     Effect::None

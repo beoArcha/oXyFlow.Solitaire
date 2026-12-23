@@ -65,6 +65,7 @@
 - **\]** — Następna zakładka (Ustawienia)
 - **\[** — Poprzednia zakładka (Ustawienia)
 - **p** — Posłuchaj (Ustawienia)
+- **t** — Następne brzmienie (Ustawienia)
 
 ## Statystyki
 
@@ -74,7 +75,7 @@
 
 ## Aplikacja
 
-- **t** — Zatrzymaj solver
+- **t** — Zatrzymaj solver (Gra, Statystyki)
 - **q** — Zakończ
 - **Ctrl+C** — Wyjście: pyta, naciśnij znów
 - **? / F1** — Pomoc

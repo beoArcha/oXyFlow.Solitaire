@@ -330,7 +330,10 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
         Screen::Settings => {
             h.app.audio = Box::new(SampleSpy(Rc::clone(&samples)));
             h.app.apply(Effect::Goto(Screen::Settings));
-            if action == Action::Settings(SettingsCommand::Listen) {
+            if matches!(
+                action,
+                Action::Settings(SettingsCommand::Listen | SettingsCommand::Timbre)
+            ) {
                 for _ in 0..3 {
                     h.type_char(']');
                 }

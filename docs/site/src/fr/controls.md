@@ -65,6 +65,7 @@
 - **\]** — Onglet suivant (Paramètres)
 - **\[** — Onglet précédent (Paramètres)
 - **p** — Écouter (Paramètres)
+- **t** — Timbre suivant (Paramètres)
 
 ## Statistiques
 
@@ -74,7 +75,7 @@
 
 ## App
 
-- **t** — Arrêter le solveur
+- **t** — Arrêter le solveur (Jeu, Statistiques)
 - **q** — Quitter
 - **Ctrl+C** — Quitter : confirmer
 - **? / F1** — Aide

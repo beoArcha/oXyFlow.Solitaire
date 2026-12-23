@@ -65,6 +65,7 @@
 - **\]** — Próxima aba (Configurações)
 - **\[** — Aba anterior (Configurações)
 - **p** — Ouvir (Configurações)
+- **t** — Próximo timbre (Configurações)
 
 ## Estatísticas
 
@@ -74,7 +75,7 @@
 
 ## Aplicativo
 
-- **t** — Parar o solucionador
+- **t** — Parar o solucionador (Jogo, Estatísticas)
 - **q** — Sair
 - **Ctrl+C** — Sair: pergunta e confirma
 - **? / F1** — Ajuda

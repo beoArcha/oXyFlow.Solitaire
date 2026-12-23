@@ -85,7 +85,7 @@ impl_into_action!(
 
 impl Action {
     /// Every action binding, in the order the help overlay lists them.
-    pub const ALL: [Action; 53] = [
+    pub const ALL: [Action; 54] = [
         Action::Nav(Nav::Up),
         Action::Nav(Nav::Down),
         Action::Nav(Nav::Left),
@@ -129,6 +129,7 @@ impl Action {
         Action::Settings(SettingsCommand::NextTab),
         Action::Settings(SettingsCommand::PrevTab),
         Action::Settings(SettingsCommand::Listen),
+        Action::Settings(SettingsCommand::Timbre),
         Action::Stats(StatsCommand::CopySeed),
         Action::Stats(StatsCommand::CheckWinnable),
         Action::Stats(StatsCommand::CheckAllWinnable),

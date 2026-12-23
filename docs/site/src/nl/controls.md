@@ -65,6 +65,7 @@
 - **\]** — Volgende tab (Instellingen)
 - **\[** — Vorige tab (Instellingen)
 - **p** — Luisteren (Instellingen)
+- **t** — Volgende klankkleur (Instellingen)
 
 ## Statistieken
 
@@ -74,7 +75,7 @@
 
 ## Programma
 
-- **t** — Solver stoppen
+- **t** — Solver stoppen (Spel, Statistieken)
 - **q** — Afsluiten
 - **Ctrl+C** — Afsluiten: vraagt, dan weer
 - **? / F1** — Help

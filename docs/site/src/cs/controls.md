@@ -65,6 +65,7 @@
 - **\]** — Další karta (Nastavení)
 - **\[** — Předchozí karta (Nastavení)
 - **p** — Poslechnout (Nastavení)
+- **t** — Další barva zvuku (Nastavení)
 
 ## Statistiky
 
@@ -74,7 +75,7 @@
 
 ## Aplikace
 
-- **t** — Zastavit práci řešitele
+- **t** — Zastavit práci řešitele (Hra, Statistiky)
 - **q** — Ukončit
 - **Ctrl+C** — Ukončit: zeptat se, pak znovu
 - **? / F1** — Nápověda

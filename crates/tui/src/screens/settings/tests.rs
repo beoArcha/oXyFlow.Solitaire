@@ -35,6 +35,7 @@ mod sound_values;
 mod styles;
 mod table;
 mod tabs;
+mod timbre_key;
 mod unavailable;
 mod waste_key;
 mod window_size;

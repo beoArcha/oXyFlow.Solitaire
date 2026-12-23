@@ -65,6 +65,7 @@
 - **\]** — Nästa flik (Inställningar)
 - **\[** — Föregående flik (Inställningar)
 - **p** — Lyssna (Inställningar)
+- **t** — Nästa klangfärg (Inställningar)
 
 ## Statistik
 
@@ -74,7 +75,7 @@
 
 ## Program
 
-- **t** — Stoppa lösarens arbete
+- **t** — Stoppa lösarens arbete (Spelet, Statistik)
 - **q** — Avsluta
 - **Ctrl+C** — Avsluta: fråga, tryck igen
 - **? / F1** — Hjälp

@@ -55,9 +55,10 @@ fn the_chosen_and_the_playing_piece_have_their_own_signs_in_separate_columns() {
         player.press(KeyCode::Enter);
         assert!(player.has_line(&format!("{chosen}{plays} First Deal")));
         player.press(KeyCode::Down);
-        assert!(player.has_line(&format!(" {plays} First Deal")));
-        assert!(player.has_line(&format!("{chosen}  Quiet Foundation")));
+        assert!(player.has_line("   First Deal"));
+        assert!(player.has_line(&format!("{chosen}{plays} Quiet Foundation")));
         player.press(KeyCode::Char('p'));
+        assert!(player.has_line(&format!("{chosen}  Quiet Foundation")));
         assert!(player.has_line("   First Deal"));
     }
 }

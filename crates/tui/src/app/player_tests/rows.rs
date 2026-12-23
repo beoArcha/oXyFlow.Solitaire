@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::audio::ChannelSettings;
+use crate::i18n::t;
 
 const TIMBRE_DEFAULT: &str = "default";
 const TIMBRE_RETRO: &str = "retro";
@@ -34,7 +35,7 @@ impl Player {
 
     /// Where the sign `glyph` stands on the line of the row Sound.
     fn on_sound_line(&mut self, glyph: char) -> (u16, u16) {
-        let row = self.line_index("Sound ..");
+        let row = self.line_index(&t("board.options.sound"));
         let line = self.h.lines().swap_remove(row);
         let column = line.chars().position(|c| c == glyph).expect("drawn");
         (column as u16, row as u16)
@@ -45,8 +46,8 @@ impl Player {
 fn the_rows_stand_between_the_list_and_the_line_of_what_plays() {
     let mut player = Player::open();
     let last_shown = player.line_index("Blue Tableau");
-    let timbre = player.line_index("Timbre ..");
-    let sound = player.line_index("Sound ..");
+    let timbre = player.line_index(&t("settings.row.sound_style"));
+    let sound = player.line_index(&t("board.options.sound"));
     let status = player.line_index("Nothing is playing.");
     assert!(last_shown < timbre && timbre + 1 == sound && sound < status);
 }
@@ -81,16 +82,24 @@ fn tab_reaches_both_rows_and_their_keys_change_and_save_the_settings() {
 }
 
 #[test]
-fn up_and_down_walk_from_the_rows_to_their_neighbours() {
+fn up_and_down_act_from_the_rows_and_the_buttons_without_moving_the_focus() {
     let mut player = Player::open();
+    player.press(KeyCode::Enter);
     player.press(KeyCode::Tab);
+    assert!(player.line_of("► Timbre").is_some());
     player.press(KeyCode::Down);
+    assert_eq!(player.playing().as_deref(), Some(SECOND));
+    assert!(player.line_of("► Timbre").is_some());
+    player.press(KeyCode::Tab);
     assert!(player.line_of("► Sound").is_some());
     player.press(KeyCode::Up);
-    assert!(player.line_of("► Timbre").is_some());
-    player.press(KeyCode::Up);
-    player.press(KeyCode::Enter);
-    assert_eq!(player.playing().as_deref(), Some(FIRST), "the list again");
+    assert_eq!(player.playing().as_deref(), Some(FIRST));
+    assert!(player.line_of("► Sound").is_some());
+    player.press(KeyCode::Tab);
+    assert!(player.line_of("► Previous").is_some());
+    player.press(KeyCode::Down);
+    assert_eq!(player.playing().as_deref(), Some(SECOND));
+    assert!(player.line_of("► Previous").is_some());
 }
 
 #[test]

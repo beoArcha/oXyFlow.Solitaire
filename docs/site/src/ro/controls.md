@@ -65,6 +65,7 @@
 - **\]** — Fila următoare (Setări)
 - **\[** — Fila anterioară (Setări)
 - **p** — Ascultă (Setări)
+- **t** — Următorul timbru (Setări)
 
 ## Statistici
 
@@ -74,7 +75,7 @@
 
 ## Aplicație
 
-- **t** — Oprește lucrul solverului
+- **t** — Oprește lucrul solverului (Joc, Statistici)
 - **q** — Ieșire
 - **Ctrl+C** — Ieșire: apasă de două ori
 - **? / F1** — Ajutor

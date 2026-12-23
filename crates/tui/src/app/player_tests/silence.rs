@@ -91,7 +91,7 @@ fn a_silent_sound_plays_nothing_by_any_way_and_shows_the_reason() {
         player.press(KeyCode::Enter);
         player.press(KeyCode::Char('p'));
         player.click_text("Two Sugars");
-        player.click_text("Next");
+        player.click_text("Next [");
         assert_eq!(player.playing(), None, "{reason}");
         assert!(player.has_line(&t(reason)), "{reason}");
         assert!(player.is_open());
@@ -109,8 +109,8 @@ fn a_build_without_sound_has_an_empty_list_and_the_reason() {
     ] {
         player.press(key);
     }
-    player.click_text("Previous");
-    player.click_text("Next");
+    player.click_text("Previous [");
+    player.click_text("Next [");
     assert!(player.has_line(&t("settings.audio.not_built")));
     player.press(KeyCode::Esc);
     assert!(!player.is_open());

@@ -5,7 +5,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use super::*;
 use crate::action::{
     Action, BoardCommand, BoardInput, DockCommand, GameSelectCommand, GameSelectInput, HelpGroup,
-    MainMenuInput, Nav, Screen, SettingsCommand, SettingsInput, StatsCommand, StatsInput,
+    MainMenuInput, Nav, Scope, Screen, SettingsCommand, SettingsInput, StatsCommand, StatsInput,
     WorkCommand,
 };
 use crate::i18n::{Locale, set_locale};
@@ -522,12 +522,11 @@ fn the_stop_work_key_is_t_on_board_and_stats_only() {
             Some(Action::Work(WorkCommand::Stop))
         );
     }
-    for screen in [
-        Screen::MainMenu,
-        Screen::GameSelect,
-        Screen::Settings,
-        Screen::Achievements,
-    ] {
+    assert_eq!(
+        action_for_key_in(&key, Screen::Settings),
+        Some(Action::Settings(SettingsCommand::Timbre))
+    );
+    for screen in [Screen::MainMenu, Screen::GameSelect, Screen::Achievements] {
         assert_eq!(action_for_key_in(&key, screen), None, "{screen:?}");
     }
     let binding = binding_for(WorkCommand::Stop).expect("the stop work binding exists");
@@ -543,6 +542,36 @@ fn the_stop_work_key_is_t_on_board_and_stats_only() {
         Action::Work(WorkCommand::Stop).label_key(),
         "help.action.stop_solver"
     );
+}
+
+#[test]
+fn t_is_the_timbre_key_on_the_settings_scope_and_stop_elsewhere() {
+    let key = press(KeyCode::Char('t'), KeyModifiers::NONE);
+    assert_eq!(
+        action_for_key_in(&key, Screen::Settings),
+        Some(Action::Settings(SettingsCommand::Timbre))
+    );
+    for screen in [Screen::Board, Screen::Stats] {
+        assert_eq!(
+            action_for_key_in(&key, screen),
+            Some(Action::Work(WorkCommand::Stop)),
+            "{screen:?}"
+        );
+    }
+    for screen in [Screen::MainMenu, Screen::GameSelect, Screen::Achievements] {
+        assert_eq!(action_for_key_in(&key, screen), None, "{screen:?}");
+    }
+    let binding = binding_for(SettingsCommand::Timbre).expect("the timbre binding exists");
+    assert_eq!(binding.group, HelpGroup::Settings);
+    assert_eq!(binding.scope, Scope::Screens(&[Screen::Settings]));
+    assert_eq!(binding.keys.len(), 1);
+    assert_eq!(binding.keys[0].display(), "t");
+    assert_eq!(primary_key(SettingsCommand::Timbre).as_deref(), Some("t"));
+    assert_eq!(
+        Action::Settings(SettingsCommand::Timbre).label_key(),
+        "help.action.timbre"
+    );
+    assert!(is_text_key(&key), "typing t into a field stays text");
 }
 
 #[test]

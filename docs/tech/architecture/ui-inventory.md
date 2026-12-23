@@ -336,7 +336,7 @@ the window in `BoardScreen::screen`; every draw sets it first, so its start valu
 | Guide, where there is no panel | box 60 / 62 / 70 / 78, text 56 / 58 / 66 / 74 columns, 16 / 17 / 19 / 21 rows, then it scrolls | `GuideWindowScale`, `widgets/overlay/guide_window.rs` |
 | Possible moves, where there is no panel | 50 / 54 / 62 / 70 columns | `MovesWindowScale`, `widgets/overlay/moves_window.rs` |
 | Quick options | 74 / 76 / 84 / 92 columns | `QuickOptionsScale`, `widgets/overlay/quick_options.rs` |
-| Player | width of its widest line (the table, the playing line or the buttons), the rows Timbre and Sound under the list, at least one row of the list, and as many as fit above and below one free row; then it scrolls | `widgets/overlay/player_window/view.rs` |
+| Player | width of its widest line (the table, the playing line, the rows Timbre and Sound or the line of keys), the rows Timbre and Sound under the list, one row for the line of keys above the buttons, at least one row of the list, and as many as fit above and below one free row; then it scrolls | `widgets/overlay/player_window/view.rs` |
 | Win screen | section 8 | `widgets/overlay/win_layout.rs` |
 | Low-vision banner | 4 rows, at most 78 columns | `screens/main_menu/banner.rs` |
 | Last event in the controls strip | 42 columns with its sign (`EVENT_WIDTH`), at most half the row | `screens/board/controls.rs` |
@@ -469,7 +469,9 @@ without changing the row's value, as `p` does. The footer says Listen, or Stop w
 sample plays, and omits `p` on a row without a button. With Sound off, no device, a build without
 sound, or the master level and every level the sample uses at 0% there is no button and the reason
 line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
-`screens/settings/view.rs`).
+`screens/settings/view.rs`). `t` (`SettingsCommand::Timbre`) takes the next timbre from any row of
+the Sound tab and keeps the focus there; on the other tabs it behaves as `p` does there, and the
+typed number field receives it as text.
 
 | Row (`Field`) | Options | Default | Notes | Source | Changed by |
 |---|---|---|---|---|---|
@@ -488,7 +490,7 @@ line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 | Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
 | Win celebration | Random, Drum roll, Trumpets | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
-| Player | opens the player window, which also changes Timbre and Sound | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
+| Player | opens the player window, which also changes Timbre and Sound; the window names `t` on Timbre and its key line names the remaining keys | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | on | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide panel | on / off | on | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
 
