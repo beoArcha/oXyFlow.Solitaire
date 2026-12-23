@@ -29,7 +29,7 @@ Verplaats alle 52 kaarten naar de vier basisstapels en bouw elke kleur op van aa
 - **u / Ctrl+Z** — Maak de laatste zet ongedaan.
 - **h** — Licht een mogelijke zet op.
 
-Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel.
+Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel. Klik op de plek voor herdeling om de waaiers opnieuw te delen.
 
 ## Tips
 

@@ -31,6 +31,7 @@ Move all 52 cards to the four foundations. Each foundation builds up by suit fro
 - **e** — Send the top card of the waste to its best target from anywhere, without moving the cursor.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
+- **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
 With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw.
 

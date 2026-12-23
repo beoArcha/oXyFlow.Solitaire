@@ -236,6 +236,40 @@ fn tips_name_the_current_keys_instead_of_hard_coded_ones() {
 }
 
 #[test]
+fn the_winnable_check_is_listed_exactly_for_families_the_solver_models() {
+    for family in GameFamily::ALL {
+        let listed = family_ui(family).page.controls.iter().any(|control| {
+            control.actions
+                == [crate::action::Action::Board(
+                    crate::action::BoardCommand::Winnable,
+                )]
+        });
+        let variants: Vec<Variant> = Variant::ALL
+            .into_iter()
+            .filter(|variant| variant.family() == family)
+            .collect();
+        let modelled = !variants.is_empty()
+            && variants
+                .iter()
+                .all(|variant| oxysol_core::solver::has_model(*variant));
+        assert_eq!(listed, modelled, "{family:?}");
+    }
+}
+
+#[test]
+fn the_yukon_and_belle_lucie_pages_name_the_click_on_their_stock_or_redeal_slot() {
+    i18n::set_locale(Locale::EnUs);
+    let yukon = i18n::t(family_ui(GameFamily::Yukon).page.controls_note);
+    assert!(yukon.contains("Australian Patience"), "{yukon}");
+    assert!(yukon.contains("click the stock to draw"), "{yukon}");
+    let belle = i18n::t(family_ui(GameFamily::BelleLucie).page.controls_note);
+    assert!(
+        belle.contains("Click the redeal slot to deal the fans again"),
+        "{belle}"
+    );
+}
+
+#[test]
 fn wrapping_packs_words_and_splits_long_tokens() {
     assert_eq!(content::wrap("one two three", 7), vec!["one two", "three"]);
     assert_eq!(content::wrap("", 7), Vec::<String>::new());

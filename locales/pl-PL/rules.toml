@@ -40,6 +40,8 @@ winnable = "Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy
 mouse = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę."
 mouse_no_stock = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce."
 mouse_scorpion = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. W Skorpionie i Osie kliknięcie talii rozdaje karty."
+mouse_yukon = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. W Australijskim pasjansie kliknięcie talii dobiera kartę."
+mouse_belle_lucie = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. Kliknij miejsce ponownego rozdania, aby ponownie rozdać wachlarze."
 
 [klondike]
 goal = "Przenieś wszystkie 52 karty na cztery stosy końcowe. Każdy stos budujesz kolorami, od asa do króla."

@@ -29,7 +29,7 @@ Mova todas as 52 cartas para as quatro fundações, construindo cada naipe do á
 - **u / Ctrl+Z** — Desfaça a última jogada.
 - **h** — Destaque uma jogada que você pode fazer.
 
-Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino.
+Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Clique no espaço de redistribuição para distribuir os leques novamente.
 
 ## Dicas
 

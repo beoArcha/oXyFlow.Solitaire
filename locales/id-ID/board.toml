@@ -152,8 +152,8 @@ count_out_of_range = "Langkah ilegal: terlalu banyak kartu."
 not_enough_space = "Langkah ilegal: ruang bebas kurang."
 not_a_pair = "Langkah ilegal: tidak berjumlah 13."
 blocked = "Langkah ilegal: kartu tertindih."
-no_redeals_left = "Langkah ilegal: tidak ada pembagian ulang tersisa."
-merci_unavailable = "Langkah ilegal: merci tidak tersedia sekarang."
+no_redeals_left = "Langkah ilegal: pembagian ulang habis."
+merci_unavailable = "Langkah ilegal: merci tidak tersedia."
 
 [confirm]
 restart = "Bagikan lagi permainan ini dari awal?"

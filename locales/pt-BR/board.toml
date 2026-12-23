@@ -154,7 +154,7 @@ not_enough_space = "Jogada inválida: sem espaço livre."
 not_a_pair = "Jogada inválida: soma diferente de 13."
 blocked = "Jogada inválida: a carta está coberta."
 no_redeals_left = "Jogada inválida: sem redistribuições."
-merci_unavailable = "Jogada inv?lida: merci indispon?vel."
+merci_unavailable = "Jogada inválida: merci indisponível."
 
 [confirm]
 restart = "Reiniciar esta partida desde o início?"

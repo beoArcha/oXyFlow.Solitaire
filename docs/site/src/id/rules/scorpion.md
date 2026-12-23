@@ -32,6 +32,7 @@ Susun empat rangkaian lengkap satu jenis, dari raja turun ke as. Setiap rangkaia
 - **a** — Kirim kartu di bawah kursor ke target terbaik.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.
+- **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
 Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Di Kalajengking dan Tawon, klik stok untuk membagi.
 

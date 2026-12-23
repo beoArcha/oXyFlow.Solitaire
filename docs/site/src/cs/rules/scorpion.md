@@ -32,6 +32,7 @@ Sestavte čtyři úplné řady jedné barvy, od krále dolů k esu. Každá doko
 - **a** — Pošlete karty pod kurzorem na nejlepší cíl.
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.
+- **w** — Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet.
 
 Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Ve Škorpionu a Vosě kliknutím na balíček rozdáte.
 

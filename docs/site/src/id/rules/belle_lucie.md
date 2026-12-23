@@ -29,7 +29,7 @@ Pindahkan semua 52 kartu ke empat fondasi, menyusun tiap lambang naik dari as ke
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.
 
-Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik.
+Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Klik slot pembagian ulang untuk membagikan kipas lagi.
 
 ## Kiat
 

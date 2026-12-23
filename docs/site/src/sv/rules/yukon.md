@@ -34,7 +34,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en f
 - **h** — Markera ett drag du kan göra.
 - **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
-Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål.
+Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. I Australisk patiens: klicka på talongen för att dra ett kort.
 
 ## Tips
 

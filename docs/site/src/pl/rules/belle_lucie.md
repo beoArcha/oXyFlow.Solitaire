@@ -29,7 +29,7 @@ Przenieś wszystkie 52 karty na cztery stosy bazowe, budując każdy kolor od as
 - **u / Ctrl+Z** — Cofa ostatni ruch.
 - **h** — Podświetla możliwy ruch.
 
-Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce.
+Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. Kliknij miejsce ponownego rozdania, aby ponownie rozdać wachlarze.
 
 ## Wskazówki
 

@@ -94,17 +94,19 @@ fn every_offered_locale_mirrors_every_en_us_key() {
 }
 
 /// A file written through a code page without the letters of its language keeps a question mark for
-/// each of them.
+/// each of them: one between two letters, or several in a row for a whole word.
 #[test]
 fn no_locale_text_lost_its_letters_to_question_marks() {
-    const LOST_LETTERS: &str = "???";
+    const LOST_LETTERS: &str = "??";
     for locale in Locale::ALL {
-        let damaged: Vec<&String> = catalog(locale)
-            .iter()
-            .filter(|(_, text)| text.contains(LOST_LETTERS))
-            .map(|(key, _)| key)
-            .collect();
-        assert!(damaged.is_empty(), "{}: {damaged:?}", locale.id());
+        for (key, text) in catalog(locale) {
+            let chars: Vec<char> = text.chars().collect();
+            let lost_between_letters = chars.windows(3).any(|window| {
+                window[0].is_alphabetic() && window[1] == '?' && window[2].is_alphabetic()
+            });
+            let damaged = lost_between_letters || text.contains(LOST_LETTERS);
+            assert!(!damaged, "{} {key}: {text}", locale.id());
+        }
     }
 }
 

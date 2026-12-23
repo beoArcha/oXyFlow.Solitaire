@@ -29,7 +29,7 @@ Sposta tutte le 52 carte sulle quattro basi, costruendo ogni seme dall'asso al r
 - **u / Ctrl+Z** — Annulla l'ultima mossa.
 - **h** — Evidenzia una mossa disponibile.
 
-Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore.
+Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. Fai clic sullo spazio di ridistribuzione per distribuire di nuovo i ventagli.
 
 ## Consigli
 

@@ -153,8 +153,8 @@ count_out_of_range = "Mossa non valida: troppe carte."
 not_enough_space = "Mossa non valida: poco spazio libero."
 not_a_pair = "Mossa non valida: la somma non fa 13."
 blocked = "Mossa non valida: carta bloccata."
-no_redeals_left = "Mossa non valida: nessuna ridistribuzione rimasta."
-merci_unavailable = "Mossa non valida: il merci non è disponibile ora."
+no_redeals_left = "Mossa non valida: senza ridistribuzioni."
+merci_unavailable = "Mossa non valida: merci non disponibile."
 
 [confirm]
 restart = "Ricominciare questa partita dall'inizio?"

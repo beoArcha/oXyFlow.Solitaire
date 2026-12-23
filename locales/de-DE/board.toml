@@ -153,8 +153,8 @@ count_out_of_range = "Ungültiger Zug: Zu viele Karten."
 not_enough_space = "Ungültiger Zug: Zu wenig freier Platz."
 not_a_pair = "Ungültiger Zug: Summe ergibt nicht 13."
 blocked = "Ungültiger Zug: Die Karte ist überdeckt."
-no_redeals_left = "Ungültiger Zug: Keine Neuausteilungen übrig."
-merci_unavailable = "Ungültiger Zug: Merci ist gerade nicht verfügbar."
+no_redeals_left = "Ungültiger Zug: Keine Neuausteilungen."
+merci_unavailable = "Ungültiger Zug: Merci nicht verfügbar."
 
 [confirm]
 restart = "Dieses Spiel von vorn austeilen?"

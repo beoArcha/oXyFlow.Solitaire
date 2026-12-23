@@ -34,7 +34,7 @@ Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut j
 - **h** — Sorot langkah yang dapat Anda lakukan.
 - **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
-Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik.
+Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Di Australian Patience, klik stok untuk mengambil.
 
 ## Kiat
 

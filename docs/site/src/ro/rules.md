@@ -18,4 +18,4 @@
 - [Golf](rules/golf.md) — Joacă cărțile din coloane pe grămadă dacă au rangul cu unul mai mare sau mai mic.
 - [TriPeaks](rules/tri_peaks.md) — Eliberează cele trei vârfuri pe grămadă jucând cărți cu un rang mai mare sau mai mic.
 - [Canfield](rules/canfield.md) — Construiește patru fundații în sus de la un rang de bază; o rezervă de 13 cărți umple coloanele goale.
-- [La Belle Lucie](rules/belle_lucie.md) — Optsprezece evantaie cu fa?a ?n sus, descresc?tor pe culoare, cu dou? re?mp?r?iri ?i merci op?ional.
+- [La Belle Lucie](rules/belle_lucie.md) — Optsprezece evantaie cu fața în sus, descrescător pe culoare, cu două reîmpărțiri și merci opțional.

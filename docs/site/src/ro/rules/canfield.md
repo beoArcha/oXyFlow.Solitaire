@@ -31,6 +31,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare crește după si
 - **e** — Trimite cartea de sus a grămezii la cea mai bună destinație de oriunde, fără a muta cursorul.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.
+- **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
 Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație; clic pe pachet ca să tragi.
 

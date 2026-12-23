@@ -154,7 +154,7 @@ not_enough_space = "Illegal move: not enough free space."
 not_a_pair = "Illegal move: they do not add up to 13."
 blocked = "Illegal move: the card is covered."
 no_redeals_left = "Illegal move: no redeals left."
-merci_unavailable = "Illegal move: merci is not available now."
+merci_unavailable = "Illegal move: merci is unavailable."
 
 [confirm]
 restart = "Deal this game again from the beginning?"

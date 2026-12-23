@@ -31,6 +31,7 @@ Przenieś wszystkie 52 karty na cztery stosy bazowe. Każdy buduje się kolorem 
 - **e** — Przenosi wierzchnią kartę ze stosu odrzuconych w najlepsze miejsce z dowolnego miejsca, bez przesuwania kursora.
 - **u / Ctrl+Z** — Cofa ostatni ruch.
 - **h** — Podświetla możliwy ruch.
+- **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
 Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę.
 

@@ -9,6 +9,8 @@ use super::controls::{
 
 const MOUSE_NOTE: &str = "rules.control.mouse";
 const MOUSE_NOTE_NO_STOCK: &str = "rules.control.mouse_no_stock";
+const MOUSE_NOTE_YUKON: &str = "rules.control.mouse_yukon";
+const MOUSE_NOTE_BELLE_LUCIE: &str = "rules.control.mouse_belle_lucie";
 
 pub(crate) const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
@@ -152,7 +154,7 @@ pub(crate) const YUKON: Page = Page {
     controls: &[
         NAVIGATE, SELECT, BACK, RUN, QUICK_MOVE, UNDO, HINT, WINNABLE,
     ],
-    controls_note: MOUSE_NOTE_NO_STOCK,
+    controls_note: MOUSE_NOTE_YUKON,
     tips: &[
         "rules.yukon.tips_1",
         "rules.yukon.tips_2",
@@ -186,6 +188,7 @@ pub(crate) const SCORPION: Page = Page {
         QUICK_MOVE,
         UNDO,
         HINT,
+        WINNABLE,
     ],
     controls_note: "rules.control.mouse_scorpion",
     tips: &[
@@ -260,6 +263,7 @@ pub(crate) const CANFIELD: Page = Page {
         WASTE_QUICK_MOVE,
         UNDO,
         HINT,
+        WINNABLE,
     ],
     controls_note: MOUSE_NOTE,
     tips: &[
@@ -280,6 +284,6 @@ pub(crate) const BELLE_LUCIE: Page = Page {
         "rules.belle_lucie.moves_5",
     ],
     controls: &[NAVIGATE, SELECT, BACK, REDEAL, QUICK_MOVE, UNDO, HINT],
-    controls_note: MOUSE_NOTE_NO_STOCK,
+    controls_note: MOUSE_NOTE_BELLE_LUCIE,
     tips: &["rules.belle_lucie.tips_1", "rules.belle_lucie.tips_2"],
 };

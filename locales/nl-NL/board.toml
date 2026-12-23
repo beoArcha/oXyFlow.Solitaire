@@ -153,8 +153,8 @@ count_out_of_range = "Ongeldige zet: te veel kaarten."
 not_enough_space = "Ongeldige zet: te weinig ruimte."
 not_a_pair = "Ongeldige zet: som is niet 13."
 blocked = "Ongeldige zet: kaart is bedekt."
-no_redeals_left = "Ongeldige zet: geen herdelingen meer over."
-merci_unavailable = "Ongeldige zet: merci is nu niet beschikbaar."
+no_redeals_left = "Ongeldige zet: geen herdelingen meer."
+merci_unavailable = "Ongeldige zet: merci niet beschikbaar."
 
 [confirm]
 restart = "Dit spel opnieuw uitdelen vanaf het begin?"

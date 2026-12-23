@@ -40,6 +40,8 @@ winnable = "Chiede al risolutore se la partita si può vincere da qui conoscendo
 mouse = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare."
 mouse_no_stock = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore."
 mouse_scorpion = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. A Scorpione e Vespa, clicca sul mazzo per distribuire."
+mouse_yukon = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. Nel solitario australiano, clicca sul mazzo per pescare."
+mouse_belle_lucie = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. Fai clic sullo spazio di ridistribuzione per distribuire di nuovo i ventagli."
 
 [klondike]
 goal = "Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per seme, dall'asso al re."

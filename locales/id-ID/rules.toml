@@ -40,6 +40,8 @@ winnable = "Tanya solver apakah pembagian, dan permainan dari sini, dapat dimena
 mouse = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil."
 mouse_no_stock = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik."
 mouse_scorpion = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Di Kalajengking dan Tawon, klik stok untuk membagi."
+mouse_yukon = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Di Australian Patience, klik stok untuk mengambil."
+mouse_belle_lucie = "Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik. Klik slot pembagian ulang untuk membagikan kipas lagi."
 
 [klondike]
 goal = "Pindahkan semua 52 kartu ke empat fondasi. Setiap fondasi disusun naik menurut jenis, dari as ke raja."

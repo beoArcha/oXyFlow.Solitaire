@@ -40,6 +40,8 @@ winnable = "Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při z
 mouse = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu."
 mouse_no_stock = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl."
 mouse_scorpion = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Ve Škorpionu a Vosě kliknutím na balíček rozdáte."
+mouse_yukon = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. V Australském pasiánsu kliknutím na balíček otočíte kartu."
+mouse_belle_lucie = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Kliknutím na místo nového rozdání znovu rozdáte vějíře."
 
 [klondike]
 goal = "Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hromádka se staví podle barvy, od esa ke králi."

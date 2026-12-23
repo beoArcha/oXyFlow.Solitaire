@@ -31,6 +31,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky. Každá roste v barvě
 - **e** — Pošlete vrchní kartu odkládací hromádky z libovolného místa na její nejlepší cíl, bez posunu kurzoru.
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.
+- **w** — Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet.
 
 Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu.
 

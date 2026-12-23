@@ -32,6 +32,7 @@ Bygg fyra kompletta sekvenser i en färg, från kung ner till ess. Varje färdig
 - **a** — Skicka korten under markören till bästa målet.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.
+- **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
 Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. I Skorpionen och Getingen: klicka på talongen för att dela ut.
 

@@ -31,6 +31,7 @@ Déplace les 52 cartes sur les quatre fondations. Chacune monte à la couleur de
 - **e** — Envoie la carte du dessus de la défausse vers sa meilleure cible, de n'importe où, sans déplacer le curseur.
 - **u / Ctrl+Z** — Annule le dernier coup.
 - **h** — Met en surbrillance un coup possible.
+- **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
 À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher.
 

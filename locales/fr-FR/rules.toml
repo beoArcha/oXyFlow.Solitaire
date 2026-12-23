@@ -40,6 +40,8 @@ winnable = "Demande au solveur si la donne, et la partie depuis ici, peut être 
 mouse = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher."
 mouse_no_stock = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible."
 mouse_scorpion = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Au Scorpion et à Guêpe, clique sur la pioche pour distribuer."
+mouse_yukon = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Dans la patience australienne, clique sur la pioche pour piocher."
+mouse_belle_lucie = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Clique sur l'emplacement de redistribution pour distribuer à nouveau les éventails."
 
 [klondike]
 goal = "Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construite par couleur, de l'as au roi."

@@ -153,8 +153,8 @@ count_out_of_range = "Coup illégal : trop de cartes à la fois."
 not_enough_space = "Coup illégal : pas assez d'espace libre."
 not_a_pair = "Coup illégal : la somme ne fait pas 13."
 blocked = "Coup illégal : la carte est recouverte."
-no_redeals_left = "Coup illégal : plus aucune redistribution."
-merci_unavailable = "Coup illégal : le merci n'est pas disponible maintenant."
+no_redeals_left = "Coup illégal : aucune redistribution."
+merci_unavailable = "Coup illégal : merci indisponible."
 
 [confirm]
 restart = "Redistribuer cette partie depuis le début ?"

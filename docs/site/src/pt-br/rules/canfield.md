@@ -31,6 +31,7 @@ Mova todas as 52 cartas para as quatro fundações. Cada uma sobe no mesmo naipe
 - **e** — Envie a carta do topo do descarte para o melhor destino, de qualquer lugar, sem mover o cursor.
 - **u / Ctrl+Z** — Desfaça a última jogada.
 - **h** — Destaque uma jogada que você pode fazer.
+- **w** — Pergunta ao solucionador se a partida, e a posição daqui, pode ser vencida com todas as cartas conhecidas.
 
 Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar.
 

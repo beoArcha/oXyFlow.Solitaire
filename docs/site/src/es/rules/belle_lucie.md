@@ -29,7 +29,7 @@ Lleva las 52 cartas a las cuatro bases, construyendo cada palo de as a rey.
 - **u / Ctrl+Z** — Deshaz el último movimiento.
 - **h** — Resalta un movimiento que puedes hacer.
 
-Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino.
+Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino. Haz clic en la casilla de nuevo reparto para repartir de nuevo los abanicos.
 
 ## Consejos
 
