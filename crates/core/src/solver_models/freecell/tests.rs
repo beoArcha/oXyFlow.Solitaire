@@ -3,7 +3,7 @@ use crate::game::{FreeCellCells, FreeCellRules, Game, GameOptions, Variant, deal
 use crate::games::freecell::FreeCell;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{EmptyColumn, RunTarget, freecell_run_capacity};
-use crate::solver::{SolveBudget, Verdict, report_from_with};
+use crate::solver::{SolveBudget, Verdict, solve_report_with};
 use crate::solver_models::recipe::{FromStart, Start};
 use crate::solver_models::search::{Outcome, Strategy, run};
 use crate::solver_models::tests::{NO_HOOKS, pile, run_of, same_moves, walk_with};
@@ -327,13 +327,11 @@ fn solver_handles_bakers_game_and_fewer_cells() {
     let searched = run(Strategy::BestFirst, &pos, 1_000, NO_HOOKS);
     assert!(matches!(searched.outcome, Outcome::Won(_)));
 
-    let report = report_from_with(
+    let report = solve_report_with(
         Variant::FreeCell(FreeCellRules::BakersGame),
         0,
         options,
-        &[],
         SolveBudget::nodes(2_000),
-        NO_HOOKS.stop,
     );
     if let Verdict::Winnable { moves } = report.verdict {
         let mut game = deal_with(Variant::FreeCell(FreeCellRules::BakersGame), 0, options);
@@ -380,13 +378,11 @@ fn solver_solves_and_replays_eight_off_and_seahaven_deals() {
         (FreeCellRules::EightOff, 0),
         (FreeCellRules::SeahavenTowers, 0),
     ] {
-        let report = report_from_with(
+        let report = solve_report_with(
             Variant::FreeCell(rules),
             seed,
             GameOptions::DEFAULT,
-            &[],
             SolveBudget::default_for(Variant::FreeCell(rules)),
-            NO_HOOKS.stop,
         );
         let Verdict::Winnable { moves } = report.verdict else {
             panic!("{rules:?} seed {seed} should be winnable");

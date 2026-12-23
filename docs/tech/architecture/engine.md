@@ -292,7 +292,7 @@ pub enum Verdict { Winnable { moves: Vec<Move> }, Unwinnable, Unknown }
 pub struct SolveBudget { pub nodes: u64 }                 // a count of generated positions, never time
 impl SolveBudget { pub const fn nodes(n: u64) -> Self; pub fn default_for(v: Variant) -> Self; pub fn default_for_with(v: Variant, o: GameOptions) -> Self } // default_for[_with] asks default_budget[_with]
 pub fn default_budget(variant: Variant) -> Option<u64>; // asks default_budget_with(variant, GameOptions::DEFAULT)
-pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); Some(nodes) for every modeled variant, None for any variant without a recipe; each family budget stands in its family.rs (with Klondike option-aware overrides in solver/klondike/)
+pub fn default_budget_with(variant: Variant, options: GameOptions) -> Option<u64>; // asks variant.rules().solver().map(|r| r.budget_for(options.for_variant(variant))); Some(nodes) for every modeled variant, None for any variant without a recipe; each family budget stands in its family.rs (with Klondike option-aware overrides in solver_models/klondike/)
 pub fn solve(variant: Variant, seed: u64, budget: SolveBudget) -> Verdict;
 pub fn solve_with(variant: Variant, seed: u64, options: GameOptions, budget: SolveBudget) -> Verdict;
 pub fn solve_report(variant: Variant, seed: u64, budget: SolveBudget) -> Report;   // + nodes used

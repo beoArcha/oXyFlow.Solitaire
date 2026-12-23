@@ -224,15 +224,18 @@ fn module_declarations_and_reexports_are_configuration() {
 #[test]
 fn the_solver_module_limit_is_an_error_and_elsewhere_a_warning() {
     let shared = repeated_lines("let a = b + c;", 6);
-    let solver_files = raw_sources(&[
-        ("crates/core/src/solver_models/klondike/a.rs", &shared),
-        ("crates/core/src/solver_models/yukon/b.rs", &shared),
-    ]);
-    let solver_findings = check_syntax(&solver_files);
-    assert!(solver_findings.iter().any(|finding| {
-        finding.severity == Severity::Error
-            && finding.file.as_path() == Path::new("crates/core/src/solver_models")
-    }));
+    for module in ["crates/core/src/solver", "crates/core/src/solver_models"] {
+        let first = format!("{module}/klondike/a.rs");
+        let second = format!("{module}/yukon/b.rs");
+        let solver_files = raw_sources(&[(&first, &shared), (&second, &shared)]);
+        let solver_findings = check_syntax(&solver_files);
+        assert!(
+            solver_findings.iter().any(|finding| {
+                finding.severity == Severity::Error && finding.file.as_path() == Path::new(module)
+            }),
+            "{module}"
+        );
+    }
 
     let other_files = raw_sources(&[
         ("crates/tui/src/screens/board/a.rs", &shared),

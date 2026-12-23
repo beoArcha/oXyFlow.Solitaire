@@ -70,7 +70,7 @@ Definitions used by `xtask lint`:
   code under `#[cfg(test)]` are excluded; multi-character punctuation is one token. A token is
   duplicated when a 25-token window containing it occurs in another top-level submodule of the same
   module. A module is the first directory below a crate source root (for example
-  `crates/core/src/solver/`), or the source root for a file directly in it; its top-level submodules
+  `crates/core/src/solver_models/`), or the source root for a file directly in it; its top-level submodules
   are the directories and root files directly under it (for example `klondike/` and `yukon/`). A
   window repeated only inside one top-level submodule is not duplicated. Findings are reported per
   file and per module as the percentage of duplicated production tokens. Above 45 % per file or

@@ -115,7 +115,7 @@ fn test_files_are_skipped() {
     for path in [
         "src/tests.rs",
         "src/board_tests.rs",
-        "crates/core/src/solver_models/tests/api.rs",
+        "crates/core/src/solver/tests/api.rs",
         "crates/core/src/test_support/helper.rs",
     ] {
         assert!(check_source(path, &code).is_empty(), "{path}");

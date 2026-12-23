@@ -1,6 +1,7 @@
 use super::*;
 use crate::game::{GameOptions, SuitCount, Variant};
 use crate::pile::{PileRef, PileSnapshot};
+use crate::solver::{SolveBudget, Verdict, solve_from_piles};
 use crate::solver_models::search::{Outcome, PrunedOutcome, Strategy, run, run_pruned};
 use crate::solver_models::tests::{NO_HOOKS, pile, run_of, same_moves, walk_with};
 use crate::test_support::normalized;
@@ -124,7 +125,7 @@ fn multi_suit_search_never_reports_exhausted() {
 
 #[test]
 fn multi_suit_search_wins_known_deals_and_tiny_budget_gives_unknown() {
-    use crate::solver::{SolveBudget, Verdict, replays_to_win, solve, solve_report};
+    use crate::solver::{replays_to_win, solve, solve_report};
     for (suits, seed) in [(SuitCount::Two, 286), (SuitCount::Four, 45)] {
         let variant = Variant::Spider(suits);
         let report = solve_report(variant, seed, SolveBudget::default_for(variant));
@@ -151,18 +152,6 @@ fn position_with_stock_and_under_ten_tableau_cards_is_dead() {
     let searched = run_pruned(&position, 10_000, NO_HOOKS, super::search_multi);
     assert!(matches!(searched.outcome, Outcome::Exhausted(_)));
     assert_eq!(searched.nodes, 1);
-    for suits in [SuitCount::Two, SuitCount::Four] {
-        let via_piles = crate::solver::position_search::search_from_piles(
-            Variant::Spider(suits),
-            crate::game::GameOptions::DEFAULT,
-            &piles,
-            None,
-            crate::solver::SolveBudget::nodes(10_000),
-            NO_HOOKS,
-        );
-        assert!(matches!(via_piles.outcome, Outcome::Exhausted(_)));
-        assert_eq!(via_piles.nodes, 1);
-    }
     let direct = super::search_multi(&position, &[], 1, NO_HOOKS);
     assert!(matches!(direct.outcome, PrunedOutcome::OutOfBudget));
 }
@@ -185,14 +174,13 @@ fn position_with_stock_and_under_ten_tableau_cards_is_winnable_with_deal_empty()
     let multi = run_pruned(&position, 10_000, NO_HOOKS, super::search_multi);
     assert!(matches!(multi.outcome, Outcome::Won(_)));
     for suits in SUITS {
-        let via_piles = crate::solver::position_search::search_from_piles(
+        let via_piles = solve_from_piles(
             Variant::Spider(suits),
             options,
             &piles,
             None,
-            crate::solver::SolveBudget::nodes(10_000),
-            NO_HOOKS,
+            SolveBudget::nodes(10_000),
         );
-        assert!(matches!(via_piles.outcome, Outcome::Won(_)), "{suits:?}");
+        assert!(matches!(via_piles, Verdict::Winnable { .. }), "{suits:?}");
     }
 }

@@ -74,6 +74,25 @@ fn finding(rule: &'static str, file: &str) -> Finding {
 }
 
 #[test]
+fn only_the_two_solver_modules_are_solver_paths() {
+    for path in [
+        "crates/core/src/solver",
+        "crates/core/src/solver/mod.rs",
+        "crates/core/src/solver_models",
+        "crates/core/src/solver_models/klondike/mod.rs",
+    ] {
+        assert!(is_solver_path(Path::new(path)), "{path}");
+    }
+    for path in [
+        "crates/core/src/solver_other/mod.rs",
+        "crates/core/src/solver_models_extra/mod.rs",
+        "crates/tui/src/solver.rs",
+    ] {
+        assert!(!is_solver_path(Path::new(path)), "{path}");
+    }
+}
+
+#[test]
 fn missing_exceptions_file_gives_no_exceptions_and_no_findings() {
     let root = TempDir::new("lint-exceptions-missing");
     let (exceptions, findings) = load_exceptions(root.path()).expect("load exceptions");

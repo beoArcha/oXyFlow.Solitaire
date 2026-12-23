@@ -12,7 +12,7 @@
 //! A game without a model ([`has_model`] is false) answers `Unknown` for every deal at once,
 //! with no nodes spent.
 
-pub(crate) mod position_search;
+mod position_search;
 #[cfg(test)]
 pub(crate) mod tests;
 
@@ -182,7 +182,7 @@ fn never_stop() -> bool {
     false
 }
 
-pub(crate) fn report_from_with(
+fn report_from_with(
     variant: Variant,
     seed: u64,
     options: GameOptions,
