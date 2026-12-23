@@ -19,6 +19,8 @@ use crate::widgets::scrollbar;
 mod draw;
 mod navigation;
 mod scroll;
+#[cfg(feature = "dev")]
+mod targets;
 
 use draw::{block_width, draw_heading, draw_item};
 

@@ -3,6 +3,9 @@
 //! visits the field, Continue and Back in that order and wraps. Typed characters go to the field
 //! only while the field has the focus.
 
+#[cfg(feature = "dev")]
+mod targets;
+
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};

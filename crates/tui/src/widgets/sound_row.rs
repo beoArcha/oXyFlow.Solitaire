@@ -217,6 +217,28 @@ impl SoundRow {
         draw(frame, area, text, style);
     }
 
+    /// Names the parts of the row that react to a click: the track `id`, the switch and, where a
+    /// percentage can be typed, the percentage.
+    #[cfg(feature = "dev")]
+    pub(crate) fn dev_regions(
+        &self,
+        id: &str,
+        allow_typing: bool,
+        regions: &mut crate::headless::regions::Regions,
+    ) {
+        let part = |from: u16, to: u16| {
+            let columns = Rect::new(from, self.row.y, to.saturating_sub(from), self.row.height);
+            columns.intersection(self.row)
+        };
+        regions.slider(id, self.slider.track());
+        if allow_typing {
+            let percent = part(self.percent_start, self.percent_end);
+            regions.button(format!("{id}.percent"), percent);
+        }
+        regions.button(format!("{id}.switch"), part(self.row.x, self.switch_end));
+        regions.cover(self.row);
+    }
+
     pub fn handle_mouse(
         &mut self,
         event: &MouseEvent,

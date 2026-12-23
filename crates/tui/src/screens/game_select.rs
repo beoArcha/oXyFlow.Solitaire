@@ -34,6 +34,8 @@ mod list;
 mod navigation;
 mod rows;
 mod search;
+#[cfg(feature = "dev")]
+mod targets;
 mod toggles;
 
 use list::ListView;

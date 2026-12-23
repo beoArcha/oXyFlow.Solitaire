@@ -5,6 +5,7 @@
 pub mod actions;
 pub mod lint;
 mod play;
+pub(crate) mod regions;
 pub mod targets;
 pub mod trace;
 

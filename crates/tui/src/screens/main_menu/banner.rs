@@ -58,8 +58,8 @@ impl BannerButton {
 /// Hit rectangles and drawing for the first-start low-vision offer banner.
 #[derive(Debug, Default)]
 pub(super) struct Banner {
-    yes: Rect,
-    not_now: Rect,
+    pub(super) yes: Rect,
+    pub(super) not_now: Rect,
 }
 
 fn button_label(key: &str, focused: bool, ctx: &ViewCtx<'_>) -> String {

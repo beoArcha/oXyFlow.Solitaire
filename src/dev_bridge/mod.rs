@@ -22,6 +22,8 @@ mod mouse_tests;
 mod offered;
 mod options;
 pub mod protocol;
+#[cfg(test)]
+mod screen_target_tests;
 pub mod script;
 #[cfg(test)]
 mod script_tests;

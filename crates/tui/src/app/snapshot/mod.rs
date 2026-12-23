@@ -1,6 +1,7 @@
 //! Read-only, serializable UI state snapshot for the headless dev bridge.
 
 mod screen;
+mod screen_targets;
 mod targets;
 mod types;
 
