@@ -77,9 +77,12 @@
   - [Canfield](es/rules/canfield.md)
   - [La Belle Lucie](es/rules/belle_lucie.md)
 - [Controles](es/controls.md)
-- [Capturas de pantalla y animaciones](es/gallery.md)
+- [Preguntas](es/questions.md)
+- [Cartas, temas y sonido](es/looks.md)
+- [Accesibilidad](es/accessibility.md)
+- [Imágenes](es/gallery.md)
 - [Funciones](es/features.md)
-- [Compila desde el código fuente](es/build.md)
+- [Compilar desde el código fuente](es/build.md)
 
 ---
 
