@@ -1307,6 +1307,35 @@ from a clean board.
 - **Acceptance:** a test of the guide footer with two-digit line numbers in every offered language at 100×30, which fails before the fix;
   no layout warning from the bridge.
 
+### P9-77 — Side panels and the `Do:` row keep their texts whole
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-23; faults found by the layout linter of P9-51.
+- **Depends on:** P9-51 (its rules find these faults, and it leaves a free cell between Help docked on the left and the two rows
+  under the board)
+- **Files:** a `crates/tui/src/screens/board/controls.rs`; b `crates/tui/src/widgets/{moves.rs,guide/**}` and the short forms in
+  `locales/*/board.toml`; c `crates/tui/src/widgets/guide/**`, `crates/tui/src/layout/{chrome,scale,scale_table}.rs`,
+  `docs/tech/architecture/tui.md` (when a size changes); tests
+- **Problem:** at some sizes the texts beside the board are cut or run into a border. No rule of the game is hidden, but a player
+  can lose the key of an action.
+- **Scope:** three parts, one pull request each, in this order. Each one is first reproduced through `--dev-bridge` at the sizes named.
+  - **a — the `Do:` row:** a full row touches the border of the panel on its right (Eight Off, interface M, 200×60; Spider 1 suit, XL,
+    138×40; Spider 2 suits, S, 126×40). It keeps one free cell at its right end; an entry that then has no room is dropped by its
+    priority, as today.
+  - **b — interface size S:** the panels cut `pick up / drop`, `quick / waste` and the title `Possible moves (v: hide)`, which loses
+    its key; at size M one reason is a cell too long (Pyramid Relaxed, 200×60). No key is ever cut: a title without room for its
+    whole text shows the name and the key alone, a label or reason without room goes on in a second row or has a shorter text.
+    The panels do not get wider, since the board needs the room.
+  - **c — the guide above the possible moves:** in Spider 1 suit the guide loses its last row (XL, 138×40; S, 126×40 with Huge cards).
+    The guide never drops its keys, so either it gets the row from the list below it, which can show fewer reasons, or a part that
+    may be dropped goes first. No row is lost without a sign. The same fault shows in the `winnable` scenario at 130×40, where the
+    guide wants 27 rows and has 25.
+- **Out of scope:** new rules or exceptions of the linter; the footer of the guide window (P9-76); the title of docked Help,
+  which is shortened on purpose where its button needs the room, with the full name one row below.
+- **Acceptance:** for each part a test at the sizes named that fails before the fix, in every offered language where a text changes; the
+  linter reports nothing for these scenes nor for the baseline scenarios at the four sizes; both glyph modes, Unicode and ASCII,
+  are looked at; pictures before and after in the pull request.
+
 ## The five translated languages, offered now (2026-12-19)
 
 ### P9-64 — Czech, Swedish, Turkish, Indonesian and Romanian are offered now
@@ -1456,7 +1485,7 @@ card still needs get a folder of their own, and everything else that no longer h
 
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-22: a condition of the phase gate and of the last update of the documents.
-- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, and every other card of this phase that changes what the game shows
+- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, P9-77, and every other card of this phase that changes what the game shows
 - **Files:** `docs/site/src/img/**`, `docs/site/src/**` (the pages with pictures, the generated pages, lists and numbers), `README.md`,
   `docs/wiki/**`, `xtask/src/screenshots/**` (only when a scene is missing)
 - **Problem:** the pictures of the player site are made by hand with a command, and nothing fails when they grow old. On 2026-12-22 all 225
