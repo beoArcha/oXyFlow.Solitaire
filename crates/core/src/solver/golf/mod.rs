@@ -14,9 +14,9 @@ pub(crate) use model::recipe;
 pub(in crate::solver) use position::Position;
 
 use crate::game::GameOptions;
-use crate::games::golf::COLUMNS;
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps};
+use crate::table_shape::golf::COLUMNS;
 
 /// Bit shift separating `next_plays` (0..=COLUMNS) from `height` (0..=COLUMN_CARDS) in the packed
 /// `u32` score so order matches `Option<(usize, usize)>`.
@@ -24,7 +24,7 @@ const HEIGHT_SHIFT: u32 = 4;
 
 const _: () = {
     assert!(COLUMNS < (1 << HEIGHT_SHIFT));
-    assert!(crate::games::golf::COLUMN_CARDS < (1 << HEIGHT_SHIFT));
+    assert!(crate::table_shape::golf::COLUMN_CARDS < (1 << HEIGHT_SHIFT));
 };
 
 fn pack_score(score: Option<(usize, usize)>) -> u32 {
@@ -81,7 +81,7 @@ fn covers(options: GameOptions) -> bool {
 #[cfg(test)]
 mod step_tests {
     use super::pack_score;
-    use crate::games::golf::{COLUMN_CARDS, COLUMNS};
+    use crate::table_shape::golf::{COLUMN_CARDS, COLUMNS};
 
     #[test]
     fn packed_score_preserves_tuple_order_on_full_range() {

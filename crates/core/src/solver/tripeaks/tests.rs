@@ -1,9 +1,9 @@
 use super::*;
 use crate::game::{Game, GameOptions, Variant};
-use crate::games::tripeaks::POSITIONS;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::search::{Model, Outcome, Strategy, run};
 use crate::solver::tests::{NO_HOOKS, pile, same_moves, walk};
+use crate::table_shape::tripeaks::POSITIONS;
 use std::collections::HashSet;
 
 fn make(game: &dyn Game) -> Option<Position> {

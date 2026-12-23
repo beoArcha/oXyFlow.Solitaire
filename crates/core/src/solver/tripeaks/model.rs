@@ -1,7 +1,6 @@
 use super::covers;
 use super::peak;
 use super::position::Position;
-use crate::games::tripeaks::POSITIONS;
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{
@@ -10,6 +9,7 @@ use crate::solver::search::{
 #[cfg(test)]
 use crate::solver::waste::engine_move;
 use crate::solver::waste::{Step, depth_first_recipe, play_step};
+use crate::table_shape::tripeaks::POSITIONS;
 
 impl Position {
     #[inline]

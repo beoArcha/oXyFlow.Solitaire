@@ -30,8 +30,10 @@ crates/core/src/
     rules.rs                   PyramidKind, Facts, GameRules
     variant_spec.rs            SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockKind, FoundationOrder, VariantSpec (built from rules())
     catalog.rs                 Catalog value walking families/variants/options (P8-85)
+    hint_knowledge.rs          HintKnowledge: what a hint may know
     tests.rs                   saved-text pins (Variant, GameOptions, legacy "free_cell") and deal invariants
     variant_spec_tests.rs      second-opinion tests of VariantSpec against fresh deals and rules
+  table_shape.rs               table constants that the rules and the solver model of a game share (Golf, TriPeaks)
   games/<family>/
     family.rs                  GameRules impl, Plan/budget constants, family OptionDef constants
     setup.rs                   deal grids / rule parameters shared by the family (Yukon, Scorpion, FreeCell)

@@ -20,9 +20,7 @@ use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
-
-pub(crate) const COLUMNS: usize = 7;
-pub(crate) const COLUMN_CARDS: usize = 5;
+use crate::table_shape::golf::{COLUMN_CARDS, COLUMNS};
 
 /// A Golf game. The top card of every pile is the last element of its vector.
 #[derive(Debug, Clone)]

@@ -1,6 +1,5 @@
 use super::covers;
 use super::position::Position;
-use crate::games::golf::COLUMNS;
 use crate::moves::Move;
 use crate::pile::PileRef;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
@@ -10,6 +9,7 @@ use crate::solver::search::{
 #[cfg(test)]
 use crate::solver::waste::engine_move;
 use crate::solver::waste::{Step, depth_first_recipe, play_step};
+use crate::table_shape::golf::COLUMNS;
 
 impl Position {
     #[inline]

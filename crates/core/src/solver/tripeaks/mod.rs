@@ -12,11 +12,11 @@ pub(crate) use model::recipe;
 pub(in crate::solver) use position::Position;
 
 use crate::game::GameOptions;
-use crate::games::tripeaks::POSITIONS;
 use crate::pile::PileRef;
 use crate::rules::rank_plays_onto;
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps};
+use crate::table_shape::tripeaks::POSITIONS;
 use position::{COVERS, PLACES};
 
 /// Bit shifts packing `(next_plays, uncovers, row)` losslessly into a `u32` score.
@@ -90,7 +90,7 @@ fn covers(options: GameOptions) -> bool {
 #[cfg(test)]
 mod step_tests {
     use super::{MAX_ROW, PLACES, pack_score};
-    use crate::games::tripeaks::POSITIONS;
+    use crate::table_shape::tripeaks::POSITIONS;
 
     #[test]
     fn packed_score_preserves_tuple_order_on_full_range() {
