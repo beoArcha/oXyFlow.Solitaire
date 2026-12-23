@@ -1,7 +1,5 @@
 //! What the names in the dialogs that only a played game opens do when they are clicked.
 
-use std::time::Instant;
-
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
@@ -15,7 +13,6 @@ use crate::headless::regions::Regions;
 use crate::headless::targets::{Target, TargetKind};
 use crate::layout::InterfaceSize;
 use crate::screens::Effect;
-use crate::screens::board::BoardScreen;
 use crate::settings::Settings;
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
@@ -24,8 +21,6 @@ fn targets(modal: &Modal, solver_works: bool) -> Vec<Target> {
     let mut regions = Regions::default();
     let shown = Shown {
         area: AREA,
-        board: &BoardScreen::new(),
-        now: Instant::now(),
         size: InterfaceSize::default(),
         solver_works,
     };
@@ -49,13 +44,7 @@ fn click(mut modal: Modal, id: &str) -> Option<Effect> {
         row: target.y,
         modifiers: KeyModifiers::NONE,
     };
-    handle_mouse(
-        &mut modal,
-        AREA,
-        &BoardScreen::new(),
-        Instant::now(),
-        &press,
-    )
+    handle_mouse(&mut modal, AREA, &press)
 }
 
 fn undo() -> Effect {

@@ -83,8 +83,6 @@ impl App {
     fn centred_regions(&self, modal: &Modal, regions: &mut Regions) {
         let shown = Shown {
             area: self.screen_rect(),
-            board: &self.screens.board,
-            now: self.now,
             size: self.settings.interface_size,
             solver_works: self.board_work_runs(),
         };

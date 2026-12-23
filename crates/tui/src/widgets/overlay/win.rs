@@ -1,8 +1,9 @@
 //! The win screen: celebration animation, Skip, win-sound controls, elapsed time, move count,
 //! personal bests, and "New game", "Same seed" or "Menu".
 
-use std::time::Instant;
+use std::time::Duration;
 
+use oxysol_core::Variant;
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Alignment, Rect};
@@ -21,7 +22,6 @@ use crate::action::{Action, Nav, Screen};
 use crate::celebration::CelebrationId;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
-use crate::screens::board::BoardScreen;
 use crate::screens::focus::tab_forward;
 use crate::screens::{Effect, ViewCtx};
 use crate::theme::Token;
@@ -53,11 +53,21 @@ pub struct PersonalBest {
     pub moves: bool,
 }
 
-/// The win screen's state: the focused control, the personal bests the game set, the chosen
-/// celebration and the animation and sound state (filled in when the dialog opens).
+/// What the win screen tells about the won game; `variant` is `None` when no game is open.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WinSummary {
+    pub elapsed: Duration,
+    pub moves: usize,
+    pub variant: Option<Variant>,
+}
+
+/// The win screen's state: the focused control, what it tells about the won game, the personal
+/// bests the game set, the chosen celebration and the animation and sound state (filled in when the
+/// dialog opens).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct WinDialog {
     pub focus: usize,
+    pub summary: WinSummary,
     pub best: PersonalBest,
     pub celebration: CelebrationId,
     pub win: WinState,
@@ -65,36 +75,14 @@ pub struct WinDialog {
 
 /// Outer box and main button geometry for the win screen.
 #[cfg(any(test, feature = "dev"))]
-pub(super) fn geometry_for(
-    area: Rect,
-    board: &BoardScreen,
-    now: Instant,
-    dialog: &WinDialog,
-    size: InterfaceSize,
-) -> Geometry {
-    layout_of(area, board, now, dialog, size).geometry
+pub(super) fn geometry_for(area: Rect, dialog: &WinDialog, size: InterfaceSize) -> Geometry {
+    layout_of(area, dialog, size).geometry
 }
 
 /// Where the parts of the win screen are.
 #[cfg(any(test, feature = "dev"))]
-pub(super) fn layout_of(
-    area: Rect,
-    board: &BoardScreen,
-    now: Instant,
-    dialog: &WinDialog,
-    size: InterfaceSize,
-) -> WinLayout {
-    layout_for(
-        area,
-        board,
-        now,
-        dialog.focus,
-        dialog.best,
-        dialog.celebration,
-        &dialog.win,
-        true,
-        size,
-    )
+pub(super) fn layout_of(area: Rect, dialog: &WinDialog, size: InterfaceSize) -> WinLayout {
+    layout_for(area, dialog, true, size)
 }
 
 /// Focused control target name and optional index for `dev` snapshots.
@@ -125,27 +113,11 @@ fn draw_picture(frame: &mut Frame, layout: &WinLayout, ctx: &ViewCtx<'_>) {
 }
 
 /// Draws the win dialog over `area`.
-pub(super) fn draw(
-    frame: &mut Frame,
-    area: Rect,
-    board: &BoardScreen,
-    dialog: &WinDialog,
-    ctx: &ViewCtx<'_>,
-) {
-    let WinDialog {
-        focus,
-        best,
-        celebration,
-        win,
-    } = dialog;
+pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &ViewCtx<'_>) {
+    let WinDialog { focus, win, .. } = dialog;
     let layout = layout_for(
         area,
-        board,
-        ctx.now,
-        *focus,
-        *best,
-        *celebration,
-        win,
+        dialog,
         ctx.glyphs.unicode,
         ctx.settings.interface_size,
     );
@@ -270,21 +242,13 @@ pub(super) fn handle(
 /// Handles a mouse event while the win dialog is open.
 pub(super) fn handle_mouse(
     area: Rect,
-    board: &BoardScreen,
-    now: Instant,
     dialog: &mut WinDialog,
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
-    let WinDialog {
-        focus,
-        best,
-        celebration,
-        win,
-    } = dialog;
-    let (best, celebration) = (*best, *celebration);
-    win.repair_focus(focus);
-    let layout = layout_for(area, board, now, *focus, best, celebration, win, true, size);
+    dialog.win.repair_focus(&mut dialog.focus);
+    let layout = layout_for(area, dialog, true, size);
+    let WinDialog { focus, win, .. } = dialog;
     if handle_mouse_controls(focus, win, &layout.controls, event) {
         return None;
     }

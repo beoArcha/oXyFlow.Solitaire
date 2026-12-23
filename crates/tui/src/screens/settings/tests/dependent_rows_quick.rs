@@ -19,12 +19,11 @@ use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
-use crate::screens::board::BoardScreen;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Settings};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
-use crate::widgets::overlay::{self, QuickOptions};
+use crate::widgets::overlay::{self, BoardView, QuickOptions};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
@@ -77,7 +76,6 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     h.press(KeyCode::BackTab);
     assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2 + 4));
 
-    let board = BoardScreen::new();
     for locale in Locale::ALL {
         set_locale(locale);
         let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
@@ -108,7 +106,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
             let mut term =
                 Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
             term.draw(|frame| {
-                overlay::draw(frame, frame.area(), &modal, &board, &ctx);
+                overlay::draw(frame, frame.area(), &modal, &BoardView::None, &ctx);
             })
             .unwrap_or_else(|never| match never {});
             let buf = term.backend().buffer();

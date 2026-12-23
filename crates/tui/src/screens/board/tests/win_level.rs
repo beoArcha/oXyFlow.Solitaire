@@ -65,7 +65,7 @@ fn panel_words(h: &mut Harness) -> String {
 }
 
 /// A game whose deal is hard and whose rest is easy, both asked about after one move.
-fn answered(size: (u16, u16)) -> Harness {
+pub(super) fn answered(size: (u16, u16)) -> Harness {
     let mut h = game(Proof::Unknown, Proof::Unknown, size);
     h.app.apply(crate::screens::Effect::Start {
         variant: Variant::Klondike(DrawCount::One),

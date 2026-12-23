@@ -34,8 +34,10 @@ impl App {
         if let Modal::Help(help) = &mut modal {
             let waste_key = self.settings.effective_waste_key();
             if help.tab == HelpTab::Keys {
-                let context =
-                    overlay::rules_context(&self.screens.board, self.settings.game_options);
+                let context = overlay::rules_context(
+                    self.screens.board.session(),
+                    self.settings.game_options,
+                );
                 help.rules =
                     HowToPlay::with_options(context.rules, context.options).reached_from_help();
             }
@@ -73,7 +75,8 @@ impl App {
     }
 
     pub(super) fn open_how_to_play(&mut self) {
-        let context = overlay::rules_context(&self.screens.board, self.settings.game_options);
+        let context =
+            overlay::rules_context(self.screens.board.session(), self.settings.game_options);
         let rules = HowToPlay::with_options(context.rules, context.options);
         self.open_modal(Modal::Help(HelpWindow::for_rules(rules)));
     }

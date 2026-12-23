@@ -1,5 +1,3 @@
-use std::time::Instant;
-
 use super::help::Row;
 use super::*;
 use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav, Screen};
@@ -29,10 +27,8 @@ fn click(column: u16, row: u16) -> MouseEvent {
 }
 
 fn click_button(modal: &mut Modal, index: usize) -> Option<Effect> {
-    let board = BoardScreen::new();
-    let now = Instant::now();
-    let rect = geometry(screen(), modal, &board, now).buttons[index];
-    handle_mouse(modal, screen(), &board, now, &click(rect.x, rect.y))
+    let rect = geometry(screen(), modal).buttons[index];
+    handle_mouse(modal, screen(), &click(rect.x, rect.y))
 }
 
 #[test]
@@ -92,7 +88,7 @@ fn confirm_back_cancels() {
 
 #[test]
 fn win_buttons_move_focus_and_lead_to_their_screens() {
-    let mut modal = Modal::win();
+    let mut modal = Modal::win(WinSummary::default());
     assert_eq!(
         handle(&mut modal, &key(), Some(Action::Nav(Nav::Right))),
         None
@@ -102,7 +98,7 @@ fn win_buttons_move_focus_and_lead_to_their_screens() {
         Some(Effect::SameSeed)
     );
 
-    let mut modal = Modal::win();
+    let mut modal = Modal::win(WinSummary::default());
     assert_eq!(
         handle(&mut modal, &key(), Some(Action::Nav(Nav::Left))),
         None
@@ -112,12 +108,12 @@ fn win_buttons_move_focus_and_lead_to_their_screens() {
         Some(Effect::Goto(Screen::MainMenu))
     );
 
-    let mut modal = Modal::win();
+    let mut modal = Modal::win(WinSummary::default());
     assert_eq!(
         handle(&mut modal, &key(), Some(Action::Nav(Nav::Select))),
         Some(Effect::Goto(Screen::GameSelect))
     );
-    let mut modal = Modal::win();
+    let mut modal = Modal::win(WinSummary::default());
     assert_eq!(
         handle(&mut modal, &key(), Some(Action::Nav(Nav::Back))),
         Some(Effect::None)
@@ -131,14 +127,14 @@ fn clicks_press_the_button_under_them() {
     let mut confirm = Modal::confirm("common.dialog.win_body", Effect::Quit);
     assert_eq!(click_button(&mut confirm, 1), Some(Effect::None));
 
-    let mut win = Modal::win();
+    let mut win = Modal::win(WinSummary::default());
     assert_eq!(
         click_button(&mut win, 0),
         Some(Effect::Goto(Screen::GameSelect))
     );
-    let mut win = Modal::win();
+    let mut win = Modal::win(WinSummary::default());
     assert_eq!(click_button(&mut win, 1), Some(Effect::SameSeed));
-    let mut win = Modal::win();
+    let mut win = Modal::win(WinSummary::default());
     assert_eq!(
         click_button(&mut win, 2),
         Some(Effect::Goto(Screen::MainMenu))
@@ -167,23 +163,15 @@ fn clicks_press_the_button_under_them() {
 
 #[test]
 fn clicks_outside_the_buttons_keep_the_modal_open() {
-    let board = BoardScreen::new();
     let mut modal = Modal::confirm("common.dialog.win_body", Effect::Quit);
-    let now = Instant::now();
-    assert_eq!(
-        handle_mouse(&mut modal, screen(), &board, now, &click(0, 0)),
-        None
-    );
+    assert_eq!(handle_mouse(&mut modal, screen(), &click(0, 0)), None);
     let moved = MouseEvent {
         kind: MouseEventKind::Moved,
         column: 50,
         row: 15,
         modifiers: KeyModifiers::NONE,
     };
-    assert_eq!(
-        handle_mouse(&mut modal, screen(), &board, now, &moved),
-        None
-    );
+    assert_eq!(handle_mouse(&mut modal, screen(), &moved), None);
 }
 
 #[test]
@@ -261,8 +249,6 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
     use crate::widgets::moves::MoveEntry;
 
     let area = Rect::new(0, 0, 130, 40);
-    let board = BoardScreen::new();
-    let now = Instant::now();
     let entry = MoveEntry {
         action: BoardInput::Command(BoardCommand::Undo),
         label: "Undo".to_owned(),
@@ -291,17 +277,16 @@ fn clicking_close_at_non_default_scale_hits_scaled_button_across_every_overlay()
             Modal::Quick(QuickOptions::new(&settings, true)),
         ];
         for modal in &mut modals {
-            let geom = geometry_for(area, modal, &board, now, step);
+            let geom = geometry_for(area, modal, step);
             let close = geom.buttons.last().copied().unwrap_or_default();
             assert_ne!(close.width, 0, "missing button for {step:?}");
-            let outcome =
-                handle_mouse_for(modal, area, &board, now, &click(close.x, close.y), step);
+            let outcome = handle_mouse_for(modal, area, &click(close.x, close.y), step);
             assert_eq!(outcome, Some(Effect::None), "close failed for {step:?}");
         }
     }
 
     let help_narrow = Rect::new(0, 0, 84, 30);
-    let xl_geo = geometry_for(help_narrow, &Modal::help(), &board, now, InterfaceSize::XL);
+    let xl_geo = geometry_for(help_narrow, &Modal::help(), InterfaceSize::XL);
     assert!(xl_geo.frame.width <= help_narrow.width);
 }
 
@@ -310,24 +295,16 @@ fn mouse_tab_switch_through_command_line_keeps_waste_key() {
     use crate::settings::WasteKey;
 
     let area = screen();
-    let board = BoardScreen::new();
-    let now = Instant::now();
     for mode in [WasteKey::Off, WasteKey::SemiAutomatic] {
         let mut modal = Modal::Help(HelpWindow::new().with_waste_key(mode));
-        let body = geometry(area, &modal, &board, now).body;
+        let body = geometry(area, &modal).body;
         let placed = tabs::top_tabs(tabs::top_row(body));
         let cli = placed.rect(HelpTab::CommandLine);
         let keys = placed.rect(HelpTab::Keys);
         let rules = placed.rect(HelpTab::Rules);
 
-        assert_eq!(
-            handle_mouse(&mut modal, area, &board, now, &click(cli.x, cli.y)),
-            None
-        );
-        assert_eq!(
-            handle_mouse(&mut modal, area, &board, now, &click(keys.x, keys.y)),
-            None
-        );
+        assert_eq!(handle_mouse(&mut modal, area, &click(cli.x, cli.y)), None);
+        assert_eq!(handle_mouse(&mut modal, area, &click(keys.x, keys.y)), None);
         let Modal::Help(ref state) = modal else {
             panic!("expected help modal");
         };
@@ -335,12 +312,9 @@ fn mouse_tab_switch_through_command_line_keeps_waste_key() {
         assert_eq!(state.keys.waste_key, mode);
         assert_eq!(state.rules.waste_key, mode);
 
+        assert_eq!(handle_mouse(&mut modal, area, &click(cli.x, cli.y)), None);
         assert_eq!(
-            handle_mouse(&mut modal, area, &board, now, &click(cli.x, cli.y)),
-            None
-        );
-        assert_eq!(
-            handle_mouse(&mut modal, area, &board, now, &click(rules.x, rules.y)),
+            handle_mouse(&mut modal, area, &click(rules.x, rules.y)),
             None
         );
         let Modal::Help(ref state) = modal else {

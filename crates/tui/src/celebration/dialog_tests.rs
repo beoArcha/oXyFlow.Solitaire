@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use oxysol_core::{DrawCount, Session, Variant};
+use oxysol_core::{DrawCount, Variant};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -14,11 +14,10 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
 use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
-use crate::screens::board::{BoardScreen, Start};
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, Token};
-use crate::widgets::overlay::{self, PersonalBest, WinDialog, WinState};
+use crate::widgets::overlay::{self, BoardView, PersonalBest, WinDialog, WinState, WinSummary};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
 pub(super) const LAST: usize = FIREWORKS.len() - 1;
@@ -74,23 +73,17 @@ pub(super) fn show(
     status: AudioStatus,
 ) -> Shown {
     let now = Instant::now();
-    let mut board = BoardScreen::new();
-    let start = Start {
-        id: None,
-        elapsed: Duration::from_secs(75),
-        undo_allowed: true,
-    };
-    board.begin(
-        Session::new(Variant::Klondike(DrawCount::One), 42),
-        start,
-        now,
-    );
     let mut focus = 0;
     let mut win = WinState::open(frames, now, settings, status);
     let steps = u32::try_from(index).expect("small index");
     win.tick(now + FRAME_STEP * steps, &mut focus);
     let modal = Modal::Win(WinDialog {
         focus,
+        summary: WinSummary {
+            elapsed: Duration::from_secs(75),
+            moves: 0,
+            variant: Some(Variant::Klondike(DrawCount::One)),
+        },
         best: PersonalBest {
             time: true,
             moves: true,
@@ -124,7 +117,7 @@ pub(super) fn show(
         Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("test terminal");
     terminal
         .draw(|frame| {
-            overlay::draw(frame, AREA, &modal, &board, &ctx);
+            overlay::draw(frame, AREA, &modal, &BoardView::None, &ctx);
         })
         .expect("draw");
     let buffer = terminal.backend().buffer().clone();

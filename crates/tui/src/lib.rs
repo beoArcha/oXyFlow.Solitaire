@@ -4,6 +4,7 @@ pub mod action;
 pub mod announce;
 pub mod app;
 pub mod audio;
+mod board_entries;
 pub mod caps;
 pub mod card_style;
 pub mod celebration;

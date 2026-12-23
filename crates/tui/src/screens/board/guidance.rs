@@ -7,12 +7,13 @@ use oxysol_core::{Move, PileRef, PileSnapshot, Session, Variant};
 
 use super::choices::{Choice, quick};
 use super::cursor::max_depth;
-use super::guidance_parts::{ALWAYS, MOVE_KEY, no_win, plain, run_part, stuck, tail, won};
+use super::guidance_parts::{ALWAYS, no_win, plain, run_part, stuck, tail, won};
 pub(super) use super::guidance_parts::{Guidance, Part, part};
-use super::moves_panel::{LabelRule, Requirement, Surface, board_entry, stock_label_key};
-use super::priority;
 use super::{BoardScreen, Pick, now};
 use crate::action::{BoardCommand, BoardInput, Nav};
+use crate::board_entries::{
+    LabelRule, MOVE_KEY, Requirement, Surface, board_entry, priority, stock_label_key,
+};
 use crate::settings::{QUICK_ACTION_KEY, QUICK_FOUNDATION_ACTION_KEY, WasteKey};
 
 fn priority_of(action: BoardInput) -> u8 {

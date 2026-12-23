@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use oxysol_core::{DrawCount, Session, Variant};
+use oxysol_core::{DrawCount, Variant};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -8,7 +8,10 @@ use ratatui::layout::{Margin, Rect};
 
 use super::win::{MENU, MUTE_ALWAYS, MUTE_NOW, NEW_GAME, SAME_SEED, SKIP, WIN_SLIDER};
 use super::win_layout::layout_for;
-use super::{PersonalBest, WinDialog, WinState, draw, focus_index, geometry_for, handle};
+use super::{
+    BoardView, PersonalBest, WinDialog, WinState, WinSummary, draw, focus_index, geometry_for,
+    handle,
+};
 use crate::Modal;
 use crate::audio::{AudioOptions, AudioStatus};
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -18,7 +21,6 @@ use crate::i18n::{self, Locale, t};
 use crate::input::action_for_key;
 use crate::layout::InterfaceSize;
 use crate::screens::ViewCtx;
-use crate::screens::board::{BoardScreen, Start};
 use crate::settings::{GlyphMode, Settings};
 use crate::theme::{Theme, ThemeId};
 
@@ -37,17 +39,11 @@ static MULTI_FRAMES: [CelebrationFrame; 3] = [
     },
 ];
 
-fn board(now: Instant) -> BoardScreen {
-    let mut b = BoardScreen::new();
-    let session = Session::new(Variant::Klondike(DrawCount::One), 42);
-    let start = Start {
-        id: None,
-        elapsed: Duration::from_secs(75),
-        undo_allowed: true,
-    };
-    b.begin(session, start, now);
-    b
-}
+const SUMMARY: WinSummary = WinSummary {
+    elapsed: Duration::from_secs(75),
+    moves: 0,
+    variant: Some(Variant::Klondike(DrawCount::One)),
+};
 
 fn caps(unicode: bool) -> TerminalCaps {
     TerminalCaps {
@@ -59,7 +55,6 @@ fn caps(unicode: bool) -> TerminalCaps {
 
 fn render_win(modal: &Modal, unicode: bool, locale: Locale, now: Instant) -> (String, Rect) {
     i18n::set_locale(locale);
-    let b = board(now);
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(if unicode {
         GlyphMode::Unicode
@@ -84,11 +79,11 @@ fn render_win(modal: &Modal, unicode: bool, locale: Locale, now: Instant) -> (St
         playing_sample: None,
     };
     let area = Rect::new(0, 0, 100, 30);
-    let geom = geometry_for(area, modal, &b, now, InterfaceSize::default());
+    let geom = geometry_for(area, modal, InterfaceSize::default());
     let mut terminal = Terminal::new(TestBackend::new(100, 30)).expect("terminal");
     terminal
         .draw(|frame| {
-            draw(frame, frame.area(), modal, &b, &ctx);
+            draw(frame, frame.area(), modal, &BoardView::None, &ctx);
         })
         .expect("draw");
     let text = (0..30)
@@ -122,6 +117,7 @@ fn modal_with(
     }
     Modal::Win(WinDialog {
         focus: NEW_GAME,
+        summary: SUMMARY,
         best: PersonalBest {
             time: true,
             moves: true,
@@ -247,37 +243,33 @@ fn no_dead_sound_keys_appear_in_footer_when_sound_off_or_unavailable() {
 fn geometry_and_buttons_stay_fixed_across_animation_end_and_mute_now() {
     let now = Instant::now();
     let area = Rect::new(0, 0, 100, 30);
-    let b = board(now);
     let mut modal = modal_with(true, AudioStatus::Ready, true, now);
-    let geom_start = geometry_for(area, &modal, &b, now, InterfaceSize::default());
+    let geom_start = geometry_for(area, &modal, InterfaceSize::default());
 
     if let Modal::Win(dialog) = &mut modal {
         dialog
             .win
             .tick(now + Duration::from_secs(1), &mut dialog.focus);
     }
-    let geom_end = geometry_for(area, &modal, &b, now, InterfaceSize::default());
+    let geom_end = geometry_for(area, &modal, InterfaceSize::default());
     assert_eq!(geom_start.frame, geom_end.frame);
     assert_eq!(geom_start.buttons, geom_end.buttons);
 
     let x_key = KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE);
     handle(&mut modal, &x_key, None);
-    let geom_muted = geometry_for(area, &modal, &b, now, InterfaceSize::default());
+    let geom_muted = geometry_for(area, &modal, InterfaceSize::default());
     assert_eq!(geom_start.frame, geom_muted.frame);
     assert_eq!(geom_start.buttons, geom_muted.buttons);
 }
 
 #[test]
 fn text_is_drawn_in_the_width_it_was_measured_for() {
-    let now = Instant::now();
     let layout = layout_for(
         Rect::new(0, 0, 100, 30),
-        &board(now),
-        now,
-        NEW_GAME,
-        PersonalBest::default(),
-        CelebrationId::DrumRoll1,
-        &WinState::default(),
+        &WinDialog {
+            summary: SUMMARY,
+            ..WinDialog::default()
+        },
         true,
         InterfaceSize::default(),
     );
@@ -309,13 +301,7 @@ fn dialog_width_in_en_and_pl_is_compact() {
                 modal_with(false, AudioStatus::NoDevice, true, now),
             ),
         ] {
-            let geom = geometry_for(
-                Rect::new(0, 0, 100, 30),
-                &modal,
-                &board(now),
-                now,
-                InterfaceSize::default(),
-            );
+            let geom = geometry_for(Rect::new(0, 0, 100, 30), &modal, InterfaceSize::default());
             assert!(
                 geom.frame.width <= 75,
                 "{locale:?} {name} width was {}",

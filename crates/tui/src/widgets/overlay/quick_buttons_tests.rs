@@ -1,8 +1,6 @@
 //! The action buttons of the quick options dialog: they are always drawn, they do what their
 //! board keys do, and the winnable answers stand in the dialog while the check runs.
 
-use std::time::Instant;
-
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -17,7 +15,6 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::input::{Input, action_for_key};
 use crate::layout::InterfaceSize;
 use crate::screens::Effect;
-use crate::screens::board::BoardScreen;
 use crate::settings::Settings;
 use crate::solver::{DealCheck, Lane, Proof};
 use crate::storage::memory::MemoryStorage;
@@ -145,8 +142,6 @@ fn click_at(column: u16, row: u16) -> MouseEvent {
 fn the_key_enter_and_a_click_on_each_button_return_the_board_effect() {
     set_locale(Locale::EnUs);
     let area = ratatui::layout::Rect::new(0, 0, 100, 30);
-    let board = BoardScreen::new();
-    let now = Instant::now();
     for (button, command, code, modifiers) in [
         (
             QuickButton::NewGame,
@@ -189,9 +184,9 @@ fn the_key_enter_and_a_click_on_each_button_return_the_board_effect() {
         );
 
         let mut by_click = quick_modal();
-        let rect = geometry(area, &by_click, &board, now).buttons[button.index() - BUTTON_START];
+        let rect = geometry(area, &by_click).buttons[button.index() - BUTTON_START];
         assert_eq!(
-            handle_mouse(&mut by_click, area, &board, now, &click_at(rect.x, rect.y)),
+            handle_mouse(&mut by_click, area, &click_at(rect.x, rect.y)),
             Some(expected),
             "{button:?} by a click"
         );

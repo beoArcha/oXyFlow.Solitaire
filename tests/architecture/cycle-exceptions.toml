@@ -9,7 +9,7 @@ card = "P9-48"
 [[exception]]
 package = "oxysol-tui"
 modules = ["app", "audio", "celebration", "events", "headless", "screens", "settings", "storage", "terminal", "test_doubles", "widgets"]
-reason = "screens <-> widgets through BoardScreen in widgets::overlay and widgets::guide is removed by P9-38; the remaining mutual edges (app <-> screens/widgets via FontFacts, Zone, SearchCommand/SearchProgress, headless -> app/screens, audio and celebration -> settings) are left for P9-48, which deletes this list"
+reason = "widgets no longer reaches screens::board; the remaining mutual edges (widgets -> screens via Effect, ViewCtx, focus and the names and rules of the games in game_ui, variant_ui and option_ui (family_ui, rules_name_key, variant_label_key); widgets -> screens::settings via options::{Step, Field, SoundField}, dependencies::{blocking_aid, blocking_switch_parts} and unavailable_reason_key; app <-> screens/widgets via FontFacts, Zone, SearchCommand/SearchProgress, headless -> app/screens, audio and celebration -> settings) are left for P9-48, which deletes this list"
 card = "P9-48"
 
 [[exception]]

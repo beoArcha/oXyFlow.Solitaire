@@ -32,8 +32,6 @@ impl App {
                 overlay::rect_for(
                     area,
                     m,
-                    &self.screens.board,
-                    self.now,
                     self.settings.help_dock,
                     self.settings.interface_size,
                 )

@@ -1,12 +1,16 @@
 use std::time::{Duration, Instant};
 
-use oxysol_core::{DrawCount, Session, Variant};
+use oxysol_core::{DrawCount, Variant};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
+use ratatui::text::Line;
 
-use super::{HelpKeys, HelpWindow, PersonalBest, TextDialog, WinDialog, draw};
+use super::{
+    BoardView, GuideContent, HelpKeys, HelpWindow, PersonalBest, QuickBoardView, TextDialog,
+    WinDialog, WinSummary, WinnableAnswers, draw,
+};
 use crate::Modal;
 use crate::action::Screen;
 use crate::audio::AudioStatus;
@@ -14,7 +18,6 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::input::{action_for_key, action_for_overlay_key};
-use crate::screens::board::{BoardScreen, Start};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_romanian};
@@ -23,16 +26,42 @@ use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
 
 const FORBIDDEN_UNICODE: [char; 6] = ['▶', '◀', '╭', '╮', '╰', '╯'];
 
-pub(super) fn timed_board(now: Instant) -> BoardScreen {
-    let mut board = BoardScreen::new();
-    let session = Session::new(Variant::Klondike(DrawCount::One), 42);
-    let start = Start {
-        id: None,
-        elapsed: Duration::from_secs(75),
-        undo_allowed: true,
-    };
-    board.begin(session, start, now);
-    board
+const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
+
+pub(super) const SUMMARY: WinSummary = WinSummary {
+    elapsed: Duration::from_secs(75),
+    moves: 0,
+    variant: Some(KLONDIKE),
+};
+
+/// The win screen of that game, without a personal best.
+fn won() -> WinDialog {
+    WinDialog {
+        summary: SUMMARY,
+        ..WinDialog::default()
+    }
+}
+
+/// What `modal` shows of a Klondike game played for 75 seconds that nobody asked the solver about.
+fn timed_view(modal: &Modal) -> BoardView {
+    match modal {
+        Modal::Guide(_) => BoardView::Guide(GuideContent {
+            variant: KLONDIKE,
+            usable: Vec::new(),
+            undo_allowed: true,
+            game: vec![Line::raw(i18n::tf(
+                "board.header.time",
+                &[("time", "1:15")],
+            ))],
+            wins: Vec::new(),
+        }),
+        Modal::Quick(_) => BoardView::Quick(QuickBoardView {
+            answers: Some(WinnableAnswers::default()),
+        }),
+        Modal::Help(_) | Modal::Moves(_) | Modal::Player(_) | Modal::Win(_) | Modal::Text(_) => {
+            BoardView::None
+        }
+    }
 }
 
 fn render(
@@ -61,13 +90,13 @@ fn render(
         latest_achievement: None,
         playing_sample: None,
     };
-    let board = timed_board(now);
+    let view = timed_view(modal);
     let mut terminal =
         Terminal::new(TestBackend::new(size.0, size.1)).unwrap_or_else(|never| match never {});
     terminal
         .draw(|frame| {
             let area = frame.area();
-            draw(frame, area, modal, &board, &ctx);
+            draw(frame, area, modal, &view, &ctx);
         })
         .unwrap_or_else(|never| match never {});
     terminal
@@ -246,7 +275,7 @@ fn win_shows_the_time_and_both_buttons_in_both_locales() {
     let now = Instant::now();
     for locale in Locale::offered() {
         for unicode in [true, false] {
-            let terminal = render(&Modal::win(), caps(unicode), locale, (100, 30), now);
+            let terminal = render(&Modal::win(SUMMARY), caps(unicode), locale, (100, 30), now);
             let text = text_of(&terminal);
             let time_line = i18n::tf("help.overlay.win_time", &[("time", "1:15")]);
             let new_game = i18n::t("help.overlay.new_game");
@@ -349,7 +378,7 @@ fn win_names_only_the_personal_bests_it_has() {
             time: true,
             moves: false,
         },
-        ..WinDialog::default()
+        ..won()
     });
     let text = text_of(&render(&time, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Best time for"), "{text}");
@@ -360,12 +389,12 @@ fn win_names_only_the_personal_bests_it_has() {
             time: true,
             moves: true,
         },
-        ..WinDialog::default()
+        ..won()
     });
     let text = text_of(&render(&both, caps(true), Locale::EnUs, (100, 30), now));
     assert!(text.contains("Fewest moves for"), "{text}");
     let text = text_of(&render(
-        &Modal::win(),
+        &Modal::win(SUMMARY),
         caps(true),
         Locale::EnUs,
         (100, 30),
@@ -381,7 +410,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
     let same_seed = Modal::Win(WinDialog {
         focus: 1,
         best: PersonalBest::default(),
-        ..WinDialog::default()
+        ..won()
     });
     let en = text_of(&render(
         &same_seed,
@@ -406,7 +435,7 @@ fn win_offers_same_seed_in_both_locales_with_its_focus() {
             time: true,
             moves: true,
         },
-        ..WinDialog::default()
+        ..won()
     });
     let pl = text_of(&render(&best, caps(true), Locale::PlPl, (100, 30), now));
     assert!(pl.contains("Najlepszy czas:"), "{pl}");
@@ -427,18 +456,12 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
                 moves: true,
             },
             celebration: id,
-            win: Default::default(),
+            ..won()
         });
         for locale in Locale::offered() {
             for unicode in [true, false] {
                 let terminal = render(&modal, caps(unicode), locale, (100, 30), now);
-                let rect = super::geometry(
-                    ratatui::layout::Rect::new(0, 0, 100, 30),
-                    &modal,
-                    &BoardScreen::new(),
-                    now,
-                )
-                .frame;
+                let rect = super::geometry(ratatui::layout::Rect::new(0, 0, 100, 30), &modal).frame;
                 assert!(rect.width <= 100 && rect.height <= 30, "{id:?} {locale:?}");
                 let text = text_of(&terminal);
                 let caption = i18n::t(celebration::spec(id).caption_key);

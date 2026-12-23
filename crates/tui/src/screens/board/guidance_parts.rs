@@ -3,8 +3,11 @@
 
 use oxysol_core::Session;
 
-use super::priority;
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
+use crate::board_entries::{
+    HELP_KEY, HINT_KEY, MOVES_KEY, NEW_GAME_KEY, OPTIONS_KEY, PAUSE_KEY, RESTART_KEY, RUN_KEY,
+    UNDO_KEY, priority,
+};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::widgets::footer::Segment;
@@ -12,16 +15,6 @@ use crate::widgets::text::{clip, width as text_width};
 
 /// Separator between facts on the header row and between segments of the `Do:` row.
 pub(super) const SEPARATOR_KEY: &str = "board.action.separator";
-pub(super) const NEW_GAME_KEY: &str = "board.action.new_game";
-pub(super) const RESTART_KEY: &str = "board.action.restart";
-pub(super) const UNDO_KEY: &str = "board.action.undo";
-pub(super) const HINT_KEY: &str = "board.action.hint";
-pub(super) const OPTIONS_KEY: &str = "board.action.options";
-pub(super) const PAUSE_KEY: &str = "board.action.pause";
-pub(super) const MOVES_KEY: &str = "board.action.moves";
-pub(super) const HELP_KEY: &str = "board.action.help";
-pub(super) const MOVE_KEY: &str = "board.action.move";
-pub(super) const RUN_KEY: &str = "board.action.run";
 const DO_TEMPLATE_KEY: &str = "board.action.possible";
 const STUCK_KEY: &str = "board.action.stuck";
 

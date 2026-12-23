@@ -20,12 +20,11 @@ mod latest;
 mod marks;
 mod mouse;
 mod moves;
-pub(crate) mod moves_panel;
+mod moves_panel;
 mod moves_reasons;
 mod now;
 #[cfg(feature = "dev")]
 mod play_code;
-mod priority;
 mod redeal_slot;
 mod state;
 mod status;
@@ -35,6 +34,7 @@ mod targets;
 mod tests;
 mod view;
 mod win_told;
+mod window_views;
 mod winnable;
 mod zoom;
 
@@ -47,7 +47,6 @@ use ratatui::layout::Rect;
 
 use self::assist::AssistTally;
 use self::cursor::Cursor;
-pub(crate) use self::header::Answers;
 use self::mouse::Pointer;
 #[cfg(feature = "dev")]
 pub use self::play_code::PlayError;

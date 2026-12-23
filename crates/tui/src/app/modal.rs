@@ -14,8 +14,8 @@ impl App {
                 let ctx = view_ctx!(self);
                 let size = self.settings.interface_size;
                 let screen = self.screens.board.screen();
-                let text_width = overlay::guide_window::text_width_in(screen, size);
-                let total = self.screens.board.guide_lines(text_width, &ctx).len();
+                let content = self.screens.board.guide_content(&ctx);
+                let total = overlay::guide_window::line_count(content.as_ref(), screen, &ctx);
                 let mut window = GuideWindow::new(total);
                 window.set_view(overlay::guide_window::text_rows_in(screen, size));
                 Modal::Guide(window)
@@ -28,7 +28,7 @@ impl App {
                 self.audio.status().is_ready(),
             )),
             DialogRequest::Player => Modal::Player(PlayerWindow::default()),
-            DialogRequest::Win => Modal::win(),
+            DialogRequest::Win => Modal::win(self.screens.board.win_summary(self.now)),
             DialogRequest::Pause { undo_allowed } => Modal::pause(undo_allowed),
             DialogRequest::Confirm { prompt, on_yes } => Modal::confirm(prompt, *on_yes),
             DialogRequest::Alert { message } => Modal::alert(message),

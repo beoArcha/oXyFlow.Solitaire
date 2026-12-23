@@ -3,7 +3,7 @@
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{HelpTab, WinDialog, handle, help};
+use super::{HelpTab, WinDialog, WinSummary, handle, help};
 use crate::Modal;
 use crate::action::{BoardCommand, BoardInput, Screen};
 use crate::dialog::DialogRequest;
@@ -88,7 +88,7 @@ fn space_presses_the_focused_button_like_enter() {
 
 #[test]
 fn tab_moves_the_win_focus_through_three_buttons_and_wraps() {
-    let mut modal = Modal::win();
+    let mut modal = Modal::win(WinSummary::default());
     assert_eq!(tab(&mut modal), None);
     assert!(matches!(modal, Modal::Win(WinDialog { focus: 1, .. })));
     assert_eq!(tab(&mut modal), None);
@@ -99,9 +99,9 @@ fn tab_moves_the_win_focus_through_three_buttons_and_wraps() {
 
 #[test]
 fn enter_on_the_win_buttons_goes_to_their_screens() {
-    let mut new_game = Modal::win();
+    let mut new_game = Modal::win(WinSummary::default());
     assert_eq!(enter(&mut new_game), Some(Effect::Goto(Screen::GameSelect)));
-    let mut menu = Modal::win();
+    let mut menu = Modal::win(WinSummary::default());
     back_tab(&mut menu);
     assert_eq!(enter(&mut menu), Some(Effect::Goto(Screen::MainMenu)));
 }

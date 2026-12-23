@@ -2,6 +2,7 @@
 
 use super::{
     GuideWindow, HelpWindow, MovesWindow, PlayerWindow, QuickOptions, TextDialog, WinDialog,
+    WinSummary,
 };
 use crate::action::Screen;
 use crate::screens::Effect;
@@ -47,9 +48,13 @@ impl Modal {
         Modal::Text(TextDialog::pause(undo_allowed))
     }
 
-    /// The win screen, with focus on "New game", no personal best yet and the default celebration.
-    pub fn win() -> Self {
-        Modal::Win(WinDialog::default())
+    /// The win screen of the game in `summary`, with focus on "New game", no personal best yet and
+    /// the default celebration.
+    pub fn win(summary: WinSummary) -> Self {
+        Modal::Win(WinDialog {
+            summary,
+            ..WinDialog::default()
+        })
     }
 
     /// The no-moves-left dialog, with focus on its first button.

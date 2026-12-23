@@ -20,7 +20,6 @@ use crate::celebration;
 use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
-use crate::screens::board::BoardScreen;
 use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::Tab;
 use crate::screens::{Effect, ViewCtx};
@@ -28,7 +27,7 @@ use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::Theme;
-use crate::widgets::overlay::{self, WinState};
+use crate::widgets::overlay::{self, BoardView, WinState, WinSummary};
 use crate::widgets::text;
 
 #[test]
@@ -312,7 +311,7 @@ fn every_overlay_and_too_small_notice_render_cleanly_and_respond_to_clicks_in_wi
 #[test]
 fn win_dialog_renders_straight_frame_and_clickable_buttons_at_100_by_30_in_wide_locale() {
     with_wide_locale(|| {
-        let mut modal = Modal::win();
+        let mut modal = Modal::win(WinSummary::default());
         let settings = Settings {
             reduced_motion: true,
             ..Settings::default()
@@ -343,13 +342,12 @@ fn win_dialog_renders_straight_frame_and_clickable_buttons_at_100_by_30_in_wide_
             latest_achievement: None,
             playing_sample: None,
         };
-        let board = BoardScreen::new();
         let area = Rect::new(0, 0, 100, 30);
         let mut terminal = Terminal::new(TestBackend::new(100, 30)).expect("terminal");
         let mut buf = Buffer::empty(area);
         terminal
             .draw(|frame| {
-                overlay::draw(frame, area, &modal, &board, &ctx);
+                overlay::draw(frame, area, &modal, &BoardView::None, &ctx);
                 buf = frame.buffer_mut().clone();
             })
             .expect("draw");
@@ -362,7 +360,7 @@ fn win_dialog_renders_straight_frame_and_clickable_buttons_at_100_by_30_in_wide_
             row: my,
             modifiers: KeyModifiers::NONE,
         };
-        let outcome = overlay::handle_mouse(&mut modal, area, &board, now, &click);
+        let outcome = overlay::handle_mouse(&mut modal, area, &click);
         assert_eq!(outcome, Some(Effect::Goto(Screen::MainMenu)));
     });
 }
