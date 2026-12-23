@@ -50,7 +50,11 @@ impl Drop for TerminalGuard {
 
 fn report(step: &str, result: io::Result<()>) {
     if let Err(error) = result {
-        tracing::warn!(step, %error, "terminal restore step failed");
+        tracing::warn!(
+            step,
+            error = &error as &dyn std::error::Error,
+            "terminal restore step failed"
+        );
     }
 }
 

@@ -301,3 +301,22 @@ fn abandoning_a_saved_game_for_a_new_one_logs_game_finished_at_info() {
     assert_eq!(finished.field("id"), Some("12"), "{finished:?}");
     assert_eq!(finished.field("outcome"), Some("Abandoned"), "{finished:?}");
 }
+
+#[test]
+fn a_failed_write_of_the_settings_logs_the_error_itself() {
+    let mut h = Harness::new();
+    h.storage.borrow_mut().failing = true;
+    let mut changed = h.app.settings().clone();
+    changed.auto_finish = !changed.auto_finish;
+
+    let events = crate::test_support::capture_logs(|| h.app.apply_settings(changed));
+
+    let warning = events
+        .iter()
+        .find(|event| event.message.starts_with("settings could not be saved"))
+        .expect("settings warning");
+    assert_eq!(
+        warning.error_chain,
+        ["storage backend failed: injected failure"]
+    );
+}

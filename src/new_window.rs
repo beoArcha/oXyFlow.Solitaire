@@ -243,7 +243,11 @@ pub fn open(context: &Context) -> Result<(), NewWindowError> {
         match command_of(&plan, &context.env).spawn() {
             Ok(_child) => return Ok(()),
             Err(error) => {
-                tracing::debug!(program = %file_name(Path::new(&plan.program)), %error, "the console window cannot be started");
+                tracing::debug!(
+                    program = %file_name(Path::new(&plan.program)),
+                    error = &error as &dyn std::error::Error,
+                    "the console window cannot be started"
+                );
                 tried.push(plan.label());
                 last = Some(error);
             }

@@ -54,12 +54,18 @@ pub fn owns_window() -> bool {
 pub fn wait_for_enter() {
     let prompt = i18n::t("cli.press_enter");
     if let Err(error) = writeln!(io::stderr(), "{prompt}") {
-        tracing::debug!(%error, "the wait prompt cannot be written");
+        tracing::debug!(
+            error = &error as &dyn std::error::Error,
+            "the wait prompt cannot be written"
+        );
         return;
     }
     let mut line = String::new();
     if let Err(error) = io::stdin().read_line(&mut line) {
-        tracing::debug!(%error, "the wait for Enter ended by a read error");
+        tracing::debug!(
+            error = &error as &dyn std::error::Error,
+            "the wait for Enter ended by a read error"
+        );
     }
 }
 

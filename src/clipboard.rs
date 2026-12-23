@@ -62,7 +62,10 @@ impl SystemClipboard {
             match arboard::Clipboard::new() {
                 Ok(clipboard) => self.native = Some(clipboard),
                 Err(error) => {
-                    tracing::debug!(%error, "no native clipboard");
+                    tracing::debug!(
+                        error = &error as &dyn std::error::Error,
+                        "no native clipboard"
+                    );
                     return false;
                 }
             }
@@ -73,7 +76,10 @@ impl SystemClipboard {
         match clipboard.set_text(text.to_owned()) {
             Ok(()) => true,
             Err(error) => {
-                tracing::debug!(%error, "the native clipboard refused the text");
+                tracing::debug!(
+                    error = &error as &dyn std::error::Error,
+                    "the native clipboard refused the text"
+                );
                 false
             }
         }

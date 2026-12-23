@@ -304,7 +304,11 @@ fn load_builtin(id: ThemeId) -> Palette {
     match parse_palette(builtin_toml(id)) {
         Ok(palette) => palette,
         Err(error) => {
-            tracing::error!(?id, %error, "embedded built-in theme failed to parse");
+            tracing::error!(
+                ?id,
+                error = &error as &dyn std::error::Error,
+                "embedded built-in theme failed to parse"
+            );
             FALLBACK_PALETTE
         }
     }
