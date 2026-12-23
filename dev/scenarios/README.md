@@ -13,7 +13,8 @@ cargo xtask-art scenarios
 
 Only `klondike` and `spider` also run at `200x60` by default, for their wide side panels and
 the largest cards beside them. An explicit `--viewport` replaces the whole list for every
-scenario.
+scenario. The five family files `scorpion`, `golf`, `tripeaks`, `canfield` and `belle_lucie`
+are also run once by hand at `200x60` with `--viewport 200x60`.
 
 A scenario that opens a screen entry by id (`action`) cannot run at a viewport smaller than the
 game's minimum grid (`100x30`, `oxysol_tui::widgets::too_small`): there the app takes no key at all
@@ -52,6 +53,7 @@ and `g` / `v` open modal windows instead of toggling side panels.
 | `klondike.jsonl` | `board`, `quick-options` | Klondike deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `menu.jsonl` | `main-menu`, `language-list` | Plain main menu (logo, low-vision banner, items, language selector) and with the language dropdown open |
 | `pyramid.jsonl` | `board`, `quick-options` | Pyramid deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
+| `scorpion.jsonl` | `board`, `quick-options`, `after-deal`, `picked`, `long-column`, `wasp-empty-column`, `mice-board`, `mice-reserve` | Scorpion deal (seed 12345), Quick options (`o`), the stock dealt as a row (`s`), a picked buried group with its targets (seed 0), a column of more than thirteen cards (seed 0, `s` and two moves), Wasp with a picked non-king and an empty column as target (seed 0), Three Blind Mice's ten-column board (seed 12345) and a picked reserve card (seed 2) |
 | `settings.jsonl` | `popular`, `cards`, `screen`, `sound`, `gameplay` | Every Settings tab (`Popular`, `Cards`, `Screen`, `Sound`, `Gameplay`), preview visibility, row alignment and descriptions |
 | `spider.jsonl` | `board`, `quick-options` | Spider deal (seed 12345) with side panels open where they fit, then the Quick options modal (`o`) |
 | `stats.jsonl` | `statistics` | Statistics screen on a fresh session (empty history notice, action buttons, footer) |
