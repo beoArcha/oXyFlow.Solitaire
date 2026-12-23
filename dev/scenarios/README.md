@@ -45,6 +45,7 @@ and `g` / `v` open modal windows instead of toggling side panels.
 | File | Frames | What to look at |
 |---|---|---|
 | `achievements.jsonl` | `unearned`, `notice-first-game`, `earned` | Achievements screen before any game, the `First game` unlock notice on the board, and the screen after earning it |
+| `belle_lucie.jsonl` | `board`, `quick-options`, `picked`, `long-fan`, `no-redeals`, `merci` | La Belle Lucie deal (seed 12345) with its eighteen fans and redeal place, Quick options (`o`) saying the game has no winnable check, a picked top card with a fan and foundations as targets (seed 3), a fan of more than three cards after one move (seed 0), and the redeal place with no redeals left and with the Merci badge (seed 42, twice `D`) |
 | `board_windows.jsonl` | `guide`, `moves` | Klondike guide (`g`) and possible moves (`v`) windows on compact screens (`100x30`, `120x40`), and side-panel toggles on wide screens (`160x50`) |
 | `canfield.jsonl` | `board`, `quick-options`, `waste`, `picked`, `turned-over`, `reserve-empty` | Canfield deal (seed 12345) with the reserve count and base rank, Quick options (`o`), three waste cards beside the stock after `s`, a picked whole column with its target columns (seed 2), the empty stock showing the waste can be turned back (seed 0, twelve `s`), and the empty reserve beside an empty column (seed 2) |
 | `dialogs.jsonl` | `new-game`, `restart`, `pause`, `quit` | Board confirmation and pause modals (`n`, `R`, `p`, `q`) over Klondike: button focus, prompt wrapping and board hiding under Pause |
