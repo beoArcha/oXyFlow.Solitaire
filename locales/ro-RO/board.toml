@@ -154,8 +154,8 @@ count_out_of_range = "Mutare nepermisă: prea multe cărți."
 not_enough_space = "Mutare nepermisă: nu e loc destul."
 not_a_pair = "Mutare nepermisă: suma nu e 13."
 blocked = "Mutare nepermisă: cartea e acoperită."
-no_redeals_left = "Mutare nepermis?: f?r? re?mp?r?iri."
-merci_unavailable = "Mutare nepermis?: merci indisponibil."
+no_redeals_left = "Mutare nepermisă: fără reîmpărțiri."
+merci_unavailable = "Mutare nepermisă: merci indisponibil."
 
 [confirm]
 restart = "Reîmpărți acest joc de la început?"

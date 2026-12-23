@@ -40,6 +40,8 @@ winnable = "Fråga lösaren om given, och spelet härifrån, går att vinna när
 mouse = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra."
 mouse_no_stock = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål."
 mouse_scorpion = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. I Skorpionen och Getingen: klicka på talongen för att dela ut."
+mouse_yukon = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. I Australisk patiens: klicka på talongen för att dra ett kort."
+mouse_belle_lucie = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. Klicka på omdelningsfältet för att dela ut solfjädrarna igen."
 
 [klondike]
 goal = "Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en färg, från ess till kung."

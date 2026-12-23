@@ -31,6 +31,7 @@ Tüm 52 kartı dört temel desteye taşıyın. Her temel deste, elin temel sıra
 - **e** — Iskartanın en üst kartını, imleci taşımadan her yerden en iyi hedefine gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
+- **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
 Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın.
 

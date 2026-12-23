@@ -29,7 +29,7 @@ Tüm 52 kartı dört temele taşıyın; her takımı astan papaza kadar yukarı 
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
 
-Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir.
+Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Yelpazeleri yeniden dağıtmak için yeniden dağıtım alanına tıklayın.
 
 ## İpuçları
 

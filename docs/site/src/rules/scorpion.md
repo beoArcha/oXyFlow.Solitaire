@@ -32,6 +32,7 @@ Build four complete runs of one suit, from king down to ace. Each finished run l
 - **a** — Send the cards under the cursor to the best target.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
+- **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
 With the mouse: click a card, then click its target; double-click sends a card to its best target. In Scorpion and Wasp, click the stock to deal.
 

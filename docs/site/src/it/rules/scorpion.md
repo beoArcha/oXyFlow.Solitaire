@@ -32,6 +32,7 @@ Costruisci quattro sequenze complete di un seme, dal re all'asso. Ogni sequenza 
 - **a** — Invia le carte sotto il cursore alla meta migliore.
 - **u / Ctrl+Z** — Annulla l'ultima mossa.
 - **h** — Evidenzia una mossa disponibile.
+- **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
 Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. A Scorpione e Vespa, clicca sul mazzo per distribuire.
 

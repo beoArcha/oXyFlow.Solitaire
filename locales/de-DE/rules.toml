@@ -40,6 +40,8 @@ winnable = "Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei be
 mouse = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht."
 mouse_no_stock = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel."
 mouse_scorpion = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Bei Skorpion und Wespe teilt ein Klick auf den Talon aus."
+mouse_yukon = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. In Australischer Patience zieht ein Klick auf den Talon."
+mouse_belle_lucie = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Ein Klick auf das Feld für die Neuausteilung teilt die Fächer neu aus."
 
 [klondike]
 goal = "Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe von Ass bis König aufgebaut."

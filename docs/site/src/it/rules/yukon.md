@@ -34,7 +34,7 @@ Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per se
 - **h** — Evidenzia una mossa disponibile.
 - **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
-Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore.
+Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. Nel solitario australiano, clicca sul mazzo per pescare.
 
 ## Consigli
 

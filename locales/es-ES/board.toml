@@ -155,8 +155,8 @@ count_out_of_range = "Jugada inválida: demasiadas cartas."
 not_enough_space = "Jugada inválida: falta espacio libre."
 not_a_pair = "Jugada inválida: no suman 13."
 blocked = "Jugada inválida: carta bloqueada."
-no_redeals_left = "Jugada inválida: no quedan repartos nuevos."
-merci_unavailable = "Jugada inválida: el merci no está disponible ahora."
+no_redeals_left = "Jugada inválida: sin repartos nuevos."
+merci_unavailable = "Jugada inválida: merci no disponible."
 
 [confirm]
 restart = "¿Repartir esta partida de nuevo desde el principio?"

@@ -30,7 +30,7 @@ use crate::widgets::overlay::TextDialog;
 
 const MAX_ROWS: usize = 32;
 
-const REJECTIONS: [&str; 13] = [
+const REJECTIONS: [&str; 15] = [
     "board.error.unsupported",
     "board.error.no_such_pile",
     "board.error.empty_source",
@@ -44,6 +44,8 @@ const REJECTIONS: [&str; 13] = [
     "board.error.not_enough_space",
     "board.error.not_a_pair",
     "board.error.blocked",
+    "board.error.no_redeals_left",
+    "board.error.merci_unavailable",
 ];
 
 const EVENTS: [&str; 6] = [
@@ -343,7 +345,7 @@ fn every_theme_meets_its_contrast_target_for_the_text_pairs() {
 }
 
 #[test]
-fn every_rejection_and_board_event_is_announced_in_both_locales() {
+fn every_rejection_and_board_event_is_announced_in_every_offered_locale() {
     for locale in Locale::offered() {
         set_locale(locale);
         let prefix = t(REJECTIONS[0])

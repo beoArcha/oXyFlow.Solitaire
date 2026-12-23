@@ -29,7 +29,7 @@ Déplace les 52 cartes sur les quatre fondations en montant chaque couleur de l'
 - **u / Ctrl+Z** — Annule le dernier coup.
 - **h** — Met en surbrillance un coup possible.
 
-À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible.
+À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Clique sur l'emplacement de redistribution pour distribuer à nouveau les éventails.
 
 ## Conseils
 

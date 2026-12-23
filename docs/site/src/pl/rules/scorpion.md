@@ -32,6 +32,7 @@ Ułóż cztery kompletne ciągi w jednym kolorze, od króla do asa. Każdy gotow
 - **a** — Przenosi karty spod kursora w najlepsze miejsce.
 - **u / Ctrl+Z** — Cofa ostatni ruch.
 - **h** — Podświetla możliwy ruch.
+- **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
 Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. W Skorpionie i Osie kliknięcie talii rozdaje karty.
 

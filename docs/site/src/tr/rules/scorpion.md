@@ -32,6 +32,7 @@ Tek takımda papazdan asa doğru dört tam dizi oluşturun. Tamamlanan her dizi 
 - **a** — İmlecin altındaki kartları en iyi hedefe gönderin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
+- **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
 Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Akrep ve Yaban Arısı'nda dağıtmak için desteye tıklayın.
 

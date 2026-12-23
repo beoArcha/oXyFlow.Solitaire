@@ -29,7 +29,7 @@ Přesuňte všech 52 karet na čtyři cílové hromádky a každou stavte v barv
 - **u / Ctrl+Z** — Vraťte poslední tah.
 - **h** — Zvýrazněte možný tah.
 
-Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl.
+Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Kliknutím na místo nového rozdání znovu rozdáte vějíře.
 
 ## Tipy
 

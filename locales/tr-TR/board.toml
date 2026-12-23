@@ -154,7 +154,7 @@ not_enough_space = "Geçersiz hamle: yer yetmiyor."
 not_a_pair = "Geçersiz hamle: toplam 13 değil."
 blocked = "Geçersiz hamle: kart örtülü."
 no_redeals_left = "Geçersiz hamle: yeniden dağıtım kalmadı."
-merci_unavailable = "Ge?ersiz hamle: merci kullan?lam?yor."
+merci_unavailable = "Geçersiz hamle: merci kullanılamıyor."
 
 [confirm]
 restart = "Bu oyun baştan yeniden dağıtılsın mı?"

@@ -31,6 +31,7 @@ Pindahkan semua 52 kartu ke empat fondasi. Tiap fondasi naik sesuai lambang dari
 - **e** — Kirim kartu teratas buangan ke target terbaiknya dari mana saja, tanpa memindahkan kursor.
 - **u / Ctrl+Z** — Urungkan langkah terakhir.
 - **h** — Sorot langkah yang dapat Anda lakukan.
+- **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
 Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil.
 

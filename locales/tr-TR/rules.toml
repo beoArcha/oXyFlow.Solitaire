@@ -40,6 +40,8 @@ winnable = "Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazan
 mouse = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın."
 mouse_no_stock = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir."
 mouse_scorpion = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Akrep ve Yaban Arısı'nda dağıtmak için desteye tıklayın."
+mouse_yukon = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Australian Patience'da çekmek için desteye tıklayın."
+mouse_belle_lucie = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Yelpazeleri yeniden dağıtmak için yeniden dağıtım alanına tıklayın."
 
 [klondike]
 goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar dizilir."

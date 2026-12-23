@@ -31,6 +31,7 @@ Sposta tutte le 52 carte sulle quattro basi. Ognuna sale per seme dal grado base
 - **e** — Invia la carta in cima agli scarti alla sua meta migliore da qualsiasi punto, senza spostare il cursore.
 - **u / Ctrl+Z** — Annulla l'ultima mossa.
 - **h** — Evidenzia una mossa disponibile.
+- **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
 Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare.
 

@@ -34,7 +34,7 @@ Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se con
 - **h** — Evidențiază o mutare pe care o poți face.
 - **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
-Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație.
+Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. În Paciența australiană, clic pe pachet ca să tragi o carte.
 
 ## Sfaturi
 

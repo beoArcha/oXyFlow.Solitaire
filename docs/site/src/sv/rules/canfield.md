@@ -31,6 +31,7 @@ Flytta alla 52 kort till de fyra grundhögarna. Varje hög byggs uppåt i färg 
 - **e** — Skicka kasthögens översta kort till dess bästa mål varifrån som helst, utan att flytta markören.
 - **u / Ctrl+Z** — Ta tillbaka det sista draget.
 - **h** — Markera ett drag du kan göra.
+- **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
 Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra.
 

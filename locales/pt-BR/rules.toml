@@ -40,6 +40,8 @@ winnable = "Pergunta ao solucionador se a partida, e a posição daqui, pode ser
 mouse = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar."
 mouse_no_stock = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino."
 mouse_scorpion = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Em Escorpião e Vespa, clique no monte para distribuir."
+mouse_yukon = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Na paciência australiana, clique no monte para comprar."
+mouse_belle_lucie = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Clique no espaço de redistribuição para distribuir os leques novamente."
 
 [klondike]
 goal = "Mova todas as 52 cartas para as quatro fundações. Cada fundação é construída por naipe, do ás ao rei."

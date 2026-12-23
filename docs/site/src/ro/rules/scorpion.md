@@ -32,6 +32,7 @@ Construiește patru secvențe complete de o singură culoare, de la rege la as. 
 - **a** — Trimite cărțile de sub cursor la cea mai bună destinație.
 - **u / Ctrl+Z** — Ia înapoi ultima mutare.
 - **h** — Evidențiază o mutare pe care o poți face.
+- **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
 Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. În Scorpion și Viespe, clic pe pachet ca să împarți.
 

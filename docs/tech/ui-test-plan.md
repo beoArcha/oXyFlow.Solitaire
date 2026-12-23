@@ -120,7 +120,7 @@ Sources: `crates/tui/src/screens/main_menu/items.rs`, `input.rs`, `banner.rs`, `
 | `J-MNU-08` | Main menu, language dropdown open, `100×30` | `Esc` | Click outside dropdown | Closes dropdown only; stays on Main menu with language unchanged. | auto |
 | `J-MNU-09` | Main menu, `100×30`, `ColorMode::Ansi16` or `GlyphMode::Ascii` | Focus selector | Hover selector | Selector renders `< EN > v` instead of the 4×2 block flag; tooltip still shows `English (US)`. | auto |
 | `J-SED-01` | Main menu, `100×30` | Select `New game from seed`, `Enter` on `Klondike, Draw 1` | Click `New game from seed`, click `Klondike, Draw 1` | Game picker opens with title `"New game from seed: choose a game"` and Enter label `"Seed options"`; `w` (winnable toggle) is not offered and does nothing. Selecting a variant opens `SeedScreen` options (`Type a seed`, `Played seeds`, `Random replay`, `Difficulty levels`). | auto |
-| `J-SED-02` | `SeedScreen` options for `Klondike, Draw 1`, `100×30` | Select `Type a seed`; submit empty, `"abc"`, `"99999999999999999999999"` | Click `Continue`, click `Back` (field click gap noted in Open questions) | Shows `error_empty`, `error_not_numeric`, and `error_out_of_range` respectively; valid digits (e.g. `"5"`) + `Enter`/`Continue` starts Klondike seed `5`. While field has focus, `?` and `i` type into field instead of opening Help/Rules. | auto |
+| `J-SED-02` | `SeedScreen` options for `Klondike, Draw 1`, `100×30` | Select `Type a seed`; submit empty, `"abc"`, `"99999999999999999999999"` | Click `Continue`, click `Back` | Shows `error_empty`, `error_not_numeric`, and `error_out_of_range` respectively; valid digits (e.g. `"5"`) + `Enter`/`Continue` starts Klondike seed `5`. While field has focus, `?` and `i` type into field instead of opening Help/Rules. | auto |
 | `J-SED-03` | `SeedScreen` options with no played games for variant, `100×30` | `Enter` on `Played seeds`, then `Enter` on `Random replay` | Click `Played seeds`, click `Random replay` | Both refuse and display `"No game of this variant has been played yet."`; nothing starts. | auto |
 | `J-SED-04` | `SeedScreen` options with played history for variant, `100×30` | `Enter` on `Played seeds`, `Enter` on row; also test `Random replay` | Click row in `Played seeds`, click `Random replay` | Rows list `"{when} · {result} · seed {seed}"` newest first in `Deps::zone`. Selecting one (or `Random replay`) replays that variant, seed, options, and undo mode. | auto |
 | `J-SED-05` | `SeedScreen` options, default game options, `100×30` | `Enter` on `Difficulty levels`, select a seed row | Click `Difficulty levels`, click a seed row | Lists up to 15 curated seeds (5 levels × 3, easiest first) when present for the variant; for a variant without curated seeds shows `"No curated deals for this game yet."`. Selecting a seed starts that deal. | auto |
@@ -541,30 +541,16 @@ Every point names the card that settles it.
 
 ### Actions with only one input path (keyboard-only or mouse-only)
 
-[P9-79](../task_list/phase-09.md) adds the missing path of the first point; the accessibility audit
-[P9-04](../task_list/phase-09.md) decides about the others.
+The accessibility audit [P9-04](../task_list/phase-09.md) decides about these gaps.
 
 | Action | Gap | Card |
 |---|---|---|
-| Focus of the seed field (`crates/tui/src/screens/main_menu/seed.rs`) | `handle_mouse` tests only the `Continue` and `Back` buttons, so a click on the field does not give it the focus back after a button had it. | P9-79 |
 | `BoardCommand::ZoomAuto` (`0`, `crates/tui/src/screens/board/zoom.rs`) | No mouse button on the board sets the card size to `Auto`; `Ctrl+ScrollUp` and `Ctrl+ScrollDown` only step it. With the mouse the way is Settings → `Cards` → `Card size` → `Auto`. | P9-04 |
 | `BoardCommand::Export` (`x`, `crates/tui/src/screens/board/control_targets.rs`) | Clickable as a row of the possible moves panel or window, but without a button in the `Do:` row. | P9-04 |
 | `BoardCommand::RunMore` (`+`) and `RunLess` (`-`, `crates/tui/src/screens/board/commands.rs`) | No buttons, by design: the mouse clicks the card at the wanted depth. | P9-04 |
 | Typed sound level, 0–100 (`crates/tui/src/screens/settings/mouse_controls.rs`) | Digits need the keyboard; the slider snaps to multiples of 5%. | P9-04 |
 | `Ctrl+C` (`Nav::ForceQuit`) and `q` (`Nav::Quit`) | Keyboard-only over an open window and the size notice; else the main menu has `Quit`. | P9-04 |
 | Win-screen keys `x`, `X`, `+`, `-`, `Esc` (`crates/tui/src/widgets/overlay/win_controls.rs`, `win_controls/input.rs`) | Buttons and a slider exist beside them; check that every one matches the key its label names. | P9-04 |
-
-### Texts and tests that do not match the game
-
-All of them belong to P9-79.
-
-1. **Winnable check in How to play:** `crates/tui/src/widgets/overlay/how_to_play/pages/data.rs` leaves `WINNABLE` out of the controls
-   of `SCORPION` and `CANFIELD`, although both families have a solver. Only La Belle Lucie has none.
-2. **Mouse notes in How to play:** the same file gives `YUKON` the note `MOUSE_NOTE_NO_STOCK`, although Australian Patience has a stock,
-   and gives it to `BELLE_LUCIE` without a word about a click on the redeal slot (`redeal_rect()` in `board/mouse.rs`).
-3. **Refused moves in the accessibility test:** `REJECTIONS` in `crates/tui/src/accessibility_tests.rs` leaves out
-   `board.error.no_redeals_left` and `board.error.merci_unavailable`, and the name of the test still says `in_both_locales`, although
-   it runs in every offered locale.
 
 ### Work that is left to P9-02
 

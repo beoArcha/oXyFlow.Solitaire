@@ -127,6 +127,25 @@ fn every_variant_is_reached_by_keyboard_and_deals_a_typed_seed() {
 }
 
 #[test]
+fn a_click_on_the_field_gives_it_the_focus_back_without_starting_the_game() {
+    let mut h = Harness::new();
+    open_game_list(&mut h);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    for c in "123".chars() {
+        h.type_char(c);
+    }
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains("[ Continue ]"));
+    let (column, row) = h.find("123").unwrap_or_default();
+    h.click(column, row);
+    let text = h.text();
+    assert!(text.contains("[ 123_"), "{text}");
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    assert!(h.app.board().session().is_none());
+}
+
+#[test]
 fn the_mouse_chooses_a_game_then_types_a_seed_for_it() {
     let variant = Variant::Yukon(YukonRules::Alaska);
     let mut h = Harness::with(

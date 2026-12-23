@@ -32,6 +32,7 @@ Monte quatro sequências completas de um naipe, do rei ao ás. Cada sequência p
 - **a** — Envie as cartas sob o cursor para o melhor destino.
 - **u / Ctrl+Z** — Desfaça a última jogada.
 - **h** — Destaque uma jogada que você pode fazer.
+- **w** — Pergunta ao solucionador se a partida, e a posição daqui, pode ser vencida com todas as cartas conhecidas.
 
 Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Em Escorpião e Vespa, clique no monte para distribuir.
 

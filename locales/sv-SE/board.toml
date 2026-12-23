@@ -154,7 +154,7 @@ not_enough_space = "Otillåtet drag: för lite ledig plats."
 not_a_pair = "Otillåtet drag: de blir inte 13."
 blocked = "Otillåtet drag: kortet är täckt."
 no_redeals_left = "Otillåtet drag: inga omdelningar kvar."
-merci_unavailable = "Otill?tet drag: merci inte tillg?ngligt."
+merci_unavailable = "Otillåtet drag: merci inte tillgängligt."
 
 [confirm]
 restart = "Dela ut det här spelet igen från början?"

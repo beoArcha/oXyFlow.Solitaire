@@ -98,6 +98,7 @@ pub struct SeedField {
     text: String,
     error: Option<SeedError>,
     focus: usize,
+    field: Option<Rect>,
     buttons: Vec<(Button, Rect)>,
 }
 
@@ -189,11 +190,16 @@ impl SeedField {
         }
     }
 
-    /// Handles a click on one of the buttons: the button takes the focus and is pressed.
+    /// Handles a click on the field or one of the buttons: the field takes the focus, the button
+    /// takes the focus and is pressed.
     pub fn handle_mouse(&mut self, event: &MouseEvent) -> Step {
         let Some(cell) = left_press(event) else {
             return Step::Stay;
         };
+        if self.field.is_some_and(|area| contains(area, cell)) {
+            self.focus_on(Stop::Field);
+            return Step::Stay;
+        }
         let Some(button) = self
             .buttons
             .iter()
@@ -202,10 +208,14 @@ impl SeedField {
         else {
             return Step::Stay;
         };
-        if let Some(index) = STOPS.iter().position(|stop| *stop == Stop::Button(button)) {
+        self.focus_on(Stop::Button(button));
+        self.press(button)
+    }
+
+    fn focus_on(&mut self, stop: Stop) {
+        if let Some(index) = STOPS.iter().position(|candidate| *candidate == stop) {
             self.focus = index;
         }
-        self.press(button)
     }
 
     fn press(&mut self, button: Button) -> Step {
@@ -281,7 +291,7 @@ impl SeedField {
         );
     }
 
-    fn draw_field(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
+    fn draw_field(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
         let focused = self.stop() == Stop::Field;
         let caret = if focused { CARET } else { "" };
         let shown = format!("{}{caret}", self.text);
@@ -290,6 +300,9 @@ impl SeedField {
             marker(ctx, focused),
             pad_right(&shown, FIELD_WIDTH)
         );
+        let width = columns_of(&field);
+        let x = area.x + area.width.saturating_sub(width) / 2;
+        self.field = Some(Rect::new(x, area.y, width, 1));
         let style = if focused && !muted {
             ctx.theme.focus()
         } else if focused {

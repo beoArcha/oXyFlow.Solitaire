@@ -154,7 +154,7 @@ count_out_of_range = "Neplatný tah: příliš mnoho karet."
 not_enough_space = "Neplatný tah: málo volného místa."
 not_a_pair = "Neplatný tah: nesčítají se do 13."
 blocked = "Neplatný tah: karta je překrytá."
-no_redeals_left = "Neplatný tah: žádná nová rozdání nezbývají."
+no_redeals_left = "Neplatný tah: žádná nová rozdání."
 merci_unavailable = "Neplatný tah: merci teď není dostupné."
 
 [confirm]

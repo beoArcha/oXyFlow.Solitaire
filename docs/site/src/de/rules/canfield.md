@@ -31,6 +31,7 @@ Bringe alle 52 Karten auf die vier Ablagen. Jede Ablage wächst in Farbe ab dem 
 - **e** — Bringe die oberste Karte des Ablagestapels von überall auf das beste Ziel, ohne den Cursor zu bewegen.
 - **u / Ctrl+Z** — Nimm den letzten Zug zurück.
 - **h** — Hebe einen möglichen Zug hervor.
+- **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
 Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht.
 

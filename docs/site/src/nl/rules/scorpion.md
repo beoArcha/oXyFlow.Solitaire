@@ -32,6 +32,7 @@ Bouw vier volledige reeksen van één kleur, van koning tot aas. Elke voltooide 
 - **a** — Stuur de kaarten onder de cursor naar het beste doel.
 - **u / Ctrl+Z** — Maak de laatste zet ongedaan.
 - **h** — Licht een mogelijke zet op.
+- **w** — Vraagt de oplosser of het spel, en de stand vanaf hier, te winnen is met alle kaarten bekend.
 
 Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel. In Schorpioen en Wesp deelt een klik op de stapel.
 

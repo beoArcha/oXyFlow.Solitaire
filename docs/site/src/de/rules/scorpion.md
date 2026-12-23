@@ -32,6 +32,7 @@ Bilde vier vollständige Folgen einer Farbe von König bis Ass. Jede fertige Fol
 - **a** — Bringe die Karten unter dem Cursor auf das beste Ziel.
 - **u / Ctrl+Z** — Nimm den letzten Zug zurück.
 - **h** — Hebe einen möglichen Zug hervor.
+- **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
 Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Bei Skorpion und Wespe teilt ein Klick auf den Talon aus.
 

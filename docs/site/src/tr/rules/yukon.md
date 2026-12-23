@@ -34,7 +34,7 @@
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
 - **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
-Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir.
+Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Australian Patience'da çekmek için desteye tıklayın.
 
 ## İpuçları
 

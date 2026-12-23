@@ -32,6 +32,7 @@ Forme quatre suites complètes d'une couleur, du roi à l'as. Chaque suite termi
 - **a** — Envoie les cartes sous le curseur vers la meilleure cible.
 - **u / Ctrl+Z** — Annule le dernier coup.
 - **h** — Met en surbrillance un coup possible.
+- **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
 À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Au Scorpion et à Guêpe, clique sur la pioche pour distribuer.
 
