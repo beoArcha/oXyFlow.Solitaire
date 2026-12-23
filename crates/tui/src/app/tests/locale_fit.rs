@@ -62,10 +62,8 @@ fn boxed_text(lines: &[String]) -> String {
             cells.push((ch, col));
             col = col.saturating_add(u16::try_from(text::char_width(ch).max(1)).unwrap_or(1));
         }
-        for &(open, left) in cells.iter().filter(|(ch, _)| *ch == '╔') {
-            let _ = open;
-            for &(close, right) in cells.iter().filter(|(ch, _)| *ch == '╗') {
-                let _ = close;
+        for &(_, left) in cells.iter().filter(|(ch, _)| *ch == '╔') {
+            for &(_, right) in cells.iter().filter(|(ch, _)| *ch == '╗') {
                 if right <= left {
                     continue;
                 }

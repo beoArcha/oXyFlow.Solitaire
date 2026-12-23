@@ -25,7 +25,7 @@ Spanish texts in oXySol must use this glossary for consistency.
 | no undo | sin deshacer / sin desh. | Encabezado abreviado: `Sin desh.`; estadísticas: `sin deshacer` |
 | undo / redo | deshacer / rehacer | Deshacer o rehacer jugadas |
 | win rate | % ganadas | Columna de estadísticas |
-| best time | Mej. tiempo | Columna de estadísticas abreviada para caber en 100 columnas |
+| best time | mejor tiempo | Columna de estadísticas: `Récord` |
 | fewest moves | Menos mov. | Columna de estadísticas abreviada para caber en 100 columnas |
 | unknown (solvable?) | desconocido | Formas: `desconocido` / `desconocida`; el locale aún usa `sin decidir` en `board.toml`: `status.winnable_deal_unknown`, `status.winnable_here_unknown`, e `incierta` en `stats.toml`: `legend.unknown`, `winnable.unknown` |
 | not checked | sin comprobar | No comprobada en la leyenda de estadísticas: `sin comprobar` |

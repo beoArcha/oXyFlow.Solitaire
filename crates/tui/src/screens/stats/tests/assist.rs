@@ -13,6 +13,7 @@ use crate::settings::Settings;
 use crate::storage::counters::{ASSISTED_ABOVE_PERCENT, ASSISTED_MIN_MOVES};
 use crate::storage::memory::HistoryRow;
 use crate::storage::{AssistCounters, GameCounters, GameRecord, Outcome};
+use crate::widgets::text::width as text_width;
 
 fn with_assist(id: i64, assist: AssistCounters) -> GameRecord {
     GameRecord {
@@ -70,6 +71,36 @@ fn the_assisted_column_is_shown_from_110_columns_in_every_offered_locale() {
         let width = |lines: &[String]| lines.iter().map(|line| line.chars().count()).max();
         assert!(width(&wide) > width(&narrow), "{locale:?}");
         assert!(width(&wide).is_some_and(|w| w <= 110), "{wide:?}");
+    }
+    set_locale(Locale::EnUs);
+}
+
+/// Every game in both undo modes, each played often and won without a restart.
+#[test]
+fn the_longest_summary_fits_100_columns_in_every_offered_locale() {
+    let history: Vec<GameRecord> = Variant::ALL
+        .into_iter()
+        .flat_map(|variant| [true, false].map(|undo_allowed| (variant, undo_allowed)))
+        .zip(1..)
+        .map(|((variant, undo_allowed), id)| GameRecord {
+            undo_allowed,
+            ..record(id, variant, Some(Outcome::Won), Some(3_600_000), Some(999))
+        })
+        .collect();
+    let mut summaries = summarize(Catalog::STANDARD, &history);
+    for summary in &mut summaries {
+        summary.played = 999;
+        summary.won = 999;
+        summary.clean_wins = Some(999);
+    }
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let lines = summary_lines(&summaries, true, false);
+        let widest = lines.iter().map(|line| text_width(line)).max();
+        assert!(
+            widest.is_some_and(|width| width <= 100),
+            "{locale:?}: {widest:?}"
+        );
     }
     set_locale(Locale::EnUs);
 }

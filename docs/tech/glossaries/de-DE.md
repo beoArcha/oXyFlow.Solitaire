@@ -22,7 +22,7 @@ German texts in oXySol must use this glossary for consistency.
 | target | Ziel | Ort, auf den eine getragene Karte gelegt werden kann |
 | restart (a game) | Neustart / neu starten | Neustart (Header: `Neustarts: N`, Spaltenkopf: `Neust.`, Button: `Neu starten`) |
 | win without a restart | ohne Neustart | Statistik-Spalte: `Ohne Neustart` |
-| no undo | ohne Rückg. | Kopfzeile des Spiels: `Ohne Rückg.` (Statistik: `ohne Rückgängig`) |
+| no undo | ohne Rückg. | Kopfzeile des Spiels: `Ohne Rückg.` (Statistik: `ohne Rückg.`) |
 | undo / redo | rückgängig / wiederholen | Züge zurücknehmen / wiederherstellen |
 | win rate | Gewinnquote | Statistik-Spalte: `Gewinnquote` |
 | best time | Bestzeit | Statistik-Spalte: `Bestzeit` |

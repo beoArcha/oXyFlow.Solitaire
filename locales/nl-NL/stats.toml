@@ -15,8 +15,8 @@ copied = "Seed {seed} gekopieerd"
 copy_failed = "Kon seed niet kopiëren — deze staat hier: {seed}"
 
 [mode]
-undo = "met ongedaan maken"
-no_undo = "zonder ongedaan maken"
+undo = "met onged."
+no_undo = "zonder onged."
 
 [outcome]
 won = "Gewonnen"

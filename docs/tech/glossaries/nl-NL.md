@@ -20,7 +20,7 @@ Dutch texts in oXySol must use this glossary for consistency.
 | pile (generic) | stapel | Elke hoop op het bord (`board.moves.reason.target_rejects`: `Deze stapel weigert hem`); hetzelfde woord als voor `stock` |
 | restart (a game) | opnieuw / herstart | Spel opnieuw starten (Header: `Herstart: {count}`, Knop: `Opnieuw starten`, Actie: `Shift+R: opnieuw`); hetzelfde woord `opnieuw` dient ook voor `redo` (`board.action.redo` = `{key}: opnieuw`) |
 | win without a restart | zonder herstart | Statistiekenkolom: `Geen herstart` |
-| no undo | geen onged. | Bord-header: `Geen onged.` (Statistieken: `zonder ongedaan maken`) |
+| no undo | geen onged. | Bord-header: `Geen onged.` (Statistieken: `zonder onged.`) |
 | win rate | Winst % | Statistiekenkolom |
 | best time | Beste tijd | Statistiekenkolom: `Snelste` |
 | fewest moves | Min. zetten | Statistiekenkolom, verkort vanwege 100 kolommen breedte |

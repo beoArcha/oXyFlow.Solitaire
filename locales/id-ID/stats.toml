@@ -46,7 +46,7 @@ time = "Waktu"
 moves = "Langkah"
 restarts = "Ulang"
 winnable = "Bisa dimenangkan"
-winnable_short = "Menang"
+winnable_short = "Bisa?"
 
 [legend]
 winnable = "bisa dimenangkan"
