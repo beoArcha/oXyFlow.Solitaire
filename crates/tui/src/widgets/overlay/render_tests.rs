@@ -8,8 +8,8 @@ use ratatui::style::Modifier;
 use ratatui::text::Line;
 
 use super::{
-    BoardView, GuideContent, HelpKeys, HelpWindow, PersonalBest, QuickBoardView, TextDialog,
-    WinDialog, WinSummary, WinnableAnswers, draw,
+    BoardView, GuideContent, GuideWindow, HelpKeys, HelpWindow, PersonalBest, QuickBoardView,
+    TextDialog, WinDialog, WinSummary, WinnableAnswers, draw, guide_window,
 };
 use crate::Modal;
 use crate::action::Screen;
@@ -481,5 +481,95 @@ fn all_four_celebrations_fit_100_by_30_in_every_locale_and_glyph_set() {
             }
         }
     }
+    i18n::set_locale(Locale::EnUs);
+}
+
+/// The guide window scrolled to the end of a content whose line numbers have two digits, and the
+/// position its footer must tell.
+fn guide_at_its_end(locale: Locale, unicode: bool) -> (String, String) {
+    const GAME_LINES: usize = 30;
+    const TWO_DIGITS: std::ops::RangeInclusive<usize> = 10..=99;
+    i18n::set_locale(locale);
+    let caps = caps(unicode);
+    let settings = Settings::for_caps(&caps);
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &caps,
+        audio_status: AudioStatus::NoDevice,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: crate::app::FontFacts::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+    };
+    let content = GuideContent {
+        variant: KLONDIKE,
+        usable: Vec::new(),
+        undo_allowed: true,
+        game: vec![Line::raw("line"); GAME_LINES],
+        wins: Vec::new(),
+    };
+    let area = ratatui::layout::Rect::new(0, 0, 100, 30);
+    let total = guide_window::line_count(Some(&content), area, &ctx);
+    let hidden = total - guide_window::TEXT_ROWS;
+    assert!(TWO_DIGITS.contains(&total) && TWO_DIGITS.contains(&(hidden + 1)));
+    let mut guide = GuideWindow::new(total);
+    guide.scroll = u16::try_from(hidden).unwrap_or(u16::MAX);
+    let modal = Modal::Guide(guide);
+    let mut terminal =
+        Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    terminal
+        .draw(|frame| {
+            draw(
+                frame,
+                area,
+                &modal,
+                &BoardView::Guide(content.clone()),
+                &ctx,
+            );
+        })
+        .unwrap_or_else(|never| match never {});
+    let position = i18n::tf(
+        "help.rules.position",
+        &[
+            ("from", &(hidden + 1).to_string()),
+            ("to", &total.to_string()),
+            ("total", &total.to_string()),
+        ],
+    );
+    (text_of(&terminal), position)
+}
+
+#[test]
+fn the_guide_footer_is_whole_with_two_digit_line_numbers_in_every_language() {
+    use crate::action::{BoardCommand, Nav};
+    use crate::input::primary_key;
+
+    let mut failures = Vec::new();
+    for locale in Locale::offered() {
+        for unicode in [true, false] {
+            let (text, position) = guide_at_its_end(locale, unicode);
+            let close = i18n::tf(
+                "board.guide.window_close",
+                &[
+                    ("key", &primary_key(BoardCommand::Guide).unwrap_or_default()),
+                    ("back", &primary_key(Nav::Back).unwrap_or_default()),
+                ],
+            );
+            for part in [i18n::t_keys("board.guide.window_scroll"), close, position] {
+                if !text.contains(&part) {
+                    failures.push(format!("{} unicode={unicode}: {part:?}", locale.id()));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("; "));
     i18n::set_locale(Locale::EnUs);
 }

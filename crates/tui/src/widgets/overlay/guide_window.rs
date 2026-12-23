@@ -29,7 +29,7 @@ pub const TEXT_ROWS: usize = InterfaceSize::M.scale().guide_window.text_rows;
 /// Columns the window text is laid out in at the default scale.
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().guide_window.text_width;
 const PAGE_LINES: i32 = 15;
-const FOOTER_GAP: &str = "   ";
+const FOOTER_GAP: &str = "  ";
 
 /// What the window shows of the running game: the owned data of a [`Guide`]. There is no
 /// `listed`, because the window names every key and leaves none to the possible moves panel.
