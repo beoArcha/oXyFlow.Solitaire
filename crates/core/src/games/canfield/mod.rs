@@ -10,7 +10,7 @@ mod tests;
 
 use crate::card::{Card, Rank};
 use crate::deck;
-use crate::game::{Game, GameOptions, HintKnowledge, SINGLE_DECK_SIZE, StockStatus};
+use crate::game::{CanfieldRules, Game, GameOptions, HintKnowledge, SINGLE_DECK_SIZE, StockStatus};
 use crate::games::parts::{BaseFoundations, Reserve, Talon};
 use crate::games::progress::{self, HintProfile};
 use crate::games::{index_ref, snapshot};
@@ -22,9 +22,6 @@ const FOUNDATIONS: usize = 4;
 
 /// Cards dealt into the reserve stack at the start of a Canfield deal.
 const RESERVE_CARDS: usize = 13;
-
-/// Cards turned per stock draw under the classic Canfield rules.
-const DRAW_THREE: u8 = 3;
 
 /// A Canfield game composed from the shared talon, reserve and base-rank foundation parts.
 #[derive(Debug, Clone)]
@@ -55,7 +52,7 @@ impl Canfield {
         let draw_size = if options.canfield_draw_one {
             1
         } else {
-            usize::from(DRAW_THREE)
+            usize::from(CanfieldRules::DRAW_COUNT)
         };
         let talon = Talon::new(rest.collect(), draw_size, None);
         Self {

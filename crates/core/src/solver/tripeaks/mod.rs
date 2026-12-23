@@ -11,12 +11,12 @@ pub(in crate::solver) use crate::solver::waste::Step;
 pub(crate) use model::recipe;
 pub(in crate::solver) use position::Position;
 
-use crate::game::GameOptions;
 use crate::pile::PileRef;
 use crate::rules::rank_plays_onto;
 use crate::solver::search::StepBuf;
 use crate::solver::waste::{collect_direct, order_steps};
 use crate::table_shape::tripeaks::POSITIONS;
+use crate::variant::GameOptions;
 use position::{COVERS, PLACES};
 
 /// Bit shifts packing `(next_plays, uncovers, row)` losslessly into a `u32` score.

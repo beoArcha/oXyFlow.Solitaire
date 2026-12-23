@@ -1,8 +1,7 @@
 //! Validation and execution of Klondike moves, including the automatic flip of a face-down card.
 
-use super::{COLUMNS, Column, DRAW_THREE, FOUNDATIONS, Klondike};
+use super::{COLUMNS, Column, FOUNDATIONS, Klondike};
 use crate::card::{Card, Rank};
-use crate::game::DrawCount;
 use crate::games::{check_pile_transfer, flip_exposed, split_transfer, top_card};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
@@ -20,10 +19,7 @@ impl Klondike {
     }
 
     fn draw_size(&self) -> usize {
-        match self.draw {
-            DrawCount::One => 1,
-            DrawCount::Three => usize::from(DRAW_THREE),
-        }
+        usize::from(self.draw.cards())
     }
 
     /// Moves up to one draw of cards from the stock to the waste. An empty stock takes the whole

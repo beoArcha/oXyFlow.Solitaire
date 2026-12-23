@@ -23,9 +23,10 @@ const AUDIO_ASSETS_PREFIX: &str = "assets/audio/";
 /// key sections, the key table and displayed key names, action and screen labels, the screen list,
 /// the default settings the controls page describes, the game families, variants, rule options and
 /// their interface texts. `xtask` holds the test that catches a stale committed page.
-const SITE_PAGE_SOURCES: [&str; 15] = [
+const SITE_PAGE_SOURCES: [&str; 16] = [
     "crates/core/src/game/",
     "crates/core/src/games/",
+    "crates/core/src/variant/",
     "crates/tui/src/action.rs",
     "crates/tui/src/app.rs",
     "crates/tui/src/i18n/",
@@ -334,9 +335,10 @@ mod tests {
     #[test]
     fn core_site_page_sources_select_tui_root_and_xtask_too() {
         let cases = [
-            "crates/core/src/game/names.rs",
             "crates/core/src/game/options.rs",
             "crates/core/src/games/klondike/family.rs",
+            "crates/core/src/variant/names.rs",
+            "crates/core/src/variant/options.rs",
         ];
 
         for path in cases {

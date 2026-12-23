@@ -14,13 +14,13 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
-use crate::game::{FreeCellRules, GameOptions, Variant};
 use crate::moves::Move;
 use crate::rules::BuildRule;
 use crate::solver::board::Foundations;
 use crate::solver::face::{Face, is_red, rank};
 use crate::solver::recipe::{FromStart, SolverRecipe, Start};
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy};
+use crate::variant::{FreeCellRules, GameOptions, Variant};
 use layout::Layout;
 use position::SUITS;
 pub(in crate::solver) use steps::Step;

@@ -1,8 +1,8 @@
 //! The estimate of the work left in a Canfield position (lower is closer to a win).
 
 use super::position::{COLUMNS, Position};
-use crate::game::SINGLE_DECK_SIZE;
 use crate::solver::board::buried_work;
+use crate::variant::SINGLE_DECK_SIZE;
 
 /// One card that is not on its foundation yet.
 const PER_CARD_AWAY: u32 = 28;

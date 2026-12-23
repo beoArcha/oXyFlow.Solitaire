@@ -3,12 +3,12 @@
 
 mod steps;
 
-use crate::game::GameOptions;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{RankWrap, rank_plays_onto, rank_plays_onto_with_king_stops};
 use crate::solver::face::{self, NONE, cards_of, rank, rank_groups};
 use crate::solver::recipe::{FromStart, SolverRecipe};
 use crate::solver::search::Strategy;
+use crate::variant::GameOptions;
 
 #[cfg(test)]
 pub(super) use steps::engine_move;

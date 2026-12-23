@@ -2,9 +2,9 @@
 //! a won position).
 
 use super::position::{Position, RUN_LEN};
-use crate::game::SINGLE_DECK_SIZE;
 use crate::rules::BuildRule;
 use crate::solver::face::{self, Face, KING, NONE, rank, suit};
+use crate::variant::SINGLE_DECK_SIZE;
 
 const DECK: u32 = SINGLE_DECK_SIZE as u32;
 const RUN_CARDS: u32 = RUN_LEN as u32;

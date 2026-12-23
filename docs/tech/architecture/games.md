@@ -23,12 +23,15 @@ One macro (`game_list!`) names every solitaire family and variant once. Each fam
 
 ```text
 crates/core/src/
-  game.rs                      re-exports, StockStatus, Game trait, deal, deal_with
+  variant/                     the shared words below `game` and the solver models; asks no rules
+    mod.rs                     SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockStatus
+    names.rs                   rule-set enums, game_list! (GameFamily, Variant, ALL, VariantWire), legacy "free_cell"
+    options.rs                 FreeCellCells, StockPasses, GameOptions
+  game.rs                      re-exports (also of `variant`), Game trait, deal, deal_with
   game/
-    names.rs                   rule-set enums, game_list! (GameFamily, Variant, ALL, family, rules, VariantWire), legacy "free_cell"
-    options.rs                 FreeCellCells, StockPasses, GameOptions, OptionId, OptionValues, OptionDef
-    rules.rs                   PyramidKind, Facts, GameRules
-    variant_spec.rs            SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockKind, FoundationOrder, VariantSpec (built from rules())
+    options.rs                 OptionId, OptionValues, OptionDef, GameOptions::{for_variant, is_default_for}
+    rules.rs                   PyramidKind, Facts, GameRules, Variant::{rules, family}
+    variant_spec.rs            StockKind, FoundationOrder, VariantSpec (built from rules())
     catalog.rs                 Catalog value walking families/variants/options (P8-85)
     hint_knowledge.rs          HintKnowledge: what a hint may know
     tests.rs                   saved-text pins (Variant, GameOptions, legacy "free_cell") and deal invariants
@@ -56,7 +59,7 @@ crates/tui/src/
 - **Core (`oxysol-core`):** names, domain facts, option definitions and serialization names, dealing, move rules, solver recipes and budgets, achievement rules. Never locale keys, colours, terminal types, clocks or files.
 - **Interface (`oxysol-tui`):** `BoardLayout`, `FamilyUi`, `OptionUi`, `variant_ui`, localization prefixes (`common.variant.<key>`, `menu.family.<key>`, `rules.game.<key>`). Never game rules or copies of `GameFamily` / `OptionId`.
 - **Allowed `match` sites on `Variant`, `GameFamily` or rule-set enums in `crates/core/src`:**
-  1. `game/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim);
+  1. `variant/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim) and `game/rules.rs` (`Variant::rules`, the one match from a variant to its rules);
   2. `games/<family>/family.rs` (one family matching on its own rule-set enum);
   3. `games/<family>/**` and `solver/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
   4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`);
@@ -129,7 +132,7 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
    - Implement `FromStart for Position` and `pub(crate) const fn recipe(...) -> SolverRecipe`.
 4. **Enter the family in `game_list!`**:
    - The search asks `variant.rules().solver()`; there is no arm to switch in `position_search.rs`.
-   - Add the rule-set enum (or marker) and one line to `game_list!` in `game/names.rs`. The compiler then follows through `Variant::rules()` and names every exhaustive table that needs the new family.
+   - Add the rule-set enum (or marker) and one line to `game_list!` in `variant/names.rs`, and an arm to `Variant::rules()` in `game/rules.rs`. The compiler names a missing arm and every exhaustive table that needs the new family.
 5. **Verify:** `cargo fmt --all -- --check`, `cargo clippy -p oxysol-core --all-targets -- -D warnings`, `cargo test -p oxysol-core --tests`, `cargo check --workspace --all-targets`, and `cargo xtask lint`. All step-1 pinned node counts must pass untouched.
 
 ---
@@ -256,13 +259,13 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 
 ### Add a variant to an existing family (e.g. a new Yukon variant)
 
-1. Add the enum variant to `YukonRules` and to `[...]` in `game_list!` (`crates/core/src/game/names.rs`). Omitting it from `game_list!` fails to compile (`E0004`).
+1. Add the enum variant to `YukonRules` and to `[...]` in `game_list!` (`crates/core/src/variant/names.rs`). Omitting it from `game_list!` fails to compile (`E0004`).
 2. Add its `Plan` arm in `crates/core/src/games/yukon/family.rs` (key, aliases, build rule, deal, budget).
 3. Add its `VariantUi` arm in `crates/tui/src/screens/variant_ui.rs`, its `common.variant.<key>` text in `locales/*/common.toml`, and regenerate `crates/core/src/curated/table.rs` if it has a solver.
 
 ### Add a new family without a solver (e.g. La Belle Lucie)
 
-1. Add the rule-set enum (or marker) and one line to `game_list!` in `crates/core/src/game/names.rs`.
+1. Add the rule-set enum (or marker) and one line to `game_list!` in `crates/core/src/variant/names.rs`, and an arm to `Variant::rules()` in `crates/core/src/game/rules.rs`.
 2. Create `crates/core/src/games/<family>/{mod,rules,moves,family}.rs` (with `solver()` returning `None`) and declare `pub(crate) mod <family>;` in `crates/core/src/games/mod.rs`.
 3. Follow compiler errors into the exhaustive tables: `family_ui` (`crates/tui/src/screens/game_ui.rs`), `variant_ui` (`crates/tui/src/screens/variant_ui.rs`), the rules page (`crates/tui/src/widgets/overlay/how_to_play/pages/data.rs`), the export rules text (`src/snapshot/rules.rs`), and the locale files (`common.toml`, `menu.toml`, `rules.toml`, `achievements.toml`).
 

@@ -15,11 +15,11 @@ mod root;
 mod tests;
 
 use super::position::{CLASSIC_COLUMNS, MAX_COLUMNS, MAX_RESERVES, MAX_STOCK, Position};
-use crate::game::SINGLE_DECK_SIZE;
 use crate::solver::board::SUITS;
 use crate::solver::face::{Face, KING, RANKS, rank, suit};
 use crate::solver::packed::Packed;
 use crate::solver::search::StateCodec;
+use crate::variant::SINGLE_DECK_SIZE;
 use root::{collect_column_links, decode_collected, matches_shape, stock_card_mask};
 
 pub(super) type Word = [u64; 2];

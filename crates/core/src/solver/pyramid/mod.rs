@@ -17,12 +17,12 @@ pub(in crate::solver) use position::Position;
 #[cfg(test)]
 pub(in crate::solver) use position::Slot;
 
-use crate::game::{PyramidRules, Variant};
 use crate::moves::Move;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{
     BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy, run_depth_first_table,
 };
+use crate::variant::{PyramidRules, Variant};
 use layout::Layout;
 pub(in crate::solver) use steps::Step;
 

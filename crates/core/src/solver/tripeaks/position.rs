@@ -1,12 +1,12 @@
 //! The TriPeaks position of the solver: which of the 28 peak cards remain (a bit mask), the
 //! stock ranks and length, and the waste top rank.
 
-use crate::game::GameOptions;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::RankWrap;
 use crate::solver::face::{NONE, cards_of, rank};
 use crate::solver::waste::RankStock;
 use crate::table_shape::tripeaks::{POSITIONS, ROW_LENS, ROWS, children_of};
+use crate::variant::GameOptions;
 
 #[cfg(test)]
 pub(super) use crate::solver::waste::{NO_WASTE, STOCK_BITS, STOCK_CAPACITY, WASTE_BITS};

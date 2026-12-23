@@ -17,11 +17,11 @@ mod tests;
 
 pub(in crate::solver) use position::Position;
 
-use crate::game::{Variant, YukonRules};
 use crate::moves::Move;
 use crate::rules::BuildRule;
 use crate::solver::recipe::{FromStart, SolverRecipe, Start, always_heavy};
 use crate::solver::search::{BestFirstVisited, Hooks, Model, NoMoves, Searched, StepBuf, Strategy};
+use crate::variant::{Variant, YukonRules};
 use layout::{Layout128, Layout192};
 use position::COLUMNS;
 pub(in crate::solver) use steps::{Dest, Step};

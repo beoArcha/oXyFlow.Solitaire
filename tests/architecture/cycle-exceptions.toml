@@ -3,7 +3,7 @@
 [[exception]]
 package = "oxysol-core"
 modules = ["game", "solver"]
-reason = "GameRules in game::rules returns the SolverRecipe of solver, whose models read Variant, GameOptions and the rule sets of game, and whose public functions deal through game; the next steps of P9-48 c move those types to a leaf module and split the models from the public solver functions"
+reason = "GameRules in game::rules returns the SolverRecipe of solver, and the public functions of solver (mod.rs, position_search.rs) deal and ask the rules through game; the models of solver no longer reach game, so the last step of P9-48 c splits them from the public functions"
 card = "P9-48"
 
 [[exception]]

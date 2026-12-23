@@ -1,8 +1,8 @@
 use super::{MAX_CELLS, Position};
-use crate::game::FreeCellRules;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver::board::{Columns, Foundations};
 use crate::solver::face::{self, Face, NONE};
+use crate::variant::FreeCellRules;
 
 fn valid_piles(rules: FreeCellRules, cell_count: usize, piles: &[PileSnapshot]) -> bool {
     let column_count = rules.column_count();

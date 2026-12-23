@@ -2,12 +2,6 @@
 
 use super::{GameFamily, Variant};
 
-/// Standard single-deck card count.
-pub const SINGLE_DECK_SIZE: u16 = 52;
-
-/// Double-deck card count used by Spider.
-pub const DOUBLE_DECK_SIZE: u16 = 104;
-
 /// How a variant's stock behaves when triggered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StockKind {

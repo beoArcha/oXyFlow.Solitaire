@@ -2,11 +2,11 @@
 
 use super::{COLUMN_CAPACITY, MAX_COLUMNS, MAX_RESERVES, MAX_STOCK, Position, RUN_LEN};
 use crate::card::Suit;
-use crate::game::ScorpionRules;
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 use crate::rules::suit_index;
 use crate::solver::board::{Columns, SUITS, cell};
 use crate::solver::face::{self, Face, KING, NONE};
+use crate::variant::ScorpionRules;
 
 impl Position {
     /// Reads the snapshot of a Scorpion-family game. `None` when the snapshot does not match

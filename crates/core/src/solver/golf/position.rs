@@ -2,12 +2,12 @@
 //! card, and only the rank of the waste top matters, so a position is the column heights, the
 //! stock size and that rank.
 
-use crate::game::GameOptions;
 use crate::pile::{PileRef, PileSnapshot};
 use crate::rules::{RankWrap, rank_plays_onto_with_king_stops};
 use crate::solver::face::{NONE, cards_of};
 use crate::solver::waste::{RankStock, ranks_of};
 use crate::table_shape::golf::{COLUMN_CARDS, COLUMNS};
+use crate::variant::GameOptions;
 
 pub(super) const HEIGHT_BITS: u32 = 3;
 #[cfg(test)]
