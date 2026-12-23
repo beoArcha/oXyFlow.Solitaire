@@ -129,7 +129,10 @@
   - [Canfield](it/rules/canfield.md)
   - [La Belle Lucie](it/rules/belle_lucie.md)
 - [Comandi](it/controls.md)
-- [Screenshot e animazioni](it/gallery.md)
+- [Domande](it/questions.md)
+- [Carte, temi e suono](it/looks.md)
+- [Accessibilità](it/accessibility.md)
+- [Immagini](it/gallery.md)
 - [Funzionalità](it/features.md)
 - [Compila dai sorgenti](it/build.md)
 
