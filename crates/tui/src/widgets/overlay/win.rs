@@ -72,6 +72,18 @@ pub(super) fn geometry_for(
     dialog: &WinDialog,
     size: InterfaceSize,
 ) -> Geometry {
+    layout_of(area, board, now, dialog, size).geometry
+}
+
+/// Where the parts of the win screen are.
+#[cfg(any(test, feature = "dev"))]
+pub(super) fn layout_of(
+    area: Rect,
+    board: &BoardScreen,
+    now: Instant,
+    dialog: &WinDialog,
+    size: InterfaceSize,
+) -> WinLayout {
     layout_for(
         area,
         board,
@@ -83,7 +95,6 @@ pub(super) fn geometry_for(
         true,
         size,
     )
-    .geometry
 }
 
 /// Focused control target name and optional index for `dev` snapshots.

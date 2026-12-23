@@ -19,7 +19,7 @@ mod site_rules;
 mod state;
 #[cfg(test)]
 mod tests;
-mod view;
+pub(super) mod view;
 
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;

@@ -1,6 +1,7 @@
 //! Keyboard and mouse handling of the win-screen sound controls and Skip button.
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
+use ratatui::layout::Rect;
 
 use super::super::win::{MUTE_ALWAYS, WIN_SLIDER};
 use super::super::win_layout::ControlRects;
@@ -9,7 +10,7 @@ use super::labels::slider_text;
 use super::{MUTE_ALWAYS_SHORTCUT, MUTE_NOW_SHORTCUT};
 use crate::action::{Action, BoardCommand, Nav};
 use crate::mouse::{self, contains};
-use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome};
+use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 pub(in crate::widgets::overlay) fn handle_shortcuts(
     focus: &mut usize,
@@ -95,6 +96,19 @@ pub(in crate::widgets::overlay) fn handle_slider_key(
     }
 }
 
+/// Places the parts of the volume row on `area`, as the win screen shows them there.
+pub(in crate::widgets::overlay) fn record_slider(
+    row: &mut SoundRow,
+    win: &WinState,
+    focus: usize,
+    area: Rect,
+) {
+    row.record(
+        &slider_text(win, focus == WIN_SLIDER, true, area.width),
+        area,
+    );
+}
+
 pub(in crate::widgets::overlay) fn handle_mouse_controls(
     focus: &mut usize,
     win: &mut WinState,
@@ -102,8 +116,9 @@ pub(in crate::widgets::overlay) fn handle_mouse_controls(
     event: &MouseEvent,
 ) -> bool {
     if win.sound_controls_active() {
-        let text = slider_text(win, *focus == WIN_SLIDER, true, rects.slider.width);
-        win.sound_row.record(&text, rects.slider);
+        let mut row = std::mem::take(&mut win.sound_row);
+        record_slider(&mut row, win, *focus, rects.slider);
+        win.sound_row = row;
         if let RowOutcome::Handled { changed, .. } =
             win.sound_row.handle_mouse(event, win.win_channel, false)
         {

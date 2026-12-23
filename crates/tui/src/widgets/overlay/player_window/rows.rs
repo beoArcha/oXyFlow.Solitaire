@@ -16,7 +16,7 @@ use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
 use crate::screens::settings::options::Step;
 use crate::theme::Token;
-use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome};
+use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 use crate::widgets::text::width as text_width;
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
@@ -37,6 +37,11 @@ fn leaders(label_key: &str) -> String {
 
 fn line(mark: &str, label_key: &str, value: &str) -> String {
     format!("{mark} {} {} {value}", t(label_key), leaders(label_key))
+}
+
+/// Places the parts of the Sound row on `area`, as [`draw`] shows them there.
+pub(super) fn record_sound(row: &mut SoundRow, sound: ChannelSettings, area: Rect) {
+    row.record(&sound_text(sound, area.width, " ", true), area);
 }
 
 fn sound_text(sound: ChannelSettings, width: u16, mark: &str, unicode: bool) -> String {
@@ -110,8 +115,7 @@ impl PlayerWindow {
 
     /// A click or a drag on a row; `false` leaves the event to the rest of the window.
     pub(super) fn row_mouse(&mut self, timbre: Rect, sound: Rect, event: &MouseEvent) -> bool {
-        let text = sound_text(self.sound, sound.width, " ", true);
-        self.sound_row.record(&text, sound);
+        record_sound(&mut self.sound_row, self.sound, sound);
         if let RowOutcome::Handled { changed, .. } =
             self.sound_row.handle_mouse(event, self.sound, false)
         {

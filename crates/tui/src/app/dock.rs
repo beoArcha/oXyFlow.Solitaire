@@ -108,11 +108,9 @@ impl App {
         }
     }
 
-    /// Whether `cell` lies on the placement button of the open help window, docked or centred.
-    pub(super) fn dock_button_hit(&self, cell: (u16, u16)) -> bool {
-        let Some(modal) = self.modal.as_ref() else {
-            return false;
-        };
+    /// The placement button of the open help window, docked or centred.
+    pub(super) fn dock_button_rect(&self) -> Option<Rect> {
+        let modal = self.modal.as_ref()?;
         let (frame, side) = match self.dock_split() {
             Some((rect, _)) => (Some(rect), self.settings.help_dock),
             None => (
@@ -124,7 +122,7 @@ impl App {
                 DockSide::Centre,
             ),
         };
-        frame.is_some_and(|frame| overlay::dock::button_hit(frame, side, cell))
+        frame.map(|frame| overlay::dock::button_rect(frame, side))
     }
 
     /// Handles a mouse event that lands on the docked window at `rect`: a click gives it the keys.
@@ -160,7 +158,11 @@ impl App {
     /// the event through to the board, which stays under a docked window without the focus.
     pub(super) fn dock_mouse(&mut self, event: &MouseEvent) -> Option<Effect> {
         self.modal.as_ref()?;
-        if left_press(event).is_some_and(|cell| self.dock_button_hit(cell)) {
+        let on_button = |cell| {
+            self.dock_button_rect()
+                .is_some_and(|rect| mouse::contains(rect, cell))
+        };
+        if left_press(event).is_some_and(on_button) {
             self.cycle_dock();
             return Some(Effect::None);
         }

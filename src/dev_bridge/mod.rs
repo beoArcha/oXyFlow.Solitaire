@@ -30,6 +30,8 @@ mod script_tests;
 mod state;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod window_target_tests;
 
 use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::Path;
