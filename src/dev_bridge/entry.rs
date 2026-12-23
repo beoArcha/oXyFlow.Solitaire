@@ -62,6 +62,9 @@ fn run_script(args: &Cli, scenario: &Path, out: &Path) -> ExitCode {
 
 fn write_stderr(text: &str) {
     if let Err(write_error) = writeln!(io::stderr(), "{text}") {
-        tracing::warn!(%write_error, "stderr cannot be written");
+        tracing::warn!(
+            error = &write_error as &dyn std::error::Error,
+            "stderr cannot be written"
+        );
     }
 }

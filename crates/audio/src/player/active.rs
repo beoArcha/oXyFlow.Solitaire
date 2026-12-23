@@ -67,6 +67,9 @@ impl<S: AudioStream> ActiveStream<S> {
     }
 
     pub(super) fn log_transient_notices(&mut self) {
+        if !tracing::enabled!(tracing::Level::DEBUG) {
+            return;
+        }
         let (count, kind) = self.shared.transient_snapshot();
         if count != self.last_transient_count {
             self.last_transient_count = count;

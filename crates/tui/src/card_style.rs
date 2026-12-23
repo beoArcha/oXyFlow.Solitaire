@@ -311,7 +311,10 @@ impl CardStyles {
                 embedded::CODEPOINTS,
             );
             for problem in &loaded.problems {
-                tracing::warn!(%problem, "a card style is left out");
+                tracing::warn!(
+                    error = problem as &dyn std::error::Error,
+                    "a card style is left out"
+                );
             }
             loaded.styles
         })

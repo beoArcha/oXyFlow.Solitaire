@@ -85,6 +85,8 @@ pub(super) struct FullScreenState {
     pub(super) active: bool,
     pub(super) hint: Option<&'static str>,
     pub(super) hinted: bool,
+    pub(super) full_screen_refused: bool,
+    pub(super) window_size_refused: bool,
     pub(super) font: Box<dyn ConsoleFont>,
     pub(super) card_font: CardFontState,
     pub(super) face: CardFontState,
@@ -100,6 +102,8 @@ impl FullScreenState {
             active: false,
             hint: None,
             hinted: false,
+            full_screen_refused: false,
+            window_size_refused: false,
             font: deps.font,
             card_font: Self::initial_state(facts.kind),
             face: Self::initial_state(facts.kind),
@@ -142,9 +146,16 @@ impl App {
             }
             Decision::Enter => {
                 if !state.active {
-                    state.active = state.display.set_full_screen(true);
-                    if !state.active {
-                        tracing::info!("the console refused full screen; naming its key instead");
+                    if state.display.set_full_screen(true) {
+                        state.active = true;
+                        state.full_screen_refused = false;
+                    } else {
+                        if !state.full_screen_refused {
+                            tracing::info!(
+                                "the console refused full screen; naming its key instead"
+                            );
+                            state.full_screen_refused = true;
+                        }
                         state.name_key(facts.kind.hint_key());
                     }
                 }
@@ -181,8 +192,11 @@ impl App {
             return;
         }
         let (columns, rows) = self.settings.window_size.dimensions();
-        if !state.display.set_window_size(columns, rows) {
+        if state.display.set_window_size(columns, rows) {
+            state.window_size_refused = false;
+        } else if !state.window_size_refused {
             tracing::info!(columns, rows, "the console kept its window size");
+            state.window_size_refused = true;
         }
     }
 

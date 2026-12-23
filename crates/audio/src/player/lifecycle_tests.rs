@@ -203,10 +203,11 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t0);
     finish_reopen(&mut player, t0);
-    let errors = log_capture_tests::messages(Level::ERROR);
-    assert_eq!(errors.len(), 1, "{errors:?}");
-    assert!(errors[0].contains("DeviceNotAvailable"), "{errors:?}");
-    assert!(!errors[0].contains("usb unplugged"), "{errors:?}");
+    let warnings = log_capture_tests::messages(Level::WARN);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].contains("DeviceNotAvailable"), "{warnings:?}");
+    assert!(!warnings[0].contains("usb unplugged"), "{warnings:?}");
+    assert!(log_capture_tests::messages(Level::ERROR).is_empty());
     assert!(
         log_capture_tests::messages(Level::DEBUG)
             .iter()
@@ -222,7 +223,7 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t1);
     finish_reopen(&mut player, t1);
-    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 1);
+    assert_eq!(log_capture_tests::messages(Level::WARN).len(), 1);
     assert_eq!(log_capture_tests::messages(Level::INFO).len(), 1);
 
     let t2 = t1 + REOPEN_INTERVAL;
@@ -232,10 +233,10 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t2);
     finish_reopen(&mut player, t2);
-    let errors = log_capture_tests::messages(Level::ERROR);
-    assert_eq!(errors.len(), 2, "{errors:?}");
-    assert!(errors[1].contains("PermissionDenied"), "{errors:?}");
-    assert!(!errors[1].contains("access denied"), "{errors:?}");
+    let warnings = log_capture_tests::messages(Level::WARN);
+    assert_eq!(warnings.len(), 2, "{warnings:?}");
+    assert!(warnings[1].contains("PermissionDenied"), "{warnings:?}");
+    assert!(!warnings[1].contains("access denied"), "{warnings:?}");
     assert!(
         log_capture_tests::messages(Level::DEBUG)
             .iter()
@@ -252,7 +253,8 @@ fn fatal_loss_and_immediate_reopen_failures_log_once_until_stable_or_changed() {
     script.push_ok(RATE);
     player.tick(t_stable);
     finish_reopen(&mut player, t_stable);
-    assert_eq!(log_capture_tests::messages(Level::ERROR).len(), 3);
+    assert_eq!(log_capture_tests::messages(Level::WARN).len(), 3);
+    assert!(log_capture_tests::messages(Level::ERROR).is_empty());
     assert_eq!(log_capture_tests::messages(Level::INFO).len(), 3);
 }
 

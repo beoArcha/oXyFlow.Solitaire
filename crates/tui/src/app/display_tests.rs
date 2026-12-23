@@ -1,10 +1,12 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+
+use tracing::Level;
 
 use super::*;
 use crate::settings::{FullScreen, Settings, TerminalKind, WindowSize};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::Harness;
+use crate::test_support::{Harness, capture_logs};
 use ratatui::crossterm::event::KeyCode;
 
 #[derive(Default)]
@@ -15,18 +17,18 @@ struct Calls {
 
 struct Recording {
     calls: Rc<RefCell<Calls>>,
-    obeys: bool,
+    obeys: Rc<Cell<bool>>,
 }
 
 impl ConsoleDisplay for Recording {
     fn set_full_screen(&mut self, on: bool) -> bool {
         self.calls.borrow_mut().requests.push(on);
-        self.obeys
+        self.obeys.get()
     }
 
     fn set_window_size(&mut self, columns: u16, rows: u16) -> bool {
         self.calls.borrow_mut().sizes.push((columns, rows));
-        self.obeys
+        self.obeys.get()
     }
 }
 
@@ -46,7 +48,17 @@ fn harness_with(
     facts: DisplayFacts,
     obeys: bool,
 ) -> (Harness, Rc<RefCell<Calls>>) {
+    let (h, calls, _) = harness_controlled(settings, facts, obeys);
+    (h, calls)
+}
+
+fn harness_controlled(
+    settings: Settings,
+    facts: DisplayFacts,
+    obeys: bool,
+) -> (Harness, Rc<RefCell<Calls>>, Rc<Cell<bool>>) {
     let calls = Rc::new(RefCell::new(Calls::default()));
+    let obeys = Rc::new(Cell::new(obeys));
     let storage = MemoryStorage {
         settings: Some(settings),
         ..MemoryStorage::default()
@@ -55,12 +67,12 @@ fn harness_with(
         priority: crate::app::PriorityDeps::none(),
         display: Box::new(Recording {
             calls: Rc::clone(&calls),
-            obeys,
+            obeys: Rc::clone(&obeys),
         }),
         facts,
         font: Box::new(NullConsoleFont),
     };
-    (Harness::with_display(storage, display), calls)
+    (Harness::with_display(storage, display), calls, obeys)
 }
 
 fn facts(owns_window: bool, kind: TerminalKind, flag: Option<bool>) -> DisplayFacts {
@@ -377,4 +389,139 @@ fn window_size_is_never_requested_for_unowned_or_non_resizable_consoles() {
         h.app.apply_settings(next);
         assert!(sizes(&calls).is_empty(), "owns={owns} {kind:?}");
     }
+}
+
+#[test]
+fn refused_full_screen_is_logged_once_and_again_after_a_success() {
+    let (mut h, _calls, obeys) = harness_controlled(
+        Settings {
+            full_screen: FullScreen::Off,
+            ..Settings::default()
+        },
+        facts(false, TerminalKind::ClassicConsole, None),
+        false,
+    );
+    let first = capture_logs(|| {
+        h.app.apply_settings(Settings {
+            full_screen: FullScreen::On,
+            ..h.app.settings().clone()
+        });
+    });
+    assert_eq!(
+        first
+            .iter()
+            .filter(|e| {
+                e.level == Level::INFO && e.message.contains("the console refused full screen")
+            })
+            .count(),
+        1,
+        "{first:?}"
+    );
+    start_game(&mut h);
+    assert!(h.text().contains("Full screen: press Alt+Enter"));
+
+    let repeat = capture_logs(|| h.app.sync_full_screen());
+    assert_eq!(
+        repeat
+            .iter()
+            .filter(|e| {
+                e.level == Level::INFO && e.message.contains("the console refused full screen")
+            })
+            .count(),
+        0,
+        "{repeat:?}"
+    );
+
+    obeys.set(true);
+    h.app.sync_full_screen();
+    assert!(h.app.full_screen.active);
+    h.app.apply_settings(Settings {
+        full_screen: FullScreen::Off,
+        ..h.app.settings().clone()
+    });
+    assert!(!h.app.full_screen.active);
+
+    obeys.set(false);
+    let after_success = capture_logs(|| {
+        h.app.apply_settings(Settings {
+            full_screen: FullScreen::On,
+            ..h.app.settings().clone()
+        });
+    });
+    assert_eq!(
+        after_success
+            .iter()
+            .filter(|e| {
+                e.level == Level::INFO && e.message.contains("the console refused full screen")
+            })
+            .count(),
+        1,
+        "{after_success:?}"
+    );
+}
+
+#[test]
+fn refused_window_size_is_logged_once_and_again_after_a_success() {
+    let (mut h, _calls, obeys) = harness_controlled(
+        Settings {
+            full_screen: FullScreen::Off,
+            window_size: WindowSize::Small,
+            ..Settings::default()
+        },
+        facts(true, TerminalKind::ClassicConsole, None),
+        true,
+    );
+
+    obeys.set(false);
+    let first = capture_logs(|| {
+        h.app.apply_settings(Settings {
+            window_size: WindowSize::Medium,
+            ..h.app.settings().clone()
+        });
+    });
+    assert_eq!(
+        first
+            .iter()
+            .filter(|e| e.level == Level::INFO && e.message.contains("kept its window size"))
+            .count(),
+        1,
+        "{first:?}"
+    );
+
+    let repeat = capture_logs(|| {
+        h.app.apply_settings(Settings {
+            window_size: WindowSize::Large,
+            ..h.app.settings().clone()
+        });
+    });
+    assert_eq!(
+        repeat
+            .iter()
+            .filter(|e| e.level == Level::INFO && e.message.contains("kept its window size"))
+            .count(),
+        0,
+        "{repeat:?}"
+    );
+
+    obeys.set(true);
+    h.app.apply_settings(Settings {
+        window_size: WindowSize::Small,
+        ..h.app.settings().clone()
+    });
+
+    obeys.set(false);
+    let after_success = capture_logs(|| {
+        h.app.apply_settings(Settings {
+            window_size: WindowSize::Medium,
+            ..h.app.settings().clone()
+        });
+    });
+    assert_eq!(
+        after_success
+            .iter()
+            .filter(|e| e.level == Level::INFO && e.message.contains("kept its window size"))
+            .count(),
+        1,
+        "{after_success:?}"
+    );
 }

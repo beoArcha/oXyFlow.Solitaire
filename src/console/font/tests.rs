@@ -159,7 +159,7 @@ fn a_platform_without_a_console_api_has_no_font() {
     assert!(FontZoom::new(Box::new(ClassicConsole)).is_none());
 }
 
-fn capture_font_logs(level: tracing::Level, f: impl FnOnce()) -> String {
+pub(in crate::console) fn capture_font_logs(level: tracing::Level, f: impl FnOnce()) -> String {
     use std::io;
     use std::sync::{Arc, Mutex};
 
@@ -238,4 +238,23 @@ fn use_size_refused_logs_height_and_cause() {
 
     assert!(log.contains("height=Some(24)"), "{log}");
     assert!(log.contains("permission denied"), "{log}");
+}
+
+#[test]
+fn an_unreadable_cell_size_is_logged_once_and_again_after_a_success() {
+    let state = state_with(Some(info(START)));
+    let zoom = zoom_of(&state);
+
+    let log = capture_font_logs(tracing::Level::DEBUG, || {
+        state.borrow_mut().font = None;
+        assert_eq!(zoom.cell_size(), None);
+        assert_eq!(zoom.cell_size(), None);
+        state.borrow_mut().font = Some(info(START));
+        assert!(zoom.cell_size().is_some());
+        state.borrow_mut().font = None;
+        assert_eq!(zoom.cell_size(), None);
+    });
+
+    assert_eq!(log.matches("read for cell size").count(), 2, "{log}");
+    assert!(log.contains("error="), "{log}");
 }

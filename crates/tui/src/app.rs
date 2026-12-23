@@ -105,6 +105,7 @@ pub struct App {
     writes_failed: Vec<&'static str>,
     assist_written: Option<(GameId, AssistCounters)>,
     settings_write_failed: bool,
+    menu_history_read_failed: bool,
     screen: Screen,
     modal: Option<Modal>,
     pending_alerts: VecDeque<Modal>,
