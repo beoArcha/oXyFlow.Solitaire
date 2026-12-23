@@ -1,15 +1,21 @@
 use std::time::Instant;
 
-use oxysol_core::{DrawCount, Variant};
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
+use oxysol_core::{DrawCount, FreeCellRules, SuitCount, Variant};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
+use ratatui::layout::Rect;
 
 use super::LintCode;
 use crate::app::Zone;
+use crate::app::snapshot::ScreenKind;
 use crate::audio::AudioStatus;
 use crate::headless::trace::TraceRole;
 use crate::headless::{Headless, HeadlessConfig};
-use crate::i18n::Locale;
+use crate::i18n::{Locale, set_locale};
 use crate::input::Input;
+use crate::layout::{InterfaceSize, chrome_panels_for};
+use crate::settings::{CardSizeSetting, Settings};
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 
 fn config(cols: u16, rows: u16) -> HeadlessConfig {
@@ -42,6 +48,15 @@ fn char_key(c: char) -> Input {
 fn hover(column: u16, row: u16) -> Input {
     Input::Mouse(MouseEvent {
         kind: MouseEventKind::Moved,
+        column,
+        row,
+        modifiers: KeyModifiers::NONE,
+    })
+}
+
+fn click(column: u16, row: u16) -> Input {
+    Input::Mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
         column,
         row,
         modifiers: KeyModifiers::NONE,
@@ -324,4 +339,171 @@ fn hover_cleared_by_key_produces_no_sticky_hover_warning() {
         "{:?}",
         headless.warnings()
     );
+}
+
+/// A reported size: a game, a language, an interface size, a card size and a terminal size.
+struct ReportedCase {
+    name: &'static str,
+    variant: Variant,
+    locale: Locale,
+    interface_size: InterfaceSize,
+    card_size: CardSizeSetting,
+    cols: u16,
+    rows: u16,
+}
+
+fn reported_game(case: &ReportedCase) -> Headless {
+    set_locale(case.locale);
+    let mut headless = Headless::new(HeadlessConfig {
+        cols: case.cols,
+        rows: case.rows,
+        settings: Some(Settings {
+            locale: case.locale,
+            interface_size: case.interface_size,
+            card_size: case.card_size,
+            ..Settings::default()
+        }),
+        ..HeadlessConfig::default()
+    })
+    .unwrap();
+    headless.start_game(case.variant, Some(12345), true);
+    headless
+}
+
+fn reported_width(case: &ReportedCase) -> usize {
+    let area = Rect::new(0, 0, case.cols, case.rows);
+    usize::from(
+        chrome_panels_for(area, true, true, false, case.interface_size)
+            .possible
+            .width,
+    )
+}
+
+/// The controls row `from_bottom` rows above the last one, across `width` columns.
+fn controls_row(headless: &Headless, width: usize, from_bottom: usize) -> String {
+    let lines = headless.lines();
+    lines[lines.len() - 1 - from_bottom]
+        .chars()
+        .take(width)
+        .collect()
+}
+
+/// Whether the cell at `width - 1` of `row` is blank.
+fn last_cell_is_blank(row: &str, width: usize) -> bool {
+    row.chars().nth(width.saturating_sub(1)) == Some(' ')
+}
+
+fn reported_cases() -> [ReportedCase; 5] {
+    [
+        ReportedCase {
+            name: "Spider, default settings, 130x40",
+            variant: Variant::Spider(SuitCount::Four),
+            locale: Locale::EnUs,
+            interface_size: InterfaceSize::M,
+            card_size: CardSizeSetting::Auto,
+            cols: 130,
+            rows: 40,
+        },
+        ReportedCase {
+            name: "Spider 1 suit, XL with Huge cards, 138x40",
+            variant: Variant::Spider(SuitCount::One),
+            locale: Locale::EnUs,
+            interface_size: InterfaceSize::XL,
+            card_size: CardSizeSetting::Huge,
+            cols: 138,
+            rows: 40,
+        },
+        ReportedCase {
+            name: "Spider 2 suits, S, 126x40",
+            variant: Variant::Spider(SuitCount::Two),
+            locale: Locale::EnUs,
+            interface_size: InterfaceSize::S,
+            card_size: CardSizeSetting::Auto,
+            cols: 126,
+            rows: 40,
+        },
+        ReportedCase {
+            name: "Eight Off, M, Ukrainian, 200x60",
+            variant: Variant::FreeCell(FreeCellRules::EightOff),
+            locale: Locale::UkUa,
+            interface_size: InterfaceSize::M,
+            card_size: CardSizeSetting::Auto,
+            cols: 200,
+            rows: 60,
+        },
+        ReportedCase {
+            name: "Eight Off, M, Swedish, 200x60",
+            variant: Variant::FreeCell(FreeCellRules::EightOff),
+            locale: Locale::SvSe,
+            interface_size: InterfaceSize::M,
+            card_size: CardSizeSetting::Auto,
+            cols: 200,
+            rows: 60,
+        },
+    ]
+}
+
+#[test]
+fn the_do_and_now_rows_keep_a_free_cell_before_the_right_panel_at_the_reported_sizes() {
+    for case in &reported_cases() {
+        let headless = reported_game(case);
+        let width = reported_width(case);
+        let do_row = controls_row(&headless, width, 0);
+        let now_row = controls_row(&headless, width, 1);
+        assert!(
+            last_cell_is_blank(&do_row, width),
+            "{}: last cell of the Do: row is not blank in {do_row:?}; warnings: {:?}",
+            case.name,
+            headless.warnings()
+        );
+        assert!(
+            last_cell_is_blank(&now_row, width),
+            "{}: last cell of the Now: row is not blank in {now_row:?}; warnings: {:?}",
+            case.name,
+            headless.warnings()
+        );
+        assert!(
+            !has_code(&headless, LintCode::TextTouchesBorder),
+            "{}: {:?} in {do_row:?}",
+            case.name,
+            headless.warnings()
+        );
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_click_on_the_last_visible_do_entry_still_runs_it() {
+    let case = &reported_cases()[0];
+    let mut headless = reported_game(case);
+    assert_eq!(
+        headless.snapshot().screen,
+        ScreenKind::Board,
+        "{}",
+        case.name
+    );
+    let width = reported_width(case);
+    let do_row = controls_row(&headless, width, 0);
+    let last = do_row
+        .trim_end()
+        .rsplit(" | ")
+        .next()
+        .unwrap_or_default()
+        .to_owned();
+    assert!(!last.is_empty(), "{}: no entry in {do_row:?}", case.name);
+    let lines = headless.lines();
+    let line = &lines[lines.len() - 1];
+    let Some(byte) = line.find(&last) else {
+        panic!("{}: {last:?} is not drawn in {do_row:?}", case.name);
+    };
+    let column = u16::try_from(line[..byte].chars().count()).unwrap_or(u16::MAX);
+    let row = u16::try_from(lines.len() - 1).unwrap_or(u16::MAX);
+    headless.step(click(column + 1, row)).unwrap();
+    assert_eq!(
+        headless.snapshot().screen,
+        ScreenKind::MainMenu,
+        "{}: clicking {last:?} in {do_row:?}",
+        case.name
+    );
+    set_locale(Locale::EnUs);
 }
