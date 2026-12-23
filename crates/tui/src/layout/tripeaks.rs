@@ -112,5 +112,7 @@ pub(super) fn compute(
         scale: resolved,
         piles: placed,
         redeal: None,
+        #[cfg(feature = "dev")]
+        whole: Vec::new(),
     }
 }

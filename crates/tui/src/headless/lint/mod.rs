@@ -1,9 +1,17 @@
 //! Layout linter: evaluates a rendered frame's trace, UI snapshot, buffer and previous snapshot
-//! against six layout and focus rules.
+//! against eight layout and focus rules.
 
+#[cfg(test)]
+mod border_tests;
+mod borders;
 mod bounds;
 #[cfg(test)]
 mod bridge_tests;
+mod fallback;
+#[cfg(test)]
+mod fallback_tests;
+#[cfg(test)]
+mod pane_tests;
 mod rules;
 #[cfg(test)]
 mod tests;
@@ -24,7 +32,7 @@ pub enum Severity {
     Warning,
 }
 
-/// The six layout linter rules.
+/// The eight layout linter rules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum LintCode {
@@ -34,6 +42,8 @@ pub enum LintCode {
     ModalGeometryJump,
     StickyHoverAfterKey,
     StatusFooterCollision,
+    TextTouchesBorder,
+    HiddenFallback,
 }
 
 impl LintCode {
@@ -44,7 +54,10 @@ impl LintCode {
             | Self::RectClipOrOverflow
             | Self::ModalGeometryJump
             | Self::StatusFooterCollision => Severity::Error,
-            Self::DualActiveFocus | Self::StickyHoverAfterKey => Severity::Warning,
+            Self::DualActiveFocus
+            | Self::StickyHoverAfterKey
+            | Self::TextTouchesBorder
+            | Self::HiddenFallback => Severity::Warning,
         }
     }
 
@@ -57,6 +70,8 @@ impl LintCode {
             Self::ModalGeometryJump => "MODAL_GEOMETRY_JUMP",
             Self::StickyHoverAfterKey => "STICKY_HOVER_AFTER_KEY",
             Self::StatusFooterCollision => "STATUS_FOOTER_COLLISION",
+            Self::TextTouchesBorder => "TEXT_TOUCHES_BORDER",
+            Self::HiddenFallback => "HIDDEN_FALLBACK",
         }
     }
 }
@@ -80,7 +95,7 @@ pub struct LintInput<'a> {
     pub frame_id: u64,
 }
 
-/// Runs all six layout lint rules against `input` and returns every warning found.
+/// Runs all eight layout lint rules against `input` and returns every warning found.
 pub fn check(input: &LintInput<'_>) -> Vec<LayoutWarning> {
     let mut warnings = Vec::new();
     rules::overlay_tooltip_leak(input, &mut warnings);
@@ -89,6 +104,8 @@ pub fn check(input: &LintInput<'_>) -> Vec<LayoutWarning> {
     bounds::modal_geometry_jump(input, &mut warnings);
     rules::sticky_hover_after_key(input, &mut warnings);
     bounds::status_footer_collision(input, &mut warnings);
+    borders::text_touches_border(input, &mut warnings);
+    fallback::hidden_fallback(input, &mut warnings);
     warnings
 }
 

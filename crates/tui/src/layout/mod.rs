@@ -97,6 +97,10 @@ pub struct BoardGeometry {
     pub piles: Vec<PileGeometry>,
     /// Clickable redeal button slot placed by layouts whose game redeals without a stock pile.
     pub redeal: Option<Rect>,
+    /// What the pane had to show whole, as it was placed before the pane cut it: the cards or the
+    /// empty slot of each pile, then the redeal button.
+    #[cfg(feature = "dev")]
+    pub whole: Vec<Rect>,
 }
 
 impl BoardGeometry {
@@ -156,7 +160,22 @@ impl BoardGeometry {
             })
     }
 
-    fn clamp(&mut self, area: Rect) {
+    #[cfg(feature = "dev")]
+    fn places(&self) -> Vec<Rect> {
+        let of_pile = |pile: &PileGeometry| {
+            let slot = (!pile.pile.is_pyramid()).then_some(pile.slot);
+            pile.cards.iter().copied().reduce(Rect::union).or(slot)
+        };
+        let piles = self.piles.iter().filter_map(of_pile);
+        piles.chain(self.redeal).collect()
+    }
+
+    /// Cuts every rectangle to `area`, so nothing is drawn or clicked outside it.
+    pub(crate) fn clamp(&mut self, area: Rect) {
+        #[cfg(feature = "dev")]
+        {
+            self.whole = self.places();
+        }
         for pile in &mut self.piles {
             pile.slot = pile.slot.intersection(area);
             pile.area = pile.area.intersection(area);

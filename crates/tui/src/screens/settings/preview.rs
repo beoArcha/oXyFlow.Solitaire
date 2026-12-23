@@ -114,6 +114,8 @@ fn geometry(rects: &[Rect; CARDS as usize], size: CardSize, scale: InterfaceSize
         scale,
         piles,
         redeal: None,
+        #[cfg(feature = "dev")]
+        whole: Vec::new(),
     }
 }
 

@@ -38,41 +38,21 @@ pub(super) struct Scene<'a> {
     pub focus: Option<usize>,
 }
 
+/// Records what the board places against what is left of it inside `pane`.
 #[cfg(feature = "dev")]
-fn record_pile_trace(
-    snapshot: &oxysol_core::PileSnapshot,
-    placed: &layout::PileGeometry,
-    card: layout::CardSize,
-) {
-    let (rect, wanted_width, wanted_height) = if snapshot.cards.is_empty() {
-        if snapshot.pile.is_pyramid() {
-            (placed.area, 0, 0)
-        } else {
-            (placed.slot, card.width, card.height)
-        }
-    } else {
-        let w = placed.cards.last().map_or(0, |last| {
-            last.x
-                .saturating_sub(placed.area.x)
-                .saturating_add(card.width)
-        });
-        let h = placed.cards.last().map_or(0, |last| {
-            last.y
-                .saturating_sub(placed.area.y)
-                .saturating_add(card.height)
-        });
-        (placed.area, w, h)
-    };
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Column,
-            rect,
-            wanted_width,
-            false,
-        )
-        .with_wanted_height(wanted_height)
-        .with_tag("column"),
-    );
+fn record_board_trace(geometry: &layout::BoardGeometry, pane: Rect) {
+    for whole in &geometry.whole {
+        crate::headless::trace::record(
+            crate::headless::trace::TraceEntry::new(
+                crate::headless::trace::TraceRole::Column,
+                whole.intersection(pane),
+                whole.width,
+                false,
+            )
+            .with_wanted_height(whole.height)
+            .with_tag("column"),
+        );
+    }
 }
 
 fn draw_board(
@@ -87,9 +67,9 @@ fn draw_board(
     let recycle = counters::can_recycle(session);
     for (snapshot, placed) in piles.iter().zip(&geometry.piles) {
         pile::draw(frame.buffer_mut(), snapshot, placed, marks, recycle, ctx);
-        #[cfg(feature = "dev")]
-        record_pile_trace(snapshot, placed, geometry.card);
     }
+    #[cfg(feature = "dev")]
+    record_board_trace(geometry, body);
     if let (Some(rect), Some(status)) = (geometry.redeal, session.game().redeal_status()) {
         super::redeal_slot::draw(frame.buffer_mut(), rect, status, ctx);
     }
@@ -164,6 +144,8 @@ pub(super) fn render(
             .area
             .x
             .saturating_add(u16::try_from(row.line.width()).unwrap_or(u16::MAX));
+        #[cfg(feature = "dev")]
+        crate::headless::trace::record_lines("header_row", rect, std::slice::from_ref(&row.line));
         frame.render_widget(Paragraph::new(row.line), row.area);
         super::latest::on_header(frame, rect, shown_end, ctx);
     }
@@ -254,5 +236,87 @@ pub(super) fn draw(
             .panel_focus
             .filter(|_| board.moves_shown() && !board.other_pane_focused),
     };
+    #[cfg(feature = "dev")]
+    if let (Some((note, true)), Some(place)) = (
+        board.card_size_note(),
+        scene
+            .chrome
+            .guide
+            .map(guide::game_text)
+            .or(scene.chrome.header),
+    ) {
+        crate::headless::trace::record_fallback("card size", note, place);
+    }
     render(frame, &scene, ctx)
+}
+
+#[cfg(all(test, feature = "dev"))]
+mod trace_tests {
+    use oxysol_core::PileRef;
+
+    use super::*;
+    use crate::headless::trace::capture;
+    use crate::layout::{BoardGeometry, CardSize, InterfaceSize, PileGeometry};
+
+    /// The board beside a window docked at the left.
+    const PANE: Rect = Rect::new(30, 1, 40, 12);
+
+    fn board(cards: Vec<Rect>, collapsed: usize, redeal: Option<Rect>) -> BoardGeometry {
+        let slot = cards.first().copied().unwrap_or(Rect::new(40, 5, 7, 5));
+        let mut geometry = BoardGeometry {
+            card: CardSize::new(7, 5),
+            scale: InterfaceSize::M,
+            piles: vec![PileGeometry {
+                pile: PileRef::Tableau(0),
+                slot,
+                area: slot,
+                cards,
+                collapsed,
+            }],
+            redeal,
+            whole: Vec::new(),
+        };
+        geometry.clamp(PANE);
+        geometry
+    }
+
+    /// Whether each recorded place is cut: it got fewer cells than it wants.
+    fn cut(geometry: &BoardGeometry) -> Vec<bool> {
+        let ((), trace) = capture(PANE, || record_board_trace(geometry, PANE));
+        let entries = trace.entries.iter();
+        entries
+            .map(|entry| {
+                entry.wanted_width > entry.rect.width || entry.wanted_height > entry.rect.height
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_card_cut_at_any_side_of_its_pane_is_recorded_as_cut() {
+        let cases = [
+            ("left", Rect::new(28, 3, 7, 5), true),
+            ("top", Rect::new(35, 0, 7, 5), true),
+            ("right", Rect::new(65, 3, 7, 5), true),
+            ("bottom", Rect::new(35, 10, 7, 5), true),
+            ("outside at the left", Rect::new(10, 3, 7, 5), true),
+            ("touching the corner", Rect::new(30, 1, 7, 5), false),
+        ];
+        for (side, card, expected) in cases {
+            let geometry = board(vec![card], 0, None);
+
+            assert_eq!(cut(&geometry), [expected], "{side}");
+        }
+    }
+
+    #[test]
+    fn a_cut_strip_of_collapsed_cards_an_empty_slot_and_a_redeal_button_are_recorded() {
+        let strip = Rect::new(28, 3, 7, 1);
+        let button = Rect::new(66, 3, 9, 5);
+
+        let collapsed = board(vec![strip, Rect::new(30, 4, 7, 5)], 1, None);
+        let redeal = board(Vec::new(), 0, Some(button));
+
+        assert_eq!(cut(&collapsed), [true]);
+        assert_eq!(cut(&redeal), [false, true]);
+    }
 }

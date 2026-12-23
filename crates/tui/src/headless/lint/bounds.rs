@@ -1,22 +1,14 @@
 //! Geometry, clipping, modal-jump and status/footer collision rules for the layout linter.
 
 use super::rules::{
-    buffer_row_text, is_docked, overlay_rect, push_warning, rect_from_snapshot, rect_inside,
-    rects_intersect,
+    buffer_row_text, is_covered, is_help_tab, overlay_rect, push_warning, rect_from_snapshot,
+    rect_inside, rects_intersect,
 };
 use super::{LayoutWarning, LintCode, LintInput};
-use crate::app::snapshot::OverlayKind;
 use crate::headless::trace::{TraceEntry, TraceRole};
 
 /// Shortest error message checked for bleed onto the footer, avoiding incidental short matches.
 const MIN_ERROR_BLEED_LEN: usize = 4;
-
-fn is_help_tab(overlay: OverlayKind) -> bool {
-    matches!(
-        overlay,
-        OverlayKind::Help | OverlayKind::HowToPlay | OverlayKind::CommandLine
-    )
-}
 
 pub(super) fn rect_clip_or_overflow(input: &LintInput<'_>, out: &mut Vec<LayoutWarning>) {
     let viewport = input.trace.viewport;
@@ -102,9 +94,7 @@ pub(super) fn modal_geometry_jump(input: &LintInput<'_>, out: &mut Vec<LayoutWar
 }
 
 pub(super) fn status_footer_collision(input: &LintInput<'_>, out: &mut Vec<LayoutWarning>) {
-    let modal = (!is_docked(input) && input.snapshot.active_overlay.is_some())
-        .then(|| overlay_rect(input))
-        .flatten();
+    let modal = is_covered(input).then(|| overlay_rect(input)).flatten();
     let statuses: Vec<&TraceEntry> = input
         .trace
         .entries

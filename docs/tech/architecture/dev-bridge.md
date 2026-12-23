@@ -15,6 +15,7 @@ Default and release builds exclude all bridge and dev-log code (`--dev-bridge` a
 - [Playing a move by its code](#playing-a-move-by-its-code)
 - [Image files](#image-files)
 - [Responses (`stdout`) and `--dev-log`](#responses-stdout-and---dev-log)
+  - [What the linter finds](#what-the-linter-finds)
 - [MCP (decision T-91)](#mcp-decision-t-91)
 - [Running a script](#running-a-script)
 
@@ -230,7 +231,7 @@ Every command returns one flushed JSON line:
 - `json`: the absolute path of the export file written by `snapshot` with a `json_path`; left out when none was written
 - `export`: the text of the export answered by the `export` command; left out when none was answered
 - `offered`: the values a `start` accepts, answered by the `describe` command (see [What a start offers](#what-a-start-offers)); left out on all other commands
-- `warnings`: the layout linter's findings for every frame the command drew (P8-06), each `{code, severity, message, rect, frame_id}`, one entry per finding even when several frames show it; an empty list when the frames are clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS` and `STICKY_HOVER_AFTER_KEY` are `warning`
+- `warnings`: the layout linter's findings for every frame the command drew (P8-06), each `{code, severity, message, rect, frame_id}`, one entry per finding even when several frames show it; an empty list when the frames are clean or nothing was drawn. The codes and their fixed severities: `OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` are `error`; `DUAL_ACTIVE_FOCUS`, `STICKY_HOVER_AFTER_KEY`, `TEXT_TOUCHES_BORDER` and `HIDDEN_FALLBACK` are `warning` (see [What the linter finds](#what-the-linter-finds))
 
 When `--dev-log <path>` is active, each processed step appends JSON lines tagged by `"kind"`:
 
@@ -242,6 +243,21 @@ When `--dev-log <path>` is active, each processed step appends JSON lines tagged
 - `warning`: one line per layout linter finding of a step (`"frame_id"`, `"code"`, `"severity"`, `"message"`, `"rect"`); `snapshot`, `export` and `quit` draw no new frame and log none
 
 A `start` that ran is recorded (`started` or `restarted`) even when its response is `ok: false` because a file could not be written, and the events of every step are recorded with that step's `frame_id`, also for `ok: false` responses. A step refused before it ran (bad scale, unknown field, no session) writes only its `command` and `error` entries.
+
+### What the linter finds
+
+| Code | Finding |
+| --- | --- |
+| `OVERLAY_TOOLTIP_LEAK` | A tooltip, or a hover under an open window, is still drawn. |
+| `RECT_CLIP_OR_OVERFLOW` | Something is cut. It leaves the screen, or it wants more cells than it has: a card or its frame or aura at the edge of the board, a key line, or a text in the guide, the possible moves or docked Help. A text shortened with an ellipsis counts as cut, and so do rows a side panel has no room for. The title of docked Help is the exception: it is shortened on purpose, as the tab row under it names the page, and is cut only when it has less than two cells. A thick aura drawn thin is not cut; a board with no room even for a thin one is. |
+| `MODAL_GEOMETRY_JUMP` | The help window changes its place or size between two tabs. |
+| `STATUS_FOOTER_COLLISION` | The status row and the key line overlap, or an error text runs onto the key line. |
+| `DUAL_ACTIVE_FOCUS` | Two panes show the main focus. |
+| `STICKY_HOVER_AFTER_KEY` | A hover is drawn where the pointer no longer is. |
+| `TEXT_TOUCHES_BORDER` | No free cell between a text and a side border of the guide, the possible moves or docked Help, or a text over that border. It holds inside the pane, on its title row, and for the header row, every status row and every key line beside it. |
+| `HIDDEN_FALLBACK` | A setting uses a smaller step than the chosen one and the screen does not say so: the card size in the header or the `Game` box of the board, the interface size in its settings row. |
+
+Text under an open window is hidden on purpose, so the last two rules do not check it. Docked Help covers nothing, but another window over it, such as the question before quitting, covers the whole screen.
 
 ## MCP (decision T-91)
 

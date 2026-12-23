@@ -326,5 +326,7 @@ pub(super) fn compute(
         scale: grid.scale,
         piles: placed,
         redeal: None,
+        #[cfg(feature = "dev")]
+        whole: Vec::new(),
     }
 }

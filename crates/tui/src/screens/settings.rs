@@ -337,5 +337,7 @@ impl SettingsScreen {
             )
             .with_tag("settings"),
         );
+        #[cfg(feature = "dev")]
+        self.record_interface_fallback(ctx);
     }
 }

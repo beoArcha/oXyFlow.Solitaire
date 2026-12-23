@@ -227,5 +227,7 @@ pub(super) fn compute(
         scale: resolved,
         piles: geometries,
         redeal: has_redeal_slot.then_some(redeal),
+        #[cfg(feature = "dev")]
+        whole: Vec::new(),
     }
 }
