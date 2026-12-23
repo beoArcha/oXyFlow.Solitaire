@@ -1,33 +1,9 @@
-# Installation
-
-## Eine fertige Version herunterladen
-
-Die neueste Version ist [{{VERSION}}]({{RELEASE_URL}}) (Vorabversionen eingeschlossen). Alle Versionen stehen auf der
-[Release-Seite](https://github.com/beoArcha/oXyFlow.Solitaire/releases).
-
-| System | Archiv |
-|---|---|
-| Windows (x86-64) | `oxysol-<version>-windows-x64-setup.exe`, `oxysol-<version>-x86_64-pc-windows-msvc-portable.zip` |
-| Windows (ARM64) | `oxysol-<version>-windows-arm64-setup.exe`, `oxysol-<version>-aarch64-pc-windows-msvc-portable.zip` |
-| Linux (x86-64) | `oxysol_<version>_amd64.deb`, `oxysol-<version>-1.x86_64.rpm`, `oxysol-<version>-x86_64-unknown-linux-musl-portable.tar.gz` |
-| Linux (ARM64) | `oxysol_<version>_arm64.deb`, `oxysol-<version>-1.aarch64.rpm`, `oxysol-<version>-aarch64-unknown-linux-musl-portable.tar.gz` |
-| macOS (Apple silicon) | `oxysol-<version>-macos-arm64.pkg`, `oxysol-<version>-aarch64-apple-darwin-portable.tar.gz` |
-
-Entpacke das Archiv und starte `oxysol` (unter Windows `oxysol.exe`) in einem Terminal. Die Archive mit `-portable` im
-Namen legen die Dateien des Spiels in einem Ordner `data` neben dem Programm ab. Unter Linux bieten die `.deb`- und `.rpm`-Pakete ALSA-Ton (Ubuntu 22.04+, Debian 12+, Fedora 44+); die statischen `-portable.tar.gz`-Archive haben keinen Ton.
-Mit `SHA256SUMS` auf der Release-Seite kannst du einen Download prüfen. Unter macOS ist die `.pkg`-Datei nicht signiert, sodass Gatekeeper sie beim Doppelklick blockiert; öffne sie per Rechtsklick › Öffnen oder erlaube sie unter Systemeinstellungen › Datenschutz & Sicherheit.
-
-Jedes Archiv enthält außerdem einen Ordner `fonts` mit der Kartenschrift oXySol Mono und ihrer Lizenz. Das Spiel läuft
-auch ohne sie; die Wiki-Seite
-[Kartenschrift](https://github.com/beoArcha/oXyFlow.Solitaire/blob/main/docs/wiki/card-font.md) (auf Englisch) sagt, wie
-du sie installierst und einschaltest.
-
-## Aus dem Quellcode bauen
+# Aus dem Quellcode bauen
 
 Gebaut wird der Branch `release`. Er enthält den letzten Commit, der die vollständige Prüfung unter Linux, Windows und
 macOS bestanden hat.
 
-### Mit den Installationsskripten (empfohlen)
+## Mit den Installationsskripten (empfohlen)
 
 Die Skripte im Ordner `build/` prüfen zuerst alle benötigten Abhängigkeiten und bauen und installieren `oxysol` erst
 danach in `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` unter Windows):
@@ -55,7 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/bui
 
 Ersetze `--list` durch `--install`, um fehlende Abhängigkeiten zu installieren und zu bauen.
 
-### Manuelle Schritte
+## Manuelle Schritte
 
 **Rust wird benötigt.** Installiere es mit [rustup](https://rustup.rs). Die genaue Toolchain ist in
 `rust-toolchain.toml` festgelegt; rustup erkennt sie von selbst und installiert sie beim ersten Build, weitere
@@ -70,7 +46,7 @@ Einrichtung ist nicht nötig. Der Build kompiliert auch ein wenig C-Code (SQLite
 
 Der erste Build dauert ein paar Minuten.
 
-### Windows (PowerShell)
+## Windows (PowerShell)
 
 Geprüft unter Windows 10 am 19.11.2026.
 
@@ -82,7 +58,7 @@ cargo build --release
 .\target\release\oxysol.exe
 ```
 
-### Linux
+## Linux
 
 Noch nicht geprüft: Die Befehle sind aufgeschrieben, aber nicht ausprobiert.
 
@@ -94,7 +70,7 @@ cargo build --release
 ./target/release/oxysol
 ```
 
-### macOS
+## macOS
 
 Noch nicht geprüft: Die Befehle sind aufgeschrieben, aber nicht ausprobiert.
 
@@ -106,12 +82,12 @@ cargo build --release
 ./target/release/oxysol
 ```
 
-### Wo das Programm landet
+## Wo das Programm landet
 
 Der Build schreibt das Programm nach `target/release/oxysol` (unter Windows `target\release\oxysol.exe`) im entpackten
 Ordner. Starte es dort oder kopiere es in einen Ordner in deinem `PATH`.
 
-### Alternative: cargo install
+## Alternative: cargo install
 
 Wenn du magst, kann cargo das Programm in einem Schritt holen, bauen und installieren. Die Voraussetzungen sind
 dieselben wie oben.

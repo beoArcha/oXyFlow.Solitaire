@@ -1,0 +1,75 @@
+{
+  "tagName": "v0.8.19",
+  "assets": [
+    {
+      "name": "oxysol-0.8.19-1.aarch64.rpm",
+      "size": 4794193,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-0.8.19-1.aarch64.rpm"
+    },
+    {
+      "name": "oxysol-0.8.19-1.x86_64.rpm",
+      "size": 4765962,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-0.8.19-1.x86_64.rpm"
+    },
+    {
+      "name": "oxysol-v0.8.19-aarch64-apple-darwin-portable.tar.gz",
+      "size": 4209084,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-aarch64-apple-darwin-portable.tar.gz"
+    },
+    {
+      "name": "oxysol-v0.8.19-aarch64-pc-windows-msvc-portable.zip",
+      "size": 3804768,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-aarch64-pc-windows-msvc-portable.zip"
+    },
+    {
+      "name": "oxysol-v0.8.19-aarch64-unknown-linux-musl-portable.tar.gz",
+      "size": 4281408,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-aarch64-unknown-linux-musl-portable.tar.gz"
+    },
+    {
+      "name": "oxysol-v0.8.19-macos-arm64.pkg",
+      "size": 4209955,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-macos-arm64.pkg"
+    },
+    {
+      "name": "oxysol-v0.8.19-sboms.tar.gz",
+      "size": 224011,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-sboms.tar.gz"
+    },
+    {
+      "name": "oxysol-v0.8.19-windows-arm64-setup.exe",
+      "size": 4656077,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-windows-arm64-setup.exe"
+    },
+    {
+      "name": "oxysol-v0.8.19-windows-x64-setup.exe",
+      "size": 4855430,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-windows-x64-setup.exe"
+    },
+    {
+      "name": "oxysol-v0.8.19-x86_64-pc-windows-msvc-portable.zip",
+      "size": 4035818,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-x86_64-pc-windows-msvc-portable.zip"
+    },
+    {
+      "name": "oxysol-v0.8.19-x86_64-unknown-linux-musl-portable.tar.gz",
+      "size": 4416877,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol-v0.8.19-x86_64-unknown-linux-musl-portable.tar.gz"
+    },
+    {
+      "name": "oxysol_0.8.19_amd64.deb",
+      "size": 4638442,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol_0.8.19_amd64.deb"
+    },
+    {
+      "name": "oxysol_0.8.19_arm64.deb",
+      "size": 4688892,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/oxysol_0.8.19_arm64.deb"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 1366,
+      "url": "https://github.com/beoArcha/oXyFlow.Solitaire/releases/download/v0.8.19/SHA256SUMS"
+    }
+  ]
+}

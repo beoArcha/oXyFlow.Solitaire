@@ -2,7 +2,6 @@
 
 # English
 
-- [Install](install.md)
 - [Rules](rules.md)
   - [Klondike](rules/klondike.md)
   - [Spider](rules/spider.md)
@@ -17,12 +16,12 @@
 - [Controls](controls.md)
 - [Screenshots and animations](gallery.md)
 - [Features](features.md)
+- [Build from source](build.md)
 
 ---
 
 # Polski
 
-- [Instalacja](pl/install.md)
 - [Zasady](pl/rules.md)
   - [Klondike](pl/rules/klondike.md)
   - [Pająk](pl/rules/spider.md)
@@ -37,12 +36,12 @@
 - [Sterowanie](pl/controls.md)
 - [Zrzuty ekranu i animacje](pl/gallery.md)
 - [Funkcje](pl/features.md)
+- [Zbuduj ze źródeł](pl/build.md)
 
 ---
 
 # Deutsch
 
-- [Installation](de/install.md)
 - [Regeln](de/rules.md)
   - [Klondike](de/rules/klondike.md)
   - [Spider](de/rules/spider.md)
@@ -57,12 +56,12 @@
 - [Steuerung](de/controls.md)
 - [Screenshots und Animationen](de/gallery.md)
 - [Funktionen](de/features.md)
+- [Aus dem Quellcode bauen](de/build.md)
 
 ---
 
 # Español
 
-- [Instalación](es/install.md)
 - [Reglas](es/rules.md)
   - [Klondike](es/rules/klondike.md)
   - [Spider](es/rules/spider.md)
@@ -77,12 +76,12 @@
 - [Controles](es/controls.md)
 - [Capturas de pantalla y animaciones](es/gallery.md)
 - [Funciones](es/features.md)
+- [Compila desde el código fuente](es/build.md)
 
 ---
 
 # Français
 
-- [Installation](fr/install.md)
 - [Règles](fr/rules.md)
   - [Klondike](fr/rules/klondike.md)
   - [Spider](fr/rules/spider.md)
@@ -97,12 +96,12 @@
 - [Commandes](fr/controls.md)
 - [Captures d’écran et animations](fr/gallery.md)
 - [Fonctionnalités](fr/features.md)
+- [Compiler depuis les sources](fr/build.md)
 
 ---
 
 # Italiano
 
-- [Installazione](it/install.md)
 - [Regole](it/rules.md)
   - [Klondike](it/rules/klondike.md)
   - [Spider](it/rules/spider.md)
@@ -117,12 +116,12 @@
 - [Comandi](it/controls.md)
 - [Screenshot e animazioni](it/gallery.md)
 - [Funzionalità](it/features.md)
+- [Compila dai sorgenti](it/build.md)
 
 ---
 
 # Nederlands
 
-- [Installeren](nl/install.md)
 - [Regels](nl/rules.md)
   - [Klondike](nl/rules/klondike.md)
   - [Spider](nl/rules/spider.md)
@@ -137,12 +136,12 @@
 - [Bediening](nl/controls.md)
 - [Schermafbeeldingen en animaties](nl/gallery.md)
 - [Functies](nl/features.md)
+- [Bouwen vanuit de broncode](nl/build.md)
 
 ---
 
 # Português (Brasil)
 
-- [Instalação](pt-br/install.md)
 - [Regras](pt-br/rules.md)
   - [Klondike](pt-br/rules/klondike.md)
   - [Spider](pt-br/rules/spider.md)
@@ -157,12 +156,12 @@
 - [Controles](pt-br/controls.md)
 - [Capturas de tela e animações](pt-br/gallery.md)
 - [Recursos](pt-br/features.md)
+- [Compile a partir do código-fonte](pt-br/build.md)
 
 ---
 
 # Українська
 
-- [Встановлення](uk/install.md)
 - [Правила](uk/rules.md)
   - [Klondike](uk/rules/klondike.md)
   - [Павук](uk/rules/spider.md)
@@ -177,6 +176,7 @@
 - [Керування](uk/controls.md)
 - [Знімки екрана та анімації](uk/gallery.md)
 - [Можливості](uk/features.md)
+- [Зібрати з вихідного коду](uk/build.md)
 
 ---
 

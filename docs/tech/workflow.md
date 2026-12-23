@@ -267,8 +267,8 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
    is set. It fails when the release already exists: published assets are never edited, replaced or
    re-uploaded (no `--clobber`). To change a release, publish a new version.
 10. `site` (skipped for `dry_run: true`) builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256
-   checked) after the tests of its scripts, inserts the tag and the release link into every page (`{{VERSION}}` and
-   `{{RELEASE_URL}}`, in every offered language, and fails if a placeholder is left), checks the internal links, and deploys
+   checked) after the tests of its scripts, puts the version, the sizes and the links of the files of this release into the
+   download page of every language (it fails when a file is missing), checks the internal links, and deploys
    GitHub Pages. The link points at the release that this run just published, so it is always the
    newest build, pre-releases included (`/releases/latest` ignores them).
 
@@ -372,16 +372,20 @@ the root of the site and every other language in a folder of its own, so the add
 | Path in `docs/site` | What it holds |
 |---|---|
 | `languages.json` | the languages: code (also the folder), tag, own name, and the folder of the pictures; a language without pictures of its own uses the English ones |
-| `text/<code>.json` | the texts of the start page, the menus and the suggestion of a language; a missing file means English |
+| `text/<code>.json` | the texts of the start page, the download page, the menus and the suggestion of a language; a missing file means English |
 | `src/` | the pages in Markdown, English directly in it and the others in their folders; `controls.md`, `rules.md` and `rules/` are generated |
 | `src/SUMMARY.md` | a part for each language; the build gives each book its own part |
-| `build.js`, `builder/` | the build: the start pages, the 16 books, then the language menu and the translated labels in every page |
+| `sample-release.json` | the list of files of one release, for a build without a real one: a local look and the check of a pull request |
+| `build.js`, `builder/` | the build: the start and download pages, the 16 books, then the language menu and the translated labels in every page |
 | `site.css`, `site.js` | the look, and the little that needs a script: the suggested language, the name of the visitor's system, closing the menu |
 
 To look at the site, install the pinned mdBook (its release binary, or `cargo install mdbook --version 0.4.52 --locked`) and
 Node.js, and run `node docs/site/build.js`; the site is then in `docs/site/book`. The build changes labels that mdBook writes and
-fails when it does not find one, so another version of mdBook usually does not work. Without `--tag` and `--repo` the marks
-`{{VERSION}}` and `{{RELEASE_URL}}` stay in the pages. `node --test docs/site/site.test.js` runs the tests.
+fails when it does not find one, so another version of mdBook usually does not work. The buttons of the
+download page lead to the files of `sample-release.json` unless `--release <file>` names the output of
+`gh release view <tag> --json tagName,assets`, as the workflows do. The files are found by the end of their names
+(`builder/release.js`), and the build fails when a release has none or two for a button. `package` checks the same with
+`check-release.js` before anything is published. `node --test docs/site/site.test.js` runs the tests.
 
 `cargo xtask-art site-pages` writes the generated pages in every offered language from the game's key table, help window, How to
 play texts and rule options, with their entries in `SUMMARY.md`; commit the result.

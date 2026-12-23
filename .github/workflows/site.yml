@@ -46,7 +46,9 @@ jobs:
       - name: Build the site in every language for the release
         env:
           TAG: ${{ steps.tag.outputs.tag }}
-        run: node docs/site/build.js --repo "$REPO" --tag "$TAG"
+        run: |
+          gh release view "$TAG" --repo "$REPO" --json tagName,assets > "$RUNNER_TEMP/release.json"
+          node docs/site/build.js --release "$RUNNER_TEMP/release.json"
       - name: Check internal links and fragments
         run: node docs/site/check-links.js --html docs/site/book
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.1

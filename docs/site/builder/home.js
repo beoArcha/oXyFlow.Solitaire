@@ -1,19 +1,12 @@
 'use strict';
 
-const fs = require('node:fs');
-const path = require('node:path');
-const { LANGUAGES, SITE, SOURCE_CODE, folderOf, hasText, textOf } = require('./languages.js');
+const { LANGUAGES, SOURCE_CODE, folderOf, hasText, textOf } = require('./languages.js');
+const { fill, pageLink } = require('./links.js');
 
 const PICTURE = { file: 'klondike.svg', width: 1260, height: 760 };
 
 function list(className, items) {
   return `<ul class="${className}">${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
-}
-
-/** A page that a language does not have yet is the English one. */
-function pageLink(language, page) {
-  const source = path.join(SITE, 'src', folderOf(language.code), page.replace(/\.html$/, '.md'));
-  return fs.existsSync(source) ? page : `../${page}`;
 }
 
 function languageLink(language, current, up) {
@@ -39,7 +32,7 @@ function homePage(language, version) {
     ...(language.code === SOURCE_CODE ? [suggestions(), ''] : []),
     '<div class="home">',
     `<div class="hero"><h1>oXySol</h1><p class="tagline">${home.tagline}</p><p>${home.lead}</p>`,
-    `<p class="cta"><a class="button" href="${pageLink(language, 'install.html')}" data-for="${home.button_for}">${home.button}</a><span>${home.under.replace('{version}', version)}</span></p></div>`,
+    `<p class="cta"><a class="button" href="install.html" data-for="${home.button_for}">${home.button}</a><span>${fill(home.under, { version })}</span></p></div>`,
     `<p class="shot"><img src="${picture}" width="${PICTURE.width}" height="${PICTURE.height}" alt="${home.picture}"></p>`,
     '',
     `## ${home.terminal_title}`,
