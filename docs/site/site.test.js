@@ -120,6 +120,9 @@ test('a release without a linked file, or with two for one link, is refused', ()
   assert.throws(() => assetOf({ tagName: 'v1', assets: [first, first] }, first.name), /found 2/);
 });
 
+/** A block of code with its fences. */
+const BLOCK = /^(```\w*\n[^]*?^```)$/gm;
+
 /** What a translation keeps: the headings, the links, the pictures without their folder, the keys and the code. */
 function skeletonOf(markdown) {
   const all = (pattern) => [...markdown.matchAll(pattern)].map((match) => match[1]);
@@ -129,7 +132,11 @@ function skeletonOf(markdown) {
     links: all(/(?<!!)\[[^\]]*\]\(([^)]+)\)/g).sort(),
     pictures: all(/!\[[^\]]*\]\([^)]*\/([^/)]+)\)/g),
     keys: all(/<kbd>(.*?)<\/kbd>/g).length,
-    blocks: all(/^```(\w*)$/gm),
+    blocks: all(BLOCK),
+    paths: [...markdown.replace(BLOCK, '').matchAll(/`([^`]+)`/g)]
+      .map((match) => match[1])
+      .filter((code) => /[\\/~]/.test(code))
+      .sort(),
   };
 }
 
