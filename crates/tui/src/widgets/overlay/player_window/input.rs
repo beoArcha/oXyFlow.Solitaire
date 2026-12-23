@@ -10,8 +10,8 @@ use crate::action::{Action, Nav, SettingsCommand};
 use crate::effect::Effect;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::screens::focus::{step, tab_forward};
 use crate::settings::Step;
+use crate::widgets::focus::{step, tab_forward};
 use crate::widgets::scrollbar;
 
 /// Rows of the list one wheel notch scrolls.

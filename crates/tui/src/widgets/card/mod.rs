@@ -35,8 +35,8 @@ pub use self::slot::Placeholder;
 use self::slot::paint_slot;
 use crate::glyphs::Glyphs;
 use crate::i18n::t;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Columns a card needs at minimum: both corners with one interior column between them.
 const MIN_CARD_COLUMNS: u16 = 3;

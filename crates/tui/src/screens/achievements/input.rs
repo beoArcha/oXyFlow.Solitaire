@@ -7,7 +7,7 @@ use super::{AchievementsScreen, Stop};
 use crate::action::{Nav, Screen};
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::screens::Effect;
-use crate::screens::focus::tab_forward;
+use crate::widgets::focus::tab_forward;
 use crate::widgets::scrollbar::{self, Metrics};
 
 impl AchievementsScreen {

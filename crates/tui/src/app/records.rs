@@ -7,8 +7,8 @@ use oxysol_core::Variant;
 
 use super::persist::{millis, move_count};
 use super::{App, Modal};
-use crate::screens::SavedSummary;
 use crate::storage::GameId;
+use crate::view::SavedSummary;
 use crate::widgets::overlay::PersonalBest;
 
 /// The game that was won, as the personal bests compare it.

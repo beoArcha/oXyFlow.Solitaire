@@ -14,7 +14,6 @@ use crate::action::{
 use crate::audio::SoundCue;
 use crate::clock::Zone;
 use crate::effect::Effect;
-use crate::screens::ViewCtx;
 use crate::screens::achievements::AchievementsScreen;
 use crate::screens::board::BoardScreen;
 use crate::screens::game_select::GameSelect;
@@ -22,6 +21,7 @@ use crate::screens::main_menu::MainMenu;
 use crate::screens::settings::SettingsScreen;
 use crate::screens::stats::StatsScreen;
 use crate::settings::GameGroup;
+use crate::view::ViewCtx;
 
 /// How a screen's internal view changes affect menu cues.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

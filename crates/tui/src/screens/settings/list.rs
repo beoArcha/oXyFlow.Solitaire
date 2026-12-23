@@ -1,6 +1,6 @@
 //! The window of rows shown when the screen is too low for all rows of the active tab.
 
-use super::super::focus::step;
+use crate::widgets::focus::step;
 
 /// The first row index to show so that `focus` is inside a window of `height` rows out of
 /// `total`. `current` is where the window was; it moves only as far as it must, and reaching

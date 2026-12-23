@@ -11,8 +11,8 @@ use ratatui::widgets::{Block, Clear, Paragraph, Wrap};
 
 use crate::layout::{DialogScale, InterfaceSize};
 use crate::mouse::contains;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// One button of a dialog.
 #[derive(Debug, Clone, PartialEq, Eq)]

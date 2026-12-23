@@ -8,12 +8,12 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::super::ViewCtx;
-use super::super::focus::{button_style, marker};
 use super::table::text_width;
 use super::{AchievementsScreen, Stop, centered};
 use crate::action::Nav;
 use crate::i18n::{t, t_keys, tf};
 use crate::theme::Token;
+use crate::widgets::focus::{button_style, marker};
 use crate::widgets::footer::{self, Segment};
 
 const TITLE_ROWS: u16 = 1;

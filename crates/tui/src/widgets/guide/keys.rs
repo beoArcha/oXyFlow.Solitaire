@@ -15,10 +15,10 @@ use crate::board_entries::{
 use crate::game_ui::variant_ui::variant_ui;
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
-use crate::screens::ViewCtx;
 use crate::settings::{QUICK_GUIDE_KEY, WasteKey};
 use crate::text::{clip, pad_right, width as text_width, wrap};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Columns between the key column and its label.
 const KEY_GAP: usize = 2;

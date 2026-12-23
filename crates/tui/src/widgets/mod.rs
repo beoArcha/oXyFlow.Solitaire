@@ -3,6 +3,7 @@
 pub mod aura;
 pub mod card;
 pub mod edge;
+pub mod focus;
 pub mod footer;
 pub mod guide;
 pub mod language_picker;

@@ -6,8 +6,8 @@ use ratatui::crossterm::event::KeyCode;
 use crate::action::Screen;
 use crate::game_ui::variant_label_key;
 use crate::i18n::t;
-use crate::screens::focus::marked_text;
 use crate::test_support::Harness;
+use crate::widgets::focus::marked_text;
 
 fn toggle_on() -> String {
     super::expected_switch_line("menu.undo_label", "u", true)

@@ -18,7 +18,7 @@ use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar::{self, Metrics};
 

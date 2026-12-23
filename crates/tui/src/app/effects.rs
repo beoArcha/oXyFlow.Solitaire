@@ -8,7 +8,7 @@ use super::{App, Modal};
 use crate::action::{BoardInput, Screen};
 use crate::effect::Effect;
 use crate::events::AppEvent;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 
 mod lifecycle;
 mod modal;

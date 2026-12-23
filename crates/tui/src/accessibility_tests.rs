@@ -17,7 +17,6 @@ use crate::action::{Action, HelpGroup, Screen};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{binding_for, primary_key};
-use crate::screens::focus::marked_text;
 use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::tab_fields::canonical_fields;
 use crate::screens::settings::tabs::Tab;
@@ -26,6 +25,7 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::contrast::contrast_ratio;
 use crate::theme::{TEXT_PAIRS, ThemeId};
+use crate::widgets::focus::marked_text;
 use crate::widgets::overlay::TextDialog;
 
 const MAX_ROWS: usize = 32;

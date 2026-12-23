@@ -20,7 +20,7 @@ use crate::i18n::{t, t_keys, tf};
 use crate::input::primary_key;
 use crate::layout::{GuideWindowScale, InterfaceSize};
 use crate::mouse;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::footer::{FooterMap, Segment};
 use crate::widgets::guide::{self, Guide};
 use crate::widgets::scrollbar::{self, Metrics};

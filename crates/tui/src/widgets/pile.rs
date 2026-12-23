@@ -5,7 +5,7 @@ use ratatui::buffer::Buffer;
 
 use super::card::{self, Face, Hint, Mark, Placeholder};
 use crate::layout::PileGeometry;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 
 /// A card of a pile; `index` counts from the bottom.
 /// For an empty pile it is `0` and means the slot.

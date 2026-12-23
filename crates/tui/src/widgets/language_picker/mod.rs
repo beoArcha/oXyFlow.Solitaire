@@ -19,7 +19,7 @@ use ratatui::layout::Rect;
 use crate::action::Nav;
 use crate::i18n::Locale;
 use crate::mouse::{contains, left_press, wheel_action};
-use crate::screens::focus::step;
+use crate::widgets::focus::step;
 
 /// What the picker made of a mouse event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

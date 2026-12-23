@@ -5,6 +5,7 @@ every screen, panel, setting and text behaves. Part of the [architecture contrac
 
 ## Contents
 
+- [Module layers](#module-layers)
 - [Public API](#public-api)
   - [Audio channels (P7-14, T-54)](#audio-channels-p7-14-t-54)
 - [Input, events and modals](#input-events-and-modals)
@@ -57,6 +58,23 @@ every screen, panel, setting and text behaves. Part of the [architecture contrac
   - [Accessibility](#accessibility)
   - [Clock](#clock)
   - [Autosave (P4-03)](#autosave-p4-03)
+
+## Module layers
+
+The modules directly under `crates/tui/src` form no import cycle. A module may use the rows above its own, never a
+row below; inside a row the imports go one way too. `tests/architecture` fails on any cycle; the order of the rows is
+kept by review.
+
+| Layer | Modules | What it holds |
+|---|---|---|
+| Leaves | `action`, `caps`, `clipboard`, `clock`, `dialog`, `export`, `glyph_mode`, `i18n`, `layout`, `solver`, `text`, `wgl4` | Types, texts and geometry that use no other module of the package |
+| Helpers | `announce`, `board_entries`, `input`, `mouse`, `theme`, `celebration`, `trace`, `click_targets`, `audio`, `card_style` | The key table, themes, sound interface and card styles; `trace` and `click_targets` under feature `dev` |
+| Settings and looks | `settings`, `glyphs` | What the player can change, with the rules of the sound rows and the aids, and the signs drawn |
+| Facts | `console`, `game_ui`, `storage`, `events` | The console, how each game is presented, what is saved, and what happened in the game |
+| Contract with `App` | `effect`, `view` | `Effect`, what a screen or dialog asks for, and `ViewCtx`, what it may read |
+| Widgets | `widgets` | Everything drawn by more than one screen, the dialogs and the focus ring |
+| Screens | `screens` | One module per screen |
+| Application | `app`, then `terminal`, then `headless` | The state and its loop; `headless` and its `test_doubles` under feature `dev` |
 
 ## Public API
 
@@ -226,7 +244,7 @@ migration is needed.
 Terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
 current screen (or to the open modal) → the screen returns an `Effect` (`effect.rs`: `None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
 `Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
-`{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`theme`, `glyphs`,
+`{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`view.rs`: `theme`, `glyphs`,
 `settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
 
 ### Events and notifications (`events/`)
@@ -276,7 +294,7 @@ and the board stay exactly as they were; `Esc`, `n` or "No" clears the layer, "Y
 
 `Nav::FocusNext` (Tab) and `Nav::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
 rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
-ring in reading order that wraps at both ends (`BannerInput` in the first-start low-vision banner also lets `Tab` and `Shift+Tab` exit back to the menu); `screens/focus.rs` holds the shared step, marker and button style.
+ring in reading order that wraps at both ends (`BannerInput` in the first-start low-vision banner also lets `Tab` and `Shift+Tab` exit back to the menu); `widgets/focus.rs` holds the shared step, marker and button style.
 Rings: main menu language selector, then its items (initial focus stays on the first item); New game from seed: its game list, then the seed options (type a seed, played seeds, random replay, difficulty levels); on the typing page the field, Continue, Back; game selection list (headings and variants), then the undo toggle and the winnable-deals toggle; settings
 rows (by Up/Down within the active tab; Tab and Shift+Tab switch settings tabs, O-103); statistics list, Play this seed again, Copy seed, Back; the board's piles (Stock, Waste, Foundations,
 Cells, tableau columns, then pyramid rows; `cursor::cycle`); the buttons of confirm, win, no moves, alert and pause

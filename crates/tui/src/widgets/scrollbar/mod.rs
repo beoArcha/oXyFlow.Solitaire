@@ -8,8 +8,8 @@ use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
 use crate::mouse::contains;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// How much text there is, how much of it shows and where the first shown line is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

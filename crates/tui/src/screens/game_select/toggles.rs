@@ -14,11 +14,11 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
-use crate::screens::focus::{button_style, marker};
 use crate::settings::{Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::solver_covers;
 use crate::text::columns_of as width_of;
 use crate::theme::Token;
+use crate::widgets::focus::{button_style, marker};
 use crate::widgets::menu_list::Highlight;
 
 use super::{Effect, Focus, GameSelect};

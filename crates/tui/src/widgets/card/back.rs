@@ -8,8 +8,8 @@
 use ratatui::style::Style;
 
 use crate::glyphs::Glyphs;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// The fill pattern symbol of the glyph set: the tile of its back style.
 pub(crate) fn pattern(glyphs: &Glyphs) -> &'static str {

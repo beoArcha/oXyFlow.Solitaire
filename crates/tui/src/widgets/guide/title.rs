@@ -9,9 +9,9 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Widget};
 
 use super::{ASCII_BORDER, SIDE};
-use crate::screens::ViewCtx;
 use crate::text::{clip, width};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 fn border_set(ctx: &ViewCtx<'_>) -> border::Set<'static> {
     if ctx.glyphs.unicode {

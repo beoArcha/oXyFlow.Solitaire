@@ -23,9 +23,9 @@ use crate::celebration::CelebrationId;
 use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
-use crate::screens::ViewCtx;
-use crate::screens::focus::tab_forward;
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::tab_forward;
 
 pub use super::win_sound::WinState;
 

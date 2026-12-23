@@ -5,9 +5,9 @@ use crate::action::Screen;
 use crate::game_ui::{family_title_key, variant_label_key};
 use crate::i18n::t;
 use crate::screens::Effect;
-use crate::screens::focus::marked_text;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::focus::marked_text;
 
 fn label_of(variant: Variant) -> String {
     t(&variant_label_key(variant)).into_owned()

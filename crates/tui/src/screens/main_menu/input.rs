@@ -6,9 +6,9 @@ use super::{MainMenu, MenuFocus, Stage, language_effect};
 use crate::action::Nav;
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::mouse::wheel_action;
-use crate::screens::focus::tab_forward;
 use crate::screens::game_select::GameSelect;
 use crate::screens::{Effect, ViewCtx};
+use crate::widgets::focus::tab_forward;
 use crate::widgets::language_picker::Pointed;
 use crate::widgets::menu_list::MenuList;
 

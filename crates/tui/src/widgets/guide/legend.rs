@@ -5,9 +5,9 @@ use ratatui::text::Line;
 
 use super::available_mark;
 use crate::i18n::t;
-use crate::screens::ViewCtx;
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Columns between two legend items on a row.
 const GAP: &str = "  ";

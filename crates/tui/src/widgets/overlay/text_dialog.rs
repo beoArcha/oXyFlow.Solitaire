@@ -16,8 +16,8 @@ use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
-use crate::screens::ViewCtx;
-use crate::screens::focus::{step, tab_forward};
+use crate::view::ViewCtx;
+use crate::widgets::focus::{step, tab_forward};
 
 /// The buttons of the no-moves dialog that offers Undo.
 #[cfg(feature = "dev")]

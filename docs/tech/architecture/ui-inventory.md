@@ -242,12 +242,12 @@ No `ITALIC` is used. `DIM` has one use.
 | BOLD | In Low vision: text of face-up cards, focus and target frames, target marks, auras | `widgets/card/mod.rs`, `widgets/aura.rs` |
 | **BOLD and REVERSED** | Focused button of dialogs, banner and docked help; title of the docked help when it has the focus | `Theme::focused_button`, `widgets/overlay/dock/dock_view.rs` |
 | **BOLD and UNDERLINED** | Active tab | `Theme::active_tab` |
-| **REVERSED** | Focused button of the game selection, seed and statistics screens | `button_style` in `screens/focus.rs` |
+| **REVERSED** | Focused button of the game selection, seed and statistics screens | `button_style` in `widgets/focus.rs` |
 | REVERSED | Footer key under the mouse; focused or hovered move in the list | `widgets/footer.rs`, `widgets/moves.rs` |
 | **UNDERLINED** | The seed of the game, which a click copies | `Facts::spans` in `screens/board/header.rs` |
 | **DIM** | A face-up card that other cards cover in Pyramid and TriPeaks; never in Low vision | `shaded` in `widgets/card/mod.rs` |
 
-Focus without modifiers: list rows use `FocusFg` on `FocusBg` and the marker `►` (`marker` in `screens/focus.rs`). Cards use
+Focus without modifiers: list rows use `FocusFg` on `FocusBg` and the marker `►` (`marker` in `widgets/focus.rs`). Cards use
 a double frame, the marker `►` and the halo (section 5).
 
 ---
