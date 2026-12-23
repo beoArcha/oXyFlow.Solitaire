@@ -280,14 +280,97 @@ To test packaging on any branch without creating a tag, release or site deployme
 gh workflow run release.yml --ref <branch> -f dry_run=true
 ```
 
-A stable release adds the input `stable`:
-
-```sh
-gh workflow run release.yml --ref release -f stable=true
-```
-
 When the run is skipped at `tag` or fails before `publish`, `publish` and `site` do not run, so
 the site keeps the content of the last successful run.
+
+### The stable release, step by step
+
+A stable version is published directly, never first as a pre-release (T-93). Only the owner decides to publish. Run the
+commands in Git Bash, in a clone of the repository, signed in with `gh auth login`.
+
+**Before**
+
+1. **The version.** `metadata.toml` on `main` must hold the minor to release, for example `0.9.0` for a stable 0.9. The pull request
+   that closes a phase sets it (R-23). The last number comes from the count of merges, so the release can be `0.9.4`.
+
+   ```sh
+   git fetch origin
+   git show origin/release:metadata.toml | grep '^version'
+   ```
+
+2. **The tested commit.** After a merge, `main.yml` runs the full check and only then moves `release` to that commit. Wait until
+   both lines show the same commit. If they stay different, look at the last run with `gh run list --workflow main.yml --limit 3`.
+
+   ```sh
+   git fetch origin
+   git rev-parse origin/main origin/release
+   ```
+
+3. **No release of this commit yet.** The first command names the newest release, the second the commit it was made from. That commit
+   must not be the one from step 2. If it is, merge one more pull request (the last changes of the documents, for example), so
+   that the stable release gets a number of its own.
+
+   ```sh
+   TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName'); echo "$TAG"
+   git fetch origin --tags; git rev-parse "$TAG^{commit}"
+   ```
+
+4. **A rehearsal** (optional, but useful after a change of the workflow). It builds and tests every file and publishes nothing.
+
+   ```sh
+   gh workflow run release.yml --ref release -f dry_run=true
+   ```
+
+**The release**
+
+5. Start it, then follow it. Merge nothing until it ends.
+
+   ```sh
+   gh workflow run release.yml --ref release -f stable=true
+   gh run list --workflow release.yml --limit 1
+   gh run watch <run-id> --exit-status
+   ```
+
+   If a job fails before `publish`, nothing is public: repair the cause and start again. If only `site` fails, the release is good:
+   repair the site and [deploy it alone](#redeploying-the-site-without-a-release).
+
+**After**
+
+6. **The release page.** The release is there, it is not marked as a pre-release, and it is the latest one.
+
+   ```sh
+   TAG=$(gh release view --json tagName --jq .tagName); echo "$TAG"
+   gh release view "$TAG" --json isPrerelease,assets --jq '.isPrerelease, (.assets | length)'
+   ```
+
+   `gh release view` without a tag shows the latest full release, so the first command must print the new tag. The second prints
+   `false` and the number of files (see [What a release holds](#what-a-release-holds)).
+
+7. **The files.** Download them to an empty folder; check the sums and where each file was built.
+
+   ```sh
+   mkdir ../release-check && cd ../release-check
+   gh release download "$TAG" --repo beoArcha/oXyFlow.Solitaire
+   sha256sum --check SHA256SUMS
+   for file in *; do gh attestation verify "$file" --repo beoArcha/oXyFlow.Solitaire || echo "FAILED: $file"; done
+   ```
+
+   Every line of the sums ends with `OK`, and no line says `FAILED`. The loop covers the lists of components
+   (`oxysol-<tag>-sboms.tar.gz`) too.
+
+8. **An archive.** Unpack the portable archive of your system. The folder `fonts` holds `oXySolMono-Regular.ttf`, `OFL.txt` and
+   `NOTICE.md`, and `oxysol --version` prints the new version.
+9. **The first start.** Start the game from that folder. It asks about the mode for low vision; play a few moves, quit and start it
+   again: the main menu offers to resume the game. Then install the game with the installer and start it from the Start menu.
+10. **The site.** Open <https://beoarcha.github.io/oXyFlow.Solitaire/install.html> in a private window. It names the new version. Click
+    the buttons of your system, and look at the page in one more language.
+
+If something is wrong, do not touch the published files: they cannot be changed. Merge the repair and publish the next version in the
+same way.
+
+**A way out that nobody has tried.** If the commit already has a pre-release, the same command with `stable=true` builds nothing: the
+job `stabilize` marks that pre-release as a full release. We do not know whether GitHub allows this while releases are immutable, and
+the job `site` does not run. Use it only when a new number is not possible.
 
 ## Release files and packaging
 
