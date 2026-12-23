@@ -22,7 +22,7 @@ French texts in oXySol must use this glossary for consistency.
 | win without a restart | sans reprise | Colonne de statistiques : `Sans reprise` |
 | no undo | sans annul. | Abrégé dans l'en-tête et les statistiques : `Sans annul.` |
 | win rate | Victoires % | Colonne de statistiques |
-| best time | Meill. temps | Colonne de statistiques |
+| best time | Record | Colonne de statistiques |
 | fewest moves | Min. coups | Colonne de statistiques |
 | unknown (solvable?) | inconnu | Solvabilité non décidée : `{sign} inconnu`, légende `inconnu` ; la locale utilise encore `indécis` dans `board.toml` : `status.winnable_deal_unknown`, `status.winnable_here_unknown` |
 | not checked | non vérifié | Solvabilité non vérifiée (légende des statistiques : `non vérifié`) |

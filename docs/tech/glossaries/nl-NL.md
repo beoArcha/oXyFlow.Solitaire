@@ -22,7 +22,7 @@ Dutch texts in oXySol must use this glossary for consistency.
 | win without a restart | zonder herstart | Statistiekenkolom: `Geen herstart` |
 | no undo | geen onged. | Bord-header: `Geen onged.` (Statistieken: `zonder ongedaan maken`) |
 | win rate | Winst % | Statistiekenkolom |
-| best time | Beste tijd | Statistiekenkolom |
+| best time | Beste tijd | Statistiekenkolom: `Snelste` |
 | fewest moves | Min. zetten | Statistiekenkolom, verkort vanwege 100 kolommen breedte |
 | unknown (solvable?) | onbekend | Oplosbaarheid niet gecontroleerd of onbeslisbaar: `Winbaar: onbekend`; Legenda `? onbekend`; de locale gebruikt nog `onbeslist` in `board.toml`: `board.status.winnable_deal_unknown`, `board.status.winnable_here_unknown` |
 | not checked | ongecontroleerd | Oplosbaarheid niet gecontroleerd: `- ongecontroleerd` |

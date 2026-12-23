@@ -16,7 +16,7 @@ copy_failed = "Tohum kopyalanamadı — burada gösteriliyor: {seed}"
 
 [mode]
 undo = "geri al"
-no_undo = "geri alma yok"
+no_undo = "geri al yok"
 
 [outcome]
 won = "Kazanıldı"
@@ -25,9 +25,9 @@ open = "Sürüyor"
 
 [summary]
 game = "Oyun"
-played = "Oynanan"
-won = "Kazanılan"
-clean = "Yeniden başlatma yok"
+played = "Oynama"
+won = "Kazanç"
+clean = "Başlatma yok"
 rate = "Kazanma %"
 best_time = "En iyi süre"
 fewest_moves = "En az hamle"

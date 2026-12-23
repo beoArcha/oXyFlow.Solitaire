@@ -44,9 +44,9 @@ seed = "Seed"
 outcome = "Resultat"
 time = "Tid"
 moves = "Drag"
-restarts = "Omstarter"
+restarts = "Omstart"
 winnable = "Lösbar"
-winnable_short = "Lösbar?"
+winnable_short = "Lösbar"
 
 [legend]
 winnable = "lösbar"
@@ -60,7 +60,7 @@ no = "nej"
 unknown = "okänd"
 
 [button]
-replay = "Spela seeden igen"
+replay = "Spela om seeden"
 copy = "Kopiera seed"
 back = "Tillbaka"
 check = "Kontrollera"

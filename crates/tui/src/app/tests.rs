@@ -13,6 +13,8 @@ use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use oxysol_core::{DrawCount, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+mod locale_fit;
+
 #[test]
 fn starts_on_the_main_menu_with_the_stub_items() {
     let mut h = Harness::new();

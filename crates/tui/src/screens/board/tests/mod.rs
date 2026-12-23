@@ -23,6 +23,7 @@ mod guide_window;
 mod guide_winnable;
 mod header;
 mod layout;
+mod locale_fit;
 mod low_vision;
 mod mouse;
 mod moves;

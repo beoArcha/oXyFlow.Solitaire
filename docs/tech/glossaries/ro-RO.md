@@ -19,7 +19,7 @@ Romanian texts in oXySol must use this glossary for consistency. The translation
 | run size | mărimea secvenței | Numărul de cărți mutate împreună |
 | restart (a game) | repornire / repornește | Antet: `Reporniri {count}`; buton: `Repornește`; istoric: `Reporn.`; statistică: `Fără reporniri` |
 | no restart | fără repornire | Coloana din statistici: `Fără reporniri` |
-| best time | timp optim | Coloana din statistici |
+| best time | timp optim | Coloana din statistici: `Optim` |
 | fewest moves | min. mutări | Coloana din statistici, prescurtată pentru 100 de coloane |
 | win rate | rată câșt. | Coloana din statistici |
 | no undo | fără anulare / anulează | Titlu și statistici: `Fără anulare`; buton: `Anulează`; tip de joc: `(anulare)` / `(fără anulare)` |

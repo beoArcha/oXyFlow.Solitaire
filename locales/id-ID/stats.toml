@@ -15,12 +15,12 @@ copied = "Seed {seed} disalin"
 copy_failed = "Tidak dapat menyalin seed — ditunjukkan di sini: {seed}"
 
 [mode]
-undo = "urungkan"
+undo = "undo"
 no_undo = "tanpa undo"
 
 [outcome]
 won = "Menang"
-abandoned = "Ditinggalkan"
+abandoned = "Ditinggal"
 open = "Berlangsung"
 
 [summary]
@@ -29,9 +29,9 @@ played = "Dimainkan"
 won = "Menang"
 clean = "Tanpa ulang"
 rate = "% menang"
-best_time = "Waktu terbaik"
+best_time = "Tercepat"
 fewest_moves = "Min. langkah"
-streak = "Beruntun"
+streak = "Deret"
 longest = "Terbaik"
 assisted = "Dibantu"
 
@@ -46,7 +46,7 @@ time = "Waktu"
 moves = "Langkah"
 restarts = "Ulang"
 winnable = "Bisa dimenangkan"
-winnable_short = "Menang?"
+winnable_short = "Menang"
 
 [legend]
 winnable = "bisa dimenangkan"

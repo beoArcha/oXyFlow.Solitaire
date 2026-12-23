@@ -17,7 +17,7 @@ Turkish texts in oXySol must use this glossary for consistency. The translation 
 | deal (A), one arrangement | el | Dağıtılan düzen `el` (`Bu el kazanılabilir`) |
 | deal (B), to deal | dağıt / dağıtım | Eylem `dağıt`; desteden dağıtımlar `dağıtım` (`Kalan dağıtım`); yeniden dağıtım = redeal |
 | restart (a game) | yeniden başlatma / yeniden başlat | Başlık kısa: `Yeniden: {count}`; düğme: `Yeniden başlat`; oyun satırında kısa `baştan`; istatistik sütunu kısa `Başlatma` |
-| no restart | yeniden başlatma yok | İstatistik sütunu `Yeniden başlatma yok` |
+| no restart | yeniden başlatma yok | İstatistik sütunu `Başlatma yok` |
 | best time | en iyi süre | İstatistik sütunu |
 | fewest moves | en az hamle | İstatistik sütunu |
 | win rate | Kazanma % | İstatistik sütunu |

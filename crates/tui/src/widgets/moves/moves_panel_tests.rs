@@ -33,16 +33,6 @@ const SHORTENED_LABEL_LOCALES_S: [Locale; 11] = [
     Locale::TrTr,
 ];
 
-/// Languages whose possible moves labels stay shortened at the default M panel width at 130x40
-/// and 160x50, where the panel has no spare rows either.
-const SHORTENED_LABEL_LOCALES_M: [Locale; 5] = [
-    Locale::CsCz,
-    Locale::EsEs,
-    Locale::PlPl,
-    Locale::PtBr,
-    Locale::RoRo,
-];
-
 fn session(
     variant: Variant,
     size: (u16, u16),
@@ -101,7 +91,6 @@ fn has_shortened_label(scene: &str, locale: Locale) -> bool {
         "klondike S 126x40" | "klondike S 130x40" | "klondike S 160x50" => {
             SHORTENED_LABEL_LOCALES_S.contains(&locale)
         }
-        "klondike M 130x40" | "klondike M 160x50" => SHORTENED_LABEL_LOCALES_M.contains(&locale),
         _ => false,
     }
 }
@@ -263,13 +252,13 @@ fn a_wrapped_label_keeps_its_key_and_its_click_place() {
     let Some((label_row, line)) = lines
         .iter()
         .enumerate()
-        .find(|(_, line)| line.contains("Odrzucone: szybki"))
+        .find(|(_, line)| line.contains("Ruch z"))
     else {
         panic!("no wrapped label in:\n{}", h.text_frame());
     };
     assert!(line.trim_end().ends_with("e │"), "{line:?}");
     assert!(
-        lines[label_row + 1].contains("ruch"),
+        lines[label_row + 1].contains("odrzuconych"),
         "the label has no continuation row:\n{}",
         h.text_frame()
     );

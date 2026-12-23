@@ -26,7 +26,7 @@ open = "Laufend"
 [summary]
 game = "Spiel"
 played = "Gespielt"
-won = "Gewonnen"
+won = "Siege"
 clean = "Ohne Neustart"
 rate = "Gewinnquote"
 best_time = "Bestzeit"
