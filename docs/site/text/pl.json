@@ -2,6 +2,7 @@
   "description": "oXySol: dwadzieścia trzy darmowe pasjanse w jednym małym programie na Windows, Maca i Linuksa. Grasz myszą lub klawiaturą.",
   "menu": {
     "home": "Start",
+    "download": "Pobieranie",
     "language": "Język",
     "skip": "Przejdź do treści",
     "contents": "Spis treści",
@@ -66,5 +67,114 @@
       ]
     ],
     "languages_title": "Ta strona w Twoim języku"
+  },
+  "download": {
+    "title": "Pobierz oXySol",
+    "lead": "Wersja {version}. Za darmo, we wszystkich szesnastu językach. Wybierz swój komputer, a potem idź krok po kroku do pierwszej gry.",
+    "phone": "oXySol działa na komputerze, nie na telefonie ani tablecie. Otwórz tę stronę na komputerze, żeby pobrać grę.",
+    "yours": "To chyba Twój komputer",
+    "jump": "Przejdź do:",
+    "install": "Instalacja",
+    "install_best": "Najlepsza dla większości osób",
+    "portable": "Bez instalowania",
+    "steps_install": "Od pobrania do pierwszej gry",
+    "steps_portable": "Kroki bez instalowania",
+    "update": "Aktualizacja do nowej wersji",
+    "remove": "Usuwanie gry",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 lub 11",
+      "install_text": "Gra pojawi się w menu Start i usuniesz ją jak każdy inny program. Hasło administratora nie jest potrzebne.",
+      "portable_text": "Rozpakuj folder i uruchom grę. Wszystko zostaje w tym folderze, także na pendrivie.",
+      "files_install": [
+        "Pobierz instalator",
+        "Dla procesora ARM"
+      ],
+      "files_portable": [
+        "Pobierz folder",
+        "Dla procesora ARM"
+      ],
+      "which": "Nie wiesz, jaki masz procesor? Prawie każdy komputer potrzebuje pliku z dużego przycisku. Jeśli Twój ma procesor Snapdragon, weź plik ARM. Windows pokazuje to w Ustawieniach: System, Informacje, „Typ systemu”.",
+      "steps": [
+        "Otwórz pobrany plik. Jest w folderze <b>Pobrane</b>.",
+        "Windows może pokazać niebieskie okno <b>„System Windows ochronił ten komputer”</b>. Pojawia się, bo plik nie jest podpisany: certyfikat kosztuje, a ta gra jest darmowa. Kliknij <b>Więcej informacji</b>, a potem <b>Uruchom mimo to</b>.",
+        "Instalator mówi po angielsku. Zaakceptuj licencję (<b>I accept the agreement</b>), a potem klikaj <b>Next</b> aż do końca. Resztę możesz zostawić bez zmian.",
+        "Otwórz <b>menu Start</b>, wpisz <b>oXySol</b> i naciśnij <kbd>Enter</kbd>. Gra zajmie cały ekran.",
+        "Za pierwszym razem gra zapyta o tryb słabowidzący; jeśli go nie potrzebujesz, wybierz <b>Nie teraz</b>. Potem myszą lub strzałkami wybierz <b>Nowa gra</b> i grę, na przykład Klondike. Klawisz <kbd>?</kbd> otwiera pomoc, a <kbd>q</kbd> kończy grę."
+      ],
+      "steps_portable": [
+        "Otwórz folder <b>Pobrane</b>, kliknij plik prawym przyciskiem i wybierz <b>Wyodrębnij wszystkie</b>. Nie uruchamiaj gry z wnętrza pliku zip.",
+        "Otwórz nowy folder i kliknij dwa razy <b>oxysol</b> (albo <b>oxysol.exe</b>).",
+        "Jeśli Windows pokaże <b>„System Windows ochronił ten komputer”</b>, kliknij <b>Więcej informacji</b>, a potem <b>Uruchom mimo to</b>."
+      ],
+      "update": "Pobierz nowy instalator i uruchom go. Gry, statystyki i ustawienia zostaną. Bez instalowania: rozpakuj nowy folder i skopiuj do niego folder <b>data</b> ze starego.",
+      "remove": "Otwórz Ustawienia, Aplikacje, Zainstalowane aplikacje, znajdź oXySol i wybierz <b>Odinstaluj</b>. Zapisane gry zostają w <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dopóki nie usuniesz tego folderu. Bez instalowania: usuń folder z grą."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Procesor Apple: M1 lub nowszy",
+      "install_text": "Dodaje grę do Maca. Uruchamiasz ją, wpisując jedno słowo w aplikacji Terminal. Ikony wśród aplikacji nie ma.",
+      "portable_text": "Rozpakuj folder i kliknij grę dwa razy. Wszystko zostaje w tym folderze.",
+      "files_install": [
+        "Pobierz instalator"
+      ],
+      "files_portable": [
+        "Pobierz folder"
+      ],
+      "which": "Otwórz menu Apple, Ten Mac. Jeśli w wierszu „Chip” jest Apple, ten plik jest dla Ciebie. Dla Maca z procesorem Intel nie ma pliku, ale możesz <a href=\"{build}\">zbudować grę samodzielnie</a>.",
+      "steps": [
+        "Otwórz pobrany plik. macOS napisze, że nie może go sprawdzić, bo nie podpisał go zarejestrowany programista. Kliknij <b>Gotowe</b>.",
+        "Otwórz <b>Ustawienia systemowe</b>, a w nich <b>Prywatność i ochrona</b>. Przewiń do części <b>Ochrona</b> i kliknij <b>Otwórz mimo to</b> obok nazwy pliku. Potwierdź hasłem.",
+        "Przejdź przez instalator do końca.",
+        "Naciśnij <kbd>Command</kbd>+<kbd>spacja</kbd>, wpisz <b>Terminal</b> i naciśnij <kbd>Enter</kbd>. Otworzy się okno z tekstem.",
+        "Powiększ to okno, jak tylko się da: gra potrzebuje 100 kolumn i 30 wierszy. Wpisz <code>oxysol</code> i naciśnij <kbd>Enter</kbd>.",
+        "Za pierwszym razem gra zapyta o tryb słabowidzący; jeśli go nie potrzebujesz, wybierz <b>Nie teraz</b>. Potem wybierz <b>Nowa gra</b> i grę, na przykład Klondike. Klawisz <kbd>?</kbd> otwiera pomoc, a <kbd>q</kbd> kończy grę."
+      ],
+      "steps_portable": [
+        "Kliknij dwa razy pobrany plik. Obok pojawi się folder.",
+        "Otwórz folder i kliknij dwa razy <b>oxysol</b>. Za pierwszym razem macOS go zatrzyma: kliknij <b>Gotowe</b>, a potem zezwól w <b>Ustawieniach systemowych</b>, <b>Prywatność i ochrona</b>, <b>Otwórz mimo to</b>.",
+        "Kliknij <b>oxysol</b> jeszcze raz. Otworzy się w oknie Terminala; powiększ to okno, jak tylko się da."
+      ],
+      "update": "Pobierz nowy instalator i uruchom go. Gry, statystyki i ustawienia zostaną. Bez instalowania: rozpakuj nowy folder i skopiuj do niego folder <b>data</b> ze starego.",
+      "remove": "Otwórz Terminal, wpisz <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, naciśnij <kbd>Enter</kbd> i podaj hasło. Zapisane gry zostają w <code>~/Library/Application Support/oXyFlow.oXySol</code>. Bez instalowania: usuń folder z grą."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora i inne",
+      "install_text": "Gra pojawi się wśród programów i ma dźwięk. Pierwszy plik jest dla Ubuntu 22.04, Debiana 12 i nowszych, drugi dla Fedory 44 i nowszych.",
+      "portable_text": "Dla każdego innego Linuksa. Wszystko zostaje w jednym folderze. Ta wersja nie ma dźwięku.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb dla ARM",
+        ".rpm dla ARM"
+      ],
+      "files_portable": [
+        "Pobierz folder",
+        "Dla procesora ARM"
+      ],
+      "which": "ARM to procesor Raspberry Pi i niektórych laptopów. Wpisz w terminalu <code>uname -m</code>: <code>x86_64</code> oznacza zwykłe pliki, <code>aarch64</code> pliki ARM.",
+      "steps": [
+        "Otwórz terminal w folderze z pobranym plikiem.",
+        "W Ubuntu lub Debianie wpisz <code>sudo apt install ./{deb}</code>, w Fedorze <code>sudo dnf install ./{rpm}</code>. Pakiety nie są podpisane, więc system może poprosić o potwierdzenie.",
+        "Powiększ okno terminala: gra potrzebuje 100 kolumn i 30 wierszy. Wpisz <code>oxysol</code> i naciśnij <kbd>Enter</kbd> albo uruchom oXySol z listy programów.",
+        "Za pierwszym razem gra zapyta o tryb słabowidzący; jeśli go nie potrzebujesz, wybierz <b>Nie teraz</b>. Potem wybierz <b>Nowa gra</b> i grę, na przykład Klondike. Klawisz <kbd>?</kbd> otwiera pomoc, a <kbd>q</kbd> kończy grę."
+      ],
+      "steps_portable": [
+        "Rozpakuj plik w menedżerze plików albo poleceniem <code>tar -xzf</code> z jego nazwą.",
+        "Otwórz terminal w nowym folderze, powiększ okno, wpisz <code>./oxysol</code> i naciśnij <kbd>Enter</kbd>."
+      ],
+      "update": "Pobierz nowy pakiet i zainstaluj go tak samo. Gry, statystyki i ustawienia zostaną. Bez instalowania: rozpakuj nowy folder i skopiuj do niego folder <b>data</b> ze starego.",
+      "remove": "Wpisz <code>sudo apt remove oxysol</code> albo <code>sudo dnf remove oxysol</code>. Zapisane gry zostają w <code>~/.local/share/oxysol</code>. Bez instalowania: usuń folder z grą."
+    },
+    "other_title": "Warto wiedzieć",
+    "other": [
+      "<b>„Zbyt mały terminal”?</b> Powiększ okno albo zmniejsz tekst: <kbd>Ctrl</kbd>+<kbd>-</kbd> (na Macu <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>Zły język?</b> Kliknij flagę w lewym górnym rogu menu głównego albo otwórz Ustawienia.",
+      "<b>Obraz wygląda źle?</b> Jeśli widzisz kwadraty albo znaki zapytania, uruchom grę poleceniem <code>oxysol --ascii</code>.",
+      "<b>Sprawdzenie pliku:</b> <a href=\"{sums}\">lista sum kontrolnych</a> pokazuje, czy plik pobrał się cały i bez zmian.",
+      "<b>Inna wersja:</b> wszystkie są na <a href=\"{releases}\">stronie wydań</a>.",
+      "<b>Inny system:</b> zobacz <a href=\"{build}\">Zbuduj samodzielnie</a>."
+    ]
   }
 }

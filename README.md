@@ -10,7 +10,7 @@ Canfield and La Belle Lucie, in one small program.</p>
   <a href="https://github.com/beoArcha/oXyFlow.Solitaire/releases"><img alt="Latest build" src="https://img.shields.io/github/v/release/beoArcha/oXyFlow.Solitaire?include_prereleases&label=latest%20build"></a>
   <a href="https://www.rust-lang.org/"><img alt="Rust 1.99" src="https://img.shields.io/badge/Rust-1.99-orange?logo=rust"></a>
   <a href="https://ratatui.rs/"><img alt="TUI: Ratatui" src="https://img.shields.io/badge/TUI-Ratatui%200.30-blueviolet"></a>
-  <a href="https://beoarcha.github.io/oXyFlow.Solitaire/"><img alt="Website in 9 languages" src="https://img.shields.io/badge/website-9%20languages-blue"></a>
+  <a href="https://beoarcha.github.io/oXyFlow.Solitaire/"><img alt="Website in 16 languages" src="https://img.shields.io/badge/website-16%20languages-blue"></a>
 </p>
 
 <p align="center">
@@ -98,7 +98,10 @@ are in the [gallery](https://beoarcha.github.io/oXyFlow.Solitaire/gallery.html).
 
 ### Download a build
 
-Take the newest release from the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases), pre-release
+The [download page](https://beoarcha.github.io/oXyFlow.Solitaire/install.html) has a button for every system and leads step by step
+to the first game.
+
+If you prefer the files alone, take the newest release from the [releases page](https://github.com/beoArcha/oXyFlow.Solitaire/releases), pre-release
 or not: it is at the top of the list, while GitHub's "latest" covers full releases only. Downloads exist for Windows
 (x86-64 and ARM64 per-user installer `.exe` and `-portable.zip`, both with sound), Linux (x86-64 and ARM64 `.deb`/`.rpm`
 packages with sound, plus static `-portable.tar.gz` archives without sound) and macOS (Apple silicon unsigned `.pkg`

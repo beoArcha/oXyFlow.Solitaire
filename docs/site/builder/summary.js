@@ -18,9 +18,10 @@ function entriesOf(summary, code) {
     .map(([, before, target, after]) => before + (code === SOURCE_CODE ? target : target.slice(code.length + 1)) + after);
 }
 
-/** The `SUMMARY.md` of the book of one language. */
-function summaryOf(summary, code, homeTitle) {
-  return ['# Summary', '', `[${homeTitle}](index.md)`, '', ...entriesOf(summary, code), ''].join('\n');
+/** The `SUMMARY.md` of the book of one language; `menu` names the pages that the build makes. */
+function summaryOf(summary, code, menu) {
+  const made = [`[${menu.home}](index.md)`, '', `- [${menu.download}](install.md)`];
+  return ['# Summary', '', ...made, ...entriesOf(summary, code), ''].join('\n');
 }
 
 module.exports = { entriesOf, summaryOf };

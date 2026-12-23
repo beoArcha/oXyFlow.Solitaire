@@ -4,12 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
+const { downloadPage } = require('./builder/download.js');
 const { homePage } = require('./builder/home.js');
 const { LANGUAGES, SITE, folderOf, hasText, textOf } = require('./builder/languages.js');
+const { SYSTEMS, assetOf, linkedFiles } = require('./builder/release.js');
 const { entriesOf, summaryOf } = require('./builder/summary.js');
 const { pickLanguage, systemOf } = require('./site.js');
 
 const OFFERED = LANGUAGES.map(({ code }) => code).filter((code) => code !== 'en');
+const RELEASE = JSON.parse(fs.readFileSync(path.join(SITE, 'sample-release.json'), 'utf8'));
 const SUMMARY = fs.readFileSync(path.join(SITE, 'src', 'SUMMARY.md'), 'utf8');
 
 /** The names of all values, so that two files of texts can be compared without their words. */
@@ -68,7 +71,7 @@ test('the book of a language has the pages of that language only', () => {
       const target = entry.match(/\]\(([^)]+)\)/)[1];
       assert.ok(fs.existsSync(path.join(SITE, 'src', folderOf(code), target)), `${code}: ${target}`);
     }
-    assert.ok(summaryOf(SUMMARY, code, 'Home').startsWith('# Summary\n\n[Home](index.md)\n'), code);
+    assert.ok(summaryOf(SUMMARY, code, { home: 'Home', download: 'Get' }).includes('[Home](index.md)\n\n- [Get](install.md)\n- ['), code);
   }
 });
 
@@ -80,4 +83,39 @@ test('a start page shows its version, its picture and every language', () => {
     assert.ok(LANGUAGES.every(({ name }) => page.includes(`>${name}</a>`)), language.code);
     assert.equal(page.match(/aria-current="page"/g).length, 1, language.code);
   }
+});
+
+test('a download page links to every file of the release and has no mark left', () => {
+  for (const language of LANGUAGES) {
+    const page = downloadPage(language, RELEASE);
+    for (const { name, url } of linkedFiles(RELEASE)) {
+      assert.ok(page.includes(`href="${url}"`), `${language.code}: ${name}`);
+    }
+    assert.ok(!/\{\w+\}|undefined/.test(page), language.code);
+  }
+});
+
+test('the commands for Linux fit the files for both processors', () => {
+  const page = downloadPage(LANGUAGES[0], RELEASE);
+  for (const [tool, common, arm] of [['apt', '_amd64.deb', '_arm64.deb'], ['dnf', '-1.x86_64.rpm', '-1.aarch64.rpm']]) {
+    const [, start, end] = page.match(new RegExp(`sudo ${tool} install \\./([^*<]+)\\*([^<]+)<`));
+    for (const ending of [common, arm]) {
+      const { name } = assetOf(RELEASE, ending);
+      assert.ok(name.startsWith(start) && name.endsWith(end), name);
+    }
+  }
+});
+
+test('the download page has a label for each file', () => {
+  const { download } = textOf('en');
+  for (const [id, { install, portable }] of Object.entries(SYSTEMS)) {
+    assert.equal(download[id].files_install.length, install.length, id);
+    assert.equal(download[id].files_portable.length, portable.length, id);
+  }
+});
+
+test('a release without a linked file, or with two for one link, is refused', () => {
+  const [first, ...others] = linkedFiles(RELEASE);
+  assert.throws(() => linkedFiles({ tagName: 'v1', assets: others }), /found 0/);
+  assert.throws(() => assetOf({ tagName: 'v1', assets: [first, first] }, first.name), /found 2/);
 });

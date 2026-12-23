@@ -69,12 +69,29 @@
     });
   }
 
-  function nameSystem() {
+  function nameSystem(system) {
     var button = document.querySelector('.cta .button');
-    var name = SYSTEM_NAMES[systemOf(navigator)];
+    var name = SYSTEM_NAMES[system];
     if (button && name) {
       button.textContent = button.dataset.for.replace('{system}', name);
     }
+  }
+
+  /** Puts the visitor's system first on the download page, or says that a phone cannot run the game. */
+  function showSystem(system) {
+    var phone = document.getElementById('phone');
+    if (phone) {
+      phone.hidden = system !== 'phone';
+    }
+    var section = document.querySelector('.system#' + (SYSTEM_NAMES[system] ? system : 'none'));
+    if (!section) {
+      return;
+    }
+    var mark = document.createElement('p');
+    mark.className = 'mark';
+    mark.textContent = section.dataset.yours;
+    section.prepend(mark);
+    section.parentNode.prepend(section);
   }
 
   /** mdBook folds the pages below a chapter with a bare link, which no keyboard reaches and no reader names. */
@@ -125,7 +142,8 @@
   }
   suggestLanguage();
   nameFolds();
-  nameSystem();
+  nameSystem(systemOf(navigator));
+  showSystem(systemOf(navigator));
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', onClick);
 })();

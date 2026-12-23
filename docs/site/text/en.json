@@ -2,6 +2,7 @@
   "description": "oXySol: twenty-three free solitaire games in one small program for Windows, Mac and Linux. Play with the mouse or the keyboard.",
   "menu": {
     "home": "Home",
+    "download": "Download",
     "language": "Language",
     "skip": "Skip to the text",
     "contents": "Contents",
@@ -66,5 +67,114 @@
       ]
     ],
     "languages_title": "This site in your language"
+  },
+  "download": {
+    "title": "Download oXySol",
+    "lead": "Version {version}. Free, in all sixteen languages. Choose your computer, then follow the steps to your first game.",
+    "phone": "oXySol is for computers, not for phones or tablets. Open this page on your computer to download it.",
+    "yours": "This looks like your computer",
+    "jump": "Go to:",
+    "install": "Install",
+    "install_best": "Best for most people",
+    "portable": "Without installing",
+    "steps_install": "From the download to the first game",
+    "steps_portable": "Steps without installing",
+    "update": "Update to a new version",
+    "remove": "Remove the game",
+    "windows": {
+      "name": "Windows",
+      "for": "Windows 10 or 11",
+      "install_text": "The game appears in the Start menu and is removed like any other program. No administrator password.",
+      "portable_text": "Unpack a folder and start the game. Everything stays in that folder, also on a USB stick.",
+      "files_install": [
+        "Download the installer",
+        "For an ARM processor"
+      ],
+      "files_portable": [
+        "Download the folder",
+        "For an ARM processor"
+      ],
+      "which": "Not sure about the processor? Almost every PC takes the large button. If your PC has a Snapdragon processor, take the ARM file. Windows shows it under Settings, System, About, “System type”.",
+      "steps": [
+        "Open the file you downloaded. It is in your <b>Downloads</b> folder.",
+        "Windows may show a blue window, <b>“Windows protected your PC”</b>. It appears because the file is not signed: a certificate costs money, and this game is free. Click <b>More info</b>, then <b>Run anyway</b>.",
+        "Accept the license, then click <b>Next</b> until the installer is done. You can leave the rest as it is.",
+        "Open the <b>Start menu</b>, type <b>oXySol</b> and press <kbd>Enter</kbd>. The game fills the screen.",
+        "The first time, the game asks about its mode for low vision; choose <b>Not now</b> if you do not need it. Then choose <b>New game</b> with the mouse or the arrow keys, and a game, for example Klondike. Press <kbd>?</kbd> for help and <kbd>q</kbd> to quit."
+      ],
+      "steps_portable": [
+        "Open the <b>Downloads</b> folder, right-click the file and choose <b>Extract All</b>. Do not start the game from inside the zip file.",
+        "Open the new folder and double-click <b>oxysol</b> (or <b>oxysol.exe</b>).",
+        "If Windows shows <b>“Windows protected your PC”</b>, click <b>More info</b>, then <b>Run anyway</b>."
+      ],
+      "update": "Download the new installer and run it. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
+      "remove": "Open Settings, Apps, Installed apps, find oXySol and choose <b>Uninstall</b>. Your saved games stay in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> until you delete that folder. Without installing: delete the folder of the game."
+    },
+    "mac": {
+      "name": "Mac",
+      "for": "Apple chip: M1 or newer",
+      "install_text": "Adds the game to your Mac. You start it by typing one word in the Terminal app; there is no icon among your apps.",
+      "portable_text": "Unpack a folder and double-click the game. Everything stays in that folder.",
+      "files_install": [
+        "Download the installer"
+      ],
+      "files_portable": [
+        "Download the folder"
+      ],
+      "which": "Open the Apple menu, About This Mac. If the line “Chip” says Apple, this file is for you. There is no download for a Mac with an Intel processor, but you can <a href=\"{build}\">build the game yourself</a>.",
+      "steps": [
+        "Open the file you downloaded. macOS says that it cannot check the file, because it is not signed by a registered developer. Click <b>Done</b>.",
+        "Open <b>System Settings</b>, then <b>Privacy & Security</b>. Scroll down to <b>Security</b> and click <b>Open Anyway</b> next to the name of the file. Confirm with your password.",
+        "Follow the installer to the end.",
+        "Press <kbd>Command</kbd>+<kbd>Space</kbd>, type <b>Terminal</b> and press <kbd>Enter</kbd>. A window with text opens.",
+        "Make that window as large as you can: the game needs 100 columns and 30 rows. Then type <code>oxysol</code> and press <kbd>Enter</kbd>.",
+        "The first time, the game asks about its mode for low vision; choose <b>Not now</b> if you do not need it. Then choose <b>New game</b> and a game, for example Klondike. Press <kbd>?</kbd> for help and <kbd>q</kbd> to quit."
+      ],
+      "steps_portable": [
+        "Double-click the file you downloaded. A folder appears next to it.",
+        "Open the folder and double-click <b>oxysol</b>. macOS stops it the first time: click <b>Done</b>, then allow it under <b>System Settings</b>, <b>Privacy & Security</b>, <b>Open Anyway</b>.",
+        "Double-click <b>oxysol</b> again. It opens in a Terminal window; make that window as large as you can."
+      ],
+      "update": "Download the new installer and run it. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
+      "remove": "Open Terminal, type <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, press <kbd>Enter</kbd> and enter your password. Your saved games stay in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Without installing: delete the folder of the game."
+    },
+    "linux": {
+      "name": "Linux",
+      "for": "Ubuntu, Debian, Fedora and others",
+      "install_text": "The game appears among your programs, with sound. The first file is for Ubuntu 22.04, Debian 12 and newer, the second for Fedora 44 and newer.",
+      "portable_text": "For every other Linux. Everything stays in one folder. This version has no sound.",
+      "files_install": [
+        "Ubuntu, Debian (.deb)",
+        "Fedora (.rpm)",
+        ".deb for ARM",
+        ".rpm for ARM"
+      ],
+      "files_portable": [
+        "Download the folder",
+        "For an ARM processor"
+      ],
+      "which": "ARM is the processor of a Raspberry Pi and of some laptops. Type <code>uname -m</code> in a terminal: <code>x86_64</code> means the normal files, <code>aarch64</code> the ARM files.",
+      "steps": [
+        "Open a terminal in the folder with the file.",
+        "On Ubuntu or Debian type <code>sudo apt install ./{deb}</code>. On Fedora type <code>sudo dnf install ./{rpm}</code>. The packages are not signed, so your system may ask you to confirm.",
+        "Make the terminal window large: the game needs 100 columns and 30 rows. Type <code>oxysol</code> and press <kbd>Enter</kbd>, or start oXySol from your list of programs.",
+        "The first time, the game asks about its mode for low vision; choose <b>Not now</b> if you do not need it. Then choose <b>New game</b> and a game, for example Klondike. Press <kbd>?</kbd> for help and <kbd>q</kbd> to quit."
+      ],
+      "steps_portable": [
+        "Unpack the file with your file manager, or with <code>tar -xzf</code> and its name.",
+        "Open a terminal in the new folder, make the window large, type <code>./oxysol</code> and press <kbd>Enter</kbd>."
+      ],
+      "update": "Download the new package and install it in the same way. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
+      "remove": "Type <code>sudo apt remove oxysol</code> or <code>sudo dnf remove oxysol</code>. Your saved games stay in <code>~/.local/share/oxysol</code>. Without installing: delete the folder of the game."
+    },
+    "other_title": "Good to know",
+    "other": [
+      "<b>“Terminal too small”?</b> Make the window larger, or make the text smaller with <kbd>Ctrl</kbd>+<kbd>-</kbd> (on a Mac <kbd>Command</kbd>+<kbd>-</kbd>).",
+      "<b>The wrong language?</b> Click the flag in the top left corner of the main menu, or open Settings.",
+      "<b>The picture looks wrong?</b> If you see squares or question marks, start the game with <code>oxysol --ascii</code>.",
+      "<b>Check a file:</b> the <a href=\"{sums}\">list of checksums</a> shows whether your download is complete and unchanged.",
+      "<b>Another version:</b> all of them are on the <a href=\"{releases}\">releases page</a>.",
+      "<b>Another system:</b> see <a href=\"{build}\">Build it yourself</a>."
+    ]
   }
 }
