@@ -10,39 +10,16 @@ mod glob;
 #[cfg(test)]
 mod tests;
 
-use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::check::{self, Mode};
 use crate::error::XtaskError;
 use crate::lint::{self, Severity};
 use card::Card;
 
-const DEFAULT_BASE: &str = "origin/main";
+pub use crate::preflight_error::PreflightError;
 
-#[derive(Debug, thiserror::Error)]
-pub enum PreflightError {
-    #[error("cannot start `git`")]
-    Spawn(#[source] io::Error),
-    #[error("`git {command}` failed (exit code {code:?}): {stderr}")]
-    Git {
-        command: String,
-        code: Option<i32>,
-        stderr: String,
-    },
-    #[error("`git {command}` printed text that is not UTF-8")]
-    NotUtf8 { command: String },
-    #[error("`git {command}` did not print two commit counts")]
-    Counts { command: String },
-    #[error("no card `{id}` in `docs/task_list/*.md`")]
-    UnknownCard { id: String },
-    #[error("cannot read `{path}`")]
-    Io {
-        path: PathBuf,
-        #[source]
-        source: io::Error,
-    },
-}
+const DEFAULT_BASE: &str = "origin/main";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {

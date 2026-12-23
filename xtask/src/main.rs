@@ -19,10 +19,13 @@ mod lint;
 mod locale_diff;
 mod mst;
 mod preflight;
+mod preflight_error;
 mod release;
 mod report;
 #[cfg(feature = "art")]
 mod scenarios;
+#[cfg(feature = "art")]
+mod scenarios_error;
 #[cfg(feature = "art")]
 mod screenshots;
 #[cfg(feature = "art")]

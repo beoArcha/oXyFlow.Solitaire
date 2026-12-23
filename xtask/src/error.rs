@@ -11,10 +11,10 @@ use crate::icon::IconError;
 #[cfg(feature = "art")]
 use crate::locale_diff::LocaleDiffError;
 use crate::mst::MstError;
-use crate::preflight::PreflightError;
+use crate::preflight_error::PreflightError;
 use crate::release::ReleaseError;
 #[cfg(feature = "art")]
-use crate::scenarios::ScenariosError;
+use crate::scenarios_error::ScenariosError;
 #[cfg(feature = "art")]
 use crate::screenshots::ScreenshotError;
 use crate::sync_metadata::SyncMetadataError;
