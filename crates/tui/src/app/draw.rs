@@ -3,12 +3,26 @@
 use ratatui::Frame;
 use ratatui::widgets::Block;
 
-use super::App;
+use super::{App, Modal};
 use crate::action::Screen;
 use crate::screens::ViewCtx;
+use crate::screens::board::BoardScreen;
 use crate::widgets::footer::FooterMap;
-use crate::widgets::overlay;
+use crate::widgets::overlay::{self, BoardView};
 use crate::widgets::too_small::{self, is_too_small};
+
+/// What `modal` shows of `board` anew in every frame.
+fn view_for(modal: &Modal, board: &BoardScreen, ctx: &ViewCtx<'_>) -> BoardView {
+    match modal {
+        Modal::Guide(_) => board
+            .guide_content(ctx)
+            .map_or(BoardView::None, BoardView::Guide),
+        Modal::Quick(_) => BoardView::Quick(board.quick_view(ctx)),
+        Modal::Help(_) | Modal::Moves(_) | Modal::Player(_) | Modal::Win(_) | Modal::Text(_) => {
+            BoardView::None
+        }
+    }
+}
 
 impl App {
     /// Draws the current screen, then the modal on top. Below the minimum size only the notice
@@ -50,8 +64,8 @@ impl App {
                     self.modal_footer = FooterMap::default();
                 }
                 None => {
-                    self.modal_footer =
-                        overlay::draw(frame, area, modal, &self.screens.board, &ctx);
+                    let view = view_for(modal, &self.screens.board, &ctx);
+                    self.modal_footer = overlay::draw(frame, area, modal, &view, &ctx);
                     overlay::dock::dock_view::draw_placement(
                         frame,
                         area,
@@ -64,7 +78,7 @@ impl App {
         }
         if let Some(focus) = self.quit_asked {
             let question = self.quit_question(focus);
-            self.modal_footer = overlay::draw(frame, area, &question, &self.screens.board, &ctx);
+            self.modal_footer = overlay::draw(frame, area, &question, &BoardView::None, &ctx);
         }
     }
 }

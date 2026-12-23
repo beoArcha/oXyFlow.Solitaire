@@ -1,13 +1,11 @@
 //! The walk over one modal of every `Modal` variant: its size, its drawing, the focus index it
 //! reports and the keys it answers.
 
-use std::time::Instant;
-
 use oxysol_core::GameFamily;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
 
-use super::render_tests::{assert_renders_cleanly, timed_board};
+use super::render_tests::{SUMMARY, assert_renders_cleanly};
 use super::{
     GraphicsCheck, GuideWindow, HelpTab, HelpWindow, HowToPlay, MovesWindow, PlayerWindow,
     QuickOptions, TextDialog,
@@ -42,7 +40,7 @@ fn all_modals() -> Vec<Modal> {
         Modal::Moves(MovesWindow::new(Vec::new())),
         Modal::Quick(QuickOptions::new(&settings, true)),
         Modal::Player(PlayerWindow::default()),
-        Modal::win(),
+        Modal::win(SUMMARY),
         Modal::pause(true),
         Modal::confirm("board.confirm.quit", Effect::Quit),
         Modal::Text(TextDialog::GraphicsCheck(GraphicsCheck::new(
@@ -77,11 +75,9 @@ fn focus_and_enter(modal: &Modal) -> (usize, bool) {
 
 #[test]
 fn one_modal_of_every_variant_is_sized_drawn_and_answers_its_keys() {
-    let now = Instant::now();
     let area = Rect::new(0, 0, WALK_SIZE.0, WALK_SIZE.1);
-    let board = timed_board(now);
     for modal in all_modals() {
-        let geometry = super::geometry(area, &modal, &board, now);
+        let geometry = super::geometry(area, &modal);
         assert!(
             geometry.frame.width > 0 && geometry.frame.height > 0,
             "{modal:?}"

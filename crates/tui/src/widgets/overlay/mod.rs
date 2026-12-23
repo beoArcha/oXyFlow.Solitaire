@@ -70,9 +70,7 @@ mod win_sound;
 #[cfg(test)]
 mod win_tests;
 
-use std::time::Instant;
-
-use oxysol_core::{GameFamily, GameOptions};
+use oxysol_core::{GameFamily, GameOptions, Session};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
@@ -82,7 +80,7 @@ pub use self::command_line::CommandLine;
 #[cfg(any(test, feature = "dev"))]
 use self::dialog::Geometry;
 pub use self::graphics_check::GraphicsCheck;
-pub use self::guide_window::GuideWindow;
+pub use self::guide_window::{GuideContent, GuideWindow};
 #[cfg(test)]
 pub(crate) use self::help::sections_for_opts;
 pub use self::help_keys::HelpKeys;
@@ -96,13 +94,12 @@ pub use self::moves_window::MovesWindow;
 pub use self::nav::HelpWindow;
 pub use self::player_window::PlayerWindow;
 pub(crate) use self::player_window::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
-pub use self::quick_options::QuickOptions;
+pub use self::quick_options::{QuickBoardView, QuickOptions, WinnableAnswers};
 pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
-pub use self::win::{PersonalBest, WinDialog, WinState};
+pub use self::win::{PersonalBest, WinDialog, WinState, WinSummary};
 use crate::action::{Action, BoardCommand};
 use crate::layout::{InterfaceSize, chrome};
-use crate::screens::board::BoardScreen;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
@@ -117,26 +114,48 @@ pub(super) const MENU_KEY: &str = "help.overlay.menu";
 /// Localization key of the "Restart" button shared by overlay dialogs.
 pub(super) const RESTART_KEY: &str = "help.overlay.restart";
 
+/// What the open window draws of the running game anew in every frame.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum BoardView {
+    /// The window shows nothing of the game, or no game is open.
+    #[default]
+    None,
+    Guide(GuideContent),
+    Quick(QuickBoardView),
+}
+
+impl BoardView {
+    fn guide(&self) -> Option<&GuideContent> {
+        if let BoardView::Guide(content) = self {
+            Some(content)
+        } else {
+            None
+        }
+    }
+
+    fn answers(&self) -> Option<&WinnableAnswers> {
+        if let BoardView::Quick(board) = self {
+            board.answers.as_ref()
+        } else {
+            None
+        }
+    }
+}
+
 #[cfg(test)]
-fn geometry(area: Rect, modal: &Modal, board: &BoardScreen, now: Instant) -> Geometry {
-    geometry_for(area, modal, board, now, InterfaceSize::default())
+fn geometry(area: Rect, modal: &Modal) -> Geometry {
+    geometry_for(area, modal, InterfaceSize::default())
 }
 
 #[cfg(any(test, feature = "dev"))]
-fn geometry_for(
-    area: Rect,
-    modal: &Modal,
-    board: &BoardScreen,
-    now: Instant,
-    size: InterfaceSize,
-) -> Geometry {
+fn geometry_for(area: Rect, modal: &Modal, size: InterfaceSize) -> Geometry {
     match modal {
         Modal::Help(_) => help::geometry_for(area, size),
         Modal::Guide(_) => guide_window::geometry_for(area, size),
         Modal::Moves(state) => moves_window::geometry_for(area, state, size),
         Modal::Quick(state) => quick_buttons::geometry_for(area, state, size),
         Modal::Player(state) => player_window::geometry_for(area, state, size),
-        Modal::Win(dialog) => win::geometry_for(area, board, now, dialog, size),
+        Modal::Win(dialog) => win::geometry_for(area, dialog, size),
         Modal::Text(dialog) => dialog.geometry_for(area, size),
     }
 }
@@ -147,7 +166,7 @@ pub fn draw(
     frame: &mut Frame,
     area: Rect,
     modal: &Modal,
-    board: &BoardScreen,
+    view: &BoardView,
     ctx: &ViewCtx<'_>,
 ) -> FooterMap {
     if let Modal::Text(dialog) = modal
@@ -159,8 +178,7 @@ pub fn draw(
     }
     #[cfg(feature = "dev")]
     {
-        let frame_rect =
-            geometry_for(area, modal, board, ctx.now, ctx.settings.interface_size).frame;
+        let frame_rect = geometry_for(area, modal, ctx.settings.interface_size).frame;
         crate::headless::trace::record(
             crate::headless::trace::TraceEntry::new(
                 crate::headless::trace::TraceRole::Modal,
@@ -174,10 +192,10 @@ pub fn draw(
     }
     match modal {
         Modal::Help(state) => nav::draw(frame, area, state, ctx),
-        Modal::Guide(state) => guide_window::draw(frame, area, state, board, ctx),
+        Modal::Guide(state) => guide_window::draw(frame, area, state, view.guide(), ctx),
         Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
         Modal::Quick(state) => {
-            quick_options::draw(frame, area, state, board, ctx);
+            quick_options::draw(frame, area, state, view.answers(), ctx);
             FooterMap::default()
         }
         Modal::Player(state) => {
@@ -185,7 +203,7 @@ pub fn draw(
             FooterMap::default()
         }
         Modal::Win(dialog) => {
-            win::draw(frame, area, board, dialog, ctx);
+            win::draw(frame, area, dialog, ctx);
             FooterMap::default()
         }
         Modal::Text(dialog) => {
@@ -195,10 +213,10 @@ pub fn draw(
     }
 }
 
-/// The game and rule options the Rules tab opens on: the running game on the board, or Klondike
+/// The game and rule options the Rules tab opens on: the running game of `session`, or Klondike
 /// with `settings` when no game is open.
-pub fn rules_context(board: &BoardScreen, settings: GameOptions) -> RulesContext {
-    match board.session() {
+pub fn rules_context(session: Option<&Session>, settings: GameOptions) -> RulesContext {
+    match session {
         Some(session) => RulesContext::for_variant(session.variant(), session.options()),
         None => RulesContext::new(GameFamily::Klondike, settings),
     }
@@ -264,14 +282,8 @@ pub fn handle_for_size(
 
 /// Handles a mouse event at the default interface scale.
 #[cfg(test)]
-pub fn handle_mouse(
-    modal: &mut Modal,
-    area: Rect,
-    board: &BoardScreen,
-    now: Instant,
-    event: &MouseEvent,
-) -> Option<Effect> {
-    handle_mouse_for(modal, area, board, now, event, InterfaceSize::default())
+pub fn handle_mouse(modal: &mut Modal, area: Rect, event: &MouseEvent) -> Option<Effect> {
+    handle_mouse_for(modal, area, event, InterfaceSize::default())
 }
 
 /// Handles a mouse event while `modal` is open: a click on a button presses it, any other event
@@ -279,8 +291,6 @@ pub fn handle_mouse(
 pub fn handle_mouse_for(
     modal: &mut Modal,
     area: Rect,
-    board: &BoardScreen,
-    now: Instant,
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
@@ -289,7 +299,7 @@ pub fn handle_mouse_for(
         Modal::Moves(state) => moves_window::handle_mouse_for(state, area, event, size),
         Modal::Quick(state) => quick_options::handle_mouse_for(state, area, event, size),
         Modal::Player(state) => player_window::handle_mouse_for(state, area, event, size),
-        Modal::Win(dialog) => win::handle_mouse(area, board, now, dialog, event, size),
+        Modal::Win(dialog) => win::handle_mouse(area, dialog, event, size),
         Modal::Help(state) => nav::handle_mouse_for(state, area, event, size),
         Modal::Text(dialog) => dialog.handle_mouse(area, event, size),
     }
@@ -341,8 +351,6 @@ pub(crate) fn take_refused(modal: &mut Modal) -> bool {
 pub(crate) fn rect_for(
     area: Rect,
     modal: &Modal,
-    board: &BoardScreen,
-    now: Instant,
     dock_side: crate::settings::DockSide,
     size: InterfaceSize,
 ) -> Option<Rect> {
@@ -354,5 +362,5 @@ pub(crate) fn rect_for(
     {
         return Some(rect);
     }
-    Some(geometry_for(area, modal, board, now, size).frame)
+    Some(geometry_for(area, modal, size).frame)
 }

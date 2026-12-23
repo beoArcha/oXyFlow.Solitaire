@@ -1,23 +1,18 @@
 //! Layout calculation for the win screen so every state keeps frame and button positions fixed.
 
-use std::time::{Duration, Instant};
-
-use oxysol_core::Variant;
 use ratatui::layout::{Margin, Rect};
 
 use super::dialog::{self, Button, Geometry};
-use super::win::{MENU, NEW_GAME, PersonalBest, SAME_SEED, WIN_TITLE_KEY};
+use super::win::{MENU, NEW_GAME, SAME_SEED, WIN_TITLE_KEY, WinDialog};
 use super::win_controls::{
     MUTE_BUTTON_GAP, footer_text, max_footer_width, mute_always_label, mute_now_label,
     mute_row_max_width, reason_text, skip_label, slider_wanted_width,
 };
-use super::win_sound::WinState;
 use super::{MENU_KEY, NEW_GAME_KEY};
-use crate::celebration::{self, CelebrationId};
+use crate::celebration;
 use crate::clock::format_elapsed;
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
-use crate::screens::board::BoardScreen;
 use crate::screens::variant_label_key;
 
 /// Rows of the spacer between the text and the sound slider.
@@ -91,29 +86,28 @@ pub(super) fn main_buttons(focus: usize) -> Vec<Button> {
     .collect()
 }
 
-fn body_lines(
-    elapsed: Duration,
-    moves: usize,
-    variant: Option<Variant>,
-    best: PersonalBest,
-    celebration: CelebrationId,
-    win: &WinState,
-    unicode: bool,
-) -> (Vec<String>, u16) {
-    let spec = celebration::spec(celebration);
+fn body_lines(dialog: &WinDialog, unicode: bool) -> (Vec<String>, u16) {
+    let WinDialog {
+        summary,
+        best,
+        celebration,
+        win,
+        ..
+    } = dialog;
+    let spec = celebration::spec(*celebration);
     let mut lines = vec![t("common.dialog.win_body").into_owned()];
-    let picture_rows = win.current_frame(celebration).lines(unicode).len();
+    let picture_rows = win.current_frame(*celebration).lines(unicode).len();
     lines.extend(std::iter::repeat_n(String::new(), picture_rows));
     lines.push(t(spec.caption_key).into_owned());
     lines.push(tf(
         "help.overlay.win_time",
-        &[("time", &format_elapsed(elapsed))],
+        &[("time", &format_elapsed(summary.elapsed))],
     ));
     lines.push(tf(
         "common.dialog.win_moves",
-        &[("moves", &moves.to_string())],
+        &[("moves", &summary.moves.to_string())],
     ));
-    if let Some(variant) = variant {
+    if let Some(variant) = summary.variant {
         let game = t(&variant_label_key(variant)).into_owned();
         if best.time {
             lines.push(tf("help.overlay.best_time", &[("game", &game)]));
@@ -138,33 +132,15 @@ fn body_lines(
     (lines, widest)
 }
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "computes unified win-dialog geometry for both draw and mouse hit-testing"
-)]
+/// Where everything of `dialog` is, for drawing and for finding what a click hits.
 pub(super) fn layout_for(
     area: Rect,
-    board: &BoardScreen,
-    now: Instant,
-    focus: usize,
-    best: PersonalBest,
-    celebration: CelebrationId,
-    win: &WinState,
+    dialog: &WinDialog,
     unicode: bool,
     size: InterfaceSize,
 ) -> WinLayout {
-    let (moves, variant) = board
-        .session()
-        .map_or((0, None), |s| (s.moves_made(), Some(s.variant())));
-    let (text_lines, widest_lines) = body_lines(
-        board.elapsed(now),
-        moves,
-        variant,
-        best,
-        celebration,
-        win,
-        unicode,
-    );
+    let (text_lines, widest_lines) = body_lines(dialog, unicode);
+    let (focus, win) = (dialog.focus, &dialog.win);
     let buttons = main_buttons(focus);
     let title = t(WIN_TITLE_KEY);
     let reason = reason_text(win);
@@ -227,7 +203,7 @@ pub(super) fn layout_for(
     let heading_rows = text_lines
         .first()
         .map_or(0, |line| dialog::wrapped_rows(line, text_width));
-    let picture = win.current_frame(celebration).lines(unicode);
+    let picture = win.current_frame(dialog.celebration).lines(unicode);
     let picture_rect = Rect::new(
         inner.x,
         y.saturating_add(heading_rows),

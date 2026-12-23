@@ -49,6 +49,7 @@ mod waste_key;
 mod waste_quick;
 mod waste_quick_hints;
 mod win_level;
+mod window_views;
 mod winnable;
 mod winnable_stale;
 mod yukon_hints;

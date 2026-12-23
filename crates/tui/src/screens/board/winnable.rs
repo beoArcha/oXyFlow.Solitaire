@@ -174,12 +174,12 @@ impl BoardScreen {
     }
 
     /// The texts of the two facts about winnability.
-    pub(crate) fn answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
+    pub(super) fn answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
         self.answers_in(Detail::Full, glyphs, now)
     }
 
     /// The two facts with the level of a win but without the word for it, which the sign says too.
-    pub(crate) fn short_answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
+    pub(super) fn short_answers(&self, glyphs: &Glyphs, now: Instant) -> Answers {
         self.answers_in(Detail::LevelOnly, glyphs, now)
     }
 

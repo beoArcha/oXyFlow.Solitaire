@@ -85,6 +85,58 @@ fn the_win_dialog_opened_by_a_faster_game_marks_the_best_time() {
     ));
 }
 
+#[cfg(feature = "dev")]
+fn text_in(lines: &[String], rect: crate::app::snapshot::RectSnapshot) -> String {
+    lines
+        .iter()
+        .skip(usize::from(rect.y))
+        .take(usize::from(rect.height))
+        .map(|line| {
+            line.chars()
+                .skip(usize::from(rect.x))
+                .take(usize::from(rect.width))
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[cfg(feature = "dev")]
+#[test]
+fn the_win_dialog_tells_the_game_where_the_snapshot_and_the_targets_say_it_is() {
+    let mut storage = MemoryStorage::new();
+    storage
+        .history
+        .push(HistoryRow::finished(1, KLONDIKE, 7, Outcome::Won, 120_000));
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+    h.app.apply(Effect::Start {
+        variant: KLONDIKE,
+        seed: Some(7),
+        undo_allowed: true,
+    });
+    h.type_char('s');
+    h.type_char('s');
+    h.advance(75);
+    h.app.apply(Effect::Open(DialogRequest::Win));
+    h.advance(60);
+
+    let lines = h.lines();
+    let rect = h.app.snapshot().overlay_rect.expect("the dialog is open");
+    assert!(rect.y > 0, "the dialog leaves the header row free");
+    let dialog = text_in(&lines, rect);
+    for told in ["Time: 1:15", "Moves: 2", "Best time for Klondike, Draw 3!"] {
+        assert!(dialog.contains(told), "{told} is missing:\n{dialog}");
+    }
+    assert!(dialog.starts_with('╔') && dialog.ends_with('╝'), "{dialog}");
+
+    let targets = h.app.targets();
+    let menu = targets.iter().find(|target| target.id == "menu");
+    let (column, row) = menu.map(|menu| (menu.x, menu.y)).expect("Menu is offered");
+    h.click(column, row);
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+}
+
 #[test]
 fn same_seed_deals_the_won_game_again_from_the_win_dialog() {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 120, 40);

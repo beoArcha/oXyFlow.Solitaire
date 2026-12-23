@@ -14,21 +14,20 @@ use crate::export::NullExporter;
 use crate::glyphs::Glyphs;
 use crate::screens::Effect;
 use crate::screens::ViewCtx;
-use crate::screens::board::BoardScreen;
 use crate::settings::{DockSide, Settings};
 use crate::solver::NullSolver;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, UserTheme};
 use crate::widgets::overlay::{
-    self, GraphicsCheck, GuideWindow, HelpWindow, HowToPlay, MovesWindow, QuickOptions, TextDialog,
+    self, BoardView, GraphicsCheck, GuideWindow, HelpWindow, HowToPlay, MovesWindow, QuickOptions,
+    TextDialog, WinSummary,
 };
 
 #[test]
 fn overlay_rect_matches_drawn_border_for_every_modal() {
     let area = Rect::new(0, 0, 140, 40);
     let now = Instant::now();
-    let board = BoardScreen::new();
     let mut settings = Settings::for_caps(&TRUE_COLOR);
     let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR));
     let glyphs = Glyphs::styled(
@@ -63,7 +62,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
             frame: 0,
             seconds: None,
         })),
-        Modal::win(),
+        Modal::win(WinSummary::default()),
         Modal::no_moves(true),
         Modal::no_moves(false),
         Modal::no_win(true),
@@ -89,18 +88,11 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         };
         terminal
             .draw(|frame| {
-                overlay::draw(frame, area, modal, &board, &ctx);
+                overlay::draw(frame, area, modal, &BoardView::None, &ctx);
             })
             .unwrap();
-        let rect = overlay::rect_for(
-            area,
-            modal,
-            &board,
-            now,
-            DockSide::Centre,
-            settings.interface_size,
-        )
-        .expect("centered modal should have a rect");
+        let rect = overlay::rect_for(area, modal, DockSide::Centre, settings.interface_size)
+            .expect("centered modal should have a rect");
         let buf = terminal.backend().buffer();
         assert_eq!(
             buf[(rect.x, rect.y)].symbol(),

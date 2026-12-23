@@ -2,8 +2,6 @@
 //! Close, in that order. A button does exactly what its board key does, through
 //! [`Effect::Board`], so the board keeps the only copy of that logic.
 
-use std::time::Instant;
-
 use ratatui::Frame;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
@@ -11,13 +9,11 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
-use super::quick_options::{AID_START, BODY_ROWS, QuickOptions};
+use super::quick_options::{AID_START, BODY_ROWS, QuickOptions, WinnableAnswers};
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
-use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::{InterfaceSize, Scale};
-use crate::screens::board::{Answers, BoardScreen};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Aid;
 use crate::theme::Token;
@@ -322,33 +318,24 @@ pub(super) fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize
 
 /// Both answers in one row of `width` columns; when they do not fit in full, each says its level and
 /// leaves the word for a win to its sign.
-fn answers_text(board: &BoardScreen, glyphs: &Glyphs, now: Instant, width: usize) -> String {
-    if !board.winnable_available() {
-        return t("board.status.winnable_off").into_owned();
-    }
-    let full = joined(board.answers(glyphs, now));
-    if text_width(&full) <= width {
-        full
-    } else {
-        joined(board.short_answers(glyphs, now))
-    }
-}
-
-fn joined(answers: Answers) -> String {
-    let separator = t("board.action.separator");
-    match (answers.deal, answers.here) {
-        (Some(deal), Some(here)) => format!("{deal}{separator}{here}"),
-        (Some(deal), None) => deal,
-        (None, Some(here)) => here,
-        (None, None) => String::new(),
+fn answers_text(answers: Option<&WinnableAnswers>, width: usize) -> String {
+    match answers {
+        None => t("board.status.winnable_off").into_owned(),
+        Some(answers) if text_width(&answers.full) <= width => answers.full.clone(),
+        Some(answers) => answers.short.clone(),
     }
 }
 
 /// Draws the answers of the winnable check in their reserved row.
-pub(super) fn draw_answers(frame: &mut Frame, area: Rect, board: &BoardScreen, ctx: &ViewCtx<'_>) {
+pub(super) fn draw_answers(
+    frame: &mut Frame,
+    area: Rect,
+    answers: Option<&WinnableAnswers>,
+    ctx: &ViewCtx<'_>,
+) {
     frame.render_widget(
         Paragraph::new(Line::styled(
-            answers_text(board, ctx.glyphs, ctx.now, usize::from(area.width)),
+            answers_text(answers, usize::from(area.width)),
             ctx.theme.style(Token::Text, Token::Surface),
         )),
         area,

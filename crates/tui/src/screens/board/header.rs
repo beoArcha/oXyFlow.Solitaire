@@ -63,7 +63,7 @@ pub(super) struct BoxLine {
 
 /// What the solver answered, as the texts of the two facts about winnability.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct Answers {
+pub(super) struct Answers {
     pub deal: Option<String>,
     pub here: Option<String>,
 }

@@ -4,8 +4,8 @@ use super::{Shown, button_regions};
 use crate::headless::regions::Regions;
 use crate::widgets::overlay::{WinDialog, win, win_controls};
 
-pub(super) fn regions(dialog: &WinDialog, shown: &Shown<'_>, regions: &mut Regions) {
-    let layout = win::layout_of(shown.area, shown.board, shown.now, dialog, shown.size);
+pub(super) fn regions(dialog: &WinDialog, shown: &Shown, regions: &mut Regions) {
+    let layout = win::layout_of(shown.area, dialog, shown.size);
     let controls = &layout.controls;
     let name = |index| win::dev_focus(index).0;
     if dialog.win.sound_controls_active() {

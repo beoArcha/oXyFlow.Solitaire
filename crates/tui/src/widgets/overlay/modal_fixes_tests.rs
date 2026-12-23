@@ -294,14 +294,8 @@ fn no_card_shows_inside_or_beside_the_quit_dialog_frame_in_any_locale() {
         );
         let area = Rect::new(0, 0, 120, 40);
         let modal = Modal::confirm("board.confirm.quit", Effect::Quit);
-        let frame = super::geometry_for(
-            area,
-            &modal,
-            h.app.board(),
-            h.now,
-            crate::layout::InterfaceSize::default(),
-        )
-        .frame;
+        let frame =
+            super::geometry_for(area, &modal, crate::layout::InterfaceSize::default()).frame;
         let grid: Vec<Vec<char>> = h
             .lines()
             .iter()

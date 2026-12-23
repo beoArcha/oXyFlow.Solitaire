@@ -533,8 +533,8 @@ fn board_entries_table_covers_every_board_action_and_round_trips() {
     use std::collections::HashSet;
 
     use crate::action::Screen;
+    use crate::board_entries::{BOARD_ENTRIES, board_entry};
     use crate::input::KEY_TABLE;
-    use crate::screens::board::moves_panel::{BOARD_ENTRIES, board_entry};
 
     let mut seen = HashSet::new();
     for item in BOARD_ENTRIES {

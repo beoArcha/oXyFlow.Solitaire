@@ -9,9 +9,10 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::*;
 use crate::action::{BoardCommand, BoardInput, Nav};
+use crate::board_entries::Reason;
 use crate::i18n::t;
 use crate::screens::board::cursor::Cursor;
-use crate::screens::board::moves_reasons::{Reason, reason_key};
+use crate::screens::board::moves_reasons::reason_key;
 use crate::widgets::moves::MoveEntry;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);

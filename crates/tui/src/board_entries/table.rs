@@ -2,14 +2,12 @@
 //! keys, its reason when inactive and its place in the guide.
 
 use crate::action::{BoardCommand, BoardInput, Nav};
-use crate::screens::board::guidance_parts::{
-    HELP_KEY, HINT_KEY, MOVE_KEY, MOVES_KEY, NEW_GAME_KEY, OPTIONS_KEY, PAUSE_KEY, RESTART_KEY,
-    RUN_KEY, UNDO_KEY,
-};
-use crate::screens::board::moves_reasons::Reason;
-use crate::screens::board::priority;
 
-use super::{BoardEntry, GuideRow, LabelRule, ReasonRule, Requirement};
+use super::{
+    BoardEntry, GuideRow, HELP_KEY, HINT_KEY, LabelRule, MOVE_KEY, MOVES_KEY, NEW_GAME_KEY,
+    OPTIONS_KEY, PAUSE_KEY, RESTART_KEY, RUN_KEY, Reason, ReasonRule, Requirement, UNDO_KEY,
+    priority,
+};
 
 const fn cmd(action: BoardCommand) -> BoardInput {
     BoardInput::Command(action)

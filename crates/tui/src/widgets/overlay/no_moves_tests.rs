@@ -20,7 +20,6 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
 use crate::layout::{self, InterfaceSize};
-use crate::screens::board::BoardScreen;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
@@ -153,7 +152,6 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
     };
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(settings.drawn_glyph_mode(false));
-    let board = BoardScreen::new();
     let ctx = ViewCtx {
         theme: &theme,
         glyphs: &glyphs,
@@ -176,7 +174,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
     let mut terminal = Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("term");
     terminal
         .draw(|frame| {
-            overlay::draw(frame, frame.area(), &modal, &board, &ctx);
+            overlay::draw(frame, frame.area(), &modal, &overlay::BoardView::None, &ctx);
         })
         .expect("draw");
     let buf = terminal.backend().buffer();

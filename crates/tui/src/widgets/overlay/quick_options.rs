@@ -26,7 +26,6 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::screens::board::BoardScreen;
 use crate::screens::focus::{step, tab_forward};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Aids, Settings};
@@ -70,6 +69,21 @@ pub(super) const AID_START: usize = 2;
 const RING: usize = QuickButton::Close.index() + 1;
 /// Fewest leader cells between a row label and its value.
 const MIN_LEADER_COLUMNS: usize = 2;
+
+/// What the dialog shows of the running game: the answers of the winnable check, or `None` when no
+/// solver covers the game.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct QuickBoardView {
+    pub answers: Option<WinnableAnswers>,
+}
+
+/// The answers about the deal and the position in one row, empty before the first question.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct WinnableAnswers {
+    pub full: String,
+    /// For a row too narrow for `full`: a win says its level and leaves the word to its sign.
+    pub short: String,
+}
 
 /// The open dialog: Sound, Music, the board aids, audio availability and the focused element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -240,7 +254,7 @@ pub fn draw(
     frame: &mut Frame,
     area: Rect,
     state: &QuickOptions,
-    board: &BoardScreen,
+    answers: Option<&WinnableAnswers>,
     ctx: &ViewCtx<'_>,
 ) {
     let geometry = quick_buttons::geometry_for(area, state, ctx.settings.interface_size);
@@ -255,7 +269,7 @@ pub fn draw(
         quick_sound::draw(frame, sound, music, state, ctx);
     }
     quick_aids::draw(frame, &parts.rows, state, area.width, ctx);
-    quick_buttons::draw_answers(frame, parts.answers, board, ctx);
+    quick_buttons::draw_answers(frame, parts.answers, answers, ctx);
     let description = quick_sound::description(state.focus, ctx)
         .or_else(|| state.aid().map(|aid| t(aid.description_key()).into_owned()));
     if let Some(description) = description {

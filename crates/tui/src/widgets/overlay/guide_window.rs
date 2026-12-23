@@ -3,6 +3,7 @@
 //! PageDown, Home, End and the mouse wheel, and closes with the guide key, Esc, Enter or the Close
 //! button.
 
+use oxysol_core::Variant;
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
@@ -13,14 +14,14 @@ use super::dialog::{self, Geometry};
 use super::help;
 use super::scroll;
 use super::tabs::draw_footer_buttons;
-use crate::action::{Action, BoardCommand, Nav};
+use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::i18n::{t, t_keys, tf};
 use crate::input::primary_key;
 use crate::layout::{GuideWindowScale, InterfaceSize};
 use crate::mouse;
-use crate::screens::board::BoardScreen;
 use crate::screens::{Effect, ViewCtx};
 use crate::widgets::footer::{FooterMap, Segment};
+use crate::widgets::guide::{self, Guide};
 use crate::widgets::scrollbar::{self, Metrics};
 
 /// Text rows of the window at the default scale, below which it scrolls.
@@ -29,6 +30,30 @@ pub const TEXT_ROWS: usize = InterfaceSize::M.scale().guide_window.text_rows;
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().guide_window.text_width;
 const PAGE_LINES: i32 = 15;
 const FOOTER_GAP: &str = "   ";
+
+/// What the window shows of the running game: the owned data of a [`Guide`]. There is no
+/// `listed`, because the window names every key and leaves none to the possible moves panel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuideContent {
+    pub variant: Variant,
+    pub usable: Vec<BoardInput>,
+    pub undo_allowed: bool,
+    pub game: Vec<Line<'static>>,
+    pub wins: Vec<String>,
+}
+
+impl GuideContent {
+    fn guide(&self) -> Guide<'_> {
+        Guide {
+            variant: self.variant,
+            usable: &self.usable,
+            undo_allowed: self.undo_allowed,
+            game: &self.game,
+            wins: &self.wins,
+            listed: &[],
+        }
+    }
+}
 
 /// The open window: how far it is scrolled and how many lines its content has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,9 +111,17 @@ fn scale_in(area: Rect, size: InterfaceSize) -> (InterfaceSize, &'static GuideWi
     (resolved, &resolved.scale().guide_window)
 }
 
-/// Columns the guide window wraps text to at `size` in `area`.
-pub fn text_width_in(area: Rect, size: InterfaceSize) -> usize {
-    scale_in(area, size).1.text_width
+/// Every line of `content`, wrapped to the window over `area`; none without a game.
+fn lines_in(content: Option<&GuideContent>, area: Rect, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
+    let width = scale_in(area, ctx.settings.interface_size).1.text_width;
+    content.map_or_else(Vec::new, |content| {
+        guide::window_lines(&content.guide(), width, ctx)
+    })
+}
+
+/// The number of lines `content` has in the window over `area`, for its scroll range.
+pub fn line_count(content: Option<&GuideContent>, area: Rect, ctx: &ViewCtx<'_>) -> usize {
+    lines_in(content, area, ctx).len()
 }
 
 /// Rows the guide window displays at `size` in `area`.
@@ -127,14 +160,14 @@ pub fn draw(
     frame: &mut Frame,
     area: Rect,
     state: &GuideWindow,
-    board: &BoardScreen,
+    content: Option<&GuideContent>,
     ctx: &ViewCtx<'_>,
 ) -> FooterMap {
     let size = ctx.settings.interface_size;
     let geometry = geometry_for(area, size);
     dialog::draw_box(frame, &geometry, &t("board.guide.window_title"), ctx);
     let (text, rule, footer) = split(geometry.body);
-    let all = board.guide_lines(text_width_in(area, size), ctx);
+    let all = lines_in(content, area, ctx);
     let first = usize::from(state.scroll);
     let lines: Vec<Line> = all
         .iter()

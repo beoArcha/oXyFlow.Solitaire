@@ -10,40 +10,8 @@ use oxysol_core::{Move, MoveError, PileRef, Session};
 
 use super::BoardScreen;
 use super::moves::Refusal;
+use crate::board_entries::Reason;
 use crate::settings::WasteKey;
-
-/// One reason a board action cannot run now, with one text in `board.moves.reason.*`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Reason {
-    Won,
-    Carrying,
-    NoStock,
-    NoPasses,
-    NoDeals,
-    NoRedeals,
-    MerciUnavailable,
-    NoTarget,
-    NoCards,
-    FaceDown,
-    Covered,
-    EmptyColumn,
-    NotEnoughSpace,
-    NotAPair,
-    InvalidSequence,
-    TooManyCards,
-    Blocked,
-    NoQuick,
-    NotCarrying,
-    NoHint,
-    NoUndo,
-    NoRedo,
-    UndoOff,
-    QuickOff,
-    NoWasteCard,
-    TargetRejects,
-    NoFinish,
-    NoCheck,
-}
 
 pub(super) const fn reason_key(name: Reason) -> &'static str {
     match name {

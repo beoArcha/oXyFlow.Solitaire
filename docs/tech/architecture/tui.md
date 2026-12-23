@@ -85,7 +85,7 @@ pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats, Achievements }
 pub enum Modal { Help(HelpWindow), Guide(GuideWindow), Moves(MovesWindow), Quick(QuickOptions), Player(PlayerWindow), Win(WinDialog), Text(TextDialog) }
 pub enum TextDialog { Pause { undo_allowed: bool, restart_focused: bool }, Confirm { prompt, on_yes: Box<Effect>, on_no: Option<Box<Effect>>, yes_focused }, GraphicsCheck(GraphicsCheck), Alert { message }, Search(SearchProgress), NoMoves { can_undo: bool, focus: usize }, NoWin { can_undo: bool, focus: usize } }
-pub struct WinDialog { pub focus: usize, pub best: PersonalBest, pub celebration: CelebrationId, pub win: WinState }
+pub struct WinDialog { pub focus: usize, pub summary: WinSummary, pub best: PersonalBest, pub celebration: CelebrationId, pub win: WinState }
 
 impl App {
     pub fn new(deps: Deps) -> Self;                         // loads settings and the saved game from `Storage`
@@ -258,7 +258,12 @@ through `Effect::Open(DialogRequest<Effect>)` from the leaf module `dialog.rs`, 
 (`widgets::overlay::Modal`, re-exported as `oxysol_tui::Modal`) in `app/modal.rs`. `overlay::handle`
 returns `None` (stay open) or `Some(effect)` (close, then apply). The seven text dialogs (pause, confirm,
 graphics check, alert, search, no moves, no win) are the `TextDialog` sub-enum and share one size, drawing, focus
-ring, Enter and Esc; the win screen is `WinDialog`. Centred dialogs draw through `dialog::draw_box`, which
+ring, Enter and Esc; the win screen is `WinDialog`. No window sees the board:
+`screens/board/window_views.rs` makes the plain views they draw. `WinSummary` (the time, the moves and the variant of
+the won game) is stored in the `WinDialog` when it opens, as the entries are in `MovesWindow`. `GuideContent` (the
+owned data of `widgets::guide::Guide`, which the window wraps to its own width) and `QuickBoardView` change while their
+window is open, so `App::draw` hands them to `overlay::draw` in every frame as a `BoardView`.
+Centred dialogs draw through `dialog::draw_box`, which
 clears the frame plus one cell of margin at its sides, so nothing under a dialog touches its left or right border
 (P8-66). Every match on `Modal` and `TextDialog` is exhaustive,
 so a new dialog cannot inherit a default. Ctrl+C is the one key `App` takes
@@ -497,7 +502,9 @@ the Guide window refits its line count, visible rows and scroll to the new size.
 
 `widgets/moves.rs` (the framed list, `MoveEntry`, `PanelMap`; `moves/moves_panel.rs` draws the frame, rows,
 reasons and clicks),
-`screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. Every board
+`screens/board/moves_panel.rs` (entries, focus, clicks) and `widgets/overlay/moves_window.rs`. The rows with
+their label and reason rules are in the leaf module `board_entries.rs`, which the `Do:` row and the guide's keys read
+too. Every board
 action (stock draw, deal or recycle, pick up or drop, quick move or send to foundation, put back, hint, undo,
 redo, finish, restart, new game) is one button; `BoardScreen::move_entries` takes "active" from
 `Guidance::usable`, the same source as the `Do:` row, so the panel never decides a rule. An action for a stock

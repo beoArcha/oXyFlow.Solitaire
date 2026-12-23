@@ -3,8 +3,6 @@
 mod help;
 mod win;
 
-use std::time::Instant;
-
 use ratatui::layout::Rect;
 
 pub(crate) use self::help::docked_regions;
@@ -16,21 +14,18 @@ use super::{
 use crate::app::SearchCommand;
 use crate::headless::regions::{Regions, key_name};
 use crate::layout::InterfaceSize;
-use crate::screens::board::BoardScreen;
 
 /// What the place of a window depends on besides its own state.
-pub(crate) struct Shown<'a> {
+pub(crate) struct Shown {
     pub area: Rect,
-    pub board: &'a BoardScreen,
-    pub now: Instant,
     pub size: InterfaceSize,
     /// Whether a solver check of the board runs, which the quick options can stop.
     pub solver_works: bool,
 }
 
 /// Names the places of `modal`, drawn in the middle of the screen.
-pub(crate) fn dev_regions(modal: &Modal, shown: &Shown<'_>, regions: &mut Regions) {
-    let geometry = geometry_for(shown.area, modal, shown.board, shown.now, shown.size);
+pub(crate) fn dev_regions(modal: &Modal, shown: &Shown, regions: &mut Regions) {
+    let geometry = geometry_for(shown.area, modal, shown.size);
     match modal {
         Modal::Help(state) => help::regions(state, &geometry, shown, regions),
         Modal::Guide(_) => button_regions(&["close"], &geometry, regions),
@@ -79,12 +74,7 @@ fn lost_game_ids(can_undo: bool) -> Vec<&'static str> {
     }
 }
 
-fn moves_regions(
-    state: &MovesWindow,
-    geometry: &Geometry,
-    shown: &Shown<'_>,
-    regions: &mut Regions,
-) {
+fn moves_regions(state: &MovesWindow, geometry: &Geometry, shown: &Shown, regions: &mut Regions) {
     let rows = moves_window::entry_rows(shown.area, state, shown.size);
     for (entry, rect) in state.entries.iter().zip(rows) {
         let action = crate::action::Action::from(entry.action);

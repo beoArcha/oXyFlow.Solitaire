@@ -12,7 +12,7 @@ use crate::widgets::overlay::{HelpTab, HelpWindow, dock, help, how_to_play, tabs
 pub(super) fn regions(
     state: &HelpWindow,
     geometry: &Geometry,
-    shown: &Shown<'_>,
+    shown: &Shown,
     regions: &mut Regions,
 ) {
     let placed = tabs::top_tabs(tabs::top_row(geometry.body));

@@ -261,7 +261,6 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
         playing_sample: None,
     };
     let modal = Modal::help();
-    let board = crate::screens::board::BoardScreen::new();
     for (width, height) in [(100_u16, 30_u16), (120, 40)] {
         for side in [DockSide::Right, DockSide::Left] {
             let mut terminal = Terminal::new(TestBackend::new(width, height))
@@ -269,7 +268,13 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
             terminal
                 .draw(|frame| {
                     let area = frame.area();
-                    crate::widgets::overlay::draw(frame, area, &modal, &board, &ctx);
+                    crate::widgets::overlay::draw(
+                        frame,
+                        area,
+                        &modal,
+                        &crate::widgets::overlay::BoardView::None,
+                        &ctx,
+                    );
                     dock_view::draw_placement(frame, area, &modal, side, &ctx);
                 })
                 .unwrap_or_else(|never| match never {});

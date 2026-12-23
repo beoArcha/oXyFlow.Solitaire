@@ -80,8 +80,6 @@ impl App {
         let outcome = overlay::handle_mouse_for(
             &mut modal,
             self.screen_rect(),
-            &self.screens.board,
-            self.now,
             event,
             self.settings.interface_size,
         );

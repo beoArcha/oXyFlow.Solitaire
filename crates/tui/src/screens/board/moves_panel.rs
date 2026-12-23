@@ -4,16 +4,14 @@
 
 mod entries;
 
-pub(crate) use entries::{
-    BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, board_entry, stock_label_key,
-};
-
+use self::entries::satisfied_in_panel;
 use super::BoardScreen;
 use super::cursor::{Cursor, cycle_edge, end_pile};
 use super::moves_reasons::reason_key;
 use super::status;
 use crate::action::{BoardInput, Nav};
 use crate::audio::SoundCue;
+use crate::board_entries::BOARD_ENTRIES;
 use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::primary_key;
@@ -51,9 +49,12 @@ impl BoardScreen {
             .iter()
             .filter(|entry| {
                 entry.in_panel
-                    && entry
-                        .requires
-                        .satisfied_in_panel(variant, &piles, self.drawn.aids.waste_key)
+                    && satisfied_in_panel(
+                        entry.requires,
+                        variant,
+                        &piles,
+                        self.drawn.aids.waste_key,
+                    )
             })
             .filter_map(|entry| {
                 let label = self.panel_label(session, entry.label)?;

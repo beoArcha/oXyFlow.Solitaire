@@ -122,11 +122,8 @@ impl App {
         }
         if refresh_guide {
             let size = self.settings.interface_size;
-            let total = self
-                .screens
-                .board
-                .guide_lines(overlay::guide_window::text_width_in(area, size), &ctx)
-                .len();
+            let content = self.screens.board.guide_content(&ctx);
+            let total = overlay::guide_window::line_count(content.as_ref(), area, &ctx);
             let view = overlay::guide_window::text_rows_in(area, size);
             if let Some(Modal::Guide(state)) = &mut self.modal {
                 state.refresh(total, view);
@@ -289,14 +286,8 @@ impl App {
         let area = self.screen_rect();
         let scope = self.input_scope();
         let outcome = self.modal.as_mut().and_then(|modal| {
-            let outcome = overlay::handle_mouse_for(
-                modal,
-                area,
-                &self.screens.board,
-                self.now,
-                event,
-                self.settings.interface_size,
-            );
+            let outcome =
+                overlay::handle_mouse_for(modal, area, event, self.settings.interface_size);
             if let Modal::Help(help) = modal {
                 help.set_scope(scope);
             }

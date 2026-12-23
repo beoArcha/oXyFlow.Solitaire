@@ -9,11 +9,11 @@ use ratatui::text::Line;
 
 use super::{Guide, available_mark, wrapped_lines};
 use crate::action::{BoardCommand, BoardInput};
-use crate::i18n::{t, tf};
-use crate::input::{binding_for, primary_key};
-use crate::screens::board::moves_panel::{
+use crate::board_entries::{
     BOARD_ENTRIES, BoardEntry, LabelRule, Requirement, Surface, stock_label_key,
 };
+use crate::i18n::{t, tf};
+use crate::input::{binding_for, primary_key};
 use crate::screens::{ViewCtx, variant_ui};
 use crate::settings::{QUICK_GUIDE_KEY, WasteKey};
 use crate::theme::Token;

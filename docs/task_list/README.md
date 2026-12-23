@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 63 | 22 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 64 | 21 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, and five features: equalizer, seeking, speed, menu music, winter wins (T-109) | planned | 0 | 16 |
 
 ## Roles
@@ -638,7 +638,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-36a | No cycles between `solver` and `screens`, and between `action` and `app` | Small | — | DONE |
 | P9-36b | `screens` asks for a dialog and no longer builds `Modal` | Medium | P9-36a | DONE |
 | P9-37 | No cycles in the visual settings and between the sound library and engine | Small | — | DONE |
-| P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36a | TODO |
+| P9-38 | The board windows get plain views instead of `BoardScreen` | Medium | P9-36a | DONE |
 | P9-39 | A check for cycles between crates and modules | Small | — | DONE |
 | P9-40 | Alerts wait in a queue, and a failed save after a win is shown | Small | — | DONE |
 | P9-41 | A solver or sound thread that dies does not leave the game waiting | Small | — | DONE |
