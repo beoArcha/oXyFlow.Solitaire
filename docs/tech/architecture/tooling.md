@@ -64,7 +64,8 @@ Definitions used by `xtask lint`:
 - **Cyclomatic complexity (CCN):** per function 1 plus each `if`, `while`, `for`, `loop`, `match`
   arm, `&&`, `||` and `?`; a closure counts towards its enclosing function. A file's CCN is the sum
   of its functions. Test files and code under `#[cfg(test)]` are skipped. Function CCN above 8 or
-  file CCN above 30 is an error in `crates/core/src/solver/**` and a warning elsewhere.
+  file CCN above 30 is an error in `crates/core/src/solver/**` and `crates/core/src/solver_models/**`
+  and a warning elsewhere.
 - **Duplication:** production tokens only: comments, string and character contents, test files and
   code under `#[cfg(test)]` are excluded; multi-character punctuation is one token. A token is
   duplicated when a 25-token window containing it occurs in another top-level submodule of the same
@@ -73,8 +74,9 @@ Definitions used by `xtask lint`:
   are the directories and root files directly under it (for example `klondike/` and `yukon/`). A
   window repeated only inside one top-level submodule is not duplicated. Findings are reported per
   file and per module as the percentage of duplicated production tokens. Above 45 % per file or
-  30 % per module is an error in `crates/core/src/solver/**` and a warning elsewhere; the aims of
-  30 % per file and 15 % per module are warnings everywhere. The per-file limits skip files under
+  30 % per module is an error in `crates/core/src/solver/**` and
+  `crates/core/src/solver_models/**` and a warning elsewhere; the aims of 30 % per file and 15 % per
+  module are warnings everywhere. The per-file limits skip files under
   100 production lines and configuration files (only `const`, `static`, `type`, `use` and
   declaration-only `mod` items, ignoring `#[cfg(test)]` items); those files still count in the
   module total. A reasoned entry in `lint-exceptions.toml` silences one file or module, and for

@@ -2,7 +2,7 @@
 //! the winning moves, "unwinnable", or "unknown within the budget". The budget is a count of generated positions, never time, so the
 //! core stays clock-free and the answer for one input never changes.
 //!
-//! Every game has its own compact model of the rules ([`search::Model`]) built from the game's
+//! Every game has its own compact model of the rules (`Model` in `solver_models::search`) built from the game's
 //! piles. The search walks the models, so it is fast; the engine is used to reach the position and
 //! to check the result: the moves played and the winning line are replayed on a fresh deal and
 //! must end in `is_won()`, otherwise the answer is `Unknown`. The solver sees the whole deal, face-down cards and stock order
@@ -12,33 +12,18 @@
 //! A game without a model ([`has_model`] is false) answers `Unknown` for every deal at once,
 //! with no nodes spent.
 
-mod board;
-pub(crate) mod canfield;
-mod face;
-pub(crate) mod freecell;
-pub(crate) mod golf;
-mod hash;
-pub(crate) mod klondike;
-mod packed;
-mod position_search;
-pub(crate) mod pyramid;
-pub(crate) mod recipe;
-pub(crate) mod scorpion;
-mod search;
-pub(crate) mod spider;
+pub(crate) mod position_search;
 #[cfg(test)]
-mod tests;
-pub(crate) mod tripeaks;
-mod waste;
-pub(crate) mod yukon;
+pub(crate) mod tests;
 
+pub use crate::solver_models::recipe::{HEAVY_THRESHOLD_BYTES, SolverRecipe};
+pub use crate::solver_models::search::STOP_POLL_NODES;
 pub use position_search::solve_from_piles;
-pub use recipe::{HEAVY_THRESHOLD_BYTES, SolverRecipe};
 
 use crate::game::{Game, GameOptions, Variant, deal_with};
 use crate::moves::Move;
+use crate::solver_models::search::{Hooks, Outcome};
 use position_search::search_from_piles;
-use search::{Hooks, Outcome};
 
 /// What the solver found out about a deal or a position.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -105,12 +90,6 @@ pub fn is_heavy_search(variant: Variant, options: GameOptions) -> bool {
         .solver()
         .is_some_and(|recipe| recipe.is_heavy(options))
 }
-
-/// How many candidate positions a search examines between two questions to the stop signal of
-/// [`solve_stoppable`]. Every candidate counts, also a duplicate or dead one that adds no node, so
-/// a search that is told to stop ends within this many more candidates, a few milliseconds in a
-/// release build for every variant.
-pub const STOP_POLL_NODES: u64 = 1024;
 
 /// A verdict together with the positions it cost.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -199,11 +178,11 @@ pub fn solve_stoppable_with(
     report_from_with(variant, seed, options, played, budget, stop)
 }
 
-pub(in crate::solver) fn never_stop() -> bool {
+fn never_stop() -> bool {
     false
 }
 
-pub(in crate::solver) fn report_from_with(
+pub(crate) fn report_from_with(
     variant: Variant,
     seed: u64,
     options: GameOptions,

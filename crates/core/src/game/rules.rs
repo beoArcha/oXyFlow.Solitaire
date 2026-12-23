@@ -1,7 +1,7 @@
 //! The [`GameRules`] trait and the domain [`Facts`] each concrete variant states about itself, and
 //! the one way from a [`Variant`] to them.
 
-use crate::solver::SolverRecipe;
+use crate::solver_models::recipe::SolverRecipe;
 
 use super::{
     BelleLucieRules, CanfieldRules, FoundationOrder, Game, GameFamily, GameOptions, GolfRules,

@@ -5,7 +5,7 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, OptionId,
     PyramidKind, SINGLE_DECK_SIZE, StockKind, TriPeaksRules,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for TriPeaks: on seeds 0–49 it decided 94% winnable, 6% unwinnable and 0%
 /// unknown, with 169 ms the slowest deal.
@@ -52,6 +52,6 @@ impl GameRules for TriPeaksRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::tripeaks::recipe(SOLVER_BUDGET))
+        Some(solver_models::tripeaks::recipe(SOLVER_BUDGET))
     }
 }

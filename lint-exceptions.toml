@@ -8,25 +8,25 @@ reason = "Data-only tables of the token vocabulary: TokenKind, LowVision, TokenD
 
 [[exception]]
 rule = "duplication"
-path = "crates/core/src/solver/klondike/steps/mod.rs"
+path = "crates/core/src/solver_models/klondike/steps/mod.rs"
 reason = "shared Klondike/Yukon steps, removed by O-193"
 
 [[exception]]
 rule = "duplication"
-path = "crates/core/src/solver/yukon/steps/mod.rs"
+path = "crates/core/src/solver_models/yukon/steps/mod.rs"
 reason = "shared Klondike/Yukon steps, removed by O-193"
 
 [[exception]]
 rule = "ccn"
-path = "crates/core/src/solver/freecell/layout/tables.rs"
+path = "crates/core/src/solver_models/freecell/layout/tables.rs"
 reason = "existing solver file over the T-101 file CCN limit of 30 (40 with the O-196 rule); the lookup-table builders are split in a later solver clean-up"
 
 [[exception]]
 rule = "ccn"
-path = "crates/core/src/solver/freecell/mod.rs"
+path = "crates/core/src/solver_models/freecell/mod.rs"
 reason = "existing solver file over the T-101 file CCN limit of 30 (30 before P7-13 added covers, 31 after); split in a later solver clean-up"
 
 [[exception]]
 rule = "ccn"
-path = "crates/core/src/solver/spider/layout/mod.rs"
+path = "crates/core/src/solver_models/spider/layout/mod.rs"
 reason = "existing solver file over the T-101 file CCN limit of 30 (32 with the O-196 rule); split in a later solver clean-up"

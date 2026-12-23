@@ -106,7 +106,7 @@ fn code_under_cfg_test_is_skipped() {
             }
         }
     "#;
-    assert!(check_source("crates/core/src/solver/klondike/mod.rs", code).is_empty());
+    assert!(check_source("crates/core/src/solver_models/klondike/mod.rs", code).is_empty());
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn test_files_are_skipped() {
     for path in [
         "src/tests.rs",
         "src/board_tests.rs",
-        "crates/core/src/solver/tests/api.rs",
+        "crates/core/src/solver_models/tests/api.rs",
         "crates/core/src/test_support/helper.rs",
     ] {
         assert!(check_source(path, &code).is_empty(), "{path}");
@@ -125,14 +125,19 @@ fn test_files_are_skipped() {
 #[test]
 fn solver_complexity_findings_are_errors() {
     let code = function_with_ccn("wide", FUNCTION_LIMIT + 1);
-    let findings = check_source("crates/core/src/solver/klondike/mod.rs", &code);
-    assert_eq!(findings.len(), 1);
-    assert_eq!(findings[0].rule, "ccn");
-    assert_eq!(findings[0].severity, Severity::Error);
-    assert_eq!(findings[0].line, 1);
-    assert!(findings[0].message.contains("wide"));
-    assert!(findings[0].message.contains("9"));
-    assert!(findings[0].message.contains("limit 8"));
+    for path in [
+        "crates/core/src/solver/mod.rs",
+        "crates/core/src/solver_models/klondike/mod.rs",
+    ] {
+        let findings = check_source(path, &code);
+        assert_eq!(findings.len(), 1, "{path}");
+        assert_eq!(findings[0].rule, "ccn");
+        assert_eq!(findings[0].severity, Severity::Error, "{path}");
+        assert_eq!(findings[0].line, 1);
+        assert!(findings[0].message.contains("wide"));
+        assert!(findings[0].message.contains("9"));
+        assert!(findings[0].message.contains("limit 8"));
+    }
 }
 
 #[test]
@@ -149,7 +154,7 @@ fn file_complexity_sums_the_functions() {
     for index in 0..4 {
         code.push_str(&function_with_ccn(&format!("part_{index}"), 8));
     }
-    let findings = check_source("crates/core/src/solver/klondike/mod.rs", &code);
+    let findings = check_source("crates/core/src/solver_models/klondike/mod.rs", &code);
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0].rule, "ccn");
     assert_eq!(findings[0].severity, Severity::Error);
@@ -168,5 +173,5 @@ fn a_file_at_the_limits_has_no_findings() {
     for index in 0..3 {
         code.push_str(&function_with_ccn(&format!("part_{index}"), 8));
     }
-    assert!(check_source("crates/core/src/solver/klondike/mod.rs", &code).is_empty());
+    assert!(check_source("crates/core/src/solver_models/klondike/mod.rs", &code).is_empty());
 }

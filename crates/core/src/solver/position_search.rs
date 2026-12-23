@@ -3,9 +3,9 @@
 
 use crate::game::{GameOptions, StockStatus, Variant};
 use crate::pile::PileSnapshot;
-use crate::solver::recipe::{Start, unknown_search};
-use crate::solver::search::{Hooks, Outcome, Searched};
 use crate::solver::{SolveBudget, Verdict, never_stop};
+use crate::solver_models::recipe::{Start, unknown_search};
+use crate::solver_models::search::{Hooks, Outcome, Searched};
 
 /// Solves the position described by `piles` and `stock_status` for `variant` under `options`,
 /// within `budget`. Answers `Verdict::Unknown` when `variant` has no model, does not cover
@@ -31,7 +31,7 @@ pub fn solve_from_piles(
 
 /// The unverified search from `piles`; no work and `OutOfBudget` when the variant has no model,
 /// does not cover `options`, or the piles are not understood.
-pub(super) fn search_from_piles(
+pub(crate) fn search_from_piles(
     variant: Variant,
     options: GameOptions,
     piles: &[PileSnapshot],

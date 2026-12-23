@@ -6,7 +6,7 @@ use crate::game::{
     DrawCount, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind, StockPasses,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// Default solver budget for Klondike draw 1 and draw 3: a 5,000-position depth-first pass then
 /// packed best-first; on seeds 0–49 in release builds, draw 1 averages 40 ms and draw 3 averages
@@ -104,6 +104,6 @@ impl GameRules for DrawCount {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::klondike::recipe(SOLVER_BUDGET))
+        Some(solver_models::klondike::recipe(SOLVER_BUDGET))
     }
 }

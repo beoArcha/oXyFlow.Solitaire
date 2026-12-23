@@ -6,7 +6,7 @@ use crate::game::{
     CanfieldRules, Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef,
     OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
-use crate::solver::{self, SolverRecipe};
+use crate::solver_models::{self, recipe::SolverRecipe};
 
 /// The node budget, chosen by measurement on 200 deals with the default rules: 100,000 positions
 /// leave 48 of them undecided, 200,000 leave 43 and 400,000 leave 39, in about a tenth of a second
@@ -63,6 +63,6 @@ impl GameRules for CanfieldRules {
     }
 
     fn solver(&self) -> Option<SolverRecipe> {
-        Some(solver::canfield::recipe(SOLVER_BUDGET))
+        Some(solver_models::canfield::recipe(SOLVER_BUDGET))
     }
 }

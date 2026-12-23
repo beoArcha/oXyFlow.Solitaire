@@ -51,10 +51,10 @@ fn repeated_lines(prefix: &str, count: usize) -> String {
 fn a_window_repeated_across_modules_is_counted() {
     let code = repeated_lines("let a = b + c;", 6);
     let metrics = measure(&raw_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &code),
-        ("crates/core/src/solver/yukon/b.rs", &code),
+        ("crates/core/src/solver_models/klondike/a.rs", &code),
+        ("crates/core/src/solver_models/yukon/b.rs", &code),
     ]));
-    let first = file_metrics(&metrics, "crates/core/src/solver/klondike/a.rs");
+    let first = file_metrics(&metrics, "crates/core/src/solver_models/klondike/a.rs");
     assert_eq!(first.duplicated, first.token_count);
     assert_eq!(metrics.modules.len(), 1);
     assert_eq!(
@@ -67,12 +67,12 @@ fn a_window_repeated_across_modules_is_counted() {
 fn a_window_repeated_inside_one_module_is_not_counted() {
     let code = repeated_lines("let a = b + c;", 6);
     let metrics = measure(&raw_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &code),
-        ("crates/core/src/solver/klondike/b.rs", &code),
+        ("crates/core/src/solver_models/klondike/a.rs", &code),
+        ("crates/core/src/solver_models/klondike/b.rs", &code),
     ]));
     for path in [
-        "crates/core/src/solver/klondike/a.rs",
-        "crates/core/src/solver/klondike/b.rs",
+        "crates/core/src/solver_models/klondike/a.rs",
+        "crates/core/src/solver_models/klondike/b.rs",
     ] {
         let file = file_metrics(&metrics, path);
         assert_eq!(file.duplicated, 0, "{path}");
@@ -84,10 +84,10 @@ fn a_window_repeated_inside_one_module_is_not_counted() {
 fn a_window_repeated_within_one_file_is_not_counted() {
     let code = repeated_lines("let a = b + c;", 6);
     let metrics = measure(&raw_sources(&[(
-        "crates/core/src/solver/klondike/a.rs",
+        "crates/core/src/solver_models/klondike/a.rs",
         &code,
     )]));
-    let file = file_metrics(&metrics, "crates/core/src/solver/klondike/a.rs");
+    let file = file_metrics(&metrics, "crates/core/src/solver_models/klondike/a.rs");
     assert_eq!(file.duplicated, 0);
 }
 
@@ -106,10 +106,10 @@ fn string_contents_and_comments_are_not_production_tokens() {
     first.push_str("}\n");
     second.push_str("}\n");
     let metrics = measure(&parsed_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &first),
-        ("crates/core/src/solver/yukon/b.rs", &second),
+        ("crates/core/src/solver_models/klondike/a.rs", &first),
+        ("crates/core/src/solver_models/yukon/b.rs", &second),
     ]));
-    let file = file_metrics(&metrics, "crates/core/src/solver/klondike/a.rs");
+    let file = file_metrics(&metrics, "crates/core/src/solver_models/klondike/a.rs");
     assert!(file.token_count > WINDOW_TOKENS);
     assert_eq!(file.duplicated, file.token_count);
 }
@@ -122,11 +122,11 @@ fn code_under_cfg_test_is_not_a_production_token() {
     );
     let without_test = format!("fn f() {{\n{production}}}\n");
     let metrics = measure(&parsed_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &with_test),
-        ("crates/core/src/solver/yukon/b.rs", &without_test),
+        ("crates/core/src/solver_models/klondike/a.rs", &with_test),
+        ("crates/core/src/solver_models/yukon/b.rs", &without_test),
     ]));
-    let first = file_metrics(&metrics, "crates/core/src/solver/klondike/a.rs");
-    let second = file_metrics(&metrics, "crates/core/src/solver/yukon/b.rs");
+    let first = file_metrics(&metrics, "crates/core/src/solver_models/klondike/a.rs");
+    let second = file_metrics(&metrics, "crates/core/src/solver_models/yukon/b.rs");
     assert_eq!(first.token_count, second.token_count);
     assert_eq!(first.duplicated, first.token_count);
 }
@@ -135,11 +135,11 @@ fn code_under_cfg_test_is_not_a_production_token() {
 fn a_file_under_one_hundred_production_lines_is_exempt() {
     let small = repeated_lines("let a = 0;", 99);
     let files = raw_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &small),
-        ("crates/core/src/solver/yukon/b.rs", &small),
+        ("crates/core/src/solver_models/klondike/a.rs", &small),
+        ("crates/core/src/solver_models/yukon/b.rs", &small),
     ]);
     let metrics = measure(&files);
-    assert!(file_metrics(&metrics, "crates/core/src/solver/klondike/a.rs").is_small());
+    assert!(file_metrics(&metrics, "crates/core/src/solver_models/klondike/a.rs").is_small());
     let findings = check_syntax(&files);
     assert!(
         findings
@@ -149,31 +149,31 @@ fn a_file_under_one_hundred_production_lines_is_exempt() {
     assert!(!findings.iter().any(|finding| {
         finding
             .file
-            .ends_with("crates/core/src/solver/klondike/a.rs")
+            .ends_with("crates/core/src/solver_models/klondike/a.rs")
     }));
-    assert!(
-        !findings
-            .iter()
-            .any(|finding| finding.file.ends_with("crates/core/src/solver/yukon/b.rs"))
-    );
+    assert!(!findings.iter().any(|finding| {
+        finding
+            .file
+            .ends_with("crates/core/src/solver_models/yukon/b.rs")
+    }));
 }
 
 #[test]
 fn a_file_at_one_hundred_production_lines_is_not_small_and_is_reported() {
     let large = repeated_lines("let a = 0;", 100);
     let files = raw_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &large),
-        ("crates/core/src/solver/yukon/b.rs", &large),
+        ("crates/core/src/solver_models/klondike/a.rs", &large),
+        ("crates/core/src/solver_models/yukon/b.rs", &large),
     ]);
     let metrics = measure(&files);
-    assert!(!file_metrics(&metrics, "crates/core/src/solver/klondike/a.rs").is_small());
+    assert!(!file_metrics(&metrics, "crates/core/src/solver_models/klondike/a.rs").is_small());
     let findings = check_syntax(&files);
     assert!(findings.iter().any(|finding| {
         finding.rule == "duplication"
             && finding.severity == Severity::Error
             && finding
                 .file
-                .ends_with("crates/core/src/solver/klondike/a.rs")
+                .ends_with("crates/core/src/solver_models/klondike/a.rs")
             && finding.message.starts_with("file duplication")
     }));
 }
@@ -182,11 +182,11 @@ fn a_file_at_one_hundred_production_lines_is_not_small_and_is_reported() {
 fn a_configuration_file_is_exempt_from_the_file_limit() {
     let table = repeated_lines("const C: u8 = 1;", 110);
     let files = parsed_sources(&[
-        ("crates/core/src/solver/klondike/table.rs", &table),
-        ("crates/core/src/solver/yukon/table.rs", &table),
+        ("crates/core/src/solver_models/klondike/table.rs", &table),
+        ("crates/core/src/solver_models/yukon/table.rs", &table),
     ]);
     let metrics = measure(&files);
-    let file = file_metrics(&metrics, "crates/core/src/solver/klondike/table.rs");
+    let file = file_metrics(&metrics, "crates/core/src/solver_models/klondike/table.rs");
     assert!(file.is_config);
     assert!(!file.is_small());
     let findings = check_syntax(&files);
@@ -225,13 +225,13 @@ fn module_declarations_and_reexports_are_configuration() {
 fn the_solver_module_limit_is_an_error_and_elsewhere_a_warning() {
     let shared = repeated_lines("let a = b + c;", 6);
     let solver_files = raw_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &shared),
-        ("crates/core/src/solver/yukon/b.rs", &shared),
+        ("crates/core/src/solver_models/klondike/a.rs", &shared),
+        ("crates/core/src/solver_models/yukon/b.rs", &shared),
     ]);
     let solver_findings = check_syntax(&solver_files);
     assert!(solver_findings.iter().any(|finding| {
         finding.severity == Severity::Error
-            && finding.file.as_path() == Path::new("crates/core/src/solver")
+            && finding.file.as_path() == Path::new("crates/core/src/solver_models")
     }));
 
     let other_files = raw_sources(&[
@@ -251,14 +251,14 @@ fn the_solver_module_limit_is_an_error_and_elsewhere_a_warning() {
 fn test_files_are_skipped() {
     let shared = repeated_lines("let a = b + c;", 110);
     let files = raw_sources(&[
-        ("crates/core/src/solver/klondike/a.rs", &shared),
-        ("crates/core/src/solver/yukon/tests.rs", &shared),
+        ("crates/core/src/solver_models/klondike/a.rs", &shared),
+        ("crates/core/src/solver_models/yukon/tests.rs", &shared),
     ]);
     let metrics = measure(&files);
     assert_eq!(metrics.files.len(), 1);
     assert_eq!(
         metrics.files[0].path,
-        PathBuf::from("crates/core/src/solver/klondike/a.rs")
+        PathBuf::from("crates/core/src/solver_models/klondike/a.rs")
     );
     assert_eq!(metrics.files[0].duplicated, 0);
 }
@@ -289,11 +289,11 @@ fn a_reasoned_exception_silences_one_file_in_a_real_lint_run() {
     let duplicate: String = (0..120).map(|_| "let a = 0;\n").collect();
     let tail = repeated_lines("let unique_a = 1;", 60);
     write(
-        "crates/core/src/solver/klondike/a.rs",
+        "crates/core/src/solver_models/klondike/a.rs",
         &format!("{duplicate}{tail}"),
     );
     write(
-        "crates/core/src/solver/yukon/b.rs",
+        "crates/core/src/solver_models/yukon/b.rs",
         &repeated_lines("let a = 0;", 90),
     );
     for index in 0..3 {
@@ -302,13 +302,13 @@ fn a_reasoned_exception_silences_one_file_in_a_real_lint_run() {
             unique.push_str(&format!("let u{index}_{line} = {line};\n"));
         }
         write(
-            &format!("crates/core/src/solver/spider/u{index}.rs"),
+            &format!("crates/core/src/solver_models/spider/u{index}.rs"),
             &unique,
         );
     }
     write(
         "lint-exceptions.toml",
-        "[[exception]]\nrule = \"duplication\"\npath = \"crates/core/src/solver/klondike/a.rs\"\nreason = \"test\"\n",
+        "[[exception]]\nrule = \"duplication\"\npath = \"crates/core/src/solver_models/klondike/a.rs\"\nreason = \"test\"\n",
     );
     git(&["add", "-A"]);
     let result = crate::lint::run(repo);
