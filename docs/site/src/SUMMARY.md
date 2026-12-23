@@ -267,6 +267,12 @@
   - [Canfield](tr/rules/canfield.md)
   - [La Belle Lucie](tr/rules/belle_lucie.md)
 - [Kontroller](tr/controls.md)
+- [Sorular ve yanıtlar](tr/questions.md)
+- [Kartlar, temalar ve ses](tr/looks.md)
+- [Erişilebilirlik](tr/accessibility.md)
+- [Resimler](tr/gallery.md)
+- [Oyunun tüm özellikleri](tr/features.md)
+- [Kaynaktan derleme](tr/build.md)
 
 ---
 

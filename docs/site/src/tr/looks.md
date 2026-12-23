@@ -1,0 +1,47 @@
+# Kartlar, temalar ve ses
+
+Bu sayfadaki her şey **Ayarlar**'da bulunur. **Popüler** sekmesi insanların en sık değiştirdiklerini toplar. Resimli
+sekmelerde listenin yanındaki önizleme, bir değişikliği siz onu kabul etmeden önce gösterir.
+
+## Kartlar
+
+- **Dokuz yüz stili:** Uluslararası, Fransız, Alman, İtalyan, İspanyol, Portekiz, İsviçre, Macar ve Rus; her biri kendi
+  takım işaretleriyle ya da valeler, kızlar ve papazlar üzerinde harflerle.
+- **Üç arka stili:** Kafes, Süsleme ve Kardan adamlar. **Arka rengi** ayrı bir seçimdir.
+- **Yüz rengi:** temanın rengi, beyaz, fildişi, açık gri veya koyu.
+- **Dört renkli deste:** siyah maça, kırmızı kupa, mavi karo ve yeşil sinek.
+- **Kart boyutu:** `]` kartları büyütür, `[` küçültür ve `0` oyunun pencereye sığan boyutu seçmesini sağlar.
+- **Masa:** rengi (temanın kendi rengi, yeşil çuha, mavi, kırmızı, gri, kahverengi veya siyah) ve dokusu (düz, çuha veya
+  çizgili).
+
+## Temalar
+
+Bir tema, tüm oyun için bir renkler bütünüdür. On bir tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
+Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night ve Miami Günü. Yedisi [resimlerde](gallery.md#themes) yer alır.
+
+Kendi temanızı da yapabilirsiniz: `theme.toml` adlı bir dosyayı [oyunun klasörüne](questions.md#files) koyun. Renkleri
+yeterince okunaklıysa listede **Özel** olarak görünür.
+
+## Kart yazı tipi {#card-font}
+
+Oyun özel bir yazı tipine ihtiyaç duymaz. Daha ince kart resimleri isterseniz oyunun kendi yazı tipi vardır: **oXySol Mono**.
+
+1. **Yazı tipini kurun.** Oyunu kurduysanız yazı tipi zaten kuruludur. Kurulum olmadan kullanıyorsanız oyunun
+   yanındaki `fonts`
+   klasörünü açın ve `oXySolMono-Regular.ttf` dosyasını kurun.
+2. **Terminalinizin bunu kullanmasını sağlayın.** Klasik Windows konsolunda Ayarlar, Ekran'da **oXySol yazı tipi**
+   seçeneğini Açık yapın. Başka her terminalde o terminalin ayarlarından `oXySol Mono` yazı tipini seçin.
+3. **Ayarlar, Ekran'da Simgeler altında seçin.** Oyun birkaç kart işareti gösterir ve doğru görünüp görünmediklerini
+   sorar. Hayır derseniz hiçbir şey değişmez.
+
+## Ses ve müzik
+
+**Ses** sekmesinde müzik, oyun efektleri, kazanma efektleri ve menü efektleri için birer anahtar ve ses düzeyi vardır.
+
+- **Tını:** Yumuşak veya Retro. Her sesin ve her müzik parçasının nasıl çalındığını değiştirir.
+- **Müzik:** caz, pop, elektro, sakin ve kış tatili. Kış tatili parçaları kış şarkılarıdır ve siz onları açana kadar
+  kapalıdır. Müzik ya yalnızca bir oyun sırasında çalar ya da menülerde de çalar.
+- **Kazanma kutlaması:** davul, trompet veya rastgele bir seçim.
+- **Çalar:** her parçayı baştan sona dinleyin.
+
+Linux'ta kurulum olmadan kullanılan sürümde veya uzak (SSH) bir bağlantı üzerinden oynarken ses yoktur.
