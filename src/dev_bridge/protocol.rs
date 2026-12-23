@@ -37,6 +37,8 @@ pub struct CaptureArgs {
     pub svg_path: Option<String>,
     pub png_path: Option<String>,
     pub scale: Option<u32>,
+    #[serde(default)]
+    pub pointer: bool,
 }
 
 /// Parameters of the `start` command.
@@ -148,6 +150,8 @@ pub struct SnapshotArgs {
     pub json_path: Option<String>,
     pub view: Option<View>,
     pub scale: Option<u32>,
+    #[serde(default)]
+    pub pointer: bool,
     pub name: Option<String>,
 }
 
@@ -171,6 +175,7 @@ impl SnapshotArgs {
             svg_path: self.svg_path.clone(),
             png_path: self.png_path.clone(),
             scale: self.scale,
+            pointer: self.pointer,
         }
     }
 }

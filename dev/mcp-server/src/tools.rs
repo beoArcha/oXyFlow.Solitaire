@@ -192,17 +192,20 @@ impl StepAction {
 pub struct CaptureScreenshotArgs {
     /// Image format; only `"png"` (the default) is supported.
     pub format: Option<String>,
+    /// Draw a two-tone outline around the cell of the last mouse event without covering its glyph (default `false`). Draws no mark before any mouse event or when that cell lies outside the frame after a resize.
+    pub pointer: Option<bool>,
 }
 
 impl CaptureScreenshotArgs {
     /// Builds the bridge `snapshot` JSON command writing the PNG to `png_path`, with state.
     pub(crate) fn into_bridge_command(self, png_path: String) -> Value {
-        serde_json::json!({
-            "cmd": "snapshot",
-            "include_state": true,
-            "include_text": false,
-            "png_path": png_path,
-        })
+        let mut map = Map::new();
+        map.insert("cmd".to_owned(), Value::String("snapshot".to_owned()));
+        map.insert("include_state".to_owned(), Value::Bool(true));
+        map.insert("include_text".to_owned(), Value::Bool(false));
+        map.insert("png_path".to_owned(), Value::String(png_path));
+        insert_opt(&mut map, "pointer", self.pointer);
+        Value::Object(map)
     }
 }
 

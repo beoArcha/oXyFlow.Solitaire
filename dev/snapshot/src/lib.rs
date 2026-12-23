@@ -24,6 +24,10 @@ const DEFAULT_BASELINE: u32 = 14;
 const DEFAULT_FONT_SIZE: u32 = 15;
 const DEFAULT_FG: Rgb = Rgb(232, 236, 244);
 const DEFAULT_BG: Rgb = Rgb(24, 28, 38);
+const POINTER_OUTER_COLOR: &str = "#000000";
+const POINTER_INNER_COLOR: &str = "#ffd400";
+const POINTER_INNER_OFFSET: f64 = 0.5;
+const POINTER_OUTER_OFFSET: f64 = 1.5;
 /// Default font stack preferring the embedded `oXySol Mono` font with monospace fallbacks.
 pub const DEFAULT_FONT_FAMILY: &str = "'oXySol Mono','Cascadia Mono','DejaVu Sans Mono','Menlo','Consolas','Liberation Mono',monospace";
 
@@ -36,6 +40,8 @@ pub struct Options {
     pub title: Option<String>,
     pub default_fg: Rgb,
     pub default_bg: Rgb,
+    /// Cell `(column, row)` to frame with a contrasting overlay outline when inside the grid.
+    pub pointer: Option<(u16, u16)>,
 }
 
 impl Default for Options {
@@ -47,6 +53,7 @@ impl Default for Options {
             title: None,
             default_fg: DEFAULT_FG,
             default_bg: DEFAULT_BG,
+            pointer: None,
         }
     }
 }
@@ -56,6 +63,12 @@ impl Options {
     pub fn with_colors(mut self, fg: [u8; 3], bg: [u8; 3]) -> Self {
         self.default_fg = Rgb::from(fg);
         self.default_bg = Rgb::from(bg);
+        self
+    }
+
+    /// Sets an optional `(column, row)` cell to frame with a contrasting pointer overlay.
+    pub fn with_pointer(mut self, cell: Option<(u16, u16)>) -> Self {
+        self.pointer = cell;
         self
     }
 }
@@ -99,8 +112,54 @@ pub fn render_document(grid: &Grid, style: &str, body: &str, options: &Options) 
         }
         None => (String::new(), String::new()),
     };
+    let pointer = pointer_markup(grid, options);
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\"{title_attrs}>\n{title_tag}<style>{style}</style>\n<rect width=\"{width}\" height=\"{height}\" fill=\"{background}\"/>\n<g shape-rendering=\"crispEdges\" font-family=\"{font_family}\" font-size=\"{font_size}\">\n{body}</g>\n</svg>\n"
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\"{title_attrs}>\n{title_tag}<style>{style}</style>\n<rect width=\"{width}\" height=\"{height}\" fill=\"{background}\"/>\n<g shape-rendering=\"crispEdges\" font-family=\"{font_family}\" font-size=\"{font_size}\">\n{body}</g>\n{pointer}</svg>\n"
+    )
+}
+
+/// Two nested 1px rings outside the cell leave the glyph inside untouched and stay legible on both
+/// light and dark themes.
+fn pointer_markup(grid: &Grid, options: &Options) -> String {
+    let Some((column, row)) = options.pointer else {
+        return String::new();
+    };
+    if column >= grid.width || row >= grid.height {
+        return String::new();
+    }
+    let left = f64::from(column) * f64::from(options.cell_width);
+    let top = f64::from(row) * f64::from(options.cell_height);
+    let width = f64::from(options.cell_width);
+    let height = f64::from(options.cell_height);
+    let outer = pointer_ring(
+        left,
+        top,
+        width,
+        height,
+        POINTER_OUTER_OFFSET,
+        POINTER_OUTER_COLOR,
+    );
+    let inner = pointer_ring(
+        left,
+        top,
+        width,
+        height,
+        POINTER_INNER_OFFSET,
+        POINTER_INNER_COLOR,
+    );
+    format!(
+        "<g data-pointer=\"{column},{row}\" fill=\"none\" shape-rendering=\"crispEdges\">\n{outer}{inner}</g>\n"
+    )
+}
+
+fn pointer_ring(left: f64, top: f64, width: f64, height: f64, offset: f64, color: &str) -> String {
+    let expansion = offset * 2.0;
+    format!(
+        "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" stroke=\"{color}\" stroke-width=\"1\"/>\n",
+        left - offset,
+        top - offset,
+        width + expansion,
+        height + expansion,
     )
 }
 
