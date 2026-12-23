@@ -14,10 +14,11 @@ use super::dialog::{self, Geometry};
 use super::help;
 use super::tabs::{HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
 use crate::action::Nav;
+use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
-use crate::screens::{Effect, ViewCtx};
+use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar::{self, Metrics};
 

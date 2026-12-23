@@ -9,8 +9,8 @@ use oxysol_core::{GameOptions, Variant};
 use super::search::{SEED_CAP, Search, Step};
 use super::{App, Modal};
 use crate::action::SearchCommand;
+use crate::effect::CheckTarget;
 use crate::screens::board::Question;
-use crate::screens::stats::Target;
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query};
 use crate::storage::GameId;
 use crate::widgets::overlay::TextDialog;
@@ -267,7 +267,7 @@ impl App {
 
     /// Queues the checks the statistics screen asked for. Each target gets its own query id; the
     /// answers come back through `poll_solver` and are stored one by one.
-    pub(super) fn start_stats_check(&mut self, targets: Vec<Target>) {
+    pub(super) fn start_stats_check(&mut self, targets: Vec<CheckTarget>) {
         let jobs = targets
             .into_iter()
             .map(|target| {

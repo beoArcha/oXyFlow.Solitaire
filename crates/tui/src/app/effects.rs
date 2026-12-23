@@ -6,8 +6,9 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{App, Modal};
 use crate::action::{BoardInput, Screen};
+use crate::effect::Effect;
 use crate::events::AppEvent;
-use crate::screens::{Effect, ViewCtx};
+use crate::screens::ViewCtx;
 
 mod lifecycle;
 mod modal;

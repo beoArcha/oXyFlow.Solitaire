@@ -15,11 +15,11 @@ use super::{App, Deps, Modal};
 use crate::action::Screen;
 use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
 use crate::celebration::CelebrationPicker;
+use crate::effect::Effect;
 use crate::events::{
     AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue, latest_earned,
 };
 use crate::glyphs::Glyphs;
-use crate::screens::Effect;
 use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
 use crate::storage::StorageError;
 use crate::theme::{Theme, ThemeId, UserTheme};

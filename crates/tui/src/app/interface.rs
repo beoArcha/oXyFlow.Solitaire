@@ -5,7 +5,7 @@
 
 use super::{App, Modal};
 use crate::action::Screen;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::settings::Settings;
 
 const KEEP_PROMPT: &str = "settings.confirm.keep_interface";

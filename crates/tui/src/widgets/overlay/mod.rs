@@ -100,8 +100,9 @@ pub use self::tabs::{HelpTab, TopTabs};
 pub use self::text_dialog::TextDialog;
 pub use self::win::{PersonalBest, WinDialog, WinState, WinSummary};
 use crate::action::{Action, BoardCommand};
+use crate::effect::Effect;
 use crate::layout::{InterfaceSize, chrome};
-use crate::screens::{Effect, ViewCtx};
+use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
 use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};

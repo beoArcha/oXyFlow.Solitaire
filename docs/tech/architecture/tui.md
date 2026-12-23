@@ -224,8 +224,8 @@ migration is needed.
 ### Flow
 
 Terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
-current screen (or to the open modal) → the screen returns an `Effect` (`None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
-`Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<Target>)`, `ClearHistory`, `Quit`; `Start` is
+current screen (or to the open modal) → the screen returns an `Effect` (`effect.rs`: `None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
+`Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
 `{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`theme`, `glyphs`,
 `settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
 

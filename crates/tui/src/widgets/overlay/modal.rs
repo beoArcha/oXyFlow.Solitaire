@@ -5,7 +5,7 @@ use super::{
     WinSummary,
 };
 use crate::action::Screen;
-use crate::screens::Effect;
+use crate::effect::Effect;
 
 /// A dialog over the current screen. A centred modal takes all input and stops the clock; a
 /// docked help window does so only while it has the focus.

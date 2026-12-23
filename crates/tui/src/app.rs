@@ -5,9 +5,9 @@ use std::collections::VecDeque;
 use std::time::Instant;
 
 #[cfg(test)]
-use crate::input::Input;
+use crate::effect::Effect;
 #[cfg(test)]
-use crate::screens::Effect;
+use crate::input::Input;
 #[cfg(test)]
 use ratatui::crossterm::event::KeyEventKind;
 

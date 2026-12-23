@@ -9,9 +9,9 @@ use super::help::{Columns, Section, VIEW_ROWS, WHEEL_LINES, geometry_for, parts,
 use super::nav;
 use super::scroll;
 use crate::action::{Nav, Screen};
+use crate::effect::Effect;
 use crate::layout::InterfaceSize;
 use crate::mouse;
-use crate::screens::Effect;
 use crate::settings::WasteKey;
 use crate::widgets::scrollbar::{self, Metrics};
 

@@ -9,8 +9,8 @@ use oxysol_core::{Rank, Suit};
 use super::dialog::{Button, NO_KEY, Text, YES_KEY};
 use crate::card_style::CardStyles;
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::i18n::{t, tf};
-use crate::screens::Effect;
 use crate::settings::{GlyphMode, Settings};
 
 /// The dialog: the lines it shows, what "Yes" does and which button has the focus.

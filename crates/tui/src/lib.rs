@@ -14,6 +14,7 @@ pub mod clipboard;
 pub mod clock;
 mod console;
 pub mod dialog;
+mod effect;
 pub mod events;
 pub mod export;
 pub mod game_ui;

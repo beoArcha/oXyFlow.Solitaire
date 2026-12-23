@@ -2,7 +2,7 @@
 
 use super::App;
 use crate::action::Screen;
-use crate::screens::Effect;
+use crate::effect::Effect;
 
 impl App {
     pub(super) fn advance_finish(&mut self) -> Effect {
