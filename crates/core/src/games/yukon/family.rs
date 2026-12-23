@@ -1,5 +1,5 @@
-//! Description of the Yukon family: every variant is one [`Plan`] composed from a building rule,
-//! a deal layout and a solver budget.
+//! Description of the Yukon family: every variant is one [`Plan`] composed from a deal layout
+//! and a solver budget.
 
 use super::Yukon;
 use super::setup::{AUSTRALIAN_DEAL, CLASSIC_DEAL, Deal};
@@ -7,7 +7,6 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     SINGLE_DECK_SIZE, StockKind, YukonRules,
 };
-use crate::rules::BuildRule;
 use crate::solver::{self, SolverRecipe};
 
 /// Default solver budget for Yukon variants without a stock: packed best-first with a 5,000-node
@@ -23,7 +22,6 @@ const AUSTRALIAN_BUDGET: u64 = 300_000;
 struct Plan {
     key: &'static str,
     aliases: &'static [&'static str],
-    build: BuildRule,
     deal: Deal,
     budget: u64,
 }
@@ -34,44 +32,34 @@ impl YukonRules {
             Self::Classic => Plan {
                 key: "yukon_classic",
                 aliases: &["yukon"],
-                build: BuildRule::DownAlternating,
                 deal: CLASSIC_DEAL,
                 budget: STANDARD_BUDGET,
             },
             Self::Russian => Plan {
                 key: "yukon_russian",
                 aliases: &["russian"],
-                build: BuildRule::DownSameSuit,
                 deal: CLASSIC_DEAL,
                 budget: STANDARD_BUDGET,
             },
             Self::Alaska => Plan {
                 key: "yukon_alaska",
                 aliases: &["alaska"],
-                build: BuildRule::UpOrDownSameSuit,
                 deal: CLASSIC_DEAL,
                 budget: STANDARD_BUDGET,
             },
             Self::Moosehide => Plan {
                 key: "yukon_moosehide",
                 aliases: &["moosehide"],
-                build: BuildRule::DownOtherSuit,
                 deal: CLASSIC_DEAL,
                 budget: STANDARD_BUDGET,
             },
             Self::Australian => Plan {
                 key: "yukon_australian",
                 aliases: &["australian"],
-                build: BuildRule::DownSameSuit,
                 deal: AUSTRALIAN_DEAL,
                 budget: AUSTRALIAN_BUDGET,
             },
         }
-    }
-
-    /// The building rule of this rule set.
-    pub(crate) const fn build(self) -> BuildRule {
-        self.plan().build
     }
 
     /// The deal of this rule set.

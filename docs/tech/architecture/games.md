@@ -27,6 +27,7 @@ crates/core/src/
     mod.rs                     SINGLE_DECK_SIZE, DOUBLE_DECK_SIZE, StockStatus
     names.rs                   rule-set enums, game_list! (GameFamily, Variant, ALL, VariantWire), legacy "free_cell"
     options.rs                 FreeCellCells, StockPasses, GameOptions
+    parameters.rs              what a rule set fixes for its rules and its solver model alike: BuildRule, EmptyColumn, numbers of piles (FreeCell, Scorpion, Yukon)
   game.rs                      re-exports (also of `variant`), Game trait, deal, deal_with
   game/
     options.rs                 OptionId, OptionValues, OptionDef, GameOptions::{for_variant, is_default_for}
@@ -60,7 +61,7 @@ crates/tui/src/
 - **Interface (`oxysol-tui`):** `BoardLayout`, `FamilyUi`, `OptionUi`, `variant_ui`, localization prefixes (`common.variant.<key>`, `menu.family.<key>`, `rules.game.<key>`). Never game rules or copies of `GameFamily` / `OptionId`.
 - **Allowed `match` sites on `Variant`, `GameFamily` or rule-set enums in `crates/core/src`:**
   1. `variant/names.rs` (`game_list!` expansion and the legacy `"free_cell"` shim) and `game/rules.rs` (`Variant::rules`, the one match from a variant to its rules);
-  2. `games/<family>/family.rs` (one family matching on its own rule-set enum);
+  2. `variant/parameters.rs` and `games/<family>/family.rs` (one family matching on its own rule-set enum);
   3. `games/<family>/**` and `solver/<family>/**` (matching on that family's own rule-set enum, or `Variant::<Family>(rules)` in `FromStart`);
   4. Test second-opinion tables (`game/tests.rs`, `game/variant_spec_tests.rs`, `solver/tests/{models,contract,api}.rs`, `tests/solver_memory.rs`, `tests/flows/golden.rs`, `tests/playout/`);
   5. `achievements/registry.rs` (`family_achievement`, one exhaustive match on `GameFamily`).

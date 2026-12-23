@@ -7,7 +7,6 @@ use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, OptionDef, PyramidKind,
     SINGLE_DECK_SIZE, ScorpionRules, StockKind,
 };
-use crate::rules::EmptyColumn;
 use crate::solver::{self, SolverRecipe};
 
 /// Default solver budget for Scorpion and Three Blind Mice: packed 128-bit best-first with a flat
@@ -22,7 +21,6 @@ struct Plan {
     key: &'static str,
     aliases: &'static [&'static str],
     deal: Deal,
-    empty: EmptyColumn,
     budget: u64,
 }
 
@@ -33,29 +31,21 @@ impl ScorpionRules {
                 key: "scorpion_classic",
                 aliases: &["scorpion"],
                 deal: CLASSIC_DEAL,
-                empty: EmptyColumn::KingOnly,
                 budget: HEAVY_BUDGET,
             },
             Self::Wasp => Plan {
                 key: "scorpion_wasp",
                 aliases: &["wasp"],
                 deal: CLASSIC_DEAL,
-                empty: EmptyColumn::Any,
                 budget: WASP_BUDGET,
             },
             Self::ThreeBlindMice => Plan {
                 key: "scorpion_three_blind_mice",
                 aliases: &["three_blind_mice"],
                 deal: THREE_BLIND_MICE_DEAL,
-                empty: EmptyColumn::KingOnly,
                 budget: HEAVY_BUDGET,
             },
         }
-    }
-
-    /// What may be moved onto an empty column.
-    pub(crate) const fn empty_column(self) -> EmptyColumn {
-        self.plan().empty
     }
 
     /// The deal of this rule set.
@@ -63,11 +53,21 @@ impl ScorpionRules {
         self.plan().deal
     }
 
-    /// Whether the deal leaves cards in a stock.
-    pub(crate) const fn has_stock(self) -> bool {
-        self.plan().deal.stock > 0
+    /// Whether the deal puts the piles on the table that the rule set names for the solver too.
+    const fn deal_matches_table(self) -> bool {
+        let deal = self.deal_plan();
+        deal.down.len() == self.column_count()
+            && deal.up.len() == self.column_count()
+            && deal.reserves == self.reserve_count()
+            && (deal.stock > 0) == self.has_stock()
     }
 }
+
+const _: () = {
+    assert!(ScorpionRules::Classic.deal_matches_table());
+    assert!(ScorpionRules::Wasp.deal_matches_table());
+    assert!(ScorpionRules::ThreeBlindMice.deal_matches_table());
+};
 
 impl GameRules for ScorpionRules {
     fn family(&self) -> GameFamily {

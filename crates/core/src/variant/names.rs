@@ -42,7 +42,7 @@ pub enum PyramidRules {
 }
 
 /// Rule set of the Yukon family. Every rule set shares the Yukon group moves; it chooses only how
-/// columns are built and how the cards are dealt (`games::yukon::family`).
+/// columns are built (`parameters`) and how the cards are dealt (`games::yukon::family`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum YukonRules {

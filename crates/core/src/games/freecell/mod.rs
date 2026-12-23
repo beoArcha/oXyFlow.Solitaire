@@ -19,8 +19,8 @@ use crate::games::{index_ref, snapshot};
 use crate::moves::{Move, MoveError};
 use crate::pile::{PileRef, PileSnapshot};
 
-const MAX_COLUMNS: usize = 10;
-const MAX_CELLS: usize = 8;
+const MAX_COLUMNS: usize = FreeCellRules::SeahavenTowers.column_count();
+const MAX_CELLS: usize = FreeCellRules::EightOff.cell_count(GameOptions::DEFAULT);
 const FOUNDATIONS: usize = 4;
 
 /// A FreeCell-family game (`Classic`, `BakersGame`, `EightOff` or `SeahavenTowers`). The top card
