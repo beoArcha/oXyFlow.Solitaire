@@ -8,7 +8,7 @@ Exit criteria:
 - the third and fourth sets of music, P9-08 to P9-15, are DONE (decision T-55);
 - the seven new languages, P9-16 to P9-25 and P9-29, are DONE (decisions T-62 and T-84);
 - the super hint P8-32 and the Canfield game P8-05, moved from phase 8, are DONE (decision T-84);
-- the music player, P9-30, P9-31 and P9-70, is DONE (decision T-86);
+- the music player, P9-30, P9-31, P9-70 and P9-81, is DONE (decisions T-86 and T-109);
 - the release files, installers and build scripts, P8-18 and P8-19, the download page P8-25, the generated player pages P9-32 and the player site P7-02 are DONE (decisions T-57, T-61, T-68, T-93 and T-105);
 - the solvers of the Scorpion family and of Canfield, P9-27 and P9-28, are DONE (decision T-82);
 - the winnable check says how hard the win is, P9-26 (decision T-67);
@@ -83,7 +83,7 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 ### P9-03 — Locale fit at the minimum size, all sixteen languages
 
 - **Owner:** Small
-- **Depends on:** P9-01, O-57, P9-18 to P9-24, P9-29
+- **Depends on:** P9-01, O-57, P9-18 to P9-24, P9-29, P9-81
 - **Files:** `crates/tui/src/**/tests*` (layout tests over every complete locale), `locales/*/*.toml` (text fit only)
 - **Shared files:** `locales/en-US/*.toml`, `locales/pl-PL/*.toml` (only if the source text itself must change)
 - **Scope:** every screen and overlay of the plan is drawn at 100 × 30 in each of the sixteen complete locales and checked for
@@ -298,6 +298,36 @@ crowds the tab.
   - When a piece ends, the next one in the list starts. Playback stops after the last one and on Stop.
 - **Acceptance:** a change of timbre or level does not start the piece again and is saved; the next piece starts once; nothing starts
   after Stop, after the last piece or after closing; all fields are reached by Tab and by mouse.
+
+### P9-81 — Player window: every key is written where it works
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-23 (decision T-109).
+- **Depends on:** P9-31, P9-56 (the same sound row)
+- **Files:** `crates/tui/src/widgets/overlay/player_window.rs`, `crates/tui/src/widgets/overlay/player_window/**`,
+  `crates/tui/src/action/commands.rs`, `crates/tui/src/input/**`, `crates/tui/src/screens/settings/**` (the new key),
+  `locales/*/{settings,help}.toml`, `docs/tech/architecture/{tui,ui-inventory}.md`, `docs/tech/ui-test-plan.md`, tests
+- **Problem:** the window shows two of its keys, Stop `[p]` and Close `[Esc]`. Nothing says that Tab leads to Timbre, Sound and the
+  buttons, that Left and Right change them, or that Enter plays the chosen piece. Previous and Next show no key and have none:
+  Up and Down only choose, and on the rows Timbre and Sound they move the focus instead.
+- **Scope:**
+  - **Previous and Next** show their keys, `Previous [↑]` and `Next [↓]`, and the key does what the button does. While a piece plays, both
+    play its neighbour in the list; while nothing plays, both only move the choice. At an end of the list they play the unavailable
+    cue. PageUp, PageDown, Home, End, the wheel and the scroll bar still move through the list without starting a piece.
+  - **Up and Down mean the same everywhere in the window**, also on Timbre, Sound and the buttons, so that the labels are always true. Only
+    Tab and Shift+Tab move the focus.
+  - **Timbre gets a key of its own, `t`**, shown in its row: `Timbre [t]`. It takes the next timbre from any place in the window and
+    leaves the focus where it is. On the Sound tab it does the same, so that the help, which lists keys per screen, stays true.
+  - **A line of keys** above the buttons names what no label shows: Tab for the next field, Left and Right to change it, Enter to play. It
+    follows the focus as the footer of the settings does and never names a key that does nothing there. Without a sound output
+    it names no key that would be refused.
+  - Every key name comes from the key table, in ASCII mode in letters. The help overlay lists the new key.
+  - The texts are written in every language that is offered at that time.
+- **Out of scope:** seeking, speed and the equalizer (O-205 to O-207).
+- **Acceptance:** tests for Up and Down from every field, playing and silent, and at both ends of the list; `t` from every field, with and
+  without a sound output, and the piece goes on; a test that every key named in the window acts at that focus; the mouse works as
+  before. Nothing is cut at 100 × 30 in any offered language, in both glyph sets. Pictures of the list and of a focused
+  row are in the PR.
 
 ## Music: the third and fourth sets
 
@@ -1623,7 +1653,7 @@ card still needs get a folder of their own, and everything else that no longer h
 
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-22: a condition of the phase gate and of the last update of the documents.
-- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, P9-77, and every other card of this phase that changes what the game shows
+- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, P9-77, P9-81, and every other card of this phase that changes what the game shows
 - **Files:** `docs/site/src/img/**`, `docs/site/src/**` (the pages with pictures, the generated pages, lists and numbers), `README.md`,
   `docs/wiki/**`, `xtask/src/screenshots/**` (only when a scene is missing)
 - **Problem:** the pictures of the player site are made by hand with a command, and nothing fails when they grow old. On 2026-12-22 all 225

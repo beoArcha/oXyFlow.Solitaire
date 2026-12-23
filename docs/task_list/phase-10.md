@@ -3,6 +3,9 @@
 Goal: clean-up, small fixes and better tests after the stable 0.9 release. The plan and its version numbers end with phase 9
 (R-25); this phase raises no minor by itself, and nothing in it may delay 0.9 (decision T-84). The owner decides when it starts.
 
+Next to the clean-up it holds five features that the owner asked for on 2026-12-23: more of the music player, music for the
+main menu and two winter wins (O-205 to O-209, decision T-109). They stand in the last section.
+
 ### P8-17 — Clean code: the application, the sound crates and `xtask`
 
 - **Owner:** Medium
@@ -214,3 +217,108 @@ O-200 → O-203, O-201 and O-202 on their own.
   - `architecture.md` says how a move entry that is not possible looks, as the code draws it, instead of "dimmed".
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
   header.
+
+## Player, menu music and winter wins (2026-12-23)
+
+Decision T-109. Order: O-206 → O-207, since both change how the time of a piece is counted; O-205, O-208 and O-209 stand on their
+own. A card with parts is one pull request per part, unless two parts are small. The rules of `AGENTS.md` for
+keys, mouse, colour and ASCII hold for each new control, and each shows its keys as P9-81 does.
+
+### O-205 — Equalizer
+
+- **Owner:** Medium (a), Small (b)
+- **Priority:** P3. Owner request 2026-12-23.
+- **Depends on:** P9-81
+- **Files:** `crates/audio/src/**`, `src/audio/**`, `crates/tui/src/{audio,settings}/**`,
+  `crates/tui/src/widgets/overlay/player_window/**`, `locales/*/settings.toml`, `docs/tech/architecture/**`, tests
+- **Problem:** the player can choose between two timbres and a level, but cannot make the music darker, brighter or deeper.
+- **Scope:**
+  - **a — Engine:** five bands from bass to treble, −12 to +12 dB each, on music and win pieces, not on the short effects. All bands
+    at 0 leave the signal as it is, sample for sample. A change is gradual, without a click, and boosted bands cannot
+    overload the output.
+  - **b — Interface:** a row Equalizer in the player window with the presets Flat (the default), Bass, Treble and Soft, and Custom,
+    which opens the five sliders. The setting is saved and holds for the whole game, as Timbre does. A change is heard at once and
+    does not start the piece again.
+- **Out of scope:** moving bars that show the sound; an equalizer per genre.
+- **Acceptance:** engine tests for each band with a sine inside and outside it, for the unchanged signal at 0, for the limit and for a
+  change while a piece plays; the cost per audio block is measured and in the PR; an old save loads as Flat; every
+  control works by key and by mouse; the window still fits at 100 × 30.
+
+### O-206 — Move inside a piece with Left and Right
+
+- **Owner:** Medium (a), Small (b)
+- **Priority:** P3. Owner request 2026-12-23. P9-30 had left it out.
+- **Depends on:** P9-81
+- **Files:** `crates/audio/src/{engine,player}.rs`, `crates/audio/src/{engine,player}/**`, `src/audio/**`, `crates/tui/src/audio/**`,
+  `crates/tui/src/app/player.rs`, `crates/tui/src/widgets/overlay/player_window/**`, `locales/*/settings.toml`,
+  `docs/tech/architecture/**`, tests
+- **Scope:**
+  - **a — Engine:** a command that moves the playing piece of the window to a place. `Synth::start_at` already starts at a sample; notes
+    that began before the place and still sound there must be heard too, or a long pad is missing until its next note.
+  - **b — Interface:** a progress bar beside the time. Left and Right move 5 seconds back and on while the focus is on the list or on the
+    bar; on Timbre, Sound and the buttons they keep their present meaning. A click or a drag on the bar goes to that place.
+    The key line names the keys. Before the start it stops at 0:00; past the end the piece ends as if it had played to its end.
+- **Out of scope:** moving inside the music of the game outside the window.
+- **Acceptance:** engine tests for the start, the middle, the end and a held note; interface tests by key, click and drag, with nothing
+  playing, and with a key held down; no click at the jump.
+
+### O-207 — Speed of a piece on a slider
+
+- **Owner:** Medium
+- **Priority:** P4. Owner request 2026-12-23.
+- **Depends on:** O-206
+- **Files:** `crates/music/src/**`, `crates/audio/src/**`, `src/audio/**`, `crates/tui/src/audio/**`,
+  `crates/tui/src/widgets/overlay/player_window/**`, `locales/*/settings.toml`, `docs/tech/architecture/**`, tests
+- **Scope:** a row Speed in the player window, a slider from 50 % to 150 % in steps of 5 %, 100 % at the start. The pitch stays: the
+  synthesizer plays the notes of a piece, so the time between them changes and not the sound. The change takes effect at once and
+  keeps the place. It holds for the window only: it is not saved, and the music of the game always plays at 100 %. The time and
+  the length shown are those of the piece at 100 %, so that the progress bar keeps its places.
+- **Acceptance:** the pitch of a tone is the same at 50, 100 and 150 %; the length at 50 % is double; at 100 % the output is sample for sample
+  as before; a change in the middle keeps the place; closing the window brings back 100 %; by key and by mouse.
+
+### O-208 — Six pieces for the main menu, drawn by genre
+
+- **Owner:** Small (a), Medium (b to f)
+- **Priority:** P3. Owner request 2026-12-23.
+- **Depends on:** —
+- **Files:** a: `crates/audio/src/**`, `crates/mst/src/rules/tags.rs`, `src/audio/**`, `docs/tech/architecture/audio.md`,
+  `assets/audio/README.md`, tests; b to f: `assets/audio/music/menu_{2..7}.{mst,mid}`, `assets/audio/manifest.toml`
+- **Problem:** the main menu has one piece, "First Deal", which plays again and again, whatever genres the player likes.
+- **Scope:**
+  - **a — The draw:** a menu piece may have a genre next to its tag `main-menu`. The menu draws from the pieces whose genre is switched on
+    in the settings; "First Deal" has no genre and is always in the draw. The piece is drawn when the menu opens and again at its end, never
+    the same one twice in a row when there is another. A genre switched off while its piece plays in the menu acts as it does in the
+    game. The player window shows the genre and "Main menu".
+  - **b — Pop**, one piece.
+  - **c — Jazz**, one piece.
+  - **d — Electro**, one piece.
+  - **e — Calm**, one piece.
+  - **f — Winter holidays**, two pieces: two old carols that are not among the eight of P9-66, named with their origin in the PR before they are
+    written; the rules of P9-66 for melodies in the public domain hold.
+  - The rules of "Every piece" (`phase-07.md`) hold for all six, and each may be calmer than a piece for the game: it stands behind reading
+    and choosing.
+- **Acceptance:** a: tests with every genre off but one, with a genre switched off meanwhile, and that a holiday piece never plays while its genre is
+  off; the check that every genre has an in-game piece does not count a menu piece. b to f: `mst check` passes; each sheet
+  is reviewed before it is built; WAV files in both timbres for the owner; the PR states the size change.
+
+### O-209 — Two winter wins: Fireworks Eve and Eve of Yule
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-23.
+- **Depends on:** P9-56
+- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings/**`,
+  `crates/tui/src/screens/settings/**`, `crates/mst/src/rules/tags.rs`, `src/audio/**`, `assets/audio/win/**`,
+  `assets/audio/manifest.toml`, `locales/*/{common,settings}.toml`, `docs/tech/architecture/**`, tests
+- **Scope:**
+  - **a — The choice:** Win celebration gets the value "Winter holidays", which draws one of the two. Random includes them only while the music
+    genre "Winter holidays" is on, so nobody meets them unasked (T-104).
+  - **b — Fireworks Eve:** the last seconds before midnight on a clock over a town in snow, then the fireworks. Every win already ends with
+    fireworks, so the clock and the town are what makes this one different.
+  - **c — Eve of Yule:** a fireplace with a burning log, stockings and snow behind the window. The fire moves, and the fireworks are seen through
+    the window.
+  - Each has its own win piece of 8 to 15 seconds under the rules of the other win pieces, its caption and its frames in Unicode (WGL4) and
+    ASCII of the same width, with colours from theme tokens only. The animation lasts at most 4 seconds; with reduced motion the last frame
+    stands at once.
+  - The owner sees a sketch of the frames before the pieces are written.
+- **Acceptance:** snapshots of both in Unicode and ASCII; tests for the choice, for Random with the genre on and off and for reduced motion; an
+  old save keeps its celebration; the player window lists both pieces; a click or a key skips the animation as before.
