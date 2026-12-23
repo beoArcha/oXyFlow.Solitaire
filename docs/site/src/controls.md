@@ -65,6 +65,7 @@
 - **\]** — Next tab (Settings)
 - **\[** — Previous tab (Settings)
 - **p** — Listen (Settings)
+- **t** — Next timbre (Settings)
 
 ## Statistics
 
@@ -74,7 +75,7 @@
 
 ## App
 
-- **t** — Stop the solver work
+- **t** — Stop the solver work (Game, Statistics)
 - **q** — Quit
 - **Ctrl+C** — Quit: asks first, then press again
 - **? / F1** — Help

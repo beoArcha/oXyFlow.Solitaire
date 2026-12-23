@@ -65,6 +65,7 @@
 - **\]** — Pestaña siguiente (Ajustes)
 - **\[** — Pestaña anterior (Ajustes)
 - **p** — Escuchar (Ajustes)
+- **t** — Siguiente timbre (Ajustes)
 
 ## Estadísticas
 
@@ -74,7 +75,7 @@
 
 ## Aplicación
 
-- **t** — Parar el solucionador
+- **t** — Parar el solucionador (Juego, Estadísticas)
 - **q** — Salir
 - **Ctrl+C** — Salir: pregunta y confirma
 - **? / F1** — Ayuda

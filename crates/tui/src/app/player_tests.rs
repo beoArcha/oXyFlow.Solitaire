@@ -2,6 +2,7 @@
 
 mod drawing;
 mod following;
+mod keys;
 mod rows;
 mod silence;
 
@@ -32,6 +33,8 @@ const PLAYER: Field = Field::Sound(SoundField::Player);
 const FIRST: &str = "calm_1";
 const SECOND: &str = "calm_2";
 const LAST: &str = "trumpets_2";
+const SECOND_TITLE: &str = "Lifting Mist";
+const LAST_TITLE: &str = "Royal Finish";
 const FIRST_SECONDS: u64 = 96;
 
 struct Player {
@@ -156,15 +159,20 @@ fn a_click_on_the_row_opens_the_window_and_escape_returns_to_the_same_row() {
 }
 
 #[test]
-fn enter_plays_the_chosen_piece_and_up_and_down_only_choose() {
+fn enter_plays_the_chosen_piece_and_up_and_down_play_the_neighbour_when_one_plays() {
     let mut player = Player::open();
     assert_eq!(player.playing(), None);
     player.press(KeyCode::Down);
     assert_eq!(player.playing(), None);
+    assert!(
+        player
+            .line_of(SECOND_TITLE)
+            .is_some_and(|line| line.contains('►'))
+    );
     player.press(KeyCode::Enter);
     assert_eq!(player.playing().as_deref(), Some(SECOND));
     player.press(KeyCode::Up);
-    assert_eq!(player.playing().as_deref(), Some(SECOND));
+    assert_eq!(player.playing().as_deref(), Some(FIRST));
     player.press(KeyCode::Enter);
     assert_eq!(player.playing().as_deref(), Some(FIRST));
 }
@@ -182,17 +190,22 @@ fn enter_on_the_piece_that_plays_starts_it_again() {
 
 #[test]
 fn home_end_and_the_page_keys_choose_and_stop_at_the_ends() {
-    let mut player = Player::open();
-    for (keys, piece) in [
-        (&[KeyCode::End][..], LAST),
-        (&[KeyCode::Down], LAST),
-        (&[KeyCode::PageUp], FIRST),
-        (&[KeyCode::PageDown], LAST),
-        (&[KeyCode::Home, KeyCode::Up], FIRST),
+    for (keys, piece, title) in [
+        (&[KeyCode::End][..], LAST, LAST_TITLE),
+        (&[KeyCode::Down], SECOND, SECOND_TITLE),
+        (&[KeyCode::PageUp], FIRST, "Quiet Foundation"),
+        (&[KeyCode::PageDown], LAST, LAST_TITLE),
+        (&[KeyCode::Home, KeyCode::Up], FIRST, "Quiet Foundation"),
     ] {
+        let mut player = Player::open();
         for key in keys {
             player.press(*key);
+            assert_eq!(player.playing(), None, "{keys:?}");
         }
+        assert!(
+            player.line_of(title).is_some_and(|line| line.contains('►')),
+            "{keys:?}: {title}"
+        );
         player.press(KeyCode::Enter);
         assert_eq!(player.playing().as_deref(), Some(piece), "{keys:?}");
     }
@@ -218,22 +231,57 @@ fn tab_walks_from_the_list_over_every_button_and_enter_presses_it() {
         player.press(KeyCode::Tab);
     }
     player.press(KeyCode::Enter);
-    assert_eq!(player.playing().as_deref(), Some(FIRST));
+    assert_eq!(
+        player.playing(),
+        None,
+        "Previous only moves the silent choice"
+    );
+    assert!(
+        player
+            .line_of("Quiet Foundation")
+            .is_some_and(|line| line.contains('►'))
+    );
     player.press(KeyCode::Tab);
+    player.press(KeyCode::Enter);
+    assert_eq!(player.playing().as_deref(), Some(FIRST));
     player.press(KeyCode::Enter);
     assert_eq!(player.playing(), None);
     player.press(KeyCode::Enter);
     assert_eq!(player.playing().as_deref(), Some(FIRST));
-    player.press(KeyCode::Right);
+    player.press(KeyCode::Tab);
     player.press(KeyCode::Enter);
     assert_eq!(player.playing().as_deref(), Some(SECOND));
     player.press(KeyCode::Tab);
-    player.press(KeyCode::Tab);
-    player.press(KeyCode::Enter);
-    assert!(player.is_open(), "after Close, Tab is back in the list");
-    player.back_tab();
     player.press(KeyCode::Enter);
     assert!(!player.is_open());
+}
+
+#[test]
+fn only_tab_and_shift_tab_move_the_focus() {
+    let mut player = Player::open();
+    player.press(KeyCode::Tab);
+    assert!(player.line_of("► Timbre").is_some());
+    for key in [
+        KeyCode::Up,
+        KeyCode::Down,
+        KeyCode::Left,
+        KeyCode::Right,
+        KeyCode::Home,
+        KeyCode::End,
+        KeyCode::PageUp,
+        KeyCode::PageDown,
+    ] {
+        player.press(key);
+        assert!(player.line_of("► Timbre").is_some(), "{key:?}");
+    }
+    player.press(KeyCode::Tab);
+    player.press(KeyCode::Tab);
+    for key in [KeyCode::Left, KeyCode::Right, KeyCode::Up, KeyCode::Down] {
+        player.press(key);
+        assert!(player.line_of("► Previous").is_some(), "{key:?}");
+    }
+    player.press(KeyCode::BackTab);
+    assert!(player.line_of("► Sound").is_some());
 }
 
 #[test]
@@ -241,12 +289,21 @@ fn every_button_works_by_mouse() {
     let mut player = Player::open();
     player.click_text("Play [");
     assert_eq!(player.playing().as_deref(), Some(FIRST));
-    player.click_text("Next");
+    player.click_text("Next [");
     assert_eq!(player.playing().as_deref(), Some(SECOND));
-    player.click_text("Previous");
+    player.click_text("Previous [");
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     player.click_text("Stop [");
     assert_eq!(player.playing(), None);
+    player.click_text("Next [");
+    assert_eq!(player.playing(), None, "Next only moves the silent choice");
+    assert!(
+        player
+            .line_of(SECOND_TITLE)
+            .is_some_and(|line| line.contains('►'))
+    );
+    player.click_text("Play [");
+    assert_eq!(player.playing().as_deref(), Some(SECOND));
     player.click_text("Close [");
     assert!(!player.is_open());
 }
@@ -255,12 +312,14 @@ fn every_button_works_by_mouse() {
 fn previous_and_next_stop_at_the_ends_and_leave_what_plays() {
     let mut player = Player::open();
     player.press(KeyCode::Enter);
-    player.click_text("Previous");
+    player.click_text("Previous [");
     assert_eq!(player.playing().as_deref(), Some(FIRST));
-    player.press(KeyCode::End);
-    player.press(KeyCode::Enter);
-    player.click_text("Next");
-    assert_eq!(player.playing().as_deref(), Some(LAST));
+    let mut at_end = Player::open();
+    at_end.press(KeyCode::End);
+    at_end.press(KeyCode::Enter);
+    assert_eq!(at_end.playing().as_deref(), Some(LAST));
+    at_end.click_text("Next [");
+    assert_eq!(at_end.playing().as_deref(), Some(LAST));
 }
 
 #[test]

@@ -1,10 +1,12 @@
 //! The player window: every music and win piece of the library in one list, each played in full.
-//! Up and Down choose a piece, Enter or a click plays it, the Listen key stops or plays, and Tab
-//! walks from the list over the rows Timbre and Sound to the buttons Previous, Play or Stop, Next
-//! and Close. When a piece ends, the next one in the list starts. The window only asks for sound
-//! and settings; the application acts and reports back through [`PlayerWindow::refresh`].
+//! Enter or a click plays a piece, the Listen key stops or plays, Up and Down, Previous and Next
+//! walk between pieces, `t` takes the next timbre, and Tab walks from the list over the rows
+//! Timbre and Sound to the buttons Previous, Play or Stop, Next and Close. When a piece ends, the
+//! next one in the list starts. The window only asks for sound and settings; the application acts
+//! and reports back through [`PlayerWindow::refresh`].
 
 mod input;
+mod key_line;
 mod rows;
 mod table;
 #[cfg(feature = "dev")]
@@ -207,6 +209,21 @@ impl PlayerWindow {
         self.rows.iter().position(|row| row.id == playing.id)
     }
 
+    fn has_playable_chosen(&self) -> bool {
+        self.rows
+            .get(self.chosen)
+            .is_some_and(|row| row.silence.is_none())
+    }
+
+    fn has_neighbour(&self, forward: bool) -> bool {
+        let from = self.playing_index().unwrap_or(self.chosen);
+        if forward {
+            from.saturating_add(1) < self.rows.len()
+        } else {
+            from > 0
+        }
+    }
+
     /// Why the chosen piece, or without pieces anything at all, cannot be heard now.
     fn reason(&self) -> Option<&'static str> {
         self.rows
@@ -231,25 +248,20 @@ impl PlayerWindow {
         }
     }
 
-    /// Plays the neighbour of the piece that plays, or of the chosen one while nothing plays.
+    /// Plays the neighbour of the piece that plays, or moves the choice while nothing plays.
     fn skip(&mut self, forward: bool) {
+        if !self.has_neighbour(forward) {
+            self.refused = true;
+            return;
+        }
         let from = self.playing_index().unwrap_or(self.chosen);
-        let target = if forward {
-            Some(from + 1).filter(|index| *index < self.rows.len())
-        } else {
-            from.checked_sub(1)
-        };
-        match target {
-            Some(index) => {
-                self.chosen = index;
-                self.play_chosen();
-            }
-            None => self.refused = true,
+        self.chosen = if forward { from + 1 } else { from - 1 };
+        if self.playing.is_some() {
+            self.play_chosen();
         }
     }
 
     fn choose(&mut self, index: usize) {
-        self.focus = Focus::List;
         self.chosen = index.min(self.rows.len().saturating_sub(1));
     }
 
@@ -271,17 +283,6 @@ impl PlayerWindow {
             }
             Focus::Button(index) => self.press(index),
             Focus::Timbre | Focus::Sound => None,
-        }
-    }
-
-    fn sideways(&mut self, forward: bool) {
-        if let Focus::Button(index) = self.focus {
-            let last = PlayerButton::ALL.len() - 1;
-            self.focus = Focus::Button(if forward {
-                (index + 1).min(last)
-            } else {
-                index.saturating_sub(1)
-            });
         }
     }
 

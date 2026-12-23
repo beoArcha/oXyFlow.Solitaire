@@ -22,7 +22,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 70 | 15 |
+| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 71 | 14 |
 | 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, and five features: equalizer, seeking, speed, menu music, winter wins (T-109) | planned | 0 | 16 |
 
 ## Roles
@@ -603,7 +603,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-30 | Player window: every piece in one list | Medium | P8-73 | DONE |
 | P9-70 | The music goes on where the player window stopped it | Small | P9-30 | DONE |
 | P9-31 | Player window: timbre, volume and the next piece | Small | P9-30 | DONE |
-| P9-81 | Player window: every key is written where it works | Small | P9-31, P9-56 | TODO |
+| P9-81 | Player window: every key is written where it works | Small | P9-31, P9-56 | DONE |
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03, P9-31 | DONE |
 | P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
 | P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24, P9-29, P9-81 | TODO |

@@ -8,9 +8,10 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::{Focus, PlayerRequest, PlayerWindow};
-use crate::action::Nav;
+use crate::action::{Nav, SettingsCommand};
 use crate::audio::ChannelSettings;
-use crate::i18n::t;
+use crate::i18n::{t, tf};
+use crate::input::primary_key;
 use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
@@ -21,22 +22,31 @@ use crate::widgets::text::width as text_width;
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
 const SOUND_LABEL_KEY: &str = "board.options.sound";
+const KEY_LABEL_KEY: &str = "board.options.button";
 const MIN_LEADER_COLUMNS: usize = 2;
 /// Columns of a row besides its label, leaders and value: the focus mark and the spaces around
 /// them.
 const ROW_CHROME_COLUMNS: usize = 4;
 
-fn leaders(label_key: &str) -> String {
-    let widest = [TIMBRE_LABEL_KEY, SOUND_LABEL_KEY]
-        .map(|key| text_width(&t(key)))
-        .into_iter()
-        .max()
-        .unwrap_or_default();
-    ".".repeat(widest.saturating_sub(text_width(&t(label_key))) + MIN_LEADER_COLUMNS)
+fn timbre_label() -> String {
+    let key = primary_key(SettingsCommand::Timbre).unwrap_or_default();
+    tf(
+        KEY_LABEL_KEY,
+        &[("label", &t(TIMBRE_LABEL_KEY)), ("key", &key)],
+    )
 }
 
-fn line(mark: &str, label_key: &str, value: &str) -> String {
-    format!("{mark} {} {} {value}", t(label_key), leaders(label_key))
+fn widest_label() -> usize {
+    text_width(&timbre_label()).max(text_width(&t(SOUND_LABEL_KEY)))
+}
+
+fn leaders(label: &str) -> String {
+    let dots = widest_label().saturating_sub(text_width(label)) + MIN_LEADER_COLUMNS;
+    ".".repeat(dots)
+}
+
+fn line(mark: &str, label: &str, value: &str) -> String {
+    format!("{mark} {label} {} {value}", leaders(label))
 }
 
 /// Places the parts of the Sound row on `area`, as [`draw`] shows them there.
@@ -45,13 +55,20 @@ pub(super) fn record_sound(row: &mut SoundRow, sound: ChannelSettings, area: Rec
 }
 
 fn sound_text(sound: ChannelSettings, width: u16, mark: &str, unicode: bool) -> String {
-    let used = text_width(&t(SOUND_LABEL_KEY))
-        + text_width(&leaders(SOUND_LABEL_KEY))
-        + ROW_CHROME_COLUMNS;
+    let label = t(SOUND_LABEL_KEY);
+    let dots = leaders(&label);
+    let used = text_width(&label) + text_width(&dots) + ROW_CHROME_COLUMNS;
     let used = u16::try_from(used).unwrap_or(u16::MAX);
     let track = sound_row::track_width_for(width.saturating_sub(used));
     let value = sound_row::value_text(sound, track, unicode, None);
-    line(mark, SOUND_LABEL_KEY, &value)
+    line(mark, &label, &value)
+}
+
+/// The widest text of the rows Timbre and Sound at the full track width.
+pub(super) fn row_width(state: &PlayerWindow) -> usize {
+    let timbre = line(" ", &timbre_label(), &state.timbre);
+    let sound = sound_text(state.sound, u16::MAX, " ", true);
+    text_width(&timbre).max(text_width(&sound))
 }
 
 impl PlayerWindow {
@@ -154,7 +171,7 @@ pub(super) fn draw(
         }
     };
     let focused = state.focus == Focus::Timbre;
-    let text = line(marker(ctx, focused), TIMBRE_LABEL_KEY, &state.timbre);
+    let text = line(marker(ctx, focused), &timbre_label(), &state.timbre);
     frame.render_widget(Paragraph::new(Line::styled(text, style(focused))), timbre);
     let focused = state.focus == Focus::Sound;
     let text = sound_text(

@@ -11,6 +11,7 @@ use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
 use crate::screens::Effect;
 use crate::screens::focus::{step, tab_forward};
+use crate::screens::settings::options::Step;
 use crate::widgets::scrollbar;
 
 /// Rows of the list one wheel notch scrolls.
@@ -26,6 +27,10 @@ pub(in crate::widgets::overlay) fn handle(
     let nav = match action? {
         Action::Settings(SettingsCommand::Listen) => {
             state.toggle();
+            return None;
+        }
+        Action::Settings(SettingsCommand::Timbre) => {
+            state.step_timbre(Step::Next);
             return None;
         }
         Action::Nav(nav) => nav,
@@ -49,6 +54,11 @@ pub(in crate::widgets::overlay) fn handle(
 }
 
 impl PlayerWindow {
+    #[cfg(test)]
+    pub(crate) fn focus_place_for_test(&self) -> usize {
+        self.focus.place()
+    }
+
     fn walk(&mut self, forward: bool) {
         self.focus = Focus::at(step(self.focus.place(), Focus::RING, forward));
     }
@@ -56,20 +66,17 @@ impl PlayerWindow {
 
 fn handle_nav(state: &mut PlayerWindow, nav: Nav, page: usize) -> Option<Effect> {
     match nav {
-        Nav::Up | Nav::Down if matches!(state.focus, Focus::Timbre | Focus::Sound) => {
-            state.walk(nav == Nav::Down);
-        }
-        Nav::Up => state.choose(state.chosen.saturating_sub(1)),
-        Nav::Down => state.choose(state.chosen.saturating_add(1)),
+        Nav::Up => state.skip(false),
+        Nav::Down => state.skip(true),
         Nav::PageUp => state.choose(state.chosen.saturating_sub(page)),
         Nav::PageDown => state.choose(state.chosen.saturating_add(page)),
         Nav::Home => state.choose(0),
         Nav::End => state.choose(usize::MAX),
-        Nav::Left => state.sideways(false),
-        Nav::Right => state.sideways(true),
         Nav::Select => return state.select(),
         Nav::Back => return Some(Effect::None),
-        Nav::FocusNext
+        Nav::Left
+        | Nav::Right
+        | Nav::FocusNext
         | Nav::FocusPrevious
         | Nav::Quit
         | Nav::ForceQuit
@@ -121,6 +128,7 @@ pub(in crate::widgets::overlay) fn handle_mouse_for(
     }
     let index = metrics.offset + usize::from(cell.1.saturating_sub(list.y));
     if contains(list, cell) && index < metrics.total {
+        state.focus = Focus::List;
         state.choose(index);
         state.play_chosen();
     }

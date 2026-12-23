@@ -65,6 +65,7 @@
 - **\]** — Scheda successiva (Impostazioni)
 - **\[** — Scheda precedente (Impostazioni)
 - **p** — Ascolta (Impostazioni)
+- **t** — Timbro successivo (Impostazioni)
 
 ## Statistiche
 
@@ -74,7 +75,7 @@
 
 ## App
 
-- **t** — Ferma il risolutore
+- **t** — Ferma il risolutore (Gioco, Statistiche)
 - **q** — Esci
 - **Ctrl+C** — Esci: chiede, poi ancora
 - **? / F1** — Aiuto

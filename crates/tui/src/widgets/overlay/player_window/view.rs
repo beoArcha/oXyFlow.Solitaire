@@ -12,7 +12,7 @@ use ratatui::widgets::Paragraph;
 
 use super::super::dialog::{self, BORDER_COLUMNS, Button, Geometry};
 use super::table::{SIGN_COLUMNS, cells, clock, column_widths, headings, table_line, table_width};
-use super::{Focus, PieceRow, PlayerButton, PlayerWindow, rows};
+use super::{Focus, PieceRow, PlayerButton, PlayerWindow, key_line, rows};
 use crate::action::{Nav, SettingsCommand};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -26,9 +26,11 @@ use crate::widgets::text::{pad_right, width as text_width};
 const HEADING_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
 const STATUS_ROWS: u16 = 1;
+const KEY_LINE_ROWS: u16 = 1;
 const SETTING_ROWS: u16 = 1;
 /// Rows of the body that are not pieces.
-const FIXED_ROWS: u16 = HEADING_ROWS + GAP_ROWS + 2 * SETTING_ROWS + GAP_ROWS + STATUS_ROWS;
+const FIXED_ROWS: u16 =
+    HEADING_ROWS + GAP_ROWS + 2 * SETTING_ROWS + GAP_ROWS + STATUS_ROWS + KEY_LINE_ROWS;
 /// Rows of the box around the body: the border, the button row and the gap above it.
 const FRAME_ROWS: u16 = 4;
 /// Rows of the screen that stay free above and below the box.
@@ -60,7 +62,7 @@ pub(super) fn row_areas(body: Rect) -> (Rect, Rect) {
     (timbre.inner(margin), sound.inner(margin))
 }
 
-fn parts(body: Rect) -> [Rect; 7] {
+fn parts(body: Rect) -> [Rect; 8] {
     Layout::vertical([
         Constraint::Length(HEADING_ROWS),
         Constraint::Fill(1),
@@ -69,6 +71,7 @@ fn parts(body: Rect) -> [Rect; 7] {
         Constraint::Length(SETTING_ROWS),
         Constraint::Length(GAP_ROWS),
         Constraint::Length(STATUS_ROWS),
+        Constraint::Length(KEY_LINE_ROWS),
     ])
     .areas(body)
 }
@@ -136,13 +139,19 @@ fn toggle_label(playing: bool) -> String {
 
 fn button_label(button: PlayerButton, playing: bool) -> String {
     match button {
-        PlayerButton::Previous => t("settings.player.previous").into_owned(),
+        PlayerButton::Previous => {
+            let key = primary_key(Nav::Up).unwrap_or_default();
+            keyed(&t("settings.player.previous"), &key)
+        }
         PlayerButton::Toggle => toggle_label(playing),
-        PlayerButton::Next => t("settings.player.next").into_owned(),
-        PlayerButton::Close => tf(
-            "help.rules.close",
-            &[("key", &primary_key(Nav::Back).unwrap_or_default())],
-        ),
+        PlayerButton::Next => {
+            let key = primary_key(Nav::Down).unwrap_or_default();
+            keyed(&t("settings.player.next"), &key)
+        }
+        PlayerButton::Close => {
+            let key = primary_key(Nav::Back).unwrap_or_default();
+            tf("help.rules.close", &[("key", &key)])
+        }
     }
 }
 
@@ -165,7 +174,13 @@ pub(in crate::widgets::overlay) fn geometry_for(
     size: InterfaceSize,
 ) -> Geometry {
     let buttons = buttons(state);
-    let text = u16::try_from(table_width(&state.rows).max(status_width(state))).unwrap_or(u16::MAX);
+    let text = u16::try_from(
+        table_width(&state.rows)
+            .max(status_width(state))
+            .max(rows::row_width(state))
+            .max(key_line::width(state)),
+    )
+    .unwrap_or(u16::MAX);
     let content = text.saturating_add(2 * MARGIN_COLUMNS + BAR_GAP_COLUMNS);
     let resolved = size
         .fit(|scale| dialog::buttons_width(&buttons, scale.dialog) + BORDER_COLUMNS <= area.width);
@@ -223,7 +238,7 @@ pub(in crate::widgets::overlay) fn draw(
 ) {
     let geometry = geometry_for(area, state, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("settings.row.player"), ctx);
-    let [heading, list, .., status] = parts(geometry.body);
+    let [heading, list, .., status, keys] = parts(geometry.body);
     let margin = Margin::new(MARGIN_COLUMNS, 0);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     let blank = " ".repeat(SIGN_COLUMNS);
@@ -242,5 +257,6 @@ pub(in crate::widgets::overlay) fn draw(
         )),
         status.inner(margin),
     );
+    key_line::draw(frame, keys.inner(margin), state, ctx);
     dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
 }
