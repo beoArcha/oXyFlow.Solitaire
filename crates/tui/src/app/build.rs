@@ -147,6 +147,7 @@ impl App {
         app.sync_window_size();
         app.sync_priority();
         app.refresh_view();
+        app.log_startup_summary();
         if let Some(variant) = start_game {
             app.start_from_command_line(variant, start_seed);
         }
@@ -174,7 +175,15 @@ impl App {
             .iter()
             .any(|style| style.id == self.settings.sound_style);
         if !known {
-            self.settings.sound_style = DEFAULT_SOUND_STYLE.to_owned();
+            let requested = std::mem::replace(
+                &mut self.settings.sound_style,
+                DEFAULT_SOUND_STYLE.to_owned(),
+            );
+            tracing::warn!(
+                requested = %requested,
+                fallback = DEFAULT_SOUND_STYLE,
+                "saved sound style is missing; falling back to default"
+            );
         }
     }
 
@@ -182,11 +191,48 @@ impl App {
     fn fit_card_styles(&mut self) {
         let styles = CardStyles::embedded();
         if !styles.has_front(&self.settings.front_style) {
-            self.settings.front_style = DEFAULT_FRONT.to_owned();
+            let requested =
+                std::mem::replace(&mut self.settings.front_style, DEFAULT_FRONT.to_owned());
+            tracing::warn!(
+                kind = "front",
+                requested = %requested,
+                fallback = DEFAULT_FRONT,
+                "saved card style is missing; falling back to default"
+            );
         }
         if !styles.has_back(&self.settings.back_style) {
-            self.settings.back_style = DEFAULT_BACK.to_owned();
+            let requested =
+                std::mem::replace(&mut self.settings.back_style, DEFAULT_BACK.to_owned());
+            tracing::warn!(
+                kind = "back",
+                requested = %requested,
+                fallback = DEFAULT_BACK,
+                "saved card style is missing; falling back to default"
+            );
         }
+    }
+
+    fn log_startup_summary(&self) {
+        tracing::info!(
+            saved_game = self.saved.is_some(),
+            saved_variant = ?self.saved.as_ref().map(|saved| saved.record.variant),
+            saved_moves = self.saved.as_ref().map(|saved| saved.record.cursor),
+            audio_status = ?self.audio.status(),
+            audio_enabled = self.settings.audio.enabled,
+            audio_master = self.settings.audio.master,
+            music_place = ?self.settings.audio.music_place,
+            sound_style = %self.settings.sound_style,
+            terminal = ?self.full_screen.facts.kind,
+            owns_window = self.full_screen.facts.owns_window,
+            glyph_mode = ?self.settings.drawn_glyph_mode(self.console_shows_card_font()),
+            color = ?self.settings.color_depth(&self.caps),
+            unicode = self.caps.unicode,
+            card_font = ?self.full_screen.card_font,
+            console_face = ?self.full_screen.face,
+            front_style = %self.settings.front_style,
+            back_style = %self.settings.back_style,
+            "startup state ready"
+        );
     }
 
     fn load_stored_state(&mut self) {
@@ -200,7 +246,10 @@ impl App {
             }
             Ok(None) => {}
             Err(error) => {
-                tracing::warn!(%error, "stored settings could not be loaded; using defaults");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "stored settings could not be loaded; using defaults"
+                );
                 self.push_alert(Modal::alert("common.error.settings_load"));
             }
         }
@@ -208,7 +257,10 @@ impl App {
         match game_result {
             Ok(saved) => self.saved = saved,
             Err(error) => {
-                tracing::warn!(%error, "saved game could not be loaded");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "saved game could not be loaded"
+                );
                 self.push_alert(Modal::alert("common.error.resume"));
                 if matches!(
                     error,
@@ -224,7 +276,10 @@ impl App {
         match self.storage.borrow().earned_achievements() {
             Ok(earned) => self.latest_achievement = latest_earned(&earned),
             Err(error) => {
-                tracing::warn!(%error, "the earned achievements could not be read for the corner");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the earned achievements could not be read for the corner"
+                );
             }
         }
     }
@@ -279,3 +334,6 @@ impl App {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

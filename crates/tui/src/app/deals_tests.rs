@@ -510,3 +510,21 @@ fn a_stopped_answer_is_ignored_by_search_and_deal_check() {
     assert_eq!(h.app.board().deal(), DealCheck::Checking);
     assert_eq!(proofs(&h), vec![None]);
 }
+
+#[test]
+fn winnable_search_logs_summary_on_cancel() {
+    let mut h = harness_with(true, 120, 40);
+    h.solver.borrow_mut().held = true;
+    h.start_first_game();
+    h.advance(1);
+
+    let recorded = crate::test_support::capture_logs(|| h.press(KeyCode::Esc));
+
+    let summary = recorded
+        .iter()
+        .find(|e| e.level == tracing::Level::INFO && e.message.contains("winnable search finished"))
+        .expect("winnable search summary");
+    assert_eq!(summary.field("outcome"), Some("cancelled"), "{summary:?}");
+    assert!(summary.field("tried").is_some(), "{summary:?}");
+    assert!(summary.field("elapsed_ms").is_some(), "{summary:?}");
+}

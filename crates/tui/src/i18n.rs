@@ -95,7 +95,11 @@ fn catalog(locale: Locale) -> &'static Catalog {
     CATALOGS[locale.index()].get_or_init(|| match load_catalog(locale) {
         Ok(catalog) => catalog,
         Err(error) => {
-            tracing::error!(locale = locale.id(), %error, "embedded locale is broken");
+            tracing::error!(
+                locale = locale.id(),
+                error = &error as &dyn std::error::Error,
+                "embedded locale is broken"
+            );
             Catalog::new()
         }
     })

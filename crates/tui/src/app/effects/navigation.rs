@@ -5,19 +5,6 @@ use super::super::{App, Modal};
 use crate::action::Screen;
 use crate::export::ExportRequest;
 
-/// The text of `error` with every source under it, for one log line: `Display` of an
-/// [`crate::export::ExportError`] names the step, and the sources name the cause.
-fn cause_chain(error: &dyn std::error::Error) -> String {
-    let mut text = error.to_string();
-    let mut next = error.source();
-    while let Some(error) = next {
-        text.push_str(": ");
-        text.push_str(&error.to_string());
-        next = error.source();
-    }
-    text
-}
-
 impl App {
     pub(in crate::app) fn goto(&mut self, screen: Screen) {
         if self.screen == Screen::Board && screen != Screen::Board {
@@ -56,7 +43,10 @@ impl App {
         match result {
             Ok(records) => self.screens.stats.show(records),
             Err(error) => {
-                tracing::warn!(%error, "the game history could not be read");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the game history could not be read"
+                );
                 self.screens.stats.show_failure();
             }
         }
@@ -67,7 +57,10 @@ impl App {
         match result {
             Ok(earned) => self.screens.achievements.show(earned),
             Err(error) => {
-                tracing::warn!(%error, "earned achievements could not be read");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "earned achievements could not be read"
+                );
                 self.screens.achievements.show_failure();
             }
         }
@@ -76,7 +69,10 @@ impl App {
     pub(super) fn clear_history(&mut self) {
         let result = self.storage.borrow_mut().clear_history();
         if let Err(error) = result {
-            tracing::warn!(%error, "the game history could not be cleared");
+            tracing::warn!(
+                error = &error as &dyn std::error::Error,
+                "the game history could not be cleared"
+            );
             self.push_alert(Modal::alert("common.error.clear_history"));
             return;
         }
@@ -92,7 +88,10 @@ impl App {
     pub(in crate::app) fn refresh_menu_history(&mut self) {
         let history = self.storage.borrow().history();
         if let Err(error) = &history {
-            tracing::warn!(%error, "the game history could not be read");
+            tracing::warn!(
+                error = error as &dyn std::error::Error,
+                "the game history could not be read"
+            );
         }
         let fresh_seed = match &history {
             Ok(games) if !games.is_empty() => (self.seeds)(),
@@ -109,7 +108,10 @@ impl App {
         let copied = match self.clipboard.copy(&seed.to_string()) {
             Ok(()) => true,
             Err(error) => {
-                tracing::warn!(%error, "the seed could not be copied");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the seed could not be copied"
+                );
                 false
             }
         };
@@ -134,7 +136,7 @@ impl App {
             Ok(name) => Some(name),
             Err(error) => {
                 tracing::warn!(
-                    error = %cause_chain(&error),
+                    error = &error as &dyn std::error::Error,
                     "the game could not be exported"
                 );
                 None
@@ -146,10 +148,10 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use std::error::Error;
+    use tracing::Level;
 
-    use super::*;
-    use crate::export::ExportError;
+    use crate::export::{ExportError, ExportRequest, Exporter};
+    use crate::test_support::{Harness, capture_logs};
 
     #[derive(Debug, thiserror::Error)]
     #[error("the export of `{game}` is not valid JSON")]
@@ -157,18 +159,40 @@ mod tests {
         game: String,
     }
 
+    struct FailingExporter;
+
+    impl Exporter for FailingExporter {
+        fn export(&mut self, _request: ExportRequest<'_>) -> Result<String, ExportError> {
+            Err(ExportError::Io(std::io::Error::other(Invalid {
+                game: "klondike_one".to_owned(),
+            })))
+        }
+    }
+
     #[test]
-    fn one_log_line_names_the_step_and_every_cause_under_it() {
-        let inner = Invalid {
-            game: "klondike_one".to_owned(),
-        };
-        let error = ExportError::Io(std::io::Error::other(inner));
-        let chain = cause_chain(&error);
-        assert_eq!(
-            chain,
-            "the export could not be written: the export of `klondike_one` is not valid JSON"
+    fn export_failure_logs_the_step_and_its_source_chain() {
+        let mut h = Harness::new();
+        h.app.exporter = Box::new(FailingExporter);
+        h.press(ratatui::crossterm::event::KeyCode::Enter);
+        h.press(ratatui::crossterm::event::KeyCode::Enter);
+
+        let events = capture_logs(|| h.app.export_game());
+
+        let warn = events
+            .iter()
+            .find(|e| {
+                e.level == Level::WARN && e.message.contains("the game could not be exported")
+            })
+            .expect("export warning");
+        assert!(
+            warn.error_chain
+                .iter()
+                .any(|c| c.contains("the export could not be written")),
+            "{warn:?}"
         );
-        assert!(chain.contains("klondike_one"));
-        assert!(error.source().is_some(), "the io error keeps its source");
+        assert!(
+            warn.error_chain.iter().any(|c| c.contains("klondike_one")),
+            "{warn:?}"
+        );
     }
 }

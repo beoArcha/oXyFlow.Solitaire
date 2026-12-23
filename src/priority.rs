@@ -90,19 +90,35 @@ impl PriorityControl for ProcessControl {
         let value = native_value(self.native.flavour(), level);
         match self.native.set_process(value) {
             Ok(()) => {
-                tracing::debug!(
-                    level = level.flag_name(),
-                    value,
-                    "the process priority is set"
-                );
+                if level == ProcessPriority::Normal {
+                    tracing::debug!(
+                        level = level.flag_name(),
+                        value,
+                        "the process priority is set"
+                    );
+                } else {
+                    tracing::info!(
+                        level = level.flag_name(),
+                        value,
+                        "the process priority is set"
+                    );
+                }
                 PriorityOutcome::Applied
             }
             Err(PriorityError::Denied(error)) => {
-                tracing::info!(level = level.flag_name(), %error, "the priority needs privileges");
+                tracing::info!(
+                    level = level.flag_name(),
+                    error = &error as &dyn std::error::Error,
+                    "the priority needs privileges"
+                );
                 PriorityOutcome::NeedsPrivileges
             }
             Err(error) => {
-                tracing::info!(level = level.flag_name(), %error, "the priority was refused");
+                tracing::info!(
+                    level = level.flag_name(),
+                    error = &error as &dyn std::error::Error,
+                    "the priority was refused"
+                );
                 PriorityOutcome::Failed
             }
         }
@@ -114,7 +130,10 @@ impl PriorityControl for ProcessControl {
 pub fn lower_solver_thread(native: &dyn Native) {
     match native.lower_current_thread() {
         Ok(()) => tracing::debug!("the solver thread runs below the UI thread"),
-        Err(error) => tracing::info!(%error, "the solver thread keeps the process priority"),
+        Err(error) => tracing::info!(
+            error = &error as &dyn std::error::Error,
+            "the solver thread keeps the process priority"
+        ),
     }
 }
 

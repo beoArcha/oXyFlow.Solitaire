@@ -447,3 +447,83 @@ fn a_light_position_query_does_not_stop_a_heavy_deals_search() {
         "light position query should not stop heavy deals search; log={log:?}"
     );
 }
+
+fn capture_solver_logs(level: tracing::Level, f: impl FnOnce()) -> String {
+    use std::io;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Default)]
+    struct Buf(Arc<Mutex<Vec<u8>>>);
+    struct Guard(Arc<Mutex<Vec<u8>>>);
+
+    impl io::Write for Guard {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if let Ok(mut guard) = self.0.lock() {
+                guard.extend_from_slice(buf);
+            }
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Buf {
+        type Writer = Guard;
+        fn make_writer(&'a self) -> Self::Writer {
+            Guard(Arc::clone(&self.0))
+        }
+    }
+
+    let buffer = Buf::default();
+    let subscriber = tracing_subscriber::fmt()
+        .with_writer(buffer.clone())
+        .with_ansi(false)
+        .with_max_level(level)
+        .finish();
+    tracing::subscriber::with_default(subscriber, || {
+        tracing::callsite::rebuild_interest_cache();
+        f();
+    });
+    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[test]
+fn slow_solve_logs_warning_at_limit_and_fast_solve_logs_debug() {
+    let q = query(42, Variant::FreeCell(FreeCellRules::Classic), 7);
+    let answer = Answer {
+        proof: Proof::Winnable,
+        nodes: 123,
+        ..Answer::unknown(42)
+    };
+
+    let warn_log = capture_solver_logs(tracing::Level::INFO, || {
+        log_solve(
+            Lane::Deals,
+            &q,
+            &answer,
+            Duration::from_millis(SLOW_SOLVE_WARN_MS),
+        );
+        log_solve(
+            Lane::Deals,
+            &q,
+            &answer,
+            Duration::from_millis(SLOW_SOLVE_WARN_MS - 1),
+        );
+    });
+    let debug_log = capture_solver_logs(tracing::Level::DEBUG, || {
+        log_solve(Lane::Deals, &q, &answer, Duration::from_millis(12));
+    });
+
+    assert!(warn_log.contains("WARN"), "{warn_log}");
+    assert!(
+        warn_log.contains("solver query took unusually long"),
+        "{warn_log}"
+    );
+    assert!(warn_log.contains("elapsed_ms=10000"), "{warn_log}");
+    assert!(!warn_log.contains("solver query finished"), "{warn_log}");
+    assert!(debug_log.contains("DEBUG"), "{debug_log}");
+    assert!(debug_log.contains("solver query finished"), "{debug_log}");
+    assert!(debug_log.contains("elapsed_ms=12"), "{debug_log}");
+}

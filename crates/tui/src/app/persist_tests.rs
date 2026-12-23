@@ -270,3 +270,34 @@ fn an_unrestorable_save_is_removed_and_closed_in_the_history() {
         Some((Outcome::Abandoned, 8_000))
     );
 }
+
+#[test]
+fn abandoning_a_saved_game_for_a_new_one_logs_game_finished_at_info() {
+    let variant = Variant::FreeCell(oxysol_core::FreeCellRules::Classic);
+    let storage = MemoryStorage {
+        game: Some(SavedGame {
+            id: GameId(12),
+            record: Session::new(variant, 5).record(),
+            elapsed_ms: 4_000,
+            undo_allowed: true,
+        }),
+        history: vec![HistoryRow::open(12, variant, 5)],
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);
+
+    let recorded = crate::test_support::capture_logs(|| {
+        h.app.apply(Effect::Start {
+            variant,
+            seed: Some(9),
+            undo_allowed: true,
+        });
+    });
+
+    let finished = recorded
+        .iter()
+        .find(|e| e.level == tracing::Level::INFO && e.message.contains("game finished"))
+        .expect("game finished event");
+    assert_eq!(finished.field("id"), Some("12"), "{finished:?}");
+    assert_eq!(finished.field("outcome"), Some("Abandoned"), "{finished:?}");
+}

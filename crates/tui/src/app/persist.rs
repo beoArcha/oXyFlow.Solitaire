@@ -91,11 +91,9 @@ impl App {
             return;
         }
         let elapsed_ms = millis(self.screens.board.elapsed(self.now));
-        let moves = self
-            .screens
-            .board
-            .session()
-            .map_or(0, |s| move_count(s.moves_made()));
+        let session = self.screens.board.session();
+        let variant = session.map(|s| s.variant());
+        let moves = session.map_or(0, |s| move_count(s.moves_made()));
         self.write_assist(id);
         let finished = self
             .storage
@@ -104,6 +102,14 @@ impl App {
         self.note_write(finished, "the won game could not be recorded");
         let cleared = self.storage.borrow_mut().clear_game();
         self.note_write(cleared, "the saved game could not be removed");
+        tracing::info!(
+            id = id.0,
+            ?variant,
+            outcome = ?Outcome::Won,
+            elapsed_ms,
+            moves,
+            "game finished"
+        );
     }
 
     /// Restarts the running game. In a game without undo the restart is counted and written at
@@ -130,7 +136,10 @@ impl App {
         match self.storage.borrow().game_counters(id) {
             Ok(counters) => counters.unwrap_or_default(),
             Err(error) => {
-                tracing::warn!(%error, "the counters of the saved game could not be read");
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the counters of the saved game could not be read"
+                );
                 GameCounters::default()
             }
         }
@@ -152,6 +161,14 @@ impl App {
         self.note_write(finished, "the abandoned game could not be recorded");
         let cleared = self.storage.borrow_mut().clear_game();
         self.note_write(cleared, "the saved game could not be removed");
+        tracing::info!(
+            id = saved.id.0,
+            variant = ?saved.record.variant,
+            outcome = ?Outcome::Abandoned,
+            elapsed_ms = saved.elapsed_ms,
+            moves,
+            "game finished"
+        );
     }
 
     /// Drops a save that cannot be used. The caller alerts the player; a failure here is only
@@ -169,7 +186,10 @@ impl App {
         let cleared = self.storage.borrow_mut().clear_game();
         let result = finished.and(cleared);
         if let Err(error) = result {
-            tracing::warn!(%error, "the unusable saved game could not be removed");
+            tracing::warn!(
+                error = &error as &dyn std::error::Error,
+                "the unusable saved game could not be removed"
+            );
         }
     }
 
@@ -183,7 +203,7 @@ impl App {
                     return;
                 }
                 self.writes_failed.push(what);
-                tracing::warn!(%error, "{what}");
+                tracing::warn!(error = &error as &dyn std::error::Error, "{what}");
                 self.push_alert(Modal::alert(WRITE_FAILED_ALERT));
             }
         }

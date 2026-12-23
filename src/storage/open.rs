@@ -40,7 +40,7 @@ pub(super) fn open_database(database: &Path) -> Result<OpenedDatabase, Fault> {
 
 fn quarantine_and_reopen(database: &Path, fault: Fault) -> Result<OpenedDatabase, Fault> {
     tracing::warn!(
-        error = %fault,
+        error = &fault as &dyn std::error::Error,
         "the database file is damaged; it is set aside and a new empty one is opened"
     );
     let quarantine = quarantine_path(database);
@@ -54,9 +54,39 @@ fn quarantine_and_reopen(database: &Path, fault: Fault) -> Result<OpenedDatabase
 }
 
 fn connect(database: &Path) -> Result<Connection, Fault> {
-    let mut conn = Connection::open(database)?;
+    let mut conn = Connection::open(database).map_err(|error| open_error(database, error))?;
     migrate(&mut conn)?;
     Ok(conn)
+}
+
+fn open_error(database: &Path, error: rusqlite::Error) -> Fault {
+    let name = crate::paths::file_name(database);
+    let sanitized = match error {
+        rusqlite::Error::SqliteFailure(failure, Some(message)) => rusqlite::Error::SqliteFailure(
+            failure,
+            Some(strip_open_path(database, &name, &message)),
+        ),
+        rusqlite::Error::InvalidPath(_) => rusqlite::Error::InvalidPath(PathBuf::from(name)),
+        other => other,
+    };
+    Fault::Sqlite(sanitized)
+}
+
+fn strip_open_path(database: &Path, name: &str, message: &str) -> String {
+    let full = database.to_string_lossy();
+    let slash = full.replace('\\', "/");
+    let backslash = full.replace('/', "\\");
+    for candidate in [full.as_ref(), slash.as_str(), backslash.as_str()] {
+        if message.contains(candidate) {
+            return message.replace(candidate, name);
+        }
+    }
+    if let Some(prefix) = message.strip_suffix(name)
+        && let Some((head, _)) = prefix.rsplit_once(": ")
+    {
+        return format!("{head}: {name}");
+    }
+    message.to_owned()
 }
 
 /// Moves the journal files a damaged database may have left beside it to the set-aside name
@@ -93,7 +123,7 @@ fn remove_older_journal(target: &Path) {
         && remove_error.kind() != std::io::ErrorKind::NotFound
     {
         tracing::warn!(
-            error = %remove_error,
+            error = &remove_error as &dyn std::error::Error,
             "an older set-aside journal could not be removed"
         );
     }
@@ -119,5 +149,27 @@ mod tests {
             b"last changes"
         );
         assert!(!suffixed(&quarantine, "-wal").exists());
+    }
+
+    #[test]
+    fn failed_open_keeps_sqlite_code_and_file_name_without_parent_folder() {
+        let dir = tempfile::tempdir().expect("a temporary folder");
+        let database = dir.path().join("oxysol.db");
+        std::fs::create_dir(&database).expect("a directory blocking the database file");
+
+        let err = match connect(&database) {
+            Ok(_) => panic!("opening a directory as a database must fail"),
+            Err(err) => err,
+        };
+        let storage_err = oxysol_tui::StorageError::from(err);
+        let text = storage_err.to_string();
+        let parent = dir.path().to_string_lossy();
+
+        assert!(text.contains("oxysol.db"), "{text}");
+        assert!(text.contains("Error code"), "{text}");
+        assert!(
+            !text.contains(parent.as_ref()),
+            "parent folder leaked into error: {text}"
+        );
     }
 }

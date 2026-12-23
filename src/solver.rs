@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use oxysol_tui::{Answer, Lane, Query, Solver, solve_query};
 use thiserror::Error;
@@ -20,6 +21,10 @@ use crate::priority::{Native, SystemPriority, lower_solver_thread};
 const DEALS_THREAD: &str = "oxysol-solver";
 /// The name of the thread of the position lane.
 const POSITION_THREAD: &str = "oxysol-solver-position";
+/// Elapsed time above which a single solver query is logged as slow. The solver aims for at most
+/// 3 seconds on 90% of deals and at most 10 seconds in the worst case, so warnings fire only
+/// beyond that ceiling.
+const SLOW_SOLVE_WARN_MS: u64 = 10_000;
 
 /// A worker thread could not be started.
 #[derive(Debug, Error)]
@@ -188,7 +193,10 @@ impl WorkerContext {
         if let Some(events) = &self.events
             && let Err(error) = events.send(event)
         {
-            tracing::debug!(%error, "test observer channel closed");
+            tracing::debug!(
+                error = &error as &dyn std::error::Error,
+                "test observer channel closed"
+            );
         }
     }
 }
@@ -197,6 +205,37 @@ enum JobOutcome {
     Done(Answer),
     Cancelled,
     Retry,
+}
+
+fn log_solve(lane: Lane, query: &Query, answer: &Answer, elapsed: Duration) {
+    let elapsed_ms = u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX);
+    let (id, variant, seed) = (query.id, query.variant, query.seed);
+    let (proof, nodes, stopped) = (answer.proof, answer.nodes, answer.stopped);
+    if elapsed_ms >= SLOW_SOLVE_WARN_MS {
+        tracing::warn!(
+            ?lane,
+            id,
+            ?variant,
+            seed,
+            elapsed_ms,
+            ?proof,
+            nodes,
+            stopped,
+            "solver query took unusually long"
+        );
+    } else {
+        tracing::debug!(
+            ?lane,
+            id,
+            ?variant,
+            seed,
+            elapsed_ms,
+            ?proof,
+            nodes,
+            stopped,
+            "solver query finished"
+        );
+    }
 }
 
 fn run_once(ctx: &WorkerContext, job: &Job) -> JobOutcome {
@@ -209,7 +248,11 @@ fn run_once(ctx: &WorkerContext, job: &Job) -> JobOutcome {
     };
     #[cfg(test)]
     ctx.notify(WorkEvent::Started(ctx.lane, job.query.id));
+    let started = tracing::enabled!(tracing::Level::WARN).then(Instant::now);
     let answer = ctx.solve(job, heavy);
+    if let Some(started) = started {
+        log_solve(ctx.lane, &job.query, &answer, started.elapsed());
+    }
     #[cfg(test)]
     ctx.notify(WorkEvent::Finished {
         lane: ctx.lane,
