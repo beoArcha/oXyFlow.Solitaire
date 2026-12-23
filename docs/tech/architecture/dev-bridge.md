@@ -99,7 +99,7 @@ A place is a cell (`x` and `y`, or `to_x` and `to_y` for the end of a `drag`) or
 The ids are the same in every language. On top of that:
 
 - An open window offers only its own places. A help window docked at the side leaves the screen beside it, so both are listed; the names of the help window start with `help_window.`.
-- A slider that cannot be used now, for example without sound (`sound` of `start`), is an `entry` with the same id: a click on it only shows why.
+- A slider that cannot be used now, for example without sound (`sound` of `start`), is an `entry` with the same id: a click on it only shows why. The win screen is the exception: without sound it offers no sound controls, so `win_volume`, `mute_now` and `mute_always` are not targets there at all.
 - The solver answers of the quick options (`answers`) are listed only while a check runs: a click on them stops it.
 - What is scrolled out of view is not in the list, and neither are the scroll bars: use `scroll_up` and `scroll_down`, or a `drag` between cells.
 - A game in a history is named by its place in the list (`game.1`), a deal of a chosen level by its seed (`seed.40`).

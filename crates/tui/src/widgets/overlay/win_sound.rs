@@ -34,6 +34,7 @@ pub struct WinState {
     pub muted_now: bool,
     pub stop_sound: bool,
     pub refused: bool,
+    pub undo_note: bool,
     pub sound_row: SoundRow,
 }
 
@@ -52,6 +53,7 @@ impl Default for WinState {
             muted_now: false,
             stop_sound: false,
             refused: false,
+            undo_note: false,
             sound_row: SoundRow::default(),
         }
     }
@@ -87,6 +89,7 @@ impl WinState {
             muted_now: false,
             stop_sound: false,
             refused: false,
+            undo_note: false,
             sound_row: SoundRow::default(),
         }
     }
@@ -216,6 +219,11 @@ impl WinState {
             ..self.win_channel
         };
         self.apply_win_channel(focus, next);
+    }
+
+    pub fn note_undo(&mut self) {
+        self.undo_note = true;
+        self.refused = true;
     }
 
     pub fn step_volume(&mut self, forward: bool) {

@@ -92,6 +92,7 @@ targets_other = "{count} doelen"
 [status]
 no_targets = "Deze kaarten kunnen nergens heen."
 nothing_to_undo = "Niets om ongedaan te maken."
+won_no_undo = "Het spel is gewonnen, dus er is niets om ongedaan te maken."
 nothing_to_redo = "Niets om opnieuw te doen."
 no_hint = "Geen hint beschikbaar."
 best_move_off = "Beste zet staat uit in Instellingen."

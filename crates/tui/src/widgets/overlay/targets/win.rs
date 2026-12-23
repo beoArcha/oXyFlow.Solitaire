@@ -12,14 +12,11 @@ pub(super) fn regions(dialog: &WinDialog, shown: &Shown, regions: &mut Regions) 
         let mut row = dialog.win.sound_row.clone();
         win_controls::record_slider(&mut row, &dialog.win, dialog.focus, controls.slider);
         row.dev_regions(name(win::WIN_SLIDER), false, regions);
+        regions.button(name(win::MUTE_NOW), controls.mute_now);
+        regions.button(name(win::MUTE_ALWAYS), controls.mute_always);
     }
     if let Some(rect) = controls.skip {
         regions.button(name(win::SKIP), rect);
-    }
-    regions.button(name(win::MUTE_NOW), controls.mute_now);
-    regions.button(name(win::MUTE_ALWAYS), controls.mute_always);
-    if !dialog.win.sound_controls_active() {
-        regions.entry(name(win::WIN_SLIDER), controls.slider);
     }
     let buttons = [win::NEW_GAME, win::SAME_SEED, win::MENU].map(name);
     button_regions(&buttons, &layout.geometry, regions);

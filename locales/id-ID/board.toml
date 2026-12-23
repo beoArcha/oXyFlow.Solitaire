@@ -91,6 +91,7 @@ targets_other = "{count} target"
 [status]
 no_targets = "Kartu ini tidak punya target."
 nothing_to_undo = "Tidak ada yang bisa diurungkan."
+won_no_undo = "Permainan sudah dimenangkan, jadi tidak ada yang bisa diurungkan."
 nothing_to_redo = "Tidak ada yang bisa diulangi."
 no_hint = "Tidak ada petunjuk."
 best_move_off = "Langkah terbaik nonaktif di Pengaturan."

@@ -70,6 +70,30 @@ fn a_new_achievement_appears_in_the_corner_right_after_the_win() {
 }
 
 #[test]
+fn after_a_win_the_board_corner_behind_the_win_screen_shows_the_newest_achievement() {
+    let mut h = harness_one_move_from_win(true, 1);
+    h.app.apply(Effect::Apply(Settings {
+        interface_size: crate::layout::InterfaceSize::XL,
+        ..h.app.settings().clone()
+    }));
+    h.resize(200, 60);
+    h.advance(1);
+    assert!(h.app.board().is_won());
+    assert!(matches!(h.app.modal(), Some(Modal::Win(_))));
+    assert_eq!(
+        h.app.latest_achievement().map(|latest| latest.id),
+        Some(ids::WIN_WITHOUT_HELP)
+    );
+    let heading = h
+        .lines()
+        .into_iter()
+        .find(|line| line.contains("Game") && line.contains("new game"))
+        .expect("the Game compartment heading row");
+    assert!(heading.contains("Win without help"), "{heading:?}");
+    assert!(!heading.contains("First win"), "{heading:?}");
+}
+
+#[test]
 fn the_header_row_shows_the_corner_at_its_right_end() {
     let storage = storage_with_earned(&[(ids::FIRST_GAME, 100), (ids::FIRST_WIN, 200)]);
     let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);

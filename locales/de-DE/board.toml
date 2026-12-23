@@ -92,6 +92,7 @@ targets_other = "{count} Ziele"
 [status]
 no_targets = "Diese Karten können nirgends abgelegt werden."
 nothing_to_undo = "Nichts zum Rückgängigmachen."
+won_no_undo = "Das Spiel ist gewonnen, also gibt es nichts rückgängig zu machen."
 nothing_to_redo = "Nichts zum Wiederholen."
 no_hint = "Kein Hinweis verfügbar."
 best_move_off = "Bester Zug ist in den Einstellungen aus."

@@ -92,6 +92,7 @@ targets_other = "{count} hedef"
 [status]
 no_targets = "Bu kartların gidebileceği yer yok."
 nothing_to_undo = "Geri alınacak hamle yok."
+won_no_undo = "Oyun kazanıldı, bu yüzden geri alınacak hamle yok."
 nothing_to_redo = "Yinelenecek hamle yok."
 no_hint = "İpucu yok."
 best_move_off = "En iyi hamle Ayarlar'da kapalı."
