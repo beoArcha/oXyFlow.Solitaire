@@ -1,13 +1,12 @@
-# Capturas de tela e animações
+# Imagens
 
-Todas as imagens desta página são geradas a partir do jogo de verdade por `cargo xtask-art screenshots`, então mostram
-o que o programa desenha.
+O próprio jogo desenha cada imagem desta página, então é isso que você vai ver.
 
 ## Jogos
 
 ### Klondike
 
-![Klondike com o painel do guia e o painel de jogadas possíveis ao lado da mesa](../img/pt/klondike.svg)
+![Klondike com os painéis do guia e das jogadas possíveis ao lado da mesa](../img/pt/klondike.svg)
 
 ### Spider
 
@@ -61,31 +60,31 @@ o que o programa desenha.
 
 ### Configurações
 
-![A tela de configurações](../img/pt/settings.svg)
+![A tela de Configurações](../img/pt/settings.svg)
 
 ### Ajuda
 
-![A janela de ajuda com a lista de todas as teclas](../img/pt/help.svg)
+![A janela de Ajuda listando cada tecla](../img/pt/help.svg)
 
 ### Dicas e o painel do guia
 
-![Uma dica marcada na mesa e explicada no painel do guia](../img/pt/guide.svg)
+![Uma dica marcada na mesa, explicada no painel do guia](../img/pt/guide.svg)
 
 ### Conquistas
 
-![A tela de conquistas](../img/pt/achievements.svg)
+![A tela de Conquistas](../img/pt/achievements.svg)
 
 ## Animações
 
 ### Uma jogada
 
-![Animação: o cursor pega o ás de paus e o coloca em uma fundação](../img/pt/anim-move.svg)
+![Animação: o cursor pega o ás de paus e o solta em uma fundação](../img/pt/anim-move.svg)
 
-Se o seu sistema pede movimento reduzido, as animações mostram o último quadro em vez de se mover.
+Se o seu sistema pedir movimento reduzido, as animações mostram o último quadro em vez de se mover.
 
-## Temas
+## Temas {#themes}
 
-Os sete temas, cada um na mesma posição:
+Sete dos onze temas, cada um com as mesmas cartas:
 
 ![O tema Escuro](../img/pt/theme-dark.svg)
 
