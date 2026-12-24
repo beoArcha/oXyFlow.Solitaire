@@ -1,6 +1,7 @@
 //! The `docs` command: what a documentation-only pull request runs instead of the full build.
 //! The conflict-marker and decision-ID lints, then a relative-link check over `docs/**/*.md`,
-//! `README.md` and `AGENTS.md`. Anchors are not checked.
+//! `README.md` and `AGENTS.md`. Anchors are not checked. The pages of the player site are left out: their
+//! build adds pages that are not in git, and the job `site` checks the links of the finished site.
 
 use std::fs;
 use std::path::{Component, Path, PathBuf};
@@ -11,6 +12,7 @@ use crate::lint::{self, Finding, Severity};
 
 const RULE: &str = "links";
 const ROOT_FILES: [&str; 2] = ["README.md", "AGENTS.md"];
+const SITE_PAGES: &str = "docs/site/src/";
 
 pub fn run(root: &Path) -> Result<(), XtaskError> {
     let mut findings = lint::text_findings(root)?;
@@ -62,7 +64,8 @@ fn markdown_files(root: &Path) -> Result<Vec<PathBuf>, XtaskError> {
 }
 
 fn is_checked(name: &str) -> bool {
-    ROOT_FILES.contains(&name) || (name.starts_with("docs/") && name.ends_with(".md"))
+    ROOT_FILES.contains(&name)
+        || (name.starts_with("docs/") && name.ends_with(".md") && !name.starts_with(SITE_PAGES))
 }
 
 /// Findings for every relative link or image target in `text` that `exists` does not know.
