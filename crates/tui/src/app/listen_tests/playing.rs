@@ -122,3 +122,34 @@ fn the_playing_line_fits_at_100_by_30_in_every_locale_and_moves_no_row() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
+    let pieces = || [winter_win_pieces(), sound_pieces()].concat();
+    let holidays = "audio.genre.holiday";
+    for (choice, title, group) in [
+        (
+            CelebrationChoice::WinterHolidays,
+            "The Old Year Goes",
+            holidays,
+        ),
+        (
+            CelebrationChoice::DrumRoll,
+            "Full Table",
+            "settings.celebration.drum_roll",
+        ),
+        (
+            CelebrationChoice::Trumpets,
+            "Kings in Order",
+            "settings.celebration.trumpets",
+        ),
+    ] {
+        let mut settings = music_on();
+        settings.celebrations = choice.to_families();
+        let (mut h, _) = open_sound_tab_with(settings, AudioStatus::Ready, pieces());
+        focus(&mut h, Field::Sound(SoundField::Celebration));
+        press_listen(&mut h);
+        let expected = line(title, &t(group), 1, 2);
+        assert!(h.text().contains(&expected), "{expected}");
+    }
+}

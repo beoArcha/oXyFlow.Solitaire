@@ -233,6 +233,22 @@ file = "win/drum_roll_2.mid"
 sha512 = "13578f96abb2a8b5754736d2925ce74dfe61bd7d53812ba811a41976cd0999e57ea2c30bf9fd7d1a617caab535f8a8590532f79100d0d5103393ace9d5ce71aa"
 
 [[sound]]
+id = "eve_of_yule"
+kind = "win"
+title = "Stockings by the Fire"
+tags = ["trumpets", "winter"]
+file = "win/eve_of_yule.mid"
+sha512 = "8c437f912e290ce99909a5a74a32e4e78f791a36659f4d27bd2017e4258ba423adf6d67687a03b3bfbe03d494e042f80e22158755cc8df2b9ef9162c55294ac0"
+
+[[sound]]
+id = "fireworks_eve"
+kind = "win"
+title = "The Old Year Goes"
+tags = ["drums", "winter"]
+file = "win/fireworks_eve.mid"
+sha512 = "f17eafe83f7a0b40c0d3c6ff7fe3f51f9d315c75774c3f3c21d418c66ffa6809ffb6247dfc9f010b9e75ef563ee9ae8bb0e59ccc6e62cf2b2db2059f2402bab9"
+
+[[sound]]
 id = "trumpets_1"
 kind = "win"
 title = "Kings in Order"

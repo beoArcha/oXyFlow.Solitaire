@@ -254,11 +254,38 @@ pub fn sound_pieces() -> Vec<PieceInfo> {
         ("trumpets_2", "Royal Finish", &["win", "trumpets"][..], 18),
     ]
     .into_iter()
-    .map(|(id, title, tags, seconds)| PieceInfo {
+    .map(piece)
+    .collect()
+}
+
+/// The win pieces of the winter holidays, which are not among [`sound_pieces`].
+#[cfg(test)]
+pub(crate) fn winter_win_pieces() -> Vec<PieceInfo> {
+    [
+        (
+            "fireworks_eve",
+            "The Old Year Goes",
+            &["win", "drums", "winter"][..],
+            13,
+        ),
+        (
+            "eve_of_yule",
+            "Stockings by the Fire",
+            &["win", "trumpets", "winter"][..],
+            12,
+        ),
+    ]
+    .into_iter()
+    .map(piece)
+    .collect()
+}
+
+#[cfg(test)]
+fn piece((id, title, tags, seconds): (&str, &str, &[&str], u64)) -> PieceInfo {
+    PieceInfo {
         id: id.to_owned(),
         title: title.to_owned(),
         tags: tags.iter().map(|tag| (*tag).to_owned()).collect(),
         length: Duration::from_secs(seconds),
-    })
-    .collect()
+    }
 }

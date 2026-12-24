@@ -5,15 +5,14 @@
 use ratatui::layout::Rect;
 
 use super::{App, Modal};
-use crate::app::listen::piece_group;
+use crate::app::listen::PieceGroup;
 use crate::audio::{AudioStatus, MusicGenre, MusicPlace, PieceInfo};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
-use crate::settings::{CelebrationFamily, Settings, SoundField, Step};
+use crate::settings::{Settings, SoundField, Step};
 use crate::widgets::overlay::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 
 const TAG_WIN: &str = "win";
 const TAG_MAIN_MENU: &str = "main-menu";
-const TAG_DRUMS: &str = "drums";
 
 impl App {
     /// Brings the player window and the sound in step: it runs after every input and whenever a
@@ -120,7 +119,7 @@ fn piece_row(piece: &PieceInfo, settings: &Settings, status: AudioStatus) -> Pie
     PieceRow {
         id: piece.id.clone(),
         title: piece.title.clone(),
-        group_key: piece_group(piece).map(|(_, key)| key),
+        group_key: PieceGroup::of(piece).map(PieceGroup::label_key),
         place_key,
         allowed,
         length: piece.length,
@@ -146,10 +145,8 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, bool) {
 
 /// Whether the win celebration may take the family of `piece`.
 fn family_is_chosen(piece: &PieceInfo, settings: &Settings) -> bool {
-    let family = if has_tag(piece, TAG_DRUMS) {
-        CelebrationFamily::DrumRoll
-    } else {
-        CelebrationFamily::Trumpets
-    };
-    settings.win_families().contains(family)
+    match PieceGroup::of(piece) {
+        Some(PieceGroup::Win(family)) => settings.win_families().contains(family),
+        Some(PieceGroup::Genre(_)) | None => false,
+    }
 }

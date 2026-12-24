@@ -16,6 +16,35 @@ fn snapshot(id: CelebrationId, index: usize, settings: &Settings, unicode: bool)
     format!("\n{}\n", shown.rows().join("\n"))
 }
 
+/// Compares the color of every mark in the last frame with `map`: `A` is the accent color, `T` the
+/// text color and `M` the muted one.
+fn assert_colors(id: CelebrationId, map: [&str; 9]) {
+    i18n::set_locale(Locale::EnUs);
+    let frames = spec(id).frames;
+    let last = spec(id).static_index();
+    for settings in [Settings::default(), low_vision()] {
+        let shown = show(id, frames, last, &settings, true, AudioStatus::Ready);
+        let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
+            .with_low_vision(settings.low_vision);
+        let (left, top) = shown.place_of(frames[last].unicode[0]);
+        for (row, (line, letters)) in frames[last].unicode.iter().zip(map).enumerate() {
+            for (column, (mark, letter)) in line.chars().zip(letters.chars()).enumerate() {
+                let token = match letter {
+                    'A' => Token::Accent,
+                    'T' => Token::Text,
+                    'M' => Token::TextMuted,
+                    _ => {
+                        assert_eq!(mark, ' ', "row {row}, column {column}");
+                        continue;
+                    }
+                };
+                let color = shown.color_at(left + column, top + row);
+                assert_eq!(color, theme.color(token), "row {row}, column {column}");
+            }
+        }
+    }
+}
+
 #[test]
 fn the_clock_strikes_after_twelve_tenths_of_a_second() {
     let frames = spec(CelebrationId::FireworksEve).frames;
@@ -41,28 +70,20 @@ fn only_the_sky_of_fireworks_eve_changes() {
 
 #[test]
 fn fireworks_eve_colors_the_sky_the_tower_and_the_houses_apart() {
-    i18n::set_locale(Locale::EnUs);
-    let id = CelebrationId::FireworksEve;
-    for settings in [Settings::default(), low_vision()] {
-        let frames = spec(id).frames;
-        let last = frames.len() - 1;
-        let shown = show(id, frames, last, &settings, true, AudioStatus::Ready);
-        let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
-            .with_low_vision(settings.low_vision);
-        for (part, token) in [
-            ("─── * ───", Token::Accent),
-            ("▲", Token::Text),
-            ("╔═════╗", Token::Text),
-            ("╗    •", Token::Text),
-            ("│   │ ", Token::Text),
-            (r"│   /▀▀▀\", Token::Text),
-            (r"/▀▀▀▀\", Token::TextMuted),
-            (r"/▀▀▀\", Token::TextMuted),
-            ("▄▄▄▄▄▄▄▄", Token::Text),
-        ] {
-            assert_eq!(shown.color_of(part), theme.color(token), "{part}");
-        }
-    }
+    assert_colors(
+        CelebrationId::FireworksEve,
+        [
+            " A  A  A  A  A      T      A  A  A  A  A ",
+            "  A  A A A  A    TTTTTTT    A  A A A  A  ",
+            " A AAA A AAA A   T  T  T   A AAA A AAA A ",
+            "  A  A A A  A    T  T  T    A  A A A  A  ",
+            " A  A  A  A  A   TTTTTTT   A  A  A  A  A ",
+            "  MMMM            T   T           MMMM   ",
+            " MMMMMM  MMMMMM   T T T   MMMMM  MMMMMM  ",
+            " MM  MM  M MM M   T   T   MM MM  M MM M  ",
+            "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        ],
+    );
 }
 
 #[test]
@@ -204,29 +225,20 @@ fn only_the_panes_and_the_fire_of_eve_of_yule_change() {
 
 #[test]
 fn eve_of_yule_colors_the_panes_the_fire_and_the_stockings_apart_from_the_room() {
-    i18n::set_locale(Locale::EnUs);
-    let id = CelebrationId::EveOfYule;
-    for settings in [Settings::default(), low_vision()] {
-        let frames = spec(id).frames;
-        let last = frames.len() - 1;
-        let shown = show(id, frames, last, &settings, true, AudioStatus::Ready);
-        let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
-            .with_low_vision(settings.low_vision);
-        for (part, token) in [
-            ("•── * ──•", Token::Accent),
-            (") ▲▲▲▲ )", Token::Accent),
-            ("•║", Token::Accent),
-            ("█▄", Token::Text),
-            ("█▄ ▓▓", Token::Text),
-            ("(▄▄▄▄▄▄▄▄)", Token::Text),
-            ("╔═════════╤", Token::TextMuted),
-            ("▀▀▀▀▀▀", Token::TextMuted),
-            ("║   ▓▓", Token::TextMuted),
-            ("┌─┼─┐", Token::TextMuted),
-        ] {
-            assert_eq!(shown.color_of(part), theme.color(token), "{part}");
-        }
-    }
+    assert_colors(
+        CelebrationId::EveOfYule,
+        [
+            "MMMMMMMMMMMMMMMMMMMMM                    ",
+            "MA A A A AMA A A A AM  MMMMMMMMMMMMMMMMMM",
+            "MAAA A AAAMAAA A AAAM   MM T   T   T  MM ",
+            "MA A A A AMA A A A AM   MM TT  TT  TT MM ",
+            "M A  A  A M A  A  A M   MMMMMMMMMMMMMMMM ",
+            "MMMMMMMMMMMMMMMMMMMMM   MM    A  A    MM ",
+            "    MMM      MMM        MM   A AA A   MM ",
+            "   MMMMM    MMMMMM      MM  A AAAA A  MM ",
+            "   MMMMM    MMMMMM     MMM TTTTTTTTTT MMM",
+        ],
+    );
 }
 
 #[test]
