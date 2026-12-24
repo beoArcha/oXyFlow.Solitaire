@@ -7,12 +7,12 @@ use ratatui::style::Style;
 use super::tests::{base_snapshot, codes};
 use super::{LayoutWarning, LintCode, LintInput, Severity, check};
 use crate::app::snapshot::{OverlayKind, RectSnapshot, UiSnapshot};
-use crate::headless::trace::{Fallback, LayoutTrace};
 use crate::headless::{Headless, HeadlessConfig};
 use crate::input::Input;
 use crate::layout::InterfaceSize;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::test_support::TRUE_COLOR;
+use crate::trace::{Fallback, LayoutTrace};
 
 const VIEWPORT: Rect = Rect::new(0, 0, 110, 30);
 const HEADER: Rect = Rect::new(0, 0, 110, 1);

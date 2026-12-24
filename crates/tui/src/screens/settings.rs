@@ -328,9 +328,9 @@ impl SettingsScreen {
             ctx,
         );
         #[cfg(feature = "dev")]
-        crate::headless::trace::record(
-            crate::headless::trace::TraceEntry::new(
-                crate::headless::trace::TraceRole::Pane,
+        crate::trace::record(
+            crate::trace::TraceEntry::new(
+                crate::trace::TraceRole::Pane,
                 area,
                 area.width,
                 !self.other_pane_focused,

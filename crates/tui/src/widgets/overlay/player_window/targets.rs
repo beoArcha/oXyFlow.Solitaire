@@ -5,7 +5,7 @@ use ratatui::layout::Rect;
 use super::rows::record_sound;
 use super::view::{list_area, row_areas};
 use super::{PlayerButton, PlayerWindow};
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::widgets::overlay::dialog::Geometry;
 use crate::widgets::scrollbar;
 

@@ -1,7 +1,7 @@
 //! The places of the win screen.
 
 use super::{Shown, button_regions};
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::widgets::overlay::{WinDialog, win, win_controls};
 
 pub(super) fn regions(dialog: &WinDialog, shown: &Shown, regions: &mut Regions) {

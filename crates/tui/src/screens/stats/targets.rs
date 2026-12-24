@@ -1,7 +1,7 @@
 //! The places of the statistics screen a click reaches by name.
 
 use super::{Button, StatsScreen};
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::widgets::footer::FooterMap;
 
 impl StatsScreen {

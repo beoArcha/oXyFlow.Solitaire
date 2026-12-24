@@ -5,8 +5,8 @@ use ratatui::layout::Rect;
 
 use super::{LayoutWarning, LintCode, LintInput};
 use crate::app::snapshot::{OverlayKind, RectSnapshot};
-use crate::headless::trace::{TraceEntry, TraceRole};
 use crate::mouse::contains;
+use crate::trace::{TraceEntry, TraceRole};
 
 pub(super) fn push_warning(
     out: &mut Vec<LayoutWarning>,

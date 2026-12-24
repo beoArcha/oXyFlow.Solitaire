@@ -1,7 +1,7 @@
 //! The places of the main menu a click reaches by name.
 
 use super::{MainMenu, Stage, entries};
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 

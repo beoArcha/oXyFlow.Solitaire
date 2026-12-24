@@ -3,7 +3,7 @@
 use ratatui::layout::Rect;
 
 use super::{Shown, button_regions};
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 use crate::widgets::overlay::dialog::Geometry;
 use crate::widgets::overlay::{HelpTab, HelpWindow, dock, help, how_to_play, tabs};
 

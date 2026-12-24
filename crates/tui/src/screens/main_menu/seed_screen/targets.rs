@@ -1,7 +1,7 @@
 //! The places of the seed screen a click reaches by name.
 
 use super::{CHOICES, Page, SeedScreen};
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 
 impl SeedScreen {
     /// The curated seeds are named by their seed, the played games by their place in the list,

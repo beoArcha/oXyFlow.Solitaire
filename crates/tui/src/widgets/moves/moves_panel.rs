@@ -131,7 +131,7 @@ impl PanelPainter<'_, '_> {
             }
             let row = Rect::new(self.inner.x, y, self.inner.width, 1);
             #[cfg(feature = "dev")]
-            crate::headless::trace::record_text("moves_panel", row, columns_of(&line));
+            crate::trace::record_text("moves_panel", row, columns_of(&line));
             draw_row(self.buf, row, &line, unavailable_style(self.ctx.theme));
             y += 1;
         }
@@ -162,7 +162,7 @@ impl PanelPainter<'_, '_> {
                 } else {
                     wanted_columns(entry, self.ctx)
                 };
-                crate::headless::trace::record_text("moves_panel", row, wanted);
+                crate::trace::record_text("moves_panel", row, wanted);
             }
             draw_row(self.buf, row, line, style);
             row_y = row_y.saturating_add(1);
@@ -237,9 +237,9 @@ pub fn draw(
         }
     }
     #[cfg(feature = "dev")]
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Pane,
+    crate::trace::record(
+        crate::trace::TraceEntry::new(
+            crate::trace::TraceRole::Pane,
             area,
             area.width,
             focus.is_some(),

@@ -1,5 +1,5 @@
 use super::super::screen::Active;
-use crate::headless::regions::Regions;
+use crate::click_targets::Regions;
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 

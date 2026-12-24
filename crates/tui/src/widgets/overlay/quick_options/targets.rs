@@ -1,7 +1,7 @@
 //! The rows and buttons of the quick options a click reaches by name.
 
 use super::{AID_START, MUSIC, QuickOptions, SOUND, parts};
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 use crate::settings::Aid;
 use crate::widgets::overlay::dialog::Geometry;
 use crate::widgets::overlay::quick_buttons::QuickButton;

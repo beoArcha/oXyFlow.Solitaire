@@ -1,7 +1,7 @@
 //! The rows of the game menu a click reaches by name.
 
 use super::{HitTarget, ListView};
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 
 impl ListView {
     /// Headings are named only while they fold: they do nothing in a filtered list.

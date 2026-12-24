@@ -67,7 +67,7 @@ pub(in crate::widgets) fn draw_titled_frame(
     let columns = usize::from(area.width.saturating_sub(SIDE * 2));
     let title = title_text(full, name, key, columns);
     #[cfg(feature = "dev")]
-    crate::headless::trace::record_text(
+    crate::trace::record_text(
         "panel_title",
         Rect::new(
             area.x + SIDE,

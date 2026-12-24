@@ -170,9 +170,9 @@ struct Look {
 #[cfg(feature = "dev")]
 fn record_halo(rect: Rect, clip: Rect, rings: u16) {
     let grown = 2 * rings.max(THINNEST);
-    crate::headless::trace::record(
-        crate::headless::trace::TraceEntry::new(
-            crate::headless::trace::TraceRole::Aura,
+    crate::trace::record(
+        crate::trace::TraceEntry::new(
+            crate::trace::TraceRole::Aura,
             rect.outer(Margin::new(rings, rings)).intersection(clip),
             rect.width.saturating_add(grown),
             false,

@@ -1,7 +1,11 @@
 //! What the mouse can reach on the last drawn frame, by name.
 
+mod regions;
+
 use ratatui::layout::Rect;
 use serde::Serialize;
+
+pub(crate) use self::regions::{Regions, key_name};
 
 /// What a [`Target`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

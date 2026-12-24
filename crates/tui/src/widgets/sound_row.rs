@@ -258,7 +258,7 @@ impl SoundRow {
         &self,
         id: &str,
         allow_typing: bool,
-        regions: &mut crate::headless::regions::Regions,
+        regions: &mut crate::click_targets::Regions,
     ) {
         let part = |from: u16, to: u16| {
             let columns = Rect::new(from, self.row.y, to.saturating_sub(from), self.row.height);

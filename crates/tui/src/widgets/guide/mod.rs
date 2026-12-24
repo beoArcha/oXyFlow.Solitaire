@@ -340,7 +340,7 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
         rule.min(last) - area.y - 1,
     );
     #[cfg(feature = "dev")]
-    crate::headless::trace::record_lines("guide_panel", top, &game);
+    crate::trace::record_lines("guide_panel", top, &game);
     Paragraph::new(game).render(top, buf);
     if let Some(rect) = new_game::button(area) {
         let segments = [Segment::button(BoardCommand::NewGame, new_game::text())];

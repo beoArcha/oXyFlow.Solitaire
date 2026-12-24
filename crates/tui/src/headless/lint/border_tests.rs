@@ -5,8 +5,8 @@ use ratatui::style::Style;
 use super::tests::{base_snapshot, codes};
 use super::{LayoutWarning, LintCode, LintInput, Severity, check};
 use crate::app::snapshot::{DockSnapshot, OverlayKind, RectSnapshot, UiSnapshot};
-use crate::headless::trace::{LayoutTrace, TraceEntry, TraceRole};
 use crate::settings::DockSide;
+use crate::trace::{LayoutTrace, TraceEntry, TraceRole};
 
 const VIEWPORT: Rect = Rect::new(0, 0, 160, 50);
 /// Help docked at the right side of the screen.

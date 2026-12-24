@@ -1,4 +1,4 @@
-//! Text helpers shared by the widgets. Widths are measured in terminal cells through Ratatui's
+//! Text helpers shared across the interface. Widths are measured in terminal cells through Ratatui's
 //! own [`Span::width`], so every calculation matches what Ratatui draws, including two-cell wide
 //! characters.
 

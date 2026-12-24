@@ -2,6 +2,6 @@
 
 [[exception]]
 package = "oxysol-tui"
-modules = ["app", "headless", "screens", "terminal", "widgets"]
-reason = "widgets reaches screens (Effect, ViewCtx, focus, the names and rules of the games, and the sound and aid rules of the settings rows) and app (FontFacts, SearchCommand, SearchProgress); screens reaches app (FontFacts, CardFontState, Zone, SearchCommand, DevMainMenu); app, screens and widgets reach the layout trace and the click targets of headless, which drives app through terminal; the next steps of P9-48 move these types to leaf modules"
+modules = ["app", "screens", "widgets"]
+reason = "widgets reaches screens (Effect, ViewCtx, focus, the names and rules of the games, and the sound and aid rules of the settings rows) and app (FontFacts, SearchCommand, SearchProgress); screens reaches app (FontFacts, CardFontState, Zone, SearchCommand, DevMainMenu); the next steps of P9-48 move these types to leaf modules"
 card = "P9-48"

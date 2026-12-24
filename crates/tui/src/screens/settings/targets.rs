@@ -5,7 +5,7 @@ use super::SettingsScreen;
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField};
 use super::view::is_unavailable_field;
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
@@ -31,7 +31,7 @@ impl SettingsScreen {
                 "settings.value.using_step",
                 &[("value", &value), ("used", &used)],
             );
-            crate::headless::trace::record_fallback("interface size", note, *place);
+            crate::trace::record_fallback("interface size", note, *place);
         }
     }
 

@@ -5,7 +5,7 @@ use oxysol_core::{PileSnapshot, Variant};
 
 use super::BoardScreen;
 use super::cursor::focusable;
-use crate::headless::targets::{Target, TargetKind, middle_of};
+use crate::click_targets::{Target, TargetKind, middle_of};
 use crate::layout::{BoardGeometry, Hit, PileGeometry};
 
 impl BoardScreen {

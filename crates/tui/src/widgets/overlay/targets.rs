@@ -12,7 +12,7 @@ use super::{
     Modal, MovesWindow, TextDialog, geometry_for, moves_window, player_window, quick_options,
 };
 use crate::app::SearchCommand;
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 use crate::layout::InterfaceSize;
 
 /// What the place of a window depends on besides its own state.

@@ -1,7 +1,7 @@
 //! The places around the piles of the board a click reaches by name.
 
 use super::BoardScreen;
-use crate::headless::regions::{Regions, key_name};
+use crate::click_targets::{Regions, key_name};
 use crate::screens::ViewCtx;
 use crate::widgets::footer::FooterMap;
 
