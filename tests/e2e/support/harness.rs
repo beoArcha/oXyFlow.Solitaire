@@ -65,7 +65,8 @@ pub(crate) struct Setup {
     pub(crate) start_seed: Option<u64>,
     pub(crate) start_locale: Option<Locale>,
     pub(crate) user_theme: UserTheme,
-    /// Settings a former start left in the database; `None` leaves it as it is.
+    /// Settings written to the database before the start, over any that an earlier run saved; `None`
+    /// keeps those.
     pub(crate) stored_settings: Option<Settings>,
     pub(crate) zone: Zone,
 }

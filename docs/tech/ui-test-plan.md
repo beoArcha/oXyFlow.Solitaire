@@ -134,14 +134,14 @@ Sources: `crates/tui/src/screens/game_select/`, `crates/tui/src/game_ui.rs`,
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
-| `J-GSL-01` | Main menu, `100×30` | `Enter` on `New game`; `Down`/`Up`/`PageDown`/`PageUp`/`Home`/`End` | Wheel scroll, click/drag scrollbar track/thumb | Opens `Screen::GameSelect` with all 10 family headings and 23 variants (popular families Klondike, Spider, FreeCell, Pyramid marked with `★` / `*`). Focus stays visible while scrolling; scrollbar appears when list exceeds viewport height. | auto |
-| `J-GSL-02` | Game menu, `100×30` | Focus a family heading (`[-]`), press `Enter`/`Space` or `Left`/`Right` | Click heading | Group folds to `[+] <Title> (<count>)` and persists in `folded_families`; repeating unfolds it. Left/Right on a variant inside the group also folds/unfolds the parent group. | auto |
+| `J-GSL-01` | Main menu, `100×30` | `Enter` on `New game`; `Down`/`Up`/`PageDown`/`PageUp`/`Home`/`End` | Wheel scroll, click/drag scrollbar track/thumb | Opens `Screen::GameSelect` with all 10 family headings and 23 variants (every game of the popular families Klondike, Spider, FreeCell and Pyramid marked with the star of the glyph set, `*`). `Down` and `Up` wrap over all rows; `Home` goes to the first game, not to the heading above it. Focus stays visible while scrolling; scrollbar appears when list exceeds viewport height. | auto |
+| `J-GSL-02` | Game menu, `100×30` | Focus a family heading (`[-]`), press `Enter`/`Space` or `Left`/`Right` | Click heading (a variant has only the keys) | Group folds to `[+] <Title> (<count>)` and persists in `folded_families`; repeating unfolds it. Left/Right on a variant inside the group folds the parent group and leaves the focus on its heading. | auto |
 | `J-GSL-03` | Game menu, `100×30` | Focus a variant, press `f`; repeat `f` | Click favourite star column on variant | First press moves the variant into the `Favorites` group at the top (appearing only there) and saves; second press removes it and returns it to its family group. | auto |
 | `J-GSL-04` | Game menu, `100×30` | `/`, type `"klon"`, verify shortcuts ignored (`i`/`?`/`u`/`w` type text), `Esc`, `Esc` | Click search box, type text | Filters matching variants case-insensitively (temporarily expanding folded matching families without altering `folded_families`); `"No game matches: {text}"` shown for zero matches; first `Esc` clears/closes search, second returns to Main menu. | auto |
 | `J-GSL-05` | Game menu, `tr-TR` locale, `100×30` | `/`, type dotted/dotless `i`/`I`/`İ`/`ı` | Click search box | `i18n::fold_search` keeps Turkish dotted/dotless I distinct (`I` → `ı`, `İ` → `i`). | auto |
 | `J-GSL-06` | Game menu, `100×30` | `u` (or `Tab` to Undo toggle, `Left`/`Right`/`Enter`) | Click `Undo (u):` label or `On`/`Off` word | Toggles `undo_allowed` bracket display (`[On]  Off` / `On  [Off]`) and persists it for the next dealt game. | auto |
 | `J-GSL-07` | Game menu, `100×30` | `w` (or `Tab` to Winnable toggle, `Left`/`Right`/`Enter`) | Click `Winnable deals only (w):` label or `On`/`Off` word | Toggles `winnable_only` and persists it; matches Settings → Gameplay → `Winnable deals only`. | auto |
-| `J-GSL-08` | Game menu, `100×30` | `Tab` across list, Undo toggle, Winnable toggle; `Esc` | Click footer Back | Focus ring wraps cleanly; footer updates to show only active keys for the focused element (`Fold`/`Unfold` on heading, `Play` on variant, `Change` on toggle, `Clear` in search). | auto |
+| `J-GSL-08` | Game menu, `100×30` | `Tab` across list, Undo toggle, Winnable toggle; `Esc` | Click footer Back | Focus ring wraps cleanly; footer updates to show only active keys for the focused element (`Fold`/`Unfold` on heading, `Play` on variant, `Change` on toggle, `Clear` in search). `Esc` leaves from every stop. | auto |
 
 ## Common board journeys
 
@@ -515,6 +515,7 @@ sub-tab in `J-HLP-03`.
 | `tests/e2e/global_keys.rs` | `J-GLB-01` to `J-GLB-05` on every screen, by keys and by mouse | None |
 | `tests/e2e/size_notice.rs` | `J-SIZ-01` to `J-SIZ-04` | None |
 | `tests/e2e/main_menu.rs` | `J-MNU-01` to `J-MNU-09`, with the saved settings read back from the real SQLite file | None |
+| `tests/e2e/game_menu.rs` | `J-GSL-01` to `J-GSL-08`, with a folded group read back in a second run | None |
 | `tests/e2e/seed_flow.rs` | `J-SED-01` to `J-SED-07`, with a real history of three games | None |
 | `tests/e2e/deals.rs` | Every pinned deal holds on the engine: the moves it takes, the moves it refuses with the reason, and its ending | The journeys that play them |
 | `dev/scenarios/*.jsonl` | Baseline visual frames + layout linter checks (`80×24`, `100×30`, `120×40`, `160×50`): `menu`, `game_select`, `settings`, `stats`, `achievements`, `help`, `board_windows`, `dialogs`, `winnable`, `klondike`, `freecell`, `spider`, `pyramid`, `yukon` | Missing `player`, `seed_screen`, `win`, `no_moves`, `no_win`, `graphics_check`, `search`. The boards of Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, and their `200×60` run, are card [P9-80](../task_list/phase-09.md) |
@@ -556,7 +557,7 @@ The scenarios of the five families that have none, also at `200×60`, are not pa
 
 ## Open questions
 
-Every point names the card that settles it, or says that there is none yet.
+Every point names the card that settles it.
 
 ### Actions with only one input path (keyboard-only or mouse-only)
 
@@ -579,4 +580,4 @@ The accessibility audit [P9-04](../task_list/phase-09.md) decides about these ga
 
 After `Not now` in the low-vision offer the main menu shows
 `Low vision stays off. Turn it on in Settings, Sc...` in `en-US`: the notice shares its row with the key line and
-loses the end that names the Settings tab. The fit tests of P9-03 do not look at this notice. No card settles it yet.
+loses the end that names the Settings tab. The fit tests of P9-03 do not look at this notice. P8-01 settles it.
