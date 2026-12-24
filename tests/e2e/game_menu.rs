@@ -318,13 +318,15 @@ fn j_gsl_05_a_turkish_search_keeps_the_dotted_and_the_dotless_letter_apart() {
     })
     .open(folder.path());
     h.press(KeyCode::Enter);
-    for (typed, found) in [
-        ("klondi", true),
-        ("KLONDİ", true),
-        ("klondı", false),
-        ("KLONDI", false),
+    let by_key: fn(&mut Harness) = |h| h.type_char('/');
+    let by_click: fn(&mut Harness) = |h| h.click_on("/ Ara ]");
+    for (open, typed, found) in [
+        (by_key, "klondi", true),
+        (by_click, "KLONDİ", true),
+        (by_key, "klondı", false),
+        (by_click, "KLONDI", false),
     ] {
-        h.type_char('/');
+        open(&mut h);
         type_text(&mut h, typed);
         let text = h.text();
         assert!(text.contains(&format!(": {typed}_")), "{text}");

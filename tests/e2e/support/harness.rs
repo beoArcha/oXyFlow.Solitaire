@@ -8,8 +8,9 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use oxysol::snapshot::FileExporter;
 use oxysol::storage::SqliteStorage;
-use oxysol_core::Variant;
+use oxysol_core::{Session, Variant};
 use oxysol_tui::app::DisplayDeps;
 use oxysol_tui::audio::AudioChannel;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
@@ -20,8 +21,9 @@ use oxysol_tui::i18n::Locale;
 use oxysol_tui::text::width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
-    App, Audio, AudioSettings, AudioStatus, Deps, Input, Modal, NullClipboard, NullExporter,
-    NullSolver, Screen, Settings, SoundCue, Storage, StyleInfo, Zone,
+    App, Audio, AudioSettings, AudioStatus, Clipboard, ClipboardError, Deps, Exporter, Input,
+    Modal, NullClipboard, NullExporter, NullSolver, SavedGame, Screen, Settings, SoundCue, Storage,
+    StyleInfo, Zone,
 };
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -33,6 +35,10 @@ const DEFAULT_SIZE: (u16, u16) = (120, 40);
 
 /// The smallest terminal the game is played on.
 pub(crate) const MINIMUM_SIZE: (u16, u16) = (100, 30);
+
+/// The narrowest terminal with the side panels, and one with room to spare.
+pub(crate) const STANDARD_SIZE: (u16, u16) = (130, 40);
+pub(crate) const WIDE_SIZE: (u16, u16) = (200, 60);
 
 /// The seed every new game is dealt from, whatever in the application asks for a fresh seed.
 const FIXED_SEED: u64 = 5;
@@ -57,6 +63,16 @@ impl Audio for RecordingAudio {
     fn stop(&mut self, _channel: AudioChannel) {}
 }
 
+/// `Clipboard` double that keeps every text it is given, in order.
+struct RecordingClipboard(Rc<RefCell<Vec<String>>>);
+
+impl Clipboard for RecordingClipboard {
+    fn copy(&mut self, text: &str) -> Result<(), ClipboardError> {
+        self.0.borrow_mut().push(text.to_owned());
+        Ok(())
+    }
+}
+
 /// What a harness starts with, where it differs from a first start on a true-color terminal.
 pub(crate) struct Setup {
     pub(crate) size: (u16, u16),
@@ -68,7 +84,12 @@ pub(crate) struct Setup {
     /// Settings written to the database before the start, over any that an earlier run saved; `None`
     /// keeps those.
     pub(crate) stored_settings: Option<Settings>,
+    /// A game written to the database as the one an earlier run left, for the menu to resume.
+    pub(crate) saved_game: Option<Session>,
     pub(crate) zone: Zone,
+    /// Whether a clipboard takes copies and exports reach the folder of the database; without it
+    /// both fail.
+    pub(crate) copies_and_exports: bool,
 }
 
 impl Default for Setup {
@@ -85,7 +106,9 @@ impl Default for Setup {
             start_locale: None,
             user_theme: UserTheme::Missing,
             stored_settings: None,
+            saved_game: None,
             zone: Zone::Utc,
+            copies_and_exports: false,
         }
     }
 }
@@ -133,6 +156,7 @@ pub(crate) struct Harness {
     dir: Option<TempDir>,
     db_file: PathBuf,
     audio: Rc<RefCell<Vec<SoundCue>>>,
+    copied: Rc<RefCell<Vec<String>>>,
 }
 
 impl Harness {
@@ -151,12 +175,28 @@ impl Harness {
                 .save_settings(settings)
                 .expect("the stored settings are written");
         }
+        if let Some(session) = &setup.saved_game {
+            let undo_allowed = setup
+                .stored_settings
+                .as_ref()
+                .is_none_or(|s| s.undo_allowed);
+            leave_game(&mut storage, session, undo_allowed);
+        }
         let audio = Rc::new(RefCell::new(Vec::new()));
+        let copied = Rc::new(RefCell::new(Vec::new()));
+        let (clipboard, exporter): (Box<dyn Clipboard>, Box<dyn Exporter>) =
+            match db_file.parent().filter(|_| setup.copies_and_exports) {
+                Some(folder) => (
+                    Box::new(RecordingClipboard(Rc::clone(&copied))),
+                    Box::new(FileExporter::new(folder, setup.zone)),
+                ),
+                None => (Box::new(NullClipboard), Box::new(NullExporter)),
+            };
         let mut app = App::new(Deps {
             storage: Box::new(storage),
             audio: Box::new(RecordingAudio(Rc::clone(&audio))),
-            clipboard: Box::new(NullClipboard),
-            exporter: Box::new(NullExporter),
+            clipboard,
+            exporter,
             caps: setup.caps,
             seeds: Box::new(|| FIXED_SEED),
             unix_ms: Box::new(|| 0),
@@ -196,6 +236,7 @@ impl Harness {
             dir,
             db_file,
             audio,
+            copied,
         }
     }
 
@@ -212,6 +253,11 @@ impl Harness {
     /// Every cue played since `mark` (see [`Self::cue_count`]), in order.
     pub(crate) fn cues_since(&self, mark: usize) -> Vec<SoundCue> {
         self.audio.borrow()[mark..].to_vec()
+    }
+
+    /// Every text the clipboard double took, in order.
+    pub(crate) fn copied(&self) -> Vec<String> {
+        self.copied.borrow().clone()
     }
 
     /// The screen behind the modal layer.
@@ -261,12 +307,22 @@ impl Harness {
     }
 
     /// Reports the mouse event `kind` at the cell.
-    pub(crate) fn mouse(&mut self, kind: MouseEventKind, (column, row): (u16, u16)) {
+    pub(crate) fn mouse(&mut self, kind: MouseEventKind, cell: (u16, u16)) {
+        self.mouse_with(kind, cell, KeyModifiers::NONE);
+    }
+
+    /// Reports the mouse event `kind` at the cell with these `modifiers` held.
+    pub(crate) fn mouse_with(
+        &mut self,
+        kind: MouseEventKind,
+        (column, row): (u16, u16),
+        modifiers: KeyModifiers,
+    ) {
         self.send(Input::Mouse(MouseEvent {
             kind,
             column,
             row,
-            modifiers: KeyModifiers::NONE,
+            modifiers,
         }));
     }
 
@@ -377,6 +433,22 @@ impl Harness {
         }
         assert!(focused, "variant {label} was not focused");
     }
+}
+
+/// Writes `session` to `storage` as a run that ended in the middle of the game leaves it.
+fn leave_game(storage: &mut SqliteStorage, session: &Session, undo_allowed: bool) {
+    let (variant, seed, options) = (session.variant(), session.seed(), session.options());
+    let id = storage
+        .start_game(variant, seed, options, undo_allowed)
+        .expect("the game enters the history");
+    storage
+        .save_game(&SavedGame {
+            id,
+            record: session.record(),
+            elapsed_ms: 0,
+            undo_allowed,
+        })
+        .expect("the game is saved");
 }
 
 fn is_focused_variant_line(line: &str, label: &str) -> bool {

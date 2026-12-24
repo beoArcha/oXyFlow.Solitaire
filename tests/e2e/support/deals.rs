@@ -64,8 +64,13 @@ impl Deal {
 
     /// A game of this deal under `options` with the whole line played.
     pub(crate) fn play_under(&self, options: GameOptions) -> Session {
+        self.play_first(usize::MAX, options)
+    }
+
+    /// A game of this deal under `options` with the first `count` moves of the line played.
+    pub(crate) fn play_first(&self, count: usize, options: GameOptions) -> Session {
         let mut session = Session::with_options(self.variant, self.seed, options);
-        for code in self.line.split_whitespace() {
+        for code in self.line.split_whitespace().take(count) {
             let played = session.apply(self.read(code));
             assert_eq!(played, Ok(()), "{}: {code}", self.name);
         }

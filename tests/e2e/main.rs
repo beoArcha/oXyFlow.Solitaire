@@ -15,6 +15,10 @@ use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER,
 
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
+mod board_margins;
+mod board_moves;
+mod board_panels;
+mod board_undo_hints;
 mod cli;
 mod deals;
 mod game_menu;
