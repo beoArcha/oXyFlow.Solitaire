@@ -55,6 +55,8 @@ Sound cues map to sound ids in `src/audio/mod.rs` and play through `oxysol-audio
 ones play; win celebrations play the shared files in `assets/audio/win/`, one for each celebration id. A missing
 celebration file fails a test, and a music genre without an in-game piece fails the build. The genres are `jazz`, `pop`,
 `electro`, `calm` and `holiday`; the holiday pieces are carols that play only after a player turns the genre on.
+A piece for the main menu (tag `main-menu`) may have a genre too: the menu then plays it only while that genre is on, and
+it does not count as the in-game piece of its genre.
 
 ### `[role.<name>]`
 

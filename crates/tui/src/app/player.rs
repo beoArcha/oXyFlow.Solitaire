@@ -135,13 +135,13 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, bool) {
         let allowed = audio.win.enabled && family_is_chosen(piece, settings);
         return ("settings.player.after_win", allowed);
     }
+    let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
+    let chosen = audio.music.enabled && genre.is_none_or(|genre| audio.genres.contains(genre));
     if has_tag(piece, TAG_MAIN_MENU) {
         let in_menu = audio.music_place == MusicPlace::Everywhere;
-        return ("settings.player.main_menu", audio.music.enabled && in_menu);
+        return ("settings.player.main_menu", chosen && in_menu);
     }
-    let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
-    let chosen = genre.is_none_or(|genre| audio.genres.contains(genre));
-    ("settings.player.in_game", audio.music.enabled && chosen)
+    ("settings.player.in_game", chosen)
 }
 
 /// Whether the win celebration may take the family of `piece`; none chosen means every family.

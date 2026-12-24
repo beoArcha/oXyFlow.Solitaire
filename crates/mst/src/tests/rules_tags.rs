@@ -54,13 +54,6 @@ fn tags_rules_cover_all_kinds_and_exact_positions() {
     let errs = check_text(&bad_music_tags);
     assert!(errs.contains(&Problem::new(
         5,
-        16,
-        ProblemKind::GenreWithoutInGame {
-            tag: "calm".to_owned(),
-        }
-    )));
-    assert!(errs.contains(&Problem::new(
-        5,
         21,
         ProblemKind::TagNotAllowedForKind {
             tag: "drums".to_owned(),

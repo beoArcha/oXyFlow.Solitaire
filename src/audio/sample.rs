@@ -10,6 +10,7 @@ use oxysol_tui::{CelebrationId, SoundCue};
 
 use super::cue_sound_id;
 
+const IN_GAME_TAG: &str = "in-game";
 /// The opening call of `trumpets_1`, up to the rest before the whole band enters.
 const WIN_PHRASE: (CelebrationId, Duration) =
     (CelebrationId::Trumpets1, Duration::from_millis(3_800));
@@ -104,7 +105,7 @@ pub(super) fn listen_plan(
     library: &Library,
     turn: u64,
 ) -> Option<ListenChoice<'_>> {
-    let music = pick(&music_pieces(genres, library), turn)?;
+    let music = pick(&board_pieces(genres, library), turn)?;
     let win = pick(&win_pieces(families), turn)?;
     Some(ListenChoice {
         plan: ListenPlan {
@@ -190,5 +191,14 @@ fn music_pieces(genres: MusicGenres, library: &Library) -> Vec<&str> {
         .into_iter()
         .filter(|genre| genres.contains(*genre))
         .flat_map(|genre| library.music_with_tag(genre.id()))
+        .collect()
+}
+
+/// A win happens only on the board, so no piece of the main menu can play under it.
+fn board_pieces(genres: MusicGenres, library: &Library) -> Vec<&str> {
+    let on_the_board = library.music_with_tag(IN_GAME_TAG);
+    music_pieces(genres, library)
+        .into_iter()
+        .filter(|piece| on_the_board.contains(piece))
         .collect()
 }
