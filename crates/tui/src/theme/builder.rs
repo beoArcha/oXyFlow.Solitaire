@@ -3,9 +3,10 @@
 
 use std::sync::OnceLock;
 
-use super::contrast::MIN_HIGH_CONTRAST;
+use super::candidates::CandidateSpace;
+use super::contrast::{MIN_GRAPHIC_CONTRAST, MIN_HIGH_CONTRAST, contrast_ratio};
 use super::face;
-use super::palette::Palette;
+use super::palette::{Palette, Swatch};
 use super::{CardFaceTint, ColorVision};
 use super::{Theme, ThemeId, resolve};
 use crate::caps::ColorDepth;
@@ -47,7 +48,8 @@ pub(super) fn assemble(
             resolve::NamedFit::All
         },
     );
-    let resolved = resolve::resolve_palette(&palette, depth, target, named_fit);
+    let mut resolved = resolve::resolve_palette(&palette, depth, target, named_fit);
+    resolved.field_edge |= fades_into(resolved.table, resolved.background, depth);
     let resolved_suits = face::resolved_suits(&palette, &resolved, vision, depth, target);
     Theme {
         id,
@@ -60,6 +62,16 @@ pub(super) fn assemble(
         resolved_suits,
         custom,
     }
+}
+
+/// Whether the edge of a `graphic` (the felt, or the frame of the field) on `background` is too
+/// faint to see in the colours of `depth`.
+pub(super) fn fades_into(graphic: Swatch, background: Swatch, depth: ColorDepth) -> bool {
+    let [graphic, background] = [graphic, background].map(|swatch| match depth {
+        ColorDepth::Ansi16 => CandidateSpace::Ansi16 { monochrome: false }.origin_rgb(swatch),
+        ColorDepth::Ansi256 | ColorDepth::TrueColor => swatch.rgb,
+    });
+    contrast_ratio(graphic, background) < MIN_GRAPHIC_CONTRAST
 }
 
 pub(super) fn back_theme(id: ThemeId, depth: ColorDepth, low_vision: bool) -> Theme {

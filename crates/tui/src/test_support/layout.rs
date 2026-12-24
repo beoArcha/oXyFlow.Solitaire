@@ -45,16 +45,6 @@ pub fn compute_with(
 /// The board as the screen with the default settings places it in `body`: with the margin of the
 /// aura.
 pub fn compute_on_screen(variant: Variant, piles: &[PileSnapshot], body: Rect) -> BoardGeometry {
-    compute_on_screen_within(variant, piles, body, None)
-}
-
-/// Like [`compute_on_screen`], with cards no larger than `limit`.
-pub fn compute_on_screen_within(
-    variant: Variant,
-    piles: &[PileSnapshot],
-    body: Rect,
-    limit: Option<CardSize>,
-) -> BoardGeometry {
     let room = Room {
         area: body,
         margin: Settings::default().aura_rings(),
@@ -64,7 +54,7 @@ pub fn compute_on_screen_within(
         variant,
         piles,
         room,
-        limit,
+        None,
         false,
         InterfaceSize::default(),
     )

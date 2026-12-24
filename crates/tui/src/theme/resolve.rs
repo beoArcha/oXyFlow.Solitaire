@@ -1,5 +1,5 @@
 //! Colour-depth resolution of a theme palette. True colour and normal 16 colours keep the palette
-//! as written. At 256 colours, and at 16 colours in low vision, the whole palette is fitted to the
+//! as written; `named_felt` fits a chosen table colour at 16 colours. At 256 colours, and at 16 colours in low vision, the whole palette is fitted to the
 //! fixed candidate colors so every contrast pair keeps its target, taking the nearest candidates
 //! to the origin palette.
 

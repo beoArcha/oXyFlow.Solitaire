@@ -167,7 +167,8 @@ pub struct Palette {
     pub aura_focus: Swatch,
     pub aura_carry: Swatch,
     /// Whether the board draws a one-cell `Border` frame around the felt. A theme sets it when its
-    /// felt has no edge of its own against `Background`.
+    /// felt has no edge of its own against `Background`, and the resolution for a color depth sets
+    /// it when the colors to draw leave the felt without one.
     pub field_edge: bool,
 }
 
@@ -181,6 +182,11 @@ impl Palette {
         } else {
             (Token::Table, Token::Background)
         }
+    }
+
+    /// This palette with `table` as its felt.
+    pub(super) fn with_table(&self, table: Swatch) -> Self {
+        Self { table, ..*self }
     }
 
     /// The swatch of a token.

@@ -132,7 +132,7 @@ impl BoardScreen {
     }
 
     /// The parts of the screen as the last draw split them.
-    pub(super) fn chrome(&self) -> layout::Chrome {
+    pub(crate) fn chrome(&self) -> layout::Chrome {
         self.drawn.chrome
     }
 

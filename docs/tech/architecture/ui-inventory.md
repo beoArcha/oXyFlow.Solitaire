@@ -29,9 +29,8 @@ values in `theme/ansi.rs`; the player's actual terminal palette is **unknown** h
   an already passing named color and never making `CardRed` equal `CardBlack`; true-color and 256-color output does not
   change. The four-colour suit colors are resolved the same way. `Swatch::resolve` alone still picks the single-swatch
   nearest 256 color (`rgb_to_ansi256` in `theme/ansi.rs`) for the rare direct use.
-- The only 16-color pairs allowed below their target are the three entries of `ANSI16_EXCEPTIONS`
-  (`theme/exceptions_tests.rs`, test-read, each with scope, pair and reason): `Table` on `Background` in frameless Dark,
-  Dracula and Monokai at 3:1; fixed White/Ivory/Light Grey card-face `CardRed` and non-spade four-color suits at 7:1;
+- The only 16-color pairs allowed below their target are the two entries of `ANSI16_EXCEPTIONS`
+  (`theme/exceptions_tests.rs`, test-read, each with pair and reason): fixed White/Ivory/Light Grey card-face `CardRed` and non-spade four-color suits at 7:1;
   and the theme white card face at 7:1 for the same inks, where only named `Black` reaches 7:1 and is already the black
   suit/spade. On light card faces, non-Monochrome four-color `Clubs` uses named `Magenta` (4.59:1 on White/Ivory,
   3.64:1 on Light Grey; the 7:1 tints stay in the exception), while Monochrome keeps `DarkGray`; a test checks that
@@ -52,7 +51,7 @@ Settings that change the palette of a theme:
 |---|---|---|
 | Color vision (P3-35) | Accent, focus, error, success, CardRed, Target, Selection, Hint and both auras; Monochrome makes every token gray. Protanopia and Deuteranopia share one palette. On a light table the marks and auras use dark colors instead of light ones. | `theme/vision.rs` (`remap`), `theme/vision_marks.rs` |
 | Low vision (P3-34) | Text pairs reach 7:1, graphics 3:1, TextMuted equals Text | `theme/low_vision.rs` (`remap`) |
-| Table color (P3-32) | Table: Green, Blue, Red, Gray, Brown, Black. A preset that fails the contrast of the theme is shifted to the nearest shade that passes. | `theme/table.rs` |
+| Table color (P3-32) | Table: Green, Blue, Red, Gray, Brown, Black. A preset that fails the contrast of the theme is shifted to the nearest shade that passes. At 16 colors the named felt stays and the colors on it move. | `theme/table.rs`, `theme/named_felt.rs` |
 | Face color (P3-33), Four-color deck (P3-35) | CardFace, CardRed and CardBlack; the four-color deck has black spades, red hearts, blue diamonds and green clubs (16-color light faces use named Magenta for clubs outside Monochrome, DarkGray within it) | `theme/face.rs` |
 | Back color | CardBack and CardBackMark of the theme, of Monokai or of Dracula | `theme/card_back.rs` |
 
@@ -143,12 +142,12 @@ token table in `theme/token_data.rs`, which gives every token its name, kind and
 
 - `TEXT_PAIRS` (17 pairs) must reach `ThemeId::contrast_target`: **7.0** in High Contrast, **4.5** in the other themes.
 - `GRAPHIC_PAIRS` (5 pairs) and `MARK_PAIRS` (6 pairs) must reach **3.0**.
-- The edge of the field (`Palette::field_edge_pair`) must reach 3.0 too: `Table` on `Background` in a theme without the
-  field frame, `Border` on `Background` in a theme with it.
+- The edge of the field (`Palette::field_edge_pair`) must reach 3.0 too: `Table` on `Background` without the field frame, `Border` on
+  `Background` with it. The frame appears whenever the drawn felt is below that limit, with any table color.
 - The same pair limits hold on the resolved colors of TrueColor, Ansi256 and Ansi16 for every built-in theme, every
   color-vision mode and low vision off/on, including the card-face tints and the four-color deck. TrueColor is the
   palette as written; Ansi256 is the pair-aware 256-color palette resolution; normal Ansi16 is the named palette after
-  the static 16-color choices; low-vision Ansi16 is the shared pair-aware named-color fit. Every below-limit pair must
+  the static 16-color choices, with the colors on a chosen table color fitted to it; low-vision Ansi16 is the shared pair-aware named-color fit. Every below-limit pair must
   match `ANSI16_EXCEPTIONS` (`theme/exceptions_tests.rs`) with its reason; the test fails on an unmatched below-limit pair and
   on a listed exception that matches nothing.
 - Color vision modes keep these targets (`every_color_vision_mode_keeps_contrast_targets`). In a simulation of each mode
@@ -163,7 +162,7 @@ token table in `theme/token_data.rs`, which gives every token its name, kind and
 
 **What is not tested.** Other pairs, such as `CardFace` on `Table`, and the player's actual terminal palette: the
 16-color tests use the reference ANSI-16 RGB values (`ANSI16_REFERENCE` in `theme/ansi.rs`); the only accepted
-below-target pairs are the three entries of `ANSI16_EXCEPTIONS`. `sixteen_color_variants_use_only_named_colors` checks
+below-target pairs are the two entries of `ANSI16_EXCEPTIONS`. `sixteen_color_variants_use_only_named_colors` checks
 that the palette colors are named ones.
 
 `BorderFocus` is drawn on `Surface` at every one of its uses (the focused card, dialogs, docked help,
@@ -214,14 +213,14 @@ allows in Low vision on the light theme, but the frame is never drawn on the fel
 against it.
 
 **`Border` on `Background` (2.88 in Light).** It is drawn only by `widgets/edge.rs`, as the one-cell
-frame around the field, and only when `Palette::field_edge` is `true` — that is High Contrast, where the
-pair is 21.00 and checked by `field_edge_pair`. The Light theme has `field_edge = false`, so its 2.88 is
-never drawn. In Low vision the light felt drops below 3:1 against the background, the remap sets
+frame around the field, and only when `Theme::field_edge` says so. In Light every table color at true color and 256 colors stays 3:1 or more from
+the background, so its 2.88 is never drawn, and the named border of 16 colors passes. `Theme::field_frame` draws `Text` where the
+border of a player's own theme falls below 3:1. In Low vision the light felt drops below 3:1 against the background, the remap sets
 `field_edge` and raises `Border` on `Background` above 3:1 before the frame appears.
 
 **High Contrast field edge (P3-23).** `Table` and `Background` are both black there, and no pair of values can meet both
 bars with white text: 7:1 on `Table` needs a `Table` luminance of at most 0.10, and 3:1 against black needs at least 0.10.
-So the edge is a drawn line, and only in this theme (owner decision 2026-11-19): `Palette::field_edge` is `true`, and
+So the edge is a drawn line (owner decision 2026-11-19): `Palette::field_edge` is `true`, and
 `widgets/edge.rs` draws a one-cell `Border` frame around the field. Nord, Gruvbox, Fireworks Eve, Tokyo Night and Miami Day draw the same frame,
 because their felt is a shade of the background too close to be an edge (1.45, 1.27, 1.34, 1.05 and 1.05). The board is laid out inside it (`FRAME_INSET`,
 `Chrome::field` and `Chrome::body` in `layout/chrome.rs`), so no card covers the frame and no click lands on it. It costs
@@ -570,7 +569,7 @@ font and font size outside the classic Windows console, single aura and frame gl
     force a color mode and the ASCII symbols.
 11. **16-color contrast is tested on reference values.** The tests cover all built-in themes, color-vision modes, low
     vision and card-face tints against the fixed ANSI-16 reference RGB values; the player's actual palette still
-    decides the real contrast, and the three below-target categories are named in `ANSI16_EXCEPTIONS`.
+    decides the real contrast, and the two below-target categories are named in `ANSI16_EXCEPTIONS`.
 
 ---
 
@@ -603,4 +602,4 @@ Without a working sound (no device, no sound in the build, or Sound off) the win
 
 - The real color and width handling of the Windows host (items 9 and 10): unknown from the code.
 - 16-color palettes and their real contrast (item 11): unknown, they depend on the player's terminal; the tests use the
-  reference ANSI-16 values and document the three exceptions in `ANSI16_EXCEPTIONS`.
+  reference ANSI-16 values and document the two exceptions in `ANSI16_EXCEPTIONS`.

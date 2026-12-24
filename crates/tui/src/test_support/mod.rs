@@ -18,9 +18,7 @@ pub use crate::test_doubles::{
 pub use audio::{AudioCall, AudioLog, RecordingAudio};
 pub use fixtures::{GAMES, PLAIN, TEST_VERSION, TRUE_COLOR};
 pub use harness::Harness;
-pub use layout::{
-    compute, compute_on_screen, compute_on_screen_within, compute_with, compute_within,
-};
+pub use layout::{compute, compute_on_screen, compute_with, compute_within};
 pub use log::capture_logs;
 pub use pane::pane_bounds;
 pub use render::{

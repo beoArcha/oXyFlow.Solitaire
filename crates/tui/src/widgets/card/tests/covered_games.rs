@@ -8,7 +8,7 @@ use super::covered_board::{
     ALL_MODES, THREE_GAMES, check_board_buffer, render_piles, settings_for,
 };
 use crate::glyphs::Glyphs;
-use crate::layout::{BoardGeometry, SIZES, chrome_with};
+use crate::layout::{BoardGeometry, SIZES};
 use crate::screens::Effect;
 use crate::settings::{CardSizeSetting, GlyphMode};
 use crate::storage::memory::MemoryStorage;
@@ -40,17 +40,17 @@ fn check_harness_screen(
     let Some(session) = h.app.board().session() else {
         unreachable!("a game is running")
     };
-    let body = chrome_with(Rect::new(0, 0, screen.0, screen.1), true, false).body;
+    let Some(geometry) = h.app.board().placed() else {
+        unreachable!("a drawn game has its piles placed")
+    };
     let piles = session.game().piles();
-    let geometry =
-        crate::test_support::compute_on_screen_within(variant, &piles, body, card_size.size());
     let glyphs = Glyphs::styled(mode, &settings.front_style, &settings.back_style);
     let what = format!("{variant:?} {screen:?} {mode:?} {card_size:?}");
     check_board_buffer(
         h.terminal.backend().buffer(),
         session.game(),
         &piles,
-        &geometry,
+        geometry,
         (&glyphs, mode),
         &what,
     );

@@ -6,7 +6,7 @@ use super::contrast::contrast_ratio;
 use super::exceptions_tests::{ANSI16_EXCEPTIONS, Ansi16Pair, FaceInk, matching_exception};
 use super::{GRAPHIC_PAIRS, MARK_PAIRS, TEXT_PAIRS, Theme, ThemeId, Token};
 use crate::caps::ColorDepth;
-use crate::settings::{CardFaceTint, ColorVision};
+use crate::settings::{CardFaceTint, ColorVision, TableColour};
 
 #[derive(Clone, Copy)]
 struct Mode {
@@ -47,12 +47,12 @@ struct Check {
 }
 
 impl Check {
-    fn pair(&mut self, mode: Mode, target: f32, pair: Ansi16Pair, ratio: f32, label: &str) {
+    fn pair(&mut self, target: f32, pair: Ansi16Pair, ratio: f32, label: &str) {
         if ratio >= target {
             return;
         }
-        match matching_exception(mode.id, mode.vision, mode.low, target, pair) {
-            Some((index, _)) => self.hits[index] += 1,
+        match matching_exception(target, pair) {
+            Some(index) => self.hits[index] += 1,
             None => self.failures.push(format!(
                 "{label}: {ratio:.2} (< {target}) and no documented exception"
             )),
@@ -79,12 +79,17 @@ impl Check {
     }
 }
 
-fn check_theme_tokens(check: &mut Check, mode: Mode, theme: &Theme) {
-    let label = mode.label();
+/// Checks every pair of `theme` and the edge of its field against `around`, the theme of the screen
+/// around the field, which also draws the frame.
+fn check_theme_tokens(
+    check: &mut Check,
+    mode: Mode,
+    (theme, around): (&Theme, &Theme),
+    label: &str,
+) {
     for (fg, bg) in TEXT_PAIRS {
         let ratio = contrast_ratio(emitted_rgb(theme.color(fg)), emitted_rgb(theme.color(bg)));
         check.pair(
-            mode,
             mode.text_target,
             Ansi16Pair::Tokens(fg, bg),
             ratio,
@@ -94,7 +99,6 @@ fn check_theme_tokens(check: &mut Check, mode: Mode, theme: &Theme) {
     for (fg, bg) in GRAPHIC_PAIRS.into_iter().chain(MARK_PAIRS) {
         let ratio = contrast_ratio(emitted_rgb(theme.color(fg)), emitted_rgb(theme.color(bg)));
         check.pair(
-            mode,
             3.0,
             Ansi16Pair::Tokens(fg, bg),
             ratio,
@@ -102,9 +106,9 @@ fn check_theme_tokens(check: &mut Check, mode: Mode, theme: &Theme) {
         );
     }
     let (fg, bg) = theme.resolved_palette().field_edge_pair();
-    let ratio = contrast_ratio(emitted_rgb(theme.color(fg)), emitted_rgb(theme.color(bg)));
+    let edge = if theme.field_edge() { around } else { theme };
+    let ratio = contrast_ratio(emitted_rgb(edge.color(fg)), emitted_rgb(around.color(bg)));
     check.pair(
-        mode,
         3.0,
         Ansi16Pair::FieldEdge,
         ratio,
@@ -133,13 +137,7 @@ fn check_tint(check: &mut Check, mode: Mode, theme: &Theme, tint: CardFaceTint) 
         } else {
             Ansi16Pair::FixedCardFace { tint, ink }
         };
-        check.pair(
-            mode,
-            target,
-            pair,
-            ratio,
-            &format!("{label}: {tint:?} {suit:?}"),
-        );
+        check.pair(target, pair, ratio, &format!("{label}: {tint:?} {suit:?}"));
     }
     for suit in [Suit::Spades, Suit::Hearts, Suit::Diamonds, Suit::Clubs] {
         let style = theme.card_suit_style(tint, suit, true);
@@ -154,7 +152,6 @@ fn check_tint(check: &mut Check, mode: Mode, theme: &Theme, tint: CardFaceTint) 
             Ansi16Pair::FixedCardFace { tint, ink }
         };
         check.pair(
-            mode,
             target,
             pair,
             ratio,
@@ -174,7 +171,11 @@ fn every_ansi16_pair_reaches_target_or_is_a_documented_exception() {
             for low in [false, true] {
                 let mode = Mode::new(id, vision, low);
                 let theme = theme_for(mode);
-                check_theme_tokens(&mut check, mode, &theme);
+                for colour in TableColour::ALL {
+                    let label = format!("{} {colour:?}", mode.label());
+                    let table = theme.with_table(colour);
+                    check_theme_tokens(&mut check, mode, (&table, &theme), &label);
+                }
                 for tint in CardFaceTint::ALL {
                     check_tint(&mut check, mode, &theme, tint);
                 }
@@ -182,6 +183,42 @@ fn every_ansi16_pair_reaches_target_or_is_a_documented_exception() {
         }
     }
     check.finish();
+}
+
+/// The hues that stand in for a table colour when black and white text both miss 7:1 on it.
+fn allowed_felts(colour: TableColour, low_vision_target: bool) -> &'static [Color] {
+    match (colour, low_vision_target) {
+        (TableColour::Theme, _) => &[],
+        (TableColour::Green, _) => &[Color::Green],
+        (TableColour::Blue, false) => &[Color::Blue],
+        (TableColour::Blue, true) => &[Color::Cyan],
+        (TableColour::Red, false) => &[Color::Red],
+        (TableColour::Red, true) => &[Color::LightMagenta],
+        (TableColour::Grey, _) => &[Color::Gray],
+        (TableColour::Brown, _) => &[Color::Yellow],
+        (TableColour::Black, _) => &[Color::Black],
+    }
+}
+
+#[test]
+fn a_chosen_table_colour_keeps_its_hue_at_16_colors() {
+    for id in ThemeId::ALL {
+        for vision in ColorVision::ALL {
+            for low in [false, true] {
+                let mode = Mode::new(id, vision, low);
+                let theme = theme_for(mode);
+                for colour in TableColour::ALL {
+                    let felt = theme.with_table(colour).color(Token::Table);
+                    let allowed = allowed_felts(colour, mode.text_target >= 7.0);
+                    assert!(
+                        colour == TableColour::Theme || allowed.contains(&felt),
+                        "{} {colour:?} is drawn in {felt:?}",
+                        mode.label()
+                    );
+                }
+            }
+        }
+    }
 }
 
 fn named_suit_color(theme: &Theme, tint: CardFaceTint, suit: Suit) -> [u8; 3] {
