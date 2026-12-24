@@ -193,10 +193,8 @@ pub enum ProblemKind {
         "`in-game` music sheet requires one genre tag (`jazz`, `pop`, `electro`, `calm`, `holiday`)"
     )]
     MissingGenreTag,
-    #[error("`in-game` music sheet can only have one genre tag")]
+    #[error("`music` sheet can only have one genre tag")]
     ConflictingGenreTags,
-    #[error("genre tag `{tag}` requires `in-game`")]
-    GenreWithoutInGame { tag: String },
     #[error("`effect` sheet cannot combine `move` and `notice`")]
     ConflictingEffectTags,
     #[error("section `{name}` is never used in `order`")]

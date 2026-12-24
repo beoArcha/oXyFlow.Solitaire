@@ -161,12 +161,12 @@ assets/audio/win/drum_roll_1.mst:18:13: bar 2 of lead has 3.5 beats, 4/4 needs 4
 
 | Kind (also an automatic tag) | Exactly one of | Further tags |
 |---|---|---|
-| `music` | `in-game`, `main-menu` | `in-game` needs one genre: `jazz`, `pop`, `electro`, `calm`, `holiday` |
+| `music` | `in-game`, `main-menu` | one genre, `jazz`, `pop`, `electro`, `calm` or `holiday`: `in-game` needs it, `main-menu` may have it |
 | `win` | `drums`, `trumpets` | — |
 | `effect` | `board`, `interface` | `move`, `notice` |
 
 - Only the thirteen tags listed in the table are valid in `tags` (since `kind` is added automatically outside the sheet); duplicate tags are rejected.
-- `main-menu` music sheets forbid genre tags; `win` sheets forbid any further tags; `effect` sheets allow zero or one of `move`, `notice`.
+- A `main-menu` sheet without a genre is always in the draw of the main menu; one with a genre only while that genre is on. No music sheet has two genres. `win` sheets forbid any further tags; `effect` sheets allow zero or one of `move`, `notice`.
 
 ## Author guide
 

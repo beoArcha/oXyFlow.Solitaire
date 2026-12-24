@@ -193,3 +193,23 @@ fn a_holiday_piece_plays_the_tune_a_variation_and_the_tune() {
         )]
     );
 }
+
+#[test]
+fn a_main_menu_piece_has_one_genre_or_none() {
+    let menu_piece = |order: &str, tags: &str| {
+        valid_music_sheet(order, 6, "", 96).replace("tags in-game jazz", tags)
+    };
+    let song = "intro chorus verse chorus verse chorus outro";
+    let carol = "intro chorus verse chorus outro";
+    for (order, tags) in [
+        (song, "tags main-menu"),
+        (song, "tags main-menu calm"),
+        (carol, "tags main-menu holiday"),
+    ] {
+        assert_eq!(check_text(&menu_piece(order, tags)), Vec::new(), "{tags}");
+    }
+    assert_eq!(
+        check_text(&menu_piece(song, "tags main-menu calm jazz")),
+        vec![Problem::new(5, 21, ProblemKind::ConflictingGenreTags)]
+    );
+}

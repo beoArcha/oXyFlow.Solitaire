@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::time::Duration;
 
-use oxysol_audio::{Audition, MAX_CLIPS};
+use oxysol_audio::{Assets, Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
@@ -214,5 +214,32 @@ fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece() {
         assert_eq!(plan.win_for, Duration::from_secs(4));
         assert_eq!(plan.tail, Duration::from_secs(2));
         assert!(lib.sound(plan.music).is_some() && lib.sound(plan.win).is_some());
+    }
+}
+
+#[test]
+fn a_menu_piece_is_in_the_samples_of_its_genre_but_never_under_a_win() {
+    const MANIFEST: &str = concat!(
+        "version = 1\n",
+        "[[sound]]\nid = \"on_the_board\"\nkind = \"music\"\ntitle = \"B\"\n",
+        "tags = [\"in-game\", \"holiday\"]\nfile = \"music/calm_1.mid\"\n",
+        "[[sound]]\nid = \"in_the_menu\"\nkind = \"music\"\ntitle = \"M\"\n",
+        "tags = [\"main-menu\", \"holiday\"]\nfile = \"music/calm_1.mid\"\n",
+    );
+    let assets = Assets {
+        manifest: MANIFEST,
+        ..*assets::embedded()
+    };
+    let lib = Library::load(&assets, RATE).expect("the manifest loads");
+    let holiday = only(MusicGenre::Holiday);
+    let both = BTreeSet::from(["on_the_board", "in_the_menu"]);
+    assert_eq!(first_sounds(&lib, SoundSample::Music(holiday)), both);
+    assert_eq!(
+        first_sounds(&lib, SoundSample::Genre(MusicGenre::Holiday)),
+        both
+    );
+    for turn in 0..TURNS {
+        let choice = listen_plan(holiday, CelebrationFamilies::ALL, &lib, turn);
+        assert_eq!(choice.expect("a listen").piece, "on_the_board");
     }
 }

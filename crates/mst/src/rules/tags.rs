@@ -7,7 +7,9 @@ use crate::headers::SheetKind;
 use crate::meta::Pos;
 use crate::problems::{Problem, ProblemKind};
 
-const MUSIC_PRIMARY_TAGS: [&str; 2] = ["in-game", "main-menu"];
+/// A piece for the game needs a genre; one for the main menu may have one.
+const IN_GAME_TAG: &str = "in-game";
+const MUSIC_PRIMARY_TAGS: [&str; 2] = [IN_GAME_TAG, "main-menu"];
 const MUSIC_GENRE_TAGS: [&str; 5] = ["jazz", "pop", "electro", "calm", "holiday"];
 const WIN_PRIMARY_TAGS: [&str; 2] = ["drums", "trumpets"];
 const EFFECT_PRIMARY_TAGS: [&str; 2] = ["board", "interface"];
@@ -88,31 +90,19 @@ fn check_music_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<Pr
         problems,
     );
 
-    let has_in_game = primaries.iter().any(|&(t, _)| t == "in-game");
-    let has_main_menu = primaries.iter().any(|&(t, _)| t == "main-menu");
-    if has_in_game && genres.is_empty() {
+    let is_in_game = primaries.iter().any(|&(tag, _)| tag == IN_GAME_TAG);
+    if is_in_game && genres.is_empty() {
         problems.push(Problem::new(
             header_pos.line,
             header_pos.column,
             ProblemKind::MissingGenreTag,
         ));
-    } else if has_in_game && genres.len() > 1 {
-        let pos = genres[1].1;
+    } else if let Some(&(_, pos)) = genres.get(1) {
         problems.push(Problem::new(
             pos.line,
             pos.column,
             ProblemKind::ConflictingGenreTags,
         ));
-    } else if has_main_menu && !has_in_game {
-        for &(tag, pos) in &genres {
-            problems.push(Problem::new(
-                pos.line,
-                pos.column,
-                ProblemKind::GenreWithoutInGame {
-                    tag: tag.to_owned(),
-                },
-            ));
-        }
     }
 }
 
