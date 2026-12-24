@@ -48,9 +48,16 @@ pub(crate) fn moves(h: &Harness) -> usize {
 
 /// Opens `setup` in `folder`, without auto-finish, on a game of `deal` that an earlier run left
 /// after the first `count` moves of its line, and resumes it.
-pub(crate) fn open_deal(folder: &Path, deal: &Deal, setup: Setup, count: usize) -> Harness {
+pub(crate) fn open_deal(folder: &Path, deal: &Deal, mut setup: Setup, count: usize) -> Harness {
+    let mut settings = setup.stored_settings.take().unwrap_or_default();
+    settings.auto_finish = false;
+    setup.stored_settings = Some(settings);
+    open_deal_as_set(folder, deal, setup, count)
+}
+
+/// Does what [`open_deal`] does and keeps the auto-finish as `setup` has it.
+pub(crate) fn open_deal_as_set(folder: &Path, deal: &Deal, setup: Setup, count: usize) -> Harness {
     let settings = Settings {
-        auto_finish: false,
         game_options: deal.options,
         ..setup.stored_settings.clone().unwrap_or_default()
     };

@@ -159,7 +159,7 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 20] = [
+const REFUSALS: [&str; 21] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
@@ -168,6 +168,7 @@ const REFUSALS: [&str; 20] = [
     UNDO_OFF,
     QUICK_OFF,
     NOT_POSSIBLE,
+    NO_FINISH,
     WASTE_QUICK_OFF,
     NO_WASTE_CARD,
     WASTE_TARGET_REJECTS,

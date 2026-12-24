@@ -22,13 +22,15 @@ use oxysol_tui::text::width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
     App, Audio, AudioSettings, AudioStatus, Clipboard, ClipboardError, Deps, Exporter, Input,
-    Modal, NullClipboard, NullExporter, NullSolver, SavedGame, Screen, Settings, SoundCue, Storage,
-    StyleInfo, Zone,
+    Modal, NullClipboard, NullExporter, NullSolver, SavedGame, Screen, Settings, Solver, SoundCue,
+    Storage, StyleInfo, Zone,
 };
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use tempfile::TempDir;
+
+use super::solver::SolverDesk;
 
 /// The size of the `TestBackend` a harness draws on unless its [`Setup`] names another.
 const DEFAULT_SIZE: (u16, u16) = (120, 40);
@@ -90,6 +92,10 @@ pub(crate) struct Setup {
     /// Whether a clipboard takes copies and exports reach the folder of the database; without it
     /// both fail.
     pub(crate) copies_and_exports: bool,
+    /// Where every new game without a chosen seed gets its seed.
+    pub(crate) fresh_seeds: Box<dyn FnMut() -> u64>,
+    /// The solver a test answers for; without it every deal and position stays unknown at once.
+    pub(crate) solver: Option<SolverDesk>,
 }
 
 impl Default for Setup {
@@ -109,6 +115,8 @@ impl Default for Setup {
             saved_game: None,
             zone: Zone::Utc,
             copies_and_exports: false,
+            fresh_seeds: Box::new(|| FIXED_SEED),
+            solver: None,
         }
     }
 }
@@ -192,13 +200,17 @@ impl Harness {
                 ),
                 None => (Box::new(NullClipboard), Box::new(NullExporter)),
             };
+        let solver: Box<dyn Solver> = match setup.solver {
+            Some(desk) => Box::new(desk),
+            None => Box::new(NullSolver::default()),
+        };
         let mut app = App::new(Deps {
             storage: Box::new(storage),
             audio: Box::new(RecordingAudio(Rc::clone(&audio))),
             clipboard,
             exporter,
             caps: setup.caps,
-            seeds: Box::new(|| FIXED_SEED),
+            seeds: setup.fresh_seeds,
             unix_ms: Box::new(|| 0),
             celebration_seed: 0,
             start_seed: setup.start_seed,
@@ -215,7 +227,7 @@ impl Harness {
                 },
             ],
             user_theme: setup.user_theme,
-            solver: Box::new(NullSolver::default()),
+            solver,
             display: DisplayDeps::none(),
             version: env!("OXYSOL_VERSION"),
             zone: setup.zone,
@@ -362,7 +374,12 @@ impl Harness {
 
     /// Advances the harness clock by `seconds` and sends a tick, as the event loop would.
     pub(crate) fn advance_secs(&mut self, seconds: u64) {
-        self.now += Duration::from_secs(seconds);
+        self.advance(Duration::from_secs(seconds));
+    }
+
+    /// Advances the harness clock by `time` and sends a tick, as the event loop would.
+    pub(crate) fn advance(&mut self, time: Duration) {
+        self.now += time;
         self.send(Input::Tick);
     }
 
