@@ -341,8 +341,7 @@ fn j_ovl_06_the_move_that_leaves_none_opens_the_dialog() {
         assert!(h.modal().is_none());
         assert_now(&mut h, "Now: No legal moves");
         h.type_char('h');
-        assert!(h.modal().is_none(), "the dialog opened by itself before");
-        assert_now(&mut h, "× There is no hint.");
+        assert_eq!(h.modal(), Some(&Modal::no_moves(true)));
     }
 }
 
@@ -379,6 +378,24 @@ fn j_ovl_06_with_the_switch_off_the_dialog_waits_for_the_hint_key() {
     );
     h.type_char('h');
     assert_eq!(h.modal(), Some(&Modal::no_moves(true)));
+}
+
+#[test]
+fn j_ovl_06_a_best_move_that_is_not_found_leads_to_the_dialog() {
+    for no_moves_dialog in [true, false] {
+        let folder = folder();
+        let desk = SolverDesk::default();
+        let setup = Setup {
+            solver: Some(desk.clone()),
+            ..returning(|settings| settings.no_moves_dialog = no_moves_dialog)
+        };
+        let mut h = open_deal(folder.path(), &GOLF_NO_MOVES, setup, usize::MAX);
+        assert!(h.modal().is_none());
+        h.type_char('b');
+        desk.answer(Lane::Position, Finding::Unknown);
+        h.advance_secs(0);
+        assert_eq!(h.modal(), Some(&Modal::no_moves(true)));
+    }
 }
 
 /// `FREECELL_NO_WIN`, which still has legal moves, with the dialog of its lost position.

@@ -8,6 +8,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::board::moves_reasons::status_key;
 use crate::screens::board::status;
+use crate::settings::Settings;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::overlay::WinDialog;
 
@@ -119,17 +120,25 @@ fn a_stock_hint_names_the_stock() {
 }
 
 #[test]
-fn no_legal_moves_gives_a_message_and_no_hint() {
+fn a_hint_without_legal_moves_opens_the_dialog_with_the_switch_on_and_off() {
     let moves = hint_moves(Variant::Pyramid(PyramidRules::Relaxed), 0);
-    let mut h = resumed(Variant::Pyramid(PyramidRules::Relaxed), 0, &moves);
-    assert!(legal(&h).is_empty());
-    assert_eq!(status(&h), None);
-    assert!(h.text().contains("No legal moves"));
-    h.type_char('h');
-    assert_eq!(status(&h), Some(status::NO_HINT));
-    assert_eq!(cues(&h), vec![SoundCue::Illegal]);
-    h.type_char('u');
-    assert_eq!(status(&h), Some("board.status.undone"));
+    for no_moves_dialog in [true, false] {
+        let mut h = resumed(Variant::Pyramid(PyramidRules::Relaxed), 0, &moves);
+        h.app.apply(Effect::Apply(Settings {
+            no_moves_dialog,
+            ..Settings::default()
+        }));
+        assert!(legal(&h).is_empty());
+        assert_eq!(status(&h), None);
+        assert!(h.text().contains("No legal moves"));
+        assert_eq!(h.app.modal(), None);
+        h.type_char('h');
+        assert_eq!(h.app.modal(), Some(&Modal::no_moves(true)));
+        assert_eq!(status(&h), None);
+        h.press(KeyCode::Esc);
+        h.type_char('u');
+        assert_eq!(status(&h), Some("board.status.undone"));
+    }
 }
 
 #[test]
