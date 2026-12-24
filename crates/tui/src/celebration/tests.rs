@@ -6,17 +6,12 @@ fn empty_families() -> CelebrationFamilies {
     CelebrationFamilies {
         drum_roll: false,
         trumpets: false,
+        winter_holidays: false,
     }
 }
 
-fn single_family(only: CelebrationFamily) -> CelebrationFamilies {
-    let mut families = empty_families();
-    families.set(only, true);
-    families
-}
-
 #[test]
-fn registry_covers_all_four_ids_with_valid_frames_and_keys() {
+fn registry_covers_every_id_with_valid_frames_and_keys() {
     let mut seen_ids = std::collections::HashSet::new();
     for (idx, id) in CelebrationId::ALL.into_iter().enumerate() {
         assert_eq!(id.index(), idx);
@@ -88,10 +83,10 @@ fn fixed_seed_produces_a_deterministic_sequence_without_repeats() {
     let mut second = CelebrationPicker::new(seed);
 
     let seq_a: Vec<CelebrationId> = (0..32)
-        .map(|_| first.pick(CelebrationFamilies::ALL))
+        .map(|_| first.pick(CelebrationFamilies::CLASSIC))
         .collect();
     let seq_b: Vec<CelebrationId> = (0..32)
-        .map(|_| second.pick(CelebrationFamilies::ALL))
+        .map(|_| second.pick(CelebrationFamilies::CLASSIC))
         .collect();
 
     assert_eq!(seq_a, seq_b);
@@ -99,17 +94,24 @@ fn fixed_seed_produces_a_deterministic_sequence_without_repeats() {
         assert_ne!(pair[0], pair[1], "immediate repeat in {seq_a:?}");
     }
     let unique: std::collections::HashSet<_> = seq_a.iter().copied().collect();
-    assert_eq!(unique.len(), CelebrationId::ALL.len());
+    let classic = CelebrationId::ALL
+        .into_iter()
+        .filter(|id| CelebrationFamilies::CLASSIC.contains(id.family()));
+    assert_eq!(unique, classic.collect());
 }
 
 #[test]
 fn picker_respects_allowed_families_and_never_repeats_even_with_two_ids() {
     for family in CelebrationFamily::ALL {
-        let allowed = single_family(family);
+        let allowed = CelebrationFamilies::only(family);
         let mut picker = CelebrationPicker::new(9_876);
         let picks: Vec<CelebrationId> = (0..20).map(|_| picker.pick(allowed)).collect();
         for id in &picks {
             assert_eq!(id.family(), family, "picked {id:?} outside {family:?}");
+        }
+        let members = CelebrationId::ALL.map(CelebrationId::family);
+        if members.iter().filter(|member| **member == family).count() < 2 {
+            continue;
         }
         for pair in picks.windows(2) {
             assert_ne!(
@@ -121,7 +123,7 @@ fn picker_respects_allowed_families_and_never_repeats_even_with_two_ids() {
 }
 
 #[test]
-fn empty_celebration_families_falls_back_to_all_without_panic_or_repeat() {
+fn empty_celebration_families_fall_back_to_those_of_every_season_without_panic_or_repeat() {
     let empty = empty_families();
     assert!(empty.is_empty());
 
@@ -129,7 +131,7 @@ fn empty_celebration_families_falls_back_to_all_without_panic_or_repeat() {
     let mut picker_all = CelebrationPicker::new(42);
     let seq_empty: Vec<CelebrationId> = (0..24).map(|_| picker_empty.pick(empty)).collect();
     let seq_all: Vec<CelebrationId> = (0..24)
-        .map(|_| picker_all.pick(CelebrationFamilies::ALL))
+        .map(|_| picker_all.pick(CelebrationFamilies::CLASSIC))
         .collect();
 
     assert_eq!(seq_empty, seq_all);

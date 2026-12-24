@@ -19,7 +19,7 @@ use super::win_controls::{
 };
 use super::win_layout::{WinLayout, layout_for, main_buttons};
 use crate::action::{Action, Nav, Screen};
-use crate::celebration::CelebrationId;
+use crate::celebration::{self, CelebrationId, SceneArea};
 use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
@@ -103,7 +103,7 @@ pub(super) fn dev_focus(focus: usize) -> (&'static str, Option<usize>) {
 
 /// Not part of [`dialog::draw_lines`], whose word wrap drops leading blanks and would shift the
 /// picture.
-fn draw_picture(frame: &mut Frame, layout: &WinLayout, ctx: &ViewCtx<'_>) {
+fn draw_picture(frame: &mut Frame, layout: &WinLayout, areas: &[SceneArea], ctx: &ViewCtx<'_>) {
     let lines: Vec<Line> = layout.picture.iter().map(|line| Line::raw(*line)).collect();
     frame.render_widget(
         Paragraph::new(lines)
@@ -111,6 +111,27 @@ fn draw_picture(frame: &mut Frame, layout: &WinLayout, ctx: &ViewCtx<'_>) {
             .style(ctx.theme.style(Token::Accent, Token::Surface)),
         layout.picture_rect,
     );
+    color_areas(frame, layout, areas, ctx);
+}
+
+fn color_areas(frame: &mut Frame, layout: &WinLayout, areas: &[SceneArea], ctx: &ViewCtx<'_>) {
+    let place = layout.picture_rect;
+    let columns = layout
+        .picture
+        .first()
+        .map_or(0, |line| dialog::columns_of(line));
+    let left = place.x + (place.width / 2).saturating_sub(columns / 2);
+    for area in areas {
+        let cells = Rect {
+            x: left + area.cells.x,
+            y: place.y + area.cells.y,
+            ..area.cells
+        };
+        frame.buffer_mut().set_style(
+            cells.intersection(place),
+            ctx.theme.style(area.token, Token::Surface),
+        );
+    }
 }
 
 /// Draws the win dialog over `area`.
@@ -124,7 +145,8 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
     );
     dialog::draw_box(frame, &layout.geometry, &t(WIN_TITLE_KEY), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
-    draw_picture(frame, &layout, ctx);
+    let areas = celebration::spec(dialog.celebration).areas;
+    draw_picture(frame, &layout, areas, ctx);
     if win.sound_controls_active() {
         draw_slider_row(
             frame,

@@ -154,7 +154,7 @@ channel_enabled = "Ce canal d’effets. Entrée active/coupe ; Gauche/Droite 5 %
 genre = "Autorise ce genre dans la liste musicale aléatoire. Au moins un genre reste actif."
 music_place = "Musique seulement en partie, ou aussi au menu principal et sur les autres écrans."
 fades_on_win = "Baisse la musique de fond pendant le morceau de victoire puis la rétablit."
-celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements de tambour ou Fanfares."
+celebration = "Choisit la célébration à la victoire : Aléatoire, Roulements de tambour, Fanfares ou Fêtes d’hiver."
 
 hint_knowledge = "Un indice en jeu sait tout, le visible ou les règles seules. Le complet et les règles seules bloquent la pioche."
 stock_memory = "Cartes de la pioche que le joueur retient, de 1 à 24. Bloqué par le complet et les règles seules."

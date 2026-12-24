@@ -344,7 +344,7 @@ The reason sound is unavailable is decided once, in this order: remote session (
 - Under Music: where it plays (game only, or game and main menu), five genres, and "Fades on a win", on by default (owner, 2026-12-02). The fifth genre, Winter holidays (`holiday`), is a
   set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
   a player turns it on like any other genre (owner, 2026-12-19).
-- Win celebration: Random, Drum roll or Trumpets.
+- Win celebration: Random, Drum roll, Trumpets or Winter holidays; Random takes the last one in only while the genre Winter holidays is on.
 - Player, a row that opens the window with every piece ([tui.md](tui.md)); it has no value of its own.
 - That is 15 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
 

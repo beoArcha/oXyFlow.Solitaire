@@ -154,7 +154,7 @@ channel_enabled = "Este canal de efectos. Intro activa/desactiva; Izquierda/Dere
 genre = "Permite este género en la lista musical aleatoria. Al menos uno sigue activo."
 music_place = "Música solo durante la partida o también en el menú principal y otras pantallas."
 fades_on_win = "Atenúa la música de fondo mientras suena la pieza de victoria y luego vuelve."
-celebration = "Elige la celebración al ganar: Aleatoria, Redobles o Fanfarrias."
+celebration = "Elige la celebración al ganar: Aleatoria, Redobles, Fanfarrias o Fiestas de invierno."
 
 hint_knowledge = "Pista en juego: sabe toda la partida, lo visible o solo las reglas. Completo y solo reglas bloquean la memoria."
 stock_memory = "Cuántas cartas del mazo recuerda el jugador, de 1 a 24. Bloqueado por completo y solo reglas."

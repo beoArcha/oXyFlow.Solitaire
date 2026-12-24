@@ -221,7 +221,7 @@ pub(super) mod runner_scene_tests {
 
         opts.audio.game.enabled = false;
         runner.configure(&opts);
-        runner.start_sample(SoundSample::Win(CelebrationFamilies::ALL));
+        runner.start_sample(SoundSample::Win(CelebrationFamilies::CLASSIC));
         assert!(runner.sample_playing());
         pull(&slot, SECOND);
         opts.audio.win.level = 0;
@@ -235,7 +235,7 @@ pub(super) mod runner_scene_tests {
         assert!(!runner.sample_playing());
         assert!(peak(&pull(&slot, 2 * SECOND)) > 1e-4);
 
-        runner.start_sample(SoundSample::Win(CelebrationFamilies::ALL));
+        runner.start_sample(SoundSample::Win(CelebrationFamilies::CLASSIC));
         pull(&slot, SECOND);
         assert!(runner.sample_playing());
         runner.stop_sample();
@@ -281,7 +281,7 @@ pub(super) mod runner_scene_tests {
         assert!(!runner.sample_playing());
         assert_eq!(runner.playing_piece(), None);
 
-        runner.start_sample(SoundSample::Win(CelebrationFamilies::ALL));
+        runner.start_sample(SoundSample::Win(CelebrationFamilies::CLASSIC));
         assert!(runner.sample_playing());
         let Some(id) = runner.playing_piece().map(str::to_owned) else {
             panic!("the win sample names a piece");

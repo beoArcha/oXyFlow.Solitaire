@@ -177,12 +177,28 @@ fn one_of<'a>(pieces: &[&'a str], longest: Duration, turn: u64) -> Option<(&'a s
         .map(|piece| (*piece, longest))
 }
 
-/// No family switched on means any of them, as after a win.
+/// The win piece of a celebration. "Fireworks Eve" borrows a fanfare until its own piece is written.
+pub(crate) const fn win_sound_id(id: CelebrationId) -> &'static str {
+    match id {
+        CelebrationId::FireworksEve => CelebrationId::Trumpets1.id(),
+        CelebrationId::DrumRoll1
+        | CelebrationId::DrumRoll2
+        | CelebrationId::Trumpets1
+        | CelebrationId::Trumpets2 => id.id(),
+    }
+}
+
+/// No family switched on means those of every season, as after a win.
 fn win_pieces(families: CelebrationFamilies) -> Vec<&'static str> {
+    let allowed = if families.is_empty() {
+        CelebrationFamilies::CLASSIC
+    } else {
+        families
+    };
     CelebrationId::ALL
         .into_iter()
-        .filter(|id| families.is_empty() || families.contains(id.family()))
-        .map(CelebrationId::id)
+        .filter(|id| allowed.contains(id.family()))
+        .map(win_sound_id)
         .collect()
 }
 

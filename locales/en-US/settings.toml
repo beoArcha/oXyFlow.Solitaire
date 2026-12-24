@@ -154,7 +154,7 @@ channel_enabled = "This effects channel. Enter switches on or off; Left/Right 5%
 genre = "Allow this genre in the random music playlist. At least one genre stays on."
 music_place = "Play music only during a game, or in the main menu and other screens too."
 fades_on_win = "Fade background music out while a win celebration plays, then fade it back in."
-celebration = "Choose which celebration plays on the win screen: Random, Drum roll or Trumpets."
+celebration = "Choose which celebration plays on the win screen: Random, Drum roll, Trumpets or Winter holidays."
 
 hint_knowledge = "What a hint in play may know: the whole deal, the player's view, or the rules only. Full and rules only block memory."
 stock_memory = "Stock cards the player remembers, 1 to 24. Blocked by full knowledge and rules only."

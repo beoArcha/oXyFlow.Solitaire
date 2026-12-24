@@ -144,12 +144,12 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, bool) {
     ("settings.player.in_game", chosen)
 }
 
-/// Whether the win celebration may take the family of `piece`; none chosen means every family.
+/// Whether the win celebration may take the family of `piece`.
 fn family_is_chosen(piece: &PieceInfo, settings: &Settings) -> bool {
     let family = if has_tag(piece, TAG_DRUMS) {
         CelebrationFamily::DrumRoll
     } else {
         CelebrationFamily::Trumpets
     };
-    settings.celebrations.is_empty() || settings.celebrations.contains(family)
+    settings.win_families().contains(family)
 }

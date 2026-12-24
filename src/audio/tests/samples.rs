@@ -5,7 +5,7 @@ use oxysol_audio::{Assets, Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
-use super::sample::{Turns, clips, listen_plan};
+use super::sample::{Turns, clips, listen_plan, win_sound_id};
 use super::step::load_library;
 use super::*;
 
@@ -20,7 +20,7 @@ fn library() -> Arc<Library> {
 fn every_sample() -> Vec<SoundSample> {
     let mut samples = vec![
         SoundSample::Overall,
-        SoundSample::Win(CelebrationFamilies::ALL),
+        SoundSample::Win(CelebrationFamilies::CLASSIC),
         SoundSample::Music(MusicGenres::ALL),
     ];
     samples.extend(MusicGenre::ALL.map(|genre| SoundSample::Music(only(genre))));
@@ -130,7 +130,7 @@ fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() 
         let expected: BTreeSet<&str> = CelebrationId::ALL
             .into_iter()
             .filter(|id| families.contains(id.family()))
-            .map(CelebrationId::id)
+            .map(win_sound_id)
             .collect();
         assert_eq!(first_sounds(&lib, SoundSample::Win(families)), expected);
         let chosen = clips(SoundSample::Win(families), &lib, 0);
@@ -180,11 +180,11 @@ fn each_sample_row_takes_its_own_turn_and_overall_takes_none() {
     }
     let fade = SoundSample::FadeOnWin {
         genres: MusicGenres::ALL,
-        families: CelebrationFamilies::ALL,
+        families: CelebrationFamilies::CLASSIC,
     };
     assert_eq!(turns.next(fade), 0);
     assert_eq!(turns.next(fade), 1);
-    let win = SoundSample::Win(CelebrationFamilies::ALL);
+    let win = SoundSample::Win(CelebrationFamilies::CLASSIC);
     assert_eq!(turns.next(win), 0);
     assert_eq!(turns.next(win), 1);
     assert_eq!(turns.next(SoundSample::Overall), 0);
@@ -239,7 +239,7 @@ fn a_menu_piece_is_in_the_samples_of_its_genre_but_never_under_a_win() {
         both
     );
     for turn in 0..TURNS {
-        let choice = listen_plan(holiday, CelebrationFamilies::ALL, &lib, turn);
+        let choice = listen_plan(holiday, CelebrationFamilies::CLASSIC, &lib, turn);
         assert_eq!(choice.expect("a listen").piece, "on_the_board");
     }
 }

@@ -488,7 +488,7 @@ typed number field receives it as text.
 | Jazz, Pop, Electro, Calm, Winter holidays | on / off each | all on except Winter holidays | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
 | Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
 | Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
-| Win celebration | Random, Drum roll, Trumpets | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
+| Win celebration | Random, Drum roll, Trumpets, Winter holidays (Random takes them in only while their music genre is on) | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
 | Player | opens the player window, which also changes Timbre and Sound; the window names `t` on Timbre and its key line names the remaining keys | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | on | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide panel | on / off | on | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
@@ -575,11 +575,13 @@ font and font size outside the classic Windows console, single aura and frame gl
 
 ## 8. Win screen (`widgets/overlay/win.rs`, `celebration.rs`)
 
-- **Pictures.** Every win shows one of four celebrations: two drum rolls and two trumpets. Each is an opening of its own
-  (`celebration/drums.rs`, `celebration/trumpets.rs`) and then the same fireworks (`celebration/fireworks.rs`). A frame is 41 columns ×
-  5 rows and has a Unicode and an ASCII form.
-- **Color.** The whole picture is `Accent` on `Surface` (`draw_picture`). The caption under it says the same in words, so neither
-  color nor the picture is needed.
+- **Pictures.** Every win shows one of five celebrations. Two drum rolls and two trumpets have an opening of their own
+  (`celebration/drums.rs`, `celebration/trumpets.rs`) and then the same fireworks (`celebration/fireworks.rs`), in 41 columns × 5 rows.
+  "Fireworks Eve" (`celebration/fireworks_eve.rs`) is a scene of 41 columns × 9 rows: a clock over a town in snow strikes midnight, and
+  the rockets go up left and right of it. Every frame has a Unicode and an ASCII form.
+- **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give parts that stay in place a color of their own
+  (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`. The caption under it says the
+  same in words, so neither color nor the picture is needed.
 - **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. With **Reduced
   motion** the last frame is there at once, with no Skip button.
 - **Layout.** From top to bottom: heading, picture, caption, time and moves, personal bests, sound controls, Skip, keys, and the buttons

@@ -8,6 +8,13 @@ use crate::i18n::{self, Locale};
 use crate::settings::Settings;
 
 const MIDDLE: usize = 4;
+/// The celebrations whose opening gives way to the fireworks they share.
+const WITH_FIREWORKS: [CelebrationId; 4] = [
+    CelebrationId::DrumRoll1,
+    CelebrationId::DrumRoll2,
+    CelebrationId::Trumpets1,
+    CelebrationId::Trumpets2,
+];
 
 fn opening(id: CelebrationId) -> &'static [CelebrationFrame] {
     let frames = spec(id).frames;
@@ -28,8 +35,8 @@ fn snapshot(id: CelebrationId, settings: &Settings) -> String {
 }
 
 #[test]
-fn every_celebration_goes_from_its_opening_to_the_fireworks() {
-    for id in CelebrationId::ALL {
+fn every_classic_celebration_goes_from_its_opening_to_the_fireworks() {
+    for id in WITH_FIREWORKS {
         assert!(opening(id).len() > MIDDLE, "{id:?}");
         assert!(spec(id).frames.ends_with(&FIREWORKS), "{id:?}");
     }
@@ -37,7 +44,7 @@ fn every_celebration_goes_from_its_opening_to_the_fireworks() {
 
 #[test]
 fn the_four_openings_share_no_frame() {
-    let openings = CelebrationId::ALL.map(opening).concat();
+    let openings = WITH_FIREWORKS.map(opening).concat();
     let unicode: HashSet<_> = openings.iter().map(|frame| frame.unicode).collect();
     let ascii: HashSet<_> = openings.iter().map(|frame| frame.ascii).collect();
     assert_eq!(unicode.len(), openings.len());

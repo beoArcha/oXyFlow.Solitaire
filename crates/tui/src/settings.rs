@@ -91,7 +91,8 @@ pub struct Settings {
     pub color_mode: ColorMode,
     pub sound_style: String,
     pub audio: AudioOptions,
-    /// Which celebration families the win screen may choose.
+    /// The choice of the player among the celebration families; [`Settings::win_families`] says which
+    /// of them a win draws from.
     pub celebrations: CelebrationFamilies,
     /// Whether celebrations show a static frame instead of motion.
     pub reduced_motion: bool,
@@ -212,7 +213,7 @@ impl Default for Settings {
             color_mode: ColorMode::Auto,
             sound_style: DEFAULT_SOUND_STYLE.to_owned(),
             audio: AudioOptions::default(),
-            celebrations: CelebrationFamilies::ALL,
+            celebrations: CelebrationFamilies::CLASSIC,
             reduced_motion: false,
             guide_panel: true,
             moves_panel: true,

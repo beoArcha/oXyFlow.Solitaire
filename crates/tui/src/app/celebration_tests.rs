@@ -4,7 +4,7 @@ use std::rc::Rc;
 use oxysol_core::{DrawCount, Variant};
 
 use super::*;
-use crate::audio::{AudioChannel, AudioStatus, NullAudio, SoundCue};
+use crate::audio::{AudioChannel, AudioStatus, MusicGenre, NullAudio, SoundCue};
 use crate::celebration::{CelebrationId, CelebrationPicker};
 use crate::clipboard::NullClipboard;
 use crate::dialog::DialogRequest;
@@ -66,7 +66,7 @@ fn fixed_celebration_seed_drives_exact_sequence_independent_of_deals_and_audio()
     let seed = 77_777;
     let mut expected_picker = CelebrationPicker::new(seed);
     let expected: Vec<CelebrationId> = (0..12)
-        .map(|_| expected_picker.pick(CelebrationFamilies::ALL))
+        .map(|_| expected_picker.pick(CelebrationFamilies::CLASSIC))
         .collect();
 
     let deal_calls_ready = Rc::new(Cell::new(0));
@@ -109,10 +109,7 @@ fn fixed_celebration_seed_drives_exact_sequence_independent_of_deals_and_audio()
 #[test]
 fn app_respects_allowed_families_and_handles_all_off_without_panic() {
     let only_drums = Settings {
-        celebrations: CelebrationFamilies {
-            drum_roll: true,
-            trumpets: false,
-        },
+        celebrations: CelebrationFamilies::only(CelebrationFamily::DrumRoll),
         ..Settings::default()
     };
     let mut app = app_with(
@@ -135,6 +132,7 @@ fn app_respects_allowed_families_and_handles_all_off_without_panic() {
         celebrations: CelebrationFamilies {
             drum_roll: false,
             trumpets: false,
+            winter_holidays: false,
         },
         ..Settings::default()
     };
@@ -147,6 +145,21 @@ fn app_respects_allowed_families_and_handles_all_off_without_panic() {
     let fallback_seq: Vec<CelebrationId> = (0..10).map(|_| trigger_win(&mut app_empty)).collect();
     for pair in fallback_seq.windows(2) {
         assert_ne!(pair[0], pair[1]);
+    }
+}
+
+#[test]
+fn random_draws_the_winter_holidays_only_while_their_genre_is_on() {
+    let draws = |holiday: bool| -> Vec<CelebrationFamily> {
+        let mut settings = Settings::default();
+        settings.audio.genres.set(MusicGenre::Holiday, holiday);
+        let audio = Box::new(NullAudio::new(AudioStatus::Ready));
+        let mut app = app_with(settings, 5_555, audio, Rc::new(Cell::new(0)));
+        (0..40).map(|_| trigger_win(&mut app).family()).collect()
+    };
+    assert!(!draws(false).contains(&CelebrationFamily::WinterHolidays));
+    for family in CelebrationFamily::ALL {
+        assert!(draws(true).contains(&family), "{family:?}");
     }
 }
 

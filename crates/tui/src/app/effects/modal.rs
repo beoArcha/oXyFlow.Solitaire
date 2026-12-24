@@ -62,7 +62,7 @@ impl App {
             return modal;
         };
         self.play_board_cues();
-        let celebration = self.celebrations.pick(self.settings.celebrations);
+        let celebration = self.celebrations.pick(self.settings.win_families());
         self.audio.play(SoundCue::Celebration(celebration));
         dialog.celebration = celebration;
         dialog.win = WinState::open(
