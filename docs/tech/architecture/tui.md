@@ -436,8 +436,8 @@ name is never the object of a verb, so Polish needs no declension; the texts are
 `screens/board/now.rs`) and carries the last event right-aligned on the same row in the Success or Error token
 (`board.status.*` and `board.error.*`, at most 42 columns including the 2-cell status sign; cleared by the next action). `Do:` lists the
 actions of this exact state with their keys from `KEY_TABLE`; parts are dropped, least useful first, when the row
-is wider than the board (`board_entries/priority.rs` holds the order). The primary action, `Esc: menu` (while cards are carried
-Esc puts them back instead), `p: pause` and `v: moves` go last; `g: guide` and `?: keys` stand in the tail of the row but go before most
+is wider than the board (`board_entries/priority.rs` holds the order). The primary action, `Esc: menu`, `p: pause` and `v: moves` go last;
+while cards are carried `Esc: put back` stands instead of `Esc: menu`, and it goes just before `v: moves`; `g: guide` and `?: keys` stand in the tail of the row but go before most
 other parts, so a running game of Klondike shows neither at 100 columns. `screens/board/guidance.rs` builds both rows from the
 controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI,
 and the session answers the first two once per position and keeps them (T-85), so drawing the board

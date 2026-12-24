@@ -369,6 +369,7 @@ fn j_brd_21_the_pause_hides_the_board_and_stops_the_clock() {
             assert_eq!(h.modal(), Some(&Modal::pause(true)));
             h.advance_secs(60);
             let paused = h.text();
+            assert!(paused.contains("Time 0:10"), "{paused}");
             for hidden in ["♥", "♠", "♦", "♣", "Goal", "Turn stock"] {
                 assert!(!paused.contains(hidden), "{hidden}: {paused}");
             }

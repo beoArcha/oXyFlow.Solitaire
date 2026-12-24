@@ -44,6 +44,9 @@ const STOCK_AFTER_ONE_DRAW: &str = "x23";
 /// Draws of seed 5 after which the waste shows an ace.
 const DRAWS_TO_AN_ACE: usize = 3;
 
+/// Draws of seed 5 until the waste shows a card that fits a column and no foundation.
+const DRAWS_TO_A_TABLEAU_CARD: usize = 8;
+
 /// Moves of `KLONDIKE_WIN` after which the last card of the first column fits its foundation and
 /// every empty column.
 const MOVES_TO_A_CHOICE: usize = 117;
@@ -401,23 +404,28 @@ fn j_brd_07_the_semi_automatic_waste_key_plays_onto_the_focused_pile() {
 
 #[test]
 fn j_brd_07_the_automatic_waste_key_plays_from_anywhere() {
-    let plays: [fn(&mut Harness); 2] = [
-        |h| h.type_char('e'),
-        |h| click_move(h, "Waste to foundation"),
-    ];
-    for play in plays {
-        let folder = folder();
-        let mut h = klondike_with(&folder, |settings| {
-            settings.waste_key = WasteKey::Automatic;
-        });
-        for _ in 0..DRAWS_TO_AN_ACE {
-            h.type_char('s');
+    for (draws, label, on_foundations) in [
+        (DRAWS_TO_AN_ACE, "Waste to foundation", 1),
+        (DRAWS_TO_A_TABLEAU_CARD, "Waste quick move", 0),
+    ] {
+        for by_click in [false, true] {
+            let folder = folder();
+            let mut h = klondike_with(&folder, |settings| {
+                settings.waste_key = WasteKey::Automatic;
+            });
+            for _ in 0..draws {
+                h.type_char('s');
+            }
+            assert_eq!(focus_pile(&mut h), Some(PileRef::Tableau(0)));
+            if by_click {
+                click_move(&mut h, label);
+            } else {
+                h.type_char('e');
+            }
+            assert_now(&mut h, "√ Cards moved.");
+            assert_eq!(foundation_cards(&h), on_foundations);
+            assert_eq!(cards_in(&h, PileRef::Waste), draws - 1);
         }
-        assert_eq!(focus_pile(&mut h), Some(PileRef::Tableau(0)));
-        play(&mut h);
-        assert_now(&mut h, "√ Cards moved.");
-        assert_eq!(foundation_cards(&h), 1);
-        assert_eq!(cards_in(&h, PileRef::Waste), DRAWS_TO_AN_ACE - 1);
     }
 }
 
