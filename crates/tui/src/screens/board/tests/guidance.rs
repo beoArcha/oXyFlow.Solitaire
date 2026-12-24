@@ -2,7 +2,7 @@ use oxysol_core::{DrawCount, Move, PyramidRules, SuitCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::action::BoardCommand;
+use crate::action::{BoardCommand, Nav};
 use crate::announce::{card_name, pile_name, targets_text};
 use crate::glyphs::is_wgl4;
 use crate::i18n::{Locale, set_locale, tf};
@@ -149,7 +149,7 @@ fn carrying_names_the_cards_the_source_and_the_targets() {
         possible.starts_with("Do: Enter: drop | Esc: put back | Arrows: choose target"),
         "{possible}"
     );
-    assert!(possible.contains("Shift+R: restart"), "{possible}");
+    assert!(possible.contains("?: keys"), "{possible}");
     assert!(!possible.contains("menu"), "{possible}");
 }
 
@@ -205,15 +205,12 @@ fn action_prefix(key: &str) -> String {
 }
 
 #[test]
-fn the_do_row_shows_restart_at_100_and_130_columns_in_every_offered_locale() {
+fn the_do_row_shows_the_key_list_at_100_and_130_columns_in_every_offered_locale() {
     for locale in Locale::offered() {
         set_locale(locale);
         let expected = tf(
-            "board.action.restart",
-            &[(
-                "key",
-                &primary_key(BoardCommand::Restart).unwrap_or_default(),
-            )],
+            "board.action.help",
+            &[("key", &primary_key(Nav::Help).unwrap_or_default())],
         );
         let prefix = action_prefix("board.action.possible");
         for width in [100, 130] {

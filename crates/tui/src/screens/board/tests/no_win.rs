@@ -241,10 +241,7 @@ fn assert_guide_state_fits(locale: Locale, caps: TerminalCaps, undo_allowed: boo
         flat.contains(&*t("board.no_win.title")),
         "{locale:?}: {flat}"
     );
-    let mut actions = vec![
-        (BoardCommand::Restart, "board.action.restart"),
-        (BoardCommand::NewGame, "board.action.new_game"),
-    ];
+    let mut actions = vec![(BoardCommand::NewGame, "board.action.new_game")];
     if undo_allowed {
         actions.push((BoardCommand::Undo, "board.action.undo"));
     }

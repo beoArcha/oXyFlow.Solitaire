@@ -55,7 +55,7 @@ use self::state::WorkHits;
 pub use self::state::{BoardScreen, Start};
 pub use self::winnable::{Question, WorkTarget};
 use super::{Effect, ViewCtx};
-use crate::action::{Action, BoardCommand, BoardInput};
+use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::clock::GameClock;
 use crate::dialog::DialogRequest;
 use crate::settings::Aid;
@@ -170,6 +170,8 @@ impl BoardScreen {
                 self.open_guide_window()
             }
             Some(BoardInput::Command(BoardCommand::Guide)) => toggle_guide(ctx),
+            Some(BoardInput::Nav(Nav::Help)) => Effect::Open(DialogRequest::Help),
+            Some(BoardInput::Nav(Nav::Rules)) => Effect::HowToPlay,
             Some(BoardInput::Command(BoardCommand::Options)) => {
                 Effect::Open(DialogRequest::QuickOptions)
             }

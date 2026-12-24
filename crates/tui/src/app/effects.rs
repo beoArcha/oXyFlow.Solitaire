@@ -44,7 +44,7 @@ impl App {
             self.close_modal();
             return;
         }
-        let entries = self.screens.board.move_entries();
+        let entries = self.screens.board.window_entries();
         if let Some(Modal::Moves(window)) = &mut self.modal {
             window.refresh(entries);
         }

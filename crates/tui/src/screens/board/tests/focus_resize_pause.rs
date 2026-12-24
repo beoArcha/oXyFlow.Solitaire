@@ -172,6 +172,21 @@ fn a_moves_window_closes_on_resize_when_its_panel_fits() {
 }
 
 #[test]
+fn the_guide_row_closes_a_moves_window_that_stayed_open_on_a_wide_screen() {
+    let mut h = shown((BOARD_MIN_WIDTH, 30), false, false);
+    h.type_char('v');
+    h.resize(STANDARD_MIN_WIDTH + 30, 50);
+    assert!(matches!(h.app.modal(), Some(Modal::Moves(_))));
+    let Some((column, row)) = h.find("\u{2022} Guide") else {
+        panic!("the window has a row for the guide");
+    };
+    h.click(column + 1, row);
+    assert!(h.app.modal().is_none(), "the panel is in sight");
+    assert!(h.app.settings().guide_panel);
+    assert!(h.text().contains("Guide (g:"));
+}
+
+#[test]
 fn a_guide_window_stays_on_resize_when_the_panel_setting_is_off() {
     let compact = (BOARD_MIN_WIDTH, 30);
     let wide = (STANDARD_MIN_WIDTH + 30, 50);

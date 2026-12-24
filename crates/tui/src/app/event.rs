@@ -312,7 +312,10 @@ impl App {
 
     pub(super) fn finish_modal(&mut self, outcome: Option<Effect>) -> Effect {
         match outcome {
-            Some(effect @ Effect::Board(_)) if matches!(self.modal, Some(Modal::Moves(_))) => {
+            Some(effect @ Effect::Board(action))
+                if matches!(self.modal, Some(Modal::Moves(_)))
+                    && action != BoardInput::Command(BoardCommand::Guide) =>
+            {
                 effect
             }
             Some(effect @ Effect::Board(BoardInput::Command(BoardCommand::Winnable)))

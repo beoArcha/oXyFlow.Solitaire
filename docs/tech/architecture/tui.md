@@ -438,8 +438,8 @@ name is never the object of a verb, so Polish needs no declension; the texts are
 (`board.status.*` and `board.error.*`, at most 42 columns including the 2-cell status sign; cleared by the next action). `Do:` lists the
 actions of this exact state with their keys from `KEY_TABLE`; parts are dropped, least useful first, when the row
 is wider than the board (`board_entries/priority.rs` holds the order). The primary action, `Esc: menu`, `p: pause` and `v: moves` go last;
-while cards are carried `Esc: put back` stands instead of `Esc: menu`, and it goes just before `v: moves`; `g: guide` and `?: keys` stand in the tail of the row but go before most
-other parts, so a running game of Klondike shows neither at 100 columns. `screens/board/guidance.rs` builds both rows from the
+while cards are carried `Esc: put back` stands instead of `Esc: menu`, and it goes just before `v: moves`. `?: keys` is in the row in every state and language at 100 columns;
+`g: guide` goes before most other parts, so a running game of Klondike does not show it there. `screens/board/guidance.rs` builds both rows from the
 controller state and `Session` (`legal_moves`, `hint`, `can_undo`/`can_redo`); no rule is decided in the TUI,
 and the session answers the first two once per position and keeps them (T-85), so drawing the board
 again asks the game nothing, and the `h` entry appears exactly when `Session::rule_hint` has an answer; `h` itself asks `Session::hint_answer`,
@@ -467,7 +467,7 @@ in `Do:` only while the waste card can move. `WasteKey::display()` is the single
 possible moves, Help (`?`), and How to play in games where cards leave the waste (Klondike, Pyramid, Australian
 Patience); it names the plain quick move for `Off`, the row the board leaves in its place, and `WasteKey::plays()`
 says whether `e` has a row at all.
-The `Do:` row carries `p: pause` and `v: moves` (`priority::PAUSE = 2`, `priority::MOVES = 3`, outlasting every other hint except the primary action and the way out to the menu); `Now:` holds no buttons (`controls::Buttons` tracks only `do_row` and the active solver-work `event` rect).
+The `Do:` row carries `p: pause` and `v: moves` (`priority::PAUSE = 2`, `priority::MOVES = 3`, outlasting every other hint except the primary action and the way out to the menu); `?: keys` (`priority::HELP`) and `o: options` come next, before the play hints, and Restart after them, because it is also a button of Possible moves, quick options and the pause window. On a board that cannot go on (stuck or no win left) Undo (`priority::UNDO_ENDED`) and New game come first, then the same order as everywhere: menu, pause, moves, keys, options and, where it fits, Restart. A part that does not fit leaves its place to the next ones that do. `Now:` holds no buttons (`controls::Buttons` tracks only `do_row` and the active solver-work `event` rect).
 The strip is drawn on `Surface`, so `Text`, `Success` and `Error` use pairs that `TEXT_PAIRS` tests. The `Now:`
 text is what a screen reader reads; `announce.rs` keeps only the names (`pile_name`, `card_name`, `look_text`,
 `targets_text`), the separate announcer line and its `focus`/`announce` functions are gone. The texts `Cards
@@ -511,7 +511,7 @@ columns and 17 text rows at `M`, falling back when narrower) with the same conte
 the panel, laid out by `guide::window_lines` (`Game`, `Goal`, `Keys` with the usable ones marked, `Mouse`,
 `Legend`, a blank row between them). It scrolls with Up, Down, PgUp, PgDn, Home, End and the wheel, shows its
 position in the footer, and closes with `g`, Esc, Enter or Close; the clock stops while it is open and no key
-reaches the board. The `Do:` row of a Compact screen carries `g: guide` in its tail (before `?: keys`) where it has room,
+reaches the board. The `Do:` row of a Compact screen carries `g: guide` in its tail (before `?: keys`) where it has room, and the window of Possible moves always has a row for it,
 and the settings row reads `Guide panel: On (needs <needed> columns, now <now>)` (`settings.value.needs_columns`;
 `Aid::value_for_size` uses `standard_min_width` of the active `InterfaceSize`). From `standard_min_width` `g`
 hides and shows the side panel as before. On a resize (`App::after_resize`, P8-66) a `Guide` or
@@ -555,7 +555,9 @@ column of the size class: alone either takes the full height (without the guide 
 the guide is above and the moves panel below it with `ChromeScale::moves_rows` rows (`15` at `M`, `moves_rows_tall`
 from column height `moves_reasons_from`, where the reasons fit), at most half the column. `Chrome::moves` is the
 new rectangle; the board width never changes. On Compact screens `v` opens `Modal::Moves(MovesWindow)` with the
-same entries (`MovesWindowScale::box_width` from `layout::SCALES`); Up, Down and Tab choose one, Enter or a
+same entries and four more, How to play, Help, Guide and Quick options (`BoardScreen::window_entries`, `Listed::Window` in the table), so
+every action of the board has a mouse way there; the side column has no rows for them, and a wide screen shows `?: keys` and
+the guide panel (`MovesWindowScale::box_width` from `layout::SCALES`); Up, Down and Tab choose one, Enter or a
 click runs an active one through `Effect::Board(BoardInput)` (keeping the window open and refreshing its
 entries unless the move opens another modal or leaves the board), an inactive one does nothing. *Focus:* while the panel is drawn it is the last stop of
 the board's Tab ring (piles, then the entries, then round); Up and Down choose an entry, Enter and Space run it

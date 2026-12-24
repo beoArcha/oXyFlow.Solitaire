@@ -18,8 +18,8 @@ pub(super) const SEPARATOR_KEY: &str = "board.action.separator";
 const DO_TEMPLATE_KEY: &str = "board.action.possible";
 const STUCK_KEY: &str = "board.action.stuck";
 
-/// One thing the player can do, as a short text with its key; the part with the highest
-/// `drop_order` goes first when the line is too wide.
+/// One thing the player can do, as a short text with its key; the parts with the lowest
+/// `drop_order` are kept when the line is too wide.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Part {
     pub text: String,
@@ -93,12 +93,10 @@ pub(super) fn run_part(drop_order: u8) -> Part {
     }
 }
 
-fn join(parts: &[Part]) -> String {
-    parts
-        .iter()
-        .map(|part| part.text.as_str())
-        .collect::<Vec<_>>()
-        .join(&t(SEPARATOR_KEY))
+fn do_row_fits(parts: &[(usize, &Part)], width: usize) -> bool {
+    let texts: Vec<&str> = parts.iter().map(|(_, part)| part.text.as_str()).collect();
+    let text = texts.join(&t(SEPARATOR_KEY));
+    text_width(&tf(DO_TEMPLATE_KEY, &[("text", &text)])) <= width
 }
 
 impl Guidance {
@@ -116,8 +114,8 @@ impl Guidance {
         }
     }
 
-    /// The `Do:` row as segments: the prefix, the parts that fit `width` columns (highest
-    /// `drop_order` dropped first, including tail parts) with their separators, and the suffix.
+    /// The `Do:` row as segments: the prefix, the parts that fit `width` columns (lowest
+    /// `drop_order` first, including tail parts) with their separators, and the suffix.
     /// Parts with an action are buttons.
     pub(super) fn do_segments(&self, width: usize) -> Vec<Segment> {
         let template = t(DO_TEMPLATE_KEY);
@@ -137,25 +135,39 @@ impl Guidance {
         segments
     }
 
-    fn visible_parts(&self, width: usize) -> Vec<Part> {
-        let mut parts = self.possible.clone();
-        parts.extend(self.tail.iter().cloned());
-        while !self.do_row_fits(&parts, width) {
-            let Some(index) = parts
-                .iter()
-                .enumerate()
-                .max_by_key(|(_, part)| part.drop_order)
-                .map(|(index, _)| index)
-            else {
-                break;
-            };
-            parts.remove(index);
+    /// The parts that fit `width` columns together, in the order of the row. They are chosen by
+    /// `drop_order`: a wide part that does not fit leaves its place to the next ones that do.
+    fn visible_parts(&self, width: usize) -> Vec<&Part> {
+        let mut candidates: Vec<(usize, &Part)> =
+            self.possible.iter().chain(&self.tail).enumerate().collect();
+        candidates.sort_by_key(|(_, part)| part.drop_order);
+        let mut kept: Vec<(usize, &Part)> = Vec::new();
+        for (position, part) in candidates {
+            let place = kept.partition_point(|(other, _)| *other < position);
+            kept.insert(place, (position, part));
+            if !do_row_fits(&kept, width) {
+                kept.remove(place);
+            }
         }
-        parts
+        kept.into_iter().map(|(_, part)| part).collect()
     }
 
-    fn do_row_fits(&self, parts: &[Part], width: usize) -> bool {
-        text_width(&tf(DO_TEMPLATE_KEY, &[("text", &join(parts))])) <= width
+    /// Guidance for a board that cannot go on: Undo, when it can run, and a new game are the ways
+    /// out that stay in the row however narrow it is.
+    fn ended(now_key: &str, can_undo: bool) -> Self {
+        let mut possible = Vec::new();
+        let mut usable = Vec::new();
+        if can_undo {
+            possible.push(part(BoardCommand::Undo, UNDO_KEY, priority::UNDO_ENDED));
+            usable.push(BoardInput::Command(BoardCommand::Undo));
+        }
+        possible.push(part(BoardCommand::NewGame, NEW_GAME_KEY, priority::PRIMARY));
+        possible.push(part(BoardCommand::Restart, RESTART_KEY, priority::RESTART));
+        let mut guidance = Self::closed(now_key, possible, usable);
+        guidance
+            .tail
+            .retain(|part| part.action != Some(Action::Board(BoardCommand::Restart)));
+        guidance
     }
 
     fn closed(now_key: &str, possible: Vec<Part>, mut usable: Vec<BoardInput>) -> Self {
@@ -170,9 +182,9 @@ impl Guidance {
     }
 }
 
-/// The parts that end every `Do:` row: restart (unless moved to `possible` on a known loss),
-/// options, pause and moves, the key list, and unless Esc is taken by a pick, the way to the menu,
-/// which is kept longest of the tail.
+/// The parts that end every `Do:` row: restart (unless moved to `possible` on a board that cannot
+/// go on), options, pause and moves, the key list, and unless Esc is taken by a pick, the way to
+/// the menu, which is kept longest of the tail.
 pub(super) fn tail(with_menu: bool) -> Vec<Part> {
     let mut parts = vec![
         part(BoardCommand::Restart, RESTART_KEY, priority::RESTART),
@@ -198,42 +210,22 @@ pub(super) fn won() -> Guidance {
 
 /// Guidance for a board whose position is known to have no winning move left.
 pub(super) fn no_win(session: &Session, undo_allowed: bool) -> Guidance {
-    let mut possible = Vec::new();
-    let mut usable = Vec::new();
-    if undo_allowed && session.can_undo() {
-        possible.push(part(BoardCommand::Undo, UNDO_KEY, priority::PRIMARY));
-        usable.push(BoardInput::Command(BoardCommand::Undo));
-    }
-    possible.push(part(BoardCommand::NewGame, NEW_GAME_KEY, priority::PRIMARY));
-    possible.push(part(BoardCommand::Restart, RESTART_KEY, priority::PRIMARY));
-    let mut guidance = Guidance::closed("board.no_win.title", possible, usable);
-    guidance
-        .tail
-        .retain(|part| part.action != Some(Action::Board(BoardCommand::Restart)));
-    guidance
+    Guidance::ended("board.no_win.title", undo_allowed && session.can_undo())
 }
 
 /// Guidance for a stuck board without legal moves.
 pub(super) fn stuck(session: &Session, undo_allowed: bool, no_moves_dialog: bool) -> Guidance {
-    let mut possible = Vec::new();
-    let mut usable = Vec::new();
-    if undo_allowed && session.can_undo() {
-        possible.push(part(BoardCommand::Undo, UNDO_KEY, priority::UNDO));
-        usable.push(BoardInput::Command(BoardCommand::Undo));
+    let can_undo = undo_allowed && session.can_undo();
+    if no_moves_dialog {
+        return Guidance::ended(STUCK_KEY, can_undo);
     }
-    if !no_moves_dialog {
-        possible.push(part(BoardCommand::Hint, HINT_KEY, priority::HINT));
-        usable.push(BoardInput::Command(BoardCommand::Hint));
-    }
-    possible.push(part(BoardCommand::NewGame, NEW_GAME_KEY, priority::PRIMARY));
-    let now_key = if no_moves_dialog {
-        STUCK_KEY
-    } else {
-        "board.action.stuck_no_dialog"
-    };
-    let mut guidance = Guidance::closed(now_key, possible, usable);
-    if !no_moves_dialog {
-        guidance.shorter = vec![t(STUCK_KEY).into_owned()];
-    }
+    let mut guidance = Guidance::ended("board.action.stuck_no_dialog", can_undo);
+    guidance
+        .possible
+        .push(part(BoardCommand::Hint, HINT_KEY, priority::HINT));
+    guidance
+        .usable
+        .push(BoardInput::Command(BoardCommand::Hint));
+    guidance.shorter = vec![t(STUCK_KEY).into_owned()];
     guidance
 }

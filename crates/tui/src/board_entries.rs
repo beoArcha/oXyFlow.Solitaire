@@ -124,6 +124,16 @@ pub(crate) struct GuideRow {
     pub actions: &'static [BoardInput],
 }
 
+/// Which lists of possible moves have a row for an action.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Listed {
+    Nowhere,
+    /// Only the window of a narrow screen. A wide screen has another place for the mouse, and its
+    /// side column has no rows to spare.
+    Window,
+    PanelAndWindow,
+}
+
 /// One row of the single board-actions table read by Possible moves, `Do:` and the guide.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct BoardEntry {
@@ -131,7 +141,7 @@ pub(crate) struct BoardEntry {
     pub requires: Requirement,
     pub label: LabelRule,
     pub(crate) reason: ReasonRule,
-    pub(crate) in_panel: bool,
+    pub(crate) listed: Listed,
     pub do_priority: Option<u8>,
     pub guide: Option<GuideRow>,
 }

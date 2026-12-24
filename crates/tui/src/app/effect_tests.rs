@@ -467,7 +467,8 @@ fn button_actions_work_without_synthesizing_a_key() {
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
     h.app.apply(Effect::Board(BoardInput::Nav(Nav::Help)));
-    assert!(h.app.modal().is_none());
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    h.press(KeyCode::Esc);
 
     h.app
         .open_modal(Modal::Moves(MovesWindow::new(vec![MoveEntry {

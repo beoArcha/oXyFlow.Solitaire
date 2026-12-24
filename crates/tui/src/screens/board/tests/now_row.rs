@@ -14,6 +14,7 @@ use crate::input::primary_key;
 use crate::layout::chrome_panels_for;
 use crate::screens::Effect;
 use crate::settings::{InterfaceSize, Settings};
+use crate::text::width as text_width;
 use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -222,7 +223,11 @@ fn drop_sequence(h: &Harness) -> Vec<String> {
     let mut shown = parts(300);
     for width in (0..300).rev() {
         let now = parts(width);
-        sequence.extend(shown.iter().filter(|part| !now.contains(part)).cloned());
+        for part in shown.iter().filter(|part| !now.contains(part)) {
+            if !sequence.contains(part) {
+                sequence.push(part.clone());
+            }
+        }
         shown = now;
     }
     sequence
@@ -245,19 +250,63 @@ fn the_do_row_drops_its_hints_in_a_fixed_order() {
         hint_text(BoardCommand::BestMove, "board.action.best_move"),
         hint_text(Nav::Rules, "board.action.rules"),
         t("board.action.move").into_owned(),
-        hint_text(Nav::Help, "board.action.help"),
         hint_text(BoardCommand::Guide, "board.action.guide"),
         hint_text(BoardCommand::Hint, "board.action.hint"),
-        hint_text(BoardCommand::Undo, "board.action.undo"),
+        hint_text(BoardCommand::Restart, "board.action.restart"),
         tf("board.action.run", &[("keys", &run_keys)]),
+        hint_text(BoardCommand::Undo, "board.action.undo"),
         hint_text(BoardCommand::Stock, "board.action.turn_stock"),
         hint_text(BoardCommand::Options, "board.action.options"),
-        hint_text(BoardCommand::Restart, "board.action.restart"),
+        hint_text(Nav::Help, "board.action.help"),
         hint_text(BoardCommand::Moves, "board.action.moves"),
         hint_text(BoardCommand::Pause, "board.action.pause"),
         hint_text(Nav::Back, "board.action.menu"),
     ];
     assert_eq!(drop_sequence(&h), expected);
+}
+
+#[test]
+fn the_do_row_fills_every_width_in_order_and_never_more_than_it() {
+    for locale in [Locale::EnUs, Locale::JaJp] {
+        let mut h = narrow_state(locale, false);
+        h.lines();
+        let Some(guidance) = board(&h).guidance() else {
+            panic!("a running game has guidance");
+        };
+        let all: Vec<&str> = guidance
+            .possible
+            .iter()
+            .chain(&guidance.tail)
+            .map(|part| part.text.as_str())
+            .collect();
+        let separator = t("board.action.separator");
+        for width in 40..300 {
+            let texts: Vec<String> = guidance
+                .do_segments(width)
+                .into_iter()
+                .map(|segment| segment.text)
+                .collect();
+            let used = text_width(&texts.concat());
+            assert!(used <= width, "{locale:?} {width}: {texts:?}");
+            let places: Vec<usize> = texts
+                .iter()
+                .filter_map(|text| all.iter().position(|part| part == text))
+                .collect();
+            assert!(
+                places.is_sorted_by(|earlier, later| earlier < later),
+                "{locale:?} {width}: {texts:?}"
+            );
+            for (_, part) in all
+                .iter()
+                .enumerate()
+                .filter(|(place, _)| !places.contains(place))
+            {
+                let wider = used + text_width(&separator) + text_width(part);
+                assert!(wider > width, "{locale:?} {width}: {part:?} fits {texts:?}");
+            }
+        }
+    }
+    set_locale(Locale::EnUs);
 }
 
 /// A 100-column board in `locale` after one move, or carrying a card with a refusal shown.

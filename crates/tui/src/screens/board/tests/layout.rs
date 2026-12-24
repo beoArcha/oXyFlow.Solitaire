@@ -214,7 +214,7 @@ fn no_fact_is_shown_twice() {
             "Time 0:00",
             "Klondike, Draw 3",
             primary_hint,
-            "Shift+R: restart",
+            "?: keys",
             "o: options",
         ];
         for fact in facts {
