@@ -260,7 +260,7 @@ that screen, and each is labelled in that screen's words (main menu: `Enter` Ope
 The key names of a key line always come from the key table (`primary_key`), never from the locale texts, and a plain hint that names several keys uses the `help.key.*` placeholders (`t_keys`). When the whole row is too narrow for its width, the plain hint drops first and the Tab hint second, only as many as needed; the action buttons and Esc always stay visible and clickable, and their keys remain listed in the help window.
 `Nav::ForceQuit` (Ctrl+C) is handled by `App` on every screen before anything else: it opens
 the quit question above every window and quits at once when that question is already open;
-`Nav::Quit` (`q`) is handled once beside `Help` and `Rules` outside text fields and opens the same `quit_asked` question on every screen; beneath the size notice the notice draws that question itself, so both keys ask there too; a key release maps to nothing.
+`Nav::Quit` (`q`) is handled once beside `Help` and `Rules` outside text fields and opens the same `quit_asked` question on every screen, and over a window that takes the keys or a running search for a winnable deal, because neither has a text field; in the main menu's own quit question, while it is visible, it does nothing; beneath the size notice the notice draws that question itself, so both keys ask there too; a key release maps to nothing.
 Before the lookup `input::without_caps_lock` takes the case of a letter from Shift, so shortcuts work with Caps Lock on;
 typed text keeps its case. A Unix terminal reports only the letter, so there `r`, `w` and `x` with Caps Lock on still act
 as `R`, `W` and `X` (O-156).
@@ -284,8 +284,8 @@ window is open, so `App::draw` hands them to `overlay::draw` in every frame as a
 Centred dialogs draw through `dialog::draw_box`, which
 clears the frame plus one cell of margin at its sides, so nothing under a dialog touches its left or right border
 (P8-66). Every match on `Modal` and `TextDialog` is exhaustive,
-so a new dialog cannot inherit a default. Ctrl+C is the one key `App` takes
-before the modal layer: it opens the quit question as a layer of its own (`App::quit_asked`, the focused
+so a new dialog cannot inherit a default. Ctrl+C and `q` are the keys `App::run` takes
+before the modal layer, Ctrl+C before anything else and `q` once the size notice and the stop key are handled: each opens the quit question as a layer of its own (`App::quit_asked`, the focused
 button), built as a `Modal::Text(TextDialog::Confirm)` only for its drawing and its answers (under the
 size notice the notice draws the same question and its buttons instead), so the screen, the open window
 and the board stay exactly as they were; `Esc`, `n` or "No" clears the layer, "Yes" or a second Ctrl+C quits.

@@ -19,7 +19,6 @@ Screen readers are outside this audit: the game was not tested with any, and the
 - [Measured contrast by color depth](#measured-contrast-by-color-depth)
 - [Findings, from the most to the least harmful](#findings-from-the-most-to-the-least-harmful)
   - [Help is neither shown nor clickable on most boards at 100×30](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030)
-  - [`q` does nothing over an open window](#q-does-nothing-over-an-open-window)
   - [The notice after "Not now" is cut](#the-notice-after-not-now-is-cut)
 - [Findings that are fixed](#findings-that-are-fixed)
 - [Decisions about actions with one input path](#decisions-about-actions-with-one-input-path)
@@ -47,7 +46,7 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 
 | Rule | Plan | Status | Evidence | Open findings |
 |---|---|---|---|---|
-| Every action works by keyboard | `A11Y-01` | met | `accessibility_tests.rs`: `every_action_has_a_key_and_a_help_line`, `every_main_menu_item_is_reached_and_runs_by_keyboard`, `every_variant_is_reached_and_dealt_by_keyboard`, `every_settings_row_is_reached_by_keyboard_while_its_switches_are_on`, `every_dialog_closes_and_confirm_takes_yes_by_keyboard`; `accessibility_tests/board.rs`: `every_pile_of_every_variant_is_reached_with_the_arrow_keys` | [`q` over a window](#q-does-nothing-over-an-open-window) contradicts Help, but `Ctrl+C` works there |
+| Every action works by keyboard | `A11Y-01` | met | `accessibility_tests.rs`: `every_action_has_a_key_and_a_help_line`, `every_main_menu_item_is_reached_and_runs_by_keyboard`, `every_variant_is_reached_and_dealt_by_keyboard`, `every_settings_row_is_reached_by_keyboard_while_its_switches_are_on`, `every_dialog_closes_and_confirm_takes_yes_by_keyboard`; `accessibility_tests/board.rs`: `every_pile_of_every_variant_is_reached_with_the_arrow_keys`; `app/quit_tests.rs`: `q_asks_over_every_window_and_no_brings_the_window_back` | none |
 | Every action works by mouse | `A11Y-01` | partial | `accessibility_tests/footer.rs`: the eight tests `every_button_of_the_…_does_what_its_key_does`; [the table of single input paths](#decisions-about-actions-with-one-input-path) | [Help on the board](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030), [limitations](#known-limitations-for-the-player-faq) |
 | Focus is visible without color | `A11Y-02` | met | `accessibility_tests/focus.rs`; `widgets/overlay/tab_focus_tests.rs`: `active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_glyph_mode`; measured: 2,400 focus changes and 362 in the second run, all of them changed characters | none |
 | Selection and targets are visible without color | `A11Y-03` | met | `accessibility_tests/board.rs`: `focus_selection_targets_face_down_cards_and_suits_read_without_color`, `the_halo_of_the_focus_and_of_a_carried_run_read_without_color` | none |
@@ -95,15 +94,6 @@ Each finding names its rule, the place, what a player notices, and one of three 
 - **Proposal:** fix in this card. Keep `?: keys` in the row longer than `Restart`, which also has a place in quick options, in Possible moves and in the
   pause window, and add Help, How to play and Guide to Possible moves, whose button is always shown.
 
-### `q` does nothing over an open window
-
-- **Rule:** every action works by keyboard (`A11Y-01`), and Help tells the truth about it.
-- **Place:** `crates/tui/src/app/event.rs`, `run`: `q` is a global key only while no window takes the keys.
-- **What a player notices:** Help lists `q Quit`, but pressing it in Help, or in Possible moves, the guide, quick options, the pause, How to play or a
-  question, does nothing and gives no reason. `Ctrl+C` asks the quit question in all seven.
-- **Proposal:** fix in this card, if the owner agrees: `q` asks the same question over every window that has no text field. The question
-  protects the game, so a wrong key costs nothing. The other choice is a line in Help that `q` works only without a window.
-
 ### The notice after "Not now" is cut
 
 - **Rule:** every control and message has a readable text (`A11Y-10`).
@@ -133,6 +123,9 @@ Each finding names its rule, the place, what a player notices, and one of three 
   middle dot, quotation mark and arrow in a text, in every language (`make_signs_plain` in `glyphs.rs`). Letters stay, and so do the Spanish
   `¿` and `¡` and the punctuation of Chinese and Japanese, because they belong to the language.
 
+- **`q` did nothing over an open window,** although Help lists it. It now asks the quit question over every window, as `Ctrl+C` does, and `No`
+  brings the window back as it was. In a text field `q` is still a letter.
+
 ## Decisions about actions with one input path
 
 These are the rows of the table "Actions with only one input path" in the [UI test plan](ui-test-plan.md), each tried in the running game.
@@ -143,7 +136,7 @@ These are the rows of the table "Actions with only one input path" in the [UI te
 | Export of the game | `x` | the row in Possible moves, whose button is always in the `Do:` row | met |
 | Longer or shorter run | `+`, `-` | click the card where the run should start | met, by design |
 | Sound level | `Left`, `Right`, or typed digits 0 to 100 | the slider, in steps of 5 % | known limitation: only exact values between the steps need digits |
-| Quit over a window | `Ctrl+C` | close the window, then `Quit` in the main menu | met by mouse; `q` is [a finding](#q-does-nothing-over-an-open-window) |
+| Quit over a window | `q`, `Ctrl+C` | close the window, then `Quit` in the main menu | met by mouse |
 | Quit under the size notice | `q`, `Ctrl+C`; the answer Yes or No can also be clicked | the close button of the terminal | known limitation: the notice has no room to promise a button |
 | Win screen | `x`, `X`, `+`, `-`, `Esc` | Mute now, Mute always, the slider and Skip | met: each button has the effect of its key |
 
