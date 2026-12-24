@@ -8,12 +8,12 @@ use super::resume::label;
 use crate::action::Screen;
 use crate::caps::ColorDepth;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::SavedSummary;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, Token};
+use crate::view::SavedSummary;
 
 fn summary(variant: Variant) -> SavedSummary {
     SavedSummary {

@@ -4,7 +4,7 @@
 use super::{Button, StatsScreen, Stop};
 use crate::action::Screen;
 use crate::screens::Effect;
-use crate::screens::focus::step;
+use crate::widgets::focus::step;
 
 impl StatsScreen {
     /// The focused element: the history list (section 0) by its selected row, or one button

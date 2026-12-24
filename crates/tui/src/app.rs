@@ -29,12 +29,12 @@ use crate::events::{
 use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
-use crate::screens::PlayingPiece;
 use crate::screens::board::BoardScreen;
 use crate::settings::{Settings, SoundField};
 use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame};
 use crate::theme::{Theme, UserTheme};
+use crate::view::PlayingPiece;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, Modal};
 
@@ -65,7 +65,7 @@ macro_rules! view_ctx {
             latest_achievement: $app.latest_achievement.as_ref(),
             playing_sample: $app
                 .sample
-                .map(|(field, sample)| crate::screens::PlayingSample {
+                .map(|(field, sample)| crate::view::PlayingSample {
                     field,
                     sample,
                     piece: $app.sample_piece.as_ref(),

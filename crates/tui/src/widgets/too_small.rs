@@ -10,9 +10,9 @@ use ratatui::widgets::Paragraph;
 use crate::dialog::QUIT_PROMPT;
 use crate::i18n::{t, tf};
 use crate::layout::BOARD_MIN_WIDTH;
-use crate::screens::ViewCtx;
 use crate::text::{columns_of, wrap};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Columns of the smallest terminal the game draws on: the board's minimum width.
 pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;

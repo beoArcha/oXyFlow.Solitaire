@@ -102,7 +102,7 @@ pub use self::win::{PersonalBest, WinDialog, WinState, WinSummary};
 use crate::action::{Action, BoardCommand};
 use crate::effect::Effect;
 use crate::layout::{InterfaceSize, chrome};
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 #[cfg(test)]
 use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};

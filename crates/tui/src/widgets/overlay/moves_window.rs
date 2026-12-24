@@ -18,9 +18,9 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::{InterfaceSize, Scale};
 use crate::mouse::{self, contains};
-use crate::screens::ViewCtx;
-use crate::screens::focus::{step, tab_forward};
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::{step, tab_forward};
 use crate::widgets::footer::{self, FooterMap, Segment};
 use crate::widgets::moves::{MoveEntry, available_first, entry_style, row_text};
 

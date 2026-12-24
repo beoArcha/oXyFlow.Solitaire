@@ -16,10 +16,10 @@ use crate::action::{Action, BoardCommand, HelpGroup, Nav, Screen};
 use crate::i18n::{t, tf};
 use crate::input::{Binding, KEY_TABLE, KeySpec, primary_key};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
-use crate::screens::ViewCtx;
 use crate::settings::WasteKey;
 use crate::text::{pad_right, width as text_width};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
 

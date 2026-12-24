@@ -5,9 +5,9 @@
 
 use ratatui::style::{Modifier, Style};
 
-use super::ViewCtx;
 use crate::action::Nav;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Direction of a Tab press: `Some(true)` for Tab, `Some(false)` for Shift+Tab, `None` for any
 /// other navigation action.

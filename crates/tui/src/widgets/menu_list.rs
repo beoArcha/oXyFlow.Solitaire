@@ -13,10 +13,10 @@ use ratatui::widgets::Paragraph;
 
 use crate::action::Nav;
 use crate::mouse::{contains, left_press, wheel_action};
-use crate::screens::ViewCtx;
-use crate::screens::focus::{marker, step, tab_forward};
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::{marker, step, tab_forward};
 
 /// Columns before a row label: the focus marker and the space after it.
 const MARKER_COLUMNS: usize = 2;

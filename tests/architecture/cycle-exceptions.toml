@@ -1,7 +1,2 @@
-# Each entry is identified by its exact member set, so when P9-36, P9-37 or P9-38 shrinks a cycle the entry no longer matches and the check fails until that card re-cuts it, which keeps the list shrinking only.
-
-[[exception]]
-package = "oxysol-tui"
-modules = ["screens", "widgets"]
-reason = "widgets reaches screens (ViewCtx and focus); the next steps of P9-48 move these types to leaf modules"
-card = "P9-48"
+# No module cycle is allowed any more; P9-48 e removes this list and the code that reads it.
+exception = []

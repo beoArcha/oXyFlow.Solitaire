@@ -4,10 +4,10 @@ use ratatui::text::{Line, Span};
 use super::flag_spans;
 use crate::i18n::Locale;
 use crate::i18n::flags::flag;
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 
 pub(super) struct Entry {
     pub(super) locale: Locale,

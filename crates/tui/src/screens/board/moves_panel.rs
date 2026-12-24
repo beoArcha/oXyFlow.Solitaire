@@ -15,9 +15,9 @@ use crate::board_entries::BOARD_ENTRIES;
 use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::primary_key;
-use crate::screens::focus::step;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::Aid;
+use crate::widgets::focus::step;
 use crate::widgets::moves::MoveEntry;
 
 /// The request to show the moves panel when it is hidden and to hide it when it is shown, saved

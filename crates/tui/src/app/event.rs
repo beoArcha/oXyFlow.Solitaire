@@ -16,7 +16,7 @@ use crate::input::{
     without_caps_lock,
 };
 use crate::mouse::left_press;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::too_small::is_too_small;

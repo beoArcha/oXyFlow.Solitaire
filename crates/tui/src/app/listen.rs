@@ -4,8 +4,8 @@
 use super::App;
 use crate::action::Screen;
 use crate::audio::{MusicGenre, PieceInfo, SoundSample};
-use crate::screens::PlayingPiece;
 use crate::settings::{CelebrationChoice, SoundField};
+use crate::view::PlayingPiece;
 
 const WIN_FAMILIES: [(&str, &str); 2] = [
     ("drums", CelebrationChoice::DrumRoll.label_key()),

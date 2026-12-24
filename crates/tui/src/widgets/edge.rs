@@ -9,8 +9,8 @@ use ratatui::symbols::border;
 use ratatui::widgets::{Block, Widget};
 
 use super::guide::ASCII_BORDER;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Draws the frame on the outer ring of `field`; the cells inside it are left as they are.
 pub fn draw(buf: &mut Buffer, field: Rect, ctx: &ViewCtx<'_>) {

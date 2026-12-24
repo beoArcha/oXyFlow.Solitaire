@@ -27,11 +27,11 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::screens::ViewCtx;
-use crate::screens::focus::{step, tab_forward};
 use crate::settings::{Aid, Aids, Settings};
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::{step, tab_forward};
 use crate::widgets::sound_row::SoundRow;
 
 /// Localization key of the Sound row label.

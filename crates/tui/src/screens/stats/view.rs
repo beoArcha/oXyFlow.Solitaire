@@ -19,9 +19,9 @@ use super::{
 use crate::action::{Action, Nav, StatsCommand};
 use crate::i18n::{t, t_keys, tf};
 use crate::screens::ViewCtx;
-use crate::screens::focus::{button_style, marker};
 use crate::text::columns_of as text_width;
 use crate::theme::Token;
+use crate::widgets::focus::{button_style, marker};
 use crate::widgets::footer::{self, Segment};
 use crate::widgets::scrollbar::{self, Metrics};
 

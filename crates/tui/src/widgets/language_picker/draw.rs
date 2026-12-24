@@ -14,10 +14,10 @@ use crate::caps::ColorDepth;
 use crate::i18n::Locale;
 use crate::i18n::flags::{PIXELS, Rgb, flag};
 use crate::mouse::contains;
-use crate::screens::ViewCtx;
 use crate::text::columns_of;
 use crate::theme::Token;
 use crate::theme::palette::swatch;
+use crate::view::ViewCtx;
 use crate::widgets::guide::ASCII_BORDER;
 use entry::{Entry, entry_lines};
 

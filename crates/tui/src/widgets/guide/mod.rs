@@ -30,8 +30,8 @@ use super::footer::{self, Segment};
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Columns the frame and the padding take on each side of the text.
 pub(super) const SIDE: u16 = 2;

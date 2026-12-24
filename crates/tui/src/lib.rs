@@ -35,6 +35,7 @@ pub mod text;
 pub mod theme;
 #[cfg(feature = "dev")]
 pub mod trace;
+mod view;
 mod wgl4;
 pub mod widgets;
 

@@ -12,10 +12,10 @@ use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 
 use crate::action::BoardInput;
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::text::{clip, width as text_width};
 use crate::theme::{Theme, Token};
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 
 /// One board action in the list.
 #[derive(Debug, Clone, PartialEq, Eq)]

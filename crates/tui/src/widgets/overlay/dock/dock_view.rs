@@ -24,12 +24,12 @@ use crate::action::DockCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
-use crate::screens::ViewCtx;
 use crate::settings::DockSide;
 use crate::text::clip_end;
 use crate::theme::Token;
 #[cfg(feature = "dev")]
 use crate::trace;
+use crate::view::ViewCtx;
 use crate::widgets::scrollbar::{self, Metrics};
 
 mod text;

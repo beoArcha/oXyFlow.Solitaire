@@ -13,11 +13,11 @@ use crate::action::BoardCommand;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::mouse::contains;
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 #[cfg(feature = "dev")]
 use crate::text::columns_of;
 use crate::text::{width as text_width, wrap};
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 
 /// Columns a continuation row of a label or reason is indented under the text.
 fn indent(ctx: &ViewCtx<'_>) -> usize {

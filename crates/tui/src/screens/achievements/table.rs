@@ -8,7 +8,6 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
-use super::super::focus::marker;
 use super::super::stats::format_date_time;
 use super::{AchievementsScreen, Stop, centered};
 use crate::clock::Zone;
@@ -17,6 +16,7 @@ use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::text::{clip, width as cell_width};
 use crate::theme::Token;
+use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
 
 const ICON_COLS: usize = 2;

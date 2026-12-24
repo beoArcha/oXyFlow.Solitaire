@@ -7,10 +7,10 @@ use crate::caps::TerminalCaps;
 use crate::game_ui::{family_title_key, family_ui, variant_label_key};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::focus::marked_text;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::focus::marked_text;
 
 fn label_of(variant: Variant) -> String {
     t(&variant_label_key(variant)).into_owned()

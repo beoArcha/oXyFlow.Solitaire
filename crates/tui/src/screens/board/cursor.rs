@@ -5,7 +5,7 @@ use ratatui::layout::Rect;
 
 use crate::action::Nav;
 use crate::layout::BoardGeometry;
-use crate::screens::focus::step;
+use crate::widgets::focus::step;
 
 /// A direction of cursor movement on the board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

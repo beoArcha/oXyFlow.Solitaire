@@ -11,8 +11,8 @@ use crate::action::Nav;
 use crate::i18n::{t, t_keys, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::footer::{self, FooterMap, Segment};
 
 /// Columns between two top tabs.

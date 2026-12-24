@@ -15,10 +15,10 @@ use crate::effect::Effect;
 use crate::i18n::{t, tf};
 use crate::input::{binding_for, primary_key};
 use crate::layout::{InterfaceSize, Scale};
-use crate::screens::ViewCtx;
 use crate::settings::Aid;
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// The ring index of the first button, right after the aid rows.
 pub(super) const BUTTON_START: usize = AID_START + Aid::ALL.len();

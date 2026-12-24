@@ -17,10 +17,10 @@ use crate::action::{Nav, SettingsCommand};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::text::{pad_right, width as text_width};
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 use crate::widgets::scrollbar;
 
 const HEADING_ROWS: u16 = 1;

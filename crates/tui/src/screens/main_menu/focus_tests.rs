@@ -4,10 +4,10 @@ use ratatui::crossterm::event::KeyCode;
 
 use crate::action::Screen;
 use crate::i18n::Locale;
-use crate::screens::focus::marked_text;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN};
+use crate::widgets::focus::marked_text;
 
 const FIRST: &str = "New game";
 const SEED_ITEM: &str = "New game from seed";

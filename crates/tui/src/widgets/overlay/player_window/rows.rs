@@ -13,11 +13,11 @@ use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::mouse::{self, contains};
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::settings::Step;
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";

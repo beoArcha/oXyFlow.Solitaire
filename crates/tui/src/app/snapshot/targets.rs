@@ -2,7 +2,7 @@ use super::super::screen::Active;
 use super::super::{App, Modal};
 use crate::click_targets::Regions;
 use crate::click_targets::Target;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::overlay::targets::{Shown, dev_regions, docked_regions};
 use crate::widgets::too_small;
 

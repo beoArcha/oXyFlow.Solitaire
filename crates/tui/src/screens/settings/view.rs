@@ -20,9 +20,9 @@ use super::values::{
 };
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
 

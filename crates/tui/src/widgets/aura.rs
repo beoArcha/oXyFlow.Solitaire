@@ -13,9 +13,9 @@ use ratatui::style::{Modifier, Style};
 use super::pile::{CardPos, Marks};
 use crate::glyphs::Glyphs;
 use crate::layout::BoardGeometry;
-use crate::screens::ViewCtx;
 use crate::settings::{AuraMode, AuraStyle};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Which part of its ring a cell is: indexes of a frame set (four corners, then the horizontal and
 /// the vertical line).

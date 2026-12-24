@@ -9,8 +9,8 @@ use ratatui::widgets::{Paragraph, Wrap};
 use super::super::dialog::{self, Button};
 use super::super::win_sound::WinState;
 use super::labels::slider_text;
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::sound_row;
 
 pub(in crate::widgets::overlay) fn draw_inline_button(

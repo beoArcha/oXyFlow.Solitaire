@@ -5,8 +5,8 @@ use ratatui::widgets::Block;
 
 use super::{App, Modal};
 use crate::action::Screen;
-use crate::screens::ViewCtx;
 use crate::screens::board::BoardScreen;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, BoardView};
 use crate::widgets::too_small::{self, is_too_small};

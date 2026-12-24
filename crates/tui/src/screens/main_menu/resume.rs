@@ -6,7 +6,7 @@ use ratatui::text::Line;
 use crate::clock::format_elapsed;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
-use crate::screens::SavedSummary;
+use crate::view::SavedSummary;
 use crate::widgets::menu_list::Row;
 
 /// Columns the row needs besides its text: the focus marker and the list margin.

@@ -8,10 +8,10 @@ use ratatui::widgets::Paragraph;
 
 use super::quick_options::{AID_START, QuickOptions, leaders, row_style};
 use crate::i18n::t;
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::settings::{Aid, Aids};
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 
 pub(super) fn aid_at(index: usize) -> Option<Aid> {
     index

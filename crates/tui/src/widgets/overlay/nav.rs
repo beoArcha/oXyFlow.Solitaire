@@ -15,8 +15,8 @@ use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
-use crate::screens::ViewCtx;
 use crate::settings::WasteKey;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use oxysol_core::GameFamily;
 

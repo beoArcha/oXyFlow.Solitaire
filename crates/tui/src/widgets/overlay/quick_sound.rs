@@ -12,11 +12,11 @@ use crate::action::Nav;
 use crate::audio::ChannelSettings;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
-use crate::screens::ViewCtx;
-use crate::screens::focus::marker;
 use crate::settings::SoundField;
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
+use crate::widgets::focus::marker;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 /// One row for Sound and one for Music.
