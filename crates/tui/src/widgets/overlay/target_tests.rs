@@ -5,9 +5,8 @@ use ratatui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEven
 use ratatui::layout::Rect;
 
 use super::targets::{Shown, dev_regions};
-use super::{Modal, QuickOptions, TextDialog, WinDialog, handle_mouse};
-use crate::action::{BoardCommand, BoardInput, Screen};
-use crate::app::{SearchCommand, SearchProgress};
+use super::{Modal, QuickOptions, SearchProgress, TextDialog, WinDialog, handle_mouse};
+use crate::action::{BoardCommand, BoardInput, Screen, SearchCommand};
 use crate::audio::AudioStatus;
 use crate::click_targets::Regions;
 use crate::click_targets::{Target, TargetKind};

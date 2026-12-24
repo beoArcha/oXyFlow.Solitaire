@@ -39,15 +39,15 @@ use crate::theme::{Theme, UserTheme};
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, Modal};
 
-pub use deps::{Deps, Zone};
+pub use crate::clock::Zone;
+pub use crate::console::{CardFontState, FontFacts, PriorityOutcome};
+pub use deps::Deps;
 pub use display::{ConsoleDisplay, DisplayDeps, DisplayFacts, NullConsoleDisplay};
-pub use font::{
-    CardFontState, ConsoleFont, FontFacts, FontStep, NullConsoleFont, font_step_for_key,
-};
+pub use font::{ConsoleFont, FontStep, NullConsoleFont, font_step_for_key};
 #[cfg(feature = "dev")]
 pub use play::PlayRefusal;
-pub use priority::{NullPriority, PriorityControl, PriorityDeps, PriorityOutcome};
-pub use search::{SEED_CAP, SearchCommand, SearchProgress};
+pub use priority::{NullPriority, PriorityControl, PriorityDeps};
+pub use search::SEED_CAP;
 
 macro_rules! view_ctx {
     ($app:expr) => {

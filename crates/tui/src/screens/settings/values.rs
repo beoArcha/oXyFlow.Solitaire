@@ -12,9 +12,9 @@ use super::tab_fields::CANONICAL_TABS;
 #[cfg(test)]
 use super::tabs::Tab;
 use super::typed_value::{MAX_TYPED_CHARS, TypedValue};
-use crate::app::{CardFontState, FontFacts};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
+use crate::console::{CardFontState, FontFacts};
 use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{t, tf};
 use crate::screens::option_ui::value_text as option_value_text;

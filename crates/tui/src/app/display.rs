@@ -2,8 +2,9 @@
 //! result reaches the player. The decision itself is the pure [`decide`].
 
 use super::App;
-use super::font::{CardFontState, ConsoleFont, FontFacts, NullConsoleFont};
+use super::font::{ConsoleFont, NullConsoleFont};
 use super::priority::PriorityDeps;
+use crate::console::{CardFontState, FontFacts};
 use crate::screens::Effect;
 use crate::settings::{Decision, GlyphMode, Settings, TerminalKind, decide};
 use crate::widgets::overlay::{GraphicsCheck, TextDialog};

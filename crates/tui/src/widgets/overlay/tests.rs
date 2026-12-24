@@ -1,7 +1,6 @@
 use super::help::Row;
 use super::*;
 use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav, Screen};
-use crate::app::SearchProgress;
 use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};

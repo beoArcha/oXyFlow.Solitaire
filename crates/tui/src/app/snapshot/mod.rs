@@ -14,12 +14,11 @@ use crate::widgets::overlay::TextDialog;
 use crate::widgets::too_small;
 use screen::{action_name, modal_focus};
 
-pub(crate) use types::DevMainMenu;
 pub use types::{
     CellPos, DockSnapshot, FocusSnapshot, GameStats, LegalAction, OverlayKind, RectSnapshot,
     ScreenAction, ScreenKind, UiSnapshot,
 };
-pub(crate) use types::{MENU_AREA, MENU_ITEM_TARGET, SETTINGS_AREA};
+pub(crate) use types::{MENU_AREA, SETTINGS_AREA};
 
 impl App {
     /// Read-only snapshot of the current UI state. Never mutates application state.

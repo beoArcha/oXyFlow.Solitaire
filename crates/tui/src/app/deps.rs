@@ -4,6 +4,7 @@ use super::display::DisplayDeps;
 use crate::audio::{Audio, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::clipboard::Clipboard;
+use crate::clock::Zone;
 use crate::export::Exporter;
 use crate::i18n::Locale;
 use crate::solver::Solver;
@@ -46,25 +47,4 @@ pub struct Deps {
     pub zone: Zone,
     /// The families the menu and the statistics walk over; the binary hands in the standard list.
     pub catalog: Catalog,
-}
-
-/// The time zone the statistics history shows its times in. The binary reads the system's offset
-/// from UTC once at startup; when the system cannot give it, the history stays in UTC.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum Zone {
-    /// The system's local time zone, `minutes` east of UTC (negative to the west).
-    Local { minutes: i32 },
-    /// UTC, because the local offset is unknown.
-    #[default]
-    Utc,
-}
-
-impl Zone {
-    /// The offset from UTC in whole minutes; zero for UTC.
-    pub const fn minutes(self) -> i32 {
-        match self {
-            Self::Local { minutes } => minutes,
-            Self::Utc => 0,
-        }
-    }
 }

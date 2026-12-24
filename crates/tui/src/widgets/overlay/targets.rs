@@ -11,7 +11,7 @@ use super::text_dialog::{NO_MOVES_WITH_UNDO, NO_MOVES_WITHOUT_UNDO};
 use super::{
     Modal, MovesWindow, TextDialog, geometry_for, moves_window, player_window, quick_options,
 };
-use crate::app::SearchCommand;
+use crate::action::SearchCommand;
 use crate::click_targets::{Regions, key_name};
 use crate::layout::InterfaceSize;
 

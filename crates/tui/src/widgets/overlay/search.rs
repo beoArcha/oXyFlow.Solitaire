@@ -1,12 +1,53 @@
 //! The dialog of the search for a winnable deal: progress while the solver works, then the choices
 //! once the seed cap is reached.
 
+use oxysol_core::Variant;
+
 use super::dialog::{Button, Text};
-use crate::app::{SearchCommand, SearchProgress};
+use crate::action::SearchCommand;
 use crate::i18n::{t, tf};
 use crate::screens::variant_label_key;
 use crate::solver::slow_to_prove;
 use crate::widgets::solver_work::SolverWorkWidget;
+
+/// What the search dialog shows: progress while it runs, the choices once the cap is reached.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SearchProgress {
+    pub variant: Variant,
+    pub tried: u32,
+    pub cap: u32,
+    pub capped: bool,
+    pub can_play_unproven: bool,
+    pub focus: usize,
+    pub frame: usize,
+    /// Whole seconds the search has worked once the stop hint is shown.
+    pub seconds: Option<u64>,
+}
+
+impl SearchProgress {
+    /// The buttons of the dialog, in order.
+    pub fn choices(&self) -> Vec<SearchCommand> {
+        match (self.capped, self.can_play_unproven) {
+            (false, _) => vec![SearchCommand::Cancel],
+            (true, true) => vec![
+                SearchCommand::PlayUnproven,
+                SearchCommand::More,
+                SearchCommand::Cancel,
+            ],
+            (true, false) => vec![SearchCommand::More, SearchCommand::Cancel],
+        }
+    }
+
+    /// Moves the focus to the next or the previous button, wrapping.
+    pub fn step_focus(&mut self, forward: bool) {
+        let count = self.choices().len();
+        self.focus = if forward {
+            (self.focus + 1) % count
+        } else {
+            (self.focus + count - 1) % count
+        };
+    }
+}
 
 fn label_key(command: SearchCommand) -> &'static str {
     match command {
@@ -81,4 +122,27 @@ pub(super) fn command_at(progress: &SearchProgress, index: usize) -> SearchComma
         .or(choices.last())
         .copied()
         .unwrap_or(SearchCommand::Cancel)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_focus_wraps_both_ways() {
+        let mut progress = SearchProgress {
+            variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
+            tried: 40,
+            cap: 40,
+            capped: true,
+            can_play_unproven: true,
+            focus: 0,
+            frame: 0,
+            seconds: None,
+        };
+        progress.step_focus(false);
+        assert_eq!(progress.focus, 2);
+        progress.step_focus(true);
+        assert_eq!(progress.focus, 0);
+    }
 }

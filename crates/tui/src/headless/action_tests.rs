@@ -6,8 +6,9 @@ use ratatui::layout::Rect;
 
 use super::lint::LintCode;
 use super::{ActionError, Headless, HeadlessConfig};
-use crate::app::snapshot::{MENU_ITEM_TARGET, ScreenKind, UiSnapshot};
+use crate::app::snapshot::{ScreenKind, UiSnapshot};
 use crate::input::Input;
+use crate::screens::main_menu::MENU_ITEM_TARGET;
 use crate::screens::settings::tabs::Tab;
 use crate::storage::{GameId, SavedGame};
 use crate::trace::{LayoutTrace, TraceEntry, TraceRole};

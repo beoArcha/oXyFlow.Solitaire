@@ -5,10 +5,9 @@ use thiserror::Error;
 
 use super::Headless;
 use super::lint::LayoutWarning;
-use crate::app::snapshot::{
-    MENU_AREA, MENU_ITEM_TARGET, SETTINGS_AREA, ScreenAction, ScreenKind, UiSnapshot,
-};
+use crate::app::snapshot::{MENU_AREA, SETTINGS_AREA, ScreenAction, ScreenKind, UiSnapshot};
 use crate::input::Input;
+use crate::screens::main_menu::MENU_ITEM_TARGET;
 use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH, is_too_small};
 
 /// The screen as the errors name it.

@@ -1,6 +1,6 @@
 //! The process priority row of the Screen tab: the level, and why the system did not take it.
 
-use crate::app::FontFacts;
+use crate::console::FontFacts;
 use crate::i18n::t;
 use crate::settings::Settings;
 
@@ -16,7 +16,7 @@ pub(super) fn value(settings: &Settings, facts: FontFacts) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::PriorityOutcome;
+    use crate::console::PriorityOutcome;
     use crate::i18n::{Locale, set_locale};
     use crate::screens::settings::options::{Field, Step};
     use crate::screens::settings::tabs::Tab;

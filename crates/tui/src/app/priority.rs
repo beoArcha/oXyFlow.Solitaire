@@ -3,33 +3,8 @@
 //! `--priority` holds until the player changes the setting.
 
 use super::App;
+use crate::console::PriorityOutcome;
 use crate::settings::ProcessPriority;
-
-/// Localization key for a system or console refusal note shown beside a settings value.
-pub(super) const VALUE_REFUSED_KEY: &str = "settings.value.refused";
-
-/// What came of asking the system for a priority.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum PriorityOutcome {
-    /// The system took the level, or nothing was asked yet.
-    #[default]
-    Applied,
-    /// Raising the priority needs privileges the game does not have; the priority stays as it was.
-    NeedsPrivileges,
-    /// The system refused for another reason.
-    Failed,
-}
-
-impl PriorityOutcome {
-    /// Localization key of the note shown beside the value, `None` when all is well.
-    pub const fn note_key(self) -> Option<&'static str> {
-        match self {
-            PriorityOutcome::Applied => None,
-            PriorityOutcome::NeedsPrivileges => Some("settings.value.needs_privileges"),
-            PriorityOutcome::Failed => Some(VALUE_REFUSED_KEY),
-        }
-    }
-}
 
 /// Sets the priority of the game process. The application (`oxysol`) implements it with the
 /// system calls; the TUI never touches them.
