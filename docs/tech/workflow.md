@@ -107,7 +107,7 @@ A change of documentation only runs none of them: `check --pr` then runs just `c
 - Crate integration tests: `crates/<crate>/tests/` (the public API of one crate); run for the affected package in `check --pr` and in the workspace step of `check` and `--quick`.
 - Workspace integration tests: `tests/integration/` (cross-crate journeys, real SQLite); the `dev_bridge*` ones run only in the dev-bridge step.
 - Architecture tests: `tests/architecture/` (dependency and source boundaries); run in every `check` except documentation-only `check --pr`.
-- E2E tests: `tests/e2e/`; they run the built binary as a child process and never start the terminal interface; run in every `check` except documentation-only `check --pr`.
+- E2E tests: `tests/e2e/`; they run the built binary as a child process, which never starts the terminal interface, and the journeys of [ui-test-plan.md](ui-test-plan.md) in-process on the real `App` and a real SQLite file; run in every `check` except documentation-only `check --pr`.
 - Doc tests: run only in the full `cargo xtask check` (`--quick` and `--pr` pass `--tests`).
 - Ignored benchmarks: `crates/core/tests/solver_perf.rs` and its peers; run by hand with `--ignored`.
 

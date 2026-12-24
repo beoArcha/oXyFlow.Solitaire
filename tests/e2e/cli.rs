@@ -1,16 +1,31 @@
 //! Command-line games and languages: the child-process checks of the help and the errors, and
 //! the in-process start of the real application with the real SQLite storage.
 
+use std::path::Path;
+
 use oxysol::storage::SqliteStorage;
 use oxysol_core::{DrawCount, Variant};
+use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::i18n::{self, Locale};
 use oxysol_tui::settings::Settings;
 use oxysol_tui::{Screen, Storage};
+use ratatui::style::Color;
 
-use crate::support::harness::Harness;
+use crate::support::harness::{Harness, Setup};
 use crate::support::program::Home;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
+
+/// The application started with `--game`, `--seed` and, when `locale` is given, `--lang`.
+fn starting_at(folder: &Path, game: Variant, seed: u64, locale: Option<Locale>) -> Harness {
+    Setup {
+        start_game: Some(game),
+        start_seed: Some(seed),
+        start_locale: locale,
+        ..Setup::default()
+    }
+    .open(folder)
+}
 
 fn canonical_games() -> String {
     Variant::ALL
@@ -29,7 +44,7 @@ fn offered_languages() -> String {
 }
 
 #[test]
-fn lang_chooses_the_language_of_the_help_and_the_version() {
+fn j_per_03_lang_chooses_the_language_of_the_help_and_the_version() {
     for args in [["--lang", "pl", "--help"], ["--help", "--lang", "pl-PL"]] {
         let home = Home::new();
         let run = home.run(&args);
@@ -47,7 +62,7 @@ fn lang_chooses_the_language_of_the_help_and_the_version() {
 }
 
 #[test]
-fn lang_chooses_the_language_of_an_error_anywhere_on_the_line() {
+fn j_per_03_lang_chooses_the_language_of_an_error_anywhere_on_the_line() {
     for args in [
         ["--lang", "pl", "--no-such-flag"],
         ["--no-such-flag", "--lang", "pl"],
@@ -74,7 +89,7 @@ fn lang_chooses_the_language_of_an_error_anywhere_on_the_line() {
 }
 
 #[test]
-fn an_unknown_game_is_a_usage_error_that_lists_the_canonical_ids() {
+fn j_per_03_an_unknown_game_is_a_usage_error_that_lists_the_canonical_ids() {
     let home = Home::new();
     let run = home.run(&["--lang", "en-US", "--game", "no_such_game"]);
     assert_eq!(run.code(), Some(2), "{:?}", run.stderr());
@@ -91,7 +106,7 @@ fn an_unknown_game_is_a_usage_error_that_lists_the_canonical_ids() {
 }
 
 #[test]
-fn an_unknown_or_incomplete_language_lists_the_offered_ids_and_exits_with_two() {
+fn j_per_03_an_unknown_or_incomplete_language_lists_the_offered_ids_and_exits_with_two() {
     for bad in ["xx", "zh-TW", "ko-KR"] {
         let home = Home::new();
         let run = home.run(&["--lang", "en-US", "--lang", bad]);
@@ -109,7 +124,7 @@ fn an_unknown_or_incomplete_language_lists_the_offered_ids_and_exits_with_two() 
 }
 
 #[test]
-fn a_missing_value_for_game_or_lang_exits_with_two() {
+fn j_per_03_a_missing_value_for_game_or_lang_exits_with_two() {
     for flag in ["--game", "--lang"] {
         let home = Home::new();
         let run = home.run(&["--lang", "en-US", flag]);
@@ -124,7 +139,7 @@ fn a_missing_value_for_game_or_lang_exits_with_two() {
 }
 
 #[test]
-fn a_valid_game_with_version_exits_without_starting_the_game() {
+fn j_per_03_a_valid_game_with_version_exits_without_starting_the_game() {
     let home = Home::new();
     let run = home.run(&["--game", "klondike", "--seed", "5", "--version"]);
     assert!(run.succeeded(), "{:?}", run.stderr());
@@ -137,10 +152,10 @@ fn a_valid_game_with_version_exits_without_starting_the_game() {
 }
 
 #[test]
-fn the_command_line_game_starts_on_the_board_with_its_seed_and_language() {
+fn j_per_03_the_command_line_game_starts_on_the_board_with_its_seed_and_language() {
     i18n::set_locale(Locale::EnUs);
     let folder = tempfile::tempdir().expect("a folder for the started game");
-    let mut h = Harness::starting_at(folder.path(), KLONDIKE, Some(5), Some(Locale::PlPl));
+    let mut h = starting_at(folder.path(), KLONDIKE, 5, Some(Locale::PlPl));
     assert_eq!(h.screen(), Screen::Board);
     let text = h.text();
     assert!(text.contains("ziarno 5"), "{text}");
@@ -151,13 +166,13 @@ fn the_command_line_game_starts_on_the_board_with_its_seed_and_language() {
 }
 
 #[test]
-fn a_saved_game_is_given_up_by_the_command_line_game_and_another_settings_save_keeps_the_saved_language()
+fn j_per_03_a_saved_game_is_given_up_by_the_command_line_game_and_another_settings_save_keeps_the_saved_language()
  {
     i18n::set_locale(Locale::EnUs);
     let folder = tempfile::tempdir().expect("a folder for the saved game");
     let db_file = folder.path().join("oxysol.db");
     {
-        let first = Harness::starting_at(folder.path(), KLONDIKE, Some(9), None);
+        let first = starting_at(folder.path(), KLONDIKE, 9, None);
         assert_eq!(first.screen(), Screen::Board);
     }
     let mut storage = SqliteStorage::open_file(&db_file).expect("the database opens");
@@ -171,8 +186,7 @@ fn a_saved_game_is_given_up_by_the_command_line_game_and_another_settings_save_k
     );
     drop(storage);
 
-    let mut second =
-        Harness::starting_at(folder.path(), Variant::Golf, Some(5), Some(Locale::DeDe));
+    let mut second = starting_at(folder.path(), Variant::Golf, 5, Some(Locale::DeDe));
     assert_eq!(second.screen(), Screen::Board);
     second.press(oxysol_tui::crossterm::event::KeyCode::Char('o'));
     second.press(oxysol_tui::crossterm::event::KeyCode::Right);
@@ -194,4 +208,34 @@ fn a_saved_game_is_given_up_by_the_command_line_game_and_another_settings_save_k
     );
     assert_eq!(i18n::locale(), Locale::DeDe);
     i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn j_per_03_ascii_and_16_colors_draw_the_board_with_nothing_else() {
+    let args = ["--ascii", "--colors", "16", "--version"];
+    assert!(Home::new().run(&args).succeeded());
+
+    let folder = tempfile::tempdir().expect("a folder for the plain terminal");
+    let mut h = Setup {
+        caps: TerminalCaps {
+            color: ColorDepth::Ansi16,
+            unicode: false,
+            remote: false,
+        },
+        start_game: Some(KLONDIKE),
+        start_seed: Some(5),
+        ..Setup::default()
+    }
+    .open(folder.path());
+    assert_eq!(h.screen(), Screen::Board);
+    let text = h.text();
+    assert!(text.is_ascii(), "{text}");
+    for cell in h.buffer().content() {
+        for color in [cell.fg, cell.bg] {
+            assert!(
+                !matches!(color, Color::Rgb(..) | Color::Indexed(_)),
+                "{color:?}"
+            );
+        }
+    }
 }
