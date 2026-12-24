@@ -4,8 +4,8 @@
 
 This audit compares oXySol with the accessibility rules of [AGENTS.md](../../AGENTS.md) and with the rows `A11Y-01` to `A11Y-11` of
 the [UI test plan](ui-test-plan.md). Each rule has a status (met, partial or missing) and its evidence: an automatic test, a place in the
-code, or a measurement of the running game. No rule is missing. Of twelve, ten are met (two of them
-with a remark) and two are partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
+code, or a measurement of the running game. No rule is missing. Of twelve, eleven are met (two of them
+with a remark) and one is partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
 is proposed.
 
 The open finding that matters most: on a board of 100×30 most games show no way to Help, neither as a hint nor as a mouse button.
@@ -20,7 +20,6 @@ Screen readers are outside this audit: the game was not tested with any, and the
 - [Findings, from the most to the least harmful](#findings-from-the-most-to-the-least-harmful)
   - [Help is neither shown nor clickable on most boards at 100×30](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030)
   - [`q` does nothing over an open window](#q-does-nothing-over-an-open-window)
-  - [ASCII mode still shows a few dashes and dots](#ascii-mode-still-shows-a-few-dashes-and-dots)
   - [The notice after "Not now" is cut](#the-notice-after-not-now-is-cut)
 - [Findings that are fixed](#findings-that-are-fixed)
 - [Decisions about actions with one input path](#decisions-about-actions-with-one-input-path)
@@ -55,7 +54,7 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 | Color is never the only carrier of information | `A11Y-04` | met | the same two tests; a covered card has a dotted frame (`widgets/card/frame.rs:46`, ASCII line 56), also under the focus (`screens/board/tests/pyramid.rs`: `a_focused_card_under_one_or_two_others_still_looks_covered_without_color`); answers of the solver have the signs `√ × ?`; a refused auto-finish has the sign and the color of a refusal | none |
 | Every text and graphic pair meets its target | `A11Y-05` | met | `theme/resolve_tests.rs`: `every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors`, `every_table_colour_keeps_its_pairs_and_the_edge_of_the_field_on_true_color_and_256_colors`; `theme/sixteen_tests.rs`: `every_ansi16_pair_reaches_target_or_is_a_documented_exception` and `a_chosen_table_colour_keeps_its_hue_at_16_colors`, both with every table color; `theme/tests.rs`: `low_vision_reaches_seven_to_one_on_every_text_pair_for_every_theme_and_vision`; [measured values](#measured-contrast-by-color-depth); `widgets/card/tests/slots.rs`: `placeholders_are_drawn_as_table_text_in_a_fainter_frame`; `widgets/pile/tests.rs`: `a_fresh_pyramid_deal_draws_the_covered_cards_in_the_blocked_style` | none |
 | Meanings stay apart in every color-vision mode | `A11Y-06` | met | `theme/tests.rs`: `simulated_meaning_tokens_maintain_minimum_color_difference`, `four_color_suits_keep_contrast_and_distinctness_under_simulation`; `theme/sixteen_tests.rs`: `every_non_monochrome_four_color_tint_has_four_distinct_named_suits` | none |
-| ASCII mode draws only ASCII | `A11Y-07` | partial | `accessibility_tests/focus.rs` and `accessibility_tests/board.rs` (signs); measured on 25 screens | [dashes and dots in texts](#ascii-mode-still-shows-a-few-dashes-and-dots) |
+| ASCII mode draws only ASCII | `A11Y-07` | met | `accessibility_tests/focus.rs` and `accessibility_tests/board.rs` (signs); `glyphs/tests.rs`: `every_sign_in_the_texts_of_a_latin_or_cyrillic_locale_has_a_plain_one`; measured on 1,803 screens at 100×30 in 14 languages; letters of a language stay, also in the names of languages | none |
 | Reduced motion stops animations | `A11Y-08` | met, one limitation | `celebration/playback_tests.rs`: `reduced_motion_starts_on_final_static_frame_as_done`; `widgets/solver_work.rs`: `the_sign_moves_with_the_frame_and_stands_still_with_reduced_motion`; measured on the win screen for 6 s: no changed frame with it, 20 without | [auto-finish](#known-limitations-for-the-player-faq) |
 | Nothing is told by sound alone | `A11Y-09` | met | `accessibility_tests.rs`: `every_rejection_and_board_event_is_announced_in_every_offered_locale`; every refusal tried on the board and in the menus also gave a text or a visible reason | none |
 | Every control has a text label | `A11Y-10` | met, one notice is cut | `accessibility_tests/footer_labels.rs`; the `Now:` line names the card under the cursor in words | [the cut notice](#the-notice-after-not-now-is-cut) |
@@ -105,14 +104,6 @@ Each finding names its rule, the place, what a player notices, and one of three 
 - **Proposal:** fix in this card, if the owner agrees: `q` asks the same question over every window that has no text field. The question
   protects the game, so a wrong key costs nothing. The other choice is a line in Help that `q` works only without a window.
 
-### ASCII mode still shows a few dashes and dots
-
-- **Rule:** ASCII mode draws only ASCII (`A11Y-07`).
-- **Place:** `locales/en-US/`: `settings.toml:151` to `153` (`0–100`), `board.toml:125`, `368` and `370`, `menu.toml:60`, `stats.toml:15`.
-- **What a player notices:** in a terminal that lacks these signs, a box or a question mark inside a sentence. Of the 25 measured screens only the
-  description on the Sound tab showed it. Names of languages keep their own letters on purpose, and translations need theirs.
-- **Proposal:** fix in this card: plain ASCII signs in the English source texts, with a test for the English files.
-
 ### The notice after "Not now" is cut
 
 - **Rule:** every control and message has a readable text (`A11Y-10`).
@@ -137,6 +128,10 @@ Each finding names its rule, the place, what a player notices, and one of three 
 - **Covered cards of Pyramid were dimmed** to between 2.3:1 and 4.5:1. They now have the colors of every other card. The dotted frame and the
   missing pictogram say "covered" without color, and the focus keeps the dotted sides between its own corners, because the cards below can hide
   the place of the pictogram. No card uses the dim attribute any more, whose strength each terminal decides itself.
+
+- **ASCII mode showed a few dashes and dots** of the texts, such as `0–100`. It now draws a plain sign in the same cell for every dash,
+  middle dot, quotation mark and arrow in a text, in every language (`make_signs_plain` in `glyphs.rs`). Letters stay, and so do the Spanish
+  `¿` and `¡` and the punctuation of Chinese and Japanese, because they belong to the language.
 
 ## Decisions about actions with one input path
 

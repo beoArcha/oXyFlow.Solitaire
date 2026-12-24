@@ -5,10 +5,11 @@ use ratatui::widgets::Block;
 
 use super::{App, Modal};
 use crate::action::Screen;
+use crate::glyphs;
 use crate::screens::board::BoardScreen;
 use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
-use crate::widgets::overlay::{self, BoardView};
+use crate::widgets::overlay::{self, BoardView, TextDialog};
 use crate::widgets::too_small::{self, is_too_small};
 
 /// What `modal` shows of `board` anew in every frame.
@@ -25,9 +26,19 @@ fn view_for(modal: &Modal, board: &BoardScreen, ctx: &ViewCtx<'_>) -> BoardView 
 }
 
 impl App {
+    /// Draws the whole frame. In ASCII mode the signs inside the texts are plain too, but not under
+    /// the graphics check: its samples are signs of the card font for the player to judge.
+    pub fn draw(&mut self, frame: &mut Frame) {
+        self.draw_layers(frame);
+        let shows_samples = matches!(&self.modal, Some(Modal::Text(TextDialog::GraphicsCheck(_))));
+        if !self.glyphs.unicode && !shows_samples {
+            glyphs::make_signs_plain(frame.buffer_mut());
+        }
+    }
+
     /// Draws the current screen, then the modal on top. Below the minimum size only the notice
     /// is drawn.
-    pub fn draw(&mut self, frame: &mut Frame) {
+    fn draw_layers(&mut self, frame: &mut Frame) {
         let area = frame.area();
         self.area = Some((area.width, area.height));
         let ctx = view_ctx!(self);

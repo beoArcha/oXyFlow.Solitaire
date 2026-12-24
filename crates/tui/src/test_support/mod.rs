@@ -33,6 +33,16 @@ use crate::glyphs::is_wgl4;
 /// console whose font lacks them shows boxes there), while glyph art may not.
 pub(crate) const ROMANIAN_COMMA_BELOW: [char; 4] = ['ș', 'ț', 'Ș', 'Ț'];
 
+/// `text` with its signs as ASCII mode draws them.
+pub fn in_ascii_mode(text: &str) -> String {
+    text.chars()
+        .map(|ch| {
+            let symbol = ch.to_string();
+            crate::glyphs::plain_sign(&symbol).map_or(symbol, str::to_owned)
+        })
+        .collect()
+}
+
 /// Whether `ch` belongs to the CJK, kana, or full-width punctuation blocks used by the offered
 /// `zh-CN` and `ja-JP` locales (excluding box-drawing, arrow, and symbol blocks so non-WGL4 glyph
 /// art is still caught).

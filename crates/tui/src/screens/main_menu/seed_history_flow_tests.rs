@@ -49,14 +49,14 @@ fn row(when: &str, outcome: Outcome, seed: u64) -> String {
         Outcome::Won => t("stats.outcome.won"),
         Outcome::Abandoned => t("stats.outcome.abandoned"),
     };
-    tf(
+    crate::test_support::in_ascii_mode(&tf(
         "menu.seed.played_row",
         &[
             ("when", when),
             ("result", result.as_ref()),
             ("seed", &seed.to_string()),
         ],
-    )
+    ))
 }
 
 fn open_seed_options(h: &mut Harness) {
