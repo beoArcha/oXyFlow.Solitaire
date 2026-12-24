@@ -74,7 +74,7 @@ kept by review.
 | Contract with `App` | `effect`, `view` | `Effect`, what a screen or dialog asks for, and `ViewCtx`, what it may read |
 | Widgets | `widgets` | Everything drawn by more than one screen, the dialogs and the focus ring |
 | Screens | `screens` | One module per screen |
-| Application | `app`, then `terminal`, then `headless` | The state and its loop; `headless` and its `test_doubles` under feature `dev` |
+| Application | `app`, then `terminal`, then `test_doubles`, then `headless` | The state and its loop; `headless` and its `test_doubles` under feature `dev` |
 
 ## Public API
 

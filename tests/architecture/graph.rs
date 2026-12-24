@@ -121,6 +121,20 @@ pub fn top_level_sccs(edges: &BTreeSet<ModuleEdge>) -> Vec<BTreeSet<String>> {
     sccs(&named)
 }
 
+/// One error per cycle between the top-level modules of `package`.
+pub fn cycle_errors(package: &str, edges: &BTreeSet<ModuleEdge>) -> Vec<String> {
+    top_level_sccs(edges)
+        .iter()
+        .map(|component| {
+            let members: Vec<&str> = component.iter().map(String::as_str).collect();
+            format!(
+                "cycle between top-level modules in {package}: {{{}}}",
+                members.join(", ")
+            )
+        })
+        .collect()
+}
+
 /// True when every member sits under one top-level module (an info cycle).
 pub fn single_top(component: &BTreeSet<String>) -> bool {
     let tops: BTreeSet<&str> = component

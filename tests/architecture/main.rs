@@ -11,7 +11,6 @@
 
 mod code_view;
 mod cycles;
-mod exceptions;
 mod graph;
 mod manifest;
 mod rules;
@@ -489,11 +488,8 @@ fn crate_edges_respect_direction_and_form_no_cycle() {
 }
 
 #[test]
-fn module_cycles_match_the_exception_list() {
-    let text = std::fs::read_to_string(manifest_path("tests/architecture/cycle-exceptions.toml"))
-        .expect("cycle-exceptions.toml must be readable");
-    let exceptions = exceptions::parse_exceptions(&text).expect("cycle-exceptions.toml must parse");
-    let mut warnings: BTreeSet<(String, String)> = BTreeSet::new();
+fn no_package_has_a_module_cycle() {
+    let mut errors = Vec::new();
     for (package, srcdir) in project_src_dirs() {
         let edges = cycles::module_edges(&production_units(&srcdir));
         for component in graph::full_sccs(&edges) {
@@ -506,11 +502,7 @@ fn module_cycles_match_the_exception_list() {
                 );
             }
         }
-        for component in graph::top_level_sccs(&edges) {
-            let members = component.iter().cloned().collect::<Vec<String>>().join(",");
-            warnings.insert((package.clone(), members));
-        }
+        errors.extend(graph::cycle_errors(&package, &edges));
     }
-    let errors = exceptions::exception_errors(&warnings, &exceptions);
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
