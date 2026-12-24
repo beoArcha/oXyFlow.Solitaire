@@ -154,7 +154,7 @@ channel_enabled = "Ten kanał efektów. Enter przełącza; Lewo/Prawo co 5%, cyf
 genre = "Zezwala na ten gatunek w losowej playliście muzyki. Co najmniej jeden pozostaje włączony."
 music_place = "Muzyka tylko w grze albo także w menu głównym i na innych ekranach."
 fades_on_win = "Ścisza muzykę na czas utworu zwycięstwa, a po nim wraca."
-celebration = "Wybiera celebrację po wygranej: losowa, werbel, fanfary lub święta zimowe."
+celebration = "Wybiera celebrację po wygranej: losowa, werbel, fanfary lub święta zimowe. Losowa obejmuje święta zimowe tylko wtedy, gdy ten gatunek muzyki jest włączony."
 
 hint_knowledge = "Co podpowiedź może wiedzieć: całe rozdanie, widok gracza lub tylko zasady. Pełna wiedza i tylko zasady blokują pamięć."
 stock_memory = "Ile kart talii gracz pamięta, 1 do 24. Blokowane przy pełnej wiedzy i tylko zasadach."

@@ -154,7 +154,7 @@ channel_enabled = "Dit effectenkanaal. Enter schakelt aan/uit; Links/Rechts 5%, 
 genre = "Sta dit genre toe in de willekeurige muzieklijst. Minstens één blijft aan."
 music_place = "Muziek alleen tijdens het spel, of ook in het hoofdmenu en op andere schermen."
 fades_on_win = "Dempt achtergrondmuziek tijdens het winststuk en keert daarna terug."
-celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel, Fanfares of Winterfeestdagen."
+celebration = "Kiest de viering bij winst: Willekeurig, Tromgeroffel, Fanfares of Winterfeestdagen. Willekeurig bevat Winterfeestdagen alleen als dat muziekgenre aan staat."
 
 hint_knowledge = "Een hint weet alles, het zichtbare of alleen de regels. Volledige kennis en alleen regels blokkeren het stapelgeheugen."
 stock_memory = "Hoeveel stapelkaarten de speler onthoudt, 1 tot 24. Geblokkeerd bij volledige kennis en alleen regels."

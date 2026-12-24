@@ -154,7 +154,7 @@ channel_enabled = "Bu efekt kanalı. Enter açar veya kapatır; Sol/Sağ %5, rak
 genre = "Bu türün rastgele müzik listesinde çalmasına izin verir. En az bir tür açık kalır."
 music_place = "Müziği yalnızca oyun sırasında veya ana menüde ve diğer ekranlarda da çal."
 fades_on_win = "Kazanma kutlaması çalarken arka plan müziğini kısar, sonra yeniden açar."
-celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastgele, Davul, Trompet, Kış tatili."
+celebration = "Kazanma ekranında hangi kutlamanın çalacağını seçer: Rastgele, Davul, Trompet, Kış tatili. Rastgele seçimde Kış tatili yalnızca o müzik türü açıkken yer alır."
 
 hint_knowledge = "İpucu tüm eli, görüneni ya da yalnızca kuralları bilir. Tam bilgi ve yalnızca kurallar deste hafızasını engeller."
 stock_memory = "Oyuncunun hatırladığı deste kartı sayısı, 1–24. Tam bilgi ve yalnızca kurallarla engellenir."

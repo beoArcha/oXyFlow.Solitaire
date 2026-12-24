@@ -154,7 +154,7 @@ channel_enabled = "Den här effektkanalen. Enter slår på eller av; Vänster/H�
 genre = "Tillåt den här genren i musikspellistan med slumpmusik. Minst en genre förblir på."
 music_place = "Spela musik bara under ett spel, eller också i huvudmenyn och andra skärmar."
 fades_on_win = "Tona ut bakgrundsmusiken medan ett vinstfirande spelas, och tona sedan in den igen."
-celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt, Trumvirvel, Trumpeter eller Vinterhelger."
+celebration = "Välj vilket firande som spelas på vinstskärmen: Slumpmässigt, Trumvirvel, Trumpeter eller Vinterhelger. Slumpmässigt tar med Vinterhelger bara när den musikgenren är på."
 
 hint_knowledge = "Vad tipset får veta: hela given, det synliga eller bara reglerna. Full kunskap och bara regler blockerar talongminnet."
 stock_memory = "Hur många talongkort spelaren minns, 1 till 24. Blockerat av full kunskap och bara regler."

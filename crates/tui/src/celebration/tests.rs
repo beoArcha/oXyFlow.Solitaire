@@ -109,10 +109,6 @@ fn picker_respects_allowed_families_and_never_repeats_even_with_two_ids() {
         for id in &picks {
             assert_eq!(id.family(), family, "picked {id:?} outside {family:?}");
         }
-        let members = CelebrationId::ALL.map(CelebrationId::family);
-        if members.iter().filter(|member| **member == family).count() < 2 {
-            continue;
-        }
         for pair in picks.windows(2) {
             assert_ne!(
                 pair[0], pair[1],

@@ -575,13 +575,16 @@ font and font size outside the classic Windows console, single aura and frame gl
 
 ## 8. Win screen (`widgets/overlay/win.rs`, `celebration.rs`)
 
-- **Pictures.** Every win shows one of five celebrations. Two drum rolls and two trumpets have an opening of their own
+- **Pictures.** Every win shows one of six celebrations. Two drum rolls and two trumpets have an opening of their own
   (`celebration/drums.rs`, `celebration/trumpets.rs`) and then the same fireworks (`celebration/fireworks.rs`), in 41 columns × 5 rows.
-  "Fireworks Eve" (`celebration/fireworks_eve.rs`) is a scene of 41 columns × 9 rows: a clock over a town in snow strikes midnight, and
-  the rockets go up left and right of it. Every frame has a Unicode and an ASCII form.
+  The two winter celebrations are scenes of 41 columns × 9 rows. In "Fireworks Eve" (`celebration/fireworks_eve.rs`) a clock over a town in
+  snow strikes midnight, and the rockets go up left and right of it. In "Eve of Yule" (`celebration/eve_of_yule.rs`) a fire burns under
+  three stockings beside a window with presents below it; snow falls behind the panes, then rockets go up there. Every frame has a Unicode
+  and an ASCII form.
 - **Color.** The picture is `Accent` on `Surface` (`draw_picture`). A scene may give parts that stay in place a color of their own
-  (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`. The caption under it says the
-  same in words, so neither color nor the picture is needed.
+  (`celebration/scene.rs`): in "Fireworks Eve" the tower and the snow are `Text` and the houses `TextMuted`; in "Eve of Yule" the stockings
+  and the log are `Text`, and the window frame, the presents and the fireplace `TextMuted`. The caption under it says the same in words, so
+  neither color nor the picture is needed.
 - **Motion.** One frame lasts 200 ms (`FRAME_STEP`) and the whole at most 4 s (`MAX_DURATION`); then the last frame stays. With **Reduced
   motion** the last frame is there at once, with no Skip button.
 - **Layout.** From top to bottom: heading, picture, caption, time and moves, personal bests, sound controls, Skip, keys, and the buttons
