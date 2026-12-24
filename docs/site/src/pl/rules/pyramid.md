@@ -30,7 +30,7 @@ Usuwaj karty, łącząc dwie, których wartości dają razem 13. Król ma warto�
 - **h** — Podświetla możliwy ruch.
 - **w** — Pyta solver, czy rozdanie i gra od tego miejsca są do wygrania przy znanych wszystkich kartach.
 
-Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę.
+Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce; kliknięcie talii dobiera kartę. Jeśli wybrana karta tworzy parę z górną kartą talii, to kliknięcie usuwa obie.
 
 ## Wskazówki
 

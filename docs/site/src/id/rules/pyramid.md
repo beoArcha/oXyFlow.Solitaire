@@ -30,7 +30,7 @@ Hapus kartu dengan memasangkan dua kartu yang nilainya berjumlah 13. Raja bernil
 - **h** — Sorot langkah yang dapat Anda lakukan.
 - **w** — Tanya solver apakah pembagian, dan permainan dari sini, dapat dimenangkan bila semua kartu diketahui.
 
-Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil.
+Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke target terbaik; klik stok untuk mengambil. Jika kartu yang dipilih berpasangan dengan kartu teratas stok, klik itu menghapus keduanya.
 
 ## Kiat
 

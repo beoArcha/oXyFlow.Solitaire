@@ -76,7 +76,7 @@ fn card_cell(h: &Harness, pile: PileRef, index: usize) -> Option<(u16, u16)> {
 }
 
 /// A cell of `pile`, on a card or on its empty area.
-fn pile_cell(h: &Harness, pile: PileRef) -> Option<(u16, u16)> {
+pub(super) fn pile_cell(h: &Harness, pile: PileRef) -> Option<(u16, u16)> {
     let geometry = geometry(h);
     let area = geometry.pile(pile)?.area;
     cells(area).find(|&(column, row)| {

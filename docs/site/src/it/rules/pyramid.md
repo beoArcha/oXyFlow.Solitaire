@@ -30,7 +30,7 @@ Elimina le carte abbinando due carte la cui somma sia 13. Il re vale 13 da solo.
 - **h** — Evidenzia una mossa disponibile.
 - **w** — Chiede al risolutore se la partita si può vincere da qui conoscendo tutte le carte.
 
-Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare.
+Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore; clicca sul mazzo per pescare. Se la carta scelta forma una coppia con quella in cima al mazzo, quel clic le elimina entrambe.
 
 ## Consigli
 

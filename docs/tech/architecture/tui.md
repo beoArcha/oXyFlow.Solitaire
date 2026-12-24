@@ -984,7 +984,8 @@ column has more than one). Left/Right/Up/Down go to the nearest pile in that dir
 inside a column and leaves it upwards at the deepest card; Down and `-` lift it, and from the top card
 jump to the deepest one; `+` deepens and, at the deepest card, returns to the top one. Only a pile with
 more than one card wraps; a one-card pile lets Down leave it. Empty Pyramid positions are skipped. Enter/Space on a
-pile picks, on a target drops, on the stock draws; a drop on a pile that is not a target is tried
+pile picks, on a target drops, on the stock draws (a click too; with a Pyramid card in hand whose partner lies on
+the stock, the stock is a target); a drop on a pile that is not a target is tried
 against the engine and shows its `MoveError` message. Esc cancels a pick, otherwise leaves for the
 menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
 Restart, new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).

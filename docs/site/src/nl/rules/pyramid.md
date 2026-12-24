@@ -30,7 +30,7 @@ Verwijder kaarten door twee kaarten te combineren waarvan de som 13 is. Een koni
 - **h** — Licht een mogelijke zet op.
 - **w** — Vraagt de oplosser of het spel, en de stand vanaf hier, te winnen is met alle kaarten bekend.
 
-Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel; klik op de stapel om hem om te draaien.
+Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel; klik op de stapel om hem om te draaien. Vormt de gekozen kaart een paar met de bovenste kaart van de stapel, dan verwijdert die klik beide.
 
 ## Tips
 

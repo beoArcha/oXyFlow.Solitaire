@@ -1,6 +1,6 @@
 //! Mouse gestures on the board. Card gestures first put the cursor on the card or pile under the
 //! pointer, then perform the same [`BoardInput`] the keyboard performs: a click picks up or drops,
-//! a click on the stock draws, a double click quick-moves, a right click cancels the pick. A drag
+//! a click on the stock draws unless its card is a target of the pick (a Pyramid pair), a double click quick-moves, a right click cancels the pick. A drag
 //! is a press that picks a card, followed by a release over another pile. Wheel zoom and clicks on
 //! the panel titles, new-game button, possible moves panel, seed and solver work lines are also
 //! handled here. The card hit test is [`BoardGeometry::hit`](crate::layout::BoardGeometry::hit),
@@ -167,7 +167,7 @@ impl BoardScreen {
             self.pointer = Pointer::default();
             return Effect::None;
         };
-        if spot.pile == PileRef::Stock {
+        if spot.pile == PileRef::Stock && !self.pick_fits(PileRef::Stock) {
             self.pointer = Pointer::default();
             self.point_at(spot);
             return self.dispatch(BoardInput::Command(BoardCommand::Stock));
@@ -185,6 +185,14 @@ impl BoardScreen {
         let effect = self.dispatch(BoardInput::Nav(Nav::Select));
         self.pointer.drag_from = (picking && self.pick.is_some()).then_some(spot.pile);
         effect
+    }
+
+    fn pick_fits(&self, target: PileRef) -> bool {
+        self.pick.as_ref().is_some_and(|pick| {
+            pick.choices
+                .iter()
+                .any(|choice| choice.target == Some(target))
+        })
     }
 
     fn release(&mut self, cell: (u16, u16)) -> Effect {

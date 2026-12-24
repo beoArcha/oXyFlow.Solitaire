@@ -30,7 +30,7 @@ Değerleri toplamı 13 eden iki kartı eşleştirerek kartları kaldırın. Bir 
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
 - **w** — Çözücüye, tüm kartlar biliniyorken elin ve buradan oyunun kazanılabilir olup olmadığını sorun.
 
-Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın.
+Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir; çekmek için desteye tıklayın. Seçtiğiniz kart destenin en üst kartıyla çift oluşturuyorsa bu tıklama ikisini de kaldırır.
 
 ## İpuçları
 

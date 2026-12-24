@@ -30,7 +30,7 @@ Odstraňujte karty spojováním dvojic, jejichž hodnoty dávají dohromady 13. 
 - **h** — Zvýrazněte možný tah.
 - **w** — Zeptejte se řešitele, zda lze rozdání i hru odsud vyhrát při znalosti všech karet.
 
-Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu.
+Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl; kliknutím na balíček otočíte kartu. Pokud vybraná karta tvoří dvojici s vrchní kartou balíčku, toto kliknutí odebere obě.
 
 ## Tipy
 

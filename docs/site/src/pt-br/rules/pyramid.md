@@ -30,7 +30,7 @@ Remova cartas combinando duas cujo valor totalize 13. O rei vale 13 sozinho.
 - **h** — Destaque uma jogada que você pode fazer.
 - **w** — Pergunta ao solucionador se a partida, e a posição daqui, pode ser vencida com todas as cartas conhecidas.
 
-Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar.
+Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino; clique no monte para comprar. Se a carta escolhida formar par com a do topo do monte, esse clique remove as duas.
 
 ## Dicas
 

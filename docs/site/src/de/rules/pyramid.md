@@ -30,7 +30,7 @@ Räume Karten paarweise ab, deren Werte zusammen 13 ergeben. Ein König zählt f
 - **h** — Hebe einen möglichen Zug hervor.
 - **w** — Fragt den Löser, ob sich das Spiel und die Lage von hier aus bei bekannten Karten gewinnen lässt.
 
-Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht.
+Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel; Klick auf den Talon zieht. Bildet die gewählte Karte ein Paar mit der obersten Karte des Talons, räumt dieser Klick beide ab.
 
 ## Tipps
 

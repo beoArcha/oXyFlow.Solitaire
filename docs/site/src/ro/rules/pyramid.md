@@ -30,7 +30,7 @@ Elimină cărți formând perechi de două cărți ale căror valori însumează
 - **h** — Evidențiază o mutare pe care o poți face.
 - **w** — Întreabă solverul dacă mâna, și jocul de aici, pot fi câștigate cu toate cărțile cunoscute.
 
-Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație; clic pe pachet ca să tragi.
+Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație; clic pe pachet ca să tragi. Dacă cartea aleasă formează o pereche cu cartea de sus a pachetului, acel clic le elimină pe amândouă.
 
 ## Sfaturi
 
