@@ -1,7 +1,7 @@
 # Accessibilità
 
-Ogni azione funziona con la tastiera e con il mouse, e il colore non è mai l'unico segno di qualcosa. Questa pagina dice
-cosa aiuta, dove trovarlo, e cosa il gioco non può fare.
+Ogni azione funziona con la tastiera e quasi tutte anche con il mouse, e il colore non è mai l'unico segno di qualcosa.
+Questa pagina dice cosa aiuta, dove trovarlo, e cosa il gioco non può fare.
 
 ## Ipovisione
 
@@ -39,7 +39,8 @@ Puoi ancora cambiare ciascuno di questi. Quando disattivi l'interruttore, tornan
 
 ## Meno movimento
 
-**Moto ridotto** in Impostazioni, Schermo ferma le animazioni.
+**Moto ridotto** in Impostazioni, Schermo ferma le animazioni. **Completamento auto** gioca comunque una per una le
+ultime mosse di una partita vinta. Qualsiasi tasto lo ferma, e puoi disattivarlo in Impostazioni, Gioco.
 
 ## Cosa non può fare
 
@@ -47,6 +48,12 @@ Puoi ancora cambiare ciascuno di questi. Quando disattivi l'interruttore, tornan
   sono testo semplice, ma il tavolo è un'immagine fatta di caratteri.
 - **Voce e braille:** il gioco non ha un supporto proprio.
 - **Tasti personalizzati:** i tasti non si possono cambiare.
-- **Una finestra piccola:** il gioco ha bisogno di 100 colonne e 30 righe. Testo molto grande potrebbe non lasciare abbastanza spazio.
+- **Una finestra piccola:** il gioco ha bisogno di 100 colonne e 30 righe. Testo molto grande potrebbe non lasciare
+  abbastanza spazio. In una finestra più piccola, premi `q` per uscire.
+- **Qualsiasi livello audio con il mouse:** il cursore si muove a passi del 5%. Per un livello intermedio, scrivi il
+  numero in Impostazioni, Audio.
+- **Contrasto pieno con 16 colori:** sulle carte chiare solo i semi neri hanno il contrasto pieno, anche in Ipovisione.
+  Gli altri si leggono peggio con il colore delle facce Grigio chiaro. Il gioco controlla il contrasto di un tuo tema
+  solo a colori reali.
 
 Se qualcosa ti impedisce di giocare, [scrivici](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

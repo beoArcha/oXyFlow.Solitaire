@@ -1,6 +1,6 @@
 # Accessibilité
 
-Chaque action fonctionne au clavier et à la souris, et la couleur n’est jamais le seul signe de quoi que ce soit. Cette page dit ce qui aide, où le trouver, et ce que le jeu ne sait pas faire.
+Chaque action fonctionne au clavier, et presque toutes aussi à la souris ; la couleur n’est jamais le seul signe de quoi que ce soit. Cette page dit ce qui aide, où le trouver, et ce que le jeu ne sait pas faire.
 
 ## Basse vision
 
@@ -34,13 +34,15 @@ Vous pouvez encore changer chacun de ces réglages. Quand vous désactivez l’i
 
 ## Moins d’animations
 
-**Animations réduites** dans les Paramètres, onglet Écran, arrête les animations.
+**Animations réduites** dans les Paramètres, onglet Écran, arrête les animations. **Fin automatique** joue quand même un par un les derniers coups d’une partie gagnée. N’importe quelle touche l’arrête, et vous pouvez la désactiver dans les Paramètres, onglet Jouabilité.
 
 ## Ce qu’il ne sait pas faire
 
 - **Lecteurs d’écran :** nous n’avons pas testé le jeu avec l’un d’eux, donc nous ne pouvons pas promettre qu’il fonctionne. Les lignes `Actuel :` et `Action :` sont du texte simple, mais le plateau est une image faite de caractères.
 - **Synthèse vocale et braille :** le jeu n’a rien de prévu pour cela.
 - **Vos propres touches :** les touches ne peuvent pas être changées.
-- **Une petite fenêtre :** le jeu demande 100 colonnes et 30 lignes. Un texte très grand peut ne pas laisser cette place.
+- **Une petite fenêtre :** le jeu demande 100 colonnes et 30 lignes. Un texte très grand peut ne pas laisser cette place. Dans une fenêtre plus petite, appuyez sur `q` pour quitter.
+- **N’importe quel niveau sonore à la souris :** le curseur avance par pas de 5 %. Pour un niveau intermédiaire, tapez le nombre dans les Paramètres, onglet Son.
+- **Le contraste complet en 16 couleurs :** sur les cartes claires, seules les couleurs de cartes noires ont un contraste complet, même en Basse vision. Les autres sont les moins lisibles avec la couleur des faces Gris clair. Le jeu ne vérifie le contraste de votre propre thème qu’en couleurs vraies.
 
 Si quelque chose vous empêche de jouer, veuillez [nous le signaler](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

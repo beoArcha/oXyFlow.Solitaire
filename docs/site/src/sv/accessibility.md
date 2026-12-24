@@ -1,7 +1,7 @@
 # Tillgänglighet
 
-Varje åtgärd fungerar med tangentbordet och med musen, och färg är aldrig det enda som visar något. Den här sidan säger vad
-som hjälper, var du hittar det och vad spelet inte kan göra.
+Varje åtgärd fungerar med tangentbordet och nästan alla även med musen, och färg är aldrig det enda som visar något. Den
+här sidan säger vad som hjälper, var du hittar det och vad spelet inte kan göra.
 
 ## Nedsatt syn
 
@@ -40,7 +40,8 @@ Du kan fortfarande ändra var och en av dessa. När du slår av omkopplaren komm
 
 ## Mindre rörelse
 
-**Minskad rörelse** i Inställningar, Skärm stoppar animationerna.
+**Minskad rörelse** i Inställningar, Skärm stoppar animationerna. **Slutför automatiskt** spelar ändå de sista dragen i
+ett vunnet spel ett i taget. Vilken tangent som helst stoppar det, och du kan stänga av det i Inställningar, Spel.
 
 ## Vad det inte kan göra
 
@@ -49,6 +50,11 @@ Du kan fortfarande ändra var och en av dessa. När du slår av omkopplaren komm
   är vanlig text, men brädet är en bild gjord av tecken.
 - **Tal och punktskrift:** spelet har inget eget stöd för det.
 - **Dina egna tangenter:** tangenterna kan inte ändras.
-- **Ett litet fönster:** spelet behöver 100 kolumner och 30 rader. Med mycket stor text räcker platsen kanske inte.
+- **Ett litet fönster:** spelet behöver 100 kolumner och 30 rader. Med mycket stor text räcker platsen kanske inte. I
+  ett mindre fönster trycker du på `q` för att avsluta.
+- **Valfri ljudnivå med musen:** reglaget rör sig i steg om 5 %. Skriv talet i Inställningar, Ljud för en nivå
+  däremellan.
+- **Full kontrast i 16 färger:** på ljusa kort har bara de svarta färgerna full kontrast, även med Nedsatt syn. De andra
+  är svagast när framsidans färg är Ljusgrå. Spelet kontrollerar kontrasten i ditt eget tema bara i äkta färg.
 
 Om något hindrar dig från att spela, [skriv till oss](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

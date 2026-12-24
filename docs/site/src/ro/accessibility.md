@@ -1,8 +1,7 @@
 # Accesibilitate
 
-Fiecare acțiune merge cu tastatura și cu mouse-ul, iar culoarea nu este niciodată singurul indiciu vizual. Această
-pagină spune
-ce ajută, unde se găsește și ce nu poate face jocul.
+Fiecare acțiune merge cu tastatura și aproape toate și cu mouse-ul, iar culoarea nu este niciodată singurul indiciu
+vizual. Această pagină spune ce ajută, unde se găsește și ce nu poate face jocul.
 
 ## Vedere scăzută
 
@@ -41,7 +40,8 @@ Poți schimba în continuare fiecare dintre acestea. Când oprești comutatorul,
 
 ## Mai puțină mișcare
 
-**Mișcare redusă** din Setări, Ecran oprește animațiile.
+**Mișcare redusă** din Setări, Ecran oprește animațiile. **Terminare automată** joacă totuși una câte una ultimele
+mutări ale unui joc câștigat. Orice tastă o oprește și o poți dezactiva din Setări, Joc.
 
 ## Ce nu poate face
 
@@ -50,6 +50,12 @@ Poți schimba în continuare fiecare dintre acestea. Când oprești comutatorul,
   sunt text simplu, dar tabla este o imagine făcută din caractere.
 - **Vorbire și braille:** jocul nu are suport propriu.
 - **Tastele tale:** tastele nu pot fi schimbate.
-- **O fereastră mică:** jocul are nevoie de 100 de coloane și 30 de rânduri. Un text foarte mare poate să nu lase destul loc.
+- **O fereastră mică:** jocul are nevoie de 100 de coloane și 30 de rânduri. Un text foarte mare poate să nu lase destul
+  loc. Într-o fereastră mai mică, apasă `q` pentru a ieși.
+- **Orice nivel de sunet cu mouse-ul:** cursorul se mișcă în pași de 5%. Pentru un nivel intermediar, scrie numărul în
+  Setări, Sunet.
+- **Contrast complet în 16 culori:** pe cărțile deschise, doar culorile negre au contrast complet, chiar și cu Vedere
+  scăzută. Celelalte se văd cel mai slab când culoarea feței este Gri deschis. Jocul verifică contrastul propriei tale
+  teme doar în Culoare reală.
 
 Dacă ceva te împiedică să joci, [spune-ne](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

@@ -1,7 +1,8 @@
 # Aksesibilitas
 
-Setiap aksi bekerja dengan papan ketik dan dengan tetikus, dan warna tidak pernah menjadi satu-satunya penanda.
-Halaman ini menjelaskan apa yang membantu, di mana menemukannya, dan apa yang tidak bisa dilakukan permainan.
+Setiap aksi bekerja dengan papan ketik dan hampir semuanya juga dengan tetikus, dan warna tidak pernah menjadi
+satu-satunya penanda. Halaman ini menjelaskan apa yang membantu, di mana menemukannya, dan apa yang tidak bisa dilakukan
+permainan.
 
 ## Penglihatan rendah
 
@@ -40,7 +41,9 @@ Anda masih bisa mengubah masing-masing. Saat Anda mematikan sakelar, pengaturan 
 
 ## Gerakan berkurang
 
-**Gerakan berkurang** di Pengaturan, Layar menghentikan animasi.
+**Gerakan berkurang** di Pengaturan, Layar menghentikan animasi. **Selesai otomatis** tetap memainkan langkah terakhir
+permainan yang sudah menang satu per satu. Tombol apa pun menghentikannya, dan Anda bisa mematikannya di Pengaturan,
+Permainan.
 
 ## Apa yang tidak bisa dilakukannya
 
@@ -49,7 +52,12 @@ Anda masih bisa mengubah masing-masing. Saat Anda mematikan sakelar, pengaturan 
   terbuat dari karakter.
 - **Ucapan dan braille:** permainan tidak memiliki dukungan sendiri.
 - **Tombol Anda sendiri:** tombol tidak bisa diubah.
-- **Jendela kecil:** permainan membutuhkan 100 kolom dan 30 baris. Teks yang sangat besar mungkin tidak menyisakan
-  cukup ruang.
+- **Jendela kecil:** permainan membutuhkan 100 kolom dan 30 baris. Teks yang sangat besar mungkin tidak menyisakan cukup
+  ruang. Di jendela yang lebih kecil, tekan `q` untuk keluar.
+- **Tingkat suara apa pun dengan tetikus:** penggeser bergerak dalam langkah 5%. Untuk tingkat di antaranya, ketik
+  angkanya di Pengaturan, Suara.
+- **Kontras penuh dalam 16 warna:** pada kartu berwarna terang, hanya jenis kartu hitam yang punya kontras penuh, juga
+  dengan Penglihatan rendah. Yang lain paling lemah dengan warna muka Abu muda. Permainan memeriksa kontras tema Anda
+  sendiri hanya dalam Warna asli.
 
 Jika sesuatu membuat Anda tidak bisa bermain, silakan [beri tahu kami](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

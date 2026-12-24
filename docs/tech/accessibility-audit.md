@@ -72,7 +72,8 @@ The lowest ratio of everything drawn with the table color `Theme`:
 | Text in low vision | 7:1 | at least 7.0 | at least 7.0 | at least 7.0, except red suits at 5.15 |
 
 The 5.15:1 of red suits on a white face at 16 colors is a documented exception (`theme/exceptions_tests.rs`): only black reaches 7:1 on white
-there, and black is the other suit. Rank and suit sign carry the information without the color.
+there, and black is the other suit. The exception also covers the colors of the four-color deck and the faces Ivory and Light gray; on Light gray
+red has 4.09:1, blue 3.86:1 and magenta 3.64:1. Rank and suit sign carry the information without the color.
 
 Card backs reach at least 4.87:1 against the table in every measured combination.
 
@@ -153,8 +154,7 @@ These are the rows of the table "Actions with only one input path" in the [UI te
 
 ## Known limitations for the player FAQ
 
-These points are proposed for the page [Accessibility](../site/src/accessibility.md), which today says without exceptions that every action works with the
-mouse and that Reduced motion stops the animations.
+The page [Accessibility](../site/src/accessibility.md) of the player site names these points in every language of the site.
 
 - **Exact sound level:** with the mouse the level moves in steps of 5 %; other values are typed.
 - **Window too small:** under the notice about the size only the keyboard asks to quit. The terminal's own close button works.
@@ -162,7 +162,8 @@ mouse and that Reduced motion stops the animations.
   can be turned off in Settings.
 - **Own theme at 16 colors:** the contrast check of a `theme.toml` tests its RGB colors, not the 16 named ones
   (`crates/tui/src/theme/manifest.rs:280`), so the author has to look at them.
-- **Red suits at 16 colors:** 5.15:1 on a white card instead of 7:1 in low vision.
+- **Colored suits on light cards at 16 colors:** only black reaches 7:1. On the faces White and Ivory, which are both the named White, the others
+  have 4.6:1 to 5.7:1. On Light gray, the named Gray, they have 3.6:1 to 4.6:1, so most of them miss 4.5:1 as well.
 
 ## What the automatic checks do not cover
 

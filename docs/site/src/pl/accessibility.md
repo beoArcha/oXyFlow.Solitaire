@@ -1,7 +1,7 @@
 # Ułatwienia dostępu
 
-Każdą czynność można wykonać klawiaturą i myszą, a kolor nigdy nie jest jedynym oznaczeniem czegokolwiek. Ta strona
-mówi, co pomaga, gdzie to znaleźć i czego gra nie potrafi.
+Każdą czynność można wykonać klawiaturą, a prawie każdą także myszą; kolor nigdy nie jest jedynym oznaczeniem
+czegokolwiek. Ta strona mówi, co pomaga, gdzie to znaleźć i czego gra nie potrafi.
 
 ## Tryb słabowidzący
 
@@ -39,7 +39,9 @@ Każdą z tych rzeczy możesz nadal zmienić. Gdy wyłączysz ten przełącznik,
 
 ## Mniej ruchu
 
-**Mniej ruchu** w Ustawieniach, na zakładce Ekran, zatrzymuje animacje.
+**Mniej ruchu** w Ustawieniach, na zakładce Ekran, zatrzymuje animacje. **Automatyczne kończenie** nadal zagrywa
+ostatnie ruchy wygranej gry jeden po drugim. Zatrzyma je dowolny klawisz, a wyłączysz je w Ustawieniach, na zakładce
+Rozgrywka.
 
 ## Czego gra nie potrafi
 
@@ -47,6 +49,12 @@ Każdą z tych rzeczy możesz nadal zmienić. Gdy wyłączysz ten przełącznik,
   zwykły tekst, ale plansza jest obrazkiem zrobionym ze znaków.
 - **Mowa i brajl:** gra nie ma własnego wsparcia.
 - **Własne klawisze:** klawiszy nie można zmienić.
-- **Małe okno:** gra potrzebuje 100 kolumn i 30 wierszy. Bardzo duży tekst może nie zostawić tyle miejsca.
+- **Małe okno:** gra potrzebuje 100 kolumn i 30 wierszy. Bardzo duży tekst może nie zostawić tyle miejsca. W mniejszym
+  oknie naciśnij `q`, żeby wyjść.
+- **Dowolny poziom dźwięku myszą:** suwak przesuwa się co 5%. Wartość pośrednią wpisz jako liczbę w Ustawieniach, na
+  zakładce Dźwięk.
+- **Pełny kontrast w 16 kolorach:** na jasnych kartach pełny kontrast mają tylko czarne znaki, także w trybie
+  słabowidzącym. Pozostałe wypadają najsłabiej, gdy kolor awersów to Jasnoszary. Kontrast własnego motywu gra sprawdza
+  tylko w pełnym kolorze.
 
 Jeśli coś nie pozwala Ci grać, [napisz do nas](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

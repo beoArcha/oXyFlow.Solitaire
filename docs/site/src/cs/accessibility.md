@@ -1,6 +1,6 @@
 # Přístupnost
 
-Každou činnost jde udělat klávesnicí i myší a barva nikdy není jediným označením. Tato stránka říká, co
+Každou činnost jde udělat klávesnicí a téměř každou i myší a barva nikdy není jediným označením. Tato stránka říká, co
 pomáhá, kde to najdete a co hra neumí.
 
 ## Slabý zrak
@@ -41,7 +41,8 @@ Každou z těchto věcí můžete dál změnit. Když přepínač vypnete, vrát
 
 ## Omezený pohyb
 
-**Omezený pohyb** v Nastavení na kartě Obrazovka zastaví animace.
+**Omezený pohyb** v Nastavení na kartě Obrazovka zastaví animace. **Automatické dokončení** přesto přehraje poslední
+tahy vyhrané hry jeden po druhém. Zastaví ho libovolná klávesa a vypnete ho v Nastavení na kartě Hra.
 
 ## Co hra neumí
 
@@ -49,6 +50,12 @@ Každou z těchto věcí můžete dál změnit. Když přepínač vypnete, vrát
   jen prostý text, ale herní plocha je obrázek složený ze znaků.
 - **Řeč a Braillovo písmo:** hra nemá vlastní podporu.
 - **Vlastní klávesy:** klávesy nelze změnit.
-- **Malé okno:** hra potřebuje 100 sloupců a 30 řádků. Při velmi velkém textu nemusí zbýt dost místa.
+- **Malé okno:** hra potřebuje 100 sloupců a 30 řádků. Při velmi velkém textu nemusí zbýt dost místa. V menším okně hru
+  ukončíte klávesou `q`.
+- **Libovolná hlasitost myší:** posuvník se pohybuje po 5 %. Hodnotu mezi kroky napište jako číslo v Nastavení na kartě
+  Zvuk.
+- **Plný kontrast v 16 barvách:** na světlých kartách mají plný kontrast jen černé barvy, a to i v režimu Slabý zrak.
+  Ostatní jsou nejméně výrazné, když je barva líce Světle šedý. Kontrast vlastního motivu hra kontroluje jen v plných
+  barvách.
 
 Pokud vám něco brání hrát, [napište nám](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

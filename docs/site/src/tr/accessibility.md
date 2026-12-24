@@ -1,7 +1,7 @@
 # Erişilebilirlik
 
-Her işlem klavyeyle de fareyle de yapılabilir ve renk hiçbir şeyin tek işareti değildir. Bu sayfa nelerin yardımcı
-olduğunu, bunları nerede bulacağınızı ve oyunun neleri yapamadığını anlatır.
+Her işlem klavyeyle, neredeyse hepsi fareyle de yapılabilir ve renk hiçbir şeyin tek işareti değildir. Bu sayfa nelerin
+yardımcı olduğunu, bunları nerede bulacağınızı ve oyunun neleri yapamadığını anlatır.
 
 ## Az görme
 
@@ -39,7 +39,8 @@ Bunların her birini yine de değiştirebilirsiniz. Anahtarı kapattığınızda
 
 ## Daha az hareket
 
-Ayarlar, Ekran'daki **Azaltılmış hareket** animasyonları durdurur.
+Ayarlar, Ekran'daki **Azaltılmış hareket** animasyonları durdurur. **Otomatik bitir** kazanılmış bir oyunun son
+hamlelerini yine de tek tek oynar. Herhangi bir tuş onu durdurur; Ayarlar, Oynanış'tan kapatabilirsiniz.
 
 ## Yapamadıkları
 
@@ -47,7 +48,13 @@ Ayarlar, Ekran'daki **Azaltılmış hareket** animasyonları durdurur.
   satırları düz metindir, ama tahta karakterlerden yapılmış bir resimdir.
 - **Konuşma ve Braille:** Oyunun kendine ait desteği yoktur.
 - **Kendi tuşlarınız:** Tuşlar değiştirilemez.
-- **Küçük bir pencere:** Oyun 100 sütun ve 30 satır ister. Metin çok büyükse bu kadar yer kalmayabilir.
+- **Küçük bir pencere:** Oyun 100 sütun ve 30 satır ister. Metin çok büyükse bu kadar yer kalmayabilir. Daha küçük bir
+  pencerede çıkmak için `q` tuşuna basın.
+- **Fareyle istenen her ses düzeyi:** Kaydırıcı %5'lik adımlarla ilerler. Aradaki bir düzey için sayıyı Ayarlar, Ses'te
+  yazın.
+- **16 renkte tam kontrast:** Açık renkli kartlarda, Az görme açıkken de yalnızca siyah takımların kontrastı tamdır.
+  Diğerleri en zor, yüz rengi Açık gri olduğunda seçilir. Oyun, kendi temanızın kontrastını yalnızca Gerçek renk modunda
+  denetler.
 
 Sizi oynamaktan alıkoyan bir şey varsa lütfen
 [bize yazın](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

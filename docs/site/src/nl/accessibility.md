@@ -1,7 +1,7 @@
 # Toegankelijkheid
 
-Elke actie werkt met het toetsenbord en met de muis, en kleur is nooit het enige teken van iets. Op deze pagina staat
-wat helpt, waar je het vindt, en wat het spel niet kan.
+Elke actie werkt met het toetsenbord en bijna elke actie ook met de muis, en kleur is nooit het enige teken van iets. Op
+deze pagina staat wat helpt, waar je het vindt, en wat het spel niet kan.
 
 ## Slechtziendheid
 
@@ -40,7 +40,8 @@ instellingen terug.
 
 ## Minder beweging
 
-**Minder beweging** in Instellingen, Scherm stopt de animaties.
+**Minder beweging** in Instellingen, Scherm stopt de animaties. **Automatisch voltooien** speelt de laatste zetten van
+een gewonnen spel nog steeds een voor een. Elke toets stopt het, en je zet het uit in Instellingen, Spel.
 
 ## Wat het niet kan
 
@@ -49,6 +50,11 @@ instellingen terug.
 - **Spraak en braille:** het spel heeft geen eigen ondersteuning.
 - **Je eigen toetsen:** de toetsen kunnen niet worden veranderd.
 - **Een klein venster:** het spel heeft 100 kolommen en 30 rijen nodig. Heel grote tekst laat misschien niet genoeg
-  ruimte over.
+  ruimte over. Druk in een kleiner venster op `q` om te stoppen.
+- **Elk geluidsniveau met de muis:** de schuifregelaar gaat in stappen van 5%. Typ voor een niveau daartussen het getal
+  in Instellingen, Geluid.
+- **Volledig contrast in 16 kleuren:** op lichte kaarten hebben alleen de zwarte kaartkleuren volledig contrast, ook bij
+  Slechtziendheid. De andere zijn het zwakst met Lichtgrijs als kleur van de voorkant. Het contrast van je eigen thema
+  controleert het spel alleen in true color.
 
 Als iets je belet om te spelen, [vertel het ons](https://github.com/beoArcha/oXyFlow.Solitaire/issues).
