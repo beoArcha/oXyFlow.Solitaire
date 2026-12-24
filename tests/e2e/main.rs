@@ -15,6 +15,7 @@ use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER,
 
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
+mod achievements;
 mod belle_lucie;
 mod board_margins;
 mod board_moves;
@@ -47,6 +48,7 @@ mod settings_gameplay;
 mod settings_sound;
 mod size_notice;
 mod spider;
+mod stats;
 mod support;
 mod tripeaks;
 mod winnable_search;

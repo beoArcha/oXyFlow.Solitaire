@@ -3,7 +3,6 @@
 
 use std::time::Duration;
 
-use oxysol_core::Move;
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::{Lane, Screen};
 use tempfile::TempDir;
@@ -46,12 +45,7 @@ fn search(folder: &TempDir, desk: &SolverDesk, variant: &str) -> Harness {
 
 /// The answer that the deal of `KLONDIKE_WIN` can be won.
 fn the_win() -> Finding {
-    let line: Vec<Move> = KLONDIKE_WIN
-        .line
-        .split_whitespace()
-        .map(|code| KLONDIKE_WIN.read(code))
-        .collect();
-    Finding::Win(line, None)
+    Finding::Win(KLONDIKE_WIN.moves(), None)
 }
 
 /// Lets the solver answer for all seeds in front of the one that can be won.

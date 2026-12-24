@@ -64,6 +64,12 @@ impl Deal {
         read_move(self.variant, code).expect("a pinned move code can be read")
     }
 
+    /// The moves of the line.
+    pub(crate) fn moves(&self) -> Vec<Move> {
+        let codes = self.line.split_whitespace();
+        codes.map(|code| self.read(code)).collect()
+    }
+
     /// A game of this deal under `options` with the whole line played.
     pub(crate) fn play_under(&self, options: GameOptions) -> Session {
         self.play_first(usize::MAX, options)

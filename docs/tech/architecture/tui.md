@@ -876,7 +876,7 @@ count are skipped for "fewest moves") sits above the history list, newest first:
 time, moves, restarts (P4-05: the count for a game without undo, `-` with undo). The heading says "local time" when `Deps::zone` is `Zone::Local` and "times in UTC" when it is `Zone::Utc`, so the label is always true. The binary (`src/main.rs`) reads the system offset with the `time` crate (feature `local-offset`, the O-97 dependency) as the first step of `start`, before any thread exists, and falls back to `Zone::Utc` with one INFO log; the TUI never depends on `time`. The status line under the buttons shows the
 assist line of the selected game (P4-06; `stats/assist.rs`): the share of automatic moves, the failed quick moves, the longest
 run of quick moves, the auto-finish moves and the tag "assisted game"; the check keys show instead for a row without counted
-moves. The summary has an "Assisted" column (finished games above the threshold) from 110 columns. Enter replays the selected row (`Effect::Start` with its variant and seed), `c` copies the seed
+moves. The summary has an "Assisted" column (finished games above the threshold) from 110 columns. Enter replays the selected row (`Effect::Replay` with its variant, seed, rule options and undo mode), `c` copies the seed
 (`Effect::CopySeed`); both are buttons too, as is Back; Up/Down/PgUp/PgDn/Home/End and the wheel move the
 selection; the selected row is marked with the focus glyphs. `App::copy_seed` calls `Clipboard::copy` and tells
 the screen, which announces "Seed N copied" or "Could not copy the seed — it is shown here: N" on its status

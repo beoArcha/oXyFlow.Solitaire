@@ -13,3 +13,4 @@ pub(crate) mod program;
 pub(crate) mod settings;
 pub(crate) mod solver;
 pub(crate) mod sound;
+pub(crate) mod tables;
