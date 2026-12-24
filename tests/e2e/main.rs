@@ -24,14 +24,17 @@ mod board_windows;
 mod cli;
 mod deals;
 mod endings;
+mod freecell;
 mod game_menu;
 mod global_keys;
+mod klondike;
 mod main_menu;
 mod notices;
 mod persistence;
 mod scenarios;
 mod seed_flow;
 mod size_notice;
+mod spider;
 mod support;
 mod winnable_search;
 

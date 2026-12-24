@@ -1,10 +1,11 @@
 //! Positions that show one rule: what they take, what they refuse and why.
 
 use oxysol_core::{
-    DrawCount, FreeCellCells, FreeCellRules, GameOptions, MoveError, PyramidRules, ScorpionRules,
-    SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellCells, FreeCellRules, GameOptions, MoveError, PyramidRules, SuitCount,
+    Variant,
 };
 
+use super::wins::PYRAMID_RELAXED_WIN;
 use super::{Deal, Ending};
 
 /// The first column is empty: a king goes there and no other card does.
@@ -16,6 +17,17 @@ pub(crate) const KLONDIKE_EMPTY_COLUMN: Deal = Deal {
         Variant::Klondike(DrawCount::One),
         10,
         "T1-F1",
+    )
+};
+
+/// Draw 3 with the first three cards turned: only the last of them can be played.
+pub(crate) const KLONDIKE_DRAW_THREE: Deal = Deal {
+    accepts: &["W-T1"],
+    ..Deal::new(
+        "KLONDIKE_DRAW_THREE",
+        Variant::Klondike(DrawCount::Three),
+        20,
+        "S",
     )
 };
 
@@ -165,10 +177,14 @@ pub(crate) const BAKERS_EMPTY_COLUMN: Deal = Deal {
     )
 };
 
-/// The fifth column of Eight Off is empty: only a king goes there.
+/// The fifth column of Eight Off is empty: only a king goes there. On the other columns a card
+/// goes onto its own suit and not onto the other suit of its colour.
 pub(crate) const EIGHT_OFF_EMPTY_COLUMN: Deal = Deal {
-    accepts: &["T4-T5"],
-    refuses: &[("T8-T5", MoveError::TargetRejects)],
+    accepts: &["T4-T5", "T7-T1"],
+    refuses: &[
+        ("T8-T5", MoveError::TargetRejects),
+        ("T2-T3", MoveError::TargetRejects),
+    ],
     ..Deal::new(
         "EIGHT_OFF_EMPTY_COLUMN",
         Variant::FreeCell(FreeCellRules::EightOff),
@@ -189,10 +205,15 @@ pub(crate) const EIGHT_OFF_RUN_LIMIT: Deal = Deal {
     )
 };
 
-/// The eighth column of Seahaven Towers is empty: only a king goes there.
+/// The eighth column of Seahaven Towers is empty: only a king goes there. On the other columns a
+/// card goes onto its own suit and onto no other.
 pub(crate) const SEAHAVEN_EMPTY_COLUMN: Deal = Deal {
-    accepts: &["T1-T8"],
-    refuses: &[("T10-T8", MoveError::TargetRejects)],
+    accepts: &["T1-T8", "T7-T2"],
+    refuses: &[
+        ("T10-T8", MoveError::TargetRejects),
+        ("T4-T2", MoveError::TargetRejects),
+        ("T6-T3", MoveError::TargetRejects),
+    ],
     ..Deal::new(
         "SEAHAVEN_EMPTY_COLUMN",
         Variant::FreeCell(FreeCellRules::SeahavenTowers),
@@ -231,6 +252,15 @@ pub(crate) const PYRAMID_CLASSIC_START: Deal = Deal {
     )
 };
 
+/// The moves that win `PYRAMID_RELAXED_WIN` win nothing under the classic rules: the pyramid is
+/// empty, and cards are left in the stock and on the waste.
+pub(crate) const PYRAMID_CLASSIC_CARDS_LEFT: Deal = Deal {
+    name: "PYRAMID_CLASSIC_CARDS_LEFT",
+    variant: Variant::Pyramid(PyramidRules::Classic),
+    ending: Ending::Open,
+    ..PYRAMID_RELAXED_WIN
+};
+
 /// The deal of `PYRAMID_RELAXED_WIN` (relaxed, seed 65) six moves before its end, where the engine
 /// knows the way to the win.
 pub(crate) const PYRAMID_CERTAIN_WIN: Deal = Deal {
@@ -241,141 +271,6 @@ pub(crate) const PYRAMID_CERTAIN_WIN: Deal = Deal {
         65,
         "P7.3-P7.7 S-P7.6 P6.6-P7.5 S S-P7.2 P6.2-P7.4 P6.4- P6.3-P7.1 P5.2-P6.1 S S-P6.5 S- \
            P5.3-P5.4 S S-P5.1 P4.1-P4.2 S S S-P3.1 S",
-    )
-};
-
-/// Yukon moves an unordered stack of five onto the other colour and refuses the same suit and the
-/// same colour.
-pub(crate) const YUKON_BURIED_CARD: Deal = Deal {
-    accepts: &["T2-T7x5"],
-    refuses: &[
-        ("T1-T6", MoveError::TargetRejects),
-        ("T3-T6", MoveError::TargetRejects),
-    ],
-    ..Deal::new(
-        "YUKON_BURIED_CARD",
-        Variant::Yukon(YukonRules::Classic),
-        0,
-        "",
-    )
-};
-
-/// The first column of Yukon is empty: only a king goes there.
-pub(crate) const YUKON_EMPTY_COLUMN: Deal = Deal {
-    accepts: &["T6-T1x2"],
-    refuses: &[("T7-T1", MoveError::TargetRejects)],
-    ..Deal::new(
-        "YUKON_EMPTY_COLUMN",
-        Variant::Yukon(YukonRules::Classic),
-        3,
-        "T1-F1",
-    )
-};
-
-/// Russian Solitaire takes the same suit and refuses the other colour.
-pub(crate) const RUSSIAN_SUITS: Deal = Deal {
-    accepts: &["T1-T6"],
-    refuses: &[("T2-T7x5", MoveError::TargetRejects)],
-    ..Deal::new("RUSSIAN_SUITS", Variant::Yukon(YukonRules::Russian), 0, "")
-};
-
-/// Alaska takes the same suit one rank down and one rank up and refuses another suit.
-pub(crate) const ALASKA_SUITS: Deal = Deal {
-    accepts: &["T1-T6", "T2-T3x5"],
-    refuses: &[("T2-T7x5", MoveError::TargetRejects)],
-    ..Deal::new("ALASKA_SUITS", Variant::Yukon(YukonRules::Alaska), 0, "")
-};
-
-/// Moosehide takes the other colour and the other suit of the same colour, and refuses the same
-/// suit.
-pub(crate) const MOOSEHIDE_SUITS: Deal = Deal {
-    accepts: &["T2-T7x5", "T3-T6"],
-    refuses: &[("T1-T6", MoveError::TargetRejects)],
-    ..Deal::new(
-        "MOOSEHIDE_SUITS",
-        Variant::Yukon(YukonRules::Moosehide),
-        0,
-        "",
-    )
-};
-
-/// The first stock card of Australian Patience goes from the waste onto a column.
-pub(crate) const AUSTRALIAN_WASTE: Deal = Deal {
-    accepts: &["W-T7"],
-    ..Deal::new(
-        "AUSTRALIAN_WASTE",
-        Variant::Yukon(YukonRules::Australian),
-        1,
-        "S",
-    )
-};
-
-/// Australian Patience turns its 24 stock cards once; there is no second pass.
-pub(crate) const AUSTRALIAN_STOCK_OUT: Deal = Deal {
-    refuses: &[("S", MoveError::StockEmpty)],
-    ..Deal::new(
-        "AUSTRALIAN_STOCK_OUT",
-        Variant::Yukon(YukonRules::Australian),
-        1,
-        "S S S S S S S S S S S S S S S S S S S S S S S S",
-    )
-};
-
-/// Scorpion moves a card together with everything above it.
-pub(crate) const SCORPION_BURIED_CARD: Deal = Deal {
-    accepts: &["T4-T7x4"],
-    ..Deal::new(
-        "SCORPION_BURIED_CARD",
-        Variant::Scorpion(ScorpionRules::Classic),
-        0,
-        "",
-    )
-};
-
-/// The seventh column of Scorpion is empty: only a king goes there.
-pub(crate) const SCORPION_EMPTY_COLUMN: Deal = Deal {
-    accepts: &["T2-T7x2"],
-    refuses: &[("T6-T7", MoveError::TargetRejects)],
-    ..Deal::new(
-        "SCORPION_EMPTY_COLUMN",
-        Variant::Scorpion(ScorpionRules::Classic),
-        7,
-        "T7-T1x7",
-    )
-};
-
-/// The seventh column of Wasp is empty and takes a group that no king leads.
-pub(crate) const WASP_EMPTY_COLUMN: Deal = Deal {
-    accepts: &["T1-T7x3"],
-    ..Deal::new(
-        "WASP_EMPTY_COLUMN",
-        Variant::Scorpion(ScorpionRules::Wasp),
-        7,
-        "T7-T1x7",
-    )
-};
-
-/// Three Blind Mice plays a reserve card onto a column and has no stock.
-pub(crate) const BLIND_MICE_RESERVE: Deal = Deal {
-    accepts: &["R1-T6"],
-    refuses: &[("S", MoveError::Unsupported)],
-    ..Deal::new(
-        "BLIND_MICE_RESERVE",
-        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
-        2,
-        "",
-    )
-};
-
-/// The fifth column of Three Blind Mice is empty: only a king goes there.
-pub(crate) const BLIND_MICE_EMPTY_COLUMN: Deal = Deal {
-    accepts: &["T9-T5"],
-    refuses: &[("T10-T5", MoveError::TargetRejects)],
-    ..Deal::new(
-        "BLIND_MICE_EMPTY_COLUMN",
-        Variant::Scorpion(ScorpionRules::ThreeBlindMice),
-        0,
-        "T5-T7x5",
     )
 };
 
@@ -527,6 +422,7 @@ pub(crate) const FREECELL_NO_WIN: Deal = Deal {
 /// Every deal of this file.
 pub(crate) const ALL: &[&Deal] = &[
     &KLONDIKE_EMPTY_COLUMN,
+    &KLONDIKE_DRAW_THREE,
     &KLONDIKE_ANY_ON_EMPTY,
     &SPIDER_ONE_DEAL_ON_EMPTY,
     &SPIDER_TWO_DEAL_ON_EMPTY,
@@ -542,19 +438,8 @@ pub(crate) const ALL: &[&Deal] = &[
     &SEAHAVEN_EMPTY_COLUMN,
     &PYRAMID_RELAXED_START,
     &PYRAMID_CLASSIC_START,
+    &PYRAMID_CLASSIC_CARDS_LEFT,
     &PYRAMID_CERTAIN_WIN,
-    &YUKON_BURIED_CARD,
-    &YUKON_EMPTY_COLUMN,
-    &RUSSIAN_SUITS,
-    &ALASKA_SUITS,
-    &MOOSEHIDE_SUITS,
-    &AUSTRALIAN_WASTE,
-    &AUSTRALIAN_STOCK_OUT,
-    &SCORPION_BURIED_CARD,
-    &SCORPION_EMPTY_COLUMN,
-    &WASP_EMPTY_COLUMN,
-    &BLIND_MICE_RESERVE,
-    &BLIND_MICE_EMPTY_COLUMN,
     &GOLF_WRAP,
     &GOLF_QUEEN_ON_KING,
     &GOLF_NO_MOVES,

@@ -232,7 +232,47 @@ fn freecell_names_the_run_that_has_no_room() {
     h.press(KeyCode::Enter);
     assert_eq!(status(&h), Some("board.error.not_enough_space"));
     at(&mut h, PileRef::Tableau(0), 2);
+    assert_eq!(
+        select_reason(&h).as_deref(),
+        Some("No target for this card")
+    );
+    at(&mut h, PileRef::Tableau(0), 3);
     assert_eq!(select_reason(&h).as_deref(), Some("Too many cards to move"));
+}
+
+#[test]
+fn a_group_no_column_takes_is_not_too_many_cards() {
+    let onto = |from, to| Move::Transfer {
+        from: PileRef::Tableau(from),
+        to: PileRef::Tableau(to),
+        count: 1,
+    };
+    let russian = Variant::Yukon(YukonRules::Russian);
+    for (variant, seed, moves, column, depth) in [
+        (russian, 0, vec![], 1, 5),
+        (KLONDIKE, 1, vec![onto(0, 6)], 6, 2),
+        (Variant::Canfield, 0, vec![onto(0, 1)], 1, 2),
+    ] {
+        let mut h = resumed(variant, seed, &moves);
+        at(&mut h, PileRef::Tableau(column), depth);
+        let reason = select_reason(&h);
+        assert_eq!(
+            reason.as_deref(),
+            Some("No target for this card"),
+            "{variant:?}"
+        );
+        h.press(KeyCode::Enter);
+        assert_eq!(status(&h), Some("board.status.no_targets"), "{variant:?}");
+    }
+}
+
+#[test]
+fn a_group_of_golf_is_too_many_cards_for_the_waste() {
+    let mut h = start(Variant::Golf, 0);
+    at(&mut h, PileRef::Tableau(0), 2);
+    assert_eq!(select_reason(&h).as_deref(), Some("Too many cards to move"));
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.error.count_out_of_range"));
 }
 
 fn do_texts(h: &Harness) -> Vec<String> {
