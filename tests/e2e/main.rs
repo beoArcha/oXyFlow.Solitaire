@@ -18,6 +18,7 @@ use crate::support::program::{Home, built_binary, help, run_beside, run_with_hom
 mod board_margins;
 mod board_moves;
 mod board_panels;
+mod board_solver;
 mod board_undo_hints;
 mod cli;
 mod deals;
