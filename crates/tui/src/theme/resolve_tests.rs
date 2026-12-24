@@ -33,13 +33,18 @@ fn modes() -> Vec<(ColorDepth, ColorVision, bool)> {
 
 fn assert_theme_pairs(id: ThemeId, depth: ColorDepth, vision: ColorVision, low_vision: bool) {
     let theme = theme_for(id, depth, vision, low_vision);
-    let palette = theme.resolved_palette();
-    let target = if low_vision {
-        7.0
-    } else {
-        id.contrast_target()
-    };
     let label = format!("{id:?} {depth:?} {vision:?} low={low_vision}");
+    let palette = theme.resolved_palette();
+    assert_token_pairs(palette, builder::text_target(id, low_vision), &label);
+    let (fg, bg) = palette.field_edge_pair();
+    let ratio = contrast_ratio(palette.swatch(fg).rgb, palette.swatch(bg).rgb);
+    assert!(
+        ratio >= 3.0,
+        "{label}: edge {fg:?} on {bg:?} is {ratio:.2} (< 3.0)"
+    );
+}
+
+fn assert_token_pairs(palette: &Palette, target: f32, label: &str) {
     for (fg, bg) in TEXT_PAIRS {
         let ratio = contrast_ratio(palette.swatch(fg).rgb, palette.swatch(bg).rgb);
         assert!(
@@ -54,12 +59,6 @@ fn assert_theme_pairs(id: ThemeId, depth: ColorDepth, vision: ColorVision, low_v
             "{label}: {fg:?} on {bg:?} is {ratio:.2} (< 3.0)"
         );
     }
-    let (fg, bg) = palette.field_edge_pair();
-    let ratio = contrast_ratio(palette.swatch(fg).rgb, palette.swatch(bg).rgb);
-    assert!(
-        ratio >= 3.0,
-        "{label}: edge {fg:?} on {bg:?} is {ratio:.2} (< 3.0)"
-    );
 }
 
 #[test]
@@ -67,6 +66,25 @@ fn every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors(
     for id in ThemeId::ALL {
         for (depth, vision, low_vision) in modes() {
             assert_theme_pairs(id, depth, vision, low_vision);
+        }
+    }
+}
+
+/// The 256-color fit of one table takes tens of milliseconds, so the vision modes are walked at true
+/// color only.
+#[test]
+fn every_table_colour_keeps_the_text_graphic_and_mark_pairs_on_true_color_and_256_colors() {
+    for id in ThemeId::ALL {
+        for (depth, vision, low_vision) in modes() {
+            if depth == ColorDepth::Ansi256 && vision != ColorVision::Normal {
+                continue;
+            }
+            let theme = theme_for(id, depth, vision, low_vision);
+            let target = builder::text_target(id, low_vision);
+            for colour in TableColour::ALL {
+                let label = format!("{id:?} {depth:?} {vision:?} low={low_vision} {colour:?}");
+                assert_token_pairs(theme.with_table(colour).resolved_palette(), target, &label);
+            }
         }
     }
 }
