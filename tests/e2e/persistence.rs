@@ -11,7 +11,7 @@ use oxysol_tui::i18n;
 use oxysol_tui::{AssistCounters, Modal, Screen, Storage};
 
 use crate::support::board::{
-    KLONDIKE_ONE_LABEL, drag, header_line, play_seed_five_move, start_klondike,
+    KLONDIKE_ONE_LABEL, drag, focus_pile, header_line, play_seed_five_move, start_klondike,
 };
 use crate::support::harness::{Harness, Setup};
 
@@ -59,6 +59,8 @@ fn j_per_01_a_game_with_undo_resumes_by_keys_in_a_second_run() {
     second.press(KeyCode::Enter);
 
     assert_eq!(second.screen(), Screen::Board);
+    second.draw();
+    assert_eq!(focus_pile(&mut second), Some(PileRef::Tableau(0)));
     assert_eq!(record(&second), played);
     assert_eq!((played.seed, played.cursor), (5, 1));
     assert_eq!(played.variant, Variant::Klondike(DrawCount::One));
