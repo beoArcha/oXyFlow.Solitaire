@@ -323,6 +323,7 @@ pub(crate) const GOLF_QUEEN_ON_KING: Deal = Deal {
 
 /// The stock of Golf is used up and no column card fits.
 pub(crate) const GOLF_NO_MOVES: Deal = Deal {
+    refuses: &[("S", MoveError::StockEmpty)],
     ending: Ending::NoMoves,
     ..Deal::new(
         "GOLF_NO_MOVES",
@@ -345,6 +346,18 @@ pub(crate) const TRIPEAKS_WRAP: Deal = Deal {
     ..Deal::new("TRIPEAKS_WRAP", Variant::TriPeaks, 14, "")
 };
 
+/// The stock of TriPeaks is used up, and a peak card still fits.
+pub(crate) const TRIPEAKS_STOCK_OUT: Deal = Deal {
+    accepts: &["P4.5-W"],
+    refuses: &[("S", MoveError::StockEmpty)],
+    ..Deal::new(
+        "TRIPEAKS_STOCK_OUT",
+        Variant::TriPeaks,
+        5,
+        "S S S S S S S S S S S S S S S S S S S S S S S",
+    )
+};
+
 /// A whole column of Canfield moves; the reserve fills its place.
 pub(crate) const CANFIELD_WHOLE_COLUMN: Deal = Deal {
     accepts: &["T1-T2"],
@@ -362,9 +375,10 @@ pub(crate) const CANFIELD_PARTIAL_MOVE: Deal = Deal {
     ..Deal::new("CANFIELD_PARTIAL_MOVE", Variant::Canfield, 3, "T2-T3")
 };
 
-/// The reserve of Canfield is used up, so an empty column takes the waste card.
+/// The reserve of Canfield is used up, so an empty column takes the waste card or a
+/// column.
 pub(crate) const CANFIELD_RESERVE_OUT: Deal = Deal {
-    accepts: &["W-T2"],
+    accepts: &["W-T2", "T1-T2x5"],
     ..Deal::new(
         "CANFIELD_RESERVE_OUT",
         Variant::Canfield,
@@ -377,7 +391,11 @@ pub(crate) const CANFIELD_RESERVE_OUT: Deal = Deal {
 /// The last fan is empty and stays empty; a card still goes onto its own suit.
 pub(crate) const BELLE_LUCIE_EMPTY_FAN: Deal = Deal {
     accepts: &["T4-T1"],
-    refuses: &[("T1-T18", MoveError::TargetRejects)],
+    refuses: &[
+        ("T1-T18", MoveError::TargetRejects),
+        ("T4-T18", MoveError::TargetRejects),
+        ("T4-T2", MoveError::TargetRejects),
+    ],
     ..Deal::new("BELLE_LUCIE_EMPTY_FAN", Variant::BelleLucie, 2, "T18-T14")
 };
 
@@ -469,6 +487,7 @@ pub(crate) const ALL: &[&Deal] = &[
     &GOLF_QUEEN_ON_KING,
     &GOLF_NO_MOVES,
     &TRIPEAKS_WRAP,
+    &TRIPEAKS_STOCK_OUT,
     &CANFIELD_WHOLE_COLUMN,
     &CANFIELD_PARTIAL_MOVE,
     &CANFIELD_RESERVE_OUT,

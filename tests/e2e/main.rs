@@ -15,18 +15,21 @@ use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER,
 
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
+mod belle_lucie;
 mod board_margins;
 mod board_moves;
 mod board_panels;
 mod board_solver;
 mod board_undo_hints;
 mod board_windows;
+mod canfield;
 mod cli;
 mod deals;
 mod endings;
 mod freecell;
 mod game_menu;
 mod global_keys;
+mod golf;
 mod klondike;
 mod main_menu;
 mod notices;
@@ -38,6 +41,7 @@ mod seed_flow;
 mod size_notice;
 mod spider;
 mod support;
+mod tripeaks;
 mod winnable_search;
 mod yukon;
 
