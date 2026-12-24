@@ -39,6 +39,7 @@ impl App {
     pub fn handle(&mut self, input: Input, now: Instant) {
         self.now = now;
         self.notices.advance(now);
+        self.settle_docked_press(&input);
         let menu_before = self.menu_before(&input);
         let effect = match input {
             Input::Key(key) => {

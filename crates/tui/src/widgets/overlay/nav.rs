@@ -28,6 +28,8 @@ pub struct HelpWindow {
     pub rules: HowToPlay,
     pub command_line: CommandLine,
     pub waste_key: WasteKey,
+    /// The row of the docked window's scroll thumb that the mouse holds.
+    pub(super) docked_drag: Option<u16>,
 }
 
 impl Default for HelpWindow {
@@ -45,6 +47,7 @@ impl HelpWindow {
             rules: HowToPlay::new(GameFamily::Klondike).reached_from_help(),
             command_line: CommandLine::new(),
             waste_key: WasteKey::Automatic,
+            docked_drag: None,
         }
     }
 
@@ -56,6 +59,7 @@ impl HelpWindow {
             rules,
             command_line: CommandLine::new(),
             waste_key: rules.waste_key,
+            docked_drag: None,
         }
     }
 

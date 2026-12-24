@@ -103,7 +103,8 @@ pub fn draw(frame: &mut Frame, track: Rect, metrics: Metrics, ctx: &ViewCtx<'_>)
 
 /// Handles a mouse event on the bar. A click on the track above or below the thumb pages up or
 /// down, a press on the thumb starts a drag that `drag` remembers (the row grabbed inside the
-/// thumb), a drag moves the thumb, a release ends it. The result is the new first line, if the
+/// thumb), a drag moves the thumb, a release or the next press ends it, also when the text shown
+/// then does not scroll. The result is the new first line, if the
 /// event scrolls; the caller keeps it inside the text.
 pub fn handle_mouse(
     event: &MouseEvent,
@@ -111,6 +112,12 @@ pub fn handle_mouse(
     metrics: Metrics,
     drag: &mut Option<u16>,
 ) -> Option<usize> {
+    if matches!(
+        event.kind,
+        MouseEventKind::Down(MouseButton::Left) | MouseEventKind::Up(MouseButton::Left)
+    ) {
+        *drag = None;
+    }
     let (start, size) = metrics.thumb(track.height)?;
     let row_in_track = event.row.saturating_sub(track.y);
     match event.kind {
@@ -128,10 +135,6 @@ pub fn handle_mouse(
             let grab = (*drag)?;
             let target = row_in_track.saturating_sub(grab);
             Some(metrics.offset_for_thumb_start(track.height, size, target))
-        }
-        MouseEventKind::Up(MouseButton::Left) => {
-            *drag = None;
-            None
         }
         _ => None,
     }

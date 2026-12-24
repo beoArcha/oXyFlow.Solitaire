@@ -133,6 +133,25 @@ fn dragging_the_thumb_scrolls_and_the_release_ends_it() {
 }
 
 #[test]
+fn a_release_or_a_new_press_ends_the_drag_even_where_nothing_scrolls() {
+    let long = metrics(60, 0);
+    let short = metrics(10, 0);
+    let beside = MouseEvent {
+        column: TRACK.x - 1,
+        ..left(MouseEventKind::Down, TRACK.y)
+    };
+    for (event, at) in [
+        (left(MouseEventKind::Up, TRACK.y), short),
+        (beside, short),
+        (beside, long),
+    ] {
+        let mut drag = Some(1);
+        assert_eq!(handle_mouse(&event, TRACK, at, &mut drag), None);
+        assert_eq!(drag, None, "{event:?}");
+    }
+}
+
+#[test]
 fn the_track_is_the_last_column_of_the_text() {
     assert_eq!(track_of(Rect::new(2, 3, 30, 17)), Rect::new(31, 3, 1, 17));
     assert_eq!(track_of(Rect::new(2, 3, 0, 17)).width, 0);

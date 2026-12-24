@@ -122,6 +122,32 @@ fn every_wrapped_row_fits_the_docked_width() {
 }
 
 #[test]
+fn the_docked_rules_are_wrapped_once_to_the_width_of_the_window() {
+    let window = HelpWindow::for_rules(HowToPlay::new(GameFamily::Klondike));
+    let rows: Vec<String> = dock_view::body(&window, 26)
+        .into_iter()
+        .map(|row| format!("{}{}", row.lead, row.text))
+        .collect();
+    for lines in [
+        [
+            "- Seven columns hold 1 to",
+            "  7 cards. Only the top",
+            "  card of each column is",
+            "  face up.",
+        ],
+        ["h", "  Highlight a move you can", "  make.", "w"],
+        [
+            "  with every card known.",
+            "With the mouse: click a",
+            "card, then click its",
+            "target; double-click sends",
+        ],
+    ] {
+        assert!(rows.windows(4).any(|shown| shown == lines), "{rows:#?}");
+    }
+}
+
+#[test]
 fn the_keys_tab_is_one_column_that_needs_scrolling_at_thirty_columns() {
     let rows = dock_view::body(&HelpWindow::new(), 28);
     assert!(rows.len() > 35, "{}", rows.len());

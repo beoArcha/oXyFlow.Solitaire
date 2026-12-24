@@ -41,7 +41,10 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
         playing_sample: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
-    let state = DockState { focused: true };
+    let state = DockState {
+        focused: true,
+        ..DockState::default()
+    };
     let mut help = HelpWindow::for_command_line();
     help.command_line.scroll = scroll;
     let modal = Modal::Help(help);

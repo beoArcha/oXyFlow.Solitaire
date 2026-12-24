@@ -370,6 +370,23 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
 }
 
 #[test]
+fn j_ply_03_the_far_keys_set_the_ends_of_the_level_on_the_sound_row_and_a_page_moves_the_list() {
+    let folder = folder();
+    let mut h = player(&folder);
+    tab_to(&mut h, "Sound");
+    for (key, level) in [(KeyCode::Home, 0), (KeyCode::End, 100)] {
+        h.press(key);
+        assert_sound(&h, true, level);
+        assert_eq!(chosen(&mut h), title(0));
+    }
+    h.press(KeyCode::PageDown);
+    assert_ne!(chosen(&mut h), title(0));
+    h.press(KeyCode::PageUp);
+    assert_eq!(chosen(&mut h), title(0));
+    assert_sound(&h, true, 100);
+}
+
+#[test]
 fn j_ply_04_previous_and_next_are_one_action_for_key_button_and_click() {
     let next: [Input; 3] = [
         |h| h.press(KeyCode::Down),

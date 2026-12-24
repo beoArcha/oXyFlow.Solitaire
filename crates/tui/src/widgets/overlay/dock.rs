@@ -27,6 +27,7 @@ use crate::effect::Effect;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::mouse;
 use crate::settings::DockSide;
+use crate::widgets::scrollbar::{self, Metrics};
 
 /// Narrowest docked window at the default scale.
 pub const MIN_WIDTH: u16 = InterfaceSize::M.scale().dock.min_width;
@@ -50,10 +51,14 @@ const BUTTON_END_COLUMNS: u16 = 2;
 const MIN_TITLE_ROOM: u16 = 2;
 
 /// Where the keys go while the help window is open: `focused` is true when the docked window has
-/// the keys; the board has them otherwise.
+/// the keys; the board has them otherwise. `holds_press` is true from a left press over the docked
+/// window to its release: the drags in between are the window's wherever the pointer goes, as those
+/// of a press on the board are the board's. Any other input ends it, because a terminal can lose
+/// the release.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DockState {
     pub focused: bool,
+    pub holds_press: bool,
 }
 
 /// The rows of a docked window: the tab row, the game row, the text, the scroll-position row
@@ -338,12 +343,32 @@ fn arrow_at([previous, next]: [Rect; 2], cell: (u16, u16)) -> Option<bool> {
     }
 }
 
-/// Handles a mouse event on the docked window at `rect`: the wheel scrolls, the arrows of the tab
-/// row and of the game row switch tabs and games, and Close closes the window (`Some`). Events
-/// outside `rect` are not the window's.
+/// The scroll bar of the window docked at `rect`: the line it scrolls to, if the event scrolls.
+fn scroll_bar_line(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Option<u16> {
+    let text = parts(rect).text;
+    let max = max_scroll(help, rect);
+    let view = usize::from(text.height);
+    let metrics = Metrics {
+        total: usize::from(max) + view,
+        view,
+        offset: usize::from(help.scroll().min(max)),
+    };
+    let track = scrollbar::track_of(text);
+    let line = scrollbar::handle_mouse(event, track, metrics, &mut help.docked_drag)?;
+    Some(u16::try_from(line).unwrap_or(max).min(max))
+}
+
+/// Handles a mouse event on the docked window at `rect`: the wheel and the scroll bar scroll, the
+/// arrows of the tab row and of the game row switch tabs and games, and Close closes the window
+/// (`Some`). A drag of the scroll thumb goes on past the edge; no other event outside `rect` does
+/// anything.
 pub fn handle_mouse(help: &mut HelpWindow, rect: Rect, event: &MouseEvent) -> Option<Effect> {
-    let cell = (event.column, event.row);
-    if !mouse::contains(rect, cell) {
+    if let Some(line) = scroll_bar_line(help, rect, event) {
+        help.set_scroll(line);
+        capture_anchor(help, rect);
+        return None;
+    }
+    if !mouse::contains(rect, (event.column, event.row)) {
         return None;
     }
     if let Some(scrolling) = super::scroll::wheel(event, help::WHEEL_LINES) {
