@@ -36,6 +36,15 @@ fn choose_the_card_font(h: &mut Harness) {
     h.press(KeyCode::Left);
 }
 
+/// The lines of samples and the glyphs of the card font each one shows: the suits, the emblems of
+/// jack, queen and king, the tile of the back with the two by two glyphs of its centre.
+const SAMPLES: [(&str, usize); 3] = [("Suits: ", 4), ("Court emblems: ", 3), ("Back: ", 5)];
+
+/// Whether only the card font has `symbol`: it lies in the private use area.
+fn is_font_glyph(symbol: char) -> bool {
+    ('\u{E000}'..='\u{F8FF}').contains(&symbol)
+}
+
 #[test]
 fn j_ovl_08_the_check_shows_samples_of_the_card_font() {
     for (terminal, hint) in [
@@ -45,15 +54,13 @@ fn j_ovl_08_the_check_shows_samples_of_the_card_font() {
         let folder = folder();
         let mut h = ask_for_the_card_font(&folder, terminal);
         let text = h.text();
-        for part in [
-            "Graphics check",
-            "Suits: ",
-            "Court emblems: ",
-            "Back: ",
-            "Do they look like card symbols",
-            "► No ◄",
-        ] {
+        for part in ["Graphics check", "Do they look like card symbols", "► No ◄"] {
             assert!(text.contains(part), "{part}: {text}");
+        }
+        for (label, samples) in SAMPLES {
+            let line = text.lines().find(|line| line.contains(label));
+            let line = line.expect("the check has the line");
+            assert_eq!(line.matches(is_font_glyph).count(), samples, "{line}");
         }
         assert_eq!(text.contains(WINDOWS_TERMINAL_HINT), hint, "{text}");
     }

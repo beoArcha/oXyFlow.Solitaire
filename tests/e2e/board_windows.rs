@@ -170,25 +170,35 @@ fn j_ovl_02_a_move_is_made_and_the_list_follows() {
 
 #[test]
 fn j_ovl_02_a_move_that_cannot_be_made_is_refused_with_its_reason() {
-    let runs: [fn(&mut Harness); 2] = [
-        |h| {
-            h.press_until(KeyCode::Down, |h| {
-                h.text().contains("► × Undo: Nothing to undo")
-            });
-            h.press(KeyCode::Enter);
-        },
-        |h| {
-            h.click_on("Undo: Nothing to undo");
-            h.click_on("Undo: Nothing to undo");
-        },
+    let ways: [[fn(&mut Harness); 2]; 2] = [
+        [
+            |h| {
+                h.press_until(KeyCode::Down, |h| {
+                    h.text().contains("► × Undo: Nothing to undo")
+                });
+            },
+            |h| h.press(KeyCode::Enter),
+        ],
+        [
+            |h| h.click_on("Undo: Nothing to undo"),
+            |h| h.click_on("Undo: Nothing to undo"),
+        ],
     ];
-    for run in runs {
+    for [reach, run] in ways {
         let folder = folder();
         let mut h = klondike(&folder);
         h.type_char('v');
         let mark = h.cue_count();
+        reach(&mut h);
+        let cues = h.cues_since(mark);
+        assert!(!cues.is_empty());
+        assert!(
+            cues.iter().all(|cue| *cue == SoundCue::MenuMove),
+            "{cues:?}"
+        );
+        let mark = h.cue_count();
         run(&mut h);
-        assert_eq!(h.cues_since(mark).last(), Some(&SoundCue::MenuUnavailable));
+        assert_eq!(h.cues_since(mark), [SoundCue::MenuUnavailable]);
         assert!(matches!(h.modal(), Some(Modal::Moves(_))));
         assert_shown(&mut h, "► × Undo: Nothing to undo");
         assert_eq!(moves(&h), 0);
@@ -211,6 +221,7 @@ fn j_ovl_02_the_window_closes_by_itself_only_for_another_window_or_screen() {
     assert_shown(&mut h, NEW_GAME_QUESTION);
     h.click_on("Yes");
     assert!(h.modal().is_none());
+    assert_eq!((h.screen(), moves(&h)), (Screen::Board, 0));
 }
 
 #[test]
@@ -316,6 +327,53 @@ fn j_ovl_03_a_switch_that_is_off_takes_what_needs_it_out_of_reach() {
 }
 
 #[test]
+fn j_ovl_03_without_the_best_move_its_button_is_not_drawn() {
+    for best_move in [true, false] {
+        let folder = folder();
+        let mut h = quick_options(&folder, |settings| settings.best_move = best_move);
+        assert_eq!(h.find("Best move [b]").is_some(), best_move);
+    }
+}
+
+#[test]
+fn j_ovl_03_a_blocked_row_is_in_parentheses_and_leads_to_its_switch() {
+    for (change, row, value, blocker) in [
+        (
+            (|settings| settings.audio.enabled = false) as fn(&mut Settings),
+            "Music ..",
+            "(On ",
+            "► Sound ..",
+        ),
+        (
+            |settings| settings.quick_move = false,
+            "Waste key (e) ..",
+            "(Automatic)",
+            "► Quick move ..",
+        ),
+    ] {
+        let folder = folder();
+        let mut h = quick_options(&folder, |settings| {
+            settings.audio.music.enabled = true;
+            change(settings);
+        });
+        let before = h.saved_settings();
+        let drawn = row_of(&mut h, row);
+        assert!(drawn.contains(value), "{drawn}");
+        h.press(KeyCode::BackTab);
+        assert_hidden(&mut h, blocker);
+        h.click_on(row);
+        assert_shown(&mut h, blocker);
+        assert_eq!(h.saved_settings(), before);
+    }
+}
+
+/// The line of the screen that shows `label`.
+fn row_of(h: &mut Harness, label: &str) -> String {
+    let (_, row) = h.find(label).expect("the row is drawn");
+    h.lines()[usize::from(row)].clone()
+}
+
+#[test]
 fn j_ovl_03_the_arrows_and_a_click_change_a_row_at_once() {
     let folder = folder();
     let mut h = quick_options(&folder, |_| {});
@@ -341,17 +399,28 @@ fn j_ovl_03_the_arrows_and_a_click_change_a_row_at_once() {
 
 #[test]
 fn j_ovl_03_a_volume_is_set_by_a_click_and_a_drag_on_its_track() {
-    let folder = folder();
-    let mut h = quick_options(&folder, |_| {});
-    let start = h.find("[███").expect("the volume of the sound is drawn");
-    let row = start.1;
-    h.click(start.0 + 1, row);
-    let low = h.saved_settings().audio.master;
-    assert!(low < 10, "{low}");
-    h.mouse(MouseEventKind::Down(MouseButton::Left), (start.0 + 1, row));
-    h.mouse(MouseEventKind::Drag(MouseButton::Left), (start.0 + 21, row));
-    h.mouse(MouseEventKind::Up(MouseButton::Left), (start.0 + 21, row));
-    assert_eq!(h.saved_settings().audio.master, 100);
+    for (label, level) in [
+        (
+            "Sound ..",
+            (|settings| settings.audio.master) as fn(&Settings) -> u8,
+        ),
+        ("Music ..", |settings| settings.audio.music.level),
+    ] {
+        let folder = folder();
+        let mut h = quick_options(&folder, |settings| settings.audio.music.enabled = true);
+        let (_, row) = h.find(label).expect("the row is drawn");
+        let line = row_of(&mut h, label);
+        let track = line.chars().position(|cell| cell == '[');
+        let track = track.and_then(|column| u16::try_from(column).ok());
+        let left = track.expect("the volume is drawn") + 1;
+        h.click(left, row);
+        let low = level(&h.saved_settings());
+        assert!(low < 10, "{label} {low}");
+        h.mouse(MouseEventKind::Down(MouseButton::Left), (left, row));
+        h.mouse(MouseEventKind::Drag(MouseButton::Left), (left + 20, row));
+        h.mouse(MouseEventKind::Up(MouseButton::Left), (left + 20, row));
+        assert_eq!(level(&h.saved_settings()), 100, "{label}");
+    }
 }
 
 #[test]

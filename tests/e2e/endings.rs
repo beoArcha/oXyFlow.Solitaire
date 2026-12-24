@@ -28,6 +28,10 @@ const MOVES_TO_A_LOST_POSITION: usize = 5;
 /// Seconds after which every celebration has ended.
 const CELEBRATION_SECONDS: u64 = 10;
 
+/// The seconds of play before the win, and how the dialog tells them.
+const SECONDS_OF_PLAY: u64 = 65;
+const TIME_OF_PLAY: &str = "Time: 1:05";
+
 /// What the win dialog shows while the celebration plays, and never after it.
 const SKIP: &str = "Skip [Esc]";
 
@@ -46,6 +50,7 @@ fn before_the_win(folder: &TempDir, change: impl FnOnce(&mut Settings)) -> Harne
 /// The win dialog as the winning move has just opened it.
 fn won(folder: &TempDir, change: impl FnOnce(&mut Settings)) -> Harness {
     let mut h = before_the_win(folder, change);
+    h.advance_secs(SECONDS_OF_PLAY);
     h.type_char('e');
     assert!(matches!(h.modal(), Some(Modal::Win(_))));
     h
@@ -69,6 +74,7 @@ fn j_ovl_05_the_celebration_plays_to_its_end_or_is_skipped() {
         let mut h = won(&folder, |_| {});
         assert_shown(&mut h, "The game is solved.");
         assert_shown(&mut h, "Moves: 120");
+        assert_shown(&mut h, TIME_OF_PLAY);
         assert_shown(&mut h, SKIP);
         end(&mut h);
         assert_hidden(&mut h, SKIP);
@@ -398,13 +404,19 @@ fn j_ovl_06_a_best_move_that_is_not_found_leads_to_the_dialog() {
     }
 }
 
-/// `FREECELL_NO_WIN`, which still has legal moves, with the dialog of its lost position.
-fn lost_position(folder: &TempDir, undo_allowed: bool, key: char) -> Harness {
+/// `FREECELL_NO_WIN`, which still has legal moves, with the dialog of its lost position. Only the
+/// best move asks the solver, which finds no win.
+fn lost_position(
+    folder: &TempDir,
+    undo_allowed: bool,
+    no_moves_dialog: bool,
+    key: char,
+) -> Harness {
     let desk = SolverDesk::default();
     let setup = Setup {
         solver: Some(desk.clone()),
         ..returning(|settings| {
-            settings.no_moves_dialog = false;
+            settings.no_moves_dialog = no_moves_dialog;
             settings.undo_allowed = undo_allowed;
         })
     };
@@ -415,8 +427,11 @@ fn lost_position(folder: &TempDir, undo_allowed: bool, key: char) -> Harness {
         MOVES_TO_A_LOST_POSITION,
     );
     assert!(h.modal().is_none());
+    let asked = desk.asked();
     h.type_char(key);
-    if desk.running(Lane::Position).is_some() {
+    let by_solver = key == 'b';
+    assert_eq!(desk.asked() - asked, usize::from(by_solver));
+    if by_solver {
         desk.answer(Lane::Position, Finding::NoWin);
         h.advance_secs(0);
     }
@@ -425,9 +440,9 @@ fn lost_position(folder: &TempDir, undo_allowed: bool, key: char) -> Harness {
 
 #[test]
 fn j_ovl_07_a_lost_position_says_so_whatever_the_switch_says() {
-    for key in ['h', 'b'] {
+    for (key, no_moves_dialog) in [('h', true), ('h', false), ('b', true), ('b', false)] {
         let folder = folder();
-        let mut h = lost_position(&folder, true, key);
+        let mut h = lost_position(&folder, true, no_moves_dialog, key);
         assert_eq!(h.modal(), Some(&Modal::no_win(true)), "{key}");
         assert_shown(&mut h, "No win is possible from here");
         assert_shown(&mut h, "No sequence of moves leads to a win.");
@@ -441,7 +456,7 @@ fn j_ovl_07_a_lost_position_says_so_whatever_the_switch_says() {
 fn j_ovl_07_the_buttons_lead_out_as_without_moves() {
     for (undo_allowed, labels) in [(true, &WITH_UNDO[..]), (false, &WITHOUT_UNDO[..])] {
         assert_ways_out(
-            |folder| lost_position(folder, undo_allowed, 'h'),
+            |folder| lost_position(folder, undo_allowed, true, 'h'),
             labels,
             MOVES_TO_A_LOST_POSITION,
         );
