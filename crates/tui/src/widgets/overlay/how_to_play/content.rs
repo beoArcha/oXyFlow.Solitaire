@@ -21,7 +21,8 @@ pub const VIEW_ROWS: usize = 20;
 /// Columns of text per row at the default interface scale (`M`).
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().how_to_play.text_width;
 
-const BULLET: &str = "- ";
+/// What stands before each item of a list.
+pub const BULLET: &str = "- ";
 const KEY_GAP: usize = 2;
 const GROUP_SEPARATOR: &str = "/";
 

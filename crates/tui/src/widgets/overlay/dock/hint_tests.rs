@@ -124,7 +124,17 @@ fn draw_docked_modal_for(
         .unwrap_or_else(|never| match never {});
     terminal
         .draw(|frame| {
-            dock_view::draw(frame, rect, modal, &DockState { focused }, side, &ctx);
+            dock_view::draw(
+                frame,
+                rect,
+                modal,
+                &DockState {
+                    focused,
+                    ..DockState::default()
+                },
+                side,
+                &ctx,
+            );
         })
         .unwrap_or_else(|never| match never {});
     (screen_lines(&terminal), rect)

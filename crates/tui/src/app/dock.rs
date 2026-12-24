@@ -2,12 +2,13 @@
 //! has the keys, and whether the board clock runs. The layout and the keys themselves are in
 //! `widgets::overlay`; this file only asks them and applies the answers.
 
-use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+use ratatui::crossterm::event::{KeyEvent, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::action::{Action, DockCommand, Nav, Screen};
 use crate::effect::Effect;
+use crate::input::Input;
 use crate::mouse::{self, left_press};
 use crate::settings::DockSide;
 use crate::widgets::overlay;
@@ -47,6 +48,19 @@ impl App {
         } else if self.screen == Screen::Board {
             self.screens.board.resume_clock(self.now);
         }
+    }
+
+    /// Lets a press held by the docked window go unless `input` continues or ends it.
+    pub(super) fn settle_docked_press(&mut self, input: &Input) {
+        let goes_on = match input {
+            Input::Tick => true,
+            Input::Mouse(event) => matches!(
+                event.kind,
+                MouseEventKind::Drag(MouseButton::Left) | MouseEventKind::Up(MouseButton::Left)
+            ),
+            Input::Key(_) | Input::Resize(..) => false,
+        };
+        self.dock.holds_press &= goes_on;
     }
 
     /// Moves the help window to the next side (centre, right, left) and remembers the choice.
@@ -125,12 +139,9 @@ impl App {
         frame.map(|frame| overlay::dock::button_rect(frame, side))
     }
 
-    /// Handles a mouse event that lands on the docked window at `rect`: a click gives it the keys.
+    /// Handles a mouse event of the docked window at `rect`: a click gives it the keys.
     pub(super) fn on_docked_mouse(&mut self, event: &MouseEvent, rect: Rect) -> Effect {
-        if !mouse::contains(rect, (event.column, event.row)) {
-            return Effect::None;
-        }
-        if !self.dock.focused {
+        if left_press(event).is_some() && !self.dock.focused {
             self.focus_dock(true);
         }
         let scope = self.input_scope();
@@ -153,9 +164,24 @@ impl App {
         self.finish_modal(outcome)
     }
 
+    /// Whether the window docked at `rect` takes the event: it takes the events over it, but a drag
+    /// or a release of the left button only when the press was its own.
+    fn dock_takes(&mut self, event: &MouseEvent, rect: Rect) -> bool {
+        let is_over = mouse::contains(rect, (event.column, event.row));
+        match event.kind {
+            MouseEventKind::Down(MouseButton::Left) => {
+                self.dock.holds_press = is_over;
+                is_over
+            }
+            MouseEventKind::Drag(MouseButton::Left) => self.dock.holds_press,
+            MouseEventKind::Up(MouseButton::Left) => std::mem::take(&mut self.dock.holds_press),
+            _ => is_over,
+        }
+    }
+
     /// Routes a mouse event while a modal is open. `Some(effect)` when the modal takes it: a
-    /// centred modal takes every event, a docked help window takes the events over it. `None` lets
-    /// the event through to the board, which stays under a docked window without the focus.
+    /// centred modal takes every event, a docked help window those of [`Self::dock_takes`]. `None`
+    /// lets the event through to the board, which stays under a docked window without the focus.
     pub(super) fn dock_mouse(&mut self, event: &MouseEvent) -> Option<Effect> {
         self.modal.as_ref()?;
         let on_button = |cell| {
@@ -169,7 +195,7 @@ impl App {
         let Some((rect, _)) = self.dock_split() else {
             return Some(self.on_modal_mouse(event));
         };
-        if mouse::contains(rect, (event.column, event.row)) {
+        if self.dock_takes(event, rect) {
             return Some(self.on_docked_mouse(event, rect));
         }
         if left_press(event).is_some() && self.dock.focused {

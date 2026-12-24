@@ -5,6 +5,7 @@
 pub(crate) mod board;
 pub(crate) mod deals;
 pub(crate) mod harness;
+pub(crate) mod help;
 pub(crate) mod menu;
 pub(crate) mod play;
 pub(crate) mod player;

@@ -30,6 +30,8 @@ mod freecell;
 mod game_menu;
 mod global_keys;
 mod golf;
+mod help;
+mod help_dock;
 mod klondike;
 mod main_menu;
 mod notices;

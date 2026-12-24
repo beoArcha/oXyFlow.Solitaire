@@ -210,7 +210,10 @@ fn docked_help(width: u16, focused: bool) -> Vec<LayoutWarning> {
     lint(&Settings::for_caps(&TRUE_COLOR), |frame, ctx| {
         let rect = Rect::new(VIEWPORT.width - width, 0, width, VIEWPORT.height);
         let help = HelpWindow::for_command_line();
-        let state = DockState { focused };
+        let state = DockState {
+            focused,
+            ..DockState::default()
+        };
         dock_view::draw_help(frame, rect, &help, &state, DockSide::Right, ctx);
     })
 }

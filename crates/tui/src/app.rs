@@ -353,6 +353,8 @@ mod persist_tests;
 mod player_tests;
 
 #[cfg(test)]
+mod dock_mouse_tests;
+#[cfg(test)]
 mod dock_tests;
 
 #[cfg(test)]

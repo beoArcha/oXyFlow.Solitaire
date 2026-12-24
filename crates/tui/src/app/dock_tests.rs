@@ -407,6 +407,24 @@ fn first_docked_row(h: &mut Harness, width: u16, height: u16) -> String {
     )
 }
 
+/// The text without its spaces, which depend on the wrapping.
+fn plain(text: &str) -> String {
+    text.split_whitespace().collect()
+}
+
+/// The visible rows of the docked text without their spaces.
+fn docked_page(h: &mut Harness, width: u16, height: u16) -> Vec<String> {
+    use crate::widgets::overlay::dock;
+
+    let rect = docked_rect(h, width, height);
+    let text = dock::parts(rect).text;
+    let lines = h.lines();
+    (text.y..text.bottom())
+        .map(|row| text_row(&lines[usize::from(row)], rect.x + 2, dock::text_width(rect)))
+        .map(|row| plain(&row))
+        .collect()
+}
+
 fn first_centred_rules_row(h: &mut Harness, width: u16, height: u16) -> String {
     let area = ratatui::layout::Rect::new(0, 0, width, height);
     let modal = h.app.modal().expect("help open");
@@ -576,10 +594,12 @@ fn docked_rules_stays_at_the_start_and_the_end_over_a_resize() {
                 <= crate::widgets::overlay::dock::max_scroll(state, rect)
         );
     }
-    assert!(starts_with_words(
-        &first_docked_row(&mut h, 130, 40),
-        &end_top
-    ));
+    let page = docked_page(&mut h, 130, 40);
+    let kept = page.concat().find(&plain(&end_top));
+    assert!(
+        kept.is_some_and(|at| at < page[0].len()),
+        "{end_top}: {page:?}"
+    );
     h.resize(160, 50);
     assert_eq!(tab_scroll(&h, HelpTab::Rules), end_offset);
 }

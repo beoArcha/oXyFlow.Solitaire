@@ -8,7 +8,7 @@ use crate::action::Screen;
 use crate::settings::WasteKey;
 use crate::text::{pad_right, width as text_width, wrap};
 use crate::widgets::overlay::help;
-use crate::widgets::overlay::how_to_play::content::{self, Kind, Row};
+use crate::widgets::overlay::how_to_play::content::{self, Block, Kind, Row};
 use crate::widgets::overlay::nav::HelpWindow;
 use crate::widgets::overlay::tabs::HelpTab;
 
@@ -134,21 +134,22 @@ fn rules_body(
     width: usize,
 ) -> Vec<Row> {
     let mut rows = Vec::new();
-    let mut detail = false;
-    for row in content::rows_for_mode(rules, options, waste_key, content::TEXT_WIDTH) {
-        let blank_lead = row.lead.trim().is_empty();
-        match row.kind {
-            Kind::Key if !blank_lead => {
-                detail = true;
-                push_key_only(&mut rows, row.lead.trim_end(), width);
-                push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
+    for block in content::blocks_for_mode(rules, options, waste_key) {
+        match block {
+            Block::Heading(title) => {
+                if !rows.is_empty() {
+                    push(&mut rows, "", width, "", Kind::Body);
+                }
+                push(&mut rows, &title, width, "", Kind::Heading);
             }
-            Kind::Body if detail && blank_lead => {
-                push(&mut rows, &row.text, width, DETAIL_INDENT, Kind::Body);
-            }
-            Kind::Heading | Kind::Key | Kind::Body => {
-                detail = false;
-                push(&mut rows, &row.text, width, &row.lead, row.kind);
+            Block::Paragraph(text) => push(&mut rows, &text, width, "", Kind::Body),
+            Block::Bullet(text) => push(&mut rows, &text, width, content::BULLET, Kind::Body),
+            Block::Controls { entries, note } => {
+                for (keys, text) in entries {
+                    push_key_only(&mut rows, &keys, width);
+                    push(&mut rows, &text, width, DETAIL_INDENT, Kind::Body);
+                }
+                push(&mut rows, &note, width, "", Kind::Body);
             }
         }
     }

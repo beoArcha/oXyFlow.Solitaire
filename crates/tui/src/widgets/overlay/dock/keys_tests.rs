@@ -58,7 +58,10 @@ fn render_docked(
         playing_sample: None,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
-    let state = DockState { focused: true };
+    let state = DockState {
+        focused: true,
+        ..DockState::default()
+    };
     let mut help = HelpWindow::new();
     help.keys.scroll = scroll;
     let modal = Modal::Help(help);
