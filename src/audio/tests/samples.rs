@@ -9,7 +9,8 @@ use super::sample::{Turns, clips, listen_plan, win_sound_id};
 use super::step::load_library;
 use super::*;
 
-const TURNS: u64 = 8;
+/// At least as many turns as the largest genre has pieces.
+const TURNS: u64 = 16;
 const LONGEST_WIN: Duration = Duration::from_secs(5);
 const LONGEST_MUSIC: Duration = Duration::from_secs(10);
 

@@ -220,7 +220,7 @@ sequenceDiagram
   SplitMix64 generator without repeating the last one, and its state survives a reopened device.
 - **The main menu draws by genre.** A piece for the main menu may have a genre next to its tag `main-menu`, and then it
   is in the draw only while the settings have that genre on. "First Deal" has none, so it is always in the draw and the
-  menu is never without a piece. The menu draws when it opens and again at the end of a piece. A genre switched off
+  menu is never without a piece. "Przybieżeli do Betlejem" and "Deck the Halls" have the genre `holiday`. The menu draws when it opens and again at the end of a piece. A genre switched off
   while its piece plays ends that piece at once and another one starts, as in the game.
 - **The device may come and go.** Without a device the game starts silent and keeps trying. A lost device is
   reopened on a worker thread that the game never waits for. A stream that has been silent for 60 s is paused, so
