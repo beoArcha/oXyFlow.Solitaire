@@ -20,16 +20,20 @@ mod board_moves;
 mod board_panels;
 mod board_solver;
 mod board_undo_hints;
+mod board_windows;
 mod cli;
 mod deals;
+mod endings;
 mod game_menu;
 mod global_keys;
 mod main_menu;
+mod notices;
 mod persistence;
 mod scenarios;
 mod seed_flow;
 mod size_notice;
 mod support;
+mod winnable_search;
 
 #[test]
 fn j_per_03_version_prints_the_version_the_copyright_and_the_licence() {
