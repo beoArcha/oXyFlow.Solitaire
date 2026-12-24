@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use oxysol::snapshot::FileExporter;
 use oxysol::storage::SqliteStorage;
-use oxysol_core::Variant;
+use oxysol_core::{Session, Variant};
 use oxysol_tui::app::DisplayDeps;
 use oxysol_tui::audio::AudioChannel;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
@@ -22,8 +22,8 @@ use oxysol_tui::text::width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
     App, Audio, AudioSettings, AudioStatus, Clipboard, ClipboardError, Deps, Exporter, Input,
-    Modal, NullClipboard, NullExporter, NullSolver, Screen, Settings, SoundCue, Storage, StyleInfo,
-    Zone,
+    Modal, NullClipboard, NullExporter, NullSolver, SavedGame, Screen, Settings, SoundCue, Storage,
+    StyleInfo, Zone,
 };
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -84,6 +84,8 @@ pub(crate) struct Setup {
     /// Settings written to the database before the start, over any that an earlier run saved; `None`
     /// keeps those.
     pub(crate) stored_settings: Option<Settings>,
+    /// A game written to the database as the one an earlier run left, for the menu to resume.
+    pub(crate) saved_game: Option<Session>,
     pub(crate) zone: Zone,
     /// Whether a clipboard takes copies and exports reach the folder of the database; without it
     /// both fail.
@@ -104,6 +106,7 @@ impl Default for Setup {
             start_locale: None,
             user_theme: UserTheme::Missing,
             stored_settings: None,
+            saved_game: None,
             zone: Zone::Utc,
             copies_and_exports: false,
         }
@@ -171,6 +174,13 @@ impl Harness {
             storage
                 .save_settings(settings)
                 .expect("the stored settings are written");
+        }
+        if let Some(session) = &setup.saved_game {
+            let undo_allowed = setup
+                .stored_settings
+                .as_ref()
+                .is_none_or(|s| s.undo_allowed);
+            leave_game(&mut storage, session, undo_allowed);
         }
         let audio = Rc::new(RefCell::new(Vec::new()));
         let copied = Rc::new(RefCell::new(Vec::new()));
@@ -248,12 +258,6 @@ impl Harness {
     /// Every text the clipboard double took, in order.
     pub(crate) fn copied(&self) -> Vec<String> {
         self.copied.borrow().clone()
-    }
-
-    /// Plays the move `code`, in the notation of the engine, as the player's own.
-    pub(crate) fn play_code(&mut self, code: &str) {
-        let played = self.app.play_code(code, self.now);
-        assert!(played.is_ok(), "{code}: {played:?}");
     }
 
     /// The screen behind the modal layer.
@@ -429,6 +433,22 @@ impl Harness {
         }
         assert!(focused, "variant {label} was not focused");
     }
+}
+
+/// Writes `session` to `storage` as a run that ended in the middle of the game leaves it.
+fn leave_game(storage: &mut SqliteStorage, session: &Session, undo_allowed: bool) {
+    let (variant, seed, options) = (session.variant(), session.seed(), session.options());
+    let id = storage
+        .start_game(variant, seed, options, undo_allowed)
+        .expect("the game enters the history");
+    storage
+        .save_game(&SavedGame {
+            id,
+            record: session.record(),
+            elapsed_ms: 0,
+            undo_allowed,
+        })
+        .expect("the game is saved");
 }
 
 fn is_focused_variant_line(line: &str, label: &str) -> bool {

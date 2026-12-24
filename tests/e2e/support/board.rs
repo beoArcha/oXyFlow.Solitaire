@@ -46,24 +46,22 @@ pub(crate) fn moves(h: &Harness) -> usize {
     h.app.board().session().expect("a game runs").moves_made()
 }
 
-/// Opens `setup` in `folder` on the game of `deal` and plays the first `count` moves of its line.
+/// Opens `setup` in `folder`, without auto-finish, on a game of `deal` that an earlier run left
+/// after the first `count` moves of its line, and resumes it.
 pub(crate) fn open_deal(folder: &Path, deal: &Deal, setup: Setup, count: usize) -> Harness {
     let settings = Settings {
-        game_options: deal.options,
         auto_finish: false,
+        game_options: deal.options,
         ..setup.stored_settings.clone().unwrap_or_default()
     };
     let mut h = Setup {
-        start_game: Some(deal.variant),
-        start_seed: Some(deal.seed),
+        saved_game: Some(deal.play_first(count, deal.options)),
         stored_settings: Some(settings),
         ..setup
     }
     .open(folder);
+    h.click_on("Resume");
     assert_eq!(h.screen(), Screen::Board);
-    for code in deal.line.split_whitespace().take(count) {
-        h.play_code(code);
-    }
     h.draw();
     h
 }
