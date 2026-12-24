@@ -1,13 +1,21 @@
 //! Playing on the board of a [`Harness`] with the keys and with the mouse.
 
-use oxysol_core::PileRef;
-use oxysol_tui::Screen;
-use oxysol_tui::crossterm::event::{KeyCode, MouseButton, MouseEventKind};
+use std::path::Path;
 
-use super::harness::Harness;
+use oxysol_core::PileRef;
+use oxysol_tui::crossterm::event::{KeyCode, MouseButton, MouseEventKind};
+use oxysol_tui::{Modal, Screen, Settings};
+use tempfile::TempDir;
+
+use super::deals::Deal;
+use super::harness::{Harness, Setup};
 
 /// The name of Klondike, Draw 1, in the game menu.
 pub(crate) const KLONDIKE_ONE_LABEL: &str = "Klondike, Draw 1";
+
+/// The titles of the side panels.
+pub(crate) const GUIDE_TITLE: &str = "Guide (g: hide)";
+pub(crate) const MOVES_TITLE: &str = "Possible moves (v: hide)";
 
 /// The row above the board with the seed, the time and the moves.
 pub(crate) fn header_line(h: &mut Harness) -> String {
@@ -15,6 +23,49 @@ pub(crate) fn header_line(h: &mut Harness) -> String {
         .into_iter()
         .find(|line| line.contains("seed "))
         .expect("the board header is drawn")
+}
+
+/// The row under the board that says what lies under the cursor and what happened last.
+pub(crate) fn now_line(h: &mut Harness) -> String {
+    h.lines()
+        .into_iter()
+        .find(|line| line.contains("Now: "))
+        .expect("the board says what is under the cursor")
+}
+
+/// The row under the board with the keys that help now.
+pub(crate) fn do_line(h: &mut Harness) -> String {
+    h.lines()
+        .into_iter()
+        .find(|line| line.contains("Do: "))
+        .expect("the board names its keys")
+}
+
+/// The moves and draws the running game counts.
+pub(crate) fn moves(h: &Harness) -> usize {
+    h.app.board().session().expect("a game runs").moves_made()
+}
+
+/// Opens `setup` in `folder` on the game of `deal` and plays the first `count` moves of its line.
+pub(crate) fn open_deal(folder: &Path, deal: &Deal, setup: Setup, count: usize) -> Harness {
+    let settings = Settings {
+        game_options: deal.options,
+        auto_finish: false,
+        ..setup.stored_settings.clone().unwrap_or_default()
+    };
+    let mut h = Setup {
+        start_game: Some(deal.variant),
+        start_seed: Some(deal.seed),
+        stored_settings: Some(settings),
+        ..setup
+    }
+    .open(folder);
+    assert_eq!(h.screen(), Screen::Board);
+    for code in deal.line.split_whitespace().take(count) {
+        h.play_code(code);
+    }
+    h.draw();
+    h
 }
 
 /// The pile under the cursor.
@@ -72,12 +123,18 @@ pub(crate) fn play_seed_five_move(h: &mut Harness) {
 }
 
 /// A cell of the top card of `pile` as drawn now, or of its empty slot.
-fn cell_of(h: &mut Harness, pile: PileRef) -> (u16, u16) {
+pub(crate) fn cell_of(h: &mut Harness, pile: PileRef) -> (u16, u16) {
     h.draw();
     let geometry = h.app.board().placed().expect("the board is drawn");
     let placed = geometry.pile(pile).expect("the game has the pile");
     let rect = placed.cards.last().copied().unwrap_or(placed.slot);
     (rect.x + rect.width / 2, rect.y + rect.height / 2)
+}
+
+/// Clicks the top card of `pile`, or its empty slot.
+pub(crate) fn click_pile(h: &mut Harness, pile: PileRef) {
+    let (column, row) = cell_of(h, pile);
+    h.click(column, row);
 }
 
 /// Drags the top card of `from` onto `to` with the left mouse button.
@@ -87,4 +144,61 @@ pub(crate) fn drag(h: &mut Harness, from: PileRef, to: PileRef) {
     h.mouse(MouseEventKind::Down(MouseButton::Left), source);
     h.mouse(MouseEventKind::Drag(MouseButton::Left), target);
     h.mouse(MouseEventKind::Up(MouseButton::Left), target);
+}
+
+/// Asserts that the row under the board says `expected`.
+pub(crate) fn assert_now(h: &mut Harness, expected: &str) {
+    let line = now_line(h);
+    assert!(line.contains(expected), "expected {expected}: {line}");
+}
+
+/// Asserts that the row above the board says `expected`.
+pub(crate) fn assert_header(h: &mut Harness, expected: &str) {
+    let line = header_line(h);
+    assert!(line.contains(expected), "expected {expected}: {line}");
+}
+
+/// How many cards lie in `pile`.
+pub(crate) fn cards_in(h: &Harness, pile: PileRef) -> usize {
+    let game = h.app.board().session().expect("a game runs").game();
+    game.piles()
+        .iter()
+        .find(|snapshot| snapshot.pile == pile)
+        .expect("the game has the pile")
+        .cards
+        .len()
+}
+
+/// Clicks the row `label` in the window of possible moves, which stays open unless the move opens
+/// another one, and closes it.
+pub(crate) fn click_move(h: &mut Harness, label: &str) {
+    h.type_char('v');
+    assert!(matches!(h.modal(), Some(Modal::Moves(_))));
+    h.click_on(label);
+    if matches!(h.modal(), Some(Modal::Moves(_))) {
+        h.press(KeyCode::Esc);
+        assert!(h.modal().is_none());
+    }
+}
+
+/// A start at the smallest size with the settings of a returning player after `change`.
+pub(crate) fn returning(change: impl FnOnce(&mut Settings)) -> Setup {
+    let mut settings = Settings {
+        low_vision_offered: true,
+        ..Settings::default()
+    };
+    change(&mut settings);
+    Setup::with_settings(settings)
+}
+
+/// Klondike, Draw 1, just dealt under the settings of a returning player after `change`.
+pub(crate) fn klondike_with(folder: &TempDir, change: impl FnOnce(&mut Settings)) -> Harness {
+    let mut h = returning(change).open(folder.path());
+    start_klondike(&mut h);
+    h
+}
+
+/// The folder of one journey, removed when the journey ends.
+pub(crate) fn folder() -> TempDir {
+    tempfile::tempdir().expect("a temporary folder for the journey")
 }
