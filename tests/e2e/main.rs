@@ -34,6 +34,8 @@ mod klondike;
 mod main_menu;
 mod notices;
 mod persistence;
+mod player;
+mod player_silence;
 mod pyramid;
 mod scenarios;
 mod scorpion;

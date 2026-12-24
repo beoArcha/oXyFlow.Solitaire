@@ -7,6 +7,7 @@ pub(crate) mod deals;
 pub(crate) mod harness;
 pub(crate) mod menu;
 pub(crate) mod play;
+pub(crate) mod player;
 pub(crate) mod program;
 pub(crate) mod settings;
 pub(crate) mod solver;
