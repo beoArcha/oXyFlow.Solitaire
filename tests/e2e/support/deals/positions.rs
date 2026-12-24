@@ -231,7 +231,8 @@ pub(crate) const PYRAMID_CLASSIC_START: Deal = Deal {
     )
 };
 
-/// The same deal six moves before its end, where the engine knows the way to the win.
+/// The deal of `PYRAMID_RELAXED_WIN` (relaxed, seed 65) six moves before its end, where the engine
+/// knows the way to the win.
 pub(crate) const PYRAMID_CERTAIN_WIN: Deal = Deal {
     ending: Ending::CertainWin,
     ..Deal::new(

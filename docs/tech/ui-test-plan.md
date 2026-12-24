@@ -93,14 +93,14 @@ Source: `crates/tui/src/input/table/bindings.rs`, `crates/tui/src/app/quit.rs`,
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
-| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | Footer Help button (where shown) | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
-| `J-GLB-02` | Any non-text-entry screen, `100×30` | `i` | Main menu `How to play` or Board `Do:` / guide item (where shown) | Opens `Modal::Help` on the `Rules` tab for the running game's family, else Klondike. | auto |
-| `J-GLB-03` | Any non-text-entry screen (no quit layer), `100×30` | `q`, then `Esc` or `n` | Click `No` | `q` opens `App::quit_asked` (`"Quit oXySol?"`, focus on `"No"`); `Esc`/`n`/`No` closes it and restores the exact screen or modal below. | auto |
+| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | `? Help` in the footer of the main menu, game menu, Settings and Achievements; `?: keys` in the Board `Do:` row, which has room for it at `200×60` but not at `100×30` | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
+| `J-GLB-02` | Any non-text-entry screen, `100×30` | `i` | Main menu `How to play`, or `i: how to play` in the Board `Do:` row, which has room for it at `200×60` but not at `100×30` | Opens `Modal::Help` on the `Rules` tab for the running game's family, else Klondike. | auto |
+| `J-GLB-03` | Any non-text-entry screen (no quit layer), alone and under an open window, `100×30` | `q` (over a window `Ctrl+C`, because a window keeps `q` to itself), then `Esc` or `n` | Click `No` | The key opens `App::quit_asked` (`"Quit oXySol?"`, focus on `"No"`); `Esc`/`n`/`No` closes it and restores the exact screen or modal below. | auto |
 | `J-GLB-04` | Board with `Modal::Pause` open, `100×30` | `Ctrl+C`, then `Ctrl+C` (or `Right`, `Enter`) | Click `Yes` | First `Ctrl+C` opens `App::quit_asked` above Pause without disturbing Pause; second `Ctrl+C` or `Yes` sets `should_quit() == true`. | auto |
-| `J-GLB-05` | Board, `100×30`, Caps Lock simulated (`Shift` on lowercase letter) | Shifted shortcuts (`r`/`w`/`x` via `without_caps_lock`) | N/A (keyboard-only modifier check) | Shortcuts still map as expected while typed text fields keep letter case (`crates/tui/src/app/caps_lock_tests.rs`). | auto |
+| `J-GLB-05` | Board, `100×30`, Caps Lock simulated (an upper-case letter without `Shift`, or a lower-case one with it) | `U`, `R`, `W`, `X` without `Shift`; `r` with `Shift` | N/A (keyboard-only modifier check) | Without `Shift` they undo, redo, check and export as the lower-case keys do; `r` with `Shift` asks to restart. A text field keeps the case that was typed. The Statistics and Win dialog shortcuts are covered in `crates/tui/src/app/caps_lock_tests.rs`. | auto |
 | `J-SIZ-01` | Main menu or Board, resized to `80×24` | Any non-quit key (e.g. `Enter`, `h`, `?`) | Click anywhere | Only `"Terminal too small"`, current size (`80 x 24`), required size (`100 x 30`), and hint naming `Ctrl+Minus` and `q` are drawn; non-quit inputs change nothing. | auto |
 | `J-SIZ-02` | `80×24` size notice shown | `q` or `Ctrl+C`, then `n` / `Esc` | Click `No` | Notice shows `"Quit oXySol?"` with `Yes` / `No` inside the notice; cancelling removes the question while staying on the notice. | auto |
-| `J-SIZ-03` | `80×24` size notice shown, then resized to `80×8` | `q` | Click `Yes` | Notice drops rows in `DROP_ORDER` (gap, blank, hint, required, current, title) so the quit question and buttons remain visible; `Yes` quits. | auto |
+| `J-SIZ-03` | `80×24` size notice shown, then resized to `80×8` and row by row down to `80×2` | `q`, `Left`, `Enter` | Click `Yes` | At `80×8` the notice and the question just fit. Below that the notice drops rows in `DROP_ORDER` (gap, blank, hint, required, current, title), one per lost row, so the quit question and buttons remain visible; `Yes` quits. | auto |
 | `J-SIZ-04` | Board active (Klondike seed `5`), resized `100×30` → `99×30` → `100×30` | N/A (resize event) | N/A (resize event) | At `99×30` the notice appears; restoring `100×30` returns to the exact Board state with no lost moves. | auto |
 
 ## Main menu, banner, language selector and seed flow
@@ -110,15 +110,15 @@ Sources: `crates/tui/src/screens/main_menu/items.rs`, `input.rs`, `banner.rs`, `
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
-| `J-MNU-01` | Fresh launch, no saved game, `low_vision_offered = true`, `100×30` | `Down` / `Up` / `Tab` / `Shift+Tab` | Move/click menu rows | Lists exactly 8 items in order: `New game`, `New game from seed`, `Statistics`, `Achievements`, `Settings`, `How to play`, `Help`, `Quit` (`Resume` absent). Focus marker `►` moves and wraps through the language selector and items. | auto |
+| `J-MNU-01` | Fresh launch, no saved game, `low_vision_offered = true`, `100×30` | `Down` / `Up` / `Tab` / `Shift+Tab` | Wheel over the menu, click menu rows | Lists exactly 8 items in order: `New game`, `New game from seed`, `Statistics`, `Achievements`, `Settings`, `How to play`, `Help`, `Quit` (`Resume` absent). `Tab`, `Shift+Tab` and `Up` take the focus marker `►` through the items and the language selector in one ring; `Down` on `Quit` goes straight to the first item. | auto |
 | `J-MNU-02` | Saved Klondike game present, `100×30` | `Enter` on `Resume` | Click `Resume` row | `Resume` appears first, showing variant, time, and moves when width allows; activating it opens `Screen::Board` with the saved state. | auto |
 | `J-MNU-03` | Main menu, no saved game, `100×30` | `Down` to `Quit`, `Enter`, then `Esc` | Click `Quit`, click `No` | Opens `"Quit oXySol?"` confirm modal (default focus `"No"`); cancelling keeps the menu open. Footer shows `Enter Open` and `Esc Quit`. | auto |
 | `J-MNU-04` | Main menu, `low_vision_offered = false`, `100×30` | `Left`/`Right` or `Down` past last item to banner; `Tab` between `Yes` and `Not now`; `Enter` on `Yes` | Click `Yes` | Inline banner (`"Low-vision mode? (7:1 contrast, larger cards, bold text)"`) enables low vision (`HighContrast`, `CardSizeSetting::Auto`, `AuraSize::Thick`), sets `low_vision_offered = true`, saves, and shows accepted notice. | auto |
-| `J-MNU-05` | Main menu, `low_vision_offered = false`, `100×30` | Focus `Not now`, `Enter` | Click `Not now` | Banner disappears, `low_vision` stays `false`, `low_vision_offered = true` is saved, and declined notice shows. | auto |
+| `J-MNU-05` | Main menu, `low_vision_offered = false`, `100×30` | Focus `Not now`, `Enter` | Click `Not now` | Banner disappears, `low_vision` stays `false`, `low_vision_offered = true` is saved, and declined notice shows (at `100×30` its end is cut, see [Open questions](#open-questions)). | auto |
 | `J-MNU-06` | Main menu, `en-US`, `100×30` | `Shift+Tab` (or `Up` from first item) to language selector; `Right`/`Left` | Click right/left arrow on selector | Cycles through `Locale::offered()` (complete locales only), applies and saves immediately, and shows the language's own name (`meta.toml`) in the tooltip box. | auto |
-| `J-MNU-07` | Main menu, `en-US`, `100×30` | Focus selector, `Down`/`Enter`/`Space` to open list; `Down` to `Polski`, `Enter` | Click `▼` arrow, wheel scroll, click `Polski` | Dropdown opens (scrolling to fit 100×30), switches UI immediately to `pl-PL` and closes list; clicking outside closes without activating items below. | auto |
+| `J-MNU-07` | Main menu, `en-US`, `100×30` | Focus selector, `Enter`/`Space` to open list (`Down` goes back to the menu items); `Down` to `Polski`, `Enter` | Click `▼` arrow, wheel scroll, click `Polski` | Dropdown opens (scrolling to fit 100×30), switches UI immediately to `pl-PL` and closes list; clicking outside closes without activating items below. | auto |
 | `J-MNU-08` | Main menu, language dropdown open, `100×30` | `Esc` | Click outside dropdown | Closes dropdown only; stays on Main menu with language unchanged. | auto |
-| `J-MNU-09` | Main menu, `100×30`, `ColorMode::Ansi16` or `GlyphMode::Ascii` | Focus selector | Hover selector | Selector renders `< EN > v` instead of the 4×2 block flag; tooltip still shows `English (US)`. | auto |
+| `J-MNU-09` | Main menu, `100×30`, `ColorMode::Ansi16` or `GlyphMode::Ascii` | Focus selector | Hover selector | The code `EN` replaces the 4×2 block flag: focused `< EN > v` in ASCII and `◄ EN ► ▼` in 16 colors with Unicode, without the side arrows when only hovered; tooltip still shows `English (US)`. | auto |
 | `J-SED-01` | Main menu, `100×30` | Select `New game from seed`, `Enter` on `Klondike, Draw 1` | Click `New game from seed`, click `Klondike, Draw 1` | Game picker opens with title `"New game from seed: choose a game"` and Enter label `"Seed options"`; `w` (winnable toggle) is not offered and does nothing. Selecting a variant opens `SeedScreen` options (`Type a seed`, `Played seeds`, `Random replay`, `Difficulty levels`). | auto |
 | `J-SED-02` | `SeedScreen` options for `Klondike, Draw 1`, `100×30` | Select `Type a seed`; submit empty, `"abc"`, `"99999999999999999999999"` | Click `Continue`, click `Back` | Shows `error_empty`, `error_not_numeric`, and `error_out_of_range` respectively; valid digits (e.g. `"5"`) + `Enter`/`Continue` starts Klondike seed `5`. While field has focus, `?` and `i` type into field instead of opening Help/Rules. | auto |
 | `J-SED-03` | `SeedScreen` options with no played games for variant, `100×30` | `Enter` on `Played seeds`, then `Enter` on `Random replay` | Click `Played seeds`, click `Random replay` | Both refuse and display `"No game of this variant has been played yet."`; nothing starts. | auto |
@@ -512,6 +512,10 @@ sub-tab in `J-HLP-03`.
 | `tests/e2e/cli.rs` | `--lang` on help/version/errors, unknown game/incomplete lang errors, `--game`/`--seed`/`--lang` startup, abandoning saved game while preserving stored language | None: `J-PER-03` |
 | `tests/e2e/scenarios.rs` | Menu open & Quit, Klondike seed `5` move/undo/redo/hint, illegal move refusal, the same seed dealing the same game, Pause stopping clock | Only covers Klondike seed `5`; lacks other 22 variants, mouse drags, wins, Settings, Player, Stats, Achievements |
 | `tests/e2e/persistence.rs` | `J-PER-01`, `J-PER-02` and the database of a portable copy (`J-PER-04`), on the in-process harness over real SQLite files | None |
+| `tests/e2e/global_keys.rs` | `J-GLB-01` to `J-GLB-05` on every screen, by keys and by mouse | None |
+| `tests/e2e/size_notice.rs` | `J-SIZ-01` to `J-SIZ-04` | None |
+| `tests/e2e/main_menu.rs` | `J-MNU-01` to `J-MNU-09`, with the saved settings read back from the real SQLite file | None |
+| `tests/e2e/seed_flow.rs` | `J-SED-01` to `J-SED-07`, with a real history of three games | None |
 | `tests/e2e/deals.rs` | Every pinned deal holds on the engine: the moves it takes, the moves it refuses with the reason, and its ending | The journeys that play them |
 | `dev/scenarios/*.jsonl` | Baseline visual frames + layout linter checks (`80×24`, `100×30`, `120×40`, `160×50`): `menu`, `game_select`, `settings`, `stats`, `achievements`, `help`, `board_windows`, `dialogs`, `winnable`, `klondike`, `freecell`, `spider`, `pyramid`, `yukon` | Missing `player`, `seed_screen`, `win`, `no_moves`, `no_win`, `graphics_check`, `search`. The boards of Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, and their `200×60` run, are card [P9-80](../task_list/phase-09.md) |
 | `tests/integration/*.rs` (17 modules) | `audio`, `autosave`, `migration`, `sqlite_storage`, `storage_queries`, and all `dev_bridge*` protocol/script/warning/action/play/options/describe/capture tests | Unit/integration level, not full player UI journeys |
@@ -552,7 +556,7 @@ The scenarios of the five families that have none, also at `200×60`, are not pa
 
 ## Open questions
 
-Every point names the card that settles it.
+Every point names the card that settles it, or says that there is none yet.
 
 ### Actions with only one input path (keyboard-only or mouse-only)
 
@@ -564,9 +568,15 @@ The accessibility audit [P9-04](../task_list/phase-09.md) decides about these ga
 | `BoardCommand::Export` (`x`, `crates/tui/src/screens/board/control_targets.rs`) | Clickable as a row of the possible moves panel or window, but without a button in the `Do:` row. | P9-04 |
 | `BoardCommand::RunMore` (`+`) and `RunLess` (`-`, `crates/tui/src/screens/board/commands.rs`) | No buttons, by design: the mouse clicks the card at the wanted depth. | P9-04 |
 | Typed sound level, 0–100 (`crates/tui/src/screens/settings/mouse_controls.rs`) | Digits need the keyboard; the slider snaps to multiples of 5%. | P9-04 |
-| `Ctrl+C` (`Nav::ForceQuit`) and `q` (`Nav::Quit`) | Keyboard-only over an open window and the size notice; else the main menu has `Quit`. | P9-04 |
+| `Ctrl+C` (`Nav::ForceQuit`) and `q` (`Nav::Quit`) | Keyboard-only over an open window (`Ctrl+C` only) and under the size notice (both keys); else the main menu has `Quit`. | P9-04 |
 | Win-screen keys `x`, `X`, `+`, `-`, `Esc` (`crates/tui/src/widgets/overlay/win_controls.rs`, `win_controls/input.rs`) | Buttons and a slider exist beside them; check that every one matches the key its label names. | P9-04 |
 
 ### Work that is left to P9-02
 
 - PR 8 decides whether the player window and the seed screen get baseline scenarios.
+
+### Text that is cut at `100×30`
+
+After `Not now` in the low-vision offer the main menu shows
+`Low vision stays off. Turn it on in Settings, Sc...` in `en-US`: the notice shares its row with the key line and
+loses the end that names the Settings tab. The fit tests of P9-03 do not look at this notice. No card settles it yet.

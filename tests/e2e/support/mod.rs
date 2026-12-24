@@ -5,4 +5,5 @@
 pub(crate) mod board;
 pub(crate) mod deals;
 pub(crate) mod harness;
+pub(crate) mod menu;
 pub(crate) mod program;

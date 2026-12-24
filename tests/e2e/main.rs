@@ -17,8 +17,12 @@ use crate::support::program::{Home, built_binary, help, run_beside, run_with_hom
 
 mod cli;
 mod deals;
+mod global_keys;
+mod main_menu;
 mod persistence;
 mod scenarios;
+mod seed_flow;
+mod size_notice;
 mod support;
 
 #[test]
