@@ -16,6 +16,7 @@ use super::mouse::Pointer;
 use super::win_told::WinPart;
 use super::winnable::{Question, WorkTarget};
 use crate::audio::SoundCue;
+use crate::caps::ColorDepth;
 use crate::clock::GameClock;
 use crate::game_ui::family_ui;
 use crate::layout::{self, BoardGeometry};
@@ -23,6 +24,7 @@ use crate::screens::ViewCtx;
 use crate::settings::{Aids, CardSizeSetting, InterfaceSize, Settings};
 use crate::solver::{DealCheck, Win};
 use crate::storage::GameId;
+use crate::theme::Theme;
 use crate::widgets::moves::PanelMap;
 
 /// Fallback terminal size assumed before the first draw or resize event.
@@ -61,6 +63,8 @@ pub(super) struct Drawn {
     pub(super) reduced_motion: bool,
     pub(super) aura_rings: u16,
     pub(super) unicode: bool,
+    /// The theme with the table colour of the player, which the field is drawn in.
+    pub(super) felt: Theme,
     pub(super) screen: Rect,
     pub(super) chrome: layout::Chrome,
     /// The piles of the session as the draw placed them; `None` without a game.
@@ -88,6 +92,7 @@ impl Default for Drawn {
             reduced_motion: settings.reduced_motion,
             aura_rings: settings.aura_rings(),
             unicode: true,
+            felt: Theme::new(settings.theme, ColorDepth::TrueColor),
             screen,
             chrome,
             geometry: None,
@@ -333,6 +338,7 @@ impl BoardScreen {
     /// they work on is the screen the player saw.
     pub(super) fn place(&self, area: Rect, ctx: &ViewCtx<'_>) -> Drawn {
         let settings = ctx.settings;
+        let felt = ctx.theme.with_table(settings.table_colour);
         let mut aids = settings.aids();
         aids.waste_key = settings.effective_waste_key();
         let panels = !self.covered;
@@ -340,7 +346,7 @@ impl BoardScreen {
             area,
             panels && aids.guide_panel,
             panels && aids.moves_panel,
-            ctx.theme.field_edge(),
+            felt.field_edge(),
             settings.interface_size,
         );
         let geometry = self.session.as_ref().map(|session| {
@@ -365,6 +371,7 @@ impl BoardScreen {
             reduced_motion: settings.reduced_motion,
             aura_rings: settings.aura_rings(),
             unicode: ctx.glyphs.unicode,
+            felt,
             screen: area,
             chrome,
             geometry,

@@ -4,13 +4,12 @@
 
 This audit compares oXySol with the accessibility rules of [AGENTS.md](../../AGENTS.md) and with the rows `A11Y-01` to `A11Y-11` of
 the [UI test plan](ui-test-plan.md). Each rule has a status (met, partial or missing) and its evidence: an automatic test, a place in the
-code, or a measurement of the running game. No rule is missing. Of twelve, eight are met (two of them
-with a remark) and four are partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
+code, or a measurement of the running game. No rule is missing. Of twelve, nine are met (two of them
+with a remark) and three are partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
 is proposed.
 
-The three findings that matter most:
+The two open findings that matter most:
 
-- At 16 colors a chosen table color can make marks and labels on the table invisible, down to 1.0:1.
 - On a board of 100×30 most games show no way to Help, neither as a hint nor as a mouse button.
 - The letters of empty piles and the covered cards of Pyramid are fainter than the text target.
 
@@ -22,15 +21,13 @@ Screen readers are outside this audit: the game was not tested with any, and the
 - [Status of every rule](#status-of-every-rule)
 - [Measured contrast by color depth](#measured-contrast-by-color-depth)
 - [Findings, from the most to the least harmful](#findings-from-the-most-to-the-least-harmful)
-  - [Table colors at 16 colors hide marks and labels](#table-colors-at-16-colors-hide-marks-and-labels)
   - [Help is neither shown nor clickable on most boards at 100×30](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030)
   - [Letters of empty piles are fainter than text should be](#letters-of-empty-piles-are-fainter-than-text-should-be)
   - [Covered cards of Pyramid are dimmed below the text target](#covered-cards-of-pyramid-are-dimmed-below-the-text-target)
   - [`q` does nothing over an open window](#q-does-nothing-over-an-open-window)
-  - [A chosen table color can hide the edge of the table](#a-chosen-table-color-can-hide-the-edge-of-the-table)
-  - [A refused auto-finish looks like a success](#a-refused-auto-finish-looks-like-a-success)
   - [ASCII mode still shows a few dashes and dots](#ascii-mode-still-shows-a-few-dashes-and-dots)
   - [The notice after "Not now" is cut](#the-notice-after-not-now-is-cut)
+- [Findings that are fixed](#findings-that-are-fixed)
 - [Decisions about actions with one input path](#decisions-about-actions-with-one-input-path)
 - [Earlier contrast findings, measured again](#earlier-contrast-findings-measured-again)
 - [Known limitations for the player FAQ](#known-limitations-for-the-player-faq)
@@ -60,8 +57,8 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 | Every action works by mouse | `A11Y-01` | partial | `accessibility_tests/footer.rs`: the eight tests `every_button_of_the_…_does_what_its_key_does`; [the table of single input paths](#decisions-about-actions-with-one-input-path) | [Help on the board](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030), [limitations](#known-limitations-for-the-player-faq) |
 | Focus is visible without color | `A11Y-02` | met | `accessibility_tests/focus.rs`; `widgets/overlay/tab_focus_tests.rs`: `active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_glyph_mode`; measured: 2,400 focus changes and 362 in the second run, all of them changed characters | none |
 | Selection and targets are visible without color | `A11Y-03` | met | `accessibility_tests/board.rs`: `focus_selection_targets_face_down_cards_and_suits_read_without_color`, `the_halo_of_the_focus_and_of_a_carried_run_read_without_color` | none |
-| Color is never the only carrier of information | `A11Y-04` | partial | the same two tests; a covered card has a dotted frame (`widgets/card/frame.rs:43`, ASCII line 52); answers of the solver have the signs `√ × ?` | [a refusal with a success sign](#a-refused-auto-finish-looks-like-a-success) |
-| Every text and graphic pair meets its target | `A11Y-05` | partial | `theme/resolve_tests.rs`: `every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors`, `every_table_colour_keeps_the_text_graphic_and_mark_pairs_on_true_color_and_256_colors` (new with this audit); `theme/sixteen_tests.rs`: `every_ansi16_pair_reaches_target_or_is_a_documented_exception`; `theme/tests.rs`: `low_vision_reaches_seven_to_one_on_every_text_pair_for_every_theme_and_vision`; [measured values](#measured-contrast-by-color-depth) | [table colors at 16 colors](#table-colors-at-16-colors-hide-marks-and-labels), [empty piles](#letters-of-empty-piles-are-fainter-than-text-should-be), [covered cards](#covered-cards-of-pyramid-are-dimmed-below-the-text-target), [table edge](#a-chosen-table-color-can-hide-the-edge-of-the-table) |
+| Color is never the only carrier of information | `A11Y-04` | met | the same two tests; a covered card has a dotted frame (`widgets/card/frame.rs:43`, ASCII line 52); answers of the solver have the signs `√ × ?`; a refused auto-finish has the sign and the color of a refusal | none |
+| Every text and graphic pair meets its target | `A11Y-05` | partial | `theme/resolve_tests.rs`: `every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors`, `every_table_colour_keeps_its_pairs_and_the_edge_of_the_field_on_true_color_and_256_colors`; `theme/sixteen_tests.rs`: `every_ansi16_pair_reaches_target_or_is_a_documented_exception` and `a_chosen_table_colour_keeps_its_hue_at_16_colors`, both with every table color; `theme/tests.rs`: `low_vision_reaches_seven_to_one_on_every_text_pair_for_every_theme_and_vision`; [measured values](#measured-contrast-by-color-depth) | [empty piles](#letters-of-empty-piles-are-fainter-than-text-should-be), [covered cards](#covered-cards-of-pyramid-are-dimmed-below-the-text-target) |
 | Meanings stay apart in every color-vision mode | `A11Y-06` | met | `theme/tests.rs`: `simulated_meaning_tokens_maintain_minimum_color_difference`, `four_color_suits_keep_contrast_and_distinctness_under_simulation`; `theme/sixteen_tests.rs`: `every_non_monochrome_four_color_tint_has_four_distinct_named_suits` | none |
 | ASCII mode draws only ASCII | `A11Y-07` | partial | `accessibility_tests/focus.rs` and `accessibility_tests/board.rs` (signs); measured on 25 screens | [dashes and dots in texts](#ascii-mode-still-shows-a-few-dashes-and-dots) |
 | Reduced motion stops animations | `A11Y-08` | met, one limitation | `celebration/playback_tests.rs`: `reduced_motion_starts_on_final_static_frame_as_done`; `widgets/solver_work.rs`: `the_sign_moves_with_the_frame_and_stands_still_with_reduced_motion`; measured on the win screen for 6 s: no changed frame with it, 20 without | [auto-finish](#known-limitations-for-the-player-faq) |
@@ -90,30 +87,6 @@ Card backs reach at least 4.87:1 against the table in every measured combination
 ## Findings, from the most to the least harmful
 
 Each finding names its rule, the place, what a player notices, and one of three proposals: fix in this card, own card, or known limitation.
-
-### Table colors at 16 colors hide marks and labels
-
-- **Rule:** every pair meets its target (`A11Y-05`).
-- **Place:** `crates/tui/src/theme/table.rs:90` (`passes_target` tests only the RGB value) and `crates/tui/src/theme/builder.rs:44` (the pair-aware
-  choice of named colors runs at 16 colors only in low vision).
-- **What a player notices:** in a terminal with 16 colors and a table color other than `Theme`, labels, empty piles and the frames of focus,
-  hint and targets fade into the table or disappear. Settings promise the opposite: "A color that fails the contrast tests is drawn in the
-  nearest shade that passes."
-- **Measured, low vision off:** themes with at least one pair below its target, of 11:
-
-  | Table color | Themes that fail | Lowest ratio |
-  |---|---|---|
-  | Green | 11 | 1.05 (Tokyo Night) |
-  | Blue | 11 | 1.0 (Miami Day) |
-  | Red | 10 | 1.0 (Miami Day) |
-  | Gray | 10 | 1.07 (Light) |
-  | Brown | 10 | 1.0 (Light) |
-  | Black | 1 | 1.0 (Miami Day, black label on black) |
-  | Theme | 0 | meets the targets |
-
-  The same 77 combinations have no failure at 16 colors with low vision on, and none at true color with low vision off.
-- **Proposal:** fix in this card. Use the pair-aware choice of named colors also when a table color is chosen, with a test for all seven colors at
-  16 colors.
 
 ### Help is neither shown nor clickable on most boards at 100×30
 
@@ -165,25 +138,6 @@ Each finding names its rule, the place, what a player notices, and one of three 
 - **Proposal:** fix in this card, if the owner agrees: `q` asks the same question over every window that has no text field. The question
   protects the game, so a wrong key costs nothing. The other choice is a line in Help that `q` works only without a window.
 
-### A chosen table color can hide the edge of the table
-
-- **Rule:** graphics at 3:1 (`A11Y-05`).
-- **Place:** `crates/tui/src/theme/table.rs:90` does not compare the table with the background; Dark, Dracula and Monokai draw no
-  frame around the table. Light and Snowy Holidays draw none either, but pass with every table color.
-- **What a player notices:** at true color with low vision off the edge of the table is hard to see. No information is lost, because the
-  piles have frames of their own.
-- **Measured:** Dark 1.90 (Red), 2.02 (Blue), 2.30 (Brown) and 1.04 (Black, monochrome mode); Dracula 2.64 to 2.88 on five colors; Monokai
-  2.69 to 2.94 on five colors. At 256 colors no combination fails.
-- **Proposal:** fix in this card, together with the table colors at 16 colors: draw the frame of the table when its edge is below 3:1.
-
-### A refused auto-finish looks like a success
-
-- **Rule:** a sign beside the color has to say the same as the text (`A11Y-04`).
-- **Place:** `crates/tui/src/screens/board/status.rs:162`: `NO_FINISH` is missing from `REFUSALS`.
-- **What a player notices:** `f` without a certain win shows `√ Not a certain win: nothing to finish.` in the color of success, with the
-  sound of a refusal.
-- **Proposal:** fix in this card, with a test for the tone.
-
 ### ASCII mode still shows a few dashes and dots
 
 - **Rule:** ASCII mode draws only ASCII (`A11Y-07`).
@@ -198,6 +152,18 @@ Each finding names its rule, the place, what a player notices, and one of three 
 - **Place:** the notice in the main menu at 100×30 after `Not now` in the low-vision offer.
 - **What a player notices:** `Low vision stays off. Turn it on in Settings, Sc...`: the name of the tab is missing.
 - **Proposal:** own card. It is already part of [P8-01](../task_list/phase-09.md).
+
+## Findings that are fixed
+
+- **Table colors at 16 colors hid marks and labels** in every theme, down to 1.0:1. The table now keeps the named color the player chose, and
+  the marks, labels and card backs on it move to the nearest named color that meets its target (`theme/named_felt.rs`). High
+  contrast and low vision need 7:1, which no text reaches on Blue or Red, so there the table is Cyan and light magenta.
+- **The edge of the table could vanish.** A theme without a frame now draws one when the table and the background, in the colors of the
+  terminal, are closer than 3:1: at true color this was so in Dark, Dracula and Monokai with some table colors (as low as 1.04:1), and at
+  16 colors in the same three themes with their own table, where both are black. In a player's own theme with a faint border the frame takes the text
+  color. The frame takes one cell on each side. The cards keep
+  their size at 100×30; at 130×40 those of Klondike, Golf, Scorpion and Yukon are one size smaller, as in the themes that always have a frame.
+- **A refused auto-finish looked like a success.** `f` without a certain win showed `√` in the color of success.
 
 ## Decisions about actions with one input path
 
@@ -241,9 +207,6 @@ mouse and that Reduced motion stops the animations.
 
 Each of these gaps belongs to a finding, and its check comes with the fix, because it would fail today:
 
-- the named colors of a chosen table color at 16 colors,
-- the edge of the table with a chosen table color,
 - the letters of empty piles as text,
 - the contrast of dimmed cells: the theme tests compare tokens and do not see `Modifier::DIM`,
-- a mouse way for each action of the board at 100×30,
-- the tone of every refusal text.
+- a mouse way for each action of the board at 100×30.

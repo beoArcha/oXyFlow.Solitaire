@@ -36,8 +36,18 @@ fn assert_theme_pairs(id: ThemeId, depth: ColorDepth, vision: ColorVision, low_v
     let label = format!("{id:?} {depth:?} {vision:?} low={low_vision}");
     let palette = theme.resolved_palette();
     assert_token_pairs(palette, builder::text_target(id, low_vision), &label);
-    let (fg, bg) = palette.field_edge_pair();
-    let ratio = contrast_ratio(palette.swatch(fg).rgb, palette.swatch(bg).rgb);
+    assert_field_edge(&theme, &theme, &label);
+}
+
+/// The edge of the field in `table` against `around`, the theme of the screen around the field,
+/// which also draws the frame.
+fn assert_field_edge(table: &Theme, around: &Theme, label: &str) {
+    let (fg, bg) = table.resolved_palette().field_edge_pair();
+    let edge = if table.field_edge() { around } else { table };
+    let ratio = contrast_ratio(
+        edge.resolved_palette().swatch(fg).rgb,
+        around.resolved_palette().swatch(bg).rgb,
+    );
     assert!(
         ratio >= 3.0,
         "{label}: edge {fg:?} on {bg:?} is {ratio:.2} (< 3.0)"
@@ -73,7 +83,7 @@ fn every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors(
 /// The 256-color fit of one table takes tens of milliseconds, so the vision modes are walked at true
 /// color only.
 #[test]
-fn every_table_colour_keeps_the_text_graphic_and_mark_pairs_on_true_color_and_256_colors() {
+fn every_table_colour_keeps_its_pairs_and_the_edge_of_the_field_on_true_color_and_256_colors() {
     for id in ThemeId::ALL {
         for (depth, vision, low_vision) in modes() {
             if depth == ColorDepth::Ansi256 && vision != ColorVision::Normal {
@@ -83,7 +93,9 @@ fn every_table_colour_keeps_the_text_graphic_and_mark_pairs_on_true_color_and_25
             let target = builder::text_target(id, low_vision);
             for colour in TableColour::ALL {
                 let label = format!("{id:?} {depth:?} {vision:?} low={low_vision} {colour:?}");
-                assert_token_pairs(theme.with_table(colour).resolved_palette(), target, &label);
+                let table = theme.with_table(colour);
+                assert_token_pairs(table.resolved_palette(), target, &label);
+                assert_field_edge(&table, &theme, &label);
             }
         }
     }
@@ -214,4 +226,46 @@ fn a_palette_that_cannot_keep_its_limits_falls_back_to_nearest_256_colors_withou
             palette
         );
     }
+}
+
+#[test]
+fn a_table_fitted_at_256_colors_is_remembered_only_for_its_own_theme_and_colour() {
+    let dark = Theme::new(ThemeId::Dark, ColorDepth::Ansi256);
+    let nord = Theme::new(ThemeId::Nord, ColorDepth::Ansi256);
+    for (theme, colour) in [
+        (dark, TableColour::Red),
+        (dark, TableColour::Red),
+        (dark, TableColour::Blue),
+        (nord, TableColour::Blue),
+        (dark, TableColour::Red),
+    ] {
+        assert_eq!(theme.with_table(colour), theme.fit_table(colour));
+    }
+}
+
+#[test]
+fn a_player_theme_with_a_faint_border_frames_the_field_in_its_text_color() {
+    let mut palette = ThemeId::Dark.palette();
+    std::mem::swap(&mut palette.background, &mut palette.surface);
+    palette.table.rgb = [50, 132, 92];
+    for ink in [
+        &mut palette.table_text,
+        &mut palette.aura_focus,
+        &mut palette.aura_carry,
+        &mut palette.slot,
+        &mut palette.card_back,
+        &mut palette.target,
+        &mut palette.selection,
+        &mut palette.hint,
+    ] {
+        ink.rgb = [255, 255, 255];
+    }
+    palette.border.rgb = [106, 106, 106];
+    let loads = manifest::validate_contrast(&palette, ThemeId::Custom.contrast_target());
+    assert!(loads.is_ok(), "{loads:?}");
+    let theme = Theme::for_settings(ThemeId::Custom, Some(palette), ColorDepth::TrueColor);
+    assert!(theme.with_table(TableColour::Red).field_edge());
+    assert_eq!(theme.field_frame(), Token::Text);
+    let built_in = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    assert_eq!(built_in.field_frame(), Token::Border);
 }

@@ -1,4 +1,4 @@
-//! The edge of the playing field: a one-cell frame in the `Border` token around the felt, drawn on
+//! The edge of the playing field: a one-cell frame in `Theme::field_frame` around the felt, drawn on
 //! the cells the board geometry leaves free. It gives the field an outline that does not depend on
 //! the felt color, so in High Contrast, where the felt and the screen are both black, the field
 //! still has an edge. The ASCII glyph mode draws it with `+`, `-` and `|`.
@@ -21,6 +21,6 @@ pub fn draw(buf: &mut Buffer, field: Rect, ctx: &ViewCtx<'_>) {
     };
     Block::bordered()
         .border_set(set)
-        .border_style(ctx.theme.style(Token::Border, Token::Background))
+        .border_style(ctx.theme.style(ctx.theme.field_frame(), Token::Background))
         .render(field, buf);
 }

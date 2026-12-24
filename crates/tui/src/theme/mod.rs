@@ -12,8 +12,10 @@ pub mod contrast;
 mod exceptions_tests;
 pub mod face;
 mod grounds;
+mod last_felt;
 pub mod low_vision;
 pub mod manifest;
+mod named_felt;
 pub mod palette;
 mod resolve;
 pub mod table;
@@ -22,7 +24,7 @@ pub mod token_data;
 pub mod vision;
 mod vision_marks;
 
-use builder::{assemble, back_theme, text_target, tint_index};
+use builder::{assemble, back_theme, fades_into, text_target, tint_index};
 use contrast::{MIN_HIGH_CONTRAST, MIN_TEXT_CONTRAST};
 use face::{CARD_FACE_COUNT, SuitColors};
 use oxysol_core::{Color as SuitColor, Suit};
@@ -294,22 +296,60 @@ impl Theme {
 
     /// This theme with its felt replaced by the felt of `colour` (or the shade of it that passes
     /// the contrast tests here). Every token of the table, the texture and the cards on it follow.
+    /// The field gets its frame when the new felt fades into the background of this theme, which
+    /// stays around it.
     pub fn with_table(&self, colour: TableColour) -> Self {
+        let Some(requested) = table::preset(colour) else {
+            return *self;
+        };
+        match self.depth {
+            ColorDepth::TrueColor => self.fit_table(colour),
+            ColorDepth::Ansi256 => last_felt::get_or_fit(self, colour, Self::fit_table),
+            ColorDepth::Ansi16 => self.lay_named_table(requested),
+        }
+    }
+
+    fn lay_named_table(&self, requested: Swatch) -> Self {
+        let target = text_target(self.id, self.low_vision);
+        let gray_inks = self.vision == ColorVision::Monochrome;
+        Self {
+            palette: self.palette.with_table(requested),
+            resolved: named_felt::lay(&self.resolved, requested, target, gray_inks),
+            ..*self
+        }
+        .framed_in(self)
+    }
+
+    fn fit_table(&self, colour: TableColour) -> Self {
         let target = text_target(self.id, self.low_vision);
         let felt = table::felt_with_target(target, &self.palette, colour);
-        let palette = Palette {
-            table: felt.swatch,
-            ..self.palette
-        };
         assemble(
             self.id,
             self.depth,
             self.vision,
             self.low_vision,
             self.base,
-            palette,
+            self.palette.with_table(felt.swatch),
             self.custom,
         )
+        .framed_in(self)
+    }
+
+    fn framed_in(mut self, around: &Self) -> Self {
+        self.resolved.field_edge = around.palette.field_edge
+            || fades_into(self.resolved.table, around.resolved.background, self.depth);
+        self
+    }
+
+    /// The token of the frame around the field: `Border`, or `Text` when a theme of the player has
+    /// a border that fades into its background. Any theme can need the frame once the player
+    /// chooses the table colour, and only `Text` is checked against the background in every theme.
+    pub fn field_frame(&self) -> Token {
+        if fades_into(self.resolved.border, self.resolved.background, self.depth) {
+            Token::Text
+        } else {
+            Token::Border
+        }
     }
 
     /// The fill and suit style of a face-up card for `tint`. `suit` is the token of its suit color,

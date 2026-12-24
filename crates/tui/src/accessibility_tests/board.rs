@@ -7,11 +7,10 @@ use std::time::Instant;
 use oxysol_core::{DrawCount, Move, PileRef, Session, Suit, Variant};
 use ratatui::crossterm::event::KeyCode;
 
-use ratatui::layout::{Position, Rect};
+use ratatui::layout::Position;
 
 use crate::announce::pile_name;
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::layout;
 use crate::screens::Effect;
 use crate::settings::GlyphMode;
 use crate::storage::memory::MemoryStorage;
@@ -178,14 +177,11 @@ fn every_pile_of_every_variant_is_reached_with_the_arrow_keys() {
 
 fn halo_symbols(h: &mut Harness, pos: CardPos) -> Vec<String> {
     let lines = h.lines();
-    let area = Rect::new(0, 0, 120, 40);
-    let body = layout::chrome(area).body;
-    let Some(session) = h.app.board().session() else {
-        unreachable!("a game is running")
+    let body = h.app.board().chrome().body;
+    let Some(geometry) = h.app.board().placed() else {
+        unreachable!("a drawn game has its piles placed")
     };
-    let geometry =
-        crate::test_support::compute_on_screen(session.variant(), &session.game().piles(), body);
-    let Some(rect) = aura::run_rect(&geometry, pos) else {
+    let Some(rect) = aura::run_rect(geometry, pos) else {
         unreachable!("the focused pile has a rectangle")
     };
     let taken = |x: u16, y: u16| {

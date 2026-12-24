@@ -570,14 +570,12 @@ fn every_token_table_pair_passes_ansi16_contrast_on_reference_palette() {
                 );
             }
         }
-        if theme.field_edge() || theme.color(Token::Table) != theme.color(Token::Background) {
-            let (fg, bg) = theme.palette().field_edge_pair();
-            let ratio = contrast_ratio(ansi_ref_rgb(&theme, fg), ansi_ref_rgb(&theme, bg));
-            assert!(
-                ratio >= ANSI16_GRAPHIC_TARGET,
-                "{id:?} Ansi16 field edge: {fg:?} on {bg:?} is {ratio:.2}"
-            );
-        }
+        let (fg, bg) = theme.resolved_palette().field_edge_pair();
+        let ratio = contrast_ratio(ansi_ref_rgb(&theme, fg), ansi_ref_rgb(&theme, bg));
+        assert!(
+            ratio >= ANSI16_GRAPHIC_TARGET,
+            "{id:?} Ansi16 field edge: {fg:?} on {bg:?} is {ratio:.2}"
+        );
     }
 }
 

@@ -3,11 +3,10 @@ use ratatui::layout::Rect;
 
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t};
-use crate::layout::{BoardGeometry, chrome_with};
+use crate::layout::BoardGeometry;
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::compute_on_screen;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
 pub(super) const KLONDIKE_THREE: Variant = Variant::Klondike(DrawCount::Three);
@@ -36,12 +35,11 @@ pub(super) fn board(
     h
 }
 
-fn geometry(h: &Harness, size: (u16, u16)) -> BoardGeometry {
-    let Some(session) = h.app.board().session() else {
-        unreachable!("a game is running")
+fn geometry(h: &Harness) -> BoardGeometry {
+    let Some(placed) = h.app.board().placed() else {
+        unreachable!("a drawn game has its piles placed")
     };
-    let body = chrome_with(Rect::new(0, 0, size.0, size.1), true, false).body;
-    compute_on_screen(session.variant(), &session.game().piles(), body)
+    placed.clone()
 }
 
 fn text_at(lines: &[String], rect: Rect, row: u16, width: u16) -> String {
@@ -52,9 +50,9 @@ fn text_at(lines: &[String], rect: Rect, row: u16, width: u16) -> String {
         .collect()
 }
 
-fn slot_middle(h: &mut Harness, size: (u16, u16), pile: PileRef) -> String {
+fn slot_middle(h: &mut Harness, pile: PileRef) -> String {
     let lines = h.lines();
-    let Some(slot) = geometry(h, size).pile(pile).map(|placed| placed.slot) else {
+    let Some(slot) = geometry(h).pile(pile).map(|placed| placed.slot) else {
         unreachable!("the pile has a geometry")
     };
     text_at(&lines, slot, slot.height / 2, slot.width)
@@ -79,7 +77,8 @@ fn a_fresh_deal_marks_every_empty_foundation_by_what_the_game_collects() {
     for (variant, expected) in cases {
         for caps in [TRUE_COLOR, PLAIN] {
             let mut h = board((variant, 42), caps, Locale::EnUs, size);
-            let foundations: Vec<PileRef> = geometry(&h, size)
+            h.lines();
+            let foundations: Vec<PileRef> = geometry(&h)
                 .piles
                 .iter()
                 .map(|pile| pile.pile)
@@ -87,7 +86,7 @@ fn a_fresh_deal_marks_every_empty_foundation_by_what_the_game_collects() {
                 .collect();
             assert!(!foundations.is_empty(), "{variant:?} has foundations");
             for pile in foundations {
-                let mark = slot_middle(&mut h, size, pile);
+                let mark = slot_middle(&mut h, pile);
                 assert_eq!(mark, expected, "{variant:?} {pile:?} {caps:?}");
             }
         }
@@ -100,7 +99,7 @@ fn spider_face_down_columns_differ_from_empty_slots_at_both_screen_sizes() {
         for caps in [TRUE_COLOR, PLAIN] {
             let mut h = board((SPIDER, 42), caps, Locale::EnUs, size);
             let lines = h.lines();
-            let placed = geometry(&h, size);
+            let placed = geometry(&h);
             let Some(slot) = placed.pile(PileRef::Foundation(0)).map(|p| p.slot) else {
                 unreachable!("Spider has foundations")
             };
@@ -136,7 +135,7 @@ fn the_waste_fan_shows_two_covered_cards_by_their_label_and_no_bottom_fragments(
     let mut h = board((KLONDIKE_THREE, 42), TRUE_COLOR, Locale::EnUs, size);
     h.type_char('s');
     let lines = h.lines();
-    let Some(waste) = geometry(&h, size).pile(PileRef::Waste).cloned() else {
+    let Some(waste) = geometry(&h).pile(PileRef::Waste).cloned() else {
         unreachable!("Klondike has a waste")
     };
     let shown: Vec<Rect> = waste
@@ -174,8 +173,8 @@ fn the_waste_fan_shows_two_covered_cards_by_their_label_and_no_bottom_fragments(
 fn an_empty_foundation_shows_the_ace_placeholder_in_both_locales() {
     for locale in Locale::offered() {
         let mut h = board((KLONDIKE_ONE, 42), TRUE_COLOR, locale, (100, 30));
-        assert_eq!(slot_middle(&mut h, (100, 30), PileRef::Foundation(0)), "A");
-        assert_eq!(slot_middle(&mut h, (100, 30), PileRef::Foundation(3)), "A");
+        assert_eq!(slot_middle(&mut h, PileRef::Foundation(0)), "A");
+        assert_eq!(slot_middle(&mut h, PileRef::Foundation(3)), "A");
     }
     set_locale(Locale::EnUs);
 }
@@ -188,12 +187,12 @@ fn the_stock_shows_its_count_with_a_prefix_and_an_empty_one_its_placeholder() {
     for _ in 0..24 {
         h.type_char('s');
     }
-    assert_eq!(slot_middle(&mut h, size, PileRef::Stock), "↑");
+    assert_eq!(slot_middle(&mut h, PileRef::Stock), "↑");
     let mut ascii = board((KLONDIKE_ONE, 42), PLAIN, Locale::EnUs, size);
     for _ in 0..24 {
         ascii.type_char('s');
     }
-    assert_eq!(slot_middle(&mut ascii, size, PileRef::Stock), "^");
+    assert_eq!(slot_middle(&mut ascii, PileRef::Stock), "^");
 }
 
 #[test]
@@ -204,7 +203,7 @@ fn a_spent_stock_shows_the_x_placeholder() {
     for _ in 0..5 {
         h.type_char('s');
     }
-    assert_eq!(slot_middle(&mut h, size, PileRef::Stock), "x");
+    assert_eq!(slot_middle(&mut h, PileRef::Stock), "x");
 }
 
 #[test]

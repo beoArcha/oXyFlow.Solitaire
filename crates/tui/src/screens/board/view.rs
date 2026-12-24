@@ -18,7 +18,7 @@ use super::{BoardScreen, counters};
 use crate::action::BoardInput;
 use crate::layout;
 use crate::screens::ViewCtx;
-use crate::theme::{Token, table_feel};
+use crate::theme::{Theme, Token, table_feel};
 use crate::widgets::guide::{self, Guide};
 use crate::widgets::moves::{self, MoveEntry, PanelMap};
 use crate::widgets::pile::{self, Marks};
@@ -35,6 +35,7 @@ pub(super) struct Scene<'a> {
     pub guidance: Option<&'a Guidance>,
     pub chrome: layout::Chrome,
     pub geometry: Option<&'a layout::BoardGeometry>,
+    pub felt: &'a Theme,
     pub entries: &'a [MoveEntry],
     pub listed: &'a [BoardInput],
     pub focus: Option<usize>,
@@ -152,9 +153,8 @@ pub(super) fn render(
         frame.render_widget(Paragraph::new(row.line), row.area);
         super::latest::on_header(frame, rect, shown_end, ctx);
     }
-    let felt = ctx.theme.with_table(ctx.settings.table_colour);
     let table = ViewCtx {
-        theme: &felt,
+        theme: scene.felt,
         ..*ctx
     };
     frame.render_widget(
@@ -169,7 +169,7 @@ pub(super) fn render(
         ctx.glyphs.unicode,
     );
     if table.theme.field_edge() {
-        edge::draw(frame.buffer_mut(), parts.field, &table);
+        edge::draw(frame.buffer_mut(), parts.field, ctx);
     }
     if let (Some(session), Some(geometry)) =
         (scene.session.filter(|_| !scene.covered), scene.geometry)
@@ -239,6 +239,7 @@ pub(super) fn draw(
         guidance: guidance.as_ref(),
         chrome: board.chrome(),
         geometry: board.placed(),
+        felt: &board.drawn.felt,
         entries: &entries,
         listed: &listed,
         focus: board

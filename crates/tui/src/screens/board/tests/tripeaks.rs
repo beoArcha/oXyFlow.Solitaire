@@ -4,13 +4,11 @@
 
 use oxysol_core::{Move, PileRef, Variant};
 use ratatui::crossterm::event::KeyCode;
-use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
 use super::*;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale};
-use crate::layout;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR};
 
@@ -60,9 +58,12 @@ fn board_renders_all_three_peaks_stock_and_waste_at_100x30_and_130x40() {
             let mut h = board_at(size, caps);
             let lines = h.lines();
             assert_eq!(lines.len(), usize::from(size.1));
-            let body = layout::chrome_with(Rect::new(0, 0, size.0, size.1), true, false).body;
-            let piles = session(&h).game().piles();
-            let geometry = crate::test_support::compute_on_screen(Variant::TriPeaks, &piles, body);
+            let geometry = h
+                .app
+                .board()
+                .placed()
+                .expect("the piles are placed")
+                .clone();
             let glyphs = Glyphs::new(mode);
 
             for tip in [peak(0, 0), peak(0, 1), peak(0, 2)] {
@@ -114,9 +115,12 @@ fn covered_cards_are_distinguishable_from_playable_cards_without_color() {
         };
         let mut h = board_at((130, 40), caps);
         let lines = h.lines();
-        let body = layout::chrome_with(Rect::new(0, 0, 130, 40), true, false).body;
-        let piles = session(&h).game().piles();
-        let geometry = crate::test_support::compute_on_screen(Variant::TriPeaks, &piles, body);
+        let geometry = h
+            .app
+            .board()
+            .placed()
+            .expect("the piles are placed")
+            .clone();
         let glyphs = Glyphs::new(mode);
         let buf = h.terminal.backend().buffer();
 
