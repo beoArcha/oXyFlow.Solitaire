@@ -4,8 +4,10 @@ use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::screens::Effect;
+use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::overlay::TextDialog;
 use oxysol_core::Session;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -453,4 +455,141 @@ fn q_types_into_focused_text_fields_instead_of_quitting() {
     typed.type_char('q');
     assert!(!typed.app.should_quit());
     assert!(!quit_question(&mut typed));
+}
+
+#[test]
+fn q_asks_over_every_window_and_no_brings_the_window_back() {
+    let windows: [fn() -> DialogRequest<Effect>; 11] = [
+        || DialogRequest::Help,
+        || DialogRequest::Guide,
+        || DialogRequest::Moves,
+        || DialogRequest::QuickOptions,
+        || DialogRequest::Player,
+        || DialogRequest::Win,
+        || DialogRequest::Pause { undo_allowed: true },
+        || DialogRequest::confirm("board.confirm.restart", Effect::Restart),
+        || DialogRequest::alert("board.error.blocked"),
+        || DialogRequest::NoMoves { can_undo: true },
+        || DialogRequest::NoWin { can_undo: true },
+    ];
+    for window in windows {
+        let name = format!("{:?}", window());
+        let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+        h.start_first_game();
+        h.app.apply(Effect::Open(window()));
+        assert_q_asks_over_the_window(&mut h, &name);
+    }
+    let mut check = Harness::new();
+    let font = Settings {
+        glyph_mode: GlyphMode::Font,
+        ..check.app.settings().clone()
+    };
+    check.app.apply(Effect::Apply(font));
+    let window = check.app.modal();
+    assert!(matches!(
+        window,
+        Some(Modal::Text(TextDialog::GraphicsCheck(_)))
+    ));
+    assert_q_asks_over_the_window(&mut check, "graphics check");
+
+    let mut search = searching();
+    search.advance(1);
+    let window = search.app.modal();
+    assert!(matches!(window, Some(Modal::Text(TextDialog::Search(_)))));
+    assert_q_asks_over_the_window(&mut search, "search");
+}
+
+fn assert_q_asks_over_the_window(h: &mut Harness, name: &str) {
+    let before = h.app.modal().cloned();
+    assert!(before.is_some(), "{name} did not open");
+    h.type_char('q');
+    assert!(quit_question(h), "{name}");
+    assert!(!h.app.should_quit(), "{name}");
+    h.type_char('n');
+    assert!(h.app.quit_asked.is_none(), "{name}");
+    assert_eq!(h.app.modal().cloned(), before);
+    h.type_char('q');
+    h.press(KeyCode::Tab);
+    h.press(KeyCode::Enter);
+    assert!(h.app.should_quit(), "{name}");
+}
+
+/// A search for a winnable deal whose solver has not answered yet.
+fn searching() -> Harness {
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            winnable_only: true,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+    h.solver.borrow_mut().held = true;
+    h.start_first_game();
+    assert!(h.app.search.is_some());
+    h
+}
+
+#[test]
+fn q_asks_while_a_search_has_not_opened_its_window_yet() {
+    let mut h = searching();
+    assert!(h.app.modal().is_none());
+    h.type_char('q');
+    assert!(quit_question(&mut h));
+    h.type_char('n');
+    assert!(h.app.search.is_some());
+    assert!(!h.app.should_quit());
+}
+
+#[test]
+fn the_size_notice_asks_again_when_it_hides_the_question_of_the_main_menu() {
+    for ask in [|h: &mut Harness| h.type_char('q'), ctrl_c] {
+        let mut h = Harness::new();
+        h.press(KeyCode::Esc);
+        assert!(h.text().contains("Quit oXySol?"));
+        h.resize(90, 25);
+        assert!(!h.text().contains("Quit oXySol?"));
+        ask(&mut h);
+        assert!(quit_question(&mut h));
+        assert!(!h.app.should_quit());
+    }
+}
+
+#[test]
+fn q_asks_over_a_docked_help_window_that_has_the_keys() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40);
+    h.start_first_game();
+    h.lines();
+    h.type_char('?');
+    h.type_char('d');
+    h.press(KeyCode::F(6));
+    assert!(h.app.modal_takes_keys());
+    h.type_char('q');
+    assert!(quit_question(&mut h));
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal_takes_keys());
+    assert!(h.text().contains("Dock: right"));
+}
+
+#[test]
+fn q_asks_over_help_that_covers_a_search_field() {
+    let mut h = Harness::new();
+    h.app.apply(Effect::Goto(Screen::GameSelect));
+    h.type_char('/');
+    h.press(KeyCode::F(1));
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    h.type_char('q');
+    assert!(quit_question(&mut h));
+}
+
+#[test]
+fn q_does_not_ask_a_second_time_in_the_question_of_the_main_menu() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Esc);
+    assert!(h.text().contains("Quit oXySol?"));
+    h.type_char('q');
+    assert!(h.app.quit_asked.is_none());
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert!(!h.app.should_quit());
 }

@@ -132,11 +132,7 @@ fn j_glb_03_no_closes_the_quit_question_and_leaves_everything_below_as_it_was() 
             }
             let (modal, before) = (h.modal().cloned(), h.text());
             for answer in [Some(KeyCode::Esc), Some(KeyCode::Char('n')), None] {
-                if with_window {
-                    ctrl_c(&mut h);
-                } else {
-                    h.type_char('q');
-                }
+                h.type_char('q');
                 let asked = h.text();
                 for part in [QUESTION, "► No ◄"] {
                     assert!(asked.contains(part), "{part}: {asked}");

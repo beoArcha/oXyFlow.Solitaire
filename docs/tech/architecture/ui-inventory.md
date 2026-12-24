@@ -345,9 +345,9 @@ the window in `BoardScreen::screen`; every draw sets it first, so its start valu
 
 Windows of text scroll 3 lines per turn of the mouse wheel (`WHEEL_LINES`).
 
-The quit question (`Ctrl+C` on every screen, `q` on every screen outside text fields, and `Esc` on the main menu) is a text
+The quit question (`Ctrl+C` on every screen, `q` on every screen and window outside text fields, and `Esc` on the main menu) is a text
 dialog drawn over any screen and window: `Tab` switches between its two buttons, `Esc` closes it and
-brings back the window that was below it, and `Ctrl+C` in it quits at once. The question `Ctrl+C`
+brings back the window that was below it, and `Ctrl+C` in it quits at once. The question `Ctrl+C` or `q`
 opens is a layer above everything, so the window below it keeps its docked side, its focus and any
 running animation.
 

@@ -1,4 +1,4 @@
-//! The quit question Ctrl+C opens: a layer above every screen and window that builds the
+//! The quit question `q` and Ctrl+C open: a layer above every screen and window that builds the
 //! confirm dialog only while it is open, so the state below it is never touched. Under the size
 //! notice it is drawn as lines inside the notice instead of a dialog.
 

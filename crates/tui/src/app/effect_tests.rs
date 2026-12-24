@@ -94,10 +94,12 @@ fn help_modal_takes_input_and_closes_on_escape() {
     let mut h = Harness::new();
     h.type_char('?');
     assert!(h.text().contains("Help"));
-    h.type_char('q');
-    assert!(!h.app.should_quit());
+    h.press(KeyCode::Down);
+    assert!(h.app.modal().is_some());
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
+    h.press(KeyCode::Enter);
+    assert_eq!(h.app.screen(), Screen::GameSelect);
 }
 
 #[test]

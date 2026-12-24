@@ -191,6 +191,9 @@ impl App {
             self.stop_work_from_key();
             return Effect::None;
         }
+        if action == Some(Action::Nav(Nav::Quit)) && self.covers_text_fields() {
+            return self.ask_to_quit();
+        }
         if let Some(effect) = self.search_route(action) {
             return effect;
         }
@@ -238,9 +241,19 @@ impl App {
         }
     }
 
+    /// Whether a window or a running search has the keys. Neither has a text field, so `q` asks to
+    /// quit there, also when a text field waits on the screen below.
+    fn covers_text_fields(&self) -> bool {
+        self.search.is_some() || self.modal_takes_keys()
+    }
+
+    /// Opens the quit question over the screen and any window, unless the open window already asks
+    /// the same.
     fn ask_to_quit(&mut self) -> Effect {
-        self.quit_asked = Some(super::quit::NO);
-        self.sync_clock();
+        if !self.asks_to_quit() {
+            self.quit_asked = Some(super::quit::NO);
+            self.sync_clock();
+        }
         Effect::None
     }
 
@@ -251,17 +264,16 @@ impl App {
         if self.asks_to_quit() || self.quit_asked.is_some() {
             return Effect::Quit;
         }
-        self.quit_asked = Some(super::quit::NO);
-        self.sync_clock();
-        Effect::None
+        self.ask_to_quit()
     }
 
-    /// Whether the open dialog is the question whether to quit.
+    /// Whether the player sees a dialog that asks whether to quit; the size notice hides it.
     fn asks_to_quit(&self) -> bool {
-        matches!(
-            &self.modal,
-            Some(Modal::Text(TextDialog::Confirm { prompt, .. })) if *prompt == QUIT_PROMPT
-        )
+        !self.too_small()
+            && matches!(
+                &self.modal,
+                Some(Modal::Text(TextDialog::Confirm { prompt, .. })) if *prompt == QUIT_PROMPT
+            )
     }
 
     /// The footer button under `cell`: the modal's while a modal takes the keys, else the active
