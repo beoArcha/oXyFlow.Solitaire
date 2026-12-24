@@ -145,9 +145,7 @@ fn j_brd_16_tab_reaches_the_moves_panel_after_the_piles() {
     for run in [KeyCode::Enter, KeyCode::Char(' ')] {
         let folder = folder();
         let mut h = klondike_at(&folder, STANDARD_SIZE);
-        while focus_pile(&mut h) != Some(PileRef::Tableau(6)) {
-            h.press(KeyCode::Tab);
-        }
+        h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(PileRef::Tableau(6)));
         h.press(KeyCode::Tab);
         assert!(h.text().contains("►• Turn stock"), "{}", h.text());
         h.press(KeyCode::Down);
@@ -465,9 +463,7 @@ fn j_brd_22_the_winning_move_shows_the_achievement() {
         h.advance_secs(NOTICE_SECONDS);
         assert!(!now_line(&mut h).contains("Achievement"));
 
-        while h.modal().is_some() {
-            h.press(KeyCode::Esc);
-        }
+        h.press_until(KeyCode::Esc, |h| h.modal().is_none());
         assert!(!header_line(&mut h).contains("Win without help"));
         h.resize(WIDE_SIZE.0, WIDE_SIZE.1);
         h.draw();

@@ -45,6 +45,9 @@ pub(crate) const WIDE_SIZE: (u16, u16) = (200, 60);
 /// The seed every new game is dealt from, whatever in the application asks for a fresh seed.
 const FIXED_SEED: u64 = 5;
 
+/// More presses of one key than any walk of a journey needs.
+const MOST_PRESSES: usize = 60;
+
 /// The name of the database file inside the harness folder.
 const DB_FILE: &str = "oxysol.db";
 
@@ -300,6 +303,25 @@ impl Harness {
             KeyModifiers::NONE
         };
         self.press_with(code, modifiers);
+    }
+
+    /// Presses `code` until `reached`, and fails with the screen when that never comes.
+    pub(crate) fn press_until(
+        &mut self,
+        code: KeyCode,
+        mut reached: impl FnMut(&mut Self) -> bool,
+    ) {
+        for _ in 0..MOST_PRESSES {
+            if reached(self) {
+                return;
+            }
+            self.press(code);
+        }
+        assert!(
+            reached(self),
+            "{MOST_PRESSES} presses of {code:?} did not lead there:\n{}",
+            self.text()
+        );
     }
 
     /// Presses `code` with exactly these `modifiers`.

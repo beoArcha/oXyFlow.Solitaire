@@ -217,9 +217,7 @@ fn j_gsl_02_a_group_folds_and_unfolds_and_is_remembered() {
 
         let mut h = game_menu_again(&folder);
         assert_eq!(shown_rows(&mut h)[0], "[+] Klondike family (2)");
-        while focused(&mut h) != "[+] Klondike family (2)" {
-            h.press(KeyCode::Up);
-        }
+        h.press_until(KeyCode::Up, |h| focused(h) == "[+] Klondike family (2)");
         toggle(&mut h);
         assert_eq!(shown_rows(&mut h)[..4], ROWS[..4]);
         assert!(h.saved_settings().folded_families.is_empty());
