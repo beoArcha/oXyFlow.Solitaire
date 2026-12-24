@@ -531,6 +531,7 @@ sub-tab in `J-HLP-03`.
 | `tests/e2e/canfield.rs` | `J-CNF-01` | None |
 | `tests/e2e/belle_lucie.rs` | `J-LBL-01` | None |
 | `tests/e2e/settings.rs` | `J-SET-01` to `J-SET-06` | None |
+| `tests/e2e/settings_sound.rs` | `J-SET-08` to `J-SET-11`, over an audio double that plays samples on the test clock | None |
 | `tests/e2e/settings_gameplay.rs` | `J-SET-12` to `J-SET-15`, with a real history and theme files | None |
 | `tests/e2e/persistence.rs` | `J-PER-01`, `J-PER-02` and the database of a portable copy (`J-PER-04`), on the in-process harness over real SQLite files | None |
 | `tests/e2e/global_keys.rs` | `J-GLB-01` to `J-GLB-05` on every screen, by keys and by mouse | None |

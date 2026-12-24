@@ -3,7 +3,7 @@
 //! is an `Instant` base that only the tests advance, so no test depends on real time or on the
 //! home directory.
 
-use std::cell::RefCell;
+use std::cell::{RefCell, RefMut};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -12,7 +12,7 @@ use oxysol::snapshot::FileExporter;
 use oxysol::storage::SqliteStorage;
 use oxysol_core::{Session, Variant};
 use oxysol_tui::app::DisplayDeps;
-use oxysol_tui::audio::AudioChannel;
+use oxysol_tui::audio::PieceInfo;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -22,9 +22,9 @@ use oxysol_tui::settings::TerminalKind;
 use oxysol_tui::text::width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
-    App, Audio, AudioSettings, AudioStatus, Clipboard, ClipboardError, Deps, Exporter, Input,
-    Modal, NullClipboard, NullExporter, NullSolver, SavedGame, Screen, Settings, Solver, SoundCue,
-    Storage, StyleInfo, Zone,
+    App, AudioStatus, Clipboard, ClipboardError, Deps, Exporter, Input, Modal, NullClipboard,
+    NullExporter, NullSolver, SavedGame, Screen, Settings, Solver, SoundCue, Storage, StyleInfo,
+    Zone,
 };
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -32,6 +32,7 @@ use ratatui::buffer::Buffer;
 use tempfile::TempDir;
 
 use super::solver::SolverDesk;
+use super::sound::{RecordingAudio, Sound};
 
 /// The size of the `TestBackend` a harness draws on unless its [`Setup`] names another.
 const DEFAULT_SIZE: (u16, u16) = (120, 40);
@@ -51,23 +52,6 @@ const MOST_PRESSES: usize = 60;
 
 /// The name of the database file inside the harness folder.
 const DB_FILE: &str = "oxysol.db";
-
-/// `Audio` double that records every cue it is asked to play, in order, and reports itself ready.
-struct RecordingAudio(Rc<RefCell<Vec<SoundCue>>>);
-
-impl Audio for RecordingAudio {
-    fn status(&self) -> AudioStatus {
-        AudioStatus::Ready
-    }
-
-    fn configure(&mut self, _settings: &AudioSettings) {}
-
-    fn play(&mut self, cue: SoundCue) {
-        self.0.borrow_mut().push(cue);
-    }
-
-    fn stop(&mut self, _channel: AudioChannel) {}
-}
 
 /// `Clipboard` double that keeps every text it is given, in order.
 struct RecordingClipboard(Rc<RefCell<Vec<String>>>);
@@ -100,6 +84,10 @@ pub(crate) struct Setup {
     pub(crate) fresh_seeds: Box<dyn FnMut() -> u64>,
     /// The terminal the application believes to run in.
     pub(crate) terminal: TerminalKind,
+    /// Whether the audio double has an output, and if not, why.
+    pub(crate) audio_status: AudioStatus,
+    /// The pieces of music and the win pieces it can play.
+    pub(crate) pieces: Vec<PieceInfo>,
     /// The solver a test answers for; without it every deal and position stays unknown at once.
     pub(crate) solver: Option<SolverDesk>,
 }
@@ -123,6 +111,8 @@ impl Default for Setup {
             copies_and_exports: false,
             fresh_seeds: Box::new(|| FIXED_SEED),
             terminal: TerminalKind::Linux,
+            audio_status: AudioStatus::Ready,
+            pieces: Vec::new(),
             solver: None,
         }
     }
@@ -170,7 +160,7 @@ pub(crate) struct Harness {
     )]
     dir: Option<TempDir>,
     db_file: PathBuf,
-    audio: Rc<RefCell<Vec<SoundCue>>>,
+    sound: Rc<RefCell<Sound>>,
     copied: Rc<RefCell<Vec<String>>>,
 }
 
@@ -197,7 +187,7 @@ impl Harness {
                 .is_none_or(|s| s.undo_allowed);
             leave_game(&mut storage, session, undo_allowed);
         }
-        let audio = Rc::new(RefCell::new(Vec::new()));
+        let sound = Sound::new(setup.audio_status);
         let copied = Rc::new(RefCell::new(Vec::new()));
         let (clipboard, exporter): (Box<dyn Clipboard>, Box<dyn Exporter>) =
             match db_file.parent().filter(|_| setup.copies_and_exports) {
@@ -215,7 +205,7 @@ impl Harness {
         display.facts.kind = setup.terminal;
         let mut app = App::new(Deps {
             storage: Box::new(storage),
-            audio: Box::new(RecordingAudio(Rc::clone(&audio))),
+            audio: Box::new(RecordingAudio::new(&sound, setup.pieces)),
             clipboard,
             exporter,
             caps: setup.caps,
@@ -256,7 +246,7 @@ impl Harness {
             now,
             dir,
             db_file,
-            audio,
+            sound,
             copied,
         }
     }
@@ -268,12 +258,17 @@ impl Harness {
 
     /// How many cues the audio double has been asked to play so far: a mark for [`Self::cues_since`].
     pub(crate) fn cue_count(&self) -> usize {
-        self.audio.borrow().len()
+        self.sound.borrow().cues.len()
     }
 
     /// Every cue played since `mark` (see [`Self::cue_count`]), in order.
     pub(crate) fn cues_since(&self, mark: usize) -> Vec<SoundCue> {
-        self.audio.borrow()[mark..].to_vec()
+        self.sound.borrow().cues[mark..].to_vec()
+    }
+
+    /// What the audio double was asked for and does now.
+    pub(crate) fn sound(&self) -> RefMut<'_, Sound> {
+        self.sound.borrow_mut()
     }
 
     /// Every text the clipboard double took, in order.

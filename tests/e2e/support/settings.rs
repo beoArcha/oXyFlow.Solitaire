@@ -112,6 +112,27 @@ pub(crate) fn bar_colors(h: &mut Harness) -> Vec<(Color, Color)> {
     cells.map(|cell| (cell.fg, cell.bg)).collect()
 }
 
+/// The drawn line of the row `label`.
+pub(crate) fn row_line(h: &mut Harness, label: &str) -> String {
+    let (_, row) = h.find(&format!("{label}{LEADER}")).expect("the row shows");
+    h.lines().swap_remove(usize::from(row))
+}
+
+/// The first cell with `sign` right of the label of the row `label`.
+pub(crate) fn row_cell(h: &mut Harness, label: &str, sign: char) -> (u16, u16) {
+    sign_cell(h, label, &[sign])
+}
+
+fn sign_cell(h: &mut Harness, label: &str, signs: &[char]) -> (u16, u16) {
+    let (start, row) = h.find(&format!("{label}{LEADER}")).expect("the row shows");
+    let line = &h.lines()[usize::from(row)];
+    let after_label = usize::from(start) + label.chars().count();
+    let mut cells = line.chars().enumerate().skip(after_label);
+    let found = cells.find(|(_, sign)| signs.contains(sign));
+    let (column, _) = found.expect("the row has the sign");
+    (u16::try_from(column).expect("the row is short"), row)
+}
+
 /// The cells of the preview beside the list, between its title and its captions.
 pub(crate) fn preview(h: &mut Harness) -> Vec<Cell> {
     let (_, top) = h.find("Preview").expect("the tab has a preview");
@@ -136,13 +157,8 @@ impl Hand {
             });
             return;
         }
-        let (start, row) = h.find(&format!("{label}{LEADER}")).expect("the row shows");
-        let line = &h.lines()[usize::from(row)];
         let signs = if forward { MARKERS } else { BACK_ARROWS };
-        let after_label = usize::from(start) + label.chars().count();
-        let mut cells = line.chars().enumerate().skip(after_label);
-        let arrow = cells.find(|(_, sign)| signs.contains(sign));
-        let (column, _) = arrow.expect("the focused value has arrows");
-        h.click(u16::try_from(column).expect("the row is short"), row);
+        let (column, row) = sign_cell(h, label, &signs);
+        h.click(column, row);
     }
 }
