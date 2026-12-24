@@ -30,7 +30,7 @@ Remove cards by pairing two cards whose values add up to 13. A king is worth 13 
 - **h** — Highlight a move you can make.
 - **w** — Ask the solver whether the deal, and the game from here, can be won with every card known.
 
-With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw.
+With the mouse: click a card, then click its target; double-click sends a card to its best target; click the stock to draw. If the card you picked up makes a pair with the top card of the stock, that click removes both.
 
 ## Tips
 

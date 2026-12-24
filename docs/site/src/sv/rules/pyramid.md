@@ -30,7 +30,7 @@ Ta bort kort genom att para två kort vars värden blir 13 tillsammans. En kung 
 - **h** — Markera ett drag du kan göra.
 - **w** — Fråga lösaren om given, och spelet härifrån, går att vinna när varje kort är känt.
 
-Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra.
+Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål; klicka på talongen för att dra. Om det valda kortet bildar ett par med talongens översta kort tar det klicket bort båda.
 
 ## Tips
 

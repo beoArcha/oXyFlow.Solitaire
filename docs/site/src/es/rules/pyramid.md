@@ -30,7 +30,7 @@ Elimina cartas emparejando dos cuyos valores sumen 13. El rey vale 13 por sí so
 - **h** — Resalta un movimiento que puedes hacer.
 - **w** — Pregunta al solucionador si la partida, y el juego desde aquí, se puede ganar conociendo todas las cartas.
 
-Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino; clic en el mazo para robar.
+Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino; clic en el mazo para robar. Si la carta elegida forma pareja con la superior del mazo, ese clic elimina ambas.
 
 ## Consejos
 

@@ -252,6 +252,29 @@ pub(crate) const PYRAMID_CLASSIC_START: Deal = Deal {
     )
 };
 
+/// The stock was gone through three times, and no pass is left.
+pub(crate) const PYRAMID_RELAXED_STOCK_OUT: Deal = Deal {
+    refuses: &[("S", MoveError::PassesExhausted)],
+    ..Deal::new(
+        "PYRAMID_RELAXED_STOCK_OUT",
+        Variant::Pyramid(PyramidRules::Relaxed),
+        6,
+        "S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S \
+           S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S S",
+    )
+};
+
+/// The stock was gone through once, and no pass is left.
+pub(crate) const PYRAMID_CLASSIC_STOCK_OUT: Deal = Deal {
+    refuses: &[("S", MoveError::PassesExhausted)],
+    ..Deal::new(
+        "PYRAMID_CLASSIC_STOCK_OUT",
+        Variant::Pyramid(PyramidRules::Classic),
+        6,
+        "S S S S S S S S S S S S S S S S S S S S S S S S",
+    )
+};
+
 /// The moves that win `PYRAMID_RELAXED_WIN` win nothing under the classic rules: the pyramid is
 /// empty, and cards are left in the stock and on the waste.
 pub(crate) const PYRAMID_CLASSIC_CARDS_LEFT: Deal = Deal {
@@ -438,6 +461,8 @@ pub(crate) const ALL: &[&Deal] = &[
     &SEAHAVEN_EMPTY_COLUMN,
     &PYRAMID_RELAXED_START,
     &PYRAMID_CLASSIC_START,
+    &PYRAMID_RELAXED_STOCK_OUT,
+    &PYRAMID_CLASSIC_STOCK_OUT,
     &PYRAMID_CLASSIC_CARDS_LEFT,
     &PYRAMID_CERTAIN_WIN,
     &GOLF_WRAP,

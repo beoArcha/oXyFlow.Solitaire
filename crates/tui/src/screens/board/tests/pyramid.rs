@@ -1,6 +1,7 @@
 use oxysol_core::{Move, PileRef, PyramidRules, Variant};
 use ratatui::crossterm::event::KeyCode;
 
+use super::mouse::pile_cell;
 use super::*;
 use crate::screens::board::cursor::{Dir, focusable, nearest};
 
@@ -47,7 +48,36 @@ fn a_pair_can_be_picked_from_its_second_card() {
 }
 
 #[test]
-fn a_pair_with_the_stock_card_is_dropped_on_the_stock() {
+fn a_pair_with_the_stock_card_is_dropped_or_clicked_on_the_stock() {
+    let ways: [fn(&mut Harness, PileRef); 2] = [
+        |h, partner| drag(h, partner, PileRef::Stock),
+        |h, partner| {
+            click_pile(h, partner);
+            click_pile(h, PileRef::Stock);
+        },
+    ];
+    for way in ways {
+        assert_stock_pair_leaves(way);
+    }
+}
+
+#[test]
+fn a_click_on_the_stock_draws_when_its_card_is_no_partner_of_the_pick() {
+    let mut h = start(RELAXED, PAIR_SEED);
+    let stock = pile_len(&h, PileRef::Stock);
+    click_pile(&mut h, position(6, 4));
+    assert!(!board(&h).marks().targets.contains(&PileRef::Stock));
+    click_pile(&mut h, PileRef::Stock);
+    assert_eq!(pile_len(&h, PileRef::Stock), stock - 1);
+    assert_eq!(pile_len(&h, PileRef::Waste), 1);
+}
+
+fn click_pile(h: &mut Harness, pile: PileRef) {
+    let (column, row) = pile_cell(h, pile).expect("the pile is drawn");
+    h.click(column, row);
+}
+
+fn assert_stock_pair_leaves(way: fn(&mut Harness, PileRef)) {
     let mut h = start(RELAXED, STOCK_PAIR_SEED);
     let Some(Move::Remove {
         first: PileRef::Stock,
@@ -65,7 +95,8 @@ fn a_pair_with_the_stock_card_is_dropped_on_the_stock() {
         unreachable!("seed 2 pairs the stock card")
     };
     let stock = pile_len(&h, PileRef::Stock);
-    drag(&mut h, partner, PileRef::Stock);
+    way(&mut h, partner);
+    assert_eq!(pile_len(&h, PileRef::Waste), 0);
     assert_eq!(pile_len(&h, PileRef::Stock), stock - 1);
     assert_eq!(pile_len(&h, partner), 0);
 }

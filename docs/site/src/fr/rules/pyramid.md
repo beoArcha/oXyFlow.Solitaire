@@ -30,7 +30,7 @@ Retire les cartes en formant des paires dont la somme vaut 13. Le roi vaut 13 à
 - **h** — Met en surbrillance un coup possible.
 - **w** — Demande au solveur si la donne, et la partie depuis ici, peut être gagnée en connaissant toutes les cartes.
 
-À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher.
+À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible ; clique sur la pioche pour piocher. Si la carte choisie forme une paire avec la carte du dessus de la pioche, ce clic retire les deux.
 
 ## Conseils
 

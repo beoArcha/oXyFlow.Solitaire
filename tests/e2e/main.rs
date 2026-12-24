@@ -31,12 +31,15 @@ mod klondike;
 mod main_menu;
 mod notices;
 mod persistence;
+mod pyramid;
 mod scenarios;
+mod scorpion;
 mod seed_flow;
 mod size_notice;
 mod spider;
 mod support;
 mod winnable_search;
+mod yukon;
 
 #[test]
 fn j_per_03_version_prints_the_version_the_copyright_and_the_licence() {

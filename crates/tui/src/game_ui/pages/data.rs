@@ -126,7 +126,7 @@ pub(crate) const PYRAMID: Page = Page {
         HINT,
         WINNABLE,
     ],
-    controls_note: MOUSE_NOTE,
+    controls_note: "rules.control.mouse_pyramid",
     tips: &[
         "rules.pyramid.tips_1",
         "rules.pyramid.tips_2",
