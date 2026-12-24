@@ -1,0 +1,407 @@
+//! The Settings screen: its tabs, the rows of Popular, Cards and Screen with their preview, and the
+//! question about changes of the look, by keys and by mouse.
+
+use oxysol_core::{DrawCount, PyramidRules, Variant};
+use oxysol_tui::crossterm::event::KeyCode;
+use oxysol_tui::layout::InterfaceSize;
+use oxysol_tui::settings::{AuraSize, CardSizeSetting};
+use oxysol_tui::theme::{TableColour, ThemeId};
+use oxysol_tui::{Modal, Screen, Settings};
+use tempfile::TempDir;
+
+use crate::support::board::{assert_hidden, assert_shown, folder, returning};
+use crate::support::harness::{Harness, MINIMUM_SIZE, Setup, WIDE_SIZE};
+use crate::support::play::Hand;
+use crate::support::settings::{
+    active_tab, bar_colors, click_row, focus_row, focused_row, ink, labels, muted, open_settings,
+    preview, rows, show_tab, value,
+};
+
+const TABS: [&str; 5] = ["Popular", "Cards", "Screen", "Sound", "Gameplay"];
+
+const POPULAR_ROWS: [&str; 8] = [
+    "Language",
+    "Theme",
+    "Low vision",
+    "Card size",
+    "Face style",
+    "Sound",
+    "Music",
+    "Auto-finish",
+];
+
+const CARDS_ROWS: [&str; 13] = [
+    "Face style",
+    "Face color",
+    "Four-color deck",
+    "Back style",
+    "Back color",
+    "Card size",
+    "Table color",
+    "Table texture",
+    "Aura style",
+    "Aura color",
+    "Aura size",
+    "Aura scope",
+    "Target marks",
+];
+
+/// The rows of Cards that an aura without a glow blocks.
+const AURA_ROWS: [&str; 3] = ["Aura color", "Aura size", "Aura scope"];
+
+const KEEP_CHANGES: &str = "Keep the changed settings?";
+
+fn settings_screen(folder: &TempDir, tab: &str, change: impl FnOnce(&mut Settings)) -> Harness {
+    let mut h = returning(change).open(folder.path());
+    open_settings(&mut h, tab);
+    h
+}
+
+/// Answers the question about the changed look, which must be open.
+fn answer(h: &mut Harness, keep: bool, hand: Hand) {
+    assert_shown(h, KEEP_CHANGES);
+    match (hand, keep) {
+        (Hand::Mouse, true) => h.click_on("  Yes  "),
+        (Hand::Mouse, false) => h.click_on("► No ◄"),
+        (Hand::Keys, true) => {
+            h.press_until(KeyCode::Left, |h| h.text().contains("► Yes ◄"));
+            h.press(KeyCode::Enter);
+        }
+        (Hand::Keys, false) => {
+            h.press_until(KeyCode::Left, |h| h.text().contains("► No ◄"));
+            h.press(KeyCode::Enter);
+        }
+    }
+    assert!(h.modal().is_none());
+    assert_eq!(h.screen(), Screen::MainMenu);
+}
+
+/// Clicks the arrow `sign` at an end of the tab bar.
+fn click_bar_end(h: &mut Harness, sign: char) {
+    let (_, row) = h.find(" │ ").expect("the screen has a tab bar");
+    let line = &h.lines()[usize::from(row)];
+    let column = line.chars().position(|drawn| drawn == sign);
+    let column = column.expect("the bar has its arrows");
+    h.click(u16::try_from(column).expect("the bar is short"), row);
+}
+
+#[test]
+fn j_set_01_the_five_tabs_form_a_ring() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Popular", |_| {});
+    let forward: [fn(&mut Harness); 3] = [
+        |h| h.press(KeyCode::Tab),
+        |h| h.type_char(']'),
+        |h| click_bar_end(h, '►'),
+    ];
+    for next in forward {
+        for tab in TABS {
+            assert_eq!(active_tab(&mut h), tab);
+            let previews = h.find("carried").is_some();
+            assert_eq!(previews, TABS[..3].contains(&tab), "{tab}");
+            next(&mut h);
+        }
+    }
+    let back: [fn(&mut Harness); 3] = [
+        |h| h.press(KeyCode::BackTab),
+        |h| h.type_char('['),
+        |h| click_bar_end(h, '◄'),
+    ];
+    for previous in back {
+        for tab in TABS.iter().rev() {
+            previous(&mut h);
+            assert_eq!(active_tab(&mut h), *tab);
+        }
+    }
+    for tab in ["Gameplay", "Cards", "Sound", "Screen", "Popular"] {
+        h.click_on(&format!(" {tab} "));
+        assert_eq!(active_tab(&mut h), tab);
+    }
+}
+
+#[test]
+fn j_set_01_a_list_without_a_preview_stands_in_the_middle() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Sound", |_| {});
+    for tab in ["Sound", "Gameplay"] {
+        show_tab(&mut h, tab);
+        let lines = h.lines();
+        let list = lines.iter().filter(|line| line.contains(" .."));
+        let blanks = list.map(|line| {
+            let width = line.chars().count();
+            let left = width - line.trim_start().chars().count();
+            (left, width - line.trim_end().chars().count())
+        });
+        let (left, right): (Vec<usize>, Vec<usize>) = blanks.unzip();
+        let (left, right) = (left.into_iter().min(), right.into_iter().min());
+        let (left, right) = left.zip(right).expect("the tab has rows");
+        assert!(
+            left > 0 && left.abs_diff(right) <= 1,
+            "{tab} {left} {right}"
+        );
+    }
+}
+
+#[test]
+fn j_set_02_a_popular_row_and_its_own_tab_change_together() {
+    for hand in Hand::BOTH {
+        let folder = folder();
+        let mut h = settings_screen(&folder, "Popular", |_| {});
+        assert_eq!(labels(&mut h), POPULAR_ROWS);
+        for label in POPULAR_ROWS {
+            assert_eq!(focused_row(&mut h).as_deref(), Some(label));
+            h.press(KeyCode::Down);
+        }
+        assert_eq!(focused_row(&mut h).as_deref(), Some("Language"));
+
+        hand.step(&mut h, "Theme", true);
+        assert_eq!(value(&mut h, "Theme"), "Light");
+        hand.step(&mut h, "Auto-finish", true);
+        assert_eq!(value(&mut h, "Auto-finish"), "Off");
+        assert!(!h.saved_settings().auto_finish);
+
+        show_tab(&mut h, "Screen");
+        assert_eq!(value(&mut h, "Theme"), "Light");
+        hand.step(&mut h, "Theme", true);
+        show_tab(&mut h, "Gameplay");
+        assert_eq!(value(&mut h, "Auto-finish"), "Off");
+        hand.step(&mut h, "Auto-finish", false);
+        assert!(h.saved_settings().auto_finish);
+
+        show_tab(&mut h, "Popular");
+        assert_eq!(value(&mut h, "Theme"), "High contrast");
+        assert_eq!(value(&mut h, "Auto-finish"), "On");
+    }
+}
+
+#[test]
+fn j_set_03_every_row_of_cards_shows_in_the_preview_at_once() {
+    for hand in Hand::BOTH {
+        let folder = folder();
+        let mut h = settings_screen(&folder, "Cards", |settings| {
+            settings.table_colour = TableColour::Blue;
+        });
+        assert_eq!(labels(&mut h), CARDS_ROWS);
+        for label in CARDS_ROWS {
+            let (start, drawn) = (value(&mut h, label), preview(&mut h));
+            hand.step(&mut h, label, true);
+            assert_ne!(value(&mut h, label), start, "{label}");
+            assert!(preview(&mut h) != drawn, "{label} leaves the preview");
+            if hand == Hand::Keys {
+                hand.step(&mut h, label, false);
+                assert_eq!(value(&mut h, label), start, "{label}");
+                assert!(preview(&mut h) == drawn, "{label} brings it back");
+            }
+        }
+    }
+}
+
+#[test]
+fn j_set_03_an_aura_of_marks_only_blocks_the_rows_of_the_glow() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Cards", |_| {});
+    h.press_until(KeyCode::Down, |h| {
+        focused_row(h).as_deref() == Some("Aura style")
+    });
+    h.press_until(KeyCode::Right, |h| value(h, "Aura style") == "Marks only");
+    for row in rows(&mut h) {
+        let blocked = row.value.starts_with('(') && row.value.ends_with(')');
+        assert_eq!(blocked, AURA_ROWS.contains(&row.label.as_str()), "{row:?}");
+        let is_muted = ink(&mut h, &row.label) == muted();
+        assert_eq!(is_muted, blocked, "{row:?}");
+    }
+    h.press(KeyCode::Down);
+    assert_eq!(focused_row(&mut h).as_deref(), Some("Target marks"));
+    h.press(KeyCode::Up);
+    assert_eq!(focused_row(&mut h).as_deref(), Some("Aura style"));
+    let before = rows(&mut h);
+    for label in AURA_ROWS {
+        focus_row(&mut h, "Target marks");
+        click_row(&mut h, label);
+        assert_eq!(rows(&mut h), before, "{label}");
+    }
+}
+
+#[test]
+fn j_set_04_a_new_look_is_kept_only_after_a_yes() {
+    for (size, hand) in [(MINIMUM_SIZE, Hand::Keys), (WIDE_SIZE, Hand::Mouse)] {
+        for keep in [true, false] {
+            let folder = folder();
+            let mut h = Setup {
+                size,
+                ..returning(|_| {})
+            }
+            .open(folder.path());
+            open_settings(&mut h, "Screen");
+            let dark = bar_colors(&mut h);
+            hand.step(&mut h, "Theme", true);
+            let light = bar_colors(&mut h);
+            assert!(light != dark, "the preview shows on the screen");
+            assert_eq!(h.app.settings().theme, ThemeId::Light);
+            assert_eq!(h.saved_settings().theme, ThemeId::Dark);
+            assert_shown(&mut h, "Preview. Leaving this screen asks");
+            h.press(KeyCode::Esc);
+            answer(&mut h, keep, hand);
+            let chosen = if keep { ThemeId::Light } else { ThemeId::Dark };
+            assert_eq!(h.app.settings().theme, chosen);
+            assert_eq!(h.saved_settings().theme, chosen);
+            open_settings(&mut h, "Screen");
+            assert!(bar_colors(&mut h) == if keep { light } else { dark });
+        }
+    }
+}
+
+#[test]
+fn j_set_04_escape_in_the_question_brings_the_old_look_back() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Screen", |_| {});
+    let dark = bar_colors(&mut h);
+    Hand::Keys.step(&mut h, "Theme", true);
+    assert!(bar_colors(&mut h) != dark);
+    h.press(KeyCode::Esc);
+    assert_shown(&mut h, KEEP_CHANGES);
+    h.press(KeyCode::Esc);
+    assert!(h.modal().is_none());
+    assert_eq!(h.app.settings().theme, ThemeId::Dark);
+    assert_eq!(h.saved_settings().theme, ThemeId::Dark);
+    open_settings(&mut h, "Screen");
+    assert!(bar_colors(&mut h) == dark);
+}
+
+#[test]
+fn j_set_06_the_look_before_low_vision_outlives_a_restart() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Screen", |settings| {
+        settings.theme = ThemeId::Nord;
+        settings.card_size = CardSizeSetting::Small;
+        settings.aura_size = AuraSize::Thin;
+    });
+    Hand::Keys.step(&mut h, "Low vision", true);
+    h.press(KeyCode::Esc);
+    answer(&mut h, true, Hand::Keys);
+    drop(h);
+
+    let mut h = Setup::at_minimum_size().open(folder.path());
+    open_settings(&mut h, "Screen");
+    assert_eq!(value(&mut h, "Low vision"), "On");
+    assert_eq!(value(&mut h, "Theme"), "High contrast");
+    Hand::Keys.step(&mut h, "Low vision", false);
+    h.press(KeyCode::Esc);
+    answer(&mut h, true, Hand::Keys);
+    let saved = h.saved_settings();
+    assert_eq!(saved.theme, ThemeId::Nord);
+    assert_eq!(saved.card_size, CardSizeSetting::Small);
+    assert_eq!(saved.aura_size, AuraSize::Thin);
+}
+
+/// A new game of `variant` at the interface size `size`, and its board as text.
+fn board_at(folder: &TempDir, variant: Variant, size: InterfaceSize) -> (Harness, String) {
+    let mut h = Setup {
+        start_game: Some(variant),
+        ..returning(|settings| settings.interface_size = size)
+    }
+    .open(folder.path());
+    assert_eq!(h.screen(), Screen::Board);
+    let board = h.text();
+    (h, board)
+}
+
+#[test]
+fn j_set_05_the_interface_size_names_the_step_the_board_really_uses() {
+    for (variant, shown, falls_back) in [
+        (
+            Variant::Pyramid(PyramidRules::Relaxed),
+            "XL (using L)",
+            true,
+        ),
+        (Variant::Klondike(DrawCount::One), "XL", false),
+    ] {
+        let folders = [folder(), folder()];
+        let (_, large) = board_at(&folders[0], variant, InterfaceSize::L);
+        let (mut h, extra_large) = board_at(&folders[1], variant, InterfaceSize::XL);
+        assert_eq!(large == extra_large, falls_back, "{variant:?}");
+        h.press(KeyCode::Esc);
+        open_settings(&mut h, "Screen");
+        assert_eq!(value(&mut h, "Interface size"), shown);
+        click_row(&mut h, "Interface size");
+        assert_eq!(value(&mut h, "Interface size"), "S");
+    }
+}
+
+#[test]
+fn j_set_06_every_row_of_the_look_goes_through_its_values() {
+    let rows: [(&str, &[&str]); 4] = [
+        (
+            "Color vision",
+            &[
+                "Normal",
+                "Protanopia",
+                "Deuteranopia",
+                "Tritanopia",
+                "Monochrome",
+            ],
+        ),
+        (
+            "Color depth",
+            &["Auto", "16 colors", "256 colors", "True color"],
+        ),
+        ("Reduced motion", &["Off", "On"]),
+        ("Symbols", &["Unicode", "ASCII"]),
+    ];
+    for hand in Hand::BOTH {
+        let folder = folder();
+        let mut h = settings_screen(&folder, "Screen", |_| {});
+        for (label, values) in rows {
+            let last = values.len() - 1;
+            for (index, shown) in values.iter().enumerate() {
+                assert_eq!(value(&mut h, label), *shown);
+                if index < last {
+                    hand.step(&mut h, label, true);
+                }
+            }
+            focus_row(&mut h, label);
+            h.press_until(KeyCode::Left, |h| value(h, label) == values[0]);
+        }
+        hand.step(&mut h, "Symbols", false);
+        assert_shown(&mut h, "Graphics check");
+        h.press(KeyCode::Esc);
+    }
+}
+
+#[test]
+fn j_set_06_ascii_symbols_leave_no_other_sign_on_the_screen() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Screen", |_| {});
+    Hand::Mouse.step(&mut h, "Symbols", true);
+    let text = h.text();
+    assert!(text.is_ascii(), "{text}");
+}
+
+#[test]
+fn j_set_06_low_vision_changes_the_look_and_gives_it_back() {
+    let look = |settings: &Settings| (settings.theme, settings.card_size, settings.aura_size);
+    let before = (ThemeId::Nord, CardSizeSetting::Small, AuraSize::Thin);
+    for hand in Hand::BOTH {
+        let folder = folder();
+        let mut h = settings_screen(&folder, "Screen", |settings| {
+            (settings.theme, settings.card_size, settings.aura_size) = before;
+        });
+        hand.step(&mut h, "Low vision", true);
+        assert_eq!(value(&mut h, "Low vision"), "On");
+        assert_eq!(value(&mut h, "Theme"), "High contrast");
+        assert_eq!(
+            look(h.app.settings()),
+            (
+                ThemeId::HighContrast,
+                CardSizeSetting::Auto,
+                AuraSize::Thick
+            )
+        );
+        hand.step(&mut h, "Low vision", false);
+        assert_eq!(value(&mut h, "Theme"), "Nord");
+        assert_eq!(look(h.app.settings()), before);
+        h.press(KeyCode::Esc);
+        assert!(!matches!(h.modal(), Some(Modal::Text(_))));
+        assert_hidden(&mut h, KEEP_CHANGES);
+    }
+}
