@@ -17,10 +17,11 @@ use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use oxysol_tui::i18n::Locale;
+use oxysol_tui::text::width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
     App, Audio, AudioSettings, AudioStatus, Deps, Input, Modal, NullClipboard, NullExporter,
-    NullSolver, Screen, SoundCue, StyleInfo, Zone,
+    NullSolver, Screen, Settings, SoundCue, Storage, StyleInfo, Zone,
 };
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -64,6 +65,9 @@ pub(crate) struct Setup {
     pub(crate) start_seed: Option<u64>,
     pub(crate) start_locale: Option<Locale>,
     pub(crate) user_theme: UserTheme,
+    /// Settings a former start left in the database; `None` leaves it as it is.
+    pub(crate) stored_settings: Option<Settings>,
+    pub(crate) zone: Zone,
 }
 
 impl Default for Setup {
@@ -79,6 +83,8 @@ impl Default for Setup {
             start_seed: None,
             start_locale: None,
             user_theme: UserTheme::Missing,
+            stored_settings: None,
+            zone: Zone::Utc,
         }
     }
 }
@@ -89,6 +95,22 @@ impl Setup {
         Self {
             size: MINIMUM_SIZE,
             ..Self::default()
+        }
+    }
+
+    /// A start at [`MINIMUM_SIZE`] by a player who answered the low-vision offer before.
+    pub(crate) fn returning_player() -> Self {
+        Self::with_settings(Settings {
+            low_vision_offered: true,
+            ..Settings::default()
+        })
+    }
+
+    /// A start at [`MINIMUM_SIZE`] with `settings` stored by a former one.
+    pub(crate) fn with_settings(settings: Settings) -> Self {
+        Self {
+            stored_settings: Some(settings),
+            ..Self::at_minimum_size()
         }
     }
 
@@ -121,8 +143,13 @@ impl Harness {
     }
 
     fn build(db_file: PathBuf, dir: Option<TempDir>, setup: Setup) -> Self {
-        let storage = SqliteStorage::open_file(&db_file)
+        let mut storage = SqliteStorage::open_file(&db_file)
             .expect("the harness database opens in its temporary folder");
+        if let Some(settings) = &setup.stored_settings {
+            storage
+                .save_settings(settings)
+                .expect("the stored settings are written");
+        }
         let audio = Rc::new(RefCell::new(Vec::new()));
         let mut app = App::new(Deps {
             storage: Box::new(storage),
@@ -150,7 +177,7 @@ impl Harness {
             solver: Box::new(NullSolver::default()),
             display: DisplayDeps::none(),
             version: env!("OXYSOL_VERSION"),
-            zone: Zone::Utc,
+            zone: setup.zone,
             catalog: oxysol_core::Catalog::STANDARD,
         });
         let (columns, rows) = setup.size;
@@ -213,7 +240,18 @@ impl Harness {
         } else {
             KeyModifiers::NONE
         };
+        self.press_with(code, modifiers);
+    }
+
+    /// Presses `code` with exactly these `modifiers`.
+    pub(crate) fn press_with(&mut self, code: KeyCode, modifiers: KeyModifiers) {
         self.send(Input::Key(KeyEvent::new(code, modifiers)));
+    }
+
+    /// Changes the size of the terminal and tells the application, as the event loop would.
+    pub(crate) fn resize(&mut self, columns: u16, rows: u16) {
+        self.terminal.backend_mut().resize(columns, rows);
+        self.send(Input::Resize(columns, rows));
     }
 
     /// Presses the character `c` as a player types it.
@@ -247,6 +285,24 @@ impl Harness {
         true
     }
 
+    /// Clicks the drawn text `needle`, which the screen must show.
+    pub(crate) fn click_on(&mut self, needle: &str) {
+        assert!(
+            self.click_text(needle),
+            "{needle} is not drawn:\n{}",
+            self.text()
+        );
+    }
+
+    /// The settings as the database holds them now.
+    pub(crate) fn saved_settings(&self) -> Settings {
+        SqliteStorage::open_file(&self.db_file)
+            .expect("the harness database opens a second time")
+            .load_settings()
+            .expect("the settings are read")
+            .expect("settings are stored")
+    }
+
     /// Advances the harness clock by `seconds` and sends a tick, as the event loop would.
     pub(crate) fn advance_secs(&mut self, seconds: u64) {
         self.now += Duration::from_secs(seconds);
@@ -266,12 +322,22 @@ impl Harness {
         self.terminal.backend().buffer()
     }
 
-    /// Draws the current screen and reads its lines of text.
+    /// Draws the current screen and reads its lines of text, one character per cell. The cell a wide
+    /// character covers reads as a space: the backend leaves there what an earlier frame drew.
     pub(crate) fn lines(&mut self) -> Vec<String> {
         let buffer = self.buffer();
         let area = buffer.area;
         (0..area.height)
-            .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())
+            .map(|y| {
+                let mut line = String::new();
+                let mut covered = 0;
+                for x in 0..area.width {
+                    let symbol = buffer[(x, y)].symbol();
+                    line.push_str(if covered > 0 { " " } else { symbol });
+                    covered = covered.max(width(symbol)).saturating_sub(1);
+                }
+                line
+            })
             .collect()
     }
 
