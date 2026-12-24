@@ -149,7 +149,9 @@ pub(super) fn waste_reason(screen: &BoardScreen, session: &Session) -> Reason {
 }
 
 /// Every move that could carry the picked cards away: a transfer of the run onto each other pile,
-/// or in Pyramid a removal of the card alone and of each pair it makes.
+/// or in Pyramid a removal of the card alone and of each pair it makes. A run is not
+/// tried on the foundations and the cells: they take one card, and their "too many cards" would
+/// hide that no column takes the run. The waste stays, because in Golf it is the only target.
 fn pick_probes(session: &Session, pile: PileRef, depth: usize) -> Vec<Move> {
     let count = u8::try_from(depth.min(pile_len(session, pile).max(1))).unwrap_or(u8::MAX);
     let others = session
@@ -170,6 +172,7 @@ fn pick_probes(session: &Session, pile: PileRef, depth: usize) -> Vec<Move> {
         probes
     } else {
         others
+            .filter(|to| count == 1 || !matches!(to, PileRef::Foundation(_) | PileRef::Cell(_)))
             .map(|to| Move::Transfer {
                 from: pile,
                 to,

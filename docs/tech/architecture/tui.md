@@ -539,7 +539,10 @@ labels and reasons above it.
 The reason names the refusal the engine gives for the move the entry would play (`moves_reasons.rs`,
 `Reason::of_error`): the pick at the cursor and the turn of the stock are tried with
 `Session::probe`, so a card that exists but has no target says `No target for this card`
-instead of reporting an empty pile, a FreeCell run with no room says `Not enough free space`, and an empty
+instead of reporting an empty pile, a run or a group of several cards is not tried on the foundations and the cells
+and says the same when no column takes it (a foundation and a cell take one card, so their refusal says nothing about the
+group; in Golf, where the waste is the only target, a group says `Too many cards to move`), a FreeCell run with no room says
+`Not enough free space`, and an empty
 stock says `No passes left` when the waste could go back but no pass is left (Klondike, Pyramid) and
 `Nothing to turn over` when it never can (Golf, TriPeaks, Yukon). The pick row uses
 Pyramid's own words of its guide (`board.moves.label.pick` and `board.moves.label.remove`), and the stock is
@@ -662,7 +665,8 @@ The game information (`screens/board/header.rs`, `Facts`) reads
 `variant | seed N | Time m:ss | Moves: N | stock counter | No undo` in one header row at Compact size or as the
 lines of the `Game` compartment at Standard and Wide size (the counter is the first fact dropped when the header
 row is too narrow; the best time of the variant is not shown yet, the board has no access to the history) (`Session::moves_made()`; the win dialog shows the time and the moves too). The stock counter
-comes from `Game::stock_status` (`screens/board/counters.rs`): Klondike "Turned over: N", Pyramid
+comes from `Game::stock_status` (`screens/board/counters.rs`): Klondike "Stock recycles: N", Pyramid and
+Klondike with a limit of passes
 "Pass N of M" (`recycles + 1` of `recycles + recycles_left + 1`), "Last pass (N of N)" when no recycle
 is left, "No passes left" once the last pass has emptied the stock, Spider "Deals left: N", FreeCell
 none. It is game information and is shown only there, never in `Now:` and never beside the stock. *No-undo mode:* every game is dealt with `undo_allowed` (`Effect::Start`, `Storage::start_game`,

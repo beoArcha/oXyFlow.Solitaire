@@ -6,6 +6,7 @@
 use oxysol_core::notation::read_move;
 use oxysol_core::{GameOptions, Move, MoveError, Session, Variant};
 
+pub(crate) mod groups;
 pub(crate) mod positions;
 pub(crate) mod wins;
 
@@ -25,6 +26,7 @@ pub(crate) enum Ending {
 }
 
 /// A position a journey starts from.
+#[derive(Clone)]
 pub(crate) struct Deal {
     pub(crate) name: &'static str,
     pub(crate) variant: Variant,
@@ -80,5 +82,6 @@ impl Deal {
 
 /// Every pinned deal.
 pub(crate) fn all() -> impl Iterator<Item = &'static Deal> {
-    positions::ALL.iter().chain(wins::ALL).copied()
+    let positions = positions::ALL.iter().chain(groups::ALL);
+    positions.chain(wins::ALL).copied()
 }
