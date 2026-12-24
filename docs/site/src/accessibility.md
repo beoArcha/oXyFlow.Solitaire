@@ -1,7 +1,7 @@
 # Accessibility
 
-Every action works with the keyboard and with the mouse, and color is never the only sign of anything. This page says what
-helps, where to find it, and what the game cannot do.
+Every action works with the keyboard and almost every action with the mouse, and color is never the only sign of
+anything. This page says what helps, where to find it, and what the game cannot do.
 
 ## Low vision
 
@@ -39,7 +39,8 @@ You can still change each of these. When you turn the switch off, your earlier s
 
 ## Less motion
 
-**Reduced motion** in Settings, Screen stops the animations.
+**Reduced motion** in Settings, Screen stops the animations. **Auto-finish** still plays the last moves of a won game
+one by one. Any key stops it, and you can turn it off in Settings, Gameplay.
 
 ## What it cannot do
 
@@ -47,6 +48,11 @@ You can still change each of these. When you turn the switch off, your earlier s
   are plain text, but the board is a picture made of characters.
 - **Speech and braille:** the game has no support of its own.
 - **Your own keys:** the keys cannot be changed.
-- **A small window:** the game needs 100 columns and 30 rows. Very large text may not leave that much room.
+- **A small window:** the game needs 100 columns and 30 rows. Very large text may not leave that much room. In a smaller
+  window, press `q` to quit.
+- **Any sound level with the mouse:** the slider moves in steps of 5%. For a level in between, type the number in
+  Settings, Sound.
+- **Full contrast in 16 colors:** on light cards, only the black suits have full contrast, also in Low vision. The
+  others are weakest on the face color Light gray. The game checks the contrast of your own theme only in True color.
 
 If something keeps you from playing, please [tell us](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

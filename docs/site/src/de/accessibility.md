@@ -1,7 +1,7 @@
 # Barrierefreiheit
 
-Jede Aktion funktioniert mit der Tastatur und mit der Maus, und die Farbe ist nie das einzige Zeichen für etwas. Diese
-Seite sagt, was hilft, wo du es findest und was das Spiel nicht kann.
+Jede Aktion funktioniert mit der Tastatur und fast jede auch mit der Maus, und die Farbe ist nie das einzige Zeichen für
+etwas. Diese Seite sagt, was hilft, wo du es findest und was das Spiel nicht kann.
 
 ## Sehhilfemodus
 
@@ -42,7 +42,9 @@ zurück.
 
 ## Weniger Bewegung
 
-**Reduzierte Bewegung** in den Einstellungen, Bildschirm, stoppt die Animationen.
+**Reduzierte Bewegung** in den Einstellungen, Bildschirm, stoppt die Animationen. **Automatisches Beenden** spielt die
+letzten Züge eines gewonnenen Spiels trotzdem nacheinander. Jede Taste hält es an, und du kannst es in den
+Einstellungen, Spielablauf, ausschalten.
 
 ## Was es nicht kann
 
@@ -51,7 +53,12 @@ zurück.
 - **Sprachausgabe und Braille:** Das Spiel hat keine eigene Unterstützung dafür.
 - **Eigene Tasten:** Die Tasten lassen sich nicht ändern.
 - **Ein kleines Fenster:** Das Spiel braucht 100 Spalten und 30 Zeilen. Sehr großer Text lässt vielleicht nicht genug
-  Platz.
+  Platz. In einem kleineren Fenster beendest du das Spiel mit `q`.
+- **Jede Lautstärke mit der Maus:** Der Regler bewegt sich in Schritten von 5 %. Für einen Wert dazwischen gib die Zahl
+  in den Einstellungen, Ton, ein.
+- **Voller Kontrast mit 16 Farben:** Auf hellen Karten haben nur die schwarzen Kartenfarben vollen Kontrast, auch im
+  Sehhilfemodus. Die anderen sind bei der Vorderseitenfarbe Hellgrau am schwächsten. Bei einem eigenen Design prüft das
+  Spiel den Kontrast nur in True Color.
 
 Wenn dich etwas am Spielen hindert, sag es uns bitte über
 [die Fehlerliste](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

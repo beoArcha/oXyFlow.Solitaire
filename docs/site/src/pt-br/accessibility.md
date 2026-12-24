@@ -1,7 +1,7 @@
 # Acessibilidade
 
-Toda ação funciona com o teclado e com o mouse, e a cor nunca é o único sinal de algo. Esta página diz o que
-ajuda, onde encontrar cada coisa, e o que o jogo não pode fazer.
+Toda ação funciona com o teclado e quase todas também com o mouse, e a cor nunca é o único sinal de algo. Esta página
+diz o que ajuda, onde encontrar cada coisa, e o que o jogo não pode fazer.
 
 ## Baixa visão
 
@@ -40,7 +40,8 @@ Você ainda pode mudar cada um desses. Quando desliga o interruptor, suas config
 
 ## Menos movimento
 
-**Movimento reduzido** em Configurações, Tela para as animações.
+**Movimento reduzido** em Configurações, Tela para as animações. **Conclusão automática** ainda joga uma a uma as
+últimas jogadas de um jogo ganho. Qualquer tecla interrompe, e você pode desativá-la em Configurações, Jogabilidade.
 
 ## O que ele não pode fazer
 
@@ -48,6 +49,12 @@ Você ainda pode mudar cada um desses. Quando desliga o interruptor, suas config
   e `Faça:` são texto simples, mas a mesa é uma imagem feita de caracteres.
 - **Voz e braile:** o jogo não tem suporte próprio.
 - **Suas próprias teclas:** as teclas não podem ser mudadas.
-- **Uma janela pequena:** o jogo precisa de 100 colunas e 30 linhas. Um texto muito grande pode não deixar espaço suficiente.
+- **Uma janela pequena:** o jogo precisa de 100 colunas e 30 linhas. Um texto muito grande pode não deixar espaço
+  suficiente. Em uma janela menor, pressione `q` para sair.
+- **Qualquer nível de som com o mouse:** o controle anda em passos de 5%. Para um nível intermediário, digite o número
+  em Configurações, Som.
+- **Contraste completo em 16 cores:** nas cartas claras, só os naipes pretos têm contraste completo, também em Baixa
+  visão. Os outros ficam mais fracos com a cor das faces Cinza claro. O jogo só verifica o contraste do seu próprio tema
+  em True color.
 
 Se algo impede você de jogar, [fale com a gente](https://github.com/beoArcha/oXyFlow.Solitaire/issues).
