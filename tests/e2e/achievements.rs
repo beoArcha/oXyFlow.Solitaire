@@ -1,7 +1,7 @@
 //! The achievements, before and after some are earned, by keys and by mouse.
 
 use oxysol_core::Variant;
-use oxysol_core::achievements::REGISTRY;
+use oxysol_core::achievements::{REGISTRY, ids};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::t;
 use oxysol_tui::settings::GlyphMode;
@@ -15,7 +15,8 @@ use crate::support::harness::{Harness, Setup};
 use crate::support::play::Hand;
 use crate::support::player::is_refused;
 use crate::support::tables::{
-    assert_list_moves, drop_table, focused_of, ink_of, open_by_keys, rows, theme_color,
+    assert_list_moves, assert_no_scroll_bar, drop_table, focused_of, ink_of, open_by_keys, rows,
+    theme_color,
 };
 
 type Input = fn(&mut Harness);
@@ -25,21 +26,21 @@ const OPENS: [Input; 2] = [
     |h| h.click_on("Achievements"),
 ];
 
-const TOTAL: usize = 23;
+const TOTAL: usize = REGISTRY.len();
 const LOAD_FAILED: &str = "The achievements could not be read.";
 
 fn list(h: &mut Harness) -> Vec<String> {
     rows(h, "Condition")
 }
 
-/// Every row as it reads when it is selected, in order.
-fn all_rows(h: &mut Harness) -> Vec<String> {
+/// Every row as it reads when `marker` selects it, in order.
+fn all_rows(h: &mut Harness, marker: &str) -> Vec<String> {
     h.press(KeyCode::Home);
     let mut all = Vec::new();
     for _ in 0..TOTAL {
         let shown = list(h);
         all.push(
-            focused_of(&shown)
+            focused_of(&shown, marker)
                 .expect("the selected row shows")
                 .to_owned(),
         );
@@ -59,17 +60,24 @@ fn unearned(sign: &str) -> Vec<String> {
 
 #[test]
 fn j_ach_01_every_achievement_is_listed_as_not_yet_earned() {
-    for (glyph_mode, sign) in [(GlyphMode::Unicode, "·"), (GlyphMode::Ascii, "-")] {
+    let first_win = REGISTRY
+        .iter()
+        .position(|entry| entry.id() == ids::FIRST_WIN);
+    let first_win = first_win.expect("the first win is an achievement");
+    for (glyph_mode, marker, sign) in [(GlyphMode::Unicode, "►", "·"), (GlyphMode::Ascii, ">", "-")]
+    {
         let folder = folder();
         let mut h = returning(|settings| settings.glyph_mode = glyph_mode).open(folder.path());
         h.click_on("Achievements");
         assert_eq!(h.screen(), Screen::Achievements);
-        assert_shown(&mut h, "0 of 23 earned");
+        assert_shown(&mut h, &format!("0 of {TOTAL} earned"));
         assert_shown(&mut h, "Earned (UTC)");
-        let rows = all_rows(&mut h);
-        assert_eq!(rows.len(), REGISTRY.len());
+        let rows = all_rows(&mut h, marker);
         assert_eq!(rows, unearned(sign));
-        assert_eq!(rows[1], format!("{sign} First win Win a game Not yet"));
+        assert_eq!(
+            rows[first_win],
+            format!("{sign} First win Win a game Not yet")
+        );
     }
 }
 
@@ -78,6 +86,7 @@ fn j_ach_01_the_whole_list_fits_and_the_selection_moves_by_keys_and_by_mouse() {
     let folder = folder();
     let mut h = returning(|_| {}).open(folder.path());
     open_by_keys(&mut h, "Achievements");
+    assert_no_scroll_bar(&mut h);
     let expected = unearned("·");
     let number = |row: &str| {
         let row = row.trim_start_matches("► ");
@@ -87,7 +96,7 @@ fn j_ach_01_the_whole_list_fits_and_the_selection_moves_by_keys_and_by_mouse() {
     assert_list_moves(&mut h, TOTAL, |h| {
         let rows = list(h);
         assert_eq!(rows.len(), TOTAL);
-        let selected = number(focused_of(&rows).expect("the selected row shows"));
+        let selected = number(focused_of(&rows, "►").expect("the selected row shows"));
         (
             number(&rows[0])..number(&rows[rows.len() - 1]) + 1,
             selected,
@@ -109,7 +118,8 @@ fn j_ach_01_every_way_back_leads_to_the_main_menu() {
             h.press(KeyCode::Tab);
             assert_hidden(h, "► [ Back ]");
             h.press(KeyCode::BackTab);
-            h.press(KeyCode::Esc);
+            assert_shown(h, "► [ Back ]");
+            h.press(KeyCode::Enter);
         },
         |h| h.click_on("[ Back ]"),
         |h| h.click_on("Esc Back"),
@@ -170,10 +180,10 @@ fn j_ach_02_what_a_win_earns_has_its_sign_and_the_time_in_the_zone() {
         let folder = folder();
         let mut h = after_a_win(&folder, zone);
         open(&mut h);
-        assert_shown(&mut h, "4 of 23 earned");
+        assert_shown(&mut h, &format!("4 of {TOTAL} earned"));
         assert_shown(&mut h, header);
         assert_eq!(columns(&mut h), columns_before);
-        let earned: Vec<String> = all_rows(&mut h)
+        let earned: Vec<String> = all_rows(&mut h, "►")
             .into_iter()
             .filter(|row| !row.ends_with("Not yet"))
             .collect();
@@ -188,11 +198,13 @@ fn j_ach_02_what_a_win_earns_has_its_sign_and_the_time_in_the_zone() {
         );
         h.press(KeyCode::Home);
         let (_, row) = h.find("First win").expect("the row shows");
-        let (sign, _) = h.find("☼ ").expect("the sign shows");
-        let (date, _) = h.find(time).expect("the time shows");
-        let buffer = h.buffer();
-        for column in [sign, date] {
-            assert_eq!(buffer[(column, row)].fg, theme_color(Token::Success));
+        let line = h.lines()[usize::from(row)].clone();
+        for text in ["☼", time] {
+            let (before, _) = line
+                .split_once(text)
+                .expect("the row has its sign and time");
+            let column = u16::try_from(before.chars().count()).expect("the row fits the screen");
+            assert_eq!(h.buffer()[(column, row)].fg, theme_color(Token::Success));
         }
     }
 }
@@ -207,7 +219,7 @@ fn j_ach_03_achievements_that_cannot_be_read_are_told_and_the_way_back_works() {
         assert_eq!((h.screen(), h.modal()), (Screen::Achievements, None));
         assert_shown(&mut h, LOAD_FAILED);
         assert_eq!(ink_of(&mut h, LOAD_FAILED), theme_color(Token::Error));
-        assert_hidden(&mut h, "of 23 earned");
+        assert_hidden(&mut h, &format!("of {TOTAL} earned"));
         h.press(KeyCode::Esc);
         assert_eq!(h.screen(), Screen::MainMenu);
     }

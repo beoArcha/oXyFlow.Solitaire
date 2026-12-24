@@ -109,10 +109,10 @@ pub(crate) fn rows(h: &mut Harness, header: &str) -> Vec<String> {
         .collect()
 }
 
-/// The row with the focus marker, without it.
-pub(crate) fn focused_of(rows: &[String]) -> Option<&str> {
-    let mut focused = rows.iter();
-    focused.find_map(|row| row.strip_prefix("► ").or_else(|| row.strip_prefix("> ")))
+/// The row that starts with the focus `marker`, without it.
+pub(crate) fn focused_of<'a>(rows: &'a [String], marker: &str) -> Option<&'a str> {
+    rows.iter()
+        .find_map(|row| row.strip_prefix(marker)?.strip_prefix(' '))
 }
 
 /// The color of the first drawn `text`.
@@ -136,6 +136,13 @@ fn scroll_bar(h: &mut Harness) -> (u16, Range<u16>) {
     let (first, last) = (bar.first(), bar.last());
     let first = first.expect("the list has a scroll bar");
     (first.0, first.1..last.expect("the bar ends").1 + 1)
+}
+
+/// Asserts that no part of a scroll bar is on the screen.
+pub(crate) fn assert_no_scroll_bar(h: &mut Harness) {
+    for part in BAR {
+        assert_eq!(h.find(part), None);
+    }
 }
 
 /// The numbers of the visible entries of a list, counted from one, and the selected one.
@@ -182,8 +189,8 @@ pub(crate) fn assert_list_moves(
     }
 }
 
-/// Asserts that a click on the scroll bar of a list of `total` entries turns a page and that
-/// dragging its thumb scrolls, with the selection always among the visible entries.
+/// Asserts that a click on the scroll bar of a list of `total` entries turns a page, which keeps
+/// one entry of the old page in view, and that dragging its thumb scrolls, with the selection always among the visible entries.
 pub(crate) fn assert_scroll_bar_moves(
     h: &mut Harness,
     total: usize,
@@ -200,7 +207,8 @@ pub(crate) fn assert_scroll_bar_moves(
         assert!(entries.contains(&selected));
         entries
     };
-    assert!(act(MouseEventKind::Down(left), bottom).start > 1);
+    let next = page.min(total + 1 - page);
+    assert_eq!(act(MouseEventKind::Down(left), bottom), next..next + page);
     assert_eq!(act(MouseEventKind::Down(left), top), 1..1 + page);
     act(MouseEventKind::Down(left), top);
     let last = total + 1 - page..total + 1;

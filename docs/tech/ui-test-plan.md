@@ -544,7 +544,7 @@ sub-tab in `J-HLP-03`.
 | `tests/e2e/game_menu.rs` | `J-GSL-01` to `J-GSL-08`, with a folded group read back in a second run | None |
 | `tests/e2e/seed_flow.rs` | `J-SED-01` to `J-SED-07`, with a real history of three games | None |
 | `tests/e2e/deals.rs` | Every pinned deal holds on the engine: the moves it takes, the moves it refuses with the reason, and its ending | None |
-| `dev/scenarios/*.jsonl` | Baseline visual frames + layout linter checks (`80×24`, `100×30`, `120×40`, `160×50`): `menu`, `game_select`, `settings`, `stats`, `achievements`, `help`, `board_windows`, `dialogs`, `winnable`, `klondike`, `freecell`, `spider`, `pyramid`, `yukon` | Missing `player`, `seed_screen`, `win`, `no_moves`, `no_win`, `graphics_check`, `search`. The boards of Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, and their `200×60` run, are card [P9-80](../task_list/phase-09.md) |
+| `dev/scenarios/*.jsonl` | Baseline visual frames + layout linter checks (`80×24`, `100×30`, `120×40`, `160×50`): `menu`, `game_select`, `settings`, `stats`, `player`, `seed_screen`, `achievements`, `help`, `board_windows`, `dialogs`, `winnable`, `klondike`, `freecell`, `spider`, `pyramid`, `yukon` | Missing `win`, `no_moves`, `no_win`, `graphics_check`, `search`. The boards of Scorpion, Golf, TriPeaks, Canfield and La Belle Lucie, and their `200×60` run, are card [P9-80](../task_list/phase-09.md) |
 | `tests/integration/*.rs` (17 modules) | `audio`, `autosave`, `migration`, `sqlite_storage`, `storage_queries`, and all `dev_bridge*` protocol/script/warning/action/play/options/describe/capture tests | Unit/integration level, not full player UI journeys |
 | `crates/tui/src/accessibility_tests.rs` + `board.rs`, `focus.rs`, `footer.rs`, `footer_hover.rs`, `footer_labels.rs` | `Action::ALL` keys & help lines, keyboard reachability of menu/variants/settings/dialogs, contrast of `TEXT_PAIRS`, WGL4/ASCII checks, board pile reachability, footer clicks/hover/labels | `REJECTIONS` omits `no_redeals_left` and `merci_unavailable` (P9-79) |
 | `crates/tui/src/wide_locale_tests.rs` + `wide_locale_tests/screens.rs` | Synthetic two-cell wide locale checks on screens and overlays at `100×30` (straight frames, no split wide chars, wrapping, hitboxes) | The real `zh-CN` and `ja-JP` are checked by the tests over every offered locale |
@@ -575,8 +575,8 @@ Split P9-02 into small PR-sized pieces so each PR compiles cleanly, runs fast, a
 7. **PR 7 — Settings, Player, Help/Dock, Statistics & Achievements:** implement
    `J-SET-01`..`J-SET-06`, `J-SET-08`..`J-SET-15`, `J-PLY-01`..`J-PLY-06`,
    `J-HLP-01`..`J-HLP-10`, `J-STA-01`..`J-STA-06`, `J-ACH-01`..`J-ACH-03`.
-8. **PR 8 — Missing baseline scenarios (optional follow-up):** add `dev/scenarios/` entries for `player`
-   and `seed_screen`.
+8. **PR 8 — Missing baseline scenarios:** add `dev/scenarios/` entries for `player` and `seed_screen`,
+   and a filled history to `stats`.
 
 The scenarios of the five families that have none, also at `200×60`, are not part of P9-02: they are card
 [P9-80](../task_list/phase-09.md).
@@ -597,10 +597,6 @@ The accessibility audit [P9-04](../task_list/phase-09.md) decides about these ga
 | Typed sound level, 0–100 (`crates/tui/src/screens/settings/mouse_controls.rs`) | Digits need the keyboard; the slider snaps to multiples of 5%. | P9-04 |
 | `Ctrl+C` (`Nav::ForceQuit`) and `q` (`Nav::Quit`) | Keyboard-only over an open window and under the size notice; else the main menu has `Quit`. | P9-04 |
 | Win-screen keys `x`, `X`, `+`, `-`, `Esc` (`crates/tui/src/widgets/overlay/win_controls.rs`, `win_controls/input.rs`) | Buttons and a slider exist beside them; check that every one matches the key its label names. | P9-04 |
-
-### Work that is left to P9-02
-
-- PR 8 decides whether the player window and the seed screen get baseline scenarios.
 
 ### Text that is cut at `100×30`
 
