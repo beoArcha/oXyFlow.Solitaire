@@ -5,9 +5,11 @@
 use oxysol_core::{GameOptions, MerciState, Move, Variant};
 
 use super::*;
+use crate::caps::ColorDepth;
 use crate::i18n::{Locale, set_locale};
 use crate::settings::Settings;
 use crate::test_support::compute_on_screen;
+use crate::theme::{Theme, ThemeId, Token};
 
 const SIZES: [(u16, u16); 3] = [(100, 30), (130, 40), (200, 60)];
 
@@ -170,4 +172,25 @@ fn every_offered_locale_draws_belle_lucie_cleanly_at_100_by_30() {
         );
     }
     set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_spent_redeal_field_keeps_its_letters_in_the_colour_of_table_text() {
+    let mut h = sized(42, (100, 30), GameOptions::DEFAULT);
+    h.type_char('D');
+    h.type_char('D');
+    assert_eq!(session(&h).game().redeal_status().unwrap().redeals_left, 0);
+    h.lines();
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let slot = board(&h).placed().unwrap().redeal.expect("redeal slot");
+    let buffer = h.terminal.backend().buffer();
+    let colour_of = |wanted: &str| {
+        slot.positions()
+            .find(|at| buffer[*at].symbol() == wanted)
+            .map(|at| buffer[at].fg)
+    };
+    for letter in ["D", "0"] {
+        assert_eq!(colour_of(letter), Some(theme.color(Token::TableText)));
+    }
+    assert_eq!(buffer[slot.as_position()].fg, theme.color(Token::Slot));
 }

@@ -17,12 +17,16 @@ use crate::widgets::guide::ASCII_BORDER;
 /// optional merci badge when a free buried-card extract is ready.
 pub(super) fn draw(buf: &mut Buffer, rect: Rect, status: RedealStatus, ctx: &ViewCtx<'_>) {
     let active = status.redeals_left > 0;
-    let style = if active {
-        ctx.theme.style(Token::Accent, Token::Surface)
+    let (style, border) = if active {
+        let raised = ctx.theme.style(Token::Accent, Token::Surface);
+        (raised, raised)
     } else {
-        ctx.theme.style(Token::Slot, Token::Table)
+        (
+            ctx.theme.style(Token::TableText, Token::Table),
+            ctx.theme.style(Token::Slot, Token::Table),
+        )
     };
-    let mut block = Block::bordered().border_style(style).style(style);
+    let mut block = Block::bordered().border_style(border).style(style);
     if ctx.glyphs.unicode {
         block = block.border_type(if active {
             BorderType::Double

@@ -41,6 +41,36 @@ fn placeholders_name_what_an_empty_slot_is_for() {
 }
 
 #[test]
+fn placeholders_are_drawn_as_table_text_in_a_fainter_frame() {
+    let theme = Fixture::new(GlyphMode::Unicode).theme;
+    for mode in MODES {
+        for placeholder in [
+            Placeholder::Ace,
+            Placeholder::Rank(Rank::Seven),
+            Placeholder::King,
+            Placeholder::Thirteen,
+            Placeholder::Recycle,
+            Placeholder::Spent,
+        ] {
+            for size in SIZES {
+                let (buf, area) =
+                    padded_face(mode, size, (Face::Slot(placeholder), Mark::default(), None));
+                let row = area.y + area.height / 2;
+                let letters: Vec<_> = (area.left() + 1..area.right() - 1)
+                    .map(|x| &buf[(x, row)])
+                    .filter(|cell| cell.symbol() != " ")
+                    .collect();
+                assert!(!letters.is_empty(), "{mode:?} {placeholder:?} {size:?}");
+                for cell in letters {
+                    assert_eq!(cell.fg, theme.color(Token::TableText), "{placeholder:?}");
+                }
+                assert_eq!(buf[area.as_position()].fg, theme.color(Token::Slot));
+            }
+        }
+    }
+}
+
+#[test]
 fn the_foundation_placeholder_comes_from_the_locale() {
     set_locale(Locale::PlPl);
     let polish = middle(&slot(GlyphMode::Unicode, (9, 7), Placeholder::Ace));

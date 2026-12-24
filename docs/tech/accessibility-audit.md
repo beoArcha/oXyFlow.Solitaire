@@ -4,14 +4,11 @@
 
 This audit compares oXySol with the accessibility rules of [AGENTS.md](../../AGENTS.md) and with the rows `A11Y-01` to `A11Y-11` of
 the [UI test plan](ui-test-plan.md). Each rule has a status (met, partial or missing) and its evidence: an automatic test, a place in the
-code, or a measurement of the running game. No rule is missing. Of twelve, nine are met (two of them
-with a remark) and three are partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
+code, or a measurement of the running game. No rule is missing. Of twelve, ten are met (two of them
+with a remark) and two are partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
 is proposed.
 
-The two open findings that matter most:
-
-- On a board of 100×30 most games show no way to Help, neither as a hint nor as a mouse button.
-- The letters of empty piles and the covered cards of Pyramid are fainter than the text target.
+The open finding that matters most: on a board of 100×30 most games show no way to Help, neither as a hint nor as a mouse button.
 
 Screen readers are outside this audit: the game was not tested with any, and the player site says so.
 
@@ -22,8 +19,6 @@ Screen readers are outside this audit: the game was not tested with any, and the
 - [Measured contrast by color depth](#measured-contrast-by-color-depth)
 - [Findings, from the most to the least harmful](#findings-from-the-most-to-the-least-harmful)
   - [Help is neither shown nor clickable on most boards at 100×30](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030)
-  - [Letters of empty piles are fainter than text should be](#letters-of-empty-piles-are-fainter-than-text-should-be)
-  - [Covered cards of Pyramid are dimmed below the text target](#covered-cards-of-pyramid-are-dimmed-below-the-text-target)
   - [`q` does nothing over an open window](#q-does-nothing-over-an-open-window)
   - [ASCII mode still shows a few dashes and dots](#ascii-mode-still-shows-a-few-dashes-and-dots)
   - [The notice after "Not now" is cut](#the-notice-after-not-now-is-cut)
@@ -57,8 +52,8 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 | Every action works by mouse | `A11Y-01` | partial | `accessibility_tests/footer.rs`: the eight tests `every_button_of_the_…_does_what_its_key_does`; [the table of single input paths](#decisions-about-actions-with-one-input-path) | [Help on the board](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030), [limitations](#known-limitations-for-the-player-faq) |
 | Focus is visible without color | `A11Y-02` | met | `accessibility_tests/focus.rs`; `widgets/overlay/tab_focus_tests.rs`: `active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_glyph_mode`; measured: 2,400 focus changes and 362 in the second run, all of them changed characters | none |
 | Selection and targets are visible without color | `A11Y-03` | met | `accessibility_tests/board.rs`: `focus_selection_targets_face_down_cards_and_suits_read_without_color`, `the_halo_of_the_focus_and_of_a_carried_run_read_without_color` | none |
-| Color is never the only carrier of information | `A11Y-04` | met | the same two tests; a covered card has a dotted frame (`widgets/card/frame.rs:43`, ASCII line 52); answers of the solver have the signs `√ × ?`; a refused auto-finish has the sign and the color of a refusal | none |
-| Every text and graphic pair meets its target | `A11Y-05` | partial | `theme/resolve_tests.rs`: `every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors`, `every_table_colour_keeps_its_pairs_and_the_edge_of_the_field_on_true_color_and_256_colors`; `theme/sixteen_tests.rs`: `every_ansi16_pair_reaches_target_or_is_a_documented_exception` and `a_chosen_table_colour_keeps_its_hue_at_16_colors`, both with every table color; `theme/tests.rs`: `low_vision_reaches_seven_to_one_on_every_text_pair_for_every_theme_and_vision`; [measured values](#measured-contrast-by-color-depth) | [empty piles](#letters-of-empty-piles-are-fainter-than-text-should-be), [covered cards](#covered-cards-of-pyramid-are-dimmed-below-the-text-target) |
+| Color is never the only carrier of information | `A11Y-04` | met | the same two tests; a covered card has a dotted frame (`widgets/card/frame.rs:46`, ASCII line 56), also under the focus (`screens/board/tests/pyramid.rs`: `a_focused_card_under_one_or_two_others_still_looks_covered_without_color`); answers of the solver have the signs `√ × ?`; a refused auto-finish has the sign and the color of a refusal | none |
+| Every text and graphic pair meets its target | `A11Y-05` | met | `theme/resolve_tests.rs`: `every_contrast_pair_reaches_its_target_on_resolved_true_color_and_256_colors`, `every_table_colour_keeps_its_pairs_and_the_edge_of_the_field_on_true_color_and_256_colors`; `theme/sixteen_tests.rs`: `every_ansi16_pair_reaches_target_or_is_a_documented_exception` and `a_chosen_table_colour_keeps_its_hue_at_16_colors`, both with every table color; `theme/tests.rs`: `low_vision_reaches_seven_to_one_on_every_text_pair_for_every_theme_and_vision`; [measured values](#measured-contrast-by-color-depth); `widgets/card/tests/slots.rs`: `placeholders_are_drawn_as_table_text_in_a_fainter_frame`; `widgets/pile/tests.rs`: `a_fresh_pyramid_deal_draws_the_covered_cards_in_the_blocked_style` | none |
 | Meanings stay apart in every color-vision mode | `A11Y-06` | met | `theme/tests.rs`: `simulated_meaning_tokens_maintain_minimum_color_difference`, `four_color_suits_keep_contrast_and_distinctness_under_simulation`; `theme/sixteen_tests.rs`: `every_non_monochrome_four_color_tint_has_four_distinct_named_suits` | none |
 | ASCII mode draws only ASCII | `A11Y-07` | partial | `accessibility_tests/focus.rs` and `accessibility_tests/board.rs` (signs); measured on 25 screens | [dashes and dots in texts](#ascii-mode-still-shows-a-few-dashes-and-dots) |
 | Reduced motion stops animations | `A11Y-08` | met, one limitation | `celebration/playback_tests.rs`: `reduced_motion_starts_on_final_static_frame_as_done`; `widgets/solver_work.rs`: `the_sign_moves_with_the_frame_and_stands_still_with_reduced_motion`; measured on the win screen for 6 s: no changed frame with it, 20 without | [auto-finish](#known-limitations-for-the-player-faq) |
@@ -70,8 +65,7 @@ Paths without a folder are under `crates/tui/src/`.
 
 ## Measured contrast by color depth
 
-The lowest ratio of everything drawn with the table color `Theme`, without the empty-pile letters and the covered cards, which have their own
-findings:
+The lowest ratio of everything drawn with the table color `Theme`:
 
 | Mode | Target | True color | 256 colors | 16 colors |
 |---|---|---|---|---|
@@ -101,33 +95,6 @@ Each finding names its rule, the place, what a player notices, and one of three 
 - **Also:** the comment of `priority.rs` says that every action must stay reachable by mouse, which is not true for these three.
 - **Proposal:** fix in this card. Keep `?: keys` in the row longer than `Restart`, which also has a place in quick options, in Possible moves and in the
   pause window, and add Help, How to play and Guide to Possible moves, whose button is always shown.
-
-### Letters of empty piles are fainter than text should be
-
-- **Rule:** text at 4.5:1, or 7:1 in low vision (`A11Y-05`).
-- **Place:** `crates/tui/src/widgets/card/mod.rs:236` draws the letters (`A`, `K`, `13`, the base rank of Canfield) with `Slot` on `Table`, a pair that
-  the theme tests hold only to the 3:1 of a frame.
-- **What a player notices:** the letter that says what an empty pile accepts is hard to read, also with **Low vision** on, where the site promises 7:1
-  for all text.
-- **Measured:**
-
-  | Mode | Lowest at true color | Lowest at 256 | Lowest at 16 | Themes below target |
-  |---|---|---|---|---|
-  | Normal, target 4.5 | 3.13 (Monokai) | 3.11 (Nord) | 3.66 (Gruvbox) | 7, 8 and 2 |
-  | Low vision, target 7 | 3.21 (Nord) | 3.11 | 3.66 | 9, 9 and 3 |
-
-- **Proposal:** fix in this card. Draw the letters with `TableText`, which already meets 4.5:1 and 7:1 on the table; the frame of the pile stays as it is.
-
-### Covered cards of Pyramid are dimmed below the text target
-
-- **Rule:** text at 4.5:1 (`A11Y-05`).
-- **Place:** `crates/tui/src/widgets/card/mod.rs:140` adds `Modifier::DIM` to the whole card. Only Pyramid shows it: covered cards of TriPeaks lie
-  face down.
-- **What a player notices:** rank and suit of a covered card, which a player needs for planning, are faint. The High contrast theme without
-  the low-vision switch does it too. Low vision does not dim.
-- **Measured, with the dimming of the snapshot renderer:** 2.44 to 4.31 at true color, 2.32 to 4.48 at 256 colors, down to 2.52 at 16 colors. Real
-  terminals differ.
-- **Proposal:** fix in this card. Do not dim the rank and the suit. The dotted frame already says "covered" without color.
 
 ### `q` does nothing over an open window
 
@@ -164,6 +131,12 @@ Each finding names its rule, the place, what a player notices, and one of three 
   color. The frame takes one cell on each side. The cards keep
   their size at 100×30; at 130×40 those of Klondike, Golf, Scorpion and Yukon are one size smaller, as in the themes that always have a frame.
 - **A refused auto-finish looked like a success.** `f` without a certain win showed `√` in the color of success.
+- **Letters of empty piles were fainter than text should be.** The letter that says what an empty pile takes (`A`, `K`, `13`, a base rank), and
+  the key and count of a spent redeal field in La Belle Lucie, were drawn in the color of the pile frame: as low as 3.11:1, also in low
+  vision. They now have the color of table text, which meets 4.5:1 and 7:1; the frame is as before.
+- **Covered cards of Pyramid were dimmed** to between 2.3:1 and 4.5:1. They now have the colors of every other card. The dotted frame and the
+  missing pictogram say "covered" without color, and the focus keeps the dotted sides between its own corners, because the cards below can hide
+  the place of the pictogram. No card uses the dim attribute any more, whose strength each terminal decides itself.
 
 ## Decisions about actions with one input path
 
@@ -184,9 +157,9 @@ These are the rows of the table "Actions with only one input path" in the [UI te
 | Finding | Before | Today | Status |
 |---|---|---|---|
 | QA-R5-03, Dark at 256 colors: preview label | 3.91 | 4.53 | fixed |
-| QA-R5-03, Dark at 256 colors: empty pile | 2.84 | 3.83 | fixed as a frame (3:1); its [letters](#letters-of-empty-piles-are-fainter-than-text-should-be) are not |
+| QA-R5-03, Dark at 256 colors: empty pile | 2.84 | 3.83 | fixed as a frame (3:1); its letters are [text of the table](#findings-that-are-fixed) |
 | QA-R5-03, Dark at 256 colors: selected frame | 2.85 | 3.02 | fixed |
-| QA-R2-03, Dark at true color: letters of empty piles | 3.52 | 3.52 | still true, [a finding](#letters-of-empty-piles-are-fainter-than-text-should-be) |
+| QA-R2-03, Dark at true color: letters of empty piles | 3.52 | 4.88 | [fixed](#findings-that-are-fixed) |
 | QA-R5-08, marks with little headroom | 3.11 to 3.44 | 3.11 to 3.33 for the lowest | still true and above the target; the theme tests stop any color that falls below it |
 | QA-R5-08, Dracula error text | 4.54 | 4.54 | still true and above the target, guarded in the same way |
 
@@ -205,8 +178,5 @@ mouse and that Reduced motion stops the animations.
 
 ## What the automatic checks do not cover
 
-Each of these gaps belongs to a finding, and its check comes with the fix, because it would fail today:
-
-- the letters of empty piles as text,
-- the contrast of dimmed cells: the theme tests compare tokens and do not see `Modifier::DIM`,
-- a mouse way for each action of the board at 100×30.
+One gap is left. It belongs to a finding, and its check comes with the fix, because it would fail today: a mouse way for each action of the
+board at 100×30.
