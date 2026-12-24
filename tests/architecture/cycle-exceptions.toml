@@ -1,2 +1,0 @@
-# No module cycle is allowed any more; P9-48 e removes this list and the code that reads it.
-exception = []

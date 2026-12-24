@@ -1,6 +1,5 @@
 use super::{SourceUnit, file_module, module_edges};
-use crate::exceptions::{Exception, exception_errors, parse_exceptions};
-use crate::graph::{crate_sccs, full_sccs, single_top, top_level_sccs};
+use crate::graph::{crate_sccs, cycle_errors, full_sccs, single_top, top_level_sccs};
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -111,7 +110,7 @@ fn comments_strings_and_cfg_test_code_do_not_count() {
 }
 
 #[test]
-fn top_level_cycle_is_a_warning_and_inner_cycle_is_info() {
+fn top_level_cycles_and_inner_cycles_are_found() {
     let units = vec![
         unit(&["screens", "board"], "use crate::screens::settings;"),
         unit(&["screens", "settings"], "use crate::screens::board;"),
@@ -147,52 +146,18 @@ fn crate_cycle_is_an_scc() {
     assert_eq!(crate_sccs(&edges), vec![members(&["a", "b", "c"])]);
 }
 
-fn entry(package: &str, modules: &[&str], card: &str) -> Exception {
-    Exception {
-        package: package.to_owned(),
-        modules: members(modules),
-        reason: "test reason".to_owned(),
-        card: card.to_owned(),
-    }
-}
-
 #[test]
-fn listed_exception_matches_and_stale_or_unlisted_fails() {
-    let warnings: BTreeSet<(String, String)> =
-        BTreeSet::from([("pkg".to_owned(), "alpha,beta".to_owned())]);
-    let listed = vec![entry("pkg", &["beta", "alpha"], "P9-48")];
-    assert!(exception_errors(&warnings, &listed).is_empty());
-
-    let stale = exception_errors(&BTreeSet::new(), &listed);
-    assert_eq!(stale.len(), 1);
-    assert!(
-        stale[0].contains("stale exception in pkg: {alpha,beta}"),
-        "{stale:?}"
+fn cycle_errors_names_the_package_and_both_modules_of_a_cycle() {
+    let cycle: BTreeSet<(Vec<String>, Vec<String>)> = BTreeSet::from([
+        (names(&["a"]), names(&["b"])),
+        (names(&["b"]), names(&["a"])),
+    ]);
+    assert_eq!(
+        cycle_errors("pkg", &cycle),
+        vec!["cycle between top-level modules in pkg: {a, b}".to_owned()]
     );
 
-    let unlisted = exception_errors(&warnings, &[]);
-    assert_eq!(unlisted.len(), 1);
-    assert!(
-        unlisted[0].contains("unlisted cycle in pkg: {alpha,beta}"),
-        "{unlisted:?}"
-    );
-}
-
-#[test]
-fn exception_parsing_rejects_bad_card_missing_reason_and_duplicate() {
-    let good = "[[exception]]\npackage = \"pkg\"\nmodules = [\"beta\", \"alpha\"]\n\
-                reason = \"because\"\ncard = \"P9-37\"\n";
-    let parsed = parse_exceptions(good).expect("a well-formed entry parses");
-    let mut expected = vec![entry("pkg", &["alpha", "beta"], "P9-37")];
-    expected[0].reason = "because".to_owned();
-    assert_eq!(parsed, expected);
-
-    let bad_card = good.replace("P9-37", "P9-99");
-    assert!(parse_exceptions(&bad_card).is_err());
-
-    let no_reason = "[[exception]]\npackage = \"pkg\"\nmodules = [\"alpha\"]\ncard = \"P9-48\"\n";
-    assert!(parse_exceptions(no_reason).is_err());
-
-    let duplicate = format!("{good}{good}");
-    assert!(parse_exceptions(&duplicate).is_err());
+    let plain_edge: BTreeSet<(Vec<String>, Vec<String>)> =
+        BTreeSet::from([(names(&["a"]), names(&["b"]))]);
+    assert!(cycle_errors("pkg", &plain_edge).is_empty());
 }
