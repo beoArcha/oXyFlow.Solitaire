@@ -17,6 +17,7 @@ use crate::support::program::{Home, built_binary, help, run_beside, run_with_hom
 
 mod cli;
 mod deals;
+mod game_menu;
 mod global_keys;
 mod main_menu;
 mod persistence;

@@ -347,8 +347,9 @@ drawn by `MainMenu::draw_items` last, over the logo area). It is a ring element 
 Shift+Tab from the first reach it; Tab and Shift+Tab leave it) and carries the marker and the focus style like any other.
 Layout in Unicode with colors: `◄ [flag] ► ▼` over two rows (the flag is 4 × 2 cells of `▀` with foreground and background
 from the 4 × 4 pixel grid of `i18n::flags::flag(locale)`, the language code under the right arrow). In ASCII glyph mode or at
-16 colors the code replaces the flag: `< EN > v`. Keys while it has the focus: Left/Right choose the previous/next
-`Locale::offered()` entry (complete locales only, T-36), Down, Enter and Space open the list; in the open list Up/Down move, Enter chooses, Esc closes, and every
+16 colors the code replaces the flag: `< EN > v` in ASCII, `◄ EN ► ▼` at 16 colors with Unicode. The side arrows are drawn only
+while it has the focus. Keys while it has the focus: Left/Right choose the previous/next
+`Locale::offered()` entry (complete locales only, T-36), Enter and Space open the list, Down goes to the first menu item; in the open list Up/Down move, Enter chooses, Esc closes, and every
 other key is swallowed. Mouse: a click on an arrow chooses or opens, a click on the flag or code gives it the focus, in the
 open list a row chooses (hover and wheel move the highlight) and a click outside closes it without reaching what lies below.
 The list shows a window of the entries that fit and scrolls so the highlighted entry stays visible, so sixteen
