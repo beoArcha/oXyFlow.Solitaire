@@ -38,6 +38,8 @@ mod pyramid;
 mod scenarios;
 mod scorpion;
 mod seed_flow;
+mod settings;
+mod settings_gameplay;
 mod size_notice;
 mod spider;
 mod support;
