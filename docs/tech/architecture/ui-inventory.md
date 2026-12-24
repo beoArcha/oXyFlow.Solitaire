@@ -511,7 +511,7 @@ The other rows that change the look:
 | Target marks | on / off | on | Cards |
 | Quick move | on / off | on | Gameplay, Quick options |
 | Waste key (`e`) | Off, Semi-automatic, Automatic | Automatic | Gameplay, Quick options |
-| No moves dialog | on / off | on | Gameplay, Quick options; off: nothing opens by itself, the board says the game is lost, and a hint opens the dialog |
+| No moves dialog | on / off | on | Gameplay, Quick options; off: nothing opens by itself and the board says the game is lost; a hint opens the dialog, on or off |
 | Winnable deals only | on / off | off | Gameplay and game selection (one switch, chosen answer bracketed); on: a new game searches for a proven winnable deal, a typed seed is dealt as typed, games with changed rules are not searched |
 | Export view | Player, Full | Player | Gameplay, directly after Winnable deals only; Player is what the table shows, Full also gives the face-down cards, the stock in order, the seed and every move; the board command `x` uses it |
 | Export format | JSON, TOML | JSON | Gameplay, under Export view; the text format of the file `x` writes |

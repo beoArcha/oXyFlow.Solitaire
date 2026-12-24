@@ -23,11 +23,10 @@ use crate::test_support::PLAIN;
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
 
-fn context(undo_allowed: bool, can_undo: bool, dialog: bool) -> HintContext {
+fn context(undo_allowed: bool, can_undo: bool) -> HintContext {
     HintContext {
         undo_allowed,
         can_undo,
-        no_moves_dialog: dialog,
         no_legal_moves: false,
         won: false,
     }
@@ -116,7 +115,7 @@ fn action_text(action: impl Into<crate::action::Action>, key: &str) -> String {
 #[test]
 fn a_move_answer_marks_the_move_and_counts_only_a_new_one() {
     let mv = Move::Stock;
-    let fresh = react(HintAnswer::Move(mv), context(true, true, true), None);
+    let fresh = react(HintAnswer::Move(mv), context(true, true), None);
     assert_eq!(fresh.hint, Some(mv));
     assert!(!fresh.no_win);
     assert_eq!(fresh.effect, Effect::None);
@@ -125,7 +124,7 @@ fn a_move_answer_marks_the_move_and_counts_only_a_new_one() {
     assert!(fresh.counted);
     assert!(fresh.hint_note);
 
-    let repeated = react(HintAnswer::Move(mv), context(true, true, true), Some(mv));
+    let repeated = react(HintAnswer::Move(mv), context(true, true), Some(mv));
     assert_eq!(repeated.hint, Some(mv));
     assert_eq!(repeated.effect, Effect::None);
     assert_eq!(repeated.cue, None);
@@ -136,7 +135,7 @@ fn a_move_answer_marks_the_move_and_counts_only_a_new_one() {
 
 #[test]
 fn a_no_move_answer_keeps_the_no_moves_and_no_hint_answers() {
-    let mut ctx = context(true, true, false);
+    let mut ctx = context(true, true);
     ctx.no_legal_moves = true;
     let dialog = react(HintAnswer::NoMove, ctx, None);
     assert_eq!(
@@ -149,7 +148,7 @@ fn a_no_move_answer_keeps_the_no_moves_and_no_hint_answers() {
     assert!(!dialog.no_win);
     assert!(!dialog.counted);
 
-    let mut no_undo_ctx = context(false, true, false);
+    let mut no_undo_ctx = context(false, true);
     no_undo_ctx.no_legal_moves = true;
     let no_undo = react(HintAnswer::NoMove, no_undo_ctx, None);
     assert_eq!(
@@ -157,7 +156,7 @@ fn a_no_move_answer_keeps_the_no_moves_and_no_hint_answers() {
         Effect::Open(DialogRequest::NoMoves { can_undo: false })
     );
 
-    let plain = react(HintAnswer::NoMove, context(true, true, true), None);
+    let plain = react(HintAnswer::NoMove, context(true, true), None);
     assert_eq!(plain.effect, Effect::None);
     assert_eq!(plain.cue, Some(SoundCue::Illegal));
     assert_eq!(
@@ -167,33 +166,31 @@ fn a_no_move_answer_keeps_the_no_moves_and_no_hint_answers() {
 }
 
 #[test]
-fn a_no_win_answer_marks_no_card_and_always_opens_the_dialog() {
-    for dialog in [true, false] {
-        let with_undo = react(
-            HintAnswer::NoWinPossible,
-            context(true, true, dialog),
-            Some(Move::Stock),
-        );
-        assert_eq!(with_undo.hint, None);
-        assert!(with_undo.no_win);
-        assert_eq!(
-            with_undo.effect,
-            Effect::Open(DialogRequest::NoWin { can_undo: true })
-        );
-        assert_eq!(with_undo.cue, Some(SoundCue::Illegal));
-        assert_eq!(with_undo.status, None);
-        assert!(!with_undo.counted);
-        assert!(!with_undo.hint_note);
+fn a_no_win_answer_marks_no_card_and_opens_the_dialog() {
+    let with_undo = react(
+        HintAnswer::NoWinPossible,
+        context(true, true),
+        Some(Move::Stock),
+    );
+    assert_eq!(with_undo.hint, None);
+    assert!(with_undo.no_win);
+    assert_eq!(
+        with_undo.effect,
+        Effect::Open(DialogRequest::NoWin { can_undo: true })
+    );
+    assert_eq!(with_undo.cue, Some(SoundCue::Illegal));
+    assert_eq!(with_undo.status, None);
+    assert!(!with_undo.counted);
+    assert!(!with_undo.hint_note);
 
-        for ctx in [context(false, true, dialog), context(true, false, dialog)] {
-            let without_undo = react(HintAnswer::NoWinPossible, ctx, None);
-            assert_eq!(
-                without_undo.effect,
-                Effect::Open(DialogRequest::NoWin { can_undo: false })
-            );
-            assert_eq!(without_undo.cue, Some(SoundCue::Illegal));
-            assert_eq!(without_undo.status, None);
-        }
+    for ctx in [context(false, true), context(true, false)] {
+        let without_undo = react(HintAnswer::NoWinPossible, ctx, None);
+        assert_eq!(
+            without_undo.effect,
+            Effect::Open(DialogRequest::NoWin { can_undo: false })
+        );
+        assert_eq!(without_undo.cue, Some(SoundCue::Illegal));
+        assert_eq!(without_undo.status, None);
     }
 }
 

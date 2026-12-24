@@ -151,6 +151,18 @@ pub(crate) fn drag(h: &mut Harness, from: PileRef, to: PileRef) {
     h.mouse(MouseEventKind::Up(MouseButton::Left), target);
 }
 
+/// Asserts that the screen shows `expected` somewhere.
+pub(crate) fn assert_shown(h: &mut Harness, expected: &str) {
+    let text = h.text();
+    assert!(text.contains(expected), "expected {expected}:\n{text}");
+}
+
+/// Asserts that the screen shows `unexpected` nowhere.
+pub(crate) fn assert_hidden(h: &mut Harness, unexpected: &str) {
+    let text = h.text();
+    assert!(!text.contains(unexpected), "{unexpected}:\n{text}");
+}
+
 /// Asserts that the row under the board says `expected`.
 pub(crate) fn assert_now(h: &mut Harness, expected: &str) {
     let line = now_line(h);

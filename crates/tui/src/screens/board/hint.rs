@@ -14,7 +14,6 @@ use crate::screens::Effect;
 pub(super) struct HintContext {
     pub undo_allowed: bool,
     pub can_undo: bool,
-    pub no_moves_dialog: bool,
     pub no_legal_moves: bool,
     pub won: bool,
 }
@@ -52,19 +51,17 @@ pub(super) fn react(answer: HintAnswer, ctx: HintContext, current: Option<Move>)
                 hint_note: true,
             }
         }
-        HintAnswer::NoMove if !ctx.no_moves_dialog && !ctx.won && ctx.no_legal_moves => {
-            HintReaction {
-                hint: None,
-                no_win: false,
-                effect: Effect::Open(DialogRequest::NoMoves {
-                    can_undo: ctx.offers_undo(),
-                }),
-                cue: None,
-                status: None,
-                counted: false,
-                hint_note: false,
-            }
-        }
+        HintAnswer::NoMove if !ctx.won && ctx.no_legal_moves => HintReaction {
+            hint: None,
+            no_win: false,
+            effect: Effect::Open(DialogRequest::NoMoves {
+                can_undo: ctx.offers_undo(),
+            }),
+            cue: None,
+            status: None,
+            counted: false,
+            hint_note: false,
+        },
         HintAnswer::NoMove => HintReaction {
             hint: None,
             no_win: false,
@@ -100,7 +97,6 @@ impl BoardScreen {
         let ctx = HintContext {
             undo_allowed: self.undo_allowed,
             can_undo: session.can_undo(),
-            no_moves_dialog: self.drawn.aids.no_moves_dialog,
             no_legal_moves: session.legal_moves().is_empty(),
             won: session.game().is_won(),
         };
@@ -146,9 +142,7 @@ impl BoardScreen {
             Some(mv) => self.apply_hint_answer(HintAnswer::Move(mv)),
             None => {
                 let no_moves = self.session.as_ref().is_some_and(|session| {
-                    !self.drawn.aids.no_moves_dialog
-                        && !session.game().is_won()
-                        && session.legal_moves().is_empty()
+                    !session.game().is_won() && session.legal_moves().is_empty()
                 });
                 if no_moves {
                     self.apply_hint_answer(HintAnswer::NoMove)

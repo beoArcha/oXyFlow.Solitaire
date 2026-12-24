@@ -393,9 +393,9 @@ fn j_brd_07_the_semi_automatic_waste_key_plays_onto_the_focused_pile() {
         h.type_char('e');
         assert_now(&mut h, "× This pile does not accept the card.");
         assert_eq!(moves(&h), DRAWS_TO_AN_ACE);
-        while focus_pile(&mut h) != Some(PileRef::Foundation(1)) {
-            h.press(KeyCode::Tab);
-        }
+        h.press_until(KeyCode::Tab, |h| {
+            focus_pile(h) == Some(PileRef::Foundation(1))
+        });
         play(&mut h);
         assert_now(&mut h, "√ Cards moved.");
         assert_eq!(cards_in(&h, PileRef::Foundation(1)), 1);

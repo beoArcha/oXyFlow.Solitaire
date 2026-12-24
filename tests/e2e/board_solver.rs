@@ -27,6 +27,9 @@ const FINISH_STEP: Duration = Duration::from_millis(400);
 /// The piles of the first move of `KLONDIKE_WIN`.
 const FIRST_MOVE: [PileRef; 2] = [PileRef::Tableau(4), PileRef::Tableau(1)];
 
+/// The moves of `PYRAMID_CERTAIN_WIN` with those that finish it.
+const MOVES_OF_THE_CERTAIN_WIN: usize = 26;
+
 /// A deal of Scorpion without a win.
 const UNWINNABLE_SCORPION: u64 = 0;
 
@@ -368,30 +371,63 @@ fn j_brd_13_a_deal_without_a_win_has_none_from_here() {
     assert_eq!(desk.asked(), 2);
 }
 
-#[test]
-fn j_brd_13_a_running_check_is_stopped_by_key_and_by_a_click() {
-    let stops: [fn(&mut Harness); 2] = [|h| h.type_char('t'), |h| h.click_on("t to stop")];
-    for stop in stops {
-        for played in [0, 1] {
-            let folder = folder();
-            let desk = SolverDesk::default();
-            let mut h = fresh_winnable(&folder, &desk);
-            for _ in 0..played {
-                h.type_char('s');
-            }
-            h.type_char('w');
-            assert_no_fact(&mut h, "t to stop");
-            h.advance_secs(1);
-            assert_fact(&mut h, "1 s, t to stop");
-            while desk.running(Lane::Deals).is_some() || desk.running(Lane::Position).is_some() {
-                stop(&mut h);
-                tick(&mut h);
-            }
-            assert_no_fact(&mut h, "This deal");
-            assert_no_fact(&mut h, "From here");
-            assert_eq!(saved_proof(&h), None);
-        }
+/// A check that has run for a second: of the deal, and after a `move_made` also of the position.
+fn running_check(folder: &TempDir, desk: &SolverDesk, move_made: bool) -> Harness {
+    let mut h = fresh_winnable(folder, desk);
+    if move_made {
+        h.type_char('s');
     }
+    h.type_char('w');
+    assert_no_fact(&mut h, "t to stop");
+    h.advance_secs(1);
+    assert_fact(&mut h, "1 s, t to stop");
+    assert_eq!(lanes_at_work(desk), (true, move_made));
+    h
+}
+
+/// Whether the solver works on the deal and on the position.
+fn lanes_at_work(desk: &SolverDesk) -> (bool, bool) {
+    (
+        desk.running(Lane::Deals).is_some(),
+        desk.running(Lane::Position).is_some(),
+    )
+}
+
+fn assert_nothing_is_checked(h: &mut Harness, desk: &SolverDesk) {
+    assert_eq!(lanes_at_work(desk), (false, false));
+    assert_no_fact(h, "This deal");
+    assert_no_fact(h, "From here");
+    assert_eq!(saved_proof(h), None);
+}
+
+#[test]
+fn j_brd_13_one_press_of_the_stop_key_ends_the_whole_check() {
+    for move_made in [false, true] {
+        let folder = folder();
+        let desk = SolverDesk::default();
+        let mut h = running_check(&folder, &desk, move_made);
+        h.type_char('t');
+        assert_nothing_is_checked(&mut h, &desk);
+    }
+}
+
+#[test]
+fn j_brd_13_a_click_on_a_line_stops_the_check_it_tells_about() {
+    let at_the_deal = folder();
+    let desk = SolverDesk::default();
+    let mut h = running_check(&at_the_deal, &desk, false);
+    h.click_on("t to stop");
+    assert_nothing_is_checked(&mut h, &desk);
+
+    let after_a_move = folder();
+    let desk = SolverDesk::default();
+    let mut h = running_check(&after_a_move, &desk, true);
+    h.click_on("t to stop");
+    assert_eq!(lanes_at_work(&desk), (false, true));
+    assert_no_fact(&mut h, "This deal");
+    assert_fact(&mut h, "From here: ► checking...");
+    h.click_on("t to stop");
+    assert_nothing_is_checked(&mut h, &desk);
 }
 
 #[test]
@@ -444,7 +480,8 @@ fn certain_win(folder: &TempDir, auto_finish: bool) -> Harness {
 
 /// Lets the finish play until the game is won, one move in each of its steps.
 fn watch_the_finish(h: &mut Harness) {
-    while !h.app.board().is_won() {
+    for _ in moves(h)..MOVES_OF_THE_CERTAIN_WIN {
+        assert!(!h.app.board().is_won());
         let before = moves(h);
         assert_now(h, "√ Game solved — finishing");
         h.advance(FINISH_STEP.saturating_sub(Duration::from_millis(1)));
@@ -452,6 +489,7 @@ fn watch_the_finish(h: &mut Harness) {
         h.advance(Duration::from_millis(1));
         assert_eq!(moves(h), before + 1);
     }
+    assert!(h.app.board().is_won());
     assert!(matches!(h.modal(), Some(Modal::Win(_))));
 }
 

@@ -18,6 +18,7 @@ use oxysol_tui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use oxysol_tui::i18n::Locale;
+use oxysol_tui::settings::TerminalKind;
 use oxysol_tui::text::width;
 use oxysol_tui::theme::UserTheme;
 use oxysol_tui::{
@@ -44,6 +45,9 @@ pub(crate) const WIDE_SIZE: (u16, u16) = (200, 60);
 
 /// The seed every new game is dealt from, whatever in the application asks for a fresh seed.
 const FIXED_SEED: u64 = 5;
+
+/// More presses of one key than any walk of a journey needs.
+const MOST_PRESSES: usize = 60;
 
 /// The name of the database file inside the harness folder.
 const DB_FILE: &str = "oxysol.db";
@@ -94,6 +98,8 @@ pub(crate) struct Setup {
     pub(crate) copies_and_exports: bool,
     /// Where every new game without a chosen seed gets its seed.
     pub(crate) fresh_seeds: Box<dyn FnMut() -> u64>,
+    /// The terminal the application believes to run in.
+    pub(crate) terminal: TerminalKind,
     /// The solver a test answers for; without it every deal and position stays unknown at once.
     pub(crate) solver: Option<SolverDesk>,
 }
@@ -116,6 +122,7 @@ impl Default for Setup {
             zone: Zone::Utc,
             copies_and_exports: false,
             fresh_seeds: Box::new(|| FIXED_SEED),
+            terminal: TerminalKind::Linux,
             solver: None,
         }
     }
@@ -204,6 +211,8 @@ impl Harness {
             Some(desk) => Box::new(desk),
             None => Box::new(NullSolver::default()),
         };
+        let mut display = DisplayDeps::none();
+        display.facts.kind = setup.terminal;
         let mut app = App::new(Deps {
             storage: Box::new(storage),
             audio: Box::new(RecordingAudio(Rc::clone(&audio))),
@@ -228,7 +237,7 @@ impl Harness {
             ],
             user_theme: setup.user_theme,
             solver,
-            display: DisplayDeps::none(),
+            display,
             version: env!("OXYSOL_VERSION"),
             zone: setup.zone,
             catalog: oxysol_core::Catalog::STANDARD,
@@ -300,6 +309,25 @@ impl Harness {
             KeyModifiers::NONE
         };
         self.press_with(code, modifiers);
+    }
+
+    /// Presses `code` until `reached`, and fails with the screen when that never comes.
+    pub(crate) fn press_until(
+        &mut self,
+        code: KeyCode,
+        mut reached: impl FnMut(&mut Self) -> bool,
+    ) {
+        for _ in 0..MOST_PRESSES {
+            if reached(self) {
+                return;
+            }
+            self.press(code);
+        }
+        assert!(
+            reached(self),
+            "{MOST_PRESSES} presses of {code:?} did not lead there:\n{}",
+            self.text()
+        );
     }
 
     /// Presses `code` with exactly these `modifiers`.

@@ -351,7 +351,7 @@ fn restart_new_game_and_menu_buttons_work_by_key_and_mouse() {
 }
 
 #[test]
-fn esc_keeps_board_and_stuck_bar_and_never_reopens_for_same_position() {
+fn esc_keeps_board_and_stuck_bar_and_only_a_hint_reopens_the_dialog() {
     let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
     let (last, earlier) = moves.split_last().expect("at least one move");
     let mut h = resumed(Variant::TriPeaks, seed, earlier, true);
@@ -373,10 +373,13 @@ fn esc_keeps_board_and_stuck_bar_and_never_reopens_for_same_position() {
         h.press(key);
         assert!(h.app.modal().is_none());
     }
-    for ch in ['s', 'a', 'h', 'f', 'r'] {
+    for ch in ['s', 'a', 'f', 'r'] {
         h.type_char(ch);
         assert!(h.app.modal().is_none());
     }
+    h.type_char('h');
+    assert_eq!(h.app.modal(), Some(&Modal::no_moves(true)));
+    h.press(KeyCode::Esc);
     h.type_char('?');
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
     h.press(KeyCode::Esc);

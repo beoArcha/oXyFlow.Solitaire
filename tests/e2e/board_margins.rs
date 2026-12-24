@@ -68,9 +68,7 @@ fn j_brd_23_every_edge_of_the_board_keeps_its_margin_beside_docked_help() {
         ] {
             let folder = folder();
             let mut h = klondike(&folder, WIDE_SIZE, dock);
-            while focus_pile(&mut h) != Some(pile) {
-                h.press(KeyCode::Tab);
-            }
+            h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(pile));
             assert_whole_aura(&mut h, pile);
             h.type_char('?');
             let text = h.text();
