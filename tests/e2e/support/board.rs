@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use oxysol_core::PileRef;
+use oxysol_core::{GameOptions, PileRef, Variant};
 use oxysol_tui::crossterm::event::{KeyCode, MouseButton, MouseEventKind};
 use oxysol_tui::{Modal, Screen, Settings};
 use tempfile::TempDir;
@@ -173,6 +173,19 @@ pub(crate) fn assert_now(h: &mut Harness, expected: &str) {
 pub(crate) fn assert_header(h: &mut Harness, expected: &str) {
     let line = header_line(h);
     assert!(line.contains(expected), "expected {expected}: {line}");
+}
+
+/// The game on the board: its variant, seed, rule options and whether undo is on.
+pub(crate) fn dealt(h: &Harness) -> (Variant, u64, GameOptions, bool) {
+    assert_eq!((h.screen(), h.modal()), (Screen::Board, None));
+    let board = h.app.board();
+    let record = board.session().expect("a game is on the board").record();
+    (
+        record.variant,
+        record.seed,
+        record.options,
+        board.undo_allowed(),
+    )
 }
 
 /// How many cards lie in `pile`.

@@ -7,7 +7,7 @@ use oxysol_core::{DrawCount, GameOptions, StockPasses, SuitCount, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::{Modal, Screen, Settings, Zone};
 
-use crate::support::board::KLONDIKE_ONE_LABEL;
+use crate::support::board::{KLONDIKE_ONE_LABEL, dealt};
 use crate::support::harness::{Harness, Setup};
 use crate::support::menu::focused;
 
@@ -57,19 +57,6 @@ fn choose(h: &mut Harness, choice: &str) {
     }
     assert_eq!(focused(h).as_deref(), Some(choice));
     h.press(KeyCode::Enter);
-}
-
-/// The game on the board: its variant, seed, rule options and whether undo is on.
-fn dealt(h: &Harness) -> (Variant, u64, GameOptions, bool) {
-    assert_eq!((h.screen(), h.modal()), (Screen::Board, None));
-    let board = h.app.board();
-    let record = board.session().expect("a game is on the board").record();
-    (
-        record.variant,
-        record.seed,
-        record.options,
-        board.undo_allowed(),
-    )
 }
 
 fn assert_nothing_started(h: &Harness) {

@@ -314,7 +314,7 @@ Sources: `crates/tui/src/screens/achievements.rs`, `achievements/input.rs`,
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
-| `J-ACH-01` | Main menu, no achievements earned, `100×30` | Open `Achievements`, scroll all 23 entries (`Down`/`PgDn`/`Home`/`End`), `Tab` to `Back`, `Enter`/`Esc` | Click `Achievements`, wheel, scrollbar, click `Back` | Lists all 23 entries from `REGISTRY` with unearned sign (`·` / `-`), name, condition, and `"Not yet"`; count shows `"0 of 23 earned"`. Column widths reserve space for earned dates so rows never shift. | auto |
+| `J-ACH-01` | Main menu, no achievements earned, `100×30` | Open `Achievements`, walk all 23 entries (`Down`/`PgDn`/`Home`/`End`), `Tab` to `Back`, `Enter`/`Esc` | Click `Achievements`, wheel, click a row, click `Back` | All entries fit at the smallest size, so there is no scroll bar. Lists all 23 entries from `REGISTRY` with unearned sign (`·` / `-`), name, condition, and `"Not yet"`; count shows `"0 of 23 earned"`. Column widths reserve space for earned dates so rows never shift. | auto |
 | `J-ACH-02` | Achievements after starting and winning a game, `100×30` | Open `Achievements` | Click `Achievements` | Earned rows show icon (`Glyphs::achievement_sign`), `Token::Success`, and formatted earned date/time (in `Deps::zone`); count matches earned total. | auto |
 | `J-ACH-03` | Achievements when `Storage::earned_achievements()` fails, `100×30` | Open `Achievements` | Click `Achievements` | Displays `"The achievements could not be read."` cleanly without panicking. | auto |
 
@@ -534,6 +534,8 @@ sub-tab in `J-HLP-03`.
 | `tests/e2e/settings_sound.rs` | `J-SET-08` to `J-SET-11`, over an audio double that plays samples on the test clock | None |
 | `tests/e2e/help.rs`, `tests/e2e/help_dock.rs` | `J-HLP-01` to `J-HLP-10`, with the text of the Command line tab compared to the output of the built program | None |
 | `tests/e2e/player.rs`, `tests/e2e/player_silence.rs` | `J-PLY-01` to `J-PLY-06`, with the pieces of the embedded library | The reasons of silence other than a missing device, and the labels read from the key table, are unit tests in `crates/tui/src/app/player_tests/` |
+| `tests/e2e/stats.rs` | `J-STA-01` to `J-STA-06`, with a history written to the real database and the checks on the solver double | None |
+| `tests/e2e/achievements.rs` | `J-ACH-01` to `J-ACH-03`, with a game that is started and one that is won | The scroll bar, which a list of 23 entries never needs, is a unit test in `crates/tui/src/screens/achievements/tests.rs` |
 | `tests/e2e/settings_gameplay.rs` | `J-SET-12` to `J-SET-15`, with a real history and theme files | None |
 | `tests/e2e/persistence.rs` | `J-PER-01`, `J-PER-02` and the database of a portable copy (`J-PER-04`), on the in-process harness over real SQLite files | None |
 | `tests/e2e/global_keys.rs` | `J-GLB-01` to `J-GLB-05` on every screen, by keys and by mouse | None |
