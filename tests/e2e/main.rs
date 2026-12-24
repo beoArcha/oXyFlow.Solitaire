@@ -40,6 +40,7 @@ mod scorpion;
 mod seed_flow;
 mod settings;
 mod settings_gameplay;
+mod settings_sound;
 mod size_notice;
 mod spider;
 mod support;

@@ -10,3 +10,4 @@ pub(crate) mod play;
 pub(crate) mod program;
 pub(crate) mod settings;
 pub(crate) mod solver;
+pub(crate) mod sound;
