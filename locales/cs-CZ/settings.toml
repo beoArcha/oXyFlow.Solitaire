@@ -154,7 +154,7 @@ channel_enabled = "Tento kanál efektů. Enter zapíná či vypíná; Levá/Prav
 genre = "Povolí tento žánr v náhodném hudebním seznamu. Alespoň jeden žánr zůstává zapnutý."
 music_place = "Hudbu hrát jen během hry, nebo i v hlavní nabídce a jiných obrazovkách."
 fades_on_win = "Ztišit hudbu v pozadí, zatímco hraje oslava výhry, a pak ji zase zesílit."
-celebration = "Zvolte, jaká oslava hraje na obrazovce výhry: Náhodná, Víření bubnů, Trubky nebo Zimní svátky."
+celebration = "Zvolte, jaká oslava hraje na obrazovce výhry: Náhodná, Víření bubnů, Trubky nebo Zimní svátky. Náhodná zahrnuje Zimní svátky, jen když je tento hudební žánr zapnutý."
 
 hint_knowledge = "Co může rada znát: celé rozdání, viditelné nebo jen pravidla. Plná znalost i jen pravidla blokují paměť."
 stock_memory = "Kolik karet balíčku si hráč pamatuje, od 1 do 24. Blokováno plnou znalostí i jen pravidly."

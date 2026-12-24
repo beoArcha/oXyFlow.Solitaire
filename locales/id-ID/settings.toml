@@ -154,7 +154,7 @@ channel_enabled = "Saluran efek ini. Enter mengaktifkan atau menonaktifkan; Kiri
 genre = "Izinkan genre ini dalam daftar putar musik acak. Minimal satu genre tetap aktif."
 music_place = "Mainkan musik hanya selama permainan, atau juga di menu utama dan layar lain."
 fades_on_win = "Pudarkan musik latar saat perayaan kemenangan dimainkan, lalu kembalikan."
-celebration = "Pilih perayaan mana yang dimainkan di layar kemenangan: Acak, Tabuhan drum, Terompet, atau Liburan musim dingin."
+celebration = "Pilih perayaan mana yang dimainkan di layar kemenangan: Acak, Tabuhan drum, Terompet, atau Liburan musim dingin. Acak menyertakan Liburan musim dingin hanya jika genre musik itu aktif."
 
 hint_knowledge = "Petunjuk bisa tahu seluruh pembagian, yang terlihat atau hanya aturan. Penuh dan hanya aturan memblokir ingatan stok."
 stock_memory = "Berapa kartu stok yang diingat pemain, 1 sampai 24. Diblokir oleh pengetahuan penuh dan hanya aturan."

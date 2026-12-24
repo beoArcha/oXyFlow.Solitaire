@@ -49,11 +49,19 @@ fn fireworks_eve_colors_the_sky_the_tower_and_the_houses_apart() {
         let shown = show(id, frames, last, &settings, true, AudioStatus::Ready);
         let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
             .with_low_vision(settings.low_vision);
-        assert_eq!(shown.color_of("─── * ───"), theme.color(Token::Accent));
-        assert_eq!(shown.color_of("╔═════╗"), theme.color(Token::Text));
-        assert_eq!(shown.color_of("│   │ "), theme.color(Token::Text));
-        assert_eq!(shown.color_of(r"/▀▀▀▀\"), theme.color(Token::TextMuted));
-        assert_eq!(shown.color_of("▄▄▄▄▄▄▄▄"), theme.color(Token::Text));
+        for (part, token) in [
+            ("─── * ───", Token::Accent),
+            ("▲", Token::Text),
+            ("╔═════╗", Token::Text),
+            ("╗    •", Token::Text),
+            ("│   │ ", Token::Text),
+            (r"│   /▀▀▀\", Token::Text),
+            (r"/▀▀▀▀\", Token::TextMuted),
+            (r"/▀▀▀\", Token::TextMuted),
+            ("▄▄▄▄▄▄▄▄", Token::Text),
+        ] {
+            assert_eq!(shown.color_of(part), theme.color(token), "{part}");
+        }
     }
 }
 
@@ -157,6 +165,155 @@ fn last_ascii_frame_of_fireworks_eve_at_100_by_30() {
 |             |#  #|  | ## |   |   |   |# #|  | ## |             |
 |            =========================================           |
 |                  Midnight over the snowy town                  |
+|                           Time: 1:15                           |
+|                            Moves: 0                            |
+|                 Best time for Klondike, Draw 1!                |
+|               Fewest moves for Klondike, Draw 1!               |
+|                                                                |
+|   Win effects  On   [#####################] 100%               |
+|            Mute now [x]      Mute always [Shift+X]             |
+|                                                                |
+|    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
+|                                                                |
+|             > New game <    Same seed      Menu                |
++----------------------------------------------------------------+
+"
+    );
+}
+
+#[test]
+fn only_the_panes_and_the_fire_of_eve_of_yule_change() {
+    let frames = spec(CelebrationId::EveOfYule).frames;
+    let resting = |row: usize, column: usize| match row {
+        1..=4 => !(1..=9).contains(&column) && !(11..=19).contains(&column),
+        5..=7 => !(26..=37).contains(&column),
+        _ => true,
+    };
+    let room = |lines: &[&str]| -> String {
+        let cells = lines.iter().enumerate().flat_map(|(row, line)| {
+            let marks = line.chars().enumerate();
+            marks.filter_map(move |(column, mark)| resting(row, column).then_some(mark))
+        });
+        cells.collect()
+    };
+    for frame in frames {
+        assert_eq!(room(frame.unicode), room(frames[0].unicode));
+        assert_eq!(room(frame.ascii), room(frames[0].ascii));
+    }
+}
+
+#[test]
+fn eve_of_yule_colors_the_panes_the_fire_and_the_stockings_apart_from_the_room() {
+    i18n::set_locale(Locale::EnUs);
+    let id = CelebrationId::EveOfYule;
+    for settings in [Settings::default(), low_vision()] {
+        let frames = spec(id).frames;
+        let last = frames.len() - 1;
+        let shown = show(id, frames, last, &settings, true, AudioStatus::Ready);
+        let theme = Theme::for_settings(settings.theme, None, settings.color_depth(&TRUE_COLOR))
+            .with_low_vision(settings.low_vision);
+        for (part, token) in [
+            ("•── * ──•", Token::Accent),
+            (") ▲▲▲▲ )", Token::Accent),
+            ("•║", Token::Accent),
+            ("█▄", Token::Text),
+            ("█▄ ▓▓", Token::Text),
+            ("(▄▄▄▄▄▄▄▄)", Token::Text),
+            ("╔═════════╤", Token::TextMuted),
+            ("▀▀▀▀▀▀", Token::TextMuted),
+            ("║   ▓▓", Token::TextMuted),
+            ("┌─┼─┐", Token::TextMuted),
+        ] {
+            assert_eq!(shown.color_of(part), theme.color(token), "{part}");
+        }
+    }
+}
+
+#[test]
+fn snow_behind_the_window_of_eve_of_yule_at_100_by_30() {
+    assert_eq!(
+        snapshot(CelebrationId::EveOfYule, 0, &Settings::default(), true),
+        r"
+╔ You won ═══════════════════════════════════════════════════════╗
+║                       The game is solved.                      ║
+║            ╔═════════╤═════════╗                               ║
+║            ║ ·       │ ·       ║  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
+║            ║       · │       · ║   ▓▓ █   █   █  ▓▓            ║
+║            ║     ·   │      ·  ║   ▓▓ █▄  █▄  █▄ ▓▓            ║
+║            ║   ·     │    ·    ║   ▓▓▀▀▀▀▀▀▀▀▀▀▀▀▓▓            ║
+║            ╚═════════╧═════════╝   ▓▓      (     ▓▓            ║
+║                •│•      •│•        ▓▓    ( ▲ )   ▓▓            ║
+║               ┌─┼─┐    ┌─┼──┐      ▓▓   ( ▲▲▲ )  ▓▓            ║
+║               └─┼─┘    └─┼──┘     ▄▄▄ (▄▄▄▄▄▄▄▄) ▄▄▄           ║
+║                 By the fire on the Eve of Yule                 ║
+║                           Time: 1:15                           ║
+║                            Moves: 0                            ║
+║                 Best time for Klondike, Draw 1!                ║
+║               Fewest moves for Klondike, Draw 1!               ║
+║                                                                ║
+║   Win effects  On   [█████████████████████] 100%               ║
+║            Mute now [x]      Mute always [Shift+X]             ║
+║                           Skip [Esc]                           ║
+║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
+║                                                                ║
+║             ► New game ◄    Same seed      Menu                ║
+╚════════════════════════════════════════════════════════════════╝
+"
+    );
+}
+
+#[test]
+fn last_frame_of_eve_of_yule_at_100_by_30() {
+    let last = spec(CelebrationId::EveOfYule).static_index();
+    assert_eq!(
+        snapshot(CelebrationId::EveOfYule, last, &Settings::default(), true),
+        r"
+╔ You won ═══════════════════════════════════════════════════════╗
+║                       The game is solved.                      ║
+║            ╔═════════╤═════════╗                               ║
+║            ║· \ │ / ·│· \ │ / ·║  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
+║            ║•── * ──•│•── * ──•║   ▓▓ █   █   █  ▓▓            ║
+║            ║· / │ \ ·│· / │ \ ·║   ▓▓ █▄  █▄  █▄ ▓▓            ║
+║            ║ •  ·  • │ •  ·  • ║   ▓▓▀▀▀▀▀▀▀▀▀▀▀▀▓▓            ║
+║            ╚═════════╧═════════╝   ▓▓    )  ▲    ▓▓            ║
+║                •│•      •│•        ▓▓   ( ▲▲ (   ▓▓            ║
+║               ┌─┼─┐    ┌─┼──┐      ▓▓  ) ▲▲▲▲ )  ▓▓            ║
+║               └─┼─┘    └─┼──┘     ▄▄▄ (▄▄▄▄▄▄▄▄) ▄▄▄           ║
+║                 By the fire on the Eve of Yule                 ║
+║                           Time: 1:15                           ║
+║                            Moves: 0                            ║
+║                 Best time for Klondike, Draw 1!                ║
+║               Fewest moves for Klondike, Draw 1!               ║
+║                                                                ║
+║   Win effects  On   [█████████████████████] 100%               ║
+║            Mute now [x]      Mute always [Shift+X]             ║
+║                                                                ║
+║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
+║                                                                ║
+║             ► New game ◄    Same seed      Menu                ║
+╚════════════════════════════════════════════════════════════════╝
+"
+    );
+}
+
+#[test]
+fn last_ascii_frame_of_eve_of_yule_at_100_by_30() {
+    let last = spec(CelebrationId::EveOfYule).static_index();
+    assert_eq!(
+        snapshot(CelebrationId::EveOfYule, last, &Settings::default(), false),
+        r"
++ You won -------------------------------------------------------+
+|                       The game is solved.                      |
+|            +=========+=========+                               |
+|            |. \ | / .|. \ | / .|  ==================           |
+|            |o-- * --o|o-- * --o|   ## H   H   H  ##            |
+|            |. / | \ .|. / | \ .|   ## L_  L_  L_ ##            |
+|            | o  .  o | o  .  o |   ##------------##            |
+|            +=========+=========+   ##    )  ^    ##            |
+|                o|o      o|o        ##   ( ^^ (   ##            |
+|               +-+-+    +-+--+      ##  ) ^^^^ )  ##            |
+|               +-+-+    +-+--+     ___ (========) ___           |
+|                 By the fire on the Eve of Yule                 |
 |                           Time: 1:15                           |
 |                            Moves: 0                            |
 |                 Best time for Klondike, Draw 1!                |

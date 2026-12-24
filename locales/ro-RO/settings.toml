@@ -154,7 +154,7 @@ channel_enabled = "Acest canal de efecte. Enter pornește sau oprește; Stânga/
 genre = "Permite acest gen în lista aleatoare de muzică. Cel puțin un gen rămâne pornit."
 music_place = "Rulează muzica doar în timpul jocului sau și în meniul principal și alte ecrane."
 fades_on_win = "Scade muzica de fundal cât rulează sărbătoarea de victorie, apoi o readuce."
-celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, Rulou de tobă, Trompete sau Sărbători de iarnă."
+celebration = "Alege ce sărbătoare rulează pe ecranul de victorie: Aleator, Rulou de tobă, Trompete sau Sărbători de iarnă. Aleator include Sărbători de iarnă doar când acel gen muzical este pornit."
 
 hint_knowledge = "Indiciul poate ști toată mâna, vizibilul sau doar regulile. Completele și doar regulile blochează memoria."
 stock_memory = "Câte cărți din pachet reține jucătorul, de la 1 la 24. Blocat de cele complete și doar regulile."

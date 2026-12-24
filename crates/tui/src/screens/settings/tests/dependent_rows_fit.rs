@@ -75,12 +75,19 @@ fn tab_screen(tab: Tab, ctx: &ViewCtx<'_>) -> SettingsScreen {
     screen
 }
 
-fn check_description_80x24(locale: Locale, tab: Tab, field: Field, styles: &[StyleInfo]) {
+fn check_description(
+    locale: Locale,
+    tab: Tab,
+    field: Field,
+    styles: &[StyleInfo],
+    (columns, rows): (u16, u16),
+) {
     let mut settings = Settings {
         locale,
         ..Settings::default()
     };
     settings.audio.enabled = true;
+    settings.audio.music.enabled = true;
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(settings.glyph_mode);
     let ctx = make_ctx(&theme, &glyphs, &settings, AudioStatus::Ready, styles);
@@ -94,7 +101,7 @@ fn check_description_80x24(locale: Locale, tab: Tab, field: Field, styles: &[Sty
     for _ in 0..steps {
         screen.handle(&null, Some(SettingsInput::Nav(Nav::Down)), &ctx);
     }
-    let lines = draw_screen(&mut screen, &ctx, 80, 24);
+    let lines = draw_screen(&mut screen, &ctx, columns, rows);
     assert!(
         lines.iter().any(|l| is_focused_row(l, field)),
         "{locale:?} {field:?} not focused"
@@ -103,7 +110,7 @@ fn check_description_80x24(locale: Locale, tab: Tab, field: Field, styles: &[Sty
     let joined: String = lines.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
     assert!(
         crate::test_support::contains_wrapped(&joined, &expected),
-        "{locale:?} {field:?} missing {expected:?} at 80x24"
+        "{locale:?} {field:?} missing {expected:?} at {columns}x{rows}"
     );
 }
 
@@ -263,8 +270,10 @@ fn changed_descriptions_and_settings_fit_80x24_and_100x30_in_every_locale() {
             (Tab::Sound, Field::Sound(SoundField::MUSIC)),
             (Tab::Cards, Field::AuraStyle),
         ] {
-            check_description_80x24(locale, tab, field, &styles);
+            check_description(locale, tab, field, &styles, (80, 24));
         }
+        let celebration = Field::Sound(SoundField::Celebration);
+        check_description(locale, Tab::Sound, celebration, &styles, (100, 30));
         for caps in [TRUE_COLOR, PLAIN] {
             check_blocked_fit_100x30(locale, caps, &styles);
         }

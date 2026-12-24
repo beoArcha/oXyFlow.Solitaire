@@ -177,10 +177,12 @@ fn one_of<'a>(pieces: &[&'a str], longest: Duration, turn: u64) -> Option<(&'a s
         .map(|piece| (*piece, longest))
 }
 
-/// The win piece of a celebration. "Fireworks Eve" borrows a fanfare until its own piece is written.
+/// The win piece of a celebration. The two winter scenes borrow a fanfare until their own pieces are
+/// written.
 pub(crate) const fn win_sound_id(id: CelebrationId) -> &'static str {
     match id {
         CelebrationId::FireworksEve => CelebrationId::Trumpets1.id(),
+        CelebrationId::EveOfYule => CelebrationId::Trumpets2.id(),
         CelebrationId::DrumRoll1
         | CelebrationId::DrumRoll2
         | CelebrationId::Trumpets1
