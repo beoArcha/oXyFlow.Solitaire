@@ -182,6 +182,7 @@ impl Harness {
             catalog: oxysol_core::Catalog::STANDARD,
         });
         Self {
+            now: app.now(),
             app,
             terminal: Terminal::new(TestBackend::new(width, height))
                 .unwrap_or_else(|never| match never {}),
@@ -191,7 +192,6 @@ impl Harness {
             clipboard,
             exporter,
             solver,
-            now: Instant::now(),
         }
     }
 

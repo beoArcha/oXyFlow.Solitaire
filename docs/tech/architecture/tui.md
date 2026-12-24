@@ -110,6 +110,7 @@ impl App {
     pub fn handle(&mut self, input: Input, now: Instant);
     pub fn draw(&mut self, frame: &mut Frame);
     pub fn should_quit(&self) -> bool;
+    pub fn now(&self) -> Instant;                           // the last input, or `App::new` before the first; a test clock starts here
     #[cfg(feature = "dev")]
     pub fn snapshot(&self) -> UiSnapshot;                    // read-only, serializable UI state snapshot (T-42)
 }

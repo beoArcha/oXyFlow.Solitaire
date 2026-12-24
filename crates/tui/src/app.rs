@@ -224,6 +224,13 @@ impl App {
         self.quit
     }
 
+    /// The instant of the last input, or of [`Self::new`] before the first one. A game that starts
+    /// with the application counts its time from there, so a caller with a clock of its own begins
+    /// at this instant.
+    pub fn now(&self) -> Instant {
+        self.now
+    }
+
     /// Registers an observer to react to [`AppEvent`]s after each handled input.
     pub fn register_observer(&mut self, observer: Box<dyn Observer>) {
         self.dispatcher.register(observer);

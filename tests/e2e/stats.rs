@@ -245,7 +245,7 @@ fn j_sta_02_a_long_history_scrolls_by_every_key_and_by_mouse() {
             let seed = seed.split(' ').next().and_then(|seed| seed.parse().ok());
             GAMES + 1 - seed.unwrap_or(0_usize)
         };
-        let selected = number(focused_of(&rows).expect("the selected game is visible"));
+        let selected = number(focused_of(&rows, "►").expect("the selected game is visible"));
         assert_shown(h, &format!("Game {selected} of {GAMES}"));
         (
             number(&rows[0])..number(&rows[rows.len() - 1]) + 1,

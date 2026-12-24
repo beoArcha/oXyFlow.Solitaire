@@ -1,9 +1,12 @@
 //! The first scenarios of the in-process harness: the start, the way out and the fixed deal.
 
+use std::time::Duration;
+
+use oxysol_core::{DrawCount, Variant};
 use oxysol_tui::Screen;
 
-use crate::support::board::start_klondike;
-use crate::support::harness::Harness;
+use crate::support::board::{assert_shown, folder, returning, start_klondike};
+use crate::support::harness::{Harness, Setup};
 
 #[test]
 fn start_opens_the_menu_and_quit_ends_the_app() {
@@ -18,6 +21,21 @@ fn start_opens_the_menu_and_quit_ends_the_app() {
     assert!(!h.should_quit());
     assert!(h.click_text("Yes"), "the Yes button is drawn: {text}");
     assert!(h.should_quit());
+}
+
+/// The time a slow start takes must not show, or two harnesses with the same game differ.
+#[test]
+fn a_game_dealt_at_the_start_counts_its_time_on_the_harness_clock() {
+    let folder = folder();
+    let mut h = Setup {
+        start_game: Some(Variant::Klondike(DrawCount::One)),
+        ..returning(|_| {})
+    }
+    .open(folder.path());
+    h.advance(Duration::from_millis(999));
+    assert_shown(&mut h, "Time 0:00");
+    h.advance(Duration::from_millis(1));
+    assert_shown(&mut h, "Time 0:01");
 }
 
 #[test]

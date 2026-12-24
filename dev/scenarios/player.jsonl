@@ -1,0 +1,12 @@
+{"cmd":"start","game":"menu","sound":true,"include_state":false}
+{"cmd":"action","id":"settings","include_state":false}
+{"cmd":"action","id":"sound","include_state":false}
+{"cmd":"key","key":"Up","include_state":false}
+{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"snapshot","name":"silent","include_text":false,"include_state":false}
+{"cmd":"key","key":"Down","include_state":false}
+{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"snapshot","name":"playing","include_text":false,"include_state":false}
+{"cmd":"key","key":"End","include_state":false}
+{"cmd":"snapshot","name":"last-piece","include_text":false,"include_state":false}
+{"cmd":"quit"}

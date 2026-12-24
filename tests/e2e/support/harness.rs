@@ -1,7 +1,7 @@
 //! The in-process harness of decision T-12: the real `App` on a `TestBackend`, with
 //! `SqliteStorage` in a temporary folder, a recording `Audio` double and a fixed seed. The clock
-//! is an `Instant` base that only the tests advance, so no test depends on real time or on the
-//! home directory.
+//! is the instant the `App` was built at, and only the tests advance it, so no test depends on real
+//! time or on the home directory.
 
 use std::cell::{RefCell, RefMut};
 use std::path::{Path, PathBuf};
@@ -235,7 +235,7 @@ impl Harness {
         let (columns, rows) = setup.size;
         let mut terminal = Terminal::new(TestBackend::new(columns, rows))
             .expect("the harness terminal is created");
-        let now = Instant::now();
+        let now = app.now();
         app.handle(Input::Tick, now);
         terminal
             .draw(|frame| app.draw(frame))
