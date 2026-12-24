@@ -5,7 +5,7 @@ use oxysol_audio::{Assets, Audition, MAX_CLIPS};
 use oxysol_tui::audio::SoundSample;
 use oxysol_tui::settings::{CelebrationChoice, CelebrationFamilies};
 
-use super::sample::{Turns, clips, listen_plan, win_sound_id};
+use super::sample::{Turns, clips, listen_plan};
 use super::step::load_library;
 use super::*;
 
@@ -131,7 +131,7 @@ fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() 
         let expected: BTreeSet<&str> = CelebrationId::ALL
             .into_iter()
             .filter(|id| families.contains(id.family()))
-            .map(win_sound_id)
+            .map(CelebrationId::id)
             .collect();
         assert_eq!(first_sounds(&lib, SoundSample::Win(families)), expected);
         let chosen = clips(SoundSample::Win(families), &lib, 0);
@@ -140,6 +140,27 @@ fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() 
         };
         assert_eq!(chosen.piece, Some(id));
         assert_eq!(longest, LONGEST_WIN);
+    }
+}
+
+#[test]
+fn the_pieces_of_a_win_sample_are_all_different() {
+    let lib = library();
+    let random_in_winter = CelebrationFamilies {
+        winter_holidays: true,
+        ..CelebrationFamilies::CLASSIC
+    };
+    let choices = CelebrationChoice::ALL.map(CelebrationChoice::to_families);
+    for families in choices.into_iter().chain([random_in_winter]) {
+        let scenes = CelebrationId::ALL
+            .into_iter()
+            .filter(|id| families.contains(id.family()))
+            .count();
+        let played: BTreeSet<Option<&str>> = (0..)
+            .take(scenes)
+            .map(|turn| clips(SoundSample::Win(families), &lib, turn).piece)
+            .collect();
+        assert_eq!(played.len(), scenes, "{families:?}: {played:?}");
     }
 }
 

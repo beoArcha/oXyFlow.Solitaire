@@ -12,6 +12,8 @@ const IN_GAME_TAG: &str = "in-game";
 const MUSIC_PRIMARY_TAGS: [&str; 2] = [IN_GAME_TAG, "main-menu"];
 const MUSIC_GENRE_TAGS: [&str; 5] = ["jazz", "pop", "electro", "calm", "holiday"];
 const WIN_PRIMARY_TAGS: [&str; 2] = ["drums", "trumpets"];
+/// A win piece of the winter holidays has it next to the tag of its solo.
+const WIN_FURTHER_TAGS: [&str; 1] = ["winter"];
 const EFFECT_PRIMARY_TAGS: [&str; 2] = ["board", "interface"];
 const EFFECT_FURTHER_TAGS: [&str; 2] = ["move", "notice"];
 
@@ -56,6 +58,7 @@ fn is_known_tag(tag: &str) -> bool {
     MUSIC_PRIMARY_TAGS.contains(&tag)
         || MUSIC_GENRE_TAGS.contains(&tag)
         || WIN_PRIMARY_TAGS.contains(&tag)
+        || WIN_FURTHER_TAGS.contains(&tag)
         || EFFECT_PRIMARY_TAGS.contains(&tag)
         || EFFECT_FURTHER_TAGS.contains(&tag)
 }
@@ -111,7 +114,7 @@ fn check_win_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<Prob
     for &(tag, pos) in tags {
         if WIN_PRIMARY_TAGS.contains(&tag) {
             primaries.push((tag, pos));
-        } else {
+        } else if !WIN_FURTHER_TAGS.contains(&tag) {
             problems.push(Problem::new(
                 pos.line,
                 pos.column,

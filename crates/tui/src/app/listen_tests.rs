@@ -25,7 +25,7 @@ use crate::screens::settings::options::{Field, SoundField, SoundSlider};
 use crate::screens::settings::tabs::Tab;
 use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_doubles::sound_pieces;
+use crate::test_doubles::{sound_pieces, winter_win_pieces};
 use crate::test_support::{Harness, TRUE_COLOR};
 
 struct Spy {
@@ -114,6 +114,14 @@ impl Audio for SpyAudio {
 }
 
 fn open_sound_tab(settings: Settings, status: AudioStatus) -> (Harness, Rc<RefCell<Spy>>) {
+    open_sound_tab_with(settings, status, sound_pieces())
+}
+
+fn open_sound_tab_with(
+    settings: Settings,
+    status: AudioStatus,
+    pieces: Vec<PieceInfo>,
+) -> (Harness, Rc<RefCell<Spy>>) {
     set_locale(settings.locale);
     let storage = MemoryStorage {
         settings: Some(settings),
@@ -130,7 +138,7 @@ fn open_sound_tab(settings: Settings, status: AudioStatus) -> (Harness, Rc<RefCe
     }));
     h.app.audio = Box::new(SpyAudio {
         spy: Rc::clone(&spy),
-        pieces: sound_pieces(),
+        pieces,
         playing_piece: None,
     });
     h.app.apply(Effect::Goto(Screen::Settings));

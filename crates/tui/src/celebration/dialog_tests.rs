@@ -49,14 +49,13 @@ impl Shown {
             .collect()
     }
 
-    /// The color of the first cell of `text`.
-    pub(super) fn color_of(&self, text: &str) -> Color {
-        let (column, row) = self.place_of(text);
+    pub(super) fn color_at(&self, column: usize, row: usize) -> Color {
         let offset = |cells: usize| u16::try_from(cells).expect("on the screen");
         self.buffer[(self.rect.x + offset(column), self.rect.y + offset(row))].fg
     }
 
-    fn place_of(&self, text: &str) -> (usize, usize) {
+    /// The column and the row of the first cell of `text`.
+    pub(super) fn place_of(&self, text: &str) -> (usize, usize) {
         let rows = self.rows();
         let find = |(y, row): (usize, &String)| {
             row.find(text).map(|byte| (row[..byte].chars().count(), y))

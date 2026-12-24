@@ -213,3 +213,26 @@ fn a_main_menu_piece_has_one_genre_or_none() {
         vec![Problem::new(5, 21, ProblemKind::ConflictingGenreTags)]
     );
 }
+
+#[test]
+fn a_win_piece_may_be_one_of_the_winter_holidays() {
+    let tagged = |tags: &str| check_text(&EXAMPLE_SHEET.replace("tags drums", tags));
+    assert_eq!(tagged("tags drums winter"), Vec::new());
+    let alone = tagged("tags winter");
+    let has_no_solo =
+        |problem: &Problem| matches!(problem.kind, ProblemKind::MissingPrimaryTag { .. });
+    assert!(alone.iter().any(has_no_solo), "{alone:?}");
+
+    let song = valid_music_sheet("intro chorus verse chorus verse chorus outro", 6, "", 96);
+    assert_eq!(
+        check_text(&song.replace("tags in-game jazz", "tags in-game jazz winter")),
+        vec![Problem::new(
+            5,
+            19,
+            ProblemKind::TagNotAllowedForKind {
+                tag: "winter".to_owned(),
+                kind: "music",
+            }
+        )]
+    );
+}

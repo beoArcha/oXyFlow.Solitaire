@@ -1,0 +1,53 @@
+mst 1
+title "The Old Year Goes"
+description "The clock ticks its last second, one low stroke falls, and the whole town sings the old year out."
+kind win
+tags drums winter
+tempo 100
+time 2/4
+parts lead answer brass keys pad bell bass drums fireworks
+order intro main_1 main_2 outro
+
+# Solo drums: the clock ticks through the last bar before midnight.
+section intro
+drums     | h+s:8@92 h:8@84 h+s:8@98 s:16*2@62 |
+
+# One low stroke at midnight, then the first line of the refrain, plain.
+# F | F Dm | Gm7 C7 | F/A F7 | Bb
+section main_1
+lead      | R:4. D5:8@80 | C5:8.@90 A4:16@78 A4:8@82 F4:8@78 | G4:8.@88 F4:16@76 G4:8@82 D5:8@84 |
+lead      | C5:8.@92 A4:16@80 A4:8@84 C5:8@86 | D5:4.@94 D5:8@82 |
+brass     | F3+C4+F4:4.@58 R:8 | R:2 | R:2 | R:2 | R:8 F4+Bb4:8@46 D4+F4+Bb4:4@50 |
+keys      | R:2 | R:8 A3+C4+F4:8@38 R:8 A3+D4+F4:8@38 | R:8 Bb3+D4+F4:8@38 R:8 Bb3+E4:8@38 |
+keys      | R:8 A3+C4+F4:8@38 R:8 A3+Eb4+F4:8@38 | R:8 Bb3+D4+F4:8@40 R:8 Bb3+D4+F4:8@40 |
+pad       | F3+C4:2@30 | F3+C4:4@28 F3+D4:4@28 | G3+D4:4@28 G3+Bb3:4@28 | F3+C4:4@28 F3+A3:4@28 |
+pad       | F3+Bb3:2@30 |
+bell      | F5:4.@46 R:8 | R:2 | R:2 | R:2 | R:4 F5:8@34 D5:8@32 |
+bass      | F2:4.@74 R:8 | F2:4@62 D3:4@58 | G2:4@62 C3:4@58 | A2:4@62 F2:4@58 | Bb2:4@64 F2:4@58 |
+drums     | k+t+c:4.@88 s:16*2@40 | k:8@64 h:8@38 s:8@48 h:8@36 | % | % |
+drums     | k:8@66 h:8@38 s:8@50 s:16*2@44 |
+fireworks | r:4@44 b:4@48 | R:2 | R:4 r:4@38 | b:4@44 R:4 | R:4 r:4@40 |
+
+# Second line with bells above and a second voice below; it settles on a full F chord.
+# F/C Dm | Gm7 C7 | Bb C7 | F
+section main_2
+lead      | C5:8.@96 A4:16@84 A4:8@88 F4:8@82 | G4:8.@92 F4:16@80 G4:8@86 A4:8@88 |
+lead      | F4:8.@94 D4:16@82 D4:8@84 C4:8@82 | F4:4.@98 R:8 |
+answer    | A4:8.@60 F4:16@52 F4:8@54 D4:8@52 | D4:8.@58 D4:16@50 E4:8@54 F4:8@54 |
+answer    | D4:8.@58 Bb3:16@50 Bb3:8@52 Bb3:8@52 | A3:4.@60 R:8 |
+brass     | R:4 A3+D4+F4:4@50 | R:4 Bb3+E4+G4:4@50 | D4+F4+Bb4:4@54 Bb3+E4+G4:4@54 |
+brass     | A3+C4+F4:4.@60 R:8 |
+keys      | R:8 A3+C4+F4:8@40 R:8 A3+D4+F4:8@40 | R:8 Bb3+D4+F4:8@40 R:8 Bb3+E4+G4:8@40 |
+keys      | R:8 Bb3+D4+F4:8@40 R:8 Bb3+E4+G4:8@40 | A3+C4+F4:4.@42 R:8 |
+pad       | F3+C4:4@30 F3+D4:4@30 | G3+D4:4@30 G3+Bb3:4@30 | F3+Bb3:4@30 G3+Bb3:4@30 |
+pad       | F3+C4:4.@32 R:8 |
+bell      | C6:8.@44 A5:16@36 A5:8@38 F5:8@36 | G5:8.@42 F5:16@34 G5:8@38 A5:8@38 |
+bell      | F5:8.@42 D5:16@34 D5:8@36 C5:8@36 | F5:4.@46 R:8 |
+bass      | C3:4@66 D3:4@62 | G2:4@66 C3:4@62 | Bb2:4@66 C3:4@64 | F2:4.@72 R:8 |
+drums     | k+c:8@76 h:8@40 s:8@52 h:8@38 | k:8@68 h:8@40 s:8@52 h:8@38 |
+drums     | k:8@70 h:8@40 s:8@54 s:16*2@48 | k+c:4.@84 R:8 |
+fireworks | b:4@48 R:4 | R:4 r:4@42 | b:4@46 r:4@42 | r+b:4@52 R:4 |
+
+# The clock goes on by itself: the first seconds of the new year.
+section outro
+drums     | h+s:8@84 h:8@72 h+s:8@62 R:8 |

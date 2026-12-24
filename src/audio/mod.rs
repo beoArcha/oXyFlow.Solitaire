@@ -211,7 +211,7 @@ pub(crate) const fn cue_sound_id(cue: SoundCue) -> &'static str {
         SoundCue::MenuToggle => "menu_toggle",
         SoundCue::MenuStep(channel) => step::sound_id(channel),
         SoundCue::MenuUnavailable => "menu_unavailable",
-        SoundCue::Celebration(id) => sample::win_sound_id(id),
+        SoundCue::Celebration(id) => id.id(),
     }
 }
 

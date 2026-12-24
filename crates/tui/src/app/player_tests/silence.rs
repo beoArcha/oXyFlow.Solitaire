@@ -6,6 +6,7 @@ use crate::action::SettingsCommand;
 use crate::i18n::t;
 use crate::input::primary_key;
 use crate::settings::{CelebrationChoice, CelebrationFamily};
+use crate::test_doubles::winter_win_pieces;
 
 fn music_on() -> Settings {
     let mut settings = Settings::default();
@@ -144,4 +145,37 @@ fn the_row_shows_no_listen_button() {
     );
     assert!(!player.has_line(&listen));
     assert!(player.has_line(&t("settings.desc.player")));
+}
+
+#[test]
+fn winter_and_classic_win_pieces_are_allowed_when_the_celebration_may_take_them() {
+    let random = music_on();
+    let mut with_genre = random.clone();
+    with_genre.audio.genres.holiday = true;
+    let mut chosen = random.clone();
+    chosen.celebrations = CelebrationChoice::WinterHolidays.to_families();
+    let mut drums = with_genre.clone();
+    drums.celebrations = CelebrationChoice::DrumRoll.to_families();
+    let pieces: Vec<PieceInfo> = sound_pieces()
+        .into_iter()
+        .filter(|piece| piece.id.starts_with("trumpets"))
+        .chain(winter_win_pieces())
+        .collect();
+    for (settings, trumpets, winter) in [
+        (random, " On ", " Off "),
+        (with_genre, " On ", " On "),
+        (chosen, " Off ", " On "),
+        (drums, " Off ", " Off "),
+    ] {
+        let mut player = Player::open_with(settings, AudioStatus::Ready, pieces.clone());
+        for (title, group, allowed) in [
+            ("Kings in Order", "Trumpets", trumpets),
+            ("Royal Finish", "Trumpets", trumpets),
+            ("The Old Year Goes", "Winter holidays", winter),
+            ("Stockings by the Fire", "Winter holidays", winter),
+        ] {
+            let row = player.line_of(title).expect("drawn");
+            assert!(row.contains(group) && row.contains(allowed), "{row}");
+        }
+    }
 }

@@ -4,13 +4,43 @@
 use super::App;
 use crate::action::Screen;
 use crate::audio::{MusicGenre, PieceInfo, SoundSample};
-use crate::settings::{CelebrationChoice, SoundField};
+use crate::settings::{CelebrationChoice, CelebrationFamilies, CelebrationFamily, SoundField};
 use crate::view::PlayingPiece;
 
-const WIN_FAMILIES: [(&str, &str); 2] = [
-    ("drums", CelebrationChoice::DrumRoll.label_key()),
-    ("trumpets", CelebrationChoice::Trumpets.label_key()),
+/// The tags of the win families. A winter piece also has the tag of its solo, so `winter` is first.
+const WIN_FAMILIES: [(&str, CelebrationFamily); 3] = [
+    ("winter", CelebrationFamily::WinterHolidays),
+    ("drums", CelebrationFamily::DrumRoll),
+    ("trumpets", CelebrationFamily::Trumpets),
 ];
+
+/// What the interface names a piece by. The piece of the main menu without a genre is in none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum PieceGroup {
+    Genre(MusicGenre),
+    Win(CelebrationFamily),
+}
+
+impl PieceGroup {
+    pub(super) fn of(piece: &PieceInfo) -> Option<Self> {
+        let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
+        let family = WIN_FAMILIES
+            .into_iter()
+            .find(|(tag, _)| piece.tags.iter().any(|candidate| candidate == tag));
+        genre
+            .map(Self::Genre)
+            .or(family.map(|(_, family)| Self::Win(family)))
+    }
+
+    pub(super) const fn label_key(self) -> &'static str {
+        match self {
+            Self::Genre(genre) => genre.label_key(),
+            Self::Win(family) => {
+                CelebrationChoice::from_families(CelebrationFamilies::only(family)).label_key()
+            }
+        }
+    }
+}
 
 impl App {
     /// Starts the sample of the focused row, stops it while it plays, or switches to it from the
@@ -89,30 +119,10 @@ impl App {
 }
 
 fn piece_line(piece: &PieceInfo, pieces: &[PieceInfo]) -> Option<PlayingPiece> {
-    let (tag, group_key) = piece_group(piece)?;
-    piece_in_group(piece, pieces, tag, group_key)
-}
-
-/// The tag and the localization key of the genre or the win family of `piece`; `None` for a piece
-/// of neither, as the one of the main menu.
-pub(super) fn piece_group(piece: &PieceInfo) -> Option<(&'static str, &'static str)> {
-    if let Some(genre) = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag)) {
-        return Some((genre.id(), genre.label_key()));
-    }
-    WIN_FAMILIES
-        .into_iter()
-        .find(|(tag, _)| piece.tags.iter().any(|candidate| candidate == tag))
-}
-
-fn piece_in_group(
-    piece: &PieceInfo,
-    pieces: &[PieceInfo],
-    tag: &str,
-    group_key: &'static str,
-) -> Option<PlayingPiece> {
+    let group = PieceGroup::of(piece)?;
     let matching: Vec<&PieceInfo> = pieces
         .iter()
-        .filter(|candidate| candidate.tags.iter().any(|candidate| candidate == tag))
+        .filter(|candidate| PieceGroup::of(candidate) == Some(group))
         .collect();
     let index = matching
         .iter()
@@ -120,7 +130,7 @@ fn piece_in_group(
         + 1;
     Some(PlayingPiece {
         title: piece.title.clone(),
-        group_key,
+        group_key: group.label_key(),
         index,
         count: matching.len(),
     })
