@@ -12,11 +12,12 @@ use super::no_moves::DeadEnd;
 use super::{SearchProgress, no_moves, pause, search};
 use crate::action::{Nav, SearchCommand};
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse;
+use crate::screens::ViewCtx;
 use crate::screens::focus::{step, tab_forward};
-use crate::screens::{Effect, ViewCtx};
 
 /// The buttons of the no-moves dialog that offers Undo.
 #[cfg(feature = "dev")]

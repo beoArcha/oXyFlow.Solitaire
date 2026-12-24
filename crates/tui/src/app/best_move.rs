@@ -7,7 +7,7 @@ use oxysol_core::{GameOptions, Move, Session, Variant};
 
 use super::App;
 use super::winnable::{Asked, Spot, Stage};
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::solver::{DealCheck, Proof};
 
 /// A proven winning line from `base`, kept while the player follows it forward.

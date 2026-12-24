@@ -7,7 +7,7 @@ use thiserror::Error;
 
 use super::{App, Modal};
 use crate::action::Screen;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::screens::board::PlayError;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};

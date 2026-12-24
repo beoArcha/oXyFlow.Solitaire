@@ -234,7 +234,7 @@ impl Headless {
         let rows_before = self.history_rows();
         self.sync_wall_ms();
         self.app.handle(Input::Tick, self.clock.now());
-        self.app.apply(crate::screens::Effect::Start {
+        self.app.apply(crate::effect::Effect::Start {
             variant,
             seed,
             undo_allowed,

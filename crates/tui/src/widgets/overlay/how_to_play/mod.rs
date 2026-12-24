@@ -34,9 +34,9 @@ pub use self::view::{draw, geometry_for, text_rows_for};
 use super::dialog;
 use super::help;
 use crate::action::Nav;
+use crate::effect::Effect;
 use crate::layout::InterfaceSize;
 use crate::mouse;
-use crate::screens::Effect;
 use crate::widgets::scrollbar;
 
 const PAGE_LINES: i32 = 19;

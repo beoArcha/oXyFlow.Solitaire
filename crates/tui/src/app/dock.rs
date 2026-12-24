@@ -7,8 +7,8 @@ use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::action::{Action, DockCommand, Nav, Screen};
+use crate::effect::Effect;
 use crate::mouse::{self, left_press};
-use crate::screens::Effect;
 use crate::settings::DockSide;
 use crate::widgets::overlay;
 

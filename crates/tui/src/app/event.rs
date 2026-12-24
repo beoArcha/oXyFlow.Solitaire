@@ -10,12 +10,13 @@ use ratatui::layout::Rect;
 use super::{App, Modal};
 use crate::action::{Action, BoardCommand, BoardInput, Nav, Screen, WorkCommand};
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
+use crate::effect::Effect;
 use crate::input::{
     Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
     without_caps_lock,
 };
 use crate::mouse::left_press;
-use crate::screens::{Effect, ViewCtx};
+use crate::screens::ViewCtx;
 use crate::widgets::overlay;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::too_small::is_too_small;

@@ -20,10 +20,11 @@ use super::win_controls::{
 use super::win_layout::{WinLayout, layout_for, main_buttons};
 use crate::action::{Action, Nav, Screen};
 use crate::celebration::CelebrationId;
+use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
+use crate::screens::ViewCtx;
 use crate::screens::focus::tab_forward;
-use crate::screens::{Effect, ViewCtx};
 use crate::theme::Token;
 
 pub use super::win_sound::WinState;

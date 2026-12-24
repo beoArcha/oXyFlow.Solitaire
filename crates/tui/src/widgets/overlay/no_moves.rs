@@ -4,8 +4,8 @@
 use super::dialog::{Button, Text};
 use super::{MENU_KEY, NEW_GAME_KEY, RESTART_KEY};
 use crate::action::{BoardCommand, BoardInput, Screen};
+use crate::effect::Effect;
 use crate::i18n::t;
-use crate::screens::Effect;
 
 /// Which dead end the dialog names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

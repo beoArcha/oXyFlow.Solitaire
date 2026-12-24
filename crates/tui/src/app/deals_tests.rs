@@ -401,7 +401,7 @@ fn chosen_origin_obeys_its_check_decision_without_rechecking() {
 #[test]
 fn stub_solver_receives_game_options_on_queries() {
     use crate::app::deals::Origin;
-    use crate::screens::stats::Target;
+    use crate::effect::CheckTarget;
     use crate::storage::GameId;
     use oxysol_core::{GameOptions, StockPasses};
 
@@ -444,7 +444,7 @@ fn stub_solver_receives_game_options_on_queries() {
     );
 
     h.solver.borrow_mut().submitted.clear();
-    h.app.start_stats_check(vec![Target {
+    h.app.start_stats_check(vec![CheckTarget {
         game: GameId(1),
         variant: KLONDIKE,
         seed: 11,

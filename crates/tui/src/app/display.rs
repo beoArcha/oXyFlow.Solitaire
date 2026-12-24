@@ -5,7 +5,7 @@ use super::App;
 use super::font::{ConsoleFont, NullConsoleFont};
 use super::priority::PriorityDeps;
 use crate::console::{CardFontState, FontFacts};
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::settings::{Decision, GlyphMode, Settings, TerminalKind, decide};
 use crate::widgets::overlay::{GraphicsCheck, TextDialog};
 

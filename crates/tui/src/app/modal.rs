@@ -2,7 +2,8 @@
 
 use super::{App, Modal};
 use crate::dialog::DialogRequest;
-use crate::screens::{Effect, ViewCtx};
+use crate::effect::Effect;
+use crate::screens::ViewCtx;
 use crate::widgets::overlay::{self, GuideWindow, MovesWindow, PlayerWindow, QuickOptions};
 
 impl App {

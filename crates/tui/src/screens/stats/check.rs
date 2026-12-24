@@ -5,35 +5,14 @@
 
 use std::time::Instant;
 
-use oxysol_core::{GameOptions, Variant};
-
 use super::{Notice, StatsScreen};
 use crate::action::WorkCommand;
+use crate::effect::CheckTarget;
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::solver::{Answer, solver_covers};
 use crate::storage::{GameId, GameRecord};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
-
-/// A game the statistics screen asks the solver about: its history row and its deal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Target {
-    pub game: GameId,
-    pub variant: Variant,
-    pub seed: u64,
-    pub options: GameOptions,
-}
-
-impl Target {
-    fn of(record: &GameRecord) -> Self {
-        Self {
-            game: record.id,
-            variant: record.variant,
-            seed: record.seed,
-            options: record.options,
-        }
-    }
-}
 
 /// The checks in flight: one job per query, as `(query id, game)`. Query ids grow in submission
 /// order, so the jobs stay sorted by id.
@@ -77,12 +56,12 @@ impl StatsScreen {
         } else {
             self.selected().into_iter().collect()
         };
-        let targets: Vec<Target> = picked
+        let targets: Vec<CheckTarget> = picked
             .into_iter()
             .filter(|record| {
                 record.proof.is_none() && solver_covers(record.variant, record.options)
             })
-            .map(Target::of)
+            .map(CheckTarget::of)
             .collect();
         if targets.is_empty() {
             self.notice = Some(if all {

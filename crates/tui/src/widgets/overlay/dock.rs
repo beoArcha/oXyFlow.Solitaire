@@ -23,9 +23,9 @@ mod dock_tests;
 pub mod dock_view;
 #[cfg(test)]
 mod hint_tests;
+use crate::effect::Effect;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::mouse;
-use crate::screens::Effect;
 use crate::settings::DockSide;
 
 /// Narrowest docked window at the default scale.
