@@ -46,17 +46,15 @@ fn left_and_right_step_through_the_languages_and_wrap() {
 }
 
 #[test]
-fn down_and_enter_open_the_list_on_the_current_language() {
-    for action in [Nav::Down, Nav::Select] {
-        let mut picker = LanguagePicker::new();
-        assert_eq!(picker.on_action(action, Locale::PlPl), None);
-        assert!(picker.is_open());
-        assert_eq!(
-            picker.on_action(Nav::Select, Locale::PlPl),
-            Some(Locale::PlPl)
-        );
-        assert!(!picker.is_open());
-    }
+fn enter_opens_the_list_on_the_current_language() {
+    let mut picker = LanguagePicker::new();
+    assert_eq!(picker.on_action(Nav::Select, Locale::PlPl), None);
+    assert!(picker.is_open());
+    assert_eq!(
+        picker.on_action(Nav::Select, Locale::PlPl),
+        Some(Locale::PlPl)
+    );
+    assert!(!picker.is_open());
 }
 
 #[test]

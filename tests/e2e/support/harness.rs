@@ -334,8 +334,13 @@ impl Harness {
                 let mut covered = 0;
                 for x in 0..area.width {
                     let symbol = buffer[(x, y)].symbol();
-                    line.push_str(if covered > 0 { " " } else { symbol });
-                    covered = covered.max(width(symbol)).saturating_sub(1);
+                    if covered > 0 {
+                        line.push(' ');
+                        covered -= 1;
+                    } else {
+                        line.push_str(symbol);
+                        covered = width(symbol).saturating_sub(1);
+                    }
                 }
                 line
             })
