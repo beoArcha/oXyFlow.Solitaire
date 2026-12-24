@@ -11,7 +11,6 @@ use super::listen::{ListenDecision, listen_decision};
 use super::options::Field;
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
-use super::values::unavailable_reason_key;
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::theme::Token;
@@ -52,7 +51,7 @@ impl SettingsScreen {
         let focused = self.focused_field();
         let on_sound_row = matches!(focused, Some(Field::Sound(_)));
         on_sound_row
-            .then(|| unavailable_reason_key(ctx.audio_status))
+            .then(|| ctx.audio_status.unavailable_reason_key())
             .flatten()
             .map(|key| t(key).into_owned())
     }

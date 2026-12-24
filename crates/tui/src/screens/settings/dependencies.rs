@@ -1,52 +1,15 @@
 //! Switch dependencies between settings rows: one rule names the switch that blocks a row, and
-//! every check (drawing, focus skipping, clicks, focus repair and quick options) queries it.
+//! every check of the screen (drawing, focus skipping, clicks and focus repair) queries it. The
+//! rules of the sound rows and the aids are in `settings`, where quick options ask them too.
 
-use super::options::{Field, SoundField};
+use super::options::Field;
 use super::values::is_unavailable;
-use crate::audio::AudioChannel;
 use crate::console::FontFacts;
 use crate::screens::ViewCtx;
-use crate::settings::{Aid, AidBlocker, Aids, AuraStyle, HintMode, Settings};
-
-const fn dependent_sound_switch(
-    sound: SoundField,
-    sound_enabled: bool,
-    music_enabled: bool,
-) -> Option<Field> {
-    match sound {
-        SoundField::Style => {
-            if sound_enabled {
-                None
-            } else {
-                Some(Field::Sound(SoundField::MASTER))
-            }
-        }
-        SoundField::Slider(super::options::SoundSlider::Master)
-        | SoundField::Celebration
-        | SoundField::Player => None,
-        SoundField::Slider(super::options::SoundSlider::Channel(
-            AudioChannel::Music | AudioChannel::Game | AudioChannel::Win | AudioChannel::Menu,
-        )) => {
-            if sound_enabled {
-                None
-            } else {
-                Some(Field::Sound(SoundField::MASTER))
-            }
-        }
-        SoundField::MusicPlace | SoundField::Genre(..) | SoundField::FadesOnWin => {
-            if !sound_enabled {
-                Some(Field::Sound(SoundField::MASTER))
-            } else if !music_enabled {
-                Some(Field::Sound(SoundField::MUSIC))
-            } else {
-                None
-            }
-        }
-    }
-}
+use crate::settings::{AidBlocker, AuraStyle, HintMode, Settings};
 
 /// The switch row whose setting blocks `field`, regardless of device availability.
-pub(crate) const fn dependent_switch_with_hint(
+const fn dependent_switch(
     field: Field,
     sound_enabled: bool,
     music_enabled: bool,
@@ -55,7 +18,10 @@ pub(crate) const fn dependent_switch_with_hint(
     hint_mode: HintMode,
 ) -> Option<Field> {
     match field {
-        Field::Sound(sound) => dependent_sound_switch(sound, sound_enabled, music_enabled),
+        Field::Sound(sound) => match sound.blocker(sound_enabled, music_enabled) {
+            Some(switch) => Some(Field::Sound(switch)),
+            None => None,
+        },
         Field::AuraColour | Field::AuraSize => match aura_style {
             AuraStyle::MarksOnly => Some(Field::AuraStyle),
             AuraStyle::Halo | AuraStyle::Frame => None,
@@ -95,44 +61,6 @@ pub(crate) const fn dependent_switch_with_hint(
     }
 }
 
-pub(crate) const fn dependent_switch(
-    field: Field,
-    sound_enabled: bool,
-    music_enabled: bool,
-    aura_style: AuraStyle,
-    quick_move: bool,
-) -> Option<Field> {
-    dependent_switch_with_hint(
-        field,
-        sound_enabled,
-        music_enabled,
-        aura_style,
-        quick_move,
-        HintMode::Player,
-    )
-}
-
-/// The switch row that blocks `field` from raw switch values and device capabilities.
-pub(crate) fn blocking_switch_parts(
-    field: Field,
-    (sound_enabled, music_enabled, aura_style, quick_move): (bool, bool, AuraStyle, bool),
-    audio_available: bool,
-    facts: FontFacts,
-) -> Option<Field> {
-    if is_unavailable(field, audio_available, facts) {
-        return None;
-    }
-    dependent_switch(field, sound_enabled, music_enabled, aura_style, quick_move)
-}
-
-/// The aid switch that blocks `aid`, using the same rule as Settings.
-pub(crate) const fn blocking_aid(aid: Aid, aids: &Aids) -> Option<Aid> {
-    match aid.blocker(AuraStyle::Halo, aids.quick_move, aids.hint_mode) {
-        Some(AidBlocker::Aid(switch)) => Some(switch),
-        Some(AidBlocker::AuraStyle) | None => None,
-    }
-}
-
 /// The switch row that blocks `field` under these settings and device capabilities. Unavailable
 /// rows stay reachable so their description explains why and are never blocked at the same time.
 pub(super) fn blocking_switch(
@@ -144,7 +72,7 @@ pub(super) fn blocking_switch(
     if is_unavailable(field, audio_available, facts) {
         return None;
     }
-    dependent_switch_with_hint(
+    dependent_switch(
         field,
         settings.audio.enabled,
         settings.audio.music.enabled,

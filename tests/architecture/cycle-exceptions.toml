@@ -3,5 +3,5 @@
 [[exception]]
 package = "oxysol-tui"
 modules = ["screens", "widgets"]
-reason = "widgets reaches screens (Effect, ViewCtx, focus, and the sound and aid rules of the settings rows); the next steps of P9-48 move these types to leaf modules"
+reason = "widgets reaches screens (Effect, ViewCtx and focus); the next steps of P9-48 move these types to leaf modules"
 card = "P9-48"

@@ -7,9 +7,8 @@ use ratatui::layout::Rect;
 use super::{App, Modal};
 use crate::app::listen::piece_group;
 use crate::audio::{AudioStatus, MusicGenre, MusicPlace, PieceInfo};
-use crate::screens::settings::options::{SoundField, Step};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
-use crate::settings::{CelebrationFamily, Settings};
+use crate::settings::{CelebrationFamily, Settings, SoundField, Step};
 use crate::widgets::overlay::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
 
 const TAG_WIN: &str = "win";

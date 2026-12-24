@@ -10,15 +10,11 @@ use super::quick_options::{
 };
 use crate::action::Nav;
 use crate::audio::ChannelSettings;
-use crate::console::FontFacts;
 use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
-use crate::screens::settings::dependencies::blocking_switch_parts;
-use crate::screens::settings::options::{Field, SoundField};
-use crate::screens::settings::unavailable_reason_key;
-use crate::settings::AuraStyle;
+use crate::settings::SoundField;
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
@@ -34,18 +30,10 @@ const ROW_CHROME_COLUMNS: usize = 4;
 const BLOCKED_PARENS_COLUMNS: usize = 2;
 
 pub(super) fn is_music_blocked(state: &QuickOptions) -> bool {
-    blocking_switch_parts(
-        Field::Sound(SoundField::MUSIC),
-        (
-            state.sound.enabled,
-            state.music.enabled,
-            AuraStyle::Halo,
-            true,
-        ),
-        state.audio_available,
-        FontFacts::default(),
-    )
-    .is_some()
+    state.audio_available
+        && SoundField::MUSIC
+            .blocker(state.sound.enabled, state.music.enabled)
+            .is_some()
 }
 
 /// Handles a key that belongs to the Sound or Music row; `false` leaves it to the rest of the
@@ -187,7 +175,7 @@ pub(super) fn description(focus: usize, ctx: &ViewCtx<'_>) -> Option<String> {
         MUSIC => "board.options.music_desc",
         _ => return None,
     };
-    Some(t(unavailable_reason_key(ctx.audio_status).unwrap_or(key)).into_owned())
+    Some(t(ctx.audio_status.unavailable_reason_key().unwrap_or(key)).into_owned())
 }
 
 fn row_text(

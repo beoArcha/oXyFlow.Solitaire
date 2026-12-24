@@ -1,6 +1,7 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
-use super::sound_rows::{MAX_LEVEL, SoundSlider};
+use super::sound_rows::MAX_LEVEL;
+use crate::settings::SoundSlider;
 
 /// The most characters the typed level field holds: the three digits of 100, the highest level.
 pub(super) const MAX_TYPED_CHARS: usize = 3;

@@ -11,7 +11,7 @@ use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
 use crate::screens::Effect;
 use crate::screens::focus::{step, tab_forward};
-use crate::screens::settings::options::Step;
+use crate::settings::Step;
 use crate::widgets::scrollbar;
 
 /// Rows of the list one wheel notch scrolls.

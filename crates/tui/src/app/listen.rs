@@ -5,8 +5,7 @@ use super::App;
 use crate::action::Screen;
 use crate::audio::{MusicGenre, PieceInfo, SoundSample};
 use crate::screens::PlayingPiece;
-use crate::screens::settings::options::Field;
-use crate::settings::CelebrationChoice;
+use crate::settings::{CelebrationChoice, SoundField};
 
 const WIN_FAMILIES: [(&str, &str); 2] = [
     ("drums", CelebrationChoice::DrumRoll.label_key()),
@@ -74,7 +73,7 @@ impl App {
             .and_then(|piece| piece_line(piece, pieces));
     }
 
-    fn wanted_sample(&self) -> Option<(Field, SoundSample)> {
+    fn wanted_sample(&self) -> Option<(SoundField, SoundSample)> {
         let in_reach = !self.quit
             && self.screen == Screen::Settings
             && !self.modal_takes_keys()

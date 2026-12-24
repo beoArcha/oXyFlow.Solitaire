@@ -272,7 +272,7 @@ pub(super) fn draw_list(
         {
             let playing = ctx
                 .playing_sample
-                .is_some_and(|playing| playing.field == field);
+                .is_some_and(|playing| Field::Sound(playing.field) == field);
             let icon = Rect::new(
                 cell.x
                     .saturating_add(text_width)

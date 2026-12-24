@@ -345,7 +345,8 @@ fn without_sound_no_sound_controls_are_shown_shaped_or_keyed() {
         let reason = reason_key
             .map(|key| t(key).into_owned())
             .or_else(|| {
-                crate::screens::settings::unavailable_reason_key(status)
+                status
+                    .unavailable_reason_key()
                     .map(|key| t(key).into_owned())
             })
             .unwrap_or_default();

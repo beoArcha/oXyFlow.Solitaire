@@ -95,6 +95,17 @@ impl AudioStatus {
     pub const fn is_ready(self) -> bool {
         matches!(self, Self::Ready)
     }
+
+    /// Localization key of the reason why sound is unavailable; `None` when it is available.
+    pub(crate) const fn unavailable_reason_key(self) -> Option<&'static str> {
+        match self {
+            Self::Ready => None,
+            Self::RemoteSession => Some("settings.audio.remote"),
+            Self::NotBuilt => Some("settings.audio.not_built"),
+            Self::NoDevice => Some("settings.audio.no_device"),
+            Self::StyleFailed => Some("settings.audio.style_failed"),
+        }
+    }
 }
 
 /// A sound style the settings offer: its folder id and the name its `style.toml` gives.

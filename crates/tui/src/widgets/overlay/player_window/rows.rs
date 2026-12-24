@@ -15,7 +15,7 @@ use crate::input::primary_key;
 use crate::mouse::{self, contains};
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
-use crate::screens::settings::options::Step;
+use crate::settings::Step;
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};

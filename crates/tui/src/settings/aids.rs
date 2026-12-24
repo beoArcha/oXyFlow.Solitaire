@@ -164,6 +164,14 @@ impl Aid {
         }
     }
 
+    /// The aid that blocks this aid under `aids`; an aura style never counts, since it is no aid.
+    pub(crate) const fn blocking_aid(self, aids: &Aids) -> Option<Aid> {
+        match self.blocker(AuraStyle::Halo, aids.quick_move, aids.hint_mode) {
+            Some(AidBlocker::Aid(switch)) => Some(switch),
+            Some(AidBlocker::AuraStyle) | None => None,
+        }
+    }
+
     /// Whether the aid is on; the aura counts as on when it is full. The two choice rows are
     /// always on so they step rather than toggle the menu cue.
     pub const fn is_on(self, aids: &Aids) -> bool {

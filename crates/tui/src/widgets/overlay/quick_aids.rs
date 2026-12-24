@@ -10,7 +10,6 @@ use super::quick_options::{AID_START, QuickOptions, leaders, row_style};
 use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::screens::focus::marker;
-use crate::screens::settings::dependencies::blocking_aid;
 use crate::settings::{Aid, Aids};
 use crate::theme::Token;
 
@@ -29,7 +28,7 @@ pub(super) fn index_of(aid: Aid) -> Option<usize> {
 
 pub(super) fn blocking_index(aids: &Aids, index: usize) -> Option<usize> {
     aid_at(index)
-        .and_then(|aid| blocking_aid(aid, aids))
+        .and_then(|aid| aid.blocking_aid(aids))
         .and_then(index_of)
 }
 
@@ -81,7 +80,7 @@ pub(super) fn draw(
 ) {
     for (offset, (aid, row)) in Aid::ALL.iter().zip(rows.iter().skip(AID_START)).enumerate() {
         let index = AID_START + offset;
-        let blocked = blocking_aid(*aid, &state.aids).is_some();
+        let blocked = aid.blocking_aid(&state.aids).is_some();
         let focused = !blocked && index == state.focus;
         let text = row_text(*aid, state, focused, blocked, columns, ctx);
         let style = if blocked {

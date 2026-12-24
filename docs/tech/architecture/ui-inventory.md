@@ -458,7 +458,7 @@ Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/sett
 `audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all
 canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes with ←/→ or Enter. Rows that need the sound output are locked
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
-skipped (`screens/settings/dependencies.rs`).
+skipped (`screens/settings/dependencies.rs`; the rule of the sound rows is `SoundField::blocker` in `settings/sound_field.rs`).
 
 These rows of the Sound tab end with a listen button of three columns (`[♪]` silent, `[■]` while its
 sample plays, ASCII `[p]`/`[#]`; the playing form is also bold, and `Accent` on a row without the focus): Timbre, Music, the

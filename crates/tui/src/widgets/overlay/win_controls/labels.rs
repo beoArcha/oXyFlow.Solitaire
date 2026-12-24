@@ -9,7 +9,6 @@ use crate::action::Nav;
 use crate::audio::ChannelSettings;
 use crate::i18n::{t, tf};
 use crate::input::{KeySpec, primary_key};
-use crate::screens::settings::unavailable_reason_key;
 use crate::text::width as text_width;
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
@@ -110,7 +109,9 @@ pub(in crate::widgets::overlay) fn mute_row_max_width(win: &WinState, marker_col
 
 pub(in crate::widgets::overlay) fn reason_text(win: &WinState) -> Option<String> {
     if !win.audio_status.is_ready() {
-        unavailable_reason_key(win.audio_status).map(|key| t(key).into_owned())
+        win.audio_status
+            .unavailable_reason_key()
+            .map(|key| t(key).into_owned())
     } else if !win.sound_enabled {
         Some(t("common.dialog.win_sound_off").into_owned())
     } else {

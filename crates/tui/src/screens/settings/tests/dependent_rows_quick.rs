@@ -5,14 +5,15 @@ use std::time::Instant;
 use oxysol_core::{DrawCount, Variant};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
-use ratatui::crossterm::event::KeyCode;
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+use super::super::dependencies::blocking_switch;
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::dependent_rows::{focused_field_of, open_with};
 use super::{focus_in_tab, switch_to_tab};
 use crate::Modal;
-use crate::action::Screen;
+use crate::action::{Action, Nav, Screen};
 use crate::app::FontFacts;
 use crate::audio::{AudioStatus, MusicGenre, SoundCue};
 use crate::caps::ColorDepth;
@@ -26,11 +27,144 @@ use crate::theme::{Theme, ThemeId};
 use crate::widgets::overlay::{self, BoardView, QuickOptions};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
+const SOUND_ROW: usize = 0;
+const MUSIC_ROW: usize = 1;
+const FIRST_AID: usize = 2;
+/// Every pair of the Sound and the Music switch.
+const SWITCHES: [(bool, bool); 4] = [(true, true), (true, false), (false, true), (false, false)];
+
+fn settings_with(sound_enabled: bool, music_enabled: bool) -> Settings {
+    let mut settings = Settings::default();
+    settings.audio.enabled = sound_enabled;
+    settings.audio.music.enabled = music_enabled;
+    settings
+}
 
 fn quick_focus(h: &Harness) -> Option<usize> {
     match h.app.modal() {
         Some(Modal::Quick(state)) => Some(state.focus),
         _ => None,
+    }
+}
+
+fn quick_lines(modal: &Modal, settings: &Settings, audio_status: AudioStatus) -> Vec<String> {
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings,
+        caps: &TRUE_COLOR,
+        audio_status,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: FontFacts::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+    };
+    let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    term.draw(|frame| {
+        overlay::draw(frame, frame.area(), modal, &BoardView::None, &ctx);
+    })
+    .unwrap_or_else(|never| match never {});
+    crate::test_support::buffer_lines(term.backend().buffer())
+}
+
+fn find_music(lines: &[String]) -> &str {
+    lines
+        .iter()
+        .find(|line| line.contains(&*t("settings.row.music_enabled")))
+        .expect("music line")
+}
+
+fn step_up_from_the_first_aid(modal: &mut Modal) -> Option<usize> {
+    if let Modal::Quick(state) = modal {
+        state.focus = FIRST_AID;
+    }
+    let key = KeyEvent::new(KeyCode::Up, KeyModifiers::NONE);
+    assert_eq!(
+        overlay::handle(modal, &key, Some(Action::Nav(Nav::Up))),
+        None
+    );
+    match modal {
+        Modal::Quick(state) => Some(state.focus),
+        _ => None,
+    }
+}
+
+fn expected_blocker(
+    sound: SoundField,
+    audio_status: AudioStatus,
+    sound_enabled: bool,
+    music_enabled: bool,
+) -> Option<Field> {
+    let under_music = matches!(
+        sound,
+        SoundField::MusicPlace | SoundField::Genre(_) | SoundField::FadesOnWin
+    );
+    let independent = matches!(
+        sound,
+        SoundField::MASTER | SoundField::Celebration | SoundField::Player
+    );
+    if independent || !audio_status.is_ready() {
+        None
+    } else if !sound_enabled {
+        Some(Field::Sound(SoundField::MASTER))
+    } else if under_music && !music_enabled {
+        Some(Field::Sound(SoundField::MUSIC))
+    } else {
+        None
+    }
+}
+
+#[test]
+fn settings_block_the_sound_rows_under_the_same_switches_with_and_without_output() {
+    for audio_status in [AudioStatus::Ready, AudioStatus::NoDevice] {
+        for (sound_enabled, music_enabled) in SWITCHES {
+            let settings = settings_with(sound_enabled, music_enabled);
+            for sound in SoundField::ALL {
+                assert_eq!(
+                    blocking_switch(
+                        Field::Sound(sound),
+                        &settings,
+                        audio_status.is_ready(),
+                        FontFacts::default()
+                    ),
+                    expected_blocker(sound, audio_status, sound_enabled, music_enabled),
+                    "{audio_status:?} sound {sound_enabled} music {music_enabled} {sound:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn quick_options_skip_music_without_sound_but_reach_it_and_say_why_without_output() {
+    for audio_status in [AudioStatus::Ready, AudioStatus::NoDevice] {
+        for (sound_enabled, music_enabled) in SWITCHES {
+            let case = format!("{audio_status:?} sound {sound_enabled} music {music_enabled}");
+            let settings = settings_with(sound_enabled, music_enabled);
+            let mut modal = Modal::Quick(QuickOptions::new(&settings, audio_status.is_ready()));
+            let blocked = audio_status.is_ready() && !sound_enabled;
+            let expected = if blocked { SOUND_ROW } else { MUSIC_ROW };
+            assert_eq!(
+                step_up_from_the_first_aid(&mut modal),
+                Some(expected),
+                "{case}"
+            );
+            let lines = quick_lines(&modal, &settings, audio_status);
+            let music = find_music(&lines);
+            assert_eq!(music.contains("100%)"), blocked, "{case}: {music}");
+            let reason = t("settings.audio.no_device");
+            assert_eq!(
+                lines.iter().any(|line| line.contains(&*reason)),
+                audio_status == AudioStatus::NoDevice,
+                "{case}: {lines:?}"
+            );
+        }
     }
 }
 
@@ -78,7 +212,6 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
 
     for locale in Locale::ALL {
         set_locale(locale);
-        let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
         for size in InterfaceSize::ALL {
             let mut settings = Settings {
                 locale,
@@ -86,34 +219,9 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
                 ..Settings::default()
             };
             settings.audio.enabled = false;
-            let glyphs = Glyphs::new(settings.glyph_mode);
             let modal = Modal::Quick(QuickOptions::new(&settings, true));
-            let ctx = ViewCtx {
-                theme: &theme,
-                glyphs: &glyphs,
-                settings: &settings,
-                caps: &TRUE_COLOR,
-                audio_status: AudioStatus::Ready,
-                sound_styles: &[],
-                saved: None,
-                pointer: None,
-                now: Instant::now(),
-                font: FontFacts::default(),
-                notice: None,
-                latest_achievement: None,
-                playing_sample: None,
-            };
-            let mut term =
-                Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
-            term.draw(|frame| {
-                overlay::draw(frame, frame.area(), &modal, &BoardView::None, &ctx);
-            })
-            .unwrap_or_else(|never| match never {});
-            let lines = crate::test_support::buffer_lines(term.backend().buffer());
-            let music = lines
-                .iter()
-                .find(|l| l.contains(&*t("settings.row.music_enabled")))
-                .expect("music line");
+            let lines = quick_lines(&modal, &settings, AudioStatus::Ready);
+            let music = find_music(&lines);
             assert!(music.contains("100%)"), "{locale:?} {size:?}: {music}");
         }
     }
