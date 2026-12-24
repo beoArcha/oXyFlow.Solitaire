@@ -420,7 +420,7 @@ fn check_guide_window(locale: Locale, failures: &mut Vec<String>) {
 fn check_moves_window(locale: Locale, failures: &mut Vec<String>) {
     let mut h = harness(locale);
     h.start_first_game();
-    let entries = h.app.board().move_entries();
+    let entries = h.app.board().window_entries();
     h.type_char('v');
     check_shape(locale, "moves window", &mut h, failures, false);
     let lines = buffer_lines(h.terminal.backend().buffer());

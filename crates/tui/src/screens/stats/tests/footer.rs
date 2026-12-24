@@ -14,7 +14,7 @@ fn entry(action: impl Into<Action>, label: &str) -> String {
 }
 
 /// The action entries of the statistics footer, in the order they are drawn: play again, copy,
-/// check, check all and Esc. They never drop, at any width.
+/// check, check all, Esc and Help. They never drop, at any width.
 fn actions() -> Vec<String> {
     [
         (Action::Nav(Nav::Select), "stats.footer_replay"),
@@ -28,6 +28,7 @@ fn actions() -> Vec<String> {
             "stats.footer_check_all",
         ),
         (Action::Nav(Nav::Back), "stats.footer_back"),
+        (Action::Nav(Nav::Help), "help.action.help"),
     ]
     .into_iter()
     .map(|(action, label)| entry(action, label))

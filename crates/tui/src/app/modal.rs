@@ -22,7 +22,7 @@ impl App {
                 Modal::Guide(window)
             }
             DialogRequest::Moves => {
-                Modal::Moves(MovesWindow::new(self.screens.board.move_entries()))
+                Modal::Moves(MovesWindow::new(self.screens.board.window_entries()))
             }
             DialogRequest::QuickOptions => Modal::Quick(QuickOptions::new(
                 &self.settings,

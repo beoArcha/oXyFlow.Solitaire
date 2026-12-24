@@ -4,7 +4,7 @@
 use crate::action::{BoardCommand, BoardInput, Nav};
 
 use super::{
-    BoardEntry, GuideRow, HELP_KEY, HINT_KEY, LabelRule, MOVE_KEY, MOVES_KEY, NEW_GAME_KEY,
+    BoardEntry, GuideRow, HELP_KEY, HINT_KEY, LabelRule, Listed, MOVE_KEY, MOVES_KEY, NEW_GAME_KEY,
     OPTIONS_KEY, PAUSE_KEY, RESTART_KEY, RUN_KEY, Reason, ReasonRule, Requirement, UNDO_KEY,
     priority,
 };
@@ -46,8 +46,25 @@ const fn panel_row(
         requires,
         label,
         reason,
-        in_panel: true,
+        listed: Listed::PanelAndWindow,
         do_priority,
+        guide,
+    }
+}
+
+const fn window_row(
+    action: BoardInput,
+    label: LabelRule,
+    do_priority: u8,
+    guide: Option<GuideRow>,
+) -> BoardEntry {
+    BoardEntry {
+        action,
+        requires: Requirement::Always,
+        label,
+        reason: ReasonRule::AlwaysActive,
+        listed: Listed::Window,
+        do_priority: Some(do_priority),
         guide,
     }
 }
@@ -65,7 +82,7 @@ const fn board_row(
         requires,
         label: fixed(None, do_row, guide_key),
         reason: ReasonRule::AlwaysActive,
-        in_panel: false,
+        listed: Listed::Nowhere,
         do_priority,
         guide,
     }
@@ -244,36 +261,40 @@ pub(crate) const BOARD_ENTRIES: [BoardEntry; 25] = [
         Some("board.guide.copy_seed"),
         guide(12, &[cmd(BoardCommand::CopySeed)]),
     ),
-    board_row(
+    window_row(
         nav(Nav::Rules),
-        Requirement::Always,
-        Some("board.action.rules"),
-        Some(priority::RULES),
-        Some("board.guide.rules"),
+        fixed(
+            Some("help.action.rules"),
+            Some("board.action.rules"),
+            Some("board.guide.rules"),
+        ),
+        priority::RULES,
         guide(13, &[nav(Nav::Rules)]),
     ),
-    board_row(
+    window_row(
         nav(Nav::Help),
-        Requirement::Always,
-        Some(HELP_KEY),
-        Some(priority::HELP),
-        Some("board.guide.help"),
+        fixed(
+            Some("help.action.help"),
+            Some(HELP_KEY),
+            Some("board.guide.help"),
+        ),
+        priority::HELP,
         guide(14, &[nav(Nav::Help)]),
     ),
-    board_row(
+    window_row(
         cmd(BoardCommand::Guide),
-        Requirement::Always,
-        Some("board.action.guide"),
-        Some(priority::GUIDE),
-        None,
+        fixed(
+            Some("board.guide.window_title"),
+            Some("board.action.guide"),
+            None,
+        ),
+        priority::GUIDE,
         None,
     ),
-    board_row(
+    window_row(
         cmd(BoardCommand::Options),
-        Requirement::Always,
-        Some(OPTIONS_KEY),
-        Some(priority::OPTIONS),
-        None,
+        fixed(Some("help.action.options"), Some(OPTIONS_KEY), None),
+        priority::OPTIONS,
         None,
     ),
     board_row(

@@ -8,6 +8,7 @@ mod focus;
 mod footer;
 mod footer_hover;
 mod footer_labels;
+mod mouse_ways;
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;

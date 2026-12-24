@@ -4,11 +4,11 @@
 
 This audit compares oXySol with the accessibility rules of [AGENTS.md](../../AGENTS.md) and with the rows `A11Y-01` to `A11Y-11` of
 the [UI test plan](ui-test-plan.md). Each rule has a status (met, partial or missing) and its evidence: an automatic test, a place in the
-code, or a measurement of the running game. No rule is missing. Of twelve, eleven are met (two of them
-with a remark) and one is partial. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
+code, or a measurement of the running game. No rule is missing. All twelve are met, two of them
+with a remark. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
 is proposed.
 
-The open finding that matters most: on a board of 100×30 most games show no way to Help, neither as a hint nor as a mouse button.
+One finding is open: a notice in the main menu is cut at 100×30.
 
 Screen readers are outside this audit: the game was not tested with any, and the player site says so.
 
@@ -18,7 +18,6 @@ Screen readers are outside this audit: the game was not tested with any, and the
 - [Status of every rule](#status-of-every-rule)
 - [Measured contrast by color depth](#measured-contrast-by-color-depth)
 - [Findings, from the most to the least harmful](#findings-from-the-most-to-the-least-harmful)
-  - [Help is neither shown nor clickable on most boards at 100×30](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030)
   - [The notice after "Not now" is cut](#the-notice-after-not-now-is-cut)
 - [Findings that are fixed](#findings-that-are-fixed)
 - [Decisions about actions with one input path](#decisions-about-actions-with-one-input-path)
@@ -47,7 +46,7 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 | Rule | Plan | Status | Evidence | Open findings |
 |---|---|---|---|---|
 | Every action works by keyboard | `A11Y-01` | met | `accessibility_tests.rs`: `every_action_has_a_key_and_a_help_line`, `every_main_menu_item_is_reached_and_runs_by_keyboard`, `every_variant_is_reached_and_dealt_by_keyboard`, `every_settings_row_is_reached_by_keyboard_while_its_switches_are_on`, `every_dialog_closes_and_confirm_takes_yes_by_keyboard`; `accessibility_tests/board.rs`: `every_pile_of_every_variant_is_reached_with_the_arrow_keys`; `app/quit_tests.rs`: `q_asks_over_every_window_and_no_brings_the_window_back` | none |
-| Every action works by mouse | `A11Y-01` | partial | `accessibility_tests/footer.rs`: the eight tests `every_button_of_the_…_does_what_its_key_does`; [the table of single input paths](#decisions-about-actions-with-one-input-path) | [Help on the board](#help-is-neither-shown-nor-clickable-on-most-boards-at-10030), [limitations](#known-limitations-for-the-player-faq) |
+| Every action works by mouse | `A11Y-01` | met, with limitations | `accessibility_tests/footer.rs`: the eight tests `every_button_of_the_…_does_what_its_key_does`; `accessibility_tests/mouse_ways.rs`: `every_action_of_the_board_has_a_place_for_the_mouse`, `the_do_row_always_shows_its_fixed_buttons_in_every_game_and_language`, `a_click_reaches_every_window_of_the_moves_window_from_a_small_board`; [the table of single input paths](#decisions-about-actions-with-one-input-path) | [limitations](#known-limitations-for-the-player-faq) |
 | Focus is visible without color | `A11Y-02` | met | `accessibility_tests/focus.rs`; `widgets/overlay/tab_focus_tests.rs`: `active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_glyph_mode`; measured: 2,400 focus changes and 362 in the second run, all of them changed characters | none |
 | Selection and targets are visible without color | `A11Y-03` | met | `accessibility_tests/board.rs`: `focus_selection_targets_face_down_cards_and_suits_read_without_color`, `the_halo_of_the_focus_and_of_a_carried_run_read_without_color` | none |
 | Color is never the only carrier of information | `A11Y-04` | met | the same two tests; a covered card has a dotted frame (`widgets/card/frame.rs:46`, ASCII line 56), also under the focus (`screens/board/tests/pyramid.rs`: `a_focused_card_under_one_or_two_others_still_looks_covered_without_color`); answers of the solver have the signs `√ × ?`; a refused auto-finish has the sign and the color of a refusal | none |
@@ -81,20 +80,6 @@ Card backs reach at least 4.87:1 against the table in every measured combination
 
 Each finding names its rule, the place, what a player notices, and one of three proposals: fix in this card, own card, or known limitation.
 
-### Help is neither shown nor clickable on most boards at 100×30
-
-- **Rule:** every action works by mouse (`A11Y-01`).
-- **Place:** `crates/tui/src/board_entries/priority.rs` (Guide 16 and Help 17 leave the `Do:` row early) and
-  `crates/tui/src/board_entries/table.rs:247` (Rules, Help and Guide are not rows of Possible moves).
-- **What a player notices:** in a running game of Klondike, Spider, FreeCell, Pyramid, Scorpion, Golf, TriPeaks or Canfield nothing on the
-  screen says that `?` opens the keys, and nothing can be clicked for Help or How to play. A player with a mouse has to go to the
-  main menu; the Guide window has no mouse way at all there. Yukon and La Belle Lucie show both parts. At 130×40 the same games still
-  lack `?: keys`, but the title of the guide panel can be clicked. The footer of Statistics, once games are recorded, lacks `? Help` at 100×30
-  too; Achievements, Settings and the lists of games and seeds have it.
-- **Also:** the comment of `priority.rs` says that every action must stay reachable by mouse, which is not true for these three.
-- **Proposal:** fix in this card. Keep `?: keys` in the row longer than `Restart`, which also has a place in quick options, in Possible moves and in the
-  pause window, and add Help, How to play and Guide to Possible moves, whose button is always shown.
-
 ### The notice after "Not now" is cut
 
 - **Rule:** every control and message has a readable text (`A11Y-10`).
@@ -126,6 +111,16 @@ Each finding names its rule, the place, what a player notices, and one of three 
 
 - **`q` did nothing over an open window,** although Help lists it. It now asks the quit question over every window, as `Ctrl+C` does, and `No`
   brings the window back as it was. In a text field `q` is still a letter.
+
+- **Help was neither shown nor clickable on most boards at 100×30.** The `Do:` row of every game now shows `?: keys` at 100×30 and at 130×40, in every
+  language and every state of the board (`screens/board/tests/do_row_states.rs`), and the window of Possible moves has rows for Help, How to play, the guide and the quick options. Restart gave up its place: it leaves a narrow row after the
+  play hints, and stays a button of Possible moves, quick options and the pause window. On a board that cannot go on, Undo and
+  New game come first. Where a language has no room for `o: options` there, its row in Possible moves is the mouse way;
+  beside the side panels of a screen 130 to 133 columns wide, where only French has no room, it is Settings.
+- **The `Do:` row left hints out although they fitted,** such as `u: undo` in Canfield: when a wide hint had to go, the shorter ones that went before it
+  did not come back. The row now takes every hint that still fits, and Undo outlasts the wide hint for the run size, which is no button.
+- **The footer of Statistics had no `? Help`.** Every other list has one, and it is the only place on that screen that says where the keys
+  are listed. In Romanian the hint `Tab Buttons` gives up its place; it is listed in Help, and the mouse does not need it.
 
 ## Decisions about actions with one input path
 
@@ -167,5 +162,6 @@ The page [Accessibility](../site/src/accessibility.md) of the player site names 
 
 ## What the automatic checks do not cover
 
-One gap is left. It belongs to a finding, and its check comes with the fix, because it would fail today: a mouse way for each action of the
-board at 100×30.
+- How a terminal draws the colors and the dimming, and what a screen reader says (see [the limits of the method](#how-the-game-was-measured)).
+- The mouse ways that are not a button with a name: a click on a pile, on the card where a run starts, and the wheel. Their own tests cover them,
+  and `mouse_ways.rs` only lists them.

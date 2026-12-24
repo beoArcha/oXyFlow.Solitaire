@@ -53,10 +53,10 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
     Line::from(spans)
 }
 
-/// The key line of the statistics footer: the moving hint, the Tab hint, the action buttons and
-/// Esc. When the whole row does not fit in `width` columns, the moving hint goes first and the
-/// Tab hint second; the actions and Esc always stay, and their keys remain listed in the help
-/// window.
+/// The key line of the statistics footer: the moving hint, the Tab hint, the action buttons,
+/// Esc and Help. When the whole row does not fit in `width` columns, the moving hint goes first and
+/// the Tab hint second; the buttons always stay, and the keys of the hints are listed in the help
+/// window that the last button opens.
 fn key_line(has_records: bool, width: u16) -> Vec<Segment> {
     let mut entries: Vec<Segment> = Vec::new();
     let mut droppable = 0;
@@ -88,6 +88,9 @@ fn key_line(has_records: bool, width: u16) -> Vec<Segment> {
     }
     if let Some(back) = footer::key_button(Nav::Back, "stats.footer_back") {
         entries.push(back);
+    }
+    if let Some(help) = footer::key_button(Nav::Help, "help.action.help") {
+        entries.push(help);
     }
     footer::fit_row(entries, droppable, width, SEGMENT_GAP)
 }

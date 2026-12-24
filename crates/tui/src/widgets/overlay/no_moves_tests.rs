@@ -407,7 +407,7 @@ fn with_the_switch_off_the_final_move_opens_nothing_and_the_board_names_the_way_
     );
     assert!(screen.contains("u: undo"), "{screen}");
     assert!(screen.contains("n: new game"), "{screen}");
-    assert!(screen.contains("restart"), "{screen}");
+    assert!(screen.contains("?: keys"), "{screen}");
 }
 
 #[test]

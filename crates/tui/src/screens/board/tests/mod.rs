@@ -10,6 +10,7 @@ mod canfield;
 mod commands;
 mod compressed;
 mod counters;
+mod do_row_states;
 mod export;
 mod face_down;
 mod finish;

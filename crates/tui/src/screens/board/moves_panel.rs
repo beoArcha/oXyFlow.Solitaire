@@ -11,7 +11,7 @@ use super::moves_reasons::reason_key;
 use super::status;
 use crate::action::{BoardInput, Nav};
 use crate::audio::SoundCue;
-use crate::board_entries::BOARD_ENTRIES;
+use crate::board_entries::{BOARD_ENTRIES, Listed};
 use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::primary_key;
@@ -35,11 +35,19 @@ impl BoardScreen {
         self.drawn.chrome.moves.is_some()
     }
 
-    /// Panel entries (`in_panel` rows of [`BOARD_ENTRIES`]), active when the guidance lists them as
-    /// usable. Stock and waste rows whose requirement or waste key is off are omitted, and Select
-    /// is omitted while the cursor is on the stock. Empty without a game and while the board is
-    /// covered.
+    /// The entries of the side panel, active when the guidance lists them as usable. Stock and
+    /// waste rows whose requirement or waste key is off are omitted, and Select is omitted while
+    /// the cursor is on the stock. Empty without a game and while the board is covered.
     pub fn move_entries(&self) -> Vec<MoveEntry> {
+        self.entries_listed(&[Listed::PanelAndWindow])
+    }
+
+    /// The entries of the window: those of the panel, and the ones that only the window lists.
+    pub fn window_entries(&self) -> Vec<MoveEntry> {
+        self.entries_listed(&[Listed::PanelAndWindow, Listed::Window])
+    }
+
+    fn entries_listed(&self, lists: &[Listed]) -> Vec<MoveEntry> {
         let (Some(session), Some(guidance)) = (self.session.as_ref(), self.guidance()) else {
             return Vec::new();
         };
@@ -48,7 +56,7 @@ impl BoardScreen {
         BOARD_ENTRIES
             .iter()
             .filter(|entry| {
-                entry.in_panel
+                lists.contains(&entry.listed)
                     && satisfied_in_panel(
                         entry.requires,
                         variant,

@@ -134,7 +134,7 @@ fn j_ovl_02_the_moves_that_can_be_made_come_first() {
             },
         )
         .collect();
-    assert_eq!(rows.len(), 13);
+    assert_eq!(rows.len(), 17);
     assert!(
         rows.is_sorted_by(|earlier, later| earlier >= later),
         "{rows:?}"

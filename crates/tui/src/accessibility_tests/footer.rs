@@ -191,13 +191,12 @@ fn every_button_of_the_settings_does_what_its_key_does() {
 #[test]
 fn every_button_of_the_statistics_does_what_its_key_does() {
     each_locale(|locale| {
-        let setup = |locale| {
-            let mut h = harness(locale, vec![played()]);
+        let stats = |locale, size| {
+            let mut h = sized(locale, vec![played()], size);
             h.app.apply(Effect::Goto(Screen::Stats));
             h
         };
         let buttons = buttons_of(&[
-            (Action::Nav(Nav::FocusNext), "stats.footer_focus"),
             (Action::Nav(Nav::Select), "stats.footer_replay"),
             (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
             (
@@ -209,8 +208,13 @@ fn every_button_of_the_statistics_does_what_its_key_does() {
                 "stats.footer_check_all",
             ),
             (Action::Nav(Nav::Back), "stats.footer_back"),
+            (Action::Nav(Nav::Help), "help.action.help"),
         ]);
-        assert_clicks_match_keys(locale, &setup, &buttons, "statistics");
+        let small = |locale| stats(locale, SIZE);
+        assert_clicks_match_keys(locale, &small, &buttons, "statistics");
+        let tab = buttons_of(&[(Action::Nav(Nav::FocusNext), "stats.footer_focus")]);
+        let wider = |locale| stats(locale, (130, 30));
+        assert_clicks_match_keys(locale, &wider, &tab, "statistics");
     });
 }
 
@@ -338,14 +342,7 @@ fn the_close_button_of_the_guide_window_closes_it_like_its_key() {
             seed: Some(7),
             undo_allowed: true,
         });
-        let guide = tf(
-            "board.action.guide",
-            &[("key", &primary_key(BoardCommand::Guide).unwrap_or_default())],
-        );
-        let Some((column, row)) = h.find(&guide) else {
-            panic!("{guide:?} is not drawn");
-        };
-        h.click(column + 1, row);
+        h.app.apply(Effect::Board(BoardCommand::Guide.into()));
         assert!(matches!(h.app.modal(), Some(crate::Modal::Guide(_))));
         let close = tf(
             "board.guide.window_close",

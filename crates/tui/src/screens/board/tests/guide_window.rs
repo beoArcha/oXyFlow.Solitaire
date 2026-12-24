@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKin
 
 use super::*;
 use crate::Modal;
-use crate::action::BoardCommand;
+use crate::action::{BoardCommand, Nav};
 use crate::caps::TerminalCaps;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key};
@@ -192,15 +192,12 @@ fn the_do_row_keeps_restart_and_options_at_every_width_of_the_guide_window() {
 }
 
 #[test]
-fn the_do_row_keeps_restart_and_options_at_100_columns_in_every_game_and_locale() {
+fn the_do_row_keeps_the_key_list_and_options_at_100_columns_in_every_game_and_locale() {
     for locale in Locale::offered() {
         set_locale(locale);
-        let restart = tf(
-            "board.action.restart",
-            &[(
-                "key",
-                &primary_key(BoardCommand::Restart).unwrap_or_default(),
-            )],
+        let keys = tf(
+            "board.action.help",
+            &[("key", &primary_key(Nav::Help).unwrap_or_default())],
         );
         let options = tf(
             "board.action.options",
@@ -213,7 +210,7 @@ fn the_do_row_keeps_restart_and_options_at_100_columns_in_every_game_and_locale(
             let mut h = shown(variant, (100, 30), locale, TRUE_COLOR);
             let browsing = last_row(&mut h);
             assert!(browsing.trim_end().chars().count() <= 100, "{browsing}");
-            assert!(browsing.contains(&restart), "{variant:?}: {browsing}");
+            assert!(browsing.contains(&keys), "{variant:?}: {browsing}");
             assert!(browsing.contains(&options), "{variant:?}: {browsing}");
         }
     }
@@ -221,7 +218,7 @@ fn the_do_row_keeps_restart_and_options_at_100_columns_in_every_game_and_locale(
 }
 
 #[test]
-fn the_do_row_keeps_restart_while_cards_are_carried() {
+fn the_do_row_keeps_the_key_list_while_cards_are_carried() {
     let mut h = english((100, 30));
     let Some((from, _, _)) = first_transfer(&h) else {
         unreachable!("seed 5 has a transfer")
@@ -230,7 +227,7 @@ fn the_do_row_keeps_restart_while_cards_are_carried() {
     h.press(KeyCode::Enter);
     let carrying = last_row(&mut h);
     assert!(carrying.starts_with("Do: "), "{carrying}");
-    assert!(carrying.contains("Shift+R: restart"), "{carrying}");
+    assert!(carrying.contains("?: keys"), "{carrying}");
 }
 
 fn every_narrow_screen() -> Vec<(Variant, (u16, u16), Locale, TerminalCaps)> {

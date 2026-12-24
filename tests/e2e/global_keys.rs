@@ -74,11 +74,7 @@ fn j_glb_01_help_opens_on_the_keys_of_the_screen_below() {
             h.press(KeyCode::Esc);
             assert!(h.modal().is_none());
         }
-        if screen == Screen::Stats {
-            continue;
-        }
         let button = if screen == Screen::Board {
-            h.resize(200, 60);
             "?: keys"
         } else {
             "? Help"
@@ -115,8 +111,8 @@ fn j_glb_02_the_rules_open_on_the_family_of_the_running_game() {
     h.type_char('i');
     assert_rules_of(&mut h, GameFamily::Spider, "[Spider]");
     h.press(KeyCode::Esc);
-    h.resize(200, 60);
-    h.click_on("i: how to play");
+    h.click_on("v: moves");
+    h.click_on("• How to play");
     assert_rules_of(&mut h, GameFamily::Spider, "[Spider]");
 }
 
