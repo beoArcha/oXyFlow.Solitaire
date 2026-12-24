@@ -1,13 +1,14 @@
 //! Making the moves of a pinned deal by hand: with the keys alone, or with clicks alone.
 
 use oxysol::storage::SqliteStorage;
-use oxysol_core::{Move, PileRef};
+use oxysol_core::{MerciState, Move, PileRef};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::{Modal, Outcome, Storage};
 use tempfile::TempDir;
 
 use super::board::{
-    assert_now, assert_shown, click_pile, focus_pile, folder, moves, now_line, open_deal, returning,
+    assert_now, assert_shown, cards_in, click_pile, focus_pile, folder, moves, now_line, open_deal,
+    returning,
 };
 use super::deals::Deal;
 use super::harness::Harness;
@@ -56,6 +57,40 @@ impl Hand {
         }
     }
 
+    /// Gathers the fans and deals them again.
+    pub(crate) fn redeal(self, h: &mut Harness) {
+        match self {
+            Self::Keys => h.type_char('D'),
+            Self::Mouse => {
+                h.draw();
+                let geometry = h.app.board().placed().expect("the board is drawn");
+                let slot = geometry.redeal.expect("the game has a redeal slot");
+                h.click(slot.x + slot.width / 2, slot.y + slot.height / 2);
+            }
+        }
+    }
+
+    /// Chooses the one card of `pile` with `above` cards on it. The arrows go inside a fan only
+    /// while the merci is free, so before and after it the keys of the run size do.
+    fn choose_buried(self, h: &mut Harness, pile: PileRef, above: usize) {
+        if self == Self::Mouse {
+            let count = u8::try_from(above + 1).expect("a fan is short");
+            self.choose(h, pile, count);
+            return;
+        }
+        let game = h.app.board().session().expect("a game runs").game();
+        let merci = game.redeal_status().and_then(|status| status.merci);
+        let deeper = match merci {
+            Some(MerciState::Available) => KeyCode::Up,
+            _ => KeyCode::Char('+'),
+        };
+        h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(pile));
+        for _ in 0..above {
+            h.press(deeper);
+        }
+        h.press(KeyCode::Enter);
+    }
+
     /// Makes the gestures of the move `code`, whether or not the game takes it. The second gesture
     /// is left out when the first one ends the attempt: a card that leaves alone, or a refusal.
     /// A pair with the card on the stock starts at its other card, because choosing the stock with
@@ -63,8 +98,10 @@ impl Hand {
     pub(crate) fn attempt(self, h: &mut Harness, deal: &Deal, code: &str) {
         let mv = deal.read(code);
         let Some(source) = mv.source() else {
-            assert_eq!(mv, Move::Stock, "{code} is no move of cards");
-            self.turn_stock(h);
+            match mv {
+                Move::Redeal => self.redeal(h),
+                _ => self.turn_stock(h),
+            }
             return;
         };
         let count = match mv {
@@ -75,7 +112,12 @@ impl Hand {
             (PileRef::Stock, Some(partner)) => (partner, Some(PileRef::Stock)),
             piles => piles,
         };
-        self.choose(h, source, count);
+        if let Move::Extract { index, .. } = mv {
+            let above = cards_in(h, source) - usize::from(index) - 1;
+            self.choose_buried(h, source, above);
+        } else {
+            self.choose(h, source, count);
+        }
         let carrying = h.app.board().marks().selected.is_some();
         if let Some(target) = target.filter(|_| carrying) {
             self.choose(h, target, 1);
