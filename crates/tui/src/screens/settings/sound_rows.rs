@@ -237,10 +237,10 @@ impl SoundField {
             }
             Self::FadesOnWin => Some(SoundSample::FadeOnWin {
                 genres: settings.audio.genres,
-                families: settings.celebrations,
+                families: settings.win_families(),
             }),
             Self::Genre(genre) => Some(SoundSample::Genre(genre)),
-            Self::Celebration => Some(SoundSample::Win(settings.celebrations)),
+            Self::Celebration => Some(SoundSample::Win(settings.win_families())),
             Self::Slider(SoundSlider::Master | SoundSlider::Channel(_))
             | Self::MusicPlace
             | Self::Player => None,

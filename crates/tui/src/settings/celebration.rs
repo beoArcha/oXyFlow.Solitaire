@@ -1,4 +1,6 @@
-use crate::celebration::CelebrationFamilies;
+use super::Settings;
+use crate::audio::MusicGenre;
+use crate::celebration::{CelebrationFamilies, CelebrationFamily};
 
 /// The UI choice for the single "Win celebration" row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -6,30 +8,32 @@ pub enum CelebrationChoice {
     Random,
     DrumRoll,
     Trumpets,
+    WinterHolidays,
 }
 
 impl CelebrationChoice {
-    pub const ALL: [Self; 3] = [Self::Random, Self::DrumRoll, Self::Trumpets];
+    pub const ALL: [Self; 4] = [
+        Self::Random,
+        Self::DrumRoll,
+        Self::Trumpets,
+        Self::WinterHolidays,
+    ];
 
     pub const fn from_families(families: CelebrationFamilies) -> Self {
-        match (families.drum_roll, families.trumpets) {
-            (true, false) => Self::DrumRoll,
-            (false, true) => Self::Trumpets,
-            (true, true) | (false, false) => Self::Random,
+        match families.single() {
+            Some(CelebrationFamily::DrumRoll) => Self::DrumRoll,
+            Some(CelebrationFamily::Trumpets) => Self::Trumpets,
+            Some(CelebrationFamily::WinterHolidays) => Self::WinterHolidays,
+            None => Self::Random,
         }
     }
 
     pub const fn to_families(self) -> CelebrationFamilies {
         match self {
-            Self::Random => CelebrationFamilies::ALL,
-            Self::DrumRoll => CelebrationFamilies {
-                drum_roll: true,
-                trumpets: false,
-            },
-            Self::Trumpets => CelebrationFamilies {
-                drum_roll: false,
-                trumpets: true,
-            },
+            Self::Random => CelebrationFamilies::CLASSIC,
+            Self::DrumRoll => CelebrationFamilies::only(CelebrationFamily::DrumRoll),
+            Self::Trumpets => CelebrationFamilies::only(CelebrationFamily::Trumpets),
+            Self::WinterHolidays => CelebrationFamilies::only(CelebrationFamily::WinterHolidays),
         }
     }
 
@@ -38,6 +42,21 @@ impl CelebrationChoice {
             Self::Random => "settings.celebration.random",
             Self::DrumRoll => "settings.celebration.drum_roll",
             Self::Trumpets => "settings.celebration.trumpets",
+            Self::WinterHolidays => MusicGenre::Holiday.label_key(),
+        }
+    }
+}
+
+impl Settings {
+    /// The families a win draws from. Random takes the winter holidays in only while their music
+    /// genre is on, so that nobody meets them unasked; whether music plays at all does not matter.
+    pub fn win_families(&self) -> CelebrationFamilies {
+        if self.celebrations.single().is_some() {
+            return self.celebrations;
+        }
+        CelebrationFamilies {
+            winter_holidays: self.audio.genres.contains(MusicGenre::Holiday),
+            ..CelebrationFamilies::CLASSIC
         }
     }
 }
@@ -45,14 +64,12 @@ impl CelebrationChoice {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::celebration::CelebrationFamily;
-    use crate::settings::Settings;
 
     #[test]
     fn celebration_and_motion_settings_default_and_round_trip() {
         let old = toml::from_str::<Settings>("volume = 10");
         assert!(
-            matches!(old, Ok(ref settings) if settings.celebrations == CelebrationFamilies::ALL
+            matches!(old, Ok(ref settings) if settings.celebrations == CelebrationFamilies::CLASSIC
             && !settings.reduced_motion)
         );
 
@@ -72,7 +89,7 @@ mod tests {
             "[celebrations]\nfireworks = true\ndrum_roll = false\ntrumpets = false\n",
         )
         .expect("fireworks-only save parses");
-        assert_eq!(fireworks_only.celebrations, CelebrationFamilies::ALL);
+        assert_eq!(fireworks_only.celebrations, CelebrationFamilies::CLASSIC);
         assert_eq!(
             CelebrationChoice::from_families(fireworks_only.celebrations),
             CelebrationChoice::Random
@@ -81,7 +98,7 @@ mod tests {
         let neither =
             toml::from_str::<Settings>("[celebrations]\ndrum_roll = false\ntrumpets = false\n")
                 .expect("neither-on TOML parses");
-        assert_eq!(neither.celebrations, CelebrationFamilies::ALL);
+        assert_eq!(neither.celebrations, CelebrationFamilies::CLASSIC);
 
         let drums_and_fireworks = toml::from_str::<Settings>(
             "[celebrations]\nfireworks = true\ndrum_roll = true\ntrumpets = false\n",
@@ -99,5 +116,56 @@ mod tests {
         let loaded =
             toml::from_str::<Settings>(old_toml).expect("old save with win_animation parses");
         assert!(loaded.reduced_motion);
+    }
+
+    #[test]
+    fn a_choice_survives_saving_and_an_old_save_has_no_winter_holidays() {
+        for choice in CelebrationChoice::ALL {
+            let settings = Settings {
+                celebrations: choice.to_families(),
+                ..Settings::default()
+            };
+            let saved = toml::to_string(&settings).expect("settings are written");
+            let loaded = toml::from_str::<Settings>(&saved).expect("settings are read");
+            assert_eq!(
+                CelebrationChoice::from_families(loaded.celebrations),
+                choice
+            );
+        }
+        let old =
+            toml::from_str::<Settings>("[celebrations]\ndrum_roll = false\ntrumpets = true\n")
+                .expect("a save without the winter holidays is read");
+        assert_eq!(
+            old.celebrations,
+            CelebrationFamilies::only(CelebrationFamily::Trumpets)
+        );
+    }
+
+    #[test]
+    fn random_takes_the_winter_holidays_in_only_while_their_genre_is_on() {
+        for music_on in [true, false] {
+            let mut settings = Settings::default();
+            settings.audio.music.enabled = music_on;
+            assert_eq!(settings.win_families(), CelebrationFamilies::CLASSIC);
+
+            settings.audio.genres.set(MusicGenre::Holiday, true);
+            for family in CelebrationFamily::ALL {
+                assert!(settings.win_families().contains(family), "{family:?}");
+            }
+            assert_eq!(settings.celebrations, CelebrationFamilies::CLASSIC);
+        }
+    }
+
+    #[test]
+    fn a_chosen_family_does_not_depend_on_the_genre() {
+        for family in CelebrationFamily::ALL {
+            let mut settings = Settings {
+                celebrations: CelebrationFamilies::only(family),
+                ..Settings::default()
+            };
+            assert_eq!(settings.win_families(), CelebrationFamilies::only(family));
+            settings.audio.genres.set(MusicGenre::Holiday, true);
+            assert_eq!(settings.win_families(), CelebrationFamilies::only(family));
+        }
     }
 }

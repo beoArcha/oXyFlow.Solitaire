@@ -339,7 +339,7 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
             SoundField::FadesOnWin,
             Some(SoundSample::FadeOnWin {
                 genres: MusicGenres::DEFAULT,
-                families: CelebrationFamilies::ALL,
+                families: CelebrationFamilies::CLASSIC,
             }),
         ),
         (
@@ -356,7 +356,7 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
         ),
         (
             SoundField::Celebration,
-            Some(SoundSample::Win(CelebrationFamilies::ALL)),
+            Some(SoundSample::Win(CelebrationFamilies::CLASSIC)),
         ),
     ];
     for (sound, sample) in expected {

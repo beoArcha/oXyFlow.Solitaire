@@ -7,7 +7,7 @@ use super::{bare, focus_in_tab, goto_settings, line_of, open_settings, switch_to
 use crate::audio::{MusicGenre, MusicPlace};
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
-use crate::settings::{CelebrationFamilies, Settings};
+use crate::settings::{CelebrationChoice, CelebrationFamilies, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 
@@ -81,20 +81,14 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     h.press(KeyCode::Right);
     assert_eq!(
         h.app.settings().celebrations,
-        CelebrationFamilies {
-            drum_roll: true,
-            trumpets: false,
-        }
+        CelebrationChoice::DrumRoll.to_families()
     );
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
 
     h.press(KeyCode::Enter);
     assert_eq!(
         h.app.settings().celebrations,
-        CelebrationFamilies {
-            drum_roll: false,
-            trumpets: true,
-        }
+        CelebrationChoice::Trumpets.to_families()
     );
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Trumpets"));
 
@@ -107,10 +101,7 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     h.click(col, row);
     assert_eq!(
         h.app.settings().celebrations,
-        CelebrationFamilies {
-            drum_roll: false,
-            trumpets: true,
-        }
+        CelebrationChoice::Trumpets.to_families()
     );
     let line = line_of(&mut h, &t("settings.row.win_celebration"));
     let left_col = u16::try_from(line[..line.rfind('◄').expect("left arrow")].chars().count())
@@ -119,7 +110,15 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
     h.click(col, row);
     h.click(col, row);
-    assert_eq!(h.app.settings().celebrations, CelebrationFamilies::ALL);
+    assert_eq!(
+        h.app.settings().celebrations,
+        CelebrationChoice::WinterHolidays.to_families()
+    );
+    assert!(
+        bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Winter holidays")
+    );
+    h.click(col, row);
+    assert_eq!(h.app.settings().celebrations, CelebrationFamilies::CLASSIC);
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
 }
 

@@ -46,10 +46,10 @@ impl CelebrationPicker {
     }
 
     /// Picks a celebration from `allowed`, never repeating the immediately preceding id. If
-    /// `allowed` has every family turned off, all families are treated as allowed.
+    /// `allowed` has every family turned off, the families of every season are allowed.
     pub fn pick(&mut self, allowed: CelebrationFamilies) -> CelebrationId {
         let effective = if allowed.is_empty() {
-            CelebrationFamilies::ALL
+            CelebrationFamilies::CLASSIC
         } else {
             allowed
         };

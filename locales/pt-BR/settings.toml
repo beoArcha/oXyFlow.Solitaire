@@ -154,7 +154,7 @@ channel_enabled = "Este canal de efeitos. Enter liga/desliga; Esquerda/Direita 5
 genre = "Permite este gênero na playlist musical aleatória. Pelo menos um fica ativo."
 music_place = "Música somente na partida ou também no menu principal e em outras telas."
 fades_on_win = "Suaviza a música de fundo durante a música de vitória e volta depois."
-celebration = "Escolhe a celebração na vitória: Aleatória, Rufos de tambor ou Fanfarras."
+celebration = "Escolhe a celebração na vitória: Aleatória, Rufos de tambor, Fanfarras ou Festas de fim de ano."
 
 hint_knowledge = "Uma dica em jogo sabe toda a partida, o visível ou só as regras. Completo e só regras bloqueiam a memória do monte."
 stock_memory = "Quantas cartas do monte o jogador lembra, de 1 a 24. Bloqueado pelo completo e por só regras."

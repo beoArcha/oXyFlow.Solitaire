@@ -5,6 +5,7 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
+use ratatui::style::Color;
 
 use super::fireworks::FIREWORKS;
 use super::{CelebrationFrame, CelebrationId, FRAME_STEP, spec};
@@ -46,6 +47,13 @@ impl Shown {
                     .collect()
             })
             .collect()
+    }
+
+    /// The color of the first cell of `text`.
+    pub(super) fn color_of(&self, text: &str) -> Color {
+        let (column, row) = self.place_of(text);
+        let offset = |cells: usize| u16::try_from(cells).expect("on the screen");
+        self.buffer[(self.rect.x + offset(column), self.rect.y + offset(row))].fg
     }
 
     fn place_of(&self, text: &str) -> (usize, usize) {
@@ -146,7 +154,7 @@ fn reduced_motion_opens_on_the_final_frame() {
         let text = show(id, spec(id).frames, 0, &settings, true, AudioStatus::Ready)
             .rows()
             .join("\n");
-        for line in FIREWORKS[LAST].unicode {
+        for line in spec(id).static_frame().unicode {
             assert!(text.contains(line), "{id:?}: {line:?} missing in\n{text}");
         }
     }
@@ -187,8 +195,8 @@ fn assert_frames_stay_in_place(id: CelebrationId, settings: &Settings, unicode: 
 }
 
 #[test]
-fn fireworks_fit_every_locale_size_and_sound_state_and_widen_the_dialog_only_to_their_own_width() {
-    let picture = u16::try_from(FIREWORKS[0].unicode[0].chars().count()).expect("a narrow picture");
+fn every_picture_fits_every_locale_size_and_sound_state_and_widens_the_dialog_only_to_its_own_width()
+ {
     for locale in Locale::offered() {
         i18n::set_locale(locale);
         for size in InterfaceSize::ALL {
@@ -197,40 +205,41 @@ fn fireworks_fit_every_locale_size_and_sound_state_and_widen_the_dialog_only_to_
                 AudioStatus::NoDevice,
                 AudioStatus::NotBuilt,
             ] {
-                let settings = Settings {
-                    interface_size: size,
-                    ..low_vision()
-                };
-                let case = format!("{locale:?} {size:?} {status:?}");
-                let shown = show(
-                    CelebrationId::DrumRoll1,
-                    &FIREWORKS,
-                    0,
-                    &settings,
-                    true,
-                    status,
-                );
-                let narrow = show(
-                    CelebrationId::DrumRoll1,
-                    ONE_CELL,
-                    0,
-                    &settings,
-                    true,
-                    status,
-                );
-                let around_picture = picture + size.scale().dialog.chrome_columns;
-                assert_eq!(
-                    shown.rect.width,
-                    narrow.rect.width.max(around_picture),
-                    "{case}"
-                );
-                let extra_rows = u16::try_from(FIREWORKS[0].unicode.len() - 1).expect("few rows");
-                assert_eq!(shown.rect.height, narrow.rect.height + extra_rows, "{case}");
-                assert!(shown.rect.height < AREA.height, "{case}");
+                for id in CelebrationId::ALL {
+                    assert_picture_fits(id, size, status, locale);
+                }
             }
         }
     }
     i18n::set_locale(Locale::EnUs);
+}
+
+fn assert_picture_fits(
+    id: CelebrationId,
+    size: InterfaceSize,
+    status: AudioStatus,
+    locale: Locale,
+) {
+    let settings = Settings {
+        interface_size: size,
+        ..low_vision()
+    };
+    let case = format!("{id:?} {locale:?} {size:?} {status:?}");
+    let picture = spec(id).frames[0].unicode;
+    let columns = u16::try_from(picture[0].chars().count()).expect("a narrow picture");
+    let shown = show(id, spec(id).frames, 0, &settings, true, status);
+    let narrow = show(id, ONE_CELL, 0, &settings, true, status);
+    assert_eq!(
+        shown.rect.width,
+        narrow
+            .rect
+            .width
+            .max(columns + size.scale().dialog.chrome_columns),
+        "{case}"
+    );
+    let extra_rows = u16::try_from(picture.len() - 1).expect("few rows");
+    assert_eq!(shown.rect.height, narrow.rect.height + extra_rows, "{case}");
+    assert!(shown.rect.height < AREA.height, "{case}");
 }
 
 #[test]

@@ -6,17 +6,21 @@ mod dialog_tests;
 mod drums;
 mod family;
 mod fireworks;
+mod fireworks_eve;
 #[cfg(test)]
 mod opening_tests;
 mod picker;
 mod playback;
 #[cfg(test)]
 mod playback_tests;
+mod scene;
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
 mod tests;
 mod trumpets;
+#[cfg(test)]
+mod winter_tests;
 
 use serde::{Deserialize, Serialize};
 
@@ -25,8 +29,9 @@ use self::fireworks::FIREWORKS;
 pub use family::{CelebrationFamilies, CelebrationFamily};
 pub use picker::CelebrationPicker;
 pub use playback::{FRAME_STEP, MAX_DURATION, duration, frame_at};
+pub use scene::SceneArea;
 
-/// One of the four win celebrations shared by visuals and audio.
+/// One of the win celebrations shared by visuals and audio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CelebrationId {
@@ -35,15 +40,17 @@ pub enum CelebrationId {
     DrumRoll2,
     Trumpets1,
     Trumpets2,
+    FireworksEve,
 }
 
 impl CelebrationId {
     /// Every celebration id in registry order.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::DrumRoll1,
         Self::DrumRoll2,
         Self::Trumpets1,
         Self::Trumpets2,
+        Self::FireworksEve,
     ];
 
     /// The celebration family that controls whether this id is allowed by settings.
@@ -51,6 +58,7 @@ impl CelebrationId {
         match self {
             Self::DrumRoll1 | Self::DrumRoll2 => CelebrationFamily::DrumRoll,
             Self::Trumpets1 | Self::Trumpets2 => CelebrationFamily::Trumpets,
+            Self::FireworksEve => CelebrationFamily::WinterHolidays,
         }
     }
 
@@ -61,6 +69,7 @@ impl CelebrationId {
             Self::DrumRoll2 => "drum_roll_2",
             Self::Trumpets1 => "trumpets_1",
             Self::Trumpets2 => "trumpets_2",
+            Self::FireworksEve => "fireworks_eve",
         }
     }
 
@@ -71,6 +80,7 @@ impl CelebrationId {
             Self::DrumRoll2 => 1,
             Self::Trumpets1 => 2,
             Self::Trumpets2 => 3,
+            Self::FireworksEve => 4,
         }
     }
 
@@ -100,6 +110,8 @@ pub struct CelebrationSpec {
     pub id: CelebrationId,
     pub caption_key: &'static str,
     pub frames: &'static [CelebrationFrame],
+    /// Later areas lie over earlier ones.
+    pub areas: &'static [SceneArea],
 }
 
 impl CelebrationSpec {
@@ -125,9 +137,10 @@ impl CelebrationSpec {
     }
 }
 
-/// Puts `opening` before the fireworks; `TOTAL` is the length of both.
-const fn with_fireworks<const OPENING: usize, const TOTAL: usize>(
+/// Puts `opening` before `rest`; `TOTAL` is the length of both.
+const fn opening_then<const OPENING: usize, const REST: usize, const TOTAL: usize>(
     opening: &[CelebrationFrame; OPENING],
+    rest: &[CelebrationFrame; REST],
 ) -> [CelebrationFrame; TOTAL] {
     let mut frames = [fireworks::FULL_BURST; TOTAL];
     let mut index = 0;
@@ -135,7 +148,7 @@ const fn with_fireworks<const OPENING: usize, const TOTAL: usize>(
         frames[index] = if index < OPENING {
             opening[index]
         } else {
-            FIREWORKS[index - OPENING]
+            rest[index - OPENING]
         };
         index += 1;
     }
@@ -143,34 +156,48 @@ const fn with_fireworks<const OPENING: usize, const TOTAL: usize>(
 }
 
 const DRUM_ROLL_1: [CelebrationFrame; drums::FULL_TABLE.len() + FIREWORKS.len()] =
-    with_fireworks(&drums::FULL_TABLE);
+    opening_then(&drums::FULL_TABLE, &FIREWORKS);
 const DRUM_ROLL_2: [CelebrationFrame; drums::LAST_CARD_HOME.len() + FIREWORKS.len()] =
-    with_fireworks(&drums::LAST_CARD_HOME);
+    opening_then(&drums::LAST_CARD_HOME, &FIREWORKS);
 const TRUMPETS_1: [CelebrationFrame; trumpets::KINGS_IN_ORDER.len() + FIREWORKS.len()] =
-    with_fireworks(&trumpets::KINGS_IN_ORDER);
+    opening_then(&trumpets::KINGS_IN_ORDER, &FIREWORKS);
 const TRUMPETS_2: [CelebrationFrame; trumpets::ROYAL_FINISH.len() + FIREWORKS.len()] =
-    with_fireworks(&trumpets::ROYAL_FINISH);
+    opening_then(&trumpets::ROYAL_FINISH, &FIREWORKS);
 
-const REGISTRY: [CelebrationSpec; 4] = [
+const FIREWORKS_EVE: [CelebrationFrame;
+    fireworks_eve::LAST_SECONDS.len() + fireworks_eve::BURSTS.len()] =
+    opening_then(&fireworks_eve::LAST_SECONDS, &fireworks_eve::BURSTS);
+
+const REGISTRY: [CelebrationSpec; 5] = [
     CelebrationSpec {
         id: CelebrationId::DrumRoll1,
         caption_key: "common.celebration.drum_roll_1",
         frames: &DRUM_ROLL_1,
+        areas: &[],
     },
     CelebrationSpec {
         id: CelebrationId::DrumRoll2,
         caption_key: "common.celebration.drum_roll_2",
         frames: &DRUM_ROLL_2,
+        areas: &[],
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets1,
         caption_key: "common.celebration.trumpets_1",
         frames: &TRUMPETS_1,
+        areas: &[],
     },
     CelebrationSpec {
         id: CelebrationId::Trumpets2,
         caption_key: "common.celebration.trumpets_2",
         frames: &TRUMPETS_2,
+        areas: &[],
+    },
+    CelebrationSpec {
+        id: CelebrationId::FireworksEve,
+        caption_key: "common.celebration.fireworks_eve",
+        frames: &FIREWORKS_EVE,
+        areas: &fireworks_eve::AREAS,
     },
 ];
 
