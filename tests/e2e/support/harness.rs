@@ -1,4 +1,4 @@
-//! The in-process harness of decision T-12: the real `App` on a 120 x 40 `TestBackend`, with
+//! The in-process harness of decision T-12: the real `App` on a `TestBackend`, with
 //! `SqliteStorage` in a temporary folder, a recording `Audio` double and a fixed seed. The clock
 //! is an `Instant` base that only the tests advance, so no test depends on real time or on the
 //! home directory.
@@ -24,13 +24,14 @@ use oxysol_tui::{
 };
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
+use ratatui::buffer::Buffer;
 use tempfile::TempDir;
 
-/// The width of the `TestBackend` every harness draws on.
-const COLS: u16 = 120;
+/// The size of the `TestBackend` a harness draws on unless its [`Setup`] names another.
+const DEFAULT_SIZE: (u16, u16) = (120, 40);
 
-/// The height of the `TestBackend` every harness draws on.
-const ROWS: u16 = 40;
+/// The smallest terminal the game is played on.
+pub(crate) const MINIMUM_SIZE: (u16, u16) = (100, 30);
 
 /// The seed every new game is dealt from, whatever in the application asks for a fresh seed.
 const FIXED_SEED: u64 = 5;
@@ -55,6 +56,48 @@ impl Audio for RecordingAudio {
     fn stop(&mut self, _channel: AudioChannel) {}
 }
 
+/// What a harness starts with, where it differs from a first start on a true-color terminal.
+pub(crate) struct Setup {
+    pub(crate) size: (u16, u16),
+    pub(crate) caps: TerminalCaps,
+    pub(crate) start_game: Option<Variant>,
+    pub(crate) start_seed: Option<u64>,
+    pub(crate) start_locale: Option<Locale>,
+    pub(crate) user_theme: UserTheme,
+}
+
+impl Default for Setup {
+    fn default() -> Self {
+        Self {
+            size: DEFAULT_SIZE,
+            caps: TerminalCaps {
+                color: ColorDepth::TrueColor,
+                unicode: true,
+                remote: false,
+            },
+            start_game: None,
+            start_seed: None,
+            start_locale: None,
+            user_theme: UserTheme::Missing,
+        }
+    }
+}
+
+impl Setup {
+    /// A first start at [`MINIMUM_SIZE`].
+    pub(crate) fn at_minimum_size() -> Self {
+        Self {
+            size: MINIMUM_SIZE,
+            ..Self::default()
+        }
+    }
+
+    /// Starts the application on the database file inside `folder`, which the caller keeps alive.
+    pub(crate) fn open(self, folder: &Path) -> Harness {
+        Harness::build(folder.join(DB_FILE), None, self)
+    }
+}
+
 /// The application with its storage, audio double and terminal, driven one input at a time.
 pub(crate) struct Harness {
     pub(crate) app: App,
@@ -74,50 +117,10 @@ impl Harness {
     pub(crate) fn new() -> Self {
         let dir = tempfile::tempdir().expect("a temporary folder for the harness database");
         let db_file = dir.path().join(DB_FILE);
-        Self::build(db_file, Some(dir))
+        Self::build(db_file, Some(dir), Setup::default())
     }
 
-    /// A harness on the database file inside `folder`, which the caller keeps alive: dropping
-    /// the harness closes the database but removes nothing.
-    pub(crate) fn open_at(folder: &Path) -> Self {
-        Self::build(folder.join(DB_FILE), None)
-    }
-
-    /// A harness in `folder` whose application is started from the command line: `game`, the
-    /// optional `seed` and the optional run-only `locale`.
-    pub(crate) fn starting_at(
-        folder: &Path,
-        start_game: Variant,
-        start_seed: Option<u64>,
-        start_locale: Option<Locale>,
-    ) -> Self {
-        Self::build_with(
-            folder.join(DB_FILE),
-            None,
-            Some(start_game),
-            start_seed,
-            start_locale,
-            UserTheme::Missing,
-        )
-    }
-
-    /// A harness in `folder` whose application receives `user_theme` at start.
-    pub(crate) fn with_user_theme(folder: &Path, user_theme: UserTheme) -> Self {
-        Self::build_with(folder.join(DB_FILE), None, None, None, None, user_theme)
-    }
-
-    fn build(db_file: PathBuf, dir: Option<TempDir>) -> Self {
-        Self::build_with(db_file, dir, None, None, None, UserTheme::Missing)
-    }
-
-    fn build_with(
-        db_file: PathBuf,
-        dir: Option<TempDir>,
-        start_game: Option<Variant>,
-        start_seed: Option<u64>,
-        start_locale: Option<Locale>,
-        user_theme: UserTheme,
-    ) -> Self {
+    fn build(db_file: PathBuf, dir: Option<TempDir>, setup: Setup) -> Self {
         let storage = SqliteStorage::open_file(&db_file)
             .expect("the harness database opens in its temporary folder");
         let audio = Rc::new(RefCell::new(Vec::new()));
@@ -126,17 +129,13 @@ impl Harness {
             audio: Box::new(RecordingAudio(Rc::clone(&audio))),
             clipboard: Box::new(NullClipboard),
             exporter: Box::new(NullExporter),
-            caps: TerminalCaps {
-                color: ColorDepth::TrueColor,
-                unicode: true,
-                remote: false,
-            },
+            caps: setup.caps,
             seeds: Box::new(|| FIXED_SEED),
             unix_ms: Box::new(|| 0),
             celebration_seed: 0,
-            start_seed,
-            start_game,
-            start_locale,
+            start_seed: setup.start_seed,
+            start_game: setup.start_game,
+            start_locale: setup.start_locale,
             sound_styles: vec![
                 StyleInfo {
                     id: "default".to_owned(),
@@ -147,15 +146,16 @@ impl Harness {
                     name: "Retro".to_owned(),
                 },
             ],
-            user_theme,
+            user_theme: setup.user_theme,
             solver: Box::new(NullSolver::default()),
             display: DisplayDeps::none(),
             version: env!("OXYSOL_VERSION"),
             zone: Zone::Utc,
             catalog: oxysol_core::Catalog::STANDARD,
         });
-        let mut terminal =
-            Terminal::new(TestBackend::new(COLS, ROWS)).expect("the harness terminal is created");
+        let (columns, rows) = setup.size;
+        let mut terminal = Terminal::new(TestBackend::new(columns, rows))
+            .expect("the harness terminal is created");
         let now = Instant::now();
         app.handle(Input::Tick, now);
         terminal
@@ -221,14 +221,20 @@ impl Harness {
         self.press(KeyCode::Char(c));
     }
 
-    /// Clicks the cell at (`column`, `row`) with the left mouse button.
-    pub(crate) fn click(&mut self, column: u16, row: u16) {
+    /// Reports the mouse event `kind` at the cell.
+    pub(crate) fn mouse(&mut self, kind: MouseEventKind, (column, row): (u16, u16)) {
         self.send(Input::Mouse(MouseEvent {
-            kind: MouseEventKind::Down(MouseButton::Left),
+            kind,
             column,
             row,
             modifiers: KeyModifiers::NONE,
         }));
+    }
+
+    /// Clicks the cell at (`column`, `row`) with the left mouse button.
+    pub(crate) fn click(&mut self, column: u16, row: u16) {
+        self.mouse(MouseEventKind::Down(MouseButton::Left), (column, row));
+        self.mouse(MouseEventKind::Up(MouseButton::Left), (column, row));
     }
 
     /// Clicks the middle of the first drawn occurrence of `needle`; `false` when it is not drawn.
@@ -254,10 +260,15 @@ impl Harness {
             .expect("the harness draws the screen");
     }
 
+    /// Draws the current screen and gives its cells.
+    pub(crate) fn buffer(&mut self) -> &Buffer {
+        self.draw();
+        self.terminal.backend().buffer()
+    }
+
     /// Draws the current screen and reads its lines of text.
     pub(crate) fn lines(&mut self) -> Vec<String> {
-        self.draw();
-        let buffer = self.terminal.backend().buffer();
+        let buffer = self.buffer();
         let area = buffer.area;
         (0..area.height)
             .map(|y| (0..area.width).map(|x| buffer[(x, y)].symbol()).collect())

@@ -127,7 +127,7 @@ impl BoardScreen {
     }
 
     /// The piles of the running game as the last draw placed them.
-    pub(super) fn placed(&self) -> Option<&BoardGeometry> {
+    pub fn placed(&self) -> Option<&BoardGeometry> {
         self.drawn.geometry.as_ref()
     }
 

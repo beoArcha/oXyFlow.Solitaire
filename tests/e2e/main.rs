@@ -1,5 +1,6 @@
-//! End-to-end tests of the built binary. Each test runs `oxysol` as a child process with
-//! `OXYSOL_HOME` in a temporary folder. None of them starts the terminal interface.
+//! End-to-end tests: the built binary as a child process with `OXYSOL_HOME` in a temporary folder,
+//! which never starts the terminal interface, and the journeys of `docs/tech/ui-test-plan.md` on
+//! the in-process harness. The name of a journey test starts with the ID of its journey.
 #![allow(
     clippy::expect_used,
     reason = "a helper that cannot prepare its fixture fails the test that asked for it; clippy.toml \
@@ -15,11 +16,13 @@ use oxysol::paths::{HOME_VARIABLE, LOG_FILE, PORTABLE_DATA_DIR, PORTABLE_MARKER,
 use crate::support::program::{Home, built_binary, help, run_beside, run_with_home, version};
 
 mod cli;
+mod deals;
+mod persistence;
 mod scenarios;
 mod support;
 
 #[test]
-fn version_prints_the_version_the_copyright_and_the_licence() {
+fn j_per_03_version_prints_the_version_the_copyright_and_the_licence() {
     let run = version();
     assert!(run.succeeded(), "{:?}", run.code());
     let stdout = run.stdout();
@@ -54,7 +57,7 @@ fn metadata_version() -> String {
 }
 
 #[test]
-fn help_prints_the_options_and_exits_zero() {
+fn j_per_03_help_prints_the_options_and_exits_zero() {
     let run = help();
     assert!(run.succeeded(), "{:?}", run.code());
     let stdout = run.stdout();
@@ -86,7 +89,7 @@ fn help_prints_the_options_and_exits_zero() {
 }
 
 #[test]
-fn an_unknown_argument_exits_with_two() {
+fn j_per_03_an_unknown_argument_exits_with_two() {
     let home = Home::new();
     let run = home.run(&["--no-such-flag"]);
     assert_eq!(run.code(), Some(2));
@@ -98,7 +101,7 @@ fn an_unknown_argument_exits_with_two() {
 }
 
 #[test]
-fn a_wrong_value_exits_with_two() {
+fn j_per_03_a_wrong_value_exits_with_two() {
     let home = Home::new();
     for args in [["--seed", "abc"], ["--colors", "8"]] {
         let run = home.run(&args);
@@ -117,7 +120,7 @@ fn a_wrong_value_exits_with_two() {
 }
 
 #[test]
-fn a_seed_with_the_version_exits_zero() {
+fn j_per_03_a_seed_with_the_version_exits_zero() {
     let home = Home::new();
     let run = home.run(&["--seed", "5", "--version"]);
     assert!(
@@ -135,7 +138,7 @@ fn a_seed_with_the_version_exits_zero() {
 }
 
 #[test]
-fn an_unwritable_home_exits_with_one_and_names_the_database() {
+fn j_per_04_an_unwritable_home_exits_with_one_and_names_the_database() {
     let dir = tempfile::tempdir().expect("a folder for the broken home");
     let file = dir.path().join("home-is-a-file");
     std::fs::write(&file, b"").expect("a file where the home should be");
@@ -161,7 +164,7 @@ fn assert_log_hides_folder(log: &str, folder: &Path) {
 }
 
 #[test]
-fn a_portable_copy_keeps_its_data_beside_the_marker() {
+fn j_per_04_a_portable_copy_keeps_its_data_beside_the_marker() {
     let dir = tempfile::tempdir().expect("a folder for the portable copy");
     let name = built_binary()
         .file_name()
@@ -180,7 +183,7 @@ fn a_portable_copy_keeps_its_data_beside_the_marker() {
 }
 
 #[test]
-fn the_log_hides_the_data_folder_at_the_start() {
+fn j_per_04_the_log_hides_the_data_folder_at_the_start() {
     let home = Home::new();
     let run = home.run_with(&[], &[(TEST_PANIC_VARIABLE, "1")]);
     assert!(!run.succeeded(), "{:?}", run.code());
@@ -194,7 +197,7 @@ fn the_log_hides_the_data_folder_at_the_start() {
 }
 
 #[test]
-fn the_log_hides_the_data_folder_at_trace_level() {
+fn j_per_04_the_log_hides_the_data_folder_at_trace_level() {
     let home = Home::new();
     let run = home.run_with(
         &[],
@@ -207,7 +210,7 @@ fn the_log_hides_the_data_folder_at_trace_level() {
 }
 
 #[test]
-fn the_log_hides_the_data_folder_after_an_unreadable_theme() {
+fn j_per_04_the_log_hides_the_data_folder_after_an_unreadable_theme() {
     use std::sync::Arc;
 
     use oxysol::paths::AppPaths;
@@ -226,7 +229,11 @@ fn the_log_hides_the_data_folder_after_an_unreadable_theme() {
     tracing::subscriber::with_default(subscriber, || {
         let user_theme = oxysol::theme::load_user_theme(&paths);
         assert!(matches!(user_theme, UserTheme::Unreadable { .. }));
-        let _harness = crate::support::harness::Harness::with_user_theme(dir.path(), user_theme);
+        let _harness = crate::support::harness::Setup {
+            user_theme,
+            ..Default::default()
+        }
+        .open(dir.path());
     });
     drop(sink);
     let log = std::fs::read_to_string(&log_file).expect("the theme error log");
