@@ -9,7 +9,7 @@ use ratatui::style::Color;
 use super::super::listen::draw_icon;
 use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
-use super::{focus_in_tab, line_of, open_settings};
+use super::{focus_in_tab, goto_settings, line_of, open_settings};
 use crate::app::FontFacts;
 use crate::audio::{AudioChannel, AudioStatus, MusicGenre, MusicPlace, SILENT};
 use crate::caps::ColorDepth;
@@ -19,7 +19,7 @@ use crate::input::Input;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::theme::Theme;
 use crate::theme::ThemeId;
 use crate::theme::Token;
@@ -460,5 +460,21 @@ fn a_focused_settings_slider_keeps_its_filled_part_visible_in_every_theme_and_gl
                 "{theme_id:?} {glyph_mode:?}: empty cell keeps the focus style"
             );
         }
+    }
+}
+
+#[test]
+fn the_range_of_a_sound_level_has_a_dash_in_unicode_and_a_hyphen_in_ascii() {
+    for (caps, shown) in [(TRUE_COLOR, "0–100"), (PLAIN, "0-100")] {
+        let mut h = Harness::with(MemoryStorage::new(), caps, 120, 40);
+        goto_settings(&mut h);
+        focus_in_tab(
+            &mut h,
+            Tab::Sound,
+            Field::Sound(SoundField::Slider(SoundSlider::Master)),
+        );
+        let text = h.text();
+        assert!(text.contains(shown), "{text}");
+        assert!(caps.unicode || text.is_ascii(), "{text}");
     }
 }

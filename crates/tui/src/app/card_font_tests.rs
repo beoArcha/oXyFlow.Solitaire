@@ -10,7 +10,7 @@ use crate::i18n::t;
 use crate::screens::settings::options::Field;
 use crate::settings::{GlyphMode, Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::Harness;
+use crate::test_support::{Harness, PLAIN};
 use crate::widgets::overlay::TextDialog;
 
 struct Fake {
@@ -260,4 +260,25 @@ fn the_graphics_check_shows_samples_in_the_card_font_and_the_question() {
         text.chars().any(|c| ('\u{E6BC}'..='\u{E6FF}').contains(&c)),
         "{text}"
     );
+}
+
+#[test]
+fn the_graphics_check_opened_from_ascii_mode_shows_its_samples_unchanged() {
+    let mut h = Harness::with(MemoryStorage::new(), PLAIN, 100, 30);
+    apply(&mut h, |s| {
+        s.glyph_mode = GlyphMode::Ascii;
+        s.front_style = "spanish".to_owned();
+        s.back_style = "snowman".to_owned();
+    });
+    assert!(!h.app.glyphs.unicode);
+    apply(&mut h, |s| s.glyph_mode = GlyphMode::Font);
+    let Some(Modal::Text(TextDialog::GraphicsCheck(check))) = h.app.modal() else {
+        unreachable!("choosing Font opens the graphics check")
+    };
+    let samples = check.lines()[1..4].to_vec();
+    assert!(samples[0].contains('↑'), "{samples:?}");
+    let text = h.text();
+    for sample in samples {
+        assert!(text.contains(&sample), "{sample}: {text}");
+    }
 }

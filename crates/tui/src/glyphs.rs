@@ -6,6 +6,7 @@
 
 use oxysol_core::achievements::AchievementIcon;
 use oxysol_core::{Color as SuitColor, Rank, Suit};
+use ratatui::buffer::Buffer;
 use ratatui::widgets::BorderType;
 
 pub use crate::glyph_mode::GlyphMode;
@@ -254,6 +255,30 @@ impl Glyphs {
             self.achievement_icon(icon)
         } else {
             self.achievement_unearned
+        }
+    }
+}
+
+/// The ASCII stand-in for a sign that the texts of the game use, or `None` for any other symbol.
+pub(crate) fn plain_sign(symbol: &str) -> Option<&'static str> {
+    Some(match symbol {
+        "–" | "—" => "-",
+        "·" => "|",
+        "„" | "“" | "”" | "«" | "»" => "\"",
+        "‘" | "’" => "'",
+        "↑" => "^",
+        "↓" => "v",
+        _ => return None,
+    })
+}
+
+/// ASCII mode for the signs inside texts, on the finished frame: the texts of every language keep
+/// their dashes, dots and quotation marks, and a plain sign takes the same one cell, so no layout
+/// depends on the mode. Letters stay, because they are the language.
+pub(crate) fn make_signs_plain(buf: &mut Buffer) {
+    for cell in &mut buf.content {
+        if let Some(sign) = plain_sign(cell.symbol()) {
+            cell.set_symbol(sign);
         }
     }
 }

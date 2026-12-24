@@ -1146,7 +1146,9 @@ Every `Action` has a key binding and a mouse path. The `Now:` row
 of the controls strip is the one-line plain-text description of the focus ("Tableau 3: seven of hearts",
 "Carrying: seven of hearts (from Tableau 3), 2 targets") and carries the last event at its right end;
 `announce` supplies the localized names. The `Unicode` glyph set
-uses only WGL4 symbols (no `▶ ◀`, rounded, heavy, dashed or dotted lines). Sound cues duplicate,
+uses only WGL4 symbols (no `▶ ◀`, rounded, heavy, dashed or dotted lines). In ASCII mode `App::draw` ends with
+`glyphs::make_signs_plain`, which gives the dashes, dots, quotation marks and arrows inside texts a plain sign in the same cell;
+letters stay as they are, and so does the whole frame while the graphics check shows its samples. Sound cues duplicate,
 never replace, visible feedback.
 
 ### Clock

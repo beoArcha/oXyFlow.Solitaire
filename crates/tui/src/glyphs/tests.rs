@@ -1,4 +1,7 @@
+use ratatui::style::{Modifier, Style};
+
 use super::*;
+use crate::i18n::{Locale, load_catalog};
 
 #[test]
 fn ascii_set_is_pure_ascii() {
@@ -206,4 +209,37 @@ fn achievement_icons_and_unearned_signs_are_valid_and_distinct() {
             ascii.achievement_unearned
         );
     }
+}
+
+const SPANISH_OPENING_MARKS: [char; 2] = ['¿', '¡'];
+
+#[test]
+fn every_sign_in_the_texts_of_a_latin_or_cyrillic_locale_has_a_plain_one() {
+    let wide = [Locale::JaJp, Locale::ZhCn];
+    for locale in Locale::ALL.into_iter().filter(|it| !wide.contains(it)) {
+        let texts = load_catalog(locale).expect("the texts of the locale load");
+        for (key, text) in texts {
+            for ch in text.chars() {
+                let belongs_to_the_language =
+                    ch.is_alphabetic() || SPANISH_OPENING_MARKS.contains(&ch);
+                assert!(
+                    ch.is_ascii()
+                        || belongs_to_the_language
+                        || plain_sign(&ch.to_string()).is_some_and(str::is_ascii),
+                    "{locale:?} {key}: {ch:?} has no plain sign"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn plain_signs_take_the_same_cells_and_leave_letters_and_styles_alone() {
+    let mut buf = Buffer::with_lines(["0–100 — é · «q» ¿„a”"]);
+    buf[(1, 0)].set_style(Style::new().add_modifier(Modifier::BOLD));
+    let style = buf[(1, 0)].style();
+    make_signs_plain(&mut buf);
+    assert_eq!(buf[(1, 0)].style(), style);
+    let text: String = buf.content.iter().map(|cell| cell.symbol()).collect();
+    assert_eq!(text, "0-100 - é | \"q\" ¿\"a\"");
 }
