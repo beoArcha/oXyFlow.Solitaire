@@ -1,7 +1,8 @@
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use oxysol_audio::{Command, Library};
-use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres};
+use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres, MusicPlace};
 use toml::Value;
 
 #[path = "../genre_pieces.rs"]
@@ -53,21 +54,22 @@ fn a_genre_counts_only_with_an_in_game_music_piece() {
 
 const PLAYLIST_SEEDS: u64 = 64;
 
-fn first_in_game_pieces(lib: &Arc<Library>, genres: MusicGenres) -> Vec<String> {
+fn first_pieces(lib: &Arc<Library>, scene: &str, genres: MusicGenres) -> Vec<String> {
     let mut options = AudioOptions {
         master: 100,
         genres,
+        music_place: MusicPlace::Everywhere,
         ..AudioOptions::default()
     };
     options.music.enabled = true;
     (0..PLAYLIST_SEEDS)
         .map(|seed| {
             let mut engine = configured_engine(lib, "default", options, seed);
-            engine.apply(Command::Scene(lib.tag("in-game")));
+            engine.apply(Command::Scene(lib.tag(scene)));
             engine
                 .current_music()
                 .map(str::to_owned)
-                .expect("an in-game piece plays")
+                .expect("a piece plays")
         })
         .collect()
 }
@@ -78,7 +80,7 @@ fn the_playlist_plays_a_holiday_piece_only_while_the_genre_is_on() {
     let carols = lib.music_with_tag("holiday");
     assert!(!carols.is_empty());
 
-    let by_default = first_in_game_pieces(&lib, MusicGenres::default());
+    let by_default = first_pieces(&lib, "in-game", MusicGenres::default());
     assert!(
         by_default
             .iter()
@@ -89,6 +91,23 @@ fn the_playlist_plays_a_holiday_piece_only_while_the_genre_is_on() {
         holiday: true,
         ..MusicGenres::NONE
     };
-    let chosen = first_in_game_pieces(&lib, only_carols);
+    let chosen = first_pieces(&lib, "in-game", only_carols);
     assert!(chosen.iter().all(|piece| carols.contains(&piece.as_str())));
+}
+
+#[test]
+fn the_menu_has_its_two_carols_only_while_the_genre_is_on() {
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let drawn = |genres: MusicGenres| -> BTreeSet<String> {
+        first_pieces(&lib, "main-menu", genres)
+            .into_iter()
+            .collect()
+    };
+    let with = |pieces: &[&str]| pieces.iter().map(ToString::to_string).collect();
+
+    let everything_else = MusicGenres::default();
+    assert_eq!(drawn(everything_else), with(&["menu_1"]));
+    let mut every_genre = everything_else;
+    every_genre.set(MusicGenre::Holiday, true);
+    assert_eq!(drawn(every_genre), with(&["menu_1", "menu_2", "menu_3"]));
 }

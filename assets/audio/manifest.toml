@@ -169,6 +169,22 @@ file = "music/menu_1.mid"
 sha512 = "c283dfcd36131be07fcb264d5675e440c432703d53d20190e1c9f705d0ea3c48c8652a4d7a66fd322ce2a9f6bd9a0024fabf6ac06b739e5921911b47839258a9"
 
 [[sound]]
+id = "menu_2"
+kind = "music"
+title = "Przybieżeli do Betlejem"
+tags = ["main-menu", "holiday"]
+file = "music/menu_2.mid"
+sha512 = "2043412f543cc2950d36263decbca2f171e2e62583ff2ef798c656fa952a61dcb06f559454ce0ce5cd28582a20db3566c698948c73981fb08a0bf0d7b99a8121"
+
+[[sound]]
+id = "menu_3"
+kind = "music"
+title = "Deck the Halls"
+tags = ["main-menu", "holiday"]
+file = "music/menu_3.mid"
+sha512 = "89bc9e34da985093453e6381600e27f9215fa628f4448cf536c1c27cea1af4e22ffa84593dfefa3bb801421b5109aee8eb1e2515077154d28a88a1d5f47ca612"
+
+[[sound]]
 id = "pop_1"
 kind = "music"
 title = "Open Columns"
