@@ -62,7 +62,7 @@ names the file and the line. A debugger that needs the full information gets it 
 |---|---|---|
 | `cargo xtask check --quick` | fmt check, `mst check`, Clippy (`--workspace --all-targets --features xtask/art -D warnings`), `cargo check -p oxysol-tui --all-targets` without `dev`, `lint`, `cargo test --workspace --features xtask/art --tests` (no doc tests), then the bridge steps: `mcp`, `dev-bridge`, `mcp-build` and `dev-mcp-live` | run before opening a PR |
 | `cargo xtask check --pr origin/main` | a documentation-only change runs only `cargo xtask docs`; otherwise fmt, `mst check`, Clippy (`--features xtask/art`), `tui-check` without `dev`, `lint`, and then: when every package is affected, `--workspace --features xtask/art --tests` plus the bridge steps; when specific packages are affected, `architecture` and `e2e` (`--features xtask/art`), the tests of each affected package (`oxysol-tui` once with `dev`, `oxysol-audio` with `device`, `xtask` with `art`, `oxysol` with `--lib --bins --test integration`), and the bridge steps if `oxysol` is affected (or only `mcp-build` and `dev-mcp-live` if `oxysol-mcp` is affected without `oxysol`) | `pr.yml` |
-| `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md` (anchors are not checked) | docs-only PRs, local |
+| `cargo xtask docs` | conflict-marker and decision-ID lints and a relative-link check over `docs/**/*.md`, `README.md` and `AGENTS.md`, without `docs/site/src/` (anchors are not checked) | docs-only PRs, local |
 | `cargo xtask check` | everything: fmt, `mst check`, Clippy (`--features xtask/art`), `tui-check` without `dev`, `lint`, `cargo test --workspace --features xtask/art` (including doc tests), the bridge steps (`mcp`, `dev-bridge`, `mcp-build`, `dev-mcp-live`), then `sync-metadata --check` | `main.yml` on Linux, Windows, macOS (`check-macos`, not gating `promote`) |
 | `cargo xtask lint` | source lints (LOC, nesting, CCN, comments, error arms, error types, wildcard arms, duplication) plus conflict markers and decision IDs across tracked text files, with `lint-exceptions.toml` applied | static gate of every `check` mode |
 | `cargo xtask fonts` | validates `assets/cards/codepoints.toml` and glyph filenames, then runs `xtask/fonts/build_font.py` (Python 3.11+ with `fontTools` and `skia-pathops`) to build `assets/fonts/oXySolMono-Regular.ttf` and `target/fonts/preview.html` | authoring |
@@ -290,8 +290,8 @@ commands in Git Bash, in a clone of the repository, signed in with `gh auth logi
 
 **Before**
 
-1. **The version.** `metadata.toml` on `main` must hold the minor to release, for example `0.9.0` for a stable 0.9. The pull request
-   that closes a phase sets it (R-23). The last number comes from the count of merges, so the release can be `0.9.4`.
+1. **The version.** `metadata.toml` on `main` must hold the minor to release, for example `0.8.0` for a stable 0.8. The pull request
+   that closed the phase before set it (R-23, T-111). The last number comes from the count of merges, so the release can be `0.8.94`.
 
    ```sh
    git fetch origin
@@ -436,7 +436,7 @@ player what their system shows:
   Program; there is no free alternative.
 - **Linux:** packages are not signed; the package manager installs a local file without asking for a key.
 
-Two ways out, both left for a card after 0.9 (owner, 2026-12-19):
+Two ways out, both left for a later card (owner, 2026-12-19):
 
 - **SignPath Foundation** signs open-source Windows programs for free. The project meets its licence, CI and metadata
   rules, but SignPath also asks for an unsigned release already in public, for a reputation it judges by hand, and for a
@@ -517,9 +517,9 @@ The version is `major.minor.patch`.
 - **Patch: automatic.** It is derived from git, never stored. It is the number of first-parent commits on
   `main` since the commit that last changed the `version` line of `metadata.toml`. Squash merges give one
   commit per merge, so every merge to `main` raises the patch by 1. Nobody edits it and no bot commits.
-- **Minor: raised by hand when a plan phase closes.** The minor counts completed phases: completing phase N
-  gives minor N+1 (the plan ends at 0.9 with phase 9, see R-25; the task list says which phase is worked on; 1.0.0 is a later owner decision).
-  One PR does it: set `version = "0.<N+1>.0"` in `metadata.toml`, run `cargo xtask sync-metadata` (it updates
+- **Minor: raised by hand when a plan phase closes.** Each phase that closes raises it by one, right after its stable
+  release (phase 9 runs as 0.8.x and phase 10 as 0.9.x, see T-111; the task list says which phase is worked on; 1.0.0 is a later owner decision).
+  One PR does it: set `version` to the next minor, such as `"0.9.0"`, in `metadata.toml`, run `cargo xtask sync-metadata` (it updates
   `[workspace.package]` in `Cargo.toml`), run `cargo build` so `Cargo.lock` follows, and change nothing else.
   Once that PR is merged the patch counts again from 0.
 - **Where it shows.** `cargo xtask version` prints the effective version (`cargo xtask version --base` the

@@ -2,13 +2,13 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 8 are done, phase 9 is in progress.
-Statuses synced with `main` on 2026-12-23.
+Statuses synced with `main` on 2026-12-24.
 Contract behind the cards: `docs/tech/architecture/**`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
 
-Phase N is worked on during version 0.N.x (decision R-25). The plan ends when phase 9 is done, at 0.9.x; 1.0 is a later
-owner decision. Phase cards live in `docs/task_list/phase-NN.md`, numbered with two digits so that `phase-10.md` sorts last. DONE and TODO count the cards of each file (TODO includes
+Phases 0 to 8 were worked on during version 0.N.x or just before it (decision R-25). Phase 9 runs as 0.8.x and ends with a stable
+0.8 release; phase 10 then starts as 0.9.x (T-111). 1.0 is a later owner decision. Phase cards live in `docs/task_list/phase-NN.md`, numbered with two digits so that `phase-10.md` sorts last. DONE and TODO count the cards of each file (TODO includes
 DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open ones.
 
 | Phase | Version | Name | Goal | Status | DONE | TODO |
@@ -22,8 +22,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.9.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.9 release that ends the plan | in progress (now) | 73 | 12 |
-| 10 | after 0.9 | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, and five features: equalizer, seeking, speed, menu music, winter wins (T-109) | planned | 0 | 16 |
+| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | in progress (now) | 77 | 10 |
+| 10 | 0.9.x | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), and three cards that make the code ready for another terminal | planned | 0 | 18 |
 
 ## Roles
 
@@ -105,12 +105,12 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22; the listen buttons P8-72 → P8-73 (T-86) come before the translations. The interface half of T-88, P8-82 → P8-83 → P8-84, runs beside the solver cards; P8-85 follows them (T-90). The acceptance test of 0.7 (`docs/tech/reviews/acceptance-0.7.md`) closed it: v0.7.269 was
    released as stable, then version 0.8.0 (#731). **Milestone: 0.8.**
-9. Phase 9 (0.9, now): the music player P9-30 → P9-70 and P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
-   P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 (parts a to f, thin workflows, T-105) → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97), and the fixes of the acceptance test of 0.7 P9-50 to P9-63 at any time, P9-50 before P9-51 (T-103), then P9-77 (parts a to c), and P9-78 after P9-47, and P9-79 after P9-01, before the last translations are checked, then P9-80, and P9-81 after P9-56 and before the fit audit P9-03 (T-109), and the five languages P9-64 and the winter holidays P9-65 → P9-66 with P9-67 and P9-68 at any time (T-104), and the technical documents P9-69, parts a to d in order, at any time (T-106) →
+9. Phase 9 (0.8.x, now): the music player P9-30 → P9-70 and P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
+   P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 (parts a to f, thin workflows, T-105) → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97), and the fixes of the acceptance test of 0.7 P9-50 to P9-63 at any time, P9-50 before P9-51 (T-103), then P9-77 (parts a to c), and P9-78 after P9-47, and P9-79 after P9-01, before the last translations are checked, then P9-80, and P9-81 after P9-56 and before the fit audit P9-03 (T-109), and the five languages P9-64 and the winter holidays P9-65 → P9-66 with P9-67 and P9-68, then P9-82 and P9-83, at any time (T-104, T-109), and the technical documents P9-69, parts a to d in order, at any time (T-106) →
    seven languages (T-62): P9-16 at any point before, then P9-29, and the words P9-49 → the translations P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P9-75 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
-   P8-03 (Small + User). **Milestone: the stable 0.9 release; the plan ends.**
-10. Phase 10, after the plan: clean-up, with P8-17 (T-84), and the architecture review of 2026-12-18: O-198 at any time,
-   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17. The features of T-109: O-206 → O-207; O-205, O-208 and O-209 on their own.
+   P8-03 (Small + User). **Milestone: the stable 0.8 release, with the new player site (T-111).**
+10. Phase 10 (0.9.x), right after that release: clean-up, with P8-17 (T-84), and the architecture review of 2026-12-18: O-198 at any time,
+   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17. The features of T-109: O-206 → O-207; O-205 and O-208 on their own. Ready for another terminal: O-211 → O-212, and O-210 on its own.
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -595,7 +595,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-21 | Translation: Indonesian (`id-ID`) | Small | P9-17 | DONE |
 | P9-22 | Translation: Romanian (`ro-RO`) | Small | P9-17 | DONE |
 
-### Phase 9 (0.9.x) — Final tests and the stable release
+### Phase 9 (0.8.x) — Final tests and the stable release
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -626,12 +626,12 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-23 | Translation: Simplified Chinese (`zh-CN`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31, P9-49, P9-79 | DONE |
 | P9-24 | Translation: Japanese (`ja-JP`) | Small | P9-16, P9-17, P8-05, P8-32, P9-06, P9-26, P9-31, P9-49, P9-79 | DONE |
 | P9-29 | The last texts of the five languages from phase 8 | Small | P9-18 to P9-22, P8-05, P8-32, P9-06, P9-26, P9-31 | DONE |
-| P9-25 | Player site in the seven new languages | Medium | P7-02, P8-25, P9-18 to P9-24, P9-29 | TODO |
+| P9-25 | Player site in the seven new languages | Medium | P7-02, P8-25, P9-18 to P9-24, P9-29 | DONE |
 | P8-18 | Review of the release files and choice of the tools | Medium | — | DONE |
 | P8-19 | Installers and portable builds for every system, with thin workflows (parts a to f; was P8-19 to P8-21 and P8-24) | Medium | P8-18 | DONE |
-| P8-25 | Player site: a download page for people who have never used a terminal | Medium | P8-19 | TODO |
+| P8-25 | Player site: a download page for people who have never used a terminal | Medium | P8-19 | DONE |
 | P9-32 | Player site: the rules and the keys come from the game | Medium | — | DONE |
-| P7-02 | Player site and stable release procedure | Small | P9-32 | TODO |
+| P7-02 | Player site and stable release procedure | Small | P9-32 | DONE |
 | P9-33 | New themes: Tokyo Night and Miami Day | Small | O-189 | DONE |
 | P9-34 | The stock tells why it is blocked, and the interface asks `Session` instead of replaying | Small | — | DONE |
 | P9-35 | Storage answers one game and the best win without reading the whole history | Small | — | DONE |
@@ -648,7 +648,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-45 | The log names no user paths | Small | — | DONE |
 | P9-46 | The log says what broke | Small | P9-41, P9-44 | DONE |
 | P9-47 | The log says each thing once, at the right level, with the same field names | Small | P9-40, P9-46 | DONE |
-| P9-48 | No module cycles are left, and the exception list goes (parts a to e) | Small + Large | P9-36a, P9-36b, P9-37, P9-38, P9-39 | TODO |
+| P9-48 | No module cycles are left, and the exception list goes (parts a to e) | Small + Large | P9-36a, P9-36b, P9-37, P9-38, P9-39 | DONE |
 | P9-49 | One word per concept in the seven new languages | Small | P8-67 | DONE |
 | P9-50 | The board keeps a margin for the focus frame and the aura | Medium | — | DONE |
 | P9-51 | Layout linter: cut cards, cut text, text against a border, a hidden fallback | Medium | P9-50 | DONE |
@@ -678,14 +678,16 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-66 | Eight carols for the holiday genre | Medium | P9-65 | DONE |
 | P9-67 | Holiday themes: Snowy Holidays and Fireworks Eve | Small | O-189 | DONE |
 | P9-68 | Card back: snowmen | Small | — | DONE |
+| P9-82 | Two winter wins: Fireworks Eve and Eve of Yule | Medium | P9-56 | TODO |
+| P9-83 | Holiday music in the main menu, drawn by genre | Small + Medium | P9-66 | TODO |
 | P9-69 | Technical documents: glossaries, architecture folder, reviews, clean-up | Medium | — | DONE |
 | P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
-| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-02, P9-04, P9-25, P9-74, P9-76, P9-77, P9-81 | TODO |
+| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-02, P9-04, P9-25, P9-74, P9-76, P9-77, P9-81, P9-82 | TODO |
 | P8-02 | Final review | Medium | P8-01, P9-75 | TODO |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
-| P8-03 | Stable 0.9 release that ends the plan | Small + User | F-03, P7-02, P8-25, P9-25 | TODO |
+| P8-03 | Stable 0.8 release that ends the phase | Small + User | F-03, P7-02, P8-25, P9-25, P9-82, P9-83 | TODO |
 
-### Phase 10 — Clean-up after the stable release
+### Phase 10 (0.9.x) — Clean-up after the stable release
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -703,8 +705,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-205 | Equalizer | Medium + Small | P9-81 | TODO |
 | O-206 | Move inside a piece with Left and Right | Medium + Small | P9-81 | TODO |
 | O-207 | Speed of a piece on a slider | Medium | O-206 | TODO |
-| O-208 | Six pieces for the main menu, drawn by genre | Small + Medium | — | TODO |
-| O-209 | Two winter wins: Fireworks Eve and Eve of Yule | Medium | P9-56 | TODO |
+| O-208 | Four pieces for the main menu | Medium | P9-83 | TODO |
+| O-210 | The time comes from one place | Small | P9-48 | TODO |
+| O-211 | Key and mouse types of our own | Medium + Small | P9-48 | TODO |
+| O-212 | The real terminal behind a Cargo feature | Small | O-211 | TODO |
 
 Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Two are open, both
 DRAFT until P7-01 of phase 8 is merged: M-28 and M-29. M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).

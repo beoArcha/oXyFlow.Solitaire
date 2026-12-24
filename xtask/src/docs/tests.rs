@@ -60,3 +60,11 @@ fn titles_and_angle_brackets_are_handled() {
 fn reference_definitions_are_checked() {
     assert_eq!(findings("README.md", "[ref]: missing.md", &[]).len(), 1);
 }
+
+#[test]
+fn documents_are_checked_and_pages_of_the_site_are_not() {
+    assert!(is_checked("README.md"));
+    assert!(is_checked("docs/tech/workflow.md"));
+    assert!(!is_checked("docs/site/src/en-US/questions.md"));
+    assert!(!is_checked("docs/tech/picture.svg"));
+}

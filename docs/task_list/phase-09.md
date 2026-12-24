@@ -1,6 +1,6 @@
-# Phase 9 (0.9) — Final tests, polish and the stable release
+# Phase 9 (0.8) — Final tests, polish and the stable release
 
-Goal: the final round before the plan ends. A UI/UX test plan with keyboard and mouse journeys per screen and per game; locale fit at the minimum size; an accessibility audit; the terminal matrix on real machines (U-03); the super hint (P8-32) and the last games (Canfield and La Belle Lucie); the release files, installers and the player site; fixes and polish; the final review; and the stable 0.9 release that ends the plan. Version 0.9.x. The plan ends when this phase is done: nothing raises the minor after it, and 1.0.0 is a later decision of the owner (R-25).
+Goal: the round that ends with the stable 0.8 release (decision T-111). A UI/UX test plan with keyboard and mouse journeys per screen and per game; locale fit at the minimum size; an accessibility audit; the terminal matrix on real machines (U-03); the super hint (P8-32) and the last games (Canfield and La Belle Lucie); the release files, installers and the player site; fixes and polish; the final review; and the stable 0.8 release, with which the new player site goes out. Version 0.8.x. Right after it the minor becomes 0.9.0 and phase 10 starts (T-111).
 
 Exit criteria:
 
@@ -14,11 +14,11 @@ Exit criteria:
 - the winnable check says how hard the win is, P9-26 (decision T-67);
 - the fixes of the architecture, error and logging reviews, P9-34 to P9-48, are DONE (decisions T-95 to T-97);
 - the fixes of the acceptance test of 0.7, P9-50 to P9-61, P9-63, P9-71 to P9-74 and P9-76, are DONE (decision T-103); P9-62 is optional;
-- the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, is DONE (decision T-104);
+- the five translated languages are offered, P9-64, and the winter holidays set, P9-65 to P9-68, P9-82 and P9-83, is DONE (decisions T-104 and T-109);
 - the technical documents are in order, P9-69 parts a to d (decision T-106);
 - all pictures and documents show the game as it is released, P9-75, made after the last change of its look;
 - the P8-02 report and the F-03 verdict are go;
-- a `v0.9.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
+- a `v0.8.<patch>` tag exists as a stable release with binaries for Windows, Linux and macOS, and the card fonts.
 
 Order of work: the release files and installers run alongside from the start, P8-18 → P8-19 (parts a to f) → P8-25 (T-105), and are done before the terminal matrix. The player pages P9-32 → P7-02 wait for none of them and may run at any time (T-93). The fixes of the three reviews, P9-34 to P9-48, may also run at any time, in the order of their dependencies; the cycle check P9-39 goes early, so that no new cycle comes in (T-97). The music player first, P9-30 → P9-31, so that each new piece can be heard in full (T-86); then P8-32 and P8-05, so that the test plan knows them; the test plan, then what it found (P9-79) and the missing scenarios (P9-80); the journeys; the accessibility audit; the last game; the solvers P9-27 and P9-28 (T-82), then the difficulty of a win (P9-26); the last texts of the five languages (P9-29), whose words are done; the words of Chinese and Japanese (P9-49), then their translations (P9-23 and P9-24), which also wait for the last texts; the fit audit over all sixteen; the terminal matrix; then the fixes and polish, the final review, and the release.
 
@@ -633,7 +633,7 @@ the system's `tar` and `zip` tools, not with a new crate. A new dependency in `C
   `docs/tech/decisions.md`, `docs/site/src/**`, `README.md`. Each part names the subset it changes.
 - **Answers of the owner to P8-18 (2026-12-19):** the Linux packages name the maintainer `oXyFlow` with the address
   `16877999+beoArcha@users.noreply.github.com`; the SBOM files go into one archive; the Windows installer has the PATH
-  and the card font switched on by default; no Homebrew tap and no SignPath application now (a later card after 0.9 may
+  and the card font switched on by default; no Homebrew tap and no SignPath application now (a later card may
   take them up).
 - **Every part:**
   - follows the layers of T-105: a workflow step calls an action or a script;
@@ -736,8 +736,8 @@ the system's `tar` and `zip` tools, not with a new crate. A new dependency in `C
   - What the game needs (from M-30, T-93): the smallest window, what a terminal without colors or Unicode shows, where the
     files are, and the card font. The FAQ of P7-02 gets its questions about installing, updating, removing and the sound on
     Linux here, in all sixteen languages.
-- **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width; the
-  owner follows the Windows steps on a real computer.
+- **Acceptance:** every link is checked against a real release; the page works with the keyboard and at phone width. The owner
+  follows the Windows steps on a real computer when the site goes online with the stable release (P8-03, T-111).
 
 ## Player pages
 
@@ -1614,6 +1614,57 @@ once: each is an ordinary choice in Settings.
 - **Acceptance:** the back is selectable and remembered in all three glyph modes; the glyph and font tests pass; pictures
   of a board with the new back in Font and Unicode mode in the PR; the name in every offered locale.
 
+### P9-82 — Two winter wins: Fireworks Eve and Eve of Yule
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-23; moved from phase 10, where it was O-209.
+- **Depends on:** P9-56
+- **Decision:** T-104, T-109
+- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings/**`,
+  `crates/tui/src/screens/settings/**`, `crates/mst/src/rules/tags.rs`, `src/audio/**`, `assets/audio/win/**`,
+  `assets/audio/manifest.toml`, `locales/*/{common,settings}.toml`, `docs/tech/architecture/**`, tests
+- **Scope:**
+  - **a — The choice:** Win celebration gets the value "Winter holidays", which draws one of the two. Random includes them only while the music
+    genre "Winter holidays" is on, so nobody meets them unasked (T-104).
+  - **b — Fireworks Eve:** the last seconds before midnight on a clock over a town in snow, then the fireworks. Every win already ends with
+    fireworks, so the clock and the town are what makes this one different. Its win piece plays "Auld Lang Syne" (Scottish, traditional).
+  - **c — Eve of Yule:** a fireplace with a burning log, stockings and snow behind the window. The fire moves, and the fireworks are seen through
+    the window. Its win piece is original.
+  - Each win piece lasts 8 to 15 seconds under the rules of the other win pieces; for the melody of b the rules of P9-66 hold: only the old tune in
+    the public domain, its origin checked and named in the PR, everything else written here.
+  - Each has its caption and its frames in Unicode (WGL4) and ASCII of the same width, with colours from theme tokens only. The animation
+    lasts at most 4 seconds; with reduced motion the last frame stands at once.
+  - The owner sees a sketch of the frames before the pieces are written.
+- **Acceptance:** snapshots of both in Unicode and ASCII; tests for the choice, for Random with the genre on and off and for reduced motion; an
+  old save keeps its celebration; the player window lists both pieces; a click or a key skips the animation as before; the texts are in
+  every offered locale.
+
+### P9-83 — Holiday music in the main menu, drawn by genre
+
+- **Owner:** Small (a), Medium (b)
+- **Priority:** P2. Owner request 2026-12-23; moved from phase 10, where it was parts a and f of O-208.
+- **Depends on:** P9-66
+- **Decision:** T-104, T-109
+- **Files:** a: `crates/audio/src/**`, `crates/mst/src/rules/tags.rs`, `src/audio/**`, `docs/tech/architecture/audio.md`,
+  `assets/audio/README.md`, tests; b: `assets/audio/music/menu_{2,3}.{mst,mid}`, `assets/audio/manifest.toml`
+- **Problem:** the main menu has one piece, "First Deal", which plays again and again, whatever genres the player likes.
+- **Scope:**
+  - **a — The draw:** a menu piece may have a genre next to its tag `main-menu`. The menu draws from the pieces whose genre is switched on
+    in the settings; "First Deal" has no genre and is always in the draw. The piece is drawn when the menu opens and again at its end, never
+    the same one twice in a row when there is another. A genre switched off while its piece plays in the menu acts as it does in the
+    game. The player window shows the genre and "Main menu".
+  - **b — Two pieces** with the genre "Winter holidays", chosen by the owner:
+    1. "Przybieżeli do Betlejem pasterze" (Polish, traditional)
+    2. "Deck the Halls", with the melody of the Welsh "Nos Galan" (traditional)
+
+    The rules of P9-66 for melodies in the public domain hold: the origin of each is checked and named in the PR before the piece is
+    written, only the old tune is taken, and no lyrics appear. A piece may be calmer than one for the game: it stands behind reading and
+    choosing.
+  - One pull request per part, a before b.
+- **Acceptance:** a: tests with every genre off but one, with a genre switched off meanwhile, and that a holiday piece never plays while its genre is
+  off; the check that every genre has an in-game piece does not count a menu piece. b: `mst check` passes; each sheet is reviewed
+  before it is built; WAV files in both timbres for the owner; the PR states the size change.
+
 ## Technical documents in order (2026-12-22)
 
 Owner request 2026-12-22, decision T-106: `docs/tech/` keeps only what is true today. Glossaries cover every offered
@@ -1666,7 +1717,7 @@ card still needs get a folder of their own, and everything else that no longer h
 
 - **Owner:** Medium
 - **Priority:** P1. Owner request 2026-12-22: a condition of the phase gate and of the last update of the documents.
-- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, P9-77, P9-81, and every other card of this phase that changes what the game shows
+- **Depends on:** P8-01, P9-02, P9-04 (their fixes can change what the game shows), P9-25, P9-74, P9-76, P9-77, P9-81, P9-82, and every other card of this phase that changes what the game shows
 - **Files:** `docs/site/src/img/**`, `docs/site/src/**` (the pages with pictures, the generated pages, lists and numbers), `README.md`,
   `docs/wiki/**`, `xtask/src/screenshots/**` (only when a scene is missing)
 - **Problem:** the pictures of the player site are made by hand with a command, and nothing fails when they grow old. On 2026-12-22 all 225
@@ -1713,16 +1764,20 @@ card still needs get a folder of their own, and everything else that no longer h
   node counts, performance summary) is go, or its findings are blocking items (T-70). New solvers (Scorpion family,
   Canfield, La Belle Lucie) are backlog, never blocking items.
 
-### P8-03 — Stable 0.9 release that ends the plan
+### P8-03 — Stable 0.8 release that ends the phase
 
 - **Owner:** Small + User
-- **Depends on:** F-03, P7-02, P8-25, P9-25
-- **Files:** `metadata.toml`, `Cargo.toml`, `Cargo.lock`
-- **Scope:** Haiku: `metadata.toml` reads `0.9.0` from the PR that closed phase 8 (R-23, R-25); the version
-  released is the current `0.9.<patch>` (patch = merges since then). User: wait for `main.yml` to promote to `release`, run
-  `release.yml` by hand with `stable: true`, download the artifacts and start the binary on at least one system.
-- **Acceptance:** tag `v0.9.<patch>` (stable); a GitHub Release with binaries for Windows, Linux and macOS and the
-  card fonts; the web page updated.
+- **Depends on:** F-03, P7-02, P8-25, P9-25, P9-82, P9-83
+- **Decision:** T-111
+- **Files:** `metadata.toml`, `Cargo.toml`, `Cargo.lock` (after the release)
+- **Scope:** the steps of `docs/tech/workflow.md` for a stable release. `metadata.toml` reads `0.8.0` already, so the version released is the
+  current `0.8.<patch>` (patch = merges since then). User: wait for `main.yml` to promote to `release` and run `release.yml` by hand with
+  `stable: true`; it also puts the new player site online. Then follow the Windows steps of the download page on a real computer, from
+  the click to the first game.
+  After the release a pull request sets `metadata.toml` to `0.9.0`, and phase 10 starts.
+- **Acceptance:** tag `v0.8.<patch>` (stable); a GitHub Release with binaries for Windows, Linux and macOS and the
+  card fonts; the new site is online in sixteen languages and its buttons download the files of this release; `cargo xtask version` then
+  prints 0.9.
 
 ## QA findings (2026-12-09)
 

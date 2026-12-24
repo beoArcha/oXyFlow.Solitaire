@@ -1,10 +1,11 @@
-# Phase 10 — Clean-up after the stable release
+# Phase 10 (0.9) — Clean-up after the stable release
 
-Goal: clean-up, small fixes and better tests after the stable 0.9 release. The plan and its version numbers end with phase 9
-(R-25); this phase raises no minor by itself, and nothing in it may delay 0.9 (decision T-84). The owner decides when it starts.
+Goal: clean-up, small fixes and better tests after the stable 0.8 release. The phase starts right after that release and runs as
+0.9.x (decision T-111); nothing in it may delay the release (T-84).
 
-Next to the clean-up it holds five features that the owner asked for on 2026-12-23: more of the music player, music for the
-main menu and two winter wins (O-205 to O-209, decision T-109). They stand in the last section.
+Next to the clean-up it holds four features that the owner asked for on 2026-12-23: more of the music player and four pieces for
+the main menu (O-205 to O-208, decision T-109). The two winter wins (once O-209) and the holiday pieces of the menu moved to phase 9 as
+P9-82 and P9-83. The last section prepares the code for a terminal other than the one of today (O-210 to O-212).
 
 ### P8-17 — Clean code: the application, the sound crates and `xtask`
 
@@ -20,7 +21,7 @@ main menu and two winter wins (O-205 to O-209, decision T-109). They stand in th
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-17, after O-137 part 1.
 - **Depends on:** O-137, P7-13, P8-14
-- **Files:** `crates/core/src/solver/{board,klondike,yukon,golf,tripeaks,waste}/**`, `crates/core/tests/solver_perf.rs`, tests
+- **Files:** `crates/core/src/solver_models/{board,klondike,yukon,golf,tripeaks,waste}/**`, `crates/core/tests/solver_perf.rs`, tests
 - **Problem:** after O-137 part 1 the steps of Klondike and Yukon are still close copies of each other:
   `klondike/steps/mod.rs` (121 lines, 48 % cross-module duplication) and `yukon/steps/mod.rs` (121 lines, 46 %), the only
   files of more than 100 lines above the 45 % of T-101. Both games build on one board of columns, foundations and talon and
@@ -33,7 +34,7 @@ main menu and two winter wins (O-205 to O-209, decision T-109). They stand in th
     22.3 %). Measure their `Unknown` count and time on seeds 0-199 against T-100 and change them only if that shows a gain
     in verdicts or time; otherwise the PR says so and leaves them alone.
 - **Acceptance:** identical verdicts and node counts on seeds 0-199 for every variant it touches; `size_of` of every stored
-  code not larger; `solver_perf.rs` at most 5 % slower by median; `solver_memory.rs` passes; no `solver/*` file of 100 lines
+  code not larger; `solver_perf.rs` at most 5 % slower by median; `solver_memory.rs` passes; no `solver_models/*` file of 100 lines
   or more above 45 % duplication.
 
 ### O-194 — Game engine: a library of parts, with the rules of each game passed in
@@ -65,7 +66,7 @@ main menu and two winter wins (O-205 to O-209, decision T-109). They stand in th
   for Canfield and La Belle Lucie.
 - **Depends on:** O-194 (the parts and the pair rule are built there or here, whichever comes first), O-137
 - **Files:** as in `docs/tech/architecture/games.md`, section 7, for a new family `monte_carlo`, with its solver in
-  `crates/core/src/solver/monte_carlo/**` (new), `crates/core/src/games/parts/**`, tests
+  `crates/core/src/solver_models/monte_carlo/**` (new), `crates/core/src/games/parts/**`, tests
 - **Idea:** a game of pairs, related to Pyramid. 25 cards lie in a grid of 5 × 5; two cards of the same rank that touch,
   across or diagonally, are taken off together; then the cards close the gaps in reading order and the stock fills the grid
   again. The game is won when the whole pack is paired off.
@@ -115,6 +116,8 @@ O-200 → O-203, O-201 and O-202 on their own.
   checks, and the dead-code lint cannot see an item that is unused outside the crate.
 - **Scope:** modules become `pub(crate)` or private; `lib.rs` re-exports what `src/`, `xtask` (feature `art`) and the
   integration tests really use. An item that is then dead is removed in the same PR, or the PR says why it stays.
+  `screens` still re-exports `Effect` and `ViewCtx` for its own code and for tests; both are imported from `effect` and `view`, and the
+  re-exports go.
 - **Acceptance:** `lib.rs` has no `pub mod` that only exists for re-exports; the workspace builds with every feature; the
   PR lists the items that became private and those it removed.
 
@@ -204,7 +207,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Priority:** P4. Found in the reviews of P8-14 to P8-16 (2026-12-19).
 - **Depends on:** P8-17
 - **Files:** `xtask/src/curated_seeds/render.rs`, `crates/core/src/curated/table.rs` (generated), `crates/core/src/notation/tests/**`,
-  `crates/core/src/{rng.rs,solver/hash.rs}`, `crates/tui/src/screens/variant_ui.rs`, `locales/*/board.toml`, `locales/*/*.toml`
+  `crates/core/src/{rng.rs,solver_models/hash.rs}`, `crates/tui/src/game_ui/variant_ui.rs`, `locales/*/board.toml`, `locales/*/*.toml`
   (the duplicate keys), `docs/tech/architecture/**`, tests
 - **Scope:**
   - The generated header of the curated table names no decision ID; the renderer writes the reason in words and the table
@@ -218,9 +221,9 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
   header.
 
-## Player, menu music and winter wins (2026-12-23)
+## Player and menu music (2026-12-23)
 
-Decision T-109. Order: O-206 → O-207, since both change how the time of a piece is counted; O-205, O-208 and O-209 stand on their
+Decision T-109. Order: O-206 → O-207, since both change how the time of a piece is counted; O-205 and O-208 stand on their
 own. A card with parts is one pull request per part, unless two parts are small. The rules of `AGENTS.md` for
 keys, mouse, colour and ASCII hold for each new control, and each shows its keys as P9-81 does.
 
@@ -276,49 +279,85 @@ keys, mouse, colour and ASCII hold for each new control, and each shows its keys
 - **Acceptance:** the pitch of a tone is the same at 50, 100 and 150 %; the length at 50 % is double; at 100 % the output is sample for sample
   as before; a change in the middle keeps the place; closing the window brings back 100 %; by key and by mouse.
 
-### O-208 — Six pieces for the main menu, drawn by genre
-
-- **Owner:** Small (a), Medium (b to f)
-- **Priority:** P3. Owner request 2026-12-23.
-- **Depends on:** —
-- **Files:** a: `crates/audio/src/**`, `crates/mst/src/rules/tags.rs`, `src/audio/**`, `docs/tech/architecture/audio.md`,
-  `assets/audio/README.md`, tests; b to f: `assets/audio/music/menu_{2..7}.{mst,mid}`, `assets/audio/manifest.toml`
-- **Problem:** the main menu has one piece, "First Deal", which plays again and again, whatever genres the player likes.
-- **Scope:**
-  - **a — The draw:** a menu piece may have a genre next to its tag `main-menu`. The menu draws from the pieces whose genre is switched on
-    in the settings; "First Deal" has no genre and is always in the draw. The piece is drawn when the menu opens and again at its end, never
-    the same one twice in a row when there is another. A genre switched off while its piece plays in the menu acts as it does in the
-    game. The player window shows the genre and "Main menu".
-  - **b — Pop**, one piece.
-  - **c — Jazz**, one piece.
-  - **d — Electro**, one piece.
-  - **e — Calm**, one piece.
-  - **f — Winter holidays**, two pieces: two old carols that are not among the eight of P9-66, named with their origin in the PR before they are
-    written; the rules of P9-66 for melodies in the public domain hold.
-  - The rules of "Every piece" (`phase-07.md`) hold for all six, and each may be calmer than a piece for the game: it stands behind reading
-    and choosing.
-- **Acceptance:** a: tests with every genre off but one, with a genre switched off meanwhile, and that a holiday piece never plays while its genre is
-  off; the check that every genre has an in-game piece does not count a menu piece. b to f: `mst check` passes; each sheet
-  is reviewed before it is built; WAV files in both timbres for the owner; the PR states the size change.
-
-### O-209 — Two winter wins: Fireworks Eve and Eve of Yule
+### O-208 — Four pieces for the main menu
 
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-23.
-- **Depends on:** P9-56
-- **Files:** `crates/tui/src/celebration.rs`, `crates/tui/src/celebration/**`, `crates/tui/src/settings/**`,
-  `crates/tui/src/screens/settings/**`, `crates/mst/src/rules/tags.rs`, `src/audio/**`, `assets/audio/win/**`,
-  `assets/audio/manifest.toml`, `locales/*/{common,settings}.toml`, `docs/tech/architecture/**`, tests
+- **Depends on:** P9-83 (the menu draws its piece by genre)
+- **Files:** `assets/audio/music/menu_*.{mst,mid}`, `assets/audio/manifest.toml`
+- **Problem:** P9-83 lets the menu draw a piece from the genres that are on, but only the holiday genre has pieces of its own there. Whoever
+  leaves that genre off still hears only "First Deal".
+- **Scope:** one piece for each of the other genres, one pull request each: **a** Pop, **b** Jazz, **c** Electro, **d** Calm. The rules of "Every
+  piece" (`phase-07.md`) hold, and each may be calmer than a piece for the game: it stands behind reading and choosing.
+- **Acceptance:** `mst check` passes; each sheet is reviewed before it is built; WAV files in both timbres for the owner; the PR
+  states the size change.
+
+## Ready for another terminal (2026-12-23)
+
+Owner request 2026-12-23. Three cards that each make the code simpler to test or to build by itself, and that together take away the
+largest obstacles of a build for the browser. Such a build is no part of this phase: no canvas, no worker, no browser storage and
+no check for wasm in CI. Order: O-211 → O-212; O-210 on its own. The numbers below were counted on 2026-12-24.
+
+### O-210 — The time comes from one place
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-23.
+- **Depends on:** P9-48
+- **Files:** `crates/tui/src/clock.rs`, `crates/tui/src/app/build.rs`, `crates/tui/src/screens/board/state.rs`, the other files of
+  `crates/tui/src/**` that import `std::time::Instant`, `tests/architecture/**`, `docs/tech/architecture/tui.md`
+- **Problem:** `clock.rs` has the trait `Clock`, and `terminal::step` gives its time to the application. Two places still read the system
+  clock by themselves: `App` when it is built (`now` in `app/build.rs`) and the board when it is opened (`work_now` in
+  `screens/board/state.rs`). A test with a virtual clock therefore starts with a real time, and `std::time::Instant` stops the
+  program with a panic in a browser. About 20 production files name that type directly.
 - **Scope:**
-  - **a — The choice:** Win celebration gets the value "Winter holidays", which draws one of the two. Random includes them only while the music
-    genre "Winter holidays" is on, so nobody meets them unasked (T-104).
-  - **b — Fireworks Eve:** the last seconds before midnight on a clock over a town in snow, then the fireworks. Every win already ends with
-    fireworks, so the clock and the town are what makes this one different.
-  - **c — Eve of Yule:** a fireplace with a burning log, stockings and snow behind the window. The fire moves, and the fireworks are seen through
-    the window.
-  - Each has its own win piece of 8 to 15 seconds under the rules of the other win pieces, its caption and its frames in Unicode (WGL4) and
-    ASCII of the same width, with colours from theme tokens only. The animation lasts at most 4 seconds; with reduced motion the last frame
-    stands at once.
-  - The owner sees a sketch of the frames before the pieces are written.
-- **Acceptance:** snapshots of both in Unicode and ASCII; tests for the choice, for Random with the genre on and off and for reduced motion; an
-  old save keeps its celebration; the player window lists both pieces; a click or a key skips the animation as before.
+  - `App` and the board get the current time from their caller, as every input does already.
+  - `Instant` is named in `clock.rs` only, and the other production files of the crate import it from there, so that it can be exchanged in
+    one line.
+  - An architecture test forbids `std::time::Instant`, `Instant::now` and `SystemTime` in the production code of `oxysol-tui` outside
+    `clock.rs`.
+- **Out of scope:** another type of clock; `src/`, which owns the system and may read its clock.
+- **Acceptance:** the new test fails on a file with `Instant::now()` and passes on the code; a test builds `App` with a virtual clock and finds
+  exactly that time in the application and on a new board; the frames of the scenarios are identical.
+
+### O-211 — Key and mouse types of our own
+
+- **Owner:** Medium (a), Small (b and later)
+- **Priority:** P3. Owner request 2026-12-23.
+- **Depends on:** P9-48; it runs while no other card of `oxysol-tui` is open, because it touches most files
+- **Files:** `crates/tui/src/input/**` (the new types), `crates/tui/src/terminal.rs`, `crates/tui/src/lib.rs`, every file that imports
+  `ratatui::crossterm` or `oxysol_tui::crossterm` in `crates/tui/src/**`, `src/dev_bridge/**`, `xtask/src/{screenshots,site_pages}/**` and
+  `tests/**`, `docs/tech/architecture/tui.md`
+- **Problem:** `Input` carries the event types of Crossterm, so 57 production files and about 180 test files of `oxysol-tui` depend on the library that
+  drives the real terminal, and `lib.rs` hands it on to every caller. Crossterm 0.29 has its terminal functions only for Unix
+  and Windows, so nothing with these types builds for another target.
+- **Scope:** several pull requests, each leaving a working program.
+  - **a — The types:** `KeyCode`, `KeyEvent`, `KeyEventKind`, `KeyModifiers`, `MouseEvent`, `MouseEventKind` and `MouseButton` in a module of `input`, with the names
+    and only the variants the game uses, so that the rest is an exchange of imports. `terminal::translate` is the only place that turns an
+    event of Crossterm into ours; an event the game does not know becomes the same input as today. `Input` changes to the new types.
+  - **b and later — The exchange** of the imports, split by folder where `a` allows it, and at the end the public
+    `oxysol_tui::crossterm` goes.
+  - An architecture test allows the word `crossterm` in `oxysol-tui` only in `terminal.rs` and its tests.
+- **Out of scope:** new keys, another key table, a change of what a key does.
+- **Acceptance:** tests of `translate` for every key, modifier, button and wheel direction in the key table, and for an unknown key; the
+  help and the key table are unchanged; the frames of the scenarios are identical; the dev bridge takes the same names of keys as before; a
+  try on a real terminal on Windows with keyboard, mouse, drag and wheel is in the report.
+
+### O-212 — The real terminal behind a Cargo feature
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-23.
+- **Depends on:** O-211
+- **Files:** `crates/tui/src/terminal.rs`, `crates/tui/src/terminal/**`, `crates/tui/src/lib.rs`, `Cargo.toml`, `crates/tui/Cargo.toml`,
+  `dev/snapshot/Cargo.toml`, `xtask/src/check/**` (one more build), `docs/tech/architecture/{tui,tooling}.md`, tests
+- **Problem:** `terminal.rs` holds two things: the loop that every driver needs (`step`, `drive`) and the real terminal (`TerminalGuard`, `read_input`,
+  `run`, `restore_terminal`, `TuiError`). Who only wants to draw into a buffer, as the pictures and the headless tests do, builds
+  Crossterm as well.
+- **Scope:**
+  - Two modules: the loop, always there, and the real terminal, only with the new feature `terminal` of `oxysol-tui`. `oxysol` switches it
+    on; it is not a default feature.
+  - `ratatui` comes without its default features, with the ones the project uses named, and its Crossterm backend only through the
+    feature `terminal`. The pull request lists which default features were dropped and why nothing misses them.
+  - `cargo xtask check` also builds `oxysol-tui` without the feature, so that it cannot rot.
+- **Out of scope:** a second backend; a build for wasm.
+- **Acceptance:** `cargo tree -p oxysol-tui --no-default-features -e normal` shows no Crossterm; all tests pass; the size and the start of the released
+  program do not change by more than the noise; a panic still gives the terminal back.
