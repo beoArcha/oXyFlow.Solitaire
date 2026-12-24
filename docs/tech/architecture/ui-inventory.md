@@ -230,7 +230,7 @@ two columns and two rows.
 
 ## 2. Text styles (modifiers)
 
-No `ITALIC` is used. `DIM` has one use.
+No `ITALIC` and no `DIM` is used.
 
 | Modifier | For what | Where |
 |---|---|---|
@@ -244,7 +244,6 @@ No `ITALIC` is used. `DIM` has one use.
 | **REVERSED** | Focused button of the game selection, seed and statistics screens | `button_style` in `widgets/focus.rs` |
 | REVERSED | Footer key under the mouse; focused or hovered move in the list | `widgets/footer.rs`, `widgets/moves.rs` |
 | **UNDERLINED** | The seed of the game, which a click copies | `Facts::spans` in `screens/board/header.rs` |
-| **DIM** | A face-up card that other cards cover in Pyramid and TriPeaks; never in Low vision | `shaded` in `widgets/card/mod.rs` |
 
 Focus without modifiers: list rows use `FocusFg` on `FocusBg` and the marker `►` (`marker` in `widgets/focus.rs`). Cards use
 a double frame, the marker `►` and the halo (section 5).
@@ -403,6 +402,7 @@ Frames:
 | Card, selected | `╒ ╕ ╘ ╛` `═` `│` | `*` | same |
 | Card, focused | `╔ ╗ ╚ ╝` `═` `║` | corners `@`, edges `=` and `@` | same |
 | Card, covered but face up | `┌ ┐ └ ┘` `·` | corners `+`, edges `.` and `:` | same |
+| Card, covered and focused | `╔ ╗ ╚ ╝` `·` | corners `@`, edges `.` and `:` | same |
 | Dialog, docked help | double line | `+` `-` `\|` | `widgets/overlay/dialog.rs` |
 | Side panel, language list, field edge | single line | `+` `-` `\|` | `widgets/guide/mod.rs`, `widgets/edge.rs` |
 

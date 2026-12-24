@@ -53,7 +53,7 @@ pub(super) fn paint_slot(
     area: Rect,
     (placeholder, target): (Placeholder, bool),
     glyphs: &Glyphs,
-    (muted, marked): (Style, Style),
+    (plain, marked): (Style, Style),
     low_vision: bool,
 ) {
     let (shown, style) = if target {
@@ -64,7 +64,7 @@ pub(super) fn paint_slot(
         };
         (Some(mark), marked)
     } else {
-        (text(placeholder, glyphs), muted)
+        (text(placeholder, glyphs), plain)
     };
     if let Some(shown) = shown {
         painter.text(

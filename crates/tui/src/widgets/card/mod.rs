@@ -7,7 +7,7 @@
 //! The rank and suit sit in the top border row, so a card overlapped by the next card of its
 //! column still shows them. Focus, selection and hint change the border shape; focus, selection,
 //! target and hint each add a marker symbol. A blocked card (covered by a card still on the table)
-//! has a dotted border and a dimmed face. None of them depends on color. The Unicode borders are
+//! has a dotted border and no pictogram. None of them depends on color. The Unicode borders are
 //! WGL4.
 
 use oxysol_core::{Card, Rank};
@@ -110,7 +110,6 @@ struct Look {
 fn look(face: Face, mark: Mark, ctx: &ViewCtx<'_>) -> Look {
     let theme = ctx.theme;
     let low_vision = ctx.settings.low_vision;
-    let blocked = mark.blocked && face.is_up();
     let mut fill = match face {
         Face::Up(card) => {
             if ctx.settings.four_color_deck {
@@ -134,20 +133,7 @@ fn look(face: Face, mark: Mark, ctx: &ViewCtx<'_>) -> Look {
     if low_vision && (mark.focus || mark.target) {
         border = border.add_modifier(Modifier::BOLD);
     }
-    Look {
-        fill: shaded(fill, blocked && !low_vision),
-        border: shaded(border, blocked && !low_vision && mark.token().is_none()),
-    }
-}
-
-/// Sets or clears the dim attribute of a style. A cell keeps the modifiers of what was drawn on it
-/// before, so every card states its own shade and a card drawn over a covered one is not dimmed.
-fn shaded(style: Style, dim: bool) -> Style {
-    if dim {
-        style.add_modifier(Modifier::DIM)
-    } else {
-        style.remove_modifier(Modifier::DIM)
-    }
+    Look { fill, border }
 }
 
 /// Draws one card position into `area`. `badge` is a count shown in the bottom corner (the size
@@ -199,7 +185,7 @@ fn draw_with(
     paint_frame(&mut painter, area, edges_for(ctx.glyphs, mark), look.border);
     let theme = ctx.theme;
     let low_vision = ctx.settings.low_vision;
-    let target = shaded(theme.style(Token::Target, Token::Table), false);
+    let target = theme.style(Token::Target, Token::Table);
     let target = if low_vision {
         target.add_modifier(Modifier::BOLD)
     } else {
@@ -233,7 +219,7 @@ fn draw_with(
             area,
             (placeholder, mark.target),
             ctx.glyphs,
-            (theme.style(Token::Slot, Token::Table), target),
+            (theme.style(Token::TableText, Token::Table), target),
             low_vision,
         ),
         Face::Down => {}

@@ -29,6 +29,8 @@ struct EdgeSets {
     normal: Edges,
     selected: Edges,
     focus: Edges,
+    /// Corners of the focus with the dotted sides of `blocked`, so a covered card says both.
+    focus_blocked: Edges,
     target: Edges,
     hint: Edges,
     blocked: Edges,
@@ -38,6 +40,7 @@ const UNICODE_EDGES: EdgeSets = EdgeSets {
     normal: edges(["┌", "┐", "└", "┘"], "─", "│"),
     selected: edges(["╒", "╕", "╘", "╛"], "═", "│"),
     focus: edges(["╔", "╗", "╚", "╝"], "═", "║"),
+    focus_blocked: edges(["╔", "╗", "╚", "╝"], "·", "·"),
     target: edges(["┌", "┐", "└", "┘"], "─", "│"),
     hint: edges(["╓", "╖", "╙", "╜"], "─", "║"),
     blocked: edges(["┌", "┐", "└", "┘"], "·", "·"),
@@ -47,6 +50,7 @@ const ASCII_EDGES: EdgeSets = EdgeSets {
     normal: edges(["+", "+", "+", "+"], "-", "|"),
     selected: edges(["*", "*", "*", "*"], "*", "*"),
     focus: edges(["@", "@", "@", "@"], "=", "@"),
+    focus_blocked: edges(["@", "@", "@", "@"], ".", ":"),
     target: edges(["+", "+", "+", "+"], "~", "!"),
     hint: edges(["+", "+", "+", "+"], ".", ":"),
     blocked: edges(["+", "+", "+", "+"], ".", ":"),
@@ -60,6 +64,8 @@ pub(super) fn edges_for(glyphs: &Glyphs, mark: Mark) -> &'static Edges {
     };
     if mark.selected {
         &sets.selected
+    } else if mark.focus && mark.blocked {
+        &sets.focus_blocked
     } else if mark.focus {
         &sets.focus
     } else if mark.target {

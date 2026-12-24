@@ -3,7 +3,10 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::mouse::pile_cell;
 use super::*;
+use crate::caps::TerminalCaps;
 use crate::screens::board::cursor::{Dir, focusable, nearest};
+use crate::settings::Settings;
+use crate::test_support::{PLAIN, TRUE_COLOR};
 
 const RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
 const PAIR_SEED: u64 = 13;
@@ -210,4 +213,62 @@ fn a_fresh_deal_marks_only_the_covered_cards_as_blocked() {
             .iter()
             .all(|pile| matches!(pile, PileRef::Pyramid { row, .. } if *row < 6))
     );
+}
+
+fn board_at((width, height): (u16, u16), caps: TerminalCaps) -> Harness {
+    let storage = MemoryStorage {
+        settings: Some(Settings::for_caps(&caps)),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, caps, width, height);
+    h.app.apply(Effect::Start {
+        variant: RELAXED,
+        seed: Some(KING_SEED),
+        undo_allowed: true,
+    });
+    h.lines();
+    h
+}
+
+/// The corner and the side under it of the card at `pile`: what the cards below never hide.
+fn corner_and_side(h: &mut Harness, pile: PileRef) -> [String; 2] {
+    h.lines();
+    let slot = board(h)
+        .placed()
+        .and_then(|geometry| geometry.pile(pile))
+        .expect("the pyramid is placed")
+        .slot;
+    let buf = h.terminal.backend().buffer();
+    [slot.y, slot.y + 1].map(|y| buf[(slot.x, y)].symbol().to_owned())
+}
+
+#[test]
+fn a_focused_card_under_one_or_two_others_still_looks_covered_without_color() {
+    for size in [(100, 30), (130, 40)] {
+        for (caps, open, covered) in [
+            (TRUE_COLOR, ["╔", "║"], ["╔", "·"]),
+            (PLAIN, ["@", "@"], ["@", ":"]),
+        ] {
+            let mut h = board_at(size, caps);
+            let Some(king) = legal(&h).into_iter().find_map(|mv| match mv {
+                Move::Remove {
+                    first: PileRef::Pyramid { row: 6, index },
+                    second: None,
+                } => Some(index),
+                _ => None,
+            }) else {
+                unreachable!("the seed deals a king to the bottom row")
+            };
+            let above = position(5, king.min(5));
+            put_cursor(&mut h, position(6, king));
+            assert_eq!(corner_and_side(&mut h, position(6, king)), open, "{size:?}");
+            put_cursor(&mut h, above);
+            assert_eq!(corner_and_side(&mut h, above), covered, "{size:?} by two");
+            put_cursor(&mut h, position(6, king));
+            h.press(KeyCode::Enter);
+            assert_eq!(pile_len(&h, position(6, king)), 0);
+            put_cursor(&mut h, above);
+            assert_eq!(corner_and_side(&mut h, above), covered, "{size:?} by one");
+        }
+    }
 }

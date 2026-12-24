@@ -89,7 +89,7 @@ fn a_fresh_pyramid_deal_draws_the_covered_cards_in_the_blocked_style() {
             draw(&mut buf, snapshot, placed, &marks, false, &ctx);
         }
         let mut playable = 0;
-        let mut dimmed = 0;
+        let mut covered = 0;
         for snapshot in piles.iter().filter(|s| s.pile.is_pyramid()) {
             let Some(rect) = geometry
                 .pile(snapshot.pile)
@@ -109,17 +109,19 @@ fn a_fresh_pyramid_deal_draws_the_covered_cards_in_the_blocked_style() {
                 "{mode:?} {:?}",
                 snapshot.pile
             );
-            let dim = buf[(rect.x + 1, rect.y + 1)]
-                .modifier
-                .contains(Modifier::DIM);
-            assert_eq!(dim, is_blocked, "{mode:?} {:?}", snapshot.pile);
+            assert!(
+                rect.positions()
+                    .all(|at| !buf[at].modifier.contains(Modifier::DIM)),
+                "{mode:?} {:?} has a dimmed cell",
+                snapshot.pile
+            );
             if is_blocked {
-                dimmed += 1;
+                covered += 1;
             } else {
                 playable += 1;
             }
         }
         assert_eq!(playable, BOTTOM_ROW, "{mode:?}");
-        assert_eq!(dimmed, PYRAMID_CARDS - BOTTOM_ROW, "{mode:?}");
+        assert_eq!(covered, PYRAMID_CARDS - BOTTOM_ROW, "{mode:?}");
     }
 }
