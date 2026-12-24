@@ -6,9 +6,9 @@
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::action::Screen;
+use crate::game_ui::variant_label_key;
 use crate::i18n::{Locale, set_locale, t, t_keys, tf};
 use crate::input::Input;
-use crate::screens::variant_label_key;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN};

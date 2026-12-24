@@ -4,9 +4,9 @@ use oxysol_core::Variant;
 use ratatui::crossterm::event::KeyCode;
 
 use crate::action::Screen;
+use crate::game_ui::variant_label_key;
 use crate::i18n::t;
 use crate::screens::focus::marked_text;
-use crate::screens::variant_label_key;
 use crate::test_support::Harness;
 
 fn toggle_on() -> String {

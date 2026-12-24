@@ -1,13 +1,19 @@
+//! How the interface presents the games: their names, rule options, hints and rules pages.
+//!
 //! Names of variants and families put together from the stable key core gives them, so the
 //! interface holds no second list that can drift from [`GameFamily::ALL`] or [`Variant::ALL`].
 
+pub mod option_ui;
+pub(crate) mod pages;
+pub mod variant_ui;
+
 use oxysol_core::{GameFamily, Variant};
 
-use crate::layout::{BoardLayout, ColumnsLayout, FansLayout, PeaksLayout, PyramidLayout};
-use crate::widgets::overlay::how_to_play::pages::Page;
-use crate::widgets::overlay::how_to_play::pages::data::{
+use self::pages::Page;
+use self::pages::data::{
     BELLE_LUCIE, CANFIELD, FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
 };
+use crate::layout::{BoardLayout, ColumnsLayout, FansLayout, PeaksLayout, PyramidLayout};
 
 /// The part of a localization key that every variant name shares.
 const VARIANT_PREFIX: &str = "common.variant.";

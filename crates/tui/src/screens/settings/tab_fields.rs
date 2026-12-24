@@ -4,7 +4,7 @@ use super::options::{Field, FontField, SoundField, SoundSlider};
 #[cfg(test)]
 use super::tabs::Tab;
 use crate::audio::{AudioChannel, MusicGenre};
-use crate::screens::option_ui::all_option_defs;
+use crate::game_ui::option_ui::all_option_defs;
 use crate::settings::Aid;
 
 pub(super) const POPULAR_FIELDS: &[Field] = &[

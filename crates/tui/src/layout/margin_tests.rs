@@ -1,7 +1,7 @@
 use oxysol_core::{PileSnapshot, SuitCount, Variant, deal};
 
 use super::*;
-use crate::screens::game_ui::family_ui;
+use crate::game_ui::family_ui;
 use crate::settings::{AuraSize, AuraStyle, Settings};
 
 const THIN: u16 = 1;

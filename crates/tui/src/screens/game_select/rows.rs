@@ -7,8 +7,8 @@ use std::borrow::Cow;
 
 use oxysol_core::{Catalog, GameFamily, Variant};
 
+use crate::game_ui::{family_title_key, variant_label_key};
 use crate::i18n::{fold_search, locale, t, tf};
-use crate::screens::{family_title_key, variant_label_key};
 use crate::settings::GameGroup;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

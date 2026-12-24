@@ -16,8 +16,8 @@ use crate::audio::{AudioStatus, StyleInfo};
 use crate::card_style::CardStyles;
 use crate::console::{CardFontState, FontFacts};
 use crate::export::{ExportFormat, ExportView};
+use crate::game_ui::option_ui::value_text as option_value_text;
 use crate::i18n::{t, tf};
-use crate::screens::option_ui::value_text as option_value_text;
 use crate::settings::{
     ColorMode, FullScreen, GlyphMode, InterfaceSize, Settings, TerminalKind, VALUE_OFF_KEY,
     VALUE_ON_KEY,

@@ -15,10 +15,9 @@ use ratatui::text::{Line, Span};
 
 use super::{BoardScreen, counters};
 use crate::clock::format_elapsed;
+use crate::game_ui::{option_ui::option_ui, variant_label_key};
 use crate::glyphs::Glyphs;
 use crate::i18n::{t, tf};
-use crate::screens::option_ui::option_ui;
-use crate::screens::variant_label_key;
 use crate::text::{width as cell_width, wrap_tokens};
 
 /// One cell at the right edge of the header row stays free, so no fact and no corner beside the

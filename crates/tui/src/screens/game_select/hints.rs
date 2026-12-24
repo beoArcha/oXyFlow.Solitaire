@@ -2,8 +2,8 @@
 
 use oxysol_core::Variant;
 
+use crate::game_ui::variant_ui::variant_ui;
 use crate::i18n::{t, tf};
-use crate::screens::variant_ui;
 
 pub(super) fn hint_text(variant: Variant) -> String {
     let ui = variant_ui(variant);

@@ -4,8 +4,8 @@
 use oxysol_core::{PileSnapshot, Variant};
 use ratatui::layout::Rect;
 
+use crate::game_ui::family_ui;
 use crate::layout::{BoardGeometry, CardSize, InterfaceSize, Room, compute_for_scale};
-use crate::screens::game_ui::family_ui;
 use crate::settings::Settings;
 
 /// Places the piles of `variant` with the largest card size that fits `area`.

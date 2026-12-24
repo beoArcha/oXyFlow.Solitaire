@@ -7,8 +7,8 @@ use super::options::{
 };
 use crate::audio::StyleInfo;
 use crate::console::FontFacts;
+use crate::game_ui::option_ui::stepped;
 use crate::i18n::Locale;
-use crate::screens::option_ui::stepped;
 use crate::settings::{
     CardFaceTint, CardSizeSetting, ColorVision, InterfaceSize, ProcessPriority, Settings,
     TableColour, TableFeel, TerminalKind,

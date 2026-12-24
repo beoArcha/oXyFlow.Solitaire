@@ -8,11 +8,9 @@ use ratatui::layout::Rect;
 use super::content::{self, Kind, TEXT_WIDTH, VIEW_ROWS};
 use super::*;
 use crate::action::Screen;
+use crate::game_ui::{family_ui, rules_name_key, variant_label_key, variant_ui::variant_ui};
 use crate::i18n::{self, Locale};
 use crate::input::{action_for_overlay_key, primary_key};
-use crate::screens::game_ui::{family_ui, rules_name_key};
-use crate::screens::variant_label_key;
-use crate::screens::variant_ui::variant_ui;
 use crate::settings::WasteKey;
 
 fn press(state: &mut HowToPlay, code: KeyCode) -> Option<Effect> {

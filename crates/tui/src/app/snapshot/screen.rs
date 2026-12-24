@@ -4,11 +4,11 @@ use super::super::screen::Active;
 use super::super::{App, Modal};
 use super::types::{FocusSnapshot, MENU_AREA, SETTINGS_AREA, ScreenAction};
 use crate::action::Action;
+use crate::game_ui::variant_label_key;
 use crate::i18n::t;
 use crate::screens::game_select::DevGameSelect;
 use crate::screens::main_menu::{MENU_ITEMS_MODE, MenuItem};
 use crate::screens::settings::tabs::Tab;
-use crate::screens::variant_label_key;
 use crate::widgets::overlay;
 
 /// Snapshot mode while the game-select list filters by typed text.

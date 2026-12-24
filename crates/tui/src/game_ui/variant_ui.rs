@@ -132,3 +132,25 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
         },
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n::{Locale, set_locale, t};
+
+    #[test]
+    fn every_variant_has_its_hints_and_goal_in_every_locale() {
+        for locale in Locale::offered() {
+            set_locale(locale);
+            for variant in Variant::ALL {
+                let ui = variant_ui(variant);
+                for key in [ui.difficulty_key, ui.hint_key, ui.goal_key] {
+                    let text = t(key);
+                    assert_ne!(text.as_ref(), key, "{locale:?} {variant:?} {key}");
+                    assert!(!text.is_empty(), "{locale:?} {variant:?} {key}");
+                }
+            }
+        }
+        set_locale(Locale::EnUs);
+    }
+}

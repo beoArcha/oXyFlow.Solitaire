@@ -11,10 +11,11 @@
 
 use ratatui::layout::Rect;
 
-use super::{Effect, ViewCtx, variant_label_key};
+use super::{Effect, ViewCtx};
 use crate::action::Action;
 #[cfg(test)]
 use crate::action::{GameSelectCommand, Nav};
+use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
 #[cfg(test)]

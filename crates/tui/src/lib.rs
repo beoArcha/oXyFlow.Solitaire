@@ -16,6 +16,7 @@ mod console;
 pub mod dialog;
 pub mod events;
 pub mod export;
+pub mod game_ui;
 mod glyph_mode;
 pub mod glyphs;
 #[cfg(feature = "dev")]

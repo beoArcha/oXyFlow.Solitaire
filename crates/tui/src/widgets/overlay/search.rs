@@ -5,8 +5,8 @@ use oxysol_core::Variant;
 
 use super::dialog::{Button, Text};
 use crate::action::SearchCommand;
+use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
-use crate::screens::variant_label_key;
 use crate::solver::slow_to_prove;
 use crate::widgets::solver_work::SolverWorkWidget;
 

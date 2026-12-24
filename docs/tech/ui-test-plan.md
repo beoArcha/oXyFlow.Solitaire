@@ -129,8 +129,8 @@ Sources: `crates/tui/src/screens/main_menu/items.rs`, `input.rs`, `banner.rs`, `
 
 ## Game menu
 
-Sources: `crates/tui/src/screens/game_select/`, `crates/tui/src/screens/game_ui.rs`,
-`crates/tui/src/screens/variant_ui.rs`.
+Sources: `crates/tui/src/screens/game_select/`, `crates/tui/src/game_ui.rs`,
+`crates/tui/src/game_ui/variant_ui.rs`.
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
@@ -209,7 +209,7 @@ All 23 variants also apply `J-BRD-15` through `J-BRD-23`.
 
 ## Game-specific rule journeys
 
-Sources: `crates/core/src/games/*/family.rs`, `setup.rs`, `mod.rs`, and `crates/tui/src/screens/option_ui.rs`.
+Sources: `crates/core/src/games/*/family.rs`, `setup.rs`, `mod.rs`, and `crates/tui/src/game_ui/option_ui.rs`.
 Each journey runs at `100×30` unless another size is named. Acceptance-0.7 "Not tested" items (wins of
 FreeCell, Klondike, Spider, Yukon, Scorpion; `f` from a certain win; Eight Off run limit with empty
 columns) are explicitly covered below.
@@ -279,7 +279,7 @@ Sources: `crates/tui/src/widgets/overlay/player_window.rs`, `player_window/input
 ## Help, How to play and docked help
 
 Sources: `crates/tui/src/widgets/overlay/nav.rs`, `help.rs`, `tabs.rs`, `command_line.rs`,
-`dock.rs`, `how_to_play/state.rs`, `how_to_play/pages/data.rs`.
+`dock.rs`, `how_to_play/state.rs`, and `crates/tui/src/game_ui/pages/data.rs`.
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|

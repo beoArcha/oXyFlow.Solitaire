@@ -1,8 +1,8 @@
 //! The whole path menu -> game -> settings -> quit, for every game, by keyboard and by mouse (P3-09).
 
 use super::*;
+use crate::game_ui::variant_label_key;
 use crate::i18n::t;
-use crate::screens::variant_label_key;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR, wheel};
 use oxysol_core::Variant;

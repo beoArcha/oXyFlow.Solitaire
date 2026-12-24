@@ -8,9 +8,9 @@ use oxysol_core::{GameOptions, OptionDef, OptionId, Variant};
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
 use super::{bare, changed, focus_in_tab, line_of, open_settings, value};
+use crate::game_ui::option_ui::value_text;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
-use crate::screens::option_ui::value_text;
 use crate::settings::Settings;
 
 fn all_option_defs() -> Vec<&'static OptionDef> {
