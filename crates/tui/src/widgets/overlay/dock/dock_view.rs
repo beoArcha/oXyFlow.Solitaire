@@ -44,10 +44,7 @@ pub(in crate::widgets::overlay::dock) use self::text::{DETAIL_INDENT, push};
 fn line_of(row: &Row, ctx: &ViewCtx<'_>) -> Line<'static> {
     let plain = ctx.theme.surface();
     match row.kind {
-        Kind::Heading => Line::styled(
-            format!("{}{}", row.lead, row.text),
-            plain.add_modifier(Modifier::BOLD),
-        ),
+        Kind::Heading => Line::styled(format!("{}{}", row.lead, row.text), ctx.theme.heading()),
         Kind::Key => Line::from(vec![
             Span::styled(
                 row.lead.clone(),

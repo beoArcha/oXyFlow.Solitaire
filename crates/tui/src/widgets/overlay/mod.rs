@@ -18,6 +18,8 @@ mod help;
 #[cfg(feature = "dev")]
 pub use self::help::{SiteKeyRow, site_key_rows};
 #[cfg(test)]
+mod help_heading_tests;
+#[cfg(test)]
 mod help_height_tests;
 mod help_keys;
 #[cfg(test)]

@@ -119,6 +119,7 @@ pub(super) fn show(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut terminal =
         Terminal::new(TestBackend::new(AREA.width, AREA.height)).expect("test terminal");

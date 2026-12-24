@@ -94,9 +94,12 @@ pub fn unavailable_style(theme: &Theme) -> Style {
     theme.style(Token::TextMuted, Token::Surface)
 }
 
-/// The style of an entry row: bold text when it can run, the unavailable style otherwise, reversed
-/// while it has the focus or the pointer.
+/// The style of an entry row: the focus style while it has the focus, otherwise bold text when it can
+/// run and the unavailable style when not, reversed under the pointer.
 pub fn entry_style(entry: &MoveEntry, focused: bool, hovered: bool, ctx: &ViewCtx<'_>) -> Style {
+    if focused {
+        return ctx.theme.focus();
+    }
     let style = if entry.active {
         ctx.theme
             .style(Token::Text, Token::Surface)
@@ -104,7 +107,7 @@ pub fn entry_style(entry: &MoveEntry, focused: bool, hovered: bool, ctx: &ViewCt
     } else {
         unavailable_style(ctx.theme)
     };
-    if focused || hovered {
+    if hovered {
         style.add_modifier(Modifier::REVERSED)
     } else {
         style

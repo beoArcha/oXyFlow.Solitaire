@@ -6,7 +6,6 @@
 use oxysol_core::GameFamily;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
-use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
@@ -179,7 +178,7 @@ fn draw_tabs(
 fn line_of(row: &Row, ctx: &ViewCtx<'_>) -> Line<'static> {
     let plain = ctx.theme.surface();
     match row.kind {
-        Kind::Heading => Line::styled(row.text.clone(), plain.add_modifier(Modifier::BOLD)),
+        Kind::Heading => Line::styled(row.text.clone(), ctx.theme.heading()),
         Kind::Body => Line::from(vec![
             Span::styled(row.lead.clone(), plain),
             Span::styled(row.text.clone(), plain),

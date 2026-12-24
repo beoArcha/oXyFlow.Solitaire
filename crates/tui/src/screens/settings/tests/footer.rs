@@ -8,6 +8,7 @@ use super::{focus_in_tab, open_settings};
 use crate::action::Nav;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
+use crate::test_support::Harness;
 
 fn footer_line(lines: &[String]) -> String {
     lines
@@ -93,4 +94,39 @@ fn clear_history_footer_omits_the_arrows() {
     assert!(!footer.contains('◄') && !footer.contains('►'), "{footer:?}");
     assert!(footer.contains(&*t("settings.footer.change")), "{footer:?}");
     assert!(footer.contains(&*t("help.action.back")), "{footer:?}");
+}
+
+#[test]
+fn a_window_over_the_settings_hides_the_keys_it_takes() {
+    let last_row = |h: &mut Harness| h.lines().last().cloned().unwrap_or_default();
+    let back = t("help.action.back").into_owned();
+    for open in [
+        |h: &mut Harness| {
+            focus_in_tab(h, Tab::Sound, Field::Sound(SoundField::Player));
+            h.press(KeyCode::Enter);
+        },
+        |h: &mut Harness| h.type_char('?'),
+        |h: &mut Harness| h.type_char('q'),
+    ] {
+        let mut h = open_settings();
+        h.resize(100, 30);
+        open(&mut h);
+        assert_eq!(last_row(&mut h).trim(), "", "{}", h.text());
+        h.press(KeyCode::Esc);
+        assert!(last_row(&mut h).contains(&back), "{}", h.text());
+    }
+}
+
+#[test]
+fn a_docked_help_window_leaves_the_keys_of_the_settings() {
+    let mut h = open_settings();
+    h.resize(160, 50);
+    h.type_char('?');
+    h.type_char('d');
+    let last_row = h.lines().last().cloned().unwrap_or_default();
+    assert!(
+        last_row.contains(t("help.action.back").as_ref()),
+        "{}",
+        h.text()
+    );
 }

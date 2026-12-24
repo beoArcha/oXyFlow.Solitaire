@@ -6,14 +6,33 @@ use ratatui::widgets::Paragraph;
 use super::banner;
 use super::items::entries;
 use super::resume;
-use super::{FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, Stage};
+use super::{FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, SELECTOR_FOOTER, Stage};
+use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
-use crate::text::width as text_width;
+use crate::text::{clip_end, width as text_width};
 use crate::theme::Token;
-use crate::widgets::footer;
+use crate::widgets::footer::{self, Segment};
 use crate::widgets::logo::logo;
 use crate::widgets::menu_list::{MenuList, Row};
+
+/// Draws a notice too long to share the row of the keys in the free row above `footer`.
+fn draw_notice_above(frame: &mut Frame, footer: Rect, notice: &Notice, ctx: &ViewCtx<'_>) {
+    let row = Rect {
+        y: footer.y.saturating_sub(1),
+        ..footer
+    };
+    let text = clip_end(
+        &notice.formatted(ctx.glyphs.unicode),
+        usize::from(row.width),
+        ctx.glyphs.unicode,
+    );
+    let style = ctx.theme.style(Token::Success, Token::Background);
+    frame.render_widget(
+        Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
+        row,
+    );
+}
 
 impl MainMenu {
     /// Draws the current stage: the logo and items, the game picker, or the seed screen.
@@ -29,6 +48,18 @@ impl MainMenu {
                 screen.draw(frame, area, ctx);
             }
         }
+    }
+
+    fn key_line(&self, ctx: &ViewCtx<'_>) -> Vec<Segment> {
+        if self.picker.is_open() {
+            return footer::key_segments(&LANGUAGE_FOOTER);
+        }
+        if self.focus != MenuFocus::Language {
+            return footer::key_segments(&FOOTER);
+        }
+        let mut segments = vec![footer::arrows(ctx), Segment::plain(footer::SEGMENT_GAP)];
+        segments.extend(footer::key_segments(&SELECTOR_FOOTER));
+        segments
     }
 
     fn draw_items(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -63,7 +94,7 @@ impl MainMenu {
                 Constraint::Length(1),
             ]);
         } else {
-            constraints.extend([Constraint::Fill(2), Constraint::Length(1)]);
+            constraints.extend([Constraint::Fill(1), Constraint::Length(1)]);
         }
         let rows_layout = Layout::vertical(constraints).split(area);
         let (logo_area, tagline_area, list_area) = (rows_layout[1], rows_layout[2], rows_layout[4]);
@@ -94,16 +125,16 @@ impl MainMenu {
         } else {
             self.banner.clear();
         }
-        let segments = if self.picker.is_open() {
-            footer::key_segments(&LANGUAGE_FOOTER)
-        } else {
-            footer::key_segments(&FOOTER)
-        };
-        let (keys_w, align, right_line) = match ctx.notice {
-            Some(notice) => {
-                let kw: usize = segments.iter().map(|s| text_width(&s.text)).sum();
-                let (shown, area_w, centered) =
-                    notice.fit_right(footer_area.width, kw, ctx.glyphs.unicode);
+        let segments = self.key_line(ctx);
+        let keys_width: usize = segments.iter().map(|s| text_width(&s.text)).sum();
+        let beside_keys = ctx
+            .notice
+            .and_then(|notice| notice.fit_right(footer_area.width, keys_width, ctx.glyphs.unicode));
+        if let Some(notice) = ctx.notice.filter(|_| beside_keys.is_none()) {
+            draw_notice_above(frame, footer_area, notice, ctx);
+        }
+        let (keys_w, align, right_line) = match beside_keys {
+            Some((shown, area_w, centered)) => {
                 let align = if centered {
                     Alignment::Center
                 } else {

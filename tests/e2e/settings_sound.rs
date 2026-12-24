@@ -8,6 +8,7 @@ use tempfile::TempDir;
 
 use crate::support::board::{assert_hidden, assert_shown, folder, returning};
 use crate::support::harness::{Harness, MINIMUM_SIZE, Setup};
+use crate::support::help;
 use crate::support::play::Hand;
 use crate::support::settings::{
     active_tab, click_row, focus_row, focused_row, ink, labels, muted, open_settings, row_cell,
@@ -364,10 +365,16 @@ fn j_set_08_the_help_lists_the_key_of_the_timbre_under_settings() {
     let folder = folder();
     let mut h = sound_tab(&folder, |_| {});
     h.type_char('?');
-    let line = |h: &mut Harness, text: &str| h.find(text).expect("the window lists it");
-    let key = line(&mut h, "t              Next timbre");
-    let group = line(&mut h, "Settings   ");
-    let next_group = line(&mut h, "App   ");
+    let above = usize::from(help::window(&mut h).y);
+    let listed: Vec<String> = h.lines().into_iter().skip(above).collect();
+    let place = |text: &str| {
+        let mut rows = listed.iter().enumerate();
+        rows.find_map(|(row, line)| Some((line.find(text)?, row)))
+            .expect("the window lists it")
+    };
+    let key = place("t              Next timbre");
+    let group = place("Settings   ");
+    let next_group = place("App   ");
     assert!(group.1 < key.1 && key.1 < next_group.1);
     assert!(group.0 == key.0 && key.0 == next_group.0);
 }

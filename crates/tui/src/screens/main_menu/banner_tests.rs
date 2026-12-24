@@ -216,7 +216,7 @@ fn banner_is_reachable_by_down_tab_and_shift_tab_and_esc_leaves_it() {
 }
 
 #[test]
-fn answering_the_banner_shows_the_settings_notice_in_all_nine_locales() {
+fn answering_the_banner_shows_the_whole_notice_and_the_keys_in_every_locale() {
     for locale in Locale::ALL {
         set_locale(locale);
         for (button_key, notice_key) in [
@@ -232,8 +232,8 @@ fn answering_the_banner_shows_the_settings_notice_in_all_nine_locales() {
                     ..MemoryStorage::default()
                 },
                 TRUE_COLOR,
-                130,
-                40,
+                100,
+                30,
             );
             let (col, row) = h
                 .find(&format!("[ {} ]", t(button_key)))
@@ -245,6 +245,8 @@ fn answering_the_banner_shows_the_settings_notice_in_all_nine_locales() {
                 "{locale:?}: expected notice {notice:?} in {}",
                 h.text()
             );
+            let keys = h.lines().last().cloned().unwrap_or_default();
+            assert!(keys.contains(t("help.action.quit").as_ref()), "{keys}");
         }
     }
     set_locale(Locale::EnUs);

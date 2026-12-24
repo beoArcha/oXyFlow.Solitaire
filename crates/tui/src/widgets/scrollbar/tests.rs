@@ -175,6 +175,7 @@ fn drawn(mode: GlyphMode, at: Metrics) -> Vec<String> {
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut terminal = Terminal::new(TestBackend::new(12, 24)).expect("terminal");
     terminal

@@ -55,6 +55,7 @@ impl StatsScreen {
             ),
             Notice::AlreadyChecked => (t("stats.check.already").into_owned(), Token::Accent),
             Notice::NothingToCheck => (t("stats.check.nothing").into_owned(), Token::Accent),
+            Notice::NoCheck => (t("board.status.winnable_off").into_owned(), Token::Accent),
             Notice::Finished(total) => (
                 tf("stats.check.finished", &[("total", &total.to_string())]),
                 Token::Accent,

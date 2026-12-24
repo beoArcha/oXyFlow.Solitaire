@@ -33,9 +33,19 @@ impl Player {
             .expect("the line is drawn")
     }
 
+    /// The line of the row Sound; the word alone is also a tab of the settings behind the window.
+    fn sound_line(&mut self) -> usize {
+        let label = t("board.options.sound");
+        let lines = self.h.lines();
+        lines
+            .iter()
+            .position(|line| line.contains(&*label) && line.contains('%'))
+            .expect("the row is drawn")
+    }
+
     /// Where the sign `glyph` stands on the line of the row Sound.
     fn on_sound_line(&mut self, glyph: char) -> (u16, u16) {
-        let row = self.line_index(&t("board.options.sound"));
+        let row = self.sound_line();
         let line = self.h.lines().swap_remove(row);
         let column = line.chars().position(|c| c == glyph).expect("drawn");
         (column as u16, row as u16)
@@ -47,7 +57,7 @@ fn the_rows_stand_between_the_list_and_the_line_of_what_plays() {
     let mut player = Player::open();
     let last_shown = player.line_index("Blue Tableau");
     let timbre = player.line_index(&t("settings.row.sound_style"));
-    let sound = player.line_index(&t("board.options.sound"));
+    let sound = player.sound_line();
     let status = player.line_index("Nothing is playing.");
     assert!(last_shown < timbre && timbre + 1 == sound && sound < status);
 }

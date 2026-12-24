@@ -63,6 +63,7 @@ fn make_ctx<'a>(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     }
 }
 
@@ -137,6 +138,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut screen = SettingsScreen::new();
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);

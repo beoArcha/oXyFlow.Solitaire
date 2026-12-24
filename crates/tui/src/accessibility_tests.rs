@@ -76,7 +76,11 @@ fn focused(h: &mut Harness) -> Option<String> {
     } else {
         0
     };
-    marked_text(lines.get(skip..).unwrap_or_default(), glyphs.focus_left)
+    let above_the_keys = skip..lines.len().saturating_sub(1);
+    marked_text(
+        lines.get(above_the_keys).unwrap_or_default(),
+        glyphs.focus_left,
+    )
 }
 
 /// The labels of a list in the order `key` visits them; the list wraps, so the walk ends where it

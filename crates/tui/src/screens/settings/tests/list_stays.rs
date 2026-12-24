@@ -38,6 +38,7 @@ fn width_for(settings: &Settings, tab: Tab) -> u16 {
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     list_width(tab.fields(), 100, None, None, &ctx)
 }

@@ -180,10 +180,5 @@ pub(super) fn draw(
         marker(ctx, focused),
         ctx.glyphs.unicode,
     );
-    let filled_style = if state.available {
-        ctx.theme.style(Token::Accent, Token::Surface)
-    } else {
-        style(focused)
-    };
-    sound_row::draw(frame, sound, &text, style(focused), filled_style);
+    sound_row::draw(frame, sound, &text, style(focused), state.available, ctx);
 }

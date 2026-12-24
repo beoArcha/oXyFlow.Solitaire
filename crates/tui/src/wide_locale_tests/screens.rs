@@ -341,6 +341,7 @@ fn win_dialog_renders_straight_frame_and_clickable_buttons_at_100_by_30_in_wide_
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         };
         let area = Rect::new(0, 0, 100, 30);
         let mut terminal = Terminal::new(TestBackend::new(100, 30)).expect("terminal");

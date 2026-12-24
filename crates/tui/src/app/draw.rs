@@ -41,7 +41,7 @@ impl App {
     fn draw_layers(&mut self, frame: &mut Frame) {
         let area = frame.area();
         self.area = Some((area.width, area.height));
-        let ctx = view_ctx!(self);
+        let mut ctx = view_ctx!(self);
         frame.render_widget(Block::new().style(ctx.theme.base()), area);
         if is_too_small(area) {
             too_small::draw(frame, area, &ctx, self.quit_asked);
@@ -57,10 +57,12 @@ impl App {
                 .map(|used| (self.settings.interface_size, used));
             self.screens.settings.set_board_scale(board_scale);
         }
+        ctx.keys_covered = self.quit_asked.is_some() || self.modal_takes_keys();
         let other_focused = split.is_some() && self.dock.focused;
         self.screens
             .active_mut(self.screen)
             .draw(frame, screen, other_focused, &ctx);
+        ctx.keys_covered = false;
         if let Some(modal) = &self.modal {
             match split {
                 Some((rect, _)) => {

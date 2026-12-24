@@ -89,6 +89,7 @@ fn render(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let view = timed_view(modal);
     let mut terminal =
@@ -504,6 +505,7 @@ fn guide_at_its_end(locale: Locale, unicode: bool) -> (String, String) {
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let content = GuideContent {
         variant: KLONDIKE,

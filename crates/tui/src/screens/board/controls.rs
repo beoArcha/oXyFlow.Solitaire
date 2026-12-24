@@ -121,8 +121,12 @@ fn draw_now(
 
 /// Draws the `Do:` row as buttons and returns them. The entries that fit are the ones the row
 /// shows; the rest are dropped by [`Guidance::do_segments`]. Beside a panel at its right the text
-/// keeps the last cell of the row free; at the edge of the screen it may use the whole row.
+/// keeps the last cell of the row free; at the edge of the screen it may use the whole row. Under a
+/// window that takes the keys the row stays empty.
 fn draw_do(buf: &mut Buffer, area: Rect, guidance: &Guidance, ctx: &ViewCtx<'_>) -> FooterMap {
+    if ctx.keys_covered {
+        return FooterMap::default();
+    }
     let gap = u16::from(area.right() < buf.area.right());
     let text_area = Rect {
         width: area.width.saturating_sub(gap),

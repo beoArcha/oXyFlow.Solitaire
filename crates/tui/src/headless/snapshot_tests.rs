@@ -85,6 +85,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         };
         terminal
             .draw(|frame| {

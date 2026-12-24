@@ -64,6 +64,7 @@ fn quick_lines(modal: &Modal, settings: &Settings, audio_status: AudioStatus) ->
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
     term.draw(|frame| {

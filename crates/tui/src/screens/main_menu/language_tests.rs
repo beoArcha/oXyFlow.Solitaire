@@ -339,7 +339,8 @@ fn the_selector_is_first_in_the_tab_order_before_the_items() {
     let lines = h.lines();
     assert!(lines[1].contains("◄ ▀▀▀▀ ► ▼"), "{}", lines[1]);
     assert!(!lines[1].contains("►◄"));
-    assert!(lines[4..].iter().all(|line| !line.contains('►')));
+    let below_the_corner = &lines[4..lines.len() - 1];
+    assert!(below_the_corner.iter().all(|line| !line.contains('►')));
     h.press(KeyCode::Tab);
     let text = h.text();
     assert!(text.contains("► New game"));

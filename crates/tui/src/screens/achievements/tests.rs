@@ -63,6 +63,7 @@ fn draw_screen(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     terminal
         .draw(|frame| screen.draw(frame, frame.area(), &ctx))

@@ -110,6 +110,7 @@ impl ScrollScreen {
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         };
         f(terminal, screen, &ctx)
     }

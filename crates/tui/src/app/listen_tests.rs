@@ -30,6 +30,8 @@ use crate::test_support::{Harness, TRUE_COLOR};
 
 struct Spy {
     status: AudioStatus,
+    /// How many fitting win pieces a win sample passes over, as a later turn does.
+    win_turn: usize,
     playing: Option<SoundSample>,
     started: Vec<SoundSample>,
     stopped: usize,
@@ -43,7 +45,7 @@ struct SpyAudio {
     playing_piece: Option<String>,
 }
 
-fn piece_for(sample: SoundSample, pieces: &[PieceInfo]) -> Option<&str> {
+fn piece_for(sample: SoundSample, pieces: &[PieceInfo], win_turn: usize) -> Option<&str> {
     let music = |genres: MusicGenres| {
         pieces.iter().find(|piece| {
             piece.tags.iter().any(|tag| tag == "music")
@@ -56,11 +58,14 @@ fn piece_for(sample: SoundSample, pieces: &[PieceInfo]) -> Option<&str> {
     };
     match sample {
         SoundSample::Overall => None,
-        SoundSample::Win(families) => pieces.iter().find(|piece| {
-            piece.tags.iter().any(|tag| tag == "win")
-                && CelebrationId::from_id(&piece.id)
-                    .is_some_and(|id| families.contains(id.family()))
-        }),
+        SoundSample::Win(families) => pieces
+            .iter()
+            .filter(|piece| {
+                piece.tags.iter().any(|tag| tag == "win")
+                    && CelebrationId::from_id(&piece.id)
+                        .is_some_and(|id| families.contains(id.family()))
+            })
+            .nth(win_turn),
         SoundSample::Music(genres) => music(genres),
         SoundSample::Genre(genre) => {
             let mut only = MusicGenres::NONE;
@@ -88,8 +93,9 @@ impl Audio for SpyAudio {
         assert_eq!(spy.playing, None, "two samples at a time");
         spy.playing = Some(sample);
         spy.started.push(sample);
+        let win_turn = spy.win_turn;
         drop(spy);
-        self.playing_piece = piece_for(sample, &self.pieces).map(str::to_owned);
+        self.playing_piece = piece_for(sample, &self.pieces, win_turn).map(str::to_owned);
     }
     fn stop_sample(&mut self) {
         let mut spy = self.spy.borrow_mut();
@@ -130,6 +136,7 @@ fn open_sound_tab_with(
     let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
     let spy = Rc::new(RefCell::new(Spy {
         status,
+        win_turn: 0,
         playing: None,
         started: Vec::new(),
         stopped: 0,

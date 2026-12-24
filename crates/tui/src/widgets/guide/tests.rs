@@ -43,6 +43,7 @@ fn context_with<R>(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     check(&ctx)
 }

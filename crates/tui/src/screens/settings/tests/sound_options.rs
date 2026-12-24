@@ -201,6 +201,7 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         };
         let mut screen = SettingsScreen::new();
         for _ in 0..Tab::Sound.index() {

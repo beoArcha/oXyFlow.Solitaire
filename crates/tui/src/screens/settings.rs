@@ -36,7 +36,7 @@ use self::dependencies::is_blocked;
 use self::list::{first_shown, repair_focus, step_reachable};
 pub(crate) use self::listen::{LEVEL_ZERO_KEY, output_silence};
 use self::options::{Field, SoundField};
-use self::plan::{Pane, Places, list_box_width, plan};
+use self::plan::{Places, Plan, list_box_width, plan};
 use self::sound_rows::SLIDER_ROWS;
 pub use self::tabs::Tab;
 use self::tabs::{TabBar, draw_tabs};
@@ -200,31 +200,41 @@ impl SettingsScreen {
         }
     }
 
+    /// The plan of `tab` in `area` and the columns its rows take.
+    fn plan_of(&self, tab: Tab, area: Rect, ctx: &ViewCtx<'_>) -> (Plan, u16) {
+        let fields = tab.fields();
+        let typed = self.typed.as_ref();
+        let columns = list_width(fields, area.width, typed, self.board_scale, ctx);
+        let body_rows = area.height.saturating_sub(CHROME_ROWS);
+        let planned = if tab.has_preview() {
+            plan(area.width, body_rows, columns, fields.len())
+        } else {
+            Plan::without_pane(body_rows, fields.len())
+        };
+        (planned, columns)
+    }
+
+    /// Free rows above the title. The tallest tab stands in the middle of the screen and the others
+    /// start where it does, so the tab bar keeps its row when the tab changes.
+    fn rows_above(&self, area: Rect, ctx: &ViewCtx<'_>) -> u16 {
+        let tallest = Tab::ALL
+            .into_iter()
+            .map(|tab| {
+                let (band, below) = self.plan_of(tab, area, ctx).0.rows();
+                band + below
+            })
+            .max()
+            .unwrap_or(0);
+        area.height.saturating_sub(CHROME_ROWS + tallest) / 2
+    }
+
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the
     /// note line, the description, the reason line and the key hints.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.repair_focus(ctx);
         let fields = self.active_fields();
-        let content_width = list_width(
-            fields,
-            area.width,
-            self.typed.as_ref(),
-            self.board_scale,
-            ctx,
-        );
-        let body_rows = area.height.saturating_sub(CHROME_ROWS);
-        let mut plan = plan(area.width, body_rows, content_width, fields.len());
-        if !self.tab.has_preview() {
-            plan.pane = Pane::Hidden;
-            plan.list_rows = u16::try_from(fields.len())
-                .unwrap_or(u16::MAX)
-                .min(body_rows);
-        }
-        let (band_rows, below_rows) = match plan.pane {
-            Pane::Side { rows, .. } => (plan.list_rows.max(rows), 0),
-            Pane::Below { rows, .. } => (plan.list_rows, rows),
-            Pane::Hidden => (plan.list_rows, 0),
-        };
+        let (plan, content_width) = self.plan_of(self.tab, area, ctx);
+        let (band_rows, below_rows) = plan.rows();
         let [
             _,
             title_area,
@@ -240,7 +250,7 @@ impl SettingsScreen {
             _,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Fill(1),
+            Constraint::Length(self.rows_above(area, ctx)),
             Constraint::Length(TITLE_ROWS),
             Constraint::Length(SECTION_GAP_ROWS),
             Constraint::Length(TAB_BAR_ROWS),

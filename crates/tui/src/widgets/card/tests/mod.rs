@@ -79,6 +79,7 @@ impl Fixture {
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         }
     }
 }

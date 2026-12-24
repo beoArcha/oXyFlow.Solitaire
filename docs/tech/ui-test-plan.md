@@ -304,7 +304,7 @@ Sources: `crates/tui/src/screens/stats.rs`, `stats/input.rs`, `locales/en-US/sta
 | `J-STA-02` | Statistics with mixed wins/abandoned, undo and no-undo games (one restarted), `100×30` and `200×60` | `Up`/`Down`/`PgUp`/`PgDn`/`Home`/`End` | Click row, wheel, scrollbar | Summary shows Played, Won, Win rate, Best time, Fewest moves, Streak, Best streak, plus `No restart` (once a no-undo game finished) and `Assisted` (from 110 cols). History list shows newest first, `local time` or `times in UTC`, restarts (`-` for undo games), and assist line for selected row. | auto |
 | `J-STA-03` | Statistics with history row selected, `100×30` | `Enter` on list (or `Tab` to `Play this seed again`, `Enter`) | Click `Play this seed again` | Replays selected row's variant, seed, options, and undo mode on `Screen::Board`. | auto |
 | `J-STA-04` | Statistics with history row selected, `100×30` | `c` (or `Tab` to `Copy seed`, `Enter`) | Click `Copy seed` | Announces `"Seed {seed} copied"` or `"Could not copy the seed — it is shown here: {seed}"`. | auto |
-| `J-STA-05` | Statistics with unchecked history rows, `100×30` | `w`, then `W`, then `t` while checking | Click `Check`, `Check all`, click progress line to stop | `w` checks selected game; `W` checks all unchecked games; `t`/click cancels active batch; repeating on already-checked row/set shows `"This game is already checked"` / `"Every game is already checked"`. | auto |
+| `J-STA-05` | Statistics with unchecked history rows, `100×30` | `w`, then `W`, then `t` while checking | Click `Check`, `Check all`, click progress line to stop | `w` checks selected game; `W` checks all unchecked games; `t`/click cancels active batch; repeating on already-checked row/set shows `"This game is already checked"` / `"Every game is already checked"`; when only games without a check are left, both keys show `"No winnable check for this game."`. | auto |
 | `J-STA-06` | Statistics when `Storage::history()` fails, `100×30` | Open `Statistics` | Click `Statistics` | Displays `"The game history could not be read."` without crashing or panicking. | auto |
 
 ## Achievements
@@ -597,9 +597,3 @@ The accessibility audit [P9-04](../task_list/phase-09.md) decides about these ga
 | Typed sound level, 0–100 (`crates/tui/src/screens/settings/mouse_controls.rs`) | Digits need the keyboard; the slider snaps to multiples of 5%. | P9-04 |
 | `Ctrl+C` (`Nav::ForceQuit`) and `q` (`Nav::Quit`) | Keyboard-only over an open window and under the size notice; else the main menu has `Quit`. | P9-04 |
 | Win-screen keys `x`, `X`, `+`, `-`, `Esc` (`crates/tui/src/widgets/overlay/win_controls.rs`, `win_controls/input.rs`) | Buttons and a slider exist beside them; check that every one matches the key its label names. | P9-04 |
-
-### Text that is cut at `100×30`
-
-After `Not now` in the low-vision offer the main menu shows
-`Low vision stays off. Turn it on in Settings, Sc...` in `en-US`: the notice shares its row with the key line and
-loses the end that names the Settings tab. The fit tests of P9-03 do not look at this notice. P8-01 settles it.

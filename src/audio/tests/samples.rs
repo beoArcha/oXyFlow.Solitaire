@@ -35,6 +35,23 @@ fn only(genre: MusicGenre) -> MusicGenres {
     genres
 }
 
+/// The families of every win celebration a player can choose, and of the random one while the winter
+/// holidays are allowed.
+fn every_win_choice() -> impl Iterator<Item = CelebrationFamilies> {
+    let random_in_winter = CelebrationFamilies {
+        winter_holidays: true,
+        ..CelebrationFamilies::CLASSIC
+    };
+    let choices = CelebrationChoice::ALL.map(CelebrationChoice::to_families);
+    choices.into_iter().chain([random_in_winter])
+}
+
+fn scenes_of(families: CelebrationFamilies) -> impl Iterator<Item = CelebrationId> {
+    CelebrationId::ALL
+        .into_iter()
+        .filter(move |id| families.contains(id.family()))
+}
+
 /// The sounds `sample` can start with over several turns.
 fn first_sounds(lib: &Library, sample: SoundSample) -> BTreeSet<&str> {
     (0..TURNS)
@@ -128,11 +145,7 @@ fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() 
     let lib = library();
     for choice in CelebrationChoice::ALL {
         let families = choice.to_families();
-        let expected: BTreeSet<&str> = CelebrationId::ALL
-            .into_iter()
-            .filter(|id| families.contains(id.family()))
-            .map(CelebrationId::id)
-            .collect();
+        let expected: BTreeSet<&str> = scenes_of(families).map(CelebrationId::id).collect();
         assert_eq!(first_sounds(&lib, SoundSample::Win(families)), expected);
         let chosen = clips(SoundSample::Win(families), &lib, 0);
         let [(id, longest)] = chosen.clips[..] else {
@@ -146,16 +159,8 @@ fn a_win_sample_is_a_piece_of_the_chosen_celebration_for_at_most_five_seconds() 
 #[test]
 fn the_pieces_of_a_win_sample_are_all_different() {
     let lib = library();
-    let random_in_winter = CelebrationFamilies {
-        winter_holidays: true,
-        ..CelebrationFamilies::CLASSIC
-    };
-    let choices = CelebrationChoice::ALL.map(CelebrationChoice::to_families);
-    for families in choices.into_iter().chain([random_in_winter]) {
-        let scenes = CelebrationId::ALL
-            .into_iter()
-            .filter(|id| families.contains(id.family()))
-            .count();
+    for families in every_win_choice() {
+        let scenes = scenes_of(families).count();
         let played: BTreeSet<Option<&str>> = (0..)
             .take(scenes)
             .map(|turn| clips(SoundSample::Win(families), &lib, turn).piece)
@@ -215,27 +220,24 @@ fn each_sample_row_takes_its_own_turn_and_overall_takes_none() {
 #[test]
 fn a_fade_on_win_sample_is_a_listen_of_an_allowed_piece_and_a_win_piece() {
     let lib = library();
-    let families = CelebrationChoice::Trumpets.to_families();
-    let sample = SoundSample::FadeOnWin {
-        genres: only(MusicGenre::Jazz),
-        families,
-    };
-    for turn in 0..TURNS {
-        let Some(choice) = listen_plan(only(MusicGenre::Jazz), families, &lib, turn) else {
-            panic!("a listen expected for {sample:?}");
-        };
-        let plan = choice.plan;
-        assert_eq!(choice.piece, plan.music, "a listen names its music piece");
-        assert!(
-            lib.music_with_tag(MusicGenre::Jazz.id())
-                .contains(&plan.music)
-        );
-        let win = CelebrationId::from_id(plan.win).expect("a win piece");
-        assert!(families.contains(win.family()));
-        assert_eq!(plan.lead, Duration::from_secs(3));
-        assert_eq!(plan.win_for, Duration::from_secs(4));
-        assert_eq!(plan.tail, Duration::from_secs(2));
-        assert!(lib.sound(plan.music).is_some() && lib.sound(plan.win).is_some());
+    let jazz = lib.music_with_tag(MusicGenre::Jazz.id());
+    for families in every_win_choice() {
+        let mut wins = BTreeSet::new();
+        for turn in 0..TURNS {
+            let Some(choice) = listen_plan(only(MusicGenre::Jazz), families, &lib, turn) else {
+                panic!("a listen expected for {families:?}");
+            };
+            let plan = choice.plan;
+            assert_eq!(choice.piece, plan.music, "a listen names its music piece");
+            assert!(jazz.contains(&plan.music));
+            wins.insert(plan.win);
+            assert_eq!(plan.lead, Duration::from_secs(3));
+            assert_eq!(plan.win_for, Duration::from_secs(4));
+            assert_eq!(plan.tail, Duration::from_secs(2));
+            assert!(lib.sound(plan.music).is_some() && lib.sound(plan.win).is_some());
+        }
+        let allowed: BTreeSet<&str> = scenes_of(families).map(CelebrationId::id).collect();
+        assert_eq!(wins, allowed, "{families:?}");
     }
 }
 

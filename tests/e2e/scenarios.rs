@@ -32,9 +32,10 @@ fn a_game_dealt_at_the_start_counts_its_time_on_the_harness_clock() {
         ..returning(|_| {})
     }
     .open(folder.path());
-    h.advance(Duration::from_millis(999));
+    let last_moment = Duration::from_nanos(1);
+    h.advance(Duration::from_secs(1) - last_moment);
     assert_shown(&mut h, "Time 0:00");
-    h.advance(Duration::from_millis(1));
+    h.advance(last_moment);
     assert_shown(&mut h, "Time 0:01");
 }
 

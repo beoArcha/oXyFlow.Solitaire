@@ -386,6 +386,7 @@ fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         };
         for focused in [true, false] {
             let row_style = if focused { theme.focus() } else { theme.base() };
@@ -412,10 +413,10 @@ fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows
 }
 
 #[test]
-fn a_focused_settings_slider_keeps_its_filled_part_visible_in_every_theme_and_glyphset() {
+fn the_filled_part_of_a_focused_settings_slider_has_the_color_of_the_row_text() {
     let slider = SOUND_ROWS[0];
     let field = Field::Sound(SoundField::Slider(slider));
-    for theme_id in [ThemeId::Dark, ThemeId::Light, ThemeId::HighContrast] {
+    for theme_id in ThemeId::ALL {
         for glyph_mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
             let mut h = open_settings();
             h.app.apply(Effect::Apply(Settings {
@@ -432,33 +433,14 @@ fn a_focused_settings_slider_keeps_its_filled_part_visible_in_every_theme_and_gl
             let (first, last, row) = track(&mut h, field);
             let theme = Theme::new(theme_id, ColorDepth::TrueColor);
             let buffer = h.terminal.backend().buffer().clone();
-            let filled = &buffer[(first, row)];
-            assert_eq!(
-                Some(filled.fg),
-                theme.style(Token::Accent, Token::Surface).fg,
-                "{theme_id:?} {glyph_mode:?}: filled cell"
-            );
-            assert_ne!(
-                Some(filled.fg),
-                theme.focus().fg,
-                "{theme_id:?} {glyph_mode:?}: filled cell under the focus bar"
-            );
-            let (Color::Rgb(fr, fg, fb), Color::Rgb(br, bg, bb)) = (filled.fg, filled.bg) else {
-                panic!(
-                    "{theme_id:?} {glyph_mode:?}: filled cell drawn as {:?} on {:?}",
-                    filled.fg, filled.bg
+            for column in [first, last] {
+                let cell = &buffer[(column, row)];
+                assert_eq!(
+                    (cell.fg, cell.bg),
+                    (theme.color(Token::FocusFg), theme.color(Token::FocusBg)),
+                    "{theme_id:?} {glyph_mode:?}: column {column}"
                 );
-            };
-            assert!(
-                contrast_ratio([fr, fg, fb], [br, bg, bb]) >= 4.5,
-                "{theme_id:?} {glyph_mode:?}: filled part contrast"
-            );
-            let empty = &buffer[(last, row)];
-            assert_eq!(
-                Some(empty.fg),
-                theme.focus().fg,
-                "{theme_id:?} {glyph_mode:?}: empty cell keeps the focus style"
-            );
+            }
         }
     }
 }

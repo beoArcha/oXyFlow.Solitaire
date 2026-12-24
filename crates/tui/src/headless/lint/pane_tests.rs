@@ -51,6 +51,7 @@ fn lint(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut terminal = Terminal::new(TestBackend::new(VIEWPORT.width, VIEWPORT.height)).unwrap();
     let (_, trace) = capture(VIEWPORT, || {
