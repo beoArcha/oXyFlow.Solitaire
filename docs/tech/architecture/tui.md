@@ -474,7 +474,7 @@ says whether `e` has a row at all.
 While a window that is not docked, a docked help window with the focus, or the quit question takes the keys, the key line of every screen and the `Do:` row are
 empty (`ViewCtx::keys_covered`, set by `App::draw_layers`), because their keys belong to the window then and a click on them would run nothing; beside a docked
 help window without the focus they stay.
-The `Do:` row carries `p: pause` and `v: moves` (`priority::PAUSE = 2`, `priority::MOVES = 3`, outlasting every other hint except the primary action and the way out to the menu); `?: keys` (`priority::HELP`) and `o: options` come next, before the play hints, and Restart after them, because it is also a button of Possible moves, quick options and the pause window. On a board that cannot go on (stuck or no win left) Undo (`priority::UNDO_ENDED`) and New game come first, then the same order as everywhere: menu, pause, moves, keys, options and, where it fits, Restart. A part that does not fit leaves its place to the next ones that do. `Now:` holds no buttons (`controls::Buttons` tracks only `do_row` and the active solver-work `event` rect).
+The `Do:` row carries `p: pause` and `v: moves` (`priority::PAUSE = 2`, `priority::MOVES = 3`, outlasting every other hint except the primary action and the way out to the menu); `?: keys` (`priority::HELP`) and `o: options` come next, before the play hints, and Restart after them and after `h: hint` (`priority::HINT`), because it is also a button of Possible moves, quick options and the pause window. On a board that cannot go on (stuck or no win left) Undo (`priority::UNDO_ENDED`) and New game come first, then the same order as everywhere: menu, pause, moves, keys, options and, where it fits, Restart, which comes before the hint there (`priority::RESTART_ENDED`) because it is a way out. A part that does not fit leaves its place to the next ones that do. `Now:` holds no buttons (`controls::Buttons` tracks only `do_row` and the active solver-work `event` rect).
 The strip is drawn on `Surface`, so `Text`, `Success` and `Error` use pairs that `TEXT_PAIRS` tests. The `Now:`
 text is what a screen reader reads; `announce.rs` keeps only the names (`pile_name`, `card_name`, `look_text`,
 `targets_text`), the separate announcer line and its `focus`/`announce` functions are gone. The texts `Cards
@@ -504,13 +504,20 @@ has it; the terminal is never smaller than 100 × 30, so the board keeps its 100
 beside it). Chrome rows: Compact has the header row plus the two strip rows; Standard and Wide have the two
 strip rows only, the facts moving into the `Game` compartment. When the panel is off (setting) the header row
 comes back, so the game information has exactly one place at all times. When the panel is shorter than its
-sections, `widgets/guide` gives up rows in this order and stops as soon as the rest fits: first the parts it
-already drops — the last `Keys` row (`n: new game`, O-113), then the `Mouse` section, the `Legend` and the `Goal`
-(`fitted`); then, only while the possible moves panel is open below it, all `Keys` rows whose every action the
-panel lists (`Guide::listed`, filled by the board from the panel's entries; they remain in the panel below),
-such as Enter, Esc, a/e, s, u/r and w, while rows with an action not listed there stay; finally it shows each key
-label in one row, shortened as before wrapping existed. A key row is lost only if the panel is shorter than all
-of that, and the layout linter reports it.
+sections, `widgets/guide/fit.rs` gives its rows to the parts in one order, and a part that does not fit leaves its place to the
+next ones, so no part is missing while the free rows could hold it:
+
+1. the `Keys` rows whose actions stand nowhere else (never dropped);
+2. the `Goal`;
+3. the `Keys` rows whose every action the open possible moves panel lists too (`Guide::listed`, filled by the board from the
+   panel's entries), one row at a time from the top; without that panel these rows belong to the first group;
+4. the `Legend`;
+5. the `Mouse` section;
+6. the last `Keys` row (`n: new game`, O-113), which is also the button of the `Game` compartment.
+
+The goal comes before the listed keys because the panel below still shows those. Blank rows between the sections come only after all
+of this. When the first group alone is too tall, each key label takes one row, shortened. A key row is lost only if the panel is
+shorter than that, and the layout linter reports it.
 *Guide window (P3-18):* below the active `standard_min_width` the setting stays on and its effect stays visible. `g`
 (`BoardScreen::panel_unavailable`, the class of the last drawn size) opens `Modal::Guide(GuideWindow)`
 (`widgets/overlay/guide_window.rs`, a `dialog::boxed_for` sized from `GuideWindowScale` in `layout::SCALES`; 62
@@ -645,7 +652,7 @@ The rows stand under the list and change the real settings, saved at once as in 
 A piece plays to its end whatever its switches say, at the current timbre and levels. When it ends by itself the next piece of the list starts once; the chosen piece moves along only if it was the one that ended. Nothing follows the last piece, Stop, the closing of the window, a next piece that cannot be heard, or a piece cut off by a lost output or a failed style: a piece ended by itself when it fell silent without a request and the output is still ready. While the window is open `Audio::hold_music` keeps the background music silent, so Stop means silence; every way of closing stops the piece and gives the music back. After Esc the focus is on the row Player again.
 The reusable `widgets/slider.rs`
 widget has no settings dependency: its track (`21` cells) renders active or off glyphs (`█`/`─` or `#`/`-` when on, `░` or `:` when off), arrows step by 5, Home/End choose 0/100, and clicks
-and drags snap to 5. The filled part of a sound row's track is drawn in `Accent` on `Surface` (the scrollbar thumb's pair) inside the row text (`widgets/sound_row.rs::styled_line`). On a focused row it takes the row's own text color instead, because in most themes `Accent` is the color of the focus bar and the filled part would vanish in it; the glyphs still tell the filled part from the empty one. A row that cannot be used (blocked, unavailable, no device) keeps the filled part in its dimmed row style. Settings sound rows also have a typed 0–100 field in place of the percentage: Enter applies
+and drags snap to 5. The filled part of a sound row's track is drawn in `Accent` on `Surface` (the scrollbar thumb's pair) inside the row text (`widgets/sound_row.rs::styled_line`). On the focus bar the whole track, brackets included, stands on `Surface` as a slot set into the bar: the filled part in `Text` (`TextMuted` on a row that cannot be used), the brackets and the empty part in `Border`. `Accent` would not do there, because in most themes it is the color of the bar, and the brackets belong to the slot because in the monochrome color vision `Text` is close to the bar too: their cells keep the filled part apart from it. A row that cannot be used (blocked, unavailable, no device) keeps the filled part in its dimmed row style. Settings sound rows also have a typed 0–100 field in place of the percentage: Enter applies
 an exact value (and switches the row on, also for 0), Esc cancels, and invalid or non-numeric input stays visible with an error instead of being clamped.
 
 ### Zoom (P3-16, R-24)

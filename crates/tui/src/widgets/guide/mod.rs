@@ -1,10 +1,9 @@
 //! The guide panel beside the board: a framed panel with its title in the top border, a `Game`
 //! compartment with the game information and the new game button on top, then the `Goal`,
-//! `Keys`, `Mouse` and `Legend` sections. The `n` row of the `Keys` section is the first thing
-//! a short panel drops, then the mouse section, the legend and the goal; the keys are never
-//! cut. It never repeats a fact of the controls strip under the board: what is focused and
+//! `Keys`, `Mouse` and `Legend` sections, of which a short panel shows what [`fit`] chooses. It never repeats a fact of the controls strip under the board: what is focused and
 //! what can be done now live there, the panel holds the game facts and the fixed reference.
 
+mod fit;
 mod keys;
 mod legend;
 pub mod new_game;
@@ -18,6 +17,7 @@ mod trace;
 pub(in crate::widgets) use self::rows::wrapped_lines;
 pub(in crate::widgets) use self::title::draw_titled_frame;
 
+use self::fit::{Part, stacked};
 use oxysol_core::Variant;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Rect};
@@ -40,15 +40,6 @@ pub(super) const FRAME_ROWS: u16 = 2;
 
 /// The localization key of the `Game` compartment's heading.
 const GAME_TITLE_KEY: &str = "board.guide.game_title";
-
-/// The rank at which a short panel drops the goal section.
-const GOAL_RANK: u8 = 1;
-/// The rank at which a short panel drops the legend section.
-const LEGEND_RANK: u8 = 2;
-/// The rank at which a short panel drops the mouse section.
-const MOUSE_RANK: u8 = 3;
-/// The rank at which a short panel drops the new game row of the keys.
-const NEW_GAME_RANK: u8 = 4;
 
 /// The plain-ASCII frame, for the ASCII glyph mode.
 pub(crate) const ASCII_BORDER: border::Set<'static> = border::Set {
@@ -116,181 +107,19 @@ fn section(key: &str, body: Vec<Line<'static>>, ctx: &ViewCtx<'_>) -> Vec<Line<'
     lines
 }
 
-/// A part of the panel: its lines, the rank at which a short panel drops it (0 is never dropped, a
-/// higher rank goes first), and whether it continues the part above it, with no blank row between.
-#[cfg_attr(feature = "dev", derive(Clone))]
-struct Part {
-    rank: u8,
-    glued: bool,
-    lines: Vec<Line<'static>>,
-}
-
-impl Part {
-    fn new(rank: u8, lines: Vec<Line<'static>>) -> Self {
-        Self {
-            rank,
-            glued: false,
-            lines,
-        }
-    }
-}
-
-fn sections(
-    guide: &Guide<'_>,
-    width: usize,
-    ctx: &ViewCtx<'_>,
-    wrapped: bool,
-    listed: &[BoardInput],
-) -> Vec<Part> {
-    let (keys, new_game) = keys::key_parts(guide, width, ctx, wrapped, listed);
-    vec![
-        Part::new(
-            GOAL_RANK,
-            section(
-                "board.guide.goal_title",
-                keys::goal(guide.variant, width, ctx),
-                ctx,
-            ),
-        ),
-        Part::new(0, section("board.guide.keys_title", keys, ctx)),
-        Part {
-            rank: NEW_GAME_RANK,
-            glued: true,
-            lines: new_game,
-        },
-        Part::new(
-            MOUSE_RANK,
-            section(
-                "board.guide.mouse_title",
-                keys::mouse(guide.variant, width, ctx),
-                ctx,
-            ),
-        ),
-        Part::new(
-            LEGEND_RANK,
-            section("board.guide.legend_title", legend::lines(width, ctx), ctx),
-        ),
-    ]
-}
-
-fn total(parts: &[Part]) -> usize {
-    parts.iter().map(|part| part.lines.len()).sum()
-}
-
-/// The parts that fit `rows` rows: the `n` row goes first, then the mouse section, the legend and
-/// the goal, so a short panel never shows a heading without its lines and never cuts the keys.
-fn fitted(mut parts: Vec<Part>, rows: usize) -> Vec<Part> {
-    while total(&parts) > rows {
-        let Some(index) = parts
-            .iter()
-            .enumerate()
-            .filter(|(_, part)| part.rank > 0)
-            .max_by_key(|(_, part)| part.rank)
-            .map(|(index, _)| index)
-        else {
-            break;
-        };
-        parts.remove(index);
-    }
-    parts
-}
-
-fn keys_part(
-    guide: &Guide<'_>,
-    width: usize,
-    ctx: &ViewCtx<'_>,
-    wrapped: bool,
-    listed: &[BoardInput],
-) -> Part {
-    let (keys, _) = keys::key_parts(guide, width, ctx, wrapped, listed);
-    Part::new(0, section("board.guide.keys_title", keys, ctx))
-}
-
-/// Fits the sections into `rows`: first the parts `fitted` may drop, then the key rows whose
-/// actions the open possible moves panel lists, then the wrapping of key labels.
-struct Fit {
-    parts: Vec<Part>,
-    #[cfg(feature = "dev")]
-    wrapped: bool,
-    #[cfg(feature = "dev")]
-    listed: bool,
-}
-
-fn fit_sections(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>, rows: usize) -> Fit {
-    let parts = fitted(sections(guide, width, ctx, true, &[]), rows);
-    if total(&parts) <= rows {
-        return Fit {
-            parts,
-            #[cfg(feature = "dev")]
-            wrapped: true,
-            #[cfg(feature = "dev")]
-            listed: false,
-        };
-    }
-    if guide.listed.is_empty() {
-        let parts = vec![keys_part(guide, width, ctx, false, &[])];
-        return Fit {
-            parts,
-            #[cfg(feature = "dev")]
-            wrapped: false,
-            #[cfg(feature = "dev")]
-            listed: false,
-        };
-    }
-    let without_listed = vec![keys_part(guide, width, ctx, true, guide.listed)];
-    if total(&without_listed) <= rows {
-        return Fit {
-            parts: without_listed,
-            #[cfg(feature = "dev")]
-            wrapped: true,
-            #[cfg(feature = "dev")]
-            listed: true,
-        };
-    }
-    Fit {
-        parts: vec![keys_part(guide, width, ctx, false, guide.listed)],
-        #[cfg(feature = "dev")]
-        wrapped: false,
-        #[cfg(feature = "dev")]
-        listed: true,
-    }
-}
-
 /// Every line of the guide, for the window: the `Game` facts, then every section, a blank row
 /// between them.
 pub fn window_lines(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
     let mut game = vec![heading(GAME_TITLE_KEY, ctx)];
     game.extend(guide.game.iter().cloned());
-    let mut all = vec![Part::new(0, game)];
-    all.extend(sections(guide, width, ctx, true, &[]));
-    all.push(Part::new(
-        0,
-        section(
-            "board.guide.winnable_title",
-            keys::winnable_note(guide.wins, width, ctx),
-            ctx,
-        ),
-    ));
+    let mut all = vec![Part::new(game)];
+    all.extend(fit::all(guide, width, ctx));
+    all.push(Part::new(section(
+        "board.guide.winnable_title",
+        keys::winnable_note(guide.wins, width, ctx),
+        ctx,
+    )));
     stacked(all, usize::MAX)
-}
-
-/// The parts one after another, with a blank row between them when all of them still fit.
-fn stacked(parts: Vec<Part>, rows: usize) -> Vec<Line<'static>> {
-    let total: usize = parts.iter().map(|part| part.lines.len()).sum();
-    let gaps = parts
-        .iter()
-        .filter(|part| !part.glued)
-        .count()
-        .saturating_sub(1);
-    let spaced = total + gaps <= rows;
-    let mut lines = Vec::new();
-    for (index, part) in parts.into_iter().enumerate() {
-        if spaced && index > 0 && !part.glued {
-            lines.push(Line::raw(String::new()));
-        }
-        lines.extend(part.lines);
-    }
-    lines
 }
 
 fn draw_frame(buf: &mut Buffer, area: Rect, ctx: &ViewCtx<'_>) {
@@ -349,7 +178,7 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
     }
     if rule + 1 >= last {
         #[cfg(feature = "dev")]
-        trace::panel(area, rule, &fit_sections(guide, width, ctx, 0).parts);
+        trace::panel(area, rule, &fit::fit(guide, width, ctx, 0).parts);
         return;
     }
     draw_rule(
@@ -359,16 +188,11 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
         ctx,
     );
     let rest = Rect::new(top.x, rule + 1, top.width, last - rule - 1);
-    let fit = fit_sections(guide, width, ctx, usize::from(rest.height));
+    let fit = fit::fit(guide, width, ctx, usize::from(rest.height));
     #[cfg(feature = "dev")]
     {
         trace::panel(area, rule, &fit.parts);
-        let listed = if fit.listed { guide.listed } else { &[] };
-        trace::texts(
-            rest,
-            &fit.parts,
-            sections(guide, usize::from(u16::MAX), ctx, fit.wrapped, listed),
-        );
+        trace::texts(rest, &fit.parts, fit.whole);
     }
     Paragraph::new(stacked(fit.parts, usize::from(rest.height))).render(rest, buf);
 }

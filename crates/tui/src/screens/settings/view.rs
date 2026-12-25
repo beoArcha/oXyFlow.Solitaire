@@ -244,7 +244,7 @@ pub(super) fn draw_list(
         } else {
             ctx.theme.base()
         };
-        let live = !focused && !blocked && !is_unavailable_field(field, ctx);
+        let live = !(blocked || is_unavailable_field(field, ctx) || focused && other_pane_focused);
         if focused && !blocked && !field.is_sound_row() {
             drawn.arrows = locate(index, &text, text_cell, glyphs(ctx));
         }

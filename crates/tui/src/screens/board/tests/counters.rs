@@ -240,7 +240,7 @@ fn no_undo_hides_undo_and_redo_from_every_hint_and_shows_a_badge() {
 
 #[test]
 fn the_guide_panel_drops_undo_and_offers_copying_the_seed() {
-    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 140, 40);
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 140, 60);
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(SEED),
@@ -249,7 +249,7 @@ fn the_guide_panel_drops_undo_and_offers_copying_the_seed() {
     let text = h.text();
     assert!(!text.contains("undo / redo"), "{text}");
     assert!(text.contains("copy seed"), "{text}");
-    let mut with_undo = Harness::with(MemoryStorage::new(), TRUE_COLOR, 140, 40);
+    let mut with_undo = Harness::with(MemoryStorage::new(), TRUE_COLOR, 140, 60);
     with_undo.app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(SEED),

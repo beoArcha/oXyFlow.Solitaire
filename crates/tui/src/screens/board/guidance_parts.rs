@@ -162,7 +162,11 @@ impl Guidance {
             usable.push(BoardInput::Command(BoardCommand::Undo));
         }
         possible.push(part(BoardCommand::NewGame, NEW_GAME_KEY, priority::PRIMARY));
-        possible.push(part(BoardCommand::Restart, RESTART_KEY, priority::RESTART));
+        possible.push(part(
+            BoardCommand::Restart,
+            RESTART_KEY,
+            priority::RESTART_ENDED,
+        ));
         let mut guidance = Self::closed(now_key, possible, usable);
         guidance
             .tail

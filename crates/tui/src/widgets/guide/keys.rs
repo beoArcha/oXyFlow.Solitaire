@@ -244,31 +244,42 @@ pub(super) fn winnable_note(
 /// The lines of the `Keys` section below its heading, the `n` row last.
 #[cfg(test)]
 pub(super) fn keys(guide: &Guide<'_>, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let (mut lines, new_game) = key_parts(guide, width, ctx, true, &[]);
-    lines.extend(new_game);
-    lines
+    let rows = key_rows(guide, width, ctx, true);
+    rows.into_iter().flat_map(|row| row.lines).collect()
 }
 
-fn covered(entry: &Entry, listed: &[BoardInput]) -> bool {
-    !listed.is_empty()
-        && !entry.actions.is_empty()
-        && entry.actions.iter().all(|action| listed.contains(action))
+/// One entry of the `Keys` section.
+pub(super) struct KeyRow {
+    pub(super) lines: Vec<Line<'static>>,
+    /// Whether the open possible moves panel lists every action of the entry.
+    listed: bool,
+    /// Whether it is the `n` entry, the last one.
+    pub(super) new_game: bool,
 }
 
-/// The lines of the `Keys` section without its last entry, and the lines of that `n` row.
-pub(super) fn key_parts(
+impl KeyRow {
+    /// Whether the panel is the only place that shows the entry, so that it is never dropped.
+    pub(super) fn is_kept(&self) -> bool {
+        !self.listed && !self.new_game
+    }
+}
+
+fn is_listed(entry: &Entry, listed: &[BoardInput]) -> bool {
+    !entry.actions.is_empty() && entry.actions.iter().all(|action| listed.contains(action))
+}
+
+/// The entries of the `Keys` section, each label wrapped or shortened to one line.
+pub(super) fn key_rows(
     guide: &Guide<'_>,
     width: usize,
     ctx: &ViewCtx<'_>,
     wrapped: bool,
-    listed: &[BoardInput],
-) -> (Vec<Line<'static>>, Vec<Line<'static>>) {
-    let waste_key = ctx.settings.effective_waste_key();
+) -> Vec<KeyRow> {
     let rows = entries(
         guide.variant,
         guide.undo_allowed,
         ctx.settings.quick_move,
-        waste_key,
+        ctx.settings.effective_waste_key(),
         ctx.settings.best_move,
     );
     let key_width = rows
@@ -277,20 +288,14 @@ pub(super) fn key_parts(
         .max()
         .unwrap_or(0);
     let last = rows.len().saturating_sub(1);
-    let mut lines = Vec::new();
-    let mut new_game = Vec::new();
-    for (index, entry) in rows.iter().enumerate() {
-        if covered(entry, listed) {
-            continue;
-        }
-        let built = row(entry, key_width, width, guide, ctx, wrapped);
-        if index == last {
-            new_game = built;
-        } else {
-            lines.extend(built);
-        }
-    }
-    (lines, new_game)
+    rows.iter()
+        .enumerate()
+        .map(|(index, entry)| KeyRow {
+            lines: row(entry, key_width, width, guide, ctx, wrapped),
+            listed: is_listed(entry, guide.listed),
+            new_game: index == last,
+        })
+        .collect()
 }
 
 /// The lines of the `Mouse` section below its heading.

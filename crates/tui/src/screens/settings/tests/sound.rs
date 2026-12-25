@@ -413,7 +413,7 @@ fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows
 }
 
 #[test]
-fn the_filled_part_of_a_focused_settings_slider_has_the_color_of_the_row_text() {
+fn the_slider_of_a_focused_settings_row_is_a_slot_with_a_bright_fill_in_the_focus_bar() {
     let slider = SOUND_ROWS[0];
     let field = Field::Sound(SoundField::Slider(slider));
     for theme_id in ThemeId::ALL {
@@ -433,11 +433,16 @@ fn the_filled_part_of_a_focused_settings_slider_has_the_color_of_the_row_text() 
             let (first, last, row) = track(&mut h, field);
             let theme = Theme::new(theme_id, ColorDepth::TrueColor);
             let buffer = h.terminal.backend().buffer().clone();
-            for column in [first, last] {
+            let shown = [
+                (first, Token::Text, Token::Surface),
+                (last, Token::Border, Token::Surface),
+                (last + 3, Token::FocusFg, Token::FocusBg),
+            ];
+            for (column, fg, bg) in shown {
                 let cell = &buffer[(column, row)];
                 assert_eq!(
                     (cell.fg, cell.bg),
-                    (theme.color(Token::FocusFg), theme.color(Token::FocusBg)),
+                    (theme.color(fg), theme.color(bg)),
                     "{theme_id:?} {glyph_mode:?}: column {column}"
                 );
             }

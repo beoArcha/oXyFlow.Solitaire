@@ -160,14 +160,37 @@ pub fn handle_key(
     }
 }
 
-/// The style of the filled part of the track in a row drawn in `style`. It is the accent on a row
-/// that is `live`, but on the focus bar it is the row's own style: in some themes the accent is the
-/// color of the bar, and the filled part would vanish in it.
-fn filled_style(style: Style, live: bool, ctx: &ViewCtx<'_>) -> Style {
-    if live && style != ctx.theme.focus() {
-        ctx.theme.style(Token::Accent, Token::Surface)
-    } else {
-        style
+/// The styles of the parts of a track.
+#[derive(Debug, Clone, Copy)]
+struct TrackStyle {
+    brackets: Style,
+    filled: Style,
+    empty: Style,
+}
+
+/// The styles of the track in a row drawn in `style`; `live` says that the row can be used now.
+///
+/// On the focus bar the whole track, brackets included, stands on `Surface`, so it reads as a slot
+/// set into the bar. The brackets belong to the slot because in the monochrome color vision the
+/// filled part has nearly the color of the bar: their two cells keep it apart from the bar.
+fn track_style(style: Style, live: bool, ctx: &ViewCtx<'_>) -> TrackStyle {
+    let on_surface = |token| ctx.theme.style(token, Token::Surface);
+    if style == ctx.theme.focus() {
+        let line = on_surface(Token::Border);
+        return TrackStyle {
+            brackets: line,
+            filled: on_surface(if live { Token::Text } else { Token::TextMuted }),
+            empty: line,
+        };
+    }
+    TrackStyle {
+        brackets: style,
+        filled: if live {
+            on_surface(Token::Accent)
+        } else {
+            style
+        },
+        empty: style,
     }
 }
 
@@ -180,35 +203,28 @@ pub fn draw(
     live: bool,
     ctx: &ViewCtx<'_>,
 ) {
-    let line = styled_line(text, style, filled_style(style, live, ctx));
+    let line = styled_line(text, style, track_style(style, live, ctx));
     frame.render_widget(Paragraph::new(line), area);
 }
 
-fn styled_line(text: &str, style: Style, filled_style: Style) -> Line<'static> {
-    let Some(open) = text.find('[') else {
+fn styled_line(text: &str, style: Style, track: TrackStyle) -> Line<'static> {
+    let parts = text.split_once('[').and_then(|(label, rest)| {
+        let (cells, tail) = rest.split_once(']')?;
+        Some((label, cells, tail))
+    });
+    let Some((label, cells, tail)) = parts else {
         return Line::styled(text.to_owned(), style);
     };
-    let Some(close) = text[open + 1..].find(']').map(|at| open + 1 + at) else {
-        return Line::styled(text.to_owned(), style);
-    };
-    let track = &text[open + 1..close];
-    let filled_len = track
-        .chars()
-        .take_while(|c| *c == '█' || *c == '#')
-        .map(|c| c.len_utf8())
-        .sum::<usize>();
-    let mut spans = vec![Span::styled(text[..=open].to_owned(), style)];
-    if filled_len > 0 {
-        spans.push(Span::styled(
-            text[open + 1..open + 1 + filled_len].to_owned(),
-            filled_style,
-        ));
-    }
-    spans.push(Span::styled(
-        text[open + 1 + filled_len..].to_owned(),
-        style,
-    ));
-    Line::from(spans)
+    let empty = cells.trim_start_matches(['█', '#']);
+    let filled = &cells[..cells.len() - empty.len()];
+    Line::from(vec![
+        Span::styled(label.to_owned(), style),
+        Span::styled("[", track.brackets),
+        Span::styled(filled.to_owned(), track.filled),
+        Span::styled(empty.to_owned(), track.empty),
+        Span::styled("]", track.brackets),
+        Span::styled(tail.to_owned(), style),
+    ])
 }
 
 impl SoundRow {

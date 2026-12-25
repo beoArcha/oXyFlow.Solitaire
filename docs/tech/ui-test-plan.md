@@ -369,7 +369,7 @@ below, and all are `complete = true`.
 | `nl-NL` | Nederlands | `OneOther` | `true` | Watch `mode.no_undo` (acceptance-0.7). |
 | `es-ES` | Español | `OneOther` | `true` | Check accented characters and help two-column fit. |
 | `cs-CZ` | Čeština | `Czech` | `true` | Check Czech diacritics and `One`/`Few`/`Other` plural forms. |
-| `sv-SE` | svenska | `OneOther` | `true` | Check compound words and Settings tab bar width. |
+| `sv-SE` | Svenska | `OneOther` | `true` | Check compound words and Settings tab bar width. |
 | `tr-TR` | Türkçe | `OneOther` | `true` | Check dotted/dotless `i`/`I`/`İ`/`ı` in Game menu search (`J-GSL-05`). |
 | `id-ID` | Bahasa Indonesia | `OtherOnly` | `true` | Check `OtherOnly` plural forms and longer phrases in `Do:` strip. |
 | `ro-RO` | Română | `Romanian` | `true` | Check `ș`/`ț` glyphs (note `is_wgl4_or_locale_script` in tests) and Romanian plural rule. |
