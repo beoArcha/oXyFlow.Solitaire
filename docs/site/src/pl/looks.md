@@ -1,7 +1,7 @@
 # Karty, motywy i dźwięk
 
 Wszystko z tej strony jest w **Ustawieniach**. Zakładka **Popularne** zbiera to, co ludzie zmieniają najczęściej. Na
-zakładkach z obrazkami podgląd obok listy pokazuje zmianę, zanim ją zachowasz.
+zakładkach z obrazkami podgląd pokazuje zmianę, zanim ją zachowasz.
 
 ## Karty
 
@@ -42,7 +42,7 @@ Zakładka **Dźwięk** ma przełącznik i głośność dla muzyki, efektów gry,
 - **Brzmienie:** Łagodne albo Retro. Zmienia ono, jak brzmi każdy dźwięk i każdy utwór.
 - **Muzyka:** Jazz, Pop, Electro, Spokojna i Święta zimowe. Utwory świąteczne to zimowe kolędy i są wyłączone,
   dopóki ich nie włączysz. Muzyka gra tylko w trakcie gry albo także w menu.
-- **Celebracja wygranej:** Werbel, Fanfary albo Losowa.
+- **Celebracja wygranej:** Werbel, Fanfary, Święta zimowe albo Losowa.
 - **Odtwarzacz:** posłuchaj w całości każdego utworu.
 
 W wersji dla Linuksa bez instalowania nie ma dźwięku, podobnie jak przy grze przez połączenie zdalne (SSH).

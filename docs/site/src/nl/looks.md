@@ -2,7 +2,7 @@
 
 Alles op deze pagina staat in **Instellingen**. Het tabblad **Populair** bundelt wat mensen het vaakst veranderen. Op
 de tabbladen met
-afbeeldingen toont een voorbeeld naast de lijst een wijziging voordat je die bevestigt.
+afbeeldingen toont een voorbeeld een wijziging voordat je die bevestigt.
 
 ## Kaarten
 
@@ -48,7 +48,7 @@ Het tabblad **Geluid** heeft een schakelaar en een volume voor de muziek, de spe
 - **Muziek:** jazz, pop, electro, rustig en winterfeestdagen. De stukken van winterfeestdagen zijn winterliederen en
   staan uit
   tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.
-- **Winstviering:** een tromgeroffel, fanfares of een willekeurige keuze.
+- **Winstviering:** een tromgeroffel, fanfares, winterfeestdagen of een willekeurige keuze.
 - **Muziekspeler:** beluister elk stuk helemaal.
 
 Er is geen geluid in de Linux-versie zonder installatie, of als je via een externe (SSH-)verbinding speelt.

@@ -1,7 +1,7 @@
 # Karten, Designs und Ton
 
 Alles auf dieser Seite findest du in den **Einstellungen**. Der Reiter **Beliebt** sammelt, was am häufigsten geändert
-wird. Auf den Reitern mit Bildern zeigt die Vorschau neben der Liste eine Änderung, bevor du sie übernimmst.
+wird. Auf den Reitern mit Bildern zeigt die Vorschau eine Änderung, bevor du sie übernimmst.
 
 ## Karten
 
@@ -46,7 +46,7 @@ Menüeffekte.
 - **Klangfarbe:** Sanft oder Retro. Sie ändert, wie jeder Ton und jedes Musikstück gespielt wird.
 - **Musik:** Jazz, Pop, Elektro, Ruhig und Winterfeiertage. Die Stücke der Winterfeiertage sind Winterlieder und bleiben
   aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in den Menüs.
-- **Gewinnfeier:** ein Trommelwirbel, Fanfaren oder eine zufällige Wahl.
+- **Gewinnfeier:** ein Trommelwirbel, Fanfaren, Winterfeiertage oder eine zufällige Wahl.
 - **Player:** jedes Stück in voller Länge hören.
 
 Keinen Ton gibt es in der Linux-Version ohne Installation und bei einer entfernten Verbindung (SSH).

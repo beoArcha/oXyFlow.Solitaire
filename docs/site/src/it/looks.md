@@ -1,6 +1,6 @@
 # Carte, temi e suono
 
-Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie ciò che si cambia più spesso. Nelle schede con immagini un'anteprima accanto all'elenco mostra una modifica prima di confermarla.
+Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie ciò che si cambia più spesso. Nelle schede con immagini un'anteprima mostra una modifica prima di confermarla.
 
 ## Carte
 
@@ -42,7 +42,7 @@ La scheda **Audio** ha un interruttore e un volume per la musica, i suoni del gi
 
 - **Timbro:** Dolce o Retro. Cambia il modo in cui suonano tutti i suoni e i brani.
 - **Musica:** jazz, pop, electro, calma e feste d'inverno. I brani delle feste sono canti natalizi e restano disattivati finché non li attivi. La musica suona solo durante una partita, o anche nei menu.
-- **Celebrazione della vittoria:** un rullo di tamburo, fanfare o una scelta casuale.
+- **Celebrazione della vittoria:** un rullo di tamburo, fanfare, feste d'inverno o una scelta casuale.
 - **Lettore:** ascolta ogni brano per intero.
 
 Non c'è suono nella versione Linux senza installazione, o quando giochi su una connessione remota (SSH).

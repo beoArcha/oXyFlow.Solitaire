@@ -1,15 +1,20 @@
 use oxysol_snapshot::{Grid, Rgb};
+use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::Locale;
+use oxysol_tui::{Headless, Modal};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 
 use super::Body;
+use super::motion;
 use super::stills;
 use super::svg::{self, Frame};
 
 const FG: Rgb = Rgb(200, 200, 200);
 const BG: Rgb = Rgb(10, 20, 30);
+/// Presses of Esc that skip the celebration and then close the win window.
+const SKIP_AND_CLOSE: usize = 2;
 
 fn grid_of(rows: &[&str]) -> Grid {
     let width = rows
@@ -138,4 +143,47 @@ fn the_menu_scenes_reach_their_screen_whatever_the_length_of_the_menu() {
             "the achievements scene shows the achievements:\n{text}"
         );
     }
+}
+
+fn win_window_is_open(h: &Headless) -> bool {
+    matches!(h.app().modal(), Some(Modal::Win { .. }))
+}
+
+/// Fails on an error message in the current frame. The message is read from the state, because
+/// the drawn one is wrapped.
+fn assert_no_error(h: &Headless) {
+    assert_eq!(h.snapshot().last_error, None, "{}", h.text_frame());
+}
+
+/// An error that comes up behind the win window shows only when that window closes, so the test
+/// closes it.
+#[test]
+fn the_finish_scene_ends_in_a_win_the_store_keeps() {
+    let mut h = motion::before_the_finish(Locale::EnUs).expect("the scene plays its line");
+    for _ in 0..motion::MAX_STEPS {
+        if win_window_is_open(&h) {
+            break;
+        }
+        h.tick(motion::CLOCK_STEP_MS).expect("the clock steps");
+        assert_no_error(&h);
+    }
+    assert!(win_window_is_open(&h), "no win:\n{}", h.text_frame());
+    for _ in 0..motion::AFTER_WIN_STEPS {
+        h.tick(motion::CLOCK_STEP_MS).expect("the clock steps");
+        assert_no_error(&h);
+    }
+    for _ in 0..SKIP_AND_CLOSE {
+        if win_window_is_open(&h) {
+            super::press(&mut h, KeyCode::Esc).expect("the key steps");
+        }
+    }
+    assert!(!win_window_is_open(&h), "still open:\n{}", h.text_frame());
+    assert_no_error(&h);
+    let storage = h.storage();
+    let results: Vec<_> = storage
+        .history
+        .iter()
+        .filter_map(|row| row.finished.map(|(outcome, _)| outcome))
+        .collect();
+    assert_eq!(results, [oxysol_tui::storage::Outcome::Won]);
 }

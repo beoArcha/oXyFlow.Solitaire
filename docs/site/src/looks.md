@@ -1,7 +1,7 @@
 # Cards, themes and sound
 
 Everything on this page is in **Settings**. The tab **Popular** gathers what people change most often. On the tabs with
-pictures a preview beside the list shows a change before you keep it.
+pictures a preview shows a change before you keep it.
 
 ## Cards
 
@@ -40,9 +40,9 @@ The game needs no special font. If you want finer card pictures, it brings its o
 The tab **Sound** has a switch and a volume for the music, the sounds of the game, the win and the menu.
 
 - **Timbre:** Soft or Retro. It changes how every sound and every piece of music is played.
-- **Music:** jazz, pop, electro, calm and holiday. The holiday pieces are winter carols and are off until you turn them
+- **Music:** jazz, pop, electro, calm and winter holidays. The winter pieces are carols and are off until you turn them
   on. The music plays only during a game, or in the menus too.
-- **Win celebration:** a drum roll, trumpets or a random choice.
+- **Win celebration:** a drum roll, trumpets, winter holidays or a random choice.
 - **Player:** hear every piece in full.
 
 There is no sound in the Linux version without installing, or when you play over a remote (SSH) connection.

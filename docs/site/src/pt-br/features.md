@@ -36,10 +36,10 @@ A página [Perguntas](questions.md#deals) explica como usá-las.
 - **Jogadas rápidas:** um clique duplo ou `a` envia uma carta para o melhor lugar, e `e` faz o mesmo para a carta do
   topo do descarte.
 - **Conclusão automática:** quando a vitória é certa, o jogo faz as últimas jogadas para você.
-- **Desfazer e refazer** (`u` e `r`). Você também pode jogar sem eles.
+- **Desfazer e refazer** (`u` e `r`). Você também pode jogar sem eles: pressione `u` na lista de jogos.
 - **Sem jogadas restantes:** o jogo diz isso e oferece desfazer, reiniciar ou começar um novo jogo.
 
-Tudo isso pode ser mudado ou desligado em Configurações, Jogabilidade. Todas as teclas estão na página
+As outras ajudas podem ser mudadas ou desligadas em Configurações, Jogabilidade. Todas as teclas estão na página
 [Controles](controls.md).
 
 ## Aparência e som

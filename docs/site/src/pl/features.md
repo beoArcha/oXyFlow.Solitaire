@@ -35,10 +35,10 @@ Strona [Pytania i odpowiedzi](questions.md#deals) mówi, jak ich używać.
 - **Szybkie ruchy:** dwuklik albo `a` wysyła kartę w najlepsze miejsce, a `e` robi to samo z wierzchnią kartą stosu
   odrzuconych.
 - **Automatyczne kończenie:** gdy wygrana jest pewna, gra wykonuje za Ciebie ostatnie ruchy.
-- **Cofnij i ponów** (`u` i `r`). Możesz też grać bez nich.
+- **Cofnij i ponów** (`u` i `r`). Możesz też grać bez nich: naciśnij `u` na liście gier.
 - **Nie ma już ruchów:** gra mówi o tym i proponuje cofnięcie, grę od nowa albo nową grę.
 
-Każdą z tych rzeczy możesz zmienić albo wyłączyć w Ustawieniach, na zakładce Rozgrywka. Wszystkie klawisze są na
+Pozostałe pomoce możesz zmienić albo wyłączyć w Ustawieniach, na zakładce Rozgrywka. Wszystkie klawisze są na
 stronie [Sterowanie](controls.md).
 
 ## Wygląd i dźwięk

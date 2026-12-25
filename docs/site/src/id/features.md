@@ -37,11 +37,11 @@ Halaman [Pertanyaan](questions.md#deals) menjelaskan cara menggunakannya.
 - **Langkah cepat:** klik dua kali atau `a` mengirim sebuah kartu ke tempat terbaiknya, dan `e` melakukan hal yang
   sama untuk kartu teratas buangan.
 - **Selesaikan otomatis:** saat kemenangan pasti, permainan memainkan langkah terakhir untuk Anda.
-- **Urungkan dan ulangi** (`u` dan `r`). Anda juga bisa bermain tanpa keduanya.
+- **Urungkan dan ulangi** (`u` dan `r`). Anda juga bisa bermain tanpa keduanya: tekan `u` di daftar permainan.
 - **Tidak ada langkah tersisa:** permainan memberi tahu Anda dan menawarkan untuk mengurungkan, memulai ulang atau
   memulai permainan baru.
 
-Semua ini bisa diubah atau dimatikan di Pengaturan, Permainan. Semua tombol ada di halaman [Kendali](controls.md).
+Bantuan lainnya bisa diubah atau dimatikan di Pengaturan, Permainan. Semua tombol ada di halaman [Kendali](controls.md).
 
 ## Tampilan dan suara
 

@@ -18,7 +18,7 @@ Canfield and La Belle Lucie, in one small program.</p>
 </p>
 
 oXySol is a solitaire collection for the terminal, shipped as a single program, `oxysol`, for Windows, Linux and
-macOS. It is a test release (0.7): every game plays from start to finish.
+macOS. The current version is 0.8: every game plays from start to finish.
 
 ## Highlights
 
@@ -35,7 +35,7 @@ macOS. It is a test release (0.7): every game plays from start to finish.
   game, `w` asks whether this deal and the position you are in can still be won. All of this works in every game
   except La Belle Lucie; the curated deals are offered only with the default rules.
 - **Help when you want it.** Hints that do not peek at face-down cards by default (Settings also offers rules-only or
-  full-deal knowledge), a guide panel, a list of possible moves,
+  full-deal knowledge), a best move (`b`) that knows the hidden cards, a guide panel, a list of possible moves,
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
   pile under the cursor or be switched off), auto-finish once the win is certain, and a no moves left window that you
   can switch off.
@@ -46,13 +46,12 @@ macOS. It is a test release (0.7): every game plays from start to finish.
   including High contrast, and your own colors in a `theme.toml`; color-vision modes for protanopia, deuteranopia,
   tritanopia and monochrome; a four-color deck; and focus that is always marked by a symbol, never by color alone.
 - **Cards your way.** Nine face styles (International, French, German, Hungarian, Italian, Portuguese, Russian, Spanish
-  and Swiss),
-  two back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
+  and Swiss), three back styles, table colors and textures, card face colors, four card sizes that follow the window, and an interface size (S, M, L,
   XL) that scales cards, spacing, panels and windows together.
 - **Statistics and history.** Wins, streaks, personal bests and every game you played, in your local time, with a mark
   for each deal that was checked as winnable.
 - **In your language.** English, Polski, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil),
-  Українська, Čeština, Svenska, Türkçe, Bahasa Indonesia and Română. Pick a language from the main menu or in Settings; it applies at once.
+  Українська, Čeština, Svenska, Türkçe, Bahasa Indonesia, Română, 简体中文 and 日本語. Pick a language from the main menu or in Settings; it applies at once.
 
 ## Screenshots
 
@@ -155,7 +154,8 @@ the guide and the possible moves sit beside the board. Press `?` in the game for
 | `a` / `e` | Quick move the card under the cursor / the waste card |
 | `+` / `-` | Change run size |
 | `u` (`Ctrl+Z`) / `r` (`Ctrl+Y`) | Undo / redo |
-| `h` / `w` | Hint / is it winnable? |
+| `h` / `b` | Hint / best move, which knows the hidden cards |
+| `w` | Is it winnable? |
 | `t` | Stop the winnable check |
 | `f` | Finish the game once the win is certain |
 | `g` / `v` / `o` | Guide / possible moves / quick options |
@@ -237,7 +237,7 @@ oXySol is a Rust workspace:
 | `crates/tui` | `oxysol-tui`: rendering, input, themes and localization |
 | `src/` | `oxysol`: the program that wires it together: storage, audio, logging, arguments |
 | `dev/` | Tools for developers, never in a release: `snapshot` draws the screens as SVG and PNG, [`mcp-server`](dev/mcp-server/README.md) lets an agent build and play the game over MCP, `scenarios` holds scripted sessions |
-| `xtask/` | `cargo xtask`: quality gates, release tooling and `.mst` tools; `cargo xtask-art` (feature `art`) adds icon, locale-diff, screenshot, curated-seed and scenario commands |
+| `xtask/` | `cargo xtask`: quality gates, release tooling and `.mst` tools; `cargo xtask-art` (feature `art`) adds the commands that need the game: pictures, site pages, scenarios, icon, locale-diff, curated deals and win levels |
 
 ```sh
 cargo run                      # play from source

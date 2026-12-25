@@ -1,7 +1,7 @@
 # Kartlar, temalar ve ses
 
 Bu sayfadaki her şey **Ayarlar**'da bulunur. **Popüler** sekmesi insanların en sık değiştirdiklerini toplar. Resimli
-sekmelerde listenin yanındaki önizleme, bir değişikliği siz onu kabul etmeden önce gösterir.
+sekmelerde önizleme, bir değişikliği siz onu kabul etmeden önce gösterir.
 
 ## Kartlar
 
@@ -41,7 +41,7 @@ Oyun özel bir yazı tipine ihtiyaç duymaz. Daha ince kart resimleri isterseniz
 - **Tını:** Yumuşak veya Retro. Her sesin ve her müzik parçasının nasıl çalındığını değiştirir.
 - **Müzik:** caz, pop, elektro, sakin ve kış tatili. Kış tatili parçaları kış şarkılarıdır ve siz onları açana kadar
   kapalıdır. Müzik ya yalnızca bir oyun sırasında çalar ya da menülerde de çalar.
-- **Kazanma kutlaması:** davul, trompet veya rastgele bir seçim.
+- **Kazanma kutlaması:** davul, trompet, kış tatili veya rastgele bir seçim.
 - **Çalar:** her parçayı baştan sona dinleyin.
 
 Linux'ta kurulum olmadan kullanılan sürümde veya uzak (SSH) bir bağlantı üzerinden oynarken ses yoktur.

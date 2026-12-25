@@ -34,10 +34,10 @@ La pagina [Domande](questions.md#deals) dice come usarli.
 - **Mosse rapide:** un doppio clic o `a` manda una carta alla sua meta migliore, e `e` fa lo stesso per la carta in cima
   agli scarti.
 - **Completamento auto:** quando la vittoria è certa, il gioco gioca le ultime mosse per te.
-- **Annulla e ripeti** (`u` e `r`). Puoi anche giocare senza usarli.
+- **Annulla e ripeti** (`u` e `r`). Puoi anche giocare senza usarli: premi `u` nell'elenco dei giochi.
 - **Nessuna mossa rimasta:** il gioco lo dice e propone di annullare, ricominciare o iniziare una nuova partita.
 
-Ognuna di queste cose si può cambiare o disattivare in Impostazioni, Gioco. Tutti i tasti sono nella pagina [Comandi](controls.md).
+Gli altri aiuti si possono cambiare o disattivare in Impostazioni, Gioco. Tutti i tasti sono nella pagina [Comandi](controls.md).
 
 ## Aspetto e suono
 

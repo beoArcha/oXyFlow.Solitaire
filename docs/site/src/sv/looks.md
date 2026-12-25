@@ -1,7 +1,7 @@
 # Kort, teman och ljud
 
 Allt på den här sidan finns i **Inställningar**. Fliken **Populärt** samlar det som folk ändrar oftast. På flikarna med
-bilder visar en förhandsvisning bredvid listan en ändring innan du bekräftar den.
+bilder visar en förhandsvisning en ändring innan du bekräftar den.
 
 ## Kort
 
@@ -44,7 +44,7 @@ Fliken **Ljud** har en omkopplare och en volym för musiken, spelets ljud, vinst
 - **Musik:** jazz, pop, elektro, lugn och vinterhelger. Styckena för vinterhelgerna är vintersånger och är avstängda
   tills du slår på dem. Musiken spelas bara
   under ett spel, eller också i menyerna.
-- **Vinstfirande:** en trumvirvel, trumpeter eller ett slumpmässigt val.
+- **Vinstfirande:** en trumvirvel, trumpeter, vinterhelger eller ett slumpmässigt val.
 - **Spelare:** lyssna på varje stycke i sin helhet.
 
 Det finns inget ljud i Linux-versionen utan installation, eller när du spelar över en fjärranslutning (SSH).

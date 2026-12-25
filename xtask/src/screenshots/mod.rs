@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 
 use oxysol_core::MoveError;
 use oxysol_snapshot as snapshot;
+use oxysol_tui::app::PlayRefusal;
 use oxysol_tui::audio::AudioStatus;
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;
@@ -39,6 +40,8 @@ pub enum ScreenshotError {
     NoWinningLine { variant: &'static str, seed: u64 },
     #[error("the winning line of the scene is not legal")]
     IllegalLine(#[source] MoveError),
+    #[error("the game refused a move of the scene")]
+    Refused(#[from] PlayRefusal),
     #[error("the scene cannot open the entry `{id}`")]
     Entry {
         id: &'static str,

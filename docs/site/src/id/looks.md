@@ -1,7 +1,7 @@
 # Kartu, tema dan suara
 
 Semua di halaman ini ada di **Pengaturan**. Tab **Populer** mengumpulkan apa yang paling sering diubah orang. Di tab dengan
-gambar, pratinjau di samping daftar menunjukkan perubahan sebelum Anda menerapkannya.
+gambar, pratinjau menunjukkan perubahan sebelum Anda menerapkannya.
 
 ## Kartu
 
@@ -47,7 +47,7 @@ Tab **Suara** memiliki sakelar dan volume untuk musik, suara permainan, kemenang
 - **Timbre:** Lembut atau Retro. Pilihan ini mengubah bunyi setiap suara dan setiap lagu.
 - **Musik:** jazz, pop, electro, tenang dan liburan musim dingin. Lagu liburan adalah lagu musim dingin dan mati
   sampai Anda menyalakannya. Musik diputar hanya selama permainan, atau juga di menu.
-- **Perayaan kemenangan:** tabuhan drum, terompet atau pilihan acak.
+- **Perayaan kemenangan:** tabuhan drum, terompet, liburan musim dingin atau pilihan acak.
 - **Pemutar:** dengarkan setiap lagu sampai selesai.
 
 Tidak ada suara di versi Linux tanpa instalasi, atau saat Anda bermain melalui koneksi jarak jauh (SSH).

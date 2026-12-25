@@ -2,7 +2,7 @@
 
 Tot ce este pe această pagină se găsește în **Setări**. Fila **Populare** adună setările pe care oamenii le schimbă
 cel mai des.
-În filele cu imagini, o previzualizare lângă listă arată o schimbare înainte să o confirmi.
+În filele cu imagini, o previzualizare arată o schimbare înainte să o confirmi.
 
 ## Cărți
 
@@ -46,7 +46,7 @@ Fila **Sunet** are câte un comutator și un volum pentru **Muzică**, **Efecte 
 - **Muzică:** Jazz, Pop, Electro, Calm și Sărbători de iarnă. Piesele de sărbători sunt cântece de iarnă și sunt
   oprite până nu le
   pornești. Muzica se aude doar în timpul jocului sau și în meniuri.
-- **Sărbătoare victorie:** un ropot de tobă, trompete sau o alegere la întâmplare.
+- **Sărbătoare victorie:** un ropot de tobă, trompete, sărbători de iarnă sau o alegere la întâmplare.
 - **Player:** ascultă integral fiecare piesă.
 
 Nu există sunet în versiunea de Linux fără instalare sau când joci printr-o conexiune la distanță (SSH).

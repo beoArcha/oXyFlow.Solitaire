@@ -1,7 +1,7 @@
 # Karty, motivy a zvuk
 
 Všechno na této stránce najdete v **Nastavení**. Karta **Oblíbené** shromažďuje to, co lidé mění nejčastěji. Na kartách
-s obrázky náhled vedle seznamu ukáže změnu dřív, než ji potvrdíte.
+s obrázky náhled ukáže změnu dřív, než ji potvrdíte.
 
 ## Karty
 
@@ -43,7 +43,7 @@ Karta **Zvuk** má přepínač a hlasitost pro hudbu, zvuky hry, výhry a nabíd
 - **Barva zvuku:** Měkký nebo Retro. Mění, jak zní každý zvuk a každá skladba.
 - **Hudba:** Jazz, Pop, Electro, Klidná a Zimní svátky. Skladby žánru Zimní svátky jsou zimní písně a jsou vypnuté,
   dokud je nezapnete. Hudba hraje jen během hry, nebo i v nabídkách.
-- **Oslava výhry:** Víření bubnů, Trubky nebo Náhodná.
+- **Oslava výhry:** Víření bubnů, Trubky, Zimní svátky nebo Náhodná.
 - **Přehrávač:** poslechněte si každou skladbu celou.
 
 V linuxové verzi bez instalace není zvuk, ani když hrajete přes vzdálené připojení (SSH).

@@ -32,10 +32,10 @@ La página [Preguntas](questions.md#deals) dice cómo usarlos.
   también las cartas boca abajo.
 - **Jugadas rápidas:** un doble clic o `a` envía una carta a su mejor lugar, y `e` hace lo mismo para la carta de arriba del descarte.
 - **Autoterminar:** cuando la victoria es segura, el juego hace los últimos movimientos por ti.
-- **Deshacer y rehacer** (`u` y `r`). También puedes jugar sin ellos.
+- **Deshacer y rehacer** (`u` y `r`). También puedes jugar sin ellos: pulsa `u` en la lista de juegos.
 - **Sin jugadas restantes:** el juego lo dice y ofrece deshacer, reiniciar o una partida nueva.
 
-Cada una de estas cosas se puede cambiar o desactivar en Ajustes, Juego. Todas las teclas están en la página [Controles](controls.md).
+Las demás ayudas se pueden cambiar o desactivar en Ajustes, Juego. Todas las teclas están en la página [Controles](controls.md).
 
 ## Apariencia y sonido
 
