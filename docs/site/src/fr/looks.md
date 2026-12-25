@@ -1,7 +1,7 @@
 # Cartes, thèmes et son
 
 Tout cela est dans les **Paramètres**. L’onglet **Populaires** réunit ce que les gens changent le plus souvent. Sur les onglets avec
-des images, un aperçu à côté de la liste montre un changement avant que vous le gardiez.
+des images, un aperçu montre un changement avant que vous le gardiez.
 
 ## Cartes
 
@@ -41,7 +41,7 @@ L’onglet **Son** a un interrupteur et un volume pour la musique, les effets du
 
 - **Timbre :** Doux ou Rétro. Il change la façon dont chaque effet et chaque morceau sont joués.
 - **Musique :** jazz, pop, électro, calme et fêtes d’hiver. Les morceaux de fêtes d’hiver sont des chants de Noël et restent coupés tant que vous ne les activez pas. La musique joue seulement pendant une partie, ou aussi dans les menus.
-- **Célébration :** Aléatoire, Roulements de tambour ou Fanfares.
+- **Célébration :** Aléatoire, Roulements de tambour, Fêtes d’hiver ou Fanfares.
 - **Lecteur :** écoutez chaque morceau en entier.
 
 Il n’y a pas de son dans la version Linux sans installation, ni quand vous jouez sur une connexion distante (SSH).

@@ -36,10 +36,10 @@ Sidan [Frågor](questions.md#deals) förklarar hur du använder dem.
 - **Snabbdrag:** ett dubbelklick eller `a` skickar ett kort till dess bästa plats, och `e` gör samma sak för översta
   kortet på kasthögen.
 - **Autoavslut:** när vinsten är säker spelar spelet de sista dragen åt dig.
-- **Ångra och gör om** (`u` och `r`). Du kan också spela utan dem.
+- **Ångra och gör om** (`u` och `r`). Du kan också spela utan dem: tryck på `u` i spellistan.
 - **Inga drag kvar:** spelet säger det och erbjuder dig att ångra, börja om eller starta ett nytt spel.
 
-Allt detta kan ändras eller stängas av i Inställningar, Spel. Alla tangenter finns på sidan [Styrning](controls.md).
+De andra hjälpfunktionerna kan ändras eller stängas av i Inställningar, Spel. Alla tangenter finns på sidan [Styrning](controls.md).
 
 ## Utseende och ljud
 

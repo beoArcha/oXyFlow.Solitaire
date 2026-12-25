@@ -34,10 +34,10 @@ Jak je používat, říká stránka [Otázky a odpovědi](questions.md#deals).
   i na zakryté karty.
 - **Rychlé tahy:** dvojklik nebo `a` pošle kartu na její nejlepší místo a `e` udělá totéž s vrchní kartou odkládací hromádky.
 - **Automatické dokončení:** když je výhra jistá, hra za vás přehraje poslední tahy.
-- **Zpět a znovu** (`u` a `r`). Můžete hrát i bez nich.
+- **Zpět a znovu** (`u` a `r`). Můžete hrát i bez nich: stiskněte `u` v seznamu her.
 - **Žádné tahy nezbývají:** hra to oznámí a nabídne vrácení tahu, nový začátek nebo novou hru.
 
-Všechny tyto věci můžete v Nastavení na kartě Hra změnit nebo vypnout. Všechny klávesy jsou na stránce
+Ostatní pomocné funkce můžete v Nastavení na kartě Hra změnit nebo vypnout. Všechny klávesy jsou na stránce
 [Ovládání](controls.md).
 
 ## Vzhled a zvuk

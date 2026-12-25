@@ -35,10 +35,10 @@ Die Seite [Fragen und Antworten](questions.md#deals) erklärt, wie du sie nutzt.
 - **Schnelle Züge:** Ein Doppelklick oder `a` schickt eine Karte an ihren besten Platz, und `e` tut dasselbe für die
   oberste Karte des Ablagestapels.
 - **Automatisches Beenden:** Wenn der Sieg sicher ist, spielt das Spiel die letzten Züge für dich.
-- **Rückgängig und Wiederholen** (`u` und `r`). Du kannst auch ohne sie spielen.
+- **Rückgängig und Wiederholen** (`u` und `r`). Du kannst auch ohne sie spielen: drücke `u` in der Spieleliste.
 - **Keine Züge mehr:** Das Spiel sagt es und bietet Rückgängig, einen Neustart oder ein neues Spiel an.
 
-Jeden dieser Punkte kannst du in den Einstellungen, Spielablauf, ändern oder abschalten. Alle Tasten stehen auf der
+Die anderen Hilfsfunktionen kannst du in den Einstellungen, Spielablauf, ändern oder abschalten. Alle Tasten stehen auf der
 Seite [Steuerung](controls.md).
 
 ## Aussehen und Ton

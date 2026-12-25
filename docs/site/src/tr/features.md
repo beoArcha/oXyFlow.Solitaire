@@ -34,10 +34,10 @@ seçeneği** sonraki oyunun kurallarını değiştirir, örneğin Klondike'da ka
 - **Hızlı taşıma:** çift tıklama veya `a` bir kartı en iyi yerine gönderir; `e` aynısını ıskartanın en üst kartı için
   yapar.
 - **Otomatik bitir:** kazanç kesinleştiğinde oyun son hamleleri sizin için oynar.
-- **Geri alma ve yineleme** (`u` ve `r`). Bunlar olmadan da oynayabilirsiniz.
+- **Geri alma ve yineleme** (`u` ve `r`). Bunlar olmadan da oynayabilirsiniz: oyun listesinde `u` tuşuna basın.
 - **Hamle kalmadı:** oyun bunu söyler ve geri almayı, yeniden başlatmayı veya yeni bir oyunu önerir.
 
-Bunların her biri Ayarlar, Oynanış'ta değiştirilebilir veya kapatılabilir. Tüm tuşlar [Kontroller](controls.md)
+Diğer yardımcılar Ayarlar, Oynanış'ta değiştirilebilir veya kapatılabilir. Tüm tuşlar [Kontroller](controls.md)
 sayfasındadır.
 
 ## Görünüm ve ses

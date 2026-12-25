@@ -1,5 +1,9 @@
 use ratatui::buffer::Buffer;
 use ratatui::style::{Color, Modifier};
+use ratatui::text::Span;
+
+/// Columns a wide (Chinese, Japanese or Korean) character takes.
+const WIDE_COLUMNS: usize = 2;
 
 /// Resolved 24-bit RGB color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,12 +53,16 @@ impl Grid {
         let area = buffer.area;
         let mut cells = Vec::with_capacity(usize::from(area.width) * usize::from(area.height));
         for y in 0..area.height {
+            let mut wide: Option<Cell> = None;
             for x in 0..area.width {
-                cells.push(convert(
-                    &buffer[(area.x + x, area.y + y)],
-                    default_fg,
-                    default_bg,
-                ));
+                let source = &buffer[(area.x + x, area.y + y)];
+                let own = convert(source, default_fg, default_bg);
+                let cell = match wide.take() {
+                    Some(covering) if own.is_blank() => second_half(covering),
+                    _ => own,
+                };
+                wide = is_wide(&cell.symbol).then(|| cell.clone());
+                cells.push(cell);
             }
         }
         Self {
@@ -69,6 +77,20 @@ impl Grid {
         let width = usize::from(self.width);
         let start = usize::from(y) * width;
         &self.cells[start..start + width]
+    }
+}
+
+fn is_wide(symbol: &str) -> bool {
+    Span::raw(symbol).width() == WIDE_COLUMNS
+}
+
+/// The column after a wide character. Ratatui resets that buffer cell, but a terminal paints the
+/// character and its background over both columns. A character that something drew there later
+/// is not blank and stays.
+fn second_half(covering: Cell) -> Cell {
+    Cell {
+        symbol: " ".to_owned(),
+        ..covering
     }
 }
 

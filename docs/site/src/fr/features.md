@@ -33,10 +33,10 @@ La page [Questions](questions.md#deals) explique comment les utiliser.
   les cartes face cachée.
 - **Coups rapides :** un double-clic ou `a` envoie une carte à sa meilleure place, et `e` fait de même pour la carte du dessus de la défausse.
 - **Fin automatique :** quand la victoire est certaine, le jeu joue les derniers coups pour vous.
-- **Annuler et rétablir** (`u` et `r`). Vous pouvez aussi jouer sans eux.
+- **Annuler et rétablir** (`u` et `r`). Vous pouvez aussi jouer sans eux : appuyez sur `u` dans la liste des jeux.
 - **Plus aucun coup :** le jeu le dit et propose d’annuler, de recommencer ou une nouvelle partie.
 
-Chacun de ces éléments peut être changé ou désactivé dans les Paramètres, Jouabilité. Toutes les touches sont sur la page [Commandes](controls.md).
+Les autres aides peuvent être changées ou désactivées dans les Paramètres, Jouabilité. Toutes les touches sont sur la page [Commandes](controls.md).
 
 ## Apparence et son
 

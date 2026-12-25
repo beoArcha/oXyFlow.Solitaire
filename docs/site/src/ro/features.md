@@ -37,10 +37,10 @@ Pagina [Întrebări și răspunsuri](questions.md#deals) spune cum să le folose
   cartea de sus a
   grămezii.
 - **Terminare automată:** când victoria este sigură, jocul joacă ultimele mutări în locul tău.
-- **Anulează și refă** (`u` și `r`). Poți juca și fără ele.
+- **Anulează și refă** (`u` și `r`). Poți juca și fără ele: apasă `u` în lista de jocuri.
 - **Nu mai sunt mutări:** jocul te anunță și îți oferă să anulezi, să reiei jocul sau să începi unul nou.
 
-Toate acestea pot fi schimbate sau oprite în Setări, Joc. Toate tastele sunt pe pagina [Comenzi](controls.md).
+Celelalte ajutoare pot fi schimbate sau oprite în Setări, Joc. Toate tastele sunt pe pagina [Comenzi](controls.md).
 
 ## Aspect și sunet
 

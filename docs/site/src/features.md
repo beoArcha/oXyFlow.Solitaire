@@ -33,10 +33,10 @@ The page [Questions](questions.md#deals) says how to use them.
   the hidden cards as well.
 - **Quick moves:** a double-click or `a` sends a card to its best place, and `e` does the same for the top card of the waste.
 - **Auto-finish:** when the win is certain, the game plays the last moves for you.
-- **Undo and redo** (`u` and `r`). You can also play without them.
+- **Undo and redo** (`u` and `r`). You can also play without them: press `u` in the list of games.
 - **No moves left:** the game says so and offers undo, a restart or a new game.
 
-Each of these can be changed or turned off in Settings, Gameplay. All keys are on the page [Controls](controls.md).
+The other helpers can be changed or turned off in Settings, Gameplay. All keys are on the page [Controls](controls.md).
 
 ## Look and sound
 

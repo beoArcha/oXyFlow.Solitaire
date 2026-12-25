@@ -77,6 +77,26 @@ fn blanks_and_wide_character_cells_keep_geometry() {
 }
 
 #[test]
+fn a_wide_character_paints_its_background_over_both_columns() {
+    let mut buffer = Buffer::empty(Rect::new(0, 0, 6, 1));
+    let style = Style::new().bg(Color::Rgb(7, 8, 9));
+    buffer.set_string(0, 0, "界界", style);
+    let svg = render(&buffer, &opts(None));
+    assert!(svg.contains("<rect x=\"0\" y=\"0\" width=\"36\""));
+    assert_eq!(svg.matches("fill=\"#070809\"").count(), 1);
+}
+
+#[test]
+fn a_character_drawn_over_the_second_half_of_a_wide_one_stays() {
+    let mut buffer = Buffer::empty(Rect::new(0, 0, 3, 1));
+    buffer.set_string(0, 0, "界", Style::new().bg(Color::Rgb(7, 8, 9)));
+    buffer.set_string(1, 0, "b", Style::new().bg(Color::Rgb(4, 5, 6)));
+    let svg = render(&buffer, &opts(None));
+    assert!(svg.contains("b</text>"));
+    assert!(svg.contains("<rect x=\"9\" y=\"0\" width=\"9\" height=\"19\" fill=\"#040506\"/>"));
+}
+
+#[test]
 fn modifiers_emit_expected_attributes_and_reversed_swaps_colors() {
     let mut buffer = Buffer::empty(Rect::new(0, 0, 4, 1));
     buffer.set_string(

@@ -1,7 +1,7 @@
 # Cartas, temas e som
 
 Tudo nesta página está em **Configurações**. A aba **Populares** reúne o que as pessoas mudam com mais frequência. Nas
-abas com imagens, uma prévia ao lado da lista mostra uma mudança antes de você confirmá-la.
+abas com imagens, uma prévia mostra uma mudança antes de você confirmá-la.
 
 ## Cartas
 
@@ -44,7 +44,7 @@ A aba **Som** tem um interruptor e um volume para a música, os sons do jogo, da
 - **Timbre:** Suave ou Retrô. Ele muda como cada som e cada música é tocado.
 - **Música:** jazz, pop, electro, calma e festas de fim de ano. As músicas de fim de ano são canções de inverno e
   ficam desligadas até você ligá-las. A música toca só durante um jogo, ou também nos menus.
-- **Celebração de vitória:** rufos de tambor, fanfarras ou uma escolha aleatória.
+- **Celebração de vitória:** rufos de tambor, fanfarras, festas de fim de ano ou uma escolha aleatória.
 - **Reprodutor:** ouça cada música por inteiro.
 
 Não há som na versão Linux sem instalação, nem quando você joga por uma conexão remota (SSH).

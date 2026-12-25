@@ -1,13 +1,13 @@
 //! The animations: a move, the auto-finish of a won game, and the win.
 
+use oxysol_core::notation::move_code;
 use oxysol_core::solver::{SolveBudget, Verdict, solve};
 use oxysol_core::{DrawCount, Session, Variant};
 use oxysol_snapshot::{Grid, Options};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::Locale;
-use oxysol_tui::storage::GameId;
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{Headless, Modal, SavedGame};
+use oxysol_tui::{Headless, Modal};
 
 use super::svg::Frame;
 use super::{Body, Image, ScreenshotError, headless, open, press, press_all};
@@ -16,12 +16,12 @@ const SIZE: (u16, u16) = (120, 34);
 const MOVE_SEED: u64 = 7;
 const FINISH_VARIANT: Variant = Variant::Klondike(DrawCount::One);
 const FINISH_SEED: u64 = 65;
-const CLOCK_STEP_MS: u64 = 1000;
+pub(super) const CLOCK_STEP_MS: u64 = 1000;
 const STEP_FRAME_MS: u32 = 220;
 const HOLD_MS: u32 = 1800;
 const WIN_FRAMES: usize = 8;
-const MAX_STEPS: usize = 300;
-const AFTER_WIN_STEPS: usize = 3;
+pub(super) const MAX_STEPS: usize = 300;
+pub(super) const AFTER_WIN_STEPS: usize = 3;
 
 pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
     let mut finish = finishing_frames(locale)?;
@@ -44,8 +44,8 @@ fn animation(name: &'static str, mut frames: Vec<Frame>) -> Image {
     }
 }
 
-fn session(locale: Locale, saved: Option<SavedGame>) -> Result<Headless, ScreenshotError> {
-    Ok(headless(locale, ThemeId::Dark, SIZE, MOVE_SEED, saved)?)
+fn session(locale: Locale) -> Result<Headless, ScreenshotError> {
+    Ok(headless(locale, ThemeId::Dark, SIZE, MOVE_SEED, None)?)
 }
 
 fn snap(headless: &Headless, millis: u32) -> Frame {
@@ -58,7 +58,7 @@ fn snap(headless: &Headless, millis: u32) -> Frame {
 }
 
 fn moving_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
-    let mut h = session(locale, None)?;
+    let mut h = session(locale)?;
     open(&mut h, "new_game")?;
     press(&mut h, KeyCode::Enter)?;
     let mut frames = vec![snap(&h, 900)];
@@ -78,8 +78,7 @@ fn moving_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
 }
 
 fn finishing_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
-    let mut h = session(locale, Some(forced_win_save()?))?;
-    open(&mut h, "resume")?;
+    let mut h = before_the_finish(locale)?;
     let mut frames = vec![snap(&h, 900)];
     let mut after_win = 0;
     for _ in 0..MAX_STEPS {
@@ -95,9 +94,11 @@ fn finishing_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
     Ok(frames)
 }
 
-/// A saved game at the first position the engine proves won, so that resuming it starts the
-/// auto-finish.
-fn forced_win_save() -> Result<SavedGame, ScreenshotError> {
+/// The game of the scene, played along its winning line up to the first position the engine
+/// proves won, where the auto-finish starts. The game is played from its deal, not resumed from a
+/// save: only a game the program dealt itself has a row in its history, and a win without one
+/// ends in the message that saving failed.
+pub(super) fn before_the_finish(locale: Locale) -> Result<Headless, ScreenshotError> {
     let Verdict::Winnable { moves } = solve(
         FINISH_VARIANT,
         FINISH_SEED,
@@ -108,17 +109,16 @@ fn forced_win_save() -> Result<SavedGame, ScreenshotError> {
             seed: FINISH_SEED,
         });
     };
+    let mut h = session(locale)?;
+    h.start_game(FINISH_VARIANT, Some(FINISH_SEED), true);
     let mut session = Session::new(FINISH_VARIANT, FINISH_SEED);
     for mv in moves {
         if session.forced_finish().is_some() {
             break;
         }
+        h.tick(CLOCK_STEP_MS)?;
+        h.play(&move_code(FINISH_VARIANT, mv))?;
         session.apply(mv).map_err(ScreenshotError::IllegalLine)?;
     }
-    Ok(SavedGame {
-        id: GameId(1),
-        record: session.record(),
-        elapsed_ms: 45_000,
-        undo_allowed: true,
-    })
+    Ok(h)
 }

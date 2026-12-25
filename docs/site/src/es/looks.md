@@ -1,7 +1,7 @@
 # Cartas, temas y sonido
 
 Todo lo de esta página está en **Ajustes**. La pestaña **Populares** reúne lo que la gente cambia más a menudo. En las
-pestañas con imágenes, una vista previa junto a la lista muestra un cambio antes de que lo conserves.
+pestañas con imágenes, una vista previa muestra un cambio antes de que lo conserves.
 
 ## Cartas
 
@@ -41,7 +41,7 @@ La pestaña **Sonido** tiene un interruptor y un volumen para la música, los so
 - **Timbre:** Suave o Retro. Cambia cómo se reproduce cada sonido y cada pieza de música.
 - **Música:** jazz, pop, electro, calma y fiestas de invierno. Las piezas de fiestas de invierno son villancicos y están
   apagadas hasta que las enciendas. La música suena solo durante una partida, o también en los menús.
-- **Celebración de victoria:** un redoble de tambor, trompetas o una elección aleatoria.
+- **Celebración de victoria:** un redoble de tambor, trompetas, fiestas de invierno o una elección aleatoria.
 - **Reproductor:** oye cada pieza completa.
 
 No hay sonido en la versión de Linux sin instalar, ni cuando juegas por una conexión remota (SSH).

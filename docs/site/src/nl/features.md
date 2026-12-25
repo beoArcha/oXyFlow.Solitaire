@@ -35,10 +35,10 @@ De pagina [Vragen](questions.md#deals) legt uit hoe je ze gebruikt.
 - **Snelle zetten:** een dubbelklik of `a` stuurt een kaart naar zijn beste plek, en `e` doet hetzelfde voor de
   bovenste kaart van de aflegstapel.
 - **Automatisch voltooien:** als de winst zeker is, speelt het spel de laatste zetten voor je.
-- **Ongedaan maken en opnieuw** (`u` en `r`). Je kunt ook spelen zonder ze te gebruiken.
+- **Ongedaan maken en opnieuw** (`u` en `r`). Je kunt ook spelen zonder ze te gebruiken: druk op `u` in de spellenlijst.
 - **Geen zetten meer:** het spel zegt dat en biedt ongedaan maken, opnieuw starten of een nieuw spel.
 
-Je kunt dit allemaal veranderen of uitzetten in Instellingen, Spel. Alle toetsen staan op de pagina [Bediening](controls.md).
+Je kunt de andere hulpen veranderen of uitzetten in Instellingen, Spel. Alle toetsen staan op de pagina [Bediening](controls.md).
 
 ## Uiterlijk en geluid
 
