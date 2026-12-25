@@ -2,28 +2,29 @@
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
 Phases 0 to 8 are done, phase 9 is in progress.
-Statuses synced with `main` on 2026-12-24.
+Statuses synced with `main` on 2026-12-26.
 Contract behind the cards: `docs/tech/architecture/**`. Decisions: `docs/tech/decisions.md`.
 
 ## Phases
 
-Phases 0 to 8 were worked on during version 0.N.x or just before it (decision R-25). Phase 9 runs as 0.8.x and ends with a stable
-0.8 release; phase 10 then starts as 0.9.x (T-111). 1.0 is a later owner decision. Phase cards live in `docs/task_list/phase-NN.md`, numbered with two digits so that `phase-10.md` sorts last. DONE and TODO count the cards of each file (TODO includes
+Phase N has the version 0.(N−1).x, and closing it raises the version to 0.N.0 (T-113): phase 4 is 0.3.x, phase 9 is 0.8.x and ends with a stable 0.8 release,
+phase 10 is 0.9.x, phase 11 is 0.10.x. Phase 0 stands before the first version. The tags of phases 4 to 6 (v0.4, v0.5, v0.6) are one higher than this rule. 1.0 is a later owner decision. Phase cards live in `docs/task_list/phase-NN.md`, numbered with two digits so that `phase-10.md` sorts last. DONE and TODO count the cards of each file (TODO includes
 DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open ones.
 
 | Phase | Version | Name | Goal | Status | DONE | TODO |
 |---|---|---|---|---|---|---|
-| 0 | 0.0.x | Bootstrap | Repository, CI, release workflow and the first decisions | done | 21 | 0 |
-| 1 | 0.1.x | Engine | Domain model and the game contract | done | 4 | 0 |
-| 2 | 0.2.x | Games | Klondike, Spider, FreeCell, Pyramid, stock counters and the solver | done | 9 | 0 |
-| 3 | 0.3.x | Terminal interface | Menus, board, settings, mouse, overlays, accessibility and polish | done | 51 | 0 |
-| 4 | 0.4.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
-| 5 | 0.5.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
-| 6 | 0.6.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
-| 7 | 0.7.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
-| 8 | 0.8.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | in progress (now) | 77 | 10 |
-| 10 | 0.9.x | Clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), and three cards that make the code ready for another terminal | planned | 0 | 18 |
+| 0 | — | Bootstrap | Repository, CI, release workflow and the first decisions | done | 21 | 0 |
+| 1 | 0.0.x | Engine | Domain model and the game contract | done | 4 | 0 |
+| 2 | 0.1.x | Games | Klondike, Spider, FreeCell, Pyramid, stock counters and the solver | done | 9 | 0 |
+| 3 | 0.2.x | Terminal interface | Menus, board, settings, mouse, overlays, accessibility and polish | done | 51 | 0 |
+| 4 | 0.3.x | Workflow, fixes, first card style and game | Harden the workflow first, close the fixes, add the card-style setting, the game menu, Swiss cards and Yukon | done | 51 | 0 |
+| 5 | 0.4.x | Themes, colour vision, Spanish cards, Golf | Table and card-face settings, low vision, colour-vision modes, Spanish cards, Golf, Spider solver | done | 59 | 0 |
+| 6 | 0.5.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
+| 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
+| 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
+| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | in progress (now) | 83 | 4 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229) the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | planned | 0 | 83 |
+| 11 | 0.10.x | Repairs after the release | What the reviews of phase 10 and the players find; its cards are written by O-273 | not planned yet | 0 | 0 |
 
 ## Roles
 
@@ -81,17 +82,17 @@ Statuses: `DRAFT`, `READY`, `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED (reason)`.
 Cards that share a file (their **Shared files** line, or the same **Files** entry) run one after another; the rest may run in
 parallel. Each phase ends with its gate; the next phase starts when the gate is green.
 
-1. Phase 4 (0.4), workflow first: O-50 (user setting) and O-51 … O-57 (P1), then O-58 … O-66 (P2), O-67 (P3). Small and Medium
+1. Phase 4 (0.3.x), workflow first: O-50 (user setting) and O-51 … O-57 (P1), then O-58 … O-66 (P2), O-67 (P3). Small and Medium
    in parallel where the files differ.
 2. Phase 4, fixes: O-37, O-38, O-39 (Small, micro), O-35 (Small).
 3. Phase 4, card style: P5-02 (Small) → O-34 (User + Medium) and U-02 (User; reviews M-19…M-24).
 4. Phase 4, the rest: P4-07 (Medium) and P3-29 (Medium) → P4-06 (Medium) → P4-08 (Small) → P4-09 (Medium) → P4-10 (Medium, after its
    DRAFT is finalized by the orchestrator). **Milestone: 0.4 closed** (workflow closed, card style and game menu in place, Yukon).
-5. Phase 5 (0.5): P3-32 and P3-33 (Small) → P3-34 and P3-35 (Medium) → P5-03 (Small); P5-04 Golf (Medium) and P5-05 Spider solver
+5. Phase 5 (0.4.x): P3-32 and P3-33 (Small) → P3-34 and P3-35 (Medium) → P5-03 (Small); P5-04 Golf (Medium) and P5-05 Spider solver
    (Medium) in parallel. **Milestone: 0.5.**
-6. Phase 6 (0.6): done, gate passed 2026-11-27. **Milestone: 0.6.** The other open phase 6 cards moved to phase 7
+6. Phase 6 (0.5.x): done, gate passed 2026-11-27. **Milestone: 0.6.** The other open phase 6 cards moved to phase 7
    (review 2026-11-26).
-7. Phase 7 (0.7): done, gate passed 2026-12-09. **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
+7. Phase 7 (0.6.x): done, gate passed 2026-12-09. **Done:** the card style, the games and the dev screenshots (P7-04 to P7-09, P7-57), the solver and
    check cards of lanes A and B up to O-153, the achievement storage and events O-121 and O-158, the FreeCell family step
    P7-10 and P7-11, the game families P7-59 and P7-60 (T-72), and the SOLID findings P7-61, P7-62, P7-64, P7-65 and
    P7-69, then P7-63, P7-66, P7-67 and P7-68 (T-73), P7-70 app, O-159 achievements screen, P7-71 exhaustive matches,
@@ -99,7 +100,7 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    under the size notice, and the gate cards from the QA of 2026-12-09 (T-75): P7-75 site and documents, P7-76
    16-color contrast and the Dutch and German guide labels. Version 0.7.0 (#454).
    **Milestone: 0.7, a test release of the full game.**
-8. Phase 8 (0.8): the table in `phase-08.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
+8. Phase 8 (0.7.x): the table in `phase-08.md`, "Order of work and pairs" (T-68, T-69, T-70), with lane C for the solver and hint
    cards, since T-70 and T-88 P8-58 → P8-59 → P8-60 → P8-79 → P8-80 → P8-81 → P6-15 → P8-61 → P6-17 → O-137 part 1 → P7-13 → O-137 part 2 (T-99) → P6-11 → P6-10 towards one shared solver
    engine (decision T-70); the interface half of P8-31 stays in lane A: faster checks and developer tools → tests →
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
@@ -110,7 +111,8 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    seven languages (T-62): P9-16 at any point before, then P9-29, and the words P9-49 → the translations P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P9-75 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.8 release, with the new player site (T-111).**
 10. Phase 10 (0.9.x), right after that release: clean-up, with P8-17 (T-84), and the architecture review of 2026-12-18: O-198 at any time,
-   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17. The features of T-109: O-206 → O-207; O-205 and O-208 on their own. Ready for another terminal: O-211 → O-212, and O-210 on its own.
+   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17. The features of T-109: O-206 → O-207; O-205 and O-208 on their own. Ready for another terminal: O-211 → O-212, and O-210 on its own. Readability and look: O-213 to O-216 on their own, O-217 → O-219 to O-223, O-226 on its own. Seasons: O-210 → O-230, O-233 → O-232, then O-225 and O-235 to O-258; O-234 on its own. Comfort: O-259, O-260 and O-262 on their own, O-217 → O-261, O-210 → O-263, O-224 → O-264. Sound: O-229 → O-205. Storage: O-228 before the first new variant, O-224 on its own. Monte Carlo: O-228 → O-195 → O-275 and O-276 → O-277 → O-279, with O-278 alongside. End: O-265 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274. **Milestone: the stable 0.9 release (T-113).**
+11. Phase 11 (0.10.x): repairs after the release, planned by O-273.
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
 
@@ -119,7 +121,7 @@ Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of 
 Every card has exactly one row here and one heading in `docs/task_list/phase-NN.md`. Cards moved to a new phase keep their ID.
 Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch).
 
-### Phase 0 (0.0.x) — Bootstrap
+### Phase 0 — Bootstrap
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -145,7 +147,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-48 | Interface translation: Spanish (es-ES) | Antigravity (text only), checked by Opus | O-41 | DONE |
 | O-49 | Workflow review: CI, release and agent workflows | Opus | — | DONE |
 
-### Phase 1 (0.1.x) — Engine
+### Phase 1 (0.0.x) — Engine
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -154,7 +156,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | F-01 | Checkpoint: engine contract | Opus (Fable only if Opus cannot settle a contract question — R-14) | P1-02 | DONE |
 | P1-03 | Comment lint and phase 1 gate | Haiku | P1-02, P0-03, M-01…M-06 | DONE |
 
-### Phase 2 (0.2.x) — Games
+### Phase 2 (0.1.x) — Games
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -168,7 +170,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P2-06 | Stock pass and deal counters in the engine | not recorded (follow-up) | P2-05 | DONE |
 | O-02 | Phase 2 gate follow-ups | not recorded (follow-up) | P2-05 | DONE |
 
-### Phase 3 (0.3.x) — Terminal interface
+### Phase 3 (0.2.x) — Terminal interface
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -224,7 +226,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-32 | Easy restart from the beginning, confirmed like Quit | Antigravity | P3-27 | DONE |
 | O-33 | Statistics: scroll bars and a winnable mark per game | Antigravity | O-23, P3-24 | DONE |
 
-### Phase 4 (0.4.x) — Workflow, fixes, first card style and game
+### Phase 4 (0.3.x) — Workflow, fixes, first card style and game
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -279,7 +281,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P4-13 | Process priority: `--priority` flag, Settings row, solver threads below the UI thread | Sonnet | P3-29 | DONE |
 | P4-14 | Docs-only pull requests run a docs check instead of the full build; light `xtask` (O-67 F4) | Sonnet | O-62, O-64 | DONE |
 | P4-12 | Statistics: a clear winnable column and a check for unchecked deals | Haiku | P4-04, P2-08 | DONE |
-### Phase 5 (0.5.x) — Themes, colour vision, Spanish cards, Golf
+### Phase 5 (0.4.x) — Themes, colour vision, Spanish cards, Golf
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -343,7 +345,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-113 | New game: described in the guide and a button on the board | Small | P3-35 | DONE |
 | O-114 | Quick move can be turned off (Quick options and Settings) | Small | P3-35 | DONE |
 
-### Phase 6 (0.6.x) — Themes as data, four-colour French, TriPeaks
+### Phase 6 (0.5.x) — Themes as data, four-colour French, TriPeaks
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -368,7 +370,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P6-03 | Score-to-MIDI tool | Haiku | P0-01 | DONE |
 | O-12 | Selectable sound styles and clearer sound status in Settings | not recorded (follow-up) | P6-02, P3-11 | DONE |
 
-### Phase 7 (0.7.x) — Hungarian cards, Scorpion, FreeCell family
+### Phase 7 (0.6.x) — Hungarian cards, Scorpion, FreeCell family
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -481,7 +483,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-157 | Settings: `p` on "Fades on a win" plays the fade itself | Small | O-144 | DONE |
 | O-30 | Player site: screenshots, both languages, latest release, build from source | Sonnet | — | DONE |
 
-### Phase 8 (0.8.x) — Faster checks, better hints, Russian cards
+### Phase 8 (0.7.x) — Faster checks, better hints, Russian cards
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
@@ -605,10 +607,10 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-31 | Player window: timbre, volume and the next piece | Small | P9-30 | DONE |
 | P9-81 | Player window: every key is written where it works | Small | P9-31, P9-56 | DONE |
 | P9-01 | UI/UX test plan | Medium | P8-04, P8-05, P7-03, P9-31 | DONE |
-| P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | TODO |
+| P9-02 | Keyboard and mouse journeys per screen and per game | Medium | P9-01, P7-01 | DONE |
 | P9-03 | Locale fit at the minimum size, all sixteen languages | Small | P9-01, O-57, P9-18 to P9-24, P9-29, P9-81 | DONE |
-| P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | TODO |
-| U-03 | Terminal matrix | User | P7-01, P9-03, P8-19 | TODO |
+| P9-04 | Accessibility audit | Medium | P9-01, P3-34, P3-35 | DONE |
+| U-03 | Terminal matrix | User | P7-01, P9-03, P8-19 | DONE |
 | P8-05 | Game: Canfield | Medium | P7-05, P8-28, P8-83, P8-84 | DONE |
 | P9-06 | Game: La Belle Lucie | Small | P8-05 | DONE |
 | P9-08 | Jazz piece 3 | Medium | P8-09 to P8-12 | DONE |
@@ -678,23 +680,23 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-66 | Eight carols for the holiday genre | Medium | P9-65 | DONE |
 | P9-67 | Holiday themes: Snowy Holidays and Fireworks Eve | Small | O-189 | DONE |
 | P9-68 | Card back: snowmen | Small | — | DONE |
-| P9-82 | Two winter wins: Fireworks Eve and Eve of Yule | Medium | P9-56 | TODO |
-| P9-83 | Holiday music in the main menu, drawn by genre | Small + Medium | P9-66 | TODO |
+| P9-82 | Two winter wins: Fireworks Eve and Eve of Yule | Medium | P9-56 | DONE |
+| P9-83 | Holiday music in the main menu, drawn by genre | Small + Medium | P9-66 | DONE |
 | P9-69 | Technical documents: glossaries, architecture folder, reviews, clean-up | Medium | — | DONE |
-| P8-01 | Fixes and visual polish | Medium | U-03 | TODO |
-| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-02, P9-04, P9-25, P9-74, P9-76, P9-77, P9-81, P9-82 | TODO |
-| P8-02 | Final review | Medium | P8-01, P9-75 | TODO |
+| P8-01 | Fixes and visual polish | Medium | U-03 | DONE |
+| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-02, P9-04, P9-25, P9-74, P9-76, P9-77, P9-81, P9-82 | IN PROGRESS |
+| P8-02 | Final review | Medium | P8-01, P9-75 | IN PROGRESS |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
 | P8-03 | Stable 0.8 release that ends the phase | Small + User | F-03, P7-02, P8-25, P9-25, P9-82, P9-83 | TODO |
 
-### Phase 10 (0.9.x) — Clean-up after the stable release
+### Phase 10 (0.9.x) — Seasons, comfort and clean-up
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | P8-17 | Clean code: the application, the sound crates and `xtask` | Medium | P8-16, O-152 | TODO |
 | O-193 | Solver: Klondike and Yukon once more, and a look at Golf and TriPeaks | Medium | O-137, P7-13, P8-14 | TODO |
 | O-194 | Game engine: a library of parts, with the rules of each game passed in | Large + Medium | P8-05, P9-06, O-193 | TODO |
-| O-195 | Idea: the Monte Carlo family, with its solver | Medium | O-194, O-137 | DRAFT |
+| O-195 | Monte Carlo: the game | Medium | O-228 | TODO |
 | O-198 | One place for the dependency direction, and a layout by directory | Small | — | TODO |
 | O-199 | `oxysol-tui` shows only what `oxysol` uses | Small | P8-16, P9-36b, P9-37, P9-38 | TODO |
 | O-200 | `App` keeps its state in a few named parts | Medium | O-199, P8-16, P9-38 | TODO |
@@ -709,6 +711,71 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-210 | The time comes from one place | Small | P9-48 | TODO |
 | O-211 | Key and mouse types of our own | Medium + Small | P9-48 | TODO |
 | O-212 | The real terminal behind a Cargo feature | Small | O-211 | TODO |
+| O-213 | Suits that are told apart at a glance | Medium | P9-75 | TODO |
+| O-214 | The focused card keeps its white face | Medium | — | TODO |
+| O-215 | One face-down card has its number too | Small | — | TODO |
+| O-216 | A message is shown once | Small | — | TODO |
+| O-217 | One style of key lines, buttons and headings | Medium + Small | — | TODO |
+| O-219 | Player window: what plays, what is allowed, what Enter does | Small | O-217 | TODO |
+| O-220 | Help, guide, possible moves, quick options and pause: air and useful content | Small | O-217 | TODO |
+| O-221 | The win window celebrates first | Medium | O-217 | TODO |
+| O-222 | Statistics, titles and large windows | Small | O-217 | TODO |
+| O-223 | Main menu, language list and game list | Small | O-217 | TODO |
+| O-224 | Storage in files by kind of data | Small | — | TODO |
+| O-225 | Season: Spooky Season | Medium | P9-83, O-230, O-232 | TODO |
+| O-226 | Settings in the other fifteen languages: faults and small corrections | Small | the settings part of P8-02 | TODO |
+| O-228 | A save of a newer version is safe from an older game | Small | — | TODO |
+| O-229 | Five sliders: maximum volume, music in the game, in the menu and on a win, effects | Medium | the settings part of P8-02 | TODO |
+| O-230 | Seasons: one switch, first for Winter Holidays | Medium | O-210, the settings part of P8-02 | TODO |
+| O-231 | A block mouse pointer as in MS-DOS | Small | — | TODO |
+| O-232 | A picture font for the seasons: oXySol Symbols | Medium | O-230, O-233 | TODO |
+| O-233 | The list of seasons, then the list of their pictures | User | — | TODO |
+| O-234 | The fonts install with the game, and go away again | Medium | — | TODO |
+| O-235 | Season: Winter Holidays, the missing parts | Medium | O-230, O-232 | TODO |
+| O-236 | Season: Día de Muertos | Medium | O-230, O-232 | TODO |
+| O-237 | Season: Croissant Day | Medium | O-230, O-232 | TODO |
+| O-238 | Season: Independence Day | Medium | O-230, O-232 | TODO |
+| O-239 | Season: Midsummer: Midsommar and Noc Kupały | Medium | O-230, O-232 | TODO |
+| O-240 | Season: Lunar New Year | Medium | O-230, O-232 | TODO |
+| O-241 | Season: Valentine's Day | Medium | O-230, O-232 | TODO |
+| O-242 | Season: Carnival | Medium | O-230, O-232 | TODO |
+| O-243 | Season: Hanami | Medium | O-230, O-232 | TODO |
+| O-244 | Season: Easter | Medium | O-230, O-232 | TODO |
+| O-245 | Season: Toreador | Medium | O-230, O-232 | TODO |
+| O-246 | Season: Tulips | Medium | O-230, O-232 | TODO |
+| O-247 | Season: Ratatouille | Medium | O-230, O-232 | TODO |
+| O-248 | Season: Sunflowers | Medium | O-230, O-232 | TODO |
+| O-249 | Season: Cinnamon Bun Day | Medium | O-230, O-232 | TODO |
+| O-250 | Season: Oktoberfest | Medium | O-230, O-232 | TODO |
+| O-251 | Season: Mărțișor | Medium | O-230, O-232 | TODO |
+| O-252 | Season: Night of the Witches | Medium | O-230, O-232 | TODO |
+| O-253 | Season: Mid-Autumn | Medium | O-230, O-232 | TODO |
+| O-254 | Season: Festa Junina | Medium | O-230, O-232 | TODO |
+| O-255 | Season: Ferragosto | Medium | O-230, O-232 | TODO |
+| O-256 | Season: Kites | Medium | O-230, O-232 | TODO |
+| O-257 | Season: Batik Day | Medium | O-230, O-232 | TODO |
+| O-258 | Season: Tanabata | Medium | O-230, O-232 | TODO |
+| O-259 | Fewer keys for a move in Golf, TriPeaks, Pyramid, FreeCell and La Belle Lucie | Medium | — | TODO |
+| O-260 | Carrying a card and the hint lead to the target | Medium | — | TODO |
+| O-261 | Windows, questions and the way out behave alike | Small | O-217 | TODO |
+| O-262 | Find a game, type a seed, share a deal | Small | — | TODO |
+| O-263 | Player and possible moves within reach, and a fair clock | Small | O-210 | TODO |
+| O-264 | One unfinished deal for each game | Medium | O-224 | TODO |
+| O-265 | Review: code and architecture, from above | Large | the cards it looks at | TODO |
+| O-266 | Review: CI and CD | Medium | O-234 | TODO |
+| O-267 | Review: look, comfort and clarity of the interface | Large | the cards it looks at | TODO |
+| O-268 | Review: the games | Large | O-193 to O-195, O-202, O-259, O-260, O-275 to O-278 | TODO |
+| O-269 | Review: translations | Small (one language each), Medium (terms) | O-226 | TODO |
+| O-271 | New version of the site, in English | Medium | O-267, O-268 | TODO |
+| O-270 | Review: site and README | Medium | O-271 | TODO |
+| O-272 | Translation of the new site | Small (one language each) | O-269, O-270 | TODO |
+| O-273 | The tasks of phase 11, the phase of repairs after the release | Large + User | O-265 to O-270 | TODO |
+| O-274 | Stable 0.9 release that ends the phase | Small + User | O-265 to O-273 | TODO |
+| O-275 | Monte Carlo Thirteens | Small | O-195 | TODO |
+| O-276 | Nestor | Medium | O-195 | TODO |
+| O-277 | The options of the Monte Carlo family | Small | O-195, O-275, O-276 | TODO |
+| O-278 | Solver of the Monte Carlo family | Medium + Large | O-137, O-195, O-275 to O-277 | TODO |
+| O-279 | Monte Carlo in the documents, the instructions, the site and the README | Small | O-275 to O-278 | TODO |
 
 Micro cards (`micro.md`, not in this index): the list is closed, no new ones are added. Two are open, both
 DRAFT until P7-01 of phase 8 is merged: M-28 and M-29. M-30 to M-33 are replaced by P9-32, P7-02 and P8-25 (T-93).

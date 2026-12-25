@@ -1,11 +1,35 @@
-# Phase 10 (0.9) — Clean-up after the stable release
+# Phase 10 (0.9) — Seasons, comfort and clean-up
 
-Goal: clean-up, small fixes and better tests after the stable 0.8 release. The phase starts right after that release and runs as
-0.9.x (decision T-111); nothing in it may delay the release (T-84).
+Goal: the seasons, the Monte Carlo family, more comfort, a clearer look and a cleaner code after the stable 0.8 release. The phase starts right after that release, runs as 0.9.x and
+ends with the stable 0.9 release (decisions T-111 and T-113); nothing in it may delay 0.8 (T-84).
 
-Next to the clean-up it holds four features that the owner asked for on 2026-12-23: more of the music player and four pieces for
-the main menu (O-205 to O-208, decision T-109). The two winter wins (once O-209) and the holiday pieces of the menu moved to phase 9 as
-P9-82 and P9-83. The last section prepares the code for a terminal other than the one of today (O-210 to O-212).
+Exit criteria:
+
+- every card of the map is DONE, or the owner moved it to a later phase;
+- the reviews of the code and architecture, CI and CD, the interface, the games, the translations, and the site with the README are done (O-265 to O-270), and
+  nothing they call a blocker is open;
+- the new site is online in all sixteen languages (O-271, O-272);
+- the tasks of phase 11, the phase of repairs after the release, are written and agreed (O-273);
+- a stable `v0.9.<patch>` is released (O-274).
+
+## Map of the phase
+
+Every card with more than one pull request names them **a** to **n**; **n1…nn** stands for a number that is known only after an earlier part.
+The first release of 0.8 with the new settings (P8-02, P8-03) comes before all of it. Lines do not wait for each other.
+
+| Line | Order |
+|---|---|
+| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-225, O-235 to O-258; O-234 beside it |
+| Saves | O-228 first of all; O-224 → O-264 |
+| Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
+| Comfort | O-259, O-260, O-262 on their own; O-210 → O-263 |
+| Settings | O-226 and O-231 on their own |
+| Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
+| Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
+| Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
+| Monte Carlo | O-228 → O-195 → O-275 and O-276 → O-277 → O-279; the parts of the solver O-278 follow the game they solve |
+| Solver and engine | O-193 → O-194; O-193 → O-202 |
+| **End of the phase** | O-265 to O-269 side by side → O-271 → O-270 → O-272 → O-273 → O-274 |
 
 ### P8-17 — Clean code: the application, the sound crates and `xtask`
 
@@ -14,6 +38,7 @@ P9-82 and P9-83. The last section prepares the code for a terminal other than th
 - **Depends on:** P8-16, O-152
 - **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
 - **Scope:** the rules for P8-14 to P8-17 in `phase-08.md`, section "Code review: Clean Code and Clean Architecture". In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
+- **Pull requests (estimate):** **a** the application `src/`; **b** `crates/music` and `crates/mst`; **c** `crates/audio`; **d** `xtask`.
 - **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
 
 ### O-193 — Solver: Klondike and Yukon once more, and a look at Golf and TriPeaks
@@ -33,6 +58,7 @@ P9-82 and P9-83. The last section prepares the code for a terminal other than th
   - Golf and TriPeaks: their code already meets the CCN and duplication aims (Golf 165 lines, 24.5 %; TriPeaks 189 lines,
     22.3 %). Measure their `Unknown` count and time on seeds 0-199 against T-100 and change them only if that shows a gain
     in verdicts or time; otherwise the PR says so and leaves them alone.
+- **Pull requests (estimate):** **a** the shared steps of Klondike and Yukon; **b** the measurement of Golf and TriPeaks.
 - **Acceptance:** identical verdicts and node counts on seeds 0-199 for every variant it touches; `size_of` of every stored
   code not larger; `solver_perf.rs` at most 5 % slower by median; `solver_memory.rs` passes; no `solver_models/*` file of 100 lines
   or more above 45 % duplication.
@@ -56,30 +82,121 @@ P9-82 and P9-83. The last section prepares the code for a terminal other than th
   3. One family moved onto the parts (Klondike or Yukon first), with the line count and the CCN before and after.
   4. A proposal: which families to move next and what it gains, for a decision of the owner; the moves are their own cards.
   The solver keeps its own compact code per game (the 32 MiB of T-70); this card changes the game engine only.
+- **Pull requests (estimate):** **a** the table and the design; **b** the first family and the proposal; **n1…nn** one for each further family, as
+  cards of their own after the owner's decision.
 - **Acceptance:** the table covers every variant; the moved family passes its tests unchanged, with the same deals and the
   same legal moves on seeds 0-199; the proposal gives the measured gain of step 3.
 
-### O-195 — Idea: the Monte Carlo family, with its solver (DRAFT)
+## The Monte Carlo family (2026-12-26)
+
+Owner request 2026-12-17, confirmed for this phase and split into cards on 2026-12-26. One main game, two variants, the options together, one large solver card, and
+the documents. Order: O-228 → O-195 → O-275 and O-276 → O-277 → O-279; O-278 follows each of them with its parts.
+
+**Rules, confirmed by the owner on 2026-12-26 (T-114):**
+
+| Game | Rules | Source |
+|---|---|---|
+| **Monte Carlo** | 25 cards in five rows of five, 27 in the stock. Two cards of the same rank that touch, also at a corner, go off together. The player closes the gaps when they like, once a pair is gone: the cards move up in reading order and the stock fills the rest. No second pass. Won when all 52 cards are gone | Whiter, *The Encyclopedia of Games* (2000), p. 79, and Galt, *101 Great Card Games* (1999), p. 85, as cited by Wikipedia; PySolFC; SolSuite |
+| **Monte Carlo Thirteens** | the same board; pairs add up to 13 (Jack 11, Queen 12), a King goes alone | Wikipedia; SolSuite |
+| **Nestor** | eight columns of six open cards, no rank twice in a column, and four open cards beside them. Two free cards of the same rank go off together; free are the last card of a column and the four | Hoffmann, *The Illustrated Book of Patience Games* (1892), pp. 18–19, public domain |
+
+| Option, off by default | Holds for | Source |
+|---|---|---|
+| **Gaps close by themselves** after each pair | Monte Carlo, Thirteens | PySolFC does so in its related games |
+| **Reserve in a row**: only the last of the four cards is free | Nestor | Wikipedia, variations of Nestor |
+
+Refused: Simple Carlo (every pair counts, PySolFC calls it extremely easy), Fourteens in rows and columns (200 of 200 deals can be won, almost without a choice), Weddings (another name of Monte
+Carlo in some sources and another way to close gaps in others), pairs only side by side (no source found, and 28 of 200 deals can be won).
+
+A throwaway search over 200 random deals of each game, with all cards known and its own shuffle (not the seeds of the game), gave the first numbers:
+
+| Game | Can be won | Positions, median / p90 / most |
+|---|---|---|
+| Monte Carlo | 178 of 200 | 103 / 1,626 / 197,626 |
+| Monte Carlo, gaps close by themselves | 173 of 200 | 105 / 400 / 12,306 |
+| Monte Carlo Thirteens | 199 of 200 | 111 / 134 / 1,266 |
+| Nestor | 100 of 200 | 340 / 2,098 / 4,420 |
+
+### O-195 — Monte Carlo: the game
 
 - **Owner:** Medium
-- **Priority:** P4. An idea of the owner, 2026-12-17; DRAFT until the owner confirms the rules and the variants, as T-98 did
-  for Canfield and La Belle Lucie.
-- **Depends on:** O-194 (the parts and the pair rule are built there or here, whichever comes first), O-137
-- **Files:** as in `docs/tech/architecture/games.md`, section 7, for a new family `monte_carlo`, with its solver in
-  `crates/core/src/solver_models/monte_carlo/**` (new), `crates/core/src/games/parts/**`, tests
-- **Idea:** a game of pairs, related to Pyramid. 25 cards lie in a grid of 5 × 5; two cards of the same rank that touch,
-  across or diagonally, are taken off together; then the cards close the gaps in reading order and the stock fills the grid
-  again. The game is won when the whole pack is paired off.
-- **Variants to check:** names and rules from memory, to be confirmed against public, dated sources (as `Foster's Complete
-  Hoyle` for Canfield) before the card leaves DRAFT: Monte Carlo Thirteens (pairs that add up to 13, as in Pyramid),
-  Weddings, Simple Carlo, Nestor (pairs of the same rank in columns).
-- **Shared part:** one pair rule passed in (same rank, or a sum of 13) serves Monte Carlo, its variants and Pyramid (O-194).
-- **Solver:** the family gets its solver on the shared engine in the same card or a card of its own: a model with its
-  compact code, its steps and its dead test, so the winnable deals, the hints and the winnable check cover it from the
-  start. The luck of the deal is large, so the share of winnable deals per variant is measured on seeds 0-199 and shown
-  in the PR.
-- **Acceptance:** as for every new family (engine tests per rule and option, golden deal and playout, every offered locale
-  at 100 × 30, pictures of the board), plus the solver table of seeds 0-199 per variant within T-100.
+- **Priority:** P2. Owner request 2026-12-17.
+- **Decision:** T-114
+- **Depends on:** O-228 (the first new variant of 0.9); O-194 only for shared parts, whichever comes first
+- **Files:** as in `docs/tech/architecture/games.md`, section 7, for a new family `monte_carlo`; `crates/core/src/games/parts/**`, `crates/tui/src/layout/**`, tests
+- **Pull requests:**
+  - **a — Engine:** the family with Monte Carlo on the game contract; the pair rule (same rank, or a sum) and the grid that closes its gaps are parts of their own in
+    `games/parts/`. Golden deal, playout, save and restore, undo over a closing of the gaps, statistics, the JSON snapshot.
+  - **b — Board:** five by five cards at 100 × 30 and larger, keys and mouse (one card, then its neighbour; the neighbours that fit are marked), a key and a button to close the gaps, the
+    number of cards in the stock, hints by rule, the guide, the end of a game.
+  - **c — Texts:** game list, rules page, help and achievements in all sixteen languages, `assets/snapshot/rules/`, scenarios.
+- **Acceptance:** as for every new family: a test for each rule, golden deal and playout; the board fits in every language; the owner has seen the pictures. Until O-278 the winnable
+  check is off for the family.
+
+### O-275 — Monte Carlo Thirteens
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** O-195
+- **Files:** as in `docs/tech/architecture/games.md`, section 7, "Add a variant to an existing family", locales, tests
+- **Scope:** only what differs: the sum of 13 and the King that goes alone with one key or click. One pull request, with rules page, texts, golden deal and playout.
+- **Acceptance:** a test for each of the seven kinds of removal and for a pair that is refused; the message says that the cards do not add up to 13.
+
+### O-276 — Nestor
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** O-195 (the pair rule)
+- **Files:** as in `docs/tech/architecture/games.md`, section 7, locales, tests
+- **Scope:** only what differs: another board, columns and four single cards, no stock and nothing to close.
+- **Pull requests:** **a** engine with a deal that puts no rank twice in a column, the same for the same seed on every system; **b** board, texts, rules page and scenario.
+- **Acceptance:** 10,000 seeds deal without a rank twice in a column and without a deal that never ends; golden deal, playout, pictures.
+
+### O-277 — The options of the Monte Carlo family
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-26.
+- **Depends on:** O-195, O-275, O-276
+- **Files:** the `OptionDef` list of the family, the tab Rules of the settings, locales, tests
+- **Scope:** the two options of the table above in one pull request, off by default; saved with the game, named in the rules, the guide and the snapshot.
+- **Acceptance:** a pinned deal for each option in which the option alone decides whether a move is allowed; an old save loads with both off.
+
+### O-278 — Solver of the Monte Carlo family
+
+- **Owner:** Medium (Large for h)
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** O-137; each part on the game it solves
+- **Files:** `crates/core/src/solver_models/monte_carlo/**` (new), `crates/core/src/games/monte_carlo/family.rs`, `crates/core/src/curated/**`,
+  `crates/core/tests/{solver_memory,solver_perf,solver_stop,no_win_claims}.rs`, `crates/core/src/solver_models/tests/walk.rs`, `docs/tech/architecture/**`, tests
+- **What makes it small:** closing the gaps never changes the order of the cards, so a position is the set of the cards that are left (52 bits) and the pairs taken since the gaps were last closed
+  (25 bits); with gaps that close by themselves the 52 bits are enough. The order of pairs between two closings does not matter, so one order is searched. Nestor is only
+  the height of its columns and which of the four cards are left (28 bits).
+- **Pull requests:**
+  - **a — Reference:** a slow, plain search in the tests, written from the rules and not from the model, with the verdicts of 200 pinned seeds. Every later part is compared with it.
+  - **b — Monte Carlo:** state, steps and replay on the shared engine; one order for pairs that do not touch each other's choice.
+  - **c — Dead positions and order of search:** a sound test for a position that cannot be won, and which pairs to try first. Each is measured alone and stays only when it helps.
+  - **d — Monte Carlo Thirteens:** the pair rule passed in; a free King goes at once, shown to be safe or not done.
+  - **e — Nestor:** a model of its own for the columns and the four cards.
+  - **f — Options:** both options in the model, in the key of the visited positions and in the stored answers; no answer of one option is used for another.
+  - **g — In the game:** the question "winnable?" from the start and from the middle, the best move, hints that do not look into the stock (the player's view) and those that may, only winnable
+    deals, stop at any time.
+  - **h — Optimisation:** positions, time and memory over seeds 0-199 of every variant and option; budget chosen from the measurements; the slowest ten deals looked at one by one.
+  - **i — Detailed tests:** every step equals the engine for every variant and option along random games (O-202); no wrong verdict against a on small and full decks; every "winnable" is played to
+    its end on the engine; an undone and a closed-gap position; the stop; the memory with the worst pair of searches; pinned node counts.
+  - **j — Deals and levels:** three chosen deals for each of the five levels per variant, the limits of the levels, and the table for the documents.
+- **Goals:** no `Unknown` on seeds 0-199 in any variant and option; p90 below 0.1 s and the slowest deal below 1 s in a release build; far inside the 32 MiB of T-70. T-100 is the outer limit; the goals
+  come from the numbers above and are corrected by part h when they are wrong.
+- **Acceptance:** the goals, or the reason why not, in a table per variant and option; all other solvers keep their verdicts and node counts.
+
+### O-279 — Monte Carlo in the documents, the instructions, the site and the README
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** O-275 to O-278
+- **Files:** `docs/site/**`, `docs/wiki/rules/**`, `README.md`, `docs/tech/architecture/{games,ui-inventory}.md`, `docs/tech/ui-test-plan.md`, `xtask/src/{screenshots,site_pages}/**`
+- **Pull requests:** **a** the technical documents and the journeys of the test plan; **b** the English site and the README: number of games and families, rules pages, options, which
+  games have a solver, pictures; **c** the rules pages of the site in the fifteen other languages, unless O-272 comes first and takes them.
+- **Acceptance:** no place still says twenty-three games in ten families; every number comes from the game or is tested against it; `xtask docs` and the tests of the site pass.
 
 ## Architecture review 2026-12-18
 
@@ -135,6 +252,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Scope:** the fields go into a few structs named after what they hold, for example services, solver state, save
   status and view; each `app/*.rs` file takes the part it needs where that is possible without new traits. No behavior
   change (the rules of P8-14 to P8-17 in `phase-08.md`). More than about 400 changed lines become several PRs, one part each.
+- **Pull requests (estimate):** **a** services; **b** solver state; **c** save status; **d** view.
 - **Acceptance:** all tests pass unchanged; `App` has at most about 12 direct fields; the real screens over `--dev-bridge`
   look as before.
 
@@ -154,6 +272,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Scope:** `undo` and `redo` tell the two cases apart (for example `Result<bool, RestoreError>`, or an enum with a
   reason); the application logs the broken case once with `tracing` and shows the message it shows for a damaged save.
   The core stays free of logging.
+  - The same for `Session::rebuild_stock_memories`, which ignores a failed replay too (final review of 0.8).
 - **Acceptance:** a test with a dealer that refuses a logged move gets the error from both `undo` and `redo`, and the
   game is unchanged; at the start and at the end of the history the result is the same as today.
 
@@ -174,6 +293,7 @@ O-200 → O-203, O-201 and O-202 on their own.
     `same_moves` check of its family. A move that a model leaves out on purpose (a forced or pruned move) is named in
     one list per family with its reason, and the check allows only those.
   - A difference found becomes its own fix card; this card only adds the check.
+- **Pull requests:** **a** the check over every variant and option; **n1…nn** one fix for each difference found, as cards of their own.
 - **Acceptance:** every variant with `has_model` and every rule option is walked; the suite time grows by at most 10 %
   (measured as P7-54 did); the check is shown to fail once on a model with one move removed.
 
@@ -198,6 +318,7 @@ O-200 → O-203, O-201 and O-202 on their own.
   3. The measured gain: the build time of a change in a widget and in the application, before and in an estimate after.
   4. The PRs it would take, in order, each leaving a working program, for a decision of the owner; the moves are their own
      cards.
+- **Pull requests:** **a** the analysis; **n1…nn** the moves, as cards of their own after the owner's decision.
 - **Acceptance:** each module is in the table; the proposal names a real place in the code for each boundary it draws;
   nothing is proposed only because a book says so.
 
@@ -218,6 +339,12 @@ O-200 → O-203, O-201 and O-202 on their own.
   - The 97 localization keys outside settings and i18n that hold the same text as another key (listed in PR #724) become
     one key each where they mean the same thing; keys that only look alike stay.
   - `architecture.md` says how a move entry that is not possible looks, as the code draws it, instead of "dimmed".
+  - From the final review of 0.8 (P8-02): `midly` goes from `xtask/Cargo.toml`, with its places in `packages.md` and `tests/architecture/rules.rs`;
+    `HintProfile::Step`, which no game uses, goes with its `allow`; about 50 comments still name card or decision IDs, and a lint keeps
+    new ones out; `screens/board/moves.rs` asks `Session::probe` for the two refusals it now decides itself.
+  - From the review of the defaults (#894): two windows that opened a settings file of an older version overwrite each other's change of a value that the file did not
+    name (`src/storage/settings_{read,merge}.rs`); the test `startup_summary_logs_audio_…` depends on which log test ran before it.
+- **Pull requests (estimate):** **a** the core and `xtask`; **b** the duplicate texts; **c** the comments and their lint.
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
   header.
 
@@ -361,3 +488,900 @@ no check for wasm in CI. Order: O-211 → O-212; O-210 on its own. The numbers b
 - **Out of scope:** a second backend; a build for wasm.
 - **Acceptance:** `cargo tree -p oxysol-tui --no-default-features -e normal` shows no Crossterm; all tests pass; the size and the start of the released
   program do not change by more than the noise; a panic still gives the terminal back.
+
+## Readability and look of the interface (2026-12-25)
+
+Owner decision 2026-12-25. Before the 0.8 release two independent reviews judged about 1100 pictures of the game for readability,
+hierarchy, consistency, guidance and use of space. The plain faults were fixed in P8-01; what changes the look is here. The cards cover the
+board, and just as much the settings, the player and every other window and screen. The section is open: the owner adds more cards.
+
+Order: O-213 to O-216 on their own. O-217 sets the rules for key lines, buttons and headings, so it comes before O-219 to O-223, which
+apply them screen by screen. The settings screen itself (once O-218 and O-227) is rebuilt in phase 9 with P8-02.
+
+Rules for each card of this section:
+
+- The pull request shows pictures before and after, at 100 × 30 and 200 × 60, in Dark, Light and High contrast. The owner agrees to
+  the look of O-213, O-214 and O-217 before the code is finished.
+- Unicode and ASCII, 16 colors, the color-vision modes and low vision stay readable; no information is carried by color alone.
+- Everything fits at 100 × 30 in all sixteen languages, and every action keeps its key and its mouse target.
+- The pictures of the site are made again once, after the last card of the section.
+
+### O-213 — Suits that are told apart at a glance
+
+- **Owner:** Medium
+- **Priority:** P2
+- **Depends on:** P9-75
+- **Files:** `crates/tui/src/widgets/card/art.rs`, `crates/tui/src/widgets/card/art/**`, `crates/tui/src/widgets/card/tests/**`
+- **Problem:** in the middle of a medium card the club looks like the letter A, the diamond like a cross, and the spade like a cross with
+  a broad base. TriPeaks at 100 × 30, the win scenes and the preview of the settings show it best. On large cards the spade looks
+  like a fir tree. Only the signs in the corners are clear.
+- **Scope:** new drawings of the four suits for the medium card, and of the spade for the large card: three lobes on the club, a
+  pointed diamond with slanted sides, a round spade on a narrow stem. Each size in Unicode and in ASCII. The other card styles are looked
+  at in the same sizes and changed only where a suit cannot be recognised.
+- **Acceptance:** two people or models that do not know the card name every suit of every size from a picture without the corners; no
+  card changes its size.
+
+### O-214 — The focused card keeps its white face
+
+- **Owner:** Medium
+- **Priority:** P2
+- **Depends on:** —
+- **Files:** `crates/tui/src/widgets/card/{frame,face,paint}.rs`, `crates/tui/src/widgets/aura.rs`, `crates/tui/src/theme/**`, tests,
+  `docs/tech/architecture/tui.md`
+- **Problem:** the frame of a focused, carried or hinted card is drawn on a dark ground, except behind the two corner signs. The card
+  looks torn, on the board and in the preview of the settings. The Light theme keeps the paper white and looks clean.
+- **Scope:** the paper of the card goes on behind its frame in every theme; the frame, its marks and the aura say that the card is focused,
+  carried or a target. The three states stay different from each other without color.
+- **Also:** an empty pile with the focus looks like a blank card; it gets the frame only, without a filled face.
+- **Acceptance:** the contrast of the frame against the paper is tested for every theme and depth; the three states can be told apart in
+  the monochrome mode and in ASCII; the owner agreed to the pictures.
+
+### O-215 — One face-down card has its number too
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** —
+- **Files:** `crates/tui/src/layout/**`, `crates/tui/src/widgets/card/rows.rs`, tests, `docs/tech/architecture/tui.md`
+- **Problem:** at 100 × 30 the columns of Klondike and Yukon show `x2` to `x6` on their face-down cards, and the column with one
+  face-down card shows an empty strip that looks like a drawing fault.
+- **Scope:** a column that starts with one face-down card in a single row shows `x1`, like its neighbours. Where face-down cards are drawn
+  one by one nothing changes.
+- **Acceptance:** tests for one, two and no face-down card at each card size; the fan of no column moves.
+
+### O-216 — A message is shown once
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/board/{latest,controls}.rs`, `crates/tui/src/widgets/overlay/no_moves.rs`, `locales/*/menu.toml`,
+  `locales/*/board.toml`, tests, `docs/tech/architecture/tui.md`
+- **Scope:**
+  - A new achievement stands in the message at the bottom and in the corner at the same time: the corner waits until the message is gone.
+  - Under the window "No moves left" the row still says `Cards moved.` as a success: the message goes when the window opens.
+  - "Games you have played in this game" on the page of the played seeds: a clear sentence, for example "Deals you have played".
+  - The sign for "winnable" is `√`, which reads as a root sign. Look for a better sign that the consoles of Windows can draw; if there is none,
+    the sign stays and the pull request says why.
+- **Acceptance:** a test for each point; the texts in all sixteen languages.
+
+### O-217 — One style of key lines, buttons and headings
+
+- **Owner:** Medium (the rules and the shared widget), Small (the screens)
+- **Priority:** P2
+- **Depends on:** —
+- **Files:** `crates/tui/src/widgets/footer.rs`, `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/**`, `locales/**`, tests,
+  `docs/tech/architecture/tui.md`
+- **Problem:** the reviews counted seven forms of the key line (`Enter Change`, `Tab: tab`, `Tab: Next field`, with commas, with bars, all
+  grey, half colored), three of buttons (`[ Yes ]`, `► Close [Esc] ◄`, `Stop [p]`) and eight of headings. Some keys stand twice, as in
+  `Esc: close` right above `Close [Esc]`. Restart is `[R]` in one window and `Shift+R` in another.
+- **Scope:** three pull requests.
+  - **a — Rules:** one form each for a key with its label, a button, a button with the focus, the title of a screen, of a window and of a section,
+    written down in `tui.md`, with pictures for the owner. The `Do:` row of the board may stay as it is.
+  - **b — Windows:** quick options, possible moves, player, help, how to play, guide, pause, questions, the end of a game.
+  - **c — Screens:** menu, game list, seed pages, settings with all five tabs, statistics, achievements.
+  - A key that a button names is not repeated in the key line, and a key has one spelling everywhere. Keys that do nothing now are left
+    out, such as scrolling where everything is in view.
+- **Also:** a page with an empty list, such as levels of a game without chosen deals, does not offer `Enter Play`.
+- **Acceptance:** all key lines and buttons are drawn by the shared widget, and a test says so; every key named works on that screen;
+  nothing loses its mouse target.
+
+### O-219 — Player window: what plays, what is allowed, what Enter does
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** O-217; before O-205 to O-207 or after them, not beside them
+- **Files:** `crates/tui/src/widgets/overlay/player_window/**`, `crates/tui/src/app/player.rs`, `locales/*/settings.toml`, tests,
+  `docs/tech/architecture/tui.md`
+- **Problem:** the piece that plays has the sign `■`, which means stop, the column Allowed says Off for it, and the key line still offers
+  `Enter: Play`. The player has to guess whether it plays.
+- **Scope:** a sign that means "plays now"; Enter says what it does on the piece that plays; the column says in words what it is about (whether the
+  game may choose this piece by itself), and why it is Off when music as a whole is off. The title of the settings does not look out above the
+  window.
+- **Acceptance:** tests for a piece that plays, one that is stopped and one that is not allowed; by key and by mouse; fits in all languages.
+
+### O-220 — Help, guide, possible moves, quick options and pause: air and useful content
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** O-217
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/guide/**`, `crates/tui/src/widgets/moves/**`, `locales/**`, tests,
+  `docs/tech/architecture/tui.md`
+- **Scope:**
+  - All windows have the same inner margin. The keys page of the help touches the frame today; in French it has no free column at the
+    default size, so its columns need a new division first.
+  - A free row before each heading of the keys page, where there is room.
+  - Help opened from the menu names no key of a game and leaves half of the window empty: it also shows the main keys of a game.
+  - Command line: a heading does not stand alone at the end of a page.
+  - The legend of the guide shows the signs of focus and of a picked card as the board draws them.
+  - Possible moves: one sign in front of the focused row, not two.
+- **Pull requests (estimate):** **a** help and guide; **b** possible moves, quick options and pause.
+- **Acceptance:** pictures of every window at both sizes; the pages that do not scroll today do not scroll after it.
+
+### O-221 — The win window celebrates first
+
+- **Owner:** Medium
+- **Priority:** P3
+- **Depends on:** O-217
+- **Files:** `crates/tui/src/widgets/overlay/{win,win_layout,win_sound,win_controls}.rs`, `crates/tui/src/widgets/overlay/win_controls/**`,
+  `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Problem:** under the scene stand five rows of controls: a volume bar, two ways to mute, Skip, a key line and three buttons. Skip and
+  Esc stand there twice. They take the eye from the scene and from New game.
+- **Scope:** the scene, then the result, then the three buttons. The sound controls take one quiet row. Skip is shown once, and only while there
+  is something to skip. Cards that look out under the window are covered or the window stands elsewhere.
+- **Also:** Left and Right stay among the three buttons instead of running into the slider; the buttons have keys (`n`, `r`, `m`); after `Esc` the result can be
+  opened again from the won board.
+- **Acceptance:** each control still works by key and by mouse; all scenes at both sizes; the owner sees the pictures.
+
+### O-222 — Statistics, titles and large windows
+
+- **Owner:** Small
+- **Priority:** P4
+- **Depends on:** O-217
+- **Files:** `crates/tui/src/screens/{stats,achievements}.rs`, `crates/tui/src/screens/{stats,achievements,main_menu}/**`, tests,
+  `docs/tech/architecture/tui.md`
+- **Scope:**
+  - Statistics with a short history: the legend and the buttons follow the table, instead of an empty half between them.
+  - Titles stand on the first row on some screens and in the middle on others, and on the seed pages they move from page to page: one rule.
+  - On a large window the menu, the seed pages and the statistics leave most of the screen empty: a wider table, a summary per game, or
+    content in the middle, whatever is simplest.
+  - `Played 1` above `Game 1 of 2`: say that a game in progress is not counted.
+- **Acceptance:** pictures at 100 × 30, 130 × 40 and 200 × 60.
+
+### O-223 — Main menu, language list and game list
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** O-217
+- **Files:** `crates/tui/src/screens/{main_menu,game_select}/**`, `crates/tui/src/screens/game_select.rs`,
+  `crates/tui/src/widgets/language_picker/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Scope:**
+  - Language list: white stripes of a flag vanish on the white ground of the Light theme, so flags get an edge or a ground of their own; the
+    selector does not show three arrows while its list is open; the key line also names the keys that move and choose.
+  - Main menu: the player sees how to reach Yes and Not now of the low-vision offer by key, and the offer is not made when the theme is
+    High contrast already.
+  - Game list: a free row between the search and the first family; the dot of a game that is no favorite goes; On and Off do not look like a
+    button; undo and winnable deals are explained once, not three times. On a large window the list may use two columns.
+  - The bar of the chosen entry is as wide as the list in the menu and on the seed pages.
+- **Pull requests (estimate):** **a** the language list; **b** the main menu; **c** the game list.
+- **Acceptance:** the flags of all sixteen languages in every theme; the game list shows no fewer games at 100 × 30 than today.
+
+### O-226 — Settings in the other fifteen languages: faults and small corrections
+
+- **Owner:** Small (one task for each language)
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** the new arrangement of the settings tabs made with P8-02
+- **Files:** `locales/*/settings.toml`, the glossaries when a term changes
+- **Problem:** the settings are redesigned and checked with the English texts only.
+- **Scope:** every tab, the quick options, the player window and the questions of the settings are looked at in each language on real screens:
+  cut or wrapped texts, a wrong or unclear word, a name that differs between two screens, the wrong form of address. Faults of the
+  layout that show in one language only are fixed for all.
+- **Pull requests:** **a…o** one for each of the fifteen languages.
+- **Acceptance:** pictures of every tab at 100 × 30 in each language, looked at; the tests for text widths pass; a list of what was changed.
+
+## Comfort of playing (2026-12-26)
+
+From two reviews of the whole game without its settings, by Opus and Neon. The faults that both confirmed are repaired in phase 9 (P8-02).
+
+### O-259 — Fewer keys for a move in Golf, TriPeaks, Pyramid, FreeCell and La Belle Lucie
+
+- **Owner:** Medium
+- **Priority:** P2
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/board/**`, `crates/tui/src/board_entries/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Problem:** Golf and TriPeaks ask for a target although the waste is the only one. In Pyramid Up and Down skip every other row. In FreeCell it takes up to
+  seven Up to reach a free cell, and Home and End do nothing on the board although the help names them.
+- **Scope:**
+  - Golf and TriPeaks: `Enter` or one click plays the card, as a lone king already goes in Pyramid.
+  - Pyramid: Up and Down go row by row, and after a removal the focus goes to a free card.
+  - Home and End go to the first and last pile; Tab goes between the groups of piles (columns, cells or stock, foundations).
+  - La Belle Lucie: `s` deals again, as in every other game; `Shift+D` stays.
+- **Pull requests (estimate):** **a** Golf and TriPeaks; **b** Pyramid; **c** Home, End, Tab and La Belle Lucie.
+- **Acceptance:** a test of the number of keys for each case; every pile can still be reached by arrows; the keys page and the guide say the same.
+
+### O-260 — Carrying a card and the hint lead to the target
+
+- **Owner:** Medium
+- **Priority:** P2
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/board/**`, `crates/tui/src/board_entries/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Problem:** while a card is carried, arrows and Tab visit every pile. The hint names only the target, leaves the focus where it was, and shows the same move
+  again on the next press.
+- **Scope:** while carrying, Left, Right and Tab go from target to target. The hint says from where to where, puts the focus on the card, and a further `h`
+  shows the next good move until a move is made. Messages after a move, a quick move and an undo say what moved and where to.
+- **Pull requests (estimate):** **a** from target to target; **b** the hint; **c** the messages.
+- **Acceptance:** a carried card reaches any target with one key per target; the hint followed by `Enter` picks the hinted card up in every game.
+
+### O-261 — Windows, questions and the way out behave alike
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** O-217
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/screens/{board,main_menu}/**`, `crates/tui/src/board_entries/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Problem:** some windows close with their own key, some do not; a click outside closes only the language list. `y` and `n` do not answer a question. `Esc` leaves
+  the game right after a refused pick, and in the menu one Up and one Right change the language of everything.
+- **Scope:**
+  - The key that opens a window closes it; a click outside closes every window that asks nothing. `y` and `n` answer every question.
+  - Pause also has a Menu button.
+  - An `Esc` that follows at once on "put back" is ignored; going back to a game restores the focus.
+  - The language changes only with `Enter` or a click.
+  - The `Do:` row at 100 × 30 names undo and hint before options and pause, and the arrows on the first deal.
+- **Pull requests (estimate):** **a** closing, `y` and `n`, Pause; **b** `Esc`, the language and the `Do:` row.
+- **Acceptance:** one test goes through all windows and questions; no way out disappears; the row fits in all sixteen languages.
+
+### O-262 — Find a game, type a seed, share a deal
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/{game_select,main_menu,stats}/**`, `crates/tui/src/export.rs`, `src/**`, `locales/**`, tests, `docs/tech/architecture/{tui,application}.md`
+- **Problem:** during a search `f` is typed as a letter, and the search stays after a start. A seed can be corrected only from its end. `c` copies the number
+  without the game, the export does not say where its file is, and played deals of a level have no mark.
+- **Scope:** a favorite can be set from the search by key; the search is empty after a start. The seed field has a caret (Left, Right, Home, End, Delete) and takes
+  digits only. The copy holds game and seed, and the seed field accepts it. The export shows the folder. Levels mark played and won deals.
+- **Pull requests (estimate):** **a** the search and the seed field; **b** the copy, the export and the marks.
+- **Acceptance:** each part by key and by mouse; a copied deal pasted into the seed field starts the same deal; paths show no more than the player needs.
+
+### O-263 — Player and possible moves within reach, and a fair clock
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** O-210 (for the clock)
+- **Files:** `crates/tui/src/widgets/overlay/**`, `crates/tui/src/widgets/moves/**`, `crates/tui/src/app/**`, `locales/**`, tests, `docs/tech/architecture/tui.md`
+- **Problem:** the music player opens only from the settings. At 130 columns the docked possible moves cannot be reached by key. An hour away from the
+  keyboard counts as playing time.
+- **Scope:** quick options open the player; the docked possible moves take the focus in the way of the docked help; the game pauses after some minutes without
+  any input, and the minutes without input do not count.
+- **Pull requests (estimate):** **a** the player and the possible moves; **b** the clock.
+- **Acceptance:** tests with a set clock; a solver that is thinking is no input; nothing pauses during an animation.
+
+### O-264 — One unfinished deal for each game
+
+- **Owner:** Medium
+- **Priority:** P3
+- **Depends on:** O-224
+- **Files:** `src/persistence/**`, `crates/tui/src/{app,storage}/**`, `crates/tui/src/screens/{main_menu,game_select}/**`, `locales/**`, tests, `docs/tech/architecture/**`
+- **Problem:** there is one save for all games, so a look at another game costs the running one. Since 0.8 the game at least asks first.
+- **Scope:** each game keeps its own unfinished deal. The menu resumes the last one, and the game list marks the games with a deal that waits. The question
+  comes only when the same game is dealt anew.
+- **Pull requests (estimate):** **a** the storage; **b** the menu and the game list.
+- **Acceptance:** an old save is taken over; two games stopped in turn both come back with cards, time and moves; the streak counts as before.
+
+## Seasons (2026-12-26)
+
+### O-230 — Seasons: one switch, first for Winter Holidays
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** O-210 (the time comes from one place), the new settings of P8-02
+- **Decision:** changes T-104, which had ruled out one switch for the whole set; its new decision gets an ID when the card starts
+- **Files:** `crates/tui/src/{settings,app}/**`, `crates/tui/src/screens/{main_menu,settings}/**`, `src/main.rs`, `locales/*/{menu,settings}.toml`,
+  `docs/tech/architecture/**`, tests
+- **Problem:** Winter Holidays in full takes 48 key presses on three tabs, and to turn it off the player must remember nine old values.
+- **Scope:**
+  - A season is data, all of it in one place: its name, first and last day (also over the end of a year), and the list of the settings it
+    changes with their values: theme, card back, music genre, win celebration. The two commands, turn on and turn off, only carry out
+    this list, so a new season needs an entry and texts, no change of the code.
+  - **A tab Seasons in the settings** lists all seasons with their dates and what each of them changes. Every player can have every
+    season: a button turns it on or off now, on any day of the year. When a season begins, its row decides: **Ask** (the default),
+    **Automatic** (on at its first day, off after its last) or **Off**.
+  - **Who is asked**, one choice for all: **Local** (the default: international seasons and those of the language of the game) or **All**.
+  - **Quick row for all seasons at once:** all on Automatic, all Off, back to the defaults. The defaults stand in the one place of all
+    defaults (T-112). Popular stays the left one of the two middle tabs.
+  - **The question to turn a season off comes always** when its last day is over and it is still on, however it was turned on and whatever
+    its language; it comes again at the next start until it is answered. Only Automatic turns off by itself, with a message.
+  - Example: from 7 December to 6 January the main menu offers Winter Holidays; one key or click turns it on. After 6 January the menu
+    offers in the same way to turn it off. Nothing changes without an answer, and "Not now" to turning on holds until the next season.
+  - The season lies over the player's own settings and does not overwrite them, so turning it off gives them back; a value that the player
+    changes meanwhile stays changed. Two seasons can be on at the same time (O-233).
+- **Pull requests (estimate):** **a** the data of a season and the switch; **b** the tab Seasons with the quick row; **c** the questions in the
+  menu, and Automatic.
+- **Acceptance:** tests with a set clock for the day before, the first, the last and the day after, over the new year and in a leap year; a
+  clock that goes back does no harm; on, off and a restart between them give back every earlier value; an old save loads without a season.
+
+### O-232 — A picture font for the seasons: oXySol Symbols
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-26.
+- **Depends on:** O-230, O-233 (the list of the seasons and of their pictures)
+- **Decision:** changes T-16 (code points) and D-06 (fonts); its ID is given when the card starts
+- **Files:** `assets/cards/**`, `assets/fonts/**`, `xtask/src/fonts/**`, `crates/tui/src/{glyphs,card_style}/**`, `packaging/**`,
+  `docs/tech/architecture/**`, tests
+- **Built once:** the pictures of every season of O-233 are drawn and built in this card, before the season cards start, so that no season needs a new font
+  on the machine of a player. How the fonts reach the player is O-234.
+- **Scope:** a second font made of pictures only, in the way of Wingdings: snowman, pumpkin, Christmas tree, fireworks, croissant and the rest of the
+  list of O-233, drawn in SVG by this project. A player of Windows Terminal adds it behind a font of their own.
+  - The classic console shows one font at a time, so oXySol Mono holds the same pictures at the same code points.
+  - `assets/cards/codepoints.toml` has 25 code points left, and a card back takes five: the card first says how many the list needs and, if they are
+    too few, which further range of the Private Use Area is free of the usual icon fonts.
+  - Unicode and ASCII get a drawing of plain characters, so that a player without the fonts sees the season too.
+- **Pull requests (estimate):** **a** the code points and the build; **b** the pictures of the international seasons; **c** the pictures of the
+  seasons of one language; **d** the drawings in Unicode and ASCII.
+- **Acceptance:** `cargo xtask fonts` builds the same files twice; pictures of every new glyph at three font sizes; no code point changes its
+  meaning; the licence stands with both fonts; the size change is in the pull request.
+
+### O-233 — The list of seasons, then the list of their pictures
+
+- **Owner:** the owner decides, the orchestrator prepares
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** —
+- **Files:** this file, `docs/tech/decisions.md`
+- **Scope:** in this order: **a** the seasons (confirmed by the owner 2026-12-26, below); **b** for each season its pictures (proposed below), theme, card
+  back, wins and music. The fonts (O-232) start when both are done.
+- **Rules of the list:**
+  - Dates are fixed days. A feast that moves from year to year gets one fixed period in which it usually falls.
+  - A season is international or of one language, never both, even when it comes from one country. International ones ask everybody.
+  - Spooky Season and Día de Muertos are two seasons that can be on together: their music and wins join in the draw, and the theme and the card
+    back come from the one that was turned on last. The same rule holds for any two seasons.
+  - A second source checks each season of a country before it is drawn, so that a joke does not offend.
+
+| International | Days | Pictures (proposed) |
+|---|---|---|
+| Winter Holidays | 7 December – 6 January | snowman, Christmas tree, bauble, snowflake, fireworks, present |
+| Lunar New Year | 25 January – 6 February | lantern, red envelope, dragon, coin |
+| Valentine's Day | 7 – 14 February | heart, arrow, rose, letter |
+| Carnival | 15 – 28 February | mask, feather, drum, confetti |
+| Hanami | 20 March – 4 April | cherry blossom, petal, branch, tea cup |
+| Easter | 5 – 18 April | bunny, painted egg, chick, basket |
+| Midsummer: Midsommar and Noc Kupały | 19 – 26 June | maypole, wreath, bonfire, fern flower |
+| Spooky Season | 20 – 31 October | pumpkin, ghost, bat, spider web, witch's hat |
+| Día de Muertos | 28 October – 2 November | sugar skull, marigold, candle, paper banner |
+
+| Of one language | Season | Days | Pictures (proposed) |
+|---|---|---|---|
+| Polish | Croissant Day, Saint Martin in Poznań: charity and sweets | 9 – 11 November | croissant, half a cloak, horseshoe |
+| English | Independence Day as a joke without pathos: saucers, not flags; nothing from the film of that name | 1 – 5 July | flying saucer, alien, beam with a cow |
+| Spanish | Toreador, a comic one: the bull wins | 6 – 14 July | bull, red cape, fan |
+| Dutch | Tulips | 19 – 30 April | tulip, windmill, clog |
+| French | Ratatouille: the dish, no rat as a cook | 15 – 31 July | aubergine, tomato, pot |
+| Ukrainian | Sunflowers | 17 – 31 August | sunflower, bee, seed |
+| Swedish | Cinnamon Bun Day | 1 – 4 October | cinnamon bun, coffee cup |
+| German | Oktoberfest | 19 September – 3 October | pretzel, mug, gingerbread heart |
+| Romanian | Mărțișor | 1 – 8 March | red and white cord, snowdrop |
+| Czech | Night of the Witches | 28 – 30 April | witch on a broom, cauldron |
+| Chinese | Mid-Autumn | 15 – 30 September | moon cake, full moon, jade rabbit |
+| Portuguese (Brazil) | Festa Junina | 10 – 18 June | bunting, straw hat, maize |
+| Italian | Ferragosto | 10 – 16 August | ice cream, umbrella, watermelon |
+| Turkish | Kites | 20 – 24 April | kite, bow of its tail |
+| Indonesian | Batik Day | 1 – 3 October | two batik patterns |
+| Japanese | Tanabata, because Hanami is international | 5 – 8 July | bamboo with wishes, star |
+
+- **Order of work:** Winter Holidays (O-235), Spooky Season (O-225) with Día de Muertos (O-236), Croissant Day (O-237), Independence Day (O-238), Midsummer
+  (O-239), then the others. Every season is made in the steps of "Every season"; an international one has twice the music and wins of one of a single language.
+- **Acceptance:** the owner has confirmed both lists; each season has a card of its own (O-225, O-235 to O-258).
+
+### O-234 — The fonts install with the game, and go away again
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** — (oXySol Mono first; oXySol Symbols of O-232 is then one more entry in the list)
+- **Files:** `packaging/**`, `build/{install,windows-installer,test-windows-installer}.{ps1,sh}`, `xtask/src/**`, `site/**`, `docs/tech/architecture/tooling.md`, tests
+- **Problem:** the Windows installer and the Linux packages install oXySol Mono. The scripts `install.ps1` and `install.sh` do not speak of it, and the
+  portable archive has the font only as a file. The Windows uninstaller leaves the font behind.
+- **Scope:** one list names the font files; every way to install reads it.
+  - **a — Portable archive:** a small `fonts.ps1` or `fonts.sh` next to the game installs or removes the fonts for the current user, without administrator
+    rights. It says what it will do and asks first.
+  - **b — `install.ps1` and `install.sh`:** after the game they ask whether to install the fonts too; only Yes does it. They call the script of part a.
+  - **c — Installer and packages:** both fonts, with the same choice as today; the uninstaller asks whether to remove them.
+  - A newer version of a font replaces the older one. A font that is in use is reported, not forced.
+  - The fonts are built once, by `cargo xtask fonts`, and committed; nothing builds them on the machine of a player.
+- **Acceptance:** install, install again, update and remove are tested on Windows and Linux in CI, and on macOS as far as CI allows; a No changes
+  nothing; only the files of oXySol are removed; no administrator rights for one user.
+
+### Every season — the steps that all season cards share
+
+Each season has a card of its own, and each of these cards has the same steps. A step is one pull request, or more when it is large; a card names
+only what is special to it.
+
+| Step | Content | International | Of one language |
+|---|---|---|---|
+| **a — Preparation** | a second source for the custom and its dates; the list of pieces with their origin; sketches of the wins, the themes and the card back; the owner agrees before anything is made | — | — |
+| **b — The season** | its entry in the list of seasons (O-230): dates, name and texts in all languages; its pictures are in the fonts already (O-232) | 1 | 1 |
+| **c — Themes** | one light and one dark | 2 | 2 |
+| **d — Card back** | one more back, with a variant for the light and one for the dark theme, also in Unicode and ASCII | 1 | 1 |
+| **e — Pieces for the game** | a genre of its own, off by default | 8 | 4 |
+| **f — Pieces for the main menu** | in the same genre | 2 | 1 |
+| **g — Wins** | an animation with its win piece | 4 | 2 |
+| **h — Closing** | the switch turns on every part and gives all of it back; pictures of each part; the site; the size change | — | — |
+
+- Steps c, d, e, f and g do not depend on each other and may run side by side after b.
+- The rules of "Every piece" (`phase-07.md`) hold. An old melody is taken only from the public domain, with its origin checked and named in the
+  pull request (P9-66). Each sheet is reviewed before it is built, and the owner gets WAV files in both timbres.
+- Wins follow the rules of P9-82: Unicode and ASCII frames, at most 4 seconds, reduced motion, chosen by Random only while the genre is on.
+- The themes pass the contrast tests of every other theme.
+- **Acceptance of every season card:** a player who did not turn the season on meets nothing of it; the season is added without a change of the code
+  of the switch; `mst check` passes; the owner has agreed to the pictures and the sound.
+
+### O-225 — Season: Spooky Season
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** O-230, O-232, P9-83 (the menu draws its piece by genre)
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Decision:** T-104
+- **Days:** 20 – 31 October
+- **Pictures:** pumpkin, ghost, bat, spider web, witch's hat
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** the first season after Winter Holidays, so it proves that the switch and these steps are general; what does not fit is corrected in
+  "Every season" before the next card starts.
+- **Acceptance:** as in "Every season".
+
+### O-235 — Season: Winter Holidays, the missing parts
+
+- **Owner:** Medium
+- **Priority:** P2
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 7 December – 6 January
+- **Pictures:** snowman, Christmas tree, bauble, snowflake, fireworks, present
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** it has its 8 pieces, 2 menu pieces, 2 themes, a card back and 2 wins already. Missing are 2 more wins, the variants of the back for both
+  themes, and its new pictures.
+- **Acceptance:** as in "Every season".
+
+### O-236 — Season: Día de Muertos
+
+- **Owner:** Medium
+- **Priority:** P2
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 28 October – 2 November
+- **Pictures:** sugar skull, marigold, candle, paper banner
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** a season of its own that can be on together with Spooky Season (rules in O-233). It is made next to O-225, so that this case is tested.
+- **Acceptance:** as in "Every season".
+
+### O-237 — Season: Croissant Day
+
+- **Owner:** Medium
+- **Priority:** P3
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 9 – 11 November
+- **Pictures:** croissant, half a cloak, horseshoe
+- **Scope:** steps a to h of "Every season"; Polish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Special:** Saint Martin in Poznań, for charity and sweets.
+- **Acceptance:** as in "Every season".
+
+### O-238 — Season: Independence Day
+
+- **Owner:** Medium
+- **Priority:** P3
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 1 – 5 July
+- **Pictures:** flying saucer, alien, beam with a cow
+- **Scope:** steps a to h of "Every season"; English: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Special:** a joke without pathos: saucers, not flags. Nothing is taken from the film of that name.
+- **Acceptance:** as in "Every season".
+
+### O-239 — Season: Midsummer: Midsommar and Noc Kupały
+
+- **Owner:** Medium
+- **Priority:** P3
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 19 – 26 June
+- **Pictures:** maypole, wreath, bonfire, fern flower
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** two of the wins are given: a dance round the maypole, and a couple that jumps over the bonfire. Pieces from both traditions.
+- **Acceptance:** as in "Every season".
+
+### O-240 — Season: Lunar New Year
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 25 January – 6 February
+- **Pictures:** lantern, red envelope, dragon, coin
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-241 — Season: Valentine's Day
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 7 – 14 February
+- **Pictures:** heart, arrow, rose, letter
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Special:** the heart of the season must not be mistaken for the suit.
+- **Acceptance:** as in "Every season".
+
+### O-242 — Season: Carnival
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 15 – 28 February
+- **Pictures:** mask, feather, drum, confetti
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-243 — Season: Hanami
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 20 March – 4 April
+- **Pictures:** cherry blossom, petal, branch, tea cup
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-244 — Season: Easter
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 5 – 18 April
+- **Pictures:** bunny, painted egg, chick, basket
+- **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-245 — Season: Toreador
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 6 – 14 July
+- **Pictures:** bull, red cape, fan
+- **Scope:** steps a to h of "Every season"; Spanish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Special:** a comic one: the bull wins, and nobody is hurt.
+- **Acceptance:** as in "Every season".
+
+### O-246 — Season: Tulips
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 19 – 30 April
+- **Pictures:** tulip, windmill, clog
+- **Scope:** steps a to h of "Every season"; Dutch: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-247 — Season: Ratatouille
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 15 – 31 July
+- **Pictures:** aubergine, tomato, pot
+- **Scope:** steps a to h of "Every season"; French: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Special:** the dish; no rat as a cook.
+- **Acceptance:** as in "Every season".
+
+### O-248 — Season: Sunflowers
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 17 – 31 August
+- **Pictures:** sunflower, bee, seed
+- **Scope:** steps a to h of "Every season"; Ukrainian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-249 — Season: Cinnamon Bun Day
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 1 – 4 October
+- **Pictures:** cinnamon bun, coffee cup
+- **Scope:** steps a to h of "Every season"; Swedish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-250 — Season: Oktoberfest
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 19 September – 3 October
+- **Pictures:** pretzel, mug, gingerbread heart
+- **Scope:** steps a to h of "Every season"; German: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-251 — Season: Mărțișor
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 1 – 8 March
+- **Pictures:** red and white cord, snowdrop
+- **Scope:** steps a to h of "Every season"; Romanian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-252 — Season: Night of the Witches
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 28 – 30 April
+- **Pictures:** witch on a broom, cauldron
+- **Scope:** steps a to h of "Every season"; Czech: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-253 — Season: Mid-Autumn
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 15 – 30 September
+- **Pictures:** moon cake, full moon, jade rabbit
+- **Scope:** steps a to h of "Every season"; Chinese: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-254 — Season: Festa Junina
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 10 – 18 June
+- **Pictures:** bunting, straw hat, maize
+- **Scope:** steps a to h of "Every season"; Portuguese (Brazil): 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-255 — Season: Ferragosto
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 10 – 16 August
+- **Pictures:** ice cream, umbrella, watermelon
+- **Scope:** steps a to h of "Every season"; Italian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-256 — Season: Kites
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 20 – 24 April
+- **Pictures:** kite, bow of its tail
+- **Scope:** steps a to h of "Every season"; Turkish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-257 — Season: Batik Day
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 1 – 3 October
+- **Pictures:** two batik patterns
+- **Scope:** steps a to h of "Every season"; Indonesian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+### O-258 — Season: Tanabata
+
+- **Owner:** Medium
+- **Priority:** P4
+- **Depends on:** O-230, O-232
+- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
+- **Days:** 5 – 8 July
+- **Pictures:** bamboo with wishes, star
+- **Scope:** steps a to h of "Every season"; Japanese: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
+- **Acceptance:** as in "Every season".
+
+## Mouse (2026-12-26)
+
+### O-231 — A block mouse pointer as in MS-DOS
+
+- **Owner:** Small
+- **Priority:** P3. Owner request 2026-12-26: only if it is painless.
+- **Depends on:** —
+- **Files:** `crates/tui/src/{app,widgets,settings}/**`, `locales/*/settings.toml`, tests
+- **Scope:** a setting Mouse pointer: System (the default) or Block. Block shows the cell under the mouse with its colors swapped, as programs for
+  MS-DOS did. The arrow of the system stays on top of it, because a terminal program cannot hide or change it everywhere; a picture of an
+  arrow as in Windows 95 is therefore out of scope.
+- **Acceptance:** the block follows the mouse without a trail in the classic console and in Windows Terminal, goes when a key is used, and
+  costs no extra drawing while the mouse rests. If one of these fails, the card is closed with the reason.
+
+## Sound (2026-12-26)
+
+### O-229 — Five sliders: maximum volume, music in the game, in the menu and on a win, effects
+
+- **Owner:** Medium
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** the new settings of P8-02; before O-205, which adds rows to the same window
+- **Files:** `crates/audio/src/**`, `src/audio/**`, `crates/tui/src/{audio,settings}/**`, `crates/tui/src/screens/settings/**`,
+  `crates/tui/src/widgets/**`, `locales/*/settings.toml`, `docs/tech/architecture/**`, tests
+- **Problem:** music has one level and a separate row for where it plays, while effects have three levels, and the piece of a win shares its level
+  with the effects of the win.
+- **Scope:** one pull request for each part.
+  - **a — Channels:** maximum volume, game music, menu music, win music and effects. The effects of the board, the menus and the wins become one
+    channel; the piece of a win leaves the effects. The levels of the single sounds are set so that the menu stays quiet beside the board.
+  - **b — Interface:** the maximum is the anchor: each other level is a percentage of it, so one move makes everything quieter and
+    keeps the balance. Every row has a mute button by key and by mouse; the level is remembered. Muting the maximum silences all and
+    leaves the other buttons as they are. The row Where it plays goes: the mute of the menu music replaces it. Settings, quick options,
+    the player window and the win window show the same.
+- **Acceptance:** an old save is never louder than before in any channel, and what was off stays off, with tests for each older shape of the
+  file; the defaults stay in the one place of T-112; nothing clips with every level at 100; every mute works by key and by mouse and is seen
+  without color; all of it fits at 100 × 30.
+
+## Storage (2026-12-26)
+
+### O-228 — A save of a newer version is safe from an older game
+
+- **Owner:** Small
+- **Priority:** P1: before the first new game variant of 0.9. Found by the final review of 0.8 (P8-02).
+- **Depends on:** —
+- **Files:** `src/storage/**`, `docs/tech/architecture/**`, `docs/tech/workflow.md`, tests
+- **Problem:** when 0.9 adds a variant without raising `user_version`, a player who goes back to 0.8 loses the saved game and sees no
+  history, because 0.8 does not know the variant. Released copies of 0.8 cannot be changed.
+- **Scope:** each release that adds a variant, or another value that older versions cannot read, raises `user_version`, and an older game then
+  refuses the file instead of changing it. A test fails when a variant is added without the raise. The rule stands in the release steps.
+- **Acceptance:** a file with a newer version is left byte for byte as it was, and the player is told why.
+
+### O-224 — Storage in files by kind of data
+
+- **Owner:** Small
+- **Priority:** P3. Agreed with the owner 2026-12-26.
+- **Depends on:** —
+- **Files:** `src/storage/**`
+- **Problem:** `src/storage/sqlite.rs` holds the reads and writes of settings, the saved game and the history next to the trait. The query
+  `SELECT json FROM settings WHERE id = 1` stands there three times, and the check for a row that is not there four times (`close_game`,
+  `bump_restarts`, `write_assist`, `write_proof`).
+- **Scope:** no change of behavior, one pull request.
+  - `settings.rs`: read, write and `saved_locale_id`, with one shared query; `settings_read.rs` and `settings_merge.rs` stay.
+  - `saved_game.rs`: read, write and delete.
+  - `history.rs`: every read and write of `games`, with one shared update by id that reports a missing row.
+  - `counters.rs` stays; `sqlite.rs` is only a thin `impl Storage` that maps `Fault` to `StorageError`.
+- **Out of scope:** the `Storage` trait, the schema, migrations, the data format, separate repository objects.
+- **Acceptance:** every write is still in a transaction and two windows still merge their settings; the storage, integration and end-to-end
+  tests pass with the same assertions; a missing game row gives the same error, with a test if there is none.
+
+## Reviews, the site and the end of the phase (2026-12-26)
+
+Owner request 2026-12-26. The reviews start when the cards they look at are done, and run side by side. Order: O-265 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274.
+A review reports first; what must be repaired before the release becomes parts of the same card, the rest goes to phase 11 through O-273.
+
+### O-265 — Review: code and architecture, from above
+
+- **Owner:** Large
+- **Priority:** P1
+- **Depends on:** every other card of the phase that changes what it looks at
+- **Files:** `docs/tech/reviews/architecture-0.9.md` (new)
+- **Scope:** the whole workspace, not single lines: boundaries and direction of the crates, size and duties of the large modules, the contracts in
+  `docs/tech/architecture/` against the code, data formats and what an older version does with them, error handling and logging, dependencies, `unsafe` and
+  every exception, the tests as a whole. Two models read independently; a finding that only one of them has is checked in the code first.
+- **Pull requests:** **a** the report; **n1…nn** the repairs that cannot wait for phase 11.
+- **Acceptance:** each finding has a place in the code, a consequence and a size; each is repaired, or stands in O-273, or is refused with a reason.
+
+### O-266 — Review: CI and CD
+
+- **Owner:** Medium
+- **Priority:** P1
+- **Depends on:** O-234 (the installers change with it)
+- **Files:** `docs/tech/reviews/ci-0.9.md` (new), `.github/**`, `build/**`, `packaging/**`, `docs/tech/workflow.md`
+- **Scope:** from a pull request to the file that a player downloads: what each workflow checks and how long it takes, what runs twice, what fails for reasons
+  outside the project (Docker limits, macOS runners), rights and secrets, pinned actions, caches, promotion to `release`, tags, checksums, provenance, the
+  installers on each system, the way back from a bad release.
+- **Pull requests:** **a** the report with times measured over the last 30 runs; **n1…nn** the repairs.
+- **Acceptance:** the time of the required checks before and after; no check is dropped without a reason; a test release runs from start to end.
+
+### O-267 — Review: look, comfort and clarity of the interface
+
+- **Owner:** Large
+- **Priority:** P1
+- **Depends on:** every other card of the phase that changes what it looks at
+- **Files:** `docs/tech/reviews/ui-0.9.md` (new)
+- **Scope:** every screen, window and settings tab, by keyboard only and by mouse only, at the three sizes, in the main themes, ASCII, low vision and the color-vision
+  modes, with a season on and off. Two models work independently and play whole tasks, as in the reviews before 0.8; both judge look, comfort and whether a new
+  player understands it without help. English first.
+- **Pull requests:** **a** the report with pictures; **n1…nn** the repairs that cannot wait.
+- **Acceptance:** every finding of the reviews before 0.8 is checked again: done, still there, or dropped with a reason.
+
+### O-268 — Review: the games
+
+- **Owner:** Large
+- **Priority:** P1
+- **Depends on:** O-193 to O-195, O-202, O-259, O-260, O-275 to O-278
+- **Files:** `docs/tech/reviews/games-0.9.md` (new)
+- **Scope:** all games and variants: the rules against public sources that are named, every option, scoring and statistics, the end of a game, hints and best
+  move, the winnable check and the curated deals. Each variant is played to a win and into a dead end. Solver: verdicts, times and memory against
+  the goals of T-70 and T-100, measured alone on the machine.
+- **Pull requests:** **a** the report with a table of all variants; **n1…nn** the repairs. A wrong rule or a wrong verdict is repaired before the release.
+- **Acceptance:** no variant without a played win or a stated reason; the solver numbers stand beside those of 0.8.
+
+### O-269 — Review: translations
+
+- **Owner:** Small (one language each), Medium (terms)
+- **Priority:** P1
+- **Depends on:** O-226, the texts of all other cards
+- **Files:** `locales/**`, `docs/tech/glossaries/**`, `docs/tech/reviews/translations-0.9.md` (new)
+- **Scope:** all texts of the game in the fifteen languages next to English, on real screens and not only in the files: meaning, natural wording, the glossary,
+  one form of address, plural forms, names of seasons and customs, cut texts at 100 × 30. The season of a language is also judged by its custom.
+- **Pull requests:** **a…o** one for each language.
+- **Acceptance:** `locale-diff` clean; the review of a language is not made by the model that translated it; the report names what no native speaker has seen.
+
+### O-271 — New version of the site, in English
+
+- **Owner:** Medium
+- **Priority:** P1
+- **Depends on:** O-267, O-268 (no picture grows old while it is made)
+- **Files:** `docs/site/**`, `xtask/src/{screenshots,site_pages}/**`
+- **Scope:** the site is written anew around what a visitor wants: see the game, download it, learn a game, find an answer. The new parts of 0.9 get their place:
+  seasons with a picture of each, the fonts and how to install or remove them, the music, the comfort settings.
+- **Pull requests:** **a** a sketch of the pages and of the start page, for the owner; **b** structure and look; **c** the texts; **d** pictures and animations.
+- **Acceptance:** the owner agreed to the sketch before b; every number, list and key comes from the game or is tested against it; readable on a phone, by
+  keyboard and without color; no broken link; nothing goes online before the release.
+
+### O-270 — Review: site and README
+
+- **Owner:** Medium
+- **Priority:** P1
+- **Depends on:** O-271
+- **Files:** `docs/site/**`, `README.md`, `docs/wiki/**`, `docs/tech/reviews/site-0.9.md` (new)
+- **Scope:** the new English site and the README read against the game, claim by claim; the way of a visitor who has never used a terminal; downloads and install steps
+  for each system; speed, accessibility and search preview of the pages; README and site do not contradict each other. It comes before the translation, so that
+  a fault is not translated fifteen times.
+- **Pull requests:** **a** the report and the repairs; more when they are large.
+- **Acceptance:** each claim is true for 0.9; the steps were followed on a clean Windows.
+
+### O-272 — Translation of the new site
+
+- **Owner:** Small (one language each)
+- **Priority:** P1
+- **Depends on:** O-269 (terms), O-270
+- **Files:** `docs/site/**`
+- **Scope:** all pages and texts of the site in the fifteen other languages, with the pictures of each language.
+- **Pull requests:** **a…o** one for each language; **p** the pictures of all languages in one run.
+- **Acceptance:** same headings, lists, links and pictures as in English (checked by a test); each language read by another model than its translator; no page
+  falls back to English unnoticed.
+
+### O-273 — The tasks of phase 11, the phase of repairs after the release
+
+- **Owner:** Large + User
+- **Priority:** P1
+- **Depends on:** O-265 to O-270
+- **Files:** `docs/task_list/phase-11.md` (new), `docs/task_list/README.md`, `docs/tech/decisions.md`
+- **Scope:** what the reviews found and what does not hold up the release becomes cards with files, steps and acceptance, in the form of this phase: parts a to n, a map
+  and an order. Added to it: the reports of players, a way to sort them, and what 0.9 leaves open. Phase 11 brings repairs and no new games.
+- **Acceptance:** no finding of a review is without a card, a repair or a refusal; the owner agreed to the list.
+
+### O-274 — Stable 0.9 release that ends the phase
+
+- **Owner:** Small + User
+- **Priority:** P1
+- **Depends on:** O-265 to O-273
+- **Files:** `metadata.toml`, `Cargo.toml`, `Cargo.lock` (after the release)
+- **Decision:** T-113
+- **Scope:** the steps of `docs/tech/workflow.md` for a stable release, as in P8-03, with the new site. Afterwards the version becomes 0.10.0 and phase 11 starts.
+- **Pull requests:** **a** what the release still needs (texts, notes); **b** the version after it.
+- **Acceptance:** tag `v0.9.<patch>` (stable) with all files; the owner installed it on Windows, with the fonts, and removed it again; the site is online in
+  sixteen languages.

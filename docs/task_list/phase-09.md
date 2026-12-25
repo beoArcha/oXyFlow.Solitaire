@@ -1746,6 +1746,10 @@ card still needs get a folder of their own, and everything else that no longer h
   every exception (`#[allow]`, `unsafe`, `lint-exceptions.toml`), comments, naming, needless
   abstractions and dependencies, accessibility rules, test coverage of MVP requirements. Every
   finding names a rule and a location; style preferences are not findings.
+- **Widened by the owner, 2026-12-26:** the look, the comfort and the clarity of the settings are reviewed by two models in English, and so is the comfort of the rest of the
+  game. In this card: the settings rebuilt with seven tabs and Popular in the middle; all defaults in one place; the full-screen fault after a change
+  of size; a panic message that can be read; the faults that the comfort reviews confirmed, such as a saved game given up without a question. The rest
+  is in phase 10 (O-213 to O-264).
 - **Solver (T-70):** the report also states, with evidence: `crates/core/tests/solver_memory.rs` passes (at most 32 MiB
   of solver heap for both lanes together, by the static formula and the counting allocator); no `Winnable`↔`Unwinnable`
   flip against the T-29 tables; the node counts of the recorded seeds; and a release performance summary per variant
