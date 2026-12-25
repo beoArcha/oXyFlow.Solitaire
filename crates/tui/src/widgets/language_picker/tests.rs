@@ -22,6 +22,7 @@ fn located() -> LanguagePicker {
         list: Rect::new(1, 3, 20, 6),
         entries: vec![Rect::new(2, 4, 18, 2), Rect::new(2, 6, 18, 2)],
         list_offset: 0,
+        track: Rect::default(),
     };
     picker
 }
@@ -183,6 +184,7 @@ fn a_hover_inside_the_scrolled_window_keeps_the_offset_and_clicks_that_row() {
             .map(|index| Rect::new(2, 4 + 2 * index, 18, 2))
             .collect(),
         list_offset: picker.offset,
+        track: Rect::default(),
     };
     let moved = MouseEvent {
         kind: MouseEventKind::Moved,

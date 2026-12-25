@@ -259,6 +259,7 @@ pub(super) fn render_piles(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut buf = Buffer::empty(area);
     for (snapshot, placed) in piles.iter().zip(&geometry.piles) {

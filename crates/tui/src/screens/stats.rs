@@ -93,6 +93,7 @@ enum Notice {
     CopyFailed(u64),
     AlreadyChecked,
     NothingToCheck,
+    NoCheck,
     Finished(usize),
 }
 
@@ -234,6 +235,7 @@ impl StatsScreen {
             Some(Notice::Copied(seed)) => Some(tf("stats.copied", &[("seed", &seed.to_string())])),
             Some(Notice::AlreadyChecked) => Some(t("stats.check.already").into_owned()),
             Some(Notice::NothingToCheck) => Some(t("stats.check.nothing").into_owned()),
+            Some(Notice::NoCheck) => Some(t("board.status.winnable_off").into_owned()),
             Some(Notice::Finished(total)) => {
                 Some(tf("stats.check.finished", &[("total", &total.to_string())]))
             }

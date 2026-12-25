@@ -238,6 +238,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut screen = SettingsScreen::new();
     let mut terminal =
@@ -384,6 +385,41 @@ fn active_tab_uses_active_tab_style_without_color_across_themes_and_glyphs() {
     for theme_id in ThemeId::ALL {
         for unicode in [true, false] {
             check_active_tab_style(theme_id, unicode);
+        }
+    }
+}
+
+/// The row of the tab bar and the lines of the list for each tab in turn, at `width` by `height`.
+fn tab_bar_rows(locale: Locale, width: u16, height: u16) -> Vec<Option<usize>> {
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            locale,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, width, height);
+    goto_settings(&mut h);
+    Tab::ALL
+        .into_iter()
+        .map(|tab| {
+            switch_to_tab(&mut h, tab);
+            let label = active_tab_label(tab);
+            h.lines().iter().position(|line| line.contains(&label))
+        })
+        .collect()
+}
+
+#[test]
+fn the_tab_bar_keeps_its_row_when_the_tab_changes() {
+    for locale in Locale::offered() {
+        for (width, height) in [(100, 30), (130, 40), (200, 60)] {
+            let rows = tab_bar_rows(locale, width, height);
+            assert!(rows[0].is_some(), "{locale:?} at {width}x{height}");
+            assert!(
+                rows.iter().all(|row| *row == rows[0]),
+                "{locale:?} at {width}x{height}: {rows:?}"
+            );
         }
     }
 }

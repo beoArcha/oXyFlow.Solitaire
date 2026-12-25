@@ -5,7 +5,6 @@
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
-use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
@@ -235,7 +234,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &CommandLine, ctx: &ViewCtx<'_
         .take(usize::from(text.height))
         .map(|line| {
             if is_heading(line) {
-                Line::styled(line.clone(), plain.add_modifier(Modifier::BOLD))
+                Line::styled(line.clone(), ctx.theme.heading())
             } else {
                 Line::styled(line.clone(), plain)
             }

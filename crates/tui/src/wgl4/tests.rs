@@ -46,6 +46,7 @@ fn test_ctx<'a>(glyphs: &'a Glyphs, theme: &'a Theme, settings: &'a Settings) ->
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     }
 }
 

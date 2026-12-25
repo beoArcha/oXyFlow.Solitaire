@@ -282,6 +282,12 @@ impl Theme {
         self.style(Token::FocusFg, Token::FocusBg)
     }
 
+    /// The heading of a section in an overlay window: bold accent text on the surface.
+    pub fn heading(&self) -> Style {
+        self.style(Token::Accent, Token::Surface)
+            .add_modifier(Modifier::BOLD)
+    }
+
     /// The active tab in an overlay window: bold, underlined accent text on the surface.
     pub fn active_tab(&self) -> Style {
         self.style(Token::Accent, Token::Surface)

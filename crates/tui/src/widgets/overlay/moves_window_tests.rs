@@ -12,7 +12,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::input::primary_key;
 use crate::settings::Settings;
 use crate::test_support::{PLAIN, TRUE_COLOR, contains_wrapped};
-use crate::theme::{Theme, ThemeId};
+use crate::theme::{Theme, ThemeId, Token};
 
 fn entry(action: BoardInput, active: bool, reason: Option<&str>) -> MoveEntry {
     MoveEntry {
@@ -43,6 +43,7 @@ fn render_with(state: &MovesWindow, caps: TerminalCaps) -> Terminal<TestBackend>
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut terminal =
         Terminal::new(TestBackend::new(120, 40)).unwrap_or_else(|never| match never {});
@@ -88,6 +89,7 @@ fn rendered_at(state: &MovesWindow, locale: Locale) -> String {
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let mut terminal =
         Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
@@ -168,10 +170,11 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     assert!(joined.contains("  Close [Esc]  "), "{joined}");
 
     let (row_col, row_y) = find(&terminal, "► • Turn stock").expect("focused row");
-    assert!(
-        terminal.backend().buffer()[(row_col, row_y)]
-            .modifier
-            .contains(Modifier::REVERSED)
+    let row = &terminal.backend().buffer()[(row_col, row_y)];
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    assert_eq!(
+        (row.fg, row.bg),
+        (theme.color(Token::FocusFg), theme.color(Token::FocusBg))
     );
     let (close_col, close_y) = find(&terminal, "Close [Esc]").expect("close button");
     assert!(

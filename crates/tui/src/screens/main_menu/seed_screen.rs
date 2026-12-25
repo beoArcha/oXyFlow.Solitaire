@@ -57,15 +57,20 @@ const CHOICES: [Choice; 4] = [Choice::Type, Choice::Played, Choice::Random, Choi
 /// Localization key of the footer hint that goes back.
 const BACK_KEY: &str = "help.action.back";
 
+/// The hint of the help window. The typing page has none: there `?` is text of the seed field.
+const HELP_HINT: KeyHint = (Action::Nav(Nav::Help), "help.action.help");
+
 /// The key line of the options page.
-const OPTIONS_FOOTER: [KeyHint; 2] = [
+const OPTIONS_FOOTER: [KeyHint; 3] = [
     (Action::Nav(Nav::Select), OPEN_KEY),
     (Action::Nav(Nav::Back), BACK_KEY),
+    HELP_HINT,
 ];
 /// The key line of a list page.
-const LIST_FOOTER: [KeyHint; 2] = [
+const LIST_FOOTER: [KeyHint; 3] = [
     (Action::Nav(Nav::Select), "menu.footer.play"),
     (Action::Nav(Nav::Back), BACK_KEY),
+    HELP_HINT,
 ];
 
 const NO_PLAYED_KEY: &str = "menu.seed.played_none";

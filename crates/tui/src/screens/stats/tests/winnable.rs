@@ -351,3 +351,32 @@ fn a_stopped_answer_stores_no_proof_in_statistics() {
     assert_eq!(proof_of(&h, 3), None);
     assert!(row_with(&h.lines(), 33).contains('·'));
 }
+
+#[test]
+fn a_game_the_solver_does_not_cover_says_there_is_no_check_for_it() {
+    let lucie = Variant::BelleLucie;
+    let lucie_only = || MemoryStorage {
+        history: vec![HistoryRow::finished(1, lucie, 11, Outcome::Won, 30_000)],
+        ..MemoryStorage::new()
+    };
+    let no_check = t("board.status.winnable_off").into_owned();
+    for key in ['w', 'W'] {
+        let mut h = open_stats(lucie_only(), WIDTH, HEIGHT);
+        h.type_char(key);
+        assert!(status_of(&mut h).contains(&no_check), "{key}: {}", h.text());
+        assert!(row_with(&h.lines(), 11).contains('·'), "{key}");
+        assert!(h.solver.borrow().submitted.is_empty(), "{key}");
+    }
+
+    let mut storage = lucie_only();
+    let checked = HistoryRow::finished(2, FREECELL, 22, Outcome::Won, 30_000);
+    storage.history.push(HistoryRow {
+        proof: Some(Proof::Winnable),
+        ..checked
+    });
+    let mut h = open_stats(storage, WIDTH, HEIGHT);
+    h.type_char('w');
+    assert!(status_of(&mut h).contains(t("stats.check.already").as_ref()));
+    h.type_char('W');
+    assert!(status_of(&mut h).contains(&no_check), "{}", h.text());
+}

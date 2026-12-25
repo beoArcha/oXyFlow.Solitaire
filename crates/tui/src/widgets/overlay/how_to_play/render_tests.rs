@@ -80,7 +80,6 @@ fn the_menu_item_opens_klondike_by_keyboard() {
     h.press(KeyCode::Enter);
     assert_eq!(shown(&h), Some(HowToPlay::new(GameFamily::Klondike)));
     let text = h.text();
-    assert!(text.contains("Help"));
     assert!(text.contains("[Rules]"));
     assert!(text.contains("[Klondike]"));
     assert!(text.contains("Goal"));

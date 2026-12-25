@@ -247,6 +247,7 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
             notice: None,
             latest_achievement: None,
             playing_sample: None,
+            keys_covered: false,
         };
         let mut screen = SettingsScreen::new();
         screen.handle(

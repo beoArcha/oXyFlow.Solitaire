@@ -4,12 +4,10 @@ use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use crate::i18n::tf;
-use crate::text::{clip, width as text_width};
+use crate::text::width as text_width;
 
 /// Default display time for a queued notice, driven by the application clock.
 pub const NOTICE_DURATION: Duration = Duration::from_secs(4);
-/// Maximum columns for a notice in a footer or status row.
-const MAX_NOTICE_WIDTH: usize = 64;
 
 /// Glyph pair for a notice icon in Unicode and ASCII modes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -81,25 +79,27 @@ impl Notice {
         }
     }
 
-    /// Clips this notice to share a row of `row_width` columns with a centered key bar of
-    /// `keys_width` columns. Returns the clipped text, the key bar width, and whether the key bar
-    /// can stay centered without overlapping.
+    /// Fits this notice into a row of `row_width` columns beside a centered key bar of
+    /// `keys_width` columns. Returns the text, the key bar width, and whether the key bar can stay
+    /// centered without overlapping; `None` when the row has no room for the whole text.
     pub fn fit_right(
         &self,
         row_width: u16,
         keys_width: usize,
         unicode: bool,
-    ) -> (String, u16, bool) {
+    ) -> Option<(String, u16, bool)> {
         let total = usize::from(row_width);
-        let room = total.saturating_sub(keys_width + 2);
-        let shown = clip(&self.formatted(unicode), MAX_NOTICE_WIDTH.min(room));
+        let shown = self.formatted(unicode);
         let notice_width = text_width(&shown);
+        if keys_width + 2 + notice_width > total {
+            return None;
+        }
         let centered_end = (total.saturating_sub(keys_width)) / 2 + keys_width;
         if centered_end + 2 <= total.saturating_sub(notice_width) {
-            (shown, row_width, true)
+            Some((shown, row_width, true))
         } else {
             let kept = u16::try_from(total.saturating_sub(notice_width + 2)).unwrap_or(0);
-            (shown, kept, false)
+            Some((shown, kept, false))
         }
     }
 }

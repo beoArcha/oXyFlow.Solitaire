@@ -9,7 +9,7 @@ use crate::action::{Action, Nav};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
-use crate::widgets::footer::{KeyHint, Segment, key_segments};
+use crate::widgets::footer::{KeyHint, SEGMENT_GAP, Segment, arrows, key_segments};
 
 const SOUND_FOOTER: [KeyHint; 3] = [
     (Action::Nav(Nav::Select), "settings.footer.toggle"),
@@ -21,7 +21,6 @@ const PLAYER_FOOTER: [KeyHint; 3] = [
     FOOTER[1],
     FOOTER[2],
 ];
-const SEGMENT_GAP: &str = "   ";
 
 impl SettingsScreen {
     pub(super) fn key_line(&self, ctx: &ViewCtx<'_>) -> Vec<Segment> {
@@ -69,14 +68,6 @@ impl SettingsScreen {
 fn arrows_before_select(ctx: &ViewCtx<'_>) -> Segment {
     let (left, right) = glyphs(ctx);
     Segment::plain(format!("{left} {right} / "))
-}
-
-fn arrows(ctx: &ViewCtx<'_>) -> Segment {
-    let (left, right) = glyphs(ctx);
-    Segment::plain(tf(
-        "settings.footer.arrows",
-        &[("arrows", &format!("{left} {right}"))],
-    ))
 }
 
 fn tabs() -> Segment {

@@ -14,6 +14,8 @@ use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::text::{columns_of, pad_right, width as text_width};
+use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::slider::{self, STEP, Slider, TRACK_WIDTH};
 
 const SWITCH_GAP: &str = "  ";
@@ -158,8 +160,28 @@ pub fn handle_key(
     }
 }
 
-pub fn draw(frame: &mut Frame, area: Rect, text: &str, style: Style, filled_style: Style) {
-    frame.render_widget(Paragraph::new(styled_line(text, style, filled_style)), area);
+/// The style of the filled part of the track in a row drawn in `style`. It is the accent on a row
+/// that is `live`, but on the focus bar it is the row's own style: in some themes the accent is the
+/// color of the bar, and the filled part would vanish in it.
+fn filled_style(style: Style, live: bool, ctx: &ViewCtx<'_>) -> Style {
+    if live && style != ctx.theme.focus() {
+        ctx.theme.style(Token::Accent, Token::Surface)
+    } else {
+        style
+    }
+}
+
+/// Draws the row `text` in `style`; `live` says that the row can be used now.
+pub fn draw(
+    frame: &mut Frame,
+    area: Rect,
+    text: &str,
+    style: Style,
+    live: bool,
+    ctx: &ViewCtx<'_>,
+) {
+    let line = styled_line(text, style, filled_style(style, live, ctx));
+    frame.render_widget(Paragraph::new(line), area);
 }
 
 fn styled_line(text: &str, style: Style, filled_style: Style) -> Line<'static> {
@@ -245,10 +267,11 @@ impl SoundRow {
         area: Rect,
         text: &str,
         style: Style,
-        filled_style: Style,
+        live: bool,
+        ctx: &ViewCtx<'_>,
     ) {
         self.record(text, area);
-        draw(frame, area, text, style, filled_style);
+        draw(frame, area, text, style, live, ctx);
     }
 
     /// Names the parts of the row that react to a click: the track `id`, the switch and, where a
@@ -318,3 +341,6 @@ impl SoundRow {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

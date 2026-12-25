@@ -18,7 +18,8 @@ const CORNER_ROWS: usize = 3;
 
 fn focused(h: &mut Harness) -> Option<String> {
     let lines = h.lines();
-    marked_text(lines.get(CORNER_ROWS..).unwrap_or_default(), "►")
+    let above_the_keys = CORNER_ROWS..lines.len() - 1;
+    marked_text(lines.get(above_the_keys).unwrap_or_default(), "►")
 }
 
 fn selector_focused(h: &mut Harness) -> bool {

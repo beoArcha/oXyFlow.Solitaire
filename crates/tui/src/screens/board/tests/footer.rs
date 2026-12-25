@@ -253,14 +253,19 @@ fn row_prefix(key: &str) -> String {
     before
 }
 
-/// Asserts that the `Now:` and `Do:` rows, the last two lines, start with their full prefixes.
-fn assert_row_prefixes(h: &mut Harness, case: &str) {
+/// Asserts that the `Now:` and `Do:` rows, the last two lines, start with their full prefixes; under
+/// a window, which takes the keys, the `Do:` row is empty.
+fn assert_row_prefixes(h: &mut Harness, under_window: bool, case: &str) {
     let now_prefix = row_prefix("board.action.now");
     let do_prefix = row_prefix("board.action.possible");
     let lines = h.lines();
     let (now, possible) = (&lines[lines.len() - 2], &lines[lines.len() - 1]);
     assert!(now.starts_with(&now_prefix), "{case}: {now:?}");
-    assert!(possible.starts_with(&do_prefix), "{case}: {possible:?}");
+    if under_window {
+        assert_eq!(possible.trim(), "", "{case}");
+    } else {
+        assert!(possible.starts_with(&do_prefix), "{case}: {possible:?}");
+    }
 }
 
 #[test]
@@ -288,9 +293,11 @@ fn both_footer_rows_keep_their_prefix_beside_each_side_panel_in_every_variant() 
             };
             for (panel, key) in cases {
                 let mut h = board_game_undrawn(locale, variant, 5, width, height);
+                h.lines();
                 h.press(key);
+                assert_eq!(h.app.modal().is_some(), width < 130);
                 let case = format!("{locale:?} {variant:?} {width}x{height} {panel}");
-                assert_row_prefixes(&mut h, &case);
+                assert_row_prefixes(&mut h, width < 130, &case);
             }
         }
     }

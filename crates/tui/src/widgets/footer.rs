@@ -14,7 +14,7 @@ use crate::action::Action;
 use crate::action::{BoardCommand, Nav};
 #[cfg(feature = "dev")]
 use crate::click_targets::{Regions, key_name};
-use crate::i18n::t;
+use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::mouse::contains;
 use crate::text::columns_of;
@@ -96,6 +96,15 @@ impl Regions {
 /// `Change` in the settings.
 pub type KeyHint = (Action, &'static str);
 
+/// Columns between two hints of a key line.
+pub const SEGMENT_GAP: &str = "   ";
+
+/// The hint that Left and Right change the focused value.
+pub fn arrows(ctx: &ViewCtx<'_>) -> Segment {
+    let keys = format!("{} {}", ctx.glyphs.focus_right, ctx.glyphs.focus_left);
+    Segment::plain(tf("settings.footer.arrows", &[("arrows", &keys)]))
+}
+
 /// The segments of a key line: each action as `key label`, separated by three spaces. Actions
 /// without a key are left out.
 pub fn key_segments(hints: &[KeyHint]) -> Vec<Segment> {
@@ -105,7 +114,7 @@ pub fn key_segments(hints: &[KeyHint]) -> Vec<Segment> {
             continue;
         };
         if !segments.is_empty() {
-            segments.push(Segment::plain("   "));
+            segments.push(Segment::plain(SEGMENT_GAP));
         }
         segments.push(Segment::button(*action, format!("{key} {}", t(label))));
     }
@@ -148,8 +157,9 @@ pub fn fit_row(entries: Vec<Segment>, droppable: usize, width: u16, gap: &str) -
     segments
 }
 
-/// Draws `segments` in `area` and returns the buttons: centred when `align` is
-/// [`Alignment::Center`], starting at the left edge otherwise. `base` is the style of the text;
+/// Draws `segments` in `area` and returns the buttons, or nothing while a window takes the keys
+/// ([`ViewCtx::keys_covered`]): centred when `align` is [`Alignment::Center`], starting at the left
+/// edge otherwise. `base` is the style of the text;
 /// a button under the pointer is drawn with it reversed.
 pub fn draw(
     frame: &mut Frame,
@@ -159,10 +169,13 @@ pub fn draw(
     base: Style,
     ctx: &ViewCtx<'_>,
 ) -> FooterMap {
+    if ctx.keys_covered {
+        return FooterMap::default();
+    }
     draw_to(frame.buffer_mut(), area, segments, align, base, ctx)
 }
 
-/// Like [`draw`] but writes directly to `buf`.
+/// Like [`draw`] but writes directly to `buf`, also under a window.
 pub fn draw_to(
     buf: &mut Buffer,
     area: Rect,

@@ -3,7 +3,8 @@
 //! the focus it adds the side arrows `◄ [flag] PL ► ▼` (`◄ PL ► ▼`, `< PL > v`). Left and Right,
 //! or a click on an arrow, switch to the neighbouring language at once; Enter, Space and a click on
 //! `▼` open a list of the offered (completely translated) languages, in which the codes are dimmed,
-//! chosen by arrows and Enter or by a click, closed by Esc or a click outside. A tooltip names the
+//! chosen by arrows and Enter or by a click, closed by Esc or a click outside; a list too long for the
+//! screen has the scroll bar of the other lists. A tooltip names the
 //! language in itself while the pointer is over the selector or it has the focus.
 //!
 //! The picker only reports the language the player chose; the caller applies and saves it as the
@@ -20,6 +21,7 @@ use crate::action::Nav;
 use crate::i18n::Locale;
 use crate::mouse::{contains, left_press, wheel_action};
 use crate::widgets::focus::step;
+use crate::widgets::scrollbar::{self, Metrics};
 
 /// What the picker made of a mouse event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,6 +45,7 @@ struct Spots {
     list: Rect,
     entries: Vec<Rect>,
     list_offset: usize,
+    track: Rect,
 }
 
 /// State of the selector: whether its list is open and where it was drawn last.
@@ -52,6 +55,7 @@ pub struct LanguagePicker {
     pointer: Option<(u16, u16)>,
     spots: Spots,
     offset: usize,
+    drag: Option<u16>,
 }
 
 fn index_of(locale: Locale) -> usize {
@@ -115,6 +119,7 @@ impl LanguagePicker {
 
     fn open_at(&mut self, current: Locale) {
         self.open = Some(index_of(current));
+        self.drag = None;
     }
 
     /// Handles a key while the selector has the focus or its list is open. Returns the language
@@ -202,6 +207,13 @@ impl LanguagePicker {
             self.on_open_action(index, action);
             return Pointed::Handled;
         }
+        let shown = self.metrics();
+        if let Some(offset) =
+            scrollbar::handle_mouse(event, self.spots.track, shown, &mut self.drag)
+        {
+            self.scroll_to(offset, index);
+            return Pointed::Handled;
+        }
         let cell = (event.column, event.row);
         let over = self
             .spots
@@ -216,6 +228,22 @@ impl LanguagePicker {
             return self.on_open_press(over, cell);
         }
         Pointed::Handled
+    }
+
+    fn metrics(&self) -> Metrics {
+        Metrics {
+            total: Locale::offered().len(),
+            view: self.spots.entries.len(),
+            offset: self.spots.list_offset,
+        }
+    }
+
+    /// Shows the list from `offset` on. The highlight goes along to the nearest shown language,
+    /// because the next draw would scroll back to one that is out of view.
+    fn scroll_to(&mut self, offset: usize, highlighted: usize) {
+        let last = offset + self.spots.entries.len().saturating_sub(1);
+        self.offset = offset;
+        self.open = Some(highlighted.clamp(offset, last));
     }
 
     fn on_open_press(&mut self, over: Option<usize>, cell: (u16, u16)) -> Pointed {

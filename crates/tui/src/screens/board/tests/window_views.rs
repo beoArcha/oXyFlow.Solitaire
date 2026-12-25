@@ -34,6 +34,7 @@ fn with_ctx<T>(h: &Harness, read: impl FnOnce(&ViewCtx<'_>) -> T) -> T {
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     read(&ctx)
 }

@@ -19,6 +19,7 @@ use crate::theme::Token;
 use crate::theme::palette::swatch;
 use crate::view::ViewCtx;
 use crate::widgets::guide::ASCII_BORDER;
+use crate::widgets::scrollbar;
 use entry::{Entry, entry_lines};
 
 /// Columns of a list entry besides the language name, flag form: marker and space (2), the
@@ -27,6 +28,10 @@ const FLAG_ENTRY_EXTRA_COLUMNS: u16 = 9;
 /// Columns of a list entry besides the language name, text form: marker and space (2), the
 /// code (2), the space before the name (1), and the space and current-language sign after it (2).
 const TEXT_ENTRY_EXTRA_COLUMNS: u16 = 7;
+/// Columns the scroll bar takes beside the entries of a list that does not fit.
+const SCROLLBAR_COLUMNS: u16 = 1;
+/// Rows and columns the frame of the list takes.
+const LIST_FRAME: u16 = 2;
 /// Rows of the tooltip: its top border, the name row and the bottom border.
 const TOOLTIP_ROWS: u16 = 3;
 
@@ -216,11 +221,15 @@ impl LanguagePicker {
                 TEXT_ENTRY_EXTRA_COLUMNS
             };
         let count = u16::try_from(languages.len()).unwrap_or(0);
+        let top = self.spots.body.bottom();
+        let fitting = area.bottom().saturating_sub(top + LIST_FRAME) / rows;
+        let shown = count.min(fitting);
+        let bar = if shown < count { SCROLLBAR_COLUMNS } else { 0 };
         let outer = Rect::new(
             self.spots.body.x,
-            self.spots.body.bottom(),
-            inner_width + 2,
-            count * rows + 2,
+            top,
+            inner_width + bar + LIST_FRAME,
+            shown * rows + LIST_FRAME,
         )
         .intersection(area);
         frame.render_widget(Clear, outer);
@@ -229,7 +238,7 @@ impl LanguagePicker {
         frame.render_widget(block, outer);
         self.spots.list = outer;
         self.spots.entries.clear();
-        let capacity = usize::from(inner.height / rows);
+        let capacity = usize::from(shown);
         let start = sticky_window(self.offset, languages.len(), highlighted, capacity);
         self.offset = start;
         self.spots.list_offset = start;
@@ -241,7 +250,8 @@ impl LanguagePicker {
             .enumerate()
         {
             let offset = u16::try_from(visible).unwrap_or(0) * rows;
-            let rect = Rect::new(inner.x, inner.y + offset, inner.width, rows).intersection(inner);
+            let width = inner.width.saturating_sub(bar);
+            let rect = Rect::new(inner.x, inner.y + offset, width, rows).intersection(inner);
             let entry = Entry {
                 locale: *locale,
                 highlighted: index == highlighted,
@@ -252,6 +262,8 @@ impl LanguagePicker {
             frame.render_widget(Paragraph::new(entry_lines(&entry, ctx)), rect);
             self.spots.entries.push(rect);
         }
+        self.spots.track = scrollbar::track_of(inner);
+        scrollbar::draw(frame, self.spots.track, self.metrics(), ctx);
     }
 }
 

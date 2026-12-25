@@ -59,9 +59,8 @@ fn clicking_the_moves_button_on_and_off_leaves_no_highlight() {
         hover(&mut h, cell);
         assert!(reversed(&mut h, cell), "{locale:?}: hover is drawn");
         h.click(cell.0, cell.1);
-        let cell = moves_cell(&mut h);
         assert!(!reversed(&mut h, cell), "{locale:?}: after opening");
-        h.click(cell.0, cell.1);
+        h.press(KeyCode::Esc);
         let cell = moves_cell(&mut h);
         assert!(!reversed(&mut h, cell), "{locale:?}: after closing");
     });

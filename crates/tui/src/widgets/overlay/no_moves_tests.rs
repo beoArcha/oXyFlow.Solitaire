@@ -166,6 +166,7 @@ fn assert_locale_fits(locale: Locale, unicode: bool, can_undo: bool, kind: DeadE
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let modal = match kind {
         DeadEnd::NoMoves => Modal::no_moves(can_undo),

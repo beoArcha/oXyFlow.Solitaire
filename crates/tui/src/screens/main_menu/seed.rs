@@ -282,13 +282,14 @@ impl SeedField {
             ctx.theme.style(Token::Error, Token::Background),
         );
         self.draw_buttons(frame, buttons_area, ctx, muted);
-        let keys = t_keys("menu.seed.keys");
-        draw_line(
-            frame,
-            keys_area,
-            &keys,
-            ctx.theme.style(Token::TextMuted, Token::Background),
-        );
+        if !ctx.keys_covered {
+            draw_line(
+                frame,
+                keys_area,
+                &t_keys("menu.seed.keys"),
+                ctx.theme.style(Token::TextMuted, Token::Background),
+            );
+        }
     }
 
     fn draw_field(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {

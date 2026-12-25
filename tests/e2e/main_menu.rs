@@ -43,7 +43,7 @@ fn drawn_items(h: &mut Harness) -> Vec<String> {
         .skip_while(|line| !line.contains("Ultimate Office Solitaire"))
         .skip(1)
         .map(|line| line.replace('►', " ").trim().to_owned())
-        .take_while(|line| !line.starts_with("Enter Open"))
+        .take_while(|line| !line.contains("Enter Open"))
         .filter(|line| !line.is_empty())
         .collect()
 }

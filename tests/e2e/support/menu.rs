@@ -7,7 +7,9 @@ const SELECTOR_ROWS: usize = 5;
 
 /// The label with the focus marker, outside the language selector.
 pub(crate) fn focused(h: &mut Harness) -> Option<String> {
-    h.lines().iter().skip(SELECTOR_ROWS).find_map(|line| {
+    let lines = h.lines();
+    let above_the_keys = SELECTOR_ROWS..lines.len() - 1;
+    lines[above_the_keys].iter().find_map(|line| {
         let (_, label) = line.split_once("► ")?;
         label
             .split("  ")

@@ -70,6 +70,7 @@ macro_rules! view_ctx {
                     sample,
                     piece: $app.sample_piece.as_ref(),
                 }),
+            keys_covered: false,
         }
     };
 }
@@ -311,6 +312,8 @@ mod caps_lock_tests;
 mod card_font_tests;
 #[cfg(test)]
 mod celebration_tests;
+#[cfg(test)]
+mod covered_keys_tests;
 #[cfg(test)]
 mod display_tests;
 #[cfg(test)]

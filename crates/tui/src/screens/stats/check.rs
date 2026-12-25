@@ -46,7 +46,8 @@ impl Run {
 impl StatsScreen {
     /// The effect of `w` (`all` false) or `W` (`all` true): the games to check, which are the
     /// selected game or every game, without the ones already checked and the ones played with rule
-    /// options the solver does not model. Nothing starts while a check runs.
+    /// options the solver does not model. When only games of the last kind are left, the status line
+    /// says that there is no check for them. Nothing starts while a check runs.
     pub(super) fn check(&mut self, all: bool) -> Effect {
         if self.run.is_some() || self.records.is_empty() {
             return self.refuse();
@@ -56,6 +57,7 @@ impl StatsScreen {
         } else {
             self.selected().into_iter().collect()
         };
+        let has_unchecked = picked.iter().any(|record| record.proof.is_none());
         let targets: Vec<CheckTarget> = picked
             .into_iter()
             .filter(|record| {
@@ -64,10 +66,10 @@ impl StatsScreen {
             .map(CheckTarget::of)
             .collect();
         if targets.is_empty() {
-            self.notice = Some(if all {
-                Notice::NothingToCheck
-            } else {
-                Notice::AlreadyChecked
+            self.notice = Some(match (has_unchecked, all) {
+                (true, _) => Notice::NoCheck,
+                (false, true) => Notice::NothingToCheck,
+                (false, false) => Notice::AlreadyChecked,
             });
             return self.refuse();
         }

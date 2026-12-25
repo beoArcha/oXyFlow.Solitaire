@@ -88,6 +88,7 @@ fn render_win_full(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let area = Rect::new(0, 0, 100, 30);
     let geom = geometry_for(area, modal, InterfaceSize::default());
@@ -417,7 +418,7 @@ fn undo_on_the_win_screen_says_why_nothing_is_undone_until_the_next_key() {
 }
 
 #[test]
-fn a_focused_win_slider_keeps_its_filled_part_visible_in_every_theme_and_glyphset() {
+fn the_filled_part_of_a_focused_win_slider_has_the_color_of_the_row_text() {
     let now = Instant::now();
     for theme_id in [ThemeId::Dark, ThemeId::Light, ThemeId::HighContrast] {
         for unicode in [true, false] {
@@ -441,13 +442,8 @@ fn a_focused_win_slider_keeps_its_filled_part_visible_in_every_theme_and_glyphse
             let row_u16 = u16::try_from(row).unwrap_or_default();
             let filled = &buffer[(filled_column, row_u16)];
             assert_eq!(
-                Some(filled.fg),
-                theme.style(Token::Accent, Token::Surface).fg,
-                "{theme_id:?} unicode={unicode}: {line:?}"
-            );
-            assert_ne!(
-                Some(filled.fg),
-                theme.focus().fg,
+                (filled.fg, filled.bg),
+                (theme.color(Token::FocusFg), theme.color(Token::FocusBg)),
                 "{theme_id:?} unicode={unicode}: {line:?}"
             );
             let close = line.find(']').unwrap_or_default();

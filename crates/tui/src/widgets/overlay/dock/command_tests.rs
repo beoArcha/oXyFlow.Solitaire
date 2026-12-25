@@ -39,6 +39,7 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
     let state = DockState {

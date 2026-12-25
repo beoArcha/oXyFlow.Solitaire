@@ -48,6 +48,7 @@ fn draw_docked(screen: Rect, side: DockSide, locale: Locale) -> (Vec<String>, Re
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
@@ -118,6 +119,7 @@ fn draw_docked_modal_for(
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let rect = dock::split_for(screen, side, size).map_or(Rect::default(), |(rect, _)| rect);
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
@@ -264,6 +266,7 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
         notice: None,
         latest_achievement: None,
         playing_sample: None,
+        keys_covered: false,
     };
     let modal = Modal::help();
     for (width, height) in [(100_u16, 30_u16), (120, 40)] {

@@ -115,10 +115,8 @@ impl TestApp {
             zone: Zone::Utc,
             catalog: oxysol_core::Catalog::STANDARD,
         });
-        Self {
-            app,
-            now: Instant::now(),
-        }
+        let now = app.now();
+        Self { app, now }
     }
 
     pub(crate) fn now(&self) -> Instant {

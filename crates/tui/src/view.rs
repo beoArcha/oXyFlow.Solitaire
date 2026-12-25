@@ -60,4 +60,8 @@ pub struct ViewCtx<'a> {
     pub latest_achievement: Option<&'a LatestAchievement>,
     /// The Sound row and sample that play now, owned by `App`; `None` while silent.
     pub playing_sample: Option<PlayingSample<'a>>,
+    /// Whether a window takes the keys of the screen: one over it, or a docked one with the focus. The
+    /// key line of the screen and the `Do:` row of the board then stay empty, because their keys do
+    /// something else or nothing, and a click on them runs nothing.
+    pub keys_covered: bool,
 }

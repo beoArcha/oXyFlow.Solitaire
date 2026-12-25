@@ -5,7 +5,6 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
@@ -281,10 +280,7 @@ impl Columns {
     pub(super) fn lines(&self, sections: &[Section], ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
         let mut lines = Vec::new();
         for section in sections {
-            lines.push(Line::styled(
-                section.title.clone(),
-                ctx.theme.surface().add_modifier(Modifier::BOLD),
-            ));
+            lines.push(Line::styled(section.title.clone(), ctx.theme.heading()));
             for row in &section.rows {
                 lines.push(Line::from(vec![
                     Span::styled(

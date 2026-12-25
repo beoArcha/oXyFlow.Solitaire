@@ -76,6 +76,25 @@ pub(super) struct Plan {
     pub pane: Pane,
 }
 
+impl Plan {
+    /// The plan of a list of `entries` lines that has no pane.
+    pub(super) fn without_pane(body_rows: u16, entries: usize) -> Self {
+        Self {
+            list_rows: u16::try_from(entries).unwrap_or(u16::MAX).min(body_rows),
+            pane: Pane::Hidden,
+        }
+    }
+
+    /// The rows of the band with the list, and of the pane under it.
+    pub(super) fn rows(&self) -> (u16, u16) {
+        match self.pane {
+            Pane::Side { rows, .. } => (self.list_rows.max(rows), 0),
+            Pane::Below { rows, .. } => (self.list_rows, rows),
+            Pane::Hidden => (self.list_rows, 0),
+        }
+    }
+}
+
 /// Plans `entries` list lines of `list_width` columns in a screen `screen_width` columns wide that
 /// has `body_rows` rows for the list (and the pane, when it goes under it).
 pub(super) fn plan(screen_width: u16, body_rows: u16, list_width: u16, entries: usize) -> Plan {

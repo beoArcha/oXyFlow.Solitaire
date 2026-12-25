@@ -1,4 +1,5 @@
 use super::EXAMPLE_SHEET;
+use super::rules_tags::trumpet_sheet;
 use crate::{Problem, ProblemKind, check, parse};
 
 fn check_text(text: &str) -> Vec<Problem> {
@@ -218,10 +219,30 @@ fn a_main_menu_piece_has_one_genre_or_none() {
 fn a_win_piece_may_be_one_of_the_winter_holidays() {
     let tagged = |tags: &str| check_text(&EXAMPLE_SHEET.replace("tags drums", tags));
     assert_eq!(tagged("tags drums winter"), Vec::new());
-    let alone = tagged("tags winter");
-    let has_no_solo =
-        |problem: &Problem| matches!(problem.kind, ProblemKind::MissingPrimaryTag { .. });
-    assert!(alone.iter().any(has_no_solo), "{alone:?}");
+    let trumpets = trumpet_sheet().replace("tags trumpets", "tags trumpets winter");
+    assert_eq!(check_text(&trumpets), Vec::new());
+    assert_eq!(
+        tagged("tags winter"),
+        vec![Problem::new(
+            5,
+            1,
+            ProblemKind::MissingPrimaryTag {
+                kind: "win",
+                expected: "`drums`, `trumpets`",
+            }
+        )]
+    );
+    assert_eq!(
+        tagged("tags drums trumpets winter"),
+        vec![Problem::new(
+            5,
+            12,
+            ProblemKind::ConflictingPrimaryTags {
+                kind: "win",
+                group: "`drums` and `trumpets`",
+            }
+        )]
+    );
 
     let song = valid_music_sheet("intro chorus verse chorus verse chorus outro", 6, "", 96);
     assert_eq!(
@@ -232,6 +253,19 @@ fn a_win_piece_may_be_one_of_the_winter_holidays() {
             ProblemKind::TagNotAllowedForKind {
                 tag: "winter".to_owned(),
                 kind: "music",
+            }
+        )]
+    );
+    let effect =
+        "mst 1\ntitle \"Blip\"\nkind effect\ntags board winter\ntempo 120\nparts blip\nblip C4:4\n";
+    assert_eq!(
+        check_text(effect),
+        vec![Problem::new(
+            4,
+            12,
+            ProblemKind::TagNotAllowedForKind {
+                tag: "winter".to_owned(),
+                kind: "effect",
             }
         )]
     );

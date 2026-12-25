@@ -1,0 +1,156 @@
+//! A window that takes the keys of the screen under it also takes away the hints that name them; a
+//! docked help window beside the screen does so only while it has the focus.
+
+use ratatui::crossterm::event::KeyCode;
+use ratatui::layout::Rect;
+
+use crate::settings::DockSide;
+use crate::storage::memory::MemoryStorage;
+use crate::test_support::{Harness, TRUE_COLOR};
+
+const FOOTER_SCREENS: [Option<&str>; 6] = [
+    None,
+    Some("new_game"),
+    Some("new_game_from_seed"),
+    Some("stats"),
+    Some("achievements"),
+    Some("settings"),
+];
+/// The key hint that the footers of all these screens and the board share.
+const HELP_HINT: &str = "? ";
+
+fn open(entry: Option<&str>, (width, height): (u16, u16)) -> Harness {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
+    if let Some(id) = entry {
+        h.open_menu_entry(id);
+    }
+    h
+}
+
+fn last_row(h: &mut Harness) -> String {
+    h.lines().last().cloned().unwrap_or_default()
+}
+
+fn has_do_row(h: &mut Harness) -> bool {
+    h.lines().iter().any(|line| line.contains("Do: "))
+}
+
+#[test]
+fn a_centred_window_hides_the_key_line_of_every_screen_until_it_closes() {
+    for entry in FOOTER_SCREENS {
+        let mut h = open(entry, (100, 30));
+        let keys = last_row(&mut h);
+        assert!(keys.contains(HELP_HINT), "{entry:?}: {keys:?}");
+
+        h.type_char('?');
+        let covered = last_row(&mut h);
+        assert!(!covered.contains(HELP_HINT), "{entry:?}: {covered:?}");
+        assert!(!covered.contains("Esc"), "{entry:?}: {covered:?}");
+
+        h.press(KeyCode::Esc);
+        assert_eq!(last_row(&mut h), keys, "{entry:?}");
+    }
+}
+
+#[test]
+fn a_centred_window_hides_the_key_line_of_the_typing_page() {
+    let mut h = open(Some("new_game_from_seed"), (100, 30));
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::Enter);
+    let keys = last_row(&mut h);
+    assert!(keys.contains("Backspace"), "{keys:?}");
+    h.press(KeyCode::F(1));
+    assert_eq!(last_row(&mut h).trim(), "");
+    h.press(KeyCode::Esc);
+    assert_eq!(last_row(&mut h), keys);
+}
+
+#[test]
+fn the_quit_question_hides_the_key_line_too() {
+    let mut h = open(None, (100, 30));
+    let keys = last_row(&mut h);
+    h.type_char('q');
+    assert!(!last_row(&mut h).contains("Enter"));
+    h.press(KeyCode::Esc);
+    assert_eq!(last_row(&mut h), keys);
+}
+
+#[test]
+fn a_centred_window_empties_the_do_row_of_the_board_until_it_closes() {
+    let mut h = Harness::new();
+    h.start_first_game();
+    assert!(has_do_row(&mut h));
+    for window in ['v', 'o', '?', 'q'] {
+        h.type_char(window);
+        assert!(!has_do_row(&mut h), "{window}: {}", h.text());
+        h.press(KeyCode::Esc);
+        assert!(has_do_row(&mut h), "{window}: {}", h.text());
+    }
+}
+
+/// The help window docked beside the screen of `entry`, and drawn, because the split of the screen
+/// is known only from the first frame on.
+fn docked(entry: Option<&str>) -> Harness {
+    let mut h = open(entry, (160, 50));
+    h.type_char('?');
+    h.type_char('d');
+    h.text();
+    h
+}
+
+/// The place of the docked window and of the screen beside it.
+fn panes(h: &Harness) -> (Rect, Rect) {
+    h.app.dock_split().expect("the window is docked")
+}
+
+#[test]
+fn a_docked_help_window_empties_the_key_line_of_every_screen_only_while_it_has_the_focus() {
+    for entry in FOOTER_SCREENS {
+        let mut h = docked(entry);
+        let (_, beside) = panes(&h);
+        let keys_row = |h: &mut Harness| -> String {
+            let row = last_row(h);
+            row.chars().take(usize::from(beside.width)).collect()
+        };
+        let keys = keys_row(&mut h);
+        assert!(keys.contains("Esc"), "{entry:?}: {keys:?}");
+
+        h.press(KeyCode::F(6));
+        let covered = keys_row(&mut h);
+        assert!(!covered.contains("Esc"), "{entry:?}: {covered:?}");
+
+        h.press(KeyCode::F(6));
+        assert_eq!(keys_row(&mut h), keys, "{entry:?}");
+    }
+}
+
+#[test]
+fn a_click_in_the_docked_help_empties_the_do_row_and_a_click_on_the_board_brings_it_back() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 160, 50);
+    h.start_first_game();
+    h.type_char('?');
+    h.type_char('d');
+    let (window, board) = panes(&h);
+    assert!(has_do_row(&mut h));
+
+    h.click(window.x + 2, window.y + window.height / 2);
+    assert!(!has_do_row(&mut h), "{}", h.text());
+
+    h.click(board.x + 1, board.bottom() - 4);
+    assert!(has_do_row(&mut h), "{}", h.text());
+}
+
+#[test]
+fn a_docked_help_window_without_the_focus_leaves_the_keys_of_the_screen_beside_it() {
+    for entry in FOOTER_SCREENS {
+        let mut h = docked(entry);
+        assert_eq!(h.app.settings().help_dock, DockSide::Right);
+        let row = last_row(&mut h);
+        assert!(row.contains("Esc"), "{entry:?}: {row:?}");
+    }
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 160, 50);
+    h.start_first_game();
+    h.type_char('?');
+    h.type_char('d');
+    assert!(has_do_row(&mut h), "{}", h.text());
+}

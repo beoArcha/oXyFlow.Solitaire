@@ -62,9 +62,9 @@ fn tags_rules_cover_all_kinds_and_exact_positions() {
     )));
 }
 
-#[test]
-fn win_trumpets_solo_and_fireworks_rules_pass_and_fail_at_exact_positions() {
-    let trumpets_ok = EXAMPLE_SHEET
+/// The example sheet as a trumpet piece: the brass plays the solo of its first and last section.
+pub(super) fn trumpet_sheet() -> String {
+    EXAMPLE_SHEET
         .replace("tags drums", "tags trumpets")
         .replace(
             "parts lead keys bass drums fireworks",
@@ -77,8 +77,12 @@ fn win_trumpets_solo_and_fireworks_rules_pass_and_fail_at_exact_positions() {
         .replace(
             "section outro\ndrums     | f > s:32*16 s:16*8 | p s:8 s:8 s:4 pp k:2 |",
             "section outro\nbrass     | C4:1 | C4:1 |",
-        );
-    assert_eq!(check_text(&trumpets_ok), Vec::new());
+        )
+}
+
+#[test]
+fn win_trumpets_solo_and_fireworks_rules_pass_and_fail_at_exact_positions() {
+    assert_eq!(check_text(&trumpet_sheet()), Vec::new());
 
     let bad_win = "\
 mst 1
