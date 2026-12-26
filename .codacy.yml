@@ -114,6 +114,14 @@ engines:
 # - src/priority/system.rs:60 — `SetThreadPriority` on the pseudo handle of this thread: as line 50.
 # - src/priority/system.rs:99 — `setpriority` (Linux and macOS): three integers; return value checked.
 
+# Ignored by the owner's decision (2026-12-26, pull request #891): rule "Detected 'unsafe' usage", seven
+# more calls of the same kind, audited in the same way; they are dismissed in the UI like the group above.
+# - src/console/refit.rs:221 and :230 — `SetThreadDpiAwarenessContext`: takes and gives back a context value.
+# - src/console/refit.rs:237 — `GetConsoleWindow`: no arguments; a null result is refused.
+# - src/console/refit.rs:246 — `IsWindowVisible`, `IsIconic`, `IsZoomed`: a closed window only gives 0.
+# - src/console/refit.rs:285 — `GetWindowRect`: the rectangle outlives the call.
+# - src/console/refit.rs:294 — `SetWindowPos`: a closed window only fails; the null neighbour is ignored.
+# - src/console/sizing/win.rs:227 — `SetConsoleWindowInfo`: the handle stays open and the rectangle outlives the call.
 # Dismissed in the UI (2026-12-03, O-132): rules "current_exe / args should not be used for security
 # operations", group D of the 2026-12-01 findings; the exact slugs are confirmed in the UI. No trust
 # decision reads these values. Revisit an entry if one ever does.

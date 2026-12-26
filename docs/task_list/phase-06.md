@@ -1,4 +1,4 @@
-# Phase 6 (0.6) — Themes as data, four-colour French, TriPeaks and game options
+# Phase 6 (0.5) — Themes as data, four-colour French, TriPeaks and game options
 
 Goal: themes and the interface size scale move to data files; the four-colour French card style and the TriPeaks game are added; the owner's game options are added to the games they belong to. Version 0.6.x.
 

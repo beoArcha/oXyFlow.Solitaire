@@ -32,7 +32,7 @@ macOS. The current version is 0.8: every game plays from start to finish.
   King and Ace, Canfield stock draw and column moves, and La Belle Lucie merci.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
   has proven winnable, and "New game from seed" offers three curated deals for each of five difficulty levels. During a
-  game, `w` asks whether this deal and the position you are in can still be won. All of this works in every game
+  game, `w` asks whether this deal and the position you are in can still be won. The solver works in every game
   except La Belle Lucie; the curated deals are offered only with the default rules.
 - **Help when you want it.** Hints that do not peek at face-down cards by default (Settings also offers rules-only or
   full-deal knowledge), a best move (`b`) that knows the hidden cards, a guide panel, a list of possible moves,
@@ -127,7 +127,7 @@ curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/bui
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
 ```
 
-`--list` only reports; run the script from a file with `--install` to install and build, or with `--no-audio` to build
+`--list` only reports; run the script from a file with `--install` to install and build, and add `--no-audio` to build
 without sound. The modes are described in [`build/README.md`](build/README.md).
 
 If you already have the tools (Rust through [rustup](https://rustup.rs) and a C toolchain; on Linux also `pkg-config`
@@ -149,7 +149,7 @@ the guide and the possible moves sit beside the board. Press `?` in the game for
 | Arrows (or `j` / `k` for down / up) | Move the cursor |
 | `Enter` or `Space` | Pick up cards, then drop them |
 | `Esc` | Put the cards back |
-| `s` | Turn stock; in Spider, Scorpion and Wasp, deal a row |
+| `s` | Turn stock; in Spider, deal a row; in Scorpion and Wasp, deal the last three cards |
 | `Shift+D` | Redeal the fans in La Belle Lucie |
 | `a` / `e` | Quick move the card under the cursor / the waste card |
 | `+` / `-` | Change run size |
@@ -166,7 +166,7 @@ the guide and the possible moves sit beside the board. Press `?` in the game for
 | `x` | Export the game to a JSON or TOML file |
 | `i` / `?` (`F1`) | How to play / help with every key |
 | `d` / `F6` | Dock / focus the help window |
-| `q` | Quit, after a question, from every screen |
+| `q` | Quit, after a question, from every screen; in a text field use `Ctrl+C` |
 
 The quick options (`o`) also switch the sound and the music and set their levels.
 

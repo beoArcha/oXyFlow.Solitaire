@@ -518,7 +518,7 @@ The version is `major.minor.patch`.
   `main` since the commit that last changed the `version` line of `metadata.toml`. Squash merges give one
   commit per merge, so every merge to `main` raises the patch by 1. Nobody edits it and no bot commits.
 - **Minor: raised by hand when a plan phase closes.** Each phase that closes raises it by one, right after its stable
-  release (phase 9 runs as 0.8.x and phase 10 as 0.9.x, see T-111; the task list says which phase is worked on; 1.0.0 is a later owner decision).
+  release (phase N runs as 0.(N−1).x: phase 9 as 0.8.x, phase 10 as 0.9.x, see T-111 and T-113; the task list says which phase is worked on; 1.0.0 is a later owner decision).
   One PR does it: set `version` to the next minor, such as `"0.9.0"`, in `metadata.toml`, run `cargo xtask sync-metadata` (it updates
   `[workspace.package]` in `Cargo.toml`), run `cargo build` so `Cargo.lock` follows, and change nothing else.
   Once that PR is merged the patch counts again from 0.

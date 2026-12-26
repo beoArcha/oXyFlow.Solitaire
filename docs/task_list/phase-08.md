@@ -1,4 +1,4 @@
-# Phase 8 (0.8) — Faster checks, better hints and Russian cards
+# Phase 8 (0.7) — Faster checks, better hints and Russian cards
 
 Goal: the checks, the developer tools and the tests become faster and better; the settings, the hints and the end of a game are improved; a JSON snapshot describes a game; the Russian and Portuguese card styles, two themes and the first part of five languages are added; the code is reviewed and cleaned, and the technical documentation describes it. The player site, the release files and the installers moved to phase 9 on 2026-12-04 (T-68). Version 0.8.x.
 

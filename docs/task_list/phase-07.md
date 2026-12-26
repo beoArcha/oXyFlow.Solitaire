@@ -1,8 +1,8 @@
-# Phase 7 (0.7) — Hungarian cards, Scorpion and the FreeCell family
+# Phase 7 (0.6) — Hungarian cards, Scorpion and the FreeCell family
 
 Goal: the third new card style after phase 4 (Hungarian suits), the next new games (Scorpion, Wasp, Three Blind Mice and the
 FreeCell family), and what a test release of the full game needs; alongside, the interface cards moved from phase 6.
-Version 0.7.x.
+Version 0.6.x; closing it raised the version to 0.7.0.
 
 Exit criteria:
 
