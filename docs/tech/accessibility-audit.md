@@ -8,7 +8,7 @@ code, or a measurement of the running game. No rule is missing. All twelve are m
 with a remark. The [findings](#findings-from-the-most-to-the-least-harmful) say what a player notices and what
 is proposed.
 
-One finding is open: a notice in the main menu is cut at 100×30.
+No finding is open.
 
 Screen readers are outside this audit: the game was not tested with any, and the player site says so.
 
@@ -18,7 +18,6 @@ Screen readers are outside this audit: the game was not tested with any, and the
 - [Status of every rule](#status-of-every-rule)
 - [Measured contrast by color depth](#measured-contrast-by-color-depth)
 - [Findings, from the most to the least harmful](#findings-from-the-most-to-the-least-harmful)
-  - [The notice after "Not now" is cut](#the-notice-after-not-now-is-cut)
 - [Findings that are fixed](#findings-that-are-fixed)
 - [Decisions about actions with one input path](#decisions-about-actions-with-one-input-path)
 - [Earlier contrast findings, measured again](#earlier-contrast-findings-measured-again)
@@ -55,7 +54,7 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 | ASCII mode draws only ASCII | `A11Y-07` | met | `accessibility_tests/focus.rs` and `accessibility_tests/board.rs` (signs); `glyphs/tests.rs`: `every_sign_in_the_texts_of_a_latin_or_cyrillic_locale_has_a_plain_one`; measured on 1,803 screens at 100×30 in 14 languages; letters of a language stay, also in the names of languages | none |
 | Reduced motion stops animations | `A11Y-08` | met, one limitation | `celebration/playback_tests.rs`: `reduced_motion_starts_on_final_static_frame_as_done`; `widgets/solver_work.rs`: `the_sign_moves_with_the_frame_and_stands_still_with_reduced_motion`; measured on the win screen for 6 s: no changed frame with it, 20 without | [auto-finish](#known-limitations-for-the-player-faq) |
 | Nothing is told by sound alone | `A11Y-09` | met | `accessibility_tests.rs`: `every_rejection_and_board_event_is_announced_in_every_offered_locale`; every refusal tried on the board and in the menus also gave a text or a visible reason | none |
-| Every control has a text label | `A11Y-10` | met, one notice is cut | `accessibility_tests/footer_labels.rs`; the `Now:` line names the card under the cursor in words | [the cut notice](#the-notice-after-not-now-is-cut) |
+| Every control has a text label | `A11Y-10` | met | `accessibility_tests/footer_labels.rs`; the `Now:` line names the card under the cursor in words | — |
 | Readable on real screens | `A11Y-11` | met | the owner went through the terminal matrix (U-03) by hand: everything OK, no remarks | none |
 
 Paths without a folder are under `crates/tui/src/`.
@@ -78,17 +77,12 @@ Card backs reach at least 4.87:1 against the table in every measured combination
 
 ## Findings, from the most to the least harmful
 
-Each finding names its rule, the place, what a player notices, and one of three proposals: fix in this card, own card, or known limitation.
-
-### The notice after "Not now" is cut
-
-- **Rule:** every control and message has a readable text (`A11Y-10`).
-- **Place:** the notice in the main menu at 100×30 after `Not now` in the low-vision offer.
-- **What a player notices:** `Low vision stays off. Turn it on in Settings, Sc...`: the name of the tab is missing.
-- **Proposal:** own card. It is already part of [P8-01](../task_list/phase-09.md).
+None is open.
 
 ## Findings that are fixed
 
+- **The notice after "Not now" was cut** in the main menu at 100×30 (`A11Y-10`). The text is shorter, and a test shows it whole in every
+  language (`screens/main_menu/banner_tests.rs`).
 - **Table colors at 16 colors hid marks and labels** in every theme, down to 1.0:1. The table now keeps the named color the player chose, and
   the marks, labels and card backs on it move to the nearest named color that meets its target (`theme/named_felt.rs`). High
   contrast and low vision need 7:1, which no text reaches on Blue or Red, so there the table is Cyan and light magenta.
