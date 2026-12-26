@@ -4,7 +4,8 @@
 
 use std::io;
 
-use oxysol_tui::app::ConsoleDisplay;
+use super::refit::GridFitter;
+use oxysol_tui::app::{ConsoleDisplay, WindowFit};
 use oxysol_tui::caps::Platform;
 use oxysol_tui::settings::TerminalKind;
 
@@ -24,6 +25,7 @@ pub fn terminal_kind(platform: Platform, env: &dyn Fn(&str) -> Option<String>) -
 #[derive(Debug, Default)]
 pub struct ConsoleWindow {
     entered: bool,
+    grid: GridFitter,
 }
 
 impl ConsoleDisplay for ConsoleWindow {
@@ -54,6 +56,10 @@ impl ConsoleDisplay for ConsoleWindow {
         }
         applied
     }
+
+    fn refit_window(&mut self) -> WindowFit {
+        self.grid.refit()
+    }
 }
 
 impl Drop for ConsoleWindow {
@@ -66,7 +72,14 @@ impl Drop for ConsoleWindow {
                 "the console stayed in full screen at exit"
             );
         }
+        self.grid.refit_at_exit();
     }
+}
+
+/// Whether the console of this process shows full screen now, whoever switched it.
+#[cfg(windows)]
+pub(super) fn is_full_screen() -> io::Result<bool> {
+    platform::is_full_screen()
 }
 
 /// Switches the console of this process to full screen or back to its window. A console that is not
@@ -145,7 +158,7 @@ mod platform {
         Ok(())
     }
 
-    fn is_full_screen() -> io::Result<bool> {
+    pub fn is_full_screen() -> io::Result<bool> {
         let mut mode = 0_u32;
         // SAFETY: `mode` is a valid u32 that outlives the call and is only written through the pointer.
         let read = unsafe { GetConsoleDisplayMode(&mut mode) };
@@ -239,6 +252,7 @@ mod tests {
         let mut window = ConsoleWindow::default();
         assert!(!window.set_full_screen(true));
         assert!(!window.set_window_size(130, 40));
+        assert_eq!(window.refit_window(), WindowFit::Kept);
         assert!(!window.entered);
     }
 }

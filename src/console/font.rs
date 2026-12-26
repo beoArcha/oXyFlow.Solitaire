@@ -104,6 +104,7 @@ impl FontZoom {
             FontStep::Larger | FontStep::Smaller => 0,
         };
         self.console.set_font(&font)?;
+        self.dirty = true;
         Ok(true)
     }
 }
@@ -183,7 +184,6 @@ impl ConsoleFont for FontZoom {
     }
 
     fn use_size(&mut self, height: Option<u16>) -> bool {
-        self.dirty = true;
         let result = self.console.font().and_then(|mut font| {
             match height.and_then(|height| i16::try_from(height).ok()) {
                 Some(height) => {
@@ -199,6 +199,7 @@ impl ConsoleFont for FontZoom {
         });
         match result {
             Ok(()) => {
+                self.dirty = true;
                 tracing::debug!(?height, "the console font size was applied");
                 true
             }
@@ -215,7 +216,7 @@ impl ConsoleFont for FontZoom {
 }
 
 impl Drop for FontZoom {
-    /// Sets the font back that the game changed (card font, face or size from Settings), so the
+    /// Sets the font back that the game changed (card font, face, or size from Settings or the keys), so the
     /// console is left as it was found.
     fn drop(&mut self) {
         if self.dirty || self.saved.is_some() {

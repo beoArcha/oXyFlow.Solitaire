@@ -143,7 +143,9 @@ impl App {
         app.refresh_menu_history();
         app.fit_sound_style();
         app.fit_card_styles();
+        app.note_cell_size();
         app.sync_console_look();
+        app.follow_cell_size();
         app.sync_full_screen();
         app.sync_window_size();
         app.sync_priority();

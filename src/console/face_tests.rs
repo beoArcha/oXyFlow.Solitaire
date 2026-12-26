@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::io;
 use std::rc::Rc;
 
-use oxysol_tui::app::{CardFontState, ConsoleFont};
+use oxysol_tui::app::{CardFontState, ConsoleFont, FontStep};
 
 use super::card_font::{CARD_FACE, face_name, face_units};
 use super::font::{Console, FontInfo, FontZoom};
@@ -156,6 +156,26 @@ fn the_font_the_game_found_comes_back_at_exit_whatever_was_changed() {
 #[test]
 fn nothing_is_touched_at_exit_when_the_game_changed_nothing() {
     let (state, zoom) = zoom();
+    drop(zoom);
+    assert!(state.borrow().sets.is_empty());
+}
+
+#[test]
+fn a_size_from_the_font_keys_is_put_back_at_exit_too() {
+    let (state, mut zoom) = zoom();
+    assert!(zoom.step(FontStep::Larger));
+    assert_eq!(shown(&state).1, 18);
+    drop(zoom);
+    assert_eq!(shown(&state), (FOUND.to_owned(), 16));
+}
+
+#[test]
+fn a_refused_size_leaves_nothing_to_put_back() {
+    let (state, mut zoom) = zoom();
+    state.borrow_mut().refuse = true;
+    assert!(!zoom.step(FontStep::Larger));
+    assert!(!zoom.use_size(Some(20)));
+    state.borrow_mut().refuse = false;
     drop(zoom);
     assert!(state.borrow().sets.is_empty());
 }

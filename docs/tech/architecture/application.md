@@ -64,8 +64,16 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   on start (`App::new`), on leaving full screen and when `window_size` changes while windowed. `ConsoleWindow` calls
   `console::set_owned_window_size`, which clamps to `GetLargestConsoleWindowSize` (`fit_window`) and applies buffer and
   window size on `CONOUT$` via `SetConsoleScreenBufferSize` / `SetConsoleWindowInfo` (with a VT `CSI 8;rows;cols t` fallback
-  while in the alternate screen buffer); `console::widen_owned_window()` still ensures at least 130 × 30 early in `main`. `FontFacts` carries `owns_window` and `full_screen_active` so Settings shows the row
+  while in the alternate screen buffer, where `SetConsoleWindowInfo` may report success and change nothing, so the size is read back); `console::widen_owned_window()` still ensures at least 130 × 30 early in `main`. `FontFacts` carries `owns_window` and `full_screen_active` so Settings shows the row
   unavailable with a true reason on unowned consoles or other terminals and explains when full screen defers the resize.
+- **Grid of the console window:** the classic console works out how many cells fill its window only when the rectangle of the window
+  changes. A full-screen or maximised window keeps its rectangle when the font changes, so the old grid would stay in the top left
+  corner or run off the screen. `ConsoleDisplay::refit_window` (`src/console/refit.rs`, `GridFitter`) then makes the window one
+  pixel shorter and puts it back, also in a console the game does not own, and does it once more at exit when the old font is back.
+  An ordinary window follows the font by itself. Only one the game owns is ever resized: when its grid outgrows
+  `GetLargestConsoleWindowSize` it is cut to that, and gets its size back when a smaller font leaves room. A hidden window (a console
+  drawn by another program, such as an editor) is left alone, and a minimised one is fitted after it is restored. The full-screen
+  state is read from the console, so full screen entered by the player's own Alt+Enter counts too.
 - **Console font (P3-16, T-35):** `src/console/font.rs`. `trait Console { fn font(&self) -> io::Result<FontInfo>; fn set_font(&mut self,
   font: &FontInfo) -> io::Result<()> }` is the only code that talks to the system; `ClassicConsole` implements it with
   `GetCurrentConsoleFontEx` / `SetCurrentConsoleFontEx` (kernel32, `extern "system"`, one justified `unsafe` each, no `windows-sys`) and

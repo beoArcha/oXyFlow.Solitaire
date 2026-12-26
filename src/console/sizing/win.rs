@@ -146,6 +146,15 @@ pub(super) fn query_console() -> Option<ConsoleHandle> {
     })
 }
 
+fn window_size(stdout: *mut c_void) -> Option<(u16, u16)> {
+    let mut info = ConsoleScreenBufferInfo::default();
+    // SAFETY: `stdout` is the open handle of the caller's `ConsoleHandle`; `info` is a writable CONSOLE_SCREEN_BUFFER_INFO that outlives the call.
+    if unsafe { GetConsoleScreenBufferInfo(stdout, &mut info) } == 0 {
+        return None;
+    }
+    window_size_of(&info)
+}
+
 fn set_buffer(stdout: *mut c_void, size: Coord) -> bool {
     // SAFETY: `stdout` is the open handle of the caller's `ConsoleHandle`; `size` goes by value and a bad one only fails.
     let ok = unsafe { SetConsoleScreenBufferSize(stdout, size) } != 0;
@@ -188,14 +197,11 @@ fn resize_with_vt(stdout: *mut c_void, target: (u16, u16)) -> bool {
     {
         return false;
     }
-    let mut info = ConsoleScreenBufferInfo::default();
-    // SAFETY: `stdout` is the same open handle; `info` is a writable CONSOLE_SCREEN_BUFFER_INFO that outlives the call.
-    if unsafe { GetConsoleScreenBufferInfo(stdout, &mut info) } == 0 {
-        return false;
-    }
-    window_size_of(&info) == Some(target)
+    window_size(stdout) == Some(target)
 }
 
+/// Gives the window `target` columns and rows. In the alternate screen buffer the console can accept
+/// `SetConsoleWindowInfo` and leave the window as it was, so the size is read back before it counts.
 pub(super) fn apply_window_size(
     handle: &ConsoleHandle,
     target: (u16, u16),
@@ -218,17 +224,20 @@ pub(super) fn apply_window_size(
         bottom: target_y - 1,
     };
     // SAFETY: `handle` keeps `stdout.0` open; `rect` is a SMALL_RECT that outlives the call and fits within `safe_buffer`.
-    if unsafe { SetConsoleWindowInfo(handle.stdout.0, 1, &rect) } == 0 {
-        let error = std::io::Error::last_os_error();
-        if !resize_with_vt(handle.stdout.0, target) {
-            tracing::debug!(
-                target_x,
-                target_y,
-                error = &error as &dyn std::error::Error,
-                "failed to resize console window"
-            );
-            return false;
-        }
+    let accepted = unsafe { SetConsoleWindowInfo(handle.stdout.0, 1, &rect) } != 0;
+    let refusal = (!accepted).then(std::io::Error::last_os_error);
+    let resized = accepted && window_size(handle.stdout.0) == Some(target);
+    if !resized && !resize_with_vt(handle.stdout.0, target) {
+        tracing::debug!(
+            target_x,
+            target_y,
+            accepted,
+            error = refusal
+                .as_ref()
+                .map(|error| error as &dyn std::error::Error),
+            "failed to resize console window"
+        );
+        return false;
     }
     let exact = Coord {
         x: target_x,

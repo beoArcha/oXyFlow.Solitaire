@@ -78,6 +78,19 @@ pub fn set_owned_window_size(_columns: u16, _rows: u16) -> bool {
     false
 }
 
+/// The size of the console window and the largest one the screen can show in the current font, both
+/// in columns and rows.
+#[cfg(windows)]
+pub(super) fn grid_and_largest() -> Option<((u16, u16), (u16, u16))> {
+    win::query_console().map(|handle| (handle.current, handle.largest))
+}
+
+/// The size of a console window can only be asked on Windows.
+#[cfg(not(windows))]
+pub(super) fn grid_and_largest() -> Option<((u16, u16), (u16, u16))> {
+    None
+}
+
 #[cfg(windows)]
 #[allow(
     unsafe_code,
