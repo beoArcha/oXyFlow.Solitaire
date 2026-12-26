@@ -55,7 +55,7 @@ tahy vyhrané hry jeden po druhém. Zastaví ho libovolná klávesa a vypnete ho
 - **Libovolná hlasitost myší:** posuvník se pohybuje po 5 %. Hodnotu mezi kroky napište jako číslo v Nastavení na kartě
   Zvuk.
 - **Plný kontrast v 16 barvách:** na světlých kartách mají plný kontrast jen černé barvy, a to i v režimu Slabý zrak.
-  Ostatní jsou nejméně výrazné, když je barva líce Světle šedý. Kontrast vlastního motivu hra kontroluje jen v plných
-  barvách.
+  Ostatní jsou nejméně výrazné, když je barva líce Světle šedý. Hra kontroluje barvy RGB vašeho vlastního motivu, nikoli
+  16 pojmenovaných barev.
 
 Pokud vám něco brání hrát, [napište nám](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

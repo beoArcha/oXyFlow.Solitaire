@@ -12,7 +12,7 @@ doorstaan.
 De scripts in `build/` controleren elke vereiste afhankelijkheid voordat ze bouwen en `oxysol` installeren in `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` op Windows):
 
-- `--check` — stopt bij de eerste ontbrekende afhankelijkheid, met een exitcode ongelijk aan nul.
+- `--check` — controleert alle afhankelijkheden, toont elk ontbrekend onderdeel met het bijbehorende installatiecommando en eindigt met code `1` als er iets ontbreekt.
 - `--list` — somt elke ontbrekende afhankelijkheid op, met het installatiecommando voor jouw systeem.
 - `--install` — vraagt voordat ontbrekende afhankelijkheden via je pakketbeheerder worden geïnstalleerd, controleert
   opnieuw en bouwt alleen als

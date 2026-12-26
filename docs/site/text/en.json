@@ -121,7 +121,7 @@
         "If Windows shows <b>“Windows protected your PC”</b>, click <b>More info</b>, then <b>Run anyway</b>."
       ],
       "update": "Download the new installer and run it. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
-      "remove": "Open Settings, Apps, Installed apps, find oXySol and choose <b>Uninstall</b>. Your saved games stay in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> until you delete that folder. Without installing: delete the folder of the game."
+      "remove": "Open Settings, Apps, Installed apps, find oXySol and choose <b>Uninstall</b>. Your saved games stay in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> until you delete that folder. If installed, the oXySol Mono card font remains for your user account. To remove it, open Settings, Personalization, Fonts. Without installing: delete the folder of the game."
     },
     "mac": {
       "name": "Mac",

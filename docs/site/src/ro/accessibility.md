@@ -55,7 +55,7 @@ mutări ale unui joc câștigat. Orice tastă o oprește și o poți dezactiva d
 - **Orice nivel de sunet cu mouse-ul:** cursorul se mișcă în pași de 5%. Pentru un nivel intermediar, scrie numărul în
   Setări, Sunet.
 - **Contrast complet în 16 culori:** pe cărțile deschise, doar culorile negre au contrast complet, chiar și cu Vedere
-  scăzută. Celelalte se văd cel mai slab când culoarea feței este Gri deschis. Jocul verifică contrastul propriei tale
-  teme doar în Culoare reală.
+  scăzută. Celelalte se văd cel mai slab când culoarea feței este Gri deschis. Jocul verifică culorile RGB ale propriei tale
+  teme, nu cele 16 culori numite.
 
 Dacă ceva te împiedică să joci, [spune-ne](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

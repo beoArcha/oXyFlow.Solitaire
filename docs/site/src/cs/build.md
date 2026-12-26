@@ -11,7 +11,7 @@ Sestavujete větev `release`, ve které je poslední commit, jenž prošel úpln
 Skripty ve složce `build/` zkontrolují každou požadovanou závislost, než sestaví a nainstalují `oxysol` do `~/.cargo/bin`
 (ve Windows do `%USERPROFILE%\.cargo\bin`):
 
-- `--check` — zastaví se u první chybějící závislosti s nenulovým kódem ukončení.
+- `--check` — zkontroluje všechny závislosti, vypíše každou chybějící položku s instalačním příkazem a skončí kódem `1`, pokud něco chybí.
 - `--list` — vypíše každou chybějící závislost a instalační příkaz pro váš systém.
 - `--install` — nejdřív se zeptá, než nainstaluje chybějící závislosti pomocí vašeho správce balíčků, zkontroluje je znovu
   a sestaví hru jen tehdy, když druhá kontrola projde.

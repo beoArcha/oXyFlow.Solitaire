@@ -121,7 +121,7 @@
         "Jeśli Windows pokaże <b>„System Windows ochronił ten komputer”</b>, kliknij <b>Więcej informacji</b>, a potem <b>Uruchom mimo to</b>."
       ],
       "update": "Pobierz nowy instalator i uruchom go. Gry, statystyki i ustawienia zostaną. Bez instalowania: rozpakuj nowy folder i skopiuj do niego folder <b>data</b> ze starego.",
-      "remove": "Otwórz Ustawienia, Aplikacje, Zainstalowane aplikacje, znajdź oXySol i wybierz <b>Odinstaluj</b>. Zapisane gry zostają w <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dopóki nie usuniesz tego folderu. Bez instalowania: usuń folder z grą."
+      "remove": "Otwórz Ustawienia, Aplikacje, Zainstalowane aplikacje, znajdź oXySol i wybierz <b>Odinstaluj</b>. Zapisane gry zostają w <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dopóki nie usuniesz tego folderu. Jeśli jest zainstalowana, czcionka kart oXySol Mono pozostaje na Twoim koncie użytkownika. Aby ją usunąć, otwórz Ustawienia, Personalizacja, Czcionki. Bez instalowania: usuń folder z grą."
     },
     "mac": {
       "name": "Mac",

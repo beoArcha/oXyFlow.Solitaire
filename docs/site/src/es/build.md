@@ -11,7 +11,7 @@ Compilas la rama `release`, que contiene el último commit que pasó la comproba
 Los scripts en `build/` comprueban cada dependencia necesaria antes de compilar e instalar `oxysol` en `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` en Windows):
 
-- `--check` — se detiene en la primera dependencia que falte, con un código de salida distinto de cero.
+- `--check` — comprueba todas las dependencias, muestra cada parte que falte con su comando de instalación y termina con el código `1` si falta algo.
 - `--list` — enumera cada dependencia que falte y el comando de instalación para tu sistema.
 - `--install` — pide confirmación antes de instalar las dependencias que falten con tu gestor de paquetes, vuelve a
   comprobar y compila solo si la segunda comprobación pasa.

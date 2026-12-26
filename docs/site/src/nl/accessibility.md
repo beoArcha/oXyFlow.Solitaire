@@ -54,7 +54,7 @@ een gewonnen spel nog steeds een voor een. Elke toets stopt het, en je zet het u
 - **Elk geluidsniveau met de muis:** de schuifregelaar gaat in stappen van 5%. Typ voor een niveau daartussen het getal
   in Instellingen, Geluid.
 - **Volledig contrast in 16 kleuren:** op lichte kaarten hebben alleen de zwarte kaartkleuren volledig contrast, ook bij
-  Slechtziendheid. De andere zijn het zwakst met Lichtgrijs als kleur van de voorkant. Het contrast van je eigen thema
-  controleert het spel alleen in true color.
+  Slechtziendheid. De andere zijn het zwakst met Lichtgrijs als kleur van de voorkant. Het spel controleert de RGB-kleuren
+  van je eigen thema, niet de 16 benoemde kleuren.
 
 Als iets je belet om te spelen, [vertel het ons](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

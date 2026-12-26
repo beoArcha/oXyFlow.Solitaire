@@ -8,7 +8,7 @@
 
 `build/` 中的脚本会先检查所有必需的依赖项，再把 `oxysol` 构建并安装到 `~/.cargo/bin`（Windows 上为 `%USERPROFILE%\.cargo\bin`）：
 
-- `--check` — 发现缺少依赖项时立即停止，并返回非零退出码。
+- `--check` — 检查所有依赖项，输出每个缺少的部分及其安装命令，如果有缺失则以代码 `1` 退出。
 - `--list` — 列出所有缺少的依赖项以及适用于当前系统的安装命令。
 - `--install` — 通过系统的包管理器安装缺少的依赖项之前会先询问，随后重新检查，只有第二次检查通过才会构建。
 - `--no-audio` — 在 Linux 上跳过 ALSA/`pkg-config` 检查，并使用 `--no-default-features` 构建。

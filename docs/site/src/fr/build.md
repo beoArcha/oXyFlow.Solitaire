@@ -10,7 +10,7 @@ Vous compilez la branche `release`, qui contient le dernier commit ayant passé 
 Les scripts du dossier `build/` vérifient chaque dépendance requise avant de compiler et d’installer `oxysol` dans `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` sous Windows) :
 
-- `--check` — s’arrête à la première dépendance manquante, avec un code de sortie non nul.
+- `--check` — vérifie toutes les dépendances, affiche chaque élément manquant avec sa commande d’installation et se termine avec le code `1` si quelque chose manque.
 - `--list` — liste chaque dépendance manquante et la commande d’installation pour votre système.
 - `--install` — demande avant d’installer les dépendances manquantes via votre gestionnaire de paquets, revérifie, et ne compile que si la seconde vérification réussit.
 - `--no-audio` — ignore la vérification ALSA/`pkg-config` sous Linux et compile avec `--no-default-features`.

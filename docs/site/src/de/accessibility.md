@@ -57,8 +57,8 @@ Einstellungen, Spielablauf, ausschalten.
 - **Jede Lautstärke mit der Maus:** Der Regler bewegt sich in Schritten von 5 %. Für einen Wert dazwischen gib die Zahl
   in den Einstellungen, Ton, ein.
 - **Voller Kontrast mit 16 Farben:** Auf hellen Karten haben nur die schwarzen Kartenfarben vollen Kontrast, auch im
-  Sehhilfemodus. Die anderen sind bei der Vorderseitenfarbe Hellgrau am schwächsten. Bei einem eigenen Design prüft das
-  Spiel den Kontrast nur in True Color.
+  Sehhilfemodus. Die anderen sind bei der Vorderseitenfarbe Hellgrau am schwächsten. Das Spiel prüft die RGB-Farben deines
+  eigenen Designs, nicht die 16 benannten Farben.
 
 Wenn dich etwas am Spielen hindert, sag es uns bitte über
 [die Fehlerliste](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

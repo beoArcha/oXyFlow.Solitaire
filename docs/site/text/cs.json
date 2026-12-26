@@ -121,7 +121,7 @@
         "Jestliže Windows zobrazí <b>„Systém Windows ochránil váš počítač“</b>, klikněte na <b>Další informace</b> a potom na <b>Přesto spustit</b>."
       ],
       "update": "Stáhněte nový instalátor a spusťte ho. Vaše hry, statistiky a nastavení zůstanou zachovány. Bez instalace: rozbalte novou složku a zkopírujte do ní složku <b>data</b> ze staré.",
-      "remove": "Otevřete Nastavení, Aplikace, Nainstalované aplikace, najděte oXySol a zvolte <b>Odinstalovat</b>. Vaše uložené hry zůstanou v <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dokud tuto složku neodstraníte. Bez instalace: odstraňte složku hry."
+      "remove": "Otevřete Nastavení, Aplikace, Nainstalované aplikace, najděte oXySol a zvolte <b>Odinstalovat</b>. Vaše uložené hry zůstanou v <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dokud tuto složku neodstraníte. Pokud je nainstalované, písmo karet oXySol Mono zůstane ve vašem uživatelském účtu. Odstraníte ho v Nastavení, Přizpůsobení, Písma. Bez instalace: odstraňte složku hry."
     },
     "mac": {
       "name": "Mac",

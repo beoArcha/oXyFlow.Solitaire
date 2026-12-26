@@ -57,7 +57,7 @@ Permainan.
 - **Tingkat suara apa pun dengan tetikus:** penggeser bergerak dalam langkah 5%. Untuk tingkat di antaranya, ketik
   angkanya di Pengaturan, Suara.
 - **Kontras penuh dalam 16 warna:** pada kartu berwarna terang, hanya jenis kartu hitam yang punya kontras penuh, juga
-  dengan Penglihatan rendah. Yang lain paling lemah dengan warna muka Abu muda. Permainan memeriksa kontras tema Anda
-  sendiri hanya dalam Warna asli.
+  dengan Penglihatan rendah. Yang lain paling lemah dengan warna muka Abu muda. Permainan memeriksa warna RGB tema Anda
+  sendiri, bukan 16 warna bernama.
 
 Jika sesuatu membuat Anda tidak bisa bermain, silakan [beri tahu kami](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

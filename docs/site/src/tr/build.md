@@ -11,7 +11,7 @@ Betikler ve seçenekleri tam olarak
 `build/` içindeki betikler, `oxysol` programını `~/.cargo/bin` (Windows'ta `%USERPROFILE%\.cargo\bin`) içine
 derleyip kurmadan önce gerekli her bileşeni denetler:
 
-- `--check` — eksik ilk bileşende sıfır olmayan çıkış koduyla durur.
+- `--check` — tüm bileşenleri denetler, eksik her parçayı kurulum komutuyla yazdırır ve bir şey eksikse `1` çıkış koduyla sonlanır.
 - `--list` — eksik her bileşeni ve sisteminiz için kurulum komutunu listeler.
 - `--install` — eksik bileşenleri paket yöneticinizle kurmadan önce sorar, yeniden denetler ve yalnızca ikinci denetim
   geçerse derler.

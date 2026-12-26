@@ -12,7 +12,7 @@ macOS bestanden hat.
 Die Skripte in `build/` prüfen jede benötigte Abhängigkeit, bevor sie `oxysol` bauen und nach `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` unter Windows) installieren:
 
-- `--check` — hält bei der ersten fehlenden Abhängigkeit mit einem Exit-Code ungleich null an.
+- `--check` — prüft alle Abhängigkeiten, gibt alle fehlenden Teile mit ihrem Installationsbefehl aus und endet mit Code `1`, wenn etwas fehlt.
 - `--list` — listet alle fehlenden Abhängigkeiten und den Installationsbefehl für dein System auf.
 - `--install` — fragt vor der Installation fehlender Abhängigkeiten über deinen Paketmanager nach, prüft erneut und
   baut nur, wenn die zweite Prüfung besteht.

@@ -53,8 +53,8 @@ hamlelerini yine de tek tek oynar. Herhangi bir tuş onu durdurur; Ayarlar, Oyna
 - **Fareyle istenen her ses düzeyi:** Kaydırıcı %5'lik adımlarla ilerler. Aradaki bir düzey için sayıyı Ayarlar, Ses'te
   yazın.
 - **16 renkte tam kontrast:** Açık renkli kartlarda, Az görme açıkken de yalnızca siyah takımların kontrastı tamdır.
-  Diğerleri en zor, yüz rengi Açık gri olduğunda seçilir. Oyun, kendi temanızın kontrastını yalnızca Gerçek renk modunda
-  denetler.
+  Diğerleri en zor, yüz rengi Açık gri olduğunda seçilir. Oyun, kendi temanızın RGB renklerini denetler, 16 adlandırılmış
+  rengi değil.
 
 Sizi oynamaktan alıkoyan bir şey varsa lütfen
 [bize yazın](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

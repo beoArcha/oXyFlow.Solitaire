@@ -11,7 +11,7 @@ You build the `release` branch, which holds the last commit that passed the full
 The scripts in `build/` check every required dependency before building and installing `oxysol` into `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` on Windows):
 
-- `--check` — stops at the first missing dependency with a non-zero exit code.
+- `--check` — checks every dependency, prints every missing part with its install command, and exits with code `1` if anything is missing.
 - `--list` — lists every missing dependency and the install command for your system.
 - `--install` — asks before installing missing dependencies via your package manager, re-checks, and builds only if
   the second check passes.
