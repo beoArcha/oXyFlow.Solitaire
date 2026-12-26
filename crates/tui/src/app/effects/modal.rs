@@ -2,7 +2,6 @@
 //! closing the modal again.
 
 use super::super::{App, Modal};
-use crate::action::Screen;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::celebration;
 use crate::widgets::overlay::dock::DockState;
@@ -89,8 +88,6 @@ impl App {
         self.settle_player();
         self.dock = DockState::default();
         self.screens.board.set_covered(false);
-        if self.screen == Screen::Board {
-            self.screens.board.resume_clock(self.now);
-        }
+        self.sync_clock();
     }
 }

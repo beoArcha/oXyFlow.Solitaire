@@ -160,7 +160,7 @@ fn j_hlp_08_the_wheel_scrolls_the_window_while_the_board_keeps_the_keys() {
 }
 
 #[test]
-fn j_hlp_08_a_card_let_go_over_the_window_stays_picked_up_and_its_drag_is_over() {
+fn j_hlp_08_a_card_let_go_over_the_window_goes_back_and_its_drag_is_over() {
     let folder = folder();
     let mut h = docked(&folder);
     let inside = (window(&mut h).x + 5, 10);
@@ -168,11 +168,13 @@ fn j_hlp_08_a_card_let_go_over_the_window_stays_picked_up_and_its_drag_is_over()
     let left = MouseButton::Left;
     h.mouse(MouseEventKind::Down(left), source);
     h.mouse(MouseEventKind::Drag(left), inside);
-    h.mouse(MouseEventKind::Up(left), inside);
     assert!(h.app.board().marks().selected.is_some());
+    h.mouse(MouseEventKind::Up(left), inside);
+    assert!(h.app.board().marks().selected.is_none());
     assert_hidden(&mut h, HELP_FOCUS);
     h.mouse(MouseEventKind::Up(left), target);
     assert_eq!(moves(&h), 0);
+    h.click(source.0, source.1);
     h.click(target.0, target.1);
     assert_eq!(moves(&h), 1);
 }

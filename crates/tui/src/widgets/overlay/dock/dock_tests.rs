@@ -80,8 +80,8 @@ fn only_the_help_window_is_dockable() {
     assert!(dock_view::is_dockable(&Modal::Help(
         HelpWindow::for_command_line()
     )));
-    assert!(!dock_view::is_dockable(&Modal::pause(true)));
-    assert!(dock_view::centred_frame(&Modal::pause(true), SCREEN_130).is_none());
+    assert!(!dock_view::is_dockable(&Modal::pause()));
+    assert!(dock_view::centred_frame(&Modal::pause(), SCREEN_130).is_none());
 }
 
 #[test]

@@ -318,6 +318,7 @@ fn every_dialog_closes_and_confirm_takes_yes_by_keyboard() {
     ));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none());
+    h.type_char('s');
     h.type_char('R');
     h.press(KeyCode::Right);
     assert!(matches!(

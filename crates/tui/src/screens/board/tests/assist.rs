@@ -262,11 +262,11 @@ fn a_refused_undo_counts_nothing() {
 fn a_new_game_starts_with_zero_counters() {
     let mut h = start(KLONDIKE, SEED);
     play_script(&mut h);
-    h.app.apply(Effect::Start {
+    h.app.apply(Effect::GiveUp(Box::new(Effect::Start {
         variant: KLONDIKE,
         seed: Some(SEED + 1),
         undo_allowed: true,
-    });
+    })));
     assert_eq!(board(&h).assist(), AssistCounters::default());
     assert_eq!(
         h.storage.borrow().history[1].counters.assist,

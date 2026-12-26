@@ -22,8 +22,8 @@ pub enum DialogRequest<E> {
     Player,
     /// The win dialog for the solved game.
     Win,
-    /// The pause dialog; `undo_allowed` picks the restart confirmation wording.
-    Pause { undo_allowed: bool },
+    /// The pause dialog.
+    Pause,
     /// A yes/no question; `prompt` is a localization key and `on_yes` runs on confirmation.
     Confirm {
         prompt: &'static str,

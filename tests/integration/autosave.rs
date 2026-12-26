@@ -112,6 +112,9 @@ fn dealing_over_a_save_records_the_old_game_as_abandoned() {
     player.press(KeyCode::Esc);
     open_main_menu(&mut player, "new_game", true);
     player.press(KeyCode::Enter);
+    assert_eq!(position(&player), Some(2), "the question comes first");
+    player.press(KeyCode::Left);
+    player.press(KeyCode::Enter);
     assert_eq!(position(&player), Some(0));
     drop(player);
 

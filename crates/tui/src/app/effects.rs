@@ -54,23 +54,12 @@ impl App {
         match effect {
             Effect::None => {}
             Effect::Goto(screen) => self.leave_or_ask(screen),
-            Effect::Start {
-                variant,
-                seed,
-                undo_allowed,
-            } => {
-                let options = self.settings.game_options.for_variant(variant);
-                self.start_game(variant, seed, options, undo_allowed);
+            deal @ (Effect::Start { .. } | Effect::Replay { .. } | Effect::SameSeed) => {
+                self.deal_or_ask(deal);
             }
-            Effect::Replay {
-                variant,
-                seed,
-                options,
-                undo_allowed,
-            } => self.start_game(variant, Some(seed), options, undo_allowed),
+            Effect::GiveUp(deal) => self.deal(*deal),
             Effect::SearchStep(command) => self.search_step(command),
             Effect::Resume => self.resume_game(),
-            Effect::SameSeed => self.same_seed(),
             Effect::Restart => {
                 if self.restart_game()
                     && let Some(variant) = self.screens.board.session().map(Session::variant)

@@ -165,7 +165,7 @@ fn j_glb_04_ctrl_c_asks_above_the_pause_and_a_second_answer_quits() {
 
         ctrl_c(&mut h);
         assert!(h.text().contains(QUESTION));
-        assert_eq!(h.modal(), Some(&Modal::pause(true)));
+        assert_eq!(h.modal(), Some(&Modal::pause()));
         assert!(!h.should_quit());
         h.advance_secs(5);
         h.press(KeyCode::Esc);
@@ -174,7 +174,7 @@ fn j_glb_04_ctrl_c_asks_above_the_pause_and_a_second_answer_quits() {
         ctrl_c(&mut h);
         answer(&mut h);
         assert!(h.should_quit());
-        assert_eq!(h.modal(), Some(&Modal::pause(true)));
+        assert_eq!(h.modal(), Some(&Modal::pause()));
     }
 }
 

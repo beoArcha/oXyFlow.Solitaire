@@ -2,7 +2,7 @@
 //! has the keys, and whether the board clock runs. The layout and the keys themselves are in
 //! `widgets::overlay`; this file only asks them and applies the answers.
 
-use ratatui::crossterm::event::{KeyEvent, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{KeyEvent, KeyEventKind, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
 use super::{App, Modal};
@@ -41,26 +41,37 @@ impl App {
         self.sync_clock();
     }
 
-    /// Stops the board clock while a modal takes the keys, and runs it while the board has them.
+    /// Runs the board clock while the player can play: the board is shown and has the keys, no quit
+    /// question is open and the size notice does not cover it. Stops it otherwise.
     pub(super) fn sync_clock(&mut self) {
-        if self.modal_takes_keys() || self.quit_asked.is_some() {
-            self.screens.board.pause_clock(self.now);
-        } else if self.screen == Screen::Board {
+        let playable = self.screen == Screen::Board
+            && !self.modal_takes_keys()
+            && self.quit_asked.is_none()
+            && !self.too_small();
+        if playable {
             self.screens.board.resume_clock(self.now);
+        } else {
+            self.screens.board.pause_clock(self.now);
         }
     }
 
-    /// Lets a press held by the docked window go unless `input` continues or ends it.
-    pub(super) fn settle_docked_press(&mut self, input: &Input) {
+    /// Lets a press held by the docked window or by the board go unless `input` continues or ends
+    /// it: its release may never come, as when a dialog opens over it or the pointer leaves the
+    /// terminal.
+    pub(super) fn settle_presses(&mut self, input: &Input) {
         let goes_on = match input {
             Input::Tick => true,
             Input::Mouse(event) => matches!(
                 event.kind,
                 MouseEventKind::Drag(MouseButton::Left) | MouseEventKind::Up(MouseButton::Left)
             ),
-            Input::Key(_) | Input::Resize(..) => false,
+            Input::Key(key) => key.kind == KeyEventKind::Release,
+            Input::Resize(..) => false,
         };
-        self.dock.holds_press &= goes_on;
+        if !goes_on {
+            self.dock.holds_press = false;
+            self.screens.board.forget_drag();
+        }
     }
 
     /// Moves the help window to the next side (centre, right, left) and remembers the choice.

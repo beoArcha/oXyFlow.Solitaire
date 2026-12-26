@@ -209,12 +209,9 @@ impl App {
         }
     }
 
-    /// Shows the board; a modal that is open keeps the clock stopped.
+    /// Shows the board; a modal that takes the keys keeps the clock stopped.
     pub(super) fn enter_board(&mut self) {
         self.goto(Screen::Board);
         self.show_full_screen_hint();
-        if self.modal.is_some() {
-            self.screens.board.pause_clock(self.now);
-        }
     }
 }

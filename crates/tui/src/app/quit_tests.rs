@@ -466,7 +466,7 @@ fn q_asks_over_every_window_and_no_brings_the_window_back() {
         || DialogRequest::QuickOptions,
         || DialogRequest::Player,
         || DialogRequest::Win,
-        || DialogRequest::Pause { undo_allowed: true },
+        || DialogRequest::Pause,
         || DialogRequest::confirm("board.confirm.restart", Effect::Restart),
         || DialogRequest::alert("board.error.blocked"),
         || DialogRequest::NoMoves { can_undo: true },

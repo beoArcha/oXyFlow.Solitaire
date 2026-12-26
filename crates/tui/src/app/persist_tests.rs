@@ -84,11 +84,11 @@ fn dealing_another_game_over_a_save_abandons_it() {
     let mut h = started();
     h.type_char('s');
     h.advance(12);
-    h.app.apply(Effect::Start {
+    h.app.apply(Effect::GiveUp(Box::new(Effect::Start {
         variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: Some(3),
         undo_allowed: true,
-    });
+    })));
     let storage = h.storage.borrow();
     assert_eq!(storage.history.len(), 2);
     assert_eq!(
@@ -111,11 +111,11 @@ fn an_abandoned_game_records_its_moves_with_undo_taking_a_move_back() {
     h.type_char('s');
     h.type_char('s');
     h.type_char('u');
-    h.app.apply(Effect::Start {
+    h.app.apply(Effect::GiveUp(Box::new(Effect::Start {
         variant: Variant::FreeCell(oxysol_core::FreeCellRules::Classic),
         seed: Some(3),
         undo_allowed: true,
-    });
+    })));
     let storage = h.storage.borrow();
     assert_eq!(storage.history[0].moves, Some(2));
     assert!(storage.history[0].undo_allowed);

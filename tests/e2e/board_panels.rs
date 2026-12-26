@@ -369,7 +369,7 @@ fn j_brd_21_the_pause_hides_the_board_and_stops_the_clock() {
             h.advance_secs(10);
             assert!(h.text().contains("Time 0:10"));
             pause(&mut h);
-            assert_eq!(h.modal(), Some(&Modal::pause(true)));
+            assert_eq!(h.modal(), Some(&Modal::pause()));
             h.advance_secs(60);
             let paused = h.text();
             assert!(paused.contains("Time 0:10"), "{paused}");

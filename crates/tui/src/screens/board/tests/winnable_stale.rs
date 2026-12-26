@@ -74,7 +74,8 @@ fn a_new_game_while_an_answer_is_shown_clears_it() {
     ask_after_a_move(&mut h);
     answered(&mut h);
     assert!(h.text().contains(HERE_NO));
-    h.app.apply(start(KLONDIKE, SEED + 1));
+    h.app
+        .apply(Effect::GiveUp(Box::new(start(KLONDIKE, SEED + 1))));
     forgotten(&mut h, "a new game");
 }
 
@@ -133,7 +134,8 @@ fn an_answer_ready_at_the_input_that_moves_is_not_given_to_the_new_position() {
 #[test]
 fn an_answer_ready_when_another_game_starts_is_not_given_to_it() {
     let mut h = with_a_ready_answer();
-    h.app.apply(start(KLONDIKE, SEED + 1));
+    h.app
+        .apply(Effect::GiveUp(Box::new(start(KLONDIKE, SEED + 1))));
     h.send(Input::Tick);
     forgotten(&mut h, "the new game");
     assert_ne!(h.app.board().deal(), DealCheck::Known(Proof::Winnable));

@@ -299,13 +299,7 @@ fn alert_and_pause_draw_their_text_and_buttons() {
     assert!(text.contains("Notice"));
     assert!(text.contains(&focused(true, "OK")));
 
-    let terminal = render(
-        &Modal::pause(true),
-        caps(true),
-        Locale::EnUs,
-        (100, 30),
-        now,
-    );
+    let terminal = render(&Modal::pause(), caps(true), Locale::EnUs, (100, 30), now);
     let text = text_of(&terminal);
     assert!(text.contains("Paused"));
     assert!(text.contains(&focused(true, "Continue")));

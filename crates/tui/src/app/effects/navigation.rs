@@ -31,11 +31,7 @@ impl App {
         if screen == Screen::Achievements {
             self.refresh_achievements();
         }
-        if screen == Screen::Board && self.modal.is_none() {
-            self.screens.board.resume_clock(self.now);
-        } else {
-            self.screens.board.pause_clock(self.now);
-        }
+        self.sync_clock();
     }
 
     fn refresh_stats(&mut self) {

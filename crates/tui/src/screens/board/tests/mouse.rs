@@ -4,7 +4,9 @@
 use std::time::Duration;
 
 use oxysol_core::{DrawCount, PileRef, PyramidRules, Variant};
-use ratatui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
 use ratatui::layout::Rect;
 
 use super::*;
@@ -268,7 +270,144 @@ fn a_release_outside_the_board_moves_nothing() {
     drag_to(&mut h, HEADER);
     release(&mut h, HEADER);
     assert_eq!(moves_made(&h), 0);
-    assert!(targets(&h).contains(&to));
+    assert!(targets(&h).is_empty(), "the card goes back");
+    assert_eq!(cursor(&h), (from, usize::from(count)));
+    assert_eq!(status(&h), None);
+
+    press(&mut h, source);
+    assert_eq!(moves_made(&h), 0, "the next press is no double click");
+    assert!(board(&h).carrying());
+    let cell = must(pile_cell(&h, to));
+    drag_to(&mut h, cell);
+    release(&mut h, cell);
+    assert_eq!(moves_made(&h), 1);
+}
+
+#[test]
+fn a_release_on_an_illegal_target_puts_the_card_back_and_says_why() {
+    let mut h = start(KLONDIKE, 5);
+    let (from, to, count) = first_move(&h);
+    let source = must(card_cell(&h, from, pile_len(&h, from) - usize::from(count)));
+    press(&mut h, source);
+    let accepted = targets(&h);
+    let refusing = (0..7)
+        .map(PileRef::Tableau)
+        .find(|pile| *pile != from && !accepted.contains(pile));
+    let cell = must(refusing.and_then(|pile| pile_cell(&h, pile)));
+    drag_to(&mut h, cell);
+    release(&mut h, cell);
+    assert_eq!(moves_made(&h), 0);
+    assert!(!board(&h).carrying());
+    assert_eq!(cursor(&h), (from, usize::from(count)));
+    assert_eq!(status(&h), Some("board.error.target_rejects"));
+
+    press(&mut h, source);
+    assert_eq!(moves_made(&h), 0, "the next press is no double click");
+    assert!(board(&h).carrying());
+    let cell = must(pile_cell(&h, to));
+    release(&mut h, cell);
+    assert_eq!(moves_made(&h), 1);
+}
+
+/// What happens instead of the release of a drag, with its name.
+type LostRelease = (&'static str, fn(&mut Harness));
+
+#[test]
+fn a_release_that_was_lost_ends_the_drag_and_leaves_the_card_in_hand() {
+    let losses: [LostRelease; 4] = [
+        ("pause", |h| {
+            h.type_char('p');
+            h.press(KeyCode::Esc);
+        }),
+        ("help", |h| {
+            h.type_char('?');
+            h.press(KeyCode::Esc);
+        }),
+        ("resize", |h| {
+            h.resize(90, 20);
+            h.resize(120, 40);
+        }),
+        ("pointer outside", |h| {
+            send(h, MouseEventKind::Moved, HEADER);
+        }),
+    ];
+    for (name, lose) in losses {
+        let mut h = start(KLONDIKE, 5);
+        let (from, to, count) = first_move(&h);
+        let source = must(card_cell(&h, from, pile_len(&h, from) - usize::from(count)));
+        press(&mut h, source);
+        lose(&mut h);
+        h.lines();
+        assert!(h.app.modal().is_none(), "{name}");
+        let target = must(pile_cell(&h, to));
+        release(&mut h, HEADER);
+        release(&mut h, target);
+        assert_eq!(moves_made(&h), 0, "{name}: a stray release plays nothing");
+        assert!(board(&h).carrying(), "{name}: nor does it drop the card");
+        click(&mut h, target);
+        assert_eq!(moves_made(&h), 1, "{name}: a click still drops the card");
+    }
+}
+
+#[test]
+fn a_key_in_the_middle_of_a_drag_turns_it_into_click_and_click() {
+    let mut h = start(KLONDIKE, 5);
+    let (from, to, count) = first_move(&h);
+    let source = must(card_cell(&h, from, pile_len(&h, from) - usize::from(count)));
+    let target = must(pile_cell(&h, to));
+    press(&mut h, source);
+    drag_to(&mut h, target);
+    h.press(KeyCode::F(12));
+    drag_to(&mut h, target);
+    release(&mut h, target);
+    assert_eq!(moves_made(&h), 0);
+    assert!(board(&h).carrying());
+    click(&mut h, target);
+    assert_eq!(moves_made(&h), 1);
+}
+
+#[test]
+fn letting_a_key_go_does_not_end_a_drag() {
+    let mut h = start(KLONDIKE, 5);
+    let (from, to, count) = first_move(&h);
+    let source = must(card_cell(&h, from, pile_len(&h, from) - usize::from(count)));
+    let target = must(pile_cell(&h, to));
+    press(&mut h, source);
+    h.send(Input::Key(KeyEvent::new_with_kind(
+        KeyCode::Char('s'),
+        KeyModifiers::NONE,
+        KeyEventKind::Release,
+    )));
+    release(&mut h, target);
+    assert_eq!(moves_made(&h), 1);
+}
+
+#[test]
+fn a_second_click_on_an_illegal_target_keeps_the_pick() {
+    let mut h = start(KLONDIKE, 5);
+    let (from, _, count) = first_move(&h);
+    let source = must(card_cell(&h, from, pile_len(&h, from) - usize::from(count)));
+    click(&mut h, source);
+    let accepted = targets(&h);
+    let refusing = (0..7)
+        .map(PileRef::Tableau)
+        .find(|pile| *pile != from && !accepted.contains(pile));
+    let cell = must(refusing.and_then(|pile| pile_cell(&h, pile)));
+    click(&mut h, cell);
+    assert!(board(&h).carrying());
+}
+
+#[test]
+fn a_click_right_after_a_right_click_put_the_card_back_is_no_double_click() {
+    let mut h = start(KLONDIKE, 5);
+    let (from, _, count) = first_move(&h);
+    let source = must(card_cell(&h, from, pile_len(&h, from) - usize::from(count)));
+    click(&mut h, source);
+    right_click(&mut h, source);
+    wait(&mut h, 100);
+    click(&mut h, source);
+    assert_eq!(moves_made(&h), 0);
+    assert!(board(&h).carrying());
 }
 
 #[test]

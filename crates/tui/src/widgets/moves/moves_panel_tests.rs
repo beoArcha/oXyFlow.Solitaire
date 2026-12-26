@@ -2,7 +2,9 @@
 //! below them, checked through the layout linter.
 
 use oxysol_core::{DrawCount, PyramidRules, Variant};
-use ratatui::crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{
+    KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
 
 use crate::action::BoardCommand;
 use crate::caps::TerminalCaps;
@@ -192,6 +194,11 @@ fn find_cell(h: &Headless, needle: &str) -> Option<(u16, u16)> {
     })
 }
 
+/// One move, so that Restart has something to ask about.
+fn turn_stock() -> Input {
+    Input::Key(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE))
+}
+
 fn click(x: u16, y: u16) -> Input {
     Input::Mouse(MouseEvent {
         kind: MouseEventKind::Down(MouseButton::Left),
@@ -212,6 +219,7 @@ fn a_click_below_a_wrapped_reason_runs_the_entry_there() {
         12345,
     )
     .unwrap();
+    h.step(turn_stock()).unwrap();
     let Some((_, reason_row)) = find_cell(&h, "Victoire pas encore") else {
         panic!("no wrapped reason in:\n{}", h.text_frame());
     };
@@ -250,6 +258,7 @@ fn a_wrapped_label_keeps_its_key_and_its_click_place() {
         12345,
     )
     .unwrap();
+    h.step(turn_stock()).unwrap();
     let lines = h.lines();
     let Some((label_row, line)) = lines
         .iter()

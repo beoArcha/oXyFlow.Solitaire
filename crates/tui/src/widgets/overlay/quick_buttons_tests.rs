@@ -213,11 +213,11 @@ fn new_game_and_restart_from_the_dialog_open_the_board_confirmations() {
             'n',
             Modal::confirm(
                 "board.confirm.new_game",
-                Effect::Start {
+                Effect::GiveUp(Box::new(Effect::Start {
                     variant: KLONDIKE,
                     seed: None,
                     undo_allowed: true,
-                },
+                })),
             ),
         ),
         (
@@ -232,6 +232,7 @@ fn new_game_and_restart_from_the_dialog_open_the_board_confirmations() {
             (100, 30),
             InterfaceSize::M,
         );
+        by_key.type_char('s');
         by_key.type_char(key);
 
         let mut by_dialog = game(
@@ -241,6 +242,7 @@ fn new_game_and_restart_from_the_dialog_open_the_board_confirmations() {
             (100, 30),
             InterfaceSize::M,
         );
+        by_dialog.type_char('s');
         open(&mut by_dialog);
         by_dialog.type_char(key);
         assert_eq!(

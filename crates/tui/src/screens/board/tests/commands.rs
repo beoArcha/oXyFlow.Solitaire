@@ -153,7 +153,7 @@ fn pause_stops_the_clock_and_hides_the_board() {
             || h.text().contains('♣')
     );
     h.type_char('p');
-    assert_eq!(h.app.modal(), Some(&Modal::pause(true)));
+    assert_eq!(h.app.modal(), Some(&Modal::pause()));
     assert!(!board(&h).clock_running());
     h.advance(60);
     let paused = h.text();
@@ -325,6 +325,7 @@ fn restart_confirm_text_in_no_undo_game() {
 #[test]
 fn a_new_game_asks_first_and_takes_a_fresh_seed() {
     let mut h = start(KLONDIKE, SEED);
+    play_one(&mut h);
     h.type_char('n');
     assert!(matches!(
         h.app.modal(),
@@ -388,6 +389,21 @@ fn the_last_move_wins_the_game() {
     assert!(!board(&h).clock_running());
     h.type_char('s');
     assert_eq!(status(&h), Some(status::SOLVED));
+    let made = moves_made(&h);
+    h.type_char('u');
+    assert_eq!(moves_made(&h), made, "a won game stays won");
+    assert_eq!(status(&h), Some(status::WON_NO_UNDO));
+    assert!(h.app.modal().is_none());
+    assert_eq!(status::tone_of(status::WON_NO_UNDO), status::Tone::Error);
+    for key in ['n', 'R'] {
+        let mut won = resumed(variant, 2, &moves);
+        won.type_char(key);
+        assert!(
+            won.app.modal().is_none(),
+            "{key}: a won game is not given up"
+        );
+        assert_eq!(moves_made(&won), 0, "{key}");
+    }
 }
 
 #[test]

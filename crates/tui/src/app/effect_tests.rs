@@ -210,8 +210,8 @@ fn a_failing_save_keeps_the_setting_and_alerts() {
 fn an_alert_waiting_behind_a_dialog_that_opens_another_waits_for_the_second() {
     let mut h = Harness::new();
     h.start_first_game();
-    h.app
-        .apply(Effect::Open(DialogRequest::Pause { undo_allowed: true }));
+    h.type_char('s');
+    h.app.apply(Effect::Open(DialogRequest::Pause));
     h.storage.borrow_mut().failing = true;
     let settings = Settings {
         theme: ThemeId::Light,
