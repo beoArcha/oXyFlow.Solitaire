@@ -145,6 +145,8 @@ impl BoardScreen {
             .is_some_and(|session| session.game().is_won())
     }
 
+    /// Moves the focus inside its pile or to the nearest pile. `Down` on the last card of a column
+    /// with nothing below it takes the whole run, the quickest way to pick one up.
     fn navigate(&mut self, action: Nav) {
         let Some(dir) = Dir::from_nav(action) else {
             return;
@@ -162,8 +164,8 @@ impl BoardScreen {
                     .and_then(|status| status.merci)
                     == Some(MerciState::Available)
         });
-        let inside = self.pick.is_none()
-            && can_step_inside
+        let steps_inside = self.pick.is_none() && can_step_inside;
+        let inside = steps_inside
             && match dir {
                 Dir::Up => self.cursor.deeper(current),
                 Dir::Down => self.cursor.shallower(),
@@ -177,6 +179,8 @@ impl BoardScreen {
             .and_then(|geometry| nearest(&piles, geometry, self.cursor.pile, dir));
         if let Some(pile) = target {
             self.cursor = Cursor { pile, depth: 1 };
+        } else if steps_inside && dir == Dir::Down {
+            self.cursor.run_less(current);
         }
     }
 

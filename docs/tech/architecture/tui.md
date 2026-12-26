@@ -1015,14 +1015,15 @@ no target (a king in Pyramid) applies immediately. A Pyramid pair is picked from
 The cursor is a pile plus a depth (cards from the top; only a
 column has more than one). Left/Right/Up/Down go to the nearest pile in that direction by
 `BoardGeometry` (a row counts twice a column, off-axis piles are penalized). Up deepens the focus
-inside a column and leaves it upwards at the deepest card; Down lifts it and, from the top card, leaves the column
-downwards (it never wraps to the deepest card). Only `-` and `+` wrap inside a pile with more than one card: `-` lifts
+inside a column and leaves it upwards at the deepest card; Down lifts it and, from the top card, goes to the pile
+below; with no pile below it jumps to the deepest card and so takes the whole run, the
+quickest way to pick one up. This is wanted (T-115), not a fault. `-` and `+` always wrap inside a pile with more than one card: `-` lifts
 and jumps from the top card to the deepest one; `+` deepens and, at the deepest card, returns to the top one. Empty Pyramid positions are skipped. In Pyramid, pressing Enter, `a`, or clicking a free card that has no free partner shows `board.status.no_partner` (`No free card makes 13 with this one.`). In the FreeCell family, selecting cards that do not form a movable sequence returns `MoveError::InvalidSequence` rather than `CountOutOfRange`. Enter/Space on a
 pile picks, on a target drops, on the stock draws (a click too; with a Pyramid card in hand whose partner lies on
 the stock, the stock is a target); a drop on a pile that is not a target is tried
 against the engine and shows its `MoveError` message. A drag released where the card cannot go puts it back, with the message
 when a pile refused it, while a refused click keeps the card in hand; a card put back by a drag or a right click starts no double click. A key press, a resize or a move of the pointer without the button ends a drag whose release never came (`App::settle_presses`): the card stays in hand, and a click drops it. Esc cancels a pick, otherwise leaves for the
-menu. Undo on a won game is refused with `board.status.won_no_undo`. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
+menu. Undo on a won game is refused with `board.status.won_no_undo`, also by decision T-115. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
 Restart and new game (only when moves would be lost, see Autosave) and quit ask through `Modal::Text(TextDialog::Confirm)`, whose Yes applies `Effect::Restart`, `Effect::GiveUp` (the boxed `Start`, `Replay` or `SameSeed`, dealt without asking again) or `Effect::Quit`.
 The screen collects `SoundCue`s and `App` plays them after each input (`BoardScreen::take_cues`);
 `persist()` raises a flag after every session change; `App` reads it (`BoardScreen::take_dirty`)
