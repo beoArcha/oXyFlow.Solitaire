@@ -1,6 +1,8 @@
 //! Tests of the console window size the game asks for and of the wait before an exit after an
 //! error.
 
+use std::cell::Cell;
+
 use super::*;
 
 #[test]
@@ -56,4 +58,25 @@ fn fit_window_clamps_to_largest_and_rejects_zero() {
     assert_eq!(fit_window((260, 80), (220, 55)), Some((220, 55)));
     assert_eq!(fit_window((0, 40), (200, 60)), None);
     assert_eq!(fit_window((130, 40), (200, 0)), None);
+}
+
+#[test]
+fn a_panic_is_held_once_and_then_goes_on() {
+    let holds = Cell::new(0);
+    let held = panic::catch_unwind(panic::AssertUnwindSafe(|| {
+        hold_after_panic(
+            || panic::resume_unwind(Box::new("the game panicked")),
+            || holds.set(holds.get() + 1),
+        )
+    }));
+    let payload = held.map_err(|payload| payload.downcast_ref::<&str>().copied());
+    assert_eq!(payload, Err::<(), _>(Some("the game panicked")));
+    assert_eq!(holds.get(), 1);
+}
+
+#[test]
+fn a_run_without_a_panic_is_not_held() {
+    let holds = Cell::new(0);
+    let outcome = hold_after_panic(|| 7, || holds.set(holds.get() + 1));
+    assert_eq!((outcome, holds.get()), (7, 0));
 }

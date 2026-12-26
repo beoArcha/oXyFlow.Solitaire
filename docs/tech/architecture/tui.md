@@ -115,9 +115,10 @@ impl App {
     pub fn snapshot(&self) -> UiSnapshot;                    // read-only, serializable UI state snapshot (T-42)
 }
 pub trait Clock { fn now(&self) -> Instant; }                // `SystemClock` in every build; `VirtualClock` under `dev`
-pub fn run(deps: Deps) -> Result<(), TuiError>;   // terminal.rs: raw mode, alternate screen, mouse, event loop with `SystemClock`
-pub fn restore_terminal();                        // best effort; a Drop guard calls it on every exit path of `run`
+pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError>;   // terminal.rs: raw mode, alternate screen, mouse, event loop with `SystemClock`; `on_game_mode` is called once in game mode, before the first frame
+pub fn restore_terminal() -> Vec<RestoreFailure>;   // best effort, only in game mode and only once; returns the failed steps and logs nothing; the panic hook calls it, a Drop guard does the same on every exit path of `run`
 pub enum TuiError { Io(std::io::Error) }
+pub struct RestoreFailure { pub step: &'static str, pub error: std::io::Error }
 
 pub trait Storage {
     fn load_settings(&self) -> Result<Option<Settings>, StorageError>;

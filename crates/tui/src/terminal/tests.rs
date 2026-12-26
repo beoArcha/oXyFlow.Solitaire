@@ -1,10 +1,12 @@
 use super::*;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, capture_logs};
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
+use std::cell::Cell;
 use std::collections::VecDeque;
+use std::panic;
 
 fn key(c: char) -> Input {
     Input::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE))
@@ -92,4 +94,80 @@ fn a_draw_failure_stops_the_loop() {
         || Ok(Input::Tick),
     );
     assert!(failed.is_err());
+}
+
+thread_local! {
+    static RESTORES: Cell<u32> = const { Cell::new(0) };
+}
+
+fn count_restore() -> io::Result<()> {
+    RESTORES.set(RESTORES.get() + 1);
+    Ok(())
+}
+
+const COUNTED: &[RestoreStep] = &[("count", count_restore)];
+
+#[test]
+fn a_normal_exit_restores_the_terminal_once() {
+    let mode = GameMode::new(COUNTED);
+    let guard = mode.begin();
+    assert_eq!(RESTORES.get(), 0);
+    drop(guard);
+    assert_eq!(RESTORES.get(), 1);
+}
+
+#[test]
+fn an_error_exit_restores_the_terminal_once() {
+    let mode = GameMode::new(COUNTED);
+    let failing = || -> io::Result<()> {
+        let _guard = mode.begin();
+        Err(io::Error::other("terminal gone"))
+    };
+    assert!(failing().is_err());
+    assert_eq!(RESTORES.get(), 1);
+}
+
+#[test]
+fn unwinding_after_the_panic_hook_does_not_restore_again() {
+    let mode = GameMode::new(COUNTED);
+    let unwound = panic::catch_unwind(|| {
+        let _guard = mode.begin();
+        assert!(mode.end().is_empty());
+        assert_eq!(RESTORES.get(), 1);
+        panic::resume_unwind(Box::new("the hook has run"));
+    });
+    assert!(unwound.is_err());
+    assert_eq!(RESTORES.get(), 1);
+}
+
+#[test]
+fn a_terminal_that_never_entered_game_mode_is_left_alone() {
+    assert!(GameMode::new(COUNTED).end().is_empty());
+    assert_eq!(RESTORES.get(), 0);
+}
+
+const FAILING_FIRST: &[RestoreStep] = &[
+    ("first", || Err(io::Error::other("refused"))),
+    ("second", count_restore),
+    ("third", || Err(io::Error::other("gone"))),
+];
+
+#[test]
+fn a_failed_step_stops_no_other_step_and_is_returned_without_logging() {
+    let mode = GameMode::new(FAILING_FIRST);
+    let guard = mode.begin();
+    let mut steps = Vec::new();
+    let logged = capture_logs(|| steps.extend(mode.end().into_iter().map(|failure| failure.step)));
+    drop(guard);
+    assert_eq!(steps, ["first", "third"]);
+    assert_eq!(RESTORES.get(), 1);
+    assert!(logged.is_empty(), "{logged:?}");
+}
+
+#[test]
+fn the_guard_logs_every_failed_step() {
+    let mode = GameMode::new(FAILING_FIRST);
+    let logged = capture_logs(|| drop(mode.begin()));
+    assert_eq!(RESTORES.get(), 1);
+    assert_eq!(logged.len(), 2, "{logged:?}");
 }

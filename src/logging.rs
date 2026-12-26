@@ -321,6 +321,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_panic_record_does_not_wait_for_a_writer_this_thread_holds() {
+        let dir = tempfile::tempdir().expect("a temporary folder");
+        let log = dir.path().join("oxysol.log");
+        let writer = RotatingLogWriter::open(log.clone(), dir.path().join("oxysol.prev.log"))
+            .expect("the log opens");
+        let handle = LogHandle::new(writer, log.clone());
+        let held = handle.lock();
+        handle.write_panic("the record\n");
+        drop(held);
+        assert_eq!(
+            std::fs::read_to_string(&log).expect("the log reads"),
+            "the record\n"
+        );
+    }
+
+    #[test]
     fn a_non_empty_log_moves_to_prev_at_start() {
         let dir = tempfile::tempdir().expect("a temporary folder");
         let log = dir.path().join("oxysol.log");

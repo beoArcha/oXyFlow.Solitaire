@@ -67,6 +67,6 @@ storage_failed = "oXySol veritabanını açamıyor. Ayrıntılar günlük dosyas
 terminal_failed = "oXySol terminal hata verdiği için durdu. Ayrıntılar günlük dosyasında."
 output_failed = "oXySol terminale yazamıyor."
 new_window_failed = "oXySol yeni bir konsol penceresi açamıyor (denenen: {tried}). --new-window olmadan çalıştırın."
-log_unavailable = "oXySol {path} günlük dosyasına yazamıyor. Günlük olmadan devam ediyor."
+log_unavailable = "oXySol {path} günlük dosyasına yazamıyor: {error}. Günlük olmadan devam ediyor."
 panic = "oXySol {location} konumunda beklenmedik şekilde durdu. Ayrıntılar {path} dosyasında."
 press_enter = "Bu pencereyi kapatmak için Enter'a basın."

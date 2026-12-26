@@ -68,6 +68,6 @@ storage_failed = "oXySol ne peut pas ouvrir sa base de données. Les détails se
 terminal_failed = "oXySol s'est arrêté suite à une erreur du terminal. Les détails se trouvent dans le fichier journal."
 output_failed = "oXySol ne peut pas écrire dans le terminal."
 new_window_failed = "oXySol ne peut pas ouvrir une nouvelle fenêtre de console (tentatives : {tried}). Lance-le sans --new-window."
-log_unavailable = "oXySol ne peut pas écrire dans son fichier journal {path}. Il continue sans journal."
+log_unavailable = "oXySol ne peut pas écrire dans son fichier journal {path} : {error}. Il continue sans journal."
 panic = "oXySol s'est arrêté de façon inattendue à {location}. Les détails se trouvent dans {path}."
 press_enter = "Appuie sur Enter pour fermer cette fenêtre."

@@ -67,6 +67,6 @@ storage_failed = "oXySol tidak dapat membuka basis datanya. Rinciannya ada di be
 terminal_failed = "oXySol berhenti karena terminal gagal. Rinciannya ada di berkas log."
 output_failed = "oXySol tidak dapat menulis ke terminal."
 new_window_failed = "oXySol tidak dapat membuka jendela konsol baru (dicoba: {tried}). Jalankan tanpa --new-window."
-log_unavailable = "oXySol tidak dapat menulis berkas lognya {path}. Ia berlanjut tanpa log."
+log_unavailable = "oXySol tidak dapat menulis berkas lognya {path}: {error}. Ia berlanjut tanpa log."
 panic = "oXySol berhenti tak terduga di {location}. Rinciannya ada di {path}."
 press_enter = "Tekan Enter untuk menutup jendela ini."

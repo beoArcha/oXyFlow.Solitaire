@@ -67,6 +67,6 @@ storage_failed = "oXySol не може відкрити базу даних. П�
 terminal_failed = "oXySol зупинився через помилку термінала. Подробиці у файлі журналу."
 output_failed = "oXySol не може виводити дані в термінал."
 new_window_failed = "oXySol не може відкрити нове вікно консолі (спроба: {tried}). Запусти без --new-window."
-log_unavailable = "oXySol не може записати файл журналу {path}. Продовжуємо без журналу."
+log_unavailable = "oXySol не може записати файл журналу {path}: {error}. Продовжуємо без журналу."
 panic = "oXySol несподівано зупинився на {location}. Подробиці у {path}."
 press_enter = "Натисни Enter, щоб закрити це вікно."

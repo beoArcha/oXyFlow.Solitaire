@@ -67,6 +67,6 @@ storage_failed = "oXySolはデータベースを開けません。詳細はロ�
 terminal_failed = "oXySolはターミナルのエラーで停止しました。詳細はログファイルにあります。"
 output_failed = "oXySolはターミナルに書き込めません。"
 new_window_failed = "oXySolは新しいコンソールウィンドウを開けません (試行: {tried})。--new-window なしで実行してください。"
-log_unavailable = "oXySolはログファイル {path} に書き込めません。ログなしで続行します。"
+log_unavailable = "oXySolはログファイル {path} に書き込めません: {error}。ログなしで続行します。"
 panic = "oXySolは {location} で予期せず停止しました。詳細は {path} にあります。"
 press_enter = "Enterを押すとこのウィンドウを閉じます。"

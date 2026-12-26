@@ -68,6 +68,6 @@ storage_failed = "oXySol kann seine Datenbank nicht öffnen. Details stehen in d
 terminal_failed = "oXySol wurde beendet, weil das Terminal fehlgeschlagen ist. Details stehen in der Protokolldatei."
 output_failed = "oXySol kann nicht in das Terminal schreiben."
 new_window_failed = "oXySol kann kein neues Konsolenfenster öffnen (versucht: {tried}). Führe es ohne --new-window aus."
-log_unavailable = "oXySol kann die Protokolldatei {path} nicht schreiben. Es wird ohne Protokoll fortgesetzt."
+log_unavailable = "oXySol kann die Protokolldatei {path} nicht schreiben: {error}. Es wird ohne Protokoll fortgesetzt."
 panic = "oXySol wurde unerwartet bei {location} beendet. Details stehen in {path}."
 press_enter = "Drücke Enter, um dieses Fenster zu schließen."

@@ -1,6 +1,8 @@
-//! Console window ownership and the wait that keeps a double-clicked window open after an error.
+//! Console window ownership and the wait that keeps a double-clicked window open after an error or
+//! a panic.
 
 use std::io::{self, IsTerminal, Write};
+use std::panic::{self, UnwindSafe};
 
 use oxysol_tui::i18n;
 
@@ -25,6 +27,25 @@ pub use sizing::{
 /// A successful run and a run from an existing terminal or a pipe never wait.
 pub fn should_pause(failed: bool, owns_window: bool, stdin_is_terminal: bool) -> bool {
     failed && owns_window && stdin_is_terminal
+}
+
+/// Waits for Enter after a failed run when [`should_pause`] says so.
+pub fn pause_after_failure() {
+    if should_pause(true, owns_window(), stdin_is_terminal()) {
+        wait_for_enter();
+    }
+}
+
+/// Runs `run`; after a panic calls `hold` and then lets the panic go on, so the exit code stays
+/// that of a panic. By then everything `run` owned is dropped and the terminal is restored.
+pub fn hold_after_panic<T>(run: impl FnOnce() -> T + UnwindSafe, hold: impl FnOnce()) -> T {
+    match panic::catch_unwind(run) {
+        Ok(outcome) => outcome,
+        Err(payload) => {
+            hold();
+            panic::resume_unwind(payload)
+        }
+    }
 }
 
 /// Whether this process is the only one attached to its console, so the console was created

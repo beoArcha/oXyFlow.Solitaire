@@ -67,6 +67,6 @@ storage_failed = "oXySol nemůže otevřít svou databázi. Podrobnosti jsou v s
 terminal_failed = "oXySol se zastavil, protože terminál selhal. Podrobnosti jsou v souboru protokolu."
 output_failed = "oXySol nemůže zapisovat do terminálu."
 new_window_failed = "oXySol nemůže otevřít nové okno konzoly (zkoušeno: {tried}). Spusťte ho bez --new-window."
-log_unavailable = "oXySol nemůže zapisovat soubor protokolu {path}. Pokračuje bez protokolu."
+log_unavailable = "oXySol nemůže zapisovat soubor protokolu {path}: {error}. Pokračuje bez protokolu."
 panic = "oXySol se neočekávaně zastavil v {location}. Podrobnosti jsou v {path}."
 press_enter = "Zavřete toto okno klávesou Enter."

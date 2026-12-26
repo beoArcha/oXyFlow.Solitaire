@@ -68,6 +68,6 @@ storage_failed = "oXySol kan de database niet openen. Details staan in het logbe
 terminal_failed = "oXySol is gestopt omdat de terminal faalde. Details staan in het logbestand."
 output_failed = "oXySol kan niet schrijven naar de terminal."
 new_window_failed = "oXySol kan geen nieuw consolevenster openen (geprobeerd: {tried}). Voer uit zonder --new-window."
-log_unavailable = "oXySol kan logbestand {path} niet schrijven. Er wordt doorgegaan zonder logboek."
+log_unavailable = "oXySol kan logbestand {path} niet schrijven: {error}. Er wordt doorgegaan zonder logboek."
 panic = "oXySol is onverwacht gestopt bij {location}. Details staan in {path}."
 press_enter = "Druk op Enter om dit venster te sluiten."

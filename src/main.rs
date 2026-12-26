@@ -1,7 +1,9 @@
 //! Entry point of the `oxysol` binary: arguments, paths, logging, the panic hook, storage, and
 //! then the terminal interface.
 
+use std::error::Error;
 use std::io::{self, Write};
+use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
 
@@ -12,6 +14,9 @@ use oxysol::clipboard::SystemClipboard;
 use oxysol::console::font::{ClassicConsole, FontZoom};
 use oxysol::console::{self, display};
 use oxysol::error::AppError;
+use oxysol::logging::LoggingError;
+use oxysol::new_window::NewWindowError;
+use oxysol::panic_hook::{PANIC_AT_START, PANIC_IN_GAME};
 use oxysol::paths::{self, AppPaths};
 use oxysol::priority::{Native, ProcessControl, SystemPriority};
 use oxysol::snapshot::FileExporter;
@@ -39,7 +44,10 @@ fn main() -> ExitCode {
             if !args.show_help && !args.show_version && args.is_dev_mode() {
                 return oxysol::dev_bridge::entry::run_cli(&args);
             }
-            finish(launch(&args, &raw))
+            finish(console::hold_after_panic(
+                || launch(&args, &raw),
+                console::pause_after_failure,
+            ))
         }
         Err(error) => finish(Err(AppError::from(error))),
     }
@@ -50,9 +58,7 @@ fn finish(outcome: Result<(), AppError>) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             let code = report(&error);
-            if console::should_pause(true, console::owns_window(), console::stdin_is_terminal()) {
-                console::wait_for_enter();
-            }
+            console::pause_after_failure();
             code
         }
     }
@@ -75,13 +81,26 @@ fn relaunch(raw: &[String]) -> Result<(), AppError> {
     let paths = AppPaths::detect()?;
     let level = std::env::var(logging::LEVEL_VARIABLE).ok();
     let _log = start_logging(&paths, level.as_deref(), true);
+    open_new_window(raw).map_err(|error| {
+        log_new_window_failure(&error);
+        AppError::from(error)
+    })
+}
+
+fn open_new_window(raw: &[String]) -> Result<(), NewWindowError> {
     let mut context = new_window::Context::current(raw)?;
     context
         .env
         .push((logging::RELAUNCH_VARIABLE.to_owned(), "1".to_owned()));
     tracing::info!(exe = %paths::file_name(&context.exe), "opening oXySol in a new console window");
-    new_window::open(&context)?;
-    Ok(())
+    new_window::open(&context)
+}
+
+fn log_new_window_failure(error: &NewWindowError) {
+    tracing::error!(
+        error = error as &dyn std::error::Error,
+        "no new console window could be opened"
+    );
 }
 
 fn start_logging(
@@ -91,12 +110,22 @@ fn start_logging(
 ) -> Option<logging::LogHandle> {
     match logging::start(paths, level, rotate) {
         Ok(handle) => Some(handle),
-        Err(_) => {
-            let path = paths.log_file().display().to_string();
-            write_stderr(&i18n::tf("cli.log_unavailable", &[("path", path.as_str())]));
+        Err(error) => {
+            write_stderr(&log_unavailable_text(&paths.log_file(), &error));
             None
         }
     }
+}
+
+fn log_unavailable_text(log_file: &Path, error: &LoggingError) -> String {
+    let path = log_file.display().to_string();
+    let cause = error
+        .source()
+        .map_or_else(|| error.to_string(), ToString::to_string);
+    i18n::tf(
+        "cli.log_unavailable",
+        &[("path", path.as_str()), ("error", cause.as_str())],
+    )
 }
 
 fn start(args: &Cli) -> Result<(), AppError> {
@@ -122,7 +151,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
             "priority given on the command line"
         );
     }
-    panic_hook::panic_if_requested();
+    panic_hook::panic_if_requested(PANIC_AT_START);
     let zone = zone_of(local_offset);
     let storage = SqliteStorage::open(&paths).map_err(|error| {
         tracing::error!(
@@ -155,7 +184,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         zone,
         catalog: oxysol_core::Catalog::STANDARD,
     };
-    oxysol_tui::run(deps).map_err(|error| {
+    oxysol_tui::run(deps, || panic_hook::panic_if_requested(PANIC_IN_GAME)).map_err(|error| {
         tracing::error!(
             error = &error as &dyn std::error::Error,
             "the terminal interface stopped"

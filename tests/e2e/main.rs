@@ -27,6 +27,7 @@ mod canfield;
 mod cli;
 mod deals;
 mod endings;
+mod failures;
 mod freecell;
 mod game_menu;
 mod global_keys;

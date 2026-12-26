@@ -67,6 +67,6 @@ storage_failed = "oXySol no puede abrir su base de datos. Los detalles están en
 terminal_failed = "oXySol se detuvo por un fallo en el terminal. Los detalles están en el archivo de registro."
 output_failed = "oXySol no puede escribir en el terminal."
 new_window_failed = "oXySol no puede abrir una nueva ventana de consola (intentos: {tried}). Ejecútalo sin --new-window."
-log_unavailable = "oXySol no puede escribir en su archivo de registro {path}. Continúa sin registro."
+log_unavailable = "oXySol no puede escribir en su archivo de registro {path}: {error}. Continúa sin registro."
 panic = "oXySol se detuvo inesperadamente en {location}. Los detalles están en {path}."
 press_enter = "Pulsa Enter para cerrar esta ventana."

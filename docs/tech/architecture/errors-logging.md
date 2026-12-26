@@ -7,11 +7,27 @@ How each kind of failure is handled and where it is logged. Part of the [archite
 | Gameplay result | illegal move | `MoveError` → status-bar message and cue, no log |
 | Recoverable | corrupt save, read-only directory, no audio device | alert or silent fallback, logged once at the boundary, game continues |
 | Operational | terminal refuses raw mode | `TuiError` → `main` logs, message on stderr, exit code 1 |
-| Critical / panic | broken invariant | every thread writes one record to the current log; the main thread restores the terminal and shows the message |
+| Critical / panic | broken invariant | every thread writes one record to the current log; the main thread restores the terminal and shows the message, see [After a panic](#after-a-panic) |
 
 ## The log files
 
-Logs go only to `oxysol.log` and `oxysol.prev.log`; nothing is written to stdout or stderr while the TUI runs. Each file is at most 512 KiB (1 MiB together). At start a non-empty `oxysol.log` moves to `oxysol.prev.log`, replacing the older one; a relaunch of the same run (`--new-window`) appends to the current log instead. During a run `oxysol.log` rotates the same way before a write would pass 512 KiB, and a single long line is cut at the limit. A failed move keeps the game running and continues in the present `oxysol.log`. The panic hook writes through the same writer and restores the terminal only on the main thread.
+Logs go only to `oxysol.log` and `oxysol.prev.log`; nothing is written to stdout or stderr while the TUI runs. Each file is at most 512 KiB (1 MiB together). At start a non-empty `oxysol.log` moves to `oxysol.prev.log`, replacing the older one; a relaunch of the same run (`--new-window`) appends to the current log instead. During a run `oxysol.log` rotates the same way before a write would pass 512 KiB, and a single long line is cut at the limit. A failed move keeps the game running and continues in the present `oxysol.log`. The panic hook writes through the same writer.
+
+A log that cannot be opened does not stop the game: one line on stderr names the file and the cause. A failed `--new-window` is one
+`error` with its whole chain of causes, written by `main`, and it names the programs without their folders; the attempt with each program is a `debug` line.
+
+## After a panic
+
+- **The terminal is restored once.** The panic hook on the main thread and the guard of `oxysol_tui::run` both ask for it, and only the
+  first one does it: a second time would move the cursor back and the shell prompt would cover the message. A terminal that is not
+  in game mode is left alone. A panic on another thread is only logged, and the game keeps its terminal.
+- **The order in the hook** is the terminal, the message on stderr, the log record. A panic inside the hook aborts the process, so the
+  terminal comes first. The hook never waits for the log writer, which the panicking thread may hold: a step of the restore that failed
+  stops no other step and is written with the panic record.
+- **The window stays open.** When the game owns its console window and stdin is a terminal, it waits for Enter, as after an error. It
+  waits after unwinding, so the terminal, the font and the full screen are already put back. The exit code stays that of a panic.
+- **A panic on purpose.** `OXYSOL_TEST_PANIC=1` panics before the terminal starts, `OXYSOL_TEST_PANIC=game` when the terminal is in game
+  mode. No other value counts.
 
 ## What a log line holds
 

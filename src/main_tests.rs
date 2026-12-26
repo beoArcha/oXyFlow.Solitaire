@@ -1,6 +1,8 @@
 //! Tests of the entry point: the zone of the statistics history and the texts of the
 //! command-line keys.
 
+use std::sync::Mutex;
+
 use oxysol_tui::i18n::Locale;
 
 use super::*;
@@ -109,47 +111,57 @@ fn the_damaged_database_text_names_the_real_corrupt_file_in_every_locale() {
     i18n::set_locale(Locale::EnUs);
 }
 
-#[test]
-fn storage_and_tui_io_errors_keep_their_sources_in_formatted_logs() {
-    use oxysol_tui::{StorageError, TuiError};
-    use std::io;
-    use std::sync::{Arc, Mutex};
+/// The bytes a test subscriber wrote.
+#[derive(Clone, Default)]
+struct LogBuffer(Arc<Mutex<Vec<u8>>>);
 
-    #[derive(Clone, Default)]
-    struct Buf(Arc<Mutex<Vec<u8>>>);
-    struct Guard(Arc<Mutex<Vec<u8>>>);
-    impl io::Write for Guard {
-        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-            if let Ok(mut guard) = self.0.lock() {
-                guard.extend_from_slice(buf);
-            }
-            Ok(buf.len())
+impl io::Write for LogBuffer {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        if let Ok(mut bytes) = self.0.lock() {
+            bytes.extend_from_slice(buf);
         }
-        fn flush(&mut self) -> io::Result<()> {
-            Ok(())
-        }
-    }
-    impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Buf {
-        type Writer = Guard;
-        fn make_writer(&'a self) -> Self::Writer {
-            Guard(Arc::clone(&self.0))
-        }
+        Ok(buf.len())
     }
 
-    let buffer = Buf::default();
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for LogBuffer {
+    type Writer = Self;
+
+    fn make_writer(&'a self) -> Self::Writer {
+        self.clone()
+    }
+}
+
+/// What `run` logs at level `ERROR`.
+fn errors_logged_by(run: impl FnOnce()) -> String {
+    let buffer = LogBuffer::default();
     let subscriber = tracing_subscriber::fmt()
         .with_writer(buffer.clone())
         .with_ansi(false)
         .with_max_level(tracing::Level::ERROR)
         .finish();
+    tracing::subscriber::with_default(subscriber, || {
+        tracing::callsite::rebuild_interest_cache();
+        run();
+    });
+    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[test]
+fn storage_and_tui_io_errors_keep_their_sources_in_formatted_logs() {
+    use oxysol_tui::{StorageError, TuiError};
+
     let storage_err = StorageError::Io(io::Error::new(
         io::ErrorKind::PermissionDenied,
         "disk locked",
     ));
     let tui_err = TuiError::Io(io::Error::new(io::ErrorKind::BrokenPipe, "pipe closed"));
-
-    tracing::subscriber::with_default(subscriber, || {
-        tracing::callsite::rebuild_interest_cache();
+    let log = errors_logged_by(|| {
         tracing::error!(
             target: "oxysol::critical",
             error = &storage_err as &dyn std::error::Error,
@@ -160,11 +172,39 @@ fn storage_and_tui_io_errors_keep_their_sources_in_formatted_logs() {
             "the terminal interface stopped"
         );
     });
-
-    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
-    let log = String::from_utf8_lossy(&bytes);
     assert!(log.contains("storage I/O failed"), "{log}");
     assert!(log.contains("disk locked"), "{log}");
     assert!(log.contains("terminal input or output failed"), "{log}");
     assert!(log.contains("pipe closed"), "{log}");
+}
+
+#[test]
+fn a_failed_new_window_is_one_error_with_its_cause() {
+    let folder = std::path::Path::new("a-user-folder");
+    let program = folder.join("my-terminal").display().to_string();
+    let error = NewWindowError::Unavailable {
+        tried: vec![program.clone(), "xterm".to_owned()],
+        last: Some(io::Error::new(io::ErrorKind::NotFound, "no such program")),
+    };
+    let log = errors_logged_by(|| log_new_window_failure(&error));
+    assert_eq!(log.matches("ERROR").count(), 1, "{log}");
+    assert!(log.contains("tried: my-terminal, xterm"), "{log}");
+    assert!(!log.contains("a-user-folder"), "{log}");
+    assert!(error.tried().contains(&program), "{}", error.tried());
+    assert!(log.contains("no such program"), "{log}");
+}
+
+#[test]
+fn the_text_about_a_missing_log_names_the_file_and_the_cause_in_every_locale() {
+    let error = LoggingError::Open(io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        "access denied",
+    ));
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        let text = log_unavailable_text(Path::new("oxysol.log"), &error);
+        assert!(text.contains("oxysol.log"), "{}: {text}", locale.id());
+        assert!(text.contains("access denied"), "{}: {text}", locale.id());
+    }
+    i18n::set_locale(Locale::EnUs);
 }
