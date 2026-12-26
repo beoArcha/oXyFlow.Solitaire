@@ -1,7 +1,7 @@
 # oXySol task list (MVP)
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
-Phases 0 to 9 are done, phase 10 is next.
+Phases 0 to 9 are done, phase 10 is in progress.
 Statuses synced with `main` on 2026-12-26.
 Contract behind the cards: `docs/tech/architecture/**`. Decisions: `docs/tech/decisions.md`.
 
@@ -23,7 +23,7 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
 | 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | done | 90 | 0 |
-| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | next | 0 | 89 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | in progress (now) | 1 | 89 |
 | 11 | 0.10.x | Repairs after the release | What the reviews of phase 10 and the players find; its cards are written by O-273 | not planned yet | 0 | 0 |
 
 ## Roles
@@ -750,6 +750,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P10-01 | Moving on the board: from row to row at once | Medium | O-283 | TODO |
 | P10-02 | Settings: PgUp and PgDn go from section to section | Small | the settings part of P8-02 | TODO |
 | P10-03 | A card dropped in a wrong place: goes back or stays in hand | Small | P10-01 | TODO |
+| P10-04 | The player site shows the icon of the game | Small | — | DONE |
 | O-232 | A picture font for the seasons: oXySol Symbols | Medium | O-230, O-233 | TODO |
 | O-233 | The list of seasons, then the list of their pictures | User | — | TODO |
 | O-234 | The fonts install with the game, and go away again | Medium | — | TODO |

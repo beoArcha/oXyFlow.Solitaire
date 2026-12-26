@@ -255,6 +255,22 @@ test('every page has link preview tags with the picture', () => {
   assert.equal(notFound.filter((meta) => meta.property === 'og:url').length, 0);
   assert.ok(!notFound.some((meta) => /^(og|twitter):image(:|$)/.test(meta.property || meta.name || '')));
 });
+test('every page shows the icon of the game and not the one of mdBook', () => {
+  const icons = path.join(SITE, '..', '..', 'assets', 'icon');
+  const sources = { '.svg': path.join(icons, 'oxysol-32.svg'), '.png': path.join(icons, 'generated', 'oxysol-256.png') };
+  for (const language of LANGUAGES) {
+    for (const page of PAGES) {
+      const file = pageFile(language, page);
+      const found = links(readPage(language, page)).filter(({ rel }) => rel === 'icon' || rel === 'shortcut icon');
+      assert.equal(found.length, 2, `${language.code}/${page}`);
+      for (const { href } of found) {
+        const icon = fs.readFileSync(path.resolve(path.dirname(file), href));
+        assert.ok(icon.equals(fs.readFileSync(sources[path.extname(href)])), `${language.code}/${page}: ${href}`);
+      }
+    }
+  }
+});
+
 test('the Google verification tag is on the English start page only', () => {
   const english = LANGUAGES.find((one) => one.code === SOURCE_CODE);
   const start = readPage(english, START_PAGE);

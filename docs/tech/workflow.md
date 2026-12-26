@@ -458,6 +458,7 @@ the root of the site and every other language in a folder of its own, so the add
 | `text/<code>.json` | the texts of the start page, the download page, the menus and the suggestion of a language; a missing file means English |
 | `src/` | the pages in Markdown, English directly in it and the others in their folders; `controls.md`, `rules.md` and `rules/` are generated |
 | `src/SUMMARY.md` | a part for each language; the build gives each book its own part |
+| `../../assets/icon/` | the icon of the site: the build gives `oxysol-32.svg` and the 256 px PNG to mdBook as its favicon |
 | `sample-release.json` | the list of files of one release, for a build without a real one: a local look and the check of a pull request |
 | `build.js`, `builder/` | the build: the start and download pages, the 16 books, then the language menu and the translated labels in every page |
 | `site.css`, `site.js` | the look, and the little that needs a script: the suggested language, the name of the visitor's system, closing the menu |

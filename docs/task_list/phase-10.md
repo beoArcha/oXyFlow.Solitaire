@@ -57,7 +57,7 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, P10-02"]
+        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>O-265 to O-269"]
@@ -79,6 +79,7 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
 | **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-225, O-235 to O-258; O-234 beside it |
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
+| Site | P10-04 on its own |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
@@ -863,6 +864,16 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Scope:** a row in Settings `Gameplay`: after a drag that ends where the card may not lie, the card **goes back** (the default) or **stays in hand**, ready for a click on
   another pile. Moves by key do not change.
 - **Acceptance:** both values tested with a drop on a wrong pile and beside every pile; an older settings file reads as the default; the default stands in the one place of T-112.
+
+### P10-04 — The player site shows the icon of the game
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** —
+- **Files:** `docs/site/build.js`, `docs/site/site-book.test.js`, `docs/tech/workflow.md`, `assets/icon/README.md`
+- **Problem:** the browser tab shows the stock icon of mdBook.
+- **Scope:** the build takes the icon from `assets/icon`, so there is one source and no copy in the repository.
+- **Acceptance:** a test over the built site finds the icon of the game on every page of every language.
 
 ## Seasons (2026-12-26)
 
