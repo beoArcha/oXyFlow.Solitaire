@@ -1,11 +1,11 @@
 # Cartes, thèmes et son
 
 Tout cela est dans les **Paramètres**. L’onglet **Populaires** réunit ce que les gens changent le plus souvent. Sur les onglets avec
-des images, un aperçu montre l’effet de votre choix.
+des images, un aperçu montre l’effet de ton choix.
 
-Chaque changement s’applique et s’enregistre aussitôt. La marque `•` se trouve à côté de chaque réglage que vous avez modifié. Pour
-retrouver sa valeur par défaut, appuyez sur <kbd>Backspace</kbd> sur cette ligne ou cliquez sur la marque. **Réinitialiser tous les
-paramètres**, dans l’onglet **Système**, le fait pour tous ; seules la langue et la basse vision restent, ainsi que vos parties et vos
+Chaque changement s’applique et s’enregistre aussitôt. La marque `•` se trouve à côté de chaque réglage que tu as modifié. Pour
+retrouver sa valeur par défaut, appuie sur <kbd>Backspace</kbd> sur cette ligne ou clique sur la marque. **Réinitialiser les
+paramètres**, dans l’onglet **Système**, le fait pour tous ; seules la langue et la basse vision restent, ainsi que tes parties et tes
 statistiques.
 
 ## Cartes
@@ -25,28 +25,28 @@ statistiques.
 Un thème est un ensemble de couleurs pour tout le jeu. Il y en a onze : Sombre, Clair, Contraste élevé, Monokai, Dracula, Nord,
 Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night et Jour de Miami. Ils sont tous montrés dans les [images](gallery.md#themes).
 
-Vous pouvez aussi en créer un : mettez un fichier nommé `theme.toml` dans le
+Tu peux aussi en créer un : mets un fichier nommé `theme.toml` dans le
 [dossier du jeu](questions.md#files). Il apparaît alors dans la liste comme **Personnalisé**, si ses
 couleurs se lisent facilement.
 
 ## La police de cartes {#card-font}
 
-Le jeu n’a pas besoin d’une police spéciale. Si vous voulez de plus belles images de cartes, il fournit sa propre police, **oXySol Mono**.
+Le jeu n’a pas besoin d’une police spéciale. Si tu veux de plus belles images de cartes, il fournit sa propre police, **oXySol Mono**.
 
-1. **Installez la police.** Si vous avez installé le jeu, c’est fait. Si vous l’utilisez sans installation, ouvrez le dossier `fonts`
-   à côté du jeu et installez le fichier `oXySolMono-Regular.ttf`.
-2. **Indiquez-la à votre terminal.** Dans la console Windows classique, réglez **Police oXySol** sur Oui dans les Paramètres, Affichage. Dans tout autre
-   terminal, choisissez la police `oXySol Mono` dans les réglages de ce terminal.
-3. **Choisissez-la sous Symboles** dans les Paramètres, Affichage. Le jeu montre quelques signes de cartes et demande s’ils sont corrects. Si
-   vous répondez Non, rien ne change.
+1. **Installe la police.** Si tu as installé le jeu, c’est fait. Si tu l’utilises sans installation, ouvre le dossier `fonts`
+   à côté du jeu et installe le fichier `oXySolMono-Regular.ttf`.
+2. **Indique-la à ton terminal.** Dans la console Windows classique, règle **Police oXySol** sur Oui dans les Paramètres, Affichage. Dans tout autre
+   terminal, choisis la police `oXySol Mono` dans les réglages de ce terminal.
+3. **Choisis-la sous Symboles** dans les Paramètres, Affichage. Le jeu montre quelques signes de cartes et demande s’ils sont corrects. Si
+   tu réponds Non, rien ne change.
 
 ## Son et musique
 
 L’onglet **Son** a un interrupteur et un volume pour la musique, les effets du jeu, la victoire et le menu.
 
 - **Style sonore :** Doux ou Rétro. Il change la façon dont chaque effet et chaque morceau sont joués.
-- **Musique :** jazz, pop, électro, calme et fêtes d’hiver. Les morceaux de fêtes d’hiver sont des chants de Noël et restent coupés tant que vous ne les activez pas. La musique joue seulement pendant une partie, ou aussi dans les menus.
+- **Musique :** jazz, pop, électro, calme et fêtes d’hiver. Les morceaux de fêtes d’hiver sont des chants de Noël et restent coupés tant que tu ne les actives pas. La musique joue seulement pendant une partie, ou aussi dans les menus.
 - **Célébration :** Aléatoire, Roulements de tambour, Fêtes d’hiver ou Fanfares.
-- **Fenêtre du lecteur :** écoutez chaque morceau en entier.
+- **Fenêtre du lecteur :** écoute chaque morceau en entier.
 
-Il n’y a pas de son dans la version Linux sans installation, ni quand vous jouez sur une connexion distante (SSH).
+Il n’y a pas de son dans la version Linux sans installation, ni quand tu joues sur une connexion distante (SSH).

@@ -1,6 +1,6 @@
 # Images
 
-Le jeu dessine lui-même chaque image de cette page, voici donc ce que vous verrez.
+Le jeu dessine lui-même chaque image de cette page, voici donc ce que tu verras.
 
 ## Jeux
 
@@ -90,7 +90,7 @@ Le jeu dessine lui-même chaque image de cette page, voici donc ce que vous verr
 
 ![Animation : les derniers coups d’une partie gagnée et la fenêtre de victoire](../img/fr/anim-win.svg)
 
-Si votre système demande de réduire les animations, celles-ci affichent leur dernière image au lieu de bouger.
+Si ton système demande de réduire les animations, celles-ci affichent leur dernière image au lieu de bouger.
 
 ## Thèmes {#themes}
 
