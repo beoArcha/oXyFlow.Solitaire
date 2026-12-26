@@ -116,8 +116,8 @@ no_search_hint = "Aktif, tetapi permainan ini tidak ada pencarian: pembagian apa
 prompt = "Mode penglihatan rendah? (kontras 7:1, kartu lebih besar, teks tebal)"
 yes = "Ya"
 not_now = "Tidak sekarang"
-accepted_notice = "Penglihatan rendah aktif. Ubah di Pengaturan, Layar."
-declined_notice = "Tetap tidak aktif. Aktifkan di Pengaturan, Layar."
+accepted_notice = "Penglihatan rendah aktif. Ubah di Pengaturan, Tampilan."
+declined_notice = "Tetap tidak aktif. Aktifkan di Pengaturan, Tampilan."
 
 [confirm]
 start_over_saved = "Tinggalkan permainan tersimpan yang sedang berlangsung dan bagikan yang baru?"

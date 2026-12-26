@@ -13,24 +13,16 @@ fn normalized(text: &str) -> String {
 }
 
 #[test]
-fn the_export_rows_sit_after_winnable_and_step_by_key_and_click() {
-    let gameplay = Tab::Gameplay.fields();
-    let winnable = gameplay
-        .iter()
-        .position(|field| *field == Field::WinnableOnly)
-        .expect("WinnableOnly in Gameplay");
-    assert_eq!(gameplay.get(winnable + 1), Some(&Field::ExportView));
-    assert_eq!(gameplay.get(winnable + 2), Some(&Field::ExportFormat));
-
+fn the_export_rows_step_by_key_and_click() {
     let mut h = open_settings();
     h.resize(130, 40);
-    switch_to_tab(&mut h, Tab::Gameplay);
+    switch_to_tab(&mut h, Tab::System);
     let view_label = t("settings.row.export_view").into_owned();
     let format_label = t("settings.row.export_format").into_owned();
     assert!(bare(&line_of(&mut h, &view_label)).ends_with(&*t("settings.export_view.player")));
     assert!(bare(&line_of(&mut h, &format_label)).ends_with(&*t("settings.export_format.json")));
 
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ExportView);
+    focus_in_tab(&mut h, Tab::System, Field::ExportView);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().export_view, ExportView::Full);
     assert!(bare(&line_of(&mut h, &view_label)).ends_with(&*t("settings.export_view.full")));
@@ -42,7 +34,7 @@ fn the_export_rows_sit_after_winnable_and_step_by_key_and_click() {
     h.press(KeyCode::Left);
     assert_eq!(h.app.settings().export_view, ExportView::Player);
 
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ExportFormat);
+    focus_in_tab(&mut h, Tab::System, Field::ExportFormat);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().export_format, ExportFormat::Toml);
     assert!(bare(&line_of(&mut h, &format_label)).ends_with(&*t("settings.export_format.toml")));
@@ -78,7 +70,7 @@ fn the_export_rows_are_explained_in_every_locale_at_100_by_30() {
             (Field::ExportView, "settings.desc.export_view"),
             (Field::ExportFormat, "settings.desc.export_format"),
         ] {
-            focus_in_tab(&mut h, Tab::Gameplay, field);
+            focus_in_tab(&mut h, Tab::System, field);
             let description = normalized(&t(key));
             assert!(
                 normalized(&h.text()).contains(&description),

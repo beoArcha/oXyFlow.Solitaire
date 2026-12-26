@@ -18,7 +18,7 @@ use crate::support::sound::library;
 
 const ROWS: [&str; 15] = [
     "Sound",
-    "Timbre",
+    "Sound style",
     "Music",
     "Where it plays",
     "Jazz",
@@ -31,7 +31,7 @@ const ROWS: [&str; 15] = [
     "Win effects",
     "Menu effects",
     "Win celebration",
-    "Player",
+    "Player window",
 ];
 
 const CHANNELS: [&str; 5] = [
@@ -54,7 +54,7 @@ const UNDER_MUSIC: [&str; 7] = [
 ];
 
 /// The rows that never depend on Sound.
-const FREE_OF_SOUND: [&str; 3] = ["Sound", "Win celebration", "Player"];
+const FREE_OF_SOUND: [&str; 3] = ["Sound", "Win celebration", "Player window"];
 
 const LEVEL: u8 = 40;
 
@@ -136,7 +136,7 @@ fn blocked(h: &mut Harness) -> Vec<&'static str> {
 }
 
 fn needs_output(label: &str) -> bool {
-    !["Win celebration", "Player"].contains(&label)
+    !["Win celebration", "Player window"].contains(&label)
 }
 
 fn refusals(h: &Harness, mark: usize) -> usize {
@@ -271,7 +271,7 @@ fn j_set_08_music_off_blocks_the_rows_under_it() {
     assert_eq!(focused_row(&mut h).as_deref(), Some("Music"));
     let settings = h.saved_settings();
     for label in UNDER_MUSIC {
-        focus_row(&mut h, "Player");
+        focus_row(&mut h, "Player window");
         click_row(&mut h, label);
         assert_eq!(focused_row(&mut h).as_deref(), Some("Music"), "{label}");
     }
@@ -343,14 +343,14 @@ fn j_set_08_t_takes_the_next_timbre_from_every_row_of_this_tab_only() {
     for (label, (name, id)) in ROWS.into_iter().zip(timbres.into_iter().cycle()) {
         focus_row(&mut h, label);
         h.type_char('t');
-        assert_eq!(value(&mut h, "Timbre"), name, "{label}");
+        assert_eq!(value(&mut h, "Sound style"), name, "{label}");
         assert_eq!(h.saved_settings().sound_style, id);
         let given = h.sound().settings.clone();
         assert_eq!(given.expect("the output is configured").style, id);
         assert_eq!(focused_row(&mut h).as_deref(), Some(label));
     }
     let settings = h.saved_settings();
-    for tab in ["Gameplay", "Popular", "Cards", "Screen"] {
+    for tab in ["Gameplay", "Rules", "System", "Popular", "Cards", "Display"] {
         show_tab(&mut h, tab);
         let screen = h.text();
         h.type_char('t');
@@ -372,7 +372,7 @@ fn j_set_08_the_help_lists_the_key_of_the_timbre_under_settings() {
         rows.find_map(|(row, line)| Some((line.find(text)?, row)))
             .expect("the window lists it")
     };
-    let key = place("t              Next timbre");
+    let key = place("t              Next sound style");
     let group = place("Settings   ");
     let next_group = place("App   ");
     assert!(group.1 < key.1 && key.1 < next_group.1);
@@ -413,7 +413,7 @@ fn j_set_09_a_wrong_number_stays_in_the_field_until_it_is_corrected() {
         assert_hidden(&mut h, ERROR);
         assert_channel(&mut h, "Music", true, LEVEL);
     }
-    assert_eq!(value(&mut h, "Timbre"), "Soft");
+    assert_eq!(value(&mut h, "Sound style"), "Soft");
     "999".chars().for_each(|typed| h.type_char(typed));
     h.press(KeyCode::Enter);
     h.press(KeyCode::Backspace);
@@ -439,7 +439,7 @@ fn j_set_09_a_click_on_the_percentage_opens_the_field() {
     let cell = row_cell(&mut h, "Music", '%');
     h.click(cell.0, cell.1);
     h.type_char('1');
-    click_row(&mut h, "Player");
+    click_row(&mut h, "Player window");
     h.press(KeyCode::Esc);
     assert_channel(&mut h, "Music", true, 43);
 }
@@ -460,7 +460,7 @@ fn listen(hand: Hand, h: &mut Harness, label: &str) {
 #[test]
 fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
     let samples = [
-        ("Timbre", None),
+        ("Sound style", None),
         ("Music", Some("Blue Tableau (Jazz, 1 of 4)")),
         ("Jazz", Some("Blue Tableau (Jazz, 1 of 4)")),
         (
@@ -554,7 +554,7 @@ fn j_set_10_another_button_changes_the_sample_and_a_level_does_not_stop_it() {
 fn j_set_10_a_row_without_a_sample_or_a_level_refuses() {
     let folder = folder();
     let mut h = sound_tab(&folder, |settings| settings.audio.win.level = 0);
-    for label in ["Sound", "Where it plays", "Game effects", "Player"] {
+    for label in ["Sound", "Where it plays", "Game effects", "Player window"] {
         assert!(!row_line(&mut h, label).contains(LISTEN), "{label}");
         let mark = h.cue_count();
         listen(Hand::Keys, &mut h, label);
@@ -610,9 +610,10 @@ fn j_set_11_without_an_output_nothing_changes_or_plays() {
     let folder = folder();
     let mut h = with_output(&folder, AudioStatus::NoDevice, |_| {});
     let settings = h.saved_settings();
-    let (left, top) = h.find("► Sound ..").expect("the focus is there");
+    let (left, _) = h.find("► Sound ..").expect("the focus is there");
     let right = MINIMUM_SIZE.0 - left;
-    for (label, row) in ROWS.into_iter().zip(top..) {
+    for label in ROWS {
+        let (_, row) = h.find(&format!("{label} ..")).expect("the row shows");
         assert_eq!(focused_row(&mut h).as_deref(), Some(label));
         assert_shown(&mut h, NO_DEVICE);
         h.type_char('p');

@@ -205,8 +205,7 @@ fn the_labels_name_their_keys_from_the_key_table() {
     assert_eq!(key, "t");
     let mut player = Player::open();
     let timbre = t("settings.row.sound_style");
-    let row = player.line_of(&timbre).expect("timbre row");
-    assert!(row.contains(&format!("{timbre} [{key}]")), "{row}");
+    assert!(player.has_line(&format!("{timbre} [{key}]")));
     for (nav, word) in [
         (Nav::Up, "settings.player.previous"),
         (Nav::Down, "settings.player.next"),

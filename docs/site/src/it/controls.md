@@ -63,7 +63,7 @@
 - **\]** — Scheda successiva (Impostazioni)
 - **\[** — Scheda precedente (Impostazioni)
 - **p** — Ascolta (Impostazioni)
-- **t** — Timbro successivo (Impostazioni)
+- **t** — Stile del suono successivo (Impostazioni)
 
 ## Statistiche
 

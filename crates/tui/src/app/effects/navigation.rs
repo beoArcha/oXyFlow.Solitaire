@@ -16,6 +16,9 @@ impl App {
         if screen == Screen::MainMenu {
             self.refresh_menu_history();
         }
+        if screen == Screen::Settings && self.screen != Screen::Settings {
+            self.screens.settings.reset_to_popular();
+        }
         let was_in_game = self.screen == Screen::Board;
         self.screen = screen;
         let in_game = self.screen == Screen::Board;

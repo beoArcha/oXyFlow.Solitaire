@@ -434,13 +434,19 @@ fn j_gsl_07_the_winnable_switch_is_the_one_of_the_settings() {
         h.type_char('w');
         h.press(KeyCode::Esc);
         h.click_on("Settings");
-        h.click_on("Gameplay");
+        h.click_on("Rules");
         let lines = h.lines();
         let row = lines
             .iter()
             .find(|line| line.contains("Winnable deals only"))
             .expect("the row of the settings");
-        assert!(plain(row).ends_with(&format!(" {value}")), "{row}");
+        assert!(
+            plain(row)
+                .trim_end_matches(['►', '>'])
+                .trim_end()
+                .ends_with(&format!(" {value}")),
+            "{row}"
+        );
     }
 }
 

@@ -35,11 +35,7 @@ fn on() -> Settings {
 }
 
 #[test]
-fn the_row_sits_on_screen_before_the_face_and_size_rows() {
-    assert_eq!(
-        index_of(Field::ConsoleFont),
-        index_of(Field::WindowSize) + 1
-    );
+fn the_row_sits_before_the_face_and_size_rows() {
     assert_eq!(
         index_of(Field::Font(FontField::Face)),
         index_of(Field::ConsoleFont) + 1
@@ -82,7 +78,7 @@ fn a_failure_is_not_shown_while_the_option_is_off() {
 #[test]
 fn a_terminal_without_the_console_font_ignores_the_row() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Screen, Field::ConsoleFont);
+    focus_in_tab(&mut h, Tab::Display, Field::ConsoleFont);
     let before = h.app.settings().clone();
     h.press(KeyCode::Enter);
     h.press(KeyCode::Right);

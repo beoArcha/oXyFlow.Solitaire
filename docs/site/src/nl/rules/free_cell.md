@@ -42,7 +42,7 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **FreeCell: vrije cellen (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game: cellen (FreeCell, Baker's Game)**
   - 3 — Drie vrije cellen bevatten elk één kaart. Er is geen stapel.
   - 2 — Twee vrije cellen bevatten elk één kaart. Er is geen stapel.
   - 1 — Eén vrije cel bevat één kaart. Er is geen stapel.

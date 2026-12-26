@@ -63,7 +63,7 @@
 - **\]** — Próxima aba (Configurações)
 - **\[** — Aba anterior (Configurações)
 - **p** — Ouvir (Configurações)
-- **t** — Próximo timbre (Configurações)
+- **t** — Próximo estilo do som (Configurações)
 
 ## Estatísticas
 

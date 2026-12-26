@@ -277,7 +277,7 @@ fn en_us_wording_uses_one_spelling_one_term_and_one_name() {
     );
     assert_eq!(
         t("settings.hint_knowledge.player").as_ref(),
-        "Player's view"
+        "What you can see"
     );
     assert_eq!(t("menu.footer.close").as_ref(), "Close");
     assert_eq!(

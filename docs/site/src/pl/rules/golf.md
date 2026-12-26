@@ -39,5 +39,5 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 
 - **Golf: Król i As**
   - Sąsiadują — Król i as sąsiadują ze sobą: na króla pasuje as lub dama, a na asa król lub dwójka.
-- **Golf: na Króla**
+- **Golf: po Królu**
   - Nic (trudniej) — Król i as nie sąsiadują ze sobą, a król na stosie odrzuconych kończy serię: na króla nie pasuje nic, a na asa tylko dwójka.

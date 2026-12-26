@@ -163,7 +163,7 @@ The Spanish style name `cards.style.spanish` is `スペイン式`.
 | rank | ランク | Card rank (`ランクが1つ上または下`). |
 | color (red or black) | 色 | `赤黒交互` / `色が交互` (never `スート` for red/black). |
 | pass (through the stock) | 周 | One pass through the stock (`山札3周`, `{pass}/{total}周目`, `最終周（{pass}/{total}）`). |
-| tab (UI) | タブ | Settings tabs: `人気` (Popular), `カード` (Cards), `画面` (Screen), `サウンド` (Sound), `ゲームプレイ` (Gameplay). |
+| tab (UI) | タブ | Settings tabs: `人気` (Popular), `カード` (Cards), `表示` (Display), `サウンド` (Sound), `ゲームプレイ` (Gameplay), `ルール` (Rules), `システム` (System). |
 | dock (help window) | 固定 | Dock the help window to a side (`固定: {side}`; sides `中央 / 右 / 左`). |
 | pause | 一時停止 | `一時停止`, `一時停止中`. |
 | achievements | 実績 | Screen title `実績`. |

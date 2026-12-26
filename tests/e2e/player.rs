@@ -37,7 +37,7 @@ fn j_ply_01_the_row_opens_the_window_and_closing_gives_the_music_back() {
         }
         assert!(h.modal().is_none());
         assert!(!h.sound().music_held && !h.sound().is_playing());
-        assert_eq!(focused_row(&mut h).as_deref(), Some("Player"));
+        assert_eq!(focused_row(&mut h).as_deref(), Some("Player window"));
     }
 }
 
@@ -100,7 +100,7 @@ fn j_ply_01_a_piece_shows_its_genre_place_permission_and_length() {
 #[test]
 fn j_ply_01_the_labels_name_their_keys() {
     let labels = [
-        "Timbre [t]",
+        "Sound style [t]",
         "Previous [Up]",
         "Play [p]",
         "Next [Down]",
@@ -207,7 +207,7 @@ fn j_ply_02_the_far_keys_and_the_wheel_leave_the_focus_on_another_field() {
     let folder = folder();
     let mut h = player(&folder);
     let cell = h.find(&title(0)).expect("the first piece shows");
-    for field in ["Timbre", "Next"] {
+    for field in ["Sound style", "Next"] {
         tab_to(&mut h, field);
         for key in [
             KeyCode::End,
@@ -268,9 +268,9 @@ fn assert_timbre_changes(h: &mut Harness, field: &str, change: Input) {
     h.advance_secs(1);
     h.advance_secs(7);
     tab_to(h, field);
-    assert!(row_line(h, "Timbre [t]").contains("Soft"));
+    assert!(row_line(h, "Sound style [t]").contains("Soft"));
     change(h);
-    assert!(row_line(h, "Timbre [t]").contains("Retro"));
+    assert!(row_line(h, "Sound style [t]").contains("Retro"));
     assert_eq!(h.saved_settings().sound_style, "retro");
     let given = h.sound().settings.clone();
     assert_eq!(given.expect("the output is configured").style, "retro");
@@ -301,8 +301,8 @@ fn j_ply_03_the_keys_of_the_timbre_row_change_it_under_the_piece() {
     for key in keys {
         let folder = folder();
         let mut h = player(&folder);
-        assert_timbre_changes(&mut h, "Timbre", key);
-        assert_eq!(focus(&mut h), "Timbre");
+        assert_timbre_changes(&mut h, "Sound style", key);
+        assert_eq!(focus(&mut h), "Sound style");
     }
 }
 
@@ -310,7 +310,7 @@ fn j_ply_03_the_keys_of_the_timbre_row_change_it_under_the_piece() {
 fn j_ply_03_a_click_takes_the_next_timbre_under_the_piece() {
     let folder = folder();
     let mut h = player(&folder);
-    assert_timbre_changes(&mut h, "list", |h| h.click_on("Timbre [t]"));
+    assert_timbre_changes(&mut h, "list", |h| h.click_on("Sound style [t]"));
 }
 
 /// Asserts that the settings are saved with the sound `enabled` at `level`, and that the output got
@@ -331,7 +331,7 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
     h.press(KeyCode::Enter);
     h.advance_secs(1);
     h.advance_secs(7);
-    tab_to(&mut h, "Timbre");
+    tab_to(&mut h, "Sound style");
     assert_eq!(
         key_line(&mut h),
         format!("{TAB}   Left/Right/Enter: Change")

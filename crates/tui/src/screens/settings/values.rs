@@ -24,6 +24,8 @@ use crate::settings::{
 };
 use crate::text::{columns_of, width as text_width};
 use crate::theme::ThemeId;
+#[cfg(test)]
+use crate::widgets::slider::TRACK_WIDTH;
 
 /// The chosen interface size the running game's board was placed with, and the step its layout
 /// resolved to at the current window size.
@@ -250,10 +252,14 @@ pub fn line(
         settings,
         audio_available,
         sound_styles,
-        (columns, facts),
+        RowSpace {
+            columns,
+            facts,
+            unicode: true,
+            track_width: TRACK_WIDTH,
+        },
         canonical_fields_of(field),
         arrows,
-        true,
         None,
         None,
     )
@@ -278,6 +284,16 @@ pub(super) fn leaders_width(widest_label: usize, name_width: usize, indent: usiz
     widest_label.saturating_sub(name_width + indent) + MIN_LEADERS
 }
 
+/// What a row is drawn in: the columns of the screen, the console, the glyphs and the length of a
+/// slider track.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct RowSpace {
+    pub columns: u16,
+    pub facts: FontFacts,
+    pub unicode: bool,
+    pub track_width: u16,
+}
+
 /// The text of a row: the label, leaders of dots up to the value column, then the value. Sound rows
 /// say when sound is unavailable, and a side panel row says which columns it needs when the screen
 /// of `columns` is too narrow. `arrows` are the glyphs (left, right) that frame the value of the
@@ -292,21 +308,20 @@ pub(super) fn line_for_draw(
     settings: &Settings,
     audio_available: bool,
     sound_styles: &[StyleInfo],
-    (columns, facts): (u16, FontFacts),
+    space: RowSpace,
     fields: &[Field],
     arrows: Option<(&str, &str)>,
-    unicode: bool,
     typed: Option<&TypedValue>,
     board_scale: Option<BoardScale>,
 ) -> String {
+    let facts = space.facts;
     let unavailable = is_unavailable(field, audio_available, facts);
     let value = value_for_draw(
         field,
         settings,
         audio_available,
         sound_styles,
-        (columns, facts),
-        unicode,
+        space,
         typed,
         board_scale,
     );
@@ -344,18 +359,23 @@ fn value_for_draw(
     settings: &Settings,
     audio_available: bool,
     sound_styles: &[StyleInfo],
-    (columns, facts): (u16, FontFacts),
-    unicode: bool,
+    space: RowSpace,
     typed: Option<&TypedValue>,
     board_scale: Option<BoardScale>,
 ) -> String {
+    let RowSpace {
+        columns,
+        facts,
+        unicode,
+        track_width,
+    } = space;
     let unavailable = is_unavailable(field, audio_available, facts);
     match field {
         Field::Sound(SoundField::Slider(slider)) => {
             let typed_text = typed
                 .filter(|entry| entry.slider() == slider)
                 .map(TypedValue::text);
-            let base = slider.row_value(settings, unicode, typed_text);
+            let base = slider.row_value(settings, track_width, unicode, typed_text);
             with_audio_availability(base, audio_available)
         }
         Field::Sound(sound) => {
@@ -409,8 +429,7 @@ pub(super) fn widest_value_width(
     settings: &Settings,
     audio_available: bool,
     sound_styles: &[StyleInfo],
-    (columns, facts): (u16, FontFacts),
-    unicode: bool,
+    space: RowSpace,
     typed: Option<&TypedValue>,
     has_custom_theme: bool,
     board_scale: Option<BoardScale>,
@@ -430,8 +449,7 @@ pub(super) fn widest_value_width(
                 &current,
                 audio_available,
                 sound_styles,
-                (columns, facts),
-                unicode,
+                space,
                 entry,
                 board_scale,
             );
@@ -442,7 +460,7 @@ pub(super) fn widest_value_width(
             &current,
             Step::Next,
             sound_styles,
-            facts,
+            space.facts,
             has_custom_theme,
         );
         if seen.contains(&next) {

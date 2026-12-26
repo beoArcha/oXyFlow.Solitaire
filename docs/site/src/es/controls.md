@@ -63,7 +63,7 @@
 - **\]** — Pestaña siguiente (Ajustes)
 - **\[** — Pestaña anterior (Ajustes)
 - **p** — Escuchar (Ajustes)
-- **t** — Siguiente timbre (Ajustes)
+- **t** — Siguiente estilo de sonido (Ajustes)
 
 ## Estadísticas
 

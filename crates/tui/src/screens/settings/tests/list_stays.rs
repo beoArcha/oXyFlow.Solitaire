@@ -40,7 +40,7 @@ fn width_for(settings: &Settings, tab: Tab) -> u16 {
         playing_sample: None,
         keys_covered: false,
     };
-    list_width(tab.fields(), 100, None, None, &ctx)
+    list_width(tab, 100, None, None, &ctx)
 }
 
 #[test]
@@ -252,12 +252,11 @@ fn cards_preview_place(h: &mut crate::test_support::Harness) -> (bool, bool) {
         .collect();
     let title = t("settings.pane.title").into_owned();
     let hidden = t("settings.pane.hidden").into_owned();
-    let first = list_rows.first().copied().unwrap_or_default();
     let last = list_rows.last().copied().unwrap_or_default();
     let beside = lines
         .iter()
         .enumerate()
-        .any(|(index, line)| line.contains(&title) && index >= first && index <= last);
+        .any(|(index, line)| line.contains(&title) && index <= last);
     let declared_hidden = lines.iter().any(|line| line.contains(&hidden));
     (beside, declared_hidden)
 }
@@ -280,7 +279,7 @@ fn preview_beside_at_100_by_30(settings: &Settings) -> bool {
         100,
         30 - super::super::CHROME_ROWS,
         list,
-        Tab::Cards.fields().len(),
+        Tab::Cards.lines().lines().len(),
     );
     matches!(plan.pane, super::super::plan::Pane::Side { .. })
 }

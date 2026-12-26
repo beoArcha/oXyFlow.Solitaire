@@ -41,5 +41,5 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **Aturan bagi Laba-laba**
+- **Laba-laba: membagi baris**
   - Bahkan dengan kolom kosong — Stok membagikan satu kartu ke setiap kolom, bahkan saat kolom kosong.

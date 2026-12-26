@@ -149,7 +149,7 @@ fire. The clock adds up `ticks * microseconds per quarter` in 128-bit integers a
 rounding, so neither a tempo change nor a long piece loses a sample. Only notes, program changes, tempo and the end
 of track matter; every other MIDI message is ignored, because oXySol is not a general MIDI player. The program in
 effect on a channel when a note starts names the **role**, and on channel 9 the key names the **hit**. A sound style
-(`assets/audio/<style>/style.toml`, "Timbre" in the settings) is a `Kit`: one timbre for every role and every hit.
+(`assets/audio/<style>/style.toml`, "Sound style" in the settings) is a `Kit`: one timbre for every role and every hit.
 A style that lacks one is rejected by name; there is no fallback timbre.
 
 ## The synthesizer
@@ -339,7 +339,7 @@ The reason sound is unavailable is decided once, in this order: remote session (
 `assets/audio/manifest.toml` is generated; its fields, ordering and checks are in [the section on the manifest](#sound-manifest-and-mst-tooling-cargo-xtask-mst). A tag decides which switch and level a sound obeys; the tag rules are the checker rules in [mst.md](mst.md#tags).
 
 **Settings the person needs**
-- Sound (the master) and Timbre (Soft, Retro). Timbre is the sound style; code and files still say `style`.
+- Sound (the master) and Sound style (Soft, Retro); code and files say `style` or timbre.
 - One row each, with a switch and a level, for music (`music`), game effects (`board`), win effects (`win`) and menu effects (`interface`).
 - Under Music: where it plays (game only, or game and main menu), five genres, and "Fades on a win" (owner, 2026-12-02). The fifth genre, Winter holidays (`holiday`), is a
   set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
@@ -348,7 +348,7 @@ The reason sound is unavailable is decided once, in this order: remote session (
 - Player, a row that opens the window with every piece ([tui.md](tui.md)); it has no value of its own.
 - The first-start values stand in `crates/tui/src/settings/defaults.rs` (T-112): while Sound is on, the music and every kind of effect are heard, the music at half
   the level number of Sound. The levels multiply (channel × master), and the soft clipping after the master keeps every sum inside the range.
-- That is 15 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
+- That is 15 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Display tab.
 
 ## Roles and how both styles define them
 

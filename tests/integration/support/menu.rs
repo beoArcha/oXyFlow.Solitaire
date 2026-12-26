@@ -22,7 +22,7 @@ pub(crate) fn open_main_menu(app: &mut TestApp, id: &str, has_saved_game: bool) 
     app.press(KeyCode::Enter);
 }
 
-/// Makes the settings tab `id` the open one, from the first tab.
+/// Makes the settings tab `id` the open one, from the default tab.
 #[cfg(feature = "audio")]
 pub(crate) fn open_settings_tab(app: &mut TestApp, id: &str) {
     let wanted = format!("the settings have a `{id}` tab");
@@ -30,7 +30,8 @@ pub(crate) fn open_settings_tab(app: &mut TestApp, id: &str) {
         .iter()
         .position(|tab| tab.id() == id)
         .expect(&wanted);
-    for _ in 0..position {
+    let steps = (position + Tab::ALL.len() - Tab::default().index()) % Tab::ALL.len();
+    for _ in 0..steps {
         app.press(KeyCode::Tab);
     }
 }

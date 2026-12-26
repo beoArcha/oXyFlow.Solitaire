@@ -285,7 +285,7 @@ fn the_focused_row_is_marked_without_color_and_explained() {
     let lines = h.lines();
     let marked: Vec<&String> = lines.iter().filter(|line| line.contains("► ")).collect();
     assert!(
-        marked.iter().any(|line| line.contains("Aura scope")),
+        marked.iter().any(|line| line.contains("Glow around")),
         "{marked:?}"
     );
     assert!(h.text().contains(&t(Aid::Aura.description_key())[..20]));
@@ -445,7 +445,9 @@ fn changing_an_aid_in_settings_reaches_the_same_game_when_resumed() {
     let (col, row) = h.find(&t("common.menu.settings")).expect("settings item");
     h.click(col, row);
     assert_eq!(h.app.screen(), Screen::Settings);
-    h.press(KeyCode::BackTab);
+    h.open_settings_tab("gameplay");
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Up);
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().guide_panel);
 

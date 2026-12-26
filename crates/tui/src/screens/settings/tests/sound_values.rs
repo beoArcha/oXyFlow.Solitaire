@@ -139,7 +139,7 @@ fn timbre(id: &str) -> Settings {
 fn the_known_timbres_have_their_own_names_in_two_locales() {
     let known = [
         (Locale::EnUs, "Soft", "Retro"),
-        (Locale::PlPl, "Łagodne", "Retro"),
+        (Locale::PlPl, "Łagodny", "Retro"),
     ];
     for (locale, soft, retro) in known {
         set_locale(locale);

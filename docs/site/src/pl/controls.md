@@ -63,7 +63,7 @@
 - **\]** — Następna zakładka (Ustawienia)
 - **\[** — Poprzednia zakładka (Ustawienia)
 - **p** — Posłuchaj (Ustawienia)
-- **t** — Następne brzmienie (Ustawienia)
+- **t** — Następny styl dźwięku (Ustawienia)
 
 ## Statystyki
 

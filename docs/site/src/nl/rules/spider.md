@@ -41,5 +41,5 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **Spider: deelregel**
+- **Spider: een rij delen**
   - Ook met lege kolom — De stapel deelt één kaart uit op elke kolom, ook terwijl een kolom leeg is.

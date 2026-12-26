@@ -35,7 +35,12 @@ fn the_state_lists_the_actions_of_a_screen_and_resume_waits_for_a_saved_game() -
     let settings = &responses[1]["state"]["actions"];
     let tabs = settings.as_array().ok_or("the settings list no tabs")?;
     let ids: Vec<&str> = tabs.iter().filter_map(|tab| tab["id"].as_str()).collect();
-    assert_eq!(ids, ["popular", "cards", "screen", "sound", "gameplay"]);
+    assert_eq!(
+        ids,
+        [
+            "display", "cards", "sound", "popular", "gameplay", "rules", "system"
+        ]
+    );
     Ok(())
 }
 
@@ -67,7 +72,10 @@ fn an_action_opens_a_menu_entry_and_a_settings_tab_by_id() -> Result<(), String>
 
     let tabbed = &responses[2];
     assert_eq!(tabbed["state"]["mode"], "sound");
-    assert_eq!(tabbed["frame_id"], 8, "the tab is three Tabs to the right");
+    assert_eq!(
+        tabbed["frame_id"], 11,
+        "the tab is six Tabs forward, wrapping at the last"
+    );
     Ok(())
 }
 

@@ -41,5 +41,5 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **Spider deal rule**
+- **Spider: dealing a row**
   - Even with an empty column — The stock deals one card onto each column, even while a column is empty.

@@ -115,8 +115,8 @@ no_search_hint = "Activado, pero este juego no tiene búsqueda: puede salir cual
 prompt = "¿Modo baja visión? (contraste 7:1, cartas grandes, negrita)"
 yes = "Sí"
 not_now = "Ahora no"
-accepted_notice = "Baja visión activada. Cámbiala en Ajustes, Pantalla."
-declined_notice = "Baja visión sigue desactivada. Actívala en Ajustes, Pantalla."
+accepted_notice = "Baja visión activada. Cámbiala en Ajustes, Aspecto."
+declined_notice = "Baja visión sigue desactivada. Actívala en Ajustes, Aspecto."
 
 [confirm]
 start_over_saved = "¿Abandonar la partida guardada en curso y repartir una nueva?"

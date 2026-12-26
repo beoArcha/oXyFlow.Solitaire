@@ -41,7 +41,7 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **Canfield deste çekişi**
+- **Canfield: desteden çekme**
   - 1 kart çek — Deste ıskartaya tek tek kart çevirir. Deste bitince ıskarta sınırsız kez geri çevrilir.
-- **Canfield sütun hamlesi**
+- **Canfield: sütun hamlesi**
   - Sütunun bir kısmı — Bir sütunun üstündeki herhangi bir sıralı dizi başka bir sütuna taşınabilir.

@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+//! Which rows each tab has, in what order and under which headings.
 
 use super::options::{Field, FontField, SoundField, SoundSlider};
 #[cfg(test)]
@@ -7,95 +7,191 @@ use crate::audio::{AudioChannel, MusicGenre};
 use crate::game_ui::option_ui::all_option_defs;
 use crate::settings::Aid;
 
-pub(super) const POPULAR_FIELDS: &[Field] = &[
-    Field::Language,
-    Field::Theme,
-    Field::LowVision,
-    Field::CardSize,
-    Field::FrontStyle,
-    Field::Sound(SoundField::MASTER),
-    Field::Sound(SoundField::MUSIC),
-    Field::Aid(Aid::AutoFinish),
-];
+/// Rows that belong together, and the localization key of the heading above them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Section {
+    pub heading: Option<&'static str>,
+    pub fields: Vec<Field>,
+}
 
-pub(super) const CARDS_FIELDS: &[Field] = &[
-    Field::FrontStyle,
-    Field::CardFace,
-    Field::FourColorDeck,
-    Field::BackStyle,
-    Field::CardBack,
-    Field::CardSize,
-    Field::TableColour,
-    Field::TableFeel,
-    Field::AuraStyle,
-    Field::AuraColour,
-    Field::AuraSize,
-    Field::Aid(Aid::Aura),
-    Field::Aid(Aid::TargetMarks),
-];
+fn titled(heading: &'static str, fields: &[Field]) -> Section {
+    Section {
+        heading: Some(heading),
+        fields: fields.to_vec(),
+    }
+}
 
-pub(super) const SCREEN_FIELDS: &[Field] = &[
-    Field::Language,
-    Field::LowVision,
-    Field::Theme,
-    Field::ColorVision,
-    Field::InterfaceSize,
-    Field::ReducedMotion,
-    Field::Glyphs,
-    Field::Colors,
-    Field::FullScreen,
-    Field::WindowSize,
-    Field::ConsoleFont,
-    Field::Font(FontField::Face),
-    Field::Font(FontField::Size),
-    Field::Priority,
-];
+fn plain(fields: &[Field]) -> Section {
+    Section {
+        heading: None,
+        fields: fields.to_vec(),
+    }
+}
 
-pub(super) const SOUND_FIELDS: &[Field] = &[
-    Field::Sound(SoundField::MASTER),
-    Field::Sound(SoundField::Style),
-    Field::Sound(SoundField::MUSIC),
-    Field::Sound(SoundField::MusicPlace),
-    Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
-    Field::Sound(SoundField::Genre(MusicGenre::Pop)),
-    Field::Sound(SoundField::Genre(MusicGenre::Electro)),
-    Field::Sound(SoundField::Genre(MusicGenre::Calm)),
-    Field::Sound(SoundField::Genre(MusicGenre::Holiday)),
-    Field::Sound(SoundField::FadesOnWin),
-    Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
-    Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
-    Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
-    Field::Sound(SoundField::Celebration),
-    Field::Sound(SoundField::Player),
-];
+pub(super) fn display() -> Vec<Section> {
+    vec![
+        titled(
+            "settings.heading.appearance",
+            &[
+                Field::Theme,
+                Field::Language,
+                Field::InterfaceSize,
+                Field::ReducedMotion,
+            ],
+        ),
+        titled(
+            "settings.heading.easier_to_see",
+            &[Field::LowVision, Field::ColorVision],
+        ),
+        titled(
+            "settings.heading.terminal",
+            &[
+                Field::FullScreen,
+                Field::WindowSize,
+                Field::Glyphs,
+                Field::Colors,
+                Field::ConsoleFont,
+                Field::Font(FontField::Face),
+                Field::Font(FontField::Size),
+            ],
+        ),
+    ]
+}
 
-pub(super) static GAMEPLAY_FIELDS: LazyLock<Vec<Field>> = LazyLock::new(|| {
-    let mut fields = vec![
-        Field::Aid(Aid::GuidePanel),
-        Field::Aid(Aid::MovesPanel),
-        Field::Aid(Aid::AutoFinish),
-        Field::Aid(Aid::QuickMove),
-        Field::Aid(Aid::WasteKey),
-        Field::Aid(Aid::NoMovesDialog),
-        Field::Aid(Aid::HintKnowledge),
-        Field::Aid(Aid::StockMemory),
-        Field::Aid(Aid::BestMove),
-        Field::WinnableOnly,
-        Field::ExportView,
-        Field::ExportFormat,
-    ];
-    fields.extend(
-        all_option_defs()
-            .iter()
-            .map(|def| Field::GameOption(def.id)),
-    );
-    fields.push(Field::ClearHistory);
-    fields
-});
+pub(super) fn cards() -> Vec<Section> {
+    vec![
+        titled(
+            "settings.heading.faces",
+            &[
+                Field::FrontStyle,
+                Field::CardFace,
+                Field::FourColorDeck,
+                Field::CardSize,
+            ],
+        ),
+        titled(
+            "settings.heading.backs",
+            &[Field::BackStyle, Field::CardBack],
+        ),
+        titled(
+            "settings.heading.table",
+            &[Field::TableColour, Field::TableFeel],
+        ),
+        titled(
+            "settings.heading.glow",
+            &[
+                Field::AuraStyle,
+                Field::AuraColour,
+                Field::AuraSize,
+                Field::Aid(Aid::Aura),
+                Field::Aid(Aid::TargetMarks),
+            ],
+        ),
+    ]
+}
 
-/// Every canonical tab, in the order its rows are listed.
+pub(super) fn sound() -> Vec<Section> {
+    let channel = |channel| Field::Sound(SoundField::Slider(SoundSlider::Channel(channel)));
+    let genre = |genre| Field::Sound(SoundField::Genre(genre));
+    vec![
+        plain(&[
+            Field::Sound(SoundField::MASTER),
+            Field::Sound(SoundField::Style),
+        ]),
+        plain(&[
+            Field::Sound(SoundField::MUSIC),
+            Field::Sound(SoundField::MusicPlace),
+            genre(MusicGenre::Jazz),
+            genre(MusicGenre::Pop),
+            genre(MusicGenre::Electro),
+            genre(MusicGenre::Calm),
+            genre(MusicGenre::Holiday),
+            Field::Sound(SoundField::FadesOnWin),
+        ]),
+        plain(&[
+            channel(AudioChannel::Game),
+            channel(AudioChannel::Win),
+            channel(AudioChannel::Menu),
+        ]),
+        plain(&[
+            Field::Sound(SoundField::Celebration),
+            Field::Sound(SoundField::Player),
+        ]),
+    ]
+}
+
+/// Second places of the rows a player changes most often; every row has its first place on
+/// another tab.
+pub(super) fn popular() -> Vec<Section> {
+    vec![
+        plain(&[Field::Theme, Field::LowVision, Field::CardSize]),
+        plain(&[
+            Field::Sound(SoundField::MASTER),
+            Field::Sound(SoundField::MUSIC),
+        ]),
+        plain(&[Field::Aid(Aid::AutoFinish), Field::WinnableOnly]),
+        plain(&[Field::Language]),
+    ]
+}
+
+pub(super) fn gameplay() -> Vec<Section> {
+    vec![
+        titled(
+            "settings.heading.moving_cards",
+            &[
+                Field::Aid(Aid::AutoFinish),
+                Field::Aid(Aid::QuickMove),
+                Field::Aid(Aid::WasteKey),
+            ],
+        ),
+        titled(
+            "settings.heading.hints",
+            &[
+                Field::Aid(Aid::HintKnowledge),
+                Field::Aid(Aid::StockMemory),
+                Field::Aid(Aid::BestMove),
+                Field::Aid(Aid::NoMovesDialog),
+            ],
+        ),
+        titled(
+            "settings.heading.side_panels",
+            &[Field::Aid(Aid::GuidePanel), Field::Aid(Aid::MovesPanel)],
+        ),
+    ]
+}
+
+pub(super) fn rules() -> Vec<Section> {
+    let options: Vec<Field> = all_option_defs()
+        .iter()
+        .map(|def| Field::GameOption(def.id))
+        .collect();
+    vec![
+        plain(&[Field::WinnableOnly]),
+        titled("settings.heading.next_game", &options),
+    ]
+}
+
+pub(super) fn system() -> Vec<Section> {
+    vec![
+        titled(
+            "settings.heading.export",
+            &[Field::ExportView, Field::ExportFormat],
+        ),
+        titled("settings.heading.computer", &[Field::Priority]),
+        titled("settings.heading.start_over", &[Field::ClearHistory]),
+    ]
+}
+
+/// Every tab whose rows stand there in their first place, in bar order: all but Popular.
 #[cfg(test)]
-pub(crate) const CANONICAL_TABS: [Tab; 4] = [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay];
+pub(crate) const CANONICAL_TABS: [Tab; 6] = [
+    Tab::Display,
+    Tab::Cards,
+    Tab::Sound,
+    Tab::Gameplay,
+    Tab::Rules,
+    Tab::System,
+];
 
 /// Every setting row once, in canonical tab order.
 #[cfg(test)]

@@ -296,7 +296,7 @@ mod tests {
             },
             Expected {
                 id: OptionId::BelleLucieMerci,
-                values: &["No merci", "One card after last redeal"],
+                values: &["None", "One buried card, once"],
                 header: &[None, Some("Merci on")],
             },
         ];
@@ -318,7 +318,7 @@ mod tests {
     }
 
     #[test]
-    fn the_gameplay_rows_are_the_options_of_all_games_in_variant_order() {
+    fn the_rules_rows_are_the_options_of_all_games_in_variant_order() {
         let derived: Vec<OptionId> = all_option_defs().iter().map(|def| def.id).collect();
         assert_eq!(
             derived,
@@ -335,7 +335,7 @@ mod tests {
                 OptionId::BelleLucieMerci,
             ]
         );
-        let rows: Vec<OptionId> = Tab::Gameplay
+        let rows: Vec<OptionId> = Tab::Rules
             .fields()
             .iter()
             .filter_map(|field| match field {
@@ -343,6 +343,6 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(rows, derived, "Gameplay tab option rows");
+        assert_eq!(rows, derived, "Rules tab option rows");
     }
 }

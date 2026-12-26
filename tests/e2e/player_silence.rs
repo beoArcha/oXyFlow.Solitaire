@@ -124,9 +124,9 @@ fn j_ply_06_without_an_output_the_window_refuses_and_says_why() {
         ("list", |h| h.click_on(&title(0))),
         ("Play", |h| h.press(KeyCode::Enter)),
         ("Play", |h| h.click_on("Play [p]")),
-        ("Timbre", |h| h.press(KeyCode::Right)),
-        ("Timbre", |h| h.press(KeyCode::Enter)),
-        ("Timbre", |h| h.click_on("Timbre [t]")),
+        ("Sound style", |h| h.press(KeyCode::Right)),
+        ("Sound style", |h| h.press(KeyCode::Enter)),
+        ("Sound style", |h| h.click_on("Sound style [t]")),
         ("Sound", |h| h.press(KeyCode::Right)),
         ("Sound", |h| h.press(KeyCode::Enter)),
         ("Sound", |h| {
@@ -155,7 +155,7 @@ fn j_ply_06_the_rows_are_muted_without_an_output() {
     ] {
         let folder = folder();
         let mut h = open(&folder);
-        for label in ["Timbre [t]", "Sound"] {
+        for label in ["Sound style [t]", "Sound"] {
             assert_eq!(ink(&mut h, label) == muted(), !has_output, "{label}");
         }
     }
@@ -182,8 +182,9 @@ fn j_ply_06_the_key_line_names_only_what_still_acts() {
 fn plain_window(h: &mut Harness) -> Vec<String> {
     let lines = h.lines();
     let framed = lines.iter().filter_map(|line| {
-        let line = line.trim().strip_prefix(['║', '|'])?;
-        line.strip_suffix(['║', '|'])
+        let (_, after_left) = line.split_once(['║', '|'])?;
+        let (inside, _) = after_left.rsplit_once(['║', '|'])?;
+        Some(inside)
     });
     framed.map(plain).collect()
 }

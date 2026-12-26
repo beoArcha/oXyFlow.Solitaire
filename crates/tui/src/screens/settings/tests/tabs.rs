@@ -1,6 +1,6 @@
-//! Tests for the five settings tabs (O-143): Popular active on open and leftmost, canonical tabs,
+//! Tests for the settings tabs: Popular active on open and in the middle, canonical tabs,
 //! alias <-> canonical synchronization, Tab/Shift+Tab vs Left/Right, wrapping, mouse and keyboard
-//! reachability, active-tab styling, no scrolling and 100 x 30 fit in all nine locales.
+//! reachability, active-tab styling, no scrolling and 100 x 30 fit in every locale.
 
 use std::collections::BTreeSet;
 
@@ -8,11 +8,11 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use super::super::options::{Field, SoundField};
-use super::super::tab_fields::canonical_fields;
+use super::super::tab_fields::{CANONICAL_TABS, canonical_fields};
 use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, focus_in_tab, goto_settings, is_focused_row, line_of, open_settings,
-    switch_to_tab,
+    switch_to_tab, tabs_in_walk_order,
 };
 use crate::action::{Nav, SettingsInput};
 use crate::audio::AudioStatus;
@@ -48,7 +48,7 @@ fn tab_bar_arrows(h: &mut Harness) -> Option<((u16, u16), (u16, u16))> {
 }
 
 #[test]
-fn popular_is_active_on_open_and_the_five_tabs_are_in_left_to_right_order() {
+fn popular_is_active_on_open_and_stands_between_the_other_tabs() {
     set_locale(Locale::EnUs);
     let mut h = open_settings();
     let text = h.text();
@@ -56,11 +56,19 @@ fn popular_is_active_on_open_and_the_five_tabs_are_in_left_to_right_order() {
         .lines()
         .find(|line| line.contains("[Popular]"))
         .expect("tab bar with [Popular]");
-    let position = |needle: &str| line.find(needle).expect("tab label");
-    assert!(position("[Popular]") < position("Cards"), "{line}");
-    assert!(position("Cards") < position("Screen"), "{line}");
-    assert!(position("Screen") < position("Sound"), "{line}");
-    assert!(position("Sound") < position("Gameplay"), "{line}");
+    let places: Vec<usize> = [
+        "Display",
+        "Cards",
+        "Sound",
+        "[Popular]",
+        "Gameplay",
+        "Rules",
+        "System",
+    ]
+    .into_iter()
+    .map(|name| line.find(name).expect("tab label"))
+    .collect();
+    assert!(places.is_sorted(), "{line}");
     assert!(line.trim_start().starts_with('◄'), "{line}");
     assert!(line.trim_end().ends_with('►'), "{line}");
 }
@@ -71,30 +79,21 @@ fn tab_and_shift_tab_switch_tabs_and_left_right_never_do() {
     let mut h = open_settings();
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains(&active_tab_label(Tab::Cards)));
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains(&active_tab_label(Tab::Screen)));
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains(&active_tab_label(Tab::Sound)));
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
-    h.press(KeyCode::Tab);
-    assert!(h.text().contains(&active_tab_label(Tab::Popular)));
-
-    h.press(KeyCode::BackTab);
-    assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
-    h.press(KeyCode::BackTab);
-    assert!(h.text().contains(&active_tab_label(Tab::Sound)));
-    h.press(KeyCode::BackTab);
-    assert!(h.text().contains(&active_tab_label(Tab::Screen)));
-    h.press(KeyCode::BackTab);
-    assert!(h.text().contains(&active_tab_label(Tab::Cards)));
-    h.press(KeyCode::BackTab);
-    assert!(h.text().contains(&active_tab_label(Tab::Popular)));
+    let from_popular = |step: fn(Tab) -> Tab| {
+        std::iter::successors(Some(step(Tab::Popular)), move |tab| Some(step(*tab)))
+            .take(Tab::ALL.len())
+    };
+    for tab in from_popular(Tab::next) {
+        h.press(KeyCode::Tab);
+        assert!(h.text().contains(&active_tab_label(tab)), "{tab:?}");
+    }
+    for tab in from_popular(Tab::previous) {
+        h.press(KeyCode::BackTab);
+        assert!(h.text().contains(&active_tab_label(tab)), "{tab:?}");
+    }
 
     h.type_char(']');
-    assert!(h.text().contains(&active_tab_label(Tab::Cards)));
+    assert!(h.text().contains(&active_tab_label(Tab::Gameplay)));
     h.type_char('[');
     assert!(h.text().contains(&active_tab_label(Tab::Popular)));
 
@@ -111,19 +110,10 @@ fn tab_and_shift_tab_switch_tabs_and_left_right_never_do() {
 #[test]
 fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
     set_locale(Locale::EnUs);
-    for field in [Field::ColorVision, Field::FourColorDeck, Field::Priority] {
-        assert!(Tab::Screen.fields().contains(&field) || Tab::Cards.fields().contains(&field));
-    }
-    assert!(
-        Tab::Gameplay
-            .fields()
-            .contains(&Field::Aid(crate::settings::Aid::QuickMove))
-    );
-
     let mut seen = BTreeSet::new();
     let mut h = open_settings();
     h.resize(130, 40);
-    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
+    for tab in CANONICAL_TABS {
         switch_to_tab(&mut h, tab);
         for field in tab.fields() {
             let list = h.lines_without_pane();
@@ -152,14 +142,19 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
 
     let (left, _) = tab_bar_arrows(&mut mouse).expect("tab arrows");
     mouse.click(left.0, left.1);
-    assert!(mouse.text().contains(&active_tab_label(Tab::Sound)));
+    assert!(mouse.text().contains(&active_tab_label(Tab::Rules)));
     let (_, right) = tab_bar_arrows(&mut mouse).expect("tab arrows");
     mouse.click(right.0, right.1);
-    assert!(mouse.text().contains(&active_tab_label(Tab::Gameplay)));
+    assert!(mouse.text().contains(&active_tab_label(Tab::System)));
 }
 
-fn value_after_leaders(line: &str) -> &str {
-    line.rsplit('.').next().unwrap_or_default().trim()
+/// The value of a drawn row without its slider track, whose length differs between the tabs.
+fn value_after_leaders(line: &str) -> String {
+    let value = line.rsplit('.').next().unwrap_or_default().trim();
+    match (value.split_once('['), value.split_once(']')) {
+        (Some((switch, _)), Some((_, percentage))) => format!("{switch}{percentage}"),
+        _ => value.to_owned(),
+    }
 }
 
 #[test]
@@ -172,38 +167,47 @@ fn popular_aliases_and_canonical_rows_sync_both_ways() {
 
         focus_in_tab(&mut h, Tab::Popular, field);
         let label = format!("{} .", t(field.label_key()));
-        let initial_line = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
+        let initial_line = value_after_leaders(bare(&line_of(&mut h, &label)));
         let (forward, back) = if field.is_sound_row() {
             (KeyCode::Enter, KeyCode::Enter)
         } else {
             (KeyCode::Right, KeyCode::Left)
         };
         h.press(forward);
-        let updated_popular = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
+        let updated_popular = value_after_leaders(bare(&line_of(&mut h, &label)));
         assert_ne!(updated_popular, initial_line, "{field:?} popular changed");
 
         focus_in_tab(&mut h, canonical, field);
-        let canonical_line = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
+        let canonical_line = value_after_leaders(bare(&line_of(&mut h, &label)));
         assert_eq!(
             canonical_line, updated_popular,
             "{field:?} popular -> canonical"
         );
 
         h.press(back);
-        let reverted_canonical = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
+        let reverted_canonical = value_after_leaders(bare(&line_of(&mut h, &label)));
         assert_eq!(
             reverted_canonical, initial_line,
             "{field:?} canonical reverted"
         );
 
         focus_in_tab(&mut h, Tab::Popular, field);
-        let popular_after = value_after_leaders(bare(&line_of(&mut h, &label))).to_owned();
+        let popular_after = value_after_leaders(bare(&line_of(&mut h, &label)));
         assert_eq!(
             popular_after, initial_line,
             "{field:?} canonical -> popular"
         );
         set_locale(Locale::EnUs);
     }
+}
+
+/// The rows of `tab` that are not drawn in `text`.
+fn field_names_missing(tab: Tab, text: &str) -> Vec<Field> {
+    tab.fields()
+        .iter()
+        .copied()
+        .filter(|field| !text.contains(&*t(field.label_key())))
+        .collect()
 }
 
 fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &mut Vec<String>) {
@@ -241,7 +245,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
     let mut terminal =
         Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
-    for tab in Tab::ALL {
+    for tab in tabs_in_walk_order() {
         for field in tab.fields() {
             terminal
                 .draw(|frame| screen.draw(frame, frame.area(), &ctx))
@@ -257,9 +261,11 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
                 text.contains(&active_tab_label(tab)),
                 "{locale:?} {tab:?} missing active tab"
             );
-            if tab != Tab::Gameplay {
-                assert!(!text.contains("(row "), "{locale:?} {tab:?} scrolls");
-            }
+            assert!(
+                field_names_missing(tab, &text).is_empty(),
+                "{locale:?} {tab:?} scrolls: {:?}",
+                field_names_missing(tab, &text)
+            );
             assert!(
                 lines.iter().any(|line| is_focused_row(line, *field)),
                 "{locale:?} {tab:?} missing focus on {field:?}:\n{}",
@@ -318,7 +324,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
 }
 
 #[test]
-fn all_sixteen_locales_fit_at_100_by_30_across_all_five_tabs() {
+fn all_sixteen_locales_fit_at_100_by_30_across_all_tabs() {
     assert_eq!(Locale::ALL.len(), 16);
     let mut failures = Vec::new();
     for locale in Locale::ALL {
@@ -419,4 +425,42 @@ fn the_tab_bar_keeps_its_row_when_the_tab_changes() {
             );
         }
     }
+}
+
+#[test]
+fn popular_lists_no_row_twice() {
+    let fields = Tab::Popular.fields();
+    let unique: BTreeSet<String> = fields.iter().map(|field| format!("{field:?}")).collect();
+    assert_eq!(unique.len(), fields.len(), "{fields:?}");
+}
+
+#[test]
+fn clicking_a_heading_or_empty_line_changes_neither_focus_nor_settings() {
+    set_locale(Locale::EnUs);
+    let mut h = open_settings();
+    switch_to_tab(&mut h, Tab::Display);
+    let heading = t("settings.heading.easier_to_see").into_owned();
+    let (col, heading_row) = h.find(&heading).expect("section heading drawn");
+    let before_settings = h.app.settings().clone();
+    let focused_line = |h: &mut Harness| {
+        h.lines_without_pane()
+            .into_iter()
+            .find(|line| line.trim_start().starts_with('►'))
+    };
+    let before_focus = focused_line(&mut h);
+    assert!(before_focus.is_some());
+
+    h.click(col + 1, heading_row);
+    assert_eq!(focused_line(&mut h), before_focus);
+    assert_eq!(h.app.settings(), &before_settings);
+
+    let blank_row = heading_row.saturating_sub(1);
+    let blank_line = h.lines()[usize::from(blank_row)].clone();
+    assert!(
+        !blank_line.contains('.'),
+        "expected blank line above heading, got {blank_line:?}"
+    );
+    h.click(col + 1, blank_row);
+    assert_eq!(focused_line(&mut h), before_focus);
+    assert_eq!(h.app.settings(), &before_settings);
 }

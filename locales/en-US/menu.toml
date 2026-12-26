@@ -116,8 +116,8 @@ no_search_hint = "On, but this game has no search: any deal can come up"
 prompt = "Low-vision mode? (7:1 contrast, larger cards, bold text)"
 yes = "Yes"
 not_now = "Not now"
-accepted_notice = "Low vision is on. Change it in Settings, Screen."
-declined_notice = "Low vision stays off. Turn it on in Settings, Screen."
+accepted_notice = "Low vision is on. Change it in Settings, Display."
+declined_notice = "Low vision stays off. Turn it on in Settings, Display."
 
 [confirm]
 start_over_saved = "Give up the unfinished game and deal a new one?"

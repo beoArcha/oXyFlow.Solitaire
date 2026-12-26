@@ -84,13 +84,15 @@ fn the_seed_field_offers_its_buttons_and_no_key_line() {
 }
 
 /// Each way opens a screen by the names a player would click, from the main menu.
-const WAYS: [&[&str]; 12] = [
+const WAYS: [&[&str]; 14] = [
     &["language.open"],
     &["settings"],
+    &["settings", "display"],
     &["settings", "cards"],
-    &["settings", "screen"],
     &["settings", "sound"],
     &["settings", "gameplay"],
+    &["settings", "rules"],
+    &["settings", "system"],
     &["stats"],
     &["achievements"],
     &["new_game"],

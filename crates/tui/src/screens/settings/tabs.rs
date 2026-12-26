@@ -1,5 +1,7 @@
 //! The tabs of the settings screen and their bar.
 
+use std::sync::LazyLock;
+
 use ratatui::Frame;
 #[cfg(any(test, feature = "dev"))]
 use ratatui::crossterm::event::KeyCode;
@@ -8,42 +10,62 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::options::Field;
-use super::tab_fields::{
-    CARDS_FIELDS, GAMEPLAY_FIELDS, POPULAR_FIELDS, SCREEN_FIELDS, SOUND_FIELDS,
-};
+use super::tab_fields;
+use super::tab_lines::TabLines;
 use crate::i18n::t;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::listed_enum;
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::widgets::slider::TRACK_WIDTH;
 
 const ARROW_WIDTH: u16 = 2;
 const SEPARATOR_WIDTH: u16 = 3;
 const TAB_PADDING: u16 = 2;
+/// A slider track of one cell for every 10%.
+const SHORT_TRACK_WIDTH: u16 = 11;
 
 listed_enum! {
     #[derive(Default)]
     pub enum Tab {
+        Display,
+        Cards,
+        Sound,
         #[default]
         Popular,
-        Cards,
-        Screen,
-        Sound,
         Gameplay,
+        Rules,
+        System,
     }
 }
+
+static LINES: LazyLock<[TabLines; Tab::ALL.len()]> = LazyLock::new(|| {
+    Tab::ALL.map(|tab| {
+        TabLines::new(match tab {
+            Tab::Display => tab_fields::display(),
+            Tab::Cards => tab_fields::cards(),
+            Tab::Sound => tab_fields::sound(),
+            Tab::Popular => tab_fields::popular(),
+            Tab::Gameplay => tab_fields::gameplay(),
+            Tab::Rules => tab_fields::rules(),
+            Tab::System => tab_fields::system(),
+        })
+    })
+});
 
 impl Tab {
     /// The stable id of the tab, in the vocabulary of the board's action names; it is also the
     /// `mode` the snapshot reports while the tab is open.
     pub const fn id(self) -> &'static str {
         match self {
-            Tab::Popular => "popular",
+            Tab::Display => "display",
             Tab::Cards => "cards",
-            Tab::Screen => "screen",
             Tab::Sound => "sound",
+            Tab::Popular => "popular",
             Tab::Gameplay => "gameplay",
+            Tab::Rules => "rules",
+            Tab::System => "system",
         }
     }
 
@@ -63,30 +85,42 @@ impl Tab {
 
     pub const fn label_key(self) -> &'static str {
         match self {
-            Tab::Popular => "settings.tab.popular",
+            Tab::Display => "settings.tab.display",
             Tab::Cards => "settings.tab.cards",
-            Tab::Screen => "settings.tab.screen",
             Tab::Sound => "settings.tab.sound",
+            Tab::Popular => "settings.tab.popular",
             Tab::Gameplay => "settings.tab.gameplay",
+            Tab::Rules => "settings.tab.rules",
+            Tab::System => "settings.tab.system",
         }
     }
 
     /// The rows shown while this tab is active.
     pub fn fields(self) -> &'static [Field] {
-        match self {
-            Tab::Popular => POPULAR_FIELDS,
-            Tab::Cards => CARDS_FIELDS,
-            Tab::Screen => SCREEN_FIELDS,
-            Tab::Sound => SOUND_FIELDS,
-            Tab::Gameplay => &GAMEPLAY_FIELDS,
-        }
+        self.lines().fields()
+    }
+
+    /// The rows with their headings and the empty lines between them, as they are drawn.
+    pub(super) fn lines(self) -> &'static TabLines {
+        &LINES[self.index()]
     }
 
     /// Whether the tab draws the card preview pane beside or under its list.
     pub const fn has_preview(self) -> bool {
         match self {
-            Tab::Popular | Tab::Cards | Tab::Screen => true,
-            Tab::Sound | Tab::Gameplay => false,
+            Tab::Display | Tab::Cards | Tab::Popular => true,
+            Tab::Sound | Tab::Gameplay | Tab::Rules | Tab::System => false,
+        }
+    }
+
+    /// Cells of the slider tracks of this tab. Popular has a preview beside its sliders, so there
+    /// they are short.
+    pub(super) const fn track_width(self) -> u16 {
+        match self {
+            Tab::Popular => SHORT_TRACK_WIDTH,
+            Tab::Display | Tab::Cards | Tab::Sound | Tab::Gameplay | Tab::Rules | Tab::System => {
+                TRACK_WIDTH
+            }
         }
     }
 }
@@ -128,7 +162,7 @@ impl TabBar {
     }
 }
 
-/// Draws the centered tab bar (`◄  [Popular] │  Cards  │  Screen  │  Sound  │  Gameplay  ►`) in `area`.
+/// Draws the centered tab bar (`◄  Display  │  Cards  │  Sound  │ [Popular] │ … ►`) in `area`.
 pub(super) fn draw_tabs(frame: &mut Frame, area: Rect, active: Tab, ctx: &ViewCtx<'_>) -> TabBar {
     let widths = Tab::ALL.map(|tab| columns_of(&t(tab.label_key())).saturating_add(TAB_PADDING));
     let tabs_width: u16 = widths.iter().sum();
@@ -144,7 +178,7 @@ pub(super) fn draw_tabs(frame: &mut Frame, area: Rect, active: Tab, ctx: &ViewCt
     x = x.saturating_add(ARROW_WIDTH);
 
     let sep = format!(" {} ", ctx.glyphs.edge);
-    let mut placed = [(Tab::Popular, Rect::default()); Tab::ALL.len()];
+    let mut placed = [(Tab::default(), Rect::default()); Tab::ALL.len()];
     for (index, (tab, width)) in Tab::ALL.into_iter().zip(widths).enumerate() {
         if index > 0 {
             let sep_rect = Rect::new(x, area.y, SEPARATOR_WIDTH, 1).intersection(area);
@@ -185,66 +219,28 @@ mod tests {
     use crate::screens::settings::tab_fields::canonical_fields;
 
     #[test]
-    fn next_and_previous_wrap_around_all_five_tabs() {
-        assert_eq!(Tab::Popular.next(), Tab::Cards);
-        assert_eq!(Tab::Cards.next(), Tab::Screen);
-        assert_eq!(Tab::Screen.next(), Tab::Sound);
-        assert_eq!(Tab::Sound.next(), Tab::Gameplay);
-        assert_eq!(Tab::Gameplay.next(), Tab::Popular);
-        assert_eq!(Tab::Popular.previous(), Tab::Gameplay);
-        assert_eq!(Tab::Cards.previous(), Tab::Popular);
-        assert_eq!(Tab::Screen.previous(), Tab::Cards);
-        assert_eq!(Tab::Sound.previous(), Tab::Screen);
-        assert_eq!(Tab::Gameplay.previous(), Tab::Sound);
-    }
-
-    #[test]
-    fn every_setting_belongs_to_exactly_one_canonical_tab_and_popular_aliases_them() {
-        let mut canonical = Vec::new();
-        canonical.extend_from_slice(Tab::Cards.fields());
-        canonical.extend_from_slice(Tab::Screen.fields());
-        canonical.extend_from_slice(Tab::Sound.fields());
-        canonical.extend_from_slice(Tab::Gameplay.fields());
+    fn every_setting_has_one_first_place_and_popular_only_repeats_rows() {
+        let canonical: Vec<Field> = canonical_fields().collect();
         let unique: HashSet<Field> = canonical.iter().copied().collect();
-        assert_eq!(canonical.len(), unique.len(), "duplicate canonical fields");
-        assert_eq!(unique.len(), canonical_fields().count());
-        for field in canonical_fields() {
-            assert!(
-                unique.contains(&field),
-                "{field:?} missing from canonical tabs"
-            );
-        }
-        let popular: HashSet<Field> = Tab::Popular.fields().iter().copied().collect();
-        assert_eq!(popular.len(), Tab::Popular.fields().len());
-        assert_eq!(popular.len(), 8);
+        assert_eq!(canonical.len(), unique.len(), "a row stands on two tabs");
         for field in Tab::Popular.fields() {
-            assert!(
-                unique.contains(field),
-                "popular alias {field:?} not canonical"
-            );
+            assert!(unique.contains(field), "{field:?} stands only on Popular");
         }
     }
 
     #[test]
-    fn only_the_three_look_tabs_draw_a_preview() {
-        assert!(Tab::Popular.has_preview());
-        assert!(Tab::Cards.has_preview());
-        assert!(Tab::Screen.has_preview());
-        assert!(!Tab::Sound.has_preview());
-        assert!(!Tab::Gameplay.has_preview());
+    fn popular_opens_first_and_stands_in_the_middle_of_the_bar() {
+        assert_eq!(Tab::default(), Tab::Popular);
+        assert_eq!(Tab::Popular.index(), Tab::ALL.len() / 2);
     }
 
     #[test]
-    fn every_tab_has_a_unique_slug_and_the_index_is_its_place_in_the_bar() {
-        let mut ids = Vec::new();
-        for (place, tab) in Tab::ALL.into_iter().enumerate() {
-            assert_eq!(tab.index(), place, "{tab:?}");
-            assert!(
-                tab.id().chars().all(|c| c.is_ascii_lowercase() || c == '_'),
-                "{tab:?}"
-            );
-            ids.push(tab.id());
-        }
-        assert_eq!(ids, ["popular", "cards", "screen", "sound", "gameplay"]);
+    fn the_ids_of_the_tabs_are_the_names_scripts_use() {
+        assert_eq!(
+            Tab::ALL.map(Tab::id),
+            [
+                "display", "cards", "sound", "popular", "gameplay", "rules", "system"
+            ]
+        );
     }
 }

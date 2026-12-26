@@ -2,12 +2,13 @@
 
 use crate::widgets::focus::step;
 
-/// The first row index to show so that `focus` is inside a window of `height` rows out of
-/// `total`. `current` is where the window was; it moves only as far as it must, and reaching
-/// `last_reachable` also reveals any blocked rows after it.
+/// The first line to show so that `focus` is inside a window of `height` lines out of `total`.
+/// `top` is the line to show together with the focus: its heading, or the focus itself. `current`
+/// is where the window was; it moves only as far as it must, and reaching `last_reachable` also
+/// reveals any blocked rows after it.
 pub(super) fn first_shown(
     total: usize,
-    focus: usize,
+    (top, focus): (usize, usize),
     height: usize,
     current: usize,
     last_reachable: usize,
@@ -16,8 +17,9 @@ pub(super) fn first_shown(
         return 0;
     }
     let last_start = total.saturating_sub(height);
-    let mut start = if focus < current {
-        focus
+    let top = top.max((focus + 1).saturating_sub(height));
+    let mut start = if top < current {
+        top
     } else if focus >= current + height {
         focus + 1 - height
     } else {
@@ -101,7 +103,7 @@ mod tests {
 
     #[test]
     fn a_window_that_holds_everything_starts_at_the_top() {
-        assert_eq!(first_shown(24, 23, 24, 0, 23), 0);
+        assert_eq!(first_shown(24, (23, 23), 24, 0, 23), 0);
     }
 
     #[test]
@@ -110,20 +112,26 @@ mod tests {
         let height = 10;
         let mut first = 0;
         for focus in 0..total {
-            first = first_shown(total, focus, height, first, total - 1);
+            first = first_shown(total, (focus, focus), height, first, total - 1);
             assert!(focus >= first && focus < first + height);
         }
         assert_eq!(first, total - height);
         for focus in (0..total).rev() {
-            first = first_shown(total, focus, height, first, total - 1);
+            first = first_shown(total, (focus, focus), height, first, total - 1);
             assert!(focus >= first && focus < first + height);
         }
         assert_eq!(first, 0);
     }
 
     #[test]
+    fn scrolling_up_to_the_first_row_of_a_section_shows_its_heading() {
+        assert_eq!(first_shown(24, (4, 5), 10, 5, 23), 4);
+        assert_eq!(first_shown(24, (4, 5), 1, 5, 23), 5);
+    }
+
+    #[test]
     fn reaching_the_last_reachable_row_also_shows_blocked_rows_after_it() {
-        assert_eq!(first_shown(13, 9, 6, 3, 9), 7);
-        assert_eq!(first_shown(13, 3, 6, 0, 3), 3);
+        assert_eq!(first_shown(13, (9, 9), 6, 3, 9), 7);
+        assert_eq!(first_shown(13, (3, 3), 6, 0, 3), 3);
     }
 }

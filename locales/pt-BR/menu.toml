@@ -115,8 +115,8 @@ no_search_hint = "Ligado, mas este jogo não tem busca: qualquer partida pode sa
 prompt = "Modo baixa visão? (contraste 7:1, cartas maiores, negrito)"
 yes = "Sim"
 not_now = "Agora não"
-accepted_notice = "Baixa visão ligada. Mude em Configurações, Tela."
-declined_notice = "Baixa visão continua desligada. Ligue em Configurações, Tela."
+accepted_notice = "Baixa visão ligada. Mude em Configurações, Aparência."
+declined_notice = "Baixa visão continua desligada. Ligue em Configurações, Aparência."
 
 [confirm]
 start_over_saved = "Abandonar o jogo salvo em andamento e iniciar um novo?"

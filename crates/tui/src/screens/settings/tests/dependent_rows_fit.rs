@@ -13,9 +13,11 @@ use ratatui::layout::Rect;
 use super::super::dependencies::is_blocked;
 use super::super::list::{first_shown, nearest_visible, repair_focus, step_reachable};
 use super::super::options::{Field, SoundField};
-use super::super::tabs::Tab;
+use super::super::tab_fields::Section;
+use super::super::tab_lines::TabLines;
+use super::super::tabs::{Tab, tab_keys};
 use super::super::view::{ListView, draw_list};
-use super::is_focused_row;
+use super::{is_focused_row, tabs_in_walk_order};
 use crate::action::{Nav, SettingsInput};
 use crate::app::FontFacts;
 use crate::audio::{AudioStatus, MusicGenre, StyleInfo};
@@ -27,6 +29,7 @@ use crate::screens::settings::SettingsScreen;
 use crate::settings::{AuraStyle, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR, sound_styles};
 use crate::theme::{Theme, ThemeId};
+use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row::SoundRow;
 
 const SHORT_HEIGHT: u16 = 16;
@@ -70,7 +73,7 @@ fn make_ctx<'a>(
 fn tab_screen(tab: Tab, ctx: &ViewCtx<'_>) -> SettingsScreen {
     let mut screen = SettingsScreen::new();
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
-    for _ in 0..tab.index() {
+    for _ in tab_keys(Tab::default().index(), tab.index()) {
         screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), ctx);
     }
     screen
@@ -142,7 +145,7 @@ fn check_blocked_fit_100x30(locale: Locale, caps: TerminalCaps, styles: &[StyleI
     };
     let mut screen = SettingsScreen::new();
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
-    for tab in Tab::ALL {
+    for tab in tabs_in_walk_order() {
         let lines = draw_screen(&mut screen, &ctx, 100, 30);
         assert!(lines.len() <= 30, "{locale:?} {tab:?}");
         assert!(
@@ -158,23 +161,26 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
     assert_eq!(step_reachable(5, 1, true, |i| i < 2), 0);
     assert_eq!(step_reachable(5, 0, false, |i| i < 2), 1);
     assert_eq!(repair_focus(5, 4, |i| i < 2), 1);
-    assert_eq!(first_shown(10, 4, 5, 0, 4), 4);
+    assert_eq!(first_shown(10, (4, 4), 5, 0, 4), 4);
     assert_eq!(nearest_visible(15, 4, 6, 14, |i| i == 0 || i >= 12), 0);
 
     let mut sound_off = Settings::default();
     sound_off.audio.enabled = false;
-    let fields = [
-        Field::Sound(SoundField::MASTER),
-        Field::Sound(SoundField::Style),
-        Field::Sound(SoundField::MUSIC),
-        Field::Sound(SoundField::MusicPlace),
-        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
-    ];
+    let lines = TabLines::new(vec![Section {
+        heading: None,
+        fields: vec![
+            Field::Sound(SoundField::MASTER),
+            Field::Sound(SoundField::Style),
+            Field::Sound(SoundField::MUSIC),
+            Field::Sound(SoundField::MusicPlace),
+            Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+        ],
+    }]);
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(sound_off.glyph_mode);
     let styles = sound_styles();
     let ctx = make_ctx(&theme, &glyphs, &sound_off, AudioStatus::Ready, &styles);
-    let offset = first_shown(fields.len(), 0, 3, 0, 0);
+    let offset = first_shown(lines.lines().len(), (0, 0), 3, 0, 0);
     let mut sound_rows: [SoundRow; 5] = Default::default();
     let mut term = Terminal::new(TestBackend::new(80, 3)).unwrap_or_else(|never| match never {});
     term.draw(|frame| {
@@ -182,10 +188,11 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
             frame,
             Rect::new(0, 0, 80, 3),
             ListView {
-                fields: &fields,
+                lines: &lines,
                 focus: 0,
                 first_shown: offset,
                 columns: 80,
+                track_width: TRACK_WIDTH,
                 typed: None,
                 on_sound_tab: false,
                 other_pane_focused: false,

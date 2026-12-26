@@ -27,7 +27,7 @@ macOS. The current version is 0.8: every game plays from start to finish.
   Russian Solitaire, Alaska, Moosehide and Australian Patience), the Scorpion family (Scorpion, Wasp and Three Blind
   Mice), Golf, TriPeaks, Canfield and La Belle Lucie. The game menu groups them by family, stars the popular ones, keeps
   your favorites and finds a game as you type its name.
-- **Rules you can adjust.** Settings, Gameplay holds ten rule options: Klondike stock passes and empty column, the
+- **Rules you can adjust.** Settings, Rules holds ten rule options: Klondike stock passes and empty column, the
   Spider deal rule, 1 to 4 free cells for FreeCell and Baker's Game, Golf King and Ace, Golf on a King, TriPeaks
   King and Ace, Canfield stock draw and column moves, and La Belle Lucie merci.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver
@@ -35,9 +35,9 @@ macOS. The current version is 0.8: every game plays from start to finish.
   game, `w` asks whether this deal and the position you are in can still be won. The solver works in every game
   except La Belle Lucie; the curated deals are offered only with the default rules.
 - **Help when you want it.** Hints that do not peek at face-down cards by default (Settings also offers rules-only or
-  full-deal knowledge), a best move (`b`) that knows the hidden cards, a guide panel, a list of possible moves,
+  full-deal knowledge), a best move (`b`) that knows the hidden cards, a guide, a list of possible moves,
   undo and redo, quick moves (`a` for the card under the cursor, `e` for the waste card, which can also play onto the
-  pile under the cursor or be switched off), auto-finish once the win is certain, and a no moves left window that you
+  pile under the cursor or be switched off), auto-finish once the win is certain, and a message when no move is left that you
   can switch off.
 - **Achievements.** 23 to earn, from your first game to every variant of a family and 500 wins. A short notice tells you
   when you earn one, the latest one stays in the corner when there is room, and the Achievements screen in the main menu
@@ -217,7 +217,7 @@ Accessibility is a requirement in oXySol, not a finishing touch. The details are
   their own marks, events are announced with √ or × (+ or x in ASCII), and an achievement not yet earned shows `·` (`-`
   in ASCII) and "Not yet" instead of its icon and date.
 - **Low vision**, offered on first start and in Settings, sets 7:1 contrast in any theme, the largest cards that fit,
-  a thick aura, bold rank and suit and, in the classic Windows console, a larger font. Turning it off restores your
+  a thick glow, bold rank and suit and, in the classic Windows console, a larger font. Turning it off restores your
   previous settings.
 - **Color vision** remaps colors for protanopia, deuteranopia, tritanopia or monochrome, and the four-color deck
   gives every suit its own color.

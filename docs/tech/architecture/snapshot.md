@@ -58,7 +58,7 @@ says so. The name is never reused: an export that lands in the same second gets 
 before the extension (up to 100 attempts per second before failing with `NoFreeName`), and an
 existing file is never touched; a file an export created and could not finish is removed. The status
 line names the file it wrote, and a failure is announced in the same line while the log keeps the
-cause. The board uses the two export settings (P8-40, rows of the Gameplay tab): the view (`player`,
+cause. The board uses the two export settings (P8-40, rows of the System tab): the view (`player`,
 the default, or `full`) and the format (`json`, the default, or `toml`). In the dev bridge
 ([dev-bridge.md](dev-bridge.md)), `snapshot`'s `json_path` and scripts default to `full`, while the
 `export` command defaults to `player` and `json`.

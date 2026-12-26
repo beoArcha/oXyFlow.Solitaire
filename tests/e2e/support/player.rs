@@ -15,7 +15,13 @@ pub(crate) type Input = fn(&mut Harness);
 
 /// The places of the focus, in the order of Tab.
 pub(crate) const FIELDS: [&str; 7] = [
-    "list", "Timbre", "Sound", "Previous", "Play", "Next", "Close",
+    "list",
+    "Sound style",
+    "Sound",
+    "Previous",
+    "Play",
+    "Next",
+    "Close",
 ];
 
 /// Where the signs of the chosen piece and of the playing one and the title stand, counted from the
@@ -28,7 +34,7 @@ pub(crate) const STOPPED: &str = "Nothing is playing.";
 pub(crate) const NO_DEVICE: &str = "Sound is unavailable: no working audio device was found.";
 pub(crate) const TAB: &str = "Tab: Next field";
 
-/// The Sound tab with the focus on the row Player.
+/// The Sound tab with the focus on the row Player window.
 pub(crate) fn on_the_row(setup: Setup, folder: &TempDir) -> Harness {
     let mut h = Setup {
         pieces: library(),
@@ -36,7 +42,7 @@ pub(crate) fn on_the_row(setup: Setup, folder: &TempDir) -> Harness {
     }
     .open(folder.path());
     open_settings(&mut h, "Sound");
-    focus_row(&mut h, "Player");
+    focus_row(&mut h, "Player window");
     h
 }
 
@@ -183,9 +189,7 @@ pub(crate) fn open_by_keys(h: &mut Harness) {
     }
     h.press(KeyCode::Enter);
     assert_eq!(h.screen(), Screen::Settings);
-    for _ in 0..3 {
-        h.press(KeyCode::Tab);
-    }
+    h.press(KeyCode::BackTab);
     h.press(KeyCode::Up);
     h.press(KeyCode::Enter);
     assert!(is_open(h));

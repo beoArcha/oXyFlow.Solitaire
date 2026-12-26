@@ -42,7 +42,7 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 
 ## Opcje zasad
 
-- **FreeCell: wolne komórki (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game: komórki (FreeCell, Baker's Game)**
   - 3 — Trzy wolne komórki mieszczą po jednej karcie. Nie ma talii.
   - 2 — Dwie wolne komórki mieszczą po jednej karcie. Nie ma talii.
   - 1 — Jedna wolna komórka mieści jedną kartę. Nie ma talii.

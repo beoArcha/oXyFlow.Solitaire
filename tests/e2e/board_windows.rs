@@ -249,16 +249,16 @@ fn j_ovl_02_the_moves_close_in_every_way_and_give_way_to_their_panel() {
 const QUICK_RING: [&str; 18] = [
     "Sound ..",
     "Music ..",
-    "Aura scope ..",
+    "Glow around ..",
     "Target marks ..",
-    "Guide panel ..",
-    "Possible moves panel ..",
+    "Guide ..",
+    "Possible moves ..",
     "Auto-finish ..",
     "Quick move ..",
-    "Waste key (e) ..",
-    "No moves dialog ..",
-    "Hint knowledge ..",
-    "Stock memory ..",
+    "Waste card (e) ..",
+    "Message when no move is left ..",
+    "Hints may use ..",
+    "Stock cards remembered ..",
     "Best move ..",
     "New game [n] ◄",
     "Restart [R] ◄",
@@ -314,7 +314,7 @@ fn j_ovl_03_a_switch_that_is_off_takes_what_needs_it_out_of_reach() {
             (|settings| settings.audio.enabled = false) as fn(&mut Settings),
             "Music ..",
         ),
-        (|settings| settings.quick_move = false, "Waste key (e) .."),
+        (|settings| settings.quick_move = false, "Waste card (e) .."),
         (|settings| settings.best_move = false, "Best move [b] ◄"),
     ] {
         let folder = folder();
@@ -346,8 +346,8 @@ fn j_ovl_03_a_blocked_row_is_in_parentheses_and_leads_to_its_switch() {
         ),
         (
             |settings| settings.quick_move = false,
-            "Waste key (e) ..",
-            "(Automatic)",
+            "Waste card (e) ..",
+            "(To the best pile)",
             "► Quick move ..",
         ),
     ] {

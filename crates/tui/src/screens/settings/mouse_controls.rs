@@ -15,8 +15,8 @@ use crate::widgets::sound_row::RowOutcome;
 impl SettingsScreen {
     fn scroll_with_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> bool {
         let tab_index = self.tab.index();
-        let fields = self.active_fields();
-        let total = fields.len();
+        let lines = self.tab.lines();
+        let total = lines.lines().len();
         let view = usize::from(self.track.height);
         let metrics = Metrics {
             total,
@@ -30,17 +30,20 @@ impl SettingsScreen {
         let was_dragging = self.drag.is_some();
         if let Some(offset) = scrollbar::handle_mouse(event, self.track, metrics, &mut self.drag) {
             self.first_shown[tab_index] = offset.min(total.saturating_sub(view));
-            self.focus[tab_index] = nearest_visible(
+            let nearest = nearest_visible(
                 total,
                 self.first_shown[tab_index],
                 view,
-                self.focus_index(),
-                |index| {
-                    fields
-                        .get(index)
-                        .is_some_and(|field| !is_blocked(*field, ctx))
+                lines.line_of(self.focus_index()),
+                |line| {
+                    lines
+                        .row_at(line)
+                        .is_some_and(|(_, field)| !is_blocked(field, ctx))
                 },
             );
+            if let Some((index, _)) = lines.row_at(nearest) {
+                self.focus[tab_index] = index;
+            }
             return true;
         }
         !was_dragging && self.drag.is_some()

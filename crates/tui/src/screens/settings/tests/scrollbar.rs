@@ -2,7 +2,7 @@
 //! thumb movement on keys and wheel, track-click paging and thumb dragging in Unicode and ASCII,
 //! and no clipped row text or pane overlap across locales and interface sizes.
 //!
-//! With five tabs no list scrolls at the smallest window (100 x 30), so the scrolling cases draw
+//! No list scrolls at the smallest window (100 x 30), so the scrolling cases draw
 //! the settings screen directly in a short window, bypassing the too-small notice of the app.
 
 use std::time::Instant;
@@ -13,7 +13,7 @@ use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 
-use super::super::tabs::Tab;
+use super::super::tabs::{Tab, tab_keys};
 use super::{open_settings, switch_to_tab};
 use crate::action::{Nav, SettingsInput};
 use crate::app::FontFacts;
@@ -77,7 +77,7 @@ impl ScrollScreen {
             caps,
             sounds: sound_styles(),
         };
-        for _ in 0..tab.index() {
+        for _ in tab_keys(Tab::default().index(), tab.index()) {
             view.act(SettingsInput::Nav(Nav::FocusNext));
         }
         view
@@ -355,4 +355,82 @@ fn scrollbar_leaves_every_row_and_arrow_intact_across_locales_and_sizes() {
             assert_rows_unclipped(Locale::EnUs, size, width);
         }
     }
+}
+
+#[test]
+fn thumb_drag_scrolls_a_tab_with_headings_and_keeps_focus_on_a_row() {
+    set_locale(Locale::EnUs);
+    let mut h = ScrollScreen::new(
+        Settings::default(),
+        TRUE_COLOR,
+        100,
+        SCROLL_HEIGHT,
+        Tab::Cards,
+    );
+    let x = bar_x(&h.lines_without_pane(), ('█', '░')).expect("bar drawn");
+    let first_heading = t("settings.heading.faces").into_owned();
+    let last_label = t(Tab::Cards
+        .fields()
+        .last()
+        .expect("cards has fields")
+        .label_key())
+    .into_owned();
+    assert!(h.text().contains(&first_heading));
+
+    let cells = bar_column(&h.lines_without_pane(), ('█', '░'));
+    let thumb_top = cells
+        .iter()
+        .find(|(_, ch)| *ch == '█')
+        .map(|(r, _)| *r)
+        .expect("thumb top");
+    let bar_bottom = cells.last().map(|(r, _)| *r).expect("bar bottom");
+    h.mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: x,
+        row: thumb_top,
+        modifiers: KeyModifiers::NONE,
+    });
+    h.mouse(MouseEvent {
+        kind: MouseEventKind::Drag(MouseButton::Left),
+        column: x,
+        row: bar_bottom,
+        modifiers: KeyModifiers::NONE,
+    });
+    h.mouse(MouseEvent {
+        kind: MouseEventKind::Up(MouseButton::Left),
+        column: x,
+        row: bar_bottom,
+        modifiers: KeyModifiers::NONE,
+    });
+    assert!(!h.text().contains(&first_heading));
+    assert!(h.text().contains(&last_label));
+    assert!(!focused_label(&h.lines_without_pane()).is_empty());
+
+    let cells = bar_column(&h.lines_without_pane(), ('█', '░'));
+    let thumb_bottom = cells
+        .iter()
+        .rfind(|(_, ch)| *ch == '█')
+        .map(|(r, _)| *r)
+        .expect("thumb bottom");
+    let bar_top = cells.first().map(|(r, _)| *r).expect("bar top");
+    h.mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: x,
+        row: thumb_bottom,
+        modifiers: KeyModifiers::NONE,
+    });
+    h.mouse(MouseEvent {
+        kind: MouseEventKind::Drag(MouseButton::Left),
+        column: x,
+        row: bar_top,
+        modifiers: KeyModifiers::NONE,
+    });
+    h.mouse(MouseEvent {
+        kind: MouseEventKind::Up(MouseButton::Left),
+        column: x,
+        row: bar_top,
+        modifiers: KeyModifiers::NONE,
+    });
+    assert!(h.text().contains(&first_heading));
+    assert!(!focused_label(&h.lines_without_pane()).is_empty());
 }

@@ -45,5 +45,5 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 - **Klondike: passagens do monte**
   - 3 — Quando o monte acabar, o descarte volta a ser o monte, permitindo 3 passagens pelo monte no total.
   - 1 — Apenas 1 passagem pelo monte é permitida: quando o monte acabar, o descarte não volta a ser o monte.
-- **Klondike: coluna vazia**
+- **Klondike: em coluna vazia**
   - Qualquer carta — Uma sequência de cartas abertas em ordem move-se junta. Qualquer carta ou sequência pode ir para uma coluna vazia.

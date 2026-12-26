@@ -121,7 +121,7 @@ fn digits_open_typed_field_on_sound_rows_in_place_of_percentage() {
     focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MUSIC));
     h.type_char('4');
     let line = line_of(&mut h, &t(Field::Sound(SoundField::MUSIC).label_key()));
-    assert!(line.contains("[░░░░░░░░░░░░░░░░░░░░░] [4_]"), "{line}");
+    assert!(line.contains("[░░░░░░░░░░░] [4_]"), "{line}");
     h.type_char('5');
     h.press(KeyCode::Enter);
     assert!(h.app.settings().audio.music.enabled);

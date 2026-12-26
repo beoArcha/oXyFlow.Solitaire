@@ -37,7 +37,7 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **Rege și As Golf**
+- **Golf: rege și as**
   - Vecine — Regele și asul se leagă circular: un as sau o damă merge pe un rege, și un rege sau un 2 merge pe un as.
-- **Golf pe un rege**
+- **Golf: după un rege**
   - Nimic (mai greu) — Un rege și un as nu sunt vecini, iar un rege pe grămadă încheie lanțul: nimic nu merge pe un rege, și doar un 2 merge pe un as.

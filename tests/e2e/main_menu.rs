@@ -197,7 +197,7 @@ fn j_mnu_04_yes_turns_low_vision_on_and_the_offer_does_not_come_back() {
         let text = h.text();
         assert!(!text.contains(PROMPT), "{text}");
         assert!(
-            text.contains("Low vision is on. Change it in Settings, Screen."),
+            text.contains("Low vision is on. Change it in Settings, Display."),
             "{text}"
         );
         let saved = h.saved_settings();

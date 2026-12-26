@@ -218,7 +218,7 @@ fn a_setting_change_that_is_not_full_screen_never_touches_the_console() {
 fn open_full_screen_row(h: &mut Harness) {
     h.open_menu_entry("settings");
     assert_eq!(h.app.screen(), Screen::Settings);
-    h.open_settings_tab("screen");
+    h.open_settings_tab("display");
 
     let full_screen_label = crate::i18n::t("settings.row.full_screen");
     let row_mark = format!("► {full_screen_label}");

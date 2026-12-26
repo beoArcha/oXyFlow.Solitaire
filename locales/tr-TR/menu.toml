@@ -116,8 +116,8 @@ no_search_hint = "Açık, ama bu oyunda arama yok: her el gelebilir"
 prompt = "Az görme modu? (7:1 karşıtlık, daha büyük kartlar, kalın yazı)"
 yes = "Evet"
 not_now = "Şimdi değil"
-accepted_notice = "Az görme açık. Ayarlar, Ekran'dan değiştirin."
-declined_notice = "Az görme kapalı kalır. Ayarlar, Ekran'dan açın."
+accepted_notice = "Az görme açık. Ayarlar, Görünüm'den değiştirin."
+declined_notice = "Az görme kapalı kalır. Ayarlar, Görünüm'den açın."
 
 [confirm]
 start_over_saved = "Sürdürülmekte olan kayıtlı oyundan vazgeçip yeni bir el dağıtılsın mı?"

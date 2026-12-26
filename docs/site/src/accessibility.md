@@ -6,7 +6,7 @@ anything. This page says what helps, where to find it, and what the game cannot 
 ## Low vision
 
 **Low vision** is one switch. The game offers it on the first start, and it is always in Settings, on the tabs Popular and
-Screen. It sets:
+Display. It sets:
 
 - the **High contrast** theme, with a contrast of at least 7:1 for all text in any theme you choose later,
 - the largest cards that fit the window, with bold ranks and suits,
@@ -18,7 +18,7 @@ You can still change each of these. When you turn the switch off, your earlier s
 
 ## Color vision
 
-- **Color vision** in Settings, Screen has modes for protanopia, deuteranopia, tritanopia and monochrome. They replace the
+- **Color vision** in Settings, Display has modes for protanopia, deuteranopia, tritanopia and monochrome. They replace the
   colors that carry a meaning with colors that stay apart.
 - The **four-color deck** gives every suit a color of its own.
 
@@ -39,7 +39,7 @@ You can still change each of these. When you turn the switch off, your earlier s
 
 ## Less motion
 
-**Reduced motion** in Settings, Screen stops the animations. **Auto-finish** still plays the last moves of a won game
+**Reduced motion** in Settings, Display stops the animations. **Auto-finish** still plays the last moves of a won game
 one by one. Any key stops it, and you can turn it off in Settings, Gameplay.
 
 ## What it cannot do

@@ -19,6 +19,7 @@ mod preview;
 mod priority_row;
 mod sound_rows;
 pub(crate) mod tab_fields;
+mod tab_lines;
 pub(crate) mod tabs;
 #[cfg(feature = "dev")]
 mod targets;
@@ -98,6 +99,13 @@ impl SettingsScreen {
     /// A settings screen opened on the `Popular` tab with its first row focused.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Resets the screen to `Popular` and its first row when the player opens Settings anew.
+    pub(crate) fn reset_to_popular(&mut self) {
+        self.focus = [0; Tab::ALL.len()];
+        self.first_shown = [0; Tab::ALL.len()];
+        self.switch_tab(Tab::Popular);
     }
 
     /// Tells the screen which step the running game's board resolved, for the interface size row.
@@ -200,32 +208,19 @@ impl SettingsScreen {
         }
     }
 
-    /// The plan of `tab` in `area` and the columns its rows take.
+    /// The plan of `tab` in `area` and the columns of its list box.
     fn plan_of(&self, tab: Tab, area: Rect, ctx: &ViewCtx<'_>) -> (Plan, u16) {
-        let fields = tab.fields();
+        let lines = tab.lines().lines().len();
         let typed = self.typed.as_ref();
-        let columns = list_width(fields, area.width, typed, self.board_scale, ctx);
+        let columns = list_width(tab, area.width, typed, self.board_scale, ctx);
         let body_rows = area.height.saturating_sub(CHROME_ROWS);
         let planned = if tab.has_preview() {
-            plan(area.width, body_rows, columns, fields.len())
+            plan(area.width, body_rows, columns, lines)
         } else {
-            Plan::without_pane(body_rows, fields.len())
+            Plan::without_pane(body_rows, lines)
         };
-        (planned, columns)
-    }
-
-    /// Free rows above the title. The tallest tab stands in the middle of the screen and the others
-    /// start where it does, so the tab bar keeps its row when the tab changes.
-    fn rows_above(&self, area: Rect, ctx: &ViewCtx<'_>) -> u16 {
-        let tallest = Tab::ALL
-            .into_iter()
-            .map(|tab| {
-                let (band, below) = self.plan_of(tab, area, ctx).0.rows();
-                band + below
-            })
-            .max()
-            .unwrap_or(0);
-        area.height.saturating_sub(CHROME_ROWS + tallest) / 2
+        let scrolls = usize::from(planned.list_rows) < lines;
+        (planned, list_box_width(columns, area.width, scrolls))
     }
 
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the
@@ -233,8 +228,12 @@ impl SettingsScreen {
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.repair_focus(ctx);
         let fields = self.active_fields();
-        let (plan, content_width) = self.plan_of(self.tab, area, ctx);
-        let (band_rows, below_rows) = plan.rows();
+        let lines = self.tab.lines();
+        let plans = Tab::ALL.map(|tab| self.plan_of(tab, area, ctx));
+        let (plan, list_box) = plans[self.tab.index()];
+        let tallest = tallest_rows(&plans);
+        let (_, below_rows) = plan.rows();
+        let band_rows = tallest - below_rows;
         let [
             _,
             title_area,
@@ -250,7 +249,7 @@ impl SettingsScreen {
             _,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Length(self.rows_above(area, ctx)),
+            Constraint::Length(area.height.saturating_sub(CHROME_ROWS + tallest) / 2),
             Constraint::Length(TITLE_ROWS),
             Constraint::Length(SECTION_GAP_ROWS),
             Constraint::Length(TAB_BAR_ROWS),
@@ -269,29 +268,24 @@ impl SettingsScreen {
         let focus = self.focus_index();
         let shown = usize::from(plan.list_rows);
         let tab_index = self.tab.index();
+        let total = lines.lines().len();
+        let focus_line = lines.line_of(focus);
         let last_reachable = fields
             .iter()
             .rposition(|field| !is_blocked(*field, ctx))
-            .unwrap_or_else(|| fields.len().saturating_sub(1));
+            .map_or(total.saturating_sub(1), |index| lines.line_of(index));
         self.first_shown[tab_index] = first_shown(
-            fields.len(),
-            focus,
+            total,
+            (lines.top_of(focus_line), focus_line),
             shown,
             self.first_shown[tab_index],
             last_reachable,
         );
-        draw_title(
-            frame,
-            title_area,
-            shown < fields.len(),
-            focus,
-            fields.len(),
-            ctx,
-        );
+        draw_title(frame, title_area, shown < total, focus, fields.len(), ctx);
         self.tab_bar = Some(draw_tabs(frame, tab_area, self.tab, ctx));
 
-        let list_box = list_box_width(content_width, area.width, shown < fields.len());
-        let places = Places::new(plan.pane, list_box, (list_area, below_area));
+        let block = block_width(&plans);
+        let places = Places::new(plan.pane, (list_box, block), (list_area, below_area));
         let drawn = draw_list(
             frame,
             Rect {
@@ -299,10 +293,11 @@ impl SettingsScreen {
                 ..places.list
             },
             ListView {
-                fields,
+                lines,
                 focus,
                 first_shown: self.first_shown[tab_index],
                 columns: area.width,
+                track_width: self.tab.track_width(),
                 typed: self.typed.as_ref(),
                 on_sound_tab: self.tab == Tab::Sound,
                 other_pane_focused: self.other_pane_focused,
@@ -350,4 +345,30 @@ impl SettingsScreen {
         #[cfg(feature = "dev")]
         self.record_interface_fallback(ctx);
     }
+}
+
+/// The plan and the list box columns of every tab, in bar order.
+type Plans = [(Plan, u16); Tab::ALL.len()];
+
+/// The rows of the tallest tab, with its pane. Every tab takes as many, so the tab bar and the
+/// description keep their rows when the tab changes.
+fn tallest_rows(plans: &Plans) -> u16 {
+    plans
+        .iter()
+        .map(|(plan, _)| {
+            let (band, below) = plan.rows();
+            band + below
+        })
+        .max()
+        .unwrap_or_default()
+}
+
+/// The columns of the widest tab: every tab starts where it does, so the list keeps its left edge
+/// when the tab changes.
+fn block_width(plans: &Plans) -> u16 {
+    plans
+        .iter()
+        .map(|(plan, list_box)| plan.columns(*list_box))
+        .max()
+        .unwrap_or_default()
 }

@@ -24,32 +24,36 @@ type Input = fn(&mut Harness);
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
-const FIXED_ROWS: [&str; 12] = [
-    "Guide panel",
-    "Possible moves panel",
+const GAMEPLAY_ROWS: [&str; 9] = [
     "Auto-finish",
     "Quick move",
-    "Waste key (e)",
-    "No moves dialog",
-    "Hint knowledge",
-    "Stock memory",
+    "Waste card (e)",
+    "Hints may use",
+    "Stock cards remembered",
     "Best move",
-    "Winnable deals only",
-    "Export view",
-    "Export format",
+    "Message when no move is left",
+    "Guide",
+    "Possible moves",
 ];
 
 const OPTION_ROWS: [&str; 10] = [
-    "Klondike stock passes",
-    "Klondike empty column",
-    "Spider deal rule",
-    "FreeCell free cells",
-    "Golf King and Ace",
-    "Golf on a King",
-    "TriPeaks King and Ace",
-    "Canfield stock draw",
-    "Canfield column moves",
-    "La Belle Lucie merci",
+    "Klondike: stock passes",
+    "Klondike: empty column takes",
+    "Spider: dealing a row",
+    "FreeCell, Baker's Game: cells",
+    "Golf: King and Ace",
+    "Golf: after a King",
+    "TriPeaks: King and Ace",
+    "Canfield: stock draw",
+    "Canfield: column moves",
+    "La Belle Lucie: extra move",
+];
+
+const SYSTEM_ROWS: [&str; 4] = [
+    "Contents",
+    "File format",
+    "Process priority",
+    "Clear history and statistics",
 ];
 
 const CLEAR_HISTORY: &str = "Clear history and statistics";
@@ -68,37 +72,32 @@ fn storage(h: &Harness) -> SqliteStorage {
 }
 
 #[test]
-fn j_set_12_the_list_holds_every_row_and_scrolls_where_it_is_too_long() {
-    let all: Vec<&str> = FIXED_ROWS
-        .into_iter()
-        .chain(OPTION_ROWS)
-        .chain([CLEAR_HISTORY])
-        .collect();
+fn j_set_12_the_list_holds_every_row_without_scrolling_at_standard_size() {
+    let mut rules = vec!["Winnable deals only"];
+    rules.extend(OPTION_ROWS);
     let folder = folder();
     let mut h = Setup {
         size: STANDARD_SIZE,
         ..returning(|_| {})
     }
     .open(folder.path());
-    open_settings(&mut h, "Gameplay");
-    assert_eq!(labels(&mut h), all);
-
-    h.resize(100, 30);
-    let shown = labels(&mut h);
-    assert_eq!(shown, all[..shown.len()]);
-    assert_shown(&mut h, "(row 1 of 23)");
-    for label in &all {
-        assert_eq!(focused_row(&mut h).as_deref(), Some(*label));
-        h.press(KeyCode::Down);
+    for (tab, expected) in [
+        ("Gameplay", &GAMEPLAY_ROWS[..]),
+        ("Rules", &rules[..]),
+        ("System", &SYSTEM_ROWS[..]),
+    ] {
+        open_settings(&mut h, tab);
+        assert_eq!(labels(&mut h), expected, "{tab}");
+        h.resize(100, 30);
+        assert_eq!(labels(&mut h), expected, "{tab} at 100x30");
+        assert_hidden(&mut h, "(row ");
+        for label in expected {
+            assert_eq!(focused_row(&mut h).as_deref(), Some(*label), "{tab}");
+            h.press(KeyCode::Down);
+        }
+        assert_eq!(focused_row(&mut h).as_deref(), Some(expected[0]), "{tab}");
+        h.press(KeyCode::Esc);
     }
-    assert_eq!(focused_row(&mut h).as_deref(), Some(all[0]));
-    let (bar, row) = h.find("█").expect("the list has a scrollbar");
-    let last = row + u16::try_from(shown.len()).expect("the list is short") - 1;
-    h.click(bar, last);
-    assert_eq!(
-        labels(&mut h).last().map(String::as_str),
-        Some(CLEAR_HISTORY)
-    );
 }
 
 #[test]
@@ -106,9 +105,13 @@ fn j_set_12_a_switch_blocks_the_row_that_depends_on_it() {
     let folder = folder();
     let mut h = gameplay(&folder);
     for (switch, off, row) in [
-        ("Quick move", "Off", "Waste key (e)"),
-        ("Hint knowledge", "Full knowledge", "Stock memory"),
-        ("Hint knowledge", "Rules only", "Stock memory"),
+        ("Quick move", "Off", "Waste card (e)"),
+        (
+            "Hints may use",
+            "Hidden cards too",
+            "Stock cards remembered",
+        ),
+        ("Hints may use", "Only the rules", "Stock cards remembered"),
     ] {
         let start = value(&mut h, row);
         focus_row(&mut h, switch);
@@ -132,7 +135,8 @@ fn j_set_12_a_switch_blocks_the_row_that_depends_on_it() {
 #[test]
 fn j_set_12_every_game_option_goes_round_all_its_values() {
     let folder = folder();
-    let mut h = gameplay(&folder);
+    let mut h = returning(|_| {}).open(folder.path());
+    open_settings(&mut h, "Rules");
     for label in OPTION_ROWS {
         focus_row(&mut h, label);
         let start = value(&mut h, label);
@@ -147,7 +151,8 @@ fn j_set_12_every_game_option_goes_round_all_its_values() {
 #[test]
 fn j_set_12_the_game_options_stay_for_the_next_run() {
     let folder = folder();
-    let mut h = gameplay(&folder);
+    let mut h = returning(|_| {}).open(folder.path());
+    open_settings(&mut h, "Rules");
     let chosen = OPTION_ROWS.map(|label| {
         let start = value_in_view(&mut h, label);
         Hand::Mouse.step(&mut h, label, true);
@@ -157,7 +162,7 @@ fn j_set_12_the_game_options_stay_for_the_next_run() {
     });
     drop(h);
     let mut h = Setup::default().open(folder.path());
-    open_settings(&mut h, "Gameplay");
+    open_settings(&mut h, "Rules");
     assert_eq!(
         OPTION_ROWS.map(|label| value_in_view(&mut h, label)),
         chosen
@@ -174,7 +179,8 @@ fn value_in_view(h: &mut Harness, label: &str) -> String {
 fn j_set_12_winnable_deals_only_is_the_switch_of_the_game_menu() {
     for hand in Hand::BOTH {
         let folder = folder();
-        let mut h = gameplay(&folder);
+        let mut h = returning(|_| {}).open(folder.path());
+        open_settings(&mut h, "Rules");
         hand.step(&mut h, "Winnable deals only", true);
         assert!(h.saved_settings().winnable_only);
         h.press(KeyCode::Esc);
@@ -188,11 +194,12 @@ fn j_set_12_winnable_deals_only_is_the_switch_of_the_game_menu() {
 fn j_set_12_the_export_choices_are_saved() {
     for hand in Hand::BOTH {
         let folder = folder();
-        let mut h = gameplay(&folder);
-        hand.step(&mut h, "Export view", true);
-        hand.step(&mut h, "Export format", true);
-        assert_eq!(value(&mut h, "Export view"), "Full");
-        assert_eq!(value(&mut h, "Export format"), "TOML");
+        let mut h = returning(|_| {}).open(folder.path());
+        open_settings(&mut h, "System");
+        hand.step(&mut h, "Contents", true);
+        hand.step(&mut h, "File format", true);
+        assert_eq!(value(&mut h, "Contents"), "The whole game");
+        assert_eq!(value(&mut h, "File format"), "TOML");
         let saved = h.saved_settings();
         assert_eq!(saved.export_view, ExportView::Full);
         assert_eq!(saved.export_format, ExportFormat::Toml);
@@ -238,7 +245,7 @@ fn j_set_13_a_yes_clears_the_history_and_keeps_the_saved_game() {
         let folder = folder();
         let mut h = with_history(&folder);
         let counters = storage(&h).counters().expect("the counters are read");
-        open_settings(&mut h, "Gameplay");
+        open_settings(&mut h, "System");
         focus_row(&mut h, CLEAR_HISTORY);
         if index % 2 == 0 {
             h.press(KeyCode::Enter);
@@ -299,7 +306,7 @@ fn j_set_14_a_good_theme_file_is_the_last_theme() {
         let folder = folder();
         let mut h = with_theme_file(folder.path(), Some(&theme_file()), ThemeId::MiamiDay);
         assert!(h.modal().is_none());
-        open_settings(&mut h, "Screen");
+        open_settings(&mut h, "Display");
         hand.step(&mut h, "Theme", true);
         assert_eq!(value(&mut h, "Theme"), "Custom");
         hand.step(&mut h, "Theme", true);
@@ -333,7 +340,7 @@ fn j_set_14_a_bad_theme_file_alerts_at_the_start_and_is_not_offered() {
                 Hand::Mouse => h.click_on("► OK ◄"),
             }
             assert!(h.modal().is_none());
-            open_settings(&mut h, "Screen");
+            open_settings(&mut h, "Display");
             let forward = text.is_some();
             let (shown, next) = if forward {
                 ("Miami Day", "Dark")
@@ -364,7 +371,7 @@ fn j_set_15_another_setting_keeps_the_stored_language() {
     for hand in Hand::BOTH {
         let folder = folder();
         let mut h = german_run(&folder);
-        let auto_finish = labels(&mut h).pop().expect("the tab has rows");
+        let auto_finish = labels(&mut h).remove(5);
         hand.step(&mut h, &auto_finish, true);
         let saved = h.saved_settings();
         assert_eq!((saved.locale, saved.auto_finish), (Locale::PlPl, false));
@@ -380,7 +387,7 @@ fn j_set_15_a_language_chosen_in_the_settings_is_saved() {
     for hand in Hand::BOTH {
         let folder = folder();
         let mut h = german_run(&folder);
-        let language = labels(&mut h).remove(0);
+        let language = labels(&mut h).pop().expect("the tab has rows");
         hand.step(&mut h, &language, true);
         assert_eq!(h.app.settings().locale, h.saved_settings().locale);
         assert_ne!(h.saved_settings().locale, Locale::PlPl);

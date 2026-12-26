@@ -29,7 +29,14 @@ fn t_takes_the_next_timbre_from_every_sound_row_and_keeps_the_focus() {
 
 #[test]
 fn t_on_another_tab_does_nothing() {
-    for tab in [Tab::Popular, Tab::Cards, Tab::Screen, Tab::Gameplay] {
+    for tab in [
+        Tab::Popular,
+        Tab::Cards,
+        Tab::Display,
+        Tab::Gameplay,
+        Tab::Rules,
+        Tab::System,
+    ] {
         let mut h = open_settings();
         let field = tab.fields()[0];
         focus_in_tab(&mut h, tab, field);

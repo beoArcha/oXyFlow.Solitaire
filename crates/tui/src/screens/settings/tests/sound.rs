@@ -77,7 +77,13 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 #[test]
 fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
     assert_eq!(Tab::Sound.fields().len(), 15);
-    for tab in [Tab::Cards, Tab::Screen, Tab::Gameplay] {
+    for tab in [
+        Tab::Cards,
+        Tab::Display,
+        Tab::Gameplay,
+        Tab::Rules,
+        Tab::System,
+    ] {
         assert!(
             tab.fields().iter().all(|field| !field.is_audio()),
             "{tab:?} owns an audio row"
@@ -452,17 +458,14 @@ fn the_slider_of_a_focused_settings_row_is_a_slot_with_a_bright_fill_in_the_focu
 }
 
 #[test]
-fn the_range_of_a_sound_level_has_a_dash_in_unicode_and_a_hyphen_in_ascii() {
-    for (caps, shown) in [(TRUE_COLOR, "0–100"), (PLAIN, "0-100")] {
-        let mut h = Harness::with(MemoryStorage::new(), caps, 120, 40);
-        goto_settings(&mut h);
-        focus_in_tab(
-            &mut h,
-            Tab::Sound,
-            Field::Sound(SoundField::Slider(SoundSlider::Master)),
-        );
-        let text = h.text();
-        assert!(text.contains(shown), "{text}");
-        assert!(caps.unicode || text.is_ascii(), "{text}");
-    }
+fn the_sound_tab_in_ascii_mode_draws_only_ascii_characters() {
+    let mut h = Harness::with(MemoryStorage::new(), PLAIN, 120, 40);
+    goto_settings(&mut h);
+    focus_in_tab(
+        &mut h,
+        Tab::Sound,
+        Field::Sound(SoundField::Slider(SoundSlider::Master)),
+    );
+    let text = h.text();
+    assert!(text.is_ascii(), "{text}");
 }

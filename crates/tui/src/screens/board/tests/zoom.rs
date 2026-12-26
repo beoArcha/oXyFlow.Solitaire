@@ -284,14 +284,14 @@ fn the_settings_interface_size_matches_the_step_in_the_board_geometry() {
             let used = placed(&h).scale;
             h.lines();
             h.app.apply(crate::screens::Effect::Goto(Screen::Settings));
-            h.open_settings_tab("screen");
-            let target = Tab::Screen
+            h.open_settings_tab("display");
+            let target = Tab::Display
                 .fields()
                 .iter()
                 .position(|field| *field == Field::InterfaceSize)
                 .unwrap_or_default();
-            for _ in 0..Tab::Screen.fields().len() {
-                if h.app.settings_focus() == (Tab::Screen.index(), target) {
+            for _ in 0..Tab::Display.fields().len() {
+                if h.app.settings_focus() == (Tab::Display.index(), target) {
                     break;
                 }
                 h.press(KeyCode::Down);
