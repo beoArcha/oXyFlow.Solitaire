@@ -6,7 +6,7 @@ vizual. Această pagină spune ce ajută, unde se găsește și ce nu poate face
 ## Vedere scăzută
 
 **Vedere scăzută** este un singur comutator. Jocul îl oferă la prima pornire și este mereu în Setări, în filele Populare și
-Ecran. El setează:
+Aspect. El setează:
 
 - tema **Contrast mare**, cu un contrast de cel puțin 7:1 pentru tot textul din orice temă alegi mai târziu,
 - cele mai mari cărți care încap în fereastră, cu ranguri și culori îngroșate,
@@ -19,7 +19,7 @@ Poți schimba în continuare fiecare dintre acestea. Când oprești comutatorul,
 
 ## Vedere a culorilor
 
-- **Vedere a culorilor** din Setări, Ecran are moduri pentru protanopie, deuteranopie, tritanopie și monocrom. Ele înlocuiesc
+- **Vedere a culorilor** din Setări, Aspect are moduri pentru protanopie, deuteranopie, tritanopie și monocrom. Ele înlocuiesc
   culorile care au o semnificație cu culori care rămân ușor de deosebit.
 - **Pachet cu patru culori** desenează picile negru, inimile roșu, carourile albastru și treflele verde.
 
@@ -40,7 +40,7 @@ Poți schimba în continuare fiecare dintre acestea. Când oprești comutatorul,
 
 ## Mai puțină mișcare
 
-**Mișcare redusă** din Setări, Ecran oprește animațiile. **Terminare automată** joacă totuși una câte una ultimele
+**Mișcare redusă** din Setări, Aspect oprește animațiile. **Terminare automată** joacă totuși una câte una ultimele
 mutări ale unui joc câștigat. Orice tastă o oprește și o poți dezactiva din Setări, Joc.
 
 ## Ce nu poate face

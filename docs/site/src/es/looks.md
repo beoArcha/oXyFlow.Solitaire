@@ -7,7 +7,7 @@ pestañas con imágenes, una vista previa muestra un cambio antes de que lo cons
 
 - **Nueve estilos de caras:** Internacional, Francés, Alemán, Italiano, Español, Portugués, Suizo, Húngaro y Ruso, cada
   uno con sus propios signos de palo o letras en las jotas, reinas y reyes.
-- **Tres estilos de reversos:** Celosía, Ornamento y Muñecos de nieve. El **color de los reversos** es una elección aparte.
+- **Tres estilos de reversos:** Celosía, Ornamento y Muñecos de nieve. El **Color de los reversos** es una elección aparte.
 - **Color de las caras:** el color del tema, blanco, marfil, gris claro u oscuro.
 - **Baraja de cuatro colores:** picas negras, corazones rojos, diamantes azules y tréboles verdes.
 - **Tamaño de cartas:** `]` hace las cartas más grandes, `[` las hace más pequeñas y `0` deja que el juego elija el tamaño que quepa en la
@@ -29,19 +29,19 @@ El juego no necesita ninguna fuente especial. Si quieres imágenes de cartas má
 
 1. **Instala la fuente.** Si instalaste el juego, esto ya está hecho. Si lo usas sin instalar, abre la carpeta `fonts`
    junto al juego e instala el archivo `oXySolMono-Regular.ttf`.
-2. **Deja que tu terminal la use.** En la consola clásica de Windows, pon **fuente oXySol** en Sí en Ajustes, Pantalla. En cualquier otro
+2. **Deja que tu terminal la use.** En la consola clásica de Windows, pon **Fuente oXySol** en Sí en Ajustes, Aspecto. En cualquier otro
    terminal, elige la fuente `oXySol Mono` en los ajustes de ese terminal.
-3. **En Símbolos, elige la fuente** en Ajustes, Pantalla. El juego muestra unos signos de cartas y pregunta si se ven bien. Si
+3. **En Símbolos, elige la fuente** en Ajustes, Aspecto. El juego muestra unos signos de cartas y pregunta si se ven bien. Si
    respondes No, no cambia nada.
 
 ## Sonido y música
 
 La pestaña **Sonido** tiene un interruptor y un volumen para la música, los sonidos del juego, la victoria y el menú.
 
-- **Timbre:** Suave o Retro. Cambia cómo se reproduce cada sonido y cada pieza de música.
+- **Estilo de sonido:** Suave o Retro. Cambia cómo se reproduce cada sonido y cada pieza de música.
 - **Música:** jazz, pop, electro, calma y fiestas de invierno. Las piezas de fiestas de invierno son villancicos y están
   apagadas hasta que las enciendas. La música suena solo durante una partida, o también en los menús.
-- **Celebración de victoria:** un redoble de tambor, trompetas, fiestas de invierno o una elección aleatoria.
-- **Reproductor:** oye cada pieza completa.
+- **Celebración:** un redoble de tambor, trompetas, fiestas de invierno o una elección aleatoria.
+- **Ventana del reproductor:** oye cada pieza completa.
 
 No hay sonido en la versión de Linux sin instalar, ni cuando juegas por una conexión remota (SSH).

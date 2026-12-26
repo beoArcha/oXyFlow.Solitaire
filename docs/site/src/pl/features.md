@@ -14,7 +14,7 @@ Dwadzieścia trzy gry w dziesięciu rodzinach, z tymi samymi klawiszami we wszys
 - **Golf**, **TriPeaks**, **Canfield** i **La Belle Lucie**.
 
 Lista gier trzyma ulubione razem i znajduje grę, gdy wpisujesz jej nazwę. Dziesięć **opcji zasad** w Ustawieniach, na
-zakładce Rozgrywka, zmienia zasady następnej gry, na przykład ile razy można przejść przez talię w Klondike.
+zakładce Zasady, zmienia zasady następnej gry, na przykład ile razy można przejść przez talię w Klondike.
 
 ## Rozdania
 
@@ -28,7 +28,7 @@ Strona [Pytania i odpowiedzi](questions.md#deals) mówi, jak ich używać.
 
 ## Pomoc podczas gry
 
-- **Panel przewodnika** (`g`): cel gry, klawisze, które działają teraz, i mysz.
+- **Przewodnik** (`g`): cel gry, klawisze, które działają teraz, i mysz.
 - **Możliwe ruchy** (`v`): każde działanie i powód, gdy któreś jest niemożliwe.
 - **Podpowiedzi** (`h`): gra pokazuje ruch. Podpowiedź wie tylko to, co widzisz, chyba że pozwolisz jej na więcej.
   **Najlepszy ruch** (`b`) patrzy też na zakryte karty.

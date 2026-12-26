@@ -6,7 +6,7 @@ página dice qué ayuda, dónde está, y qué no puede hacer el juego.
 ## Baja visión
 
 **Baja visión** es un solo interruptor. El juego lo ofrece en el primer inicio y está siempre en Ajustes, en las
-pestañas Populares y Pantalla. Ajusta:
+pestañas Populares y Aspecto. Ajusta:
 
 - el tema **Alto contraste**, con un contraste de al menos 7:1 para todo el texto en cualquier tema que elijas después,
 - las cartas más grandes que quepan en la ventana, con rangos y palos en negrita,
@@ -18,9 +18,9 @@ Puedes seguir cambiando cada una de estas cosas. Cuando apagas el interruptor, t
 
 ## Visión del color
 
-- **Visión del color** en Ajustes, Pantalla tiene modos para protanopía, deuteranopía, tritanopía y monocromo. Sustituyen
+- **Visión del color** en Ajustes, Aspecto tiene modos para protanopía, deuteranopía, tritanopía y monocromo. Sustituyen
   los colores que llevan un significado por colores que se distinguen.
-- La **baraja de cuatro colores** da a cada palo un color propio.
+- La **Baraja de cuatro colores** da a cada palo un color propio.
 
 ## Signos y palabras junto a los colores
 
@@ -39,7 +39,7 @@ Puedes seguir cambiando cada una de estas cosas. Cuando apagas el interruptor, t
 
 ## Menos movimiento
 
-**Menos movimiento** en Ajustes, Pantalla detiene las animaciones. **Autoterminar** sigue jugando uno a uno los últimos
+**Menos movimiento** en Ajustes, Aspecto detiene las animaciones. **Autoterminar** sigue jugando uno a uno los últimos
 movimientos de una partida ganada. Cualquier tecla lo detiene, y puedes desactivarlo en Ajustes, Juego.
 
 ## Lo que no puede hacer

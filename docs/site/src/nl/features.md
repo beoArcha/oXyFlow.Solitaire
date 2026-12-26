@@ -13,7 +13,7 @@ Drieëntwintig spellen in tien families, met dezelfde toetsen in elk spel. De pa
 - **Golf**, **TriPeaks**, **Canfield** en **La Belle Lucie**.
 
 De spellenlijst houdt je favorieten bij elkaar en vindt een spel terwijl je de naam typt. Tien **regelopties** in
-Instellingen, Spel veranderen de regels van het volgende spel, bijvoorbeeld hoe vaak je door de stapel mag gaan in
+Instellingen, Regels veranderen de regels van het volgende spel, bijvoorbeeld hoe vaak je door de stapel mag gaan in
 Klondike.
 
 ## Spellen en seeds
@@ -28,8 +28,8 @@ De pagina [Vragen](questions.md#deals) legt uit hoe je ze gebruikt.
 
 ## Hulp tijdens het spelen
 
-- **Gidspaneel** (`g`): het speldoel, de toetsen die nu werken en de muis.
-- **Zettenpaneel** (`v`): elke actie, en de reden wanneer een actie niet kan.
+- **Gids** (`g`): het speldoel, de toetsen die nu werken en de muis.
+- **Mogelijke zetten** (`v`): elke actie, en de reden wanneer een actie niet kan.
 - **Hints** (`h`): het spel toont een zet. Een hint weet alleen wat je kunt zien, tenzij je meer toestaat. **Beste
   zet** (`b`) kijkt ook naar de dichte kaarten.
 - **Snelle zetten:** een dubbelklik of `a` stuurt een kaart naar zijn beste plek, en `e` doet hetzelfde voor de

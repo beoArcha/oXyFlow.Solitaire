@@ -32,13 +32,13 @@ Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Văd pătrate sau semne de întrebare în loc de semnele cărților
 
-Fontului tău îi lipsesc aceste semne. În Setări, Ecran, pune **Simboluri** pe **ASCII** sau pornește jocul cu `oxysol
+Fontului tău îi lipsesc aceste semne. În Setări, Aspect, pune **Simboluri** pe **ASCII** sau pornește jocul cu `oxysol
 --ascii`. Atunci
 folosește doar litere și semne simple.
 
 ### Culorile arată greșit
 
-În Setări, Ecran, pune **Adâncime culoare** pe 256 culori sau 16 culori. Jocul funcționează și cu 16 culori. Nu l-am testat
+În Setări, Aspect, pune **Adâncime culoare** pe 256 culori sau 16 culori. Jocul funcționează și cu 16 culori. Nu l-am testat
 într-un terminal fără nicio culoare.
 
 ### Cum schimb limba?
@@ -65,7 +65,7 @@ câștigabilă poate fi totuși grea pentru cineva care nu le vede.
 
 ### Cum primesc doar mâini câștigabile?
 
-Apasă `w` în lista de jocuri sau pornește **Doar mâini câștigabile** în Setări, Joc. În timpul jocului, `w` spune dacă
+Apasă `w` în lista de jocuri sau pornește **Doar mâini câștigabile** în Setări, Reguli. În timpul jocului, `w` spune dacă
 această mână se putea câștiga de la început și dacă mai poți câștiga acum.
 
 ### De ce spune uneori „nedecis”?
@@ -76,7 +76,7 @@ astfel de verificare.
 
 ### Indiciile trișează?
 
-Nu, decât dacă le permiți. Un indiciu (`h`) știe doar ce poți vedea. **Cunoștințele indiciului** din Setări, Joc îi
+Nu, decât dacă le permiți. Un indiciu (`h`) știe doar ce poți vedea. **Indiciile pot folosi** din Setări, Joc îi
 permit să știe
 fiecare carte sau doar regulile. Tasta `b` arată o mutare câștigătoare și se uită întotdeauna la cărțile întoarse.
 
@@ -97,4 +97,4 @@ fiecare carte sau doar regulile. Tasta `b` arată o mutare câștigătoare și s
 
 ### Cum îmi șterg statisticile?
 
-Alege **Șterge istoricul și statisticile** în Setări, Joc. Un joc neterminat se păstrează.
+Alege **Șterge istoricul și statisticile** în Setări, Sistem. Un joc neterminat se păstrează.

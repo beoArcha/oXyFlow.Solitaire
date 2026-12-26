@@ -7,7 +7,7 @@ permainan.
 ## Penglihatan rendah
 
 **Penglihatan rendah** adalah satu sakelar. Permainan menawarkannya saat pertama kali dijalankan, dan selalu ada di
-Pengaturan, pada tab Populer dan Layar. Sakelar ini mengatur:
+Pengaturan, pada tab Populer dan Tampilan. Sakelar ini mengatur:
 
 - tema **Kontras tinggi**, dengan kontras minimal 7:1 untuk semua teks dalam tema apa pun yang Anda pilih nanti,
 - kartu terbesar yang muat di jendela, dengan tingkat dan jenis tebal,
@@ -20,7 +20,7 @@ Anda masih bisa mengubah masing-masing. Saat Anda mematikan sakelar, pengaturan 
 
 ## Penglihatan warna
 
-- **Penglihatan warna** di Pengaturan, Layar memiliki mode untuk protanopia, deuteranopia, tritanopia dan monokrom.
+- **Penglihatan warna** di Pengaturan, Tampilan memiliki mode untuk protanopia, deuteranopia, tritanopia dan monokrom.
   Mode ini mengganti warna yang membawa makna dengan warna yang mudah dibedakan.
 - **Dek empat warna** memberi setiap jenis warna sendiri.
 
@@ -41,7 +41,7 @@ Anda masih bisa mengubah masing-masing. Saat Anda mematikan sakelar, pengaturan 
 
 ## Gerakan berkurang
 
-**Gerakan berkurang** di Pengaturan, Layar menghentikan animasi. **Selesai otomatis** tetap memainkan langkah terakhir
+**Gerakan berkurang** di Pengaturan, Tampilan menghentikan animasi. **Selesai otomatis** tetap memainkan langkah terakhir
 permainan yang sudah menang satu per satu. Tombol apa pun menghentikannya, dan Anda bisa mematikannya di Pengaturan,
 Permainan.
 

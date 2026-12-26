@@ -33,20 +33,20 @@ Jocul nu are nevoie de un font special. Dacă vrei imagini mai fine pe cărți, 
 1. **Instalează fontul.** Dacă ai instalat jocul, acest pas este deja făcut. Dacă îl folosești fără instalare,
    deschide folderul `fonts`
    de lângă joc și instalează fișierul `oXySolMono-Regular.ttf`.
-2. **Alege-l în terminal.** În consola Windows clasică, pune **Font oXySol** pe Pornit în Setări, Ecran. În orice alt
+2. **Alege-l în terminal.** În consola Windows clasică, pune **Font oXySol** pe Pornit în Setări, Aspect. În orice alt
    terminal, alege fontul `oXySol Mono` din setările acelui terminal.
-3. **Alege-l la Simboluri** în Setări, Ecran. Jocul arată câteva semne de cărți și întreabă dacă arată bine. Dacă
+3. **Alege-l la Simboluri** în Setări, Aspect. Jocul arată câteva semne de cărți și întreabă dacă arată bine. Dacă
    răspunzi Nu, nimic nu se schimbă.
 
 ## Sunet și muzică
 
 Fila **Sunet** are câte un comutator și un volum pentru **Muzică**, **Efecte joc**, **Efecte victorie** și **Efecte meniu**.
 
-- **Timbru:** Moale sau Retro. Schimbă felul în care se aude fiecare sunet și fiecare piesă de muzică.
+- **Stilul sunetului:** Moale sau Retro. Schimbă felul în care se aude fiecare sunet și fiecare piesă de muzică.
 - **Muzică:** Jazz, Pop, Electro, Calm și Sărbători de iarnă. Piesele de sărbători sunt cântece de iarnă și sunt
   oprite până nu le
   pornești. Muzica se aude doar în timpul jocului sau și în meniuri.
 - **Sărbătoare victorie:** un ropot de tobă, trompete, sărbători de iarnă sau o alegere la întâmplare.
-- **Player:** ascultă integral fiecare piesă.
+- **Fereastra playerului:** ascultă integral fiecare piesă.
 
 Nu există sunet în versiunea de Linux fără instalare sau când joci printr-o conexiune la distanță (SSH).

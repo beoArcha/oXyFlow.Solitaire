@@ -5,7 +5,7 @@ yardımcı olduğunu, bunları nerede bulacağınızı ve oyunun neleri yapamad�
 
 ## Az görme
 
-**Az görme** tek bir anahtardır. Oyun bunu ilk başlatmada önerir ve her zaman Ayarlar'da, Popüler ve Ekran sekmelerinde
+**Az görme** tek bir anahtardır. Oyun bunu ilk başlatmada önerir ve her zaman Ayarlar'da, Popüler ve Görünüm sekmelerinde
 bulunur. Şunları ayarlar:
 
 - sonradan seçtiğiniz her temada tüm metin için en az 7:1 karşıtlıkla **Yüksek karşıtlık** temasını,
@@ -18,7 +18,7 @@ Bunların her birini yine de değiştirebilirsiniz. Anahtarı kapattığınızda
 
 ## Renk görüşü
 
-- Ayarlar, Ekran'daki **Renk görüşü** seçeneğinde protanopi, döteranopi, tritanopi ve tek renk modları vardır. Bir anlam
+- Ayarlar, Görünüm'deki **Renk görüşü** seçeneğinde protanopi, döteranopi, tritanopi ve tek renk modları vardır. Bir anlam
   taşıyan renklerin yerine birbirinden kolayca ayırt edilen renkler kullanılır.
 - **Dört renkli deste** her takıma kendi rengini verir.
 
@@ -39,7 +39,7 @@ Bunların her birini yine de değiştirebilirsiniz. Anahtarı kapattığınızda
 
 ## Daha az hareket
 
-Ayarlar, Ekran'daki **Azaltılmış hareket** animasyonları durdurur. **Otomatik bitir** kazanılmış bir oyunun son
+Ayarlar, Görünüm'deki **Azaltılmış hareket** animasyonları durdurur. **Otomatik bitir** kazanılmış bir oyunun son
 hamlelerini yine de tek tek oynar. Herhangi bir tuş onu durdurur; Ayarlar, Oynanış'tan kapatabilirsiniz.
 
 ## Yapamadıkları

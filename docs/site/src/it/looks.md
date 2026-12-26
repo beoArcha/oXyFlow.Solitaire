@@ -5,7 +5,7 @@ Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie 
 ## Carte
 
 - **Nove stili di faccia:** internazionale, francese, tedesco, italiano, spagnolo, portoghese, svizzero, ungherese e russo, ciascuno con i suoi segni di seme o lettere sui fanti, le dame e i re.
-- **Tre stili di dorso:** Reticolo, Ornamento e Pupazzi di neve. Il **colore del dorso** è una scelta a parte.
+- **Tre stili di dorso:** Reticolo, Ornamento e Pupazzi di neve. Il **Colore dei dorsi** è una scelta a parte.
 - **Colore delle facce:** il colore del tema, bianco, avorio, grigio chiaro o scuro.
 - **Mazzo a quattro colori:** picche nere, cuori rossi, quadri blu e fiori verdi.
 - **Dimensione carte:** `]` rende le carte più grandi, `[` più piccole e `0` lascia che il gioco scelga la dimensione
@@ -31,18 +31,18 @@ Il gioco non ha bisogno di un carattere speciale. Se vuoi immagini di carte più
 1. **Installa il carattere.** Se hai installato il gioco, è già fatto. Se lo usi senza installare, apri la cartella `fonts`
    accanto al gioco e installa il file `oXySolMono-Regular.ttf`.
 2. **Impostalo nel terminale.** Nella console classica di Windows, imposta **Carattere oXySol** su Sì in
-   Impostazioni, Schermo. In qualsiasi altro terminale, scegli il carattere `oXySol Mono` nelle impostazioni di quel
+   Impostazioni, Aspetto. In qualsiasi altro terminale, scegli il carattere `oXySol Mono` nelle impostazioni di quel
    terminale.
-3. **Sceglilo sotto Simboli** in Impostazioni, Schermo. Il gioco mostra alcuni segni di carte e chiede se sembrano
+3. **Sceglilo sotto Simboli** in Impostazioni, Aspetto. Il gioco mostra alcuni segni di carte e chiede se sembrano
    corretti. Se rispondi No, niente cambia.
 
 ## Suono e musica
 
 La scheda **Audio** ha un interruttore e un volume per la musica, i suoni del gioco, la vittoria e il menu.
 
-- **Timbro:** Dolce o Retro. Cambia il modo in cui suonano tutti i suoni e i brani.
+- **Stile del suono:** Dolce o Retro. Cambia il modo in cui suonano tutti i suoni e i brani.
 - **Musica:** jazz, pop, electro, calma e feste d'inverno. I brani delle feste sono canti natalizi e restano disattivati finché non li attivi. La musica suona solo durante una partita, o anche nei menu.
-- **Celebrazione della vittoria:** un rullo di tamburo, fanfare, feste d'inverno o una scelta casuale.
-- **Lettore:** ascolta ogni brano per intero.
+- **Celebrazione:** un rullo di tamburo, fanfare, feste d'inverno o una scelta casuale.
+- **Finestra del lettore:** ascolta ogni brano per intero.
 
 Non c'è suono nella versione Linux senza installazione, o quando giochi su una connessione remota (SSH).

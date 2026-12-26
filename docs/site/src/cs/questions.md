@@ -31,13 +31,13 @@ Hra potřebuje 100 sloupců a 30 řádků. Zvětšete okno nebo zmenšete text p
 
 ### Místo znaků karet vidím čtverce nebo otazníky
 
-Vašemu písmu tyto znaky chybí. V Nastavení na kartě Obrazovka nastavte **Symboly** na **ASCII**, nebo hru spusťte
+Vašemu písmu tyto znaky chybí. V Nastavení na kartě Vzhled nastavte **Symboly** na **ASCII**, nebo hru spusťte
 příkazem `oxysol --ascii`.
 Pak bude používat jen obyčejná písmena a znaky.
 
 ### Barvy vypadají špatně
 
-V Nastavení na kartě Obrazovka nastavte **Barevná hloubka** na 256 barev nebo 16 barev. Hra funguje i s 16 barvami. V
+V Nastavení na kartě Vzhled nastavte **Barevná hloubka** na 256 barev nebo 16 barev. Hra funguje i s 16 barvami. V
 terminálu
 bez jakýchkoli barev jsme ji netestovali.
 
@@ -63,7 +63,7 @@ i tak těžké pro někoho, kdo je nevidí.
 
 ### Jak dostanu jen vyhratelná rozdání?
 
-V seznamu her stiskněte `w` nebo v Nastavení na kartě Hra zapněte **Jen vyhratelná rozdání**. Během hry `w` řekne, zda
+V seznamu her stiskněte `w` nebo v Nastavení na kartě Pravidla zapněte **Jen vyhratelná rozdání**. Během hry `w` řekne, zda
 šlo toto rozdání vyhrát od začátku a zda ho můžete vyhrát ještě teď.
 
 ### Proč hra někdy hlásí „nelze určit“?
@@ -73,7 +73,7 @@ prohrané. La Belle Lucie žádnou takovou kontrolu nemá.
 
 ### Podvádějí rady?
 
-Ne, pokud jim to nedovolíte. Rada (`h`) ví jen to, co vidíte. **Znalost rady** v Nastavení na kartě Hra jí dovolí znát každou
+Ne, pokud jim to nedovolíte. Rada (`h`) ví jen to, co vidíte. **Rada smí použít** v Nastavení na kartě Hra jí dovolí znát každou
 kartu, nebo jen pravidla. Klávesa `b` ukáže vítězný tah a vždy se dívá na zakryté karty.
 
 ## Vaše data
@@ -93,4 +93,4 @@ Zavřete hru na obou počítačích a potom zkopírujte celou složku.
 
 ### Jak smažu své statistiky?
 
-V Nastavení na kartě Hra zvolte **Vymazat historii a statistiky**. Rozehraná hra zůstane zachována.
+V Nastavení na kartě Systém zvolte **Vymazat historii a statistiky**. Rozehraná hra zůstane zachována.

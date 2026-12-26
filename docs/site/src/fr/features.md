@@ -13,7 +13,7 @@ Vingt-trois jeux répartis en dix familles, avec les mêmes touches dans tous. L
 - **Golf**, **TriPeaks**, **Canfield** et **La Belle Lucie**.
 
 La liste des jeux garde vos favoris ensemble et trouve un jeu pendant que vous tapez son nom. Dix **options de règles** dans les Paramètres,
-Jouabilité, changent les règles de la partie suivante, par exemple le nombre de fois où vous pouvez parcourir la pioche au Klondike.
+Règles, changent les règles de la partie suivante, par exemple le nombre de fois où vous pouvez parcourir la pioche au Klondike.
 
 ## Donnes
 

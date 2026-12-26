@@ -7,7 +7,7 @@ des images, un aperçu montre un changement avant que vous le gardiez.
 
 - **Neuf styles de faces :** International, Français, Allemand, Italien, Espagnol, Portugais, Suisse, Hongrois et Russe, chacun
   avec ses propres signes de couleur ou lettres sur les valets, dames et rois.
-- **Trois styles de dos :** Treillis, Ornement et Bonshommes de neige. La **couleur des dos** est un choix à part.
+- **Trois styles de dos :** Treillis, Ornement et Bonshommes de neige. La **Couleur des dos** est un choix à part.
 - **Couleur des faces :** celle du thème, blanc, ivoire, gris clair ou sombre.
 - **Jeu à quatre couleurs :** pique noir, cœur rouge, carreau bleu et trèfle vert.
 - **Taille des cartes :** `]` agrandit les cartes, `[` les réduit et `0` laisse le jeu choisir la taille qui tient dans la
@@ -30,18 +30,18 @@ Le jeu n’a pas besoin d’une police spéciale. Si vous voulez de plus belles 
 
 1. **Installez la police.** Si vous avez installé le jeu, c’est fait. Si vous l’utilisez sans installation, ouvrez le dossier `fonts`
    à côté du jeu et installez le fichier `oXySolMono-Regular.ttf`.
-2. **Indiquez-la à votre terminal.** Dans la console Windows classique, réglez **Police oXySol** sur Oui dans les Paramètres, Écran. Dans tout autre
+2. **Indiquez-la à votre terminal.** Dans la console Windows classique, réglez **Police oXySol** sur Oui dans les Paramètres, Affichage. Dans tout autre
    terminal, choisissez la police `oXySol Mono` dans les réglages de ce terminal.
-3. **Choisissez-la sous Symboles** dans les Paramètres, Écran. Le jeu montre quelques signes de cartes et demande s’ils sont corrects. Si
+3. **Choisissez-la sous Symboles** dans les Paramètres, Affichage. Le jeu montre quelques signes de cartes et demande s’ils sont corrects. Si
    vous répondez Non, rien ne change.
 
 ## Son et musique
 
 L’onglet **Son** a un interrupteur et un volume pour la musique, les effets du jeu, la victoire et le menu.
 
-- **Timbre :** Doux ou Rétro. Il change la façon dont chaque effet et chaque morceau sont joués.
+- **Style sonore :** Doux ou Rétro. Il change la façon dont chaque effet et chaque morceau sont joués.
 - **Musique :** jazz, pop, électro, calme et fêtes d’hiver. Les morceaux de fêtes d’hiver sont des chants de Noël et restent coupés tant que vous ne les activez pas. La musique joue seulement pendant une partie, ou aussi dans les menus.
 - **Célébration :** Aléatoire, Roulements de tambour, Fêtes d’hiver ou Fanfares.
-- **Lecteur :** écoutez chaque morceau en entier.
+- **Fenêtre du lecteur :** écoutez chaque morceau en entier.
 
 Il n’y a pas de son dans la version Linux sans installation, ni quand vous jouez sur une connexion distante (SSH).

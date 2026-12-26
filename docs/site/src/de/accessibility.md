@@ -6,7 +6,7 @@ etwas. Diese Seite sagt, was hilft, wo du es findest und was das Spiel nicht kan
 ## Sehhilfemodus
 
 **Sehhilfemodus** ist ein einziger Schalter. Das Spiel bietet ihn beim ersten Start an, und er ist immer in den
-Einstellungen zu finden, auf den Reitern Beliebt und Bildschirm. Er stellt ein:
+Einstellungen zu finden, auf den Reitern Beliebt und Anzeige. Er stellt ein:
 
 - das Design **Hoher Kontrast** mit einem Kontrast von mindestens 7:1 für den gesamten Text in jedem Design, das du
   später wählst,
@@ -20,7 +20,7 @@ zurück.
 
 ## Farbsehen
 
-- **Farbsehen** in den Einstellungen, Bildschirm, hat Modi für Protanopie, Deuteranopie, Tritanopie und Monochrom. Sie
+- **Farbsehen** in den Einstellungen, Anzeige, hat Modi für Protanopie, Deuteranopie, Tritanopie und Monochrom. Sie
   ersetzen die Farben, die eine Bedeutung tragen, durch Farben, die sich unterscheiden lassen.
 - **Vierfarbiges Deck:** Pik, Herz, Karo und Kreuz bekommen je einen eigenen Farbton.
 
@@ -42,7 +42,7 @@ zurück.
 
 ## Weniger Bewegung
 
-**Reduzierte Bewegung** in den Einstellungen, Bildschirm, stoppt die Animationen. **Automatisches Beenden** spielt die
+**Reduzierte Bewegung** in den Einstellungen, Anzeige, stoppt die Animationen. **Automatisches Beenden** spielt die
 letzten Züge eines gewonnenen Spiels trotzdem nacheinander. Jede Taste hält es an, und du kannst es in den
 Einstellungen, Spielablauf, ausschalten.
 

@@ -31,12 +31,12 @@ Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Saya melihat kotak atau tanda tanya bukan tanda kartu
 
-Font Anda tidak memiliki tanda ini. Di Pengaturan, Layar, setel **Simbol** ke **ASCII**, atau jalankan permainan
+Font Anda tidak memiliki tanda ini. Di Pengaturan, Tampilan, setel **Simbol** ke **ASCII**, atau jalankan permainan
 dengan `oxysol --ascii`. Permainan lalu hanya memakai huruf dan tanda biasa.
 
 ### Warna tampak salah
 
-Di Pengaturan, Layar, setel **Kedalaman warna** ke 256 atau 16 warna. Permainan juga bekerja dengan 16 warna. Kami belum
+Di Pengaturan, Tampilan, setel **Kedalaman warna** ke 256 atau 16 warna. Permainan juga bekerja dengan 16 warna. Kami belum
 mengujinya di terminal tanpa warna sama sekali.
 
 ### Bagaimana saya mengubah bahasa?
@@ -64,7 +64,7 @@ dimenangkan tetap bisa sulit bagi pemain yang tidak melihatnya.
 
 ### Bagaimana saya mendapatkan hanya pembagian yang bisa dimenangkan?
 
-Tekan `w` di daftar permainan, atau nyalakan **Hanya bisa dimenangkan** di Pengaturan, Permainan. Selama permainan,
+Tekan `w` di daftar permainan, atau nyalakan **Hanya bisa dimenangkan** di Pengaturan, Aturan. Selama permainan,
 `w` memberi tahu apakah pembagian ini bisa dimenangkan dari awal, dan apakah Anda masih bisa menang sekarang.
 
 ### Mengapa kadang muncul “belum pasti”?
@@ -74,7 +74,7 @@ bukan bahwa pembagian itu kalah. Untuk La Belle Lucie pemeriksaan ini tidak ada.
 
 ### Apakah petunjuk curang?
 
-Tidak, kecuali Anda mengizinkannya. Petunjuk (`h`) hanya tahu apa yang bisa Anda lihat. **Pengetahuan petunjuk** di
+Tidak, kecuali Anda mengizinkannya. Petunjuk (`h`) hanya tahu apa yang bisa Anda lihat. **Petunjuk boleh memakai** di
 Pengaturan, Permainan membiarkannya tahu
 setiap kartu, atau hanya aturan. Tombol `b` menunjukkan langkah menang dan selalu melihat kartu tertutup.
 
@@ -95,4 +95,4 @@ Tutup permainan di kedua komputer, lalu salin seluruh folder.
 
 ### Bagaimana saya menghapus statistik saya?
 
-Pilih **Hapus riwayat dan statistik** di Pengaturan, Permainan. Permainan yang belum selesai tetap tersimpan.
+Pilih **Hapus riwayat dan statistik** di Pengaturan, Sistem. Permainan yang belum selesai tetap tersimpan.

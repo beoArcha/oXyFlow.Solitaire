@@ -30,12 +30,12 @@ Oyun 100 sütun ve 30 satır ister. Pencereyi büyütün ya da metni <kbd>Ctrl</
 
 ### Kart işaretleri yerine kare veya soru işareti görüyorum
 
-Yazı tipinizde bu işaretler yok. Ayarlar, Ekran'da **Simgeler** seçeneğini **ASCII** yapın ya da oyunu `oxysol --ascii`
+Yazı tipinizde bu işaretler yok. Ayarlar, Görünüm'de **Simgeler** seçeneğini **ASCII** yapın ya da oyunu `oxysol --ascii`
 ile başlatın. Oyun yalnızca düz harfleri ve işaretleri kullanır.
 
 ### Renkler yanlış görünüyor
 
-Ayarlar, Ekran'da **Renk derinliği** seçeneğini 256 veya 16 renk yapın. Oyun 16 renkle de çalışır. Hiç renk olmayan bir
+Ayarlar, Görünüm'de **Renk derinliği** seçeneğini 256 veya 16 renk yapın. Oyun 16 renkle de çalışır. Hiç renk olmayan bir
 terminalde denemedik.
 
 ### Dili nasıl değiştiririm?
@@ -60,7 +60,7 @@ el, onları görmeyen bir oyuncu için yine de zor olabilir.
 
 ### Yalnızca kazanılabilir eller nasıl gelir?
 
-Oyunlar listesinde `w` tuşuna basın ya da Ayarlar, Oynanış'ta **Yalnızca kazanılabilir eller** seçeneğini açın. Oyun
+Oyunlar listesinde `w` tuşuna basın ya da Ayarlar, Kurallar'da **Yalnızca kazanılabilir eller** seçeneğini açın. Oyun
 sırasında `w`, bu elin baştan kazanılabilir olup olmadığını ve şu anda hâlâ kazanıp kazanamayacağınızı söyler.
 
 ### Neden bazen “karar verilemedi” yazıyor?
@@ -70,7 +70,7 @@ elin kaybedildiği anlamına gelmez. La Belle Lucie'de böyle bir denetim hiç y
 
 ### İpuçları hile yapar mı?
 
-İzin vermediğiniz sürece hayır. Bir ipucu (`h`) yalnızca görebildiklerinizi bilir. Ayarlar, Oynanış'taki **İpucu bilgisi**
+İzin vermediğiniz sürece hayır. Bir ipucu (`h`) yalnızca görebildiklerinizi bilir. Ayarlar, Oynanış'taki **İpuçları neyi kullanır**
 her kartı ya da yalnızca kuralları bilmesini sağlar. `b` tuşu kazandıran bir hamle gösterir ve her zaman kapalı kartlara
 bakar.
 
@@ -91,4 +91,4 @@ Her iki bilgisayarda da oyunu kapatın, sonra tüm klasörü kopyalayın.
 
 ### İstatistiklerimi nasıl silerim?
 
-Ayarlar, Oynanış'ta **Geçmişi ve istatistikleri sil** seçeneğini seçin. Bitirmediğiniz oyun korunur.
+Ayarlar, Sistem'de **Geçmişi ve istatistikleri sil** seçeneğini seçin. Bitirmediğiniz oyun korunur.

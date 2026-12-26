@@ -12,7 +12,7 @@ On ailede yirmi üç oyun, hepsinde aynı tuşlarla. [Kurallar](rules.md) sayfas
 - **Akrep ailesi**: Akrep, Yaban Arısı ve Üç Kör Fare.
 - **Golf**, **TriPeaks**, **Canfield** ve **La Belle Lucie**.
 
-Oyun listesi favorilerinizi bir arada tutar ve adını yazdıkça bir oyun bulur. Ayarlar, Oynanış'taki on **kural
+Oyun listesi favorilerinizi bir arada tutar ve adını yazdıkça bir oyun bulur. Ayarlar, Kurallar'daki on **kural
 seçeneği** sonraki oyunun kurallarını değiştirir, örneğin Klondike'da kaç deste turu yapabileceğinizi.
 
 ## Eller

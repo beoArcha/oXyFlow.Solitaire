@@ -30,12 +30,12 @@ Gra potrzebuje 100 kolumn i 30 wierszy. Powiększ okno albo zmniejsz tekst: <kbd
 
 ### Zamiast znaków kart widzę kwadraty albo znaki zapytania
 
-Twojej czcionce brakuje tych znaków. W Ustawieniach, na zakładce Ekran, ustaw **Symbole** na **ASCII** albo uruchom grę
+Twojej czcionce brakuje tych znaków. W Ustawieniach, na zakładce Wygląd, ustaw **Symbole** na **ASCII** albo uruchom grę
 poleceniem `oxysol --ascii`. Wtedy używa tylko zwykłych liter i znaków.
 
 ### Kolory wyglądają źle
 
-W Ustawieniach, na zakładce Ekran, ustaw **Liczba kolorów** na 256 kolorów albo 16 kolorów. Gra działa też w 16 kolorach. Nie testowaliśmy jej w terminalu bez żadnych kolorów.
+W Ustawieniach, na zakładce Wygląd, ustaw **Liczba kolorów** na 256 kolorów albo 16 kolorów. Gra działa też w 16 kolorach. Nie testowaliśmy jej w terminalu bez żadnych kolorów.
 
 ### Jak zmienić język?
 
@@ -59,7 +59,7 @@ może być nadal trudne dla gracza, który ich nie widzi.
 
 ### Jak dostawać tylko rozdania do wygrania?
 
-Naciśnij `w` na liście gier albo włącz **Tylko rozdania do wygrania** w Ustawieniach, na zakładce Rozgrywka. W trakcie
+Naciśnij `w` na liście gier albo włącz **Tylko rozdania do wygrania** w Ustawieniach, na zakładce Zasady. W trakcie
 gry `w` mówi, czy to rozdanie da się wygrać i czy nadal możesz wygrać z miejsca, w którym jesteś.
 
 ### Dlaczego czasem pokazuje się „nie wiadomo”?
@@ -69,7 +69,7 @@ rozdanie jest przegrane. La Belle Lucie w ogóle nie ma takiego sprawdzania.
 
 ### Czy podpowiedzi oszukują?
 
-Nie, chyba że o to poprosisz. Podpowiedź (`h`) wie tylko to, co widzisz. **Wiedza podpowiedzi** w Ustawieniach, na
+Nie, chyba że o to poprosisz. Podpowiedź (`h`) wie tylko to, co widzisz. **Podpowiedź korzysta z** w Ustawieniach, na
 zakładce Rozgrywka, pozwala jej znać każdą kartę albo tylko zasady. Klawisz `b` pokazuje wygrywający ruch i zawsze
 patrzy na zakryte karty.
 
@@ -90,4 +90,4 @@ Zamknij grę na obu komputerach, a potem skopiuj cały folder.
 
 ### Jak usunąć swoje statystyki?
 
-Wybierz **Wyczyść historię i statystyki** w Ustawieniach, na zakładce Rozgrywka. Niedokończona gra zostaje.
+Wybierz **Wyczyść historię i statystyki** w Ustawieniach, na zakładce System. Niedokończona gra zostaje.

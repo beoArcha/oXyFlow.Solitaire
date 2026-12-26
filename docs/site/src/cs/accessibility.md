@@ -6,7 +6,7 @@ pomáhá, kde to najdete a co hra neumí.
 ## Slabý zrak
 
 **Slabý zrak** je jeden přepínač. Hra ho nabídne při prvním spuštění a vždy je k dispozici v Nastavení na kartách
-Oblíbené a Obrazovka. Nastaví:
+Oblíbené a Vzhled. Nastaví:
 
 - motiv **Vysoký kontrast** s kontrastem alespoň 7:1 pro veškerý text v každém motivu, který si později vyberete,
 - největší karty, které se do okna vejdou, s tučnými hodnotami a barvami,
@@ -19,7 +19,7 @@ Každou z těchto věcí můžete dál změnit. Když přepínač vypnete, vrát
 
 ## Barevné vidění
 
-- **Barevné vidění** v Nastavení na kartě Obrazovka má režimy pro protanopii, deuteranopii, tritanopii a
+- **Barevné vidění** v Nastavení na kartě Vzhled má režimy pro protanopii, deuteranopii, tritanopii a
   monochromatické vidění.
   Nahrazují barvy, které něco znamenají, barvami, které se od sebe snadno rozliší.
 - **Čtyřbarevný balíček** dá pikům, srdcím, kárům i křížům jejich vlastní odstín.
@@ -41,7 +41,7 @@ Každou z těchto věcí můžete dál změnit. Když přepínač vypnete, vrát
 
 ## Omezený pohyb
 
-**Omezený pohyb** v Nastavení na kartě Obrazovka zastaví animace. **Automatické dokončení** přesto přehraje poslední
+**Omezený pohyb** v Nastavení na kartě Vzhled zastaví animace. **Automatické dokončení** přesto přehraje poslední
 tahy vyhrané hry jeden po druhém. Zastaví ho libovolná klávesa a vypnete ho v Nastavení na kartě Hra.
 
 ## Co hra neumí

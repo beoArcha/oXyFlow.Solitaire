@@ -14,7 +14,7 @@ Tjugotre spel i tio familjer, med samma tangenter i alla. Sidan [Regler](rules.m
 
 Spellistan håller dina favoriter samlade och hittar ett spel när du skriver dess namn. Tio **regelalternativ** i
 Inställningar,
-Spel ändrar reglerna för nästa spel, till exempel hur många gånger du får gå igenom talongen i Klondike.
+Regler ändrar reglerna för nästa spel, till exempel hur många gånger du får gå igenom talongen i Klondike.
 
 ## Givar
 
@@ -35,7 +35,7 @@ Sidan [Frågor](questions.md#deals) förklarar hur du använder dem.
   de dolda korten.
 - **Snabbdrag:** ett dubbelklick eller `a` skickar ett kort till dess bästa plats, och `e` gör samma sak för översta
   kortet på kasthögen.
-- **Autoavslut:** när vinsten är säker spelar spelet de sista dragen åt dig.
+- **Slutför automatiskt:** när vinsten är säker spelar spelet de sista dragen åt dig.
 - **Ångra och gör om** (`u` och `r`). Du kan också spela utan dem: tryck på `u` i spellistan.
 - **Inga drag kvar:** spelet säger det och erbjuder dig att ångra, börja om eller starta ett nytt spel.
 

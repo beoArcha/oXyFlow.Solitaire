@@ -30,19 +30,19 @@ Gra nie potrzebuje żadnej specjalnej czcionki. Jeśli chcesz ładniejszych obra
 
 1. **Zainstaluj czcionkę.** Jeśli gra jest zainstalowana, nie musisz nic robić. Jeśli używasz wersji bez instalowania,
    otwórz folder `fonts` obok gry i zainstaluj plik `oXySolMono-Regular.ttf`.
-2. **Pozwól terminalowi jej użyć.** W klasycznej konsoli Windows ustaw w Ustawieniach, na zakładce Ekran,
+2. **Pozwól terminalowi jej użyć.** W klasycznej konsoli Windows ustaw w Ustawieniach, na zakładce Wygląd,
    **Czcionka oXySol** na Tak. W każdym innym terminalu wybierz czcionkę `oXySol Mono` w jego ustawieniach.
-3. **Wybierz ją w ustawieniu Symbole** w Ustawieniach, na zakładce Ekran. Gra pokazuje kilka znaków kart i pyta, czy
+3. **Wybierz ją w ustawieniu Symbole** w Ustawieniach, na zakładce Wygląd. Gra pokazuje kilka znaków kart i pyta, czy
    wyglądają dobrze. Jeśli odpowiesz Nie, nic się nie zmieni.
 
 ## Dźwięk i muzyka
 
 Zakładka **Dźwięk** ma przełącznik i głośność dla muzyki, efektów gry, efektów wygranej i efektów menu.
 
-- **Brzmienie:** Łagodne albo Retro. Zmienia ono, jak brzmi każdy dźwięk i każdy utwór.
+- **Styl dźwięku:** Łagodny albo Retro. Zmienia on, jak brzmi każdy dźwięk i każdy utwór.
 - **Muzyka:** Jazz, Pop, Electro, Spokojna i Święta zimowe. Utwory świąteczne to zimowe kolędy i są wyłączone,
   dopóki ich nie włączysz. Muzyka gra tylko w trakcie gry albo także w menu.
 - **Celebracja wygranej:** Werbel, Fanfary, Święta zimowe albo Losowa.
-- **Odtwarzacz:** posłuchaj w całości każdego utworu.
+- **Okno odtwarzacza:** posłuchaj w całości każdego utworu.
 
 W wersji dla Linuksa bez instalowania nie ma dźwięku, podobnie jak przy grze przez połączenie zdalne (SSH).

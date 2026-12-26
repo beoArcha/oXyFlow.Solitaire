@@ -6,7 +6,7 @@ Questa pagina dice cosa aiuta, dove trovarlo, e cosa il gioco non può fare.
 ## Ipovisione
 
 **Ipovisione** è un interruttore. Il gioco lo offre al primo avvio, ed è sempre in Impostazioni, nelle schede Popolari e
-Schermo. Imposta:
+Aspetto. Imposta:
 
 - il tema **Contrasto elevato**, con un contrasto di almeno 7:1 per tutto il testo in qualsiasi tema tu scelga dopo,
 - le carte più grandi che entrano nella finestra, con grado e semi in grassetto,
@@ -18,9 +18,9 @@ Puoi ancora cambiare ciascuno di questi. Quando disattivi l'interruttore, tornan
 
 ## Visione dei colori
 
-- **Visione dei colori** in Impostazioni, Schermo ha modalità per protanopia, deuteranopia, tritanopia e monocromatico. Sostituiscono i
+- **Visione dei colori** in Impostazioni, Aspetto ha modalità per protanopia, deuteranopia, tritanopia e monocromatico. Sostituiscono i
   colori che portano un significato con colori che si distinguono bene.
-- Il **mazzo a quattro colori** dà a ogni seme un colore proprio.
+- Il **Mazzo a quattro colori** dà a ogni seme un colore proprio.
 
 ## Segni e parole accanto ai colori
 
@@ -39,7 +39,7 @@ Puoi ancora cambiare ciascuno di questi. Quando disattivi l'interruttore, tornan
 
 ## Meno movimento
 
-**Moto ridotto** in Impostazioni, Schermo ferma le animazioni. **Completamento auto** gioca comunque una per una le
+**Moto ridotto** in Impostazioni, Aspetto ferma le animazioni. **Completamento auto** gioca comunque una per una le
 ultime mosse di una partita vinta. Qualsiasi tasto lo ferma, e puoi disattivarlo in Impostazioni, Gioco.
 
 ## Cosa non può fare
