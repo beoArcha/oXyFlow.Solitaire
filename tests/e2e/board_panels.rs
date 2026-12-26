@@ -124,11 +124,13 @@ fn j_brd_16_the_moves_are_a_window_on_a_narrow_screen() {
 }
 
 #[test]
-fn j_brd_16_the_moves_panel_hides_and_comes_back() {
+fn j_brd_16_the_moves_panel_opens_hides_and_comes_back() {
     let hides: [fn(&mut Harness); 2] = [|h| h.type_char('v'), |h| h.click_on(MOVES_TITLE)];
     for hide in hides {
         let folder = folder();
         let mut h = klondike_at(&folder, STANDARD_SIZE);
+        assert!(!h.text().contains("Possible moves"), "{}", h.text());
+        h.type_char('v');
         assert!(h.text().contains(MOVES_TITLE), "{}", h.text());
         hide(&mut h);
         assert!(h.modal().is_none());
@@ -145,6 +147,8 @@ fn j_brd_16_tab_reaches_the_moves_panel_after_the_piles() {
     for run in [KeyCode::Enter, KeyCode::Char(' ')] {
         let folder = folder();
         let mut h = klondike_at(&folder, STANDARD_SIZE);
+        h.type_char('v');
+        h.draw();
         h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(PileRef::Tableau(6)));
         h.press(KeyCode::Tab);
         assert!(h.text().contains("►• Turn stock"), "{}", h.text());
@@ -331,6 +335,7 @@ fn j_brd_20_the_game_is_exported_as_the_settings_say() {
                     ..Setup::with_settings(Settings {
                         export_view: view,
                         export_format: format,
+                        moves_panel: true,
                         ..settings()
                     })
                 },
@@ -391,6 +396,7 @@ fn j_brd_21_a_restart_and_a_new_game_ask_first() {
         for ask in asks {
             let folder = folder();
             let mut h = klondike_at(&folder, STANDARD_SIZE);
+            h.type_char('v');
             play_seed_five_move(&mut h);
             ask(&mut h);
             assert!(h.text().contains(question), "{}", h.text());

@@ -164,14 +164,14 @@ pub struct MemoryStorage { pub settings, pub game, pub history, pub counters, pu
 pub enum SoundCue { CardPick, CardPlace, CardFlip, StockDeal, Illegal, Undo, Hint, Celebration(CelebrationId), MenuMove, MenuSelect,
                     MenuOpen, MenuBack, MenuToggle, MenuStep(AudioChannel), MenuUnavailable }   // MenuStep names the adjusted channel
 pub enum AudioChannel { Music, Game, Win, Menu }
-pub enum MusicGenre { Jazz, Pop, Electro, Calm, Holiday }                       // audio.genre.<id>; Holiday (winter carols) is off by default
+pub enum MusicGenre { Jazz, Pop, Electro, Calm, Holiday }                       // audio.genre.<id>; Holiday is the winter carols
 pub struct MusicGenres { pub jazz: bool, pub pop: bool, pub electro: bool, pub calm: bool, pub holiday: bool } // at least one true
-pub enum MusicPlace { InGameOnly, Everywhere }                                   // default: InGameOnly; Everywhere = game + main menu
+pub enum MusicPlace { InGameOnly, Everywhere }                                   // Everywhere = game + main menu
 pub struct ChannelSettings { pub enabled: bool, pub level: u8 }                 // level clamped to 0..=100
 pub struct AudioOptions { pub enabled: bool, pub master: u8, pub music: ChannelSettings, pub game: ChannelSettings,
                           pub win: ChannelSettings, pub menu: ChannelSettings,
                           pub genres: MusicGenres, pub music_place: MusicPlace,
-                          pub fades_on_win: bool }                               // default fades_on_win: true
+                          pub fades_on_win: bool }                               // defaults: settings/defaults.rs
 pub struct AudioSettings { pub style: String, pub audio: AudioOptions }
 pub enum AudioStatus { Ready, RemoteSession, NotBuilt, NoDevice, StyleFailed }   // why sound is or is not available
 pub struct StyleInfo { pub id: String, pub name: String }                        // a sound style the settings offer
@@ -229,14 +229,24 @@ independently of deal seeds and audio availability, and plays `SoundCue::Celebra
 Every celebration has its own file under `assets/audio/win/`; a test fails when one is missing.
 The mixer applies the owning channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
 `Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
-state. `AudioOptions::enabled` switches all sound and is on by default; the master level keeps the player's value
+state. `AudioOptions::enabled` switches all sound; the master level keeps the player's value
 while it is off, and `Settings::audio` hands master 0 while it is off, so the audio output and every other consumer
 of `AudioSettings` see silence without a second check; the mixer in `oxysol-audio` gets only
-the levels made from them. A save without the field loads as sound on when its master level is above 0, and as sound off with the default level (70) when its master level is 0. Loading a pre-P7-18 save
+the levels made from them. A player who upgrades keeps the sound they had: what a save does not name loads as it was when the save
+was made, not as the default of a new player. These older values stand in `audio/file.rs` (`before`), and the moves panel of such a save in
+`settings/file.rs`. A save without `enabled` loads as sound on when its master level is above 0, else as sound off at the older master level.
+Loading a pre-P7-18 save
 reconstructs master from `volume`, the three effects switches from `cues`, the music
 switch from `music`, and every channel level as 100; saving writes only the nested object, never the legacy fields.
-A partial `audio.music` object takes the same disabled switch and level 100 defaults as a missing object. No SQLite
+A partial channel object takes the same older switch and level as a missing one. No SQLite
 migration is needed.
+
+*Defaults (T-112):* every default value of the settings stands once, in `settings/defaults.rs`, as a table by group (look, cards, screen,
+sound, play, rules, export, computer); this document names no values. `Settings::for_caps(caps)` is the first start in a terminal (the
+table, with ASCII symbols where there is no Unicode) and `Settings::reset(caps)` is the same settings for a player who starts over. A
+reset keeps what is not a preference: the language, the starred games, the folded groups, the answered low-vision offer and the confirmed
+card font. The rule options are named there but belong to the engine (`GameOptions::DEFAULT`). Whoever changes a default names the older
+value in the reader of the saves.
 
 ## Input, events and modals
 
@@ -311,7 +321,7 @@ ASCII) directly before its label and, for buttons, bold reverse video (`Theme::f
 Only the help window (`Modal::Help`, `HowToPlay`, `CommandLine`, with its
 tabs) docks; the Guide window and the confirm, pause, win and alert dialogs stay centred. `d` cycles the
 placement centre → right → left, also by a click on the placement button on the top border (`Dock: <side>`);
-the choice is `Settings::help_dock` (serde default Centre), saved at once. A docked window is a column at full
+the choice is `Settings::help_dock`, saved at once. A docked window is a column at full
 height, `overlay::dock::split_for`: its width is the room beyond the board's minimum width (`BOARD_MIN_WIDTH`),
 between the active `DockScale`'s `min_width` and `max_width` (30 and 60 columns at the default `M` step; the
 minimum is at least 30 columns at every step, so the footer fits whole), and
@@ -431,7 +441,7 @@ The board tells the player what is going on and what is possible.
 target (`Token::Target`, `aura_target`). It paints only free table cells, never a card, so hit tests are
 unaffected; the layout keeps those cells free (see Geometry), and a thick halo is drawn thin where it could not; the three halos use three different symbols, so they
 read without color. The two aura tokens are in `TEXT_PAIRS` against `Table`. `Settings::aura` (P3-21;
-`AuraMode::Full` by default, `Focus only` = `focus_only`; an older value without the field loads as `Full`)
+`AuraMode::Full`, or `Focus only` = `focus_only`)
 decides the halos: `FocusOnly` draws the focus halo only and drops the carry and target halos, while the
 `●` and `+` card marks stay. *Controls strip (P3-15; it replaces the P3-11 action line, the announcer row and the footer on the board):*
 two rows under the board, as wide as the board only (`screens/board/controls.rs`). `Now:` says what is
@@ -451,7 +461,7 @@ which may use the solver (T-102), so with full knowledge `h` can answer where th
 `BoardCommand::Export` (key `x`, help group Game, P8-40) writes the export of the running game through
 `Deps::exporter` (`oxysol_tui::Exporter`, which hands back the file name only; `oxysol` implements it as
 `snapshot::FileExporter`) with `Settings::export_view` and `Settings::export_format` (the two rows of the
-Gameplay tab, player and JSON by default) and puts that name in the event slot as `board.status.exported`; a failed export
+Gameplay tab) and puts that name in the event slot as `board.status.exported`; a failed export
 says `board.status.export_failed` and the log keeps the cause, and the game goes on. Its mouse button is
 its row of the Possible moves list, in the side panel and in the window of a narrow screen. The event slot
 holds one note (`screens/board/status.rs`, `StatusNote`), so the last writer wins: a refusal, an answer of
@@ -459,7 +469,7 @@ the solver or a hint replaces the export's note and the other way round, and the
 of a long name (`clip_start` in `text.rs`, one cell of `…` in Unicode and `...` in ASCII), so the
 date, the time and the extension stay readable.
 `BoardCommand::WasteQuickMove` (key `e`, help group Board) obeys `Settings::waste_key` (`WasteKey { Off, SemiAutomatic, Automatic }`
-in `settings/waste_key.rs`, default `Automatic`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
+in `settings/waste_key.rs`; `Settings::effective_waste_key()` is `Off` while `quick_move` is
 false, and the board keeps that effective value). With `quick_move` off, `e` refuses with `board.status.quick_off`;
 with `WasteKey::Off`, `e` refuses with `board.status.waste_quick_off` and every `e` hint disappears. In
 `WasteKey::SemiAutomatic`, `e`
@@ -493,7 +503,7 @@ fit beside the heading, O-113), then `Goal`, `Keys` (usable ones carry the avail
 focus symbol `►` never marks a key), `Mouse` and `Legend` (`►` focus, `•` available, `●` picked, `+` target,
 `?→` hint, in the symbols of the glyph set). Long key labels, mouse texts and goals wrap with their continuation rows indented under the text; blank rows between the sections
 appear only when every section still fits. It never repeats a fact of the controls strip. `Settings::guide_panel`
-(default `true`; an older saved value without the field loads as `true`) switches it; `BoardCommand::Guide`, key `g`,
+switches it; `BoardCommand::Guide`, key `g`,
 and the title click toggle it through `Effect::Apply`.
 *Size classes:* `layout::Class::of_for(area, &scale.chrome)` is decided at every draw from the width alone
 (P3-18 dropped the height limit) using the active `InterfaceSize`'s thresholds (at `M`: Compact below 130
@@ -562,8 +572,8 @@ stock says `No passes left` when the waste could go back but no pass is left (Kl
 `Nothing to turn over` when it never can (Golf, TriPeaks, Yukon). The pick row uses
 Pyramid's own words of its guide (`board.moves.label.pick` and `board.moves.label.remove`), and the stock is
 one row: with the cursor on the stock the pick row is left out. Key `v`
-(`BoardCommand::Moves`, help group Moves) and a click on the title toggle `Settings::moves_panel` (default `true`; an
-older value without the field loads as `true`) through `Effect::Apply`. *Layout:* `layout::chrome_panels_for(area,
+(`BoardCommand::Moves`, help group Moves) and a click on the title toggle `Settings::moves_panel`
+through `Effect::Apply`. *Layout:* `layout::chrome_panels_for(area,
 guide, moves, frame, interface_size)` (`chrome_panels` / `chrome_with` use `M`) puts the panels in the one side
 column of the size class: alone either takes the full height (without the guide the header row is back); together
 the guide is above and the moves panel below it with `ChromeScale::moves_rows` rows (`15` at `M`, `moves_rows_tall`
@@ -592,12 +602,11 @@ size or a resize updates the note at once, and without a running game the row sh
 
 ### Aids and quick options (P3-27, T-56, O-150, O-117)
 
-The board aids are `Settings::aura`, `target_marks` (default `true`; an older
-value without the field loads as `true`), `guide_panel`, `moves_panel`, `auto_finish`, `quick_move` (O-114, default `true`, an older value loads as
-`true`; when off, `a`, `e` and a double-click are refused with `board.status.quick_off`, the `Do:` row and the guide leave
-out quick move and waste quick move, and the moves window shows quick move unavailable with `board.moves.reason.quick_off`), `waste_key` (`WasteKey`, default `Automatic`, an older value loads as `Automatic`, `e` mode while `quick_move` is on) and `no_moves_dialog` (P8-33, default `true`, an older value loads as `true`; when off, `settle` opens nothing by itself, the stuck guidance says the game can no longer be won and offers undo, restart, new game and a hint, and a hint with no legal moves opens the dialog; the switch gates only the by-itself opening, never a hint answer); `settings/aids.rs` holds them as
+The board aids are `Settings::aura`, `target_marks`, `guide_panel`, `moves_panel`,
+`auto_finish`, `quick_move` (O-114; when off, `a`, `e` and a double-click are refused with `board.status.quick_off`, the `Do:` row and the guide leave
+out quick move and waste quick move, and the moves window shows quick move unavailable with `board.moves.reason.quick_off`), `waste_key` (`WasteKey`, `e` mode while `quick_move` is on) and `no_moves_dialog` (P8-33; when off, `settle` opens nothing by itself, the stuck guidance says the game can no longer be won and offers undo, restart, new game and a hint, and a hint with no legal moves opens the dialog; the switch gates only the by-itself opening, never a hint answer); `settings/aids.rs` holds them as
 `Aids` (a `Copy` value; `Settings::aids()` and `with_aids()`) and `Aid` (one row: label, description and value keys,
-`toggled`, `stepped`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog, hint knowledge with its stock memory, best move) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). `Gameplay` also holds the `winnable_only` row (`Field::WinnableOnly`, P8-56), after no moves dialog and before the game options: the same `Settings::winnable_only` the game selection switches read below, changed through `Effect::Apply` so a flip in either screen shows in the other at once. Directly after it sit the two export rows (`Field::ExportView`, `Field::ExportFormat`, P8-40), before the game options: `Settings::export_view` (`ExportView { Player, Full }`, player by default) and `Settings::export_format` (`ExportFormat { Json, Toml }`, JSON by default), stored like every other setting and passed to the exporter by the board command `x`. There is one rule everywhere: every change in Settings, in quick options, and via `g` or `v` on the board (`Effect::Apply`) applies at once and saves to `Settings` for all games. The board and the modal layer draw directly with `App::settings` (`ViewCtx::settings`), so changes in Settings reach a paused and resumed game too. `target_marks: false` leaves `Marks::targets`
+`toggled`, `stepped`, `value_for`), shared by the Settings screen and the quick options dialog. Settings places the look aids (aura, target marks) on `Cards` and the others (guide panel, possible moves panel, auto-finish, quick move, waste key (`e`), no moves dialog, hint knowledge with its stock memory, best move) on `Gameplay` (`O-103`, replacing the old Board and Hints groups). `Gameplay` also holds the `winnable_only` row (`Field::WinnableOnly`, P8-56), after no moves dialog and before the game options: the same `Settings::winnable_only` the game selection switches read below, changed through `Effect::Apply` so a flip in either screen shows in the other at once. Directly after it sit the two export rows (`Field::ExportView`, `Field::ExportFormat`, P8-40), before the game options: `Settings::export_view` (`ExportView { Player, Full }`) and `Settings::export_format` (`ExportFormat { Json, Toml }`), stored like every other setting and passed to the exporter by the board command `x`. There is one rule everywhere: every change in Settings, in quick options, and via `g` or `v` on the board (`Effect::Apply`) applies at once and saves to `Settings` for all games. The board and the modal layer draw directly with `App::settings` (`ViewCtx::settings`), so changes in Settings reach a paused and resumed game too. `target_marks: false` leaves `Marks::targets`
 empty (no `+` and no target halo); the focus and the carried run stay marked. *Quick options:* key `o`
 (`BoardCommand::Options`, help group Moves, `board.action.options`) and the footer button `o: options` in the tail
 of the `Do:` row open `Modal::Quick(QuickOptions)` (`widgets/overlay/quick_options.rs`). The dialog holds `sound` (`audio.enabled`, `audio.master`), `music` (`audio.music`), the `aids` (every `Aid::ALL`, `widgets/overlay/quick_aids.rs`), `audio_available`, and two shared `SoundRow` widgets (`widgets/sound_row.rs`). Its rows in order are Sound, Music, Aura, Target marks, Guide panel, Possible moves panel, Auto-finish, Quick move, Waste key (`e`), No moves dialog, Hint knowledge, Stock memory, Best move, followed by one always-reserved row with the answers of the winnable check (the deal and the position side by side with their signs, the `SolverWorkWidget` sign and `checking...` while the solver works, `board.status.winnable_off` when no solver covers the game, empty before the first question) and by the buttons New game, Restart, Winnable?, Best move (only while the best move is switched on) and Close in that order (`widgets/overlay/quick_buttons.rs`; Tab, Shift+Tab, Up, Down wrap through the rows and the buttons; Left/Right change a row and move between the buttons, stopping at the ends; Enter and Space press; a click focuses and presses; Esc, `o` and Close close). The keys `n`, `R`, `w` and `b` also work while the dialog is open: a button press and its key both give `Effect::Board(BoardInput::Command(...))`, so each does exactly what its board key does, with the same confirmation; New game and Restart close the dialog and the board opens its confirmation, Best move closes it, so the marked card shows on the board, Winnable? keeps it open (`App::finish_modal`), and closing the dialog does not cancel the check, a move does. The box is as wide as the larger of `quick_options.box_width` and what the button row needs in the current language, and never wider than the screen, which `size.fit` uses too. Focus starts on Sound when audio is available (so `o`, Enter mutes and `o`, Enter again restores the level), or on the first usable row (Aura) when there is no sound device. Without a sound device (`!audio_available`), Sound and Music are dimmed when unfocused, stay reachable so their description shows the `settings.audio.*` reason (reusing `AudioStatus::unavailable_reason_key`), and editing keys or drags on them change nothing while clicks only focus them. Dependency blocking follows Settings (`SoundField::blocker` in `settings/sound_field.rs` and `Aid::blocking_aid` in `settings/aids.rs`): when audio is available and Sound is off, Music is blocked; when Quick move is off, Waste key (`e`) is blocked (dimmed, its value in parentheses, skipped by Up/Down/Tab/Shift+Tab, and clicking it moves focus to its blocking switch without changing settings). After each key or click `App::sync_quick` compares the dialog's `aids`, `sound` and `music` against `App::settings` and applies and saves the updated `Settings` only when a value changed (avoiding redundant writes on a mouse drag within one step). The two sound rows (`Sound`, `Music`) use the shared `widgets/sound_row.rs` widget without the typed field:
@@ -619,7 +628,7 @@ row, `SettingsScreen::rows_above`, so the tab bar keeps its row when the tab cha
 else not drawn (a note says so). The cards are the largest size the card-size setting allows that the pane holds.
 *Console font face and size:* two more Screen rows follow oXySol font: `Settings::console_face` (`ConsoleFace { Default,
 Consolas, LucidaConsole, CascadiaMono }`, `settings/console_face.rs`; `Default` leaves the face the console had) and
-`console_font_size` (pixels from `CONSOLE_FONT_SIZES`, `0` leaves the size; older values load as the default). Only the classic Windows
+`console_font_size` (pixels from `CONSOLE_FONT_SIZES`, `0` leaves the size). Only the classic Windows
 console lets the game change them: `ConsoleFont` gets `use_face(Option<&str>) -> CardFontState` and `use_size(Option<u16>) -> bool`
 (default: unavailable). In Windows Terminal, Linux and macOS terminals both rows show the terminal's own zoom shortcut instead of a
 value (`TerminalKind::font_keys_key`: `Ctrl+= / Ctrl+-`, `Ctrl+Shift+= / Ctrl+-`, `Cmd+= / Cmd+-`) and their description says the game
@@ -640,7 +649,7 @@ preview that returns to its start clears the baseline. A `--lang` run keeps its 
 `keep: false`, which restores the interface fields and saves. A note under the list says a preview is open. The list scrolls when
 the screen is too low for all rows of the active tab (`settings/list.rs::first_shown`); the title then shows the position of the focused row.
 *Sound tab (P7-18, O-143, O-146, P7-44):* Sound owns every audio row: sound, timbre, music (with indented where it plays, the genres with at least one always on, and fades on a win), game effects, win effects, menu effects, win celebration (`Random`, `Drum roll`, `Trumpets`, `Winter holidays`) and Player, a row like Clear history that opens a window. Each of the five sound rows combines its switch, track and remembered percentage in `widgets/sound_row.rs`. `Settings::celebrations`
-(`CelebrationFamilies`: `drum_roll` and `trumpets`, on when missing, and `winter_holidays`, off when missing; one family alone is that choice, any other set loads as Random, `CLASSIC`) persists. `Settings::win_families()` is the one answer to what a win draws from, for the win itself, the samples and the player window: the chosen family, or for Random the classic ones and, only while the genre `holiday` is on (whether or not music plays), the winter holidays; `reduced_motion` (default off) is controlled from the `Screen` tab, while `win_animation` is no longer saved.
+(`CelebrationFamilies`: `drum_roll` and `trumpets`, on when missing, and `winter_holidays`, off when missing; one family alone is that choice, any other set loads as Random, `CLASSIC`) persists. `Settings::win_families()` is the one answer to what a win draws from, for the win itself, the samples and the player window: the chosen family, or for Random the classic ones and, only while the genre `holiday` is on (whether or not music plays), the winter holidays; `reduced_motion` is controlled from the `Screen` tab, while `win_animation` is no longer saved.
 Sound draws no preview and its list is centered. Unavailable audio keeps every row visible and shows the existing reason.
 *Samples (O-144, P8-72):* `settings/listen.rs::listen_decision` is the one answer for every row of the Sound tab: a sample to play, silence with the localization key of its reason, or no button. These rows have a listen button: Timbre (the card and win phrase, `SoundSample::Overall`), Music (an allowed genre, `SoundSample::Music`), the genres (their own genre, `SoundSample::Genre`), Fades on a win (`SoundSample::FadeOnWin`: an allowed genre and the chosen celebration, the fade taken from the setting as in a real win, O-157; a win happens only on the board, so this sample takes only `in-game` pieces, while Music, the genres and their "n of count" include the pieces of the main menu) and Win celebration (the chosen celebration). Sound, Where it plays, the three effects rows and Player have none; an effect is heard when its level moves. A row that is off plays its sample too, because an audition follows levels and not switches; nothing is saved. The decision is silent while no device works or the build has no sound, while Sound is off, while the master level is 0%, and while every channel the sample uses is at 0% (Overall: game and win; FadeOnWin: music and win; Music and the genres: music; Win celebration: win). On a silent row there is no button, the footer names no `p`, the line under the description gives the reason before the note of an open preview, and `p` plays `SoundCue::MenuUnavailable`. A row blocked by the switch above it has no button either. `app/listen.rs` keeps the row and the sample that plays; after every input `settle_sample` ends it when the same row would no longer start the same sample
 (another row — including one without a button — tab or screen, a dialog, a window that is too small, a silent decision such as a level stepped to 0%, another celebration, or the player quits). Levels, switches and the timbre reach it through `Audio::configure` without a restart. Starting and stopping a sample play no menu cue, and a step of the Music level plays no `MenuStep(Music)` while a sample really plays (`app/menu_cues.rs` records that in the place before the input); a step of any other channel keeps its cue.
@@ -658,7 +667,7 @@ an exact value (and switches the row on, also for 0), Esc cancels, and invalid o
 ### Zoom (P3-16, R-24)
 
 `Settings::card_size` is `CardSizeSetting { Auto, Small, Medium, Large, Huge }` (`settings/card_size.rs`;
-default `Auto`, an older value without the field loads as `Auto`; Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
+Small 7 × 5 … Huge 13 × 11) and the Settings row `Card size` in
 the `Cards` tab. `Auto` is the largest size that fits, a named size is the largest the player wants: a window too small for it falls
 back to the largest that fits (`CardSize::largest_fit_within`) and the game information gets the fact `Cards: <size>` (dropped first
 when the header row is narrow), `Cards: <size> (auto)` when it fell back, and a fallen-back note is the last header fact dropped, after
@@ -696,7 +705,7 @@ none. It is game information and is shown only there, never in `Now:` and never 
 `SavedGame`, `BoardScreen::begin`); the engine keeps the history for replay and restore, the board
 refuses `BoardCommand::Undo` and `BoardCommand::Redo` (status `board.status.undo_off`, an illegal-move cue), leaves
 them out of the `Do:` row and the guide panel and adds a "No undo" badge to the game information.
-`Settings::undo_allowed` (default `true`, an older value without the field loads as `true`) is the last
+`Settings::undo_allowed` is the last
 choice; the game selection (also the first step of "New game from seed", and of `--seed`) shows the undo switch
 `Undo (u): [On]  Off` or `Undo (u):  On  [Off]` (chosen answer bracketed; `menu.switch_label` with `menu.undo_label`),
 switched by `GameSelectCommand::ToggleUndo` (`u`), the editing keys, a click on an answer (which sets it) or a click
@@ -711,8 +720,8 @@ the `GameFamily::key()` of the family, so the saved settings of an older version
 variants, an older value without the field loads as empty) is toggled by `GameSelectCommand::ToggleFavourite` (`f`) or a click on the
 marks, through `Effect::Apply`. Headings also take the focus and carry `[-]` (open) or `[+]` (folded, with the game
 count) in both Unicode and ASCII modes; Enter, Space or a click on a heading, and Left/Right on a heading or any
-variant of it, fold and unfold the group (`Settings::folded_families`, empty by default; older settings open every
-family). `/` or a click on the field opens a search that filters by variant name while typing
+variant of it, fold and unfold the group (`Settings::folded_families`; a family
+that is not in it is open). `/` or a click on the field opens a search that filters by variant name while typing
 (`GameSelect::captures_text`, so letters are text and not shortcuts) and temporarily opens matching folded groups
 without changing `folded_families`; Esc closes it first and a second Esc goes back. The list scrolls to keep the
 focused row (and its heading when a variant is focused) in view; the mouse wheel scrolls by 3 rows without moving
@@ -770,8 +779,7 @@ check of O-115) show one `SolverWorkWidget` (`widgets/solver_work.rs`): a sign b
 turning with the tick (`▲ ► ▼ ◄`, ASCII `| / - \`) and still with reduced motion (`●`, ASCII `*`). After
 `STOP_HINT_AFTER` (1 s) the line adds the seconds worked and how to stop: `Esc` in the search dialog, elsewhere the stop
 key `t` of the key table or a click on the line; stopping works at any time and starts nothing in its place.
-`Settings::winnable_only` (default `false`, an older value without
-the field loads as `false`) is the option `Winnable deals only (w): [On]  Off` / `…  On  [Off]` of the game selection
+`Settings::winnable_only` is the option `Winnable deals only (w): [On]  Off` / `…  On  [Off]` of the game selection
 and the `Winnable deals only` row of Settings `Gameplay` — one label key (`settings.row.winnable_only`) and one pair of
 state words (`settings.value.on`/`off`) for both screens, the chosen answer bracketed so the state reads by shape
 (focus ring: list, undo switch, this switch; a click on an answer sets it, a click on the label flips it), remembered
@@ -861,7 +869,7 @@ cards), **No win is possible from here** (only after a complete search, opening 
 the budget ran out, offering the normal `rule_hint` without another search). The winning line (`BestLine`) is kept while the
 player follows it forward so each next move comes at once without a new search; another move, an undo, a restart or a new
 game drops it. A variant or rule option without a solver refuses with `board.status.best_move_unavailable` while the normal
-hint keeps working. `Settings::best_move` (default `true`; an older settings file loads as `true`) sits in Gameplay and in
+hint keeps working. `Settings::best_move` sits in Gameplay and in
 Quick options (`Aid::BestMove`): when off, `b` is refused with `board.status.best_move_off` (naming the setting), the action
 is removed from the guide, the help Keys tab, the `Do:` row and the quick options buttons, and no
 search starts.
@@ -1027,7 +1035,7 @@ panels, so the header row with the clock stays at the top, P8-66); the clock sto
 ### Auto-finish (P3-19)
 
 `board/finish.rs`. After every change `settle` asks `Session::forced_finish`
-and keeps the moves (`forced`). With the setting `auto_finish` (default on) `BoardScreen::advance(now, auto)`,
+and keeps the moves (`forced`). While the setting `auto_finish` is on, `BoardScreen::advance(now, auto)`,
 called by `App` after each event while the board shows with no modal, plays them one per `STEP` (400 ms)
 through `play`, so the history and statistics see every move; the status line shows
 `board.status.finishing`. Any key or mouse press calls `interrupt_finish`, which leaves the position to the
@@ -1064,7 +1072,7 @@ even when a setting changed after the last draw.
 `Chrome { class, header: Option<Rect>, field, body, guide: Option<Rect>, moves: Option<Rect>, now, possible }`. The same result drives rendering and hit-testing. Three layouts behind `BoardLayout`: columns
 (Klondike, Spider, FreeCell, Yukon, Scorpion, Golf, Canfield), horizontal fans (La Belle Lucie), the pyramid and the peaks (TriPeaks). Card size is the largest of 13×11, 11×9, 9×7, 7×5
 that fits the window and is not above `min(Settings::card_size, scale.card_cap)`; a step in `layout::SCALES`
-(`Settings::interface_size`: `S`, `M` default, `L`, `XL`; older saves without `interface_size` load as `M`, and
+(`Settings::interface_size`: `S`, `M`, `L`, `XL`;
 it belongs to `Settings::with_interface_of` for Settings preview) jointly sets `card_cap`, gaps, fan steps,
 screen class thresholds/panel widths and overlay modal widths, falling back to the largest step that fits the
 viewport (`InterfaceSize::fit`); each board layout stores the step it resolved in `BoardGeometry.scale`. A column first tries a face-up step one larger than natural when it has spare rows (P3-15), then compresses
@@ -1081,7 +1089,7 @@ Highlights are passed as `widgets::pile::Marks` (focus, selected run, targets, h
 
 ### Low-vision mode (P3-34)
 
-`Settings::low_vision` (default `false`; old settings load as `false`) toggles the preset (`Settings::with_low_vision(on, classic_console)`, saving the prior `theme`, `card_size`, `aura_size` and `console_font_size` in `Settings::low_vision_saved` so turning it off restores every value): `ThemeId::HighContrast`, `CardSizeSetting::Auto`, `AuraSize::Thick`, and (when in an owned classic Windows console) `console_font_size >= 24`; every part stays adjustable afterwards. Other terminals show the font-enlargement hint in the `Low vision` row's description. In low-vision mode `Theme::with_low_vision(true)` enforces 7:1 contrast and sets `TextMuted = Text`, card drawing draws rank/suit/aura/borders in bold, doubles the focus marker where space permits, marks all four target corners and widens empty target slots (`+++`), and `layout::compute_with` widens tableau/waste/pyramid steps when room allows. On first start (`!Settings::low_vision_offered`, old settings load as `false`), `MainMenu` shows an inline one-time banner (`screens/main_menu/banner.rs`) with `Yes` / `Not now` buttons (keyboard `Left`/`Right` from the menu list, `Enter`/`Space`, and mouse); either choice sets `low_vision_offered = true` and saves.
+`Settings::low_vision` toggles the preset (`Settings::with_low_vision(on, classic_console)`, saving the prior `theme`, `card_size`, `aura_size` and `console_font_size` in `Settings::low_vision_saved` so turning it off restores every value): `ThemeId::HighContrast`, `CardSizeSetting::Auto`, `AuraSize::Thick`, and (when in an owned classic Windows console) `console_font_size >= 24`; every part stays adjustable afterwards. Other terminals show the font-enlargement hint in the `Low vision` row's description. In low-vision mode `Theme::with_low_vision(true)` enforces 7:1 contrast and sets `TextMuted = Text`, card drawing draws rank/suit/aura/borders in bold, doubles the focus marker where space permits, marks all four target corners and widens empty target slots (`+++`), and `layout::compute_with` widens tableau/waste/pyramid steps when room allows. On first start (`!Settings::low_vision_offered`), `MainMenu` shows an inline one-time banner (`screens/main_menu/banner.rs`) with `Yes` / `Not now` buttons (keyboard `Left`/`Right` from the menu list, `Enter`/`Space`, and mouse); either choice sets `low_vision_offered = true` and saves.
 
 ### Readable card faces (P3-14, replaces the P3-13 pixel font)
 
@@ -1119,7 +1127,7 @@ bottom index.
 ### Card rendering (P5-02)
 
 Front style and back style are selected independently (`Settings::front_style`,
-`back_style`; defaults `international`, `lattice`). Each is drawn in one of three glyph modes — `Font` (Private
+`back_style`). Each is drawn in one of three glyph modes — `Font` (Private
 Use Area glyphs from the oXySol card font), `Unicode`, `Ascii` — described by the style's `style.toml`.
 `crates/tui/build.rs` embeds every style folder and `codepoints.toml`, so a new folder needs no code change;
 `card_style::CardStyles::embedded()` reads them once, resolves the font keys through the registry (a code point

@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 use super::*;
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{Locale, set_locale};
-use crate::test_support::compute;
+use crate::test_support::{both_panels, compute};
 
 const MICE: Variant = Variant::Scorpion(ScorpionRules::ThreeBlindMice);
 const SIZES: [(u16, u16); 3] = [(100, 30), (130, 40), (200, 60)];
@@ -16,7 +16,15 @@ const SEEDS: u64 = 200;
 
 fn sized(seed: u64, (width, height): (u16, u16)) -> Harness {
     set_locale(Locale::EnUs);
-    let mut h = Harness::with(MemoryStorage::default(), TRUE_COLOR, width, height);
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(both_panels()),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        width,
+        height,
+    );
     h.app.apply(Effect::Start {
         variant: MICE,
         seed: Some(seed),

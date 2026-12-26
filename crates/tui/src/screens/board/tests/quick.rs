@@ -14,7 +14,9 @@ use crate::export::NullExporter;
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{Aid, Aids, AuraMode, Settings};
 use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
-use crate::test_support::{AudioLog, PLAIN, RecordingAudio, StubSolver, StubState, TEST_VERSION};
+use crate::test_support::{
+    AudioLog, PLAIN, RecordingAudio, StubSolver, StubState, TEST_VERSION, both_panels,
+};
 use crate::theme::{Token, UserTheme};
 use crate::widgets::overlay::TextDialog;
 
@@ -41,11 +43,11 @@ fn game_with(settings: Settings, caps: crate::caps::TerminalCaps, size: (u16, u1
 }
 
 fn game() -> Harness {
-    game_with(Settings::default(), TRUE_COLOR, WIDE)
+    game_with(both_panels(), TRUE_COLOR, WIDE)
 }
 
 fn defaults() -> Aids {
-    Settings::default().aids()
+    both_panels().aids()
 }
 
 fn dialog_focus(h: &Harness) -> Option<usize> {
@@ -163,16 +165,16 @@ fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
 
     focus(&mut h, MUSIC);
     h.press(KeyCode::Enter);
-    assert!(h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.music.enabled);
     assert!(
         h.storage
             .borrow()
             .settings
             .as_ref()
-            .is_some_and(|s| s.audio.music.enabled)
+            .is_some_and(|s| !s.audio.music.enabled)
     );
     h.press(KeyCode::Enter);
-    assert!(!h.app.settings().audio.music.enabled);
+    assert!(h.app.settings().audio.music.enabled);
     h.press(KeyCode::Esc);
 
     for (offset, aid) in Aid::ALL.into_iter().enumerate() {
@@ -201,13 +203,13 @@ fn every_row_switches_by_mouse_and_saves_to_settings_and_storage() {
     click_row(&mut h, "board.options.sound");
     assert!(h.app.settings().audio.enabled);
     click_row(&mut h, "settings.row.music_enabled");
-    assert!(h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.music.enabled);
     assert!(
         h.storage
             .borrow()
             .settings
             .as_ref()
-            .is_some_and(|s| s.audio.music.enabled)
+            .is_some_and(|s| !s.audio.music.enabled)
     );
     h.press(KeyCode::Esc);
 

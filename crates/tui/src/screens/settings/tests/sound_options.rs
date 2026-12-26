@@ -2,17 +2,17 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
-use super::dependent_rows::focused_field_of;
-use super::{bare, focus_in_tab, goto_settings, line_of, open_settings, switch_to_tab};
+use super::dependent_rows::{focused_field_of, open_with};
+use super::{bare, focus_in_tab, goto_settings, line_of, switch_to_tab};
 use crate::audio::{MusicGenre, MusicPlace};
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
 use crate::settings::{CelebrationChoice, CelebrationFamilies, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, music_off};
 
 fn open_music_enabled() -> Harness {
-    let mut settings = Settings::default();
+    let mut settings = music_off();
     settings.audio.music.enabled = true;
     let storage = MemoryStorage {
         settings: Some(settings),
@@ -74,7 +74,7 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
 
 #[test]
 fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Celebration));
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
 
@@ -124,7 +124,7 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
 
 #[test]
 fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     switch_to_tab(&mut h, Tab::Sound);
     let blocked_line = line_of(&mut h, &t("settings.row.fades_on_win"));
     assert!(blocked_line.contains("(On)"), "{blocked_line}");

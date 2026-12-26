@@ -9,7 +9,8 @@ use ratatui::style::Color;
 use super::super::listen::draw_icon;
 use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
-use super::{focus_in_tab, goto_settings, line_of, open_settings};
+use super::dependent_rows::open_with;
+use super::{focus_in_tab, goto_settings, line_of};
 use crate::app::FontFacts;
 use crate::audio::{AudioChannel, AudioStatus, MusicGenre, MusicPlace, SILENT};
 use crate::caps::ColorDepth;
@@ -19,7 +20,7 @@ use crate::input::Input;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, music_off};
 use crate::theme::Theme;
 use crate::theme::ThemeId;
 use crate::theme::Token;
@@ -91,7 +92,7 @@ fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
 fn every_sound_row_steps_and_reaches_bounds_by_keyboard() {
     for slider in SOUND_ROWS {
         let field = Field::Sound(SoundField::Slider(slider));
-        let mut h = open_settings();
+        let mut h = open_with(music_off());
         focus_in_tab(&mut h, Tab::Sound, field);
         h.press(KeyCode::Home);
         assert!(enabled(&h, slider), "{field:?}");
@@ -117,7 +118,7 @@ fn every_sound_row_steps_and_reaches_bounds_by_keyboard() {
 fn every_sound_row_supports_mouse_click_and_drag() {
     for slider in SOUND_ROWS {
         let field = Field::Sound(SoundField::Slider(slider));
-        let mut h = open_settings();
+        let mut h = open_with(music_off());
         h.resize(130, 40);
         focus_in_tab(&mut h, Tab::Sound, field);
         let (start, end, row) = track(&mut h, field);
@@ -143,7 +144,7 @@ fn every_sound_row_supports_mouse_click_and_drag() {
 fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_indent() {
     let slider = SoundSlider::Channel(AudioChannel::Music);
     let field = Field::Sound(SoundField::Slider(slider));
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     h.resize(130, 40);
     focus_in_tab(&mut h, Tab::Sound, field);
     h.press(KeyCode::Enter);
@@ -164,14 +165,14 @@ fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_ind
 }
 
 fn sound_off() -> Settings {
-    let mut settings = Settings::default();
+    let mut settings = music_off();
     settings.audio.enabled = false;
     settings
 }
 
 #[test]
 fn left_and_right_on_an_off_row_switch_on_at_remembered_level() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     h.app.apply(Effect::Apply(sound_off()));
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     assert_eq!(level(&h, SoundSlider::Master), 70);
@@ -188,7 +189,7 @@ fn left_and_right_on_an_off_row_switch_on_at_remembered_level() {
 
 #[test]
 fn a_click_or_drag_on_the_track_switches_on_including_at_zero() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     h.resize(130, 40);
     h.app.apply(Effect::Apply(sound_off()));
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
@@ -204,7 +205,7 @@ fn a_click_or_drag_on_the_track_switches_on_including_at_zero() {
 
 #[test]
 fn typing_a_level_switches_on_also_for_zero() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     h.app.apply(Effect::Apply(sound_off()));
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     replace_typed(&mut h, "0");
@@ -219,7 +220,7 @@ fn typing_a_level_switches_on_also_for_zero() {
 
 #[test]
 fn typed_values_apply_exactly_and_invalid_input_is_visible_and_cancellable() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     for (text, expected) in [("0", 0), ("100", 100), ("37", 37)] {
         replace_typed(&mut h, text);
@@ -250,7 +251,7 @@ fn typed_values_apply_exactly_and_invalid_input_is_visible_and_cancellable() {
 
 #[test]
 fn clicking_another_row_cancels_the_typed_field() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     let (pct_col, pct_row) = h.find("70%").expect("percentage");
     h.click(pct_col, pct_row);
@@ -267,7 +268,7 @@ fn clicking_another_row_cancels_the_typed_field() {
 
 #[test]
 fn sound_settings_persist_into_a_new_app_instance() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     replace_typed(&mut h, "37");
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MUSIC));
@@ -306,13 +307,13 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
     use crate::screens::settings::SettingsScreen;
     use crate::settings::CelebrationFamilies;
 
-    let settings = Settings::default();
+    let settings = music_off();
     let expected: [(SoundField, Option<SoundSample>); 14] = [
         (SoundField::MASTER, None),
         (SoundField::Style, Some(SoundSample::Overall)),
         (
             SoundField::MUSIC,
-            Some(SoundSample::Music(MusicGenres::DEFAULT)),
+            Some(SoundSample::Music(MusicGenres::CLASSIC)),
         ),
         (SoundField::MusicPlace, None),
         (
@@ -338,7 +339,7 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
         (
             SoundField::FadesOnWin,
             Some(SoundSample::FadeOnWin {
-                genres: MusicGenres::DEFAULT,
+                genres: MusicGenres::CLASSIC,
                 families: CelebrationFamilies::CLASSIC,
             }),
         ),
@@ -371,7 +372,7 @@ fn the_playing_sign_reaches_the_text_contrast_target_in_every_theme_on_both_rows
     for id in ThemeId::ALL {
         let theme = Theme::new(id, ColorDepth::TrueColor);
         let glyphs = Glyphs::new(GlyphMode::Unicode);
-        let settings = Settings::default();
+        let settings = music_off();
         let ctx = ViewCtx {
             theme: &theme,
             glyphs: &glyphs,
@@ -418,11 +419,11 @@ fn the_slider_of_a_focused_settings_row_is_a_slot_with_a_bright_fill_in_the_focu
     let field = Field::Sound(SoundField::Slider(slider));
     for theme_id in ThemeId::ALL {
         for glyph_mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
-            let mut h = open_settings();
+            let mut h = open_with(music_off());
             h.app.apply(Effect::Apply(Settings {
                 theme: theme_id,
                 glyph_mode,
-                ..Settings::default()
+                ..music_off()
             }));
             focus_in_tab(&mut h, Tab::Sound, field);
             h.press(KeyCode::Home);

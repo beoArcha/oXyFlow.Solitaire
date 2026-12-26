@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 
 use super::*;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, both_panels};
 use crate::widgets::overlay::dock;
 use crate::widgets::scrollbar;
 
@@ -22,7 +22,15 @@ const BOARD_CELL: (u16, u16) = (1, 30);
 
 /// A game with Help docked at its right, whose Keys tab scrolls.
 fn docked() -> Harness {
-    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40);
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(both_panels()),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        130,
+        40,
+    );
     h.start_first_game();
     h.type_char('?');
     h.type_char('d');

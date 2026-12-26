@@ -45,8 +45,8 @@ fn the_help_window_is_centred_by_default_and_old_values_load_centred() {
 }
 
 #[test]
-fn the_moves_panel_is_on_by_default_and_old_values_without_it_keep_it_on() {
-    assert!(Settings::default().moves_panel);
+fn a_save_without_the_moves_panel_keeps_it_on_although_a_new_player_starts_without_it() {
+    assert!(!Settings::default().moves_panel);
     let parsed = toml::from_str::<Settings>("volume = 10");
     assert!(matches!(parsed, Ok(ref s) if s.moves_panel));
     let off = toml::from_str::<Settings>("moves_panel = false");
@@ -55,13 +55,15 @@ fn the_moves_panel_is_on_by_default_and_old_values_without_it_keep_it_on() {
 
 #[test]
 fn the_moves_panel_round_trips() {
-    let settings = Settings {
-        moves_panel: false,
-        ..Settings::default()
-    };
-    let text = toml::to_string(&settings).unwrap_or_default();
-    let back = toml::from_str::<Settings>(&text);
-    assert!(matches!(back, Ok(ref s) if *s == settings && !s.moves_panel));
+    for moves_panel in [true, false] {
+        let settings = Settings {
+            moves_panel,
+            ..Settings::default()
+        };
+        let text = toml::to_string(&settings).unwrap_or_default();
+        let back = toml::from_str::<Settings>(&text);
+        assert!(matches!(back, Ok(ref s) if *s == settings));
+    }
 }
 
 #[test]

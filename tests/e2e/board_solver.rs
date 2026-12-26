@@ -42,7 +42,7 @@ fn fresh_winnable(folder: &TempDir, desk: &SolverDesk) -> Harness {
         size: STANDARD_SIZE,
         solver: Some(desk.clone()),
         fresh_seeds: Box::new(|| KLONDIKE_WIN.seed),
-        ..returning(|_| {})
+        ..returning(|settings| settings.moves_panel = true)
     }
     .open(folder.path());
     start_klondike(&mut h);

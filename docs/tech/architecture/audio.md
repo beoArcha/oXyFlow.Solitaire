@@ -341,11 +341,13 @@ The reason sound is unavailable is decided once, in this order: remote session (
 **Settings the person needs**
 - Sound (the master) and Timbre (Soft, Retro). Timbre is the sound style; code and files still say `style`.
 - One row each, with a switch and a level, for music (`music`), game effects (`board`), win effects (`win`) and menu effects (`interface`).
-- Under Music: where it plays (game only, or game and main menu), five genres, and "Fades on a win", on by default (owner, 2026-12-02). The fifth genre, Winter holidays (`holiday`), is a
+- Under Music: where it plays (game only, or game and main menu), five genres, and "Fades on a win" (owner, 2026-12-02). The fifth genre, Winter holidays (`holiday`), is a
   set of public-domain carols in arrangements of this project; it is off by default and in a save that does not name it, and
   a player turns it on like any other genre (owner, 2026-12-19).
 - Win celebration: Random, Drum roll, Trumpets or Winter holidays; Random takes the last one in only while the genre Winter holidays is on.
 - Player, a row that opens the window with every piece ([tui.md](tui.md)); it has no value of its own.
+- The first-start values stand in `crates/tui/src/settings/defaults.rs` (T-112): while Sound is on, the music and every kind of effect are heard, the music at half
+  the level number of Sound. The levels multiply (channel × master), and the soft clipping after the master keeps every sum inside the range.
 - That is 15 rows on the Sound tab. Per-genre levels, `move` and `notice` stay API-only. Reduced motion sits on the Screen tab (added in P7-21).
 
 ## Roles and how both styles define them

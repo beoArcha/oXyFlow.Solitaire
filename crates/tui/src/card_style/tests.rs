@@ -8,6 +8,7 @@ use oxysol_core::{Rank, Suit};
 
 use super::*;
 use crate::glyphs::is_wgl4;
+use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
 
 const FONTLESS_FRONTS: &[&str] = &["hungarian", "portuguese", "russian", "spanish", "swiss"];
 
@@ -167,7 +168,7 @@ fn the_embedded_styles_follow_the_folders_so_a_new_folder_needs_no_code_change()
 #[test]
 fn a_style_given_as_a_manifest_is_listed_and_found_by_its_id() {
     let loaded = CardStyles::load(
-        &[("zebra", PLAIN_FRONT), (DEFAULT_FRONT, PLAIN_FRONT)],
+        &[("zebra", PLAIN_FRONT), (FRONT_STYLE, PLAIN_FRONT)],
         &[("stripes", BACK)],
         REGISTRY,
     );
@@ -178,7 +179,7 @@ fn a_style_given_as_a_manifest_is_listed_and_found_by_its_id() {
         .iter()
         .map(|s| s.id.as_str())
         .collect();
-    assert_eq!(ids, [DEFAULT_FRONT, "zebra"]);
+    assert_eq!(ids, [FRONT_STYLE, "zebra"]);
     assert!(loaded.styles.has_front("zebra"));
     assert!(loaded.styles.has_back("stripes"));
 }
@@ -192,8 +193,8 @@ fn an_unknown_id_falls_back_to_the_default_style() {
     let back = styles
         .back_or_default("removed")
         .map(|style| style.id.as_str());
-    assert_eq!(front, Some(DEFAULT_FRONT));
-    assert_eq!(back, Some(DEFAULT_BACK));
+    assert_eq!(front, Some(FRONT_STYLE));
+    assert_eq!(back, Some(BACK_STYLE));
 }
 
 #[test]

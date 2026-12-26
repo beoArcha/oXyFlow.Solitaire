@@ -7,7 +7,7 @@ use super::*;
 use crate::layout::{self, BoardGeometry};
 use crate::settings::{AuraMode, GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::TRUE_COLOR;
+use crate::test_support::{TRUE_COLOR, both_panels};
 use crate::theme::{Theme, ThemeId, Token};
 use crate::widgets::aura;
 use crate::widgets::pile::CardPos;
@@ -17,7 +17,15 @@ type Cells = HashSet<(u16, u16)>;
 const SIZES: [(u16, u16); 2] = [(120, 40), (140, 40)];
 
 fn start_sized(variant: Variant, width: u16, height: u16) -> Harness {
-    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(both_panels()),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        width,
+        height,
+    );
     h.app.apply(Effect::Start {
         variant,
         seed: Some(5),

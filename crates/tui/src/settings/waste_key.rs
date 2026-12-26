@@ -21,12 +21,11 @@ const WASTE_TO_HERE_ACTION_KEY: &str = "board.action.waste_to_here";
 const WASTE_TO_HERE_MOVES_KEY: &str = "board.moves.label.waste_to_here";
 
 /// Behavior of the waste key (`e`).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WasteKey {
     Off,
     SemiAutomatic,
-    #[default]
     Automatic,
 }
 
@@ -116,7 +115,6 @@ mod tests {
 
     #[test]
     fn waste_key_defaults_to_automatic_and_old_saves_load_as_automatic() {
-        assert_eq!(WasteKey::default(), WasteKey::Automatic);
         assert_eq!(Settings::default().waste_key, WasteKey::Automatic);
         let parsed = toml::from_str::<Settings>("volume = 10");
         assert!(matches!(parsed, Ok(ref s) if s.waste_key == WasteKey::Automatic));

@@ -4,7 +4,8 @@ use oxysol_core::{FreeCellRules, Session, Variant};
 use tracing::Level;
 
 use crate::audio::AudioStatus;
-use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
+use crate::settings::Settings;
+use crate::settings::defaults::sound::TIMBRE;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, TRUE_COLOR, capture_logs};
@@ -79,7 +80,7 @@ fn missing_sound_style_falls_back_with_warning() {
         .find(|e| e.level == Level::WARN && e.message.contains("saved sound style is missing"))
         .expect("sound style fallback warning");
     assert_eq!(warn.field("requested"), Some("retired-style"));
-    assert_eq!(warn.field("fallback"), Some(DEFAULT_SOUND_STYLE));
+    assert_eq!(warn.field("fallback"), Some(TIMBRE));
 }
 
 #[test]

@@ -6,10 +6,9 @@ use serde::{Deserialize, Serialize};
 
 /// The font face the game asks the classic console for. Each one covers the WGL4 symbols the
 /// Unicode glyph set uses. A face the machine does not have is reported as not installed.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConsoleFace {
-    #[default]
     Default,
     Consolas,
     LucidaConsole,

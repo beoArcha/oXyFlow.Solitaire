@@ -14,7 +14,7 @@ use crate::screens::Effect;
 use crate::screens::board::guidance::{Guidance, part};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, both_panels};
 use crate::widgets::overlay::TextDialog;
 use oxysol_core::{DrawCount, Variant};
 
@@ -116,7 +116,7 @@ fn board_game_undrawn(
     let storage = MemoryStorage {
         settings: Some(Settings {
             locale,
-            ..Settings::default()
+            ..both_panels()
         }),
         ..MemoryStorage::default()
     };

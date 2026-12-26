@@ -3,10 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 /// The placement of the help window. Centre is the overlay; right and left dock it beside the board.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DockSide {
-    #[default]
     Centre,
     Right,
     Left,

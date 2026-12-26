@@ -13,14 +13,16 @@ use super::priority::PriorityState;
 use super::screen::Screens;
 use super::{App, Deps, Modal};
 use crate::action::Screen;
-use crate::card_style::{CardStyles, DEFAULT_BACK, DEFAULT_FRONT};
+use crate::card_style::CardStyles;
 use crate::celebration::CelebrationPicker;
 use crate::effect::Effect;
 use crate::events::{
     AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue, latest_earned,
 };
 use crate::glyphs::Glyphs;
-use crate::settings::{DEFAULT_SOUND_STYLE, Settings};
+use crate::settings::Settings;
+use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
+use crate::settings::defaults::sound::TIMBRE;
 use crate::storage::StorageError;
 use crate::theme::{Theme, ThemeId, UserTheme};
 use crate::widgets::footer::FooterMap;
@@ -178,13 +180,10 @@ impl App {
             .iter()
             .any(|style| style.id == self.settings.sound_style);
         if !known {
-            let requested = std::mem::replace(
-                &mut self.settings.sound_style,
-                DEFAULT_SOUND_STYLE.to_owned(),
-            );
+            let requested = std::mem::replace(&mut self.settings.sound_style, TIMBRE.to_owned());
             tracing::warn!(
                 requested = %requested,
-                fallback = DEFAULT_SOUND_STYLE,
+                fallback = TIMBRE,
                 "saved sound style is missing; falling back to default"
             );
         }
@@ -195,21 +194,20 @@ impl App {
         let styles = CardStyles::embedded();
         if !styles.has_front(&self.settings.front_style) {
             let requested =
-                std::mem::replace(&mut self.settings.front_style, DEFAULT_FRONT.to_owned());
+                std::mem::replace(&mut self.settings.front_style, FRONT_STYLE.to_owned());
             tracing::warn!(
                 kind = "front",
                 requested = %requested,
-                fallback = DEFAULT_FRONT,
+                fallback = FRONT_STYLE,
                 "saved card style is missing; falling back to default"
             );
         }
         if !styles.has_back(&self.settings.back_style) {
-            let requested =
-                std::mem::replace(&mut self.settings.back_style, DEFAULT_BACK.to_owned());
+            let requested = std::mem::replace(&mut self.settings.back_style, BACK_STYLE.to_owned());
             tracing::warn!(
                 kind = "back",
                 requested = %requested,
-                fallback = DEFAULT_BACK,
+                fallback = BACK_STYLE,
                 "saved card style is missing; falling back to default"
             );
         }

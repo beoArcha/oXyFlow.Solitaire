@@ -9,10 +9,9 @@ use crate::theme::Token;
 
 /// The colour of the aura: the theme's own colours, or one theme colour for every halo (the halos
 /// still differ by symbol).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuraColour {
-    #[default]
     Theme,
     Text,
     Selection,
@@ -51,10 +50,9 @@ impl AuraColour {
 
 /// How the aura is drawn around a card or run: shade symbols, a line frame, or not at all (the `+`
 /// and `●` marks on the cards stay).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuraStyle {
-    #[default]
     Halo,
     Frame,
     MarksOnly,
@@ -75,10 +73,9 @@ impl AuraStyle {
 }
 
 /// How many cells wide the aura is.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuraSize {
-    #[default]
     Thin,
     Thick,
 }

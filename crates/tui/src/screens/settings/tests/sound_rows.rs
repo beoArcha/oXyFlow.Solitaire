@@ -4,12 +4,13 @@ use ratatui::crossterm::event::{
 
 use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
-use super::{focus_in_tab, goto_settings, line_of, open_settings};
+use super::dependent_rows::open_with;
+use super::{focus_in_tab, goto_settings, line_of};
 use crate::i18n::t;
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, music_off};
 
 fn send_mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
     h.send(Input::Mouse(MouseEvent {
@@ -36,7 +37,7 @@ fn track_start(h: &mut Harness, field: Field) -> (u16, u16) {
 
 #[test]
 fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
-    let mut settings = Settings::default();
+    let mut settings = music_off();
     settings.audio.enabled = false;
     settings.audio.master = 70;
     let storage = MemoryStorage {
@@ -76,7 +77,7 @@ fn off_row_keeps_remembered_level_and_shows_light_track_in_unicode_and_ascii() {
 
 #[test]
 fn label_word_and_percentage_clicks_have_distinct_actions_for_on_and_off() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
 
     let (label_col, row) = h
@@ -116,7 +117,7 @@ fn label_word_and_percentage_clicks_have_distinct_actions_for_on_and_off() {
 
 #[test]
 fn digits_open_typed_field_on_sound_rows_in_place_of_percentage() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MUSIC));
     h.type_char('4');
     let line = line_of(&mut h, &t(Field::Sound(SoundField::MUSIC).label_key()));
@@ -129,7 +130,7 @@ fn digits_open_typed_field_on_sound_rows_in_place_of_percentage() {
 
 #[test]
 fn unchanged_inputs_and_same_step_drags_write_nothing() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     h.press(KeyCode::Home);
     assert_eq!(h.app.settings().audio.master, 0);

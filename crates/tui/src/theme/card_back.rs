@@ -3,10 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 /// Which card back pattern and palette to use for face-down cards.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CardBack {
-    #[default]
     Theme,
     Monokai,
     Dracula,

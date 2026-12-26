@@ -54,6 +54,8 @@ fn session_with_seed(
     let settings = Settings {
         locale,
         interface_size: size,
+        guide_panel: true,
+        moves_panel: true,
         ..Settings::for_caps(&caps)
     };
     let mut h = Headless::new(HeadlessConfig {

@@ -12,7 +12,7 @@ use crate::export::{ExportFormat, ExportView};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::screens::Effect;
 use crate::settings::Settings;
-use crate::test_support::PLAIN;
+use crate::test_support::{PLAIN, both_panels};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
@@ -23,7 +23,11 @@ const EVENT_CELLS: usize = 40;
 const NAME: &str = "klondike_one-20261212-101530.json";
 
 fn game_at(size: (u16, u16)) -> Harness {
-    let mut h = Harness::with(MemoryStorage::default(), TRUE_COLOR, size.0, size.1);
+    let storage = MemoryStorage {
+        settings: Some(both_panels()),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, size.0, size.1);
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(SEED),

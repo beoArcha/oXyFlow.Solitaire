@@ -18,7 +18,7 @@ use crate::screens::settings::tab_fields::canonical_fields;
 use crate::screens::settings::tabs::Tab;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Settings};
-use crate::test_support::{TRUE_COLOR, lines_without_pane, sound_styles};
+use crate::test_support::{TRUE_COLOR, lines_without_pane, music_off, sound_styles};
 use crate::theme::Theme;
 
 struct Fixture {
@@ -277,7 +277,7 @@ fn the_reason_is_not_drawn_while_sound_is_available() {
 
 #[test]
 fn unavailable_rows_are_marked_in_their_text() {
-    let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
+    let fixture = Fixture::new(music_off(), TRUE_COLOR);
     let mut screen = SettingsScreen::new();
     let ctx = fixture.ctx(AudioStatus::NoDevice);
     switch_screen_tab(&mut screen, &ctx, Tab::Sound);

@@ -13,6 +13,7 @@ use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::screens::board::status;
 use crate::settings::{CardSizeSetting, Settings};
+use crate::test_support::both_panels;
 
 fn game_in(locale: Locale, variant: Variant, seed: u64, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -231,7 +232,7 @@ fn panel_game(
             locale,
             interface_size: interface,
             card_size,
-            ..Settings::default()
+            ..both_panels()
         }),
         ..MemoryStorage::default()
     };

@@ -48,7 +48,7 @@ impl Default for WinState {
             started_at: None,
             audio_status: AudioStatus::NoDevice,
             sound_enabled: false,
-            win_channel: ChannelSettings::default(),
+            win_channel: ChannelSettings::FULL,
             can_mute_now: false,
             muted_now: false,
             stop_sound: false,

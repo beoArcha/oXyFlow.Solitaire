@@ -10,22 +10,20 @@ use thiserror::Error;
 
 /// Which knowledge an export carries. The player view hides what the player cannot see; the full
 /// view is for a fault report.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExportView {
     /// The default: face-down cards, the stock order and the seed stay hidden.
-    #[default]
     Player,
     /// Every card, the stock in order, the seed and the moves played.
     Full,
 }
 
 /// The text format of an export.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExportFormat {
     /// JSON, the base format.
-    #[default]
     Json,
     /// TOML, written from the same structure.
     Toml,
@@ -86,8 +84,8 @@ mod tests {
         let game = session();
         let request = ExportRequest {
             session: &game,
-            view: ExportView::default(),
-            format: ExportFormat::default(),
+            view: ExportView::Player,
+            format: ExportFormat::Json,
             elapsed_seconds: 0,
         };
         assert!(matches!(

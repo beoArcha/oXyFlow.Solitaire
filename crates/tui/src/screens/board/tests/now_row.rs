@@ -48,13 +48,7 @@ fn game_in_with(
 }
 
 fn game_in(locale: Locale, seed: u64, size: (u16, u16)) -> Harness {
-    let defaults = Settings::default();
-    game_in_with(
-        locale,
-        seed,
-        size,
-        (defaults.guide_panel, defaults.moves_panel),
-    )
+    game_in_with(locale, seed, size, (true, true))
 }
 
 /// Picks up the `which`-th tableau card that can move and drops it where it cannot go, so that the

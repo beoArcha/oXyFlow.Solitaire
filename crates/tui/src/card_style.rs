@@ -11,6 +11,7 @@ use oxysol_core::{Rank, Suit};
 use serde::Deserialize;
 
 use crate::glyph_mode::GlyphMode;
+use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
 use crate::theme::Token;
 
 mod manifest;
@@ -21,10 +22,6 @@ mod embedded {
     include!(concat!(env!("OUT_DIR"), "/card_styles.rs"));
 }
 
-/// The front style used when none is saved or the saved one no longer exists.
-pub const DEFAULT_FRONT: &str = "international";
-/// The back style used when none is saved or the saved one no longer exists.
-pub const DEFAULT_BACK: &str = "lattice";
 /// First code point of the oXySol card font.
 pub const FONT_FIRST: u32 = 0xE6BC;
 /// Last code point of the oXySol card font.
@@ -296,8 +293,8 @@ impl CardStyles {
         }
         styles.fronts.sort_by(|a, b| a.id.cmp(&b.id));
         styles.backs.sort_by(|a, b| a.id.cmp(&b.id));
-        default_first(&mut styles.fronts, |style| style.id == DEFAULT_FRONT);
-        default_first(&mut styles.backs, |style| style.id == DEFAULT_BACK);
+        default_first(&mut styles.fronts, |style| style.id == FRONT_STYLE);
+        default_first(&mut styles.backs, |style| style.id == BACK_STYLE);
         Loaded { styles, problems }
     }
 

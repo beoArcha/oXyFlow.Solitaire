@@ -52,7 +52,7 @@ pub(super) fn slider_text(win: &WinState, focused: bool, unicode: bool, width: u
 
 pub(in crate::widgets::overlay) fn slider_wanted_width() -> u16 {
     let name = t(WIN_ENABLED_KEY);
-    let sample = sound_row::value_text(ChannelSettings::default(), TRACK_WIDTH, true, None);
+    let sample = sound_row::value_text(ChannelSettings::FULL, TRACK_WIDTH, true, None);
     u16::try_from(text_width(&name) + text_width(&sample) + SLIDER_WANTED_CHROME_COLUMNS)
         .unwrap_or(u16::MAX)
 }

@@ -392,9 +392,9 @@ fn j_ovl_03_the_arrows_and_a_click_change_a_row_at_once() {
     h.press(KeyCode::BackTab);
     h.press(KeyCode::BackTab);
     h.press(KeyCode::Left);
-    assert_eq!(h.saved_settings().audio.master, 65);
+    assert_eq!(h.saved_settings().audio.master, 75);
     h.press(KeyCode::Right);
-    assert_eq!(h.saved_settings().audio.master, 70);
+    assert_eq!(h.saved_settings().audio.master, 80);
 }
 
 #[test]

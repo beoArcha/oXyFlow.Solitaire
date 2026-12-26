@@ -5,15 +5,11 @@ use serde::{Deserialize, Serialize};
 
 use super::Settings;
 
-/// How many stock cards the player's knowledge remembers when none is saved.
-pub(crate) const DEFAULT_STOCK_MEMORY: u8 = 3;
-
 /// What a hint in play may know: the whole deal, only what the player can see, or only the
 /// game's rules.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HintMode {
-    #[default]
     Player,
     Full,
     Rules,

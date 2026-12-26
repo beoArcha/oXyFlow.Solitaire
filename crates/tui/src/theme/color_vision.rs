@@ -4,10 +4,9 @@ use serde::{Deserialize, Serialize};
 
 /// Color vision mode: normal, three dichromacy modes (red-blind, green-blind, blue-blind), or
 /// monochrome.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ColorVision {
-    #[default]
     Normal,
     Protanopia,
     Deuteranopia,

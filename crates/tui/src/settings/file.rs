@@ -12,7 +12,13 @@ use crate::export::{ExportFormat, ExportView};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 
-/// On-disk representation. The three legacy audio fields exist only while loading an old file.
+/// The possible moves panel of a save that does not name it. Such saves come from versions that
+/// opened the panel by default; this is not the default of a new player.
+const MOVES_PANEL_BEFORE: bool = true;
+
+/// On-disk representation. A field a save does not name takes the value the game used when the save
+/// was made: the default, or a value named here or in `audio/file.rs` where the default has changed
+/// since. The three legacy audio fields exist only while loading an old file.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(super) struct SettingsFile {
@@ -74,13 +80,9 @@ pub(super) struct SettingsFile {
 impl From<SettingsFile> for Settings {
     fn from(file: SettingsFile) -> Self {
         let defaults = Self::default();
-        let audio = file.audio.unwrap_or_else(|| {
-            AudioOptions::from_legacy(
-                file.volume.unwrap_or(defaults.audio.master),
-                file.cues.unwrap_or(defaults.audio.game.enabled),
-                file.music.unwrap_or(defaults.audio.music.enabled),
-            )
-        });
+        let audio = file
+            .audio
+            .unwrap_or_else(|| AudioOptions::from_legacy(file.volume, file.cues, file.music));
         Self {
             locale: file.locale.unwrap_or(defaults.locale),
             theme: file.theme.unwrap_or(defaults.theme),
@@ -95,7 +97,7 @@ impl From<SettingsFile> for Settings {
             sound_style: file.sound_style.unwrap_or(defaults.sound_style),
             audio,
             guide_panel: file.guide_panel.unwrap_or(defaults.guide_panel),
-            moves_panel: file.moves_panel.unwrap_or(defaults.moves_panel),
+            moves_panel: file.moves_panel.unwrap_or(MOVES_PANEL_BEFORE),
             help_dock: file.help_dock.unwrap_or(defaults.help_dock),
             undo_allowed: file.undo_allowed.unwrap_or(defaults.undo_allowed),
             winnable_only: file.winnable_only.unwrap_or(defaults.winnable_only),

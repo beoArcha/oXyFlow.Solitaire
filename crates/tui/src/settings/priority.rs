@@ -4,12 +4,11 @@ use serde::{Deserialize, Serialize};
 
 /// How much processor time the game asks for against other programs. `Normal` leaves the system's
 /// own choice.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProcessPriority {
     Highest,
     High,
-    #[default]
     Normal,
     Low,
     Lowest,
@@ -74,6 +73,9 @@ mod tests {
 
     #[test]
     fn the_default_is_normal() {
-        assert_eq!(ProcessPriority::default(), ProcessPriority::Normal);
+        assert_eq!(
+            crate::settings::Settings::default().process_priority,
+            ProcessPriority::Normal
+        );
     }
 }

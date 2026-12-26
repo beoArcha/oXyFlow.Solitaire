@@ -7,9 +7,7 @@ use super::super::dependencies::blocking_switch;
 use super::super::options::{Field, SoundField, SoundSlider};
 use super::super::tabs::Tab;
 use super::super::values::line;
-use super::{
-    bare, focus_in_tab, goto_settings, is_focused_row, line_of, open_settings, switch_to_tab,
-};
+use super::{bare, focus_in_tab, goto_settings, is_focused_row, line_of, switch_to_tab};
 use crate::app::FontFacts;
 use crate::audio::{AudioChannel, MusicGenre, SoundCue};
 use crate::caps::ColorDepth;
@@ -17,7 +15,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
 use crate::settings::{Aid, AuraStyle, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR, sound_styles};
+use crate::test_support::{Harness, TRUE_COLOR, music_off, sound_styles};
 use crate::theme::{Theme, ThemeId, Token};
 
 fn send_mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
@@ -55,7 +53,7 @@ fn cues_for(h: &mut Harness, f: impl FnOnce(&mut Harness)) -> Vec<SoundCue> {
 
 #[test]
 fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
-    let mut sound_off = Settings::default();
+    let mut sound_off = music_off();
     sound_off.audio.enabled = false;
     sound_off.audio.music.enabled = true;
     for field in [
@@ -88,21 +86,21 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
         ),
         None
     );
-    let music_off = Settings::default();
+    let quiet = music_off();
     for field in [
         Field::Sound(SoundField::MusicPlace),
         Field::Sound(SoundField::Genre(MusicGenre::Calm)),
         Field::Sound(SoundField::FadesOnWin),
     ] {
         assert_eq!(
-            blocking_switch(field, &music_off, true, FontFacts::default()),
+            blocking_switch(field, &quiet, true, FontFacts::default()),
             Some(Field::Sound(SoundField::MUSIC))
         );
     }
     assert_eq!(
         blocking_switch(
             Field::Sound(SoundField::Style),
-            &music_off,
+            &quiet,
             true,
             FontFacts::default()
         ),
@@ -110,7 +108,7 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
     );
     let marks_only = Settings {
         aura_style: AuraStyle::MarksOnly,
-        ..Settings::default()
+        ..music_off()
     };
     for field in [Field::AuraColour, Field::AuraSize, Field::Aid(Aid::Aura)] {
         assert_eq!(
@@ -132,7 +130,7 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
 #[test]
 fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
     set_locale(Locale::EnUs);
-    let mut sound_off = Settings::default();
+    let mut sound_off = music_off();
     sound_off.audio.enabled = false;
     let styles = sound_styles();
     let facts = (200, FontFacts::default());
@@ -186,7 +184,7 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
 
 #[test]
 fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
-    let mut sound_off = Settings::default();
+    let mut sound_off = music_off();
     sound_off.audio.enabled = false;
     let mut h = open_with(sound_off);
     switch_to_tab(&mut h, Tab::Sound);
@@ -226,7 +224,7 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
 
     let marks_only = Settings {
         aura_style: AuraStyle::MarksOnly,
-        ..Settings::default()
+        ..music_off()
     };
     let mut cards = open_with(marks_only);
     focus_in_tab(&mut cards, Tab::Cards, Field::AuraStyle);
@@ -244,7 +242,7 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
 
 #[test]
 fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothing() {
-    let mut sound_off = Settings::default();
+    let mut sound_off = music_off();
     sound_off.audio.enabled = false;
     let mut h = open_with(sound_off);
     switch_to_tab(&mut h, Tab::Sound);
@@ -305,7 +303,7 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
 
 #[test]
 fn switching_off_keeps_focus_and_celebrations_stay_editable_with_sound_off() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.enabled);

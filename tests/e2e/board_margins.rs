@@ -11,11 +11,14 @@ use crate::support::board::{
 };
 use crate::support::harness::{Harness, STANDARD_SIZE, Setup, WIDE_SIZE};
 
-/// Klondike, Draw 1, just dealt on a terminal of `size`, where help docks at `dock`.
+/// Klondike, Draw 1, just dealt on a terminal of `size`, with both panels and help docked at `dock`.
 fn klondike(folder: &TempDir, size: (u16, u16), dock: DockSide) -> Harness {
     let mut h = Setup {
         size,
-        ..returning(|settings| settings.help_dock = dock)
+        ..returning(|settings| {
+            settings.help_dock = dock;
+            settings.moves_panel = true;
+        })
     }
     .open(folder.path());
     start_klondike(&mut h);

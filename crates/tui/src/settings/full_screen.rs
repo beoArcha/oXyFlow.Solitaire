@@ -5,11 +5,10 @@
 use serde::{Deserialize, Serialize};
 
 /// Whether the game fills the whole screen without a frame or title bar.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FullScreen {
     /// On only when the game owns its console window, which a double-click or `--new-window` gives.
-    #[default]
     Auto,
     On,
     Off,
@@ -194,7 +193,10 @@ mod tests {
 
     #[test]
     fn the_setting_is_auto_by_default_and_old_values_without_it_keep_auto() {
-        assert_eq!(FullScreen::default(), FullScreen::Auto);
+        assert_eq!(
+            crate::settings::Settings::default().full_screen,
+            FullScreen::Auto
+        );
         let parsed = toml::from_str::<crate::settings::Settings>("volume = 10");
         assert!(matches!(parsed, Ok(ref s) if s.full_screen == FullScreen::Auto));
     }

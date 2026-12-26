@@ -81,6 +81,8 @@ impl Image {
     }
 }
 
+/// A session of a scene. The pictures show both panels beside the board, so the moves panel, which a
+/// new player opens with `v`, is on.
 pub(super) fn headless(
     locale: Locale,
     theme: ThemeId,
@@ -94,6 +96,7 @@ pub(super) fn headless(
         settings: Some(Settings {
             locale,
             theme,
+            moves_panel: true,
             ..Settings::default()
         }),
         saved,

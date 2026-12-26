@@ -7,7 +7,7 @@ use ratatui::layout::Rect;
 use super::*;
 use crate::i18n::{Locale, set_locale};
 use crate::settings::Settings;
-use crate::test_support::{TRUE_COLOR, slice_cells};
+use crate::test_support::{TRUE_COLOR, both_panels, slice_cells};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
 
@@ -49,7 +49,7 @@ fn the_guide_and_moves_panels_have_no_cut_section_text_at_130_by_40_in_every_off
         for variant in Variant::ALL {
             let settings = Settings {
                 locale,
-                ..Settings::default()
+                ..both_panels()
             };
             let mut h = game(variant, locale, settings, (130, 40));
             set_locale(locale);

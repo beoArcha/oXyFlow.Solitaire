@@ -454,7 +454,7 @@ are two sets: club, diamond, heart and spade, and baton, coin, cup and sword for
 ## 6. Configurable today (Settings screen)
 
 Source: `screens/settings/tab_fields.rs` (rows of each tab), `locales/en-US/settings.toml` (names), `settings.rs` and
-`audio/options.rs` (defaults). The table has every row of the Sound tab and the older rows of the other tabs; all
+`audio/options.rs`. The default of every row stands in `settings/defaults.rs` and is not repeated here. The table has every row of the Sound tab and the older rows of the other tabs; all
 canonical rows are listed in `screens/settings/tab_fields.rs`. A row changes with ←/→ or Enter. Rows that need the sound output are locked
 when it is unavailable (`is_unavailable` in `screens/settings/values.rs`), and rows under a switch that is off are
 skipped (`screens/settings/dependencies.rs`; the rule of the sound rows is `SoundField::blocker` in `settings/sound_field.rs`).
@@ -472,58 +472,58 @@ line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 the Sound tab and keeps the focus there; on the other tabs it behaves as `p` does there, and the
 typed number field receives it as text.
 
-| Row (`Field`) | Options | Default | Notes | Source | Changed by |
-|---|---|---|---|---|---|
-| Language | the complete locales | en-US | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
-| Theme | Dark, Light, High Contrast, Monokai, Dracula, Nord, Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Custom (when `theme.toml` valid) | Dark | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
-| Face style | the folders of `assets/cards/fronts/` | International | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
-| Back style | Lattice, Ornament (`assets/cards/backs/`) | Lattice | tab Cards | `card_style.rs`; `settings.rs` | card back |
-| Symbols | Unicode, ASCII, oXySol font | Unicode | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
-| Reduced motion | on / off | off | tab Screen, after Interface size; shows final static celebration frame at once | `options.rs`; `settings.rs` | own setting (`reduced_motion`) |
-| Color depth | Auto, 16, 256, True color | Auto | tab Screen; Auto = detected; Windows detects TrueColor (`detect_color`) | `options.rs`; `settings.rs` | own setting (color mode) |
-| Sound | on / off and 0–100 in steps of 5, or typed | on, 70 | tabs Popular and Sound; the master of all sound | `audio/options.rs` | own setting (sound) |
-| Timbre | Soft, Retro (the folders of `assets/audio/` with a `style.toml`) | Soft | tab Sound; `sound_style` in the code, Soft is `default` | `settings.rs`; `screens/settings/sound_rows.rs` | own setting (sound) |
-| Music | as Sound | off, 100 | tabs Popular and Sound | `audio/options.rs` | own setting (sound) |
-| Where it plays | Game only, Game and main menu | Game only | tab Sound, under Music | `audio/genres.rs` | own setting (sound) |
-| Jazz, Pop, Electro, Calm, Winter holidays | on / off each | all on except Winter holidays | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
-| Fades on a win | on / off | on | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
-| Game effects, Win effects, Menu effects | as Sound, one row each | on, 100 | tab Sound | `audio/options.rs` | own setting (sound) |
-| Win celebration | Random, Drum roll, Trumpets, Winter holidays (Random takes them in only while their music genre is on) | Random | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
-| Player | opens the player window, which also changes Timbre and Sound; the window names `t` on Timbre and its key line names the remaining keys | — | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
-| Auto-finish | on / off | on | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
-| Guide panel | on / off | on | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
+| Row (`Field`) | Options | Notes | Source | Changed by |
+|---|---|---|---|---|
+| Language | the complete locales | tabs Popular and Screen | `i18n/locale.rs` (`offered`); `settings.rs` | own setting (language) |
+| Theme | Dark, Light, High Contrast, Monokai, Dracula, Nord, Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night, Miami Day, Custom (when `theme.toml` valid) | tabs Popular and Screen; `assets/themes/*.toml` + optional `theme.toml` | `options.rs`, `settings.rs` | theme |
+| Face style | the folders of `assets/cards/fronts/` | tabs Popular and Cards | `card_style.rs`; `settings.rs` | card face |
+| Back style | Lattice, Ornament (`assets/cards/backs/`) | tab Cards | `card_style.rs`; `settings.rs` | card back |
+| Symbols | Unicode, ASCII, oXySol font | tab Screen; the font draws as Unicode until it is confirmed (`drawn_glyph_mode`) | `options.rs`; `settings.rs` | glyphs |
+| Reduced motion | on / off | tab Screen, after Interface size; shows final static celebration frame at once | `options.rs`; `settings.rs` | own setting (`reduced_motion`) |
+| Color depth | Auto, 16, 256, True color | tab Screen; Auto = detected; Windows detects TrueColor (`detect_color`) | `options.rs`; `settings.rs` | own setting (color mode) |
+| Sound | on / off and 0–100 in steps of 5, or typed | tabs Popular and Sound; the master of all sound | `audio/options.rs` | own setting (sound) |
+| Timbre | Soft, Retro (the folders of `assets/audio/` with a `style.toml`) | tab Sound; `sound_style` in the code, Soft is `default` | `settings.rs`; `screens/settings/sound_rows.rs` | own setting (sound) |
+| Music | as Sound | tabs Popular and Sound | `audio/options.rs` | own setting (sound) |
+| Where it plays | Game only, Game and main menu | tab Sound, under Music | `audio/genres.rs` | own setting (sound) |
+| Jazz, Pop, Electro, Calm, Winter holidays | on / off each | tab Sound, under Music; at least one stays on | `audio/genres.rs` | own setting (sound) |
+| Fades on a win | on / off | tab Sound, under Music | `audio/options.rs` | own setting (sound) |
+| Game effects, Win effects, Menu effects | as Sound, one row each | tab Sound | `audio/options.rs` | own setting (sound) |
+| Win celebration | Random, Drum roll, Trumpets, Winter holidays (Random takes them in only while their music genre is on) | tab Sound; needs no sound output | `settings/celebration.rs` | own setting (sound) |
+| Player | opens the player window, which also changes Timbre and Sound; the window names `t` on Timbre and its key line names the remaining keys | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
+| Auto-finish | on / off | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
+| Guide panel | on / off | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
 
 The other rows that change the look:
 
-| Row | Options | Default | Tab |
-|---|---|---|---|
-| Low vision | on / off | off | Popular, Screen |
-| Color vision | Normal, Protanopia, Deuteranopia, Tritanopia, Monochrome | Normal | Screen |
-| Interface size | S, M, L, XL | M | Screen |
-| Card size | Auto, Small (7×5), Medium (9×7), Large (11×9), Huge (13×11) | Auto | Popular, Cards |
-| Face color | Theme, White, Ivory, Light gray, Dark | Theme | Cards |
-| Four-color deck | on / off | off | Cards |
-| Back color | Theme, Monokai, Dracula | Theme | Cards |
-| Table color | Theme, Green felt, Blue, Red, Gray, Brown, Black | Theme | Cards |
-| Table texture | Plain, Felt, Lined | Plain | Cards |
-| Aura style, color, size, scope | section 5 | Halo, Theme, Thin, Full | Cards |
-| Target marks | on / off | on | Cards |
-| Quick move | on / off | on | Gameplay, Quick options |
-| Waste key (`e`) | Off, Semi-automatic, Automatic | Automatic | Gameplay, Quick options |
-| No moves dialog | on / off | on | Gameplay, Quick options; off: nothing opens by itself and the board says the game is lost; a hint opens the dialog, on or off |
-| Winnable deals only | on / off | off | Gameplay and game selection (one switch, chosen answer bracketed); on: a new game searches for a proven winnable deal, a typed seed is dealt as typed, games with changed rules are not searched |
-| Export view | Player, Full | Player | Gameplay, directly after Winnable deals only; Player is what the table shows, Full also gives the face-down cards, the stock in order, the seed and every move; the board command `x` uses it |
-| Export format | JSON, TOML | JSON | Gameplay, under Export view; the text format of the file `x` writes |
-| Full screen | Auto, On, Off | Auto | Screen |
-| Window size (own console window only) | 130×40, 195×60, 260×80 | 130×40 | Screen |
-| oXySol font, Font, Font size | section 4.3 | off, Default, Default | Screen |
+| Row | Options | Tab |
+|---|---|---|
+| Low vision | on / off | Popular, Screen |
+| Color vision | Normal, Protanopia, Deuteranopia, Tritanopia, Monochrome | Screen |
+| Interface size | S, M, L, XL | Screen |
+| Card size | Auto, Small (7×5), Medium (9×7), Large (11×9), Huge (13×11) | Popular, Cards |
+| Face color | Theme, White, Ivory, Light gray, Dark | Cards |
+| Four-color deck | on / off | Cards |
+| Back color | Theme, Monokai, Dracula | Cards |
+| Table color | Theme, Green felt, Blue, Red, Gray, Brown, Black | Cards |
+| Table texture | Plain, Felt, Lined | Cards |
+| Aura style, color, size, scope | section 5 | Cards |
+| Target marks | on / off | Cards |
+| Quick move | on / off | Gameplay, Quick options |
+| Waste key (`e`) | Off, Semi-automatic, Automatic | Gameplay, Quick options |
+| No moves dialog | on / off | Gameplay, Quick options; off: nothing opens by itself and the board says the game is lost; a hint opens the dialog, on or off |
+| Winnable deals only | on / off | Gameplay and game selection (one switch, chosen answer bracketed); on: a new game searches for a proven winnable deal, a typed seed is dealt as typed, games with changed rules are not searched |
+| Export view | Player, Full | Gameplay, directly after Winnable deals only; Player is what the table shows, Full also gives the face-down cards, the stock in order, the seed and every move; the board command `x` uses it |
+| Export format | JSON, TOML | Gameplay, under Export view; the text format of the file `x` writes |
+| Full screen | Auto, On, Off | Screen |
+| Window size (own console window only) | 130×40, 195×60, 260×80 | Screen |
+| oXySol font, Font, Font size | section 4.3 | Screen |
 
 Quick options (`o` on the board) has Sound, Music, Aura scope, Target marks, Guide panel, Possible moves panel, Auto-finish,
 Quick move, Waste key (`e`) (blocked when Quick move is off), No moves dialog, Hint knowledge, Stock memory and Best move. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
 
 Saved in `Settings` but not on this screen:
-`undo_allowed` (default on) and `folded_families` (default empty — every
-family open, `settings.rs`); they are offered in the game selection, where group headings carry
+`undo_allowed` and `folded_families` (a family that is not in it is open,
+`settings.rs`); they are offered in the game selection, where group headings carry
 `[-]` (open) or `[+]` (folded, with game count) in both Unicode and ASCII modes, and the list
 scrolls by mouse wheel (3 rows), `PageUp`/`PageDown`, `Home`/`End`, and the shared vertical
 scroll bar (`widgets/scrollbar`, Unicode `█`/`░`, ASCII `#`/`:`, track click pages, thumb drag

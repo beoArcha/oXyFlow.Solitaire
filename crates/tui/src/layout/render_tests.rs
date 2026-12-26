@@ -19,7 +19,18 @@ use crate::widgets::card::{self, Face, Hint, Mark, label};
 use crate::widgets::pile::{self, CardPos, Marks};
 
 fn started(variant: Variant, caps: TerminalCaps, width: u16, height: u16) -> Harness {
-    let mut h = Harness::with(MemoryStorage::new(), caps, width, height);
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(Settings {
+                moves_panel: true,
+                ..Settings::for_caps(&caps)
+            }),
+            ..MemoryStorage::default()
+        },
+        caps,
+        width,
+        height,
+    );
     h.press(KeyCode::Enter);
     h.focus_game_variant(variant);
     h.press(KeyCode::Enter);

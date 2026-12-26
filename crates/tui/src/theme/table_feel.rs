@@ -13,10 +13,9 @@ use super::table::mix;
 
 /// The texture of the felt: none, a sparse dot or shade texture, or faint ruled lines. The texture
 /// is drawn only on empty felt, so it never sits under a card, a frame or text.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TableFeel {
-    #[default]
     Plain,
     Felt,
     Lined,

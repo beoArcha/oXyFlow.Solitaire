@@ -5,10 +5,9 @@ use serde::{Deserialize, Serialize};
 
 /// The color of the face of a face-up card. `Theme` keeps the face and suit colors of the theme;
 /// the other values bring their own face with suit colors that keep their contrast on it.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CardFaceTint {
-    #[default]
     Theme,
     White,
     Ivory,

@@ -35,10 +35,15 @@ struct CelebrationFamiliesFile {
 
 impl Default for CelebrationFamiliesFile {
     fn default() -> Self {
+        let CelebrationFamilies {
+            drum_roll,
+            trumpets,
+            winter_holidays,
+        } = CelebrationFamilies::CLASSIC;
         Self {
-            drum_roll: true,
-            trumpets: true,
-            winter_holidays: false,
+            drum_roll,
+            trumpets,
+            winter_holidays,
         }
     }
 }
@@ -98,11 +103,5 @@ impl CelebrationFamilies {
 
     pub const fn is_empty(self) -> bool {
         !(self.drum_roll || self.trumpets || self.winter_holidays)
-    }
-}
-
-impl Default for CelebrationFamilies {
-    fn default() -> Self {
-        Self::CLASSIC
     }
 }

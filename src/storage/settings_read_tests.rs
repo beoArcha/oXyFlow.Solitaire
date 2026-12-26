@@ -169,7 +169,95 @@ fn every_visual_choice_keeps_the_saved_names_it_had() {
 fn a_row_that_is_no_json_object_behaves_as_before() {
     let (settings, bad) = read(&json!([])).expect("an empty array read as defaults before");
     assert!(bad.is_empty(), "{bad:?}");
-    assert_eq!(settings, oxysol_tui::Settings::default());
+    let (nothing_named, _) = read(&json!({})).expect("a row that names nothing reads");
+    assert_eq!(settings, nothing_named);
     assert!(read(&json!("settings")).is_err());
     assert!(read(&json!(42)).is_err());
+}
+
+/// The row version 0.8.140 wrote for a player who changed nothing but the language.
+fn row_of_the_last_release() -> Value {
+    let mut row = serde_json::from_str::<Value>(
+        r#"{
+    "locale": "pl-PL",
+    "theme": "dark",
+    "front_style": "international",
+    "back_style": "lattice",
+    "glyph_mode": "unicode",
+    "font_confirmed": false,
+    "console_font": false,
+    "console_face": "default",
+    "console_font_size": 0,
+    "color_mode": "auto",
+    "sound_style": "default",
+    "audio": {
+        "enabled": true,
+        "master": 70,
+        "music": {"enabled": false, "level": 100},
+        "game": {"enabled": true, "level": 100},
+        "win": {"enabled": true, "level": 100},
+        "menu": {"enabled": true, "level": 100},
+        "genres": {"jazz": true, "pop": true, "electro": true, "calm": true, "holiday": false},
+        "music_place": "in_game_only",
+        "fades_on_win": true
+    },
+    "celebrations": {"drum_roll": true, "trumpets": true, "winter_holidays": false},
+    "reduced_motion": false,
+    "guide_panel": true,
+    "moves_panel": true,
+    "help_dock": "centre",
+    "undo_allowed": true,
+    "winnable_only": false,
+    "auto_finish": true,
+    "quick_move": true,
+    "waste_key": "automatic",
+    "no_moves_dialog": true,
+    "hint_mode": "player",
+    "stock_memory": 3,
+    "best_move": true,
+    "export_view": "player",
+    "export_format": "json",
+    "aura": "full",
+    "target_marks": true,
+    "full_screen": "auto",
+    "window_size": "small",
+    "card_back": "theme",
+    "card_face": "theme",
+    "color_vision": "normal",
+    "four_color_deck": false,
+    "table_colour": "theme",
+    "table_feel": "plain",
+    "card_size": "auto",
+    "interface_size": "m",
+    "aura_colour": "theme",
+    "aura_style": "halo",
+    "aura_size": "thin",
+    "process_priority": "normal",
+    "low_vision": false,
+    "low_vision_offered": false,
+    "low_vision_saved": null,
+    "favourites": [],
+    "folded_families": []
+}"#,
+    )
+    .expect("the row is JSON");
+    row["game_options"] = serde_json::to_value(oxysol_core::GameOptions::DEFAULT)
+        .expect("the rule options are written");
+    row
+}
+
+#[test]
+fn a_row_of_the_last_release_keeps_every_value() {
+    let stored = row_of_the_last_release();
+    let (settings, bad) = read(&stored).expect("the row of the last release reads");
+    assert!(bad.is_empty(), "{bad:?}");
+    let written = serde_json::to_value(&settings).expect("the settings are written again");
+    assert_eq!(written, stored);
+}
+
+#[test]
+fn a_row_that_names_only_the_language_loads_like_the_last_release() {
+    let (settings, _) = read(&json!({"locale": "pl-PL"})).expect("a short row reads");
+    let (released, _) = read(&row_of_the_last_release()).expect("the released row reads");
+    assert_eq!(settings, released);
 }

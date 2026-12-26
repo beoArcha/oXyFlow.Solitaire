@@ -1,8 +1,5 @@
 //! What a hint may know: a setting of the session that every game reads.
 
-/// Stock cards a hint with player knowledge remembers by default.
-const DEFAULT_STOCK_MEMORY: u8 = 3;
-
 /// What a hint may know about the cards the player cannot see.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HintKnowledge {
@@ -24,9 +21,11 @@ impl HintKnowledge {
     pub const MAX_STOCK_MEMORY: u8 = 24;
     /// The fewest stock cards a hint may remember.
     pub const MIN_STOCK_MEMORY: u8 = 1;
+    /// Stock cards a hint with player knowledge remembers by default.
+    pub const DEFAULT_STOCK_MEMORY: u8 = 3;
     /// The knowledge of a hint in play: the player's, remembering three stock cards.
     pub const DEFAULT: HintKnowledge = HintKnowledge::Player {
-        stock_memory: DEFAULT_STOCK_MEMORY,
+        stock_memory: Self::DEFAULT_STOCK_MEMORY,
     };
 }
 
