@@ -22,8 +22,8 @@ The first release of 0.8 with the new settings (P8-02, P8-03) comes before all o
 | **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-225, O-235 to O-258; O-234 beside it |
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
-| Comfort | O-259, O-260, O-262 on their own; O-210 → O-263 |
-| Settings | O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
+| Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
+| Settings | P10-02, O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
@@ -764,6 +764,44 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
   comes only when the same game is dealt anew.
 - **Pull requests (estimate):** **a** the storage; **b** the menu and the game list.
 - **Acceptance:** an old save is taken over; two games stopped in turn both come back with cards, time and moves; the streak counts as before.
+
+### P10-01 — Moving on the board: from row to row at once
+
+- **Owner:** Medium
+- **Priority:** P1. Owner request 2026-12-26.
+- **Depends on:** O-283
+- **Decision:** T-115
+- **Files:** `crates/tui/src/keymap/**`, `crates/tui/src/screens/board/**`, `locales/*/`, `docs/tech/architecture/tui.md`, the wiki pages of the keys, tests
+- **Problem:** the way from a deep card of a column to the piles above leads through every card, and at the end of a row the arrows go nowhere.
+- **Scope:**
+  - `Shift+Up` and `Shift+Down`, and also `PgUp` and `PgDn` because some terminals do not pass on Shift with an arrow, go straight to the row of piles above or below.
+    Coming back leads to the same column.
+  - `Left` on the first pile of a row goes to the last pile of the same row, and `Right` on the last one to the first.
+  - `Home` and `End` go to the first and the last pile of the row.
+  - `Up`, `Down`, `-`, `+` and `a` stay as they are: `Down` on the last card takes the whole run, `a` is the quick move.
+- **Acceptance:** a test over every variant for each new key, also with a card in hand, with the moves panel open and in Pyramid, TriPeaks and Golf, whose piles are not in two
+  plain rows; the key help and the generated pages of the keys name the keys; the four keys do nothing new in lists.
+
+### P10-02 — Settings: PgUp and PgDn go from section to section
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** the new settings of P8-02
+- **Files:** `crates/tui/src/screens/settings/**`, `docs/tech/architecture/tui.md`, tests
+- **Problem:** a tab usually fits on the screen as a whole, so a page is the whole list and `PgUp` and `PgDn` do the same as `Home` and `End`.
+- **Scope:** `PgDn` goes to the first row of the next section, `PgUp` to the first row of this section and then of the one before. `Home` and `End` go to the ends of the
+  list. Other lists keep moving by a page.
+- **Acceptance:** tests on a tab that fits and on one that scrolls; at the last section `PgDn` goes to the last row, so no key is dead.
+
+### P10-03 — A card dropped in a wrong place: goes back or stays in hand
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-26.
+- **Depends on:** P10-01 (the same files of the board)
+- **Files:** `crates/tui/src/settings/**`, `crates/tui/src/screens/{board,settings}/**`, `locales/*/settings.toml`, `docs/tech/architecture/tui.md`, tests
+- **Scope:** a row in Settings `Gameplay`: after a drag that ends where the card may not lie, the card **goes back** (the default) or **stays in hand**, ready for a click on
+  another pile. Moves by key do not change.
+- **Acceptance:** both values tested with a drop on a wrong pile and beside every pile; an older settings file reads as the default; the default stands in the one place of T-112.
 
 ## Seasons (2026-12-26)
 

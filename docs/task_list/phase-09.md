@@ -115,14 +115,17 @@ Micro cards in this phase (micro.md), the last open ones: M-28 and M-29 (E2E sce
 
   | Environment | Start and exit | Symbols and colors | Keyboard | Mouse | Resize | Sound |
   |---|---|---|---|---|---|---|
-  | Windows 10/11 CMD | | | | | | |
-  | Windows PowerShell | | | | | | |
-  | Windows Terminal | | | | | | |
-  | EXE by double click (own window, no second window) | | | | | | |
-  | Linux graphical terminal | | | | | | |
-  | macOS Terminal | | | | | | |
-  | SSH to Linux (musl build) | | | | | | n/a |
-  | PuTTY | | | | | | n/a |
+  | Windows 10/11 CMD | OK | OK | OK | OK | OK | OK |
+  | Windows PowerShell | OK | OK | OK | OK | OK | OK |
+  | Windows Terminal | OK | OK | OK | OK | OK | OK |
+  | EXE by double click (own window, no second window) | OK | OK | OK | OK | OK | OK |
+  | Linux graphical terminal | OK | OK | OK | OK | OK | OK |
+  | macOS Terminal | not tried | not tried | not tried | not tried | not tried | not tried |
+  | SSH to Linux (musl build) | not tried | not tried | not tried | not tried | not tried | n/a |
+  | PuTTY | not tried | not tried | not tried | not tried | not tried | n/a |
+
+  The owner tried Windows and Linux by hand and had no remarks. A Mac, SSH and PuTTY were not at hand, so the owner dropped them
+  (2026-12-26). On macOS only the automatic tests and the installer check of the release ran.
 
   In one environment also: every theme, both locales, every front and back style in each glyph
   mode, 16-color mode, a 100 × 30 window and a maximized one, both sound styles, keyboard-only and
@@ -1820,6 +1823,27 @@ card still needs get a folder of their own, and everything else that no longer h
 - **Acceptance:** tag `v0.8.<patch>` (stable); a GitHub Release with binaries for Windows, Linux and macOS and the
   card fonts; the new site is online in sixteen languages and its buttons download the files of this release; `cargo xtask version` then
   prints 0.9.
+
+### O-283 — Down on the last card takes the whole run again
+
+- **Owner:** Small
+- **Priority:** P1. Owner report 2026-12-26; before the release.
+- **Depends on:** —
+- **Decision:** T-115
+- **Files:** `crates/tui/src/screens/board/commands.rs`, `crates/tui/src/screens/board/tests/**`, `docs/tech/architecture/tui.md`
+- **Problem:** a comfort audit took this behaviour for a fault and removed it (#899). It is wanted: it is the quickest way to pick up a run.
+- **Acceptance:** the older tests are back, and one more goes through every game dealt with open columns.
+
+### O-284 — The check of the Linux packages finds the Sound tab by itself
+
+- **Owner:** Small
+- **Priority:** P1. Found by the dry run of the release, 2026-12-26; before the release.
+- **Depends on:** —
+- **Files:** `build/test-linux-package.sh`
+- **Problem:** the script went a fixed number of tabs to the right to read that there is no sound device. The new settings have seven tabs, so it stopped at System and all
+  twelve package checks failed, although the packages were good.
+- **Scope:** it goes from tab to tab until the message is seen.
+- **Acceptance:** the script passes on a built package; a new dry run of the release is green.
 
 ## QA findings (2026-12-09)
 

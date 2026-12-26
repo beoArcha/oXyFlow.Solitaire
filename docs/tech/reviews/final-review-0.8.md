@@ -17,7 +17,7 @@ the solver. The review started on 2026-12-26 at `48c83195`. Its verdict: **no bl
 | Requirement | State | Evidence |
 |---|---|---|
 | Names, version, licence from `metadata.toml` | met | `sync-metadata --check` (part of `check`); `tests/e2e/main.rs` `j_per_03_version_prints_…` |
-| Windows 10/11, Linux, macOS (R-06) | met | `.github/workflows/release.yml` runs the full check on all three before publishing; terminal matrix U-03 by the owner. This review ran on Windows only |
+| Windows 10/11, Linux, macOS (R-06) | met | `.github/workflows/release.yml` runs the full check on all three before publishing; terminal matrix U-03 by the owner on Windows and Linux. This review ran on Windows only |
 | Colour depth and Unicode detected, with fallback | met | `crates/tui/src/caps.rs` `table_detection_cases`; `theme/tests.rs`; `tests/e2e/cli.rs` `j_per_03_ascii_and_16_colors_…` |
 | Terminal restored at a normal exit and after an error | met | `terminal/tests.rs` `a_normal_exit_restores_the_terminal_once`, `an_error_exit_restores_the_terminal_once` |
 | Terminal restored and message shown after a panic | met | `tests/e2e/failures.rs` `j_trm_01_a_panic_in_game_mode_leaves_the_message_after_one_restore` |
@@ -88,6 +88,7 @@ Repeat with the command at the top of `crates/core/tests/solver_perf.rs`.
 
 ## Known limitations
 
+- Tried by hand only on Windows and Linux. macOS, SSH and PuTTY were not at hand (U-03); on macOS the automatic tests and the installer check ran.
 - No support for screen readers at the level of a graphical program.
 - Sound level by mouse in steps of 5 %; under the size notice only the keyboard asks to quit; auto-finish still plays a move every
   400 ms with Reduced motion.
@@ -106,7 +107,7 @@ Repeat with the command at the top of `crates/core/tests/solver_perf.rs`.
 
 ## What no automatic test covers
 
-- Real terminals: the tests use a cell buffer. The matrix U-03, filled in by the owner, is the evidence.
+- Real terminals: the tests use a cell buffer. The matrix U-03, filled in by the owner, is the evidence for Windows and Linux.
 - The Windows calls for full screen, window size and font, and `setpriority` on Unix, are tested up to the trait.
 - Portable mode: the tests show that the files are beside the program, not that the user's folders stay empty.
 - Real sound output: the test for a real device is ignored in automatic runs.

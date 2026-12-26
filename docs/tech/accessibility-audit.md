@@ -55,7 +55,7 @@ The game was built with the feature `dev-bridge` and driven by keys and clicks a
 | Reduced motion stops animations | `A11Y-08` | met, one limitation | `celebration/playback_tests.rs`: `reduced_motion_starts_on_final_static_frame_as_done`; `widgets/solver_work.rs`: `the_sign_moves_with_the_frame_and_stands_still_with_reduced_motion`; measured on the win screen for 6 s: no changed frame with it, 20 without | [auto-finish](#known-limitations-for-the-player-faq) |
 | Nothing is told by sound alone | `A11Y-09` | met | `accessibility_tests.rs`: `every_rejection_and_board_event_is_announced_in_every_offered_locale`; every refusal tried on the board and in the menus also gave a text or a visible reason | none |
 | Every control has a text label | `A11Y-10` | met | `accessibility_tests/footer_labels.rs`; the `Now:` line names the card under the cursor in words | — |
-| Readable on real screens | `A11Y-11` | met | the owner went through the terminal matrix (U-03) by hand: everything OK, no remarks | none |
+| Readable on real screens | `A11Y-11` | met | the owner went through the terminal matrix (U-03) by hand on Windows and Linux: everything OK, no remarks | none |
 
 Paths without a folder are under `crates/tui/src/`.
 

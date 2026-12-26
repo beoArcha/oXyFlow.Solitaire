@@ -155,6 +155,7 @@ ROWS = 30
 COLS = 100
 TOKEN_RE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[([0-?]*)[ -/]*([@-~])|[@-Z\\-_])")
 EXPECTED = "sound is unavailable: no working audio device was found."
+NEXT_TAB = b"]"
 DEADLINE = time.monotonic() + 18.0
 
 class Screen:
@@ -236,6 +237,9 @@ def read_for(fd: int, duration: float, screen: Screen) -> None:
             break
         screen.feed(data.decode("utf-8", errors="replace"))
 
+def shows_expected(screen: Screen) -> bool:
+    return EXPECTED in " ".join(screen.text().lower().split())
+
 def dump_screen(screen: Screen, err_path: str) -> None:
     print("--- captured terminal screen ---", file=sys.stderr)
     print(screen.text(), file=sys.stderr)
@@ -272,15 +276,11 @@ try:
         os.write(master_fd, key)
         read_for(master_fd, 0.25, screen)
     read_for(master_fd, 0.5, screen)
-    for key in (b"]", b"]", b"]"):
-        os.write(master_fd, key)
-        read_for(master_fd, 0.25, screen)
-    found = False
-    while time.monotonic() < DEADLINE:
+    found = shows_expected(screen)
+    while not found and time.monotonic() < DEADLINE:
+        os.write(master_fd, NEXT_TAB)
         read_for(master_fd, 0.4, screen)
-        if EXPECTED in screen.text().lower():
-            found = True
-            break
+        found = shows_expected(screen)
     os.write(master_fd, b"q")
     read_for(master_fd, 0.4, screen)
     os.write(master_fd, b"\x1b[D")
