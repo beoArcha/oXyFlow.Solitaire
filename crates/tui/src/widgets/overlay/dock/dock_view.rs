@@ -102,7 +102,8 @@ pub fn draw_button(
 }
 
 /// Draws the docked window over `rect`: its border and title, the tab and game rows, the wrapped
-/// text from `help.scroll()` on, the scroll bar, the Close button and the placement button.
+/// text from `help.scroll()` on, the scroll bar, the Close button and the placement button. The
+/// border and the Close button look focused only while the window has the keys.
 pub fn draw(
     frame: &mut Frame,
     rect: Rect,
@@ -144,9 +145,14 @@ pub fn draw_help(
     let title = clip_end(&title, room, ctx.glyphs.unicode);
     #[cfg(feature = "dev")]
     record_title(rect, button, &title);
+    let border = if state.focused {
+        Token::BorderFocus
+    } else {
+        Token::Border
+    };
     let block = Block::bordered()
         .border_set(dialog::border_set(ctx))
-        .border_style(ctx.theme.style(Token::BorderFocus, Token::Surface))
+        .border_style(ctx.theme.style(border, Token::Surface))
         .title(Line::styled(format!(" {title} "), title_style))
         .style(ctx.theme.surface());
     frame.render_widget(block, rect);
@@ -211,7 +217,11 @@ pub fn draw_help(
         Paragraph::new(Line::styled(hints, ctx.theme.surface())),
         hints_rect(rect),
     );
-    let close_style = ctx.theme.focused_button();
+    let close_style = if state.focused {
+        ctx.theme.focused_button()
+    } else {
+        ctx.theme.style(Token::Accent, Token::Surface)
+    };
     #[cfg(feature = "dev")]
     trace::record_text(TAG, close_rect(rect), dialog::columns_of(&close_label()));
     frame.render_widget(
@@ -246,7 +256,9 @@ pub fn footer_hints() -> String {
 }
 
 /// The footer hints that fit the padded footer of a docked window at `rect`: the full hints,
-/// or only the first group when they would not fit whole beside the Close button.
+/// or only the last group when they would not fit whole beside the Close button. The last one
+/// names the key that moves the focus, which nothing else in the window shows; the dock key is on
+/// the placement button too.
 pub fn footer_hints_for(rect: Rect) -> String {
     let hints = footer_hints();
     let area = hints_rect(rect);
@@ -254,7 +266,7 @@ pub fn footer_hints_for(rect: Rect) -> String {
         return hints;
     }
     hints
-        .split("  ")
+        .rsplit("  ")
         .next()
         .map_or_else(|| hints.clone(), str::to_owned)
 }

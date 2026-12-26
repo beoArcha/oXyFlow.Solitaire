@@ -181,7 +181,7 @@ fn the_selector_shares_the_language_row_of_the_settings() {
     h.press(KeyCode::Right);
     h.press(KeyCode::Tab);
     for _ in 0..4 {
-        h.press(KeyCode::Tab);
+        h.press(KeyCode::Down);
     }
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::Settings);
@@ -333,7 +333,7 @@ fn the_tooltip_shows_on_keyboard_focus_too() {
 }
 
 #[test]
-fn the_selector_is_first_in_the_tab_order_before_the_items() {
+fn tab_from_the_selector_returns_to_the_items() {
     let mut h = english();
     h.press(KeyCode::BackTab);
     let lines = h.lines();
@@ -349,7 +349,7 @@ fn the_selector_is_first_in_the_tab_order_before_the_items() {
 }
 
 #[test]
-fn the_tab_ring_wraps_between_the_last_item_the_banner_the_selector_and_the_first_item() {
+fn the_tab_ring_is_the_list_the_banner_and_the_selector() {
     let mut h = english();
     h.press(KeyCode::BackTab);
     h.press(KeyCode::BackTab);
@@ -357,7 +357,7 @@ fn the_tab_ring_wraps_between_the_last_item_the_banner_the_selector_and_the_firs
     h.press(KeyCode::BackTab);
     assert!(h.text().contains("► [ Yes ]"));
     h.press(KeyCode::BackTab);
-    assert!(h.text().contains("► Quit"));
+    assert!(h.text().contains("► New game"));
     h.press(KeyCode::Tab);
     assert!(h.text().contains("► [ Yes ]"));
     h.press(KeyCode::Tab);
@@ -466,7 +466,15 @@ fn with_the_list_open_no_extra_left_arrow_is_drawn() {
 #[test]
 fn the_footer_shows_the_tab_entry_at_100x30_in_every_offered_locale() {
     for locale in Locale::offered() {
-        let mut h = harness(locale, TRUE_COLOR, 100, 30);
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                locale,
+                low_vision_offered: true,
+                ..Settings::for_caps(&TRUE_COLOR)
+            }),
+            ..MemoryStorage::new()
+        };
+        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
         let footer_line = h.lines().last().cloned().unwrap_or_default();
         let expected_key = crate::i18n::t("menu.footer.language");
         let expected = format!("Tab {expected_key}");

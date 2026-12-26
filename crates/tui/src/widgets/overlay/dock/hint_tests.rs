@@ -188,8 +188,25 @@ fn the_narrowest_dock_keeps_a_free_cell_at_each_footer_border_and_whole_hints() 
             .collect();
     assert_eq!(segment[1], ' ', "{footer:?}");
     assert_eq!(segment[segment.len() - 2], ' ', "{footer:?}");
-    assert!(footer.contains("d Dock"), "{footer:?}");
+    assert!(footer.contains("F6 Focus"), "{footer:?}");
     assert!(footer.contains(&dock::close_label()), "{footer:?}");
+}
+
+#[test]
+fn the_narrowest_dock_names_the_focus_key_in_every_locale() {
+    let focus = primary_key(DockCommand::Focus).unwrap_or_default();
+    for locale in Locale::offered() {
+        let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, locale);
+        let footer = row_of(&lines, dock::parts(rect).footer.y);
+        let hints = dock_view::footer_hints_for(rect);
+        assert!(
+            hints.contains(&format!("{focus} ")),
+            "{}: {hints:?}",
+            locale.id()
+        );
+        assert!(footer.contains(&hints), "{}: {footer:?}", locale.id());
+    }
+    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
@@ -233,6 +250,7 @@ fn the_docked_footer_shows_the_full_hints_in_every_locale_on_a_wide_screen() {
         let hints = dock_view::footer_hints();
         assert!(footer.contains(&hints), "{}: {footer:?}", locale.id());
     }
+    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]

@@ -48,6 +48,10 @@ fn harness(moves: usize) -> Harness {
     Harness::starting_with(saved(moves), None, None, None)
 }
 
+fn harness_with_seed(moves: usize, seed: u64) -> Harness {
+    Harness::starting_with(saved(moves), None, Some(seed), None)
+}
+
 fn question(h: &Harness) -> Option<&'static str> {
     match h.app.modal() {
         Some(Modal::Text(TextDialog::Confirm { prompt, .. })) => Some(prompt),
@@ -55,9 +59,18 @@ fn question(h: &Harness) -> Option<&'static str> {
     }
 }
 
-fn from_the_game_list(h: &mut Harness) {
+/// The screen, and the view and the row that have the focus on it.
+fn place(h: &Harness) -> (Screen, (usize, usize)) {
+    let settings = h.app.settings();
+    let place = h
+        .app
+        .active()
+        .focus_place(&settings.favourites, &settings.folded_families);
+    (h.app.screen(), place)
+}
+
+fn to_the_game_list(h: &mut Harness) {
     h.open_menu_entry("new_game");
-    h.press(KeyCode::Enter);
 }
 
 fn seed_option(h: &mut Harness, steps: usize) {
@@ -66,64 +79,78 @@ fn seed_option(h: &mut Harness, steps: usize) {
     for _ in 0..steps {
         h.press(KeyCode::Down);
     }
-    h.press(KeyCode::Enter);
 }
 
-fn from_a_typed_seed(h: &mut Harness) {
+fn to_a_typed_seed(h: &mut Harness) {
     seed_option(h, 0);
-    h.type_char('7');
     h.press(KeyCode::Enter);
+    h.type_char('7');
 }
 
-fn from_the_played_seeds(h: &mut Harness) {
+fn to_the_played_seeds(h: &mut Harness) {
     seed_option(h, PLAYED_SEEDS);
     h.press(KeyCode::Enter);
 }
 
-fn from_a_random_replay(h: &mut Harness) {
+fn to_a_random_replay(h: &mut Harness) {
     seed_option(h, RANDOM_REPLAY);
 }
 
-fn from_a_level(h: &mut Harness) {
+fn to_a_level(h: &mut Harness) {
     seed_option(h, LEVELS);
     h.press(KeyCode::Enter);
 }
 
-fn from_the_statistics(h: &mut Harness) {
+fn to_the_statistics(h: &mut Harness) {
     h.open_menu_entry("stats");
+}
+
+fn from_the_game_list(h: &mut Harness) {
+    to_the_game_list(h);
     h.press(KeyCode::Enter);
 }
 
-type Way = (&'static str, fn(&mut Harness));
+type Way = (&'static str, Option<u64>, fn(&mut Harness));
 
-const WAYS: [Way; 6] = [
-    ("game list", from_the_game_list),
-    ("typed seed", from_a_typed_seed),
-    ("played seeds", from_the_played_seeds),
-    ("random replay", from_a_random_replay),
-    ("levels", from_a_level),
-    ("statistics", from_the_statistics),
+const WAYS: [Way; 7] = [
+    ("game list", None, to_the_game_list),
+    ("--seed game list", Some(7), |_| {}),
+    ("typed seed", None, to_a_typed_seed),
+    ("played seeds", None, to_the_played_seeds),
+    ("random replay", None, to_a_random_replay),
+    ("levels", None, to_a_level),
+    ("statistics", None, to_the_statistics),
 ];
+
+fn start_for(moves: usize, start_seed: Option<u64>) -> Harness {
+    match start_seed {
+        Some(seed) => harness_with_seed(moves, seed),
+        None => harness(moves),
+    }
+}
 
 #[test]
 fn every_way_to_a_new_game_asks_before_it_gives_up_the_saved_game() {
-    for (name, go) in WAYS {
+    for (name, start_seed, prepare) in WAYS {
         for no in [KeyCode::Enter, KeyCode::Esc] {
-            let mut h = harness(1);
-            go(&mut h);
+            let mut h = start_for(1, start_seed);
+            prepare(&mut h);
+            let asked_from = place(&h);
+            h.press(KeyCode::Enter);
             assert_eq!(question(&h), Some(SAVED_QUESTION), "{name}");
             assert_eq!(h.storage.borrow().history.len(), 2, "{name}");
 
             h.press(no);
             assert!(h.app.modal().is_none(), "{name}");
-            assert_ne!(h.app.screen(), Screen::Board, "{name}");
+            assert_eq!(place(&h), asked_from, "{name}: No returns to the same row");
             let kept = h.storage.borrow().game.as_ref().map(|game| game.id);
             assert_eq!(kept, Some(GameId(2)), "{name}: No keeps the saved game");
             assert_eq!(h.storage.borrow().history[1].finished, None, "{name}");
         }
 
-        let mut h = harness(1);
-        go(&mut h);
+        let mut h = start_for(1, start_seed);
+        prepare(&mut h);
+        h.press(KeyCode::Enter);
         h.press(KeyCode::Left);
         h.press(KeyCode::Enter);
         assert!(h.app.modal().is_none(), "{name}: the question comes once");
@@ -134,14 +161,21 @@ fn every_way_to_a_new_game_asks_before_it_gives_up_the_saved_game() {
             "{name}"
         );
         assert_eq!(h.storage.borrow().history.len(), 3, "{name}");
+        h.press(KeyCode::Esc);
+        assert_eq!(
+            place(&h),
+            (Screen::MainMenu, (0, 0)),
+            "{name}: after Yes the menu shows its items"
+        );
     }
 }
 
 #[test]
 fn a_saved_game_without_a_move_is_replaced_without_a_question() {
-    for (name, go) in WAYS {
-        let mut h = harness(0);
-        go(&mut h);
+    for (name, start_seed, prepare) in WAYS {
+        let mut h = start_for(0, start_seed);
+        prepare(&mut h);
+        h.press(KeyCode::Enter);
         assert!(h.app.modal().is_none(), "{name}");
         assert_eq!(h.app.screen(), Screen::Board, "{name}");
         assert_eq!(h.storage.borrow().history.len(), 3, "{name}");

@@ -141,6 +141,8 @@ full_screen_windows_terminal = "Celá obrazovka: stiskněte F11 nebo Alt+Enter"
 full_screen_linux = "Celá obrazovka: stiskněte F11"
 full_screen_macos = "Celá obrazovka: stiskněte Ctrl+Cmd+F"
 
+no_partner = "Žádná volná karta s touto nedá 13."
+
 [error]
 unsupported = "Neplatný tah: v této hře to nejde."
 no_such_pile = "Neplatný tah: taková hromádka není."
@@ -336,6 +338,7 @@ covered = "Karta je překrytá"
 empty_column = "Zaplňte prázdné sloupce"
 not_enough_space = "Málo volného místa"
 not_a_pair = "Nesčítají se do 13"
+no_partner = "Žádná volná karta nedá 13"
 invalid_sequence = "Nelze přesunout jako řadu"
 too_many_cards = "Příliš mnoho karet k přesunu"
 no_quick = "Tady rychlý tah není"

@@ -251,3 +251,96 @@ fn answering_the_banner_shows_the_whole_notice_and_the_keys_in_every_locale() {
     }
     set_locale(Locale::EnUs);
 }
+
+fn banner_at(locale: Locale, not_now: bool) -> Harness {
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(Settings {
+                locale,
+                ..Settings::for_caps(&TRUE_COLOR)
+            }),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        100,
+        30,
+    );
+    h.press(KeyCode::Tab);
+    if not_now {
+        h.press(KeyCode::Tab);
+    }
+    h
+}
+
+fn observed(h: &mut Harness) -> String {
+    let text = h.text();
+    format!(
+        "{:?}|{:?}|{}|{}|{text}",
+        h.app.screen(),
+        h.app.modal(),
+        h.app.settings().low_vision,
+        h.app.settings().low_vision_offered,
+    )
+}
+
+#[test]
+fn banner_footer_names_select_and_back_and_clicks_match_keys_on_both_buttons() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let select = format!("Enter {}", t("help.action.select"));
+        let tab = format!("Tab {}", t("menu.footer.language"));
+        let back = format!("Esc {}", t("help.action.back"));
+        let help = format!("? {}", t("help.action.help"));
+        let quit = t("help.action.quit").into_owned();
+        let open = t("menu.footer.open").into_owned();
+
+        for (not_now, buttons) in [
+            (
+                false,
+                vec![
+                    (KeyCode::Enter, &select),
+                    (KeyCode::Esc, &back),
+                    (KeyCode::Char('?'), &help),
+                ],
+            ),
+            (
+                true,
+                vec![
+                    (KeyCode::Enter, &select),
+                    (KeyCode::Tab, &tab),
+                    (KeyCode::Esc, &back),
+                    (KeyCode::Char('?'), &help),
+                ],
+            ),
+        ] {
+            let mut probe = banner_at(locale, not_now);
+            let footer = probe.lines().last().cloned().unwrap_or_default();
+            assert!(!footer.contains(&quit), "{locale:?} {not_now}: {footer:?}");
+            assert!(!footer.contains(&open), "{locale:?} {not_now}: {footer:?}");
+            assert_eq!(
+                footer.contains(&tab),
+                not_now,
+                "{locale:?} {not_now}: {footer:?}"
+            );
+            for (key, label) in buttons {
+                assert!(
+                    footer.contains(label.as_str()),
+                    "{locale:?} {not_now}: missing {label:?} in {footer:?}"
+                );
+                let mut by_key = banner_at(locale, not_now);
+                let mut by_click = banner_at(locale, not_now);
+                let Some((col, row)) = by_click.find(label) else {
+                    panic!("{locale:?} {not_now}: {label:?} not found");
+                };
+                by_key.press(key);
+                by_click.click(col + 1, row);
+                assert_eq!(
+                    observed(&mut by_click),
+                    observed(&mut by_key),
+                    "{locale:?} {not_now}: clicking {label:?} differed from {key:?}"
+                );
+            }
+        }
+    }
+    set_locale(Locale::EnUs);
+}

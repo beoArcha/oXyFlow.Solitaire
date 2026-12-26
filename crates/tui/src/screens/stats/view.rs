@@ -36,7 +36,7 @@ fn block_x(area: Rect, width: u16) -> u16 {
     area.x + area.width.saturating_sub(width) / 2
 }
 
-/// One history row: the focus marker, then the cells; the result cell takes its own style.
+/// One history row: its marker, then the cells; the result cell takes its own style.
 fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) -> Line<'static> {
     let mut spans = vec![Span::styled(format!("{marker_text} "), plain)];
     for (column, cell) in cells.iter().enumerate() {
@@ -54,10 +54,10 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
 }
 
 /// The key line of the statistics footer: the moving hint, the Tab hint, the action buttons,
-/// Esc and Help. When the whole row does not fit in `width` columns, the moving hint goes first and
+/// Esc and Help. Enter is named after what it does at `stop`. When the whole row does not fit in `width` columns, the moving hint goes first and
 /// the Tab hint second; the buttons always stay, and the keys of the hints are listed in the help
 /// window that the last button opens.
-fn key_line(has_records: bool, width: u16) -> Vec<Segment> {
+fn key_line(has_records: bool, stop: Stop, width: u16) -> Vec<Segment> {
     let mut entries: Vec<Segment> = Vec::new();
     let mut droppable = 0;
     if has_records {
@@ -68,9 +68,13 @@ fn key_line(has_records: bool, width: u16) -> Vec<Segment> {
         entries.push(tab);
         droppable += 1;
     }
+    if (has_records || stop != Stop::List)
+        && let Some(enter) = footer::key_button(Nav::Select, enter_label(stop))
+    {
+        entries.push(enter);
+    }
     if has_records {
         for (action, label) in [
-            (Action::Nav(Nav::Select), "stats.footer_replay"),
             (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
             (
                 Action::Stats(StatsCommand::CheckWinnable),
@@ -93,6 +97,16 @@ fn key_line(has_records: bool, width: u16) -> Vec<Segment> {
         entries.push(help);
     }
     footer::fit_row(entries, droppable, width, SEGMENT_GAP)
+}
+
+const fn enter_label(stop: Stop) -> &'static str {
+    match stop {
+        Stop::List | Stop::Button(Button::Replay) => "stats.footer_replay",
+        Stop::Button(Button::Copy) => "stats.footer_copy",
+        Stop::Button(Button::Check) => "stats.footer_check",
+        Stop::Button(Button::CheckAll) => "stats.footer_check_all",
+        Stop::Button(Button::Back) => "stats.footer_back",
+    }
 }
 
 fn button_label(button: Button) -> String {
@@ -161,7 +175,7 @@ impl StatsScreen {
         self.footer = footer::draw(
             frame,
             footer_area,
-            &key_line(!self.records.is_empty(), footer_area.width),
+            &key_line(!self.records.is_empty(), self.stop, footer_area.width),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,
@@ -257,7 +271,8 @@ impl StatsScreen {
             let (Some(record), Ok(row)) = (self.records.get(index), u16::try_from(offset)) else {
                 break;
             };
-            let focused = list_focused && index == self.list.selected();
+            let selected = index == self.list.selected();
+            let focused = list_focused && selected;
             let (plain, result) = if focused && !self.other_pane_focused {
                 (ctx.theme.focus(), ctx.theme.focus())
             } else if focused {
@@ -272,7 +287,12 @@ impl StatsScreen {
             };
             let cell = Rect::new(x, list_area.y + row, row_width, 1);
             let cells = history_columns(record, ctx.glyphs, short, zone);
-            let line = row_line(marker(ctx, focused), &cells, plain, result);
+            let mark = if selected && !list_focused {
+                ctx.glyphs.selected
+            } else {
+                marker(ctx, focused)
+            };
+            let line = row_line(mark, &cells, plain, result);
             frame.render_widget(Paragraph::new(line), cell);
             self.rows.push((index, cell));
         }

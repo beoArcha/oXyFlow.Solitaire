@@ -25,7 +25,7 @@ use crate::widgets::footer::FooterMap;
 #[cfg(test)]
 use crate::widgets::footer::KeyHint;
 use crate::widgets::menu_list::Highlight;
-use oxysol_core::{Catalog, GameOptions, Variant};
+use oxysol_core::{Catalog, GameFamily, GameOptions, Variant};
 
 mod draw;
 mod favourites;
@@ -40,11 +40,9 @@ mod targets;
 mod toggles;
 
 use list::ListView;
-#[cfg(any(feature = "dev", test))]
-use rows::FocusItem;
-use rows::Row;
 #[cfg(feature = "dev")]
 use rows::items;
+use rows::{FocusItem, Heading, Row};
 
 #[cfg(test)]
 pub(crate) const FOOTER: [KeyHint; 5] = [
@@ -284,6 +282,21 @@ impl GameSelect {
                     .focused_row(&rows, favourites)
                     .unwrap_or(NO_FOCUSED_ROW)
             }
+        }
+    }
+
+    /// The family of the focused row of the list, also while a toggle under it has the keys. `None`
+    /// on the favourites heading, whose games may come from several families.
+    pub(crate) fn focused_family(
+        &self,
+        favourites: &[Variant],
+        folded: &[GameGroup],
+    ) -> Option<GameFamily> {
+        let rows = rows::build(self.catalog, favourites, folded, self.query());
+        match self.list.focused_item(&rows, favourites)? {
+            FocusItem::Variant(variant) => Some(variant.family()),
+            FocusItem::Heading(Heading::Family(family)) => Some(family),
+            FocusItem::Heading(Heading::Favourites) => None,
         }
     }
 

@@ -141,6 +141,8 @@ full_screen_windows_terminal = "Повний екран: F11 або Alt+Enter"
 full_screen_linux = "Повний екран: натисни F11"
 full_screen_macos = "Повний екран: натисни Ctrl+Cmd+F"
 
+no_partner = "Жодна вільна карта не дає з нею 13."
+
 [error]
 unsupported = "Неприпустимий хід: не в цій грі."
 no_such_pile = "Неприпустимий хід: немає стосу."
@@ -336,6 +338,7 @@ covered = "Карта прикрита"
 empty_column = "Спершу заповни стовпці"
 not_enough_space = "Замало вільного місця"
 not_a_pair = "Сума не 13"
+no_partner = "Жодна вільна карта не дає 13"
 invalid_sequence = "Це не рухомий ряд"
 too_many_cards = "Забагато карт"
 no_quick = "Немає швидкого ходу"

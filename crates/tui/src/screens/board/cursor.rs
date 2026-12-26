@@ -114,11 +114,19 @@ impl Cursor {
         true
     }
 
+    /// Lifts the focus by one card; `false` at the top card.
+    pub(super) fn shallower(&mut self) -> bool {
+        let shallower = self.depth > 1;
+        if shallower {
+            self.depth -= 1;
+        }
+        shallower
+    }
+
     /// Shrinks the run by one card, or from the top card to the whole run. `false` when the pile
     /// offers only one card.
     pub(super) fn run_less(&mut self, snapshot: &PileSnapshot) -> bool {
-        if self.depth > 1 {
-            self.depth -= 1;
+        if self.shallower() {
             return true;
         }
         let limit = max_depth(snapshot);

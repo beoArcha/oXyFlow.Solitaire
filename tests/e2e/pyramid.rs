@@ -1,10 +1,12 @@
 //! Pyramid: the pairs of thirteen, the passes through the stock and what wins under the relaxed
 //! and the classic rules, by keys and by mouse.
 
-use oxysol_core::PileRef;
+use oxysol_core::{Move, PileRef};
+use oxysol_tui::crossterm::event::KeyCode;
 
 use crate::support::board::{
-    assert_header, assert_hidden, assert_now, cards_in, folder, moves, open_deal, returning,
+    assert_header, assert_hidden, assert_now, cards_in, click_pile, focus_pile, folder, moves,
+    open_deal, returning,
 };
 use crate::support::deals::positions::{
     PYRAMID_CLASSIC_CARDS_LEFT, PYRAMID_CLASSIC_START, PYRAMID_CLASSIC_STOCK_OUT,
@@ -43,6 +45,41 @@ fn j_pyr_01_free_cards_leave_in_pairs_of_thirteen_and_a_king_alone() {
                 assert_eq!(cards_face_up(&mut h), before - removed + TOP_REMOVED);
                 assert!(h.app.board().marks().selected.is_none());
             }
+        }
+    }
+}
+
+#[test]
+fn j_pyr_01_a_free_card_without_a_partner_says_no_free_card_makes_thirteen() {
+    for deal in [&PYRAMID_RELAXED_START, &PYRAMID_CLASSIC_START] {
+        for hand in Hand::BOTH {
+            let folder = folder();
+            let mut h = open_deal(folder.path(), deal, returning(|_| {}), 0);
+            let legal = h
+                .app
+                .board()
+                .session()
+                .expect("a game runs")
+                .legal_moves()
+                .to_vec();
+            let lonely = (0..7)
+                .map(|index| PileRef::Pyramid { row: 6, index })
+                .find(|pile| {
+                    !legal.iter().any(|mv| {
+                        matches!(mv, Move::Remove { first, second }
+                            if first == pile || *second == Some(*pile))
+                    })
+                })
+                .expect("the deal has a free card without a partner");
+            match hand {
+                Hand::Keys => {
+                    h.press_until(KeyCode::Tab, |h| focus_pile(h) == Some(lonely));
+                    h.press(KeyCode::Enter);
+                }
+                Hand::Mouse => click_pile(&mut h, lonely),
+            }
+            assert_now(&mut h, "× No free card makes 13 with this one.");
+            assert_eq!(moves(&h), 0);
         }
     }
 }

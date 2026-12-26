@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Plein écran : appuie sur F11 ou Alt+Enter"
 full_screen_linux = "Plein écran : appuie sur F11"
 full_screen_macos = "Plein écran : appuie sur Ctrl+Cmd+F"
 
+no_partner = "Aucune carte libre ne fait 13 avec elle."
+
 [error]
 unsupported = "Coup illégal : impossible dans ce jeu."
 no_such_pile = "Coup illégal : aucune pile de ce type."
@@ -335,6 +337,7 @@ covered = "La carte est recouverte"
 empty_column = "Colonnes vides à remplir"
 not_enough_space = "Pas assez d'espace libre"
 not_a_pair = "La somme ne fait pas 13"
+no_partner = "Aucune carte libre ne fait 13"
 invalid_sequence = "Suite non déplaçable"
 too_many_cards = "Trop de cartes à la fois"
 no_quick = "Aucun coup rapide"

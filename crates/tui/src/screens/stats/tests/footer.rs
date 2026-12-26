@@ -1,3 +1,5 @@
+use ratatui::crossterm::event::KeyCode;
+
 use super::support::{open_stats, three_games};
 use crate::action::{Action, Nav, Screen, StatsCommand};
 use crate::i18n::{Locale, set_locale, t, t_keys};
@@ -49,12 +51,23 @@ fn open(locale: Locale, width: u16, height: u16) -> Harness {
 fn every_offered_language_shows_all_actions_uncut_at_100_by_30() {
     for locale in Locale::offered() {
         let mut h = open(locale, 100, 30);
-        let footer = h.lines().last().cloned().unwrap_or_default();
-        for expected in actions() {
-            assert!(
-                footer.contains(&expected),
-                "{locale:?} 100x30: {expected:?} is not in the footer {footer:?}"
-            );
+        for enter in [
+            "stats.footer_replay",
+            "stats.footer_replay",
+            "stats.footer_copy",
+            "stats.footer_check",
+            "stats.footer_check_all",
+            "stats.footer_back",
+        ] {
+            let footer = h.lines().last().cloned().unwrap_or_default();
+            let others = actions().into_iter().skip(1);
+            for expected in others.chain([entry(Nav::Select, enter)]) {
+                assert!(
+                    footer.contains(&expected),
+                    "{locale:?} 100x30: {expected:?} is not in the footer {footer:?}"
+                );
+            }
+            h.press(KeyCode::Tab);
         }
         assert_eq!(h.app.screen(), Screen::Stats);
     }

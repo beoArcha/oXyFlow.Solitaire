@@ -36,6 +36,7 @@ fn render_docked(
     side: DockSide,
     locale: Locale,
     scroll: u16,
+    focused: bool,
 ) -> (Terminal<TestBackend>, Rect) {
     i18n::set_locale(locale);
     let caps = TRUE_COLOR;
@@ -60,7 +61,7 @@ fn render_docked(
     };
     let rect = dock::split(screen, side).map_or(Rect::default(), |(rect, _)| rect);
     let state = DockState {
-        focused: true,
+        focused,
         ..DockState::default()
     };
     let mut help = HelpWindow::new();
@@ -200,7 +201,7 @@ fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
         }
     }
     let max = dock::max_scroll(&HelpWindow::new(), rect);
-    let (terminal, drawn) = render_docked(screen, side, locale, 0);
+    let (terminal, drawn) = render_docked(screen, side, locale, 0, true);
     let first = dock_lines(&terminal, drawn).join("\n");
     let sections = help::sections();
     let first_title = sections.first().map(|section| section.title.as_str());
@@ -209,7 +210,7 @@ fn assert_all_keys_render_at(screen: Rect, side: DockSide, locale: Locale) {
         "{} {screen:?} {side:?}: first page misses its first section",
         locale.id()
     );
-    let (terminal, drawn) = render_docked(screen, side, locale, max);
+    let (terminal, drawn) = render_docked(screen, side, locale, max, true);
     let last = dock_lines(&terminal, drawn).join("\n");
     let last_text = rows.last().map(|row| row.text.trim()).unwrap_or_default();
     assert!(
@@ -234,7 +235,7 @@ fn rendered_row_uses_theme_tokens_and_places_short_key_and_description_together(
     let accent = theme.color(Token::Accent);
     let text = theme.color(Token::Text);
     for (screen, side) in [(SIZES[0], DockSide::Left), (SIZES[3], DockSide::Right)] {
-        let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0);
+        let (terminal, rect) = render_docked(screen, side, Locale::EnUs, 0, true);
         let lines = dock_lines(&terminal, rect);
         let stock_key = primary_key(BoardCommand::Stock).unwrap_or_default();
         let stock_desc = t(BoardCommand::Stock.label_key());
@@ -289,5 +290,49 @@ fn docked_help_scrolls_by_keyboard_and_mouse_and_closes_at_130_by_30() {
         let close = dock::close_rect(rect);
         h.click(close.x, close.y);
         assert!(h.app.modal().is_none());
+    }
+}
+
+#[test]
+fn unfocused_dock_draws_muted_border_and_unfocused_close_button() {
+    use ratatui::style::Modifier;
+
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let close_style = theme.style(Token::Accent, Token::Surface);
+    let focused_close = theme.focused_button();
+    for (focused, border_token, close_expected) in [
+        (false, Token::Border, close_style),
+        (true, Token::BorderFocus, focused_close),
+    ] {
+        let (terminal, rect) = render_docked(SIZES[1], DockSide::Right, Locale::EnUs, 0, focused);
+        let buffer = terminal.backend().buffer();
+        let border_cell = &buffer[(rect.x, rect.y)];
+        assert_eq!(
+            border_cell.fg,
+            theme.color(border_token),
+            "focused={focused}: border fg"
+        );
+        let close = dock::close_rect(rect);
+        let close_cell = &buffer[(close.x, close.y)];
+        assert_eq!(
+            Some(close_cell.fg),
+            close_expected.fg,
+            "focused={focused}: close fg"
+        );
+        assert_eq!(
+            Some(close_cell.bg),
+            close_expected.bg,
+            "focused={focused}: close bg"
+        );
+        assert_eq!(
+            close_cell.modifier.contains(Modifier::REVERSED),
+            focused,
+            "focused={focused}: close reversed"
+        );
+        assert_eq!(
+            close_cell.modifier.contains(Modifier::BOLD),
+            focused,
+            "focused={focused}: close bold"
+        );
     }
 }

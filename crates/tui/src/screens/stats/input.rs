@@ -1,6 +1,6 @@
-//! Keyboard and mouse handling of the statistics screen: Tab and Shift+Tab move the focus, Up and
-//! Down (and Home, End, PgUp, PgDn) move through the list, Enter activates the focused element,
-//! `c` copies the seed, `w` and `W` check winnability, Esc goes back; the wheel and scroll bar
+//! Keyboard and mouse handling of the statistics screen: Tab and Shift+Tab move the focus, Left and
+//! Right move it along the buttons, Up and Down (and Home, End, PgUp, PgDn) move through the list,
+//! Enter activates the focused element, `c` copies the seed, `w` and `W` check winnability, Esc goes back; the wheel and scroll bar
 //! scroll, a click selects a row or presses a button.
 
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
@@ -23,9 +23,7 @@ impl StatsScreen {
         }
     }
 
-    /// Handles a key press mapped to `action`: Tab and Shift+Tab move the focus, Up and Down (and
-    /// Home, End, PgUp, PgDn) move through the list, Enter activates the focused element, `c`
-    /// copies the seed, `w` and `W` check winnability, Esc goes back.
+    /// Handles a key press mapped to `action`, with the keys the module names.
     pub fn handle(&mut self, _key: &KeyEvent, action: Option<StatsInput>) -> Effect {
         let Some(action) = action else {
             return Effect::None;
@@ -45,9 +43,9 @@ impl StatsScreen {
                     Nav::PageDown => self.move_selection(|list, len| list.page_by(false, len)),
                     Nav::Home => self.move_selection(|list, len| list.select(0, len)),
                     Nav::End => self.move_selection(|list, len| list.select(len, len)),
-                    Nav::Left
-                    | Nav::Right
-                    | Nav::FocusNext
+                    Nav::Left => self.step_button(false),
+                    Nav::Right => self.step_button(true),
+                    Nav::FocusNext
                     | Nav::FocusPrevious
                     | Nav::Quit
                     | Nav::ForceQuit

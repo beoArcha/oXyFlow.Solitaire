@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Tam ekran: F11 veya Alt+Enter'a basın"
 full_screen_linux = "Tam ekran: F11'e basın"
 full_screen_macos = "Tam ekran: Ctrl+Cmd+F'ye basın"
 
+no_partner = "Hiçbir serbest kart bununla 13 etmiyor."
+
 [error]
 unsupported = "Geçersiz hamle: bu oyunda yok."
 no_such_pile = "Geçersiz hamle: böyle deste yok."
@@ -335,6 +337,7 @@ covered = "Kart örtülü"
 empty_column = "Önce boş sütunları doldurun"
 not_enough_space = "Yeterli boş yer yok"
 not_a_pair = "Toplamları 13 etmiyor"
+no_partner = "Hiçbir serbest kart 13 etmiyor"
 invalid_sequence = "Taşınabilir dizi değil"
 too_many_cards = "Taşınacak çok fazla kart"
 no_quick = "Hızlı taşıma yok"

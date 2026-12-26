@@ -307,8 +307,8 @@ and the board stay exactly as they were; `Esc`, `n` or "No" clears the layer, "Y
 `Nav::FocusNext` (Tab) and `Nav::FocusPrevious` (Shift+Tab, `KeyCode::BackTab`) are
 rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
 ring in reading order that wraps at both ends (`BannerInput` in the first-start low-vision banner also lets `Tab` and `Shift+Tab` exit back to the menu); `widgets/focus.rs` holds the shared step, marker and button style.
-Rings: main menu language selector, then its items (initial focus stays on the first item); New game from seed: its game list, then the seed options (type a seed, played seeds, random replay, difficulty levels); on the typing page the field, Continue, Back; game selection list (headings and variants), then the undo toggle and the winnable-deals toggle; settings
-rows (by Up/Down within the active tab; Tab and Shift+Tab switch settings tabs, O-103); statistics list, Play this seed again, Copy seed, Back; the board's piles (Stock, Waste, Foundations,
+Rings: main menu items, the low-vision offer (when shown), and the language selector (initial focus stays on the first item; `Tab` and `Shift+Tab` step between those parts while keeping the menu row, and the footer shows `Tab Language` only while the next `Tab` goes straight to the language selector); New game from seed: its game list, then the seed options (type a seed, played seeds, random replay, difficulty levels); on the typing page the field, Continue, Back; game selection list (headings and variants), then the undo toggle and the winnable-deals toggle; settings
+rows (by Up/Down within the active tab; Tab and Shift+Tab switch settings tabs, O-103); statistics list, Play this seed again, Copy seed, Check, Check all, Back (`Left`/`Right` step between buttons when a button has focus, wrapping at both ends); the board's piles (Stock, Waste, Foundations,
 Cells, tableau columns, then pyramid rows; `cursor::cycle`); the buttons of confirm, win, no moves, alert and pause
 (Tab toggles the two-button dialogs). The help window walks its parts with Tab and Shift+Tab (see How to play). Enter and Space
 press the focused element; Up/Down (lists) and Left/Right (value or button row) keep their meaning. Typed
@@ -352,13 +352,19 @@ run stay marked and show their focus again with F6 (P8-66). The wheel and clicks
 and a pointer passing over it do not. Drags and the release belong to the side of the left press they follow, so a card let go
 over the window goes back to its pile and a held scroll thumb follows the pointer past its edge; the arrows
 of its tab and game rows and its Close button are clickable. Focus shows without colour: the title carries
-a marker and reversed text.
+a marker and reversed text. While the board keeps the keys, the docked border uses `Token::Border` and `Close [Esc]` uses
+`Token::Accent` without bold or reverse; both switch to focus styling (`Token::BorderFocus` and `focused_button()`) only
+when `F6` or a click focuses the window. When the padded footer is too narrow for both hints beside `Close [Esc]` (such as
+at 130 columns), it drops `d Dock` and keeps `F6 Focus`, because nothing else in the window names the focus key while the
+placement button still shows the dock key.
 
 ### Language selector (P3-37)
 
 The top-left corner of the main menu (`widgets/language_picker/`, state `LanguagePicker`,
-drawn by `MainMenu::draw_items` last, over the logo area). It is a ring element before the items (Tab from the last item and
-Shift+Tab from the first reach it; Tab and Shift+Tab leave it) and carries the marker and the focus style like any other.
+drawn by `MainMenu::draw_items` last, over the logo area). `Tab` and `Shift+Tab` go between the items list, the low-vision
+offer when shown, and the selector (keeping the menu row); `Up` from the first item reaches the selector, and `Down` from
+the last reaches the offer when shown, else wraps to the first item. While a button of the low-vision offer has the focus,
+the footer shows `Enter Select` and `Esc Back` (plus `Tab Language` when focused on `Not now`). The selector carries the marker and the focus style like any other.
 Layout in Unicode with colors: `◄ [flag] ► ▼` over two rows (the flag is 4 × 2 cells of `▀` with foreground and background
 from the 4 × 4 pixel grid of `i18n::flags::flag(locale)`, the language code under the right arrow). In ASCII glyph mode or at
 16 colors the code replaces the flag: `< EN > v` in ASCII, `◄ EN ► ▼` at 16 colors with Unicode. The side arrows are drawn only
@@ -415,8 +421,7 @@ function re-exported by the overlay module, so the release build has no site API
 the generated rules pages share one unwrapped block list from `how_to_play/content.rs`; a `dev`-only
 `site_rules` accessor returns the default page, the non-default option values with the rule lines they
 change, and the menu hints for each family, re-exported by the overlay module. It opens through `Effect::HowToPlay` (main-menu item
-"How to play", and `Nav::Rules`, key `i`, handled by `App` on every screen like `Nav::Help`); `App`
-picks the game of the board's session, else Klondike. Keys: Tab cycles the tabs, Left/Right switches
+"How to play", and `Nav::Rules`, key `i`, handled by `App` on every screen like `Nav::Help`); `App` picks the family of the focused row in a game list (both `New game` and `New game from seed`, including a family heading, even with a game paused behind it), or of the chosen game on the seed screen, else the game of the board's session, else Klondike. Keys: Tab cycles the tabs, Left/Right switches
 games in Rules, Up/Down/PgUp/PgDn/Home/End and the wheel scroll, Esc/Enter/Close close; arrows, tabs and
 Close are clickable.
 *Selector keys (O-74) and styles (O-75):* the Rules tab has no focus rows: Tab and Shift+Tab switch the main Help
@@ -906,7 +911,7 @@ assist line of the selected game (P4-06; `stats/assist.rs`): the share of automa
 run of quick moves, the auto-finish moves and the tag "assisted game"; the check keys show instead for a row without counted
 moves. The summary has an "Assisted" column (finished games above the threshold) from 110 columns. Enter replays the selected row (`Effect::Replay` with its variant, seed, rule options and undo mode), `c` copies the seed
 (`Effect::CopySeed`); both are buttons too, as is Back; Up/Down/PgUp/PgDn/Home/End and the wheel move the
-selection; the selected row is marked with the focus glyphs. `App::copy_seed` calls `Clipboard::copy` and tells
+selection; the selected row is marked with the focus glyphs. `Left` and `Right` move between the buttons while a button has the focus (wrapping at both ends and leaving the list alone). While a button has the focus, the selected history row keeps a non-color mark (`●`, `*` in ASCII). The footer's `Enter` label matches what `Enter` does at the focused element (`Play again`, `Copy seed`, `Check`, `Check all`, or `Back`). `App::copy_seed` calls `Clipboard::copy` and tells
 the screen, which announces "Seed N copied" or "Could not copy the seed — it is shown here: N" on its status
 line; the seed is always visible as text. Move count rule: a game's `moves` is `Session::moves_made()` when it
 ends — each executed move counts once, an undo takes one back, a redo puts it again, a restart resets it.
@@ -1015,9 +1020,9 @@ no target (a king in Pyramid) applies immediately. A Pyramid pair is picked from
 The cursor is a pile plus a depth (cards from the top; only a
 column has more than one). Left/Right/Up/Down go to the nearest pile in that direction by
 `BoardGeometry` (a row counts twice a column, off-axis piles are penalized). Up deepens the focus
-inside a column and leaves it upwards at the deepest card; Down and `-` lift it, and from the top card
-jump to the deepest one; `+` deepens and, at the deepest card, returns to the top one. Only a pile with
-more than one card wraps; a one-card pile lets Down leave it. Empty Pyramid positions are skipped. Enter/Space on a
+inside a column and leaves it upwards at the deepest card; Down lifts it and, from the top card, leaves the column
+downwards (it never wraps to the deepest card). Only `-` and `+` wrap inside a pile with more than one card: `-` lifts
+and jumps from the top card to the deepest one; `+` deepens and, at the deepest card, returns to the top one. Empty Pyramid positions are skipped. In Pyramid, pressing Enter, `a`, or clicking a free card that has no free partner shows `board.status.no_partner` (`No free card makes 13 with this one.`). In the FreeCell family, selecting cards that do not form a movable sequence returns `MoveError::InvalidSequence` rather than `CountOutOfRange`. Enter/Space on a
 pile picks, on a target drops, on the stock draws (a click too; with a Pyramid card in hand whose partner lies on
 the stock, the stock is a target); a drop on a pile that is not a target is tried
 against the engine and shows its `MoveError` message. A drag released where the card cannot go puts it back, with the message
@@ -1198,7 +1203,7 @@ never replace, visible feedback.
 game calls `finish_game(Won)` and `clear_game`; dealing over a save calls `finish_game(Abandoned)`
 first. Every way to a new game (the game list, the seed pages, the statistics, `n`, the command line) is `Effect::Start`, `Replay` or `SameSeed`
 and meets one check, `App::deal_or_ask`: when the unfinished game has a move, it asks `menu.confirm.start_over_saved` (on the board `board.confirm.new_game`) and deals only
-after Yes, through `Effect::GiveUp`; without a move, or after a win, it deals at once. Restart on the board and in the pause dialog follows the same rule in `BoardScreen::restart_or_ask`; each finished game is logged at `info`; quitting keeps the save. A corrupt or incompatible save at startup, or one that
+after Yes, through `Effect::GiveUp`; without a move, or after a win, it deals at once. Answering No or Esc to `menu.confirm.start_over_saved` returns to the same game list or seed page and focused row (`MainMenu::show_items` closes it only once the board opens). Restart on the board and in the pause dialog follows the same rule in `BoardScreen::restart_or_ask`; each finished game is logged at `info`; quitting keeps the save. A corrupt or incompatible save at startup, or one that
 `Session::restore` rejects, logs the save metadata and full error cause chain at `warn`, gives one alert, `clear_game` (and `Abandoned` for a known id) and the
 menu. A failed write is logged once and alerts once per operation until that write succeeds
 again; the game goes on. `oxysol-tui`

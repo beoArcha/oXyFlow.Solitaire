@@ -142,7 +142,7 @@ fn handle_input(
             }
             (BannerButton::Yes, false) => {
                 *focused = None;
-                BannerOutcome::LeaveAbove
+                BannerOutcome::LeaveToMenu
             }
             (BannerButton::NotNow, true) => {
                 *focused = None;

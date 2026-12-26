@@ -1,6 +1,6 @@
 use super::*;
 use crate::moves::MoveError::{
-    CountOutOfRange, EmptySource, NoSuchPile, TargetRejects, Unsupported,
+    CountOutOfRange, EmptySource, InvalidSequence, NoSuchPile, TargetRejects, Unsupported,
 };
 
 #[test]
@@ -112,7 +112,7 @@ fn a_run_moves_as_one_and_a_part_of_it_too() {
 }
 
 #[test]
-fn counts_outside_the_run_are_out_of_range() {
+fn counts_outside_the_column_are_out_of_range_and_loose_cards_are_no_sequence() {
     let mut game = table();
     game.columns[0] = cards("9C 8C 7H 6S");
     game.columns[1] = cards("8S");
@@ -121,8 +121,9 @@ fn counts_outside_the_run_are_out_of_range() {
         let mv = transfer(tab(0), tab(1), count);
         assert_rejected(&game, mv, CountOutOfRange { count });
     }
+    assert_rejected(&game, transfer(tab(0), tab(1), 4), InvalidSequence);
     let below_the_run = transfer(tab(2), tab(1), 2);
-    assert_rejected(&game, below_the_run, CountOutOfRange { count: 2 });
+    assert_rejected(&game, below_the_run, InvalidSequence);
     let zero = transfer(tab(2), tab(1), 0);
     assert_rejected(&game, zero, CountOutOfRange { count: 0 });
 }

@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Vollbild: F11 oder Alt+Enter drücken"
 full_screen_linux = "Vollbild: F11 drücken"
 full_screen_macos = "Vollbild: Ctrl+Cmd+F drücken"
 
+no_partner = "Keine freie Karte ergibt mit ihr 13."
+
 [error]
 unsupported = "Ungültiger Zug: Hier nicht möglich."
 no_such_pile = "Ungültiger Zug: Kein solcher Stapel."
@@ -335,6 +337,7 @@ covered = "Die Karte ist überdeckt"
 empty_column = "Leere Spalten füllen"
 not_enough_space = "Zu wenig freier Platz"
 not_a_pair = "Die Summe ergibt nicht 13"
+no_partner = "Keine freie Karte ergibt 13"
 invalid_sequence = "Keine bewegbare Folge"
 too_many_cards = "Zu viele Karten auf einmal"
 no_quick = "Kein schneller Zug"

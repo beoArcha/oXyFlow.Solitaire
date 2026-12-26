@@ -77,7 +77,7 @@ fn the_main_menu_marks_the_focused_item_in_both_glyph_sets() {
 fn the_seed_entry_marks_the_field_and_the_focused_button() {
     each_setup(|locale, caps| {
         let mut h = harness(locale, caps, Vec::new());
-        h.press(KeyCode::Tab);
+        h.press(KeyCode::Down);
         h.press(KeyCode::Enter);
         h.press(KeyCode::Enter);
         h.press(KeyCode::Enter);
@@ -109,7 +109,7 @@ fn the_settings_mark_one_row_at_a_time() {
     each_setup(|locale, caps| {
         let mut h = harness(locale, caps, Vec::new());
         for _ in 0..3 {
-            h.press(KeyCode::Tab);
+            h.press(KeyCode::Down);
         }
         h.press(KeyCode::Enter);
         h.press(KeyCode::Tab);
@@ -128,7 +128,7 @@ fn the_statistics_mark_the_list_and_then_the_buttons() {
     each_setup(|locale, caps| {
         let mut h = harness(locale, caps, vec![played_game()]);
         for _ in 0..2 {
-            h.press(KeyCode::Tab);
+            h.press(KeyCode::Down);
         }
         h.press(KeyCode::Enter);
         h.press(KeyCode::Tab);

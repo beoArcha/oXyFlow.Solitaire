@@ -58,20 +58,22 @@ fn j_mnu_01_the_items_and_the_selector_form_one_focus_ring() {
     for item in ITEMS {
         assert_eq!(focused(&mut h).as_deref(), Some(item));
         assert!(!selector_focused(&mut h));
-        h.press(KeyCode::Tab);
-    }
-    assert!(selector_focused(&mut h));
-    assert_eq!(focused(&mut h), None);
-    h.press(KeyCode::Tab);
-    assert_eq!(focused(&mut h).as_deref(), Some(ITEMS[0]));
-
-    for back in [KeyCode::BackTab, KeyCode::Up] {
-        h.press(back);
-        assert!(selector_focused(&mut h));
-        for item in ITEMS.iter().rev() {
-            h.press(back);
-            assert_eq!(focused(&mut h).as_deref(), Some(*item));
+        for tab in [KeyCode::Tab, KeyCode::BackTab] {
+            assert!(h.text().contains("Tab Language"));
+            h.press(tab);
+            assert!(selector_focused(&mut h));
+            assert_eq!(focused(&mut h), None);
+            h.press(tab);
+            assert_eq!(focused(&mut h).as_deref(), Some(item));
         }
+        h.press(KeyCode::Down);
+    }
+
+    h.press(KeyCode::Up);
+    assert!(selector_focused(&mut h));
+    for item in ITEMS.iter().rev() {
+        h.press(KeyCode::Up);
+        assert_eq!(focused(&mut h).as_deref(), Some(*item));
     }
     for item in ITEMS.iter().skip(1).chain([&ITEMS[0]]) {
         h.press(KeyCode::Down);

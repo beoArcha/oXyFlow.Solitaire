@@ -49,13 +49,14 @@ const REJECTIONS: [&str; 15] = [
     "board.error.merci_unavailable",
 ];
 
-const EVENTS: [&str; 6] = [
+const EVENTS: [&str; 7] = [
     "board.status.moved",
     "board.status.dealt",
     "board.status.removed",
     "board.status.undone",
     "board.status.redone",
     "board.status.restarted",
+    "board.status.no_partner",
 ];
 
 /// Rows of the main menu's language selector, whose arrows are not a focus marker of a list.
@@ -100,10 +101,6 @@ fn walk(h: &mut Harness, key: KeyCode) -> Vec<String> {
 
 fn rows(h: &mut Harness) -> Vec<String> {
     walk(h, KeyCode::Down)
-}
-
-fn rows_by_tab(h: &mut Harness) -> Vec<String> {
-    walk(h, KeyCode::Tab)
 }
 
 fn menu_without_banner() -> Harness {
@@ -254,12 +251,14 @@ fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
 }
 
 #[test]
-fn every_main_menu_item_is_reached_by_tab_and_settings_tabs_switch_by_tab() {
-    assert_eq!(
-        rows_by_tab(&mut menu_without_banner()),
-        rows(&mut menu_without_banner())
-    );
+fn main_menu_tab_jumps_to_language_and_settings_tabs_switch_by_tab() {
     let mut h = menu_without_banner();
+    let expected = rows(&mut menu_without_banner());
+    assert_eq!(expected.len(), 8);
+    h.press(KeyCode::Tab);
+    assert!(focused(&mut h).is_none());
+    h.press(KeyCode::Tab);
+    assert_eq!(focused(&mut h).as_deref(), Some(expected[0].as_str()));
     h.open_menu_entry("settings");
     assert!(
         h.text()

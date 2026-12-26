@@ -185,6 +185,55 @@ fn rules_opens_on_current_game_from_board() {
 }
 
 #[test]
+fn the_rules_follow_the_focused_row_of_the_game_list_and_of_its_headings() {
+    let mut h = harness(TRUE_COLOR);
+    h.open_menu_entry("new_game");
+    let rows = GameFamily::ALL.into_iter().flat_map(|family| {
+        let games = Variant::ALL
+            .iter()
+            .filter(move |game| game.family() == family);
+        std::iter::repeat_n(family, 1 + games.count())
+    });
+    h.press(KeyCode::Home);
+    h.press(KeyCode::Up);
+    for family in rows {
+        h.type_char('i');
+        assert_eq!(shown(&h), Some(family));
+        h.press(KeyCode::Esc);
+        h.type_char('?');
+        h.type_char('i');
+        assert_eq!(shown(&h), Some(family), "through the Keys tab");
+        h.press(KeyCode::Esc);
+        h.press(KeyCode::Down);
+    }
+}
+
+#[test]
+fn the_rules_on_the_seed_screen_open_for_the_chosen_game() {
+    let mut h = harness(TRUE_COLOR);
+    h.open_menu_entry("new_game_from_seed");
+    for _ in 0..20 {
+        if h.lines()
+            .iter()
+            .any(|l| l.contains('►') && l.contains("Spider, 1 suit"))
+        {
+            break;
+        }
+        h.press(KeyCode::Down);
+    }
+    h.press(KeyCode::Enter);
+    h.type_char('i');
+    assert_eq!(shown(&h), Some(GameFamily::Spider));
+    h.press(KeyCode::Esc);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Enter);
+    h.type_char('i');
+    assert_eq!(shown(&h), Some(GameFamily::Spider));
+}
+
+#[test]
 fn i_and_menu_item_show_rules_and_can_switch_to_keys() {
     let mut h = harness(TRUE_COLOR);
     h.type_char('i');

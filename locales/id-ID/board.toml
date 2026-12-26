@@ -139,6 +139,8 @@ full_screen_windows_terminal = "Layar penuh: tekan F11 atau Alt+Enter"
 full_screen_linux = "Layar penuh: tekan F11"
 full_screen_macos = "Layar penuh: tekan Ctrl+Cmd+F"
 
+no_partner = "Tak ada kartu bebas jadi 13 dengannya."
+
 [error]
 unsupported = "Langkah ilegal: tidak mungkin di sini."
 no_such_pile = "Langkah ilegal: tumpukan tidak ada."
@@ -334,6 +336,7 @@ covered = "Kartu tertutup kartu lain"
 empty_column = "Isi kolom kosong dulu"
 not_enough_space = "Ruang bebas tidak cukup"
 not_a_pair = "Tidak berjumlah 13"
+no_partner = "Tak ada pasangan berjumlah 13"
 invalid_sequence = "Rangkaian tidak valid"
 too_many_cards = "Terlalu banyak kartu"
 no_quick = "Tanpa langkah cepat"

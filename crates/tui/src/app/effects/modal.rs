@@ -5,7 +5,9 @@ use super::super::{App, Modal};
 use crate::audio::{AudioChannel, SoundCue};
 use crate::celebration;
 use crate::widgets::overlay::dock::DockState;
-use crate::widgets::overlay::{self, HelpTab, HelpWindow, HowToPlay, TextDialog, WinState};
+use crate::widgets::overlay::{
+    self, HelpTab, HelpWindow, HowToPlay, RulesContext, TextDialog, WinState,
+};
 
 impl App {
     pub(in crate::app) fn push_alert(&mut self, modal: Modal) {
@@ -33,10 +35,7 @@ impl App {
         if let Modal::Help(help) = &mut modal {
             let waste_key = self.settings.effective_waste_key();
             if help.tab == HelpTab::Keys {
-                let context = overlay::rules_context(
-                    self.screens.board.session(),
-                    self.settings.game_options,
-                );
+                let context = self.rules_context();
                 help.rules =
                     HowToPlay::with_options(context.rules, context.options).reached_from_help();
             }
@@ -73,9 +72,22 @@ impl App {
         Modal::Win(dialog)
     }
 
+    /// The game the Rules page opens on: the focused one in a list of games, even with a game
+    /// paused behind it, else the running game.
+    fn rules_context(&self) -> RulesContext {
+        let options = self.settings.game_options;
+        let focused = self
+            .screens
+            .active(self.screen)
+            .focused_family(&self.settings.favourites, &self.settings.folded_families);
+        match focused {
+            Some(family) => RulesContext::new(family, options),
+            None => overlay::rules_context(self.screens.board.session(), options),
+        }
+    }
+
     pub(super) fn open_how_to_play(&mut self) {
-        let context =
-            overlay::rules_context(self.screens.board.session(), self.settings.game_options);
+        let context = self.rules_context();
         let rules = HowToPlay::with_options(context.rules, context.options);
         self.open_modal(Modal::Help(HelpWindow::for_rules(rules)));
     }

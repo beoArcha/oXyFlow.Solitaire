@@ -18,6 +18,8 @@ use crate::text::{clip, width as text_width};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
+/// Pyramid: the chosen card is free, but no free card pairs with it.
+pub(super) const NO_PARTNER: &str = "board.status.no_partner";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";
 pub(super) const NOTHING_TO_REDO: &str = "board.status.nothing_to_redo";
 pub(super) const NO_HINT: &str = "board.status.no_hint";
@@ -160,8 +162,9 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 22] = [
+const REFUSALS: [&str; 23] = [
     NO_TARGETS,
+    NO_PARTNER,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
     NO_HINT,

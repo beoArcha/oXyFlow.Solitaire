@@ -2,9 +2,11 @@
 //! whether games can be won, by keys and by mouse.
 
 use oxysol_core::{DrawCount, GameOptions, StockPasses, Variant};
+use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::KeyCode;
+use oxysol_tui::settings::GlyphMode;
 use oxysol_tui::theme::Token;
-use oxysol_tui::{AssistCounters, Lane, Outcome, Screen, Zone};
+use oxysol_tui::{AssistCounters, Lane, Outcome, Screen, Settings, Zone};
 use tempfile::TempDir;
 
 use crate::support::board::{assert_hidden, assert_shown, dealt, folder, returning};
@@ -351,6 +353,99 @@ fn signs(h: &mut Harness) -> Vec<String> {
         found.collect()
     };
     rows.iter().map(sign).collect()
+}
+
+#[test]
+fn j_sta_03_04_buttons_take_left_and_right_keep_row_marked_and_name_enter() {
+    let games = [Played::won(KLONDIKE, 31), Played::won(Variant::Golf, 32)];
+    let unicode_caps = TerminalCaps {
+        color: ColorDepth::TrueColor,
+        unicode: true,
+        remote: false,
+    };
+    let ascii_caps = TerminalCaps {
+        color: ColorDepth::Ansi16,
+        unicode: false,
+        remote: false,
+    };
+    for (caps, glyph_mode, mark) in [
+        (unicode_caps, GlyphMode::Unicode, "● "),
+        (ascii_caps, GlyphMode::Ascii, "* "),
+    ] {
+        let folder = folder();
+        let setup = Setup {
+            caps,
+            stored_settings: Some(Settings {
+                low_vision_offered: true,
+                glyph_mode,
+                ..Settings::for_caps(&caps)
+            }),
+            ..returning(|_| {})
+        };
+        let mut h = setup.open(folder.path());
+        write_history(&h, &games);
+        h.click_on("Statistics");
+        assert_eq!(h.screen(), Screen::Stats);
+        h.press(KeyCode::Down);
+        h.press(KeyCode::Right);
+        h.press(KeyCode::Left);
+        assert_shown(&mut h, "31");
+        assert!(
+            h.lines()
+                .iter()
+                .all(|line| !line.trim_start().starts_with(mark)),
+            "list has focus marker before Tab"
+        );
+        h.press(KeyCode::Tab);
+        let marked_rows: Vec<String> = h
+            .lines()
+            .into_iter()
+            .filter(|line| line.trim_start().starts_with(mark))
+            .collect();
+        assert_eq!(marked_rows.len(), 1, "{marked_rows:?}");
+        assert!(marked_rows[0].contains("31"), "{marked_rows:?}");
+
+        let pointer = if caps.unicode { "►" } else { ">" };
+        for (button, enter_label) in [
+            ("[ Copy seed ]", "Enter Copy seed"),
+            ("[ Check ]", "Enter Check"),
+            ("[ Check all ]", "Enter Check all"),
+            ("[ Back ]", "Enter Back"),
+            ("[ Play this seed again ]", "Enter Play again"),
+        ] {
+            h.press(KeyCode::Right);
+            assert_shown(&mut h, &format!("{pointer} {button}"));
+            let footer = h.lines().last().cloned().unwrap_or_default();
+            assert!(footer.contains(enter_label), "{enter_label}: {footer}");
+        }
+        for (button, enter_label) in [
+            ("[ Back ]", "Enter Back"),
+            ("[ Check all ]", "Enter Check all"),
+            ("[ Check ]", "Enter Check"),
+            ("[ Copy seed ]", "Enter Copy seed"),
+            ("[ Play this seed again ]", "Enter Play again"),
+        ] {
+            h.press(KeyCode::Left);
+            assert_shown(&mut h, &format!("{pointer} {button}"));
+            let footer = h.lines().last().cloned().unwrap_or_default();
+            assert!(footer.contains(enter_label), "{enter_label}: {footer}");
+        }
+
+        h.click_on("[ Copy seed ]");
+        assert_shown(&mut h, &format!("{pointer} [ Copy seed ]"));
+        let footer = h.lines().last().cloned().unwrap_or_default();
+        assert!(footer.contains("Enter Copy seed"), "{footer}");
+        let marked_after_click: Vec<String> = h
+            .lines()
+            .into_iter()
+            .filter(|line| line.trim_start().starts_with(mark))
+            .collect();
+        assert_eq!(marked_after_click.len(), 1, "{marked_after_click:?}");
+        assert!(
+            marked_after_click[0].contains("31"),
+            "{marked_after_click:?}"
+        );
+    }
 }
 
 #[test]

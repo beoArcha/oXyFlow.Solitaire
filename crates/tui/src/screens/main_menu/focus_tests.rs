@@ -32,7 +32,7 @@ fn selector_focused(h: &mut Harness) -> bool {
 /// The typing page of "New game from seed": the item, the first game, then "Type a seed".
 fn seed_entry() -> Harness {
     let mut h = Harness::new();
-    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
@@ -41,12 +41,12 @@ fn seed_entry() -> Harness {
 }
 
 #[test]
-fn tab_moves_the_focus_down_the_items() {
+fn down_moves_the_focus_down_the_items() {
     let mut h = Harness::new();
     assert_eq!(focused(&mut h).as_deref(), Some(FIRST));
-    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
     assert_eq!(focused(&mut h).as_deref(), Some(SEED_ITEM));
-    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
     assert_eq!(focused(&mut h).as_deref(), Some(STATISTICS));
 }
 
@@ -129,39 +129,46 @@ fn up_from_selector_wraps_to_quit_when_banner_absent_or_banner_first() {
     assert_eq!(focused(&mut fresh).as_deref(), Some(QUIT));
 }
 
+const TAB_HINT: &str = "Tab Language";
+
 #[test]
-fn shift_tab_from_the_first_item_goes_to_the_selector_then_wraps_to_the_last() {
-    let mut h = menu_without_banner();
-    h.press(KeyCode::BackTab);
-    assert!(selector_focused(&mut h));
-    assert_eq!(focused(&mut h), None);
-    h.press(KeyCode::BackTab);
-    assert_eq!(focused(&mut h).as_deref(), Some(QUIT));
-    h.press(KeyCode::BackTab);
-    assert_eq!(focused(&mut h).as_deref(), Some("Help"));
+fn tab_and_shift_tab_go_between_the_list_and_the_selector_and_keep_the_row() {
+    for key in [KeyCode::Tab, KeyCode::BackTab] {
+        let mut h = menu_without_banner();
+        h.press(KeyCode::Down);
+        h.press(KeyCode::Down);
+        assert!(h.text().contains(TAB_HINT));
+        h.press(key);
+        assert!(selector_focused(&mut h), "{key:?}");
+        assert!(!h.text().contains(TAB_HINT));
+        h.press(key);
+        assert_eq!(focused(&mut h).as_deref(), Some(STATISTICS), "{key:?}");
+    }
 }
 
 #[test]
-fn tab_from_the_last_item_goes_to_the_selector_then_wraps_to_the_first() {
-    let mut h = menu_without_banner();
-    h.press(KeyCode::BackTab);
-    h.press(KeyCode::BackTab);
+fn the_tab_hint_shows_only_while_tab_goes_straight_to_the_language() {
+    let mut h = Harness::new();
+    assert!(!h.text().contains(TAB_HINT), "Tab goes to the offer first");
+    h.press(KeyCode::Tab);
+    assert!(focused(&mut h).is_some_and(|text| text.starts_with("[ Yes ]")));
+    assert!(!h.text().contains(TAB_HINT));
+    h.press(KeyCode::Tab);
+    assert!(h.text().contains(TAB_HINT));
     h.press(KeyCode::Tab);
     assert!(selector_focused(&mut h));
-    h.press(KeyCode::Tab);
-    assert_eq!(focused(&mut h).as_deref(), Some(FIRST));
 }
 
 #[test]
 fn enter_and_space_activate_the_focused() {
     let mut h = Harness::new();
-    h.press(KeyCode::Tab);
-    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
     h.type_char(' ');
     assert_eq!(h.app.screen(), Screen::Stats);
     h.press(KeyCode::Esc);
-    h.press(KeyCode::BackTab);
-    h.press(KeyCode::BackTab);
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Up);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);
 }
@@ -169,8 +176,8 @@ fn enter_and_space_activate_the_focused() {
 #[test]
 fn the_marker_sits_directly_before_the_focused_label() {
     let mut h = Harness::new();
-    h.press(KeyCode::Tab);
-    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Down);
     let lines = h.lines();
     assert!(lines.iter().any(|line| line.contains("► Statistics")));
     let below = lines.get(CORNER_ROWS..).unwrap_or_default();
@@ -178,12 +185,12 @@ fn the_marker_sits_directly_before_the_focused_label() {
 }
 
 #[test]
-fn tab_reaches_every_item_of_the_menu_once() {
+fn down_reaches_every_item_of_the_menu_once() {
     let mut h = menu_without_banner();
     let mut seen = Vec::new();
-    for _ in 0..9 {
+    for _ in 0..8 {
         seen.extend(focused(&mut h));
-        h.press(KeyCode::Tab);
+        h.press(KeyCode::Down);
     }
     assert_eq!(seen.len(), 8, "{seen:?}");
     seen.sort();
@@ -286,7 +293,7 @@ fn the_seed_entry_marks_its_focus_in_ascii_and_in_polish() {
         ..MemoryStorage::new()
     };
     let mut h = Harness::with(storage, PLAIN, 100, 30);
-    h.press(KeyCode::Tab);
+    h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);

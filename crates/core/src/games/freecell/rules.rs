@@ -100,9 +100,9 @@ impl FreeCell {
     /// Why `count` cards of `from` cannot go onto `to`, or `Ok` when the move is legal.
     ///
     /// Errors, in order: a missing pile is `NoSuchPile`; a foundation as source is `Unsupported`;
-    /// an empty source is `EmptySource`; a count of 0 or above the movable cards is
-    /// `CountOutOfRange`; a sequence the target refuses is `TargetRejects`; a sequence longer than
-    /// the capacity is `NotEnoughSpace`.
+    /// an empty source is `EmptySource`; a count of 0 or above the cards of the pile is
+    /// `CountOutOfRange`; cards that are no sequence are `InvalidSequence`; a sequence the target
+    /// refuses is `TargetRejects`; a sequence longer than the capacity is `NotEnoughSpace`.
     pub(super) fn check_transfer(
         &self,
         from: PileRef,
@@ -115,12 +115,27 @@ impl FreeCell {
             count,
             |pile| self.exists(pile),
             |pile| self.movable(pile),
-        )?;
+        )
+        .map_err(|error| match error {
+            MoveError::CountOutOfRange { count } if self.holds(from, count) => {
+                MoveError::InvalidSequence
+            }
+            other => other,
+        })?;
         self.accepts(from, to, run)?;
         if run.len() > self.move_capacity(to) {
             return Err(MoveError::NotEnoughSpace);
         }
         Ok(())
+    }
+
+    /// Whether the column `pile` has `count` cards, at least one, whatever sequence they make.
+    fn holds(&self, pile: PileRef, count: u8) -> bool {
+        let PileRef::Tableau(index) = pile else {
+            return false;
+        };
+        let cards = self.columns.get(usize::from(index)).map_or(0, Vec::len);
+        (1..=cards).contains(&usize::from(count))
     }
 
     fn accepts(&self, from: PileRef, to: PileRef, run: &[Card]) -> Result<(), MoveError> {

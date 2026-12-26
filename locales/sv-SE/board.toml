@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Helskärm: tryck F11 eller Alt+Enter"
 full_screen_linux = "Helskärm: tryck F11"
 full_screen_macos = "Helskärm: tryck Ctrl+Cmd+F"
 
+no_partner = "Inget ledigt kort ger 13 med det här."
+
 [error]
 unsupported = "Otillåtet drag: går inte i spelet."
 no_such_pile = "Otillåtet drag: ingen sådan hög."
@@ -335,6 +337,7 @@ covered = "Kortet är täckt"
 empty_column = "Fyll tomma kolumner först"
 not_enough_space = "Inte tillräckligt med plats"
 not_a_pair = "De blir inte 13 tillsammans"
+no_partner = "Inget ledigt kort ger 13"
 invalid_sequence = "Ingen flyttbar sekvens"
 too_many_cards = "För många kort att flytta"
 no_quick = "Inget snabbdrag här"
