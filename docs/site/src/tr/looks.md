@@ -29,19 +29,19 @@ Oyun özel bir yazı tipine ihtiyaç duymaz. Daha ince kart resimleri isterseniz
 1. **Yazı tipini kurun.** Oyunu kurduysanız yazı tipi zaten kuruludur. Kurulum olmadan kullanıyorsanız oyunun
    yanındaki `fonts`
    klasörünü açın ve `oXySolMono-Regular.ttf` dosyasını kurun.
-2. **Terminalinizin bunu kullanmasını sağlayın.** Klasik Windows konsolunda Ayarlar, Ekran'da **oXySol yazı tipi**
+2. **Terminalinizin bunu kullanmasını sağlayın.** Klasik Windows konsolunda Ayarlar, Görünüm'de **oXySol yazı tipi**
    seçeneğini Açık yapın. Başka her terminalde o terminalin ayarlarından `oXySol Mono` yazı tipini seçin.
-3. **Ayarlar, Ekran'da Simgeler altında seçin.** Oyun birkaç kart işareti gösterir ve doğru görünüp görünmediklerini
+3. **Ayarlar, Görünüm'de Simgeler altında seçin.** Oyun birkaç kart işareti gösterir ve doğru görünüp görünmediklerini
    sorar. Hayır derseniz hiçbir şey değişmez.
 
 ## Ses ve müzik
 
 **Ses** sekmesinde müzik, oyun efektleri, kazanma efektleri ve menü efektleri için birer anahtar ve ses düzeyi vardır.
 
-- **Tını:** Yumuşak veya Retro. Her sesin ve her müzik parçasının nasıl çalındığını değiştirir.
+- **Ses stili:** Yumuşak veya Retro. Her sesin ve her müzik parçasının nasıl çalındığını değiştirir.
 - **Müzik:** caz, pop, elektro, sakin ve kış tatili. Kış tatili parçaları kış şarkılarıdır ve siz onları açana kadar
   kapalıdır. Müzik ya yalnızca bir oyun sırasında çalar ya da menülerde de çalar.
 - **Kazanma kutlaması:** davul, trompet, kış tatili veya rastgele bir seçim.
-- **Çalar:** her parçayı baştan sona dinleyin.
+- **Çalar penceresi:** her parçayı baştan sona dinleyin.
 
 Linux'ta kurulum olmadan kullanılan sürümde veya uzak (SSH) bir bağlantı üzerinden oynarken ses yoktur.

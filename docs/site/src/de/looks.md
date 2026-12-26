@@ -32,10 +32,10 @@ Das Spiel braucht keine besondere Schrift. Wenn du feinere Kartenbilder möchtes
 
 1. **Installiere die Schrift.** Wenn du das Spiel installiert hast, ist das schon erledigt. Wenn du es ohne Installation
    nutzt, öffne den Ordner `fonts` neben dem Spiel und installiere die Datei `oXySolMono-Regular.ttf`.
-2. **Lass dein Terminal sie nutzen.** In der klassischen Windows-Konsole stellst du in den Einstellungen, Bildschirm,
+2. **Lass dein Terminal sie nutzen.** In der klassischen Windows-Konsole stellst du in den Einstellungen, Anzeige,
    **oXySol-Schrift** auf Ein. In jedem anderen Terminal wählst du die Schrift `oXySol Mono` in den Einstellungen
    dieses Terminals.
-3. **Wähle sie unter Symbole** in den Einstellungen, Bildschirm. Das Spiel zeigt einige Kartenzeichen und fragt, ob sie
+3. **Wähle sie unter Symbole** in den Einstellungen, Anzeige. Das Spiel zeigt einige Kartenzeichen und fragt, ob sie
    richtig aussehen. Wenn du mit Nein antwortest, ändert sich nichts.
 
 ## Ton und Musik
@@ -43,10 +43,10 @@ Das Spiel braucht keine besondere Schrift. Wenn du feinere Kartenbilder möchtes
 Der Reiter **Ton** hat einen Schalter und eine Lautstärke für die Musik, die Spieleffekte, die Gewinneffekte und die
 Menüeffekte.
 
-- **Klangfarbe:** Sanft oder Retro. Sie ändert, wie jeder Ton und jedes Musikstück gespielt wird.
+- **Klangstil:** Sanft oder Retro. Sie ändert, wie jeder Ton und jedes Musikstück gespielt wird.
 - **Musik:** Jazz, Pop, Elektro, Ruhig und Winterfeiertage. Die Stücke der Winterfeiertage sind Winterlieder und bleiben
   aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in den Menüs.
 - **Gewinnfeier:** ein Trommelwirbel, Fanfaren, Winterfeiertage oder eine zufällige Wahl.
-- **Player:** jedes Stück in voller Länge hören.
+- **Player-Fenster:** jedes Stück in voller Länge hören.
 
 Keinen Ton gibt es in der Linux-Version ohne Installation und bei einer entfernten Verbindung (SSH).

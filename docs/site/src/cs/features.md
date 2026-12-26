@@ -13,7 +13,7 @@ Dvacet tři her v deseti rodinách, se stejnými klávesami ve všech. Každou p
 - **Golf**, **TriPeaks**, **Canfield** a **La Belle Lucie**.
 
 Seznam her drží vaše oblíbené pohromadě a najde hru, jakmile začnete psát její název. Deset **možností pravidel** v
-Nastavení na kartě Hra mění pravidla příští hry, například kolikrát můžete v Klondike projít balíčkem.
+Nastavení na kartě Pravidla mění pravidla příští hry, například kolikrát můžete v Klondike projít balíčkem.
 
 ## Rozdání
 
@@ -28,7 +28,7 @@ Jak je používat, říká stránka [Otázky a odpovědi](questions.md#deals).
 
 ## Pomoc během hry
 
-- **Panel průvodce** (`g`): cíl hry, klávesy, které teď fungují, a myš.
+- **Průvodce** (`g`): cíl hry, klávesy, které teď fungují, a myš.
 - **Možné tahy** (`v`): každá akce a důvod, když nějaká nejde.
 - **Rady** (`h`): hra ukáže tah. Rada ví jen to, co vidíte, pokud jí nedovolíte víc. **Nejlepší tah** (`b`) se dívá
   i na zakryté karty.

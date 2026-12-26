@@ -13,7 +13,7 @@ Vinte e três jogos em dez famílias, com as mesmas teclas em todos. A página [
 - **Golf**, **TriPeaks**, **Canfield** e **La Belle Lucie**.
 
 A lista de jogos mantém seus favoritos juntos e encontra um jogo enquanto você digita o nome dele. Dez **opções de
-regras** em Configurações, Jogabilidade mudam as regras do próximo jogo, por exemplo quantas vezes você pode passar
+regras** em Configurações, Regras mudam as regras do próximo jogo, por exemplo quantas vezes você pode passar
 pelo monte no Klondike.
 
 ## Partidas
@@ -29,7 +29,7 @@ A página [Perguntas](questions.md#deals) explica como usá-las.
 
 ## Ajuda durante o jogo
 
-- **Painel guia** (`g`): o objetivo, as teclas que funcionam agora e o mouse.
+- **Guia** (`g`): o objetivo, as teclas que funcionam agora e o mouse.
 - **Jogadas possíveis** (`v`): cada ação, e o motivo quando uma não é possível.
 - **Dicas** (`h`): o jogo mostra uma jogada. Uma dica sabe só o que você pode ver, a menos que você permita mais.
   **Melhor jogada** (`b`) também olha as cartas ocultas.

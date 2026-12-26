@@ -13,7 +13,7 @@ Dreiundzwanzig Spiele in zehn Familien, mit denselben Tasten in allen. Die Seite
 - **Golf**, **TriPeaks**, **Canfield** und **La Belle Lucie**.
 
 Die Spieleliste hält deine Favoriten zusammen und findet ein Spiel, sobald du seinen Namen eintippst. Zehn
-**Regeloptionen** in den Einstellungen, Spielablauf, ändern die Regeln des nächsten Spiels, zum Beispiel wie oft du in
+**Regeloptionen** in den Einstellungen, Regeln, ändern die Regeln des nächsten Spiels, zum Beispiel wie oft du in
 Klondike durch den Talon gehen darfst.
 
 ## Spiele und Seeds
@@ -28,10 +28,10 @@ Die Seite [Fragen und Antworten](questions.md#deals) erklärt, wie du sie nutzt.
 
 ## Hilfe während des Spiels
 
-- **Leitfaden-Leiste** (`g`): das Ziel, die Tasten, die gerade funktionieren, und die Maus.
+- **Leitfaden** (`g`): das Ziel, die Tasten, die gerade funktionieren, und die Maus.
 - **Mögliche Züge** (`v`): jede Aktion und den Grund, wenn eine nicht möglich ist.
 - **Hinweise** (`h`): Das Spiel zeigt einen Zug. Ein Hinweis kennt nur, was du siehst, es sei denn, du erlaubst
-  mehr. **Bester Zug (Verdeckte)** (`b`) sieht auch die verdeckten Karten an.
+  mehr. **Bester Zug** (`b`) sieht auch die verdeckten Karten an.
 - **Schnelle Züge:** Ein Doppelklick oder `a` schickt eine Karte an ihren besten Platz, und `e` tut dasselbe für die
   oberste Karte des Ablagestapels.
 - **Automatisches Beenden:** Wenn der Sieg sicher ist, spielt das Spiel die letzten Züge für dich.

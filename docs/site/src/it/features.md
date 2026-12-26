@@ -13,7 +13,7 @@ Ventitré giochi in dieci famiglie, con gli stessi tasti in tutti. La pagina [Re
 - **Golf**, **TriPeaks**, **Canfield** e **La Belle Lucie**.
 
 L'elenco dei giochi tiene i preferiti insieme e trova un gioco mentre digiti il suo nome. Dieci **opzioni delle regole**
-in Impostazioni, Gioco cambiano le regole della prossima partita, per esempio quante volte puoi scorrere il mazzo in Klondike.
+in Impostazioni, Regole cambiano le regole della prossima partita, per esempio quante volte puoi scorrere il mazzo in Klondike.
 
 ## Partite
 

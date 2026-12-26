@@ -7,7 +7,7 @@ diz o que ajuda, onde encontrar cada coisa, e o que o jogo não pode fazer.
 
 **Baixa visão** é um único interruptor. O jogo oferece isso na primeira vez que você abre, e está sempre em
 Configurações, nas
-abas Populares e Tela. Ele define:
+abas Populares e Aparência. Ele define:
 
 - o tema **Alto contraste**, com um contraste de pelo menos 7:1 para todo o texto, em qualquer tema que você escolha depois,
 - as cartas maiores que cabem na janela, com valores e naipes em negrito,
@@ -19,9 +19,9 @@ Você ainda pode mudar cada um desses. Quando desliga o interruptor, suas config
 
 ## Visão de cores
 
-- **Visão de cores** em Configurações, Tela tem modos para protanopia, deuteranopia, tritanopia e monocromático. Eles
+- **Visão de cores** em Configurações, Aparência tem modos para protanopia, deuteranopia, tritanopia e monocromático. Eles
   substituem as cores que carregam um significado por cores fáceis de distinguir.
-- O **baralho de quatro cores** dá a cada naipe uma cor própria.
+- O **Baralho de quatro cores** dá a cada naipe uma cor própria.
 
 ## Sinais e palavras ao lado das cores
 
@@ -40,7 +40,7 @@ Você ainda pode mudar cada um desses. Quando desliga o interruptor, suas config
 
 ## Menos movimento
 
-**Movimento reduzido** em Configurações, Tela para as animações. **Conclusão automática** ainda joga uma a uma as
+**Movimento reduzido** em Configurações, Aparência para as animações. **Conclusão automática** ainda joga uma a uma as
 últimas jogadas de um jogo ganho. Qualquer tecla interrompe, e você pode desativá-la em Configurações, Jogabilidade.
 
 ## O que ele não pode fazer

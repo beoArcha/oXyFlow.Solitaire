@@ -8,7 +8,7 @@ afbeeldingen toont een voorbeeld een wijziging voordat je die bevestigt.
 
 - **Negen voorkantstijlen:** Internationaal, Frans, Duits, Italiaans, Spaans, Portugees, Zwitsers, Hongaars en Russisch, elk
   met zijn eigen kleurtekens of letters op de boeren, vrouwen en koningen.
-- **Drie achterkantstijlen:** Rooster, Ornament en Sneeuwpoppen. De **kleur van de achterkant** is een aparte keuze.
+- **Drie achterkantstijlen:** Rooster, Ornament en Sneeuwpoppen. De **Kleur van de achterkant** is een aparte keuze.
 - **Kleur van de voorkant:** de kleur van het thema, wit, ivoor, lichtgrijs of donker.
 - **Vierkleurendek:** schoppen zwart, harten rood, ruiten blauw en klaveren groen.
 - **Kaartgrootte:** `]` maakt de kaarten groter, `[` maakt ze kleiner en `0` laat het spel de grootte kiezen die in het
@@ -34,9 +34,9 @@ Het spel heeft geen speciaal lettertype nodig. Wil je mooiere kaartafbeeldingen,
 1. **Installeer het lettertype.** Als je het spel hebt geïnstalleerd, is dat al gebeurd. Gebruik je het zonder installeren,
    open dan de map `fonts` naast het spel en installeer het bestand `oXySolMono-Regular.ttf`.
 2. **Laat je terminal het gebruiken.** In de klassieke Windows-console zet je **oXySol-lettertype** op Aan in
-   Instellingen, Scherm.
+   Instellingen, Weergave.
    Kies in elke andere terminal het lettertype `oXySol Mono` in de instellingen van die terminal.
-3. **Kies het onder Symbolen** in Instellingen, Scherm. Het spel toont een paar kaartsymbolen en vraagt of ze er goed
+3. **Kies het onder Symbolen** in Instellingen, Weergave. Het spel toont een paar kaartsymbolen en vraagt of ze er goed
    uitzien.
    Antwoord je met Nee, dan verandert er niets.
 
@@ -44,11 +44,11 @@ Het spel heeft geen speciaal lettertype nodig. Wil je mooiere kaartafbeeldingen,
 
 Het tabblad **Geluid** heeft een schakelaar en een volume voor de muziek, de spelgeluiden, de winst en het menu.
 
-- **Klankkleur:** Zacht of Retro. Het verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
+- **Geluidsstijl:** Zacht of Retro. Het verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
 - **Muziek:** jazz, pop, electro, rustig en winterfeestdagen. De stukken van winterfeestdagen zijn winterliederen en
   staan uit
   tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.
 - **Winstviering:** een tromgeroffel, fanfares, winterfeestdagen of een willekeurige keuze.
-- **Muziekspeler:** beluister elk stuk helemaal.
+- **Spelervenster:** beluister elk stuk helemaal.
 
 Er is geen geluid in de Linux-versie zonder installatie, of als je via een externe (SSH-)verbinding speelt.

@@ -31,19 +31,19 @@ Hra nepotřebuje žádné zvláštní písmo. Pokud chcete jemnější obrázky 
 1. **Nainstalujte písmo.** Pokud jste hru instalovali, je to hotové. Pokud ji používáte bez instalace, otevřete složku
    `fonts`
    vedle hry a nainstalujte soubor `oXySolMono-Regular.ttf`.
-2. **Nastavte ho v terminálu.** V klasické konzoli Windows nastavte v Nastavení na kartě Obrazovka **Písmo oXySol** na
+2. **Nastavte ho v terminálu.** V klasické konzoli Windows nastavte v Nastavení na kartě Vzhled **Písmo oXySol** na
    Zapnuto. V každém jiném terminálu vyberte v jeho nastavení písmo `oXySol Mono`.
-3. **Vyberte ho v položce Symboly** v Nastavení na kartě Obrazovka. Hra ukáže několik znaků karet a zeptá se, jestli vypadají
+3. **Vyberte ho v položce Symboly** v Nastavení na kartě Vzhled. Hra ukáže několik znaků karet a zeptá se, jestli vypadají
    správně. Pokud odpovíte Ne, nic se nezmění.
 
 ## Zvuk a hudba
 
 Karta **Zvuk** má přepínač a hlasitost pro hudbu, zvuky hry, výhry a nabídky.
 
-- **Barva zvuku:** Měkký nebo Retro. Mění, jak zní každý zvuk a každá skladba.
+- **Styl zvuku:** Měkký nebo Retro. Mění, jak zní každý zvuk a každá skladba.
 - **Hudba:** Jazz, Pop, Electro, Klidná a Zimní svátky. Skladby žánru Zimní svátky jsou zimní písně a jsou vypnuté,
   dokud je nezapnete. Hudba hraje jen během hry, nebo i v nabídkách.
 - **Oslava výhry:** Víření bubnů, Trubky, Zimní svátky nebo Náhodná.
-- **Přehrávač:** poslechněte si každou skladbu celou.
+- **Okno přehrávače:** poslechněte si každou skladbu celou.
 
 V linuxové verzi bez instalace není zvuk, ani když hrajete přes vzdálené připojení (SSH).

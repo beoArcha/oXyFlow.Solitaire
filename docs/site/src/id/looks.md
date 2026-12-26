@@ -34,9 +34,9 @@ Permainan tidak membutuhkan font khusus. Jika Anda ingin gambar kartu lebih halu
 1. **Pasang font.** Jika Anda memasang permainan, fontnya sudah terpasang. Jika Anda memakainya tanpa instalasi, buka
    folder `fonts`
    di samping permainan dan pasang berkas `oXySolMono-Regular.ttf`.
-2. **Pilih di terminal Anda.** Di konsol Windows klasik, setel **Font oXySol** ke Aktif di Pengaturan, Layar. Di terminal
+2. **Pilih di terminal Anda.** Di konsol Windows klasik, setel **Font oXySol** ke Aktif di Pengaturan, Tampilan. Di terminal
    lain, pilih font `oXySol Mono` di pengaturan terminal itu.
-3. **Pilih di baris Simbol** di Pengaturan, Layar. Permainan menunjukkan beberapa tanda kartu dan bertanya apakah
+3. **Pilih di baris Simbol** di Pengaturan, Tampilan. Permainan menunjukkan beberapa tanda kartu dan bertanya apakah
    tampak benar. Jika
    Anda menjawab Tidak, tidak ada yang berubah.
 
@@ -44,10 +44,10 @@ Permainan tidak membutuhkan font khusus. Jika Anda ingin gambar kartu lebih halu
 
 Tab **Suara** memiliki sakelar dan volume untuk musik, suara permainan, kemenangan dan menu.
 
-- **Timbre:** Lembut atau Retro. Pilihan ini mengubah bunyi setiap suara dan setiap lagu.
+- **Gaya suara:** Lembut atau Retro. Pilihan ini mengubah bunyi setiap suara dan setiap lagu.
 - **Musik:** jazz, pop, electro, tenang dan liburan musim dingin. Lagu liburan adalah lagu musim dingin dan mati
   sampai Anda menyalakannya. Musik diputar hanya selama permainan, atau juga di menu.
 - **Perayaan kemenangan:** tabuhan drum, terompet, liburan musim dingin atau pilihan acak.
-- **Pemutar:** dengarkan setiap lagu sampai selesai.
+- **Jendela pemutar:** dengarkan setiap lagu sampai selesai.
 
 Tidak ada suara di versi Linux tanpa instalasi, atau saat Anda bermain melalui koneksi jarak jauh (SSH).

@@ -4,7 +4,7 @@ Chaque action fonctionne au clavier, et presque toutes aussi à la souris ; la c
 
 ## Basse vision
 
-**Basse vision** est un seul interrupteur. Le jeu le propose au premier démarrage, et on le trouve toujours dans les Paramètres, onglets Populaires et Écran. Il règle :
+**Basse vision** est un seul interrupteur. Le jeu le propose au premier démarrage, et on le trouve toujours dans les Paramètres, onglets Populaires et Affichage. Il règle :
 
 - le thème **Contraste élevé**, avec un contraste d’au moins 7:1 pour tout le texte, dans n’importe quel thème choisi plus tard,
 - les plus grandes cartes qui tiennent dans la fenêtre, avec les rangs et les couleurs en gras,
@@ -15,8 +15,8 @@ Vous pouvez encore changer chacun de ces réglages. Quand vous désactivez l’i
 
 ## Vision des couleurs
 
-- **Vision des couleurs** dans les Paramètres, onglet Écran, a des modes pour la protanopie, la deutéranopie, la tritanopie et le monochrome. Ils remplacent les couleurs qui portent un sens par des couleurs qui restent bien distinctes.
-- Le **jeu à quatre couleurs** donne une teinte propre à chaque couleur de carte.
+- **Vision des couleurs** dans les Paramètres, onglet Affichage, a des modes pour la protanopie, la deutéranopie, la tritanopie et le monochrome. Ils remplacent les couleurs qui portent un sens par des couleurs qui restent bien distinctes.
+- Le **Jeu à quatre couleurs** donne une teinte propre à chaque couleur de carte.
 
 ## Signes et mots à côté des couleurs
 
@@ -34,7 +34,7 @@ Vous pouvez encore changer chacun de ces réglages. Quand vous désactivez l’i
 
 ## Moins d’animations
 
-**Animations réduites** dans les Paramètres, onglet Écran, arrête les animations. **Fin automatique** joue quand même un par un les derniers coups d’une partie gagnée. N’importe quelle touche l’arrête, et vous pouvez la désactiver dans les Paramètres, onglet Jouabilité.
+**Animations réduites** dans les Paramètres, onglet Affichage, arrête les animations. **Fin automatique** joue quand même un par un les derniers coups d’une partie gagnée. N’importe quelle touche l’arrête, et vous pouvez la désactiver dans les Paramètres, onglet Jouabilité.
 
 ## Ce qu’il ne sait pas faire
 

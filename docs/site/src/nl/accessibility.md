@@ -6,7 +6,7 @@ deze pagina staat wat helpt, waar je het vindt, en wat het spel niet kan.
 ## Slechtziendheid
 
 **Slechtziendheid** is één schakelaar. Het spel biedt die aan bij de eerste start, en hij staat altijd in
-Instellingen, op de tabbladen Populair en Scherm. Hij stelt in:
+Instellingen, op de tabbladen Populair en Weergave. Hij stelt in:
 
 - het thema **Hoog contrast**, met een contrast van minstens 7:1 voor alle tekst in elk thema dat je later kiest,
 - de grootste kaarten die in het venster passen, met vette rangen en kleuren,
@@ -19,9 +19,9 @@ instellingen terug.
 
 ## Kleurenzicht
 
-- **Kleurenzicht** in Instellingen, Scherm heeft modi voor protanopie, deuteranopie, tritanopie en monochroom. Ze
+- **Kleurenzicht** in Instellingen, Weergave heeft modi voor protanopie, deuteranopie, tritanopie en monochroom. Ze
   vervangen de kleuren die een betekenis dragen door kleuren die goed te onderscheiden zijn.
-- Het **vierkleurendek** geeft schoppen, harten, ruiten en klaveren elk een eigen tint.
+- Het **Vierkleurendek** geeft schoppen, harten, ruiten en klaveren elk een eigen tint.
 
 ## Tekens en woorden naast de kleuren
 
@@ -40,7 +40,7 @@ instellingen terug.
 
 ## Minder beweging
 
-**Minder beweging** in Instellingen, Scherm stopt de animaties. **Automatisch voltooien** speelt de laatste zetten van
+**Minder beweging** in Instellingen, Weergave stopt de animaties. **Automatisch voltooien** speelt de laatste zetten van
 een gewonnen spel nog steeds een voor een. Elke toets stopt het, en je zet het uit in Instellingen, Spel.
 
 ## Wat het niet kan

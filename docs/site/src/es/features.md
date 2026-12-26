@@ -13,7 +13,7 @@ Veintitrés juegos en diez familias, con las mismas teclas en todos. La página 
 - **Golf**, **TriPeaks**, **Canfield** y **La Belle Lucie**.
 
 La lista de juegos mantiene tus favoritos juntos y encuentra un juego mientras escribes su nombre. Diez **opciones de
-reglas** en Ajustes, Juego cambian las reglas de la próxima partida, por ejemplo cuántas veces puedes pasar por el mazo en Klondike.
+reglas** en Ajustes, Reglas cambian las reglas de la próxima partida, por ejemplo cuántas veces puedes pasar por el mazo en Klondike.
 
 ## Partidas
 

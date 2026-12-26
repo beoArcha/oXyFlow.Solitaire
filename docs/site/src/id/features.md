@@ -15,7 +15,7 @@ menjelaskan masing-masing.
 
 Daftar permainan mengumpulkan favorit Anda di satu tempat dan menemukan permainan saat Anda mengetik namanya. Sepuluh
 **opsi aturan** di Pengaturan,
-Permainan mengubah aturan permainan berikutnya, misalnya berapa kali Anda boleh melewati stok di Klondike.
+Aturan mengubah aturan permainan berikutnya, misalnya berapa kali Anda boleh melewati stok di Klondike.
 
 ## Pembagian
 
@@ -31,12 +31,12 @@ Halaman [Pertanyaan](questions.md#deals) menjelaskan cara menggunakannya.
 ## Bantuan saat Anda bermain
 
 - **Panduan** (`g`): tujuan, tombol yang bekerja sekarang dan tetikus.
-- **Langkah tersedia** (`v`): setiap aksi, dan alasannya jika suatu aksi tidak mungkin.
+- **Langkah yang mungkin** (`v`): setiap aksi, dan alasannya jika suatu aksi tidak mungkin.
 - **Petunjuk** (`h`): permainan menunjukkan sebuah langkah. Petunjuk hanya tahu apa yang bisa Anda lihat, kecuali Anda
   mengizinkan lebih. **Langkah terbaik** (`b`) juga melihat kartu tertutup.
 - **Langkah cepat:** klik dua kali atau `a` mengirim sebuah kartu ke tempat terbaiknya, dan `e` melakukan hal yang
   sama untuk kartu teratas buangan.
-- **Selesaikan otomatis:** saat kemenangan pasti, permainan memainkan langkah terakhir untuk Anda.
+- **Selesai otomatis:** saat kemenangan pasti, permainan memainkan langkah terakhir untuk Anda.
 - **Urungkan dan ulangi** (`u` dan `r`). Anda juga bisa bermain tanpa keduanya: tekan `u` di daftar permainan.
 - **Tidak ada langkah tersisa:** permainan memberi tahu Anda dan menawarkan untuk mengurungkan, memulai ulang atau
   memulai permainan baru.

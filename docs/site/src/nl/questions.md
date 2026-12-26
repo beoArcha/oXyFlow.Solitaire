@@ -32,13 +32,13 @@ een Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Ik zie vierkantjes of vraagtekens in plaats van kaartsymbolen
 
-Je lettertype mist deze tekens. Zet in Instellingen, Scherm **Symbolen** op **ASCII**, of start het spel met `oxysol
+Je lettertype mist deze tekens. Zet in Instellingen, Weergave **Symbolen** op **ASCII**, of start het spel met `oxysol
 --ascii`. Dan
 gebruikt het alleen gewone letters en tekens.
 
 ### De kleuren kloppen niet
 
-Zet in Instellingen, Scherm **Kleurdiepte** op 256 of 16 kleuren. Het spel werkt ook met 16 kleuren. We hebben het niet
+Zet in Instellingen, Weergave **Kleurdiepte** op 256 of 16 kleuren. Het spel werkt ook met 16 kleuren. We hebben het niet
 getest in een terminal zonder kleur.
 
 ### Hoe verander ik de taal?
@@ -67,7 +67,7 @@ spel kan toch moeilijk zijn voor een speler die ze niet ziet.
 
 ### Hoe krijg ik alleen winbare spellen?
 
-Druk op `w` in de spellenlijst, of zet **Alleen winbare spellen** aan in Instellingen, Spel. Tijdens een spel zegt `w`
+Druk op `w` in de spellenlijst, of zet **Alleen winbare spellen** aan in Instellingen, Regels. Tijdens een spel zegt `w`
 of dit spel vanaf het begin te winnen was, en of je nu nog kunt winnen.
 
 ### Waarom staat er soms „onbeslist”?
@@ -77,7 +77,7 @@ het spel verloren is. Voor La Belle Lucie bestaat die controle niet.
 
 ### Spelen hints vals?
 
-Nee, tenzij je dat toestaat. Een hint (`h`) weet alleen wat je kunt zien. **Hintkennis** in Instellingen, Spel bepaalt
+Nee, tenzij je dat toestaat. Een hint (`h`) weet alleen wat je kunt zien. **Hints gebruiken** in Instellingen, Spel bepaalt
 of een hint elke
 kaart kent, of alleen de regels. De toets `b` toont een winnende zet en kijkt altijd naar de dichte kaarten.
 
@@ -98,4 +98,4 @@ Sluit het spel op beide computers en kopieer daarna de hele map.
 
 ### Hoe verwijder ik mijn statistieken?
 
-Kies **Geschiedenis en statistieken wissen** in Instellingen, Spel. Een spel dat je niet hebt afgemaakt, blijft bewaard.
+Kies **Geschiedenis en statistieken wissen** in Instellingen, Systeem. Een spel dat je niet hebt afgemaakt, blijft bewaard.

@@ -29,12 +29,12 @@ un Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Vedo quadrati o punti di domanda invece dei segni delle carte
 
-Il carattere del tuo terminale non ha questi segni. In Impostazioni, Schermo, imposta **Simboli** su **ASCII**, o avvia il gioco con
+Il carattere del tuo terminale non ha questi segni. In Impostazioni, Aspetto, imposta **Simboli** su **ASCII**, o avvia il gioco con
 `oxysol --ascii`. Usa solo lettere e segni semplici.
 
 ### I colori sembrano sbagliati
 
-In Impostazioni, Schermo, imposta **Profondità colore** su 256 o 16 colori. Il gioco funziona anche con 16 colori. Non l'abbiamo provato in un terminale senza alcun colore.
+In Impostazioni, Aspetto, imposta **Profondità colore** su 256 o 16 colori. Il gioco funziona anche con 16 colori. Non l'abbiamo provato in un terminale senza alcun colore.
 
 ### Come cambio la lingua?
 
@@ -57,7 +57,7 @@ partita vincibile può comunque essere difficile per chi non le vede.
 
 ### Come ottengo solo partite vincibili?
 
-Premi `w` nell'elenco dei giochi, o attiva **Solo partite vincibili** in Impostazioni, Gioco. Durante una partita, `w` dice se la partita si poteva vincere dall'inizio e se puoi ancora vincere dal punto in cui sei.
+Premi `w` nell'elenco dei giochi, o attiva **Solo partite vincibili** in Impostazioni, Regole. Durante una partita, `w` dice se la partita si poteva vincere dall'inizio e se puoi ancora vincere dal punto in cui sei.
 
 ### Perché a volte dice "indecisa"?
 
@@ -65,7 +65,7 @@ Alcune partite sono troppo difficili da controllare in un tempo ragionevole. "In
 
 ### I suggerimenti barano?
 
-No, a meno che tu non lo permetta. Un suggerimento (`h`) sa solo ciò che puoi vedere. **Conoscenza dei suggerimenti** in
+No, a meno che tu non lo permetta. Un suggerimento (`h`) sa solo ciò che puoi vedere. **I suggerimenti usano** in
 Impostazioni, Gioco gli permette di conoscere ogni carta, o solo le regole. Il tasto `b` mostra una mossa vincente e guarda
 sempre le carte coperte.
 
@@ -86,4 +86,4 @@ Chiudi il gioco su entrambi i computer, poi copia tutta la cartella.
 
 ### Come elimino le mie statistiche?
 
-Scegli **Cancella cronologia e statistiche** in Impostazioni, Gioco. Una partita non finita viene conservata.
+Scegli **Cancella cronologia e statistiche** in Impostazioni, Sistema. Una partita non finita viene conservata.

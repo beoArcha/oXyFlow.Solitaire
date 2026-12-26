@@ -6,7 +6,7 @@ czegokolwiek. Ta strona mówi, co pomaga, gdzie to znaleźć i czego gra nie pot
 ## Tryb słabowidzący
 
 **Tryb słabowidzący** to jeden przełącznik. Gra proponuje go przy pierwszym uruchomieniu, a w Ustawieniach jest zawsze na
-zakładkach Popularne i Ekran. Włącza on:
+zakładkach Popularne i Wygląd. Włącza on:
 
 - motyw **Wysoki kontrast** i kontrast co najmniej 7:1 dla całego tekstu w każdym motywie, który wybierzesz później,
 - największe karty, jakie mieszczą się w oknie, z pogrubionymi rangami i kolorami,
@@ -18,7 +18,7 @@ Każdą z tych rzeczy możesz nadal zmienić. Gdy wyłączysz ten przełącznik,
 
 ## Widzenie barw
 
-- **Widzenie barw** w Ustawieniach, na zakładce Ekran, ma tryby dla protanopii, deuteranopii, tritanopii i tryb
+- **Widzenie barw** w Ustawieniach, na zakładce Wygląd, ma tryby dla protanopii, deuteranopii, tritanopii i tryb
   monochromatyczny. Zastępują one kolory, które coś znaczą, kolorami, które łatwo odróżnić.
 - **Talia czterokolorowa** rysuje każdy kolor kart w innym kolorze.
 
@@ -39,7 +39,7 @@ Każdą z tych rzeczy możesz nadal zmienić. Gdy wyłączysz ten przełącznik,
 
 ## Mniej ruchu
 
-**Mniej ruchu** w Ustawieniach, na zakładce Ekran, zatrzymuje animacje. **Automatyczne kończenie** nadal zagrywa
+**Mniej ruchu** w Ustawieniach, na zakładce Wygląd, zatrzymuje animacje. **Automatyczne kończenie** nadal zagrywa
 ostatnie ruchy wygranej gry jeden po drugim. Zatrzyma je dowolny klawisz, a wyłączysz je w Ustawieniach, na zakładce
 Rozgrywka.
 

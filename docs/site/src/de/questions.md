@@ -31,12 +31,12 @@ Das Spiel braucht 100 Spalten und 30 Zeilen. Mache das Fenster größer oder den
 
 ### Ich sehe Quadrate oder Fragezeichen statt Kartenzeichen
 
-Deiner Schrift fehlen diese Zeichen. Stelle in den Einstellungen, Bildschirm, **Symbole** auf **ASCII**, oder starte
+Deiner Schrift fehlen diese Zeichen. Stelle in den Einstellungen, Anzeige, **Symbole** auf **ASCII**, oder starte
 das Spiel mit `oxysol --ascii`. Dann nutzt es nur einfache Buchstaben und Zeichen.
 
 ### Die Farben wirken falsch
 
-Stelle in den Einstellungen, Bildschirm, **Farbtiefe** auf 256 oder 16 Farben. Das Spiel funktioniert auch mit 16
+Stelle in den Einstellungen, Anzeige, **Farbtiefe** auf 256 oder 16 Farben. Das Spiel funktioniert auch mit 16
 Farben. In einem Terminal ganz ohne Farben haben wir es nicht getestet.
 
 ### Wie ändere ich die Sprache?
@@ -61,7 +61,7 @@ lösbares Spiel kann also trotzdem schwer sein, wenn man die verdeckten Karten n
 
 ### Wie bekomme ich nur lösbare Spiele?
 
-Drücke in der Liste der Spiele `w`, oder schalte in den Einstellungen, Spielablauf, **Nur lösbare Spiele** ein.
+Drücke in der Liste der Spiele `w`, oder schalte in den Einstellungen, Regeln, **Nur lösbare Spiele** ein.
 Während eines Spiels sagt `w`, ob sich dieses Spiel von Anfang an gewinnen ließ und ob du es jetzt noch gewinnen kannst.
 
 ### Warum steht manchmal „unentschieden“?
@@ -70,7 +70,7 @@ Manche Spiele sind zu schwer, um sie in angemessener Zeit zu prüfen. „Unentsc
 
 ### Schummeln Hinweise?
 
-Nein, außer du erlaubst es. Ein Hinweis (`h`) kennt nur, was du siehst. **Hinweiswissen** in den Einstellungen,
+Nein, außer du erlaubst es. Ein Hinweis (`h`) kennt nur, was du siehst. **Hinweise nutzen** in den Einstellungen,
 Spielablauf, lässt ihn jede Karte kennen oder nur die Regeln. Die Taste `b` zeigt einen Gewinnzug und schaut immer auf
 die verdeckten Karten.
 
@@ -91,5 +91,5 @@ Schließe das Spiel auf beiden Computern und kopiere dann den ganzen Ordner.
 
 ### Wie lösche ich meine Statistiken?
 
-Wähle in den Einstellungen, Spielablauf, **Verlauf und Statistik löschen**. Ein Spiel, das du noch nicht beendet hast,
+Wähle in den Einstellungen, System, **Verlauf und Statistik löschen**. Ein Spiel, das du noch nicht beendet hast,
 bleibt erhalten.

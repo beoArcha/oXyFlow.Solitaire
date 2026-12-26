@@ -12,8 +12,8 @@ Twenty-three games in ten families, with the same keys in all of them. The page 
 - **Scorpion family**: Scorpion, Wasp and Three Blind Mice.
 - **Golf**, **TriPeaks**, **Canfield** and **La Belle Lucie**.
 
-The list of games keeps your favorites together and finds a game as you type its name. Ten **rule options** in Settings,
-Gameplay change the rules of the next game, for example how many times you may go through the stock in Klondike.
+The list of games keeps your favorites together and finds a game as you type its name. Ten **rule options** on the
+Rules tab of Settings change the next game, for example how many times you may go through the stock in Klondike.
 
 ## Deals
 

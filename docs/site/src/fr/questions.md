@@ -29,12 +29,12 @@ un Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Je vois des carrés ou des points d’interrogation à la place des signes de cartes
 
-Votre police ne connaît pas ces signes. Dans les Paramètres, Écran, réglez **Symboles** sur **ASCII**, ou lancez le jeu avec `oxysol --ascii`. Il utilise alors
+Votre police ne connaît pas ces signes. Dans les Paramètres, Affichage, réglez **Symboles** sur **ASCII**, ou lancez le jeu avec `oxysol --ascii`. Il utilise alors
 seulement des lettres et des signes simples.
 
 ### Les couleurs sont incorrectes
 
-Dans les Paramètres, Écran, réglez **Profondeur des couleurs** sur 256 ou 16 couleurs. Le jeu fonctionne aussi avec 16 couleurs. Nous n’avons
+Dans les Paramètres, Affichage, réglez **Profondeur des couleurs** sur 256 ou 16 couleurs. Le jeu fonctionne aussi avec 16 couleurs. Nous n’avons
 pas testé le jeu dans un terminal sans couleur.
 
 ### Comment changer la langue ?
@@ -58,7 +58,7 @@ donc rester difficile pour un joueur qui ne les voit pas.
 
 ### Comment n’avoir que des donnes gagnables ?
 
-Appuyez sur `w` dans la liste des jeux, ou activez **Donnes gagnables uniquement** dans les Paramètres, Jouabilité. Pendant une partie, `w` dit si cette
+Appuyez sur `w` dans la liste des jeux, ou activez **Donnes gagnables uniquement** dans les Paramètres, Règles. Pendant une partie, `w` dit si cette
 donne peut être gagnée, et si vous pouvez encore gagner depuis votre position.
 
 ### Pourquoi écrit-il parfois « indécis » ?
@@ -68,7 +68,7 @@ Belle Lucie n’a aucun contrôle de ce genre.
 
 ### Les indices trichent-ils ?
 
-Non, sauf si vous le demandez. Un indice (`h`) ne connaît que ce que vous voyez. **Connaissance des indices** dans les Paramètres, Jouabilité, lui permet de connaître
+Non, sauf si vous le demandez. Un indice (`h`) ne connaît que ce que vous voyez. **Les indices utilisent** dans les Paramètres, Jouabilité, lui permet de connaître
 chaque carte, ou seulement les règles. La touche `b` montre un coup gagnant et regarde toujours les cartes face cachée.
 
 ## Mes données
@@ -88,4 +88,4 @@ Fermez le jeu sur les deux ordinateurs, puis copiez le dossier entier.
 
 ### Comment effacer mes statistiques ?
 
-Choisissez **Effacer l’historique et les stats** dans les Paramètres, Jouabilité. Une partie non terminée est conservée.
+Choisissez **Effacer l'historique et les stats** dans les Paramètres, Système. Une partie non terminée est conservée.

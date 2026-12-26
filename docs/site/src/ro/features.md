@@ -14,7 +14,7 @@ Douăzeci și trei de jocuri în zece familii, cu aceleași taste în toate. Pag
 
 Lista de jocuri îți ține favoritele la un loc și găsește un joc pe măsură ce îi scrii numele. Zece **opțiuni ale
 regulilor** din
-Setări, Joc schimbă regulile jocului următor, de exemplu de câte ori poți trece prin pachet în Klondike.
+Setări, Reguli schimbă regulile jocului următor, de exemplu de câte ori poți trece prin pachet în Klondike.
 
 ## Mâini
 
@@ -28,7 +28,7 @@ Pagina [Întrebări și răspunsuri](questions.md#deals) spune cum să le folose
 
 ## Ajutor în timpul jocului
 
-- **Ghidul** (`g`): scopul, tastele care funcționează acum și mouse-ul.
+- **Ghid** (`g`): scopul, tastele care funcționează acum și mouse-ul.
 - **Mutări posibile** (`v`): fiecare acțiune și motivul pentru care una nu este posibilă.
 - **Indicii** (`h`): jocul arată o mutare. Un indiciu știe doar ce poți vedea, dacă nu îi permiți mai mult. **Mutare
   optimă** (`b`)

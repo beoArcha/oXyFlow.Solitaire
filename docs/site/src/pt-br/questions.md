@@ -31,12 +31,12 @@ Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Vejo quadrados ou pontos de interrogação no lugar dos sinais de cartas
 
-Sua fonte não tem esses sinais. Em Configurações, Tela, ponha **Símbolos** em **ASCII**, ou inicie o jogo com
+Sua fonte não tem esses sinais. Em Configurações, Aparência, ponha **Símbolos** em **ASCII**, ou inicie o jogo com
 `oxysol --ascii`. Assim ele usa apenas letras e sinais simples.
 
 ### As cores parecem erradas
 
-Em Configurações, Tela, ponha **Profundidade de cor** em 256 ou 16 cores. O jogo também funciona com 16 cores. Não
+Em Configurações, Aparência, ponha **Profundidade de cor** em 256 ou 16 cores. O jogo também funciona com 16 cores. Não
 testamos em um terminal sem nenhuma cor.
 
 ### Como mudar o idioma?
@@ -61,7 +61,7 @@ partida vencível ainda pode ser difícil para quem não as vê.
 
 ### Como obter só partidas vencíveis?
 
-Pressione `w` na lista de jogos, ou ligue **Só partidas vencíveis** em Configurações, Jogabilidade. Durante um jogo,
+Pressione `w` na lista de jogos, ou ligue **Só partidas vencíveis** em Configurações, Regras. Durante um jogo,
 `w` diz se a partida podia ser vencida desde o começo e se você ainda pode vencer agora.
 
 ### Por que às vezes aparece “indefinida”?
@@ -71,7 +71,7 @@ resposta, não que a partida está perdida. La Belle Lucie não tem essa verific
 
 ### As dicas trapaceiam?
 
-Não, a menos que você permita. Uma dica (`h`) sabe só o que você pode ver. **Conhecimento das dicas** em Configurações,
+Não, a menos que você permita. Uma dica (`h`) sabe só o que você pode ver. **As dicas podem usar** em Configurações,
 Jogabilidade permite que ela conheça cada carta, ou só as regras. A tecla `b` mostra uma jogada vencedora e sempre
 olha as cartas ocultas.
 
@@ -92,4 +92,4 @@ Feche o jogo nos dois computadores e depois copie a pasta inteira.
 
 ### Como apagar minhas estatísticas?
 
-Escolha **Limpar histórico e estatísticas** em Configurações, Jogabilidade. Um jogo que você não terminou é mantido.
+Escolha **Limpar histórico e estatísticas** em Configurações, Sistema. Um jogo que você não terminou é mantido.

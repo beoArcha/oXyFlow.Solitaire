@@ -6,7 +6,7 @@ här sidan säger vad som hjälper, var du hittar det och vad spelet inte kan g�
 ## Nedsatt syn
 
 **Nedsatt syn** är en omkopplare. Spelet erbjuder det vid första starten, och det finns alltid i Inställningar, på flikarna
-Populärt och Skärm. Det ställer in:
+Populärt och Utseende. Det ställer in:
 
 - temat **Hög kontrast**, med en kontrast på minst 7:1 för all text i vilket tema du än väljer senare,
 - de största korten som får plats i fönstret, med fet valör och färg,
@@ -19,9 +19,9 @@ Du kan fortfarande ändra var och en av dessa. När du slår av omkopplaren komm
 
 ## Färgseende
 
-- **Färgseende** i Inställningar, Skärm har lägen för protanopi, deuteranopi, tritanopi och monokromt. De ersätter
+- **Färgseende** i Inställningar, Utseende har lägen för protanopi, deuteranopi, tritanopi och monokromt. De ersätter
   färgerna som bär en betydelse med färger som är lätta att skilja åt.
-- Den **fyrfärgade leken** ger varje färg en egen kulör.
+- **Kortlek med fyra färger** ger varje färg en egen kulör.
 
 ## Tecken och ord bredvid färgerna
 
@@ -40,7 +40,7 @@ Du kan fortfarande ändra var och en av dessa. När du slår av omkopplaren komm
 
 ## Mindre rörelse
 
-**Minskad rörelse** i Inställningar, Skärm stoppar animationerna. **Slutför automatiskt** spelar ändå de sista dragen i
+**Minskad rörelse** i Inställningar, Utseende stoppar animationerna. **Slutför automatiskt** spelar ändå de sista dragen i
 ett vunnet spel ett i taget. Vilken tangent som helst stoppar det, och du kan stänga av det i Inställningar, Spel.
 
 ## Vad det inte kan göra

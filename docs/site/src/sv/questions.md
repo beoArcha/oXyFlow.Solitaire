@@ -31,13 +31,13 @@ en Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### Jag ser rutor eller frågetecken i stället för kortsymboler
 
-Ditt typsnitt saknar dessa tecken. I Inställningar, Skärm, ställ in **Symboler** till **ASCII**, eller starta spelet
+Ditt typsnitt saknar dessa tecken. I Inställningar, Utseende, ställ in **Symboler** till **ASCII**, eller starta spelet
 med `oxysol --ascii`. Då
 använder det bara vanliga bokstäver och tecken.
 
 ### Färgerna ser fel ut
 
-I Inställningar, Skärm, ställ in **Färgdjup** till 256 eller 16 färger. Spelet fungerar också med 16 färger. Vi har inte
+I Inställningar, Utseende, ställ in **Färgdjup** till 256 eller 16 färger. Spelet fungerar också med 16 färger. Vi har inte
 testat det i en terminal utan någon färg alls.
 
 ### Hur ändrar jag språket?
@@ -63,7 +63,7 @@ fortfarande vara svår för den som inte ser dem.
 
 ### Hur får jag bara lösbara givar?
 
-Tryck på `w` i spellistan, eller slå på **Bara lösbara givar** i Inställningar, Spel. Under ett spel berättar `w` om
+Tryck på `w` i spellistan, eller slå på **Bara lösbara givar** i Inställningar, Regler. Under ett spel berättar `w` om
 given gick att vinna från början och om du fortfarande kan vinna.
 
 ### Varför står det ibland ”inte avgjord”?
@@ -73,7 +73,7 @@ given är förlorad. För La Belle Lucie finns ingen sådan kontroll.
 
 ### Fuskar tipsen?
 
-Nej, om du inte tillåter det. Ett tips (`h`) vet bara vad du kan se. **Tipsens kunskap** i Inställningar, Spel låter
+Nej, om du inte tillåter det. Ett tips (`h`) vet bara vad du kan se. **Tips får använda** i Inställningar, Spel låter
 det känna till
 varje kort, eller bara reglerna. Tangenten `b` visar ett vinnande drag och tittar alltid på de dolda korten.
 
@@ -94,4 +94,4 @@ Stäng spelet på båda datorerna, kopiera sedan hela mappen.
 
 ### Hur tar jag bort min statistik?
 
-Välj **Rensa historik och statistik** i Inställningar, Spel. Ett spel du inte har avslutat finns kvar.
+Välj **Rensa historik och statistik** i Inställningar, System. Ett spel du inte har avslutat finns kvar.
