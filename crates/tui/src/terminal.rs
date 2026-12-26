@@ -123,7 +123,12 @@ pub fn run(deps: Deps) -> Result<(), TuiError> {
     drive(
         &mut app,
         &SystemClock,
-        |app| terminal.draw(|frame| app.draw(frame)).map(|_| ()),
+        |app| {
+            if app.take_redraw_all() {
+                terminal.clear()?;
+            }
+            terminal.draw(|frame| app.draw(frame)).map(|_| ())
+        },
         || read_input(INTERFACE_TICK),
     )?;
     Ok(())

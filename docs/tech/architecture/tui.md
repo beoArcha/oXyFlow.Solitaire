@@ -673,7 +673,12 @@ with the settings; `0` says `board.status.zoom_auto`. The help window's
 Display topic adds the row `Ctrl +/-/0` for the terminal's own zoom (`help.display.*`); to fit a 100 × 30 terminal the topics of the
 Keys tab have no blank rows between them. The too-small notice names `Ctrl+Minus`. *Console font (T-35):* Ctrl+Plus, Ctrl+Minus and
 Ctrl+0 reach `Deps::display.font` (`ConsoleFont::step(FontStep)`) before any other handling; `oxysol` wires `console::font::FontZoom`
-only in the classic Windows console, every other terminal gets `NullConsoleFont`.
+only in the classic Windows console, every other terminal gets `NullConsoleFont`. *Following the cell size:* at the start, once the saved font is set, and
+after every input but a moving pointer, the tick included, `App::follow_cell_size` compares `ConsoleFont::cell_size` with the size the window was last fitted to. When it differs,
+whoever changed it (the keys, Settings, or the console itself, which zooms on Ctrl and the wheel without telling the game), it calls
+`ConsoleDisplay::refit_window() -> WindowFit` (default: `Kept`). `Kept` and `Changed` settle that size; `Later` (a minimised window)
+is asked again at the next input. After `Changed` the console may have cut what was drawn, so `terminal::run`
+clears the terminal before the next frame (`App::take_redraw_all`). At exit the font is put back before full screen is left.
 
 ## Counters, solver questions and statistics
 

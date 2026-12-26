@@ -9,6 +9,17 @@ use crate::effect::Effect;
 use crate::settings::{Decision, GlyphMode, Settings, TerminalKind, decide};
 use crate::widgets::overlay::{GraphicsCheck, TextDialog};
 
+/// How a request to fit the grid of cells to the window ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowFit {
+    /// Nothing changed: the grid fits, or the window is not the game's to fit.
+    Kept,
+    /// The window changed, and what was drawn may be damaged.
+    Changed,
+    /// The window cannot be fitted now, for example because it is minimised. Ask again later.
+    Later,
+}
+
 /// Switches the console window between full screen and its window, and resizes an owned window.
 /// The application (`oxysol`) implements it with the console API; the TUI never touches the
 /// console itself.
@@ -20,6 +31,11 @@ pub trait ConsoleDisplay {
     /// Requests a console window size in character cells (`columns`, `rows`). Returns whether the
     /// console obeyed; a refusal is not an error, the game goes on with the size it has.
     fn set_window_size(&mut self, columns: u16, rows: u16) -> bool;
+
+    /// Makes the number of character cells fit the window again after the size of a cell changed.
+    fn refit_window(&mut self) -> WindowFit {
+        WindowFit::Kept
+    }
 }
 
 /// A display that cannot switch anything.
@@ -79,8 +95,11 @@ impl DisplayDeps {
     }
 }
 
-/// The console state of a running [`App`]: full screen and the font size.
+/// The console state of a running [`App`]: full screen and the font size. The order of the first two
+/// fields matters at exit: the old font comes back before full screen is left, because the console
+/// then counts the cells of the restored window in the font it has at that moment.
 pub(super) struct FullScreenState {
+    pub(super) font: Box<dyn ConsoleFont>,
     pub(super) display: Box<dyn ConsoleDisplay>,
     pub(super) facts: DisplayFacts,
     pub(super) active: bool,
@@ -88,10 +107,12 @@ pub(super) struct FullScreenState {
     pub(super) hinted: bool,
     pub(super) full_screen_refused: bool,
     pub(super) window_size_refused: bool,
-    pub(super) font: Box<dyn ConsoleFont>,
     pub(super) card_font: CardFontState,
     pub(super) face: CardFontState,
     pub(super) size_asked: u8,
+    /// The size of a cell the window was last fitted to.
+    fitted_cell: Option<(u16, u16)>,
+    redraw_all: bool,
 }
 
 impl FullScreenState {
@@ -109,6 +130,8 @@ impl FullScreenState {
             card_font: Self::initial_state(facts.kind),
             face: Self::initial_state(facts.kind),
             size_asked: 0,
+            fitted_cell: None,
+            redraw_all: false,
         }
     }
 
@@ -199,6 +222,33 @@ impl App {
             tracing::info!(columns, rows, "the console kept its window size");
             state.window_size_refused = true;
         }
+    }
+
+    /// Remembers the size of a cell the console starts with, which its window already fits.
+    pub(super) fn note_cell_size(&mut self) {
+        self.full_screen.fitted_cell = self.full_screen.font.cell_size();
+    }
+
+    /// Fits the window when the size of a cell is not the one it was last fitted to. The size is
+    /// read, not taken from the game's own changes: the classic console handles Ctrl and the wheel
+    /// itself and tells the game nothing.
+    pub(super) fn follow_cell_size(&mut self) {
+        let state = &mut self.full_screen;
+        let cell = state.font.cell_size();
+        if cell.is_none() || cell == state.fitted_cell {
+            return;
+        }
+        let fit = state.display.refit_window();
+        if fit != WindowFit::Later {
+            state.fitted_cell = cell;
+        }
+        state.redraw_all |= fit == WindowFit::Changed;
+    }
+
+    /// Whether the next frame must be drawn whole, because the console may have cut what was on the
+    /// screen. Asking takes the request.
+    pub(crate) fn take_redraw_all(&mut self) -> bool {
+        std::mem::take(&mut self.full_screen.redraw_all)
     }
 
     /// Brings the console font in line with the option "Use the oXySol font in this console": asks

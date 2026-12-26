@@ -29,6 +29,18 @@ fn hover_cell(event: &MouseEvent) -> Option<(u16, u16)> {
         .then_some((event.column, event.row))
 }
 
+/// Whether `input` only moves the pointer. Such inputs come in floods, so they do not ask the console
+/// for its font; the next tick does.
+fn moves_pointer(input: &Input) -> bool {
+    matches!(
+        input,
+        Input::Mouse(MouseEvent {
+            kind: MouseEventKind::Moved | MouseEventKind::Drag(_),
+            ..
+        })
+    )
+}
+
 impl App {
     pub(super) fn too_small(&self) -> bool {
         self.area
@@ -40,6 +52,7 @@ impl App {
         self.now = now;
         self.notices.advance(now);
         self.settle_docked_press(&input);
+        let moves_pointer = moves_pointer(&input);
         let menu_before = self.menu_before(&input);
         let effect = match input {
             Input::Key(key) => {
@@ -80,6 +93,9 @@ impl App {
             self.play_menu_cue(&before, acted);
         }
         self.after_input();
+        if !moves_pointer && !self.quit {
+            self.follow_cell_size();
+        }
     }
 
     /// What follows every input once its effect is applied: the auto-finish, the save or the end of
