@@ -64,6 +64,7 @@
 - **\[** — Onglet précédent (Paramètres)
 - **p** — Écouter (Paramètres)
 - **t** — Style sonore suivant (Paramètres)
+- **Backspace** — Valeur par défaut (•)
 
 ## Statistiques
 

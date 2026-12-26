@@ -1,9 +1,9 @@
-//! Interface look rows: preview at once, confirmation on leaving, and keeping that behaviour on
-//! Popular aliases as well as on Cards and Screen.
+//! Interface look rows: every change applies and saves immediately, leaving asks nothing, and
+//! interface size notes follow the running board.
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{Field, SoundField, SoundSlider, Step};
+use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
 use super::{
     bare, changed, focus_in_tab, goto_settings, is_console_font_row, line_of, open_settings, row,
@@ -20,19 +20,13 @@ fn look_fields() -> Vec<Field> {
 }
 use oxysol_core::{DrawCount, PyramidRules, Variant};
 
-use crate::Modal;
 use crate::action::Screen;
-use crate::audio::AudioChannel;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
 use crate::screens::Effect;
-use crate::settings::{AuraColour, AuraSize, AuraStyle, CardBack, Settings};
+use crate::settings::{AuraColour, AuraSize, AuraStyle, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
-use crate::theme::ThemeId;
-use crate::widgets::overlay::TextDialog;
-
-const AURA_ROWS: [Field; 3] = [Field::AuraColour, Field::AuraStyle, Field::AuraSize];
 
 fn focus(h: &mut Harness, field: Field) {
     focus_in_tab(h, super::canonical_tab(field), field);
@@ -40,19 +34,6 @@ fn focus(h: &mut Harness, field: Field) {
 
 fn saved(h: &Harness) -> Option<Settings> {
     h.storage.borrow().settings.clone()
-}
-
-fn leave_and_answer(h: &mut Harness, keep: bool) {
-    h.press(KeyCode::Esc);
-    assert!(matches!(
-        h.app.modal(),
-        Some(Modal::Text(TextDialog::Confirm { .. }))
-    ));
-    assert_eq!(h.app.screen(), Screen::Settings);
-    if keep {
-        h.press(KeyCode::Tab);
-    }
-    h.press(KeyCode::Enter);
 }
 
 #[test]
@@ -131,128 +112,42 @@ fn the_aura_rows_name_their_values_in_english_and_polish() {
 }
 
 #[test]
-fn every_interface_row_previews_at_once_without_saving() {
+fn every_interface_row_applies_and_saves_at_once() {
     for field in look_fields() {
         if is_console_font_row(field) || field == Field::Glyphs {
             continue;
         }
-        let before = Settings::default();
-        if !changed(field, &before, Step::Next).is_interface_change(&before) {
-            continue;
-        }
         let mut h = open_settings();
         focus(&mut h, field);
         let before = h.app.settings().clone();
         h.press(KeyCode::Right);
-        assert_ne!(h.app.settings(), &before, "{field:?}");
-        assert_eq!(saved(&h), None, "{field:?}");
+        let after = h.app.settings().clone();
+        assert_ne!(after, before, "{field:?}");
+        assert_eq!(saved(&h), Some(after), "{field:?}");
+        h.press(KeyCode::Esc);
+        assert!(h.app.modal().is_none(), "{field:?}");
+        assert_eq!(h.app.screen(), Screen::MainMenu, "{field:?}");
     }
 }
 
 #[test]
-fn popular_interface_aliases_keep_preview_and_confirm() {
-    for field in [Field::Theme, Field::CardSize, Field::FrontStyle] {
+fn popular_interface_aliases_save_at_once_and_leave_without_asking() {
+    for field in [Field::Theme, Field::CardSize] {
         let mut h = open_settings();
         focus_in_tab(&mut h, Tab::Popular, field);
         let before = h.app.settings().clone();
         h.press(KeyCode::Right);
-        assert_ne!(h.app.settings(), &before, "{field:?}");
-        assert_eq!(saved(&h), None, "{field:?} preview not saved yet");
-        assert!(h.text().contains(&*t("settings.preview.note")), "{field:?}");
-        leave_and_answer(&mut h, false);
-        assert_eq!(h.app.settings(), &before, "{field:?} restored");
-        assert!(saved(&h).is_none_or(|s| s == before), "{field:?}");
-    }
-}
-
-#[test]
-fn keeping_the_preview_saves_it_and_leaves_the_screen() {
-    for field in AURA_ROWS {
-        let mut h = open_settings();
-        focus(&mut h, field);
-        let before = h.app.settings().clone();
-        h.press(KeyCode::Right);
-        let previewed = h.app.settings().clone();
-        leave_and_answer(&mut h, true);
-        assert_eq!(h.app.screen(), Screen::MainMenu, "{field:?}");
+        let after = h.app.settings().clone();
+        assert_ne!(after, before, "{field:?}");
+        assert_eq!(saved(&h), Some(after), "{field:?}");
+        h.press(KeyCode::Esc);
         assert!(h.app.modal().is_none(), "{field:?}");
-        assert_eq!(h.app.settings(), &previewed, "{field:?}");
-        assert_eq!(saved(&h), Some(previewed), "{field:?}");
-        assert_ne!(h.app.settings(), &before);
-    }
-}
-
-#[test]
-fn undoing_the_preview_restores_the_settings_and_saves_nothing_new() {
-    for field in AURA_ROWS {
-        let mut h = open_settings();
-        focus(&mut h, field);
-        let before = h.app.settings().clone();
-        h.press(KeyCode::Right);
-        leave_and_answer(&mut h, false);
         assert_eq!(h.app.screen(), Screen::MainMenu, "{field:?}");
-        assert_eq!(h.app.settings(), &before, "{field:?}");
-        assert_ne!(saved(&h).map(|s| s.aura_style), Some(AuraStyle::Frame));
-        assert!(saved(&h).is_none_or(|s| s == before), "{field:?}");
     }
 }
 
 #[test]
-fn escape_in_the_question_undoes_the_preview() {
-    let mut h = open_settings();
-    focus(&mut h, Field::Theme);
-    h.press(KeyCode::Right);
-    assert_eq!(h.app.settings().theme, ThemeId::Light);
-    h.press(KeyCode::Esc);
-    assert!(matches!(
-        h.app.modal(),
-        Some(Modal::Text(TextDialog::Confirm { .. }))
-    ));
-    h.press(KeyCode::Esc);
-    assert_eq!(h.app.screen(), Screen::MainMenu);
-    assert_eq!(h.app.settings().theme, ThemeId::Dark);
-}
-
-#[test]
-fn a_preview_that_returns_to_where_it_started_asks_nothing() {
-    let mut h = open_settings();
-    focus(&mut h, Field::AuraSize);
-    h.press(KeyCode::Right);
-    h.press(KeyCode::Left);
-    h.press(KeyCode::Esc);
-    assert!(h.app.modal().is_none());
-    assert_eq!(h.app.screen(), Screen::MainMenu);
-}
-
-#[test]
-fn a_row_outside_the_section_saves_without_the_preview() {
-    let mut h = open_settings();
-    focus(&mut h, Field::CardBack);
-    h.press(KeyCode::Right);
-    assert_eq!(h.app.settings().card_back, CardBack::Monokai);
-    focus(
-        &mut h,
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
-    );
-    h.press(KeyCode::Enter);
-    let written = saved(&h);
-    assert!(written.as_ref().is_some_and(|s| !s.audio.game.enabled));
-    assert!(written.is_some_and(|s| s.card_back == CardBack::Theme));
-    assert_eq!(h.app.settings().card_back, CardBack::Monokai);
-}
-
-#[test]
-fn the_screen_says_a_preview_is_open_and_the_note_goes_with_it() {
-    let mut h = open_settings();
-    assert!(!h.text().contains(&*t("settings.preview.note")));
-    focus(&mut h, Field::AuraStyle);
-    h.press(KeyCode::Right);
-    assert!(h.text().contains(&*t("settings.preview.note")));
-    leave_and_answer(&mut h, false);
-}
-
-#[test]
-fn a_click_on_the_arrow_of_an_interface_row_previews_too() {
+fn a_click_on_the_arrow_of_an_interface_row_saves_at_once() {
     let mut h = open_settings();
     focus(&mut h, Field::AuraSize);
     let lines = h.lines_without_pane();
@@ -260,18 +155,18 @@ fn a_click_on_the_arrow_of_an_interface_row_previews_too() {
         if !line.trim_start().starts_with('►') {
             return None;
         }
-        let column = line.chars().position(|c| c == '►')?;
+        let column = line[..line.rfind('►')?].chars().count();
         Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
     });
     assert!(found.is_some());
     let (column, row) = found.unwrap_or_default();
     h.click(column, row);
     assert_eq!(h.app.settings().aura_size, AuraSize::Thick);
-    assert_eq!(saved(&h), None);
+    assert_eq!(saved(&h).map(|s| s.aura_size), Some(AuraSize::Thick));
 }
 
 #[test]
-fn interface_size_previews_at_once_and_reverts_when_declined() {
+fn interface_size_saves_at_once_without_asking_on_leave() {
     let mut h = open_settings();
     focus(&mut h, Field::InterfaceSize);
     h.press(KeyCode::Right);
@@ -279,12 +174,13 @@ fn interface_size_previews_at_once_and_reverts_when_declined() {
         h.app.settings().interface_size,
         crate::layout::InterfaceSize::L
     );
-    assert_eq!(saved(&h), None);
-    leave_and_answer(&mut h, false);
     assert_eq!(
-        h.app.settings().interface_size,
-        crate::layout::InterfaceSize::M
+        saved(&h).map(|s| s.interface_size),
+        Some(crate::layout::InterfaceSize::L)
     );
+    h.press(KeyCode::Esc);
+    assert!(h.app.modal().is_none());
+    assert_eq!(h.app.screen(), Screen::MainMenu);
 }
 
 fn xl_game(variant: Variant, size: (u16, u16)) -> Harness {

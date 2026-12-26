@@ -45,7 +45,11 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
         }),
         ("a window that is too small", |h| h.resize(20, 5)),
         ("the sound switched off by mouse", |h| {
-            click_row(h, Field::Sound(SoundField::MASTER));
+            let label = format!("{} .", t(Field::Sound(SoundField::MASTER).label_key()));
+            let (_, row) = h.find(&label).expect("master row");
+            let line = h.lines()[usize::from(row)].clone();
+            let on = line.find("On").expect("switch word");
+            h.click(u16::try_from(on).unwrap_or_default(), row);
             assert!(!h.app.settings().audio.enabled);
         }),
         ("quitting", |h| {
@@ -75,7 +79,8 @@ fn every_way_out_of_the_row_ends_the_sample_once() {
 #[test]
 fn stepping_the_music_level_to_zero_ends_the_sample() {
     let (mut h, spy) = listening();
-    h.press(KeyCode::Home);
+    h.type_char('0');
+    h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().audio.music.level, 0);
     assert_eq!(spy.borrow().playing, None);
     assert_eq!(spy.borrow().stopped, 1);
@@ -138,17 +143,19 @@ fn after_a_sample_that_ended_by_itself_p_starts_the_next_one() {
 #[test]
 fn a_level_a_switch_and_a_timbre_change_without_a_restart() {
     let (mut h, spy) = listening();
-    for code in [KeyCode::Left, KeyCode::Enter, KeyCode::Enter, KeyCode::Home] {
+    for code in [KeyCode::Left, KeyCode::Enter, KeyCode::Enter] {
         h.press(code);
     }
     h.type_char('5');
     h.type_char('5');
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().audio.music.level, 55);
-    assert_eq!(spy.borrow().playing, None);
-    assert_eq!(spy.borrow().stopped, 1);
+    assert_eq!(
+        spy.borrow().playing,
+        Some(SoundSample::Music(MusicGenres::CLASSIC))
+    );
+    assert_eq!(spy.borrow().stopped, 0);
 
-    press_listen(&mut h);
     focus(&mut h, Field::Sound(SoundField::Style));
     press_listen(&mut h);
     let before = h.app.settings().sound_style.clone();
@@ -156,8 +163,8 @@ fn a_level_a_switch_and_a_timbre_change_without_a_restart() {
     assert_ne!(h.app.settings().sound_style, before);
     h.send(Input::Tick);
     assert_eq!(spy.borrow().playing, Some(SoundSample::Overall));
-    assert_eq!(spy.borrow().started.len(), 3);
-    assert_eq!(spy.borrow().stopped, 2);
+    assert_eq!(spy.borrow().started.len(), 2);
+    assert_eq!(spy.borrow().stopped, 1);
 }
 
 #[test]

@@ -172,7 +172,10 @@ fn clear_history_row_and_confirmation_work_by_mouse() {
     open_settings_from_menu(&mut h);
     focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
 
-    let (col, row) = h.find(&t("settings.row.clear_history")).unwrap_or_default();
+    let (name_col, row) = h.find(&t("settings.row.clear_history")).unwrap_or_default();
+    h.click(name_col, row);
+    assert!(h.app.modal().is_none());
+    let (col, row) = h.find(&t("settings.value.clear")).unwrap_or_default();
     h.click(col, row);
     assert!(matches!(
         h.app.modal(),

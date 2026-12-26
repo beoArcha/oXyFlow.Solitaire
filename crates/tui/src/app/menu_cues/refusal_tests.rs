@@ -182,7 +182,14 @@ fn the_last_genre_cannot_be_switched_off() {
     let jazz = t("audio.genre.jazz");
     click_label(&mut h, &jazz);
     assert_eq!(key(&mut h, KeyCode::Enter), [SoundCue::MenuUnavailable]);
-    assert_eq!(click_label(&mut h, &jazz), [SoundCue::MenuUnavailable]);
+    let (_, row) = h.find(&jazz).expect("jazz row");
+    let line = h.lines().swap_remove(usize::from(row));
+    let on = line.rfind("On").expect("jazz value");
+    let col = u16::try_from(on).unwrap_or_default();
+    assert_eq!(
+        mouse(&mut h, MouseEventKind::Down(MouseButton::Left), col, row),
+        [SoundCue::MenuUnavailable]
+    );
     assert!(h.app.settings().audio.genres.jazz);
 }
 

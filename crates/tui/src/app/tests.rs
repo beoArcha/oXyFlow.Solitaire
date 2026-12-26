@@ -338,6 +338,8 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
             ) {
                 h.open_settings_tab("sound");
                 h.press(KeyCode::Down);
+            } else if action == Action::Settings(SettingsCommand::ResetRow) {
+                h.press(KeyCode::Right);
             } else {
                 h.press(KeyCode::Down);
             }

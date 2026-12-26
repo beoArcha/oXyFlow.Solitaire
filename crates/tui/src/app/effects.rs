@@ -53,7 +53,7 @@ impl App {
     fn apply_one(&mut self, effect: Effect) -> Option<Effect> {
         match effect {
             Effect::None => {}
-            Effect::Goto(screen) => self.leave_or_ask(screen),
+            Effect::Goto(screen) => self.goto(screen),
             deal @ (Effect::Start { .. } | Effect::Replay { .. } | Effect::SameSeed) => {
                 self.deal_or_ask(deal);
             }
@@ -69,8 +69,7 @@ impl App {
                 }
             }
             Effect::Apply(settings) => self.apply_settings(settings),
-            Effect::Preview(settings) => self.preview_settings(settings),
-            Effect::LeaveSettings { keep, to } => self.leave_settings(keep, to),
+            Effect::ResetSettings => self.reset_settings(),
             Effect::Open(request) => {
                 let modal = self.build_modal(request);
                 self.open_modal(modal);

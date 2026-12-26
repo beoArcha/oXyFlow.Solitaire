@@ -161,8 +161,10 @@ fn a_step_names_the_adjusted_channel_and_comes_after_the_new_settings() {
         click_label(&mut h, &t("settings.tab.sound"));
         let dotted = format!("{} .", t(label));
         click_label(&mut h, &dotted);
-        h.press(KeyCode::End);
-        h.press(KeyCode::Right);
+        h.type_char('1');
+        h.type_char('0');
+        h.type_char('0');
+        h.press(KeyCode::Enter);
         h.audio.borrow_mut().calls.clear();
         let step = SoundCue::MenuStep(channel);
         assert_eq!(key(&mut h, KeyCode::Left), [step], "{label}");
@@ -199,7 +201,10 @@ fn an_inert_settings_row_is_unavailable_by_key_and_by_click_and_says_so() {
     click_label(&mut h, &t("settings.tab.display"));
     let label = t("settings.row.window_size");
     assert_eq!(click_label(&mut h, &label), [SoundCue::MenuMove]);
-    assert_eq!(click_label(&mut h, &label), [SoundCue::MenuUnavailable]);
+    assert_eq!(
+        click_label(&mut h, &t("settings.value.unavailable")),
+        [SoundCue::MenuUnavailable]
+    );
     for code in [KeyCode::Enter, KeyCode::Left, KeyCode::Right] {
         assert_eq!(key(&mut h, code), [SoundCue::MenuUnavailable]);
     }

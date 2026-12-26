@@ -10,7 +10,7 @@ use oxysol_core::{DrawCount, GameOptions, Session, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
-use oxysol_tui::{ExportFormat, ExportView, Outcome, Screen, Storage};
+use oxysol_tui::{ExportFormat, ExportView, Outcome, Screen, Settings, Storage};
 use tempfile::TempDir;
 
 use crate::support::board::{assert_hidden, assert_shown, folder, returning};
@@ -49,13 +49,15 @@ const OPTION_ROWS: [&str; 10] = [
     "La Belle Lucie: extra move",
 ];
 
-const SYSTEM_ROWS: [&str; 4] = [
+const SYSTEM_ROWS: [&str; 5] = [
     "Contents",
     "File format",
     "Process priority",
+    "Reset all settings",
     "Clear history and statistics",
 ];
 
+const RESET_ALL: &str = "Reset all settings";
 const CLEAR_HISTORY: &str = "Clear history and statistics";
 
 /// An achievement and the time it was earned, as an earlier run left them.
@@ -224,6 +226,71 @@ fn with_history(folder: &TempDir) -> Harness {
         .record_achievement(ACHIEVEMENT, 0)
         .expect("the achievement is written");
     h
+}
+
+#[test]
+fn j_set_13_reset_all_keeps_language_low_vision_and_data() {
+    let answers: [(Input, bool); 5] = [
+        (|h| h.press(KeyCode::Enter), false),
+        (|h| h.press(KeyCode::Esc), false),
+        (|h| h.click_on("► No ◄"), false),
+        (
+            |h| {
+                h.press(KeyCode::Left);
+                h.press(KeyCode::Enter);
+            },
+            true,
+        ),
+        (|h| h.click_on("  Yes  "), true),
+    ];
+    for (index, (answer, resets)) in answers.into_iter().enumerate() {
+        let folder = folder();
+        let h = with_history(&folder);
+        let mut custom = Settings::default().with_low_vision(true, false);
+        custom.locale = Locale::EnUs;
+        custom.theme = ThemeId::HighContrast;
+        custom.audio.master = 25;
+        custom.auto_finish = false;
+        custom.export_format = ExportFormat::Toml;
+        storage(&h)
+            .save_settings(&custom)
+            .expect("the custom settings are saved");
+        drop(h);
+        let mut h = Setup::default().open(folder.path());
+
+        let counters = storage(&h).counters().expect("the counters are read");
+        open_settings(&mut h, "System");
+        focus_row(&mut h, RESET_ALL);
+        if index % 2 == 0 {
+            h.press(KeyCode::Enter);
+        } else {
+            h.click_on("Reset...");
+        }
+        assert_shown(&mut h, "Reset all settings to their defaults?");
+        assert_shown(&mut h, "Language, low vision");
+        assert_shown(&mut h, "► No ◄");
+        answer(&mut h);
+        assert!(h.modal().is_none());
+
+        let saved = h.saved_settings();
+        if resets {
+            assert_eq!(saved.audio.master, Settings::default().audio.master);
+            assert!(saved.auto_finish);
+            assert_eq!(saved.export_format, ExportFormat::Json);
+        } else {
+            assert_eq!(saved.audio.master, 25);
+            assert!(!saved.auto_finish);
+            assert_eq!(saved.export_format, ExportFormat::Toml);
+        }
+        assert_eq!(saved.locale, Locale::EnUs);
+        assert!(saved.low_vision);
+        assert_eq!(saved.theme, ThemeId::HighContrast);
+        let left = storage(&h);
+        assert_eq!(left.history().expect("history").len(), 2);
+        assert!(left.load_game().is_ok_and(|game| game.is_some()));
+        assert_eq!(left.earned_achievements().expect("achievements").len(), 1);
+        assert_eq!(left.counters().expect("counters"), counters);
+    }
 }
 
 #[test]

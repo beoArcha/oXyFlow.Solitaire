@@ -36,6 +36,10 @@ fn line_of(h: &mut Harness, field: Field) -> String {
 
 fn is_focused(line: &str) -> bool {
     let trimmed = line.trim_start();
+    let trimmed = trimmed
+        .strip_prefix("• ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .unwrap_or(trimmed);
     trimmed.starts_with("► ") || trimmed.starts_with("> ")
 }
 
@@ -160,7 +164,8 @@ fn a_level_back_above_zero_brings_the_icon_back_without_playing() {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
     let music = Field::Sound(SoundField::MUSIC);
     focus(&mut h, music);
-    h.press(KeyCode::Home);
+    h.type_char('0');
+    h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().audio.music.level, 0);
     assert!(!line_of(&mut h, music).contains("[♪]"));
     h.press(KeyCode::Right);

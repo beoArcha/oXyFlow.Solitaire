@@ -48,6 +48,7 @@ aura_colour = "Kolor poświaty"
 aura_style = "Styl poświaty"
 aura_size = "Szerokość poświaty"
 priority = "Priorytet procesu"
+reset_all = "Przywróć ustawienia domyślne"
 clear_history = "Wyczyść historię i statystyki"
 line = "{label} {value}"
 hint_knowledge = "Podpowiedź korzysta z"
@@ -164,6 +165,7 @@ target_marks = "Pokazuje + tam, gdzie można położyć niesione karty."
 guide_panel = "Pomoc do zaznaczonej karty i klawisze, obok planszy."
 moves_panel = "Lista wszystkich akcji z klawiszami, obok planszy."
 priority = "O ile czasu procesora prosi gra. Linux i macOS mogą odmówić wyższego."
+reset_all = "Przywraca domyślne ustawienia. Zostawia język, tryb słabowidzący, historię, statystyki i zapisaną grę."
 clear_history = "Czyści historię, statystyki, zagrane ziarna i sprawdzenia wygrywalności. Zapisana gra zostaje."
 
 master = "Głośność wszystkiego, co słyszysz."
@@ -183,6 +185,7 @@ player = "Posłuchaj w całości każdego utworu i każdej melodii wygranej."
 on = "Tak"
 off = "Nie"
 clear = "Wyczyść..."
+reset = "Przywróć..."
 unavailable = "niedostępne"
 not_installed = "niezainstalowana"
 refused = "odrzucona"
@@ -295,6 +298,7 @@ listen = "Posłuchaj"
 stop = "Stop"
 editing = "Enter: zastosuj  Esc: anuluj"
 open = "Otwórz"
+reset_row = "Domyślne"
 
 [graphics]
 title = "Sprawdzenie grafiki"
@@ -330,11 +334,10 @@ target = "cel"
 hidden = "Podgląd wymaga większego okna."
 
 [preview]
-note = "Podgląd. Przy wyjściu z tego ekranu pojawi się pytanie, czy zachować zmiany."
 position = "wiersz {row} z {total}"
 
 [confirm]
-keep_interface = "Zachować zmienione ustawienia?"
+reset_all = "Przywrócić ustawienia domyślne? Język, tryb słabowidzący, ulubione, statystyki, osiągnięcia i zapisana gra zostaną."
 clear_history = "Wyczyścić całą historię gier, statystyki, zagrane ziarna i wyniki sprawdzania? Zapisana gra w toku pozostanie. Tej operacji nie można cofnąć."
 
 [face]

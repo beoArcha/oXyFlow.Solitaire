@@ -64,6 +64,7 @@
 - **\[** — Föregående flik (Inställningar)
 - **p** — Lyssna (Inställningar)
 - **t** — Nästa ljudstil (Inställningar)
+- **Backspace** — Standardvärde (rader med •)
 
 ## Statistik
 

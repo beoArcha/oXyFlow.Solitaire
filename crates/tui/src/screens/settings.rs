@@ -1,5 +1,5 @@
-//! The settings screen. Changes leave as [`Effect::Preview`] for interface rows (kept only after
-//! confirmation) or [`Effect::Apply`] for all other rows.
+//! The settings screen. Every change applies and saves immediately, and changed rows can be reset
+//! individually with Backspace or by clicking their mark.
 
 mod arrows;
 mod change;
@@ -17,6 +17,7 @@ mod plan;
 mod playing;
 mod preview;
 mod priority_row;
+mod reset;
 mod sound_rows;
 pub(crate) mod tab_fields;
 mod tab_lines;
@@ -79,10 +80,11 @@ pub struct SettingsScreen {
     tab: Tab,
     focus: [usize; Tab::ALL.len()],
     first_shown: [usize; Tab::ALL.len()],
-    previewing: bool,
     board_scale: Option<BoardScale>,
     tab_bar: Option<TabBar>,
     rows: Vec<(usize, Rect)>,
+    values: Vec<(usize, Rect)>,
+    marks: Vec<(usize, Rect)>,
     arrows: Option<Arrows>,
     listen: Vec<(usize, Rect)>,
     track: Rect,
@@ -113,11 +115,6 @@ impl SettingsScreen {
         self.board_scale = board_scale;
     }
 
-    /// Tells the screen whether interface changes wait for confirmation (the note under the list).
-    pub(crate) fn set_previewing(&mut self, previewing: bool) {
-        self.previewing = previewing;
-    }
-
     /// Records whether a docked pane holds the focus, so the focused row keeps its marker
     /// and its arrows but is drawn muted.
     pub fn set_other_pane_focused(&mut self, focused: bool) {
@@ -135,13 +132,8 @@ impl SettingsScreen {
     }
 
     #[cfg(feature = "dev")]
-    pub(crate) fn dev_state(&self) -> (Tab, usize, Option<Field>, bool) {
-        (
-            self.tab,
-            self.focus_index(),
-            self.focused_field(),
-            self.previewing,
-        )
+    pub(crate) fn dev_state(&self) -> (Tab, usize, Option<Field>) {
+        (self.tab, self.focus_index(), self.focused_field())
     }
 
     fn active_fields(&self) -> &'static [Field] {
@@ -160,6 +152,8 @@ impl SettingsScreen {
     fn switch_tab(&mut self, tab: Tab) {
         self.tab = tab;
         self.arrows = None;
+        self.values.clear();
+        self.marks.clear();
         self.listen.clear();
         self.track = Rect::default();
         self.drag = None;
@@ -179,6 +173,44 @@ impl SettingsScreen {
                 .get(index)
                 .is_some_and(|field| !is_blocked(*field, ctx))
         });
+    }
+
+    fn move_focus_clamped(&mut self, forward: bool, steps: usize, ctx: &ViewCtx<'_>) {
+        self.repair_focus(ctx);
+        let fields = self.active_fields();
+        let reachable: Vec<usize> = (0..fields.len())
+            .filter(|index| fields.get(*index).is_some_and(|f| !is_blocked(*f, ctx)))
+            .collect();
+        let Some(pos) = reachable
+            .iter()
+            .position(|index| *index == self.focus_index())
+        else {
+            return;
+        };
+        let next_pos = if forward {
+            pos.saturating_add(steps)
+                .min(reachable.len().saturating_sub(1))
+        } else {
+            pos.saturating_sub(steps)
+        };
+        if let Some(&target) = reachable.get(next_pos) {
+            self.focus[self.tab.index()] = target;
+        }
+    }
+
+    fn focus_edge(&mut self, first: bool, ctx: &ViewCtx<'_>) {
+        self.repair_focus(ctx);
+        let fields = self.active_fields();
+        let mut reachable = (0..fields.len())
+            .filter(|index| fields.get(*index).is_some_and(|f| !is_blocked(*f, ctx)));
+        let target = if first {
+            reachable.next()
+        } else {
+            reachable.next_back()
+        };
+        if let Some(target) = target {
+            self.focus[self.tab.index()] = target;
+        }
     }
 
     fn repair_focus(&mut self, ctx: &ViewCtx<'_>) {
@@ -307,6 +339,8 @@ impl SettingsScreen {
             ctx,
         );
         self.rows = drawn.rows;
+        self.values = drawn.values;
+        self.marks = drawn.marks;
         self.arrows = drawn.arrows;
         self.listen = drawn.listen;
         self.track = drawn.track;
@@ -327,7 +361,7 @@ impl SettingsScreen {
         self.footer = footer::draw(
             frame,
             footer_area,
-            &self.key_line(ctx),
+            &self.key_line(footer_area.width, ctx),
             Alignment::Center,
             footer::key_style(ctx),
             ctx,

@@ -64,6 +64,7 @@
 - **\[** — Scheda precedente (Impostazioni)
 - **p** — Ascolta (Impostazioni)
 - **t** — Stile del suono successivo (Impostazioni)
+- **Backspace** — Predefinito (righe con •)
 
 ## Statistiche
 

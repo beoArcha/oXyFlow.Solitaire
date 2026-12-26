@@ -152,7 +152,7 @@ fn j_ovl_05_the_volume_of_the_win_is_saved() {
     h.type_char('+');
     assert_eq!(level(&h), 100);
 
-    let (column, row) = h.find("[███").expect("the volume is drawn");
+    let (column, row) = h.find("[▬▬▬").expect("the volume is drawn");
     let (first, last) = ((column + 1, row), (column + 21, row));
     h.click(first.0, first.1);
     assert!(level(&h) < 10, "{}", level(&h));

@@ -1,5 +1,4 @@
-//! The look of the aura (colour, style, size) and the part of [`Settings`] that the Interface
-//! section previews: those fields change on screen at once and are kept only after confirmation.
+//! The look of the aura (colour, style, size) and its ring count helper on [`Settings`].
 
 use serde::{Deserialize, Serialize};
 
@@ -102,36 +101,6 @@ impl AuraSize {
 }
 
 impl Settings {
-    /// These settings with every previewed field of the Interface section taken from `saved`. What
-    /// is written to storage while a preview is open, so the preview never reaches the file before
-    /// the player keeps it.
-    pub fn with_interface_of(&self, saved: &Settings) -> Settings {
-        Settings {
-            low_vision: saved.low_vision,
-            low_vision_saved: saved.low_vision_saved,
-            theme: saved.theme,
-            color_vision: saved.color_vision,
-            card_back: saved.card_back,
-            card_face: saved.card_face,
-            four_color_deck: saved.four_color_deck,
-            table_colour: saved.table_colour,
-            table_feel: saved.table_feel,
-            front_style: saved.front_style.clone(),
-            back_style: saved.back_style.clone(),
-            glyph_mode: saved.glyph_mode,
-            console_font: saved.console_font,
-            console_face: saved.console_face,
-            console_font_size: saved.console_font_size,
-            card_size: saved.card_size,
-            interface_size: saved.interface_size,
-            aura_colour: saved.aura_colour,
-            aura_style: saved.aura_style,
-            aura_size: saved.aura_size,
-            process_priority: saved.process_priority,
-            ..self.clone()
-        }
-    }
-
     /// Rings of free cells the player wants around a card for its aura; none when the style shows
     /// only the card marks.
     pub fn aura_rings(&self) -> u16 {
@@ -139,11 +108,5 @@ impl Settings {
             AuraStyle::MarksOnly => 0,
             AuraStyle::Halo | AuraStyle::Frame => self.aura_size.rings(),
         }
-    }
-
-    /// Whether every field that differs between `before` and `self` belongs to the previewed
-    /// Interface section.
-    pub(crate) fn is_interface_change(&self, before: &Self) -> bool {
-        self != before && self.with_interface_of(before) == *before
     }
 }

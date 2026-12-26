@@ -126,7 +126,7 @@ impl App {
     }
 
     fn settings_snapshot(&self, settings: &crate::screens::settings::SettingsScreen) -> ScreenData {
-        let (tab, index, field, previewing) = settings.dev_state();
+        let (tab, index, field) = settings.dev_state();
         let mode = tab.id();
         let focus = field.map(|f| {
             (
@@ -136,8 +136,7 @@ impl App {
                 Some(t(f.label_key()).into_owned()),
             )
         });
-        let status = previewing.then(|| t("settings.preview.note").into_owned());
-        let mut data = simple_screen(mode, focus, (status, None));
+        let mut data = simple_screen(mode, focus, (None, None));
         data.actions = Some(tab_actions());
         data
     }

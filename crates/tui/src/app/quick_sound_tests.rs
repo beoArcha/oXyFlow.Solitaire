@@ -126,6 +126,8 @@ fn sound_off_saves_at_once_and_left_or_right_switches_on_at_remembered_level() {
     h.press(KeyCode::Char(' '));
     assert!(!h.app.settings().audio.enabled);
     h.press(KeyCode::Left);
+    assert!(!h.app.settings().audio.enabled);
+    h.press(KeyCode::Right);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
 }
@@ -138,6 +140,9 @@ fn music_row_toggles_steps_and_keeps_remembered_level_when_off() {
     assert!(!h.app.settings().audio.music.enabled);
     assert_eq!(h.app.settings().audio.music.level, 100);
     h.press(KeyCode::Left);
+    assert!(!h.app.settings().audio.music.enabled);
+    assert_eq!(h.app.settings().audio.music.level, 100);
+    h.press(KeyCode::Right);
     assert!(h.app.settings().audio.music.enabled);
     assert_eq!(h.app.settings().audio.music.level, 100);
     h.press(KeyCode::Left);

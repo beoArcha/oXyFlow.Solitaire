@@ -394,7 +394,7 @@ fn every_locale_names_the_stock_action_turn_stock_in_the_help_and_the_moves() {
 }
 
 #[test]
-fn settings_help_omits_keys_that_do_nothing_there() {
+fn settings_help_lists_page_and_edge_keys_and_they_move_focus() {
     let mut settings = harness(TRUE_COLOR);
     settings.app.apply(Effect::Goto(Screen::Settings));
     settings.type_char('?');
@@ -402,25 +402,24 @@ fn settings_help_omits_keys_that_do_nothing_there() {
     assert!(help_text.contains("Next tab"), "{help_text}");
     assert!(help_text.contains("Previous tab"), "{help_text}");
     assert!(help_text.contains("Listen"), "{help_text}");
-    for absent in ["Page up", "Page down", "First item", "Last item"] {
+    for present in ["Page up", "Page down", "First item", "Last item"] {
         assert!(
-            !help_text.contains(absent),
-            "unexpected {absent:?} in:\n{help_text}"
+            help_text.contains(present),
+            "missing {present:?} in:\n{help_text}"
         );
     }
     settings.press(KeyCode::Esc);
 
-    let before = settings.text();
-    for code in [
-        KeyCode::PageUp,
-        KeyCode::PageDown,
-        KeyCode::Home,
-        KeyCode::End,
-    ] {
-        settings.press(code);
-        assert_eq!(settings.app.screen(), Screen::Settings);
-        assert_eq!(settings.text(), before, "{code:?} changed Settings");
-    }
+    let start = settings.text();
+    settings.press(KeyCode::End);
+    let at_end = settings.text();
+    assert_ne!(at_end, start, "End moves focus to last row");
+    settings.press(KeyCode::Home);
+    assert_eq!(settings.text(), start, "Home moves focus back to first row");
+    settings.press(KeyCode::PageDown);
+    assert_eq!(settings.text(), at_end, "PageDown jumps to last row");
+    settings.press(KeyCode::PageUp);
+    assert_eq!(settings.text(), start, "PageUp jumps back to first row");
 }
 
 #[test]

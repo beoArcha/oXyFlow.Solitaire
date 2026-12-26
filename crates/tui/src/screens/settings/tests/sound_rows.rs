@@ -87,15 +87,19 @@ fn label_word_and_percentage_clicks_have_distinct_actions_for_on_and_off() {
         ))
         .expect("label");
     h.click(label_col, row);
-    assert!(!h.app.settings().audio.enabled);
+    assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
 
     let line = line_of(
         &mut h,
         &format!("{} .", t(Field::Sound(SoundField::MASTER).label_key())),
     );
-    let off = line.find("Off").expect("Off word");
-    let word_col = u16::try_from(line[..off].chars().count()).unwrap_or_default();
+    let on = line.find("On").expect("On word");
+    let word_col = u16::try_from(line[..on].chars().count()).unwrap_or_default();
+    h.click(word_col, row);
+    assert!(!h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 70);
+
     h.click(word_col, row);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
@@ -132,11 +136,11 @@ fn digits_open_typed_field_on_sound_rows_in_place_of_percentage() {
 fn unchanged_inputs_and_same_step_drags_write_nothing() {
     let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
-    h.press(KeyCode::Home);
+    h.type_char('0');
+    h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().audio.master, 0);
 
     h.storage.borrow_mut().settings = None;
-    h.press(KeyCode::Home);
     h.press(KeyCode::Left);
     assert_eq!(h.storage.borrow().settings, None);
 
@@ -195,12 +199,7 @@ fn sound_row_widget_handles_off_steps_and_unchanged_keys() {
         },
     );
     for (code, action, current, expected) in [
-        (
-            KeyCode::Left,
-            Some(Nav::Left),
-            off,
-            KeyOutcome::Changed(on_35),
-        ),
+        (KeyCode::Left, Some(Nav::Left), off, KeyOutcome::Consumed),
         (
             KeyCode::Right,
             Some(Nav::Right),

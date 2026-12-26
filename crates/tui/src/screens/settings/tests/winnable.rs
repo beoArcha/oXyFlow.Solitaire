@@ -61,7 +61,19 @@ fn the_winnable_row_steps_by_key_and_click_and_saves_at_once() {
         })
         .unwrap_or_default();
     h.click(column + 1, row);
-    assert!(h.app.settings().winnable_only, "click on the row steps it");
+    assert!(
+        !h.app.settings().winnable_only,
+        "click on name only focuses"
+    );
+    let line = &h.lines_without_pane()[usize::from(row)];
+    let right_col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
+    h.click(right_col, row);
+    assert!(h.app.settings().winnable_only, "click on value steps it");
 }
 
 #[test]

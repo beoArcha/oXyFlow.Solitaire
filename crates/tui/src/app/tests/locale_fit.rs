@@ -506,7 +506,7 @@ fn check_dialogs(locale: Locale, failures: &mut Vec<String>) {
         "board.confirm.restart_no_undo",
         "board.confirm.new_game",
         "menu.confirm.start_over_saved",
-        "settings.confirm.keep_interface",
+        "settings.confirm.reset_all",
     ];
     let alerts = [
         "common.error.storage",

@@ -48,6 +48,7 @@ aura_colour = "Barva záře"
 aura_style = "Styl záře"
 aura_size = "Šířka záře"
 priority = "Priorita procesu"
+reset_all = "Obnovit všechna nastavení na výchozí"
 clear_history = "Vymazat historii a statistiky"
 line = "{label} {value}"
 hint_knowledge = "Rada smí použít"
@@ -164,6 +165,7 @@ target_marks = "Ukazuje + tam, kam lze položit nesené karty."
 guide_panel = "Pomoc k zaměřené kartě a klávesy vedle hrací plochy."
 moves_panel = "Seznam všech akcí s klávesami vedle hrací plochy."
 priority = "Kolik procesorového času hra žádá. Linux a macOS mohou vyšší odmítnout."
+reset_all = "Obnoví všechna nastavení na výchozí. Jazyk, slabý zrak, historie, statistiky a uložená hra zůstanou."
 clear_history = "Vymaže historii, statistiky, odehrané seedy a kontroly vyhratelnosti. Uložená hra zůstane."
 
 master = "Hlasitost všeho, co slyšíte."
@@ -183,6 +185,7 @@ player = "Poslechněte si každou skladbu a každou výherní znělku celou."
 on = "Zapnuto"
 off = "Vypnuto"
 clear = "Vymazat..."
+reset = "Obnovit..."
 unavailable = "není k dispozici"
 not_installed = "nenainstalováno"
 refused = "odmítnuto"
@@ -295,6 +298,7 @@ listen = "Poslechnout"
 stop = "Zastavit"
 editing = "Enter: použít  Esc: zrušit"
 open = "Otevřít"
+reset_row = "Výchozí"
 
 [graphics]
 title = "Kontrola grafiky"
@@ -330,11 +334,10 @@ target = "cíl"
 hidden = "Náhled potřebuje větší okno."
 
 [preview]
-note = "Náhled. Opouštění této obrazovky se zeptá, zda změny zachovat."
 position = "řádek {row} z {total}"
 
 [confirm]
-keep_interface = "Zachovat změněné nastavení?"
+reset_all = "Obnovit všechna nastavení na výchozí? Jazyk, slabý zrak, oblíbené hry, statistiky, úspěchy a uložená hra zůstanou."
 clear_history = "Vymazat celou historii partií, statistiky, odehrané seedy a kontroly vyhratelnosti? Uložená partie právě probíhající zůstane. Nelze vrátit."
 
 [face]

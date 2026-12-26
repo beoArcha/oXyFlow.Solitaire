@@ -52,17 +52,20 @@ fn the_last_genre_cannot_be_switched_off_and_the_reason_line_says_why() {
         );
     }
 
-    let (col, row) = h.find(&t(MusicGenre::Calm.label_key())).expect("calm row");
-    h.click(col, row);
+    let (_, row) = h.find(&t(MusicGenre::Calm.label_key())).expect("calm row");
+    let line = line_of(&mut h, &t(MusicGenre::Calm.label_key()));
+    let right_col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right arrow col");
+    h.click(right_col, row);
     assert!(h.app.settings().audio.genres.calm);
     assert_eq!(h.storage.borrow().settings, None);
     assert!(h.text().contains(t("settings.value.last_genre").as_ref()));
 
-    let line = line_of(&mut h, &t(MusicGenre::Calm.label_key()));
-    let left_col = u16::try_from(line.rfind('◄').expect("left arrow").min(line.len()))
-        .ok()
-        .and_then(|_| line.find('◄').map(|b| line[..b].chars().count()))
-        .and_then(|c| u16::try_from(c).ok())
+    let left_col = u16::try_from(line[..line.find('◄').expect("left arrow")].chars().count())
         .expect("left arrow col");
     h.click(left_col, row);
     assert!(h.app.settings().audio.genres.calm);
@@ -95,9 +98,16 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     h.press(KeyCode::Left);
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
 
-    let (col, row) = h
+    let (_, row) = h
         .find(&t("settings.row.win_celebration"))
         .expect("win celebration row");
+    let line = line_of(&mut h, &t("settings.row.win_celebration"));
+    let col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
     h.click(col, row);
     assert_eq!(
         h.app.settings().celebrations,
@@ -108,7 +118,21 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
         .expect("left col");
     h.click(left_col, row);
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Drum roll"));
+    let line = line_of(&mut h, &t("settings.row.win_celebration"));
+    let col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
     h.click(col, row);
+    let line = line_of(&mut h, &t("settings.row.win_celebration"));
+    let col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
     h.click(col, row);
     assert_eq!(
         h.app.settings().celebrations,
@@ -117,6 +141,13 @@ fn the_win_celebration_row_cycles_by_keyboard_and_mouse() {
     assert!(
         bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Winter holidays")
     );
+    let line = line_of(&mut h, &t("settings.row.win_celebration"));
+    let col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
     h.click(col, row);
     assert_eq!(h.app.settings().celebrations, CelebrationFamilies::CLASSIC);
     assert!(bare(&line_of(&mut h, &t("settings.row.win_celebration"))).ends_with("Random"));
@@ -151,7 +182,14 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
     h.press(KeyCode::Left);
     assert!(h.app.settings().audio.fades_on_win);
 
-    h.click(col, row);
+    let line = line_of(&mut h, &t("settings.row.fades_on_win"));
+    let right_col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
+    h.click(right_col, row);
     assert!(!h.app.settings().audio.fades_on_win);
 }
 

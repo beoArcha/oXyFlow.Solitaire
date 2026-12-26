@@ -150,6 +150,15 @@ fn waste_key_sits_directly_under_quick_move_and_steps_in_gameplay_by_key_and_mou
         .find(&t(Field::Aid(Aid::WasteKey).label_key()))
         .expect("waste key row");
     h.click(col + 1, row);
+    assert_eq!(h.app.settings().waste_key, WasteKey::SemiAutomatic);
+    let line = h.lines_without_pane()[usize::from(row)].clone();
+    let right_col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
+    h.click(right_col, row);
     assert_eq!(h.app.settings().waste_key, WasteKey::Automatic);
 }
 

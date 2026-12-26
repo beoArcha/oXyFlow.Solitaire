@@ -589,13 +589,18 @@ fn page_home_end_and_search_keys_are_in_the_key_table() {
         KeyCode::Home,
         KeyCode::End,
     ] {
-        for screen in [Screen::GameSelect, Screen::Stats, Screen::Achievements] {
+        for screen in [
+            Screen::GameSelect,
+            Screen::Settings,
+            Screen::Stats,
+            Screen::Achievements,
+        ] {
             assert!(
                 action_for_key_in(&press(code, KeyModifiers::NONE), screen).is_some(),
                 "{code:?} missing on {screen:?}"
             );
         }
-        for screen in [Screen::MainMenu, Screen::Board, Screen::Settings] {
+        for screen in [Screen::MainMenu, Screen::Board] {
             assert_eq!(
                 action_for_key_in(&press(code, KeyModifiers::NONE), screen),
                 None,

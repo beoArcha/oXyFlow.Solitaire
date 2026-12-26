@@ -178,7 +178,10 @@ pub(super) fn system() -> Vec<Section> {
             &[Field::ExportView, Field::ExportFormat],
         ),
         titled("settings.heading.computer", &[Field::Priority]),
-        titled("settings.heading.start_over", &[Field::ClearHistory]),
+        titled(
+            "settings.heading.start_over",
+            &[Field::ResetAll, Field::ClearHistory],
+        ),
     ]
 }
 

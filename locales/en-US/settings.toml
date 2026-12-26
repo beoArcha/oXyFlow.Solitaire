@@ -48,6 +48,7 @@ aura_colour = "Glow color"
 aura_style = "Glow style"
 aura_size = "Glow width"
 priority = "Process priority"
+reset_all = "Reset all settings"
 clear_history = "Clear history and statistics"
 line = "{label} {value}"
 hint_knowledge = "Hints may use"
@@ -164,6 +165,7 @@ target_marks = "Shows a + where the carried cards may go."
 guide_panel = "Help for the focused card and the keys, beside the board."
 moves_panel = "A list of every action with its key, beside the board."
 priority = "How much processor time the game asks for. Linux and macOS may refuse a higher one."
+reset_all = "Resets all settings. Keeps language, low vision, history, statistics and your saved game."
 clear_history = "Clears the history, statistics, played seeds and winnability checks. A saved game stays."
 
 master = "The volume of everything you hear."
@@ -183,6 +185,7 @@ player = "Listen to every piece of music and every win piece in full."
 on = "On"
 off = "Off"
 clear = "Clear..."
+reset = "Reset..."
 unavailable = "unavailable"
 not_installed = "not installed"
 refused = "refused"
@@ -295,6 +298,7 @@ listen = "Listen"
 stop = "Stop"
 editing = "Enter: apply  Esc: cancel"
 open = "Open"
+reset_row = "Default"
 
 [graphics]
 title = "Graphics check"
@@ -330,11 +334,10 @@ target = "target"
 hidden = "Preview needs a larger window."
 
 [preview]
-note = "Preview. Leaving this screen asks whether to keep the changes."
 position = "row {row} of {total}"
 
 [confirm]
-keep_interface = "Keep the changed settings?"
+reset_all = "Reset all settings to their defaults? Language, low vision, favorites, statistics, achievements and your saved game stay."
 clear_history = "Clear all game history, statistics, played seeds and winnability checks? Any saved game in progress is kept. This cannot be undone."
 
 [face]

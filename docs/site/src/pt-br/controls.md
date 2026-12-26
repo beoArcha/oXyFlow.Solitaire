@@ -64,6 +64,7 @@
 - **\[** — Aba anterior (Configurações)
 - **p** — Ouvir (Configurações)
 - **t** — Próximo estilo do som (Configurações)
+- **Backspace** — Valor padrão (linhas com •)
 
 ## Estatísticas
 

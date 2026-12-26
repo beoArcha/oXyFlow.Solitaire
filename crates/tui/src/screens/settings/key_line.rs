@@ -1,11 +1,13 @@
 //! The key line of the settings screen.
 
 use super::arrows::glyphs;
+use super::dependencies::is_blocked;
 use super::options::{Field, SoundField};
+use super::reset::is_changed;
 use super::tabs::Tab;
 use super::view::is_unavailable_field;
 use super::{FOOTER, SettingsScreen, listen};
-use crate::action::{Action, Nav};
+use crate::action::{Action, Nav, SettingsCommand};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::ViewCtx;
@@ -23,7 +25,7 @@ const PLAYER_FOOTER: [KeyHint; 3] = [
 ];
 
 impl SettingsScreen {
-    pub(super) fn key_line(&self, ctx: &ViewCtx<'_>) -> Vec<Segment> {
+    pub(super) fn key_line(&self, max_width: u16, ctx: &ViewCtx<'_>) -> Vec<Segment> {
         if self.typed.is_some() {
             return joined(vec![
                 vec![Segment::plain(t("settings.footer.editing"))],
@@ -58,7 +60,36 @@ impl SettingsScreen {
         {
             groups.push(vec![segment]);
         }
-        groups.push(key_segments(&hints[1..]));
+        let reset = if !inert
+            && let Some(field) = focus
+            && !field.is_action()
+            && !is_blocked(field, ctx)
+            && is_changed(field, ctx.settings, ctx.caps)
+        {
+            let key = primary_key(SettingsCommand::ResetRow).unwrap_or_default();
+            let label = t("settings.footer.reset_row");
+            Some(vec![Segment::button(
+                SettingsCommand::ResetRow,
+                format!("{key} {label}"),
+            )])
+        } else {
+            None
+        };
+        let tail = key_segments(&hints[1..]);
+        if let Some(reset_group) = reset {
+            let mut with_reset = groups.clone();
+            with_reset.push(reset_group);
+            with_reset.push(tail.clone());
+            let joined_reset = joined(with_reset);
+            let width: usize = joined_reset
+                .iter()
+                .map(|seg| crate::text::width(&seg.text))
+                .sum();
+            if width <= usize::from(max_width) {
+                return joined_reset;
+            }
+        }
+        groups.push(tail);
         joined(groups)
     }
 }

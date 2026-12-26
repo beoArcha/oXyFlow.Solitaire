@@ -40,6 +40,9 @@ impl SettingsScreen {
     }
 
     pub(crate) fn dev_regions(&self, ctx: &ViewCtx<'_>, regions: &mut Regions) {
+        for (index, rect) in &self.marks {
+            regions.button(format!("{}.reset", self.row_id(*index)), *rect);
+        }
         for (index, rect) in &self.listen {
             regions.button(format!("{}.listen", self.row_id(*index)), *rect);
         }

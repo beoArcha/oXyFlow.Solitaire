@@ -60,15 +60,9 @@ pub enum Effect {
     Restart,
     /// Replace the settings; the application applies and saves them.
     Apply(Settings),
-    /// Show `Settings` at once without saving them: a change of the Interface section. It is kept
-    /// or undone when the player leaves the settings screen.
-    Preview(Settings),
-    /// Leave the settings screen for `to`, keeping the previewed interface changes (`keep`) or
-    /// undoing them.
-    LeaveSettings {
-        keep: bool,
-        to: Screen,
-    },
+    /// Reset every setting to its first-start default while keeping language, low vision and
+    /// non-preference state.
+    ResetSettings,
     Open(DialogRequest<Effect>),
     /// Set the card size and save it with the settings (the zoom keys of the board).
     CardSize(CardSizeSetting),
@@ -97,11 +91,11 @@ pub enum Effect {
 }
 
 impl Effect {
-    /// Whether this effect makes no menu sound of its own: nothing happened, only settings or a
-    /// preview changed, a sample toggled, or a background search was cancelled.
+    /// Whether this effect makes no menu sound of its own: nothing happened, only settings
+    /// changed, a sample toggled, or a background search was cancelled.
     pub const fn is_silent(&self) -> bool {
         match self {
-            Effect::None | Effect::Apply(_) | Effect::Preview(_) | Effect::Listen => true,
+            Effect::None | Effect::Apply(_) | Effect::ResetSettings | Effect::Listen => true,
             Effect::SearchStep(command) => match command {
                 SearchCommand::Cancel => true,
                 SearchCommand::More | SearchCommand::PlayUnproven => false,
@@ -113,7 +107,6 @@ impl Effect {
             | Effect::Resume
             | Effect::SameSeed
             | Effect::Restart
-            | Effect::LeaveSettings { .. }
             | Effect::Open(_)
             | Effect::CardSize(_)
             | Effect::Board(_)
@@ -138,7 +131,7 @@ mod tests {
     fn effect_is_silent_is_explicit_for_every_effect_and_search_command() {
         assert!(Effect::None.is_silent());
         assert!(Effect::Apply(Settings::default()).is_silent());
-        assert!(Effect::Preview(Settings::default()).is_silent());
+        assert!(Effect::ResetSettings.is_silent());
         assert!(Effect::Listen.is_silent());
         assert!(Effect::SearchStep(SearchCommand::Cancel).is_silent());
         assert!(!Effect::SearchStep(SearchCommand::More).is_silent());

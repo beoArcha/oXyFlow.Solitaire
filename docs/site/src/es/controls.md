@@ -64,6 +64,7 @@
 - **\[** — Pestaña anterior (Ajustes)
 - **p** — Escuchar (Ajustes)
 - **t** — Siguiente estilo de sonido (Ajustes)
+- **Backspace** — Valor por defecto (con •)
 
 ## Estadísticas
 

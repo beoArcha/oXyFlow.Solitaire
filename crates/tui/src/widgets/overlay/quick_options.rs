@@ -27,7 +27,7 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
-use crate::settings::{Aid, Aids, Settings};
+use crate::settings::{Aid, Aids, AuraStyle, Settings};
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::view::ViewCtx;
@@ -90,6 +90,7 @@ pub struct WinnableAnswers {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickOptions {
     pub aids: Aids,
+    pub aura_style: AuraStyle,
     pub sound: ChannelSettings,
     pub music: ChannelSettings,
     pub audio_available: bool,
@@ -102,8 +103,9 @@ pub struct QuickOptions {
 impl QuickOptions {
     /// The dialog over `settings`, focused on Sound (or the first aid when sound is unavailable).
     pub fn new(settings: &Settings, audio_available: bool) -> Self {
-        Self {
+        let mut options = Self {
             aids: settings.aids(),
+            aura_style: settings.aura_style,
             sound: settings.audio.sound(),
             music: settings.audio.music.clamped(),
             audio_available,
@@ -111,7 +113,9 @@ impl QuickOptions {
             refused: false,
             stop_requested: false,
             sound_rows: Default::default(),
-        }
+        };
+        options.repair_focus();
+        options
     }
 
     /// Whether a click asked to stop the winnable work; reading it forgets the request.
@@ -153,7 +157,7 @@ impl QuickOptions {
     fn is_blocked(&self, index: usize) -> bool {
         (index == MUSIC && quick_sound::is_music_blocked(self))
             || (index == QuickButton::BestMove.index() && !self.aids.best_move)
-            || quick_aids::is_blocked(&self.aids, index)
+            || quick_aids::is_blocked(&self.aids, self.aura_style, index)
     }
 
     fn repair_focus(&mut self) {
@@ -161,8 +165,16 @@ impl QuickOptions {
             self.focus = SOUND;
         } else if self.focus == QuickButton::BestMove.index() && !self.aids.best_move {
             self.focus = QuickButton::Winnable.index();
-        } else if let Some(blocker) = quick_aids::blocking_index(&self.aids, self.focus) {
-            self.focus = blocker;
+        } else if quick_aids::is_blocked(&self.aids, self.aura_style, self.focus) {
+            if let Some(blocker) = quick_aids::blocking_index(&self.aids, self.focus) {
+                self.focus = blocker;
+            } else {
+                self.focus = if self.audio_available {
+                    SOUND
+                } else {
+                    AID_START + 1
+                };
+            }
         }
     }
 

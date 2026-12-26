@@ -64,6 +64,15 @@ fn every_aid_row_switches_by_key_and_by_click_and_is_saved() {
             panic!("{label} is not drawn");
         };
         h.click(column + 1, row);
+        assert_eq!(
+            h.app.settings().aids(),
+            Settings::default().aids(),
+            "{aid:?} name click only focuses"
+        );
+        let line = h.lines_without_pane()[usize::from(row)].clone();
+        let right = line.rfind('►').expect("right arrow");
+        let value_col = u16::try_from(line[..right].chars().count()).expect("col fits u16");
+        h.click(value_col, row);
         assert_eq!(h.app.settings().aids(), expected, "{aid:?} by click");
     }
 }

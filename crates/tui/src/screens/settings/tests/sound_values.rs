@@ -91,9 +91,9 @@ fn values_name_the_theme_locale_and_volume() {
 }
 
 #[test]
-fn unavailable_sound_rows_say_so_in_their_text() {
+fn unavailable_sound_rows_do_not_repeat_unavailable_in_every_value() {
     let base = music_off();
-    assert!(row(Field::Sound(SoundField::MUSIC), &base, false).ends_with("(unavailable)"));
+    assert!(!row(Field::Sound(SoundField::MUSIC), &base, false).contains("unavailable"));
     assert!(!row(Field::Sound(SoundField::MUSIC), &base, true).contains("unavailable"));
     assert!(!row(Field::Theme, &base, false).contains("unavailable"));
 }

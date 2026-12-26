@@ -34,7 +34,9 @@ pub(in crate::widgets::overlay) fn handle(
             return None;
         }
         Action::Nav(nav) => nav,
-        Action::Settings(SettingsCommand::NextTab | SettingsCommand::PrevTab)
+        Action::Settings(
+            SettingsCommand::NextTab | SettingsCommand::PrevTab | SettingsCommand::ResetRow,
+        )
         | Action::Dock(_)
         | Action::Board(_)
         | Action::GameSelect(_)

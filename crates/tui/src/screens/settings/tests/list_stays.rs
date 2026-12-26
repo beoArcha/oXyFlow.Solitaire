@@ -86,7 +86,11 @@ fn list_rows(h: &mut crate::test_support::Harness) -> Vec<String> {
 fn list_left(h: &mut crate::test_support::Harness) -> usize {
     list_rows(h)
         .iter()
-        .map(|line| line.chars().take_while(|ch| *ch == ' ').count())
+        .map(|line| {
+            line.chars()
+                .take_while(|ch| matches!(*ch, ' ' | '•' | '*'))
+                .count()
+        })
         .min()
         .unwrap_or_default()
 }

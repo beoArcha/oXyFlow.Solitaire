@@ -64,6 +64,7 @@
 - **\[** — Vorheriger Reiter (Einstellungen)
 - **p** — Anhören (Einstellungen)
 - **t** — Nächster Klangstil (Einstellungen)
+- **Backspace** — Standardwert (Zeilen mit •)
 
 ## Statistik
 

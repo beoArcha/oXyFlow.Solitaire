@@ -48,6 +48,7 @@ aura_colour = "Color del brillo"
 aura_style = "Estilo del brillo"
 aura_size = "Ancho del brillo"
 priority = "Prioridad del proceso"
+reset_all = "Restablecer todos los ajustes"
 clear_history = "Borrar historial y estadísticas"
 line = "{label} {value}"
 hint_knowledge = "Las pistas pueden usar"
@@ -164,6 +165,7 @@ target_marks = "Muestra un + donde pueden ir las cartas que llevas."
 guide_panel = "Ayuda sobre la carta enfocada y las teclas, junto al tablero."
 moves_panel = "Una lista de todas las acciones con su tecla, junto al tablero."
 priority = "Cuánto tiempo de procesador pide el juego. Linux y macOS pueden negar uno mayor."
+reset_all = "Restablece todos los ajustes. Conserva idioma, baja visión, historial, estadísticas y la partida guardada."
 clear_history = "Borra historial, estadísticas, semillas jugadas y comprobaciones. La partida guardada se queda."
 
 master = "El volumen de todo lo que oyes."
@@ -183,6 +185,7 @@ player = "Escucha entera cada pieza de música y de victoria."
 on = "Sí"
 off = "No"
 clear = "Borrar..."
+reset = "Restablecer..."
 unavailable = "no disponible"
 not_installed = "no instalada"
 refused = "rechazada"
@@ -295,6 +298,7 @@ listen = "Escuchar"
 stop = "Detener"
 editing = "Intro: aplicar  Esc: cancelar"
 open = "Abrir"
+reset_row = "Predeterminado"
 
 [graphics]
 title = "Comprobación gráfica"
@@ -330,11 +334,10 @@ target = "destino"
 hidden = "La vista previa necesita una ventana más grande."
 
 [preview]
-note = "Vista previa. Al salir de esta pantalla se pregunta si se conservan los cambios."
 position = "fila {row} de {total}"
 
 [confirm]
-keep_interface = "¿Conservar los ajustes cambiados?"
+reset_all = "¿Restablecer todos los ajustes a sus valores predeterminados? Se conservan el idioma, la baja visión, los favoritos, las estadísticas, los logros y la partida guardada."
 clear_history = "¿Borrar todo el historial, estadísticas, semillas jugadas y comprobaciones? La partida guardada se conserva. No se puede deshacer."
 
 [face]

@@ -48,6 +48,7 @@ aura_colour = "Colore del bagliore"
 aura_style = "Stile del bagliore"
 aura_size = "Larghezza del bagliore"
 priority = "Priorità del processo"
+reset_all = "Ripristina tutte le impostazioni"
 clear_history = "Cancella cronologia e statistiche"
 line = "{label} {value}"
 hint_knowledge = "I suggerimenti usano"
@@ -164,6 +165,7 @@ target_marks = "Mostra un + dove possono andare le carte che porti."
 guide_panel = "Aiuto per la carta attiva e i tasti, accanto al tavolo di gioco."
 moves_panel = "L'elenco di tutte le azioni con il loro tasto, accanto al tavolo di gioco."
 priority = "Quanto tempo di CPU chiede il gioco. Linux e macOS possono rifiutare di alzarlo."
+reset_all = "Ripristina tutte le impostazioni predefinite. Restano lingua, ipovisione, cronologia, statistiche e partita salvata."
 clear_history = "Cancella cronologia, statistiche, seed giocati e verifiche. La partita salvata resta."
 
 master = "Il volume di tutto ciò che senti."
@@ -183,6 +185,7 @@ player = "Ascolta per intero ogni brano e ogni musica di vittoria."
 on = "Sì"
 off = "No"
 clear = "Cancella..."
+reset = "Ripristina..."
 unavailable = "non disponibile"
 not_installed = "non installato"
 refused = "rifiutato"
@@ -295,6 +298,7 @@ listen = "Ascolta"
 stop = "Ferma"
 editing = "Invio: applica  Esc: annulla"
 open = "Apri"
+reset_row = "Predefinito"
 
 [graphics]
 title = "Controllo grafico"
@@ -330,11 +334,10 @@ target = "meta"
 hidden = "L'anteprima richiede una finestra più grande."
 
 [preview]
-note = "Anteprima. Uscendo da questa schermata si chiede se tenere le modifiche."
 position = "riga {row} di {total}"
 
 [confirm]
-keep_interface = "Mantenere le impostazioni modificate?"
+reset_all = "Ripristinare tutte le impostazioni predefinite? Restano lingua, ipovisione, preferiti, statistiche, obiettivi e partita salvata."
 clear_history = "Cancellare tutta la cronologia, le statistiche, i seed giocati e le verifiche? La partita salvata in corso resta. Non è possibile annullare."
 
 [face]

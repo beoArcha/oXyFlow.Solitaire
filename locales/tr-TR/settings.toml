@@ -48,6 +48,7 @@ aura_colour = "Parıltı rengi"
 aura_style = "Parıltı stili"
 aura_size = "Parıltı genişliği"
 priority = "İşlem önceliği"
+reset_all = "Tüm ayarları sıfırla"
 clear_history = "Geçmişi ve istatistikleri sil"
 line = "{label} {value}"
 hint_knowledge = "İpuçları neyi kullanır"
@@ -164,6 +165,7 @@ target_marks = "Taşınan kartların gidebileceği yerlerde + gösterir."
 guide_panel = "Tahtanın yanında, odaklanılan kart için yardım ve tuşlar."
 moves_panel = "Tahtanın yanında, tuşlarıyla birlikte tüm eylemlerin listesi."
 priority = "Oyunun istediği işlemci zamanı. Linux ve macOS daha yükseğini reddedebilir."
+reset_all = "Tüm ayarları varsayılana döndürür. Dil, az görme, geçmiş, istatistikler ve kayıtlı oyun korunur."
 clear_history = "Geçmişi, istatistikleri, oynanan tohumları ve denetimleri siler. Kayıtlı oyun kalır."
 
 master = "Duyduğunuz her şeyin ses düzeyi."
@@ -183,6 +185,7 @@ player = "Her müzik parçasını ve her kazanma parçasını baştan sona dinle
 on = "Açık"
 off = "Kapalı"
 clear = "Temizle..."
+reset = "Sıfırla..."
 unavailable = "kullanılamaz"
 not_installed = "kurulu değil"
 refused = "reddedildi"
@@ -295,6 +298,7 @@ listen = "Dinle"
 stop = "Durdur"
 editing = "Enter: uygula  Esc: iptal"
 open = "Aç"
+reset_row = "Varsayılan"
 
 [graphics]
 title = "Grafik denetimi"
@@ -330,11 +334,10 @@ target = "hedef"
 hidden = "Önizleme daha büyük bir pencere ister."
 
 [preview]
-note = "Önizleme. Bu ekrandan ayrılmak değişikliklerin tutulup tutulmayacağını sorar."
 position = "satır {row}/{total}"
 
 [confirm]
-keep_interface = "Değiştirilen ayarlar tutulsun mu?"
+reset_all = "Tüm ayarlar varsayılana sıfırlansın mı? Dil, az görme, favoriler, istatistikler, başarımlar ve kayıtlı oyun korunur."
 clear_history = "Tüm oyun geçmişi, istatistikler, oynanan tohumlar ve kazanılabilirlik denetimleri silinsin mi? Sürdürülmekte olan kayıtlı oyun korunur. Bu geri alınamaz."
 
 [face]

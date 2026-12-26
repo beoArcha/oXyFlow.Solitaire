@@ -11,6 +11,7 @@ use super::dependencies::is_blocked;
 use super::listen::{ListenDecision, draw_icon, listen_decision};
 use super::options::{Field, SoundField};
 use super::plan::SCROLLBAR_COLUMNS;
+use super::reset::is_changed;
 use super::sound_rows::SLIDER_ROWS;
 use super::tab_lines::{TabLine, TabLines};
 use super::tabs::Tab;
@@ -28,8 +29,13 @@ use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
 
+/// Columns of the changed-row mark and the space after it, before the focus marker.
+const MARK_COLUMNS: u16 = 2;
 /// Columns of the focus marker and the space after it at the start of a row.
 const MARKER_COLUMNS: u16 = 2;
+/// Sign drawn beside a row whose value differs from its first-start default.
+const CHANGED_UNICODE: &str = "•";
+const CHANGED_ASCII: &str = "*";
 /// Columns of the listen button at the right end of a Sound row: `[♪]`.
 pub(super) const LISTEN_BUTTON_COLUMNS: u16 = 3;
 /// Columns between the row text and the listen button.
@@ -39,6 +45,8 @@ pub(super) const LISTEN_RESERVE_COLUMNS: u16 = LISTEN_BUTTON_GAP_COLUMNS + LISTE
 
 pub(super) struct DrawnList {
     pub rows: Vec<(usize, Rect)>,
+    pub values: Vec<(usize, Rect)>,
+    pub marks: Vec<(usize, Rect)>,
     pub arrows: Option<Arrows>,
     pub track: Rect,
     pub listen: Vec<(usize, Rect)>,
@@ -130,7 +138,8 @@ fn row_width(
         ctx.theme.custom_palette().is_some(),
         board_scale,
     );
-    MARKER_COLUMNS
+    MARK_COLUMNS
+        .saturating_add(MARKER_COLUMNS)
         .saturating_add(label_segment)
         .saturating_add(LABEL_VALUE_GAP_COLUMNS)
         .saturating_add(framing_width(field, ctx))
@@ -156,7 +165,7 @@ pub(super) fn list_width(
             TabLine::Row(_, field) => {
                 row_width(*field, widest_label, space, typed, board_scale, ctx)
             }
-            TabLine::Heading(key) => columns_of(&t(key)),
+            TabLine::Heading(key) => MARK_COLUMNS.saturating_add(columns_of(&t(key))),
             TabLine::Gap => 0,
         })
         .max()
@@ -247,6 +256,8 @@ pub(super) fn draw_list(
     };
     let mut drawn = DrawnList {
         rows: Vec::new(),
+        values: Vec::new(),
+        marks: Vec::new(),
         arrows: None,
         track,
         listen: Vec::new(),
@@ -264,7 +275,13 @@ pub(super) fn draw_list(
         let (index, field) = match line {
             TabLine::Gap => continue,
             TabLine::Heading(key) => {
-                draw_heading(frame, cell, key, ctx);
+                let heading_cell = Rect::new(
+                    cell.x.saturating_add(MARK_COLUMNS),
+                    cell.y,
+                    cell.width.saturating_sub(MARK_COLUMNS),
+                    1,
+                );
+                draw_heading(frame, heading_cell, key, ctx);
                 continue;
             }
             TabLine::Row(index, field) => (index, field),
@@ -285,7 +302,14 @@ pub(super) fn draw_list(
         } else {
             row_width
         };
-        let text_cell = Rect::new(cell.x, cell.y, text_width, 1);
+        let mark_width = MARK_COLUMNS.min(text_width);
+        let mark_cell = Rect::new(cell.x, cell.y, mark_width, 1);
+        let text_cell = Rect::new(
+            cell.x.saturating_add(mark_width),
+            cell.y,
+            text_width.saturating_sub(mark_width),
+            1,
+        );
         let style = if focused && !other_pane_focused {
             ctx.theme.focus()
         } else if focused || blocked || is_unavailable_field(field, ctx) {
@@ -294,10 +318,39 @@ pub(super) fn draw_list(
             ctx.theme.base()
         };
         let live = !(blocked || is_unavailable_field(field, ctx) || focused && other_pane_focused);
+        let changed = !blocked
+            && !is_unavailable_field(field, ctx)
+            && is_changed(field, ctx.settings, ctx.caps);
+        if mark_width > 0 {
+            let mark_text = if changed {
+                if ctx.glyphs.unicode {
+                    CHANGED_UNICODE
+                } else {
+                    CHANGED_ASCII
+                }
+            } else {
+                ""
+            };
+            let mark_style = if changed {
+                ctx.theme.style(Token::Accent, Token::Background)
+            } else {
+                ctx.theme.base()
+            };
+            frame.render_widget(
+                Paragraph::new(Line::styled(mark_text, mark_style)),
+                mark_cell,
+            );
+            if changed {
+                drawn.marks.push((index, mark_cell));
+            }
+        }
         if focused && !blocked && !field.is_sound_row() {
             drawn.arrows = locate(index, &text, text_cell, glyphs(ctx));
         }
         drawn.rows.push((index, text_cell));
+        if let Some(value_rect) = value_area(&text, text_cell) {
+            drawn.values.push((index, value_rect));
+        }
         if let Field::Sound(SoundField::Slider(slider)) = field
             && !blocked
             && let Some(row) = sound_rows.get_mut(slider.slot())
@@ -352,4 +405,13 @@ pub(super) fn draw_description(
             .wrap(Wrap { trim: true }),
         area,
     );
+}
+
+fn value_area(text: &str, text_cell: Rect) -> Option<Rect> {
+    let leader = text.find(" .")?;
+    let after = text[leader + 1..].trim_start_matches('.').trim_start();
+    let offset = text.len() - after.len();
+    let col = columns_of(&text[..offset]);
+    let width = text_cell.width.saturating_sub(col);
+    (width > 0).then(|| Rect::new(text_cell.x.saturating_add(col), text_cell.y, width, 1))
 }

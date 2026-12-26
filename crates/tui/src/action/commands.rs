@@ -171,6 +171,7 @@ pub enum SettingsCommand {
     PrevTab,
     Listen,
     Timbre,
+    ResetRow,
 }
 
 impl SettingsCommand {
@@ -181,6 +182,7 @@ impl SettingsCommand {
             SettingsCommand::PrevTab => "help.action.prev_tab",
             SettingsCommand::Listen => "help.action.listen",
             SettingsCommand::Timbre => "help.action.timbre",
+            SettingsCommand::ResetRow => "help.action.reset_row",
         }
     }
 }

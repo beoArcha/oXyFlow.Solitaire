@@ -26,8 +26,7 @@ impl SettingsScreen {
         frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), area);
     }
 
-    /// The Sound tab names its silence before the preview note, so an open preview never hides why
-    /// the focused row cannot play its sample.
+    /// Shows why an input was refused, why a sound sample cannot play, or why there is no sound.
     fn reason(&self, ctx: &ViewCtx<'_>) -> Option<String> {
         if self.typed.as_ref().is_some_and(TypedValue::invalid) {
             return Some(t("settings.value.invalid_level").into_owned());
@@ -45,12 +44,14 @@ impl SettingsScreen {
         if let Some(note) = table_note(self.focused_field(), ctx) {
             return Some(note);
         }
-        if self.previewing {
-            return Some(t("settings.preview.note").into_owned());
-        }
         let focused = self.focused_field();
-        let on_sound_row = matches!(focused, Some(Field::Sound(_)));
-        on_sound_row
+        let tab_has_sound = self
+            .tab
+            .fields()
+            .iter()
+            .any(|field| matches!(field, Field::Sound(_)));
+        let show_audio = tab_has_sound || matches!(focused, Some(Field::Sound(_)));
+        show_audio
             .then(|| ctx.audio_status.unavailable_reason_key())
             .flatten()
             .map(|key| t(key).into_owned())

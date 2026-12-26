@@ -160,7 +160,8 @@ fn a_drag_moves_the_volume_slider() {
 
 #[test]
 fn a_drag_moves_a_scroll_bar() {
-    let mut session = open_sound_settings(100, 30);
+    let mut session = start("menu", 100, 30);
+    step(&mut session, json!({"cmd": "action", "id": "new_game"}));
     let before = screen(&session);
     let (column, top) = cell_of(&before, "", '█');
     let bottom = before

@@ -264,6 +264,7 @@ pub(crate) fn plain_sign(symbol: &str) -> Option<&'static str> {
     Some(match symbol {
         "–" | "—" => "-",
         "·" => "|",
+        "•" => "*",
         "„" | "“" | "”" | "«" | "»" => "\"",
         "‘" | "’" => "'",
         "↑" => "^",

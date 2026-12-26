@@ -104,7 +104,22 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_mouse() {
         assert_eq!(h.app.screen(), Screen::Settings, "{variant:?}");
         let before = h.app.settings().color_mode;
         click_text(&mut h, &t("settings.tab.display"));
-        click_text(&mut h, &t("settings.row.colors"));
+        let color_label = t("settings.row.colors").into_owned();
+        let auto_value = t("settings.color.auto").into_owned();
+        let (column, row) = h
+            .lines_without_pane()
+            .iter()
+            .enumerate()
+            .find_map(|(row, line)| {
+                if !line.contains(&color_label) {
+                    return None;
+                }
+                let byte = line.rfind(&auto_value)?;
+                let col = line[..byte].chars().count();
+                Some((u16::try_from(col).ok()?, u16::try_from(row).ok()?))
+            })
+            .expect("color depth Auto value");
+        h.click(column, row);
         assert_ne!(h.app.settings().color_mode, before, "{variant:?}");
         h.press(KeyCode::Esc);
         assert_eq!(h.app.screen(), Screen::MainMenu, "{variant:?}");
