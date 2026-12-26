@@ -6,7 +6,6 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use super::{HelpTab, WinDialog, WinSummary, handle, help};
 use crate::Modal;
 use crate::action::{BoardCommand, BoardInput, Screen};
-use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::action_for_key;
 use crate::screens::Effect;
@@ -116,12 +115,11 @@ fn tab_keeps_the_only_button_of_an_alert_and_enter_closes_it() {
 
 #[test]
 fn tab_moves_between_continue_and_restart_in_pause() {
-    let mut modal = Modal::pause(true);
+    let mut modal = Modal::pause();
     assert_eq!(tab(&mut modal), None);
     assert_eq!(
         modal,
         Modal::Text(TextDialog::Pause {
-            undo_allowed: true,
             restart_focused: true,
         })
     );
@@ -129,7 +127,6 @@ fn tab_moves_between_continue_and_restart_in_pause() {
     assert_eq!(
         modal,
         Modal::Text(TextDialog::Pause {
-            undo_allowed: true,
             restart_focused: false,
         })
     );
@@ -137,25 +134,12 @@ fn tab_moves_between_continue_and_restart_in_pause() {
 }
 
 #[test]
-fn enter_on_restart_in_pause_opens_confirm() {
-    let mut modal = Modal::pause(true);
+fn enter_on_restart_in_pause_is_the_restart_command_of_the_board() {
+    let mut modal = Modal::pause();
     tab(&mut modal);
     assert_eq!(
         enter(&mut modal),
-        Some(Effect::Open(DialogRequest::confirm(
-            "board.confirm.restart",
-            Effect::Restart
-        )))
-    );
-
-    let mut modal_no_undo = Modal::pause(false);
-    tab(&mut modal_no_undo);
-    assert_eq!(
-        enter(&mut modal_no_undo),
-        Some(Effect::Open(DialogRequest::confirm(
-            "board.confirm.restart_no_undo",
-            Effect::Restart
-        )))
+        Some(Effect::Board(BoardInput::Command(BoardCommand::Restart)))
     );
 }
 

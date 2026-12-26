@@ -102,7 +102,7 @@ pub struct Deps {
 pub enum Input { Key(KeyEvent), Mouse(MouseEvent), Resize(u16, u16), Tick }
 pub enum Screen { MainMenu, GameSelect, Board, Settings, Stats, Achievements }
 pub enum Modal { Help(HelpWindow), Guide(GuideWindow), Moves(MovesWindow), Quick(QuickOptions), Player(PlayerWindow), Win(WinDialog), Text(TextDialog) }
-pub enum TextDialog { Pause { undo_allowed: bool, restart_focused: bool }, Confirm { prompt, on_yes: Box<Effect>, on_no: Option<Box<Effect>>, yes_focused }, GraphicsCheck(GraphicsCheck), Alert { message }, Search(SearchProgress), NoMoves { can_undo: bool, focus: usize }, NoWin { can_undo: bool, focus: usize } }
+pub enum TextDialog { Pause { restart_focused: bool }, Confirm { prompt, on_yes: Box<Effect>, on_no: Option<Box<Effect>>, yes_focused }, GraphicsCheck(GraphicsCheck), Alert { message }, Search(SearchProgress), NoMoves { can_undo: bool, focus: usize }, NoWin { can_undo: bool, focus: usize } }
 pub struct WinDialog { pub focus: usize, pub summary: WinSummary, pub best: PersonalBest, pub celebration: CelebrationId, pub win: WinState }
 
 impl App {
@@ -255,7 +255,7 @@ value in the reader of the saves.
 
 Terminal event → `input` maps it to a semantic `Action` → `App` hands key and action to the
 current screen (or to the open modal) → the screen returns an `Effect` (`effect.rs`: `None`, `Goto`, `Start`, `Replay`, `SearchStep`, `Resume`,
-`Restart`, `SameSeed`, `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
+`Restart`, `SameSeed`, `GiveUp(Box<Effect>)` (the player agreed to lose the unfinished game), `Apply(Settings)`, `Preview(Settings)`, `LeaveSettings { keep, to }`, `Open(DialogRequest<Effect>)`, `CardSize(CardSizeSetting)`, `Board(BoardInput)`, `HowToPlay`, `Listen`, `CopySeed(u64)`, `Export`, `Winnable`, `CheckWinnable(Vec<CheckTarget>)`, `ClearHistory`, `Quit`; `Start` is
 `{ variant, seed: Option<u64>, undo_allowed: bool }`; `Replay` is `{ variant, seed, options, undo_allowed }`) → `App` applies it, turning each `DialogRequest` (`dialog.rs`: `Help`, `Guide`, `Moves`, `QuickOptions`, `Player`, `Win`, `Pause`, `Confirm`, `Alert`, `NoMoves`, `NoWin`) into a `Modal` (`widgets::overlay::Modal`) without screens or dialogs building modal state themselves. Screens read a `ViewCtx` (`view.rs`: `theme`, `glyphs`,
 `settings`, `caps`, `audio_status`, `sound_styles`, `saved: Option<SavedSummary>` (variant, elapsed, moves of the saved game, for the Resume row), `pointer`, clock instant `now`, `font: FontFacts`, active `notice`, `latest_achievement`, `playing_sample: Option<PlayingSample>`) and never change shared state or call `Storage` themselves.
 
@@ -349,8 +349,8 @@ window the focus (F6 again returns it); the window then takes Tab, Left/Right, U
 Esc and Enter (close); `?` closes it from the board. While it has the focus the board beside it
 draws no card focus and no focused entry of the possible moves panel; its cursor and a picked
 run stay marked and show their focus again with F6 (P8-66). The wheel and clicks over the window go to it, and a left press over it gives it the focus, which the wheel
-and a pointer passing over it do not. Drags and the release belong to the side of the left press they follow, so a card can be let go
-over the window and a held scroll thumb follows the pointer past its edge; the arrows
+and a pointer passing over it do not. Drags and the release belong to the side of the left press they follow, so a card let go
+over the window goes back to its pile and a held scroll thumb follows the pointer past its edge; the arrows
 of its tab and game rows and its Close button are clickable. Focus shows without colour: the title carries
 a marker and reversed text.
 
@@ -922,6 +922,7 @@ hold for the session, a game that could not be recorded is still played.
 
 Below 100 × 30 cells (T-11) only a notice with the current and required size is drawn;
 it names `q` and carries the quit question when `q` or Ctrl+C asks, and only `q` and Ctrl+C work.
+The board clock stands still while the notice is shown.
 
 ## Texts and languages
 
@@ -1019,9 +1020,10 @@ jump to the deepest one; `+` deepens and, at the deepest card, returns to the to
 more than one card wraps; a one-card pile lets Down leave it. Empty Pyramid positions are skipped. Enter/Space on a
 pile picks, on a target drops, on the stock draws (a click too; with a Pyramid card in hand whose partner lies on
 the stock, the stock is a target); a drop on a pile that is not a target is tried
-against the engine and shows its `MoveError` message. Esc cancels a pick, otherwise leaves for the
-menu. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
-Restart, new game and quit ask through `Modal::Text(TextDialog::Confirm)` (`Effect::Restart`, `Effect::Start`, `Effect::Quit`).
+against the engine and shows its `MoveError` message. A drag released where the card cannot go puts it back, with the message
+when a pile refused it, while a refused click keeps the card in hand; a card put back by a drag or a right click starts no double click. A key press, a resize or a move of the pointer without the button ends a drag whose release never came (`App::settle_presses`): the card stays in hand, and a click drops it. Esc cancels a pick, otherwise leaves for the
+menu. Undo on a won game is refused with `board.status.won_no_undo`. Every `MoveError` has a key `board.error.*`; other messages are `board.status.*`.
+Restart and new game (only when moves would be lost, see Autosave) and quit ask through `Modal::Text(TextDialog::Confirm)`, whose Yes applies `Effect::Restart`, `Effect::GiveUp` (the boxed `Start`, `Replay` or `SameSeed`, dealt without asking again) or `Effect::Quit`.
 The screen collects `SoundCue`s and `App` plays them after each input (`BoardScreen::take_cues`);
 `persist()` raises a flag after every session change; `App` reads it (`BoardScreen::take_dirty`)
 at the end of each `apply` and saves (see Autosave below). A win opens `Modal::win()` (help, pause, win and dialogs are drawn by `widgets/overlay/`); a
@@ -1186,7 +1188,7 @@ never replace, visible feedback.
 
 ### Clock
 
-`GameClock` computes elapsed time from a passed-in `Instant`; pause and modals stop it. `Clock` abstracts the time source: `SystemClock` runs in every build (`terminal::run` passes it to `terminal::drive`); under feature `dev`, `VirtualClock` holds a fixed base `Instant` plus an offset that advances only when stepped, and `Headless` (`crates/tui/src/headless/`, single-threaded over `TestBackend`, `MemoryStorage`, `NullAudio`, a recording clipboard, a sequential seed counter and `SyncSolver`) shares `terminal::step` with `terminal::drive` (decision T-42). Under the same `dev` feature, `trace::LayoutTrace` records draw observations (`footer`, `status`, `column`, `modal`, `tooltip`, `pane`, `text`, `aura`, with assigned `Rect`, wanted size, border, primary focus and hover flags, and the settings that fell back) and `headless::lint::check` evaluates the trace, `UiSnapshot`, `Buffer` and previous `UiSnapshot` against eight fixed-severity rules (`OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` as `error`; `DUAL_ACTIVE_FOCUS`, `STICKY_HOVER_AFTER_KEY`, `TEXT_TOUCHES_BORDER` and `HIDDEN_FALLBACK` as `warning`), returning `{code, severity, message, rect, frame_id}` warnings (decision T-44); default builds compile out all trace and lint code. `Theme::default_rgb` exposes a theme's resolved text and background colors as plain RGB triples without picture dependencies; `oxysol-snapshot` (`dev/snapshot/`, decision T-76) provides the pure, deterministic `Buffer`-to-SVG renderer (truecolor, 256-color and 16-color resolution, `bold`/`dim`/`italic`/`underline`/`reversed`, box-drawing and block shapes, XML-escaped text and optional title, defaulting to `"oXySol Mono"` with monospace fallbacks) and SVG-to-PNG rasterizer (`resvg` with the embedded `oXySol Mono` font); `xtask` feature `art` enables `oxysol-tui/dev` and `oxysol-snapshot` so `cargo xtask-art screenshots` drives `Headless` and renders stills and frame-by-frame animations, and `cargo xtask-art icon` uses the same rasterizer.
+`GameClock` computes elapsed time from a passed-in `Instant`. A deal, a resumed game and a restart start it; from then on `App::sync_clock` alone decides whether it runs: the board is shown and has the keys, no quit question is open and the terminal is not too small. `Clock` abstracts the time source: `SystemClock` runs in every build (`terminal::run` passes it to `terminal::drive`); under feature `dev`, `VirtualClock` holds a fixed base `Instant` plus an offset that advances only when stepped, and `Headless` (`crates/tui/src/headless/`, single-threaded over `TestBackend`, `MemoryStorage`, `NullAudio`, a recording clipboard, a sequential seed counter and `SyncSolver`) shares `terminal::step` with `terminal::drive` (decision T-42). Under the same `dev` feature, `trace::LayoutTrace` records draw observations (`footer`, `status`, `column`, `modal`, `tooltip`, `pane`, `text`, `aura`, with assigned `Rect`, wanted size, border, primary focus and hover flags, and the settings that fell back) and `headless::lint::check` evaluates the trace, `UiSnapshot`, `Buffer` and previous `UiSnapshot` against eight fixed-severity rules (`OVERLAY_TOOLTIP_LEAK`, `RECT_CLIP_OR_OVERFLOW`, `MODAL_GEOMETRY_JUMP` and `STATUS_FOOTER_COLLISION` as `error`; `DUAL_ACTIVE_FOCUS`, `STICKY_HOVER_AFTER_KEY`, `TEXT_TOUCHES_BORDER` and `HIDDEN_FALLBACK` as `warning`), returning `{code, severity, message, rect, frame_id}` warnings (decision T-44); default builds compile out all trace and lint code. `Theme::default_rgb` exposes a theme's resolved text and background colors as plain RGB triples without picture dependencies; `oxysol-snapshot` (`dev/snapshot/`, decision T-76) provides the pure, deterministic `Buffer`-to-SVG renderer (truecolor, 256-color and 16-color resolution, `bold`/`dim`/`italic`/`underline`/`reversed`, box-drawing and block shapes, XML-escaped text and optional title, defaulting to `"oXySol Mono"` with monospace fallbacks) and SVG-to-PNG rasterizer (`resvg` with the embedded `oXySol Mono` font); `xtask` feature `art` enables `oxysol-tui/dev` and `oxysol-snapshot` so `cargo xtask-art screenshots` drives `Headless` and renders stills and frame-by-frame animations, and `cargo xtask-art icon` uses the same rasterizer.
 
 ### Autosave (P4-03)
 
@@ -1194,7 +1196,9 @@ never replace, visible feedback.
 `info`. After every session change, when leaving the board and on quit, `App` writes
 `SavedGame { id, record, elapsed_ms, undo_allowed }` and keeps a copy in memory (the Resume item reads it; its row names the variant, the time and the moves, `main_menu/resume.rs`, and shortens itself when the row is narrow). A resumed game is logged at `info` with its id, variant, seed and move count. A won
 game calls `finish_game(Won)` and `clear_game`; dealing over a save calls `finish_game(Abandoned)`
-first; each finished game is logged at `info`; quitting keeps the save. A corrupt or incompatible save at startup, or one that
+first. Every way to a new game (the game list, the seed pages, the statistics, `n`, the command line) is `Effect::Start`, `Replay` or `SameSeed`
+and meets one check, `App::deal_or_ask`: when the unfinished game has a move, it asks `menu.confirm.start_over_saved` (on the board `board.confirm.new_game`) and deals only
+after Yes, through `Effect::GiveUp`; without a move, or after a win, it deals at once. Restart on the board and in the pause dialog follows the same rule in `BoardScreen::restart_or_ask`; each finished game is logged at `info`; quitting keeps the save. A corrupt or incompatible save at startup, or one that
 `Session::restore` rejects, logs the save metadata and full error cause chain at `warn`, gives one alert, `clear_game` (and `Abandoned` for a known id) and the
 menu. A failed write is logged once and alerts once per operation until that write succeeds
 again; the game goes on. `oxysol-tui`

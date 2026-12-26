@@ -8,14 +8,67 @@ use oxysol_core::{GameOptions, Session, Variant};
 use super::super::deals::Origin;
 use super::super::persist::move_count;
 use super::super::{App, Modal};
+use crate::action::Screen;
+use crate::effect::Effect;
 use crate::events::AppEvent;
 use crate::screens::board::Start;
 use crate::solver::{DealCheck, Lane, Proof, solver_covers};
+use crate::widgets::overlay::TextDialog;
 
 impl App {
+    /// Deals the new game `deal` asks for, or asks first when that would give up an unfinished game
+    /// with a move in it. Every way to a new game ends here, so no screen asks by itself. An alert
+    /// on the screen, as after a failed start, is read before the question.
+    pub(super) fn deal_or_ask(&mut self, deal: Effect) {
+        if !matches!(self.abandoned_game(), Some((_, true))) {
+            self.deal(deal);
+            return;
+        }
+        let prompt = if self.screen == Screen::Board {
+            "board.confirm.new_game"
+        } else {
+            "menu.confirm.start_over_saved"
+        };
+        let question = Modal::confirm(prompt, Effect::GiveUp(Box::new(deal)));
+        if matches!(self.modal, Some(Modal::Text(TextDialog::Alert { .. }))) {
+            self.push_alert(question);
+        } else {
+            self.open_modal(question);
+        }
+    }
+
+    /// Deals the new game `deal` asks for; any other effect deals nothing. The moves window closes
+    /// first: it belongs to the old game, and a search for a winnable deal would wait behind it.
+    pub(super) fn deal(&mut self, deal: Effect) {
+        if matches!(self.modal, Some(Modal::Moves(_))) {
+            self.close_modal();
+        }
+        if let Effect::Start {
+            variant,
+            seed,
+            undo_allowed,
+        } = deal
+        {
+            let options = self.settings.game_options.for_variant(variant);
+            self.start_game(variant, seed, options, undo_allowed);
+        } else if let Effect::Replay {
+            variant,
+            seed,
+            options,
+            undo_allowed,
+        } = deal
+        {
+            self.start_game(variant, Some(seed), options, undo_allowed);
+        } else if deal == Effect::SameSeed {
+            self.same_seed();
+        } else {
+            tracing::error!(effect = ?deal, "an effect that deals no game was agreed to");
+        }
+    }
+
     /// Deals `variant` under `options`. The winnable search runs only when [`solver_covers`]
     /// holds for `variant` and `options`.
-    pub(super) fn start_game(
+    fn start_game(
         &mut self,
         variant: Variant,
         seed: Option<u64>,
@@ -168,7 +221,7 @@ impl App {
     }
 
     /// Deals the game that was just played again from its seed, through the new-game path.
-    pub(super) fn same_seed(&mut self) {
+    fn same_seed(&mut self) {
         let Some(session) = self.screens.board.session() else {
             return;
         };

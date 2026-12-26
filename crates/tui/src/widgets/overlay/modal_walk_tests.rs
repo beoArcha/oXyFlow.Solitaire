@@ -40,7 +40,7 @@ fn all_modals() -> Vec<Modal> {
         Modal::Quick(QuickOptions::new(&settings, true)),
         Modal::Player(PlayerWindow::default()),
         Modal::win(SUMMARY),
-        Modal::pause(true),
+        Modal::pause(),
         Modal::confirm("board.confirm.quit", Effect::Quit),
         Modal::Text(TextDialog::GraphicsCheck(GraphicsCheck::new(
             &settings,

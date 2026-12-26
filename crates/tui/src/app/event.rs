@@ -47,11 +47,19 @@ impl App {
             .is_some_and(|(width, height)| is_too_small(Rect::new(0, 0, width, height)))
     }
 
+    /// Takes the terminal size in; the board clock stands still while the size notice covers it.
+    pub(super) fn set_area(&mut self, width: u16, height: u16) {
+        if self.area != Some((width, height)) {
+            self.area = Some((width, height));
+            self.sync_clock();
+        }
+    }
+
     /// Handles one input event. `now` drives the clock; the application never reads the time.
     pub fn handle(&mut self, input: Input, now: Instant) {
         self.now = now;
         self.notices.advance(now);
-        self.settle_docked_press(&input);
+        self.settle_presses(&input);
         let moves_pointer = moves_pointer(&input);
         let menu_before = self.menu_before(&input);
         let effect = match input {
@@ -117,7 +125,7 @@ impl App {
     }
 
     fn after_resize(&mut self, width: u16, height: u16) {
-        self.area = Some((width, height));
+        self.set_area(width, height);
         self.screens.board.resize(width, height);
         let area = Rect::new(0, 0, width, height);
         let ctx = view_ctx!(self);

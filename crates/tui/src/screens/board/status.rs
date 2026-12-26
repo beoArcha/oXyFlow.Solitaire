@@ -24,6 +24,7 @@ pub(super) const NO_HINT: &str = "board.status.no_hint";
 pub(super) const BEST_MOVE_HIDDEN: &str = "board.status.best_move_hidden";
 pub(super) const BEST_MOVE_NOT_FOUND: &str = "board.status.best_move_not_found";
 pub(super) const UNDO_OFF: &str = "board.status.undo_off";
+pub(super) const WON_NO_UNDO: &str = "board.status.won_no_undo";
 pub(super) const QUICK_OFF: &str = "board.status.quick_off";
 pub(super) const WASTE_QUICK_OFF: &str = "board.status.waste_quick_off";
 pub(super) const NO_WASTE_CARD: &str = "board.status.no_waste_card";
@@ -159,13 +160,14 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 21] = [
+const REFUSALS: [&str; 22] = [
     NO_TARGETS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
     NO_HINT,
     BEST_MOVE_NOT_FOUND,
     UNDO_OFF,
+    WON_NO_UNDO,
     QUICK_OFF,
     NOT_POSSIBLE,
     NO_FINISH,

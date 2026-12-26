@@ -56,10 +56,12 @@ fn the_game_box_button_is_drawn_in_the_panel_at_every_size_and_locale() {
 #[test]
 fn a_click_on_the_game_box_button_asks_for_a_new_game_like_n() {
     let mut by_key = board_game(Locale::EnUs, KLONDIKE, 5, 130, 30);
+    by_key.type_char('s');
     by_key.type_char('n');
     assert!(asks_new_game(by_key.app.modal()));
 
     let mut by_click = board_game(Locale::EnUs, KLONDIKE, 5, 130, 30);
+    by_click.type_char('s');
     let text = button_text();
     let Some((column, row)) = by_click.find(&text) else {
         panic!("{text:?} is not drawn\n{}", by_click.text());

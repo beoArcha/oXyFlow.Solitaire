@@ -10,8 +10,7 @@ use super::dialog::{self, Button, Geometry, NO_KEY, Text, YES_KEY};
 use super::graphics_check::GraphicsCheck;
 use super::no_moves::DeadEnd;
 use super::{SearchProgress, no_moves, pause, search};
-use crate::action::{Nav, SearchCommand};
-use crate::dialog::DialogRequest;
+use crate::action::{BoardCommand, BoardInput, Nav, SearchCommand};
 use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::InterfaceSize;
@@ -36,10 +35,7 @@ const NO_WIN_WITHOUT_UNDO: [&str; 3] = ["restart", "new_game", "menu"];
 #[derive(Debug, Clone, PartialEq)]
 pub enum TextDialog {
     /// The pause dialog; `restart_focused` is true when the Restart button has focus.
-    Pause {
-        undo_allowed: bool,
-        restart_focused: bool,
-    },
+    Pause { restart_focused: bool },
     /// A question; `on_yes` is applied only when the player confirms. "No" and Esc apply `on_no`,
     /// or only close the dialog without one. Focus starts on "No".
     Confirm {
@@ -70,9 +66,8 @@ impl TextDialog {
     }
 
     /// The pause dialog, with focus on "Continue".
-    pub fn pause(undo_allowed: bool) -> Self {
+    pub fn pause() -> Self {
         TextDialog::Pause {
-            undo_allowed,
             restart_focused: false,
         }
     }
@@ -223,13 +218,8 @@ impl TextDialog {
     /// What pressing button `index` does. Every button closes the dialog.
     fn press(&self, index: usize) -> Effect {
         match self {
-            TextDialog::Pause { undo_allowed, .. } if index == pause::RESTART => {
-                let prompt = if *undo_allowed {
-                    "board.confirm.restart"
-                } else {
-                    "board.confirm.restart_no_undo"
-                };
-                Effect::Open(DialogRequest::confirm(prompt, Effect::Restart))
+            TextDialog::Pause { .. } if index == pause::RESTART => {
+                Effect::Board(BoardInput::Command(BoardCommand::Restart))
             }
             TextDialog::Pause { .. } => Effect::None,
             TextDialog::Confirm { on_yes, .. } if index == 0 => (**on_yes).clone(),

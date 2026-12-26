@@ -38,12 +38,14 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
             r#"{"cmd":"resize","cols":80,"rows":24,"include_text":true}"#,
             r#"{"cmd":"tick","ms":1000}"#,
             r#"{"cmd":"snapshot","include_text":true,"include_state":true}"#,
+            r#"{"cmd":"resize","cols":120,"rows":40}"#,
+            r#"{"cmd":"tick","ms":1000}"#,
             r#"{"cmd":"quit"}"#,
         ],
     )?;
 
     assert_eq!(code, 0);
-    assert_eq!(responses.len(), 14);
+    assert_eq!(responses.len(), 16);
     assert!(responses.iter().all(|r| r["ok"] == true));
     assert_eq!(responses[0]["frame_id"], 0);
     assert_eq!(responses[0]["state"]["screen"], "main_menu");
@@ -72,10 +74,11 @@ fn dev_bridge_drives_menus_seeded_klondike_keyboard_mouse_resize_and_quit() -> R
     assert!(resized_text.contains("Terminal too small"));
     assert!(has_event(after_resize, "resized"));
 
-    assert_eq!(responses[11]["state"]["game_stats"]["elapsed_ms"], 1000);
+    assert_eq!(responses[11]["state"]["game_stats"]["elapsed_ms"], 0);
     assert!(responses[12]["text_frame"].is_string());
     assert!(responses[12]["state"].is_object());
-    assert!(has_event(&responses[13], "quit"));
+    assert_eq!(responses[14]["state"]["game_stats"]["elapsed_ms"], 1000);
+    assert!(has_event(&responses[15], "quit"));
 
     let (x, y) = find_cell(board_text, "x24")
         .map(|(col, row)| (col, row.saturating_sub(1)))

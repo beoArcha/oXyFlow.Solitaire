@@ -1,7 +1,8 @@
 //! Mouse gestures on the board. Card gestures first put the cursor on the card or pile under the
 //! pointer, then perform the same [`BoardInput`] the keyboard performs: a click picks up or drops,
 //! a click on the stock draws unless its card is a target of the pick (a Pyramid pair), a double click quick-moves, a right click cancels the pick. A drag
-//! is a press that picks a card, followed by a release over another pile. Wheel zoom and clicks on
+//! is a press that picks a card, followed by a release over another pile; released where the card
+//! cannot go, it goes back. Wheel zoom and clicks on
 //! the panel titles, new-game button, possible moves panel, seed and solver work lines are also
 //! handled here. The card hit test is [`BoardGeometry::hit`](crate::layout::BoardGeometry::hit),
 //! so the pointer meets the board as it is drawn.
@@ -107,6 +108,7 @@ impl BoardScreen {
             return self.release(cell);
         }
         if right_press(event).is_some() && self.pick.is_some() {
+            self.pointer = Pointer::default();
             return self.dispatch(BoardInput::Nav(Nav::Back));
         }
         Effect::None
@@ -195,18 +197,33 @@ impl BoardScreen {
         })
     }
 
+    /// Ends a drag. A release on the pile it started from is a click and keeps the pick; anywhere
+    /// else the card is dropped, and a card that found no place goes back to where it was.
     fn release(&mut self, cell: (u16, u16)) -> Effect {
         let Some(source) = self.pointer.drag_from.take() else {
             return Effect::None;
         };
-        let Some(spot) = self.spot_at(cell) else {
-            return Effect::None;
-        };
-        if spot.pile == source || self.pick.is_none() {
+        let spot = self.spot_at(cell);
+        if self.pick.is_none() || spot.is_some_and(|spot| spot.pile == source) {
             return Effect::None;
         }
+        self.pointer = Pointer::default();
+        let Some(spot) = spot else {
+            self.pick = None;
+            return Effect::None;
+        };
+        let held = self.cursor;
         self.point_at(spot);
-        self.dispatch(BoardInput::Nav(Nav::Select))
+        let effect = self.dispatch(BoardInput::Nav(Nav::Select));
+        if self.pick.take().is_some() {
+            self.cursor = held;
+        }
+        effect
+    }
+
+    /// Ends a drag without its release: the card stays picked up, and a click drops it.
+    pub(crate) fn forget_drag(&mut self) {
+        self.pointer.drag_from = None;
     }
 
     fn point_at(&mut self, spot: Spot) {

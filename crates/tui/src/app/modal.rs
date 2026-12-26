@@ -30,7 +30,7 @@ impl App {
             )),
             DialogRequest::Player => Modal::Player(PlayerWindow::default()),
             DialogRequest::Win => Modal::win(self.screens.board.win_summary(self.now)),
-            DialogRequest::Pause { undo_allowed } => Modal::pause(undo_allowed),
+            DialogRequest::Pause => Modal::pause(),
             DialogRequest::Confirm { prompt, on_yes } => Modal::confirm(prompt, *on_yes),
             DialogRequest::Alert { message } => Modal::alert(message),
             DialogRequest::NoMoves { can_undo } => Modal::no_moves(can_undo),
@@ -76,12 +76,7 @@ mod tests {
             h.app.build_modal(DialogRequest::Win),
             Modal::Win(_)
         ));
-        assert_eq!(
-            h.app.build_modal(DialogRequest::Pause {
-                undo_allowed: false
-            }),
-            Modal::pause(false)
-        );
+        assert_eq!(h.app.build_modal(DialogRequest::Pause), Modal::pause());
         assert_eq!(
             h.app.build_modal(DialogRequest::confirm(
                 "board.confirm.restart",

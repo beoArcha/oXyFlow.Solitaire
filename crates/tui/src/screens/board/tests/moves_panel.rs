@@ -365,11 +365,21 @@ fn the_window_runs_an_active_entry_by_enter_and_by_click_and_ignores_an_inactive
 #[test]
 fn the_window_closes_when_a_move_opens_another_dialog() {
     let mut h = english(KLONDIKE, COMPACT);
+    h.type_char('s');
     h.type_char('v');
     assert!(window_open(&h));
     click_text(&mut h, "• New game");
     assert!(!window_open(&h));
     assert!(matches!(h.app.modal(), Some(Modal::Text(_))));
+}
+
+#[test]
+fn a_new_game_dealt_from_the_window_without_a_question_closes_it() {
+    let mut h = english(KLONDIKE, COMPACT);
+    h.type_char('v');
+    click_text(&mut h, "• New game");
+    assert!(h.app.modal().is_none());
+    assert!(h.app.board().clock_running());
 }
 
 #[test]

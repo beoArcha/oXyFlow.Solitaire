@@ -224,6 +224,7 @@ fn a_confirmation_moves_its_buttons_and_closes_with_a_back() {
 #[test]
 fn board_moves_and_opening_the_pause_dialog_play_no_menu_cue() {
     let mut h = playing();
+    h.type_char('s');
     assert_eq!(key(&mut h, KeyCode::Down), []);
     assert_eq!(key(&mut h, KeyCode::Right), []);
     assert_eq!(key(&mut h, KeyCode::Char('p')), []);

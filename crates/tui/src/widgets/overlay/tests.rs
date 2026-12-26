@@ -1,7 +1,6 @@
 use super::help::Row;
 use super::*;
 use crate::action::{BoardCommand, BoardInput, HelpGroup, Nav, Screen};
-use crate::dialog::DialogRequest;
 use crate::i18n::t;
 use crate::input::{KEY_TABLE, KeySpec};
 use crate::layout::InterfaceSize;
@@ -46,7 +45,7 @@ fn simple_modals_close_on_select_and_back() {
 
 #[test]
 fn pause_closes_on_its_own_key_only() {
-    let mut modal = Modal::pause(true);
+    let mut modal = Modal::pause();
     assert_eq!(
         handle(&mut modal, &key(), Some(Action::Board(BoardCommand::Hint))),
         None
@@ -139,22 +138,11 @@ fn clicks_press_the_button_under_them() {
         Some(Effect::Goto(Screen::MainMenu))
     );
 
-    let mut pause = Modal::pause(true);
+    let mut pause = Modal::pause();
     assert_eq!(click_button(&mut pause, 0), Some(Effect::None));
     assert_eq!(
         click_button(&mut pause, 1),
-        Some(Effect::Open(DialogRequest::confirm(
-            "board.confirm.restart",
-            Effect::Restart
-        )))
-    );
-    let mut pause_no_undo = Modal::pause(false);
-    assert_eq!(
-        click_button(&mut pause_no_undo, 1),
-        Some(Effect::Open(DialogRequest::confirm(
-            "board.confirm.restart_no_undo",
-            Effect::Restart
-        )))
+        Some(Effect::Board(BoardInput::Command(BoardCommand::Restart)))
     );
     let mut help = Modal::help();
     assert_eq!(click_button(&mut help, 0), Some(Effect::None));
@@ -375,8 +363,7 @@ fn every_help_tab_and_rules_row_kind_is_handled_exhaustively() {
 fn text_dialogs() -> Vec<TextDialog> {
     let settings = Settings::default();
     vec![
-        TextDialog::pause(true),
-        TextDialog::pause(false),
+        TextDialog::pause(),
         TextDialog::confirm("board.confirm.quit", Effect::Quit),
         TextDialog::confirm_or("board.confirm.restart", Effect::Restart, Effect::None),
         TextDialog::GraphicsCheck(GraphicsCheck::new(&settings, false, Effect::None)),

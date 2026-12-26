@@ -44,8 +44,8 @@ impl Modal {
     }
 
     /// The pause dialog, with focus on "Continue".
-    pub fn pause(undo_allowed: bool) -> Self {
-        Modal::Text(TextDialog::pause(undo_allowed))
+    pub fn pause() -> Self {
+        Modal::Text(TextDialog::pause())
     }
 
     /// The win screen of the game in `summary`, with focus on "New game", no personal best yet and

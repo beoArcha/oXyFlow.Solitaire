@@ -319,3 +319,34 @@ fn pause_hides_a_single_panel_too() {
         assert!(h.text().contains(hidden), "the panel is back");
     }
 }
+
+#[test]
+fn the_clock_stands_still_while_the_terminal_is_too_small() {
+    let mut h = shown((120, 40), true, true);
+    h.advance(5);
+    h.resize(90, 28);
+    assert!(h.text().contains("Terminal too small"), "{}", h.text());
+    h.advance(60);
+    assert!(!board(&h).clock_running());
+    h.resize(120, 40);
+    assert!(board(&h).clock_running());
+    h.advance(2);
+    assert_eq!(board(&h).elapsed(h.now).as_secs(), 7);
+
+    h.type_char('p');
+    h.resize(90, 28);
+    h.resize(120, 40);
+    assert!(!board(&h).clock_running(), "the pause still holds it");
+}
+
+#[test]
+fn a_game_first_drawn_in_a_terminal_too_small_does_not_run_its_clock() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 90, 28);
+    h.app.apply(Effect::Start {
+        variant: Variant::Klondike(DrawCount::One),
+        seed: Some(5),
+        undo_allowed: true,
+    });
+    h.lines();
+    assert!(!board(&h).clock_running());
+}

@@ -47,6 +47,9 @@ pub enum Effect {
         options: GameOptions,
         undo_allowed: bool,
     },
+    /// The player agreed to give up the unfinished game: deal as the boxed `Start`, `Replay` or
+    /// `SameSeed` asks, without the question.
+    GiveUp(Box<Effect>),
     /// A button of the search dialog for a winnable deal.
     SearchStep(SearchCommand),
     /// Restore the saved game.
@@ -106,6 +109,7 @@ impl Effect {
             Effect::Goto(_)
             | Effect::Start { .. }
             | Effect::Replay { .. }
+            | Effect::GiveUp(_)
             | Effect::Resume
             | Effect::SameSeed
             | Effect::Restart

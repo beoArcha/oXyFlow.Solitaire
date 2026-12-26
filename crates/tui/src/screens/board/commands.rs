@@ -104,11 +104,9 @@ impl BoardScreen {
                 BoardCommand::BestMove => self.best_move(),
                 BoardCommand::Winnable => self.winnable(),
                 BoardCommand::Finish => self.finish_key(),
-                BoardCommand::Pause => Effect::Open(DialogRequest::Pause {
-                    undo_allowed: self.undo_allowed,
-                }),
-                BoardCommand::Restart => self.confirm_restart(),
-                BoardCommand::NewGame => self.confirm_new_game(),
+                BoardCommand::Pause => Effect::Open(DialogRequest::Pause),
+                BoardCommand::Restart => self.restart_or_ask(),
+                BoardCommand::NewGame => self.new_game(),
                 BoardCommand::CopySeed => self
                     .session
                     .as_ref()
@@ -227,6 +225,11 @@ impl BoardScreen {
     }
 
     fn undo(&mut self) -> Effect {
+        if self.is_won() {
+            self.set_message(status::WON_NO_UNDO);
+            self.cue(SoundCue::Illegal);
+            return Effect::None;
+        }
         if !self.undo_allowed {
             return self.undo_refused();
         }
@@ -280,7 +283,12 @@ impl BoardScreen {
         self.apply_hint_answer(answer)
     }
 
-    fn confirm_restart(&self) -> Effect {
+    /// Asks before the moves of an unfinished game are thrown away; without any there is nothing to
+    /// ask about.
+    fn restart_or_ask(&self) -> Effect {
+        if self.is_won() || self.moves_made() == 0 {
+            return Effect::Restart;
+        }
         let prompt = if self.undo_allowed {
             "board.confirm.restart"
         } else {
@@ -289,17 +297,14 @@ impl BoardScreen {
         Effect::Open(DialogRequest::confirm(prompt, Effect::Restart))
     }
 
-    fn confirm_new_game(&self) -> Effect {
-        let Some(session) = &self.session else {
-            return Effect::None;
-        };
-        Effect::Open(DialogRequest::confirm(
-            "board.confirm.new_game",
-            Effect::Start {
+    /// A new game of the same variant; the application asks first when moves would be lost.
+    fn new_game(&self) -> Effect {
+        self.session
+            .as_ref()
+            .map_or(Effect::None, |session| Effect::Start {
                 variant: session.variant(),
                 seed: None,
                 undo_allowed: self.undo_allowed,
-            },
-        ))
+            })
     }
 }

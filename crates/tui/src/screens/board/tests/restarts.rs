@@ -41,6 +41,7 @@ fn a_restart_without_undo_is_counted_stored_and_shown_in_the_header() {
 #[test]
 fn a_restart_confirmed_in_the_dialog_is_counted_once() {
     let mut h = start_no_undo(KLONDIKE, SEED);
+    h.type_char('s');
     h.type_char('R');
     assert_eq!(stored_restarts(&h), 0);
     h.press(ratatui::crossterm::event::KeyCode::Left);

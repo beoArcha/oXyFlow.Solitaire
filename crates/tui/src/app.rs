@@ -346,6 +346,8 @@ mod deals_tests;
 mod quit_tests;
 
 #[cfg(test)]
+mod new_game_question_tests;
+#[cfg(test)]
 mod options_tests;
 
 #[cfg(test)]

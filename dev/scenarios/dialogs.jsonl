@@ -1,4 +1,5 @@
 {"cmd":"start","game":"klondike","seed":12345,"include_state":false}
+{"cmd":"key","key":"s","include_state":false}
 {"cmd":"key","key":"n","include_state":false}
 {"cmd":"snapshot","name":"new-game","include_text":false,"include_state":false}
 {"cmd":"key","key":"Esc","include_state":false}

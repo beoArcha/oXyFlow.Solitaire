@@ -40,7 +40,7 @@ impl App {
     /// is drawn.
     fn draw_layers(&mut self, frame: &mut Frame) {
         let area = frame.area();
-        self.area = Some((area.width, area.height));
+        self.set_area(area.width, area.height);
         let mut ctx = view_ctx!(self);
         frame.render_widget(Block::new().style(ctx.theme.base()), area);
         if is_too_small(area) {
