@@ -67,7 +67,7 @@ fn down_on_the_last_card_selects_the_whole_run() {
 
 #[test]
 fn down_on_the_last_card_takes_the_whole_column_of_every_game_dealt_with_open_columns() {
-    let mut checked = 0;
+    let mut checked = Vec::new();
     for variant in Variant::ALL {
         if variant.has_redeal() {
             continue;
@@ -84,10 +84,12 @@ fn down_on_the_last_card_takes_the_whole_column_of_every_game_dealt_with_open_co
             put_cursor(&mut h, pile);
             h.press(KeyCode::Down);
             assert_eq!(cursor(&h), (pile, run_len(&h, pile)), "{variant:?}");
-            checked += 1;
+            checked.push(variant);
         }
     }
-    assert!(checked > 0);
+    assert!(checked.iter().any(|v| matches!(v, Variant::FreeCell(_))));
+    assert!(checked.iter().any(|v| matches!(v, Variant::Yukon(_))));
+    assert!(checked.iter().any(|v| matches!(v, Variant::Scorpion(_))));
 }
 
 #[test]

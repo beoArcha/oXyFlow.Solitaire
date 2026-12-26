@@ -771,13 +771,15 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Priority:** P1. Owner request 2026-12-26.
 - **Depends on:** O-283
 - **Decision:** T-115
-- **Files:** `crates/tui/src/keymap/**`, `crates/tui/src/screens/board/**`, `locales/*/`, `docs/tech/architecture/tui.md`, the wiki pages of the keys, tests
+- **Files:** `crates/tui/src/input/table.rs`, `crates/tui/src/input/table/bindings.rs`, `crates/tui/src/action/**`, `crates/tui/src/screens/board/**`, `locales/*/`, `docs/tech/architecture/tui.md`, the wiki pages of the keys, tests
 - **Problem:** the way from a deep card of a column to the piles above leads through every card, and at the end of a row the arrows go nowhere.
 - **Scope:**
   - `Shift+Up` and `Shift+Down`, and also `PgUp` and `PgDn` because some terminals do not pass on Shift with an arrow, go straight to the row of piles above or below.
     Coming back leads to the same column.
   - `Left` on the first pile of a row goes to the last pile of the same row, and `Right` on the last one to the first.
   - `Home` and `End` go to the first and the last pile of the row.
+  - `PgUp`, `PgDn`, `Home` and `End` already move in lists and windows. The board gets its own entries in the key table with their own words in the help, so no text
+    speaks of a page where a row is meant.
   - `Up`, `Down`, `-`, `+` and `a` stay as they are: `Down` on the last card takes the whole run, `a` is the quick move.
 - **Acceptance:** a test over every variant for each new key, also with a card in hand, with the moves panel open and in Pyramid, TriPeaks and Golf, whose piles are not in two
   plain rows; the key help and the generated pages of the keys name the keys; the four keys do nothing new in lists.
@@ -786,11 +788,12 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-26.
-- **Depends on:** the new settings of P8-02
+- **Depends on:** the settings part of P8-02
+- **Decision:** T-115
 - **Files:** `crates/tui/src/screens/settings/**`, `docs/tech/architecture/tui.md`, tests
 - **Problem:** a tab usually fits on the screen as a whole, so a page is the whole list and `PgUp` and `PgDn` do the same as `Home` and `End`.
 - **Scope:** `PgDn` goes to the first row of the next section, `PgUp` to the first row of this section and then of the one before. `Home` and `End` go to the ends of the
-  list. Other lists keep moving by a page.
+  list. A group without a heading, set off by an empty line, counts as a section. Other lists keep moving by a page.
 - **Acceptance:** tests on a tab that fits and on one that scrolls; at the last section `PgDn` goes to the last row, so no key is dead.
 
 ### P10-03 — A card dropped in a wrong place: goes back or stays in hand
@@ -798,6 +801,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Owner:** Small
 - **Priority:** P2. Owner request 2026-12-26.
 - **Depends on:** P10-01 (the same files of the board)
+- **Decision:** T-115
 - **Files:** `crates/tui/src/settings/**`, `crates/tui/src/screens/{board,settings}/**`, `locales/*/settings.toml`, `docs/tech/architecture/tui.md`, tests
 - **Scope:** a row in Settings `Gameplay`: after a drag that ends where the card may not lie, the card **goes back** (the default) or **stays in hand**, ready for a click on
   another pile. Moves by key do not change.
