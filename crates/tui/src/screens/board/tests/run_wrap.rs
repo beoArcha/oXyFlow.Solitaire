@@ -54,17 +54,40 @@ fn deal_with_a_run(variant: Variant) -> (Harness, PileRef) {
 }
 
 #[test]
-fn down_on_the_last_card_never_goes_round_to_the_top_of_the_column() {
+fn down_on_the_last_card_selects_the_whole_run() {
     for variant in VARIANTS {
         let (mut h, pile) = deal_with_a_run(variant);
         put_cursor(&mut h, pile);
-        assert!(run_len(&h, pile) > 1, "{variant:?}");
+        let whole = run_len(&h, pile);
+        assert!(whole > 1, "{variant:?}");
         h.press(KeyCode::Down);
-        assert_eq!(cursor(&h).1, 1, "{variant:?}");
-        if matches!(pile, PileRef::Tableau(_)) {
-            assert_eq!(cursor(&h), (pile, 1), "{variant:?}: nothing lies below");
+        assert_eq!(cursor(&h), (pile, whole), "{variant:?}");
+    }
+}
+
+#[test]
+fn down_on_the_last_card_takes_the_whole_column_of_every_game_dealt_with_open_columns() {
+    let mut checked = 0;
+    for variant in Variant::ALL {
+        if variant.has_redeal() {
+            continue;
+        }
+        let mut h = start(variant, SEED);
+        let runs: Vec<PileRef> = Session::new(variant, SEED)
+            .game()
+            .piles()
+            .iter()
+            .filter(|snapshot| max_depth(snapshot) > 1)
+            .map(|snapshot| snapshot.pile)
+            .collect();
+        for pile in runs {
+            put_cursor(&mut h, pile);
+            h.press(KeyCode::Down);
+            assert_eq!(cursor(&h), (pile, run_len(&h, pile)), "{variant:?}");
+            checked += 1;
         }
     }
+    assert!(checked > 0);
 }
 
 #[test]
@@ -102,7 +125,7 @@ fn up_at_the_deepest_card_still_leaves_the_pile() {
 }
 
 #[test]
-fn down_steps_back_up_the_run_and_minus_goes_round_to_the_whole_run() {
+fn down_steps_up_the_run_and_then_wraps_to_the_whole_run() {
     for variant in VARIANTS {
         let (mut h, pile) = deal_with_a_run(variant);
         put_cursor(&mut h, pile);
@@ -110,7 +133,7 @@ fn down_steps_back_up_the_run_and_minus_goes_round_to_the_whole_run() {
         assert_eq!(cursor(&h), (pile, 2), "{variant:?}");
         h.press(KeyCode::Down);
         assert_eq!(cursor(&h), (pile, 1), "{variant:?}");
-        h.type_char('-');
+        h.press(KeyCode::Down);
         assert_eq!(cursor(&h), (pile, run_len(&h, pile)), "{variant:?}");
     }
 }
