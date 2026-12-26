@@ -74,7 +74,7 @@ fn j_ply_01_a_piece_shows_its_genre_place_permission_and_length() {
             "Wśród nocnej ciszy",
             ["Winter holidays", "In the game", "Off"],
         ),
-        ("First Deal", ["–", "Main menu", "Off"]),
+        ("First Deal", ["–", "Main menu", "On"]),
         ("Full Table", ["Drum roll", "After a win", "On"]),
     ] {
         let shown = row(&mut h, title);
@@ -341,14 +341,14 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
         key_line(&mut h),
         format!("{TAB}   Left/Right: Change   Enter: On/Off")
     );
-    assert_sound(&h, true, 70);
+    assert_sound(&h, true, 80);
     h.press(KeyCode::Right);
+    assert_sound(&h, true, 85);
+    h.press(KeyCode::Left);
+    h.press(KeyCode::Left);
     assert_sound(&h, true, 75);
-    h.press(KeyCode::Left);
-    h.press(KeyCode::Left);
-    assert_sound(&h, true, 65);
     h.press(KeyCode::Enter);
-    assert_sound(&h, false, 65);
+    assert_sound(&h, false, 75);
     h.press(KeyCode::Enter);
     assert_shown(&mut h, &time(&first, 7));
 

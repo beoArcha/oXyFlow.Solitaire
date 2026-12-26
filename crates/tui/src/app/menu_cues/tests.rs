@@ -12,7 +12,7 @@ use crate::effect::CheckTarget;
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{AudioCall, Harness, TRUE_COLOR};
+use crate::test_support::{AudioCall, Harness, TRUE_COLOR, music_off};
 use crate::widgets::overlay::QuickOptions;
 
 const MENU_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::Menu);
@@ -211,6 +211,7 @@ fn an_inert_settings_row_is_unavailable_by_key_and_by_click_and_says_so() {
 #[test]
 fn a_click_on_a_blocked_row_is_unavailable_once_its_switch_has_the_focus() {
     let mut h = settings_screen();
+    h.app.apply(Effect::Apply(music_off()));
     click_label(&mut h, &t("settings.tab.sound"));
     let jazz = t("audio.genre.jazz");
     assert_eq!(click_label(&mut h, &jazz), [SoundCue::MenuMove]);

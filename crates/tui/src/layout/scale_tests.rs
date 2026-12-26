@@ -16,7 +16,7 @@ use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, both_panels};
 
 #[test]
 fn default_m_matches_original_constants() {
@@ -191,7 +191,7 @@ fn harness_for(locale: Locale, step: InterfaceSize, (width, height): (u16, u16))
             locale,
             interface_size: step,
             help_dock: DockSide::Centre,
-            ..Settings::default()
+            ..both_panels()
         }),
         ..MemoryStorage::default()
     };

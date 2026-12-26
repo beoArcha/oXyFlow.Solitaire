@@ -14,10 +14,9 @@ pub enum ColorMode {
 }
 
 /// Which halos the board draws: all three (focus, carried run, drop targets), or only the focus.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuraMode {
-    #[default]
     Full,
     FocusOnly,
 }

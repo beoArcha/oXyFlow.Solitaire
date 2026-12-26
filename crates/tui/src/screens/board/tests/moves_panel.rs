@@ -28,6 +28,7 @@ fn shown(
     let storage = MemoryStorage {
         settings: Some(Settings {
             locale,
+            moves_panel: true,
             ..Settings::for_caps(&caps)
         }),
         ..MemoryStorage::default()
@@ -602,6 +603,7 @@ fn first_esc_after_closing_win_dialog_leaves_won_board_when_panel_was_focused() 
     h.resize(STANDARD.0, STANDARD.1);
     let mut settings = h.app.settings().clone();
     settings.auto_finish = false;
+    settings.moves_panel = true;
     h.app.apply(Effect::Apply(settings));
     h.lines();
 

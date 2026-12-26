@@ -3,11 +3,10 @@
 use serde::{Deserialize, Serialize};
 
 /// The window size requested for an owned classic console window when it is not in full screen.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WindowSize {
     /// 130 columns by 40 rows.
-    #[default]
     Small,
     /// 195 columns by 60 rows.
     Medium,
@@ -45,7 +44,6 @@ mod tests {
 
     #[test]
     fn small_is_the_default_and_old_values_without_it_keep_small() {
-        assert_eq!(WindowSize::default(), WindowSize::Small);
         assert_eq!(Settings::default().window_size, WindowSize::Small);
         let parsed = toml::from_str::<Settings>("volume = 10");
         assert!(matches!(parsed, Ok(ref s) if s.window_size == WindowSize::Small));

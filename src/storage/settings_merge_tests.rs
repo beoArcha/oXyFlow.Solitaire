@@ -364,7 +364,8 @@ fn a_row_that_is_no_json_object_behaves_as_before() {
     write_stored_json(&file, &json!([]));
 
     let loaded = storage.load_settings().expect("load");
-    assert_eq!(loaded, Some(Settings::default()));
+    let nothing_named = serde_json::from_value::<Settings>(json!({}));
+    assert_eq!(loaded, Some(nothing_named.expect("an empty object reads")));
     storage.save_settings(&Settings::default()).expect("save");
     assert_eq!(stored_json(&file), settings_json(&Settings::default()));
 

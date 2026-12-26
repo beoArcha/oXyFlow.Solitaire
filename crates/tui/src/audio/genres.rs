@@ -47,7 +47,7 @@ impl MusicGenre {
 }
 
 /// Which music genres may play. At least one stays enabled; a save that enables none loads as
-/// [`MusicGenres::DEFAULT`], and a save without a genre takes that genre's default.
+/// [`MusicGenres::CLASSIC`], and a save without a genre takes that genre from it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "MusicGenresFile")]
 pub struct MusicGenres {
@@ -76,7 +76,7 @@ impl Default for MusicGenresFile {
             electro,
             calm,
             holiday,
-        } = MusicGenres::DEFAULT;
+        } = MusicGenres::CLASSIC;
         Self {
             jazz,
             pop,
@@ -97,7 +97,7 @@ impl From<MusicGenresFile> for MusicGenres {
             holiday: file.holiday,
         };
         if genres.is_empty() {
-            Self::DEFAULT
+            Self::CLASSIC
         } else {
             genres
         }
@@ -120,7 +120,7 @@ impl MusicGenres {
         holiday: false,
     };
     /// Every genre except the holiday carols, which play only when a player asks for them.
-    pub const DEFAULT: Self = Self {
+    pub const CLASSIC: Self = Self {
         holiday: false,
         ..Self::ALL
     };
@@ -164,18 +164,11 @@ impl MusicGenres {
     }
 }
 
-impl Default for MusicGenres {
-    fn default() -> Self {
-        Self::DEFAULT
-    }
-}
-
 /// Where background music plays when enabled: `InGameOnly` ("Game only") or `Everywhere`
 /// ("Game and main menu").
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MusicPlace {
-    #[default]
     InGameOnly,
     Everywhere,
 }

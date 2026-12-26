@@ -1,8 +1,11 @@
-//! Constants the test fixtures share: the version string and two terminal capability sets.
+//! What the test fixtures share: the version string, two terminal capability sets and two sets of
+//! settings that do not follow the defaults.
 
 use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant};
 
+use crate::audio::{AudioOptions, ChannelSettings, MusicPlace};
 use crate::caps::{ColorDepth, TerminalCaps};
+use crate::settings::Settings;
 
 /// The version string the test harness gives the menu.
 pub const TEST_VERSION: &str = "1.2.3-test";
@@ -26,3 +29,32 @@ pub const PLAIN: TerminalCaps = TerminalCaps {
     unicode: false,
     remote: false,
 };
+
+/// Both panels beside the board, the fullest a wide screen gets.
+pub fn both_panels() -> Settings {
+    Settings {
+        guide_panel: true,
+        moves_panel: true,
+        ..Settings::default()
+    }
+}
+
+/// Sound on at 70 with the music off, every channel at 100 and music for the game only.
+pub fn music_off() -> Settings {
+    Settings {
+        audio: AudioOptions {
+            enabled: true,
+            master: 70,
+            music: ChannelSettings {
+                enabled: false,
+                ..ChannelSettings::FULL
+            },
+            game: ChannelSettings::FULL,
+            win: ChannelSettings::FULL,
+            menu: ChannelSettings::FULL,
+            music_place: MusicPlace::InGameOnly,
+            ..AudioOptions::default()
+        },
+        ..Settings::default()
+    }
+}

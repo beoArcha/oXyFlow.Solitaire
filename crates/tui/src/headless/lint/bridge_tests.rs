@@ -15,7 +15,7 @@ use crate::i18n::{Locale, set_locale};
 use crate::input::Input;
 use crate::layout::{InterfaceSize, chrome_panels_for};
 use crate::settings::{CardSizeSetting, Settings};
-use crate::test_support::{TEST_VERSION, TRUE_COLOR, sound_styles};
+use crate::test_support::{TEST_VERSION, TRUE_COLOR, both_panels, sound_styles};
 use crate::trace::TraceRole;
 
 fn config(cols: u16, rows: u16) -> HeadlessConfig {
@@ -23,7 +23,7 @@ fn config(cols: u16, rows: u16) -> HeadlessConfig {
         cols,
         rows,
         caps: TRUE_COLOR,
-        settings: None,
+        settings: Some(both_panels()),
         saved: None,
         audio_status: AudioStatus::NotBuilt,
         pieces: Vec::new(),

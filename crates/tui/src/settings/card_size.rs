@@ -7,11 +7,10 @@ use serde::{Deserialize, Serialize};
 use crate::layout::{CardSize, SIZES};
 
 /// The card size the player chose.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CardSizeSetting {
     /// The largest size that fits the window.
-    #[default]
     Auto,
     /// 7 × 5.
     Small,
@@ -109,7 +108,10 @@ mod tests {
 
     #[test]
     fn auto_is_the_default() {
-        assert_eq!(CardSizeSetting::default(), CardSizeSetting::Auto);
+        assert_eq!(
+            crate::settings::Settings::default().card_size,
+            CardSizeSetting::Auto
+        );
         assert_eq!(CardSizeSetting::Auto.size(), None);
     }
 

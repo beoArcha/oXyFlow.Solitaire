@@ -3,15 +3,17 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, SoundField, SoundSlider, Step};
 use super::super::tabs::Tab;
 use super::super::values::value_text;
-use super::{bare, changed, focus_in_tab, open_settings, row, value};
+use super::dependent_rows::open_with;
+use super::{bare, changed, focus_in_tab, row, value};
 use crate::audio::{AudioChannel, StyleInfo};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::Settings;
+use crate::test_support::music_off;
 
 #[test]
 fn master_moves_in_fives_and_stays_between_0_and_100() {
     let at = |volume: u8| {
-        let mut settings = Settings::default();
+        let mut settings = music_off();
         settings.audio.master = volume;
         settings
     };
@@ -55,7 +57,7 @@ fn master_moves_in_fives_and_stays_between_0_and_100() {
 
 #[test]
 fn channel_switches_and_steps_on_left_right_when_off() {
-    let base = Settings::default();
+    let base = music_off();
     let music_on = changed(Field::Sound(SoundField::MUSIC), &base, Step::Next);
     assert!(music_on.audio.music.enabled);
     assert_eq!(music_on.audio.music.level, 100);
@@ -73,7 +75,7 @@ fn channel_switches_and_steps_on_left_right_when_off() {
 
 #[test]
 fn values_name_the_theme_locale_and_volume() {
-    let base = Settings::default();
+    let base = music_off();
     assert_eq!(value(Field::Language, &base), "English (US)");
     assert_eq!(value(Field::Theme, &base), "Dark");
     let master = value(Field::Sound(SoundField::MASTER), &base);
@@ -90,7 +92,7 @@ fn values_name_the_theme_locale_and_volume() {
 
 #[test]
 fn unavailable_sound_rows_say_so_in_their_text() {
-    let base = Settings::default();
+    let base = music_off();
     assert!(row(Field::Sound(SoundField::MUSIC), &base, false).ends_with("(unavailable)"));
     assert!(!row(Field::Sound(SoundField::MUSIC), &base, true).contains("unavailable"));
     assert!(!row(Field::Theme, &base, false).contains("unavailable"));
@@ -98,7 +100,7 @@ fn unavailable_sound_rows_say_so_in_their_text() {
 
 #[test]
 fn volume_is_adjusted_with_the_arrows_and_clamped() {
-    let mut h = open_settings();
+    let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MASTER));
     for _ in 0..14 {
         h.press(KeyCode::Left);
@@ -118,7 +120,7 @@ fn volume_is_adjusted_with_the_arrows_and_clamped() {
 
 #[test]
 fn the_row_text_uses_the_line_format() {
-    let base = Settings::default();
+    let base = music_off();
     let master = row(Field::Sound(SoundField::MASTER), &base, true);
     assert!(master.starts_with("Sound "), "{master}");
     assert!(master.ends_with(" 70%"), "{master}");
@@ -129,7 +131,7 @@ fn the_row_text_uses_the_line_format() {
 fn timbre(id: &str) -> Settings {
     Settings {
         sound_style: id.to_owned(),
-        ..Settings::default()
+        ..music_off()
     }
 }
 

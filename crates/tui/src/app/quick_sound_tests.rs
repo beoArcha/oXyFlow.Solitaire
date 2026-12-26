@@ -16,7 +16,7 @@ use crate::layout::InterfaceSize;
 use crate::settings::{Aid, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
-use crate::test_support::{Harness, PLAIN, StubSolver, StubState, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, StubSolver, StubState, TRUE_COLOR, music_off};
 use crate::theme::{Theme, Token};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -105,7 +105,7 @@ fn track_ends(h: &mut Harness, label_key: &str) -> (u16, u16, u16) {
 
 #[test]
 fn sound_off_saves_at_once_and_left_or_right_switches_on_at_remembered_level() {
-    let mut h = game(Settings::default(), (100, 30));
+    let mut h = game(music_off(), (100, 30));
     open(&mut h);
     let playing = configured(&h).expect("audio configured");
     focus(&mut h, SOUND);
@@ -132,7 +132,7 @@ fn sound_off_saves_at_once_and_left_or_right_switches_on_at_remembered_level() {
 
 #[test]
 fn music_row_toggles_steps_and_keeps_remembered_level_when_off() {
-    let mut h = game(Settings::default(), (100, 30));
+    let mut h = game(music_off(), (100, 30));
     open(&mut h);
     focus(&mut h, MUSIC);
     assert!(!h.app.settings().audio.music.enabled);
@@ -158,7 +158,7 @@ fn music_row_toggles_steps_and_keeps_remembered_level_when_off() {
 
 #[test]
 fn the_level_returns_after_closing_the_window_and_a_restart() {
-    let mut h = game(Settings::default(), (100, 30));
+    let mut h = game(music_off(), (100, 30));
     open(&mut h);
     focus(&mut h, SOUND);
     h.press(KeyCode::Left);
@@ -188,7 +188,7 @@ fn the_level_returns_after_closing_the_window_and_a_restart() {
 
 #[test]
 fn home_end_and_track_clicks_switch_on_also_at_zero_and_digits_do_not_open_typing() {
-    let mut h = game(Settings::default(), (100, 30));
+    let mut h = game(music_off(), (100, 30));
     open(&mut h);
     focus(&mut h, SOUND);
     h.press(KeyCode::Enter);
@@ -219,7 +219,7 @@ fn home_end_and_track_clicks_switch_on_also_at_zero_and_digits_do_not_open_typin
 
 #[test]
 fn label_click_toggles_and_same_step_drag_writes_nothing() {
-    let mut h = game(Settings::default(), (100, 30));
+    let mut h = game(music_off(), (100, 30));
     open(&mut h);
     let (col, row) = h.find(&t("board.options.sound")).expect("sound");
     h.click(col, row);
@@ -239,7 +239,7 @@ fn label_click_toggles_and_same_step_drag_writes_nothing() {
 
 #[test]
 fn o_enter_mutes_and_o_enter_again_restores_the_level() {
-    let mut settings = Settings::default();
+    let mut settings = music_off();
     settings.audio.master = 55;
     let mut h = game(settings, (100, 30));
 
@@ -398,7 +398,7 @@ fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_work
             let settings = Settings {
                 locale,
                 interface_size: size,
-                ..Settings::default()
+                ..music_off()
             };
             let mut h = game(settings, (100, 30));
             open(&mut h);
@@ -435,7 +435,14 @@ fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_work
         }
     }
     set_locale(Locale::EnUs);
-    let mut ascii = Harness::with(MemoryStorage::default(), PLAIN, 100, 30);
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            audio: music_off().audio,
+            ..Settings::for_caps(&PLAIN)
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut ascii = Harness::with(storage, PLAIN, 100, 30);
     ascii.app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(5),

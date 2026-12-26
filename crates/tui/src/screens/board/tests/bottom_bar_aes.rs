@@ -238,7 +238,7 @@ fn moves_panel_and_window_list_e_when_available_and_explain_when_unavailable() {
     let (mut h, _) = find_playable_waste(KLONDIKE_ONE);
     h.resize(130, 40);
     h.app.apply(Effect::Apply(Settings {
-        moves_panel: h.app.settings().moves_panel,
+        moves_panel: true,
         ..Settings::default()
     }));
     let active_entry = waste_entry(&h);

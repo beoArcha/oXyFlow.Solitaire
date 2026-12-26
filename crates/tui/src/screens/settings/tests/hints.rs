@@ -154,7 +154,7 @@ fn target_marks_and_the_moves_panel_have_their_own_rows() {
     switch_to_tab(&mut h, Tab::Cards);
     assert!(bare(&line_of(&mut h, "Target marks")).ends_with("On"));
     switch_to_tab(&mut h, Tab::Gameplay);
-    assert!(bare(&line_of(&mut h, "Possible moves panel")).ends_with("On"));
+    assert!(bare(&line_of(&mut h, "Possible moves panel")).ends_with("Off"));
     focus_in_tab(&mut h, Tab::Cards, Field::Aid(Aid::TargetMarks));
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().target_marks);

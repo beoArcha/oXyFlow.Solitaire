@@ -26,7 +26,7 @@ use crate::screens::settings::tabs::Tab;
 use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_doubles::{sound_pieces, winter_win_pieces};
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, music_off};
 
 struct Spy {
     status: AudioStatus,
@@ -157,7 +157,7 @@ fn open_sound_tab_with(
 }
 
 fn music_on() -> Settings {
-    let mut settings = Settings::default();
+    let mut settings = music_off();
     settings.audio.music.enabled = true;
     settings
 }
@@ -210,7 +210,7 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
         (Field::Sound(SoundField::Style), SoundSample::Overall),
         (
             Field::Sound(SoundField::MUSIC),
-            SoundSample::Music(MusicGenres::DEFAULT),
+            SoundSample::Music(MusicGenres::CLASSIC),
         ),
         (
             Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
@@ -235,7 +235,7 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
         (
             Field::Sound(SoundField::FadesOnWin),
             SoundSample::FadeOnWin {
-                genres: MusicGenres::DEFAULT,
+                genres: MusicGenres::CLASSIC,
                 families: settings.celebrations,
             },
         ),

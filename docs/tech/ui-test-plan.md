@@ -59,11 +59,8 @@ settles it.
 - **Mouse/keyboard parity:** actions supporting both keyboard and mouse list both paths. Actions
   found to have only one path are marked inline and collected in [Open questions](#open-questions).
 
-Default start settings unless a journey states otherwise: `en-US`, `ThemeId::Dark`,
-`InterfaceSize::M`, `CardSizeSetting::Auto`, `GlyphMode::Unicode`, `ColorMode::TrueColor`,
-`guide_panel = true`, `moves_panel = true`, `auto_finish = true`, `quick_move = true`,
-`waste_key = Automatic`, `no_moves_dialog = true`, `best_move = true`, `undo_allowed = true`,
-`winnable_only = false`, `low_vision_offered = true` (except banner journeys), audio unavailable
+Default start settings unless a journey states otherwise: the first start of `crates/tui/src/settings/defaults.rs` (the guide
+open, the moves panel closed), with `ColorMode::TrueColor` and `low_vision_offered = true` (except banner journeys), audio unavailable
 unless a journey states `sound = true` (simulated output in bridge / test double).
 
 ## Terminal sizes and layout classes
@@ -166,7 +163,7 @@ Sources: `crates/tui/src/screens/board/commands.rs`, `mouse.rs`, `zoom.rs`, `cou
 | `J-BRD-13` | The deal of `KLONDIKE_WIN` as a fresh game, `130×40`, with the same double; Scorpion, seed `0` (no win); La Belle Lucie | `w`; `w` again after the answer; `t` while searching; a move while an answer is on its way | Click `Winnable?` in quick options and in the possible moves; click the stop line | Updates `This deal:` / `From here:` with sign (`√`/`×`/`?`) and level; a win from here makes the deal winnable, a deal without a win has none from here. The status row tells what the facts do not, and `w` again repeats the answer. After 1 s `t to stop` is offered; `t` or a click on it cancels the check. An answer about a position the player left is not shown. La Belle Lucie reports `"No winnable check for this game."`. | auto |
 | `J-BRD-14` | Variant in forced-win position (`PYRAMID_CERTAIN_WIN`), `100×30` | Wait with `auto_finish = true`; interrupt with key, then `f`; repeat with `auto_finish = false` | Click `Finish game` in moves panel/window | Auto-finish plays moves every 400 ms (`"Game solved — finishing"`); any input stops it; `f` restarts paced finish (or finishes at once when `auto_finish = false`). When not a certain win, `f` is refused with `"× Not a certain win: nothing to finish."`. | auto |
 | `J-BRD-15` | Klondike Draw 1, seed `5`, `100×30` and `130×40` | `g` | Click Guide panel top border, or at `100×30` the row `Guide` of the Possible moves window (`v: moves`) | At `100×30` opens `Modal::Guide`; at `130×40` toggles the right-hand Guide side panel (bringing back/hiding header row so game facts appear in exactly one place). | auto |
-| `J-BRD-16` | Klondike Draw 1, seed `5`, `100×30` and `130×40` | `v` | Click `v: moves` footer button or Moves panel top border | At `100×30` opens `Modal::Moves`; at `130×40` toggles the Moves side panel. At `130×40` `Tab` reaches panel entries after the last column (`Up`/`Down`, `Enter`/`Space`, `Esc` returns to piles). | auto |
+| `J-BRD-16` | Klondike Draw 1, seed `5`, `100×30` and `130×40` | `v` | Click `v: moves` footer button or Moves panel top border | At `100×30` opens `Modal::Moves`; at `130×40` toggles the Moves side panel, which a new player starts without. At `130×40` `Tab` reaches panel entries after the last column (`Up`/`Down`, `Enter`/`Space`, `Esc` returns to piles). | auto |
 | `J-BRD-17` | Klondike Draw 1, seed `5`, `100×30` | `o` | Click `o: options` footer button | Opens `Modal::Quick` (quick options). Changes persist immediately; `o`/`Esc`/`Close` closes. | auto |
 | `J-BRD-18` | Klondike Draw 1, seed `5`, `200×60` (four sizes fit) and `100×30` (only the smallest fits) | `]`, `[`, `0` | `Ctrl+ScrollUp`, `Ctrl+ScrollDown` (no mouse button for `0` — see Open questions) | `]`/`[` step card size within window limits (or show `"Largest size that fits"` / `"Smallest size"`); `0` resets to `Auto` (`"Card size: auto"`). | auto |
 | `J-BRD-19` | Klondike Draw 1, seed `5`, `100×30` | `c` | Click the underlined number of `seed 5` in header (or `Game` compartment at `130×40`) | Calls `Clipboard::copy("5")`, announces `"Seed 5 copied"` (or `"Could not copy the seed"` when unavailable). Real OS clipboard verification is in U-03. | auto |

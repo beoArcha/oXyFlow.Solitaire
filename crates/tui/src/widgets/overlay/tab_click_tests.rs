@@ -10,7 +10,7 @@ use crate::Modal;
 use crate::i18n::t;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, both_panels};
 
 const CENTRED_SIZES: [(u16, u16); 5] = [(100, 30), (100, 31), (120, 41), (130, 40), (130, 41)];
 const DOCKABLE: (u16, u16) = (130, 40);
@@ -19,7 +19,7 @@ fn harness(size: (u16, u16), side: DockSide) -> Harness {
     let mut storage = MemoryStorage::new();
     storage.settings = Some(Settings {
         help_dock: side,
-        ..Settings::default()
+        ..both_panels()
     });
     Harness::with(storage, TRUE_COLOR, size.0, size.1)
 }

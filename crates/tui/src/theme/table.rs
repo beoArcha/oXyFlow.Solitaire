@@ -11,10 +11,9 @@ use super::palette::{GRAPHIC_PAIRS, MARK_PAIRS, Palette, Swatch, TEXT_PAIRS, Tok
 
 /// The colour of the table. `Theme` keeps the felt of the theme; the others bring their own felt,
 /// which the theme module shades when a preset fails the contrast tests on that table.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TableColour {
-    #[default]
     Theme,
     Green,
     Blue,

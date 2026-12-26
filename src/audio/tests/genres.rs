@@ -80,7 +80,7 @@ fn the_playlist_plays_a_holiday_piece_only_while_the_genre_is_on() {
     let carols = lib.music_with_tag("holiday");
     assert!(!carols.is_empty());
 
-    let by_default = first_pieces(&lib, "in-game", MusicGenres::default());
+    let by_default = first_pieces(&lib, "in-game", MusicGenres::CLASSIC);
     assert!(
         by_default
             .iter()
@@ -105,7 +105,7 @@ fn the_menu_has_its_two_carols_only_while_the_genre_is_on() {
     };
     let with = |pieces: &[&str]| pieces.iter().map(ToString::to_string).collect();
 
-    let everything_else = MusicGenres::default();
+    let everything_else = MusicGenres::CLASSIC;
     assert_eq!(drawn(everything_else), with(&["menu_1"]));
     let mut every_genre = everything_else;
     every_genre.set(MusicGenre::Holiday, true);

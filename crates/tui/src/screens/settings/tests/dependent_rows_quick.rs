@@ -22,7 +22,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Settings};
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, music_off};
 use crate::theme::{Theme, ThemeId};
 use crate::widgets::overlay::{self, BoardView, QuickOptions};
 
@@ -34,7 +34,7 @@ const FIRST_AID: usize = 2;
 const SWITCHES: [(bool, bool); 4] = [(true, true), (true, false), (false, true), (false, false)];
 
 fn settings_with(sound_enabled: bool, music_enabled: bool) -> Settings {
-    let mut settings = Settings::default();
+    let mut settings = music_off();
     settings.audio.enabled = sound_enabled;
     settings.audio.music.enabled = music_enabled;
     settings
@@ -172,6 +172,7 @@ fn quick_options_skip_music_without_sound_but_reach_it_and_say_why_without_outpu
 #[test]
 fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     let mut h = Harness::new();
+    h.app.apply(Effect::Apply(music_off()));
     h.resize(100, 30);
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
@@ -217,7 +218,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
             let mut settings = Settings {
                 locale,
                 interface_size: size,
-                ..Settings::default()
+                ..music_off()
             };
             settings.audio.enabled = false;
             let modal = Modal::Quick(QuickOptions::new(&settings, true));

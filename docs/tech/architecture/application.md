@@ -51,14 +51,14 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   `std::collections::hash_map::RandomState` mixed with the clock — no new dependency). `--seed <u64>`
   (`Deps::start_seed`) opens the main menu on the games dealt from that seed (`Stage::Variants`; Esc from them goes to
   the menu items). "New game from seed" no longer reaches that stage. Every other new game takes a fresh seed. The board header shows the seed; the menu offers "New game from seed".
-- **Full screen (R-22, T-33):** `Settings::full_screen` is `Auto` (default), `On` or `Off`; `--fullscreen` and
+- **Full screen (R-22, T-33):** `Settings::full_screen` is `Auto`, `On` or `Off`; `--fullscreen` and
   `--no-fullscreen` (`Cli::full_screen`) override it until the player changes the setting. `App` asks the pure
   `settings::decide(setting, flag, owns_window, kind)` at start and on every change of the setting and calls the
   `ConsoleDisplay` trait of `Deps::display`; `src/console/display.rs` implements it (`ConsoleWindow`) with
   `SetConsoleDisplayMode`, falling back to a posted Alt+Enter checked by `GetConsoleDisplayMode`, and leaves full screen
   when dropped. Terminals the game cannot switch get one hint in the `Now:` slot (`board.status.full_screen_*`).
-- **Window size (O-111):** `Settings::window_size` (`WindowSize { Small, Medium, Large }`, default `Small` 130 × 40,
-  `Medium` 195 × 60, `Large` 260 × 80; older values without the field load as `Small`) sits in `Screen` next to
+- **Window size (O-111):** `Settings::window_size` (`WindowSize { Small, Medium, Large }`, `Small` 130 × 40,
+  `Medium` 195 × 60, `Large` 260 × 80) sits in `Screen` next to
   `Full screen`. `ConsoleDisplay::set_window_size(columns, rows) -> bool` (`NullConsoleDisplay` returns `false`) requests
   the size only when `owns_window` is true, `kind == TerminalKind::ClassicConsole` and the window is not in full screen:
   on start (`App::new`), on leaving full screen and when `window_size` changes while windowed. `ConsoleWindow` calls
@@ -81,7 +81,7 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   asks the pure `target_height(start, current, FontStep)` (±2 px, 8 to 72, Reset to the start height) and sets the same font with only
   the size changed (the face, family, weight and index are kept; a step passes width 0, Reset restores the start width). A refusal is
   logged at `info` and the step reports no change. `main` builds it only for `TerminalKind::ClassicConsole` and when the font can be read.
-- **Process priority (P4-13):** `Settings::process_priority` (`ProcessPriority`: `Highest`, `High`, `Normal` default, `Low`,
+- **Process priority (P4-13):** `Settings::process_priority` (`ProcessPriority`: `Highest`, `High`, `Normal`, `Low`,
   `Lowest`; never real time) sits in the `Screen` tab (O-103, replacing the `Performance` group of O-96) and keeps the Interface path: a change is previewed and
   confirmed like the Interface rows. `--priority <level>` (`Cli::priority`, `DisplayDeps::priority.flag`) wins until the player changes the
   setting. `App` asks the `PriorityControl` trait (`DisplayDeps::priority`) at start and on every change of the level, once

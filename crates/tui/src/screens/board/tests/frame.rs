@@ -20,6 +20,7 @@ fn started(variant: Variant, theme: ThemeId, caps: TerminalCaps, size: (u16, u16
     let storage = MemoryStorage {
         settings: Some(Settings {
             theme,
+            moves_panel: true,
             ..Settings::for_caps(&caps)
         }),
         ..MemoryStorage::default()

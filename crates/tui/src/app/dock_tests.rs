@@ -1,12 +1,20 @@
 use super::*;
 use crate::settings::DockSide;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, both_panels};
 use crate::widgets::overlay::TextDialog;
 use ratatui::crossterm::event::{KeyCode, MouseEvent, MouseEventKind};
 
 fn harness(width: u16, height: u16) -> Harness {
-    Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height)
+    Harness::with(
+        MemoryStorage {
+            settings: Some(both_panels()),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        width,
+        height,
+    )
 }
 
 fn pick_up_a_card(h: &mut Harness) -> bool {
@@ -609,7 +617,7 @@ fn game_beside_help_on_the_left(width: u16) -> (Harness, usize) {
     let mut storage = MemoryStorage::new();
     storage.settings = Some(Settings {
         help_dock: DockSide::Left,
-        ..Settings::default()
+        ..both_panels()
     });
     let mut h = Harness::with(storage, TRUE_COLOR, width, 40);
     h.start_first_game();

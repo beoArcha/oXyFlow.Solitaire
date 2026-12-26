@@ -51,7 +51,7 @@ fn a_partial_music_object_keeps_the_missing_object_defaults() {
     };
     assert!(!settings.audio.music.enabled);
     assert_eq!(settings.audio.music.level, 45);
-    assert_eq!(settings.audio.master, Settings::default().audio.master);
+    assert_eq!(settings.audio.master, 70);
     let missing = toml::from_str::<Settings>("volume = 70");
     assert!(
         matches!(missing, Ok(ref settings) if !settings.audio.music.enabled
@@ -60,18 +60,12 @@ fn a_partial_music_object_keeps_the_missing_object_defaults() {
 }
 
 #[test]
-fn genres_default_to_all_but_holiday_and_place_defaults_to_in_game_only() {
-    let settings = Settings::default();
-    let audio = settings.audio().audio;
-    assert_eq!(audio.genres, MusicGenres::DEFAULT);
-    assert!(!audio.genres.contains(MusicGenre::Holiday));
-    assert_eq!(audio.music_place, MusicPlace::InGameOnly);
-
+fn a_save_from_before_genres_and_place_has_every_classic_genre_in_the_game_only() {
     let pre_catalog = toml::from_str::<Settings>("[audio]\nmaster = 60\n");
     let Ok(parsed) = pre_catalog else {
         panic!("pre-catalog audio settings parse");
     };
-    assert_eq!(parsed.audio().audio.genres, MusicGenres::DEFAULT);
+    assert_eq!(parsed.audio().audio.genres, MusicGenres::CLASSIC);
     assert_eq!(parsed.audio().audio.music_place, MusicPlace::InGameOnly);
 }
 
@@ -129,7 +123,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
         "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\nretro = true\n",
     )
     .expect("retro-only TOML save");
-    assert_eq!(retro_only.audio.genres, MusicGenres::DEFAULT);
+    assert_eq!(retro_only.audio.genres, MusicGenres::CLASSIC);
 
     let retro_and_jazz = toml::from_str::<Settings>(
         "[audio.genres]\njazz = true\npop = false\nelectro = false\ncalm = false\nretro = true\n",
@@ -150,7 +144,7 @@ fn old_genre_and_fade_saves_migrate_cleanly() {
         "[audio.genres]\njazz = false\npop = false\nelectro = false\ncalm = false\n",
     )
     .expect("empty genres TOML save");
-    assert_eq!(none_on.audio.genres, MusicGenres::DEFAULT);
+    assert_eq!(none_on.audio.genres, MusicGenres::CLASSIC);
 }
 
 #[test]
@@ -165,13 +159,13 @@ fn a_save_without_the_switch_and_a_level_above_zero_loads_as_sound_on() {
 }
 
 #[test]
-fn a_save_without_the_switch_and_a_zero_level_loads_as_sound_off_at_the_default_level() {
+fn a_save_without_the_switch_and_a_zero_level_loads_as_sound_off_at_the_level_of_that_time() {
     let parsed = toml::from_str::<Settings>("[audio]\nmaster = 0\n");
     let Ok(settings) = parsed else {
         panic!("old audio settings parse: {parsed:?}");
     };
     assert!(!settings.audio.enabled);
-    assert_eq!(settings.audio.master, Settings::default().audio.master);
+    assert_eq!(settings.audio.master, 70);
     assert_eq!(settings.audio().audio.master, SILENT);
 }
 
@@ -200,4 +194,33 @@ fn the_switch_and_the_level_round_trip() {
     let reparsed = toml::from_str::<Settings>(&saved);
     assert!(matches!(reparsed, Ok(ref next) if next.audio == settings.audio));
     assert!(matches!(reparsed, Ok(ref next) if next.audio.master == 45 && !next.audio.enabled));
+}
+
+#[test]
+fn a_save_without_any_audio_keeps_the_sound_of_its_time() {
+    for text in ["", "theme = \"light\"", "[audio]"] {
+        let audio = toml::from_str::<Settings>(text)
+            .expect("a save without audio options")
+            .audio;
+        assert!(audio.enabled, "{text}");
+        assert_eq!(audio.master, 70, "{text}");
+        assert!(!audio.music.enabled, "{text}");
+        assert_eq!(audio.music_place, MusicPlace::InGameOnly, "{text}");
+        assert!(audio.fades_on_win, "{text}");
+        for channel in AudioChannel::ALL {
+            assert_eq!(audio.channel(channel).level, 100, "{text}");
+        }
+    }
+}
+
+#[test]
+fn a_partial_channel_keeps_what_it_names_and_the_level_of_its_time() {
+    let audio =
+        toml::from_str::<Settings>("[audio.menu]\nenabled = false\n[audio.win]\nlevel = 30")
+            .expect("partial channels")
+            .audio;
+    assert!(!audio.menu.enabled);
+    assert_eq!(audio.menu.level, 100);
+    assert!(audio.win.enabled);
+    assert_eq!(audio.win.level, 30);
 }

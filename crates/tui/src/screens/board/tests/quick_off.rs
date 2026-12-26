@@ -10,13 +10,22 @@ use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::board::cursor::Cursor;
 use crate::settings::Settings;
+use crate::test_support::both_panels;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
 const WIDE: (u16, u16) = (140, 60);
 
 fn game(quick_move: bool) -> Harness {
-    let mut h = Harness::with(MemoryStorage::default(), TRUE_COLOR, WIDE.0, WIDE.1);
+    let mut h = Harness::with(
+        MemoryStorage {
+            settings: Some(both_panels()),
+            ..MemoryStorage::default()
+        },
+        TRUE_COLOR,
+        WIDE.0,
+        WIDE.1,
+    );
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(SEED),

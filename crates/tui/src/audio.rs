@@ -1,5 +1,6 @@
 //! The audio contract. The application (`oxysol`) implements it; the TUI only emits cues.
 
+mod file;
 mod genres;
 mod options;
 mod sample;
@@ -232,7 +233,7 @@ mod tests {
             assert!(genre.label_key().starts_with("audio.genre."));
         }
         assert_eq!(MusicGenre::from_id("unknown"), None);
-        let mut genres = MusicGenres::default();
+        let mut genres = MusicGenres::CLASSIC;
         assert!(!genres.is_empty());
         for genre in MusicGenre::ALL {
             assert_eq!(genres.contains(genre), genre != MusicGenre::Holiday);
@@ -241,7 +242,6 @@ mod tests {
         }
         assert!(genres.is_empty());
         assert_eq!(genres, MusicGenres::NONE);
-        assert_eq!(MusicPlace::default(), MusicPlace::InGameOnly);
     }
 
     #[test]

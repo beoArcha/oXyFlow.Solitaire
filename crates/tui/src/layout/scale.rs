@@ -8,13 +8,10 @@ use super::size::CardSize;
 
 /// The four interface scale steps selectable by the user. `M` reproduces the built-in layout;
 /// steps that do not fit the current terminal fall back to the largest step that fits.
-#[derive(
-    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum InterfaceSize {
     S,
-    #[default]
     M,
     L,
     XL,

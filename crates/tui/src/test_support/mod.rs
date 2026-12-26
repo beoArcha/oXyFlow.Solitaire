@@ -16,7 +16,7 @@ pub use crate::test_doubles::{
     ClipboardLog, ExporterLog, RecordingClipboard, RecordingExporter, SharedStorage, sound_styles,
 };
 pub use audio::{AudioCall, AudioLog, RecordingAudio};
-pub use fixtures::{GAMES, PLAIN, TEST_VERSION, TRUE_COLOR};
+pub use fixtures::{GAMES, PLAIN, TEST_VERSION, TRUE_COLOR, both_panels, music_off};
 pub use harness::Harness;
 pub use layout::{compute, compute_on_screen, compute_with, compute_within};
 pub use log::capture_logs;

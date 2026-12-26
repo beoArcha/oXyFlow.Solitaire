@@ -316,7 +316,7 @@ fn j_set_08_place_fade_and_celebration_step_and_are_saved() {
         let folder = folder();
         let mut h = sound_tab(&folder, |_| {});
         hand.step(&mut h, "Where it plays", true);
-        assert_eq!(value(&mut h, "Where it plays"), "Game and main menu");
+        assert_eq!(value(&mut h, "Where it plays"), "Game only");
         hand.step(&mut h, "Fades on a win", true);
         assert_eq!(value(&mut h, "Fades on a win"), "Off");
         hand.step(&mut h, "Win celebration", true);
@@ -329,7 +329,7 @@ fn j_set_08_place_fade_and_celebration_step_and_are_saved() {
         hand.step(&mut h, "Win celebration", false);
         assert_eq!(value(&mut h, "Win celebration"), "Trumpets");
         let saved = h.saved_settings();
-        assert_eq!(saved.audio.music_place, MusicPlace::Everywhere);
+        assert_eq!(saved.audio.music_place, MusicPlace::InGameOnly);
         assert!(!saved.audio.fades_on_win);
         assert!(saved.celebrations.trumpets && !saved.celebrations.drum_roll);
     }

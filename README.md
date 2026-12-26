@@ -141,8 +141,8 @@ The [install page](https://beoarcha.github.io/oXyFlow.Solitaire/install.html) ha
 
 ## Play
 
-Run `oxysol` in a terminal of at least 100 × 30 characters; at 130 columns or more (at the default interface size M)
-the guide and the possible moves sit beside the board. Press `?` in the game for every key. The ones you will use most:
+Run `oxysol` in a terminal of at least 100 × 30 characters; at 130 columns or more (at the interface size M)
+the guide sits beside the board, and `v` puts the possible moves under it. Press `?` in the game for every key. The ones you will use most:
 
 | Key | Action |
 |---|---|
