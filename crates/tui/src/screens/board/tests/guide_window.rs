@@ -272,7 +272,7 @@ fn a_short_wide_screen_shows_the_panel_with_every_section_it_has_room_for() {
     }
     assert!(
         !text.contains("Mouse"),
-        "the mouse section goes first:\n{text}"
+        "the mouse section takes its rows after the legend, so it has no room:\n{text}"
     );
     let legend = panel.iter().position(|row| row.contains("Legend"));
     assert!(

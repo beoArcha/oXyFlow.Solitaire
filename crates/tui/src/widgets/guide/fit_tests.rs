@@ -95,6 +95,51 @@ fn the_goal_comes_right_after_the_keys_that_stand_nowhere_else() {
     });
 }
 
+/// The groups shown whole by `choice`, in the order in which they take their rows.
+fn whole_groups(content: &Content, choice: &Choice) -> String {
+    let rows = || choice.keys.iter().zip(&content.keys);
+    let groups = [
+        ("goal", choice.goal),
+        ("listed", rows().all(|(shown, row)| *shown || row.new_game)),
+        ("legend", choice.legend),
+        ("mouse", choice.mouse),
+        ("n", rows().any(|(shown, row)| *shown && row.new_game)),
+    ];
+    let shown = groups.into_iter().filter(|(_, shown)| *shown);
+    shown.map(|(name, _)| name).collect::<Vec<_>>().join(" ")
+}
+
+#[test]
+fn a_growing_panel_gets_its_groups_in_the_fixed_order() {
+    set_locale(Locale::EnUs);
+    let guide = Guide {
+        variant: Variant::ALL[0],
+        usable: &[],
+        undo_allowed: true,
+        game: &[],
+        wins: &[],
+        listed: &LISTED,
+    };
+    with_ctx(GlyphMode::Unicode, |ctx| {
+        let content = Content::new(&guide, WIDTHS[0], ctx, true);
+        let mut steps: Vec<String> = (content.least_rows()..MOST_ROWS)
+            .map(|rows| whole_groups(&content, &content.choose(rows)))
+            .collect();
+        steps.dedup();
+        let expected = [
+            "",
+            "goal",
+            "goal listed",
+            "goal listed n",
+            "goal listed legend",
+            "goal listed legend n",
+            "goal listed legend mouse",
+            "goal listed legend mouse n",
+        ];
+        assert_eq!(steps, expected);
+    });
+}
+
 #[test]
 fn a_panel_too_short_for_its_keys_shortens_their_labels_to_one_row() {
     set_locale(Locale::EsEs);
