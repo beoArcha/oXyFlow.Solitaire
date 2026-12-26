@@ -9,9 +9,9 @@ Chaque action fonctionne au clavier, et presque toutes aussi à la souris ; la c
 - le thème **Contraste élevé**, avec un contraste d’au moins 7:1 pour tout le texte, dans n’importe quel thème choisi plus tard,
 - les plus grandes cartes qui tiennent dans la fenêtre, avec les rangs et les couleurs en gras,
 - une lueur épaisse et des marques plus grandes pour la carte choisie et ses cibles,
-- un texte plus grand, dans la console Windows classique. Dans les autres terminaux, utilisez leur propre zoom, généralement <kbd>Ctrl</kbd>+<kbd>+</kbd> (sur un Mac <kbd>Command</kbd>+<kbd>+</kbd>).
+- un texte plus grand, dans la console Windows classique. Dans les autres terminaux, utilise leur propre zoom, généralement <kbd>Ctrl</kbd>+<kbd>+</kbd> (sur un Mac <kbd>Command</kbd>+<kbd>+</kbd>).
 
-Vous pouvez encore changer chacun de ces réglages. Quand vous désactivez l’interrupteur, vos réglages précédents reviennent.
+Tu peux encore changer chacun de ces réglages. Quand tu désactives l’interrupteur, tes réglages précédents reviennent.
 
 ## Vision des couleurs
 
@@ -29,20 +29,20 @@ Vous pouvez encore changer chacun de ces réglages. Quand vous désactivez l’i
 
 - `?` ou <kbd>F1</kbd> ouvre la liste de toutes les touches. Elles sont aussi sur la page [Commandes](controls.md).
 - `v` énumère chaque action, dit lesquelles fonctionnent maintenant et pourquoi les autres non.
-- À la souris, cliquez sur une carte puis sa cible, ou glissez-la. Un double-clic l’envoie à la meilleure place.
+- À la souris, clique sur une carte puis sa cible, ou glisse-la. Un double-clic l’envoie à la meilleure place.
 - Rien ne demande de vitesse. L’horloge ne fait que compter, et `u` annule un coup.
 
 ## Moins d’animations
 
-**Animations réduites** dans les Paramètres, onglet Affichage, arrête les animations. **Fin automatique** joue quand même un par un les derniers coups d’une partie gagnée. N’importe quelle touche l’arrête, et vous pouvez la désactiver dans les Paramètres, onglet Jouabilité.
+**Animations réduites** dans les Paramètres, onglet Affichage, arrête les animations. **Fin automatique** joue quand même un par un les derniers coups d’une partie gagnée. N’importe quelle touche l’arrête, et tu peux la désactiver dans les Paramètres, onglet Jouabilité.
 
 ## Ce qu’il ne sait pas faire
 
 - **Lecteurs d’écran :** nous n’avons pas testé le jeu avec l’un d’eux, donc nous ne pouvons pas promettre qu’il fonctionne. Les lignes `Actuel :` et `Action :` sont du texte simple, mais le plateau est une image faite de caractères.
 - **Synthèse vocale et braille :** le jeu n’a rien de prévu pour cela.
-- **Vos propres touches :** les touches ne peuvent pas être changées.
-- **Une petite fenêtre :** le jeu demande 100 colonnes et 30 lignes. Un texte très grand peut ne pas laisser cette place. Dans une fenêtre plus petite, appuyez sur `q` pour quitter.
-- **N’importe quel niveau sonore à la souris :** le curseur avance par pas de 5 %. Pour un niveau intermédiaire, tapez le nombre dans les Paramètres, onglet Son.
-- **Le contraste complet en 16 couleurs :** sur les cartes claires, seules les couleurs de cartes noires ont un contraste complet, même en Basse vision. Les autres sont les moins lisibles avec la couleur des faces Gris clair. Le jeu vérifie les couleurs RVB de votre propre thème, pas les 16 couleurs nommées.
+- **Tes propres touches :** les touches ne peuvent pas être changées.
+- **Une petite fenêtre :** le jeu demande 100 colonnes et 30 lignes. Un texte très grand peut ne pas laisser cette place. Dans une fenêtre plus petite, appuie sur `q` pour quitter.
+- **N’importe quel niveau sonore à la souris :** le curseur avance par pas de 5 %. Pour un niveau intermédiaire, tape le nombre dans les Paramètres, onglet Son.
+- **Le contraste complet en 16 couleurs :** sur les cartes claires, seules les couleurs de cartes noires ont un contraste complet, même en Basse vision. Les autres sont les moins lisibles avec la couleur des faces Gris clair. Le jeu vérifie les couleurs RVB de ton propre thème, pas les 16 couleurs nommées.
 
-Si quelque chose vous empêche de jouer, veuillez [nous le signaler](https://github.com/beoArcha/oXyFlow.Solitaire/issues).
+Si quelque chose t’empêche de jouer, [signale-le-nous](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

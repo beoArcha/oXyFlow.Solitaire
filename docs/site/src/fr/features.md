@@ -12,13 +12,13 @@ Vingt-trois jeux répartis en dix familles, avec les mêmes touches dans tous. L
 - **Famille Scorpion** : Scorpion, Guêpe et Trois souris aveugles.
 - **Golf**, **TriPeaks**, **Canfield** et **La Belle Lucie**.
 
-La liste des jeux garde vos favoris ensemble et trouve un jeu pendant que vous tapez son nom. Dix **options de règles** dans les Paramètres,
-Règles, changent les règles de la partie suivante, par exemple le nombre de fois où vous pouvez parcourir la pioche au Klondike.
+La liste des jeux garde tes favoris ensemble et trouve un jeu pendant que tu tapes son nom. Dix **options de règles** dans les Paramètres,
+Règles, changent les règles de la partie suivante, par exemple le nombre de fois où tu peux parcourir la pioche au Klondike.
 
 ## Donnes
 
 - **Donnes gagnables uniquement :** une nouvelle partie peut attendre une donne prouvée gagnable.
-- **Gagnable ?** Demandez pendant une partie avec `w` : pour la donne entière, et pour la partie depuis votre position.
+- **Gagnable ?** Demande pendant une partie avec `w` : pour la donne entière, et pour la partie depuis ta position.
 - **Cinq niveaux de difficulté :** chaque jeu sauf La Belle Lucie a des donnes sélectionnées de très facile à très difficile. Toutes peuvent
   être gagnées.
 - **Graines :** chaque donne a un numéro, sa graine, pour la rejouer ou l’envoyer à un ami.
@@ -29,11 +29,11 @@ La page [Questions](questions.md#deals) explique comment les utiliser.
 
 - **Guide** (`g`) : le but, les touches qui fonctionnent maintenant et la souris.
 - **Coups possibles** (`v`) : chaque action, et la raison quand l’une n’est pas possible.
-- **Indices** (`h`) : le jeu montre un coup. Un indice ne connaît que ce que vous voyez, sauf si vous autorisez plus. **Meilleur coup** (`b`) regarde aussi
+- **Indices** (`h`) : le jeu montre un coup. Un indice ne connaît que ce que tu vois, sauf si tu autorises plus. **Meilleur coup** (`b`) regarde aussi
   les cartes face cachée.
 - **Coups rapides :** un double-clic ou `a` envoie une carte à sa meilleure place, et `e` fait de même pour la carte du dessus de la défausse.
-- **Fin automatique :** quand la victoire est certaine, le jeu joue les derniers coups pour vous.
-- **Annuler et rétablir** (`u` et `r`). Vous pouvez aussi jouer sans eux : appuyez sur `u` dans la liste des jeux.
+- **Fin automatique :** quand la victoire est certaine, le jeu joue les derniers coups pour toi.
+- **Annuler et rétablir** (`u` et `r`). Tu peux aussi jouer sans eux : appuie sur `u` dans la liste des jeux.
 - **Plus aucun coup :** le jeu le dit et propose d’annuler, de recommencer ou une nouvelle partie.
 
 Les autres aides peuvent être changées ou désactivées dans les Paramètres, Jouabilité. Toutes les touches sont sur la page [Commandes](controls.md).
@@ -49,9 +49,9 @@ Un mode pour la basse vision, des modes pour le daltonisme, et des signes et des
 
 ## Statistiques et succès
 
-- Les **statistiques** montrent vos victoires, vos séries, vos meilleurs temps et votre plus petit nombre de coups pour chaque jeu, et l’historique de toutes vos donnes. Vous pouvez
+- Les **statistiques** montrent tes victoires, tes séries, tes meilleurs temps et ton plus petit nombre de coups pour chaque jeu, et l’historique de toutes tes donnes. Tu peux
   en rejouer chacune.
-- **23 succès** vous attendent : pour la première victoire, pour des victoires de suite, pour avoir gagné chaque jeu d’une famille, et plus encore.
+- **23 succès** t’attendent : pour la première victoire, pour des victoires de suite, pour avoir gagné chaque jeu d’une famille, et plus encore.
 - **Export** (`x`) enregistre la partie en cours dans un fichier qu’une personne ou un programme peut lire.
 
 ## Langues
@@ -61,5 +61,5 @@ brésilien, ukrainien, tchèque, suédois, turc, indonésien, roumain, chinois s
 
 ## Pas encore terminé
 
-oXySol évolue encore. Si vous trouvez une erreur, veuillez nous la signaler dans la
+oXySol évolue encore. Si tu trouves une erreur, signale-la-nous dans la
 [liste des tickets](https://github.com/beoArcha/oXyFlow.Solitaire/issues).
