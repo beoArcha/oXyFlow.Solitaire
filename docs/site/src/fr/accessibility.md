@@ -43,6 +43,6 @@ Vous pouvez encore changer chacun de ces réglages. Quand vous désactivez l’i
 - **Vos propres touches :** les touches ne peuvent pas être changées.
 - **Une petite fenêtre :** le jeu demande 100 colonnes et 30 lignes. Un texte très grand peut ne pas laisser cette place. Dans une fenêtre plus petite, appuyez sur `q` pour quitter.
 - **N’importe quel niveau sonore à la souris :** le curseur avance par pas de 5 %. Pour un niveau intermédiaire, tapez le nombre dans les Paramètres, onglet Son.
-- **Le contraste complet en 16 couleurs :** sur les cartes claires, seules les couleurs de cartes noires ont un contraste complet, même en Basse vision. Les autres sont les moins lisibles avec la couleur des faces Gris clair. Le jeu ne vérifie le contraste de votre propre thème qu’en couleurs vraies.
+- **Le contraste complet en 16 couleurs :** sur les cartes claires, seules les couleurs de cartes noires ont un contraste complet, même en Basse vision. Les autres sont les moins lisibles avec la couleur des faces Gris clair. Le jeu vérifie les couleurs RVB de votre propre thème, pas les 16 couleurs nommées.
 
 Si quelque chose vous empêche de jouer, veuillez [nous le signaler](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

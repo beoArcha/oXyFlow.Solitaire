@@ -121,7 +121,7 @@
         "Dacă Windows afișează <b>„Windows a protejat computerul”</b>, dă clic pe <b>Mai multe informații</b>, apoi pe <b>Rulați oricum</b>."
       ],
       "update": "Descarcă noul instalator și rulează-l. Jocurile, statisticile și setările tale se păstrează. Fără instalare: dezarhivează folderul nou, apoi copiază în el folderul <b>data</b> din cel vechi.",
-      "remove": "Deschide Setări, Aplicații, Aplicații instalate, găsește oXySol și alege <b>Dezinstalează</b>. Jocurile salvate rămân în <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> până ștergi acel folder. Fără instalare: șterge folderul jocului."
+      "remove": "Deschide Setări, Aplicații, Aplicații instalate, găsește oXySol și alege <b>Dezinstalează</b>. Jocurile salvate rămân în <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> până ștergi acel folder. Dacă este instalat, fontul cărților oXySol Mono rămâne în contul tău de utilizator. Pentru a-l elimina, deschide Setări, Personalizare, Fonturi. Fără instalare: șterge folderul jocului."
     },
     "mac": {
       "name": "Mac",

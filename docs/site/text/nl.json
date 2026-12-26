@@ -121,7 +121,7 @@
         "Toont Windows <b>„Windows heeft uw pc beschermd”</b>, klik dan op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>."
       ],
       "update": "Download het nieuwe installatieprogramma en voer het uit. Je spellen, statistieken en instellingen blijven bewaard. Zonder installeren: pak de nieuwe map uit en kopieer de map <b>data</b> uit de oude map erin.",
-      "remove": "Open Instellingen, Apps, Geïnstalleerde apps, zoek oXySol en kies <b>Verwijderen</b>. Je opgeslagen spellen blijven staan in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> tot je die map verwijdert. Zonder installeren: verwijder de map van het spel."
+      "remove": "Open Instellingen, Apps, Geïnstalleerde apps, zoek oXySol en kies <b>Verwijderen</b>. Je opgeslagen spellen blijven staan in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> tot je die map verwijdert. Als het is geïnstalleerd, blijft het kaartlettertype oXySol Mono voor je gebruikersaccount staan. Om het te verwijderen, open je Instellingen, Persoonlijke instellingen, Lettertypen. Zonder installeren: verwijder de map van het spel."
     },
     "mac": {
       "name": "Mac",

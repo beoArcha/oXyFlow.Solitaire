@@ -121,7 +121,7 @@
         "Wenn Windows <b>„Windows hat Ihren PC geschützt“</b> zeigt, klicke auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>."
       ],
       "update": "Lade den neuen Installer herunter und führe ihn aus. Deine Spiele, Statistiken und Einstellungen bleiben erhalten. Ohne Installation: Entpacke den neuen Ordner und kopiere den Ordner <b>data</b> aus dem alten hinein.",
-      "remove": "Öffne Einstellungen, Apps, Installierte Apps, suche oXySol und wähle <b>Deinstallieren</b>. Deine gespeicherten Spiele bleiben in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, bis du diesen Ordner löschst. Ohne Installation: Lösche den Ordner des Spiels."
+      "remove": "Öffne Einstellungen, Apps, Installierte Apps, suche oXySol und wähle <b>Deinstallieren</b>. Deine gespeicherten Spiele bleiben in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, bis du diesen Ordner löschst. Wenn sie installiert ist, bleibt die Kartenschrift oXySol Mono für dein Benutzerkonto erhalten. Um sie zu entfernen, öffne Einstellungen, Personalisierung, Schriftarten. Ohne Installation: Lösche den Ordner des Spiels."
     },
     "mac": {
       "name": "Mac",

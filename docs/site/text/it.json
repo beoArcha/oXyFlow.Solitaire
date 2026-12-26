@@ -121,7 +121,7 @@
         "Se Windows mostra <b>\"PC protetto da Windows\"</b>, clicca su <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>."
       ],
       "update": "Scarica il nuovo installatore ed eseguilo. Le tue partite, le statistiche e le impostazioni restano. Senza installare: estrai la nuova cartella, poi copiaci dentro la cartella <b>data</b> di quella vecchia.",
-      "remove": "Apri Impostazioni, App, App installate, trova oXySol e scegli <b>Disinstalla</b>. Le partite salvate restano in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> finché non elimini quella cartella. Senza installare: elimina la cartella del gioco."
+      "remove": "Apri Impostazioni, App, App installate, trova oXySol e scegli <b>Disinstalla</b>. Le partite salvate restano in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> finché non elimini quella cartella. Se installato, il carattere delle carte oXySol Mono resta per il tuo account utente. Per rimuoverlo, apri Impostazioni, Personalizzazione, Caratteri. Senza installare: elimina la cartella del gioco."
     },
     "mac": {
       "name": "Mac",

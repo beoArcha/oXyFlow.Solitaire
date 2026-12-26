@@ -121,7 +121,7 @@
         "Om Windows visar <b>”Windows skyddade datorn”</b>, klicka på <b>Mer information</b>, sedan på <b>Kör ändå</b>."
       ],
       "update": "Ladda ner det nya installationsprogrammet och kör det. Dina spel, din statistik och dina inställningar finns kvar. Utan installation: packa upp den nya mappen och kopiera sedan mappen <b>data</b> från den gamla till den nya.",
-      "remove": "Öppna Inställningar, Appar, Installerade appar, hitta oXySol och välj <b>Avinstallera</b>. Dina sparade spel finns kvar i <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> tills du tar bort den mappen. Utan installation: ta bort spelets mapp."
+      "remove": "Öppna Inställningar, Appar, Installerade appar, hitta oXySol och välj <b>Avinstallera</b>. Dina sparade spel finns kvar i <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> tills du tar bort den mappen. Om det är installerat finns korttypsnittet oXySol Mono kvar på ditt användarkonto. För att ta bort det öppnar du Inställningar, Anpassning, Teckensnitt. Utan installation: ta bort spelets mapp."
     },
     "mac": {
       "name": "Mac",

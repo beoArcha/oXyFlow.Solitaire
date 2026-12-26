@@ -53,7 +53,7 @@ ultime mosse di una partita vinta. Qualsiasi tasto lo ferma, e puoi disattivarlo
 - **Qualsiasi livello audio con il mouse:** il cursore si muove a passi del 5%. Per un livello intermedio, scrivi il
   numero in Impostazioni, Audio.
 - **Contrasto pieno con 16 colori:** sulle carte chiare solo i semi neri hanno il contrasto pieno, anche in Ipovisione.
-  Gli altri si leggono peggio con il colore delle facce Grigio chiaro. Il gioco controlla il contrasto di un tuo tema
-  solo a colori reali.
+  Gli altri si leggono peggio con il colore delle facce Grigio chiaro. Il gioco controlla i colori RGB del tuo tema, non
+  i 16 colori con nome.
 
 Se qualcosa ti impedisce di giocare, [scrivici](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

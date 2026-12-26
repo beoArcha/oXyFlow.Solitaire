@@ -54,7 +54,7 @@ Rozgrywka.
 - **Dowolny poziom dźwięku myszą:** suwak przesuwa się co 5%. Wartość pośrednią wpisz jako liczbę w Ustawieniach, na
   zakładce Dźwięk.
 - **Pełny kontrast w 16 kolorach:** na jasnych kartach pełny kontrast mają tylko czarne znaki, także w trybie
-  słabowidzącym. Pozostałe wypadają najsłabiej, gdy kolor awersów to Jasnoszary. Kontrast własnego motywu gra sprawdza
-  tylko w pełnym kolorze.
+  słabowidzącym. Pozostałe wypadają najsłabiej, gdy kolor awersów to Jasnoszary. Gra sprawdza kolory RGB własnego motywu,
+  a nie 16 nazwanych kolorów.
 
 Jeśli coś nie pozwala Ci grać, [napisz do nas](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

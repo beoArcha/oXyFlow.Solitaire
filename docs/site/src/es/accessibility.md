@@ -53,7 +53,7 @@ movimientos de una partida ganada. Cualquier tecla lo detiene, y puedes desactiv
 - **Cualquier nivel de sonido con el ratón:** el control se mueve en pasos del 5 %. Para un nivel intermedio, escribe el
   número en Ajustes, Sonido.
 - **Contraste completo con 16 colores:** en las cartas claras solo los palos negros tienen contraste completo, también
-  en Baja visión. Los demás se ven peor con el color de las caras Gris claro. El juego solo comprueba el contraste de tu
-  propio tema en Color verdadero.
+  en Baja visión. Los demás se ven peor con el color de las caras Gris claro. El juego comprueba los colores RGB de tu
+  propio tema, no los 16 colores con nombre.
 
 Si algo te impide jugar, por favor [cuéntanos](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

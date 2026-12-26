@@ -12,7 +12,7 @@ Du bygger grenen `release`, som innehåller den senaste committen som klarade he
 Skripten i `build/` kontrollerar varje nödvändigt beroende innan de bygger och installerar `oxysol` i `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` på Windows):
 
-- `--check` — stannar vid det första saknade beroendet med en slutkod som inte är noll.
+- `--check` — kontrollerar alla beroenden, skriver ut varje saknad del med dess installationskommando och avslutar med kod `1` om något saknas.
 - `--list` — listar varje saknat beroende och installationskommandot för ditt system.
 - `--install` — frågar innan den installerar saknade beroenden via din pakethanterare, kontrollerar igen och bygger bara om
   den andra kontrollen godkänns.

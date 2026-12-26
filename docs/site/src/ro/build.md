@@ -11,7 +11,7 @@ Compilezi ramura `release`, care conține ultimul commit ce a trecut de verifica
 Scripturile din `build/` verifică fiecare dependență necesară înainte de a compila și de a instala `oxysol` în
 `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` pe Windows):
 
-- `--check` — se oprește la prima dependență lipsă, cu un cod de ieșire diferit de zero.
+- `--check` — verifică toate dependențele, afișează fiecare parte lipsă cu comanda ei de instalare și se încheie cu codul `1` dacă lipsește ceva.
 - `--list` — afișează fiecare dependență lipsă și comanda de instalare pentru sistemul tău.
 - `--install` — cere confirmarea înainte de a instala dependențele lipsă prin managerul tău de pachete, verifică din
   nou și compilează doar dacă a doua verificare trece.

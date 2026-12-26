@@ -11,7 +11,7 @@ Anda membangun cabang `release`, yang berisi commit terakhir yang lolos pemeriks
 Skrip di `build/` memeriksa setiap dependensi yang diperlukan sebelum membangun dan memasang `oxysol` ke `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` di Windows):
 
-- `--check` — berhenti di dependensi pertama yang hilang dengan kode keluar bukan nol.
+- `--check` — memeriksa semua dependensi, mencetak setiap bagian yang hilang beserta perintah instalasinya, dan keluar dengan kode `1` jika ada yang hilang.
 - `--list` — mendaftar setiap dependensi yang hilang dan perintah instalasi untuk sistem Anda.
 - `--install` — bertanya sebelum memasang dependensi yang hilang melalui pengelola paket Anda, memeriksa ulang, dan
   membangun hanya jika pemeriksaan kedua lolos.

@@ -121,7 +121,7 @@
         "Se o Windows mostrar <b>“O Windows protegiu seu PC”</b>, clique em <b>Mais informações</b>, depois em <b>Executar mesmo assim</b>."
       ],
       "update": "Baixe o novo instalador e execute-o. Seus jogos, estatísticas e configurações são mantidos. Sem instalar: descompacte a nova pasta e copie a pasta <b>data</b> da antiga para dentro dela.",
-      "remove": "Abra Configurações, Aplicativos, Aplicativos instalados, encontre o oXySol e escolha <b>Desinstalar</b>. Seus jogos salvos ficam em <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> até você apagar essa pasta. Sem instalar: apague a pasta do jogo."
+      "remove": "Abra Configurações, Aplicativos, Aplicativos instalados, encontre o oXySol e escolha <b>Desinstalar</b>. Seus jogos salvos ficam em <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> até você apagar essa pasta. Se estiver instalada, a fonte das cartas oXySol Mono permanece na sua conta de usuário. Para removê-la, abra Configurações, Personalização, Fontes. Sem instalar: apague a pasta do jogo."
     },
     "mac": {
       "name": "Mac",

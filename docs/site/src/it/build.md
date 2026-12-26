@@ -11,7 +11,7 @@ Compili il branch `release`, che contiene l'ultimo commit che ha passato il cont
 Gli script in `build/` controllano ogni dipendenza richiesta prima di compilare e installare `oxysol` in `~/.cargo/bin`
 (`%USERPROFILE%\.cargo\bin` su Windows):
 
-- `--check` — si ferma alla prima dipendenza mancante, con un codice di uscita diverso da zero.
+- `--check` — controlla tutte le dipendenze, stampa ogni parte mancante con il suo comando di installazione ed esce con il codice `1` se manca qualcosa.
 - `--list` — elenca ogni dipendenza mancante e il comando di installazione per il tuo sistema.
 - `--install` — chiede prima di installare le dipendenze mancanti tramite il tuo gestore di pacchetti, ricontrolla, e
   compila solo se il secondo controllo passa.

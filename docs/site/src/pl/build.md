@@ -11,7 +11,7 @@ Budujesz gałąź `release`, czyli ostatni commit, który przeszedł pełne spra
 Skrypty w katalogu `build/` sprawdzają każdą wymaganą zależność, zanim zbudują i zainstalują `oxysol`
 w `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin` w systemie Windows):
 
-- `--check` — zatrzymuje się przy pierwszej brakującej zależności z niezerowym kodem wyjścia.
+- `--check` — sprawdza wszystkie zależności, wypisuje każdy brakujący element wraz z jego poleceniem instalacji i kończy się kodem `1`, jeśli czegoś brakuje.
 - `--list` — wypisuje wszystkie brakujące zależności i polecenie instalacji dla Twojego systemu.
 - `--install` — pyta przed instalacją brakujących zależności przez menedżer pakietów, sprawdza ponownie i
   buduje tylko wtedy, gdy drugie sprawdzenie przejdzie.

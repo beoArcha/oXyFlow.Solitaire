@@ -53,6 +53,6 @@ one by one. Any key stops it, and you can turn it off in Settings, Gameplay.
 - **Any sound level with the mouse:** the slider moves in steps of 5%. For a level in between, type the number in
   Settings, Sound.
 - **Full contrast in 16 colors:** on light cards, only the black suits have full contrast, also in Low vision. The
-  others are weakest on the face color Light gray. The game checks the contrast of your own theme only in True color.
+  others are weakest on the face color Light gray. The game checks the RGB colors of your own theme, not the 16 named colors.
 
 If something keeps you from playing, please [tell us](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

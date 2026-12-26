@@ -54,7 +54,7 @@ Você ainda pode mudar cada um desses. Quando desliga o interruptor, suas config
 - **Qualquer nível de som com o mouse:** o controle anda em passos de 5%. Para um nível intermediário, digite o número
   em Configurações, Som.
 - **Contraste completo em 16 cores:** nas cartas claras, só os naipes pretos têm contraste completo, também em Baixa
-  visão. Os outros ficam mais fracos com a cor das faces Cinza claro. O jogo só verifica o contraste do seu próprio tema
-  em True color.
+  visão. Os outros ficam mais fracos com a cor das faces Cinza claro. O jogo verifica as cores RGB do seu próprio tema, não
+  as 16 cores nomeadas.
 
 Se algo impede você de jogar, [fale com a gente](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

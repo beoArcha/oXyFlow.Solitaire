@@ -55,6 +55,7 @@ ett vunnet spel ett i taget. Vilken tangent som helst stoppar det, och du kan st
 - **Valfri ljudnivå med musen:** reglaget rör sig i steg om 5 %. Skriv talet i Inställningar, Ljud för en nivå
   däremellan.
 - **Full kontrast i 16 färger:** på ljusa kort har bara de svarta färgerna full kontrast, även med Nedsatt syn. De andra
-  är svagast när framsidans färg är Ljusgrå. Spelet kontrollerar kontrasten i ditt eget tema bara i äkta färg.
+  är svagast när framsidans färg är Ljusgrå. Spelet kontrollerar RGB-färgerna i ditt eget tema, inte de 16 namngivna
+  färgerna.
 
 Om något hindrar dig från att spela, [skriv till oss](https://github.com/beoArcha/oXyFlow.Solitaire/issues).

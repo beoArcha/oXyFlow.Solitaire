@@ -121,7 +121,7 @@
         "Windows <b>“Windows kişisel bilgisayarınızı korudu”</b> penceresini gösterirse <b>Ek bilgi</b>, ardından <b>Yine de çalıştır</b> düğmesine tıklayın."
       ],
       "update": "Yeni kurulum dosyasını indirin ve çalıştırın. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
-      "remove": "Ayarlar, Uygulamalar, Yüklü uygulamalar'ı açın, oXySol'u bulun ve <b>Kaldır</b> seçeneğini seçin. Kayıtlı oyunlarınız <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> içinde, o klasörü silene kadar kalır. Kurulum olmadan: oyunun klasörünü silin."
+      "remove": "Ayarlar, Uygulamalar, Yüklü uygulamalar'ı açın, oXySol'u bulun ve <b>Kaldır</b> seçeneğini seçin. Kayıtlı oyunlarınız <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> içinde, o klasörü silene kadar kalır. Kuruluysa, oXySol Mono kart yazı tipi kullanıcı hesabınızda kalır. Kaldırmak için Ayarlar, Kişiselleştirme, Yazı tipleri'ni açın. Kurulum olmadan: oyunun klasörünü silin."
     },
     "mac": {
       "name": "Mac",

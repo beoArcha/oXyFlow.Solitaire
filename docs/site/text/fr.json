@@ -121,7 +121,7 @@
         "Si Windows affiche <b>« Windows a protégé votre PC »</b>, cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>."
       ],
       "update": "Téléchargez le nouvel installateur et lancez-le. Vos parties, vos statistiques et vos réglages restent. Sans installation : décompressez le nouveau dossier, puis copiez-y le dossier <b>data</b> de l’ancien.",
-      "remove": "Ouvrez les Paramètres, Applications, Applications installées, trouvez oXySol et choisissez <b>Désinstaller</b>. Vos parties enregistrées restent dans <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> jusqu’à ce que vous supprimiez ce dossier. Sans installation : supprimez le dossier du jeu."
+      "remove": "Ouvrez les Paramètres, Applications, Applications installées, trouvez oXySol et choisissez <b>Désinstaller</b>. Vos parties enregistrées restent dans <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> jusqu’à ce que vous supprimiez ce dossier. Si elle est installée, la police de cartes oXySol Mono reste sur votre compte utilisateur. Pour la supprimer, ouvrez les Paramètres, Personnalisation, Polices. Sans installation : supprimez le dossier du jeu."
     },
     "mac": {
       "name": "Mac",
