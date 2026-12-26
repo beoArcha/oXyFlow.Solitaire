@@ -62,6 +62,8 @@ Das Spiel zeichnet jedes Bild auf dieser Seite selbst, du siehst hier also, was 
 
 ![Der Bildschirm Einstellungen](../img/de/settings.svg)
 
+![Der Reiter Karten in den Einstellungen: ein Zeichen neben einer geänderten Zeile und eine Vorschau der Karten](../img/de/settings-cards.svg)
+
 ### Hilfe
 
 ![Das Hilfefenster mit allen Tasten](../img/de/help.svg)
@@ -80,11 +82,19 @@ Das Spiel zeichnet jedes Bild auf dieser Seite selbst, du siehst hier also, was 
 
 ![Animation: Der Cursor nimmt das Kreuz-Ass auf und legt es auf ein Fundament](../img/de/anim-move.svg)
 
+### Automatisches Beenden
+
+![Animation: Das automatische Beenden spielt ein gewonnenes Spiel Zug für Zug zu Ende](../img/de/anim-auto-finish.svg)
+
+### Ein Sieg
+
+![Animation: die letzten Züge eines gewonnenen Spiels und das Siegfenster](../img/de/anim-win.svg)
+
 Wenn dein System um reduzierte Bewegung bittet, zeigen die Animationen ihr letztes Bild, statt sich zu bewegen.
 
 ## Designs {#themes}
 
-Sieben der elf Designs, jeweils mit denselben Karten:
+Alle elf Designs, jeweils mit denselben Karten:
 
 ![Das Design Dunkel](../img/de/theme-dark.svg)
 
@@ -99,3 +109,11 @@ Sieben der elf Designs, jeweils mit denselben Karten:
 ![Das Design Nord](../img/de/theme-nord.svg)
 
 ![Das Design Gruvbox](../img/de/theme-gruvbox.svg)
+
+![Das Design Schneefeiertage](../img/de/theme-snowy-holidays.svg)
+
+![Das Design Feuerwerksabend](../img/de/theme-fireworks-eve.svg)
+
+![Das Design Tokyo Night](../img/de/theme-tokyo-night.svg)
+
+![Das Design Miami-Tag](../img/de/theme-miami-day.svg)

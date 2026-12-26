@@ -1,7 +1,11 @@
 # Cartas, temas y sonido
 
 Todo lo de esta página está en **Ajustes**. La pestaña **Populares** reúne lo que la gente cambia más a menudo. En las
-pestañas con imágenes, una vista previa muestra un cambio antes de que lo conserves.
+pestañas con imágenes, una vista previa muestra cómo queda lo que eliges.
+
+Cada cambio vale al momento y se guarda al momento. La marca `•` aparece junto a cada ajuste que has cambiado. Para recuperar su valor
+predeterminado, pulsa <kbd>Backspace</kbd> en esa fila o haz clic en la marca. **Restablecer todos los ajustes**, en la pestaña **Sistema**,
+lo hace con todos; solo se conservan el idioma y la baja visión, además de tus partidas y estadísticas.
 
 ## Cartas
 
@@ -17,7 +21,7 @@ pestañas con imágenes, una vista previa muestra un cambio antes de que lo cons
 ## Temas
 
 Un tema es un conjunto de colores para todo el juego. Hay once: Oscuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night y Día de Miami. Siete de ellos están en las [imágenes](gallery.md#themes).
+Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night y Día de Miami. Puedes verlos todos en las [imágenes](gallery.md#themes).
 
 También puedes crear el tuyo: pon un archivo llamado `theme.toml` en la
 [carpeta del juego](questions.md#files). Después aparece en la lista como **Personalizado**, si sus

@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The tab Cards in Settings: a mark beside a changed row, and a preview of the cards">
+<title>The tab Cards in Settings: a mark beside a changed row, and a preview of the cards</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="423 432 441 450 459 468 477" y="14" fill="#8cbeff">Ajustes</text>
+<rect x="207" y="38" width="72" height="19" fill="#242a3a"/>
+<path fill="#b8c2d6" d="M193 38h1v10h-1zM193 47h1v10h-1zM292 38h1v10h-1zM292 47h1v10h-1zM391 38h1v10h-1zM391 47h1v10h-1zM517 38h1v10h-1zM517 47h1v10h-1zM607 38h1v10h-1zM607 47h1v10h-1zM706 38h1v10h-1zM706 47h1v10h-1z"/>
+<text x="81" y="52" fill="#e8ecf4">◄</text>
+<text x="108 117 126 135 144 153 162" y="52" fill="#e8ecf4">Aspecto</text>
+<text x="207 216 225 234 243 252 261 270" y="52" fill="#8cbeff" font-weight="bold" text-decoration="underline">[Cartas]</text>
+<text x="315 324 333 342 351 360" y="52" fill="#e8ecf4">Sonido</text>
+<text x="414 423 432 441 450 459 468 477 486" y="52" fill="#e8ecf4">Populares</text>
+<text x="540 549 558 567 576" y="52" fill="#e8ecf4">Juego</text>
+<text x="630 639 648 657 666 675" y="52" fill="#e8ecf4">Reglas</text>
+<text x="729 738 747 756 765 774 783" y="52" fill="#e8ecf4">Sistema</text>
+<text x="810" y="52" fill="#e8ecf4">►</text>
+<rect x="522" y="76" width="360" height="19" fill="#287850"/>
+<text x="36 45 54 63 72" y="90" fill="#8cbeff" font-weight="bold">CARAS</text>
+<text x="90 99" y="90" fill="#8cbeff" font-weight="bold">DE</text>
+<text x="117 126 135" y="90" fill="#8cbeff" font-weight="bold">LAS</text>
+<text x="153 162 171 180 189 198" y="90" fill="#8cbeff" font-weight="bold">CARTAS</text>
+<text x="648 657 666 675 684" y="90" fill="#ecf6f0">Vista</text>
+<text x="702 711 720 729 738 747" y="90" fill="#ecf6f0">previa</text>
+<rect x="36" y="95" width="369" height="19" fill="#ffd666"/>
+<rect x="522" y="95" width="360" height="19" fill="#287850"/>
+<text x="18" y="109" fill="#8cbeff">•</text>
+<text x="36" y="109" fill="#141820">►</text>
+<text x="54 63 72 81 90 99" y="109" fill="#141820">Estilo</text>
+<text x="117 126" y="109" fill="#141820">de</text>
+<text x="144 153 162 171 180" y="109" fill="#141820">caras</text>
+<text x="198 207 216 225 234 243 252 261 270 279 288" y="109" fill="#141820">...........</text>
+<text x="306" y="109" fill="#141820">◄</text>
+<text x="324 333 342 351 360 369 378" y="109" fill="#141820">Francés</text>
+<text x="396" y="109" fill="#141820">►</text>
+<rect x="522" y="114" width="360" height="19" fill="#287850"/>
+<text x="54 63 72 81 90" y="128" fill="#e8ecf4">Color</text>
+<text x="108 117" y="128" fill="#e8ecf4">de</text>
+<text x="135 144 153" y="128" fill="#e8ecf4">las</text>
+<text x="171 180 189 198 207" y="128" fill="#e8ecf4">caras</text>
+<text x="225 234 243 252 261 270 279 288" y="128" fill="#e8ecf4">........</text>
+<text x="324 333 342 351" y="128" fill="#e8ecf4">Tema</text>
+<rect x="522" y="133" width="360" height="19" fill="#287850"/>
+<text x="54 63 72 81 90 99" y="147" fill="#e8ecf4">Baraja</text>
+<text x="117 126" y="147" fill="#e8ecf4">de</text>
+<text x="144 153 162 171 180 189" y="147" fill="#e8ecf4">cuatro</text>
+<text x="207 216 225 234 243 252 261" y="147" fill="#e8ecf4">colores</text>
+<text x="279 288" y="147" fill="#e8ecf4">..</text>
+<text x="324 333" y="147" fill="#e8ecf4">No</text>
+<rect x="522" y="152" width="360" height="19" fill="#287850"/>
+<text x="54 63 72 81 90 99" y="166" fill="#e8ecf4">Tamaño</text>
+<text x="117 126" y="166" fill="#e8ecf4">de</text>
+<text x="144 153 162 171 180 189" y="166" fill="#e8ecf4">cartas</text>
+<text x="207 216 225 234 243 252 261 270 279 288" y="166" fill="#e8ecf4">..........</text>
+<text x="324 333 342 351" y="166" fill="#e8ecf4">Auto</text>
+<rect x="522" y="171" width="360" height="19" fill="#287850"/>
+<rect x="522" y="190" width="360" height="19" fill="#287850"/>
+<text x="36 45 54 63 72 81 90 99" y="204" fill="#8cbeff" font-weight="bold">REVERSOS</text>
+<text x="117 126" y="204" fill="#8cbeff" font-weight="bold">DE</text>
+<text x="144 153 162" y="204" fill="#8cbeff" font-weight="bold">LAS</text>
+<text x="180 189 198 207 216 225" y="204" fill="#8cbeff" font-weight="bold">CARTAS</text>
+<rect x="522" y="209" width="360" height="19" fill="#287850"/>
+<path fill="#5d976a" d="M648 209h9v19h-9zM657 209h9v19h-9zM666 209h9v19h-9zM675 209h9v19h-9zM684 209h9v19h-9zM693 209h9v19h-9zM702 209h9v19h-9zM711 209h9v19h-9zM720 209h9v19h-9zM729 209h9v19h-9zM738 209h9v19h-9z"/>
+<text x="54 63 72 81 90 99" y="223" fill="#e8ecf4">Estilo</text>
+<text x="117 126" y="223" fill="#e8ecf4">de</text>
+<text x="144 153 162 171 180 189 198 207" y="223" fill="#e8ecf4">reversos</text>
+<text x="225 234 243 252 261 270 279 288" y="223" fill="#e8ecf4">........</text>
+<text x="324 333 342 351 360 369 378" y="223" fill="#e8ecf4">Celosía</text>
+<text x="756 765 774 783 792 801 810 819 828 837 846" y="223" fill="#ffd666">···········</text>
+<rect x="522" y="228" width="27" height="19" fill="#287850"/>
+<rect x="549" y="228" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="228" width="27" height="19" fill="#287850"/>
+<rect x="657" y="228" width="9" height="19" fill="#242a3a"/>
+<rect x="666" y="228" width="18" height="19" fill="#fafaf4"/>
+<rect x="684" y="228" width="54" height="19" fill="#242a3a"/>
+<rect x="738" y="228" width="36" height="19" fill="#287850"/>
+<rect x="774" y="228" width="18" height="19" fill="#fafaf4"/>
+<rect x="792" y="228" width="90" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 237h1v10h-1zM553 237h5v1h-5zM558 237h5v1h-5zM562 237h5v1h-5zM567 237h5v1h-5zM571 237h5v1h-5zM576 237h5v1h-5zM580 237h5v1h-5zM585 237h5v1h-5zM589 237h5v1h-5zM594 237h5v1h-5zM598 237h5v1h-5zM603 237h5v1h-5zM607 237h5v1h-5zM612 237h5v1h-5zM616 237h5v1h-5zM625 237h1v10h-1zM621 237h5v1h-5z"/>
+<path fill="#5d976a" d="M648 228h9v19h-9zM738 228h9v19h-9z"/>
+<path fill="#ffd666" d="M660 236h1v11h-1zM662 236h1v11h-1zM660 236h6v1h-6zM660 238h6v1h-6zM684 236h6v1h-6zM684 238h6v1h-6zM687 236h6v1h-6zM687 238h6v1h-6zM693 236h6v1h-6zM693 238h6v1h-6zM696 236h6v1h-6zM696 238h6v1h-6zM702 236h6v1h-6zM702 238h6v1h-6zM705 236h6v1h-6zM705 238h6v1h-6zM711 236h6v1h-6zM711 238h6v1h-6zM714 236h6v1h-6zM714 238h6v1h-6zM732 236h1v11h-1zM734 236h1v11h-1zM729 236h6v1h-6zM729 238h6v1h-6zM792 237h5v1h-5zM796 237h5v1h-5zM801 237h5v1h-5zM805 237h5v1h-5zM810 237h5v1h-5zM814 237h5v1h-5zM819 237h5v1h-5zM823 237h5v1h-5zM828 237h5v1h-5zM832 237h5v1h-5z"/>
+<text x="54 63 72 81 90" y="242" fill="#e8ecf4">Color</text>
+<text x="108 117" y="242" fill="#e8ecf4">de</text>
+<text x="135 144 153" y="242" fill="#e8ecf4">los</text>
+<text x="171 180 189 198 207 216 225 234" y="242" fill="#e8ecf4">reversos</text>
+<text x="252 261 270 279 288" y="242" fill="#e8ecf4">.....</text>
+<text x="324 333 342 351" y="242" fill="#e8ecf4">Tema</text>
+<text x="666 675" y="242" fill="#a61414">D♥</text>
+<text x="720" y="242" fill="#ffd666">►</text>
+<text x="756 765" y="242" fill="#ffd666">·+</text>
+<text x="774 783" y="242" fill="#a61414">R♦</text>
+<text x="837 846" y="242" fill="#ffd666">+·</text>
+<rect x="522" y="247" width="27" height="19" fill="#287850"/>
+<rect x="549" y="247" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="247" width="27" height="19" fill="#287850"/>
+<rect x="657" y="247" width="9" height="19" fill="#242a3a"/>
+<rect x="666" y="247" width="63" height="19" fill="#fafaf4"/>
+<rect x="729" y="247" width="9" height="19" fill="#242a3a"/>
+<rect x="738" y="247" width="36" height="19" fill="#287850"/>
+<rect x="774" y="247" width="63" height="19" fill="#fafaf4"/>
+<rect x="837" y="247" width="45" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 247h1v10h-1zM553 256h1v10h-1zM625 247h1v10h-1zM625 256h1v10h-1z"/>
+<path fill="#5d976a" d="M648 247h9v19h-9zM738 247h9v19h-9z"/>
+<path fill="#647290" d="M558 247h9v19h-9zM567 247h9v19h-9zM576 247h9v19h-9zM585 247h9v19h-9zM594 247h9v19h-9zM603 247h9v19h-9zM612 247h9v19h-9z"/>
+<path fill="#ffd666" d="M660 247h1v11h-1zM662 247h1v11h-1zM660 255h1v11h-1zM662 255h1v11h-1zM732 247h1v11h-1zM734 247h1v11h-1zM732 255h1v11h-1zM734 255h1v11h-1zM769 247h1v10h-1zM769 256h1v10h-1zM841 247h1v10h-1zM841 256h1v10h-1z"/>
+<text x="684" y="261" fill="#a61414" font-weight="bold">D</text>
+<text x="702" y="261" fill="#a61414" font-weight="bold">♥</text>
+<text x="756" y="261" fill="#ffd666">·</text>
+<text x="792" y="261" fill="#a61414" font-weight="bold">R</text>
+<text x="810" y="261" fill="#a61414" font-weight="bold">♦</text>
+<text x="846" y="261" fill="#ffd666">·</text>
+<rect x="522" y="266" width="27" height="19" fill="#287850"/>
+<rect x="549" y="266" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="266" width="27" height="19" fill="#287850"/>
+<rect x="657" y="266" width="9" height="19" fill="#242a3a"/>
+<rect x="666" y="266" width="63" height="19" fill="#fafaf4"/>
+<rect x="729" y="266" width="9" height="19" fill="#242a3a"/>
+<rect x="738" y="266" width="36" height="19" fill="#287850"/>
+<rect x="774" y="266" width="63" height="19" fill="#fafaf4"/>
+<rect x="837" y="266" width="45" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 266h1v10h-1zM553 275h1v10h-1zM625 266h1v10h-1zM625 275h1v10h-1z"/>
+<path fill="#5d976a" d="M648 266h9v19h-9zM738 266h9v19h-9z"/>
+<path fill="#647290" d="M558 266h9v19h-9zM567 266h9v19h-9zM576 266h9v19h-9zM585 266h9v19h-9zM594 266h9v19h-9zM603 266h9v19h-9zM612 266h9v19h-9z"/>
+<path fill="#ffd666" d="M660 266h1v11h-1zM662 266h1v11h-1zM660 274h1v11h-1zM662 274h1v11h-1zM732 266h1v11h-1zM734 266h1v11h-1zM732 274h1v11h-1zM734 274h1v11h-1zM769 266h1v10h-1zM769 275h1v10h-1zM841 266h1v10h-1zM841 275h1v10h-1z"/>
+<text x="36 45 54 63" y="280" fill="#8cbeff" font-weight="bold">MESA</text>
+<text x="756" y="280" fill="#ffd666">·</text>
+<text x="846" y="280" fill="#ffd666">·</text>
+<rect x="522" y="285" width="27" height="19" fill="#287850"/>
+<rect x="549" y="285" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="285" width="27" height="19" fill="#287850"/>
+<rect x="657" y="285" width="9" height="19" fill="#242a3a"/>
+<rect x="666" y="285" width="63" height="19" fill="#fafaf4"/>
+<rect x="729" y="285" width="9" height="19" fill="#242a3a"/>
+<rect x="738" y="285" width="36" height="19" fill="#287850"/>
+<rect x="774" y="285" width="63" height="19" fill="#fafaf4"/>
+<rect x="837" y="285" width="45" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 285h1v10h-1zM553 294h1v10h-1zM625 285h1v10h-1zM625 294h1v10h-1z"/>
+<path fill="#5d976a" d="M648 285h9v19h-9zM738 285h9v19h-9z"/>
+<path fill="#647290" d="M558 285h9v19h-9zM567 285h9v19h-9zM576 285h9v19h-9zM585 285h9v19h-9zM594 285h9v19h-9zM603 285h9v19h-9zM612 285h9v19h-9z"/>
+<path fill="#a61414" d="M675 285h9v19h-9zM684 285h9v19h-9zM693 294.5h9v9.5h-9zM702 285h9v19h-9zM711 285h9v19h-9zM792 294.5h9v9.5h-9zM801 285h9v19h-9zM810 294.5h9v9.5h-9z"/>
+<path fill="#ffd666" d="M660 285h1v11h-1zM662 285h1v11h-1zM660 293h1v11h-1zM662 293h1v11h-1zM732 285h1v11h-1zM734 285h1v11h-1zM732 293h1v11h-1zM734 293h1v11h-1zM769 285h1v10h-1zM769 294h1v10h-1zM841 285h1v10h-1zM841 294h1v10h-1z"/>
+<text x="54 63 72 81 90" y="299" fill="#e8ecf4">Color</text>
+<text x="108 117" y="299" fill="#e8ecf4">de</text>
+<text x="135 144" y="299" fill="#e8ecf4">la</text>
+<text x="162 171 180 189" y="299" fill="#e8ecf4">mesa</text>
+<text x="207 216 225 234 243 252 261 270 279 288" y="299" fill="#e8ecf4">..........</text>
+<text x="324 333 342 351" y="299" fill="#e8ecf4">Tema</text>
+<text x="756" y="299" fill="#ffd666">·</text>
+<text x="846" y="299" fill="#ffd666">·</text>
+<rect x="522" y="304" width="27" height="19" fill="#287850"/>
+<rect x="549" y="304" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="304" width="27" height="19" fill="#287850"/>
+<rect x="657" y="304" width="9" height="19" fill="#242a3a"/>
+<rect x="666" y="304" width="63" height="19" fill="#fafaf4"/>
+<rect x="729" y="304" width="9" height="19" fill="#242a3a"/>
+<rect x="738" y="304" width="36" height="19" fill="#287850"/>
+<rect x="774" y="304" width="63" height="19" fill="#fafaf4"/>
+<rect x="837" y="304" width="45" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 304h1v10h-1zM553 313h1v10h-1zM625 304h1v10h-1zM625 313h1v10h-1z"/>
+<path fill="#5d976a" d="M648 304h9v19h-9zM738 304h9v19h-9z"/>
+<path fill="#647290" d="M558 304h9v19h-9zM567 304h9v19h-9zM576 304h9v19h-9zM585 304h9v19h-9zM594 304h9v19h-9zM603 304h9v19h-9zM612 304h9v19h-9z"/>
+<path fill="#a61414" d="M684 304h9v9.5h-9zM693 304h9v19h-9zM702 304h9v9.5h-9zM792 304h9v9.5h-9zM801 304h9v19h-9zM810 304h9v9.5h-9z"/>
+<path fill="#ffd666" d="M660 304h1v11h-1zM662 304h1v11h-1zM660 312h1v11h-1zM662 312h1v11h-1zM732 304h1v11h-1zM734 304h1v11h-1zM732 312h1v11h-1zM734 312h1v11h-1zM769 304h1v10h-1zM769 313h1v10h-1zM841 304h1v10h-1zM841 313h1v10h-1z"/>
+<text x="54 63 72 81 90 99 108" y="318" fill="#e8ecf4">Textura</text>
+<text x="126 135" y="318" fill="#e8ecf4">de</text>
+<text x="153 162" y="318" fill="#e8ecf4">la</text>
+<text x="180 189 198 207" y="318" fill="#e8ecf4">mesa</text>
+<text x="225 234 243 252 261 270 279 288" y="318" fill="#e8ecf4">........</text>
+<text x="324 333 342 351" y="318" fill="#e8ecf4">Lisa</text>
+<text x="756" y="318" fill="#ffd666">·</text>
+<text x="846" y="318" fill="#ffd666">·</text>
+<rect x="522" y="323" width="27" height="19" fill="#287850"/>
+<rect x="549" y="323" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="323" width="27" height="19" fill="#287850"/>
+<rect x="657" y="323" width="9" height="19" fill="#242a3a"/>
+<rect x="666" y="323" width="63" height="19" fill="#fafaf4"/>
+<rect x="729" y="323" width="9" height="19" fill="#242a3a"/>
+<rect x="738" y="323" width="36" height="19" fill="#287850"/>
+<rect x="774" y="323" width="63" height="19" fill="#fafaf4"/>
+<rect x="837" y="323" width="45" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 323h1v10h-1zM553 332h1v10h-1zM625 323h1v10h-1zM625 332h1v10h-1z"/>
+<path fill="#5d976a" d="M648 323h9v19h-9zM738 323h9v19h-9z"/>
+<path fill="#647290" d="M558 323h9v19h-9zM567 323h9v19h-9zM576 323h9v19h-9zM585 323h9v19h-9zM594 323h9v19h-9zM603 323h9v19h-9zM612 323h9v19h-9z"/>
+<path fill="#ffd666" d="M660 323h1v11h-1zM662 323h1v11h-1zM660 331h1v11h-1zM662 331h1v11h-1zM732 323h1v11h-1zM734 323h1v11h-1zM732 331h1v11h-1zM734 331h1v11h-1zM769 323h1v10h-1zM769 332h1v10h-1zM841 323h1v10h-1zM841 332h1v10h-1z"/>
+<text x="756" y="337" fill="#ffd666">·</text>
+<text x="846" y="337" fill="#ffd666">·</text>
+<rect x="522" y="342" width="27" height="19" fill="#287850"/>
+<rect x="549" y="342" width="81" height="19" fill="#b8d0f8"/>
+<rect x="630" y="342" width="27" height="19" fill="#287850"/>
+<rect x="657" y="342" width="54" height="19" fill="#242a3a"/>
+<rect x="711" y="342" width="18" height="19" fill="#fafaf4"/>
+<rect x="729" y="342" width="9" height="19" fill="#242a3a"/>
+<rect x="738" y="342" width="81" height="19" fill="#287850"/>
+<rect x="819" y="342" width="18" height="19" fill="#fafaf4"/>
+<rect x="837" y="342" width="45" height="19" fill="#287850"/>
+<path fill="#101428" d="M553 342h1v10h-1zM553 351h5v1h-5zM558 351h5v1h-5zM562 351h5v1h-5zM567 351h5v1h-5zM571 351h5v1h-5zM576 351h5v1h-5zM580 351h5v1h-5zM585 351h5v1h-5zM589 351h5v1h-5zM594 351h5v1h-5zM598 351h5v1h-5zM603 351h5v1h-5zM607 351h5v1h-5zM612 351h5v1h-5zM616 351h5v1h-5zM625 342h1v10h-1zM621 351h5v1h-5z"/>
+<path fill="#5d976a" d="M648 342h9v19h-9zM738 342h9v19h-9z"/>
+<path fill="#ffd666" d="M660 342h1v11h-1zM662 342h1v11h-1zM660 350h6v1h-6zM660 352h6v1h-6zM666 350h6v1h-6zM666 352h6v1h-6zM669 350h6v1h-6zM669 352h6v1h-6zM675 350h6v1h-6zM675 352h6v1h-6zM678 350h6v1h-6zM678 352h6v1h-6zM684 350h6v1h-6zM684 352h6v1h-6zM687 350h6v1h-6zM687 352h6v1h-6zM693 350h6v1h-6zM693 352h6v1h-6zM696 350h6v1h-6zM696 352h6v1h-6zM702 350h6v1h-6zM702 352h6v1h-6zM705 350h6v1h-6zM705 352h6v1h-6zM732 342h1v11h-1zM734 342h1v11h-1zM729 350h6v1h-6zM729 352h6v1h-6zM769 342h1v10h-1zM769 351h5v1h-5zM774 351h5v1h-5zM778 351h5v1h-5zM783 351h5v1h-5zM787 351h5v1h-5zM792 351h5v1h-5zM796 351h5v1h-5zM801 351h5v1h-5zM805 351h5v1h-5zM810 351h5v1h-5zM814 351h5v1h-5zM841 342h1v10h-1zM837 351h5v1h-5z"/>
+<text x="36 45 54 63 72 81" y="356" fill="#8cbeff" font-weight="bold">BRILLO</text>
+<text x="99" y="356" fill="#8cbeff" font-weight="bold">Y</text>
+<text x="117 126 135 144 153 162" y="356" fill="#8cbeff" font-weight="bold">MARCAS</text>
+<text x="711 720" y="356" fill="#a61414">D♥</text>
+<text x="756" y="356" fill="#ffd666">·</text>
+<text x="819 828" y="356" fill="#a61414">R♦</text>
+<text x="846" y="356" fill="#ffd666">·</text>
+<rect x="522" y="361" width="360" height="19" fill="#287850"/>
+<path fill="#5d976a" d="M648 361h9v19h-9zM657 361h9v19h-9zM666 361h9v19h-9zM675 361h9v19h-9zM684 361h9v19h-9zM693 361h9v19h-9zM702 361h9v19h-9zM711 361h9v19h-9zM720 361h9v19h-9zM729 361h9v19h-9zM738 361h9v19h-9z"/>
+<text x="54 63 72 81 90 99" y="375" fill="#e8ecf4">Estilo</text>
+<text x="117 126 135" y="375" fill="#e8ecf4">del</text>
+<text x="153 162 171 180 189 198" y="375" fill="#e8ecf4">brillo</text>
+<text x="216 225 234 243 252 261 270 279 288" y="375" fill="#e8ecf4">.........</text>
+<text x="324 333 342 351" y="375" fill="#e8ecf4">Halo</text>
+<text x="756 765 774 783 792 801 810 819 828 837 846" y="375" fill="#ffd666">···········</text>
+<rect x="522" y="380" width="360" height="19" fill="#287850"/>
+<text x="72 81 90 99 108" y="394" fill="#e8ecf4">Color</text>
+<text x="126 135 144" y="394" fill="#e8ecf4">del</text>
+<text x="162 171 180 189 198 207" y="394" fill="#e8ecf4">brillo</text>
+<text x="225 234 243 252 261 270 279 288" y="394" fill="#e8ecf4">........</text>
+<text x="324 333 342 351" y="394" fill="#e8ecf4">Tema</text>
+<text x="567 576 585 594 603" y="394" fill="#ecf6f0">dorso</text>
+<text x="675 684 693 702" y="394" fill="#ecf6f0">foco</text>
+<text x="774 783 792 801 810 819 828" y="394" fill="#ecf6f0">destino</text>
+<rect x="522" y="399" width="360" height="19" fill="#287850"/>
+<text x="72 81 90 99 108" y="413" fill="#e8ecf4">Ancho</text>
+<text x="126 135 144" y="413" fill="#e8ecf4">del</text>
+<text x="162 171 180 189 198 207" y="413" fill="#e8ecf4">brillo</text>
+<text x="225 234 243 252 261 270 279 288" y="413" fill="#e8ecf4">........</text>
+<text x="324 333 342 351" y="413" fill="#e8ecf4">Fino</text>
+<rect x="522" y="418" width="360" height="19" fill="#287850"/>
+<text x="72 81 90" y="432" fill="#e8ecf4">Qué</text>
+<text x="108 117 126 135 144 153" y="432" fill="#e8ecf4">brilla</text>
+<text x="171 180 189 198 207 216 225 234 243 252 261 270 279 288" y="432" fill="#e8ecf4">..............</text>
+<text x="324 333 342 351" y="432" fill="#e8ecf4">Todo</text>
+<rect x="522" y="437" width="360" height="19" fill="#287850"/>
+<text x="54 63 72 81 90 99" y="451" fill="#e8ecf4">Marcas</text>
+<text x="117 126" y="451" fill="#e8ecf4">de</text>
+<text x="144 153 162 171 180 189 198" y="451" fill="#e8ecf4">destino</text>
+<text x="216 225 234 243 252 261 270 279 288" y="451" fill="#e8ecf4">.........</text>
+<text x="324 333" y="451" fill="#e8ecf4">Sí</text>
+<rect x="522" y="456" width="360" height="19" fill="#287850"/>
+<rect x="522" y="475" width="360" height="19" fill="#287850"/>
+<rect x="522" y="494" width="360" height="19" fill="#287850"/>
+<rect x="522" y="513" width="360" height="19" fill="#287850"/>
+<text x="288 297" y="584" fill="#b8c2d6">El</text>
+<text x="315 324 333 342 351 360" y="584" fill="#b8c2d6">diseño</text>
+<text x="378 387" y="584" fill="#b8c2d6">de</text>
+<text x="405 414 423" y="584" fill="#b8c2d6">las</text>
+<text x="441 450 459 468 477" y="584" fill="#b8c2d6">caras</text>
+<text x="495 504" y="584" fill="#b8c2d6">de</text>
+<text x="522 531 540" y="584" fill="#b8c2d6">las</text>
+<text x="558 567 576 585 594 603 612" y="584" fill="#b8c2d6">cartas.</text>
+<text x="18 27 36 45 54 63 72 81 90" y="641" fill="#b8c2d6">Shift+Tab</text>
+<text x="108" y="641" fill="#b8c2d6">/</text>
+<text x="126 135 144 153" y="641" fill="#b8c2d6">Tab:</text>
+<text x="171 180 189 198 207 216 225" y="641" fill="#b8c2d6">pestaña</text>
+<text x="261" y="641" fill="#b8c2d6">◄</text>
+<text x="279" y="641" fill="#b8c2d6">►</text>
+<text x="297" y="641" fill="#b8c2d6">/</text>
+<text x="315 324 333 342 351" y="641" fill="#8cbeff">Enter</text>
+<text x="369 378 387 396 405 414 423" y="641" fill="#b8c2d6">Cambiar</text>
+<text x="459 468 477 486 495 504 513 522 531" y="641" fill="#8cbeff">Backspace</text>
+<text x="549 558 567 576 585 594 603 612 621 630 639 648 657 666" y="641" fill="#b8c2d6">Predeterminado</text>
+<text x="702 711 720" y="641" fill="#8cbeff">Esc</text>
+<text x="738 747 756 765 774 783" y="641" fill="#b8c2d6">Volver</text>
+<text x="819" y="641" fill="#8cbeff">?</text>
+<text x="837 846 855 864 873" y="641" fill="#b8c2d6">Ayuda</text>
+</g>
+</svg>

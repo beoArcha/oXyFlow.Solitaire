@@ -6,96 +6,114 @@ Bu sayfadaki her resmi oyunun kendisi çizer, yani göreceğiniz şey tam da bud
 
 ### Klondike
 
-![Tahtanın yanında rehber ve olası hamleler panelleriyle Klondike](../img/en/klondike.svg)
+![Tahtanın yanında rehber ve olası hamleler panelleriyle Klondike](../img/tr/klondike.svg)
 
 ### Spider
 
-![İki takımla Spider](../img/en/spider.svg)
+![İki takımla Spider](../img/tr/spider.svg)
 
 ### FreeCell
 
-![FreeCell](../img/en/freecell.svg)
+![FreeCell](../img/tr/freecell.svg)
 
 ### Piramit
 
-![Piramit](../img/en/pyramid.svg)
+![Piramit](../img/tr/pyramid.svg)
 
 ### Yukon
 
-![Yukon](../img/en/yukon.svg)
+![Yukon](../img/tr/yukon.svg)
 
 ### Akrep
 
-![Akrep](../img/en/scorpion.svg)
+![Akrep](../img/tr/scorpion.svg)
 
 ### Yaban Arısı
 
-![Yaban Arısı](../img/en/wasp.svg)
+![Yaban Arısı](../img/tr/wasp.svg)
 
 ### Üç Kör Fare
 
-![Üç Kör Fare](../img/en/three-blind-mice.svg)
+![Üç Kör Fare](../img/tr/three-blind-mice.svg)
 
 ### Golf
 
-![Golf](../img/en/golf.svg)
+![Golf](../img/tr/golf.svg)
 
 ### TriPeaks
 
-![TriPeaks](../img/en/tripeaks.svg)
+![TriPeaks](../img/tr/tripeaks.svg)
 
 ### Canfield
 
-![Canfield](../img/en/canfield.svg)
+![Canfield](../img/tr/canfield.svg)
 
 ### La Belle Lucie
 
-![La Belle Lucie](../img/en/la-belle-lucie.svg)
+![La Belle Lucie](../img/tr/la-belle-lucie.svg)
 
 ## Ekranlar
 
 ### Ana menü
 
-![oXySol ana menüsü](../img/en/menu.svg)
+![oXySol ana menüsü](../img/tr/menu.svg)
 
 ### Ayarlar
 
-![Ayarlar ekranı](../img/en/settings.svg)
+![Ayarlar ekranı](../img/tr/settings.svg)
+
+![Ayarlar'daki Kartlar sekmesi: değiştirilen satırın yanında bir işaret ve kartların önizlemesi](../img/tr/settings-cards.svg)
 
 ### Yardım
 
-![Tüm tuşları listeleyen yardım penceresi](../img/en/help.svg)
+![Tüm tuşları listeleyen yardım penceresi](../img/tr/help.svg)
 
 ### İpuçları ve rehber paneli
 
-![Tahtada işaretlenmiş bir ipucu, rehber panelinde açıklanmış](../img/en/guide.svg)
+![Tahtada işaretlenmiş bir ipucu, rehber panelinde açıklanmış](../img/tr/guide.svg)
 
 ### Başarımlar
 
-![Başarımlar ekranı](../img/en/achievements.svg)
+![Başarımlar ekranı](../img/tr/achievements.svg)
 
 ## Animasyonlar
 
 ### Bir hamle
 
-![Animasyon: imleç sinek asını alır ve bir temele bırakır](../img/en/anim-move.svg)
+![Animasyon: imleç sinek asını alır ve bir temele bırakır](../img/tr/anim-move.svg)
+
+### Otomatik bitir
+
+![Animasyon: otomatik bitirme, kazanılmış bir oyunu hamle hamle tamamlar](../img/tr/anim-auto-finish.svg)
+
+### Bir galibiyet
+
+![Animasyon: kazanılan bir oyunun son hamleleri ve galibiyet penceresi](../img/tr/anim-win.svg)
 
 Sisteminiz daha az hareket istiyorsa animasyonlar hareket etmek yerine son karelerini gösterir.
 
 ## Temalar {#themes}
 
-On bir temanın yedisi, her biri aynı kartlarla:
+On bir temanın hepsi, her biri aynı kartlarla:
 
-![Koyu tema](../img/en/theme-dark.svg)
+![Koyu tema](../img/tr/theme-dark.svg)
 
-![Açık tema](../img/en/theme-light.svg)
+![Açık tema](../img/tr/theme-light.svg)
 
-![Yüksek karşıtlık teması](../img/en/theme-high-contrast.svg)
+![Yüksek karşıtlık teması](../img/tr/theme-high-contrast.svg)
 
-![Monokai teması](../img/en/theme-monokai.svg)
+![Monokai teması](../img/tr/theme-monokai.svg)
 
-![Dracula teması](../img/en/theme-dracula.svg)
+![Dracula teması](../img/tr/theme-dracula.svg)
 
-![Nord teması](../img/en/theme-nord.svg)
+![Nord teması](../img/tr/theme-nord.svg)
 
-![Gruvbox teması](../img/en/theme-gruvbox.svg)
+![Gruvbox teması](../img/tr/theme-gruvbox.svg)
+
+![Karlı Tatiller teması](../img/tr/theme-snowy-holidays.svg)
+
+![Havai Fişek Gecesi teması](../img/tr/theme-fireworks-eve.svg)
+
+![Tokyo Night teması](../img/tr/theme-tokyo-night.svg)
+
+![Miami Günü teması](../img/tr/theme-miami-day.svg)

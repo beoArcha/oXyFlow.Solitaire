@@ -1,7 +1,11 @@
 # Cartas, temas e som
 
 Tudo nesta página está em **Configurações**. A aba **Populares** reúne o que as pessoas mudam com mais frequência. Nas
-abas com imagens, uma prévia mostra uma mudança antes de você confirmá-la.
+abas com imagens, uma prévia mostra como fica a sua escolha.
+
+Cada mudança vale na hora e é salva na hora. A marca `•` fica ao lado de cada configuração que você mudou. Para voltar ao valor
+padrão, pressione <kbd>Backspace</kbd> nessa linha ou clique na marca. **Redefinir todas as configurações**, na aba **Sistema**, faz isso
+com todas; só ficam o idioma e a baixa visão, além das suas partidas e estatísticas.
 
 ## Cartas
 
@@ -18,7 +22,7 @@ abas com imagens, uma prévia mostra uma mudança antes de você confirmá-la.
 ## Temas
 
 Um tema é um conjunto de cores para o jogo inteiro. São onze: Escuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Festas nevadas, Noite de fogos de artifício, Tokyo Night e Dia de Miami. Sete deles estão nas
+Gruvbox, Festas nevadas, Noite de fogos de artifício, Tokyo Night e Dia de Miami. Todos eles estão nas
 [imagens](gallery.md#themes).
 
 Você também pode criar o seu: ponha um arquivo chamado `theme.toml` na

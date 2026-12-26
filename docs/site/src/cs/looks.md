@@ -1,7 +1,11 @@
 # Karty, motivy a zvuk
 
 Všechno na této stránce najdete v **Nastavení**. Karta **Oblíbené** shromažďuje to, co lidé mění nejčastěji. Na kartách
-s obrázky náhled ukáže změnu dřív, než ji potvrdíte.
+s obrázky náhled ukáže, jak vaše volba vypadá.
+
+Každá změna platí hned a hned se také uloží. Značka `•` stojí u každého nastavení, které jste změnili. Výchozí hodnotu
+vrátíte, když na daném řádku stisknete <kbd>Backspace</kbd> nebo na značku kliknete. **Obnovit všechna nastavení na výchozí** na kartě **Systém**
+to udělá se všemi najednou; zůstane jen jazyk a slabý zrak a také vaše hry a statistiky.
 
 ## Karty
 
@@ -18,7 +22,7 @@ s obrázky náhled ukáže změnu dřív, než ji potvrdíte.
 ## Motivy
 
 Motiv je sada barev pro celou hru. Je jich jedenáct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
-Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night a Miamský den. Sedm z nich je na stránce
+Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night a Miamský den. Všechny jsou na stránce
 [Obrázky](gallery.md#themes).
 
 Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do

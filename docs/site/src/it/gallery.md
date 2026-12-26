@@ -62,6 +62,8 @@ Il gioco stesso disegna ogni immagine in questa pagina, quindi questo è ciò ch
 
 ![La schermata delle impostazioni](../img/it/settings.svg)
 
+![La scheda Carte nelle Impostazioni: un segno accanto a una riga cambiata e un'anteprima delle carte](../img/it/settings-cards.svg)
+
 ### Aiuto
 
 ![La finestra di aiuto che elenca ogni tasto](../img/it/help.svg)
@@ -80,11 +82,19 @@ Il gioco stesso disegna ogni immagine in questa pagina, quindi questo è ciò ch
 
 ![Animazione: il cursore prende l'asso di fiori e lo posa su una fondazione](../img/it/anim-move.svg)
 
+### Completamento automatico
+
+![Animazione: il completamento automatico conclude una partita vinta mossa dopo mossa](../img/it/anim-auto-finish.svg)
+
+### Una vittoria
+
+![Animazione: le ultime mosse di una partita vinta e la finestra della vittoria](../img/it/anim-win.svg)
+
 Se il tuo sistema chiede movimento ridotto, le animazioni mostrano l'ultimo fotogramma invece di muoversi.
 
 ## Temi {#themes}
 
-Sette degli undici temi, ciascuno con le stesse carte:
+Tutti gli undici temi, ciascuno con le stesse carte:
 
 ![Il tema Scuro](../img/it/theme-dark.svg)
 
@@ -99,3 +109,11 @@ Sette degli undici temi, ciascuno con le stesse carte:
 ![Il tema Nord](../img/it/theme-nord.svg)
 
 ![Il tema Gruvbox](../img/it/theme-gruvbox.svg)
+
+![Il tema Feste innevate](../img/it/theme-snowy-holidays.svg)
+
+![Il tema Notte di fuochi d'artificio](../img/it/theme-fireworks-eve.svg)
+
+![Il tema Tokyo Night](../img/it/theme-tokyo-night.svg)
+
+![Il tema Giorno di Miami](../img/it/theme-miami-day.svg)

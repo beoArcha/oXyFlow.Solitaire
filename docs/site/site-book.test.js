@@ -6,7 +6,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { LANGUAGES, SITE, SOURCE_CODE, folderOf, textOf } = require('./builder/languages.js');
 const { SYSTEMS, assetOf, versionOf } = require('./builder/release.js');
-const { GOOGLE_SITE_VERIFICATION, NOT_FOUND_PAGE, START_PAGE, readMetadata } = require('./builder/search.js');
+const { GOOGLE_SITE_VERIFICATION, NOT_FOUND_PAGE, PREVIEW, START_PAGE, readMetadata } = require('./builder/search.js');
 
 const BOOK = path.resolve(process.env.SITE_BOOK || path.join(SITE, 'book'));
 const RELEASE = JSON.parse(fs.readFileSync(process.env.SITE_RELEASE || path.join(SITE, 'sample-release.json'), 'utf8'));
@@ -194,6 +194,7 @@ test('the JSON-LD parses, describes the release, and has no invented rating or r
         assert.deepEqual(data['@type'], ['SoftwareApplication', 'VideoGame']);
         assert.equal(data.name, METADATA.product);
         assert.equal(data.description, metaContent(html, 'name', 'description')[0]);
+        assert.equal(data.image, `${SITE_URL}${PREVIEW.file}`);
         assert.equal(data.applicationCategory, 'GameApplication');
         assert.equal(data.softwareVersion, version);
         assert.equal(data.downloadUrl, downloadUrl);
@@ -219,7 +220,7 @@ test('the JSON-LD parses, describes the release, and has no invented rating or r
   const notFound = readFile(path.join(BOOK, NOT_FOUND_PAGE));
   assert.equal(jsonLdOf(notFound).length, 0);
 });
-test('every page has link preview tags without a picture', () => {
+test('every page has link preview tags with the picture', () => {
   for (const language of LANGUAGES) {
     for (const page of PAGES) {
       const html = readPage(language, page);
@@ -238,7 +239,16 @@ test('every page has link preview tags without a picture', () => {
       assert.equal(values('property', 'og:locale')[0], language.locale);
       assert.match(language.locale, /^[a-z]{2}_[A-Z]{2}$/);
       assert.equal(values('property', 'og:site_name')[0], METADATA.product);
-      assert.ok(!metadata.some((meta) => ['property', 'name'].some((key) => /^(og|twitter):image(:|$)/.test(meta[key] || ''))));
+      assert.deepEqual(values('name', 'twitter:card'), ['summary_large_image']);
+      const alt = textOf(language.code).home.picture;
+      const picture = `${SITE_URL}${PREVIEW.file}`;
+      urlToFile(picture);
+      const wanted = { '': picture, ':type': PREVIEW.type, ':width': String(PREVIEW.width), ':height': String(PREVIEW.height), ':alt': alt };
+      for (const [part, content] of Object.entries(wanted)) {
+        assert.deepEqual(values('property', `og:image${part}`), [content], `${language.code}: ${page} og:image${part}`);
+      }
+      assert.deepEqual(values('name', 'twitter:image'), [picture]);
+      assert.deepEqual(values('name', 'twitter:image:alt'), [alt]);
     }
   }
   const notFound = metas(readFile(path.join(BOOK, NOT_FOUND_PAGE)));

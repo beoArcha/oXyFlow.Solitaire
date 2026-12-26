@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The oXySol main menu">
+<title>The oXySol main menu</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<rect x="9" y="19" width="36" height="19" fill="#e70011"/>
+<path fill="#e70011" d="M9 19h9v9.5h-9zM18 19h9v9.5h-9zM27 19h9v9.5h-9zM36 19h9v9.5h-9z"/>
+<rect x="9" y="38" width="36" height="19" fill="#ffffff"/>
+<path fill="#ffffff" d="M9 38h9v9.5h-9zM18 38h9v9.5h-9zM27 38h9v9.5h-9zM36 38h9v9.5h-9z"/>
+<text x="54 63" y="52" fill="#8cbeff">ID</text>
+<text x="81" y="52" fill="#8cbeff">▼</text>
+<path fill="#8cbeff" d="M306 133h9v19h-9zM315 133h9v19h-9zM351 133h9v19h-9zM360 133h9v19h-9zM477 142.5h9v9.5h-9zM486 133h9v19h-9zM495 133h9v19h-9zM504 133h9v19h-9zM513 133h9v19h-9zM612 133h9v19h-9zM621 133h9v19h-9z"/>
+<path fill="#8cbeff" d="M243 161.5h9v9.5h-9zM252 152h9v19h-9zM261 152h9v19h-9zM270 161.5h9v9.5h-9zM315 152h9v9.5h-9zM324 152h9v19h-9zM342 152h9v19h-9zM351 152h9v9.5h-9zM387 152h9v19h-9zM396 152h9v19h-9zM432 152h9v19h-9zM441 152h9v19h-9zM468 152h9v19h-9zM477 152h9v19h-9zM549 161.5h9v9.5h-9zM558 152h9v19h-9zM567 152h9v19h-9zM576 161.5h9v9.5h-9zM612 152h9v19h-9zM621 152h9v19h-9z"/>
+<path fill="#8cbeff" d="M234 171h9v19h-9zM243 171h9v19h-9zM270 171h9v19h-9zM279 171h9v19h-9zM324 171h9v19h-9zM333 171h9v19h-9zM342 171h9v19h-9zM396 171h9v9.5h-9zM405 171h9v19h-9zM423 171h9v19h-9zM432 171h9v9.5h-9zM477 171h9v9.5h-9zM486 171h9v19h-9zM495 171h9v19h-9zM504 171h9v19h-9zM513 180.5h9v9.5h-9zM540 171h9v19h-9zM549 171h9v19h-9zM576 171h9v19h-9zM585 171h9v19h-9zM612 171h9v19h-9zM621 171h9v19h-9z"/>
+<path fill="#8cbeff" d="M234 190h9v19h-9zM243 190h9v19h-9zM270 190h9v19h-9zM279 190h9v19h-9zM315 199.5h9v9.5h-9zM324 190h9v19h-9zM342 190h9v19h-9zM351 199.5h9v9.5h-9zM405 190h9v19h-9zM414 190h9v19h-9zM423 190h9v19h-9zM504 190h9v19h-9zM513 190h9v19h-9zM540 190h9v19h-9zM549 190h9v19h-9zM576 190h9v19h-9zM585 190h9v19h-9zM612 190h9v19h-9zM621 190h9v19h-9zM648 199.5h9v9.5h-9zM657 199.5h9v9.5h-9z"/>
+<path fill="#8cbeff" d="M243 209h9v9.5h-9zM252 209h9v19h-9zM261 209h9v19h-9zM270 209h9v9.5h-9zM306 209h9v19h-9zM315 209h9v19h-9zM351 209h9v19h-9zM360 209h9v19h-9zM396 209h9v9.5h-9zM405 209h9v19h-9zM414 209h9v19h-9zM468 209h9v19h-9zM477 209h9v19h-9zM486 209h9v19h-9zM495 209h9v19h-9zM504 209h9v9.5h-9zM549 209h9v9.5h-9zM558 209h9v19h-9zM567 209h9v19h-9zM576 209h9v9.5h-9zM621 209h9v9.5h-9zM630 209h9v19h-9zM639 209h9v19h-9zM648 209h9v9.5h-9z"/>
+<text x="279 288 297 306 315 324 333 342 351" y="242" fill="#b8c2d6">Solitaire</text>
+<text x="369 378 387 396 405 414" y="242" fill="#b8c2d6">kantor</text>
+<text x="432 441 450 459 468 477 486" y="242" fill="#b8c2d6">terbaik</text>
+<text x="504 513 522 531 540" y="242" fill="#b8c2d6">untuk</text>
+<text x="558 567 576 585 594 603 612 621" y="242" fill="#b8c2d6">terminal</text>
+<rect x="333" y="266" width="144" height="19" fill="#ffd666"/>
+<text x="333" y="280" fill="#141820">►</text>
+<text x="351 360 369 378 387 396 405 414 423" y="280" fill="#141820">Permainan</text>
+<text x="441 450 459 468" y="280" fill="#141820">baru</text>
+<text x="351 360 369 378 387 396 405 414 423" y="299" fill="#e8ecf4">Permainan</text>
+<text x="441 450 459 468" y="299" fill="#e8ecf4">baru</text>
+<text x="486 495 504 513" y="299" fill="#e8ecf4">dari</text>
+<text x="531 540 549 558" y="299" fill="#e8ecf4">seed</text>
+<text x="351 360 369 378 387 396 405 414 423" y="318" fill="#e8ecf4">Statistik</text>
+<text x="351 360 369 378 387 396 405 414" y="337" fill="#e8ecf4">Prestasi</text>
+<text x="351 360 369 378 387 396 405 414 423 432" y="356" fill="#e8ecf4">Pengaturan</text>
+<text x="351 360 369 378" y="375" fill="#e8ecf4">Cara</text>
+<text x="396 405 414 423 432 441 450" y="375" fill="#e8ecf4">bermain</text>
+<text x="351 360 369 378 387 396 405" y="394" fill="#e8ecf4">Bantuan</text>
+<text x="351 360 369 378 387 396" y="413" fill="#e8ecf4">Keluar</text>
+<rect x="99" y="437" width="702" height="19" fill="#242a3a"/>
+<path fill="#6e7a96" d="M103 446h1v10h-1zM103 446h5v1h-5zM108 446h5v1h-5zM112 446h5v1h-5zM117 446h5v1h-5zM121 446h5v1h-5zM126 446h5v1h-5zM130 446h5v1h-5zM135 446h5v1h-5zM139 446h5v1h-5zM144 446h5v1h-5zM148 446h5v1h-5zM153 446h5v1h-5zM157 446h5v1h-5zM162 446h5v1h-5zM166 446h5v1h-5zM171 446h5v1h-5zM175 446h5v1h-5zM180 446h5v1h-5zM184 446h5v1h-5zM189 446h5v1h-5zM193 446h5v1h-5zM198 446h5v1h-5zM202 446h5v1h-5zM207 446h5v1h-5zM211 446h5v1h-5zM216 446h5v1h-5zM220 446h5v1h-5zM225 446h5v1h-5zM229 446h5v1h-5zM234 446h5v1h-5zM238 446h5v1h-5zM243 446h5v1h-5zM247 446h5v1h-5zM252 446h5v1h-5zM256 446h5v1h-5zM261 446h5v1h-5zM265 446h5v1h-5zM270 446h5v1h-5zM274 446h5v1h-5zM279 446h5v1h-5zM283 446h5v1h-5zM288 446h5v1h-5zM292 446h5v1h-5zM297 446h5v1h-5zM301 446h5v1h-5zM306 446h5v1h-5zM310 446h5v1h-5zM315 446h5v1h-5zM319 446h5v1h-5zM324 446h5v1h-5zM328 446h5v1h-5zM333 446h5v1h-5zM337 446h5v1h-5zM342 446h5v1h-5zM346 446h5v1h-5zM351 446h5v1h-5zM355 446h5v1h-5zM360 446h5v1h-5zM364 446h5v1h-5zM369 446h5v1h-5zM373 446h5v1h-5zM378 446h5v1h-5zM382 446h5v1h-5zM387 446h5v1h-5zM391 446h5v1h-5zM396 446h5v1h-5zM400 446h5v1h-5zM405 446h5v1h-5zM409 446h5v1h-5zM414 446h5v1h-5zM418 446h5v1h-5zM423 446h5v1h-5zM427 446h5v1h-5zM432 446h5v1h-5zM436 446h5v1h-5zM441 446h5v1h-5zM445 446h5v1h-5zM450 446h5v1h-5zM454 446h5v1h-5zM459 446h5v1h-5zM463 446h5v1h-5zM468 446h5v1h-5zM472 446h5v1h-5zM477 446h5v1h-5zM481 446h5v1h-5zM486 446h5v1h-5zM490 446h5v1h-5zM495 446h5v1h-5zM499 446h5v1h-5zM504 446h5v1h-5zM508 446h5v1h-5zM513 446h5v1h-5zM517 446h5v1h-5zM522 446h5v1h-5zM526 446h5v1h-5zM531 446h5v1h-5zM535 446h5v1h-5zM540 446h5v1h-5zM544 446h5v1h-5zM549 446h5v1h-5zM553 446h5v1h-5zM558 446h5v1h-5zM562 446h5v1h-5zM567 446h5v1h-5zM571 446h5v1h-5zM576 446h5v1h-5zM580 446h5v1h-5zM585 446h5v1h-5zM589 446h5v1h-5zM594 446h5v1h-5zM598 446h5v1h-5zM603 446h5v1h-5zM607 446h5v1h-5zM612 446h5v1h-5zM616 446h5v1h-5zM621 446h5v1h-5zM625 446h5v1h-5zM630 446h5v1h-5zM634 446h5v1h-5zM639 446h5v1h-5zM643 446h5v1h-5zM648 446h5v1h-5zM652 446h5v1h-5zM657 446h5v1h-5zM661 446h5v1h-5zM666 446h5v1h-5zM670 446h5v1h-5zM675 446h5v1h-5zM679 446h5v1h-5zM684 446h5v1h-5zM688 446h5v1h-5zM693 446h5v1h-5zM697 446h5v1h-5zM702 446h5v1h-5zM706 446h5v1h-5zM711 446h5v1h-5zM715 446h5v1h-5zM720 446h5v1h-5zM724 446h5v1h-5zM729 446h5v1h-5zM733 446h5v1h-5zM738 446h5v1h-5zM742 446h5v1h-5zM747 446h5v1h-5zM751 446h5v1h-5zM756 446h5v1h-5zM760 446h5v1h-5zM765 446h5v1h-5zM769 446h5v1h-5zM774 446h5v1h-5zM778 446h5v1h-5zM783 446h5v1h-5zM787 446h5v1h-5zM796 446h1v10h-1zM792 446h5v1h-5z"/>
+<rect x="99" y="456" width="702" height="19" fill="#242a3a"/>
+<path fill="#6e7a96" d="M103 456h1v10h-1zM103 465h1v10h-1zM796 456h1v10h-1zM796 465h1v10h-1z"/>
+<text x="144 153 162 171" y="470" fill="#e8ecf4">Mode</text>
+<text x="189 198 207 216 225 234 243 252 261 270 279" y="470" fill="#e8ecf4">penglihatan</text>
+<text x="297 306 315 324 333 342 351" y="470" fill="#e8ecf4">rendah?</text>
+<text x="369 378 387 396 405 414 423 432" y="470" fill="#e8ecf4">(kontras</text>
+<text x="450 459 468 477" y="470" fill="#e8ecf4">7:1,</text>
+<text x="495 504 513 522 531" y="470" fill="#e8ecf4">kartu</text>
+<text x="549 558 567 576 585" y="470" fill="#e8ecf4">lebih</text>
+<text x="603 612 621 630 639 648" y="470" fill="#e8ecf4">besar,</text>
+<text x="666 675 684 693" y="470" fill="#e8ecf4">teks</text>
+<text x="711 720 729 738 747 756" y="470" fill="#e8ecf4">tebal)</text>
+<rect x="99" y="475" width="702" height="19" fill="#242a3a"/>
+<path fill="#6e7a96" d="M103 475h1v10h-1zM103 484h1v10h-1zM796 475h1v10h-1zM796 484h1v10h-1z"/>
+<text x="333" y="489" fill="#8cbeff">[</text>
+<text x="351 360" y="489" fill="#8cbeff">Ya</text>
+<text x="378" y="489" fill="#8cbeff">]</text>
+<text x="432" y="489" fill="#8cbeff">[</text>
+<text x="450 459 468 477 486" y="489" fill="#8cbeff">Tidak</text>
+<text x="504 513 522 531 540 549 558 567" y="489" fill="#8cbeff">sekarang</text>
+<text x="585" y="489" fill="#8cbeff">]</text>
+<rect x="99" y="494" width="702" height="19" fill="#242a3a"/>
+<path fill="#6e7a96" d="M103 494h1v10h-1zM103 503h5v1h-5zM108 503h5v1h-5zM112 503h5v1h-5zM117 503h5v1h-5zM121 503h5v1h-5zM126 503h5v1h-5zM130 503h5v1h-5zM135 503h5v1h-5zM139 503h5v1h-5zM144 503h5v1h-5zM148 503h5v1h-5zM153 503h5v1h-5zM157 503h5v1h-5zM162 503h5v1h-5zM166 503h5v1h-5zM171 503h5v1h-5zM175 503h5v1h-5zM180 503h5v1h-5zM184 503h5v1h-5zM189 503h5v1h-5zM193 503h5v1h-5zM198 503h5v1h-5zM202 503h5v1h-5zM207 503h5v1h-5zM211 503h5v1h-5zM216 503h5v1h-5zM220 503h5v1h-5zM225 503h5v1h-5zM229 503h5v1h-5zM234 503h5v1h-5zM238 503h5v1h-5zM243 503h5v1h-5zM247 503h5v1h-5zM252 503h5v1h-5zM256 503h5v1h-5zM261 503h5v1h-5zM265 503h5v1h-5zM270 503h5v1h-5zM274 503h5v1h-5zM279 503h5v1h-5zM283 503h5v1h-5zM288 503h5v1h-5zM292 503h5v1h-5zM297 503h5v1h-5zM301 503h5v1h-5zM306 503h5v1h-5zM310 503h5v1h-5zM315 503h5v1h-5zM319 503h5v1h-5zM324 503h5v1h-5zM328 503h5v1h-5zM333 503h5v1h-5zM337 503h5v1h-5zM342 503h5v1h-5zM346 503h5v1h-5zM351 503h5v1h-5zM355 503h5v1h-5zM360 503h5v1h-5zM364 503h5v1h-5zM369 503h5v1h-5zM373 503h5v1h-5zM378 503h5v1h-5zM382 503h5v1h-5zM387 503h5v1h-5zM391 503h5v1h-5zM396 503h5v1h-5zM400 503h5v1h-5zM405 503h5v1h-5zM409 503h5v1h-5zM414 503h5v1h-5zM418 503h5v1h-5zM423 503h5v1h-5zM427 503h5v1h-5zM432 503h5v1h-5zM436 503h5v1h-5zM441 503h5v1h-5zM445 503h5v1h-5zM450 503h5v1h-5zM454 503h5v1h-5zM459 503h5v1h-5zM463 503h5v1h-5zM468 503h5v1h-5zM472 503h5v1h-5zM477 503h5v1h-5zM481 503h5v1h-5zM486 503h5v1h-5zM490 503h5v1h-5zM495 503h5v1h-5zM499 503h5v1h-5zM504 503h5v1h-5zM508 503h5v1h-5zM513 503h5v1h-5zM517 503h5v1h-5zM522 503h5v1h-5zM526 503h5v1h-5zM531 503h5v1h-5zM535 503h5v1h-5zM540 503h5v1h-5zM544 503h5v1h-5zM549 503h5v1h-5zM553 503h5v1h-5zM558 503h5v1h-5zM562 503h5v1h-5zM567 503h5v1h-5zM571 503h5v1h-5zM576 503h5v1h-5zM580 503h5v1h-5zM585 503h5v1h-5zM589 503h5v1h-5zM594 503h5v1h-5zM598 503h5v1h-5zM603 503h5v1h-5zM607 503h5v1h-5zM612 503h5v1h-5zM616 503h5v1h-5zM621 503h5v1h-5zM625 503h5v1h-5zM630 503h5v1h-5zM634 503h5v1h-5zM639 503h5v1h-5zM643 503h5v1h-5zM648 503h5v1h-5zM652 503h5v1h-5zM657 503h5v1h-5zM661 503h5v1h-5zM666 503h5v1h-5zM670 503h5v1h-5zM675 503h5v1h-5zM679 503h5v1h-5zM684 503h5v1h-5zM688 503h5v1h-5zM693 503h5v1h-5zM697 503h5v1h-5zM702 503h5v1h-5zM706 503h5v1h-5zM711 503h5v1h-5zM715 503h5v1h-5zM720 503h5v1h-5zM724 503h5v1h-5zM729 503h5v1h-5zM733 503h5v1h-5zM738 503h5v1h-5zM742 503h5v1h-5zM747 503h5v1h-5zM751 503h5v1h-5zM756 503h5v1h-5zM760 503h5v1h-5zM765 503h5v1h-5zM769 503h5v1h-5zM774 503h5v1h-5zM778 503h5v1h-5zM783 503h5v1h-5zM787 503h5v1h-5zM796 494h1v10h-1zM792 503h5v1h-5z"/>
+<text x="288 297 306 315 324" y="641" fill="#8cbeff">Enter</text>
+<text x="342 351 360 369" y="641" fill="#b8c2d6">Buka</text>
+<text x="405 414 423" y="641" fill="#8cbeff">Esc</text>
+<text x="441 450 459 468 477 486" y="641" fill="#b8c2d6">Keluar</text>
+<text x="522" y="641" fill="#8cbeff">?</text>
+<text x="540 549 558 567 576 585 594" y="641" fill="#b8c2d6">Bantuan</text>
+<text x="837 846 855 864 873 882" y="641" fill="#b8c2d6">v0.8.0</text>
+</g>
+</svg>

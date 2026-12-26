@@ -1,7 +1,11 @@
 # Karty, motywy i dźwięk
 
 Wszystko z tej strony jest w **Ustawieniach**. Zakładka **Popularne** zbiera to, co ludzie zmieniają najczęściej. Na
-zakładkach z obrazkami podgląd pokazuje zmianę, zanim ją zachowasz.
+zakładkach z obrazkami podgląd pokazuje, jak wygląda Twój wybór.
+
+Każda zmiana działa od razu i od razu się zapisuje. Znak `•` stoi obok każdego ustawienia, które zmienisz. Aby przywrócić
+wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij znak. **Przywróć ustawienia domyślne** na zakładce
+**System** robi to ze wszystkimi naraz; zostają tylko język i tryb słabowidzący, a także Twoje gry i statystyki.
 
 ## Karty
 
@@ -17,7 +21,7 @@ zakładkach z obrazkami podgląd pokazuje zmianę, zanim ją zachowasz.
 ## Motywy
 
 Motyw to zestaw kolorów dla całej gry. Jest ich jedenaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
-Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night i Miamski dzień. Siedem z nich jest na stronie
+Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night i Miamski dzień. Wszystkie są na stronie
 [Obrazki z gry](gallery.md#themes).
 
 Możesz też zrobić własny: wstaw plik o nazwie `theme.toml` do [folderu gry](questions.md#files). Wtedy pojawi się na

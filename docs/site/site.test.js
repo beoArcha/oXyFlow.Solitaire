@@ -9,7 +9,7 @@ const { downloadPage } = require('./builder/download.js');
 const { homePage } = require('./builder/home.js');
 const { LANGUAGES, SITE, folderOf, hasText, textOf } = require('./builder/languages.js');
 const { SYSTEMS, assetOf, linkedFiles } = require('./builder/release.js');
-const { headTags, jsonLdScript, readMetadata } = require('./builder/search.js');
+const { PREVIEW, headTags, jsonLdScript, readMetadata } = require('./builder/search.js');
 const { entriesOf, summaryOf } = require('./builder/summary.js');
 const { pickLanguage, systemOf } = require('./site.js');
 
@@ -107,6 +107,7 @@ test('a start page shows its version, its picture and every language', () => {
     const page = homePage(language, '1.2.3');
     assert.ok(page.includes('1.2.3') && !page.includes('{version}'), language.code);
     assert.ok(fs.existsSync(path.join(SITE, 'src', 'img', language.pictures, 'klondike.svg')), language.code);
+    assert.equal(language.pictures, language.tag.split('-')[0], 'every language has its own pictures');
     assert.ok(LANGUAGES.every(({ name }) => page.includes(`>${name}</a>`)), language.code);
     assert.equal(page.match(/aria-current="page"/g).length, 1, language.code);
   }
@@ -128,6 +129,12 @@ test('JSON-LD escapes a closing script tag', () => {
   assert.deepEqual(JSON.parse(json), data);
 });
 
+test('the preview picture is a PNG of the size that the tags name', () => {
+  const picture = fs.readFileSync(path.join(SITE, 'src', ...PREVIEW.file.split('/')));
+  assert.equal(picture.toString('latin1', 1, 4), 'PNG');
+  assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [PREVIEW.width, PREVIEW.height]);
+});
+
 test('head tags escape addresses and add x-default only when English exists', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'oxysol-seo-'));
   try {
@@ -146,6 +153,7 @@ test('head tags escape addresses and add x-default only when English exists', ()
     const tags = headTags(options);
     assert.ok(!tags.includes('hreflang="x-default"'));
     assert.ok(tags.includes('href="https://example.test/a&amp;b/pl/rules.html"'));
+    assert.ok(tags.includes('<meta property="og:image" content="https://example.test/a&amp;b/img/preview.png">'));
     assert.ok(tags.includes('<meta property="og:url" content="https://example.test/a&amp;b/pl/rules.html">'));
     fs.writeFileSync(path.join(out, 'rules.html'), '');
     const withEnglish = headTags(options);

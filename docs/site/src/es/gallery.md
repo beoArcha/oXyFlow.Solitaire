@@ -62,6 +62,8 @@ El propio juego dibuja cada imagen de esta página, así que esto es lo que ver�
 
 ![La pantalla de ajustes](../img/es/settings.svg)
 
+![La pestaña Cartas de Ajustes: una marca junto a una fila cambiada y una vista previa de las cartas](../img/es/settings-cards.svg)
+
 ### Ayuda
 
 ![La ventana de ayuda que enumera cada tecla](../img/es/help.svg)
@@ -80,11 +82,19 @@ El propio juego dibuja cada imagen de esta página, así que esto es lo que ver�
 
 ![Animación: el cursor coge el as de tréboles y lo suelta en una base](../img/es/anim-move.svg)
 
+### Autoterminar
+
+![Animación: el juego termina solo una partida ganada, movimiento a movimiento](../img/es/anim-auto-finish.svg)
+
+### Una victoria
+
+![Animación: los últimos movimientos de una partida ganada y la ventana de victoria](../img/es/anim-win.svg)
+
 Si tu sistema pide movimiento reducido, las animaciones muestran su último fotograma en lugar de moverse.
 
 ## Temas {#themes}
 
-Siete de los once temas, cada uno con las mismas cartas:
+Los once temas, cada uno con las mismas cartas:
 
 ![El tema Oscuro](../img/es/theme-dark.svg)
 
@@ -99,3 +109,11 @@ Siete de los once temas, cada uno con las mismas cartas:
 ![El tema Nord](../img/es/theme-nord.svg)
 
 ![El tema Gruvbox](../img/es/theme-gruvbox.svg)
+
+![El tema Fiestas nevadas](../img/es/theme-snowy-holidays.svg)
+
+![El tema Noche de fuegos artificiales](../img/es/theme-fireworks-eve.svg)
+
+![El tema Tokyo Night](../img/es/theme-tokyo-night.svg)
+
+![El tema Día de Miami](../img/es/theme-miami-day.svg)

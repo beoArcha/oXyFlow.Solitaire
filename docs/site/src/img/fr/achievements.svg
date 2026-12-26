@@ -6,7 +6,7 @@
 <text x="423 432 441 450 459 468" y="14" fill="#8cbeff">Succès</text>
 <text x="378" y="33" fill="#b8c2d6">0</text>
 <text x="396 405 414" y="33" fill="#b8c2d6">sur</text>
-<text x="432 441" y="33" fill="#b8c2d6">21</text>
+<text x="432 441" y="33" fill="#b8c2d6">23</text>
 <text x="459 468 477 486 495 504 513" y="33" fill="#b8c2d6">obtenus</text>
 <text x="45 54 63 72 81 90" y="71" fill="#b8c2d6">Succès</text>
 <text x="342 351 360 369 378 387 396 405 414" y="71" fill="#b8c2d6">Condition</text>
@@ -146,93 +146,119 @@
 <text x="738 747 756" y="318" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="318" fill="#b8c2d6">encore</text>
 <text x="18" y="337" fill="#b8c2d6">·</text>
-<text x="45 54 63 72 81 90" y="337" fill="#b8c2d6">Toutes</text>
-<text x="108 117 126" y="337" fill="#b8c2d6">les</text>
-<text x="144 153 162 171 180 189 198 207 216" y="337" fill="#b8c2d6">variantes</text>
-<text x="234 243 252 261 270 279 288 297 306 315" y="337" fill="#b8c2d6">commencées</text>
-<text x="342 351 360 369 378 387 396 405" y="337" fill="#b8c2d6">Commence</text>
-<text x="423 432 441 450 459 468" y="337" fill="#b8c2d6">chaque</text>
-<text x="486 495 504 513 522 531 540 549" y="337" fill="#b8c2d6">variante</text>
-<text x="567 576" y="337" fill="#b8c2d6">au</text>
-<text x="594 603 612 621 630" y="337" fill="#b8c2d6">moins</text>
-<text x="648 657 666" y="337" fill="#b8c2d6">une</text>
-<text x="684 693 702 711" y="337" fill="#b8c2d6">fois</text>
+<text x="45 54 63 72 81 90 99" y="337" fill="#b8c2d6">Famille</text>
+<text x="117 126 135 144 153 162 171 180" y="337" fill="#b8c2d6">Canfield</text>
+<text x="198 207 216 225 234 243" y="337" fill="#b8c2d6">gagnée</text>
+<text x="342 351 360 369 378" y="337" fill="#b8c2d6">Gagne</text>
+<text x="396 405 414 423 432 441" y="337" fill="#b8c2d6">chaque</text>
+<text x="459 468 477 486 495 504 513 522" y="337" fill="#b8c2d6">variante</text>
+<text x="540 549" y="337" fill="#b8c2d6">de</text>
+<text x="567 576 585 594 603 612 621 630" y="337" fill="#b8c2d6">Canfield</text>
 <text x="738 747 756" y="337" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="337" fill="#b8c2d6">encore</text>
 <text x="18" y="356" fill="#b8c2d6">·</text>
-<text x="45 54 63 72 81" y="356" fill="#b8c2d6">Trois</text>
-<text x="99 108 117 126 135 144 153 162 171" y="356" fill="#b8c2d6">victoires</text>
-<text x="189 198" y="356" fill="#b8c2d6">de</text>
-<text x="216 225 234 243 252" y="356" fill="#b8c2d6">suite</text>
+<text x="45 54 63 72 81 90 99" y="356" fill="#b8c2d6">Famille</text>
+<text x="117 126" y="356" fill="#b8c2d6">La</text>
+<text x="144 153 162 171 180" y="356" fill="#b8c2d6">Belle</text>
+<text x="198 207 216 225 234" y="356" fill="#b8c2d6">Lucie</text>
+<text x="252 261 270 279 288 297" y="356" fill="#b8c2d6">gagnée</text>
 <text x="342 351 360 369 378" y="356" fill="#b8c2d6">Gagne</text>
-<text x="396" y="356" fill="#b8c2d6">3</text>
-<text x="414 423 432 441 450 459 468" y="356" fill="#b8c2d6">parties</text>
-<text x="486 495" y="356" fill="#b8c2d6">de</text>
-<text x="513 522 531 540 549" y="356" fill="#b8c2d6">suite</text>
+<text x="396 405 414 423 432 441" y="356" fill="#b8c2d6">chaque</text>
+<text x="459 468 477 486 495 504 513 522" y="356" fill="#b8c2d6">variante</text>
+<text x="540 549" y="356" fill="#b8c2d6">de</text>
+<text x="567 576" y="356" fill="#b8c2d6">La</text>
+<text x="594 603 612 621 630" y="356" fill="#b8c2d6">Belle</text>
+<text x="648 657 666 675 684" y="356" fill="#b8c2d6">Lucie</text>
 <text x="738 747 756" y="356" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="356" fill="#b8c2d6">encore</text>
 <text x="18" y="375" fill="#b8c2d6">·</text>
-<text x="45 54 63 72" y="375" fill="#b8c2d6">Cinq</text>
-<text x="90 99 108 117 126 135 144 153 162" y="375" fill="#b8c2d6">victoires</text>
-<text x="180 189" y="375" fill="#b8c2d6">de</text>
-<text x="207 216 225 234 243" y="375" fill="#b8c2d6">suite</text>
-<text x="342 351 360 369 378" y="375" fill="#b8c2d6">Gagne</text>
-<text x="396" y="375" fill="#b8c2d6">5</text>
-<text x="414 423 432 441 450 459 468" y="375" fill="#b8c2d6">parties</text>
-<text x="486 495" y="375" fill="#b8c2d6">de</text>
-<text x="513 522 531 540 549" y="375" fill="#b8c2d6">suite</text>
+<text x="45 54 63 72 81 90" y="375" fill="#b8c2d6">Toutes</text>
+<text x="108 117 126" y="375" fill="#b8c2d6">les</text>
+<text x="144 153 162 171 180 189 198 207 216" y="375" fill="#b8c2d6">variantes</text>
+<text x="234 243 252 261 270 279 288 297 306 315" y="375" fill="#b8c2d6">commencées</text>
+<text x="342 351 360 369 378 387 396 405" y="375" fill="#b8c2d6">Commence</text>
+<text x="423 432 441 450 459 468" y="375" fill="#b8c2d6">chaque</text>
+<text x="486 495 504 513 522 531 540 549" y="375" fill="#b8c2d6">variante</text>
+<text x="567 576" y="375" fill="#b8c2d6">au</text>
+<text x="594 603 612 621 630" y="375" fill="#b8c2d6">moins</text>
+<text x="648 657 666" y="375" fill="#b8c2d6">une</text>
+<text x="684 693 702 711" y="375" fill="#b8c2d6">fois</text>
 <text x="738 747 756" y="375" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="375" fill="#b8c2d6">encore</text>
 <text x="18" y="394" fill="#b8c2d6">·</text>
-<text x="45 54 63" y="394" fill="#b8c2d6">Dix</text>
-<text x="81 90 99 108 117 126 135 144 153" y="394" fill="#b8c2d6">victoires</text>
-<text x="171 180" y="394" fill="#b8c2d6">de</text>
-<text x="198 207 216 225 234" y="394" fill="#b8c2d6">suite</text>
+<text x="45 54 63 72 81" y="394" fill="#b8c2d6">Trois</text>
+<text x="99 108 117 126 135 144 153 162 171" y="394" fill="#b8c2d6">victoires</text>
+<text x="189 198" y="394" fill="#b8c2d6">de</text>
+<text x="216 225 234 243 252" y="394" fill="#b8c2d6">suite</text>
 <text x="342 351 360 369 378" y="394" fill="#b8c2d6">Gagne</text>
-<text x="396 405" y="394" fill="#b8c2d6">10</text>
-<text x="423 432 441 450 459 468 477" y="394" fill="#b8c2d6">parties</text>
-<text x="495 504" y="394" fill="#b8c2d6">de</text>
-<text x="522 531 540 549 558" y="394" fill="#b8c2d6">suite</text>
+<text x="396" y="394" fill="#b8c2d6">3</text>
+<text x="414 423 432 441 450 459 468" y="394" fill="#b8c2d6">parties</text>
+<text x="486 495" y="394" fill="#b8c2d6">de</text>
+<text x="513 522 531 540 549" y="394" fill="#b8c2d6">suite</text>
 <text x="738 747 756" y="394" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="394" fill="#b8c2d6">encore</text>
 <text x="18" y="413" fill="#b8c2d6">·</text>
-<text x="45 54 63 72 81 90 99 108 117" y="413" fill="#b8c2d6">Cinquante</text>
-<text x="135 144 153 162 171 180 189 198 207" y="413" fill="#b8c2d6">victoires</text>
+<text x="45 54 63 72" y="413" fill="#b8c2d6">Cinq</text>
+<text x="90 99 108 117 126 135 144 153 162" y="413" fill="#b8c2d6">victoires</text>
+<text x="180 189" y="413" fill="#b8c2d6">de</text>
+<text x="207 216 225 234 243" y="413" fill="#b8c2d6">suite</text>
 <text x="342 351 360 369 378" y="413" fill="#b8c2d6">Gagne</text>
-<text x="396 405" y="413" fill="#b8c2d6">50</text>
-<text x="423 432 441 450 459 468 477" y="413" fill="#b8c2d6">parties</text>
+<text x="396" y="413" fill="#b8c2d6">5</text>
+<text x="414 423 432 441 450 459 468" y="413" fill="#b8c2d6">parties</text>
+<text x="486 495" y="413" fill="#b8c2d6">de</text>
+<text x="513 522 531 540 549" y="413" fill="#b8c2d6">suite</text>
 <text x="738 747 756" y="413" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="413" fill="#b8c2d6">encore</text>
 <text x="18" y="432" fill="#b8c2d6">·</text>
-<text x="45 54 63 72" y="432" fill="#b8c2d6">Cent</text>
-<text x="90 99 108 117 126 135 144 153 162" y="432" fill="#b8c2d6">victoires</text>
+<text x="45 54 63" y="432" fill="#b8c2d6">Dix</text>
+<text x="81 90 99 108 117 126 135 144 153" y="432" fill="#b8c2d6">victoires</text>
+<text x="171 180" y="432" fill="#b8c2d6">de</text>
+<text x="198 207 216 225 234" y="432" fill="#b8c2d6">suite</text>
 <text x="342 351 360 369 378" y="432" fill="#b8c2d6">Gagne</text>
-<text x="396 405 414" y="432" fill="#b8c2d6">100</text>
-<text x="432 441 450 459 468 477 486" y="432" fill="#b8c2d6">parties</text>
+<text x="396 405" y="432" fill="#b8c2d6">10</text>
+<text x="423 432 441 450 459 468 477" y="432" fill="#b8c2d6">parties</text>
+<text x="495 504" y="432" fill="#b8c2d6">de</text>
+<text x="522 531 540 549 558" y="432" fill="#b8c2d6">suite</text>
 <text x="738 747 756" y="432" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="432" fill="#b8c2d6">encore</text>
 <text x="18" y="451" fill="#b8c2d6">·</text>
-<text x="45 54 63 72" y="451" fill="#b8c2d6">Cinq</text>
-<text x="90 99 108 117 126" y="451" fill="#b8c2d6">cents</text>
-<text x="144 153 162 171 180 189 198 207 216" y="451" fill="#b8c2d6">victoires</text>
+<text x="45 54 63 72 81 90 99 108 117" y="451" fill="#b8c2d6">Cinquante</text>
+<text x="135 144 153 162 171 180 189 198 207" y="451" fill="#b8c2d6">victoires</text>
 <text x="342 351 360 369 378" y="451" fill="#b8c2d6">Gagne</text>
-<text x="396 405 414" y="451" fill="#b8c2d6">500</text>
-<text x="432 441 450 459 468 477 486" y="451" fill="#b8c2d6">parties</text>
+<text x="396 405" y="451" fill="#b8c2d6">50</text>
+<text x="423 432 441 450 459 468 477" y="451" fill="#b8c2d6">parties</text>
 <text x="738 747 756" y="451" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="451" fill="#b8c2d6">encore</text>
 <text x="18" y="470" fill="#b8c2d6">·</text>
-<text x="45 54 63 72 81 90 99 108" y="470" fill="#b8c2d6">Victoire</text>
-<text x="126 135 144 153" y="470" fill="#b8c2d6">sans</text>
-<text x="171 180 189 198" y="470" fill="#b8c2d6">aide</text>
+<text x="45 54 63 72" y="470" fill="#b8c2d6">Cent</text>
+<text x="90 99 108 117 126 135 144 153 162" y="470" fill="#b8c2d6">victoires</text>
 <text x="342 351 360 369 378" y="470" fill="#b8c2d6">Gagne</text>
-<text x="396 405 414" y="470" fill="#b8c2d6">une</text>
-<text x="432 441 450 459 468 477" y="470" fill="#b8c2d6">partie</text>
-<text x="495 504 513 522" y="470" fill="#b8c2d6">sans</text>
-<text x="540 549 558 567 576 585" y="470" fill="#b8c2d6">indice</text>
-<text x="603 612" y="470" fill="#b8c2d6">ni</text>
-<text x="630 639 648 657 666 675 684 693 702 711" y="470" fill="#b8c2d6">annulation</text>
+<text x="396 405 414" y="470" fill="#b8c2d6">100</text>
+<text x="432 441 450 459 468 477 486" y="470" fill="#b8c2d6">parties</text>
 <text x="738 747 756" y="470" fill="#b8c2d6">Pas</text>
 <text x="774 783 792 801 810 819" y="470" fill="#b8c2d6">encore</text>
+<text x="18" y="489" fill="#b8c2d6">·</text>
+<text x="45 54 63 72" y="489" fill="#b8c2d6">Cinq</text>
+<text x="90 99 108 117 126" y="489" fill="#b8c2d6">cents</text>
+<text x="144 153 162 171 180 189 198 207 216" y="489" fill="#b8c2d6">victoires</text>
+<text x="342 351 360 369 378" y="489" fill="#b8c2d6">Gagne</text>
+<text x="396 405 414" y="489" fill="#b8c2d6">500</text>
+<text x="432 441 450 459 468 477 486" y="489" fill="#b8c2d6">parties</text>
+<text x="738 747 756" y="489" fill="#b8c2d6">Pas</text>
+<text x="774 783 792 801 810 819" y="489" fill="#b8c2d6">encore</text>
+<text x="18" y="508" fill="#b8c2d6">·</text>
+<text x="45 54 63 72 81 90 99 108" y="508" fill="#b8c2d6">Victoire</text>
+<text x="126 135 144 153" y="508" fill="#b8c2d6">sans</text>
+<text x="171 180 189 198" y="508" fill="#b8c2d6">aide</text>
+<text x="342 351 360 369 378" y="508" fill="#b8c2d6">Gagne</text>
+<text x="396 405 414" y="508" fill="#b8c2d6">une</text>
+<text x="432 441 450 459 468 477" y="508" fill="#b8c2d6">partie</text>
+<text x="495 504 513 522" y="508" fill="#b8c2d6">sans</text>
+<text x="540 549 558 567 576 585" y="508" fill="#b8c2d6">indice</text>
+<text x="603 612" y="508" fill="#b8c2d6">ni</text>
+<text x="630 639 648 657 666 675 684 693 702 711" y="508" fill="#b8c2d6">annulation</text>
+<text x="738 747 756" y="508" fill="#b8c2d6">Pas</text>
+<text x="774 783 792 801 810 819" y="508" fill="#b8c2d6">encore</text>
 <text x="414" y="622" fill="#8cbeff">[</text>
 <text x="432 441 450 459 468 477" y="622" fill="#8cbeff">Retour</text>
 <text x="495" y="622" fill="#8cbeff">]</text>

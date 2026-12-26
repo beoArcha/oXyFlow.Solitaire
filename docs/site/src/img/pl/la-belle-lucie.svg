@@ -57,10 +57,10 @@
 <path fill="#6e7a96" d="M994 114h1v10h-1zM994 123h1v10h-1zM1255 114h1v10h-1zM1255 123h1v10h-1z"/>
 <path fill="#8cbeff" d="M894 114h1v11h-1zM896 114h1v11h-1zM894 122h1v11h-1zM896 122h1v11h-1zM966 114h1v11h-1zM968 114h1v11h-1zM966 122h1v11h-1zM968 122h1v11h-1z"/>
 <path fill="#aadcbe" d="M13 114h1v10h-1zM13 123h1v10h-1zM85 114h1v10h-1zM85 123h1v10h-1zM103 114h1v10h-1zM103 123h1v10h-1zM175 114h1v10h-1zM175 123h1v10h-1zM193 114h1v10h-1zM193 123h1v10h-1zM265 114h1v10h-1zM265 123h1v10h-1zM283 114h1v10h-1zM283 123h1v10h-1zM355 114h1v10h-1zM355 123h1v10h-1z"/>
-<text x="45" y="128" fill="#aadcbe">A</text>
-<text x="135" y="128" fill="#aadcbe">A</text>
-<text x="225" y="128" fill="#aadcbe">A</text>
-<text x="315" y="128" fill="#aadcbe">A</text>
+<text x="45" y="128" fill="#ecf6f0">A</text>
+<text x="135" y="128" fill="#ecf6f0">A</text>
+<text x="225" y="128" fill="#ecf6f0">A</text>
+<text x="315" y="128" fill="#ecf6f0">A</text>
 <text x="918" y="128" fill="#8cbeff">↑</text>
 <text x="936" y="128" fill="#8cbeff">2</text>
 <text x="1008 1017 1026 1035 1044 1053 1062" y="128" fill="#e8ecf4">Ponowne</text>
@@ -80,7 +80,8 @@
 <path fill="#6e7a96" d="M994 152h1v10h-1zM994 161h1v10h-1zM1255 152h1v10h-1zM1255 161h1v10h-1z"/>
 <path fill="#8cbeff" d="M894 152h1v11h-1zM896 152h1v11h-1zM894 160h1v11h-1zM896 160h1v11h-1zM966 152h1v11h-1zM968 152h1v11h-1zM966 160h1v11h-1zM968 160h1v11h-1z"/>
 <path fill="#aadcbe" d="M13 152h1v10h-1zM13 161h1v10h-1zM85 152h1v10h-1zM85 161h1v10h-1zM103 152h1v10h-1zM103 161h1v10h-1zM175 152h1v10h-1zM175 161h1v10h-1zM193 152h1v10h-1zM193 161h1v10h-1zM265 152h1v10h-1zM265 161h1v10h-1zM283 152h1v10h-1zM283 161h1v10h-1zM355 152h1v10h-1zM355 161h1v10h-1z"/>
-<text x="1008 1017 1026 1035 1044 1053 1062 1071" y="166" fill="#8cbeff" font-weight="bold">Klawisze</text>
+<text x="1008 1017 1026" y="166" fill="#8cbeff" font-weight="bold">Cel</text>
+<text x="1044 1053 1062" y="166" fill="#8cbeff" font-weight="bold">gry</text>
 <rect x="0" y="171" width="891" height="19" fill="#287850"/>
 <rect x="891" y="171" width="81" height="19" fill="#242a3a"/>
 <rect x="972" y="171" width="18" height="19" fill="#287850"/>
@@ -88,18 +89,17 @@
 <path fill="#6e7a96" d="M994 171h1v10h-1zM994 180h1v10h-1zM1255 171h1v10h-1zM1255 180h1v10h-1z"/>
 <path fill="#8cbeff" d="M894 171h1v11h-1zM896 171h1v11h-1zM894 179h6v1h-6zM894 181h6v1h-6zM900 179h6v1h-6zM900 181h6v1h-6zM903 179h6v1h-6zM903 181h6v1h-6zM909 179h6v1h-6zM909 181h6v1h-6zM912 179h6v1h-6zM912 181h6v1h-6zM918 179h6v1h-6zM918 181h6v1h-6zM921 179h6v1h-6zM921 181h6v1h-6zM927 179h6v1h-6zM927 181h6v1h-6zM930 179h6v1h-6zM930 181h6v1h-6zM936 179h6v1h-6zM936 181h6v1h-6zM939 179h6v1h-6zM939 181h6v1h-6zM945 179h6v1h-6zM945 181h6v1h-6zM948 179h6v1h-6zM948 181h6v1h-6zM954 179h6v1h-6zM954 181h6v1h-6zM957 179h6v1h-6zM957 181h6v1h-6zM966 171h1v11h-1zM968 171h1v11h-1zM963 179h6v1h-6zM963 181h6v1h-6z"/>
 <path fill="#aadcbe" d="M13 171h1v10h-1zM13 180h5v1h-5zM18 180h5v1h-5zM22 180h5v1h-5zM27 180h5v1h-5zM31 180h5v1h-5zM36 180h5v1h-5zM40 180h5v1h-5zM45 180h5v1h-5zM49 180h5v1h-5zM54 180h5v1h-5zM58 180h5v1h-5zM63 180h5v1h-5zM67 180h5v1h-5zM72 180h5v1h-5zM76 180h5v1h-5zM85 171h1v10h-1zM81 180h5v1h-5zM103 171h1v10h-1zM103 180h5v1h-5zM108 180h5v1h-5zM112 180h5v1h-5zM117 180h5v1h-5zM121 180h5v1h-5zM126 180h5v1h-5zM130 180h5v1h-5zM135 180h5v1h-5zM139 180h5v1h-5zM144 180h5v1h-5zM148 180h5v1h-5zM153 180h5v1h-5zM157 180h5v1h-5zM162 180h5v1h-5zM166 180h5v1h-5zM175 171h1v10h-1zM171 180h5v1h-5zM193 171h1v10h-1zM193 180h5v1h-5zM198 180h5v1h-5zM202 180h5v1h-5zM207 180h5v1h-5zM211 180h5v1h-5zM216 180h5v1h-5zM220 180h5v1h-5zM225 180h5v1h-5zM229 180h5v1h-5zM234 180h5v1h-5zM238 180h5v1h-5zM243 180h5v1h-5zM247 180h5v1h-5zM252 180h5v1h-5zM256 180h5v1h-5zM265 171h1v10h-1zM261 180h5v1h-5zM283 171h1v10h-1zM283 180h5v1h-5zM288 180h5v1h-5zM292 180h5v1h-5zM297 180h5v1h-5zM301 180h5v1h-5zM306 180h5v1h-5zM310 180h5v1h-5zM315 180h5v1h-5zM319 180h5v1h-5zM324 180h5v1h-5zM328 180h5v1h-5zM333 180h5v1h-5zM337 180h5v1h-5zM342 180h5v1h-5zM346 180h5v1h-5zM355 171h1v10h-1zM351 180h5v1h-5z"/>
-<text x="1008" y="185" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026 1035 1044 1053 1062 1071 1080 1089" y="185" fill="#e8ecf4" font-weight="bold">Strzałki</text>
-<text x="1116 1125 1134 1143" y="185" fill="#e8ecf4" font-weight="bold">ruch</text>
+<text x="1008 1017 1026 1035 1044 1053 1062 1071" y="185" fill="#e8ecf4">Przenieś</text>
+<text x="1089 1098 1107 1116 1125 1134 1143 1152 1161" y="185" fill="#e8ecf4">wszystkie</text>
+<text x="1179 1188" y="185" fill="#e8ecf4">52</text>
 <rect x="0" y="190" width="990" height="19" fill="#287850"/>
 <rect x="990" y="190" width="270" height="19" fill="#242a3a"/>
 <path fill="#5d976a" d="M72 190h9v19h-9zM81 190h9v19h-9zM90 190h9v19h-9zM99 190h9v19h-9zM108 190h9v19h-9zM117 190h9v19h-9zM126 190h9v19h-9zM135 190h9v19h-9zM144 190h9v19h-9zM153 190h9v19h-9zM162 190h9v19h-9z"/>
 <path fill="#6e7a96" d="M994 190h1v10h-1zM994 199h1v10h-1zM1255 190h1v10h-1zM1255 199h1v10h-1z"/>
-<text x="1008" y="204" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026 1035 1044 1053 1062" y="204" fill="#e8ecf4" font-weight="bold">Enter</text>
-<text x="1116 1125 1134" y="204" fill="#e8ecf4" font-weight="bold">weź</text>
-<text x="1152" y="204" fill="#e8ecf4" font-weight="bold">/</text>
-<text x="1170 1179 1188 1197 1206" y="204" fill="#e8ecf4" font-weight="bold">połóż</text>
+<text x="1008 1017 1026 1035 1044" y="204" fill="#e8ecf4">karty</text>
+<text x="1062 1071" y="204" fill="#e8ecf4">na</text>
+<text x="1089 1098 1107 1116 1125 1134" y="204" fill="#e8ecf4">cztery</text>
+<text x="1152 1161 1170 1179 1188" y="204" fill="#e8ecf4">stosy</text>
 <rect x="0" y="209" width="9" height="19" fill="#287850"/>
 <rect x="9" y="209" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="209" width="9" height="19" fill="#242a3a"/>
@@ -141,8 +141,9 @@
 <text x="828 837" y="223" fill="#a61414">2♥</text>
 <text x="864 873" y="223" fill="#101014">7♣</text>
 <text x="900 909" y="223" fill="#101014">4♣</text>
-<text x="1026 1035 1044" y="223" fill="#b8c2d6">Esc</text>
-<text x="1116 1125 1134 1143 1152" y="223" fill="#b8c2d6">odłóż</text>
+<text x="1008 1017 1026 1035 1044 1053 1062" y="223" fill="#e8ecf4">bazowe,</text>
+<text x="1080 1089 1098 1107 1116 1125 1134" y="223" fill="#e8ecf4">budując</text>
+<text x="1152 1161 1170 1179 1188" y="223" fill="#e8ecf4">każdy</text>
 <rect x="0" y="228" width="9" height="19" fill="#287850"/>
 <rect x="9" y="228" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="228" width="9" height="19" fill="#242a3a"/>
@@ -177,10 +178,11 @@
 <text x="774" y="242" fill="#101014" font-weight="bold">♣</text>
 <text x="918" y="242" fill="#101014" font-weight="bold">4</text>
 <text x="936" y="242" fill="#101014" font-weight="bold">♣</text>
-<text x="1008" y="242" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="242" fill="#e8ecf4" font-weight="bold">a</text>
-<text x="1116 1125 1134 1143 1152 1161" y="242" fill="#e8ecf4" font-weight="bold">szybki</text>
-<text x="1179 1188 1197 1206" y="242" fill="#e8ecf4" font-weight="bold">ruch</text>
+<text x="1008 1017 1026 1035 1044" y="242" fill="#e8ecf4">kolor</text>
+<text x="1062 1071" y="242" fill="#e8ecf4">od</text>
+<text x="1089 1098 1107" y="242" fill="#e8ecf4">asa</text>
+<text x="1125 1134" y="242" fill="#e8ecf4">do</text>
+<text x="1152 1161 1170 1179 1188 1197" y="242" fill="#e8ecf4">króla.</text>
 <rect x="0" y="247" width="9" height="19" fill="#287850"/>
 <rect x="9" y="247" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="247" width="9" height="19" fill="#242a3a"/>
@@ -203,9 +205,7 @@
 <path fill="#6e7a96" d="M994 247h1v10h-1zM994 256h1v10h-1zM1255 247h1v10h-1zM1255 256h1v10h-1z"/>
 <path fill="#a61414" d="M13 247h1v10h-1zM13 256h1v10h-1zM211 247h1v10h-1zM211 256h1v10h-1zM247 247h1v10h-1zM247 256h1v10h-1zM319 247h1v10h-1zM319 256h1v10h-1zM373 247h1v10h-1zM373 256h1v10h-1zM499 247h1v10h-1zM499 256h1v10h-1zM535 247h1v10h-1zM535 256h1v10h-1zM661 247h1v10h-1zM661 256h1v10h-1zM823 247h1v10h-1zM823 256h1v10h-1z"/>
 <path fill="#ffd666" d="M84 247h1v11h-1zM86 247h1v11h-1zM84 255h1v11h-1zM86 255h1v11h-1zM156 247h1v11h-1zM158 247h1v11h-1zM156 255h1v11h-1zM158 255h1v11h-1z"/>
-<text x="1026 1035 1044 1053 1062" y="261" fill="#b8c2d6">]/[/0</text>
-<text x="1116 1125 1134 1143 1152 1161 1170" y="261" fill="#b8c2d6">rozmiar</text>
-<text x="1188 1197 1206 1215" y="261" fill="#b8c2d6">kart</text>
+<text x="1008 1017 1026 1035 1044 1053 1062 1071" y="261" fill="#8cbeff" font-weight="bold">Klawisze</text>
 <rect x="0" y="266" width="9" height="19" fill="#287850"/>
 <rect x="9" y="266" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="266" width="9" height="19" fill="#242a3a"/>
@@ -229,9 +229,8 @@
 <path fill="#a61414" d="M13 266h1v10h-1zM13 275h1v10h-1zM99 266h9v19h-9zM108 266h9v19h-9zM117 275.5h9v9.5h-9zM126 266h9v19h-9zM135 266h9v19h-9zM211 266h1v10h-1zM211 275h1v10h-1zM247 266h1v10h-1zM247 275h1v10h-1zM261 266h9v19h-9zM270 266h9v19h-9zM279 275.5h9v9.5h-9zM288 266h9v19h-9zM297 266h9v19h-9zM319 266h1v10h-1zM319 275h1v10h-1zM373 266h1v10h-1zM373 275h1v10h-1zM499 266h1v10h-1zM499 275h1v10h-1zM535 266h1v10h-1zM535 275h1v10h-1zM661 266h1v10h-1zM661 275h1v10h-1zM823 266h1v10h-1zM823 275h1v10h-1z"/>
 <path fill="#ffd666" d="M84 266h1v11h-1zM86 266h1v11h-1zM84 274h1v11h-1zM86 274h1v11h-1zM156 266h1v11h-1zM158 266h1v11h-1zM156 274h1v11h-1zM158 274h1v11h-1z"/>
 <text x="1008" y="280" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026 1035 1044 1053 1062 1071 1080" y="280" fill="#e8ecf4" font-weight="bold">Shift+D</text>
-<text x="1116 1125 1134 1143 1152 1161 1170 1179" y="280" fill="#e8ecf4" font-weight="bold">ponownie</text>
-<text x="1197 1206 1215 1224 1233" y="280" fill="#e8ecf4" font-weight="bold">ro...</text>
+<text x="1026 1035 1044 1053 1062 1071 1080 1089" y="280" fill="#e8ecf4" font-weight="bold">Strzałki</text>
+<text x="1116 1125 1134 1143" y="280" fill="#e8ecf4" font-weight="bold">ruch</text>
 <rect x="0" y="285" width="9" height="19" fill="#287850"/>
 <rect x="9" y="285" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="285" width="9" height="19" fill="#242a3a"/>
@@ -254,10 +253,11 @@
 <path fill="#6e7a96" d="M994 285h1v10h-1zM994 294h1v10h-1zM1255 285h1v10h-1zM1255 294h1v10h-1z"/>
 <path fill="#a61414" d="M13 285h1v10h-1zM13 294h1v10h-1zM108 285h9v9.5h-9zM117 285h9v19h-9zM126 285h9v9.5h-9zM211 285h1v10h-1zM211 294h1v10h-1zM247 285h1v10h-1zM247 294h1v10h-1zM270 285h9v9.5h-9zM279 285h9v19h-9zM288 285h9v9.5h-9zM319 285h1v10h-1zM319 294h1v10h-1zM373 285h1v10h-1zM373 294h1v10h-1zM499 285h1v10h-1zM499 294h1v10h-1zM535 285h1v10h-1zM535 294h1v10h-1zM661 285h1v10h-1zM661 294h1v10h-1zM823 285h1v10h-1zM823 294h1v10h-1z"/>
 <path fill="#ffd666" d="M84 285h1v11h-1zM86 285h1v11h-1zM84 293h1v11h-1zM86 293h1v11h-1zM156 285h1v11h-1zM158 285h1v11h-1zM156 293h1v11h-1zM158 293h1v11h-1z"/>
-<text x="1026 1035 1044" y="299" fill="#b8c2d6">u/r</text>
-<text x="1116 1125 1134 1143 1152 1161" y="299" fill="#b8c2d6">cofnij</text>
-<text x="1179" y="299" fill="#b8c2d6">/</text>
-<text x="1197 1206 1215 1224 1233" y="299" fill="#b8c2d6">ponów</text>
+<text x="1008" y="299" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026 1035 1044 1053 1062" y="299" fill="#e8ecf4" font-weight="bold">Enter</text>
+<text x="1116 1125 1134" y="299" fill="#e8ecf4" font-weight="bold">weź</text>
+<text x="1152" y="299" fill="#e8ecf4" font-weight="bold">/</text>
+<text x="1170 1179 1188 1197 1206" y="299" fill="#e8ecf4" font-weight="bold">połóż</text>
 <rect x="0" y="304" width="9" height="19" fill="#287850"/>
 <rect x="9" y="304" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="304" width="9" height="19" fill="#242a3a"/>
@@ -280,11 +280,8 @@
 <path fill="#6e7a96" d="M994 304h1v10h-1zM994 313h1v10h-1zM1255 304h1v10h-1zM1255 313h1v10h-1z"/>
 <path fill="#a61414" d="M13 304h1v10h-1zM13 313h1v10h-1zM211 304h1v10h-1zM211 313h1v10h-1zM247 304h1v10h-1zM247 313h1v10h-1zM319 304h1v10h-1zM319 313h1v10h-1zM373 304h1v10h-1zM373 313h1v10h-1zM499 304h1v10h-1zM499 313h1v10h-1zM535 304h1v10h-1zM535 313h1v10h-1zM661 304h1v10h-1zM661 313h1v10h-1zM823 304h1v10h-1zM823 313h1v10h-1z"/>
 <path fill="#ffd666" d="M84 304h1v11h-1zM86 304h1v11h-1zM84 312h1v11h-1zM86 312h1v11h-1zM156 304h1v11h-1zM158 304h1v11h-1zM156 312h1v11h-1zM158 312h1v11h-1z"/>
-<text x="1008" y="318" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026 1035 1044" y="318" fill="#e8ecf4" font-weight="bold">h/b</text>
-<text x="1116 1125 1134 1143 1152" y="318" fill="#e8ecf4" font-weight="bold">podp.</text>
-<text x="1170" y="318" fill="#e8ecf4" font-weight="bold">/</text>
-<text x="1188 1197 1206 1215 1224" y="318" fill="#e8ecf4" font-weight="bold">najl.</text>
+<text x="1026 1035 1044" y="318" fill="#b8c2d6">Esc</text>
+<text x="1116 1125 1134 1143 1152" y="318" fill="#b8c2d6">odłóż</text>
 <rect x="0" y="323" width="9" height="19" fill="#287850"/>
 <rect x="9" y="323" width="72" height="19" fill="#fafaf4"/>
 <rect x="81" y="323" width="54" height="19" fill="#242a3a"/>
@@ -313,16 +310,17 @@
 <text x="621 630" y="337" fill="#101014">2♣</text>
 <text x="774 783 792" y="337" fill="#101014">10♣</text>
 <text x="945 954" y="337" fill="#101014">4♣</text>
-<text x="1026" y="337" fill="#b8c2d6">w</text>
-<text x="1116 1125" y="337" fill="#b8c2d6">do</text>
-<text x="1143 1152 1161 1170 1179 1188 1197 1206 1215" y="337" fill="#b8c2d6">wygrania?</text>
+<text x="1008" y="337" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="337" fill="#e8ecf4" font-weight="bold">a</text>
+<text x="1116 1125 1134 1143 1152 1161" y="337" fill="#e8ecf4" font-weight="bold">szybki</text>
+<text x="1179 1188 1197 1206" y="337" fill="#e8ecf4" font-weight="bold">ruch</text>
 <rect x="0" y="342" width="990" height="19" fill="#287850"/>
 <rect x="990" y="342" width="270" height="19" fill="#242a3a"/>
 <path fill="#5d976a" d="M72 342h9v19h-9zM81 342h9v19h-9zM90 342h9v19h-9zM99 342h9v19h-9zM108 342h9v19h-9zM117 342h9v19h-9zM126 342h9v19h-9zM135 342h9v19h-9zM144 342h9v19h-9zM153 342h9v19h-9zM162 342h9v19h-9z"/>
 <path fill="#6e7a96" d="M994 342h1v10h-1zM994 351h1v10h-1zM1255 342h1v10h-1zM1255 351h1v10h-1z"/>
-<text x="1026" y="356" fill="#b8c2d6">c</text>
-<text x="1116 1125 1134 1143 1152 1161" y="356" fill="#b8c2d6">kopiuj</text>
-<text x="1179 1188 1197 1206 1215 1224" y="356" fill="#b8c2d6">ziarno</text>
+<text x="1026 1035 1044 1053 1062" y="356" fill="#b8c2d6">]/[/0</text>
+<text x="1116 1125 1134 1143 1152 1161 1170" y="356" fill="#b8c2d6">rozmiar</text>
+<text x="1188 1197 1206 1215" y="356" fill="#b8c2d6">kart</text>
 <rect x="0" y="361" width="9" height="19" fill="#287850"/>
 <rect x="9" y="361" width="153" height="19" fill="#fafaf4"/>
 <rect x="162" y="361" width="9" height="19" fill="#287850"/>
@@ -359,9 +357,10 @@
 <text x="864 873" y="375" fill="#a61414">A♥</text>
 <text x="900 909" y="375" fill="#a61414">K♥</text>
 <text x="1008" y="375" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="375" fill="#e8ecf4" font-weight="bold">i</text>
-<text x="1116 1125 1134" y="375" fill="#e8ecf4" font-weight="bold">jak</text>
-<text x="1152 1161 1170 1179" y="375" fill="#e8ecf4" font-weight="bold">grać</text>
+<text x="1026 1035 1044" y="375" fill="#e8ecf4" font-weight="bold">h/b</text>
+<text x="1116 1125 1134 1143 1152" y="375" fill="#e8ecf4" font-weight="bold">podp.</text>
+<text x="1170" y="375" fill="#e8ecf4" font-weight="bold">/</text>
+<text x="1188 1197 1206 1215 1224" y="375" fill="#e8ecf4" font-weight="bold">najl.</text>
 <rect x="0" y="380" width="9" height="19" fill="#287850"/>
 <rect x="9" y="380" width="153" height="19" fill="#fafaf4"/>
 <rect x="162" y="380" width="9" height="19" fill="#287850"/>
@@ -391,10 +390,9 @@
 <text x="774" y="394" fill="#a61414" font-weight="bold">♥</text>
 <text x="918" y="394" fill="#a61414" font-weight="bold">K</text>
 <text x="936" y="394" fill="#a61414" font-weight="bold">♥</text>
-<text x="1008" y="394" fill="#e8ecf4" font-weight="bold">•</text>
-<text x="1026" y="394" fill="#e8ecf4" font-weight="bold">?</text>
-<text x="1116 1125 1134 1143 1152 1161 1170 1179 1188" y="394" fill="#e8ecf4" font-weight="bold">wszystkie</text>
-<text x="1206 1215 1224 1233" y="394" fill="#e8ecf4" font-weight="bold">k...</text>
+<text x="1026" y="394" fill="#b8c2d6">c</text>
+<text x="1116 1125 1134 1143 1152 1161" y="394" fill="#b8c2d6">kopiuj</text>
+<text x="1179 1188 1197 1206 1215 1224" y="394" fill="#b8c2d6">ziarno</text>
 <rect x="0" y="399" width="9" height="19" fill="#287850"/>
 <rect x="9" y="399" width="153" height="19" fill="#fafaf4"/>
 <rect x="162" y="399" width="9" height="19" fill="#287850"/>
@@ -412,6 +410,10 @@
 <path fill="#101014" d="M13 399h1v10h-1zM13 408h1v10h-1zM49 399h1v10h-1zM49 408h1v10h-1zM85 399h1v10h-1zM85 408h1v10h-1zM157 399h1v10h-1zM157 408h1v10h-1zM175 399h1v10h-1zM175 408h1v10h-1zM211 399h1v10h-1zM211 408h1v10h-1zM409 399h1v10h-1zM409 408h1v10h-1zM481 399h1v10h-1zM481 408h1v10h-1zM499 399h1v10h-1zM499 408h1v10h-1zM535 399h1v10h-1zM535 408h1v10h-1z"/>
 <path fill="#6e7a96" d="M994 399h1v10h-1zM994 408h1v10h-1zM1255 399h1v10h-1zM1255 408h1v10h-1z"/>
 <path fill="#a61414" d="M247 399h1v10h-1zM247 408h1v10h-1zM319 399h1v10h-1zM319 408h1v10h-1zM337 399h1v10h-1zM337 408h1v10h-1zM373 399h1v10h-1zM373 408h1v10h-1zM571 399h1v10h-1zM571 408h1v10h-1zM643 399h1v10h-1zM643 408h1v10h-1zM661 399h1v10h-1zM661 408h1v10h-1zM697 399h1v10h-1zM697 408h1v10h-1zM733 399h1v10h-1zM733 408h1v10h-1zM805 399h1v10h-1zM805 408h1v10h-1zM823 399h1v10h-1zM823 408h1v10h-1zM859 399h1v10h-1zM859 408h1v10h-1zM895 399h1v10h-1zM895 408h1v10h-1zM967 399h1v10h-1zM967 408h1v10h-1z"/>
+<text x="1008" y="413" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="413" fill="#e8ecf4" font-weight="bold">i</text>
+<text x="1116 1125 1134" y="413" fill="#e8ecf4" font-weight="bold">jak</text>
+<text x="1152 1161 1170 1179" y="413" fill="#e8ecf4" font-weight="bold">grać</text>
 <rect x="0" y="418" width="9" height="19" fill="#287850"/>
 <rect x="9" y="418" width="153" height="19" fill="#fafaf4"/>
 <rect x="162" y="418" width="9" height="19" fill="#287850"/>
@@ -429,6 +431,9 @@
 <path fill="#101014" d="M13 418h1v10h-1zM13 427h1v10h-1zM49 418h1v10h-1zM49 427h1v10h-1zM85 418h1v10h-1zM85 427h1v10h-1zM108 427.5h9v9.5h-9zM117 418h9v19h-9zM126 427.5h9v9.5h-9zM157 418h1v10h-1zM157 427h1v10h-1zM175 418h1v10h-1zM175 427h1v10h-1zM211 418h1v10h-1zM211 427h1v10h-1zM409 418h1v10h-1zM409 427h1v10h-1zM432 427.5h9v9.5h-9zM441 418h9v19h-9zM450 427.5h9v9.5h-9zM481 418h1v10h-1zM481 427h1v10h-1zM499 418h1v10h-1zM499 427h1v10h-1zM535 418h1v10h-1zM535 427h1v10h-1z"/>
 <path fill="#6e7a96" d="M994 418h1v10h-1zM994 427h1v10h-1zM1255 418h1v10h-1zM1255 427h1v10h-1z"/>
 <path fill="#a61414" d="M247 418h1v10h-1zM247 427h1v10h-1zM261 418h9v19h-9zM270 418h9v19h-9zM279 427.5h9v9.5h-9zM288 418h9v19h-9zM297 418h9v19h-9zM319 418h1v10h-1zM319 427h1v10h-1zM337 418h1v10h-1zM337 427h1v10h-1zM373 418h1v10h-1zM373 427h1v10h-1zM571 418h1v10h-1zM571 427h1v10h-1zM594 427.5h9v9.5h-9zM603 418h9v19h-9zM612 427.5h9v9.5h-9zM643 418h1v10h-1zM643 427h1v10h-1zM661 418h1v10h-1zM661 427h1v10h-1zM697 418h1v10h-1zM697 427h1v10h-1zM733 418h1v10h-1zM733 427h1v10h-1zM747 418h9v19h-9zM756 418h9v19h-9zM765 427.5h9v9.5h-9zM774 418h9v19h-9zM783 418h9v19h-9zM805 418h1v10h-1zM805 427h1v10h-1zM823 418h1v10h-1zM823 427h1v10h-1zM859 418h1v10h-1zM859 427h1v10h-1zM895 418h1v10h-1zM895 427h1v10h-1zM909 418h9v19h-9zM918 418h9v19h-9zM927 427.5h9v9.5h-9zM936 418h9v19h-9zM945 418h9v19h-9zM967 418h1v10h-1zM967 427h1v10h-1z"/>
+<text x="1008" y="432" fill="#e8ecf4" font-weight="bold">•</text>
+<text x="1026" y="432" fill="#e8ecf4" font-weight="bold">?</text>
+<text x="1116 1125 1134 1143 1152 1161 1170 1179 1188" y="432" fill="#e8ecf4" font-weight="bold">wszystkie</text>
 <rect x="0" y="437" width="9" height="19" fill="#287850"/>
 <rect x="9" y="437" width="153" height="19" fill="#fafaf4"/>
 <rect x="162" y="437" width="9" height="19" fill="#287850"/>
@@ -446,6 +451,7 @@
 <path fill="#101014" d="M13 437h1v10h-1zM13 446h1v10h-1zM49 437h1v10h-1zM49 446h1v10h-1zM85 437h1v10h-1zM85 446h1v10h-1zM99 437h9v9.5h-9zM108 437h9v9.5h-9zM117 437h9v19h-9zM126 437h9v9.5h-9zM135 437h9v9.5h-9zM157 437h1v10h-1zM157 446h1v10h-1zM175 437h1v10h-1zM175 446h1v10h-1zM211 437h1v10h-1zM211 446h1v10h-1zM409 437h1v10h-1zM409 446h1v10h-1zM423 437h9v9.5h-9zM432 437h9v9.5h-9zM441 437h9v19h-9zM450 437h9v9.5h-9zM459 437h9v9.5h-9zM481 437h1v10h-1zM481 446h1v10h-1zM499 437h1v10h-1zM499 446h1v10h-1zM535 437h1v10h-1zM535 446h1v10h-1z"/>
 <path fill="#6e7a96" d="M994 437h1v10h-1zM994 446h1v10h-1zM1255 437h1v10h-1zM1255 446h1v10h-1z"/>
 <path fill="#a61414" d="M247 437h1v10h-1zM247 446h1v10h-1zM270 437h9v9.5h-9zM279 437h9v19h-9zM288 437h9v9.5h-9zM319 437h1v10h-1zM319 446h1v10h-1zM337 437h1v10h-1zM337 446h1v10h-1zM373 437h1v10h-1zM373 446h1v10h-1zM571 437h1v10h-1zM571 446h1v10h-1zM594 437h9v9.5h-9zM603 437h9v19h-9zM612 437h9v9.5h-9zM643 437h1v10h-1zM643 446h1v10h-1zM661 437h1v10h-1zM661 446h1v10h-1zM697 437h1v10h-1zM697 446h1v10h-1zM733 437h1v10h-1zM733 446h1v10h-1zM756 437h9v9.5h-9zM765 437h9v19h-9zM774 437h9v9.5h-9zM805 437h1v10h-1zM805 446h1v10h-1zM823 437h1v10h-1zM823 446h1v10h-1zM859 437h1v10h-1zM859 446h1v10h-1zM895 437h1v10h-1zM895 446h1v10h-1zM918 437h9v9.5h-9zM927 437h9v19h-9zM936 437h9v9.5h-9zM967 437h1v10h-1zM967 446h1v10h-1z"/>
+<text x="1116 1125 1134 1143 1152 1161 1170 1179" y="451" fill="#e8ecf4" font-weight="bold">klawisze</text>
 <rect x="0" y="456" width="9" height="19" fill="#287850"/>
 <rect x="9" y="456" width="153" height="19" fill="#fafaf4"/>
 <rect x="162" y="456" width="9" height="19" fill="#287850"/>
@@ -699,7 +705,7 @@
 <path fill="#6e7a96" d="M994 703h1v10h-1zM994 712h1v10h-1zM1255 703h1v10h-1zM1255 712h1v10h-1z"/>
 <text x="1017" y="717" fill="#e8ecf4" font-weight="bold">•</text>
 <text x="1035 1044 1053 1062 1071 1080 1089 1098" y="717" fill="#e8ecf4" font-weight="bold">Ponownie</text>
-<text x="1116 1125 1134 1143 1152 1161" y="717" fill="#e8ecf4" font-weight="bold">roz...</text>
+<text x="1116 1125 1134 1143 1152 1161" y="717" fill="#e8ecf4" font-weight="bold">rozdaj</text>
 <text x="1179 1188 1197 1206 1215 1224 1233" y="717" fill="#e8ecf4" font-weight="bold">Shift+D</text>
 <rect x="0" y="722" width="1260" height="19" fill="#242a3a"/>
 <path fill="#6e7a96" d="M994 722h1v10h-1zM994 731h1v10h-1zM1255 722h1v10h-1zM1255 731h1v10h-1z"/>
@@ -722,20 +728,23 @@
 <text x="216 225 234 243 252 261" y="755" fill="#e8ecf4">szybki</text>
 <text x="279 288 297 306" y="755" fill="#e8ecf4">ruch</text>
 <text x="324" y="755" fill="#e8ecf4">|</text>
-<text x="342 351 360 369 378 387 396 405" y="755" fill="#8cbeff">Shift+R:</text>
-<text x="423 432" y="755" fill="#e8ecf4">od</text>
-<text x="450 459 468 477" y="755" fill="#e8ecf4">nowa</text>
-<text x="495" y="755" fill="#e8ecf4">|</text>
-<text x="513 522" y="755" fill="#8cbeff">o:</text>
-<text x="540 549 558 567 576" y="755" fill="#e8ecf4">opcje</text>
-<text x="594" y="755" fill="#e8ecf4">|</text>
-<text x="612 621" y="755" fill="#8cbeff">p:</text>
-<text x="639 648 657 666 675" y="755" fill="#e8ecf4">pauza</text>
-<text x="693" y="755" fill="#e8ecf4">|</text>
-<text x="711 720" y="755" fill="#8cbeff">v:</text>
-<text x="738 747 756 765 774" y="755" fill="#e8ecf4">ruchy</text>
-<text x="792" y="755" fill="#e8ecf4">|</text>
-<text x="810 819 828 837" y="755" fill="#8cbeff">Esc:</text>
-<text x="855 864 873 882" y="755" fill="#e8ecf4">menu</text>
+<text x="342 351" y="755" fill="#8cbeff">i:</text>
+<text x="369 378 387" y="755" fill="#e8ecf4">jak</text>
+<text x="405 414 423 432" y="755" fill="#e8ecf4">grać</text>
+<text x="450" y="755" fill="#e8ecf4">|</text>
+<text x="468 477" y="755" fill="#8cbeff">o:</text>
+<text x="495 504 513 522 531" y="755" fill="#e8ecf4">opcje</text>
+<text x="549" y="755" fill="#e8ecf4">|</text>
+<text x="567 576" y="755" fill="#8cbeff">p:</text>
+<text x="594 603 612 621 630" y="755" fill="#e8ecf4">pauza</text>
+<text x="648" y="755" fill="#e8ecf4">|</text>
+<text x="666 675" y="755" fill="#8cbeff">v:</text>
+<text x="693 702 711 720 729" y="755" fill="#e8ecf4">ruchy</text>
+<text x="747" y="755" fill="#e8ecf4">|</text>
+<text x="765 774" y="755" fill="#8cbeff">?:</text>
+<text x="792 801 810 819 828 837 846 855" y="755" fill="#e8ecf4">klawisze</text>
+<text x="873" y="755" fill="#e8ecf4">|</text>
+<text x="891 900 909 918" y="755" fill="#8cbeff">Esc:</text>
+<text x="936 945 954 963" y="755" fill="#e8ecf4">menu</text>
 </g>
 </svg>

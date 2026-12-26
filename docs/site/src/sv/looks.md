@@ -1,7 +1,11 @@
 # Kort, teman och ljud
 
 Allt på den här sidan finns i **Inställningar**. Fliken **Populärt** samlar det som folk ändrar oftast. På flikarna med
-bilder visar en förhandsvisning en ändring innan du bekräftar den.
+bilder visar en förhandsvisning hur ditt val ser ut.
+
+Varje ändring gäller direkt och sparas direkt. Märket `•` står bredvid varje inställning som du har ändrat. Du får tillbaka
+standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller klicka på märket. **Återställ alla inställningar** på fliken
+**System** gör det för alla; bara språket och nedsatt syn finns kvar, liksom dina spel och din statistik.
 
 ## Kort
 
@@ -18,7 +22,7 @@ bilder visar en förhandsvisning en ändring innan du bekräftar den.
 ## Teman
 
 Ett tema är en uppsättning färger för hela spelet. Det finns elva: Mörkt, Ljust, Hög kontrast, Monokai, Dracula, Nord,
-Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night och Miami-dag. Sju av dem finns i [bilderna](gallery.md#themes).
+Gruvbox, Snöiga helger, Fyrverkerikväll, Tokyo Night och Miami-dag. Alla finns i [bilderna](gallery.md#themes).
 
 Du kan också göra ditt eget: lägg en fil med namnet `theme.toml` i
 [spelets mapp](questions.md#files). Den visas då i listan som **Eget**, om dess färger är tillräckligt läsbara.

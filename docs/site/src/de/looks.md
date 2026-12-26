@@ -1,7 +1,12 @@
 # Karten, Designs und Ton
 
 Alles auf dieser Seite findest du in den **Einstellungen**. Der Reiter **Beliebt** sammelt, was am häufigsten geändert
-wird. Auf den Reitern mit Bildern zeigt die Vorschau eine Änderung, bevor du sie übernimmst.
+wird. Auf den Reitern mit Bildern zeigt eine Vorschau, wie deine Wahl aussieht.
+
+Jede Änderung gilt sofort und wird sofort gespeichert. Das Zeichen `•` steht neben jeder Einstellung, die du geändert hast.
+Den Standard holst du zurück, indem du in dieser Zeile <kbd>Backspace</kbd> drückst oder das Zeichen anklickst. **Alle Einstellungen
+zurücksetzen** auf dem Reiter **System** erledigt das für alle; nur Sprache und Sehhilfemodus bleiben, ebenso deine
+Spiele und Statistiken.
 
 ## Karten
 
@@ -18,7 +23,7 @@ wird. Auf den Reitern mit Bildern zeigt die Vorschau eine Änderung, bevor du si
 ## Designs
 
 Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt elf: Dunkel, Hell, Hoher Kontrast, Monokai,
-Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night und Miami-Tag. Sieben davon stehen in den
+Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night und Miami-Tag. Alle zusammen siehst du in den
 [Bildern](gallery.md#themes).
 
 Du kannst auch ein eigenes erstellen: Lege eine Datei namens `theme.toml` in den

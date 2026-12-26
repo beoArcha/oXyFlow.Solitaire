@@ -1,7 +1,12 @@
 # Kartu, tema dan suara
 
 Semua di halaman ini ada di **Pengaturan**. Tab **Populer** mengumpulkan apa yang paling sering diubah orang. Di tab dengan
-gambar, pratinjau menunjukkan perubahan sebelum Anda menerapkannya.
+gambar, pratinjau menunjukkan tampilan pilihan Anda.
+
+Setiap perubahan langsung berlaku dan langsung disimpan. Tanda `•` muncul di samping setiap pengaturan yang Anda ubah. Untuk
+mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik tandanya. **Atur ulang semua pengaturan** di tab
+**Sistem** melakukannya untuk semuanya; hanya bahasa dan penglihatan rendah yang tetap, begitu juga permainan dan
+statistik Anda.
 
 ## Kartu
 
@@ -20,7 +25,7 @@ gambar, pratinjau menunjukkan perubahan sebelum Anda menerapkannya.
 ## Tema
 
 Tema adalah kumpulan warna untuk seluruh permainan. Ada sebelas: Gelap, Terang, Kontras tinggi, Monokai, Dracula, Nord,
-Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night dan Siang Miami. Tujuh di antaranya ada di
+Gruvbox, Liburan Bersalju, Malam Kembang Api, Tokyo Night dan Siang Miami. Semuanya ada di
 [gambar](gallery.md#themes).
 
 Anda juga bisa membuat sendiri: taruh sebuah berkas bernama `theme.toml` ke dalam

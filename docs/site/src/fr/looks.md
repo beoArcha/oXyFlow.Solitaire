@@ -1,7 +1,12 @@
 # Cartes, thèmes et son
 
 Tout cela est dans les **Paramètres**. L’onglet **Populaires** réunit ce que les gens changent le plus souvent. Sur les onglets avec
-des images, un aperçu montre un changement avant que vous le gardiez.
+des images, un aperçu montre l’effet de votre choix.
+
+Chaque changement s’applique et s’enregistre aussitôt. La marque `•` se trouve à côté de chaque réglage que vous avez modifié. Pour
+retrouver sa valeur par défaut, appuyez sur <kbd>Backspace</kbd> sur cette ligne ou cliquez sur la marque. **Réinitialiser tous les
+paramètres**, dans l’onglet **Système**, le fait pour tous ; seules la langue et la basse vision restent, ainsi que vos parties et vos
+statistiques.
 
 ## Cartes
 
@@ -18,7 +23,7 @@ des images, un aperçu montre un changement avant que vous le gardiez.
 ## Thèmes
 
 Un thème est un ensemble de couleurs pour tout le jeu. Il y en a onze : Sombre, Clair, Contraste élevé, Monokai, Dracula, Nord,
-Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night et Jour de Miami. Sept sont montrés dans les [images](gallery.md#themes).
+Gruvbox, Fêtes enneigées, Soir de feux d’artifice, Tokyo Night et Jour de Miami. Ils sont tous montrés dans les [images](gallery.md#themes).
 
 Vous pouvez aussi en créer un : mettez un fichier nommé `theme.toml` dans le
 [dossier du jeu](questions.md#files). Il apparaît alors dans la liste comme **Personnalisé**, si ses
