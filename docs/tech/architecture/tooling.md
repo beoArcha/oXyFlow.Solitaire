@@ -32,6 +32,7 @@ Commands, CI jobs, release steps and test locations live in [workflow.md](../wor
 | `cargo xtask report` | prints `target/check-result.txt` (written by every `check`) as Markdown for the PR body | local |
 | `cargo xtask-art scenarios` | builds `oxysol` with `dev-bridge` and runs `dev/scenarios/*.jsonl` at `80x24`, `100x30`, `120x40` and `160x50`; a viewport below the minimum grid is skipped for a scenario that opens entries by id, because the game takes no key below its minimum grid (`oxysol_tui::widgets::too_small`) | local, after interface changes |
 | `cargo xtask-art locale-diff [<lang>] [--ref <git-ref>]` | missing, extra and placeholder-mismatched keys of a locale against `en-US` (plural-aware) | local, translations |
+| `cargo xtask-art screenshots` | writes the pictures and animations of the player site for every offered language into `docs/site/src/img/<language>/`, and `preview.png` (1200 × 630), the picture of a shared link, which `docs/site/builder/search.js` names in the head of every page | authoring, after a change of the look |
 | `cargo xtask-art site-pages` | writes the generated controls page, the rules list page and one rules page per family for every offered language, with their nested entries in `SUMMARY.md`; a unit test compares the committed pages with the generator and names the command when stale | authoring; its test runs in every check |
 
 The commands that need the application crates or the snapshot renderer (`icon`, `locale-diff`, `screenshots`, `curated-seeds`, `win-levels`, `scenarios`, `site-pages`) sit behind

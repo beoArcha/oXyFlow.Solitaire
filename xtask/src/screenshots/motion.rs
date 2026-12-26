@@ -2,7 +2,7 @@
 
 use oxysol_core::notation::move_code;
 use oxysol_core::solver::{SolveBudget, Verdict, solve};
-use oxysol_core::{DrawCount, Session, Variant};
+use oxysol_core::{DrawCount, Move, Session, Variant};
 use oxysol_snapshot::{Grid, Options};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n::Locale;
@@ -14,8 +14,8 @@ use super::{Body, Image, ScreenshotError, headless, open, press, press_all};
 
 const SIZE: (u16, u16) = (120, 34);
 const MOVE_SEED: u64 = 7;
-const FINISH_VARIANT: Variant = Variant::Klondike(DrawCount::One);
-const FINISH_SEED: u64 = 65;
+pub(super) const FINISH_VARIANT: Variant = Variant::Klondike(DrawCount::One);
+pub(super) const FINISH_SEED: u64 = 65;
 pub(super) const CLOCK_STEP_MS: u64 = 1000;
 const STEP_FRAME_MS: u32 = 220;
 const HOLD_MS: u32 = 1800;
@@ -99,20 +99,10 @@ fn finishing_frames(locale: Locale) -> Result<Vec<Frame>, ScreenshotError> {
 /// save: only a game the program dealt itself has a row in its history, and a win without one
 /// ends in the message that saving failed.
 pub(super) fn before_the_finish(locale: Locale) -> Result<Headless, ScreenshotError> {
-    let Verdict::Winnable { moves } = solve(
-        FINISH_VARIANT,
-        FINISH_SEED,
-        SolveBudget::default_for(FINISH_VARIANT),
-    ) else {
-        return Err(ScreenshotError::NoWinningLine {
-            variant: "Klondike",
-            seed: FINISH_SEED,
-        });
-    };
     let mut h = session(locale)?;
     h.start_game(FINISH_VARIANT, Some(FINISH_SEED), true);
     let mut session = Session::new(FINISH_VARIANT, FINISH_SEED);
-    for mv in moves {
+    for mv in winning_line()? {
         if session.forced_finish().is_some() {
             break;
         }
@@ -121,4 +111,19 @@ pub(super) fn before_the_finish(locale: Locale) -> Result<Headless, ScreenshotEr
         session.apply(mv).map_err(ScreenshotError::IllegalLine)?;
     }
     Ok(h)
+}
+
+/// The moves that win the deal `FINISH_SEED`.
+pub(super) fn winning_line() -> Result<Vec<Move>, ScreenshotError> {
+    match solve(
+        FINISH_VARIANT,
+        FINISH_SEED,
+        SolveBudget::default_for(FINISH_VARIANT),
+    ) {
+        Verdict::Winnable { moves } => Ok(moves),
+        _ => Err(ScreenshotError::NoWinningLine {
+            variant: "Klondike",
+            seed: FINISH_SEED,
+        }),
+    }
 }

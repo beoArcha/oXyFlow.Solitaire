@@ -59,6 +59,8 @@ fn keyframes(number: usize, start: u32, total: u32) -> String {
     )
 }
 
+/// The cells to paint again, one more at the end of each span: a wide character covers two cells, and
+/// the grid names only the first, so the second half of an old one would stay.
 fn changed_spans(before: &Grid, after: &Grid) -> Vec<(u16, usize, usize)> {
     let mut spans = Vec::new();
     for y in 0..after.height {
@@ -71,14 +73,14 @@ fn changed_spans(before: &Grid, after: &Grid) -> Vec<(u16, usize, usize)> {
             current = match current {
                 Some((start, end)) if x < end + MERGE_GAP => Some((start, x + 1)),
                 Some(done) => {
-                    spans.push((y, done.0, done.1));
+                    spans.push((y, done.0, done.1 + 1));
                     Some((x, x + 1))
                 }
                 None => Some((x, x + 1)),
             };
         }
         if let Some((start, end)) = current {
-            spans.push((y, start, end));
+            spans.push((y, start, (end + 1).min(new.len())));
         }
     }
     spans

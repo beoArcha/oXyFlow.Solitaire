@@ -9,7 +9,7 @@ use oxysol_tui::i18n::Locale;
 use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{Headless, SavedGame};
 
-use super::{Body, Image, ScreenshotError, headless, open, press_all, type_text};
+use super::{Body, Image, ScreenshotError, headless, open, press, press_all, type_text};
 
 const SEED: u64 = 7;
 const BOARD: (u16, u16) = (140, 40);
@@ -64,6 +64,7 @@ pub fn all(locale: Locale) -> Result<Vec<Image>, ScreenshotError> {
             board(locale, ThemeId::Dark, LA_BELLE_LUCIE)?,
         ),
         still("settings", settings(locale, None)?),
+        still("settings-cards", settings_cards(locale)?),
         still("help", help(locale)?),
         still("guide", hinted(locale, ThemeId::Dark)?),
         still("achievements", achievements(locale, None)?),
@@ -100,6 +101,15 @@ pub(super) fn settings(
 ) -> Result<Headless, ScreenshotError> {
     let mut h = headless(locale, ThemeId::Dark, SCREEN, SEED, saved)?;
     open(&mut h, "settings")?;
+    Ok(h)
+}
+
+/// The tab of the cards after a change of the face style: the row has its mark, the key line names
+/// the key that brings the default back, and the preview shows the new faces.
+pub(super) fn settings_cards(locale: Locale) -> Result<Headless, ScreenshotError> {
+    let mut h = settings(locale, None)?;
+    open(&mut h, "cards")?;
+    press(&mut h, KeyCode::Right)?;
     Ok(h)
 }
 
