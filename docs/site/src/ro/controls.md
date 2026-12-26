@@ -63,7 +63,7 @@
 - **\]** — Fila următoare (Setări)
 - **\[** — Fila anterioară (Setări)
 - **p** — Ascultă (Setări)
-- **t** — Următorul timbru (Setări)
+- **t** — Următorul stil al sunetului (Setări)
 
 ## Statistici
 

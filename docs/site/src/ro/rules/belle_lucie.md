@@ -36,5 +36,5 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **Merci La Belle Lucie**
-  - O carte după ultima reîmpărțire — De două ori pe joc, apasă Shift+D sau dă clic pe locul de reîmpărțire pentru a aduna, amesteca și reîmpărți câte trei. După ultima reîmpărțire, poți extrage o singură dată o carte acoperită (merci).
+- **La Belle Lucie: mutare în plus**
+  - O carte acoperită, o dată — De două ori pe joc, apasă Shift+D sau dă clic pe locul de reîmpărțire pentru a aduna, amesteca și reîmpărți câte trei. După ultima reîmpărțire, poți extrage o singură dată o carte acoperită (merci).

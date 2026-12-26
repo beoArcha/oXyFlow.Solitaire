@@ -149,7 +149,7 @@ P8-80 moved the first eight families this way. Follow these steps in order for a
 2. **Schema type of one option:** match `opt.values`:
    - `OptionValues::Bool` → JSON Schema `{"type": "boolean"}` (`false` = index `0`, `true` = index `1`);
    - `OptionValues::Choices(choices)` → JSON Schema `{"type": "string", "enum": choices}` (default is `choices[0]`).
-3. **Unknown option vs. option of another game:** walk `Variant::ALL`, collecting every `opt` from `v.rules().options()` deduplicated by `opt.id` (this also yields all options in Gameplay tab order). For each incoming `(key, value)` in a `start` / `new_game` request for `variant`:
+3. **Unknown option vs. option of another game:** walk `Variant::ALL`, collecting every `opt` from `v.rules().options()` deduplicated by `opt.id` (this also yields all options in Rules tab order). For each incoming `(key, value)` in a `start` / `new_game` request for `variant`:
    - If `key` is not in the global set → **unknown option** error listing known names.
    - If `key` is in the global set but not in `variant.rules().options()` → **option does not belong to this variant** error listing the names in `variant.rules().options()`.
    - Otherwise map `value` to an index (`bool` -> `usize::from(b)` for `Bool`, position in `choices` for `Choices`), reject any other JSON type or string, and require `opt.apply(&mut options, index)` to return `true`.
@@ -247,7 +247,7 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 ### Settings and header from the definitions (P8-84b and c)
 
 - `Field::GameOption(OptionId)` takes the place of `GameOptionField`, which goes together with its lists of values.
-- The rows of the Gameplay tab are the definitions of all games in the order of `Variant::ALL`, each option once. That is today's order; a test pins the seven.
+- The rows of the Rules tab are the definitions of all games in the order of `Variant::ALL`, each option once. That is today's order; a test pins the seven.
 - The next value is `(index + 1) % count` and the previous one `(index + count - 1) % count`, applied with `OptionDef::apply`. The order of the definitions is the order the tab steps through today.
 - The header asks the options of the variant on the table and shows `header_keys[index]` when there is one, so an option of another game can never appear.
 

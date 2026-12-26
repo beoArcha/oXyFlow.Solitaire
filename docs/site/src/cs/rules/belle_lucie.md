@@ -36,5 +36,5 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **La Belle Lucie: merci**
-  - Jedna karta po posledním novém rozdání — Dvakrát za hru stiskněte Shift+D nebo klikněte na místo nového rozdání, čímž seberete, zamícháte a znovu rozdáte po třech. Po posledním novém rozdání můžete jednou vytáhnout jednu překrytou kartu (merci).
+- **La Belle Lucie: tah navíc**
+  - Jedna překrytá karta, jednou — Dvakrát za hru stiskněte Shift+D nebo klikněte na místo nového rozdání, čímž seberete, zamícháte a znovu rozdáte po třech. Po posledním novém rozdání můžete jednou vytáhnout jednu překrytou kartu (merci).

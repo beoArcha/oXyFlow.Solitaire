@@ -41,5 +41,5 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **Spindeln: utdelningsregel**
+- **Spindeln: dela ut en rad**
   - Även med tom kolumn — Talongen delar ett kort till varje kolumn, även medan en kolumn är tom.

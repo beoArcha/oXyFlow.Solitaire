@@ -63,7 +63,7 @@
 - **\]** — Nächster Reiter (Einstellungen)
 - **\[** — Vorheriger Reiter (Einstellungen)
 - **p** — Anhören (Einstellungen)
-- **t** — Nächste Klangfarbe (Einstellungen)
+- **t** — Nächster Klangstil (Einstellungen)
 
 ## Statistik
 

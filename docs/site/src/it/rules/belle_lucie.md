@@ -36,5 +36,5 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 
 ## Opzioni delle regole
 
-- **La Belle Lucie: merci**
-  - Una carta dopo l'ultima ridistribuzione — Due volte per partita, premi Shift+D o fai clic sullo spazio di ridistribuzione per raccogliere, mescolare e ridistribuire a gruppi di tre. Dopo l'ultima ridistribuzione puoi estrarre una carta sepolta una volta (merci).
+- **La Belle Lucie: mossa extra**
+  - Una carta sepolta, una volta — Due volte per partita, premi Shift+D o fai clic sullo spazio di ridistribuzione per raccogliere, mescolare e ridistribuire a gruppi di tre. Dopo l'ultima ridistribuzione puoi estrarre una carta sepolta una volta (merci).

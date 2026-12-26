@@ -42,8 +42,8 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **Klondike stock passes**
+- **Klondike: stock passes**
   - 3 — When the stock is empty, the waste turns back into the stock, allowing 3 passes through the stock in total.
   - 1 — Only 1 pass through the stock is allowed: when the stock runs out, the waste does not turn back into the stock.
-- **Klondike empty column**
+- **Klondike: empty column takes**
   - Any card — A run of face-up cards in order moves together. Any card or run can go to an empty column.

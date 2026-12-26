@@ -36,5 +36,5 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **La Belle Lucie: merci**
-  - Ett kort efter sista omdelningen — Två gånger per spel, tryck Shift+D eller klicka på omdelningsfältet för att samla, blanda och dela ut igen i grupper om tre. Efter den sista omdelningen får du ta ut ett begravt kort en gång (merci).
+- **La Belle Lucie: extra drag**
+  - Ett begravt kort, en gång — Två gånger per spel, tryck Shift+D eller klicka på omdelningsfältet för att samla, blanda och dela ut igen i grupper om tre. Efter den sista omdelningen får du ta ut ett begravt kort en gång (merci).

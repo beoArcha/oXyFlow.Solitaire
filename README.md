@@ -27,7 +27,7 @@ macOS. The current version is 0.8: every game plays from start to finish.
   Russian Solitaire, Alaska, Moosehide and Australian Patience), the Scorpion family (Scorpion, Wasp and Three Blind
   Mice), Golf, TriPeaks, Canfield and La Belle Lucie. The game menu groups them by family, stars the popular ones, keeps
   your favorites and finds a game as you type its name.
-- **Rules you can adjust.** Settings, Gameplay holds ten rule options: Klondike stock passes and empty column, the
+- **Rules you can adjust.** Settings, Rules holds ten rule options: Klondike stock passes and empty column, the
   Spider deal rule, 1 to 4 free cells for FreeCell and Baker's Game, Golf King and Ace, Golf on a King, TriPeaks
   King and Ace, Canfield stock draw and column moves, and La Belle Lucie merci.
 - **Deals you can trust.** Every deal has a seed you can copy and replay. A new game can wait for a deal that a solver

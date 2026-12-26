@@ -262,7 +262,7 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
             );
         }
         let mut terminal =
-            Terminal::new(TestBackend::new(72, 30)).unwrap_or_else(|never| match never {});
+            Terminal::new(TestBackend::new(60, 30)).unwrap_or_else(|never| match never {});
         terminal
             .draw(|frame| screen.draw(frame, frame.area(), &ctx))
             .unwrap_or_else(|never| match never {});

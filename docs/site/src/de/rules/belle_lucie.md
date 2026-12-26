@@ -36,5 +36,5 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 ## Regeloptionen
 
-- **La Belle Lucie: Merci**
-  - Eine Karte nach der letzten Neuausteilung — Drücke zweimal pro Spiel Shift+D oder klicke auf das Feld für die Neuausteilung, um einzusammeln, zu mischen und in Dreiern neu auszuteilen. Nach der letzten Neuausteilung darfst du einmal eine vergrabene Karte herausnehmen (Merci).
+- **La Belle Lucie: Zusatzzug**
+  - Eine vergrabene Karte, einmal — Drücke zweimal pro Spiel Shift+D oder klicke auf das Feld für die Neuausteilung, um einzusammeln, zu mischen und in Dreiern neu auszuteilen. Nach der letzten Neuausteilung darfst du einmal eine vergrabene Karte herausnehmen (Merci).

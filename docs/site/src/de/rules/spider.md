@@ -41,5 +41,5 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 ## Regeloptionen
 
-- **Spider: Austeilregel**
+- **Spider: Reihe austeilen**
   - Auch mit leerer Spalte — Der Talon teilt eine Karte auf jede Spalte aus, auch wenn eine Spalte leer ist.

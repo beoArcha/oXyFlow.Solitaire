@@ -37,7 +37,7 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **Golf Papaz ve As**
+- **Golf: papaz ve as**
   - Komşu — Papaz ile as birbirine bağlanır: papazın üstüne as veya kız, asın üstüne papaz veya 2 gider.
-- **Golf papaz üstünde**
+- **Golf: papazdan sonra**
   - Hiçbir şey (daha zor) — Papaz ile as komşu değildir ve ıskartadaki bir papaz zinciri bitirir: papazın üstüne hiçbir şey gitmez, asın üstüne yalnızca 2 gider.

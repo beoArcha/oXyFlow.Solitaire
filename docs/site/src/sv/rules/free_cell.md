@@ -42,7 +42,7 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **FreeCell: fria celler (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game: celler (FreeCell, Baker's Game)**
   - 3 — Tre fria celler håller ett kort var. Det finns ingen talong.
   - 2 — Två fria celler håller ett kort var. Det finns ingen talong.
   - 1 — En fri cell håller ett kort. Det finns ingen talong.

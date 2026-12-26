@@ -39,5 +39,5 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 - **Golf: Rey y As**
   - Contiguos — El rey y el as enlazan entre sí: sobre un rey va un as o una reina, y sobre un as va un rey o un 2.
-- **Golf: sobre un Rey**
+- **Golf: después de un Rey**
   - Nada (más difícil) — El rey y el as no son contiguos, y un rey en el descarte corta la racha: nada va sobre un rey, y sobre un as solo un 2.

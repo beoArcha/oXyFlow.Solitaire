@@ -45,5 +45,5 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 - **Klondike: przejścia talii**
   - 3 — Gdy talia jest pusta, stos odrzuconych wraca do talii, co daje łącznie 3 przejścia przez talię.
   - 1 — Dozwolone jest tylko 1 przejście przez talię: gdy talia się skończy, stos odrzuconych nie wraca do talii.
-- **Klondike: pusta kolumna**
+- **Klondike: na pustą kolumnę**
   - Dowolna karta — Uporządkowany ciąg odkrytych kart przenosi się razem. Na pustą kolumnę można położyć dowolną kartę albo ciąg.

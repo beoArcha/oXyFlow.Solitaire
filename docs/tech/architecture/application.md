@@ -82,7 +82,7 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   the size changed (the face, family, weight and index are kept; a step passes width 0, Reset restores the start width). A refusal is
   logged at `info` and the step reports no change. `main` builds it only for `TerminalKind::ClassicConsole` and when the font can be read.
 - **Process priority (P4-13):** `Settings::process_priority` (`ProcessPriority`: `Highest`, `High`, `Normal`, `Low`,
-  `Lowest`; never real time) sits in the `Screen` tab (O-103, replacing the `Performance` group of O-96) and keeps the Interface path: a change is previewed and
+  `Lowest`; never real time) sits in the `System` tab (O-103, replacing the `Performance` group of O-96) and keeps the Interface path: a change is previewed and
   confirmed like the Interface rows. `--priority <level>` (`Cli::priority`, `DisplayDeps::priority.flag`) wins until the player changes the
   setting. `App` asks the `PriorityControl` trait (`DisplayDeps::priority`) at start and on every change of the level, once
   per level; the answer is a `PriorityOutcome` (`Applied`, `NeedsPrivileges`, `Failed`) that the row shows beside the value

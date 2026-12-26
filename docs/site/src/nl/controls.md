@@ -63,7 +63,7 @@
 - **\]** — Volgende tab (Instellingen)
 - **\[** — Vorige tab (Instellingen)
 - **p** — Luisteren (Instellingen)
-- **t** — Volgende klankkleur (Instellingen)
+- **t** — Volgende geluidsstijl (Instellingen)
 
 ## Statistieken
 

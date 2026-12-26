@@ -37,5 +37,5 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **TriPeaks Papaz ve As**
+- **TriPeaks: papaz ve as**
   - Komşu değil — Papaz ile as komşu değildir, bu yüzden başa sarma yoktur: papazın üstüne yalnızca kız, asın üstüne yalnızca 2 gider.

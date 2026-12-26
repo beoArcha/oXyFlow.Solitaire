@@ -42,8 +42,8 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **Klondike deste turu**
+- **Klondike: deste turu**
   - 3 — Deste boşaldığında ıskarta yeniden desteye döner; toplamda 3 kez deste turu yapılabilir.
   - 1 — Destede yalnızca 1 tura izin verilir: deste bittiğinde ıskarta yeniden desteye dönmez.
-- **Klondike boş sütun**
+- **Klondike: boş sütuna**
   - Her kart — Sıralı açık kartlardan oluşan bir dizi birlikte taşınır. Boş sütuna her kart veya dizi gidebilir.

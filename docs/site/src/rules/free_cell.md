@@ -42,7 +42,7 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **FreeCell free cells (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game: cells (FreeCell, Baker's Game)**
   - 3 — Three free cells hold one card each. There is no stock.
   - 2 — Two free cells hold one card each. There is no stock.
   - 1 — One free cell holds one card. There is no stock.

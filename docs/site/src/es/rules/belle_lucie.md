@@ -36,5 +36,5 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 ## Opciones de las reglas
 
-- **La Belle Lucie: merci**
-  - Una carta tras el último reparto nuevo — Dos veces por partida, pulsa Shift+D o haz clic en la casilla de nuevo reparto para reunir, mezclar y repartir de nuevo de tres en tres. Tras el último reparto nuevo, puedes extraer una carta enterrada una vez (merci).
+- **La Belle Lucie: jugada extra**
+  - Una carta enterrada, una vez — Dos veces por partida, pulsa Shift+D o haz clic en la casilla de nuevo reparto para reunir, mezclar y repartir de nuevo de tres en tres. Tras el último reparto nuevo, puedes extraer una carta enterrada una vez (merci).

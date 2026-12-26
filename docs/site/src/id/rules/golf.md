@@ -37,7 +37,7 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **Raja dan As Golf**
+- **Golf: Raja dan As**
   - Bersebelahan — Raja dan as dapat wrap-around: as atau ratu pergi ke raja, dan raja atau 2 pergi ke as.
-- **Golf pada Raja**
+- **Golf: setelah Raja**
   - Tidak ada (lebih sulit) — Raja dan as bukan tetangga, dan raja di buangan mengakhiri rantai: tidak ada yang pergi ke raja, dan hanya 2 yang pergi ke as.

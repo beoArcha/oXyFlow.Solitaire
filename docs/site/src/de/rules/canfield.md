@@ -43,5 +43,5 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 - **Canfield: Karten ziehen**
   - 1 ziehen — Der Talon legt jeweils eine Karte offen ab. Ist der Talon leer, wird der Stapel beliebig oft umgedreht.
-- **Canfield: Spaltenzüge**
+- **Canfield: Spalten bewegen**
   - Teil einer Spalte — Jede geordnete Reihe vom oberen Ende einer Spalte darf auf eine andere Spalte bewegt werden.

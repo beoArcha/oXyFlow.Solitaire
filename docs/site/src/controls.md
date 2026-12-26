@@ -63,7 +63,7 @@
 - **\]** — Next tab (Settings)
 - **\[** — Previous tab (Settings)
 - **p** — Listen (Settings)
-- **t** — Next timbre (Settings)
+- **t** — Next sound style (Settings)
 
 ## Statistics
 

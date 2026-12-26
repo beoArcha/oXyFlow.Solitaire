@@ -63,7 +63,7 @@
 - **\]** — Tab berikutnya (Pengaturan)
 - **\[** — Tab sebelumnya (Pengaturan)
 - **p** — Dengar (Pengaturan)
-- **t** — Timbre berikutnya (Pengaturan)
+- **t** — Gaya suara berikutnya (Pengaturan)
 
 ## Statistik
 

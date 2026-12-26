@@ -45,5 +45,5 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 - **Klondike: Talon-Durchgänge**
   - 3 — Ist der Talon leer, wird der Ablagestapel wieder zum Talon, insgesamt sind 3 Durchgänge durch den Talon erlaubt.
   - 1 — Es ist nur 1 Durchgang durch den Talon erlaubt: Ist der Talon leer, wird der Ablagestapel nicht wieder zum Talon.
-- **Klondike: leere Spalte**
+- **Klondike: in leere Spalte**
   - Jede Karte — Eine Folge geordneter offener Karten bewegt sich gemeinsam. Jede Karte oder Folge darf auf eine leere Spalte gelegt werden.

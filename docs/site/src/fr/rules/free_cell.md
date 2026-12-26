@@ -42,7 +42,7 @@ Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construit
 
 ## Options des règles
 
-- **FreeCell : cellules libres (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game : cellules (FreeCell, Baker's Game)**
   - 3 — Trois cellules libres accueillent une carte chacune. Il n'y a pas de pioche.
   - 2 — Deux cellules libres accueillent une carte chacune. Il n'y a pas de pioche.
   - 1 — Une cellule libre accueille une carte. Il n'y a pas de pioche.
