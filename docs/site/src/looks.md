@@ -4,8 +4,8 @@ Everything on this page is in **Settings**. The tab **Popular** gathers what peo
 pictures a preview shows how your choice looks.
 
 Every change counts at once and is saved at once. The mark `•` stands beside every setting that you have changed. To bring its
-default back, press <kbd>Backspace</kbd> on that row or click the mark. **Reset all settings** on the tab **System** does this for all of them;
-only your language and low vision stay, together with your games and statistics.
+default back, press <kbd>Backspace</kbd> on that row or click the mark. **Reset all settings** on the tab **System** does this for all of them.
+Your language, low vision, favorites, statistics, achievements and saved game stay.
 
 ## Cards
 
@@ -47,6 +47,6 @@ The tab **Sound** has a switch and a volume for the music, the sounds of the gam
 - **Music:** jazz, pop, electro, calm and winter holidays. The winter pieces are carols and are off until you turn them
   on. The music plays only during a game, or in the menus too.
 - **Win celebration:** a drum roll, trumpets, winter holidays or a random choice.
-- **Player:** hear every piece in full.
+- **Player window:** hear every piece in full.
 
 There is no sound in the Linux version without installing, or when you play over a remote (SSH) connection.

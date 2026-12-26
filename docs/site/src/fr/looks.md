@@ -5,8 +5,8 @@ des images, un aperçu montre l’effet de ton choix.
 
 Chaque changement s’applique et s’enregistre aussitôt. La marque `•` se trouve à côté de chaque réglage que tu as modifié. Pour
 retrouver sa valeur par défaut, appuie sur <kbd>Backspace</kbd> sur cette ligne ou clique sur la marque. **Réinitialiser les
-paramètres**, dans l’onglet **Système**, le fait pour tous ; seules la langue et la basse vision restent, ainsi que tes parties et tes
-statistiques.
+paramètres**, dans l’onglet **Système**, le fait pour tous. Ta langue, la basse vision, les favoris, les statistiques, les succès et la
+partie enregistrée restent.
 
 ## Cartes
 

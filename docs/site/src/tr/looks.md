@@ -5,7 +5,7 @@ sekmelerde önizleme, seçiminizin nasıl göründüğünü gösterir.
 
 Her değişiklik hemen geçerli olur ve hemen kaydedilir. Değiştirdiğiniz her ayarın yanında `•` işareti durur. Varsayılan değeri geri
 getirmek için o satırda <kbd>Backspace</kbd> tuşuna basın veya işarete tıklayın. **Sistem** sekmesindeki **Tüm ayarları sıfırla** bunu
-hepsi için yapar; yalnızca dil ve az görme ayarı ile oyunlarınız ve istatistikleriniz kalır.
+hepsi için yapar. Dil, az görme, favoriler, istatistikler, başarımlar ve kayıtlı oyun kalır.
 
 ## Kartlar
 

@@ -6,7 +6,7 @@ cel mai des.
 
 Fiecare schimbare se aplică imediat și se salvează imediat. Semnul `•` apare lângă fiecare setare pe care ai schimbat-o. Ca să
 revii la valoarea implicită, apasă <kbd>Backspace</kbd> pe acel rând sau dă clic pe semn. **Resetează toate setările** din fila **Sistem**
-face asta pentru toate; rămân doar limba și vederea scăzută, precum și partidele și statisticile tale.
+face asta pentru toate. Rămân limba, vederea scăzută, favoritele, statisticile, realizările și jocul salvat.
 
 ## Cărți
 

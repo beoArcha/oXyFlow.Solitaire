@@ -4,7 +4,7 @@ Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie 
 
 Ogni modifica vale subito e viene salvata subito. Il segno `•` compare accanto a ogni impostazione che hai cambiato. Per tornare al
 valore predefinito, premi <kbd>Backspace</kbd> su quella riga o fai clic sul segno. **Ripristina tutte le impostazioni**, nella scheda
-**Sistema**, lo fa per tutte; restano solo la lingua e l'ipovisione, oltre alle tue partite e alle statistiche.
+**Sistema**, lo fa per tutte. Restano la lingua, l'ipovisione, i preferiti, le statistiche, gli obiettivi e la partita salvata.
 
 ## Carte
 
