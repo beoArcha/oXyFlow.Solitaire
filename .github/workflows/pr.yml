@@ -92,6 +92,9 @@ jobs:
       - name: Build the site
         if: steps.filter.outputs.site == 'true'
         run: node docs/site/build.js
+      - name: Test the built site
+        if: steps.filter.outputs.site == 'true'
+        run: node --test docs/site/site-book.test.js
       - name: Check internal links and fragments
         if: steps.filter.outputs.site == 'true'
         run: node docs/site/check-links.js --html docs/site/book

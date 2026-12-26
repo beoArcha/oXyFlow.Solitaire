@@ -49,6 +49,10 @@ jobs:
         run: |
           gh release view "$TAG" --repo "$REPO" --json tagName,assets > "$RUNNER_TEMP/release.json"
           node docs/site/build.js --release "$RUNNER_TEMP/release.json"
+      - name: Test the built site
+        env:
+          SITE_RELEASE: ${{ runner.temp }}/release.json
+        run: node --test docs/site/site-book.test.js
       - name: Check internal links and fragments
         run: node docs/site/check-links.js --html docs/site/book
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

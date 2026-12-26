@@ -468,7 +468,8 @@ fails when it does not find one, so another version of mdBook usually does not w
 download page lead to the files of `sample-release.json` unless `--release <file>` names the output of
 `gh release view <tag> --json tagName,assets`, as the workflows do. The files are found by the end of their names
 (`builder/release.js`), and the build fails when a release has none or two for a button. `package` checks the same with
-`check-release.js` before anything is published. `node --test docs/site/site.test.js` runs the tests.
+`check-release.js` before anything is published. `node --test docs/site/site.test.js` runs the tests of the scripts,
+and `node --test docs/site/site-book.test.js` runs the tests of the built site.
 
 `cargo xtask-art site-pages` writes the generated pages in every offered language from the game's key table, help window, How to
 play texts and rule options, with their entries in `SUMMARY.md`; commit the result.
