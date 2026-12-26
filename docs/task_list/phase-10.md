@@ -23,7 +23,7 @@ The first release of 0.8 with the new settings (P8-02, P8-03) comes before all o
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
 | Comfort | O-259, O-260, O-262 on their own; O-210 → O-263 |
-| Settings | O-226 and O-231 on their own |
+| Settings | O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
@@ -1210,6 +1210,43 @@ only what is special to it.
   arrow as in Windows 95 is therefore out of scope.
 - **Acceptance:** the block follows the mouse without a trail in the classic console and in Windows Terminal, goes when a key is used, and
   costs no extra drawing while the mouse rests. If one of these fails, the card is closed with the reason.
+
+### O-280 — The mouse pointer says what is under it
+
+- **Owner:** Small
+- **Priority:** P3. Owner idea 2026-12-26, beside O-231.
+- **Depends on:** —
+- **Files:** `crates/tui/src/{app,caps,terminal}/**`, `crates/tui/src/widgets/**`, `docs/tech/architecture/tui.md`, tests
+- **Scope:** a hand over what can be clicked (buttons, rows, cards that can be taken), a closed hand while a card is dragged, "not allowed" over a pile that
+  refuses the dragged card, a text pointer in a text field, the usual arrow elsewhere. The terminal is asked with the sequence OSC 22 and
+  the CSS names of the pointers. Kitty and Ghostty document it; the names differ between terminals, so the game writes it only
+  to terminals known to understand it. Windows Terminal and the classic console: check first whether they do; there the arrow stays.
+- **Out of scope:** pictures of pointers of our own, which no terminal offers; the pointer is never the only sign of anything.
+- **Acceptance:** the pointer is written only when it changes; it is back to normal after leaving the game, also after a panic; a terminal
+  that does not know the sequence shows no stray characters. If Windows shows none of it, the owner decides whether the card is worth its work.
+
+### O-282 — A console font that fits the screen
+
+- **Owner:** Small
+- **Priority:** P3. Found by the review of the new settings, 2026-12-26.
+- **Depends on:** —
+- **Files:** `src/console/**`, `crates/tui/src/settings/**`, `crates/tui/src/screens/settings/**`, tests
+- **Problem:** in the classic Windows console on a small screen a font of 28 or 32 px can leave fewer than 100 × 30 cells. The game then shows only the size notice, and since
+  settings are saved at once it does so at every start. The notice names Ctrl+Minus, which helps, so nobody is locked out.
+- **Scope:** a size that leaves fewer cells than the minimum is not offered, or the largest one that fits is taken, and the player is told. The trait `Console` gets the size of the
+  screen in cells for a font; today it does not know it.
+- **Acceptance:** tests with a small and a large screen; tried by hand in a classic console, because the bridge has none.
+
+### O-281 — Settings: the Rules tab reads more easily
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-26, after the pictures of the new settings.
+- **Depends on:** the new settings of P8-02; before O-277, which adds rows to this tab
+- **Files:** `crates/tui/src/screens/settings/**`, `locales/*/settings.toml`, `docs/tech/architecture/tui.md`, tests
+- **Scope:** the owner names the points before the start. Proposed: one heading for each game family instead of the name of the game before every row; the family of
+  the running or last played game marked or first; values that say what happens ("King goes on Ace") instead of "Adjacent"; the row that differs from the usual rules
+  is seen at once; the description names the games a row applies to, also at "Winnable deals only".
+- **Acceptance:** the owner agreed to a picture; no scrolling at 100 × 30, or the headings stay with their rows; every language fits; old settings files load.
 
 ## Sound (2026-12-26)
 

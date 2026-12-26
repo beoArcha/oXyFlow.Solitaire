@@ -4,7 +4,6 @@
 //! The rules live as data in `rules.rs`; this file only runs them.
 #![allow(
     clippy::expect_used,
-    clippy::unwrap_used,
     reason = "a helper that cannot read its fixture fails the test that asked for it; \
               the test harness reports the failure per test"
 )]

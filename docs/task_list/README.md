@@ -22,8 +22,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.5.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | in progress (now) | 83 | 4 |
-| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229) the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | planned | 0 | 83 |
+| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | in progress (now) | 86 | 2 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229) the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | planned | 0 | 86 |
 | 11 | 0.10.x | Repairs after the release | What the reviews of phase 10 and the players find; its cards are written by O-273 | not planned yet | 0 | 0 |
 
 ## Roles
@@ -684,10 +684,11 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | P9-83 | Holiday music in the main menu, drawn by genre | Small + Medium | P9-66 | DONE |
 | P9-69 | Technical documents: glossaries, architecture folder, reviews, clean-up | Medium | — | DONE |
 | P8-01 | Fixes and visual polish | Medium | U-03 | DONE |
-| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-02, P9-04, P9-25, P9-74, P9-76, P9-77, P9-81, P9-82 | IN PROGRESS |
-| P8-02 | Final review | Medium | P8-01, P9-75 | IN PROGRESS |
+| P9-75 | The last refresh of the pictures and documents | Medium | P8-01, P9-02, P9-04, P9-25, P9-74, P9-76, P9-77, P9-81, P9-82 | DONE |
+| P9-84 | The site can be found: structured data, sitemap, previews | Small + User | P8-25 | DONE |
+| P8-02 | Final review | Medium | P8-01, P9-75 | DONE |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | TODO |
-| P8-03 | Stable 0.8 release that ends the phase | Small + User | F-03, P7-02, P8-25, P9-25, P9-82, P9-83 | TODO |
+| P8-03 | Stable 0.8 release that ends the phase | Small + User | F-03, P7-02, P8-25, P9-25, P9-82, P9-83, P9-84 | TODO |
 
 ### Phase 10 (0.9.x) — Seasons, comfort and clean-up
 
@@ -728,6 +729,9 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-229 | Five sliders: maximum volume, music in the game, in the menu and on a win, effects | Medium | the settings part of P8-02 | TODO |
 | O-230 | Seasons: one switch, first for Winter Holidays | Medium | O-210, the settings part of P8-02 | TODO |
 | O-231 | A block mouse pointer as in MS-DOS | Small | — | TODO |
+| O-280 | The mouse pointer says what is under it | Small | — | TODO |
+| O-281 | Settings: the Rules tab reads more easily | Small | P8-02 | TODO |
+| O-282 | A console font that fits the screen | Small | — | TODO |
 | O-232 | A picture font for the seasons: oXySol Symbols | Medium | O-230, O-233 | TODO |
 | O-233 | The list of seasons, then the list of their pictures | User | — | TODO |
 | O-234 | The fonts install with the game, and go away again | Medium | — | TODO |

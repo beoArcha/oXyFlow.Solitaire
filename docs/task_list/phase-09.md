@@ -1736,6 +1736,44 @@ card still needs get a folder of their own, and everything else that no longer h
 - **Acceptance:** a second run of both commands changes no file; `cargo xtask docs` passes; the report names the commit the pictures were
   made from. If a later fix changes what the game shows, this card opens again before F-03.
 
+### P9-84 — The site can be found: structured data, sitemap, previews
+
+- **Owner:** Small + User
+- **Priority:** P1. Owner request 2026-12-26: it was meant for this phase.
+- **Depends on:** P8-25; before P8-03
+- **Files:** `docs/site/builder/**`, `docs/site/build.js`, `docs/site/site.test.js`, `docs/site/check-links.js`, `docs/site/text/*.json`,
+  `docs/site/src/img/**` (the preview picture), `xtask/src/screenshots/**` (only to make that picture)
+- **Problem:** the site at `https://beoarcha.github.io/oXyFlow.Solitaire/` has a title, a description and `hreflang` links in sixteen languages, and nothing more
+  (checked on the live site, 2026-12-26). There is no structured data (JSON-LD), no `sitemap.xml`, no canonical address on the pages, no `x-default`, and no
+  preview for shared links. Every page of a language has the same description, so a search cannot tell Klondike from the download page.
+- **Scope:**
+  - **a. Addresses.** Every page names its canonical address, the one that its `hreflang` links use; the start page is the folder, not `index.html`, also in
+    the links of the site. `x-default` is the English page. `sitemap.xml` lists every page of every language with its twins. The page for a missing address is
+    `noindex` and is not in the sitemap.
+  - **b. JSON-LD.** Start page and download page: `SoftwareApplication` together with `VideoGame`, with name, description, `GameApplication`, the three systems, version
+    and download address from the release, price 0, language, license, source code, picture. Pages below the start page: `BreadcrumbList`. All values come from the
+    release, `metadata.toml` and the texts, never typed twice.
+  - **c. Descriptions.** Each page gets its own, made from its first paragraph, so no new text has to be translated.
+  - **d. Previews.** `og:` and `twitter:` tags on every page, and one picture of 1200 × 630 as PNG, because previews do not show SVG. It is drawn from the vector scenes
+    in the picture run of P9-75, and the tags for the picture come with it.
+  - **e. Google's proof of ownership.** The tag `google-site-verification` on the English start page and nowhere else, from one constant. The owner gave the value on
+    2026-12-26; it stays for as long as Search Console is used.
+- **Not possible or not done:** no invented rating. Google shows the box for an application only with a rating or a review, so without one the JSON-LD only describes the game.
+  Google takes a site name from the root of a domain only, and this site is in a folder. `robots.txt` would count only at the root of `beoarcha.github.io`, which this
+  repository does not own; without it everything may be read, so none is needed.
+- **Owner, in Google Search Console:** see "What to give to Google" below.
+- **Acceptance:** tests over the built site, for every language: one canonical address on each page and it exists; the `hreflang` links are mutual; the sitemap holds
+  exactly the pages that may be found; the JSON-LD parses and its version is that of the release; no two pages of a language share a description. The
+  Schema Markup Validator and Google's Rich Results Test show no syntax error on the start page, and a missing rating is the only thing the latter may name.
+
+**What to give to Google**
+
+1. In Search Console add a property of the kind "URL prefix": `https://beoarcha.github.io/oXyFlow.Solitaire/`. The kind "Domain" needs a DNS record of github.io and cannot be used.
+2. Choose "HTML tag" (done, 2026-12-26). When the site is online with the tag, press "Verify".
+3. Under "Sitemaps" send `sitemap.xml`.
+4. Under "URL inspection" ask for indexing of the English start page, the Polish one and the download page. The sitemap brings the rest.
+5. After one to two weeks look at "Pages" and at the languages in "Performance".
+
 ### P8-02 — Final review
 
 - **Owner:** Medium
@@ -1771,7 +1809,7 @@ card still needs get a folder of their own, and everything else that no longer h
 ### P8-03 — Stable 0.8 release that ends the phase
 
 - **Owner:** Small + User
-- **Depends on:** F-03, P7-02, P8-25, P9-25, P9-82, P9-83
+- **Depends on:** F-03, P7-02, P8-25, P9-25, P9-82, P9-83, P9-84
 - **Decision:** T-111
 - **Files:** `metadata.toml`, `Cargo.toml`, `Cargo.lock` (after the release)
 - **Scope:** the steps of `docs/tech/workflow.md` for a stable release. `metadata.toml` reads `0.8.0` already, so the version released is the
