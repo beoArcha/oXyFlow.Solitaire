@@ -1808,6 +1808,14 @@ card still needs get a folder of their own, and everything else that no longer h
 - **Acceptance:** a go / no-go verdict with reasons; the solver part of the P8-02 report (memory test, no verdict flips,
   node counts, performance summary) is go, or its findings are blocking items (T-70). New solvers (Scorpion family,
   Canfield, La Belle Lucie) are backlog, never blocking items.
+- **Verdict (2026-12-26): go**, for `main` at `4d938116`. The owner decides when to publish.
+  - The report of P8-02 (`docs/tech/reviews/final-review-0.8.md`) names no blocker, and its solver part passes: the worst pair of searches takes 31.64 of 32 MiB, the slowest
+    deal 2.9 s.
+  - U-03: Windows and Linux tried by the owner without remarks; macOS, SSH and PuTTY not tried, a known limitation.
+  - The first rehearsal of the release found a fault in the check of the Linux packages (O-284). The second one, run 51978374906 for 0.8.163, built every file and passed every check
+    of a package on Windows, Linux and macOS.
+  - The rehearsal leaves out the full check. The release runs it on the three systems before it publishes, and stops when one of them fails or gets no machine. GitHub was short
+    of macOS machines on that day; then the job is run again.
 
 ### P8-03 — Stable 0.8 release that ends the phase
 
