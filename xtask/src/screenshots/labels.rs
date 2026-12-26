@@ -2,7 +2,7 @@
 
 use oxysol_tui::i18n::Locale;
 
-const LABELS: [(&str, &str, &str); 31] = [
+const LABELS: [(&str, &str, &str); 32] = [
     ("menu", "The oXySol main menu", "Menu główne oXySol"),
     (
         "klondike",
@@ -25,6 +25,11 @@ const LABELS: [(&str, &str, &str); 31] = [
     ("canfield", "Canfield", "Canfield"),
     ("la-belle-lucie", "La Belle Lucie", "La Belle Lucie"),
     ("settings", "The settings screen", "Ekran ustawień"),
+    (
+        "settings-cards",
+        "The tab Cards in Settings: a mark beside a changed row, and a preview of the cards",
+        "Zakładka Karty w ustawieniach: znak przy zmienionym wierszu i podgląd kart",
+    ),
     (
         "help",
         "The help window listing every key",

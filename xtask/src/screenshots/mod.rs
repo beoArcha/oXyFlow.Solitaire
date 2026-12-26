@@ -2,6 +2,7 @@
 
 mod labels;
 mod motion;
+mod preview;
 mod stills;
 mod svg;
 #[cfg(test)]
@@ -10,6 +11,8 @@ mod tests;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::thread;
 
 use oxysol_core::MoveError;
 use oxysol_snapshot as snapshot;
@@ -25,6 +28,10 @@ use thiserror::Error;
 use svg::Frame;
 
 const IMAGE_DIR: &str = "docs/site/src/img";
+/// The picture of a shared link, one for all languages.
+const PREVIEW_FILE: &str = "preview.png";
+/// Languages drawn at the same time.
+const WORKERS: usize = 4;
 
 #[derive(Debug, Error)]
 pub enum ScreenshotError {
@@ -50,6 +57,10 @@ pub enum ScreenshotError {
     },
     #[error("the scene `{name}` produced no frames")]
     NoFrames { name: &'static str },
+    #[error("cannot draw the preview picture")]
+    Preview(#[from] snapshot::SnapshotError),
+    #[error("a worker that draws the pictures stopped")]
+    Worker,
 }
 
 pub enum Body {
@@ -139,20 +150,55 @@ fn language_folder(locale: Locale) -> &'static str {
 }
 
 pub fn run(root: &Path) -> Result<(), ScreenshotError> {
-    for locale in Locale::offered() {
-        let dir = root.join(IMAGE_DIR).join(language_folder(locale));
-        fs::create_dir_all(&dir).map_err(|source| ScreenshotError::Write {
-            path: dir.clone(),
-            source,
-        })?;
-        let mut images = stills::all(locale)?;
-        images.extend(motion::all(locale)?);
-        for image in images {
-            let path = dir.join(format!("{}.svg", image.name));
-            fs::write(&path, image.svg(locale)?)
-                .map_err(|source| ScreenshotError::Write { path, source })?;
-        }
-        println!("wrote {}", dir.display());
+    let folder = root.join(IMAGE_DIR);
+    fs::create_dir_all(&folder).map_err(|source| ScreenshotError::Write {
+        path: folder.clone(),
+        source,
+    })?;
+    write(&folder.join(PREVIEW_FILE), &preview::png()?.bytes)?;
+    let waiting = Mutex::new(Locale::offered());
+    thread::scope(|scope| {
+        let workers: Vec<_> = (0..WORKERS)
+            .map(|_| scope.spawn(|| draw_waiting(&folder, &waiting)))
+            .collect();
+        workers
+            .into_iter()
+            .try_for_each(|worker| worker.join().unwrap_or(Err(ScreenshotError::Worker)))
+    })
+}
+
+/// Draws one waiting language after another until none is left.
+fn draw_waiting(folder: &Path, waiting: &Mutex<Vec<Locale>>) -> Result<(), ScreenshotError> {
+    loop {
+        let next = waiting.lock().map_err(|_| ScreenshotError::Worker)?.pop();
+        let Some(locale) = next else {
+            return Ok(());
+        };
+        draw_language(folder, locale)?;
     }
+}
+
+fn draw_language(folder: &Path, locale: Locale) -> Result<(), ScreenshotError> {
+    let dir = folder.join(language_folder(locale));
+    fs::create_dir_all(&dir).map_err(|source| ScreenshotError::Write {
+        path: dir.clone(),
+        source,
+    })?;
+    let mut images = stills::all(locale)?;
+    images.extend(motion::all(locale)?);
+    for image in images {
+        write(
+            &dir.join(format!("{}.svg", image.name)),
+            image.svg(locale)?.as_bytes(),
+        )?;
+    }
+    println!("wrote {}", dir.display());
     Ok(())
+}
+
+fn write(path: &Path, bytes: &[u8]) -> Result<(), ScreenshotError> {
+    fs::write(path, bytes).map_err(|source| ScreenshotError::Write {
+        path: path.to_owned(),
+        source,
+    })
 }

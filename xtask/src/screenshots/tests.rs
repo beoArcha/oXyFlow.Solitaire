@@ -8,6 +8,7 @@ use ratatui::style::{Color, Style};
 
 use super::Body;
 use super::motion;
+use super::preview;
 use super::stills;
 use super::svg::{self, Frame};
 
@@ -15,6 +16,8 @@ const FG: Rgb = Rgb(200, 200, 200);
 const BG: Rgb = Rgb(10, 20, 30);
 /// Presses of Esc that skip the celebration and then close the win window.
 const SKIP_AND_CLOSE: usize = 2;
+/// Lines of the name on the main menu.
+const LOGO_ROWS: usize = 5;
 
 fn grid_of(rows: &[&str]) -> Grid {
     let width = rows
@@ -45,7 +48,7 @@ fn an_animation_draws_only_what_changed_and_loops() {
     assert!(svg.contains("@keyframes k1"));
     assert!(svg.contains("animation-duration:400ms"));
     assert_eq!(svg.matches("class=\"d\"").count(), 1);
-    assert!(svg.contains(">X</text>"));
+    assert!(svg.contains(">Xf</text>"));
     assert!(svg.contains("prefers-reduced-motion"));
 }
 
@@ -59,6 +62,21 @@ fn identical_frames_add_no_group_and_no_frames_give_nothing() {
         svg::animation(&[frame(), frame()], "x").expect("identical frames render an animation");
     assert_eq!(svg.matches("class=\"d\"").count(), 0);
     assert!(svg::animation(&[], "x").is_none());
+}
+
+#[test]
+fn an_animation_paints_over_both_cells_of_a_wide_character() {
+    let frame = |text: &str| Frame {
+        grid: grid_of(&[text]),
+        millis: 100,
+    };
+    let svg = svg::animation(&[frame("手 abcdefgh"), frame("   abcdefgh")], "x")
+        .expect("two differing frames render an animation");
+    let (_, change) = svg
+        .split_once("class=\"d\"")
+        .expect("the change has a group");
+    let both_cells = format!("width=\"{}\"", 2 * oxysol_snapshot::CELL_WIDTH);
+    assert!(change.contains(&both_cells), "{change}");
 }
 
 fn buffer_text(buffer: &Buffer) -> String {
@@ -90,7 +108,8 @@ fn stills_pick_the_named_games() {
         ("canfield", "Canfield"),
         ("la-belle-lucie", "La Belle Lucie"),
         ("achievements", "Achievements"),
-        ("settings", "Settings"),
+        ("settings", "[Popular]"),
+        ("settings-cards", "Backspace Default"),
     ];
     for (name, title) in expected {
         let image = images
@@ -106,6 +125,24 @@ fn stills_pick_the_named_games() {
             "still `{name}` does not show `{title}`:\n{text}"
         );
     }
+}
+
+/// The size is the one the pages of the site write into their tags.
+#[test]
+fn the_preview_picture_has_the_name_above_a_game_under_way() {
+    let (picture, _) = preview::picture().expect("the preview renders");
+    let text = buffer_text(&picture);
+    let (name, table) = text
+        .split_once("Ultimate Office Solitaire for the terminal")
+        .unwrap_or_else(|| panic!("no name:\n{text}"));
+    assert_eq!(
+        name.lines().filter(|line| line.contains('█')).count(),
+        LOGO_ROWS,
+        "{text}"
+    );
+    assert!(table.contains("K♣"), "{text}");
+    let png = preview::png().expect("the preview encodes");
+    assert_eq!((png.width, png.height), (1200, 630));
 }
 
 /// A saved game, so the main menu carries Resume first and every entry below it is one row lower:
