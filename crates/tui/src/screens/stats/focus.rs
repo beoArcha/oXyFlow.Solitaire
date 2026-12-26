@@ -72,6 +72,19 @@ impl StatsScreen {
         }
     }
 
+    /// Left and Right: the next button of the row, wrapping at both ends. The list keeps the focus,
+    /// because it has nothing beside it.
+    pub(super) fn step_button(&mut self, forward: bool) {
+        let Stop::Button(current) = self.stop else {
+            return;
+        };
+        let buttons = self.visible_buttons();
+        let at = buttons.iter().position(|button| *button == current);
+        if let Some(button) = at.and_then(|at| buttons.get(step(at, buttons.len(), forward))) {
+            self.stop = Stop::Button(*button);
+        }
+    }
+
     pub(super) fn press(&mut self, button: Button) -> Effect {
         match button {
             Button::Replay => self.replay(),

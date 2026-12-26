@@ -1,6 +1,6 @@
 //! The main menu: Resume (when a save exists), the new-game entries, Statistics, Achievements,
-//! Settings, How to play, Help and Quit, and the language selector in the top-left corner (first in
-//! the Tab order, before the items). "New game from seed" chooses the game first, then its seed on
+//! Settings, How to play, Help and Quit, and the language selector in the top-left corner. Tab goes
+//! from the list to the low-vision offer, if it is shown, to the selector and back. "New game from seed" chooses the game first, then its seed on
 //! the seed screen (typed, a played seed, a random replay or one of the curated levels); the menu
 //! keeps that flow to itself and returns the chosen seed in `Effect::Start`. `--seed` opens the
 //! games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
@@ -20,8 +20,6 @@ mod stages;
 #[cfg(feature = "dev")]
 mod targets;
 
-#[cfg(feature = "dev")]
-use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 use self::banner::{Banner, BannerButton};
@@ -38,14 +36,12 @@ use super::{Effect, ViewCtx};
 use crate::action::{Action, MainMenuInput, Nav, Screen};
 use crate::clock::Zone;
 use crate::i18n::Locale;
-#[cfg(feature = "dev")]
-use crate::settings::GameGroup;
-use crate::settings::Settings;
+use crate::settings::{GameGroup, Settings};
 use crate::storage::{GameRecord, StorageError};
 use crate::widgets::footer::{FooterMap, KeyHint};
 use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
-use oxysol_core::Catalog;
+use oxysol_core::{Catalog, GameFamily, Variant};
 
 #[cfg(feature = "dev")]
 pub(crate) use self::dev_state::{MENU_ITEM_TARGET, MENU_ITEMS_MODE};
@@ -63,7 +59,8 @@ pub(super) const BUTTON_GAP: &str = "   ";
 /// Localization key of the footer hint that opens the focused entry.
 pub(super) const OPEN_KEY: &str = "menu.footer.open";
 
-/// The key line of the item list. Esc asks whether to quit.
+/// The key line of the item list. Esc asks whether to quit. The Tab hint shows only while Tab goes
+/// straight to the language selector.
 pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Nav(Nav::Select), OPEN_KEY),
     (Action::Nav(Nav::FocusNext), "menu.footer.language"),
@@ -74,6 +71,15 @@ pub(crate) const FOOTER: [KeyHint; 4] = [
 /// The keys after the arrows in the key line while the language selector has the focus.
 pub(crate) const SELECTOR_FOOTER: [KeyHint; 3] = [FOOTER[0], FOOTER[2], FOOTER[3]];
 
+/// The key line while a button of the low-vision offer has the focus. Esc returns to the items,
+/// not out of the program; the Tab hint shows only while Tab goes straight to the language selector.
+pub(crate) const BANNER_FOOTER: [KeyHint; 4] = [
+    (Action::Nav(Nav::Select), "help.action.select"),
+    (Action::Nav(Nav::FocusNext), "menu.footer.language"),
+    (Action::Nav(Nav::Back), "help.action.back"),
+    (Action::Nav(Nav::Help), "help.action.help"),
+];
+
 /// The key line while the language list is open. Esc closes the list.
 pub(crate) const LANGUAGE_FOOTER: [KeyHint; 1] = [(Action::Nav(Nav::Back), "menu.footer.close")];
 
@@ -81,7 +87,7 @@ pub(crate) const LANGUAGE_FOOTER: [KeyHint; 1] = [(Action::Nav(Nav::Back), "menu
 /// the buttons of the low-vision banner.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum MenuFocus {
-    /// The language selector of the top-left corner, the first stop of the Tab order.
+    /// The language selector of the top-left corner.
     Language,
     #[default]
     Items,
@@ -195,6 +201,20 @@ impl MainMenu {
             Stage::Items => false,
             Stage::Games(picker) => picker.captures_text(),
             Stage::Seed(screen) => screen.captures_text(),
+        }
+    }
+
+    /// The family of the focused row while the list of games is shown, or of the chosen game on
+    /// the seed screen, for the Rules page.
+    pub(crate) fn focused_family(
+        &self,
+        favourites: &[Variant],
+        folded: &[GameGroup],
+    ) -> Option<GameFamily> {
+        match &self.stage {
+            Stage::Games(picker) => picker.focused_family(favourites, folded),
+            Stage::Seed(screen) => Some(screen.family()),
+            Stage::Items => None,
         }
     }
 

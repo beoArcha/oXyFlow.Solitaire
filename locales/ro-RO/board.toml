@@ -141,6 +141,8 @@ full_screen_windows_terminal = "Ecran complet: apasă F11 sau Alt+Enter"
 full_screen_linux = "Ecran complet: apasă F11"
 full_screen_macos = "Ecran complet: apasă Ctrl+Cmd+F"
 
+no_partner = "Nicio carte liberă nu dă 13 cu aceasta."
+
 [error]
 unsupported = "Mutare nepermisă: nu există în joc."
 no_such_pile = "Mutare nepermisă: nu există grămada."
@@ -336,6 +338,7 @@ covered = "Cartea e acoperită"
 empty_column = "Umple întâi coloanele goale"
 not_enough_space = "Nu e destul loc liber"
 not_a_pair = "Nu însumează 13"
+no_partner = "Nicio carte liberă nu dă 13"
 invalid_sequence = "Nu e o secvență mutabilă"
 too_many_cards = "Prea multe cărți de mutat"
 no_quick = "Nicio mutare rapidă"

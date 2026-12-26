@@ -311,6 +311,13 @@ fn scoped_keys_map_differently_per_screen() {
     );
     assert_eq!(
         action_for_key_in(&press(KeyCode::Left, KeyModifiers::NONE), Screen::Stats),
+        Some(Action::Nav(Nav::Left)),
+    );
+    assert_eq!(
+        action_for_key_in(
+            &press(KeyCode::Left, KeyModifiers::NONE),
+            Screen::Achievements
+        ),
         None,
     );
     assert_eq!(

@@ -141,6 +141,8 @@ full_screen_windows_terminal = "Pełny ekran: F11 lub Alt+Enter"
 full_screen_linux = "Pełny ekran: naciśnij F11"
 full_screen_macos = "Pełny ekran: naciśnij Ctrl+Cmd+F"
 
+no_partner = "Żadna wolna karta nie da z nią 13."
+
 [error]
 unsupported = "Zły ruch: niemożliwy w tej grze."
 no_such_pile = "Zły ruch: nie ma takiego stosu."
@@ -336,6 +338,7 @@ covered = "Karta jest przykryta"
 empty_column = "Najpierw zapełnij kolumny"
 not_enough_space = "Za mało wolnego miejsca"
 not_a_pair = "Suma nie daje 13"
+no_partner = "Żadna wolna karta nie da 13"
 invalid_sequence = "Karty nie tworzą ciągu"
 too_many_cards = "Za dużo kart"
 no_quick = "Brak szybkiego ruchu"

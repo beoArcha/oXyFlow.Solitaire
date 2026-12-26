@@ -10,6 +10,7 @@ use oxysol_core::{Move, MoveError, PileRef, Session};
 
 use super::BoardScreen;
 use super::moves::Refusal;
+use super::status;
 use crate::board_entries::Reason;
 use crate::settings::WasteKey;
 
@@ -29,6 +30,7 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::EmptyColumn => "board.moves.reason.empty_column",
         Reason::NotEnoughSpace => "board.moves.reason.not_enough_space",
         Reason::NotAPair => "board.moves.reason.not_a_pair",
+        Reason::NoPartner => "board.moves.reason.no_partner",
         Reason::InvalidSequence => "board.moves.reason.invalid_sequence",
         Reason::TooManyCards => "board.moves.reason.too_many_cards",
         Reason::Blocked => "board.moves.reason.blocked",
@@ -90,6 +92,32 @@ pub(super) fn status_key(error: &MoveError) -> &'static str {
     }
 }
 
+/// Whether `error` refuses a card that was to leave alone because it is not worth thirteen. The
+/// board asks for that only when no free card pairs with it, so the sentence names the missing
+/// partner and not a sum of two cards the player never chose.
+fn lacks_partner(mv: Move, error: &MoveError) -> bool {
+    matches!(
+        (mv, error),
+        (Move::Remove { second: None, .. }, MoveError::NotAPair)
+    )
+}
+
+/// The status sentence for `mv`, refused with `error`.
+pub(super) fn refusal_key(mv: Move, error: &MoveError) -> &'static str {
+    if lacks_partner(mv, error) {
+        status::NO_PARTNER
+    } else {
+        status_key(error)
+    }
+}
+
+fn probe_reason(session: &Session, mv: Move) -> Reason {
+    match session.probe(mv) {
+        Err(error) if lacks_partner(mv, &error) => Reason::NoPartner,
+        Ok(()) | Err(_) => engine_reason(session, &[mv]),
+    }
+}
+
 pub(super) fn pile_len(session: &Session, pile: PileRef) -> usize {
     session
         .game()
@@ -128,7 +156,7 @@ pub(super) fn select_reason(screen: &BoardScreen, session: &Session) -> Reason {
     match screen.candidates(pile, depth) {
         Ok(_) => Reason::NoTarget,
         Err(Refusal::Error(error)) => Reason::of_error(&error),
-        Err(Refusal::Probe(mv)) => engine_reason(session, &[mv]),
+        Err(Refusal::Probe(mv)) => probe_reason(session, mv),
         Err(Refusal::NoTargets) => engine_reason(session, &pick_probes(session, pile, depth)),
     }
 }

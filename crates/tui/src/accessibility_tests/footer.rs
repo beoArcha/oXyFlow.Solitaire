@@ -110,8 +110,34 @@ fn buttons_of(hints: &[KeyHint]) -> Vec<(Action, String)> {
 #[test]
 fn every_button_of_the_main_menu_does_what_its_key_does() {
     each_locale(|locale| {
-        let setup = |locale| harness(locale, Vec::new());
-        assert_clicks_match_keys(locale, &setup, &buttons_of(&MENU_FOOTER), "main menu");
+        let with_offer = |locale| harness(locale, Vec::new());
+        let without_tab: Vec<KeyHint> = MENU_FOOTER
+            .into_iter()
+            .filter(|(action, _)| *action != Action::Nav(Nav::FocusNext))
+            .collect();
+        assert_clicks_match_keys(
+            locale,
+            &with_offer,
+            &buttons_of(&without_tab),
+            "main menu with offer",
+        );
+        let without_offer = |locale| {
+            let storage = MemoryStorage {
+                settings: Some(Settings {
+                    locale,
+                    low_vision_offered: true,
+                    ..Settings::for_caps(&TRUE_COLOR)
+                }),
+                ..MemoryStorage::new()
+            };
+            Harness::with(storage, TRUE_COLOR, SIZE.0, SIZE.1)
+        };
+        assert_clicks_match_keys(
+            locale,
+            &without_offer,
+            &buttons_of(&MENU_FOOTER),
+            "main menu",
+        );
     });
 }
 

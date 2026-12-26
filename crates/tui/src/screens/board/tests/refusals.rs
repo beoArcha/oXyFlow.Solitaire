@@ -86,10 +86,7 @@ fn pyramid_names_its_own_labels_and_its_own_refusals() {
     at(&mut h, PileRef::Pyramid { row: 0, index: 0 }, 1);
     assert_eq!(select_reason(&h).as_deref(), Some("The card is covered"));
     at(&mut h, PileRef::Pyramid { row: 6, index: 0 }, 1);
-    assert_eq!(
-        select_reason(&h).as_deref(),
-        Some("They do not add up to 13")
-    );
+    assert_eq!(select_reason(&h).as_deref(), Some("No free card makes 13"));
 }
 
 #[test]
@@ -237,7 +234,9 @@ fn freecell_names_the_run_that_has_no_room() {
         Some("No target for this card")
     );
     at(&mut h, PileRef::Tableau(0), 3);
-    assert_eq!(select_reason(&h).as_deref(), Some("Too many cards to move"));
+    assert_eq!(select_reason(&h).as_deref(), Some("Not a movable run"));
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.error.invalid_sequence"));
 }
 
 #[test]

@@ -2,7 +2,7 @@
 //! every offered locale, redeal works by key and by mouse, and merci selects one buried card with
 //! visible non-colour focus and selection marks in Unicode and ASCII.
 
-use oxysol_core::{GameOptions, MerciState, Move, Variant};
+use oxysol_core::{GameOptions, MerciState, Move, PileRef, Variant};
 
 use super::*;
 use crate::caps::ColorDepth;
@@ -144,6 +144,29 @@ fn merci_selects_one_buried_card_with_keyboard_and_shows_marks_in_ascii() {
     assert!(text.contains("Merci free") || text.contains("Merci"));
     assert!(text.contains('*'), "ASCII selection border must be visible");
     assert!(text.contains('!'), "ASCII target border must be visible");
+}
+
+#[test]
+fn down_on_the_last_card_of_a_fan_goes_on_to_the_fan_below() {
+    let options = GameOptions {
+        belle_lucie_merci: true,
+        ..GameOptions::DEFAULT
+    };
+    let mut h = sized(42, (120, 36), options);
+    h.type_char('D');
+    h.type_char('D');
+    h.lines();
+    let fan = PileRef::Tableau(0);
+    assert!(run_len(&h, fan) > 1);
+    put_cursor(&mut h, fan);
+    h.press(KeyCode::Up);
+    assert_eq!(cursor(&h), (fan, 2));
+    h.press(KeyCode::Down);
+    assert_eq!(cursor(&h), (fan, 1));
+    h.press(KeyCode::Down);
+    let (below, depth) = cursor(&h);
+    assert_ne!(below, fan);
+    assert_eq!(depth, 1);
 }
 
 #[test]

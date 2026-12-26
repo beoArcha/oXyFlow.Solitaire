@@ -1,7 +1,7 @@
 //! Screen ownership and unified dispatch: `Screens` owns each screen once and maps the active
 //! [`Screen`] tag to a borrowed view ([`Active`] / [`ActiveMut`]) in one place.
 
-use oxysol_core::{Catalog, Variant};
+use oxysol_core::{Catalog, GameFamily, Variant};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use ratatui::layout::Rect;
@@ -161,6 +161,21 @@ impl Active<'_> {
             Active::Stats(stats) => stats.focus_place(),
             Active::Achievements(achievements) => achievements.focus_place(),
             Active::Board(_) => (0, 0),
+        }
+    }
+
+    /// The family of the game the list of games has in focus, or `None` on any other screen.
+    pub(super) fn focused_family(
+        &self,
+        favourites: &[Variant],
+        folded: &[GameGroup],
+    ) -> Option<GameFamily> {
+        match self {
+            Active::MainMenu(menu) => menu.focused_family(favourites, folded),
+            Active::GameSelect(select) => select.focused_family(favourites, folded),
+            Active::Board(_) | Active::Settings(_) | Active::Stats(_) | Active::Achievements(_) => {
+                None
+            }
         }
     }
 

@@ -144,6 +144,36 @@ fn a_covered_card_or_a_card_without_a_partner_is_refused_by_the_engine() {
 }
 
 #[test]
+fn a_free_card_without_a_partner_says_that_nothing_makes_thirteen_with_it() {
+    let ways: [fn(&mut Harness); 2] = [|h| h.press(KeyCode::Enter), |h| h.type_char('a')];
+    for way in ways {
+        let mut h = start(RELAXED, PAIR_SEED);
+        let lonely = (0..7).map(|index| position(6, index)).find(|pile| {
+            !legal(&h).iter().any(|mv| {
+                matches!(mv, Move::Remove { first, second }
+                    if first == pile || *second == Some(*pile))
+            })
+        });
+        let Some(lonely) = lonely else {
+            unreachable!("the deal has a free card without a partner")
+        };
+        put_cursor(&mut h, lonely);
+        way(&mut h);
+        assert_eq!(status(&h), Some("board.status.no_partner"));
+        assert!(h.text().contains("No free card makes 13 with this one."));
+        assert_eq!(moves_made(&h), 0);
+        assert_eq!(cues(&h), vec![SoundCue::Illegal]);
+    }
+}
+
+#[test]
+fn a_click_on_a_card_without_a_partner_gives_the_same_reason() {
+    let mut h = start(RELAXED, 5);
+    click_pile(&mut h, position(6, 0));
+    assert_eq!(status(&h), Some("board.status.no_partner"));
+}
+
+#[test]
 fn a_wrong_partner_is_refused_with_the_pair_message() {
     let mut h = start(RELAXED, PAIR_SEED);
     let (first, second) = (position(6, 4), position(6, 5));

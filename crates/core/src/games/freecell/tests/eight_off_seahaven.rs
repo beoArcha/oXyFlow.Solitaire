@@ -1,6 +1,6 @@
 use super::*;
 use crate::game::deal_with;
-use crate::moves::MoveError::{CountOutOfRange, NoSuchPile, NotEnoughSpace, TargetRejects};
+use crate::moves::MoveError::{InvalidSequence, NoSuchPile, NotEnoughSpace, TargetRejects};
 use crate::rng::SplitMix64;
 use crate::rules::{RunTarget, freecell_run_capacity};
 use std::collections::HashSet;
@@ -170,11 +170,7 @@ fn cells_accept_cards_when_emptied_and_missing_piles_are_rejected() {
     assert_rejected(&eight_off, transfer(tab(0), tab(8), 1), NoSuchPile(tab(8)));
 
     let mut seahaven = FreeCell::deal(FreeCellRules::SeahavenTowers, 1);
-    assert_rejected(
-        &seahaven,
-        transfer(tab(0), tab(9), 2),
-        CountOutOfRange { count: 2 },
-    );
+    assert_rejected(&seahaven, transfer(tab(0), tab(9), 2), InvalidSequence);
     assert_rejected(&seahaven, transfer(tab(0), cell(4), 1), NoSuchPile(cell(4)));
     assert_rejected(&seahaven, transfer(tab(0), tab(10), 1), NoSuchPile(tab(10)));
     assert_accepted(&mut seahaven, transfer(tab(0), cell(0), 1));

@@ -6,7 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::support::{open_stats, three_games};
 use crate::action::Screen;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::Harness;
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::widgets::focus::marked_text;
 
 const REPLAY: &str = "[ Play this seed again ]";
@@ -106,4 +106,63 @@ fn without_games_the_list_and_back_are_the_only_stops() {
     assert_eq!(focused(&mut h).as_deref(), Some(BACK));
     h.press(KeyCode::Tab);
     assert_eq!(focused(&mut h), None);
+}
+
+#[test]
+fn left_and_right_move_between_the_buttons_and_leave_the_list_alone() {
+    let mut h = open_stats(three_games(), 100, 30);
+    h.press(KeyCode::Right);
+    h.press(KeyCode::Left);
+    assert!(on_list(focused(&mut h)));
+    h.press(KeyCode::Tab);
+    for label in [COPY, CHECK, CHECK_ALL, BACK, REPLAY] {
+        h.press(KeyCode::Right);
+        assert!(on_button(focused(&mut h), label), "{label}");
+    }
+    for label in [BACK, CHECK_ALL, CHECK, COPY, REPLAY] {
+        h.press(KeyCode::Left);
+        assert!(on_button(focused(&mut h), label), "{label}");
+    }
+}
+
+#[test]
+fn the_chosen_game_keeps_a_mark_without_color_while_a_button_has_the_focus() {
+    for (caps, mark) in [(TRUE_COLOR, "● "), (PLAIN, "* ")] {
+        let mut h = Harness::with(three_games(), caps, 100, 30);
+        h.open_menu_entry("stats");
+        h.press(KeyCode::Down);
+        let chosen = |h: &mut Harness| -> Vec<String> {
+            let lines = h.lines();
+            lines
+                .into_iter()
+                .filter(|line| line.trim_start().starts_with(mark))
+                .collect()
+        };
+        assert!(chosen(&mut h).is_empty(), "the list has the focus marker");
+        h.press(KeyCode::Tab);
+        let rows = chosen(&mut h);
+        assert_eq!(rows.len(), 1, "{rows:?}");
+        assert!(rows[0].contains("22"), "{rows:?}");
+    }
+}
+
+#[test]
+fn the_key_line_names_what_enter_does_for_the_focused_element() {
+    let mut h = open_stats(three_games(), 130, 30);
+    for label in [
+        "Play again",
+        "Play again",
+        "Copy seed",
+        "Check",
+        "Check all",
+        "Back",
+    ] {
+        let keys = h.lines().last().cloned().unwrap_or_default();
+        assert!(keys.contains(&format!("Enter {label} ")), "{label}: {keys}");
+        h.press(KeyCode::Tab);
+    }
+    let mut empty = open_stats(MemoryStorage::new(), 100, 30);
+    assert!(!empty.text().contains("Enter "));
+    empty.press(KeyCode::Tab);
+    assert!(empty.text().contains("Enter Back"));
 }

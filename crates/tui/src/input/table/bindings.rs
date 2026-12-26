@@ -21,6 +21,7 @@ const DIRECTIONAL: Scope = Scope::Screens(&[
     Screen::GameSelect,
     Screen::Board,
     Screen::Settings,
+    Screen::Stats,
 ]);
 
 const fn nav(action: Nav, scope: Scope, keys: &'static [KeySpec]) -> Binding {

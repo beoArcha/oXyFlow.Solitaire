@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Tela cheia: pressione F11 ou Alt+Enter"
 full_screen_linux = "Tela cheia: pressione F11"
 full_screen_macos = "Tela cheia: pressione Ctrl+Cmd+F"
 
+no_partner = "Nenhuma carta livre soma 13 com esta."
+
 [error]
 unsupported = "Jogada inválida: impossível neste jogo."
 no_such_pile = "Jogada inválida: monte inexistente."
@@ -335,6 +337,7 @@ covered = "A carta está coberta"
 empty_column = "Preencha as colunas vazias"
 not_enough_space = "Sem espaço livre"
 not_a_pair = "A soma não dá 13"
+no_partner = "Nenhuma carta livre soma 13"
 invalid_sequence = "Sequência não movível"
 too_many_cards = "Cartas em excesso"
 no_quick = "Sem jogada rápida aqui"

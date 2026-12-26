@@ -6,13 +6,17 @@ use ratatui::widgets::Paragraph;
 use super::banner;
 use super::items::entries;
 use super::resume;
-use super::{FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, SELECTOR_FOOTER, Stage};
+use super::{
+    BANNER_FOOTER, FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, SELECTOR_FOOTER,
+    Stage,
+};
+use crate::action::{Action, Nav};
 use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::text::{clip_end, width as text_width};
 use crate::theme::Token;
-use crate::widgets::footer::{self, Segment};
+use crate::widgets::footer::{self, KeyHint, Segment};
 use crate::widgets::logo::logo;
 use crate::widgets::menu_list::{MenuList, Row};
 
@@ -55,7 +59,17 @@ impl MainMenu {
             return footer::key_segments(&LANGUAGE_FOOTER);
         }
         if self.focus != MenuFocus::Language {
-            return footer::key_segments(&FOOTER);
+            let source = match self.focus {
+                MenuFocus::Banner(_) => BANNER_FOOTER,
+                MenuFocus::Items | MenuFocus::Language => FOOTER,
+            };
+            let hints: Vec<KeyHint> = source
+                .into_iter()
+                .filter(|(action, _)| {
+                    *action != Action::Nav(Nav::FocusNext) || self.tab_reaches_language(ctx)
+                })
+                .collect();
+            return footer::key_segments(&hints);
         }
         let mut segments = vec![footer::arrows(ctx), Segment::plain(footer::SEGMENT_GAP)];
         segments.extend(footer::key_segments(&SELECTOR_FOOTER));

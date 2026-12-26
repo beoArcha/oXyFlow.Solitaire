@@ -139,6 +139,8 @@ full_screen_windows_terminal = "全画面: F11またはAlt+Enterを押してく�
 full_screen_linux = "全画面: F11を押してください"
 full_screen_macos = "全画面: Ctrl+Cmd+Fを押してください"
 
+no_partner = "これと13になる相手カードがありません。"
+
 [error]
 unsupported = "無効な手: このゲームではできません。"
 no_such_pile = "無効な手: そのような山はありません。"
@@ -334,6 +336,7 @@ covered = "カードが覆われている"
 empty_column = "空の列を先に埋める"
 not_enough_space = "空きスペース不足"
 not_a_pair = "合計が13にならない"
+no_partner = "13になる相手がない"
 invalid_sequence = "動かせる並びではない"
 too_many_cards = "移動する枚数が多すぎる"
 no_quick = "ここでクイック移動不可"

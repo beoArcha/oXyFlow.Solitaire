@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Volledig scherm: druk op F11 of Alt+Enter"
 full_screen_linux = "Volledig scherm: druk op F11"
 full_screen_macos = "Volledig scherm: druk op Ctrl+Cmd+F"
 
+no_partner = "Geen vrije kaart maakt hiermee 13."
+
 [error]
 unsupported = "Ongeldige zet: hier niet mogelijk."
 no_such_pile = "Ongeldige zet: stapel bestaat niet."
@@ -335,6 +337,7 @@ covered = "De kaart is bedekt"
 empty_column = "Vul lege kolommen"
 not_enough_space = "Te weinig ruimte"
 not_a_pair = "De som is niet 13"
+no_partner = "Geen vrije kaart maakt 13"
 invalid_sequence = "Geen geldige reeks"
 too_many_cards = "Te veel kaarten"
 no_quick = "Geen snelle zet hier"

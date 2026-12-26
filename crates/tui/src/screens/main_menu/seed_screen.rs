@@ -20,7 +20,7 @@ use crate::storage::GameRecord;
 use crate::widgets::footer::{FooterMap, KeyHint};
 use crate::widgets::menu_list::MenuList;
 use oxysol_core::curated;
-use oxysol_core::{GameOptions, Variant};
+use oxysol_core::{GameFamily, GameOptions, Variant};
 
 /// What the seed screen asks the menu to do after an event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -153,6 +153,11 @@ impl SeedScreen {
     /// their markers but draw no focused entry.
     pub(crate) fn set_other_pane_focused(&mut self, focused: bool) {
         self.other_pane_focused = focused;
+    }
+
+    /// The family of the chosen game.
+    pub(crate) fn family(&self) -> GameFamily {
+        self.variant.family()
     }
 
     /// Whether the typing page has the focus, so that typed characters are the seed.

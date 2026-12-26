@@ -222,12 +222,12 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
     h.press(KeyCode::Enter);
     h.type_char('?');
     let lines = h.lines();
-    assert_tab_and_button_differ_without_color(
-        &h,
-        &lines,
-        "◄ Keys ►",
-        "Close [Esc]",
-        "docked keys",
+    let close_sig = strip_color_signature(&h, &lines, "Close [Esc]");
+    assert!(
+        close_sig
+            .iter()
+            .all(|(_, m)| !m.contains(Modifier::BOLD) && !m.contains(Modifier::REVERSED)),
+        "docked keys unfocused Close modifiers: {close_sig:?}"
     );
     h.press(KeyCode::F(6));
     let lines = h.lines();

@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Full screen: press F11 or Alt+Enter"
 full_screen_linux = "Full screen: press F11"
 full_screen_macos = "Full screen: press Ctrl+Cmd+F"
 
+no_partner = "No free card makes 13 with this one."
+
 [error]
 unsupported = "Illegal move: not possible in this game."
 no_such_pile = "Illegal move: no such pile."
@@ -335,6 +337,7 @@ covered = "The card is covered"
 empty_column = "Fill empty columns first"
 not_enough_space = "Not enough free space"
 not_a_pair = "They do not add up to 13"
+no_partner = "No free card makes 13"
 invalid_sequence = "Not a movable run"
 too_many_cards = "Too many cards to move"
 no_quick = "No quick move here"

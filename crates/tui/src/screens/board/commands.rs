@@ -166,7 +166,7 @@ impl BoardScreen {
             && can_step_inside
             && match dir {
                 Dir::Up => self.cursor.deeper(current),
-                Dir::Down => self.cursor.run_less(current),
+                Dir::Down => self.cursor.shallower(),
                 Dir::Left | Dir::Right => false,
             };
         if inside {

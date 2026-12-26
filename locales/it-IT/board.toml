@@ -140,6 +140,8 @@ full_screen_windows_terminal = "Schermo intero: premi F11 o Alt+Enter"
 full_screen_linux = "Schermo intero: premi F11"
 full_screen_macos = "Schermo intero: premi Ctrl+Cmd+F"
 
+no_partner = "Nessuna carta libera fa 13 con questa."
+
 [error]
 unsupported = "Mossa non valida: non possibile qui."
 no_such_pile = "Mossa non valida: pila inesistente."
@@ -335,6 +337,7 @@ covered = "La carta è coperta"
 empty_column = "Riempi le colonne vuote"
 not_enough_space = "Poco spazio libero"
 not_a_pair = "La somma non fa 13"
+no_partner = "Nessuna carta libera fa 13"
 invalid_sequence = "Sequenza non spostabile"
 too_many_cards = "Troppe carte"
 no_quick = "Nessuna mossa rapida"

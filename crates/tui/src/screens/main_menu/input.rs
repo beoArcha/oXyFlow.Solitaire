@@ -42,17 +42,19 @@ impl MainMenu {
             self.focus = MenuFocus::Language;
             return Effect::None;
         }
+        if let Some(forward) = tab_forward(action) {
+            self.focus = if forward && !ctx.settings.low_vision_offered {
+                MenuFocus::Banner(BannerButton::Yes)
+            } else {
+                MenuFocus::Language
+            };
+            return Effect::None;
+        }
         if !ctx.settings.low_vision_offered
-            && matches!(action, Nav::Down | Nav::FocusNext)
+            && action == Nav::Down
             && self.list.focus() + 1 >= entries.len()
         {
             self.focus = MenuFocus::Banner(BannerButton::Yes);
-            return Effect::None;
-        }
-        if let Some(forward) = tab_forward(action)
-            && self.leaves_list(forward, entries.len())
-        {
-            self.focus = MenuFocus::Language;
             return Effect::None;
         }
         match self.list.on_action(action, entries.len()) {
@@ -63,30 +65,33 @@ impl MainMenu {
         }
     }
 
-    fn leaves_list(&self, forward: bool, len: usize) -> bool {
-        if forward {
-            self.list.focus() + 1 >= len
-        } else {
-            self.list.focus() == 0
+    /// Whether the next Tab press gives the focus to the language selector, as the key line says.
+    pub(super) fn tab_reaches_language(&self, ctx: &ViewCtx<'_>) -> bool {
+        match self.focus {
+            MenuFocus::Items => ctx.settings.low_vision_offered,
+            MenuFocus::Banner(button) => button == BannerButton::NotNow,
+            MenuFocus::Language => false,
         }
     }
 
+    /// The selector's keys: Tab and Shift+Tab step to the neighbouring part of the menu, where the
+    /// list keeps its row; Up and Down go to the last and the first row next to it.
     fn handle_selector(&mut self, action: Nav, len: usize, ctx: &ViewCtx<'_>) -> Effect {
-        let to_last = tab_forward(action)
-            .map(|forward| !forward)
-            .or_else(|| (action == Nav::Up).then_some(true))
-            .or_else(|| (action == Nav::Down).then_some(false));
-        if let Some(last) = to_last {
-            if last && !ctx.settings.low_vision_offered {
-                let button = if action == Nav::FocusPrevious {
-                    BannerButton::NotNow
-                } else {
-                    BannerButton::Yes
-                };
-                self.focus = MenuFocus::Banner(button);
-                return Effect::None;
+        let offered = !ctx.settings.low_vision_offered;
+        if let Some(forward) = tab_forward(action) {
+            self.focus = if offered && !forward {
+                MenuFocus::Banner(BannerButton::NotNow)
+            } else {
+                MenuFocus::Items
+            };
+            return Effect::None;
+        }
+        if matches!(action, Nav::Up | Nav::Down) {
+            if offered && action == Nav::Up {
+                self.focus = MenuFocus::Banner(BannerButton::Yes);
+            } else {
+                self.select_item(action == Nav::Up, len);
             }
-            self.select_item(last, len);
             return Effect::None;
         }
         let chosen = self.picker.on_action(action, ctx.settings.locale);

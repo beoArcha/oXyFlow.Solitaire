@@ -444,6 +444,7 @@ fn every_move_error_has_a_message_in_every_locale() {
 fn every_status_key_exists_in_every_locale() {
     let keys = [
         status::NO_TARGETS,
+        status::NO_PARTNER,
         status::NOTHING_TO_UNDO,
         status::NOTHING_TO_REDO,
         status::NO_HINT,

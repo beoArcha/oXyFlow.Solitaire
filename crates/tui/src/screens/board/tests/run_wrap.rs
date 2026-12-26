@@ -54,14 +54,16 @@ fn deal_with_a_run(variant: Variant) -> (Harness, PileRef) {
 }
 
 #[test]
-fn down_on_the_top_card_selects_the_whole_run() {
+fn down_on_the_last_card_never_goes_round_to_the_top_of_the_column() {
     for variant in VARIANTS {
         let (mut h, pile) = deal_with_a_run(variant);
         put_cursor(&mut h, pile);
+        assert!(run_len(&h, pile) > 1, "{variant:?}");
         h.press(KeyCode::Down);
-        let whole = run_len(&h, pile);
-        assert!(whole > 1, "{variant:?}");
-        assert_eq!(cursor(&h), (pile, whole), "{variant:?}");
+        assert_eq!(cursor(&h).1, 1, "{variant:?}");
+        if matches!(pile, PileRef::Tableau(_)) {
+            assert_eq!(cursor(&h), (pile, 1), "{variant:?}: nothing lies below");
+        }
     }
 }
 
@@ -80,7 +82,7 @@ fn plus_at_the_deepest_card_returns_to_the_top_card() {
     for variant in VARIANTS {
         let (mut h, pile) = deal_with_a_run(variant);
         put_cursor(&mut h, pile);
-        h.press(KeyCode::Down);
+        h.type_char('-');
         h.type_char('+');
         assert_eq!(cursor(&h), (pile, 1), "{variant:?}");
     }
@@ -91,7 +93,7 @@ fn up_at_the_deepest_card_still_leaves_the_pile() {
     for variant in VARIANTS {
         let (mut h, pile) = deal_with_a_run(variant);
         put_cursor(&mut h, pile);
-        h.press(KeyCode::Down);
+        h.type_char('-');
         h.press(KeyCode::Up);
         let (left, depth) = cursor(&h);
         assert_ne!(left, pile, "{variant:?}");
@@ -100,7 +102,7 @@ fn up_at_the_deepest_card_still_leaves_the_pile() {
 }
 
 #[test]
-fn down_steps_up_the_run_and_then_wraps_to_the_whole_run() {
+fn down_steps_back_up_the_run_and_minus_goes_round_to_the_whole_run() {
     for variant in VARIANTS {
         let (mut h, pile) = deal_with_a_run(variant);
         put_cursor(&mut h, pile);
@@ -108,7 +110,7 @@ fn down_steps_up_the_run_and_then_wraps_to_the_whole_run() {
         assert_eq!(cursor(&h), (pile, 2), "{variant:?}");
         h.press(KeyCode::Down);
         assert_eq!(cursor(&h), (pile, 1), "{variant:?}");
-        h.press(KeyCode::Down);
+        h.type_char('-');
         assert_eq!(cursor(&h), (pile, run_len(&h, pile)), "{variant:?}");
     }
 }
@@ -141,7 +143,7 @@ fn the_run_keys_are_usable_and_named_when_the_pile_has_a_run() {
             row(&mut h, "Do:").contains("+/-: change run size"),
             "{variant:?}"
         );
-        h.press(KeyCode::Down);
+        h.type_char('-');
         let whole = run_len(&h, pile);
         let now = row(&mut h, "Now:");
         assert!(now.contains(&format!("{whole} cards from")), "{now}");

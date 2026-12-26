@@ -139,6 +139,8 @@ full_screen_windows_terminal = "全屏：按 F11 或 Alt+Enter"
 full_screen_linux = "全屏：按 F11"
 full_screen_macos = "全屏：按 Ctrl+Cmd+F"
 
+no_partner = "没有可用牌能与这张牌凑成 13。"
+
 [error]
 unsupported = "无法移动：此游戏不允许这样移动。"
 no_such_pile = "无法移动：没有这个牌堆。"
@@ -334,6 +336,7 @@ covered = "这张牌被压住"
 empty_column = "请先填满空列"
 not_enough_space = "空闲空间不足"
 not_a_pair = "两张牌之和不为 13"
+no_partner = "没有可用牌能凑成 13"
 invalid_sequence = "不是可移动的序列"
 too_many_cards = "要移动的牌太多"
 no_quick = "这里没有快速移动"

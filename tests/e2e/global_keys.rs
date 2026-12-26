@@ -1,6 +1,6 @@
 //! The keys that work on every screen: help, rules and the quit question above all of them.
 
-use oxysol_core::{GameFamily, SuitCount, Variant};
+use oxysol_core::{DrawCount, GameFamily, SuitCount, Variant};
 use oxysol_tui::crossterm::event::{KeyCode, KeyModifiers};
 use oxysol_tui::widgets::overlay::{HelpTab, HelpWindow};
 use oxysol_tui::{Modal, Screen};
@@ -8,6 +8,7 @@ use tempfile::TempDir;
 
 use crate::support::board::{header_line, play_seed_five_move, start_klondike};
 use crate::support::harness::{Harness, Setup};
+use crate::support::menu::focused;
 
 const SCREENS: [Screen; 6] = [
     Screen::MainMenu,
@@ -114,6 +115,33 @@ fn j_glb_02_the_rules_open_on_the_family_of_the_running_game() {
     h.click_on("v: moves");
     h.click_on("• How to play");
     assert_rules_of(&mut h, GameFamily::Spider, "[Spider]");
+}
+
+#[test]
+fn j_glb_02_the_rules_open_on_the_focused_game_of_both_game_lists() {
+    let folder = tempfile::tempdir().expect("a folder for the database");
+    let mut h = Setup {
+        start_game: Some(Variant::Klondike(DrawCount::One)),
+        ..Setup::returning_player()
+    }
+    .open(folder.path());
+    h.press(KeyCode::Esc);
+    for entry in ["New game", "New game from seed"] {
+        h.press_until(KeyCode::Down, |h| focused(h).as_deref() == Some(entry));
+        h.press(KeyCode::Enter);
+        let spider_focused = |h: &mut Harness| {
+            h.lines()
+                .iter()
+                .any(|line| line.contains('►') && line.contains("Spider, 1 suit"))
+        };
+        h.press_until(KeyCode::Down, spider_focused);
+        h.type_char('i');
+        assert_rules_of(&mut h, GameFamily::Spider, "[Spider]");
+        h.press(KeyCode::Esc);
+        assert!(spider_focused(&mut h));
+        h.press(KeyCode::Esc);
+        assert_eq!(h.screen(), Screen::MainMenu);
+    }
 }
 
 #[test]

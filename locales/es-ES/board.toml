@@ -142,6 +142,8 @@ full_screen_windows_terminal = "Pantalla completa: pulsa F11 o Alt+Enter"
 full_screen_linux = "Pantalla completa: pulsa F11"
 full_screen_macos = "Pantalla completa: pulsa Ctrl+Cmd+F"
 
+no_partner = "Ninguna carta libre suma 13 con esta."
+
 [error]
 unsupported = "Jugada inválida: no permitida aquí."
 no_such_pile = "Jugada inválida: montón inexistente."
@@ -337,6 +339,7 @@ covered = "La carta está cubierta"
 empty_column = "Llena las columnas vacías"
 not_enough_space = "Falta espacio libre"
 not_a_pair = "No suman 13"
+no_partner = "Ninguna carta libre suma 13"
 invalid_sequence = "Secuencia no movible"
 too_many_cards = "Demasiadas cartas"
 no_quick = "Sin jugada rápida aquí"

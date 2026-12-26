@@ -1,6 +1,6 @@
 use super::*;
 use crate::game::deal_with;
-use crate::moves::MoveError::{CountOutOfRange, TargetRejects};
+use crate::moves::MoveError::{InvalidSequence, TargetRejects};
 
 #[test]
 fn bakers_game_builds_down_in_same_suit_and_refuses_other_suits() {
@@ -28,11 +28,7 @@ fn bakers_game_moves_same_suit_runs_and_refuses_alternating_runs() {
     let mut alternating = table_with(FreeCellRules::BakersGame, FreeCellCells::Four);
     alternating.columns[0] = cards("9C 7H 6S 5D");
     alternating.columns[1] = cards("8S");
-    assert_rejected(
-        &alternating,
-        transfer(tab(0), tab(1), 3),
-        CountOutOfRange { count: 3 },
-    );
+    assert_rejected(&alternating, transfer(tab(0), tab(1), 3), InvalidSequence);
 }
 
 #[test]

@@ -87,6 +87,7 @@ pub(crate) enum Reason {
     EmptyColumn,
     NotEnoughSpace,
     NotAPair,
+    NoPartner,
     InvalidSequence,
     TooManyCards,
     Blocked,

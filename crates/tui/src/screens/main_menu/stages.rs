@@ -61,24 +61,26 @@ impl MainMenu {
     }
 
     /// Turns what the game picker asked for into the menu's next stage: a chosen game opens its
-    /// seed screen when the picker was opened for "New game from seed", a started game or Back
-    /// returns to the items.
+    /// seed screen when the picker was opened for "New game from seed", and Back returns to the
+    /// items. A started game leaves the stage as it is, because the player may still say No to
+    /// giving up the saved game; [`MainMenu::show_items`] ends it once the game is on the board.
     pub(super) fn after_games(&mut self, purpose: Purpose, effect: Effect) -> Effect {
         if effect == Effect::Goto(Screen::MainMenu) {
             self.stage = Stage::Items;
             return Effect::None;
         }
-        if let Effect::Start { variant, .. } = &effect {
-            match purpose {
-                Purpose::Play => self.stage = Stage::Items,
-                Purpose::BeforeSeed => {
-                    self.stage =
-                        Stage::Seed(SeedScreen::new(*variant, self.played.of_variant(*variant)));
-                    return Effect::None;
-                }
-            }
+        if let Effect::Start { variant, .. } = &effect
+            && purpose == Purpose::BeforeSeed
+        {
+            self.stage = Stage::Seed(SeedScreen::new(*variant, self.played.of_variant(*variant)));
+            return Effect::None;
         }
         effect
+    }
+
+    /// Closes the game picker or the seed screen, so that the menu opens on its items next time.
+    pub(crate) fn show_items(&mut self) {
+        self.stage = Stage::Items;
     }
 
     /// Turns the seed screen's outcome into the menu's stage and, for a start or replay, the
@@ -90,28 +92,22 @@ impl MainMenu {
                 self.stage = Stage::Games(GameSelect::before_seed(self.catalog));
                 Effect::None
             }
-            Outcome::Start { variant, seed } => {
-                self.stage = Stage::Items;
-                Effect::Start {
-                    variant,
-                    seed: Some(seed),
-                    undo_allowed: ctx.settings.undo_allowed,
-                }
-            }
+            Outcome::Start { variant, seed } => Effect::Start {
+                variant,
+                seed: Some(seed),
+                undo_allowed: ctx.settings.undo_allowed,
+            },
             Outcome::Replay {
                 variant,
                 seed,
                 options,
                 undo_allowed,
-            } => {
-                self.stage = Stage::Items;
-                Effect::Replay {
-                    variant,
-                    seed,
-                    options,
-                    undo_allowed,
-                }
-            }
+            } => Effect::Replay {
+                variant,
+                seed,
+                options,
+                undo_allowed,
+            },
         }
     }
 }

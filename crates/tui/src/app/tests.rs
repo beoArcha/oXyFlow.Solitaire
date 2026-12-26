@@ -346,7 +346,11 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
         }
         Screen::Stats => {
             h.app.apply(Effect::Goto(Screen::Stats));
-            h.press(KeyCode::Down);
+            if matches!(action, Action::Nav(Nav::Left | Nav::Right)) {
+                h.press(KeyCode::Tab);
+            } else {
+                h.press(KeyCode::Down);
+            }
             if action == Action::Work(WorkCommand::Stop) {
                 h.solver.borrow_mut().held = true;
                 h.type_char('W');
