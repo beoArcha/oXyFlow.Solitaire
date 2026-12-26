@@ -14,8 +14,9 @@ const { parseArgs } = require('node:util');
 const { downloadPage } = require('./builder/download.js');
 const { homePage } = require('./builder/home.js');
 const { LANGUAGES, SITE, SOURCE_CODE, folderOf, textOf } = require('./builder/languages.js');
-const { finishBook, writeOldAddress } = require('./builder/pages.js');
+const { SITE_URL, finishBook, pagesIn, writeOldAddress } = require('./builder/pages.js');
 const { versionOf } = require('./builder/release.js');
+const { NOT_FOUND_PAGE, writeSitemap } = require('./builder/search.js');
 const { summaryOf } = require('./builder/summary.js');
 
 const PARALLEL_BUILDS = 4;
@@ -86,8 +87,16 @@ async function main() {
   try {
     prepare(work, release);
     await buildBooks(work, given);
-    LANGUAGES.forEach((language) => finishBook(given.out, language));
+    LANGUAGES.forEach((language) => finishBook(given.out, language, release));
     writeOldAddress(given.out);
+    writeSitemap(
+      given.out,
+      SITE_URL,
+      LANGUAGES.map((language) => ({
+        language,
+        pages: pagesIn(path.join(given.out, folderOf(language.code))).filter((page) => page !== NOT_FOUND_PAGE),
+      })),
+    );
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }

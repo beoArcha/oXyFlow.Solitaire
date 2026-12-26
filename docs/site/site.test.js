@@ -2,12 +2,14 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { downloadPage } = require('./builder/download.js');
 const { homePage } = require('./builder/home.js');
 const { LANGUAGES, SITE, folderOf, hasText, textOf } = require('./builder/languages.js');
 const { SYSTEMS, assetOf, linkedFiles } = require('./builder/release.js');
+const { headTags, jsonLdScript, readMetadata } = require('./builder/search.js');
 const { entriesOf, summaryOf } = require('./builder/summary.js');
 const { pickLanguage, systemOf } = require('./site.js');
 
@@ -63,6 +65,31 @@ test('every file of texts has the texts of the English one', () => {
   }
 });
 
+test('every language has a locale of the form language_TERRITORY', () => {
+  const expected = {
+    en: 'en_US',
+    pl: 'pl_PL',
+    de: 'de_DE',
+    es: 'es_ES',
+    fr: 'fr_FR',
+    it: 'it_IT',
+    nl: 'nl_NL',
+    'pt-br': 'pt_BR',
+    uk: 'uk_UA',
+    cs: 'cs_CZ',
+    sv: 'sv_SE',
+    tr: 'tr_TR',
+    id: 'id_ID',
+    ro: 'ro_RO',
+    zh: 'zh_CN',
+    ja: 'ja_JP',
+  };
+  for (const { code, locale } of LANGUAGES) {
+    assert.match(locale ?? '', /^[a-z]{2}_[A-Z]{2}$/, code);
+    assert.equal(locale, expected[code], code);
+  }
+});
+
 test('the book of a language has the pages of that language only', () => {
   for (const { code } of LANGUAGES) {
     const entries = entriesOf(SUMMARY, code);
@@ -82,6 +109,49 @@ test('a start page shows its version, its picture and every language', () => {
     assert.ok(fs.existsSync(path.join(SITE, 'src', 'img', language.pictures, 'klondike.svg')), language.code);
     assert.ok(LANGUAGES.every(({ name }) => page.includes(`>${name}</a>`)), language.code);
     assert.equal(page.match(/aria-current="page"/g).length, 1, language.code);
+  }
+});
+
+test('a start page links to languages by folder, not by index.html', () => {
+  for (const language of LANGUAGES) {
+    const page = homePage(language, '1.2.3');
+    assert.ok(!/href="[^"]*index\.html"/.test(page), language.code);
+    assert.ok(page.includes('href="./"') || page.includes('href="../'), language.code);
+  }
+});
+
+test('JSON-LD escapes a closing script tag', () => {
+  const data = { description: '</script><script>alert(1)</script>' };
+  const script = jsonLdScript(data);
+  assert.ok(!script.includes('</script><script>'));
+  const json = script.slice(script.indexOf('>') + 1, script.lastIndexOf('</script>'));
+  assert.deepEqual(JSON.parse(json), data);
+});
+
+test('head tags escape addresses and add x-default only when English exists', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'oxysol-seo-'));
+  try {
+    fs.mkdirSync(path.join(out, 'pl'));
+    fs.writeFileSync(path.join(out, 'pl', 'rules.html'), '');
+    const options = {
+      html: '<html><head><title>Title</title></head><body></body></html>',
+      out,
+      siteUrl: 'https://example.test/a&b/',
+      language: LANGUAGES.find((one) => one.code === 'pl'),
+      page: 'rules.html',
+      description: 'Opis',
+      metadata: readMetadata(),
+      release: RELEASE,
+    };
+    const tags = headTags(options);
+    assert.ok(!tags.includes('hreflang="x-default"'));
+    assert.ok(tags.includes('href="https://example.test/a&amp;b/pl/rules.html"'));
+    assert.ok(tags.includes('<meta property="og:url" content="https://example.test/a&amp;b/pl/rules.html">'));
+    fs.writeFileSync(path.join(out, 'rules.html'), '');
+    const withEnglish = headTags(options);
+    assert.ok(withEnglish.includes('<link rel="alternate" hreflang="x-default" href="https://example.test/a&amp;b/rules.html">'));
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
   }
 });
 

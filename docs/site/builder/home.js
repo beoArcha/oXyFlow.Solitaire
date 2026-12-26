@@ -12,14 +12,15 @@ function list(className, items) {
 
 function languageLink(language, current, up) {
   const mark = language.code === current ? ' aria-current="page"' : '';
-  return `<a href="${up}${folderOf(language.code)}index.html" lang="${language.tag}" hreflang="${language.tag}"${mark}>${language.name}</a>`;
+  const href = `${up}${folderOf(language.code)}` || './';
+  return `<a href="${href}" lang="${language.tag}" hreflang="${language.tag}"${mark}>${language.name}</a>`;
 }
 
 /** The offers to read the English start page in another language; the script of the site shows at most one. */
 function suggestions() {
   const offers = LANGUAGES.filter(({ code }) => code !== SOURCE_CODE && hasText(code)).map(({ code, tag }) => {
     const { text, open, close } = textOf(code).suggestion;
-    return `<p class="note suggestion" lang="${tag}" data-code="${code}" hidden>${text} <a href="${folderOf(code)}index.html" hreflang="${tag}">${open}</a> <button type="button">${close}</button></p>`;
+    return `<p class="note suggestion" lang="${tag}" data-code="${code}" hidden>${text} <a href="${folderOf(code)}" hreflang="${tag}">${open}</a> <button type="button">${close}</button></p>`;
   });
   return offers.join('\n');
 }
