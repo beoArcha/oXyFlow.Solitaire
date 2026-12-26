@@ -4,7 +4,7 @@
 use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, SoundField};
-use super::super::tabs::Tab;
+use super::super::tabs::{Tab, tab_keys};
 use super::{canonical_tab, focus_in_tab, is_focused_row, open_settings, switch_to_tab};
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
@@ -17,6 +17,9 @@ const LABELS: [&str; 4] = [
     "settings.pane.carried",
     "settings.pane.target",
 ];
+
+/// The card that a pane too narrow for four leaves out.
+const OPTIONAL_LABEL: &str = "settings.pane.carried";
 
 const PREVIEWED: [Field; 14] = [
     Field::Theme,
@@ -176,9 +179,9 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
 }
 
 #[test]
-fn sound_and_gameplay_show_no_pane_and_no_hidden_note_at_every_size() {
+fn tabs_without_a_look_show_no_pane_and_no_hidden_note_at_every_size() {
     for (width, height) in [(100, 30), (130, 40), (200, 60)] {
-        for tab in [Tab::Sound, Tab::Gameplay] {
+        for tab in [Tab::Sound, Tab::Gameplay, Tab::Rules, Tab::System] {
             let mut h = open_settings();
             h.resize(width, height);
             switch_to_tab(&mut h, tab);
@@ -191,12 +194,10 @@ fn sound_and_gameplay_show_no_pane_and_no_hidden_note_at_every_size() {
                 "{tab:?} {width}x{height} drew a hidden note"
             );
             let last = tab.fields().last().expect("non-empty tab");
-            if height > 30 || tab != Tab::Gameplay {
-                assert!(
-                    h.text().contains(&*t(last.label_key())),
-                    "{tab:?} {width}x{height} last row hidden"
-                );
-            }
+            assert!(
+                h.text().contains(&*t(last.label_key())),
+                "{tab:?} {width}x{height} last row hidden"
+            );
             let lines = h.lines();
             let focused = lines
                 .iter()
@@ -250,14 +251,16 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
             keys_covered: false,
         };
         let mut screen = SettingsScreen::new();
-        screen.handle(
-            &ratatui::crossterm::event::KeyEvent::new(
-                KeyCode::Tab,
-                ratatui::crossterm::event::KeyModifiers::NONE,
-            ),
-            Some(SettingsInput::Nav(Nav::FocusNext)),
-            &ctx,
-        );
+        for code in tab_keys(Tab::default().index(), Tab::Cards.index()) {
+            screen.handle(
+                &ratatui::crossterm::event::KeyEvent::new(
+                    code,
+                    ratatui::crossterm::event::KeyModifiers::NONE,
+                ),
+                Some(SettingsInput::Nav(Nav::FocusNext)),
+                &ctx,
+            );
+        }
         let mut terminal =
             Terminal::new(TestBackend::new(72, 30)).unwrap_or_else(|never| match never {});
         terminal
@@ -300,7 +303,7 @@ fn a_narrow_high_window_from_100_by_52_shows_the_preview_on_the_look_tabs_only()
                     !text.contains(&*t("settings.pane.hidden")),
                     "{locale:?} {tab:?}"
                 );
-                for key in LABELS {
+                for key in LABELS.iter().filter(|key| **key != OPTIONAL_LABEL) {
                     assert!(text.contains(&*t(key)), "{locale:?} {tab:?} {key}");
                 }
             } else {

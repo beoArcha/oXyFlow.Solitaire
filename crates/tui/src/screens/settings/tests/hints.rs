@@ -1,11 +1,9 @@
-//! The Gameplay tab: the board aids, the game options and clearing the history, with the two look
-//! aids (aura and target marks) on Cards.
+//! The rows of the board aids: on Gameplay, and the two of the look (glow and target marks) on Cards.
 
 use ratatui::crossterm::event::KeyCode;
 
-use oxysol_core::OptionId;
-
 use super::super::options::Field;
+use super::super::tab_fields::canonical_fields;
 use super::super::tabs::Tab;
 use super::{
     bare, canonical_tab, fitting_size, focus_in_tab, line_of, open_settings, switch_to_tab,
@@ -14,56 +12,14 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 
-fn aid_of(field: Field) -> Option<Aid> {
-    match field {
-        Field::Aid(aid) => Some(aid),
-        _ => None,
-    }
-}
-
 #[test]
-fn the_aid_rows_and_then_the_game_options_sit_in_their_tabs_in_this_order() {
-    let cards_aids: Vec<Aid> = Tab::Cards
-        .fields()
-        .iter()
-        .copied()
-        .filter_map(aid_of)
-        .collect();
-    let gameplay = Tab::Gameplay.fields();
-    let gameplay_aids: Vec<Aid> = gameplay.iter().copied().filter_map(aid_of).collect();
-    let all: Vec<Aid> = cards_aids.into_iter().chain(gameplay_aids).collect();
-    assert_eq!(all, Aid::ALL);
-    assert_eq!(gameplay.first(), Some(&Field::Aid(Aid::GuidePanel)));
-    let game_options = [
-        Field::Aid(Aid::QuickMove),
-        Field::Aid(Aid::WasteKey),
-        Field::Aid(Aid::NoMovesDialog),
-        Field::Aid(Aid::HintKnowledge),
-        Field::Aid(Aid::StockMemory),
-        Field::Aid(Aid::BestMove),
-        Field::WinnableOnly,
-        Field::ExportView,
-        Field::ExportFormat,
-        Field::GameOption(OptionId::KlondikePasses),
-        Field::GameOption(OptionId::KlondikeAnyEmpty),
-        Field::GameOption(OptionId::SpiderDealEmpty),
-        Field::GameOption(OptionId::FreeCellCells),
-        Field::GameOption(OptionId::GolfWrap),
-        Field::GameOption(OptionId::GolfKingStops),
-        Field::GameOption(OptionId::TriPeaksNoWrap),
-        Field::GameOption(OptionId::CanfieldDrawOne),
-        Field::GameOption(OptionId::CanfieldPartialMove),
-        Field::GameOption(OptionId::BelleLucieMerci),
-        Field::ClearHistory,
-    ];
-    assert!(gameplay.ends_with(&game_options));
-    assert!(
-        Tab::Screen
-            .fields()
-            .iter()
-            .copied()
-            .all(|field| aid_of(field).is_none())
-    );
+fn every_aid_has_a_row() {
+    for aid in Aid::ALL {
+        assert!(
+            canonical_fields().any(|field| field == Field::Aid(aid)),
+            "{aid:?}"
+        );
+    }
 }
 
 #[test]
@@ -138,11 +94,11 @@ fn the_gameplay_tab_has_the_no_moves_dialog_row_and_it_steps() {
     let mut h = open_settings();
     h.resize(140, 46);
     switch_to_tab(&mut h, Tab::Gameplay);
-    assert!(bare(&line_of(&mut h, "No moves dialog")).ends_with("On"));
+    assert!(bare(&line_of(&mut h, "Message when no move is left")).ends_with("On"));
     focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::NoMovesDialog));
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().no_moves_dialog);
-    assert!(bare(&line_of(&mut h, "No moves dialog")).ends_with("Off"));
+    assert!(bare(&line_of(&mut h, "Message when no move is left")).ends_with("Off"));
     let saved = h.storage.borrow().settings.clone();
     assert!(saved.is_some_and(|s| !s.no_moves_dialog));
 }
@@ -154,7 +110,7 @@ fn target_marks_and_the_moves_panel_have_their_own_rows() {
     switch_to_tab(&mut h, Tab::Cards);
     assert!(bare(&line_of(&mut h, "Target marks")).ends_with("On"));
     switch_to_tab(&mut h, Tab::Gameplay);
-    assert!(bare(&line_of(&mut h, "Possible moves panel")).ends_with("Off"));
+    assert!(bare(&line_of(&mut h, "Possible moves")).ends_with("Off"));
     focus_in_tab(&mut h, Tab::Cards, Field::Aid(Aid::TargetMarks));
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().target_marks);

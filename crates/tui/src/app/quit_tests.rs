@@ -448,9 +448,7 @@ fn q_types_into_focused_text_fields_instead_of_quitting() {
 
     let mut typed = Harness::new();
     typed.app.apply(Effect::Goto(Screen::Settings));
-    for _ in 0..3 {
-        typed.press(KeyCode::Tab);
-    }
+    typed.open_settings_tab("sound");
     typed.type_char('5');
     typed.type_char('q');
     assert!(!typed.app.should_quit());

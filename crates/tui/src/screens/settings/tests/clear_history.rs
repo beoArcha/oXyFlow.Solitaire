@@ -1,4 +1,4 @@
-//! Clear history and statistics in Settings (O-120): Gameplay row, confirmation modal by
+//! Clear history and statistics in Settings (O-120): System row, confirmation modal by
 //! keyboard and mouse, cancellation, soft delete across stats/played-seeds/proofs/saved-game,
 //! and 100 x 30 fit in every offered locale.
 
@@ -52,7 +52,7 @@ fn clear_history_row_opens_confirm_modal_by_keyboard_and_can_be_cancelled() {
     set_locale(Locale::EnUs);
     let mut h = Harness::with(populated_storage(), TRUE_COLOR, 120, 40);
     open_settings_from_menu(&mut h);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+    focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
 
     let line = line_of(&mut h, &t("settings.row.clear_history"));
     assert!(!line.contains('◄'));
@@ -95,7 +95,7 @@ fn confirming_clear_empties_stats_played_seeds_and_proofs_while_keeping_saved_ga
     set_locale(Locale::EnUs);
     let mut h = Harness::with(populated_storage(), TRUE_COLOR, 120, 40);
     open_settings_from_menu(&mut h);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+    focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Left);
     h.press(KeyCode::Enter);
@@ -170,7 +170,7 @@ fn clear_history_row_and_confirmation_work_by_mouse() {
     set_locale(Locale::EnUs);
     let mut h = Harness::with(populated_storage(), TRUE_COLOR, 120, 40);
     open_settings_from_menu(&mut h);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+    focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
 
     let (col, row) = h.find(&t("settings.row.clear_history")).unwrap_or_default();
     h.click(col, row);
@@ -203,7 +203,7 @@ fn a_failing_clear_history_opens_an_alert_without_dropping_history() {
     set_locale(Locale::EnUs);
     let mut h = Harness::with(populated_storage(), TRUE_COLOR, 120, 40);
     open_settings_from_menu(&mut h);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+    focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
     h.storage.borrow_mut().failing = true;
     h.press(KeyCode::Enter);
     h.press(KeyCode::Left);
@@ -235,7 +235,7 @@ fn clear_history_row_confirm_and_failure_alert_fit_100_by_30_in_every_offered_lo
                 locale,
                 ..Settings::for_caps(&caps)
             }));
-            focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+            focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
             h.press(KeyCode::Enter);
             assert!(matches!(
                 h.app.modal(),

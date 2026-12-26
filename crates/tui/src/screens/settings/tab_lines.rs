@@ -1,0 +1,118 @@
+//! The lines of a tab as they are drawn: its rows, the headings above them and the empty lines
+//! between sections. The focus counts rows and the scrolling counts lines; this is the bridge.
+
+use super::options::Field;
+use super::tab_fields::Section;
+
+/// One line of a tab's list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum TabLine {
+    Gap,
+    Heading(&'static str),
+    /// The row with this index among the rows of the tab.
+    Row(usize, Field),
+}
+
+/// The rows of a tab and the lines they are drawn on.
+#[derive(Debug)]
+pub(super) struct TabLines {
+    fields: Vec<Field>,
+    lines: Vec<TabLine>,
+}
+
+impl TabLines {
+    pub(super) fn new(sections: Vec<Section>) -> Self {
+        let mut fields = Vec::new();
+        let mut lines = Vec::new();
+        for section in sections {
+            if !lines.is_empty() {
+                lines.push(TabLine::Gap);
+            }
+            lines.extend(section.heading.map(TabLine::Heading));
+            for field in section.fields {
+                lines.push(TabLine::Row(fields.len(), field));
+                fields.push(field);
+            }
+        }
+        Self { fields, lines }
+    }
+
+    pub(super) fn fields(&self) -> &[Field] {
+        &self.fields
+    }
+
+    pub(super) fn lines(&self) -> &[TabLine] {
+        &self.lines
+    }
+
+    /// The row drawn on `line`; `None` for a heading and an empty line.
+    pub(super) fn row_at(&self, line: usize) -> Option<(usize, Field)> {
+        match self.lines.get(line)? {
+            TabLine::Row(index, field) => Some((*index, *field)),
+            TabLine::Gap | TabLine::Heading(_) => None,
+        }
+    }
+
+    /// The line of the row `index`.
+    pub(super) fn line_of(&self, index: usize) -> usize {
+        self.lines
+            .iter()
+            .position(|line| matches!(line, TabLine::Row(row, _) if *row == index))
+            .unwrap_or_default()
+    }
+
+    /// The first line that must be seen together with the row on `line`: the heading right above
+    /// it, or the row itself.
+    pub(super) fn top_of(&self, line: usize) -> usize {
+        match line.checked_sub(1).and_then(|above| self.lines.get(above)) {
+            Some(TabLine::Heading(_)) => line - 1,
+            Some(TabLine::Gap | TabLine::Row(..)) | None => line,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn two_sections() -> TabLines {
+        TabLines::new(vec![
+            Section {
+                heading: None,
+                fields: vec![Field::Theme],
+            },
+            Section {
+                heading: Some("settings.heading.terminal"),
+                fields: vec![Field::Glyphs, Field::Colors],
+            },
+        ])
+    }
+
+    #[test]
+    fn sections_are_apart_and_every_row_finds_its_line_and_back() {
+        let tab = two_sections();
+        assert_eq!(
+            tab.lines(),
+            [
+                TabLine::Row(0, Field::Theme),
+                TabLine::Gap,
+                TabLine::Heading("settings.heading.terminal"),
+                TabLine::Row(1, Field::Glyphs),
+                TabLine::Row(2, Field::Colors),
+            ]
+        );
+        for (index, field) in tab.fields().iter().enumerate() {
+            assert_eq!(tab.row_at(tab.line_of(index)), Some((index, *field)));
+        }
+        assert_eq!(tab.row_at(1), None);
+        assert_eq!(tab.row_at(2), None);
+    }
+
+    #[test]
+    fn the_first_row_of_a_section_is_seen_with_its_heading() {
+        let tab = two_sections();
+        assert_eq!(tab.top_of(3), 2);
+        assert_eq!(tab.top_of(4), 4);
+        assert_eq!(tab.top_of(0), 0);
+    }
+}

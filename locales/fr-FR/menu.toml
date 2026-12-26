@@ -115,8 +115,8 @@ no_search_hint = "Activé, mais ce jeu n'a pas de recherche : n'importe quelle d
 prompt = "Mode basse vision ? (contraste 7:1, grandes cartes, texte gras)"
 yes = "Oui"
 not_now = "Plus tard"
-accepted_notice = "Basse vision activée. Modifiable dans Paramètres, Écran."
-declined_notice = "Basse vision reste désactivée. Activable dans Paramètres, Écran."
+accepted_notice = "Basse vision activée. Modifiable dans Paramètres, Affichage."
+declined_notice = "Basse vision reste désactivée. Activable dans Paramètres, Affichage."
 
 [confirm]
 start_over_saved = "Abandonner la partie enregistrée en cours et en distribuer une nouvelle ?"

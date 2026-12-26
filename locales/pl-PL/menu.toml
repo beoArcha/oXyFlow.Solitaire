@@ -115,8 +115,8 @@ no_search_hint = "Włączone, ale ta gra nie ma szukania: może wypaść dowolne
 prompt = "Tryb słabowidzący? (kontrast 7:1, większe karty, gruby tekst)"
 yes = "Tak"
 not_now = "Nie teraz"
-accepted_notice = "Tryb słabowidzący włączony. Zmień: Ustawienia, Ekran."
-declined_notice = "Tryb słabowidzący wyłączony. Włącz: Ustawienia, Ekran."
+accepted_notice = "Tryb słabowidzący włączony. Zmień: Ustawienia, Wygląd."
+declined_notice = "Tryb słabowidzący wyłączony. Włącz: Ustawienia, Wygląd."
 
 [confirm]
 start_over_saved = "Poddać niedokończoną grę i rozdać nową?"

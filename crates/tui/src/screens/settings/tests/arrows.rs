@@ -35,6 +35,7 @@ fn arrows_in_list(h: &mut Harness) -> usize {
 fn only_the_focused_row_shows_its_value_between_arrows() {
     set_locale(Locale::EnUs);
     let mut h = open_settings();
+    focus_in_tab(&mut h, Tab::Popular, Field::Language);
     let language = format!("◄ {} ►", value(Field::Language, h.app.settings()));
     assert!(h.text().contains(&language), "{}", h.text());
     assert_eq!(arrows_in_list(&mut h), 1);

@@ -14,7 +14,7 @@ fn look_fields() -> Vec<Field> {
     Tab::Cards
         .fields()
         .iter()
-        .chain(Tab::Screen.fields())
+        .chain(Tab::Display.fields())
         .copied()
         .collect()
 }
@@ -95,9 +95,9 @@ fn the_aura_rows_cycle_their_values_in_both_directions() {
 #[test]
 fn the_aura_rows_name_their_values_in_english_and_polish() {
     let english = [
-        ("Aura color", "Theme", "Halo", "Thin"),
-        ("Aura style", "Text color", "Frame", "Thick"),
-        ("Aura size", "Selection color", "Marks only", "Thin"),
+        ("Glow color", "Theme", "Halo", "Thin"),
+        ("Glow style", "Text color", "Frame", "Thick"),
+        ("Glow width", "Selection color", "Marks only", "Thin"),
     ];
     set_locale(Locale::EnUs);
     let base = Settings::default();
@@ -123,7 +123,7 @@ fn the_aura_rows_name_their_values_in_english_and_polish() {
     assert!(
         row(Field::AuraColour, &base, true)
             .trim_start()
-            .starts_with("Kolor aury")
+            .starts_with("Kolor poświaty")
     );
     assert_eq!(value(Field::AuraStyle, &base), "Halo");
     assert_eq!(value(Field::AuraSize, &base), "Cienka");
@@ -307,7 +307,7 @@ fn xl_game(variant: Variant, size: (u16, u16)) -> Harness {
 
 fn interface_row(h: &mut Harness) -> String {
     goto_settings(h);
-    focus_in_tab(h, Tab::Screen, Field::InterfaceSize);
+    focus_in_tab(h, Tab::Display, Field::InterfaceSize);
     bare(&line_of(h, &t("settings.row.interface_size"))).to_owned()
 }
 
@@ -387,7 +387,7 @@ fn the_interface_size_note_follows_a_change_and_a_resize_with_settings_open() {
     set_locale(Locale::EnUs);
     let mut h = xl_game(Variant::Pyramid(PyramidRules::Relaxed), (100, 30));
     goto_settings(&mut h);
-    focus_in_tab(&mut h, Tab::Screen, Field::InterfaceSize);
+    focus_in_tab(&mut h, Tab::Display, Field::InterfaceSize);
     let label = t("settings.row.interface_size").into_owned();
     let row_now = |h: &mut Harness| bare(&line_of(h, &label)).to_owned();
     assert!(row_now(&mut h).ends_with("XL (using L)"));

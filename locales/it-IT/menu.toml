@@ -115,8 +115,8 @@ no_search_hint = "Attivo, ma questo gioco non ha ricerca: può uscire qualsiasi 
 prompt = "Modalità ipovisione? (contrasto 7:1, carte grandi, grassetto)"
 yes = "Sì"
 not_now = "Non ora"
-accepted_notice = "Ipovisione attiva. Cambiala in Impostazioni, Schermo."
-declined_notice = "Ipovisione resta disattiva. Attivala in Impostazioni, Schermo."
+accepted_notice = "Ipovisione attiva. Cambiala in Impostazioni, Aspetto."
+declined_notice = "Ipovisione resta disattiva. Attivala in Impostazioni, Aspetto."
 
 [confirm]
 start_over_saved = "Abbandonare la partita salvata in corso e iniziarne una nuova?"

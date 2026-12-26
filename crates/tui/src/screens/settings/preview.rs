@@ -1,5 +1,5 @@
 //! The live preview pane of the settings screen: one face-down card and three face-up cards (the
-//! focused card, a carried card and a drop target), drawn on the table of the theme by the card
+//! focused card, a carried card where there is room, and a drop target), drawn on the table of the theme by the card
 //! widget and framed by the aura painter of the board, so every look setting shows at once.
 
 use oxysol_core::{Card, CardId, PileRef, Rank, Suit};
@@ -9,7 +9,7 @@ use ratatui::text::Line;
 use ratatui::widgets::{Block, Paragraph};
 
 use super::plan::{
-    CARDS, PANE_LABEL_ROWS, PANE_TITLE_ROWS, Pane, card_gap, content_rows, content_width,
+    CARDS, PANE_LABEL_ROWS, PANE_TITLE_ROWS, Pane, card_gap, cards_in, content_rows, content_width,
 };
 use crate::i18n::t;
 use crate::layout::{BoardGeometry, CardSize, InterfaceSize, PileGeometry};
@@ -41,12 +41,23 @@ const FOCUS: u8 = 1;
 const CARRIED: u8 = 2;
 const TARGET: u8 = 3;
 
-const LABEL_KEYS: [&str; CARDS as usize] = [
-    "settings.pane.back",
-    "settings.pane.focus",
-    "settings.pane.carried",
-    "settings.pane.target",
-];
+/// The cards of a pane that holds `cards` cards, left to right.
+const fn slots(cards: u16) -> &'static [u8] {
+    if cards < CARDS {
+        &[BACK, FOCUS, TARGET]
+    } else {
+        &[BACK, FOCUS, CARRIED, TARGET]
+    }
+}
+
+const fn label_key(slot: u8) -> &'static str {
+    match slot {
+        BACK => "settings.pane.back",
+        FOCUS => "settings.pane.focus",
+        CARRIED => "settings.pane.carried",
+        _ => "settings.pane.target",
+    }
+}
 
 fn pile(slot: u8) -> PileRef {
     PileRef::Tableau(slot)
@@ -82,27 +93,31 @@ fn face_and_mark(slot: u8, ctx: &ViewCtx<'_>) -> (Face, Mark) {
 /// The largest card size the player's card-size setting allows that the pane holds.
 pub(super) fn card_size(area: Rect, rings: u16, ctx: &ViewCtx<'_>) -> CardSize {
     CardSize::largest_fit_within(ctx.settings.card_size.size(), |size| {
-        content_width(size, rings) <= area.width && content_rows(size, rings) <= area.height
+        content_width(cards_in(area.width), size, rings) <= area.width
+            && content_rows(size, rings) <= area.height
     })
 }
 
-fn card_rects(area: Rect, size: CardSize, rings: u16) -> [Rect; CARDS as usize] {
+/// Every card of the pane with its slot.
+fn card_rects(area: Rect, size: CardSize, rings: u16) -> Vec<(u8, Rect)> {
+    let cards = cards_in(area.width);
     let gap = card_gap(rings);
-    let used_width = content_width(size, rings);
+    let used_width = content_width(cards, size, rings);
     let used_rows = content_rows(size, rings);
     let left = area.x + area.width.saturating_sub(used_width) / 2 + rings;
     let top = area.y + PANE_TITLE_ROWS + area.height.saturating_sub(used_rows) / 2 + rings;
-    std::array::from_fn(|index| {
-        let offset = u16::try_from(index).unwrap_or(0) * (size.width + gap);
-        Rect::new(left + offset, top, size.width, size.height)
-    })
+    slots(cards)
+        .iter()
+        .zip((left..).step_by(usize::from(size.width + gap)))
+        .map(|(slot, x)| (*slot, Rect::new(x, top, size.width, size.height)))
+        .collect()
 }
 
-fn geometry(rects: &[Rect; CARDS as usize], size: CardSize, scale: InterfaceSize) -> BoardGeometry {
-    let piles = (0..CARDS)
-        .zip(rects)
+fn geometry(rects: &[(u8, Rect)], size: CardSize, scale: InterfaceSize) -> BoardGeometry {
+    let piles = rects
+        .iter()
         .map(|(slot, rect)| PileGeometry {
-            pile: pile(u8::try_from(slot).unwrap_or(0)),
+            pile: pile(*slot),
             slot: *rect,
             area: *rect,
             cards: vec![*rect],
@@ -140,19 +155,19 @@ fn truncated(text: &str, width: u16) -> String {
 
 fn draw_labels(
     frame: &mut Frame,
-    (area, rects): (Rect, &[Rect; CARDS as usize]),
+    (area, rects): (Rect, &[(u8, Rect)]),
     rings: u16,
     ctx: &ViewCtx<'_>,
 ) {
     let style = ctx.theme.style(Token::TableText, Token::Table);
-    let slot = rects.first().map_or(0, |rect| rect.width) + card_gap(rings);
-    for (rect, key) in rects.iter().zip(LABEL_KEYS) {
+    let slot = rects.first().map_or(0, |(_, rect)| rect.width) + card_gap(rings);
+    for (card, rect) in rects {
         let x = (rect.x + rect.width / 2)
             .saturating_sub(slot / 2)
             .max(area.x);
         let width = slot.min(area.right().saturating_sub(x));
         let area = Rect::new(x, rect.bottom() + rings, width, PANE_LABEL_ROWS);
-        let text = truncated(&t(key), slot);
+        let text = truncated(&t(label_key(*card)), slot);
         frame.render_widget(
             Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
             area,
@@ -160,7 +175,7 @@ fn draw_labels(
     }
 }
 
-/// Draws the pane into `area`: its title, the four cards with their auras, and a label under each.
+/// Draws the pane into `area`: its title, the cards with their auras, and a label under each.
 pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     let vision = ctx.theme.with_color_vision(ctx.settings.color_vision);
     let felt = vision.with_table(ctx.settings.table_colour);
@@ -185,9 +200,9 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     let rings = view.settings.aura_size.rings();
     let size = card_size(area, rings, &view);
     let rects = card_rects(area, size, rings);
-    for (slot, rect) in (0..CARDS).zip(rects) {
-        let (face, mark) = face_and_mark(u8::try_from(slot).unwrap_or(0), &view);
-        card::draw(frame.buffer_mut(), rect, face, mark, None, &view);
+    for (slot, rect) in &rects {
+        let (face, mark) = face_and_mark(*slot, &view);
+        card::draw(frame.buffer_mut(), *rect, face, mark, None, &view);
     }
     aura::draw(
         frame.buffer_mut(),

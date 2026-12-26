@@ -2,6 +2,7 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
+use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
@@ -11,16 +12,17 @@ use super::listen::{ListenDecision, draw_icon, listen_decision};
 use super::options::{Field, SoundField};
 use super::plan::SCROLLBAR_COLUMNS;
 use super::sound_rows::SLIDER_ROWS;
+use super::tab_lines::{TabLine, TabLines};
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use super::values::{
     ARROWS_FRAMING, BLOCKED_FRAMING, BoardScale, LABEL_LEADERS_GAP_COLUMNS,
-    LABEL_VALUE_GAP_COLUMNS, PLAIN_FRAMING, is_unavailable, label_width, leaders_width,
+    LABEL_VALUE_GAP_COLUMNS, PLAIN_FRAMING, RowSpace, is_unavailable, label_width, leaders_width,
     line_for_draw, widest_value_width,
 };
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
-use crate::text::width as text_width;
+use crate::text::{columns_of, width as text_width};
 use crate::theme::Token;
 use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
@@ -43,10 +45,13 @@ pub(super) struct DrawnList {
 }
 
 pub(super) struct ListView<'a> {
-    pub fields: &'a [Field],
+    pub lines: &'a TabLines,
+    /// Index of the focused row.
     pub focus: usize,
+    /// The first line drawn.
     pub first_shown: usize,
     pub columns: u16,
+    pub track_width: u16,
     pub typed: Option<&'a TypedValue>,
     pub on_sound_tab: bool,
     pub other_pane_focused: bool,
@@ -57,11 +62,20 @@ pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
     is_unavailable(field, ctx.audio_status.is_ready(), ctx.font)
 }
 
+const fn row_space(columns: u16, track_width: u16, ctx: &ViewCtx<'_>) -> RowSpace {
+    RowSpace {
+        columns,
+        facts: ctx.font,
+        unicode: ctx.glyphs.unicode,
+        track_width,
+    }
+}
+
 fn row_text(
     field: Field,
     fields: &[Field],
     focused: bool,
-    columns: u16,
+    space: RowSpace,
     typed: Option<&TypedValue>,
     board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
@@ -71,10 +85,9 @@ fn row_text(
         ctx.settings,
         ctx.audio_status.is_ready(),
         ctx.sound_styles,
-        (columns, ctx.font),
+        space,
         fields,
         focused.then(|| glyphs(ctx)),
-        ctx.glyphs.unicode,
         typed,
         board_scale,
     );
@@ -94,7 +107,7 @@ fn framing_width(field: Field, ctx: &ViewCtx<'_>) -> u16 {
 fn row_width(
     field: Field,
     widest_label: usize,
-    columns: u16,
+    space: RowSpace,
     typed: Option<&TypedValue>,
     board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
@@ -112,8 +125,7 @@ fn row_width(
         ctx.settings,
         ctx.audio_status.is_ready(),
         ctx.sound_styles,
-        (columns, ctx.font),
-        ctx.glyphs.unicode,
+        space,
         typed,
         ctx.theme.custom_palette().is_some(),
         board_scale,
@@ -125,22 +137,31 @@ fn row_width(
         .saturating_add(value)
 }
 
-/// The columns of the widest row of `fields`, never more than `columns`. Every row is measured
+/// The columns of the widest row or heading of `tab`, never more than `columns`. Every row is measured
 /// at the widest value it can take, so the width does not change while a value changes.
 pub(super) fn list_width(
-    fields: &[Field],
+    tab: Tab,
     columns: u16,
     typed: Option<&TypedValue>,
     board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
 ) -> u16 {
-    let widest_label = label_width(fields);
-    let widest = fields
+    let widest_label = label_width(tab.fields());
+    let space = row_space(columns, tab.track_width(), ctx);
+    let widest = tab
+        .lines()
+        .lines()
         .iter()
-        .map(|field| row_width(*field, widest_label, columns, typed, board_scale, ctx))
+        .map(|line| match line {
+            TabLine::Row(_, field) => {
+                row_width(*field, widest_label, space, typed, board_scale, ctx)
+            }
+            TabLine::Heading(key) => columns_of(&t(key)),
+            TabLine::Gap => 0,
+        })
         .max()
         .unwrap_or_default();
-    let reserve = if fields == Tab::Sound.fields() {
+    let reserve = if tab == Tab::Sound {
         LISTEN_RESERVE_COLUMNS
     } else {
         0
@@ -171,6 +192,17 @@ pub(super) fn draw_title(
     frame.render_widget(Paragraph::new(title).alignment(Alignment::Center), area);
 }
 
+fn draw_heading(frame: &mut Frame, area: Rect, key: &str, ctx: &ViewCtx<'_>) {
+    let style = ctx
+        .theme
+        .style(Token::Accent, Token::Background)
+        .add_modifier(Modifier::BOLD);
+    frame.render_widget(
+        Paragraph::new(Line::styled(t(key).into_owned(), style)),
+        area,
+    );
+}
+
 pub(super) fn draw_list(
     frame: &mut Frame,
     area: Rect,
@@ -179,10 +211,11 @@ pub(super) fn draw_list(
     ctx: &ViewCtx<'_>,
 ) -> DrawnList {
     let ListView {
-        fields,
+        lines,
         focus,
         first_shown,
         columns,
+        track_width,
         typed,
         on_sound_tab,
         other_pane_focused,
@@ -192,7 +225,7 @@ pub(super) fn draw_list(
         row.prepare_draw();
     }
     let metrics = Metrics {
-        total: fields.len(),
+        total: lines.lines().len(),
         view: usize::from(area.height),
         offset: first_shown,
     };
@@ -218,19 +251,35 @@ pub(super) fn draw_list(
         track,
         listen: Vec::new(),
     };
-    let visible = fields.get(first_shown..).unwrap_or_default();
-    for (offset, field) in visible.iter().copied().enumerate() {
+    let space = row_space(columns, track_width, ctx);
+    let visible = lines.lines().get(first_shown..).unwrap_or_default();
+    for (offset, line) in visible.iter().copied().enumerate() {
         let Ok(dy) = u16::try_from(offset) else {
             break;
         };
         if dy >= area.height {
             break;
         }
-        let index = first_shown + offset;
+        let cell = Rect::new(area.x, area.y + dy, row_width, 1);
+        let (index, field) = match line {
+            TabLine::Gap => continue,
+            TabLine::Heading(key) => {
+                draw_heading(frame, cell, key, ctx);
+                continue;
+            }
+            TabLine::Row(index, field) => (index, field),
+        };
         let focused = index == focus;
         let blocked = is_blocked(field, ctx);
-        let text = row_text(field, fields, focused, columns, typed, board_scale, ctx);
-        let cell = Rect::new(area.x, area.y + dy, row_width, 1);
+        let text = row_text(
+            field,
+            lines.fields(),
+            focused,
+            space,
+            typed,
+            board_scale,
+            ctx,
+        );
         let text_width = if on_sound_tab {
             row_width.saturating_sub(LISTEN_RESERVE_COLUMNS)
         } else {

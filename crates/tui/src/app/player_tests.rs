@@ -22,7 +22,7 @@ use crate::i18n::set_locale;
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::screens::settings::options::{Field, SoundField};
-use crate::screens::settings::tabs::Tab;
+use crate::screens::settings::tabs::{Tab, tab_keys};
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_doubles::sound_pieces;
@@ -71,7 +71,7 @@ impl Player {
         let sound = audio.sound();
         h.app.audio = Box::new(audio);
         h.app.apply(Effect::Goto(Screen::Settings));
-        for _ in 0..Tab::Sound.index() {
+        for _ in tab_keys(Tab::default().index(), Tab::Sound.index()) {
             h.press(KeyCode::Tab);
         }
         h.press(KeyCode::Up);
@@ -260,7 +260,7 @@ fn tab_walks_from_the_list_over_every_button_and_enter_presses_it() {
 fn only_tab_and_shift_tab_move_the_focus() {
     let mut player = Player::open();
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Timbre").is_some());
+    assert!(player.line_of("► Sound style").is_some());
     for key in [
         KeyCode::Up,
         KeyCode::Down,
@@ -272,7 +272,7 @@ fn only_tab_and_shift_tab_move_the_focus() {
         KeyCode::PageDown,
     ] {
         player.press(key);
-        assert!(player.line_of("► Timbre").is_some(), "{key:?}");
+        assert!(player.line_of("► Sound style").is_some(), "{key:?}");
     }
     player.press(KeyCode::Tab);
     player.press(KeyCode::Tab);
@@ -281,7 +281,7 @@ fn only_tab_and_shift_tab_move_the_focus() {
         assert!(player.line_of("► Previous").is_some(), "{key:?}");
     }
     player.press(KeyCode::BackTab);
-    assert!(player.line_of("► Sound").is_some());
+    assert!(player.line_of("► Sound .").is_some());
 }
 
 #[test]

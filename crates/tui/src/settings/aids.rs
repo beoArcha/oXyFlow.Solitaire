@@ -117,13 +117,12 @@ impl Aid {
     /// Columns this aid's label is indented in Settings under its controlling switch.
     pub(crate) const fn indent(self) -> usize {
         match self {
-            Aid::Aura | Aid::StockMemory => CHILD_INDENT,
+            Aid::Aura | Aid::WasteKey | Aid::StockMemory => CHILD_INDENT,
             Aid::TargetMarks
             | Aid::GuidePanel
             | Aid::MovesPanel
             | Aid::AutoFinish
             | Aid::QuickMove
-            | Aid::WasteKey
             | Aid::NoMovesDialog
             | Aid::HintKnowledge
             | Aid::BestMove => 0,

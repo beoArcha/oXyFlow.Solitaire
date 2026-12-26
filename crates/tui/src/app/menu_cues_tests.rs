@@ -119,15 +119,13 @@ fn inputs_that_change_nothing_play_nothing() {
 fn settings_moves_tabs_and_changes_values_with_one_cue_each() {
     let mut h = settings_screen();
     assert_eq!(key(&mut h, KeyCode::Down), [SoundCue::MenuMove]);
+    assert_eq!(key(&mut h, KeyCode::Up), [SoundCue::MenuMove]);
     assert_eq!(
         key(&mut h, KeyCode::Right),
         [SoundCue::MenuStep(AudioChannel::Menu)]
     );
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuOpen]);
-    assert_eq!(
-        key(&mut h, KeyCode::Left),
-        [SoundCue::MenuStep(AudioChannel::Menu)]
-    );
+    assert_eq!(key(&mut h, KeyCode::Left), [SoundCue::MenuToggle]);
 }
 
 #[test]

@@ -242,13 +242,15 @@ fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
     h.open_menu_entry("settings");
     assert_eq!(h.app.screen(), Screen::Settings);
     let mut canonical_rows = 0;
-    for tab in Tab::ALL {
+    let mut tab = Tab::default();
+    for _ in Tab::ALL {
         let tab_rows = rows(&mut h);
         assert_eq!(tab_rows.len(), tab.fields().len(), "{tab:?}: {tab_rows:?}");
         if tab != Tab::Popular {
             canonical_rows += tab_rows.len();
         }
         h.press(KeyCode::Tab);
+        tab = tab.next();
     }
     assert_eq!(canonical_rows, canonical_fields().count());
 }
@@ -261,35 +263,13 @@ fn every_main_menu_item_is_reached_by_tab_and_settings_tabs_switch_by_tab() {
     );
     let mut h = menu_without_banner();
     h.open_menu_entry("settings");
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::Popular.label_key())))
-    );
-    h.press(KeyCode::Tab);
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::Cards.label_key())))
-    );
-    h.press(KeyCode::Tab);
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::Screen.label_key())))
-    );
-    h.press(KeyCode::Tab);
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::Sound.label_key())))
-    );
-    h.press(KeyCode::Tab);
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::Gameplay.label_key())))
-    );
-    h.press(KeyCode::Tab);
-    assert!(
-        h.text()
-            .contains(&format!("[{}]", t(Tab::Popular.label_key())))
-    );
+    let mut open = Tab::Popular;
+    for _ in 0..=Tab::ALL.len() {
+        let label = format!("[{}]", t(open.label_key()));
+        assert!(h.text().contains(&label), "{open:?}");
+        h.press(KeyCode::Tab);
+        open = open.next();
+    }
 }
 
 #[test]

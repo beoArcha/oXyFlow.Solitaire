@@ -2,7 +2,7 @@
 //! thumb movement on keys and wheel, track-click paging and thumb dragging in Unicode and ASCII,
 //! and no clipped row text or pane overlap across locales and interface sizes.
 //!
-//! With five tabs no list scrolls at the smallest window (100 x 30), so the scrolling cases draw
+//! No list scrolls at the smallest window (100 x 30), so the scrolling cases draw
 //! the settings screen directly in a short window, bypassing the too-small notice of the app.
 
 use std::time::Instant;
@@ -13,7 +13,7 @@ use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 
-use super::super::tabs::Tab;
+use super::super::tabs::{Tab, tab_keys};
 use super::{open_settings, switch_to_tab};
 use crate::action::{Nav, SettingsInput};
 use crate::app::FontFacts;
@@ -77,7 +77,7 @@ impl ScrollScreen {
             caps,
             sounds: sound_styles(),
         };
-        for _ in 0..tab.index() {
+        for _ in tab_keys(Tab::default().index(), tab.index()) {
             view.act(SettingsInput::Nav(Nav::FocusNext));
         }
         view

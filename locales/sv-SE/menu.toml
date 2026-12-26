@@ -116,8 +116,8 @@ no_search_hint = "På, men det här spelet har ingen sökning: vilken giv som he
 prompt = "Läge för nedsatt syn? (kontrast 7:1, större kort, fet text)"
 yes = "Ja"
 not_now = "Inte nu"
-accepted_notice = "Nedsatt syn är på. Ändra det i Inställningar, Skärm."
-declined_notice = "Nedsatt syn förblir av. Slå på det i Inställningar, Skärm."
+accepted_notice = "Nedsatt syn är på. Ändra det i Inställningar, Utseende."
+declined_notice = "Nedsatt syn förblir av. Slå på det i Inställningar, Utseende."
 
 [confirm]
 start_over_saved = "Ge upp det pågående sparade spelet och dela ut ett nytt?"

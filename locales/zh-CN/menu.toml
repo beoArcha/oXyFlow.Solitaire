@@ -116,8 +116,8 @@ no_search_hint = "开，但这款游戏没有搜索功能：任何牌局都可�
 prompt = "开启低视力模式？（7:1 对比度、更大的牌面、粗体文字）"
 yes = "是"
 not_now = "暂不"
-accepted_notice = "低视力模式已开启。可在“设置”的“屏幕”页中更改。"
-declined_notice = "低视力模式保持关闭。可在“设置”的“屏幕”页中开启。"
+accepted_notice = "低视力模式已开启。可在“设置”的“显示”页中更改。"
+declined_notice = "低视力模式保持关闭。可在“设置”的“显示”页中开启。"
 
 [confirm]
 start_over_saved = "要放弃本局并开始新游戏吗？"

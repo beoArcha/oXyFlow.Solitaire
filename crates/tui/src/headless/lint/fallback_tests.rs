@@ -117,7 +117,7 @@ fn settings_row_that_falls_back() -> Headless {
     press(&mut headless, KeyCode::Esc);
     let mut warnings = Vec::new();
     headless.open_action("settings", &mut warnings).unwrap();
-    headless.open_action("screen", &mut warnings).unwrap();
+    headless.open_action("display", &mut warnings).unwrap();
     assert_eq!(codes(&warnings), []);
     headless
 }
