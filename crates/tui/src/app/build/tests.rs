@@ -4,11 +4,12 @@ use oxysol_core::{FreeCellRules, Session, Variant};
 use tracing::Level;
 
 use crate::audio::AudioStatus;
+use crate::glyphs::GlyphMode;
 use crate::settings::Settings;
 use crate::settings::defaults::sound::TIMBRE;
-use crate::storage::memory::MemoryStorage;
+use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
-use crate::test_support::{Harness, TRUE_COLOR, capture_logs};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, capture_logs};
 
 #[test]
 fn startup_summary_logs_audio_terminal_font_and_saved_game_absence() {
@@ -117,4 +118,52 @@ fn missing_card_styles_fall_back_with_warnings() {
         .expect("back style fallback warning");
     assert_eq!(front.field("requested"), Some("gone-front"));
     assert_eq!(back.field("requested"), Some("gone-back"));
+}
+
+/// What the reader makes of a save that names nothing.
+fn read_from_an_empty_save() -> Settings {
+    toml::from_str("").expect("an empty save reads")
+}
+
+fn played_and_cleared() -> MemoryStorage {
+    let mut storage = MemoryStorage::new();
+    storage
+        .counters
+        .set(oxysol_core::achievements::keys::GAMES_STARTED, 1);
+    storage
+}
+
+fn with_history() -> MemoryStorage {
+    MemoryStorage {
+        history: vec![HistoryRow::open(1, Variant::Golf, 7)],
+        ..MemoryStorage::new()
+    }
+}
+
+#[test]
+fn an_upgrade_without_stored_settings_keeps_the_older_values() {
+    let old = read_from_an_empty_save();
+    assert!(!old.audio.music.enabled && old.moves_panel);
+    for storage in [with_history(), played_and_cleared()] {
+        let h = Harness::with(storage, TRUE_COLOR, 120, 40);
+        assert_eq!(h.app.settings(), &old);
+        assert_eq!(h.storage.borrow().settings.as_ref(), Some(&old));
+    }
+    let plain = Harness::with(with_history(), PLAIN, 120, 40);
+    assert_eq!(plain.app.settings().glyph_mode, GlyphMode::Ascii);
+}
+
+#[test]
+fn a_new_player_keeps_the_new_defaults_after_the_first_game() {
+    let first = Harness::new();
+    let new = Settings::for_caps(&TRUE_COLOR);
+    assert_eq!(first.app.settings(), &new);
+    let settings = first.storage.borrow().settings.clone();
+    assert_eq!(settings.as_ref(), Some(&new));
+    let storage = MemoryStorage {
+        settings,
+        ..with_history()
+    };
+    let second = Harness::with(storage, TRUE_COLOR, 120, 40);
+    assert_eq!(second.app.settings(), &new);
 }

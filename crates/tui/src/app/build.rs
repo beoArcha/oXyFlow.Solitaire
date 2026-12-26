@@ -21,7 +21,6 @@ use crate::glyphs::Glyphs;
 use crate::settings::Settings;
 use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
 use crate::settings::defaults::sound::TIMBRE;
-use crate::storage::StorageError;
 use crate::theme::{Theme, ThemeId, UserTheme};
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay;
@@ -43,6 +42,7 @@ impl App {
             start_seed,
             start_game,
             start_locale,
+            start_ascii,
             sound_styles,
             user_theme,
             solver,
@@ -94,6 +94,7 @@ impl App {
                 &settings.back_style,
             ),
             locale_baseline: None,
+            ascii_run: None,
             settings,
             saved: None,
             writes_failed: Vec::new(),
@@ -135,6 +136,9 @@ impl App {
         if let Some(locale) = start_locale {
             app.locale_baseline = Some(app.settings.locale);
             app.settings.locale = locale;
+        }
+        if start_ascii {
+            app.start_ascii_run();
         }
         app.load_latest_achievement();
         app.check_user_theme();
@@ -223,43 +227,6 @@ impl App {
         );
     }
 
-    fn load_stored_state(&mut self) {
-        let settings_result = self.storage.borrow().load_settings();
-        match settings_result {
-            Ok(Some(stored)) => {
-                self.settings = Settings {
-                    locale: stored.locale.or_source(),
-                    ..stored
-                };
-            }
-            Ok(None) => {}
-            Err(error) => {
-                tracing::warn!(
-                    error = &error as &dyn std::error::Error,
-                    "stored settings could not be loaded; using defaults"
-                );
-                self.push_alert(Modal::alert("common.error.settings_load"));
-            }
-        }
-        let game_result = self.storage.borrow().load_game();
-        match game_result {
-            Ok(saved) => self.saved = saved,
-            Err(error) => {
-                tracing::warn!(
-                    error = &error as &dyn std::error::Error,
-                    "saved game could not be loaded"
-                );
-                self.push_alert(Modal::alert("common.error.resume"));
-                if matches!(
-                    error,
-                    StorageError::Corrupt { .. } | StorageError::Incompatible { .. }
-                ) {
-                    self.discard_unusable_save(None);
-                }
-            }
-        }
-    }
-
     fn load_latest_achievement(&mut self) {
         match self.storage.borrow().earned_achievements() {
             Ok(earned) => self.latest_achievement = latest_earned(&earned),
@@ -323,5 +290,6 @@ impl App {
     }
 }
 
+mod stored_state;
 #[cfg(test)]
 mod tests;

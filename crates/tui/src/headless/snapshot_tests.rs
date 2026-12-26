@@ -130,6 +130,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
         start_seed: None,
         start_game: None,
         start_locale: None,
+        start_ascii: false,
         sound_styles: styles,
         user_theme: UserTheme::Missing,
         solver: Box::new(NullSolver::default()),

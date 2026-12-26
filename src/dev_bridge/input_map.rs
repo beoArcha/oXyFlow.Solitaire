@@ -4,7 +4,7 @@ use oxysol_core::Variant;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;
-use oxysol_tui::settings::{ColorMode, GlyphMode, Settings};
+use oxysol_tui::settings::{ColorMode, Settings};
 use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{AudioStatus, HeadlessConfig};
 
@@ -43,18 +43,13 @@ pub fn build_start_config(
     };
     let caps = TerminalCaps {
         color: color_depth,
-        unicode: !args.ascii,
+        unicode: true,
         remote: false,
     };
     let mut settings = Settings::for_caps(&caps);
     settings.locale = locale;
     settings.theme = theme;
     settings.color_mode = color_mode;
-    settings.glyph_mode = if args.ascii {
-        GlyphMode::Ascii
-    } else {
-        GlyphMode::Unicode
-    };
     settings.game_options = rule_options;
     settings.undo_allowed = args.undo;
     let (audio_status, pieces) = if args.sound {
@@ -76,6 +71,7 @@ pub fn build_start_config(
         audio_status,
         pieces,
         seed_start,
+        start_ascii: args.ascii,
         ..HeadlessConfig::default()
     };
     Ok((config, target))

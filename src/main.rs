@@ -176,6 +176,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         start_seed: args.seed,
         start_game: args.game,
         start_locale: args.lang,
+        start_ascii: args.ascii,
         sound_styles: audio::style_list(),
         user_theme,
         solver: start_solver(Arc::clone(&native)),
@@ -259,9 +260,6 @@ fn start_solver(native: Arc<dyn Native>) -> Box<dyn Solver> {
 
 fn terminal_caps(args: &Cli) -> TerminalCaps {
     let mut caps = caps::detect(&|key: &str| std::env::var(key).ok(), platform());
-    if args.ascii {
-        caps.unicode = false;
-    }
     if let Some(color) = args.colors {
         caps.color = color_depth(color);
     }

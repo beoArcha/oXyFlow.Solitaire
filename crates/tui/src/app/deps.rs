@@ -32,6 +32,8 @@ pub struct Deps {
     pub start_game: Option<Variant>,
     /// A language from the command line: used for this run only, not saved.
     pub start_locale: Option<Locale>,
+    /// ASCII from the command line: drawn in this run only, the stored symbols stay.
+    pub start_ascii: bool,
     /// The sound styles the settings offer, in order; the binary embeds them.
     pub sound_styles: Vec<StyleInfo>,
     /// Optional user theme (`theme.toml` in the data directory), loaded once at startup.

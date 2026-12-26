@@ -56,6 +56,7 @@ impl Harness {
             start_seed,
             None,
             None,
+            false,
             display,
             Zone::Utc,
             user_theme,
@@ -83,7 +84,25 @@ impl Harness {
             start_seed,
             start_game,
             start_locale,
+            false,
             None,
+            Zone::Utc,
+            UserTheme::Missing,
+        )
+    }
+
+    /// A harness whose application was started with `--ascii`, with `display` for the console.
+    pub fn starting_in_ascii(storage: MemoryStorage, display: Option<DisplayDeps>) -> Self {
+        Self::build(
+            storage,
+            TRUE_COLOR,
+            120,
+            40,
+            None,
+            None,
+            None,
+            true,
+            display,
             Zone::Utc,
             UserTheme::Missing,
         )
@@ -108,6 +127,7 @@ impl Harness {
             None,
             None,
             None,
+            false,
             None,
             Zone::Utc,
             UserTheme::Missing,
@@ -130,6 +150,7 @@ impl Harness {
             None,
             None,
             None,
+            false,
             None,
             zone,
             UserTheme::Missing,
@@ -148,6 +169,7 @@ impl Harness {
         start_seed: Option<u64>,
         start_game: Option<Variant>,
         start_locale: Option<Locale>,
+        start_ascii: bool,
         display: Option<DisplayDeps>,
         zone: Zone,
         user_theme: UserTheme,
@@ -173,6 +195,7 @@ impl Harness {
             start_seed,
             start_game,
             start_locale,
+            start_ascii,
             sound_styles: super::sound_styles(),
             user_theme,
             solver: Box::new(StubSolver(Rc::clone(&solver))),

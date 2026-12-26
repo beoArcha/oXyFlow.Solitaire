@@ -4,7 +4,7 @@ use super::*;
 use crate::audio::{ChannelSettings, MusicGenre, MusicGenres, MusicPlace};
 use crate::caps::ColorDepth;
 use crate::i18n::Locale;
-use crate::settings::{FullScreen, GameGroup};
+use crate::settings::{AuraSize, CardSizeSetting, FullScreen, GameGroup, LOW_VISION_MIN_FONT_SIZE};
 use crate::theme::ThemeId;
 
 const UNICODE: TerminalCaps = TerminalCaps {
@@ -90,22 +90,11 @@ fn a_reset_gives_the_first_start_and_keeps_what_is_not_a_preference() {
     let player = changed_by_a_player();
     let expected = Settings {
         locale: Locale::PlPl,
-        low_vision: player.low_vision,
-        low_vision_saved: Some(crate::settings::LowVisionBackup {
-            theme: base.theme,
-            card_size: base.card_size,
-            aura_size: base.aura_size,
-            console_font_size: base.console_font_size,
-        }),
-        theme: player.theme,
-        card_size: player.card_size,
-        aura_size: player.aura_size,
-        console_font_size: player.console_font_size,
         font_confirmed: true,
         low_vision_offered: true,
         favourites: vec![Variant::Klondike(DrawCount::Three)],
         folded_families: vec![GameGroup::Favourites],
-        ..base.clone()
+        ..base.with_low_vision(true, true)
     };
     let reset = player.reset(&UNICODE);
     assert_eq!(reset, expected);
@@ -130,6 +119,26 @@ fn a_reset_gives_the_first_start_and_keeps_what_is_not_a_preference() {
         ..base
     };
     assert_eq!(without_low_vision.reset(&UNICODE), expected_plain);
+}
+
+#[test]
+fn a_reset_under_low_vision_drops_what_the_player_chose_over_it() {
+    let base = Settings::for_caps(&UNICODE);
+    for (chosen, preset) in [(28, LOW_VISION_MIN_FONT_SIZE), (0, 0)] {
+        let player = Settings {
+            theme: ThemeId::Dracula,
+            card_size: CardSizeSetting::Small,
+            aura_size: AuraSize::Thin,
+            console_font_size: chosen,
+            ..base.with_low_vision(true, true)
+        };
+        let reset = player.reset(&UNICODE);
+        assert_eq!(reset.theme, ThemeId::HighContrast);
+        assert_eq!(reset.card_size, CardSizeSetting::Auto);
+        assert_eq!(reset.aura_size, AuraSize::Thick);
+        assert_eq!(reset.console_font_size, preset);
+        assert_eq!(reset.with_low_vision(false, true), base);
+    }
 }
 
 #[test]

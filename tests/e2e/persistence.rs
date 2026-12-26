@@ -5,7 +5,7 @@ use std::path::Path;
 
 use oxysol::paths::{AppPaths, PORTABLE_DATA_DIR, PORTABLE_MARKER, StorageMode};
 use oxysol::storage::{SqliteStorage, quarantine_path};
-use oxysol_core::{DrawCount, PileRef, SessionRecord, Variant};
+use oxysol_core::{DrawCount, GameOptions, PileRef, SessionRecord, Variant};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::i18n;
 use oxysol_tui::{AssistCounters, Modal, Screen, Storage};
@@ -183,4 +183,28 @@ fn j_per_04_a_portable_copy_keeps_its_database_beside_the_marker() {
     let expected = folder.path().join(PORTABLE_DATA_DIR);
     assert_eq!(paths.database_file().parent(), Some(expected.as_path()));
     assert!(paths.database_file().is_file());
+}
+
+#[test]
+fn j_per_02_a_new_player_hears_music_again_after_the_first_game_and_an_upgrade_stays_quiet() {
+    let folder = tempfile::tempdir().expect("a folder for a new player");
+    let mut first = run(folder.path());
+    start_klondike(&mut first);
+    let new = first.app.settings().clone();
+    assert!(new.audio.music.enabled && !new.moves_panel);
+    drop(first);
+    assert_eq!(run(folder.path()).app.settings(), &new);
+
+    let folder = tempfile::tempdir().expect("a folder for an upgrade");
+    let mut storage =
+        SqliteStorage::open_file(&folder.path().join("oxysol.db")).expect("the database opens");
+    storage
+        .start_game(Variant::Golf, 7, GameOptions::DEFAULT, true)
+        .expect("the game enters the history");
+    drop(storage);
+    for _ in 0..2 {
+        let upgraded = run(folder.path());
+        let settings = upgraded.app.settings();
+        assert!(!settings.audio.music.enabled && settings.moves_panel);
+    }
 }

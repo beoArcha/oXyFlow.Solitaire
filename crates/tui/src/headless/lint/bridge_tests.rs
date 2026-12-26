@@ -28,6 +28,7 @@ fn config(cols: u16, rows: u16) -> HeadlessConfig {
         audio_status: AudioStatus::NotBuilt,
         pieces: Vec::new(),
         start_seed: None,
+        start_ascii: false,
         seed_start: 12345,
         celebration_seed: 1,
         sound_styles: sound_styles(),

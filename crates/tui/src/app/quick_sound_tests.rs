@@ -282,6 +282,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
         start_seed: None,
         start_game: None,
         start_locale: None,
+        start_ascii: false,
         sound_styles: sound_styles(),
         user_theme: crate::theme::UserTheme::Missing,
         solver: Box::new(StubSolver(Rc::new(RefCell::new(StubState::default())))),

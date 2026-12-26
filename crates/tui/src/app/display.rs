@@ -301,9 +301,11 @@ impl App {
 
     /// The option was changed: switches the console font and, when the card font is in use now,
     /// the symbols to it (the font is known to be there, so no graphics check is needed).
+    /// A run with `--ascii` stays with ASCII.
     pub(super) fn console_font_setting_changed(&mut self) {
         self.sync_console_look();
-        if self.settings.console_font && self.full_screen.card_font == CardFontState::Active {
+        let shows_card_font = self.settings.console_font && self.console_shows_card_font();
+        if shows_card_font && self.ascii_run.is_none() {
             self.settings.glyph_mode = GlyphMode::Font;
         }
     }

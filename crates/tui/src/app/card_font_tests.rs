@@ -31,13 +31,8 @@ impl ConsoleFont for Fake {
 
 type Asked = Rc<RefCell<Vec<bool>>>;
 
-fn with_storage(
-    kind: TerminalKind,
-    answer: CardFontState,
-    storage: MemoryStorage,
-) -> (Harness, Asked) {
-    let asked = Asked::default();
-    let display = DisplayDeps {
+fn console(kind: TerminalKind, answer: CardFontState, asked: &Asked) -> DisplayDeps {
+    DisplayDeps {
         priority: crate::app::PriorityDeps::none(),
         display: Box::new(NullConsoleDisplay),
         facts: DisplayFacts {
@@ -46,10 +41,19 @@ fn with_storage(
             flag: None,
         },
         font: Box::new(Fake {
-            asked: Rc::clone(&asked),
+            asked: Rc::clone(asked),
             answer,
         }),
-    };
+    }
+}
+
+fn with_storage(
+    kind: TerminalKind,
+    answer: CardFontState,
+    storage: MemoryStorage,
+) -> (Harness, Asked) {
+    let asked = Asked::default();
+    let display = console(kind, answer, &asked);
     (Harness::with_display(storage, display), asked)
 }
 
@@ -71,6 +75,21 @@ fn turning_the_console_font_on_uses_it_and_switches_the_symbols_to_font() {
     assert_eq!(h.app.settings().glyph_mode, GlyphMode::Font);
     assert!(h.app.glyphs.font);
     assert!(h.app.modal().is_none());
+}
+
+#[test]
+fn a_run_with_ascii_stays_with_ascii_when_the_console_font_is_turned_on() {
+    let asked = Asked::default();
+    let display = console(TerminalKind::ClassicConsole, CardFontState::Active, &asked);
+    let mut h = Harness::starting_in_ascii(MemoryStorage::new(), Some(display));
+    apply(&mut h, |s| s.console_font = true);
+    assert_eq!(*asked.borrow(), [true]);
+    assert_eq!(h.app.settings().glyph_mode, GlyphMode::Ascii);
+    let stored = h.storage.borrow().settings.clone().unwrap_or_default();
+    assert_eq!(
+        (stored.glyph_mode, stored.console_font),
+        (GlyphMode::Unicode, true)
+    );
 }
 
 #[test]

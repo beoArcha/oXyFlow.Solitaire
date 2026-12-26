@@ -107,6 +107,7 @@ impl TestApp {
             start_seed,
             start_game: None,
             start_locale: None,
+            start_ascii: false,
             sound_styles: style_list(),
             user_theme,
             solver,
