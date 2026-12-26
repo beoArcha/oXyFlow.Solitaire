@@ -52,6 +52,9 @@ impl App {
         if check {
             settings.glyph_mode = self.settings.glyph_mode;
         }
+        if self.settings.glyph_mode != settings.glyph_mode {
+            self.end_ascii_run();
+        }
         let was_full_screen = self.full_screen.active;
         self.settings = settings;
         let waste_key = self.settings.effective_waste_key();
@@ -84,6 +87,9 @@ impl App {
         let mut saved = self.settings.clone();
         if let Some(locale) = self.locale_baseline {
             saved.locale = locale;
+        }
+        if let Some(run) = &self.ascii_run {
+            saved.glyph_mode = run.stored;
         }
         let save_result = self.storage.borrow_mut().save_settings(&saved);
         let Err(error) = save_result else {

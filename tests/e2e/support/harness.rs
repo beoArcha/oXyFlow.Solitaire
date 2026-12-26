@@ -70,6 +70,7 @@ pub(crate) struct Setup {
     pub(crate) start_game: Option<Variant>,
     pub(crate) start_seed: Option<u64>,
     pub(crate) start_locale: Option<Locale>,
+    pub(crate) start_ascii: bool,
     pub(crate) user_theme: UserTheme,
     /// Settings written to the database before the start, over any that an earlier run saved; `None`
     /// keeps those.
@@ -104,6 +105,7 @@ impl Default for Setup {
             start_game: None,
             start_seed: None,
             start_locale: None,
+            start_ascii: false,
             user_theme: UserTheme::Missing,
             stored_settings: None,
             saved_game: None,
@@ -215,6 +217,7 @@ impl Harness {
             start_seed: setup.start_seed,
             start_game: setup.start_game,
             start_locale: setup.start_locale,
+            start_ascii: setup.start_ascii,
             sound_styles: vec![
                 StyleInfo {
                     id: "default".to_owned(),

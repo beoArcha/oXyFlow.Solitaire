@@ -8,6 +8,7 @@ use super::{
     TableFeel, WasteKey, WindowSize, clamp_stock_memory,
 };
 use crate::audio::AudioOptions;
+use crate::caps::TerminalCaps;
 use crate::export::{ExportFormat, ExportView};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
@@ -75,6 +76,17 @@ pub(super) struct SettingsFile {
     folded_families: Option<Vec<GameGroup>>,
     celebrations: Option<CelebrationFamilies>,
     reduced_motion: Option<bool>,
+}
+
+impl Settings {
+    /// The settings of a player whose version stored none because they never changed one: the
+    /// values that version used, with the symbols this terminal can show.
+    pub(crate) fn for_upgrade(caps: &TerminalCaps) -> Self {
+        Self {
+            glyph_mode: Self::for_caps(caps).glyph_mode,
+            ..SettingsFile::default().into()
+        }
+    }
 }
 
 impl From<SettingsFile> for Settings {

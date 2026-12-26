@@ -43,6 +43,7 @@ fn app_with(
         start_seed: None,
         start_game: None,
         start_locale: None,
+        start_ascii: false,
         sound_styles: sound_styles(),
         user_theme: UserTheme::Missing,
         solver: Box::new(NullSolver::default()),

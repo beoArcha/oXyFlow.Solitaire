@@ -25,6 +25,8 @@ const PLAYER_FOOTER: [KeyHint; 3] = [
 ];
 
 impl SettingsScreen {
+    /// The keys that act on the focused row. A line too narrow for all of them loses the tab keys
+    /// first, then the reset of the row.
     pub(super) fn key_line(&self, max_width: u16, ctx: &ViewCtx<'_>) -> Vec<Segment> {
         if self.typed.is_some() {
             return joined(vec![
@@ -47,6 +49,7 @@ impl SettingsScreen {
         if has_arrows && is_sound_row {
             groups.push(vec![arrows(ctx)]);
         }
+        let tabs_at = groups.len();
         groups.push(vec![tabs()]);
         if !inert {
             let mut select = key_segments(&hints[..1]);
@@ -80,13 +83,14 @@ impl SettingsScreen {
             let mut with_reset = groups.clone();
             with_reset.push(reset_group);
             with_reset.push(tail.clone());
-            let joined_reset = joined(with_reset);
-            let width: usize = joined_reset
-                .iter()
-                .map(|seg| crate::text::width(&seg.text))
-                .sum();
-            if width <= usize::from(max_width) {
-                return joined_reset;
+            let mut without_tabs = with_reset.clone();
+            without_tabs.remove(tabs_at);
+            let fitting = [with_reset, without_tabs]
+                .into_iter()
+                .map(joined)
+                .find(|line| line_width(line) <= usize::from(max_width));
+            if let Some(line) = fitting {
+                return line;
             }
         }
         groups.push(tail);
@@ -108,6 +112,10 @@ fn tabs() -> Segment {
         "settings.footer.tabs",
         &[("prev", &prev), ("next", &next)],
     ))
+}
+
+fn line_width(line: &[Segment]) -> usize {
+    line.iter().map(|part| crate::text::width(&part.text)).sum()
 }
 
 fn joined(groups: Vec<Vec<Segment>>) -> Vec<Segment> {

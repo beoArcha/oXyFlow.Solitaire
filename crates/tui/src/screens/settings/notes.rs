@@ -1,5 +1,5 @@
-//! The line under the description: why an input was refused, what waits for confirmation and why
-//! there is no sound.
+//! The line under the description: why an input was refused, why there is no sound and why the
+//! table has another shade.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};

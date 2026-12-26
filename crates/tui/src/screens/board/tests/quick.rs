@@ -405,6 +405,7 @@ fn g_and_v_save_immediately_and_survive_a_restart() {
         start_seed: None,
         start_game: None,
         start_locale: None,
+        start_ascii: false,
         sound_styles: sound_styles(),
         user_theme: UserTheme::Missing,
         solver: Box::new(StubSolver(std::rc::Rc::new(std::cell::RefCell::new(

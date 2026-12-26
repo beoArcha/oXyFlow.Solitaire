@@ -60,6 +60,8 @@ pub struct HeadlessConfig {
     /// The pieces of the simulated sound output, which plays them on the virtual clock.
     pub pieces: Vec<PieceInfo>,
     pub start_seed: Option<u64>,
+    /// Starts like a run with `--ascii`.
+    pub start_ascii: bool,
     pub seed_start: u64,
     pub celebration_seed: u64,
     pub sound_styles: Vec<StyleInfo>,
@@ -88,6 +90,7 @@ impl Default for HeadlessConfig {
             audio_status: AudioStatus::NotBuilt,
             pieces: Vec::new(),
             start_seed: None,
+            start_ascii: false,
             seed_start: 1,
             celebration_seed: 1,
             sound_styles: sound_styles(),
@@ -174,6 +177,7 @@ impl Headless {
             start_seed: config.start_seed,
             start_game: None,
             start_locale: None,
+            start_ascii: config.start_ascii,
             sound_styles: config.sound_styles,
             user_theme: UserTheme::Missing,
             solver: Box::new(SyncSolver::default()),

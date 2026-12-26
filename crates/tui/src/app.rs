@@ -98,6 +98,7 @@ pub struct App {
     user_theme: UserTheme,
     settings: Settings,
     locale_baseline: Option<Locale>,
+    ascii_run: Option<ascii_run::AsciiRun>,
     theme: Theme,
     glyphs: Glyphs,
     saved: Option<SavedGame>,
@@ -273,6 +274,7 @@ impl App {
     }
 }
 
+mod ascii_run;
 mod best_move;
 mod build;
 mod deals;
@@ -302,6 +304,8 @@ pub mod snapshot;
 mod winnable;
 mod work;
 
+#[cfg(test)]
+mod ascii_run_tests;
 #[cfg(test)]
 mod best_move_tests;
 #[cfg(test)]

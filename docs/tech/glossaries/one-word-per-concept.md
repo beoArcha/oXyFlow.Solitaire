@@ -87,7 +87,7 @@ and named in the report.
 
 - **deal (A) → donne:** `menu.seed.levels_prompt`, `menu.seed.levels_none` (parties). "Partie" for the game played
   (`board.confirm.*`) stays.
-- **Settings → Paramètres:** `menu.winnable.options_hint` (Réglages), `settings.confirm.keep_interface` (réglages),
+- **Settings → Paramètres:** `menu.winnable.options_hint` (Réglages),
   `cli.help` (le réglage → le paramètre).
 - **space before a colon:** every colon in a value has a space before it, as 150 values already do:
   `"Coups : {moves}"`, `"{key} : indice"`. About 54 values lack it, among them `board.header.moves`, `restarts`,
