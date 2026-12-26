@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The tab Cards in Settings: a mark beside a changed row, and a preview of the cards">
+<title>The tab Cards in Settings: a mark beside a changed row, and a preview of the cards</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="396 405 414 423 432 441 450 459 468 477 486 495" y="52" fill="#8cbeff">Instellingen</text>
+<rect x="216" y="76" width="81" height="19" fill="#242a3a"/>
+<path fill="#b8c2d6" d="M202 76h1v10h-1zM202 85h1v10h-1zM310 76h1v10h-1zM310 85h1v10h-1zM409 76h1v10h-1zM409 85h1v10h-1zM526 76h1v10h-1zM526 85h1v10h-1zM607 76h1v10h-1zM607 85h1v10h-1zM706 76h1v10h-1zM706 85h1v10h-1z"/>
+<text x="81" y="90" fill="#e8ecf4">◄</text>
+<text x="108 117 126 135 144 153 162 171" y="90" fill="#e8ecf4">Weergave</text>
+<text x="216 225 234 243 252 261 270 279 288" y="90" fill="#8cbeff" font-weight="bold" text-decoration="underline">[Kaarten]</text>
+<text x="333 342 351 360 369 378" y="90" fill="#e8ecf4">Geluid</text>
+<text x="432 441 450 459 468 477 486 495" y="90" fill="#e8ecf4">Populair</text>
+<text x="549 558 567 576" y="90" fill="#e8ecf4">Spel</text>
+<text x="630 639 648 657 666 675" y="90" fill="#e8ecf4">Regels</text>
+<text x="729 738 747 756 765 774 783" y="90" fill="#e8ecf4">Systeem</text>
+<text x="810" y="90" fill="#e8ecf4">►</text>
+<rect x="513" y="114" width="369" height="19" fill="#287850"/>
+<text x="36 45 54 63 72 81 90 99 108 117" y="128" fill="#8cbeff" font-weight="bold">VOORKANTEN</text>
+<text x="657 666 675 684 693 702 711 720 729" y="128" fill="#ecf6f0">Voorbeeld</text>
+<rect x="36" y="133" width="342" height="19" fill="#ffd666"/>
+<rect x="513" y="133" width="369" height="19" fill="#287850"/>
+<text x="18" y="147" fill="#8cbeff">•</text>
+<text x="36" y="147" fill="#141820">►</text>
+<text x="54 63 72 81 90 99 108 117 126 135 144 153 162" y="147" fill="#141820">Voorkantstijl</text>
+<text x="180 189 198 207 216 225 234 243 252 261 270 279" y="147" fill="#141820">............</text>
+<text x="297" y="147" fill="#141820">◄</text>
+<text x="315 324 333 342 351" y="147" fill="#141820">Frans</text>
+<text x="369" y="147" fill="#141820">►</text>
+<rect x="513" y="152" width="369" height="19" fill="#287850"/>
+<text x="54 63 72 81 90" y="166" fill="#e8ecf4">Kleur</text>
+<text x="108 117 126" y="166" fill="#e8ecf4">van</text>
+<text x="144 153" y="166" fill="#e8ecf4">de</text>
+<text x="171 180 189 198 207 216 225 234" y="166" fill="#e8ecf4">voorkant</text>
+<text x="252 261 270 279" y="166" fill="#e8ecf4">....</text>
+<text x="315 324 333 342 351" y="166" fill="#e8ecf4">Thema</text>
+<rect x="513" y="171" width="369" height="19" fill="#287850"/>
+<text x="54 63 72 81 90 99 108 117 126 135 144 153 162 171" y="185" fill="#e8ecf4">Vierkleurendek</text>
+<text x="189 198 207 216 225 234 243 252 261 270 279" y="185" fill="#e8ecf4">...........</text>
+<text x="315 324 333" y="185" fill="#e8ecf4">Uit</text>
+<rect x="513" y="190" width="369" height="19" fill="#287850"/>
+<path fill="#5d976a" d="M639 190h9v19h-9zM648 190h9v19h-9zM657 190h9v19h-9zM666 190h9v19h-9zM675 190h9v19h-9zM684 190h9v19h-9zM693 190h9v19h-9zM702 190h9v19h-9zM711 190h9v19h-9zM720 190h9v19h-9zM729 190h9v19h-9zM738 190h9v19h-9zM747 190h9v19h-9z"/>
+<text x="54 63 72 81 90 99 108 117 126 135 144 153" y="204" fill="#e8ecf4">Kaartgrootte</text>
+<text x="171 180 189 198 207 216 225 234 243 252 261 270 279" y="204" fill="#e8ecf4">.............</text>
+<text x="315 324 333 342" y="204" fill="#e8ecf4">Auto</text>
+<text x="765 774 783 792 801 810 819 828 837 846 855 864 873" y="204" fill="#ffd666">·············</text>
+<rect x="513" y="209" width="9" height="19" fill="#287850"/>
+<rect x="522" y="209" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="209" width="27" height="19" fill="#287850"/>
+<rect x="648" y="209" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="209" width="18" height="19" fill="#fafaf4"/>
+<rect x="675" y="209" width="72" height="19" fill="#242a3a"/>
+<rect x="747" y="209" width="36" height="19" fill="#287850"/>
+<rect x="783" y="209" width="18" height="19" fill="#fafaf4"/>
+<rect x="801" y="209" width="81" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 218h1v10h-1zM526 218h5v1h-5zM531 218h5v1h-5zM535 218h5v1h-5zM540 218h5v1h-5zM544 218h5v1h-5zM549 218h5v1h-5zM553 218h5v1h-5zM558 218h5v1h-5zM562 218h5v1h-5zM567 218h5v1h-5zM571 218h5v1h-5zM576 218h5v1h-5zM580 218h5v1h-5zM585 218h5v1h-5zM589 218h5v1h-5zM594 218h5v1h-5zM598 218h5v1h-5zM603 218h5v1h-5zM607 218h5v1h-5zM616 218h1v10h-1zM612 218h5v1h-5z"/>
+<path fill="#5d976a" d="M639 209h9v19h-9zM747 209h9v19h-9z"/>
+<path fill="#ffd666" d="M651 217h1v11h-1zM653 217h1v11h-1zM651 217h6v1h-6zM651 219h6v1h-6zM675 217h6v1h-6zM675 219h6v1h-6zM678 217h6v1h-6zM678 219h6v1h-6zM684 217h6v1h-6zM684 219h6v1h-6zM687 217h6v1h-6zM687 219h6v1h-6zM693 217h6v1h-6zM693 219h6v1h-6zM696 217h6v1h-6zM696 219h6v1h-6zM702 217h6v1h-6zM702 219h6v1h-6zM705 217h6v1h-6zM705 219h6v1h-6zM711 217h6v1h-6zM711 219h6v1h-6zM714 217h6v1h-6zM714 219h6v1h-6zM720 217h6v1h-6zM720 219h6v1h-6zM723 217h6v1h-6zM723 219h6v1h-6zM741 217h1v11h-1zM743 217h1v11h-1zM738 217h6v1h-6zM738 219h6v1h-6zM801 218h5v1h-5zM805 218h5v1h-5zM810 218h5v1h-5zM814 218h5v1h-5zM819 218h5v1h-5zM823 218h5v1h-5zM828 218h5v1h-5zM832 218h5v1h-5zM837 218h5v1h-5zM841 218h5v1h-5zM846 218h5v1h-5zM850 218h5v1h-5zM855 218h5v1h-5zM859 218h5v1h-5z"/>
+<text x="657 666" y="223" fill="#a61414">D♥</text>
+<text x="729" y="223" fill="#ffd666">►</text>
+<text x="765 774" y="223" fill="#ffd666">·+</text>
+<text x="783 792" y="223" fill="#a61414">R♦</text>
+<text x="864 873" y="223" fill="#ffd666">+·</text>
+<rect x="513" y="228" width="9" height="19" fill="#287850"/>
+<rect x="522" y="228" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="228" width="27" height="19" fill="#287850"/>
+<rect x="648" y="228" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="228" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="228" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="228" width="36" height="19" fill="#287850"/>
+<rect x="783" y="228" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="228" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 228h1v10h-1zM526 237h1v10h-1zM616 228h1v10h-1zM616 237h1v10h-1z"/>
+<path fill="#5d976a" d="M639 228h9v19h-9zM747 228h9v19h-9z"/>
+<path fill="#647290" d="M531 228h9v19h-9zM540 228h9v19h-9zM549 228h9v19h-9zM558 228h9v19h-9zM567 228h9v19h-9zM576 228h9v19h-9zM585 228h9v19h-9zM594 228h9v19h-9zM603 228h9v19h-9z"/>
+<path fill="#ffd666" d="M651 228h1v11h-1zM653 228h1v11h-1zM651 236h1v11h-1zM653 236h1v11h-1zM741 228h1v11h-1zM743 228h1v11h-1zM741 236h1v11h-1zM743 236h1v11h-1zM778 228h1v10h-1zM778 237h1v10h-1zM868 228h1v10h-1zM868 237h1v10h-1z"/>
+<text x="36 45 54 63 72 81 90 99 108 117 126 135" y="242" fill="#8cbeff" font-weight="bold">ACHTERKANTEN</text>
+<text x="765" y="242" fill="#ffd666">·</text>
+<text x="873" y="242" fill="#ffd666">·</text>
+<rect x="513" y="247" width="9" height="19" fill="#287850"/>
+<rect x="522" y="247" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="247" width="27" height="19" fill="#287850"/>
+<rect x="648" y="247" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="247" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="247" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="247" width="36" height="19" fill="#287850"/>
+<rect x="783" y="247" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="247" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 247h1v10h-1zM526 256h1v10h-1zM616 247h1v10h-1zM616 256h1v10h-1z"/>
+<path fill="#5d976a" d="M639 247h9v19h-9zM747 247h9v19h-9z"/>
+<path fill="#647290" d="M531 247h9v19h-9zM540 247h9v19h-9zM549 247h9v19h-9zM558 247h9v19h-9zM567 247h9v19h-9zM576 247h9v19h-9zM585 247h9v19h-9zM594 247h9v19h-9zM603 247h9v19h-9z"/>
+<path fill="#a61414" d="M666 256.5h9v9.5h-9zM675 247h9v19h-9zM684 247h9v19h-9zM693 256.5h9v9.5h-9zM702 247h9v19h-9zM711 247h9v19h-9zM720 256.5h9v9.5h-9zM810 256.5h9v9.5h-9zM819 247h9v19h-9zM828 256.5h9v9.5h-9z"/>
+<path fill="#ffd666" d="M651 247h1v11h-1zM653 247h1v11h-1zM651 255h1v11h-1zM653 255h1v11h-1zM741 247h1v11h-1zM743 247h1v11h-1zM741 255h1v11h-1zM743 255h1v11h-1zM778 247h1v10h-1zM778 256h1v10h-1zM868 247h1v10h-1zM868 256h1v10h-1z"/>
+<text x="54 63 72 81 90 99 108 117 126 135 144 153 162 171 180" y="261" fill="#e8ecf4">Achterkantstijl</text>
+<text x="198 207 216 225 234 243 252 261 270 279" y="261" fill="#e8ecf4">..........</text>
+<text x="315 324 333 342 351 360 369" y="261" fill="#e8ecf4">Rooster</text>
+<text x="765" y="261" fill="#ffd666">·</text>
+<text x="873" y="261" fill="#ffd666">·</text>
+<rect x="513" y="266" width="9" height="19" fill="#287850"/>
+<rect x="522" y="266" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="266" width="27" height="19" fill="#287850"/>
+<rect x="648" y="266" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="266" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="266" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="266" width="36" height="19" fill="#287850"/>
+<rect x="783" y="266" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="266" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 266h1v10h-1zM526 275h1v10h-1zM616 266h1v10h-1zM616 275h1v10h-1z"/>
+<path fill="#5d976a" d="M639 266h9v19h-9zM747 266h9v19h-9z"/>
+<path fill="#647290" d="M531 266h9v19h-9zM540 266h9v19h-9zM549 266h9v19h-9zM558 266h9v19h-9zM567 266h9v19h-9zM576 266h9v19h-9zM585 266h9v19h-9zM594 266h9v19h-9zM603 266h9v19h-9z"/>
+<path fill="#a61414" d="M666 266h9v19h-9zM675 266h9v19h-9zM684 266h9v19h-9zM693 266h9v19h-9zM702 266h9v19h-9zM711 266h9v19h-9zM720 266h9v19h-9zM792 275.5h9v9.5h-9zM801 266h9v19h-9zM810 266h9v19h-9zM819 266h9v19h-9zM828 266h9v19h-9zM837 266h9v19h-9zM846 275.5h9v9.5h-9z"/>
+<path fill="#ffd666" d="M651 266h1v11h-1zM653 266h1v11h-1zM651 274h1v11h-1zM653 274h1v11h-1zM741 266h1v11h-1zM743 266h1v11h-1zM741 274h1v11h-1zM743 274h1v11h-1zM778 266h1v10h-1zM778 275h1v10h-1zM868 266h1v10h-1zM868 275h1v10h-1z"/>
+<text x="54 63 72 81 90" y="280" fill="#e8ecf4">Kleur</text>
+<text x="108 117 126" y="280" fill="#e8ecf4">van</text>
+<text x="144 153" y="280" fill="#e8ecf4">de</text>
+<text x="171 180 189 198 207 216 225 234 243 252" y="280" fill="#e8ecf4">achterkant</text>
+<text x="270 279" y="280" fill="#e8ecf4">..</text>
+<text x="315 324 333 342 351" y="280" fill="#e8ecf4">Thema</text>
+<text x="765" y="280" fill="#ffd666">·</text>
+<text x="873" y="280" fill="#ffd666">·</text>
+<rect x="513" y="285" width="9" height="19" fill="#287850"/>
+<rect x="522" y="285" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="285" width="27" height="19" fill="#287850"/>
+<rect x="648" y="285" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="285" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="285" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="285" width="36" height="19" fill="#287850"/>
+<rect x="783" y="285" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="285" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 285h1v10h-1zM526 294h1v10h-1zM616 285h1v10h-1zM616 294h1v10h-1z"/>
+<path fill="#5d976a" d="M639 285h9v19h-9zM747 285h9v19h-9z"/>
+<path fill="#647290" d="M531 285h9v19h-9zM540 285h9v19h-9zM549 285h9v19h-9zM558 285h9v19h-9zM567 285h9v19h-9zM576 285h9v19h-9zM585 285h9v19h-9zM594 285h9v19h-9zM603 285h9v19h-9z"/>
+<path fill="#a61414" d="M675 285h9v9.5h-9zM684 285h9v19h-9zM693 285h9v19h-9zM702 285h9v19h-9zM711 285h9v9.5h-9zM792 285h9v9.5h-9zM801 285h9v19h-9zM810 285h9v19h-9zM819 285h9v19h-9zM828 285h9v19h-9zM837 285h9v19h-9zM846 285h9v9.5h-9z"/>
+<path fill="#ffd666" d="M651 285h1v11h-1zM653 285h1v11h-1zM651 293h1v11h-1zM653 293h1v11h-1zM741 285h1v11h-1zM743 285h1v11h-1zM741 293h1v11h-1zM743 293h1v11h-1zM778 285h1v10h-1zM778 294h1v10h-1zM868 285h1v10h-1zM868 294h1v10h-1z"/>
+<text x="765" y="299" fill="#ffd666">·</text>
+<text x="873" y="299" fill="#ffd666">·</text>
+<rect x="513" y="304" width="9" height="19" fill="#287850"/>
+<rect x="522" y="304" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="304" width="27" height="19" fill="#287850"/>
+<rect x="648" y="304" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="304" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="304" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="304" width="36" height="19" fill="#287850"/>
+<rect x="783" y="304" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="304" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 304h1v10h-1zM526 313h1v10h-1zM616 304h1v10h-1zM616 313h1v10h-1z"/>
+<path fill="#5d976a" d="M639 304h9v19h-9zM747 304h9v19h-9z"/>
+<path fill="#647290" d="M531 304h9v19h-9zM540 304h9v19h-9zM549 304h9v19h-9zM558 304h9v19h-9zM567 304h9v19h-9zM576 304h9v19h-9zM585 304h9v19h-9zM594 304h9v19h-9zM603 304h9v19h-9z"/>
+<path fill="#a61414" d="M693 304h9v9.5h-9zM810 304h9v9.5h-9zM819 304h9v19h-9zM828 304h9v9.5h-9z"/>
+<path fill="#ffd666" d="M651 304h1v11h-1zM653 304h1v11h-1zM651 312h1v11h-1zM653 312h1v11h-1zM741 304h1v11h-1zM743 304h1v11h-1zM741 312h1v11h-1zM743 312h1v11h-1zM778 304h1v10h-1zM778 313h1v10h-1zM868 304h1v10h-1zM868 313h1v10h-1z"/>
+<text x="36 45 54 63 72" y="318" fill="#8cbeff" font-weight="bold">TAFEL</text>
+<text x="765" y="318" fill="#ffd666">·</text>
+<text x="873" y="318" fill="#ffd666">·</text>
+<rect x="513" y="323" width="9" height="19" fill="#287850"/>
+<rect x="522" y="323" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="323" width="27" height="19" fill="#287850"/>
+<rect x="648" y="323" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="323" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="323" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="323" width="36" height="19" fill="#287850"/>
+<rect x="783" y="323" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="323" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 323h1v10h-1zM526 332h1v10h-1zM616 323h1v10h-1zM616 332h1v10h-1z"/>
+<path fill="#5d976a" d="M639 323h9v19h-9zM747 323h9v19h-9z"/>
+<path fill="#647290" d="M531 323h9v19h-9zM540 323h9v19h-9zM549 323h9v19h-9zM558 323h9v19h-9zM567 323h9v19h-9zM576 323h9v19h-9zM585 323h9v19h-9zM594 323h9v19h-9zM603 323h9v19h-9z"/>
+<path fill="#ffd666" d="M651 323h1v11h-1zM653 323h1v11h-1zM651 331h1v11h-1zM653 331h1v11h-1zM741 323h1v11h-1zM743 323h1v11h-1zM741 331h1v11h-1zM743 331h1v11h-1zM778 323h1v10h-1zM778 332h1v10h-1zM868 323h1v10h-1zM868 332h1v10h-1z"/>
+<text x="54 63 72 81 90 99 108 117 126 135" y="337" fill="#e8ecf4">Tafelkleur</text>
+<text x="153 162 171 180 189 198 207 216 225 234 243 252 261 270 279" y="337" fill="#e8ecf4">...............</text>
+<text x="315 324 333 342 351" y="337" fill="#e8ecf4">Thema</text>
+<text x="765" y="337" fill="#ffd666">·</text>
+<text x="873" y="337" fill="#ffd666">·</text>
+<rect x="513" y="342" width="9" height="19" fill="#287850"/>
+<rect x="522" y="342" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="342" width="27" height="19" fill="#287850"/>
+<rect x="648" y="342" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="342" width="81" height="19" fill="#fafaf4"/>
+<rect x="738" y="342" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="342" width="36" height="19" fill="#287850"/>
+<rect x="783" y="342" width="81" height="19" fill="#fafaf4"/>
+<rect x="864" y="342" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 342h1v10h-1zM526 351h1v10h-1zM616 342h1v10h-1zM616 351h1v10h-1z"/>
+<path fill="#5d976a" d="M639 342h9v19h-9zM747 342h9v19h-9z"/>
+<path fill="#647290" d="M531 342h9v19h-9zM540 342h9v19h-9zM549 342h9v19h-9zM558 342h9v19h-9zM567 342h9v19h-9zM576 342h9v19h-9zM585 342h9v19h-9zM594 342h9v19h-9zM603 342h9v19h-9z"/>
+<path fill="#ffd666" d="M651 342h1v11h-1zM653 342h1v11h-1zM651 350h1v11h-1zM653 350h1v11h-1zM741 342h1v11h-1zM743 342h1v11h-1zM741 350h1v11h-1zM743 350h1v11h-1zM778 342h1v10h-1zM778 351h1v10h-1zM868 342h1v10h-1zM868 351h1v10h-1z"/>
+<text x="54 63 72 81 90 99 108 117 126 135 144 153 162 171" y="356" fill="#e8ecf4">Tafelstructuur</text>
+<text x="189 198 207 216 225 234 243 252 261 270 279" y="356" fill="#e8ecf4">...........</text>
+<text x="315 324 333 342 351" y="356" fill="#e8ecf4">Effen</text>
+<text x="765" y="356" fill="#ffd666">·</text>
+<text x="873" y="356" fill="#ffd666">·</text>
+<rect x="513" y="361" width="9" height="19" fill="#287850"/>
+<rect x="522" y="361" width="99" height="19" fill="#b8d0f8"/>
+<rect x="621" y="361" width="27" height="19" fill="#287850"/>
+<rect x="648" y="361" width="72" height="19" fill="#242a3a"/>
+<rect x="720" y="361" width="18" height="19" fill="#fafaf4"/>
+<rect x="738" y="361" width="9" height="19" fill="#242a3a"/>
+<rect x="747" y="361" width="99" height="19" fill="#287850"/>
+<rect x="846" y="361" width="18" height="19" fill="#fafaf4"/>
+<rect x="864" y="361" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M526 361h1v10h-1zM526 370h5v1h-5zM531 370h5v1h-5zM535 370h5v1h-5zM540 370h5v1h-5zM544 370h5v1h-5zM549 370h5v1h-5zM553 370h5v1h-5zM558 370h5v1h-5zM562 370h5v1h-5zM567 370h5v1h-5zM571 370h5v1h-5zM576 370h5v1h-5zM580 370h5v1h-5zM585 370h5v1h-5zM589 370h5v1h-5zM594 370h5v1h-5zM598 370h5v1h-5zM603 370h5v1h-5zM607 370h5v1h-5zM616 361h1v10h-1zM612 370h5v1h-5z"/>
+<path fill="#5d976a" d="M639 361h9v19h-9zM747 361h9v19h-9z"/>
+<path fill="#ffd666" d="M651 361h1v11h-1zM653 361h1v11h-1zM651 369h6v1h-6zM651 371h6v1h-6zM657 369h6v1h-6zM657 371h6v1h-6zM660 369h6v1h-6zM660 371h6v1h-6zM666 369h6v1h-6zM666 371h6v1h-6zM669 369h6v1h-6zM669 371h6v1h-6zM675 369h6v1h-6zM675 371h6v1h-6zM678 369h6v1h-6zM678 371h6v1h-6zM684 369h6v1h-6zM684 371h6v1h-6zM687 369h6v1h-6zM687 371h6v1h-6zM693 369h6v1h-6zM693 371h6v1h-6zM696 369h6v1h-6zM696 371h6v1h-6zM702 369h6v1h-6zM702 371h6v1h-6zM705 369h6v1h-6zM705 371h6v1h-6zM711 369h6v1h-6zM711 371h6v1h-6zM714 369h6v1h-6zM714 371h6v1h-6zM741 361h1v11h-1zM743 361h1v11h-1zM738 369h6v1h-6zM738 371h6v1h-6zM778 361h1v10h-1zM778 370h5v1h-5zM783 370h5v1h-5zM787 370h5v1h-5zM792 370h5v1h-5zM796 370h5v1h-5zM801 370h5v1h-5zM805 370h5v1h-5zM810 370h5v1h-5zM814 370h5v1h-5zM819 370h5v1h-5zM823 370h5v1h-5zM828 370h5v1h-5zM832 370h5v1h-5zM837 370h5v1h-5zM841 370h5v1h-5zM868 361h1v10h-1zM864 370h5v1h-5z"/>
+<text x="720 729" y="375" fill="#a61414">D♥</text>
+<text x="765" y="375" fill="#ffd666">·</text>
+<text x="846 855" y="375" fill="#a61414">R♦</text>
+<text x="873" y="375" fill="#ffd666">·</text>
+<rect x="513" y="380" width="369" height="19" fill="#287850"/>
+<path fill="#5d976a" d="M639 380h9v19h-9zM648 380h9v19h-9zM657 380h9v19h-9zM666 380h9v19h-9zM675 380h9v19h-9zM684 380h9v19h-9zM693 380h9v19h-9zM702 380h9v19h-9zM711 380h9v19h-9zM720 380h9v19h-9zM729 380h9v19h-9zM738 380h9v19h-9zM747 380h9v19h-9z"/>
+<text x="36 45 54 63 72" y="394" fill="#8cbeff" font-weight="bold">GLOED</text>
+<text x="90 99" y="394" fill="#8cbeff" font-weight="bold">EN</text>
+<text x="117 126 135 144 153 162 171 180 189 198 207" y="394" fill="#8cbeff" font-weight="bold">MARKERINGEN</text>
+<text x="765 774 783 792 801 810 819 828 837 846 855 864 873" y="394" fill="#ffd666">·············</text>
+<rect x="513" y="399" width="369" height="19" fill="#287850"/>
+<text x="54 63 72 81 90 99 108 117 126 135" y="413" fill="#e8ecf4">Gloedstijl</text>
+<text x="153 162 171 180 189 198 207 216 225 234 243 252 261 270 279" y="413" fill="#e8ecf4">...............</text>
+<text x="315 324 333 342" y="413" fill="#e8ecf4">Halo</text>
+<text x="531 540 549 558 567 576 585 594 603 612" y="413" fill="#ecf6f0">achterkant</text>
+<text x="675 684 693 702 711" y="413" fill="#ecf6f0">focus</text>
+<text x="801 810 819 828" y="413" fill="#ecf6f0">doel</text>
+<rect x="513" y="418" width="369" height="19" fill="#287850"/>
+<text x="72 81 90 99 108 117 126 135 144 153" y="432" fill="#e8ecf4">Gloedkleur</text>
+<text x="171 180 189 198 207 216 225 234 243 252 261 270 279" y="432" fill="#e8ecf4">.............</text>
+<text x="315 324 333 342 351" y="432" fill="#e8ecf4">Thema</text>
+<rect x="513" y="437" width="369" height="19" fill="#287850"/>
+<text x="72 81 90 99 108 117 126 135 144 153 162 171" y="451" fill="#e8ecf4">Gloedbreedte</text>
+<text x="189 198 207 216 225 234 243 252 261 270 279" y="451" fill="#e8ecf4">...........</text>
+<text x="315 324 333" y="451" fill="#e8ecf4">Dun</text>
+<rect x="513" y="456" width="369" height="19" fill="#287850"/>
+<text x="72 81 90" y="470" fill="#e8ecf4">Wat</text>
+<text x="108 117 126 135 144 153" y="470" fill="#e8ecf4">gloeit</text>
+<text x="171 180 189 198 207 216 225 234 243 252 261 270 279" y="470" fill="#e8ecf4">.............</text>
+<text x="315 324 333 342 351" y="470" fill="#e8ecf4">Alles</text>
+<rect x="513" y="475" width="369" height="19" fill="#287850"/>
+<text x="54 63 72 81 90 99 108 117 126 135 144 153 162 171 180" y="489" fill="#e8ecf4">Doelmarkeringen</text>
+<text x="198 207 216 225 234 243 252 261 270 279" y="489" fill="#e8ecf4">..........</text>
+<text x="315 324 333" y="489" fill="#e8ecf4">Aan</text>
+<text x="261 270 279" y="546" fill="#b8c2d6">Het</text>
+<text x="297 306 315 324 333 342 351" y="546" fill="#b8c2d6">ontwerp</text>
+<text x="369 378 387" y="546" fill="#b8c2d6">van</text>
+<text x="405 414" y="546" fill="#b8c2d6">de</text>
+<text x="432 441 450 459 468 477 486 495" y="546" fill="#b8c2d6">voorkant</text>
+<text x="513 522 531" y="546" fill="#b8c2d6">van</text>
+<text x="549 558" y="546" fill="#b8c2d6">de</text>
+<text x="576 585 594 603 612 621 630 639" y="546" fill="#b8c2d6">kaarten.</text>
+<text x="63 72 81 90 99 108 117 126 135" y="641" fill="#b8c2d6">Shift+Tab</text>
+<text x="153" y="641" fill="#b8c2d6">/</text>
+<text x="171 180 189 198" y="641" fill="#b8c2d6">Tab:</text>
+<text x="216 225 234" y="641" fill="#b8c2d6">tab</text>
+<text x="270" y="641" fill="#b8c2d6">◄</text>
+<text x="288" y="641" fill="#b8c2d6">►</text>
+<text x="306" y="641" fill="#b8c2d6">/</text>
+<text x="324 333 342 351 360" y="641" fill="#8cbeff">Enter</text>
+<text x="378 387 396 405 414 423 432 441" y="641" fill="#b8c2d6">Wijzigen</text>
+<text x="477 486 495 504 513 522 531 540 549" y="641" fill="#8cbeff">Backspace</text>
+<text x="567 576 585 594 603 612 621 630 639" y="641" fill="#b8c2d6">Standaard</text>
+<text x="675 684 693" y="641" fill="#8cbeff">Esc</text>
+<text x="711 720 729 738 747" y="641" fill="#b8c2d6">Terug</text>
+<text x="783" y="641" fill="#8cbeff">?</text>
+<text x="801 810 819 828" y="641" fill="#b8c2d6">Help</text>
+</g>
+</svg>

@@ -1,7 +1,11 @@
 # Kartlar, temalar ve ses
 
 Bu sayfadaki her şey **Ayarlar**'da bulunur. **Popüler** sekmesi insanların en sık değiştirdiklerini toplar. Resimli
-sekmelerde önizleme, bir değişikliği siz onu kabul etmeden önce gösterir.
+sekmelerde önizleme, seçiminizin nasıl göründüğünü gösterir.
+
+Her değişiklik hemen geçerli olur ve hemen kaydedilir. Değiştirdiğiniz her ayarın yanında `•` işareti durur. Varsayılan değeri geri
+getirmek için o satırda <kbd>Backspace</kbd> tuşuna basın veya işarete tıklayın. **Sistem** sekmesindeki **Tüm ayarları sıfırla** bunu
+hepsi için yapar; yalnızca dil ve az görme ayarı ile oyunlarınız ve istatistikleriniz kalır.
 
 ## Kartlar
 
@@ -17,7 +21,7 @@ sekmelerde önizleme, bir değişikliği siz onu kabul etmeden önce gösterir.
 ## Temalar
 
 Bir tema, tüm oyun için bir renkler bütünüdür. On bir tane vardır: Koyu, Açık, Yüksek karşıtlık, Monokai, Dracula, Nord,
-Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night ve Miami Günü. Yedisi [resimlerde](gallery.md#themes) yer alır.
+Gruvbox, Karlı Tatiller, Havai Fişek Gecesi, Tokyo Night ve Miami Günü. Hepsi [resimlerde](gallery.md#themes) yer alır.
 
 Kendi temanızı da yapabilirsiniz: `theme.toml` adlı bir dosyayı [oyunun klasörüne](questions.md#files) koyun. Renkleri
 yeterince okunaklıysa listede **Özel** olarak görünür.

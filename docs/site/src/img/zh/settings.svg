@@ -1,0 +1,295 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 646" width="900" height="646" role="img" aria-label="The settings screen">
+<title>The settings screen</title>
+<style></style>
+<rect width="900" height="646" fill="#181c26"/>
+<g shape-rendering="crispEdges" font-family="&apos;oXySol Mono&apos;,&apos;Cascadia Mono&apos;,&apos;DejaVu Sans Mono&apos;,&apos;Menlo&apos;,&apos;Consolas&apos;,&apos;Liberation Mono&apos;,monospace" font-size="15">
+<text x="432" y="52" fill="#8cbeff">设</text>
+<text x="450" y="52" fill="#8cbeff">置</text>
+<rect x="423" y="76" width="54" height="19" fill="#242a3a"/>
+<path fill="#b8c2d6" d="M247 76h1v10h-1zM247 85h1v10h-1zM328 76h1v10h-1zM328 85h1v10h-1zM409 76h1v10h-1zM409 85h1v10h-1zM490 76h1v10h-1zM490 85h1v10h-1zM571 76h1v10h-1zM571 85h1v10h-1zM652 76h1v10h-1zM652 85h1v10h-1z"/>
+<text x="162" y="90" fill="#e8ecf4">◄</text>
+<text x="189" y="90" fill="#e8ecf4">显</text>
+<text x="207" y="90" fill="#e8ecf4">示</text>
+<text x="270" y="90" fill="#e8ecf4">纸</text>
+<text x="288" y="90" fill="#e8ecf4">牌</text>
+<text x="351" y="90" fill="#e8ecf4">声</text>
+<text x="369" y="90" fill="#e8ecf4">音</text>
+<text x="423 432" y="90" fill="#8cbeff" font-weight="bold" text-decoration="underline">[热</text>
+<text x="450" y="90" fill="#8cbeff" font-weight="bold" text-decoration="underline">门</text>
+<text x="468" y="90" fill="#8cbeff" font-weight="bold" text-decoration="underline">]</text>
+<text x="513" y="90" fill="#e8ecf4">玩</text>
+<text x="531" y="90" fill="#e8ecf4">法</text>
+<text x="594" y="90" fill="#e8ecf4">规</text>
+<text x="612" y="90" fill="#e8ecf4">则</text>
+<text x="675" y="90" fill="#e8ecf4">系</text>
+<text x="693" y="90" fill="#e8ecf4">统</text>
+<text x="729" y="90" fill="#e8ecf4">►</text>
+<rect x="36" y="114" width="234" height="19" fill="#ffd666"/>
+<rect x="459" y="114" width="423" height="19" fill="#287850"/>
+<text x="36" y="128" fill="#141820">►</text>
+<text x="54" y="128" fill="#141820">主</text>
+<text x="72" y="128" fill="#141820">题</text>
+<text x="99 108 117 126 135 144 153 162 171 180" y="128" fill="#141820">..........</text>
+<text x="198" y="128" fill="#141820">◄</text>
+<text x="216" y="128" fill="#141820">深</text>
+<text x="234" y="128" fill="#141820">色</text>
+<text x="261" y="128" fill="#141820">►</text>
+<text x="648" y="128" fill="#ecf6f0">预</text>
+<text x="666" y="128" fill="#ecf6f0">览</text>
+<rect x="459" y="133" width="423" height="19" fill="#287850"/>
+<text x="54" y="147" fill="#e8ecf4">低</text>
+<text x="72" y="147" fill="#e8ecf4">视</text>
+<text x="90" y="147" fill="#e8ecf4">力</text>
+<text x="117 126 135 144 153 162 171 180" y="147" fill="#e8ecf4">........</text>
+<text x="216" y="147" fill="#e8ecf4">关</text>
+<rect x="459" y="152" width="423" height="19" fill="#287850"/>
+<text x="54" y="166" fill="#e8ecf4">牌</text>
+<text x="72" y="166" fill="#e8ecf4">面</text>
+<text x="90" y="166" fill="#e8ecf4">大</text>
+<text x="108" y="166" fill="#e8ecf4">小</text>
+<text x="135 144 153 162 171 180" y="166" fill="#e8ecf4">......</text>
+<text x="216" y="166" fill="#e8ecf4">自</text>
+<text x="234" y="166" fill="#e8ecf4">动</text>
+<rect x="459" y="171" width="423" height="19" fill="#287850"/>
+<rect x="261" y="190" width="81" height="19" fill="#242a3a"/>
+<rect x="459" y="190" width="423" height="19" fill="#287850"/>
+<path fill="#e8ecf4" d="M342 199h5v1h-5zM346 199h5v1h-5zM351 199h5v1h-5zM355 199h5v1h-5z"/>
+<text x="54" y="204" fill="#e8ecf4">声</text>
+<text x="72" y="204" fill="#e8ecf4">音</text>
+<text x="99 108 117 126 135 144 153 162 171 180" y="204" fill="#e8ecf4">..........</text>
+<text x="216" y="204" fill="#e8ecf4">开</text>
+<text x="252" y="204" fill="#e8ecf4">[</text>
+<text x="261 270 279 288 297 306 315 324 333" y="204" fill="#8cbeff">▬▬▬▬▬▬▬▬▬</text>
+<text x="360" y="204" fill="#e8ecf4">]</text>
+<text x="387 396 405" y="204" fill="#e8ecf4">80%</text>
+<rect x="261" y="209" width="36" height="19" fill="#242a3a"/>
+<rect x="459" y="209" width="423" height="19" fill="#287850"/>
+<path fill="#5d976a" d="M567 209h9v19h-9zM576 209h9v19h-9zM585 209h9v19h-9zM594 209h9v19h-9zM603 209h9v19h-9zM612 209h9v19h-9zM621 209h9v19h-9zM630 209h9v19h-9zM639 209h9v19h-9zM648 209h9v19h-9zM657 209h9v19h-9z"/>
+<path fill="#a7d5d3" d="M675 209h9v19h-9zM684 209h9v19h-9zM693 209h9v19h-9zM702 209h9v19h-9zM711 209h9v19h-9zM720 209h9v19h-9zM729 209h9v19h-9zM738 209h9v19h-9zM747 209h9v19h-9zM756 209h9v19h-9zM765 209h9v19h-9z"/>
+<path fill="#e8ecf4" d="M297 218h5v1h-5zM301 218h5v1h-5zM306 218h5v1h-5zM310 218h5v1h-5zM315 218h5v1h-5zM319 218h5v1h-5zM324 218h5v1h-5zM328 218h5v1h-5zM333 218h5v1h-5zM337 218h5v1h-5zM342 218h5v1h-5zM346 218h5v1h-5zM351 218h5v1h-5zM355 218h5v1h-5z"/>
+<text x="54" y="223" fill="#e8ecf4">音</text>
+<text x="72" y="223" fill="#e8ecf4">乐</text>
+<text x="99 108 117 126 135 144 153 162 171 180" y="223" fill="#e8ecf4">..........</text>
+<text x="216" y="223" fill="#e8ecf4">开</text>
+<text x="252" y="223" fill="#e8ecf4">[</text>
+<text x="261 270 279 288" y="223" fill="#8cbeff">▬▬▬▬</text>
+<text x="360" y="223" fill="#e8ecf4">]</text>
+<text x="387 396 405" y="223" fill="#e8ecf4">40%</text>
+<text x="783 792 801 810 819 828 837 846 855 864 873" y="223" fill="#ffd666">···········</text>
+<rect x="459" y="228" width="9" height="19" fill="#287850"/>
+<rect x="468" y="228" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="228" width="27" height="19" fill="#287850"/>
+<rect x="576" y="228" width="9" height="19" fill="#242a3a"/>
+<rect x="585" y="228" width="18" height="19" fill="#fafaf4"/>
+<rect x="603" y="228" width="54" height="19" fill="#242a3a"/>
+<rect x="657" y="228" width="36" height="19" fill="#287850"/>
+<rect x="693" y="228" width="18" height="19" fill="#fafaf4"/>
+<rect x="711" y="228" width="90" height="19" fill="#287850"/>
+<rect x="801" y="228" width="18" height="19" fill="#fafaf4"/>
+<rect x="819" y="228" width="63" height="19" fill="#287850"/>
+<path fill="#101428" d="M472 237h1v10h-1zM472 237h5v1h-5zM477 237h5v1h-5zM481 237h5v1h-5zM486 237h5v1h-5zM490 237h5v1h-5zM495 237h5v1h-5zM499 237h5v1h-5zM504 237h5v1h-5zM508 237h5v1h-5zM513 237h5v1h-5zM517 237h5v1h-5zM522 237h5v1h-5zM526 237h5v1h-5zM531 237h5v1h-5zM535 237h5v1h-5zM544 237h1v10h-1zM540 237h5v1h-5z"/>
+<path fill="#5d976a" d="M567 228h9v19h-9zM657 228h9v19h-9z"/>
+<path fill="#96dcff" d="M688 237h1v10h-1zM687 236h6v1h-6zM687 238h6v1h-6zM711 236h6v1h-6zM711 238h6v1h-6zM714 236h6v1h-6zM714 238h6v1h-6zM720 236h6v1h-6zM720 238h6v1h-6zM723 236h6v1h-6zM723 238h6v1h-6zM729 236h6v1h-6zM729 238h6v1h-6zM732 236h6v1h-6zM732 238h6v1h-6zM738 236h6v1h-6zM738 238h6v1h-6zM741 236h6v1h-6zM741 238h6v1h-6zM760 237h1v10h-1zM756 236h6v1h-6zM756 238h6v1h-6z"/>
+<path fill="#a7d5d3" d="M675 228h9v19h-9zM765 228h9v19h-9z"/>
+<path fill="#ffd666" d="M579 236h1v11h-1zM581 236h1v11h-1zM579 236h6v1h-6zM579 238h6v1h-6zM603 236h6v1h-6zM603 238h6v1h-6zM606 236h6v1h-6zM606 238h6v1h-6zM612 236h6v1h-6zM612 238h6v1h-6zM615 236h6v1h-6zM615 238h6v1h-6zM621 236h6v1h-6zM621 238h6v1h-6zM624 236h6v1h-6zM624 238h6v1h-6zM630 236h6v1h-6zM630 238h6v1h-6zM633 236h6v1h-6zM633 238h6v1h-6zM651 236h1v11h-1zM653 236h1v11h-1zM648 236h6v1h-6zM648 238h6v1h-6zM819 237h5v1h-5zM823 237h5v1h-5zM828 237h5v1h-5zM832 237h5v1h-5zM837 237h5v1h-5zM841 237h5v1h-5zM846 237h5v1h-5zM850 237h5v1h-5zM855 237h5v1h-5zM859 237h5v1h-5z"/>
+<text x="585 594" y="242" fill="#a61414">Q♥</text>
+<text x="639" y="242" fill="#ffd666">►</text>
+<text x="693 702" y="242" fill="#101014">J♠</text>
+<text x="747" y="242" fill="#96dcff">●</text>
+<text x="783 792" y="242" fill="#ffd666">·+</text>
+<text x="801 810" y="242" fill="#a61414">K♦</text>
+<text x="864 873" y="242" fill="#ffd666">+·</text>
+<rect x="459" y="247" width="9" height="19" fill="#287850"/>
+<rect x="468" y="247" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="247" width="27" height="19" fill="#287850"/>
+<rect x="576" y="247" width="9" height="19" fill="#242a3a"/>
+<rect x="585" y="247" width="63" height="19" fill="#fafaf4"/>
+<rect x="648" y="247" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="247" width="36" height="19" fill="#287850"/>
+<rect x="693" y="247" width="63" height="19" fill="#fafaf4"/>
+<rect x="756" y="247" width="45" height="19" fill="#287850"/>
+<rect x="801" y="247" width="63" height="19" fill="#fafaf4"/>
+<rect x="864" y="247" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M472 247h1v10h-1zM472 256h1v10h-1zM544 247h1v10h-1zM544 256h1v10h-1z"/>
+<path fill="#5d976a" d="M567 247h9v19h-9zM657 247h9v19h-9z"/>
+<path fill="#647290" d="M477 247h9v19h-9zM486 247h9v19h-9zM495 247h9v19h-9zM504 247h9v19h-9zM513 247h9v19h-9zM522 247h9v19h-9zM531 247h9v19h-9z"/>
+<path fill="#96dcff" d="M688 247h1v10h-1zM688 256h1v10h-1zM760 247h1v10h-1zM760 256h1v10h-1z"/>
+<path fill="#a7d5d3" d="M675 247h9v19h-9zM765 247h9v19h-9z"/>
+<path fill="#ffd666" d="M579 247h1v11h-1zM581 247h1v11h-1zM579 255h1v11h-1zM581 255h1v11h-1zM651 247h1v11h-1zM653 247h1v11h-1zM651 255h1v11h-1zM653 255h1v11h-1zM796 247h1v10h-1zM796 256h1v10h-1zM868 247h1v10h-1zM868 256h1v10h-1z"/>
+<text x="54" y="261" fill="#e8ecf4">自</text>
+<text x="72" y="261" fill="#e8ecf4">动</text>
+<text x="90" y="261" fill="#e8ecf4">完</text>
+<text x="108" y="261" fill="#e8ecf4">成</text>
+<text x="135 144 153 162 171 180" y="261" fill="#e8ecf4">......</text>
+<text x="216" y="261" fill="#e8ecf4">开</text>
+<text x="603" y="261" fill="#a61414" font-weight="bold">Q</text>
+<text x="621" y="261" fill="#a61414" font-weight="bold">♥</text>
+<text x="711" y="261" fill="#101014" font-weight="bold">J</text>
+<text x="729" y="261" fill="#101014" font-weight="bold">♠</text>
+<text x="783" y="261" fill="#ffd666">·</text>
+<text x="819" y="261" fill="#a61414" font-weight="bold">K</text>
+<text x="837" y="261" fill="#a61414" font-weight="bold">♦</text>
+<text x="873" y="261" fill="#ffd666">·</text>
+<rect x="459" y="266" width="9" height="19" fill="#287850"/>
+<rect x="468" y="266" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="266" width="27" height="19" fill="#287850"/>
+<rect x="576" y="266" width="9" height="19" fill="#242a3a"/>
+<rect x="585" y="266" width="63" height="19" fill="#fafaf4"/>
+<rect x="648" y="266" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="266" width="36" height="19" fill="#287850"/>
+<rect x="693" y="266" width="63" height="19" fill="#fafaf4"/>
+<rect x="756" y="266" width="45" height="19" fill="#287850"/>
+<rect x="801" y="266" width="63" height="19" fill="#fafaf4"/>
+<rect x="864" y="266" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M472 266h1v10h-1zM472 275h1v10h-1zM544 266h1v10h-1zM544 275h1v10h-1z"/>
+<path fill="#5d976a" d="M567 266h9v19h-9zM657 266h9v19h-9z"/>
+<path fill="#647290" d="M477 266h9v19h-9zM486 266h9v19h-9zM495 266h9v19h-9zM504 266h9v19h-9zM513 266h9v19h-9zM522 266h9v19h-9zM531 266h9v19h-9z"/>
+<path fill="#96dcff" d="M688 266h1v10h-1zM688 275h1v10h-1zM760 266h1v10h-1zM760 275h1v10h-1z"/>
+<path fill="#a7d5d3" d="M675 266h9v19h-9zM765 266h9v19h-9z"/>
+<path fill="#ffd666" d="M579 266h1v11h-1zM581 266h1v11h-1zM579 274h1v11h-1zM581 274h1v11h-1zM651 266h1v11h-1zM653 266h1v11h-1zM651 274h1v11h-1zM653 274h1v11h-1zM796 266h1v10h-1zM796 275h1v10h-1zM868 266h1v10h-1zM868 275h1v10h-1z"/>
+<text x="54" y="280" fill="#e8ecf4">仅</text>
+<text x="72" y="280" fill="#e8ecf4">限</text>
+<text x="90" y="280" fill="#e8ecf4">可</text>
+<text x="108" y="280" fill="#e8ecf4">解</text>
+<text x="126" y="280" fill="#e8ecf4">牌</text>
+<text x="144" y="280" fill="#e8ecf4">局</text>
+<text x="171 180" y="280" fill="#e8ecf4">..</text>
+<text x="216" y="280" fill="#e8ecf4">关</text>
+<text x="783" y="280" fill="#ffd666">·</text>
+<text x="873" y="280" fill="#ffd666">·</text>
+<rect x="459" y="285" width="9" height="19" fill="#287850"/>
+<rect x="468" y="285" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="285" width="27" height="19" fill="#287850"/>
+<rect x="576" y="285" width="9" height="19" fill="#242a3a"/>
+<rect x="585" y="285" width="63" height="19" fill="#fafaf4"/>
+<rect x="648" y="285" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="285" width="36" height="19" fill="#287850"/>
+<rect x="693" y="285" width="63" height="19" fill="#fafaf4"/>
+<rect x="756" y="285" width="45" height="19" fill="#287850"/>
+<rect x="801" y="285" width="63" height="19" fill="#fafaf4"/>
+<rect x="864" y="285" width="18" height="19" fill="#287850"/>
+<path fill="#101014" d="M711 294.5h9v9.5h-9zM720 285h9v19h-9zM729 294.5h9v9.5h-9z"/>
+<path fill="#101428" d="M472 285h1v10h-1zM472 294h1v10h-1zM544 285h1v10h-1zM544 294h1v10h-1z"/>
+<path fill="#5d976a" d="M567 285h9v19h-9zM657 285h9v19h-9z"/>
+<path fill="#647290" d="M477 285h9v19h-9zM486 285h9v19h-9zM495 285h9v19h-9zM504 285h9v19h-9zM513 285h9v19h-9zM522 285h9v19h-9zM531 285h9v19h-9z"/>
+<path fill="#96dcff" d="M688 285h1v10h-1zM688 294h1v10h-1zM760 285h1v10h-1zM760 294h1v10h-1z"/>
+<path fill="#a61414" d="M594 285h9v19h-9zM603 285h9v19h-9zM612 294.5h9v9.5h-9zM621 285h9v19h-9zM630 285h9v19h-9zM819 294.5h9v9.5h-9zM828 285h9v19h-9zM837 294.5h9v9.5h-9z"/>
+<path fill="#a7d5d3" d="M675 285h9v19h-9zM765 285h9v19h-9z"/>
+<path fill="#ffd666" d="M579 285h1v11h-1zM581 285h1v11h-1zM579 293h1v11h-1zM581 293h1v11h-1zM651 285h1v11h-1zM653 285h1v11h-1zM651 293h1v11h-1zM653 293h1v11h-1zM796 285h1v10h-1zM796 294h1v10h-1zM868 285h1v10h-1zM868 294h1v10h-1z"/>
+<text x="783" y="299" fill="#ffd666">·</text>
+<text x="873" y="299" fill="#ffd666">·</text>
+<rect x="459" y="304" width="9" height="19" fill="#287850"/>
+<rect x="468" y="304" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="304" width="27" height="19" fill="#287850"/>
+<rect x="576" y="304" width="9" height="19" fill="#242a3a"/>
+<rect x="585" y="304" width="63" height="19" fill="#fafaf4"/>
+<rect x="648" y="304" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="304" width="36" height="19" fill="#287850"/>
+<rect x="693" y="304" width="63" height="19" fill="#fafaf4"/>
+<rect x="756" y="304" width="45" height="19" fill="#287850"/>
+<rect x="801" y="304" width="63" height="19" fill="#fafaf4"/>
+<rect x="864" y="304" width="18" height="19" fill="#287850"/>
+<path fill="#101014" d="M702 304h9v9.5h-9zM711 304h9v9.5h-9zM720 304h9v19h-9zM729 304h9v9.5h-9zM738 304h9v9.5h-9z"/>
+<path fill="#101428" d="M472 304h1v10h-1zM472 313h1v10h-1zM544 304h1v10h-1zM544 313h1v10h-1z"/>
+<path fill="#5d976a" d="M567 304h9v19h-9zM657 304h9v19h-9z"/>
+<path fill="#647290" d="M477 304h9v19h-9zM486 304h9v19h-9zM495 304h9v19h-9zM504 304h9v19h-9zM513 304h9v19h-9zM522 304h9v19h-9zM531 304h9v19h-9z"/>
+<path fill="#96dcff" d="M688 304h1v10h-1zM688 313h1v10h-1zM760 304h1v10h-1zM760 313h1v10h-1z"/>
+<path fill="#a61414" d="M603 304h9v9.5h-9zM612 304h9v19h-9zM621 304h9v9.5h-9zM819 304h9v9.5h-9zM828 304h9v19h-9zM837 304h9v9.5h-9z"/>
+<path fill="#a7d5d3" d="M675 304h9v19h-9zM765 304h9v19h-9z"/>
+<path fill="#ffd666" d="M579 304h1v11h-1zM581 304h1v11h-1zM579 312h1v11h-1zM581 312h1v11h-1zM651 304h1v11h-1zM653 304h1v11h-1zM651 312h1v11h-1zM653 312h1v11h-1zM796 304h1v10h-1zM796 313h1v10h-1zM868 304h1v10h-1zM868 313h1v10h-1z"/>
+<text x="18" y="318" fill="#8cbeff">•</text>
+<text x="54" y="318" fill="#e8ecf4">语</text>
+<text x="72" y="318" fill="#e8ecf4">言</text>
+<text x="99 108 117 126 135 144 153 162 171 180" y="318" fill="#e8ecf4">..........</text>
+<text x="216" y="318" fill="#e8ecf4">简</text>
+<text x="234" y="318" fill="#e8ecf4">体</text>
+<text x="252" y="318" fill="#e8ecf4">中</text>
+<text x="270" y="318" fill="#e8ecf4">文</text>
+<text x="783" y="318" fill="#ffd666">·</text>
+<text x="873" y="318" fill="#ffd666">·</text>
+<rect x="459" y="323" width="9" height="19" fill="#287850"/>
+<rect x="468" y="323" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="323" width="27" height="19" fill="#287850"/>
+<rect x="576" y="323" width="9" height="19" fill="#242a3a"/>
+<rect x="585" y="323" width="63" height="19" fill="#fafaf4"/>
+<rect x="648" y="323" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="323" width="36" height="19" fill="#287850"/>
+<rect x="693" y="323" width="63" height="19" fill="#fafaf4"/>
+<rect x="756" y="323" width="45" height="19" fill="#287850"/>
+<rect x="801" y="323" width="63" height="19" fill="#fafaf4"/>
+<rect x="864" y="323" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M472 323h1v10h-1zM472 332h1v10h-1zM544 323h1v10h-1zM544 332h1v10h-1z"/>
+<path fill="#5d976a" d="M567 323h9v19h-9zM657 323h9v19h-9z"/>
+<path fill="#647290" d="M477 323h9v19h-9zM486 323h9v19h-9zM495 323h9v19h-9zM504 323h9v19h-9zM513 323h9v19h-9zM522 323h9v19h-9zM531 323h9v19h-9z"/>
+<path fill="#96dcff" d="M688 323h1v10h-1zM688 332h1v10h-1zM760 323h1v10h-1zM760 332h1v10h-1z"/>
+<path fill="#a7d5d3" d="M675 323h9v19h-9zM765 323h9v19h-9z"/>
+<path fill="#ffd666" d="M579 323h1v11h-1zM581 323h1v11h-1zM579 331h1v11h-1zM581 331h1v11h-1zM651 323h1v11h-1zM653 323h1v11h-1zM651 331h1v11h-1zM653 331h1v11h-1zM796 323h1v10h-1zM796 332h1v10h-1zM868 323h1v10h-1zM868 332h1v10h-1z"/>
+<text x="783" y="337" fill="#ffd666">·</text>
+<text x="873" y="337" fill="#ffd666">·</text>
+<rect x="459" y="342" width="9" height="19" fill="#287850"/>
+<rect x="468" y="342" width="81" height="19" fill="#b8d0f8"/>
+<rect x="549" y="342" width="27" height="19" fill="#287850"/>
+<rect x="576" y="342" width="54" height="19" fill="#242a3a"/>
+<rect x="630" y="342" width="18" height="19" fill="#fafaf4"/>
+<rect x="648" y="342" width="9" height="19" fill="#242a3a"/>
+<rect x="657" y="342" width="81" height="19" fill="#287850"/>
+<rect x="738" y="342" width="18" height="19" fill="#fafaf4"/>
+<rect x="756" y="342" width="90" height="19" fill="#287850"/>
+<rect x="846" y="342" width="18" height="19" fill="#fafaf4"/>
+<rect x="864" y="342" width="18" height="19" fill="#287850"/>
+<path fill="#101428" d="M472 342h1v10h-1zM472 351h5v1h-5zM477 351h5v1h-5zM481 351h5v1h-5zM486 351h5v1h-5zM490 351h5v1h-5zM495 351h5v1h-5zM499 351h5v1h-5zM504 351h5v1h-5zM508 351h5v1h-5zM513 351h5v1h-5zM517 351h5v1h-5zM522 351h5v1h-5zM526 351h5v1h-5zM531 351h5v1h-5zM535 351h5v1h-5zM544 342h1v10h-1zM540 351h5v1h-5z"/>
+<path fill="#5d976a" d="M567 342h9v19h-9zM657 342h9v19h-9z"/>
+<path fill="#96dcff" d="M688 342h1v10h-1zM687 350h6v1h-6zM687 352h6v1h-6zM693 350h6v1h-6zM693 352h6v1h-6zM696 350h6v1h-6zM696 352h6v1h-6zM702 350h6v1h-6zM702 352h6v1h-6zM705 350h6v1h-6zM705 352h6v1h-6zM711 350h6v1h-6zM711 352h6v1h-6zM714 350h6v1h-6zM714 352h6v1h-6zM720 350h6v1h-6zM720 352h6v1h-6zM723 350h6v1h-6zM723 352h6v1h-6zM729 350h6v1h-6zM729 352h6v1h-6zM732 350h6v1h-6zM732 352h6v1h-6zM760 342h1v10h-1zM756 350h6v1h-6zM756 352h6v1h-6z"/>
+<path fill="#a7d5d3" d="M675 342h9v19h-9zM765 342h9v19h-9z"/>
+<path fill="#ffd666" d="M579 342h1v11h-1zM581 342h1v11h-1zM579 350h6v1h-6zM579 352h6v1h-6zM585 350h6v1h-6zM585 352h6v1h-6zM588 350h6v1h-6zM588 352h6v1h-6zM594 350h6v1h-6zM594 352h6v1h-6zM597 350h6v1h-6zM597 352h6v1h-6zM603 350h6v1h-6zM603 352h6v1h-6zM606 350h6v1h-6zM606 352h6v1h-6zM612 350h6v1h-6zM612 352h6v1h-6zM615 350h6v1h-6zM615 352h6v1h-6zM621 350h6v1h-6zM621 352h6v1h-6zM624 350h6v1h-6zM624 352h6v1h-6zM651 342h1v11h-1zM653 342h1v11h-1zM648 350h6v1h-6zM648 352h6v1h-6zM796 342h1v10h-1zM796 351h5v1h-5zM801 351h5v1h-5zM805 351h5v1h-5zM810 351h5v1h-5zM814 351h5v1h-5zM819 351h5v1h-5zM823 351h5v1h-5zM828 351h5v1h-5zM832 351h5v1h-5zM837 351h5v1h-5zM841 351h5v1h-5zM868 342h1v10h-1zM864 351h5v1h-5z"/>
+<text x="630 639" y="356" fill="#a61414">Q♥</text>
+<text x="738 747" y="356" fill="#101014">J♠</text>
+<text x="783" y="356" fill="#ffd666">·</text>
+<text x="846 855" y="356" fill="#a61414">K♦</text>
+<text x="873" y="356" fill="#ffd666">·</text>
+<rect x="459" y="361" width="423" height="19" fill="#287850"/>
+<path fill="#5d976a" d="M567 361h9v19h-9zM576 361h9v19h-9zM585 361h9v19h-9zM594 361h9v19h-9zM603 361h9v19h-9zM612 361h9v19h-9zM621 361h9v19h-9zM630 361h9v19h-9zM639 361h9v19h-9zM648 361h9v19h-9zM657 361h9v19h-9z"/>
+<path fill="#a7d5d3" d="M675 361h9v19h-9zM684 361h9v19h-9zM693 361h9v19h-9zM702 361h9v19h-9zM711 361h9v19h-9zM720 361h9v19h-9zM729 361h9v19h-9zM738 361h9v19h-9zM747 361h9v19h-9zM756 361h9v19h-9zM765 361h9v19h-9z"/>
+<text x="783 792 801 810 819 828 837 846 855 864 873" y="375" fill="#ffd666">···········</text>
+<rect x="459" y="380" width="423" height="19" fill="#287850"/>
+<text x="495" y="394" fill="#ecf6f0">牌</text>
+<text x="513" y="394" fill="#ecf6f0">背</text>
+<text x="594" y="394" fill="#ecf6f0">焦</text>
+<text x="612" y="394" fill="#ecf6f0">点</text>
+<text x="702" y="394" fill="#ecf6f0">携</text>
+<text x="720" y="394" fill="#ecf6f0">带</text>
+<text x="810" y="394" fill="#ecf6f0">目</text>
+<text x="828" y="394" fill="#ecf6f0">标</text>
+<rect x="459" y="399" width="423" height="19" fill="#287850"/>
+<rect x="459" y="418" width="423" height="19" fill="#287850"/>
+<rect x="459" y="437" width="423" height="19" fill="#287850"/>
+<rect x="459" y="456" width="423" height="19" fill="#287850"/>
+<rect x="459" y="475" width="423" height="19" fill="#287850"/>
+<text x="378" y="546" fill="#b8c2d6">整</text>
+<text x="396" y="546" fill="#b8c2d6">个</text>
+<text x="414" y="546" fill="#b8c2d6">游</text>
+<text x="432" y="546" fill="#b8c2d6">戏</text>
+<text x="450" y="546" fill="#b8c2d6">的</text>
+<text x="468" y="546" fill="#b8c2d6">颜</text>
+<text x="486" y="546" fill="#b8c2d6">色</text>
+<text x="504" y="546" fill="#b8c2d6">。</text>
+<text x="171 180 189 198 207 216 225 234 243" y="641" fill="#b8c2d6">Shift+Tab</text>
+<text x="261" y="641" fill="#b8c2d6">/</text>
+<text x="279 288 297 306" y="641" fill="#b8c2d6">Tab:</text>
+<text x="324" y="641" fill="#b8c2d6">标</text>
+<text x="342" y="641" fill="#b8c2d6">签</text>
+<text x="360" y="641" fill="#b8c2d6">页</text>
+<text x="405" y="641" fill="#b8c2d6">◄</text>
+<text x="423" y="641" fill="#b8c2d6">►</text>
+<text x="441" y="641" fill="#b8c2d6">/</text>
+<text x="459 468 477 486 495" y="641" fill="#8cbeff">Enter</text>
+<text x="513" y="641" fill="#b8c2d6">更</text>
+<text x="531" y="641" fill="#b8c2d6">改</text>
+<text x="576 585 594" y="641" fill="#8cbeff">Esc</text>
+<text x="612" y="641" fill="#b8c2d6">返</text>
+<text x="630" y="641" fill="#b8c2d6">回</text>
+<text x="675" y="641" fill="#8cbeff">?</text>
+<text x="693" y="641" fill="#b8c2d6">帮</text>
+<text x="711" y="641" fill="#b8c2d6">助</text>
+</g>
+</svg>

@@ -62,6 +62,8 @@ The game itself draws every picture on this page, so this is what you will see.
 
 ![The settings screen](img/en/settings.svg)
 
+![The tab Cards in Settings: a mark beside a changed row, and a preview of the cards](img/en/settings-cards.svg)
+
 ### Help
 
 ![The help window listing every key](img/en/help.svg)
@@ -80,11 +82,19 @@ The game itself draws every picture on this page, so this is what you will see.
 
 ![Animation: the cursor picks up the ace of clubs and drops it on a foundation](img/en/anim-move.svg)
 
+### Auto-finish
+
+![Animation: auto-finish plays out a won game move by move](img/en/anim-auto-finish.svg)
+
+### A win
+
+![Animation: the last moves of a won game and the win window](img/en/anim-win.svg)
+
 If your system asks for reduced motion, the animations show their last frame instead of moving.
 
 ## Themes {#themes}
 
-Seven of the eleven themes, each with the same cards:
+All eleven themes, each with the same cards:
 
 ![The Dark theme](img/en/theme-dark.svg)
 
@@ -99,3 +109,11 @@ Seven of the eleven themes, each with the same cards:
 ![The Nord theme](img/en/theme-nord.svg)
 
 ![The Gruvbox theme](img/en/theme-gruvbox.svg)
+
+![The Snowy Holidays theme](img/en/theme-snowy-holidays.svg)
+
+![The Fireworks Eve theme](img/en/theme-fireworks-eve.svg)
+
+![The Tokyo Night theme](img/en/theme-tokyo-night.svg)
+
+![The Miami Day theme](img/en/theme-miami-day.svg)

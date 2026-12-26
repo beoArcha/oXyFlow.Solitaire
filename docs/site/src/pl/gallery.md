@@ -62,6 +62,8 @@ Gra sama rysuje każdy obrazek na tej stronie, więc to właśnie zobaczysz.
 
 ![Ekran ustawień](../img/pl/settings.svg)
 
+![Zakładka Karty w Ustawieniach: znak przy zmienionym wierszu i podgląd kart](../img/pl/settings-cards.svg)
+
 ### Pomoc
 
 ![Okno pomocy z listą wszystkich klawiszy](../img/pl/help.svg)
@@ -80,11 +82,19 @@ Gra sama rysuje każdy obrazek na tej stronie, więc to właśnie zobaczysz.
 
 ![Animacja: kursor podnosi asa trefl i kładzie go na stos końcowy](../img/pl/anim-move.svg)
 
+### Automatyczne kończenie
+
+![Animacja: automatyczne kończenie rozgrywa wygraną partię ruch po ruchu](../img/pl/anim-auto-finish.svg)
+
+### Wygrana
+
+![Animacja: ostatnie ruchy wygranej partii i okno wygranej](../img/pl/anim-win.svg)
+
 Jeśli system prosi o ograniczenie ruchu, animacje pokazują swoją ostatnią klatkę zamiast się poruszać.
 
 ## Motywy {#themes}
 
-Siedem z jedenastu motywów, każdy z tymi samymi kartami:
+Wszystkie jedenaście motywów, każdy z tymi samymi kartami:
 
 ![Motyw Ciemny](../img/pl/theme-dark.svg)
 
@@ -99,3 +109,11 @@ Siedem z jedenastu motywów, każdy z tymi samymi kartami:
 ![Motyw Nord](../img/pl/theme-nord.svg)
 
 ![Motyw Gruvbox](../img/pl/theme-gruvbox.svg)
+
+![Motyw Śnieżne święta](../img/pl/theme-snowy-holidays.svg)
+
+![Motyw Noc fajerwerków](../img/pl/theme-fireworks-eve.svg)
+
+![Motyw Tokyo Night](../img/pl/theme-tokyo-night.svg)
+
+![Motyw Miamski dzień](../img/pl/theme-miami-day.svg)

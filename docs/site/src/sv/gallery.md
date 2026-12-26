@@ -6,96 +6,114 @@ Spelet självt ritar varje bild på den här sidan, så det här är vad du komm
 
 ### Klondike
 
-![Klondike med guidepanelen och panelen Möjliga drag bredvid brädet](../img/en/klondike.svg)
+![Klondike med guidepanelen och panelen Möjliga drag bredvid brädet](../img/sv/klondike.svg)
 
 ### Spindeln
 
-![Spindeln med två färger](../img/en/spider.svg)
+![Spindeln med två färger](../img/sv/spider.svg)
 
 ### FreeCell
 
-![FreeCell](../img/en/freecell.svg)
+![FreeCell](../img/sv/freecell.svg)
 
 ### Pyramiden
 
-![Pyramiden](../img/en/pyramid.svg)
+![Pyramiden](../img/sv/pyramid.svg)
 
 ### Yukon
 
-![Yukon](../img/en/yukon.svg)
+![Yukon](../img/sv/yukon.svg)
 
 ### Skorpionen
 
-![Skorpionen](../img/en/scorpion.svg)
+![Skorpionen](../img/sv/scorpion.svg)
 
 ### Getingen
 
-![Getingen](../img/en/wasp.svg)
+![Getingen](../img/sv/wasp.svg)
 
 ### Tre blinda möss
 
-![Tre blinda möss](../img/en/three-blind-mice.svg)
+![Tre blinda möss](../img/sv/three-blind-mice.svg)
 
 ### Golf
 
-![Golf](../img/en/golf.svg)
+![Golf](../img/sv/golf.svg)
 
 ### TriPeaks
 
-![TriPeaks](../img/en/tripeaks.svg)
+![TriPeaks](../img/sv/tripeaks.svg)
 
 ### Canfield
 
-![Canfield](../img/en/canfield.svg)
+![Canfield](../img/sv/canfield.svg)
 
 ### La Belle Lucie
 
-![La Belle Lucie](../img/en/la-belle-lucie.svg)
+![La Belle Lucie](../img/sv/la-belle-lucie.svg)
 
 ## Skärmar
 
 ### Huvudmenyn
 
-![oXySols huvudmeny](../img/en/menu.svg)
+![oXySols huvudmeny](../img/sv/menu.svg)
 
 ### Inställningar
 
-![Inställningsskärmen](../img/en/settings.svg)
+![Inställningsskärmen](../img/sv/settings.svg)
+
+![Fliken Kort i Inställningar: ett märke bredvid en ändrad rad och en förhandsvisning av korten](../img/sv/settings-cards.svg)
 
 ### Hjälp
 
-![Hjälpfönstret som listar varje tangent](../img/en/help.svg)
+![Hjälpfönstret som listar varje tangent](../img/sv/help.svg)
 
 ### Tips och guidepanelen
 
-![Ett tips markerat på brädet, förklarat i guidepanelen](../img/en/guide.svg)
+![Ett tips markerat på brädet, förklarat i guidepanelen](../img/sv/guide.svg)
 
 ### Prestationer
 
-![Prestationsskärmen](../img/en/achievements.svg)
+![Prestationsskärmen](../img/sv/achievements.svg)
 
 ## Animationer
 
 ### Ett drag
 
-![Animation: markören tar upp klöveress och släpper det på en grundhög](../img/en/anim-move.svg)
+![Animation: markören tar upp klöveress och släpper det på en grundhög](../img/sv/anim-move.svg)
+
+### Slutför automatiskt
+
+![Animation: ett vunnet parti spelas klart automatiskt, drag för drag](../img/sv/anim-auto-finish.svg)
+
+### En vinst
+
+![Animation: de sista dragen i ett vunnet parti och vinstfönstret](../img/sv/anim-win.svg)
 
 Om ditt system ber om minskad rörelse visar animationerna sin sista bild i stället för att röra sig.
 
 ## Teman {#themes}
 
-Sju av de elva temana, vart och ett med samma kort:
+Alla elva teman, vart och ett med samma kort:
 
-![Temat Mörkt](../img/en/theme-dark.svg)
+![Temat Mörkt](../img/sv/theme-dark.svg)
 
-![Temat Ljust](../img/en/theme-light.svg)
+![Temat Ljust](../img/sv/theme-light.svg)
 
-![Temat Hög kontrast](../img/en/theme-high-contrast.svg)
+![Temat Hög kontrast](../img/sv/theme-high-contrast.svg)
 
-![Temat Monokai](../img/en/theme-monokai.svg)
+![Temat Monokai](../img/sv/theme-monokai.svg)
 
-![Temat Dracula](../img/en/theme-dracula.svg)
+![Temat Dracula](../img/sv/theme-dracula.svg)
 
-![Temat Nord](../img/en/theme-nord.svg)
+![Temat Nord](../img/sv/theme-nord.svg)
 
-![Temat Gruvbox](../img/en/theme-gruvbox.svg)
+![Temat Gruvbox](../img/sv/theme-gruvbox.svg)
+
+![Temat Snöiga helger](../img/sv/theme-snowy-holidays.svg)
+
+![Temat Fyrverkerikväll](../img/sv/theme-fireworks-eve.svg)
+
+![Temat Tokyo Night](../img/sv/theme-tokyo-night.svg)
+
+![Temat Miami-dag](../img/sv/theme-miami-day.svg)

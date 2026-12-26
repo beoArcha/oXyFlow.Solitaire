@@ -6,96 +6,114 @@ Permainan itu sendiri menggambar setiap gambar di halaman ini, jadi inilah yang 
 
 ### Klondike
 
-![Klondike dengan panel panduan dan panel langkah tersedia di samping papan](../img/en/klondike.svg)
+![Klondike dengan panel panduan dan panel langkah tersedia di samping papan](../img/id/klondike.svg)
 
 ### Laba-laba
 
-![Laba-laba dengan dua jenis](../img/en/spider.svg)
+![Laba-laba dengan dua jenis](../img/id/spider.svg)
 
 ### FreeCell
 
-![FreeCell](../img/en/freecell.svg)
+![FreeCell](../img/id/freecell.svg)
 
 ### Piramida
 
-![Piramida](../img/en/pyramid.svg)
+![Piramida](../img/id/pyramid.svg)
 
 ### Yukon
 
-![Yukon](../img/en/yukon.svg)
+![Yukon](../img/id/yukon.svg)
 
 ### Kalajengking
 
-![Kalajengking](../img/en/scorpion.svg)
+![Kalajengking](../img/id/scorpion.svg)
 
 ### Tawon
 
-![Tawon](../img/en/wasp.svg)
+![Tawon](../img/id/wasp.svg)
 
 ### Tiga Tikus Buta
 
-![Tiga Tikus Buta](../img/en/three-blind-mice.svg)
+![Tiga Tikus Buta](../img/id/three-blind-mice.svg)
 
 ### Golf
 
-![Golf](../img/en/golf.svg)
+![Golf](../img/id/golf.svg)
 
 ### TriPeaks
 
-![TriPeaks](../img/en/tripeaks.svg)
+![TriPeaks](../img/id/tripeaks.svg)
 
 ### Canfield
 
-![Canfield](../img/en/canfield.svg)
+![Canfield](../img/id/canfield.svg)
 
 ### La Belle Lucie
 
-![La Belle Lucie](../img/en/la-belle-lucie.svg)
+![La Belle Lucie](../img/id/la-belle-lucie.svg)
 
 ## Layar
 
 ### Menu utama
 
-![Menu utama oXySol](../img/en/menu.svg)
+![Menu utama oXySol](../img/id/menu.svg)
 
 ### Pengaturan
 
-![Layar pengaturan](../img/en/settings.svg)
+![Layar pengaturan](../img/id/settings.svg)
+
+![Tab Kartu di Pengaturan: tanda di samping baris yang diubah, dan pratinjau kartu](../img/id/settings-cards.svg)
 
 ### Bantuan
 
-![Jendela bantuan yang mendaftar setiap tombol](../img/en/help.svg)
+![Jendela bantuan yang mendaftar setiap tombol](../img/id/help.svg)
 
 ### Petunjuk dan panel panduan
 
-![Petunjuk bertanda di papan, dijelaskan di panel panduan](../img/en/guide.svg)
+![Petunjuk bertanda di papan, dijelaskan di panel panduan](../img/id/guide.svg)
 
 ### Prestasi
 
-![Layar Prestasi](../img/en/achievements.svg)
+![Layar Prestasi](../img/id/achievements.svg)
 
 ## Animasi
 
 ### Sebuah langkah
 
-![Animasi: kursor mengambil as keriting dan meletakkannya di fondasi](../img/en/anim-move.svg)
+![Animasi: kursor mengambil as keriting dan meletakkannya di fondasi](../img/id/anim-move.svg)
+
+### Selesai otomatis
+
+![Animasi: selesai otomatis memainkan permainan yang sudah menang langkah demi langkah](../img/id/anim-auto-finish.svg)
+
+### Kemenangan
+
+![Animasi: langkah terakhir permainan yang dimenangkan dan jendela kemenangan](../img/id/anim-win.svg)
 
 Jika sistem Anda meminta gerakan berkurang, animasi menunjukkan bingkai terakhirnya dan tidak bergerak.
 
 ## Tema {#themes}
 
-Tujuh dari sebelas tema, masing-masing dengan kartu yang sama:
+Kesebelas tema, masing-masing dengan kartu yang sama:
 
-![Tema Gelap](../img/en/theme-dark.svg)
+![Tema Gelap](../img/id/theme-dark.svg)
 
-![Tema Terang](../img/en/theme-light.svg)
+![Tema Terang](../img/id/theme-light.svg)
 
-![Tema Kontras tinggi](../img/en/theme-high-contrast.svg)
+![Tema Kontras tinggi](../img/id/theme-high-contrast.svg)
 
-![Tema Monokai](../img/en/theme-monokai.svg)
+![Tema Monokai](../img/id/theme-monokai.svg)
 
-![Tema Dracula](../img/en/theme-dracula.svg)
+![Tema Dracula](../img/id/theme-dracula.svg)
 
-![Tema Nord](../img/en/theme-nord.svg)
+![Tema Nord](../img/id/theme-nord.svg)
 
-![Tema Gruvbox](../img/en/theme-gruvbox.svg)
+![Tema Gruvbox](../img/id/theme-gruvbox.svg)
+
+![Tema Liburan Bersalju](../img/id/theme-snowy-holidays.svg)
+
+![Tema Malam Kembang Api](../img/id/theme-fireworks-eve.svg)
+
+![Tema Tokyo Night](../img/id/theme-tokyo-night.svg)
+
+![Tema Siang Miami](../img/id/theme-miami-day.svg)

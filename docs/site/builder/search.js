@@ -9,6 +9,8 @@ const { SYSTEMS, assetOf, versionOf } = require('./release.js');
 const START_PAGE = 'index.html';
 const INSTALL_PAGE = 'install.html';
 const NOT_FOUND_PAGE = '404.html';
+/** The picture of a shared link, drawn by `cargo xtask-art screenshots`; every language shows the same one. */
+const PREVIEW = { file: 'img/preview.png', type: 'image/png', width: 1200, height: 630 };
 const FREE_PRICE = 0;
 const PRICE_CURRENCY = 'USD';
 // Public proof of ownership; keep it while Search Console uses the property.
@@ -45,13 +47,28 @@ function alternateTags(out, siteUrl, page) {
   return tags;
 }
 
-function applicationData({ language, description, metadata, release }) {
+function previewTags(siteUrl, language) {
+  const address = escapeHtml(`${siteUrl}${PREVIEW.file}`);
+  const alt = escapeHtml(textOf(language.code).home.picture);
+  return [
+    `<meta property="og:image" content="${address}">`,
+    `<meta property="og:image:type" content="${PREVIEW.type}">`,
+    `<meta property="og:image:width" content="${PREVIEW.width}">`,
+    `<meta property="og:image:height" content="${PREVIEW.height}">`,
+    `<meta property="og:image:alt" content="${alt}">`,
+    `<meta name="twitter:image" content="${address}">`,
+    `<meta name="twitter:image:alt" content="${alt}">`,
+  ];
+}
+
+function applicationData({ siteUrl, language, description, metadata, release }) {
   const { download } = textOf(language.code);
   return {
     '@context': 'https://schema.org',
     '@type': ['SoftwareApplication', 'VideoGame'],
     name: metadata.product,
     description,
+    image: `${siteUrl}${PREVIEW.file}`,
     applicationCategory: 'GameApplication',
     operatingSystem: Object.keys(SYSTEMS).map((id) => download[id].name).join(', '),
     softwareVersion: versionOf(release),
@@ -106,9 +123,10 @@ function headTags({ html, out, siteUrl, language, page, description, metadata, r
     '<meta property="og:type" content="website">',
     `<meta property="og:locale" content="${language.locale}">`,
     `<meta property="og:site_name" content="${escapeHtml(metadata.product)}">`,
-    '<meta name="twitter:card" content="summary">',
+    `<meta name="twitter:card" content="${page === NOT_FOUND_PAGE ? 'summary' : 'summary_large_image'}">`,
     `<meta name="twitter:title" content="${escapeHtml(title)}">`,
     `<meta name="twitter:description" content="${escapeHtml(description)}">`,
+    ...(page === NOT_FOUND_PAGE ? [] : previewTags(siteUrl, language)),
   );
   if (page !== NOT_FOUND_PAGE) {
     const context = { html, out, siteUrl, language, page, description, metadata, release };
@@ -190,6 +208,7 @@ function writeSitemap(out, siteUrl, entries) {
 module.exports = {
   GOOGLE_SITE_VERIFICATION,
   NOT_FOUND_PAGE,
+  PREVIEW,
   START_PAGE,
   headTags,
   jsonLdScript,

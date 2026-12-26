@@ -8,11 +8,11 @@
   { "code": "nl", "tag": "nl", "locale": "nl_NL", "name": "Nederlands", "pictures": "nl" },
   { "code": "pt-br", "tag": "pt-BR", "locale": "pt_BR", "name": "Português (Brasil)", "pictures": "pt" },
   { "code": "uk", "tag": "uk", "locale": "uk_UA", "name": "Українська", "pictures": "uk" },
-  { "code": "cs", "tag": "cs", "locale": "cs_CZ", "name": "Čeština", "pictures": "en" },
-  { "code": "sv", "tag": "sv", "locale": "sv_SE", "name": "Svenska", "pictures": "en" },
-  { "code": "tr", "tag": "tr", "locale": "tr_TR", "name": "Türkçe", "pictures": "en" },
-  { "code": "id", "tag": "id", "locale": "id_ID", "name": "Bahasa Indonesia", "pictures": "en" },
-  { "code": "ro", "tag": "ro", "locale": "ro_RO", "name": "Română", "pictures": "en" },
-  { "code": "zh", "tag": "zh-CN", "locale": "zh_CN", "name": "简体中文", "pictures": "en" },
-  { "code": "ja", "tag": "ja", "locale": "ja_JP", "name": "日本語", "pictures": "en" }
+  { "code": "cs", "tag": "cs", "locale": "cs_CZ", "name": "Čeština", "pictures": "cs" },
+  { "code": "sv", "tag": "sv", "locale": "sv_SE", "name": "Svenska", "pictures": "sv" },
+  { "code": "tr", "tag": "tr", "locale": "tr_TR", "name": "Türkçe", "pictures": "tr" },
+  { "code": "id", "tag": "id", "locale": "id_ID", "name": "Bahasa Indonesia", "pictures": "id" },
+  { "code": "ro", "tag": "ro", "locale": "ro_RO", "name": "Română", "pictures": "ro" },
+  { "code": "zh", "tag": "zh-CN", "locale": "zh_CN", "name": "简体中文", "pictures": "zh" },
+  { "code": "ja", "tag": "ja", "locale": "ja_JP", "name": "日本語", "pictures": "ja" }
 ]

@@ -2,7 +2,11 @@
 
 Tot ce este pe această pagină se găsește în **Setări**. Fila **Populare** adună setările pe care oamenii le schimbă
 cel mai des.
-În filele cu imagini, o previzualizare arată o schimbare înainte să o confirmi.
+În filele cu imagini, o previzualizare arată cum se vede alegerea ta.
+
+Fiecare schimbare se aplică imediat și se salvează imediat. Semnul `•` apare lângă fiecare setare pe care ai schimbat-o. Ca să
+revii la valoarea implicită, apasă <kbd>Backspace</kbd> pe acel rând sau dă clic pe semn. **Resetează toate setările** din fila **Sistem**
+face asta pentru toate; rămân doar limba și vederea scăzută, precum și partidele și statisticile tale.
 
 ## Cărți
 
@@ -19,7 +23,7 @@ cel mai des.
 
 O temă este o colecție de culori pentru tot jocul. Sunt unsprezece: Întunecat, Luminos, Contrast mare, Monokai,
 Dracula, Nord,
-Gruvbox, Sărbători înzăpezite, Noaptea artificiilor, Tokyo Night și Ziua Miami. Șapte dintre ele sunt în
+Gruvbox, Sărbători înzăpezite, Noaptea artificiilor, Tokyo Night și Ziua Miami. Le vezi pe toate în
 [Imagini din joc](gallery.md#themes).
 
 Poți să îți faci și una proprie: pune un fișier numit `theme.toml` în

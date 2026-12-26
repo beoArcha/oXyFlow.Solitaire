@@ -1,8 +1,12 @@
 # Kaarten, thema's en geluid
 
 Alles op deze pagina staat in **Instellingen**. Het tabblad **Populair** bundelt wat mensen het vaakst veranderen. Op
-de tabbladen met
-afbeeldingen toont een voorbeeld een wijziging voordat je die bevestigt.
+de tabbladen met afbeeldingen laat een voorbeeld zien hoe je keuze eruitziet.
+
+Elke wijziging geldt meteen en wordt meteen opgeslagen. Het teken `•` staat naast elke instelling die je hebt veranderd. Je
+haalt de standaardwaarde terug door op die regel op <kbd>Backspace</kbd> te drukken of op het teken te klikken. **Alle instellingen
+terugzetten** op het tabblad **Systeem** doet dit voor allemaal; alleen je taal en slechtziendheid blijven staan, net als
+je spellen en statistieken.
 
 ## Kaarten
 
@@ -19,7 +23,7 @@ afbeeldingen toont een voorbeeld een wijziging voordat je die bevestigt.
 ## Thema's
 
 Een thema is een set kleuren voor het hele spel. Er zijn er elf: Donker, Licht, Hoog contrast, Monokai, Dracula, Nord,
-Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night en Miami-dag. Zeven daarvan staan in de
+Gruvbox, Besneeuwde feestdagen, Vuurwerkavond, Tokyo Night en Miami-dag. Je ziet ze allemaal bij de
 [afbeeldingen](gallery.md#themes).
 
 Je kunt ook zelf een thema maken: zet een bestand met de naam `theme.toml` in de

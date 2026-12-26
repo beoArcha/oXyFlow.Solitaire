@@ -1,6 +1,10 @@
 # Carte, temi e suono
 
-Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie ciò che si cambia più spesso. Nelle schede con immagini un'anteprima mostra una modifica prima di confermarla.
+Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie ciò che si cambia più spesso. Nelle schede con immagini un'anteprima mostra l'effetto della tua scelta.
+
+Ogni modifica vale subito e viene salvata subito. Il segno `•` compare accanto a ogni impostazione che hai cambiato. Per tornare al
+valore predefinito, premi <kbd>Backspace</kbd> su quella riga o fai clic sul segno. **Ripristina tutte le impostazioni**, nella scheda
+**Sistema**, lo fa per tutte; restano solo la lingua e l'ipovisione, oltre alle tue partite e alle statistiche.
 
 ## Carte
 
@@ -16,7 +20,7 @@ Tutto in questa pagina è in **Impostazioni**. La scheda **Popolari** raccoglie 
 ## Temi
 
 Un tema è un insieme di colori per tutto il gioco. Ce ne sono undici: Scuro, Chiaro, Contrasto elevato, Monokai, Dracula,
-Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night e Giorno di Miami. Sette di essi sono nelle
+Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night e Giorno di Miami. Li trovi tutti nelle
 [immagini](gallery.md#themes).
 
 Puoi anche farne uno tuo: metti un file chiamato `theme.toml` nella

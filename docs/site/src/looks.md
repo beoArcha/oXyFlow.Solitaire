@@ -1,7 +1,11 @@
 # Cards, themes and sound
 
 Everything on this page is in **Settings**. The tab **Popular** gathers what people change most often. On the tabs with
-pictures a preview shows a change before you keep it.
+pictures a preview shows how your choice looks.
+
+Every change counts at once and is saved at once. The mark `•` stands beside every setting that you have changed. To bring its
+default back, press <kbd>Backspace</kbd> on that row or click the mark. **Reset all settings** on the tab **System** does this for all of them;
+only your language and low vision stay, together with your games and statistics.
 
 ## Cards
 
@@ -18,7 +22,7 @@ pictures a preview shows a change before you keep it.
 ## Themes
 
 A theme is a set of colors for the whole game. There are eleven: Dark, Light, High contrast, Monokai, Dracula, Nord,
-Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night and Miami Day. Seven of them are in the [pictures](gallery.md#themes).
+Gruvbox, Snowy Holidays, Fireworks Eve, Tokyo Night and Miami Day. You can see all of them in the [pictures](gallery.md#themes).
 
 You can also make your own: put a file named `theme.toml` into the
 [folder of the game](questions.md#files). It then appears in the list as **Custom**, if its

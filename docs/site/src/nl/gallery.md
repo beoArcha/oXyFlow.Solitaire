@@ -62,6 +62,8 @@ Het spel tekent zelf elke afbeelding op deze pagina, dus dit is wat je zult zien
 
 ![Het scherm Instellingen](../img/nl/settings.svg)
 
+![Het tabblad Kaarten in Instellingen: een teken naast een gewijzigde regel en een voorbeeld van de kaarten](../img/nl/settings-cards.svg)
+
 ### Help
 
 ![Het helpvenster met elke toets](../img/nl/help.svg)
@@ -80,11 +82,19 @@ Het spel tekent zelf elke afbeelding op deze pagina, dus dit is wat je zult zien
 
 ![Animatie: de cursor pakt klaveraas op en legt het op een basis](../img/nl/anim-move.svg)
 
+### Automatisch voltooien
+
+![Animatie: automatisch voltooien speelt een gewonnen spel zet voor zet uit](../img/nl/anim-auto-finish.svg)
+
+### Een overwinning
+
+![Animatie: de laatste zetten van een gewonnen spel en het winstvenster](../img/nl/anim-win.svg)
+
 Als je systeem om minder beweging vraagt, tonen de animaties hun laatste beeld in plaats van te bewegen.
 
 ## Thema's {#themes}
 
-Zeven van de elf thema's, elk met dezelfde kaarten:
+Alle elf thema's, elk met dezelfde kaarten:
 
 ![Het thema Donker](../img/nl/theme-dark.svg)
 
@@ -99,3 +109,11 @@ Zeven van de elf thema's, elk met dezelfde kaarten:
 ![Het thema Nord](../img/nl/theme-nord.svg)
 
 ![Het thema Gruvbox](../img/nl/theme-gruvbox.svg)
+
+![Het thema Besneeuwde feestdagen](../img/nl/theme-snowy-holidays.svg)
+
+![Het thema Vuurwerkavond](../img/nl/theme-fireworks-eve.svg)
+
+![Het thema Tokyo Night](../img/nl/theme-tokyo-night.svg)
+
+![Het thema Miami-dag](../img/nl/theme-miami-day.svg)

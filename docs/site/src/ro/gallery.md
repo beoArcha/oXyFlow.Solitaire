@@ -6,96 +6,114 @@ Jocul desenează singur fiecare imagine de pe această pagină, așa că asta ve
 
 ### Klondike
 
-![Klondike cu panoul ghid și panoul mutărilor lângă tablă](../img/en/klondike.svg)
+![Klondike cu panoul ghid și panoul mutărilor lângă tablă](../img/ro/klondike.svg)
 
 ### Spider
 
-![Spider cu două culori](../img/en/spider.svg)
+![Spider cu două culori](../img/ro/spider.svg)
 
 ### FreeCell
 
-![FreeCell](../img/en/freecell.svg)
+![FreeCell](../img/ro/freecell.svg)
 
 ### Piramidă
 
-![Piramidă](../img/en/pyramid.svg)
+![Piramidă](../img/ro/pyramid.svg)
 
 ### Yukon
 
-![Yukon](../img/en/yukon.svg)
+![Yukon](../img/ro/yukon.svg)
 
 ### Scorpion
 
-![Scorpion](../img/en/scorpion.svg)
+![Scorpion](../img/ro/scorpion.svg)
 
 ### Viespe
 
-![Viespe](../img/en/wasp.svg)
+![Viespe](../img/ro/wasp.svg)
 
 ### Trei șoareci orbi
 
-![Trei șoareci orbi](../img/en/three-blind-mice.svg)
+![Trei șoareci orbi](../img/ro/three-blind-mice.svg)
 
 ### Golf
 
-![Golf](../img/en/golf.svg)
+![Golf](../img/ro/golf.svg)
 
 ### TriPeaks
 
-![TriPeaks](../img/en/tripeaks.svg)
+![TriPeaks](../img/ro/tripeaks.svg)
 
 ### Canfield
 
-![Canfield](../img/en/canfield.svg)
+![Canfield](../img/ro/canfield.svg)
 
 ### La Belle Lucie
 
-![La Belle Lucie](../img/en/la-belle-lucie.svg)
+![La Belle Lucie](../img/ro/la-belle-lucie.svg)
 
 ## Ecrane
 
 ### Meniu principal
 
-![Meniul principal oXySol](../img/en/menu.svg)
+![Meniul principal oXySol](../img/ro/menu.svg)
 
 ### Setări
 
-![Ecranul Setări](../img/en/settings.svg)
+![Ecranul Setări](../img/ro/settings.svg)
+
+![Fila Cărți din Setări: un semn lângă un rând schimbat și o previzualizare a cărților](../img/ro/settings-cards.svg)
 
 ### Ajutor
 
-![Fereastra de ajutor cu lista tuturor tastelor](../img/en/help.svg)
+![Fereastra de ajutor cu lista tuturor tastelor](../img/ro/help.svg)
 
 ### Indicii și panoul ghid
 
-![Un indiciu marcat pe tablă și explicat în panoul ghid](../img/en/guide.svg)
+![Un indiciu marcat pe tablă și explicat în panoul ghid](../img/ro/guide.svg)
 
 ### Realizări
 
-![Ecranul Realizări](../img/en/achievements.svg)
+![Ecranul Realizări](../img/ro/achievements.svg)
 
 ## Animații
 
 ### O mutare
 
-![Animație: cursorul ridică asul de treflă și îl lasă pe o fundație](../img/en/anim-move.svg)
+![Animație: cursorul ridică asul de treflă și îl lasă pe o fundație](../img/ro/anim-move.svg)
+
+### Terminare automată
+
+![Animație: terminarea automată joacă o partidă câștigată mutare cu mutare](../img/ro/anim-auto-finish.svg)
+
+### O victorie
+
+![Animație: ultimele mutări ale unei partide câștigate și fereastra de victorie](../img/ro/anim-win.svg)
 
 Dacă sistemul cere mișcare redusă, animațiile arată ultimul cadru în loc să se miște.
 
 ## Teme {#themes}
 
-Șapte dintre cele unsprezece teme, fiecare cu aceleași cărți:
+Toate cele unsprezece teme, fiecare cu aceleași cărți:
 
-![Tema Întunecat](../img/en/theme-dark.svg)
+![Tema Întunecat](../img/ro/theme-dark.svg)
 
-![Tema Luminos](../img/en/theme-light.svg)
+![Tema Luminos](../img/ro/theme-light.svg)
 
-![Tema Contrast mare](../img/en/theme-high-contrast.svg)
+![Tema Contrast mare](../img/ro/theme-high-contrast.svg)
 
-![Tema Monokai](../img/en/theme-monokai.svg)
+![Tema Monokai](../img/ro/theme-monokai.svg)
 
-![Tema Dracula](../img/en/theme-dracula.svg)
+![Tema Dracula](../img/ro/theme-dracula.svg)
 
-![Tema Nord](../img/en/theme-nord.svg)
+![Tema Nord](../img/ro/theme-nord.svg)
 
-![Tema Gruvbox](../img/en/theme-gruvbox.svg)
+![Tema Gruvbox](../img/ro/theme-gruvbox.svg)
+
+![Tema Sărbători înzăpezite](../img/ro/theme-snowy-holidays.svg)
+
+![Tema Noaptea artificiilor](../img/ro/theme-fireworks-eve.svg)
+
+![Tema Tokyo Night](../img/ro/theme-tokyo-night.svg)
+
+![Tema Ziua Miami](../img/ro/theme-miami-day.svg)
