@@ -36,5 +36,5 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 
 ## Opções das regras
 
-- **La Belle Lucie: merci**
-  - Uma carta após a última redistribuição — Duas vezes por jogo, pressione Shift+D ou clique no espaço de redistribuição para reunir, embaralhar e redistribuir de três em três. Após a última redistribuição, você pode extrair uma carta enterrada uma vez (merci).
+- **La Belle Lucie: jogada extra**
+  - Uma carta enterrada, uma vez — Duas vezes por jogo, pressione Shift+D ou clique no espaço de redistribuição para reunir, embaralhar e redistribuir de três em três. Após a última redistribuição, você pode extrair uma carta enterrada uma vez (merci).

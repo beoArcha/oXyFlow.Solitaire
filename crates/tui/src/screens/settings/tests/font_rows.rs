@@ -103,7 +103,7 @@ fn open(mut h: Harness) -> Harness {
 }
 
 fn focus(h: &mut Harness, field: Field) {
-    focus_in_tab(h, Tab::Screen, field);
+    focus_in_tab(h, Tab::Display, field);
 }
 
 fn row_text(h: &mut Harness, field: Field) -> String {
@@ -282,7 +282,7 @@ fn other_terminals_say_their_font_is_theirs_and_show_the_zoom_keys_on_the_size_r
             );
             let screen = h.text();
             assert!(
-                screen.contains("cannot change it"),
+                screen.contains("its own font"),
                 "{kind:?} {field:?}:\n{screen}"
             );
             let before = h.app.settings().clone();

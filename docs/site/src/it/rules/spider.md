@@ -41,5 +41,5 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 
 ## Opzioni delle regole
 
-- **Spider: regola di distribuzione**
+- **Spider: distribuire una fila**
   - Anche con colonna vuota — Il mazzo distribuisce una carta su ciascuna colonna, anche mentre una colonna è vuota.

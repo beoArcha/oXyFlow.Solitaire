@@ -10,6 +10,9 @@ use crate::settings::AuraSize;
 /// Columns between the list and a pane beside it.
 pub(super) const GAP: u16 = 2;
 
+/// Free columns kept at both sides of the list and the pane beside it.
+const SIDE_MARGIN: u16 = 2;
+
 /// Columns of the scroll bar at the right edge of a scrolling list.
 pub(super) const SCROLLBAR_COLUMNS: u16 = 1;
 /// Columns between the list content and its scroll bar.
@@ -32,6 +35,8 @@ const MIN_LIST_ROWS: u16 = 12;
 
 /// Cards in the pane: a back, then the focused, the carried and the target card.
 pub(super) const CARDS: u16 = 4;
+/// Cards in a pane too narrow for all: the carried card is left out.
+pub(super) const FEWEST_CARDS: u16 = 3;
 
 /// The widest aura, in rings of cells around a card.
 pub(super) const WIDEST_AURA: u16 = AuraSize::Thick.rings();
@@ -40,10 +45,20 @@ pub(super) const PANE_TITLE_ROWS: u16 = 1;
 /// Rows of the labels under the cards.
 pub(super) const PANE_LABEL_ROWS: u16 = 1;
 
-/// Columns the cards of the pane take with an aura of `rings` rings: the cards, the gaps between
+/// How many cards a pane of `width` columns shows. Like the plan, it does not depend on the
+/// settings.
+pub(super) fn cards_in(width: u16) -> u16 {
+    if content_width(CARDS, CardSize::smallest(), WIDEST_AURA) <= width {
+        CARDS
+    } else {
+        FEWEST_CARDS
+    }
+}
+
+/// Columns `cards` cards of the pane take with an aura of `rings` rings: the cards, the gaps between
 /// them and the rings at both ends.
-pub(super) const fn content_width(card: CardSize, rings: u16) -> u16 {
-    CARDS * card.width + (CARDS - 1) * card_gap(rings) + 2 * rings
+pub(super) const fn content_width(cards: u16, card: CardSize, rings: u16) -> u16 {
+    cards * card.width + (cards - 1) * card_gap(rings) + 2 * rings
 }
 
 /// Rows the pane takes with an aura of `rings` rings: its title, the rings above and under the
@@ -85,6 +100,15 @@ impl Plan {
         }
     }
 
+    /// The columns the list box of `list_width` columns takes together with the pane.
+    pub(super) fn columns(&self, list_width: u16) -> u16 {
+        match self.pane {
+            Pane::Side { width, .. } => list_width + GAP + width,
+            Pane::Below { width, .. } => list_width.max(width),
+            Pane::Hidden => list_width,
+        }
+    }
+
     /// The rows of the band with the list, and of the pane under it.
     pub(super) fn rows(&self) -> (u16, u16) {
         match self.pane {
@@ -100,17 +124,17 @@ impl Plan {
 pub(super) fn plan(screen_width: u16, body_rows: u16, list_width: u16, entries: usize) -> Plan {
     let smallest = CardSize::smallest();
     let (min_width, min_rows) = (
-        content_width(smallest, WIDEST_AURA),
+        content_width(FEWEST_CARDS, smallest, WIDEST_AURA),
         content_rows(smallest, WIDEST_AURA),
     );
     let (max_width, max_rows) = (
-        content_width(SIZES[0], WIDEST_AURA),
+        content_width(CARDS, SIZES[0], WIDEST_AURA),
         content_rows(SIZES[0], WIDEST_AURA),
     );
     let entries = u16::try_from(entries).unwrap_or(u16::MAX);
     let shown = entries.min(body_rows);
     let side_list = list_box_width(list_width, screen_width, entries > body_rows);
-    let beside = screen_width.saturating_sub(side_list + GAP);
+    let beside = screen_width.saturating_sub(side_list + GAP + 2 * SIDE_MARGIN);
     if beside >= min_width && body_rows >= min_rows {
         return Plan {
             list_rows: shown,
@@ -138,30 +162,31 @@ pub(super) fn plan(screen_width: u16, body_rows: u16, list_width: u16, entries: 
     }
 }
 
-/// Where the list and the preview pane are drawn, the block of both centred in the screen.
+/// Where the list and the preview pane are drawn.
 pub(super) struct Places {
     pub list: Rect,
     pub pane: Option<Rect>,
 }
 
 impl Places {
-    pub(super) fn new(pane: Pane, list_width: u16, (list_area, below_area): (Rect, Rect)) -> Self {
-        let centred = |area: Rect, width: u16| area.x + area.width.saturating_sub(width) / 2;
-        let beside = match pane {
-            Pane::Side { width, .. } => GAP + width,
-            Pane::Below { .. } | Pane::Hidden => 0,
-        };
-        let x = centred(list_area, list_width + beside);
-        let list = Rect::new(x, list_area.y, list_width, list_area.height);
+    /// Places them in a block of `block_width` columns, centred in the screen. The block is the
+    /// same for every tab, so the list starts in one column and a pane beside it ends in one.
+    pub(super) fn new(
+        pane: Pane,
+        (list_width, block_width): (u16, u16),
+        (list_area, below_area): (Rect, Rect),
+    ) -> Self {
+        let left = list_area.x + list_area.width.saturating_sub(block_width) / 2;
+        let list = Rect::new(left, list_area.y, list_width, list_area.height);
         let pane = match pane {
             Pane::Side { width, rows } => Some(Rect::new(
-                x + list_width + GAP,
+                left + block_width.saturating_sub(width),
                 list_area.y,
                 width,
                 list_area.height.max(rows),
             )),
             Pane::Below { width, .. } => Some(Rect::new(
-                centred(below_area, width),
+                left + block_width.saturating_sub(width) / 2,
                 below_area.y,
                 width,
                 below_area.height,
@@ -180,7 +205,9 @@ mod tests {
     fn a_wide_window_puts_the_pane_beside_the_list() {
         let plan = plan(130, 33, 49, 24);
         assert_eq!(plan.list_rows, 24);
-        assert!(matches!(plan.pane, Pane::Side { width, .. } if width <= 130 - 49 - GAP));
+        assert!(
+            matches!(plan.pane, Pane::Side { width, .. } if width <= 130 - 49 - GAP - 2 * SIDE_MARGIN)
+        );
     }
 
     #[test]

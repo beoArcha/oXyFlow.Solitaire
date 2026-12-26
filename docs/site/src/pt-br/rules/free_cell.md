@@ -42,7 +42,7 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 
 ## Opções das regras
 
-- **FreeCell: células livres (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game: células (FreeCell, Baker's Game)**
   - 3 — Três células livres guardam uma carta cada. Não há monte.
   - 2 — Duas células livres guardam uma carta cada. Não há monte.
   - 1 — Uma célula livre guarda uma carta. Não há monte.

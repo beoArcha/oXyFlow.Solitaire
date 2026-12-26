@@ -84,8 +84,14 @@ impl SoundSlider {
     }
 
     /// Formatted value string for this slider, including the typed buffer if active.
-    pub fn row_value(self, settings: &Settings, unicode: bool, typed: Option<&str>) -> String {
-        sound_row::value_text(self.channel_settings(settings), TRACK_WIDTH, unicode, typed)
+    pub fn row_value(
+        self,
+        settings: &Settings,
+        track_width: u16,
+        unicode: bool,
+        typed: Option<&str>,
+    ) -> String {
+        sound_row::value_text(self.channel_settings(settings), track_width, unicode, typed)
     }
 
     /// Current level of this slider, for tests.
@@ -179,7 +185,7 @@ impl SoundField {
         let audio = settings.audio;
         match self {
             Self::Style => timbre_name(&settings.sound_style, sound_styles),
-            Self::Slider(slider) => slider.row_value(settings, true, None),
+            Self::Slider(slider) => slider.row_value(settings, TRACK_WIDTH, true, None),
             Self::Genre(genre) => switch_text(audio.genres.contains(genre)),
             Self::MusicPlace => t(match audio.music_place {
                 MusicPlace::InGameOnly => "settings.value.in_game_only",

@@ -14,7 +14,7 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::settings::SettingsScreen;
 use crate::screens::settings::options::{Field, SoundField, Step};
-use crate::screens::settings::tab_fields::canonical_fields;
+use crate::screens::settings::tab_fields::{CANONICAL_TABS, canonical_fields};
 use crate::screens::settings::tabs::Tab;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Settings};
@@ -132,7 +132,7 @@ fn a_click_changes_the_clicked_row_forward() {
 
 #[test]
 fn every_row_changes_by_mouse() {
-    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
+    for tab in CANONICAL_TABS {
         for field in tab.fields().iter().copied().filter(|field| {
             !super::is_console_font_row(*field) && !field.is_action() && !field.is_sound_row()
         }) {
@@ -197,7 +197,7 @@ fn sound_rows_do_nothing_without_audio() {
     assert_eq!(
         act(&mut screen, &ctx, Nav::Select),
         Effect::Apply(changed(
-            Field::Aid(Aid::GuidePanel),
+            Field::Aid(Aid::AutoFinish),
             &fixture.settings,
             Step::Next
         ))
@@ -306,7 +306,7 @@ fn every_row_is_drawn_in_both_locales() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::Ready);
     let mut seen = Vec::new();
-    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
+    for tab in CANONICAL_TABS {
         let mut screen = SettingsScreen::new();
         switch_screen_tab(&mut screen, &ctx, tab);
         let lines = render(&mut screen, &ctx);

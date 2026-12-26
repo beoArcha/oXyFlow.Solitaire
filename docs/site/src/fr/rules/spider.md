@@ -41,5 +41,5 @@ Forme huit suites complètes d'une même couleur, du roi à l'as. Chaque suite t
 
 ## Options des règles
 
-- **Spider : règle de donne**
+- **Spider : donner une rangée**
   - Même avec une colonne vide — La pioche distribue une carte sur chaque colonne, même si une colonne est vide.

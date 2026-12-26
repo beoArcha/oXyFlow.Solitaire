@@ -1,4 +1,4 @@
-//! The game option rows of the Gameplay tab (P6-06): every row fits at 100 by 30 in every offered
+//! The game option rows of the Rules tab: every row fits at 100 by 30 in every offered
 //! locale with its label and value, and a key on the focused row changes the option.
 
 use ratatui::crossterm::event::KeyCode;
@@ -36,7 +36,7 @@ fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale(
         }));
         for option in all_option_defs().into_iter().map(|def| def.id) {
             let field = Field::GameOption(option);
-            focus_in_tab(&mut h, Tab::Gameplay, field);
+            focus_in_tab(&mut h, Tab::Rules, field);
             let label = t(field.label_key()).into_owned();
             let line = line_of(&mut h, &label);
             assert!(!line.is_empty(), "{locale:?} {field:?}: row not shown");
@@ -54,7 +54,7 @@ fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale(
 #[test]
 fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
     let mut h = open_settings();
-    focus_in_tab(&mut h, Tab::Gameplay, Field::GameOption(OptionId::GolfWrap));
+    focus_in_tab(&mut h, Tab::Rules, Field::GameOption(OptionId::GolfWrap));
     h.press(KeyCode::Right);
     assert!(h.app.settings().game_options.golf_wrap);
     let line = line_of(
@@ -67,7 +67,7 @@ fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
     );
     focus_in_tab(
         &mut h,
-        Tab::Gameplay,
+        Tab::Rules,
         Field::GameOption(OptionId::KlondikePasses),
     );
     h.press(KeyCode::Right);
@@ -77,7 +77,7 @@ fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
     );
     focus_in_tab(
         &mut h,
-        Tab::Gameplay,
+        Tab::Rules,
         Field::GameOption(OptionId::FreeCellCells),
     );
     h.press(KeyCode::Right);

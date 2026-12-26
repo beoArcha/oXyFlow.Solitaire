@@ -42,8 +42,8 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **Ture pachet Klondike**
+- **Klondike: treceri prin pachet**
   - 3 — Când pachetul e gol, grămada se întoarce în pachet, cu 3 ture prin pachet în total.
   - 1 — Se permite doar 1 tură prin pachet: când pachetul se termină, grămada nu se mai întoarce în pachet.
-- **Coloană goală Klondike**
+- **Klondike: pe coloana goală**
   - Orice carte — O secvență de cărți descoperite în ordine se mută împreună. Orice carte sau secvență poate merge pe o coloană goală.

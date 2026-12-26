@@ -1,4 +1,4 @@
-//! The process priority row of the Screen tab: the level, and why the system did not take it.
+//! The process priority row of the System tab: the level, and why the system did not take it.
 
 use crate::console::FontFacts;
 use crate::i18n::t;
@@ -24,8 +24,8 @@ mod tests {
     use crate::settings::ProcessPriority;
 
     #[test]
-    fn the_row_is_on_screen_and_keeps_preview_and_confirm() {
-        assert!(Tab::Screen.fields().contains(&Field::Priority));
+    fn the_row_is_on_the_system_tab_and_keeps_preview_and_confirm() {
+        assert!(Tab::System.fields().contains(&Field::Priority));
         let base = Settings::default();
         assert!(changed(Field::Priority, &base, Step::Next, &[]).is_interface_change(&base));
     }

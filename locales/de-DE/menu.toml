@@ -115,8 +115,8 @@ no_search_hint = "An, aber diese Variante hat keine Suche: Jedes Spiel ist mögl
 prompt = "Sehhilfemodus? (7:1-Kontrast, größere Karten, fetter Text)"
 yes = "Ja"
 not_now = "Nicht jetzt"
-accepted_notice = "Sehhilfemodus ist an. Änderung: Einstellungen, Bildschirm."
-declined_notice = "Sehhilfemodus bleibt aus. Ein: Einstellungen, Bildschirm."
+accepted_notice = "Sehhilfemodus ist an. Änderung: Einstellungen, Anzeige."
+declined_notice = "Sehhilfemodus bleibt aus. Ein: Einstellungen, Anzeige."
 
 [confirm]
 start_over_saved = "Das gespeicherte Spiel aufgeben und ein neues austeilen?"

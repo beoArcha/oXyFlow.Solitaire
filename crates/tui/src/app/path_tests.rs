@@ -60,7 +60,7 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_keyboard() {
         h.open_menu_entry("settings");
         assert_eq!(h.app.screen(), Screen::Settings, "{variant:?}");
         let before = h.app.settings().aids();
-        h.press(KeyCode::BackTab);
+        h.press(KeyCode::Tab);
         h.press(KeyCode::Right);
         assert_ne!(h.app.settings().aids(), before, "{variant:?}");
         assert!(h.storage.borrow().settings.is_some(), "{variant:?}");
@@ -103,7 +103,7 @@ fn every_game_goes_from_the_menu_through_the_settings_to_quit_by_mouse() {
         click_text(&mut h, &t("common.menu.settings"));
         assert_eq!(h.app.screen(), Screen::Settings, "{variant:?}");
         let before = h.app.settings().color_mode;
-        click_text(&mut h, &t("settings.tab.screen"));
+        click_text(&mut h, &t("settings.tab.display"));
         click_text(&mut h, &t("settings.row.colors"));
         assert_ne!(h.app.settings().color_mode, before, "{variant:?}");
         h.press(KeyCode::Esc);

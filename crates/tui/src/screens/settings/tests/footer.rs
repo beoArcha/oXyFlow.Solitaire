@@ -89,7 +89,7 @@ fn sound_row_footer_names_arrows_tabs_enter_on_off_and_back_in_every_locale() {
 fn clear_history_footer_omits_the_arrows() {
     let mut h = open_settings();
     h.resize(100, 30);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::ClearHistory);
+    focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
     let footer = footer_line(&h.lines());
     assert!(!footer.contains('◄') && !footer.contains('►'), "{footer:?}");
     assert!(footer.contains(&*t("settings.footer.change")), "{footer:?}");

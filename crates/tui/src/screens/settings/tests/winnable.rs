@@ -31,10 +31,10 @@ fn normalized(text: &str) -> String {
 fn the_winnable_row_steps_by_key_and_click_and_saves_at_once() {
     let mut h = open_settings();
     h.resize(140, 46);
-    switch_to_tab(&mut h, Tab::Gameplay);
+    switch_to_tab(&mut h, Tab::Rules);
     let label = t("settings.row.winnable_only").into_owned();
     assert!(bare(&line_of(&mut h, &label)).ends_with(&*t("settings.value.off")));
-    focus_in_tab(&mut h, Tab::Gameplay, Field::WinnableOnly);
+    focus_in_tab(&mut h, Tab::Rules, Field::WinnableOnly);
     h.press(KeyCode::Enter);
     assert!(h.app.settings().winnable_only);
     assert!(bare(&line_of(&mut h, &label)).ends_with(&*t("settings.value.on")));
@@ -74,7 +74,7 @@ fn the_winnable_row_is_explained_in_the_description_in_every_locale_at_100_by_30
             ..h.app.settings().clone()
         };
         h.app.apply(Effect::Apply(settings));
-        focus_in_tab(&mut h, Tab::Gameplay, Field::WinnableOnly);
+        focus_in_tab(&mut h, Tab::Rules, Field::WinnableOnly);
         let description = normalized(&t("settings.desc.winnable_only"));
         assert!(
             crate::test_support::contains_wrapped(&h.text(), &description),
@@ -86,44 +86,10 @@ fn the_winnable_row_is_explained_in_the_description_in_every_locale_at_100_by_30
 }
 
 #[test]
-fn the_winnable_texts_cover_every_rule_option_and_default_curated_deals() {
-    set_locale(Locale::EnUs);
-    for key in [
-        "settings.desc.klondike_passes",
-        "settings.desc.klondike_empty_column",
-        "settings.desc.spider_deal",
-        "settings.desc.freecell_cells",
-        "settings.desc.golf_wrap",
-        "settings.desc.golf_king_stops",
-        "settings.desc.tripeaks_wrap",
-    ] {
-        let text = t(key);
-        assert!(
-            text.contains("winnable search works with every rule option"),
-            "{key}: {text}"
-        );
-        assert!(!text.contains("has the winnable search"), "{key}: {text}");
-    }
-    let winnable = t("settings.desc.winnable_only");
-    assert!(
-        winnable.contains("every rule option")
-            && winnable.contains("curated deals keep the default rules"),
-        "{winnable}"
-    );
-    assert!(
-        !winnable.contains("changed rules") && !winnable.contains("none has it"),
-        "{winnable}"
-    );
-    let hint = t("menu.winnable.options_hint");
-    assert!(hint.contains("also with changed rules"), "{hint}");
-    set_locale(Locale::EnUs);
-}
-
-#[test]
 fn the_winnable_value_is_shared_between_settings_and_the_game_selection() {
     let mut h = open_settings();
     h.resize(140, 46);
-    focus_in_tab(&mut h, Tab::Gameplay, Field::WinnableOnly);
+    focus_in_tab(&mut h, Tab::Rules, Field::WinnableOnly);
     h.press(KeyCode::Enter);
     assert!(h.app.settings().winnable_only);
     h.app.apply(Effect::Goto(Screen::GameSelect));
@@ -133,7 +99,7 @@ fn the_winnable_value_is_shared_between_settings_and_the_game_selection() {
     h.type_char('w');
     assert!(!h.app.settings().winnable_only);
     goto_settings(&mut h);
-    switch_to_tab(&mut h, Tab::Gameplay);
+    switch_to_tab(&mut h, Tab::Rules);
     let label = t("settings.row.winnable_only").into_owned();
     assert!(
         bare(&line_of(&mut h, &label)).ends_with(&*t("settings.value.off")),

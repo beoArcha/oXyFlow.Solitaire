@@ -30,12 +30,12 @@ a Mac <kbd>Command</kbd>+<kbd>-</kbd>).
 
 ### I see squares or question marks instead of card signs
 
-Your font lacks these signs. In Settings, Screen, set **Symbols** to **ASCII**, or start the game with `oxysol --ascii`. It then
+Your font lacks these signs. In Settings, Display, set **Symbols** to **ASCII**, or start the game with `oxysol --ascii`. It then
 uses only plain letters and signs.
 
 ### The colors look wrong
 
-In Settings, Screen, set **Color depth** to 256 or 16 colors. The game works with 16 colors as well. We have not
+In Settings, Display, set **Color depth** to 256 or 16 colors. The game works with 16 colors as well. We have not
 tested it in a terminal without any color.
 
 ### How do I change the language?
@@ -59,7 +59,7 @@ still be hard for a player who does not see them.
 
 ### How do I get only winnable deals?
 
-Press `w` in the list of games, or turn on **Winnable deals only** in Settings, Gameplay. During a game, `w` tells whether this
+Press `w` in the list of games, or turn on **Winnable deals only** in Settings, Rules. During a game, `w` tells whether this
 deal can be won, and whether you can still win from where you are.
 
 ### Why does it sometimes say “not decided”?
@@ -69,7 +69,7 @@ Belle Lucie has no such check at all.
 
 ### Do hints cheat?
 
-Not unless you ask for it. A hint (`h`) knows only what you can see. **Hint knowledge** in Settings, Gameplay lets it know
+Not unless you ask for it. A hint (`h`) knows only what you can see. **Hints may use** in Settings, Gameplay lets it know
 every card, or only the rules. The key `b` shows a winning move and always looks at the hidden cards.
 
 ## Your data
@@ -89,4 +89,4 @@ Close the game on both computers, then copy the whole folder.
 
 ### How do I delete my statistics?
 
-Choose **Clear history and statistics** in Settings, Gameplay. A game you have not finished stays.
+Choose **Clear history and statistics** in Settings, System. A game you have not finished stays.

@@ -43,5 +43,5 @@ Déplace les 52 cartes sur les quatre fondations. Chacune monte à la couleur de
 
 - **Canfield : pioche**
   - Par 1 — La pioche retourne une carte à la fois sur la défausse. Épuisée, elle se retourne sans limite.
-- **Canfield : déplacement**
+- **Canfield : déplacer les colonnes**
   - Partie de colonne — Toute suite ordonnée au sommet d'une colonne peut aller sur une autre colonne.

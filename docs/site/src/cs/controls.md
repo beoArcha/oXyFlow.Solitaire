@@ -63,7 +63,7 @@
 - **\]** — Další karta (Nastavení)
 - **\[** — Předchozí karta (Nastavení)
 - **p** — Poslechnout (Nastavení)
-- **t** — Další barva zvuku (Nastavení)
+- **t** — Další styl zvuku (Nastavení)
 
 ## Statistiky
 

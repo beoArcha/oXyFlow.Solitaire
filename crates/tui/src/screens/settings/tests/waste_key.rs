@@ -173,7 +173,7 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
     h.press(KeyCode::Down);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::Aid(Aid::NoMovesDialog))
+        Some(Field::Aid(Aid::HintKnowledge))
     );
 
     let (col, row) = h
@@ -223,9 +223,19 @@ fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_qui
 {
     let mut h = open_settings();
     focus_in_tab(&mut h, Tab::Gameplay, Field::Aid(Aid::WasteKey));
+    let mut quick_off = h.app.settings().clone();
+    quick_off.quick_move = false;
+    h.app.apply(Effect::Apply(quick_off));
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Gameplay),
+        Some(Field::Aid(Aid::QuickMove))
+    );
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
 
+    let mut quick_on = h.app.settings().clone();
+    quick_on.quick_move = true;
+    h.app.apply(Effect::Apply(quick_on));
     h.app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(5),
@@ -247,10 +257,15 @@ fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_qui
     let (scol, srow) = h.find(&t("common.menu.settings")).expect("settings");
     h.click(scol, srow);
     assert_eq!(h.app.screen(), Screen::Settings);
+    assert!(
+        h.text()
+            .contains(&format!("[{}]", t(Tab::Popular.label_key()))),
+        "reopening Settings lands on Popular"
+    );
     switch_to_tab(&mut h, Tab::Gameplay);
     assert_eq!(
         focused_field_of(&mut h, Tab::Gameplay),
-        Some(Field::Aid(Aid::QuickMove))
+        Some(Field::Aid(Aid::AutoFinish))
     );
 }
 

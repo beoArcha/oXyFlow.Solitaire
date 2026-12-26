@@ -37,5 +37,5 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **TriPeaks King and Ace**
+- **TriPeaks: King and Ace**
   - Not adjacent — A king and an ace are not neighbors, so there is no wrap-around: only a queen goes onto a king, and only a 2 onto an ace.

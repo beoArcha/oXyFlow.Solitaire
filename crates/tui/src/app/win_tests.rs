@@ -257,7 +257,7 @@ fn reduced_motion_opens_on_static_frame_and_returns_after_interface_size() {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
     set_locale(Locale::EnUs);
     h.app.apply(Effect::Goto(Screen::Settings));
-    let (tab_x, tab_y) = h.find(&t("settings.tab.screen")).expect("screen tab");
+    let (tab_x, tab_y) = h.find(&t("settings.tab.display")).expect("screen tab");
     h.click(tab_x, tab_y);
     let text = h.text();
     assert_eq!(

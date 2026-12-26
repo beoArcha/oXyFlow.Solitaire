@@ -196,7 +196,7 @@ fn a_typed_level_steps_once_when_it_is_applied_and_goes_back_when_it_is_dropped(
 #[test]
 fn an_inert_settings_row_is_unavailable_by_key_and_by_click_and_says_so() {
     let mut h = settings_screen();
-    click_label(&mut h, &t("settings.tab.screen"));
+    click_label(&mut h, &t("settings.tab.display"));
     let label = t("settings.row.window_size");
     assert_eq!(click_label(&mut h, &label), [SoundCue::MenuMove]);
     assert_eq!(click_label(&mut h, &label), [SoundCue::MenuUnavailable]);

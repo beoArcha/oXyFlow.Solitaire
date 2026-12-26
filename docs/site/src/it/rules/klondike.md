@@ -45,5 +45,5 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 - **Klondike: passaggi del mazzo**
   - 3 — Quando il mazzo è vuoto, gli scarti vengono rigirati nel mazzo, consentendo 3 passaggi del mazzo in totale.
   - 1 — È consentito 1 solo passaggio del mazzo: quando il mazzo finisce, gli scarti non tornano nel mazzo.
-- **Klondike: colonna vuota**
+- **Klondike: su colonna vuota**
   - Qualsiasi carta — Una sequenza di carte scoperte in ordine si muove insieme. Qualsiasi carta o sequenza può andare su una colonna vuota.

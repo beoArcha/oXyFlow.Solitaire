@@ -41,7 +41,7 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **Canfield stock draw**
+- **Canfield: stock draw**
   - Draw 1 — The stock turns one card at a time to the waste. When the stock runs out, the waste turns back without limit.
-- **Canfield column moves**
+- **Canfield: column moves**
   - Part of a column — Any ordered run from the top of a column may move onto another column.

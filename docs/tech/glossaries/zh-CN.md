@@ -203,7 +203,7 @@ In prose, the Russian suits may be glossed with the equivalent standard suit on 
 | rank | 点数 | The value of a card: `点数大 1 或小 1` (one rank higher or lower); ranks are displayed `A, 2–10, J, Q, K`. |
 | color (red or black) | 颜色 | `红黑交替` is alternating colors, never `交替花色`; `红色`/`黑色`. |
 | pass (through the stock) | 轮 | One pass through the whole stock: `3 stock passes` = `抽牌堆翻 3 轮`; `Pass {pass} of {total}` = `第 {pass}/{total} 轮`; `Last pass ({pass} of {total})` = `最后一轮（{pass}/{total}）`; `No passes left` = `翻牌轮数已用尽`. |
-| tab (UI) | 标签页 | Settings tabs: `热门` (Popular), `纸牌` (Cards), `屏幕` (Screen), `声音` (Sound), `玩法` (Gameplay). The key name Tab stays `Tab`. |
+| tab (UI) | 标签页 | Settings tabs: `热门` (Popular), `纸牌` (Cards), `显示` (Display), `声音` (Sound), `玩法` (Gameplay), `规则` (Rules), `系统` (System). The key name Tab stays `Tab`. |
 | dock (help window) | 停靠 | Dock the help window to a side: `停靠`, `停靠：{side}`; sides `居中 / 右侧 / 左侧`. |
 | pause | 暂停 | `暂停`, `已暂停`. |
 | achievements | 成就 | Screen title `成就`. |

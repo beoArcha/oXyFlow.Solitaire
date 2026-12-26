@@ -373,7 +373,7 @@ fn j_brd_07_the_waste_key_is_refused_while_it_is_off() {
     let mut h = klondike_with(&folder, |settings| settings.waste_key = WasteKey::Off);
     h.type_char('s');
     h.type_char('e');
-    assert_now(&mut h, "× Waste key is off.");
+    assert_now(&mut h, "× Waste card (e) is off in Settings.");
     assert_eq!(moves(&h), 1);
 }
 

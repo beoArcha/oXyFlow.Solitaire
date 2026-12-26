@@ -37,5 +37,5 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **Rege și As TriPeaks**
+- **TriPeaks: rege și as**
   - Nevecine — Un rege și un as nu sunt vecini, deci nu există legătură circulară: doar o damă merge pe un rege, și doar un 2 pe un as.

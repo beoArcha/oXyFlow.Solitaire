@@ -25,7 +25,7 @@ fn ask_for_the_card_font(folder: &TempDir, terminal: TerminalKind) -> Harness {
     }
     .open(folder.path());
     h.click_on("Settings");
-    h.click_on("Screen");
+    h.click_on("Display");
     choose_the_card_font(&mut h);
     h
 }

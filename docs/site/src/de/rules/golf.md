@@ -39,5 +39,5 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 - **Golf: König und Ass**
   - Benachbart — König und Ass gehen ineinander über: Auf einen König passt ein Ass oder eine Dame, auf ein Ass ein König oder eine 2.
-- **Golf: auf einen König**
+- **Golf: nach einem König**
   - Nichts (schwerer) — König und Ass sind keine Nachbarn, und ein König auf dem Ablagestapel beendet die Kette: Auf einen König passt nichts, auf ein Ass nur eine 2.

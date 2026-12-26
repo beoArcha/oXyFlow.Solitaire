@@ -37,5 +37,5 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **Raja dan As TriPeaks**
+- **TriPeaks: Raja dan As**
   - Tidak bersebelahan — Raja dan as bukan tetangga, jadi tidak ada wrap-around: hanya ratu yang pergi ke raja, dan hanya 2 yang pergi ke as.

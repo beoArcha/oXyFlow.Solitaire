@@ -42,7 +42,7 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **Sel bebas FreeCell (FreeCell, Baker's Game)**
+- **FreeCell, Baker's Game: sel (FreeCell, Baker's Game)**
   - 3 — Tiga sel bebas masing-masing memuat satu kartu. Tidak ada stok.
   - 2 — Dua sel bebas masing-masing memuat satu kartu. Tidak ada stok.
   - 1 — Satu sel bebas memuat satu kartu. Tidak ada stok.

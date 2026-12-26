@@ -17,10 +17,10 @@ fn the_guide_panel_row_toggles_and_reaches_storage() {
     let mut h = open_settings();
     h.resize(130, 40);
     move_to_guide(&mut h);
-    assert!(bare(&line_of(&mut h, "Guide panel")).ends_with("On"));
+    assert!(bare(&line_of(&mut h, "Guide")).ends_with("On"));
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().guide_panel);
-    assert!(bare(&line_of(&mut h, "Guide panel")).ends_with("Off"));
+    assert!(bare(&line_of(&mut h, "Guide")).ends_with("Off"));
     let saved = h.storage.borrow().settings.clone();
     assert!(saved.is_some_and(|settings| !settings.guide_panel));
     h.press(KeyCode::Right);
@@ -33,14 +33,14 @@ fn the_guide_row_names_the_columns_the_panel_needs_on_a_narrow_screen() {
     h.resize(100, 40);
     move_to_guide(&mut h);
     assert!(
-        bare(&line_of(&mut h, "Guide panel")).ends_with("On (needs 130 columns, now 100)"),
+        bare(&line_of(&mut h, "Guide")).ends_with("On (needs 130 columns, now 100)"),
         "{}",
         h.text()
     );
     h.resize(129, 40);
-    assert!(bare(&line_of(&mut h, "Guide panel")).ends_with("On (needs 130 columns, now 129)"));
+    assert!(bare(&line_of(&mut h, "Guide")).ends_with("On (needs 130 columns, now 129)"));
     h.resize(130, 40);
-    assert!(bare(&line_of(&mut h, "Guide panel")).ends_with("On"));
+    assert!(bare(&line_of(&mut h, "Guide")).ends_with("On"));
     assert!(!h.text().contains("needs"));
 }
 
@@ -51,8 +51,8 @@ fn the_guide_row_adds_no_note_when_the_panel_is_off() {
     move_to_guide(&mut h);
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().guide_panel);
-    assert!(bare(&line_of(&mut h, "Guide panel")).ends_with("Off"));
-    assert!(!line_of(&mut h, "Guide panel").contains("needs"));
+    assert!(bare(&line_of(&mut h, "Guide")).ends_with("Off"));
+    assert!(!line_of(&mut h, "Guide").contains("needs"));
 }
 
 #[test]

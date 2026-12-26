@@ -1,7 +1,7 @@
 use ratatui::crossterm::event::KeyCode;
 
 use super::super::options::{Field, SoundField};
-use super::super::tabs::Tab;
+use super::super::tabs::{Tab, tab_keys};
 use super::dependent_rows::{focused_field_of, open_with};
 use super::{bare, focus_in_tab, goto_settings, line_of, switch_to_tab};
 use crate::audio::{MusicGenre, MusicPlace};
@@ -204,7 +204,7 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
             keys_covered: false,
         };
         let mut screen = SettingsScreen::new();
-        for _ in 0..Tab::Sound.index() {
+        for _ in tab_keys(Tab::default().index(), Tab::Sound.index()) {
             screen.handle(&null, Some(SettingsInput::Nav(Nav::FocusNext)), &ctx);
         }
         terminal

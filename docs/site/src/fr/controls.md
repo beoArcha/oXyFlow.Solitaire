@@ -63,7 +63,7 @@
 - **\]** — Onglet suivant (Paramètres)
 - **\[** — Onglet précédent (Paramètres)
 - **p** — Écouter (Paramètres)
-- **t** — Timbre suivant (Paramètres)
+- **t** — Style sonore suivant (Paramètres)
 
 ## Statistiques
 

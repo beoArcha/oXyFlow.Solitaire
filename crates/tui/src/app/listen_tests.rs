@@ -22,7 +22,7 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::input::{Input, primary_key};
 use crate::screens::Effect;
 use crate::screens::settings::options::{Field, SoundField, SoundSlider};
-use crate::screens::settings::tabs::Tab;
+use crate::screens::settings::tabs::{Tab, tab_keys};
 use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_doubles::{sound_pieces, winter_win_pieces};
@@ -149,7 +149,7 @@ fn open_sound_tab_with(
         playing_piece: None,
     });
     h.app.apply(Effect::Goto(Screen::Settings));
-    for _ in 0..Tab::Sound.index() {
+    for _ in tab_keys(Tab::default().index(), Tab::Sound.index()) {
         h.press(KeyCode::Tab);
     }
     spy.borrow_mut().cues.clear();

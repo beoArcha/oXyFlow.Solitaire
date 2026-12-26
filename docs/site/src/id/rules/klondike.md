@@ -42,8 +42,8 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **Putaran stok Klondike**
+- **Klondike: putaran stok**
   - 3 — Bila stok kosong, buangan berbalik menjadi stok, memungkinkan 3 putaran penuh stok.
   - 1 — Hanya 1 putaran stok yang diizinkan: bila stok habis, buangan tidak berbalik menjadi stok.
-- **Kolom kosong Klondike**
+- **Klondike: isi kolom kosong**
   - Kartu apa pun — Rangkaian kartu terbuka yang berurutan bergerak bersama. Kartu atau rangkaian apa pun dapat pergi ke kolom kosong.

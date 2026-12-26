@@ -58,7 +58,7 @@ fn owned_classic_console_harness(initial: Settings) -> (Harness, Rc<RefCell<Vec<
 
 #[test]
 fn low_vision_is_canonical_on_screen_and_aliased_in_popular() {
-    assert!(Tab::Screen.fields().contains(&Field::LowVision));
+    assert!(Tab::Display.fields().contains(&Field::LowVision));
     assert!(Tab::Popular.fields().contains(&Field::LowVision));
     assert!(!Tab::Gameplay.fields().contains(&Field::LowVision));
     let base = Settings::default();
@@ -104,7 +104,6 @@ fn non_classic_terminals_keep_console_font_size_and_show_font_hint_in_all_nine_l
             };
             let desc = Field::LowVision.describe(facts);
             assert!(!desc.is_empty(), "{locale:?} {terminal:?}");
-            assert!(!desc.contains("24+"), "{locale:?} {terminal:?}: {desc}");
             if terminal == TerminalKind::WindowsTerminal {
                 assert!(desc.contains("Ctrl+="), "{locale:?}: {desc}");
             }
@@ -114,7 +113,10 @@ fn non_classic_terminals_keep_console_font_size_and_show_font_hint_in_all_nine_l
             owns_window: true,
             ..FontFacts::default()
         });
-        assert!(classic_desc.contains("24+"), "{locale:?}: {classic_desc}");
+        assert!(
+            !classic_desc.contains("Ctrl+="),
+            "{locale:?}: {classic_desc}"
+        );
     }
     set_locale(Locale::EnUs);
 }

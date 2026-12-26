@@ -30,16 +30,16 @@ The game needs no special font. If you want finer card pictures, it brings its o
 
 1. **Install the font.** If you installed the game, this is done. If you use it without installing, open the folder `fonts`
    beside the game and install the file `oXySolMono-Regular.ttf`.
-2. **Let your terminal use it.** In the classic Windows console, set **oXySol font** to On in Settings, Screen. In any other
+2. **Let your terminal use it.** In the classic Windows console, set **oXySol font** to On in Settings, Display. In any other
    terminal, choose the font `oXySol Mono` in the settings of that terminal.
-3. **Choose it under Symbols** in Settings, Screen. The game shows a few card signs and asks whether they look right. If
+3. **Choose it under Symbols** in Settings, Display. The game shows a few card signs and asks whether they look right. If
    you answer No, nothing changes.
 
 ## Sound and music
 
 The tab **Sound** has a switch and a volume for the music, the sounds of the game, the win and the menu.
 
-- **Timbre:** Soft or Retro. It changes how every sound and every piece of music is played.
+- **Sound style:** Soft or Retro. It changes how every sound and every piece of music is played.
 - **Music:** jazz, pop, electro, calm and winter holidays. The winter pieces are carols and are off until you turn them
   on. The music plays only during a game, or in the menus too.
 - **Win celebration:** a drum roll, trumpets, winter holidays or a random choice.

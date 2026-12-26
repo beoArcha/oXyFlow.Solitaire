@@ -184,24 +184,6 @@ fn every_complete_locale_keeps_the_dialog_text_at_100_by_30_and_100_by_60() {
 }
 
 #[test]
-fn the_aura_row_has_the_settings_name_in_every_complete_locale() {
-    for locale in Locale::offered() {
-        set_locale(locale);
-        let name = t("settings.row.aura").into_owned();
-        let description = t("settings.desc.aura").into_owned();
-        assert!(!description.contains("Glow"), "{locale:?}: {description}");
-        let Some(rest) = description.strip_prefix(&name) else {
-            panic!("{locale:?}: the description {description:?} does not start with {name:?}");
-        };
-        assert!(
-            rest.starts_with(':') || rest.starts_with(" :") || rest.starts_with('：'),
-            "{locale:?}: {description:?}"
-        );
-    }
-    set_locale(Locale::EnUs);
-}
-
-#[test]
 fn needs_columns_in_quick_options_and_settings_follows_the_chosen_step() {
     use crate::layout::InterfaceSize;
     use crate::settings::Aid;

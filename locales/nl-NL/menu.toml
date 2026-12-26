@@ -116,8 +116,8 @@ no_search_hint = "Aan, maar deze variant heeft geen zoekactie: elk spel kan kome
 prompt = "Slechtziendheidsmodus? (7:1-contrast, grote kaarten, vet)"
 yes = "Ja"
 not_now = "Niet nu"
-accepted_notice = "Slechtziendheid is aan. Wijzig in Instellingen, Scherm."
-declined_notice = "Slechtziendheid blijft uit. Zet aan in Instellingen, Scherm."
+accepted_notice = "Slechtziendheid is aan. Wijzig in Instellingen, Weergave."
+declined_notice = "Slechtziendheid blijft uit. Zet aan in Instellingen, Weergave."
 
 [confirm]
 start_over_saved = "Het onafgemaakte opgeslagen spel opgeven en een nieuw spel starten?"

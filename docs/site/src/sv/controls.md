@@ -63,7 +63,7 @@
 - **\]** — Nästa flik (Inställningar)
 - **\[** — Föregående flik (Inställningar)
 - **p** — Lyssna (Inställningar)
-- **t** — Nästa klangfärg (Inställningar)
+- **t** — Nästa ljudstil (Inställningar)
 
 ## Statistik
 

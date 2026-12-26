@@ -237,7 +237,42 @@ fn reopen_settings(h: &mut Harness) {
 }
 
 #[test]
-fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
+fn settings_reopen_on_popular_and_keep_tab_and_row_across_sub_windows() {
+    let mut h = open_with(Settings::default());
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::Player));
+    h.press(KeyCode::Enter);
+    assert!(matches!(h.app.modal(), Some(Modal::Player(_))));
+    h.press(KeyCode::Esc);
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Sound),
+        Some(Field::Sound(SoundField::Player))
+    );
+
+    h.press(KeyCode::Char('?'));
+    assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+    h.press(KeyCode::Esc);
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Sound),
+        Some(Field::Sound(SoundField::Player))
+    );
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.screen(), Screen::MainMenu);
+    reopen_settings(&mut h);
+    assert!(
+        h.text()
+            .contains(&format!("[{}]", t(Tab::Popular.label_key()))),
+        "reopening from the main menu opens Popular"
+    );
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Popular),
+        Some(Tab::Popular.fields()[0]),
+        "reopening from the main menu focuses row 0"
+    );
+}
+
+#[test]
+fn focused_row_repairs_upward_when_blocked_while_settings_stays_open() {
     let mut initial = Settings::default();
     initial.audio.music.enabled = true;
     let mut h = open_with(initial);
@@ -246,23 +281,9 @@ fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
         Tab::Sound,
         Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
     );
-    h.press(KeyCode::Esc);
-
-    h.app.apply(Effect::Start {
-        variant: KLONDIKE,
-        seed: Some(7),
-        undo_allowed: true,
-    });
-    h.type_char('o');
-    assert!(matches!(h.app.modal(), Some(Modal::Quick(_))));
-    let (music_col, music_row) = h
-        .find(&t("settings.row.music_enabled"))
-        .expect("music in quick");
-    h.click(music_col, music_row);
-    assert!(!h.app.settings().audio.music.enabled);
-    h.press(KeyCode::Esc);
-    h.press(KeyCode::Esc);
-    reopen_settings(&mut h);
+    let mut music_off = h.app.settings().clone();
+    music_off.audio.music.enabled = false;
+    h.app.apply(Effect::Apply(music_off));
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
         Some(Field::Sound(SoundField::MUSIC))
@@ -270,15 +291,9 @@ fn remembered_tab_focus_repairs_upward_when_blocked_from_quick_options() {
 
     switch_to_tab(&mut h, Tab::Popular);
     focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MUSIC));
-    h.press(KeyCode::Esc);
-    h.app.apply(Effect::Resume);
-    h.type_char('o');
-    let (sound_col, sound_row) = h.find(&t("board.options.sound")).expect("sound in quick");
-    h.click(sound_col, sound_row);
-    assert!(!h.app.settings().audio.enabled);
-    h.press(KeyCode::Esc);
-    h.press(KeyCode::Esc);
-    reopen_settings(&mut h);
+    let mut sound_off = h.app.settings().clone();
+    sound_off.audio.enabled = false;
+    h.app.apply(Effect::Apply(sound_off));
     assert_eq!(
         focused_field_of(&mut h, Tab::Popular),
         Some(Field::Sound(SoundField::MASTER))

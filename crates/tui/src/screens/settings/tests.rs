@@ -42,7 +42,7 @@ mod window_size;
 mod winnable;
 
 use super::options::{Field, FontField, SoundField, Step};
-use super::tab_fields::canonical_fields;
+use super::tab_fields::{CANONICAL_TABS, canonical_fields};
 use super::tabs::Tab;
 use super::values::{line, value_text};
 use crate::Modal;
@@ -102,7 +102,7 @@ pub(super) fn bare(line: &str) -> &str {
 pub(super) fn fitting_size() -> (u16, u16) {
     let rows = Tab::ALL
         .into_iter()
-        .map(|tab| tab.fields().len())
+        .map(|tab| tab.lines().lines().len())
         .max()
         .unwrap_or_default();
     let lines = u16::try_from(rows).unwrap_or(u16::MAX);
@@ -111,10 +111,10 @@ pub(super) fn fitting_size() -> (u16, u16) {
 }
 
 pub(super) fn canonical_tab(field: Field) -> Tab {
-    [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay]
+    CANONICAL_TABS
         .into_iter()
         .find(|tab| tab.fields().contains(&field))
-        .unwrap_or(Tab::Gameplay)
+        .unwrap_or_default()
 }
 
 /// Whether `line` draws `field` as the focused row. A nested row carries a two-column indent in
@@ -124,6 +124,11 @@ pub(super) fn is_focused_row(line: &str, field: Field) -> bool {
     let name = t(field.label_key());
     (trimmed.starts_with("► ") || trimmed.starts_with("> "))
         && trimmed.contains(&format!("{name} ."))
+}
+
+/// Every tab in the order in which `Tab` opens them from the first one shown.
+pub(super) fn tabs_in_walk_order() -> impl Iterator<Item = Tab> {
+    std::iter::successors(Some(Tab::default()), |tab| Some(tab.next())).take(Tab::ALL.len())
 }
 
 pub(super) fn switch_to_tab(h: &mut Harness, target: Tab) {
@@ -315,7 +320,7 @@ fn the_full_screen_row_cycles_auto_on_off_in_the_display_group() {
     assert_eq!(value(Field::FullScreen, &base), "Auto");
     assert_eq!(value(Field::FullScreen, &on), "On");
     assert!(row(Field::FullScreen, &off, true).starts_with("Full screen"));
-    assert!(Tab::Screen.fields().contains(&Field::FullScreen));
+    assert!(Tab::Display.fields().contains(&Field::FullScreen));
 }
 
 #[test]
@@ -326,12 +331,12 @@ fn the_aura_row_cycles_between_full_and_focus_only() {
     assert_eq!(focus.aura, AuraMode::FocusOnly);
     assert_eq!(changed(aura, &focus, Step::Next).aura, AuraMode::Full);
     assert_eq!(value(aura, &focus), "Focus only");
-    assert!(row(aura, &base, true).ends_with("Full"));
+    assert_eq!(value(aura, &base), "Everything");
 }
 
 #[test]
 fn every_row_changes_by_keyboard_and_reaches_storage() {
-    for tab in [Tab::Cards, Tab::Screen, Tab::Sound, Tab::Gameplay] {
+    for tab in CANONICAL_TABS {
         for (index, field) in tab
             .fields()
             .iter()
@@ -373,6 +378,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
 #[test]
 fn left_and_right_step_the_focused_row() {
     let mut h = open_settings();
+    focus_in_tab(&mut h, Tab::Popular, Field::Language);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().locale, Locale::PlPl);
     assert_eq!(
@@ -395,6 +401,7 @@ fn a_theme_change_is_shown_at_once() {
 #[test]
 fn a_language_change_switches_the_locale_at_once() {
     let mut h = open_settings();
+    focus_in_tab(&mut h, Tab::Popular, Field::Language);
     h.press(KeyCode::Right);
     assert_eq!(locale(), Locale::PlPl);
     let expected = Locale::PlPl.own_name();
@@ -404,9 +411,11 @@ fn a_language_change_switches_the_locale_at_once() {
 
 #[cfg(feature = "dev")]
 #[test]
-fn the_dev_snapshot_reports_the_five_tab_ids() {
+fn the_dev_snapshot_reports_the_tab_ids() {
     let mut h = open_settings();
-    let ids = ["popular", "cards", "screen", "sound", "gameplay"];
+    let ids = [
+        "display", "cards", "sound", "popular", "gameplay", "rules", "system",
+    ];
     for (tab, id) in Tab::ALL.into_iter().zip(ids) {
         switch_to_tab(&mut h, tab);
         assert_eq!(h.app.snapshot().mode.as_deref(), Some(id), "{tab:?}");
@@ -444,11 +453,11 @@ fn escape_returns_to_the_main_menu() {
 #[test]
 fn the_focused_row_is_marked_without_color() {
     let mut h = open_settings();
-    assert!(h.text().contains("► Language"));
+    assert!(h.text().contains("► Theme"));
     let mut ascii = Harness::with(MemoryStorage::new(), PLAIN, 120, 40);
     goto_settings(&mut ascii);
     let text = ascii.text();
-    assert!(text.contains("> Language"));
+    assert!(text.contains("> Theme"));
     assert!(text.is_ascii());
 }
 
@@ -468,6 +477,7 @@ fn a_storage_failure_alerts_and_the_setting_holds_for_the_session() {
     h.press(KeyCode::Enter);
     assert!(h.app.modal().is_none());
     goto_settings(&mut h);
+    focus_in_tab(&mut h, Tab::Popular, Field::Language);
     h.press(KeyCode::Enter);
     assert_eq!(h.app.settings().locale, Locale::PlPl);
     assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.storage")));
@@ -483,6 +493,7 @@ fn a_storage_failure_alerts_and_the_setting_holds_for_the_session() {
 #[test]
 fn a_settings_write_failure_alerts_once_and_again_after_a_successful_write() {
     let mut h = open_settings();
+    focus_in_tab(&mut h, Tab::Popular, Field::Language);
     h.storage.borrow_mut().failing = true;
     h.press(KeyCode::Enter);
     assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.storage")));
@@ -501,6 +512,7 @@ fn a_settings_write_failure_alerts_once_and_again_after_a_successful_write() {
 #[test]
 fn the_focused_row_is_explained_in_the_description_line() {
     let mut h = open_settings();
+    focus_in_tab(&mut h, Tab::Popular, Field::Language);
     assert!(h.text().contains(&*t("settings.desc.language")));
     focus_in_tab(&mut h, Tab::Popular, Field::Theme);
     assert!(h.text().contains(&*t("settings.desc.theme")));

@@ -63,7 +63,7 @@
 - **\]** — Sonraki sekme (Ayarlar)
 - **\[** — Önceki sekme (Ayarlar)
 - **p** — Dinle (Ayarlar)
-- **t** — Sonraki tını (Ayarlar)
+- **t** — Sonraki ses stili (Ayarlar)
 
 ## İstatistikler
 
