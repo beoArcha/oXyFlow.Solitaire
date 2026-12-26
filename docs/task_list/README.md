@@ -1,7 +1,7 @@
 # oXySol task list (MVP)
 
 Started 2026-11-10. Revised 2026-11-20 for R-25: phases 4 to 9 were replanned.
-Phases 0 to 8 are done, phase 9 is in progress.
+Phases 0 to 9 are done, phase 10 is next.
 Statuses synced with `main` on 2026-12-26.
 Contract behind the cards: `docs/tech/architecture/**`. Decisions: `docs/tech/decisions.md`.
 
@@ -22,8 +22,8 @@ DRAFT). Micro cards in `micro.md` are not counted here; the Index lists the open
 | 6 | 0.5.x | Themes as data, four-colour French, TriPeaks | Themes as data and the interface size scale, four-colour French cards, TriPeaks, game options, developer bridge | done | 20 | 0 |
 | 7 | 0.6.x | Hungarian cards, Scorpion, FreeCell family | Hungarian suits, Scorpion, Wasp, Three Blind Mice and the FreeCell family, dev screenshots and batch runner, the solver review, faster checks and the fixes a test release needs | done | 108 | 0 |
 | 8 | 0.7.x | Faster checks, better hints, Russian cards | Faster checks and better tests, dev layout linter and MCP server, settings and interface fixes, better hints, JSON snapshot, Russian and Portuguese suits, two themes, the first part of five languages, code review | done | 109 | 0 |
-| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | in progress (now) | 89 | 1 |
-| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229) the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | planned | 0 | 89 |
+| 9 | 0.8.x | Final tests and the stable release | UI/UX test plan and journeys, fit and accessibility audits, terminal matrix, installers, release files and player site, the super hint, Canfield and La Belle Lucie, solvers for the Scorpion family and Canfield, the last texts of seven languages, polish, review and the stable 0.8 release with the new player site | done | 90 | 0 |
+| 10 | 0.9.x | Seasons, comfort and clean-up | Clean-up, small fixes and better tests after the stable release (T-84), the cards of the architecture review of 2026-12-18, four features: equalizer, seeking, speed, menu music (T-109), three cards that make the code ready for another terminal, the look of the board, the settings and the windows (O-213 to O-223, O-226), the Monte Carlo family with its solver (O-195, O-275 to O-279), comfort of playing (O-259 to O-264, P10-01 to P10-03), seasons (O-230, O-232 to O-258, O-225), a block mouse pointer (O-231), five sound sliders (O-229), the storage (O-224, O-228), and at the end six reviews, a new site in sixteen languages, the plan of phase 11 and the stable 0.9 release (O-265 to O-274, T-113) | next | 0 | 89 |
 | 11 | 0.10.x | Repairs after the release | What the reviews of phase 10 and the players find; its cards are written by O-273 | not planned yet | 0 | 0 |
 
 ## Roles
@@ -119,12 +119,12 @@ parallel. Each phase ends with its gate; the next phase starts when the gate is 
    interface → engine and snapshot → clean code beside the card style and music → documentation. Small cards that touch the same
    files share a pull request. Since T-84 nine small cards of phase 9 fill the lanes that wait: P7-01, P9-05, P9-07, P9-17, then P9-18 to P9-22; the listen buttons P8-72 → P8-73 (T-86) come before the translations. The interface half of T-88, P8-82 → P8-83 → P8-84, runs beside the solver cards; P8-85 follows them (T-90). The acceptance test of 0.7 (`docs/tech/reviews/acceptance-0.7.md`) closed it: v0.7.269 was
    released as stable, then version 0.8.0 (#731). **Milestone: 0.8.**
-9. Phase 9 (0.8.x, now): the music player P9-30 → P9-70 and P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
+9. Phase 9 (0.8.x): done, ended with the stable release 0.8.164 on 2026-12-26. The order was: the music player P9-30 → P9-70 and P9-31 (T-86), P8-32 and P8-05 from phase 8 (T-84) → P9-01 test plan (Medium) → P9-02 (Medium) with P9-04 (Medium) →
    P9-06 (Small, T-98), with the music sets P9-08 to P9-15, the solvers P9-27 and P9-28 (T-82) and then P9-26 (before the translations, T-70) alongside, and the release files P8-18 → P8-19 (parts a to f, thin workflows, T-105) → P8-25, done before U-03, and the player pages P9-32 → P7-02 and the themes P9-33 (after O-189) at any time (T-93), and the fixes of the three reviews P9-34 to P9-48 at any time, the cycle check P9-39 early (T-97), and the fixes of the acceptance test of 0.7 P9-50 to P9-63 at any time, P9-50 before P9-51 (T-103), then P9-77 (parts a to c), and P9-78 after P9-47, and P9-79 after P9-01, before the last translations are checked, then P9-80, and P9-81 after P9-56 and before the fit audit P9-03 (T-109), and the five languages P9-64 and the winter holidays P9-65 → P9-66 with P9-67 and P9-68, then P9-82 and P9-83, at any time (T-104, T-109), and the technical documents P9-69, parts a to d in order, at any time (T-106) →
    seven languages (T-62): P9-16 at any point before, then P9-29, and the words P9-49 → the translations P9-23 and P9-24 → P9-25 → P9-03 (Small) → U-03 (User) → P8-01 (Medium) → P9-75 (Medium) → P8-02 (Medium) → F-03 (orchestrator) →
    P8-03 (Small + User). **Milestone: the stable 0.8 release, with the new player site (T-111).**
 10. Phase 10 (0.9.x), right after that release: clean-up, with P8-17 (T-84), and the architecture review of 2026-12-18: O-198 at any time,
-   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17. The features of T-109: O-206 → O-207; O-205 and O-208 on their own. Ready for another terminal: O-211 → O-212, and O-210 on its own. Readability and look: O-213 to O-216 on their own, O-217 → O-219 to O-223, O-226 on its own. Seasons: O-210 → O-230, O-233 → O-232, then O-225 and O-235 to O-258; O-234 on its own. Comfort: O-259, O-260 and O-262 on their own, O-217 → O-261, O-210 → O-263, O-224 → O-264. Sound: O-229 → O-205. Storage: O-228 before the first new variant, O-224 on its own. Monte Carlo: O-228 → O-195 → O-275 and O-276 → O-277 → O-279, with O-278 alongside. End: O-265 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274. **Milestone: the stable 0.9 release (T-113).**
+   O-199 → O-200 → O-203, O-201 and O-202 on their own, O-204 after P8-17. The features of T-109: O-206 → O-207; O-205 and O-208 on their own. Ready for another terminal: O-211 → O-212, and O-210 on its own. Readability and look: O-213 to O-216 on their own, O-217 → O-219 to O-223, O-226 on its own. Seasons: O-210 → O-230, O-233 → O-232, then O-225 and O-235 to O-258; O-234 on its own. The map with every arrow is in `phase-10.md`, "Map of the phase". Moving on the board: P10-01 → P10-03; P10-02 on its own. Comfort: O-259, O-260 and O-262 on their own, O-217 → O-261, O-210 → O-263, O-224 → O-264. Sound: O-229 → O-205. Storage: O-228 before the first new variant, O-224 on its own. Monte Carlo: O-228 → O-195 → O-275 and O-276 → O-277 → O-279, with O-278 alongside. End: O-265 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274. **Milestone: the stable 0.9 release (T-113).**
 11. Phase 11 (0.10.x): repairs after the release, planned by O-273.
 
 Micro tasks run alongside; `micro.md` lists what each one waits for. Fifteen of them need only P0-01.
@@ -703,7 +703,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-283 | Down on the last card takes the whole run again | Small | — | DONE |
 | O-284 | The check of the Linux packages finds the Sound tab by itself | Small | — | DONE |
 | F-03 | Checkpoint: release sign-off | Large (Huge only on escalation — R-14) | P8-02 | DONE |
-| P8-03 | Stable 0.8 release that ends the phase | Small + User | F-03, P7-02, P8-25, P9-25, P9-82, P9-83, P9-84 | TODO |
+| P8-03 | Stable 0.8 release that ends the phase | Small + User | F-03, P7-02, P8-25, P9-25, P9-82, P9-83, P9-84 | DONE |
 
 ### Phase 10 (0.9.x) — Seasons, comfort and clean-up
 
@@ -720,7 +720,7 @@ Status: DONE, TODO, or DRAFT (a card the orchestrator finalizes before dispatch)
 | O-202 | Solver: every model gives the moves of the engine, in every variant and option | Medium | O-193, P8-14 | TODO |
 | O-203 | Analysis: split the application out of `oxysol-tui` | Large | O-199, O-200, P9-39 | DRAFT |
 | O-204 | What the clean-code review of 0.8 left | Small | P8-17 | TODO |
-| O-205 | Equalizer | Medium + Small | P9-81 | TODO |
+| O-205 | Equalizer | Medium + Small | P9-81, O-229 | TODO |
 | O-206 | Move inside a piece with Left and Right | Medium + Small | P9-81 | TODO |
 | O-207 | Speed of a piece on a slider | Medium | O-206 | TODO |
 | O-208 | Four pieces for the main menu | Medium | P9-83 | TODO |
