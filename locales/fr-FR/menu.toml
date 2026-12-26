@@ -45,7 +45,7 @@ belle_lucie = "Dix-huit éventails face visible en ordre décroissant à la coul
 [seed]
 title_game = "Nouvelle partie avec graine : {game}"
 choose_game = "Nouvelle partie avec graine : choisir un jeu"
-options_prompt = "Choisissez l'origine de la graine."
+options_prompt = "Choisis l'origine de la graine."
 type_seed = "Saisir une graine"
 levels = "Niveaux de difficulté"
 levels_prompt = "Trois donnes sélectionnées par niveau, de très facile à très difficile."
