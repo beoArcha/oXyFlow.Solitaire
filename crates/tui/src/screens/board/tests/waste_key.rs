@@ -436,13 +436,13 @@ fn guide_and_help_boxes_fit_semi_automatic_in_every_offered_locale() {
             "{locale:?}: guide label {:?} exceeds 14 chars",
             guide_label
         );
-        if h.text().contains(&*t("board.guide.quick")) {
-            assert!(
-                h.text().contains(&*guide_label),
-                "{locale:?}: truncated guide label in 130x40:\n{}",
-                h.text()
-            );
-        }
+        h.type_char('v');
+        assert!(!h.app.settings().moves_panel);
+        assert!(
+            h.text().contains(&*guide_label),
+            "{locale:?}: truncated guide label in 130x40:\n{}",
+            h.text()
+        );
 
         h.resize(100, 30);
         h.type_char('?');

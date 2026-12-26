@@ -207,7 +207,7 @@
 
 ---
 
-# čeština
+# Čeština
 
 - [Pravidla](cs/rules.md)
   - [Klondike](cs/rules/klondike.md)
@@ -230,7 +230,7 @@
 
 ---
 
-# svenska
+# Svenska
 
 - [Regler](sv/rules.md)
   - [Klondike](sv/rules/klondike.md)

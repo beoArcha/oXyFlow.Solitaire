@@ -418,7 +418,7 @@ fn undo_on_the_win_screen_says_why_nothing_is_undone_until_the_next_key() {
 }
 
 #[test]
-fn the_filled_part_of_a_focused_win_slider_has_the_color_of_the_row_text() {
+fn the_focused_win_slider_is_a_slot_with_a_bright_fill_in_the_focus_bar() {
     let now = Instant::now();
     for theme_id in [ThemeId::Dark, ThemeId::Light, ThemeId::HighContrast] {
         for unicode in [true, false] {
@@ -443,7 +443,7 @@ fn the_filled_part_of_a_focused_win_slider_has_the_color_of_the_row_text() {
             let filled = &buffer[(filled_column, row_u16)];
             assert_eq!(
                 (filled.fg, filled.bg),
-                (theme.color(Token::FocusFg), theme.color(Token::FocusBg)),
+                (theme.color(Token::Text), theme.color(Token::Surface)),
                 "{theme_id:?} unicode={unicode}: {line:?}"
             );
             let close = line.find(']').unwrap_or_default();
@@ -451,8 +451,8 @@ fn the_filled_part_of_a_focused_win_slider_has_the_color_of_the_row_text() {
                 u16::try_from(line[..close].chars().count().saturating_sub(1)).unwrap_or_default();
             let empty = &buffer[(empty_column, row_u16)];
             assert_eq!(
-                Some(empty.fg),
-                theme.focus().fg,
+                (empty.fg, empty.bg),
+                (theme.color(Token::Border), theme.color(Token::Surface)),
                 "{theme_id:?} unicode={unicode}: {line:?}"
             );
         }

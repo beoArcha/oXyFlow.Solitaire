@@ -179,14 +179,11 @@ fn from_130_columns_g_still_hides_and_shows_the_panel() {
 }
 
 #[test]
-fn the_do_row_keeps_restart_and_options_at_every_width_of_the_guide_window() {
+fn the_do_row_keeps_hint_and_options_at_every_width_of_the_guide_window() {
     for size in [(100, 30), (129, 40), (130, 30), (130, 40)] {
         let mut h = english(size);
         let possible = last_row(&mut h);
-        assert!(
-            possible.contains("Shift+R: restart"),
-            "{size:?}: {possible}"
-        );
+        assert!(possible.contains("h: hint"), "{size:?}: {possible}");
         assert!(possible.contains("o: options"), "{size:?}: {possible}");
     }
 }
@@ -290,5 +287,26 @@ fn a_tall_panel_keeps_every_section() {
     let text = h.text();
     for needle in ["Goal", "Keys", "Mouse", "Legend"] {
         assert!(text.contains(needle), "{needle}");
+    }
+}
+
+#[test]
+fn the_do_row_at_100_columns_names_the_hint_before_restart_which_the_windows_have() {
+    for variant in GAMES {
+        let mut h = shown(variant, (100, 30), Locale::EnUs, TRUE_COLOR);
+        let row = last_row(&mut h);
+        let hint = row.contains("h: hint");
+        let restart = row.contains("Shift+R: restart");
+        assert!(hint || !restart, "{variant:?}: {row}");
+        assert!(hint || row.contains("a: quick move"), "{variant:?}: {row}");
+        for window in ['v', 'o', 'p'] {
+            h.type_char(window);
+            assert!(
+                h.text().contains("Restart"),
+                "{variant:?} {window}: {}",
+                h.text()
+            );
+            h.press(KeyCode::Esc);
+        }
     }
 }

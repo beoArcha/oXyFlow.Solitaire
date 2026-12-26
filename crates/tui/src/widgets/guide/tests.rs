@@ -48,7 +48,7 @@ fn context_with<R>(
     check(&ctx)
 }
 
-fn with_ctx<R>(mode: GlyphMode, check: impl FnOnce(&ViewCtx<'_>) -> R) -> R {
+pub(super) fn with_ctx<R>(mode: GlyphMode, check: impl FnOnce(&ViewCtx<'_>) -> R) -> R {
     context_with(mode, Settings::for_caps(&TRUE_COLOR), check)
 }
 

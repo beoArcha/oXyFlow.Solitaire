@@ -117,8 +117,8 @@ fn only_complete_locales_are_offered_and_the_rest_fall_back_to_the_source() {
 #[test]
 fn the_seven_new_locales_are_ready_to_be_offered() {
     let added = [
-        (Locale::CsCz, "čeština", "CS"),
-        (Locale::SvSe, "svenska", "SE"),
+        (Locale::CsCz, "Čeština", "CS"),
+        (Locale::SvSe, "Svenska", "SE"),
         (Locale::TrTr, "Türkçe", "TR"),
         (Locale::IdId, "Bahasa Indonesia", "ID"),
         (Locale::RoRo, "Română", "RO"),

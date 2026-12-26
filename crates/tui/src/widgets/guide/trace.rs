@@ -2,7 +2,7 @@
 
 use ratatui::layout::Rect;
 
-use super::{Part, stacked};
+use super::fit::{Part, stacked};
 use crate::trace::{TraceEntry, TraceRole, record, record_lines};
 
 const TAG: &str = "guide_panel";
@@ -27,16 +27,19 @@ pub(super) fn texts(rest: Rect, shown: &[Part], full: Vec<Part>) {
     record_lines(TAG, rest, &lines);
 }
 
-/// The lines the `shown` parts have where nothing clips them. `full` holds the same sections built
+/// The lines the `shown` parts have where nothing clips them. `full` holds the same parts built
 /// for an unlimited width: a part with as many rows there does not wrap, so its rows there are the
 /// whole texts, while a part that wraps never loses text and stays as it is shown.
 fn unclipped(shown: &[Part], full: Vec<Part>) -> Vec<Part> {
-    let mut full = full.into_iter();
     shown
         .iter()
-        .map(|part| match full.find(|whole| whole.rank == part.rank) {
-            Some(whole) if whole.lines.len() == part.lines.len() => whole,
-            _ => part.clone(),
+        .zip(full)
+        .map(|(part, whole)| {
+            if whole.lines.len() == part.lines.len() {
+                whole
+            } else {
+                part.clone()
+            }
         })
         .collect()
 }
