@@ -1831,6 +1831,8 @@ card still needs get a folder of their own, and everything else that no longer h
 - **Acceptance:** tag `v0.8.<patch>` (stable); a GitHub Release with binaries for Windows, Linux and macOS and the
   card fonts; the new site is online in sixteen languages and its buttons download the files of this release; `cargo xtask version` then
   prints 0.9.
+- **Result (2026-12-26):** `v0.8.164`, 14 files; all sums and attestations are right and the portable Windows archive starts. GitHub had no macOS machine several times, so the
+  job was run again; the deployment of the site failed once at GitHub Pages and was done with `site.yml`. All 16 download pages name 0.8.164 and their files are there.
 
 ### O-283 — Down on the last card takes the whole run again
 
