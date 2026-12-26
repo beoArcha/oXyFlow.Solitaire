@@ -25,14 +25,15 @@ const DOUBLE_DASH: &str = "--";
 const START: &str = "start";
 const OSASCRIPT: &str = "osascript";
 
-/// The new window could not be opened.
+/// The new window could not be opened. The text of the error goes to the log, so it names the
+/// programs without their folders, which can name the user; [`NewWindowError::tried`] keeps them.
 #[derive(Debug, Error)]
 pub enum NewWindowError {
     #[error("the path of the running executable is unknown")]
     CurrentExe(#[source] io::Error),
     #[error("the working directory is unknown")]
     CurrentDir(#[source] io::Error),
-    #[error("no console window could be started (tried: {})", .tried.join(", "))]
+    #[error("no console window could be started (tried: {})", file_names(.tried))]
     Unavailable {
         tried: Vec<String>,
         #[source]
@@ -40,8 +41,17 @@ pub enum NewWindowError {
     },
 }
 
+fn file_names(programs: &[String]) -> String {
+    programs
+        .iter()
+        .map(|program| file_name(Path::new(program)))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 impl NewWindowError {
-    /// What was tried, for the message shown to the player: the programs, comma separated.
+    /// What was tried, for the message shown to the player: the programs as they were
+    /// started, comma separated.
     pub fn tried(&self) -> String {
         match self {
             Self::Unavailable { tried, .. } => tried.join(", "),

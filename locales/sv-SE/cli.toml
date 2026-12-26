@@ -67,6 +67,6 @@ storage_failed = "oXySol kan inte öppna sin databas. Detaljerna finns i loggfil
 terminal_failed = "oXySol stoppade eftersom terminalen misslyckades. Detaljerna finns i loggfilen."
 output_failed = "oXySol kan inte skriva till terminalen."
 new_window_failed = "oXySol kan inte öppna ett nytt konsolfönster (försökte: {tried}). Kör det utan --new-window."
-log_unavailable = "oXySol kan inte skriva sin loggfil {path}. Det fortsätter utan logg."
+log_unavailable = "oXySol kan inte skriva sin loggfil {path}: {error}. Det fortsätter utan logg."
 panic = "oXySol stoppade oväntat vid {location}. Detaljerna finns i {path}."
 press_enter = "Tryck Enter för att stänga det här fönstret."

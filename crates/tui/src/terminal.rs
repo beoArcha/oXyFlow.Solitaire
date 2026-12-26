@@ -1,6 +1,7 @@
 //! Terminal setup, the event loop and restoring the terminal on every exit path.
 
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use ratatui::Terminal;
@@ -24,46 +25,96 @@ pub enum TuiError {
     Io(#[from] io::Error),
 }
 
-/// Puts the terminal into game mode on creation and restores it when dropped, so every exit path
-/// (normal, error, unwinding panic) leaves the terminal as it was found.
-struct TerminalGuard;
+/// A step of restoring the terminal that failed; the other steps were tried all the same.
+#[derive(Debug)]
+pub struct RestoreFailure {
+    pub step: &'static str,
+    pub error: io::Error,
+}
 
-impl TerminalGuard {
-    fn enter() -> io::Result<Self> {
-        enable_raw_mode()?;
-        let guard = Self;
-        execute!(io::stdout(), EnterAlternateScreen, EnableMouseCapture, Hide)?;
-        Ok(guard)
+/// The name of a step for the log, and the step.
+type RestoreStep = (&'static str, fn() -> io::Result<()>);
+
+const RESTORE_STEPS: [RestoreStep; 4] = [
+    ("show cursor", || execute!(io::stdout(), Show)),
+    ("disable mouse capture", || {
+        execute!(io::stdout(), DisableMouseCapture)
+    }),
+    ("leave alternate screen", || {
+        execute!(io::stdout(), LeaveAlternateScreen)
+    }),
+    ("disable raw mode", disable_raw_mode),
+];
+
+/// Whether the terminal is in game mode now, and how to leave that mode.
+///
+/// Leaving a second time would move the cursor back to where the game started, so the shell prompt
+/// would cover a message printed after the first time. The mode is therefore left only once, by
+/// whoever comes first: the panic hook or the guard.
+struct GameMode {
+    entered: AtomicBool,
+    steps: &'static [RestoreStep],
+}
+
+static GAME_MODE: GameMode = GameMode::new(&RESTORE_STEPS);
+
+impl GameMode {
+    const fn new(steps: &'static [RestoreStep]) -> Self {
+        Self {
+            entered: AtomicBool::new(false),
+            steps,
+        }
+    }
+
+    fn begin(&self) -> TerminalGuard<'_> {
+        self.entered.store(true, Ordering::SeqCst);
+        TerminalGuard { mode: self }
+    }
+
+    /// Tries every step, even if an earlier one failed, and returns the failures. It logs nothing:
+    /// the panic hook may run while this thread holds the log writer, and logging would then block
+    /// forever.
+    fn end(&self) -> Vec<RestoreFailure> {
+        if !self.entered.swap(false, Ordering::SeqCst) {
+            return Vec::new();
+        }
+        self.steps
+            .iter()
+            .filter_map(|(step, run)| run().err().map(|error| RestoreFailure { step, error }))
+            .collect()
     }
 }
 
-impl Drop for TerminalGuard {
+/// Ends the game mode when dropped, so every exit path (normal, error, unwinding panic) leaves the
+/// terminal as it was found.
+struct TerminalGuard<'a> {
+    mode: &'a GameMode,
+}
+
+impl Drop for TerminalGuard<'_> {
     fn drop(&mut self) {
-        restore_terminal();
+        for failure in self.mode.end() {
+            tracing::warn!(
+                step = failure.step,
+                error = &failure.error as &dyn std::error::Error,
+                "terminal restore step failed"
+            );
+        }
     }
 }
 
-fn report(step: &str, result: io::Result<()>) {
-    if let Err(error) = result {
-        tracing::warn!(
-            step,
-            error = &error as &dyn std::error::Error,
-            "terminal restore step failed"
-        );
-    }
+fn enter_game_mode() -> io::Result<TerminalGuard<'static>> {
+    enable_raw_mode()?;
+    let guard = GAME_MODE.begin();
+    execute!(io::stdout(), EnterAlternateScreen, EnableMouseCapture, Hide)?;
+    Ok(guard)
 }
 
-/// Leaves the alternate screen, shows the cursor, releases the mouse and leaves raw mode. Every
-/// step is tried even if an earlier one failed. Also called from the panic hook.
-pub fn restore_terminal() {
-    let mut out = io::stdout();
-    report("show cursor", execute!(out, Show));
-    report("disable mouse capture", execute!(out, DisableMouseCapture));
-    report(
-        "leave alternate screen",
-        execute!(out, LeaveAlternateScreen),
-    );
-    report("disable raw mode", disable_raw_mode());
+/// Restores the terminal if it is in game mode and does nothing otherwise. The panic hook calls it
+/// before it prints its message, and must write the returned failures itself: nothing is logged here.
+#[must_use = "the failed steps are logged nowhere else"]
+pub fn restore_terminal() -> Vec<RestoreFailure> {
+    GAME_MODE.end()
 }
 
 pub(crate) fn translate(event: Event) -> Input {
@@ -115,11 +166,13 @@ pub(crate) fn drive(
     Ok(())
 }
 
-/// Runs the application on the real terminal until the player quits.
-pub fn run(deps: Deps) -> Result<(), TuiError> {
+/// Runs the application on the real terminal until the player quits. `on_game_mode` is called once,
+/// when the terminal is in game mode and before the first frame.
+pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError> {
     let mut app = App::new(deps);
-    let _guard = TerminalGuard::enter()?;
+    let _guard = enter_game_mode()?;
     let mut terminal = Terminal::new(CrosstermBackend::new(io::stdout()))?;
+    on_game_mode();
     drive(
         &mut app,
         &SystemClock,

@@ -67,6 +67,6 @@ storage_failed = "oXySol nie może otworzyć swojej bazy danych. Szczegóły są
 terminal_failed = "oXySol zakończył działanie z powodu błędu terminala. Szczegóły w pliku dziennika."
 output_failed = "oXySol nie może zapisywać do terminala."
 new_window_failed = "oXySol nie może otworzyć nowego okna konsoli (próbowano: {tried}). Uruchom go bez --new-window."
-log_unavailable = "oXySol nie może zapisać dziennika w pliku {path}. Działa bez dziennika."
+log_unavailable = "oXySol nie może zapisać dziennika w pliku {path}: {error}. Działa bez dziennika."
 panic = "oXySol niespodziewanie zakończył działanie ({location}). Szczegóły w pliku {path}."
 press_enter = "Naciśnij Enter, aby zamknąć to okno."

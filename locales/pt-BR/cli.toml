@@ -67,6 +67,6 @@ storage_failed = "oXySol não consegue abrir seu banco de dados. Os detalhes est
 terminal_failed = "oXySol parou porque o terminal falhou. Os detalhes estão no arquivo de log."
 output_failed = "oXySol não consegue escrever no terminal."
 new_window_failed = "oXySol não consegue abrir uma nova janela de console (tentativas: {tried}). Execute-o sem --new-window."
-log_unavailable = "oXySol não consegue escrever em seu arquivo de log {path}. O jogo continua sem log."
+log_unavailable = "oXySol não consegue escrever em seu arquivo de log {path}: {error}. O jogo continua sem log."
 panic = "oXySol parou inesperadamente em {location}. Os detalhes estão em {path}."
 press_enter = "Pressione Enter para fechar esta janela."

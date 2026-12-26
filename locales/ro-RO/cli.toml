@@ -67,6 +67,6 @@ storage_failed = "oXySol nu poate deschide baza de date. Detaliile sunt în jurn
 terminal_failed = "oXySol s-a oprit pentru că terminalul a eșuat. Detaliile sunt în jurnal."
 output_failed = "oXySol nu poate scrie în terminal."
 new_window_failed = "oXySol nu poate deschide o fereastră de consolă nouă (s-a încercat: {tried}). Rulați-l fără --new-window."
-log_unavailable = "oXySol nu poate scrie jurnalul {path}. Continuă fără jurnal."
+log_unavailable = "oXySol nu poate scrie jurnalul {path}: {error}. Continuă fără jurnal."
 panic = "oXySol s-a oprit neașteptat la {location}. Detaliile sunt în {path}."
 press_enter = "Apăsați Enter pentru a închide această fereastră."

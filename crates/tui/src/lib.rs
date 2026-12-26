@@ -81,7 +81,7 @@ pub use solver::{
 pub use storage::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, SavedGame, Storage, StorageError,
 };
-pub use terminal::{TuiError, restore_terminal, run};
+pub use terminal::{RestoreFailure, TuiError, restore_terminal, run};
 #[cfg(feature = "dev")]
 pub use trace::{LayoutTrace, TraceEntry, TraceRole};
 pub use widgets::overlay::{Modal, SearchProgress};
