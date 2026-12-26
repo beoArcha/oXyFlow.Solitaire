@@ -5,7 +5,7 @@ zakładkach z obrazkami podgląd pokazuje, jak wygląda Twój wybór.
 
 Każda zmiana działa od razu i od razu się zapisuje. Znak `•` stoi obok każdego ustawienia, które zmienisz. Aby przywrócić
 wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij znak. **Przywróć ustawienia domyślne** na zakładce
-**System** robi to ze wszystkimi naraz; zostają tylko język i tryb słabowidzący, a także Twoje gry i statystyki.
+**System** robi to ze wszystkimi naraz; zostają język, tryb słabowidzący, ulubione, statystyki, osiągnięcia i zapisana gra.
 
 ## Karty
 

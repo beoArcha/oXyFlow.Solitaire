@@ -5,7 +5,7 @@ s obrázky náhled ukáže, jak vaše volba vypadá.
 
 Každá změna platí hned a hned se také uloží. Značka `•` stojí u každého nastavení, které jste změnili. Výchozí hodnotu
 vrátíte, když na daném řádku stisknete <kbd>Backspace</kbd> nebo na značku kliknete. **Obnovit všechna nastavení na výchozí** na kartě **Systém**
-to udělá se všemi najednou; zůstane jen jazyk a slabý zrak a také vaše hry a statistiky.
+to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, statistiky, úspěchy a uložená hra.
 
 ## Karty
 

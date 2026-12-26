@@ -5,7 +5,7 @@ pestañas con imágenes, una vista previa muestra cómo queda lo que eliges.
 
 Cada cambio vale al momento y se guarda al momento. La marca `•` aparece junto a cada ajuste que has cambiado. Para recuperar su valor
 predeterminado, pulsa <kbd>Backspace</kbd> en esa fila o haz clic en la marca. **Restablecer todos los ajustes**, en la pestaña **Sistema**,
-lo hace con todos; solo se conservan el idioma y la baja visión, además de tus partidas y estadísticas.
+lo hace con todos. Se conservan el idioma, la baja visión, los favoritos, las estadísticas, los logros y la partida guardada.
 
 ## Cartas
 

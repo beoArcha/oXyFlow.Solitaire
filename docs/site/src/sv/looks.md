@@ -5,7 +5,7 @@ bilder visar en förhandsvisning hur ditt val ser ut.
 
 Varje ändring gäller direkt och sparas direkt. Märket `•` står bredvid varje inställning som du har ändrat. Du får tillbaka
 standardvärdet genom att trycka på <kbd>Backsteg</kbd> på den raden eller klicka på märket. **Återställ alla inställningar** på fliken
-**System** gör det för alla; bara språket och nedsatt syn finns kvar, liksom dina spel och din statistik.
+**System** gör det för alla. Språket, nedsatt syn, favoriter, statistik, prestationer och sparat spel finns kvar.
 
 ## Kort
 

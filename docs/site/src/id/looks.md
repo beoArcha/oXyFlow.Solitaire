@@ -5,8 +5,7 @@ gambar, pratinjau menunjukkan tampilan pilihan Anda.
 
 Setiap perubahan langsung berlaku dan langsung disimpan. Tanda `•` muncul di samping setiap pengaturan yang Anda ubah. Untuk
 mengembalikan nilai bawaannya, tekan <kbd>Backspace</kbd> di baris itu atau klik tandanya. **Atur ulang semua pengaturan** di tab
-**Sistem** melakukannya untuk semuanya; hanya bahasa dan penglihatan rendah yang tetap, begitu juga permainan dan
-statistik Anda.
+**Sistem** melakukannya untuk semuanya. Bahasa, penglihatan rendah, favorit, statistik, pencapaian, dan permainan tersimpan tetap.
 
 ## Kartu
 

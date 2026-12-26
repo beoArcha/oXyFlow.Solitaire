@@ -5,8 +5,8 @@ de tabbladen met afbeeldingen laat een voorbeeld zien hoe je keuze eruitziet.
 
 Elke wijziging geldt meteen en wordt meteen opgeslagen. Het teken `•` staat naast elke instelling die je hebt veranderd. Je
 haalt de standaardwaarde terug door op die regel op <kbd>Backspace</kbd> te drukken of op het teken te klikken. **Alle instellingen
-terugzetten** op het tabblad **Systeem** doet dit voor allemaal; alleen je taal en slechtziendheid blijven staan, net als
-je spellen en statistieken.
+terugzetten** op het tabblad **Systeem** doet dit voor allemaal. Je taal, slechtziendheid, favorieten, statistieken, prestaties en
+opgeslagen spel blijven staan.
 
 ## Kaarten
 
@@ -48,7 +48,7 @@ Het spel heeft geen speciaal lettertype nodig. Wil je mooiere kaartafbeeldingen,
 
 Het tabblad **Geluid** heeft een schakelaar en een volume voor de muziek, de spelgeluiden, de winst en het menu.
 
-- **Geluidsstijl:** Zacht of Retro. Het verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
+- **Geluidsstijl:** Zacht of Retro. Die verandert hoe elk geluid en elk muziekstuk wordt afgespeeld.
 - **Muziek:** jazz, pop, electro, rustig en winterfeestdagen. De stukken van winterfeestdagen zijn winterliederen en
   staan uit
   tot je ze aanzet. De muziek speelt alleen tijdens een spel, of ook in de menu's.

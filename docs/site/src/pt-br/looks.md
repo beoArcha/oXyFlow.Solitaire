@@ -5,7 +5,7 @@ abas com imagens, uma prévia mostra como fica a sua escolha.
 
 Cada mudança vale na hora e é salva na hora. A marca `•` fica ao lado de cada configuração que você mudou. Para voltar ao valor
 padrão, pressione <kbd>Backspace</kbd> nessa linha ou clique na marca. **Redefinir todas as configurações**, na aba **Sistema**, faz isso
-com todas; só ficam o idioma e a baixa visão, além das suas partidas e estatísticas.
+com todas. Ficam o idioma, a baixa visão, os favoritos, as estatísticas, as conquistas e o jogo salvo.
 
 ## Cartas
 

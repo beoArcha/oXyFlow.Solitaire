@@ -5,8 +5,8 @@ wird. Auf den Reitern mit Bildern zeigt eine Vorschau, wie deine Wahl aussieht.
 
 Jede Änderung gilt sofort und wird sofort gespeichert. Das Zeichen `•` steht neben jeder Einstellung, die du geändert hast.
 Den Standard holst du zurück, indem du in dieser Zeile <kbd>Backspace</kbd> drückst oder das Zeichen anklickst. **Alle Einstellungen
-zurücksetzen** auf dem Reiter **System** erledigt das für alle; nur Sprache und Sehhilfemodus bleiben, ebenso deine
-Spiele und Statistiken.
+zurücksetzen** auf dem Reiter **System** erledigt das für alle. Sprache, Sehhilfemodus, Favoriten, Statistik, Erfolge und
+gespeichertes Spiel bleiben.
 
 ## Karten
 
@@ -48,7 +48,7 @@ Das Spiel braucht keine besondere Schrift. Wenn du feinere Kartenbilder möchtes
 Der Reiter **Ton** hat einen Schalter und eine Lautstärke für die Musik, die Spieleffekte, die Gewinneffekte und die
 Menüeffekte.
 
-- **Klangstil:** Sanft oder Retro. Sie ändert, wie jeder Ton und jedes Musikstück gespielt wird.
+- **Klangstil:** Sanft oder Retro. Er ändert, wie jeder Ton und jedes Musikstück gespielt wird.
 - **Musik:** Jazz, Pop, Elektro, Ruhig und Winterfeiertage. Die Stücke der Winterfeiertage sind Winterlieder und bleiben
   aus, bis du sie einschaltest. Die Musik spielt nur während eines Spiels oder auch in den Menüs.
 - **Gewinnfeier:** ein Trommelwirbel, Fanfaren, Winterfeiertage oder eine zufällige Wahl.
