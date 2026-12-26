@@ -48,6 +48,7 @@ aura_colour = "Couleur de la lueur"
 aura_style = "Style de la lueur"
 aura_size = "Largeur de la lueur"
 priority = "Priorité du processus"
+reset_all = "Réinitialiser les paramètres"
 clear_history = "Effacer l'historique et les stats"
 line = "{label} {value}"
 hint_knowledge = "Les indices utilisent"
@@ -164,6 +165,7 @@ target_marks = "Montre un + là où les cartes portées peuvent aller."
 guide_panel = "De l'aide pour la carte ciblée et les touches, à côté du plateau."
 moves_panel = "La liste de toutes les actions avec leur touche, à côté du plateau."
 priority = "Temps processeur demandé par le jeu. Linux et macOS peuvent refuser de l'augmenter."
+reset_all = "Remet tous les paramètres par défaut. Conserve langue, basse vision, historique, stats et partie enregistrée."
 clear_history = "Efface l'historique, les stats, les graines jouées et les vérifications. La partie enregistrée reste."
 
 master = "Le volume de tout ce que tu entends."
@@ -183,6 +185,7 @@ player = "Écoute en entier chaque morceau et chaque air de victoire."
 on = "Oui"
 off = "Non"
 clear = "Effacer..."
+reset = "Réinitialiser..."
 unavailable = "indisponible"
 not_installed = "non installée"
 refused = "refusée"
@@ -295,6 +298,7 @@ listen = "Écouter"
 stop = "Arrêter"
 editing = "Entrée : appliquer  Échap : annuler"
 open = "Ouvrir"
+reset_row = "Par défaut"
 
 [graphics]
 title = "Contrôle graphique"
@@ -330,12 +334,11 @@ target = "cible"
 hidden = "L'aperçu demande une fenêtre plus grande."
 
 [preview]
-note = "Aperçu. En quittant cet écran, on demande si les changements sont conservés."
 position = "ligne {row} sur {total}"
 
 [confirm]
-keep_interface = "Conserver les paramètres modifiés ?"
-clear_history = "Effacer tout l'historique des parties, les statistiques, les graines jouées et les vérifications ? La partie en cours est conservée. Action irréversible."
+reset_all = "Remettre tous les paramètres à leurs valeurs par défaut ? La langue, la basse vision, les favoris, les statistiques, les succès et la partie enregistrée sont conservés."
+clear_history = "Effacer tout l'historique des parties, les statistiques, les graines jouées et les vérifications ? La partie enregistrée est conservée. Action irréversible."
 
 [face]
 consolas = "Consolas"

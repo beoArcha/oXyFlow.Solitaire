@@ -139,7 +139,7 @@ pub fn changed_for_facts(
         Field::WindowSize => {
             next.window_size = cycle(&WINDOW_SIZES, settings.window_size, step);
         }
-        Field::ClearHistory => {}
+        Field::ResetAll | Field::ClearHistory => {}
     }
     next
 }

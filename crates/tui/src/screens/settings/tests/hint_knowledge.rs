@@ -89,6 +89,11 @@ fn hint_knowledge_and_stock_memory_sit_in_gameplay_and_step_by_key_and_mouse() {
         .find(&t(Field::Aid(Aid::StockMemory).label_key()))
         .expect("stock memory row");
     h.click(col + 1, row);
+    assert_eq!(h.app.settings().stock_memory, 3);
+    let line = h.lines_without_pane()[usize::from(row)].clone();
+    let value_col = u16::try_from(line[..line.rfind('3').expect("value")].chars().count())
+        .expect("col fits u16");
+    h.click(value_col, row);
     assert_eq!(h.app.settings().stock_memory, 4);
     h.press(KeyCode::Left);
     assert_eq!(h.app.settings().stock_memory, 3);

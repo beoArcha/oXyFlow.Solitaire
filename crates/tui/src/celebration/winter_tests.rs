@@ -113,7 +113,7 @@ fn midnight_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
@@ -152,7 +152,7 @@ fn last_frame_of_fireworks_eve_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                                                                ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
@@ -263,7 +263,7 @@ fn snow_behind_the_window_of_eve_of_yule_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
@@ -297,7 +297,7 @@ fn last_frame_of_eve_of_yule_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                                                                ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║

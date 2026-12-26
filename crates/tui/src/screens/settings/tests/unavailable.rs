@@ -68,7 +68,7 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
         "{available}"
     );
     let channel = text_of(Field::Sound(SoundField::MUSIC), false, FontFacts::default());
-    assert!(channel.ends_with("(unavailable)"), "{channel}");
+    assert!(!channel.contains("(unavailable)"), "{channel}");
 }
 
 #[test]

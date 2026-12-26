@@ -64,6 +64,7 @@
 - **\[** — Previous tab (Settings)
 - **p** — Listen (Settings)
 - **t** — Next sound style (Settings)
+- **Backspace** — Default value (rows marked •)
 
 ## Statistics
 

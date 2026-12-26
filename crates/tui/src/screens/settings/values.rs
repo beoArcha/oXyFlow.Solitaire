@@ -151,6 +151,7 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::Priority => t(settings.process_priority.label_key()).into_owned(),
         Field::FullScreen => t(full_screen_key(settings.full_screen)).into_owned(),
         Field::WindowSize => t(settings.window_size.label_key()).into_owned(),
+        Field::ResetAll => t("settings.value.reset").into_owned(),
         Field::ClearHistory => t("settings.value.clear").into_owned(),
     }
 }
@@ -218,15 +219,8 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
         | Field::WinnableOnly
         | Field::ExportView
         | Field::ExportFormat
+        | Field::ResetAll
         | Field::ClearHistory => false,
-    }
-}
-
-fn with_audio_availability(value: String, audio_available: bool) -> String {
-    if audio_available {
-        value
-    } else {
-        format!("{value} ({})", t("settings.value.unavailable"))
     }
 }
 
@@ -375,17 +369,9 @@ fn value_for_draw(
             let typed_text = typed
                 .filter(|entry| entry.slider() == slider)
                 .map(TypedValue::text);
-            let base = slider.row_value(settings, track_width, unicode, typed_text);
-            with_audio_availability(base, audio_available)
+            slider.row_value(settings, track_width, unicode, typed_text)
         }
-        Field::Sound(sound) => {
-            let base = sound.value_text(settings, sound_styles);
-            if sound.needs_output() {
-                with_audio_availability(base, audio_available)
-            } else {
-                base
-            }
-        }
+        Field::Sound(sound) => sound.value_text(settings, sound_styles),
         Field::Aid(aid) => aid.value_for_size(&settings.aids(), columns, settings.interface_size),
         Field::Font(font) => font.value(settings, facts),
         Field::ConsoleFont => console_font_value(settings, facts),
@@ -416,6 +402,7 @@ fn value_for_draw(
         | Field::ExportView
         | Field::ExportFormat
         | Field::GameOption(..)
+        | Field::ResetAll
         | Field::ClearHistory => value_text_with(field, settings, sound_styles),
     }
 }

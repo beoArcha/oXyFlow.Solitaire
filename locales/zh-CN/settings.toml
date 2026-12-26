@@ -48,6 +48,7 @@ aura_colour = "发光颜色"
 aura_style = "发光样式"
 aura_size = "发光宽度"
 priority = "进程优先级"
+reset_all = "重置所有设置"
 clear_history = "清除历史与统计"
 line = "{label} {value}"
 hint_knowledge = "提示可用信息"
@@ -164,6 +165,7 @@ target_marks = "在拿起的牌可以放置的位置显示 +。"
 guide_panel = "在牌桌旁显示当前焦点牌的帮助和按键。"
 moves_panel = "在牌桌旁列出所有操作及其按键。"
 priority = "游戏请求的处理器时间。Linux 和 macOS 可能拒绝更高的优先级。"
+reset_all = "将所有设置恢复为默认。保留语言、低视力、历史记录、统计数据和存档。"
 clear_history = "清除历史、统计、玩过的种子和可解性检查。已保存的游戏会保留。"
 
 master = "您听到的所有声音的音量。"
@@ -183,6 +185,7 @@ player = "完整试听每首乐曲和每段获胜音乐。"
 on = "开"
 off = "关"
 clear = "清除…"
+reset = "重置…"
 unavailable = "不可用"
 not_installed = "未安装"
 refused = "已拒绝"
@@ -295,6 +298,7 @@ listen = "试听"
 stop = "停止"
 editing = "Enter: 应用  Esc: 取消"
 open = "打开"
+reset_row = "默认"
 
 [graphics]
 title = "图形检查"
@@ -330,11 +334,10 @@ target = "目标"
 hidden = "预览需要更大的窗口。"
 
 [preview]
-note = "预览。离开此屏幕时会询问是否保留更改。"
 position = "第 {row}/{total} 行"
 
 [confirm]
-keep_interface = "保留更改的设置？"
+reset_all = "将所有设置重置为默认值？语言、低视力、收藏、统计数据、成就和已保存的游戏都会保留。"
 clear_history = "清除所有游戏历史、统计、玩过的种子和可解性检查？正在进行的已保存游戏会保留。此操作无法撤销。"
 
 [face]

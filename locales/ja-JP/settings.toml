@@ -48,6 +48,7 @@ aura_colour = "光の色"
 aura_style = "光のスタイル"
 aura_size = "光の幅"
 priority = "プロセスの優先度"
+reset_all = "すべての設定をリセット"
 clear_history = "履歴と統計を消去"
 line = "{label} {value}"
 hint_knowledge = "ヒントが使う情報"
@@ -164,6 +165,7 @@ target_marks = "運んでいるカードを置ける場所に + を表示しま�
 guide_panel = "フォーカス中のカードの助言とキーを、ボードの横に表示します。"
 moves_panel = "すべての操作とそのキーを、ボードの横に一覧で表示します。"
 priority = "ゲームが求めるプロセッサ時間です。LinuxとmacOSは高い値を断ることがあります。"
+reset_all = "すべての設定を初期値に戻します。言語、ロービジョン、履歴、統計、保存中のゲームは残ります。"
 clear_history = "履歴、統計、プレイ済みシード、勝てるかの検査を消去します。保存したゲームは残ります。"
 
 master = "聞こえるものすべての音量です。"
@@ -183,6 +185,7 @@ player = "すべての曲とすべての勝利の曲を最後まで聴けます�
 on = "オン"
 off = "オフ"
 clear = "消去..."
+reset = "リセット..."
 unavailable = "利用不可"
 not_installed = "未インストール"
 refused = "拒否"
@@ -295,6 +298,7 @@ listen = "聴く"
 stop = "停止"
 editing = "Enter: 適用  Esc: キャンセル"
 open = "開く"
+reset_row = "初期値"
 
 [graphics]
 title = "グラフィックス検査"
@@ -330,11 +334,10 @@ target = "移動先"
 hidden = "プレビューにはより大きなウィンドウが必要です。"
 
 [preview]
-note = "プレビューです。この画面を離れると、変更を保持するか確認されます。"
 position = "行: {row} / {total}"
 
 [confirm]
-keep_interface = "変更した設定を保持しますか？"
+reset_all = "すべての設定を初期値に戻しますか？言語、ロービジョン、お気に入り、統計、実績、保存中のゲームは残ります。"
 clear_history = "すべてのゲーム履歴、統計、プレイ済みシード、勝てるかの検査を消去しますか？進行中の保存ゲームは保持されます。この操作は元に戻せません。"
 
 [face]

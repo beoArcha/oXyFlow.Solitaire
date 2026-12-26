@@ -7,9 +7,9 @@ use std::rc::Rc;
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::super::options::{Field, Step};
+use super::super::options::Field;
 use super::super::tabs::Tab;
-use super::{canonical_tab, changed, focus_in_tab, goto_settings, open_settings, switch_to_tab};
+use super::{canonical_tab, focus_in_tab, goto_settings, open_settings, switch_to_tab};
 use crate::app::{ConsoleFont, DisplayDeps, DisplayFacts, FontFacts, FontStep, NullConsoleDisplay};
 use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{
@@ -61,8 +61,6 @@ fn low_vision_is_canonical_on_screen_and_aliased_in_popular() {
     assert!(Tab::Display.fields().contains(&Field::LowVision));
     assert!(Tab::Popular.fields().contains(&Field::LowVision));
     assert!(!Tab::Gameplay.fields().contains(&Field::LowVision));
-    let base = Settings::default();
-    assert!(changed(Field::LowVision, &base, Step::Next).is_interface_change(&base));
 }
 
 #[test]
@@ -157,13 +155,19 @@ fn low_vision_renders_settings_at_100x30_and_130x40_across_all_nine_locales() {
 }
 
 #[test]
-fn open_settings_in_low_vision_keeps_preview_confirm_when_toggling() {
+fn open_settings_in_low_vision_saves_at_once_when_toggling() {
     let mut h = open_settings();
     focus_in_tab(&mut h, Tab::Popular, Field::LowVision);
-    let before = h.app.settings().clone();
     h.press(KeyCode::Right);
     assert!(h.app.settings().low_vision);
+    assert!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .is_some_and(|s| s.low_vision)
+    );
     h.press(KeyCode::Esc);
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.settings(), &before);
+    assert!(h.app.modal().is_none());
+    assert!(h.app.settings().low_vision);
 }

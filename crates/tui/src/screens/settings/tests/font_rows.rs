@@ -9,8 +9,6 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, FontField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, goto_settings, line_of};
-use crate::Modal;
-use crate::action::Screen;
 use crate::app::{
     CardFontState, ConsoleFont, DisplayDeps, DisplayFacts, FontStep, NullConsoleDisplay,
 };
@@ -18,7 +16,6 @@ use crate::i18n::{Locale, set_locale, t};
 use crate::settings::{ConsoleFace, Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
-use crate::widgets::overlay::TextDialog;
 
 #[derive(Default)]
 struct Calls {
@@ -123,7 +120,10 @@ fn a_face_is_asked_of_the_console_at_once_and_shown() {
         Some(&Some("Consolas".to_owned()))
     );
     assert!(row_text(&mut h, Field::Font(FontField::Face)).contains("Consolas"));
-    assert_eq!(h.storage.borrow().settings, None);
+    assert_eq!(
+        h.storage.borrow().settings.as_ref().map(|s| s.console_face),
+        Some(ConsoleFace::Consolas)
+    );
 }
 
 #[test]
@@ -135,7 +135,14 @@ fn a_size_is_asked_of_the_console_at_once_and_shown() {
     assert_eq!(h.app.settings().console_font_size, 12);
     assert_eq!(calls.borrow().sizes.last(), Some(&Some(12)));
     assert!(row_text(&mut h, Field::Font(FontField::Size)).contains("12 px"));
-    assert_eq!(h.storage.borrow().settings, None);
+    assert_eq!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .map(|s| s.console_font_size),
+        Some(12)
+    );
 }
 
 #[test]
@@ -147,12 +154,7 @@ fn keeping_saves_the_face_and_the_size() {
     h.press(KeyCode::Down);
     h.press(KeyCode::Right);
     h.press(KeyCode::Esc);
-    assert!(matches!(
-        h.app.modal(),
-        Some(Modal::Text(TextDialog::Confirm { .. }))
-    ));
-    h.press(KeyCode::Tab);
-    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none());
     let saved = h.storage.borrow().settings.clone();
     assert!(
         saved.is_some_and(|s| s.console_face == ConsoleFace::Consolas && s.console_font_size == 12)
@@ -160,23 +162,23 @@ fn keeping_saves_the_face_and_the_size() {
 }
 
 #[test]
-fn undoing_gives_the_console_its_face_and_size_back() {
+fn resetting_gives_the_console_its_face_and_size_back() {
     let (h, calls) = classic();
     let mut h = open(h);
     focus(&mut h, Field::Font(FontField::Face));
     h.press(KeyCode::Right);
     h.press(KeyCode::Down);
     h.press(KeyCode::Right);
-    h.press(KeyCode::Esc);
-    h.press(KeyCode::Enter);
-    assert_eq!(h.app.screen(), Screen::MainMenu);
+    h.press(KeyCode::Backspace);
+    h.press(KeyCode::Up);
+    h.press(KeyCode::Backspace);
     assert_eq!(h.app.settings().console_face, ConsoleFace::Default);
     assert_eq!(h.app.settings().console_font_size, 0);
     assert_eq!(calls.borrow().faces.last(), Some(&None));
     assert_eq!(calls.borrow().sizes.last(), Some(&None));
     let saved = h.storage.borrow().settings.clone();
     assert!(
-        saved.is_none_or(|s| s.console_face == ConsoleFace::Default && s.console_font_size == 0)
+        saved.is_some_and(|s| s.console_face == ConsoleFace::Default && s.console_font_size == 0)
     );
 }
 

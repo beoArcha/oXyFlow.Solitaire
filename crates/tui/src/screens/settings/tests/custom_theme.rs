@@ -76,8 +76,7 @@ fn settings_screen_steps_to_custom_and_saves_custom_when_confirmed() {
     assert!(row.contains(&*t("settings.theme.custom")), "{row}");
 
     h.press(KeyCode::Esc);
-    h.press(KeyCode::Tab);
-    h.press(KeyCode::Enter);
+    assert!(h.app.modal().is_none());
     assert_eq!(
         h.storage.borrow().settings.as_ref().map(|s| s.theme),
         Some(ThemeId::Custom)

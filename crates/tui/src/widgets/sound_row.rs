@@ -46,6 +46,7 @@ pub enum RowOutcome {
 pub struct SoundRow {
     slider: Slider,
     row: Rect,
+    switch_start: u16,
     switch_end: u16,
     percent_start: u16,
     percent_end: u16,
@@ -86,12 +87,13 @@ pub fn value_text(
     format!("{padded_word}{SWITCH_GAP}{track} {tail}")
 }
 
-/// Steps a sound row by 5% when on, or switches it on at its remembered level when off.
+/// Steps a sound row by 5% when on, switches it on at its remembered level on Right when off,
+/// and leaves it muted on Left when off.
 pub fn step_value(current: ChannelSettings, forward: bool) -> ChannelSettings {
     let level = current.level.min(100);
     if !current.enabled {
         return ChannelSettings {
-            enabled: true,
+            enabled: forward,
             level,
         };
     }
@@ -112,6 +114,16 @@ pub fn handle_key(
     current: ChannelSettings,
     allow_typing: bool,
 ) -> KeyOutcome {
+    handle_key_with_ends(key, action, current, allow_typing, true)
+}
+
+pub fn handle_key_with_ends(
+    key: &KeyEvent,
+    action: Option<Nav>,
+    current: ChannelSettings,
+    allow_typing: bool,
+    allow_ends: bool,
+) -> KeyOutcome {
     let current = current.clamped();
     if allow_typing
         && let KeyCode::Char(c) = key.code
@@ -120,11 +132,11 @@ pub fn handle_key(
         return KeyOutcome::StartTyping(c.to_string());
     }
     let next = match key.code {
-        KeyCode::Home => Some(ChannelSettings {
+        KeyCode::Home if allow_ends => Some(ChannelSettings {
             enabled: true,
             level: 0,
         }),
-        KeyCode::End => Some(ChannelSettings {
+        KeyCode::End if allow_ends => Some(ChannelSettings {
             enabled: true,
             level: 100,
         }),
@@ -215,7 +227,7 @@ fn styled_line(text: &str, style: Style, track: TrackStyle) -> Line<'static> {
     let Some((label, cells, tail)) = parts else {
         return Line::styled(text.to_owned(), style);
     };
-    let empty = cells.trim_start_matches(['█', '#']);
+    let empty = cells.trim_start_matches(['▬', '#']);
     let filled = &cells[..cells.len() - empty.len()];
     Line::from(vec![
         Span::styled(label.to_owned(), style),
@@ -235,6 +247,7 @@ impl SoundRow {
 
     fn forget_row(&mut self) {
         self.row = Rect::default();
+        self.switch_start = 0;
         self.switch_end = 0;
         self.percent_start = 0;
         self.percent_end = 0;
@@ -262,9 +275,12 @@ impl SoundRow {
         };
         let open_col = columns_of(&text[..open]);
         let close_col = columns_of(&text[..close]);
-        self.switch_end = area
+        let switch_end_col = open_col.saturating_sub(SWITCH_GAP_COLS);
+        let word_cols = u16::try_from(switch_word_width()).unwrap_or(u16::MAX);
+        self.switch_start = area
             .x
-            .saturating_add(open_col.saturating_sub(SWITCH_GAP_COLS));
+            .saturating_add(switch_end_col.saturating_sub(word_cols));
+        self.switch_end = area.x.saturating_add(switch_end_col);
         let after = &text[close + 1..];
         if let Some(pct_rel) = after.find('%') {
             let pct_cols = columns_of(&after[..=pct_rel]);
@@ -308,7 +324,10 @@ impl SoundRow {
             let percent = part(self.percent_start, self.percent_end);
             regions.button(format!("{id}.percent"), percent);
         }
-        regions.button(format!("{id}.switch"), part(self.row.x, self.switch_end));
+        regions.button(
+            format!("{id}.switch"),
+            part(self.switch_start, self.switch_end),
+        );
         regions.cover(self.row);
     }
 
@@ -317,6 +336,16 @@ impl SoundRow {
         event: &MouseEvent,
         current: ChannelSettings,
         allow_typing: bool,
+    ) -> RowOutcome {
+        self.handle_mouse_opts(event, current, allow_typing, true)
+    }
+
+    pub fn handle_mouse_opts(
+        &mut self,
+        event: &MouseEvent,
+        current: ChannelSettings,
+        allow_typing: bool,
+        label_toggles: bool,
     ) -> RowOutcome {
         let current = current.clamped();
         if let Some(level) = self.slider.mouse_value(event) {
@@ -341,7 +370,12 @@ impl SoundRow {
                 start_typing: true,
             };
         }
-        if cell.0 < self.switch_end {
+        let on_switch = if label_toggles {
+            cell.0 < self.switch_end
+        } else {
+            cell.0 >= self.switch_start && cell.0 < self.switch_end
+        };
+        if on_switch {
             let next = ChannelSettings {
                 enabled: !current.enabled,
                 level: current.level,

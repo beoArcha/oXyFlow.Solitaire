@@ -48,6 +48,7 @@ aura_colour = "Skenets färg"
 aura_style = "Skenets stil"
 aura_size = "Skenets bredd"
 priority = "Processprioritet"
+reset_all = "Återställ alla inställningar"
 clear_history = "Rensa historik och statistik"
 line = "{label} {value}"
 hint_knowledge = "Tips får använda"
@@ -164,6 +165,7 @@ target_marks = "Visar ett + där korten du bär får läggas."
 guide_panel = "Hjälp för det fokuserade kortet och tangenterna, bredvid spelbordet."
 moves_panel = "En lista över alla åtgärder med tangent, bredvid spelbordet."
 priority = "Hur mycket processortid spelet ber om. Linux och macOS kan neka en högre."
+reset_all = "Återställer alla inställningar. Språk, nedsatt syn, historik, statistik och sparat spel behålls."
 clear_history = "Rensar historik, statistik, spelade seedar och kontroller. Ett sparat spel blir kvar."
 
 master = "Volymen på allt du hör."
@@ -183,6 +185,7 @@ player = "Lyssna på varje musikstycke och varje vinststycke i sin helhet."
 on = "På"
 off = "Av"
 clear = "Rensa..."
+reset = "Återställ..."
 unavailable = "inte tillgänglig"
 not_installed = "inte installerat"
 refused = "avvisat"
@@ -295,6 +298,7 @@ listen = "Lyssna"
 stop = "Stoppa"
 editing = "Enter: tillämpa  Esc: avbryt"
 open = "Öppna"
+reset_row = "Standard"
 
 [graphics]
 title = "Grafikkontroll"
@@ -330,11 +334,10 @@ target = "mål"
 hidden = "Förhandsvisningen behöver ett större fönster."
 
 [preview]
-note = "Förhandsvisning. När du lämnar den här skärmen får du frågan om ändringarna ska behållas."
 position = "rad {row} av {total}"
 
 [confirm]
-keep_interface = "Behålla de ändrade inställningarna?"
+reset_all = "Återställa alla inställningar till standard? Språk, nedsatt syn, favoriter, statistik, prestationer och sparat spel behålls."
 clear_history = "Rensa all spelhistorik, statistik, spelade seedar och lösbarhetskontroller? Ett pågående sparat spel behålls. Det här går inte att ångra."
 
 [face]

@@ -304,11 +304,12 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
     );
     settings_h.open_menu_entry("settings");
     assert_eq!(settings_h.app.screen(), Screen::Settings);
-    settings_h.app.apply(Effect::Preview(Settings {
-        theme: ThemeId::Dark,
-        ..settings_h.app.settings().clone()
-    }));
-    settings_h.app.apply(Effect::Goto(Screen::MainMenu));
+    settings_h
+        .app
+        .apply(Effect::Open(crate::dialog::DialogRequest::confirm(
+            "settings.confirm.reset_all",
+            Effect::ResetSettings,
+        )));
     let lines = settings_h.lines();
     assert_focused_button(
         &settings_h,
@@ -328,7 +329,8 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
     );
     let (col, row) = position_in(&lines, &no);
     settings_h.click(col, row);
-    assert_eq!(settings_h.app.screen(), Screen::MainMenu);
+    assert_eq!(settings_h.app.screen(), Screen::Settings);
+    assert!(settings_h.app.modal().is_none());
 
     let mut gfx_h = harness(
         ThemeId::Light,

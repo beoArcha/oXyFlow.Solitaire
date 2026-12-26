@@ -97,7 +97,6 @@ pub struct App {
     sound_styles: Vec<StyleInfo>,
     user_theme: UserTheme,
     settings: Settings,
-    interface_baseline: Option<Settings>,
     locale_baseline: Option<Locale>,
     theme: Theme,
     glyphs: Glyphs,
@@ -285,7 +284,6 @@ mod effects;
 mod event;
 mod finish;
 mod font;
-mod interface;
 mod listen;
 mod menu_cues;
 mod modal;

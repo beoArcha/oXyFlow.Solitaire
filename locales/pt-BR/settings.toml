@@ -48,6 +48,7 @@ aura_colour = "Cor do brilho"
 aura_style = "Estilo do brilho"
 aura_size = "Largura do brilho"
 priority = "Prioridade do processo"
+reset_all = "Redefinir todas as configurações"
 clear_history = "Limpar histórico e estatísticas"
 line = "{label} {value}"
 hint_knowledge = "As dicas podem usar"
@@ -164,6 +165,7 @@ target_marks = "Mostra um + onde as cartas carregadas podem ir."
 guide_panel = "Ajuda para a carta em foco e as teclas, ao lado do tabuleiro."
 moves_panel = "Uma lista de todas as ações com suas teclas, ao lado do tabuleiro."
 priority = "Quanto tempo de processador o jogo pede. Linux e macOS podem recusar um valor maior."
+reset_all = "Redefine todas as configurações para os padrões. Mantém idioma, baixa visão, histórico, estatísticas e jogo salvo."
 clear_history = "Limpa histórico, estatísticas, sementes jogadas e verificações. O jogo salvo fica."
 
 master = "O volume de tudo o que você ouve."
@@ -183,6 +185,7 @@ player = "Ouça por inteiro cada música e cada peça de vitória."
 on = "Ligado"
 off = "Desligado"
 clear = "Limpar..."
+reset = "Redefinir..."
 unavailable = "indisponível"
 not_installed = "não instalada"
 refused = "recusada"
@@ -295,6 +298,7 @@ listen = "Ouvir"
 stop = "Parar"
 editing = "Enter: aplicar  Esc: cancelar"
 open = "Abrir"
+reset_row = "Padrão"
 
 [graphics]
 title = "Verificação gráfica"
@@ -330,11 +334,10 @@ target = "destino"
 hidden = "A prévia precisa de uma janela maior."
 
 [preview]
-note = "Pré-visualização. Ao sair desta tela, pergunta-se se as alterações ficam."
 position = "linha {row} de {total}"
 
 [confirm]
-keep_interface = "Manter as configurações alteradas?"
+reset_all = "Redefinir todas as configurações para os padrões? Idioma, baixa visão, favoritos, estatísticas, conquistas e jogo salvo ficam."
 clear_history = "Limpar todo o histórico, estatísticas, sementes jogadas e verificações? O jogo salvo em andamento é mantido. Isso não pode ser desfeito."
 
 [face]

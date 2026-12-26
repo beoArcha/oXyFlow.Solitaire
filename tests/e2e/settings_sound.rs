@@ -160,7 +160,7 @@ fn j_set_08_the_tab_lists_its_rows_and_down_reaches_each() {
 
 #[test]
 fn j_set_08_a_switch_keeps_the_level_of_its_row() {
-    let switches: [fn(&mut Harness, &str); 4] = [
+    let switches: [fn(&mut Harness, &str); 3] = [
         |h, label| {
             focus_row(h, label);
             h.press(KeyCode::Enter);
@@ -169,7 +169,6 @@ fn j_set_08_a_switch_keeps_the_level_of_its_row() {
             focus_row(h, label);
             h.type_char(' ');
         },
-        click_row,
         |h, label| {
             let cell = row_cell(h, label, 'O');
             h.click(cell.0, cell.1);
@@ -178,13 +177,16 @@ fn j_set_08_a_switch_keeps_the_level_of_its_row() {
     for (label, switch) in CHANNELS.into_iter().zip(switches.into_iter().cycle()) {
         let folder = folder();
         let mut h = sound_tab(&folder, at_level);
+        click_row(&mut h, label);
+        assert_eq!(focused_row(&mut h).as_deref(), Some(label));
+        assert_channel(&mut h, label, true, LEVEL);
         switch(&mut h, label);
         assert_channel(&mut h, label, false, LEVEL);
         assert!(row_line(&mut h, label).contains("[░░░"));
         assert_eq!(focused_row(&mut h).as_deref(), Some(label));
         switch(&mut h, label);
         assert_channel(&mut h, label, true, LEVEL);
-        assert!(row_line(&mut h, label).contains("[███"));
+        assert!(row_line(&mut h, label).contains("[▬▬▬"));
     }
 }
 
@@ -198,18 +200,21 @@ fn j_set_08_the_keys_step_a_level_by_five_and_to_both_ends() {
             (KeyCode::Right, 45),
             (KeyCode::Left, 40),
             (KeyCode::Left, 35),
-            (KeyCode::Home, 0),
-            (KeyCode::Left, 0),
-            (KeyCode::End, 100),
-            (KeyCode::Right, 100),
         ] {
             h.press(key);
             assert_channel(&mut h, label, true, level);
         }
+        h.press(KeyCode::Home);
+        assert_eq!(focused_row(&mut h).as_deref(), Some(ROWS[0]));
+        h.press(KeyCode::End);
+        assert_eq!(focused_row(&mut h).as_deref(), Some(ROWS[ROWS.len() - 1]));
+        focus_row(&mut h, label);
         h.press(KeyCode::Enter);
-        assert_channel(&mut h, label, false, 100);
+        assert_channel(&mut h, label, false, 35);
         h.press(KeyCode::Left);
-        assert_channel(&mut h, label, true, 100);
+        assert_channel(&mut h, label, false, 35);
+        h.press(KeyCode::Right);
+        assert_channel(&mut h, label, true, 35);
     }
 }
 
@@ -288,7 +293,10 @@ fn j_set_08_the_last_genre_stays_on() {
                 focus_row(h, label);
                 h.press(KeyCode::Enter);
             }
-            Hand::Mouse => click_row(h, label),
+            Hand::Mouse => {
+                let cell = row_cell(h, label, 'O');
+                h.click(cell.0, cell.1);
+            }
         };
         for label in ["Jazz", "Pop", "Electro"] {
             toggle(&mut h, label);
@@ -440,7 +448,7 @@ fn j_set_09_a_click_on_the_percentage_opens_the_field() {
     h.click(cell.0, cell.1);
     h.type_char('1');
     click_row(&mut h, "Player window");
-    h.press(KeyCode::Esc);
+    assert_eq!(focused_row(&mut h).as_deref(), Some("Player window"));
     assert_channel(&mut h, "Music", true, 43);
 }
 
@@ -599,9 +607,10 @@ fn j_set_11_without_an_output_the_rows_say_so_and_why() {
         h.press(KeyCode::Up);
         for label in ROWS {
             let line = row_line(&mut h, label);
-            assert_eq!(line.contains("(unavailable)"), needs_output(label));
+            assert!(!line.contains("(unavailable)"), "{line}");
             assert_eq!(ink(&mut h, label) == muted(), needs_output(label), "{line}");
         }
+        assert_eq!(h.text().matches(reason).count(), 1);
     }
 }
 
@@ -618,7 +627,7 @@ fn j_set_11_without_an_output_nothing_changes_or_plays() {
         assert_shown(&mut h, NO_DEVICE);
         h.type_char('p');
         if needs_output(label) {
-            [KeyCode::Right, KeyCode::Enter, KeyCode::Home]
+            [KeyCode::Right, KeyCode::Enter]
                 .into_iter()
                 .for_each(|key| h.press(key));
             for column in [left + 2]

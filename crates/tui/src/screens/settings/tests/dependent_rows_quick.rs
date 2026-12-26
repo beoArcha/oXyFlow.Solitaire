@@ -299,3 +299,78 @@ fn focused_row_repairs_upward_when_blocked_while_settings_stays_open() {
         Some(Field::Sound(SoundField::MASTER))
     );
 }
+
+#[test]
+fn quick_options_block_glow_around_when_glow_style_is_marks_only() {
+    use crate::settings::AuraStyle;
+    use ratatui::crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+    let settings = Settings {
+        aura_style: AuraStyle::MarksOnly,
+        ..music_off()
+    };
+    let mut modal = Modal::Quick(QuickOptions::new(&settings, true));
+    let lines = quick_lines(&modal, &settings, AudioStatus::Ready);
+    let glow_label = t(Aid::Aura.label_key());
+    let (glow_row, glow_line) = lines
+        .iter()
+        .enumerate()
+        .find(|(_, line)| line.contains(&*glow_label))
+        .expect("glow around row");
+    assert!(
+        glow_line.contains('(') && glow_line.contains(')'),
+        "{glow_line}"
+    );
+
+    let before = settings.aids();
+    let click_col = u16::try_from(glow_line.find(&*glow_label).expect("label col")).expect("col");
+    let click_row = u16::try_from(glow_row).expect("row");
+    let click = MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: click_col,
+        row: click_row,
+        modifiers: KeyModifiers::NONE,
+    };
+    let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &TRUE_COLOR,
+        audio_status: AudioStatus::Ready,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: FontFacts::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+        keys_covered: false,
+    };
+    let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap_or_else(|never| match never {});
+    let area = ratatui::layout::Rect::new(0, 0, 100, 30);
+    term.draw(|frame| {
+        overlay::draw(frame, frame.area(), &modal, &BoardView::None, &ctx);
+    })
+    .unwrap_or_else(|never| match never {});
+    assert_eq!(overlay::handle_mouse(&mut modal, area, &click), None);
+    if let Modal::Quick(state) = &modal {
+        assert_eq!(state.aids, before);
+    }
+    assert!(overlay::take_refused(&mut modal));
+
+    let no_audio = QuickOptions::new(&settings, false);
+    assert_eq!(no_audio.focus, FIRST_AID + 1);
+
+    let mut focus_modal = Modal::Quick(QuickOptions::new(&settings, true));
+    if let Modal::Quick(state) = &mut focus_modal {
+        state.focus = MUSIC_ROW;
+    }
+    let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
+    overlay::handle(&mut focus_modal, &down, Some(Action::Nav(Nav::Down)));
+    if let Modal::Quick(state) = &focus_modal {
+        assert_eq!(state.focus, FIRST_AID + 1);
+    }
+}

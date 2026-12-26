@@ -48,6 +48,7 @@ aura_colour = "Leuchtfarbe"
 aura_style = "Leuchtstil"
 aura_size = "Leuchtbreite"
 priority = "Prozesspriorität"
+reset_all = "Alle Einstellungen zurücksetzen"
 clear_history = "Verlauf und Statistik löschen"
 line = "{label} {value}"
 hint_knowledge = "Hinweise nutzen"
@@ -164,6 +165,7 @@ target_marks = "Zeigt ein + dort, wohin die getragenen Karten dürfen."
 guide_panel = "Hilfe zur fokussierten Karte und die Tasten, neben dem Spielfeld."
 moves_panel = "Eine Liste aller Aktionen mit Taste, neben dem Spielfeld."
 priority = "Wie viel Rechenzeit das Spiel anfordert. Linux und macOS können mehr ablehnen."
+reset_all = "Setzt alle Einstellungen zurück. Sprache, Sehhilfemodus, Verlauf, Statistik und gespeichertes Spiel bleiben."
 clear_history = "Löscht Verlauf, Statistik, gespielte Seeds und Lösbarkeitsprüfungen. Ein gespeichertes Spiel bleibt."
 
 master = "Die Lautstärke von allem, was du hörst."
@@ -183,6 +185,7 @@ player = "Höre jedes Musikstück und jedes Siegesstück in voller Länge."
 on = "Ein"
 off = "Aus"
 clear = "Löschen..."
+reset = "Zurücksetzen..."
 unavailable = "nicht verfügbar"
 not_installed = "nicht installiert"
 refused = "abgelehnt"
@@ -295,6 +298,7 @@ listen = "Anhören"
 stop = "Stopp"
 editing = "Eingabe: anwenden  Esc: abbrechen"
 open = "Öffnen"
+reset_row = "Standard"
 
 [graphics]
 title = "Grafikprüfung"
@@ -323,18 +327,17 @@ thick = "Dick"
 
 [pane]
 title = "Vorschau"
-back = "rückseite"
-focus = "fokus"
+back = "Rückseite"
+focus = "Fokus"
 carried = "gehalten"
-target = "ziel"
+target = "Ziel"
 hidden = "Die Vorschau braucht ein größeres Fenster."
 
 [preview]
-note = "Vorschau. Beim Verlassen dieses Bildschirms wird gefragt, ob die Änderungen bleiben."
 position = "Zeile {row} von {total}"
 
 [confirm]
-keep_interface = "Die geänderten Einstellungen behalten?"
+reset_all = "Alle Einstellungen auf Standard zurücksetzen? Sprache, Sehhilfemodus, Favoriten, Statistik, Erfolge und gespeichertes Spiel bleiben."
 clear_history = "Gesamten Spielverlauf, Statistik, gespielte Seeds und Lösbarkeitsprüfungen löschen? Ein gespeichertes Spiel bleibt. Dies kann nicht rückgängig gemacht werden."
 
 [face]

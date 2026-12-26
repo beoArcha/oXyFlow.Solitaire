@@ -51,8 +51,23 @@ fn the_export_rows_step_by_key_and_click() {
     h.click(column + 1, row);
     assert_eq!(
         h.app.settings().export_format,
+        ExportFormat::Toml,
+        "a click on the name only focuses"
+    );
+    let line = h.lines_without_pane()[usize::from(row)].clone();
+    let value_col = u16::try_from(
+        line[..line
+            .rfind(&*t("settings.export_format.toml"))
+            .expect("value")]
+            .chars()
+            .count(),
+    )
+    .expect("col fits u16");
+    h.click(value_col, row);
+    assert_eq!(
+        h.app.settings().export_format,
         ExportFormat::Json,
-        "a click on the row steps it forward"
+        "a click on the value steps it forward"
     );
 }
 

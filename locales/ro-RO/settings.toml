@@ -48,6 +48,7 @@ aura_colour = "Culoarea strălucirii"
 aura_style = "Stilul strălucirii"
 aura_size = "Lățimea strălucirii"
 priority = "Prioritate proces"
+reset_all = "Resetează toate setările"
 clear_history = "Șterge istoricul și statisticile"
 line = "{label} {value}"
 hint_knowledge = "Indiciile pot folosi"
@@ -164,6 +165,7 @@ target_marks = "Arată un + acolo unde pot merge cărțile purtate."
 guide_panel = "Ajutor pentru cartea focalizată și taste, lângă tablă."
 moves_panel = "O listă cu toate acțiunile și tastele lor, lângă tablă."
 priority = "Cât timp de procesor cere jocul. Linux și macOS pot refuza unul mai mare."
+reset_all = "Resetează setările la valori implicite. Păstrează limba, vederea scăzută, istoricul, statisticile și jocul salvat."
 clear_history = "Șterge istoricul, statisticile, semințele jucate și verificările. Jocul salvat rămâne."
 
 master = "Volumul a tot ce auzi."
@@ -183,6 +185,7 @@ player = "Ascultă integral fiecare piesă și fiecare melodie de victorie."
 on = "Pornit"
 off = "Oprit"
 clear = "Șterge..."
+reset = "Resetează..."
 unavailable = "indisponibil"
 not_installed = "neinstalat"
 refused = "refuzat"
@@ -295,6 +298,7 @@ listen = "Ascultă"
 stop = "Oprește"
 editing = "Enter: aplică  Esc: anulează"
 open = "Deschide"
+reset_row = "Implicit"
 
 [graphics]
 title = "Verificare grafică"
@@ -330,11 +334,10 @@ target = "destinație"
 hidden = "Previzualizarea cere o fereastră mai mare."
 
 [preview]
-note = "Previzualizare. La plecarea din ecran se cere dacă păstrezi schimbările."
 position = "rândul {row} din {total}"
 
 [confirm]
-keep_interface = "Păstrezi setările schimbate?"
+reset_all = "Resetezi toate setările la valorile implicite? Limba, vederea scăzută, favoritele, statisticile, realizările și jocul salvat rămân."
 clear_history = "Ștergi tot istoricul jocurilor, statisticile, semințele jucate și verificările de câștigabilitate? Orice joc salvat în curs este păstrat. Acest lucru nu poate fi anulat."
 
 [face]

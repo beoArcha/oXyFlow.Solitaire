@@ -15,9 +15,17 @@ fn open() -> Harness {
     h
 }
 
+fn strip_mark(line: &str) -> &str {
+    let trimmed = line.trim_start();
+    trimmed
+        .strip_prefix("• ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .unwrap_or(trimmed)
+}
+
 fn focused(h: &mut Harness) -> Option<String> {
     h.lines_without_pane().into_iter().find_map(|line| {
-        line.trim_start()
+        strip_mark(&line)
             .strip_prefix('►')
             .map(|after| after.trim().to_owned())
     })

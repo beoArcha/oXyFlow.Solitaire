@@ -100,12 +100,13 @@ fn every_sound_row_steps_and_reaches_bounds_by_keyboard() {
         let field = Field::Sound(SoundField::Slider(slider));
         let mut h = open_with(music_off());
         focus_in_tab(&mut h, Tab::Sound, field);
-        h.press(KeyCode::Home);
+        h.type_char('0');
+        h.press(KeyCode::Enter);
         assert!(enabled(&h, slider), "{field:?}");
         assert_eq!(level(&h, slider), 0, "{field:?}");
         h.press(KeyCode::Right);
         assert_eq!(level(&h, slider), 5, "{field:?}");
-        h.press(KeyCode::End);
+        replace_typed(&mut h, "100");
         assert_eq!(level(&h, slider), 100, "{field:?}");
         h.press(KeyCode::Left);
         assert_eq!(level(&h, slider), 95, "{field:?}");
@@ -157,7 +158,10 @@ fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_ind
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MusicPlace));
     let place = line_of(&mut h, &t(Field::Sound(SoundField::MusicPlace).label_key()));
     assert!(
-        place.trim_start().starts_with("►   "),
+        place
+            .trim_start()
+            .trim_start_matches(['•', '*', ' '])
+            .starts_with("►   "),
         "two-column indent missing: {place}"
     );
     focus_in_tab(&mut h, Tab::Sound, field);
@@ -177,7 +181,7 @@ fn sound_off() -> Settings {
 }
 
 #[test]
-fn left_and_right_on_an_off_row_switch_on_at_remembered_level() {
+fn right_on_an_off_row_switches_on_and_left_keeps_it_off() {
     let mut h = open_with(music_off());
     h.app.apply(Effect::Apply(sound_off()));
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
@@ -189,6 +193,9 @@ fn left_and_right_on_an_off_row_switch_on_at_remembered_level() {
     assert!(!h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
     h.press(KeyCode::Left);
+    assert!(!h.app.settings().audio.enabled);
+    assert_eq!(h.app.settings().audio.master, 70);
+    h.press(KeyCode::Right);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
 }
@@ -266,10 +273,11 @@ fn clicking_another_row_cancels_the_typed_field() {
     let (column, row) = h.find(&t(music.label_key())).unwrap_or_default();
     h.click(column, row);
     assert!(!h.text().contains("[70_]"));
+    assert!(!h.app.settings().audio.music.enabled);
+    h.press(KeyCode::Right);
     assert!(h.app.settings().audio.music.enabled);
-    h.press(KeyCode::Left);
     assert_eq!(h.app.settings().audio.master, 70);
-    assert_eq!(level(&h, SoundSlider::Channel(AudioChannel::Music)), 95);
+    assert_eq!(level(&h, SoundSlider::Channel(AudioChannel::Music)), 100);
 }
 
 #[test]
@@ -432,10 +440,7 @@ fn the_slider_of_a_focused_settings_row_is_a_slot_with_a_bright_fill_in_the_focu
                 ..music_off()
             }));
             focus_in_tab(&mut h, Tab::Sound, field);
-            h.press(KeyCode::Home);
-            for _ in 0..10 {
-                h.press(KeyCode::Right);
-            }
+            replace_typed(&mut h, "50");
             assert_eq!(level(&h, slider), 50, "{theme_id:?} {glyph_mode:?}");
             let (first, last, row) = track(&mut h, field);
             let theme = Theme::new(theme_id, ColorDepth::TrueColor);

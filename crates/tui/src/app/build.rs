@@ -93,7 +93,6 @@ impl App {
                 &settings.front_style,
                 &settings.back_style,
             ),
-            interface_baseline: None,
             locale_baseline: None,
             settings,
             saved: None,

@@ -24,10 +24,8 @@ mod tests {
     use crate::settings::ProcessPriority;
 
     #[test]
-    fn the_row_is_on_the_system_tab_and_keeps_preview_and_confirm() {
+    fn the_row_is_on_the_system_tab() {
         assert!(Tab::System.fields().contains(&Field::Priority));
-        let base = Settings::default();
-        assert!(changed(Field::Priority, &base, Step::Next, &[]).is_interface_change(&base));
     }
 
     #[test]

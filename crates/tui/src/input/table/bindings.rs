@@ -14,8 +14,12 @@ const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
 const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
 const WORK: Scope = Scope::Screens(&[Screen::Board, Screen::Stats]);
-const LIST_SCREENS: Scope =
-    Scope::Screens(&[Screen::GameSelect, Screen::Stats, Screen::Achievements]);
+const LIST_SCREENS: Scope = Scope::Screens(&[
+    Screen::GameSelect,
+    Screen::Settings,
+    Screen::Stats,
+    Screen::Achievements,
+]);
 const DIRECTIONAL: Scope = Scope::Screens(&[
     Screen::MainMenu,
     Screen::GameSelect,
@@ -88,7 +92,7 @@ const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 54] = [
+pub const KEY_TABLE: [Binding; 55] = [
     nav(
         Nav::Up,
         Scope::Global,
@@ -197,6 +201,10 @@ pub const KEY_TABLE: [Binding; 54] = [
     settings(SettingsCommand::PrevTab, &[KeySpec::ch('[')]),
     settings(SettingsCommand::Listen, &[KeySpec::ch('p')]),
     settings(SettingsCommand::Timbre, &[KeySpec::ch('t')]),
+    settings(
+        SettingsCommand::ResetRow,
+        &[KeySpec::plain(KeyCode::Backspace)],
+    ),
     stats(StatsCommand::CopySeed, &[KeySpec::ch('c')]),
     stats(StatsCommand::CheckWinnable, &[KeySpec::ch('w')]),
     stats(StatsCommand::CheckAllWinnable, &[KeySpec::ch('W')]),

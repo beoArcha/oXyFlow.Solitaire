@@ -64,6 +64,7 @@
 - **\[** — Önceki sekme (Ayarlar)
 - **p** — Dinle (Ayarlar)
 - **t** — Sonraki ses stili (Ayarlar)
+- **Backspace** — Varsayılan değer (• işaretli)
 
 ## İstatistikler
 

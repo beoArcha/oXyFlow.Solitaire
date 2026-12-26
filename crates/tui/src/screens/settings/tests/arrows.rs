@@ -8,12 +8,20 @@ use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, sound_styles};
 
+fn strip_mark(line: &str) -> &str {
+    let trimmed = line.trim_start();
+    trimmed
+        .strip_prefix("• ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .unwrap_or(trimmed)
+}
+
 /// The cells of the two arrows of the focused row: the first `◄` and the last `►` on a row line.
 fn arrow_cells(h: &mut Harness) -> Option<((u16, u16), (u16, u16))> {
     let lines = h.lines();
     let row = lines
         .iter()
-        .position(|line| line.trim_start().starts_with('►') && line.contains('◄'))?;
+        .position(|line| strip_mark(line).starts_with('►') && line.contains('◄'))?;
     let chars: Vec<char> = lines.get(row)?.chars().collect();
     let left = chars.iter().position(|c| *c == '◄')?;
     let right = chars.iter().rposition(|c| *c == '►')?;
@@ -27,7 +35,7 @@ fn arrow_cells(h: &mut Harness) -> Option<((u16, u16), (u16, u16))> {
 fn arrows_in_list(h: &mut Harness) -> usize {
     h.lines_without_pane()
         .iter()
-        .filter(|line| line.trim_start().starts_with('►') && line.contains('◄'))
+        .filter(|line| strip_mark(line).starts_with('►') && line.contains('◄'))
         .count()
 }
 

@@ -26,6 +26,7 @@ mod language;
 mod list_stays;
 mod low_vision;
 mod preview;
+mod reset;
 mod screen;
 mod scrollbar;
 mod sound;
@@ -122,6 +123,10 @@ pub(super) fn canonical_tab(field: Field) -> Tab {
 pub(super) fn is_focused_row(line: &str, field: Field) -> bool {
     let trimmed = line.trim_start();
     let name = t(field.label_key());
+    let trimmed = trimmed
+        .strip_prefix("• ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .unwrap_or(trimmed);
     (trimmed.starts_with("► ") || trimmed.starts_with("> "))
         && trimmed.contains(&format!("{name} ."))
 }
@@ -366,11 +371,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             let expected = changed(*field, &before, step);
             assert_eq!(h.app.settings(), &expected, "{tab:?} {field:?}");
             let saved = h.storage.borrow().settings.clone();
-            if expected.is_interface_change(&before) {
-                assert_eq!(saved, None, "{field:?} is saved only when it is kept");
-            } else {
-                assert_eq!(saved, Some(expected), "{tab:?} {field:?}");
-            }
+            assert_eq!(saved, Some(expected), "{tab:?} {field:?}");
         }
     }
 }
@@ -522,10 +523,14 @@ fn the_focused_row_is_explained_in_the_description_line() {
 #[test]
 fn a_click_on_a_row_reaches_the_settings_through_the_app() {
     let mut h = open_settings();
-    let found = h.find("Theme");
-    assert!(found.is_some());
-    let (column, row) = found.unwrap_or_default();
-    h.click(column, row);
+    let label = h.find("Theme").expect("Theme row");
+    h.click(label.0, label.1);
+    assert_eq!(h.app.settings().theme, ThemeId::Dark);
+    let value = h.find(&t("settings.theme.dark")).expect("Dark value");
+    h.click(value.0, value.1);
     assert_eq!(h.app.settings().theme, ThemeId::Light);
-    assert_eq!(h.storage.borrow().settings, None);
+    assert_eq!(
+        h.storage.borrow().settings.as_ref().map(|s| s.theme),
+        Some(ThemeId::Light)
+    );
 }

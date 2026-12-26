@@ -64,6 +64,7 @@
 - **\[** — Poprzednia zakładka (Ustawienia)
 - **p** — Posłuchaj (Ustawienia)
 - **t** — Następny styl dźwięku (Ustawienia)
+- **Backspace** — Domyślna wartość (•)
 
 ## Statystyki
 

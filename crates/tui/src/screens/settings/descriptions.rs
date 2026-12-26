@@ -77,6 +77,7 @@ impl Field {
             | Field::ExportView
             | Field::ExportFormat
             | Field::FullScreen
+            | Field::ResetAll
             | Field::ClearHistory => self.description_key(),
         };
         t(key).into_owned()
@@ -115,6 +116,7 @@ impl Field {
             Field::ExportFormat => "settings.desc.export_format",
             Field::FullScreen => "settings.desc.full_screen",
             Field::WindowSize => "settings.desc.window_size",
+            Field::ResetAll => "settings.desc.reset_all",
             Field::ClearHistory => "settings.desc.clear_history",
         }
     }

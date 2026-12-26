@@ -57,6 +57,7 @@ const fn dependent_switch(
         | Field::ExportFormat
         | Field::GameOption(..)
         | Field::Font(..)
+        | Field::ResetAll
         | Field::ClearHistory => None,
     }
 }

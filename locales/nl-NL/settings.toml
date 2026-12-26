@@ -48,6 +48,7 @@ aura_colour = "Gloedkleur"
 aura_style = "Gloedstijl"
 aura_size = "Gloedbreedte"
 priority = "Procesprioriteit"
+reset_all = "Alle instellingen terugzetten"
 clear_history = "Geschiedenis en statistieken wissen"
 line = "{label} {value}"
 hint_knowledge = "Hints gebruiken"
@@ -164,6 +165,7 @@ target_marks = "Toont een + waar de gedragen kaarten heen mogen."
 guide_panel = "Hulp bij de kaart met de focus en de toetsen, naast het bord."
 moves_panel = "Een lijst van alle acties met hun toets, naast het bord."
 priority = "Hoeveel processortijd het spel vraagt. Linux en macOS kunnen meer weigeren."
+reset_all = "Zet alle instellingen op standaard. Taal, slechtziendheid, geschiedenis, statistieken en opgeslagen spel blijven."
 clear_history = "Wist geschiedenis, statistieken, gespeelde seeds en controles. Een opgeslagen spel blijft."
 
 master = "Het volume van alles wat je hoort."
@@ -183,6 +185,7 @@ player = "Beluister elk muziekstuk en elk winststuk helemaal."
 on = "Aan"
 off = "Uit"
 clear = "Wissen..."
+reset = "Terugzetten..."
 unavailable = "niet beschikbaar"
 not_installed = "niet geïnstalleerd"
 refused = "geweigerd"
@@ -295,6 +298,7 @@ listen = "Luisteren"
 stop = "Stop"
 editing = "Enter: toepassen  Esc: annuleren"
 open = "Openen"
+reset_row = "Standaard"
 
 [graphics]
 title = "Grafische controle"
@@ -330,11 +334,10 @@ target = "doel"
 hidden = "Het voorbeeld heeft een groter venster nodig."
 
 [preview]
-note = "Voorbeeld. Bij het verlaten van dit scherm wordt gevraagd of de wijzigingen blijven."
 position = "rij {row} van {total}"
 
 [confirm]
-keep_interface = "De gewijzigde instellingen bewaren?"
+reset_all = "Alle instellingen terugzetten naar standaard? Taal, slechtziendheid, favorieten, statistieken, prestaties en opgeslagen spel blijven."
 clear_history = "Alle spelgeschiedenis, statistieken, gespeelde seeds en controles wissen? Een opgeslagen spel blijft behouden. Dit kan niet ongedaan worden."
 
 [face]

@@ -31,7 +31,7 @@ pub fn track_text(track_width: u16, value: u8, active: bool, unicode: bool) -> S
     let value = value.min(100);
     let filled = (u32::from(value) * u32::from(track_width) + 50) / 100;
     let filled = usize::try_from(filled).unwrap_or_default();
-    let (full, empty) = if unicode { ('█', '─') } else { ('#', '-') };
+    let (full, empty) = if unicode { ('▬', '─') } else { ('#', '-') };
     let track: String = std::iter::repeat_n(full, filled)
         .chain(std::iter::repeat_n(empty, width.saturating_sub(filled)))
         .collect();
@@ -175,7 +175,7 @@ mod tests {
 
     #[test]
     fn tracks_on_and_off_differ_by_characters_in_unicode_and_ascii() {
-        assert_eq!(track_text(10, 70, true, true), "[███████───]");
+        assert_eq!(track_text(10, 70, true, true), "[▬▬▬▬▬▬▬───]");
         assert_eq!(track_text(10, 70, true, false), "[#######---]");
         assert_eq!(track_text(4, 70, false, true), "[░░░░]");
         assert_eq!(track_text(4, 70, false, false), "[::::]");

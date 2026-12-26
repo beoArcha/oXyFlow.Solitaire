@@ -117,21 +117,26 @@ fn row_at(lines: &[String], field: Field) -> (u16, u16) {
 }
 
 #[test]
-fn a_click_changes_the_clicked_row_forward() {
+fn a_click_on_the_name_only_focuses_and_on_the_value_changes_forward() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::Ready);
     let mut screen = SettingsScreen::new();
     let lines = render(&mut screen, &ctx);
-    let (column, row) = row_at(&lines, Field::Theme);
-    let effect = screen.handle_mouse(&click(column, row), &ctx);
+    let (name_col, row) = row_at(&lines, Field::Theme);
+    assert_eq!(
+        screen.handle_mouse(&click(name_col, row), &ctx),
+        Effect::None
+    );
+    let value_col = row_value_column(&lines, row);
+    let effect = screen.handle_mouse(&click(value_col, row), &ctx);
     assert_eq!(
         effect,
-        Effect::Preview(changed(Field::Theme, &fixture.settings, Step::Next))
+        Effect::Apply(changed(Field::Theme, &fixture.settings, Step::Next))
     );
 }
 
 #[test]
-fn every_row_changes_by_mouse() {
+fn every_row_changes_by_clicking_its_value() {
     for tab in CANONICAL_TABS {
         for field in tab.fields().iter().copied().filter(|field| {
             !super::is_console_font_row(*field) && !field.is_action() && !field.is_sound_row()
@@ -150,17 +155,25 @@ fn every_row_changes_by_mouse() {
             let mut screen = SettingsScreen::new();
             switch_screen_tab(&mut screen, &local_ctx, tab);
             let lines = render(&mut screen, &local_ctx);
-            let (column, row) = row_at(&lines, field);
+            let (_, row) = row_at(&lines, field);
+            let column = row_value_column(&lines, row);
             let effect = screen.handle_mouse(&click(column, row), &local_ctx);
             let next = changed(field, &settings, Step::Next);
-            let expected = if next.is_interface_change(&settings) {
-                Effect::Preview(next)
-            } else {
-                Effect::Apply(next)
-            };
-            assert_eq!(effect, expected, "{tab:?} {field:?}");
+            assert_eq!(effect, Effect::Apply(next), "{tab:?} {field:?}");
         }
     }
+}
+
+fn row_value_column(lines: &[String], row: u16) -> u16 {
+    let line = &lines[usize::from(row)];
+    let leader = line.find(" .").expect("row has dot leaders");
+    let after = line[leader + 1..]
+        .trim_start_matches('.')
+        .trim_start()
+        .trim_start_matches(['◄', '<'])
+        .trim_start();
+    let offset = line.len() - after.len();
+    u16::try_from(line[..offset].chars().count()).expect("row fits u16")
 }
 
 #[test]
@@ -241,16 +254,31 @@ fn a_build_without_sound_says_sound_is_not_included() {
 }
 
 #[test]
-fn no_sound_unavailable_line_shows_on_a_non_sound_row() {
+fn sound_unavailable_line_shows_on_tabs_with_sound_rows_only() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
     let ctx = fixture.ctx(AudioStatus::NoDevice);
     let mut screen = SettingsScreen::new();
-    let lines = render(&mut screen, &ctx);
     let reason = t("settings.audio.no_device").into_owned();
-    assert!(
-        !lines.iter().any(|text| text.contains(&reason)),
-        "Language row shows the sound reason: {lines:?}"
+    let popular = render(&mut screen, &ctx);
+    assert_eq!(
+        popular.iter().filter(|text| text.contains(&reason)).count(),
+        1,
+        "Popular shows the sound reason once even on Theme: {popular:?}"
     );
+    for tab in [
+        Tab::Display,
+        Tab::Cards,
+        Tab::Gameplay,
+        Tab::Rules,
+        Tab::System,
+    ] {
+        switch_screen_tab(&mut screen, &ctx, tab);
+        let lines = render(&mut screen, &ctx);
+        assert!(
+            !lines.iter().any(|text| text.contains(&reason)),
+            "{tab:?} shows the sound reason: {lines:?}"
+        );
+    }
 }
 
 #[test]
@@ -276,16 +304,20 @@ fn the_reason_is_not_drawn_while_sound_is_available() {
 }
 
 #[test]
-fn unavailable_rows_are_marked_in_their_text() {
+fn unavailable_rows_state_the_reason_once_without_repeating_the_tag() {
     let fixture = Fixture::new(music_off(), TRUE_COLOR);
     let mut screen = SettingsScreen::new();
     let ctx = fixture.ctx(AudioStatus::NoDevice);
     switch_screen_tab(&mut screen, &ctx, Tab::Sound);
     let lines = render(&mut screen, &ctx);
+    let reason = t("settings.audio.no_device").into_owned();
+    assert_eq!(
+        lines.iter().filter(|text| text.contains(&reason)).count(),
+        1
+    );
     assert!(
-        lines
-            .iter()
-            .any(|text| text.contains("Music") && bare(text).ends_with("100% (unavailable)"))
+        !lines.iter().any(|text| text.contains("(unavailable)")),
+        "unavailable tag should not be repeated on every Sound row: {lines:?}"
     );
     switch_screen_tab(&mut screen, &ctx, Tab::Popular);
     let lines = render(&mut screen, &ctx);

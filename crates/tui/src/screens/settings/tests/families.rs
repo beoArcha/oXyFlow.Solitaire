@@ -5,11 +5,10 @@ use std::collections::HashSet;
 
 use oxysol_core::Variant;
 
-use super::super::options::{Field, FontField, SoundField, Step};
+use super::super::options::{Field, FontField, SoundField};
 use super::super::tab_fields::canonical_fields;
-use super::changed;
 use crate::i18n::{Locale, set_locale, t};
-use crate::settings::{Aid, Settings};
+use crate::settings::Aid;
 
 const fn family_tag(field: Field) -> &'static str {
     match field {
@@ -43,6 +42,7 @@ const fn family_tag(field: Field) -> &'static str {
         | Field::WinnableOnly
         | Field::ExportView
         | Field::ExportFormat
+        | Field::ResetAll
         | Field::ClearHistory => "standalone",
     }
 }
@@ -114,20 +114,12 @@ fn every_sub_enum_member_appears_in_canonical_tabs() {
 }
 
 #[test]
-fn only_clear_history_and_player_are_actions_and_interface_change_tracks_with_interface_of() {
+fn only_reset_clear_history_and_player_are_actions() {
     for field in canonical_fields() {
         let opens = matches!(
             field,
-            Field::ClearHistory | Field::Sound(SoundField::Player)
+            Field::ResetAll | Field::ClearHistory | Field::Sound(SoundField::Player)
         );
         assert_eq!(field.is_action(), opens, "{field:?}");
     }
-    let base = Settings::default();
-    assert!(!base.is_interface_change(&base));
-    assert!(changed(Field::Theme, &base, Step::Next).is_interface_change(&base));
-    assert!(!changed(Field::Language, &base, Step::Next).is_interface_change(&base));
-    assert!(
-        !changed(Field::Sound(SoundField::MASTER), &base, Step::Previous)
-            .is_interface_change(&base)
-    );
 }

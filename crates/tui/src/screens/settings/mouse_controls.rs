@@ -64,7 +64,7 @@ impl SettingsScreen {
             return effect;
         }
         if let Some(action) = wheel_action(event) {
-            self.move_focus(action == Nav::Down, ctx);
+            self.move_focus_clamped(action == Nav::Down, 1, ctx);
             return Effect::None;
         }
         if self.scroll_with_mouse(event, ctx) {
@@ -73,6 +73,14 @@ impl SettingsScreen {
         let Some(cell) = left_press(event) else {
             return Effect::None;
         };
+        if let Some((index, _)) = self.marks.iter().find(|(_, area)| contains(*area, cell)) {
+            let index = *index;
+            self.focus[self.tab.index()] = index;
+            if let Some(field) = self.active_fields().get(index).copied() {
+                return self.reset_row(field, ctx);
+            }
+            return Effect::None;
+        }
         if let Some(tab) = self.tab_hit(cell) {
             self.switch_tab(tab);
             return Effect::None;
@@ -85,8 +93,11 @@ impl SettingsScreen {
                 return self.step_row(hit.row, Step::Next, ctx);
             }
         }
+        if let Some((index, _)) = self.values.iter().find(|(_, area)| contains(*area, cell)) {
+            return self.activate_row(*index, ctx);
+        }
         match self.rows.iter().find(|(_, area)| contains(*area, cell)) {
-            Some((index, _)) => self.activate_row(*index, ctx),
+            Some((index, _)) => self.focus_row_only(*index, ctx),
             None => Effect::None,
         }
     }
@@ -113,7 +124,7 @@ impl SettingsScreen {
             } = self
                 .sound_rows
                 .get_mut(slider.slot())?
-                .handle_mouse(event, current, true)
+                .handle_mouse_opts(event, current, true, false)
             else {
                 continue;
             };
@@ -145,6 +156,17 @@ impl SettingsScreen {
         }
         self.focus[self.tab.index()] = index;
         self.change_field(field, step, ctx)
+    }
+
+    fn focus_row_only(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {
+        let field = self.active_fields().get(index).copied();
+        if let Some(switch) = field.and_then(|field| blocking_switch_for(field, ctx)) {
+            self.focus_field(switch);
+            self.refused = true;
+            return Effect::None;
+        }
+        self.focus[self.tab.index()] = index;
+        Effect::None
     }
 
     fn activate_row(&mut self, index: usize, ctx: &ViewCtx<'_>) -> Effect {

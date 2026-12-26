@@ -64,6 +64,7 @@
 - **\[** — Fila anterioară (Setări)
 - **p** — Ascultă (Setări)
 - **t** — Următorul stil al sunetului (Setări)
+- **Backspace** — Implicit (rânduri cu •)
 
 ## Statistici
 

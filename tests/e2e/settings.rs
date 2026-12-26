@@ -53,31 +53,10 @@ const CARDS_ROWS: [&str; 13] = [
 /// The rows of Cards that a glow style without a glow blocks.
 const AURA_ROWS: [&str; 3] = ["Glow color", "Glow width", "Glow around"];
 
-const KEEP_CHANGES: &str = "Keep the changed settings?";
-
 fn settings_screen(folder: &TempDir, tab: &str, change: impl FnOnce(&mut Settings)) -> Harness {
     let mut h = returning(change).open(folder.path());
     open_settings(&mut h, tab);
     h
-}
-
-/// Answers the question about the changed look, which must be open.
-fn answer(h: &mut Harness, keep: bool, hand: Hand) {
-    assert_shown(h, KEEP_CHANGES);
-    match (hand, keep) {
-        (Hand::Mouse, true) => h.click_on("  Yes  "),
-        (Hand::Mouse, false) => h.click_on("► No ◄"),
-        (Hand::Keys, true) => {
-            h.press_until(KeyCode::Left, |h| h.text().contains("► Yes ◄"));
-            h.press(KeyCode::Enter);
-        }
-        (Hand::Keys, false) => {
-            h.press_until(KeyCode::Left, |h| h.text().contains("► No ◄"));
-            h.press(KeyCode::Enter);
-        }
-    }
-    assert!(h.modal().is_none());
-    assert_eq!(h.screen(), Screen::MainMenu);
 }
 
 /// Clicks the arrow `sign` at an end of the tab bar.
@@ -239,49 +218,58 @@ fn j_set_03_an_aura_of_marks_only_blocks_the_rows_of_the_glow() {
 }
 
 #[test]
-fn j_set_04_a_new_look_is_kept_only_after_a_yes() {
+fn j_set_04_a_new_look_is_saved_at_once_without_asking() {
     for (size, hand) in [(MINIMUM_SIZE, Hand::Keys), (WIDE_SIZE, Hand::Mouse)] {
-        for keep in [true, false] {
-            let folder = folder();
-            let mut h = Setup {
-                size,
-                ..returning(|_| {})
-            }
-            .open(folder.path());
-            open_settings(&mut h, "Display");
-            let dark = bar_colors(&mut h);
-            hand.step(&mut h, "Theme", true);
-            let light = bar_colors(&mut h);
-            assert!(light != dark, "the preview shows on the screen");
-            assert_eq!(h.app.settings().theme, ThemeId::Light);
-            assert_eq!(h.saved_settings().theme, ThemeId::Dark);
-            assert_shown(&mut h, "Preview. Leaving this screen asks");
-            h.press(KeyCode::Esc);
-            answer(&mut h, keep, hand);
-            let chosen = if keep { ThemeId::Light } else { ThemeId::Dark };
-            assert_eq!(h.app.settings().theme, chosen);
-            assert_eq!(h.saved_settings().theme, chosen);
-            open_settings(&mut h, "Display");
-            assert!(bar_colors(&mut h) == if keep { light } else { dark });
+        let folder = folder();
+        let mut h = Setup {
+            size,
+            ..returning(|_| {})
         }
+        .open(folder.path());
+        open_settings(&mut h, "Display");
+        let dark = bar_colors(&mut h);
+        hand.step(&mut h, "Theme", true);
+        let light = bar_colors(&mut h);
+        assert!(light != dark, "the new theme shows on the screen");
+        assert_eq!(h.app.settings().theme, ThemeId::Light);
+        assert_eq!(h.saved_settings().theme, ThemeId::Light);
+        assert_shown(&mut h, "Backspace Default");
+        h.press(KeyCode::Esc);
+        assert!(h.modal().is_none());
+        assert_eq!(h.screen(), Screen::MainMenu);
+        assert_eq!(h.app.settings().theme, ThemeId::Light);
+        assert_eq!(h.saved_settings().theme, ThemeId::Light);
+        open_settings(&mut h, "Display");
+        assert!(bar_colors(&mut h) == light);
     }
 }
 
 #[test]
-fn j_set_04_escape_in_the_question_brings_the_old_look_back() {
+fn j_set_04_click_name_only_focuses_and_mark_or_backspace_resets_row() {
     let folder = folder();
     let mut h = settings_screen(&folder, "Display", |_| {});
-    let dark = bar_colors(&mut h);
-    Hand::Keys.step(&mut h, "Theme", true);
-    assert!(bar_colors(&mut h) != dark);
-    h.press(KeyCode::Esc);
-    assert_shown(&mut h, KEEP_CHANGES);
-    h.press(KeyCode::Esc);
-    assert!(h.modal().is_none());
-    assert_eq!(h.app.settings().theme, ThemeId::Dark);
+    assert_hidden(&mut h, "Backspace Default");
+    click_row(&mut h, "Theme");
+    assert_eq!(focused_row(&mut h).as_deref(), Some("Theme"));
+    assert_eq!(value(&mut h, "Theme"), "Dark");
     assert_eq!(h.saved_settings().theme, ThemeId::Dark);
-    open_settings(&mut h, "Display");
-    assert!(bar_colors(&mut h) == dark);
+    assert_hidden(&mut h, "Backspace Default");
+
+    Hand::Keys.step(&mut h, "Theme", true);
+    assert_eq!(value(&mut h, "Theme"), "Light");
+    assert_shown(&mut h, "Backspace Default");
+    let (mark_col, mark_row) = h.find("• ► Theme").expect("changed mark shows");
+    h.press(KeyCode::Backspace);
+    assert_eq!(value(&mut h, "Theme"), "Dark");
+    assert_eq!(h.saved_settings().theme, ThemeId::Dark);
+    assert_hidden(&mut h, "Backspace Default");
+
+    Hand::Mouse.step(&mut h, "Theme", true);
+    assert_eq!(value(&mut h, "Theme"), "Light");
+    h.click(mark_col, mark_row);
+    assert_eq!(value(&mut h, "Theme"), "Dark");
+    assert_eq!(h.saved_settings().theme, ThemeId::Dark);
+    assert_hidden(&mut h, "Backspace Default");
 }
 
 #[test]
@@ -294,7 +282,7 @@ fn j_set_06_the_look_before_low_vision_outlives_a_restart() {
     });
     Hand::Keys.step(&mut h, "Low vision", true);
     h.press(KeyCode::Esc);
-    answer(&mut h, true, Hand::Keys);
+    assert!(h.modal().is_none());
     drop(h);
 
     let mut h = Setup::at_minimum_size().open(folder.path());
@@ -303,9 +291,29 @@ fn j_set_06_the_look_before_low_vision_outlives_a_restart() {
     assert_eq!(value(&mut h, "Theme"), "High contrast");
     Hand::Keys.step(&mut h, "Low vision", false);
     h.press(KeyCode::Esc);
-    answer(&mut h, true, Hand::Keys);
+    assert!(h.modal().is_none());
     let saved = h.saved_settings();
     assert_eq!(saved.theme, ThemeId::Nord);
+    assert_eq!(saved.card_size, CardSizeSetting::Small);
+    assert_eq!(saved.aura_size, AuraSize::Thin);
+}
+
+#[test]
+fn j_set_06_low_vision_off_keeps_values_changed_meanwhile() {
+    let folder = folder();
+    let mut h = settings_screen(&folder, "Display", |settings| {
+        settings.theme = ThemeId::Nord;
+        settings.card_size = CardSizeSetting::Small;
+        settings.aura_size = AuraSize::Thin;
+    });
+    Hand::Keys.step(&mut h, "Low vision", true);
+    assert_eq!(value(&mut h, "Theme"), "High contrast");
+    Hand::Keys.step(&mut h, "Theme", true);
+    let chosen_theme = h.app.settings().theme;
+    assert_ne!(chosen_theme, ThemeId::HighContrast);
+    Hand::Keys.step(&mut h, "Low vision", false);
+    let saved = h.saved_settings();
+    assert_eq!(saved.theme, chosen_theme);
     assert_eq!(saved.card_size, CardSizeSetting::Small);
     assert_eq!(saved.aura_size, AuraSize::Thin);
 }
@@ -340,6 +348,9 @@ fn j_set_05_the_interface_size_names_the_step_the_board_really_uses() {
         open_settings(&mut h, "Display");
         assert_eq!(value(&mut h, "Interface size"), shown);
         click_row(&mut h, "Interface size");
+        assert_eq!(focused_row(&mut h).as_deref(), Some("Interface size"));
+        assert_eq!(value(&mut h, "Interface size"), shown);
+        Hand::Mouse.step(&mut h, "Interface size", true);
         assert_eq!(value(&mut h, "Interface size"), "S");
     }
 }
@@ -418,6 +429,5 @@ fn j_set_06_low_vision_changes_the_look_and_gives_it_back() {
         assert_eq!(look(h.app.settings()), before);
         h.press(KeyCode::Esc);
         assert!(!matches!(h.modal(), Some(Modal::Text(_))));
-        assert_hidden(&mut h, KEEP_CHANGES);
     }
 }

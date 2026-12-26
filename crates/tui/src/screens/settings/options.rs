@@ -48,6 +48,7 @@ pub enum Field {
     Aid(Aid),
     GameOption(OptionId),
     Font(FontField),
+    ResetAll,
     ClearHistory,
 }
 
@@ -136,6 +137,7 @@ impl Field {
             | Field::ExportView
             | Field::ExportFormat
             | Field::GameOption(..)
+            | Field::ResetAll
             | Field::ClearHistory => 0,
         }
     }
@@ -174,6 +176,7 @@ impl Field {
             | Field::WinnableOnly
             | Field::ExportView
             | Field::ExportFormat
+            | Field::ResetAll
             | Field::ClearHistory => false,
         }
     }
@@ -211,6 +214,7 @@ impl Field {
             | Field::WinnableOnly
             | Field::ExportView
             | Field::ExportFormat
+            | Field::ResetAll
             | Field::ClearHistory => false,
         }
     }
@@ -218,7 +222,7 @@ impl Field {
     /// Whether the row runs an action instead of cycling a stored setting.
     pub const fn is_action(self) -> bool {
         match self {
-            Field::ClearHistory => true,
+            Field::ResetAll | Field::ClearHistory => true,
             Field::Sound(sound) => sound.is_action(),
             Field::Aid(..)
             | Field::GameOption(..)
@@ -285,6 +289,7 @@ impl Field {
             Field::ExportFormat => "settings.row.export_format",
             Field::FullScreen => "settings.row.full_screen",
             Field::WindowSize => "settings.row.window_size",
+            Field::ResetAll => "settings.row.reset_all",
             Field::ClearHistory => "settings.row.clear_history",
         }
     }

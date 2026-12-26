@@ -465,9 +465,7 @@ genres, Fades on a win and Win celebration. Sound, Where it plays, the three eff
 button; an effect is heard when its level moves instead. The button column is always reserved on the
 Sound tab, so rows never move. A click on a button focuses the row and plays or stops its sample
 without changing the row's value, as `p` does. The footer says Listen, or Stop while the focused row's
-sample plays, and omits `p` on a row without a button. With Sound off, no device, a build without
-sound, or the master level and every level the sample uses at 0% there is no button and the reason
-line says why; `p` then plays the unavailable cue (`screens/settings/listen.rs`,
+sample plays, and omits `p` on a row without a button. With `Sound` off, no device, a build without sound, or the master level and every level the sample uses at 0%, there is no button and the reason line says why once per reason (never repeated as `(unavailable)` on every row); `p` then plays the unavailable cue (`screens/settings/listen.rs`,
 `screens/settings/view.rs`). `t` (`SettingsCommand::Timbre`) takes the next sound style from any row of
 the Sound tab and keeps the focus there; on the other tabs it behaves as `p` does there, and the
 typed number field receives it as text.
@@ -518,7 +516,7 @@ The other rows that change the look:
 | Window size (own console window only) | 130×40, 195×60, 260×80 | Display |
 | oXySol font, Font, Font size | section 4.3 | Display |
 
-Quick options (`o` on the board) has Sound, Music, Glow around, Target marks, Guide, Possible moves, Auto-finish,
+Quick options (`o` on the board) has Sound, Music, Glow around (blocked when Glow style is Marks only), Target marks, Guide, Possible moves, Auto-finish,
 Quick move, Waste card (`e`) (blocked when Quick move is off), Message when no move is left, Hints may use, Stock cards remembered and Best move. A change there works at once and is saved for all games (`widgets/overlay/quick_options.rs`, `widgets/overlay/quick_aids.rs`).
 
 Saved in `Settings` but not on this screen:

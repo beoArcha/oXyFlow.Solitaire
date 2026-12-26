@@ -64,6 +64,7 @@
 - **\[** — Předchozí karta (Nastavení)
 - **p** — Poslechnout (Nastavení)
 - **t** — Další styl zvuku (Nastavení)
+- **Backspace** — Výchozí hodnota (řádky s •)
 
 ## Statistiky
 

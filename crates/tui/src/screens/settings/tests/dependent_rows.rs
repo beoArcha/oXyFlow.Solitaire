@@ -161,8 +161,8 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
 
     assert!(active.ends_with("  Random"), "{active}");
     assert!(blocked.ends_with(" (Soft)"), "{blocked}");
-    assert!(unavailable.ends_with(" (unavailable)"), "{unavailable}");
-    assert!(!unavailable.ends_with("))"), "{unavailable}");
+    assert!(unavailable.ends_with("  Soft"), "{unavailable}");
+    assert!(!unavailable.contains("unavailable"), "{unavailable}");
     assert!(!blocked.contains("unavailable"), "{blocked}");
 
     let mut h = open_with(sound_off);
@@ -180,6 +180,52 @@ fn active_blocked_and_unavailable_are_distinct_without_color_and_aligned() {
         Some(h.terminal.backend().buffer()[(cel_col, cel_row)].fg),
         muted
     );
+
+    let mut popular_screen = crate::screens::settings::SettingsScreen::new();
+    let settings = Settings::default();
+    let glyphs = crate::glyphs::Glyphs::new(settings.glyph_mode);
+    let popular_ctx = crate::screens::ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &crate::test_support::TRUE_COLOR,
+        audio_status: crate::audio::AudioStatus::NoDevice,
+        sound_styles: &styles,
+        saved: None,
+        pointer: None,
+        now: std::time::Instant::now(),
+        font: FontFacts::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+        keys_covered: false,
+    };
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 30))
+        .unwrap_or_else(|never| match never {});
+    term.draw(|frame| popular_screen.draw(frame, frame.area(), &popular_ctx))
+        .unwrap_or_else(|never| match never {});
+    let buf = term.backend().buffer();
+    let popular_lines = crate::test_support::buffer_lines(buf);
+    let popular_text = popular_lines.join("\n");
+    let reason = t("settings.audio.no_device");
+    assert_eq!(
+        popular_text.matches(&*reason).count(),
+        1,
+        "Popular shows the unavailability reason once while focused on Theme:\n{popular_text}"
+    );
+    let sound_label = format!("{} .", t(Field::Sound(SoundField::MASTER).label_key()));
+    let (sound_col, sound_row) = popular_lines
+        .iter()
+        .enumerate()
+        .find_map(|(r, line)| {
+            let b = line.find(&*sound_label)?;
+            Some((
+                u16::try_from(line[..b].chars().count()).ok()?,
+                u16::try_from(r).ok()?,
+            ))
+        })
+        .expect("sound on popular");
+    assert_eq!(Some(buf[(sound_col, sound_row)].fg), muted);
 }
 
 #[test]
@@ -204,8 +250,35 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
         );
         assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(expected));
     }
+    assert_eq!(
+        cues_for(&mut h, |h| send_mouse(h, MouseEventKind::ScrollUp, 20, 10)),
+        []
+    );
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Sound),
+        Some(Field::Sound(SoundField::MASTER))
+    );
     for expected in [
+        Field::Sound(SoundField::Celebration),
         Field::Sound(SoundField::Player),
+    ] {
+        let cues = cues_for(&mut h, |h| {
+            send_mouse(h, MouseEventKind::ScrollDown, 20, 10)
+        });
+        assert_eq!(cues, [SoundCue::MenuMove]);
+        assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(expected));
+    }
+    assert_eq!(
+        cues_for(&mut h, |h| {
+            send_mouse(h, MouseEventKind::ScrollDown, 20, 10)
+        }),
+        []
+    );
+    assert_eq!(
+        focused_field_of(&mut h, Tab::Sound),
+        Some(Field::Sound(SoundField::Player))
+    );
+    for expected in [
         Field::Sound(SoundField::Celebration),
         Field::Sound(SoundField::MASTER),
     ] {
@@ -213,14 +286,6 @@ fn keyboard_and_wheel_skip_blocked_rows_in_both_directions_and_wrap() {
         assert_eq!(cues, [SoundCue::MenuMove]);
         assert_eq!(focused_field_of(&mut h, Tab::Sound), Some(expected));
     }
-    let cues = cues_for(&mut h, |h| {
-        send_mouse(h, MouseEventKind::ScrollDown, 20, 10)
-    });
-    assert_eq!(cues, [SoundCue::MenuMove]);
-    assert_eq!(
-        focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Sound(SoundField::Celebration))
-    );
 
     let marks_only = Settings {
         aura_style: AuraStyle::MarksOnly,

@@ -64,6 +64,7 @@
 - **\[** — Tab sebelumnya (Pengaturan)
 - **p** — Dengar (Pengaturan)
 - **t** — Gaya suara berikutnya (Pengaturan)
+- **Backspace** — Nilai bawaan (tanda •)
 
 ## Statistik
 

@@ -149,18 +149,48 @@ impl Settings {
     }
 
     /// The settings of a first start in this terminal, with everything kept that is not a
-    /// preference: the starred games, the folded groups, the answered low-vision offer and the
-    /// confirmed card font. The language stays too, because the player must be able to read the
-    /// screen after the reset.
+    /// preference: the starred games, the folded groups, the answered low-vision offer, the
+    /// confirmed card font, the language and low vision (together with the values it manages while
+    /// it is on; its backup is reset to the first-start defaults).
     #[must_use]
     pub fn reset(&self, caps: &TerminalCaps) -> Self {
+        let base = Self::for_caps(caps);
+        let (theme, card_size, aura_size, console_font_size, low_vision_saved) = if self.low_vision
+        {
+            (
+                self.theme,
+                self.card_size,
+                self.aura_size,
+                self.console_font_size,
+                Some(super::LowVisionBackup {
+                    theme: base.theme,
+                    card_size: base.card_size,
+                    aura_size: base.aura_size,
+                    console_font_size: base.console_font_size,
+                }),
+            )
+        } else {
+            (
+                base.theme,
+                base.card_size,
+                base.aura_size,
+                base.console_font_size,
+                None,
+            )
+        };
         Self {
             locale: self.locale,
+            low_vision: self.low_vision,
+            low_vision_saved,
+            theme,
+            card_size,
+            aura_size,
+            console_font_size,
             font_confirmed: self.font_confirmed,
             low_vision_offered: self.low_vision_offered,
             favourites: self.favourites.clone(),
             folded_families: self.folded_families.clone(),
-            ..Self::for_caps(caps)
+            ..base
         }
     }
 }

@@ -63,8 +63,6 @@ fn window_size_sits_beside_full_screen_in_audio_and_visual() {
     assert!(full_screen.is_some());
     assert_eq!(window_size, full_screen.map(|index| index + 1));
     assert!(!Tab::Gameplay.fields().contains(&Field::WindowSize));
-    let base = Settings::default();
-    assert!(!changed(Field::WindowSize, &base, Step::Next).is_interface_change(&base));
 }
 
 #[test]
@@ -92,6 +90,15 @@ fn window_size_changes_by_keyboard_and_mouse_in_owned_classic_console() {
     let label = format!("{} .", t(Field::WindowSize.label_key()));
     let (col, row) = h.find(&label).expect("window size row drawn");
     h.click(col + 1, row);
+    assert_eq!(h.app.settings().window_size, WindowSize::Medium);
+    let line = h.lines_without_pane()[usize::from(row)].clone();
+    let right_col = u16::try_from(
+        line[..line.rfind('►').expect("right arrow")]
+            .chars()
+            .count(),
+    )
+    .expect("right col");
+    h.click(right_col, row);
     assert_eq!(h.app.settings().window_size, WindowSize::Large);
     assert_eq!(sizes.borrow().last().copied(), Some((260, 80)));
 }

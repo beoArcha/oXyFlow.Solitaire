@@ -286,25 +286,6 @@ fn the_aura_look_round_trips() {
 }
 
 #[test]
-fn the_interface_fields_come_from_the_saved_settings_and_the_rest_stays() {
-    let previewed = Settings {
-        theme: ThemeId::Dracula,
-        aura_size: AuraSize::Thick,
-        card_size: CardSizeSetting::Huge,
-        audio: crate::audio::AudioOptions {
-            master: 20,
-            ..crate::audio::AudioOptions::default()
-        },
-        ..Settings::default()
-    };
-    let kept = previewed.with_interface_of(&Settings::default());
-    assert_eq!(kept.theme, ThemeId::Dark);
-    assert_eq!(kept.aura_size, AuraSize::Thin);
-    assert_eq!(kept.card_size, CardSizeSetting::Auto);
-    assert_eq!(kept.audio.master, 20);
-}
-
-#[test]
 fn the_console_font_choices_are_the_console_default_and_old_values_keep_it() {
     let settings = Settings::default();
     assert_eq!(settings.console_face, ConsoleFace::Default);
@@ -338,18 +319,6 @@ fn the_faces_are_named_and_the_sizes_start_with_the_default() {
     }
     assert_eq!(CONSOLE_FONT_SIZES[0], 0);
     assert!(CONSOLE_FONT_SIZES.windows(2).all(|pair| pair[0] < pair[1]));
-}
-
-#[test]
-fn the_console_font_choices_are_previewed_with_the_rest_of_the_interface() {
-    let previewed = Settings {
-        console_face: ConsoleFace::Consolas,
-        console_font_size: 16,
-        ..Settings::default()
-    };
-    let kept = previewed.with_interface_of(&Settings::default());
-    assert_eq!(kept.console_face, ConsoleFace::Default);
-    assert_eq!(kept.console_font_size, 0);
 }
 
 #[test]
@@ -413,19 +382,6 @@ fn table_colour_and_feel_round_trip() {
 }
 
 #[test]
-fn the_table_is_previewed_with_the_rest_of_the_interface() {
-    let saved = Settings::default();
-    let previewed = Settings {
-        table_colour: TableColour::Blue,
-        table_feel: TableFeel::Lined,
-        ..saved.clone()
-    };
-    let kept = previewed.with_interface_of(&saved);
-    assert_eq!(kept.table_colour, TableColour::Theme);
-    assert_eq!(kept.table_feel, TableFeel::Plain);
-}
-
-#[test]
 fn color_vision_and_four_color_deck_default_and_round_trip() {
     assert_eq!(Settings::default().color_vision, ColorVision::Normal);
     assert!(!Settings::default().four_color_deck);
@@ -447,19 +403,6 @@ fn color_vision_and_four_color_deck_default_and_round_trip() {
 }
 
 #[test]
-fn color_vision_and_four_color_deck_are_previewed_with_interface() {
-    let saved = Settings::default();
-    let previewed = Settings {
-        color_vision: ColorVision::Tritanopia,
-        four_color_deck: true,
-        ..saved.clone()
-    };
-    let kept = previewed.with_interface_of(&saved);
-    assert_eq!(kept.color_vision, ColorVision::Normal);
-    assert!(!kept.four_color_deck);
-}
-
-#[test]
 fn low_vision_defaults_off_and_unoffered_and_old_settings_load_as_not_offered() {
     let defaults = Settings::default();
     assert!(!defaults.low_vision);
@@ -474,7 +417,7 @@ fn low_vision_defaults_off_and_unoffered_and_old_settings_load_as_not_offered() 
 }
 
 #[test]
-fn low_vision_bundle_applies_and_reverts_exact_previous_values() {
+fn low_vision_bundle_applies_and_reverts_only_unchanged_values() {
     let base = Settings {
         theme: ThemeId::Dracula,
         card_size: CardSizeSetting::Medium,
@@ -489,18 +432,21 @@ fn low_vision_bundle_applies_and_reverts_exact_previous_values() {
     assert_eq!(on_classic.card_size, CardSizeSetting::Auto);
     assert_eq!(on_classic.aura_size, AuraSize::Thick);
     assert_eq!(on_classic.console_font_size, LOW_VISION_MIN_FONT_SIZE);
+    assert_eq!(on_classic.with_low_vision(false, true), base);
 
     let adjusted = Settings {
         theme: ThemeId::Monokai,
         card_size: CardSizeSetting::Large,
-        aura_size: AuraSize::Thin,
         console_font_size: 32,
         ..on_classic
     };
     let reverted = adjusted.with_low_vision(false, true);
     assert!(!reverted.low_vision);
     assert_eq!(reverted.low_vision_saved, None);
-    assert_eq!(reverted, base);
+    assert_eq!(reverted.theme, ThemeId::Monokai);
+    assert_eq!(reverted.card_size, CardSizeSetting::Large);
+    assert_eq!(reverted.aura_size, AuraSize::Thin);
+    assert_eq!(reverted.console_font_size, 32);
 
     let on_other = base.with_low_vision(true, false);
     assert_eq!(on_other.console_font_size, 16);
@@ -516,7 +462,7 @@ fn low_vision_bundle_applies_and_reverts_exact_previous_values() {
 }
 
 #[test]
-fn low_vision_round_trips_and_previews_with_interface() {
+fn low_vision_round_trips() {
     let base = Settings {
         theme: ThemeId::Light,
         console_font_size: 14,
@@ -526,9 +472,6 @@ fn low_vision_round_trips_and_previews_with_interface() {
     let text = toml::to_string(&on).unwrap_or_default();
     let back = toml::from_str::<Settings>(&text);
     assert!(matches!(back, Ok(ref s) if *s == on));
-
-    let kept = on.with_interface_of(&base);
-    assert_eq!(kept, base);
 }
 
 #[test]
@@ -545,12 +488,6 @@ fn interface_size_defaults_to_m_for_old_saves_and_round_trips() {
         let encoded = toml::to_string(&settings).unwrap_or_default();
         let decoded = toml::from_str::<Settings>(&encoded);
         assert!(matches!(decoded, Ok(ref s) if s.interface_size == step));
-        assert_eq!(
-            settings
-                .with_interface_of(&Settings::default())
-                .interface_size,
-            crate::layout::InterfaceSize::M
-        );
     }
 }
 

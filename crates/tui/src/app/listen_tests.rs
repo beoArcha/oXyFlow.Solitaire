@@ -368,17 +368,16 @@ fn p_on_a_row_without_a_button_plays_the_unavailable_cue() {
 }
 
 #[test]
-fn an_open_preview_does_not_hide_why_there_is_no_sound() {
+fn changing_another_setting_does_not_hide_why_there_is_no_sound() {
     let mut settings = Settings::default();
     settings.audio.enabled = false;
     let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
-    let mut previewed = h.app.settings().clone();
-    previewed.interface_size = crate::settings::InterfaceSize::ALL
+    let mut next = h.app.settings().clone();
+    next.interface_size = crate::settings::InterfaceSize::ALL
         .into_iter()
-        .find(|size| *size != previewed.interface_size)
+        .find(|size| *size != next.interface_size)
         .unwrap_or_default();
-    h.app.apply(Effect::Preview(previewed));
-    assert!(h.app.previewing());
+    h.app.apply(Effect::Apply(next));
     assert!(h.text().contains(&*t("settings.audio.off")));
 }
 

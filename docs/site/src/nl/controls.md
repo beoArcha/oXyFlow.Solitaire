@@ -64,6 +64,7 @@
 - **\[** — Vorige tab (Instellingen)
 - **p** — Luisteren (Instellingen)
 - **t** — Volgende geluidsstijl (Instellingen)
+- **Backspace** — Standaardwaarde (rijen met •)
 
 ## Statistieken
 

@@ -48,6 +48,7 @@ aura_colour = "Warna cahaya"
 aura_style = "Gaya cahaya"
 aura_size = "Lebar cahaya"
 priority = "Prioritas proses"
+reset_all = "Atur ulang semua pengaturan"
 clear_history = "Hapus riwayat dan statistik"
 line = "{label} {value}"
 hint_knowledge = "Petunjuk boleh memakai"
@@ -164,6 +165,7 @@ target_marks = "Menampilkan + di tempat kartu yang dibawa boleh diletakkan."
 guide_panel = "Bantuan untuk kartu terfokus dan tombol, di samping papan."
 moves_panel = "Daftar setiap tindakan dengan tombolnya, di samping papan."
 priority = "Berapa waktu prosesor yang diminta permainan. Linux dan macOS bisa menolak yang lebih tinggi."
+reset_all = "Mengatur ulang semua pengaturan ke bawaan. Bahasa, penglihatan rendah, riwayat, statistik, dan permainan tersimpan tetap."
 clear_history = "Menghapus riwayat, statistik, seed yang dimainkan, dan pemeriksaan. Permainan tersimpan tetap ada."
 
 master = "Volume semua yang Anda dengar."
@@ -183,6 +185,7 @@ player = "Dengarkan setiap musik dan setiap lagu kemenangan sampai selesai."
 on = "Aktif"
 off = "Nonaktif"
 clear = "Hapus..."
+reset = "Atur ulang..."
 unavailable = "tidak tersedia"
 not_installed = "tidak terpasang"
 refused = "ditolak"
@@ -295,6 +298,7 @@ listen = "Dengar"
 stop = "Berhenti"
 editing = "Enter: terapkan  Esc: batal"
 open = "Buka"
+reset_row = "Bawaan"
 
 [graphics]
 title = "Pemeriksaan grafis"
@@ -330,11 +334,10 @@ target = "target"
 hidden = "Pratinjau perlu jendela lebih besar."
 
 [preview]
-note = "Pratinjau. Meninggalkan layar ini menanyakan apakah perubahan disimpan."
 position = "baris {row} dari {total}"
 
 [confirm]
-keep_interface = "Simpan pengaturan yang diubah?"
+reset_all = "Atur ulang semua pengaturan ke bawaan? Bahasa, penglihatan rendah, favorit, statistik, pencapaian, dan permainan tersimpan tetap."
 clear_history = "Hapus semua riwayat permainan, statistik, seed yang dimainkan dan pemeriksaan bisa dimenangkan? Permainan tersimpan yang sedang berlangsung tetap disimpan. Ini tidak dapat diurungkan."
 
 [face]

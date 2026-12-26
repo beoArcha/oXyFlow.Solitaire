@@ -3,6 +3,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind};
 use super::SettingsScreen;
 use super::dependencies::is_blocked;
 use super::options::{Field, SoundField, SoundSlider, Step};
+use super::reset::{is_changed, reset_field};
 use super::sound_rows::MAX_LEVEL;
 use super::tabs::Tab;
 use super::typed_value::{TypedOutcome, TypedValue};
@@ -46,17 +47,35 @@ impl SettingsScreen {
             self.refused = true;
             return Effect::None;
         }
-        if settings.is_interface_change(ctx.settings) {
-            Effect::Preview(settings)
-        } else {
-            Effect::Apply(settings)
+        Effect::Apply(settings)
+    }
+
+    pub(super) fn reset_row(&mut self, field: Field, ctx: &ViewCtx<'_>) -> Effect {
+        if field.is_action() || is_unavailable_field(field, ctx) || is_blocked(field, ctx) {
+            return Effect::None;
         }
+        if !is_changed(field, ctx.settings, ctx.caps) {
+            return Effect::None;
+        }
+        let next = reset_field(field, ctx.settings, ctx.caps);
+        if next == *ctx.settings {
+            if let Field::Sound(SoundField::Genre(..)) = field {
+                self.genre_refused = true;
+                self.refused = true;
+            }
+            return Effect::None;
+        }
+        Effect::Apply(next)
     }
 
     pub(super) fn activate_field(&mut self, field: Option<Field>, ctx: &ViewCtx<'_>) -> Effect {
         match field {
             None => Effect::None,
             Some(field) if is_blocked(field, ctx) => Effect::None,
+            Some(Field::ResetAll) => Effect::Open(DialogRequest::confirm(
+                "settings.confirm.reset_all",
+                Effect::ResetSettings,
+            )),
             Some(Field::ClearHistory) => Effect::Open(DialogRequest::confirm(
                 "settings.confirm.clear_history",
                 Effect::ClearHistory,
@@ -101,7 +120,7 @@ impl SettingsScreen {
             && !is_blocked(field, ctx)
         {
             let current = slider.channel_settings(ctx.settings);
-            match sound_row::handle_key(key, nav, current, true) {
+            match sound_row::handle_key_with_ends(key, nav, current, true, false) {
                 KeyOutcome::StartTyping(text) => {
                     self.typed = Some(TypedValue::new(slider, text));
                     return Effect::None;
@@ -135,14 +154,25 @@ impl SettingsScreen {
                     self.move_focus(false, ctx);
                     Effect::None
                 }
-                Nav::PageUp
-                | Nav::PageDown
-                | Nav::Home
-                | Nav::End
-                | Nav::Quit
-                | Nav::ForceQuit
-                | Nav::Help
-                | Nav::Rules => Effect::None,
+                Nav::Home => {
+                    self.focus_edge(true, ctx);
+                    Effect::None
+                }
+                Nav::End => {
+                    self.focus_edge(false, ctx);
+                    Effect::None
+                }
+                Nav::PageUp => {
+                    let page = self.rows.len().saturating_sub(1).max(1);
+                    self.move_focus_clamped(false, page, ctx);
+                    Effect::None
+                }
+                Nav::PageDown => {
+                    let page = self.rows.len().saturating_sub(1).max(1);
+                    self.move_focus_clamped(true, page, ctx);
+                    Effect::None
+                }
+                Nav::Quit | Nav::ForceQuit | Nav::Help | Nav::Rules => Effect::None,
             },
             Some(SettingsInput::Command(cmd)) => match cmd {
                 SettingsCommand::Listen => self.listen(ctx),
@@ -161,6 +191,7 @@ impl SettingsScreen {
                     self.switch_tab(self.tab.previous());
                     Effect::None
                 }
+                SettingsCommand::ResetRow => self.reset_row(field, ctx),
             },
             None => Effect::None,
         }

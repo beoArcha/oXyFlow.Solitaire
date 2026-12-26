@@ -15,6 +15,11 @@ impl App {
         self.apply_settings(settings);
     }
 
+    pub(super) fn reset_settings(&mut self) {
+        let reset = self.settings.reset(&self.caps);
+        self.apply_settings(reset);
+    }
+
     pub(in crate::app) fn apply_settings(&mut self, settings: Settings) {
         let banner_answered = !self.settings.low_vision_offered && settings.low_vision_offered;
         let low_vision_on = settings.low_vision;
@@ -76,10 +81,7 @@ impl App {
     /// Saves the settings through storage. The first failure since the last successful write is
     /// logged and shown as an alert; later failures stay silent until a write succeeds again.
     pub(in crate::app) fn persist_settings(&mut self) {
-        let mut saved = match &self.interface_baseline {
-            Some(baseline) => self.settings.with_interface_of(baseline),
-            None => self.settings.clone(),
-        };
+        let mut saved = self.settings.clone();
         if let Some(locale) = self.locale_baseline {
             saved.locale = locale;
         }

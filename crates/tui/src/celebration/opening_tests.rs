@@ -69,7 +69,7 @@ fn full_table_opening_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
@@ -98,7 +98,7 @@ fn last_card_home_opening_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
@@ -127,7 +127,7 @@ fn kings_in_order_opening_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
@@ -156,7 +156,7 @@ fn royal_finish_opening_at_100_by_30() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
@@ -185,7 +185,7 @@ fn opening_in_low_vision_mode() {
 ║                 Best time for Klondike, Draw 1!                ║
 ║               Fewest moves for Klondike, Draw 1!               ║
 ║                                                                ║
-║   Win effects  On   [█████████████████████] 100%               ║
+║   Win effects  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%               ║
 ║            Mute now [x]      Mute always [Shift+X]             ║
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║

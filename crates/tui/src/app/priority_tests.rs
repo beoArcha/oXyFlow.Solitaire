@@ -139,12 +139,11 @@ fn the_priority_is_saved_with_the_settings_and_loads_back() {
 }
 
 #[test]
-fn a_preview_applies_at_once_and_undoing_it_applies_the_old_level_again() {
+fn resetting_settings_restores_normal_priority_at_once() {
     let (mut h, asked) = harness(ProcessPriority::Normal, None, PriorityOutcome::Applied);
     let next = with_level(&h, ProcessPriority::Low);
-    h.app.preview_settings(next);
-    assert!(h.app.previewing());
-    h.app.leave_settings(false, Screen::MainMenu);
+    h.app.apply(Effect::Apply(next));
+    h.app.apply(Effect::ResetSettings);
     assert_eq!(
         levels(&asked),
         [

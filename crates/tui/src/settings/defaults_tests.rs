@@ -86,16 +86,50 @@ fn switching_the_sound_off_and_on_gives_back_the_same_sound() {
 
 #[test]
 fn a_reset_gives_the_first_start_and_keeps_what_is_not_a_preference() {
+    let base = Settings::for_caps(&UNICODE);
     let player = changed_by_a_player();
     let expected = Settings {
+        locale: Locale::PlPl,
+        low_vision: player.low_vision,
+        low_vision_saved: Some(crate::settings::LowVisionBackup {
+            theme: base.theme,
+            card_size: base.card_size,
+            aura_size: base.aura_size,
+            console_font_size: base.console_font_size,
+        }),
+        theme: player.theme,
+        card_size: player.card_size,
+        aura_size: player.aura_size,
+        console_font_size: player.console_font_size,
+        font_confirmed: true,
+        low_vision_offered: true,
+        favourites: vec![Variant::Klondike(DrawCount::Three)],
+        folded_families: vec![GameGroup::Favourites],
+        ..base.clone()
+    };
+    let reset = player.reset(&UNICODE);
+    assert_eq!(reset, expected);
+
+    let after_off = reset.with_low_vision(false, true);
+    assert_eq!(after_off.theme, base.theme);
+    assert_eq!(after_off.card_size, base.card_size);
+    assert_eq!(after_off.aura_size, base.aura_size);
+    assert_eq!(after_off.console_font_size, base.console_font_size);
+
+    let without_low_vision = Settings {
+        low_vision: false,
+        low_vision_saved: None,
+        ..player
+    };
+    let expected_plain = Settings {
         locale: Locale::PlPl,
         font_confirmed: true,
         low_vision_offered: true,
         favourites: vec![Variant::Klondike(DrawCount::Three)],
         folded_families: vec![GameGroup::Favourites],
-        ..Settings::for_caps(&UNICODE)
+        ..base
     };
-    assert_eq!(player.reset(&UNICODE), expected);
+    assert_eq!(without_low_vision.reset(&UNICODE), expected_plain);
 }
 
 #[test]

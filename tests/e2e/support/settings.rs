@@ -27,9 +27,18 @@ pub(crate) struct Row {
     pub(crate) focused: bool,
 }
 
+fn strip_changed_mark(label: &str) -> &str {
+    let trimmed = label.trim_start();
+    trimmed
+        .strip_prefix("• ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .unwrap_or(trimmed)
+        .trim_start()
+}
+
 fn read_row(line: &str) -> Option<Row> {
     let (label, rest) = line.split_once(LEADER)?;
-    let label = label.trim_start();
+    let label = strip_changed_mark(label);
     let rest = rest.trim_start_matches('.').trim_start();
     let value = rest.strip_prefix(BACK_ARROWS).unwrap_or(rest).trim_start();
     let value = value.split("  ").next().unwrap_or_default().trim_end();
