@@ -43,6 +43,7 @@ mod quick_off;
 mod recycle;
 mod refusals;
 mod restarts;
+mod row_keys;
 mod run_wrap;
 mod solver_work;
 mod three_blind_mice;

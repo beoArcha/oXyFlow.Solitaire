@@ -1017,7 +1017,14 @@ column has more than one). Left/Right/Up/Down go to the nearest pile in that dir
 `BoardGeometry` (a row counts twice a column, off-axis piles are penalized). Up deepens the focus
 inside a column and leaves it upwards at the deepest card; Down lifts it and, from the top card, goes to the pile
 below; with no pile below it jumps to the deepest card and so takes the whole run, the
-quickest way to pick one up. This is wanted (T-115), not a fault. `-` and `+` always wrap inside a pile with more than one card: `-` lifts
+quickest way to pick one up. This is wanted (T-115), not a fault. A *row* is the piles whose slots start at the same height (`screens/board/rows.rs`), so it follows
+the drawn table also in Pyramid and TriPeaks; empty Pyramid positions belong to no row. `Left` on the first pile of a row goes to the
+last one, and `Right` on the last one to the first. The board has four keys of its own in the key table, with their own words in the help:
+`Shift+Up` or `PgUp` (`BoardCommand::RowUp`) and `Shift+Down` or `PgDn` (`RowDown`) go straight to the row above or below from any depth,
+to the pile closest to the column where the walk began, so the way back ends on the same pile; at the outer row nothing moves and no run is
+taken. `Home` (`RowStart`) and `End` (`RowEnd`) go to the ends of the row. All of them work with a card in hand and leave the possible moves panel for
+the board. While a window has the keys, `PgUp`, `PgDn`, `Home` and `End` keep their meaning of lists there (`action_for_overlay_key`). The help writes the
+arrows of the two Shift keys as signs (`Shift+↑`), because words would make the window wider than the smallest screen. `-` and `+` always wrap inside a pile with more than one card: `-` lifts
 and jumps from the top card to the deepest one; `+` deepens and, at the deepest card, returns to the top one. Empty Pyramid positions are skipped. In Pyramid, pressing Enter, `a`, or clicking a free card that has no free partner shows `board.status.no_partner` (`No free card makes 13 with this one.`). In the FreeCell family, selecting cards that do not form a movable sequence returns `MoveError::InvalidSequence` rather than `CountOutOfRange`. Enter/Space on a
 pile picks, on a target drops, on the stock draws (a click too; with a Pyramid card in hand whose partner lies on
 the stock, the stock is a target); a drop on a pile that is not a target is tried

@@ -10,10 +10,14 @@
 - **Shift+Tab** — Poprzedni element
 - **Enter / Spacja** — Wybierz
 - **Esc** — Wstecz
-- **PgUp** — Strona w górę
-- **PgDn** — Strona w dół
-- **Home** — Pierwszy element
-- **End** — Ostatni element
+- **PgUp** — Strona w górę (Wybierz grę, Ustawienia, Statystyki, Osiągnięcia)
+- **PgDn** — Strona w dół (Wybierz grę, Ustawienia, Statystyki, Osiągnięcia)
+- **Home** — Pierwszy element (Wybierz grę, Ustawienia, Statystyki, Osiągnięcia)
+- **End** — Ostatni element (Wybierz grę, Ustawienia, Statystyki, Osiągnięcia)
+- **Shift+↑ / PgUp** — Rząd wyżej (Gra)
+- **Shift+↓ / PgDn** — Rząd niżej (Gra)
+- **Home** — Pierwszy w rzędzie (Gra)
+- **End** — Ostatni w rzędzie (Gra)
 
 ## Ruchy
 

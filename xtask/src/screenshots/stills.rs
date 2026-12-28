@@ -145,10 +145,7 @@ fn hinted(locale: Locale, theme: ThemeId) -> Result<Headless, ScreenshotError> {
 fn opening(locale: Locale, theme: ThemeId) -> Result<Headless, ScreenshotError> {
     let mut h = board(locale, theme, KLONDIKE_ONE)?;
     press_all(&mut h, &[KeyCode::Right; 6])?;
-    press_all(
-        &mut h,
-        &[KeyCode::Enter, KeyCode::Right, KeyCode::Up, KeyCode::Enter],
-    )?;
+    press_all(&mut h, &[KeyCode::Enter, KeyCode::Up, KeyCode::Enter])?;
     type_text(&mut h, "h")?;
     Ok(h)
 }

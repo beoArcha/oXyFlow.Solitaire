@@ -10,10 +10,14 @@
 - **Shift+Tab** — Vorig onderdeel
 - **Enter / Spatie** — Selecteren
 - **Esc** — Terug
-- **PgUp** — Pagina omhoog
-- **PgDn** — Pagina omlaag
-- **Home** — Eerste onderdeel
-- **End** — Laatste onderdeel
+- **PgUp** — Pagina omhoog (Kies een spel, Instellingen, Statistieken, Prestaties)
+- **PgDn** — Pagina omlaag (Kies een spel, Instellingen, Statistieken, Prestaties)
+- **Home** — Eerste onderdeel (Kies een spel, Instellingen, Statistieken, Prestaties)
+- **End** — Laatste onderdeel (Kies een spel, Instellingen, Statistieken, Prestaties)
+- **Shift+↑ / PgUp** — Rij erboven (Spel)
+- **Shift+↓ / PgDn** — Rij eronder (Spel)
+- **Home** — Eerste in de rij (Spel)
+- **End** — Laatste in de rij (Spel)
 
 ## Zetten
 

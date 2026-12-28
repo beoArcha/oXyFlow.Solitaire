@@ -10,10 +10,14 @@
 - **Shift+Tab** — Předchozí položka
 - **Enter / Mezerník** — Vybrat
 - **Esc** — Zpět
-- **PgUp** — Stránka nahoru
-- **PgDn** — Stránka dolů
-- **Home** — První položka
-- **End** — Poslední položka
+- **PgUp** — Stránka nahoru (Vyberte hru, Nastavení, Statistiky, Úspěchy)
+- **PgDn** — Stránka dolů (Vyberte hru, Nastavení, Statistiky, Úspěchy)
+- **Home** — První položka (Vyberte hru, Nastavení, Statistiky, Úspěchy)
+- **End** — Poslední položka (Vyberte hru, Nastavení, Statistiky, Úspěchy)
+- **Shift+↑ / PgUp** — Řada nad (Hra)
+- **Shift+↓ / PgDn** — Řada pod (Hra)
+- **Home** — První v řadě (Hra)
+- **End** — Poslední v řadě (Hra)
 
 ## Tahy
 

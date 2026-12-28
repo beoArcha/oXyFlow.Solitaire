@@ -16,6 +16,7 @@ use ratatui::style::Style;
 
 use super::cursor::{Cursor, focusable};
 use super::moves_panel::toggle_moves;
+use super::rows::RowWalk;
 use super::winnable::{ASKED, BEST_MOVE_ASKED, WorkTarget};
 use super::{BoardScreen, status, toggle_guide};
 use crate::action::{BoardCommand, BoardInput, Nav};
@@ -44,11 +45,13 @@ struct LastPress {
     at: Instant,
 }
 
-/// The pointer state of the board: the last press on a card, and the pile a drag started from.
+/// The state behind the cursor, forgotten at a press beside the piles and at a new deal: the last
+/// press on a card, the pile a drag started from, and the walk of the keys from row to row.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Pointer {
     last: Option<LastPress>,
     drag_from: Option<PileRef>,
+    pub(super) row_walk: Option<RowWalk>,
 }
 
 impl Pointer {
@@ -228,6 +231,7 @@ impl BoardScreen {
     }
 
     fn point_at(&mut self, spot: Spot) {
+        self.pointer.row_walk = None;
         self.cursor = Cursor {
             pile: spot.pile,
             depth: spot.depth,

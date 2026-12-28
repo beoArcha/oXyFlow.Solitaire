@@ -70,6 +70,10 @@ pub(in crate::widgets::overlay) fn handle_shortcuts(
         | BoardCommand::Finish
         | BoardCommand::RunMore
         | BoardCommand::RunLess
+        | BoardCommand::RowUp
+        | BoardCommand::RowDown
+        | BoardCommand::RowStart
+        | BoardCommand::RowEnd
         | BoardCommand::Guide
         | BoardCommand::Moves
         | BoardCommand::Options

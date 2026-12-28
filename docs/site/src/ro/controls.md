@@ -10,10 +10,14 @@
 - **Shift+Tab** — Anteriorul
 - **Enter / Spațiu** — Alege
 - **Esc** — Înapoi
-- **PgUp** — Pagina sus
-- **PgDn** — Pagina jos
-- **Home** — Primul
-- **End** — Ultimul
+- **PgUp** — Pagina sus (Alege un joc, Setări, Statistici, Realizări)
+- **PgDn** — Pagina jos (Alege un joc, Setări, Statistici, Realizări)
+- **Home** — Primul (Alege un joc, Setări, Statistici, Realizări)
+- **End** — Ultimul (Alege un joc, Setări, Statistici, Realizări)
+- **Shift+↑ / PgUp** — Rândul de sus (Joc)
+- **Shift+↓ / PgDn** — Rândul de jos (Joc)
+- **Home** — Primul din rând (Joc)
+- **End** — Ultimul din rând (Joc)
 
 ## Mutări
 

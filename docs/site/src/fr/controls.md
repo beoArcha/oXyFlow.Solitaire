@@ -10,10 +10,14 @@
 - **Shift+Tab** — Élément précédent
 - **Enter / Espace** — Sélectionner
 - **Esc** — Retour
-- **PgUp** — Page précédente
-- **PgDn** — Page suivante
-- **Début** — Premier élément
-- **Fin** — Dernier élément
+- **PgUp** — Page précédente (Choisir une partie, Paramètres, Statistiques, Succès)
+- **PgDn** — Page suivante (Choisir une partie, Paramètres, Statistiques, Succès)
+- **Début** — Premier élément (Choisir une partie, Paramètres, Statistiques, Succès)
+- **Fin** — Dernier élément (Choisir une partie, Paramètres, Statistiques, Succès)
+- **Shift+↑ / PgUp** — Rangée du dessus (Jeu)
+- **Shift+↓ / PgDn** — Rangée du dessous (Jeu)
+- **Début** — Début de la rangée (Jeu)
+- **Fin** — Fin de la rangée (Jeu)
 
 ## Coups
 

@@ -2,7 +2,8 @@ use oxysol_core::{DrawCount, PileRef, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
-use crate::screens::board::cursor::{Dir, nearest};
+use crate::screens::board::cursor::Dir;
+use crate::screens::board::rows::beside;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
@@ -13,19 +14,18 @@ fn the_cursor_starts_on_the_first_column() {
 }
 
 #[test]
-fn left_and_right_walk_the_columns_and_stop_at_the_edges() {
+fn left_and_right_walk_the_columns_and_go_round_the_edges() {
     let mut h = start(KLONDIKE, 5);
     h.press(KeyCode::Left);
+    assert_eq!(cursor(&h).0, PileRef::Tableau(6));
+    h.press(KeyCode::Right);
     assert_eq!(cursor(&h).0, PileRef::Tableau(0));
     for column in 1..7 {
         h.press(KeyCode::Right);
         assert_eq!(cursor(&h).0, PileRef::Tableau(column));
     }
     h.press(KeyCode::Right);
-    assert_eq!(cursor(&h).0, PileRef::Tableau(6));
-    h.type_char('h');
-    h.press(KeyCode::Left);
-    assert_eq!(cursor(&h).0, PileRef::Tableau(5));
+    assert_eq!(cursor(&h).0, PileRef::Tableau(0));
 }
 
 #[test]
@@ -130,7 +130,7 @@ fn every_pile_is_reachable_by_arrows_in_every_variant() {
         let mut frontier = reached.clone();
         while let Some(from) = frontier.pop() {
             for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-                let next = nearest(&piles, &geometry, from, dir);
+                let next = beside(&piles, &geometry, from, dir);
                 if let Some(next) = next.filter(|next| !reached.contains(next)) {
                     reached.push(next);
                     frontier.push(next);

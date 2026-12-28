@@ -39,6 +39,10 @@ impl BoardScreen {
             | BoardCommand::WasteQuickMove
             | BoardCommand::RunMore
             | BoardCommand::RunLess
+            | BoardCommand::RowUp
+            | BoardCommand::RowDown
+            | BoardCommand::RowStart
+            | BoardCommand::RowEnd
             | BoardCommand::Undo
             | BoardCommand::Redo
             | BoardCommand::Hint

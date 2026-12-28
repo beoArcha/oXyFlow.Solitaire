@@ -85,6 +85,10 @@ impl DockCommand {
 /// Commands specific to the game board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BoardCommand {
+    RowUp,
+    RowDown,
+    RowStart,
+    RowEnd,
     Stock,
     Redeal,
     QuickMove,
@@ -115,6 +119,10 @@ impl BoardCommand {
     /// Localization key of the short name shown in help and in the footer.
     pub const fn label_key(self) -> &'static str {
         match self {
+            BoardCommand::RowUp => "help.action.row_up",
+            BoardCommand::RowDown => "help.action.row_down",
+            BoardCommand::RowStart => "help.action.row_start",
+            BoardCommand::RowEnd => "help.action.row_end",
             BoardCommand::Stock => "help.action.stock",
             BoardCommand::Redeal => "help.action.redeal",
             BoardCommand::QuickMove => "help.action.quick_move",

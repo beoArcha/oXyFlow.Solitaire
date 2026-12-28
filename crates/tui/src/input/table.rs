@@ -9,6 +9,11 @@ use crate::i18n::t;
 mod bindings;
 pub use bindings::KEY_TABLE;
 
+/// The arrows in the name of a key with Shift. The words of some languages make the name so long that
+/// the help window would not fit the smallest screen.
+const ARROW_UP: &str = "↑";
+const ARROW_DOWN: &str = "↓";
+
 /// A key together with the modifiers that must be held. Shift is ignored for character keys and
 /// for Shift+Tab, which terminals report with or without the Shift flag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,11 +41,21 @@ impl KeySpec {
         }
     }
 
+    /// A key that types no character, with Shift held. Some terminals keep such a key for themselves.
+    pub const fn shift(code: KeyCode) -> Self {
+        Self {
+            code,
+            modifiers: KeyModifiers::SHIFT,
+        }
+    }
+
     /// Plain-text name of the key for help and footer, for example `Enter`, `Shift+R` or
     /// `Ctrl+Z`. The names of the keys are localized through `help.key.*`.
     pub fn display(&self) -> String {
         const SHIFT_KEY: &str = "help.key.shift";
         let name = match self.code {
+            KeyCode::Up if self.modifiers == KeyModifiers::SHIFT => ARROW_UP.to_owned(),
+            KeyCode::Down if self.modifiers == KeyModifiers::SHIFT => ARROW_DOWN.to_owned(),
             KeyCode::Char(' ') => t("help.key.space").into_owned(),
             KeyCode::Char(c) if c.is_uppercase() => format!("{}+{c}", t(SHIFT_KEY)),
             KeyCode::Char(c) => c.to_string(),
@@ -61,6 +76,8 @@ impl KeySpec {
         };
         if self.modifiers.contains(KeyModifiers::CONTROL) {
             format!("{}+{}", t("help.key.ctrl"), name.to_uppercase())
+        } else if self.modifiers.contains(KeyModifiers::SHIFT) {
+            format!("{}+{name}", t(SHIFT_KEY))
         } else {
             name
         }
@@ -96,27 +113,26 @@ pub fn action_for_key_in(key: &KeyEvent, screen: Screen) -> Option<Action> {
         .map(|binding| binding.action)
 }
 
-/// The action bound to a key press while a modal holds focus over `screen`. Adds overlay
-/// navigation keys (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) even when the
-/// underlying screen does not list them in its own help.
+/// The action bound to a key press while a modal holds focus over `screen`. The overlay navigation
+/// keys (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) keep their meaning of lists and
+/// windows, whatever the underlying screen does with them.
 pub fn action_for_overlay_key(key: &KeyEvent, screen: Screen) -> Option<Action> {
     if key.kind == KeyEventKind::Release {
         return None;
     }
-    action_for_key_in(key, screen).or_else(|| {
-        KEY_TABLE
-            .iter()
-            .filter(|binding| {
-                matches!(
-                    binding.action,
-                    Action::Nav(
-                        Nav::PageUp | Nav::PageDown | Nav::Home | Nav::End | Nav::Left | Nav::Right
-                    )
+    KEY_TABLE
+        .iter()
+        .filter(|binding| {
+            matches!(
+                binding.action,
+                Action::Nav(
+                    Nav::PageUp | Nav::PageDown | Nav::Home | Nav::End | Nav::Left | Nav::Right
                 )
-            })
-            .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
-            .map(|binding| binding.action)
-    })
+            )
+        })
+        .find(|binding| binding.keys.iter().any(|spec| spec.matches(key)))
+        .map(|binding| binding.action)
+        .or_else(|| action_for_key_in(key, screen))
 }
 
 /// The action bound to a key press on the board, if any. Key releases never map to an action.

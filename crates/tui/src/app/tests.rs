@@ -318,7 +318,8 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
                     h.type_char('u');
                 }
                 Action::Board(BoardCommand::Undo) => h.type_char('s'),
-                Action::Board(BoardCommand::RunMore) => {
+                Action::Board(BoardCommand::RowDown) => h.press(KeyCode::Up),
+                Action::Board(BoardCommand::RowStart | BoardCommand::RunMore) => {
                     h.press(KeyCode::Right);
                 }
                 Action::Board(BoardCommand::RunLess) => {
