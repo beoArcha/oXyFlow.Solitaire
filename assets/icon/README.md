@@ -8,7 +8,7 @@ The icon is a rounded green tile with three fanned playing cards. The front card
 | File | Used for | Notes |
 |---|---|---|
 | `oxysol.svg` | 48, 64, 96, 128, 256 px | Full detail, 256 × 256 viewBox. |
-| `oxysol-32.svg` | 32, 40 px | Simplified, 32 × 32 viewBox, edges aligned to the pixel grid. |
+| `oxysol-32.svg` | 32, 40 px; the browser tab of the player site | Simplified, 32 × 32 viewBox, edges aligned to the pixel grid. |
 | `oxysol-16.svg` | 16, 20, 24 px | Hand-drawn for 16 × 16, axis-aligned edges on whole pixels. |
 
 The sources use no text or fonts and no filters, only paths, gradients and basic shapes.
