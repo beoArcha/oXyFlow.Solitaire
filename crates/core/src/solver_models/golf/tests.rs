@@ -335,12 +335,17 @@ fn dead_test_handles_boundary_cases() {
 
     assert!(!is_dead(&["5H 4C"], "9C", "6D"));
     assert!(!is_dead(&["4C 5H"], "9C", "9D"));
-    assert!(!is_dead(&["AS", "KH"], "9C", "2D"));
+    assert!(is_dead(&["AS", "KH"], "9C", "2D"));
+    assert!(!is_dead(&["AS", "KH"], "QC", "2D"));
     assert!(is_dead(&["AS", "KH"], "9C", "6D"));
     assert!(is_dead(&["AS", "5H", "KH"], "9C", "2D"));
 
     assert!(is_dead(&["4C"], "", ""));
     assert!(!is_dead(&["4C"], "5C", ""));
+
+    let stops = options_with(false, true);
+    assert!(position_with(&table(&["KS", "KH"], "QC", "JD"), stops).is_dead());
+    assert!(!position_with(&table(&["KS", "KH"], "QC QD", "JD"), stops).is_dead());
 }
 
 #[test]

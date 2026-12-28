@@ -149,6 +149,30 @@ fn a_dead_rank_group_position_is_exhausted_immediately() {
     let pos = Position::from_piles(&piles).unwrap();
     assert!(pos.is_dead());
     assert!(matches!(search(&piles), Outcome::Exhausted(_)));
+
+    let deficit = table(
+        &[
+            ((3, 0), "AS"),
+            ((3, 1), "AH"),
+            ((3, 2), "3S"),
+            ((3, 3), "3H"),
+        ],
+        "2C 2D 4C",
+        "2H",
+    );
+    let deficit_no_wrap = position_with(&deficit, no_wrap_options());
+    assert!(!deficit_no_wrap.is_dead());
+    let worse = table(
+        &[
+            ((3, 0), "AS"),
+            ((3, 1), "AH"),
+            ((3, 2), "3S"),
+            ((3, 3), "3H"),
+        ],
+        "2C 4C",
+        "2H",
+    );
+    assert!(position_with(&worse, no_wrap_options()).is_dead());
 }
 
 #[test]
@@ -160,7 +184,7 @@ fn dead_child_is_pruned_before_being_counted_and_steps_stays_pure() {
     Model::steps(&dead, &mut steps);
     assert_eq!(steps.to_vec(), vec![Step::Draw]);
 
-    let live_piles = table(&[((3, 0), "9S"), ((3, 1), "5H")], "7C", "6D");
+    let live_piles = table(&[((3, 0), "4S"), ((3, 1), "5H")], "9C 8D", "9D");
     let live = Position::from_piles(&live_piles).unwrap();
     assert!(!Model::is_dead(&live));
     let searched = run(Strategy::DepthFirst, &live, 100, NO_HOOKS);

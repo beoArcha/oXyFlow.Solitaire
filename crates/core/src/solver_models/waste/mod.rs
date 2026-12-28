@@ -1,6 +1,7 @@
 //! Shared waste-and-stock primitives and step helpers for Golf and TriPeaks: a non-recycling
 //! stock, a waste top whose rank governs future plays, and `Draw`/`Play(index)` steps.
 
+mod matching;
 mod steps;
 
 use crate::pile::{PileRef, PileSnapshot};
@@ -9,6 +10,7 @@ use crate::solver_models::face::{self, NONE, cards_of, rank, rank_groups};
 use crate::solver_models::recipe::{FromStart, SolverRecipe};
 use crate::solver_models::search::Strategy;
 use crate::variant::GameOptions;
+use matching::can_match_ranks;
 
 #[cfg(test)]
 pub(super) use steps::engine_move;
@@ -80,16 +82,44 @@ impl RankStock {
         }
     }
 
+    /// True when no winning sequence can clear the remaining table cards: either the remaining
+    /// ranks form more groups than chains can start, or no matching pairs every table card with
+    /// a distinct accepting waste occurrence from the table, stock, or usable current waste.
     #[inline]
-    pub(super) fn is_dead(&self, rank_bits: u16, wrap: RankWrap, can_start_now: bool) -> bool {
-        self.is_dead_with(rank_bits, wrap, false, can_start_now)
+    pub(super) fn is_dead_with_counts(
+        &self,
+        table_counts: &[u8; face::RANKS as usize],
+        wrap: RankWrap,
+        king_stops: bool,
+        can_start_now: bool,
+    ) -> bool {
+        let mut rank_bits = 0u16;
+        for (r, &cnt) in table_counts.iter().enumerate() {
+            if cnt > 0 {
+                rank_bits |= 1 << r;
+            }
+        }
+        if self.is_dead_with(rank_bits, wrap, king_stops, can_start_now) {
+            return true;
+        }
+        let mut supply = *table_counts;
+        for &stock_rank in &self.stock[..self.stock_len] {
+            supply[usize::from(stock_rank)] += 1;
+        }
+        if can_start_now && self.waste != NO_WASTE {
+            supply[usize::from(self.waste)] += 1;
+        }
+        if king_stops {
+            supply[usize::from(face::KING)] = 0;
+        }
+        !can_match_ranks(table_counts, &supply, wrap, king_stops)
     }
 
     /// True when the remaining ranks form more groups than chains can still start: each
     /// stock card left starts one chain, plus the chain the current waste can already
     /// continue when `can_start_now`, and every group needs a chain of its own.
     #[inline]
-    pub(super) fn is_dead_with(
+    fn is_dead_with(
         &self,
         rank_bits: u16,
         wrap: RankWrap,

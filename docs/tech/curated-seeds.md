@@ -9,8 +9,8 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
   H: 1 when `Game::hint()` alone wins the deal within 2,000 steps, else 0.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
-  nearest the quintile's median D.
-- Run time of this generation: 119 s.
+  nearest the quintile's median D, without those that tie with the first seed of the next quintile.
+- Run time of this generation: 133 s.
 
 ## Klondike(One)
 
@@ -436,21 +436,21 @@ Pool: 60 winnable seeds; scanned seeds 0 to 134.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 96 | 96 | 49 | 0 | 0.0949 |
-| very easy | 102 | 215 | 48 | 0 | 0.0814 |
-| very easy | 132 | 371 | 51 | 1 | 0.0695 |
-| easy | 31 | 3171 | 50 | 0 | 0.3322 |
-| easy | 71 | 4002 | 50 | 0 | 0.3424 |
-| easy | 81 | 56239 | 49 | 0 | 0.3492 |
-| medium | 2 | 47117 | 51 | 0 | 0.5322 |
-| medium | 78 | 15821 | 51 | 0 | 0.5220 |
-| medium | 98 | 132914 | 50 | 0 | 0.5153 |
-| hard | 36 | 417683 | 48 | 0 | 0.6102 |
-| hard | 70 | 83268 | 51 | 0 | 0.6136 |
-| hard | 105 | 234306 | 50 | 0 | 0.6068 |
-| very hard | 43 | 244800 | 51 | 0 | 0.7661 |
-| very hard | 62 | 250814 | 51 | 0 | 0.7864 |
-| very hard | 66 | 249484 | 51 | 0 | 0.7763 |
+| very easy | 39 | 100 | 51 | 1 | 0.1102 |
+| very easy | 101 | 5231 | 47 | 1 | 0.0797 |
+| very easy | 102 | 64 | 48 | 0 | 0.1017 |
+| easy | 9 | 618 | 50 | 0 | 0.3729 |
+| easy | 40 | 424 | 50 | 0 | 0.3525 |
+| easy | 83 | 53 | 51 | 0 | 0.3593 |
+| medium | 48 | 273 | 51 | 0 | 0.4814 |
+| medium | 78 | 173 | 51 | 0 | 0.4508 |
+| medium | 120 | 138 | 51 | 0 | 0.4407 |
+| hard | 42 | 3854 | 51 | 0 | 0.6441 |
+| hard | 126 | 4697 | 51 | 0 | 0.6542 |
+| hard | 134 | 118274 | 49 | 0 | 0.6746 |
+| very hard | 2 | 25478 | 51 | 0 | 0.7864 |
+| very hard | 4 | 29364 | 51 | 0 | 0.8169 |
+| very hard | 30 | 28253 | 51 | 0 | 0.8068 |
 
 ## TriPeaks
 
@@ -458,21 +458,21 @@ Pool: 60 winnable seeds; scanned seeds 0 to 62.
 
 | Level | Seed | E | L | H | D |
 | --- | --- | --- | --- | --- | --- |
-| very easy | 0 | 46 | 45 | 1 | -0.1695 |
-| very easy | 29 | 48 | 47 | 1 | -0.0780 |
-| very easy | 45 | 48 | 47 | 1 | -0.0780 |
-| easy | 17 | 51 | 50 | 1 | 0.1746 |
-| easy | 18 | 51 | 50 | 1 | 0.1746 |
-| easy | 31 | 51 | 50 | 1 | 0.1746 |
-| medium | 27 | 178 | 48 | 0 | 0.4593 |
-| medium | 37 | 127 | 49 | 0 | 0.4949 |
-| medium | 41 | 51 | 50 | 0 | 0.4746 |
-| hard | 19 | 7443 | 47 | 0 | 0.6034 |
-| hard | 32 | 1266 | 49 | 0 | 0.6068 |
-| hard | 39 | 1352 | 49 | 0 | 0.6373 |
-| very hard | 1 | 10919 | 50 | 0 | 0.8102 |
-| very hard | 8 | 3103 | 51 | 0 | 0.8136 |
-| very hard | 44 | 18301 | 50 | 0 | 0.8203 |
+| very easy | 0 | 46 | 45 | 1 | -0.1644 |
+| very easy | 53 | 46 | 45 | 1 | -0.1644 |
+| very easy | 55 | 46 | 45 | 1 | -0.1644 |
+| easy | 21 | 46 | 45 | 0 | 0.1356 |
+| easy | 43 | 49 | 43 | 0 | 0.1712 |
+| easy | 50 | 46 | 45 | 0 | 0.1356 |
+| medium | 27 | 100 | 48 | 0 | 0.5254 |
+| medium | 37 | 53 | 49 | 0 | 0.5305 |
+| medium | 62 | 52 | 49 | 0 | 0.5102 |
+| hard | 25 | 63 | 50 | 0 | 0.6271 |
+| hard | 36 | 370 | 49 | 0 | 0.6169 |
+| hard | 49 | 2431 | 47 | 0 | 0.6237 |
+| very hard | 1 | 2945 | 50 | 0 | 0.8102 |
+| very hard | 8 | 915 | 51 | 0 | 0.8237 |
+| very hard | 48 | 373 | 51 | 0 | 0.7729 |
 
 ## Canfield
 

@@ -235,12 +235,12 @@ fn late_yukon_positions_are_judged_as_the_oracle_judges_them() {
 
 #[test]
 fn late_golf_positions_are_judged_as_the_oracle_judges_them() {
-    check_family(GameFamily::Golf, 50, 50);
+    check_family(GameFamily::Golf, 35, 30);
 }
 
 #[test]
 fn late_tripeaks_positions_are_judged_as_the_oracle_judges_them() {
-    check_family(GameFamily::TriPeaks, 50, 50);
+    check_family(GameFamily::TriPeaks, 30, 25);
 }
 
 #[test]

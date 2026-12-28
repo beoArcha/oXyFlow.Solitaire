@@ -70,6 +70,23 @@ fn the_three_seeds_nearest_the_quintile_median_are_picked_by_seed_on_ties() {
 }
 
 #[test]
+fn a_seed_that_ties_with_the_next_quintile_is_left_out_while_three_remain() {
+    let tied_from = |first: u64| -> Vec<Scored> {
+        (0..30)
+            .map(|seed| {
+                let tied = (first..=12).contains(&seed);
+                scored(seed, if tied { first } else { seed } as f64)
+            })
+            .collect()
+    };
+    assert_eq!(pick(&tied_from(9)).map(|levels| levels[1]), Some([6, 7, 8]));
+    assert_eq!(
+        pick(&tied_from(8)).map(|levels| levels[1]),
+        Some([8, 9, 10])
+    );
+}
+
+#[test]
 fn fewer_than_fifteen_seeds_pick_nothing() {
     let sorted: Vec<Scored> = (0..14).map(|seed| scored(seed, seed as f64)).collect();
     assert!(pick(&sorted).is_none());

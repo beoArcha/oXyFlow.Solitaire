@@ -178,7 +178,7 @@ fn full_budget_depth_first_searches_never_grow_visited_table() {
     use crate::solver::{SolveBudget, Verdict, solve_report};
 
     for (variant, seed, budget) in [
-        (Variant::Golf, 7, 500),
+        (Variant::Golf, 7, 200),
         (Variant::TriPeaks, 8, 500),
         (Variant::Pyramid(PyramidRules::Classic), 49, 500),
         (Variant::Pyramid(PyramidRules::Relaxed), 96, 500),

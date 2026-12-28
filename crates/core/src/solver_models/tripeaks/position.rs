@@ -113,16 +113,17 @@ impl Position {
         self.mask == 0
     }
 
-    /// True when remaining peak ranks form more rank groups than chains can start.
+    /// True when remaining peak ranks cannot be cleared by any sequence of chains.
     pub(super) fn is_dead(&self) -> bool {
-        let mut rank_bits = 0u16;
+        let mut counts = [0u8; crate::rules::RANKS as usize];
         for at in 0..POSITIONS {
             if self.mask & (1 << at) != 0 {
-                rank_bits |= 1 << self.ranks[at];
+                counts[usize::from(self.ranks[at])] += 1;
             }
         }
         let can_start_now = (0..POSITIONS).any(|at| self.can_play(at));
-        self.stock.is_dead(rank_bits, self.wrap, can_start_now)
+        self.stock
+            .is_dead_with_counts(&counts, self.wrap, false, can_start_now)
     }
 
     pub(super) fn key(&self) -> u64 {

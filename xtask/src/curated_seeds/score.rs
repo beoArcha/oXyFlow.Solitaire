@@ -1,5 +1,7 @@
 //! The scoring of T-49: percentiles, the difficulty D, the sorted pool and the quintile picks.
 
+use std::ops::Range;
+
 use oxysol_core::{Move, Variant};
 
 use oxysol_core::curated::PER_LEVEL;
@@ -81,6 +83,9 @@ pub fn score_pool(pool: Vec<Candidate>) -> Vec<Scored> {
 
 /// For each level, the indexes into `sorted` (which must be sorted by D) of the three seeds nearest
 /// the median D of its quintile, ties by seed, listed in seed order. `None` below 15 seeds.
+///
+/// A seed that ties with the first one of the next quintile is left out while three others remain:
+/// the limits of the levels put equal deals on one level, the harder one.
 pub fn pick(sorted: &[Scored]) -> Option<[[usize; PER_LEVEL]; LEVELS]> {
     let count = sorted.len();
     if count < LEVELS * PER_LEVEL {
@@ -91,7 +96,7 @@ pub fn pick(sorted: &[Scored]) -> Option<[[usize; PER_LEVEL]; LEVELS]> {
         let start = level * count / LEVELS;
         let end = (level + 1) * count / LEVELS;
         let median = median(&sorted[start..end]);
-        let mut nearest: Vec<usize> = (start..end).collect();
+        let mut nearest = below_next_level(sorted, start..end);
         nearest.sort_by(|&a, &b| {
             let distance_a = (sorted[a].difficulty - median).abs();
             let distance_b = (sorted[b].difficulty - median).abs();
@@ -106,6 +111,19 @@ pub fn pick(sorted: &[Scored]) -> Option<[[usize; PER_LEVEL]; LEVELS]> {
         }
     }
     Some(levels)
+}
+
+fn below_next_level(sorted: &[Scored], quintile: Range<usize>) -> Vec<usize> {
+    let next = sorted.get(quintile.end).map(|entry| entry.difficulty);
+    let below: Vec<usize> = quintile
+        .clone()
+        .filter(|&index| next.is_none_or(|next| sorted[index].difficulty < next))
+        .collect();
+    if below.len() < PER_LEVEL {
+        quintile.collect()
+    } else {
+        below
+    }
 }
 
 fn median(scored: &[Scored]) -> f64 {

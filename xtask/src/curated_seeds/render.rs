@@ -129,7 +129,7 @@ build: `cargo run --release -p xtask --features art -- curated-seeds`.
   H: 1 when `Game::hint()` alone wins the deal within 2,000 steps, else 0.
 - D = 0.6 · pct(E) + 0.4 · pct(L) − 0.3 · H, where pct is the rank percentile within the pool.
 - Levels: the pool sorted by D, cut into five equal quintiles (very easy first); in each, the three seeds
-  nearest the quintile's median D.
+  nearest the quintile's median D, without those that tie with the first seed of the next quintile.
 ";
 
 fn line(out: &mut String, text: String) {
