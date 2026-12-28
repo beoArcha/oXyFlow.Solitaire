@@ -41,5 +41,5 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 
 ## Opcje zasad
 
-- **Spider: dokładanie rzędu**
+- **Spider: rozdawanie rzędu**
   - Także przy pustej kolumnie — Talia rozdaje po jednej karcie na każdą kolumnę, nawet gdy któraś kolumna jest pusta.

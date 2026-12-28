@@ -37,9 +37,9 @@ Każdą z tych rzeczy możesz nadal zmienić. Gdy wyłączysz ten przełącznik,
 - Myszą kliknij kartę, a potem jej cel, albo przeciągnij kartę. Dwuklik wysyła ją w najlepsze miejsce.
 - Nic nie wymaga pośpiechu. Zegar tylko liczy czas, a `u` cofa ruch.
 
-## Mniej ruchu
+## Mniej animacji
 
-**Mniej ruchu** w Ustawieniach, na zakładce Wygląd, zatrzymuje animacje. **Automatyczne kończenie** nadal zagrywa
+**Mniej animacji** w Ustawieniach, na zakładce Wygląd, zatrzymuje animacje. **Automatyczne kończenie** nadal zagrywa
 ostatnie ruchy wygranej gry jeden po drugim. Zatrzyma je dowolny klawisz, a wyłączysz je w Ustawieniach, na zakładce
 Rozgrywka.
 

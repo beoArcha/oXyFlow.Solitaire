@@ -39,6 +39,7 @@ New Polish texts must use this glossary.
 | quick options | szybkie opcje | |
 | face-up / face-down | odkryta / zakryta | |
 | pick up / drop / put back | weź / połóż / odłóż | |
+| carried (card) | wzięte | Legenda planszy i etykieta podglądu; opis ustawień: `wzięte karty` |
 | move (noun) | ruch | Jeden ruch karty; `Cofa ostatni ruch.`, nagłówek: `Ruchy: {moves}` |
 | draw | dobierz | Dobrać kartę z talii: `dobierz kartę z talii`, rzeczownik `dobranie`. To samo słowo co `turn the stock` |
 | seed | ziarno | |
