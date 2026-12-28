@@ -4,25 +4,91 @@ param(
     [string]$Installer,
     [Parameter(Mandatory = $true)]
     [string]$ExpectedVersion,
-    [string]$PortableZip = ''
+    [string]$PortableZip = '',
+    [string]$FontsManifest = ''
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+$ManifestColumns = 5
+$FontsRegistryKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
 $resolvedInstaller = (Resolve-Path -LiteralPath $Installer).Path
+$resolvedPortableZip = $PortableZip
 $bareVersion = $ExpectedVersion.TrimStart('v')
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$resolvedFontsManifest = if ([string]::IsNullOrWhiteSpace($FontsManifest)) {
+    Join-Path $repoRoot 'packaging\fonts\fonts.tsv'
+} else {
+    (Resolve-Path -LiteralPath $FontsManifest).Path
+}
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\oXySol'
+$exePath = Join-Path $installDir 'oxysol.exe'
+$uninsExe = Join-Path $installDir 'unins000.exe'
+$fontsDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 $dataDir = Join-Path $env:APPDATA 'oXyFlow\oXySol\data'
 $sentinelPath = Join-Path $dataDir 'ci-sentinel.txt'
 $sentinelText = 'oxysol-installer-data-survival-check-' + [Guid]::NewGuid().ToString('N')
 $shortcutPath = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\oXySol.lnk'
-$fontPath = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts\oXySolMono-Regular.ttf'
+$unrelatedFontFile = 'oxysol-ci-unrelated-' + [Guid]::NewGuid().ToString('N') + '.ttf'
+$unrelatedFontPath = Join-Path $fontsDir $unrelatedFontFile
+$unrelatedRegName = 'oXySol CI Unrelated (TrueType)'
 $installLog = Join-Path ([System.IO.Path]::GetTempPath()) ('oxysol-install-' + [Guid]::NewGuid().ToString('N') + '.log')
 $uninstallLog = Join-Path ([System.IO.Path]::GetTempPath()) ('oxysol-uninstall-' + [Guid]::NewGuid().ToString('N') + '.log')
 
+function Read-FontManifest {
+    param([string]$Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "Font manifest not found: $Path"
+    }
+    $entries = @()
+    $lineNo = 0
+    foreach ($raw in [System.IO.File]::ReadAllLines($Path)) {
+        $lineNo++
+        $line = $raw.TrimEnd("`r")
+        if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith('#')) { continue }
+        $parts = $line -split "`t"
+        $emptyCount = @($parts | Where-Object { [string]::IsNullOrWhiteSpace($_) }).Count
+        if ($parts.Count -ne $ManifestColumns -or $emptyCount -gt 0) {
+            throw "${Path}:${lineNo}: expected $ManifestColumns non-empty tab-separated columns."
+        }
+        $entries += [PSCustomObject]@{
+            FileName = $parts[0]
+            Family = $parts[1]
+            RegistryName = $parts[2]
+            Source = $parts[3]
+            ArchivePath = $parts[4]
+            DestPath = Join-Path $fontsDir $parts[0]
+            StagedPath = Join-Path $installDir ($parts[4] -replace '/', '\')
+        }
+    }
+    if ($entries.Count -eq 0) { throw "${Path}: font list contains no entries." }
+    return $entries
+}
+
+function Get-Sha256Hex {
+    param([string]$Path)
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    $stream = $null
+    try {
+        $stream = [System.IO.File]::OpenRead($Path)
+        return [System.BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    } finally {
+        if ($null -ne $stream) { $stream.Dispose() }
+        $sha256.Dispose()
+    }
+}
+
+function Get-RegistryValue {
+    param([string]$KeyPath, [string]$Name)
+    if (-not (Test-Path -LiteralPath $KeyPath)) { return $null }
+    $props = Get-ItemProperty -LiteralPath $KeyPath -ErrorAction SilentlyContinue
+    if ($null -eq $props -or $null -eq $props.PSObject.Properties[$Name]) { return $null }
+    return [string]$props.PSObject.Properties[$Name].Value
+}
+
 function Get-UserPathSegments {
-    $raw = (Get-ItemProperty -Path 'HKCU:\Environment' -Name 'Path' -ErrorAction SilentlyContinue).Path
+    $raw = Get-RegistryValue -KeyPath 'HKCU:\Environment' -Name 'Path'
     if ([string]::IsNullOrEmpty($raw)) { return @() }
     return @($raw -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { $_.Trim().TrimEnd('\').ToLowerInvariant() })
 }
@@ -39,104 +105,26 @@ function Invoke-SilentInstaller {
     $proc = Start-Process -FilePath $resolvedInstaller -ArgumentList $argsList -Wait -PassThru
     if ($proc.ExitCode -ne 0) {
         if (Test-Path -LiteralPath $LogFile) {
-            Get-Content -LiteralPath $LogFile | Select-Object -Last 60 | Write-Error
+            Get-Content -LiteralPath $LogFile | Select-Object -Last 60 | ForEach-Object { [Console]::Error.WriteLine($_) }
         }
         throw "Installer exited with code $($proc.ExitCode)"
     }
 }
 
-$sentinelCreated = $false
-$dataDirExisted = Test-Path -LiteralPath $dataDir
-try {
-    Write-Output "==> Seeding sentinel in $sentinelPath"
-    New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
-    Set-Content -LiteralPath $sentinelPath -Value $sentinelText -NoNewline
-    $sentinelCreated = $true
-
-    Write-Output "==> Silent install: $resolvedInstaller"
-    Invoke-SilentInstaller -LogFile $installLog
-
-    Write-Output '==> Checking installed files and absence of oxysol.portable'
-    foreach ($rel in @('oxysol.exe', 'LICENSE', 'README.md', 'THIRD-PARTY-LICENSES.md', 'fonts\OFL.txt', 'fonts\NOTICE.md')) {
-        $full = Join-Path $installDir $rel
-        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
-            throw "Missing installed file: $full"
+function Invoke-SilentUninstaller {
+    param([string]$LogFile, [string[]]$ExtraArgs = @())
+    if (-not (Test-Path -LiteralPath $uninsExe -PathType Leaf)) {
+        throw "Missing uninstaller: $uninsExe"
+    }
+    $argsList = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$LogFile") + $ExtraArgs
+    $proc = Start-Process -FilePath $uninsExe -ArgumentList $argsList -Wait -PassThru
+    if ($proc.ExitCode -ne 0) {
+        if (Test-Path -LiteralPath $LogFile) {
+            Get-Content -LiteralPath $LogFile | Select-Object -Last 60 | ForEach-Object { [Console]::Error.WriteLine($_) }
         }
+        throw "Uninstaller exited with code $($proc.ExitCode)"
     }
-    $portableMarker = Join-Path $installDir 'oxysol.portable'
-    if (Test-Path -LiteralPath $portableMarker) {
-        throw "Installer must not ship oxysol.portable: $portableMarker"
-    }
-
-    Write-Output '==> Checking Installed apps entry'
-    $entry = @(Get-OxysolUninstallEntry)
-    if ($entry.Count -ne 1) {
-        throw "Expected 1 Installed apps entry for oXySol, found $($entry.Count)"
-    }
-    if ($entry[0].DisplayVersion -ne $bareVersion) {
-        throw "Expected DisplayVersion $bareVersion, got $($entry[0].DisplayVersion)"
-    }
-
-    Write-Output '==> Checking Start menu shortcut'
-    if (-not (Test-Path -LiteralPath $shortcutPath -PathType Leaf)) {
-        throw "Missing Start menu shortcut: $shortcutPath"
-    }
-    $shell = New-Object -ComObject WScript.Shell
-    $lnk = $shell.CreateShortcut($shortcutPath)
-    if ($lnk.TargetPath.ToLowerInvariant() -ne (Join-Path $installDir 'oxysol.exe').ToLowerInvariant()) {
-        throw "Shortcut TargetPath mismatch: $($lnk.TargetPath)"
-    }
-    if ($lnk.WorkingDirectory.TrimEnd('\').ToLowerInvariant() -eq $installDir.TrimEnd('\').ToLowerInvariant()) {
-        throw "Shortcut WorkingDirectory must not be the install folder: $($lnk.WorkingDirectory)"
-    }
-
-    Write-Output '==> Checking user PATH entry'
     $normInstall = $installDir.TrimEnd('\').ToLowerInvariant()
-    $pathSegments = @(Get-UserPathSegments)
-    if ($pathSegments -notcontains $normInstall) {
-        throw "Install directory missing from HKCU:\Environment\Path: $installDir"
-    }
-
-    Write-Output '==> Checking per-user card font'
-    if (-not (Test-Path -LiteralPath $fontPath -PathType Leaf)) {
-        throw "Missing per-user font file: $fontPath"
-    }
-    $fontProps = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' -ErrorAction Stop
-    $fontRegistered = @($fontProps.PSObject.Properties | Where-Object { $_.Name -like '*oXySol Mono*' })
-    if ($fontRegistered.Count -lt 1) {
-        throw 'oXySol Mono font is not registered in HKCU Fonts key'
-    }
-
-    Write-Output '==> Running installed oxysol.exe --version'
-    $exePath = Join-Path $installDir 'oxysol.exe'
-    $verOut = (& $exePath --version) -join "`n"
-    if ($LASTEXITCODE -ne 0) {
-        throw "oxysol.exe --version exited with code $LASTEXITCODE"
-    }
-    Write-Output $verOut
-    if ($verOut -notlike "*$bareVersion*") {
-        throw "oxysol.exe --version did not contain $bareVersion"
-    }
-
-    Write-Output '==> Verifying data survived install and re-running installer as update'
-    if ((Get-Content -Raw -LiteralPath $sentinelPath) -ne $sentinelText) {
-        throw 'Sentinel data changed during install'
-    }
-    Invoke-SilentInstaller -LogFile $installLog
-    if ((Get-Content -Raw -LiteralPath $sentinelPath) -ne $sentinelText) {
-        throw 'Sentinel data changed during update install'
-    }
-    $matchCount = @(Get-UserPathSegments | Where-Object { $_ -eq $normInstall }).Count
-    if ($matchCount -ne 1) {
-        throw "Expected exactly 1 PATH entry after update install, found $matchCount"
-    }
-
-    Write-Output '==> Silent uninstall'
-    $uninsExe = Join-Path $installDir 'unins000.exe'
-    $uninsProc = Start-Process -FilePath $uninsExe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$uninstallLog" -Wait -PassThru
-    if ($uninsProc.ExitCode -ne 0) {
-        throw "Uninstaller exited with code $($uninsProc.ExitCode)"
-    }
     $deadline = (Get-Date).AddSeconds(20)
     while ((Get-Date) -lt $deadline) {
         $exeGone = -not (Test-Path -LiteralPath $exePath)
@@ -150,20 +138,183 @@ try {
     if (@(Get-OxysolUninstallEntry).Count -ne 0) { throw 'Installed apps entry still exists after uninstall' }
     if (Test-Path -LiteralPath $shortcutPath) { throw "Start menu shortcut still exists after uninstall: $shortcutPath" }
     if (@(Get-UserPathSegments) -contains $normInstall) { throw "Install directory still in HKCU:\Environment\Path after uninstall: $installDir" }
-
-    Write-Output '==> Verifying data survived uninstall'
     if (-not (Test-Path -LiteralPath $sentinelPath -PathType Leaf)) {
         throw "Sentinel data was deleted by uninstall: $sentinelPath"
     }
     if ((Get-Content -Raw -LiteralPath $sentinelPath) -ne $sentinelText) {
         throw 'Sentinel data changed during uninstall'
     }
+}
 
-    if (-not [string]::IsNullOrWhiteSpace($PortableZip)) {
-        Write-Output "==> Checking portable archive: $PortableZip"
+function Assert-FontsInstalled {
+    param([object[]]$Fonts)
+    foreach ($font in $Fonts) {
+        if (-not (Test-Path -LiteralPath $font.StagedPath -PathType Leaf)) {
+            throw "Missing staged font file: $($font.StagedPath)"
+        }
+        if (-not (Test-Path -LiteralPath $font.DestPath -PathType Leaf)) {
+            throw "Missing per-user font file: $($font.DestPath)"
+        }
+        $expectedHash = Get-Sha256Hex -Path $font.StagedPath
+        $actualHash = Get-Sha256Hex -Path $font.DestPath
+        if ($actualHash -ne $expectedHash) {
+            throw "Installed font hash mismatch for $($font.FileName): expected $expectedHash, got $actualHash"
+        }
+        $regVal = Get-RegistryValue -KeyPath $FontsRegistryKey -Name $font.RegistryName
+        if ($regVal -ne $font.DestPath) {
+            throw "Font registry mismatch for '$($font.RegistryName)': expected '$($font.DestPath)', got '$regVal'"
+        }
+    }
+}
+
+function Assert-FontsRemoved {
+    param([object[]]$Fonts)
+    foreach ($font in $Fonts) {
+        if (Test-Path -LiteralPath $font.DestPath) {
+            throw "oXySol font file still exists after removal: $($font.DestPath)"
+        }
+        $regVal = Get-RegistryValue -KeyPath $FontsRegistryKey -Name $font.RegistryName
+        if ($null -ne $regVal) {
+            throw "oXySol font registry entry still exists after removal: $($font.RegistryName)"
+        }
+    }
+}
+
+$fonts = @(Read-FontManifest -Path $resolvedFontsManifest)
+$sentinelCreated = $false
+$unrelatedCreated = $false
+$lockStream = $null
+$dataDirExisted = Test-Path -LiteralPath $dataDir
+try {
+    [Console]::Out.WriteLine("==> Seeding sentinel in $sentinelPath")
+    New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+    Set-Content -LiteralPath $sentinelPath -Value $sentinelText -NoNewline
+    $sentinelCreated = $true
+
+    [Console]::Out.WriteLine("==> Silent install: $resolvedInstaller")
+    Invoke-SilentInstaller -LogFile $installLog
+
+    [Console]::Out.WriteLine('==> Checking installed files and absence of oxysol.portable')
+    foreach ($rel in @('oxysol.exe', 'LICENSE', 'README.md', 'THIRD-PARTY-LICENSES.md', 'fonts.ps1', 'fonts\fonts.tsv', 'fonts\OFL.txt', 'fonts\NOTICE.md')) {
+        $full = Join-Path $installDir $rel
+        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
+            throw "Missing installed file: $full"
+        }
+    }
+    $portableMarker = Join-Path $installDir 'oxysol.portable'
+    if (Test-Path -LiteralPath $portableMarker) {
+        throw "Installer must not ship oxysol.portable: $portableMarker"
+    }
+
+    [Console]::Out.WriteLine('==> Checking Installed apps entry')
+    $entry = @(Get-OxysolUninstallEntry)
+    if ($entry.Count -ne 1) {
+        throw "Expected 1 Installed apps entry for oXySol, found $($entry.Count)"
+    }
+    if ($entry[0].DisplayVersion -ne $bareVersion) {
+        throw "Expected DisplayVersion $bareVersion, got $($entry[0].DisplayVersion)"
+    }
+
+    [Console]::Out.WriteLine('==> Checking Start menu shortcut')
+    if (-not (Test-Path -LiteralPath $shortcutPath -PathType Leaf)) {
+        throw "Missing Start menu shortcut: $shortcutPath"
+    }
+    $shell = New-Object -ComObject WScript.Shell
+    $lnk = $shell.CreateShortcut($shortcutPath)
+    if ($lnk.TargetPath.ToLowerInvariant() -ne $exePath.ToLowerInvariant()) {
+        throw "Shortcut TargetPath mismatch: $($lnk.TargetPath)"
+    }
+    if ($lnk.WorkingDirectory.TrimEnd('\').ToLowerInvariant() -eq $installDir.TrimEnd('\').ToLowerInvariant()) {
+        throw "Shortcut WorkingDirectory must not be the install folder: $($lnk.WorkingDirectory)"
+    }
+
+    [Console]::Out.WriteLine('==> Checking user PATH entry')
+    $normInstall = $installDir.TrimEnd('\').ToLowerInvariant()
+    $pathSegments = @(Get-UserPathSegments)
+    if ($pathSegments -notcontains $normInstall) {
+        throw "Install directory missing from HKCU:\Environment\Path: $installDir"
+    }
+
+    [Console]::Out.WriteLine('==> Checking per-user card fonts')
+    Assert-FontsInstalled -Fonts $fonts
+
+    [Console]::Out.WriteLine('==> Running installed oxysol.exe --version')
+    $verOut = (& $exePath --version) -join "`n"
+    if ($LASTEXITCODE -ne 0) {
+        throw "oxysol.exe --version exited with code $LASTEXITCODE"
+    }
+    [Console]::Out.WriteLine($verOut)
+    if ($verOut -notlike "*$bareVersion*") {
+        throw "oxysol.exe --version did not contain $bareVersion"
+    }
+
+    [Console]::Out.WriteLine('==> Verifying data survived install and update replaces older fonts')
+    if ((Get-Content -Raw -LiteralPath $sentinelPath) -ne $sentinelText) {
+        throw 'Sentinel data changed during install'
+    }
+    foreach ($font in $fonts) {
+        $oldHash = Get-Sha256Hex -Path $font.DestPath
+        [System.IO.File]::WriteAllBytes($font.DestPath, [System.Text.Encoding]::ASCII.GetBytes('older-font-placeholder'))
+        if ((Get-Sha256Hex -Path $font.DestPath) -eq $oldHash) {
+            throw "Failed to plant older font bytes at $($font.DestPath)"
+        }
+    }
+    Invoke-SilentInstaller -LogFile $installLog
+    if ((Get-Content -Raw -LiteralPath $sentinelPath) -ne $sentinelText) {
+        throw 'Sentinel data changed during update install'
+    }
+    Assert-FontsInstalled -Fonts $fonts
+    $matchCount = @(Get-UserPathSegments | Where-Object { $_ -eq $normInstall }).Count
+    if ($matchCount -ne 1) {
+        throw "Expected exactly 1 PATH entry after update install, found $matchCount"
+    }
+
+    [Console]::Out.WriteLine('==> Uninstall with No keeps card fonts')
+    Invoke-SilentUninstaller -LogFile $uninstallLog -ExtraArgs @('/REMOVEFONTS=no')
+    Assert-FontsInstalled -Fonts $fonts
+
+    [Console]::Out.WriteLine('==> Reinstall and silent uninstall (default) keeps card fonts')
+    Invoke-SilentInstaller -LogFile $installLog
+    Assert-FontsInstalled -Fonts $fonts
+    Invoke-SilentUninstaller -LogFile $uninstallLog
+    Assert-FontsInstalled -Fonts $fonts
+
+    [Console]::Out.WriteLine('==> Reinstall and uninstall with Yes reports locked font without failing')
+    Invoke-SilentInstaller -LogFile $installLog
+    $lockedFont = $fonts[0]
+    $lockStream = [System.IO.File]::Open($lockedFont.DestPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
+    Invoke-SilentUninstaller -LogFile $uninstallLog -ExtraArgs @('/REMOVEFONTS=yes')
+    if (-not (Test-Path -LiteralPath $lockedFont.DestPath -PathType Leaf)) {
+        throw "Locked font file should remain when removal fails: $($lockedFont.DestPath)"
+    }
+    if ((Get-RegistryValue -KeyPath $FontsRegistryKey -Name $lockedFont.RegistryName) -ne $lockedFont.DestPath) {
+        throw "Locked font registry entry should remain when removal fails: $($lockedFont.RegistryName)"
+    }
+    $lockStream.Dispose()
+    $lockStream = $null
+
+    [Console]::Out.WriteLine('==> Reinstall and uninstall with Yes removes only oXySol fonts')
+    New-Item -ItemType Directory -Force -Path $fontsDir | Out-Null
+    [System.IO.File]::WriteAllBytes($unrelatedFontPath, [System.Text.Encoding]::ASCII.GetBytes('keep-unrelated-font'))
+    if (-not (Test-Path -LiteralPath $FontsRegistryKey)) { New-Item -Path $FontsRegistryKey -Force | Out-Null }
+    Set-ItemProperty -LiteralPath $FontsRegistryKey -Name $unrelatedRegName -Value $unrelatedFontPath -Type String
+    $unrelatedCreated = $true
+    Invoke-SilentInstaller -LogFile $installLog
+    Assert-FontsInstalled -Fonts $fonts
+    Invoke-SilentUninstaller -LogFile $uninstallLog -ExtraArgs @('/REMOVEFONTS=yes')
+    Assert-FontsRemoved -Fonts $fonts
+    if (-not (Test-Path -LiteralPath $unrelatedFontPath -PathType Leaf)) {
+        throw "Unrelated font file was deleted by uninstall: $unrelatedFontPath"
+    }
+    if ((Get-RegistryValue -KeyPath $FontsRegistryKey -Name $unrelatedRegName) -ne $unrelatedFontPath) {
+        throw "Unrelated font registry entry was deleted by uninstall: $unrelatedRegName"
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($resolvedPortableZip)) {
+        [Console]::Out.WriteLine("==> Checking portable archive: $resolvedPortableZip")
         $pDir = Join-Path ([System.IO.Path]::GetTempPath()) ('oxysol-portable-check-' + [Guid]::NewGuid().ToString('N'))
         try {
-            Expand-Archive -Path $PortableZip -DestinationPath $pDir -Force
+            Expand-Archive -Path $resolvedPortableZip -DestinationPath $pDir -Force
             $markerFound = @(Get-ChildItem -Recurse -Filter 'oxysol.portable' -Path $pDir)
             if ($markerFound.Count -ne 1) {
                 throw "Expected 1 oxysol.portable marker in portable zip, found $($markerFound.Count)"
@@ -186,8 +337,17 @@ try {
         }
     }
 
-    Write-Output "PASS: Windows installer and data survival verified for $bareVersion"
+    [Console]::Out.WriteLine("PASS: Windows installer, font lifecycle, and data survival verified for $bareVersion")
 } finally {
+    if ($null -ne $lockStream) { $lockStream.Dispose() }
+    if ($unrelatedCreated) {
+        if (Test-Path -LiteralPath $unrelatedFontPath) {
+            Remove-Item -Force -LiteralPath $unrelatedFontPath -ErrorAction SilentlyContinue
+        }
+        if ($null -ne (Get-RegistryValue -KeyPath $FontsRegistryKey -Name $unrelatedRegName)) {
+            Remove-ItemProperty -LiteralPath $FontsRegistryKey -Name $unrelatedRegName -ErrorAction SilentlyContinue
+        }
+    }
     if ($sentinelCreated -and (Test-Path -LiteralPath $sentinelPath)) {
         Remove-Item -Force -LiteralPath $sentinelPath -ErrorAction SilentlyContinue
     }

@@ -35,6 +35,23 @@ the fonts for the current user; only Yes calls the helper script from the unpack
 nothing and succeeds, `--check` and `--list` never ask or change fonts, and a font failure is reported clearly
 without failing the game installation.
 
+The installers and packages also read `packaging/fonts/fonts.tsv`:
+
+- **Windows (`packaging/windows/oxysol.iss`):** ships `fonts.ps1` and `fonts/*` (including `fonts.tsv` and every
+  listed font) into `{app}` and invokes `fonts.ps1` without administrator rights. The `installfont` task (on by
+  default) runs `fonts.ps1 install -Yes` after installing or updating the game, replacing older font files with
+  newer ones. An in-place upgrade never runs the uninstaller. On uninstall, `usUninstall` runs before `{app}`
+  files are deleted: it asks whether to remove the card fonts (default No). Silent uninstalls (`/SILENT`,
+  `/VERYSILENT`, `/SUPPRESSMSGBOXES`) and No keep the fonts; Yes (or explicit `/REMOVEFONTS=yes`) runs
+  `fonts.ps1 remove -Yes`, removing only the listed oXySol font files and registry entries. A font in use is
+  reported without forcing removal, closing programs, or restarting, and the uninstall still succeeds.
+- **Linux (`packaging/linux/nfpm.yaml`, `build/linux-package.sh`):** generates one `/usr/share/fonts/truetype/oxysol/<file>`
+  package entry per row of `packaging/fonts/fonts.tsv`. `dpkg`/`apt` and `rpm`/`dnf` own, upgrade, and remove
+  only those files and leave unrelated files in place; `postinstall.sh` and `postremove.sh` refresh `fc-cache`
+  without deleting files, so upgrades keep the fonts.
+- **macOS (`build/macos-package.sh`):** copies every listed font into `/Library/Fonts/<file>` (system-wide;
+  macOS `.pkg` has no built-in uninstaller).
+
 ## Quality gates
 
 Commands, CI jobs, release steps and test locations live in [workflow.md](../workflow.md). Sound and `.mst` details live in [audio.md](audio.md) and [mst.md](mst.md).

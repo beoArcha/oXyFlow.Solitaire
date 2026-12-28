@@ -189,12 +189,54 @@ done < "$file_manifest"
 deb_name=$(xtask release package-name --format deb --target "$target" --version "$tag")
 rpm_name=$(xtask release package-name --format rpm --target "$target" --version "$tag")
 
+font_contents="$work_dir/font-contents.yaml"
+cr=$(printf '\r')
+font_count=0
+line_no=0
+: > "$font_contents"
+while IFS= read -r raw || [ -n "$raw" ]; do
+    line_no=$(( line_no + 1 ))
+    line=${raw%"$cr"}
+    case "$line" in
+        ""|\#*) continue ;;
+        "$tab"*|*"$tab"|*"$tab$tab"*)
+            printf 'packaging/fonts/fonts.tsv:%s: expected 5 non-empty tab-separated columns.\n' "$line_no" >&2
+            exit 1
+            ;;
+    esac
+    IFS="$tab" read -r f_file f_family f_reg f_src f_arch f_extra <<EOF
+$line
+EOF
+    if [ -n "${f_extra:-}" ] || [ -z "${f_file:-}" ] || [ -z "${f_family:-}" ] || [ -z "${f_reg:-}" ] || [ -z "${f_src:-}" ] || [ -z "${f_arch:-}" ]; then
+        printf 'packaging/fonts/fonts.tsv:%s: expected 5 non-empty tab-separated columns.\n' "$line_no" >&2
+        exit 1
+    fi
+    case "$f_file" in
+        */*|*\\*|*..*|*:*)
+            printf "packaging/fonts/fonts.tsv:%s: invalid font file name '%s'.\n" "$line_no" "$f_file" >&2
+            exit 1
+            ;;
+    esac
+    printf '  - src: ${STAGE_DIR}/%s\n    dst: /usr/share/fonts/truetype/oxysol/%s\n    file_info:\n      mode: 0644\n' "$f_arch" "$f_file" >> "$font_contents"
+    font_count=$(( font_count + 1 ))
+done < packaging/fonts/fonts.tsv
+if [ "$font_count" -eq 0 ]; then
+    printf '%s\n' 'packaging/fonts/fonts.tsv: font list contains no entries.' >&2
+    exit 1
+fi
+
 rendered_nfpm="$work_dir/nfpm.yaml"
-sed \
+awk -v fonts_file="$font_contents" '
+    $0 == "${FONT_CONTENTS}" {
+        while ((getline line < fonts_file) > 0) print line
+        close(fonts_file)
+        next
+    }
+    { print }
+' packaging/linux/nfpm.yaml | sed \
     -e "s|\${GOARCH}|$goarch|g" \
     -e "s|\${OXYSOL_VERSION}|$pkg_version|g" \
-    -e "s|\${STAGE_DIR}|$stage|g" \
-    packaging/linux/nfpm.yaml > "$rendered_nfpm"
+    -e "s|\${STAGE_DIR}|$stage|g" > "$rendered_nfpm"
 if grep -F '${' "$rendered_nfpm"; then
     printf '%s\n' 'Unexpanded placeholder left in rendered nfpm.yaml' >&2
     exit 1

@@ -4,6 +4,10 @@
 mod cli;
 #[cfg(test)]
 mod font_tests;
+#[cfg(test)]
+mod install_script_tests;
+#[cfg(test)]
+mod installer_tests;
 mod licenses;
 mod name;
 mod sbom;

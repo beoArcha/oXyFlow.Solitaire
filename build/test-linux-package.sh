@@ -2,12 +2,13 @@
 set -eu
 
 usage() {
-    printf '%s\n' 'Usage: build/test-linux-package.sh --package <path> --expected-version <ver>' >&2
+    printf '%s\n' 'Usage: build/test-linux-package.sh --package <path> --expected-version <ver> [--fonts-manifest <path>]' >&2
     exit 1
 }
 
 pkg=""
 expected_version=""
+fonts_manifest=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -19,6 +20,11 @@ while [ $# -gt 0 ]; do
         --expected-version)
             [ $# -ge 2 ] || usage
             expected_version="$2"
+            shift 2
+            ;;
+        --fonts-manifest)
+            [ $# -ge 2 ] || usage
+            fonts_manifest="$2"
             shift 2
             ;;
         --help|-h)
@@ -33,6 +39,41 @@ done
 
 [ -n "$pkg" ] && [ -n "$expected_version" ] || usage
 [ -f "$pkg" ] || { printf 'Package file not found: %s\n' "$pkg" >&2; exit 1; }
+if [ -z "$fonts_manifest" ]; then
+    script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+    fonts_manifest="$script_dir/../packaging/fonts/fonts.tsv"
+fi
+[ -f "$fonts_manifest" ] || { printf 'Font manifest not found: %s\n' "$fonts_manifest" >&2; exit 1; }
+
+tab=$(printf '\t')
+cr=$(printf '\r')
+font_entries=$(mktemp "${TMPDIR:-/tmp}/oxysol-font-entries.XXXXXX")
+font_hashes=$(mktemp "${TMPDIR:-/tmp}/oxysol-font-hashes.XXXXXX")
+unrelated_font="/usr/share/fonts/truetype/oxysol/oxysol-ci-unrelated.ttf"
+cleanup() {
+    rm -f "$font_entries" "$font_hashes" "$unrelated_font"
+}
+trap cleanup EXIT INT TERM
+
+font_count=0
+line_no=0
+while IFS= read -r raw || [ -n "$raw" ]; do
+    line_no=$(( line_no + 1 ))
+    line=${raw%"$cr"}
+    case "$line" in
+        ""|\#*) continue ;;
+    esac
+    IFS="$tab" read -r f_file f_family f_reg f_src f_arch f_extra <<EOF
+$line
+EOF
+    if [ -n "${f_extra:-}" ] || [ -z "${f_file:-}" ] || [ -z "${f_family:-}" ] || [ -z "${f_reg:-}" ] || [ -z "${f_src:-}" ] || [ -z "${f_arch:-}" ]; then
+        printf '%s:%s: expected 5 non-empty tab-separated columns.\n' "$fonts_manifest" "$line_no" >&2
+        exit 1
+    fi
+    printf '%s\t%s\n' "$f_file" "$f_family" >> "$font_entries"
+    font_count=$(( font_count + 1 ))
+done < "$fonts_manifest"
+[ "$font_count" -gt 0 ] || { printf '%s: font list contains no entries.\n' "$fonts_manifest" >&2; exit 1; }
 
 abs_pkg=$(CDPATH='' cd "$(dirname "$pkg")" && pwd)/$(basename "$pkg")
 bare_version=${expected_version#v}
@@ -90,7 +131,6 @@ if [ "$kind" = "deb" ]; then
         ./usr/share/doc/oxysol/LICENSE \
         ./usr/share/doc/oxysol/README.md \
         ./usr/share/doc/oxysol/THIRD-PARTY-LICENSES.md \
-        ./usr/share/fonts/truetype/oxysol/oXySolMono-Regular.ttf \
         ./usr/share/fonts/truetype/oxysol/OFL.txt \
         ./usr/share/fonts/truetype/oxysol/NOTICE.md; do
         if ! printf '%s\n' "$deb_contents" | grep -Fq "$path"; then
@@ -98,12 +138,18 @@ if [ "$kind" = "deb" ]; then
             exit 1
         fi
     done
+    while IFS="$tab" read -r f_file _f_family; do
+        path="./usr/share/fonts/truetype/oxysol/$f_file"
+        if ! printf '%s\n' "$deb_contents" | grep -Fq "$path"; then
+            printf 'Missing font file in deb archive: %s\n' "$path" >&2
+            exit 1
+        fi
+    done < "$font_entries"
 fi
 for path in \
     /usr/bin/oxysol \
     /usr/share/applications/oxysol.desktop \
     /usr/share/icons/hicolor/scalable/apps/oxysol.svg \
-    /usr/share/fonts/truetype/oxysol/oXySolMono-Regular.ttf \
     /usr/share/fonts/truetype/oxysol/OFL.txt \
     /usr/share/fonts/truetype/oxysol/NOTICE.md; do
     if [ ! -f "$path" ]; then
@@ -111,6 +157,13 @@ for path in \
         exit 1
     fi
 done
+while IFS="$tab" read -r f_file _f_family; do
+    path="/usr/share/fonts/truetype/oxysol/$f_file"
+    if [ ! -f "$path" ]; then
+        printf 'Missing installed font file: %s\n' "$path" >&2
+        exit 1
+    fi
+done < "$font_entries"
 check_docs=1
 if [ "$kind" = "deb" ] && grep -qs 'path-exclude=/usr/share/doc/\*' /etc/dpkg/dpkg.cfg.d/*; then
     printf '%s\n' 'Note: dpkg excludes /usr/share/doc/* in this container image; doc files were verified in dpkg-deb -c'
@@ -315,7 +368,50 @@ finally:
         pass
 PY
 
-printf '==> Removing oxysol\n'
+printf '==> Checking upgrade keeps and replaces owned font files\n'
+: > "$font_hashes"
+while IFS="$tab" read -r f_file _f_family; do
+    path="/usr/share/fonts/truetype/oxysol/$f_file"
+    sha=$(sha256sum "$path" | awk '{ print $1 }')
+    printf '%s\t%s\n' "$f_file" "$sha" >> "$font_hashes"
+    printf 'older-font-placeholder' > "$path"
+done < "$font_entries"
+if [ "$kind" = "deb" ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall --no-install-recommends "$abs_pkg"
+else
+    dnf reinstall -y "$abs_pkg"
+fi
+while IFS="$tab" read -r f_file expected_sha; do
+    path="/usr/share/fonts/truetype/oxysol/$f_file"
+    if [ ! -f "$path" ]; then
+        printf 'Font file missing after upgrade/reinstall: %s\n' "$path" >&2
+        exit 1
+    fi
+    actual_sha=$(sha256sum "$path" | awk '{ print $1 }')
+    if [ "$actual_sha" != "$expected_sha" ]; then
+        printf 'Font file not replaced during upgrade/reinstall: %s\n' "$path" >&2
+        exit 1
+    fi
+done < "$font_hashes"
+
+printf '==> Checking fontconfig cache after install\n'
+if ! command -v fc-list >/dev/null 2>&1; then
+    if [ "$kind" = "deb" ]; then
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fontconfig
+    else
+        dnf install -y fontconfig
+    fi
+fi
+fc-cache -f
+while IFS="$tab" read -r _f_file f_family; do
+    if ! fc-list : family | tr ',' '\n' | grep -Fxq "$f_family"; then
+        printf 'Font family missing from fc-list after install: %s\n' "$f_family" >&2
+        exit 1
+    fi
+done < "$font_entries"
+
+printf '==> Removing oxysol and verifying unrelated font survives\n'
+printf 'keep-unrelated-font' > "$unrelated_font"
 if [ "$kind" = "deb" ]; then
     DEBIAN_FRONTEND=noninteractive apt-get remove -y oxysol
 else
@@ -325,4 +421,27 @@ if [ -e /usr/bin/oxysol ]; then
     printf '%s\n' '/usr/bin/oxysol still exists after package removal' >&2
     exit 1
 fi
+for path in /usr/share/fonts/truetype/oxysol/OFL.txt /usr/share/fonts/truetype/oxysol/NOTICE.md; do
+    if [ -e "$path" ]; then
+        printf 'Owned font metadata file still exists after removal: %s\n' "$path" >&2
+        exit 1
+    fi
+done
+while IFS="$tab" read -r f_file f_family; do
+    path="/usr/share/fonts/truetype/oxysol/$f_file"
+    if [ -e "$path" ]; then
+        printf 'Owned font file still exists after removal: %s\n' "$path" >&2
+        exit 1
+    fi
+    if fc-list : family | tr ',' '\n' | grep -Fxq "$f_family"; then
+        printf 'Font family still present in fc-list after removal: %s\n' "$f_family" >&2
+        exit 1
+    fi
+done < "$font_entries"
+if [ ! -f "$unrelated_font" ]; then
+    printf 'Unrelated file was deleted by package removal: %s\n' "$unrelated_font" >&2
+    exit 1
+fi
+rm -f "$unrelated_font"
+rmdir /usr/share/fonts/truetype/oxysol 2>/dev/null || true
 printf 'PASS: %s verified cleanly\n' "$(basename "$abs_pkg")"

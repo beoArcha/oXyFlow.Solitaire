@@ -267,8 +267,9 @@ jobs:
           timeout 300 docker run --rm \
             -v "$PWD/pkg:/pkg:ro" \
             -v "$PWD/build/test-linux-package.sh:/test.sh:ro" \
+            -v "$PWD/packaging/fonts/fonts.tsv:/fonts.tsv:ro" \
             "$IMAGE" \
-            sh /test.sh --package "/pkg/$(basename "$pkg_file")" --expected-version "$TAG"
+            sh /test.sh --package "/pkg/$(basename "$pkg_file")" --expected-version "$TAG" --fonts-manifest /fonts.tsv
 
   test-windows-installers:
     needs: [tag, build]
