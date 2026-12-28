@@ -433,3 +433,6 @@ playing = "Грає: {piece}   {time} / {length}"
 stopped = "Нічого не грає."
 key_hint = "{keys}: {action}"
 next_field = "Наступне поле"
+
+[season]
+winter_holidays = "Зимові свята"

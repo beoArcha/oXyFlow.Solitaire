@@ -433,3 +433,6 @@ playing = "Lecture : {piece}   {time} / {length}"
 stopped = "Rien n'est en lecture."
 key_hint = "{keys} : {action}"
 next_field = "Champ suivant"
+
+[season]
+winter_holidays = "Fêtes d’hiver"

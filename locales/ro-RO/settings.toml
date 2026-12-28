@@ -433,3 +433,6 @@ playing = "Se redă: {piece}   {time} / {length}"
 stopped = "Nu se redă nimic."
 key_hint = "{keys}: {action}"
 next_field = "Următorul câmp"
+
+[season]
+winter_holidays = "Sărbători de iarnă"

@@ -433,3 +433,6 @@ playing = "Hraje: {piece}   {time} / {length}"
 stopped = "Nic nehraje."
 key_hint = "{keys}: {action}"
 next_field = "Další pole"
+
+[season]
+winter_holidays = "Zimní svátky"

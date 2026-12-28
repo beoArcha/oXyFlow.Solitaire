@@ -99,6 +99,44 @@ impl Zone {
             Self::Utc => 0,
         }
     }
+
+    /// The Unix milliseconds `unix_ms` moved by the offset of the zone.
+    pub(crate) fn local_ms(self, unix_ms: i64) -> i64 {
+        unix_ms.saturating_add(i64::from(self.minutes()) * MILLIS_PER_MINUTE)
+    }
+}
+
+pub(crate) const MILLIS_PER_DAY: i64 = 86_400_000;
+pub(crate) const MILLIS_PER_MINUTE: i64 = 60_000;
+
+/// A day of the calendar. The caller gives the time it is made from; nothing here reads a clock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Date {
+    pub year: i64,
+    pub month: i64,
+    pub day: i64,
+}
+
+impl Date {
+    /// The day in `zone` at `unix_ms` (UTC, Unix milliseconds).
+    pub fn at(unix_ms: i64, zone: Zone) -> Self {
+        let days = zone.local_ms(unix_ms).div_euclid(MILLIS_PER_DAY);
+        let (year, month, day) = civil_date(days);
+        Self { year, month, day }
+    }
+}
+
+/// Year, month and day of a day count since 1970-01-01 in the proleptic Gregorian calendar.
+fn civil_date(days: i64) -> (i64, i64, i64) {
+    let shifted = days + 719_468;
+    let era = shifted.div_euclid(146_097);
+    let doe = shifted.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mi = (5 * doy + 2) / 153;
+    let day = doy - (153 * mi + 2) / 5 + 1;
+    let mo = if mi < 10 { mi + 3 } else { mi - 9 };
+    (yoe + era * 400 + i64::from(mo <= 2), mo, day)
 }
 
 /// Elapsed playing time that can be paused and resumed.

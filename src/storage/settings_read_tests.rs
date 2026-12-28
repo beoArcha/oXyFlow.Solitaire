@@ -261,6 +261,11 @@ fn a_row_of_the_last_release_keeps_every_value() {
     let (reloaded, reloaded_bad) = read(&written).expect("the rewritten row reads");
     assert!(reloaded_bad.is_empty(), "{reloaded_bad:?}");
     assert_eq!(reloaded, settings);
+    assert_eq!(
+        written["seasons"],
+        json!({}),
+        "no season is on in an old save"
+    );
 }
 
 #[test]

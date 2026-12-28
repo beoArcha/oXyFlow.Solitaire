@@ -3,6 +3,7 @@
 
 use super::super::{App, Modal};
 use crate::events::{Icon, Notice};
+use crate::settings::seasons::{SEASONS, follow, lay_over};
 use crate::settings::{CardSizeSetting, Settings};
 
 impl App {
@@ -16,6 +17,9 @@ impl App {
     }
 
     pub(super) fn reset_settings(&mut self) {
+        if let Some(own) = self.own_look.take() {
+            own.put_into(&mut self.settings);
+        }
         let reset = self.settings.reset(&self.caps);
         self.apply_settings(reset);
     }
@@ -56,7 +60,11 @@ impl App {
             self.end_ascii_run();
         }
         let was_full_screen = self.full_screen.active;
-        self.settings = settings;
+        self.settings = match &self.own_look {
+            Some(own) => follow(&self.settings, own, settings),
+            None => settings,
+        };
+        self.lay_seasons();
         let waste_key = self.settings.effective_waste_key();
         if let Some(Modal::Help(help)) = &mut self.modal {
             help.set_waste_key(waste_key);
@@ -81,10 +89,19 @@ impl App {
         self.refresh_view();
     }
 
-    /// Saves the settings through storage. The first failure since the last successful write is
+    /// Lays the seasons that are on over the settings of the player, which `self.settings` holds.
+    pub(in crate::app) fn lay_seasons(&mut self) {
+        (self.settings, self.own_look) = lay_over(self.settings.clone(), SEASONS);
+    }
+
+    /// Saves the settings through storage, without what the seasons and this run lay over them.
+    /// The first failure since the last successful write is
     /// logged and shown as an alert; later failures stay silent until a write succeeds again.
     pub(in crate::app) fn persist_settings(&mut self) {
         let mut saved = self.settings.clone();
+        if let Some(own) = &self.own_look {
+            own.put_into(&mut saved);
+        }
         if let Some(locale) = self.locale_baseline {
             saved.locale = locale;
         }

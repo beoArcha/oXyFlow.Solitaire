@@ -433,3 +433,6 @@ playing = "Speelt: {piece}   {time} / {length}"
 stopped = "Er speelt niets."
 key_hint = "{keys}: {action}"
 next_field = "Volgend veld"
+
+[season]
+winter_holidays = "Winterfeestdagen"

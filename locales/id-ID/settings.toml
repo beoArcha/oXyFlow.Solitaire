@@ -433,3 +433,6 @@ playing = "Memutar: {piece}   {time} / {length}"
 stopped = "Tidak ada yang diputar."
 key_hint = "{keys}: {action}"
 next_field = "Kolom berikutnya"
+
+[season]
+winter_holidays = "Liburan musim dingin"

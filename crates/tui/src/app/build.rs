@@ -93,6 +93,7 @@ impl App {
                 &settings.front_style,
                 &settings.back_style,
             ),
+            own_look: None,
             locale_baseline: None,
             ascii_run: None,
             settings,
@@ -147,6 +148,7 @@ impl App {
         app.refresh_menu_history();
         app.fit_sound_style();
         app.fit_card_styles();
+        app.lay_seasons();
         app.note_cell_size();
         app.sync_console_look();
         app.follow_cell_size();

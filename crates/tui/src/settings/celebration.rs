@@ -48,10 +48,13 @@ impl CelebrationChoice {
 }
 
 impl Settings {
-    /// The families a win draws from. Random takes the winter holidays in only while their music
-    /// genre is on, so that nobody meets them unasked; whether music plays at all does not matter.
+    /// The families a win draws from: the chosen one, or those of the seasons that are on. Random
+    /// takes the winter holidays in only while their music genre is on, so that nobody meets them
+    /// unasked; whether music plays at all does not matter.
     pub fn win_families(&self) -> CelebrationFamilies {
-        if self.celebrations.single().is_some() {
+        let random =
+            self.celebrations == CelebrationFamilies::CLASSIC || self.celebrations.is_empty();
+        if !random {
             return self.celebrations;
         }
         CelebrationFamilies {

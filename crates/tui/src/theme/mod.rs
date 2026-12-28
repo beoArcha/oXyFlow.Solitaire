@@ -96,6 +96,22 @@ impl ThemeId {
         manifest::builtin_palette(self)
     }
 
+    /// Whether the background is light. A custom theme counts as dark, like the one it falls back to.
+    pub const fn is_light(self) -> bool {
+        match self {
+            ThemeId::Light | ThemeId::SnowyHolidays | ThemeId::MiamiDay => true,
+            ThemeId::Dark
+            | ThemeId::HighContrast
+            | ThemeId::Monokai
+            | ThemeId::Dracula
+            | ThemeId::Nord
+            | ThemeId::Gruvbox
+            | ThemeId::FireworksEve
+            | ThemeId::TokyoNight
+            | ThemeId::Custom => false,
+        }
+    }
+
     /// The minimum WCAG contrast ratio of every pair in [`TEXT_PAIRS`].
     pub const fn contrast_target(self) -> f32 {
         match self {

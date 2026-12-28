@@ -433,3 +433,6 @@ playing = "In riproduzione: {piece}   {time} / {length}"
 stopped = "Nessun brano in riproduzione."
 key_hint = "{keys}: {action}"
 next_field = "Campo successivo"
+
+[season]
+winter_holidays = "Feste d’inverno"

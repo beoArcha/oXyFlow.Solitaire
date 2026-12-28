@@ -433,3 +433,6 @@ playing = "Suena: {piece}   {time} / {length}"
 stopped = "No suena nada."
 key_hint = "{keys}: {action}"
 next_field = "Campo siguiente"
+
+[season]
+winter_holidays = "Fiestas de invierno"

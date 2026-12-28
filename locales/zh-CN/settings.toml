@@ -433,3 +433,6 @@ playing = "播放中：{piece}   {time} / {length}"
 stopped = "当前没有播放。"
 key_hint = "{keys}: {action}"
 next_field = "下一项"
+
+[season]
+winter_holidays = "冬季节日"
