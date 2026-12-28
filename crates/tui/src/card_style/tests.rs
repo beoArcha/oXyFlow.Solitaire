@@ -267,7 +267,7 @@ fn some_suits_with_a_font_key_and_some_without_is_rejected() {
 
 #[test]
 fn a_registry_code_point_outside_the_font_range_is_rejected() {
-    for code in ["E6BB", "E700", "0041", "zzzz"] {
+    for code in ["E3FF", "E5F0", "E6BB", "E700", "0041", "zzzz"] {
         let text = format!("[glyphs]\n\"fronts/test/a\" = \"{code}\"\n");
         let result = manifest::Registry::parse(&text);
         assert!(
@@ -275,6 +275,27 @@ fn a_registry_code_point_outside_the_font_range_is_rejected() {
             "{code}"
         );
     }
+}
+
+#[test]
+fn a_registry_code_point_of_a_season_is_accepted() {
+    for code in ["E400", "E5EF"] {
+        let text = format!("[glyphs]\n\"seasons/test/a-l\" = \"{code}\"\n");
+        assert!(manifest::Registry::parse(&text).is_ok(), "{code}");
+    }
+}
+
+#[test]
+fn both_halves_of_a_season_picture_are_one_cell_wide_in_ratatui() {
+    for code in SEASON_FIRST..=SEASON_LAST {
+        let half = char::from_u32(code).expect("a character").to_string();
+        assert_eq!(ratatui::text::Span::raw(&half).width(), 1, "U+{code:04X}");
+    }
+    let area = ratatui::layout::Rect::new(0, 0, 3, 1);
+    let mut buffer = ratatui::buffer::Buffer::empty(area);
+    buffer.set_string(0, 0, "\u{E400}\u{E401}x", ratatui::style::Style::new());
+    let symbols: Vec<&str> = (0..3).map(|x| buffer[(x, 0)].symbol()).collect();
+    assert_eq!(symbols, ["\u{E400}", "\u{E401}", "x"]);
 }
 
 #[test]

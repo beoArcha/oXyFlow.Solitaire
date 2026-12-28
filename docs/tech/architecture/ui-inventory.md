@@ -432,7 +432,9 @@ are two sets: club, diamond, heart and spade, and baton, coin, cup and sword for
     never installs it.
   - Low vision raises the font to at least 24 pixels (`LOW_VISION_MIN_FONT_SIZE`).
 - The card font is `assets/fonts/oXySolMono-Regular.ttf`, built by `cargo xtask fonts`. In another terminal the player installs
-  and selects it, and the graphics check asks whether the glyphs look right.
+  and selects it, and the graphics check asks whether the glyphs look right. `assets/fonts/oXySolSymbols-Regular.ttf` has the glyphs
+  alone, for a player who keeps a font of their own ([tooling.md](tooling.md#oxysol-symbols-behind-a-font-of-the-player)). Both fonts
+  hold the pictures of the seasons in U+E400 to U+E5EF; the game does not draw them yet.
 
 ---
 

@@ -1,9 +1,11 @@
-"""Builds the oXySol Mono card font: the Cascadia Mono base plus the card glyph SVGs (D-06, T-16).
+"""Builds the two fonts of the game from the same glyph SVGs.
+
+oXySol Mono is the Cascadia Mono base plus the glyphs; oXySol Symbols (symbols_font.py) is the glyphs alone.
 
 Run only by `cargo xtask fonts`, which checks the registry and passes one `--glyph KEY CODE_POINT SVG`
 per registry key that has art. Python is needed for this command alone.
 
-The SVG frame and the outline rules follow the style guide of M-19…M-24 (docs/task_list/micro.md).
+The SVG frame and the outline rules are described in docs/tech/architecture/tooling.md.
 """
 
 import argparse
@@ -22,6 +24,7 @@ try:
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     from fontTools.svgLib.path import parse_path
     from fontTools.ttLib import TTFont
+    from symbols_font import build_symbols
 except ImportError as missing:
     print(
         f"error: Python package `{missing.name}` is missing; install the pinned versions with "
@@ -36,15 +39,17 @@ ASCENT = 1900
 DESCENT = 480
 CELL = (1200, 2380)
 MOSAIC = (2400, 4760)
-SAFE_AREA = (60, 60, 1140, 2320)
-CODE_MIN = 0xE6BC
-CODE_MAX = 0xE6FF
+PAIR = (2400, 2380)
+PADDING = 60
+CODE_RANGES = ((0xE6BC, 0xE6FF), (0xE400, 0xE5EF))
 FAMILY = "oXySol Mono"
 UNIQUE_ID = "oXySolMono-Regular;oXySol build"
 COPYRIGHT_LINE = ' Card glyphs: Copyright (c) 2026 Marcin "beoArcha" Stefan. MIT License.'
 SVG_PATH = "{http://www.w3.org/2000/svg}path"
 SVG_ROOT = "{http://www.w3.org/2000/svg}svg"
 QUADRANTS = {"tl": (0, 0), "tr": (1200, 0), "bl": (0, 2380), "br": (1200, 2380)}
+HALVES = {"l": (0, 0), "r": (1200, 0)}
+PREVIEW_LETTER = ord("A")
 NAMES = ((1, FAMILY), (3, UNIQUE_ID), (4, "oXySol Mono Regular"), (6, "oXySolMono-Regular"), (16, FAMILY))
 PREVIEW_SIZES = ((6, 12), (10, 24), None)
 FORBIDDEN_DECLARATIONS = ((b"<!doctype", "<!DOCTYPE"), (b"<!entity", "<!ENTITY"))
@@ -65,8 +70,22 @@ def is_front(key):
     return key.startswith("fronts/")
 
 
+def is_pair(key):
+    return key.startswith("seasons/")
+
+
+def piece_origin(key):
+    """The place of the cell of this key in its drawing, or None when the drawing is one cell."""
+    suffix = key.rsplit("-", 1)[-1]
+    if is_mosaic(key):
+        return QUADRANTS[suffix]
+    return HALVES[suffix] if is_pair(key) else None
+
+
 def cell_size(key):
-    return MOSAIC if is_mosaic(key) else CELL
+    if is_mosaic(key):
+        return MOSAIC
+    return PAIR if is_pair(key) else CELL
 
 
 def local_name(tag):
@@ -128,13 +147,11 @@ def outline_of(shape):
 def check_inside(path, key, bounds):
     if bounds is None:
         raise BuildError(path, "the glyph has no ink")
-    if is_front(key) and not is_mosaic(key):
-        x0, y0, x1, y1 = SAFE_AREA
-        area = "safe area"
-    else:
-        x0, y0 = 0, 0
-        x1, y1 = cell_size(key)
-        area = "box"
+    width, height = cell_size(key)
+    padded = is_pair(key) or (is_front(key) and not is_mosaic(key))
+    padding = PADDING if padded else 0
+    x0, y0, x1, y1 = padding, padding, width - padding, height - padding
+    area = "safe area" if padded else "box"
     xmin, ymin, xmax, ymax = bounds
     if xmin < x0 or ymin < y0 or xmax > x1 or ymax > y1:
         raise BuildError(
@@ -170,11 +187,11 @@ def rectangle(x0, y0, x1, y1):
     return shape
 
 
-def cut_quadrant(shape, corner):
-    x0, y0 = QUADRANTS[corner]
+def cut_cell(shape, origin):
+    x0, y0 = origin
     window = rectangle(x0, y0, x0 + CELL[0], y0 + CELL[1])
     piece = pathops.op(shape, window, pathops.PathOp.INTERSECTION, fix_winding=True, keep_starting_points=False)
-    return piece, (x0, y0)
+    return piece
 
 
 def outline_glyph(shape, origin):
@@ -250,20 +267,30 @@ def sample_html(code_point, size):
     return cell_html(code_point, width, height, width * UPM / ADVANCE)
 
 
-def mosaic_html(pieces, size):
+def mosaic_html(pieces, size, columns_count=2):
     cells = []
     for code_point in pieces:
         cells.append(sample_html(code_point, size) if code_point is not None else "")
-    columns = "" if size is None else f' style="grid-template-columns:repeat(2,{size[0]}px)"'
+    width = "auto" if size is None else f"{size[0]}px"
+    columns = f' style="grid-template-columns:repeat({columns_count},{width})"'
     return f'<div class="grid"{columns}>' + "".join(cells) + "</div>"
+
+
+def pair_html(pieces, size):
+    """One picture of a season after a letter for scale; the empty cell keeps them apart."""
+    return mosaic_html([PREVIEW_LETTER, ord(" "), *pieces], size, 4)
 
 
 def preview_rows(glyphs):
     rows = []
     mosaics = {}
+    pairs = {}
     for key, code_point in sorted(glyphs):
         if is_mosaic(key):
             mosaics.setdefault(key.rsplit("-", 1)[0], {})[key.rsplit("-", 1)[1]] = code_point
+            continue
+        if is_pair(key):
+            pairs.setdefault(key.rsplit("-", 1)[0], []).append(code_point)
             continue
         samples = "".join(f"<td>{sample_html(code_point, size)}</td>" for size in PREVIEW_SIZES)
         rows.append(f"<tr><th>{html.escape(key)}</th><td>U+{code_point:04X}</td>{samples}</tr>")
@@ -272,6 +299,10 @@ def preview_rows(glyphs):
         codes = ", ".join(f"U+{code:04X}" for code in pieces if code is not None)
         samples = "".join(f"<td>{mosaic_html(pieces, size)}</td>" for size in PREVIEW_SIZES)
         rows.append(f"<tr><th>{html.escape(stem)}-(tl, tr, bl, br)</th><td>{codes}</td>{samples}</tr>")
+    for stem, pieces in sorted(pairs.items()):
+        codes = ", ".join(f"U+{code:04X}" for code in pieces)
+        samples = "".join(f"<td>{pair_html(pieces, size)}</td>" for size in PREVIEW_SIZES)
+        rows.append(f"<tr><th>{html.escape(stem)}-(l, r)</th><td>{codes}</td>{samples}</tr>")
     return rows
 
 
@@ -311,7 +342,7 @@ th, td {{ border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-a
 <body>
 <h1>oXySol Mono card glyphs</h1>
 <p>Solid black on white. Each sample is one cell at 6 × 12 px, 10 × 24 px, or large (96 px font size).
-Mosaics are shown as a 2 × 2 block.</p>
+Mosaics are shown as a 2 × 2 block, the pictures of the seasons as two cells after a letter.</p>
 {body}
 </body></html>
 """
@@ -324,8 +355,8 @@ def parse_glyph_arguments(entries):
             code_point = int(code_text, 16)
         except ValueError as error:
             raise BuildError(key, f"code point `{code_text}` is not hexadecimal") from error
-        if not CODE_MIN <= code_point <= CODE_MAX:
-            raise BuildError(key, f"code point U+{code_point:04X} lies outside U+E6BC–U+E6FF")
+        if not any(first <= code_point <= last for first, last in CODE_RANGES):
+            raise BuildError(key, f"code point U+{code_point:04X} lies outside U+E6BC–U+E6FF and U+E400–U+E5EF")
         parsed.append((key, code_point, Path(svg)))
     return parsed
 
@@ -337,11 +368,15 @@ def build(args):
     built = []
     for key, code_point, svg in parse_glyph_arguments(args.glyph):
         shape = read_shape(svg, key)
-        origin = (0, 0)
-        if is_mosaic(key):
-            shape, origin = cut_quadrant(shape, key.rsplit("-", 1)[1])
-        built.append((f"uni{code_point:04X}", code_point, outline_glyph(shape, origin), key))
-    add_glyphs(font, [(name, code_point, glyph) for name, code_point, glyph, _ in built])
+        origin = piece_origin(key)
+        if origin is not None:
+            shape = cut_cell(shape, origin)
+        built.append((f"uni{code_point:04X}", code_point, outline_glyph(shape, origin or (0, 0)), key))
+    glyphs = [(name, code_point, glyph) for name, code_point, glyph, _ in built]
+    symbols = Path(args.symbols)
+    symbols.parent.mkdir(parents=True, exist_ok=True)
+    build_symbols(symbols, glyphs, font["head"].created)
+    add_glyphs(font, glyphs)
     rename_family(font)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -351,13 +386,14 @@ def build(args):
         out.read_bytes(),
         [(key, code_point) for _, code_point, _, key in built],
     )
-    print(f"built {out} with {len(built)} card glyph(s)")
+    print(f"built {out} and {symbols} with {len(built)} glyph(s)")
 
 
 def parse_args(argv):
-    parser = argparse.ArgumentParser(description="Build the oXySol Mono card font.")
+    parser = argparse.ArgumentParser(description="Build oXySol Mono and oXySol Symbols.")
     parser.add_argument("--base", required=True, help="the Cascadia Mono base font")
-    parser.add_argument("--out", required=True, help="the font to write")
+    parser.add_argument("--out", required=True, help="the complete font to write, oXySol Mono")
+    parser.add_argument("--symbols", required=True, help="the font of glyphs alone to write, oXySol Symbols")
     parser.add_argument("--preview", required=True, help="the contact sheet to write")
     parser.add_argument(
         "--glyph",

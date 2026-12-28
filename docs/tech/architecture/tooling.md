@@ -1,25 +1,102 @@
 # Build tools and quality gates
 
-How the card font is built and which commands gate a change. Part of the [architecture contract](README.md).
+How the two fonts are built and which commands gate a change. Part of the [architecture contract](README.md).
 
 ## Contents
 
-- [Card font build (`cargo xtask fonts`)](#card-font-build-cargo-xtask-fonts)
+- [Font build (`cargo xtask fonts`)](#font-build-cargo-xtask-fonts)
+  - [How a season adds a picture](#how-a-season-adds-a-picture)
+  - [oXySol Symbols behind a font of the player](#oxysol-symbols-behind-a-font-of-the-player)
+  - [The font list and the scripts that install fonts](#the-font-list-and-the-scripts-that-install-fonts)
 - [Quality gates](#quality-gates)
 
-## Card font build (`cargo xtask fonts`)
+## Font build (`cargo xtask fonts`)
 
-`cargo xtask fonts` writes `assets/fonts/oXySolMono-Regular.ttf` (family `oXySol Mono`, D-06, T-16): the base
-`assets/fonts/base/CascadiaMono.ttf` (Cascadia Mono 2407.24, OFL 1.1, see `assets/fonts/NOTICE.md`) plus every
-card glyph SVG under `assets/cards/{fronts,backs}/<style>/glyphs/`. The registry `assets/cards/codepoints.toml`
-maps each key `<fronts|backs>/<style>/<name>` to one code point in U+E6BC–U+E6FF; Rust checks it (unique, in
-range, every SVG has an entry, an entry without an SVG is skipped with a note) and runs `xtask/fonts/build_font.py`
-with Python 3.11 or newer and the versions pinned in `xtask/fonts/requirements.txt` (`fontTools`, `skia-pathops`).
-Python is used by this command only, never by `cargo build`, `cargo test` or `cargo xtask check`. The same command
-writes the contact sheet `target/fonts/preview.html`. Two runs give identical bytes.
+`cargo xtask fonts` writes two fonts from the same drawings (D-06, T-16, T-118):
+
+| Font | File in `assets/fonts/` | Content | Licence |
+|---|---|---|---|
+| `oXySol Mono` | `oXySolMono-Regular.ttf` | the base `base/CascadiaMono.ttf` (Cascadia Mono 2407.24) with every glyph of the game | OFL 1.1, as the base |
+| `oXySol Symbols` | `oXySolSymbols-Regular.ttf` | the same glyphs at the same code points and nothing else: no letter, digit, space or box drawing | MIT, as the artwork |
+
+`oXySol Mono` is for a terminal that shows one font only, above all the classic Windows console. `oXySol Symbols` stands
+behind a font that the player keeps ([how](#oxysol-symbols-behind-a-font-of-the-player)). Both use the cell of
+Cascadia Mono: 2048 units per em, advance 1200, ascent 1900, descent 480. `assets/fonts/NOTICE.md` has the licences.
+
+The SVGs are in `assets/cards/{fronts,backs}/<style>/glyphs/` and `assets/cards/seasons/<season>/glyphs/`. The registry
+`assets/cards/codepoints.toml` maps each key to one code point; every key is for both fonts:
+
+| Range | For | Keys |
+|---|---|---|
+| U+E6BC–U+E6FF (68) | cards | `<fronts\|backs>/<style>/<name>` |
+| U+E400–U+E5EF (496) | seasons, a block of 16 for each; U+E590–U+E5EF is free for later ones | `seasons/<season>/<name>-l` and `-r`, `backs/<season>/<name>` |
+
+Rust checks the registry and runs `xtask/fonts/build_font.py` with Python 3.11 or newer and the versions pinned in
+`xtask/fonts/requirements.txt` (`fontTools`, `skia-pathops`). It refuses a code point that is outside the ranges, used twice or
+in the block of another season, a season picture without two neighbouring halves, and an SVG without a key. A key without an SVG
+is reserved and skipped with a note. `xtask/tests/fixtures/fonts/assigned.tsv` pins the meaning of every assigned code point,
+and a test compares the character maps of the committed fonts with the drawings. Python is used by this command only, never by
+`cargo build`, `cargo test` or `cargo xtask check`. The same command writes the contact sheet `target/fonts/preview.html`. Two
+runs give identical bytes.
+
+### How a season adds a picture
+
+1. The names and code points of every season of the accepted list are in the registry already. A picture that is not in it takes the
+   next free code points of the block of its season, one line there and the same line in `assigned.tsv`.
+2. Draw `assets/cards/seasons/<season>/glyphs/<name>.svg` with the `<name>` of the key without `-l` or `-r`. The builder cuts it at
+   x = 1200 into the two cells. A card back is `assets/cards/backs/<season>/glyphs/tile.svg` (one cell, `0 0 1200 2380`, seamless
+   at all four edges) and `mosaic.svg` (`0 0 2400 4760`); its folder also needs a `style.toml`.
+3. Rules of a picture: `viewBox="0 0 2400 2380"`; ink inside x 60…2340 and y 60…2320; only `<path>` with `d` and at most
+   `fill="#000"`, no strokes, no transforms, whole shapes joined to outlines; a hole is wound against its shape. At a cell of
+   6 × 12 pixels one pixel is about 200 units: no line or gap that matters is thinner than about 170, and the silhouette alone must
+   say what it is.
+4. Run `cargo xtask fonts` and look at `target/fonts/preview.html`, where each picture stands after a letter at 6 × 12 pixels, at
+   10 × 24 and large. Commit the SVG with both fonts. When two branches drew pictures, the fonts conflict: take either side
+   and run the command again.
+
+The program writes a picture as its two characters next to each other. Ratatui and the terminal give each a width of one cell, so
+the picture takes two cells and nothing in the layout is special.
+
+### oXySol Symbols behind a font of the player
+
+A terminal asks a second font for a character that the first one does not have. How it finds that font differs. The ranges for a
+setting that needs them are `U+E400-U+E5EF` and `U+E6BC-U+E6FF`. The table says what the documentation of each terminal states
+(read on 2026-12-28), and what is known from its source or not known at all; none of it was tried on a real terminal here.
+
+| Terminal | Second font | How |
+|---|---|---|
+| Windows Terminal 1.21 or newer | setting | `"font": { "face": "Cascadia Mono, oXySol Symbols" }`: later fonts are asked for what the first one lacks |
+| classic Windows console | no | GDI draws it with one font and no fallback; use `oXySol Mono` |
+| kitty (Linux, macOS) | setting | `symbol_map U+E400-U+E5EF,U+E6BC-U+E6FF oXySol Symbols` in `kitty.conf` |
+| WezTerm (all systems) | setting | `config.font = wezterm.font_with_fallback { 'My Font', 'oXySol Symbols' }`; after its list it also asks the system for a font, so it may work without |
+| Ghostty (Linux, macOS) | setting | a second line `font-family = oXySol Symbols`, or `font-codepoint-map = U+E400-U+E5EF,U+E6BC-U+E6FF=oXySol Symbols` |
+| foot (Linux) | by itself | it asks the list of fontconfig last; to be sure of the font: `font=My Font:size=12, oXySol Symbols:size=12` |
+| xterm (Linux) | by itself, with a TrueType font | it asks the list of fontconfig; `XTerm*faceName: My Font,oXySol Symbols` names the second font. Bitmap fonts have no second one |
+| GNOME Terminal and other VTE terminals (Linux) | by itself, not stated by the terminal | its settings have one font. VTE draws with Pango, whose documentation says that other fonts of the system are used for missing characters |
+| Konsole (Linux) | by itself, not stated for these characters | its settings have one font, and one for emoji. Qt, which draws it, documents that it looks for another font when a character is missing |
+| Alacritty (Linux) | by itself, from its source | its manual has no setting for a second font; its font library asks the sorted list of fontconfig |
+| Alacritty (macOS) | not verified | no setting; from its source it asks only the list that Core Text gives and Apple Symbols. `oXySol Mono` is the sure way |
+| iTerm2 (macOS) | setting | Settings, Profiles, Text: turn on the non-ASCII font, then add `oXySol Symbols` for the two ranges in Special Exceptions. As the non-ASCII font itself it would also be asked for letters with accents and for frames, which it does not have |
+| Terminal.app (macOS) | not verified | Apple documents one font for a profile and says nothing about a second one. `oXySol Mono` is the sure way |
+| Linux text console, without a desktop | no | it shows a bitmap font of at most 512 glyphs, loaded with `setfont`; neither font can be used there |
+
+Where the terminal chooses the second font by itself, another installed font with the same code points can come first, for example
+Font Awesome in its own numbering; a setting that names `oXySol Symbols` avoids it. Sources:
+[Windows Terminal](https://devblogs.microsoft.com/commandline/windows-terminal-preview-1-21-release/),
+[Windows console](https://devblogs.microsoft.com/commandline/windows-command-line-unicode-and-utf-8-output-text-buffer/),
+[kitty](https://sw.kovidgoyal.net/kitty/conf/), [WezTerm](https://wezterm.org/config/fonts.html),
+[Ghostty](https://ghostty.org/docs/config/reference), [foot](https://codeberg.org/dnkl/foot/src/branch/master/doc/foot.ini.5.scd),
+[xterm](https://invisible-island.net/xterm/manpage/xterm.html), [Pango](https://docs.gtk.org/Pango/func.attr_fallback_new.html),
+[Konsole](https://invent.kde.org/utilities/konsole/-/blob/master/doc/manual/index.docbook), [Qt](https://doc.qt.io/qt-6/qfont.html),
+[Alacritty](https://alacritty.org/config-alacritty.html) and its [font library](https://github.com/alacritty/crossfont),
+[iTerm2](https://iterm2.com/documentation-preferences-profiles-text.html),
+[Terminal.app](https://support.apple.com/guide/terminal/trmltxt/mac),
+[console_codes(4)](https://man7.org/linux/man-pages/man4/console_codes.4.html).
+
+### The font list and the scripts that install fonts
 
 The single font list `packaging/fonts/fonts.tsv` (tab-separated columns: `file`, `family`, `registry_name`,
-`source`, `archive_path`) names every shipped font file. `cargo xtask release files` reads it to pack each font,
+`source`, `archive_path`) names every shipped font file; `oXySol Symbols` is not in it yet. `cargo xtask release files` reads it to pack each font,
 `fonts/fonts.tsv`, and the per-user helper script (`fonts.ps1` on Windows, `fonts.sh` on Linux and macOS) next to
 the executable in portable archives. Both scripts read `fonts/fonts.tsv` (`archive_path`) in the portable archive
 or `fonts.tsv` (`source`) from `packaging/fonts/` in the repository and unpacked source archives. They install,

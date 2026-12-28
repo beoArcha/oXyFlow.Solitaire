@@ -22,17 +22,28 @@ mod embedded {
     include!(concat!(env!("OUT_DIR"), "/card_styles.rs"));
 }
 
-/// First code point of the oXySol card font.
+/// First code point of the cards in the oXySol fonts.
 pub const FONT_FIRST: u32 = 0xE6BC;
-/// Last code point of the oXySol card font.
+/// Last code point of the cards in the oXySol fonts.
 pub const FONT_LAST: u32 = 0xE6FF;
+/// First code point of the seasons, their pictures and their card backs.
+pub const SEASON_FIRST: u32 = 0xE400;
+/// Last code point of the seasons.
+pub const SEASON_LAST: u32 = 0xE5EF;
+
+/// Whether the oXySol fonts may have a glyph at this code point.
+fn is_font_code(code: u32) -> bool {
+    (FONT_FIRST..=FONT_LAST).contains(&code) || (SEASON_FIRST..=SEASON_LAST).contains(&code)
+}
 
 /// Why a style or the glyph registry was rejected.
 #[derive(Debug, thiserror::Error)]
 pub enum CardStyleError {
     #[error("the glyph registry cannot be read")]
     Registry(#[source] toml::de::Error),
-    #[error("registry entry `{key}` has the code point `{code}`, which is not in U+E6BC to U+E6FF")]
+    #[error(
+        "registry entry `{key}` has the code point `{code}`, which is not in U+E6BC to U+E6FF or U+E400 to U+E5EF"
+    )]
     RegistryCode { key: String, code: String },
     #[error("style `{id}` cannot be read")]
     Toml {

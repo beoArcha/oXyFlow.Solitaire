@@ -1157,7 +1157,7 @@ Front style and back style are selected independently (`Settings::front_style`,
 Use Area glyphs from the oXySol card font), `Unicode`, `Ascii` — described by the style's `style.toml`.
 `crates/tui/build.rs` embeds every style folder and `codepoints.toml`, so a new folder needs no code change;
 `card_style::CardStyles::embedded()` reads them once, resolves the font keys through the registry (a code point
-outside U+E6BC–U+E6FF or an unknown key rejects the style), checks the symbols (Unicode: WGL4; ASCII: one
+outside U+E6BC–U+E6FF and U+E400–U+E5EF or an unknown key rejects the style), checks the symbols (Unicode: WGL4; ASCII: one
 lowercase letter per suit) and the color tokens (a front: `card_red` or `card_black`; a back: any token), and
 leaves a style that fails out with a log line. A front gives per suit a name key, an optional font glyph, the
 Unicode symbol, the ASCII letter and a color token; `[ranks]` replaces the localized labels of ace and court

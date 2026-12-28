@@ -1,8 +1,15 @@
 [glyphs]
 "fronts/international/spade" = "E6BC"
 "backs/lattice/tile" = "E6D8"
+"seasons/winter-holidays/present-l" = "E40A"
+"seasons/winter-holidays/present-r" = "E40B"
 
 [[reserved]]
 first = "E6BD"
 last = "E6FF"
 use = "test registry: every other slot"
+
+[[season]]
+id = "winter-holidays"
+first = "E400"
+last = "E40F"

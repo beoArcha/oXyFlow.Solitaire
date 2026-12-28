@@ -1,16 +1,26 @@
-//! The card glyph registry `assets/cards/codepoints.toml`: keys, code points and reserved ranges (D-06, T-16).
+//! The glyph registry `assets/cards/codepoints.toml`: keys, code points, reserved ranges and the block
+//! of each season.
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::ops::RangeInclusive;
 use std::path::Path;
 
-use super::FontsError;
+use super::{FontsError, PAIR_HALVES, SEASONS_GROUP};
 
-const FIRST_CODE: u32 = 0xE6BC;
-const LAST_CODE: u32 = 0xE6FF;
+#[cfg(test)]
+mod tests;
 
-/// Registry keys (`<fronts|backs>/<style>/<name>`) and their code points.
+const CARD_CODES: RangeInclusive<u32> = 0xE6BC..=0xE6FF;
+const SEASON_CODES: RangeInclusive<u32> = 0xE400..=0xE5EF;
+const RANGES: &str = "U+E6BC–U+E6FF or U+E400–U+E5EF";
+const GROUPS: [&str; 3] = ["fronts", "backs", SEASONS_GROUP];
+
+/// Registry keys (`<fronts|backs|seasons>/<style>/<name>`) and their code points.
 pub type Glyphs = BTreeMap<String, u32>;
+
+/// The code points of each season, by its id.
+type Blocks = BTreeMap<String, RangeInclusive<u32>>;
 
 pub fn read_registry(path: &Path) -> Result<Glyphs, FontsError> {
     let text = fs::read_to_string(path).map_err(|source| FontsError::Io {
@@ -21,163 +31,163 @@ pub fn read_registry(path: &Path) -> Result<Glyphs, FontsError> {
 }
 
 pub fn parse_registry(path: &Path, text: &str) -> Result<Glyphs, FontsError> {
+    parse(text).map_err(|reason| FontsError::Registry {
+        path: path.to_owned(),
+        reason,
+    })
+}
+
+fn parse(text: &str) -> Result<Glyphs, String> {
     let table: toml::Table = text
         .parse()
-        .map_err(|error| registry_error(path, format!("not valid TOML: {error}")))?;
-    let entries = table
-        .get("glyphs")
+        .map_err(|error| format!("not valid TOML: {error}"))?;
+    let blocks = season_blocks(table.get("season"))?;
+    let glyphs = unique_glyphs(table.get("glyphs"), &blocks)?;
+    check_pairs(&glyphs)?;
+    check_reserved(table.get("reserved"))?;
+    Ok(glyphs)
+}
+
+fn unique_glyphs(entries: Option<&toml::Value>, blocks: &Blocks) -> Result<Glyphs, String> {
+    let entries = entries
         .and_then(toml::Value::as_table)
-        .ok_or_else(|| registry_error(path, "there is no [glyphs] table".to_owned()))?;
+        .ok_or_else(|| "there is no [glyphs] table".to_owned())?;
     let mut glyphs = Glyphs::new();
-    let mut owners: BTreeMap<u32, String> = BTreeMap::new();
+    let mut owners: BTreeMap<u32, &str> = BTreeMap::new();
     for (key, value) in entries {
-        if !valid_key(key) {
-            return Err(registry_error(
-                path,
-                format!("`{key}` is not `<fronts|backs>/<style>/<name>` in lowercase ASCII"),
-            ));
-        }
-        let code = value.as_str().and_then(parse_code).ok_or_else(|| {
-            registry_error(
-                path,
-                format!("`{key}` needs a hexadecimal code point within U+E6BC–U+E6FF"),
-            )
-        })?;
-        if let Some(other) = owners.insert(code, key.clone()) {
-            return Err(registry_error(
-                path,
-                format!("`{key}` and `{other}` both use U+{code:04X}; a code point is used once"),
+        let code = checked_code(key, value, blocks)?;
+        if let Some(other) = owners.insert(code, key) {
+            return Err(format!(
+                "`{key}` and `{other}` both use U+{code:04X}; a code point is used once"
             ));
         }
         glyphs.insert(key.clone(), code);
     }
-    check_reserved(path, table.get("reserved"))?;
     Ok(glyphs)
 }
 
-fn check_reserved(path: &Path, reserved: Option<&toml::Value>) -> Result<(), FontsError> {
-    let Some(reserved) = reserved else {
-        return Ok(());
-    };
-    let ranges = reserved.as_array().ok_or_else(|| {
-        registry_error(path, "[[reserved]] must be an array of tables".to_owned())
+fn checked_code(key: &str, value: &toml::Value, blocks: &Blocks) -> Result<u32, String> {
+    let (group, style) = split_key(key).ok_or_else(|| {
+        format!("`{key}` is not `<fronts|backs|seasons>/<style>/<name>` in lowercase ASCII")
     })?;
-    if ranges.iter().all(reserved_range_is_valid) {
+    let code = value
+        .as_str()
+        .and_then(parse_code)
+        .ok_or_else(|| format!("`{key}` needs a hexadecimal code point within {RANGES}"))?;
+    let of_a_season = group == SEASONS_GROUP || SEASON_CODES.contains(&code);
+    let in_its_block = blocks.get(style).is_some_and(|block| block.contains(&code));
+    if of_a_season && !in_its_block {
+        return Err(format!(
+            "`{key}` has U+{code:04X}, which is not in the block of a [[season]] `{style}`"
+        ));
+    }
+    Ok(code)
+}
+
+/// A picture of a season is one drawing over two cells, so both halves exist and stand side by side.
+fn check_pairs(glyphs: &Glyphs) -> Result<(), String> {
+    let [left, right] = PAIR_HALVES;
+    for (key, code) in glyphs {
+        if !key.starts_with(SEASONS_GROUP) {
+            continue;
+        }
+        let complete = if let Some(name) = key.strip_suffix(left) {
+            glyphs.get(&format!("{name}{right}")) == Some(&(code + 1))
+        } else if let Some(name) = key.strip_suffix(right) {
+            glyphs.contains_key(&format!("{name}{left}"))
+        } else {
+            false
+        };
+        if !complete {
+            return Err(format!(
+                "`{key}` needs both halves, `<name>{left}` and `<name>{right}`, at two code points in a row"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn season_blocks(seasons: Option<&toml::Value>) -> Result<Blocks, String> {
+    let mut blocks = Blocks::new();
+    for season in tables(seasons, "season")? {
+        let id = season
+            .get("id")
+            .and_then(toml::Value::as_str)
+            .filter(|id| valid_name(id));
+        let range = code_range(season)
+            .filter(|(first, last)| SEASON_CODES.contains(first) && SEASON_CODES.contains(last));
+        let (Some(id), Some((first, last))) = (id, range) else {
+            return Err(
+                "a [[season]] needs an `id` in lowercase ASCII, and `first` and `last` within U+E400–U+E5EF"
+                    .to_owned(),
+            );
+        };
+        let taken = blocks.iter().find(|(other, block)| {
+            *other == id || (first <= *block.end() && *block.start() <= last)
+        });
+        if let Some((other, _)) = taken {
+            return Err(format!(
+                "the [[season]] `{id}` overlaps the [[season]] `{other}`"
+            ));
+        }
+        blocks.insert(id.to_owned(), first..=last);
+    }
+    Ok(blocks)
+}
+
+fn check_reserved(reserved: Option<&toml::Value>) -> Result<(), String> {
+    if tables(reserved, "reserved")?
+        .into_iter()
+        .all(|range| code_range(range).is_some())
+    {
         Ok(())
     } else {
-        Err(registry_error(
-            path,
-            "a [[reserved]] range needs `first` and `last` code points within U+E6BC–U+E6FF, first ≤ last"
-                .to_owned(),
+        Err(format!(
+            "a [[reserved]] range needs `first` and `last` code points within {RANGES}, first ≤ last"
         ))
     }
 }
 
-fn reserved_range_is_valid(range: &toml::Value) -> bool {
-    let Some(table) = range.as_table() else {
-        return false;
+fn tables<'a>(value: Option<&'a toml::Value>, name: &str) -> Result<Vec<&'a toml::Table>, String> {
+    let Some(value) = value else {
+        return Ok(Vec::new());
     };
-    let first = table
-        .get("first")
-        .and_then(toml::Value::as_str)
-        .and_then(parse_code);
-    let last = table
-        .get("last")
-        .and_then(toml::Value::as_str)
-        .and_then(parse_code);
-    matches!((first, last), (Some(first), Some(last)) if first <= last)
+    value
+        .as_array()
+        .and_then(|items| items.iter().map(toml::Value::as_table).collect())
+        .ok_or_else(|| format!("[[{name}]] must be an array of tables"))
 }
 
-fn registry_error(path: &Path, reason: String) -> FontsError {
-    FontsError::Registry {
-        path: path.to_owned(),
-        reason,
-    }
+fn code_range(table: &toml::Table) -> Option<(u32, u32)> {
+    let code = |name: &str| {
+        table
+            .get(name)
+            .and_then(toml::Value::as_str)
+            .and_then(parse_code)
+    };
+    let (first, last) = (code("first")?, code("last")?);
+    let one_range = SEASON_CODES.contains(&first) == SEASON_CODES.contains(&last);
+    (first <= last && one_range).then_some((first, last))
 }
 
 fn parse_code(text: &str) -> Option<u32> {
     let code = u32::from_str_radix(text, 16).ok()?;
-    (FIRST_CODE..=LAST_CODE).contains(&code).then_some(code)
+    (CARD_CODES.contains(&code) || SEASON_CODES.contains(&code)).then_some(code)
 }
 
-fn valid_key(key: &str) -> bool {
+/// The group and the style of a well-formed key.
+fn split_key(key: &str) -> Option<(&str, &str)> {
     let parts: Vec<&str> = key.split('/').collect();
-    matches!(
-        parts.as_slice(),
-        [group, style, name] if matches!(*group, "fronts" | "backs") && valid_name(style) && valid_name(name)
-    )
+    match parts.as_slice() {
+        [group, style, name] if GROUPS.contains(group) && valid_name(style) && valid_name(name) => {
+            Some((group, style))
+        }
+        _ => None,
+    }
 }
 
 pub(super) fn valid_name(name: &str) -> bool {
     let mut chars = name.chars();
     chars.next().is_some_and(|first| first.is_ascii_lowercase())
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{FontsError, parse_registry};
-    use std::path::Path;
-
-    const SEED_REGISTRY: &str = include_str!("../../../assets/cards/codepoints.toml");
-
-    fn registry_path() -> &'static Path {
-        Path::new("codepoints.toml")
-    }
-
-    #[test]
-    fn test_gate_real_registry_parses_and_keeps_core_keys() {
-        let glyphs = parse_registry(registry_path(), SEED_REGISTRY).unwrap();
-
-        assert_eq!(glyphs.get("fronts/international/spade"), Some(&0xE6BC));
-        assert_eq!(glyphs.get("fronts/italian/coin"), Some(&0xE6C7));
-        assert_eq!(glyphs.get("fronts/international/king"), Some(&0xE6D2));
-        assert_eq!(glyphs.get("backs/ornament/mosaic-br"), Some(&0xE6E1));
-    }
-
-    #[test]
-    fn test_synthetic_registry_counts_its_entries() {
-        let text = "[glyphs]\n\"fronts/international/spade\" = \"E6BC\"\n\"fronts/international/heart\" = \"E6BD\"\n";
-
-        let glyphs = parse_registry(registry_path(), text).unwrap();
-
-        assert_eq!(glyphs.len(), 2);
-    }
-
-    #[test]
-    fn test_registry_rejects_code_point_outside_range() {
-        let text = "[glyphs]\n\"fronts/international/spade\" = \"E6BB\"\n";
-        assert!(rejection(text).contains("U+E6BC–U+E6FF"));
-        let plane16 = "[glyphs]\n\"fronts/international/spade\" = \"10E6C0\"\n";
-        assert!(rejection(plane16).contains("fronts/international/spade"));
-    }
-
-    #[test]
-    fn test_registry_rejects_duplicate_code_point() {
-        let text = "[glyphs]\n\"fronts/international/spade\" = \"E6BC\"\n\"fronts/international/heart\" = \"E6BC\"\n";
-        let reason = rejection(text);
-        assert!(reason.contains("both use U+E6BC"), "{reason}");
-    }
-
-    #[test]
-    fn test_registry_rejects_bad_key() {
-        let text = "[glyphs]\n\"fronts/International/spade\" = \"E6BC\"\n";
-        assert!(rejection(text).contains("fronts/International/spade"));
-        let wrong_group = "[glyphs]\n\"tiles/international/spade\" = \"E6BC\"\n";
-        assert!(rejection(wrong_group).contains("tiles/international/spade"));
-    }
-
-    #[test]
-    fn test_registry_needs_glyphs_table_and_valid_reserved_ranges() {
-        assert!(rejection("title = \"x\"\n").contains("[glyphs]"));
-        let reversed = "[glyphs]\n\"backs/lattice/tile\" = \"E6D8\"\n\n[[reserved]]\nfirst = \"E6FF\"\nlast = \"E6E0\"\n";
-        assert!(rejection(reversed).contains("[[reserved]]"));
-    }
-
-    fn rejection(text: &str) -> String {
-        match parse_registry(registry_path(), text) {
-            Err(FontsError::Registry { reason, .. }) => reason,
-            other => panic!("expected a registry error, got {other:?}"),
-        }
-    }
 }
