@@ -116,7 +116,7 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
   - Golf and TriPeaks: their code already meets the CCN and duplication aims (Golf 165 lines, 24.5 %; TriPeaks 189 lines,
     22.3 %). Measure their `Unknown` count and time on seeds 0-199 against T-100 and change them only if that shows a gain
     in verdicts or time; otherwise the PR says so and leaves them alone.
-- **Pull requests (estimate):** **a** the shared steps of Klondike and Yukon; **b** the measurement of Golf and TriPeaks.
+- **Pull requests (estimate):** **a** the shared steps of Klondike and Yukon (done); **b** the measurement of Golf and TriPeaks.
 - **Acceptance:** identical verdicts and node counts on seeds 0-199 for every variant it touches; `size_of` of every stored
   code not larger; `solver_perf.rs` at most 5 % slower by median; `solver_memory.rs` passes; no `solver_models/*` file of 100 lines
   or more above 45 % duplication.
@@ -732,7 +732,7 @@ Rules for each card of this section:
 - **Scope:** every tab, the quick options, the player window and the questions of the settings are looked at in each language on real screens:
   cut or wrapped texts, a wrong or unclear word, a name that differs between two screens, the wrong form of address. Faults of the
   layout that show in one language only are fixed for all.
-- **Pull requests:** **a…o** one for each of the fifteen languages.
+- **Pull requests:** **a…o** one for each of the fifteen languages. Done: Polish.
 - **Acceptance:** pictures of every tab at 100 × 30 in each language, looked at; the tests for text widths pass; a list of what was changed.
 
 ## Comfort of playing (2026-12-26)
@@ -987,7 +987,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Problem:** the Windows installer and the Linux packages install oXySol Mono. The scripts `install.ps1` and `install.sh` do not speak of it, and the
   portable archive has the font only as a file. The Windows uninstaller leaves the font behind.
 - **Scope:** one list names the font files; every way to install reads it.
-  - **a — Portable archive:** a small `fonts.ps1` or `fonts.sh` next to the game installs or removes the fonts for the current user, without administrator
+  - **a — Portable archive (done):** a small `fonts.ps1` or `fonts.sh` next to the game installs or removes the fonts for the current user, without administrator
     rights. It says what it will do and asks first.
   - **b — `install.ps1` and `install.sh`:** after the game they ask whether to install the fonts too; only Yes does it. They call the script of part a.
   - **c — Installer and packages:** both fonts, with the same choice as today; the uninstaller asks whether to remove them.
