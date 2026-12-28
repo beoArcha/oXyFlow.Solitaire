@@ -44,7 +44,7 @@ fn pip_bounds(size: CardSize) -> (u16, u16) {
     match (size.width, size.height) {
         (13, 11) => (3, 7),
         (11, 9) => (2, 6),
-        (9, 7) => (3, 5),
+        (9, 7) => (3, 6),
         _ => (2, 3),
     }
 }
@@ -69,7 +69,12 @@ fn is_pip_char(ch: char, mode: GlyphMode) -> bool {
     match mode {
         GlyphMode::Font => is_pua(ch) || matches!(ch, '█' | '▀' | '▄'),
         GlyphMode::Unicode => matches!(ch, '█' | '▀' | '▄'),
-        GlyphMode::Ascii => matches!(ch, '#' | '/' | '\\' | '^' | 'v' | '<' | '>'),
+        GlyphMode::Ascii => {
+            matches!(
+                ch,
+                '#' | '/' | '\\' | '^' | 'v' | '<' | '>' | '|' | '(' | ')'
+            )
+        }
     }
 }
 

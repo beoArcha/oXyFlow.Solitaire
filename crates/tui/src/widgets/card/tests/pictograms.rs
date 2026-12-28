@@ -15,7 +15,7 @@ const LATIN_FRONTS: [&str; 3] = ["italian", "portuguese", "spanish"];
 const DRAWN_SCALES: [((u16, u16), Scale); 3] = [
     ((13, 11), Scale::Large),
     ((11, 9), Scale::Large),
-    ((9, 7), Scale::Small),
+    ((9, 7), Scale::Medium),
 ];
 const PORTUGUESE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

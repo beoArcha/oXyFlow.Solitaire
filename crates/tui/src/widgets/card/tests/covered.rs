@@ -22,7 +22,7 @@ fn sample_cards() -> [Card; 4] {
 fn pip_scale(size: (u16, u16)) -> Option<Scale> {
     match size {
         (13, 11) | (11, 9) => Some(Scale::Large),
-        (9, 7) => Some(Scale::Small),
+        (9, 7) => Some(Scale::Medium),
         _ => None,
     }
 }
@@ -31,7 +31,7 @@ fn pip_bottom(size: (u16, u16)) -> u16 {
     match size {
         (13, 11) => 7,
         (11, 9) => 6,
-        (9, 7) => 5,
+        (9, 7) => 6,
         _ => 3,
     }
 }
