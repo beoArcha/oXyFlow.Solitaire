@@ -37,5 +37,5 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 
 ## Opcje zasad
 
-- **TriPeaks: Król i As**
-  - Nie sąsiadują — Król i as nie sąsiadują ze sobą, więc nie ma przejścia przez koniec: na króla pasuje tylko dama, a na asa tylko dwójka.
+- **Król i As**
+  - Nie łączą się — Król i as nie sąsiadują ze sobą, więc nie ma przejścia przez koniec: na króla pasuje tylko dama, a na asa tylko dwójka.

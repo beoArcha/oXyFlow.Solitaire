@@ -121,7 +121,7 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
                 list.iter().any(|line| is_focused_row(line, *field)),
                 "{tab:?} {field:?}"
             );
-            seen.insert(t(field.label_key()).into_owned());
+            seen.insert(field.label_key());
             h.press(KeyCode::Down);
         }
     }

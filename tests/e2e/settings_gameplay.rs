@@ -17,7 +17,7 @@ use crate::support::board::{assert_hidden, assert_shown, folder, returning};
 use crate::support::harness::{Harness, STANDARD_SIZE, Setup};
 use crate::support::play::Hand;
 use crate::support::settings::{
-    click_row, focus_row, focused_row, ink, labels, muted, open_settings, value,
+    click_row, focus_row, focused_row, ink, labels, muted, open_settings, rows, value,
 };
 
 type Input = fn(&mut Harness);
@@ -37,16 +37,16 @@ const GAMEPLAY_ROWS: [&str; 9] = [
 ];
 
 const OPTION_ROWS: [&str; 10] = [
-    "Klondike: stock passes",
-    "Klondike: empty column takes",
-    "Spider: dealing a row",
-    "FreeCell, Baker's Game: cells",
-    "Golf: King and Ace",
-    "Golf: after a King",
-    "TriPeaks: King and Ace",
-    "Canfield: stock draw",
-    "Canfield: column moves",
-    "La Belle Lucie: extra move",
+    "Stock passes",
+    "Empty column takes",
+    "Dealing a row",
+    "Free cells",
+    "King and Ace",
+    "After a King",
+    "King and Ace",
+    "Stock draw",
+    "Column moves",
+    "Extra move (merci)",
 ];
 
 const SYSTEM_ROWS: [&str; 5] = [
@@ -140,12 +140,13 @@ fn j_set_12_every_game_option_goes_round_all_its_values() {
     let mut h = returning(|_| {}).open(folder.path());
     open_settings(&mut h, "Rules");
     for label in OPTION_ROWS {
-        focus_row(&mut h, label);
-        let start = value(&mut h, label);
+        h.press(KeyCode::Down);
+        assert_eq!(focused_row(&mut h).as_deref(), Some(label));
+        let start = focused_value(&mut h);
         h.press(KeyCode::Right);
-        assert_ne!(value(&mut h, label), start);
+        assert_ne!(focused_value(&mut h), start);
         assert_ne!(h.saved_settings().game_options, GameOptions::DEFAULT);
-        h.press_until(KeyCode::Right, |h| value(h, label) == start);
+        h.press_until(KeyCode::Right, |h| focused_value(h) == start);
         assert_eq!(h.saved_settings().game_options, GameOptions::DEFAULT);
     }
 }
@@ -156,9 +157,11 @@ fn j_set_12_the_game_options_stay_for_the_next_run() {
     let mut h = returning(|_| {}).open(folder.path());
     open_settings(&mut h, "Rules");
     let chosen = OPTION_ROWS.map(|label| {
-        let start = value_in_view(&mut h, label);
-        Hand::Mouse.step(&mut h, label, true);
-        let chosen = value(&mut h, label);
+        h.press(KeyCode::Down);
+        assert_eq!(focused_row(&mut h).as_deref(), Some(label));
+        let start = focused_value(&mut h);
+        click_focused_next(&mut h);
+        let chosen = focused_value(&mut h);
         assert_ne!(chosen, start, "{label}");
         chosen
     });
@@ -166,15 +169,37 @@ fn j_set_12_the_game_options_stay_for_the_next_run() {
     let mut h = Setup::default().open(folder.path());
     open_settings(&mut h, "Rules");
     assert_eq!(
-        OPTION_ROWS.map(|label| value_in_view(&mut h, label)),
+        OPTION_ROWS.map(|label| {
+            h.press(KeyCode::Down);
+            assert_eq!(focused_row(&mut h).as_deref(), Some(label));
+            focused_value(&mut h)
+        }),
         chosen
     );
 }
 
-/// The value of the row `label`, scrolled into the list first.
-fn value_in_view(h: &mut Harness, label: &str) -> String {
-    focus_row(h, label);
-    value(h, label)
+fn focused_value(h: &mut Harness) -> String {
+    rows(h)
+        .into_iter()
+        .find(|row| row.focused)
+        .expect("a row has focus")
+        .value
+}
+
+fn click_focused_next(h: &mut Harness) {
+    let (row, line) = h
+        .lines()
+        .into_iter()
+        .enumerate()
+        .find(|(_, line)| line.contains("► ") && line.contains(" .."))
+        .expect("focused row is drawn");
+    let col = line[..line.rfind('►').expect("right arrow")]
+        .chars()
+        .count();
+    h.click(
+        u16::try_from(col).expect("row fits u16"),
+        u16::try_from(row).expect("screen fits u16"),
+    );
 }
 
 #[test]

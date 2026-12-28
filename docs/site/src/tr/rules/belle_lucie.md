@@ -36,5 +36,5 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **La Belle Lucie: ek hamle**
-  - Gömülü bir kart, bir kez — Oyun başına iki kez Shift+D tuşuna basın veya yeniden dağıtım alanına tıklayın; kalan kartları toplayıp karıştırın ve üçerli yeniden dağıtın. Son yeniden dağıtımdan sonra gömülü bir kartı bir kez çıkarabilirsiniz (merci).
+- **Ek hamle (merci)**
+  - 1 gömülü kart, bir kez — Oyun başına iki kez Shift+D tuşuna basın veya yeniden dağıtım alanına tıklayın; kalan kartları toplayıp karıştırın ve üçerli yeniden dağıtın. Son yeniden dağıtımdan sonra gömülü bir kartı bir kez çıkarabilirsiniz (merci).

@@ -41,5 +41,5 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **Pavouk: rozdání řady**
-  - I s prázdným sloupcem — Balíček rozdá po jedné kartě na každý sloupec, i když je sloupec prázdný.
+- **Rozdání řady**
+  - Povolit prázdný sloupec — Balíček rozdá po jedné kartě na každý sloupec, i když je sloupec prázdný.

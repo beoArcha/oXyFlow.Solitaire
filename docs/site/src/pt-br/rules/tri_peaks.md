@@ -37,5 +37,5 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 
 ## Opções das regras
 
-- **TriPeaks: Rei e Ás**
-  - Não vizinhos — O rei e o ás não são vizinhos, então não há volta: sobre um rei só vai uma dama, e sobre um ás só um 2.
+- **Rei e Ás**
+  - Não se ligam — O rei e o ás não são vizinhos, então não há volta: sobre um rei só vai uma dama, e sobre um ás só um 2.

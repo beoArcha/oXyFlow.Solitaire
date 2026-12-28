@@ -37,7 +37,7 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **Golf: King and Ace**
-  - Adjacent — King and ace wrap around: an ace or a queen goes onto a king, and a king or a 2 goes onto an ace.
-- **Golf: after a King**
-  - Nothing (harder) — A king and an ace are not neighbors, and a king on the waste ends the chain: nothing goes onto a king, and only a 2 goes onto an ace.
+- **King and Ace**
+  - Can be joined — King and ace wrap around: an ace or a queen goes onto a king, and a king or a 2 goes onto an ace.
+- **After a King**
+  - Play stops (harder) — A king and an ace are not neighbors, and a king on the waste ends the chain: nothing goes onto a king, and only a 2 goes onto an ace.

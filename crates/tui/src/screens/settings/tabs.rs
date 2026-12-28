@@ -10,6 +10,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::options::Field;
+use super::rules_rows;
 use super::season_rows;
 use super::tab_fields;
 use super::tab_lines::TabLines;
@@ -47,17 +48,15 @@ listed_enum! {
 }
 
 static LINES: LazyLock<[TabLines; Tab::ALL.len()]> = LazyLock::new(|| {
-    Tab::ALL.map(|tab| {
-        TabLines::new(match tab {
-            Tab::Display => tab_fields::display(),
-            Tab::Cards => tab_fields::cards(),
-            Tab::Sound => tab_fields::sound(),
-            Tab::Popular => tab_fields::popular(),
-            Tab::Gameplay => tab_fields::gameplay(),
-            Tab::Rules => tab_fields::rules(),
-            Tab::Seasons => season_rows::sections(SEASONS),
-            Tab::System => tab_fields::system(),
-        })
+    Tab::ALL.map(|tab| match tab {
+        Tab::Display => TabLines::new(tab_fields::display()),
+        Tab::Cards => TabLines::new(tab_fields::cards()),
+        Tab::Sound => TabLines::new(tab_fields::sound()),
+        Tab::Popular => TabLines::new(tab_fields::popular()),
+        Tab::Gameplay => TabLines::new(tab_fields::gameplay()),
+        Tab::Rules => rules_rows::lines(None),
+        Tab::Seasons => TabLines::new(season_rows::sections(SEASONS)),
+        Tab::System => TabLines::new(tab_fields::system()),
     })
 });
 

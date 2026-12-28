@@ -41,7 +41,7 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **Canfield: kaarten trekken**
-  - Per 1 — De stapel draait één kaart per keer naar de aflegstapel. Is hij leeg, dan keert hij onbeperkt terug.
-- **Canfield: kolommen verplaatsen**
+- **Kaarten trekken**
+  - 1 kaart tegelijk — De stapel draait één kaart per keer naar de aflegstapel. Is hij leeg, dan keert hij onbeperkt terug.
+- **Kolommen verplaatsen**
   - Deel van kolom — Elke geldige reeks bovenaan een kolom mag naar een andere kolom verplaatsen.

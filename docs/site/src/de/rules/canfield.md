@@ -41,7 +41,7 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 ## Regeloptionen
 
-- **Canfield: Karten ziehen**
-  - 1 ziehen — Der Talon legt jeweils eine Karte offen ab. Ist der Talon leer, wird der Stapel beliebig oft umgedreht.
-- **Canfield: Spalten bewegen**
+- **Karten ziehen**
+  - 1 Karte auf einmal — Der Talon legt jeweils eine Karte offen ab. Ist der Talon leer, wird der Stapel beliebig oft umgedreht.
+- **Spalten bewegen**
   - Teil einer Spalte — Jede geordnete Reihe vom oberen Ende einer Spalte darf auf eine andere Spalte bewegt werden.

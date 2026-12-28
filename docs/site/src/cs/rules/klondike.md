@@ -42,8 +42,8 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **Klondike: průchody balíčkem**
-  - 3 — Když je balíček prázdný, odkládací hromádka se vrátí do balíčku, což umožňuje celkem 3 průchody balíčkem.
-  - 1 — Povolen je jen 1 průchod balíčkem: když balíček dojde, odkládací hromádka se do něj nevrací.
-- **Klondike: na prázdný sloupec**
+- **Průchody balíčkem**
+  - 3 průchody celkem — Když je balíček prázdný, odkládací hromádka se vrátí do balíčku, což umožňuje celkem 3 průchody balíčkem.
+  - 1 průchod, bez návratu — Povolen je jen 1 průchod balíčkem: když balíček dojde, odkládací hromádka se do něj nevrací.
+- **Na prázdný sloupec**
   - Libovolná karta — Řada odkrytých karet v pořadí se přesunuje dohromady. Libovolná karta nebo řada smí na prázdný sloupec.

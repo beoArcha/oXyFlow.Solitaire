@@ -37,5 +37,5 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **TriPeaks: král a eso**
-  - Nesousední — Král a eso nejsou sousedé, takže přechod přes konec není: na krále jde jen dáma a na eso jen dvojka.
+- **Král a eso**
+  - Nelze spojit — Král a eso nejsou sousedé, takže přechod přes konec není: na krále jde jen dáma a na eso jen dvojka.

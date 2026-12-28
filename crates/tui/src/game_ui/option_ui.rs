@@ -241,12 +241,12 @@ mod tests {
     }
 
     #[test]
-    fn every_value_reads_as_it_did_before_in_the_row_and_in_the_header() {
+    fn every_value_reads_as_expected_in_the_row_and_in_the_header() {
         set_locale(Locale::EnUs);
         let expected: [Expected; 10] = [
             Expected {
                 id: OptionId::KlondikePasses,
-                values: &["Unlimited", "3", "1"],
+                values: &["Unlimited passes", "3 passes total", "1 pass, no recycle"],
                 header: &[None, Some("3 stock passes"), Some("1 stock pass")],
             },
             Expected {
@@ -256,12 +256,17 @@ mod tests {
             },
             Expected {
                 id: OptionId::SpiderDealEmpty,
-                values: &["Columns filled first", "Even with an empty column"],
+                values: &["Fill columns first", "Allow empty columns"],
                 header: &[None, Some("Deal with empty column")],
             },
             Expected {
                 id: OptionId::FreeCellCells,
-                values: &["4", "3", "2", "1"],
+                values: &[
+                    "4 free cells",
+                    "3 free cells",
+                    "2 free cells",
+                    "1 free cell",
+                ],
                 header: &[
                     None,
                     Some("3 free cells"),
@@ -271,22 +276,22 @@ mod tests {
             },
             Expected {
                 id: OptionId::GolfWrap,
-                values: &["Not adjacent", "Adjacent"],
+                values: &["Cannot be joined", "Can be joined"],
                 header: &[None, Some("King–Ace adjacent")],
             },
             Expected {
                 id: OptionId::GolfKingStops,
-                values: &["Queen may follow", "Nothing (harder)"],
+                values: &["Play goes on", "Play stops (harder)"],
                 header: &[None, Some("Nothing on a King")],
             },
             Expected {
                 id: OptionId::TriPeaksNoWrap,
-                values: &["Adjacent", "Not adjacent"],
+                values: &["Can be joined", "Cannot be joined"],
                 header: &[None, Some("King–Ace not adjacent")],
             },
             Expected {
                 id: OptionId::CanfieldDrawOne,
-                values: &["Draw 3", "Draw 1"],
+                values: &["3 cards at a time", "1 card at a time"],
                 header: &[None, Some("Draw 1")],
             },
             Expected {
@@ -296,7 +301,7 @@ mod tests {
             },
             Expected {
                 id: OptionId::BelleLucieMerci,
-                values: &["None", "One buried card, once"],
+                values: &["No extra move", "1 buried card, once"],
                 header: &[None, Some("Merci on")],
             },
         ];

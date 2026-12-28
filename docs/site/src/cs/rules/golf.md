@@ -37,7 +37,7 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **Golf: král a eso**
-  - Sousední — Král a eso přecházejí přes konec: na krále jde eso nebo dáma a na eso král nebo dvojka.
-- **Golf: po králi**
-  - Nic (těžší) — Král a eso nejsou sousedé a král na odkládací hromádce řetěz ukončuje: na krále nejde nic a na eso jde jen dvojka.
+- **Král a eso**
+  - Lze spojit — Král a eso přecházejí přes konec: na krále jde eso nebo dáma a na eso král nebo dvojka.
+- **Po králi**
+  - Hra se zastaví (těžší) — Král a eso nejsou sousedé a král na odkládací hromádce řetěz ukončuje: na krále nejde nic a na eso jde jen dvojka.

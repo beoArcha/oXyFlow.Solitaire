@@ -1,4 +1,5 @@
 use super::options::Field;
+use super::rules_rows;
 use crate::console::{CardFontState, FontFacts};
 use crate::game_ui::option_ui::option_ui;
 use crate::i18n::t;
@@ -48,13 +49,14 @@ impl Field {
     pub fn describe(self, facts: FontFacts) -> String {
         let key = match self {
             Field::Season(season) => return season.describe(),
+            Field::GameOption(option) => return rules_rows::option_description(option),
+            Field::WinnableOnly => return rules_rows::winnable_description(),
             Field::LowVision => low_vision_key(facts),
             Field::ConsoleFont => console_font_key(facts),
             Field::Font(font) => font.description_key_for(facts),
             Field::WindowSize => window_size_key(facts),
             Field::Aid(..)
             | Field::Sound(..)
-            | Field::GameOption(..)
             | Field::Language
             | Field::Theme
             | Field::ColorVision
@@ -74,7 +76,6 @@ impl Field {
             | Field::AuraStyle
             | Field::AuraSize
             | Field::Priority
-            | Field::WinnableOnly
             | Field::ExportView
             | Field::ExportFormat
             | Field::FullScreen

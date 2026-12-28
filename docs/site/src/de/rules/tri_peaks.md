@@ -37,5 +37,5 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 ## Regeloptionen
 
-- **TriPeaks: König und Ass**
-  - Nicht benachbart — König und Ass sind keine Nachbarn, es gibt also keinen Übergang: Auf einen König passt nur eine Dame, auf ein Ass nur eine 2.
+- **König und Ass**
+  - Nicht verbindbar — König und Ass sind keine Nachbarn, es gibt also keinen Übergang: Auf einen König passt nur eine Dame, auf ein Ass nur eine 2.

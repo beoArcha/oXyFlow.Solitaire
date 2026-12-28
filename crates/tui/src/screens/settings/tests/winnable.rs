@@ -87,7 +87,8 @@ fn the_winnable_row_is_explained_in_the_description_in_every_locale_at_100_by_30
         };
         h.app.apply(Effect::Apply(settings));
         focus_in_tab(&mut h, Tab::Rules, Field::WinnableOnly);
-        let description = normalized(&t("settings.desc.winnable_only"));
+        let description =
+            normalized(&Field::WinnableOnly.describe(crate::app::FontFacts::default()));
         assert!(
             crate::test_support::contains_wrapped(&h.text(), &description),
             "{locale:?} at 100x30: {}",

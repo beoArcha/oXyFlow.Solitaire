@@ -37,7 +37,7 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **Golf: kung och ess**
-  - Intill — Kung och ess är intill varandra och rullar runt: ett ess eller en dam går på en kung, och en kung eller en tvåa går på ett ess.
-- **Golf: efter en kung**
-  - Inget (svårare) — En kung och ett ess är inte intill varandra, och en kung på kasthögen avslutar kedjan: ingenting går på en kung, och endast en tvåa går på ett ess.
+- **Kung och ess**
+  - Går ihop — Kung och ess är intill varandra och rullar runt: ett ess eller en dam går på en kung, och en kung eller en tvåa går på ett ess.
+- **Efter en kung**
+  - Spelet stannar (svårt) — En kung och ett ess är inte intill varandra, och en kung på kasthögen avslutar kedjan: ingenting går på en kung, och endast en tvåa går på ett ess.

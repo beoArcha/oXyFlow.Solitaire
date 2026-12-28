@@ -41,7 +41,7 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 ## Opciones de las reglas
 
-- **Canfield: robo del mazo**
-  - De 1 en 1 — El mazo voltea una carta cada vez al descarte. Al agotarse, vuelve sin límite.
-- **Canfield: mover columnas**
+- **Robo del mazo**
+  - 1 carta a la vez — El mazo voltea una carta cada vez al descarte. Al agotarse, vuelve sin límite.
+- **Mover columnas**
   - Parte de columna — Cualquier serie ordenada en lo alto de una columna puede moverse a otra columna.

@@ -37,5 +37,5 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 ## Opciones de las reglas
 
-- **TriPeaks: Rey y As**
-  - No contiguos — El rey y el as no son vecinos, así que no hay vuelta: sobre un rey solo va una reina, y sobre un as solo un 2.
+- **Rey y As**
+  - No se unen — El rey y el as no son vecinos, así que no hay vuelta: sobre un rey solo va una reina, y sobre un as solo un 2.

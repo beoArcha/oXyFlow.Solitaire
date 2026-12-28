@@ -41,7 +41,7 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 
 ## Opções das regras
 
-- **Canfield: compra do monte**
-  - Comprar 1 — O monte vira uma carta por vez no descarte. Quando acaba, o descarte volta ao monte sem limite.
-- **Canfield: mover colunas**
+- **Compra do monte**
+  - 1 carta por vez — O monte vira uma carta por vez no descarte. Quando acaba, o descarte volta ao monte sem limite.
+- **Mover colunas**
   - Parte da coluna — Qualquer sequência ordenada do topo de uma coluna pode mover para outra coluna.

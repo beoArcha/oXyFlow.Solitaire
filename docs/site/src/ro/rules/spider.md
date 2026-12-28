@@ -41,5 +41,5 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **Spider: împărțirea unui rând**
-  - Chiar cu coloană goală — Pachetul împarte câte o carte pe fiecare coloană, chiar și când o coloană este goală.
+- **Împărțirea unui rând**
+  - Permite coloană goală — Pachetul împarte câte o carte pe fiecare coloană, chiar și când o coloană este goală.

@@ -5,7 +5,6 @@ use super::tab_lines::Heading;
 #[cfg(test)]
 use super::tabs::Tab;
 use crate::audio::MusicGenre;
-use crate::game_ui::option_ui::all_option_defs;
 use crate::settings::Aid;
 
 /// Rows that belong together, and the heading above them.
@@ -156,17 +155,6 @@ pub(super) fn gameplay() -> Vec<Section> {
             "settings.heading.side_panels",
             &[Field::Aid(Aid::GuidePanel), Field::Aid(Aid::MovesPanel)],
         ),
-    ]
-}
-
-pub(super) fn rules() -> Vec<Section> {
-    let options: Vec<Field> = all_option_defs()
-        .iter()
-        .map(|def| Field::GameOption(def.id))
-        .collect();
-    vec![
-        plain(&[Field::WinnableOnly]),
-        titled("settings.heading.next_game", &options),
     ]
 }
 

@@ -27,6 +27,7 @@ mod list_stays;
 mod low_vision;
 mod preview;
 mod reset;
+mod rules_tab;
 mod screen;
 mod scrollbar;
 mod seasons;

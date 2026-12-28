@@ -36,5 +36,5 @@ Déplace les 52 cartes sur les quatre fondations en montant chaque couleur de l'
 
 ## Options des règles
 
-- **La Belle Lucie : coup en plus**
-  - Une carte enfouie, une fois — Deux fois par partie, appuie sur Shift+D ou clique sur l'emplacement de redistribution pour rassembler, mélanger et redistribuer par trois. Après la dernière redistribution, tu peux extraire une carte enfouie une fois (merci).
+- **Coup en plus (merci)**
+  - 1 carte enfouie, une fois — Deux fois par partie, appuie sur Shift+D ou clique sur l'emplacement de redistribution pour rassembler, mélanger et redistribuer par trois. Après la dernière redistribution, tu peux extraire une carte enfouie une fois (merci).

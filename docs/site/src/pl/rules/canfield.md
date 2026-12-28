@@ -41,7 +41,7 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 
 ## Opcje zasad
 
-- **Canfield: dobieranie z talii**
-  - Po 1 karcie — Talia wykłada po jednej karcie na stos odrzuconych. Po wyczerpaniu talii stos odrzuconych odwraca się bez limitu.
-- **Canfield: przenoszenie kolumn**
+- **Dobieranie z talii**
+  - 1 karta naraz — Talia wykłada po jednej karcie na stos odrzuconych. Po wyczerpaniu talii stos odrzuconych odwraca się bez limitu.
+- **Przenoszenie kolumn**
   - Część kolumny — Na inną kolumnę można przenieść dowolną poprawną sekwencję z wierzchu kolumny.

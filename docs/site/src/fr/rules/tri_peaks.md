@@ -37,5 +37,5 @@ Retire les 28 cartes des trois pics en les jouant sur la défausse.
 
 ## Options des règles
 
-- **TriPeaks : Roi et As**
-  - Pas voisins — Le roi et l'as ne sont pas voisins, donc pas de bouclage : seule une dame va sur un roi, et seul un 2 sur un as.
+- **Roi et As**
+  - Ne se lient pas — Le roi et l'as ne sont pas voisins, donc pas de bouclage : seule une dame va sur un roi, et seul un 2 sur un as.

@@ -18,6 +18,7 @@ mod playing;
 mod preview;
 mod priority_row;
 mod reset;
+mod rules_rows;
 mod season_columns;
 mod season_rows;
 mod season_text;
@@ -44,6 +45,7 @@ use self::options::{Field, SoundField};
 use self::plan::{Places, Plan, list_box_width, plan};
 pub(crate) use self::season_text::{changes_text, last_day_text};
 use self::sound_rows::SLIDER_ROWS;
+use self::tab_lines::TabLines;
 pub use self::tabs::Tab;
 use self::tabs::{TabBar, draw_tabs};
 use self::typed_value::TypedValue;
@@ -84,6 +86,7 @@ pub struct SettingsScreen {
     tab: Tab,
     focus: [usize; Tab::ALL.len()],
     first_shown: [usize; Tab::ALL.len()],
+    rules_lines: Option<TabLines>,
     board_scale: Option<BoardScale>,
     tab_bar: Option<TabBar>,
     rows: Vec<(usize, Rect)>,
@@ -113,6 +116,7 @@ impl SettingsScreen {
     pub(crate) fn reset_to_popular(&mut self) {
         self.focus = [0; Tab::ALL.len()];
         self.first_shown = [0; Tab::ALL.len()];
+        self.rules_lines = None;
         self.switch_tab(Tab::Popular);
     }
 
@@ -142,8 +146,28 @@ impl SettingsScreen {
         (self.tab, self.focus_index(), self.focused_field())
     }
 
-    fn active_fields(&self) -> &'static [Field] {
-        self.tab.fields()
+    fn ensure_rules_lines(&mut self, ctx: &ViewCtx<'_>) {
+        if self.tab == Tab::Rules && self.rules_lines.is_none() {
+            let current = ctx.saved.map(|saved| saved.variant.rules().family());
+            self.rules_lines = Some(rules_rows::lines(current));
+        }
+    }
+
+    fn tab_lines(&self, tab: Tab) -> &TabLines {
+        if tab == Tab::Rules
+            && let Some(lines) = &self.rules_lines
+        {
+            return lines;
+        }
+        tab.lines()
+    }
+
+    fn active_lines(&self) -> &TabLines {
+        self.tab_lines(self.tab)
+    }
+
+    fn active_fields(&self) -> &[Field] {
+        self.active_lines().fields()
     }
 
     fn focus_index(&self) -> usize {
@@ -156,6 +180,9 @@ impl SettingsScreen {
     }
 
     fn switch_tab(&mut self, tab: Tab) {
+        if tab != self.tab && tab == Tab::Rules {
+            self.rules_lines = None;
+        }
         self.tab = tab;
         self.arrows = None;
         self.values.clear();
@@ -249,9 +276,10 @@ impl SettingsScreen {
 
     /// The plan of `tab` in `area` and the columns of its list box.
     fn plan_of(&self, tab: Tab, area: Rect, ctx: &ViewCtx<'_>) -> (Plan, u16) {
-        let lines = tab.lines().lines().len();
+        let tab_lines = self.tab_lines(tab);
+        let lines = tab_lines.lines().len();
         let typed = self.typed.as_ref();
-        let columns = list_width(tab, area.width, typed, self.board_scale, ctx);
+        let columns = list_width(tab, tab_lines, area.width, typed, self.board_scale, ctx);
         let body_rows = area.height.saturating_sub(CHROME_ROWS);
         let planned = if tab.has_preview() {
             plan(area.width, body_rows, columns, lines)
@@ -265,11 +293,12 @@ impl SettingsScreen {
     /// Draws the title, the tab bar, the active tab's rows, the preview pane (or hidden note), the
     /// note line, the description, the reason line and the key hints.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        self.ensure_rules_lines(ctx);
         self.repair_focus(ctx);
-        let fields = self.active_fields();
-        let lines = self.tab.lines();
+        let focus = self.focus_index();
+        let tab_index = self.tab.index();
         let plans = Tab::ALL.map(|tab| self.plan_of(tab, area, ctx));
-        let (plan, list_box) = plans[self.tab.index()];
+        let (plan, list_box) = plans[tab_index];
         let tallest = tallest_rows(&plans);
         let (_, below_rows) = plan.rows();
         let band_rows = tallest - below_rows;
@@ -304,27 +333,37 @@ impl SettingsScreen {
         ])
         .areas(area);
 
-        let focus = self.focus_index();
         let shown = usize::from(plan.list_rows);
-        let tab_index = self.tab.index();
-        let total = lines.lines().len();
-        let focus_line = lines.line_of(focus);
-        let last_reachable = fields
-            .iter()
-            .rposition(|field| !is_blocked(*field, ctx))
-            .map_or(total.saturating_sub(1), |index| lines.line_of(index));
-        self.first_shown[tab_index] = first_shown(
-            total,
-            (lines.top_of(focus_line), focus_line),
-            shown,
-            self.first_shown[tab_index],
-            last_reachable,
-        );
-        draw_title(frame, title_area, shown < total, focus, fields.len(), ctx);
+        let current_first = self.first_shown[tab_index];
+        let (total, field_count, new_first) = {
+            let lines = self.active_lines();
+            let fields = lines.fields();
+            let total = lines.lines().len();
+            let focus_line = lines.line_of(focus);
+            let last_reachable = fields
+                .iter()
+                .rposition(|field| !is_blocked(*field, ctx))
+                .map_or(total.saturating_sub(1), |index| lines.line_of(index));
+            let next_first = first_shown(
+                total,
+                (lines.top_of(focus_line), focus_line),
+                shown,
+                current_first,
+                last_reachable,
+            );
+            (total, fields.len(), next_first)
+        };
+        self.first_shown[tab_index] = new_first;
+        draw_title(frame, title_area, shown < total, focus, field_count, ctx);
         self.tab_bar = Some(draw_tabs(frame, tab_area, self.tab, ctx));
 
         let block = block_width(&plans);
         let places = Places::new(plan.pane, (list_box, block), (list_area, below_area));
+        let lines = self
+            .rules_lines
+            .as_ref()
+            .filter(|_| self.tab == Tab::Rules)
+            .unwrap_or_else(|| self.tab.lines());
         let drawn = draw_list(
             frame,
             Rect {

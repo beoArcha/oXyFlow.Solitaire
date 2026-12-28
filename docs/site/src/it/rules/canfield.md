@@ -41,7 +41,7 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 
 ## Opzioni delle regole
 
-- **Canfield: pesca dal mazzo**
-  - Pesca 1 — Il mazzo gira una carta alla volta sugli scarti. Quando finisce, gli scarti tornano nel mazzo senza limiti.
-- **Canfield: mosse di colonna**
+- **Pesca dal mazzo**
+  - 1 carta alla volta — Il mazzo gira una carta alla volta sugli scarti. Quando finisce, gli scarti tornano nel mazzo senza limiti.
+- **Mosse di colonna**
   - Parte di colonna — Qualsiasi sequenza ordinata dalla cima di una colonna può spostarsi su un'altra colonna.

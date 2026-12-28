@@ -42,8 +42,8 @@ Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construit
 
 ## Options des règles
 
-- **Klondike : passages de la pioche**
-  - 3 — Quand la pioche est vide, la défausse est retournée pour reformer la pioche, pour 3 passages dans la pioche au total.
-  - 1 — Un seul passage dans la pioche est permis : quand la pioche est vide, la défausse ne retourne pas dans la pioche.
-- **Klondike : sur colonne vide**
+- **Passages de la pioche**
+  - 3 passages au total — Quand la pioche est vide, la défausse est retournée pour reformer la pioche, pour 3 passages dans la pioche au total.
+  - 1 passage, sans retour — Un seul passage dans la pioche est permis : quand la pioche est vide, la défausse ne retourne pas dans la pioche.
+- **Sur colonne vide**
   - Toute carte — Une suite ordonnée de cartes visibles se déplace ensemble. N'importe quelle carte ou suite peut aller sur une colonne vide.

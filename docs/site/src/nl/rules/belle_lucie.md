@@ -36,5 +36,5 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **La Belle Lucie: extra zet**
-  - Eén bedolven kaart, één keer — Druk twee keer per spel op Shift+D of klik op de plek voor herdeling om te verzamelen, te schudden en in drieën opnieuw te delen. Na de laatste herdeling mag je één keer één bedolven kaart pakken (merci).
+- **Extra zet (merci)**
+  - 1 bedolven kaart, eens — Druk twee keer per spel op Shift+D of klik op de plek voor herdeling om te verzamelen, te schudden en in drieën opnieuw te delen. Na de laatste herdeling mag je één keer één bedolven kaart pakken (merci).

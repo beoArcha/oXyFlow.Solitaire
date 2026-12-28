@@ -41,5 +41,5 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **Spider: sıra dağıtma**
-  - Boş sütunla bile — Deste bir sütun boşken bile her sütuna bir kart dağıtır.
+- **Sıra dağıtma**
+  - Boş sütunla izin ver — Deste bir sütun boşken bile her sütuna bir kart dağıtır.

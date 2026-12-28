@@ -7,7 +7,7 @@ use oxysol_core::{GameOptions, OptionDef, OptionId, Variant};
 
 use super::super::options::{Field, Step};
 use super::super::tabs::Tab;
-use super::{bare, changed, focus_in_tab, line_of, open_settings, value};
+use super::{bare, changed, focus_in_tab, is_focused_row, open_settings, value};
 use crate::game_ui::option_ui::value_text;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
@@ -37,8 +37,12 @@ fn every_game_option_row_shows_its_label_and_value_at_100_by_30_in_every_locale(
         for option in all_option_defs().into_iter().map(|def| def.id) {
             let field = Field::GameOption(option);
             focus_in_tab(&mut h, Tab::Rules, field);
-            let label = t(field.label_key()).into_owned();
-            let line = line_of(&mut h, &label);
+            let line = h
+                .lines_without_pane()
+                .into_iter()
+                .find(|line| is_focused_row(line, field))
+                .map(|line| line.trim_end().to_owned())
+                .unwrap_or_default();
             assert!(!line.is_empty(), "{locale:?} {field:?}: row not shown");
             let value = value_text(option, &Settings::default().game_options);
             assert!(
@@ -57,10 +61,12 @@ fn right_on_a_game_option_row_changes_that_option_for_the_next_game() {
     focus_in_tab(&mut h, Tab::Rules, Field::GameOption(OptionId::GolfWrap));
     h.press(KeyCode::Right);
     assert!(h.app.settings().game_options.golf_wrap);
-    let line = line_of(
-        &mut h,
-        &t(Field::GameOption(OptionId::GolfWrap).label_key()),
-    );
+    let line = h
+        .lines_without_pane()
+        .into_iter()
+        .find(|line| is_focused_row(line, Field::GameOption(OptionId::GolfWrap)))
+        .map(|line| line.trim_end().to_owned())
+        .unwrap_or_default();
     assert!(
         line.contains(t("settings.game_option.adjacent").as_ref()),
         "{line}"

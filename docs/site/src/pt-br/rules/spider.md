@@ -41,5 +41,5 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 
 ## Opções das regras
 
-- **Spider: distribuir uma fileira**
-  - Mesmo com coluna vazia — O monte distribui uma carta em cada coluna, mesmo quando houver uma coluna vazia.
+- **Distribuir uma fileira**
+  - Permitir coluna vazia — O monte distribui uma carta em cada coluna, mesmo quando houver uma coluna vazia.
