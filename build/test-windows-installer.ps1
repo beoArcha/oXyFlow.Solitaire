@@ -326,6 +326,14 @@ try {
     if ((Get-RegistryValue -KeyPath $FontsRegistryKey -Name $lockedFont.RegistryName) -ne $lockedFont.DestPath) {
         throw "Locked font registry entry should remain when removal fails: $($lockedFont.RegistryName)"
     }
+    foreach ($font in $fonts | Select-Object -Skip 1) {
+        if (Test-Path -LiteralPath $font.DestPath) {
+            throw "Unlocked font file should be removed even when another font is locked: $($font.DestPath)"
+        }
+        if ($null -ne (Get-RegistryValue -KeyPath $FontsRegistryKey -Name $font.RegistryName)) {
+            throw "Unlocked font registry entry should be removed even when another font is locked: $($font.RegistryName)"
+        }
+    }
     $lockStream.Dispose()
     $lockStream = $null
 
@@ -364,6 +372,19 @@ try {
                 throw "Expected 1 fonts.tsv list in portable zip, found $($fontManifestFound.Count)"
             }
             $pExe = @(Get-ChildItem -Recurse -Filter 'oxysol.exe' -Path $pDir)[0].FullName
+            $pRoot = Split-Path -Parent $pExe
+            foreach ($rel in @('LICENSE', 'fonts\OFL.txt', 'fonts\NOTICE.md')) {
+                $full = Join-Path $pRoot $rel
+                if (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
+                    throw "Portable zip is missing required file: $rel"
+                }
+            }
+            foreach ($font in $fonts) {
+                $full = Join-Path $pRoot ($font.ArchivePath -replace '/', '\')
+                if (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
+                    throw "Portable zip is missing font file: $($font.ArchivePath)"
+                }
+            }
             $pVer = (& $pExe --version) -join "`n"
             if ($LASTEXITCODE -ne 0 -or $pVer -notlike "*$bareVersion*") {
                 throw "Portable oxysol.exe --version failed or missed ${bareVersion}: $pVer"

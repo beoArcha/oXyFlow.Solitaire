@@ -365,8 +365,9 @@ older game then refuses the file byte for byte untouched instead of misreading i
    Every line of the sums ends with `OK`, and no line says `FAILED`. The loop covers the lists of components
    (`oxysol-<tag>-sboms.tar.gz`) too.
 
-8. **An archive.** Unpack the portable archive of your system. The folder `fonts` holds `oXySolMono-Regular.ttf`, `OFL.txt` and
-   `NOTICE.md`, and `oxysol --version` prints the new version.
+8. **An archive.** Unpack the portable archive of your system. The folder `fonts` holds `oXySolMono-Regular.ttf`,
+   `oXySolSymbols-Regular.ttf`, `fonts.tsv`, `OFL.txt` and `NOTICE.md`; `LICENSE` (MIT) and `fonts.ps1` or `fonts.sh`
+   sit beside the executable, and `oxysol --version` prints the new version.
 9. **The first start.** Start the game from that folder. It asks about the mode for low vision; play a few moves, quit and start it
    again: the main menu offers to resume the game. Then install the game with the installer and start it from the Start menu.
 10. **The site.** Open <https://beoarcha.github.io/oXyFlow.Solitaire/install.html> in a private window. It names the new version. Click

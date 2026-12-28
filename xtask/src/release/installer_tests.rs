@@ -168,6 +168,32 @@ fn release_workflow_passes_fonts_manifest_to_linux_package_test() {
 }
 
 #[test]
+fn font_notices_document_every_shipped_font_and_its_license() {
+    let about = read_text("about.hbs");
+    let notice = read_text("assets/fonts/NOTICE.md");
+    for entry in font_manifest().expect("font manifest") {
+        assert!(
+            about.contains(&entry.family),
+            "about.hbs must document font family `{}`",
+            entry.family
+        );
+        assert!(
+            notice.contains(&entry.family) && notice.contains(&entry.file),
+            "assets/fonts/NOTICE.md must document `{}` ({})",
+            entry.family,
+            entry.file
+        );
+    }
+    assert!(about.contains("fonts/OFL.txt"));
+    assert!(about.contains("LICENSE"));
+    assert!(about.contains("MIT"));
+    assert!(about.contains("fonts/NOTICE.md"));
+    assert!(notice.contains("OFL.txt"));
+    assert!(notice.contains("LICENSE"));
+    assert!(notice.contains("MIT License"));
+}
+
+#[test]
 fn windows_test_script_covers_font_lifecycle_without_fragile_cmdlets() {
     let test_ps1 = read_text("build/test-windows-installer.ps1");
     assert!(!test_ps1.contains("Get-FileHash"));
