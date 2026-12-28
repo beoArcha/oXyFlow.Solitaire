@@ -97,6 +97,50 @@ pub(super) fn nearest_visible(
         .unwrap_or_else(|| repair_focus(total, clamped, is_reachable))
 }
 
+/// The first reachable row at or after the next section's first row, or the last reachable row
+/// when the focus is in the last section.
+pub(super) fn next_section_focus(
+    starts: &[usize],
+    current: usize,
+    total: usize,
+    is_reachable: impl Fn(usize) -> bool,
+) -> Option<usize> {
+    let section = starts
+        .iter()
+        .rposition(|&start| start <= current)
+        .unwrap_or_default();
+    let from = starts.get(section + 1).copied().unwrap_or(total);
+    (from..total)
+        .find(|&index| is_reachable(index))
+        .or_else(|| {
+            (current + 1..total)
+                .rev()
+                .find(|&index| is_reachable(index))
+        })
+}
+
+/// The first reachable row of this section before `current`, else of the nearest earlier section
+/// that has one.
+pub(super) fn previous_section_focus(
+    starts: &[usize],
+    current: usize,
+    total: usize,
+    is_reachable: impl Fn(usize) -> bool,
+) -> Option<usize> {
+    let section = starts
+        .iter()
+        .rposition(|&start| start <= current)
+        .unwrap_or_default();
+    for index in (0..=section).rev() {
+        let start = *starts.get(index)?;
+        let end = starts.get(index + 1).copied().unwrap_or(total).min(current);
+        if let Some(row) = (start..end).find(|&row| is_reachable(row)) {
+            return Some(row);
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -133,5 +177,35 @@ mod tests {
     fn reaching_the_last_reachable_row_also_shows_blocked_rows_after_it() {
         assert_eq!(first_shown(13, (9, 9), 6, 3, 9), 7);
         assert_eq!(first_shown(13, (3, 3), 6, 0, 3), 3);
+    }
+
+    #[test]
+    fn pgup_takes_the_first_reachable_row_when_the_first_rows_of_a_section_are_blocked() {
+        let starts = [0, 3, 6];
+        let reachable = [0, 1, 4, 5, 7];
+        let is_reachable = |row| reachable.contains(&row);
+        assert_eq!(previous_section_focus(&starts, 5, 9, is_reachable), Some(4));
+        assert_eq!(previous_section_focus(&starts, 4, 9, is_reachable), Some(0));
+        assert_eq!(next_section_focus(&starts, 4, 9, is_reachable), Some(7));
+    }
+
+    #[test]
+    fn pgup_skips_a_completely_blocked_section_to_the_first_reachable_row_before_it() {
+        let starts = [0, 3, 6];
+        let reachable = [0, 1, 7, 8];
+        let is_reachable = |row| reachable.contains(&row);
+        assert_eq!(previous_section_focus(&starts, 7, 9, is_reachable), Some(0));
+        assert_eq!(previous_section_focus(&starts, 8, 9, is_reachable), Some(7));
+    }
+
+    #[test]
+    fn pgup_stays_at_the_first_section_and_handles_an_empty_section_list() {
+        let starts = [0, 3];
+        let reachable = [0, 1, 4];
+        let is_reachable = |row| reachable.contains(&row);
+        assert_eq!(previous_section_focus(&starts, 0, 5, is_reachable), None);
+        assert_eq!(previous_section_focus(&starts, 1, 5, is_reachable), Some(0));
+        assert_eq!(previous_section_focus(&[], 0, 0, is_reachable), None);
+        assert_eq!(next_section_focus(&[], 0, 0, is_reachable), None);
     }
 }

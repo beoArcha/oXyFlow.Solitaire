@@ -2,6 +2,7 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind};
 
 use super::SettingsScreen;
 use super::dependencies::is_blocked;
+use super::list::{next_section_focus, previous_section_focus};
 use super::options::{Field, SoundField, SoundSlider, Step};
 use super::reset::{is_changed, reset_field};
 use super::sound_rows::MAX_LEVEL;
@@ -163,13 +164,11 @@ impl SettingsScreen {
                     Effect::None
                 }
                 Nav::PageUp => {
-                    let page = self.rows.len().saturating_sub(1).max(1);
-                    self.move_focus_clamped(false, page, ctx);
+                    self.focus_section(false, ctx);
                     Effect::None
                 }
                 Nav::PageDown => {
-                    let page = self.rows.len().saturating_sub(1).max(1);
-                    self.move_focus_clamped(true, page, ctx);
+                    self.focus_section(true, ctx);
                     Effect::None
                 }
                 Nav::Quit | Nav::ForceQuit | Nav::Help | Nav::Rules => Effect::None,
@@ -232,6 +231,26 @@ impl SettingsScreen {
             return Effect::None;
         }
         Effect::Apply(slider.with_channel_settings(ctx.settings, next))
+    }
+
+    fn focus_section(&mut self, forward: bool, ctx: &ViewCtx<'_>) {
+        self.repair_focus(ctx);
+        let fields = self.active_fields();
+        let starts = self.tab.lines().section_starts();
+        let current = self.focus_index();
+        let reachable = |index: usize| {
+            fields
+                .get(index)
+                .is_some_and(|field| !is_blocked(*field, ctx))
+        };
+        let target = if forward {
+            next_section_focus(starts, current, fields.len(), reachable)
+        } else {
+            previous_section_focus(starts, current, fields.len(), reachable)
+        };
+        if let Some(target) = target {
+            self.focus[self.tab.index()] = target;
+        }
     }
 
     fn edit_typed(&mut self, key: &KeyEvent, ctx: &ViewCtx<'_>) -> Effect {

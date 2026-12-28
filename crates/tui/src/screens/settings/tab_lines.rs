@@ -18,23 +18,38 @@ pub(super) enum TabLine {
 pub(super) struct TabLines {
     fields: Vec<Field>,
     lines: Vec<TabLine>,
+    starts: Vec<usize>,
 }
 
 impl TabLines {
     pub(super) fn new(sections: Vec<Section>) -> Self {
         let mut fields = Vec::new();
         let mut lines = Vec::new();
+        let mut starts = Vec::new();
         for section in sections {
             if !lines.is_empty() {
                 lines.push(TabLine::Gap);
             }
             lines.extend(section.heading.map(TabLine::Heading));
+            let first = fields.len();
             for field in section.fields {
+                if fields.len() == first {
+                    starts.push(first);
+                }
                 lines.push(TabLine::Row(fields.len(), field));
                 fields.push(field);
             }
         }
-        Self { fields, lines }
+        Self {
+            fields,
+            lines,
+            starts,
+        }
+    }
+
+    /// The row index of the first row of each section, headed or not.
+    pub(super) fn section_starts(&self) -> &[usize] {
+        &self.starts
     }
 
     pub(super) fn fields(&self) -> &[Field] {
@@ -114,5 +129,22 @@ mod tests {
         assert_eq!(tab.top_of(3), 2);
         assert_eq!(tab.top_of(4), 4);
         assert_eq!(tab.top_of(0), 0);
+    }
+
+    #[test]
+    fn section_starts_name_the_first_row_of_every_group_headed_or_not() {
+        let tab = two_sections();
+        assert_eq!(tab.section_starts(), [0, 1]);
+        let headed = TabLines::new(vec![
+            Section {
+                heading: Some("settings.heading.appearance"),
+                fields: vec![Field::Theme, Field::Language],
+            },
+            Section {
+                heading: None,
+                fields: vec![Field::Glyphs],
+            },
+        ]);
+        assert_eq!(headed.section_starts(), [0, 2]);
     }
 }

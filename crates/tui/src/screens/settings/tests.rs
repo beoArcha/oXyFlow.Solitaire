@@ -29,6 +29,7 @@ mod preview;
 mod reset;
 mod screen;
 mod scrollbar;
+mod sections;
 mod sound;
 mod sound_options;
 mod sound_rows;
