@@ -57,7 +57,7 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, P10-02, P10-04"]
+        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, O-285 to O-288, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>O-265 to O-269"]
@@ -80,6 +80,7 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
 | Site | P10-04 on its own |
+| Leftovers | O-286, O-287 and O-288 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
@@ -116,7 +117,8 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
   - Golf and TriPeaks: their code already meets the CCN and duplication aims (Golf 165 lines, 24.5 %; TriPeaks 189 lines,
     22.3 %). Measure their `Unknown` count and time on seeds 0-199 against T-100 and change them only if that shows a gain
     in verdicts or time; otherwise the PR says so and leaves them alone.
-- **Pull requests (estimate):** **a** the shared steps of Klondike and Yukon (done); **b** the measurement of Golf and TriPeaks.
+- **Pull requests (estimate):** **a** the shared steps of Klondike and Yukon (done); **b** the measurement of Golf and TriPeaks (done: dead
+  positions are cut by an exact count of the ranks that are left, so both games need fewer steps; judged by steps, not by time).
 - **Acceptance:** identical verdicts and node counts on seeds 0-199 for every variant it touches; `size_of` of every stored
   code not larger; `solver_perf.rs` at most 5 % slower by median; `solver_memory.rs` passes; no `solver_models/*` file of 100 lines
   or more above 45 % duplication.
@@ -183,11 +185,11 @@ A throwaway search over 200 random deals of each game, with all cards known and 
 - **Depends on:** O-228 (the first new variant of 0.9); O-194 only for shared parts, whichever comes first
 - **Files:** as in `docs/tech/architecture/games.md`, section 7, for a new family `monte_carlo`; `crates/core/src/games/parts/**`, `crates/tui/src/layout/**`, tests
 - **Pull requests:**
-  - **a — Engine:** the family with Monte Carlo on the game contract; the pair rule (same rank, or a sum) and the grid that closes its gaps are parts of their own in
+  - **a — Engine (done):** the family with Monte Carlo on the game contract; the pair rule (same rank, or a sum) and the grid that closes its gaps are parts of their own in
     `games/parts/`. Golden deal, playout, save and restore, undo over a closing of the gaps, statistics, the JSON snapshot.
-  - **b — Board:** five by five cards at 100 × 30 and larger, keys and mouse (one card, then its neighbour; the neighbours that fit are marked), a key and a button to close the gaps, the
+  - **b — Board (done):** five by five cards at 100 × 30 and larger, keys and mouse (one card, then its neighbour; the neighbours that fit are marked), a key and a button to close the gaps, the
     number of cards in the stock, hints by rule, the guide, the end of a game.
-  - **c — Texts:** game list, rules page, help and achievements in all sixteen languages, `assets/snapshot/rules/`, scenarios.
+  - **c — Texts (done):** game list, rules page, help and achievements in all sixteen languages, `assets/snapshot/rules/`, scenarios.
 - **Acceptance:** as for every new family: a test for each rule, golden deal and playout; the board fits in every language; the owner has seen the pictures. Until O-278 the winnable
   check is off for the family.
 
@@ -278,6 +280,7 @@ O-200 → O-203, O-201 and O-202 on their own.
   - "Layout" says what each directory holds, not which files it has; a file is named only when a contract refers to it.
   - The reviews whose cards are all done move to `docs/tech/archive/`, and each link to them is updated. The PR lists
     which documents moved and why.
+- **Done:** 2026-12-28.
 - **Acceptance:** the direction exists once and matches every `Cargo.toml` (the check of `tests/architecture/` passes); no
   link to a moved document is broken; `Status:` of `architecture.md` is untouched.
 
@@ -732,7 +735,8 @@ Rules for each card of this section:
 - **Scope:** every tab, the quick options, the player window and the questions of the settings are looked at in each language on real screens:
   cut or wrapped texts, a wrong or unclear word, a name that differs between two screens, the wrong form of address. Faults of the
   layout that show in one language only are fixed for all.
-- **Pull requests:** **a…o** one for each of the fifteen languages. Done: Polish.
+- **Pull requests:** Polish alone, then four packages by the owner's wish of 2026-12-28: German, Dutch and Swedish; Spanish, Portuguese, French and
+  Italian; Czech, Ukrainian and Romanian; Japanese, Chinese, Turkish and Indonesian. All are done. What they found outside the settings is O-287.
 - **Acceptance:** pictures of every tab at 100 × 30 in each language, looked at; the tests for text widths pass; a list of what was changed.
 
 ## Comfort of playing (2026-12-26)
@@ -882,7 +886,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Owner:** Medium
 - **Priority:** P2. Owner request 2026-12-26.
 - **Depends on:** O-210 (the time comes from one place), the new settings of P8-02
-- **Decision:** changes T-104, which had ruled out one switch for the whole set; its new decision gets an ID when the card starts
+- **Decision:** T-116, which changes T-104
 - **Files:** `crates/tui/src/{settings,app}/**`, `crates/tui/src/screens/{main_menu,settings}/**`, `src/main.rs`, `locales/*/{menu,settings}.toml`,
   `docs/tech/architecture/**`, tests
 - **Problem:** Winter Holidays in full takes 48 key presses on three tabs, and to turn it off the player must remember nine old values.
@@ -902,8 +906,8 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
     offers in the same way to turn it off. Nothing changes without an answer, and "Not now" to turning on holds until the next season.
   - The season lies over the player's own settings and does not overwrite them, so turning it off gives them back; a value that the player
     changes meanwhile stays changed. Two seasons can be on at the same time (O-233).
-- **Pull requests (estimate):** **a** the data of a season and the switch; **b** the tab Seasons with the quick row; **c** the questions in the
-  menu, and Automatic.
+- **Pull requests:** **a** the data of a season and the switch; **b** the tab Seasons with the quick row; **c** the questions in the
+  menu, and Automatic. All are done.
 - **Acceptance:** tests with a set clock for the day before, the first, the last and the day after, over the new year and in a leap year; a
   clock that goes back does no harm; on, off and a restart between them give back every earlier value; an old save loads without a season.
 
@@ -912,7 +916,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Owner:** Medium
 - **Priority:** P3. Owner request 2026-12-26.
 - **Depends on:** O-230, O-233 (the list of the seasons and of their pictures)
-- **Decision:** changes T-16 (code points) and D-06 (fonts); its ID is given when the card starts
+- **Decision:** T-118, which changes T-16 (code points) and D-06 (fonts)
 - **Files:** `assets/cards/**`, `assets/fonts/**`, `xtask/src/fonts/**`, `crates/tui/src/{glyphs,card_style}/**`, `packaging/**`,
   `docs/tech/architecture/**`, tests
 - **Built once:** the pictures of every season of O-233 are drawn and built in this card, before the season cards start, so that no season needs a new font
@@ -923,8 +927,9 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
   - `assets/cards/codepoints.toml` has 25 code points left, and a card back takes five: the card first says how many the list needs and, if they are
     too few, which further range of the Private Use Area is free of the usual icon fonts.
   - Unicode and ASCII get a drawing of plain characters, so that a player without the fonts sees the season too.
-- **Pull requests (estimate):** **a** the code points and the build; **b** the pictures of the international seasons; **c** the pictures of the
-  seasons of one language; **d** the drawings in Unicode and ASCII.
+- **Pull requests:** **a** the code points and the build; **b** the pictures of the international seasons; **c** the pictures of the
+  seasons of one language; **d** the drawings in Unicode and ASCII, in `assets/cards/seasons/plain.toml`. All are done, and the owner accepted the
+  pictures on 2026-12-28.
 - **Acceptance:** `cargo xtask fonts` builds the same files twice; pictures of every new glyph at three font sizes; no code point changes its
   meaning; the licence stands with both fonts; the size change is in the pull request.
 
@@ -976,6 +981,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 
 - **Order of work:** Winter Holidays (O-235), Spooky Season (O-225) with Día de Muertos (O-236), Croissant Day (O-237), Independence Day (O-238), Midsummer
   (O-239), then the others. Every season is made in the steps of "Every season"; an international one has twice the music and wins of one of a single language.
+- **Done:** the owner confirmed the seasons on 2026-12-26 and their pictures on 2026-12-28.
 - **Acceptance:** the owner has confirmed both lists; each season has a card of its own (O-225, O-235 to O-258).
 
 ### O-234 — The fonts install with the game, and go away again
@@ -989,8 +995,9 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Scope:** one list names the font files; every way to install reads it.
   - **a — Portable archive (done):** a small `fonts.ps1` or `fonts.sh` next to the game installs or removes the fonts for the current user, without administrator
     rights. It says what it will do and asks first.
-  - **b — `install.ps1` and `install.sh`:** after the game they ask whether to install the fonts too; only Yes does it. They call the script of part a.
-  - **c — Installer and packages:** both fonts, with the same choice as today; the uninstaller asks whether to remove them.
+  - **b — `install.ps1` and `install.sh` (done):** after the game they ask whether to install the fonts too; only Yes does it. They call the script of part a.
+  - **c — Installer and packages (done):** they read the same list, with the same choice as today; the uninstaller asks whether to remove the fonts.
+  - **d — oXySol Symbols (done):** the second font is an entry of the list, so every way to install brings both. Texts that name only the first one are O-286.
   - A newer version of a font replaces the older one. A font that is in use is reported, not forced.
   - The fonts are built once, by `cargo xtask fonts`, and committed; nothing builds them on the machine of a player.
 - **Acceptance:** install, install again, update and remove are tested on Windows and Linux in CI, and on macOS as far as CI allows; a No changes
@@ -1004,9 +1011,9 @@ only what is special to it.
 | Step | Content | International | Of one language |
 |---|---|---|---|
 | **a — Preparation** | a second source for the custom and its dates; the list of pieces with their origin; sketches of the wins, the themes and the card back; the owner agrees before anything is made | — | — |
-| **b — The season** | its entry in the list of seasons (O-230): dates, name and texts in all languages; its pictures are in the fonts already (O-232) | 1 | 1 |
+| **b — The season** | its entry in the list of seasons (O-230): dates, name and texts in all languages; its pictures are in the fonts and, in Unicode and ASCII, in `assets/cards/seasons/plain.toml` already (O-232); this step makes the game draw them | 1 | 1 |
 | **c — Themes** | one light and one dark | 2 | 2 |
-| **d — Card back** | one more back, with a variant for the light and one for the dark theme, also in Unicode and ASCII | 1 | 1 |
+| **d — Card back** | one more back, with a variant for the light and one for the dark theme, also in Unicode and ASCII; it is drawn already (O-232), a `style.toml` connects it | 1 | 1 |
 | **e — Pieces for the game** | a genre of its own, off by default | 8 | 4 |
 | **f — Pieces for the main menu** | in the same genre | 2 | 1 |
 | **g — Wins** | an animation with its win piece | 4 | 2 |
@@ -1044,7 +1051,7 @@ only what is special to it.
 - **Pictures:** snowman, Christmas tree, bauble, snowflake, fireworks, present
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** it has its 8 pieces, 2 menu pieces, 2 themes, a card back and 2 wins already. Missing are 2 more wins, the variants of the back for both
-  themes, and its new pictures.
+  themes, and that the game draws its six pictures, which are in the fonts already.
 - **Acceptance:** as in "Every season".
 
 ### O-236 — Season: Día de Muertos
@@ -1370,9 +1377,9 @@ only what is special to it.
 - **Problem:** music has one level and a separate row for where it plays, while effects have three levels, and the piece of a win shares its level
   with the effects of the win.
 - **Scope:** one pull request for each part.
-  - **a — Channels:** maximum volume, game music, menu music, win music and effects. The effects of the board, the menus and the wins become one
+  - **a — Channels (done):** maximum volume, game music, menu music, win music and effects. The effects of the board, the menus and the wins become one
     channel; the piece of a win leaves the effects. The levels of the single sounds are set so that the menu stays quiet beside the board.
-  - **b — Interface:** the maximum is the anchor: each other level is a percentage of it, so one move makes everything quieter and
+  - **b — Interface (done):** the maximum is the anchor: each other level is a percentage of it, so one move makes everything quieter and
     keeps the balance. Every row has a mute button by key and by mouse; the level is remembered. Muting the maximum silences all and
     leaves the other buttons as they are. The row Where it plays goes: the mute of the menu music replaces it. Settings, quick options,
     the player window and the win window show the same.
@@ -1409,8 +1416,56 @@ only what is special to it.
   - `history.rs`: every read and write of `games`, with one shared update by id that reports a missing row.
   - `counters.rs` stays; `sqlite.rs` is only a thin `impl Storage` that maps `Fault` to `StorageError`.
 - **Out of scope:** the `Storage` trait, the schema, migrations, the data format, separate repository objects.
+- **Done:** 2026-12-28.
 - **Acceptance:** every write is still in a transaction and two windows still merge their settings; the storage, integration and end-to-end
   tests pass with the same assertions; a missing game row gives the same error, with a test if there is none.
+
+## Leftovers of the first weeks (2026-12-28)
+
+### O-285 — A log capture in a test no longer loses events to other tests
+
+- **Owner:** Small
+- **Priority:** P2. Found by the full check of a stack, 2026-12-28.
+- **Depends on:** —
+- **Files:** `crates/tui/src/test_support/log.rs`, `src/test_support/**`, the tests that read the log
+- **Problem:** `cargo test` runs the tests of a package as threads of one process, and `tracing` remembers for the whole process whether anybody listens to a log
+  call. A test could lose its events to another one, so the full check failed now and then without a fault in the game.
+- **Done:** two dispatchers that live as long as the test process close the race, and each package has one capture helper. 30 runs in a row passed in both packages.
+
+### O-286 — The texts and the site name both fonts
+
+- **Owner:** Small
+- **Priority:** P2
+- **Depends on:** O-234
+- **Files:** `locales/*/settings.toml`, `docs/site/src/*/looks.md`, `docs/site/text/*.json`, tests
+- **Problem:** the installers bring oXySol Mono and oXySol Symbols, but the hint for Windows Terminal in the settings and the pages of the site about looks and about
+  removing the game speak of oXySol Mono only.
+- **Scope:** say which font is for what: Mono for the classic console and as a whole font, Symbols behind a font of the player. The names of the fonts are not translated.
+- **Acceptance:** each place names the fonts it means, in all sixteen languages; the texts fit at 100 × 30; the tests of the site pass.
+
+### O-287 — Words that differ between the screens of one language
+
+- **Owner:** Small
+- **Priority:** P3. Found by the four packages of O-226.
+- **Depends on:** O-226
+- **Files:** `locales/{uk-UA,zh-CN,es-ES,fr-FR,it-IT,pt-BR}/*.toml`, `docs/tech/glossaries/**`, the generated pages of the site
+- **Scope:**
+  - Ukrainian: a column of the table is `стовпець`; the rules and the header of the board still say `колона` or `колонка`.
+  - Spanish, French and Italian: one name for each key. The key table and the settings say Enter and Esc, other screens Entrée, Échap or Invio.
+  - Chinese: `win_sound_on` in `common.toml` uses another word for winning than the settings, and the value `partial_column` another one than its description.
+  - Portuguese: `control.select` in `rules.toml` says `pilha` for a pile, the glossary says `monte`.
+  - Indonesian: the glossary names the tabs of the settings as the game does.
+- **Acceptance:** `locale-diff` is clean, the texts fit at 100 × 30, and each glossary has the word that was chosen.
+
+### O-288 — The build says nothing about a card back that is only drawn
+
+- **Owner:** Small
+- **Priority:** P3
+- **Depends on:** O-232
+- **Files:** `crates/tui/build.rs`, tests
+- **Problem:** the backs of 24 seasons are drawn before their season cards start, so every build prints a warning for each folder without a `style.toml`.
+- **Scope:** a folder that holds only `glyphs/` is skipped in silence; a folder with other files and without a `style.toml` still warns.
+- **Acceptance:** a build of `main` prints no such warning, and a test covers both cases.
 
 ## Reviews, the site and the end of the phase (2026-12-26)
 
@@ -1530,5 +1585,7 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Decision:** T-113
 - **Scope:** the steps of `docs/tech/workflow.md` for a stable release, as in P8-03, with the new site. Afterwards the version becomes 0.10.0 and phase 11 starts.
 - **Pull requests:** **a** what the release still needs (texts, notes); **b** the version after it.
+- **Before the release:** the macOS package is tested once on a real Mac or on a runner of GitHub, because the trials of O-234 got no runner; the questions of the
+  Windows uninstaller are answered once by hand, because the test runs it silently.
 - **Acceptance:** tag `v0.9.<patch>` (stable) with all files; the owner installed it on Windows, with the fonts, and removed it again; the site is online in
   sixteen languages.
