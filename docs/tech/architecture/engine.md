@@ -447,7 +447,9 @@ cap and T-100 time targets.
 `solver_models/board/` holds the parts a table is made of: `Foundations`, `Columns<COLUMNS, DEPTH>` with
 their face-down counts, `Talon<CARDS>` (drawn once or with unlimited/finite cycling redeals), `settle_foundations`
 (covering both draw-1 waste settling and draw-3 column-only settling) and `settle_with_cells`. It
-names no game. A model composes the parts and passes its own `is_safe` to the loop, because when
+names no game. `board/steps/` holds the steps of a table with columns, foundations and a talon: their list, their packing
+into 16 bits and their scores. Klondike and Yukon use all of it, each with its own rules of acceptance, of moves back from a
+foundation and of the talon; Canfield uses the packing of the talon. A model composes the parts and passes its own `is_safe` to the loop, because when
 a card may stay home for good depends on the rules; no game's test may serve another. Yukon,
 Scorpion, Spider, FreeCell, Klondike and Canfield are built on it (P8-60, O-137, P9-27, P9-28).
 

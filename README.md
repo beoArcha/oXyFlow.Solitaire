@@ -107,6 +107,8 @@ packages with sound, plus static `-portable.tar.gz` archives without sound) and 
 and `-portable.tar.gz`). Install the package or unpack an archive and run `oxysol` (`oxysol.exe` on Windows).
 
 - On Linux, the `.deb` and `.rpm` packages include ALSA sound (Ubuntu 22.04+, Debian 12+, Fedora 44+); the static `-portable.tar.gz` archives have no sound.
+- The portable archives also hold a small script, `fonts.ps1` on Windows and `fonts.sh` on Linux and macOS. It installs the font
+  oXySol Mono for your user account, or removes it again, and asks before it changes anything. The game works without the font.
 - `SHA256SUMS` on the release checks a download, and every archive carries a build provenance attestation
   (`gh attestation verify <archive> -R beoArcha/oXyFlow.Solitaire`).
 - Windows may warn about an unknown publisher the first time you run a downloaded `oxysol.exe`; the builds are not
