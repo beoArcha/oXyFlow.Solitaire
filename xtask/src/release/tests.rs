@@ -129,7 +129,7 @@ fn invalid_targets_and_versions_are_rejected() {
 #[test]
 fn archive_files_list_binary_docs_and_fonts() {
     let win = archive_files("x86_64-pc-windows-msvc").expect("windows files");
-    assert_eq!(win.len(), 7);
+    assert_eq!(win.len(), 9);
     assert_eq!(
         win[0],
         (
@@ -137,16 +137,40 @@ fn archive_files_list_binary_docs_and_fonts() {
             "oxysol.exe".to_owned()
         )
     );
-    assert_eq!(win[6].1, "fonts/NOTICE.md");
+    assert_eq!(
+        win[6],
+        (
+            "packaging/fonts/fonts.tsv".to_owned(),
+            "fonts/fonts.tsv".to_owned()
+        )
+    );
+    assert_eq!(
+        win[7],
+        (
+            "assets/fonts/oXySolMono-Regular.ttf".to_owned(),
+            "fonts/oXySolMono-Regular.ttf".to_owned()
+        )
+    );
+    assert_eq!(
+        win[8],
+        (
+            "packaging/fonts/fonts.ps1".to_owned(),
+            "fonts.ps1".to_owned()
+        )
+    );
 
     let unix = archive_files("aarch64-apple-darwin").expect("unix files");
-    assert_eq!(unix.len(), 7);
+    assert_eq!(unix.len(), 9);
     assert_eq!(
         unix[0],
         (
             "target/aarch64-apple-darwin/release/oxysol".to_owned(),
             "oxysol".to_owned()
         )
+    );
+    assert_eq!(
+        unix[8],
+        ("packaging/fonts/fonts.sh".to_owned(), "fonts.sh".to_owned())
     );
 }
 

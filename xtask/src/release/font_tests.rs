@@ -1,0 +1,432 @@
+//! Isolated tests for the shared font list and `fonts.ps1` / `fonts.sh`.
+//!
+//! Tests run only in temporary directories and, on Windows, a unique test-only
+//! registry key under `HKCU:\Software\oXySol-FontTest-*`. Real user fonts and
+//! the Windows Fonts key/GDI font table are never touched.
+
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+use super::TempPathGuard;
+use super::name::{
+    FONT_MANIFEST_PATH, UNIX_FONT_SCRIPT, WINDOWS_FONT_SCRIPT, font_manifest, parse_font_manifest,
+};
+
+fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("workspace root")
+        .to_path_buf()
+}
+
+fn temp_dir(label: &str) -> TempPathGuard {
+    let dir = std::env::temp_dir().join(format!("oxysol-font-test-{label}-{}", std::process::id()));
+    if dir.exists() {
+        fs::remove_dir_all(&dir).expect("clear temp dir");
+    }
+    fs::create_dir_all(&dir).expect("create temp dir");
+    TempPathGuard(dir)
+}
+
+fn stage_archive(root: &Path, font_bytes: &[u8]) {
+    let fonts_dir = root.join("fonts");
+    fs::create_dir_all(&fonts_dir).expect("create fonts dir");
+    fs::copy(
+        repo_root().join(FONT_MANIFEST_PATH),
+        fonts_dir.join("fonts.tsv"),
+    )
+    .expect("copy manifest");
+    fs::write(fonts_dir.join("oXySolMono-Regular.ttf"), font_bytes).expect("write font");
+    fs::copy(
+        repo_root().join(WINDOWS_FONT_SCRIPT.0),
+        root.join("fonts.ps1"),
+    )
+    .expect("copy fonts.ps1");
+    let sh_bytes = fs::read(repo_root().join(UNIX_FONT_SCRIPT.0)).expect("read fonts.sh");
+    let sh_lf: Vec<u8> = sh_bytes.into_iter().filter(|&b| b != b'\r').collect();
+    fs::write(root.join("fonts.sh"), sh_lf).expect("write fonts.sh");
+}
+
+fn run_with_stdin(mut cmd: Command, stdin_text: Option<&str>) -> Output {
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+    if stdin_text.is_some() {
+        cmd.stdin(Stdio::piped());
+    }
+    let mut child = cmd.spawn().expect("spawn process");
+    if let Some(text) = stdin_text {
+        child
+            .stdin
+            .take()
+            .expect("stdin")
+            .write_all(text.as_bytes())
+            .expect("write stdin");
+    }
+    child.wait_with_output().expect("wait process")
+}
+
+#[test]
+fn font_manifest_lists_existing_files_and_rejects_bad_rows() {
+    let root = repo_root();
+    let entries = font_manifest().expect("embedded manifest");
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].file, "oXySolMono-Regular.ttf");
+    assert!(root.join(&entries[0].source).is_file());
+    assert!(root.join(WINDOWS_FONT_SCRIPT.0).is_file());
+    assert!(root.join(UNIX_FONT_SCRIPT.0).is_file());
+
+    for bad in [
+        "",
+        "only\tthree\tcols",
+        "a.ttf\t\tReg\tsrc\tarch",
+        "../evil.ttf\tFam\tReg\tsrc\tarch",
+        "a.ttf\tFam\tReg\ts1\tp1\na.ttf\tFam2\tReg2\ts2\tp2\n",
+    ] {
+        assert!(
+            parse_font_manifest(bad).is_err(),
+            "expected error for {bad:?}"
+        );
+    }
+}
+
+#[cfg(windows)]
+mod windows_script {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    use super::*;
+
+    struct RegGuard(String);
+
+    impl RegGuard {
+        fn new(label: &str) -> Self {
+            Self(format!(
+                r"HKCU:\Software\oXySol-FontTest-{}-{label}",
+                std::process::id()
+            ))
+        }
+    }
+
+    impl Drop for RegGuard {
+        fn drop(&mut self) {
+            let status = Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-Command",
+                    &format!(
+                        "if (Test-Path -LiteralPath '{}') {{ Remove-Item -LiteralPath '{}' -Recurse -Force }}",
+                        self.0, self.0
+                    ),
+                ])
+                .status();
+            if let Err(err) = status {
+                eprintln!(
+                    "warning: cannot remove test registry key `{}`: {err}",
+                    self.0
+                );
+            }
+        }
+    }
+
+    fn ps(command: &str) -> Output {
+        run_with_stdin(
+            {
+                let mut c = Command::new("powershell");
+                c.args([
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command",
+                    command,
+                ]);
+                c
+            },
+            None,
+        )
+    }
+
+    fn run_ps1(script: &Path, args: &[&str], stdin: Option<&str>) -> Output {
+        let mut cmd = Command::new("powershell");
+        cmd.args([
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            &script.to_string_lossy(),
+        ])
+        .args(args);
+        run_with_stdin(cmd, stdin)
+    }
+
+    fn reg_has(key: &str, name: &str) -> bool {
+        ps(&format!(
+            "$p = Get-ItemProperty -LiteralPath '{key}' -ErrorAction SilentlyContinue; if ($null -ne $p -and $null -ne $p.PSObject.Properties['{name}']) {{ exit 0 }} else {{ exit 1 }}"
+        ))
+        .status
+        .success()
+    }
+
+    #[test]
+    fn ps1_install_replace_decline_remove_and_help() {
+        let guard = temp_dir("ps1-flow");
+        let reg = RegGuard::new("flow");
+        let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest"));
+        let script = stage.join("fonts.ps1");
+        let (dest_s, reg_s) = (dest.to_string_lossy().into_owned(), reg.0.clone());
+        stage_archive(&stage, b"font-v1");
+
+        let help = run_ps1(&script, &["-Help"], None);
+        assert!(help.status.success());
+        assert!(String::from_utf8_lossy(&help.stdout).contains("ExecutionPolicy Bypass"));
+
+        let decline = run_ps1(
+            &script,
+            &[
+                "install",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            Some("n\n"),
+        );
+        assert!(decline.status.success());
+        assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+        assert!(!reg_has(&reg_s, "oXySol Mono (TrueType)"));
+
+        let install = run_ps1(
+            &script,
+            &[
+                "install",
+                "-Yes",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            None,
+        );
+        assert!(install.status.success());
+        assert_eq!(
+            fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
+            b"font-v1"
+        );
+        assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
+
+        let again = run_ps1(
+            &script,
+            &[
+                "install",
+                "-Yes",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            None,
+        );
+        assert!(String::from_utf8_lossy(&again.stdout).contains("already up to date"));
+
+        fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v2").expect("v2");
+        let replace = run_ps1(
+            &script,
+            &[
+                "install",
+                "-Yes",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            None,
+        );
+        assert!(replace.status.success());
+        assert_eq!(
+            fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v2"),
+            b"font-v2"
+        );
+
+        let other = dest.join("OtherFont.ttf");
+        fs::write(&other, b"keep").expect("other");
+        let set_other = ps(&format!(
+            "Set-ItemProperty -LiteralPath '{reg_s}' -Name 'Other Font (TrueType)' -Value 'OtherFont.ttf' -Type String"
+        ));
+        assert!(set_other.status.success());
+
+        let decline_rm = run_ps1(
+            &script,
+            &[
+                "remove",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            Some("n\n"),
+        );
+        assert!(decline_rm.status.success());
+        assert!(dest.join("oXySolMono-Regular.ttf").exists());
+
+        let remove = run_ps1(
+            &script,
+            &[
+                "remove",
+                "-Yes",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            None,
+        );
+        assert!(remove.status.success());
+        assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+        assert!(!reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        assert!(other.exists());
+        assert!(reg_has(&reg_s, "Other Font (TrueType)"));
+    }
+
+    #[test]
+    fn ps1_unloads_reloads_and_reports_locked_font() {
+        let guard = temp_dir("ps1-gdi");
+        let reg = RegGuard::new("gdi");
+        let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest"));
+        let script = stage.join("fonts.ps1");
+        let (dest_s, reg_s) = (dest.to_string_lossy().into_owned(), reg.0.clone());
+        stage_archive(&stage, b"font-v1");
+
+        let run_stub = |action: &str| {
+            let cmd = format!(
+                "Add-Type -TypeDefinition 'using System; using System.Collections.Generic; public static class OxysolFontNative {{ public static List<string> Calls = new List<string>(); public static int AddFontResource(string p) {{ Calls.Add(\"Add:\" + System.IO.Path.GetFileName(p)); return 1; }} public static bool RemoveFontResource(string p) {{ Calls.Add(\"Remove:\" + System.IO.Path.GetFileName(p)); return true; }} public static IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r) {{ Calls.Add(\"Broadcast\"); r = IntPtr.Zero; return new IntPtr(1); }} }}'; & '{}' {action} -Yes -DestDir '{dest_s}' -RegistryKey '{reg_s}'; $code = $LASTEXITCODE; Write-Output ('CALLS=' + ([OxysolFontNative]::Calls -join ',')); exit $code",
+                script.to_string_lossy()
+            );
+            ps(&cmd)
+        };
+
+        let first = run_stub("install");
+        assert!(first.status.success());
+        assert!(
+            String::from_utf8_lossy(&first.stdout)
+                .contains("CALLS=Add:oXySolMono-Regular.ttf,Broadcast")
+        );
+
+        fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v2").expect("v2");
+        let update = run_stub("install");
+        assert!(update.status.success());
+        assert!(
+            String::from_utf8_lossy(&update.stdout).contains(
+                "CALLS=Remove:oXySolMono-Regular.ttf,Add:oXySolMono-Regular.ttf,Broadcast"
+            )
+        );
+
+        let installed = dest.join("oXySolMono-Regular.ttf");
+        let lock = fs::OpenOptions::new()
+            .read(true)
+            .write(false)
+            .share_mode(1)
+            .open(&installed)
+            .expect("lock for write");
+        fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v3").expect("v3");
+        let failed_update = run_stub("install");
+        assert!(!failed_update.status.success());
+        let fu_out = String::from_utf8_lossy(&failed_update.stdout);
+        assert!(fu_out.contains("in use"));
+        assert!(fu_out.contains("CALLS=Remove:oXySolMono-Regular.ttf,Add:oXySolMono-Regular.ttf"));
+
+        let failed_remove = run_stub("remove");
+        assert!(!failed_remove.status.success());
+        let fr_out = String::from_utf8_lossy(&failed_remove.stdout);
+        assert!(fr_out.contains("signing out") || fr_out.contains("Signing out"));
+        assert!(fr_out.contains("CALLS=Remove:oXySolMono-Regular.ttf,Add:oXySolMono-Regular.ttf"));
+        assert!(installed.exists());
+        assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        drop(lock);
+    }
+}
+
+#[test]
+fn sh_syntax_install_replace_decline_and_remove() {
+    let sh = if cfg!(windows) {
+        let git_sh = PathBuf::from(r"C:\Program Files\Git\bin\sh.exe");
+        if !git_sh.is_file() {
+            return;
+        }
+        git_sh
+    } else {
+        PathBuf::from("sh")
+    };
+    let guard = temp_dir("sh-flow");
+    let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest").join("oxysol"));
+    let script = stage.join("fonts.sh");
+    let dest_s = dest.to_string_lossy().replace('\\', "/");
+    stage_archive(&stage, b"font-v1");
+
+    assert!(
+        Command::new(&sh)
+            .arg("-n")
+            .arg(&script)
+            .status()
+            .expect("sh -n")
+            .success()
+    );
+
+    let run = |args: &[&str], stdin: Option<&str>| {
+        let mut cmd = Command::new(&sh);
+        cmd.arg(&script).args(args);
+        run_with_stdin(cmd, stdin)
+    };
+
+    assert!(
+        run(&["install", "--dest", &dest_s, "--no-cache"], Some("n\n"))
+            .status
+            .success()
+    );
+    assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+
+    assert!(
+        run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None)
+            .status
+            .success()
+    );
+    assert_eq!(
+        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
+        b"font-v1"
+    );
+
+    let again = run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None);
+    assert!(String::from_utf8_lossy(&again.stdout).contains("already up to date"));
+
+    fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v2").expect("v2");
+    assert!(
+        run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None)
+            .status
+            .success()
+    );
+    assert_eq!(
+        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v2"),
+        b"font-v2"
+    );
+
+    let other = dest.join("OtherFont.ttf");
+    fs::write(&other, b"keep").expect("other");
+    assert!(
+        run(&["remove", "--dest", &dest_s, "--no-cache"], Some("n\n"))
+            .status
+            .success()
+    );
+    assert!(dest.join("oXySolMono-Regular.ttf").exists());
+
+    assert!(
+        run(&["remove", "--yes", "--dest", &dest_s, "--no-cache"], None)
+            .status
+            .success()
+    );
+    assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+    assert!(other.exists());
+}

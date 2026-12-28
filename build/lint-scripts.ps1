@@ -7,7 +7,7 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
     Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
 }
-$findings = @(foreach ($script in @('build/install.ps1', 'build/build-dev.ps1', 'build/test-build-dev.ps1', 'build/lint-scripts.ps1')) {
+$findings = @(foreach ($script in @('build/install.ps1', 'build/build-dev.ps1', 'build/test-build-dev.ps1', 'build/lint-scripts.ps1', 'packaging/fonts/fonts.ps1')) {
     Invoke-ScriptAnalyzer -Path $script
 })
 if ($findings.Count -gt 0) {

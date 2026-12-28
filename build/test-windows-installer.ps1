@@ -168,6 +168,14 @@ try {
             if ($markerFound.Count -ne 1) {
                 throw "Expected 1 oxysol.portable marker in portable zip, found $($markerFound.Count)"
             }
+            $fontScriptFound = @(Get-ChildItem -Recurse -Filter 'fonts.ps1' -Path $pDir)
+            if ($fontScriptFound.Count -ne 1) {
+                throw "Expected 1 fonts.ps1 helper in portable zip, found $($fontScriptFound.Count)"
+            }
+            $fontManifestFound = @(Get-ChildItem -Recurse -Filter 'fonts.tsv' -Path $pDir)
+            if ($fontManifestFound.Count -ne 1) {
+                throw "Expected 1 fonts.tsv list in portable zip, found $($fontManifestFound.Count)"
+            }
             $pExe = @(Get-ChildItem -Recurse -Filter 'oxysol.exe' -Path $pDir)[0].FullName
             $pVer = (& $pExe --version) -join "`n"
             if ($LASTEXITCODE -ne 0 -or $pVer -notlike "*$bareVersion*") {
