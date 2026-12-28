@@ -378,7 +378,7 @@ fn the_last_move_wins_the_game() {
     assert_eq!(
         cues(&h)
             .iter()
-            .filter(|cue| cue.channel() == crate::audio::AudioChannel::Win)
+            .filter(|cue| cue.channel() == crate::audio::AudioChannel::WinMusic)
             .count(),
         1
     );

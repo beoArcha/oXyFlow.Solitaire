@@ -112,9 +112,11 @@ fn has_tag(piece: &PieceInfo, wanted: &str) -> bool {
 fn piece_row(piece: &PieceInfo, settings: &Settings, status: AudioStatus) -> PieceRow {
     let (place_key, allowed) = place_of(piece, settings);
     let level = if has_tag(piece, TAG_WIN) {
-        settings.audio.win.level
+        settings.audio.win_music.level
+    } else if has_tag(piece, TAG_MAIN_MENU) {
+        settings.audio.menu_music.level
     } else {
-        settings.audio.music.level
+        settings.audio.game_music.level
     };
     PieceRow {
         id: piece.id.clone(),
@@ -131,16 +133,19 @@ fn piece_row(piece: &PieceInfo, settings: &Settings, status: AudioStatus) -> Pie
 fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, bool) {
     let audio = &settings.audio;
     if has_tag(piece, TAG_WIN) {
-        let allowed = audio.win.enabled && family_is_chosen(piece, settings);
+        let allowed = audio.win_music.enabled && family_is_chosen(piece, settings);
         return ("settings.player.after_win", allowed);
     }
     let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
-    let chosen = audio.music.enabled && genre.is_none_or(|genre| audio.genres.contains(genre));
+    let genre_ok = genre.is_none_or(|genre| audio.genres.contains(genre));
     if has_tag(piece, TAG_MAIN_MENU) {
-        let in_menu = audio.music_place == MusicPlace::Everywhere;
-        return ("settings.player.main_menu", chosen && in_menu);
+        let allowed = audio.menu_music.enabled && audio.music_place == MusicPlace::Everywhere;
+        return ("settings.player.main_menu", allowed && genre_ok);
     }
-    ("settings.player.in_game", chosen)
+    (
+        "settings.player.in_game",
+        audio.game_music.enabled && genre_ok,
+    )
 }
 
 /// Whether the win celebration may take the family of `piece`.

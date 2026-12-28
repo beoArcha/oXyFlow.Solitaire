@@ -40,7 +40,7 @@ fn length_of(runner: &RunnerAudio<DummyStream>, id: &str) -> Duration {
 #[test]
 fn a_piece_plays_to_its_end_although_its_switch_is_off() {
     let mut options = loud();
-    options.win.enabled = false;
+    options.win_music.enabled = false;
     let (mut runner, output) = runner(options);
     runner.play_piece(PIECE);
     assert_eq!(runner.playing_piece(), Some(PIECE));

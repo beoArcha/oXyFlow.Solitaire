@@ -12,7 +12,7 @@ fn electro_switch_controls_the_electro_piece() {
         },
         ..AudioOptions::default()
     };
-    only_electro.music.enabled = true;
+    only_electro.game_music.enabled = true;
     let mut electro_eng = configured_engine(&lib, "default", only_electro, 1);
     electro_eng.apply(Command::Scene(lib.tag("in-game")));
     let electro_piece = electro_eng.current_music().expect("an electro piece plays");
@@ -117,7 +117,8 @@ pub(super) mod runner_scene_tests {
         );
         let mut opts = settings();
         opts.audio.master = 100;
-        opts.audio.music.enabled = true;
+        opts.audio.game_music.enabled = true;
+        opts.audio.menu_music.enabled = true;
         opts.audio.music_place = MusicPlace::Everywhere;
         runner.configure(&opts);
         let first = pull(&slot, SECOND / 2);
@@ -177,7 +178,8 @@ pub(super) mod runner_scene_tests {
         );
         let mut opts = settings();
         opts.audio.master = 100;
-        opts.audio.music.enabled = true;
+        opts.audio.game_music.enabled = true;
+        opts.audio.menu_music.enabled = true;
         opts.audio.music_place = MusicPlace::Everywhere;
         runner.configure(&opts);
 
@@ -219,14 +221,14 @@ pub(super) mod runner_scene_tests {
         assert!(peak(&pull(&slot, 2 * SECOND)) > 1e-4);
         assert!(!runner.sample_playing());
 
-        opts.audio.game.enabled = false;
+        opts.audio.effects.enabled = false;
         runner.configure(&opts);
         runner.start_sample(SoundSample::Win(CelebrationFamilies::CLASSIC));
         assert!(runner.sample_playing());
         pull(&slot, SECOND);
-        opts.audio.win.level = 0;
+        opts.audio.win_music.level = 0;
         runner.configure(&opts);
-        runner.play(SoundCue::MenuStep(AudioChannel::Win));
+        runner.play(SoundCue::MenuStep(AudioChannel::WinMusic));
         pull(&slot, SECOND / 10);
         assert!(runner.sample_playing());
         assert_eq!(peak(&pull(&slot, SECOND)), 0.0);

@@ -23,7 +23,7 @@ fn toml_round_trip_is_lossless() {
 #[test]
 fn missing_fields_take_defaults() {
     let parsed = toml::from_str::<Settings>("volume = 10");
-    assert!(matches!(parsed, Ok(ref s) if s.audio.master == 10 && s.audio.game.enabled));
+    assert!(matches!(parsed, Ok(ref s) if s.audio.master == 10 && s.audio.effects.enabled));
 }
 
 #[test]

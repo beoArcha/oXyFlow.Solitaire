@@ -91,7 +91,7 @@ fn check_description(
         ..Settings::default()
     };
     settings.audio.enabled = true;
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     let theme = Theme::new(ThemeId::Dark, ColorDepth::TrueColor);
     let glyphs = Glyphs::new(settings.glyph_mode);
     let ctx = make_ctx(&theme, &glyphs, &settings, AudioStatus::Ready, styles);

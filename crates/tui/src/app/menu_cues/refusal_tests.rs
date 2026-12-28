@@ -172,7 +172,7 @@ fn the_moves_window_selects_refuses_and_goes_back() {
 fn the_last_genre_cannot_be_switched_off() {
     let mut h = settings_screen();
     let mut settings = h.app.settings().clone();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     settings.audio.genres.jazz = true;
     settings.audio.genres.pop = false;
     settings.audio.genres.electro = false;

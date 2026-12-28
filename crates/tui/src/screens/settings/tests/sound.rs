@@ -149,7 +149,7 @@ fn every_sound_row_supports_mouse_click_and_drag() {
 
 #[test]
 fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_indent() {
-    let slider = SoundSlider::Channel(AudioChannel::Music);
+    let slider = SoundSlider::Channel(AudioChannel::GameMusic);
     let field = Field::Sound(SoundField::Slider(slider));
     let mut h = open_with(music_off());
     h.resize(130, 40);
@@ -273,11 +273,14 @@ fn clicking_another_row_cancels_the_typed_field() {
     let (column, row) = h.find(&t(music.label_key())).unwrap_or_default();
     h.click(column, row);
     assert!(!h.text().contains("[70_]"));
-    assert!(!h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.game_music.enabled);
     h.press(KeyCode::Right);
-    assert!(h.app.settings().audio.music.enabled);
+    assert!(h.app.settings().audio.game_music.enabled);
     assert_eq!(h.app.settings().audio.master, 70);
-    assert_eq!(level(&h, SoundSlider::Channel(AudioChannel::Music)), 100);
+    assert_eq!(
+        level(&h, SoundSlider::Channel(AudioChannel::GameMusic)),
+        100
+    );
 }
 
 #[test]
@@ -307,7 +310,7 @@ fn sound_settings_persist_into_a_new_app_instance() {
     let restarted = Harness::with(saved, TRUE_COLOR, 120, 40);
     let settings = restarted.app.settings();
     assert_eq!(settings.audio.master, 37);
-    assert!(settings.audio.music.enabled);
+    assert!(settings.audio.game_music.enabled);
     assert!(!settings.audio.genres.jazz);
     assert_eq!(settings.audio.music_place, MusicPlace::Everywhere);
     assert!(!settings.audio.fades_on_win);
@@ -358,17 +361,14 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
             }),
         ),
         (
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::Game)),
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::Effects)),
             None,
         ),
         (
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::Win)),
+            SoundField::Slider(SoundSlider::Channel(AudioChannel::WinMusic)),
             None,
         ),
-        (
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu)),
-            None,
-        ),
+        (SoundField::Slider(SoundSlider::MenuEffects), None),
         (
             SoundField::Celebration,
             Some(SoundSample::Win(CelebrationFamilies::CLASSIC)),

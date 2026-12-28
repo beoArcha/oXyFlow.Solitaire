@@ -39,7 +39,8 @@ fn changed_by_a_player() -> Settings {
     }
     .with_low_vision(true, true);
     settings.audio.enabled = false;
-    settings.audio.music.enabled = false;
+    settings.audio.game_music.enabled = false;
+    settings.audio.menu_music.enabled = false;
     settings.game_options.golf_wrap = !settings.game_options.golf_wrap;
     settings
 }
@@ -48,10 +49,10 @@ fn changed_by_a_player() -> Settings {
 fn a_new_player_hears_music_and_every_effect_at_the_chosen_levels() {
     let audio = Settings::default().audio;
     assert_eq!(audio.sound(), on_at(80));
-    assert_eq!(audio.music, on_at(40));
-    assert_eq!(audio.game, on_at(100));
-    assert_eq!(audio.win, on_at(100));
-    assert_eq!(audio.menu, on_at(50));
+    assert_eq!(audio.game_music, on_at(40));
+    assert_eq!(audio.menu_music, on_at(40));
+    assert_eq!(audio.win_music, on_at(100));
+    assert_eq!(audio.effects, on_at(100));
     assert_eq!(audio.music_place, MusicPlace::Everywhere);
     assert_eq!(audio.genres, MusicGenres::CLASSIC);
     assert!(!audio.genres.contains(MusicGenre::Holiday));

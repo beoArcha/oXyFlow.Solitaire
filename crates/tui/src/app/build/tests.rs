@@ -150,7 +150,7 @@ fn with_history() -> MemoryStorage {
 #[test]
 fn an_upgrade_without_stored_settings_keeps_the_older_values() {
     let old = read_from_an_empty_save();
-    assert!(!old.audio.music.enabled && old.moves_panel);
+    assert!(!old.audio.game_music.enabled && !old.audio.menu_music.enabled && old.moves_panel);
     for storage in [with_history(), played_and_cleared()] {
         let h = Harness::with(storage, TRUE_COLOR, 120, 40);
         assert_eq!(h.app.settings(), &old);

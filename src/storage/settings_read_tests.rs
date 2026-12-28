@@ -52,9 +52,9 @@ fn unreadable_values_fall_back_for_their_own_key_only() {
     assert!(!settings.undo_allowed);
     assert_eq!(settings.help_dock, oxysol_tui::settings::DockSide::Right);
     assert_eq!(settings.sound_style, "retro");
-    assert!(settings.audio.music.enabled);
-    assert_eq!(settings.audio.music.level, 44);
-    assert_eq!(settings.audio.game.level, 55);
+    assert!(settings.audio.game_music.enabled);
+    assert_eq!(settings.audio.game_music.level, 44);
+    assert_eq!(settings.audio.effects.level, 55);
     assert!(!settings.audio.fades_on_win);
     assert_eq!(settings.favourites.len(), 1);
     assert!(settings.celebrations.drum_roll);
@@ -71,7 +71,7 @@ fn sanitized_kept_carries_the_loaded_value_at_bad_paths_only() {
     assert_eq!(kept["theme"], json!("dark"));
     assert_eq!(kept["locale"], json!("en-US"));
     assert_eq!(kept["audio"]["master"], json!(70));
-    assert_eq!(kept["audio"]["music"], stored["audio"]["music"]);
+    assert_eq!(kept["audio"]["game_music"], stored["audio"]["music"]);
     assert_eq!(kept["guide_panel"], json!(false));
 }
 
@@ -82,8 +82,8 @@ fn a_bad_leaf_inside_a_channel_falls_back_alone() {
     let (settings, bad) = read(&row).expect("the row reads with fallbacks");
     assert_eq!(bad, ["audio.music.level"]);
     assert_eq!(settings.audio.master, 33);
-    assert!(settings.audio.music.enabled);
-    assert_eq!(settings.audio.music.level, 100);
+    assert!(settings.audio.game_music.enabled);
+    assert_eq!(settings.audio.game_music.level, 100);
 }
 
 #[test]
@@ -100,8 +100,8 @@ fn a_clean_legacy_row_has_no_bad_paths_and_keeps_its_values() {
     assert!(bad.is_empty(), "{bad:?}");
     assert_eq!(settings.theme, ThemeId::Light);
     assert_eq!(settings.audio.master, 30);
-    assert!(!settings.audio.game.enabled);
-    assert!(settings.audio.music.enabled);
+    assert!(!settings.audio.effects.enabled);
+    assert!(settings.audio.game_music.enabled);
     assert!(!settings.guide_panel);
     assert_eq!(sanitized(&stored, &settings, &bad), stored);
 }
@@ -251,8 +251,16 @@ fn a_row_of_the_last_release_keeps_every_value() {
     let stored = row_of_the_last_release();
     let (settings, bad) = read(&stored).expect("the row of the last release reads");
     assert!(bad.is_empty(), "{bad:?}");
+    let audio = settings.audio;
+    assert_eq!(audio.master, 70);
+    assert!(!audio.game_music.enabled);
+    assert!(!audio.menu_music.enabled);
+    assert!(audio.win_music.enabled);
+    assert!(audio.effects.enabled);
     let written = serde_json::to_value(&settings).expect("the settings are written again");
-    assert_eq!(written, stored);
+    let (reloaded, reloaded_bad) = read(&written).expect("the rewritten row reads");
+    assert!(reloaded_bad.is_empty(), "{reloaded_bad:?}");
+    assert_eq!(reloaded, settings);
 }
 
 #[test]

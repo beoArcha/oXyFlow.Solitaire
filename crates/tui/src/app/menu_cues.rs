@@ -75,7 +75,14 @@ pub(super) fn menu_cue(before: &Place, after: &Place, outcome: Outcome) -> Optio
         .or_else(|| (before.field_open && !after.field_open).then_some(SoundCue::MenuBack))
         .or_else(|| (before.focus != after.focus).then_some(SoundCue::MenuMove))
         .or_else(|| outcome.refused.then_some(SoundCue::MenuUnavailable));
-    if before.sample_playing && cue == Some(SoundCue::MenuStep(AudioChannel::Music)) {
+    if before.sample_playing
+        && matches!(
+            cue,
+            Some(SoundCue::MenuStep(
+                AudioChannel::GameMusic | AudioChannel::MenuMusic | AudioChannel::WinMusic
+            ))
+        )
+    {
         return None;
     }
     cue

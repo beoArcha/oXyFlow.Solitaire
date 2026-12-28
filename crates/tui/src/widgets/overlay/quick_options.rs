@@ -107,7 +107,7 @@ impl QuickOptions {
             aids: settings.aids(),
             aura_style: settings.aura_style,
             sound: settings.audio.sound(),
-            music: settings.audio.music.clamped(),
+            music: settings.audio.game_music.clamped(),
             audio_available,
             focus: if audio_available { SOUND } else { AID_START },
             refused: false,

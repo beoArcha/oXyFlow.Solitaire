@@ -34,10 +34,10 @@ pub(super) enum ListenDecision {
 fn channels_silent(sample: SoundSample, settings: &Settings) -> bool {
     let audio = &settings.audio;
     match sample {
-        SoundSample::Overall => audio.game.level == 0 && audio.win.level == 0,
-        SoundSample::Win(_) => audio.win.level == 0,
-        SoundSample::Music(_) | SoundSample::Genre(_) => audio.music.level == 0,
-        SoundSample::FadeOnWin { .. } => audio.music.level == 0 && audio.win.level == 0,
+        SoundSample::Overall => audio.effects.level == 0 && audio.win_music.level == 0,
+        SoundSample::Win(_) => audio.win_music.level == 0,
+        SoundSample::Music(_) | SoundSample::Genre(_) => audio.game_music.level == 0,
+        SoundSample::FadeOnWin { .. } => audio.game_music.level == 0 && audio.win_music.level == 0,
     }
 }
 
@@ -69,7 +69,10 @@ pub(super) fn listen_decision(
         return ListenDecision::NoButton;
     };
     let audio = &settings.audio;
-    if sound.blocker(audio.enabled, audio.music.enabled).is_some() {
+    if sound
+        .blocker(audio.enabled, audio.game_music.enabled)
+        .is_some()
+    {
         return ListenDecision::NoButton;
     }
     if channels_silent(sample, settings) {

@@ -13,7 +13,7 @@ use crate::test_support::{Harness, PLAIN, TRUE_COLOR, music_off};
 
 fn open_music_enabled() -> Harness {
     let mut settings = music_off();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     let storage = MemoryStorage {
         settings: Some(settings),
         ..MemoryStorage::new()
@@ -171,7 +171,7 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
     assert!(h.app.settings().audio.fades_on_win);
 
     h.press(KeyCode::Enter);
-    assert!(h.app.settings().audio.music.enabled);
+    assert!(h.app.settings().audio.game_music.enabled);
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::FadesOnWin));
     assert!(bare(&line_of(&mut h, &t("settings.row.fades_on_win"))).ends_with("On"));
 
@@ -221,7 +221,8 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
             interface_size: size,
             ..Settings::for_caps(&caps)
         };
-        settings.audio.music.enabled = true;
+        settings.audio.game_music.enabled = true;
+        settings.audio.menu_music.enabled = true;
         settings.audio.music_place = MusicPlace::Everywhere;
         let theme = Theme::new(settings.theme, caps.color);
         let glyphs = Glyphs::new(settings.glyph_mode);

@@ -25,20 +25,25 @@ fn expected(field: Field, before: &Settings, after: &Settings) -> SoundCue {
         Field::Sound(SoundField::Slider(SoundSlider::Channel(channel))) => {
             SoundCue::MenuStep(channel)
         }
+        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)) => {
+            SoundCue::MenuStep(AudioChannel::Effects)
+        }
+        Field::Sound(SoundField::MusicPlace) => SoundCue::MenuToggle,
         _ if reads_as_switch(field, before) => SoundCue::MenuToggle,
-        _ => SoundCue::MenuStep(AudioChannel::Menu),
+        _ => SoundCue::MenuStep(AudioChannel::Effects),
     }
 }
 
 #[test]
 fn every_row_plays_the_toggle_the_step_or_the_unavailable_cue() {
     let mut settings = Settings::default();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
+    settings.audio.menu_music.enabled = true;
     for channel in [
-        &mut settings.audio.music,
-        &mut settings.audio.game,
-        &mut settings.audio.win,
-        &mut settings.audio.menu,
+        &mut settings.audio.game_music,
+        &mut settings.audio.menu_music,
+        &mut settings.audio.win_music,
+        &mut settings.audio.effects,
     ] {
         channel.level = 50;
     }

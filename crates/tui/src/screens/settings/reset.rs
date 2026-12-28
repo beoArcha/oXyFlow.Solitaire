@@ -39,7 +39,11 @@ pub(super) fn reset_field(field: Field, settings: &Settings, caps: &TerminalCaps
             return next;
         }
         Field::Sound(SoundField::Style) => next.sound_style = defaults.sound_style,
-        Field::Sound(SoundField::MusicPlace) => next.audio.music_place = defaults.audio.music_place,
+        Field::Sound(SoundField::MusicPlace) => {
+            next.audio.music_place = defaults.audio.music_place;
+            next.audio.menu_music.enabled = settings.audio.game_music.enabled
+                && defaults.audio.music_place == crate::audio::MusicPlace::Everywhere;
+        }
         Field::Sound(SoundField::FadesOnWin) => {
             next.audio.fades_on_win = defaults.audio.fades_on_win;
         }

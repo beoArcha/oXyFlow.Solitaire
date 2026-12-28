@@ -55,16 +55,20 @@ fn cues_for(h: &mut Harness, f: impl FnOnce(&mut Harness)) -> Vec<SoundCue> {
 fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
     let mut sound_off = music_off();
     sound_off.audio.enabled = false;
-    sound_off.audio.music.enabled = true;
+    sound_off.audio.game_music.enabled = true;
     for field in [
         Field::Sound(SoundField::Style),
         Field::Sound(SoundField::MUSIC),
         Field::Sound(SoundField::MusicPlace),
         Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
         Field::Sound(SoundField::FadesOnWin),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::Effects,
+        ))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::WinMusic,
+        ))),
+        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
     ] {
         assert_eq!(
             blocking_switch(field, &sound_off, true, FontFacts::default()),
@@ -333,7 +337,7 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
 
     let (game_col, game_row) = h
         .find(&t(Field::Sound(SoundField::Slider(SoundSlider::Channel(
-            AudioChannel::Game,
+            AudioChannel::Effects,
         )))
         .label_key()))
         .expect("game effects");
@@ -363,7 +367,7 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
         focused_field_of(&mut h, Tab::Sound),
         Some(Field::Sound(SoundField::MUSIC))
     );
-    assert!(!h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.game_music.enabled);
 }
 
 #[test]

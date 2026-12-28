@@ -230,7 +230,7 @@ fn a_seed_typed_by_keyboard_deals_the_chosen_variant() {
 #[test]
 fn every_settings_row_is_reached_by_keyboard_while_its_switches_are_on() {
     let mut settings = Settings::default();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     let storage = MemoryStorage {
         settings: Some(settings),
         ..MemoryStorage::default()

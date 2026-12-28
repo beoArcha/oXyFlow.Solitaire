@@ -48,7 +48,7 @@ pub(crate) fn on_the_row(setup: Setup, folder: &TempDir) -> Harness {
 
 /// The open window, with the music switched on.
 pub(crate) fn player(folder: &TempDir) -> Harness {
-    let setup = returning(|settings| settings.audio.music.enabled = true);
+    let setup = returning(|settings| settings.audio.game_music.enabled = true);
     let mut h = on_the_row(setup, folder);
     h.press(KeyCode::Enter);
     assert!(is_open(&h));

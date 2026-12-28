@@ -179,7 +179,7 @@ fn base_settings() -> Settings {
         guide_panel: false,
         audio: oxysol_tui::audio::AudioOptions {
             master: 33,
-            music: oxysol_tui::audio::ChannelSettings {
+            game_music: oxysol_tui::audio::ChannelSettings {
                 enabled: true,
                 level: 44,
             },
@@ -245,7 +245,7 @@ fn saving_another_setting_leaves_the_bad_values_in_the_row() {
     assert_eq!(stored["theme"], json!("from_a_newer_version"));
     assert_eq!(stored["locale"], json!("xx-YY"));
     assert_eq!(stored["audio"]["master"], json!("loud"));
-    assert_eq!(stored["audio"]["music"]["level"], json!(44));
+    assert_eq!(stored["audio"]["game_music"]["level"], json!(44));
     assert_eq!(stored["guide_panel"], json!(true));
 }
 
@@ -283,7 +283,7 @@ fn changing_a_bad_setting_replaces_only_that_value() {
     assert_eq!(stored["locale"], json!("xx-YY"));
     assert_eq!(stored["audio"]["master"], json!(80));
     assert_eq!(
-        stored["audio"]["music"],
+        stored["audio"]["game_music"],
         json!({"enabled": true, "level": 44})
     );
 }

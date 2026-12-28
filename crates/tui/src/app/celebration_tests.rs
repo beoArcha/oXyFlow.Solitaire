@@ -106,7 +106,7 @@ fn fixed_celebration_seed_drives_exact_sequence_independent_of_deals_and_audio()
     assert_eq!(cues.len(), 12);
     for (cue, id) in cues.iter().zip(expected.iter()) {
         assert_eq!(*cue, SoundCue::Celebration(*id));
-        assert_eq!(cue.channel(), AudioChannel::Win);
+        assert_eq!(cue.channel(), AudioChannel::WinMusic);
     }
 }
 
@@ -183,7 +183,7 @@ fn game_moves_do_not_trigger_win_channel_cues() {
         .borrow()
         .cues
         .iter()
-        .filter(|cue| cue.channel() == AudioChannel::Win)
+        .filter(|cue| cue.channel() == AudioChannel::WinMusic)
         .count();
     assert_eq!(win_cues, 0);
 }

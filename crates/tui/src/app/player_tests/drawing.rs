@@ -57,7 +57,7 @@ fn a_menu_piece_with_a_genre_shows_both_and_is_allowed_only_while_the_genre_is_o
         (true, MusicPlace::InGameOnly, "Off"),
     ] {
         let mut settings = Settings::default();
-        settings.audio.music.enabled = true;
+        settings.audio.game_music.enabled = true;
         settings.audio.music_place = place;
         settings.audio.genres.set(MusicGenre::Holiday, holiday);
         let mut carol = main_menu_piece();

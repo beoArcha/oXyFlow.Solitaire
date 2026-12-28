@@ -41,7 +41,7 @@ fn settings_round_trip_and_replace() {
     assert!(matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings));
 
     settings.audio.master = 12;
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     assert!(storage.save_settings(&settings).is_ok());
     assert!(matches!(storage.load_settings(), Ok(Some(ref s)) if *s == settings));
 }
@@ -371,10 +371,10 @@ fn a_settings_row_from_a_build_before_the_guide_panel_keeps_its_meaning() {
     assert!(settings.guide_panel, "a missing field keeps the panel on");
     assert_eq!(settings.sound_style, "retro");
     assert_eq!(settings.audio.master, 30);
-    assert!(settings.audio.music.enabled);
-    assert!(!settings.audio.game.enabled);
-    assert!(!settings.audio.win.enabled);
-    assert!(!settings.audio.menu.enabled);
+    assert!(settings.audio.game_music.enabled);
+    assert!(!settings.audio.menu_music.enabled);
+    assert!(!settings.audio.win_music.enabled);
+    assert!(!settings.audio.effects.enabled);
     for channel in AudioChannel::ALL {
         assert_eq!(settings.audio.channel(channel).level, 100);
     }

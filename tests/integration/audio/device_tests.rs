@@ -67,7 +67,7 @@ fn a_failing_device_runs_without_sound_and_accepts_settings_and_cues() {
     assert!(!audio.available());
     audio.configure(&settings());
     audio.play(SoundCue::CardPick);
-    audio.stop(AudioChannel::Win);
+    audio.stop(AudioChannel::WinMusic);
     assert!(!audio.available());
 
     let mut app = app_with_audio(audio);
@@ -93,7 +93,7 @@ fn fatal_loss_drops_stream_throttles_reopen_to_two_seconds_and_recovers() {
     script.push_ok(44_100);
     let mut audio = audio::with_opener(script.opener(), 11);
     let mut opts = settings();
-    opts.audio.music.enabled = true;
+    opts.audio.game_music.enabled = true;
     opts.audio.music_place = MusicPlace::Everywhere;
     audio.set_in_game(true);
     audio.configure(&opts);
@@ -137,21 +137,21 @@ fn reopening_at_a_new_sample_rate_reloads_assets_and_preserves_settings_and_stat
         music_place: MusicPlace::InGameOnly,
         ..AudioOptions::default()
     };
-    opts.music = ChannelSettings {
+    opts.game_music = ChannelSettings {
         enabled: true,
         level: 80,
     };
-    opts.game = ChannelSettings {
+    opts.menu_music = ChannelSettings {
         enabled: false,
-        level: 40,
+        level: 80,
     };
-    opts.win = ChannelSettings {
+    opts.win_music = ChannelSettings {
         enabled: true,
         level: 90,
     };
-    opts.menu = ChannelSettings {
+    opts.effects = ChannelSettings {
         enabled: false,
-        level: 20,
+        level: 40,
     };
     let chosen = AudioSettings {
         style: "retro".to_owned(),
@@ -192,7 +192,7 @@ fn reopening_at_a_new_sample_rate_reloads_assets_and_preserves_settings_and_stat
     assert!(blocks_44k > 0 && (blocks_44k * 2 - 2..=blocks_44k * 2 + 2).contains(&blocks_88k));
 
     let mut cue_opts = opts;
-    cue_opts.game.enabled = true;
+    cue_opts.effects.enabled = true;
     let updated = AudioSettings {
         style: "retro".to_owned(),
         audio: cue_opts,

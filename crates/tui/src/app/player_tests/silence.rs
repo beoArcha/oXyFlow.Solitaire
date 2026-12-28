@@ -10,7 +10,7 @@ use crate::test_doubles::winter_win_pieces;
 
 fn music_on() -> Settings {
     let mut settings = Settings::default();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     settings
 }
 
@@ -48,7 +48,7 @@ fn a_win_piece_is_allowed_by_its_family_and_the_win_switch() {
             .expect("drawn")
             .contains(" On ")
     );
-    settings.audio.win.enabled = false;
+    settings.audio.win_music.enabled = false;
     let mut player = Player::open_with(settings, AudioStatus::Ready, sound_pieces());
     assert!(
         player
@@ -67,7 +67,7 @@ fn a_silent_sound_plays_nothing_by_any_way_and_shows_the_reason() {
     let mut no_level = music_on();
     no_level.audio.master = 0;
     let mut no_music_level = music_on();
-    no_music_level.audio.music.level = 0;
+    no_music_level.audio.game_music.level = 0;
     for (settings, status, reason) in [
         (off, AudioStatus::Ready, "settings.audio.off"),
         (no_level, AudioStatus::Ready, "settings.audio.level_zero"),

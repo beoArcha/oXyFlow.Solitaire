@@ -84,7 +84,7 @@ fn last_genre_differs_from_default_shows_mark_and_refuses_backspace() {
     set_locale(Locale::EnUs);
     let mut only_holiday = Settings::for_caps(&TRUE_COLOR);
     only_holiday.audio.enabled = true;
-    only_holiday.audio.music.enabled = true;
+    only_holiday.audio.game_music.enabled = true;
     only_holiday.audio.genres = MusicGenres {
         jazz: false,
         pop: false,

@@ -61,7 +61,8 @@ fn first_pieces(lib: &Arc<Library>, scene: &str, genres: MusicGenres) -> Vec<Str
         music_place: MusicPlace::Everywhere,
         ..AudioOptions::default()
     };
-    options.music.enabled = true;
+    options.game_music.enabled = true;
+    options.menu_music.enabled = true;
     (0..PLAYLIST_SEEDS)
         .map(|seed| {
             let mut engine = configured_engine(lib, "default", options, seed);

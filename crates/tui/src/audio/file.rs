@@ -20,12 +20,17 @@ mod before {
     pub(super) const FADES_ON_WIN: bool = true;
 }
 
-/// Every field is optional, so a save from before a field still loads.
+/// Every field is optional, so a save from before a field still loads. Older channel names remain
+/// here only to read saves written before the channels were reorganized.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(super) struct AudioOptionsFile {
     enabled: Option<bool>,
     master: Option<u8>,
+    game_music: ChannelFile,
+    menu_music: ChannelFile,
+    win_music: ChannelFile,
+    effects: ChannelFile,
     music: ChannelFile,
     game: ChannelFile,
     win: ChannelFile,
@@ -34,6 +39,10 @@ pub(super) struct AudioOptionsFile {
     music_place: Option<MusicPlace>,
     fades_on_win: Option<bool>,
 }
+
+/// Ratio by which menu cues are trimmed relative to board cues inside the shared effects channel,
+/// matching the former menu-to-board default balance.
+const MENU_EFFECT_RATIO: u8 = 2;
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
@@ -51,19 +60,41 @@ impl ChannelFile {
     }
 }
 
+/// The highest effects level that makes neither board cues (1×) nor trimmed menu cues (0.5×) louder
+/// than the older separate channels.
+const fn merged_effects_level(game: u8, menu: u8) -> u8 {
+    let game = if game > FULL_LEVEL { FULL_LEVEL } else { game };
+    let menu = if menu > FULL_LEVEL { FULL_LEVEL } else { menu };
+    let menu_cap = menu.saturating_mul(MENU_EFFECT_RATIO);
+    if game < menu_cap { game } else { menu_cap }
+}
+
 impl From<AudioOptionsFile> for AudioOptions {
     fn from(file: AudioOptionsFile) -> Self {
         let (enabled, master) =
             switch_of_old_save(file.master.unwrap_or(before::MASTER), file.enabled);
+        let old_music = file.music.or(before::MUSIC);
+        let old_game = file.game.or(before::EFFECTS);
+        let old_win = file.win.or(before::EFFECTS);
+        let old_menu = file.menu.or(before::EFFECTS);
+        let music_place = file.music_place.unwrap_or(before::MUSIC_PLACE);
+        let menu_music_before = ChannelSettings {
+            enabled: old_music.enabled && music_place == MusicPlace::Everywhere,
+            level: old_music.level,
+        };
+        let effects_before = ChannelSettings {
+            enabled: old_game.enabled && old_menu.enabled,
+            level: merged_effects_level(old_game.level, old_menu.level),
+        };
         Self {
             enabled,
             master,
-            music: file.music.or(before::MUSIC),
-            game: file.game.or(before::EFFECTS),
-            win: file.win.or(before::EFFECTS),
-            menu: file.menu.or(before::EFFECTS),
+            game_music: file.game_music.or(old_music),
+            menu_music: file.menu_music.or(menu_music_before),
+            win_music: file.win_music.or(old_win),
+            effects: file.effects.or(effects_before),
             genres: file.genres.unwrap_or(MusicGenres::CLASSIC),
-            music_place: file.music_place.unwrap_or(before::MUSIC_PLACE),
+            music_place,
             fades_on_win: file.fades_on_win.unwrap_or(before::FADES_ON_WIN),
         }
     }

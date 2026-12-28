@@ -72,9 +72,9 @@ pub(super) fn settings_screen() -> Harness {
 }
 
 #[test]
-fn both_menu_cues_belong_to_the_menu_channel() {
-    assert_eq!(SoundCue::MenuMove.channel(), AudioChannel::Menu);
-    assert_eq!(SoundCue::MenuSelect.channel(), AudioChannel::Menu);
+fn both_menu_cues_belong_to_the_effects_channel() {
+    assert_eq!(SoundCue::MenuMove.channel(), AudioChannel::Effects);
+    assert_eq!(SoundCue::MenuSelect.channel(), AudioChannel::Effects);
 }
 
 #[test]
@@ -122,7 +122,7 @@ fn settings_moves_tabs_and_changes_values_with_one_cue_each() {
     assert_eq!(key(&mut h, KeyCode::Up), [SoundCue::MenuMove]);
     assert_eq!(
         key(&mut h, KeyCode::Right),
-        [SoundCue::MenuStep(AudioChannel::Menu)]
+        [SoundCue::MenuStep(AudioChannel::Effects)]
     );
     assert_eq!(key(&mut h, KeyCode::Tab), [SoundCue::MenuOpen]);
     assert_eq!(key(&mut h, KeyCode::Left), [SoundCue::MenuToggle]);
@@ -134,7 +134,7 @@ fn a_value_at_its_limit_and_a_help_scroll_at_its_end_play_nothing() {
     h.type_char('o');
     assert_eq!(
         key(&mut h, KeyCode::Home),
-        [SoundCue::MenuStep(AudioChannel::Menu)]
+        [SoundCue::MenuStep(AudioChannel::Effects)]
     );
     assert_eq!(key(&mut h, KeyCode::Left), []);
     h.press(KeyCode::Esc);
@@ -190,7 +190,7 @@ fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
     let right = u16::try_from(line[..end].chars().count()).expect("column") - 1;
     assert_eq!(
         mouse(&mut h, MouseEventKind::Down(MouseButton::Left), left, row),
-        [SoundCue::MenuStep(AudioChannel::Menu)]
+        [SoundCue::MenuStep(AudioChannel::Effects)]
     );
     assert_eq!(
         mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), left, row),
@@ -198,7 +198,7 @@ fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
     );
     assert_eq!(
         mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), right, row),
-        [SoundCue::MenuStep(AudioChannel::Menu)]
+        [SoundCue::MenuStep(AudioChannel::Effects)]
     );
     assert_eq!(
         mouse(&mut h, MouseEventKind::Drag(MouseButton::Left), right, row),
