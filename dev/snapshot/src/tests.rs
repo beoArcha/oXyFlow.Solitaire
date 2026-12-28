@@ -206,6 +206,31 @@ fn png_of_buffer_has_signature_and_scaled_dimensions() {
 }
 
 #[test]
+fn the_pictures_of_a_season_are_drawn_over_two_cells() {
+    const FIRST_PICTURE: u32 = 0xE400;
+    const PICTURES: u32 = 6;
+    const MIN_HALF_PIXELS: usize = 12;
+    for picture in 0..PICTURES {
+        let left = FIRST_PICTURE + 2 * picture;
+        let text: String = [left, left + 1]
+            .into_iter()
+            .filter_map(char::from_u32)
+            .collect();
+        let mut buffer = Buffer::empty(Rect::new(0, 0, 2, 1));
+        buffer.set_string(0, 0, &text, Style::new().fg(Color::Rgb(255, 255, 255)));
+        let png = png_of(&render(&buffer, &opts(None)), 1).expect("png of a picture");
+        let canvas = Canvas::decode_png(&png.bytes).expect("decoded png");
+        for half in 0..2 {
+            let ink = (0..CELL_HEIGHT)
+                .flat_map(|y| (0..CELL_WIDTH).map(move |x| (x + half * CELL_WIDTH, y)))
+                .filter(|&(x, y)| canvas.pixel(x, y)[0] > 128)
+                .count();
+            assert!(ink >= MIN_HALF_PIXELS, "U+{:04X}: {ink}", left + half);
+        }
+    }
+}
+
+#[test]
 fn bold_and_italic_text_is_drawn_with_the_regular_face() {
     let svg = concat!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 19\" width=\"9\" height=\"19\">",

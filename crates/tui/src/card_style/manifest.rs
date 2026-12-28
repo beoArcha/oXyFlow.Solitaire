@@ -1,14 +1,13 @@
 //! The `style.toml` of a front and of a back as the files spell them, and the checks that turn them
 //! into [`FrontStyle`] and [`BackStyle`]: a font key must exist in the registry and lie in the
-//! range of the oXySol font, symbols must be ones the glyph set may draw, colors must be tokens.
+//! ranges of the oXySol fonts, symbols must be ones the glyph set may draw, colors must be tokens.
 
 use std::collections::HashMap;
 
 use serde::Deserialize;
 
 use super::{
-    BackStyle, CardStyleError, FONT_FIRST, FONT_LAST, FrontStyle, Mosaic, Pictograms, Ranks,
-    SuitStyle, Tile,
+    BackStyle, CardStyleError, FrontStyle, Mosaic, Pictograms, Ranks, SuitStyle, Tile, is_font_code,
 };
 use crate::theme::Token;
 use crate::wgl4::is_wgl4;
@@ -30,7 +29,7 @@ impl Registry {
         for (key, code) in raw.glyphs {
             let character = u32::from_str_radix(&code, 16)
                 .ok()
-                .filter(|code| (FONT_FIRST..=FONT_LAST).contains(code))
+                .filter(|code| is_font_code(*code))
                 .and_then(char::from_u32)
                 .ok_or_else(|| CardStyleError::RegistryCode {
                     key: key.clone(),

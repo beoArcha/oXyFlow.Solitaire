@@ -14,9 +14,9 @@
 ## oXySol Mono
 
 `assets/fonts/oXySolMono-Regular.ttf` is a modified version of the base font, built by `cargo xtask fonts`
-(D-06, T-16). Changes against the base:
+(D-06, T-16, T-118). Changes against the base:
 
-- Card glyphs are added in U+E6BC–U+E6FF. Every base glyph and every base code point is kept unchanged.
+- Card glyphs are added in U+E6BC–U+E6FF and pictures of the seasons in U+E400–U+E5EF. Every base glyph and every base code point is kept unchanged.
 - Family name `oXySol Mono` (name IDs 1, 4, 6, 16; unique ID 3). The Reserved Font Name `Cascadia Code` is not used.
   The trademark line that names it (name ID 7) is removed.
 - One line for the card glyphs is added to the copyright entry (name ID 0). The licence entries (IDs 13, 14)
@@ -24,3 +24,10 @@
 
 The font is licensed under the SIL Open Font License 1.1, as its base (R-10). The card artwork sources are MIT,
 see `LICENSE`. Release archives carry this notice and `OFL.txt` (follow-up O-35).
+
+## oXySol Symbols
+
+`assets/fonts/oXySolSymbols-Regular.ttf` holds the same glyphs at the same code points and no text. It is built by
+the same command from the artwork of this project alone and contains nothing of the base font, so it is under the MIT License,
+like the artwork: Copyright (c) 2026 Marcin "beoArcha" Stefan (oXyFlow). The full text is in `LICENSE` and in the font itself
+(name ID 13).

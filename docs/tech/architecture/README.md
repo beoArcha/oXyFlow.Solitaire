@@ -195,7 +195,7 @@ flowchart LR
         scores["assets/audio/**/*.mst"]
     end
     scores -->|"cargo xtask mst build"| mid["*.mid + manifest.toml"]
-    cards -->|"cargo xtask fonts"| font["oXySol Mono font<br/>(separate download)"]
+    cards -->|"cargo xtask fonts"| font["oXySol Mono and<br/>oXySol Symbols fonts<br/>(separate download)"]
     cards --> tuibuild["crates/tui/build.rs"]
     locales --> tuibin["oxysol-tui"]
     themes --> tuibin
@@ -222,4 +222,4 @@ The gates that run these tools and every test are in [tooling.md](tooling.md) an
 | [errors-logging.md](errors-logging.md) | how each kind of failure is handled and logged |
 | [dev-bridge.md](dev-bridge.md) | driving the game from a script or an agent over `--dev-bridge` |
 | [snapshot.md](snapshot.md) | the text export of a game for people and AI |
-| [tooling.md](tooling.md) | the card font build, the quality gates and the commands of `xtask` |
+| [tooling.md](tooling.md) | the build of the two fonts, the second font in each terminal, the quality gates and the commands of `xtask` |

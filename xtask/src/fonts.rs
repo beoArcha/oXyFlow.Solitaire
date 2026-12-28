@@ -1,14 +1,14 @@
-//! `cargo xtask fonts`: builds the oXySol Mono card font (D-06, T-16).
+//! `cargo xtask fonts`: builds the two fonts, oXySol Mono and oXySol Symbols, from one registry.
 //!
 //! Rust checks the registry `assets/cards/codepoints.toml` and the names of the glyph files, finds Python
-//! 3.11 or newer and runs `xtask/fonts/build_font.py`, which validates the outlines and writes the font and
+//! 3.11 or newer and runs `xtask/fonts/build_font.py`, which validates the outlines and writes the fonts and
 //! the preview sheet. Python is used by this command only.
 
 mod registry;
 #[cfg(test)]
 mod tests;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -19,6 +19,9 @@ use registry::{Glyphs, read_registry, valid_name};
 const PYTHON_CANDIDATES: [&str; 2] = ["python3", "python"];
 const PYTHON_CHECK: &str =
     "import sys; import fontTools, pathops; sys.exit(0 if sys.version_info >= (3, 11) else 1)";
+/// The group of the pictures of the seasons; each is one drawing over two cells.
+const SEASONS_GROUP: &str = "seasons";
+const PAIR_HALVES: [&str; 2] = ["-l", "-r"];
 const MOSAIC: &str = "mosaic";
 const MOSAIC_CORNERS: [&str; 4] = ["tl", "tr", "bl", "br"];
 
@@ -60,6 +63,7 @@ pub struct Paths {
     pub registry: PathBuf,
     pub base: PathBuf,
     pub out: PathBuf,
+    pub symbols: PathBuf,
     pub preview: PathBuf,
     pub script: PathBuf,
 }
@@ -73,6 +77,7 @@ impl Paths {
             cards,
             base: fonts.join("base").join("CascadiaMono.ttf"),
             out: fonts.join("oXySolMono-Regular.ttf"),
+            symbols: fonts.join("oXySolSymbols-Regular.ttf"),
             preview: root.join("target").join("fonts").join("preview.html"),
             script: root.join("xtask").join("fonts").join("build_font.py"),
         }
@@ -102,10 +107,22 @@ pub fn build(paths: &Paths) -> Result<(), FontsError> {
     let python = find_python(probe_python)?;
     let glyphs = read_registry(&paths.registry)?;
     let sources = glyph_sources(&paths.cards, &glyphs)?;
-    for key in &sources.skipped {
-        eprintln!("note: no SVG for `{key}`; skipped, the art is not drawn yet");
+    for (style, count) in skipped_by_style(&sources.skipped) {
+        eprintln!("note: `{style}` has {count} code points without an SVG; skipped, not drawn yet");
     }
     run_builder(&python, paths, &sources.files)
+}
+
+/// How many keys without art each `<group>/<style>` has.
+fn skipped_by_style(keys: &[String]) -> BTreeMap<&str, usize> {
+    let mut styles = BTreeMap::new();
+    for key in keys {
+        let style = key
+            .rsplit_once('/')
+            .map_or(key.as_str(), |(style, _)| style);
+        *styles.entry(style).or_default() += 1;
+    }
+    styles
 }
 
 fn find_python(probe: impl Fn(&str) -> bool) -> Result<String, FontsError> {
@@ -137,6 +154,8 @@ fn run_builder(python: &str, paths: &Paths, sources: &[Source]) -> Result<(), Fo
         .arg(&paths.base)
         .arg("--out")
         .arg(&paths.out)
+        .arg("--symbols")
+        .arg(&paths.symbols)
         .arg("--preview")
         .arg(&paths.preview);
     for source in sources {
@@ -162,6 +181,7 @@ fn run_builder(python: &str, paths: &Paths, sources: &[Source]) -> Result<(), Fo
 struct SvgFile {
     path: PathBuf,
     prefix: String,
+    pair: bool,
     name: String,
 }
 
@@ -194,7 +214,7 @@ pub fn glyph_sources(cards: &Path, glyphs: &Glyphs) -> Result<Sources, FontsErro
 
 fn svg_files(cards: &Path) -> Result<Vec<SvgFile>, FontsError> {
     let mut found = Vec::new();
-    for group in ["fronts", "backs"] {
+    for group in ["fronts", "backs", SEASONS_GROUP] {
         for style in sorted_children(&cards.join(group))?
             .into_iter()
             .filter(|path| path.is_dir())
@@ -224,12 +244,18 @@ fn svg_file(group: &str, style: &Path, path: PathBuf) -> Result<SvgFile, FontsEr
     Ok(SvgFile {
         path,
         prefix: format!("{group}/{}", name_of(style)),
+        pair: group == SEASONS_GROUP,
         name,
     })
 }
 
 fn keys_of(svg: &SvgFile) -> Vec<String> {
-    if svg.name == MOSAIC {
+    if svg.pair {
+        PAIR_HALVES
+            .iter()
+            .map(|half| format!("{}/{}{half}", svg.prefix, svg.name))
+            .collect()
+    } else if svg.name == MOSAIC {
         MOSAIC_CORNERS
             .iter()
             .map(|corner| format!("{}/mosaic-{corner}", svg.prefix))

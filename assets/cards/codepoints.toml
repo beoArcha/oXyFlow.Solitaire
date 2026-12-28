@@ -1,10 +1,21 @@
-# Card glyph registry (D-06, T-16; style guide on the card of M-19…M-24 in docs/task_list/micro.md).
+# Glyph registry of the two fonts, oXySol Mono and oXySol Symbols.
 #
-# One key per glyph: `<fronts|backs>/<style>/<name>`, and its code point in U+E6BC–U+E6FF.
-# A code point never changes once assigned and is used once. A new glyph takes a free slot of its
-# reserved range, or the first spare one. `cargo xtask fonts` fails on a key with a bad code point,
-# a duplicate code point, or an SVG without an entry. An entry without an SVG is skipped.
-# The TUI reads this file as well (P5-02).
+# One line per glyph: its key and its code point. A code point is used once and never changes its
+# meaning once assigned; `xtask/tests/fixtures/fonts/assigned.tsv` pins every one of them, so a new line
+# here needs the same line there. Every glyph is in both fonts at the same code point: oXySol Symbols
+# is these glyphs alone, oXySol Mono is these glyphs and the text of its base font.
+#
+# Ranges: U+E6BC-U+E6FF holds the cards, U+E400-U+E5EF the seasons, in blocks of 16.
+#
+# Keys:
+#   <fronts|backs>/<style>/<name>     one cell; `mosaic.svg` gives mosaic-tl, -tr, -bl and -br
+#   seasons/<season>/<name>-<l|r>     the left and the right cell of one picture, `<name>.svg`
+#
+# In the block of a season the pictures start at the first code point, two for each, and the last
+# five are its card back (`backs/<season>/tile` and the mosaic). What is between them is free for
+# more pictures of that season. A key without an SVG is reserved: the build skips it, so a drawing
+# needs no change here. `cargo xtask fonts` refuses a bad or repeated code point, a key outside the
+# range or the block it belongs to, and an SVG without a line. The TUI reads this file as well.
 
 [glyphs]
 "fronts/international/spade" = "E6BC"
@@ -38,6 +49,338 @@
 "backs/snowman/mosaic-bl" = "E6E5"
 "backs/snowman/mosaic-br" = "E6E6"
 
+# Winter Holidays: U+E400-U+E40F (its back is backs/snowman)
+"seasons/winter-holidays/snowman-l" = "E400"
+"seasons/winter-holidays/snowman-r" = "E401"
+"seasons/winter-holidays/christmas-tree-l" = "E402"
+"seasons/winter-holidays/christmas-tree-r" = "E403"
+"seasons/winter-holidays/bauble-l" = "E404"
+"seasons/winter-holidays/bauble-r" = "E405"
+"seasons/winter-holidays/snowflake-l" = "E406"
+"seasons/winter-holidays/snowflake-r" = "E407"
+"seasons/winter-holidays/fireworks-l" = "E408"
+"seasons/winter-holidays/fireworks-r" = "E409"
+"seasons/winter-holidays/present-l" = "E40A"
+"seasons/winter-holidays/present-r" = "E40B"
+
+# Lunar New Year: U+E410-U+E41F
+"seasons/lunar-new-year/lantern-l" = "E410"
+"seasons/lunar-new-year/lantern-r" = "E411"
+"seasons/lunar-new-year/red-envelope-l" = "E412"
+"seasons/lunar-new-year/red-envelope-r" = "E413"
+"seasons/lunar-new-year/dragon-l" = "E414"
+"seasons/lunar-new-year/dragon-r" = "E415"
+"seasons/lunar-new-year/coin-l" = "E416"
+"seasons/lunar-new-year/coin-r" = "E417"
+"backs/lunar-new-year/tile" = "E41B"
+"backs/lunar-new-year/mosaic-tl" = "E41C"
+"backs/lunar-new-year/mosaic-tr" = "E41D"
+"backs/lunar-new-year/mosaic-bl" = "E41E"
+"backs/lunar-new-year/mosaic-br" = "E41F"
+
+# Valentine's Day: U+E420-U+E42F
+"seasons/valentines-day/heart-l" = "E420"
+"seasons/valentines-day/heart-r" = "E421"
+"seasons/valentines-day/arrow-l" = "E422"
+"seasons/valentines-day/arrow-r" = "E423"
+"seasons/valentines-day/rose-l" = "E424"
+"seasons/valentines-day/rose-r" = "E425"
+"seasons/valentines-day/letter-l" = "E426"
+"seasons/valentines-day/letter-r" = "E427"
+"backs/valentines-day/tile" = "E42B"
+"backs/valentines-day/mosaic-tl" = "E42C"
+"backs/valentines-day/mosaic-tr" = "E42D"
+"backs/valentines-day/mosaic-bl" = "E42E"
+"backs/valentines-day/mosaic-br" = "E42F"
+
+# Carnival: U+E430-U+E43F
+"seasons/carnival/mask-l" = "E430"
+"seasons/carnival/mask-r" = "E431"
+"seasons/carnival/feather-l" = "E432"
+"seasons/carnival/feather-r" = "E433"
+"seasons/carnival/drum-l" = "E434"
+"seasons/carnival/drum-r" = "E435"
+"seasons/carnival/confetti-l" = "E436"
+"seasons/carnival/confetti-r" = "E437"
+"backs/carnival/tile" = "E43B"
+"backs/carnival/mosaic-tl" = "E43C"
+"backs/carnival/mosaic-tr" = "E43D"
+"backs/carnival/mosaic-bl" = "E43E"
+"backs/carnival/mosaic-br" = "E43F"
+
+# Hanami: U+E440-U+E44F
+"seasons/hanami/cherry-blossom-l" = "E440"
+"seasons/hanami/cherry-blossom-r" = "E441"
+"seasons/hanami/petal-l" = "E442"
+"seasons/hanami/petal-r" = "E443"
+"seasons/hanami/branch-l" = "E444"
+"seasons/hanami/branch-r" = "E445"
+"seasons/hanami/tea-cup-l" = "E446"
+"seasons/hanami/tea-cup-r" = "E447"
+"backs/hanami/tile" = "E44B"
+"backs/hanami/mosaic-tl" = "E44C"
+"backs/hanami/mosaic-tr" = "E44D"
+"backs/hanami/mosaic-bl" = "E44E"
+"backs/hanami/mosaic-br" = "E44F"
+
+# Easter: U+E450-U+E45F
+"seasons/easter/bunny-l" = "E450"
+"seasons/easter/bunny-r" = "E451"
+"seasons/easter/painted-egg-l" = "E452"
+"seasons/easter/painted-egg-r" = "E453"
+"seasons/easter/chick-l" = "E454"
+"seasons/easter/chick-r" = "E455"
+"seasons/easter/basket-l" = "E456"
+"seasons/easter/basket-r" = "E457"
+"backs/easter/tile" = "E45B"
+"backs/easter/mosaic-tl" = "E45C"
+"backs/easter/mosaic-tr" = "E45D"
+"backs/easter/mosaic-bl" = "E45E"
+"backs/easter/mosaic-br" = "E45F"
+
+# Midsummer: U+E460-U+E46F
+"seasons/midsummer/maypole-l" = "E460"
+"seasons/midsummer/maypole-r" = "E461"
+"seasons/midsummer/wreath-l" = "E462"
+"seasons/midsummer/wreath-r" = "E463"
+"seasons/midsummer/bonfire-l" = "E464"
+"seasons/midsummer/bonfire-r" = "E465"
+"seasons/midsummer/fern-flower-l" = "E466"
+"seasons/midsummer/fern-flower-r" = "E467"
+"backs/midsummer/tile" = "E46B"
+"backs/midsummer/mosaic-tl" = "E46C"
+"backs/midsummer/mosaic-tr" = "E46D"
+"backs/midsummer/mosaic-bl" = "E46E"
+"backs/midsummer/mosaic-br" = "E46F"
+
+# Spooky Season: U+E470-U+E47F
+"seasons/spooky-season/pumpkin-l" = "E470"
+"seasons/spooky-season/pumpkin-r" = "E471"
+"seasons/spooky-season/ghost-l" = "E472"
+"seasons/spooky-season/ghost-r" = "E473"
+"seasons/spooky-season/bat-l" = "E474"
+"seasons/spooky-season/bat-r" = "E475"
+"seasons/spooky-season/spider-web-l" = "E476"
+"seasons/spooky-season/spider-web-r" = "E477"
+"seasons/spooky-season/witch-hat-l" = "E478"
+"seasons/spooky-season/witch-hat-r" = "E479"
+"backs/spooky-season/tile" = "E47B"
+"backs/spooky-season/mosaic-tl" = "E47C"
+"backs/spooky-season/mosaic-tr" = "E47D"
+"backs/spooky-season/mosaic-bl" = "E47E"
+"backs/spooky-season/mosaic-br" = "E47F"
+
+# Día de Muertos: U+E480-U+E48F
+"seasons/dia-de-muertos/sugar-skull-l" = "E480"
+"seasons/dia-de-muertos/sugar-skull-r" = "E481"
+"seasons/dia-de-muertos/marigold-l" = "E482"
+"seasons/dia-de-muertos/marigold-r" = "E483"
+"seasons/dia-de-muertos/candle-l" = "E484"
+"seasons/dia-de-muertos/candle-r" = "E485"
+"seasons/dia-de-muertos/paper-banner-l" = "E486"
+"seasons/dia-de-muertos/paper-banner-r" = "E487"
+"backs/dia-de-muertos/tile" = "E48B"
+"backs/dia-de-muertos/mosaic-tl" = "E48C"
+"backs/dia-de-muertos/mosaic-tr" = "E48D"
+"backs/dia-de-muertos/mosaic-bl" = "E48E"
+"backs/dia-de-muertos/mosaic-br" = "E48F"
+
+# Croissant Day: U+E490-U+E49F
+"seasons/croissant-day/croissant-l" = "E490"
+"seasons/croissant-day/croissant-r" = "E491"
+"seasons/croissant-day/half-cloak-l" = "E492"
+"seasons/croissant-day/half-cloak-r" = "E493"
+"seasons/croissant-day/horseshoe-l" = "E494"
+"seasons/croissant-day/horseshoe-r" = "E495"
+"backs/croissant-day/tile" = "E49B"
+"backs/croissant-day/mosaic-tl" = "E49C"
+"backs/croissant-day/mosaic-tr" = "E49D"
+"backs/croissant-day/mosaic-bl" = "E49E"
+"backs/croissant-day/mosaic-br" = "E49F"
+
+# Independence Day: U+E4A0-U+E4AF
+"seasons/independence-day/flying-saucer-l" = "E4A0"
+"seasons/independence-day/flying-saucer-r" = "E4A1"
+"seasons/independence-day/alien-l" = "E4A2"
+"seasons/independence-day/alien-r" = "E4A3"
+"seasons/independence-day/beam-with-cow-l" = "E4A4"
+"seasons/independence-day/beam-with-cow-r" = "E4A5"
+"backs/independence-day/tile" = "E4AB"
+"backs/independence-day/mosaic-tl" = "E4AC"
+"backs/independence-day/mosaic-tr" = "E4AD"
+"backs/independence-day/mosaic-bl" = "E4AE"
+"backs/independence-day/mosaic-br" = "E4AF"
+
+# Toreador: U+E4B0-U+E4BF
+"seasons/toreador/bull-l" = "E4B0"
+"seasons/toreador/bull-r" = "E4B1"
+"seasons/toreador/red-cape-l" = "E4B2"
+"seasons/toreador/red-cape-r" = "E4B3"
+"seasons/toreador/fan-l" = "E4B4"
+"seasons/toreador/fan-r" = "E4B5"
+"backs/toreador/tile" = "E4BB"
+"backs/toreador/mosaic-tl" = "E4BC"
+"backs/toreador/mosaic-tr" = "E4BD"
+"backs/toreador/mosaic-bl" = "E4BE"
+"backs/toreador/mosaic-br" = "E4BF"
+
+# Tulips: U+E4C0-U+E4CF
+"seasons/tulips/tulip-l" = "E4C0"
+"seasons/tulips/tulip-r" = "E4C1"
+"seasons/tulips/windmill-l" = "E4C2"
+"seasons/tulips/windmill-r" = "E4C3"
+"seasons/tulips/clog-l" = "E4C4"
+"seasons/tulips/clog-r" = "E4C5"
+"backs/tulips/tile" = "E4CB"
+"backs/tulips/mosaic-tl" = "E4CC"
+"backs/tulips/mosaic-tr" = "E4CD"
+"backs/tulips/mosaic-bl" = "E4CE"
+"backs/tulips/mosaic-br" = "E4CF"
+
+# Ratatouille: U+E4D0-U+E4DF
+"seasons/ratatouille/aubergine-l" = "E4D0"
+"seasons/ratatouille/aubergine-r" = "E4D1"
+"seasons/ratatouille/tomato-l" = "E4D2"
+"seasons/ratatouille/tomato-r" = "E4D3"
+"seasons/ratatouille/pot-l" = "E4D4"
+"seasons/ratatouille/pot-r" = "E4D5"
+"backs/ratatouille/tile" = "E4DB"
+"backs/ratatouille/mosaic-tl" = "E4DC"
+"backs/ratatouille/mosaic-tr" = "E4DD"
+"backs/ratatouille/mosaic-bl" = "E4DE"
+"backs/ratatouille/mosaic-br" = "E4DF"
+
+# Sunflowers: U+E4E0-U+E4EF
+"seasons/sunflowers/sunflower-l" = "E4E0"
+"seasons/sunflowers/sunflower-r" = "E4E1"
+"seasons/sunflowers/bee-l" = "E4E2"
+"seasons/sunflowers/bee-r" = "E4E3"
+"seasons/sunflowers/seed-l" = "E4E4"
+"seasons/sunflowers/seed-r" = "E4E5"
+"backs/sunflowers/tile" = "E4EB"
+"backs/sunflowers/mosaic-tl" = "E4EC"
+"backs/sunflowers/mosaic-tr" = "E4ED"
+"backs/sunflowers/mosaic-bl" = "E4EE"
+"backs/sunflowers/mosaic-br" = "E4EF"
+
+# Cinnamon Bun Day: U+E4F0-U+E4FF
+"seasons/cinnamon-bun-day/cinnamon-bun-l" = "E4F0"
+"seasons/cinnamon-bun-day/cinnamon-bun-r" = "E4F1"
+"seasons/cinnamon-bun-day/coffee-cup-l" = "E4F2"
+"seasons/cinnamon-bun-day/coffee-cup-r" = "E4F3"
+"backs/cinnamon-bun-day/tile" = "E4FB"
+"backs/cinnamon-bun-day/mosaic-tl" = "E4FC"
+"backs/cinnamon-bun-day/mosaic-tr" = "E4FD"
+"backs/cinnamon-bun-day/mosaic-bl" = "E4FE"
+"backs/cinnamon-bun-day/mosaic-br" = "E4FF"
+
+# Oktoberfest: U+E500-U+E50F
+"seasons/oktoberfest/pretzel-l" = "E500"
+"seasons/oktoberfest/pretzel-r" = "E501"
+"seasons/oktoberfest/mug-l" = "E502"
+"seasons/oktoberfest/mug-r" = "E503"
+"seasons/oktoberfest/gingerbread-heart-l" = "E504"
+"seasons/oktoberfest/gingerbread-heart-r" = "E505"
+"backs/oktoberfest/tile" = "E50B"
+"backs/oktoberfest/mosaic-tl" = "E50C"
+"backs/oktoberfest/mosaic-tr" = "E50D"
+"backs/oktoberfest/mosaic-bl" = "E50E"
+"backs/oktoberfest/mosaic-br" = "E50F"
+
+# Mărțișor: U+E510-U+E51F
+"seasons/martisor/red-and-white-cord-l" = "E510"
+"seasons/martisor/red-and-white-cord-r" = "E511"
+"seasons/martisor/snowdrop-l" = "E512"
+"seasons/martisor/snowdrop-r" = "E513"
+"backs/martisor/tile" = "E51B"
+"backs/martisor/mosaic-tl" = "E51C"
+"backs/martisor/mosaic-tr" = "E51D"
+"backs/martisor/mosaic-bl" = "E51E"
+"backs/martisor/mosaic-br" = "E51F"
+
+# Night of the Witches: U+E520-U+E52F
+"seasons/night-of-the-witches/witch-on-broom-l" = "E520"
+"seasons/night-of-the-witches/witch-on-broom-r" = "E521"
+"seasons/night-of-the-witches/cauldron-l" = "E522"
+"seasons/night-of-the-witches/cauldron-r" = "E523"
+"backs/night-of-the-witches/tile" = "E52B"
+"backs/night-of-the-witches/mosaic-tl" = "E52C"
+"backs/night-of-the-witches/mosaic-tr" = "E52D"
+"backs/night-of-the-witches/mosaic-bl" = "E52E"
+"backs/night-of-the-witches/mosaic-br" = "E52F"
+
+# Mid-Autumn: U+E530-U+E53F
+"seasons/mid-autumn/moon-cake-l" = "E530"
+"seasons/mid-autumn/moon-cake-r" = "E531"
+"seasons/mid-autumn/full-moon-l" = "E532"
+"seasons/mid-autumn/full-moon-r" = "E533"
+"seasons/mid-autumn/jade-rabbit-l" = "E534"
+"seasons/mid-autumn/jade-rabbit-r" = "E535"
+"backs/mid-autumn/tile" = "E53B"
+"backs/mid-autumn/mosaic-tl" = "E53C"
+"backs/mid-autumn/mosaic-tr" = "E53D"
+"backs/mid-autumn/mosaic-bl" = "E53E"
+"backs/mid-autumn/mosaic-br" = "E53F"
+
+# Festa Junina: U+E540-U+E54F
+"seasons/festa-junina/bunting-l" = "E540"
+"seasons/festa-junina/bunting-r" = "E541"
+"seasons/festa-junina/straw-hat-l" = "E542"
+"seasons/festa-junina/straw-hat-r" = "E543"
+"seasons/festa-junina/maize-l" = "E544"
+"seasons/festa-junina/maize-r" = "E545"
+"backs/festa-junina/tile" = "E54B"
+"backs/festa-junina/mosaic-tl" = "E54C"
+"backs/festa-junina/mosaic-tr" = "E54D"
+"backs/festa-junina/mosaic-bl" = "E54E"
+"backs/festa-junina/mosaic-br" = "E54F"
+
+# Ferragosto: U+E550-U+E55F
+"seasons/ferragosto/ice-cream-l" = "E550"
+"seasons/ferragosto/ice-cream-r" = "E551"
+"seasons/ferragosto/umbrella-l" = "E552"
+"seasons/ferragosto/umbrella-r" = "E553"
+"seasons/ferragosto/watermelon-l" = "E554"
+"seasons/ferragosto/watermelon-r" = "E555"
+"backs/ferragosto/tile" = "E55B"
+"backs/ferragosto/mosaic-tl" = "E55C"
+"backs/ferragosto/mosaic-tr" = "E55D"
+"backs/ferragosto/mosaic-bl" = "E55E"
+"backs/ferragosto/mosaic-br" = "E55F"
+
+# Kites: U+E560-U+E56F
+"seasons/kites/kite-l" = "E560"
+"seasons/kites/kite-r" = "E561"
+"seasons/kites/tail-bow-l" = "E562"
+"seasons/kites/tail-bow-r" = "E563"
+"backs/kites/tile" = "E56B"
+"backs/kites/mosaic-tl" = "E56C"
+"backs/kites/mosaic-tr" = "E56D"
+"backs/kites/mosaic-bl" = "E56E"
+"backs/kites/mosaic-br" = "E56F"
+
+# Batik Day: U+E570-U+E57F
+"seasons/batik-day/pattern-one-l" = "E570"
+"seasons/batik-day/pattern-one-r" = "E571"
+"seasons/batik-day/pattern-two-l" = "E572"
+"seasons/batik-day/pattern-two-r" = "E573"
+"backs/batik-day/tile" = "E57B"
+"backs/batik-day/mosaic-tl" = "E57C"
+"backs/batik-day/mosaic-tr" = "E57D"
+"backs/batik-day/mosaic-bl" = "E57E"
+"backs/batik-day/mosaic-br" = "E57F"
+
+# Tanabata: U+E580-U+E58F
+"seasons/tanabata/bamboo-with-wishes-l" = "E580"
+"seasons/tanabata/bamboo-with-wishes-r" = "E581"
+"seasons/tanabata/star-l" = "E582"
+"seasons/tanabata/star-r" = "E583"
+"backs/tanabata/tile" = "E58B"
+"backs/tanabata/mosaic-tl" = "E58C"
+"backs/tanabata/mosaic-tr" = "E58D"
+"backs/tanabata/mosaic-bl" = "E58E"
+"backs/tanabata/mosaic-br" = "E58F"
+
 [[reserved]]
 first = "E6C8"
 last = "E6CF"
@@ -52,3 +395,133 @@ use = "more court emblems (5)"
 first = "E6E7"
 last = "E6FF"
 use = "spare: further back styles and decorations (25)"
+
+[[reserved]]
+first = "E590"
+last = "E5EF"
+use = "six blocks for later seasons (96)"
+
+[[season]]
+id = "winter-holidays"
+first = "E400"
+last = "E40F"
+
+[[season]]
+id = "lunar-new-year"
+first = "E410"
+last = "E41F"
+
+[[season]]
+id = "valentines-day"
+first = "E420"
+last = "E42F"
+
+[[season]]
+id = "carnival"
+first = "E430"
+last = "E43F"
+
+[[season]]
+id = "hanami"
+first = "E440"
+last = "E44F"
+
+[[season]]
+id = "easter"
+first = "E450"
+last = "E45F"
+
+[[season]]
+id = "midsummer"
+first = "E460"
+last = "E46F"
+
+[[season]]
+id = "spooky-season"
+first = "E470"
+last = "E47F"
+
+[[season]]
+id = "dia-de-muertos"
+first = "E480"
+last = "E48F"
+
+[[season]]
+id = "croissant-day"
+first = "E490"
+last = "E49F"
+
+[[season]]
+id = "independence-day"
+first = "E4A0"
+last = "E4AF"
+
+[[season]]
+id = "toreador"
+first = "E4B0"
+last = "E4BF"
+
+[[season]]
+id = "tulips"
+first = "E4C0"
+last = "E4CF"
+
+[[season]]
+id = "ratatouille"
+first = "E4D0"
+last = "E4DF"
+
+[[season]]
+id = "sunflowers"
+first = "E4E0"
+last = "E4EF"
+
+[[season]]
+id = "cinnamon-bun-day"
+first = "E4F0"
+last = "E4FF"
+
+[[season]]
+id = "oktoberfest"
+first = "E500"
+last = "E50F"
+
+[[season]]
+id = "martisor"
+first = "E510"
+last = "E51F"
+
+[[season]]
+id = "night-of-the-witches"
+first = "E520"
+last = "E52F"
+
+[[season]]
+id = "mid-autumn"
+first = "E530"
+last = "E53F"
+
+[[season]]
+id = "festa-junina"
+first = "E540"
+last = "E54F"
+
+[[season]]
+id = "ferragosto"
+first = "E550"
+last = "E55F"
+
+[[season]]
+id = "kites"
+first = "E560"
+last = "E56F"
+
+[[season]]
+id = "batik-day"
+first = "E570"
+last = "E57F"
+
+[[season]]
+id = "tanabata"
+first = "E580"
+last = "E58F"
