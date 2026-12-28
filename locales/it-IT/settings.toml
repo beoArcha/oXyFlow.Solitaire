@@ -295,7 +295,7 @@ tabs = "{prev} / {next}: scheda"
 toggle = "Sì/No"
 listen = "Ascolta"
 stop = "Ferma"
-editing = "Invio: applica  Esc: annulla"
+editing = "Enter: applica  Esc: annulla"
 open = "Apri"
 reset_row = "Predefinito"
 
@@ -409,7 +409,7 @@ trumpets = "Fanfare"
 
 [waste_key]
 off = "No"
-semi_automatic = "Alla pila attiva"
+semi_automatic = "Alla pila con il cursore"
 automatic = "Alla pila migliore"
 
 [hint_knowledge]
