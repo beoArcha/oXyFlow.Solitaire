@@ -402,10 +402,6 @@ fn plus_and_minus_stay_the_run_size_keys() {
         action_for_key(&minus),
         Some(Action::Board(BoardCommand::RunLess))
     );
-    for code in [KeyCode::Up, KeyCode::Down] {
-        let shifted = press(code, KeyModifiers::SHIFT);
-        assert_eq!(action_for_key(&shifted), None, "{code:?}");
-    }
 }
 
 #[test]
@@ -602,12 +598,14 @@ fn page_home_end_and_search_keys_are_in_the_key_table() {
         }
         for screen in [Screen::MainMenu, Screen::Board] {
             assert_eq!(
-                action_for_key_in(&press(code, KeyModifiers::NONE), screen),
+                action_for_key_in(&press(code, KeyModifiers::NONE), screen).and_then(Action::nav),
                 None,
                 "{code:?} leaked onto {screen:?}"
             );
             assert!(
-                action_for_overlay_key(&press(code, KeyModifiers::NONE), screen).is_some(),
+                action_for_overlay_key(&press(code, KeyModifiers::NONE), screen)
+                    .and_then(Action::nav)
+                    .is_some(),
                 "{code:?} missing for overlays over {screen:?}"
             );
         }
@@ -617,4 +615,49 @@ fn page_home_end_and_search_keys_are_in_the_key_table() {
             .iter()
             .any(|b| b.keys.iter().any(|k| k.code == KeyCode::Char('/')))
     );
+}
+
+#[test]
+fn the_row_keys_belong_to_the_board_and_keep_their_meaning_in_lists_and_windows() {
+    let keys = [
+        (KeyCode::Up, KeyCode::PageUp, BoardCommand::RowUp),
+        (KeyCode::Down, KeyCode::PageDown, BoardCommand::RowDown),
+    ];
+    for (arrow, page, command) in keys {
+        let shifted = press(arrow, KeyModifiers::SHIFT);
+        for key in [shifted, press(page, KeyModifiers::NONE)] {
+            assert_eq!(action_for_key(&key), Some(Action::Board(command)));
+        }
+        for screen in [
+            Screen::MainMenu,
+            Screen::GameSelect,
+            Screen::Settings,
+            Screen::Stats,
+            Screen::Achievements,
+        ] {
+            assert_eq!(action_for_key_in(&shifted, screen), None, "{screen:?}");
+        }
+    }
+    let lists = [
+        (KeyCode::PageUp, Nav::PageUp),
+        (KeyCode::PageDown, Nav::PageDown),
+        (KeyCode::Home, Nav::Home),
+        (KeyCode::End, Nav::End),
+    ];
+    for (code, nav) in lists {
+        let key = press(code, KeyModifiers::NONE);
+        for screen in [Screen::GameSelect, Screen::Settings, Screen::Stats] {
+            assert_eq!(action_for_key_in(&key, screen), Some(Action::Nav(nav)));
+        }
+        assert_eq!(
+            action_for_overlay_key(&key, Screen::Board),
+            Some(Action::Nav(nav))
+        );
+    }
+}
+
+#[test]
+fn a_shifted_arrow_is_named_with_shift() {
+    set_locale(Locale::EnUs);
+    assert_eq!(KeySpec::shift(KeyCode::Up).display(), "Shift+↑");
 }

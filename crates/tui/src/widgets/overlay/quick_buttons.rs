@@ -85,6 +85,10 @@ impl QuickButton {
             | BoardCommand::WasteQuickMove
             | BoardCommand::RunMore
             | BoardCommand::RunLess
+            | BoardCommand::RowUp
+            | BoardCommand::RowDown
+            | BoardCommand::RowStart
+            | BoardCommand::RowEnd
             | BoardCommand::ZoomIn
             | BoardCommand::ZoomOut
             | BoardCommand::ZoomAuto

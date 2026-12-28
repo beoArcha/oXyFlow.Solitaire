@@ -178,6 +178,10 @@ pub(crate) const fn board_entry(action: BoardInput) -> Option<&'static BoardEntr
             BoardCommand::Finish => Some(9),
             BoardCommand::Restart => Some(10),
             BoardCommand::NewGame => Some(11),
+            BoardCommand::RowUp
+            | BoardCommand::RowDown
+            | BoardCommand::RowStart
+            | BoardCommand::RowEnd => Some(12),
             BoardCommand::RunMore | BoardCommand::RunLess => Some(13),
             BoardCommand::ZoomIn | BoardCommand::ZoomOut | BoardCommand::ZoomAuto => Some(14),
             BoardCommand::CopySeed => Some(15),

@@ -10,10 +10,14 @@
 - **Shift+Tab** — Vorheriges Element
 - **Enter / Leertaste** — Auswählen
 - **Esc** — Zurück
-- **Bild↑** — Seite hoch
-- **Bild↓** — Seite runter
-- **Pos1** — Erster Eintrag
-- **Ende** — Letzter Eintrag
+- **Bild↑** — Seite hoch (Spiel wählen, Einstellungen, Statistik, Erfolge)
+- **Bild↓** — Seite runter (Spiel wählen, Einstellungen, Statistik, Erfolge)
+- **Pos1** — Erster Eintrag (Spiel wählen, Einstellungen, Statistik, Erfolge)
+- **Ende** — Letzter Eintrag (Spiel wählen, Einstellungen, Statistik, Erfolge)
+- **Shift+↑ / Bild↑** — Reihe darüber (Spiel)
+- **Shift+↓ / Bild↓** — Reihe darunter (Spiel)
+- **Pos1** — Anfang der Reihe (Spiel)
+- **Ende** — Ende der Reihe (Spiel)
 
 ## Züge
 

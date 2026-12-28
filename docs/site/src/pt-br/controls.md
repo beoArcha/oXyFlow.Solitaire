@@ -10,10 +10,14 @@
 - **Shift+Tab** — Item anterior
 - **Enter / Espaço** — Selecionar
 - **Esc** — Voltar
-- **Pg Up** — Página acima
-- **Pg Dn** — Página abaixo
-- **Home** — Primeiro item
-- **End** — Último item
+- **Pg Up** — Página acima (Selecione um jogo, Configurações, Estatísticas, Conquistas)
+- **Pg Dn** — Página abaixo (Selecione um jogo, Configurações, Estatísticas, Conquistas)
+- **Home** — Primeiro item (Selecione um jogo, Configurações, Estatísticas, Conquistas)
+- **End** — Último item (Selecione um jogo, Configurações, Estatísticas, Conquistas)
+- **Shift+↑ / Pg Up** — Linha acima (Jogo)
+- **Shift+↓ / Pg Dn** — Linha abaixo (Jogo)
+- **Home** — Início da linha (Jogo)
+- **End** — Fim da linha (Jogo)
 
 ## Movimentos
 

@@ -2,7 +2,8 @@
 
 use oxysol_core::{MerciState, Move, PileSnapshot};
 
-use super::cursor::{Cursor, Dir, closest, focusable, max_depth, nearest};
+use super::cursor::{Cursor, Dir, closest, focusable, max_depth};
+use super::rows::beside;
 use super::{BoardScreen, status};
 use crate::action::{BoardCommand, BoardInput, Nav, Screen};
 use crate::audio::SoundCue;
@@ -42,6 +43,10 @@ impl BoardScreen {
                     | BoardCommand::WasteQuickMove
                     | BoardCommand::RunMore
                     | BoardCommand::RunLess
+                    | BoardCommand::RowUp
+                    | BoardCommand::RowDown
+                    | BoardCommand::RowStart
+                    | BoardCommand::RowEnd
                     | BoardCommand::ZoomIn
                     | BoardCommand::ZoomOut
                     | BoardCommand::ZoomAuto
@@ -88,6 +93,14 @@ impl BoardScreen {
             BoardInput::Command(cmd) => match cmd {
                 BoardCommand::RunMore | BoardCommand::RunLess => {
                     self.adjust_depth(cmd == BoardCommand::RunMore);
+                    Effect::None
+                }
+                BoardCommand::RowUp | BoardCommand::RowDown => {
+                    self.step_row(cmd == BoardCommand::RowDown);
+                    Effect::None
+                }
+                BoardCommand::RowStart | BoardCommand::RowEnd => {
+                    self.go_to_row_end(cmd == BoardCommand::RowEnd);
                     Effect::None
                 }
                 BoardCommand::ZoomIn | BoardCommand::ZoomOut | BoardCommand::ZoomAuto => {
@@ -146,7 +159,8 @@ impl BoardScreen {
     }
 
     /// Moves the focus inside its pile or to the nearest pile. `Down` on the last card of a column
-    /// with nothing below it takes the whole run, the quickest way to pick one up.
+    /// with nothing below it takes the whole run, the quickest way to pick one up. `Left` and
+    /// `Right` go round the ends of a row.
     fn navigate(&mut self, action: Nav) {
         let Some(dir) = Dir::from_nav(action) else {
             return;
@@ -176,7 +190,7 @@ impl BoardScreen {
         }
         let target = self
             .placed()
-            .and_then(|geometry| nearest(&piles, geometry, self.cursor.pile, dir));
+            .and_then(|geometry| beside(&piles, geometry, self.cursor.pile, dir));
         if let Some(pile) = target {
             self.cursor = Cursor { pile, depth: 1 };
         } else if steps_inside && dir == Dir::Down {

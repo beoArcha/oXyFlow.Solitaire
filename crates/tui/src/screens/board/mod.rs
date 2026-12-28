@@ -26,6 +26,7 @@ mod now;
 #[cfg(feature = "dev")]
 mod play_code;
 mod redeal_slot;
+mod rows;
 mod state;
 mod status;
 #[cfg(feature = "dev")]

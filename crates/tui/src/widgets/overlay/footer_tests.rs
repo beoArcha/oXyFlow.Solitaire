@@ -122,7 +122,8 @@ fn keys_tab_shows_line_counter_only_when_overflowing_and_updates_on_scroll() {
     let row = footer_line(&mut h, 100, 30);
     assert!(row.contains("2-22 / "), "{row:?}");
 
-    let mut tall = open(HelpTab::Keys, Locale::EnUs, 100, 70);
+    let mut tall = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 70);
+    tall.type_char('?');
     let tall_row = footer_line(&mut tall, 100, 70);
     assert!(
         !tall_row.contains(" / "),

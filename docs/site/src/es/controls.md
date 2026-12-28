@@ -10,10 +10,14 @@
 - **Shift+Tab** — Elemento anterior
 - **Enter / Espacio** — Seleccionar
 - **Esc** — Volver
-- **RePág** — Página arriba
-- **AvPág** — Página abajo
-- **Inicio** — Primer elemento
-- **Fin** — Último elemento
+- **RePág** — Página arriba (Elige una partida, Ajustes, Estadísticas, Logros)
+- **AvPág** — Página abajo (Elige una partida, Ajustes, Estadísticas, Logros)
+- **Inicio** — Primer elemento (Elige una partida, Ajustes, Estadísticas, Logros)
+- **Fin** — Último elemento (Elige una partida, Ajustes, Estadísticas, Logros)
+- **Shift+↑ / RePág** — Fila de arriba (Juego)
+- **Shift+↓ / AvPág** — Fila de abajo (Juego)
+- **Inicio** — Primero de la fila (Juego)
+- **Fin** — Último de la fila (Juego)
 
 ## Movimientos
 

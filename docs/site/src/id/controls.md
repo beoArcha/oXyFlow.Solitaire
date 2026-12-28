@@ -10,10 +10,14 @@
 - **Shift+Tab** — Sebelumnya
 - **Enter / Spasi** — Pilih
 - **Esc** — Kembali
-- **PgUp** — Naik halaman
-- **PgDn** — Turun halaman
-- **Home** — Pertama
-- **End** — Terakhir
+- **PgUp** — Naik halaman (Pilih permainan, Pengaturan, Statistik, Prestasi)
+- **PgDn** — Turun halaman (Pilih permainan, Pengaturan, Statistik, Prestasi)
+- **Home** — Pertama (Pilih permainan, Pengaturan, Statistik, Prestasi)
+- **End** — Terakhir (Pilih permainan, Pengaturan, Statistik, Prestasi)
+- **Shift+↑ / PgUp** — Baris di atas (Permainan)
+- **Shift+↓ / PgDn** — Baris di bawah (Permainan)
+- **Home** — Pertama di baris (Permainan)
+- **End** — Terakhir di baris (Permainan)
 
 ## Langkah
 

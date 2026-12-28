@@ -138,7 +138,7 @@ impl Cursor {
     }
 }
 
-fn center(rect: Rect) -> (i32, i32) {
+pub(super) fn center(rect: Rect) -> (i32, i32) {
     (
         2 * i32::from(rect.x) + i32::from(rect.width),
         2 * i32::from(rect.y) + i32::from(rect.height),
@@ -161,7 +161,7 @@ fn cost(from: (i32, i32), to: (i32, i32), dir: Dir) -> Option<i32> {
     (along > 0).then(|| along + OFF_AXIS_WEIGHT * across.abs())
 }
 
-fn slot_of(geometry: &BoardGeometry, pile: PileRef) -> Option<Rect> {
+pub(super) fn slot_of(geometry: &BoardGeometry, pile: PileRef) -> Option<Rect> {
     geometry
         .pile(pile)
         .map(|placed| placed.slot)

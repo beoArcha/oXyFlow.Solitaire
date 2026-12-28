@@ -10,10 +10,14 @@
 - **Shift+Tab** — Previous item
 - **Enter / Space** — Select
 - **Esc** — Back
-- **PgUp** — Page up
-- **PgDn** — Page down
-- **Home** — First item
-- **End** — Last item
+- **PgUp** — Page up (Choose a game, Settings, Statistics, Achievements)
+- **PgDn** — Page down (Choose a game, Settings, Statistics, Achievements)
+- **Home** — First item (Choose a game, Settings, Statistics, Achievements)
+- **End** — Last item (Choose a game, Settings, Statistics, Achievements)
+- **Shift+↑ / PgUp** — Row above (Game)
+- **Shift+↓ / PgDn** — Row below (Game)
+- **Home** — First in the row (Game)
+- **End** — Last in the row (Game)
 
 ## Moves
 
@@ -76,7 +80,7 @@
 
 - **t** — Stop the solver work (Game, Statistics)
 - **q** — Quit
-- **Ctrl+C** — Quit: asks first, then press again
+- **Ctrl+C** — Quit: asks first, press again
 - **? / F1** — Help
 - **i** — How to play
 - **d** — Dock the help window

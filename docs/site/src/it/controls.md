@@ -10,10 +10,14 @@
 - **Shift+Tab** — Elemento precedente
 - **Enter / Spazio** — Seleziona
 - **Esc** — Indietro
-- **Pag Su** — Pagina su
-- **Pag Giù** — Pagina giù
-- **Inizio** — Primo elemento
-- **Fine** — Ultimo elemento
+- **Pag Su** — Pagina su (Scegli una partita, Impostazioni, Statistiche, Obiettivi)
+- **Pag Giù** — Pagina giù (Scegli una partita, Impostazioni, Statistiche, Obiettivi)
+- **Inizio** — Primo elemento (Scegli una partita, Impostazioni, Statistiche, Obiettivi)
+- **Fine** — Ultimo elemento (Scegli una partita, Impostazioni, Statistiche, Obiettivi)
+- **Shift+↑ / Pag Su** — Riga sopra (Gioco)
+- **Shift+↓ / Pag Giù** — Riga sotto (Gioco)
+- **Inizio** — Inizio della riga (Gioco)
+- **Fine** — Fine della riga (Gioco)
 
 ## Mosse
 

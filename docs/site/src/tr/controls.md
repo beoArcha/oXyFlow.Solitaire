@@ -10,10 +10,14 @@
 - **Shift+Tab** — Önceki öğe
 - **Enter / Boşluk** — Seç
 - **Esc** — Geri
-- **PgUp** — Sayfa yukarı
-- **PgDn** — Sayfa aşağı
-- **Home** — İlk öğe
-- **End** — Son öğe
+- **PgUp** — Sayfa yukarı (Bir oyun seç, Ayarlar, İstatistikler, Başarımlar)
+- **PgDn** — Sayfa aşağı (Bir oyun seç, Ayarlar, İstatistikler, Başarımlar)
+- **Home** — İlk öğe (Bir oyun seç, Ayarlar, İstatistikler, Başarımlar)
+- **End** — Son öğe (Bir oyun seç, Ayarlar, İstatistikler, Başarımlar)
+- **Shift+↑ / PgUp** — Üstteki sıra (Oyun)
+- **Shift+↓ / PgDn** — Alttaki sıra (Oyun)
+- **Home** — Sıranın başı (Oyun)
+- **End** — Sıranın sonu (Oyun)
 
 ## Hamleler
 

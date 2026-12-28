@@ -10,10 +10,14 @@
 - **Shift+Tab** — Föregående punkt
 - **Enter / Blanksteg** — Välj
 - **Esc** — Tillbaka
-- **PgUp** — Sida upp
-- **PgDn** — Sida ner
-- **Home** — Första punkten
-- **End** — Sista punkten
+- **PgUp** — Sida upp (Välj ett spel, Inställningar, Statistik, Prestationer)
+- **PgDn** — Sida ner (Välj ett spel, Inställningar, Statistik, Prestationer)
+- **Home** — Första punkten (Välj ett spel, Inställningar, Statistik, Prestationer)
+- **End** — Sista punkten (Välj ett spel, Inställningar, Statistik, Prestationer)
+- **Shift+↑ / PgUp** — Raden ovanför (Spelet)
+- **Shift+↓ / PgDn** — Raden nedanför (Spelet)
+- **Home** — Först i raden (Spelet)
+- **End** — Sist i raden (Spelet)
 
 ## Drag
 
