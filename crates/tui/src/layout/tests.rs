@@ -276,17 +276,20 @@ fn face_down_cards_compress_before_the_face_up_ones() {
 }
 
 #[test]
-fn at_a_down_step_of_one_two_leading_face_down_cards_collapse_at_once() {
+fn at_a_down_step_of_one_leading_face_down_cards_collapse_at_once() {
     for size in [CardSize::smallest(), CardSize::new(9, 7)] {
         let roomy = fan::fan(&column(3, 3), size, 40);
         assert_eq!(roomy.collapsed, 3);
         assert_eq!(roomy.ys[..4], [0, 0, 0, 1]);
         let single = fan::fan(&column(1, 3), size, 40);
-        assert_eq!(single.collapsed, 0);
+        assert_eq!(single.collapsed, 1);
         assert_eq!(single.ys[..2], [0, 1]);
     }
     let larger = fan::fan(&column(3, 3), CardSize::new(11, 9), 40);
     assert_eq!(larger.collapsed, 0);
+    let larger_single = fan::fan(&column(1, 3), CardSize::new(11, 9), 40);
+    assert_eq!(larger_single.collapsed, 0);
+    assert_eq!(larger_single.ys[..2], [0, 2]);
 }
 
 #[test]
