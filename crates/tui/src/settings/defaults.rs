@@ -109,6 +109,14 @@ pub(crate) mod play {
     pub(crate) const WINNABLE_ONLY: bool = false;
 }
 
+/// The seasons of the year. None is on at a first start.
+pub(crate) mod seasons {
+    use crate::settings::seasons::{SeasonStart, SeasonsAsked};
+
+    pub(crate) const START: SeasonStart = SeasonStart::Ask;
+    pub(crate) const ASKED: SeasonsAsked = SeasonsAsked::Local;
+}
+
 /// The rules of the games. The engine owns these values, because it must not depend on the TUI.
 pub(crate) mod rules {
     use oxysol_core::GameOptions;
@@ -153,7 +161,7 @@ impl Settings {
     /// preference: the starred games, the folded groups, the answered low-vision offer, the
     /// confirmed card font, the language and low vision. Low vision that is on gets its preset
     /// anew, over the first-start values; the larger console font only where a size is set. Every
-    /// season goes off, and is named as off, because a merge of the saved settings removes no key.
+    /// season goes off and gets the default choice for its beginning, and is stored so, because a merge of the saved settings removes no key.
     #[must_use]
     pub fn reset(&self, caps: &TerminalCaps) -> Self {
         let sets_console_font = self.console_font_size != screen::CONSOLE_FONT_SIZE;
@@ -163,7 +171,7 @@ impl Settings {
             low_vision_offered: self.low_vision_offered,
             favourites: self.favourites.clone(),
             folded_families: self.folded_families.clone(),
-            seasons: self.seasons.all_off(),
+            seasons: self.seasons.reset(),
             ..Self::for_caps(caps).with_low_vision(self.low_vision, sets_console_font)
         }
     }
@@ -209,6 +217,7 @@ impl Default for Settings {
             celebrations: sound::CELEBRATIONS,
 
             seasons: Seasons::default(),
+            seasons_asked: seasons::ASKED,
 
             auto_finish: play::AUTO_FINISH,
             quick_move: play::QUICK_MOVE,

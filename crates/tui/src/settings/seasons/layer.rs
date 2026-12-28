@@ -88,6 +88,23 @@ pub(crate) fn lay_over(own: Settings, list: &[Season]) -> (Settings, Option<Look
     (shown, Some(look))
 }
 
+/// The season of `list` that gives `part` its value in the `shown` settings; the one turned on last
+/// when several do.
+pub(crate) fn holder<'a>(shown: &Settings, part: Part, list: &'a [Season]) -> Option<&'a Season> {
+    if part == Part::Theme && shown.low_vision {
+        return None;
+    }
+    list.iter()
+        .filter_map(|season| Some((season, shown.seasons.0.get(season.id)?)))
+        .filter(|(season, state)| {
+            state.is_on()
+                && !state.leaves_alone(part.id())
+                && season.changes.iter().any(|change| change.sets(part))
+        })
+        .max_by_key(|(_, state)| state.turn())
+        .map(|(season, _)| season)
+}
+
 /// The own settings of the player after a change of the `shown` ones to `next`, where `own` is the
 /// look below the seasons. A setting that differs is the choice of the player: it becomes their own
 /// and the seasons leave it alone. The theme that low vision brings and takes away is no such choice.

@@ -38,7 +38,7 @@ fn the_state_lists_the_actions_of_a_screen_and_resume_waits_for_a_saved_game() -
     assert_eq!(
         ids,
         [
-            "display", "cards", "sound", "popular", "gameplay", "rules", "system"
+            "display", "cards", "sound", "popular", "gameplay", "rules", "seasons", "system"
         ]
     );
     Ok(())
@@ -73,8 +73,8 @@ fn an_action_opens_a_menu_entry_and_a_settings_tab_by_id() -> Result<(), String>
     let tabbed = &responses[2];
     assert_eq!(tabbed["state"]["mode"], "sound");
     assert_eq!(
-        tabbed["frame_id"], 11,
-        "the tab is six Tabs forward, wrapping at the last"
+        tabbed["frame_id"], 12,
+        "the tab is seven Tabs forward, wrapping at the last"
     );
     Ok(())
 }

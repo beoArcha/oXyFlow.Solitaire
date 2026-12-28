@@ -2,13 +2,34 @@
 //! between sections. The focus counts rows and the scrolling counts lines; this is the bridge.
 
 use super::options::Field;
+use super::season_rows::heading_text;
 use super::tab_fields::Section;
+use crate::i18n::t;
+use crate::settings::seasons::SeasonScope;
+
+/// The heading above a section.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Heading {
+    /// The text of a localization key.
+    Text(&'static str),
+    /// Whose the seasons below are. The names of their controls stand in the same line.
+    Seasons(SeasonScope),
+}
+
+impl Heading {
+    pub(super) fn text(self) -> String {
+        match self {
+            Self::Text(key) => t(key).into_owned(),
+            Self::Seasons(scope) => heading_text(scope),
+        }
+    }
+}
 
 /// One line of a tab's list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum TabLine {
     Gap,
-    Heading(&'static str),
+    Heading(Heading),
     /// The row with this index among the rows of the tab.
     Row(usize, Field),
 }
@@ -97,7 +118,7 @@ mod tests {
                 fields: vec![Field::Theme],
             },
             Section {
-                heading: Some("settings.heading.terminal"),
+                heading: Some(Heading::Text("settings.heading.terminal")),
                 fields: vec![Field::Glyphs, Field::Colors],
             },
         ])
@@ -111,7 +132,7 @@ mod tests {
             [
                 TabLine::Row(0, Field::Theme),
                 TabLine::Gap,
-                TabLine::Heading("settings.heading.terminal"),
+                TabLine::Heading(Heading::Text("settings.heading.terminal")),
                 TabLine::Row(1, Field::Glyphs),
                 TabLine::Row(2, Field::Colors),
             ]
@@ -137,7 +158,7 @@ mod tests {
         assert_eq!(tab.section_starts(), [0, 1]);
         let headed = TabLines::new(vec![
             Section {
-                heading: Some("settings.heading.appearance"),
+                heading: Some(Heading::Text("settings.heading.appearance")),
                 fields: vec![Field::Theme, Field::Language],
             },
             Section {

@@ -8,23 +8,25 @@ use crate::clock::Date;
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 
+mod choice;
 mod layer;
 mod look;
 mod state;
 
-pub(crate) use layer::{follow, lay_over};
-pub(crate) use look::Look;
+pub use choice::{SeasonStart, SeasonsAsked};
+pub(crate) use layer::{follow, holder, lay_over};
+pub(crate) use look::{Look, Part};
 pub use state::{SeasonState, Seasons};
 
 /// A day that comes every year.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Day {
     pub month: i64,
     pub day: i64,
 }
 
 /// Whose season it is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SeasonScope {
     /// For players of every language.
     International,
@@ -33,7 +35,7 @@ pub enum SeasonScope {
 }
 
 /// One setting that a season changes, with the value it gets.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SeasonChange {
     /// The light theme for a player whose own theme is light, else the dark one.
     Theme { light: ThemeId, dark: ThemeId },
@@ -77,10 +79,20 @@ impl SeasonChange {
             None
         }
     }
+
+    /// Whether this change gives `part` its value. The music of a season decides about every genre.
+    fn sets(&self, part: Part) -> bool {
+        match self {
+            Self::Theme { .. } => part == Part::Theme,
+            Self::CardBack(_) => matches!(part, Part::BackStyle | Part::BackColour),
+            Self::Music(_) => matches!(part, Part::Genre(_)),
+            Self::Win(_) => part == Part::Win,
+        }
+    }
 }
 
 /// A season as data.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Season {
     /// The name in the saved settings; it never changes.
     pub id: &'static str,
@@ -126,5 +138,7 @@ impl Season {
     }
 }
 
+#[cfg(test)]
+mod choice_tests;
 #[cfg(test)]
 mod tests;

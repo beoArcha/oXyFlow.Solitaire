@@ -157,7 +157,7 @@ fn an_unknown_tab_names_the_tabs_of_the_settings() {
         "{text}"
     );
     assert!(
-        text.contains("display, cards, sound, popular, gameplay, rules, system"),
+        text.contains("display, cards, sound, popular, gameplay, rules, seasons, system"),
         "{text}"
     );
 }

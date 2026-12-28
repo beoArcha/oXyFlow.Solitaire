@@ -51,6 +51,7 @@ impl SettingsScreen {
                 row.dev_regions(self.row_id(index), true, regions);
             }
         }
+        self.season_regions(regions);
         regions.cover(self.track);
         self.tab_regions(regions);
         if let Some(arrows) = &self.arrows {
@@ -60,6 +61,17 @@ impl SettingsScreen {
         }
         for (index, rect) in &self.rows {
             regions.entry(self.row_id(*index), *rect);
+        }
+    }
+
+    /// The two controls of the season rows.
+    fn season_regions(&self, regions: &mut Regions) {
+        for (index, rect) in &self.choices {
+            regions.button(format!("{}.choice", self.row_id(*index)), *rect);
+            let switch = self.values.iter().find(|(row, _)| row == index);
+            if let Some((_, switch)) = switch {
+                regions.button(format!("{}.switch", self.row_id(*index)), *switch);
+            }
         }
     }
 

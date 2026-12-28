@@ -47,6 +47,7 @@ impl Field {
     /// The sentence that explains the row when it is focused.
     pub fn describe(self, facts: FontFacts) -> String {
         let key = match self {
+            Field::Season(season) => return season.describe(),
             Field::LowVision => low_vision_key(facts),
             Field::ConsoleFont => console_font_key(facts),
             Field::Font(font) => font.description_key_for(facts),
@@ -90,6 +91,7 @@ impl Field {
             Field::Sound(sound) => sound.description_key(),
             Field::GameOption(option) => option_ui(option).description_key,
             Field::Font(font) => font.description_key(),
+            Field::Season(season) => season.description_key(),
             Field::Language => "settings.desc.language",
             Field::LowVision => "settings.desc.low_vision_other",
             Field::Theme => "settings.desc.theme",

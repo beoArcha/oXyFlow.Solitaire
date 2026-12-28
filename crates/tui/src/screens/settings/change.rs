@@ -86,6 +86,7 @@ pub fn changed_for_facts(
             next.game_options = stepped(option, settings.game_options, step == Step::Next);
         }
         Field::Font(font) => font.changed(&mut next, step),
+        Field::Season(season) => return season.changed(settings, step),
         Field::Language => next.locale = cycle(&Locale::offered(), settings.locale, step),
         Field::LowVision => {
             let classic = facts.terminal == TerminalKind::ClassicConsole && facts.owns_window;

@@ -60,6 +60,7 @@ const fn dependent_switch(
         | Field::ExportFormat
         | Field::GameOption(..)
         | Field::Font(..)
+        | Field::Season(..)
         | Field::ResetAll
         | Field::ClearHistory => None,
     }

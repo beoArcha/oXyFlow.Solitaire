@@ -4,7 +4,8 @@
 use serde_json::{Map, Value};
 
 /// The settings to write: `new` wins for the keys it changed against `kept`, and every other key
-/// keeps its `stored` value.
+/// keeps its `stored` value. An object that this window did not know before is joined with a stored
+/// one: another window may have written the same key first.
 pub(super) fn merge(stored: &Value, kept: &Value, new: &Value) -> Value {
     let (Value::Object(new_map), Value::Object(kept_map)) = (new, kept) else {
         return new.clone();
@@ -25,6 +26,11 @@ pub(super) fn merge(stored: &Value, kept: &Value, new: &Value) -> Value {
                     _ => new_value.clone(),
                 };
                 merged.insert(key.clone(), nested);
+            }
+            None if new_value.is_object() && merged.get(key).is_some_and(Value::is_object) => {
+                let nothing_kept = Value::Object(Map::new());
+                let joined = merge(&merged[key], &nothing_kept, new_value);
+                merged.insert(key.clone(), joined);
             }
             _ => {
                 merged.insert(key.clone(), new_value.clone());

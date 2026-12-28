@@ -12,6 +12,7 @@ use crate::app::{CardFontState, FontFacts};
 use crate::audio::{MusicGenre, MusicGenres, SoundCue};
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
+use crate::settings::seasons::{SEASONS, SeasonStart};
 use crate::settings::{Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, sound_styles};
@@ -28,7 +29,9 @@ fn editable_facts() -> FontFacts {
 
 #[test]
 fn every_canonical_field_shows_mark_and_resets_only_itself() {
-    let base = Settings::for_caps(&TRUE_COLOR);
+    let base = Settings::for_caps(&TRUE_COLOR)
+        .with_season_start(SEASONS, SeasonStart::Off)
+        .with_season_start(SEASONS, SeasonStart::Ask);
     let styles = sound_styles();
     let facts = editable_facts();
     let mut checked = 0usize;

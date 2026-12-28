@@ -139,7 +139,7 @@ fn a_click_on_the_name_only_focuses_and_on_the_value_changes_forward() {
 fn every_row_changes_by_clicking_its_value() {
     for tab in CANONICAL_TABS {
         for field in tab.fields().iter().copied().filter(|field| {
-            !super::is_console_font_row(*field) && !field.is_action() && !field.is_sound_row()
+            !super::is_console_font_row(*field) && !field.is_action() && !field.has_switch()
         }) {
             let mut settings = Settings::default();
             if matches!(

@@ -18,6 +18,9 @@ mod playing;
 mod preview;
 mod priority_row;
 mod reset;
+mod season_columns;
+mod season_rows;
+mod season_text;
 mod sound_rows;
 pub(crate) mod tab_fields;
 mod tab_lines;
@@ -84,6 +87,8 @@ pub struct SettingsScreen {
     tab_bar: Option<TabBar>,
     rows: Vec<(usize, Rect)>,
     values: Vec<(usize, Rect)>,
+    /// The choice for the beginning in each drawn season row.
+    choices: Vec<(usize, Rect)>,
     marks: Vec<(usize, Rect)>,
     arrows: Option<Arrows>,
     listen: Vec<(usize, Rect)>,
@@ -153,6 +158,7 @@ impl SettingsScreen {
         self.tab = tab;
         self.arrows = None;
         self.values.clear();
+        self.choices.clear();
         self.marks.clear();
         self.listen.clear();
         self.track = Rect::default();
@@ -340,6 +346,7 @@ impl SettingsScreen {
         );
         self.rows = drawn.rows;
         self.values = drawn.values;
+        self.choices = drawn.choices;
         self.marks = drawn.marks;
         self.arrows = drawn.arrows;
         self.listen = drawn.listen;
@@ -353,6 +360,7 @@ impl SettingsScreen {
             None if self.tab.has_preview() => {
                 preview::draw_hidden_note(frame, note_area, plan.pane, ctx)
             }
+            None if self.tab == Tab::Seasons => season_rows::draw_note(frame, note_area, ctx),
             None if self.tab == Tab::Sound => playing::draw(frame, note_area, ctx),
             None => {}
         }

@@ -142,7 +142,7 @@ fn every_setting_is_reachable_in_its_canonical_tab_by_keyboard_and_mouse() {
 
     let (left, _) = tab_bar_arrows(&mut mouse).expect("tab arrows");
     mouse.click(left.0, left.1);
-    assert!(mouse.text().contains(&active_tab_label(Tab::Rules)));
+    assert!(mouse.text().contains(&active_tab_label(Tab::Seasons)));
     let (_, right) = tab_bar_arrows(&mut mouse).expect("tab arrows");
     mouse.click(right.0, right.1);
     assert!(mouse.text().contains(&active_tab_label(Tab::System)));
@@ -302,7 +302,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
             let unavailable =
                 super::super::values::is_unavailable(*field, ctx.audio_status.is_ready(), ctx.font);
             if !unavailable {
-                let (action_key, label_key) = if field.is_sound_row() {
+                let (action_key, label_key) = if field.has_switch() {
                     (Nav::Select, "settings.footer.toggle")
                 } else if *field == Field::Sound(SoundField::Player) {
                     (Nav::Select, "settings.footer.open")

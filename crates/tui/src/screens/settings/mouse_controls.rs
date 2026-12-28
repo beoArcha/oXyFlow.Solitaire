@@ -93,6 +93,9 @@ impl SettingsScreen {
                 return self.step_row(hit.row, Step::Next, ctx);
             }
         }
+        if let Some((index, _)) = self.choices.iter().find(|(_, area)| contains(*area, cell)) {
+            return self.step_row(*index, Step::Next, ctx);
+        }
         if let Some((index, _)) = self.values.iter().find(|(_, area)| contains(*area, cell)) {
             return self.activate_row(*index, ctx);
         }

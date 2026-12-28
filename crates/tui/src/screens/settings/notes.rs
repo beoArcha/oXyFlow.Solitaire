@@ -1,5 +1,5 @@
-//! The line under the description: why an input was refused, why there is no sound and why the
-//! table has another shade.
+//! The line under the description: why an input was refused, why there is no sound, why the table
+//! has another shade and which season holds a setting.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -9,6 +9,7 @@ use ratatui::widgets::Paragraph;
 use super::SettingsScreen;
 use super::listen::{ListenDecision, listen_decision};
 use super::options::Field;
+use super::season_text::held_note;
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use crate::i18n::{t, tf};
@@ -42,6 +43,9 @@ impl SettingsScreen {
             return Some(t(key).into_owned());
         }
         if let Some(note) = table_note(self.focused_field(), ctx) {
+            return Some(note);
+        }
+        if let Some(note) = held_note(self.focused_field(), ctx.settings) {
             return Some(note);
         }
         let focused = self.focused_field();

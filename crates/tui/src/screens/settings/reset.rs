@@ -46,6 +46,7 @@ pub(super) fn reset_field(field: Field, settings: &Settings, caps: &TerminalCaps
         Field::GameOption(option) => {
             next.game_options = reset_option(next.game_options, option, defaults.game_options);
         }
+        Field::Season(season) => return season.reset(settings, &defaults),
         Field::Aid(aid) => return settings.with_aids(reset_aid(aid, settings, &defaults)),
         Field::Font(font) => match font {
             super::options::FontField::Face => next.console_face = defaults.console_face,

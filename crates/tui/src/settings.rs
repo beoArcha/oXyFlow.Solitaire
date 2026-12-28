@@ -51,7 +51,7 @@ use crate::export::{ExportFormat, ExportView};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 use file::SettingsFile;
-use seasons::Seasons;
+use seasons::{Seasons, SeasonsAsked};
 
 /// Localization key for the "On" label shared by switches across settings, game selection and
 /// sound rows.
@@ -98,6 +98,8 @@ pub struct Settings {
     /// Which seasons are on. They lie over the look of the player only in the running application;
     /// a save holds the values of the player.
     pub seasons: Seasons,
+    /// Which seasons the game asks about when they begin.
+    pub seasons_asked: SeasonsAsked,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
     pub guide_panel: bool,
     /// Whether the board shows the possible moves panel beside it when the terminal is wide enough

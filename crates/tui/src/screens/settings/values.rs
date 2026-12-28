@@ -4,8 +4,9 @@ pub use super::change::changed_for_facts;
 #[cfg(test)]
 pub use super::change::{changed, changed_with_custom};
 use super::dependencies::blocking_switch;
-use super::options::{Field, SoundField, Step};
+use super::options::{Field, SeasonField, SoundField, Step};
 use super::priority_row;
+use super::season_columns::Columns;
 use super::sound_rows::switch_text;
 #[cfg(test)]
 use super::tab_fields::CANONICAL_TABS;
@@ -31,7 +32,7 @@ use crate::widgets::slider::TRACK_WIDTH;
 /// resolved to at the current window size.
 pub(crate) type BoardScale = (InterfaceSize, InterfaceSize);
 
-const fn theme_key(theme: ThemeId) -> &'static str {
+pub(super) const fn theme_key(theme: ThemeId) -> &'static str {
     match theme {
         ThemeId::Dark => "settings.theme.dark",
         ThemeId::Light => "settings.theme.light",
@@ -95,7 +96,7 @@ fn front_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-fn back_style_name(id: &str) -> String {
+pub(super) fn back_style_name(id: &str) -> String {
     CardStyles::embedded()
         .backs()
         .iter()
@@ -125,6 +126,7 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::Sound(sound) => sound.value_text(settings, sound_styles),
         Field::GameOption(option) => option_value_text(option, &settings.game_options),
         Field::Font(font) => font.value_text(settings),
+        Field::Season(season) => season.value_text(settings),
         Field::Language => settings.locale.own_name().to_owned(),
         Field::LowVision => switch_text(settings.low_vision),
         Field::Theme => t(theme_key(settings.theme)).into_owned(),
@@ -195,6 +197,7 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
         Field::Font(font) => font.is_unavailable(facts),
         Field::Aid(..)
         | Field::GameOption(..)
+        | Field::Season(..)
         | Field::Language
         | Field::Colors
         | Field::FullScreen
@@ -321,6 +324,10 @@ pub(super) fn line_for_draw(
     );
     let blocked = blocking_switch(field, settings, audio_available, facts).is_some();
     let framed = match arrows {
+        _ if let Field::Season(SeasonField::One(season)) = field => {
+            let value = Columns::of(fields).value(season, settings, arrows);
+            format!("  {value}")
+        }
         Some((left, right))
             if !blocked && !unavailable && !field.is_action() && !field.is_sound_row() =>
         {
@@ -402,6 +409,7 @@ fn value_for_draw(
         | Field::ExportView
         | Field::ExportFormat
         | Field::GameOption(..)
+        | Field::Season(..)
         | Field::ResetAll
         | Field::ClearHistory => value_text_with(field, settings, sound_styles),
     }

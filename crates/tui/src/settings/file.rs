@@ -1,7 +1,7 @@
 use oxysol_core::{GameOptions, Variant};
 use serde::Deserialize;
 
-use super::seasons::Seasons;
+use super::seasons::{Seasons, SeasonsAsked};
 use super::{
     AuraColour, AuraMode, AuraSize, AuraStyle, CardBack, CardFaceTint, CardSizeSetting,
     CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide, FullScreen, GameGroup,
@@ -78,6 +78,7 @@ pub(super) struct SettingsFile {
     celebrations: Option<CelebrationFamilies>,
     reduced_motion: Option<bool>,
     seasons: Option<Seasons>,
+    seasons_asked: Option<SeasonsAsked>,
 }
 
 impl Settings {
@@ -154,6 +155,7 @@ impl From<SettingsFile> for Settings {
             celebrations: file.celebrations.unwrap_or(defaults.celebrations),
             reduced_motion: file.reduced_motion.unwrap_or(defaults.reduced_motion),
             seasons: file.seasons.unwrap_or(defaults.seasons),
+            seasons_asked: file.seasons_asked.unwrap_or(defaults.seasons_asked),
         }
     }
 }

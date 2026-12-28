@@ -13,7 +13,7 @@ use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::widgets::footer::{KeyHint, SEGMENT_GAP, Segment, arrows, key_segments};
 
-const SOUND_FOOTER: [KeyHint; 3] = [
+const SWITCH_FOOTER: [KeyHint; 3] = [
     (Action::Nav(Nav::Select), "settings.footer.toggle"),
     FOOTER[1],
     FOOTER[2],
@@ -36,24 +36,24 @@ impl SettingsScreen {
         }
         let focus = self.focused_field();
         let inert = focus.is_some_and(|field| is_unavailable_field(field, ctx));
-        let is_sound_row = focus.is_some_and(Field::is_sound_row);
+        let has_switch = focus.is_some_and(Field::has_switch);
         let has_arrows = !inert && !focus.is_some_and(Field::is_action);
-        let hints = if is_sound_row {
-            SOUND_FOOTER
+        let hints = if has_switch {
+            SWITCH_FOOTER
         } else if focus == Some(Field::Sound(SoundField::Player)) {
             PLAYER_FOOTER
         } else {
             FOOTER
         };
         let mut groups = Vec::new();
-        if has_arrows && is_sound_row {
+        if has_arrows && has_switch {
             groups.push(vec![arrows(ctx)]);
         }
         let tabs_at = groups.len();
         groups.push(vec![tabs()]);
         if !inert {
             let mut select = key_segments(&hints[..1]);
-            if has_arrows && !is_sound_row {
+            if has_arrows && !has_switch {
                 select.insert(0, arrows_before_select(ctx));
             }
             groups.push(select);

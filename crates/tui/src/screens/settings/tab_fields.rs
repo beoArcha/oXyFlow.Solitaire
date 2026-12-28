@@ -1,22 +1,23 @@
 //! Which rows each tab has, in what order and under which headings.
 
 use super::options::{Field, FontField, SoundField};
+use super::tab_lines::Heading;
 #[cfg(test)]
 use super::tabs::Tab;
 use crate::audio::MusicGenre;
 use crate::game_ui::option_ui::all_option_defs;
 use crate::settings::Aid;
 
-/// Rows that belong together, and the localization key of the heading above them.
+/// Rows that belong together, and the heading above them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Section {
-    pub heading: Option<&'static str>,
+    pub heading: Option<Heading>,
     pub fields: Vec<Field>,
 }
 
 fn titled(heading: &'static str, fields: &[Field]) -> Section {
     Section {
-        heading: Some(heading),
+        heading: Some(Heading::Text(heading)),
         fields: fields.to_vec(),
     }
 }
@@ -185,12 +186,13 @@ pub(super) fn system() -> Vec<Section> {
 
 /// Every tab whose rows stand there in their first place, in bar order: all but Popular.
 #[cfg(test)]
-pub(crate) const CANONICAL_TABS: [Tab; 6] = [
+pub(crate) const CANONICAL_TABS: [Tab; 7] = [
     Tab::Display,
     Tab::Cards,
     Tab::Sound,
     Tab::Gameplay,
     Tab::Rules,
+    Tab::Seasons,
     Tab::System,
 ];
 
