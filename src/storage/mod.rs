@@ -8,7 +8,9 @@ mod counters;
 mod error;
 mod history;
 mod open;
+mod saved_game;
 mod schema;
+mod settings;
 mod settings_merge;
 mod settings_read;
 mod sqlite;
@@ -24,7 +26,7 @@ use crate::paths::AppPaths;
 pub use convert::now_millis;
 pub use open::quarantine_path;
 pub use oxysol_tui::GameRecord;
-pub use sqlite::saved_locale_id;
+pub use settings::saved_locale_id;
 
 /// The persistent storage behind one open database file.
 #[derive(Debug)]
