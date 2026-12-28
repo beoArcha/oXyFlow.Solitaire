@@ -8,6 +8,7 @@ use std::rc::Rc;
 use super::display::FullScreenState;
 use super::priority::PriorityState;
 use super::screen::Screens;
+use super::seasons::Calendar;
 use super::{App, Deps, Modal};
 use crate::action::Screen;
 use crate::card_style::CardStyles;
@@ -38,6 +39,7 @@ impl App {
             caps,
             seeds,
             unix_ms,
+            seasons_follow_date,
             celebration_seed,
             start_seed,
             start_game,
@@ -54,12 +56,13 @@ impl App {
         let (display, priority) = display.split_priority();
         let settings = Settings::for_caps(&caps);
         let storage = Rc::new(RefCell::new(storage));
+        let calendar = Calendar::new(unix_ms, zone, seasons_follow_date);
         let mut dispatcher = Dispatcher::new();
         dispatcher.register(Box::new(LogObserver));
         dispatcher.register(Box::new(CounterObserver::new(Rc::clone(&storage))));
         dispatcher.register(Box::new(AchievementObserver::with_clock(
             Rc::clone(&storage),
-            unix_ms,
+            calendar.clock(),
         )));
         let mut app = Self {
             storage,
@@ -94,6 +97,7 @@ impl App {
                 &settings.back_style,
             ),
             own_look: None,
+            calendar,
             locale_baseline: None,
             ascii_run: None,
             settings,
@@ -164,6 +168,7 @@ impl App {
                 undo_allowed: app.settings.undo_allowed,
             });
         }
+        app.attend_seasons();
         app
     }
 

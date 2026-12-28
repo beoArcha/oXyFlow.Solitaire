@@ -78,6 +78,7 @@
 
 ## Aplikace
 
+- **y** — Souhlas s otázkou na sezonu
 - **t** — Zastavit práci řešitele (Hra, Statistiky)
 - **q** — Ukončit
 - **Ctrl+C** — Ukončit: zeptat se, pak znovu

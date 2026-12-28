@@ -127,6 +127,7 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
             caps: TRUE_COLOR,
             seeds: Box::new(|| 1),
             unix_ms: Box::new(|| 0),
+            seasons_follow_date: false,
             celebration_seed: 0,
             start_seed: None,
             start_game: None,

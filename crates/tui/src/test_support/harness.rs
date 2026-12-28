@@ -1,6 +1,6 @@
 //! The harness that drives `App` on a `TestBackend` terminal: keys, mouse, typing and rendering.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -60,6 +60,7 @@ impl Harness {
             display,
             Zone::Utc,
             user_theme,
+            None,
         )
     }
 
@@ -88,6 +89,7 @@ impl Harness {
             None,
             Zone::Utc,
             UserTheme::Missing,
+            None,
         )
     }
 
@@ -105,6 +107,7 @@ impl Harness {
             display,
             Zone::Utc,
             UserTheme::Missing,
+            None,
         )
     }
 
@@ -131,6 +134,7 @@ impl Harness {
             None,
             Zone::Utc,
             UserTheme::Missing,
+            None,
         )
     }
 
@@ -154,6 +158,26 @@ impl Harness {
             None,
             zone,
             UserTheme::Missing,
+            None,
+        )
+    }
+
+    /// Like [`Harness::with`], with a wall clock that the test sets through `wall` (Unix
+    /// milliseconds) and seasons that follow it in `zone`.
+    pub fn dated(storage: MemoryStorage, wall: &Rc<Cell<i64>>, zone: Zone) -> Self {
+        Self::build(
+            storage,
+            TRUE_COLOR,
+            100,
+            30,
+            None,
+            None,
+            None,
+            false,
+            None,
+            zone,
+            UserTheme::Missing,
+            Some(Rc::clone(wall)),
         )
     }
 
@@ -173,7 +197,10 @@ impl Harness {
         display: Option<DisplayDeps>,
         zone: Zone,
         user_theme: UserTheme,
+        wall: Option<Rc<Cell<i64>>>,
     ) -> Self {
+        let seasons_follow_date = wall.is_some();
+        let wall = wall.unwrap_or_default();
         let storage = Rc::new(RefCell::new(storage));
         let audio = Rc::new(RefCell::new(AudioLog::default()));
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
@@ -191,7 +218,8 @@ impl Harness {
                     next_seed += 1;
                     next_seed
                 }),
-                unix_ms: Box::new(|| 0),
+                unix_ms: Box::new(move || wall.get()),
+                seasons_follow_date,
                 celebration_seed: 0,
                 start_seed,
                 start_game,

@@ -120,5 +120,19 @@ not_now = "Agora não"
 accepted_notice = "Baixa visão ligada. Mude em Configurações, Aparência."
 declined_notice = "Baixa visão continua desligada. Ligue em Configurações, Aparência."
 
+[season]
+begins = "Chegou a temporada {season}. Ligar até {last}?"
+ends = "A temporada {season} acabou. Desligar?"
+own_look = "Tudo o que a temporada mudou volta às suas próprias escolhas."
+turn_on = "Ligar"
+turn_off = "Desligar"
+keep = "Manter"
+on_notice = "Temporada {season} ligada até {last}. Desligar: Configurações, Temporadas."
+later_notice = "Temporada {season}: até a próxima vez. Ligar já: Configurações, Temporadas."
+off_notice = "Temporada {season} desligada. Suas escolhas voltaram."
+kept_notice = "A temporada {season} continua ligada. O menu pergunta após o próximo fim."
+began_notice = "Chegou a temporada {season}: ela se ligou sozinha até {last}."
+ended_notice = "A temporada {season} acabou: suas escolhas voltaram."
+
 [confirm]
 start_over_saved = "Abandonar o jogo salvo em andamento e iniciar um novo?"

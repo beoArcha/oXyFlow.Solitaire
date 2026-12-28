@@ -22,7 +22,8 @@ impl MainMenu {
             let chosen = self.picker.on_action(action, ctx.settings.locale);
             return language_effect(chosen, ctx.settings);
         }
-        if ctx.settings.low_vision_offered {
+        let offered = self.offer(ctx.settings).is_some();
+        if !offered {
             self.clear_banner_focus();
         }
         if let Some(effect) = self.banner_input(action, entries.len(), ctx) {
@@ -34,7 +35,7 @@ impl MainMenu {
         if self.focus == MenuFocus::Language {
             return self.handle_selector(action, entries.len(), ctx);
         }
-        if !ctx.settings.low_vision_offered && matches!(action, Nav::Left | Nav::Right) {
+        if offered && matches!(action, Nav::Left | Nav::Right) {
             self.focus = MenuFocus::Banner(BannerButton::Yes);
             return Effect::None;
         }
@@ -43,17 +44,14 @@ impl MainMenu {
             return Effect::None;
         }
         if let Some(forward) = tab_forward(action) {
-            self.focus = if forward && !ctx.settings.low_vision_offered {
+            self.focus = if forward && offered {
                 MenuFocus::Banner(BannerButton::Yes)
             } else {
                 MenuFocus::Language
             };
             return Effect::None;
         }
-        if !ctx.settings.low_vision_offered
-            && action == Nav::Down
-            && self.list.focus() + 1 >= entries.len()
-        {
+        if offered && action == Nav::Down && self.list.focus() + 1 >= entries.len() {
             self.focus = MenuFocus::Banner(BannerButton::Yes);
             return Effect::None;
         }
@@ -68,7 +66,7 @@ impl MainMenu {
     /// Whether the next Tab press gives the focus to the language selector, as the key line says.
     pub(super) fn tab_reaches_language(&self, ctx: &ViewCtx<'_>) -> bool {
         match self.focus {
-            MenuFocus::Items => ctx.settings.low_vision_offered,
+            MenuFocus::Items => self.offer(ctx.settings).is_none(),
             MenuFocus::Banner(button) => button == BannerButton::NotNow,
             MenuFocus::Language => false,
         }
@@ -77,7 +75,7 @@ impl MainMenu {
     /// The selector's keys: Tab and Shift+Tab step to the neighbouring part of the menu, where the
     /// list keeps its row; Up and Down go to the last and the first row next to it.
     fn handle_selector(&mut self, action: Nav, len: usize, ctx: &ViewCtx<'_>) -> Effect {
-        let offered = !ctx.settings.low_vision_offered;
+        let offered = self.offer(ctx.settings).is_some();
         if let Some(forward) = tab_forward(action) {
             self.focus = if offered && !forward {
                 MenuFocus::Banner(BannerButton::NotNow)
@@ -119,11 +117,11 @@ impl MainMenu {
             }
             Pointed::Ignored => {}
         }
-        if !ctx.settings.low_vision_offered
+        if let Some(offer) = self.offer(ctx.settings)
             && let Some(button) = self.banner.hit(event)
         {
             self.focus = MenuFocus::Items;
-            return banner::effect(button == BannerButton::Yes, ctx);
+            return offer.effect(button == BannerButton::Yes, ctx);
         }
         let entries = entries(ctx.saved.is_some());
         let clicked = self.list.on_mouse(event, entries.len());
@@ -146,19 +144,12 @@ impl MainMenu {
         }
     }
 
-    /// Forgets a banner focus left behind after the banner was answered or taken away.
-    fn clear_banner_focus(&mut self) {
-        if self.banner_focus().is_some() {
-            self.focus = MenuFocus::Items;
-        }
-    }
-
     /// The banner's own input while it holds the focus. A key the banner does not use falls through;
     /// a key that closes the banner moves focus out without leaving the menu.
     fn banner_input(&mut self, action: Nav, len: usize, ctx: &ViewCtx<'_>) -> Option<Effect> {
         let current = self.banner_focus()?;
         let mut focused = Some(current);
-        let outcome = banner::handle_action(&mut focused, action, ctx)?;
+        let outcome = banner::handle_action(&mut focused, action)?;
         match outcome {
             BannerOutcome::Stay => {
                 if let Some(button) = focused {
@@ -166,9 +157,10 @@ impl MainMenu {
                 }
                 Some(Effect::None)
             }
-            BannerOutcome::Effect(effect) => {
+            BannerOutcome::Answer(agreed) => {
                 self.focus = MenuFocus::Items;
-                Some(*effect)
+                let offer = self.offer(ctx.settings);
+                Some(offer.map_or(Effect::None, |offer| offer.effect(agreed, ctx)))
             }
             BannerOutcome::LeaveToMenu => {
                 self.focus = MenuFocus::Items;

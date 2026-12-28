@@ -4,6 +4,7 @@ use oxysol_core::{GameOptions, Variant};
 
 use crate::action::{BoardInput, Screen, SearchCommand};
 use crate::dialog::DialogRequest;
+use crate::settings::seasons::SeasonDue;
 use crate::settings::{CardSizeSetting, Settings};
 use crate::storage::{GameId, GameRecord};
 
@@ -60,6 +61,11 @@ pub enum Effect {
     Restart,
     /// Replace the settings; the application applies and saves them.
     Apply(Settings),
+    /// The answer to the question about a season: `agreed` turns it on or off as asked.
+    AnswerSeason {
+        due: SeasonDue,
+        agreed: bool,
+    },
     /// Reset every setting to its first-start default while keeping language, low vision and
     /// non-preference state.
     ResetSettings,
@@ -95,7 +101,11 @@ impl Effect {
     /// changed, a sample toggled, or a background search was cancelled.
     pub const fn is_silent(&self) -> bool {
         match self {
-            Effect::None | Effect::Apply(_) | Effect::ResetSettings | Effect::Listen => true,
+            Effect::None
+            | Effect::Apply(_)
+            | Effect::AnswerSeason { .. }
+            | Effect::ResetSettings
+            | Effect::Listen => true,
             Effect::SearchStep(command) => match command {
                 SearchCommand::Cancel => true,
                 SearchCommand::More | SearchCommand::PlayUnproven => false,

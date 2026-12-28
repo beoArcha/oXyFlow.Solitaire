@@ -116,6 +116,9 @@ Sources: `crates/tui/src/screens/main_menu/items.rs`, `input.rs`, `banner.rs`, `
 | `J-MNU-07` | Main menu, `en-US`, `100×30` | Focus selector, `Enter`/`Space` to open list (`Down` goes back to the menu items); `Down` to `Polski`, `Enter` | Click `▼` arrow, wheel scroll, click `Polski` | Dropdown opens (scrolling to fit 100×30), switches UI immediately to `pl-PL` and closes list; clicking outside closes without activating items below. | auto |
 | `J-MNU-08` | Main menu, language dropdown open, `100×30` | `Esc` | Click outside dropdown | Closes dropdown only; stays on Main menu with language unchanged. | auto |
 | `J-MNU-09` | Main menu, `100×30`, `ColorMode::Ansi16` or `GlyphMode::Ascii` | Focus selector | Hover selector | The code `EN` replaces the 4×2 block flag: focused `< EN > v` in ASCII and `◄ EN ► ▼` in 16 colors with Unicode, without the side arrows when only hovered; tooltip still shows `English (US)`. | auto |
+| `J-MNU-10` | Main menu on 7 December, `low_vision_offered = true`, with and without a saved game, `100×30` | `y`; or `Tab` to `Turn on`, `Enter` | Click `Turn on` | The box under the list names the season, its last day and what it changes, and the focus stays on the first item. The answer turns the season on, saves and shows a notice. `Not now` hides the box until the season comes again, also after a restart. | auto |
+| `J-MNU-11` | Main menu on 7 January with the season on, `100×30` | `y`; or `Tab` to `Turn off`, `Enter` | Click `Turn off` | The box asks at every start until it is answered. `Turn off` gives the settings of the player back; `Keep it on` leaves the season on until after its next last day. | auto |
+| `J-MNU-12` | A season on `Automatic`, the day changes or the game starts inside the season | none | none | On the main menu the season goes on, and off after its last day, each with a notice; during a game nothing changes. A season turned off by hand stays off. | auto |
 | `J-SED-01` | Main menu, `100×30` | Select `New game from seed`, `Enter` on `Klondike, Draw 1` | Click `New game from seed`, click `Klondike, Draw 1` | Game picker opens with title `"New game from seed: choose a game"` and Enter label `"Seed options"`; `w` (winnable toggle) is not offered and does nothing. Selecting a variant opens `SeedScreen` options (`Type a seed`, `Played seeds`, `Random replay`, `Difficulty levels`). | auto |
 | `J-SED-02` | `SeedScreen` options for `Klondike, Draw 1`, `100×30` | Select `Type a seed`; submit empty, `"abc"`, `"99999999999999999999999"` | Click `Continue`, click `Back` | Shows `error_empty`, `error_not_numeric`, and `error_out_of_range` respectively; valid digits (e.g. `"5"`) + `Enter`/`Continue` starts Klondike seed `5`. While field has focus, `?` and `i` type into field instead of opening Help/Rules. | auto |
 | `J-SED-03` | `SeedScreen` options with no played games for variant, `100×30` | `Enter` on `Played seeds`, then `Enter` on `Random replay` | Click `Played seeds`, click `Random replay` | Both refuse and display `"No game of this variant has been played yet."`; nothing starts. | auto |
@@ -385,6 +388,8 @@ Automated fit coverage for P9-03:
 |---|---|
 | `app::tests::locale_fit::every_offered_locale_shows_whole_text_at_100_by_30` | At `100×30` in every offered locale: main menu, seed typing and refusal, seed levels, game search, board `Now:`/`Do:` rows, Guide window (all scroll pages), Moves window entries and reasons, Quick options rows and descriptions, confirmation and alert dialogs, Statistics empty and filled (summary with the clean column, history header, legend, buttons and position), Achievements empty and filled |
 | `screens::settings::tests::tabs::all_sixteen_locales_fit_at_100_by_30_across_all_tabs` | Settings tab bar, every row, focused description and footer on all eight tabs, both glyph sets, every offered locale |
+| `screens::main_menu::season_offer_tests` | Both questions about a season with and without a saved game, and their notices, at `100×30` in every locale |
+| `app::season_calendar_tests` | The seasons by a set date: first and last day, restart, time zone, a clock that goes back, a second window, the calm moment |
 | `screens::settings::tests::seasons` | The Seasons tab: keys, clicks, the row for all seasons, days in every language, the note on a held setting, the whole tab bar at 100 columns, and 25 made-up seasons at 100×30 in every locale and both glyph sets |
 | `screens::board::tests::locale_fit::the_guide_and_moves_panels_have_no_cut_section_text_at_130_by_40_in_every_offered_locale` | Both side panels at `130×40`, all variants and offered locales: no shortened section or entry text |
 | `widgets::guide::tests::every_guide_label_fits_the_window_in_every_offered_locale` | Every `board.guide.*` label, win note and goal in the Guide window width, all variants and offered locales, including the semi-automatic waste key and hint modes |
@@ -441,7 +446,7 @@ terminal state after normal exit and forced panic.
 |---|---|---|
 | Global shortcuts & `quit_asked` layer | `crates/tui/src/app/quit.rs`, `input/table/bindings.rs` | `J-GLB-01`, `J-GLB-02`, `J-GLB-03`, `J-GLB-04`, `J-GLB-05` |
 | Size notice (`too_small`) | `crates/tui/src/widgets/too_small.rs` | `J-SIZ-01`, `J-SIZ-02`, `J-SIZ-03`, `J-SIZ-04` |
-| `Screen::MainMenu` (+ banner, language picker) | `crates/tui/src/screens/main_menu/` | `J-MNU-01`..`J-MNU-09` |
+| `Screen::MainMenu` (+ banner, language picker) | `crates/tui/src/screens/main_menu/` | `J-MNU-01`..`J-MNU-12` |
 | Seed flow (`BeforeSeed` + `SeedScreen` 4 pages) | `crates/tui/src/screens/main_menu/seed_screen.rs`, `seed.rs` | `J-SED-01`..`J-SED-07` |
 | `Screen::GameSelect` | `crates/tui/src/screens/game_select/` | `J-GSL-01`..`J-GSL-08` |
 | `Screen::Board` (common chrome & actions) | `crates/tui/src/screens/board/` | `J-BRD-01`..`J-BRD-23` |
@@ -557,7 +562,7 @@ Split P9-02 into small PR-sized pieces so each PR compiles cleanly, runs fast, a
    `tests/e2e/support/`, the pinned deals for every row that needs one, and `J-PER-01`..`J-PER-04`. Each later PR adds
    the helpers its own journeys need.
 2. **PR 2 — Global, size notice, main menu & seed flow:** implement `J-GLB-01`..`J-GLB-05`,
-   `J-SIZ-01`..`J-SIZ-04`, `J-MNU-01`..`J-MNU-09`, `J-SED-01`..`J-SED-07`. Fast, high-value shell
+   `J-SIZ-01`..`J-SIZ-04`, `J-MNU-01`..`J-MNU-12`, `J-SED-01`..`J-SED-07`. Fast, high-value shell
    checks that every later PR relies on.
 3. **PR 3 — Game menu & common board chrome:** implement `J-GSL-01`..`J-GSL-08` and
    `J-BRD-01`..`J-BRD-11`, `J-BRD-15`..`J-BRD-23` (including `200×60` margin regression checks for

@@ -78,6 +78,7 @@
 
 ## App
 
+- **y** — Accetta la domanda sulla stagione
 - **t** — Ferma il risolutore (Gioco, Statistiche)
 - **q** — Esci
 - **Ctrl+C** — Esci: chiede, poi ancora

@@ -78,6 +78,7 @@
 
 ## Aplicación
 
+- **y** — Aceptar la pregunta de temporada
 - **t** — Parar el solucionador (Juego, Estadísticas)
 - **q** — Salir
 - **Ctrl+C** — Salir: pregunta y confirma

@@ -31,6 +31,14 @@ pub struct SeasonState {
     /// What the player chose to happen when the season begins; `None` is the default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) start: Option<SeasonStart>,
+    /// The last coming of the season whose beginning the player answered, as the year of its first
+    /// day. `None` is no answer yet.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) answered: Option<i64>,
+    /// The coming whose last day ends the season while it is on, as the year of its first day. `None`
+    /// is a season turned on before this was stored: it ends with the first last day that is over.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) until: Option<i64>,
     /// Counts up each time any season is turned on, so the highest number is the season that was
     /// turned on last. It is no time, so a clock that goes back cannot change the order.
     #[serde(skip_serializing_if = "is_no_turn")]

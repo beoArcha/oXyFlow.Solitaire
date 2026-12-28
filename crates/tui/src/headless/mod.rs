@@ -34,7 +34,7 @@ use crate::audio::simulated::SimulatedAudio;
 use crate::audio::{AudioStatus, PieceInfo, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::click_targets::Target;
-use crate::clock::{Clock, Instant, VirtualClock, Zone};
+use crate::clock::{Clock, Date, Instant, VirtualClock, Zone};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::solver::SyncSolver;
@@ -67,6 +67,9 @@ pub struct HeadlessConfig {
     pub version: &'static str,
     pub zone: Zone,
     pub base_time: Option<Instant>,
+    /// The day the session starts on, at midnight UTC. Without one the dates begin at 1970-01-01 and
+    /// the seasons do not follow them, so a plain session asks nothing.
+    pub start_date: Option<Date>,
 }
 
 /// Default terminal width for a headless session, matching the dev bridge default.
@@ -96,6 +99,7 @@ impl Default for HeadlessConfig {
             version: env!("CARGO_PKG_VERSION"),
             zone: Zone::Utc,
             base_time: None,
+            start_date: None,
         }
     }
 }
@@ -106,6 +110,7 @@ pub struct Headless {
     terminal: Terminal<TestBackend>,
     clock: VirtualClock,
     wall_ms: Rc<Cell<i64>>,
+    start_ms: i64,
     frame_id: u64,
     storage: Rc<RefCell<MemoryStorage>>,
     clipboard: Rc<RefCell<ClipboardLog>>,
@@ -153,7 +158,8 @@ impl Headless {
         let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
         let exporter = Rc::new(RefCell::new(ExporterLog::default()));
         let mut next_seed = config.seed_start;
-        let wall_ms = Rc::new(Cell::new(0));
+        let start_ms = config.start_date.map_or(0, Date::unix_ms);
+        let wall_ms = Rc::new(Cell::new(start_ms));
         let clock = config
             .base_time
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
@@ -173,6 +179,7 @@ impl Headless {
                     let wall_ms = Rc::clone(&wall_ms);
                     Box::new(move || wall_ms.get())
                 },
+                seasons_follow_date: config.start_date.is_some(),
                 celebration_seed: config.celebration_seed,
                 start_seed: config.start_seed,
                 start_game: None,
@@ -205,6 +212,7 @@ impl Headless {
             terminal,
             clock,
             wall_ms,
+            start_ms,
             frame_id: 0,
             storage,
             clipboard,
@@ -215,10 +223,10 @@ impl Headless {
         })
     }
 
-    /// The virtual clock as Unix milliseconds from the epoch, the date a headless run shows.
+    /// The virtual clock as Unix milliseconds from the start of the session, the date a headless run shows.
     fn sync_wall_ms(&self) {
         let now = i64::try_from(self.clock.elapsed().as_millis()).unwrap_or(i64::MAX);
-        self.wall_ms.set(now);
+        self.wall_ms.set(self.start_ms.saturating_add(now));
     }
 
     /// Gives the history rows a step added the virtual date of the step: the in-memory storage

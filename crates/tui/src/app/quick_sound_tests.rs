@@ -279,6 +279,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
             caps: TRUE_COLOR,
             seeds: Box::new(|| 5),
             unix_ms: Box::new(|| 0),
+            seasons_follow_date: false,
             celebration_seed: 0,
             start_seed: None,
             start_game: None,

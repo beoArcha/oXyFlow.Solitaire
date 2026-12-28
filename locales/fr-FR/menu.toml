@@ -120,5 +120,19 @@ not_now = "Plus tard"
 accepted_notice = "Basse vision activée. Modifiable dans Paramètres, Affichage."
 declined_notice = "Basse vision reste désactivée. Activable dans Paramètres, Affichage."
 
+[season]
+begins = "La saison {season} est là. L’activer jusqu’au {last} ?"
+ends = "La saison {season} est finie. La désactiver ?"
+own_look = "Tout ce que la saison a changé revient à tes propres choix."
+turn_on = "Activer"
+turn_off = "Désactiver"
+keep = "Garder"
+on_notice = "Saison {season} active jusqu’au {last}. Désactivable dans Paramètres, Saisons."
+later_notice = "Saison {season} : à la prochaine fois. Activable dans Paramètres, Saisons."
+off_notice = "Saison {season} désactivée. Tes propres choix sont revenus."
+kept_notice = "La saison {season} reste active. Le menu redemandera à sa prochaine fin."
+began_notice = "La saison {season} est là : elle s’est activée seule jusqu’au {last}."
+ended_notice = "La saison {season} est finie : tes propres choix sont revenus."
+
 [confirm]
 start_over_saved = "Abandonner la partie enregistrée en cours et en distribuer une nouvelle ?"

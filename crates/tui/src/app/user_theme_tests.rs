@@ -253,6 +253,7 @@ fn user_theme_alerts_and_custom_label_exist_and_fit_in_every_offered_locale() {
             None,
             Zone::Utc,
             UserTheme::Valid(palette),
+            None,
         );
         h.app.apply(Effect::Goto(Screen::Settings));
         let lines = h.lines();

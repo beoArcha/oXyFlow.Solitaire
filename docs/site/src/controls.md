@@ -78,6 +78,7 @@
 
 ## App
 
+- **y** — Agree to the season question
 - **t** — Stop the solver work (Game, Statistics)
 - **q** — Quit
 - **Ctrl+C** — Quit: asks first, press again

@@ -214,6 +214,7 @@ impl Harness {
                 caps: setup.caps,
                 seeds: setup.fresh_seeds,
                 unix_ms: Box::new(|| 0),
+                seasons_follow_date: false,
                 celebration_seed: 0,
                 start_seed: setup.start_seed,
                 start_game: setup.start_game,

@@ -3,13 +3,14 @@
 use ratatui::crossterm::event::KeyCode;
 
 use crate::action::{
-    Action, BoardCommand, DockCommand, GameSelectCommand, HelpGroup, Nav, Scope, Screen,
-    SettingsCommand, StatsCommand, WorkCommand,
+    Action, BoardCommand, DockCommand, GameSelectCommand, HelpGroup, MenuCommand, Nav, Scope,
+    Screen, SettingsCommand, StatsCommand, WorkCommand,
 };
 
 use super::{Binding, KeySpec};
 
 const BOARD: Scope = Scope::Screens(&[Screen::Board]);
+const MAIN_MENU: Scope = Scope::Screens(&[Screen::MainMenu]);
 const GAME_SELECT: Scope = Scope::Screens(&[Screen::GameSelect]);
 const SETTINGS: Scope = Scope::Screens(&[Screen::Settings]);
 const STATS: Scope = Scope::Screens(&[Screen::Stats]);
@@ -92,7 +93,7 @@ const fn general(action: Action, keys: &'static [KeySpec]) -> Binding {
 }
 
 /// Every key binding of the application. Order is the order of the help overlay.
-pub const KEY_TABLE: [Binding; 59] = [
+pub const KEY_TABLE: [Binding; 60] = [
     nav(
         Nav::Up,
         Scope::Global,
@@ -220,6 +221,12 @@ pub const KEY_TABLE: [Binding; 59] = [
     game_select(GameSelectCommand::ToggleFavourite, &[KeySpec::ch('f')]),
     game_select(GameSelectCommand::ToggleUndo, &[KeySpec::ch('u')]),
     game_select(GameSelectCommand::ToggleWinnable, &[KeySpec::ch('w')]),
+    Binding {
+        action: Action::Menu(MenuCommand::AcceptSeason),
+        keys: &[KeySpec::ch('y')],
+        group: HelpGroup::General,
+        scope: MAIN_MENU,
+    },
     settings(SettingsCommand::NextTab, &[KeySpec::ch(']')]),
     settings(SettingsCommand::PrevTab, &[KeySpec::ch('[')]),
     settings(SettingsCommand::Listen, &[KeySpec::ch('p')]),

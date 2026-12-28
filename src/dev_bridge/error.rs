@@ -75,6 +75,8 @@ pub enum ProtocolError {
     },
     #[error("unknown color mode `{0}`")]
     InvalidColors(String),
+    #[error("`{0}` is no date; write it as YYYY-MM-DD")]
+    InvalidDate(String),
     #[error("unknown language `{name}`; valid languages are: {valid}")]
     InvalidLocale { name: String, valid: String },
     #[error("unknown theme `{name}`; valid themes are: {valid}")]

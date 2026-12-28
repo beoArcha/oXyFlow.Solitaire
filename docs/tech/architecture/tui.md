@@ -123,6 +123,7 @@ pub struct RestoreFailure { pub step: &'static str, pub error: std::io::Error }
 
 pub trait Storage {
     fn load_settings(&self) -> Result<Option<Settings>, StorageError>;
+    fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError>;
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError>;
     fn load_game(&self) -> Result<Option<SavedGame>, StorageError>;
     fn save_game(&mut self, game: &SavedGame) -> Result<(), StorageError>;
@@ -662,10 +663,26 @@ style, and after every change. `follow` compares each change with what was shown
 so it goes into the own values and the seasons leave that setting alone until they are turned on again. Each music genre counts
 as a setting of its own. `persist_settings` writes the own values, never those of a season. Low vision keeps its theme over a season, and
 its saved theme is the own one. A reset starts from the own values and turns every season off.
-The save has `seasons.<id> = { on, turn, changed, start }` and `seasons_asked`. A field that the player never touched is not written, and the merge joins an entry that two
+The save has `seasons.<id> = { on, turn, changed, start, answered, until }` and `seasons_asked`. A field that the player never touched is not written, and the merge joins an entry that two
 windows added, so one may turn a season on while the other sets its beginning. The merge of two windows (O-152) never removes a key, so a season that goes off stays there
 with `on = false`, and an entry of `changed` counts only while its number equals `turn`. A save without `seasons` has none on, and the id of an
 unknown season is kept.
+*Seasons and the date (T-116):* each coming of a season has a number, the year of its first day (`seasons/calendar.rs`). Two of them are stored for a season:
+`answered`, the last coming whose beginning the player answered or switched by hand, and `until`, the coming whose last day ends the season while it is
+on. They are compared by order, so a clock that goes back repeats no question. Between the first and the last day a season that is off and not answered
+begins: `Ask` makes a question (`Settings::season_question`), `Automatic` turns it on (`Settings::automatic_seasons`), `Off` does nothing. `seasons_asked` limits this to the
+seasons it covers. After its last day a season that is on and whose `until` is reached is over, whatever its language: `Automatic` turns it off, any other choice asks. "Not now"
+sets `answered`; "Keep it on" moves `until` to the next coming. A season turned on by hand gets the coming whose last day is next
+as its `until`, so outside its days nothing asks about it at once (`Settings::note_season_switches`, called by `App::apply_settings`). A save without `until` counts as over
+after any last day.
+`App::attend_seasons` (`app/seasons.rs`) runs at the start and after every input, and acts only while the main menu shows its items without a window over it, so a day that
+begins during a game waits. `Calendar` reads the shared `Deps::unix_ms` and gives the day in `Deps::zone`; `Deps::seasons_follow_date` is `false` in tests and in headless runs
+without a date. An automatic season goes on or off with a notice of ten seconds. Before a new question and before an automatic step the
+application takes over the seasons that are stored now (`Storage::stored_seasons`), because another window may have answered; the storage then merges the next save against
+them. Questions come one after the other: ends before beginnings, then in the order of `SEASONS`.
+*The offer in the main menu:* `main_menu/offer.rs` says what the box under the list (`banner.rs`) asks: low vision on the first start, then the question about a season. The box
+wraps its words and grows with them. The focus stays on the list; Tab, Left, Right or Down past the last item reach the buttons, `y` (`MenuCommand::AcceptSeason`) agrees from
+anywhere on the item page, and a click answers. The answer is `Effect::AnswerSeason { due, agreed }`.
 *Seasons tab (T-116):* `settings/season_rows.rs` builds the sections of the tab from a list of seasons (`sections(SEASONS)`): two rows for all of
 them, the international seasons, then those of each language under its own name. `SeasonField` is `Asked` (`Settings::seasons_asked`: `Local`, the
 international seasons and those of the language of the game, or `All`), `AllStarts` (the beginning of every season at once; `Mixed` while they
@@ -674,7 +691,6 @@ for its beginning (`SeasonStart`: `Ask`, `Automatic`, `Off`; `seasons/choice.rs`
 Right or a click on the choice steps the choice; a click on the name or the days only focuses; Backspace gives both their defaults. `Columns` (`settings/season_columns.rs`) keeps
 the days, buttons and choices under one another, and the heading line of a section names the two controls. Neither `AllStarts` nor a step of
 the choice turns a season on or off. The defaults stand in `defaults::seasons`; a default is written over another choice, because a merge removes no key.
-**Nothing acts on `start` and `seasons_asked` yet**, and the line under the list says so (`settings.seasons.not_yet`); that line goes away with the first question.
 `settings/season_text.rs` writes the days (`settings.month.*`: the months as they stand in a date, and the patterns of a day, of the first of a
 month and of a range) and lists what a season changes. On the other tabs, the line under the description of a focused row that a season
 holds (`seasons::holder`: theme, back style, back color, genres, win celebration) names the season.

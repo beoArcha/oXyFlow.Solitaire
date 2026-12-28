@@ -40,6 +40,7 @@ fn app_with(
                 next
             }),
             unix_ms: Box::new(|| 0),
+            seasons_follow_date: false,
             celebration_seed,
             start_seed: None,
             start_game: None,

@@ -3,8 +3,8 @@ use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::banner;
 use super::items::entries;
+use super::offer::Offer;
 use super::resume;
 use super::{
     BANNER_FOOTER, FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, SELECTOR_FOOTER,
@@ -100,10 +100,11 @@ impl MainMenu {
             Constraint::Length(1),
             Constraint::Length(list_height),
         ];
-        if !ctx.settings.low_vision_offered {
+        let offer = self.offer(ctx.settings).map(Offer::text);
+        if let Some(text) = &offer {
             constraints.extend([
                 Constraint::Length(1),
-                Constraint::Length(banner::HEIGHT),
+                Constraint::Length(text.height(area.width)),
                 Constraint::Fill(1),
                 Constraint::Length(1),
             ]);
@@ -112,7 +113,6 @@ impl MainMenu {
         }
         let rows_layout = Layout::vertical(constraints).split(area);
         let (logo_area, tagline_area, list_area) = (rows_layout[1], rows_layout[2], rows_layout[4]);
-        let banner_area = (!ctx.settings.low_vision_offered).then(|| rows_layout[6]);
         let footer_row = rows_layout[rows_layout.len() - 1];
         let footer_area = footer_row.inner(Margin::new(FOOTER_MARGIN, 0));
         let lines: Vec<Line> = rows
@@ -133,9 +133,9 @@ impl MainMenu {
         );
         self.list
             .draw(frame, list_area, &list_rows, ctx, self.highlight());
-        if let Some(banner_area) = banner_area {
-            self.banner
-                .draw(frame, banner_area, self.banner_focus(), ctx);
+        if let Some(text) = &offer {
+            let focused = self.banner_focus();
+            self.banner.draw(frame, rows_layout[6], text, focused, ctx);
         } else {
             self.banner.clear();
         }

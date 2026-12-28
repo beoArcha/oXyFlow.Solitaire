@@ -394,6 +394,7 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
             },
             seeds: Box::new(|| 1),
             unix_ms: Box::new(|| 0),
+            seasons_follow_date: false,
             celebration_seed: 0,
             start_seed: None,
             start_game: None,

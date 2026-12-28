@@ -24,7 +24,8 @@ impl App {
         self.apply_settings(reset);
     }
 
-    pub(in crate::app) fn apply_settings(&mut self, settings: Settings) {
+    pub(in crate::app) fn apply_settings(&mut self, mut settings: Settings) {
+        self.note_season_switches(&mut settings);
         let banner_answered = !self.settings.low_vision_offered && settings.low_vision_offered;
         let low_vision_on = settings.low_vision;
         self.show_settings(settings);

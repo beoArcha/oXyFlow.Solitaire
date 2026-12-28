@@ -120,5 +120,19 @@ not_now = "Nicht jetzt"
 accepted_notice = "Sehhilfemodus ist an. Änderung: Einstellungen, Anzeige."
 declined_notice = "Sehhilfemodus bleibt aus. Ein: Einstellungen, Anzeige."
 
+[season]
+begins = "Die Saison {season} ist da. Bis {last} einschalten?"
+ends = "Die Saison {season} ist vorbei. Ausschalten?"
+own_look = "Alles, was die Saison geändert hat, kehrt zur eigenen Wahl zurück."
+turn_on = "Einschalten"
+turn_off = "Ausschalten"
+keep = "Anlassen"
+on_notice = "{season} ist an bis {last}. Aus: Einstellungen, Saisons."
+later_notice = "{season} bleibt aus bis zum nächsten Mal. Jederzeit an: Einstellungen, Saisons."
+off_notice = "{season} ist aus. Die eigene Wahl ist zurück."
+kept_notice = "{season} bleibt an. Das Menü fragt wieder, wenn die nächste Saison vorbei ist."
+began_notice = "Die Saison ist da: {season} ist von selbst an, bis {last}."
+ended_notice = "Die Saison ist vorbei: {season} ist aus, die eigene Wahl ist zurück."
+
 [confirm]
 start_over_saved = "Das gespeicherte Spiel aufgeben und ein neues austeilen?"

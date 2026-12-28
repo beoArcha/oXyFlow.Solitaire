@@ -121,5 +121,19 @@ not_now = "Tidak sekarang"
 accepted_notice = "Penglihatan rendah aktif. Ubah di Pengaturan, Tampilan."
 declined_notice = "Tetap tidak aktif. Aktifkan di Pengaturan, Tampilan."
 
+[season]
+begins = "Musim {season} tiba. Aktifkan sampai {last}?"
+ends = "Musim {season} telah berakhir. Nonaktifkan?"
+own_look = "Semua yang diubah musim ini kembali ke pilihan Anda sendiri."
+turn_on = "Aktifkan"
+turn_off = "Nonaktifkan"
+keep = "Biarkan aktif"
+on_notice = "Musim {season} aktif sampai {last}. Nonaktifkan di Pengaturan, Musim."
+later_notice = "Musim {season} menunggu lain kali. Aktifkan kapan saja di Pengaturan, Musim."
+off_notice = "Musim {season} nonaktif. Pilihan Anda sudah kembali."
+kept_notice = "Musim {season} tetap aktif. Menu bertanya lagi saat musim berikutnya berakhir."
+began_notice = "Musim {season} tiba dan aktif sendiri sampai {last}."
+ended_notice = "Musim {season} telah berakhir. Pilihan Anda sudah kembali."
+
 [confirm]
 start_over_saved = "Tinggalkan permainan tersimpan yang sedang berlangsung dan bagikan yang baru?"

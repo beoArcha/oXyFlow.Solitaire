@@ -78,6 +78,7 @@
 
 ## Uygulama
 
+- **y** — Sezon sorusunu onayla
 - **t** — Çözücünün işini durdur (Oyun, İstatistikler)
 - **q** — Çık
 - **Ctrl+C** — Çık: sorar, tekrar bas

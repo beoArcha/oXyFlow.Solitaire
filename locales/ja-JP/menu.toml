@@ -121,5 +121,19 @@ not_now = "今はしない"
 accepted_notice = "ロービジョンをオンにしました。設定の「表示」で変更できます。"
 declined_notice = "ロービジョンはオフのままです。設定の「表示」でオンにできます。"
 
+[season]
+begins = "「{season}」のシーズンです。{last}までオンにしますか？"
+ends = "「{season}」のシーズンが終わりました。オフにしますか？"
+own_look = "シーズンが変えた設定は、すべて自分の選択に戻ります。"
+turn_on = "オンにする"
+turn_off = "オフにする"
+keep = "このまま"
+on_notice = "「{season}」は{last}までオンです。設定の「シーズン」でオフにできます。"
+later_notice = "「{season}」は次の機会にたずねます。設定の「シーズン」でいつでもオンにできます。"
+off_notice = "「{season}」をオフにしました。自分の選択に戻りました。"
+kept_notice = "「{season}」はオンのままです。次に終わったとき、もう一度たずねます。"
+began_notice = "「{season}」のシーズンになり、自動でオンになりました（{last}まで）。"
+ended_notice = "「{season}」のシーズンが終わり、自分の選択に戻りました。"
+
 [confirm]
 start_over_saved = "途中のゲームを終了して、新しいディールを配りますか？"

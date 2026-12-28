@@ -78,6 +78,7 @@
 
 ## Program
 
+- **y** — Säg ja till säsongsfrågan
 - **t** — Stoppa lösarens arbete (Spelet, Statistik)
 - **q** — Avsluta
 - **Ctrl+C** — Avsluta: fråga, tryck igen

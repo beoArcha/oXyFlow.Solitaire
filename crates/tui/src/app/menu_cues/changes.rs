@@ -17,7 +17,9 @@ pub(super) fn settings_cue(before: &Settings, after: &Settings) -> Option<SoundC
     if switches(before) != switches(after) || lists(before) != lists(after) {
         return Some(SoundCue::MenuToggle);
     }
-    if before.low_vision_offered != after.low_vision_offered {
+    if before.low_vision_offered != after.low_vision_offered
+        || !before.seasons.answers().eq(after.seasons.answers())
+    {
         return Some(SoundCue::MenuBack);
     }
     Some(SoundCue::MenuStep(AudioChannel::Effects))

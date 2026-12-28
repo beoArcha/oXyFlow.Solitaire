@@ -121,5 +121,19 @@ not_now = "Niet nu"
 accepted_notice = "Slechtziendheid is aan. Wijzig in Instellingen, Weergave."
 declined_notice = "Slechtziendheid blijft uit. Zet aan in Instellingen, Weergave."
 
+[season]
+begins = "Het seizoen {season} is er. Aanzetten tot en met {last}?"
+ends = "Het seizoen {season} is voorbij. Uitzetten?"
+own_look = "Alles wat het seizoen veranderde, gaat terug naar je eigen keuzes."
+turn_on = "Aanzetten"
+turn_off = "Uitzetten"
+keep = "Aan laten"
+on_notice = "{season} staat aan tot en met {last}. Zet uit in Instellingen, Seizoenen."
+later_notice = "{season} blijft uit tot de volgende keer. Zelf aan: Instellingen, Seizoenen."
+off_notice = "{season} staat uit. Je eigen keuzes zijn terug."
+kept_notice = "{season} blijft aan. Het menu vraagt het weer als het seizoen opnieuw voorbij is."
+began_notice = "Het seizoen is er: {season} ging vanzelf aan, tot en met {last}."
+ended_notice = "Het seizoen is voorbij: {season} is uit, je eigen keuzes zijn terug."
+
 [confirm]
 start_over_saved = "Het onafgemaakte opgeslagen spel opgeven en een nieuw spel starten?"

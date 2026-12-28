@@ -3,6 +3,7 @@
 
 use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, Variant};
+use oxysol_tui::settings::seasons::Seasons;
 use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
@@ -18,6 +19,10 @@ impl Storage for SqliteStorage {
 
     fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
         Ok(settings::read(self)?)
+    }
+
+    fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError> {
+        Ok(settings::read_seasons(self)?)
     }
 
     fn save_settings(&mut self, new_settings: &Settings) -> Result<(), StorageError> {

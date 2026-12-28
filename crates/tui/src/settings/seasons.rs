@@ -8,11 +8,13 @@ use crate::clock::Date;
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 
+mod calendar;
 mod choice;
 mod layer;
 mod look;
 mod state;
 
+pub use calendar::{SeasonDue, SeasonMoment};
 pub use choice::{SeasonStart, SeasonsAsked};
 pub(crate) use layer::{follow, holder, lay_over};
 pub(crate) use look::{Look, Part};
@@ -138,6 +140,8 @@ impl Season {
     }
 }
 
+#[cfg(test)]
+mod calendar_tests;
 #[cfg(test)]
 mod choice_tests;
 #[cfg(test)]
