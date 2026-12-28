@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::Connection;
 
 use super::error::Fault;
-use super::schema::migrate;
+use super::schema::{migrate, supported_version, user_version_in_header};
 
 /// Where a corrupt database is moved to (`<name>.corrupt`) so that an empty one can take its place.
 pub fn quarantine_path(database: &Path) -> PathBuf {
@@ -25,6 +25,12 @@ pub(super) struct OpenedDatabase {
 }
 
 pub(super) fn open_database(database: &Path) -> Result<OpenedDatabase, Fault> {
+    if let Some(found) = user_version_in_header(database) {
+        let supported = supported_version();
+        if found > supported {
+            return Err(Fault::Incompatible { found, supported });
+        }
+    }
     if let Some(parent) = database.parent() {
         std::fs::create_dir_all(parent)?;
     }

@@ -64,6 +64,7 @@ error_unknown_game = "不明なゲーム `{game}` です。次のいずれかを
 error_unknown_language = "不明な言語 `{lang}` です。次のいずれかを選択してください:\n{list}"
 paths_failed = "oXySolはファイルのフォルダを見つけられません。OXYSOL_HOMEを書き込み可能なフォルダに設定してください。"
 storage_failed = "oXySolはデータベースを開けません。詳細はログファイルにあります。"
+storage_newer = "この保存データは、より新しいバージョンのoXySolで作成されました。何も変更されていません。開くにはゲームを更新してください。"
 terminal_failed = "oXySolはターミナルのエラーで停止しました。詳細はログファイルにあります。"
 output_failed = "oXySolはターミナルに書き込めません。"
 new_window_failed = "oXySolは新しいコンソールウィンドウを開けません (試行: {tried})。--new-window なしで実行してください。"

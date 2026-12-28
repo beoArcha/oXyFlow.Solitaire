@@ -64,6 +64,7 @@ error_unknown_game = "permainan tidak dikenal: `{game}`; pilih salah satu:\n{lis
 error_unknown_language = "bahasa tidak dikenal: `{lang}`; pilih salah satu:\n{list}"
 paths_failed = "oXySol tidak dapat menemukan folder untuk berkasnya. Tetapkan OXYSOL_HOME ke folder yang dapat ditulis."
 storage_failed = "oXySol tidak dapat membuka basis datanya. Rinciannya ada di berkas log."
+storage_newer = "Permainan tersimpan ini berasal dari versi oXySol yang lebih baru. Tidak ada yang diubah di dalamnya. Perbarui permainan untuk membukanya."
 terminal_failed = "oXySol berhenti karena terminal gagal. Rinciannya ada di berkas log."
 output_failed = "oXySol tidak dapat menulis ke terminal."
 new_window_failed = "oXySol tidak dapat membuka jendela konsol baru (dicoba: {tried}). Jalankan tanpa --new-window."

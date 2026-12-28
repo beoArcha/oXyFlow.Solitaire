@@ -4,7 +4,7 @@
 use std::error::Error;
 
 use oxysol::paths::{AppPaths, DATABASE_FILE};
-use oxysol::storage::{SqliteStorage, quarantine_path};
+use oxysol::storage::{SqliteStorage, quarantine_path, saved_locale_id};
 use oxysol_core::{DrawCount, GameOptions, Variant};
 use oxysol_tui::{Settings, Storage, StorageError};
 
@@ -15,21 +15,121 @@ const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 #[test]
 fn a_newer_schema_version_is_incompatible_and_left_untouched() {
     let home = TempHome::new();
-    drop(home.open());
+    {
+        let mut storage = home.open();
+        assert!(storage.save_settings(&Settings::default()).is_ok());
+    }
     let newer = SqliteStorage::supported_schema_version() + 1;
     {
         let conn = home.connect();
         assert!(conn.pragma_update(None, "user_version", newer).is_ok());
     }
+    let database = home.database_file();
+    let mut watched = vec![database.clone(), quarantine_path(&database)];
+    for suffix in ["-journal", "-wal", "-shm"] {
+        let side = {
+            let mut name = database.as_os_str().to_owned();
+            name.push(suffix);
+            std::path::PathBuf::from(name)
+        };
+        assert!(std::fs::write(&side, format!("sentinel{suffix}").as_bytes()).is_ok());
+        watched.push(side);
+    }
+    assert!(std::fs::write(&watched[1], b"an older set-aside file").is_ok());
+    let before: Vec<Vec<u8>> = watched
+        .iter()
+        .map(|path| std::fs::read(path).expect("the planted file reads"))
+        .collect();
+    let listing_before = directory_listing(home.dir());
 
+    assert_eq!(saved_locale_id(&database), None);
     let result = SqliteStorage::open(home.paths());
-    assert!(matches!(
-        result,
-        Err(StorageError::Incompatible { found, supported })
-            if found == newer && supported == SqliteStorage::supported_schema_version()
-    ));
-    assert!(home.database_file().exists());
-    assert!(!quarantine_path(&home.database_file()).exists());
+    let error = result.expect_err("a newer schema version must be refused");
+    let supported = SqliteStorage::supported_schema_version();
+    assert!(
+        matches!(
+            &error,
+            StorageError::Incompatible { found, supported: shown }
+                if *found == newer && *shown == supported
+        ),
+        "{error}"
+    );
+    let reason = error.to_string();
+    assert!(
+        reason.contains(&newer.to_string()) && reason.contains(&supported.to_string()),
+        "the caller gets the reason, with both versions: {reason}"
+    );
+    let after: Vec<Vec<u8>> = watched
+        .iter()
+        .map(|path| {
+            std::fs::read(path).unwrap_or_else(|error| {
+                panic!("{} is gone after the refused open: {error}", path.display())
+            })
+        })
+        .collect();
+    assert_eq!(after, before);
+    assert_eq!(directory_listing(home.dir()), listing_before);
+}
+
+fn directory_listing(dir: &std::path::Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .expect("the temporary home lists")
+        .map(|entry| {
+            entry
+                .expect("the directory entry reads")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn the_stored_variants_belong_to_the_pinned_schema_version() {
+    const PINNED_SCHEMA: (u32, [&str; 23]) = (
+        9,
+        [
+            r#"{"klondike":"one"}"#,
+            r#"{"klondike":"three"}"#,
+            r#"{"spider":"one"}"#,
+            r#"{"spider":"two"}"#,
+            r#"{"spider":"four"}"#,
+            r#"{"free_cell":"classic"}"#,
+            r#"{"free_cell":"bakers_game"}"#,
+            r#"{"free_cell":"eight_off"}"#,
+            r#"{"free_cell":"seahaven_towers"}"#,
+            r#"{"pyramid":"relaxed"}"#,
+            r#"{"pyramid":"classic"}"#,
+            r#"{"yukon":"classic"}"#,
+            r#"{"yukon":"russian"}"#,
+            r#"{"yukon":"alaska"}"#,
+            r#"{"yukon":"moosehide"}"#,
+            r#"{"yukon":"australian"}"#,
+            r#"{"scorpion":"classic"}"#,
+            r#"{"scorpion":"wasp"}"#,
+            r#"{"scorpion":"three_blind_mice"}"#,
+            r#""golf""#,
+            r#""tri_peaks""#,
+            r#""canfield""#,
+            r#""belle_lucie""#,
+        ],
+    );
+    let instruction = "the stored variants changed. Append a migration in src/storage/schema.rs \
+        to raise user_version (never edit a released migration; the new migration may be a no-op \
+        when only stored values changed, so an older game refuses the file untouched instead of \
+        misreading it), and update the pinned schema version and variant list in this test to match";
+    let stored: Vec<String> = Variant::ALL
+        .iter()
+        .map(|variant| serde_json::to_string(variant).expect("a variant serializes"))
+        .collect();
+    assert_eq!(
+        SqliteStorage::supported_schema_version(),
+        PINNED_SCHEMA.0,
+        "{instruction}"
+    );
+    assert_eq!(stored.join(" "), PINNED_SCHEMA.1.join(" "), "{instruction}");
 }
 
 #[test]

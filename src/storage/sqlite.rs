@@ -22,9 +22,15 @@ use super::{SqliteStorage, counters, history, settings_merge, settings_read};
 const APP_VERSION: &str = env!("OXYSOL_VERSION");
 
 /// The locale id saved in the settings at `file`, if any. Opens the database read-only and
-/// never creates the file, for the messages printed before the game starts.
+/// never creates the file, for the messages printed before the game starts. A file of a newer
+/// schema version is not opened at all, so nothing beside it is touched either.
 pub fn saved_locale_id(file: &Path) -> Option<String> {
     if !file.is_file() {
+        return None;
+    }
+    if super::schema::user_version_in_header(file)
+        .is_some_and(|found| found > super::schema::supported_version())
+    {
         return None;
     }
     let conn =

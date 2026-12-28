@@ -64,6 +64,7 @@ error_unknown_game = "bilinmeyen oyun `{game}`; şunlardan birini seçin:\n{list
 error_unknown_language = "bilinmeyen dil `{lang}`; şunlardan birini seçin:\n{list}"
 paths_failed = "oXySol dosyaları için bir klasör bulamıyor. OXYSOL_HOME'u yazılabilir bir klasöre ayarlayın."
 storage_failed = "oXySol veritabanını açamıyor. Ayrıntılar günlük dosyasında."
+storage_newer = "Bu kayıtlı oyun daha yeni bir oXySol sürümü tarafından oluşturuldu. İçinde hiçbir şey değiştirilmedi. Açmak için oyunu güncelleyin."
 terminal_failed = "oXySol terminal hata verdiği için durdu. Ayrıntılar günlük dosyasında."
 output_failed = "oXySol terminale yazamıyor."
 new_window_failed = "oXySol yeni bir konsol penceresi açamıyor (denenen: {tried}). --new-window olmadan çalıştırın."
