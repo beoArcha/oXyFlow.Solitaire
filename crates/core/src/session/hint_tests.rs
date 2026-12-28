@@ -404,10 +404,15 @@ fn uncovered_options_fall_back_to_the_rule_hint() {
         tripeaks_no_wrap: true,
         ..GameOptions::DEFAULT
     };
-    let mut session = Session::with_options(variant, 0, options);
+    let seed = (0..200u64)
+        .find(|&s| {
+            solver::solve_from_with(variant, s, options, &[], HINT_BUDGET) == Verdict::Unknown
+        })
+        .expect("a TriPeaks no-wrap deal exceeds HINT_BUDGET");
+    let mut session = Session::with_options(variant, seed, options);
     session.set_hint_knowledge(HintKnowledge::Full);
     assert_eq!(
-        solver::solve_from_with(variant, 0, session.options(), &[], HINT_BUDGET),
+        solver::solve_from_with(variant, seed, session.options(), &[], HINT_BUDGET),
         Verdict::Unknown
     );
     assert_eq!(session.hint(), session.rule_hint());

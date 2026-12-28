@@ -104,17 +104,17 @@ impl Position {
         self.heights.iter().all(|&height| height == 0)
     }
 
-    /// True when remaining tableau ranks form more rank groups than chains can start.
+    /// True when remaining tableau ranks cannot be cleared by any sequence of chains.
     pub(super) fn is_dead(&self) -> bool {
-        let mut rank_bits = 0u16;
+        let mut counts = [0u8; crate::rules::RANKS as usize];
         for (column, &height) in self.columns.iter().zip(&self.heights) {
             for &card in column.iter().take(height) {
-                rank_bits |= 1 << card;
+                counts[usize::from(card)] += 1;
             }
         }
         let can_start_now = (0..COLUMNS).any(|column| self.can_play(column));
         self.stock
-            .is_dead_with(rank_bits, self.wrap, self.king_stops, can_start_now)
+            .is_dead_with_counts(&counts, self.wrap, self.king_stops, can_start_now)
     }
 
     pub(super) fn key(&self) -> u32 {
