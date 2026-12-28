@@ -1,9 +1,17 @@
 //! Archive naming, file lists, and portable marker content.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
 use super::{ReleaseError, ensure_parent_dir, io_error};
+
+pub const FONT_MANIFEST_PATH: &str = "packaging/fonts/fonts.tsv";
+pub const FONT_MANIFEST_ARCHIVE_PATH: &str = "fonts/fonts.tsv";
+pub const WINDOWS_FONT_SCRIPT: (&str, &str) = ("packaging/fonts/fonts.ps1", "fonts.ps1");
+pub const UNIX_FONT_SCRIPT: (&str, &str) = ("packaging/fonts/fonts.sh", "fonts.sh");
+const FONT_MANIFEST: &str = include_str!("../../../packaging/fonts/fonts.tsv");
+const FONT_MANIFEST_COLUMNS: usize = 5;
 
 const PRODUCT_SLUG: &str = "oxysol";
 const WINDOWS_TRIPLE_SEGMENT: &str = "-windows-";
@@ -44,13 +52,110 @@ const SHARED_FILES: [(&str, &str); 6] = [
     ("README.md", "README.md"),
     ("LICENSE", "LICENSE"),
     ("THIRD-PARTY-LICENSES.md", "THIRD-PARTY-LICENSES.md"),
-    (
-        "assets/fonts/oXySolMono-Regular.ttf",
-        "fonts/oXySolMono-Regular.ttf",
-    ),
     ("assets/fonts/OFL.txt", "fonts/OFL.txt"),
     ("assets/fonts/NOTICE.md", "fonts/NOTICE.md"),
+    (FONT_MANIFEST_PATH, FONT_MANIFEST_ARCHIVE_PATH),
 ];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FontEntry {
+    pub file: String,
+    pub family: String,
+    pub registry_name: String,
+    pub source: String,
+    pub archive_path: String,
+}
+
+pub fn font_manifest() -> Result<Vec<FontEntry>, ReleaseError> {
+    parse_font_manifest(FONT_MANIFEST)
+}
+
+pub fn parse_font_manifest(text: &str) -> Result<Vec<FontEntry>, ReleaseError> {
+    let mut entries = Vec::new();
+    let mut files = BTreeSet::new();
+    let mut registry_names = BTreeSet::new();
+    let mut archive_paths = BTreeSet::new();
+    for (index, raw_line) in text.lines().enumerate() {
+        let Some(entry) = parse_font_line(raw_line, index + 1)? else {
+            continue;
+        };
+        check_unique(&mut files, &entry.file, index + 1, "duplicate file name")?;
+        check_unique(
+            &mut registry_names,
+            &entry.registry_name,
+            index + 1,
+            "duplicate registry name",
+        )?;
+        check_unique(
+            &mut archive_paths,
+            &entry.archive_path,
+            index + 1,
+            "duplicate archive path",
+        )?;
+        entries.push(entry);
+    }
+    if entries.is_empty() {
+        return Err(ReleaseError::InvalidFontManifest {
+            line: 0,
+            reason: "font list contains no entries".to_owned(),
+        });
+    }
+    Ok(entries)
+}
+
+fn parse_font_line(raw_line: &str, line: usize) -> Result<Option<FontEntry>, ReleaseError> {
+    let trimmed = raw_line.trim_start();
+    if trimmed.is_empty() || trimmed.starts_with('#') {
+        return Ok(None);
+    }
+    let parts: Vec<&str> = raw_line.split('\t').collect();
+    if parts.len() != FONT_MANIFEST_COLUMNS {
+        return Err(ReleaseError::InvalidFontManifest {
+            line,
+            reason: format!("expected {FONT_MANIFEST_COLUMNS} tab-separated columns"),
+        });
+    }
+    if parts.iter().any(|part| part.trim().is_empty()) {
+        return Err(ReleaseError::InvalidFontManifest {
+            line,
+            reason: "empty column in font list".to_owned(),
+        });
+    }
+    let file = parts[0];
+    if !is_safe_file_name(file) {
+        return Err(ReleaseError::InvalidFontManifest {
+            line,
+            reason: format!("invalid font file name `{file}`"),
+        });
+    }
+    Ok(Some(FontEntry {
+        file: file.to_owned(),
+        family: parts[1].to_owned(),
+        registry_name: parts[2].to_owned(),
+        source: parts[3].to_owned(),
+        archive_path: parts[4].to_owned(),
+    }))
+}
+
+fn check_unique(
+    seen: &mut BTreeSet<String>,
+    value: &str,
+    line: usize,
+    reason: &str,
+) -> Result<(), ReleaseError> {
+    if seen.insert(value.to_owned()) {
+        Ok(())
+    } else {
+        Err(ReleaseError::InvalidFontManifest {
+            line,
+            reason: format!("{reason} `{value}`"),
+        })
+    }
+}
+
+fn is_safe_file_name(name: &str) -> bool {
+    !name.is_empty() && !name.contains(['/', '\\', ':']) && !name.contains("..")
+}
 
 pub fn is_windows_target(target: &str) -> bool {
     target.contains(WINDOWS_TRIPLE_SEGMENT)
@@ -164,6 +269,15 @@ pub fn archive_files(target: &str) -> Result<Vec<(String, String)>, ReleaseError
     for (src, dst) in SHARED_FILES {
         files.push((src.to_owned(), dst.to_owned()));
     }
+    for font in font_manifest()? {
+        files.push((font.source, font.archive_path));
+    }
+    let (script_src, script_dst) = if is_windows_target(target) {
+        WINDOWS_FONT_SCRIPT
+    } else {
+        UNIX_FONT_SCRIPT
+    };
+    files.push((script_src.to_owned(), script_dst.to_owned()));
     Ok(files)
 }
 

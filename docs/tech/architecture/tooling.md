@@ -18,6 +18,15 @@ with Python 3.11 or newer and the versions pinned in `xtask/fonts/requirements.t
 Python is used by this command only, never by `cargo build`, `cargo test` or `cargo xtask check`. The same command
 writes the contact sheet `target/fonts/preview.html`. Two runs give identical bytes.
 
+The single font list `packaging/fonts/fonts.tsv` (tab-separated columns: `file`, `family`, `registry_name`,
+`source`, `archive_path`) names every shipped font file. `cargo xtask release files` reads it to pack each font,
+`fonts/fonts.tsv`, and the per-user helper script (`fonts.ps1` on Windows, `fonts.sh` on Linux and macOS) next to
+the executable in portable archives. Both scripts install, update, or remove only the listed fonts for the
+current user without administrator rights, print what they will change and ask before changing anything, skip
+equal files, replace different ones (on Windows, unloading the old font before copying and reloading it if the copy
+or removal fails), and report locked or unwritable files without forcing them. If Windows execution policy blocks
+`fonts.ps1`, start it with `powershell -ExecutionPolicy Bypass -File fonts.ps1`.
+
 ## Quality gates
 
 Commands, CI jobs, release steps and test locations live in [workflow.md](../workflow.md). Sound and `.mst` details live in [audio.md](audio.md) and [mst.md](mst.md).

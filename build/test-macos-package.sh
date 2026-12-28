@@ -85,8 +85,12 @@ if [ -n "$portable" ]; then
     tar -xzf "$portable" -C "$pdir"
     pbin=$(find "$pdir" -type f -name oxysol | head -n 1)
     pmarker=$(find "$pdir" -type f -name oxysol.portable | head -n 1)
+    pfont_script=$(find "$pdir" -type f -name fonts.sh | head -n 1)
+    pfont_list=$(find "$pdir" -type f -name fonts.tsv | head -n 1)
     [ -n "$pbin" ] || { printf '%s\n' 'Portable archive is missing oxysol binary' >&2; exit 1; }
     [ -n "$pmarker" ] || { printf '%s\n' 'Portable archive is missing oxysol.portable marker' >&2; exit 1; }
+    [ -n "$pfont_script" ] || { printf '%s\n' 'Portable archive is missing fonts.sh helper' >&2; exit 1; }
+    [ -n "$pfont_list" ] || { printf '%s\n' 'Portable archive is missing fonts.tsv list' >&2; exit 1; }
     pver=$("$pbin" --version)
     printf '%s\n' "$pver"
     printf '%s\n' "$pver" | grep -F "$bare_version"

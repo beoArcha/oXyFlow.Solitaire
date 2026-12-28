@@ -2,6 +2,8 @@
 //! target-filtered license reports, and CycloneDX SBOM generation and bundling.
 
 mod cli;
+#[cfg(test)]
+mod font_tests;
 mod licenses;
 mod name;
 mod sbom;
@@ -66,6 +68,8 @@ pub enum ReleaseError {
     NoFilesToSum { dir: PathBuf },
     #[error("no `*.sbom.cdx.json` files found in `{dir}`")]
     NoSbomFiles { dir: PathBuf },
+    #[error("invalid font manifest entry on line {line}: {reason}")]
+    InvalidFontManifest { line: usize, reason: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

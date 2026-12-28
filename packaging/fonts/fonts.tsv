@@ -1,0 +1,5 @@
+# oXySol font list (shared by release packing, font scripts, and installers).
+# Columns (tab-separated):
+#   file	family	registry_name	source	archive_path
+# Lines starting with # and blank lines are ignored.
+oXySolMono-Regular.ttf	oXySol Mono	oXySol Mono (TrueType)	assets/fonts/oXySolMono-Regular.ttf	fonts/oXySolMono-Regular.ttf
