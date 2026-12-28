@@ -1110,8 +1110,8 @@ the top-left and bottom-right corners. Unicode art uses only WGL4 characters, AS
 the ASCII suits are lowercase `c d h s`, so the Polish queen of diamonds is `Dd`, not `DD`. No two ranks render
 the same at any size, in both locales and both glyph modes (tested).
 *Face-down cards:* a covered face-down card whose visible part is one row draws the back pattern in that row
-(`draw_back_row`, `┌▒▒▒▒▒┐`, ASCII `+#####+`); when the face-down step of the size is 1 (7x5, 9x7) and at least
-two face-down cards lead a column, `layout::fan` always collapses them to the counted row (`draw_collapsed`).
+(`draw_back_row`, `┌▒▒▒▒▒┐`, ASCII `+#####+`); when the face-down step of the size is 1 (7x5, 9x7) and one or
+more face-down cards lead a column, `layout::fan` always collapses them to the counted row (`draw_collapsed`).
 The stock badge reads `x24`. *Placeholders (`Face::Slot(Placeholder)`):* `A` (`board.placeholder.foundation`) in
 a foundation, `↑` (ASCII `^`, `Glyphs::recycle`) in an empty stock that can be turned over again, `x`
 (`Glyphs::spent`) when no pass is left, nothing in cells and columns; `pile::draw` takes `recycle`, which

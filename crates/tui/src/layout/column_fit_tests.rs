@@ -331,7 +331,7 @@ fn card_size_falls_back_only_when_compression_is_not_enough() {
 }
 
 #[test]
-fn single_leading_face_down_card_stays_visible_when_squeezed() {
+fn single_leading_face_down_card_collapses_to_a_counted_row_when_squeezed() {
     let variant = Variant::Yukon(YukonRules::Classic);
     let screen = Rect::new(0, 0, 100, 30);
     let parts = chrome(screen);
@@ -341,7 +341,8 @@ fn single_leading_face_down_card_stays_visible_when_squeezed() {
         Some(placed) => placed,
         None => unreachable!("pile exists"),
     };
-    assert_eq!(placed.collapsed, 0);
+    assert_eq!(placed.collapsed, 1);
+    assert_eq!(placed.cards[0].height, 1);
     assert!(placed.cards[1].y > placed.cards[0].y);
     assert_eq!(
         geometry.hit(placed.cards[0].x + 1, placed.cards[0].y),
@@ -358,10 +359,7 @@ fn single_leading_face_down_card_stays_visible_when_squeezed() {
         placed.cards[0].y,
         placed.cards[0].width,
     );
-    assert!(
-        down_row.starts_with('┌') && down_row.ends_with('┐'),
-        "{down_row}"
-    );
+    assert!(down_row.contains("x1"), "{down_row}");
 }
 
 #[test]

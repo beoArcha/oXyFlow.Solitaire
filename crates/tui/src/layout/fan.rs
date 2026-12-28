@@ -7,14 +7,15 @@
 //! steps retry from natural down to one. Only when even that cannot fit do the oldest face-up cards
 //! stack under each other; the newest cards keep their ranks visible. When the face-down step is
 //! already one row, two or more leading face-down cards collapse at once: a stack of single rows
-//! would look like a stack of empty slots.
+//! would look like a stack of empty slots. One face-down card in such a row gets the counter too,
+//! and no card of its column moves for it.
 
 use oxysol_core::TableCard;
 
 use super::scale::FanScale;
 use super::size::CardSize;
 
-/// Minimum leading face-down cards before they may collapse into a single counted row.
+/// Minimum leading face-down cards before collapsing them saves rows.
 const MIN_COLLAPSED_FACE_DOWN: usize = 2;
 /// Smallest face-down step kept before collapsing when the default step is already one row.
 const MIN_UNCOLLAPSED_DOWN_STEP: u16 = 2;
@@ -165,11 +166,16 @@ pub(super) fn fan_for(
     for plan in plans(size, collapsible, wider, scale) {
         let ys = offsets(cards, plan, prefix);
         if fits(&ys, size.height, room) {
-            let collapsed = if plan.collapse { prefix } else { 0 };
+            let single = prefix == 1 && plan.down == 1 && scale.down_step(size) == 1;
+            let collapsed = if plan.collapse || (single && cards.len() > 1) {
+                prefix
+            } else {
+                0
+            };
             return Fan { ys, collapsed };
         }
     }
-    let collapsed = if collapsible { prefix } else { 0 };
+    let collapsed = if prefix < cards.len() { prefix } else { 0 };
     Fan {
         ys: squeezed(cards.len(), prefix, collapsible, size.height, room),
         collapsed,
@@ -187,6 +193,8 @@ mod tests {
     use oxysol_core::{Card, CardId, Rank, Suit};
 
     use super::*;
+    use crate::layout::SIZES;
+    use crate::layout::scale::InterfaceSize;
 
     fn face_up(count: usize) -> Vec<TableCard> {
         (0..count)
@@ -197,6 +205,19 @@ mod tests {
                     rank: Rank::ALL[index % 13],
                 },
                 face_up: true,
+            })
+            .collect()
+    }
+
+    fn column(down: usize, up: usize) -> Vec<TableCard> {
+        (0..down + up)
+            .map(|index| TableCard {
+                card: Card {
+                    id: CardId(u16::try_from(index).unwrap_or(0)),
+                    suit: Suit::Clubs,
+                    rank: Rank::ALL[index % 13],
+                },
+                face_up: index >= down,
             })
             .collect()
     }
@@ -219,5 +240,95 @@ mod tests {
         let natural = 2 * size.up_step() + size.height;
         let tight = fan(&cards, size, natural);
         assert_eq!(tight.ys, vec![0, size.up_step(), 2 * size.up_step()]);
+    }
+
+    #[test]
+    fn one_face_down_card_collapses_at_each_size_where_the_step_is_one() {
+        for size in [CardSize::new(9, 7), CardSize::new(7, 5)] {
+            let cards = column(1, 3);
+            let roomy = fan(&cards, size, 40);
+            assert_eq!(roomy.collapsed, 1, "size {size:?}");
+            assert_eq!(roomy.ys[0], 0, "size {size:?}");
+            assert_eq!(roomy.ys[1], 1, "size {size:?}");
+        }
+    }
+
+    #[test]
+    fn one_face_down_card_stays_uncollapsed_at_a_larger_step_when_room_allows() {
+        for size in [CardSize::new(13, 11), CardSize::new(11, 9)] {
+            let cards = column(1, 3);
+            let roomy = fan(&cards, size, 60);
+            assert_eq!(roomy.collapsed, 0, "size {size:?}");
+            assert_eq!(roomy.ys[0], 0, "size {size:?}");
+            assert_eq!(roomy.ys[1], size.down_step(), "size {size:?}");
+        }
+    }
+
+    #[test]
+    fn two_face_down_cards_collapse_at_each_size() {
+        for size in [CardSize::new(13, 11), CardSize::new(11, 9)] {
+            let cards = column(2, 3);
+            let roomy = fan(&cards, size, 60);
+            assert_eq!(roomy.collapsed, 0, "size {size:?}: fits naturally");
+            let tight = fan(&cards, size, size.height + 2);
+            assert_eq!(tight.collapsed, 2, "size {size:?}: collapses when tight");
+            assert_eq!(tight.ys[0], 0, "size {size:?}");
+            assert_eq!(tight.ys[1], 0, "size {size:?}");
+        }
+        for size in [CardSize::new(9, 7), CardSize::new(7, 5)] {
+            let cards = column(2, 3);
+            let roomy = fan(&cards, size, 60);
+            assert_eq!(
+                roomy.collapsed, 2,
+                "size {size:?}: step is one, always collapses"
+            );
+            assert_eq!(roomy.ys[0], 0, "size {size:?}");
+            assert_eq!(roomy.ys[1], 0, "size {size:?}");
+        }
+    }
+
+    #[test]
+    fn no_face_down_card_never_collapses() {
+        for size in SIZES {
+            let cards = face_up(4);
+            let tight = fan(&cards, size, size.height + 2);
+            assert_eq!(tight.collapsed, 0, "size {size:?}");
+        }
+    }
+
+    #[test]
+    fn the_fan_positions_of_a_single_face_down_card_do_not_move() {
+        let cases: &[(CardSize, usize, u16, Vec<u16>)] = &[
+            (CardSize::new(13, 11), 1, 60, vec![0, 2, 8, 14]),
+            (CardSize::new(11, 9), 1, 60, vec![0, 2, 7, 12]),
+            (CardSize::new(9, 7), 1, 40, vec![0, 1, 5, 9]),
+            (CardSize::new(7, 5), 1, 40, vec![0, 1, 4, 7]),
+        ];
+        for (size, down, room, expected_ys) in cases {
+            let cards = column(*down, 3);
+            let fan = fan(&cards, *size, *room);
+            assert_eq!(&fan.ys, expected_ys, "size {size:?}");
+        }
+    }
+
+    #[test]
+    fn a_counted_single_card_keeps_the_rows_of_an_uncounted_one() {
+        for interface in InterfaceSize::ALL {
+            let scale = interface.scale().fan;
+            for size in SIZES {
+                for room in size.height..=60 {
+                    for up in 1..=13 {
+                        let cards = column(1, up);
+                        let fan = fan_for(&cards, size, room, true, scale);
+                        let expected = plans(size, false, true, scale)
+                            .into_iter()
+                            .map(|plan| offsets(&cards, plan, 1))
+                            .find(|ys| fits(ys, size.height, room))
+                            .unwrap_or_else(|| squeezed(up + 1, 1, false, size.height, room));
+                        assert_eq!(fan.ys, expected, "{interface:?} {size:?} {room} {up}");
+                    }
+                }
+            }
+        }
     }
 }
