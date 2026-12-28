@@ -294,9 +294,9 @@ right_click = "Clic droit : reposer"
 title = "Options rapides"
 note = "Changements immédiats, enregistrés pour toutes les parties."
 footer = "{up}/{down} : choisir   {left}/{right} : changer   {select} : basculer"
-sound_desc = "Volume maximal ; les autres niveaux en sont un pourcentage. Couper coupe tout. Entrée bascule, Gauche/Droite 5 %."
-music_desc = "Musique pendant une partie, en pourcentage du volume maximal. Entrée bascule, Gauche/Droite 5 %."
-effects_desc = "Effets du plateau, du menu et de victoire, en pourcentage du volume maximal. Entrée bascule, Gauche/Droite 5 %."
+sound_desc = "Volume maximal ; les autres niveaux en sont un pourcentage. Couper coupe tout. Enter bascule, Gauche/Droite 5 %."
+music_desc = "Musique pendant une partie, en pourcentage du volume maximal. Enter bascule, Gauche/Droite 5 %."
+effects_desc = "Effets du plateau, du menu et de victoire, en pourcentage du volume maximal. Enter bascule, Gauche/Droite 5 %."
 button = "{label} [{key}]"
 
 [moves]

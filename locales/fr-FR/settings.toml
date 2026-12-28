@@ -3,12 +3,12 @@
 [row]
 klondike_passes = "Klondike : passages de la pioche"
 klondike_empty_column = "Klondike : sur colonne vide"
-spider_deal = "Spider : donner une rangée"
+spider_deal = "Spider : distribuer une rangée"
 freecell_cells = "FreeCell, Baker's Game : cellules"
 golf_wrap = "Golf : Roi et As"
 golf_king_stops = "Golf : après un Roi"
 tripeaks_wrap = "TriPeaks : Roi et As"
-canfield_draw_one = "Canfield : pioche"
+canfield_draw_one = "Canfield : tirage"
 canfield_partial_move = "Canfield : déplacer les colonnes"
 belle_lucie_merci = "La Belle Lucie : coup en plus"
 language = "Langue"
@@ -106,7 +106,7 @@ portuguese = "Portugais"
 [desc]
 klondike_passes = "Combien de fois tu peux parcourir la pioche."
 klondike_empty_column = "Quelle carte peut commencer une colonne vide."
-spider_deal = "Si une nouvelle rangée peut être donnée avec une colonne vide."
+spider_deal = "Si une nouvelle rangée peut être distribuée avec une colonne vide."
 freecell_cells = "Combien de cellules libres ont FreeCell et Baker's Game."
 golf_wrap = "Si le Roi et l'As se suivent."
 golf_king_stops = "Si une Dame peut aller sur un Roi."
@@ -295,7 +295,7 @@ tabs = "{prev} / {next} : onglet"
 toggle = "Oui/Non"
 listen = "Écouter"
 stop = "Arrêter"
-editing = "Entrée : appliquer  Échap : annuler"
+editing = "Enter : appliquer  Esc : annuler"
 open = "Ouvrir"
 reset_row = "Par défaut"
 
@@ -409,7 +409,7 @@ trumpets = "Fanfares"
 
 [waste_key]
 off = "Non"
-semi_automatic = "Vers la pile ciblée"
+semi_automatic = "Vers la pile en focus"
 automatic = "Vers la meilleure pile"
 
 [hint_knowledge]
