@@ -75,21 +75,35 @@ pub enum ScorpionRules {
     ThreeBlindMice,
 }
 
-/// Entries take one of two forms:
-/// - `Family(RulesEnum) [Member, ...];` for a multi-variant family backed by a rule-set enum;
-/// - `Family = MarkerStruct;` for a single-variant family (unit variant on `Variant` plus a
-///   zero-sized marker struct).
+/// Rule set of the Monte Carlo family: pair-removal matching games sharing the pair rule and grid
+/// consolidation parts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MonteCarloRules {
+    /// Classic Monte Carlo: 5x5 grid, adjacent same-rank pairs removed, gaps closed in reading
+    /// order and refilled from the stock in one pass.
+    Classic,
+}
+
+/// Entries take one of two forms, optionally prefixed with `hidden` for a family whose engine has
+/// landed before its board and texts are ready to offer to players:
+/// - `[hidden] Family(RulesEnum) [Member, ...];` for a multi-variant family backed by a rule-set
+///   enum;
+/// - `[hidden] Family = MarkerStruct;` for a single-variant family (unit variant on `Variant` plus
+///   a zero-sized marker struct).
 ///
-/// The `@parse` arms walk the entries into separate accumulators so every `enum`, `ALL` array and
-/// `match` body is emitted in one final expansion (Rust forbids macro calls in match-arm position).
-/// The catch-all entry arm must stay last so internal `@parse` invocations match their own rules
-/// instead of recursing into it.
+/// The `@parse` arms walk the entries into separate accumulators so every `enum`, `ALL`/`DEFINED`
+/// array and `match` body is emitted in one final expansion (Rust forbids macro calls in match-arm
+/// position). The catch-all entry arm must stay last so internal `@parse` invocations match their
+/// own rules instead of recursing into it.
 macro_rules! game_list {
     (@parse
         families: [ $( $family:ident, )* ]
+        offered_families: [ $( $offered_family:ident, )* ]
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
+        defined: [ $( $defined_item:expr, )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: []
@@ -101,8 +115,14 @@ macro_rules! game_list {
         }
 
         impl GameFamily {
-            /// Every family in menu order.
-            pub const ALL: [GameFamily; [ $( GameFamily::$family ),* ].len()] = [
+            /// Every family offered to the player, in menu order.
+            pub const ALL: [GameFamily; [ $( GameFamily::$offered_family ),* ].len()] = [
+                $( GameFamily::$offered_family, )*
+            ];
+
+            /// Every family defined in the engine, including families hidden while their interface
+            /// is still unfinished.
+            pub const DEFINED: [GameFamily; [ $( GameFamily::$family ),* ].len()] = [
                 $( GameFamily::$family, )*
             ];
         }
@@ -139,6 +159,12 @@ macro_rules! game_list {
             pub const ALL: [Variant; [ $( $all_item ),* ].len()] = [
                 $( $all_item, )*
             ];
+
+            /// Every concrete variant defined in the engine and storable in saved data, including
+            /// variants hidden while their interface is still unfinished.
+            pub const DEFINED: [Variant; [ $( $defined_item ),* ].len()] = [
+                $( $defined_item, )*
+            ];
         }
 
         $( $check )*
@@ -146,18 +172,22 @@ macro_rules! game_list {
 
     (@parse
         families: [ $( $family:ident, )* ]
+        offered_families: [ $( $offered_family:ident, )* ]
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
+        defined: [ $( $defined_item:expr, )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
-        rest: [ $name:ident ( $rules:ident ) [ $( $member:ident ),+ $(,)? ]; $( $rest:tt )* ]
+        rest: [ hidden $name:ident ( $rules:ident ) [ $( $member:ident ),+ $(,)? ]; $( $rest:tt )* ]
     ) => {
         game_list!(@parse
             families: [ $( $family, )* $name, ]
+            offered_families: [ $( $offered_family, )* ]
             variants: [ $( $variant )* $name($rules), ]
             markers: [ $( $marker, )* ]
-            all: [ $( $all_item, )* $( Variant::$name($rules::$member), )+ ]
+            all: [ $( $all_item, )* ]
+            defined: [ $( $defined_item, )* $( Variant::$name($rules::$member), )+ ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name(rules) => Self::$name(rules), ]
             checks: [
                 $( $check )*
@@ -171,18 +201,75 @@ macro_rules! game_list {
 
     (@parse
         families: [ $( $family:ident, )* ]
+        offered_families: [ $( $offered_family:ident, )* ]
         variants: [ $( $variant:tt )* ]
         markers: [ $( $marker:ident, )* ]
         all: [ $( $all_item:expr, )* ]
+        defined: [ $( $defined_item:expr, )* ]
+        wire_arms: [ $( $wire_arm:tt )* ]
+        checks: [ $( $check:item )* ]
+        rest: [ hidden $name:ident = $unit_rules:ident; $( $rest:tt )* ]
+    ) => {
+        game_list!(@parse
+            families: [ $( $family, )* $name, ]
+            offered_families: [ $( $offered_family, )* ]
+            variants: [ $( $variant )* $name, ]
+            markers: [ $( $marker, )* $unit_rules, ]
+            all: [ $( $all_item, )* ]
+            defined: [ $( $defined_item, )* Variant::$name, ]
+            wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
+            checks: [ $( $check )* ]
+            rest: [ $( $rest )* ]
+        );
+    };
+
+    (@parse
+        families: [ $( $family:ident, )* ]
+        offered_families: [ $( $offered_family:ident, )* ]
+        variants: [ $( $variant:tt )* ]
+        markers: [ $( $marker:ident, )* ]
+        all: [ $( $all_item:expr, )* ]
+        defined: [ $( $defined_item:expr, )* ]
+        wire_arms: [ $( $wire_arm:tt )* ]
+        checks: [ $( $check:item )* ]
+        rest: [ $name:ident ( $rules:ident ) [ $( $member:ident ),+ $(,)? ]; $( $rest:tt )* ]
+    ) => {
+        game_list!(@parse
+            families: [ $( $family, )* $name, ]
+            offered_families: [ $( $offered_family, )* $name, ]
+            variants: [ $( $variant )* $name($rules), ]
+            markers: [ $( $marker, )* ]
+            all: [ $( $all_item, )* $( Variant::$name($rules::$member), )+ ]
+            defined: [ $( $defined_item, )* $( Variant::$name($rules::$member), )+ ]
+            wire_arms: [ $( $wire_arm )* VariantWire::$name(rules) => Self::$name(rules), ]
+            checks: [
+                $( $check )*
+                const _: fn($rules) = |rules| match rules {
+                    $( $rules::$member => {}, )+
+                };
+            ]
+            rest: [ $( $rest )* ]
+        );
+    };
+
+    (@parse
+        families: [ $( $family:ident, )* ]
+        offered_families: [ $( $offered_family:ident, )* ]
+        variants: [ $( $variant:tt )* ]
+        markers: [ $( $marker:ident, )* ]
+        all: [ $( $all_item:expr, )* ]
+        defined: [ $( $defined_item:expr, )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
         rest: [ $name:ident = $unit_rules:ident; $( $rest:tt )* ]
     ) => {
         game_list!(@parse
             families: [ $( $family, )* $name, ]
+            offered_families: [ $( $offered_family, )* $name, ]
             variants: [ $( $variant )* $name, ]
             markers: [ $( $marker, )* $unit_rules, ]
             all: [ $( $all_item, )* Variant::$name, ]
+            defined: [ $( $defined_item, )* Variant::$name, ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
             checks: [ $( $check )* ]
             rest: [ $( $rest )* ]
@@ -192,9 +279,11 @@ macro_rules! game_list {
     ( $( $entry:tt )* ) => {
         game_list!(@parse
             families: []
+            offered_families: []
             variants: []
             markers: []
             all: []
+            defined: []
             wire_arms: []
             checks: []
             rest: [ $( $entry )* ]
@@ -213,6 +302,7 @@ game_list! {
     TriPeaks = TriPeaksRules;
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
+    hidden MonteCarlo(MonteCarloRules) [Classic];
 }
 
 impl GameFamily {
@@ -231,6 +321,7 @@ impl GameFamily {
             Self::TriPeaks => "tri_peaks",
             Self::Canfield => "canfield",
             Self::BelleLucie => "belle_lucie",
+            Self::MonteCarlo => "monte_carlo",
         }
     }
 }
@@ -271,6 +362,14 @@ mod key_tests {
         assert_eq!(
             keys.join(" "),
             "klondike spider free_cell pyramid yukon scorpion golf tri_peaks canfield belle_lucie"
+        );
+        let defined: Vec<&str> = GameFamily::DEFINED
+            .iter()
+            .map(|family| family.key())
+            .collect();
+        assert_eq!(
+            defined.join(" "),
+            "klondike spider free_cell pyramid yukon scorpion golf tri_peaks canfield belle_lucie monte_carlo"
         );
     }
 }

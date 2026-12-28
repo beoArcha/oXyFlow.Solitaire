@@ -6,8 +6,8 @@ use std::path::PathBuf;
 
 use oxysol_core::notation::{card_code, read_move};
 use oxysol_core::{
-    Card, CardId, Catalog, DrawCount, FreeCellRules, GameOptions, Move, PileRef, PileSnapshot,
-    PyramidRules, Rank, Session, StockPasses, StockStatus, Suit, TableCard, Variant,
+    Card, CardId, Catalog, DrawCount, FreeCellRules, GameOptions, MonteCarloRules, Move, PileRef,
+    PileSnapshot, PyramidRules, Rank, Session, StockPasses, StockStatus, Suit, TableCard, Variant,
 };
 
 use super::build::{Input, build_from};
@@ -358,12 +358,63 @@ fn full_moves_replay_from_the_seed_to_the_same_state() {
 
 #[test]
 fn every_variant_has_a_rules_text() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         assert!(
             !rules_for(variant).trim().is_empty(),
             "{variant:?} has no rules text"
         );
     }
+}
+
+#[test]
+fn monte_carlo_json_snapshot_masks_stock_and_replays_over_closing_gaps() {
+    let variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+    let mut session = fresh(variant);
+    let player_json = export(&session, View::Player, Format::Json, 0).expect("player JSON exports");
+    let player_toml = export(&session, View::Player, Format::Toml, 0).expect("player TOML exports");
+    let player = parse_json(&player_json);
+    assert_eq!(player, parse_toml(&player_toml));
+    assert_eq!(player.game, "monte_carlo");
+    assert_eq!(player.seed, None);
+    assert_eq!(player.moves, None);
+    assert_eq!(player.piles.len(), 27);
+    assert_eq!(player.piles[0].code, "S");
+    assert_eq!(player.piles[0].count, Some(27));
+    assert!(player.piles[0].cards.is_empty());
+    assert_eq!(player.piles[1].code, "F1");
+    assert!(player.piles[1].cards.is_empty());
+    assert_eq!(player.piles[2].code, "T1");
+    assert_eq!(player.piles[2].cards, vec!["7C"]);
+    assert!(player.legal_moves.contains(&"T3-T8".to_owned()));
+
+    assert_eq!(
+        session.apply(Move::Remove {
+            first: PileRef::Tableau(2),
+            second: Some(PileRef::Tableau(7)),
+        }),
+        Ok(())
+    );
+    assert_eq!(session.apply(Move::Stock), Ok(()));
+
+    let full_json = export(&session, View::Full, Format::Json, 15).expect("full JSON exports");
+    let full = parse_json(&full_json);
+    assert_eq!(full.seed.as_deref(), Some("42"));
+    assert_eq!(
+        full.moves.as_deref(),
+        Some(&["T3-T8".to_owned(), "S".to_owned()][..])
+    );
+    assert_eq!(full.counters.moves, 2);
+    assert_eq!(full.counters.elapsed_seconds, 15);
+    assert_eq!(full.counters.recycles, Some(0));
+    assert_eq!(full.counters.recycles_left, Some(0));
+    assert_eq!(full.counters.deals_left, None);
+
+    let mut replayed = Session::with_options(variant, SEED, full.options);
+    for code in full.moves.as_deref().unwrap_or_default() {
+        let mv = read_move(variant, code).expect("move code parses");
+        assert_eq!(replayed.apply(mv), Ok(()));
+    }
+    assert_eq!(replayed.game().piles(), session.game().piles());
 }
 
 #[test]

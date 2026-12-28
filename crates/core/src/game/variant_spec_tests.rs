@@ -69,7 +69,7 @@ fn game_family_all_covers_every_variant_in_menu_order() {
 
 #[test]
 fn variant_spec_domain_facts_agree_with_fresh_deals() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let spec = variant.spec();
         let game = deal(variant, 7);
         let piles = game.piles();
@@ -97,6 +97,13 @@ fn variant_spec_domain_facts_agree_with_fresh_deals() {
                 assert!(variant.has_stock(), "{variant:?}");
                 assert!(!has_waste, "{variant:?}");
             }
+            StockKind::RefillGrid => {
+                let status = stock_status.expect("RefillGrid variant must report stock_status");
+                assert!(status.deals_left.is_none(), "{variant:?}");
+                assert_eq!(status.recycles_left, Some(0), "{variant:?}");
+                assert!(variant.has_stock(), "{variant:?}");
+                assert!(!has_waste, "{variant:?}");
+            }
         }
 
         let dealt_reserve = variant.family() != GameFamily::FreeCell
@@ -116,7 +123,10 @@ fn variant_spec_domain_facts_agree_with_fresh_deals() {
         );
         assert_eq!(
             spec.pair_removal,
-            variant.family() == GameFamily::Pyramid,
+            matches!(
+                variant.family(),
+                GameFamily::Pyramid | GameFamily::MonteCarlo
+            ),
             "{variant:?}"
         );
         if spec.waste_moves {
@@ -127,7 +137,7 @@ fn variant_spec_domain_facts_agree_with_fresh_deals() {
 
 #[test]
 fn waste_moves_runs_and_foundation_order_match_variant_rules() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let spec = variant.spec();
         let expected_waste_moves = matches!(
             variant,
@@ -140,7 +150,11 @@ fn waste_moves_runs_and_foundation_order_match_variant_rules() {
 
         let expected_runs = !matches!(
             variant.family(),
-            GameFamily::Pyramid | GameFamily::Golf | GameFamily::TriPeaks | GameFamily::BelleLucie
+            GameFamily::Pyramid
+                | GameFamily::Golf
+                | GameFamily::TriPeaks
+                | GameFamily::BelleLucie
+                | GameFamily::MonteCarlo
         );
         assert_eq!(spec.runs, expected_runs, "{variant:?}");
 
@@ -152,6 +166,7 @@ fn waste_moves_runs_and_foundation_order_match_variant_rules() {
             GameFamily::Canfield => FoundationOrder::BaseUp,
             GameFamily::Spider | GameFamily::Scorpion => FoundationOrder::KingDown,
             GameFamily::Pyramid => FoundationOrder::PairsToThirteen,
+            GameFamily::MonteCarlo => FoundationOrder::SameRankPairs,
             GameFamily::Golf | GameFamily::TriPeaks => FoundationOrder::None,
         };
         assert_eq!(spec.foundation, expected_foundation, "{variant:?}");
@@ -187,9 +202,11 @@ fn all_twenty_one_variant_specs_are_pinned() {
         )
     }
 
-    use FoundationOrder::{AceUp, BaseUp, KingDown, None as NoFoundation, PairsToThirteen};
+    use FoundationOrder::{
+        AceUp, BaseUp, KingDown, None as NoFoundation, PairsToThirteen, SameRankPairs,
+    };
     use GameFamily as F;
-    use StockKind::{DealRows, DrawToWaste, None as NoStock};
+    use StockKind::{DealRows, DrawToWaste, None as NoStock, RefillGrid};
 
     const S: u16 = SINGLE_DECK_SIZE;
     const D: u16 = DOUBLE_DECK_SIZE;
@@ -402,10 +419,19 @@ fn all_twenty_one_variant_specs_are_pinned() {
             [false, false, false, false],
             AceUp,
         ),
+        row(
+            Variant::MonteCarlo(MonteCarloRules::Classic),
+            F::MonteCarlo,
+            "monte_carlo",
+            &["montecarlo", "monte_carlo_classic"],
+            (S, RefillGrid),
+            [false, false, false, true],
+            SameRankPairs,
+        ),
     ];
 
-    assert_eq!(pinned.len(), Variant::ALL.len());
-    for ((variant, expected), listed) in pinned.into_iter().zip(Variant::ALL) {
+    assert_eq!(pinned.len(), Variant::DEFINED.len());
+    for ((variant, expected), listed) in pinned.into_iter().zip(Variant::DEFINED) {
         assert_eq!(variant, listed);
         assert_eq!(variant.spec(), expected, "{variant:?}");
     }

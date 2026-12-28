@@ -18,7 +18,9 @@ pub fn resolve_key(
         GameFamily::TriPeaks => resolve_tripeaks(options, key),
         GameFamily::Canfield => resolve_canfield(options, key),
         GameFamily::BelleLucie => resolve_belle_lucie(options, key),
-        GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion => Some(key),
+        GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion | GameFamily::MonteCarlo => {
+            Some(key)
+        }
     }
 }
 

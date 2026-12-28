@@ -341,7 +341,7 @@ mod tests {
                         "{variant:?}"
                     );
                 }
-                StockKind::DealRows => {
+                StockKind::DealRows | StockKind::RefillGrid => {
                     assert!(has_label("board.guide.deal_row"), "{variant:?}");
                 }
                 StockKind::DrawToWaste => {

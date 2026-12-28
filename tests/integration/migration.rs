@@ -126,7 +126,7 @@ fn a_migrated_database_is_stamped_with_the_current_version_and_records_new_games
 
     let version = stored_version(&home);
     assert_eq!(version, SqliteStorage::supported_schema_version());
-    assert_eq!(SqliteStorage::supported_schema_version(), 9);
+    assert_eq!(SqliteStorage::supported_schema_version(), 10);
     assert!(rows.iter().all(|row| row.counters.restarts == 0));
     assert!(rows.iter().all(|row| row.proof.is_none()));
 }
@@ -321,7 +321,7 @@ fn a_version_seven_database_starts_and_gains_counters_and_achievements_tables() 
 }
 
 #[test]
-fn a_version_eight_database_opens_as_version_nine_with_zero_hint_and_undo_counts() {
+fn a_version_eight_database_opens_as_current_version_with_zero_hint_and_undo_counts() {
     let home = database_at(8);
     let storage = home.open();
     let rows = storage.history().expect("the history reads");
@@ -330,6 +330,16 @@ fn a_version_eight_database_opens_as_version_nine_with_zero_hint_and_undo_counts
         rows.iter()
             .all(|row| row.counters.assist.hints == 0 && row.counters.assist.undos == 0)
     );
-    assert_eq!(stored_version(&home), 9);
-    assert_eq!(SqliteStorage::supported_schema_version(), 9);
+    assert_eq!(stored_version(&home), 10);
+    assert_eq!(SqliteStorage::supported_schema_version(), 10);
+}
+
+#[test]
+fn a_version_nine_database_migrates_to_version_ten_and_keeps_its_rows() {
+    let home = database_at(9);
+    let storage = home.open();
+    let rows = storage.history().expect("the history reads");
+    assert_eq!(rows.len(), 4);
+    assert_eq!(stored_version(&home), 10);
+    assert_eq!(SqliteStorage::supported_schema_version(), 10);
 }

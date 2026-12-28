@@ -107,6 +107,12 @@ const BELLE_LUCIE_UI: FamilyUi = FamilyUi {
     page: &BELLE_LUCIE,
 };
 
+const MONTE_CARLO_UI: FamilyUi = FamilyUi {
+    popular: false,
+    board: &ColumnsLayout,
+    page: &PYRAMID,
+};
+
 /// The interface entry of `family`: one exhaustive table of the families.
 pub fn family_ui(family: GameFamily) -> &'static FamilyUi {
     match family {
@@ -120,6 +126,7 @@ pub fn family_ui(family: GameFamily) -> &'static FamilyUi {
         GameFamily::TriPeaks => &TRIPEAKS_UI,
         GameFamily::Canfield => &CANFIELD_UI,
         GameFamily::BelleLucie => &BELLE_LUCIE_UI,
+        GameFamily::MonteCarlo => &MONTE_CARLO_UI,
     }
 }
 

@@ -1,8 +1,8 @@
 //! The kinds of moves the playouts reach, and the set every variant must keep.
 
 use oxysol_core::{
-    DrawCount, FreeCellRules, Move, PileRef, PyramidRules, ScorpionRules, SuitCount, Variant,
-    YukonRules,
+    DrawCount, FreeCellRules, MonteCarloRules, Move, PileRef, PyramidRules, ScorpionRules,
+    SuitCount, Variant, YukonRules,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -289,6 +289,14 @@ const BELLE_LUCIE: &[MoveKind] = &[
     },
 ];
 
+const MONTE_CARLO: &[MoveKind] = &[
+    MoveKind::Stock,
+    MoveKind::Remove {
+        first: PileKind::Tableau,
+        second: Some(PileKind::Tableau),
+    },
+];
+
 pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -310,5 +318,6 @@ pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
         Variant::TriPeaks => TRIPEAKS,
         Variant::Canfield => CANFIELD,
         Variant::BelleLucie => BELLE_LUCIE,
+        Variant::MonteCarlo(MonteCarloRules::Classic) => MONTE_CARLO,
     }
 }

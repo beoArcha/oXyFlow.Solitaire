@@ -13,7 +13,7 @@ fn card_ids(game: &dyn Game) -> Vec<u16> {
 
 #[test]
 fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let game = deal(variant, 7);
         let any_covered = game.piles().iter().any(|pile| game.is_covered(pile.pile));
         assert_eq!(
@@ -25,9 +25,11 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
 }
 
 #[test]
-fn all_lists_twenty_three_distinct_variants() {
+fn all_lists_twenty_three_offered_and_twenty_four_defined_variants() {
     let unique: HashSet<_> = Variant::ALL.iter().collect();
     assert_eq!(unique.len(), 23);
+    let defined: HashSet<_> = Variant::DEFINED.iter().collect();
+    assert_eq!(defined.len(), 24);
 }
 
 #[test]
@@ -98,8 +100,12 @@ fn variant_json_is_stable() {
         (Variant::TriPeaks, r#""tri_peaks""#),
         (Variant::Canfield, r#""canfield""#),
         (Variant::BelleLucie, r#""belle_lucie""#),
+        (
+            Variant::MonteCarlo(MonteCarloRules::Classic),
+            r#"{"monte_carlo":"classic"}"#,
+        ),
     ];
-    assert_eq!(cases.len(), Variant::ALL.len());
+    assert_eq!(cases.len(), Variant::DEFINED.len());
     for (variant, json) in cases {
         assert_eq!(serde_json::to_string(&variant).unwrap(), json);
         assert_eq!(serde_json::from_str::<Variant>(json).unwrap(), variant);
@@ -112,7 +118,7 @@ fn variant_json_is_stable() {
 
 #[test]
 fn deals_have_the_right_cards_with_unique_ids() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let expected = variant.spec().deck_size;
         let ids = card_ids(deal(variant, 7).as_ref());
         assert_eq!(ids, (0..expected).collect::<Vec<u16>>(), "{variant:?}");
@@ -121,7 +127,7 @@ fn deals_have_the_right_cards_with_unique_ids() {
 
 #[test]
 fn has_stock_and_has_reserve_match_the_deal() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let stock = deal(variant, 3).stock_status().is_some();
         assert_eq!(variant.has_stock(), stock, "{variant:?}");
         let reserve = variant.family() != GameFamily::FreeCell
@@ -135,7 +141,7 @@ fn has_stock_and_has_reserve_match_the_deal() {
 
 #[test]
 fn deal_is_deterministic_and_depends_on_the_seed() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let first = deal(variant, 42).piles();
         assert_eq!(first, deal(variant, 42).piles(), "{variant:?}");
         assert_ne!(first, deal(variant, 43).piles(), "{variant:?}");
@@ -232,6 +238,7 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Yukon(YukonRules::Classic),
         Variant::Scorpion(ScorpionRules::Classic),
+        Variant::MonteCarlo(MonteCarloRules::Classic),
     ] {
         assert!(all.is_default_for(other), "{other:?}");
         assert_eq!(all.for_variant(other), GameOptions::DEFAULT, "{other:?}");
@@ -480,7 +487,8 @@ fn facts_draw_count_and_pyramid_kind_are_pinned() {
             | GameFamily::Scorpion
             | GameFamily::Golf
             | GameFamily::Canfield
-            | GameFamily::BelleLucie => PyramidKind::None,
+            | GameFamily::BelleLucie
+            | GameFamily::MonteCarlo => PyramidKind::None,
         }
     }
 
@@ -507,11 +515,12 @@ fn facts_draw_count_and_pyramid_kind_are_pinned() {
                 | YukonRules::Moosehide,
             )
             | Variant::Scorpion(ScorpionRules::ThreeBlindMice)
-            | Variant::BelleLucie => 0,
+            | Variant::BelleLucie
+            | Variant::MonteCarlo(MonteCarloRules::Classic) => 0,
         }
     }
 
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let facts = variant.rules().facts();
         assert_eq!(
             facts.draw_count,

@@ -1,7 +1,8 @@
 //! Static presentation metadata for every concrete [`Variant`].
 
 use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, MonteCarloRules, PyramidRules, ScorpionRules, SuitCount, Variant,
+    YukonRules,
 };
 
 /// Presentation keys for one concrete [`Variant`].
@@ -129,6 +130,11 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
             difficulty_key: "menu.difficulty.hard",
             hint_key: "menu.game_hint.belle_lucie",
             goal_key: "rules.belle_lucie.goal",
+        },
+        Variant::MonteCarlo(MonteCarloRules::Classic) => VariantUi {
+            difficulty_key: "menu.difficulty.medium",
+            hint_key: "menu.game_hint.pyramid",
+            goal_key: "board.guide.goal.pyramid",
         },
     }
 }

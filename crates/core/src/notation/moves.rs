@@ -1,7 +1,7 @@
 //! Move codes: `S` turns the stock, `<from>-<to>` moves cards with `x<n>` above one, and a removal
 //! is named by its places (`W-P4.2` for a pair, `W-` for a lone king).
 
-use crate::game::Variant;
+use crate::game::{StockKind, Variant};
 use crate::moves::Move;
 use crate::pile::PileRef;
 
@@ -57,7 +57,12 @@ pub fn move_code(variant: Variant, mv: Move) -> String {
 /// The English sentence of a move for the export's guide.
 pub fn move_description(variant: Variant, mv: Move) -> String {
     match mv {
-        Move::Stock => "turn the stock".to_owned(),
+        Move::Stock => match variant.spec().stock {
+            StockKind::RefillGrid => "close the gaps and refill from the stock".to_owned(),
+            StockKind::None | StockKind::DrawToWaste | StockKind::DealRows => {
+                "turn the stock".to_owned()
+            }
+        },
         Move::Redeal => "redeal the fans".to_owned(),
         Move::Extract { from, index, to } => format!(
             "extract card {} from {} to {}",

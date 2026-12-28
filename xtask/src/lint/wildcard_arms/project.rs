@@ -112,7 +112,12 @@ fn parse_game_list(
 ) -> syn::Result<Vec<(String, Option<String>)>> {
     let mut entries = Vec::new();
     while !input.is_empty() {
-        let family: syn::Ident = input.parse()?;
+        let first: syn::Ident = input.parse()?;
+        let family = if first == "hidden" {
+            input.parse()?
+        } else {
+            first
+        };
         let payload = if input.peek(syn::token::Paren) {
             let rules_ty;
             syn::parenthesized!(rules_ty in input);

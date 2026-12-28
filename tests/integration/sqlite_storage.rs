@@ -1,7 +1,8 @@
 //! `SqliteStorage` against real database files in a temporary home: the round trip of every row,
 //! the history, clearing it, a damaged row of each table, and settings written by older builds.
 
-use oxysol_core::{DrawCount, GameOptions, Move, Session, Variant};
+use oxysol_core::achievements::{CounterChange, started_key, won_key};
+use oxysol_core::{DrawCount, GameOptions, MonteCarloRules, Move, PileRef, Session, Variant};
 use oxysol_tui::audio::AudioChannel;
 use oxysol_tui::theme::ThemeId;
 use oxysol_tui::{GameId, Outcome, Proof, SavedGame, Settings, Storage, StorageError};
@@ -379,4 +380,64 @@ fn a_settings_row_from_a_build_before_the_guide_panel_keeps_its_meaning() {
     for channel in AudioChannel::ALL {
         assert_eq!(settings.audio.channel(channel).level, 100);
     }
+}
+
+#[test]
+fn monte_carlo_save_restore_undo_and_statistics_survive_reopen() {
+    const MONTE_CARLO: Variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+    let home = TempHome::new();
+    let mut storage = home.open();
+
+    let id = storage
+        .start_game(MONTE_CARLO, 42, GameOptions::DEFAULT, true)
+        .expect("Monte Carlo game starts");
+    let mut session = Session::new(MONTE_CARLO, 42);
+    let pair = Move::Remove {
+        first: PileRef::Tableau(2),
+        second: Some(PileRef::Tableau(7)),
+    };
+    assert_eq!(session.apply(pair), Ok(()));
+    let before_close = session.game().piles();
+    assert_eq!(session.apply(Move::Stock), Ok(()));
+    let after_close = session.game().piles();
+    let saved = SavedGame {
+        id,
+        record: session.record(),
+        elapsed_ms: 12_500,
+        undo_allowed: true,
+    };
+    assert!(storage.save_game(&saved).is_ok());
+    assert!(
+        storage
+            .apply_counters(&[
+                CounterChange::add_one(started_key(MONTE_CARLO)),
+                CounterChange::add_one(won_key(MONTE_CARLO)),
+            ])
+            .is_ok()
+    );
+    assert!(storage.finish_game(id, Outcome::Won, 12_500, 26).is_ok());
+    drop(storage);
+
+    let storage = home.open();
+    let loaded = storage
+        .load_game()
+        .expect("saved game loads")
+        .expect("saved game present");
+    assert_eq!(loaded, saved);
+    let mut restored = Session::restore(loaded.record).expect("saved record restores");
+    assert_eq!(restored.game().piles(), after_close);
+    assert!(restored.undo());
+    assert_eq!(restored.game().piles(), before_close);
+
+    let history = storage.history().expect("history reads");
+    assert_eq!(history.len(), 1);
+    assert_eq!(history[0].variant, MONTE_CARLO);
+    assert_eq!(history[0].seed, 42);
+    assert_eq!(history[0].outcome, Some(Outcome::Won));
+    assert_eq!(history[0].moves, Some(26));
+    assert_eq!(history[0].elapsed_ms, Some(12_500));
+
+    let counters = storage.counters().expect("counters read");
+    assert_eq!(counters.get(&started_key(MONTE_CARLO)), 1);
+    assert_eq!(counters.get(&won_key(MONTE_CARLO)), 1);
 }

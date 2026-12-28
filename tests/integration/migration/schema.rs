@@ -43,7 +43,7 @@ const VERSION_ONE: &str = "
 ";
 
 /// The migrations after version 1, in order: the statements of one version and its stamp.
-const STEPS: [&str; 7] = [
+const STEPS: [&str; 8] = [
     "
     ALTER TABLE games ADD COLUMN moves INTEGER;
     ALTER TABLE games ADD COLUMN undo_allowed INTEGER NOT NULL DEFAULT 1;
@@ -86,6 +86,11 @@ const STEPS: [&str; 7] = [
         earned_at INTEGER NOT NULL
     );
     PRAGMA user_version = 8;
+",
+    "
+    ALTER TABLE games ADD COLUMN hint_moves INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE games ADD COLUMN undo_moves INTEGER NOT NULL DEFAULT 0;
+    PRAGMA user_version = 9;
 ",
 ];
 

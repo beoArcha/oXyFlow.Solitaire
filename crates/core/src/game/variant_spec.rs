@@ -11,12 +11,14 @@ pub enum StockKind {
     DrawToWaste,
     /// Triggering the stock deals cards directly onto tableau columns.
     DealRows,
+    /// Triggering the stock closes gaps in reading order and fills open grid slots from the stock.
+    RefillGrid,
 }
 
 impl StockKind {
     /// Whether the variant has a stock pile at all.
     pub const fn is_present(self) -> bool {
-        matches!(self, Self::DrawToWaste | Self::DealRows)
+        matches!(self, Self::DrawToWaste | Self::DealRows | Self::RefillGrid)
     }
 }
 
@@ -33,6 +35,8 @@ pub enum FoundationOrder {
     KingDown,
     /// A single discard foundation collects pairs summing to thirteen and lone kings.
     PairsToThirteen,
+    /// A single discard foundation collects removed pairs of the same rank.
+    SameRankPairs,
 }
 
 /// Domain facts for one concrete [`Variant`].

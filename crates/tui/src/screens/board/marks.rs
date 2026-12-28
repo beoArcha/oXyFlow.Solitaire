@@ -19,7 +19,9 @@ pub(super) fn completion(variant: Variant, piles: &[PileSnapshot]) -> Completion
         FoundationOrder::KingDown => Completion::King,
         FoundationOrder::PairsToThirteen => Completion::Thirteen,
         FoundationOrder::BaseUp => base_rank(piles).map_or(Completion::Ace, Completion::Rank),
-        FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
+        FoundationOrder::AceUp | FoundationOrder::None | FoundationOrder::SameRankPairs => {
+            Completion::Ace
+        }
     }
 }
 
@@ -133,7 +135,9 @@ mod tests {
                 FoundationOrder::BaseUp => {
                     Completion::Rank(base_rank(&piles).expect("base rank dealt"))
                 }
-                FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
+                FoundationOrder::AceUp | FoundationOrder::None | FoundationOrder::SameRankPairs => {
+                    Completion::Ace
+                }
             };
             assert_eq!(completion(variant, &piles), expected, "{variant:?}");
         }
