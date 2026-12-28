@@ -1,15 +1,14 @@
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
 
 use oxysol_core::achievements::{REGISTRY, ids, keys, started_key, won_key};
 use oxysol_core::{DrawCount, FreeCellRules, Variant};
 use tracing::Level;
 
-use super::tests::LogCapture;
 use super::*;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{EarnedAchievement, Storage};
+use crate::test_support::capture_logs;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const FREECELL: Variant = Variant::FreeCell(FreeCellRules::Classic);
@@ -199,10 +198,6 @@ fn ten_wins_and_pre_earned_achievements_behave_correctly() {
 
 #[test]
 fn storage_errors_are_logged_once_and_game_continues() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let subscriber = LogCapture {
-        entries: Arc::clone(&entries),
-    };
     let mut mem = MemoryStorage::new();
     mem.failing = true;
     let storage = shared_storage(mem);
@@ -213,42 +208,26 @@ fn storage_errors_are_logged_once_and_game_continues() {
         dispatcher.dispatch(&AppEvent::GameStarted { variant: FREECELL }, &mut out);
         assert!(out.take_notices().is_empty());
     };
-    tracing::subscriber::with_default(subscriber, || {
-        scenario();
-        entries.lock().expect("lock log entries").clear();
-        tracing::callsite::rebuild_interest_cache();
-        scenario();
-    });
-    let recorded = entries.lock().expect("lock log entries").clone();
+    let recorded = capture_logs(scenario);
     let warns: Vec<_> = recorded
         .iter()
-        .filter(|(level, _)| *level == Level::WARN)
+        .filter(|event| event.level == Level::WARN)
         .collect();
     assert_eq!(warns.len(), 2, "{warns:?}");
 }
 
 #[test]
 fn earning_an_achievement_logs_info() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let subscriber = LogCapture {
-        entries: Arc::clone(&entries),
-    };
     let run = || {
         let storage = shared_storage(MemoryStorage::new());
         let mut dispatcher = achievement_dispatcher(&storage);
         let mut out = Outbox::default();
         dispatcher.dispatch(&AppEvent::GameStarted { variant: KLONDIKE }, &mut out);
     };
-    tracing::subscriber::with_default(subscriber, || {
-        run();
-        entries.lock().expect("lock log entries").clear();
-        tracing::callsite::rebuild_interest_cache();
-        run();
-    });
-    let recorded = entries.lock().expect("lock log entries").clone();
+    let recorded = capture_logs(run);
     let infos: Vec<_> = recorded
         .iter()
-        .filter(|(level, msg)| *level == Level::INFO && msg.contains("achievement earned"))
+        .filter(|event| event.level == Level::INFO && event.message.contains("achievement earned"))
         .collect();
     assert_eq!(infos.len(), 1, "{infos:?}");
 }

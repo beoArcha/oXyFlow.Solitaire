@@ -329,3 +329,6 @@ mod startup_locale;
 
 #[cfg(test)]
 mod main_tests;
+
+#[cfg(test)]
+mod test_support;

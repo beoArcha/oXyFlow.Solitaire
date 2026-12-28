@@ -1,14 +1,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use oxysol_core::solver::{SolveBudget, Verdict, solve};
 use oxysol_core::{DrawCount, GameOptions, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
-use tracing::field::{Field, Visit};
-use tracing::span;
-use tracing::{Level, Metadata};
+use tracing::Level;
 
 use super::*;
 use crate::events::{AppEvent, Icon, NOTICE_DURATION, Notice, Observer, Outbox};
@@ -16,7 +13,7 @@ use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::Storage;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, capture_logs};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const KLONDIKE_SEED: u64 = 71;
@@ -62,47 +59,6 @@ impl Observer for SeedCopyNoticeObserver {
             );
         }
     }
-}
-
-#[derive(Default)]
-struct TraceCapture {
-    entries: Arc<Mutex<Vec<(Level, String)>>>,
-}
-
-struct MessageVisitor(String);
-
-impl Visit for MessageVisitor {
-    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
-        if field.name() == "message" {
-            self.0 = format!("{value:?}");
-        }
-    }
-}
-
-impl tracing::Subscriber for TraceCapture {
-    fn enabled(&self, _metadata: &Metadata<'_>) -> bool {
-        true
-    }
-
-    fn new_span(&self, _span: &span::Attributes<'_>) -> span::Id {
-        span::Id::from_u64(1)
-    }
-
-    fn record(&self, _span: &span::Id, _values: &span::Record<'_>) {}
-
-    fn record_follows_from(&self, _span: &span::Id, _follows: &span::Id) {}
-
-    fn event(&self, event: &tracing::Event<'_>) {
-        let mut visitor = MessageVisitor(String::new());
-        event.record(&mut visitor);
-        if let Ok(mut guard) = self.entries.lock() {
-            guard.push((*event.metadata().level(), visitor.0));
-        }
-    }
-
-    fn enter(&self, _span: &span::Id) {}
-
-    fn exit(&self, _span: &span::Id) {}
 }
 
 fn start_klondike(h: &mut Harness) {
@@ -396,10 +352,6 @@ fn narrow_board_lets_notice_give_way_before_cutting_now_text() {
 
 #[test]
 fn app_log_observer_records_one_debug_line_per_event_and_info_per_shown_notice() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let subscriber = TraceCapture {
-        entries: Arc::clone(&entries),
-    };
     let scenario = || {
         let mut h = Harness::new();
         h.app.register_observer(Box::new(SeedCopyNoticeObserver));
@@ -409,23 +361,18 @@ fn app_log_observer_records_one_debug_line_per_event_and_info_per_shown_notice()
         h.press(KeyCode::Left);
         h.press(KeyCode::Enter);
     };
-    tracing::subscriber::with_default(subscriber, || {
-        scenario();
-        entries.lock().expect("lock trace entries").clear();
-        tracing::callsite::rebuild_interest_cache();
-        scenario();
-    });
-    let recorded = entries.lock().expect("lock trace entries").clone();
+    let recorded = capture_logs(scenario);
     let event_debugs: Vec<_> = recorded
         .iter()
-        .filter(|(level, msg)| {
-            *level == Level::DEBUG
-                && (msg.contains("game started") || msg.contains("game restarted"))
+        .filter(|event| {
+            event.level == Level::DEBUG
+                && (event.message.contains("game started")
+                    || event.message.contains("game restarted"))
         })
         .collect();
     let notice_infos: Vec<_> = recorded
         .iter()
-        .filter(|(level, msg)| *level == Level::INFO && msg.contains("notice shown"))
+        .filter(|event| event.level == Level::INFO && event.message.contains("notice shown"))
         .collect();
     assert_eq!(event_debugs.len(), 2, "{event_debugs:?}");
     assert_eq!(notice_infos.len(), 1, "{notice_infos:?}");

@@ -89,44 +89,7 @@ fn the_solver_nice_is_above_every_level_the_player_can_choose() {
 }
 
 fn capture_priority_logs(level: tracing::Level, f: impl FnOnce()) -> String {
-    use std::io;
-    use std::sync::{Arc, Mutex};
-
-    #[derive(Clone, Default)]
-    struct Buf(Arc<Mutex<Vec<u8>>>);
-    struct Guard(Arc<Mutex<Vec<u8>>>);
-
-    impl io::Write for Guard {
-        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-            if let Ok(mut guard) = self.0.lock() {
-                guard.extend_from_slice(buf);
-            }
-            Ok(buf.len())
-        }
-        fn flush(&mut self) -> io::Result<()> {
-            Ok(())
-        }
-    }
-
-    impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Buf {
-        type Writer = Guard;
-        fn make_writer(&'a self) -> Self::Writer {
-            Guard(Arc::clone(&self.0))
-        }
-    }
-
-    let buffer = Buf::default();
-    let subscriber = tracing_subscriber::fmt()
-        .with_writer(buffer.clone())
-        .with_ansi(false)
-        .with_max_level(level)
-        .finish();
-    tracing::subscriber::with_default(subscriber, || {
-        tracing::callsite::rebuild_interest_cache();
-        f();
-    });
-    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
-    String::from_utf8_lossy(&bytes).into_owned()
+    crate::test_support::capture_logs(level, f)
 }
 
 #[test]

@@ -19,3 +19,6 @@ pub mod snapshot;
 pub mod solver;
 pub mod storage;
 pub mod theme;
+
+#[cfg(test)]
+mod test_support;
