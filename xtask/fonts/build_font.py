@@ -390,7 +390,10 @@ def build(args):
 
 
 def parse_args(argv):
-    parser = argparse.ArgumentParser(description="Build oXySol Mono and oXySol Symbols.")
+    parser = argparse.ArgumentParser(
+        description="Build oXySol Mono and oXySol Symbols. `@FILE` reads arguments from a file, one on each line.",
+        fromfile_prefix_chars="@",
+    )
     parser.add_argument("--base", required=True, help="the Cascadia Mono base font")
     parser.add_argument("--out", required=True, help="the complete font to write, oXySol Mono")
     parser.add_argument("--symbols", required=True, help="the font of glyphs alone to write, oXySol Symbols")

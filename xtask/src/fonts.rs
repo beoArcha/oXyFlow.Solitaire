@@ -36,7 +36,7 @@ pub enum FontsError {
     Registry { path: PathBuf, reason: String },
     #[error("`{path}`: {reason}")]
     Glyph { path: PathBuf, reason: String },
-    #[error("cannot read `{path}`")]
+    #[error("cannot read or write `{path}`")]
     Io {
         path: PathBuf,
         #[source]
@@ -147,8 +147,8 @@ fn probe_python(program: &str) -> bool {
 }
 
 fn run_builder(python: &str, paths: &Paths, sources: &[Source]) -> Result<(), FontsError> {
-    let mut command = Command::new(python);
-    command
+    let glyph_arguments = write_glyph_arguments(&paths.preview, sources)?;
+    let status = Command::new(python)
         .arg(&paths.script)
         .arg("--base")
         .arg(&paths.base)
@@ -157,18 +157,13 @@ fn run_builder(python: &str, paths: &Paths, sources: &[Source]) -> Result<(), Fo
         .arg("--symbols")
         .arg(&paths.symbols)
         .arg("--preview")
-        .arg(&paths.preview);
-    for source in sources {
-        command
-            .arg("--glyph")
-            .arg(&source.key)
-            .arg(format!("{:04X}", source.code))
-            .arg(&source.svg);
-    }
-    let status = command.status().map_err(|source| FontsError::Spawn {
-        program: python.to_owned(),
-        source,
-    })?;
+        .arg(&paths.preview)
+        .arg(format!("@{}", glyph_arguments.display()))
+        .status()
+        .map_err(|source| FontsError::Spawn {
+            program: python.to_owned(),
+            source,
+        })?;
     if status.success() {
         Ok(())
     } else {
@@ -176,6 +171,27 @@ fn run_builder(python: &str, paths: &Paths, sources: &[Source]) -> Result<(), Fo
             code: status.code(),
         })
     }
+}
+
+/// Writes the glyphs beside the preview, one argument on each line, and returns the file. Windows limits a
+/// command line to 32,767 characters, and the glyphs of all seasons need more.
+fn write_glyph_arguments(preview: &Path, sources: &[Source]) -> Result<PathBuf, FontsError> {
+    let path = preview.with_extension("args");
+    let lines: String = sources
+        .iter()
+        .map(|glyph| {
+            let svg = glyph.svg.display();
+            format!("--glyph\n{}\n{:04X}\n{svg}\n", glyph.key, glyph.code)
+        })
+        .collect();
+    path.parent()
+        .map_or(Ok(()), fs::create_dir_all)
+        .and_then(|()| fs::write(&path, lines))
+        .map_err(|source| FontsError::Io {
+            path: path.clone(),
+            source,
+        })?;
+    Ok(path)
 }
 
 struct SvgFile {

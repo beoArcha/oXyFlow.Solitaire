@@ -8,7 +8,7 @@ use std::process::Command;
 
 use super::{
     FontsError, Glyphs, Paths, Source, build, find_python, glyph_sources, probe_python,
-    read_registry, run_builder, skipped_by_style,
+    read_registry, run_builder, skipped_by_style, write_glyph_arguments,
 };
 use crate::test_support::TempDir;
 
@@ -220,6 +220,23 @@ fn test_run_builder_reports_a_python_that_cannot_start() {
         FontsError::Spawn { program, .. } => assert_eq!(program, "oxysol-no-such-python-3.11"),
         other => panic!("expected a spawn error, got {other:?}"),
     }
+}
+
+#[test]
+fn test_glyph_arguments_go_to_a_file_with_one_argument_on_each_line() {
+    let dir = scratch("arguments");
+    let glyph = Source {
+        key: "seasons/kites/kite-l".to_owned(),
+        code: 0xE560,
+        svg: PathBuf::from("my cards/kite.svg"),
+    };
+
+    let path = write_glyph_arguments(&dir.path().join("new/preview.html"), &[glyph]).unwrap();
+
+    assert_eq!(
+        fs::read_to_string(path).unwrap(),
+        "--glyph\nseasons/kites/kite-l\nE560\nmy cards/kite.svg\n"
+    );
 }
 
 fn python_or_skip() -> Option<String> {
