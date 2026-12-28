@@ -1,0 +1,66 @@
+mst 1
+title "March of the Snowmen"
+description "After the March from Tchaikovsky's The Nutcracker, 1892: crisp drums and brass cheer the snowman's bow."
+kind win
+tags drums winter
+tempo 140
+time 4/4
+parts lead answer brass keys pad bell bass drums fireworks
+order intro main_1 main_2 outro
+
+# Source: Pyotr Ilyich Tchaikovsky (1840-1893), March (No. 2 / IIa) from The Nutcracker,
+# Op. 71 / Suite Op. 71a (1892, P. Jurgenson, Moscow), public domain. Checked against the
+# G. Schirmer piano score (pl. 30537, p. 10, Internet Archive nutcrackersuiteo00tcha).
+# Solo drums: a quiet toy-soldier snare cadence sets the march rhythm.
+section intro
+drums     | s:8@54 R:8 s:8t@50 s:8t@56 s:8t@62 s:8@66 R:8 h+s:8@60 R:8 |
+
+# Bars 1-2 of the March in the original key of G major (G Em | G D).
+section main_1
+lead      | D5:8@84 R:8 D5:8t@78 D5:8t@82 D5:8t@86 E5:8@84 R:8 E5:8@84 R:8 |
+lead      | G5:8@90 R:8 D5:8@82 R:8 F#5:2@88 |
+brass     | G4+B4:8@52 R:8 G4+B4:8t@48 G4+B4:8t@50 G4+B4:8t@54 E4+G4+B4:8@52 R:8 E4+G4+B4:8@52 R:8 |
+brass     | B3+D4+G4:8@56 R:8 G4+B4:8@50 R:8 F#4+A4+D5:2@54 |
+keys      | R:4 G3+B3+D4:4@36 R:4 E3+G3+B3:4@36 | R:4 G3+B3+D4:4@38 F#3+A3+D4:2@38 |
+pad       | G3+D4:2@26 E3+B3:2@26 | G3+D4:2@26 F#3+D4:2@26 |
+bell      | D6:8@34 R:8 R:4 E6:8@34 R:8 R:4 | G6:8@38 R:8 D6:8@34 R:8 F#6:4@36 R:4 |
+bass      | G2:4@62 D3:4@56 E2:4@62 B2:4@56 | G2:4@64 B2:4@56 D3:2@62 |
+drums     | k+s:8@66 h:8@34 s:8t@46 s:8t@50 s:8t@54 k+s:8@64 h:8@34 s:8@52 h:8@34 |
+drums     | k+c:8@72 h:8@34 s:8@54 h:8@34 k+s:4@66 s:8@46 h:8@34 |
+fireworks | r:4@36 R:4 b:4@42 R:4 | R:4 r:4@38 b:4@44 R:4 |
+
+# Repeat of bars 3-4 with full bells and answer voice, then a crisp two-bar answer adapted
+# from bars 5-6 and 15-16 resolving home to G major (G Em | G D | G C D7 G | C D7 G).
+section main_2
+lead      | D5:8@88 R:8 D5:8t@82 D5:8t@86 D5:8t@90 E5:8@88 R:8 E5:8@88 R:8 |
+lead      | G5:8@94 R:8 D5:8@86 R:8 F#5:4.@90 R:8 |
+lead      | D5:8@86 E5:8@84 D5:8@86 C5:8@82 B4:8@84 C5:8@82 A4:8@80 B4:8@84 |
+lead      | C5:8@86 D5:8@88 E5:8@90 F#5:8@92 G5:4.@96 R:8 |
+answer    | B4:8@52 R:8 B4:8t@48 B4:8t@50 B4:8t@54 B4:8@52 R:8 B4:8@52 R:8 |
+answer    | D5:8@56 R:8 B4:8@50 R:8 D5:4.@54 R:8 |
+answer    | B4:8@52 C5:8@50 B4:8@52 A4:8@48 G4:8@50 A4:8@48 F#4:8@48 G4:8@50 |
+answer    | G4:8@52 B4:8@54 C5:8@56 A4:8@56 B4:4.@60 R:8 |
+brass     | G4+B4:8@54 R:8 G4+B4:8t@50 G4+B4:8t@52 G4+B4:8t@56 E4+G4+B4:8@54 R:8 E4+G4+B4:8@54 R:8 |
+brass     | B3+D4+G4:8@58 R:8 G4+B4:8@52 R:8 F#4+A4+D5:4.@56 R:8 |
+brass     | G4+B4:4@52 G4+C5:4@52 F#4+A4+D5:4@54 G4+B4:4@52 |
+brass     | G4+C5:4@54 F#4+A4+D5:4@56 G4+B4+D5:4.@60 R:8 |
+keys      | R:4 B3+D4:4@38 R:4 G3+B3:4@38 | R:4 B3+D4:4@40 A3+D4:4.@40 R:8 |
+keys      | B3+D4:4@38 C4+E4:4@38 A3+C4:4@38 B3+D4:4@38 |
+keys      | C4+E4:4@40 A3+C4:4@40 B3+D4:4.@42 R:8 |
+pad       | G3+D4:2@28 E3+B3:2@28 | G3+D4:2@28 F#3+D4:4.@28 R:8 |
+pad       | G3+D4:4@28 G3+C4:4@28 F#3+D4:4@28 G3+D4:4@28 | G3+C4:4@28 F#3+D4:4@28 G3+D4:4.@30 R:8 |
+bell      | D6:8@40 R:8 D6:8t@34 D6:8t@36 D6:8t@38 E6:8@40 R:8 E6:8@40 R:8 |
+bell      | G6:8@44 R:8 D6:8@38 R:8 F#6:4.@42 R:8 |
+bell      | D6:4@38 C6:4@36 A5:4@36 B5:4@38 | C6:4@40 D6:4@42 G6:4.@46 R:8 |
+bass      | G2:4@64 D3:4@58 E2:4@64 B2:4@58 | G2:4@66 B2:4@58 D3:4.@64 R:8 |
+bass      | G2:4@64 C3:4@60 D3:4@62 G2:4@60 | C3:4@64 D3:4@64 G2:4.@70 R:8 |
+drums     | k+c:8@72 h:8@36 s:8t@48 s:8t@52 s:8t@56 k+s:8@66 h:8@36 s:8@54 h:8@36 |
+drums     | k+c:8@74 h:8@36 s:8@56 h:8@36 k+s:4@68 s:8@48 R:8 |
+drums     | k:8@66 h:8@36 s:8@54 h:8@36 k:8@66 h:8@36 s:8@54 h:8@36 |
+drums     | k:8@68 h:8@36 s:8@56 s:16*2@48 k+c:4.@80 R:8 |
+fireworks | b:4@44 R:4 r:4@38 R:4 | b:4@44 R:4 r:4@40 R:4 |
+fireworks | R:4 b:4@42 R:4 r:4@38 | b:4@44 r:4@42 r+b:4@48 R:4 |
+
+# Solo drums: a quiet parting bow on snare and hi-hat.
+section outro
+drums     | s:8t@52 s:8t@46 s:8t@42 h:8@38 R:8 s:4@44 R:4 |

@@ -249,6 +249,14 @@ file = "win/fireworks_eve.mid"
 sha512 = "f17eafe83f7a0b40c0d3c6ff7fe3f51f9d315c75774c3f3c21d418c66ffa6809ffb6247dfc9f010b9e75ef563ee9ae8bb0e59ccc6e62cf2b2db2059f2402bab9"
 
 [[sound]]
+id = "snowman_bow"
+kind = "win"
+title = "March of the Snowmen"
+tags = ["drums", "winter"]
+file = "win/snowman_bow.mid"
+sha512 = "2351f70b8e2bd4556a96601d94d9c011aca1719207b07db59763383757ab43eb5295633a5586f1d16b4d4e306f5d1ad90c92199cf90f868cad31ebe1fc326cd3"
+
+[[sound]]
 id = "trumpets_1"
 kind = "win"
 title = "Kings in Order"

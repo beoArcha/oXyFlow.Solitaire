@@ -279,6 +279,12 @@ pub(crate) fn winter_win_pieces() -> Vec<PieceInfo> {
             &["win", "trumpets", "winter"][..],
             12,
         ),
+        (
+            "snowman_bow",
+            "March of the Snowmen",
+            &["win", "drums", "winter"][..],
+            14,
+        ),
     ]
     .into_iter()
     .map(piece)
