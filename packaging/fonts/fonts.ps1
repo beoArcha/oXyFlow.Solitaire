@@ -215,7 +215,7 @@ function Invoke-FontInstall {
     }
     if ($changed) { Invoke-FontNative -Op Broadcast }
     if ($failed -gt 0) { return 1 }
-    [Console]::Out.WriteLine('Done. Restart your terminal if needed to see the font.')
+    [Console]::Out.WriteLine('Done. Restart your terminal if needed to see the fonts.')
     return 0
 }
 

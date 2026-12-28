@@ -47,7 +47,13 @@ fn stage_archive(root: &Path, font_bytes: &[u8]) {
         fonts_dir.join("fonts.tsv"),
     )
     .expect("manifest");
-    fs::write(fonts_dir.join("oXySolMono-Regular.ttf"), font_bytes).expect("write font");
+    for entry in font_manifest().expect("embedded manifest") {
+        let dst = root.join(&entry.archive_path);
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent).expect("create font parent");
+        }
+        fs::write(&dst, font_bytes).expect("write font");
+    }
     fs::copy(
         repo_root().join(WINDOWS_FONT_SCRIPT.0),
         root.join("fonts.ps1"),
@@ -68,7 +74,13 @@ pub(super) fn stage_repo(root: &Path, font_bytes: &[u8]) {
         pkg_dir.join("fonts.tsv"),
     )
     .expect("manifest");
-    fs::write(assets_dir.join("oXySolMono-Regular.ttf"), font_bytes).expect("write font");
+    for entry in font_manifest().expect("embedded manifest") {
+        let dst = root.join(&entry.source);
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent).expect("create font parent");
+        }
+        fs::write(&dst, font_bytes).expect("write font");
+    }
     fs::copy(
         repo_root().join(WINDOWS_FONT_SCRIPT.0),
         pkg_dir.join("fonts.ps1"),
@@ -110,9 +122,18 @@ pub(super) fn run_with_stdin(mut cmd: Command, stdin_text: Option<&str>) -> Outp
 fn font_manifest_lists_existing_files_and_rejects_bad_rows() {
     let root = repo_root();
     let entries = font_manifest().expect("embedded manifest");
-    assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].file, "oXySolMono-Regular.ttf");
-    assert!(root.join(&entries[0].source).is_file());
+    assert!(entries.len() >= 2, "expected at least Mono and Symbols");
+    let files: Vec<&str> = entries.iter().map(|entry| entry.file.as_str()).collect();
+    assert!(files.contains(&"oXySolMono-Regular.ttf"));
+    assert!(files.contains(&"oXySolSymbols-Regular.ttf"));
+    for entry in &entries {
+        assert_eq!(entry.archive_path, format!("fonts/{}", entry.file));
+        assert!(
+            root.join(&entry.source).is_file(),
+            "missing font source {}",
+            entry.source
+        );
+    }
     assert!(root.join(WINDOWS_FONT_SCRIPT.0).is_file());
     assert!(root.join(UNIX_FONT_SCRIPT.0).is_file());
 
@@ -213,6 +234,7 @@ pub(super) mod windows_script {
         let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest"));
         let script = stage.join("fonts.ps1");
         let (dest_s, reg_s) = (dest.to_string_lossy().into_owned(), reg.0.clone());
+        let entries = font_manifest().expect("embedded manifest");
         stage_archive(&stage, b"font-v1");
 
         let help = run_ps1(&script, &["-Help"], None);
@@ -232,8 +254,12 @@ pub(super) mod windows_script {
             Some("n\n"),
         );
         assert!(decline.status.success());
-        assert!(!dest.join("oXySolMono-Regular.ttf").exists());
-        assert!(!reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        let decline_out = String::from_utf8_lossy(&decline.stdout);
+        for entry in &entries {
+            assert!(decline_out.contains(&entry.family));
+            assert!(!dest.join(&entry.file).exists());
+            assert!(!reg_has(&reg_s, &entry.registry_name));
+        }
 
         let install = run_ps1(
             &script,
@@ -249,11 +275,10 @@ pub(super) mod windows_script {
             None,
         );
         assert!(install.status.success());
-        assert_eq!(
-            fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
-            b"font-v1"
-        );
-        assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        for entry in &entries {
+            assert_eq!(fs::read(dest.join(&entry.file)).expect("v1"), b"font-v1");
+            assert!(reg_has(&reg_s, &entry.registry_name));
+        }
 
         let again = run_ps1(
             &script,
@@ -268,9 +293,40 @@ pub(super) mod windows_script {
             ],
             None,
         );
-        assert!(String::from_utf8_lossy(&again.stdout).contains("already up to date"));
+        assert_eq!(
+            String::from_utf8_lossy(&again.stdout)
+                .matches("already up to date")
+                .count(),
+            entries.len()
+        );
 
-        fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v2").expect("v2");
+        let extra = &entries[1];
+        fs::remove_file(dest.join(&extra.file)).expect("drop second font");
+        let add_missing = run_ps1(
+            &script,
+            &[
+                "install",
+                "-Yes",
+                "-DestDir",
+                &dest_s,
+                "-RegistryKey",
+                &reg_s,
+                "-NoBroadcast",
+            ],
+            None,
+        );
+        assert!(add_missing.status.success());
+        let add_out = String::from_utf8_lossy(&add_missing.stdout);
+        assert!(add_out.contains("already up to date"));
+        assert!(add_out.contains(&format!("install ({})", extra.file)));
+        assert_eq!(
+            fs::read(dest.join(&extra.file)).expect("re-add"),
+            b"font-v1"
+        );
+
+        for entry in &entries {
+            fs::write(stage.join(&entry.archive_path), b"font-v2").expect("v2");
+        }
         let replace = run_ps1(
             &script,
             &[
@@ -285,10 +341,9 @@ pub(super) mod windows_script {
             None,
         );
         assert!(replace.status.success());
-        assert_eq!(
-            fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v2"),
-            b"font-v2"
-        );
+        for entry in &entries {
+            assert_eq!(fs::read(dest.join(&entry.file)).expect("v2"), b"font-v2");
+        }
 
         let other = dest.join("OtherFont.ttf");
         fs::write(&other, b"keep").expect("other");
@@ -310,7 +365,9 @@ pub(super) mod windows_script {
             Some("n\n"),
         );
         assert!(decline_rm.status.success());
-        assert!(dest.join("oXySolMono-Regular.ttf").exists());
+        for entry in &entries {
+            assert!(dest.join(&entry.file).exists());
+        }
 
         let remove = run_ps1(
             &script,
@@ -326,8 +383,10 @@ pub(super) mod windows_script {
             None,
         );
         assert!(remove.status.success());
-        assert!(!dest.join("oXySolMono-Regular.ttf").exists());
-        assert!(!reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        for entry in &entries {
+            assert!(!dest.join(&entry.file).exists());
+            assert!(!reg_has(&reg_s, &entry.registry_name));
+        }
         assert!(other.exists());
         assert!(reg_has(&reg_s, "Other Font (TrueType)"));
     }
@@ -339,6 +398,7 @@ pub(super) mod windows_script {
         let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest"));
         let script = stage.join("fonts.ps1");
         let (dest_s, reg_s) = (dest.to_string_lossy().into_owned(), reg.0.clone());
+        let entries = font_manifest().expect("embedded manifest");
         stage_archive(&stage, b"font-v1");
 
         let run_stub = |action: &str| {
@@ -351,41 +411,56 @@ pub(super) mod windows_script {
 
         let first = run_stub("install");
         assert!(first.status.success());
-        assert!(
-            String::from_utf8_lossy(&first.stdout)
-                .contains("CALLS=Add:oXySolMono-Regular.ttf,Broadcast")
-        );
+        let first_out = String::from_utf8_lossy(&first.stdout);
+        for entry in &entries {
+            assert!(first_out.contains(&format!("Add:{}", entry.file)));
+        }
+        assert!(first_out.trim_end().ends_with(",Broadcast"));
+        assert_eq!(first_out.matches("Broadcast").count(), 1);
 
-        fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v2").expect("v2");
+        for entry in &entries {
+            fs::write(stage.join(&entry.archive_path), b"font-v2").expect("v2");
+        }
         let update = run_stub("install");
         assert!(update.status.success());
-        assert!(
-            String::from_utf8_lossy(&update.stdout).contains(
-                "CALLS=Remove:oXySolMono-Regular.ttf,Add:oXySolMono-Regular.ttf,Broadcast"
-            )
-        );
+        let update_out = String::from_utf8_lossy(&update.stdout);
+        for entry in &entries {
+            assert!(update_out.contains(&format!("Remove:{},Add:{}", entry.file, entry.file)));
+        }
+        assert_eq!(update_out.matches("Broadcast").count(), 1);
 
-        let installed = dest.join("oXySolMono-Regular.ttf");
+        let locked = &entries[0];
+        let installed = dest.join(&locked.file);
         let lock = fs::OpenOptions::new()
             .read(true)
             .write(false)
             .share_mode(1)
             .open(&installed)
             .expect("lock for write");
-        fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v3").expect("v3");
+        for entry in &entries {
+            fs::write(stage.join(&entry.archive_path), b"font-v3").expect("v3");
+        }
         let failed_update = run_stub("install");
         assert!(!failed_update.status.success());
         let fu_out = String::from_utf8_lossy(&failed_update.stdout);
         assert!(fu_out.contains("in use"));
-        assert!(fu_out.contains("CALLS=Remove:oXySolMono-Regular.ttf,Add:oXySolMono-Regular.ttf"));
+        assert!(fu_out.contains(&format!("Remove:{},Add:{}", locked.file, locked.file)));
+        assert_eq!(fs::read(&installed).expect("locked v2"), b"font-v2");
+        for entry in &entries[1..] {
+            assert_eq!(fs::read(dest.join(&entry.file)).expect("v3"), b"font-v3");
+        }
 
         let failed_remove = run_stub("remove");
         assert!(!failed_remove.status.success());
         let fr_out = String::from_utf8_lossy(&failed_remove.stdout);
         assert!(fr_out.contains("signing out") || fr_out.contains("Signing out"));
-        assert!(fr_out.contains("CALLS=Remove:oXySolMono-Regular.ttf,Add:oXySolMono-Regular.ttf"));
+        assert!(fr_out.contains(&format!("Remove:{},Add:{}", locked.file, locked.file)));
         assert!(installed.exists());
-        assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        assert!(reg_has(&reg_s, &locked.registry_name));
+        for entry in &entries[1..] {
+            assert!(!dest.join(&entry.file).exists());
+            assert!(!reg_has(&reg_s, &entry.registry_name));
+        }
         drop(lock);
     }
 }
@@ -399,6 +474,7 @@ fn sh_syntax_install_replace_decline_and_remove() {
     let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest").join("oxysol"));
     let script = stage.join("fonts.sh");
     let dest_s = dest.to_string_lossy().replace('\\', "/");
+    let entries = font_manifest().expect("embedded manifest");
     stage_archive(&stage, b"font-v1");
 
     assert!(
@@ -416,51 +492,77 @@ fn sh_syntax_install_replace_decline_and_remove() {
         run_with_stdin(cmd, stdin)
     };
 
-    assert!(
-        run(&["install", "--dest", &dest_s, "--no-cache"], Some("n\n"))
-            .status
-            .success()
-    );
-    assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+    let decline = run(&["install", "--dest", &dest_s, "--no-cache"], Some("n\n"));
+    assert!(decline.status.success());
+    let decline_out = String::from_utf8_lossy(&decline.stdout);
+    assert_eq!(decline_out.matches("Proceed? [y/N]:").count(), 1);
+    for entry in &entries {
+        assert!(decline_out.contains(&entry.family));
+        assert!(!dest.join(&entry.file).exists());
+    }
 
     assert!(
         run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None)
             .status
             .success()
     );
+    for entry in &entries {
+        assert_eq!(fs::read(dest.join(&entry.file)).expect("v1"), b"font-v1");
+    }
+
+    let again = run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None);
     assert_eq!(
-        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
+        String::from_utf8_lossy(&again.stdout)
+            .matches("already up to date")
+            .count(),
+        entries.len()
+    );
+
+    let extra = &entries[1];
+    fs::remove_file(dest.join(&extra.file)).expect("drop second font");
+    let add_missing = run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None);
+    assert!(add_missing.status.success());
+    let add_out = String::from_utf8_lossy(&add_missing.stdout);
+    assert!(add_out.contains("already up to date"));
+    assert!(add_out.contains(&format!("install ({})", extra.file)));
+    assert_eq!(
+        fs::read(dest.join(&extra.file)).expect("re-add"),
         b"font-v1"
     );
 
-    let again = run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None);
-    assert!(String::from_utf8_lossy(&again.stdout).contains("already up to date"));
-
-    fs::write(stage.join("fonts/oXySolMono-Regular.ttf"), b"font-v2").expect("v2");
+    for entry in &entries {
+        fs::write(stage.join(&entry.archive_path), b"font-v2").expect("v2");
+    }
     assert!(
         run(&["install", "--yes", "--dest", &dest_s, "--no-cache"], None)
             .status
             .success()
     );
-    assert_eq!(
-        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v2"),
-        b"font-v2"
-    );
+    for entry in &entries {
+        assert_eq!(fs::read(dest.join(&entry.file)).expect("v2"), b"font-v2");
+    }
 
     let other = dest.join("OtherFont.ttf");
     fs::write(&other, b"keep").expect("other");
-    assert!(
-        run(&["remove", "--dest", &dest_s, "--no-cache"], Some("n\n"))
-            .status
-            .success()
+    let decline_rm = run(&["remove", "--dest", &dest_s, "--no-cache"], Some("n\n"));
+    assert!(decline_rm.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&decline_rm.stdout)
+            .matches("Proceed? [y/N]:")
+            .count(),
+        1
     );
-    assert!(dest.join("oXySolMono-Regular.ttf").exists());
+    for entry in &entries {
+        assert!(dest.join(&entry.file).exists());
+    }
 
     assert!(
         run(&["remove", "--yes", "--dest", &dest_s, "--no-cache"], None)
             .status
             .success()
     );
-    assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+    for entry in &entries {
+        assert!(!dest.join(&entry.file).exists());
+    }
     assert!(other.exists());
 }

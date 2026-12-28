@@ -23,7 +23,7 @@
   are kept as they are.
 
 The font is licensed under the SIL Open Font License 1.1, as its base (R-10). The card artwork sources are MIT,
-see `LICENSE`. Release archives carry this notice and `OFL.txt` (follow-up O-35).
+see `LICENSE`. Release archives and packages carry this notice, `OFL.txt` and `LICENSE` (follow-up O-35).
 
 ## oXySol Symbols
 

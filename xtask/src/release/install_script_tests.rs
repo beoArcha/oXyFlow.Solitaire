@@ -32,14 +32,34 @@ fn ps1_repo_layout_and_install_prompt() {
             None,
         )
     };
+    let entries = super::name::font_manifest().expect("embedded manifest");
     assert!(run_act("install").status.success());
-    assert_eq!(
-        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
-        b"repo-v1"
-    );
-    assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
+    for entry in &entries {
+        assert_eq!(
+            fs::read(dest.join(&entry.file)).expect("v1"),
+            b"repo-v1",
+            "expected {} installed",
+            entry.file
+        );
+        assert!(
+            reg_has(&reg_s, &entry.registry_name),
+            "expected registry entry {}",
+            entry.registry_name
+        );
+    }
     assert!(run_act("remove").status.success());
-    assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+    for entry in &entries {
+        assert!(
+            !dest.join(&entry.file).exists(),
+            "expected {} removed",
+            entry.file
+        );
+        assert!(
+            !reg_has(&reg_s, &entry.registry_name),
+            "expected registry entry {} removed",
+            entry.registry_name
+        );
+    }
 
     let install_ps1 = repo_root().join("build/install.ps1");
     let help = run_ps1(&install_ps1, &["--help"], None);
@@ -108,15 +128,20 @@ fn sh_repo_layout_and_install_prompt() {
             .expect("sh -n")
             .success()
     );
+    let entries = super::name::font_manifest().expect("embedded manifest");
     let mut install_cmd = Command::new(&sh);
     install_cmd
         .arg(&script)
         .args(["install", "--yes", "--dest", &dest_s, "--no-cache"]);
     assert!(run_with_stdin(install_cmd, None).status.success());
-    assert_eq!(
-        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
-        b"repo-v1"
-    );
+    for entry in &entries {
+        assert_eq!(
+            fs::read(dest.join(&entry.file)).expect("v1"),
+            b"repo-v1",
+            "expected {} installed",
+            entry.file
+        );
+    }
 
     let lib_raw = guard.0.join("install-lf.sh");
     copy_sh_lf(&repo_root().join("build/install.sh"), &lib_raw);

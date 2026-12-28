@@ -150,6 +150,14 @@ if [ -n "$portable" ]; then
     [ -n "$pmarker" ] || { printf '%s\n' 'Portable archive is missing oxysol.portable marker' >&2; exit 1; }
     [ -n "$pfont_script" ] || { printf '%s\n' 'Portable archive is missing fonts.sh helper' >&2; exit 1; }
     [ -n "$pfont_list" ] || { printf '%s\n' 'Portable archive is missing fonts.tsv list' >&2; exit 1; }
+    proot=$(dirname "$pbin")
+    for rel in LICENSE fonts/OFL.txt fonts/NOTICE.md; do
+        [ -f "$proot/$rel" ] || { printf 'Portable archive is missing %s\n' "$rel" >&2; exit 1; }
+    done
+    for path in $font_files; do
+        f_file=$(basename "$path")
+        [ -f "$proot/fonts/$f_file" ] || { printf 'Portable archive is missing font fonts/%s\n' "$f_file" >&2; exit 1; }
+    done
     pver=$("$pbin" --version)
     printf '%s\n' "$pver"
     printf '%s\n' "$pver" | grep -F "$bare_version"

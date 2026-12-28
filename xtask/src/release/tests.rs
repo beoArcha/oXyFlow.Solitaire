@@ -128,8 +128,12 @@ fn invalid_targets_and_versions_are_rejected() {
 
 #[test]
 fn archive_files_list_binary_docs_and_fonts() {
+    let fonts = super::name::font_manifest().expect("embedded manifest");
+    assert!(fonts.len() >= 2);
+    let expected_len = 1 + 6 + fonts.len() + 1;
+
     let win = archive_files("x86_64-pc-windows-msvc").expect("windows files");
-    assert_eq!(win.len(), 9);
+    assert_eq!(win.len(), expected_len);
     assert_eq!(
         win[0],
         (
@@ -137,30 +141,28 @@ fn archive_files_list_binary_docs_and_fonts() {
             "oxysol.exe".to_owned()
         )
     );
-    assert_eq!(
-        win[6],
-        (
-            "packaging/fonts/fonts.tsv".to_owned(),
-            "fonts/fonts.tsv".to_owned()
-        )
-    );
-    assert_eq!(
-        win[7],
-        (
-            "assets/fonts/oXySolMono-Regular.ttf".to_owned(),
-            "fonts/oXySolMono-Regular.ttf".to_owned()
-        )
-    );
-    assert_eq!(
-        win[8],
-        (
-            "packaging/fonts/fonts.ps1".to_owned(),
-            "fonts.ps1".to_owned()
-        )
-    );
+    for expected in [
+        ("LICENSE", "LICENSE"),
+        ("assets/fonts/OFL.txt", "fonts/OFL.txt"),
+        ("assets/fonts/NOTICE.md", "fonts/NOTICE.md"),
+        ("packaging/fonts/fonts.tsv", "fonts/fonts.tsv"),
+        ("packaging/fonts/fonts.ps1", "fonts.ps1"),
+    ] {
+        assert!(
+            win.contains(&(expected.0.to_owned(), expected.1.to_owned())),
+            "missing windows archive entry {expected:?}"
+        );
+    }
+    for font in &fonts {
+        assert!(
+            win.contains(&(font.source.clone(), font.archive_path.clone())),
+            "missing windows archive font {}",
+            font.file
+        );
+    }
 
     let unix = archive_files("aarch64-apple-darwin").expect("unix files");
-    assert_eq!(unix.len(), 9);
+    assert_eq!(unix.len(), expected_len);
     assert_eq!(
         unix[0],
         (
@@ -168,10 +170,25 @@ fn archive_files_list_binary_docs_and_fonts() {
             "oxysol".to_owned()
         )
     );
-    assert_eq!(
-        unix[8],
-        ("packaging/fonts/fonts.sh".to_owned(), "fonts.sh".to_owned())
-    );
+    for expected in [
+        ("LICENSE", "LICENSE"),
+        ("assets/fonts/OFL.txt", "fonts/OFL.txt"),
+        ("assets/fonts/NOTICE.md", "fonts/NOTICE.md"),
+        ("packaging/fonts/fonts.tsv", "fonts/fonts.tsv"),
+        ("packaging/fonts/fonts.sh", "fonts.sh"),
+    ] {
+        assert!(
+            unix.contains(&(expected.0.to_owned(), expected.1.to_owned())),
+            "missing unix archive entry {expected:?}"
+        );
+    }
+    for font in &fonts {
+        assert!(
+            unix.contains(&(font.source.clone(), font.archive_path.clone())),
+            "missing unix archive font {}",
+            font.file
+        );
+    }
 }
 
 #[test]

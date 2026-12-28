@@ -3,3 +3,4 @@
 #   file	family	registry_name	source	archive_path
 # Lines starting with # and blank lines are ignored.
 oXySolMono-Regular.ttf	oXySol Mono	oXySol Mono (TrueType)	assets/fonts/oXySolMono-Regular.ttf	fonts/oXySolMono-Regular.ttf
+oXySolSymbols-Regular.ttf	oXySol Symbols	oXySol Symbols (TrueType)	assets/fonts/oXySolSymbols-Regular.ttf	fonts/oXySolSymbols-Regular.ttf

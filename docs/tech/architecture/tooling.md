@@ -96,9 +96,11 @@ Font Awesome in its own numbering; a setting that names `oXySol Symbols` avoids 
 ### The font list and the scripts that install fonts
 
 The single font list `packaging/fonts/fonts.tsv` (tab-separated columns: `file`, `family`, `registry_name`,
-`source`, `archive_path`) names every shipped font file; `oXySol Symbols` is not in it yet. `cargo xtask release files` reads it to pack each font,
-`fonts/fonts.tsv`, and the per-user helper script (`fonts.ps1` on Windows, `fonts.sh` on Linux and macOS) next to
-the executable in portable archives. Both scripts read `fonts/fonts.tsv` (`archive_path`) in the portable archive
+`source`, `archive_path`) names every shipped font file: `oXySolMono-Regular.ttf` (`oXySol Mono`, SIL OFL 1.1)
+and `oXySolSymbols-Regular.ttf` (`oXySol Symbols`, MIT). `cargo xtask release files` reads it to pack each font,
+`fonts/fonts.tsv`, `fonts/OFL.txt` (for `oXySol Mono`), `fonts/NOTICE.md` (for both fonts), and the per-user helper
+script (`fonts.ps1` on Windows, `fonts.sh` on Linux and macOS) next to the executable in portable archives alongside
+`LICENSE` (MIT, for the program and `oXySol Symbols`). Both scripts read `fonts/fonts.tsv` (`archive_path`) in the portable archive
 or `fonts.tsv` (`source`) from `packaging/fonts/` in the repository and unpacked source archives. They install,
 update, or remove only the listed fonts for the current user without administrator rights, print what they will
 change and ask before changing anything, skip equal files, replace different ones (on Windows, unloading the old

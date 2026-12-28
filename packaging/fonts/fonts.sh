@@ -214,7 +214,7 @@ do_install() {
 
     if [ "$changed" -eq 1 ]; then refresh_cache; fi
     if [ "$failed" -gt 0 ]; then return 1; fi
-    printf 'Done. Restart your terminal if needed to see the font.\n'
+    printf 'Done. Restart your terminal if needed to see the fonts.\n'
 }
 
 do_remove() {
