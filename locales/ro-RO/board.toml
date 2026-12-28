@@ -297,7 +297,7 @@ note = "Schimbările se aplică imediat și se salvează pentru toate jocurile."
 footer = "{up}/{down}: alege   {left}/{right}: schimbă   {select}: comută"
 sound_desc = "Volum maxim; celelalte niveluri sunt procente din el. Oprit oprește tot. Enter comută, Stânga/Dreapta 5%."
 music_desc = "Muzica din timpul jocului, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
-effects_desc = "Efectele de masă, meniu și victorie, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
+effects_desc = "Efectele tablei, meniului și victoriei, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
 button = "{label} [{key}]"
 
 [moves]

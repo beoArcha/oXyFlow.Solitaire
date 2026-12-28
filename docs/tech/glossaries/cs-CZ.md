@@ -40,6 +40,7 @@ Czech texts in oXySol must use this glossary for consistency. The translation fo
 | quick options | rychlé možnosti | Options panel during a game |
 | face-up / face-down | odkrytá / zakrytá | Card state; a face-up card is `odkrytá karta`, face-down `zakrytá karta`; verb: `otočit lícem nahoru` |
 | pick up / drop / put back | vzít / pustit / vrátit | Card actions (pick up: `vzít`, drop: `pustit`, put back: `vrátit`) |
+| carried (card) | v ruce | Stav na desce a štítek náhledu: `v ruce`; popis v Nastavení: `karty v ruce` |
 | move (noun) | tah | One card move (plural: tahy) |
 | draw | dobírat | Draw from the stock (`otočit kartu z balíčku`); noun `dobírání` |
 | seed | seed | Loanword in Czech software, kept unchanged |
