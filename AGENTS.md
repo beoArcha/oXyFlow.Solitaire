@@ -31,15 +31,8 @@ with twenty-three games in ten families, from Klondike to TriPeaks. Do not renam
 - `src/` (package `oxysol`) wires the application: persistence, audio output, logging, panic hook, arguments.
 - `dev/snapshot` (package `oxysol-snapshot`, `publish = false`) renders Ratatui cell buffers to deterministic SVG and rasterizes SVGs to PNG with the embedded `oXySol Mono` font; it depends only on `ratatui` (buffer and style types), `resvg` and `thiserror`, with no project package, files, terminal, clock or localization.
 - `dev/mcp-server` (package `oxysol-mcp`, `publish = false`) is a standalone MCP stdio server (`rmcp`, `tokio`, `base64`, `serde`, `serde_json`, `tempfile`, `thiserror`) that builds the game and drives it over `--dev-bridge`; it depends on no project package and knows no game types, reading the names it offers from the bridge's `describe` answer.
-- Dependency direction: `oxysol` → `oxysol-tui` → `oxysol-core`, `oxysol` → `oxysol-core`,
-  `oxysol` → `oxysol-audio` → `oxysol-music`, `oxysol` (dev-dependency) → `oxysol-music`,
-  `oxysol-mst` → `oxysol-music`, `xtask` → `oxysol-audio` (without feature `device`), `oxysol-mst`
-  and `oxysol-music`, `oxysol` (feature `dev-bridge`) → `oxysol-snapshot`, and `xtask` (feature
-  `art`) → `oxysol-core`, `oxysol-tui` (feature `dev`) and `oxysol-snapshot`. Never the other way, neither
-  `oxysol-core` nor `oxysol-tui` depends on `oxysol-music` or `oxysol-audio`, `oxysol` never depends
-  on `oxysol-mst`, `oxysol-mcp` depends on no project package, and no package depends on
-  `oxysol-snapshot` or `oxysol-mcp` except `oxysol` (feature `dev-bridge`) on `oxysol-snapshot` and
-  `xtask` (feature `art`) on `oxysol-snapshot`.
+- Dependency direction: the full table of allowed edges between packages is in
+  [docs/tech/architecture/packages.md](docs/tech/architecture/packages.md); the boundary bullets above are the short rules.
 
 ## Code rules
 
