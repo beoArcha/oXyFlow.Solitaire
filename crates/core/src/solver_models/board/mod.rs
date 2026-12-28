@@ -20,7 +20,9 @@ pub(in crate::solver_models) use play::{
     play_down, play_up, play_waste, same_talon_parts, talon_parts,
 };
 pub(in crate::solver_models) use steps::{
-    Dest, for_accepted_columns, pack_down, pack_talon, unpack_down, unpack_talon,
+    Dest, EXPOSING_ACCEPTED_SCORE, RETREAT_SCORE, TableStep, TableStepFields, collect_direct,
+    collect_placements, for_accepted_columns, pack_talon, score_talon, score_up, score_whole_stack,
+    unpack_talon,
 };
 pub(super) use talon::Talon;
 
