@@ -1,15 +1,20 @@
 //! The game history: every dealt seed with its variant, times and outcome (R-18).
 
-use oxysol_core::Variant;
-use oxysol_tui::{AssistCounters, GameCounters, GameId, GameRecord, Outcome};
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use oxysol_core::{GameOptions, Variant};
+use oxysol_tui::{AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 
 use super::convert::{
-    count_from_column, legacy_variant_column, millis_from_column, options_from_column,
-    outcome_from_column, outcome_to_column, proof_from_column, seed_from_column,
+    count_from_column, count_to_column, legacy_variant_column, millis_from_column,
+    millis_to_column, now_millis, options_from_column, options_to_column, outcome_from_column,
+    outcome_to_column, proof_from_column, proof_to_column, seed_from_column, seed_to_column,
     variant_from_column, variant_to_column,
 };
 use super::error::Fault;
+
+#[cfg(test)]
+#[path = "history_tests.rs"]
+mod tests;
 
 struct RawRow {
     id: i64,
@@ -163,4 +168,115 @@ pub(super) fn read_all(conn: &Connection) -> Result<Vec<GameRecord>, Fault> {
         records.push(row?.into_record()?);
     }
     Ok(records)
+}
+
+pub(super) fn insert(
+    conn: &mut Connection,
+    variant: Variant,
+    seed: u64,
+    options: GameOptions,
+    undo_allowed: bool,
+) -> Result<GameId, Fault> {
+    let variant = variant_to_column(variant)?;
+    let options = options_to_column(options)?;
+    let tx = conn.transaction()?;
+    tx.execute(
+        "INSERT INTO games (variant, seed, started_at, undo_allowed, options)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            variant,
+            seed_to_column(seed),
+            now_millis(),
+            i64::from(undo_allowed),
+            options
+        ],
+    )?;
+    let id = tx.last_insert_rowid();
+    tx.commit()?;
+    Ok(GameId(id))
+}
+
+pub(super) fn close(
+    conn: &mut Connection,
+    id: GameId,
+    outcome: Outcome,
+    elapsed_ms: u64,
+    moves: u32,
+) -> Result<(), Fault> {
+    update_by_id(conn, id, |tx| {
+        tx.execute(
+            "UPDATE games SET outcome = ?1, finished_at = ?2, elapsed_ms = ?3, moves = ?4, is_deleted = 0
+             WHERE id = ?5",
+            params![
+                outcome_to_column(outcome),
+                now_millis(),
+                millis_to_column(elapsed_ms),
+                count_to_column(moves),
+                id.0
+            ],
+        )
+    })
+}
+
+pub(super) fn bump_restarts(conn: &mut Connection, id: GameId) -> Result<(), Fault> {
+    update_by_id(conn, id, |tx| {
+        tx.execute(
+            "UPDATE games SET restarts = restarts + 1 WHERE id = ?1",
+            params![id.0],
+        )
+    })
+}
+
+pub(super) fn write_assist(
+    conn: &mut Connection,
+    id: GameId,
+    assist: AssistCounters,
+) -> Result<(), Fault> {
+    update_by_id(conn, id, |tx| {
+        tx.execute(
+            "UPDATE games SET manual_moves = ?1, quick_moves = ?2, finish_moves = ?3,
+                 failed_quick = ?4, quick_streak = ?5, hint_moves = ?6, undo_moves = ?7
+             WHERE id = ?8",
+            params![
+                count_to_column(assist.manual),
+                count_to_column(assist.quick),
+                count_to_column(assist.finish),
+                count_to_column(assist.failed),
+                count_to_column(assist.longest_streak),
+                count_to_column(assist.hints),
+                count_to_column(assist.undos),
+                id.0
+            ],
+        )
+    })
+}
+
+pub(super) fn write_proof(conn: &mut Connection, id: GameId, proof: Proof) -> Result<(), Fault> {
+    update_by_id(conn, id, |tx| {
+        tx.execute(
+            "UPDATE games SET proof = ?1 WHERE id = ?2",
+            params![proof_to_column(proof), id.0],
+        )
+    })
+}
+
+fn update_by_id(
+    conn: &mut Connection,
+    id: GameId,
+    update: impl FnOnce(&Transaction<'_>) -> Result<usize, rusqlite::Error>,
+) -> Result<(), Fault> {
+    let tx = conn.transaction()?;
+    let changed = update(&tx)?;
+    if changed == 0 {
+        return Err(Fault::invalid(format!("no game with id {}", id.0)));
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+pub(super) fn soft_delete_history(conn: &mut Connection) -> Result<(), Fault> {
+    let tx = conn.transaction()?;
+    tx.execute("UPDATE games SET is_deleted = 1", [])?;
+    tx.commit()?;
+    Ok(())
 }
