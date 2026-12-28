@@ -224,6 +224,7 @@ fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes
     let unmodeled = [
         Variant::BelleLucie,
         Variant::MonteCarlo(crate::MonteCarloRules::Classic),
+        Variant::Nestor,
     ];
     for variant in unmodeled {
         assert!(!has_model(variant), "{variant:?}");
@@ -652,6 +653,18 @@ fn heavy_searches_match_the_memory_budget_list_across_variants_and_options() {
             );
         }
     }
+}
+
+#[test]
+fn nestor_has_no_solver_model_yet() {
+    let variant = Variant::Nestor;
+    assert!(!has_model(variant));
+    assert_eq!(default_budget(variant), None);
+    assert_eq!(default_budget_with(variant, GameOptions::DEFAULT), None);
+    assert!(!is_heavy_search(variant, GameOptions::DEFAULT));
+    let report = solve_report(variant, 42, SolveBudget::default_for(variant));
+    assert_eq!(report.verdict, Verdict::Unknown);
+    assert_eq!(report.nodes, 0);
 }
 
 #[test]

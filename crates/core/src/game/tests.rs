@@ -25,11 +25,11 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
 }
 
 #[test]
-fn all_lists_twenty_four_offered_and_defined_variants() {
+fn all_lists_twenty_four_offered_and_twenty_five_defined_variants() {
     let unique: HashSet<_> = Variant::ALL.iter().collect();
     assert_eq!(unique.len(), 24);
     let defined: HashSet<_> = Variant::DEFINED.iter().collect();
-    assert_eq!(defined.len(), 24);
+    assert_eq!(defined.len(), 25);
 }
 
 #[test]
@@ -104,6 +104,7 @@ fn variant_json_is_stable() {
             Variant::MonteCarlo(MonteCarloRules::Classic),
             r#"{"monte_carlo":"classic"}"#,
         ),
+        (Variant::Nestor, r#""nestor""#),
     ];
     assert_eq!(cases.len(), Variant::DEFINED.len());
     for (variant, json) in cases {
@@ -239,6 +240,7 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
         Variant::Yukon(YukonRules::Classic),
         Variant::Scorpion(ScorpionRules::Classic),
         Variant::MonteCarlo(MonteCarloRules::Classic),
+        Variant::Nestor,
     ] {
         assert!(all.is_default_for(other), "{other:?}");
         assert_eq!(all.for_variant(other), GameOptions::DEFAULT, "{other:?}");
@@ -516,7 +518,8 @@ fn facts_draw_count_and_pyramid_kind_are_pinned() {
             )
             | Variant::Scorpion(ScorpionRules::ThreeBlindMice)
             | Variant::BelleLucie
-            | Variant::MonteCarlo(MonteCarloRules::Classic) => 0,
+            | Variant::MonteCarlo(MonteCarloRules::Classic)
+            | Variant::Nestor => 0,
         }
     }
 

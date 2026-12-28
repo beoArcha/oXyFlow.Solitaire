@@ -428,6 +428,15 @@ fn all_twenty_one_variant_specs_are_pinned() {
             [false, false, false, true],
             SameRankPairs,
         ),
+        row(
+            Variant::Nestor,
+            F::MonteCarlo,
+            "nestor",
+            &[],
+            (S, NoStock),
+            [true, false, false, true],
+            SameRankPairs,
+        ),
     ];
 
     assert_eq!(pinned.len(), Variant::DEFINED.len());

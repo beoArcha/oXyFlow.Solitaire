@@ -5,7 +5,7 @@ use crate::solver_models::recipe::SolverRecipe;
 
 use super::{
     BelleLucieRules, CanfieldRules, FoundationOrder, Game, GameFamily, GameOptions, GolfRules,
-    OptionDef, StockKind, TriPeaksRules, Variant,
+    NestorRules, OptionDef, StockKind, TriPeaksRules, Variant,
 };
 
 /// Whether a variant uses pyramid or peak positions (`PileRef::Pyramid`), and what notation calls
@@ -83,6 +83,7 @@ impl Variant {
             Self::Canfield => &CanfieldRules,
             Self::BelleLucie => &BelleLucieRules,
             Self::MonteCarlo(rules) => rules,
+            Self::Nestor => &NestorRules,
         }
     }
 

@@ -88,8 +88,8 @@ fn directory_listing(dir: &std::path::Path) -> Vec<String> {
 
 #[test]
 fn the_stored_variants_belong_to_the_pinned_schema_version() {
-    const PINNED_SCHEMA: (u32, [&str; 24]) = (
-        10,
+    const PINNED_SCHEMA: (u32, [&str; 25]) = (
+        11,
         [
             r#"{"klondike":"one"}"#,
             r#"{"klondike":"three"}"#,
@@ -115,6 +115,7 @@ fn the_stored_variants_belong_to_the_pinned_schema_version() {
             r#""canfield""#,
             r#""belle_lucie""#,
             r#"{"monte_carlo":"classic"}"#,
+            r#""nestor""#,
         ],
     );
     let instruction = "the stored variants changed. Append a migration in src/storage/schema.rs \

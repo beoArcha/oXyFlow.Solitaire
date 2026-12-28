@@ -349,6 +349,21 @@ T23: 8H
 T24: 8C
 T25: 4D";
 
+const NESTOR: &str = "\
+F1:
+T1: QC 3H KC AS 2S TD
+T2: AC KD 5C 8S JH 2H
+T3: AH 4S 6H 5D 2D 7D
+T4: 5S 6D AD 2C 8H 4D
+T5: 8C 7H KS TS 4H 3D
+T6: TH JS 4C 6S 7S 3S
+T7: 8D QD 9S KH 5H 6C
+T8: QS 9D JD 3C TC 7C
+R1: 9H
+R2: QH
+R3: 9C
+R4: JC";
+
 const fn golden(variant: Variant) -> &'static str {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -370,6 +385,7 @@ const fn golden(variant: Variant) -> &'static str {
         Variant::Canfield => CANFIELD,
         Variant::BelleLucie => BELLE_LUCIE,
         Variant::MonteCarlo(MonteCarloRules::Classic) => MONTE_CARLO,
+        Variant::Nestor => NESTOR,
     }
 }
 

@@ -297,6 +297,21 @@ const MONTE_CARLO: &[MoveKind] = &[
     },
 ];
 
+const NESTOR: &[MoveKind] = &[
+    MoveKind::Remove {
+        first: PileKind::Tableau,
+        second: Some(PileKind::Tableau),
+    },
+    MoveKind::Remove {
+        first: PileKind::Tableau,
+        second: Some(PileKind::Cell),
+    },
+    MoveKind::Remove {
+        first: PileKind::Cell,
+        second: Some(PileKind::Cell),
+    },
+];
+
 pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -319,5 +334,6 @@ pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
         Variant::Canfield => CANFIELD,
         Variant::BelleLucie => BELLE_LUCIE,
         Variant::MonteCarlo(MonteCarloRules::Classic) => MONTE_CARLO,
+        Variant::Nestor => NESTOR,
     }
 }

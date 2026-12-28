@@ -418,6 +418,63 @@ fn monte_carlo_json_snapshot_masks_stock_and_replays_over_closing_gaps() {
 }
 
 #[test]
+fn nestor_json_snapshot_exports_all_piles_and_replays() {
+    let variant = Variant::Nestor;
+    let mut session = fresh(variant);
+    let player_json = export(&session, View::Player, Format::Json, 0).expect("player JSON exports");
+    let player_toml = export(&session, View::Player, Format::Toml, 0).expect("player TOML exports");
+    let player = parse_json(&player_json);
+    assert_eq!(player, parse_toml(&player_toml));
+    assert_eq!(player.game, "nestor");
+    assert_eq!(player.seed, None);
+    assert_eq!(player.moves, None);
+    assert_eq!(player.piles.len(), 13);
+    assert_eq!(player.piles[0].code, "F1");
+    assert!(player.piles[0].cards.is_empty());
+    assert_eq!(player.piles[1].code, "T1");
+    assert_eq!(player.piles[1].cards.len(), 6);
+    assert_eq!(player.piles[9].code, "R1");
+    assert_eq!(player.piles[9].cards, vec!["9H"]);
+    assert!(player.legal_moves.contains(&"T3-T8".to_owned()));
+    assert!(player.legal_moves.contains(&"R1-R3".to_owned()));
+
+    assert_eq!(
+        session.apply(Move::Remove {
+            first: PileRef::Tableau(2),
+            second: Some(PileRef::Tableau(7)),
+        }),
+        Ok(())
+    );
+    assert_eq!(
+        session.apply(Move::Remove {
+            first: PileRef::Cell(0),
+            second: Some(PileRef::Cell(2)),
+        }),
+        Ok(())
+    );
+
+    let full_json = export(&session, View::Full, Format::Json, 9).expect("full JSON exports");
+    let full = parse_json(&full_json);
+    assert_eq!(full.seed.as_deref(), Some("42"));
+    assert_eq!(
+        full.moves.as_deref(),
+        Some(&["T3-T8".to_owned(), "R1-R3".to_owned()][..])
+    );
+    assert_eq!(full.counters.moves, 2);
+    assert_eq!(full.counters.elapsed_seconds, 9);
+    assert_eq!(full.counters.recycles, None);
+    assert_eq!(full.counters.recycles_left, None);
+    assert_eq!(full.counters.deals_left, None);
+
+    let mut replayed = Session::with_options(variant, SEED, full.options);
+    for code in full.moves.as_deref().unwrap_or_default() {
+        let mv = read_move(variant, code).expect("move code parses");
+        assert_eq!(replayed.apply(mv), Ok(()));
+    }
+    assert_eq!(replayed.game().piles(), session.game().piles());
+}
+
+#[test]
 fn the_guide_is_embedded_in_every_export() {
     let session = fresh(Variant::Golf);
     let text = export(&session, View::Player, Format::Json, 0).unwrap();

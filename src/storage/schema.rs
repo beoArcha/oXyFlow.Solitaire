@@ -78,6 +78,9 @@ pub(super) const MIGRATIONS: &[&str] = &[
     "
     -- Schema bump for the Monte Carlo family stored variant.
 ",
+    "
+    -- Schema bump for the Nestor stored variant.
+",
 ];
 
 /// The schema version this build writes.

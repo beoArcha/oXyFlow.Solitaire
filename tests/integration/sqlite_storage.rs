@@ -441,3 +441,66 @@ fn monte_carlo_save_restore_undo_and_statistics_survive_reopen() {
     assert_eq!(counters.get(&started_key(MONTE_CARLO)), 1);
     assert_eq!(counters.get(&won_key(MONTE_CARLO)), 1);
 }
+
+#[test]
+fn nestor_save_restore_undo_and_statistics_survive_reopen() {
+    let home = TempHome::new();
+    let mut storage = home.open();
+
+    let id = storage
+        .start_game(Variant::Nestor, 42, GameOptions::DEFAULT, true)
+        .expect("Nestor game starts");
+    let mut session = Session::new(Variant::Nestor, 42);
+    let col_pair = Move::Remove {
+        first: PileRef::Tableau(2),
+        second: Some(PileRef::Tableau(7)),
+    };
+    assert_eq!(session.apply(col_pair), Ok(()));
+    let before_free_pair = session.game().piles();
+    let free_pair = Move::Remove {
+        first: PileRef::Cell(0),
+        second: Some(PileRef::Cell(2)),
+    };
+    assert_eq!(session.apply(free_pair), Ok(()));
+    let after_free_pair = session.game().piles();
+    let saved = SavedGame {
+        id,
+        record: session.record(),
+        elapsed_ms: 8_400,
+        undo_allowed: true,
+    };
+    assert!(storage.save_game(&saved).is_ok());
+    assert!(
+        storage
+            .apply_counters(&[
+                CounterChange::add_one(started_key(Variant::Nestor)),
+                CounterChange::add_one(won_key(Variant::Nestor)),
+            ])
+            .is_ok()
+    );
+    assert!(storage.finish_game(id, Outcome::Won, 8_400, 26).is_ok());
+    drop(storage);
+
+    let storage = home.open();
+    let loaded = storage
+        .load_game()
+        .expect("saved game loads")
+        .expect("saved game present");
+    assert_eq!(loaded, saved);
+    let mut restored = Session::restore(loaded.record).expect("saved record restores");
+    assert_eq!(restored.game().piles(), after_free_pair);
+    assert!(restored.undo());
+    assert_eq!(restored.game().piles(), before_free_pair);
+
+    let history = storage.history().expect("history reads");
+    assert_eq!(history.len(), 1);
+    assert_eq!(history[0].variant, Variant::Nestor);
+    assert_eq!(history[0].seed, 42);
+    assert_eq!(history[0].outcome, Some(Outcome::Won));
+    assert_eq!(history[0].moves, Some(26));
+    assert_eq!(history[0].elapsed_ms, Some(8_400));
+
+    let counters = storage.counters().expect("counters read");
+    assert_eq!(counters.get(&started_key(Variant::Nestor)), 1);
+    assert_eq!(counters.get(&won_key(Variant::Nestor)), 1);
+}

@@ -61,6 +61,8 @@ pub(in crate::solver_models) fn with_model_with<V: ModelVisitor>(
         Variant::Canfield => {
             visitor.visit(|game| canfield::Position::from_piles(&game.piles(), options))
         }
-        Variant::BelleLucie | Variant::MonteCarlo(_) => panic!("{variant:?} has no model"),
+        Variant::BelleLucie | Variant::MonteCarlo(_) | Variant::Nestor => {
+            panic!("{variant:?} has no model")
+        }
     }
 }
