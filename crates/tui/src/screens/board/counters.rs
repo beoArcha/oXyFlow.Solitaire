@@ -1,7 +1,7 @@
 //! The counters of the stock: how often the waste was recycled into the stock, which pass of a limited number
 //! the game is in, how many row deals are left. Read from [`StockStatus`]; games without a stock return `None`.
 
-use oxysol_core::{MerciState, Move, PileRef, RedealStatus, Session, StockStatus};
+use oxysol_core::{MerciState, Move, PileRef, RedealStatus, Session, StockKind, StockStatus};
 
 use super::moves_reasons::pile_len;
 use crate::i18n::tf;
@@ -58,7 +58,10 @@ pub(super) fn redeal_text_of(status: &RedealStatus) -> String {
 }
 
 /// Whether an empty stock can be turned over again: the engine lists [`Move::Stock`] as legal then,
-/// and only then (the waste has cards and a pass is left). The board does not repeat that rule.
+/// and only then (the waste has cards and a pass is left). A one-pass grid refill never recycles
+/// its stock, even when closing remaining gaps is still legal.
 pub(super) fn can_recycle(session: &Session) -> bool {
-    pile_len(session, PileRef::Stock) == 0 && session.legal_moves().contains(&Move::Stock)
+    session.variant().spec().stock != StockKind::RefillGrid
+        && pile_len(session, PileRef::Stock) == 0
+        && session.legal_moves().contains(&Move::Stock)
 }

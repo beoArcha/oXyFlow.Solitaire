@@ -2,7 +2,7 @@
 //! and round its ends. A row is the piles whose slots start at the same height, so it follows the
 //! drawn table in every game, also in the overlapping rows of Pyramid and TriPeaks.
 
-use oxysol_core::{PileRef, PileSnapshot};
+use oxysol_core::{PileRef, PileSnapshot, Variant};
 
 use super::BoardScreen;
 use super::cursor::{Cursor, Dir, center, focusable, nearest, slot_of};
@@ -18,13 +18,18 @@ pub(super) struct RowWalk {
 }
 
 /// The focusable piles in the row of `from`, left to right.
-fn row_of(piles: &[PileSnapshot], geometry: &BoardGeometry, from: PileRef) -> Vec<PileRef> {
+fn row_of(
+    variant: Variant,
+    piles: &[PileSnapshot],
+    geometry: &BoardGeometry,
+    from: PileRef,
+) -> Vec<PileRef> {
     let Some(height) = slot_of(geometry, from).map(|slot| slot.y) else {
         return Vec::new();
     };
     let mut row: Vec<(u16, PileRef)> = piles
         .iter()
-        .filter(|snapshot| focusable(snapshot))
+        .filter(|snapshot| focusable(variant, snapshot))
         .filter_map(|snapshot| Some((slot_of(geometry, snapshot.pile)?, snapshot.pile)))
         .filter(|(slot, _)| slot.y == height)
         .map(|(slot, pile)| (slot.x, pile))
@@ -35,46 +40,50 @@ fn row_of(piles: &[PileSnapshot], geometry: &BoardGeometry, from: PileRef) -> Ve
 
 /// The first (`last` false) or the last focusable pile in the row of `from`.
 pub(super) fn row_end(
+    variant: Variant,
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
     last: bool,
 ) -> Option<PileRef> {
-    let row = row_of(piles, geometry, from);
+    let row = row_of(variant, piles, geometry, from);
     if last { row.last() } else { row.first() }.copied()
 }
 
 /// The pile at the other end of the row, when `from` is the end that a step to the right
 /// (`forward`) or to the left would leave.
 fn round_the_end(
+    variant: Variant,
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
     forward: bool,
 ) -> Option<PileRef> {
-    (row_end(piles, geometry, from, forward)? == from)
-        .then(|| row_end(piles, geometry, from, !forward))
+    (row_end(variant, piles, geometry, from, forward)? == from)
+        .then(|| row_end(variant, piles, geometry, from, !forward))
         .flatten()
 }
 
 /// The pile an arrow key goes to: the nearest one in direction `dir`, and past an end of the row the
 /// pile at its other end.
 pub(super) fn beside(
+    variant: Variant,
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
     dir: Dir,
 ) -> Option<PileRef> {
     let round = match dir {
-        Dir::Left | Dir::Right => round_the_end(piles, geometry, from, dir == Dir::Right),
+        Dir::Left | Dir::Right => round_the_end(variant, piles, geometry, from, dir == Dir::Right),
         Dir::Up | Dir::Down => None,
     };
-    round.or_else(|| nearest(piles, geometry, from, dir))
+    round.or_else(|| nearest(variant, piles, geometry, from, dir))
 }
 
 /// The pile closest to the column of `aim` in the next row above or below (`down`) `from` that has a
 /// focusable pile; of two equally close ones the left.
 pub(super) fn in_next_row(
+    variant: Variant,
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
@@ -85,7 +94,7 @@ pub(super) fn in_next_row(
     let (column, _) = center(slot_of(geometry, aim)?);
     piles
         .iter()
-        .filter(|snapshot| focusable(snapshot))
+        .filter(|snapshot| focusable(variant, snapshot))
         .filter_map(|snapshot| Some((slot_of(geometry, snapshot.pile)?, snapshot.pile)))
         .filter(|(slot, _)| {
             if down {
@@ -106,6 +115,9 @@ impl BoardScreen {
     /// the cursor stays as it is.
     pub(super) fn step_row(&mut self, down: bool) {
         self.leave_panel();
+        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
+            return;
+        };
         let from = self.cursor.pile;
         let aim = self
             .pointer
@@ -115,7 +127,7 @@ impl BoardScreen {
         let piles = self.piles();
         let target = self
             .placed()
-            .and_then(|geometry| in_next_row(&piles, geometry, from, aim, down));
+            .and_then(|geometry| in_next_row(variant, &piles, geometry, from, aim, down));
         if let Some(pile) = target {
             self.cursor = Cursor { pile, depth: 1 };
             self.pointer.row_walk = Some(RowWalk { aim, reached: pile });
@@ -125,10 +137,13 @@ impl BoardScreen {
     /// Goes to the first or the last pile of the row.
     pub(super) fn go_to_row_end(&mut self, last: bool) {
         self.leave_panel();
+        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
+            return;
+        };
         let piles = self.piles();
         let target = self
             .placed()
-            .and_then(|geometry| row_end(&piles, geometry, self.cursor.pile, last));
+            .and_then(|geometry| row_end(variant, &piles, geometry, self.cursor.pile, last));
         if let Some(pile) = target {
             self.cursor = Cursor { pile, depth: 1 };
         }

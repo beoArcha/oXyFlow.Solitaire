@@ -13,7 +13,9 @@ use self::pages::Page;
 use self::pages::data::{
     BELLE_LUCIE, CANFIELD, FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
 };
-use crate::layout::{BoardLayout, ColumnsLayout, FansLayout, PeaksLayout, PyramidLayout};
+use crate::layout::{
+    BoardLayout, ColumnsLayout, FansLayout, GridLayout, PeaksLayout, PyramidLayout,
+};
 
 /// The part of a localization key that every variant name shares.
 const VARIANT_PREFIX: &str = "common.variant.";
@@ -109,7 +111,7 @@ const BELLE_LUCIE_UI: FamilyUi = FamilyUi {
 
 const MONTE_CARLO_UI: FamilyUi = FamilyUi {
     popular: false,
-    board: &ColumnsLayout,
+    board: &GridLayout,
     page: &PYRAMID,
 };
 
@@ -245,6 +247,7 @@ mod tests {
     enum Placing {
         Columns,
         Fans,
+        Grid,
         Pyramid,
         Peaks,
     }
@@ -255,6 +258,7 @@ mod tests {
         let piles = [
             one_card(PileRef::Tableau(0)),
             one_card(PileRef::Tableau(1)),
+            one_card(PileRef::Tableau(5)),
             one_card(top_0),
             one_card(top_1),
         ];
@@ -266,15 +270,19 @@ mod tests {
             false,
             InterfaceSize::default(),
         );
-        if geometry.redeal.is_some() {
-            return Placing::Fans;
-        }
         let slot = |pile: PileRef| {
             geometry
                 .pile(pile)
                 .unwrap_or_else(|| panic!("no place for {pile:?}"))
                 .slot
         };
+        if geometry.redeal.is_some() {
+            return if slot(PileRef::Tableau(5)).y > slot(PileRef::Tableau(0)).y {
+                Placing::Grid
+            } else {
+                Placing::Fans
+            };
+        }
         if slot(PileRef::Tableau(0)) != slot(PileRef::Tableau(1)) {
             Placing::Columns
         } else if slot(top_1).x.saturating_sub(slot(top_0).x) == geometry.card.width {
@@ -297,6 +305,7 @@ mod tests {
             (GameFamily::TriPeaks, Placing::Peaks),
             (GameFamily::Canfield, Placing::Columns),
             (GameFamily::BelleLucie, Placing::Fans),
+            (GameFamily::MonteCarlo, Placing::Grid),
         ];
         for (family, expected) in table {
             assert_eq!(placing(family_ui(family).board), expected, "{family:?}");

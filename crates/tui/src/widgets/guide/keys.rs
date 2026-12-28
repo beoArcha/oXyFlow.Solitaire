@@ -2,7 +2,7 @@
 //! the key table, the mouse gestures and the goal of the game. Keys usable at this moment are
 //! marked with a symbol and drawn bold, so they stand out without color.
 
-use oxysol_core::Variant;
+use oxysol_core::{StockKind, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -25,6 +25,7 @@ const KEY_GAP: usize = 2;
 const MOUSE_CLICK: &str = "board.guide.mouse.click";
 const MOUSE_DOUBLE: &str = "board.guide.mouse.double_click";
 const MOUSE_STOCK: &str = "board.guide.mouse.stock";
+const MOUSE_CLOSE_GAPS: &str = "board.guide.mouse.close_gaps";
 const MOUSE_REDEAL: &str = "board.guide.mouse.redeal";
 const MOUSE_RIGHT: &str = "board.guide.mouse.right_click";
 
@@ -145,7 +146,11 @@ fn entries(
 fn mouse_gestures(variant: Variant, quick_move: bool) -> Vec<&'static str> {
     let mut gestures = vec![MOUSE_CLICK];
     gestures.extend(quick_move.then_some(MOUSE_DOUBLE));
-    gestures.extend(variant.has_stock().then_some(MOUSE_STOCK));
+    match variant.spec().stock {
+        StockKind::None => {}
+        StockKind::RefillGrid => gestures.push(MOUSE_CLOSE_GAPS),
+        StockKind::DrawToWaste | StockKind::DealRows => gestures.push(MOUSE_STOCK),
+    }
     gestures.extend(variant.has_redeal().then_some(MOUSE_REDEAL));
     gestures.push(MOUSE_RIGHT);
     gestures
@@ -316,7 +321,7 @@ mod tests {
 
     #[test]
     fn guide_entries_follow_variant_spec_for_runs_stock_and_waste() {
-        for variant in Variant::ALL {
+        for variant in Variant::DEFINED {
             let spec = variant.spec();
             let rows = entries(variant, true, true, WasteKey::Automatic, true);
             let has_label = |label: &str| rows.iter().any(|row| row.label == label);
@@ -341,8 +346,11 @@ mod tests {
                         "{variant:?}"
                     );
                 }
-                StockKind::DealRows | StockKind::RefillGrid => {
+                StockKind::DealRows => {
                     assert!(has_label("board.guide.deal_row"), "{variant:?}");
+                }
+                StockKind::RefillGrid => {
+                    assert!(has_label("board.guide.close_gaps"), "{variant:?}");
                 }
                 StockKind::DrawToWaste => {
                     assert!(has_label("board.guide.stock"), "{variant:?}");

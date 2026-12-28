@@ -1,6 +1,6 @@
 //! Turning the controller state into the highlights the board draws.
 
-use oxysol_core::{FoundationOrder, Game, Move, PileRef, PileSnapshot, Rank, Variant};
+use oxysol_core::{FoundationOrder, Game, Move, PileRef, PileSnapshot, Rank, StockKind, Variant};
 
 use super::Pick;
 use super::cursor::Cursor;
@@ -18,11 +18,15 @@ pub(super) fn completion(variant: Variant, piles: &[PileSnapshot]) -> Completion
     match variant.spec().foundation {
         FoundationOrder::KingDown => Completion::King,
         FoundationOrder::PairsToThirteen => Completion::Thirteen,
+        FoundationOrder::SameRankPairs => Completion::Pairs,
         FoundationOrder::BaseUp => base_rank(piles).map_or(Completion::Ace, Completion::Rank),
-        FoundationOrder::AceUp | FoundationOrder::None | FoundationOrder::SameRankPairs => {
-            Completion::Ace
-        }
+        FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
     }
+}
+
+/// Whether empty tableau slots of `variant` represent open grid gaps rather than empty columns.
+pub(super) fn hide_empty_tableau(variant: Variant) -> bool {
+    variant.spec().stock == StockKind::RefillGrid
 }
 
 /// Whether a single-stack reserve (`PileRef::Cell(0)`) should show its remaining card count.
@@ -127,17 +131,16 @@ mod tests {
 
     #[test]
     fn completion_follows_foundation_order_for_every_variant() {
-        for variant in Variant::ALL {
+        for variant in Variant::DEFINED {
             let piles = oxysol_core::deal(variant, 42).piles();
             let expected = match variant.spec().foundation {
                 FoundationOrder::KingDown => Completion::King,
                 FoundationOrder::PairsToThirteen => Completion::Thirteen,
+                FoundationOrder::SameRankPairs => Completion::Pairs,
                 FoundationOrder::BaseUp => {
                     Completion::Rank(base_rank(&piles).expect("base rank dealt"))
                 }
-                FoundationOrder::AceUp | FoundationOrder::None | FoundationOrder::SameRankPairs => {
-                    Completion::Ace
-                }
+                FoundationOrder::AceUp | FoundationOrder::None => Completion::Ace,
             };
             assert_eq!(completion(variant, &piles), expected, "{variant:?}");
         }

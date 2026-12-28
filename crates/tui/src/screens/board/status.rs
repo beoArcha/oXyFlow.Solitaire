@@ -1,7 +1,7 @@
 //! Localized messages of the last event, shown at the right end of the `Now:` row, and what a
 //! position shows.
 
-use oxysol_core::{Move, PileSnapshot};
+use oxysol_core::{Move, PileSnapshot, StockKind, Variant};
 
 use super::BoardScreen;
 use super::win_told::WinNote;
@@ -17,8 +17,13 @@ use crate::text::{clip, width as text_width};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 
 pub(super) const NO_TARGETS: &str = "board.status.no_targets";
-/// Pyramid: the chosen card is free, but no free card pairs with it.
+/// Pyramid / Thirteens: the chosen card is free, but no free card pairs with it.
 pub(super) const NO_PARTNER: &str = "board.status.no_partner";
+/// Same-rank grid games: the chosen card has no touching neighbour of the same rank.
+pub(super) const NO_SAME_RANK_PARTNER: &str = "board.status.no_same_rank_partner";
+/// Compacting grid games: no open gap can be closed or filled from the stock.
+pub(super) const NO_GAPS: &str = "board.status.no_gaps";
+pub(super) const GAPS_CLOSED: &str = "board.status.gaps_closed";
 pub(super) const NOTHING_TO_UNDO: &str = "board.status.nothing_to_undo";
 pub(super) const NOTHING_TO_REDO: &str = "board.status.nothing_to_redo";
 pub(super) const NO_HINT: &str = "board.status.no_hint";
@@ -46,8 +51,9 @@ pub(super) const ZOOM_SMALLEST: &str = "board.status.zoom_smallest";
 pub(super) const ZOOM_AUTO: &str = "board.status.zoom_auto";
 
 /// Localization key of the event announced after a move was played.
-pub(super) const fn done_of(mv: Move) -> &'static str {
+pub(super) fn done_of(variant: Variant, mv: Move) -> &'static str {
     match mv {
+        Move::Stock if variant.spec().stock == StockKind::RefillGrid => GAPS_CLOSED,
         Move::Stock => DEALT,
         Move::Redeal => REDEALT,
         Move::Transfer { .. } | Move::Extract { .. } => MOVED,
@@ -161,9 +167,11 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 23] = [
+const REFUSALS: [&str; 25] = [
     NO_TARGETS,
     NO_PARTNER,
+    NO_SAME_RANK_PARTNER,
+    NO_GAPS,
     NOTHING_TO_UNDO,
     NOTHING_TO_REDO,
     NO_HINT,

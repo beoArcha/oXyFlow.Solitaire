@@ -188,9 +188,12 @@ impl BoardScreen {
         if inside {
             return;
         }
+        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
+            return;
+        };
         let target = self
             .placed()
-            .and_then(|geometry| beside(&piles, geometry, self.cursor.pile, dir));
+            .and_then(|geometry| beside(variant, &piles, geometry, self.cursor.pile, dir));
         if let Some(pile) = target {
             self.cursor = Cursor { pile, depth: 1 };
         } else if steps_inside && dir == Dir::Down {
@@ -214,15 +217,18 @@ impl BoardScreen {
     }
 
     pub(super) fn keep_cursor_valid(&mut self) {
+        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
+            return;
+        };
         let piles = self.piles();
         let current = piles.iter().find(|s| s.pile == self.cursor.pile);
-        if let Some(snapshot) = current.filter(|s| focusable(s)) {
+        if let Some(snapshot) = current.filter(|s| focusable(variant, s)) {
             self.cursor.depth = self.cursor.depth.min(max_depth(snapshot));
             return;
         }
         let moved = self
             .placed()
-            .and_then(|geometry| closest(&piles, geometry, self.cursor.pile));
+            .and_then(|geometry| closest(variant, &piles, geometry, self.cursor.pile));
         if let Some(pile) = moved {
             self.cursor = Cursor { pile, depth: 1 };
         }

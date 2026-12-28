@@ -26,6 +26,7 @@ mod header;
 mod layout;
 mod locale_fit;
 mod low_vision;
+mod monte_carlo;
 mod mouse;
 mod moves;
 mod moves_panel;

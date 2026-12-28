@@ -2,11 +2,12 @@
 //! `{pile}: {what}`. A pile name is never the object of a verb, so a language can decline the rest
 //! of the sentence freely. The row is also what a screen reader reads.
 
-use oxysol_core::{Move, PileRef, PileSnapshot, Variant};
+use oxysol_core::{Move, PileRef, PileSnapshot, StockKind, Variant};
 
 use super::status::look_at;
 use crate::announce::{Look, look_text, pile_name, targets_text};
 use crate::i18n::{t, tf};
+use crate::layout::grid::GRID_COLS;
 
 const CARRYING_KEY: &str = "board.action.carrying";
 
@@ -70,6 +71,16 @@ pub(super) fn carrying(
 fn short_pile_name(variant: Variant, pile: PileRef) -> String {
     let ordinal = |index: u8| (u16::from(index) + 1).to_string();
     match pile {
+        PileRef::Tableau(index) if variant.spec().stock == StockKind::RefillGrid => {
+            let cols = u8::try_from(GRID_COLS).unwrap_or(5);
+            tf(
+                "board.name.pyramid_short",
+                &[
+                    ("row", &ordinal(index / cols)),
+                    ("position", &ordinal(index % cols)),
+                ],
+            )
+        }
         PileRef::Tableau(index) => tf("board.name.tableau_short", &[("number", &ordinal(index))]),
         PileRef::Foundation(index) => tf(
             "board.name.foundation_short",
@@ -117,6 +128,9 @@ pub(super) fn carrying_shorter(
 /// The row after a hint: the move it suggests, named in words.
 pub(super) fn hint(variant: Variant, piles: &[PileSnapshot], mv: Move) -> String {
     match mv {
+        Move::Stock if variant.spec().stock == StockKind::RefillGrid => {
+            t("board.action.hint_close_gaps").into_owned()
+        }
         Move::Stock => t("board.action.hint_stock").into_owned(),
         Move::Redeal => t("board.action.hint_redeal").into_owned(),
         Move::Transfer { from, to, count } => tf(

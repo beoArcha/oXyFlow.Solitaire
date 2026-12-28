@@ -33,7 +33,12 @@ impl BoardScreen {
             regions.button("seed", rect);
         }
         if let Some(rect) = self.redeal_rect() {
-            regions.button("redeal", rect);
+            let id = if self.is_refill_grid() {
+                "close_gaps"
+            } else {
+                "redeal"
+            };
+            regions.button(id, rect);
         }
     }
 }

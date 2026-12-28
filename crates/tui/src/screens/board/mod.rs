@@ -4,6 +4,7 @@
 
 mod assist;
 mod choices;
+mod close_gaps_slot;
 mod commands;
 #[cfg(feature = "dev")]
 mod control_targets;
@@ -150,7 +151,15 @@ impl BoardScreen {
         }
         marks.completion = marks::completion(session.variant(), &piles);
         marks.reserve_count = marks::reserve_count(session.variant(), &piles);
+        marks.hide_empty_tableau = marks::hide_empty_tableau(session.variant());
         marks
+    }
+
+    /// Whether the running game closes gaps in a grid and refills open slots from the stock.
+    pub(super) fn is_refill_grid(&self) -> bool {
+        self.session.as_ref().is_some_and(|session| {
+            session.variant().spec().stock == oxysol_core::StockKind::RefillGrid
+        })
     }
 
     /// Handles a key press mapped to `action`; the effect is for the application to apply.

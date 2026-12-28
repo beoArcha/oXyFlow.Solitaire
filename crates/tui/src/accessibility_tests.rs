@@ -31,7 +31,7 @@ use crate::widgets::overlay::TextDialog;
 
 const MAX_ROWS: usize = 32;
 
-const REJECTIONS: [&str; 15] = [
+const REJECTIONS: [&str; 16] = [
     "board.error.unsupported",
     "board.error.no_such_pile",
     "board.error.empty_source",
@@ -44,19 +44,23 @@ const REJECTIONS: [&str; 15] = [
     "board.error.count_out_of_range",
     "board.error.not_enough_space",
     "board.error.not_a_pair",
+    "board.error.not_same_rank",
     "board.error.blocked",
     "board.error.no_redeals_left",
     "board.error.merci_unavailable",
 ];
 
-const EVENTS: [&str; 7] = [
+const EVENTS: [&str; 10] = [
     "board.status.moved",
     "board.status.dealt",
+    "board.status.gaps_closed",
     "board.status.removed",
     "board.status.undone",
     "board.status.redone",
     "board.status.restarted",
     "board.status.no_partner",
+    "board.status.no_same_rank_partner",
+    "board.status.no_gaps",
 ];
 
 /// Rows of the main menu's language selector, whose arrows are not a focus marker of a list.

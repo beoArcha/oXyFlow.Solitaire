@@ -88,6 +88,20 @@ fn game_name(target: &StartTarget, requested: Option<&str>) -> String {
     }
 }
 
+/// Looks up a variant by slug across all defined variants (including hidden unfinished families),
+/// so developer bridge runs can open a hidden board before players see it in the menu or CLI.
+fn defined_from_slug(slug: &str) -> Option<Variant> {
+    Variant::DEFINED.into_iter().find(|variant| {
+        let rules = variant.rules();
+        rules.key().eq_ignore_ascii_case(slug)
+            || rules
+                .facts()
+                .aliases
+                .iter()
+                .any(|alias| alias.eq_ignore_ascii_case(slug))
+    })
+}
+
 /// Parses a `game` name (`"menu"`, `None`, or any variant slug).
 pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
     let Some(raw) = game else {
@@ -98,6 +112,7 @@ pub fn parse_game(game: Option<&str>) -> Result<StartTarget, ProtocolError> {
         return Ok(StartTarget::Menu);
     }
     Variant::from_slug(trimmed)
+        .or_else(|| defined_from_slug(trimmed))
         .map(StartTarget::Game)
         .ok_or_else(|| ProtocolError::InvalidGame {
             name: raw.to_owned(),

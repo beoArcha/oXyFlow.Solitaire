@@ -78,6 +78,7 @@ pub(crate) enum Reason {
     NoStock,
     NoPasses,
     NoDeals,
+    NoGaps,
     NoRedeals,
     MerciUnavailable,
     NoTarget,
@@ -88,6 +89,8 @@ pub(crate) enum Reason {
     NotEnoughSpace,
     NotAPair,
     NoPartner,
+    NotSameRank,
+    NoSameRank,
     InvalidSequence,
     TooManyCards,
     Blocked,
@@ -202,9 +205,12 @@ pub(crate) const fn board_entry(action: BoardInput) -> Option<&'static BoardEntr
 /// The single localization-key source for the stock action across Possible moves, `Do:` and the guide.
 pub(crate) const fn stock_label_key(stock: StockKind, surface: Surface) -> &'static str {
     match (stock, surface) {
-        (StockKind::DealRows | StockKind::RefillGrid, Surface::Panel) => "board.moves.label.deal",
-        (StockKind::DealRows | StockKind::RefillGrid, Surface::Do) => "board.action.deal_row",
-        (StockKind::DealRows | StockKind::RefillGrid, Surface::Guide) => "board.guide.deal_row",
+        (StockKind::DealRows, Surface::Panel) => "board.moves.label.deal",
+        (StockKind::DealRows, Surface::Do) => "board.action.deal_row",
+        (StockKind::DealRows, Surface::Guide) => "board.guide.deal_row",
+        (StockKind::RefillGrid, Surface::Panel) => "board.moves.label.close_gaps",
+        (StockKind::RefillGrid, Surface::Do) => "board.action.close_gaps",
+        (StockKind::RefillGrid, Surface::Guide) => "board.guide.close_gaps",
         (StockKind::DrawToWaste | StockKind::None, Surface::Panel) => {
             "board.moves.label.turn_stock"
         }

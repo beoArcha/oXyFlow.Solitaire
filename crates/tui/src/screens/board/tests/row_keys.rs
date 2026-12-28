@@ -28,9 +28,10 @@ fn stand_on(h: &mut Harness, pile: PileRef) {
 /// The rows of the drawn table from top to bottom, each left to right.
 fn rows(h: &Harness) -> Vec<Vec<PileRef>> {
     let geometry = placed(h);
+    let variant = session(h).variant();
     let mut rows: BTreeMap<u16, Vec<(u16, PileRef)>> = BTreeMap::new();
     let piles: Vec<PileSnapshot> = session(h).game().piles();
-    for snapshot in piles.iter().filter(|snapshot| focusable(snapshot)) {
+    for snapshot in piles.iter().filter(|snapshot| focusable(variant, snapshot)) {
         if let Some(pile) = geometry.pile(snapshot.pile) {
             let row = rows.entry(pile.slot.y).or_default();
             row.push((pile.slot.x, snapshot.pile));
@@ -108,7 +109,7 @@ fn pick_up(h: &mut Harness) -> bool {
 
 #[test]
 fn every_row_key_follows_the_drawn_rows_in_every_variant() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let mut h = start(variant, SEED);
         check_every_row_key(&mut h, &format!("{variant:?}"));
     }
@@ -117,7 +118,7 @@ fn every_row_key_follows_the_drawn_rows_in_every_variant() {
 #[test]
 fn every_row_key_works_with_a_card_in_hand() {
     let mut carried = Vec::new();
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let found = (0..40).find_map(|seed| {
             let mut h = start(variant, seed);
             pick_up(&mut h).then_some(h)
@@ -128,7 +129,7 @@ fn every_row_key_works_with_a_card_in_hand() {
         carried.push(variant);
         check_every_row_key(&mut h, &format!("{variant:?} with a card in hand"));
     }
-    let never: Vec<Variant> = Variant::ALL
+    let never: Vec<Variant> = Variant::DEFINED
         .into_iter()
         .filter(|variant| !carried.contains(variant))
         .collect();
@@ -137,7 +138,7 @@ fn every_row_key_works_with_a_card_in_hand() {
 
 #[test]
 fn a_row_key_leaves_the_moves_panel_for_the_board_in_every_variant() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         for (code, modifiers) in [
             (KeyCode::Up, KeyModifiers::SHIFT),
             (KeyCode::Down, KeyModifiers::SHIFT),
@@ -179,7 +180,7 @@ fn wide(variant: Variant) -> Harness {
 
 #[test]
 fn going_through_the_rows_and_back_ends_on_the_same_pile_in_every_variant() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let mut h = start(variant, SEED);
         let rows = rows(&h);
         for (index, row) in rows.iter().enumerate() {
