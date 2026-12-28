@@ -17,3 +17,4 @@
 - [TriPeaks](rules/tri_peaks.md) — Svuota i tre picchi sugli scarti giocando carte di un grado più alte o più basse.
 - [Canfield](rules/canfield.md) — Costruisci quattro basi dal grado iniziale; una riserva di 13 carte riempie le colonne vuote.
 - [La Belle Lucie](rules/belle_lucie.md) — Diciotto ventagli scoperti in ordine decrescente per seme, con due ridistribuzioni e merci facoltativo.
+- [Monte Carlo](rules/monte_carlo.md) — Elimina coppie vicine dello stesso grado in una griglia 5x5 e compatta dal mazzo.

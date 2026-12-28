@@ -221,17 +221,19 @@ fn default_budgets_are_set_for_every_variant_with_a_model() {
 
 #[test]
 fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes() {
-    let belle_lucie = Variant::BelleLucie;
-    assert!(!has_model(belle_lucie));
-    assert_eq!(SolveBudget::default_for(belle_lucie).nodes, 0);
-    let report = solve_report(belle_lucie, 1, SolveBudget::nodes(1_000));
-    assert_eq!(report.verdict, Verdict::Unknown);
-    assert_eq!(report.nodes, 0);
+    let unmodeled = [
+        Variant::BelleLucie,
+        Variant::MonteCarlo(crate::MonteCarloRules::Classic),
+    ];
+    for variant in unmodeled {
+        assert!(!has_model(variant), "{variant:?}");
+        assert_eq!(SolveBudget::default_for(variant).nodes, 0, "{variant:?}");
+        let report = solve_report(variant, 1, SolveBudget::nodes(1_000));
+        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
+        assert_eq!(report.nodes, 0, "{variant:?}");
+    }
 
-    for variant in Variant::ALL
-        .into_iter()
-        .filter(|&v| v != Variant::BelleLucie)
-    {
+    for variant in Variant::ALL.into_iter().filter(|v| !unmodeled.contains(v)) {
         assert!(has_model(variant), "{variant:?}");
     }
     for rules in [

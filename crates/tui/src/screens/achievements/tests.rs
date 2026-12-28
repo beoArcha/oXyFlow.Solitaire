@@ -292,7 +292,8 @@ fn all_offered_locales_fit_at_100_by_30_without_clipping() {
     );
     for locale in Locale::offered() {
         set_locale(locale);
-        let text = buffer_lines(&draw_screen(
+        screen.handle(&key(KeyCode::Home), Some(Nav::Home));
+        let top = buffer_lines(&draw_screen(
             &mut screen,
             100,
             30,
@@ -302,9 +303,24 @@ fn all_offered_locales_fit_at_100_by_30_without_clipping() {
         ))
         .join("\n");
         assert!(
-            !text.contains("..."),
-            "{locale:?} clipped at 100x30:\n{text}"
+            !top.contains("..."),
+            "{locale:?} clipped at 100x30 (top):\n{top}"
         );
+        screen.handle(&key(KeyCode::End), Some(Nav::End));
+        let bottom = buffer_lines(&draw_screen(
+            &mut screen,
+            100,
+            30,
+            &theme,
+            &glyphs,
+            &settings,
+        ))
+        .join("\n");
+        assert!(
+            !bottom.contains("..."),
+            "{locale:?} clipped at 100x30 (bottom):\n{bottom}"
+        );
+        let combined = format!("{top}\n{bottom}");
         for entry in REGISTRY {
             let name = achievement_name_key(entry.id())
                 .map(|k| t(&k).into_owned())
@@ -313,7 +329,7 @@ fn all_offered_locales_fit_at_100_by_30_without_clipping() {
                 .map(|k| t(&k).into_owned())
                 .unwrap_or_default();
             assert!(
-                text.contains(&name) && text.contains(&cond),
+                combined.contains(&name) && combined.contains(&cond),
                 "{locale:?} missing {name} / {cond}"
             );
         }

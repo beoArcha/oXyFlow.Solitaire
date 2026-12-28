@@ -41,6 +41,7 @@ golf = "Juega cartas de las columnas al descarte cuando sean un rango mayores o 
 tripeaks = "Despeja los tres picos al descarte jugando cartas un rango mayores o menores."
 canfield = "Construye cuatro bases desde un rango inicial; una reserva de 13 cartas llena las columnas vacías."
 belle_lucie = "Dieciocho abanicos boca arriba que bajan por palo, con dos repartos nuevos y merci opcional."
+monte_carlo = "Elimina parejas vecinas del mismo rango en una cuadrícula 5x5 y compacta desde el mazo."
 
 [seed]
 title_game = "Nueva partida con semilla: {game}"
@@ -100,6 +101,7 @@ golf = "Familia Golf"
 tri_peaks = "Familia TriPeaks"
 canfield = "Familia Canfield"
 belle_lucie = "Familia La Belle Lucie"
+monte_carlo = "Familia Monte Carlo"
 
 [search]
 label = "Buscar"

@@ -85,6 +85,10 @@ condition = "Gagne chaque variante de Canfield"
 name = "Famille La Belle Lucie gagnée"
 condition = "Gagne chaque variante de La Belle Lucie"
 
+[item.monte_carlo_family_won]
+name = "Famille Monte Carlo gagnée"
+condition = "Gagne chaque variante de Monte Carlo"
+
 [item.every_variant_started]
 name = "Toutes les variantes commencées"
 condition = "Commence chaque variante au moins une fois"

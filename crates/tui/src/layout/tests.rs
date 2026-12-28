@@ -468,7 +468,10 @@ fn games_without_cells_keep_their_uniform_gaps() {
     for variant in Variant::ALL {
         if matches!(
             variant,
-            Variant::FreeCell(_) | Variant::Pyramid(_) | Variant::BelleLucie
+            Variant::FreeCell(_)
+                | Variant::Pyramid(_)
+                | Variant::BelleLucie
+                | Variant::MonteCarlo(_)
         ) {
             continue;
         }

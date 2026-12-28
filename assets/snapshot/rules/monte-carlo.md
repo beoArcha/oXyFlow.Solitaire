@@ -1,0 +1,16 @@
+Monte Carlo
+
+Goal: remove all 52 cards in touching pairs of the same rank.
+
+Layout: 25 cards are dealt face up into a 5x5 grid (`T1` to `T25` in reading order, left to
+right and row by row). The other 27 cards wait face down in the stock (`S`). Removed pairs
+collect in `F1`. There is no waste pile.
+
+Moves:
+- Pick a card in the grid and a touching card of the same rank to remove both (`T3-T8`).
+  Cards touch horizontally, vertically or diagonally at a corner.
+- Close the gaps (`S`) at any time after removing at least one pair: the remaining cards
+  shift up in reading order and the stock refills the empty slots at the end. One pass only;
+  once the stock is empty, `S` still closes gaps while cards can shift up.
+
+Winning: all 52 cards removed (all 52 in `F1`, grid and stock empty).

@@ -41,6 +41,7 @@ golf = "Speel kaarten van de kolommen op de aflegstapel als ze één rang hoger 
 tripeaks = "Ruim de drie pieken op de aflegstapel op met kaarten één rang hoger of lager."
 canfield = "Bouw vier basisstapels op vanaf een startrang; een reserve van 13 kaarten vult lege kolommen."
 belle_lucie = "Achttien open waaiers aflopend per kleur, met twee herdelingen en optionele merci."
+monte_carlo = "Verwijder aangrenzende paren van dezelfde rang in een 5x5-raster en sluit aan vanaf de stapel."
 
 
 [seed]
@@ -101,6 +102,7 @@ golf = "Golf-familie"
 tri_peaks = "TriPeaks-familie"
 canfield = "Canfield-familie"
 belle_lucie = "La Belle Lucie-familie"
+monte_carlo = "Monte Carlo-familie"
 
 [search]
 label = "Zoeken"

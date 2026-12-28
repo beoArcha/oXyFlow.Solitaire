@@ -11,7 +11,8 @@ use oxysol_core::{GameFamily, Variant};
 
 use self::pages::Page;
 use self::pages::data::{
-    BELLE_LUCIE, CANFIELD, FREECELL, GOLF, KLONDIKE, PYRAMID, SCORPION, SPIDER, TRIPEAKS, YUKON,
+    BELLE_LUCIE, CANFIELD, FREECELL, GOLF, KLONDIKE, MONTE_CARLO, PYRAMID, SCORPION, SPIDER,
+    TRIPEAKS, YUKON,
 };
 use crate::layout::{
     BoardLayout, ColumnsLayout, FansLayout, GridLayout, PeaksLayout, PyramidLayout,
@@ -112,7 +113,7 @@ const BELLE_LUCIE_UI: FamilyUi = FamilyUi {
 const MONTE_CARLO_UI: FamilyUi = FamilyUi {
     popular: false,
     board: &GridLayout,
-    page: &PYRAMID,
+    page: &MONTE_CARLO,
 };
 
 /// The interface entry of `family`: one exhaustive table of the families.
@@ -222,6 +223,7 @@ mod tests {
             (GameFamily::TriPeaks, false),
             (GameFamily::Canfield, false),
             (GameFamily::BelleLucie, false),
+            (GameFamily::MonteCarlo, false),
         ];
         for (family, popular) in table {
             assert_eq!(family_ui(family).popular, popular, "{family:?}");
@@ -337,6 +339,10 @@ mod tests {
             (
                 GameFamily::BelleLucie,
                 "Seventeen fans hold three face-up cards",
+            ),
+            (
+                GameFamily::MonteCarlo,
+                "Twenty-five face-up cards form a 5x5 grid",
             ),
         ];
         for (family, sentence) in table {

@@ -17,3 +17,4 @@
 - [TriPeaks](rules/tri_peaks.md) — Limpe os três picos no descarte jogando cartas um valor acima ou abaixo.
 - [Canfield](rules/canfield.md) — Monte quatro fundações a partir do valor base; uma reserva de 13 cartas preenche colunas vazias.
 - [La Belle Lucie](rules/belle_lucie.md) — Dezoito leques abertos descendo no mesmo naipe, com duas redistribuições e merci opcional.
+- [Monte Carlo](rules/monte_carlo.md) — Remova pares vizinhos de mesmo valor numa grade 5x5 e compacte com cartas do monte.

@@ -38,6 +38,7 @@ golf = "ゴルフ"
 tri_peaks = "トライピークス"
 canfield = "キャンフィールド"
 belle_lucie = "ラ・ベル・ルーシー"
+monte_carlo = "モンテカルロ"
 
 [settings]
 title = "設定"

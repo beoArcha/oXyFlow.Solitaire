@@ -41,6 +41,7 @@ golf = "Spiele Spaltenkarten auf den Ablagestapel, wenn sie einen Rang höher od
 tripeaks = "Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang höher oder tiefer."
 canfield = "Baue vier Ablagen ab einem Startrang auf; eine 13-Karten-Reserve füllt leere Spalten."
 belle_lucie = "Achtzehn offene Fächer absteigend in Farbe, mit zwei Neuausteilungen und optionalem Merci."
+monte_carlo = "Räume benachbarte Paare gleichen Rangs im 5x5-Raster ab und rücke vom Talon auf."
 
 [seed]
 title_game = "Neues Spiel mit Seed: {game}"
@@ -100,6 +101,7 @@ golf = "Golf-Familie"
 tri_peaks = "TriPeaks-Familie"
 canfield = "Canfield-Familie"
 belle_lucie = "La-Belle-Lucie-Familie"
+monte_carlo = "Monte-Carlo-Familie"
 
 [search]
 label = "Suchen"

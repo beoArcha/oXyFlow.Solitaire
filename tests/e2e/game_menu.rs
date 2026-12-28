@@ -10,8 +10,8 @@ use tempfile::TempDir;
 use crate::support::board::KLONDIKE_ONE_LABEL;
 use crate::support::harness::{Harness, Setup};
 
-/// Every row of the list: ten families, their games, and a star before the popular ones.
-const ROWS: [&str; 33] = [
+/// Every row of the list: eleven families, their games, and a star before the popular ones.
+const ROWS: [&str; 35] = [
     "[-] Klondike family",
     "· * Klondike, Draw 1",
     "· * Klondike, Draw 3",
@@ -45,6 +45,8 @@ const ROWS: [&str; 33] = [
     "· Canfield",
     "[-] La Belle Lucie family",
     "· La Belle Lucie",
+    "[-] Monte Carlo family",
+    "· Monte Carlo",
 ];
 
 const UNDO_ON: &str = "Undo (u): [On] Off";
@@ -133,17 +135,18 @@ fn j_gsl_01_the_keys_walk_the_whole_list_and_the_focus_stays_in_view() {
         assert_eq!(focused(&mut h), *row);
     }
 
+    let last = ROWS.len() - 1;
     h.press(KeyCode::End);
-    assert_eq!(focused(&mut h), ROWS[32]);
+    assert_eq!(focused(&mut h), ROWS[last]);
     assert_eq!(
         shown_rows(&mut h).last().map(String::as_str),
-        Some(ROWS[32])
+        Some(ROWS[last])
     );
     h.press(KeyCode::PageUp);
     let paged = focused(&mut h);
-    assert!(ROWS[1..32].contains(&paged.as_str()), "{paged}");
+    assert!(ROWS[1..last].contains(&paged.as_str()), "{paged}");
     h.press(KeyCode::PageDown);
-    assert_eq!(focused(&mut h), ROWS[32]);
+    assert_eq!(focused(&mut h), ROWS[last]);
     h.press(KeyCode::Home);
     assert_eq!(focused(&mut h), ROWS[1]);
     assert_eq!(shown_rows(&mut h)[0], ROWS[0]);
@@ -175,7 +178,7 @@ fn j_gsl_01_the_wheel_and_the_scrollbar_scroll_the_list() {
     h.mouse(MouseEventKind::Up(MouseButton::Left), bottom);
     assert_eq!(
         shown_rows(&mut h).last().map(String::as_str),
-        Some(ROWS[32])
+        Some(ROWS[ROWS.len() - 1])
     );
     focused(&mut h);
 

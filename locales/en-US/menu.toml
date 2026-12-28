@@ -41,6 +41,7 @@ golf = "Play column cards onto the waste when they are one rank higher or lower.
 tripeaks = "Clear the three peaks onto the waste by playing cards one rank higher or lower."
 canfield = "Build four foundations up from a base rank; a 13-card reserve feeds empty columns."
 belle_lucie = "Eighteen face-up fans built down in suit, with two redeals and optional merci."
+monte_carlo = "Remove touching pairs of the same rank in a 5x5 grid, then close the gaps from the stock."
 
 
 [seed]
@@ -101,6 +102,7 @@ golf = "Golf family"
 tri_peaks = "TriPeaks family"
 canfield = "Canfield family"
 belle_lucie = "La Belle Lucie family"
+monte_carlo = "Monte Carlo family"
 
 [search]
 label = "Search"

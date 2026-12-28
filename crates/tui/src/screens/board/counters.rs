@@ -28,8 +28,12 @@ pub(super) fn stock_text_of(status: &StockStatus, stock_len: usize) -> String {
     }
 }
 
-/// The stock counter of a running game, `None` for a game without a stock.
+/// The stock counter of a running game, `None` for a game without a stock or a one-pass grid
+/// refill stock where a pass counter has no meaning.
 pub(super) fn stock_text(session: &Session) -> Option<String> {
+    if session.variant().spec().stock == StockKind::RefillGrid {
+        return None;
+    }
     let status = session.game().stock_status()?;
     Some(stock_text_of(&status, pile_len(session, PileRef::Stock)))
 }

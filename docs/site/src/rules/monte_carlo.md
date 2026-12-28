@@ -1,0 +1,35 @@
+# Monte Carlo
+
+## Goal
+
+Remove all 52 cards in touching pairs of the same rank.
+
+## Layout
+
+- Twenty-five face-up cards form a 5x5 grid. The remaining 27 cards wait face down in the stock.
+- Removed pairs collect in the removed pile beside the grid. There is no waste pile and only one pass through the stock.
+
+## Moves
+
+- Pick any card, then pick a touching card of the same rank to remove both. Cards touch horizontally, vertically or diagonally at a corner.
+- Any time after removing at least one pair, press s or click the stock or the Close gaps button to close the gaps.
+- Closing the gaps shifts every remaining card up in reading order (left to right, row by row) and fills the empty end slots from the stock.
+- Once the stock is empty you can still close the gaps to bring remaining cards together, until all 52 cards are gone or no pairs touch.
+
+## Controls
+
+- **Left/Right/Up/Down** — Move the cursor. Up and Down also choose a card inside a column.
+- **Enter / Space** — Pick a card, then pick a touching card to remove the pair.
+- **Esc** — Cancel the cards you picked up, or leave the game.
+- **s** — Close the gaps in reading order and refill the grid from the stock.
+- **a** — Send the cards under the cursor to the best target.
+- **u / Ctrl+Z** — Take back the last move.
+- **h** — Highlight a move you can make.
+
+With the mouse: click a card, then click a touching match; double-click removes a pair when it has one match. Click the stock or the Close gaps button to close the gaps.
+
+## Tips
+
+- Check whether removing one more pair before closing the gaps brings another matching pair together after the shift.
+- When three cards of the same rank touch, look at which two leave the third beside another match once the gaps close.
+- Stuck? Press h for a hint, or u to take a move back.

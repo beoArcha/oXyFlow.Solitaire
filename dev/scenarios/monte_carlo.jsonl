@@ -1,0 +1,17 @@
+{"cmd":"start","game":"monte_carlo","seed":12345,"include_state":false}
+{"cmd":"snapshot","name":"board","include_text":false,"include_state":false}
+{"cmd":"key","key":"o","include_state":false}
+{"cmd":"snapshot","name":"quick-options","include_text":false,"include_state":false}
+{"cmd":"key","key":"Esc","include_state":false}
+{"cmd":"start","game":"monte_carlo","seed":1,"include_state":false}
+{"cmd":"key","key":"Right","include_state":false}
+{"cmd":"key","key":"Right","include_state":false}
+{"cmd":"key","key":"Right","include_state":false}
+{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"snapshot","name":"picked","include_text":false,"include_state":false}
+{"cmd":"key","key":"Right","include_state":false}
+{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"snapshot","name":"gaps","include_text":false,"include_state":false}
+{"cmd":"key","key":"s","include_state":false}
+{"cmd":"snapshot","name":"after-close","include_text":false,"include_state":false}
+{"cmd":"quit"}

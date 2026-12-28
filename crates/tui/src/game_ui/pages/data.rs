@@ -3,14 +3,15 @@
 
 use super::Page;
 use super::controls::{
-    BACK, DEAL, DEAL_SCORPION, HINT, NAVIGATE, QUICK_MOVE, REDEAL, RUN, SELECT, SELECT_PAIR, STOCK,
-    UNDO, WASTE_QUICK_MOVE, WINNABLE,
+    BACK, CLOSE_GAPS, DEAL, DEAL_SCORPION, HINT, NAVIGATE, QUICK_MOVE, REDEAL, RUN, SELECT,
+    SELECT_PAIR, SELECT_TOUCHING_PAIR, STOCK, UNDO, WASTE_QUICK_MOVE, WINNABLE,
 };
 
 const MOUSE_NOTE: &str = "rules.control.mouse";
 const MOUSE_NOTE_NO_STOCK: &str = "rules.control.mouse_no_stock";
 const MOUSE_NOTE_YUKON: &str = "rules.control.mouse_yukon";
 const MOUSE_NOTE_BELLE_LUCIE: &str = "rules.control.mouse_belle_lucie";
+const MOUSE_NOTE_MONTE_CARLO: &str = "rules.control.mouse_monte_carlo";
 
 pub(crate) const KLONDIKE: Page = Page {
     goal: &["rules.klondike.goal"],
@@ -286,4 +287,30 @@ pub(crate) const BELLE_LUCIE: Page = Page {
     controls: &[NAVIGATE, SELECT, BACK, REDEAL, QUICK_MOVE, UNDO, HINT],
     controls_note: MOUSE_NOTE_BELLE_LUCIE,
     tips: &["rules.belle_lucie.tips_1", "rules.belle_lucie.tips_2"],
+};
+
+pub(crate) const MONTE_CARLO: Page = Page {
+    goal: &["rules.monte_carlo.goal"],
+    layout: &["rules.monte_carlo.layout_1", "rules.monte_carlo.layout_2"],
+    moves: &[
+        "rules.monte_carlo.moves_1",
+        "rules.monte_carlo.moves_2",
+        "rules.monte_carlo.moves_3",
+        "rules.monte_carlo.moves_4",
+    ],
+    controls: &[
+        NAVIGATE,
+        SELECT_TOUCHING_PAIR,
+        BACK,
+        CLOSE_GAPS,
+        QUICK_MOVE,
+        UNDO,
+        HINT,
+    ],
+    controls_note: MOUSE_NOTE_MONTE_CARLO,
+    tips: &[
+        "rules.monte_carlo.tips_1",
+        "rules.monte_carlo.tips_2",
+        "rules.monte_carlo.tips_3",
+    ],
 };

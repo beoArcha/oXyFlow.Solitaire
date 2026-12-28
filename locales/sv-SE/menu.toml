@@ -41,6 +41,7 @@ golf = "Spela kolumnkort till kasthögen när de är en valör högre eller läg
 tripeaks = "Rensa de tre topparna till kasthögen genom att spela kort en valör högre eller lägre."
 canfield = "Bygg fyra grundhögar uppåt från en basvalör; en reserv på 13 kort fyller tomma kolumner."
 belle_lucie = "Arton uppåtvända solfjädrar byggda nedåt i färg, med två omdelningar och valfri merci."
+monte_carlo = "Ta bort angränsande par med samma valör i ett 5x5-rutnät och skjut ihop från talongen."
 
 
 [seed]
@@ -101,6 +102,7 @@ golf = "Golf-familjen"
 tri_peaks = "TriPeaks-familjen"
 canfield = "Canfield-familjen"
 belle_lucie = "La Belle Lucie-familjen"
+monte_carlo = "Monte Carlo-familjen"
 
 [search]
 label = "Sök"

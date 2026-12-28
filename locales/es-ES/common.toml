@@ -38,6 +38,7 @@ golf = "Golf"
 tri_peaks = "TriPeaks"
 canfield = "Canfield"
 belle_lucie = "La Belle Lucie"
+monte_carlo = "Monte Carlo"
 
 [settings]
 title = "Ajustes"
