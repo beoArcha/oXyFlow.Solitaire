@@ -202,9 +202,9 @@ fn removed_positions_are_skipped_and_the_cursor_leaves_them() {
     h.lines();
     let piles = session(&h).game().piles();
     let geometry = placed(&h);
-    for snapshot in piles.iter().filter(|s| focusable(s)) {
+    for snapshot in piles.iter().filter(|s| focusable(RELAXED, s)) {
         for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-            let next = nearest(&piles, &geometry, snapshot.pile, dir);
+            let next = nearest(RELAXED, &piles, &geometry, snapshot.pile, dir);
             assert_ne!(next, Some(position(6, 4)));
             assert_ne!(next, Some(position(6, 5)));
         }
@@ -216,7 +216,7 @@ fn focusable_cursor(h: &Harness) -> bool {
     piles
         .iter()
         .find(|s| s.pile == board(h).cursor.pile)
-        .is_some_and(focusable)
+        .is_some_and(|s| focusable(RELAXED, s))
 }
 
 #[test]

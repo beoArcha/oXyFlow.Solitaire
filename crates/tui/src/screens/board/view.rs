@@ -3,7 +3,7 @@
 //! framed guide and possible moves panels, and the two rows of the controls strip.
 //! Geometry comes from [`layout`], so the mouse sees the same board that is drawn.
 
-use oxysol_core::Session;
+use oxysol_core::{Move, Session, StockKind};
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
@@ -30,6 +30,7 @@ pub(super) struct Scene<'a> {
     pub facts: Option<&'a Facts>,
     pub undo_allowed: bool,
     pub marks: &'a Marks,
+    pub hint: Option<Move>,
     pub event: Option<&'a Event>,
     pub covered: bool,
     pub guidance: Option<&'a Guidance>,
@@ -64,6 +65,7 @@ fn draw_board(
     session: &Session,
     geometry: &layout::BoardGeometry,
     marks: &Marks,
+    hint: Option<Move>,
     ctx: &ViewCtx<'_>,
 ) {
     let piles = session.game().piles();
@@ -73,8 +75,14 @@ fn draw_board(
     }
     #[cfg(feature = "dev")]
     record_board_trace(geometry, body);
-    if let (Some(rect), Some(status)) = (geometry.redeal, session.game().redeal_status()) {
-        super::redeal_slot::draw(frame.buffer_mut(), rect, status, ctx);
+    if let Some(rect) = geometry.redeal {
+        if let Some(status) = session.game().redeal_status() {
+            super::redeal_slot::draw(frame.buffer_mut(), rect, status, ctx);
+        } else if session.variant().spec().stock == StockKind::RefillGrid {
+            let active = session.legal_moves().contains(&Move::Stock);
+            let hinted = hint == Some(Move::Stock);
+            super::close_gaps_slot::draw(frame.buffer_mut(), rect, active, hinted, ctx);
+        }
     }
     aura::draw(frame.buffer_mut(), body, geometry, marks, ctx);
 }
@@ -174,7 +182,15 @@ pub(super) fn render(
     if let (Some(session), Some(geometry)) =
         (scene.session.filter(|_| !scene.covered), scene.geometry)
     {
-        draw_board(frame, parts.body, session, geometry, scene.marks, &table);
+        draw_board(
+            frame,
+            parts.body,
+            session,
+            geometry,
+            scene.marks,
+            scene.hint,
+            &table,
+        );
     }
     #[cfg(feature = "dev")]
     let board_has_focus = !scene.covered
@@ -234,6 +250,7 @@ pub(super) fn draw(
         facts: facts.as_ref(),
         undo_allowed: board.undo_allowed,
         marks: &board.marks(),
+        hint: board.hint,
         event: event.as_ref(),
         covered: board.covered,
         guidance: guidance.as_ref(),

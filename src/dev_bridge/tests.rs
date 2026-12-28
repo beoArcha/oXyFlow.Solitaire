@@ -530,3 +530,34 @@ fn export_logs_no_warning_again() {
         .count();
     assert_eq!(warnings, 1, "{content}");
 }
+
+#[test]
+fn dev_bridge_can_open_hidden_monte_carlo_while_describe_keeps_it_hidden() {
+    assert!(oxysol_core::Variant::from_slug("monte_carlo").is_none());
+    let responses = drive(&[
+        r#"{"cmd":"describe"}"#,
+        r#"{"cmd":"start","game":"monte_carlo","seed":1,"cols":100,"rows":30}"#,
+        r#"{"cmd":"start","game":"monte_carlo","seed":1,"cols":160,"rows":50}"#,
+    ]);
+    let games = responses[0]["offered"]["games"].as_array().unwrap();
+    assert!(
+        !games.iter().any(|g| g.as_str() == Some("monte_carlo")),
+        "hidden variant must stay out of describe: {games:?}"
+    );
+    for idx in [1, 2] {
+        assert_eq!(responses[idx]["ok"], true, "{}", responses[idx]);
+        assert_eq!(
+            responses[idx]["warnings"].as_array().unwrap().len(),
+            0,
+            "layout warnings: {}",
+            responses[idx]["warnings"]
+        );
+        let targets = responses[idx]["state"]["targets"].as_array().unwrap();
+        assert!(
+            targets
+                .iter()
+                .any(|t| t["id"].as_str() == Some("close_gaps")),
+            "close_gaps button exposed as click target: {targets:?}"
+        );
+    }
+}

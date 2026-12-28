@@ -14,6 +14,7 @@ mod column_fit_tests;
 mod columns;
 mod fan;
 mod fans;
+pub(crate) mod grid;
 #[cfg(test)]
 mod hit_tests;
 #[cfg(test)]
@@ -95,7 +96,8 @@ pub struct BoardGeometry {
     /// The interface size step the layout resolved for this geometry.
     pub scale: InterfaceSize,
     pub piles: Vec<PileGeometry>,
-    /// Clickable redeal button slot placed by layouts whose game redeals without a stock pile.
+    /// Clickable board-action button slot placed by layouts whose game offers one (redeal in fan
+    /// layouts, close-gaps in grid layouts).
     pub redeal: Option<Rect>,
     /// What the pane had to show whole, as it was placed before the pane cut it: the cards or the
     /// empty slot of each pile, then the redeal button.
@@ -217,6 +219,10 @@ pub struct PeaksLayout;
 /// The horizontal fans layout: foundations and a redeal slot above a 6×3 grid of sideways fans.
 pub struct FansLayout;
 
+/// The 5×5 grid layout: stock and close-gaps button on the left, a centered grid, and removed
+/// cards on the right.
+pub struct GridLayout;
+
 impl BoardLayout for ColumnsLayout {
     fn compute(
         &self,
@@ -270,6 +276,20 @@ impl BoardLayout for FansLayout {
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
         fans::compute(piles, room.area, limit, wider_fan, interface_size)
+    }
+}
+
+impl BoardLayout for GridLayout {
+    fn compute(
+        &self,
+        _variant: Variant,
+        piles: &[PileSnapshot],
+        room: Room,
+        limit: Option<CardSize>,
+        wider_fan: bool,
+        interface_size: InterfaceSize,
+    ) -> BoardGeometry {
+        grid::compute(piles, room, limit, wider_fan, interface_size)
     }
 }
 

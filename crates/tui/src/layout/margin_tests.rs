@@ -74,6 +74,13 @@ fn the_peaks_keep_the_margin_at_the_smallest_size() {
 }
 
 #[test]
+fn the_grid_keeps_the_margin_at_the_smallest_size() {
+    keeps_the_margin_on_the_smallest_boards(Variant::MonteCarlo(
+        oxysol_core::MonteCarloRules::Classic,
+    ));
+}
+
+#[test]
 fn a_thick_margin_turns_thin_before_the_card_gets_smaller() {
     let large = CardSize::new(11, 9);
     let smaller = CardSize::new(9, 7);
@@ -114,7 +121,7 @@ fn assert_room_for_an_aura(variant: Variant, screen: Rect, size: InterfaceSize) 
 #[test]
 fn every_board_of_every_supported_size_has_room_for_an_aura() {
     for (width, height) in [(100, 30), (120, 40), (130, 40), (160, 50), (200, 60)] {
-        for variant in Variant::ALL {
+        for variant in Variant::DEFINED {
             for size in InterfaceSize::ALL {
                 assert_room_for_an_aura(variant, Rect::new(0, 0, width, height), size);
             }

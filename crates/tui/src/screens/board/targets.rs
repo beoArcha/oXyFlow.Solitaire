@@ -34,7 +34,7 @@ fn pile_target(
     place: &PileGeometry,
     geometry: &BoardGeometry,
 ) -> Option<Target> {
-    if !focusable(pile) {
+    if !focusable(variant, pile) {
         return None;
     }
     let hit = Hit {

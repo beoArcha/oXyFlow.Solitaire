@@ -110,8 +110,11 @@ impl BoardScreen {
             return;
         }
         self.panel_focus = None;
+        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
+            return;
+        };
         let piles = self.piles();
-        let Some((pile, wrapped)) = cycle_edge(&piles, self.cursor.pile, forward) else {
+        let Some((pile, wrapped)) = cycle_edge(variant, &piles, self.cursor.pile, forward) else {
             return;
         };
         if wrapped && self.moves_shown() && entries > 0 {
@@ -122,8 +125,11 @@ impl BoardScreen {
     }
 
     fn enter_piles(&mut self, forward: bool) {
+        let Some(variant) = self.session.as_ref().map(|session| session.variant()) else {
+            return;
+        };
         let piles = self.piles();
-        if let Some(pile) = end_pile(&piles, !forward) {
+        if let Some(pile) = end_pile(variant, &piles, !forward) {
             self.cursor = Cursor { pile, depth: 1 };
         }
     }

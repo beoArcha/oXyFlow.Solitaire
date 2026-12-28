@@ -2,9 +2,10 @@
 //! cards, what a position shows and how many targets a pick has. The `Now:` row of the controls
 //! strip is made of them; no color and no symbols, so the text reads the same to a screen reader.
 
-use oxysol_core::{Card, PileRef, Rank, Suit, Variant};
+use oxysol_core::{Card, PileRef, Rank, StockKind, Suit, Variant};
 
 use crate::i18n::{t, tf, tn};
+use crate::layout::grid::GRID_COLS;
 
 /// What the focused position shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,6 +21,16 @@ pub fn pile_name(variant: Variant, pile: PileRef) -> String {
         PileRef::Stock => t("board.name.stock").into_owned(),
         PileRef::Waste => t("board.name.waste").into_owned(),
         PileRef::Foundation(index) => tf("board.name.foundation", &[("number", &ordinal(index))]),
+        PileRef::Tableau(index) if variant.spec().stock == StockKind::RefillGrid => {
+            let cols = u8::try_from(GRID_COLS).unwrap_or(5);
+            tf(
+                "board.name.pyramid",
+                &[
+                    ("row", &ordinal(index / cols)),
+                    ("position", &ordinal(index % cols)),
+                ],
+            )
+        }
         PileRef::Tableau(index) => tf("board.name.tableau", &[("number", &ordinal(index))]),
         PileRef::Cell(index) if variant.has_reserve() => {
             tf("board.name.reserve", &[("number", &ordinal(index))])

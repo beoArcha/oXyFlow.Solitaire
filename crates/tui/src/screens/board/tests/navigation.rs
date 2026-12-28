@@ -122,7 +122,7 @@ fn freecell_moves_between_the_top_row_and_the_columns() {
 
 #[test]
 fn every_pile_is_reachable_by_arrows_in_every_variant() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let h = start(variant, 3);
         let piles = session(&h).game().piles();
         let geometry = placed(&h);
@@ -130,7 +130,7 @@ fn every_pile_is_reachable_by_arrows_in_every_variant() {
         let mut frontier = reached.clone();
         while let Some(from) = frontier.pop() {
             for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-                let next = beside(&piles, &geometry, from, dir);
+                let next = beside(variant, &piles, &geometry, from, dir);
                 if let Some(next) = next.filter(|next| !reached.contains(next)) {
                     reached.push(next);
                     frontier.push(next);
@@ -139,7 +139,7 @@ fn every_pile_is_reachable_by_arrows_in_every_variant() {
         }
         let focusable = piles
             .iter()
-            .filter(|snapshot| crate::screens::board::cursor::focusable(snapshot))
+            .filter(|snapshot| crate::screens::board::cursor::focusable(variant, snapshot))
             .count();
         assert_eq!(reached.len(), focusable, "{variant:?}");
     }

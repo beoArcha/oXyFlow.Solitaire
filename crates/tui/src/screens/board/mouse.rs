@@ -104,7 +104,12 @@ impl BoardScreen {
                 return self.dispatch(BoardInput::Command(BoardCommand::CopySeed));
             }
             if on(self.redeal_rect()) {
-                return self.dispatch(BoardInput::Command(BoardCommand::Redeal));
+                let cmd = if self.is_refill_grid() {
+                    BoardCommand::Stock
+                } else {
+                    BoardCommand::Redeal
+                };
+                return self.dispatch(BoardInput::Command(cmd));
             }
             return self.press(cell, ctx.now);
         }
@@ -239,6 +244,7 @@ impl BoardScreen {
     }
 
     fn spot_at(&self, cell: (u16, u16)) -> Option<Spot> {
+        let variant = self.session.as_ref()?.variant();
         let piles = self.piles();
         let geometry = self.placed()?;
         let hit = geometry.hit(cell.0, cell.1)?;
@@ -249,7 +255,7 @@ impl BoardScreen {
                 depth: depth_of(snapshot, index),
                 card: Some(snapshot.cards.get(index)?.card.id),
             }),
-            None if focusable(snapshot) => Some(Spot {
+            None if focusable(variant, snapshot) => Some(Spot {
                 pile: hit.pile,
                 depth: 1,
                 card: None,

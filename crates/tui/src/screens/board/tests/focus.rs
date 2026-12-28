@@ -46,13 +46,13 @@ fn tab_visits_every_pile_once_and_wraps_to_the_start() {
 
 #[test]
 fn tab_visits_every_focusable_pile_of_every_game_once_and_wraps() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let mut h = start(variant, 9);
         let first = cursor(&h).0;
         let count = board(&h)
             .piles()
             .iter()
-            .filter(|snapshot| focusable(snapshot))
+            .filter(|snapshot| focusable(variant, snapshot))
             .count();
         let mut visited = Vec::new();
         for _ in 0..count {

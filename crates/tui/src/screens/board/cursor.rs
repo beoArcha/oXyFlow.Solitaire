@@ -1,6 +1,6 @@
 //! The cursor: a pile and a depth inside it, and movement between piles by geometry.
 
-use oxysol_core::{PileRef, PileSnapshot};
+use oxysol_core::{PileRef, PileSnapshot, StockKind, Variant};
 use ratatui::layout::Rect;
 
 use crate::action::Nav;
@@ -47,9 +47,12 @@ pub(super) struct Cursor {
     pub depth: usize,
 }
 
-/// Whether the cursor may rest on the pile: every pile except an empty Pyramid position.
-pub(super) fn focusable(snapshot: &PileSnapshot) -> bool {
-    !snapshot.cards.is_empty() || !snapshot.pile.is_pyramid()
+/// Whether the cursor may rest on the pile: every pile except an empty Pyramid position or an
+/// empty slot in a compacting grid.
+pub(super) fn focusable(variant: Variant, snapshot: &PileSnapshot) -> bool {
+    !snapshot.cards.is_empty()
+        || (!snapshot.pile.is_pyramid()
+            && !(variant.spec().stock == StockKind::RefillGrid && snapshot.pile.is_tableau()))
 }
 
 /// How deep the focus may reach into the pile: the face-up cards of a column, else one.
@@ -150,7 +153,7 @@ const ROW_WEIGHT: i32 = 2;
 /// Penalty multiplier for distance perpendicular to the movement axis.
 const OFF_AXIS_WEIGHT: i32 = 4;
 
-fn cost(from: (i32, i32), to: (i32, i32), dir: Dir) -> Option<i32> {
+fn cost(from: (i32, i32), to: (i32, i32), dir: Dir) -> Option<(i32, i32)> {
     let (dx, dy) = (to.0 - from.0, (to.1 - from.1) * ROW_WEIGHT);
     let (along, across) = match dir {
         Dir::Left => (-dx, dy),
@@ -158,7 +161,7 @@ fn cost(from: (i32, i32), to: (i32, i32), dir: Dir) -> Option<i32> {
         Dir::Up => (-dy, dx),
         Dir::Down => (dy, dx),
     };
-    (along > 0).then(|| along + OFF_AXIS_WEIGHT * across.abs())
+    (along > 0).then(|| (along + OFF_AXIS_WEIGHT * across.abs(), across.abs()))
 }
 
 pub(super) fn slot_of(geometry: &BoardGeometry, pile: PileRef) -> Option<Rect> {
@@ -172,6 +175,7 @@ pub(super) fn slot_of(geometry: &BoardGeometry, pile: PileRef) -> Option<Rect> {
 /// column, and a pile off the axis is penalized, so the pile straight across wins over a closer
 /// one at an angle.
 pub(super) fn nearest(
+    variant: Variant,
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
@@ -180,7 +184,7 @@ pub(super) fn nearest(
     let origin = center(slot_of(geometry, from)?);
     piles
         .iter()
-        .filter(|snapshot| snapshot.pile != from && focusable(snapshot))
+        .filter(|snapshot| snapshot.pile != from && focusable(variant, snapshot))
         .filter_map(|snapshot| {
             let slot = slot_of(geometry, snapshot.pile)?;
             Some((snapshot.pile, cost(origin, center(slot), dir)?))
@@ -202,10 +206,10 @@ fn reading_key(pile: PileRef) -> (u8, u8, u8) {
     }
 }
 
-fn reading_order(piles: &[PileSnapshot]) -> Vec<PileRef> {
+fn reading_order(variant: Variant, piles: &[PileSnapshot]) -> Vec<PileRef> {
     let mut order: Vec<PileRef> = piles
         .iter()
-        .filter(|snapshot| focusable(snapshot))
+        .filter(|snapshot| focusable(variant, snapshot))
         .map(|snapshot| snapshot.pile)
         .collect();
     order.sort_by_key(|pile| reading_key(*pile));
@@ -216,11 +220,12 @@ fn reading_order(piles: &[PileSnapshot]) -> Vec<PileRef> {
 /// ends, and whether the step wrapped. A cursor on a pile that is not focusable moves to the first
 /// or the last one, which counts as a wrap.
 pub(super) fn cycle_edge(
+    variant: Variant,
     piles: &[PileSnapshot],
     from: PileRef,
     forward: bool,
 ) -> Option<(PileRef, bool)> {
-    let order = reading_order(piles);
+    let order = reading_order(variant, piles);
     let (next, wrapped) = match order.iter().position(|pile| *pile == from) {
         Some(at) => {
             let next = step(at, order.len(), forward);
@@ -233,14 +238,15 @@ pub(super) fn cycle_edge(
 }
 
 /// The first (`last` false) or the last focusable pile in reading order.
-pub(super) fn end_pile(piles: &[PileSnapshot], last: bool) -> Option<PileRef> {
-    let order = reading_order(piles);
+pub(super) fn end_pile(variant: Variant, piles: &[PileSnapshot], last: bool) -> Option<PileRef> {
+    let order = reading_order(variant, piles);
     if last { order.last() } else { order.first() }.copied()
 }
 
 /// The focusable pile closest to `from` in any direction; used when the cursor's own pile
-/// disappears (a pyramid position that was removed).
+/// disappears (a pyramid position or grid card that was removed).
 pub(super) fn closest(
+    variant: Variant,
     piles: &[PileSnapshot],
     geometry: &BoardGeometry,
     from: PileRef,
@@ -248,7 +254,7 @@ pub(super) fn closest(
     let origin = slot_of(geometry, from).map(center);
     piles
         .iter()
-        .filter(|snapshot| focusable(snapshot))
+        .filter(|snapshot| focusable(variant, snapshot))
         .filter_map(|snapshot| {
             let (x, y) = center(slot_of(geometry, snapshot.pile)?);
             let distance =

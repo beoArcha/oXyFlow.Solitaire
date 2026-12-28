@@ -6,7 +6,7 @@
 //! therefore asks `Session::probe`: every target the pick could reach is tried and the answer is
 //! the engine's own, never a rule restated here.
 
-use oxysol_core::{Move, MoveError, PileRef, Session};
+use oxysol_core::{FoundationOrder, Move, MoveError, PileRef, Session, StockKind, Variant};
 
 use super::BoardScreen;
 use super::moves::Refusal;
@@ -21,6 +21,7 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::NoStock => "board.moves.reason.no_stock",
         Reason::NoPasses => "board.moves.reason.no_passes",
         Reason::NoDeals => "board.moves.reason.no_deals",
+        Reason::NoGaps => "board.moves.reason.no_gaps",
         Reason::NoRedeals => "board.moves.reason.no_redeals",
         Reason::MerciUnavailable => "board.moves.reason.merci_unavailable",
         Reason::NoTarget => "board.moves.reason.no_target",
@@ -31,6 +32,8 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::NotEnoughSpace => "board.moves.reason.not_enough_space",
         Reason::NotAPair => "board.moves.reason.not_a_pair",
         Reason::NoPartner => "board.moves.reason.no_partner",
+        Reason::NotSameRank => "board.moves.reason.not_same_rank",
+        Reason::NoSameRank => "board.moves.reason.no_same_rank",
         Reason::InvalidSequence => "board.moves.reason.invalid_sequence",
         Reason::TooManyCards => "board.moves.reason.too_many_cards",
         Reason::Blocked => "board.moves.reason.blocked",
@@ -49,6 +52,16 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
 }
 
 impl Reason {
+    /// The reason for an error the engine returned, in the words of `variant`.
+    pub(super) fn of_error_for(variant: Variant, error: &MoveError) -> Self {
+        if matches!(error, MoveError::NotAPair)
+            && variant.spec().foundation == FoundationOrder::SameRankPairs
+        {
+            return Self::NotSameRank;
+        }
+        Self::of_error(error)
+    }
+
     /// The reason for an error the engine returned, in the words of this game.
     pub(super) fn of_error(error: &MoveError) -> Self {
         match error {
@@ -103,17 +116,37 @@ fn lacks_partner(mv: Move, error: &MoveError) -> bool {
 }
 
 /// The status sentence for `mv`, refused with `error`.
-pub(super) fn refusal_key(mv: Move, error: &MoveError) -> &'static str {
-    if lacks_partner(mv, error) {
-        status::NO_PARTNER
-    } else {
-        status_key(error)
+pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'static str {
+    let spec = variant.spec();
+    if mv == Move::Stock
+        && spec.stock == StockKind::RefillGrid
+        && matches!(error, MoveError::TargetRejects | MoveError::StockEmpty)
+    {
+        return status::NO_GAPS;
     }
+    if lacks_partner(mv, error) {
+        return if spec.foundation == FoundationOrder::SameRankPairs {
+            status::NO_SAME_RANK_PARTNER
+        } else {
+            status::NO_PARTNER
+        };
+    }
+    if matches!(error, MoveError::NotAPair) && spec.foundation == FoundationOrder::SameRankPairs {
+        return "board.error.not_same_rank";
+    }
+    status_key(error)
 }
 
 fn probe_reason(session: &Session, mv: Move) -> Reason {
+    let variant = session.variant();
     match session.probe(mv) {
-        Err(error) if lacks_partner(mv, &error) => Reason::NoPartner,
+        Err(error) if lacks_partner(mv, &error) => {
+            if variant.spec().foundation == FoundationOrder::SameRankPairs {
+                Reason::NoSameRank
+            } else {
+                Reason::NoPartner
+            }
+        }
         Ok(()) | Err(_) => engine_reason(session, &[mv]),
     }
 }
@@ -137,8 +170,10 @@ pub(super) fn stock_reason(session: &Session) -> Reason {
     if stock.deals_left == Some(0) {
         return Reason::NoDeals;
     }
+    let refill_grid = session.variant().spec().stock == StockKind::RefillGrid;
     match session.probe(Move::Stock) {
-        Err(error) => Reason::of_error(&error),
+        Err(MoveError::TargetRejects | MoveError::StockEmpty) if refill_grid => Reason::NoGaps,
+        Err(error) => Reason::of_error_for(session.variant(), &error),
         Ok(()) => Reason::Blocked,
     }
 }
@@ -214,7 +249,7 @@ fn pick_probes(session: &Session, pile: PileRef, depth: usize) -> Vec<Move> {
 /// that got furthest, or `NoTarget` when no probe names anything about the cards.
 fn engine_reason(session: &Session, probes: &[Move]) -> Reason {
     match ranked_error(session, probes) {
-        Some(error) => Reason::of_error(&error),
+        Some(error) => Reason::of_error_for(session.variant(), &error),
         None => Reason::NoTarget,
     }
 }

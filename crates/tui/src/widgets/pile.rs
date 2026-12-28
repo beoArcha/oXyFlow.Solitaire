@@ -25,8 +25,10 @@ pub enum Completion {
     Rank(Rank),
     /// Built down from a king (Spider).
     King,
-    /// The pairs that add up to 13 (Pyramid).
+    /// The pairs that add up to 13 (Pyramid, Monte Carlo Thirteens).
     Thirteen,
+    /// Pairs of matching rank (Monte Carlo, Nestor).
+    Pairs,
 }
 
 /// The highlights of the board. The controller fills it; an empty value highlights nothing.
@@ -36,6 +38,8 @@ pub struct Marks {
     pub completion: Completion,
     /// Whether a reserve stack (`PileRef::Cell`) shows a count badge on its top card.
     pub reserve_count: bool,
+    /// Whether empty tableau slots are left blank as open grid gaps instead of framed slots.
+    pub hide_empty_tableau: bool,
     /// The card under the cursor.
     pub focus: Option<CardPos>,
     /// The first card of the picked run; it and every card above it count as selected (or only
@@ -92,6 +96,7 @@ fn placeholder(pile: PileRef, recycle: bool, completion: Completion) -> Placehol
             Completion::Rank(rank) => Placeholder::Rank(rank),
             Completion::King => Placeholder::King,
             Completion::Thirteen => Placeholder::Thirteen,
+            Completion::Pairs => Placeholder::Pairs,
         },
         PileRef::Stock if recycle => Placeholder::Recycle,
         PileRef::Stock => Placeholder::Spent,
@@ -136,7 +141,8 @@ pub fn draw(
     let pile = snapshot.pile;
     let len = snapshot.cards.len();
     if len == 0 {
-        if !pile.is_pyramid() {
+        let hidden = pile.is_pyramid() || (marks.hide_empty_tableau && pile.is_tableau());
+        if !hidden {
             let face = Face::Slot(placeholder(pile, recycle, marks.completion));
             card::draw(buf, geometry.slot, face, marks.mark(pile, 0, 0), None, ctx);
         }

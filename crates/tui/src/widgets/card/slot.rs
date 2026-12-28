@@ -23,6 +23,8 @@ pub enum Placeholder {
     King,
     /// A pile of Pyramid that collects the pairs that add up to 13.
     Thirteen,
+    /// A discard pile that collects removed pairs of the same rank.
+    Pairs,
     /// An empty stock that can be turned over again.
     Recycle,
     /// An empty stock with no pass left.
@@ -33,6 +35,8 @@ pub enum Placeholder {
 const KING_MARK: &str = "K";
 /// The mark of a Pyramid pile. Plain ASCII, so it is WGL4 and ASCII at once.
 const THIRTEEN_MARK: &str = "13";
+/// The mark of a same-rank pair discard pile. Plain ASCII, so it is WGL4 and ASCII at once.
+const PAIRS_MARK: &str = "==";
 
 fn text(placeholder: Placeholder, glyphs: &Glyphs) -> Option<String> {
     match placeholder {
@@ -41,6 +45,7 @@ fn text(placeholder: Placeholder, glyphs: &Glyphs) -> Option<String> {
         Placeholder::Rank(rank) => Some(rank_in(rank, glyphs)),
         Placeholder::King => Some(KING_MARK.to_owned()),
         Placeholder::Thirteen => Some(THIRTEEN_MARK.to_owned()),
+        Placeholder::Pairs => Some(PAIRS_MARK.to_owned()),
         Placeholder::Recycle => Some(glyphs.recycle.to_owned()),
         Placeholder::Spent => Some(glyphs.spent.to_owned()),
     }

@@ -149,10 +149,15 @@ fn top_rect(geometry: &BoardGeometry, pile: PileRef) -> Option<Rect> {
     placed.cards.last().copied().or(Some(placed.slot))
 }
 
-fn occupied(geometry: &BoardGeometry, x: u16, y: u16) -> bool {
+fn occupied(geometry: &BoardGeometry, hide_empty_tableau: bool, x: u16, y: u16) -> bool {
     let at = Position::new(x, y);
+    if geometry.redeal.is_some_and(|rect| rect.contains(at)) {
+        return true;
+    }
     geometry.piles.iter().any(|placed| {
-        let drawn_slot = placed.cards.is_empty() && !placed.pile.is_pyramid();
+        let hidden_empty =
+            placed.pile.is_pyramid() || (hide_empty_tableau && placed.pile.is_tableau());
+        let drawn_slot = placed.cards.is_empty() && !hidden_empty;
         placed.cards.iter().any(|rect| rect.contains(at))
             || (drawn_slot && placed.slot.contains(at))
     })
@@ -185,6 +190,7 @@ fn record_halo(rect: Rect, clip: Rect, rings: u16) {
 fn paint(
     buf: &mut Buffer,
     geometry: &BoardGeometry,
+    hide_empty_tableau: bool,
     clip: Rect,
     rect: Rect,
     (look, rings): (&Look, u16),
@@ -193,7 +199,7 @@ fn paint(
     record_halo(rect, clip, rings);
     for depth in 1..=rings {
         for (x, y, part) in ring_at(rect, clip, depth) {
-            if occupied(geometry, x, y) {
+            if occupied(geometry, hide_empty_tableau, x, y) {
                 continue;
             }
             let symbol = look
@@ -246,6 +252,7 @@ pub fn draw(
     } else {
         (&FOCUS_FRAME_ASCII, &CARRY_FRAME_ASCII)
     };
+    let hide_empty = marks.hide_empty_tableau;
     if settings.aura == AuraMode::Full {
         let target = look(glyphs.aura_target, Token::Target, None);
         for rect in marks
@@ -253,12 +260,12 @@ pub fn draw(
             .iter()
             .filter_map(|pile| top_rect(geometry, *pile))
         {
-            paint(buf, geometry, clip, rect, (&target, rings));
+            paint(buf, geometry, hide_empty, clip, rect, (&target, rings));
         }
     }
     let focus = look(glyphs.aura_focus, Token::AuraFocus, Some(focus_frame));
     if let Some(rect) = marks.focus.and_then(|pos| run_rect(geometry, pos)) {
-        paint(buf, geometry, clip, rect, (&focus, rings));
+        paint(buf, geometry, hide_empty, clip, rect, (&focus, rings));
     }
     let carry = look(glyphs.aura_carry, Token::AuraCarry, Some(carry_frame));
     if let Some(rect) = marks
@@ -266,7 +273,7 @@ pub fn draw(
         .and_then(|pos| run_rect(geometry, pos))
         .filter(|_| settings.aura == AuraMode::Full)
     {
-        paint(buf, geometry, clip, rect, (&carry, rings));
+        paint(buf, geometry, hide_empty, clip, rect, (&carry, rings));
     }
 }
 
