@@ -12,6 +12,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $ManifestColumns = 5
+$FontReleaseSeconds = 15
 $FontsRegistryKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
 $resolvedInstaller = (Resolve-Path -LiteralPath $Installer).Path
 $resolvedPortableZip = $PortableZip
@@ -56,7 +57,7 @@ function Read-FontManifest {
             FileName = $parts[0]
             Family = $parts[1]
             RegistryName = $parts[2]
-            Source = $parts[3]
+            SourcePath = Join-Path $repoRoot ($parts[3] -replace '/', '\')
             ArchivePath = $parts[4]
             DestPath = Join-Path $fontsDir $parts[0]
             StagedPath = Join-Path $installDir ($parts[4] -replace '/', '\')
@@ -146,16 +147,50 @@ function Invoke-SilentUninstaller {
     }
 }
 
-function Assert-FontsInstalled {
+# Windows keeps an installed font open, so its file cannot be written until the font is unloaded.
+function Write-OlderFont {
+    param([string]$Path)
+    if ($null -eq ('OxysolTestFont' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+public static class OxysolTestFont {
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    public static extern bool RemoveFontResource(string lpFileName);
+}
+'@
+    }
+    $deadline = (Get-Date).AddSeconds($FontReleaseSeconds)
+    while ($true) {
+        [OxysolTestFont]::RemoveFontResource($Path) | Out-Null
+        try {
+            [System.IO.File]::WriteAllBytes($Path, [System.Text.Encoding]::ASCII.GetBytes('older-font-placeholder'))
+            return
+        } catch {
+            if ((Get-Date) -ge $deadline) { throw }
+            Start-Sleep -Milliseconds 300
+        }
+    }
+}
+
+function Assert-FontsStaged {
     param([object[]]$Fonts)
     foreach ($font in $Fonts) {
         if (-not (Test-Path -LiteralPath $font.StagedPath -PathType Leaf)) {
             throw "Missing staged font file: $($font.StagedPath)"
         }
+        if ((Get-Sha256Hex -Path $font.StagedPath) -ne (Get-Sha256Hex -Path $font.SourcePath)) {
+            throw "Staged font differs from its source: $($font.StagedPath)"
+        }
+    }
+}
+
+function Assert-FontsInstalled {
+    param([object[]]$Fonts)
+    foreach ($font in $Fonts) {
         if (-not (Test-Path -LiteralPath $font.DestPath -PathType Leaf)) {
             throw "Missing per-user font file: $($font.DestPath)"
         }
-        $expectedHash = Get-Sha256Hex -Path $font.StagedPath
+        $expectedHash = Get-Sha256Hex -Path $font.SourcePath
         $actualHash = Get-Sha256Hex -Path $font.DestPath
         if ($actualHash -ne $expectedHash) {
             throw "Installed font hash mismatch for $($font.FileName): expected $expectedHash, got $actualHash"
@@ -236,6 +271,7 @@ try {
     }
 
     [Console]::Out.WriteLine('==> Checking per-user card fonts')
+    Assert-FontsStaged -Fonts $fonts
     Assert-FontsInstalled -Fonts $fonts
 
     [Console]::Out.WriteLine('==> Running installed oxysol.exe --version')
@@ -254,7 +290,7 @@ try {
     }
     foreach ($font in $fonts) {
         $oldHash = Get-Sha256Hex -Path $font.DestPath
-        [System.IO.File]::WriteAllBytes($font.DestPath, [System.Text.Encoding]::ASCII.GetBytes('older-font-placeholder'))
+        Write-OlderFont -Path $font.DestPath
         if ((Get-Sha256Hex -Path $font.DestPath) -eq $oldHash) {
             throw "Failed to plant older font bytes at $($font.DestPath)"
         }
