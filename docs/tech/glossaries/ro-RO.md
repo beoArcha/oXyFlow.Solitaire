@@ -33,6 +33,7 @@ Romanian texts in oXySol must use this glossary for consistency. The translation
 | quick options | opțiuni rapide | Panoul de opțiuni din joc |
 | face-up / face-down | cu fața în sus / cu fața în jos | Scurt în texte înguste: `descoperită` / `întoarsă`; a întoarce = `întoarce` |
 | pick up / drop / put back | ridică / lasă / pune înapoi | Acțiuni cu cărțile |
+| carried (card) | ridicat | Starea de pe tablă și eticheta previzualizării: `ridicate`; descrierea din setări: `cărțile ridicate` |
 | undo / redo | anulează / refă | Anularea sau refacerea unei mutări |
 | seed | sămânță | Numărul care determină împărțirea |
 | quick move | mutare rapidă | Trimite cartea direct la cea mai bună destinație |
