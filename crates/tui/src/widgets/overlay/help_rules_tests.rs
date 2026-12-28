@@ -417,9 +417,13 @@ fn settings_help_lists_page_and_edge_keys_and_they_move_focus() {
     settings.press(KeyCode::Home);
     assert_eq!(settings.text(), start, "Home moves focus back to first row");
     settings.press(KeyCode::PageDown);
-    assert_eq!(settings.text(), at_end, "PageDown jumps to last row");
+    assert_ne!(settings.text(), start, "PageDown moves to the next section");
     settings.press(KeyCode::PageUp);
-    assert_eq!(settings.text(), start, "PageUp jumps back to first row");
+    assert_eq!(
+        settings.text(),
+        start,
+        "PageUp moves back to the first section"
+    );
 }
 
 #[test]

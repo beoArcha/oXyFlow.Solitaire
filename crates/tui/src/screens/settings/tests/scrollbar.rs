@@ -31,7 +31,7 @@ use crate::test_support::{
 use crate::theme::Theme;
 
 const SHORT_HEIGHT: u16 = 16;
-const SCROLL_HEIGHT: u16 = 22;
+pub(super) const SCROLL_HEIGHT: u16 = 22;
 
 fn bar_x(lines: &[String], glyphs: (char, char)) -> Option<u16> {
     bar_x_in(lines, glyphs, BarFrame::WithoutPane)
@@ -53,7 +53,7 @@ fn focused_label(lines: &[String]) -> String {
 }
 
 /// A settings screen drawn on its own short terminal, with no app chrome or too-small notice.
-struct ScrollScreen {
+pub(super) struct ScrollScreen {
     terminal: Terminal<TestBackend>,
     screen: SettingsScreen,
     theme: Theme,
@@ -64,7 +64,13 @@ struct ScrollScreen {
 }
 
 impl ScrollScreen {
-    fn new(settings: Settings, caps: TerminalCaps, width: u16, height: u16, tab: Tab) -> Self {
+    pub(super) fn new(
+        settings: Settings,
+        caps: TerminalCaps,
+        width: u16,
+        height: u16,
+        tab: Tab,
+    ) -> Self {
         let glyphs = Glyphs::new(settings.glyph_mode);
         let theme = Theme::new(settings.theme, ColorDepth::TrueColor);
         let mut view = Self {
@@ -128,16 +134,16 @@ impl ScrollScreen {
         crate::test_support::buffer_lines(self.terminal.backend().buffer())
     }
 
-    fn lines_without_pane(&mut self) -> Vec<String> {
+    pub(super) fn lines_without_pane(&mut self) -> Vec<String> {
         self.draw();
         lines_without_pane(self.terminal.backend().buffer(), &self.theme)
     }
 
-    fn text(&mut self) -> String {
+    pub(super) fn text(&mut self) -> String {
         self.lines().join("\n")
     }
 
-    fn act(&mut self, action: SettingsInput) {
+    pub(super) fn act(&mut self, action: SettingsInput) {
         self.with_ctx(|_, screen, ctx| {
             let key = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
             let _ = screen.handle(&key, Some(action), ctx);
