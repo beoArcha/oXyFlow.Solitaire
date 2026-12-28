@@ -1,8 +1,6 @@
 //! Tests of the entry point: the zone of the statistics history and the texts of the
 //! command-line keys.
 
-use std::sync::Mutex;
-
 use oxysol_tui::i18n::Locale;
 
 use super::*;
@@ -112,45 +110,9 @@ fn the_damaged_database_text_names_the_real_corrupt_file_in_every_locale() {
     i18n::set_locale(Locale::EnUs);
 }
 
-/// The bytes a test subscriber wrote.
-#[derive(Clone, Default)]
-struct LogBuffer(Arc<Mutex<Vec<u8>>>);
-
-impl io::Write for LogBuffer {
-    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        if let Ok(mut bytes) = self.0.lock() {
-            bytes.extend_from_slice(buf);
-        }
-        Ok(buf.len())
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for LogBuffer {
-    type Writer = Self;
-
-    fn make_writer(&'a self) -> Self::Writer {
-        self.clone()
-    }
-}
-
 /// What `run` logs at level `ERROR`.
 fn errors_logged_by(run: impl FnOnce()) -> String {
-    let buffer = LogBuffer::default();
-    let subscriber = tracing_subscriber::fmt()
-        .with_writer(buffer.clone())
-        .with_ansi(false)
-        .with_max_level(tracing::Level::ERROR)
-        .finish();
-    tracing::subscriber::with_default(subscriber, || {
-        tracing::callsite::rebuild_interest_cache();
-        run();
-    });
-    let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
-    String::from_utf8_lossy(&bytes).into_owned()
+    crate::test_support::capture_logs(tracing::Level::ERROR, run)
 }
 
 #[test]

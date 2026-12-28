@@ -1,14 +1,12 @@
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use oxysol_core::{DrawCount, FreeCellRules, Variant};
-use tracing::field::{Field, Visit};
-use tracing::span;
-use tracing::{Level, Metadata};
+use tracing::Level;
 
 use super::*;
+use crate::test_support::capture_logs;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const ICON_A: Icon = Icon::new("☺", ":)");
@@ -36,47 +34,6 @@ impl Observer for NoticeEmitter {
         out.push_notice(self.notice.clone());
         *self.seen_inside.borrow_mut() = Some(self.queue.borrow().current().cloned());
     }
-}
-
-#[derive(Default)]
-pub(super) struct LogCapture {
-    pub(super) entries: Arc<Mutex<Vec<(Level, String)>>>,
-}
-
-struct MessageVisitor(String);
-
-impl Visit for MessageVisitor {
-    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
-        if field.name() == "message" {
-            self.0 = format!("{value:?}");
-        }
-    }
-}
-
-impl tracing::Subscriber for LogCapture {
-    fn enabled(&self, _metadata: &Metadata<'_>) -> bool {
-        true
-    }
-
-    fn new_span(&self, _span: &span::Attributes<'_>) -> span::Id {
-        span::Id::from_u64(1)
-    }
-
-    fn record(&self, _span: &span::Id, _values: &span::Record<'_>) {}
-
-    fn record_follows_from(&self, _span: &span::Id, _follows: &span::Id) {}
-
-    fn event(&self, event: &tracing::Event<'_>) {
-        let mut visitor = MessageVisitor(String::new());
-        event.record(&mut visitor);
-        if let Ok(mut guard) = self.entries.lock() {
-            guard.push((*event.metadata().level(), visitor.0));
-        }
-    }
-
-    fn enter(&self, _span: &span::Id) {}
-
-    fn exit(&self, _span: &span::Id) {}
 }
 
 #[test]
@@ -142,12 +99,7 @@ fn two_notices_show_in_order_and_end_after_their_duration() {
 
 #[test]
 fn log_observer_writes_one_debug_line_per_event_and_info_when_notice_shown() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let subscriber = LogCapture {
-        entries: Arc::clone(&entries),
-    };
-    tracing::subscriber::with_default(subscriber, || {
-        tracing::callsite::rebuild_interest_cache();
+    let recorded = capture_logs(|| {
         let mut dispatcher = Dispatcher::new();
         dispatcher.register(Box::new(LogObserver));
         let mut out = Outbox::default();
@@ -173,14 +125,13 @@ fn log_observer_writes_one_debug_line_per_event_and_info_when_notice_shown() {
             Instant::now(),
         );
     });
-    let recorded = entries.lock().expect("lock log entries").clone();
     let debugs: Vec<_> = recorded
         .iter()
-        .filter(|(level, _)| *level == Level::DEBUG)
+        .filter(|event| event.level == Level::DEBUG)
         .collect();
     let infos: Vec<_> = recorded
         .iter()
-        .filter(|(level, _)| *level == Level::INFO)
+        .filter(|event| event.level == Level::INFO)
         .collect();
     assert_eq!(debugs.len(), 4, "{debugs:?}");
     assert_eq!(infos.len(), 1, "{infos:?}");
