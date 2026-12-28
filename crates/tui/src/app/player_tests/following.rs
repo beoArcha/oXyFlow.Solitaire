@@ -88,7 +88,7 @@ fn nothing_starts_after_the_window_closes() {
 #[test]
 fn a_next_piece_that_cannot_be_heard_ends_the_playing() {
     let mut settings = Settings::default();
-    settings.audio.win.level = 0;
+    settings.audio.win_music.level = 0;
     let mut player = Player::open_with(settings, AudioStatus::Ready, sound_pieces());
     player.click_text("Windows Down");
     play_to_the_end(&mut player, 101);

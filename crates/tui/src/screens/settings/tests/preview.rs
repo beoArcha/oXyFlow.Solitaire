@@ -142,7 +142,7 @@ fn the_preview_stands_beside_the_list_in_a_wide_window_in_every_language() {
             locale,
             ..Settings::default()
         };
-        settings.audio.music.enabled = true;
+        settings.audio.game_music.enabled = true;
         h.app.apply(Effect::Apply(settings));
         for tab in Tab::ALL {
             switch_to_tab(&mut h, tab);

@@ -45,13 +45,16 @@ pub fn music_off() -> Settings {
         audio: AudioOptions {
             enabled: true,
             master: 70,
-            music: ChannelSettings {
+            game_music: ChannelSettings {
                 enabled: false,
                 ..ChannelSettings::FULL
             },
-            game: ChannelSettings::FULL,
-            win: ChannelSettings::FULL,
-            menu: ChannelSettings::FULL,
+            menu_music: ChannelSettings {
+                enabled: false,
+                ..ChannelSettings::FULL
+            },
+            win_music: ChannelSettings::FULL,
+            effects: ChannelSettings::FULL,
             music_place: MusicPlace::InGameOnly,
             ..AudioOptions::default()
         },

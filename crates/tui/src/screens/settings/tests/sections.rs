@@ -233,7 +233,7 @@ fn section_starts_come_from_the_drawn_tabs() {
     assert_eq!(
         Tab::Sound.fields()[2],
         Field::Sound(SoundField::Slider(SoundSlider::Channel(
-            AudioChannel::Music
+            AudioChannel::GameMusic
         )))
     );
     assert_eq!(

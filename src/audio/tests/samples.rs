@@ -66,10 +66,10 @@ fn all_off() -> AudioOptions {
         ..AudioOptions::default()
     };
     for channel in [
-        &mut options.music,
-        &mut options.game,
-        &mut options.win,
-        &mut options.menu,
+        &mut options.game_music,
+        &mut options.menu_music,
+        &mut options.win_music,
+        &mut options.effects,
     ] {
         channel.enabled = false;
     }

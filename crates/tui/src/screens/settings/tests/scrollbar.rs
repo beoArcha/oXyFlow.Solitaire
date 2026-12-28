@@ -208,7 +208,7 @@ fn scrollbar_appears_only_when_active_tab_scrolls() {
 #[test]
 fn thumb_moves_with_keys_and_wheel_and_keeps_row_title() {
     let mut settings = Settings::default();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     let mut h = ScrollScreen::new(settings, TRUE_COLOR, 100, SHORT_HEIGHT, Tab::Sound);
     let top = bar_column(&h.lines_without_pane(), ('█', '░'));
     assert_eq!(top.first().map(|(_, ch)| *ch), Some('█'));

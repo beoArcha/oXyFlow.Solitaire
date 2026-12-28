@@ -207,8 +207,8 @@ pub struct NullClipboard;                                // every copy fails wit
 
 ### Audio channels (P7-14, T-54)
 
-`SoundCue::channel` assigns `Celebration(_)` to `Win`, the menu cues to `Menu`,
-`MenuStep(Game)` and `MenuStep(Win)` to the channel they name, and every other cue to `Game`; no cue belongs to more than one channel. `app/menu_cues.rs` emits the menu cues
+`SoundCue::channel` assigns `Celebration(_)` to `WinMusic` and every other cue — board cues, menu cues and all
+`MenuStep(_)` cues — to `Effects`; no cue belongs to more than one channel. `app/menu_cues.rs` emits the menu cues
 (O-151): `App::handle` compares what the player sees before and after one key press, mouse press, drag or wheel turn that
 reaches a menu (any screen but the board, or a dialog taking the keys), and plays at most one cue, never for a mouse
 move, a key release, typed text, Backspace in a text field or a board input. The first that fits wins (P7-19):
@@ -230,7 +230,8 @@ requests `DialogRequest::Win`; `App` builds `Modal::win()`, chooses one `Celebra
 independently of deal seeds and audio availability, and plays `SoundCue::Celebration(id)` once on the `Win` channel.
 Every celebration has its own file under `assets/audio/win/`; a test fails when one is missing.
 The mixer applies the owning channel's level (plus the existing 0.5 music trim), then master, then soft clipping. Switching a channel off and
-`Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` and the only runtime audio
+`Audio::stop` stop only that channel. `Settings::audio` is the nested `AudioOptions` with maximum volume (`master`) and
+the four content channels (`game_music`, `menu_music`, `win_music`, `effects`), and is the only runtime audio
 state. `AudioOptions::enabled` switches all sound; the master level keeps the player's value
 while it is off, and `Settings::audio` hands master 0 while it is off, so the audio output and every other consumer
 of `AudioSettings` see silence without a second check; the mixer in `oxysol-audio` gets only
@@ -238,8 +239,11 @@ the levels made from them. A player who upgrades keeps the sound they had: what 
 was made, not as the default of a new player. These older values stand in `audio/file.rs` (`before`), and the moves panel of such a save in
 `settings/file.rs`. A save without `enabled` loads as sound on when its master level is above 0, else as sound off at the older master level.
 Loading a pre-P7-18 save
-reconstructs master from `volume`, the three effects switches from `cues`, the music
-switch from `music`, and every channel level as 100; saving writes only the nested object, never the legacy fields.
+reconstructs master from `volume`, the former effects switches from `cues`, the music
+switch from `music`, and every channel level as 100; older four-channel saves map `music` to `game_music` (and to `menu_music`
+with `enabled` only when `music_place` is `everywhere`), `win` to `win_music`, and merge `game` and `menu` into `effects` with
+`enabled = game.enabled && menu.enabled` and `level = min(game.level, 2 * menu.level)` (matching the 50 % `interface` tag trim
+so no channel is ever louder than before and what was off stays off). Saving writes only the new nested fields, never legacy or older channel fields.
 A partial channel object takes the same older switch and level as a missing one. No SQLite
 migration is needed.
 

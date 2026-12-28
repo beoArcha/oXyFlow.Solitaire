@@ -51,10 +51,14 @@ const PIECE_MARGIN: Duration = Duration::from_secs(1);
 /// Sample rate the library is loaded at when no device names one; the lengths do not depend on it.
 #[cfg(feature = "dev-bridge")]
 const SIMULATED_SAMPLE_RATE: u32 = 44_100;
-const TAG_MUSIC: &str = "music";
-const TAG_BOARD: &str = "board";
+const TAG_IN_GAME: &str = "in-game";
+const TAG_MAIN_MENU: &str = "main-menu";
 const TAG_WIN: &str = "win";
+const TAG_EFFECT: &str = "effect";
 const TAG_INTERFACE: &str = "interface";
+/// Level percentage applied to menu cues inside the shared effects channel so the menu stays
+/// quiet beside board cues.
+const INTERFACE_LEVEL: u8 = 50;
 
 /// The audio for this session, seeded with `0` for the playlist RNG.
 pub fn create(caps: &TerminalCaps) -> Box<dyn Audio> {
@@ -126,31 +130,38 @@ pub fn to_runner_settings(settings: &AudioSettings) -> Settings {
     };
     let mut rules = BTreeMap::new();
     rules.insert(
-        TAG_MUSIC.to_owned(),
+        TAG_IN_GAME.to_owned(),
         Rule {
-            on: opts.music.enabled,
-            level: opts.music.level.min(MAX_LEVEL),
+            on: opts.game_music.enabled,
+            level: opts.game_music.level.min(MAX_LEVEL),
         },
     );
     rules.insert(
-        TAG_BOARD.to_owned(),
+        TAG_MAIN_MENU.to_owned(),
         Rule {
-            on: opts.game.enabled,
-            level: opts.game.level.min(MAX_LEVEL),
+            on: opts.menu_music.enabled,
+            level: opts.menu_music.level.min(MAX_LEVEL),
         },
     );
     rules.insert(
         TAG_WIN.to_owned(),
         Rule {
-            on: opts.win.enabled,
-            level: opts.win.level.min(MAX_LEVEL),
+            on: opts.win_music.enabled,
+            level: opts.win_music.level.min(MAX_LEVEL),
+        },
+    );
+    rules.insert(
+        TAG_EFFECT.to_owned(),
+        Rule {
+            on: opts.effects.enabled,
+            level: opts.effects.level.min(MAX_LEVEL),
         },
     );
     rules.insert(
         TAG_INTERFACE.to_owned(),
         Rule {
-            on: opts.menu.enabled,
-            level: opts.menu.level.min(MAX_LEVEL),
+            on: true,
+            level: INTERFACE_LEVEL,
         },
     );
     for genre in MusicGenre::ALL {
@@ -187,10 +198,10 @@ pub(crate) const fn desired_scene(
 #[cfg(any(feature = "audio", test))]
 pub(crate) const fn channel_tag(channel: AudioChannel) -> &'static str {
     match channel {
-        AudioChannel::Music => TAG_MUSIC,
-        AudioChannel::Game => TAG_BOARD,
-        AudioChannel::Win => TAG_WIN,
-        AudioChannel::Menu => TAG_INTERFACE,
+        AudioChannel::GameMusic => TAG_IN_GAME,
+        AudioChannel::MenuMusic => TAG_MAIN_MENU,
+        AudioChannel::WinMusic => TAG_WIN,
+        AudioChannel::Effects => TAG_EFFECT,
     }
 }
 

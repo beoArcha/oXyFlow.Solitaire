@@ -65,17 +65,18 @@ pub(crate) mod screen {
     pub(crate) const CONSOLE_FONT_SIZE: u8 = 0;
 }
 
-/// Sound, music and the win celebration. While Sound is on, the music and every kind of effect are
-/// heard too. A channel plays at its own level times the level of Sound.
+/// Sound, music and the win celebration. While Sound is on, the music and effects are heard too.
+/// A channel plays at its own level times the level of Sound; menu cues are trimmed relative to
+/// board cues inside the effects channel.
 pub(crate) mod sound {
     use crate::audio::{ChannelSettings, MusicGenres, MusicPlace};
     use crate::celebration::CelebrationFamilies;
 
     pub(crate) const SOUND: ChannelSettings = on_at(80);
-    pub(crate) const MUSIC: ChannelSettings = on_at(40);
-    pub(crate) const GAME_EFFECTS: ChannelSettings = on_at(100);
-    pub(crate) const WIN_EFFECTS: ChannelSettings = on_at(100);
-    pub(crate) const MENU_EFFECTS: ChannelSettings = on_at(50);
+    pub(crate) const GAME_MUSIC: ChannelSettings = on_at(40);
+    pub(crate) const MENU_MUSIC: ChannelSettings = on_at(40);
+    pub(crate) const WIN_MUSIC: ChannelSettings = on_at(100);
+    pub(crate) const EFFECTS: ChannelSettings = on_at(100);
     /// The folder of the timbre named Soft.
     pub(crate) const TIMBRE: &str = "default";
     pub(crate) const MUSIC_PLACE: MusicPlace = MusicPlace::Everywhere;
@@ -236,10 +237,10 @@ impl Default for AudioOptions {
         Self {
             enabled: sound::SOUND.enabled,
             master: sound::SOUND.level,
-            music: sound::MUSIC,
-            game: sound::GAME_EFFECTS,
-            win: sound::WIN_EFFECTS,
-            menu: sound::MENU_EFFECTS,
+            game_music: sound::GAME_MUSIC,
+            menu_music: sound::MENU_MUSIC,
+            win_music: sound::WIN_MUSIC,
+            effects: sound::EFFECTS,
             genres: sound::GENRES,
             music_place: sound::MUSIC_PLACE,
             fades_on_win: sound::FADES_ON_WIN,

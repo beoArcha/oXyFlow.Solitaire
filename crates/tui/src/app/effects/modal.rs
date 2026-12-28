@@ -94,7 +94,7 @@ impl App {
 
     pub(in crate::app) fn close_modal(&mut self) {
         if matches!(self.modal, Some(Modal::Win(_))) {
-            self.audio.stop(AudioChannel::Win);
+            self.audio.stop(AudioChannel::WinMusic);
         }
         self.modal = None;
         self.settle_player();

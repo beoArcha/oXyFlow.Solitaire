@@ -2,11 +2,13 @@
 
 use crate::audio::{AudioChannel, MusicGenre};
 
-/// A combined sound row (switch, track and typed percentage).
+/// A combined sound row (switch, track and typed percentage). `MenuEffects` keeps the present row
+/// working as an alias to the single effects channel until the interface replaces the row list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SoundSlider {
     Master,
     Channel(AudioChannel),
+    MenuEffects,
 }
 
 /// Any row of the Sound tab.
@@ -24,7 +26,7 @@ pub enum SoundField {
 
 impl SoundField {
     pub const MASTER: Self = Self::Slider(SoundSlider::Master);
-    pub const MUSIC: Self = Self::Slider(SoundSlider::Channel(AudioChannel::Music));
+    pub const MUSIC: Self = Self::Slider(SoundSlider::Channel(AudioChannel::GameMusic));
 
     /// Every Sound tab row, in canonical order.
     #[cfg(test)]
@@ -39,9 +41,9 @@ impl SoundField {
         Self::Genre(MusicGenre::Calm),
         Self::Genre(MusicGenre::Holiday),
         Self::FadesOnWin,
-        Self::Slider(SoundSlider::Channel(AudioChannel::Game)),
-        Self::Slider(SoundSlider::Channel(AudioChannel::Win)),
-        Self::Slider(SoundSlider::Channel(AudioChannel::Menu)),
+        Self::Slider(SoundSlider::Channel(AudioChannel::Effects)),
+        Self::Slider(SoundSlider::Channel(AudioChannel::WinMusic)),
+        Self::Slider(SoundSlider::MenuEffects),
         Self::Celebration,
         Self::Player,
     ];
@@ -50,7 +52,7 @@ impl SoundField {
     pub(crate) const fn blocker(self, sound_enabled: bool, music_enabled: bool) -> Option<Self> {
         match self {
             Self::Slider(SoundSlider::Master) | Self::Celebration | Self::Player => None,
-            Self::Style | Self::Slider(SoundSlider::Channel(_)) => {
+            Self::Style | Self::Slider(SoundSlider::Channel(_) | SoundSlider::MenuEffects) => {
                 if sound_enabled {
                     None
                 } else {

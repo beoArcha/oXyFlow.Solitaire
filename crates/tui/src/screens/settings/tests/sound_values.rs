@@ -59,18 +59,20 @@ fn master_moves_in_fives_and_stays_between_0_and_100() {
 fn channel_switches_and_steps_on_left_right_when_off() {
     let base = music_off();
     let music_on = changed(Field::Sound(SoundField::MUSIC), &base, Step::Next);
-    assert!(music_on.audio.music.enabled);
-    assert_eq!(music_on.audio.music.level, 100);
-    assert!(music_on.audio.game.enabled);
+    assert!(music_on.audio.game_music.enabled);
+    assert_eq!(music_on.audio.game_music.level, 100);
+    assert!(music_on.audio.effects.enabled);
 
     let game_stepped = changed(
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::Effects,
+        ))),
         &base,
         Step::Previous,
     );
-    assert!(game_stepped.audio.game.enabled);
-    assert_eq!(game_stepped.audio.game.level, 95);
-    assert!(!game_stepped.audio.music.enabled);
+    assert!(game_stepped.audio.effects.enabled);
+    assert_eq!(game_stepped.audio.effects.level, 95);
+    assert!(!game_stepped.audio.game_music.enabled);
 }
 
 #[test]
@@ -84,7 +86,9 @@ fn values_name_the_theme_locale_and_volume() {
         "{master}"
     );
     let game = value(
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::Effects,
+        ))),
         &base,
     );
     assert!(game.starts_with("On") && game.ends_with("100%"), "{game}");

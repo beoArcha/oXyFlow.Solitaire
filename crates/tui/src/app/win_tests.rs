@@ -222,7 +222,7 @@ fn skip_by_esc_and_mouse_stops_animation_and_win_sound_then_second_esc_closes() 
     open_win(&mut app, now, AudioStatus::Ready, &TEST_FRAMES);
     press(&mut app, now, KeyCode::Esc);
     assert!(matches!(app.modal(), Some(Modal::Win { .. })));
-    assert_eq!(spy.borrow().stopped, vec![AudioChannel::Win]);
+    assert_eq!(spy.borrow().stopped, vec![AudioChannel::WinMusic]);
     let text = draw_app(&mut app).1;
     assert!(text.contains("WIN_FRAME_3") && !text.contains("Skip [Esc]"));
 
@@ -253,7 +253,7 @@ fn reduced_motion_opens_on_static_frame_and_returns_after_interface_size() {
         spy.borrow()
             .played
             .iter()
-            .any(|c| c.channel() == AudioChannel::Win)
+            .any(|c| c.channel() == AudioChannel::WinMusic)
     );
     press(&mut app, now, KeyCode::Esc);
     assert!(app.modal().is_none());
@@ -290,41 +290,41 @@ fn reduced_motion_opens_on_static_frame_and_returns_after_interface_size() {
 fn win_sound_controls_update_audio_and_settings_by_key_and_mouse() {
     let (mut app, storage, spy, now) = setup_app(Settings::default(), AudioStatus::Ready);
     open_win(&mut app, now, AudioStatus::Ready, &TEST_FRAMES);
-    let initial = app.settings().audio.win;
+    let initial = app.settings().audio.win_music;
 
     type_ch(&mut app, now, '-');
-    assert_eq!(app.settings().audio.win.level, initial.level - 5);
+    assert_eq!(app.settings().audio.win_music.level, initial.level - 5);
     assert_eq!(
         storage
             .borrow()
             .settings
             .as_ref()
-            .map(|s| s.audio.win.level),
+            .map(|s| s.audio.win_music.level),
         Some(initial.level - 5)
     );
     type_ch(&mut app, now, '+');
-    assert_eq!(app.settings().audio.win.level, initial.level);
+    assert_eq!(app.settings().audio.win_music.level, initial.level);
 
     type_ch(&mut app, now, 'X');
-    assert!(!app.settings().audio.win.enabled);
-    assert_eq!(spy.borrow().stopped, vec![AudioChannel::Win]);
+    assert!(!app.settings().audio.win_music.enabled);
+    assert_eq!(spy.borrow().stopped, vec![AudioChannel::WinMusic]);
     type_ch(&mut app, now, 'X');
-    assert!(app.settings().audio.win.enabled);
+    assert!(app.settings().audio.win_music.enabled);
 
     focus_slider(&mut app, now);
     press(&mut app, now, KeyCode::Left);
-    assert_eq!(app.settings().audio.win.level, initial.level - 5);
+    assert_eq!(app.settings().audio.win_music.level, initial.level - 5);
     press(&mut app, now, KeyCode::Home);
-    assert_eq!(app.settings().audio.win.level, 0);
+    assert_eq!(app.settings().audio.win_music.level, 0);
     press(&mut app, now, KeyCode::End);
-    assert_eq!(app.settings().audio.win.level, 100);
+    assert_eq!(app.settings().audio.win_music.level, 100);
 
     let text = draw_app(&mut app).1;
     let (_, row_y) = find_in(&text, "Win effects");
     let line = text.lines().nth(usize::from(row_y)).expect("slider line");
     let left = u16::try_from(line[..line.find('[').expect("track")].chars().count()).expect("x");
     click(&mut app, now, left + 1, row_y);
-    assert_eq!(app.settings().audio.win.level, 0);
+    assert_eq!(app.settings().audio.win_music.level, 0);
     for (kind, col) in [
         (MouseEventKind::Down(MouseButton::Left), left + 2),
         (MouseEventKind::Drag(MouseButton::Left), left + 6),
@@ -332,5 +332,5 @@ fn win_sound_controls_update_audio_and_settings_by_key_and_mouse() {
     ] {
         mouse(&mut app, now, kind, col, row_y);
     }
-    assert_eq!(app.settings().audio.win.level, 25);
+    assert_eq!(app.settings().audio.win_music.level, 25);
 }

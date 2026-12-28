@@ -12,7 +12,7 @@ const NEW_CUES: [SoundCue; 5] = [
     SoundCue::MenuOpen,
     SoundCue::MenuBack,
     SoundCue::MenuToggle,
-    SoundCue::MenuStep(AudioChannel::Menu),
+    SoundCue::MenuStep(AudioChannel::Effects),
     SoundCue::MenuUnavailable,
 ];
 
@@ -25,7 +25,8 @@ fn full_level() -> AudioOptions {
         master: 100,
         ..AudioOptions::default()
     };
-    options.music.enabled = false;
+    options.game_music.enabled = false;
+    options.menu_music.enabled = false;
     options
 }
 
@@ -35,17 +36,17 @@ fn only(channel: AudioChannel) -> AudioOptions {
         level: 100,
     };
     let mut options = AudioOptions {
-        music: off,
-        game: off,
-        win: off,
-        menu: off,
+        game_music: off,
+        menu_music: off,
+        win_music: off,
+        effects: off,
         ..full_level()
     };
     match channel {
-        AudioChannel::Music => options.music.enabled = true,
-        AudioChannel::Game => options.game.enabled = true,
-        AudioChannel::Win => options.win.enabled = true,
-        AudioChannel::Menu => options.menu.enabled = true,
+        AudioChannel::GameMusic => options.game_music.enabled = true,
+        AudioChannel::MenuMusic => options.menu_music.enabled = true,
+        AudioChannel::WinMusic => options.win_music.enabled = true,
+        AudioChannel::Effects => options.effects.enabled = true,
     }
     options
 }
@@ -117,13 +118,12 @@ fn a_menu_cue_sounds_on_its_own_channel_only() {
 }
 
 #[test]
-fn a_step_sounds_at_the_new_level_of_the_adjusted_channel() {
+fn a_step_sounds_at_the_new_level_of_the_effects_channel() {
     let lib = library();
-    let step = SoundCue::MenuStep(AudioChannel::Game);
+    let step = SoundCue::MenuStep(AudioChannel::Effects);
     let full = rendered(&lib, "default", full_level(), step);
     let mut half = full_level();
-    half.game.level = 50;
-    half.menu.level = 0;
+    half.effects.level = 50;
     let mut engine = configured_engine(&lib, "default", full_level(), 1);
     engine.apply(Command::Configure(lib.mix(&to_runner_settings(
         &AudioSettings {
@@ -146,7 +146,7 @@ fn a_step_held_down_stays_below_one_select() {
             let mut engine = configured_engine(&lib, &style.id, full_level(), 1);
             let mut held = Vec::new();
             for _ in 0..SECOND / gap {
-                play(&mut engine, &lib, SoundCue::MenuStep(AudioChannel::Menu));
+                play(&mut engine, &lib, SoundCue::MenuStep(AudioChannel::Effects));
                 held.extend(render_engine(&mut engine, gap));
             }
             assert!(peak(&held) <= peak(&select), "{waves} in {}", style.id);
@@ -176,7 +176,11 @@ fn a_step_on_the_win_channel_does_not_cut_the_win_piece() {
     );
     render_engine(&mut engine, SECOND);
     render_engine(&mut undisturbed, SECOND);
-    play(&mut engine, &lib, SoundCue::MenuStep(AudioChannel::Win));
+    play(
+        &mut engine,
+        &lib,
+        SoundCue::MenuStep(AudioChannel::WinMusic),
+    );
     assert_ne!(
         render_engine(&mut engine, SECOND),
         render_engine(&mut undisturbed, SECOND)

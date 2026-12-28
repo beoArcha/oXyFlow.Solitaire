@@ -191,7 +191,7 @@ fn j_per_02_a_new_player_hears_music_again_after_the_first_game_and_an_upgrade_s
     let mut first = run(folder.path());
     start_klondike(&mut first);
     let new = first.app.settings().clone();
-    assert!(new.audio.music.enabled && !new.moves_panel);
+    assert!(new.audio.game_music.enabled && !new.moves_panel);
     drop(first);
     assert_eq!(run(folder.path()).app.settings(), &new);
 
@@ -205,6 +205,6 @@ fn j_per_02_a_new_player_hears_music_again_after_the_first_game_and_an_upgrade_s
     for _ in 0..2 {
         let upgraded = run(folder.path());
         let settings = upgraded.app.settings();
-        assert!(!settings.audio.music.enabled && settings.moves_panel);
+        assert!(!settings.audio.game_music.enabled && settings.moves_panel);
     }
 }

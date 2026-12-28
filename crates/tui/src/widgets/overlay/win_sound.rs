@@ -70,7 +70,7 @@ impl WinState {
     ) -> Self {
         let (frame, anim_done) =
             celebration::frame_at(frames.len(), Duration::ZERO, settings.reduced_motion);
-        let win_channel = settings.audio.win.clamped();
+        let win_channel = settings.audio.win_music.clamped();
         let sound_enabled = settings.audio.enabled;
         let can_mute_now = audio_status.is_ready()
             && sound_enabled

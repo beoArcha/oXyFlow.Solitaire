@@ -158,7 +158,7 @@ fn open_sound_tab_with(
 
 fn music_on() -> Settings {
     let mut settings = music_off();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     settings
 }
 
@@ -274,7 +274,7 @@ fn a_button_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_not
     assert_eq!(*h.app.settings(), settings);
     assert_eq!(spy.borrow().configured, configured);
 
-    settings.audio.music.enabled = false;
+    settings.audio.game_music.enabled = false;
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);
     focus(&mut h, Field::Sound(SoundField::MUSIC));
     press_listen(&mut h);
@@ -291,7 +291,7 @@ fn p_on_a_silent_row_plays_the_unavailable_cue_and_the_reason_line_says_why() {
     let mut master_zero = music_on();
     master_zero.audio.master = 0;
     let mut music_zero = music_on();
-    music_zero.audio.music.level = 0;
+    music_zero.audio.game_music.level = 0;
     let both_rows = [
         Field::Sound(SoundField::MUSIC),
         Field::Sound(SoundField::Celebration),
@@ -352,9 +352,13 @@ fn p_on_a_row_without_a_button_plays_the_unavailable_cue() {
     for field in [
         Field::Sound(SoundField::MASTER),
         Field::Sound(SoundField::MusicPlace),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::Effects,
+        ))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::WinMusic,
+        ))),
+        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
     ] {
         focus(&mut h, field);
         let text = h.text();

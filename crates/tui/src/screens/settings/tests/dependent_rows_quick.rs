@@ -36,7 +36,7 @@ const SWITCHES: [(bool, bool); 4] = [(true, true), (true, false), (false, true),
 fn settings_with(sound_enabled: bool, music_enabled: bool) -> Settings {
     let mut settings = music_off();
     settings.audio.enabled = sound_enabled;
-    settings.audio.music.enabled = music_enabled;
+    settings.audio.game_music.enabled = music_enabled;
     settings
 }
 
@@ -207,7 +207,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     h.click(track_x, music_row);
     assert_eq!(h.audio.borrow().cues, [SoundCue::MenuMove]);
     assert_eq!(quick_focus(&h), Some(0));
-    assert!(!h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.game_music.enabled);
 
     h.press(KeyCode::BackTab);
     assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2 + 4));
@@ -274,7 +274,7 @@ fn settings_reopen_on_popular_and_keep_tab_and_row_across_sub_windows() {
 #[test]
 fn focused_row_repairs_upward_when_blocked_while_settings_stays_open() {
     let mut initial = Settings::default();
-    initial.audio.music.enabled = true;
+    initial.audio.game_music.enabled = true;
     let mut h = open_with(initial);
     focus_in_tab(
         &mut h,
@@ -282,7 +282,7 @@ fn focused_row_repairs_upward_when_blocked_while_settings_stays_open() {
         Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
     );
     let mut music_off = h.app.settings().clone();
-    music_off.audio.music.enabled = false;
+    music_off.audio.game_music.enabled = false;
     h.app.apply(Effect::Apply(music_off));
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),

@@ -63,7 +63,7 @@ fn no_in_the_graphics_check_opens_the_notice_and_the_notice_closes_with_a_back()
 
 #[test]
 fn a_new_language_steps_and_the_old_one_goes_back() {
-    let step = SoundCue::MenuStep(AudioChannel::Menu);
+    let step = SoundCue::MenuStep(AudioChannel::Effects);
     let mut h = open_language_list();
     h.press(KeyCode::Down);
     assert_eq!(key(&mut h, KeyCode::Enter), [step]);
@@ -94,5 +94,5 @@ fn a_dialog_over_a_text_field_keeps_its_cues() {
     h.app.apply(Effect::Open(DialogRequest::Help));
     assert!(h.app.modal_takes_keys());
     let docked = cues_of(&mut h, |h| h.type_char('d'));
-    assert_eq!(docked, [SoundCue::MenuStep(AudioChannel::Menu)]);
+    assert_eq!(docked, [SoundCue::MenuStep(AudioChannel::Effects)]);
 }

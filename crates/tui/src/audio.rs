@@ -44,37 +44,41 @@ pub enum SoundCue {
 /// One independently controlled audio channel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AudioChannel {
-    Music,
-    Game,
-    Win,
-    Menu,
+    GameMusic,
+    MenuMusic,
+    WinMusic,
+    Effects,
 }
 
 impl AudioChannel {
-    pub const ALL: [Self; 4] = [Self::Music, Self::Game, Self::Win, Self::Menu];
+    pub const ALL: [Self; 4] = [
+        Self::GameMusic,
+        Self::MenuMusic,
+        Self::WinMusic,
+        Self::Effects,
+    ];
 }
 
 impl SoundCue {
-    /// The effects channel that plays this cue. A level step is heard on the channel it adjusts, but
-    /// the music already plays its new level, so a step of the music sounds in the menu.
+    /// The channel that plays this cue. Win celebrations belong to win music; every other cue,
+    /// including menu feedback and level steps, belongs to the single effects channel.
     pub const fn channel(self) -> AudioChannel {
         match self {
-            Self::Celebration(_) => AudioChannel::Win,
-            Self::MenuStep(channel @ (AudioChannel::Game | AudioChannel::Win)) => channel,
+            Self::Celebration(_) => AudioChannel::WinMusic,
             Self::MenuMove
             | Self::MenuSelect
             | Self::MenuOpen
             | Self::MenuBack
             | Self::MenuToggle
-            | Self::MenuStep(AudioChannel::Music | AudioChannel::Menu)
-            | Self::MenuUnavailable => AudioChannel::Menu,
-            Self::CardPick
+            | Self::MenuStep(_)
+            | Self::MenuUnavailable
+            | Self::CardPick
             | Self::CardPlace
             | Self::CardFlip
             | Self::StockDeal
             | Self::Illegal
             | Self::Undo
-            | Self::Hint => AudioChannel::Game,
+            | Self::Hint => AudioChannel::Effects,
         }
     }
 }
@@ -218,8 +222,10 @@ mod tests {
         let mut audio = NullAudio::new(AudioStatus::NotBuilt);
         audio.configure(&settings());
         audio.play(SoundCue::Celebration(CelebrationId::DrumRoll1));
-        audio.stop(AudioChannel::Win);
-        audio.stop(AudioChannel::Music);
+        audio.stop(AudioChannel::WinMusic);
+        audio.stop(AudioChannel::GameMusic);
+        audio.stop(AudioChannel::MenuMusic);
+        audio.stop(AudioChannel::Effects);
         audio.set_in_game(true);
         audio.set_in_game(false);
         audio.tick(Instant::now());
@@ -246,31 +252,31 @@ mod tests {
     }
 
     #[test]
-    fn every_cue_belongs_to_its_effects_channel() {
+    fn every_cue_belongs_to_its_channel() {
         let cues = [
-            (SoundCue::CardPick, AudioChannel::Game),
-            (SoundCue::CardPlace, AudioChannel::Game),
-            (SoundCue::CardFlip, AudioChannel::Game),
-            (SoundCue::StockDeal, AudioChannel::Game),
-            (SoundCue::Illegal, AudioChannel::Game),
-            (SoundCue::Undo, AudioChannel::Game),
-            (SoundCue::Hint, AudioChannel::Game),
-            (SoundCue::MenuMove, AudioChannel::Menu),
-            (SoundCue::MenuSelect, AudioChannel::Menu),
-            (SoundCue::MenuOpen, AudioChannel::Menu),
-            (SoundCue::MenuBack, AudioChannel::Menu),
-            (SoundCue::MenuToggle, AudioChannel::Menu),
-            (SoundCue::MenuUnavailable, AudioChannel::Menu),
-            (SoundCue::MenuStep(AudioChannel::Menu), AudioChannel::Menu),
-            (SoundCue::MenuStep(AudioChannel::Music), AudioChannel::Menu),
-            (SoundCue::MenuStep(AudioChannel::Game), AudioChannel::Game),
-            (SoundCue::MenuStep(AudioChannel::Win), AudioChannel::Win),
+            SoundCue::CardPick,
+            SoundCue::CardPlace,
+            SoundCue::CardFlip,
+            SoundCue::StockDeal,
+            SoundCue::Illegal,
+            SoundCue::Undo,
+            SoundCue::Hint,
+            SoundCue::MenuMove,
+            SoundCue::MenuSelect,
+            SoundCue::MenuOpen,
+            SoundCue::MenuBack,
+            SoundCue::MenuToggle,
+            SoundCue::MenuUnavailable,
+            SoundCue::MenuStep(AudioChannel::GameMusic),
+            SoundCue::MenuStep(AudioChannel::MenuMusic),
+            SoundCue::MenuStep(AudioChannel::WinMusic),
+            SoundCue::MenuStep(AudioChannel::Effects),
         ];
-        for (cue, channel) in cues {
-            assert_eq!(cue.channel(), channel);
+        for cue in cues {
+            assert_eq!(cue.channel(), AudioChannel::Effects);
         }
         for id in CelebrationId::ALL {
-            assert_eq!(SoundCue::Celebration(id).channel(), AudioChannel::Win);
+            assert_eq!(SoundCue::Celebration(id).channel(), AudioChannel::WinMusic);
         }
     }
 

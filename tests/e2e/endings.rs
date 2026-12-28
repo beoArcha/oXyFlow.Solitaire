@@ -146,7 +146,7 @@ fn j_ovl_05_the_focus_reaches_every_control_both_ways() {
 fn j_ovl_05_the_volume_of_the_win_is_saved() {
     let folder = folder();
     let mut h = won(&folder, |_| {});
-    let level = |h: &Harness| h.saved_settings().audio.win.level;
+    let level = |h: &Harness| h.saved_settings().audio.win_music.level;
     h.type_char('-');
     assert_eq!(level(&h), 95);
     h.type_char('+');
@@ -181,13 +181,13 @@ fn j_ovl_05_the_win_is_muted_now_or_for_good() {
         let mut h = won(&folder, |_| {});
         now(&mut h);
         assert_shown(&mut h, "Muted now");
-        assert!(h.saved_settings().audio.win.enabled);
+        assert!(h.saved_settings().audio.win_music.enabled);
         always(&mut h);
         assert_shown(&mut h, "Win effects  Off");
-        assert!(!h.saved_settings().audio.win.enabled);
+        assert!(!h.saved_settings().audio.win_music.enabled);
         again(&mut h);
         assert_shown(&mut h, "Win effects  On");
-        assert!(h.saved_settings().audio.win.enabled);
+        assert!(h.saved_settings().audio.win_music.enabled);
     }
 }
 

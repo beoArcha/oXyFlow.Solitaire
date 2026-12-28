@@ -128,8 +128,8 @@ fn digits_open_typed_field_on_sound_rows_in_place_of_percentage() {
     assert!(line.contains("[░░░░░░░░░░░] [4_]"), "{line}");
     h.type_char('5');
     h.press(KeyCode::Enter);
-    assert!(h.app.settings().audio.music.enabled);
-    assert_eq!(h.app.settings().audio.music.level, 45);
+    assert!(h.app.settings().audio.game_music.enabled);
+    assert_eq!(h.app.settings().audio.game_music.level, 45);
 }
 
 #[test]

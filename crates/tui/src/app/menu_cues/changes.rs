@@ -20,12 +20,12 @@ pub(super) fn settings_cue(before: &Settings, after: &Settings) -> Option<SoundC
     if before.low_vision_offered != after.low_vision_offered {
         return Some(SoundCue::MenuBack);
     }
-    Some(SoundCue::MenuStep(AudioChannel::Menu))
+    Some(SoundCue::MenuStep(AudioChannel::Effects))
 }
 
 fn stepped_channel(before: &AudioOptions, after: &AudioOptions) -> Option<AudioChannel> {
     if before.master != after.master {
-        return Some(AudioChannel::Menu);
+        return Some(AudioChannel::Effects);
     }
     AudioChannel::ALL
         .into_iter()

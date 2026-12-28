@@ -221,7 +221,7 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
         locale,
         ..Settings::for_caps(&caps)
     };
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     let theme = Theme::new(settings.theme, caps.color);
     let glyphs = Glyphs::new(settings.glyph_mode);
     let styles = sound_styles();

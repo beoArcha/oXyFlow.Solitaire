@@ -132,9 +132,13 @@ fn only_the_nine_button_rows_have_an_icon_and_an_off_row_keeps_its_icon() {
     for field in [
         Field::Sound(SoundField::MASTER),
         Field::Sound(SoundField::MusicPlace),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Game))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Win))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(AudioChannel::Menu))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::Effects,
+        ))),
+        Field::Sound(SoundField::Slider(SoundSlider::Channel(
+            AudioChannel::WinMusic,
+        ))),
+        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
     ] {
         let line = line_of(&mut h, field);
         for icon in ICON_FORMS {
@@ -166,10 +170,10 @@ fn a_level_back_above_zero_brings_the_icon_back_without_playing() {
     focus(&mut h, music);
     h.type_char('0');
     h.press(KeyCode::Enter);
-    assert_eq!(h.app.settings().audio.music.level, 0);
+    assert_eq!(h.app.settings().audio.game_music.level, 0);
     assert!(!line_of(&mut h, music).contains("[♪]"));
     h.press(KeyCode::Right);
-    assert_eq!(h.app.settings().audio.music.level, 5);
+    assert_eq!(h.app.settings().audio.game_music.level, 5);
     assert!(line_of(&mut h, music).contains("[♪]"));
     assert_eq!(spy.borrow().started, []);
     assert_eq!(spy.borrow().playing, None);

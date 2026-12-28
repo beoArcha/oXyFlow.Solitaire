@@ -145,7 +145,7 @@ mod tests {
     fn random_takes_the_winter_holidays_in_only_while_their_genre_is_on() {
         for music_on in [true, false] {
             let mut settings = Settings::default();
-            settings.audio.music.enabled = music_on;
+            settings.audio.game_music.enabled = music_on;
             assert_eq!(settings.win_families(), CelebrationFamilies::CLASSIC);
 
             settings.audio.genres.set(MusicGenre::Holiday, true);

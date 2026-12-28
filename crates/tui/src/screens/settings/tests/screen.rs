@@ -148,7 +148,7 @@ fn every_row_changes_by_clicking_its_value() {
                     SoundField::MusicPlace | SoundField::Genre(..) | SoundField::FadesOnWin
                 )
             ) {
-                settings.audio.music.enabled = true;
+                settings.audio.game_music.enabled = true;
             }
             let local_fixture = Fixture::new(settings.clone(), TRUE_COLOR);
             let local_ctx = local_fixture.ctx(AudioStatus::Ready);

@@ -165,16 +165,16 @@ fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
 
     focus(&mut h, MUSIC);
     h.press(KeyCode::Enter);
-    assert!(!h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.game_music.enabled);
     assert!(
         h.storage
             .borrow()
             .settings
             .as_ref()
-            .is_some_and(|s| !s.audio.music.enabled)
+            .is_some_and(|s| !s.audio.game_music.enabled)
     );
     h.press(KeyCode::Enter);
-    assert!(h.app.settings().audio.music.enabled);
+    assert!(h.app.settings().audio.game_music.enabled);
     h.press(KeyCode::Esc);
 
     for (offset, aid) in Aid::ALL.into_iter().enumerate() {
@@ -203,13 +203,13 @@ fn every_row_switches_by_mouse_and_saves_to_settings_and_storage() {
     click_row(&mut h, "board.options.sound");
     assert!(h.app.settings().audio.enabled);
     click_row(&mut h, "settings.row.music_enabled");
-    assert!(!h.app.settings().audio.music.enabled);
+    assert!(!h.app.settings().audio.game_music.enabled);
     assert!(
         h.storage
             .borrow()
             .settings
             .as_ref()
-            .is_some_and(|s| !s.audio.music.enabled)
+            .is_some_and(|s| !s.audio.game_music.enabled)
     );
     h.press(KeyCode::Esc);
 

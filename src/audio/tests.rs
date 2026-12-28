@@ -27,7 +27,8 @@ const REMOTE: TerminalCaps = TerminalCaps {
 
 fn settings() -> AudioSettings {
     let mut options = AudioOptions::default();
-    options.music.enabled = true;
+    options.game_music.enabled = true;
+    options.menu_music.enabled = true;
     AudioSettings {
         style: "default".to_owned(),
         audio: options,
@@ -137,7 +138,8 @@ fn every_sound_cue_resolves_in_every_style() {
         let mut opts = settings();
         opts.style = style.id.clone();
         opts.audio.master = 100;
-        opts.audio.music.enabled = false;
+        opts.audio.game_music.enabled = false;
+        opts.audio.menu_music.enabled = false;
         let mix = lib.mix(&to_runner_settings(&opts));
 
         for &cue in &all_cues {
@@ -164,7 +166,8 @@ fn failed_style_silences_all_channels_including_music() {
     let mut opts = settings();
     opts.style = "no-such-style".to_owned();
     opts.audio.master = 100;
-    opts.audio.music.enabled = true;
+    opts.audio.game_music.enabled = true;
+    opts.audio.menu_music.enabled = true;
     opts.audio.music_place = MusicPlace::Everywhere;
 
     let mut engine = configured_engine(&lib, "no-such-style", opts.audio, 12_345);
@@ -185,7 +188,8 @@ fn celebration_plays_on_win_channel_with_selected_style_and_soft_shape() {
         master: 100,
         ..AudioOptions::default()
     };
-    opts.music.enabled = false;
+    opts.game_music.enabled = false;
+    opts.menu_music.enabled = false;
 
     let def_id = cue_sound_id(SoundCue::Celebration(CelebrationId::DrumRoll1));
     let trumpets2_id = cue_sound_id(SoundCue::Celebration(CelebrationId::Trumpets2));
@@ -208,7 +212,7 @@ fn celebration_plays_on_win_channel_with_selected_style_and_soft_shape() {
     assert!(start_rms < mid_rms && end_rms < mid_rms);
 
     let mut disabled = opts;
-    disabled.win.enabled = false;
+    disabled.win_music.enabled = false;
     let mut silent_eng = configured_engine(&lib, "default", disabled, 1);
     silent_eng.apply(Command::Play(lib.sound("drum_roll_1").unwrap()));
     assert!(
@@ -270,10 +274,105 @@ fn settings_translation_maps_channels_genres_fades_and_scene() {
         desired_scene(false, MusicPlace::Everywhere, true),
         Some("main-menu")
     );
-    assert_eq!(channel_tag(AudioChannel::Music), "music");
-    assert_eq!(channel_tag(AudioChannel::Game), "board");
-    assert_eq!(channel_tag(AudioChannel::Win), "win");
-    assert_eq!(channel_tag(AudioChannel::Menu), "interface");
+    assert_eq!(channel_tag(AudioChannel::GameMusic), "in-game");
+    assert_eq!(channel_tag(AudioChannel::MenuMusic), "main-menu");
+    assert_eq!(channel_tag(AudioChannel::WinMusic), "win");
+    assert_eq!(channel_tag(AudioChannel::Effects), "effect");
+    assert_eq!(runner.rules["interface"].level, INTERFACE_LEVEL);
+}
+
+#[test]
+fn nothing_clips_with_every_level_at_100() {
+    let lib = Arc::new(step::load_library(RATE).expect("embedded assets load"));
+    let all_full = AudioOptions {
+        enabled: true,
+        master: 100,
+        game_music: oxysol_tui::audio::ChannelSettings::FULL,
+        menu_music: oxysol_tui::audio::ChannelSettings::FULL,
+        win_music: oxysol_tui::audio::ChannelSettings::FULL,
+        effects: oxysol_tui::audio::ChannelSettings::FULL,
+        genres: MusicGenres::ALL,
+        music_place: MusicPlace::Everywhere,
+        fades_on_win: false,
+    };
+    for style in style_list() {
+        for (scene, win_id) in [
+            ("in-game", "trumpets_1"),
+            ("in-game", "drum_roll_1"),
+            ("main-menu", "trumpets_2"),
+        ] {
+            let mut engine = configured_engine(&lib, &style.id, all_full, 1);
+            engine.apply(Command::Scene(lib.tag(scene)));
+            engine.apply(Command::Play(lib.sound(win_id).unwrap()));
+            for cue in [
+                SoundCue::CardPlace,
+                SoundCue::CardPick,
+                SoundCue::Illegal,
+                SoundCue::MenuSelect,
+                SoundCue::Hint,
+                SoundCue::Undo,
+                SoundCue::StockDeal,
+                SoundCue::CardFlip,
+            ] {
+                engine.apply(Command::Play(lib.sound(cue_sound_id(cue)).unwrap()));
+            }
+            let out = render_engine(&mut engine, 6 * SECOND);
+            assert!(
+                out.iter().all(|s| s.is_finite() && s.abs() < 1.0),
+                "clipping in {} / {scene} / {win_id}: peak={}",
+                style.id,
+                peak(&out)
+            );
+            assert!(peak(&out) > 0.1);
+        }
+    }
+}
+
+#[test]
+fn menu_cues_stay_quieter_than_board_cues_at_full_effects_level() {
+    let lib = Arc::new(step::load_library(RATE).expect("embedded assets load"));
+    let opts = AudioOptions {
+        enabled: true,
+        master: 100,
+        game_music: oxysol_tui::audio::ChannelSettings {
+            enabled: false,
+            level: 100,
+        },
+        menu_music: oxysol_tui::audio::ChannelSettings {
+            enabled: false,
+            level: 100,
+        },
+        win_music: oxysol_tui::audio::ChannelSettings {
+            enabled: false,
+            level: 100,
+        },
+        effects: oxysol_tui::audio::ChannelSettings::FULL,
+        ..AudioOptions::default()
+    };
+    for style in style_list() {
+        let mut board = configured_engine(&lib, &style.id, opts, 1);
+        board.apply(Command::Play(lib.sound("card_place").unwrap()));
+        let board_out = render_engine(&mut board, SECOND / 2);
+
+        let mut menu = configured_engine(&lib, &style.id, opts, 1);
+        menu.apply(Command::Play(lib.sound("menu_select").unwrap()));
+        let menu_out = render_engine(&mut menu, SECOND / 2);
+
+        assert!(
+            peak(&menu_out) < peak(&board_out),
+            "style {}: menu peak {} >= board peak {}",
+            style.id,
+            peak(&menu_out),
+            peak(&board_out)
+        );
+        assert!(
+            rms(&menu_out) < rms(&board_out),
+            "style {}: menu rms {} >= board rms {}",
+            style.id,
+            rms(&menu_out),
+            rms(&board_out)
+        );
+    }
 }
 
 #[cfg(not(feature = "audio"))]

@@ -37,8 +37,8 @@ pub const SILENT: u8 = 0;
 /// The top of a master or channel level, in percent.
 pub(super) const FULL_LEVEL: u8 = 100;
 
-/// Master volume and the four content channels: music, game, win and menu effects, plus music
-/// repertoire, placement and win fade behavior.
+/// Maximum volume and the four content channels: game music, menu music, win music and effects,
+/// plus music repertoire, placement and win fade behavior.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "AudioOptionsFile")]
 pub struct AudioOptions {
@@ -46,10 +46,10 @@ pub struct AudioOptions {
     /// level comes back when the sound does.
     pub enabled: bool,
     pub master: u8,
-    pub music: ChannelSettings,
-    pub game: ChannelSettings,
-    pub win: ChannelSettings,
-    pub menu: ChannelSettings,
+    pub game_music: ChannelSettings,
+    pub menu_music: ChannelSettings,
+    pub win_music: ChannelSettings,
+    pub effects: ChannelSettings,
     pub genres: MusicGenres,
     pub music_place: MusicPlace,
     pub fades_on_win: bool,
@@ -58,20 +58,20 @@ pub struct AudioOptions {
 impl AudioOptions {
     pub const fn channel(self, channel: AudioChannel) -> ChannelSettings {
         match channel {
-            AudioChannel::Music => self.music,
-            AudioChannel::Game => self.game,
-            AudioChannel::Win => self.win,
-            AudioChannel::Menu => self.menu,
+            AudioChannel::GameMusic => self.game_music,
+            AudioChannel::MenuMusic => self.menu_music,
+            AudioChannel::WinMusic => self.win_music,
+            AudioChannel::Effects => self.effects,
         }
     }
 
     /// Clamps every percentage to 100 without changing the switches.
     pub fn clamped(mut self) -> Self {
         self.master = self.master.min(FULL_LEVEL);
-        self.music = self.music.clamped();
-        self.game = self.game.clamped();
-        self.win = self.win.clamped();
-        self.menu = self.menu.clamped();
+        self.game_music = self.game_music.clamped();
+        self.menu_music = self.menu_music.clamped();
+        self.win_music = self.win_music.clamped();
+        self.effects = self.effects.clamped();
         self
     }
 

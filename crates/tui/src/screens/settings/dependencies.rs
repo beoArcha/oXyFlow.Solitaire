@@ -76,7 +76,7 @@ pub(super) fn blocking_switch(
     dependent_switch(
         field,
         settings.audio.enabled,
-        settings.audio.music.enabled,
+        settings.audio.game_music.enabled,
         settings.aura_style,
         settings.quick_move,
         settings.hint_mode,

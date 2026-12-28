@@ -294,7 +294,7 @@ fn walk(h: &mut Harness, key: KeyCode) -> Vec<&'static str> {
 #[test]
 fn j_ovl_03_the_focus_walks_all_rows_and_buttons_both_ways() {
     let folder = folder();
-    let mut h = quick_options(&folder, |settings| settings.audio.music.enabled = true);
+    let mut h = quick_options(&folder, |settings| settings.audio.game_music.enabled = true);
     let mut backwards = QUICK_RING;
     backwards[1..].reverse();
     for (key, ring) in [
@@ -353,7 +353,7 @@ fn j_ovl_03_a_blocked_row_is_in_parentheses_and_leads_to_its_switch() {
     ] {
         let folder = folder();
         let mut h = quick_options(&folder, |settings| {
-            settings.audio.music.enabled = true;
+            settings.audio.game_music.enabled = true;
             change(settings);
         });
         let before = h.saved_settings();
@@ -404,10 +404,10 @@ fn j_ovl_03_a_volume_is_set_by_a_click_and_a_drag_on_its_track() {
             "Sound ..",
             (|settings| settings.audio.master) as fn(&Settings) -> u8,
         ),
-        ("Music ..", |settings| settings.audio.music.level),
+        ("Music ..", |settings| settings.audio.game_music.level),
     ] {
         let folder = folder();
-        let mut h = quick_options(&folder, |settings| settings.audio.music.enabled = true);
+        let mut h = quick_options(&folder, |settings| settings.audio.game_music.enabled = true);
         let (_, row) = h.find(label).expect("the row is drawn");
         let line = row_of(&mut h, label);
         let track = line.chars().position(|cell| cell == '[');

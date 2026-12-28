@@ -125,7 +125,7 @@ impl Player {
 fn the_row_player_is_the_last_of_the_sound_tab_and_only_it_opens_the_window() {
     assert_eq!(Tab::Sound.fields().last(), Some(&PLAYER));
     let mut settings = Settings::default();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     for downs in 1..Tab::Sound.fields().len() {
         let mut player = Player::on_row(
             settings.clone(),

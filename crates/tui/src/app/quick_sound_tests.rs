@@ -137,19 +137,19 @@ fn music_row_toggles_steps_and_keeps_remembered_level_when_off() {
     let mut h = game(music_off(), (100, 30));
     open(&mut h);
     focus(&mut h, MUSIC);
-    assert!(!h.app.settings().audio.music.enabled);
-    assert_eq!(h.app.settings().audio.music.level, 100);
+    assert!(!h.app.settings().audio.game_music.enabled);
+    assert_eq!(h.app.settings().audio.game_music.level, 100);
     h.press(KeyCode::Left);
-    assert!(!h.app.settings().audio.music.enabled);
-    assert_eq!(h.app.settings().audio.music.level, 100);
+    assert!(!h.app.settings().audio.game_music.enabled);
+    assert_eq!(h.app.settings().audio.game_music.level, 100);
     h.press(KeyCode::Right);
-    assert!(h.app.settings().audio.music.enabled);
-    assert_eq!(h.app.settings().audio.music.level, 100);
+    assert!(h.app.settings().audio.game_music.enabled);
+    assert_eq!(h.app.settings().audio.game_music.level, 100);
     h.press(KeyCode::Left);
-    assert_eq!(h.app.settings().audio.music.level, 95);
+    assert_eq!(h.app.settings().audio.game_music.level, 95);
     h.press(KeyCode::Enter);
-    assert!(!h.app.settings().audio.music.enabled);
-    assert_eq!(h.app.settings().audio.music.level, 95);
+    assert!(!h.app.settings().audio.game_music.enabled);
+    assert_eq!(h.app.settings().audio.game_music.level, 95);
     let music_line = h
         .lines()
         .into_iter()

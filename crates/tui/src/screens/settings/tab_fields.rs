@@ -109,9 +109,9 @@ pub(super) fn sound() -> Vec<Section> {
             Field::Sound(SoundField::FadesOnWin),
         ]),
         plain(&[
-            channel(AudioChannel::Game),
-            channel(AudioChannel::Win),
-            channel(AudioChannel::Menu),
+            channel(AudioChannel::Effects),
+            channel(AudioChannel::WinMusic),
+            Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
         ]),
         plain(&[
             Field::Sound(SoundField::Celebration),

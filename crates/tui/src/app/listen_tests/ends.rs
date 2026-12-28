@@ -81,7 +81,7 @@ fn stepping_the_music_level_to_zero_ends_the_sample() {
     let (mut h, spy) = listening();
     h.type_char('0');
     h.press(KeyCode::Enter);
-    assert_eq!(h.app.settings().audio.music.level, 0);
+    assert_eq!(h.app.settings().audio.game_music.level, 0);
     assert_eq!(spy.borrow().playing, None);
     assert_eq!(spy.borrow().stopped, 1);
     assert_eq!(h.app.sample, None);
@@ -149,7 +149,7 @@ fn a_level_a_switch_and_a_timbre_change_without_a_restart() {
     h.type_char('5');
     h.type_char('5');
     h.press(KeyCode::Enter);
-    assert_eq!(h.app.settings().audio.music.level, 55);
+    assert_eq!(h.app.settings().audio.game_music.level, 55);
     assert_eq!(
         spy.borrow().playing,
         Some(SoundSample::Music(MusicGenres::CLASSIC))
@@ -192,7 +192,7 @@ fn a_drag_of_the_level_keeps_the_sample() {
             modifiers: KeyModifiers::NONE,
         }));
     }
-    assert!(h.app.settings().audio.music.level < 100);
+    assert!(h.app.settings().audio.game_music.level < 100);
     assert!(spy.borrow().playing.is_some());
     assert_eq!(spy.borrow().stopped, 0);
 }
@@ -217,7 +217,7 @@ fn a_music_step_during_a_sample_plays_no_cue_but_the_sample_goes_on() {
     assert_eq!(spy.borrow().cues.last(), Some(&SoundCue::MenuMove));
     spy.borrow_mut().cues.clear();
     h.press(KeyCode::Left);
-    assert_eq!(h.app.settings().audio.music.level, 95);
+    assert_eq!(h.app.settings().audio.game_music.level, 95);
     assert_eq!(spy.borrow().cues, []);
     assert!(spy.borrow().playing.is_some());
     spy.borrow_mut().cues.clear();

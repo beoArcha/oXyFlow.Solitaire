@@ -352,7 +352,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             let mut storage = MemoryStorage::new();
             if tab == Tab::Sound && *field != Field::Sound(SoundField::MUSIC) {
                 let mut settings = Settings::default();
-                settings.audio.music.enabled = true;
+                settings.audio.game_music.enabled = true;
                 storage.settings = Some(settings);
             }
             let mut h = Harness::with(storage, TRUE_COLOR, 120, 40);

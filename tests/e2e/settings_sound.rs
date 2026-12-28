@@ -83,7 +83,7 @@ fn with_output(
         audio_status,
         pieces: library(),
         ..returning(|settings| {
-            settings.audio.music.enabled = true;
+            settings.audio.game_music.enabled = true;
             change(settings);
         })
     }
@@ -96,10 +96,10 @@ fn at_level(settings: &mut Settings) {
     let audio = &mut settings.audio;
     audio.master = LEVEL;
     for channel in [
-        &mut audio.music,
-        &mut audio.game,
-        &mut audio.win,
-        &mut audio.menu,
+        &mut audio.game_music,
+        &mut audio.menu_music,
+        &mut audio.win_music,
+        &mut audio.effects,
     ] {
         channel.level = LEVEL;
     }
@@ -109,10 +109,10 @@ fn channel(settings: &Settings, label: &str) -> ChannelSettings {
     let audio = &settings.audio;
     match label {
         "Sound" => audio.sound(),
-        "Music" => audio.music,
-        "Game effects" => audio.game,
-        "Win effects" => audio.win,
-        _ => audio.menu,
+        "Music" => audio.game_music,
+        "Game effects" | "Menu effects" => audio.effects,
+        "Win effects" => audio.win_music,
+        _ => audio.effects,
     }
 }
 
@@ -192,9 +192,9 @@ fn j_set_08_a_switch_keeps_the_level_of_its_row() {
 
 #[test]
 fn j_set_08_the_keys_step_a_level_by_five_and_to_both_ends() {
-    let folder = folder();
-    let mut h = sound_tab(&folder, at_level);
     for label in CHANNELS {
+        let folder = folder();
+        let mut h = sound_tab(&folder, at_level);
         focus_row(&mut h, label);
         for (key, level) in [
             (KeyCode::Right, 45),
@@ -223,7 +223,7 @@ fn j_set_08_a_click_and_a_drag_on_the_track_set_the_level() {
     let folder = folder();
     let mut h = sound_tab(&folder, |settings| {
         at_level(settings);
-        settings.audio.menu.enabled = false;
+        settings.audio.effects.enabled = false;
     });
     let left = MouseButton::Left;
     for label in CHANNELS {
@@ -432,9 +432,9 @@ fn j_set_09_a_wrong_number_stays_in_the_field_until_it_is_corrected() {
 
 #[test]
 fn j_set_09_a_click_on_the_percentage_opens_the_field() {
-    let folder = folder();
-    let mut h = sound_tab(&folder, at_level);
     for label in CHANNELS {
+        let folder = folder();
+        let mut h = sound_tab(&folder, at_level);
         let cell = row_cell(&mut h, label, '%');
         h.click(cell.0, cell.1);
         assert!(row_line(&mut h, label).contains("[40_]"));
@@ -444,12 +444,14 @@ fn j_set_09_a_click_on_the_percentage_opens_the_field() {
         h.press(KeyCode::Enter);
         assert_channel(&mut h, label, true, 43);
     }
+    let folder = folder();
+    let mut h = sound_tab(&folder, at_level);
     let cell = row_cell(&mut h, "Music", '%');
     h.click(cell.0, cell.1);
     h.type_char('1');
     click_row(&mut h, "Player window");
     assert_eq!(focused_row(&mut h).as_deref(), Some("Player window"));
-    assert_channel(&mut h, "Music", true, 43);
+    assert_channel(&mut h, "Music", true, 40);
 }
 
 /// Starts or stops the sample of the row `label`.
@@ -561,7 +563,7 @@ fn j_set_10_another_button_changes_the_sample_and_a_level_does_not_stop_it() {
 #[test]
 fn j_set_10_a_row_without_a_sample_or_a_level_refuses() {
     let folder = folder();
-    let mut h = sound_tab(&folder, |settings| settings.audio.win.level = 0);
+    let mut h = sound_tab(&folder, |settings| settings.audio.win_music.level = 0);
     for label in ["Sound", "Where it plays", "Game effects", "Player window"] {
         assert!(!row_line(&mut h, label).contains(LISTEN), "{label}");
         let mark = h.cue_count();

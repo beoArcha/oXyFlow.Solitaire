@@ -72,7 +72,7 @@ fn list_width_stays_the_same_along_every_rows_orbit() {
 
 fn enabled_settings() -> Settings {
     let mut settings = Settings::default();
-    settings.audio.music.enabled = true;
+    settings.audio.game_music.enabled = true;
     settings
 }
 

@@ -15,8 +15,8 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{AudioCall, Harness, TRUE_COLOR, music_off};
 use crate::widgets::overlay::QuickOptions;
 
-const MENU_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::Menu);
-const WIN_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::Win);
+const MENU_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::Effects);
+const WIN_STEP: SoundCue = SoundCue::MenuStep(AudioChannel::WinMusic);
 const STATISTICS_STEPS: usize = 2;
 const CLASSIC_KLONDIKE_LEVELS: usize = 3;
 
@@ -60,8 +60,8 @@ fn the_first_cue_of_the_order_wins() {
         focus: (0, 1),
         ..place_for(Screen::MainMenu)
     };
-    after.settings.audio.game.level = 5;
-    after.settings.audio.menu.enabled = false;
+    after.settings.audio.effects.level = 5;
+    after.settings.audio.win_music.enabled = false;
     assert_eq!(menu_cue(&before, &after, all), Some(SoundCue::MenuOpen));
     after.modal = None;
     assert_eq!(menu_cue(&before, &after, all), Some(SoundCue::MenuBack));
@@ -69,9 +69,9 @@ fn the_first_cue_of_the_order_wins() {
     after.cues = before.cues;
     assert_eq!(
         menu_cue(&before, &after, all),
-        Some(SoundCue::MenuStep(AudioChannel::Game))
+        Some(SoundCue::MenuStep(AudioChannel::Effects))
     );
-    after.settings.audio.game = before.settings.audio.game;
+    after.settings.audio.effects = before.settings.audio.effects;
     assert_eq!(menu_cue(&before, &after, all), Some(SoundCue::MenuToggle));
     after.settings = before.settings.clone();
     assert_eq!(menu_cue(&before, &after, all), Some(SoundCue::MenuSelect));
@@ -94,20 +94,26 @@ fn a_music_step_during_a_sample_is_dropped_but_another_channel_step_is_not() {
     let mut before = place_for(Screen::Settings);
     before.sample_playing = true;
     let mut after = before.clone();
-    after.settings.audio.music.level = 55;
+    after.settings.audio.game_music.level = 55;
     assert_eq!(menu_cue(&before, &after, outcome), None);
     after.settings = before.settings.clone();
-    after.settings.audio.game.level = 55;
+    after.settings.audio.menu_music.level = 55;
+    assert_eq!(menu_cue(&before, &after, outcome), None);
+    after.settings = before.settings.clone();
+    after.settings.audio.win_music.level = 55;
+    assert_eq!(menu_cue(&before, &after, outcome), None);
+    after.settings = before.settings.clone();
+    after.settings.audio.effects.level = 55;
     assert_eq!(
         menu_cue(&before, &after, outcome),
-        Some(SoundCue::MenuStep(AudioChannel::Game))
+        Some(SoundCue::MenuStep(AudioChannel::Effects))
     );
     before.sample_playing = false;
     after.settings = before.settings.clone();
-    after.settings.audio.music.level = 55;
+    after.settings.audio.game_music.level = 55;
     assert_eq!(
         menu_cue(&before, &after, outcome),
-        Some(SoundCue::MenuStep(AudioChannel::Music))
+        Some(SoundCue::MenuStep(AudioChannel::GameMusic))
     );
 }
 
@@ -152,11 +158,11 @@ fn a_settings_tab_opens_by_key_and_by_click() {
 #[test]
 fn a_step_names_the_adjusted_channel_and_comes_after_the_new_settings() {
     for (label, channel) in [
-        ("settings.row.master", AudioChannel::Menu),
-        ("settings.row.music_enabled", AudioChannel::Music),
-        ("settings.row.game_enabled", AudioChannel::Game),
-        ("settings.row.win_enabled", AudioChannel::Win),
-        ("settings.row.menu_enabled", AudioChannel::Menu),
+        ("settings.row.master", AudioChannel::Effects),
+        ("settings.row.music_enabled", AudioChannel::GameMusic),
+        ("settings.row.game_enabled", AudioChannel::Effects),
+        ("settings.row.win_enabled", AudioChannel::WinMusic),
+        ("settings.row.menu_enabled", AudioChannel::Effects),
     ] {
         let mut h = settings_screen();
         click_label(&mut h, &t("settings.tab.sound"));
