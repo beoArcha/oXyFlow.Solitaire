@@ -36,10 +36,7 @@ contents:
     dst: /usr/share/doc/oxysol/THIRD-PARTY-LICENSES.md
     file_info:
       mode: 0644
-  - src: ${STAGE_DIR}/fonts/oXySolMono-Regular.ttf
-    dst: /usr/share/fonts/truetype/oxysol/oXySolMono-Regular.ttf
-    file_info:
-      mode: 0644
+${FONT_CONTENTS}
   - src: ${STAGE_DIR}/fonts/OFL.txt
     dst: /usr/share/fonts/truetype/oxysol/OFL.txt
     file_info:

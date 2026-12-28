@@ -51,16 +51,15 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "addtopath"; Description: "Add oXySol to your user PATH (run oxysol from any terminal)"
-Name: "installfont"; Description: "Install the oXySol Mono card font for the current user"
+Name: "installfont"; Description: "Install the oXySol card fonts for the current user"
 
 [Files]
 Source: "{#StageDir}\oxysol.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\THIRD-PARTY-LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#StageDir}\fonts\OFL.txt"; DestDir: "{app}\fonts"; Flags: ignoreversion
-Source: "{#StageDir}\fonts\NOTICE.md"; DestDir: "{app}\fonts"; Flags: ignoreversion
-Source: "{#StageDir}\fonts\oXySolMono-Regular.ttf"; DestDir: "{autofonts}"; FontInstall: "oXySol Mono"; Tasks: installfont; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{#StageDir}\fonts.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#StageDir}\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\oXySol"; Filename: "{app}\oxysol.exe"; WorkingDir: "{userdocs}"; IconFilename: "{app}\oxysol.exe"
@@ -142,27 +141,146 @@ begin
     RegWriteExpandStringValue(HKEY_CURRENT_USER, EnvKey, PathValueName, Filtered);
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
+var
+  FontsRemovalRequested: Boolean;
+  FontsRemovalFailed: Boolean;
+
+function RunFontHelper(const Action: string; out ExitCode: Integer): Boolean;
+var
+  ScriptPath, ManifestPath, PsExe, Params: string;
 begin
-  if (CurStep = ssPostInstall) and WizardIsTaskSelected('addtopath') then
-    AddToUserPath(ExpandConstant('{app}'));
+  ScriptPath := ExpandConstant('{app}\fonts.ps1');
+  ManifestPath := ExpandConstant('{app}\fonts\fonts.tsv');
+  if (not FileExists(ScriptPath)) or (not FileExists(ManifestPath)) then
+  begin
+    Log('Font helper or font list missing; skipping font action: ' + Action);
+    ExitCode := -1;
+    Result := False;
+    Exit;
+  end;
+  PsExe := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+  if not FileExists(PsExe) then
+    PsExe := 'powershell.exe';
+  Params := '-NoProfile -ExecutionPolicy Bypass -File "' + ScriptPath + '" ' + Action + ' -Yes';
+  if not Exec(PsExe, Params, '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
+  begin
+    Log('Could not launch PowerShell for font action ' + Action + ': ' + SysErrorMessage(ExitCode));
+    Result := False;
+    Exit;
+  end;
+  if ExitCode <> 0 then
+  begin
+    Log('fonts.ps1 ' + Action + ' exited with code ' + IntToStr(ExitCode));
+    Result := False;
+    Exit;
+  end;
+  Result := True;
+end;
+
+function ShouldRemoveFonts: Boolean;
+var
+  Mode: string;
+begin
+  Mode := Lowercase(Trim(ExpandConstant('{param:REMOVEFONTS|}')));
+  if Mode = 'yes' then
+  begin
+    Result := True;
+    Exit;
+  end;
+  if Mode = 'no' then
+  begin
+    Result := False;
+    Exit;
+  end;
+  if UninstallSilent then
+  begin
+    Result := False;
+    Exit;
+  end;
+  Result := SuppressibleMsgBox(
+    'Do you also want to remove the oXySol card fonts for your user account?' + #13#10 + #13#10 +
+    'Only the font files and registry entries owned by oXySol will be removed. ' +
+    'Choose No to keep them.',
+    mbConfirmation,
+    MB_YESNO or MB_DEFBUTTON2,
+    IDNO
+  ) = IDYES;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  FontExitCode: Integer;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    if WizardIsTaskSelected('addtopath') then
+      AddToUserPath(ExpandConstant('{app}'));
+    if WizardIsTaskSelected('installfont') then
+    begin
+      if (not RunFontHelper('install', FontExitCode)) and (not WizardSilent) then
+        MsgBox(
+          'oXySol has been installed, but one or more card fonts could not be installed or updated.' + #13#10 + #13#10 +
+          'If a font is currently in use, close programs using it or sign out and back in, ' +
+          'then run fonts.ps1 from:' + #13#10 +
+          ExpandConstant('{app}'),
+          mbInformation,
+          MB_OK
+        );
+    end;
+  end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  FontExitCode: Integer;
+  FontNote: string;
 begin
-  if CurUninstallStep = usPostUninstall then
+  // Runs before Inno Setup deletes its files, so fonts.ps1 and the font list are still there.
+  if CurUninstallStep = usUninstall then
+  begin
+    FontsRemovalRequested := False;
+    FontsRemovalFailed := False;
+    if ShouldRemoveFonts then
+    begin
+      FontsRemovalRequested := True;
+      if not RunFontHelper('remove', FontExitCode) then
+      begin
+        FontsRemovalFailed := True;
+        if not UninstallSilent then
+          MsgBox(
+            'One or more oXySol card fonts could not be removed (exit code ' + IntToStr(FontExitCode) + ').' + #13#10 + #13#10 +
+            'If a font is currently in use, sign out and back in, or remove it in ' +
+            'Settings > Personalization > Fonts. Uninstall will continue.',
+            mbInformation,
+            MB_OK
+          );
+      end;
+    end;
+  end
+  else if CurUninstallStep = usPostUninstall then
   begin
     RemoveFromUserPath(ExpandConstant('{app}'));
     if not UninstallSilent then
+    begin
+      if FontsRemovalFailed then
+        FontNote :=
+          'One or more oXySol card fonts could not be removed (they may be in use). ' +
+          'Sign out and back in, or remove them in Settings > Personalization > Fonts.'
+      else if FontsRemovalRequested then
+        FontNote := 'The oXySol card fonts owned by this package have been removed (if installed).'
+      else
+        FontNote :=
+          'If installed, the oXySol card fonts remain for your user account. ' +
+          'To remove them, open Settings > Personalization > Fonts.';
       MsgBox(
         'oXySol has been removed.' + #13#10 + #13#10 +
         'Your saved games, statistics and settings remain in:' + #13#10 +
         ExpandConstant('{userappdata}\oXyFlow\oXySol\data') + #13#10 +
         'Delete that folder manually if you want to erase them.' + #13#10 + #13#10 +
-        'If installed, the oXySol Mono card font remains for your user account. ' +
-        'To remove it, open Settings > Personalization > Fonts.',
+        FontNote,
         mbInformation,
         MB_OK
       );
+    end;
   end;
 end;

@@ -152,14 +152,47 @@ cp "$stage/README.md" "$payload/usr/local/share/doc/oxysol/README.md"
 cp "$stage/THIRD-PARTY-LICENSES.md" "$payload/usr/local/share/doc/oxysol/THIRD-PARTY-LICENSES.md"
 cp "$stage/fonts/OFL.txt" "$payload/usr/local/share/doc/oxysol/fonts/OFL.txt"
 cp "$stage/fonts/NOTICE.md" "$payload/usr/local/share/doc/oxysol/fonts/NOTICE.md"
-cp "$stage/fonts/oXySolMono-Regular.ttf" "$payload/Library/Fonts/oXySolMono-Regular.ttf"
 chmod 0644 \
     "$payload/usr/local/share/doc/oxysol/LICENSE" \
     "$payload/usr/local/share/doc/oxysol/README.md" \
     "$payload/usr/local/share/doc/oxysol/THIRD-PARTY-LICENSES.md" \
     "$payload/usr/local/share/doc/oxysol/fonts/OFL.txt" \
-    "$payload/usr/local/share/doc/oxysol/fonts/NOTICE.md" \
-    "$payload/Library/Fonts/oXySolMono-Regular.ttf"
+    "$payload/usr/local/share/doc/oxysol/fonts/NOTICE.md"
+
+cr=$(printf '\r')
+font_count=0
+line_no=0
+while IFS= read -r raw || [ -n "$raw" ]; do
+    line_no=$(( line_no + 1 ))
+    line=${raw%"$cr"}
+    case "$line" in
+        ""|\#*) continue ;;
+        "$tab"*|*"$tab"|*"$tab$tab"*)
+            printf 'packaging/fonts/fonts.tsv:%s: expected 5 non-empty tab-separated columns.\n' "$line_no" >&2
+            exit 1
+            ;;
+    esac
+    IFS="$tab" read -r f_file f_family f_reg f_src f_arch f_extra <<EOF
+$line
+EOF
+    if [ -n "${f_extra:-}" ] || [ -z "${f_file:-}" ] || [ -z "${f_family:-}" ] || [ -z "${f_reg:-}" ] || [ -z "${f_src:-}" ] || [ -z "${f_arch:-}" ]; then
+        printf 'packaging/fonts/fonts.tsv:%s: expected 5 non-empty tab-separated columns.\n' "$line_no" >&2
+        exit 1
+    fi
+    case "$f_file" in
+        */*|*\\*|*..*|*:*)
+            printf "packaging/fonts/fonts.tsv:%s: invalid font file name '%s'.\n" "$line_no" "$f_file" >&2
+            exit 1
+            ;;
+    esac
+    cp "$stage/$f_arch" "$payload/Library/Fonts/$f_file"
+    chmod 0644 "$payload/Library/Fonts/$f_file"
+    font_count=$(( font_count + 1 ))
+done < packaging/fonts/fonts.tsv
+if [ "$font_count" -eq 0 ]; then
+    printf '%s\n' 'packaging/fonts/fonts.tsv: font list contains no entries.' >&2
+    exit 1
+fi
 
 pkg_dir="$work_dir/pkgs"
 resources_dir="$work_dir/resources"
