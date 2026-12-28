@@ -70,7 +70,7 @@ const LABELS: [(&str, &str, &str); 32] = [
     (
         "theme-miami-day",
         "The Miami Day theme",
-        "Motyw Miamski dzień",
+        "Motyw Dzień w Miami",
     ),
     (
         "anim-move",

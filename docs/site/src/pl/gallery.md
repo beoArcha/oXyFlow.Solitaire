@@ -116,4 +116,4 @@ Wszystkie jedenaście motywów, każdy z tymi samymi kartami:
 
 ![Motyw Tokyo Night](../img/pl/theme-tokyo-night.svg)
 
-![Motyw Miamski dzień](../img/pl/theme-miami-day.svg)
+![Motyw Dzień w Miami](../img/pl/theme-miami-day.svg)
