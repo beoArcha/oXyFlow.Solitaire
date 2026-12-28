@@ -85,6 +85,10 @@ condition = "Vyhrát každou variantu Canfield"
 name = "Belle Lucie vyhrána"
 condition = "Vyhrát každou variantu La Belle Lucie"
 
+[item.monte_carlo_family_won]
+name = "Monte Carlo vyhrána"
+condition = "Vyhrát každou variantu Monte Carlo"
+
 [item.every_variant_started]
 name = "Každá varianta zahájena"
 condition = "Zahájit každou variantu alespoň jednou"

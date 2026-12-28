@@ -25,9 +25,9 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
 }
 
 #[test]
-fn all_lists_twenty_three_offered_and_twenty_four_defined_variants() {
+fn all_lists_twenty_four_offered_and_defined_variants() {
     let unique: HashSet<_> = Variant::ALL.iter().collect();
-    assert_eq!(unique.len(), 23);
+    assert_eq!(unique.len(), 24);
     let defined: HashSet<_> = Variant::DEFINED.iter().collect();
     assert_eq!(defined.len(), 24);
 }

@@ -53,7 +53,7 @@ fn switching_wraps_around_and_returns_to_the_top() {
     assert_eq!(state, HowToPlay::new(GameFamily::Spider));
     state.switch(false);
     state.switch(false);
-    assert_eq!(state, HowToPlay::new(GameFamily::BelleLucie));
+    assert_eq!(state, HowToPlay::new(GameFamily::MonteCarlo));
     state.switch(true);
     assert_eq!(state.rules, GameFamily::Klondike);
 }
@@ -99,7 +99,7 @@ fn keys_scroll_switch_and_close() {
     assert_eq!(state.rules, GameFamily::Spider);
     assert_eq!(press(&mut state, KeyCode::Left), None);
     assert_eq!(press(&mut state, KeyCode::Left), None);
-    assert_eq!(state.rules, GameFamily::BelleLucie);
+    assert_eq!(state.rules, GameFamily::MonteCarlo);
     assert_eq!(press(&mut state, KeyCode::Right), None);
     assert_eq!(state.rules, GameFamily::Klondike);
 
@@ -199,6 +199,7 @@ fn only_games_with_a_stock_list_the_stock_key() {
     assert!(has_stock_row(GameFamily::Klondike));
     assert!(has_stock_row(GameFamily::Spider));
     assert!(has_stock_row(GameFamily::Pyramid));
+    assert!(has_stock_row(GameFamily::MonteCarlo));
     assert!(!has_stock_row(GameFamily::FreeCell));
 }
 

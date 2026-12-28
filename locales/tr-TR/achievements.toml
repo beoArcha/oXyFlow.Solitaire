@@ -85,6 +85,10 @@ condition = "Her Canfield varyantını kazanın"
 name = "Belle Lucie kazanıldı"
 condition = "Her La Belle Lucie varyantını kazanın"
 
+[item.monte_carlo_family_won]
+name = "Monte Carlo kazanıldı"
+condition = "Her Monte Carlo varyantını kazanın"
+
 [item.every_variant_started]
 name = "Her varyant başlatıldı"
 condition = "Her varyantı en az bir kez başlatın"

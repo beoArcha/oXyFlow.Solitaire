@@ -85,6 +85,10 @@ condition = "赢得所有坎菲尔德玩法"
 name = "美丽露西家族全胜"
 condition = "赢得所有美丽露西玩法"
 
+[item.monte_carlo_family_won]
+name = "蒙特卡洛家族全胜"
+condition = "赢得所有蒙特卡洛玩法"
+
 [item.every_variant_started]
 name = "开始过所有玩法"
 condition = "每种玩法至少开始一次"

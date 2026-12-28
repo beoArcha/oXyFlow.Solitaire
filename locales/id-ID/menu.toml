@@ -41,6 +41,7 @@ golf = "Mainkan kartu kolom ke buangan bila tingkatnya satu lebih tinggi atau le
 tripeaks = "Habiskan tiga puncak ke buangan dengan memainkan kartu satu tingkat lebih tinggi atau lebih rendah."
 canfield = "Susun empat fondasi naik dari tingkat dasar; cadangan 13 kartu mengisi kolom kosong."
 belle_lucie = "Delapan belas kipas terbuka menurun sesuai jenis, dua pembagian ulang, dan merci opsional."
+monte_carlo = "Hapus pasangan bersebelahan setingkat di kisi 5x5, lalu rapatkan celah dari stok."
 
 
 [seed]
@@ -101,6 +102,7 @@ golf = "Keluarga Golf"
 tri_peaks = "Keluarga TriPeaks"
 canfield = "Keluarga Canfield"
 belle_lucie = "Keluarga La Belle Lucie"
+monte_carlo = "Keluarga Monte Carlo"
 
 [search]
 label = "Cari"

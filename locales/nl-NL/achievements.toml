@@ -85,6 +85,10 @@ condition = "Win elke Canfield-variant"
 name = "La Belle Lucie-familie gewonnen"
 condition = "Win elke variant van La Belle Lucie"
 
+[item.monte_carlo_family_won]
+name = "Monte Carlo-familie gewonnen"
+condition = "Win elke variant van Monte Carlo"
+
 [item.every_variant_started]
 name = "Elke variant gestart"
 condition = "Start elke variant minstens één keer"

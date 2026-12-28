@@ -85,6 +85,10 @@ condition = "キャンフィールド系の全バリアントに勝利。"
 name = "ラ・ベル・ルーシー系を制覇"
 condition = "ラ・ベル・ルーシー系の全バリアントに勝利。"
 
+[item.monte_carlo_family_won]
+name = "モンテカルロ系を制覇"
+condition = "モンテカルロ系の全バリアントに勝利。"
+
 [item.every_variant_started]
 name = "すべてのバリアントをプレイ"
 condition = "すべてのバリアントを少なくとも1回開始します。"

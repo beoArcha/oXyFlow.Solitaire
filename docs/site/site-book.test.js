@@ -15,8 +15,8 @@ const SITE_URL = 'https://beoarcha.github.io/oXyFlow.Solitaire/';
 const PAGES = [
   'accessibility.html', 'build.html', 'controls.html', 'features.html', 'gallery.html', 'index.html', 'install.html',
   'looks.html', 'questions.html', 'rules.html', 'rules/belle_lucie.html', 'rules/canfield.html', 'rules/free_cell.html',
-  'rules/golf.html', 'rules/klondike.html', 'rules/pyramid.html', 'rules/scorpion.html', 'rules/spider.html',
-  'rules/tri_peaks.html', 'rules/yukon.html',
+  'rules/golf.html', 'rules/klondike.html', 'rules/monte_carlo.html', 'rules/pyramid.html', 'rules/scorpion.html',
+  'rules/spider.html', 'rules/tri_peaks.html', 'rules/yukon.html',
 ];
 const CACHE = new Map();
 function readFile(file) {
@@ -155,7 +155,7 @@ test('the sitemap lists exactly the pages that may be found and their twins', ()
     );
   }
   assert.deepEqual([...found].sort(), [...wanted].sort());
-  assert.equal(found.size, 320);
+  assert.equal(found.size, 336);
   assert.ok(!found.has(`${SITE_URL}${NOT_FOUND_PAGE}`));
   assert.ok(!found.has(`${SITE_URL}${SOURCE_CODE}/index.html`));
   assert.ok(fs.existsSync(path.join(BOOK, SOURCE_CODE, START_PAGE)));

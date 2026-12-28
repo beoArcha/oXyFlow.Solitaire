@@ -170,6 +170,20 @@ fn freecell_has_no_stock_counter() {
 }
 
 #[test]
+fn monte_carlo_shows_no_pass_counter_in_header_or_guide() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 140, 50);
+    h.app.apply(Effect::Start {
+        variant: Variant::MonteCarlo(oxysol_core::MonteCarloRules::Classic),
+        seed: Some(3),
+        undo_allowed: true,
+    });
+    assert_eq!(stock_text(session(&h)), None);
+    let text = h.text();
+    assert!(!text.contains("Last pass"), "{text}");
+    assert!(!text.contains("No passes left"), "{text}");
+}
+
+#[test]
 fn the_stock_counter_is_shown_once_in_the_game_information_even_in_a_tall_window() {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 120, 70);
     h.app.apply(Effect::Start {

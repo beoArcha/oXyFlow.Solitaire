@@ -41,6 +41,7 @@ golf = "Hrajte karty ze sloupců na odkládací hromádku, když jsou o jednu ho
 tripeaks = "Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu hodnotu vyššími nebo nižšími."
 canfield = "Stavte čtyři cílové hromádky nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce."
 belle_lucie = "Osmnáct odkrytých vějířů sestupně v barvě, dvě nová rozdání a volitelné merci."
+monte_carlo = "Odebírejte sousedící dvojice stejné hodnoty v mřížce 5x5 a sesouvejte karty z balíčku."
 
 
 [seed]
@@ -101,6 +102,7 @@ golf = "Rodina Golf"
 tri_peaks = "Rodina TriPeaks"
 canfield = "Rodina Canfield"
 belle_lucie = "Rodina La Belle Lucie"
+monte_carlo = "Rodina Monte Carlo"
 
 [search]
 label = "Hledat"

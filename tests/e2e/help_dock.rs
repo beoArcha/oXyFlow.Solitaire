@@ -289,7 +289,7 @@ fn j_hlp_10_the_keys_and_the_arrows_change_tabs_and_games() {
         for (forward, name) in [
             (true, "Spider"),
             (false, "Klondike"),
-            (false, "La Belle Lucie"),
+            (false, "Monte Carlo"),
         ] {
             step(&mut h, GAME_ROW, forward);
             assert_eq!(game(&mut h), name);

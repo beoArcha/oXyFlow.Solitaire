@@ -85,6 +85,10 @@ condition = "Виграй кожен варіант Canfield"
 name = "Усі ігри La Belle Lucie виграно"
 condition = "Виграй кожен варіант La Belle Lucie"
 
+[item.monte_carlo_family_won]
+name = "Усі ігри Монте-Карло виграно"
+condition = "Виграй кожен варіант Монте-Карло"
+
 [item.every_variant_started]
 name = "Кожен варіант почато"
 condition = "Почни кожен варіант принаймні раз"

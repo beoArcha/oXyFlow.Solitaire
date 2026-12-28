@@ -85,6 +85,10 @@ condition = "Gewinne jede Canfield-Variante"
 name = "La-Belle-Lucie-Familie gewonnen"
 condition = "Gewinne jede La-Belle-Lucie-Variante"
 
+[item.monte_carlo_family_won]
+name = "Monte-Carlo-Familie gewonnen"
+condition = "Gewinne jede Monte-Carlo-Variante"
+
 [item.every_variant_started]
 name = "Jede Variante gestartet"
 condition = "Starte jede Variante mindestens einmal"

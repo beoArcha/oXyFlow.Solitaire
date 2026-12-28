@@ -16,7 +16,7 @@ const GOLF: &str = include_str!("../../assets/snapshot/rules/golf.md");
 const TRIPEAKS: &str = include_str!("../../assets/snapshot/rules/tripeaks.md");
 const CANFIELD: &str = include_str!("../../assets/snapshot/rules/canfield.md");
 const BELLE_LUCIE: &str = include_str!("../../assets/snapshot/rules/la-belle-lucie.md");
-const MONTE_CARLO: &str = "Monte Carlo: 25 cards in five rows of five; remove adjacent same-rank pairs (including corners) and close gaps in reading order from the stock in one pass.\n";
+const MONTE_CARLO: &str = include_str!("../../assets/snapshot/rules/monte-carlo.md");
 
 /// The short rules text of `variant`'s family.
 pub(super) fn rules_for(variant: Variant) -> &'static str {

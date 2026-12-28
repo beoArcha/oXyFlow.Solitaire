@@ -82,11 +82,10 @@ fn j_ach_01_every_achievement_is_listed_as_not_yet_earned() {
 }
 
 #[test]
-fn j_ach_01_the_whole_list_fits_and_the_selection_moves_by_keys_and_by_mouse() {
+fn j_ach_01_the_list_scrolls_at_minimum_size_and_fits_when_tall_enough() {
     let folder = folder();
     let mut h = returning(|_| {}).open(folder.path());
     open_by_keys(&mut h, "Achievements");
-    assert_no_scroll_bar(&mut h);
     let expected = unearned("·");
     let number = |row: &str| {
         let row = row.trim_start_matches("► ");
@@ -95,13 +94,16 @@ fn j_ach_01_the_whole_list_fits_and_the_selection_moves_by_keys_and_by_mouse() {
     };
     assert_list_moves(&mut h, TOTAL, |h| {
         let rows = list(h);
-        assert_eq!(rows.len(), TOTAL);
+        assert!(!rows.is_empty() && rows.len() <= TOTAL);
         let selected = number(focused_of(&rows, "►").expect("the selected row shows"));
         (
             number(&rows[0])..number(&rows[rows.len() - 1]) + 1,
             selected,
         )
     });
+    h.resize(100, 32);
+    assert_no_scroll_bar(&mut h);
+    assert_eq!(list(&mut h).len(), TOTAL);
 }
 
 #[test]

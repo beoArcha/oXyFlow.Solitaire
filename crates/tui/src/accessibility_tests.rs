@@ -29,7 +29,7 @@ use crate::theme::{TEXT_PAIRS, ThemeId};
 use crate::widgets::focus::marked_text;
 use crate::widgets::overlay::TextDialog;
 
-const MAX_ROWS: usize = 32;
+const MAX_ROWS: usize = 64;
 
 const REJECTIONS: [&str; 16] = [
     "board.error.unsupported",

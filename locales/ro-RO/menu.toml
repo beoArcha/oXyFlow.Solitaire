@@ -41,6 +41,7 @@ golf = "Joacă cărțile din coloane pe grămadă dacă au rangul cu unul mai ma
 tripeaks = "Eliberează cele trei vârfuri pe grămadă jucând cărți cu un rang mai mare sau mai mic."
 canfield = "Construiește patru fundații în sus de la un rang de bază; o rezervă de 13 cărți umple coloanele goale."
 belle_lucie = "Optsprezece evantaie cu fața în sus, descrescător pe culoare, cu două reîmpărțiri și merci opțional."
+monte_carlo = "Elimină perechi vecine de același rang într-o grilă 5x5, apoi compactează din pachet."
 
 
 [seed]
@@ -101,6 +102,7 @@ golf = "Familia Golf"
 tri_peaks = "Familia TriPeaks"
 canfield = "Familia Canfield"
 belle_lucie = "Familia La Belle Lucie"
+monte_carlo = "Familia Monte Carlo"
 
 [search]
 label = "Caută"

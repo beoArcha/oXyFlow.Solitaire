@@ -141,7 +141,7 @@ fn the_summary_names_the_undo_mode_once_two_modes_exist_and_still_fits() {
 }
 
 #[test]
-fn every_variant_in_both_undo_modes_is_summarized_at_100_by_60() {
+fn every_variant_in_both_undo_modes_is_summarized_at_100_columns() {
     for locale in Locale::offered() {
         let mut history = Vec::new();
         for (index, variant) in Variant::ALL.into_iter().enumerate() {
@@ -170,7 +170,8 @@ fn every_variant_in_both_undo_modes_is_summarized_at_100_by_60() {
             )
         });
         let (streak, first, back, last) = expected;
-        let mut h = open_stats(storage, 100, 60);
+        let height = u16::try_from(2 * Variant::ALL.len() + 14).unwrap_or(64);
+        let mut h = open_stats(storage, 100, height);
         let lines = h.lines();
         let no_undo = mode_label(locale, "no_undo");
         let summarized = lines.iter().filter(|line| line.contains(&no_undo)).count();

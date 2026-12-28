@@ -2,7 +2,7 @@
 //! the game, must lead to a table that differs from the current one even when the order of the
 //! tableau columns is ignored.
 
-use oxysol_core::{HintKnowledge, Move, PileRef, PileSnapshot, Session, Variant};
+use oxysol_core::{HintKnowledge, Move, PileRef, PileSnapshot, Session, StockKind, Variant};
 
 const SEED_FIRST: u64 = 0;
 const SEED_LAST: u64 = 19;
@@ -18,25 +18,26 @@ fn card_key(pile: &PileSnapshot) -> CardKey {
         .collect()
 }
 
-fn table_key(piles: &[PileSnapshot]) -> TableKey {
+fn table_key(variant: Variant, piles: &[PileSnapshot]) -> TableKey {
+    let positional_tableau = variant.spec().stock == StockKind::RefillGrid;
     let mut columns: Vec<CardKey> = piles
         .iter()
-        .filter(|pile| pile.pile.is_tableau())
+        .filter(|pile| pile.pile.is_tableau() && !positional_tableau)
         .map(card_key)
         .collect();
     columns.sort();
     let others: Vec<(PileRef, CardKey)> = piles
         .iter()
-        .filter(|pile| !pile.pile.is_tableau())
+        .filter(|pile| !pile.pile.is_tableau() || positional_tableau)
         .map(|pile| (pile.pile, card_key(pile)))
         .collect();
     (columns, others)
 }
 
-fn leads_to_same_table(session: &Session, mv: Move, current: &TableKey) -> bool {
+fn leads_to_same_table(variant: Variant, session: &Session, mv: Move, current: &TableKey) -> bool {
     let mut next = session.game().fork();
     next.apply(mv)
-        .is_ok_and(|()| &table_key(&next.piles()) == current)
+        .is_ok_and(|()| &table_key(variant, &next.piles()) == current)
 }
 
 fn assert_no_no_op_candidate(
@@ -46,10 +47,10 @@ fn assert_no_no_op_candidate(
     step: usize,
     knowledge: HintKnowledge,
 ) {
-    let current = table_key(&session.game().piles());
+    let current = table_key(variant, &session.game().piles());
     for mv in session.game().hint_candidates(knowledge) {
         assert!(
-            !leads_to_same_table(session, mv, &current),
+            !leads_to_same_table(variant, session, mv, &current),
             "{variant:?} seed {seed} step {step}: hint candidate {mv:?} changes nothing"
         );
     }

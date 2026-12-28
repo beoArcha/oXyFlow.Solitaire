@@ -133,8 +133,8 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
         },
         Variant::MonteCarlo(MonteCarloRules::Classic) => VariantUi {
             difficulty_key: "menu.difficulty.medium",
-            hint_key: "menu.game_hint.pyramid",
-            goal_key: "board.guide.goal.pyramid",
+            hint_key: "menu.game_hint.monte_carlo",
+            goal_key: "rules.monte_carlo.goal",
         },
     }
 }

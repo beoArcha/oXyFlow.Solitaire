@@ -13,7 +13,7 @@ cargo xtask-art scenarios
 
 Only `klondike` and `spider` also run at `200x60` by default, for their wide side panels and
 the largest cards beside them. An explicit `--viewport` replaces the whole list for every
-scenario. The five family files `scorpion`, `golf`, `tripeaks`, `canfield` and `belle_lucie`
+scenario. The six family files `scorpion`, `golf`, `tripeaks`, `canfield`, `belle_lucie` and `monte_carlo`
 are also run once by hand at `200x60` with `--viewport 200x60`.
 
 A scenario that opens a screen entry by id (`action`) cannot run at a viewport smaller than the
@@ -55,6 +55,7 @@ and `g` / `v` open modal windows instead of toggling side panels.
 | `help.jsonl` | `centre-keys`, `centre-rules`, `centre-command-line`, `right-keys`, `right-rules`, `right-command-line`, `left-keys`, `left-rules`, `left-command-line` | Help overlay centred, docked right and docked left (`d`), across all three tabs (`Keys`, `Rules`, `Command line`) |
 | `klondike.jsonl` | `board`, `quick-options` | Klondike deal (seed 12345) with the guide beside it where it fits, then the Quick options modal (`o`) |
 | `menu.jsonl` | `main-menu`, `language-list` | Plain main menu (logo, low-vision banner, items, language selector) and with the language dropdown open |
+| `monte_carlo.jsonl` | `board`, `quick-options`, `picked`, `gaps`, `after-close` | Monte Carlo deal (seed 12345) with its 5x5 grid, stock, removed pile and Close gaps button, Quick options (`o`) saying the game has no winnable check, a picked card with its marked touching match (seed 1), gaps left after removing a pair, and the grid after closing the gaps (`s`) |
 | `player.jsonl` | `silent`, `playing`, `last-piece` | Player window opened from the Sound tab with a simulated sound output: the list with its columns while nothing plays, the marked row and the "Playing" line, and the last piece selected (the list scrolls below `160x50`) |
 | `pyramid.jsonl` | `board`, `quick-options` | Pyramid deal (seed 12345) with the guide beside it where it fits, then the Quick options modal (`o`) |
 | `scorpion.jsonl` | `board`, `quick-options`, `after-deal`, `picked`, `long-column`, `wasp-empty-column`, `mice-board`, `mice-reserve` | Scorpion deal (seed 12345), Quick options (`o`), the stock dealt as a row (`s`), a picked buried group with its targets (seed 0), a column of more than thirteen cards (seed 0, `s` and two moves), Wasp with a picked non-king and an empty column as target (seed 0), Three Blind Mice's ten-column board (seed 12345) and a picked reserve card (seed 2) |

@@ -17,3 +17,4 @@
 - [TriPeaks](rules/tri_peaks.md) — Üç tepenin kartlarını, bir sıra yüksek veya düşük kart oynayarak ıskartaya temizleyin.
 - [Canfield](rules/canfield.md) — Temel sıradan yukarı dört temel kurun; 13 kartlık yedek boş sütunları doldurur.
 - [La Belle Lucie](rules/belle_lucie.md) — Aynı takımda aşağı dizilen on sekiz açık yelpaze; iki yeniden dağıtım ve isteğe bağlı merci.
+- [Monte Carlo](rules/monte_carlo.md) — 5x5 düzende bitişik aynı sıradaki çiftleri kaldırın, ardından desteden sıkıştırın.

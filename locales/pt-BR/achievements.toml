@@ -85,6 +85,10 @@ condition = "Vença cada variante de Canfield"
 name = "Família La Belle Lucie vencida"
 condition = "Vença cada variante de La Belle Lucie"
 
+[item.monte_carlo_family_won]
+name = "Família Monte Carlo vencida"
+condition = "Vença cada variante de Monte Carlo"
+
 [item.every_variant_started]
 name = "Todas as variantes iniciadas"
 condition = "Inicie cada variante pelo menos uma vez"

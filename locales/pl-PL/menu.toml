@@ -41,6 +41,7 @@ golf = "Zagrywaj karty z kolumn na stos odrzuconych, gdy są o rangę wyższe lu
 tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi."
 canfield = "Buduj cztery stosy bazowe w górę od rangi bazowej; 13-kartowa rezerwa uzupełnia puste kolumny."
 belle_lucie = "Osiemnaście odkrytych wachlarzy malejąco w kolorze, dwa ponowne rozdania i opcjonalne merci."
+monte_carlo = "Usuwaj sąsiednie pary tej samej rangi z układu 5x5. Luki uzupełnia talia."
 
 [seed]
 title_game = "Nowa gra z ziarna: {game}"
@@ -100,6 +101,7 @@ golf = "Rodzina Golfa"
 tri_peaks = "Rodzina TriPeaks"
 canfield = "Rodzina Canfield"
 belle_lucie = "Rodzina La Belle Lucie"
+monte_carlo = "Rodzina Monte Carlo"
 
 [search]
 label = "Szukaj"

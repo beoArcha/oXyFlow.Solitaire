@@ -1,0 +1,197 @@
+format = 1
+game = "monte_carlo"
+view = "player"
+legal_moves = ["T3-T8", "T6-T7", "T13-T17", "T15-T19", "T17-T22", "T23-T24"]
+rules = """
+Monte Carlo
+
+Goal: remove all 52 cards in touching pairs of the same rank.
+
+Layout: 25 cards are dealt face up into a 5x5 grid (`T1` to `T25` in reading order, left to
+right and row by row). The other 27 cards wait face down in the stock (`S`). Removed pairs
+collect in `F1`. There is no waste pile.
+
+Moves:
+- Pick a card in the grid and a touching card of the same rank to remove both (`T3-T8`).
+  Cards touch horizontally, vertically or diagonally at a corner.
+- Close the gaps (`S`) at any time after removing at least one pair: the remaining cards
+  shift up in reading order and the stock refills the empty slots at the end. One pass only;
+  once the stock is empty, `S` still closes gaps while cards can shift up.
+
+Winning: all 52 cards removed (all 52 in `F1`, grid and stock empty).
+"""
+guide = """
+How to read this export
+
+This text describes one solitaire game in progress. It is written for a reader who cannot
+see the board, so every card, pile and move has a short code.
+
+Fields, in order:
+- format: the version of this export format.
+- game: the stable name of the variant (for example klondike_one, free_cell, tri_peaks).
+- options: the rule options of this game. The game in the "game" field reads only the
+  options that belong to it; the rest stand at their defaults.
+- view: player or full (see below).
+- counters: moves made so far, elapsed_seconds, and the stock counters that apply:
+  recycles made, recycles_left (absent when the stock is unlimited or the game has no
+  stock), and deals_left where a stock deal remains.
+- piles: every pile of the game, each with its code and its cards from bottom to top.
+  In the player view the stock pile has a count and lists only the face-up cards on its
+  top (Pyramid shows its stock top). In the full view a pile may have face_down: the number
+  of cards at its bottom that lie face down at the board.
+- legal_moves: the codes of the moves that can be played now.
+- rules: how this game is played.
+- guide: this text.
+- seed and moves (full view only): the deal's seed as a decimal string, and the codes of
+  every move played from the start. Replaying them from the seed reproduces this position.
+
+Card codes: rank then suit. Ranks are A 2 3 4 5 6 7 8 9 T J Q K (T is ten); suits are
+S spades, H hearts, D diamonds, C clubs. A code is read rank first, then suit: the ace of
+spades is written rank A then suit S, the ten of hearts rank T then suit H. XX is a
+face-down card whose face is not shown.
+
+Pile codes: S stock, W waste, T1.. tableau, F1.. foundation, C1.. free cell, R1.. reserve,
+and P<row>.<position> for a pyramid or TriPeaks peak position. Indexes start at 1. The
+bottom of a pile is listed first, so the last card of a pile is its top card.
+
+Move codes: <from>-<to> moves cards between piles, with x<n> appended when more than one
+card moves (T2-T5x3 moves 3 cards from tableau 2 to tableau 5). S alone turns the stock.
+A removal names its places (W-P4.2 removes the pair at both; W- removes a lone king).
+
+The two views:
+- player (the default): what a player at the board can see. Face-down cards are XX, the
+  stock gives its count and only its face-up top cards, and there is no seed and no move
+  history. You cannot know which cards are hidden, the order of the stock, or what was
+  played before. Do not guess hidden cards; say they are unknown when a question needs them.
+- full: for a fault report. Every card by its face, the stock in order, face_down counts,
+  the seed, and all moves played from the start.
+
+To answer questions about the position: the top card of a pile is the last card listed for
+it. legal_moves lists every move the rules allow right now; naming one of those codes is
+how a move is described.
+"""
+
+[options]
+klondike_passes = "unlimited"
+klondike_any_empty = false
+spider_deal_empty = false
+golf_wrap = false
+golf_king_stops = false
+tripeaks_no_wrap = false
+freecell_cells = "four"
+canfield_draw_one = false
+canfield_partial_move = false
+belle_lucie_merci = false
+
+[counters]
+moves = 0
+elapsed_seconds = 0
+recycles = 0
+recycles_left = 0
+
+[[piles]]
+code = "S"
+count = 27
+
+[[piles]]
+code = "F1"
+
+[[piles]]
+code = "T1"
+cards = ["7C"]
+
+[[piles]]
+code = "T2"
+cards = ["3H"]
+
+[[piles]]
+code = "T3"
+cards = ["KC"]
+
+[[piles]]
+code = "T4"
+cards = ["AS"]
+
+[[piles]]
+code = "T5"
+cards = ["2S"]
+
+[[piles]]
+code = "T6"
+cards = ["AC"]
+
+[[piles]]
+code = "T7"
+cards = ["AH"]
+
+[[piles]]
+code = "T8"
+cards = ["KD"]
+
+[[piles]]
+code = "T9"
+cards = ["TD"]
+
+[[piles]]
+code = "T10"
+cards = ["5C"]
+
+[[piles]]
+code = "T11"
+cards = ["8S"]
+
+[[piles]]
+code = "T12"
+cards = ["JH"]
+
+[[piles]]
+code = "T13"
+cards = ["2H"]
+
+[[piles]]
+code = "T14"
+cards = ["4S"]
+
+[[piles]]
+code = "T15"
+cards = ["6H"]
+
+[[piles]]
+code = "T16"
+cards = ["5D"]
+
+[[piles]]
+code = "T17"
+cards = ["2D"]
+
+[[piles]]
+code = "T18"
+cards = ["5S"]
+
+[[piles]]
+code = "T19"
+cards = ["6D"]
+
+[[piles]]
+code = "T20"
+cards = ["AD"]
+
+[[piles]]
+code = "T21"
+cards = ["7D"]
+
+[[piles]]
+code = "T22"
+cards = ["2C"]
+
+[[piles]]
+code = "T23"
+cards = ["8H"]
+
+[[piles]]
+code = "T24"
+cards = ["8C"]
+
+[[piles]]
+code = "T25"
+cards = ["4D"]

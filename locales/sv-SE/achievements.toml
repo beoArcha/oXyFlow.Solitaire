@@ -85,6 +85,10 @@ condition = "Vinn varje variant av Canfield"
 name = "La Belle Lucie-familjen vunnen"
 condition = "Vinn varje variant av La Belle Lucie"
 
+[item.monte_carlo_family_won]
+name = "Monte Carlo-familjen vunnen"
+condition = "Vinn varje variant av Monte Carlo"
+
 [item.every_variant_started]
 name = "Varje variant startad"
 condition = "Starta varje variant minst en gång"

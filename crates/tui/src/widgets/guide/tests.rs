@@ -255,13 +255,17 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
                 });
                 if spec.stock == StockKind::DealRows {
                     expected_keys.push("board.guide.deal_row");
+                } else if spec.stock == StockKind::RefillGrid {
+                    expected_keys.push("board.guide.close_gaps");
                 } else if variant.has_stock() {
                     expected_keys.push("board.guide.stock");
                 }
                 if variant.has_redeal() {
                     expected_keys.push("board.guide.redeal");
                 }
-                if variant.has_stock() {
+                if spec.stock == StockKind::RefillGrid {
+                    expected_keys.push("board.guide.mouse.close_gaps");
+                } else if variant.has_stock() {
                     expected_keys.push("board.guide.mouse.stock");
                 }
                 if variant.has_redeal() {

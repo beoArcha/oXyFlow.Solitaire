@@ -38,6 +38,7 @@ golf = "高尔夫"
 tri_peaks = "三峰纸牌"
 canfield = "坎菲尔德"
 belle_lucie = "美丽露西"
+monte_carlo = "蒙特卡洛"
 
 [settings]
 title = "设置"

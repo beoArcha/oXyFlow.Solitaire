@@ -102,7 +102,9 @@ pub(crate) fn rows(h: &mut Harness, header: &str) -> Vec<String> {
     below
         .skip(1)
         .map(|line| {
-            let words = line.split_whitespace().filter(|word| !BAR.contains(word));
+            let words = line
+                .split_whitespace()
+                .filter(|word| !BAR.contains(word) && !matches!(*word, "#" | ":"));
             words.collect::<Vec<_>>().join(" ")
         })
         .take_while(|row| !row.is_empty() && !row.ends_with("not checked"))

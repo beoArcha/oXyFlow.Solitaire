@@ -532,8 +532,13 @@ fn export_logs_no_warning_again() {
 }
 
 #[test]
-fn dev_bridge_can_open_hidden_monte_carlo_while_describe_keeps_it_hidden() {
-    assert!(oxysol_core::Variant::from_slug("monte_carlo").is_none());
+fn dev_bridge_offers_and_opens_monte_carlo_cleanly() {
+    assert_eq!(
+        oxysol_core::Variant::from_slug("monte_carlo"),
+        Some(oxysol_core::Variant::MonteCarlo(
+            oxysol_core::MonteCarloRules::Classic
+        ))
+    );
     let responses = drive(&[
         r#"{"cmd":"describe"}"#,
         r#"{"cmd":"start","game":"monte_carlo","seed":1,"cols":100,"rows":30}"#,
@@ -541,8 +546,8 @@ fn dev_bridge_can_open_hidden_monte_carlo_while_describe_keeps_it_hidden() {
     ]);
     let games = responses[0]["offered"]["games"].as_array().unwrap();
     assert!(
-        !games.iter().any(|g| g.as_str() == Some("monte_carlo")),
-        "hidden variant must stay out of describe: {games:?}"
+        games.iter().any(|g| g.as_str() == Some("monte_carlo")),
+        "offered variant must appear in describe: {games:?}"
     );
     for idx in [1, 2] {
         assert_eq!(responses[idx]["ok"], true, "{}", responses[idx]);

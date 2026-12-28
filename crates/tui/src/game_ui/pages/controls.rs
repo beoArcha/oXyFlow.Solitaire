@@ -21,6 +21,10 @@ pub(super) const SELECT_PAIR: Control = Control {
     actions: &[Action::Nav(Nav::Select)],
     text: "rules.control.select_pair",
 };
+pub(super) const SELECT_TOUCHING_PAIR: Control = Control {
+    actions: &[Action::Nav(Nav::Select)],
+    text: "rules.control.select_touching_pair",
+};
 pub(super) const BACK: Control = Control {
     actions: &[Action::Nav(Nav::Back)],
     text: "rules.control.back",
@@ -40,6 +44,10 @@ pub(super) const DEAL: Control = Control {
 pub(super) const DEAL_SCORPION: Control = Control {
     actions: &[Action::Board(BoardCommand::Stock)],
     text: "rules.control.deal_scorpion",
+};
+pub(super) const CLOSE_GAPS: Control = Control {
+    actions: &[Action::Board(BoardCommand::Stock)],
+    text: "rules.control.close_gaps",
 };
 pub(super) const RUN: Control = Control {
     actions: &[

@@ -302,7 +302,7 @@ game_list! {
     TriPeaks = TriPeaksRules;
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
-    hidden MonteCarlo(MonteCarloRules) [Classic];
+    MonteCarlo(MonteCarloRules) [Classic];
 }
 
 impl GameFamily {
@@ -361,7 +361,7 @@ mod key_tests {
         let keys: Vec<&str> = GameFamily::ALL.iter().map(|family| family.key()).collect();
         assert_eq!(
             keys.join(" "),
-            "klondike spider free_cell pyramid yukon scorpion golf tri_peaks canfield belle_lucie"
+            "klondike spider free_cell pyramid yukon scorpion golf tri_peaks canfield belle_lucie monte_carlo"
         );
         let defined: Vec<&str> = GameFamily::DEFINED
             .iter()

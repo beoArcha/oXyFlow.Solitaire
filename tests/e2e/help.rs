@@ -17,7 +17,7 @@ use crate::support::play::Hand;
 use crate::support::program;
 
 /// The families in the order of their tabs, with words that only their rules have.
-const GAMES: [(&str, &str); 10] = [
+const GAMES: [(&str, &str); 11] = [
     ("Klondike", "Draw 1 turns one card at a time."),
     ("Spider", "Build eight complete runs of one suit"),
     ("FreeCell", "Eight Off deals eight columns"),
@@ -28,6 +28,7 @@ const GAMES: [(&str, &str); 10] = [
     ("TriPeaks", "three overlapping peaks"),
     ("Canfield", "Thirteen cards form the reserve"),
     ("La Belle Lucie", "Seventeen fans hold three face-up cards"),
+    ("Monte Carlo", "Twenty-five face-up cards form a 5x5 grid"),
 ];
 
 /// The rows of the tabs and of the games inside the window.
@@ -171,7 +172,7 @@ fn j_hlp_03_the_arrows_walk_through_the_rules_of_every_family() {
     }
     assert_eq!(game(&mut h), "Klondike");
     h.press(KeyCode::Left);
-    assert_eq!(game(&mut h), "La Belle Lucie");
+    assert_eq!(game(&mut h), "Monte Carlo");
 }
 
 #[test]
@@ -187,7 +188,9 @@ fn j_hlp_03_clicks_choose_the_family_and_the_text_scrolls() {
     }
     for (forward, name) in [
         (true, "La Belle Lucie"),
+        (true, "Monte Carlo"),
         (true, "Klondike"),
+        (false, "Monte Carlo"),
         (false, "La Belle Lucie"),
         (false, "Canfield"),
     ] {
