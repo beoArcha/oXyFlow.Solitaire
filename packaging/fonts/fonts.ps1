@@ -28,11 +28,31 @@ function Show-Usage {
     [Console]::Out.WriteLine('Asks before changing anything unless -Yes is given.')
 }
 
-function Read-FontManifest {
-    $manifestPath = Join-Path $PSScriptRoot 'fonts\fonts.tsv'
-    if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
-        throw "Font list not found: $manifestPath"
+function Resolve-FontLayout {
+    $archiveManifest = Join-Path $PSScriptRoot 'fonts\fonts.tsv'
+    if (Test-Path -LiteralPath $archiveManifest -PathType Leaf) {
+        return [PSCustomObject]@{
+            ManifestPath = $archiveManifest
+            BaseDir = $PSScriptRoot
+            PathColumn = 4
+        }
     }
+    $repoManifest = Join-Path $PSScriptRoot 'fonts.tsv'
+    if (Test-Path -LiteralPath $repoManifest -PathType Leaf) {
+        $packagingDir = Split-Path -Parent $PSScriptRoot
+        $repoRoot = Split-Path -Parent $packagingDir
+        return [PSCustomObject]@{
+            ManifestPath = $repoManifest
+            BaseDir = $repoRoot
+            PathColumn = 3
+        }
+    }
+    throw "Font list not found: $archiveManifest (or $repoManifest)"
+}
+
+function Read-FontManifest {
+    $layout = Resolve-FontLayout
+    $manifestPath = $layout.ManifestPath
     $entries = @()
     $lineNo = 0
     foreach ($raw in [System.IO.File]::ReadAllLines($manifestPath)) {
@@ -48,11 +68,12 @@ function Read-FontManifest {
         if ($fileName.Contains('/') -or $fileName.Contains('\') -or $fileName.Contains('..') -or $fileName.Contains(':')) {
             throw "${manifestPath}:${lineNo}: invalid font file name '$fileName'."
         }
+        $relPath = $parts[$layout.PathColumn]
         $entries += [PSCustomObject]@{
             FileName = $fileName
             Family = $parts[1]
             RegistryName = $parts[2]
-            SourcePath = Join-Path $PSScriptRoot ($parts[4] -replace '/', '\')
+            SourcePath = Join-Path $layout.BaseDir ($relPath -replace '/', '\')
         }
     }
     if ($entries.Count -eq 0) { throw "${manifestPath}: font list contains no entries." }

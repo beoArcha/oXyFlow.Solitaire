@@ -30,6 +30,15 @@ fn temp_dir(label: &str) -> TempPathGuard {
     TempPathGuard(dir)
 }
 
+fn copy_sh_lf(src: &Path, dst: &Path) {
+    let sh_lf: Vec<u8> = fs::read(src)
+        .expect("read shell script")
+        .into_iter()
+        .filter(|&b| b != b'\r')
+        .collect();
+    fs::write(dst, sh_lf).expect("write shell script");
+}
+
 fn stage_archive(root: &Path, font_bytes: &[u8]) {
     let fonts_dir = root.join("fonts");
     fs::create_dir_all(&fonts_dir).expect("create fonts dir");
@@ -37,16 +46,47 @@ fn stage_archive(root: &Path, font_bytes: &[u8]) {
         repo_root().join(FONT_MANIFEST_PATH),
         fonts_dir.join("fonts.tsv"),
     )
-    .expect("copy manifest");
+    .expect("manifest");
     fs::write(fonts_dir.join("oXySolMono-Regular.ttf"), font_bytes).expect("write font");
     fs::copy(
         repo_root().join(WINDOWS_FONT_SCRIPT.0),
         root.join("fonts.ps1"),
     )
-    .expect("copy fonts.ps1");
-    let sh_bytes = fs::read(repo_root().join(UNIX_FONT_SCRIPT.0)).expect("read fonts.sh");
-    let sh_lf: Vec<u8> = sh_bytes.into_iter().filter(|&b| b != b'\r').collect();
-    fs::write(root.join("fonts.sh"), sh_lf).expect("write fonts.sh");
+    .expect("fonts.ps1");
+    copy_sh_lf(
+        &repo_root().join(UNIX_FONT_SCRIPT.0),
+        &root.join("fonts.sh"),
+    );
+}
+
+fn stage_repo(root: &Path, font_bytes: &[u8]) {
+    let (pkg_dir, assets_dir) = (root.join("packaging/fonts"), root.join("assets/fonts"));
+    fs::create_dir_all(&pkg_dir).expect("create packaging/fonts");
+    fs::create_dir_all(&assets_dir).expect("create assets/fonts");
+    fs::copy(
+        repo_root().join(FONT_MANIFEST_PATH),
+        pkg_dir.join("fonts.tsv"),
+    )
+    .expect("manifest");
+    fs::write(assets_dir.join("oXySolMono-Regular.ttf"), font_bytes).expect("write font");
+    fs::copy(
+        repo_root().join(WINDOWS_FONT_SCRIPT.0),
+        pkg_dir.join("fonts.ps1"),
+    )
+    .expect("fonts.ps1");
+    copy_sh_lf(
+        &repo_root().join(UNIX_FONT_SCRIPT.0),
+        &pkg_dir.join("fonts.sh"),
+    );
+}
+
+fn find_sh() -> Option<PathBuf> {
+    if cfg!(windows) {
+        let git_sh = PathBuf::from(r"C:\Program Files\Git\bin\sh.exe");
+        git_sh.is_file().then_some(git_sh)
+    } else {
+        Some(PathBuf::from("sh"))
+    }
 }
 
 fn run_with_stdin(mut cmd: Command, stdin_text: Option<&str>) -> Output {
@@ -348,18 +388,93 @@ mod windows_script {
         assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
         drop(lock);
     }
+
+    #[test]
+    fn ps1_repo_layout_and_install_prompt() {
+        let guard = temp_dir("ps1-repo");
+        let reg = RegGuard::new("repo");
+        let (stage, dest) = (guard.0.join("repo"), guard.0.join("dest"));
+        let script = stage.join("packaging/fonts/fonts.ps1");
+        let (dest_s, reg_s) = (dest.to_string_lossy().into_owned(), reg.0.clone());
+        stage_repo(&stage, b"repo-v1");
+
+        let run_act = |act: &str| {
+            run_ps1(
+                &script,
+                &[
+                    act,
+                    "-Yes",
+                    "-DestDir",
+                    &dest_s,
+                    "-RegistryKey",
+                    &reg_s,
+                    "-NoBroadcast",
+                ],
+                None,
+            )
+        };
+        assert!(run_act("install").status.success());
+        assert_eq!(
+            fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
+            b"repo-v1"
+        );
+        assert!(reg_has(&reg_s, "oXySol Mono (TrueType)"));
+        assert!(run_act("remove").status.success());
+        assert!(!dest.join("oXySolMono-Regular.ttf").exists());
+
+        let install_ps1 = repo_root().join("build/install.ps1");
+        let help = run_ps1(&install_ps1, &["--help"], None);
+        assert!(help.status.success());
+        assert!(String::from_utf8_lossy(&help.stdout).contains("oXySol fonts"));
+
+        let stub_dir = guard.0.join("stub-src");
+        fs::create_dir_all(stub_dir.join("packaging/fonts")).expect("stub pkg");
+        let record = guard.0.join("calls.txt");
+        let stub_script = format!(
+            "[IO.File]::AppendAllText('{}', ($args -join ' ') + \"`n\"); if ($env:FAIL_FONT -eq '1') {{ exit 1 }}",
+            record.display()
+        );
+        fs::write(stub_dir.join("packaging/fonts/fonts.ps1"), stub_script).expect("write stub");
+        let (install_s, stub_s) = (install_ps1.to_string_lossy(), stub_dir.to_string_lossy());
+        let empty_s = guard.0.join("empty-src").to_string_lossy().into_owned();
+        let harness = |interactive: bool, reply: &str, src: &str, fail: bool| {
+            let (flag, fail_env) = (
+                if interactive { "$true" } else { "$false" },
+                if fail { "1" } else { "0" },
+            );
+            let cmd = format!(
+                "$t = $null; $e = $null; $ast = [System.Management.Automation.Language.Parser]::ParseFile('{install_s}', [ref]$t, [ref]$e); if ($e.Count -gt 0) {{ throw ($e | Out-String) }}; $defs = $ast.FindAll({{ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }}, $true) | ForEach-Object {{ $_.Extent.Text }}; Invoke-Expression ($defs -join \"`n\"); function Test-Interactive {{ {flag} }}; function Read-Host {{ param([string]$Prompt) return '{reply}' }}; $env:FAIL_FONT = '{fail_env}'; Invoke-OptionalFontInstall -SourceDir '{src}'"
+            );
+            ps(&cmd)
+        };
+
+        assert!(harness(false, "y", &stub_s, false).status.success());
+        assert!(!record.exists());
+        let missing = harness(true, "y", &empty_s, false);
+        assert!(missing.status.success());
+        assert!(String::from_utf8_lossy(&missing.stdout).contains("not found"));
+        for ans in ["n", ""] {
+            assert!(harness(true, ans, &stub_s, false).status.success());
+            assert!(!record.exists());
+        }
+        assert!(harness(true, "yes", &stub_s, false).status.success());
+        assert_eq!(
+            fs::read_to_string(&record).expect("calls").trim(),
+            "install -Yes"
+        );
+        let failed = harness(true, "y", &stub_s, true);
+        assert!(failed.status.success());
+        assert!(
+            String::from_utf8_lossy(&failed.stderr)
+                .contains("oXySol itself was installed successfully")
+        );
+    }
 }
 
 #[test]
 fn sh_syntax_install_replace_decline_and_remove() {
-    let sh = if cfg!(windows) {
-        let git_sh = PathBuf::from(r"C:\Program Files\Git\bin\sh.exe");
-        if !git_sh.is_file() {
-            return;
-        }
-        git_sh
-    } else {
-        PathBuf::from("sh")
+    let Some(sh) = find_sh() else {
+        return;
     };
     let guard = temp_dir("sh-flow");
     let (stage, dest) = (guard.0.join("stage"), guard.0.join("dest").join("oxysol"));
@@ -429,4 +544,105 @@ fn sh_syntax_install_replace_decline_and_remove() {
     );
     assert!(!dest.join("oXySolMono-Regular.ttf").exists());
     assert!(other.exists());
+}
+
+#[test]
+fn sh_repo_layout_and_install_prompt() {
+    let Some(sh) = find_sh() else {
+        return;
+    };
+    let guard = temp_dir("sh-repo");
+    let (stage, dest) = (guard.0.join("repo"), guard.0.join("dest/oxysol"));
+    let script = stage.join("packaging/fonts/fonts.sh");
+    let dest_s = dest.to_string_lossy().replace('\\', "/");
+    stage_repo(&stage, b"repo-v1");
+
+    assert!(
+        Command::new(&sh)
+            .arg("-n")
+            .arg(&script)
+            .status()
+            .expect("sh -n")
+            .success()
+    );
+    let mut install_cmd = Command::new(&sh);
+    install_cmd
+        .arg(&script)
+        .args(["install", "--yes", "--dest", &dest_s, "--no-cache"]);
+    assert!(run_with_stdin(install_cmd, None).status.success());
+    assert_eq!(
+        fs::read(dest.join("oXySolMono-Regular.ttf")).expect("v1"),
+        b"repo-v1"
+    );
+
+    let lib_raw = guard.0.join("install-lf.sh");
+    copy_sh_lf(&repo_root().join("build/install.sh"), &lib_raw);
+    let raw = fs::read_to_string(&lib_raw).expect("read install.sh");
+    let lib_sh = guard.0.join("install-lib.sh");
+    fs::write(
+        &lib_sh,
+        raw.trim_end()
+            .strip_suffix("main \"$@\"")
+            .expect("trailing main"),
+    )
+    .expect("lib");
+    assert!(
+        Command::new(&sh)
+            .arg("-n")
+            .arg(&lib_sh)
+            .status()
+            .expect("sh -n lib")
+            .success()
+    );
+
+    let stub_src = guard.0.join("stub-src");
+    fs::create_dir_all(stub_src.join("packaging/fonts")).expect("stub pkg");
+    let record = guard.0.join("calls.txt");
+    let (rec_s, stub_s) = (
+        record.to_string_lossy().replace('\\', "/"),
+        stub_src.to_string_lossy().replace('\\', "/"),
+    );
+    let (lib_s, empty_s) = (
+        lib_sh.to_string_lossy().replace('\\', "/"),
+        guard.0.join("empty").to_string_lossy().replace('\\', "/"),
+    );
+    fs::write(
+        stub_src.join("packaging/fonts/fonts.sh"),
+        format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{rec_s}'\n[ \"${{FAIL_FONT:-0}}\" = \"1\" ] && exit 1\nexit 0\n"),
+    )
+    .expect("write stub");
+
+    let run_case = |interactive: bool, reply: &str, src: &str, fail: bool| {
+        let (inter, fail_v) = (
+            if interactive { "0" } else { "1" },
+            if fail { "1" } else { "0" },
+        );
+        let snippet = format!(
+            ". '{lib_s}'\nis_interactive() {{ return {inter}; }}\nFAIL_FONT={fail_v} maybe_install_fonts '{src}'\n"
+        );
+        let mut cmd = Command::new(&sh);
+        cmd.args(["-c", &snippet]);
+        run_with_stdin(cmd, Some(reply))
+    };
+
+    assert!(run_case(false, "y\n", &stub_s, false).status.success());
+    assert!(!record.exists());
+    let missing = run_case(true, "y\n", &empty_s, false);
+    assert!(missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stdout).contains("not found"));
+    for ans in ["n\n", "\n"] {
+        assert!(run_case(true, ans, &stub_s, false).status.success());
+        assert!(!record.exists());
+    }
+    assert!(run_case(true, "Yes\n", &stub_s, false).status.success());
+    assert_eq!(
+        fs::read_to_string(&record).expect("calls").trim(),
+        "install --yes"
+    );
+    let failed = run_case(true, "y\n", &stub_s, true);
+    assert!(failed.status.success());
+    assert!(
+        String::from_utf8_lossy(&failed.stderr)
+            .contains("oXySol itself was installed successfully")
+    );
 }

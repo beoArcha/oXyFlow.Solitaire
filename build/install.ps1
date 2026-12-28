@@ -50,6 +50,8 @@ function Show-Usage {
     Write-Line ''
     Write-Line 'Without a mode flag, an interactive terminal asks which mode to run;'
     Write-Line 'a non-interactive run behaves like --list.'
+    Write-Line 'After installing the game interactively, the script asks whether to install'
+    Write-Line 'the oXySol fonts for the current user.'
 }
 
 function Select-InstallMode {
@@ -368,8 +370,45 @@ function Test-Interactive {
 
 function Read-YesNo {
     param([string]$Prompt)
-    $answer = Read-Host "$Prompt [y/N]"
-    return ($answer -match '^(y|yes)$')
+    try {
+        $answer = Read-Host "$Prompt [y/N]"
+    } catch {
+        return $false
+    }
+    if ($null -eq $answer) {
+        return $false
+    }
+    return ($answer.Trim() -match '^(y|yes)$')
+}
+
+function Invoke-OptionalFontInstall {
+    param([string]$SourceDir)
+    if (-not (Test-Interactive)) {
+        Write-Line 'Non-interactive session: skipping font installation.'
+        return
+    }
+    $fontScript = Join-Path $SourceDir 'packaging\fonts\fonts.ps1'
+    if (-not (Test-Path -LiteralPath $fontScript -PathType Leaf)) {
+        Write-Line 'Note: font helper was not found in the source archive; skipping font installation.'
+        return
+    }
+    if (-not (Read-YesNo 'Install oXySol fonts for the current user (no administrator rights)?')) {
+        Write-Line 'Skipping font installation.'
+        return
+    }
+    $psExe = if ($PSVersionTable.PSEdition -eq 'Core') { 'pwsh' } else { 'powershell.exe' }
+    try {
+        & $psExe -NoProfile -ExecutionPolicy Bypass -File $fontScript install -Yes
+        $exitCode = $LASTEXITCODE
+    } catch {
+        Write-Line "Warning: font installation failed ($($_.Exception.Message)). oXySol itself was installed successfully." -ErrorStream
+        Write-Line 'You can install the fonts later by running fonts.ps1 from a portable release archive.' -ErrorStream
+        return
+    }
+    if ($exitCode -ne 0) {
+        Write-Line "Warning: font installation failed (exit code $exitCode). oXySol itself was installed successfully." -ErrorStream
+        Write-Line 'You can install the fonts later by running fonts.ps1 from a portable release archive.' -ErrorStream
+    }
 }
 
 function Install-MissingDependency {
@@ -446,6 +485,7 @@ function Invoke-BuildAndInstall {
         $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
         $binPath = Join-Path (Join-Path $cargoHome 'bin') 'oxysol.exe'
         Write-Line "oxysol installed to $binPath"
+        Invoke-OptionalFontInstall -SourceDir $srcDir
     } finally {
         if (Test-Path -LiteralPath $workDir) {
             Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue

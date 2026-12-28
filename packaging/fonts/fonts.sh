@@ -71,9 +71,18 @@ if [ -z "$action" ]; then
     fi
 fi
 
-manifest_path="$script_dir/fonts/fonts.tsv"
-if [ ! -f "$manifest_path" ]; then
-    printf 'Font list not found: %s\n' "$manifest_path" >&2
+archive_manifest="$script_dir/fonts/fonts.tsv"
+repo_manifest="$script_dir/fonts.tsv"
+if [ -f "$archive_manifest" ]; then
+    manifest_path="$archive_manifest"
+    base_dir="$script_dir"
+    layout="archive"
+elif [ -f "$repo_manifest" ]; then
+    manifest_path="$repo_manifest"
+    base_dir=$(CDPATH='' cd "$script_dir/../.." && pwd)
+    layout="source"
+else
+    printf 'Font list not found: %s (or %s)\n' "$archive_manifest" "$repo_manifest" >&2
     exit 1
 fi
 if [ -z "$dest_dir" ]; then
@@ -107,10 +116,10 @@ load_manifest() {
                 exit 1
                 ;;
         esac
-        IFS="$tab" read -r f_file f_family _reg _src f_arch f_extra <<EOF
+        IFS="$tab" read -r f_file f_family _reg f_src f_arch f_extra <<EOF
 $line
 EOF
-        if [ -n "${f_extra:-}" ] || [ -z "${f_file:-}" ] || [ -z "${f_family:-}" ] || [ -z "${f_arch:-}" ]; then
+        if [ -n "${f_extra:-}" ] || [ -z "${f_file:-}" ] || [ -z "${f_family:-}" ] || [ -z "${f_src:-}" ] || [ -z "${f_arch:-}" ]; then
             printf '%s:%s: expected 5 non-empty tab-separated columns.\n' "$manifest_path" "$line_no" >&2
             exit 1
         fi
@@ -120,7 +129,12 @@ EOF
                 exit 1
                 ;;
         esac
-        printf '%s\t%s\t%s\n' "$f_file" "$f_family" "$script_dir/$f_arch" >> "$entries_file"
+        if [ "$layout" = "archive" ]; then
+            rel_path="$f_arch"
+        else
+            rel_path="$f_src"
+        fi
+        printf '%s\t%s\t%s\n' "$f_file" "$f_family" "$base_dir/$rel_path" >> "$entries_file"
         count=$(( count + 1 ))
     done < "$manifest_path"
     if [ "$count" -eq 0 ]; then
