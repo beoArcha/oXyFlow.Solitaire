@@ -289,7 +289,7 @@ fn the_export_key_is_bound_to_x_on_the_board_and_nowhere_else_uses_x() {
 
 #[test]
 fn a_board_without_a_game_writes_no_export() {
-    let mut board = BoardScreen::new();
+    let mut board = BoardScreen::new(crate::clock::Instant::now());
     assert_eq!(
         board.dispatch(BoardInput::Command(BoardCommand::Export)),
         Effect::None

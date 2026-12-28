@@ -2,9 +2,10 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::{Audio, AudioChannel, AudioSettings, AudioStatus, PieceInfo, SoundCue};
+use crate::clock::Instant;
 
 /// What a [`SimulatedAudio`] sounds like at the moment.
 #[derive(Debug)]

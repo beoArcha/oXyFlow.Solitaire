@@ -210,6 +210,54 @@ fn relative_to_manifest(file: &Path) -> String {
         .replace('\\', "/")
 }
 
+const TUI_CLOCK_FILE: &str = "crates/tui/src/clock.rs";
+
+fn grouped_std_time_imports_instant(compact: &str) -> bool {
+    let mut rest = compact;
+    while let Some(at) = rest.find("std::time::{") {
+        let after = &rest[at + "std::time::{".len()..];
+        let Some(end) = after.find('}') else {
+            break;
+        };
+        if after[..end]
+            .split(',')
+            .any(|part| part.split_whitespace().next() == Some("Instant"))
+        {
+            return true;
+        }
+        rest = &after[end + 1..];
+    }
+    false
+}
+
+#[test]
+fn tui_reads_no_clock_outside_the_clock_module() {
+    for file in rule_files(source_rule("crates/tui/src")) {
+        if code_view::is_test_file(&file) || has_tests_component(&file) {
+            continue;
+        }
+        let relative = relative_to_manifest(&file);
+        if relative == TUI_CLOCK_FILE {
+            continue;
+        }
+        let view = code_view::code_view(&source_text(&file));
+        let (compact, compact_lines) = code_view::compact_code_view_lines(&view);
+        for pattern in ["std::time::Instant", "Instant::now", "SystemTime"] {
+            let line = source::compact_pattern_line(&compact, &compact_lines, pattern);
+            assert!(
+                line == 0,
+                "{relative}:{line}: forbidden `{pattern}` outside {TUI_CLOCK_FILE}; \
+                 take the time from the caller and import Instant from crate::clock"
+            );
+        }
+        assert!(
+            !grouped_std_time_imports_instant(&compact),
+            "{relative}: grouped std::time import names Instant outside {TUI_CLOCK_FILE}; \
+             import Instant from crate::clock"
+        );
+    }
+}
+
 fn line_has_color_ctor(line: &str) -> bool {
     let mut rest = line;
     while let Some(at) = rest.find("Color::") {

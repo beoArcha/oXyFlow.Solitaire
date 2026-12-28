@@ -4,7 +4,6 @@
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
-use std::time::Instant;
 
 use super::display::FullScreenState;
 use super::priority::PriorityState;
@@ -13,6 +12,7 @@ use super::{App, Deps, Modal};
 use crate::action::Screen;
 use crate::card_style::CardStyles;
 use crate::celebration::CelebrationPicker;
+use crate::clock::Instant;
 use crate::effect::Effect;
 use crate::events::{
     AchievementObserver, CounterObserver, Dispatcher, LogObserver, NoticeQueue, latest_earned,
@@ -26,10 +26,10 @@ use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay;
 
 impl App {
-    /// Builds the application: loads the settings and the saved game from storage, applies the
-    /// settings to the theme, the language and the audio. A storage failure opens an alert and
-    /// the defaults are used.
-    pub fn new(deps: Deps) -> Self {
+    /// Builds the application at `now`: loads the settings and the saved game from storage,
+    /// applies the settings to the theme, the language and the audio. A storage failure opens an
+    /// alert and the defaults are used.
+    pub fn new(deps: Deps, now: Instant) -> Self {
         let Deps {
             storage,
             audio,
@@ -115,11 +115,12 @@ impl App {
                 version,
                 zone,
                 catalog,
+                now,
             ),
             area: None,
             pointer: None,
             modal_footer: FooterMap::default(),
-            now: Instant::now(),
+            now,
             dispatcher,
             pending_events: Vec::new(),
             notices: NoticeQueue::default(),

@@ -1,10 +1,11 @@
 //! Win-screen celebration playback state and win-sound settings model.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::win::{MENU, MUTE_ALWAYS, MUTE_NOW, NEW_GAME, SAME_SEED, SKIP, WIN_SLIDER};
 use crate::audio::{AudioStatus, ChannelSettings};
 use crate::celebration::{self, CelebrationFrame, CelebrationId};
+use crate::clock::Instant;
 use crate::settings::Settings;
 use crate::widgets::sound_row::{self, SoundRow};
 

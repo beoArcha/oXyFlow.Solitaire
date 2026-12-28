@@ -169,7 +169,7 @@ pub(crate) fn drive(
 /// Runs the application on the real terminal until the player quits. `on_game_mode` is called once,
 /// when the terminal is in game mode and before the first frame.
 pub fn run(deps: Deps, on_game_mode: impl FnOnce()) -> Result<(), TuiError> {
-    let mut app = App::new(deps);
+    let mut app = App::new(deps, SystemClock.now());
     let _guard = enter_game_mode()?;
     let mut terminal = Terminal::new(CrosstermBackend::new(io::stdout()))?;
     on_game_mode();

@@ -118,27 +118,30 @@ fn overlay_rect_matches_drawn_border_for_every_modal() {
     }
 
     settings.help_dock = DockSide::Right;
-    let mut app = App::new(Deps {
-        storage: Box::new(MemoryStorage::new()),
-        audio: Box::new(NullAudio::new(AudioStatus::NotBuilt)),
-        clipboard: Box::new(NullClipboard),
-        exporter: Box::new(NullExporter),
-        caps: TRUE_COLOR,
-        seeds: Box::new(|| 1),
-        unix_ms: Box::new(|| 0),
-        celebration_seed: 0,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: styles,
-        user_theme: UserTheme::Missing,
-        solver: Box::new(NullSolver::default()),
-        display: DisplayDeps::none(),
-        version: TEST_VERSION,
-        zone: Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    });
+    let mut app = App::new(
+        Deps {
+            storage: Box::new(MemoryStorage::new()),
+            audio: Box::new(NullAudio::new(AudioStatus::NotBuilt)),
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(|| 1),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: styles,
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: TEST_VERSION,
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        Instant::now(),
+    );
     app.apply(Effect::Apply(settings));
     app.apply(Effect::Open(DialogRequest::Help));
     let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();

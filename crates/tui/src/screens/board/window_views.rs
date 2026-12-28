@@ -1,11 +1,10 @@
 //! The plain views the windows over the board draw: each holds only what its window shows, so no
 //! window needs the board itself.
 
-use std::time::Instant;
-
 use super::BoardScreen;
 use super::guidance_parts::SEPARATOR_KEY;
 use super::header::Answers;
+use crate::clock::Instant;
 use crate::i18n::t;
 use crate::screens::ViewCtx;
 use crate::theme::Token;

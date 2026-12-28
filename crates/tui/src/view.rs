@@ -1,11 +1,12 @@
 //! What a screen or a dialog may read of the application while it draws or handles input.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use oxysol_core::Variant;
 
 use crate::audio::{AudioStatus, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
+use crate::clock::Instant;
 use crate::console::FontFacts;
 use crate::events::{LatestAchievement, Notice};
 use crate::glyphs::Glyphs;

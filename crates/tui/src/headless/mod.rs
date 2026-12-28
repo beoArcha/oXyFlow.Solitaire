@@ -18,7 +18,6 @@ mod tests;
 use std::cell::{Cell, Ref, RefCell};
 use std::io;
 use std::rc::Rc;
-use std::time::Instant;
 
 use oxysol_core::Variant;
 use ratatui::Terminal;
@@ -35,7 +34,7 @@ use crate::audio::simulated::SimulatedAudio;
 use crate::audio::{AudioStatus, PieceInfo, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::click_targets::Target;
-use crate::clock::{Clock, VirtualClock, Zone};
+use crate::clock::{Clock, Instant, VirtualClock, Zone};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::solver::SyncSolver;
@@ -158,34 +157,37 @@ impl Headless {
         let clock = config
             .base_time
             .map_or_else(VirtualClock::new, VirtualClock::from_instant);
-        let mut app = App::new(Deps {
-            storage: Box::new(SharedStorage(Rc::clone(&storage))),
-            audio: Box::new(SimulatedAudio::new(config.audio_status, config.pieces)),
-            clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
-            exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
-            caps: config.caps,
-            seeds: Box::new(move || {
-                let seed = next_seed;
-                next_seed = next_seed.wrapping_add(1);
-                seed
-            }),
-            unix_ms: {
-                let wall_ms = Rc::clone(&wall_ms);
-                Box::new(move || wall_ms.get())
+        let mut app = App::new(
+            Deps {
+                storage: Box::new(SharedStorage(Rc::clone(&storage))),
+                audio: Box::new(SimulatedAudio::new(config.audio_status, config.pieces)),
+                clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+                exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
+                caps: config.caps,
+                seeds: Box::new(move || {
+                    let seed = next_seed;
+                    next_seed = next_seed.wrapping_add(1);
+                    seed
+                }),
+                unix_ms: {
+                    let wall_ms = Rc::clone(&wall_ms);
+                    Box::new(move || wall_ms.get())
+                },
+                celebration_seed: config.celebration_seed,
+                start_seed: config.start_seed,
+                start_game: None,
+                start_locale: None,
+                start_ascii: config.start_ascii,
+                sound_styles: config.sound_styles,
+                user_theme: UserTheme::Missing,
+                solver: Box::new(SyncSolver::default()),
+                display: DisplayDeps::none(),
+                version: config.version,
+                zone: config.zone,
+                catalog: oxysol_core::Catalog::STANDARD,
             },
-            celebration_seed: config.celebration_seed,
-            start_seed: config.start_seed,
-            start_game: None,
-            start_locale: None,
-            start_ascii: config.start_ascii,
-            sound_styles: config.sound_styles,
-            user_theme: UserTheme::Missing,
-            solver: Box::new(SyncSolver::default()),
-            display: DisplayDeps::none(),
-            version: config.version,
-            zone: config.zone,
-            catalog: oxysol_core::Catalog::STANDARD,
-        });
+            clock.now(),
+        );
         let mut terminal = Terminal::new(TestBackend::new(config.cols, config.rows))
             .unwrap_or_else(|never| match never {});
         app.handle(Input::Tick, clock.now());

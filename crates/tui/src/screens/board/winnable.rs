@@ -2,13 +2,12 @@
 //! the status line that tells an answer when the facts have no room for it. The questions are
 //! asked and answered by the application; the board only shows what it is told.
 
-use std::time::Instant;
-
 use super::BoardScreen;
 use super::header::Answers;
 use super::win_told::level_text;
 use crate::action::WorkCommand;
 use crate::audio::SoundCue;
+use crate::clock::Instant;
 use crate::glyphs::Glyphs;
 use crate::i18n::tf;
 use crate::input::primary_key;

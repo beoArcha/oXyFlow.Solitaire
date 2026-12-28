@@ -6,7 +6,7 @@
 //! box of the side panel. The seed is a click target that copies it, so it is underlined in both
 //! places; winnability answers are also click targets while checking so the player can stop them.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use oxysol_core::{GameOptions, Session, Variant};
 use ratatui::layout::Rect;
@@ -14,6 +14,7 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
 use super::{BoardScreen, counters};
+use crate::clock::Instant;
 use crate::clock::format_elapsed;
 use crate::game_ui::{option_ui::option_ui, variant_label_key};
 use crate::glyphs::Glyphs;

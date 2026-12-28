@@ -1,7 +1,5 @@
 //! Input events routing and handling: key presses, mouse clicks, text capture, and modal dispatch.
 
-use std::time::Instant;
-
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind,
 };
@@ -9,6 +7,7 @@ use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::action::{Action, BoardCommand, BoardInput, Nav, Screen, WorkCommand};
+use crate::clock::Instant;
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::effect::Effect;
 use crate::input::{

@@ -1,8 +1,6 @@
 //! Localized messages of the last event, shown at the right end of the `Now:` row, and what a
 //! position shows.
 
-use std::time::Instant;
-
 use oxysol_core::{Move, PileSnapshot};
 
 use super::BoardScreen;
@@ -10,6 +8,7 @@ use super::win_told::WinNote;
 use super::winnable::{self, Question};
 use crate::action::WorkCommand;
 use crate::announce::Look;
+use crate::clock::Instant;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;

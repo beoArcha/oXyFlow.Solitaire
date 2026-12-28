@@ -1,7 +1,9 @@
 //! The game clock. `GameClock` never reads the system time itself: every call is given the
 //! current `Instant`, so tests control it. Pause and modals stop it.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+pub use std::time::Instant;
 
 /// Interval between ticks of the interface loop. Each tick advances notices, audio playback,
 /// the win dialog animation, auto-finish, solver polling, search dialog delays, and sample

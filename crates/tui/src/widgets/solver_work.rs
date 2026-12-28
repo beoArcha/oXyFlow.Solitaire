@@ -1,9 +1,10 @@
 //! One animation for every place where the solver works: a moving sign beside a localized word,
 //! advancing with [`INTERFACE_TICK`], or a still sign with reduced motion.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::clock::INTERFACE_TICK;
+use crate::clock::Instant;
 use crate::i18n::{t, tf};
 
 /// How long the solver works before its line also says how long it has worked and how to stop it.

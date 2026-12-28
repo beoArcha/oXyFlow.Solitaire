@@ -7,7 +7,7 @@
 //! handled here. The card hit test is [`BoardGeometry::hit`](crate::layout::BoardGeometry::hit),
 //! so the pointer meets the board as it is drawn.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use oxysol_core::{CardId, PileRef, PileSnapshot};
 use ratatui::crossterm::event::MouseEvent;
@@ -19,6 +19,7 @@ use super::moves_panel::toggle_moves;
 use super::winnable::{ASKED, BEST_MOVE_ASKED, WorkTarget};
 use super::{BoardScreen, status, toggle_guide};
 use crate::action::{BoardCommand, BoardInput, Nav};
+use crate::clock::Instant;
 use crate::glyphs::Glyphs;
 use crate::mouse::{contains, left_press, left_release, right_press};
 use crate::screens::{Effect, ViewCtx};

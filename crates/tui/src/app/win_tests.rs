@@ -83,30 +83,33 @@ fn setup_app(settings: Settings, status: AudioStatus) -> WinApp {
     memory.settings = Some(settings);
     let storage = Rc::new(RefCell::new(memory));
     let spy = Rc::new(RefCell::new(SpyState::default()));
-    let app = App::new(Deps {
-        storage: Box::new(SharedStorage(Rc::clone(&storage))),
-        audio: Box::new(SpyAudio {
-            status,
-            state: Rc::clone(&spy),
-        }),
-        clipboard: Box::new(NullClipboard),
-        exporter: Box::new(NullExporter),
-        caps: TRUE_COLOR,
-        seeds: Box::new(|| 1),
-        unix_ms: Box::new(|| 0),
-        celebration_seed: 0,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: sound_styles(),
-        user_theme: UserTheme::Missing,
-        solver: Box::new(NullSolver::default()),
-        display: DisplayDeps::none(),
-        version: "0.6.0-test",
-        zone: Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    });
+    let app = App::new(
+        Deps {
+            storage: Box::new(SharedStorage(Rc::clone(&storage))),
+            audio: Box::new(SpyAudio {
+                status,
+                state: Rc::clone(&spy),
+            }),
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(|| 1),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: "0.6.0-test",
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        Instant::now(),
+    );
     (app, storage, spy, Instant::now())
 }
 

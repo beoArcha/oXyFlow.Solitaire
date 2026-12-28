@@ -2,7 +2,6 @@
 //! Screens never change shared state themselves; they return an [`Effect`] and `App` applies it.
 
 use std::collections::VecDeque;
-use std::time::Instant;
 
 #[cfg(test)]
 use crate::effect::Effect;
@@ -23,6 +22,7 @@ use crate::audio::{Audio, SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
 use crate::celebration::CelebrationPicker;
 use crate::clipboard::Clipboard;
+use crate::clock::Instant;
 use crate::events::{
     AppEvent, Dispatcher, LatestAchievement, Notice, NoticeQueue, Observer, Outbox, SharedStorage,
 };
