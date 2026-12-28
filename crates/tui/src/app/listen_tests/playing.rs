@@ -29,7 +29,7 @@ fn the_line_under_the_list_names_the_piece_of_the_playing_sample() {
             2,
         ),
         (
-            Field::Sound(SoundField::MUSIC),
+            Field::Sound(SoundField::GAME_MUSIC),
             "Quiet Foundation",
             "audio.genre.calm",
             1,
@@ -73,7 +73,7 @@ fn the_line_under_the_list_names_the_piece_of_the_playing_sample() {
 #[test]
 fn the_line_disappears_when_the_sample_ends_and_when_it_stops() {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
-    focus(&mut h, Field::Sound(SoundField::MUSIC));
+    focus(&mut h, Field::Sound(SoundField::GAME_MUSIC));
     press_listen(&mut h);
     let expected = line("Quiet Foundation", &t("audio.genre.calm"), 1, 3);
     assert!(h.text().contains(&expected));

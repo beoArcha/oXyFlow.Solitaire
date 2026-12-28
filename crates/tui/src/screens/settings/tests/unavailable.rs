@@ -45,7 +45,7 @@ fn an_unavailable_row_takes_no_arrows_even_when_focused() {
 #[test]
 fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them() {
     let unavailable = text_of(
-        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::FadesOnWin),
         false,
         FontFacts::default(),
     );
@@ -56,7 +56,7 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
     let mut enabled_music = Settings::default();
     enabled_music.audio.game_music.enabled = true;
     let available = line(
-        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::FadesOnWin),
         &enabled_music,
         true,
         &sound_styles(),
@@ -67,7 +67,11 @@ fn a_sound_row_without_a_device_takes_no_arrows_and_an_available_one_keeps_them(
         available.contains('◄') && available.contains('►'),
         "{available}"
     );
-    let channel = text_of(Field::Sound(SoundField::MUSIC), false, FontFacts::default());
+    let channel = text_of(
+        Field::Sound(SoundField::GAME_MUSIC),
+        false,
+        FontFacts::default(),
+    );
     assert!(!channel.contains("(unavailable)"), "{channel}");
 }
 

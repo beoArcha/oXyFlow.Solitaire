@@ -23,8 +23,9 @@ use crate::widgets::overlay::TextDialog;
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
 const SOUND: usize = 0;
-const MUSIC: usize = 1;
-const AID_START: usize = 2;
+const GAME_MUSIC: usize = 1;
+const EFFECTS: usize = 2;
+const AID_START: usize = 3;
 const CLOSE: usize = AID_START + Aid::ALL.len() + 4;
 
 fn game_with(settings: Settings, caps: crate::caps::TerminalCaps, size: (u16, u16)) -> Harness {
@@ -93,8 +94,9 @@ fn o_opens_the_dialog_on_sound_and_esc_closes() {
     let text = h.text();
     assert!(text.contains("Quick options"), "{text}");
     assert!(text.contains(&*t("board.options.note")), "{text}");
-    assert!(text.contains(&*t("board.options.sound")), "{text}");
-    assert!(text.contains(&*t("settings.row.music_enabled")), "{text}");
+    assert!(text.contains(&*t("settings.row.master")), "{text}");
+    assert!(text.contains(&*t("settings.row.game_music")), "{text}");
+    assert!(text.contains(&*t("settings.row.effects")), "{text}");
     for aid in Aid::ALL {
         assert!(text.contains(&t(aid.label_key()).into_owned()), "{aid:?}");
     }
@@ -163,7 +165,7 @@ fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
     h.press(KeyCode::Enter);
     assert!(h.app.settings().audio.enabled);
 
-    focus(&mut h, MUSIC);
+    focus(&mut h, GAME_MUSIC);
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.game_music.enabled);
     assert!(
@@ -175,6 +177,20 @@ fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
     );
     h.press(KeyCode::Enter);
     assert!(h.app.settings().audio.game_music.enabled);
+
+    h.press(KeyCode::Down);
+    assert_eq!(dialog_focus(&h), Some(EFFECTS));
+    h.press(KeyCode::Enter);
+    assert!(!h.app.settings().audio.effects.enabled);
+    assert!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .is_some_and(|s| !s.audio.effects.enabled)
+    );
+    h.press(KeyCode::Enter);
+    assert!(h.app.settings().audio.effects.enabled);
     h.press(KeyCode::Esc);
 
     for (offset, aid) in Aid::ALL.into_iter().enumerate() {
@@ -198,11 +214,11 @@ fn every_row_switches_by_keyboard_and_saves_to_settings_and_storage() {
 fn every_row_switches_by_mouse_and_saves_to_settings_and_storage() {
     let mut h = game();
     open(&mut h);
-    click_row(&mut h, "board.options.sound");
+    click_row(&mut h, "settings.row.master");
     assert!(!h.app.settings().audio.enabled);
-    click_row(&mut h, "board.options.sound");
+    click_row(&mut h, "settings.row.master");
     assert!(h.app.settings().audio.enabled);
-    click_row(&mut h, "settings.row.music_enabled");
+    click_row(&mut h, "settings.row.game_music");
     assert!(!h.app.settings().audio.game_music.enabled);
     assert!(
         h.storage
@@ -210,6 +226,15 @@ fn every_row_switches_by_mouse_and_saves_to_settings_and_storage() {
             .settings
             .as_ref()
             .is_some_and(|s| !s.audio.game_music.enabled)
+    );
+    click_row(&mut h, "settings.row.effects");
+    assert!(!h.app.settings().audio.effects.enabled);
+    assert!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .is_some_and(|s| !s.audio.effects.enabled)
     );
     h.press(KeyCode::Esc);
 
@@ -274,12 +299,15 @@ fn the_focused_row_is_marked_without_color_and_explained() {
     let mut h = game();
     open(&mut h);
     let lines = h.lines();
-    let sound = lines.iter().find(|line| line.contains("Sound ."));
+    let sound = lines.iter().find(|line| line.contains("Maximum volume ."));
     assert!(sound.is_some_and(|line| line.contains('►')), "{lines:?}");
     assert!(h.text().contains(&t("board.options.sound_desc")[..20]));
 
     h.press(KeyCode::Down);
     assert!(h.text().contains(&t("board.options.music_desc")[..20]));
+
+    h.press(KeyCode::Down);
+    assert!(h.text().contains(&t("board.options.effects_desc")[..20]));
 
     h.press(KeyCode::Down);
     let lines = h.lines();

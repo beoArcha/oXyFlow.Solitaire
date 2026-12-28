@@ -3,7 +3,7 @@
 
 use oxysol_core::{DrawCount, FreeCellRules, PyramidRules, SuitCount, Variant};
 
-use crate::audio::{AudioOptions, ChannelSettings, MusicPlace};
+use crate::audio::{AudioOptions, ChannelSettings};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::settings::Settings;
 
@@ -39,7 +39,7 @@ pub fn both_panels() -> Settings {
     }
 }
 
-/// Sound on at 70 with the music off, every channel at 100 and music for the game only.
+/// Sound on at 70 with the music off and every channel at 100.
 pub fn music_off() -> Settings {
     Settings {
         audio: AudioOptions {
@@ -55,7 +55,6 @@ pub fn music_off() -> Settings {
             },
             win_music: ChannelSettings::FULL,
             effects: ChannelSettings::FULL,
-            music_place: MusicPlace::InGameOnly,
             ..AudioOptions::default()
         },
         ..Settings::default()

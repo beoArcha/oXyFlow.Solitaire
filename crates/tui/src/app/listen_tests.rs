@@ -21,7 +21,7 @@ use crate::celebration::CelebrationId;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::{Input, primary_key};
 use crate::screens::Effect;
-use crate::screens::settings::options::{Field, SoundField, SoundSlider};
+use crate::screens::settings::options::{Field, SoundField};
 use crate::screens::settings::tabs::{Tab, tab_keys};
 use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
@@ -209,7 +209,7 @@ fn every_button_row_plays_its_literal_sample_by_key_and_by_the_footer_button() {
     let expected: [(Field, SoundSample); 9] = [
         (Field::Sound(SoundField::Style), SoundSample::Overall),
         (
-            Field::Sound(SoundField::MUSIC),
+            Field::Sound(SoundField::GAME_MUSIC),
             SoundSample::Music(MusicGenres::CLASSIC),
         ),
         (
@@ -276,7 +276,7 @@ fn a_button_row_that_is_off_plays_its_sample_and_listening_changes_and_saves_not
 
     settings.audio.game_music.enabled = false;
     let (mut h, spy) = open_sound_tab(settings, AudioStatus::Ready);
-    focus(&mut h, Field::Sound(SoundField::MUSIC));
+    focus(&mut h, Field::Sound(SoundField::GAME_MUSIC));
     press_listen(&mut h);
     assert!(matches!(
         spy.borrow().playing,
@@ -293,7 +293,7 @@ fn p_on_a_silent_row_plays_the_unavailable_cue_and_the_reason_line_says_why() {
     let mut music_zero = music_on();
     music_zero.audio.game_music.level = 0;
     let both_rows = [
-        Field::Sound(SoundField::MUSIC),
+        Field::Sound(SoundField::GAME_MUSIC),
         Field::Sound(SoundField::Celebration),
     ];
     for (settings, status, reason, fields) in [
@@ -328,7 +328,7 @@ fn p_on_a_silent_row_plays_the_unavailable_cue_and_the_reason_line_says_why() {
             music_zero,
             AudioStatus::Ready,
             "settings.audio.level_zero",
-            vec![Field::Sound(SoundField::MUSIC)],
+            vec![Field::Sound(SoundField::GAME_MUSIC)],
         ),
     ] {
         let (mut h, spy) = open_sound_tab(settings, status);
@@ -351,14 +351,9 @@ fn p_on_a_row_without_a_button_plays_the_unavailable_cue() {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
     for field in [
         Field::Sound(SoundField::MASTER),
-        Field::Sound(SoundField::MusicPlace),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(
-            AudioChannel::Effects,
-        ))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(
-            AudioChannel::WinMusic,
-        ))),
-        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
+        Field::Sound(SoundField::MENU_MUSIC),
+        Field::Sound(SoundField::WIN_MUSIC),
+        Field::Sound(SoundField::EFFECTS),
     ] {
         focus(&mut h, field);
         let text = h.text();
@@ -462,7 +457,7 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
         };
         settings.audio.master = 0;
         let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
-        focus(&mut h, Field::Sound(SoundField::MUSIC));
+        focus(&mut h, Field::Sound(SoundField::GAME_MUSIC));
         let line = footer_line(&mut h, locale);
         assert!(line.ends_with(&help(locale)), "{locale:?}: {line}");
         assert!(!line.contains(&button()), "{locale:?}: {line}");
@@ -476,7 +471,7 @@ fn the_key_line_fits_at_100_by_30_in_every_locale() {
             ..music_on()
         };
         let (mut h, _) = open_sound_tab(settings, AudioStatus::Ready);
-        focus(&mut h, Field::Sound(SoundField::MUSIC));
+        focus(&mut h, Field::Sound(SoundField::GAME_MUSIC));
         press_listen(&mut h);
         let line = footer_line(&mut h, locale);
         assert!(line.ends_with(&help(locale)), "{locale:?}: {line}");

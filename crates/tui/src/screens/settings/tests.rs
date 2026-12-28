@@ -350,7 +350,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
             .filter(|(_, field)| !is_console_font_row(**field) && !field.is_action())
         {
             let mut storage = MemoryStorage::new();
-            if tab == Tab::Sound && *field != Field::Sound(SoundField::MUSIC) {
+            if tab == Tab::Sound && *field != Field::Sound(SoundField::GAME_MUSIC) {
                 let mut settings = Settings::default();
                 settings.audio.game_music.enabled = true;
                 storage.settings = Some(settings);

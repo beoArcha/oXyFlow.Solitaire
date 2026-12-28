@@ -285,9 +285,9 @@ right_click = "Klik kanan: kembalikan"
 title = "Opsi cepat"
 note = "Perubahan langsung berlaku dan disimpan untuk semua permainan."
 footer = "{up}/{down}: pilih   {left}/{right}: ubah   {select}: alihkan"
-sound = "Suara"
-sound_desc = "Semua suara permainan; nonaktif juga membisukan Musik. Enter mengalihkan, Kiri/Kanan 5%."
-music_desc = "Musik latar: Enter mengalihkan, Kiri/Kanan 5%."
+sound_desc = "Volume maksimum; tingkat lain adalah persentasenya. Nonaktif membisukan semua. Enter mengalihkan, Kiri/Kanan 5%."
+music_desc = "Musik saat bermain, sebagai persentase dari volume maksimum. Enter mengalihkan, Kiri/Kanan 5%."
+effects_desc = "Efek papan, menu, dan kemenangan, sebagai persentase dari volume maksimum. Enter mengalihkan, Kiri/Kanan 5%."
 button = "{label} [{key}]"
 
 [moves]

@@ -214,7 +214,7 @@ fn non_color_focus_marks_every_win_control_distinctly() {
     let now = Instant::now();
     let base = modal_with(true, AudioStatus::Ready, true, now);
     for (idx, marker_needle) in [
-        (WIN_SLIDER, "► Win effects"),
+        (WIN_SLIDER, "► Win music"),
         (MUTE_NOW, "► Mute now [x] ◄"),
         (MUTE_ALWAYS, "► Mute always [Shift+X] ◄"),
         (SKIP, "► Skip [Esc] ◄"),
@@ -332,7 +332,7 @@ fn without_sound_no_sound_controls_are_shown_shaped_or_keyed() {
         let modal = modal_with(false, status, enabled, now);
         let (text, _) = render_win(&modal, true, Locale::EnUs, now);
         assert!(
-            !text.contains(&*t("settings.row.win_enabled")),
+            !text.contains(&*t("settings.row.win_music")),
             "{status:?}: {text}"
         );
         assert!(
@@ -434,7 +434,7 @@ fn the_focused_win_slider_is_a_slot_with_a_bright_fill_in_the_focus_bar() {
             let theme = Theme::new(theme_id, ColorDepth::TrueColor);
             let row = text
                 .lines()
-                .position(|line| line.contains("Win effects"))
+                .position(|line| line.contains("Win music"))
                 .unwrap_or_default();
             let line = text.lines().nth(row).unwrap_or_default();
             let open = line.find('[').unwrap_or_default();

@@ -2,7 +2,7 @@
 //! and saves at once.
 
 use super::{App, Modal};
-use crate::audio::{AudioChannel, ChannelSettings, MusicPlace};
+use crate::audio::AudioChannel;
 
 impl App {
     /// Applies and saves changes from an open quick options or win dialog when any setting changed.
@@ -24,21 +24,20 @@ impl App {
         let Some(Modal::Quick(state)) = &self.modal else {
             return;
         };
-        let (aids, sound, music) = (state.aids, state.sound, state.music);
+        let (aids, sound, game_music, effects) =
+            (state.aids, state.sound, state.game_music, state.effects);
         let audio = &self.settings.audio;
         if aids == self.settings.aids()
             && sound == audio.sound()
-            && music == audio.game_music.clamped()
+            && game_music == audio.game_music.clamped()
+            && effects == audio.effects.clamped()
         {
             return;
         }
         let mut settings = self.settings.with_aids(aids);
         settings.audio.set_sound(sound);
-        settings.audio.game_music = music;
-        settings.audio.menu_music = ChannelSettings {
-            enabled: music.enabled && settings.audio.music_place == MusicPlace::Everywhere,
-            level: music.level,
-        };
+        settings.audio.game_music = game_music;
+        settings.audio.effects = effects;
         self.apply_settings(settings);
     }
 }

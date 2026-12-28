@@ -144,9 +144,7 @@ fn every_row_changes_by_clicking_its_value() {
             let mut settings = Settings::default();
             if matches!(
                 field,
-                Field::Sound(
-                    SoundField::MusicPlace | SoundField::Genre(..) | SoundField::FadesOnWin
-                )
+                Field::Sound(SoundField::Genre(..) | SoundField::FadesOnWin)
             ) {
                 settings.audio.game_music.enabled = true;
             }
@@ -191,7 +189,7 @@ fn sound_rows_do_nothing_without_audio() {
     let mut clicked = SettingsScreen::new();
     switch_screen_tab(&mut clicked, &ctx, Tab::Sound);
     let click_lines = render(&mut clicked, &ctx);
-    let (column, row) = row_at(&click_lines, Field::Sound(SoundField::MUSIC));
+    let (column, row) = row_at(&click_lines, Field::Sound(SoundField::GAME_MUSIC));
     assert_eq!(
         clicked.handle_mouse(&click(column, row), &ctx),
         Effect::None

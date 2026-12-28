@@ -17,7 +17,7 @@ use crate::theme::{Theme, ThemeId, Token};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
-const CLOSE: usize = 2 + Aid::ALL.len() + 4;
+const CLOSE: usize = 3 + Aid::ALL.len() + 4;
 
 fn game_with(settings: Settings, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -55,7 +55,7 @@ fn cell_at(h: &mut Harness, needle: &str) -> Cell {
 }
 
 fn sound_row(h: &mut Harness) -> Cell {
-    cell_at(h, &format!("{} .", t("board.options.sound")))
+    cell_at(h, &format!("{} .", t("settings.row.master")))
 }
 
 fn aura_row(h: &mut Harness) -> Cell {
@@ -76,6 +76,7 @@ fn the_focused_row_is_drawn_in_the_selection_style_of_the_other_lists() {
     assert_eq!(focused.fg, theme.color(Token::FocusFg));
     assert_eq!(aura_row(&mut h).bg, theme.color(Token::Surface));
 
+    h.press(KeyCode::Down);
     h.press(KeyCode::Down);
     h.press(KeyCode::Down);
     assert_eq!(aura_row(&mut h).bg, theme.color(Token::FocusBg));

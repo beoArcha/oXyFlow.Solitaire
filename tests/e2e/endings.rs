@@ -119,7 +119,7 @@ fn j_ovl_05_the_focus_reaches_every_control_both_ways() {
         "► New game ◄",
         "► Same seed ◄",
         "► Menu ◄",
-        "► Win effects",
+        "► Win music",
         "► Mute now [x] ◄",
         "► Mute always [Shift+X] ◄",
         "► Skip [Esc] ◄",
@@ -183,10 +183,10 @@ fn j_ovl_05_the_win_is_muted_now_or_for_good() {
         assert_shown(&mut h, "Muted now");
         assert!(h.saved_settings().audio.win_music.enabled);
         always(&mut h);
-        assert_shown(&mut h, "Win effects  Off");
+        assert_shown(&mut h, "Win music  Off");
         assert!(!h.saved_settings().audio.win_music.enabled);
         again(&mut h);
-        assert_shown(&mut h, "Win effects  On");
+        assert_shown(&mut h, "Win music  On");
         assert!(h.saved_settings().audio.win_music.enabled);
     }
 }

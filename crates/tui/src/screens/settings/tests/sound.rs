@@ -12,7 +12,7 @@ use super::super::tabs::Tab;
 use super::dependent_rows::open_with;
 use super::{focus_in_tab, goto_settings, line_of};
 use crate::app::FontFacts;
-use crate::audio::{AudioChannel, AudioStatus, MusicGenre, MusicPlace, SILENT};
+use crate::audio::{AudioChannel, AudioStatus, MusicGenre, SILENT};
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::t;
@@ -76,7 +76,7 @@ fn drag(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
 
 #[test]
 fn sound_owns_every_audio_row_and_the_other_canonical_tabs_own_none() {
-    assert_eq!(Tab::Sound.fields().len(), 15);
+    assert_eq!(Tab::Sound.fields().len(), 14);
     for tab in [
         Tab::Cards,
         Tab::Display,
@@ -155,8 +155,15 @@ fn a_drag_on_a_channel_track_changes_its_level_and_music_children_keep_their_ind
     h.resize(130, 40);
     focus_in_tab(&mut h, Tab::Sound, field);
     h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MusicPlace));
-    let place = line_of(&mut h, &t(Field::Sound(SoundField::MusicPlace).label_key()));
+    focus_in_tab(
+        &mut h,
+        Tab::Sound,
+        Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
+    );
+    let place = line_of(
+        &mut h,
+        &t(Field::Sound(SoundField::Genre(MusicGenre::Jazz)).label_key()),
+    );
     assert!(
         place
             .trim_start()
@@ -269,7 +276,7 @@ fn clicking_another_row_cancels_the_typed_field() {
     let (pct_col, pct_row) = h.find("70%").expect("percentage");
     h.click(pct_col, pct_row);
     assert!(h.text().contains("[70_]"));
-    let music = Field::Sound(SoundField::MUSIC);
+    let music = Field::Sound(SoundField::GAME_MUSIC);
     let (column, row) = h.find(&t(music.label_key())).unwrap_or_default();
     h.click(column, row);
     assert!(!h.text().contains("[70_]"));
@@ -288,15 +295,15 @@ fn sound_settings_persist_into_a_new_app_instance() {
     let mut h = open_with(music_off());
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
     replace_typed(&mut h, "37");
-    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MUSIC));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::GAME_MUSIC));
+    h.press(KeyCode::Enter);
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MENU_MUSIC));
     h.press(KeyCode::Enter);
     focus_in_tab(
         &mut h,
         Tab::Sound,
         Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
     );
-    h.press(KeyCode::Enter);
-    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MusicPlace));
     h.press(KeyCode::Enter);
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::FadesOnWin));
     h.press(KeyCode::Enter);
@@ -311,8 +318,8 @@ fn sound_settings_persist_into_a_new_app_instance() {
     let settings = restarted.app.settings();
     assert_eq!(settings.audio.master, 37);
     assert!(settings.audio.game_music.enabled);
+    assert!(settings.audio.menu_music.enabled);
     assert!(!settings.audio.genres.jazz);
-    assert_eq!(settings.audio.music_place, MusicPlace::Everywhere);
     assert!(!settings.audio.fades_on_win);
     assert!(settings.celebrations.drum_roll);
     assert!(!settings.celebrations.trumpets);
@@ -325,14 +332,14 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
     use crate::settings::CelebrationFamilies;
 
     let settings = music_off();
-    let expected: [(SoundField, Option<SoundSample>); 14] = [
+    let expected: [(SoundField, Option<SoundSample>); 13] = [
         (SoundField::MASTER, None),
         (SoundField::Style, Some(SoundSample::Overall)),
         (
-            SoundField::MUSIC,
+            SoundField::GAME_MUSIC,
             Some(SoundSample::Music(MusicGenres::CLASSIC)),
         ),
-        (SoundField::MusicPlace, None),
+        (SoundField::MENU_MUSIC, None),
         (
             SoundField::Genre(MusicGenre::Jazz),
             Some(SoundSample::Genre(MusicGenre::Jazz)),
@@ -360,15 +367,8 @@ fn only_button_rows_have_a_sample_and_it_is_the_literal_one() {
                 families: CelebrationFamilies::CLASSIC,
             }),
         ),
-        (
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::Effects)),
-            None,
-        ),
-        (
-            SoundField::Slider(SoundSlider::Channel(AudioChannel::WinMusic)),
-            None,
-        ),
-        (SoundField::Slider(SoundSlider::MenuEffects), None),
+        (SoundField::WIN_MUSIC, None),
+        (SoundField::EFFECTS, None),
         (
             SoundField::Celebration,
             Some(SoundSample::Win(CelebrationFamilies::CLASSIC)),

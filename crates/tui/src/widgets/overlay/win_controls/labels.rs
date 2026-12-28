@@ -13,7 +13,7 @@ use crate::text::width as text_width;
 use crate::widgets::slider::TRACK_WIDTH;
 use crate::widgets::sound_row;
 
-const WIN_ENABLED_KEY: &str = "settings.row.win_enabled";
+const WIN_ENABLED_KEY: &str = "settings.row.win_music";
 const MUTE_NOW_KEY: &str = "common.dialog.win_mute_now";
 const MUTE_NOW_PLAIN_KEY: &str = "common.dialog.win_mute_now_plain";
 const MUTED_NOW_KEY: &str = "common.dialog.win_muted_now";

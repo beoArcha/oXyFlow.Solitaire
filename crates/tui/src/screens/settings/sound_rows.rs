@@ -2,7 +2,7 @@
 
 use super::change::{cycle, cycle_str};
 use super::options::NESTED_INDENT_COLUMNS;
-use crate::audio::{AudioChannel, ChannelSettings, MusicPlace, SoundSample, StyleInfo};
+use crate::audio::{AudioChannel, ChannelSettings, SoundSample, StyleInfo};
 use crate::i18n::t;
 use crate::settings::{
     CelebrationChoice, Settings, SoundField, SoundSlider, Step, VALUE_OFF_KEY, VALUE_ON_KEY,
@@ -23,19 +23,19 @@ impl SoundSlider {
     pub const ALL: [Self; SLIDER_ROWS] = [
         Self::Master,
         Self::Channel(AudioChannel::GameMusic),
-        Self::Channel(AudioChannel::Effects),
+        Self::Channel(AudioChannel::MenuMusic),
         Self::Channel(AudioChannel::WinMusic),
-        Self::MenuEffects,
+        Self::Channel(AudioChannel::Effects),
     ];
 
     /// Stable slot index of this slider in `SettingsScreen::sound_rows`.
     pub const fn slot(self) -> usize {
         match self {
             Self::Master => 0,
-            Self::Channel(AudioChannel::GameMusic | AudioChannel::MenuMusic) => 1,
-            Self::Channel(AudioChannel::Effects) => 2,
+            Self::Channel(AudioChannel::GameMusic) => 1,
+            Self::Channel(AudioChannel::MenuMusic) => 2,
             Self::Channel(AudioChannel::WinMusic) => 3,
-            Self::MenuEffects => 4,
+            Self::Channel(AudioChannel::Effects) => 4,
         }
     }
 
@@ -43,12 +43,10 @@ impl SoundSlider {
     pub const fn label_key(self) -> &'static str {
         match self {
             Self::Master => "settings.row.master",
-            Self::Channel(AudioChannel::GameMusic | AudioChannel::MenuMusic) => {
-                "settings.row.music_enabled"
-            }
-            Self::Channel(AudioChannel::Effects) => "settings.row.game_enabled",
-            Self::Channel(AudioChannel::WinMusic) => "settings.row.win_enabled",
-            Self::MenuEffects => "settings.row.menu_enabled",
+            Self::Channel(AudioChannel::GameMusic) => "settings.row.game_music",
+            Self::Channel(AudioChannel::MenuMusic) => "settings.row.menu_music",
+            Self::Channel(AudioChannel::WinMusic) => "settings.row.win_music",
+            Self::Channel(AudioChannel::Effects) => "settings.row.effects",
         }
     }
 
@@ -56,12 +54,10 @@ impl SoundSlider {
     pub const fn description_key(self) -> &'static str {
         match self {
             Self::Master => "settings.desc.master",
-            Self::Channel(AudioChannel::GameMusic | AudioChannel::MenuMusic) => {
-                "settings.desc.music_enabled"
-            }
-            Self::Channel(AudioChannel::Effects | AudioChannel::WinMusic) | Self::MenuEffects => {
-                "settings.desc.channel_enabled"
-            }
+            Self::Channel(AudioChannel::GameMusic) => "settings.desc.game_music",
+            Self::Channel(AudioChannel::MenuMusic) => "settings.desc.menu_music",
+            Self::Channel(AudioChannel::WinMusic) => "settings.desc.win_music",
+            Self::Channel(AudioChannel::Effects) => "settings.desc.effects",
         }
     }
 
@@ -70,7 +66,6 @@ impl SoundSlider {
         match self {
             Self::Master => settings.audio.sound(),
             Self::Channel(channel) => settings.audio.channel(channel).clamped(),
-            Self::MenuEffects => settings.audio.effects.clamped(),
         }
     }
 
@@ -80,18 +75,10 @@ impl SoundSlider {
         let mut next = settings.clone();
         match self {
             Self::Master => next.audio.set_sound(clamped),
-            Self::Channel(AudioChannel::GameMusic) => {
-                next.audio.game_music = clamped;
-                next.audio.menu_music = ChannelSettings {
-                    enabled: clamped.enabled && next.audio.music_place == MusicPlace::Everywhere,
-                    level: clamped.level,
-                };
-            }
+            Self::Channel(AudioChannel::GameMusic) => next.audio.game_music = clamped,
             Self::Channel(AudioChannel::MenuMusic) => next.audio.menu_music = clamped,
             Self::Channel(AudioChannel::WinMusic) => next.audio.win_music = clamped,
-            Self::Channel(AudioChannel::Effects) | Self::MenuEffects => {
-                next.audio.effects = clamped;
-            }
+            Self::Channel(AudioChannel::Effects) => next.audio.effects = clamped,
         }
         next
     }
@@ -124,11 +111,7 @@ impl SoundField {
     /// Whether this row needs audio output to be available.
     pub const fn needs_output(self) -> bool {
         match self {
-            Self::Style
-            | Self::Slider(_)
-            | Self::Genre(_)
-            | Self::MusicPlace
-            | Self::FadesOnWin => true,
+            Self::Style | Self::Slider(_) | Self::Genre(_) | Self::FadesOnWin => true,
             Self::Celebration | Self::Player => false,
         }
     }
@@ -140,7 +123,6 @@ impl SoundField {
             Self::Style
             | Self::Slider(_)
             | Self::Genre(_)
-            | Self::MusicPlace
             | Self::FadesOnWin
             | Self::Celebration => false,
         }
@@ -150,19 +132,16 @@ impl SoundField {
     pub const fn is_slider(self) -> bool {
         match self {
             Self::Slider(_) => true,
-            Self::Style
-            | Self::Genre(_)
-            | Self::MusicPlace
-            | Self::FadesOnWin
-            | Self::Celebration
-            | Self::Player => false,
+            Self::Style | Self::Genre(_) | Self::FadesOnWin | Self::Celebration | Self::Player => {
+                false
+            }
         }
     }
 
     /// Columns the row's label is indented under Music.
     pub const fn indent(self) -> usize {
         match self {
-            Self::MusicPlace | Self::Genre(_) | Self::FadesOnWin => NESTED_INDENT_COLUMNS,
+            Self::Genre(_) | Self::FadesOnWin => NESTED_INDENT_COLUMNS,
             Self::Style | Self::Slider(_) | Self::Celebration | Self::Player => 0,
         }
     }
@@ -173,7 +152,6 @@ impl SoundField {
             Self::Style => "settings.row.sound_style",
             Self::Slider(slider) => slider.label_key(),
             Self::Genre(genre) => genre.label_key(),
-            Self::MusicPlace => "settings.row.music_place",
             Self::FadesOnWin => "settings.row.fades_on_win",
             Self::Celebration => "settings.row.win_celebration",
             Self::Player => "settings.row.player",
@@ -186,7 +164,6 @@ impl SoundField {
             Self::Style => "settings.desc.sound_style",
             Self::Slider(slider) => slider.description_key(),
             Self::Genre(_) => "settings.desc.genre",
-            Self::MusicPlace => "settings.desc.music_place",
             Self::FadesOnWin => "settings.desc.fades_on_win",
             Self::Celebration => "settings.desc.celebration",
             Self::Player => "settings.desc.player",
@@ -200,11 +177,6 @@ impl SoundField {
             Self::Style => timbre_name(&settings.sound_style, sound_styles),
             Self::Slider(slider) => slider.row_value(settings, TRACK_WIDTH, true, None),
             Self::Genre(genre) => switch_text(audio.genres.contains(genre)),
-            Self::MusicPlace => t(match audio.music_place {
-                MusicPlace::InGameOnly => "settings.value.in_game_only",
-                MusicPlace::Everywhere => "settings.value.everywhere",
-            })
-            .into_owned(),
             Self::FadesOnWin => switch_text(audio.fades_on_win),
             Self::Celebration => {
                 t(CelebrationChoice::from_families(settings.celebrations).label_key()).into_owned()
@@ -230,18 +202,6 @@ impl SoundField {
             Self::Genre(genre) => {
                 next.audio.genres = settings.audio.genres.toggled(genre);
             }
-            Self::MusicPlace => {
-                let place = cycle(
-                    &[MusicPlace::InGameOnly, MusicPlace::Everywhere],
-                    settings.audio.music_place,
-                    step,
-                );
-                next.audio.music_place = place;
-                next.audio.menu_music = ChannelSettings {
-                    enabled: settings.audio.game_music.enabled && place == MusicPlace::Everywhere,
-                    level: settings.audio.game_music.level.min(MAX_LEVEL),
-                };
-            }
             Self::FadesOnWin => next.audio.fades_on_win = !settings.audio.fades_on_win,
             Self::Celebration => {
                 let current = CelebrationChoice::from_families(settings.celebrations);
@@ -265,11 +225,7 @@ impl SoundField {
             }),
             Self::Genre(genre) => Some(SoundSample::Genre(genre)),
             Self::Celebration => Some(SoundSample::Win(settings.win_families())),
-            Self::Slider(
-                SoundSlider::Master | SoundSlider::Channel(_) | SoundSlider::MenuEffects,
-            )
-            | Self::MusicPlace
-            | Self::Player => None,
+            Self::Slider(SoundSlider::Master | SoundSlider::Channel(_)) | Self::Player => None,
         }
     }
 }

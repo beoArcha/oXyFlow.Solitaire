@@ -174,7 +174,7 @@ fn collapsed_text(text: &str) -> String {
 fn device_lost_while_sound_control_focused_moves_focus_to_new_game_and_shows_reason() {
     let (mut app, _, status, _, now) = setup(AudioStatus::Ready);
     open_win(&mut app, now, AudioStatus::Ready);
-    assert!(focus_needle(&mut app, now, "► Win effects"));
+    assert!(focus_needle(&mut app, now, "► Win music"));
 
     status.set(AudioStatus::NoDevice);
     app.handle(Input::Tick, now);
@@ -183,7 +183,7 @@ fn device_lost_while_sound_control_focused_moves_focus_to_new_game_and_shows_rea
     assert!(text.contains("► New game ◄"), "{text}");
     let expected = collapsed_text(&t("settings.audio.no_device"));
     assert!(collapsed_text(&text).contains(&expected), "{text}");
-    assert!(!focus_needle(&mut app, now, "► Win effects"));
+    assert!(!focus_needle(&mut app, now, "► Win music"));
     assert!(!focus_needle(&mut app, now, "► Mute always"));
 }
 
@@ -191,12 +191,12 @@ fn device_lost_while_sound_control_focused_moves_focus_to_new_game_and_shows_rea
 fn device_coming_back_restores_slider_and_always_reachability() {
     let (mut app, _, status, _, now) = setup(AudioStatus::NoDevice);
     open_win(&mut app, now, AudioStatus::NoDevice);
-    assert!(!focus_needle(&mut app, now, "► Win effects"));
+    assert!(!focus_needle(&mut app, now, "► Win music"));
 
     status.set(AudioStatus::Ready);
     app.handle(Input::Tick, now);
 
-    assert!(focus_needle(&mut app, now, "► Win effects"));
+    assert!(focus_needle(&mut app, now, "► Win music"));
     assert!(focus_needle(&mut app, now, "► Mute always [Shift+X] ◄"));
     assert!(!focus_needle(&mut app, now, "► Mute now"));
     type_ch(&mut app, now, 'X');
@@ -207,7 +207,7 @@ fn device_coming_back_restores_slider_and_always_reachability() {
 fn switching_win_channel_off_on_slider_stops_audio_and_keeps_muted_now_on_re_enable() {
     let (mut app, _, _, stopped, now) = setup(AudioStatus::Ready);
     open_win(&mut app, now, AudioStatus::Ready);
-    assert!(focus_needle(&mut app, now, "► Win effects"));
+    assert!(focus_needle(&mut app, now, "► Win music"));
     press(&mut app, now, KeyCode::Enter);
     assert!(!app.settings().audio.win_music.enabled);
     assert_eq!(*stopped.borrow(), vec![AudioChannel::WinMusic]);

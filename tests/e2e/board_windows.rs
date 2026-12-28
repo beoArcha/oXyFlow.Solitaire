@@ -246,9 +246,10 @@ fn j_ovl_02_the_moves_close_in_every_way_and_give_way_to_their_panel() {
 }
 
 /// Everything the focus reaches in quick options, in order, by what stands behind its marker.
-const QUICK_RING: [&str; 18] = [
-    "Sound ..",
-    "Music ..",
+const QUICK_RING: [&str; 19] = [
+    "Maximum volume ..",
+    "Game music ..",
+    "Effects ..",
     "Glow around ..",
     "Target marks ..",
     "Guide ..",
@@ -312,16 +313,22 @@ fn j_ovl_03_a_switch_that_is_off_takes_what_needs_it_out_of_reach() {
     for (change, unreachable) in [
         (
             (|settings| settings.audio.enabled = false) as fn(&mut Settings),
-            "Music ..",
+            &["Game music ..", "Effects .."][..],
         ),
-        (|settings| settings.quick_move = false, "Waste card (e) .."),
-        (|settings| settings.best_move = false, "Best move [b] ◄"),
+        (
+            |settings| settings.quick_move = false,
+            &["Waste card (e) .."][..],
+        ),
+        (
+            |settings| settings.best_move = false,
+            &["Best move [b] ◄"][..],
+        ),
     ] {
         let folder = folder();
         let mut h = quick_options(&folder, change);
         let reached = walk(&mut h, KeyCode::Tab);
         let mut expected = QUICK_RING.to_vec();
-        expected.retain(|name| *name != unreachable);
+        expected.retain(|name| !unreachable.contains(name));
         assert_eq!(reached, expected);
     }
 }
@@ -340,9 +347,15 @@ fn j_ovl_03_a_blocked_row_is_in_parentheses_and_leads_to_its_switch() {
     for (change, row, value, blocker) in [
         (
             (|settings| settings.audio.enabled = false) as fn(&mut Settings),
-            "Music ..",
+            "Game music ..",
             "(On ",
-            "► Sound ..",
+            "► Maximum volume ..",
+        ),
+        (
+            (|settings| settings.audio.enabled = false) as fn(&mut Settings),
+            "Effects ..",
+            "(On ",
+            "► Maximum volume ..",
         ),
         (
             |settings| settings.quick_move = false,
@@ -377,7 +390,7 @@ fn row_of(h: &mut Harness, label: &str) -> String {
 fn j_ovl_03_the_arrows_and_a_click_change_a_row_at_once() {
     let folder = folder();
     let mut h = quick_options(&folder, |_| {});
-    for _ in 0..3 {
+    for _ in 0..4 {
         h.press(KeyCode::Down);
     }
     let shown = h.saved_settings().target_marks;
@@ -388,9 +401,9 @@ fn j_ovl_03_the_arrows_and_a_click_change_a_row_at_once() {
     h.click_on("Target marks ..");
     assert_eq!(h.saved_settings().target_marks, !shown);
 
-    h.press(KeyCode::BackTab);
-    h.press(KeyCode::BackTab);
-    h.press(KeyCode::BackTab);
+    for _ in 0..4 {
+        h.press(KeyCode::BackTab);
+    }
     h.press(KeyCode::Left);
     assert_eq!(h.saved_settings().audio.master, 75);
     h.press(KeyCode::Right);
@@ -401,10 +414,11 @@ fn j_ovl_03_the_arrows_and_a_click_change_a_row_at_once() {
 fn j_ovl_03_a_volume_is_set_by_a_click_and_a_drag_on_its_track() {
     for (label, level) in [
         (
-            "Sound ..",
+            "Maximum volume ..",
             (|settings| settings.audio.master) as fn(&Settings) -> u8,
         ),
-        ("Music ..", |settings| settings.audio.game_music.level),
+        ("Game music ..", |settings| settings.audio.game_music.level),
+        ("Effects ..", |settings| settings.audio.effects.level),
     ] {
         let folder = folder();
         let mut h = quick_options(&folder, |settings| settings.audio.game_music.enabled = true);

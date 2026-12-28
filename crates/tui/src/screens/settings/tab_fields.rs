@@ -1,9 +1,9 @@
 //! Which rows each tab has, in what order and under which headings.
 
-use super::options::{Field, FontField, SoundField, SoundSlider};
+use super::options::{Field, FontField, SoundField};
 #[cfg(test)]
 use super::tabs::Tab;
-use crate::audio::{AudioChannel, MusicGenre};
+use crate::audio::MusicGenre;
 use crate::game_ui::option_ui::all_option_defs;
 use crate::settings::Aid;
 
@@ -91,7 +91,6 @@ pub(super) fn cards() -> Vec<Section> {
 }
 
 pub(super) fn sound() -> Vec<Section> {
-    let channel = |channel| Field::Sound(SoundField::Slider(SoundSlider::Channel(channel)));
     let genre = |genre| Field::Sound(SoundField::Genre(genre));
     vec![
         plain(&[
@@ -99,8 +98,8 @@ pub(super) fn sound() -> Vec<Section> {
             Field::Sound(SoundField::Style),
         ]),
         plain(&[
-            Field::Sound(SoundField::MUSIC),
-            Field::Sound(SoundField::MusicPlace),
+            Field::Sound(SoundField::GAME_MUSIC),
+            Field::Sound(SoundField::MENU_MUSIC),
             genre(MusicGenre::Jazz),
             genre(MusicGenre::Pop),
             genre(MusicGenre::Electro),
@@ -109,9 +108,8 @@ pub(super) fn sound() -> Vec<Section> {
             Field::Sound(SoundField::FadesOnWin),
         ]),
         plain(&[
-            channel(AudioChannel::Effects),
-            channel(AudioChannel::WinMusic),
-            Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
+            Field::Sound(SoundField::WIN_MUSIC),
+            Field::Sound(SoundField::EFFECTS),
         ]),
         plain(&[
             Field::Sound(SoundField::Celebration),
@@ -127,7 +125,7 @@ pub(super) fn popular() -> Vec<Section> {
         plain(&[Field::Theme, Field::LowVision, Field::CardSize]),
         plain(&[
             Field::Sound(SoundField::MASTER),
-            Field::Sound(SoundField::MUSIC),
+            Field::Sound(SoundField::GAME_MUSIC),
         ]),
         plain(&[Field::Aid(Aid::AutoFinish), Field::WinnableOnly]),
         plain(&[Field::Language]),

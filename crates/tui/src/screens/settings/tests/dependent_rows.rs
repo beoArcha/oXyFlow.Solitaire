@@ -58,17 +58,12 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
     sound_off.audio.game_music.enabled = true;
     for field in [
         Field::Sound(SoundField::Style),
-        Field::Sound(SoundField::MUSIC),
-        Field::Sound(SoundField::MusicPlace),
+        Field::Sound(SoundField::GAME_MUSIC),
+        Field::Sound(SoundField::MENU_MUSIC),
         Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
         Field::Sound(SoundField::FadesOnWin),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(
-            AudioChannel::Effects,
-        ))),
-        Field::Sound(SoundField::Slider(SoundSlider::Channel(
-            AudioChannel::WinMusic,
-        ))),
-        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)),
+        Field::Sound(SoundField::WIN_MUSIC),
+        Field::Sound(SoundField::EFFECTS),
     ] {
         assert_eq!(
             blocking_switch(field, &sound_off, true, FontFacts::default()),
@@ -92,15 +87,34 @@ fn one_rule_defines_every_dependency_and_unavailable_rows_are_never_blocked() {
     );
     let quiet = music_off();
     for field in [
-        Field::Sound(SoundField::MusicPlace),
         Field::Sound(SoundField::Genre(MusicGenre::Calm)),
         Field::Sound(SoundField::FadesOnWin),
     ] {
         assert_eq!(
             blocking_switch(field, &quiet, true, FontFacts::default()),
-            Some(Field::Sound(SoundField::MUSIC))
+            Some(Field::Sound(SoundField::GAME_MUSIC))
         );
     }
+    let mut menu_only = music_off();
+    menu_only.audio.menu_music.enabled = true;
+    assert_eq!(
+        blocking_switch(
+            Field::Sound(SoundField::Genre(MusicGenre::Calm)),
+            &menu_only,
+            true,
+            FontFacts::default()
+        ),
+        None
+    );
+    assert_eq!(
+        blocking_switch(
+            Field::Sound(SoundField::FadesOnWin),
+            &menu_only,
+            true,
+            FontFacts::default()
+        ),
+        Some(Field::Sound(SoundField::GAME_MUSIC))
+    );
     assert_eq!(
         blocking_switch(
             Field::Sound(SoundField::Style),
@@ -365,7 +379,7 @@ fn clicking_a_blocked_row_moves_focus_to_its_switch_plays_move_and_changes_nothi
     );
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Sound(SoundField::MUSIC))
+        Some(Field::Sound(SoundField::GAME_MUSIC))
     );
     assert!(!h.app.settings().audio.game_music.enabled);
 }

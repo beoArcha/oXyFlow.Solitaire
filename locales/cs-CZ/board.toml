@@ -287,9 +287,9 @@ right_click = "Pravé tlačítko: vrátit"
 title = "Rychlé možnosti"
 note = "Změny platí hned a ukládají se pro všechny hry."
 footer = "{up}/{down}: vybrat   {left}/{right}: změnit   {select}: přepnout"
-sound = "Zvuk"
-sound_desc = "Veškerý zvuk; vypnutí vypne i Hudbu. Enter přepíná, Levá/Pravá o 5 %."
-music_desc = "Hudba v pozadí: Enter přepíná, Levá/Pravá o 5 %."
+sound_desc = "Maximální hlasitost; ostatní úrovně jsou její procenta. Vypnutí vše ztiší. Enter přepíná, Levá/Pravá o 5 %."
+music_desc = "Hudba během hry jako procento maximální hlasitosti. Enter přepíná, Levá/Pravá o 5 %."
+effects_desc = "Efekty desky, nabídky a výhry jako procento maximální hlasitosti. Enter přepíná, Levá/Pravá o 5 %."
 button = "{label} [{key}]"
 
 [moves]

@@ -17,7 +17,7 @@ pub(crate) type Input = fn(&mut Harness);
 pub(crate) const FIELDS: [&str; 7] = [
     "list",
     "Sound style",
-    "Sound",
+    "Maximum volume",
     "Previous",
     "Play",
     "Next",
@@ -137,7 +137,7 @@ pub(crate) fn focus(h: &mut Harness) -> &'static str {
     let text = lines.join("\n").replace("Stop [p]", "Play [p]");
     let has_focus = |field: &&str| match *field {
         "list" => on_the_list,
-        "Sound" => text.contains("► Sound .."),
+        "Maximum volume" => text.contains("► Maximum volume .."),
         field => text.contains(&format!("► {field} [")),
     };
     let focused: Vec<&str> = FIELDS.into_iter().filter(has_focus).collect();

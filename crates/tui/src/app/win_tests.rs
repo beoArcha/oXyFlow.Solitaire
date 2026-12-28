@@ -176,7 +176,7 @@ fn find_in(text: &str, needle: &str) -> (u16, u16) {
 
 fn focus_slider(app: &mut App, now: Instant) {
     for _ in 0..10 {
-        if draw_app(app).1.contains("► Win effects") {
+        if draw_app(app).1.contains("► Win music") {
             return;
         }
         press(app, now, KeyCode::Tab);
@@ -320,7 +320,7 @@ fn win_sound_controls_update_audio_and_settings_by_key_and_mouse() {
     assert_eq!(app.settings().audio.win_music.level, 100);
 
     let text = draw_app(&mut app).1;
-    let (_, row_y) = find_in(&text, "Win effects");
+    let (_, row_y) = find_in(&text, "Win music");
     let line = text.lines().nth(usize::from(row_y)).expect("slider line");
     let left = u16::try_from(line[..line.find('[').expect("track")].chars().count()).expect("x");
     click(&mut app, now, left + 1, row_y);

@@ -2,8 +2,17 @@
 
 use serde::Deserialize;
 
-use super::genres::{MusicGenres, MusicPlace};
+use super::genres::MusicGenres;
 use super::options::{AudioOptions, ChannelSettings, FULL_LEVEL, SILENT};
+
+/// Former saved setting for whether music also played in the main menu. Kept only to read older
+/// files; at runtime `menu_music.enabled` replaces it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum MusicPlace {
+    InGameOnly,
+    Everywhere,
+}
 
 /// What played before a save named it. These are not the defaults of a new player: a player who
 /// upgrades keeps the sound they had.
@@ -82,6 +91,10 @@ impl From<AudioOptionsFile> for AudioOptions {
             enabled: old_music.enabled && music_place == MusicPlace::Everywhere,
             level: old_music.level,
         };
+        let mut menu_music = file.menu_music.or(menu_music_before);
+        if file.music_place == Some(MusicPlace::InGameOnly) {
+            menu_music.enabled = false;
+        }
         let effects_before = ChannelSettings {
             enabled: old_game.enabled && old_menu.enabled,
             level: merged_effects_level(old_game.level, old_menu.level),
@@ -90,11 +103,10 @@ impl From<AudioOptionsFile> for AudioOptions {
             enabled,
             master,
             game_music: file.game_music.or(old_music),
-            menu_music: file.menu_music.or(menu_music_before),
+            menu_music,
             win_music: file.win_music.or(old_win),
             effects: file.effects.or(effects_before),
             genres: file.genres.unwrap_or(MusicGenres::CLASSIC),
-            music_place,
             fades_on_win: file.fades_on_win.unwrap_or(before::FADES_ON_WIN),
         }
     }

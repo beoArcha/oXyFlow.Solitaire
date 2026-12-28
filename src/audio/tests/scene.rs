@@ -119,7 +119,6 @@ pub(super) mod runner_scene_tests {
         opts.audio.master = 100;
         opts.audio.game_music.enabled = true;
         opts.audio.menu_music.enabled = true;
-        opts.audio.music_place = MusicPlace::Everywhere;
         runner.configure(&opts);
         let first = pull(&slot, SECOND / 2);
         assert!(peak(&first) > 1e-4);
@@ -180,7 +179,6 @@ pub(super) mod runner_scene_tests {
         opts.audio.master = 100;
         opts.audio.game_music.enabled = true;
         opts.audio.menu_music.enabled = true;
-        opts.audio.music_place = MusicPlace::Everywhere;
         runner.configure(&opts);
 
         let lib = Arc::new(Library::load(&ASSETS, RATE).expect("custom assets"));
@@ -197,7 +195,7 @@ pub(super) mod runner_scene_tests {
         assert_ne!(board_audio, expected_menu);
 
         runner.set_in_game(false);
-        opts.audio.music_place = MusicPlace::InGameOnly;
+        opts.audio.menu_music.enabled = false;
         runner.configure(&opts);
         drop(pull(&slot, SECOND / 4));
         assert!(pull(&slot, SECOND / 4).iter().all(|s| *s == 0.0));
@@ -216,7 +214,7 @@ pub(super) mod runner_scene_tests {
         let mut runner = RunnerAudio::new(player, 0);
         let mut opts = settings();
         opts.audio.master = 100;
-        opts.audio.music_place = MusicPlace::Everywhere;
+        opts.audio.menu_music.enabled = true;
         runner.configure(&opts);
         assert!(peak(&pull(&slot, 2 * SECOND)) > 1e-4);
         assert!(!runner.sample_playing());

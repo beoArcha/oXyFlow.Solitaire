@@ -171,8 +171,8 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
         fields: vec![
             Field::Sound(SoundField::MASTER),
             Field::Sound(SoundField::Style),
-            Field::Sound(SoundField::MUSIC),
-            Field::Sound(SoundField::MusicPlace),
+            Field::Sound(SoundField::GAME_MUSIC),
+            Field::Sound(SoundField::MENU_MUSIC),
             Field::Sound(SoundField::Genre(MusicGenre::Jazz)),
         ],
     }]);
@@ -206,7 +206,7 @@ fn scrollbar_drag_and_last_blocked_rows_keep_reachable_focus_and_show_tail() {
     let tail_text = buffer_lines(&term).join("\n");
     assert!(tail_text.contains(&*t(Field::Sound(SoundField::MASTER).label_key())));
     assert!(tail_text.contains(&*t(Field::Sound(SoundField::Style).label_key())));
-    assert!(tail_text.contains(&*t(Field::Sound(SoundField::MUSIC).label_key())));
+    assert!(tail_text.contains(&*t(Field::Sound(SoundField::GAME_MUSIC).label_key())));
 
     let mut screen = tab_screen(Tab::Sound, &ctx);
     let lines = draw_screen(&mut screen, &ctx, 100, SHORT_HEIGHT);
@@ -276,7 +276,7 @@ fn changed_descriptions_and_settings_fit_80x24_and_100x30_in_every_locale() {
         set_locale(locale);
         for (tab, field) in [
             (Tab::Sound, Field::Sound(SoundField::MASTER)),
-            (Tab::Sound, Field::Sound(SoundField::MUSIC)),
+            (Tab::Sound, Field::Sound(SoundField::GAME_MUSIC)),
             (Tab::Cards, Field::AuraStyle),
         ] {
             check_description(locale, tab, field, &styles, (80, 24));

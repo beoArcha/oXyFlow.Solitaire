@@ -58,7 +58,7 @@ fn a_changed_row_names_its_reset_in_every_locale_at_the_cost_of_the_tab_keys() {
         };
         let mut h = Harness::with(storage, TRUE_COLOR, 160, 30);
         h.app.apply(Effect::Goto(Screen::Settings));
-        focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MUSIC));
+        focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::GAME_MUSIC));
         h.press(KeyCode::Right);
         let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
         let next = primary_key(Nav::FocusNext).unwrap_or_default();

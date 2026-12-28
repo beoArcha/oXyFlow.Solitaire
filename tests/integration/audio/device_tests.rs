@@ -6,9 +6,7 @@ use std::time::{Duration, Instant};
 
 use oxysol::audio::{self, assets, to_runner_settings};
 use oxysol_audio::{Command, Engine, Library};
-use oxysol_tui::audio::{
-    AudioChannel, AudioOptions, ChannelSettings, MusicGenre, MusicGenres, MusicPlace,
-};
+use oxysol_tui::audio::{AudioChannel, AudioOptions, ChannelSettings, MusicGenre, MusicGenres};
 use oxysol_tui::crossterm::event::KeyCode;
 use oxysol_tui::{AudioSettings, AudioStatus, CelebrationId, SoundCue};
 
@@ -94,7 +92,7 @@ fn fatal_loss_drops_stream_throttles_reopen_to_two_seconds_and_recovers() {
     let mut audio = audio::with_opener(script.opener(), 11);
     let mut opts = settings();
     opts.audio.game_music.enabled = true;
-    opts.audio.music_place = MusicPlace::Everywhere;
+    opts.audio.menu_music.enabled = true;
     audio.set_in_game(true);
     audio.configure(&opts);
     assert_eq!(audio.status(), AudioStatus::Ready);
@@ -134,7 +132,6 @@ fn reopening_at_a_new_sample_rate_reloads_assets_and_preserves_settings_and_stat
     let mut opts = AudioOptions {
         master: 75,
         genres,
-        music_place: MusicPlace::InGameOnly,
         ..AudioOptions::default()
     };
     opts.game_music = ChannelSettings {

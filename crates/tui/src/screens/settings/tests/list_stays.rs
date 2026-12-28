@@ -150,7 +150,7 @@ fn blocking_the_rows_below_leaves_the_list_where_it_was() {
         .apply(crate::screens::Effect::Apply(enabled_settings()));
     h.resize(100, 30);
     switch_to_tab(&mut h, Tab::Sound);
-    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MUSIC));
+    focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::GAME_MUSIC));
 
     let before = list_left(&mut h);
     h.press(KeyCode::Enter);

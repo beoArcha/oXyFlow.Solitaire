@@ -281,7 +281,7 @@ fn only_tab_and_shift_tab_move_the_focus() {
         assert!(player.line_of("► Previous").is_some(), "{key:?}");
     }
     player.press(KeyCode::BackTab);
-    assert!(player.line_of("► Sound .").is_some());
+    assert!(player.line_of("► Maximum volume").is_some());
 }
 
 #[test]

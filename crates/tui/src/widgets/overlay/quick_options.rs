@@ -34,10 +34,12 @@ use crate::view::ViewCtx;
 use crate::widgets::focus::{step, tab_forward};
 use crate::widgets::sound_row::SoundRow;
 
-/// Localization key of the Sound row label.
-pub(super) const SOUND_LABEL_KEY: &str = "board.options.sound";
-/// Localization key of the Music row label.
-pub(super) const MUSIC_LABEL_KEY: &str = "settings.row.music_enabled";
+/// Localization key of the Maximum volume row label.
+pub(super) const SOUND_LABEL_KEY: &str = "settings.row.master";
+/// Localization key of the Game music row label.
+pub(super) const GAME_MUSIC_LABEL_KEY: &str = "settings.row.game_music";
+/// Localization key of the Effects row label.
+pub(super) const EFFECTS_LABEL_KEY: &str = "settings.row.effects";
 
 /// Rows the note line above the rows takes.
 const NOTE_ROWS: u16 = 1;
@@ -60,13 +62,15 @@ pub(super) const BODY_ROWS: u16 = NOTE_ROWS
     + ANSWERS_ROWS
     + DESCRIPTION_ROWS
     + FOOTER_ROWS;
-/// Focus index of the Sound row.
+/// Focus index of the Maximum volume row.
 pub(super) const SOUND: usize = 0;
-/// Focus index of the Music row.
-pub(super) const MUSIC: usize = 1;
+/// Focus index of the Game music row.
+pub(super) const GAME_MUSIC: usize = 1;
+/// Focus index of the Effects row.
+pub(super) const EFFECTS: usize = 2;
 /// Focus index of the first board-aid row.
-pub(super) const AID_START: usize = 2;
-/// Focus ring length: both sound rows, every aid row and every button.
+pub(super) const AID_START: usize = 3;
+/// Focus ring length: all sound rows, every aid row and every button.
 const RING: usize = QuickButton::Close.index() + 1;
 /// Fewest leader cells between a row label and its value.
 const MIN_LEADER_COLUMNS: usize = 2;
@@ -86,13 +90,15 @@ pub struct WinnableAnswers {
     pub short: String,
 }
 
-/// The open dialog: Sound, Music, the board aids, audio availability and the focused element.
+/// The open dialog: Maximum volume, Game music, Effects, the board aids, audio availability and
+/// the focused element.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickOptions {
     pub aids: Aids,
     pub aura_style: AuraStyle,
     pub sound: ChannelSettings,
-    pub music: ChannelSettings,
+    pub game_music: ChannelSettings,
+    pub effects: ChannelSettings,
     pub audio_available: bool,
     pub focus: usize,
     pub(super) refused: bool,
@@ -101,13 +107,14 @@ pub struct QuickOptions {
 }
 
 impl QuickOptions {
-    /// The dialog over `settings`, focused on Sound (or the first aid when sound is unavailable).
+    /// The dialog over `settings`, focused on Maximum volume (or the first aid when sound is unavailable).
     pub fn new(settings: &Settings, audio_available: bool) -> Self {
         let mut options = Self {
             aids: settings.aids(),
             aura_style: settings.aura_style,
             sound: settings.audio.sound(),
-            music: settings.audio.game_music.clamped(),
+            game_music: settings.audio.game_music.clamped(),
+            effects: settings.audio.effects.clamped(),
             audio_available,
             focus: if audio_available { SOUND } else { AID_START },
             refused: false,
@@ -132,7 +139,7 @@ impl QuickOptions {
             return Some(button.effect());
         }
         match self.focus {
-            SOUND | MUSIC => {
+            SOUND | GAME_MUSIC | EFFECTS => {
                 self.refused = !self.audio_available;
                 None
             }
@@ -149,19 +156,19 @@ impl QuickOptions {
             return;
         }
         match self.focus {
-            SOUND | MUSIC => self.refused = !self.audio_available,
+            SOUND | GAME_MUSIC | EFFECTS => self.refused = !self.audio_available,
             index => quick_aids::step(self, index, forward),
         }
     }
 
     fn is_blocked(&self, index: usize) -> bool {
-        (index == MUSIC && quick_sound::is_music_blocked(self))
+        (matches!(index, GAME_MUSIC | EFFECTS) && quick_sound::is_channel_blocked(self))
             || (index == QuickButton::BestMove.index() && !self.aids.best_move)
             || quick_aids::is_blocked(&self.aids, self.aura_style, index)
     }
 
     fn repair_focus(&mut self) {
-        if self.focus == MUSIC && quick_sound::is_music_blocked(self) {
+        if matches!(self.focus, GAME_MUSIC | EFFECTS) && quick_sound::is_channel_blocked(self) {
             self.focus = SOUND;
         } else if self.focus == QuickButton::BestMove.index() && !self.aids.best_move {
             self.focus = QuickButton::Winnable.index();
@@ -226,7 +233,11 @@ pub(super) fn label_width() -> usize {
     Aid::ALL
         .iter()
         .map(|aid| t(aid.label_key()))
-        .chain([t(SOUND_LABEL_KEY), t(MUSIC_LABEL_KEY)])
+        .chain([
+            t(SOUND_LABEL_KEY),
+            t(GAME_MUSIC_LABEL_KEY),
+            t(EFFECTS_LABEL_KEY),
+        ])
         .map(|name| text_width(&name))
         .max()
         .unwrap_or_default()
@@ -278,8 +289,12 @@ pub fn draw(
         Paragraph::new(Line::styled(t("board.options.note").into_owned(), muted)),
         parts.note,
     );
-    if let (Some(&sound), Some(&music)) = (parts.rows.get(SOUND), parts.rows.get(MUSIC)) {
-        quick_sound::draw(frame, sound, music, state, ctx);
+    if let (Some(&sound), Some(&music), Some(&effects)) = (
+        parts.rows.get(SOUND),
+        parts.rows.get(GAME_MUSIC),
+        parts.rows.get(EFFECTS),
+    ) {
+        quick_sound::draw(frame, [sound, music, effects], state, ctx);
     }
     quick_aids::draw(frame, &parts.rows, state, area.width, ctx);
     quick_buttons::draw_answers(frame, parts.answers, answers, ctx);
@@ -355,8 +370,9 @@ pub fn handle_mouse_for(
     let parts = parts(geometry.body);
     let rows = parts.rows;
     let sound = rows.get(SOUND).copied().unwrap_or_default();
-    let music = rows.get(MUSIC).copied().unwrap_or_default();
-    if quick_sound::mouse(state, sound, music, event) {
+    let music = rows.get(GAME_MUSIC).copied().unwrap_or_default();
+    let effects = rows.get(EFFECTS).copied().unwrap_or_default();
+    if quick_sound::mouse(state, [sound, music, effects], event) {
         return None;
     }
     let cell = mouse::left_press(event)?;

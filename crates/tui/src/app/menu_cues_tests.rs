@@ -182,7 +182,7 @@ fn quick_options_open_silently_from_the_board_and_then_follow_the_menu_rules() {
 fn a_drag_on_the_quick_sound_track_plays_once_per_changed_step() {
     let mut h = playing();
     h.type_char('o');
-    let (_, row) = h.find(&t("board.options.sound")).expect("sound row");
+    let (_, row) = h.find(&t("settings.row.master")).expect("sound row");
     let line = h.lines().remove(usize::from(row));
     let start = line.find('[').expect("track");
     let left = u16::try_from(line[..start].chars().count()).expect("column") + 1;

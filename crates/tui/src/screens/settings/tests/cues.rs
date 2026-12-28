@@ -25,10 +25,6 @@ fn expected(field: Field, before: &Settings, after: &Settings) -> SoundCue {
         Field::Sound(SoundField::Slider(SoundSlider::Channel(channel))) => {
             SoundCue::MenuStep(channel)
         }
-        Field::Sound(SoundField::Slider(SoundSlider::MenuEffects)) => {
-            SoundCue::MenuStep(AudioChannel::Effects)
-        }
-        Field::Sound(SoundField::MusicPlace) => SoundCue::MenuToggle,
         _ if reads_as_switch(field, before) => SoundCue::MenuToggle,
         _ => SoundCue::MenuStep(AudioChannel::Effects),
     }

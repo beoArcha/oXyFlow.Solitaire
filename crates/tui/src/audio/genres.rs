@@ -163,12 +163,3 @@ impl MusicGenres {
         self
     }
 }
-
-/// Where background music plays when enabled: `InGameOnly` ("Game only") or `Everywhere`
-/// ("Game and main menu").
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum MusicPlace {
-    InGameOnly,
-    Everywhere,
-}

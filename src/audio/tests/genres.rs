@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use oxysol_audio::{Command, Library};
-use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres, MusicPlace};
+use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres};
 use toml::Value;
 
 #[path = "../genre_pieces.rs"]
@@ -58,7 +58,6 @@ fn first_pieces(lib: &Arc<Library>, scene: &str, genres: MusicGenres) -> Vec<Str
     let mut options = AudioOptions {
         master: 100,
         genres,
-        music_place: MusicPlace::Everywhere,
         ..AudioOptions::default()
     };
     options.game_music.enabled = true;

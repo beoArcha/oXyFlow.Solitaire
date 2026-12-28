@@ -1,7 +1,7 @@
 //! The Sound tab of Settings, by keys and by mouse: the switches and levels, what blocks what, the
 //! typed level, the samples and a game without a sound output.
 
-use oxysol_tui::audio::{ChannelSettings, MusicGenre, MusicPlace, SoundSample};
+use oxysol_tui::audio::{ChannelSettings, MusicGenre, SoundSample};
 use oxysol_tui::crossterm::event::{KeyCode, MouseButton, MouseEventKind};
 use oxysol_tui::{AudioStatus, Settings, SoundCue};
 use tempfile::TempDir;
@@ -16,35 +16,33 @@ use crate::support::settings::{
 };
 use crate::support::sound::library;
 
-const ROWS: [&str; 15] = [
-    "Sound",
+const ROWS: [&str; 14] = [
+    "Maximum volume",
     "Sound style",
-    "Music",
-    "Where it plays",
+    "Game music",
+    "Menu music",
     "Jazz",
     "Pop",
     "Electro",
     "Calm",
     "Winter holidays",
     "Fades on a win",
-    "Game effects",
-    "Win effects",
-    "Menu effects",
+    "Win music",
+    "Effects",
     "Win celebration",
     "Player window",
 ];
 
 const CHANNELS: [&str; 5] = [
-    "Sound",
-    "Music",
-    "Game effects",
-    "Win effects",
-    "Menu effects",
+    "Maximum volume",
+    "Game music",
+    "Menu music",
+    "Win music",
+    "Effects",
 ];
 
-/// The rows that Music blocks while it is off.
-const UNDER_MUSIC: [&str; 7] = [
-    "Where it plays",
+/// The rows that Game music (and Menu music for genres) block while off.
+const UNDER_MUSIC: [&str; 6] = [
     "Jazz",
     "Pop",
     "Electro",
@@ -53,8 +51,8 @@ const UNDER_MUSIC: [&str; 7] = [
     "Fades on a win",
 ];
 
-/// The rows that never depend on Sound.
-const FREE_OF_SOUND: [&str; 3] = ["Sound", "Win celebration", "Player window"];
+/// The rows that never depend on Maximum volume.
+const FREE_OF_SOUND: [&str; 3] = ["Maximum volume", "Win celebration", "Player window"];
 
 const LEVEL: u8 = 40;
 
@@ -108,10 +106,10 @@ fn at_level(settings: &mut Settings) {
 fn channel(settings: &Settings, label: &str) -> ChannelSettings {
     let audio = &settings.audio;
     match label {
-        "Sound" => audio.sound(),
-        "Music" => audio.game_music,
-        "Game effects" | "Menu effects" => audio.effects,
-        "Win effects" => audio.win_music,
+        "Maximum volume" => audio.sound(),
+        "Game music" => audio.game_music,
+        "Menu music" => audio.menu_music,
+        "Win music" => audio.win_music,
         _ => audio.effects,
     }
 }
@@ -258,7 +256,11 @@ fn j_set_08_sound_off_blocks_all_but_the_celebration_and_the_player() {
     for label in dependent {
         focus_row(&mut h, "Win celebration");
         click_row(&mut h, label);
-        assert_eq!(focused_row(&mut h).as_deref(), Some("Sound"), "{label}");
+        assert_eq!(
+            focused_row(&mut h).as_deref(),
+            Some("Maximum volume"),
+            "{label}"
+        );
     }
     assert_eq!(h.saved_settings(), settings);
 }
@@ -266,19 +268,25 @@ fn j_set_08_sound_off_blocks_all_but_the_celebration_and_the_player() {
 #[test]
 fn j_set_08_music_off_blocks_the_rows_under_it() {
     let folder = folder();
-    let mut h = sound_tab(&folder, |_| {});
-    focus_row(&mut h, "Music");
+    let mut h = sound_tab(&folder, |settings| {
+        settings.audio.menu_music.enabled = false
+    });
+    focus_row(&mut h, "Game music");
     h.press(KeyCode::Enter);
     assert_eq!(blocked(&mut h), UNDER_MUSIC);
     h.press(KeyCode::Down);
-    assert_eq!(focused_row(&mut h).as_deref(), Some("Game effects"));
+    assert_eq!(focused_row(&mut h).as_deref(), Some("Menu music"));
     h.press(KeyCode::Up);
-    assert_eq!(focused_row(&mut h).as_deref(), Some("Music"));
+    assert_eq!(focused_row(&mut h).as_deref(), Some("Game music"));
     let settings = h.saved_settings();
     for label in UNDER_MUSIC {
         focus_row(&mut h, "Player window");
         click_row(&mut h, label);
-        assert_eq!(focused_row(&mut h).as_deref(), Some("Music"), "{label}");
+        assert_eq!(
+            focused_row(&mut h).as_deref(),
+            Some("Game music"),
+            "{label}"
+        );
     }
     assert_eq!(h.saved_settings(), settings);
 }
@@ -319,12 +327,18 @@ fn j_set_08_the_last_genre_stays_on() {
 }
 
 #[test]
-fn j_set_08_place_fade_and_celebration_step_and_are_saved() {
+fn j_set_08_menu_music_fade_and_celebration_step_and_are_saved() {
     for hand in Hand::BOTH {
         let folder = folder();
         let mut h = sound_tab(&folder, |_| {});
-        hand.step(&mut h, "Where it plays", true);
-        assert_eq!(value(&mut h, "Where it plays"), "Game only");
+        focus_row(&mut h, "Menu music");
+        if matches!(hand, Hand::Keys) {
+            h.press(KeyCode::Enter);
+        } else {
+            let cell = row_cell(&mut h, "Menu music", 'O');
+            h.click(cell.0, cell.1);
+        }
+        assert_eq!(value(&mut h, "Menu music"), "Off");
         hand.step(&mut h, "Fades on a win", true);
         assert_eq!(value(&mut h, "Fades on a win"), "Off");
         hand.step(&mut h, "Win celebration", true);
@@ -337,7 +351,7 @@ fn j_set_08_place_fade_and_celebration_step_and_are_saved() {
         hand.step(&mut h, "Win celebration", false);
         assert_eq!(value(&mut h, "Win celebration"), "Trumpets");
         let saved = h.saved_settings();
-        assert_eq!(saved.audio.music_place, MusicPlace::InGameOnly);
+        assert!(!saved.audio.menu_music.enabled);
         assert!(!saved.audio.fades_on_win);
         assert!(saved.celebrations.trumpets && !saved.celebrations.drum_roll);
     }
@@ -410,16 +424,16 @@ fn j_set_09_a_wrong_number_stays_in_the_field_until_it_is_corrected() {
     const ERROR: &str = "Enter a whole number from 0 to 100.";
     let folder = folder();
     let mut h = sound_tab(&folder, at_level);
-    focus_row(&mut h, "Music");
+    focus_row(&mut h, "Game music");
     for wrong in ["999", "101", "1t"] {
         wrong.chars().for_each(|typed| h.type_char(typed));
         assert_hidden(&mut h, ERROR);
         h.press(KeyCode::Enter);
         assert_shown(&mut h, ERROR);
-        assert!(row_line(&mut h, "Music").contains(&format!("[{wrong}_]")));
+        assert!(row_line(&mut h, "Game music").contains(&format!("[{wrong}_]")));
         h.press(KeyCode::Esc);
         assert_hidden(&mut h, ERROR);
-        assert_channel(&mut h, "Music", true, LEVEL);
+        assert_channel(&mut h, "Game music", true, LEVEL);
     }
     assert_eq!(value(&mut h, "Sound style"), "Soft");
     "999".chars().for_each(|typed| h.type_char(typed));
@@ -427,7 +441,7 @@ fn j_set_09_a_wrong_number_stays_in_the_field_until_it_is_corrected() {
     h.press(KeyCode::Backspace);
     assert_hidden(&mut h, ERROR);
     h.press(KeyCode::Enter);
-    assert_channel(&mut h, "Music", true, 99);
+    assert_channel(&mut h, "Game music", true, 99);
 }
 
 #[test]
@@ -446,12 +460,12 @@ fn j_set_09_a_click_on_the_percentage_opens_the_field() {
     }
     let folder = folder();
     let mut h = sound_tab(&folder, at_level);
-    let cell = row_cell(&mut h, "Music", '%');
+    let cell = row_cell(&mut h, "Game music", '%');
     h.click(cell.0, cell.1);
     h.type_char('1');
     click_row(&mut h, "Player window");
     assert_eq!(focused_row(&mut h).as_deref(), Some("Player window"));
-    assert_channel(&mut h, "Music", true, 40);
+    assert_channel(&mut h, "Game music", true, 40);
 }
 
 /// Starts or stops the sample of the row `label`.
@@ -471,7 +485,7 @@ fn listen(hand: Hand, h: &mut Harness, label: &str) {
 fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
     let samples = [
         ("Sound style", None),
-        ("Music", Some("Blue Tableau (Jazz, 1 of 4)")),
+        ("Game music", Some("Blue Tableau (Jazz, 1 of 4)")),
         ("Jazz", Some("Blue Tableau (Jazz, 1 of 4)")),
         (
             "Winter holidays",
@@ -538,7 +552,7 @@ fn j_set_10_a_sample_ends_with_its_row_its_tab_its_level_and_by_itself() {
     for end in ends {
         let folder = folder();
         let mut h = sound_tab(&folder, |_| {});
-        listen(Hand::Keys, &mut h, "Music");
+        listen(Hand::Keys, &mut h, "Game music");
         assert!(h.sound().is_playing());
         end(&mut h);
         assert!(!h.sound().is_playing());
@@ -550,12 +564,12 @@ fn j_set_10_a_sample_ends_with_its_row_its_tab_its_level_and_by_itself() {
 fn j_set_10_another_button_changes_the_sample_and_a_level_does_not_stop_it() {
     let folder = folder();
     let mut h = sound_tab(&folder, |_| {});
-    listen(Hand::Mouse, &mut h, "Music");
+    listen(Hand::Mouse, &mut h, "Game music");
     h.press(KeyCode::Left);
     assert!(h.sound().is_playing());
     listen(Hand::Mouse, &mut h, "Jazz");
     assert_shown(&mut h, "Playing: Blue Tableau");
-    assert!(row_line(&mut h, "Music").contains(LISTEN));
+    assert!(row_line(&mut h, "Game music").contains(LISTEN));
     assert!(row_line(&mut h, "Jazz").contains(STOP));
     assert_eq!(h.sound().samples.len(), 2);
 }
@@ -564,7 +578,13 @@ fn j_set_10_another_button_changes_the_sample_and_a_level_does_not_stop_it() {
 fn j_set_10_a_row_without_a_sample_or_a_level_refuses() {
     let folder = folder();
     let mut h = sound_tab(&folder, |settings| settings.audio.win_music.level = 0);
-    for label in ["Sound", "Where it plays", "Game effects", "Player window"] {
+    for label in [
+        "Maximum volume",
+        "Menu music",
+        "Win music",
+        "Effects",
+        "Player window",
+    ] {
         assert!(!row_line(&mut h, label).contains(LISTEN), "{label}");
         let mark = h.cue_count();
         listen(Hand::Keys, &mut h, label);
@@ -576,7 +596,7 @@ fn j_set_10_a_row_without_a_sample_or_a_level_refuses() {
     let mark = h.cue_count();
     h.type_char('p');
     assert_eq!(refusals(&h, mark), 1);
-    focus_row(&mut h, "Sound");
+    focus_row(&mut h, "Maximum volume");
     h.press(KeyCode::Enter);
     assert_hidden(&mut h, LISTEN);
     for label in FREE_OF_SOUND {
@@ -621,7 +641,7 @@ fn j_set_11_without_an_output_nothing_changes_or_plays() {
     let folder = folder();
     let mut h = with_output(&folder, AudioStatus::NoDevice, |_| {});
     let settings = h.saved_settings();
-    let (left, _) = h.find("► Sound ..").expect("the focus is there");
+    let (left, _) = h.find("► Maximum volume ..").expect("the focus is there");
     let right = MINIMUM_SIZE.0 - left;
     for label in ROWS {
         let (_, row) = h.find(&format!("{label} ..")).expect("the row shows");

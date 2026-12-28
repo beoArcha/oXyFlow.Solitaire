@@ -72,13 +72,13 @@ fn check_waste_key_fit(
     game.app.apply(Effect::Apply(updated));
     game.type_char('o');
     if quick_move {
-        let aid_start = 2;
+        let aid_start = 3;
         let target = aid_start
             + Aid::ALL
                 .iter()
                 .position(|candidate| *candidate == Aid::WasteKey)
                 .unwrap_or_default();
-        for _ in 0..8 {
+        for _ in 0..9 {
             let focused =
                 matches!(game.app.modal(), Some(Modal::Quick(quick)) if quick.focus == target);
             if focused {
@@ -224,7 +224,7 @@ fn waste_key_is_blocked_when_quick_move_is_off_in_settings_and_quick_options() {
         Some(Modal::Quick(s)) => Some(s.focus),
         _ => None,
     };
-    assert_eq!(quick_focus, Some(2 + 5));
+    assert_eq!(quick_focus, Some(3 + 5));
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn quick_options_waste_key_steps_by_keyboard_and_repairs_settings_focus_when_qui
         undo_allowed: true,
     });
     h.type_char('o');
-    for _ in 0..(2 + 6) {
+    for _ in 0..(3 + 6) {
         h.press(KeyCode::Down);
     }
     h.press(KeyCode::Left);
