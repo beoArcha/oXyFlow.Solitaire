@@ -172,7 +172,7 @@ The Spanish style name `cards.style.spanish` is `スペイン式`.
 | assisted | 補助あり | Statistics tag and column (`補助あり`). |
 | low vision | ロービジョン | Accessibility mode (`ロービジョン`). |
 | guide panel | ガイドパネル | Side panel (`ガイド`, `ガイドパネル`). |
-| music player | 音楽プレイヤー | In-game music player window (`音楽プレイヤー`; Settings row `プレイヤー`). |
+| music player | 音楽プレイヤー | In-game music player window and its Settings row (`音楽プレイヤー`). |
 | fold / unfold | 折りたたむ / 展開 | Fold or unfold a game family in the game list. |
 | favorites | お気に入り | Favorite games (`お気に入り`). |
 | new game / resume / quit | 新しいゲーム / 再開 / 終了 | Main menu actions. |
