@@ -1,0 +1,555 @@
+# Plain drawings of the seasons for players without the oXySol fonts.
+#
+# Keys match assets/cards/codepoints.toml: each picture key omits the `-l`/`-r`
+# suffix of its two halves (`seasons/<season>/<name>`), and each card back key
+# omits `/tile` and `/mosaic-*` (`backs/<season>`).
+#
+# Every picture is 2 cells wide and 1 cell high. Every card back has a 1-cell
+# `tile` and a `mosaic` of two 2-cell rows, matching `style.toml`.
+# `unicode` uses only printable, width-1 WGL4 characters (no emoji, no PUA).
+# `ascii` uses only printable ASCII (0x21..=0x7E) plus space where needed, and
+# no drawing is only spaces.
+#
+# `winter-holidays` has no back entry here because it uses `backs/snowman`,
+# whose plain drawing is in `assets/cards/backs/snowman/style.toml`.
+
+# Winter Holidays
+[pictures."seasons/winter-holidays/snowman"]
+unicode = "☺•"
+ascii = "8."
+
+[pictures."seasons/winter-holidays/christmas-tree"]
+unicode = "▲*"
+ascii = "/\\"
+
+[pictures."seasons/winter-holidays/bauble"]
+unicode = "°Θ"
+ascii = "'O"
+
+[pictures."seasons/winter-holidays/snowflake"]
+unicode = "¤¤"
+ascii = "**"
+
+[pictures."seasons/winter-holidays/fireworks"]
+unicode = "☼*"
+ascii = "!*"
+
+[pictures."seasons/winter-holidays/present"]
+unicode = "■∞"
+ascii = "#+"
+
+# Lunar New Year
+[pictures."seasons/lunar-new-year/lantern"]
+unicode = "Φ│"
+ascii = "{}"
+
+[pictures."seasons/lunar-new-year/red-envelope"]
+unicode = "█°"
+ascii = "[]"
+
+[pictures."seasons/lunar-new-year/dragon"]
+unicode = "§>"
+ascii = "S~"
+
+[pictures."seasons/lunar-new-year/coin"]
+unicode = "●▪"
+ascii = "()"
+
+[backs."backs/lunar-new-year".tile]
+unicode = "¤"
+ascii = "@"
+
+[backs."backs/lunar-new-year".mosaic]
+unicode = ["¤Φ", "Φ¤"]
+ascii = ["{}", "@@"]
+
+# Valentine's Day
+[pictures."seasons/valentines-day/heart"]
+unicode = "♥♥"
+ascii = "<3"
+
+[pictures."seasons/valentines-day/arrow"]
+unicode = "→♥"
+ascii = "->"
+
+[pictures."seasons/valentines-day/rose"]
+unicode = "¤/"
+ascii = "@/"
+
+[pictures."seasons/valentines-day/letter"]
+unicode = "□♥"
+ascii = "[]"
+
+[backs."backs/valentines-day".tile]
+unicode = "•"
+ascii = "&"
+
+[backs."backs/valentines-day".mosaic]
+unicode = ["∞•", "•∞"]
+ascii = ["&*", "*&"]
+
+# Carnival
+[pictures."seasons/carnival/mask"]
+unicode = "○○"
+ascii = "OO"
+
+[pictures."seasons/carnival/feather"]
+unicode = "»/"
+ascii = "/~"
+
+[pictures."seasons/carnival/drum"]
+unicode = "╠╣"
+ascii = "}{"
+
+[pictures."seasons/carnival/confetti"]
+unicode = "►▪"
+ascii = ">*"
+
+[backs."backs/carnival".tile]
+unicode = "×"
+ascii = "\\"
+
+[backs."backs/carnival".mosaic]
+unicode = ["∞×", "×∞"]
+ascii = ["/\\", "\\/"]
+
+# Hanami
+[pictures."seasons/hanami/cherry-blossom"]
+unicode = "¤*"
+ascii = "*o"
+
+[pictures."seasons/hanami/petal"]
+unicode = "‘·"
+ascii = "'."
+
+[pictures."seasons/hanami/branch"]
+unicode = "/¤"
+ascii = "/*"
+
+[pictures."seasons/hanami/tea-cup"]
+unicode = "U≈"
+ascii = "U~"
+
+[backs."backs/hanami".tile]
+unicode = "◦"
+ascii = "*"
+
+[backs."backs/hanami".mosaic]
+unicode = ["¤◦", "◦¤"]
+ascii = ["*'", "'*"]
+
+# Easter
+[pictures."seasons/easter/bunny"]
+unicode = "∩∩"
+ascii = "nn"
+
+[pictures."seasons/easter/painted-egg"]
+unicode = "Θ°"
+ascii = "O="
+
+[pictures."seasons/easter/chick"]
+unicode = "●►"
+ascii = "o>"
+
+[pictures."seasons/easter/basket"]
+unicode = "∩▒"
+ascii = "U#"
+
+[backs."backs/easter".tile]
+unicode = "Θ"
+ascii = ":"
+
+[backs."backs/easter".mosaic]
+unicode = ["Θ°", "°Θ"]
+ascii = ["()", "::"]
+
+# Midsummer
+[pictures."seasons/midsummer/maypole"]
+unicode = "┬○"
+ascii = "|o"
+
+[pictures."seasons/midsummer/wreath"]
+unicode = "○¤"
+ascii = "O@"
+
+[pictures."seasons/midsummer/bonfire"]
+unicode = "▲×"
+ascii = "^x"
+
+[pictures."seasons/midsummer/fern-flower"]
+unicode = "Ψ*"
+ascii = "Y*"
+
+[backs."backs/midsummer".tile]
+unicode = "«"
+ascii = "|"
+
+[backs."backs/midsummer".mosaic]
+unicode = ["○«", "«○"]
+ascii = ["()", "||"]
+
+# Spooky Season
+[pictures."seasons/spooky-season/pumpkin"]
+unicode = "┬☻"
+ascii = "{}"
+
+[pictures."seasons/spooky-season/ghost"]
+unicode = "Ω≈"
+ascii = "n~"
+
+[pictures."seasons/spooky-season/bat"]
+unicode = "^^"
+ascii = "^^"
+
+[pictures."seasons/spooky-season/spider-web"]
+unicode = "×┼"
+ascii = "x+"
+
+[pictures."seasons/spooky-season/witch-hat"]
+unicode = "▲▬"
+ascii = "^_"
+
+[backs."backs/spooky-season".tile]
+unicode = "Ω"
+ascii = "^"
+
+[backs."backs/spooky-season".mosaic]
+unicode = ["Ω^", "^Ω"]
+ascii = ["^~", "~^"]
+
+# Dia de Muertos
+[pictures."seasons/dia-de-muertos/sugar-skull"]
+unicode = "☺≡"
+ascii = "O="
+
+[pictures."seasons/dia-de-muertos/marigold"]
+unicode = "☼¤"
+ascii = "@@"
+
+[pictures."seasons/dia-de-muertos/candle"]
+unicode = "▲║"
+ascii = "i_"
+
+[pictures."seasons/dia-de-muertos/paper-banner"]
+unicode = "▒¤"
+ascii = "#v"
+
+[backs."backs/dia-de-muertos".tile]
+unicode = "Ж"
+ascii = "*"
+
+[backs."backs/dia-de-muertos".mosaic]
+unicode = ["☼○", "○☼"]
+ascii = ["**", "::"]
+
+# Croissant Day
+[pictures."seasons/croissant-day/croissant"]
+unicode = "∩≈"
+ascii = "C)"
+
+[pictures."seasons/croissant-day/half-cloak"]
+unicode = "▓↓"
+ascii = "#|"
+
+[pictures."seasons/croissant-day/horseshoe"]
+unicode = "╚╝"
+ascii = "U:"
+
+[backs."backs/croissant-day".tile]
+unicode = "∩"
+ascii = ")"
+
+[backs."backs/croissant-day".mosaic]
+unicode = ["∩≡", "≡∩"]
+ascii = [")(", "()"]
+
+# Independence Day
+[pictures."seasons/independence-day/flying-saucer"]
+unicode = "◄►"
+ascii = "<>"
+
+[pictures."seasons/independence-day/alien"]
+unicode = "òó"
+ascii = "oo"
+
+[pictures."seasons/independence-day/beam-with-cow"]
+unicode = "▲▄"
+ascii = "^n"
+
+[backs."backs/independence-day".tile]
+unicode = "↔"
+ascii = "="
+
+[backs."backs/independence-day".mosaic]
+unicode = ["◄►", "°•"]
+ascii = ["<>", "*."]
+
+# Toreador
+[pictures."seasons/toreador/bull"]
+unicode = "╚╝"
+ascii = "\\/"
+
+[pictures."seasons/toreador/red-cape"]
+unicode = "▓≈"
+ascii = "#~"
+
+[pictures."seasons/toreador/fan"]
+unicode = "∩≡"
+ascii = "/\\"
+
+[backs."backs/toreador".tile]
+unicode = "»"
+ascii = ">"
+
+[backs."backs/toreador".mosaic]
+unicode = ["╚╝", "∩≡"]
+ascii = ["\\/", "=="]
+
+# Tulips
+[pictures."seasons/tulips/tulip"]
+unicode = "ΨΨ"
+ascii = "YY"
+
+[pictures."seasons/tulips/windmill"]
+unicode = "×║"
+ascii = "X|"
+
+[pictures."seasons/tulips/clog"]
+unicode = "█▄"
+ascii = "L_"
+
+[backs."backs/tulips".tile]
+unicode = "Ψ"
+ascii = "|"
+
+[backs."backs/tulips".mosaic]
+unicode = ["×║", "ΨΨ"]
+ascii = ["+|", "||"]
+
+# Ratatouille
+[pictures."seasons/ratatouille/aubergine"]
+unicode = "°●"
+ascii = "'O"
+
+[pictures."seasons/ratatouille/tomato"]
+unicode = "*○"
+ascii = "*o"
+
+[pictures."seasons/ratatouille/pot"]
+unicode = "■≈"
+ascii = "#~"
+
+[backs."backs/ratatouille".tile]
+unicode = "○"
+ascii = "("
+
+[backs."backs/ratatouille".mosaic]
+unicode = ["*○", "■≈"]
+ascii = ["()", "#~"]
+
+# Sunflowers
+[pictures."seasons/sunflowers/sunflower"]
+unicode = "☼●"
+ascii = "*@"
+
+[pictures."seasons/sunflowers/bee"]
+unicode = "«≡"
+ascii = "<#"
+
+[pictures."seasons/sunflowers/seed"]
+unicode = "◊◊"
+ascii = ";;"
+
+[backs."backs/sunflowers".tile]
+unicode = "☼"
+ascii = "*"
+
+[backs."backs/sunflowers".mosaic]
+unicode = ["☼●", "«≡"]
+ascii = ["*@", "~="]
+
+# Cinnamon Bun Day
+[pictures."seasons/cinnamon-bun-day/cinnamon-bun"]
+unicode = "@°"
+ascii = "@."
+
+[pictures."seasons/cinnamon-bun-day/coffee-cup"]
+unicode = "█)"
+ascii = "U)"
+
+[backs."backs/cinnamon-bun-day".tile]
+unicode = "@"
+ascii = "@"
+
+[backs."backs/cinnamon-bun-day".mosaic]
+unicode = ["@•", "•@"]
+ascii = ["@.", ".@"]
+
+# Oktoberfest
+[pictures."seasons/oktoberfest/pretzel"]
+unicode = "∞°"
+ascii = "&."
+
+[pictures."seasons/oktoberfest/mug"]
+unicode = "▓)"
+ascii = "#)"
+
+[pictures."seasons/oktoberfest/gingerbread-heart"]
+unicode = "♥¤"
+ascii = "<3"
+
+[backs."backs/oktoberfest".tile]
+unicode = "∞"
+ascii = "&"
+
+[backs."backs/oktoberfest".mosaic]
+unicode = ["∞°", "▓)"]
+ascii = ["&.", "#)"]
+
+# Martisor
+[pictures."seasons/martisor/red-and-white-cord"]
+unicode = "∞≈"
+ascii = "&~"
+
+[pictures."seasons/martisor/snowdrop"]
+unicode = "√•"
+ascii = "/v"
+
+[backs."backs/martisor".tile]
+unicode = "∕"
+ascii = "/"
+
+[backs."backs/martisor".mosaic]
+unicode = ["/≈", "≈/"]
+ascii = ["/~", "~/"]
+
+# Night of the Witches
+[pictures."seasons/night-of-the-witches/witch-on-broom"]
+unicode = "▲─"
+ascii = "^-"
+
+[pictures."seasons/night-of-the-witches/cauldron"]
+unicode = "▄°"
+ascii = "Uo"
+
+[backs."backs/night-of-the-witches".tile]
+unicode = "°"
+ascii = ":"
+
+[backs."backs/night-of-the-witches".mosaic]
+unicode = ["▲─", "▄°"]
+ascii = ["^-", "#:"]
+
+# Mid-Autumn
+[pictures."seasons/mid-autumn/moon-cake"]
+unicode = "¤○"
+ascii = "@#"
+
+[pictures."seasons/mid-autumn/full-moon"]
+unicode = "●≈"
+ascii = "O~"
+
+[pictures."seasons/mid-autumn/jade-rabbit"]
+unicode = "∩U"
+ascii = "nU"
+
+[backs."backs/mid-autumn".tile]
+unicode = "●"
+ascii = "@"
+
+[backs."backs/mid-autumn".mosaic]
+unicode = ["●≈", "¤○"]
+ascii = ["()", "@#"]
+
+# Festa Junina
+[pictures."seasons/festa-junina/bunting"]
+unicode = "▼▼"
+ascii = "VV"
+
+[pictures."seasons/festa-junina/straw-hat"]
+unicode = "■▬"
+ascii = "n_"
+
+[pictures."seasons/festa-junina/maize"]
+unicode = "▒√"
+ascii = "#/"
+
+[backs."backs/festa-junina".tile]
+unicode = "▼"
+ascii = "-"
+
+[backs."backs/festa-junina".mosaic]
+unicode = ["▼▼", "■▬"]
+ascii = ["--", "#_"]
+
+# Ferragosto
+[pictures."seasons/ferragosto/ice-cream"]
+unicode = "▼●"
+ascii = "vO"
+
+[pictures."seasons/ferragosto/umbrella"]
+unicode = "∩/"
+ascii = "n/"
+
+[pictures."seasons/ferragosto/watermelon"]
+unicode = "U•"
+ascii = "U:"
+
+[backs."backs/ferragosto".tile]
+unicode = "≈"
+ascii = "~"
+
+[backs."backs/ferragosto".mosaic]
+unicode = ["∩/", "▼●"]
+ascii = ["~~", "^^"]
+
+# Kites
+[pictures."seasons/kites/kite"]
+unicode = "◊≈"
+ascii = "<>"
+
+[pictures."seasons/kites/tail-bow"]
+unicode = "∞│"
+ascii = "><"
+
+[backs."backs/kites".tile]
+unicode = "╪"
+ascii = "+"
+
+[backs."backs/kites".mosaic]
+unicode = ["+≈", "∞│"]
+ascii = ["<>", "><"]
+
+# Batik Day
+[pictures."seasons/batik-day/pattern-one"]
+unicode = "×¤"
+ascii = "%%"
+
+[pictures."seasons/batik-day/pattern-two"]
+unicode = "≈≈"
+ascii = "~~"
+
+[backs."backs/batik-day".tile]
+unicode = "╫"
+ascii = "+"
+
+[backs."backs/batik-day".mosaic]
+unicode = ["≈≈", "×¤"]
+ascii = ["~~", "++"]
+
+# Tanabata
+[pictures."seasons/tanabata/bamboo-with-wishes"]
+unicode = "║□"
+ascii = "|\""
+
+[pictures."seasons/tanabata/star"]
+unicode = "☼°"
+ascii = "*+"
+
+[backs."backs/tanabata".tile]
+unicode = "*"
+ascii = "*"
+
+[backs."backs/tanabata".mosaic]
+unicode = ["*°", "║□"]
+ascii = ["*+", "||"]
