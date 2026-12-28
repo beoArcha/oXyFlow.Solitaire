@@ -23,9 +23,9 @@ pub use card::{Card, CardId, Color, Rank, Suit};
 pub use game::{
     BelleLucieRules, CanfieldRules, Catalog, DrawCount, Facts, FoundationOrder, FreeCellCells,
     FreeCellRules, Game, GameFamily, GameOptions, GameRules, GolfRules, HintKnowledge, MerciState,
-    MonteCarloRules, OptionDef, OptionId, OptionValues, PyramidKind, PyramidRules, RedealStatus,
-    ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, TriPeaksRules, Variant,
-    VariantSpec, YukonRules, deal, deal_with,
+    MonteCarloRules, NestorRules, OptionDef, OptionId, OptionValues, PyramidKind, PyramidRules,
+    RedealStatus, ScorpionRules, StockKind, StockPasses, StockStatus, SuitCount, TriPeaksRules,
+    Variant, VariantSpec, YukonRules, deal, deal_with,
 };
 pub use moves::{Move, MoveError};
 pub use pile::{PileRef, PileSnapshot, TableCard};

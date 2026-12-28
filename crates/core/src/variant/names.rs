@@ -85,12 +85,14 @@ pub enum MonteCarloRules {
     Classic,
 }
 
-/// Entries take one of two forms, optionally prefixed with `hidden` for a family whose engine has
-/// landed before its board and texts are ready to offer to players:
+/// Entries take one of three forms:
 /// - `[hidden] Family(RulesEnum) [Member, ...];` for a multi-variant family backed by a rule-set
-///   enum;
+///   enum (`hidden` keeps the family in `DEFINED` only while its interface is unfinished);
 /// - `[hidden] Family = MarkerStruct;` for a single-variant family (unit variant on `Variant` plus
-///   a zero-sized marker struct).
+///   a zero-sized marker struct);
+/// - `hidden_variant Name = MarkerStruct;` for a standalone unit variant that belongs to an
+///   existing family (through its `GameRules::family`) and stays in `DEFINED` only until its
+///   interface is ready.
 ///
 /// The `@parse` arms walk the entries into separate accumulators so every `enum`, `ALL`/`DEFINED`
 /// array and `match` body is emitted in one final expansion (Rust forbids macro calls in match-arm
@@ -208,6 +210,30 @@ macro_rules! game_list {
         defined: [ $( $defined_item:expr, )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
+        rest: [ hidden_variant $name:ident = $unit_rules:ident; $( $rest:tt )* ]
+    ) => {
+        game_list!(@parse
+            families: [ $( $family, )* ]
+            offered_families: [ $( $offered_family, )* ]
+            variants: [ $( $variant )* $name, ]
+            markers: [ $( $marker, )* $unit_rules, ]
+            all: [ $( $all_item, )* ]
+            defined: [ $( $defined_item, )* Variant::$name, ]
+            wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
+            checks: [ $( $check )* ]
+            rest: [ $( $rest )* ]
+        );
+    };
+
+    (@parse
+        families: [ $( $family:ident, )* ]
+        offered_families: [ $( $offered_family:ident, )* ]
+        variants: [ $( $variant:tt )* ]
+        markers: [ $( $marker:ident, )* ]
+        all: [ $( $all_item:expr, )* ]
+        defined: [ $( $defined_item:expr, )* ]
+        wire_arms: [ $( $wire_arm:tt )* ]
+        checks: [ $( $check:item )* ]
         rest: [ hidden $name:ident = $unit_rules:ident; $( $rest:tt )* ]
     ) => {
         game_list!(@parse
@@ -303,6 +329,7 @@ game_list! {
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
     MonteCarlo(MonteCarloRules) [Classic];
+    hidden_variant Nestor = NestorRules;
 }
 
 impl GameFamily {

@@ -12,8 +12,9 @@ mod variant_spec;
 
 pub use crate::variant::{
     BelleLucieRules, CanfieldRules, DOUBLE_DECK_SIZE, DrawCount, FreeCellCells, FreeCellRules,
-    GameFamily, GameOptions, GolfRules, MonteCarloRules, PyramidRules, SINGLE_DECK_SIZE,
-    ScorpionRules, StockPasses, StockStatus, SuitCount, TriPeaksRules, Variant, YukonRules,
+    GameFamily, GameOptions, GolfRules, MonteCarloRules, NestorRules, PyramidRules,
+    SINGLE_DECK_SIZE, ScorpionRules, StockPasses, StockStatus, SuitCount, TriPeaksRules, Variant,
+    YukonRules,
 };
 pub use catalog::Catalog;
 pub use hint_knowledge::HintKnowledge;

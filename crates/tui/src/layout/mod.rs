@@ -282,13 +282,16 @@ impl BoardLayout for FansLayout {
 impl BoardLayout for GridLayout {
     fn compute(
         &self,
-        _variant: Variant,
+        variant: Variant,
         piles: &[PileSnapshot],
         room: Room,
         limit: Option<CardSize>,
         wider_fan: bool,
         interface_size: InterfaceSize,
     ) -> BoardGeometry {
+        if matches!(variant, Variant::Nestor) {
+            return columns::compute(variant, piles, room, limit, wider_fan, interface_size);
+        }
         grid::compute(piles, room, limit, wider_fan, interface_size)
     }
 }
