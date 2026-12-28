@@ -6,8 +6,8 @@ bg = "card_back"
 
 [tile]
 font = "backs/snowman/tile"
-unicode = "·"
-ascii = "."
+unicode = "*"
+ascii = "*"
 
 [mosaic]
 font = ["backs/snowman/mosaic-tl", "backs/snowman/mosaic-tr", "backs/snowman/mosaic-bl", "backs/snowman/mosaic-br"]

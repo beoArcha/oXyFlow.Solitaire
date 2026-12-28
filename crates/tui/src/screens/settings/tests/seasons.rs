@@ -377,3 +377,37 @@ fn the_note_on_a_held_setting_fits_one_line_in_every_language() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn each_season_row_shows_its_lead_picture_in_font_unicode_and_ascii() {
+    use crate::card_style::SeasonPictures;
+    use crate::glyphs::GlyphMode;
+
+    let lead = WINTER.lead_picture().expect("lead picture");
+    let pictures = SeasonPictures::embedded();
+    for (mode, caps) in [
+        (GlyphMode::Font, TRUE_COLOR),
+        (GlyphMode::Unicode, TRUE_COLOR),
+        (GlyphMode::Ascii, PLAIN),
+    ] {
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                glyph_mode: mode,
+                font_confirmed: mode == GlyphMode::Font,
+                low_vision_offered: true,
+                ..Settings::for_caps(&caps)
+            }),
+            ..MemoryStorage::new()
+        };
+        let mut h = Harness::with(storage, caps, 100, 30);
+        goto_settings(&mut h);
+        focus_in_tab(&mut h, Tab::Seasons, WINTER_ROW);
+        let row = row_of(&mut h, WINTER_ROW);
+        let expected = format!(
+            "{} {}",
+            pictures.get(lead, mode).expect("drawn"),
+            t(WINTER.name_key)
+        );
+        assert!(row.contains(&expected), "{mode:?}: {row}");
+    }
+}

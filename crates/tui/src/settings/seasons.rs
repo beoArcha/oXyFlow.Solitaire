@@ -104,8 +104,21 @@ pub struct Season {
     /// the season goes over the new year.
     pub last: Day,
     pub scope: SeasonScope,
+    /// Keys of the season's two-cell pictures in `assets/cards/seasons/plain.toml`; the first is
+    /// the lead picture drawn beside the season name in Settings.
+    pub pictures: &'static [&'static str],
     pub changes: &'static [SeasonChange],
 }
+
+/// The six pictures of Winter Holidays, lead picture first.
+pub const WINTER_HOLIDAYS_PICTURES: &[&str] = &[
+    "seasons/winter-holidays/snowman",
+    "seasons/winter-holidays/christmas-tree",
+    "seasons/winter-holidays/bauble",
+    "seasons/winter-holidays/snowflake",
+    "seasons/winter-holidays/fireworks",
+    "seasons/winter-holidays/present",
+];
 
 /// Every season of the game.
 pub const SEASONS: &[Season] = &[Season {
@@ -114,6 +127,7 @@ pub const SEASONS: &[Season] = &[Season {
     first: Day { month: 12, day: 7 },
     last: Day { month: 1, day: 6 },
     scope: SeasonScope::International,
+    pictures: WINTER_HOLIDAYS_PICTURES,
     changes: &[
         SeasonChange::Theme {
             light: ThemeId::SnowyHolidays,
@@ -126,6 +140,14 @@ pub const SEASONS: &[Season] = &[Season {
 }];
 
 impl Season {
+    /// The first picture of this season, shown beside its name in Settings.
+    pub const fn lead_picture(&self) -> Option<&'static str> {
+        match self.pictures.first() {
+            Some(picture) => Some(*picture),
+            None => None,
+        }
+    }
+
     /// Whether `date` is one of the days of the season, the first and the last included.
     pub fn contains(&self, date: Date) -> bool {
         let day = Day {

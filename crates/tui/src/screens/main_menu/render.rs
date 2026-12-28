@@ -4,8 +4,8 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::items::entries;
-use super::offer::Offer;
 use super::resume;
+use super::season_art;
 use super::{
     BANNER_FOOTER, FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, SELECTOR_FOOTER,
     Stage,
@@ -100,7 +100,9 @@ impl MainMenu {
             Constraint::Length(1),
             Constraint::Length(list_height),
         ];
-        let offer = self.offer(ctx.settings).map(Offer::text);
+        let offer = self
+            .offer(ctx.settings)
+            .map(|offer| offer.text(ctx.glyphs.mode()));
         if let Some(text) = &offer {
             constraints.extend([
                 Constraint::Length(1),
@@ -123,6 +125,8 @@ impl MainMenu {
             Paragraph::new(lines).alignment(Alignment::Center),
             logo_area,
         );
+        let logo_width = rows.first().map_or(0, |row| crate::text::columns_of(row));
+        season_art::draw_beside_logo(frame, area, logo_area, logo_width, ctx);
         let tagline = Line::styled(
             t("common.app.tagline").into_owned(),
             ctx.theme.style(Token::TextMuted, Token::Background),

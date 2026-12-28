@@ -7,9 +7,41 @@ use super::season_text::changes_text;
 use super::sound_rows::switch_text;
 use super::tab_fields::Section;
 use super::tab_lines::Heading;
+use crate::card_style::{PICTURE_WIDTH, SeasonPictures};
+use crate::glyphs::GlyphMode;
 use crate::i18n::{Locale, t};
 use crate::settings::Settings;
 use crate::settings::seasons::{SEASONS, Season, SeasonScope, SeasonStart, SeasonsAsked};
+
+/// Width of the lead picture and the space between it and the season name.
+const PICTURE_PREFIX_WIDTH: usize = PICTURE_WIDTH + 1;
+
+/// Width added before `field`'s label when it carries a season's lead picture.
+pub(super) fn lead_picture_width(field: Field) -> usize {
+    if let Field::Season(SeasonField::One(season)) = field
+        && season
+            .lead_picture()
+            .and_then(|key| SeasonPictures::embedded().get(key, GlyphMode::Unicode))
+            .is_some()
+    {
+        PICTURE_PREFIX_WIDTH
+    } else {
+        0
+    }
+}
+
+/// The label of `field`, prefixed with the season's two-cell lead picture when it has one.
+pub(super) fn row_label(field: Field, mode: GlyphMode) -> String {
+    let name = t(field.label_key());
+    if let Field::Season(SeasonField::One(season)) = field
+        && let Some(picture) = season
+            .lead_picture()
+            .and_then(|key| SeasonPictures::embedded().get(key, mode))
+    {
+        return format!("{picture} {name}");
+    }
+    name.into_owned()
+}
 
 /// A row of the Seasons tab.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

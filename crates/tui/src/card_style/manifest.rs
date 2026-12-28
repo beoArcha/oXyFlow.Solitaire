@@ -40,6 +40,10 @@ impl Registry {
         Ok(Self(glyphs))
     }
 
+    pub(super) fn char_of(&self, key: &str) -> Option<char> {
+        self.0.get(key).copied()
+    }
+
     fn glyph(&self, id: &str, key: &str) -> Result<String, CardStyleError> {
         self.0
             .get(key)

@@ -7,6 +7,7 @@ use super::dependencies::blocking_switch;
 use super::options::{Field, SeasonField, SoundField, Step};
 use super::priority_row;
 use super::season_columns::Columns;
+use super::season_rows::{lead_picture_width, row_label};
 use super::sound_rows::switch_text;
 #[cfg(test)]
 use super::tab_fields::CANONICAL_TABS;
@@ -104,12 +105,14 @@ pub(super) fn back_style_name(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |style| t(&style.name_key).into_owned())
 }
 
-/// The widest label of `fields`, in terminal cells, counting the indent of the nested rows: the
-/// column the values of that tab start after.
+/// The widest label of `fields`, in terminal cells, counting the indent of the nested rows and any
+/// season lead picture: the column the values of that tab start after.
 pub(super) fn label_width(fields: &[Field]) -> usize {
     fields
         .iter()
-        .map(|field| text_width(&t(field.label_key())) + field.indent())
+        .map(|field| {
+            text_width(&t(field.label_key())) + lead_picture_width(*field) + field.indent()
+        })
         .max()
         .unwrap_or_default()
 }
@@ -253,6 +256,7 @@ pub fn line(
             columns,
             facts,
             unicode: true,
+            glyph_mode: GlyphMode::Unicode,
             track_width: TRACK_WIDTH,
         },
         canonical_fields_of(field),
@@ -288,6 +292,7 @@ pub(super) struct RowSpace {
     pub columns: u16,
     pub facts: FontFacts,
     pub unicode: bool,
+    pub glyph_mode: GlyphMode,
     pub track_width: u16,
 }
 
@@ -336,7 +341,7 @@ pub(super) fn line_for_draw(
         _ if blocked => format!(" ({value})"),
         _ => format!("  {value}"),
     };
-    let name = t(field.label_key()).into_owned();
+    let name = row_label(field, space.glyph_mode);
     let indent = field.indent();
     let prefix = " ".repeat(indent);
     let leaders = ".".repeat(leaders_width(
@@ -368,6 +373,7 @@ fn value_for_draw(
         columns,
         facts,
         unicode,
+        glyph_mode: _,
         track_width,
     } = space;
     let unavailable = is_unavailable(field, audio_available, facts);

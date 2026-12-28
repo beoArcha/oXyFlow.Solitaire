@@ -22,6 +22,7 @@ const DRUMS: Season = Season {
     first: Day { month: 2, day: 15 },
     last: Day { month: 2, day: 28 },
     scope: SeasonScope::Language(Locale::PlPl),
+    pictures: &[],
     changes: &[
         SeasonChange::Theme {
             light: ThemeId::MiamiDay,
