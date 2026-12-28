@@ -10,18 +10,23 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::options::Field;
+use super::season_rows;
 use super::tab_fields;
 use super::tab_lines::TabLines;
 use crate::i18n::t;
 use crate::mouse::contains;
 use crate::screens::ViewCtx;
 use crate::screens::listed_enum;
+use crate::settings::seasons::SEASONS;
 use crate::text::columns_of;
 use crate::theme::Token;
 use crate::widgets::slider::TRACK_WIDTH;
 
 const ARROW_WIDTH: u16 = 2;
+/// Columns between two tabs: a line with a space at each side.
 const SEPARATOR_WIDTH: u16 = 3;
+/// Columns between two tabs in a language whose names leave no room for the spaces.
+const NARROW_SEPARATOR_WIDTH: u16 = 1;
 const TAB_PADDING: u16 = 2;
 /// A slider track of one cell for every 10%.
 const SHORT_TRACK_WIDTH: u16 = 11;
@@ -36,6 +41,7 @@ listed_enum! {
         Popular,
         Gameplay,
         Rules,
+        Seasons,
         System,
     }
 }
@@ -49,6 +55,7 @@ static LINES: LazyLock<[TabLines; Tab::ALL.len()]> = LazyLock::new(|| {
             Tab::Popular => tab_fields::popular(),
             Tab::Gameplay => tab_fields::gameplay(),
             Tab::Rules => tab_fields::rules(),
+            Tab::Seasons => season_rows::sections(SEASONS),
             Tab::System => tab_fields::system(),
         })
     })
@@ -65,6 +72,7 @@ impl Tab {
             Tab::Popular => "popular",
             Tab::Gameplay => "gameplay",
             Tab::Rules => "rules",
+            Tab::Seasons => "seasons",
             Tab::System => "system",
         }
     }
@@ -91,6 +99,7 @@ impl Tab {
             Tab::Popular => "settings.tab.popular",
             Tab::Gameplay => "settings.tab.gameplay",
             Tab::Rules => "settings.tab.rules",
+            Tab::Seasons => "settings.tab.seasons",
             Tab::System => "settings.tab.system",
         }
     }
@@ -102,6 +111,12 @@ impl Tab {
 
     /// The rows with their headings and the empty lines between them, as they are drawn.
     pub(super) fn lines(self) -> &'static TabLines {
+        #[cfg(test)]
+        if self == Tab::Seasons
+            && let Some((_, lines)) = season_rows::made_up::get()
+        {
+            return lines;
+        }
         &LINES[self.index()]
     }
 
@@ -109,7 +124,7 @@ impl Tab {
     pub const fn has_preview(self) -> bool {
         match self {
             Tab::Display | Tab::Cards | Tab::Popular => true,
-            Tab::Sound | Tab::Gameplay | Tab::Rules | Tab::System => false,
+            Tab::Sound | Tab::Gameplay | Tab::Rules | Tab::Seasons | Tab::System => false,
         }
     }
 
@@ -118,9 +133,13 @@ impl Tab {
     pub(super) const fn track_width(self) -> u16 {
         match self {
             Tab::Popular => SHORT_TRACK_WIDTH,
-            Tab::Display | Tab::Cards | Tab::Sound | Tab::Gameplay | Tab::Rules | Tab::System => {
-                TRACK_WIDTH
-            }
+            Tab::Display
+            | Tab::Cards
+            | Tab::Sound
+            | Tab::Gameplay
+            | Tab::Rules
+            | Tab::Seasons
+            | Tab::System => TRACK_WIDTH,
         }
     }
 }
@@ -167,7 +186,13 @@ pub(super) fn draw_tabs(frame: &mut Frame, area: Rect, active: Tab, ctx: &ViewCt
     let widths = Tab::ALL.map(|tab| columns_of(&t(tab.label_key())).saturating_add(TAB_PADDING));
     let tabs_width: u16 = widths.iter().sum();
     let separators = u16::try_from(Tab::ALL.len().saturating_sub(1)).unwrap_or_default();
-    let total = ARROW_WIDTH * 2 + tabs_width + SEPARATOR_WIDTH * separators;
+    let total_with = |separator: u16| ARROW_WIDTH * 2 + tabs_width + separator * separators;
+    let separator_width = if total_with(SEPARATOR_WIDTH) <= area.width {
+        SEPARATOR_WIDTH
+    } else {
+        NARROW_SEPARATOR_WIDTH
+    };
+    let total = total_with(separator_width);
     let mut x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
     let plain = ctx.theme.base();
     let sep_style = ctx.theme.style(Token::TextMuted, Token::Background);
@@ -177,16 +202,16 @@ pub(super) fn draw_tabs(frame: &mut Frame, area: Rect, active: Tab, ctx: &ViewCt
     frame.render_widget(Paragraph::new(Line::styled(left_text, plain)), previous);
     x = x.saturating_add(ARROW_WIDTH);
 
-    let sep = format!(" {} ", ctx.glyphs.edge);
+    let sep = format!("{:^1$}", ctx.glyphs.edge, usize::from(separator_width));
     let mut placed = [(Tab::default(), Rect::default()); Tab::ALL.len()];
     for (index, (tab, width)) in Tab::ALL.into_iter().zip(widths).enumerate() {
         if index > 0 {
-            let sep_rect = Rect::new(x, area.y, SEPARATOR_WIDTH, 1).intersection(area);
+            let sep_rect = Rect::new(x, area.y, separator_width, 1).intersection(area);
             frame.render_widget(
                 Paragraph::new(Line::styled(sep.clone(), sep_style)),
                 sep_rect,
             );
-            x = x.saturating_add(SEPARATOR_WIDTH);
+            x = x.saturating_add(separator_width);
         }
         let rect = Rect::new(x, area.y, width, 1).intersection(area);
         let name = t(tab.label_key());
@@ -229,9 +254,10 @@ mod tests {
     }
 
     #[test]
-    fn popular_opens_first_and_stands_in_the_middle_of_the_bar() {
+    fn popular_opens_first_and_is_the_left_one_of_the_two_middle_tabs() {
         assert_eq!(Tab::default(), Tab::Popular);
-        assert_eq!(Tab::Popular.index(), Tab::ALL.len() / 2);
+        assert_eq!(Tab::ALL.len() % 2, 0);
+        assert_eq!(Tab::Popular.index() + 1, Tab::ALL.len() / 2);
     }
 
     #[test]
@@ -239,7 +265,7 @@ mod tests {
         assert_eq!(
             Tab::ALL.map(Tab::id),
             [
-                "display", "cards", "sound", "popular", "gameplay", "rules", "system"
+                "display", "cards", "sound", "popular", "gameplay", "rules", "seasons", "system"
             ]
         );
     }

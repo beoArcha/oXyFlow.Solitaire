@@ -9,11 +9,12 @@ use ratatui::widgets::{Paragraph, Wrap};
 use super::arrows::{Arrows, glyphs, locate};
 use super::dependencies::is_blocked;
 use super::listen::{ListenDecision, draw_icon, listen_decision};
-use super::options::{Field, SoundField};
+use super::options::{Field, SeasonField, SoundField};
 use super::plan::SCROLLBAR_COLUMNS;
 use super::reset::is_changed;
+use super::season_columns::{self, Columns};
 use super::sound_rows::SLIDER_ROWS;
-use super::tab_lines::{TabLine, TabLines};
+use super::tab_lines::{Heading, TabLine, TabLines};
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use super::values::{
@@ -45,7 +46,9 @@ pub(super) const LISTEN_RESERVE_COLUMNS: u16 = LISTEN_BUTTON_GAP_COLUMNS + LISTE
 
 pub(super) struct DrawnList {
     pub rows: Vec<(usize, Rect)>,
+    /// The part of each row that a click changes: the value, or the button of a season.
     pub values: Vec<(usize, Rect)>,
+    pub choices: Vec<(usize, Rect)>,
     pub marks: Vec<(usize, Rect)>,
     pub arrows: Option<Arrows>,
     pub track: Rect,
@@ -146,6 +149,17 @@ fn row_width(
         .saturating_add(value)
 }
 
+/// The column where the values of a tab begin, counted from the left edge of its list.
+fn value_column(widest_label: usize) -> u16 {
+    let label = u16::try_from(leaders_width(widest_label, 0, 0)).unwrap_or(u16::MAX);
+    label
+        .saturating_add(MARK_COLUMNS)
+        .saturating_add(MARKER_COLUMNS)
+        .saturating_add(LABEL_LEADERS_GAP_COLUMNS)
+        .saturating_add(LABEL_VALUE_GAP_COLUMNS)
+        .saturating_add(PLAIN_FRAMING)
+}
+
 /// The columns of the widest row or heading of `tab`, never more than `columns`. Every row is measured
 /// at the widest value it can take, so the width does not change while a value changes.
 pub(super) fn list_width(
@@ -162,10 +176,13 @@ pub(super) fn list_width(
         .lines()
         .iter()
         .map(|line| match line {
+            TabLine::Row(_, Field::Season(SeasonField::One(_))) => {
+                value_column(widest_label).saturating_add(Columns::of(tab.fields()).value_width())
+            }
             TabLine::Row(_, field) => {
                 row_width(*field, widest_label, space, typed, board_scale, ctx)
             }
-            TabLine::Heading(key) => MARK_COLUMNS.saturating_add(columns_of(&t(key))),
+            TabLine::Heading(heading) => MARK_COLUMNS.saturating_add(columns_of(&heading.text())),
             TabLine::Gap => 0,
         })
         .max()
@@ -201,15 +218,12 @@ pub(super) fn draw_title(
     frame.render_widget(Paragraph::new(title).alignment(Alignment::Center), area);
 }
 
-fn draw_heading(frame: &mut Frame, area: Rect, key: &str, ctx: &ViewCtx<'_>) {
+fn draw_heading(frame: &mut Frame, area: Rect, heading: Heading, ctx: &ViewCtx<'_>) {
     let style = ctx
         .theme
         .style(Token::Accent, Token::Background)
         .add_modifier(Modifier::BOLD);
-    frame.render_widget(
-        Paragraph::new(Line::styled(t(key).into_owned(), style)),
-        area,
-    );
+    frame.render_widget(Paragraph::new(Line::styled(heading.text(), style)), area);
 }
 
 pub(super) fn draw_list(
@@ -257,6 +271,7 @@ pub(super) fn draw_list(
     let mut drawn = DrawnList {
         rows: Vec::new(),
         values: Vec::new(),
+        choices: Vec::new(),
         marks: Vec::new(),
         arrows: None,
         track,
@@ -274,14 +289,19 @@ pub(super) fn draw_list(
         let cell = Rect::new(area.x, area.y + dy, row_width, 1);
         let (index, field) = match line {
             TabLine::Gap => continue,
-            TabLine::Heading(key) => {
+            TabLine::Heading(heading) => {
                 let heading_cell = Rect::new(
                     cell.x.saturating_add(MARK_COLUMNS),
                     cell.y,
                     cell.width.saturating_sub(MARK_COLUMNS),
                     1,
                 );
-                draw_heading(frame, heading_cell, key, ctx);
+                draw_heading(frame, heading_cell, heading, ctx);
+                if let Heading::Seasons(_) = heading {
+                    let values_at = value_column(label_width(lines.fields())).min(cell.width);
+                    let names = Rect::new(cell.x + values_at, cell.y, cell.width - values_at, 1);
+                    season_columns::draw_names(frame, names, lines.fields(), ctx);
+                }
                 continue;
             }
             TabLine::Row(index, field) => (index, field),
@@ -349,7 +369,14 @@ pub(super) fn draw_list(
         }
         drawn.rows.push((index, text_cell));
         if let Some(value_rect) = value_area(&text, text_cell) {
-            drawn.values.push((index, value_rect));
+            if let Field::Season(SeasonField::One(season)) = field {
+                let controls =
+                    Columns::of(lines.fields()).controls(season, ctx.settings, value_rect);
+                drawn.values.push((index, controls.switch));
+                drawn.choices.push((index, controls.choice));
+            } else {
+                drawn.values.push((index, value_rect));
+            }
         }
         if let Field::Sound(SoundField::Slider(slider)) = field
             && !blocked

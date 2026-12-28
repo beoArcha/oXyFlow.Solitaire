@@ -16,6 +16,7 @@ const fn family_tag(field: Field) -> &'static str {
         Field::Sound(_) => "sound",
         Field::GameOption(_) => "game_option",
         Field::Font(_) => "font",
+        Field::Season(_) => "season",
         Field::Language
         | Field::Colors
         | Field::FullScreen

@@ -492,6 +492,9 @@ typed number field receives it as text.
 | Player window | opens the player window, which also changes Sound style and Sound; the window names `t` on Sound style and its key line names the remaining keys | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide | on / off | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
+| Seasons to ask about | Local, All | tab Seasons; stored, nothing acts on it yet | `settings/seasons/choice.rs`; `screens/settings/season_rows.rs` | own setting (`seasons_asked`) |
+| All seasons at once | Ask, Automatic, Off (`Mixed` while the seasons differ) | tab Seasons; sets the beginning of every season, turns none on or off | `screens/settings/season_rows.rs` | the seasons |
+| One row for each season | a button On / Off, and for its beginning Ask, Automatic, Off | tab Seasons; the row shows the days of the season, the description what it changes. Nothing acts on the beginning yet | `settings/seasons.rs` (`SEASONS`); `screens/settings/season_rows.rs` | own setting (`seasons`) |
 
 The other rows that change the look:
 

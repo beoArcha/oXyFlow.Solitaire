@@ -3,8 +3,9 @@ use ratatui::crossterm::event::{KeyEvent, KeyEventKind};
 use super::SettingsScreen;
 use super::dependencies::is_blocked;
 use super::list::{next_section_focus, previous_section_focus};
-use super::options::{Field, SoundField, SoundSlider, Step};
+use super::options::{Field, SeasonField, SoundField, SoundSlider, Step};
 use super::reset::{is_changed, reset_field};
+use super::season_rows::switched;
 use super::sound_rows::MAX_LEVEL;
 use super::tabs::Tab;
 use super::typed_value::{TypedOutcome, TypedValue};
@@ -81,6 +82,9 @@ impl SettingsScreen {
                 "settings.confirm.clear_history",
                 Effect::ClearHistory,
             )),
+            Some(Field::Season(SeasonField::One(season))) => {
+                Effect::Apply(switched(season, ctx.settings))
+            }
             Some(Field::Sound(SoundField::Player)) => Effect::Open(DialogRequest::Player),
             Some(field) => self.change_field(Some(field), Step::Next, ctx),
         }

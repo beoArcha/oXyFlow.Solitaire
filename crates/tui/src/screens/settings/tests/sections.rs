@@ -224,6 +224,7 @@ fn section_starts_come_from_the_drawn_tabs() {
         (Tab::Popular, vec![0, 3, 5, 7]),
         (Tab::Gameplay, vec![0, 3, 7]),
         (Tab::Rules, vec![0, 1]),
+        (Tab::Seasons, vec![0, 2]),
         (Tab::System, vec![0, 2, 3]),
     ];
     for (tab, expected) in starts {

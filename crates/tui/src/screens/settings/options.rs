@@ -6,6 +6,7 @@
 use oxysol_core::OptionId;
 
 pub use super::font_rows::FontField;
+pub use super::season_rows::SeasonField;
 use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
 use crate::game_ui::option_ui::option_ui;
@@ -48,6 +49,7 @@ pub enum Field {
     Aid(Aid),
     GameOption(OptionId),
     Font(FontField),
+    Season(SeasonField),
     ResetAll,
     ClearHistory,
 }
@@ -137,6 +139,7 @@ impl Field {
             | Field::ExportView
             | Field::ExportFormat
             | Field::GameOption(..)
+            | Field::Season(..)
             | Field::ResetAll
             | Field::ClearHistory => 0,
         }
@@ -150,6 +153,7 @@ impl Field {
             Field::Aid(..)
             | Field::GameOption(..)
             | Field::Font(..)
+            | Field::Season(..)
             | Field::Language
             | Field::Colors
             | Field::FullScreen
@@ -188,6 +192,7 @@ impl Field {
             Field::Aid(..)
             | Field::GameOption(..)
             | Field::Font(..)
+            | Field::Season(..)
             | Field::Language
             | Field::Colors
             | Field::FullScreen
@@ -219,6 +224,15 @@ impl Field {
         }
     }
 
+    /// Whether Enter works the switch of the row while the arrows step another value of it.
+    pub const fn has_switch(self) -> bool {
+        if let Field::Season(season) = self {
+            season.has_switch()
+        } else {
+            self.is_sound_row()
+        }
+    }
+
     /// Whether the row runs an action instead of cycling a stored setting.
     pub const fn is_action(self) -> bool {
         match self {
@@ -227,6 +241,7 @@ impl Field {
             Field::Aid(..)
             | Field::GameOption(..)
             | Field::Font(..)
+            | Field::Season(..)
             | Field::Language
             | Field::Colors
             | Field::FullScreen
@@ -263,6 +278,7 @@ impl Field {
             Field::Sound(sound) => sound.label_key(),
             Field::GameOption(option) => option_ui(option).label_key,
             Field::Font(font) => font.label_key(),
+            Field::Season(season) => season.label_key(),
             Field::Language => "settings.row.language",
             Field::LowVision => "settings.row.low_vision",
             Field::Theme => "settings.row.theme",

@@ -11,6 +11,8 @@
 {"cmd":"snapshot","name":"gameplay","include_text":false,"include_state":false}
 {"cmd":"action","id":"rules","include_state":false}
 {"cmd":"snapshot","name":"rules","include_text":false,"include_state":false}
+{"cmd":"action","id":"seasons","include_state":false}
+{"cmd":"snapshot","name":"seasons","include_text":false,"include_state":false}
 {"cmd":"action","id":"system","include_state":false}
 {"cmd":"snapshot","name":"system","include_text":false,"include_state":false}
 {"cmd":"quit"}

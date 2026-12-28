@@ -29,6 +29,7 @@ mod preview;
 mod reset;
 mod screen;
 mod scrollbar;
+mod seasons;
 mod sections;
 mod sound;
 mod sound_options;
@@ -362,7 +363,7 @@ fn every_row_changes_by_keyboard_and_reaches_storage() {
                 h.press(KeyCode::Down);
             }
             let before = h.app.settings().clone();
-            let step = if field.is_sound_row() {
+            let step = if field.has_switch() {
                 h.press(KeyCode::Left);
                 Step::Previous
             } else {
@@ -416,7 +417,7 @@ fn a_language_change_switches_the_locale_at_once() {
 fn the_dev_snapshot_reports_the_tab_ids() {
     let mut h = open_settings();
     let ids = [
-        "display", "cards", "sound", "popular", "gameplay", "rules", "system",
+        "display", "cards", "sound", "popular", "gameplay", "rules", "seasons", "system",
     ];
     for (tab, id) in Tab::ALL.into_iter().zip(ids) {
         switch_to_tab(&mut h, tab);

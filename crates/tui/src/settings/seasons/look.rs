@@ -17,7 +17,7 @@ pub(crate) struct Look {
 
 /// One setting of a [`Look`]. Each music genre is a switch of its own, as in the settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Part {
+pub(crate) enum Part {
     Theme,
     BackStyle,
     BackColour,

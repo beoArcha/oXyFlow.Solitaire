@@ -153,6 +153,17 @@ fn a_nested_object_missing_from_the_stored_json_is_written_whole() {
 }
 
 #[test]
+fn an_object_new_in_two_windows_keeps_what_each_of_them_wrote() {
+    let stored = json!({"seasons": {"winter": {"on": true, "turn": 1}}});
+    let kept = json!({"seasons": {}});
+    let new = json!({"seasons": {"winter": {"start": "off"}}});
+    assert_eq!(
+        merge(&stored, &kept, &new),
+        json!({"seasons": {"winter": {"on": true, "turn": 1, "start": "off"}}})
+    );
+}
+
+#[test]
 fn merge_replaces_a_list_as_a_whole() {
     let stored = json!({"favourites": ["one"]});
     let kept = json!({"favourites": ["one", "two"]});

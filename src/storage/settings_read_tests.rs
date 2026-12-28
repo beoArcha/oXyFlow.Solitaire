@@ -266,6 +266,7 @@ fn a_row_of_the_last_release_keeps_every_value() {
         json!({}),
         "no season is on in an old save"
     );
+    assert_eq!(written["seasons_asked"], json!("local"));
 }
 
 #[test]

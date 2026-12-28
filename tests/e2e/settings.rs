@@ -17,8 +17,8 @@ use crate::support::settings::{
     preview, rows, show_tab, value,
 };
 
-const TABS: [&str; 7] = [
-    "Display", "Cards", "Sound", "Popular", "Gameplay", "Rules", "System",
+const TABS: [&str; 8] = [
+    "Display", "Cards", "Sound", "Popular", "Gameplay", "Rules", "Seasons", "System",
 ];
 
 const PREVIEW_TABS: [&str; 3] = ["Display", "Cards", "Popular"];
@@ -69,7 +69,7 @@ fn click_bar_end(h: &mut Harness, sign: char) {
 }
 
 #[test]
-fn j_set_01_the_five_tabs_form_a_ring() {
+fn j_set_01_the_tabs_form_a_ring() {
     let folder = folder();
     let mut h = settings_screen(&folder, "Popular", |_| {});
     assert_eq!(active_tab(&mut h), "Popular");

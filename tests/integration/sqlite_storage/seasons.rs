@@ -3,7 +3,7 @@
 use oxysol_tui::Storage;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::settings::Settings;
-use oxysol_tui::settings::seasons::{SEASONS, Season};
+use oxysol_tui::settings::seasons::{SEASONS, Season, SeasonStart, SeasonsAsked};
 use oxysol_tui::theme::ThemeId;
 
 use crate::support::home::TempHome;
@@ -76,4 +76,35 @@ fn a_reset_is_stored_as_a_season_that_is_off() {
     };
     window.save_settings(&on.reset(&caps)).expect("the reset");
     assert!(!loaded(&home).seasons.is_on(WINTER));
+}
+
+#[test]
+fn two_windows_change_the_switch_and_the_beginning_of_one_season() {
+    let own = Settings::default();
+    let home = home_with(&own);
+    let (mut first, mut second) = (home.open(), home.open());
+    for window in [&first, &second] {
+        assert_eq!(window.load_settings().expect("load"), Some(own.clone()));
+    }
+    let on = own.with_season(WINTER, true);
+    first.save_settings(&on).expect("the season goes on");
+    let mut automatic = own.with_season_start(SEASONS, SeasonStart::Automatic);
+    automatic.seasons_asked = SeasonsAsked::All;
+    second.save_settings(&automatic).expect("the choices");
+
+    let both = loaded(&home);
+    assert!(both.seasons.is_on(WINTER));
+    assert_eq!(both.seasons.start(WINTER), SeasonStart::Automatic);
+    assert_eq!(both.seasons_asked, SeasonsAsked::All);
+}
+
+#[test]
+fn the_default_beginning_replaces_the_stored_one() {
+    let off = Settings::default().with_season_start(SEASONS, SeasonStart::Off);
+    let home = home_with(&off);
+    let mut window = home.open();
+    assert_eq!(window.load_settings().expect("load"), Some(off.clone()));
+    let back = off.with_season_start(SEASONS, SeasonStart::Ask);
+    window.save_settings(&back).expect("the defaults");
+    assert_eq!(loaded(&home).seasons.start(WINTER), SeasonStart::Ask);
 }

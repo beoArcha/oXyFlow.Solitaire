@@ -53,7 +53,12 @@ fn switches(settings: &Settings) -> impl PartialEq + use<> {
     )
 }
 
-/// The starred games and the folded groups of the game list: each entry is a switch of its own.
-fn lists(settings: &Settings) -> (&[Variant], &[GameGroup]) {
-    (&settings.favourites, &settings.folded_families)
+/// The starred games, the folded groups of the game list and the seasons that are on: each entry is
+/// a switch of its own.
+fn lists(settings: &Settings) -> (&[Variant], &[GameGroup], Vec<&str>) {
+    (
+        &settings.favourites,
+        &settings.folded_families,
+        settings.seasons.ids_on().collect(),
+    )
 }
