@@ -5,7 +5,8 @@
 
 use crate::common::{SEED, layout};
 use oxysol_core::{
-    DrawCount, FreeCellRules, PyramidRules, ScorpionRules, SuitCount, Variant, YukonRules, deal,
+    DrawCount, FreeCellRules, MonteCarloRules, PyramidRules, ScorpionRules, SuitCount, Variant,
+    YukonRules, deal,
 };
 
 const KLONDIKE: &str = "\
@@ -319,6 +320,35 @@ T16: QC 3C 9H
 T17: QH 9C JC
 T18: TC";
 
+const MONTE_CARLO: &str = "\
+S: [7H] [KS] [TS] [4H] [3D] [TH] [JS] [4C] [6S] [7S] [3S] [8D] [QD] [9S] [KH] [5H] [6C] [QS] [9D] [JD] [QC] [3C] [9H] [QH] [9C] [JC] [TC]
+F1:
+T1: 7C
+T2: 3H
+T3: KC
+T4: AS
+T5: 2S
+T6: AC
+T7: AH
+T8: KD
+T9: TD
+T10: 5C
+T11: 8S
+T12: JH
+T13: 2H
+T14: 4S
+T15: 6H
+T16: 5D
+T17: 2D
+T18: 5S
+T19: 6D
+T20: AD
+T21: 7D
+T22: 2C
+T23: 8H
+T24: 8C
+T25: 4D";
+
 const fn golden(variant: Variant) -> &'static str {
     match variant {
         Variant::Klondike(DrawCount::One | DrawCount::Three) => KLONDIKE,
@@ -339,13 +369,14 @@ const fn golden(variant: Variant) -> &'static str {
         Variant::TriPeaks => TRIPEAKS,
         Variant::Canfield => CANFIELD,
         Variant::BelleLucie => BELLE_LUCIE,
+        Variant::MonteCarlo(MonteCarloRules::Classic) => MONTE_CARLO,
     }
 }
 
 #[test]
 fn every_variant_deal_is_pinned() {
     let mut differing = Vec::new();
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let piles = deal(variant, SEED).piles();
         let actual = layout(variant, &piles);
         let expected = golden(variant);
@@ -359,7 +390,7 @@ fn every_variant_deal_is_pinned() {
         differing.is_empty(),
         "{}/{} variants differ from their golden deal:\n{}",
         differing.len(),
-        Variant::ALL.len(),
+        Variant::DEFINED.len(),
         differing.join("\n\n")
     );
 }

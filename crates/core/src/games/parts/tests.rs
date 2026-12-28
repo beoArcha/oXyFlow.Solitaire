@@ -1,4 +1,4 @@
-use super::{BaseFoundations, Fans, RedealPool, Reserve, Talon};
+use super::{BaseFoundations, Fans, Grid, PairRule, RedealPool, Reserve, Talon};
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::moves::MoveError;
 use crate::pile::PileRef;
@@ -184,4 +184,91 @@ fn redeal_pool_is_deterministic_per_seed_and_redeal_number() {
     assert_ne!(c, a);
     assert_eq!(first.left(), 0);
     assert_eq!(first.shuffle_next(&mut c), Err(MoveError::NoRedealsLeft));
+}
+
+#[test]
+fn pair_rule_matches_same_rank_and_sum_to_thirteen() {
+    let ace_c = card(0, Suit::Clubs, Rank::Ace);
+    let ace_h = card(1, Suit::Hearts, Rank::Ace);
+    let six_s = card(2, Suit::Spades, Rank::Six);
+    let seven_d = card(3, Suit::Diamonds, Rank::Seven);
+    let queen_c = card(4, Suit::Clubs, Rank::Queen);
+    let king_s = card(5, Suit::Spades, Rank::King);
+
+    assert!(PairRule::SameRank.matches(ace_c, ace_h));
+    assert!(!PairRule::SameRank.matches(six_s, seven_d));
+    assert!(!PairRule::SameRank.removes_alone(king_s));
+
+    let thirteens = PairRule::SumTo(13);
+    assert!(thirteens.matches(ace_c, queen_c));
+    assert!(thirteens.matches(six_s, seven_d));
+    assert!(!thirteens.matches(ace_c, ace_h));
+    assert!(thirteens.removes_alone(king_s));
+    assert!(!thirteens.removes_alone(queen_c));
+}
+
+#[test]
+fn grid_adjacency_includes_corners_and_rejects_row_wrap() {
+    assert!(Grid::<5, 5>::are_adjacent(0, 1));
+    assert!(Grid::<5, 5>::are_adjacent(0, 5));
+    assert!(Grid::<5, 5>::are_adjacent(0, 6));
+    assert!(Grid::<5, 5>::are_adjacent(6, 0));
+    assert!(Grid::<5, 5>::are_adjacent(12, 6));
+    assert!(Grid::<5, 5>::are_adjacent(12, 8));
+    assert!(Grid::<5, 5>::are_adjacent(12, 16));
+    assert!(Grid::<5, 5>::are_adjacent(12, 18));
+
+    assert!(!Grid::<5, 5>::are_adjacent(0, 0));
+    assert!(!Grid::<5, 5>::are_adjacent(4, 5));
+    assert!(!Grid::<5, 5>::are_adjacent(5, 4));
+    assert!(!Grid::<5, 5>::are_adjacent(0, 2));
+    assert!(!Grid::<5, 5>::are_adjacent(0, 10));
+    assert!(!Grid::<5, 5>::are_adjacent(0, 25));
+}
+
+#[test]
+fn grid_closes_gaps_in_reading_order_and_refills_from_stock() {
+    let a = card(0, Suit::Clubs, Rank::Ace);
+    let b = card(1, Suit::Diamonds, Rank::Two);
+    let c = card(2, Suit::Hearts, Rank::Three);
+    let d = card(3, Suit::Spades, Rank::Four);
+    let e = card(4, Suit::Clubs, Rank::Five);
+    let mut grid: Grid<2, 2> = Grid::deal([a, b, c, d]);
+
+    assert!(!grid.is_empty());
+    assert!(!grid.has_empty());
+    assert!(!grid.has_internal_gap());
+    assert!(!grid.can_close_or_fill(true));
+
+    assert_eq!(grid.take(0), Some(a));
+    assert_eq!(grid.take(2), Some(c));
+    assert!(grid.has_empty());
+    assert!(grid.has_internal_gap());
+    assert!(grid.can_close_or_fill(false));
+
+    let mut stock = vec![e];
+    grid.close_gaps_and_fill(|| stock.pop());
+    assert_eq!(grid.get(0), Some(b));
+    assert_eq!(grid.get(1), Some(d));
+    assert_eq!(grid.get(2), Some(e));
+    assert_eq!(grid.get(3), None);
+    assert!(!grid.has_internal_gap());
+    assert!(grid.has_empty());
+    assert!(!grid.can_close_or_fill(false));
+    assert!(grid.can_close_or_fill(true));
+}
+
+#[test]
+fn grid_adjacent_pairs_lists_each_pair_once_in_reading_order() {
+    let a = card(0, Suit::Clubs, Rank::Ace);
+    let b = card(1, Suit::Diamonds, Rank::Two);
+    let c = card(2, Suit::Hearts, Rank::Three);
+    let d = card(3, Suit::Spades, Rank::Four);
+    let grid: Grid<2, 2> = Grid::from_slots([[Some(a), Some(b)], [Some(c), Some(d)]]);
+    let pairs: Vec<(usize, usize)> = grid
+        .adjacent_pairs()
+        .into_iter()
+        .map(|(first, _, second, _)| (first, second))
+        .collect();
+    assert_eq!(pairs, vec![(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]);
 }

@@ -6,6 +6,7 @@ pub(crate) mod finish;
 pub(crate) mod freecell;
 pub(crate) mod golf;
 pub(crate) mod klondike;
+pub(crate) mod monte_carlo;
 pub(crate) mod parts;
 pub(crate) mod progress;
 pub(crate) mod pyramid;

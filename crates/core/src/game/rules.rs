@@ -82,6 +82,7 @@ impl Variant {
             Self::TriPeaks => &TriPeaksRules,
             Self::Canfield => &CanfieldRules,
             Self::BelleLucie => &BelleLucieRules,
+            Self::MonteCarlo(rules) => rules,
         }
     }
 

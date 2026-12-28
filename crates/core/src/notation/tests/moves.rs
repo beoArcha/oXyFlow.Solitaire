@@ -12,7 +12,7 @@ use super::{MOVES_PER_GAME, SEEDS, klondike, mice, pyramid};
 
 #[test]
 fn every_legal_move_of_every_variant_reads_back_and_is_unique() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         for seed in SEEDS {
             let mut game = deal(variant, seed);
             for _ in 0..MOVES_PER_GAME {
@@ -49,7 +49,7 @@ fn check_moves(variant: Variant, seed: u64, moves: &[Move]) {
 
 #[test]
 fn every_pile_of_a_deal_reads_back_inside_a_move() {
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         for seed in SEEDS {
             check_deal_moves(variant, &deal(variant, seed).piles());
         }

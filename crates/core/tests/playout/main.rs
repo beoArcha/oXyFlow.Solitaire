@@ -58,3 +58,8 @@ fn canfield_playouts_keep_the_contract() {
 fn belle_lucie_playouts_keep_the_contract() {
     contract::run_family(GameFamily::BelleLucie);
 }
+
+#[test]
+fn monte_carlo_playouts_keep_the_contract() {
+    contract::run_family(GameFamily::MonteCarlo);
+}

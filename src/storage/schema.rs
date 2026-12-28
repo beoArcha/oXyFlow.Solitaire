@@ -75,6 +75,9 @@ pub(super) const MIGRATIONS: &[&str] = &[
     ALTER TABLE games ADD COLUMN hint_moves INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE games ADD COLUMN undo_moves INTEGER NOT NULL DEFAULT 0;
 ",
+    "
+    -- Schema bump for the Monte Carlo family stored variant.
+",
 ];
 
 /// The schema version this build writes.

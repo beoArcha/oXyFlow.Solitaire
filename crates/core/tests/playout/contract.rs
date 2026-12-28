@@ -3,8 +3,9 @@
 use std::collections::BTreeSet;
 
 use oxysol_core::{
-    Catalog, DrawCount, FreeCellRules, GameFamily, GameOptions, HintKnowledge, Move, PileRef,
-    PileSnapshot, PyramidRules, ScorpionRules, Session, SplitMix64, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, GameFamily, GameOptions, HintKnowledge, MonteCarloRules, Move,
+    PileRef, PileSnapshot, PyramidRules, ScorpionRules, Session, SplitMix64, SuitCount, Variant,
+    YukonRules,
 };
 
 use super::kinds::{MoveKind, pinned_kinds};
@@ -75,7 +76,10 @@ fn run_variant(variant: Variant) -> VariantStats {
 }
 
 fn variants_of(family: GameFamily) -> Vec<Variant> {
-    Catalog::STANDARD.variants_of(family).collect()
+    Variant::DEFINED
+        .into_iter()
+        .filter(|variant| variant.family() == family)
+        .collect()
 }
 
 fn seeds_for(variant: Variant) -> Vec<u64> {
@@ -102,6 +106,7 @@ fn extra_seeds(variant: Variant) -> &'static [u64] {
         Variant::TriPeaks => &[],
         Variant::Canfield => &[3],
         Variant::BelleLucie => &[],
+        Variant::MonteCarlo(MonteCarloRules::Classic) => &[],
     }
 }
 

@@ -2,8 +2,8 @@
 //! determinism. Seeds were found with the solver itself; the node counts are the cost of the pin.
 
 use crate::game::{
-    DrawCount, FreeCellCells, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, StockPasses,
-    SuitCount, Variant, YukonRules, deal,
+    DrawCount, FreeCellCells, FreeCellRules, GameOptions, MonteCarloRules, PyramidRules,
+    ScorpionRules, StockPasses, SuitCount, Variant, YukonRules, deal,
 };
 use crate::solver::{
     SolveBudget, Verdict, default_budget, default_budget_with, has_model, is_heavy_search,
@@ -650,4 +650,16 @@ fn heavy_searches_match_the_memory_budget_list_across_variants_and_options() {
             );
         }
     }
+}
+
+#[test]
+fn monte_carlo_has_no_solver_model_yet() {
+    let variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+    assert!(!has_model(variant));
+    assert_eq!(default_budget(variant), None);
+    assert_eq!(default_budget_with(variant, GameOptions::DEFAULT), None);
+    assert!(!is_heavy_search(variant, GameOptions::DEFAULT));
+    let report = solve_report(variant, 42, SolveBudget::default_for(variant));
+    assert_eq!(report.verdict, Verdict::Unknown);
+    assert_eq!(report.nodes, 0);
 }

@@ -267,6 +267,7 @@ fn family_id(family: GameFamily) -> &'static str {
         GameFamily::TriPeaks => ids::TRI_PEAKS_FAMILY_WON,
         GameFamily::Canfield => ids::CANFIELD_FAMILY_WON,
         GameFamily::BelleLucie => ids::BELLE_LUCIE_FAMILY_WON,
+        GameFamily::MonteCarlo => ids::MONTE_CARLO_FAMILY_WON,
     }
 }
 
@@ -416,7 +417,7 @@ fn win_without_help_triggers_at_one() {
 #[test]
 fn every_variant_has_a_unique_stable_snake_case_name_and_keys() {
     let mut seen = HashSet::new();
-    for variant in Variant::ALL {
+    for variant in Variant::DEFINED {
         let name = variant_name(variant);
         assert!(!name.is_empty(), "{variant:?}");
         assert!(
@@ -428,7 +429,7 @@ fn every_variant_has_a_unique_stable_snake_case_name_and_keys() {
         assert_eq!(started_key(variant), format!("started.{name}"));
         assert_eq!(won_key(variant), format!("won.{name}"));
     }
-    assert_eq!(seen.len(), Variant::ALL.len());
+    assert_eq!(seen.len(), Variant::DEFINED.len());
 }
 
 #[test]

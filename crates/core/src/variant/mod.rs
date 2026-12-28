@@ -7,8 +7,8 @@ mod options;
 mod parameters;
 
 pub use names::{
-    BelleLucieRules, CanfieldRules, DrawCount, FreeCellRules, GameFamily, GolfRules, PyramidRules,
-    ScorpionRules, SuitCount, TriPeaksRules, Variant, YukonRules,
+    BelleLucieRules, CanfieldRules, DrawCount, FreeCellRules, GameFamily, GolfRules,
+    MonteCarloRules, PyramidRules, ScorpionRules, SuitCount, TriPeaksRules, Variant, YukonRules,
 };
 pub use options::{FreeCellCells, GameOptions, StockPasses};
 

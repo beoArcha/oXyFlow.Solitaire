@@ -1,0 +1,64 @@
+//! Description of the Monte Carlo family: classic Monte Carlo on the shared game contract, with
+//! no solver model yet.
+
+use super::MonteCarlo;
+use crate::game::{
+    Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, MonteCarloRules, OptionDef,
+    PyramidKind, SINGLE_DECK_SIZE, StockKind,
+};
+use crate::solver_models::recipe::SolverRecipe;
+
+struct Plan {
+    key: &'static str,
+    aliases: &'static [&'static str],
+}
+
+impl MonteCarloRules {
+    const fn plan(self) -> Plan {
+        match self {
+            Self::Classic => Plan {
+                key: "monte_carlo",
+                aliases: &["montecarlo", "monte_carlo_classic"],
+            },
+        }
+    }
+}
+
+impl GameRules for MonteCarloRules {
+    fn family(&self) -> GameFamily {
+        GameFamily::MonteCarlo
+    }
+
+    fn key(&self) -> &'static str {
+        self.plan().key
+    }
+
+    fn facts(&self) -> Facts {
+        let plan = self.plan();
+        Facts {
+            aliases: plan.aliases,
+            deck_size: SINGLE_DECK_SIZE,
+            stock: StockKind::RefillGrid,
+            draw_count: 0,
+            has_reserve: false,
+            has_redeal: false,
+            waste_moves: false,
+            runs: false,
+            pair_removal: true,
+            foundation: FoundationOrder::SameRankPairs,
+            pyramid: PyramidKind::None,
+        }
+    }
+
+    fn options(&self) -> &'static [OptionDef] {
+        &[]
+    }
+
+    fn deal(&self, seed: u64, _options: GameOptions) -> Box<dyn Game> {
+        Box::new(MonteCarlo::deal(*self, seed))
+    }
+
+    fn solver(&self) -> Option<SolverRecipe> {
+        None
+    }
+}
