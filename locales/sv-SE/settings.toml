@@ -433,3 +433,6 @@ playing = "Spelar: {piece}   {time} / {length}"
 stopped = "Inget spelas."
 key_hint = "{keys}: {action}"
 next_field = "Nästa fält"
+
+[season]
+winter_holidays = "Vinterhelger"

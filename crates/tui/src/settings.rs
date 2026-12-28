@@ -17,6 +17,7 @@ mod interface;
 mod low_vision;
 mod modes;
 mod priority;
+pub mod seasons;
 mod sound_field;
 mod waste_key;
 mod window_size;
@@ -50,6 +51,7 @@ use crate::export::{ExportFormat, ExportView};
 use crate::i18n::Locale;
 use crate::theme::ThemeId;
 use file::SettingsFile;
+use seasons::Seasons;
 
 /// Localization key for the "On" label shared by switches across settings, game selection and
 /// sound rows.
@@ -93,6 +95,9 @@ pub struct Settings {
     pub celebrations: CelebrationFamilies,
     /// Whether celebrations show a static frame instead of motion.
     pub reduced_motion: bool,
+    /// Which seasons are on. They lie over the look of the player only in the running application;
+    /// a save holds the values of the player.
+    pub seasons: Seasons,
     /// Whether the board shows the guide panel beside it (when the terminal is wide enough).
     pub guide_panel: bool,
     /// Whether the board shows the possible moves panel beside it when the terminal is wide enough

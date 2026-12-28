@@ -60,6 +60,11 @@ impl From<CelebrationFamiliesFile> for CelebrationFamilies {
 }
 
 impl CelebrationFamilies {
+    pub const NONE: Self = Self {
+        drum_roll: false,
+        trumpets: false,
+        winter_holidays: false,
+    };
     /// The families of every season.
     pub const CLASSIC: Self = Self {
         drum_roll: true,

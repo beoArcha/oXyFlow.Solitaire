@@ -2,31 +2,12 @@
 //! has no time zones, so the offset is added to the Unix milliseconds here, and the heading
 //! names the zone.
 
-use crate::clock::Zone;
-
-const MILLIS_PER_DAY: i64 = 86_400_000;
-const MILLIS_PER_MINUTE: i64 = 60_000;
-
-/// Year, month and day of a day count since 1970-01-01 in the proleptic Gregorian calendar.
-fn civil_date(days: i64) -> (i64, i64, i64) {
-    let shifted = days + 719_468;
-    let era = shifted.div_euclid(146_097);
-    let doe = shifted.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mi = (5 * doy + 2) / 153;
-    let day = doy - (153 * mi + 2) / 5 + 1;
-    let mo = if mi < 10 { mi + 3 } else { mi - 9 };
-    (yoe + era * 400 + i64::from(mo <= 2), mo, day)
-}
+use crate::clock::{Date, MILLIS_PER_DAY, MILLIS_PER_MINUTE, Zone};
 
 /// `YYYY-MM-DD HH:MM` in `zone` for Unix milliseconds.
 pub fn format_date_time(unix_ms: i64, zone: Zone) -> String {
-    let offset_ms = i64::from(zone.minutes()) * MILLIS_PER_MINUTE;
-    let local_ms = unix_ms.saturating_add(offset_ms);
-    let days = local_ms.div_euclid(MILLIS_PER_DAY);
-    let minute = local_ms.rem_euclid(MILLIS_PER_DAY) / MILLIS_PER_MINUTE;
-    let (year, month, day) = civil_date(days);
+    let Date { year, month, day } = Date::at(unix_ms, zone);
+    let minute = zone.local_ms(unix_ms).rem_euclid(MILLIS_PER_DAY) / MILLIS_PER_MINUTE;
     format!(
         "{year:04}-{month:02}-{day:02} {:02}:{:02}",
         minute / 60,

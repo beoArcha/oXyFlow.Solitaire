@@ -30,6 +30,7 @@ use crate::export::Exporter;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::screens::board::BoardScreen;
+use crate::settings::seasons::Look;
 use crate::settings::{Settings, SoundField};
 use crate::solver::Solver;
 use crate::storage::{AssistCounters, GameId, SavedGame};
@@ -97,6 +98,8 @@ pub struct App {
     sound_styles: Vec<StyleInfo>,
     user_theme: UserTheme,
     settings: Settings,
+    /// The look of the player below the seasons, while one is on.
+    own_look: Option<Look>,
     locale_baseline: Option<Locale>,
     ascii_run: Option<ascii_run::AsciiRun>,
     theme: Theme,
@@ -332,6 +335,8 @@ mod quick_sound_tests;
 
 #[cfg(test)]
 mod records_tests;
+#[cfg(test)]
+mod seasons_tests;
 #[cfg(test)]
 mod start_tests;
 

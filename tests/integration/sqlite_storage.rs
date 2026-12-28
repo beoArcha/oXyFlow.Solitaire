@@ -9,6 +9,7 @@ use oxysol_tui::{GameId, Outcome, Proof, SavedGame, Settings, Storage, StorageEr
 use super::support::home::TempHome;
 
 mod files;
+mod seasons;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 

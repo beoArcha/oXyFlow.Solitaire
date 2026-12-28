@@ -433,3 +433,6 @@ playing = "Çalıyor: {piece}   {time} / {length}"
 stopped = "Hiçbir şey çalmıyor."
 key_hint = "{keys}: {action}"
 next_field = "Sonraki alan"
+
+[season]
+winter_holidays = "Kış tatili"
