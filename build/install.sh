@@ -53,6 +53,8 @@ Options:
 
 Without a mode flag, an interactive terminal asks which mode to run;
 a non-interactive run behaves like --list.
+After installing the game interactively, the script asks whether to install
+the oXySol fonts for the current user.
 EOF
 }
 
@@ -476,14 +478,43 @@ run_list_mode() {
     print_missing_report
 }
 
+is_interactive() {
+    [ -t 0 ]
+}
+
 ask_yes_no() {
     prompt="$1"
     printf '%s [y/N]: ' "$prompt"
-    read -r reply || return 1
-    case "$reply" in
+    IFS= read -r reply || return 1
+    cr="$(printf '\r')"
+    case "${reply%"$cr"}" in
         [yY]|[yY][eE][sS]) return 0 ;;
         *) return 1 ;;
     esac
+}
+
+maybe_install_fonts() {
+    src_dir="$1"
+    if ! is_interactive; then
+        printf 'Non-interactive session: skipping font installation.\n'
+        return 0
+    fi
+    font_script="$src_dir/packaging/fonts/fonts.sh"
+    if [ ! -f "$font_script" ]; then
+        printf 'Note: font helper was not found in the source archive; skipping font installation.\n'
+        return 0
+    fi
+    if ! ask_yes_no "Install oXySol fonts for the current user (no administrator rights)?"; then
+        printf 'Skipping font installation.\n'
+        return 0
+    fi
+    font_status=0
+    sh "$font_script" install --yes || font_status=$?
+    if [ "$font_status" -ne 0 ]; then
+        printf 'Warning: font installation failed (exit code %s). oXySol itself was installed successfully.\n' "$font_status" >&2
+        printf 'You can install the fonts later by running fonts.sh from a portable release archive.\n' >&2
+    fi
+    return 0
 }
 
 run_privileged() {
@@ -592,6 +623,7 @@ build_and_install() {
     fi
 
     printf 'oxysol installed to %s/oxysol\n' "${CARGO_HOME:-$HOME/.cargo}/bin"
+    maybe_install_fonts "$src_dir"
 }
 
 run_install_mode() {
@@ -601,7 +633,7 @@ run_install_mode() {
             exit 1
         fi
 
-        if [ "$SOUND_ONLY_MISSING" -eq 1 ] && [ -t 0 ]; then
+        if [ "$SOUND_ONLY_MISSING" -eq 1 ] && is_interactive; then
             printf 'Only sound dependencies are missing (pkg-config / ALSA headers).\n'
             printf '  1) Install sound dependencies and build with audio\n'
             printf '  2) Skip sound dependencies and build without audio (--no-audio)\n'
@@ -623,7 +655,7 @@ run_install_mode() {
 
         if [ "$MISSING_COUNT" -gt 0 ]; then
             run_list_mode
-            if [ ! -t 0 ]; then
+            if ! is_interactive; then
                 printf 'Non-interactive session: refusing to install without confirmation.\n' >&2
                 exit 1
             fi
@@ -676,7 +708,7 @@ main() {
     detect_platform
 
     if [ -z "$MODE" ]; then
-        if [ -t 0 ]; then
+        if is_interactive; then
             choose_interactive_mode
         else
             MODE="list"

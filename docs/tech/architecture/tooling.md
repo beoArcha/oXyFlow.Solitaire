@@ -21,11 +21,19 @@ writes the contact sheet `target/fonts/preview.html`. Two runs give identical by
 The single font list `packaging/fonts/fonts.tsv` (tab-separated columns: `file`, `family`, `registry_name`,
 `source`, `archive_path`) names every shipped font file. `cargo xtask release files` reads it to pack each font,
 `fonts/fonts.tsv`, and the per-user helper script (`fonts.ps1` on Windows, `fonts.sh` on Linux and macOS) next to
-the executable in portable archives. Both scripts install, update, or remove only the listed fonts for the
-current user without administrator rights, print what they will change and ask before changing anything, skip
-equal files, replace different ones (on Windows, unloading the old font before copying and reloading it if the copy
-or removal fails), and report locked or unwritable files without forcing them. If Windows execution policy blocks
-`fonts.ps1`, start it with `powershell -ExecutionPolicy Bypass -File fonts.ps1`.
+the executable in portable archives. Both scripts read `fonts/fonts.tsv` (`archive_path`) in the portable archive
+or `fonts.tsv` (`source`) from `packaging/fonts/` in the repository and unpacked source archives. They install,
+update, or remove only the listed fonts for the current user without administrator rights, print what they will
+change and ask before changing anything, skip equal files, replace different ones (on Windows, unloading the old
+font before copying and reloading it if the copy or removal fails), and report locked or unwritable files without
+forcing them. If Windows execution policy blocks `fonts.ps1`, start it with
+`powershell -ExecutionPolicy Bypass -File fonts.ps1`.
+
+After installing the game interactively, `build/install.ps1` and `build/install.sh` ask once whether to install
+the fonts for the current user; only Yes calls the helper script from the unpacked source archive (`install -Yes`
+/ `install --yes`), without administrator rights. No, an empty answer, or a non-interactive session changes
+nothing and succeeds, `--check` and `--list` never ask or change fonts, and a font failure is reported clearly
+without failing the game installation.
 
 ## Quality gates
 
