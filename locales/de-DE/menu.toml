@@ -42,6 +42,7 @@ tripeaks = "Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang h
 canfield = "Baue vier Ablagen ab einem Startrang auf; eine 13-Karten-Reserve füllt leere Spalten."
 belle_lucie = "Achtzehn offene Fächer absteigend in Farbe, mit zwei Neuausteilungen und optionalem Merci."
 monte_carlo = "Räume benachbarte Paare gleichen Rangs im 5x5-Raster ab und rücke vom Talon auf."
+monte_carlo_thirteens = "Räume benachbarte Paare mit Summe 13 im 5x5-Raster ab; ein König geht allein. Schließe dann die Lücken vom Talon."
 
 [seed]
 title_game = "Neues Spiel mit Seed: {game}"

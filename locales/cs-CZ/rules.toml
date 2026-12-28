@@ -46,7 +46,7 @@ mouse_no_stock = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošl
 mouse_scorpion = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Ve Škorpionu a Vosě kliknutím na balíček rozdáte."
 mouse_yukon = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. V Australském pasiánsu kliknutím na balíček otočíte kartu."
 mouse_belle_lucie = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Kliknutím na místo nového rozdání znovu rozdáte vějíře."
-mouse_monte_carlo = "Myší: klikněte na kartu a pak na pasujícího souseda; dvojklik odebere dvojici, pokud pasuje jen jeden soused. Kliknutím na balíček nebo tlačítko Sesunout sesunete karty."
+mouse_monte_carlo = "Myší: klikněte na kartu a pak na pasujícího souseda; dvojklik odebere dvojici, pokud pasuje jen jeden soused, a v Monte Carlo 13 král zmizí jediným kliknutím. Kliknutím na balíček nebo tlačítko Sesunout sesunete karty."
 
 [klondike]
 goal = "Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hromádka se staví podle barvy, od esa ke králi."
@@ -210,13 +210,14 @@ tips_1 = "Než utratíte nové rozdání, uvolněte překrytá esa a nízké kar
 tips_2 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
 
 [monte_carlo]
-goal = "Odeberte všech 52 karet po sousedících dvojicích stejné hodnoty."
+goal = "Odeberte všech 52 karet po sousedících dvojicích. Monte Carlo odebere dvojice stejné hodnoty, Monte Carlo 13 dvojice dávající dohromady 13 a krále samotného."
 layout_1 = "Dvacet pět odkrytých karet tvoří mřížku 5x5. Zbývajících 27 karet leží zakrytých v dobíracím balíčku."
 layout_2 = "Odebrané dvojice se skládají na hromádku odebraných karet vedle mřížky. Odkládací hromádka není a balíček se projde jen jednou."
-moves_1 = "Vyberte libovolnou kartu a pak sousední kartu stejné hodnoty; obě se odeberou. Karty sousedí vodorovně, svisle i úhlopříčně přes roh."
+moves_1 = "V Monte Carlo vyberte sousední kartu stejné hodnoty a obě se odeberou. V Monte Carlo 13 vyberte sousední kartu tak, aby jejich hodnoty daly 13; král se odebere sám jediným výběrem. Karty sousedí vodorovně, svisle i úhlopříčně přes roh."
 moves_2 = "Kdykoli po odebrání alespoň jedné dvojice stiskněte {stock} nebo klikněte na balíček či tlačítko Sesunout a karty se sesunou."
 moves_3 = "Sesunutí posune zbývající karty v pořadí čtení (zleva doprava, řádek po řádku) a prázdná místa na konci doplní z balíčku."
 moves_4 = "Když je balíček prázdný, můžete karty dál sesouvat k sobě, dokud neodeberete všech 52 karet nebo nedojdou sousedící dvojice."
 tips_1 = "Před sesunutím zkontrolujte, zda odebrání ještě jedné dvojice neposune další stejné karty k sobě."
-tips_2 = "Když spolu sousedí tři karty stejné hodnoty, vyberte dvojici tak, aby třetí po sesunutí mohla narazit na čtvrtou."
+tips_2 = "V Monte Carlo, když spolu sousedí tři karty stejné hodnoty, vyberte dvojici tak, aby třetí po sesunutí mohla narazit na čtvrtou."
 tips_3 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu."
+tips_4 = "V Monte Carlo 13 král zmizí vždy hned. Když má karta dva sousedy dávající s ní 13, zvažte, které odebrání sesunutí nejlépe spojí."

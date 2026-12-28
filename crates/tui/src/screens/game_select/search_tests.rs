@@ -27,10 +27,13 @@ fn type_text(h: &mut Harness, text: &str) {
 }
 
 fn shown(h: &mut Harness) -> Vec<Variant> {
-    let text = h.text();
+    let lines = h.lines();
     Variant::ALL
         .into_iter()
-        .filter(|variant| text.contains(&label_of(*variant)))
+        .filter(|variant| {
+            let label = label_of(*variant);
+            lines.iter().any(|line| line.trim_end().ends_with(&label))
+        })
         .collect()
 }
 

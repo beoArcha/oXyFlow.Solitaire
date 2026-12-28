@@ -2,7 +2,7 @@
 
 ## Amaç
 
-Aynı sıradaki bitişik çiftleri kaldırarak 52 kartın tamamını temizleyin.
+52 kartın tamamını bitişik çiftlerle kaldırın. Monte Carlo aynı sıradaki çiftleri kaldırır; Monte Carlo 13, toplamı 13 eden çiftleri ve tek başına bir papazı kaldırır.
 
 ## Düzen
 
@@ -11,7 +11,7 @@ Aynı sıradaki bitişik çiftleri kaldırarak 52 kartın tamamını temizleyin.
 
 ## Hamleler
 
-- Herhangi bir kart seçin, ardından her ikisini kaldırmak için aynı sıradaki bitişik bir kart seçin. Kartlar yatay, dikey veya köşeden çapraz olarak bitişiktir.
+- Monte Carlo'da ikisini de kaldırmak için aynı sıradaki bitişik bir kart seçin. Monte Carlo 13'te değerleri toplamı 13 edecek bitişik bir kart seçin; papaz tek seçimle tek başına kaldırılır. Kartlar yatay, dikey veya köşeden çapraz olarak bitişiktir.
 - En az bir çift kaldırdıktan sonra istediğiniz zaman s tuşuna basın ya da desteye veya Sıkıştır düğmesine tıklayarak kartları sıkıştırın.
 - Sıkıştırma, kalan tüm kartları okuma sırasıyla (soldan sağa, satır satır) öne kaydırır ve sondaki boş yerleri desteden doldurur.
 - Deste boşaldıktan sonra da kalan kartları yakınlaştırmak için sıkıştırmaya devam edebilirsiniz; 52 kart bitene veya bitişik çift kalmayana dek.
@@ -26,10 +26,11 @@ Aynı sıradaki bitişik çiftleri kaldırarak 52 kartın tamamını temizleyin.
 - **u / Ctrl+Z** — Son hamleyi geri alın.
 - **h** — Yapabileceğiniz bir hamleyi vurgulayın.
 
-Fareyle: bir karta, sonra eşleşen bir komşuya tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır. Kartları sıkıştırmak için desteye veya Sıkıştır düğmesine tıklayın.
+Fareyle: bir karta, sonra eşleşen bir komşuya tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır ve Monte Carlo 13'te papaz tek tıklamayla gider. Kartları sıkıştırmak için desteye veya Sıkıştır düğmesine tıklayın.
 
 ## İpuçları
 
 - Sıkıştırmadan önce bir çift daha kaldırmanın kaydırma sonrası yeni bir çifti yan yana getirip getirmeyeceğine bakın.
-- Aynı sıradan üç kart bitişikse, sıkıştırmadan sonra üçüncüsünü başka bir eşleşmenin yanına bırakacak çifti seçin.
+- Monte Carlo'da aynı sıradan üç kart bitişikse, sıkıştırmadan sonra üçüncüsünü başka bir eşleşmenin yanına bırakacak çifti seçin.
 - Tıkandınız mı? İpucu için h, bir hamleyi geri almak için u tuşuna basın.
+- Monte Carlo 13'te papaz her zaman hemen gider. Bir kartın bununla 13 eden iki komşusu varsa, sıkıştırmanın hangisini en iyi birleştireceğini düşünün.

@@ -46,7 +46,7 @@ mouse_no_stock = "With the mouse: click a card, then click its target; double-cl
 mouse_scorpion = "With the mouse: click a card, then click its target; double-click sends a card to its best target. In Scorpion and Wasp, click the stock to deal."
 mouse_yukon = "With the mouse: click a card, then click its target; double-click sends a card to its best target. In Australian Patience, click the stock to draw."
 mouse_belle_lucie = "With the mouse: click a card, then click its target; double-click sends a card to its best target. Click the redeal slot to deal the fans again."
-mouse_monte_carlo = "With the mouse: click a card, then click a touching match; double-click removes a pair when it has one match. Click the stock or the Close gaps button to close the gaps."
+mouse_monte_carlo = "With the mouse: click a card, then click a touching match; double-click removes a pair when it has one match, and in Monte Carlo Thirteens a king goes with one click. Click the stock or the Close gaps button to close the gaps."
 
 [klondike]
 goal = "Move all 52 cards to the four foundations. Each foundation is built up by suit, from ace to king."
@@ -210,13 +210,14 @@ tips_1 = "Free buried aces and low cards before spending a redeal."
 tips_2 = "Stuck? Press {hint} for a hint, or {undo} to take a move back."
 
 [monte_carlo]
-goal = "Remove all 52 cards in touching pairs of the same rank."
+goal = "Remove all 52 cards in touching pairs. Monte Carlo removes pairs of the same rank; Monte Carlo Thirteens removes pairs that add up to 13, and a king on its own."
 layout_1 = "Twenty-five face-up cards form a 5x5 grid. The remaining 27 cards wait face down in the stock."
 layout_2 = "Removed pairs collect in the removed pile beside the grid. There is no waste pile and only one pass through the stock."
-moves_1 = "Pick any card, then pick a touching card of the same rank to remove both. Cards touch horizontally, vertically or diagonally at a corner."
+moves_1 = "In Monte Carlo, pick a touching card of the same rank to remove both. In Monte Carlo Thirteens, pick a touching card so the two values add up to 13; a king is removed on its own with one pick. Cards touch horizontally, vertically or diagonally at a corner."
 moves_2 = "Any time after removing at least one pair, press {stock} or click the stock or the Close gaps button to close the gaps."
 moves_3 = "Closing the gaps shifts every remaining card up in reading order (left to right, row by row) and fills the empty end slots from the stock."
 moves_4 = "Once the stock is empty you can still close the gaps to bring remaining cards together, until all 52 cards are gone or no pairs touch."
 tips_1 = "Check whether removing one more pair before closing the gaps brings another matching pair together after the shift."
-tips_2 = "When three cards of the same rank touch, look at which two leave the third beside another match once the gaps close."
+tips_2 = "In Monte Carlo, when three cards of the same rank touch, look at which two leave the third beside another match once the gaps close."
 tips_3 = "Stuck? Press {hint} for a hint, or {undo} to take a move back."
+tips_4 = "In Monte Carlo Thirteens, a king always goes at once. When a card has two touching partners that make thirteen, consider which removal the shift then brings together."

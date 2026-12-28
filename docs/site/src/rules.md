@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Clear the three peaks onto the waste by playing cards one rank higher or lower.
 - [Canfield](rules/canfield.md) — Build four foundations up from a base rank; a 13-card reserve feeds empty columns.
 - [La Belle Lucie](rules/belle_lucie.md) — Eighteen face-up fans built down in suit, with two redeals and optional merci.
-- [Monte Carlo](rules/monte_carlo.md) — Remove touching pairs of the same rank in a 5x5 grid, then close the gaps from the stock.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Remove touching pairs of the same rank in a 5x5 grid, then close the gaps from the stock.
+  - **Monte Carlo Thirteens** — Remove touching pairs that add up to 13 in a 5x5 grid; a king goes alone. Then close the gaps from the stock.

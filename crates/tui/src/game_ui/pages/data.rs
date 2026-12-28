@@ -312,5 +312,6 @@ pub(crate) const MONTE_CARLO: Page = Page {
         "rules.monte_carlo.tips_1",
         "rules.monte_carlo.tips_2",
         "rules.monte_carlo.tips_3",
+        "rules.monte_carlo.tips_4",
     ],
 };

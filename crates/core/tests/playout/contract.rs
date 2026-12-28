@@ -106,7 +106,7 @@ fn extra_seeds(variant: Variant) -> &'static [u64] {
         Variant::TriPeaks => &[],
         Variant::Canfield => &[3],
         Variant::BelleLucie => &[],
-        Variant::MonteCarlo(MonteCarloRules::Classic) => &[],
+        Variant::MonteCarlo(MonteCarloRules::Classic | MonteCarloRules::Thirteens) => &[],
         Variant::Nestor => &[42],
     }
 }

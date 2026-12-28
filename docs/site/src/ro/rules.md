@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Eliberează cele trei vârfuri pe grămadă jucând cărți cu un rang mai mare sau mai mic.
 - [Canfield](rules/canfield.md) — Construiește patru fundații în sus de la un rang de bază; o rezervă de 13 cărți umple coloanele goale.
 - [La Belle Lucie](rules/belle_lucie.md) — Optsprezece evantaie cu fața în sus, descrescător pe culoare, cu două reîmpărțiri și merci opțional.
-- [Monte Carlo](rules/monte_carlo.md) — Elimină perechi vecine de același rang într-o grilă 5x5, apoi compactează din pachet.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Elimină perechi vecine de același rang într-o grilă 5x5, apoi compactează din pachet.
+  - **Monte Carlo 13** — Elimină perechi vecine care însumează 13 într-o grilă 5x5; un rege se elimină singur. Apoi compactează din pachet.

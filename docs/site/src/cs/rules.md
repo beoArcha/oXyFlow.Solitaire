@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu hodnotu vyššími nebo nižšími.
 - [Canfield](rules/canfield.md) — Stavte čtyři cílové hromádky nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce.
 - [La Belle Lucie](rules/belle_lucie.md) — Osmnáct odkrytých vějířů sestupně v barvě, dvě nová rozdání a volitelné merci.
-- [Monte Carlo](rules/monte_carlo.md) — Odebírejte sousedící dvojice stejné hodnoty v mřížce 5x5 a sesouvejte karty z balíčku.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Odebírejte sousedící dvojice stejné hodnoty v mřížce 5x5 a sesouvejte karty z balíčku.
+  - **Monte Carlo 13** — Odebírejte sousedící dvojice dávající dohromady 13 v mřížce 5x5; král se odebere sám. Pak sesunujte karty z balíčku.

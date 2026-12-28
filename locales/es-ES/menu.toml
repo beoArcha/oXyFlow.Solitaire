@@ -42,6 +42,7 @@ tripeaks = "Despeja los tres picos al descarte jugando cartas un rango mayores o
 canfield = "Construye cuatro bases desde un rango inicial; una reserva de 13 cartas llena las columnas vacías."
 belle_lucie = "Dieciocho abanicos boca arriba que bajan por palo, con dos repartos nuevos y merci opcional."
 monte_carlo = "Elimina parejas vecinas del mismo rango en una cuadrícula 5x5 y compacta desde el mazo."
+monte_carlo_thirteens = "Elimina parejas vecinas que sumen 13 en una cuadrícula 5x5; el rey se elimina solo. Después compacta desde el mazo."
 
 [seed]
 title_game = "Nueva partida con semilla: {game}"

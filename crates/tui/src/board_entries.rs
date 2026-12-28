@@ -91,6 +91,7 @@ pub(crate) enum Reason {
     NoPartner,
     NotSameRank,
     NoSameRank,
+    NoThirteenPartner,
     InvalidSequence,
     TooManyCards,
     Blocked,

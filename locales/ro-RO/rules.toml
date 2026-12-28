@@ -46,7 +46,7 @@ mouse_no_stock = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dub
 mouse_scorpion = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. În Scorpion și Viespe, clic pe pachet ca să împarți."
 mouse_yukon = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. În Paciența australiană, clic pe pachet ca să tragi o carte."
 mouse_belle_lucie = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. Dă clic pe locul de reîmpărțire ca să împarți din nou evantaiele."
-mouse_monte_carlo = "Cu mouse-ul: clic pe o carte, apoi pe o vecină potrivită; dublu clic elimină perechea când există o singură opțiune. Dă clic pe pachet sau pe butonul Compactează ca să compactezi cărțile."
+mouse_monte_carlo = "Cu mouse-ul: clic pe o carte, apoi pe o vecină potrivită; dublu clic elimină perechea când există o singură opțiune, iar în Monte Carlo 13 un rege pleacă dintr-un clic. Dă clic pe pachet sau pe butonul Compactează ca să compactezi cărțile."
 
 [klondike]
 goal = "Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se construiește în sus pe culoare, de la as la rege."
@@ -210,13 +210,14 @@ tips_1 = "Eliberează așii și cărțile mici acoperite înainte de a cheltui o
 tips_2 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o mutare."
 
 [monte_carlo]
-goal = "Elimină toate cele 52 de cărți în perechi vecine de același rang."
+goal = "Elimină toate cele 52 de cărți în perechi vecine. Monte Carlo elimină perechi de același rang; Monte Carlo 13 elimină perechi care însumează 13 și un rege singur."
 layout_1 = "Douăzeci și cinci de cărți cu fața în sus formează o grilă 5x5. Restul de 27 de cărți așteaptă cu fața în jos în pachet."
 layout_2 = "Perechile eliminate se adună în grămada de eliminate de lângă grilă. Nu există grămadă de cărți întoarse, iar pachetul are o singură tură."
-moves_1 = "Alege orice carte, apoi o carte vecină de același rang pentru a le elimina pe amândouă. Cărțile se ating pe orizontală, pe verticală și pe diagonală la colț."
+moves_1 = "În Monte Carlo, alege o carte vecină de același rang pentru a le elimina pe amândouă. În Monte Carlo 13, alege o carte vecină astfel încât valorile să însumeze 13; un rege se elimină singur cu o singură alegere. Cărțile se ating pe orizontală, pe verticală și pe diagonală la colț."
 moves_2 = "Oricând după ce ai eliminat cel puțin o pereche, apasă {stock} sau dă clic pe pachet ori pe butonul Compactează pentru a compacta cărțile."
 moves_3 = "Compactarea mută cărțile rămase în ordinea citirii (de la stânga la dreapta, rând cu rând) și umple locurile goale de la final din pachet."
 moves_4 = "După ce pachetul se golește poți compacta în continuare cărțile rămase ca să le apropii, până elimini toate cele 52 sau nu mai există perechi vecine."
 tips_1 = "Înainte să compactezi, verifică dacă eliminarea încă unei perechi va aduce altă pereche alături după deplasare."
-tips_2 = "Când se ating trei cărți de același rang, alege perechea care lasă a treia carte lângă alta de același rang după compactare."
+tips_2 = "În Monte Carlo, când se ating trei cărți de același rang, alege perechea care lasă a treia carte lângă alta de același rang după compactare."
 tips_3 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o mutare."
+tips_4 = "În Monte Carlo 13, un rege pleacă întotdeauna imediat. Dacă o carte are două vecine care dau 13 cu ea, gândește-te ce eliminare apropie cel mai bine după compactare."

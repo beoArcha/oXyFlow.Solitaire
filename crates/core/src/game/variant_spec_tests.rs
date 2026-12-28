@@ -158,16 +158,21 @@ fn waste_moves_runs_and_foundation_order_match_variant_rules() {
         );
         assert_eq!(spec.runs, expected_runs, "{variant:?}");
 
-        let expected_foundation = match variant.family() {
-            GameFamily::Klondike
-            | GameFamily::FreeCell
-            | GameFamily::Yukon
-            | GameFamily::BelleLucie => FoundationOrder::AceUp,
-            GameFamily::Canfield => FoundationOrder::BaseUp,
-            GameFamily::Spider | GameFamily::Scorpion => FoundationOrder::KingDown,
-            GameFamily::Pyramid => FoundationOrder::PairsToThirteen,
-            GameFamily::MonteCarlo => FoundationOrder::SameRankPairs,
-            GameFamily::Golf | GameFamily::TriPeaks => FoundationOrder::None,
+        let expected_foundation = match variant {
+            Variant::MonteCarlo(crate::MonteCarloRules::Thirteens) => {
+                FoundationOrder::PairsToThirteen
+            }
+            _ => match variant.family() {
+                GameFamily::Klondike
+                | GameFamily::FreeCell
+                | GameFamily::Yukon
+                | GameFamily::BelleLucie => FoundationOrder::AceUp,
+                GameFamily::Canfield => FoundationOrder::BaseUp,
+                GameFamily::Spider | GameFamily::Scorpion => FoundationOrder::KingDown,
+                GameFamily::Pyramid => FoundationOrder::PairsToThirteen,
+                GameFamily::MonteCarlo => FoundationOrder::SameRankPairs,
+                GameFamily::Golf | GameFamily::TriPeaks => FoundationOrder::None,
+            },
         };
         assert_eq!(spec.foundation, expected_foundation, "{variant:?}");
     }
@@ -427,6 +432,15 @@ fn all_twenty_one_variant_specs_are_pinned() {
             (S, RefillGrid),
             [false, false, false, true],
             SameRankPairs,
+        ),
+        row(
+            Variant::MonteCarlo(MonteCarloRules::Thirteens),
+            F::MonteCarlo,
+            "monte_carlo_thirteens",
+            &["montecarlo_thirteens", "monte_carlo_13"],
+            (S, RefillGrid),
+            [false, false, false, true],
+            PairsToThirteen,
         ),
         row(
             Variant::Nestor,

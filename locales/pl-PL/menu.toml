@@ -42,6 +42,7 @@ tripeaks = "Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę 
 canfield = "Buduj cztery stosy bazowe w górę od rangi bazowej; 13-kartowa rezerwa uzupełnia puste kolumny."
 belle_lucie = "Osiemnaście odkrytych wachlarzy malejąco w kolorze, dwa ponowne rozdania i opcjonalne merci."
 monte_carlo = "Usuwaj sąsiednie pary tej samej rangi z układu 5x5. Luki uzupełnia talia."
+monte_carlo_thirteens = "Usuwaj sąsiednie pary dające razem 13 z układu 5x5; król znika sam. Luki uzupełnia talia."
 
 [seed]
 title_game = "Nowa gra z ziarna: {game}"

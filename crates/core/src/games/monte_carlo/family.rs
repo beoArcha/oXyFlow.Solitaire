@@ -11,6 +11,7 @@ use crate::solver_models::recipe::SolverRecipe;
 struct Plan {
     key: &'static str,
     aliases: &'static [&'static str],
+    foundation: FoundationOrder,
 }
 
 impl MonteCarloRules {
@@ -19,6 +20,12 @@ impl MonteCarloRules {
             Self::Classic => Plan {
                 key: "monte_carlo",
                 aliases: &["montecarlo", "monte_carlo_classic"],
+                foundation: FoundationOrder::SameRankPairs,
+            },
+            Self::Thirteens => Plan {
+                key: "monte_carlo_thirteens",
+                aliases: &["montecarlo_thirteens", "monte_carlo_13"],
+                foundation: FoundationOrder::PairsToThirteen,
             },
         }
     }
@@ -45,7 +52,7 @@ impl GameRules for MonteCarloRules {
             waste_moves: false,
             runs: false,
             pair_removal: true,
-            foundation: FoundationOrder::SameRankPairs,
+            foundation: plan.foundation,
             pyramid: PyramidKind::None,
         }
     }

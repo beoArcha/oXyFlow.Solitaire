@@ -2,7 +2,7 @@
 
 ## Goal
 
-Remove all 52 cards in touching pairs of the same rank.
+Remove all 52 cards in touching pairs. Monte Carlo removes pairs of the same rank; Monte Carlo Thirteens removes pairs that add up to 13, and a king on its own.
 
 ## Layout
 
@@ -11,7 +11,7 @@ Remove all 52 cards in touching pairs of the same rank.
 
 ## Moves
 
-- Pick any card, then pick a touching card of the same rank to remove both. Cards touch horizontally, vertically or diagonally at a corner.
+- In Monte Carlo, pick a touching card of the same rank to remove both. In Monte Carlo Thirteens, pick a touching card so the two values add up to 13; a king is removed on its own with one pick. Cards touch horizontally, vertically or diagonally at a corner.
 - Any time after removing at least one pair, press s or click the stock or the Close gaps button to close the gaps.
 - Closing the gaps shifts every remaining card up in reading order (left to right, row by row) and fills the empty end slots from the stock.
 - Once the stock is empty you can still close the gaps to bring remaining cards together, until all 52 cards are gone or no pairs touch.
@@ -26,10 +26,11 @@ Remove all 52 cards in touching pairs of the same rank.
 - **u / Ctrl+Z** — Take back the last move.
 - **h** — Highlight a move you can make.
 
-With the mouse: click a card, then click a touching match; double-click removes a pair when it has one match. Click the stock or the Close gaps button to close the gaps.
+With the mouse: click a card, then click a touching match; double-click removes a pair when it has one match, and in Monte Carlo Thirteens a king goes with one click. Click the stock or the Close gaps button to close the gaps.
 
 ## Tips
 
 - Check whether removing one more pair before closing the gaps brings another matching pair together after the shift.
-- When three cards of the same rank touch, look at which two leave the third beside another match once the gaps close.
+- In Monte Carlo, when three cards of the same rank touch, look at which two leave the third beside another match once the gaps close.
 - Stuck? Press h for a hint, or u to take a move back.
+- In Monte Carlo Thirteens, a king always goes at once. When a card has two touching partners that make thirteen, consider which removal the shift then brings together.

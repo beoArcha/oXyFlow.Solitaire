@@ -19,6 +19,7 @@ use crate::text::columns_of;
 use crate::widgets::overlay::TextDialog;
 
 const MONTE_CARLO: Variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+const THIRTEENS: Variant = Variant::MonteCarlo(MonteCarloRules::Thirteens);
 const SEED: u64 = 1;
 
 fn wide(seed: u64) -> Harness {
@@ -452,4 +453,124 @@ fn no_moves_and_win_open_their_dialogs() {
     let effect = h.app.board_mut().play(last);
     h.app.apply(effect);
     assert!(matches!(h.app.modal(), Some(Modal::Win(_))));
+}
+
+const KING_SLOT: PileRef = PileRef::Tableau(2);
+const JACK_SLOT: PileRef = PileRef::Tableau(11);
+const TWO_SLOT: PileRef = PileRef::Tableau(12);
+
+fn thirteens_lone_king(h: &Harness) -> PileRef {
+    legal(h)
+        .into_iter()
+        .find_map(|mv| match mv {
+            Move::Remove {
+                first,
+                second: None,
+            } => Some(first),
+            _ => None,
+        })
+        .expect("seed 42 deals a king that leaves alone")
+}
+
+#[test]
+fn thirteens_king_leaves_with_one_key_press_and_with_one_click() {
+    let mut by_key = start(THIRTEENS, 42);
+    assert_eq!(thirteens_lone_king(&by_key), KING_SLOT);
+    put_cursor(&mut by_key, KING_SLOT);
+    by_key.press(KeyCode::Enter);
+    assert_eq!(pile_len(&by_key, KING_SLOT), 0);
+    assert_eq!(pile_len(&by_key, PileRef::Foundation(0)), 1);
+    assert_eq!(status(&by_key), Some("board.status.removed"));
+
+    let mut by_click = start(THIRTEENS, 42);
+    click_pile(&mut by_click, KING_SLOT);
+    assert_eq!(pile_len(&by_click, KING_SLOT), 0);
+    assert_eq!(pile_len(&by_click, PileRef::Foundation(0)), 1);
+}
+
+#[test]
+fn thirteens_king_leaves_while_another_card_is_picked() {
+    let mut by_key = start(THIRTEENS, 42);
+    put_cursor(&mut by_key, JACK_SLOT);
+    by_key.press(KeyCode::Enter);
+    assert!(board(&by_key).carrying());
+    put_cursor(&mut by_key, KING_SLOT);
+    by_key.press(KeyCode::Enter);
+    assert_eq!(pile_len(&by_key, KING_SLOT), 0);
+    assert_eq!(pile_len(&by_key, JACK_SLOT), 1);
+    assert_eq!(pile_len(&by_key, PileRef::Foundation(0)), 1);
+
+    let mut by_click = start(THIRTEENS, 42);
+    click_pile(&mut by_click, JACK_SLOT);
+    assert!(board(&by_click).carrying());
+    click_pile(&mut by_click, KING_SLOT);
+    assert_eq!(pile_len(&by_click, KING_SLOT), 0);
+    assert_eq!(pile_len(&by_click, JACK_SLOT), 1);
+}
+
+#[test]
+fn thirteens_pair_marks_its_touching_partner_without_color_and_leaves_by_key_and_mouse() {
+    for ascii in [false, true] {
+        let mut h = compact_thirteens(ascii);
+        put_cursor(&mut h, JACK_SLOT);
+        h.press(KeyCode::Enter);
+        assert!(board(&h).marks().targets.contains(&TWO_SLOT));
+        let frame = h.text();
+        let selected_mark = if ascii { "*" } else { "●" };
+        assert!(frame.contains(selected_mark), "ascii={ascii}:\n{frame}");
+        let second_slot = placed(&h).pile(TWO_SLOT).expect("second").slot;
+        let buf = h.terminal.backend().buffer();
+        assert_eq!(buf[(second_slot.x, second_slot.y)].symbol(), "+");
+        assert_eq!(buf[(second_slot.right() - 1, second_slot.y)].symbol(), "+");
+        put_cursor(&mut h, TWO_SLOT);
+        h.press(KeyCode::Enter);
+        assert_eq!(pile_len(&h, JACK_SLOT), 0);
+        assert_eq!(pile_len(&h, TWO_SLOT), 0);
+        assert_eq!(status(&h), Some("board.status.removed"));
+    }
+
+    let mut by_mouse = start(THIRTEENS, 42);
+    click_pile(&mut by_mouse, JACK_SLOT);
+    click_pile(&mut by_mouse, TWO_SLOT);
+    assert_eq!(pile_len(&by_mouse, PileRef::Foundation(0)), 2);
+}
+
+fn compact_thirteens(ascii: bool) -> Harness {
+    let caps = if ascii { PLAIN } else { TRUE_COLOR };
+    let storage = MemoryStorage {
+        settings: Some(Settings::for_caps(&caps)),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, caps, 100, 30);
+    h.app.apply(Effect::Start {
+        variant: THIRTEENS,
+        seed: Some(42),
+        undo_allowed: true,
+    });
+    h.lines();
+    h
+}
+
+#[test]
+fn thirteens_refusals_say_the_cards_do_not_add_up_to_thirteen() {
+    let mut h = start(THIRTEENS, 42);
+    put_cursor(&mut h, JACK_SLOT);
+    h.press(KeyCode::Enter);
+    put_cursor(&mut h, PileRef::Tableau(5));
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.error.not_a_pair"));
+    assert_eq!(
+        t("board.error.not_a_pair").into_owned(),
+        "Illegal move: they do not add up to 13."
+    );
+    assert_eq!(pile_len(&h, JACK_SLOT), 1);
+    h.press(KeyCode::Esc);
+
+    put_cursor(&mut h, PileRef::Tableau(0));
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.status.no_thirteen_partner"));
+    assert_eq!(
+        t("board.status.no_thirteen_partner").into_owned(),
+        "No touching card makes 13 with this one."
+    );
 }

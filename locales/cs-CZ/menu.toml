@@ -42,6 +42,7 @@ tripeaks = "Vyčistěte tři vrcholy na odkládací hromádku kartami o jednu ho
 canfield = "Stavte čtyři cílové hromádky nahoru od základní hodnoty; rezerva 13 karet doplňuje prázdné sloupce."
 belle_lucie = "Osmnáct odkrytých vějířů sestupně v barvě, dvě nová rozdání a volitelné merci."
 monte_carlo = "Odebírejte sousedící dvojice stejné hodnoty v mřížce 5x5 a sesouvejte karty z balíčku."
+monte_carlo_thirteens = "Odebírejte sousedící dvojice dávající dohromady 13 v mřížce 5x5; král se odebere sám. Pak sesunujte karty z balíčku."
 
 
 [seed]

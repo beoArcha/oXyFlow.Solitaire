@@ -167,6 +167,9 @@ impl BoardScreen {
             self.status = None;
             return Effect::None;
         }
+        if let Some(lone) = self.lone_removal(target) {
+            return self.play(lone);
+        }
         let known = pick
             .choices
             .iter()
@@ -177,6 +180,17 @@ impl BoardScreen {
             (None, Some(variant)) => self.play(attempt(variant, pick, target)),
             (None, None) => Effect::None,
         }
+    }
+
+    /// The move that removes the top card of `pile` on its own, when the game has one: a king
+    /// that leaves alone goes even while another card is picked, with one key press or click.
+    fn lone_removal(&self, pile: PileRef) -> Option<Move> {
+        let session = self.session.as_ref()?;
+        let legal = session.legal_moves();
+        choices_at(legal, pile, 1, None)
+            .iter()
+            .find(|choice| choice.target.is_none())
+            .map(|choice| choice.mv)
     }
 
     pub(super) fn candidates(

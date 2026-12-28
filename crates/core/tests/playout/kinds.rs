@@ -297,6 +297,18 @@ const MONTE_CARLO: &[MoveKind] = &[
     },
 ];
 
+const MONTE_CARLO_THIRTEENS: &[MoveKind] = &[
+    MoveKind::Stock,
+    MoveKind::Remove {
+        first: PileKind::Tableau,
+        second: Some(PileKind::Tableau),
+    },
+    MoveKind::Remove {
+        first: PileKind::Tableau,
+        second: None,
+    },
+];
+
 const NESTOR: &[MoveKind] = &[
     MoveKind::Remove {
         first: PileKind::Tableau,
@@ -334,6 +346,7 @@ pub fn pinned_kinds(variant: Variant) -> &'static [MoveKind] {
         Variant::Canfield => CANFIELD,
         Variant::BelleLucie => BELLE_LUCIE,
         Variant::MonteCarlo(MonteCarloRules::Classic) => MONTE_CARLO,
+        Variant::MonteCarlo(MonteCarloRules::Thirteens) => MONTE_CARLO_THIRTEENS,
         Variant::Nestor => NESTOR,
     }
 }

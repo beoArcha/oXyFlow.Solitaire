@@ -10,10 +10,6 @@ pub(crate) enum PairRule {
     SameRank,
     /// Two cards whose rank values (Ace = 1 through King = 13) add up to `target` form a pair; a
     /// card whose own value equals `target` leaves alone.
-    #[allow(
-        dead_code,
-        reason = "shared pair rule prepared for Monte Carlo Thirteens"
-    )]
     SumTo(u8),
 }
 

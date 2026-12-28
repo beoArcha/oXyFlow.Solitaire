@@ -39,6 +39,7 @@ tri_peaks = "TriPeaks"
 canfield = "Canfield"
 belle_lucie = "La Belle Lucie"
 monte_carlo = "Монте-Карло"
+monte_carlo_thirteens = "Монте-Карло 13"
 
 [settings]
 title = "Налаштування"

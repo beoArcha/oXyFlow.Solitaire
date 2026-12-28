@@ -11,7 +11,7 @@ use crate::support::board::KLONDIKE_ONE_LABEL;
 use crate::support::harness::{Harness, Setup};
 
 /// Every row of the list: eleven families, their games, and a star before the popular ones.
-const ROWS: [&str; 35] = [
+const ROWS: [&str; 36] = [
     "[-] Klondike family",
     "· * Klondike, Draw 1",
     "· * Klondike, Draw 3",
@@ -47,6 +47,7 @@ const ROWS: [&str; 35] = [
     "· La Belle Lucie",
     "[-] Monte Carlo family",
     "· Monte Carlo",
+    "· Monte Carlo Thirteens",
 ];
 
 const UNDO_ON: &str = "Undo (u): [On] Off";

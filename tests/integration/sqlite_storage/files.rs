@@ -88,7 +88,7 @@ fn directory_listing(dir: &std::path::Path) -> Vec<String> {
 
 #[test]
 fn the_stored_variants_belong_to_the_pinned_schema_version() {
-    const PINNED_SCHEMA: (u32, [&str; 25]) = (
+    const PINNED_SCHEMA: (u32, [&str; 26]) = (
         11,
         [
             r#"{"klondike":"one"}"#,
@@ -115,6 +115,7 @@ fn the_stored_variants_belong_to_the_pinned_schema_version() {
             r#""canfield""#,
             r#""belle_lucie""#,
             r#"{"monte_carlo":"classic"}"#,
+            r#"{"monte_carlo":"thirteens"}"#,
             r#""nestor""#,
         ],
     );

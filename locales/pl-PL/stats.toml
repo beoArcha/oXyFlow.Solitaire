@@ -46,7 +46,7 @@ time = "Czas"
 moves = "Ruchy"
 restarts = "Od nowa"
 winnable = "Wygrana?"
-winnable_short = "Wygr?"
+winnable_short = "W?"
 
 [legend]
 winnable = "do wygrania"

@@ -46,7 +46,7 @@ mouse_no_stock = "À la souris : clique sur une carte, puis sur sa cible ; un do
 mouse_scorpion = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Au Scorpion et à Guêpe, clique sur la pioche pour distribuer."
 mouse_yukon = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Dans la patience australienne, clique sur la pioche pour piocher."
 mouse_belle_lucie = "À la souris : clique sur une carte, puis sur sa cible ; un double-clic envoie une carte sur sa meilleure cible. Clique sur l'emplacement de redistribution pour distribuer à nouveau les éventails."
-mouse_monte_carlo = "À la souris : clique sur une carte, puis sur une voisine compatible ; un double-clic retire une paire s'il n'y a qu'un choix. Clique sur la pioche ou sur Resserrer pour resserrer les cartes."
+mouse_monte_carlo = "À la souris : clique sur une carte, puis sur une voisine compatible ; un double-clic retire une paire s'il n'y a qu'un choix, et dans Monte Carlo Treize un roi part d'un seul clic. Clique sur la pioche ou sur Resserrer pour resserrer les cartes."
 
 [klondike]
 goal = "Déplace les 52 cartes sur les quatre fondations. Chaque fondation est construite par couleur, de l'as au roi."
@@ -210,13 +210,14 @@ tips_1 = "Dégage les as enterrés et les cartes basses avant de dépenser une r
 tips_2 = "Bloqué ? Appuie sur {hint} pour un conseil, ou sur {undo} pour annuler un coup."
 
 [monte_carlo]
-goal = "Retire les 52 cartes par paires voisines de même rang."
+goal = "Retire les 52 cartes par paires voisines. Monte Carlo retire les paires de même rang ; Monte Carlo Treize retire les paires totalisant 13, et un roi seul."
 layout_1 = "Vingt-cinq cartes face visible forment une grille 5x5. Les 27 autres cartes attendent face cachée dans la pioche."
 layout_2 = "Les paires retirées s'empilent à côté de la grille. Il n'y a pas de défausse et un seul passage dans la pioche."
-moves_1 = "Choisis n'importe quelle carte, puis une carte voisine de même rang pour retirer les deux. Deux cartes se touchent horizontalement, verticalement ou en diagonale."
+moves_1 = "Dans Monte Carlo, choisis une carte voisine de même rang pour retirer les deux. Dans Monte Carlo Treize, choisis une carte voisine pour que la somme vaille 13 ; un roi est retiré seul d'un seul choix. Deux cartes se touchent horizontalement, verticalement ou en diagonale."
 moves_2 = "Dès qu'au moins une paire est retirée, appuie sur {stock} ou clique sur la pioche ou le bouton Resserrer pour resserrer les cartes."
 moves_3 = "Resserrer décale les cartes restantes dans l'ordre de lecture (de gauche à droite, ligne par ligne) et comble les cases libres à la fin depuis la pioche."
 moves_4 = "Une fois la pioche vide, tu peux encore resserrer les cartes restantes pour les rapprocher, jusqu'à retirer les 52 cartes ou ne plus avoir de paire voisine."
 tips_1 = "Avant de resserrer, vérifie si retirer une paire de plus rapprochera une autre paire après le décalage."
-tips_2 = "Quand trois cartes de même rang se touchent, choisis la paire qui laissera la troisième près d'une quatrième après avoir resserré."
+tips_2 = "Dans Monte Carlo, quand trois cartes de même rang se touchent, choisis la paire qui laissera la troisième près d'une quatrième après avoir resserré."
 tips_3 = "Bloqué ? Appuie sur {hint} pour un indice, ou sur {undo} pour annuler un coup."
+tips_4 = "Dans Monte Carlo Treize, un roi part toujours aussitôt. Si une carte a deux voisines qui font 13 avec elle, réfléchis à la paire que le resserrage rapprochera le mieux."
