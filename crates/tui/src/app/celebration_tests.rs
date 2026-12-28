@@ -27,31 +27,34 @@ fn app_with(
     let mut memory = MemoryStorage::new();
     memory.settings = Some(settings);
     let storage = Rc::new(RefCell::new(memory));
-    App::new(Deps {
-        storage: Box::new(SharedStorage(storage)),
-        audio,
-        clipboard: Box::new(NullClipboard),
-        exporter: Box::new(NullExporter),
-        caps: TRUE_COLOR,
-        seeds: Box::new(move || {
-            let next = deal_calls.get() + 1;
-            deal_calls.set(next);
-            next
-        }),
-        unix_ms: Box::new(|| 0),
-        celebration_seed,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: sound_styles(),
-        user_theme: UserTheme::Missing,
-        solver: Box::new(NullSolver::default()),
-        display: DisplayDeps::none(),
-        version: TEST_VERSION,
-        zone: Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    })
+    App::new(
+        Deps {
+            storage: Box::new(SharedStorage(storage)),
+            audio,
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(move || {
+                let next = deal_calls.get() + 1;
+                deal_calls.set(next);
+                next
+            }),
+            unix_ms: Box::new(|| 0),
+            celebration_seed,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: TEST_VERSION,
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        crate::clock::Instant::now(),
+    )
 }
 
 fn trigger_win(app: &mut App) -> CelebrationId {

@@ -180,30 +180,33 @@ impl Harness {
         let exporter = Rc::new(RefCell::new(ExporterLog::default()));
         let solver = Rc::new(RefCell::new(StubState::default()));
         let mut next_seed = 41_u64;
-        let app = App::new(Deps {
-            storage: Box::new(SharedStorage(Rc::clone(&storage))),
-            audio: Box::new(RecordingAudio(Rc::clone(&audio))),
-            clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
-            exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
-            caps,
-            seeds: Box::new(move || {
-                next_seed += 1;
-                next_seed
-            }),
-            unix_ms: Box::new(|| 0),
-            celebration_seed: 0,
-            start_seed,
-            start_game,
-            start_locale,
-            start_ascii,
-            sound_styles: super::sound_styles(),
-            user_theme,
-            solver: Box::new(StubSolver(Rc::clone(&solver))),
-            display: display.unwrap_or_else(DisplayDeps::none),
-            version: TEST_VERSION,
-            zone,
-            catalog: oxysol_core::Catalog::STANDARD,
-        });
+        let app = App::new(
+            Deps {
+                storage: Box::new(SharedStorage(Rc::clone(&storage))),
+                audio: Box::new(RecordingAudio(Rc::clone(&audio))),
+                clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+                exporter: Box::new(RecordingExporter(Rc::clone(&exporter))),
+                caps,
+                seeds: Box::new(move || {
+                    next_seed += 1;
+                    next_seed
+                }),
+                unix_ms: Box::new(|| 0),
+                celebration_seed: 0,
+                start_seed,
+                start_game,
+                start_locale,
+                start_ascii,
+                sound_styles: super::sound_styles(),
+                user_theme,
+                solver: Box::new(StubSolver(Rc::clone(&solver))),
+                display: display.unwrap_or_else(DisplayDeps::none),
+                version: TEST_VERSION,
+                zone,
+                catalog: oxysol_core::Catalog::STANDARD,
+            },
+            Instant::now(),
+        );
         Self {
             now: app.now(),
             app,

@@ -381,31 +381,34 @@ fn entering_and_leaving_the_board_updates_audio_in_game_state() {
     }
 
     let states = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
-    let mut app = App::new(Deps {
-        storage: Box::new(MemoryStorage::new()),
-        audio: Box::new(TrackInGame(std::rc::Rc::clone(&states))),
-        clipboard: Box::new(NullClipboard),
-        exporter: Box::new(NullExporter),
-        caps: TerminalCaps {
-            color: crate::caps::ColorDepth::TrueColor,
-            unicode: true,
-            remote: false,
+    let mut app = App::new(
+        Deps {
+            storage: Box::new(MemoryStorage::new()),
+            audio: Box::new(TrackInGame(std::rc::Rc::clone(&states))),
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TerminalCaps {
+                color: crate::caps::ColorDepth::TrueColor,
+                unicode: true,
+                remote: false,
+            },
+            seeds: Box::new(|| 1),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: TEST_VERSION,
+            zone: crate::app::Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
         },
-        seeds: Box::new(|| 1),
-        unix_ms: Box::new(|| 0),
-        celebration_seed: 0,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: sound_styles(),
-        user_theme: UserTheme::Missing,
-        solver: Box::new(NullSolver::default()),
-        display: DisplayDeps::none(),
-        version: TEST_VERSION,
-        zone: crate::app::Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    });
+        crate::clock::Instant::now(),
+    );
     assert_eq!(*states.borrow(), vec![false]);
     app.apply(Effect::Start {
         variant: FIRST_VARIANT,

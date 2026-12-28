@@ -38,7 +38,7 @@ mod window_views;
 mod winnable;
 mod zoom;
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use oxysol_core::Session;
 use ratatui::Frame;
@@ -56,7 +56,7 @@ pub use self::state::{BoardScreen, Start};
 pub use self::winnable::{Question, WorkTarget};
 use super::{Effect, ViewCtx};
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
-use crate::clock::GameClock;
+use crate::clock::{GameClock, Instant};
 use crate::dialog::DialogRequest;
 use crate::settings::Aid;
 use crate::solver::DealCheck;
@@ -72,11 +72,6 @@ fn toggle_guide(ctx: &ViewCtx<'_>) -> Effect {
 }
 
 impl BoardScreen {
-    /// A board without a game.
-    pub fn new() -> Self {
-        Self::default()
-    }
-
     /// Takes over `session`, continuing from `elapsed`, and starts the clock at `now`.
     /// `undo_allowed` is the undo mode of the game: `false` rejects undo and redo.
     pub fn begin(&mut self, session: Session, start: Start, now: Instant) {

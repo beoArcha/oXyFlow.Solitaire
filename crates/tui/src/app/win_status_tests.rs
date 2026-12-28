@@ -62,30 +62,33 @@ fn setup(initial: AudioStatus) -> StatusApp {
     let storage = Rc::new(RefCell::new(memory));
     let status = Rc::new(Cell::new(initial));
     let stopped = Rc::new(RefCell::new(Vec::new()));
-    let app = App::new(Deps {
-        storage: Box::new(SharedStorage(Rc::clone(&storage))),
-        audio: Box::new(StatusAudio {
-            status: Rc::clone(&status),
-            stopped: Rc::clone(&stopped),
-        }),
-        clipboard: Box::new(NullClipboard),
-        exporter: Box::new(NullExporter),
-        caps: TRUE_COLOR,
-        seeds: Box::new(|| 1),
-        unix_ms: Box::new(|| 0),
-        celebration_seed: 0,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: sound_styles(),
-        user_theme: UserTheme::Missing,
-        solver: Box::new(NullSolver::default()),
-        display: DisplayDeps::none(),
-        version: "0.6.0-test",
-        zone: Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    });
+    let app = App::new(
+        Deps {
+            storage: Box::new(SharedStorage(Rc::clone(&storage))),
+            audio: Box::new(StatusAudio {
+                status: Rc::clone(&status),
+                stopped: Rc::clone(&stopped),
+            }),
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(|| 1),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: "0.6.0-test",
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        Instant::now(),
+    );
     (app, storage, status, stopped, Instant::now())
 }
 

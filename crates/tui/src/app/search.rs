@@ -2,10 +2,9 @@
 //! asks the solver about up to [`SEED_CAP`] fresh seeds, stops at the first that is proven
 //! winnable and, when the cap is reached, keeps the first seed that stayed unknown as a candidate.
 
-use std::time::Instant;
-
 use oxysol_core::{GameOptions, Move, Variant};
 
+use crate::clock::Instant;
 use crate::solver::{Answer, Proof, Win};
 use crate::widgets::overlay::SearchProgress;
 use crate::widgets::solver_work::SolverWorkWidget;

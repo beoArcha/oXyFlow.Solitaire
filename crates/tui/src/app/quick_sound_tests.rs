@@ -270,27 +270,30 @@ fn o_enter_mutes_and_o_enter_again_restores_the_level() {
 fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_aura() {
     let storage = Rc::new(RefCell::new(MemoryStorage::new()));
     let clipboard = Rc::new(RefCell::new(ClipboardLog::default()));
-    let mut app = App::new(Deps {
-        storage: Box::new(SharedStorage(Rc::clone(&storage))),
-        audio: Box::new(NullAudio::new(AudioStatus::NoDevice)),
-        clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
-        exporter: Box::new(NullExporter),
-        caps: TRUE_COLOR,
-        seeds: Box::new(|| 5),
-        unix_ms: Box::new(|| 0),
-        celebration_seed: 0,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: sound_styles(),
-        user_theme: crate::theme::UserTheme::Missing,
-        solver: Box::new(StubSolver(Rc::new(RefCell::new(StubState::default())))),
-        display: DisplayDeps::none(),
-        version: crate::test_support::TEST_VERSION,
-        zone: Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    });
+    let mut app = App::new(
+        Deps {
+            storage: Box::new(SharedStorage(Rc::clone(&storage))),
+            audio: Box::new(NullAudio::new(AudioStatus::NoDevice)),
+            clipboard: Box::new(RecordingClipboard(Rc::clone(&clipboard))),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(|| 5),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: crate::theme::UserTheme::Missing,
+            solver: Box::new(StubSolver(Rc::new(RefCell::new(StubState::default())))),
+            display: DisplayDeps::none(),
+            version: crate::test_support::TEST_VERSION,
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        std::time::Instant::now(),
+    );
     app.apply(Effect::Start {
         variant: KLONDIKE,
         seed: Some(5),

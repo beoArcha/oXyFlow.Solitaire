@@ -393,29 +393,32 @@ fn g_and_v_save_immediately_and_survive_a_restart() {
     }));
     let clipboard = std::rc::Rc::new(std::cell::RefCell::new(ClipboardLog::default()));
     let audio = std::rc::Rc::new(std::cell::RefCell::new(AudioLog::default()));
-    let mut restarted = App::new(Deps {
-        storage: Box::new(SharedStorage(std::rc::Rc::clone(&storage))),
-        audio: Box::new(RecordingAudio(audio)),
-        clipboard: Box::new(RecordingClipboard(clipboard)),
-        exporter: Box::new(NullExporter),
-        caps: TRUE_COLOR,
-        seeds: Box::new(|| 5),
-        unix_ms: Box::new(|| 0),
-        celebration_seed: 0,
-        start_seed: None,
-        start_game: None,
-        start_locale: None,
-        start_ascii: false,
-        sound_styles: sound_styles(),
-        user_theme: UserTheme::Missing,
-        solver: Box::new(StubSolver(std::rc::Rc::new(std::cell::RefCell::new(
-            StubState::default(),
-        )))),
-        display: DisplayDeps::none(),
-        version: TEST_VERSION,
-        zone: Zone::Utc,
-        catalog: oxysol_core::Catalog::STANDARD,
-    });
+    let mut restarted = App::new(
+        Deps {
+            storage: Box::new(SharedStorage(std::rc::Rc::clone(&storage))),
+            audio: Box::new(RecordingAudio(audio)),
+            clipboard: Box::new(RecordingClipboard(clipboard)),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(|| 5),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: UserTheme::Missing,
+            solver: Box::new(StubSolver(std::rc::Rc::new(std::cell::RefCell::new(
+                StubState::default(),
+            )))),
+            display: DisplayDeps::none(),
+            version: TEST_VERSION,
+            zone: Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        crate::clock::Instant::now(),
+    );
     restarted.apply(Effect::Resume);
     assert!(!restarted.settings().guide_panel);
     assert!(!restarted.settings().moves_panel);

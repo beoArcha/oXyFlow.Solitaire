@@ -12,7 +12,7 @@ use crate::action::{
     Action, BoardInput, GameSelectInput, MainMenuInput, Screen, SettingsInput, StatsInput,
 };
 use crate::audio::SoundCue;
-use crate::clock::Zone;
+use crate::clock::{Instant, Zone};
 use crate::effect::Effect;
 use crate::screens::achievements::AchievementsScreen;
 use crate::screens::board::BoardScreen;
@@ -54,11 +54,12 @@ impl Screens {
         version: &'static str,
         zone: Zone,
         catalog: Catalog,
+        now: Instant,
     ) -> Self {
         Self {
             menu: MainMenu::start(start_seed, version, catalog),
             select: GameSelect::new(catalog),
-            board: BoardScreen::new(),
+            board: BoardScreen::new(now),
             settings: SettingsScreen::new(),
             stats: StatsScreen::new(zone, catalog),
             achievements: AchievementsScreen::new(zone),
@@ -322,7 +323,13 @@ mod tests {
 
     #[test]
     fn every_screen_dispatches_through_active_and_active_mut() {
-        let mut screens = Screens::new(None, "0.7.0-test", Zone::Utc, Catalog::STANDARD);
+        let mut screens = Screens::new(
+            None,
+            "0.7.0-test",
+            Zone::Utc,
+            Catalog::STANDARD,
+            Instant::now(),
+        );
         for screen in every_screen() {
             let active = screens.active(screen);
             assert_eq!(active.scope(), screen);

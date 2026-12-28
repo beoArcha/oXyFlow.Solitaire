@@ -26,6 +26,7 @@ fn place_for(screen: Screen) -> Place {
         "",
         crate::app::Zone::Utc,
         oxysol_core::Catalog::STANDARD,
+        crate::clock::Instant::now(),
     );
     Place {
         screen,

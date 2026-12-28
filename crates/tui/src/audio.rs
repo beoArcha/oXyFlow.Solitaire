@@ -10,9 +10,10 @@ pub use genres::{MusicGenre, MusicGenres, MusicPlace};
 pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
 pub use sample::SoundSample;
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::celebration::CelebrationId;
+use crate::clock::Instant;
 
 /// A semantic sound event. Cues duplicate visible feedback and never replace it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

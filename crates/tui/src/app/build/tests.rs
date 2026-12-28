@@ -3,13 +3,20 @@
 use oxysol_core::{FreeCellRules, Session, Variant};
 use tracing::Level;
 
-use crate::audio::AudioStatus;
+use crate::app::{App, Deps, DisplayDeps};
+use crate::audio::{AudioStatus, NullAudio};
+use crate::clipboard::NullClipboard;
+use crate::clock::{Clock, VirtualClock};
+use crate::export::NullExporter;
 use crate::glyphs::GlyphMode;
+use crate::screens::board::BoardScreen;
 use crate::settings::Settings;
 use crate::settings::defaults::sound::TIMBRE;
+use crate::solver::NullSolver;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, capture_logs};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, capture_logs, sound_styles};
+use crate::theme::UserTheme;
 
 #[test]
 fn startup_summary_logs_audio_terminal_font_and_saved_game_absence() {
@@ -166,4 +173,39 @@ fn a_new_player_keeps_the_new_defaults_after_the_first_game() {
     };
     let second = Harness::with(storage, TRUE_COLOR, 120, 40);
     assert_eq!(second.app.settings(), &new);
+}
+
+#[test]
+fn app_and_a_new_board_take_the_time_from_the_caller() {
+    let base = crate::clock::Instant::now();
+    let clock = VirtualClock::from_instant(base);
+    let board = BoardScreen::new(clock.now());
+    assert_eq!(board.work_now(), base);
+
+    let app = App::new(
+        Deps {
+            storage: Box::new(MemoryStorage::new()),
+            audio: Box::new(NullAudio::new(AudioStatus::NotBuilt)),
+            clipboard: Box::new(NullClipboard),
+            exporter: Box::new(NullExporter),
+            caps: TRUE_COLOR,
+            seeds: Box::new(|| 1),
+            unix_ms: Box::new(|| 0),
+            celebration_seed: 0,
+            start_seed: None,
+            start_game: None,
+            start_locale: None,
+            start_ascii: false,
+            sound_styles: sound_styles(),
+            user_theme: UserTheme::Missing,
+            solver: Box::new(NullSolver::default()),
+            display: DisplayDeps::none(),
+            version: crate::test_support::TEST_VERSION,
+            zone: crate::app::Zone::Utc,
+            catalog: oxysol_core::Catalog::STANDARD,
+        },
+        clock.now(),
+    );
+    assert_eq!(app.now(), base);
+    assert_eq!(app.board().work_now(), base);
 }

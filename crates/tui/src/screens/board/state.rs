@@ -2,7 +2,7 @@
 //! last draw left, and the plain reads and small updates the application makes on them. The
 //! behaviour is in `mod.rs` and its sibling modules.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use oxysol_core::{Move, PileRef, Session};
 use ratatui::layout::Rect;
@@ -17,7 +17,7 @@ use super::win_told::WinPart;
 use super::winnable::{Question, WorkTarget};
 use crate::audio::SoundCue;
 use crate::caps::ColorDepth;
-use crate::clock::GameClock;
+use crate::clock::{GameClock, Instant};
 use crate::game_ui::family_ui;
 use crate::layout::{self, BoardGeometry};
 use crate::screens::ViewCtx;
@@ -150,8 +150,9 @@ pub struct BoardScreen {
     pub(super) moves_map: PanelMap,
 }
 
-impl Default for BoardScreen {
-    fn default() -> Self {
+impl BoardScreen {
+    /// A board without a game, its solver work clock at `now`.
+    pub fn new(now: Instant) -> Self {
         Self {
             session: None,
             game_id: None,
@@ -176,7 +177,7 @@ impl Default for BoardScreen {
             work_started: None,
             deal_started: None,
             here_started: None,
-            work_now: Instant::now(),
+            work_now: now,
             work_frame: 0,
             work_hits: WorkHits::default(),
             work_stop: None,
@@ -276,6 +277,11 @@ impl BoardScreen {
     /// Playing time up to `now`.
     pub fn elapsed(&self, now: Instant) -> Duration {
         self.clock.elapsed(now)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn work_now(&self) -> Instant {
+        self.work_now
     }
 
     /// Whether the clock is counting.

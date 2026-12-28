@@ -1,12 +1,11 @@
 //! A move played by its snapshot code: the shell refuses what stands in the way, then the
 //! board plays the move along the path of a move of the hand.
 
-use std::time::Instant;
-
 use thiserror::Error;
 
 use super::{App, Modal};
 use crate::action::Screen;
+use crate::clock::Instant;
 use crate::effect::Effect;
 use crate::screens::board::PlayError;
 use crate::widgets::overlay::TextDialog;

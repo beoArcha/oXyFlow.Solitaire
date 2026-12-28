@@ -3,7 +3,7 @@
 //! key plays them at once. Every move goes through `play_from`, so the history and the statistics see it.
 
 use std::collections::VecDeque;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use oxysol_core::Move;
 
@@ -12,6 +12,7 @@ use super::guidance::{self, Part};
 use super::status;
 use crate::action::{BoardCommand, BoardInput};
 use crate::audio::SoundCue;
+use crate::clock::Instant;
 use crate::screens::Effect;
 use crate::storage::counters::MoveSource;
 

@@ -205,36 +205,39 @@ impl Harness {
         };
         let mut display = DisplayDeps::none();
         display.facts.kind = setup.terminal;
-        let mut app = App::new(Deps {
-            storage: Box::new(storage),
-            audio: Box::new(RecordingAudio::new(&sound, setup.pieces)),
-            clipboard,
-            exporter,
-            caps: setup.caps,
-            seeds: setup.fresh_seeds,
-            unix_ms: Box::new(|| 0),
-            celebration_seed: 0,
-            start_seed: setup.start_seed,
-            start_game: setup.start_game,
-            start_locale: setup.start_locale,
-            start_ascii: setup.start_ascii,
-            sound_styles: vec![
-                StyleInfo {
-                    id: "default".to_owned(),
-                    name: "Default".to_owned(),
-                },
-                StyleInfo {
-                    id: "retro".to_owned(),
-                    name: "Retro".to_owned(),
-                },
-            ],
-            user_theme: setup.user_theme,
-            solver,
-            display,
-            version: env!("OXYSOL_VERSION"),
-            zone: setup.zone,
-            catalog: oxysol_core::Catalog::STANDARD,
-        });
+        let mut app = App::new(
+            Deps {
+                storage: Box::new(storage),
+                audio: Box::new(RecordingAudio::new(&sound, setup.pieces)),
+                clipboard,
+                exporter,
+                caps: setup.caps,
+                seeds: setup.fresh_seeds,
+                unix_ms: Box::new(|| 0),
+                celebration_seed: 0,
+                start_seed: setup.start_seed,
+                start_game: setup.start_game,
+                start_locale: setup.start_locale,
+                start_ascii: setup.start_ascii,
+                sound_styles: vec![
+                    StyleInfo {
+                        id: "default".to_owned(),
+                        name: "Default".to_owned(),
+                    },
+                    StyleInfo {
+                        id: "retro".to_owned(),
+                        name: "Retro".to_owned(),
+                    },
+                ],
+                user_theme: setup.user_theme,
+                solver,
+                display,
+                version: env!("OXYSOL_VERSION"),
+                zone: setup.zone,
+                catalog: oxysol_core::Catalog::STANDARD,
+            },
+            Instant::now(),
+        );
         let (columns, rows) = setup.size;
         let mut terminal = Terminal::new(TestBackend::new(columns, rows))
             .expect("the harness terminal is created");

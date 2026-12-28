@@ -3,10 +3,9 @@
 //! counts their answers; `App` submits the queries, stores each proof on its history row and
 //! reports the answers back here.
 
-use std::time::Instant;
-
 use super::{Notice, StatsScreen};
 use crate::action::WorkCommand;
+use crate::clock::Instant;
 use crate::effect::CheckTarget;
 use crate::input::primary_key;
 use crate::screens::Effect;

@@ -95,27 +95,30 @@ impl TestApp {
         start_seed: Option<u64>,
         user_theme: UserTheme,
     ) -> Self {
-        let app = App::new(Deps {
-            storage,
-            audio,
-            clipboard: Box::new(NullClipboard),
-            exporter: Box::new(NullExporter),
-            caps: CAPS,
-            seeds: Box::new(move || seed),
-            unix_ms: Box::new(|| 0),
-            celebration_seed: CELEBRATION_SEED,
-            start_seed,
-            start_game: None,
-            start_locale: None,
-            start_ascii: false,
-            sound_styles: style_list(),
-            user_theme,
-            solver,
-            display: DisplayDeps::none(),
-            version: VERSION,
-            zone: Zone::Utc,
-            catalog: oxysol_core::Catalog::STANDARD,
-        });
+        let app = App::new(
+            Deps {
+                storage,
+                audio,
+                clipboard: Box::new(NullClipboard),
+                exporter: Box::new(NullExporter),
+                caps: CAPS,
+                seeds: Box::new(move || seed),
+                unix_ms: Box::new(|| 0),
+                celebration_seed: CELEBRATION_SEED,
+                start_seed,
+                start_game: None,
+                start_locale: None,
+                start_ascii: false,
+                sound_styles: style_list(),
+                user_theme,
+                solver,
+                display: DisplayDeps::none(),
+                version: VERSION,
+                zone: Zone::Utc,
+                catalog: oxysol_core::Catalog::STANDARD,
+            },
+            Instant::now(),
+        );
         let now = app.now();
         Self { app, now }
     }
