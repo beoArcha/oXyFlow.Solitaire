@@ -70,7 +70,7 @@ last column names what else changes it. Low vision and the Monochrome mode can c
 | `Text` | Primary text on Background and Surface | Text | everywhere | — |
 | `TextMuted` | Secondary text | Text | key lines, notes, blocked rows and controls, moves that cannot be made, unearned achievements (`screens/achievements.rs`) | — |
 | `Accent` | Titles and highlights | Highlight | titles, headings, header row, logo, keys in footers, button labels, active tab, scroll thumb, win picture | color vision |
-| `Border` | Border of an unfocused element | Structure | side panels, rules between sections, field frame (`widgets/edge.rs`), low-vision banner | — |
+| `Border` | Border of an unfocused element | Structure | side panels, rules between sections, field frame (`widgets/edge.rs`), box of an offer in the main menu | — |
 | `BorderFocus` | Border of the focused element | **Meaning** (focus) | focused card (`Mark::token`), dialogs, docked help, language list, focused banner | color vision |
 | `FocusFg`, `FocusBg` | Text and background of the focused list item | **Meaning** (focus) | lists, settings rows, seed field, sliders of dialogs, focused buttons | color vision |
 | `Error` | Error text | **Meaning** (error) | last event (`event_token` in `screens/board/controls.rs`), seed, statistics, achievements load failure (`screens/achievements.rs`), `widgets/too_small.rs` | color vision |
@@ -237,7 +237,7 @@ No `ITALIC` and no `DIM` is used.
 | **BOLD** | Rank and suit row in the centre of a 9×7 card | `widgets/card/face.rs` |
 | BOLD | Headings of side panels, help, rules, command line, docked help and game list | `widgets/guide/mod.rs`, `widgets/overlay/`, `screens/game_select/list.rs` |
 | BOLD | Keys in the guide and moves in the list that work now | `widgets/guide/keys.rs`, `widgets/moves.rs` |
-| BOLD | Frame of the low-vision banner when it has the focus | `screens/main_menu/banner.rs` |
+| BOLD | Frame of the offer in the main menu when it has the focus | `screens/main_menu/banner.rs` |
 | BOLD | In Low vision: text of face-up cards, focus and target frames, target marks, auras | `widgets/card/mod.rs`, `widgets/aura.rs` |
 | **BOLD and REVERSED** | Focused button of dialogs, banner and docked help; title of the docked help when it has the focus | `Theme::focused_button`, `widgets/overlay/dock/dock_view.rs` |
 | **BOLD and UNDERLINED** | Active tab | `Theme::active_tab` |
@@ -336,7 +336,7 @@ the window in `BoardScreen::screen`; every draw sets it first, so its start valu
 | Quick options | 74 / 76 / 84 / 92 columns | `QuickOptionsScale`, `widgets/overlay/quick_options.rs` |
 | Player | width of its widest line (the table, the playing line, the rows Sound style and Sound or the line of keys), the rows Sound style and Sound under the list, one row for the line of keys above the buttons, at least one row of the list, and as many as fit above and below one free row; then it scrolls | `widgets/overlay/player_window/view.rs` |
 | Win screen | section 8 | `widgets/overlay/win_layout.rs` |
-| Low-vision banner | 4 rows, at most 78 columns | `screens/main_menu/banner.rs` |
+| Box of an offer (low vision, a season) | 3 rows and those of its wrapped words, at most 78 columns | `screens/main_menu/banner.rs` |
 | Last event in the controls strip | 42 columns with its sign (`EVENT_WIDTH`), at most half the row | `screens/board/controls.rs` |
 | Seed field | 22 columns (`FIELD_WIDTH`), 32 characters (`MAX_LENGTH`) | `screens/main_menu/seed.rs` |
 | Statistics list | at least 4 rows (`MIN_LIST_ROWS`) beside 9 fixed rows (`FIXED_ROWS`) | `screens/stats/view.rs` |
@@ -387,7 +387,7 @@ The sets are the constants `UNICODE` and `ASCII` in `glyphs.rs`. `every_unicode_
 | `proof_winnable`, `proof_unwinnable`, `proof_unknown`, `proof_unchecked` | √, ×, `?`, · | `+`, `x`, `?`, `.` | result of the solver in the statistics and in the facts `This deal` and `From here` of the board (O-115) |
 | `star` | `*` | `*` | popular game |
 | `favourite`, `not_favourite` | ♥, · | `!`, `.` | favourite game |
-| `border` | plain line | not used | frame of the low-vision banner |
+| `border` | plain line | not used | frame of the offer in the main menu |
 
 Not fields of `Glyphs`: the sign of the last event, √ / × (ASCII `+` / `x`, `event_sign` in `screens/board/controls.rs`), and the
 mark • (`o`) of a key that works now (`available_mark` in `widgets/guide/mod.rs`).
@@ -493,9 +493,9 @@ typed number field receives it as text.
 | Player window | opens the player window, which also changes Sound style and Sound; the window names `t` on Sound style and its key line names the remaining keys | tab Sound, last row; needs no sound output, the window says why nothing can be heard | `widgets/overlay/player_window.rs` | nothing |
 | Auto-finish | on / off | tabs Popular and Gameplay; a forced win plays out | `settings.rs` | own setting (gameplay) |
 | Guide | on / off | tab Gameplay; beside the board when wide enough | `settings.rs` | own setting (guide panel) |
-| Seasons to ask about | Local, All | tab Seasons; stored, nothing acts on it yet | `settings/seasons/choice.rs`; `screens/settings/season_rows.rs` | own setting (`seasons_asked`) |
+| Seasons to ask about | Local, All | tab Seasons; limits the questions about a beginning and the automatic beginnings, never the end | `settings/seasons/choice.rs`; `screens/settings/season_rows.rs` | own setting (`seasons_asked`) |
 | All seasons at once | Ask, Automatic, Off (`Mixed` while the seasons differ) | tab Seasons; sets the beginning of every season, turns none on or off | `screens/settings/season_rows.rs` | the seasons |
-| One row for each season | a button On / Off, and for its beginning Ask, Automatic, Off | tab Seasons; the row shows the days of the season, the description what it changes. Nothing acts on the beginning yet | `settings/seasons.rs` (`SEASONS`); `screens/settings/season_rows.rs` | own setting (`seasons`) |
+| One row for each season | a button On / Off, and for its beginning Ask, Automatic, Off | tab Seasons; the row shows the days of the season, the description what it changes. The main menu asks about a season or turns it on by its date | `settings/seasons.rs` (`SEASONS`); `screens/settings/season_rows.rs` | own setting (`seasons`) |
 
 The other rows that change the look:
 

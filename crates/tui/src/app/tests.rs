@@ -284,6 +284,9 @@ fn setup_screen_for_action(screen: Screen, action: Action) -> (Harness, Rc<Cell<
     let samples = Rc::new(Cell::new(0));
     let mut h = match screen {
         Screen::Stats => Harness::with(stats_history(6), TRUE_COLOR, 130, 40),
+        Screen::MainMenu if matches!(action, Action::Menu(_)) => {
+            super::season_calendar_tests::in_season()
+        }
         _ => Harness::with(MemoryStorage::new(), TRUE_COLOR, 130, 40),
     };
     match screen {

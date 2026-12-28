@@ -3,11 +3,14 @@
 use std::path::Path;
 
 use oxysol_tui::Settings;
+use oxysol_tui::settings::seasons::Seasons;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::error::Fault;
 use super::{SqliteStorage, schema, settings_merge, settings_read};
 
+/// The key of the seasons in the stored settings.
+const SEASONS_KEY: &str = "seasons";
 const SETTINGS_JSON_SQL: &str = "SELECT json FROM settings WHERE id = 1";
 
 /// The locale id saved in the settings at `file`, if any. Opens the database read-only and
@@ -49,6 +52,24 @@ pub(super) fn read(storage: &SqliteStorage) -> Result<Option<Settings>, Fault> {
     let kept = settings_read::sanitized(&value, &settings, &bad);
     storage.kept_settings.replace(Some(kept));
     Ok(Some(settings))
+}
+
+/// The seasons in the row now. The window takes them over, so they become its part `seasons` for the
+/// merge of its next save, and what another window answers after that is not undone. Every other
+/// setting stays as this window knew it.
+pub(super) fn read_seasons(storage: &SqliteStorage) -> Result<Option<Seasons>, Fault> {
+    let Some(text) = stored_json(&storage.conn)? else {
+        return Ok(None);
+    };
+    let value: serde_json::Value = serde_json::from_str(&text)?;
+    let (settings, _) = settings_read::read(&value)?;
+    if let Some(serde_json::Value::Object(kept)) = storage.kept_settings.borrow_mut().as_mut() {
+        kept.insert(
+            SEASONS_KEY.to_owned(),
+            serde_json::to_value(&settings.seasons)?,
+        );
+    }
+    Ok(Some(settings.seasons))
 }
 
 pub(super) fn write(storage: &mut SqliteStorage, settings: &Settings) -> Result<(), Fault> {

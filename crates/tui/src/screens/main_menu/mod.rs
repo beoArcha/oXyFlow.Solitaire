@@ -1,6 +1,6 @@
 //! The main menu: Resume (when a save exists), the new-game entries, Statistics, Achievements,
 //! Settings, How to play, Help and Quit, and the language selector in the top-left corner. Tab goes
-//! from the list to the low-vision offer, if it is shown, to the selector and back. "New game from seed" chooses the game first, then its seed on
+//! from the list to the offer under it, if one is shown, to the selector and back. "New game from seed" chooses the game first, then its seed on
 //! the seed screen (typed, a played seed, a random replay or one of the curated levels); the menu
 //! keeps that flow to itself and returns the chosen seed in `Effect::Start`. `--seed` opens the
 //! games dealt from that seed directly (`Stage::Games` with `Purpose::Play`).
@@ -10,6 +10,7 @@ mod banner;
 mod dev_state;
 mod input;
 mod items;
+mod offer;
 mod render;
 mod resume;
 mod seed;
@@ -36,6 +37,7 @@ use super::{Effect, ViewCtx};
 use crate::action::{Action, MainMenuInput, Nav, Screen};
 use crate::clock::Zone;
 use crate::i18n::Locale;
+use crate::settings::seasons::SeasonDue;
 use crate::settings::{GameGroup, Settings};
 use crate::storage::{GameRecord, StorageError};
 use crate::widgets::footer::{FooterMap, KeyHint};
@@ -71,7 +73,7 @@ pub(crate) const FOOTER: [KeyHint; 4] = [
 /// The keys after the arrows in the key line while the language selector has the focus.
 pub(crate) const SELECTOR_FOOTER: [KeyHint; 3] = [FOOTER[0], FOOTER[2], FOOTER[3]];
 
-/// The key line while a button of the low-vision offer has the focus. Esc returns to the items,
+/// The key line while a button of the offer under the list has the focus. Esc returns to the items,
 /// not out of the program; the Tab hint shows only while Tab goes straight to the language selector.
 pub(crate) const BANNER_FOOTER: [KeyHint; 4] = [
     (Action::Nav(Nav::Select), "help.action.select"),
@@ -84,7 +86,7 @@ pub(crate) const BANNER_FOOTER: [KeyHint; 4] = [
 pub(crate) const LANGUAGE_FOOTER: [KeyHint; 1] = [(Action::Nav(Nav::Back), "menu.footer.close")];
 
 /// Where the keyboard focus is on the item page: the language selector, the item list, or one of
-/// the buttons of the low-vision banner.
+/// the buttons of the offer under the list.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum MenuFocus {
     /// The language selector of the top-left corner.
@@ -114,6 +116,7 @@ pub struct MainMenu {
     footer: FooterMap,
     picker: LanguagePicker,
     banner: Banner,
+    season: Option<SeasonDue>,
     played: Played,
     other_pane_focused: bool,
     version: &'static str,
@@ -131,6 +134,7 @@ impl MainMenu {
             footer: FooterMap::default(),
             picker: LanguagePicker::default(),
             banner: Banner::default(),
+            season: None,
             played: Played::default(),
             other_pane_focused: false,
             version,
@@ -320,14 +324,6 @@ impl MainMenu {
             Stage::Seed(screen) => DevMainMenu::seed(screen.dev_state()),
         }
     }
-
-    /// The button of the banner that has the focus, if one does.
-    fn banner_focus(&self) -> Option<BannerButton> {
-        match self.focus {
-            MenuFocus::Banner(button) => Some(button),
-            MenuFocus::Items | MenuFocus::Language => None,
-        }
-    }
 }
 
 /// The effect of choosing `locale` in the selector: the same settings with the new language, which
@@ -354,6 +350,8 @@ mod footer_margin_tests;
 mod language_tests;
 #[cfg(test)]
 mod resume_tests;
+#[cfg(test)]
+mod season_offer_tests;
 #[cfg(test)]
 mod seed_flow_tests;
 #[cfg(test)]

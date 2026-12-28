@@ -121,5 +121,19 @@ not_now = "Teď ne"
 accepted_notice = "Slabý zrak je zapnutý. Změníte to v Nastavení, Vzhled."
 declined_notice = "Slabý zrak zůstává vypnutý. Zapnete ho v Nastavení, Vzhled."
 
+[season]
+begins = "Začala sezona {season}. Zapnout ji do {last}?"
+ends = "Sezona {season} skončila. Vypnout ji?"
+own_look = "Vše, co sezona změnila, se vrátí k vašim vlastním volbám."
+turn_on = "Zapnout"
+turn_off = "Vypnout"
+keep = "Ponechat"
+on_notice = "Sezona {season} je zapnutá do {last}. Vypnete ji v Nastavení, Sezony."
+later_notice = "Sezona {season} počká na příště. Zapnete ji kdykoli v Nastavení, Sezony."
+off_notice = "Sezona {season} je vypnutá. Vaše volby jsou zpět."
+kept_notice = "Sezona {season} zůstává zapnutá. Nabídka se zeptá znovu, až příště skončí."
+began_notice = "Začala sezona {season}. Zapnula se sama, do {last}."
+ended_notice = "Sezona {season} skončila a vypnula se. Vaše volby jsou zpět."
+
 [confirm]
 start_over_saved = "Vzdát rozehranou uloženou hru a rozdat novou?"

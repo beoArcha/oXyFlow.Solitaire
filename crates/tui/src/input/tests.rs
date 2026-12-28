@@ -100,7 +100,7 @@ fn screen_projections_accept_their_scope_and_reject_other_screens() {
                 assert_eq!(GameSelectInput::from_action(action), None);
                 assert_eq!(SettingsInput::from_action(action), None);
             }
-            Action::Work(WorkCommand::Stop) => {
+            Action::Work(WorkCommand::Stop) | Action::Menu(_) => {
                 assert_eq!(action.nav(), None);
                 assert_eq!(BoardInput::from_action(action), None);
                 assert_eq!(GameSelectInput::from_action(action), None);
@@ -129,6 +129,7 @@ fn screen_commands_stay_scoped_to_their_owning_screen_in_key_table() {
             Action::GameSelect(_) => Some(Screen::GameSelect),
             Action::Settings(_) => Some(Screen::Settings),
             Action::Stats(_) => Some(Screen::Stats),
+            Action::Menu(_) => Some(Screen::MainMenu),
             Action::Nav(_) | Action::Dock(_) | Action::Work(_) => None,
         };
         if let Some(owner) = expected_owner {

@@ -297,10 +297,6 @@ fn check_long_list(locale: Locale, caps: TerminalCaps) {
             contains_wrapped(&text, &drawn(&field.describe(FontFacts::default()))),
             "{text}"
         );
-        assert!(
-            text.contains(&drawn(&t("settings.seasons.not_yet"))),
-            "{text}"
-        );
         if let Field::Season(SeasonField::One(season)) = field {
             let ask = t(SeasonStart::Ask.label_key());
             let days = drawn(&days_text(season));

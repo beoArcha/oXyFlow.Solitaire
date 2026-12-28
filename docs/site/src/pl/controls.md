@@ -78,6 +78,7 @@
 
 ## Aplikacja
 
+- **y** — Zgoda na pytanie o sezon
 - **t** — Zatrzymaj solver (Gra, Statystyki)
 - **q** — Zakończ
 - **Ctrl+C** — Wyjście: pyta, naciśnij znów

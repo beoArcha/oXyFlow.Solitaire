@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{
 use ratatui::layout::Rect;
 
 use super::{App, Modal};
-use crate::action::{Action, BoardCommand, BoardInput, Nav, Screen, WorkCommand};
+use crate::action::{Action, BoardCommand, BoardInput, MenuCommand, Nav, Screen, WorkCommand};
 use crate::clock::Instant;
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::effect::Effect;
@@ -121,6 +121,7 @@ impl App {
         self.play_board_cues();
         self.dispatch_events();
         self.show_next_alert();
+        self.attend_seasons();
     }
 
     fn after_resize(&mut self, width: u16, height: u16) {
@@ -256,6 +257,9 @@ impl App {
                 | Nav::End
                 | Nav::ForceQuit => None,
             },
+            Action::Menu(MenuCommand::AcceptSeason) => self
+                .season_asked()
+                .map(|due| Effect::AnswerSeason { due, agreed: true }),
             Action::Dock(_)
             | Action::Board(_)
             | Action::GameSelect(_)

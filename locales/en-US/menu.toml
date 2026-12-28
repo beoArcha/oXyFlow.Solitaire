@@ -121,5 +121,19 @@ not_now = "Not now"
 accepted_notice = "Low vision is on. Change it in Settings, Display."
 declined_notice = "Low vision stays off. Turn it on in Settings, Display."
 
+[season]
+begins = "{season}: the season is here. Turn it on until {last}?"
+ends = "{season}: the season is over. Turn it off?"
+own_look = "Everything the season changed goes back to your own choices."
+turn_on = "Turn on"
+turn_off = "Turn off"
+keep = "Keep it on"
+on_notice = "{season} is on until {last}. Turn it off in Settings, Seasons."
+later_notice = "{season} stays off until next time. Turn it on any day in Settings, Seasons."
+off_notice = "{season} is off. Your own choices are back."
+kept_notice = "{season} stays on. The menu asks again when it is next over."
+began_notice = "The season is here: {season} is on by itself until {last}."
+ended_notice = "The season is over: {season} is off, your own choices are back."
+
 [confirm]
 start_over_saved = "Give up the unfinished game and deal a new one?"

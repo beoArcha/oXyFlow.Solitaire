@@ -108,3 +108,33 @@ fn the_default_beginning_replaces_the_stored_one() {
     window.save_settings(&back).expect("the defaults");
     assert_eq!(loaded(&home).seasons.start(WINTER), SeasonStart::Ask);
 }
+
+#[test]
+fn a_window_takes_over_the_seasons_of_another_one_and_nothing_else() {
+    let own = Settings::default();
+    let home = home_with(&own);
+    let (mut first, mut second) = (home.open(), home.open());
+    for window in [&first, &second] {
+        assert_eq!(window.load_settings().expect("load"), Some(own.clone()));
+    }
+    let on = Settings {
+        theme: ThemeId::Nord,
+        ..own.with_season(WINTER, true)
+    };
+    first.save_settings(&on).expect("the season goes on");
+    let seasons = second.stored_seasons().expect("read").expect("stored");
+    assert!(seasons.is_on(WINTER));
+
+    let off = on.with_season(WINTER, false);
+    first.save_settings(&off).expect("the season goes off");
+    let late = Settings {
+        guide_panel: false,
+        seasons,
+        ..own
+    };
+    second.save_settings(&late).expect("another change");
+    let both = loaded(&home);
+    assert!(!both.seasons.is_on(WINTER), "the later answer stays");
+    assert_eq!(both.theme, ThemeId::Nord);
+    assert!(!both.guide_panel);
+}

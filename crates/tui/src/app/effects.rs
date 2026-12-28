@@ -69,6 +69,7 @@ impl App {
                 }
             }
             Effect::Apply(settings) => self.apply_settings(settings),
+            Effect::AnswerSeason { due, agreed } => self.answer_season(due, agreed),
             Effect::ResetSettings => self.reset_settings(),
             Effect::Open(request) => {
                 let modal = self.build_modal(request);

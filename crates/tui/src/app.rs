@@ -100,6 +100,7 @@ pub struct App {
     settings: Settings,
     /// The look of the player below the seasons, while one is on.
     own_look: Option<Look>,
+    calendar: seasons::Calendar,
     locale_baseline: Option<Locale>,
     ascii_run: Option<ascii_run::AsciiRun>,
     theme: Theme,
@@ -302,6 +303,7 @@ mod quit;
 mod records;
 mod screen;
 mod search;
+mod seasons;
 #[cfg(feature = "dev")]
 pub mod snapshot;
 mod winnable;
@@ -335,6 +337,8 @@ mod quick_sound_tests;
 
 #[cfg(test)]
 mod records_tests;
+#[cfg(test)]
+mod season_calendar_tests;
 #[cfg(test)]
 mod seasons_tests;
 #[cfg(test)]

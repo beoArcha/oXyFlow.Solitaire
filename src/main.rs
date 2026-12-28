@@ -172,6 +172,7 @@ fn start(args: &Cli) -> Result<(), AppError> {
         caps,
         seeds: Box::new(seed::fresh),
         unix_ms: Box::new(oxysol::storage::now_millis),
+        seasons_follow_date: true,
         celebration_seed: seed::fresh(),
         start_seed: args.seed,
         start_game: args.game,

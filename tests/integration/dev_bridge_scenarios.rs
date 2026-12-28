@@ -135,9 +135,11 @@ fn a_baseline_scenario_runs_at_100x30_with_clean_manifest_and_identical_svgs() -
     let frames = manifest["frames"]
         .as_array()
         .ok_or("frames is not a list")?;
-    assert_eq!(frames.len(), 2);
-    assert_eq!(frames[0]["name"], "main-menu");
-    assert_eq!(frames[1]["name"], "language-list");
+    let names: Vec<_> = frames.iter().map(|frame| &frame["name"]).collect();
+    assert_eq!(
+        names,
+        ["main-menu", "language-list", "season-begins", "season-over"]
+    );
 
     for frame in frames {
         assert_eq!(frame["cols"], 100);

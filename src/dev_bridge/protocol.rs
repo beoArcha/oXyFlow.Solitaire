@@ -49,6 +49,8 @@ pub struct StartArgs {
     pub rows: Option<u16>,
     pub game: Option<String>,
     pub seed: Option<u64>,
+    /// The day the session starts on, `YYYY-MM-DD`; the seasons then follow the virtual clock.
+    pub date: Option<String>,
     /// Rule options of the dealt game: the saved names of the options it takes, with their values.
     pub options: Option<serde_json::Value>,
     /// Whether undo and redo are allowed in the dealt game (default `true`).

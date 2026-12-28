@@ -121,5 +121,19 @@ not_now = "Inte nu"
 accepted_notice = "Nedsatt syn är på. Ändra det i Inställningar, Utseende."
 declined_notice = "Nedsatt syn förblir av. Slå på det i Inställningar, Utseende."
 
+[season]
+begins = "Säsongen {season} är här. Slå på den till och med {last}?"
+ends = "Säsongen {season} är över. Slå av den?"
+own_look = "Allt som säsongen ändrade går tillbaka till dina egna val."
+turn_on = "Slå på"
+turn_off = "Slå av"
+keep = "Behåll"
+on_notice = "{season} är på till och med {last}. Slå av i Inställningar, Säsonger."
+later_notice = "{season} förblir av till nästa gång. Slå på när du vill i Inställningar, Säsonger."
+off_notice = "{season} är av. Dina egna val är tillbaka."
+kept_notice = "{season} förblir på. Menyn frågar igen när säsongen är över nästa gång."
+began_notice = "Säsongen är här: {season} slogs på av sig själv, till och med {last}."
+ended_notice = "Säsongen är över: {season} är av, dina egna val är tillbaka."
+
 [confirm]
 start_over_saved = "Ge upp det pågående sparade spelet och dela ut ett nytt?"

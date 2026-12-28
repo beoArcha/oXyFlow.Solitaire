@@ -10,6 +10,7 @@ use super::{
     Storage, StorageError,
 };
 use crate::settings::Settings;
+use crate::settings::seasons::Seasons;
 use crate::solver::Proof;
 
 /// Unix milliseconds in one minute; the double has no clock, so a new row's start time is
@@ -142,6 +143,11 @@ impl Storage for MemoryStorage {
         }
         self.check()?;
         Ok(self.settings.clone())
+    }
+
+    fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError> {
+        self.check()?;
+        Ok(self.settings.as_ref().map(|stored| stored.seasons.clone()))
     }
 
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError> {

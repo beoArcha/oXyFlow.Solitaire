@@ -27,7 +27,7 @@ impl MainMenu {
         if self.picker.is_open() {
             return;
         }
-        if !ctx.settings.low_vision_offered {
+        if self.offer(ctx.settings).is_some() {
             regions.button("banner.yes", self.banner.yes);
             regions.button("banner.not_now", self.banner.not_now);
         }

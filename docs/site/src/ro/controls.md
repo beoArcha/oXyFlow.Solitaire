@@ -78,6 +78,7 @@
 
 ## Aplicație
 
+- **y** — Acceptă întrebarea despre sezon
 - **t** — Oprește lucrul solverului (Joc, Statistici)
 - **q** — Ieșire
 - **Ctrl+C** — Ieșire: apasă de două ori

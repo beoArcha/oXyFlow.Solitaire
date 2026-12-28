@@ -46,11 +46,16 @@ pub(super) fn days_text(season: &Season) -> String {
     if season.first == season.last {
         return first;
     }
-    let last = day_text(season.last);
+    let last = last_day_text(season);
     tf(
         "settings.month.range",
         &[("first", &first), ("last", &last)],
     )
+}
+
+/// The last day of `season`.
+pub(crate) fn last_day_text(season: &Season) -> String {
+    day_text(season.last)
 }
 
 /// The label of a setting and the value a season gives it.
@@ -84,7 +89,7 @@ fn change_text(change: &SeasonChange) -> String {
 const MUSIC_KEY: &str = "settings.seasons.music";
 
 /// Everything that `season` changes: the names of the settings and the values they get.
-pub(super) fn changes_text(season: &Season) -> String {
+pub(crate) fn changes_text(season: &Season) -> String {
     let changes: Vec<String> = season.changes.iter().map(change_text).collect();
     changes.join("; ")
 }

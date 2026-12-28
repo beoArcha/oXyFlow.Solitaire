@@ -130,6 +130,7 @@ impl QuickButton {
                 Action::Nav(_)
                 | Action::Dock(_)
                 | Action::GameSelect(_)
+                | Action::Menu(_)
                 | Action::Settings(_)
                 | Action::Stats(_)
                 | Action::Work(_),

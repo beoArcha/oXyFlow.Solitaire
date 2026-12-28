@@ -120,5 +120,19 @@ not_now = "Ahora no"
 accepted_notice = "Baja visión activada. Cámbiala en Ajustes, Aspecto."
 declined_notice = "Baja visión sigue desactivada. Actívala en Ajustes, Aspecto."
 
+[season]
+begins = "Temporada {season}: ya está aquí. ¿Activar hasta el {last}?"
+ends = "La temporada {season} ha terminado. ¿Desactivarla?"
+own_look = "Todo lo que cambió la temporada vuelve a tus propias elecciones."
+turn_on = "Activar"
+turn_off = "Desactivar"
+keep = "Mantener"
+on_notice = "Temporada {season} activa hasta el {last}. Desactivar: Ajustes, Temporadas."
+later_notice = "Temporada {season}: hasta la próxima vez. Activar ya: Ajustes, Temporadas."
+off_notice = "Temporada {season} desactivada. Tus elecciones han vuelto."
+kept_notice = "La temporada {season} sigue activa. El menú preguntará tras su próximo final."
+began_notice = "Ha llegado la temporada {season}: se ha activado sola hasta el {last}."
+ended_notice = "La temporada {season} ha terminado: tus elecciones han vuelto."
+
 [confirm]
 start_over_saved = "¿Abandonar la partida guardada en curso y repartir una nueva?"

@@ -1,11 +1,6 @@
 //! The rows of the Seasons tab. Each season is one row with its days and two controls: a button that
 //! turns the season on or off now, and the choice for its beginning, which the arrows step.
 
-use ratatui::Frame;
-use ratatui::layout::{Alignment, Rect};
-use ratatui::text::Line;
-use ratatui::widgets::Paragraph;
-
 use super::change::cycle;
 use super::options::{Field, Step};
 use super::season_text::changes_text;
@@ -13,7 +8,6 @@ use super::sound_rows::switch_text;
 use super::tab_fields::Section;
 use super::tab_lines::Heading;
 use crate::i18n::{Locale, t};
-use crate::screens::ViewCtx;
 use crate::settings::Settings;
 use crate::settings::seasons::{SEASONS, Season, SeasonScope, SeasonStart, SeasonsAsked};
 
@@ -163,13 +157,6 @@ pub(super) fn heading_text(scope: SeasonScope) -> String {
         SeasonScope::International => t("settings.seasons.international").into_owned(),
         SeasonScope::Language(locale) => locale.own_name().to_uppercase(),
     }
-}
-
-/// Draws the note that the choices for the beginning do not work yet, so nobody waits for a
-/// question that does not come. It goes away together with the first question.
-pub(super) fn draw_note(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-    let line = Line::styled(t("settings.seasons.not_yet").into_owned(), ctx.theme.base());
-    frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), area);
 }
 
 /// A list of seasons that a test shows in place of the real one.

@@ -42,6 +42,7 @@ fn fixed_config(base: Instant) -> HeadlessConfig {
         version: TEST_VERSION,
         zone: Zone::Utc,
         base_time: Some(base),
+        start_date: None,
     }
 }
 

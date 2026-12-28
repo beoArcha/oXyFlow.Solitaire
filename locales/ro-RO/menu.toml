@@ -121,5 +121,19 @@ not_now = "Nu acum"
 accepted_notice = "Vederea scăzută este pornită. Schimb-o în Setări, Aspect."
 declined_notice = "Vederea scăzută rămâne oprită. Pornește-o în Setări, Aspect."
 
+[season]
+begins = "A venit sezonul {season}. Îl pornești până pe {last}?"
+ends = "Sezonul {season} s-a încheiat. Îl oprești?"
+own_look = "Tot ce a schimbat sezonul revine la alegerile tale."
+turn_on = "Pornește"
+turn_off = "Oprește"
+keep = "Păstrează"
+on_notice = "Sezonul {season} e pornit până pe {last}. Oprește-l în Setări, Sezoane."
+later_notice = "Sezonul {season} rămâne pe data viitoare. Pornește-l oricând în Setări, Sezoane."
+off_notice = "Sezonul {season} e oprit. Alegerile tale au revenit."
+kept_notice = "Sezonul {season} rămâne pornit. Meniul întreabă din nou după următorul final."
+began_notice = "A venit sezonul {season}: a pornit singur, până pe {last}."
+ended_notice = "Sezonul {season} s-a încheiat: alegerile tale au revenit."
+
 [confirm]
 start_over_saved = "Abandonezi jocul salvat în curs și împarți altul?"

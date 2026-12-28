@@ -104,6 +104,7 @@ impl TestApp {
                 caps: CAPS,
                 seeds: Box::new(move || seed),
                 unix_ms: Box::new(|| 0),
+                seasons_follow_date: false,
                 celebration_seed: CELEBRATION_SEED,
                 start_seed,
                 start_game: None,

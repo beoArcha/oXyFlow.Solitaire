@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::settings::Settings;
+use crate::settings::seasons::Seasons;
 use crate::solver::Proof;
 
 #[cfg(test)]
@@ -112,6 +113,10 @@ pub trait Storage {
     }
     /// The stored settings, `None` on a first run.
     fn load_settings(&self) -> Result<Option<Settings>, StorageError>;
+    /// What is stored about the seasons now, which another open window may have changed since
+    /// [`Self::load_settings`]. The caller takes it over in place of the seasons it knew. The other
+    /// settings are not loaded by it, so the next save still knows what this window changed.
+    fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError>;
     /// Replaces the stored settings.
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError>;
     /// The stored game to resume, if any.

@@ -7,7 +7,8 @@ mod commands;
 mod screen_input;
 
 pub use commands::{
-    BoardCommand, DockCommand, GameSelectCommand, Nav, SettingsCommand, StatsCommand, WorkCommand,
+    BoardCommand, DockCommand, GameSelectCommand, MenuCommand, Nav, SettingsCommand, StatsCommand,
+    WorkCommand,
 };
 pub use screen_input::{BoardInput, GameSelectInput, MainMenuInput, SettingsInput, StatsInput};
 
@@ -67,6 +68,7 @@ pub enum Action {
     Dock(DockCommand),
     Board(BoardCommand),
     GameSelect(GameSelectCommand),
+    Menu(MenuCommand),
     Settings(SettingsCommand),
     Stats(StatsCommand),
     Work(WorkCommand),
@@ -89,6 +91,7 @@ impl_into_action!(
     DockCommand => Dock,
     BoardCommand => Board,
     GameSelectCommand => GameSelect,
+    MenuCommand => Menu,
     SettingsCommand => Settings,
     StatsCommand => Stats,
     WorkCommand => Work,
@@ -96,7 +99,7 @@ impl_into_action!(
 
 impl Action {
     /// Every action binding, in the order the help overlay lists them.
-    pub const ALL: [Action; 59] = [
+    pub const ALL: [Action; 60] = [
         Action::Nav(Nav::Up),
         Action::Nav(Nav::Down),
         Action::Nav(Nav::Left),
@@ -141,6 +144,7 @@ impl Action {
         Action::GameSelect(GameSelectCommand::ToggleFavourite),
         Action::GameSelect(GameSelectCommand::ToggleUndo),
         Action::GameSelect(GameSelectCommand::ToggleWinnable),
+        Action::Menu(MenuCommand::AcceptSeason),
         Action::Settings(SettingsCommand::NextTab),
         Action::Settings(SettingsCommand::PrevTab),
         Action::Settings(SettingsCommand::Listen),
@@ -165,6 +169,7 @@ impl Action {
             Action::Dock(_)
             | Action::Board(_)
             | Action::GameSelect(_)
+            | Action::Menu(_)
             | Action::Settings(_)
             | Action::Stats(_)
             | Action::Work(_) => None,
@@ -178,6 +183,7 @@ impl Action {
             Action::Dock(dock) => dock.label_key(),
             Action::Board(board) => board.label_key(),
             Action::GameSelect(select) => select.label_key(),
+            Action::Menu(menu) => menu.label_key(),
             Action::Settings(settings) => settings.label_key(),
             Action::Stats(stats) => stats.label_key(),
             Action::Work(work) => work.label_key(),

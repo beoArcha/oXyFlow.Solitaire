@@ -121,5 +121,19 @@ not_now = "Şimdi değil"
 accepted_notice = "Az görme açık. Ayarlar, Görünüm'den değiştirin."
 declined_notice = "Az görme kapalı kalır. Ayarlar, Görünüm'den açın."
 
+[season]
+begins = "{season} sezonu geldi. Açılsın mı? Son gün: {last}."
+ends = "{season} sezonu bitti. Kapatılsın mı?"
+own_look = "Sezonun değiştirdiği her şey kendi seçimlerinize döner."
+turn_on = "Aç"
+turn_off = "Kapat"
+keep = "Açık kalsın"
+on_notice = "{season} sezonu açık, son gün: {last}. Ayarlar, Sezonlar'dan kapatın."
+later_notice = "{season} sezonu bir dahaki sefere kaldı. Ayarlar, Sezonlar'dan her gün açabilirsiniz."
+off_notice = "{season} sezonu kapandı. Kendi seçimleriniz geri geldi."
+kept_notice = "{season} sezonu açık kalıyor. Menü, sezon yeniden bitince tekrar sorar."
+began_notice = "{season} sezonu geldi ve kendiliğinden açıldı. Son gün: {last}."
+ended_notice = "{season} sezonu bitti. Kendi seçimleriniz geri geldi."
+
 [confirm]
 start_over_saved = "Sürdürülmekte olan kayıtlı oyundan vazgeçip yeni bir el dağıtılsın mı?"

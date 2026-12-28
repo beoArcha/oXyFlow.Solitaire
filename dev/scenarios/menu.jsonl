@@ -3,4 +3,12 @@
 {"cmd":"key","key":"Up","include_state":false}
 {"cmd":"key","key":"Enter","include_state":false}
 {"cmd":"snapshot","name":"language-list","include_text":false,"include_state":false}
+{"cmd":"start","game":"menu","date":"2026-12-07","include_state":false}
+{"cmd":"key","key":"Tab","include_state":false}
+{"cmd":"key","key":"Tab","include_state":false}
+{"cmd":"key","key":"Enter","include_state":false}
+{"cmd":"snapshot","name":"season-begins","include_text":false,"include_state":false}
+{"cmd":"key","key":"y","include_state":false}
+{"cmd":"tick","ms":2678400000,"include_state":false}
+{"cmd":"snapshot","name":"season-over","include_text":false,"include_state":false}
 {"cmd":"quit"}

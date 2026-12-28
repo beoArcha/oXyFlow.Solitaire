@@ -78,6 +78,7 @@
 
 ## Programm
 
+- **y** — Der Saisonfrage zustimmen
 - **t** — Solver-Arbeit stoppen (Spiel, Statistik)
 - **q** — Beenden
 - **Ctrl+C** — Beenden: fragt, dann nochmal

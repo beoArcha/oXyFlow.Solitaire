@@ -51,7 +51,7 @@ screen_input!(
     BoardCommand,
     Board,
     Command,
-    [Dock, GameSelect, Settings, Stats, Work]
+    [Dock, GameSelect, Settings, Stats, Menu, Work]
 );
 screen_input!(
     "Input accepted by the game-select screen.",
@@ -59,7 +59,7 @@ screen_input!(
     GameSelectCommand,
     GameSelect,
     Command,
-    [Dock, Board, Settings, Stats, Work]
+    [Dock, Board, Settings, Stats, Menu, Work]
 );
 screen_input!(
     "Input accepted by the settings screen.",
@@ -67,7 +67,7 @@ screen_input!(
     SettingsCommand,
     Settings,
     Command,
-    [Dock, Board, GameSelect, Stats, Work]
+    [Dock, Board, GameSelect, Stats, Menu, Work]
 );
 screen_input!(
     "Input accepted by the statistics screen.",
@@ -75,7 +75,7 @@ screen_input!(
     StatsCommand,
     Stats,
     Command,
-    [Dock, Board, GameSelect, Settings, Work]
+    [Dock, Board, GameSelect, Settings, Menu, Work]
 );
 screen_input!(
     "Input accepted by the main menu (items/seed use `Nav`; embedded game select adds `GameSelect`).",
@@ -83,7 +83,7 @@ screen_input!(
     GameSelectCommand,
     GameSelect,
     GameSelect,
-    [Dock, Board, Settings, Stats, Work]
+    [Dock, Board, Settings, Stats, Menu, Work]
 );
 
 impl MainMenuInput {

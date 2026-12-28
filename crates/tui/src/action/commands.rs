@@ -172,6 +172,22 @@ impl GameSelectCommand {
     }
 }
 
+/// Commands specific to the item page of the main menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MenuCommand {
+    /// Agree to the question about a season that the menu asks now.
+    AcceptSeason,
+}
+
+impl MenuCommand {
+    /// Localization key of the short name shown in help.
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            MenuCommand::AcceptSeason => "help.action.accept_season",
+        }
+    }
+}
+
 /// Commands specific to the settings screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SettingsCommand {

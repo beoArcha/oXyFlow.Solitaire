@@ -120,5 +120,19 @@ not_now = "Non ora"
 accepted_notice = "Ipovisione attiva. Cambiala in Impostazioni, Aspetto."
 declined_notice = "Ipovisione resta disattiva. Attivala in Impostazioni, Aspetto."
 
+[season]
+begins = "Stagione {season}: è iniziata. Ultimo giorno: {last}. Attivarla?"
+ends = "La stagione {season} è finita. Disattivarla?"
+own_look = "Tutto ciò che la stagione ha cambiato torna alle tue scelte."
+turn_on = "Attiva"
+turn_off = "Disattiva"
+keep = "Mantieni"
+on_notice = "Stagione {season} attiva, ultimo giorno: {last}. Disattiva: Impostazioni, Stagioni."
+later_notice = "Stagione {season}: alla prossima volta. Attivala in Impostazioni, Stagioni."
+off_notice = "Stagione {season} disattivata. Le tue scelte sono tornate."
+kept_notice = "La stagione {season} resta attiva. Il menu lo chiederà di nuovo alla prossima fine."
+began_notice = "È arrivata la stagione {season}: si è attivata da sola, ultimo giorno: {last}."
+ended_notice = "La stagione {season} è finita: le tue scelte sono tornate."
+
 [confirm]
 start_over_saved = "Abbandonare la partita salvata in corso e iniziarne una nuova?"

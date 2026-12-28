@@ -127,6 +127,7 @@ impl App {
             | Action::Nav(_)
             | Action::Board(_)
             | Action::GameSelect(_)
+            | Action::Menu(_)
             | Action::Settings(_)
             | Action::Stats(_)
             | Action::Work(_) => None,

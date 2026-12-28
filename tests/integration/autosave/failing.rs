@@ -4,6 +4,7 @@
 use oxysol::storage::SqliteStorage;
 use oxysol_core::achievements::{CounterChange, Counters};
 use oxysol_core::{GameOptions, Variant};
+use oxysol_tui::settings::seasons::Seasons;
 use oxysol_tui::storage::EarnedAchievement;
 use oxysol_tui::{
     AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof, SavedGame, Settings, Storage,
@@ -15,6 +16,10 @@ pub(super) struct FailingSaves(pub(super) SqliteStorage);
 impl Storage for FailingSaves {
     fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
         self.0.load_settings()
+    }
+
+    fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError> {
+        self.0.stored_seasons()
     }
 
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError> {

@@ -42,6 +42,7 @@ use self::list::{first_shown, repair_focus, step_reachable};
 pub(crate) use self::listen::{LEVEL_ZERO_KEY, output_silence};
 use self::options::{Field, SoundField};
 use self::plan::{Places, Plan, list_box_width, plan};
+pub(crate) use self::season_text::{changes_text, last_day_text};
 use self::sound_rows::SLIDER_ROWS;
 pub use self::tabs::Tab;
 use self::tabs::{TabBar, draw_tabs};
@@ -360,7 +361,6 @@ impl SettingsScreen {
             None if self.tab.has_preview() => {
                 preview::draw_hidden_note(frame, note_area, plan.pane, ctx)
             }
-            None if self.tab == Tab::Seasons => season_rows::draw_note(frame, note_area, ctx),
             None if self.tab == Tab::Sound => playing::draw(frame, note_area, ctx),
             None => {}
         }

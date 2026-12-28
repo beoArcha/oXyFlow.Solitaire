@@ -78,6 +78,7 @@
 
 ## Programma
 
+- **y** — Akkoord met de seizoensvraag
 - **t** — Solver stoppen (Spel, Statistieken)
 - **q** — Afsluiten
 - **Ctrl+C** — Afsluiten: vraagt, dan weer

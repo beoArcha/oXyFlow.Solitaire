@@ -2,6 +2,7 @@
 
 use oxysol_core::Variant;
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
+use oxysol_tui::clock::Date;
 use oxysol_tui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use oxysol_tui::i18n::Locale;
 use oxysol_tui::settings::{ColorMode, Settings};
@@ -32,6 +33,7 @@ pub fn build_start_config(
     if cols == 0 || rows == 0 {
         return Err(ProtocolError::InvalidDimensions { cols, rows });
     }
+    let start_date = args.date.as_deref().map(parse_date).transpose()?;
     let target = parse_game(args.game.as_deref())?;
     let (color_depth, color_mode) = parse_colors(&args.colors)?;
     let locale = parse_locale(&args.lang)?;
@@ -72,6 +74,7 @@ pub fn build_start_config(
         pieces,
         seed_start,
         start_ascii: args.ascii,
+        start_date,
         ..HeadlessConfig::default()
     };
     Ok((config, target))
@@ -128,6 +131,10 @@ fn parse_colors(colors: &str) -> Result<(ColorDepth, ColorMode), ProtocolError> 
         "auto" => Ok((ColorDepth::TrueColor, ColorMode::Auto)),
         _ => Err(ProtocolError::InvalidColors(colors.to_owned())),
     }
+}
+
+fn parse_date(text: &str) -> Result<Date, ProtocolError> {
+    Date::parse(text).ok_or_else(|| ProtocolError::InvalidDate(text.to_owned()))
 }
 
 fn parse_locale(lang: &str) -> Result<Locale, ProtocolError> {

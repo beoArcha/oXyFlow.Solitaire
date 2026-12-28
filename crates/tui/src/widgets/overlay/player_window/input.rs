@@ -40,6 +40,7 @@ pub(in crate::widgets::overlay) fn handle(
         | Action::Dock(_)
         | Action::Board(_)
         | Action::GameSelect(_)
+        | Action::Menu(_)
         | Action::Stats(_)
         | Action::Work(_) => return None,
     };

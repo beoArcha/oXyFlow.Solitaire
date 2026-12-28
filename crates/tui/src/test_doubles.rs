@@ -15,6 +15,7 @@ use crate::audio::StyleInfo;
 use crate::clipboard::{Clipboard, ClipboardError};
 use crate::export::{ExportError, ExportFormat, ExportRequest, ExportView, Exporter};
 use crate::settings::Settings;
+use crate::settings::seasons::Seasons;
 use crate::solver::Proof;
 use crate::storage::memory::MemoryStorage;
 use crate::storage::{
@@ -28,6 +29,10 @@ pub struct SharedStorage(pub Rc<RefCell<MemoryStorage>>);
 impl Storage for SharedStorage {
     fn load_settings(&self) -> Result<Option<Settings>, StorageError> {
         self.0.borrow().load_settings()
+    }
+
+    fn stored_seasons(&self) -> Result<Option<Seasons>, StorageError> {
+        self.0.borrow().stored_seasons()
     }
 
     fn save_settings(&mut self, settings: &Settings) -> Result<(), StorageError> {

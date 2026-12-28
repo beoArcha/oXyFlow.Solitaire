@@ -78,6 +78,7 @@
 
 ## App
 
+- **y** — Accepter la question de saison
 - **t** — Arrêter le solveur (Jeu, Statistiques)
 - **q** — Quitter
 - **Ctrl+C** — Quitter : confirmer

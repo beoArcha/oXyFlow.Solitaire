@@ -120,5 +120,19 @@ not_now = "Nie teraz"
 accepted_notice = "Tryb słabowidzący włączony. Zmień: Ustawienia, Wygląd."
 declined_notice = "Tryb słabowidzący wyłączony. Włącz: Ustawienia, Wygląd."
 
+[season]
+begins = "Trwa sezon {season}. Włączyć go do {last}?"
+ends = "Sezon {season} minął. Wyłączyć go?"
+own_look = "Wszystko, co zmienił sezon, wróci do twoich ustawień."
+turn_on = "Włącz"
+turn_off = "Wyłącz"
+keep = "Zostaw"
+on_notice = "Sezon {season} jest włączony do {last}. Wyłącz: Ustawienia, Sezony."
+later_notice = "Sezon {season} poczeka do następnego razu. Włącz kiedy chcesz: Ustawienia, Sezony."
+off_notice = "Sezon {season} jest wyłączony. Twoje ustawienia wróciły."
+kept_notice = "Sezon {season} zostaje włączony. Menu zapyta znowu, gdy minie następnym razem."
+began_notice = "Zaczął się sezon {season}. Włączył się sam, do {last}."
+ended_notice = "Sezon {season} minął i wyłączył się sam. Twoje ustawienia wróciły."
+
 [confirm]
 start_over_saved = "Poddać niedokończoną grę i rozdać nową?"

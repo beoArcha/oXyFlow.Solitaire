@@ -124,6 +124,40 @@ impl Date {
         let (year, month, day) = civil_date(days);
         Self { year, month, day }
     }
+
+    /// The midnight in UTC at which the day begins, in Unix milliseconds.
+    #[cfg(any(test, feature = "dev"))]
+    pub fn unix_ms(self) -> i64 {
+        day_count(self).saturating_mul(MILLIS_PER_DAY)
+    }
+
+    /// The date that `text` writes as `YYYY-MM-DD`, when the calendar has such a day.
+    #[cfg(any(test, feature = "dev"))]
+    pub fn parse(text: &str) -> Option<Self> {
+        let mut parts = text
+            .trim()
+            .splitn(3, '-')
+            .map(|part| part.parse::<u16>().ok());
+        let mut next = || parts.next().flatten().map(i64::from);
+        let date = Self {
+            year: next()?,
+            month: next()?,
+            day: next()?,
+        };
+        (Self::at(date.unix_ms(), Zone::Utc) == date).then_some(date)
+    }
+}
+
+/// The day count since 1970-01-01 of a date, the inverse of [`civil_date`].
+#[cfg(any(test, feature = "dev"))]
+fn day_count(date: Date) -> i64 {
+    let year = date.year - i64::from(date.month <= 2);
+    let era = year.div_euclid(400);
+    let yoe = year.rem_euclid(400);
+    let mi = (date.month + 9).rem_euclid(12);
+    let doy = (153 * mi + 2) / 5 + date.day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
 }
 
 /// Year, month and day of a day count since 1970-01-01 in the proleptic Gregorian calendar.
@@ -257,6 +291,37 @@ mod tests {
         assert_eq!(format_elapsed(Duration::from_secs(0)), "0:00");
         assert_eq!(format_elapsed(Duration::from_secs(65)), "1:05");
         assert_eq!(format_elapsed(Duration::from_secs(3_725)), "1:02:05");
+    }
+
+    #[test]
+    fn a_written_day_is_read_back_and_a_day_that_does_not_exist_is_refused() {
+        for text in [
+            "1970-01-01",
+            "2000-02-29",
+            "2026-12-07",
+            "2027-01-06",
+            "2028-02-29",
+        ] {
+            let date = Date::parse(text).expect("a day of the calendar");
+            let Date { year, month, day } = date;
+            assert_eq!(format!("{year:04}-{month:02}-{day:02}"), text);
+            assert_eq!(Date::at(date.unix_ms(), Zone::Utc), date);
+            assert_eq!(
+                Date::at(date.unix_ms() + MILLIS_PER_DAY - 1, Zone::Utc),
+                date
+            );
+        }
+        for text in [
+            "",
+            "2026",
+            "2026-12",
+            "2027-02-29",
+            "2026-13-01",
+            "2026-04-31",
+            "day-1-2",
+        ] {
+            assert_eq!(Date::parse(text), None, "{text}");
+        }
     }
 
     #[test]

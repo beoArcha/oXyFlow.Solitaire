@@ -35,6 +35,7 @@ fn config(cols: u16, rows: u16) -> HeadlessConfig {
         version: TEST_VERSION,
         zone: Zone::Utc,
         base_time: Some(Instant::now()),
+        start_date: None,
     }
 }
 

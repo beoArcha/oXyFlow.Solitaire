@@ -78,6 +78,7 @@
 
 ## Aplikasi
 
+- **y** — Setujui pertanyaan musim
 - **t** — Hentikan kerja solver (Permainan, Statistik)
 - **q** — Keluar
 - **Ctrl+C** — Keluar: tanya dulu, tekan lagi
