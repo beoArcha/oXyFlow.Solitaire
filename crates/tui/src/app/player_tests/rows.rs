@@ -33,9 +33,9 @@ impl Player {
             .expect("the line is drawn")
     }
 
-    /// The line of the row Sound; the word alone is also a tab of the settings behind the window.
+    /// The line of the Maximum volume row; `settings.row.master` distinguishes it from the tab.
     fn sound_line(&mut self) -> usize {
-        let label = t("board.options.sound");
+        let label = t("settings.row.master");
         let lines = self.h.lines();
         lines
             .iter()
@@ -76,7 +76,7 @@ fn tab_reaches_both_rows_and_their_keys_change_and_save_the_settings() {
     assert_eq!(player.timbre(), TIMBRE_RETRO);
 
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Sound .").is_some());
+    assert!(player.line_of("► Maximum volume").is_some());
     let full = player.h.app.settings().audio.sound().level;
     player.press(KeyCode::Left);
     assert_eq!(player.sound_value().level, full - 5);
@@ -101,10 +101,10 @@ fn up_and_down_act_from_the_rows_and_the_buttons_without_moving_the_focus() {
     assert_eq!(player.playing().as_deref(), Some(SECOND));
     assert!(player.line_of("► Sound style").is_some());
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Sound .").is_some());
+    assert!(player.line_of("► Maximum volume").is_some());
     player.press(KeyCode::Up);
     assert_eq!(player.playing().as_deref(), Some(FIRST));
-    assert!(player.line_of("► Sound .").is_some());
+    assert!(player.line_of("► Maximum volume").is_some());
     player.press(KeyCode::Tab);
     assert!(player.line_of("► Previous").is_some());
     player.press(KeyCode::Down);
@@ -153,7 +153,7 @@ fn both_rows_work_by_mouse() {
         modifiers: KeyModifiers::NONE,
     }));
     assert_eq!(player.sound_value().level, 100);
-    assert!(player.line_of("► Sound .").is_some());
+    assert!(player.line_of("► Maximum volume").is_some());
     assert_eq!(player.playing().as_deref(), Some(FIRST));
 }
 

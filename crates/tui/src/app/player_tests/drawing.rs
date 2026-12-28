@@ -1,7 +1,7 @@
 //! How the window looks: the two signs, the facts of a piece, both glyph sets and every language.
 
 use super::*;
-use crate::audio::{MusicGenre, MusicPlace};
+use crate::audio::MusicGenre;
 use crate::i18n::{Locale, t};
 use crate::settings::GlyphMode;
 use crate::test_support::PLAIN;
@@ -51,14 +51,14 @@ fn a_piece_shows_its_genre_place_and_length() {
 
 #[test]
 fn a_menu_piece_with_a_genre_shows_both_and_is_allowed_only_while_the_genre_is_on() {
-    for (holiday, place, allowed) in [
-        (true, MusicPlace::Everywhere, "On"),
-        (false, MusicPlace::Everywhere, "Off"),
-        (true, MusicPlace::InGameOnly, "Off"),
+    for (holiday, menu_on, allowed) in [
+        (true, true, "On"),
+        (false, true, "Off"),
+        (true, false, "Off"),
     ] {
         let mut settings = Settings::default();
         settings.audio.game_music.enabled = true;
-        settings.audio.music_place = place;
+        settings.audio.menu_music.enabled = menu_on;
         settings.audio.genres.set(MusicGenre::Holiday, holiday);
         let mut carol = main_menu_piece();
         carol.tags.push(MusicGenre::Holiday.id().to_owned());

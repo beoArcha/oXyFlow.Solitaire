@@ -24,13 +24,13 @@ use oxysol_audio::{Loader, Player};
 use oxysol_audio::{MAX_LEVEL, Rule, Settings};
 #[cfg(any(feature = "audio", test))]
 use oxysol_tui::SoundCue;
+#[cfg(any(feature = "audio", test))]
+use oxysol_tui::audio::AudioChannel;
 use oxysol_tui::audio::MusicGenre;
 #[cfg(any(feature = "audio", feature = "dev-bridge"))]
 use oxysol_tui::audio::PieceInfo;
 #[cfg(feature = "audio")]
 use oxysol_tui::audio::SoundSample;
-#[cfg(any(feature = "audio", test))]
-use oxysol_tui::audio::{AudioChannel, MusicPlace};
 use oxysol_tui::caps::TerminalCaps;
 use oxysol_tui::{Audio, AudioSettings, AudioStatus, NullAudio};
 
@@ -184,14 +184,14 @@ pub fn to_runner_settings(settings: &AudioSettings) -> Settings {
 #[cfg(any(feature = "audio", test))]
 pub(crate) const fn desired_scene(
     in_game: bool,
-    place: MusicPlace,
+    menu_music_enabled: bool,
     has_main_menu: bool,
 ) -> Option<&'static str> {
-    match (in_game, place) {
+    match (in_game, menu_music_enabled) {
         (true, _) => Some(SCENE_IN_GAME),
-        (false, MusicPlace::Everywhere) if has_main_menu => Some(SCENE_MAIN_MENU),
-        (false, MusicPlace::Everywhere) => Some(SCENE_IN_GAME),
-        (false, MusicPlace::InGameOnly) => None,
+        (false, true) if has_main_menu => Some(SCENE_MAIN_MENU),
+        (false, true) => Some(SCENE_IN_GAME),
+        (false, false) => None,
     }
 }
 
@@ -231,7 +231,7 @@ struct RunnerAudio<S: AudioStream = CpalStream> {
     player: Player<S>,
     last_style: String,
     in_game: bool,
-    music_place: MusicPlace,
+    menu_music_enabled: bool,
     sample_turns: sample::Turns,
     pieces: Vec<PieceInfo>,
     pieces_library: Option<Arc<oxysol_audio::Library>>,
@@ -271,7 +271,7 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
             player,
             last_style: DEFAULT_STYLE.to_owned(),
             in_game: false,
-            music_place: MusicPlace::InGameOnly,
+            menu_music_enabled: false,
             sample_turns: sample::Turns::new(first_sample),
             pieces,
             pieces_library,
@@ -310,7 +310,7 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
     }
 
     fn sync_scene(&mut self) {
-        let scene = desired_scene(self.in_game, self.music_place, self.has_main_menu());
+        let scene = desired_scene(self.in_game, self.menu_music_enabled, self.has_main_menu());
         self.player.scene(scene);
     }
 }
@@ -327,7 +327,7 @@ impl<S: AudioStream + 'static> Audio for RunnerAudio<S> {
 
     fn configure(&mut self, settings: &AudioSettings) {
         self.last_style = settings.style.clone();
-        self.music_place = settings.audio.music_place;
+        self.menu_music_enabled = settings.audio.menu_music.enabled;
         self.player.configure(&to_runner_settings(settings));
         self.sync_scene();
         self.sync_pieces();

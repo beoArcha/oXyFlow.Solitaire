@@ -1,7 +1,7 @@
 use oxysol_core::{DrawCount, Variant};
 
 use super::*;
-use crate::audio::{ChannelSettings, MusicGenre, MusicGenres, MusicPlace};
+use crate::audio::{ChannelSettings, MusicGenre, MusicGenres};
 use crate::caps::ColorDepth;
 use crate::i18n::Locale;
 use crate::settings::{AuraSize, CardSizeSetting, FullScreen, GameGroup, LOW_VISION_MIN_FONT_SIZE};
@@ -53,7 +53,6 @@ fn a_new_player_hears_music_and_every_effect_at_the_chosen_levels() {
     assert_eq!(audio.menu_music, on_at(40));
     assert_eq!(audio.win_music, on_at(100));
     assert_eq!(audio.effects, on_at(100));
-    assert_eq!(audio.music_place, MusicPlace::Everywhere);
     assert_eq!(audio.genres, MusicGenres::CLASSIC);
     assert!(!audio.genres.contains(MusicGenre::Holiday));
 }

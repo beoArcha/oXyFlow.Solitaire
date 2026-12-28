@@ -4,7 +4,7 @@ use super::super::options::{Field, SoundField};
 use super::super::tabs::{Tab, tab_keys};
 use super::dependent_rows::{focused_field_of, open_with};
 use super::{bare, focus_in_tab, goto_settings, line_of, switch_to_tab};
-use crate::audio::{MusicGenre, MusicPlace};
+use crate::audio::MusicGenre;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
 use crate::settings::{CelebrationChoice, CelebrationFamilies, Settings};
@@ -166,7 +166,7 @@ fn fades_on_win_toggles_by_keyboard_and_mouse_and_follows_music_dependency() {
     h.click(col, row);
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Sound(SoundField::MUSIC))
+        Some(Field::Sound(SoundField::GAME_MUSIC))
     );
     assert!(h.app.settings().audio.fades_on_win);
 
@@ -223,7 +223,6 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
         };
         settings.audio.game_music.enabled = true;
         settings.audio.menu_music.enabled = true;
-        settings.audio.music_place = MusicPlace::Everywhere;
         let theme = Theme::new(settings.theme, caps.color);
         let glyphs = Glyphs::new(settings.glyph_mode);
         let ctx = ViewCtx {

@@ -287,9 +287,9 @@ right_click = "Clic dreapta: pune înapoi"
 title = "Opțiuni rapide"
 note = "Schimbările se aplică imediat și se salvează pentru toate jocurile."
 footer = "{up}/{down}: alege   {left}/{right}: schimbă   {select}: comută"
-sound = "Sunet"
-sound_desc = "Tot sunetul jocului; Oprit închide și Muzica. Enter comută, Stânga/Dreapta 5%."
-music_desc = "Muzică de fundal: Enter comută, Stânga/Dreapta 5%."
+sound_desc = "Volum maxim; celelalte niveluri sunt procente din el. Oprit oprește tot. Enter comută, Stânga/Dreapta 5%."
+music_desc = "Muzica din timpul jocului, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
+effects_desc = "Efectele de masă, meniu și victorie, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
 button = "{label} [{key}]"
 
 [moves]

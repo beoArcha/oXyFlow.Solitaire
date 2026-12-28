@@ -336,7 +336,7 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
         key_line(&mut h),
         format!("{TAB}   Left/Right/Enter: Change")
     );
-    tab_to(&mut h, "Sound");
+    tab_to(&mut h, "Maximum volume");
     assert_eq!(
         key_line(&mut h),
         format!("{TAB}   Left/Right: Change   Enter: On/Off")
@@ -352,7 +352,7 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
     h.press(KeyCode::Enter);
     assert_shown(&mut h, &time(&first, 7));
 
-    let (bracket, row) = row_cell(&mut h, "Sound", '[');
+    let (bracket, row) = row_cell(&mut h, "Maximum volume", '[');
     h.click(bracket + 11, row);
     assert_sound(&h, true, 50);
     let left = MouseButton::Left;
@@ -360,8 +360,8 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
     h.mouse(MouseEventKind::Drag(left), (bracket + 17, row));
     h.mouse(MouseEventKind::Up(left), (bracket + 17, row));
     assert_sound(&h, true, 80);
-    assert!(row_line(&mut h, "Sound").contains("80%"));
-    h.click_on("Sound ..");
+    assert!(row_line(&mut h, "Maximum volume").contains("80%"));
+    h.click_on("Maximum volume ..");
     assert_sound(&h, false, 80);
     h.advance_secs(3);
     assert_plays(&mut h, &first);
@@ -373,7 +373,7 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
 fn j_ply_03_the_far_keys_set_the_ends_of_the_level_on_the_sound_row_and_a_page_moves_the_list() {
     let folder = folder();
     let mut h = player(&folder);
-    tab_to(&mut h, "Sound");
+    tab_to(&mut h, "Maximum volume");
     for (key, level) in [(KeyCode::Home, 0), (KeyCode::End, 100)] {
         h.press(key);
         assert_sound(&h, true, level);

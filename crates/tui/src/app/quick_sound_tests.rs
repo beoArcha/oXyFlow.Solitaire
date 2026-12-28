@@ -26,7 +26,7 @@ use std::rc::Rc;
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SOUND: usize = 0;
 const MUSIC: usize = 1;
-const AURA: usize = 2;
+const AURA: usize = 3;
 
 fn game(settings: Settings, size: (u16, u16)) -> Harness {
     let storage = MemoryStorage {
@@ -153,7 +153,7 @@ fn music_row_toggles_steps_and_keeps_remembered_level_when_off() {
     let music_line = h
         .lines()
         .into_iter()
-        .find(|line| line.contains(&*t("settings.row.music_enabled")))
+        .find(|line| line.contains(&*t("settings.row.game_music")))
         .expect("music line");
     assert!(
         music_line.contains("Off  [░░░░░░░░░░░░░░░░░░░░░]  95%"),
@@ -178,7 +178,7 @@ fn the_level_returns_after_closing_the_window_and_a_restart() {
     let sound_line = restarted
         .lines()
         .into_iter()
-        .find(|line| line.contains(&*t("board.options.sound")))
+        .find(|line| line.contains(&*t("settings.row.master")))
         .expect("sound line");
     assert!(
         sound_line.contains("Off  [░░░░░░░░░░░░░░░░░░░░░]  65%"),
@@ -213,7 +213,7 @@ fn home_end_and_track_clicks_switch_on_also_at_zero_and_digits_do_not_open_typin
 
     h.press(KeyCode::Enter);
     assert!(!h.app.settings().audio.enabled);
-    let (left_col, right_col, row) = track_ends(&mut h, "board.options.sound");
+    let (left_col, right_col, row) = track_ends(&mut h, "settings.row.master");
     down_at(&mut h, left_col, row);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, SILENT);
@@ -226,11 +226,11 @@ fn home_end_and_track_clicks_switch_on_also_at_zero_and_digits_do_not_open_typin
 fn label_click_toggles_and_same_step_drag_writes_nothing() {
     let mut h = game(music_off(), (100, 30));
     open(&mut h);
-    let (col, row) = h.find(&t("board.options.sound")).expect("sound");
+    let (col, row) = h.find(&t("settings.row.master")).expect("sound");
     h.click(col, row);
     assert!(!h.app.settings().audio.enabled);
 
-    let (left_col, _, row) = track_ends(&mut h, "board.options.sound");
+    let (left_col, _, row) = track_ends(&mut h, "settings.row.master");
     down_at(&mut h, left_col, row);
     assert!(h.app.settings().audio.enabled);
     assert_eq!(h.app.settings().audio.master, SILENT);
@@ -325,7 +325,11 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
     let theme = Theme::new(app.settings().theme, TRUE_COLOR.color);
     let muted = theme.color(Token::TextMuted);
     let surface = theme.color(Token::Surface);
-    for label_key in ["board.options.sound", "settings.row.music_enabled"] {
+    for label_key in [
+        "settings.row.master",
+        "settings.row.game_music",
+        "settings.row.effects",
+    ] {
         let needle = format!("{} .", t(label_key));
         let (col, row) = lines
             .iter()
@@ -346,7 +350,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
         .iter()
         .enumerate()
         .find_map(|(r, line)| {
-            let b = line.find(&*t("settings.row.music_enabled"))?;
+            let b = line.find(&*t("settings.row.game_music"))?;
             Some((
                 u16::try_from(line[..b].chars().count()).ok()?,
                 u16::try_from(r).ok()?,
@@ -422,11 +426,15 @@ fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_work
                 assert!(text.contains(word), "{locale:?} {size:?}: {word}");
             }
             assert!(
-                text.contains(&*t("board.options.sound")),
+                text.contains(&*t("settings.row.master")),
                 "{locale:?} {size:?}"
             );
             assert!(
-                text.contains(&*t("settings.row.music_enabled")),
+                text.contains(&*t("settings.row.game_music")),
+                "{locale:?} {size:?}"
+            );
+            assert!(
+                text.contains(&*t("settings.row.effects")),
                 "{locale:?} {size:?}"
             );
             for aid in Aid::ALL {

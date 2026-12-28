@@ -6,7 +6,7 @@ use ratatui::layout::Rect;
 
 use super::{App, Modal};
 use crate::app::listen::PieceGroup;
-use crate::audio::{AudioStatus, MusicGenre, MusicPlace, PieceInfo};
+use crate::audio::{AudioStatus, MusicGenre, PieceInfo};
 use crate::screens::settings::{LEVEL_ZERO_KEY, output_silence};
 use crate::settings::{Settings, SoundField, Step};
 use crate::widgets::overlay::{NowPlaying, PieceRow, PlayerRequest, PlayerSound};
@@ -139,8 +139,10 @@ fn place_of(piece: &PieceInfo, settings: &Settings) -> (&'static str, bool) {
     let genre = piece.tags.iter().find_map(|tag| MusicGenre::from_id(tag));
     let genre_ok = genre.is_none_or(|genre| audio.genres.contains(genre));
     if has_tag(piece, TAG_MAIN_MENU) {
-        let allowed = audio.menu_music.enabled && audio.music_place == MusicPlace::Everywhere;
-        return ("settings.player.main_menu", allowed && genre_ok);
+        return (
+            "settings.player.main_menu",
+            audio.menu_music.enabled && genre_ok,
+        );
     }
     (
         "settings.player.in_game",

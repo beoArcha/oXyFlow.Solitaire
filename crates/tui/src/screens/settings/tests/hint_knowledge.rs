@@ -17,7 +17,7 @@ use crate::storage::{GameId, SavedGame};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, in_ascii_mode};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
-const AID_START: usize = 2;
+const AID_START: usize = 3;
 
 fn quick_focus(h: &Harness) -> Option<usize> {
     match h.app.modal() {

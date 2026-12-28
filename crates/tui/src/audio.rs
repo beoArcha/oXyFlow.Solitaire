@@ -6,7 +6,7 @@ mod options;
 mod sample;
 #[cfg(any(test, feature = "dev"))]
 pub(crate) mod simulated;
-pub use genres::{MusicGenre, MusicGenres, MusicPlace};
+pub use genres::{MusicGenre, MusicGenres};
 pub use options::{AudioOptions, AudioSettings, ChannelSettings, SILENT};
 pub use sample::SoundSample;
 

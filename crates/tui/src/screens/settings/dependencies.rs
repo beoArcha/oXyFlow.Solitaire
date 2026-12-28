@@ -12,16 +12,19 @@ use crate::settings::{AidBlocker, AuraStyle, HintMode, Settings};
 const fn dependent_switch(
     field: Field,
     sound_enabled: bool,
-    music_enabled: bool,
+    game_music_enabled: bool,
+    menu_music_enabled: bool,
     aura_style: AuraStyle,
     quick_move: bool,
     hint_mode: HintMode,
 ) -> Option<Field> {
     match field {
-        Field::Sound(sound) => match sound.blocker(sound_enabled, music_enabled) {
-            Some(switch) => Some(Field::Sound(switch)),
-            None => None,
-        },
+        Field::Sound(sound) => {
+            match sound.blocker(sound_enabled, game_music_enabled, menu_music_enabled) {
+                Some(switch) => Some(Field::Sound(switch)),
+                None => None,
+            }
+        }
         Field::AuraColour | Field::AuraSize => match aura_style {
             AuraStyle::MarksOnly => Some(Field::AuraStyle),
             AuraStyle::Halo | AuraStyle::Frame => None,
@@ -77,6 +80,7 @@ pub(super) fn blocking_switch(
         field,
         settings.audio.enabled,
         settings.audio.game_music.enabled,
+        settings.audio.menu_music.enabled,
         settings.aura_style,
         settings.quick_move,
         settings.hint_mode,

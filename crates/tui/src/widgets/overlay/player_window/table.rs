@@ -31,7 +31,7 @@ pub(super) fn headings() -> Cells {
     [
         "settings.player.title_column",
         "settings.player.genre",
-        "settings.row.music_place",
+        "settings.player.place",
         "settings.player.allowed",
         "settings.player.length",
     ]

@@ -1,5 +1,5 @@
 use super::*;
-use crate::audio::{AudioChannel, ChannelSettings, MusicGenre, MusicGenres, MusicPlace, SILENT};
+use crate::audio::{AudioChannel, ChannelSettings, MusicGenre, MusicGenres, SILENT};
 
 #[test]
 fn audio_levels_are_clamped() {
@@ -64,13 +64,13 @@ fn a_partial_music_object_keeps_the_missing_object_defaults() {
 }
 
 #[test]
-fn a_save_from_before_genres_and_place_has_every_classic_genre_in_the_game_only() {
+fn a_save_from_before_genres_and_place_has_every_classic_genre_with_menu_music_off() {
     let pre_catalog = toml::from_str::<Settings>("[audio]\nmaster = 60\n");
     let Ok(parsed) = pre_catalog else {
         panic!("pre-catalog audio settings parse");
     };
     assert_eq!(parsed.audio().audio.genres, MusicGenres::CLASSIC);
-    assert_eq!(parsed.audio().audio.music_place, MusicPlace::InGameOnly);
+    assert!(!parsed.audio().audio.menu_music.enabled);
 }
 
 #[test]
@@ -103,13 +103,14 @@ fn a_save_without_the_holiday_genre_loads_it_off_and_a_save_with_it_keeps_it() {
 }
 
 #[test]
-fn genres_and_music_place_round_trip() {
+fn genres_and_fade_on_win_round_trip_and_saving_omits_music_place() {
     let mut settings = Settings::default();
     settings.audio.genres.set(MusicGenre::Electro, false);
     settings.audio.genres.set(MusicGenre::Pop, false);
-    settings.audio.music_place = MusicPlace::Everywhere;
+    settings.audio.menu_music.enabled = false;
     settings.audio.fades_on_win = false;
     let saved = toml::to_string(&settings).unwrap_or_default();
+    assert!(!saved.contains("music_place"), "{saved}");
     let reparsed = toml::from_str::<Settings>(&saved);
     assert!(matches!(reparsed, Ok(ref next) if *next == settings));
 }
@@ -210,7 +211,6 @@ fn a_save_without_any_audio_keeps_the_sound_of_its_time() {
         assert_eq!(audio.master, 70, "{text}");
         assert!(!audio.game_music.enabled, "{text}");
         assert!(!audio.menu_music.enabled, "{text}");
-        assert_eq!(audio.music_place, MusicPlace::InGameOnly, "{text}");
         assert!(audio.fades_on_win, "{text}");
         for channel in AudioChannel::ALL {
             assert_eq!(audio.channel(channel).level, 100, "{text}");
@@ -463,6 +463,51 @@ fn every_older_save_shape_is_never_louder_and_keeps_off_channels_off() {
             },
         ),
         (
+            "part_a_in_game_only_with_menu_music_enabled",
+            "[audio]\nenabled = true\nmaster = 80\nmusic_place = \"in_game_only\"\n\
+             [audio.game_music]\nenabled = true\nlevel = 40\n\
+             [audio.menu_music]\nenabled = true\nlevel = 35\n\
+             [audio.win_music]\nenabled = true\nlevel = 90\n\
+             [audio.effects]\nenabled = true\nlevel = 85",
+            EffectiveLevels {
+                game_music: channel_eff(true, 80, true, 40, 50),
+                menu_music: 0,
+                win_music: channel_eff(true, 80, true, 90, 100),
+                board_effects: channel_eff(true, 80, true, 85, 100),
+                menu_effects: channel_eff(true, 80, true, 85, 50),
+            },
+        ),
+        (
+            "part_a_everywhere_with_menu_music_disabled",
+            "[audio]\nenabled = true\nmaster = 80\nmusic_place = \"everywhere\"\n\
+             [audio.game_music]\nenabled = true\nlevel = 40\n\
+             [audio.menu_music]\nenabled = false\nlevel = 35\n\
+             [audio.win_music]\nenabled = true\nlevel = 90\n\
+             [audio.effects]\nenabled = true\nlevel = 85",
+            EffectiveLevels {
+                game_music: channel_eff(true, 80, true, 40, 50),
+                menu_music: 0,
+                win_music: channel_eff(true, 80, true, 90, 100),
+                board_effects: channel_eff(true, 80, true, 85, 100),
+                menu_effects: channel_eff(true, 80, true, 85, 50),
+            },
+        ),
+        (
+            "part_a_everywhere_with_menu_music_enabled",
+            "[audio]\nenabled = true\nmaster = 80\nmusic_place = \"everywhere\"\n\
+             [audio.game_music]\nenabled = true\nlevel = 40\n\
+             [audio.menu_music]\nenabled = true\nlevel = 35\n\
+             [audio.win_music]\nenabled = true\nlevel = 90\n\
+             [audio.effects]\nenabled = true\nlevel = 85",
+            EffectiveLevels {
+                game_music: channel_eff(true, 80, true, 40, 50),
+                menu_music: channel_eff(true, 80, true, 35, 50),
+                win_music: channel_eff(true, 80, true, 90, 100),
+                board_effects: channel_eff(true, 80, true, 85, 100),
+                menu_effects: channel_eff(true, 80, true, 85, 50),
+            },
+        ),
+        (
             "win_off_effects_on",
             "[audio]\nenabled = true\nmaster = 90\n\
              [audio.win]\nenabled = false\nlevel = 80\n\
@@ -481,6 +526,24 @@ fn every_older_save_shape_is_never_louder_and_keeps_off_channels_off() {
         let parsed = toml::from_str::<Settings>(text).expect(label);
         assert_not_louder(label, before, after_effective(parsed.audio));
     }
+}
+
+#[test]
+fn part_a_in_game_only_mutes_menu_music_and_remembers_its_level() {
+    let part_a = toml::from_str::<Settings>(
+        "[audio]\nenabled = true\nmaster = 80\nmusic_place = \"in_game_only\"\n\
+         [audio.game_music]\nenabled = true\nlevel = 40\n\
+         [audio.menu_music]\nenabled = true\nlevel = 35\n\
+         [audio.win_music]\nenabled = true\nlevel = 90\n\
+         [audio.effects]\nenabled = true\nlevel = 85",
+    )
+    .expect("part a save parses");
+    assert!(!part_a.audio.menu_music.enabled);
+    assert_eq!(part_a.audio.menu_music.level, 35);
+    assert!(part_a.audio.game_music.enabled);
+    assert_eq!(part_a.audio.game_music.level, 40);
+    let saved = toml::to_string(&part_a).unwrap_or_default();
+    assert!(!saved.contains("music_place"), "{saved}");
 }
 
 #[test]

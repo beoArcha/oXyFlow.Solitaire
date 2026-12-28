@@ -286,9 +286,9 @@ right_click = "Rechtsklick: zurücklegen"
 title = "Schnelloptionen"
 note = "Änderungen wirken sofort und werden für alle Spiele gespeichert."
 footer = "{up}/{down}: wählen   {left}/{right}: ändern   {select}: umschalten"
-sound = "Ton"
-sound_desc = "Gesamter Spielton; Aus schaltet auch Musik stumm. Eingabe: ein/aus, Links/Rechts 5%."
-music_desc = "Hintergrundmusik: Eingabe schaltet um, Links/Rechts 5%."
+sound_desc = "Maximale Lautstärke; andere Pegel sind Prozent davon. Aus stellt alles stumm. Eingabe: ein/aus, Links/Rechts 5%."
+music_desc = "Musik während des Spiels, in Prozent der maximalen Lautstärke. Eingabe: ein/aus, Links/Rechts 5%."
+effects_desc = "Spiel-, Menü- und Gewinneffekte, in Prozent der maximalen Lautstärke. Eingabe: ein/aus, Links/Rechts 5%."
 button = "{label} [{key}]"
 
 [moves]

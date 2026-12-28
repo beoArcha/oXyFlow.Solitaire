@@ -21,7 +21,7 @@ use crate::widgets::focus::marker;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
-const SOUND_LABEL_KEY: &str = "board.options.sound";
+const SOUND_LABEL_KEY: &str = "settings.row.master";
 const KEY_LABEL_KEY: &str = "board.options.button";
 const MIN_LEADER_COLUMNS: usize = 2;
 /// Columns of a row besides its label, leaders and value: the focus mark and the spaces around

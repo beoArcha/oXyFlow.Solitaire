@@ -286,9 +286,9 @@ right_click = "Botão direito: devolver"
 title = "Opções rápidas"
 note = "As alterações valem na hora e são salvas para todos os jogos."
 footer = "{up}/{down}: escolher   {left}/{right}: mudar   {select}: alternar"
-sound = "Som"
-sound_desc = "Todo o som; Desligado silencia a Música. Enter alterna, Esquerda/Direita 5%."
-music_desc = "Música de fundo: Enter alterna, Esquerda/Direita 5%."
+sound_desc = "Volume máximo; os outros níveis são uma porcentagem dele. Desligado silencia tudo. Enter alterna, Esq./Dir. 5%."
+music_desc = "Música durante a partida, como porcentagem do volume máximo. Enter alterna, Esq./Dir. 5%."
+effects_desc = "Efeitos do tabuleiro, menu e vitória, como porcentagem do volume máximo. Enter alterna, Esq./Dir. 5%."
 button = "{label} [{key}]"
 
 [moves]

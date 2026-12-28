@@ -46,7 +46,7 @@ fn j_ply_05_nothing_follows_a_stop_or_a_silence() {
     let ends: [Input; 3] = [
         |h| h.type_char('p'),
         |h| h.click_on("Stop [p]"),
-        |h| h.click_on("Sound .."),
+        |h| h.click_on("Maximum volume .."),
     ];
     for end in ends {
         let folder = folder();
@@ -127,10 +127,10 @@ fn j_ply_06_without_an_output_the_window_refuses_and_says_why() {
         ("Sound style", |h| h.press(KeyCode::Right)),
         ("Sound style", |h| h.press(KeyCode::Enter)),
         ("Sound style", |h| h.click_on("Sound style [t]")),
-        ("Sound", |h| h.press(KeyCode::Right)),
-        ("Sound", |h| h.press(KeyCode::Enter)),
-        ("Sound", |h| {
-            let (bracket, row) = row_cell(h, "Sound", '[');
+        ("Maximum volume", |h| h.press(KeyCode::Right)),
+        ("Maximum volume", |h| h.press(KeyCode::Enter)),
+        ("Maximum volume", |h| {
+            let (bracket, row) = row_cell(h, "Maximum volume", '[');
             h.click(bracket + 5, row);
         }),
     ];
@@ -155,7 +155,7 @@ fn j_ply_06_the_rows_are_muted_without_an_output() {
     ] {
         let folder = folder();
         let mut h = open(&folder);
-        for label in ["Sound style [t]", "Sound"] {
+        for label in ["Sound style [t]", "Maximum volume"] {
             assert_eq!(ink(&mut h, label) == muted(), !has_output, "{label}");
         }
     }
@@ -225,14 +225,14 @@ fn texts_of(title: &str) -> Vec<String> {
         title.to_owned(),
         time,
         keyed("settings.row.sound_style", "t"),
-        t("board.options.sound").into_owned(),
+        t("settings.row.master").into_owned(),
         keyed("settings.player.previous", &key("up")),
         keyed("settings.footer.stop", "p"),
         keyed("settings.player.next", &key("down")),
         tf("help.rules.close", &[("key", &key("esc"))]),
         t("settings.player.title_column").into_owned(),
         t("settings.player.genre").into_owned(),
-        t("settings.row.music_place").into_owned(),
+        t("settings.player.place").into_owned(),
         t("settings.player.allowed").into_owned(),
         t("settings.player.length").into_owned(),
     ]

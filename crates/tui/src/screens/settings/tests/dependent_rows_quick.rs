@@ -28,8 +28,8 @@ use crate::widgets::overlay::{self, BoardView, QuickOptions};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SOUND_ROW: usize = 0;
-const MUSIC_ROW: usize = 1;
-const FIRST_AID: usize = 2;
+const EFFECTS_ROW: usize = 2;
+const FIRST_AID: usize = 3;
 /// Every pair of the Sound and the Music switch.
 const SWITCHES: [(bool, bool); 4] = [(true, true), (true, false), (false, true), (false, false)];
 
@@ -77,7 +77,7 @@ fn quick_lines(modal: &Modal, settings: &Settings, audio_status: AudioStatus) ->
 fn find_music(lines: &[String]) -> &str {
     lines
         .iter()
-        .find(|line| line.contains(&*t("settings.row.music_enabled")))
+        .find(|line| line.contains(&*t("settings.row.game_music")))
         .expect("music line")
 }
 
@@ -102,10 +102,6 @@ fn expected_blocker(
     sound_enabled: bool,
     music_enabled: bool,
 ) -> Option<Field> {
-    let under_music = matches!(
-        sound,
-        SoundField::MusicPlace | SoundField::Genre(_) | SoundField::FadesOnWin
-    );
     let independent = matches!(
         sound,
         SoundField::MASTER | SoundField::Celebration | SoundField::Player
@@ -114,8 +110,8 @@ fn expected_blocker(
         None
     } else if !sound_enabled {
         Some(Field::Sound(SoundField::MASTER))
-    } else if under_music && !music_enabled {
-        Some(Field::Sound(SoundField::MUSIC))
+    } else if matches!(sound, SoundField::Genre(_) | SoundField::FadesOnWin) && !music_enabled {
+        Some(Field::Sound(SoundField::GAME_MUSIC))
     } else {
         None
     }
@@ -150,7 +146,7 @@ fn quick_options_skip_music_without_sound_but_reach_it_and_say_why_without_outpu
             let settings = settings_with(sound_enabled, music_enabled);
             let mut modal = Modal::Quick(QuickOptions::new(&settings, audio_status.is_ready()));
             let blocked = audio_status.is_ready() && !sound_enabled;
-            let expected = if blocked { SOUND_ROW } else { MUSIC_ROW };
+            let expected = if blocked { SOUND_ROW } else { EFFECTS_ROW };
             assert_eq!(
                 step_up_from_the_first_aid(&mut modal),
                 Some(expected),
@@ -186,14 +182,14 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     let music_line = h
         .lines()
         .into_iter()
-        .find(|line| line.contains(&*t("settings.row.music_enabled")))
+        .find(|line| line.contains(&*t("settings.row.game_music")))
         .expect("music line");
     assert!(music_line.contains("(Off "), "{music_line}");
 
     h.audio.borrow_mut().cues.clear();
     h.press(KeyCode::Down);
     assert_eq!(h.audio.borrow().cues, [SoundCue::MenuMove]);
-    assert_eq!(quick_focus(&h), Some(2));
+    assert_eq!(quick_focus(&h), Some(FIRST_AID));
 
     let track_x = u16::try_from(
         music_line[..music_line.find('[').expect("track")]
@@ -202,7 +198,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     )
     .expect("col")
         + 2;
-    let (_, music_row) = h.find(&t("settings.row.music_enabled")).expect("music row");
+    let (_, music_row) = h.find(&t("settings.row.game_music")).expect("music row");
     h.audio.borrow_mut().cues.clear();
     h.click(track_x, music_row);
     assert_eq!(h.audio.borrow().cues, [SoundCue::MenuMove]);
@@ -210,7 +206,7 @@ fn quick_options_music_follows_sound_switch_and_fits_all_locales() {
     assert!(!h.app.settings().audio.game_music.enabled);
 
     h.press(KeyCode::BackTab);
-    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + 2 + 4));
+    assert_eq!(quick_focus(&h), Some(Aid::ALL.len() + FIRST_AID + 4));
 
     for locale in Locale::ALL {
         set_locale(locale);
@@ -275,6 +271,7 @@ fn settings_reopen_on_popular_and_keep_tab_and_row_across_sub_windows() {
 fn focused_row_repairs_upward_when_blocked_while_settings_stays_open() {
     let mut initial = Settings::default();
     initial.audio.game_music.enabled = true;
+    initial.audio.menu_music.enabled = true;
     let mut h = open_with(initial);
     focus_in_tab(
         &mut h,
@@ -283,14 +280,15 @@ fn focused_row_repairs_upward_when_blocked_while_settings_stays_open() {
     );
     let mut music_off = h.app.settings().clone();
     music_off.audio.game_music.enabled = false;
+    music_off.audio.menu_music.enabled = false;
     h.app.apply(Effect::Apply(music_off));
     assert_eq!(
         focused_field_of(&mut h, Tab::Sound),
-        Some(Field::Sound(SoundField::MUSIC))
+        Some(Field::Sound(SoundField::MENU_MUSIC))
     );
 
     switch_to_tab(&mut h, Tab::Popular);
-    focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MUSIC));
+    focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::GAME_MUSIC));
     let mut sound_off = h.app.settings().clone();
     sound_off.audio.enabled = false;
     h.app.apply(Effect::Apply(sound_off));
@@ -366,7 +364,7 @@ fn quick_options_block_glow_around_when_glow_style_is_marks_only() {
 
     let mut focus_modal = Modal::Quick(QuickOptions::new(&settings, true));
     if let Modal::Quick(state) = &mut focus_modal {
-        state.focus = MUSIC_ROW;
+        state.focus = EFFECTS_ROW;
     }
     let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
     overlay::handle(&mut focus_modal, &down, Some(Action::Nav(Nav::Down)));

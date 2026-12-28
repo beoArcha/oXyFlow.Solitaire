@@ -495,7 +495,7 @@ fn check_quick_options(locale: Locale, failures: &mut Vec<String>) {
 
 fn aid_at_quick_focus(focus: usize) -> Option<Aid> {
     focus
-        .checked_sub(2)
+        .checked_sub(3)
         .and_then(|index| Aid::ALL.get(index).copied())
 }
 

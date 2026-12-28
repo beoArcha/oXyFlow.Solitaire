@@ -1,6 +1,6 @@
 //! The rows and buttons of the quick options a click reaches by name.
 
-use super::{AID_START, MUSIC, QuickOptions, SOUND, parts};
+use super::{AID_START, EFFECTS, GAME_MUSIC, QuickOptions, SOUND, parts};
 use crate::click_targets::{Regions, key_name};
 use crate::settings::Aid;
 use crate::widgets::overlay::dialog::Geometry;
@@ -17,7 +17,7 @@ pub(in crate::widgets::overlay) fn dev_regions(
 ) {
     let parts = parts(geometry.body);
     let row = |index: usize| parts.rows.get(index).copied().unwrap_or_default();
-    quick_sound::dev_regions(state, row(SOUND), row(MUSIC), regions);
+    quick_sound::dev_regions(state, [row(SOUND), row(GAME_MUSIC), row(EFFECTS)], regions);
     if solver_works {
         regions.button("answers", parts.answers);
     }

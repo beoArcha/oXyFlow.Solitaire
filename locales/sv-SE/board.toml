@@ -286,9 +286,9 @@ right_click = "Högerklicka: lägg tillbaka"
 title = "Snabbalternativ"
 note = "Ändringar gäller direkt och sparas för alla spel."
 footer = "{up}/{down}: välj   {left}/{right}: ändra   {select}: växla"
-sound = "Ljud"
-sound_desc = "Allt spelljud; Av stänger också av Musik. Enter växlar, Vänster/Höger 5 %."
-music_desc = "Bakgrundsmusik: Enter växlar, Vänster/Höger 5 %."
+sound_desc = "Maxvolym; övriga nivåer är en procent av den. Av tystar allt. Enter växlar, Vänster/Höger 5 %."
+music_desc = "Musik under ett spel, som procent av maxvolymen. Enter växlar, Vänster/Höger 5 %."
+effects_desc = "Bräd-, meny- och vinsteffekter, som procent av maxvolymen. Enter växlar, Vänster/Höger 5 %."
 button = "{label} [{key}]"
 
 [moves]

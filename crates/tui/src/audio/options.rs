@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::AudioChannel;
 use super::file::AudioOptionsFile;
-use super::genres::{MusicGenres, MusicPlace};
+use super::genres::MusicGenres;
 
 /// The switch and level of one channel. Level is a percentage, clamped to 100 when applied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -38,7 +38,7 @@ pub const SILENT: u8 = 0;
 pub(super) const FULL_LEVEL: u8 = 100;
 
 /// Maximum volume and the four content channels: game music, menu music, win music and effects,
-/// plus music repertoire, placement and win fade behavior.
+/// plus music repertoire and win fade behavior.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "AudioOptionsFile")]
 pub struct AudioOptions {
@@ -51,7 +51,6 @@ pub struct AudioOptions {
     pub win_music: ChannelSettings,
     pub effects: ChannelSettings,
     pub genres: MusicGenres,
-    pub music_place: MusicPlace,
     pub fades_on_win: bool,
 }
 

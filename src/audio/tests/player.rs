@@ -28,7 +28,7 @@ fn runner(options: AudioOptions) -> (RunnerAudio<DummyStream>, Output) {
 fn loud() -> AudioOptions {
     let mut options = settings().audio;
     options.master = 100;
-    options.music_place = MusicPlace::Everywhere;
+    options.menu_music.enabled = true;
     options
 }
 

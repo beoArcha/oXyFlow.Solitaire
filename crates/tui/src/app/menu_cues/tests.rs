@@ -159,10 +159,10 @@ fn a_settings_tab_opens_by_key_and_by_click() {
 fn a_step_names_the_adjusted_channel_and_comes_after_the_new_settings() {
     for (label, channel) in [
         ("settings.row.master", AudioChannel::Effects),
-        ("settings.row.music_enabled", AudioChannel::GameMusic),
-        ("settings.row.game_enabled", AudioChannel::Effects),
-        ("settings.row.win_enabled", AudioChannel::WinMusic),
-        ("settings.row.menu_enabled", AudioChannel::Effects),
+        ("settings.row.game_music", AudioChannel::GameMusic),
+        ("settings.row.menu_music", AudioChannel::MenuMusic),
+        ("settings.row.win_music", AudioChannel::WinMusic),
+        ("settings.row.effects", AudioChannel::Effects),
     ] {
         let mut h = settings_screen();
         click_label(&mut h, &t("settings.tab.sound"));
@@ -235,7 +235,7 @@ fn the_sound_rows_of_the_quick_options_are_unavailable_without_a_device() {
     let mut h = playing();
     let state = QuickOptions::new(h.app.settings(), false);
     h.app.open_modal(Modal::Quick(state));
-    let sound = t("board.options.sound");
+    let sound = t("settings.row.master");
     assert_eq!(click_label(&mut h, &sound), [SoundCue::MenuMove]);
     assert_eq!(click_label(&mut h, &sound), [SoundCue::MenuUnavailable]);
     for code in [KeyCode::Enter, KeyCode::Left, KeyCode::Right] {

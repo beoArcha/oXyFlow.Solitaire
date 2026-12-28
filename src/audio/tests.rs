@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use oxysol_audio::{Command, Engine, Library};
 use oxysol_tui::CelebrationId;
-use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres, MusicPlace};
+use oxysol_tui::audio::{AudioOptions, MusicGenre, MusicGenres};
 use oxysol_tui::caps::{ColorDepth, TerminalCaps};
 use oxysol_tui::{AudioSettings, SoundCue, StyleInfo};
 
@@ -168,7 +168,6 @@ fn failed_style_silences_all_channels_including_music() {
     opts.audio.master = 100;
     opts.audio.game_music.enabled = true;
     opts.audio.menu_music.enabled = true;
-    opts.audio.music_place = MusicPlace::Everywhere;
 
     let mut engine = configured_engine(&lib, "no-such-style", opts.audio, 12_345);
     engine.apply(Command::Scene(lib.tag("in-game")));
@@ -253,27 +252,12 @@ fn settings_translation_maps_channels_genres_fades_and_scene() {
     assert!(!no_fade.fades_on_win);
 
     for has_main_menu in [false, true] {
-        assert_eq!(
-            desired_scene(false, MusicPlace::InGameOnly, has_main_menu),
-            None
-        );
-        assert_eq!(
-            desired_scene(true, MusicPlace::InGameOnly, has_main_menu),
-            Some("in-game")
-        );
-        assert_eq!(
-            desired_scene(true, MusicPlace::Everywhere, has_main_menu),
-            Some("in-game")
-        );
+        assert_eq!(desired_scene(false, false, has_main_menu), None);
+        assert_eq!(desired_scene(true, false, has_main_menu), Some("in-game"));
+        assert_eq!(desired_scene(true, true, has_main_menu), Some("in-game"));
     }
-    assert_eq!(
-        desired_scene(false, MusicPlace::Everywhere, false),
-        Some("in-game")
-    );
-    assert_eq!(
-        desired_scene(false, MusicPlace::Everywhere, true),
-        Some("main-menu")
-    );
+    assert_eq!(desired_scene(false, true, false), Some("in-game"));
+    assert_eq!(desired_scene(false, true, true), Some("main-menu"));
     assert_eq!(channel_tag(AudioChannel::GameMusic), "in-game");
     assert_eq!(channel_tag(AudioChannel::MenuMusic), "main-menu");
     assert_eq!(channel_tag(AudioChannel::WinMusic), "win");
@@ -292,7 +276,6 @@ fn nothing_clips_with_every_level_at_100() {
         win_music: oxysol_tui::audio::ChannelSettings::FULL,
         effects: oxysol_tui::audio::ChannelSettings::FULL,
         genres: MusicGenres::ALL,
-        music_place: MusicPlace::Everywhere,
         fades_on_win: false,
     };
     for style in style_list() {

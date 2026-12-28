@@ -122,9 +122,9 @@ fn label_word_and_percentage_clicks_have_distinct_actions_for_on_and_off() {
 #[test]
 fn digits_open_typed_field_on_sound_rows_in_place_of_percentage() {
     let mut h = open_with(music_off());
-    focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::MUSIC));
+    focus_in_tab(&mut h, Tab::Popular, Field::Sound(SoundField::GAME_MUSIC));
     h.type_char('4');
-    let line = line_of(&mut h, &t(Field::Sound(SoundField::MUSIC).label_key()));
+    let line = line_of(&mut h, &t(Field::Sound(SoundField::GAME_MUSIC).label_key()));
     assert!(line.contains("[░░░░░░░░░░░] [4_]"), "{line}");
     h.type_char('5');
     h.press(KeyCode::Enter);

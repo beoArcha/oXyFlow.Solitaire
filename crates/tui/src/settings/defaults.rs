@@ -70,7 +70,7 @@ pub(crate) mod screen {
 /// A channel plays at its own level times the level of Sound; menu cues are trimmed relative to
 /// board cues inside the effects channel.
 pub(crate) mod sound {
-    use crate::audio::{ChannelSettings, MusicGenres, MusicPlace};
+    use crate::audio::{ChannelSettings, MusicGenres};
     use crate::celebration::CelebrationFamilies;
 
     pub(crate) const SOUND: ChannelSettings = on_at(80);
@@ -80,7 +80,6 @@ pub(crate) mod sound {
     pub(crate) const EFFECTS: ChannelSettings = on_at(100);
     /// The folder of the timbre named Soft.
     pub(crate) const TIMBRE: &str = "default";
-    pub(crate) const MUSIC_PLACE: MusicPlace = MusicPlace::Everywhere;
     pub(crate) const GENRES: MusicGenres = MusicGenres::CLASSIC;
     pub(crate) const FADES_ON_WIN: bool = true;
     pub(crate) const CELEBRATIONS: CelebrationFamilies = CelebrationFamilies::CLASSIC;
@@ -247,7 +246,6 @@ impl Default for AudioOptions {
             win_music: sound::WIN_MUSIC,
             effects: sound::EFFECTS,
             genres: sound::GENRES,
-            music_place: sound::MUSIC_PLACE,
             fades_on_win: sound::FADES_ON_WIN,
         }
     }

@@ -70,7 +70,11 @@ pub(super) fn listen_decision(
     };
     let audio = &settings.audio;
     if sound
-        .blocker(audio.enabled, audio.game_music.enabled)
+        .blocker(
+            audio.enabled,
+            audio.game_music.enabled,
+            audio.menu_music.enabled,
+        )
         .is_some()
     {
         return ListenDecision::NoButton;

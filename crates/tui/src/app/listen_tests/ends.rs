@@ -3,7 +3,7 @@ use super::*;
 /// A harness on the Music row of the Sound tab with its sample playing.
 fn listening() -> (Harness, Rc<RefCell<Spy>>) {
     let (mut h, spy) = open_sound_tab(music_on(), AudioStatus::Ready);
-    focus(&mut h, Field::Sound(SoundField::MUSIC));
+    focus(&mut h, Field::Sound(SoundField::GAME_MUSIC));
     press_listen(&mut h);
     assert!(spy.borrow().playing.is_some());
     (h, spy)
@@ -173,7 +173,7 @@ fn a_drag_of_the_level_keeps_the_sample() {
     let (column, row) = h
         .find(&format!(
             "{} .",
-            t(Field::Sound(SoundField::MUSIC).label_key())
+            t(Field::Sound(SoundField::GAME_MUSIC).label_key())
         ))
         .unwrap_or_default();
     let line = h.lines()[usize::from(row)].clone();

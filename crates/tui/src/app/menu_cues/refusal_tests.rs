@@ -200,7 +200,7 @@ fn a_click_on_the_blocked_music_row_of_the_quick_options_is_unavailable() {
     settings.audio.enabled = false;
     h.app.apply(Effect::Apply(settings));
     h.type_char('o');
-    let music = t("settings.row.music_enabled");
+    let music = t("settings.row.game_music");
     assert_eq!(click_label(&mut h, &music), [SoundCue::MenuUnavailable]);
 }
 
@@ -216,7 +216,7 @@ fn the_win_dialog_without_sound_has_no_sound_controls_to_refuse() {
     for label in [
         "common.dialog.win_mute_now_plain",
         "common.dialog.win_mute_always_plain",
-        "settings.row.win_enabled",
+        "settings.row.win_music",
     ] {
         assert!(h.find(&t(label)).is_none(), "{label} is not drawn");
     }

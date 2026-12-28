@@ -138,8 +138,8 @@ fn cell_of(text: &str, label: &str, symbol: char) -> (u16, u16) {
 fn a_drag_moves_the_volume_slider() {
     let mut session = open_sound_settings(130, 40);
     let text = screen(&session);
-    let (open, row) = cell_of(&text, "► Sound", '[');
-    let (close, _) = cell_of(&text, "► Sound", ']');
+    let (open, row) = cell_of(&text, "► Maximum volume", '[');
+    let (close, _) = cell_of(&text, "► Maximum volume", ']');
     let master = |session: &BridgeSession| {
         let headless = session.headless.as_ref().unwrap();
         headless.app().settings().audio.master
