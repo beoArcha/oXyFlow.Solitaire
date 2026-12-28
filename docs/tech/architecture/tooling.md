@@ -55,7 +55,9 @@ runs give identical bytes.
    and run the command again.
 
 The program writes a picture as its two characters next to each other. Ratatui and the terminal give each a width of one cell, so
-the picture takes two cells and nothing in the layout is special.
+the picture takes two cells and nothing in the layout is special. For players without the oXySol fonts,
+`assets/cards/seasons/plain.toml` stores a 2 × 1 Unicode (printable width-1 WGL4, no emoji or Private Use Area) and ASCII
+(`0x21`–`0x7E`, plus spaces where needed) drawing for each season picture, and a 1-cell tile and 2 × 2 mosaic for each season card back.
 
 ### oXySol Symbols behind a font of the player
 

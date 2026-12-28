@@ -10,6 +10,8 @@ use super::*;
 use crate::glyphs::is_wgl4;
 use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
 
+mod plain;
+
 const FONTLESS_FRONTS: &[&str] = &["hungarian", "portuguese", "russian", "spanish", "swiss"];
 
 const REGISTRY: &str = r#"
