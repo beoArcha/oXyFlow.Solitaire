@@ -28,7 +28,7 @@ use oxysol_tui::app::{ConsoleFont, DisplayDeps, DisplayFacts, NullConsoleFont, P
 use oxysol_tui::caps::{self, ColorDepth, Platform, TerminalCaps};
 use oxysol_tui::i18n;
 use oxysol_tui::settings::TerminalKind;
-use oxysol_tui::{Deps, NullSolver, Solver, Zone};
+use oxysol_tui::{Deps, NullSolver, Solver, StorageError, Zone};
 use time::UtcOffset;
 use time::error::IndeterminateOffset;
 
@@ -298,6 +298,14 @@ fn write_stderr(text: &str) {
     }
 }
 
+fn storage_error_text(cause: &StorageError) -> String {
+    if matches!(cause, StorageError::Incompatible { .. }) {
+        i18n::t("cli.storage_newer").into_owned()
+    } else {
+        i18n::t("cli.storage_failed").into_owned()
+    }
+}
+
 fn report(error: &AppError) -> ExitCode {
     let text = match error {
         AppError::Arguments(cause) => {
@@ -309,7 +317,7 @@ fn report(error: &AppError) -> ExitCode {
             i18n::tf("cli.new_window_failed", &[("tried", tried.as_str())])
         }
         AppError::Paths(_) => i18n::t("cli.paths_failed").into_owned(),
-        AppError::Storage(_) => i18n::t("cli.storage_failed").into_owned(),
+        AppError::Storage(cause) => storage_error_text(cause),
         AppError::Terminal(_) => i18n::t("cli.terminal_failed").into_owned(),
         AppError::Output(_) => i18n::t("cli.output_failed").into_owned(),
     };

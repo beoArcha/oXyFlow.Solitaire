@@ -321,6 +321,13 @@ commands in Git Bash, in a clone of the repository, signed in with `gh auth logi
    gh workflow run release.yml --ref release -f dry_run=true
    ```
 
+**Saved data.** If this release adds a game variant, or another stored value an older version cannot read,
+raise `user_version` for it before the release: append a migration in `src/storage/schema.rs` (never edit a
+released migration; the new migration may be a no-op when only stored values changed) and update the pinned
+schema version and variant list in the test `the_stored_variants_belong_to_the_pinned_schema_version`
+(`tests/integration/sqlite_storage/files.rs`), which fails until the version and the list move together. An
+older game then refuses the file byte for byte untouched instead of misreading it or discarding the saved game.
+
 **The release**
 
 5. Start it, then follow it. Merge nothing until it ends.

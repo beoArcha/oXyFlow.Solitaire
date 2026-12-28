@@ -38,6 +38,7 @@ fn every_cli_key_has_text_in_both_locales() {
         "cli.error_conflicts",
         "cli.paths_failed",
         "cli.storage_failed",
+        "cli.storage_newer",
         "cli.terminal_failed",
         "cli.output_failed",
         "cli.new_window_failed",
@@ -150,6 +151,27 @@ fn errors_logged_by(run: impl FnOnce()) -> String {
     });
     let bytes = buffer.0.lock().map(|g| g.clone()).unwrap_or_default();
     String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[test]
+fn a_newer_schema_version_gets_its_own_text_and_other_storage_errors_keep_theirs() {
+    use oxysol_tui::StorageError;
+
+    i18n::set_locale(Locale::EnUs);
+    let newer = StorageError::Incompatible {
+        found: 10,
+        supported: 9,
+    };
+    assert_eq!(storage_error_text(&newer), i18n::t("cli.storage_newer"));
+    let backend = StorageError::Backend {
+        message: "disk locked".to_owned(),
+    };
+    assert_eq!(storage_error_text(&backend), i18n::t("cli.storage_failed"));
+    let io = StorageError::Io(io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        "disk locked",
+    ));
+    assert_eq!(storage_error_text(&io), i18n::t("cli.storage_failed"));
 }
 
 #[test]
