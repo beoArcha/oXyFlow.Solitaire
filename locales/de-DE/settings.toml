@@ -51,7 +51,7 @@ priority = "Prozesspriorität"
 reset_all = "Alle Einstellungen zurücksetzen"
 clear_history = "Verlauf und Statistik löschen"
 line = "{label} {value}"
-hint_knowledge = "Hinweise nutzen"
+hint_knowledge = "Hinweise dürfen nutzen"
 stock_memory = "Gemerkte Talon-Karten"
 best_move = "Bester Zug"
 
@@ -168,14 +168,14 @@ priority = "Wie viel Rechenzeit das Spiel anfordert. Linux und macOS können meh
 reset_all = "Setzt alle Einstellungen zurück. Sprache, Sehhilfemodus, Verlauf, Statistik und gespeichertes Spiel bleiben."
 clear_history = "Löscht Verlauf, Statistik, gespielte Seeds und Lösbarkeitsprüfungen. Ein gespeichertes Spiel bleibt."
 
-master = "Die maximale Lautstärke für allen Ton. Andere Pegel sind ein Prozentwert davon, sodass die Balance bleibt. Aus stellt alles stumm, ohne sie zu ändern."
+master = "Die maximale Lautstärke des gesamten Tons. Andere Pegel sind ein Prozentwert davon, sodass die Balance bleibt. Aus schaltet alles stumm, ohne sie zu ändern."
 game_music = "Musik während des Spiels, in Prozent der maximalen Lautstärke."
 menu_music = "Musik im Hauptmenü, in Prozent der maximalen Lautstärke. Aus spielt Musik nur im Spiel."
 win_music = "Das Stück zur Gewinnfeier, in Prozent der maximalen Lautstärke."
 effects = "Spiel-, Menü- und Gewinneffekte, in Prozent der maximalen Lautstärke. Menütöne bleiben leiser."
 genre = "Ob die Musik dieses Genre spielen darf. Mindestens eines bleibt an."
 fades_on_win = "Die Musik wird für die Gewinnfeier leise und kommt danach zurück."
-celebration = "Was nach einem Sieg spielt. Zufällig nimmt Winterfeiertage nur, wenn diese Musik an ist."
+celebration = "Was nach einem Sieg spielt. Bei Zufällig spielen Winterfeiertage nur mit, wenn diese Musik an ist."
 
 hint_knowledge = "Was ein Hinweis ansehen darf, wenn er einen Zug wählt."
 stock_memory = "Wie viele schon gesehene Talon-Karten sich ein Hinweis merken darf."
@@ -295,7 +295,7 @@ tabs = "{prev} / {next}: Reiter"
 toggle = "Ein/Aus"
 listen = "Anhören"
 stop = "Stopp"
-editing = "Eingabe: anwenden  Esc: abbrechen"
+editing = "Enter: anwenden  Esc: abbrechen"
 open = "Öffnen"
 reset_row = "Standard"
 
@@ -337,7 +337,7 @@ position = "Zeile {row} von {total}"
 
 [confirm]
 reset_all = "Alle Einstellungen auf Standard zurücksetzen? Sprache, Sehhilfemodus, Favoriten, Statistik, Erfolge und gespeichertes Spiel bleiben."
-clear_history = "Gesamten Spielverlauf, Statistik, gespielte Seeds und Lösbarkeitsprüfungen löschen? Ein gespeichertes Spiel bleibt. Dies kann nicht rückgängig gemacht werden."
+clear_history = "Den gesamten Spielverlauf, die Statistik, gespielte Seeds und Lösbarkeitsprüfungen löschen? Ein gespeichertes Spiel bleibt. Dies kann nicht rückgängig gemacht werden."
 
 [face]
 consolas = "Consolas"
