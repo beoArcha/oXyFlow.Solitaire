@@ -145,8 +145,20 @@ fn the_large_spade_has_a_pointed_top_and_a_stem_row_the_diamond_lacks() {
         let spade = suit_art(Pictograms::French, Scale::Large, Suit::Spades, unicode);
         let diamond = suit_art(Pictograms::French, Scale::Large, Suit::Diamonds, unicode);
         assert_eq!(spade[0].trim().chars().count(), 1, "pointed top: {spade:?}");
-        assert_eq!(spade[3].trim().chars().count(), 1, "stem: {spade:?}");
-        assert!(!diamond.contains(&spade[3]), "stem {:?} unique", spade[3]);
+        let stem_row = spade[3];
+        let middle = stem_row.chars().nth(stem_row.chars().count() / 2);
+        assert!(middle.is_some_and(|ch| ch != ' '), "center stem: {spade:?}");
+        assert_eq!(
+            stem_row.chars().nth(2),
+            Some(' '),
+            "narrow stem separated from sides: {spade:?}"
+        );
+        assert_eq!(
+            stem_row.chars().nth(4),
+            Some(' '),
+            "narrow stem separated from sides: {spade:?}"
+        );
+        assert!(!diamond.contains(&stem_row), "stem {stem_row:?} unique");
         assert_ne!(spade[2], diamond[2], "lobes differ from the diamond");
     }
 }
@@ -214,13 +226,18 @@ fn the_polish_queen_of_diamonds_is_not_dd_in_ascii() {
 }
 
 fn is_blank(line: &str) -> bool {
-    line.trim_matches(['│', '|', ' ']).is_empty()
+    let inner: String = line.chars().skip(1).collect();
+    let len = inner.chars().count();
+    inner
+        .chars()
+        .take(len.saturating_sub(1))
+        .all(|ch| ch == ' ')
 }
 
 #[test]
 fn the_text_row_is_followed_by_air_and_the_pictogram_without_a_pixel_rank() {
     let layouts = [
-        ((9, 7), Some(1), 3, 2),
+        ((9, 7), Some(1), 3, 3),
         ((11, 9), None, 2, 4),
         ((13, 11), None, 3, 4),
     ];

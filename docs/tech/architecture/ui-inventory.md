@@ -264,7 +264,7 @@ and XL. Everything that it changes is in `SCALES` (`layout/scale_table.rs`); whe
 |---|---|---|---|---|---|
 | 13×11 | 2 | 5 | 2 | 7 | 7×4 suit, no text row |
 | 11×9 | 2 | 4 | 2 | 6 | 7×4 suit, no text row |
-| 9×7 | 1 | 3 | 1 | 5 | text row and 5×2 suit |
+| 9×7 | 1 | 3 | 1 | 5 | text row and 5×3 suit |
 | 7×5 | 1 | 2 | 1 | 4 | one suit symbol |
 
 - Rank and suit are always in the corner labels of the top and bottom rows (`widgets/card/rows.rs`). The centre is chosen by
@@ -553,7 +553,7 @@ font and font size outside the classic Windows console, single aura and frame gl
    gaps of cards, marks and panel frames are closed by O-26 and P3-23 (section 1.4).
 6. **Halo symbols have little ink.** `·`, `:` and `.` are small, and a halo is drawn only on free cells, so it may be broken around a
    crowded column. Aura size Thick and Aura style Frame help (P3-29).
-7. **Suit pictures are small.** The picture is 5×2 at 9×7, and at 7×5 one suit character is left. At 7×5, 11×9 and 13×11 only the corner
+7. **Suit pictures are small.** The picture is 5×3 at 9×7, and at 7×5 one suit character is left. At 7×5, 11×9 and 13×11 only the corner
    labels show the rank.
 8. **No text scale outside the classic Windows console.** The terminal decides the text size. The smallest terminal is 100×30, so a
    large font in a small window can lead to the "too small" notice.

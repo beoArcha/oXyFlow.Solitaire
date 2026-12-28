@@ -163,7 +163,7 @@
 <rect x="549" y="418" width="45" height="19" fill="#287850"/>
 <rect x="594" y="418" width="81" height="19" fill="#fafaf4"/>
 <rect x="675" y="418" width="90" height="19" fill="#287850"/>
-<path fill="#101014" d="M477 427.5h9v9.5h-9zM486 418h9v19h-9zM495 418h9v19h-9zM504 418h9v9.5h-9zM513 418h9v19h-9zM522 418h9v19h-9zM531 427.5h9v9.5h-9z"/>
+<path fill="#101014" d="M477 418h9v19h-9zM486 418h9v19h-9zM495 418h9v19h-9zM504 418h9v19h-9zM513 418h9v19h-9zM522 418h9v19h-9zM531 418h9v19h-9z"/>
 <path fill="#101428" d="M211 418h1v10h-1zM211 427h1v10h-1zM301 418h1v10h-1zM301 427h1v10h-1z"/>
 <path fill="#5d976a" d="M324 418h9v19h-9zM432 418h9v19h-9z"/>
 <path fill="#647290" d="M216 418h9v19h-9zM225 418h9v19h-9zM234 418h9v19h-9zM243 418h9v19h-9zM252 418h9v19h-9zM261 418h9v19h-9zM270 418h9v19h-9zM279 418h9v19h-9zM288 418h9v19h-9z"/>
@@ -184,7 +184,7 @@
 <rect x="549" y="437" width="45" height="19" fill="#287850"/>
 <rect x="594" y="437" width="81" height="19" fill="#fafaf4"/>
 <rect x="675" y="437" width="90" height="19" fill="#287850"/>
-<path fill="#101014" d="M504 437h9v19h-9z"/>
+<path fill="#101014" d="M486 437h9v9.5h-9zM504 437h9v19h-9zM522 437h9v9.5h-9z"/>
 <path fill="#101428" d="M211 437h1v10h-1zM211 446h1v10h-1zM301 437h1v10h-1zM301 446h1v10h-1z"/>
 <path fill="#5d976a" d="M324 437h9v19h-9zM432 437h9v19h-9z"/>
 <path fill="#647290" d="M216 437h9v19h-9zM225 437h9v19h-9zM234 437h9v19h-9zM243 437h9v19h-9zM252 437h9v19h-9zM261 437h9v19h-9zM270 437h9v19h-9zM279 437h9v19h-9zM288 437h9v19h-9z"/>

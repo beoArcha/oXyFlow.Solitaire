@@ -17,9 +17,9 @@ use crate::card_style::Pictograms;
 use crate::glyphs::Glyphs;
 use crate::text::columns_of;
 
-/// Rows reserved above the pictogram for the centred text row and the air around it when the
-/// scale is chosen.
-const TEXT_BAND: u16 = 3;
+/// Rows reserved above the pictogram for the centred text row and the blank row below it when
+/// the scale is chosen.
+const TEXT_BAND: u16 = 2;
 /// Interior width from which the centred rank-and-suit row separates rank and suit by two
 /// spaces instead of one.
 const TWO_SPACE_TEXT_INTERIOR: u16 = 11;
@@ -40,7 +40,7 @@ fn has_text(interior: Rect) -> bool {
 /// The scale that fits `interior`, the card area inside the border, or `None` for the compact face.
 pub(super) fn scale_for(interior: Rect) -> Option<Scale> {
     let text = has_text(interior);
-    [(Scale::Large, 1), (Scale::Medium, 1), (Scale::Small, 0)]
+    [(Scale::Large, 1), (Scale::Medium, 0), (Scale::Small, 0)]
         .into_iter()
         .find(|(scale, gap)| {
             let band = if text { TEXT_BAND + *gap } else { 0 };
