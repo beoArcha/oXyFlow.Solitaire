@@ -3,11 +3,11 @@
 //! clear margin over the rule hint), and falls back to the game's ranked rule candidates otherwise.
 //! The rules-only knowledge skips the solver and returns the rule hint directly.
 
-use super::Session;
 use super::no_win::no_win_possible;
 use super::position::position_key;
 use super::stock_memory::StockMemory;
 use super::vote::SearchContext;
+use super::{RestoreError, Session};
 use crate::game::HintKnowledge;
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
@@ -66,19 +66,20 @@ impl Session {
     }
 
     /// Sets what hints may know. The cached hints are dropped only when the value changes, and
-    /// stock memory is rebuilt to match the new limit.
-    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge) {
+    /// stock memory is rebuilt to match the new limit; a failed replay leaves the session as it was.
+    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge) -> Result<(), RestoreError> {
         if self.knowledge != knowledge {
             let old_limit = self.stock_limit();
-            self.knowledge = knowledge;
-            let new_limit = self.stock_limit();
+            let new_limit = StockMemory::limit_for(self.variant, knowledge);
             if old_limit != new_limit {
-                self.rebuild_stock_memories(new_limit);
+                self.rebuild_stock_memories(new_limit)?;
             }
+            self.knowledge = knowledge;
             self.answers.hint = OnceCell::new();
             self.answers.hint_answer = OnceCell::new();
             self.answers.rule_hint = OnceCell::new();
         }
+        Ok(())
     }
 
     /// What hints of this session may know.

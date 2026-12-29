@@ -89,7 +89,7 @@ fn session_with(rules: YukonRules, game: Yukon) -> crate::session::Session {
         crate::game::GameOptions::DEFAULT,
         dealer,
     );
-    session.set_hint_knowledge(HintKnowledge::Rules);
+    session.set_hint_knowledge(HintKnowledge::Rules).unwrap();
     session
 }
 
@@ -162,7 +162,7 @@ fn following_the_hints_never_repeats_a_position() {
     for seed in 0..30 {
         let mut session =
             crate::session::Session::new(crate::game::Variant::Yukon(YukonRules::Classic), seed);
-        session.set_hint_knowledge(HintKnowledge::Rules);
+        session.set_hint_knowledge(HintKnowledge::Rules).unwrap();
         let mut seen = vec![session.game().piles()];
         let mut previous: Option<(Move, Card)> = None;
         while let Some(hint) = session.rule_hint() {

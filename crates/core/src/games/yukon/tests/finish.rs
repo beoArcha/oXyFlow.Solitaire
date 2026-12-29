@@ -59,7 +59,7 @@ fn hinted_play_survives_undo_and_a_restore_from_the_record() {
     assert_eq!(restored.game().piles(), session.game().piles());
     let before = session.game().piles();
     let mut undone = Session::restore(session.record()).unwrap();
-    assert!(undone.undo());
-    assert!(undone.redo());
+    assert!(undone.undo().unwrap());
+    assert!(undone.redo().unwrap());
     assert_eq!(undone.game().piles(), before);
 }

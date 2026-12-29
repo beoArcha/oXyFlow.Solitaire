@@ -322,11 +322,11 @@ fn undo_over_redeal_restores_exact_cards_and_replays_identically() {
     assert_ne!(before, after_first);
     assert_eq!(session.game().redeal_status().unwrap().redeals_left, 1);
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), before);
     assert_eq!(session.game().redeal_status().unwrap().redeals_left, 2);
 
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.game().piles(), after_first);
 
     let record: SessionRecord = session.record();

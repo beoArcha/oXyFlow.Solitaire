@@ -46,6 +46,7 @@ pub(super) const REDEALT: &str = "board.status.redealt";
 pub(super) const REMOVED: &str = "board.status.removed";
 pub(super) const UNDONE: &str = "board.status.undone";
 pub(super) const REDONE: &str = "board.status.redone";
+pub(super) const RESUME_FAILED: &str = "common.error.resume";
 pub(super) const RESTARTED: &str = "board.status.restarted";
 pub(super) const FINISHING: &str = "board.status.finishing";
 pub(super) const NO_FINISH: &str = "board.status.no_finish";
@@ -171,7 +172,7 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 27] = [
+const REFUSALS: [&str; 28] = [
     NO_TARGETS,
     NO_PARTNER,
     NO_SAME_RANK_PARTNER,
@@ -199,6 +200,7 @@ const REFUSALS: [&str; 27] = [
     winnable::answer_key(Question::Deal, Proof::Unknown),
     winnable::answer_key(Question::Here, Proof::Unwinnable),
     winnable::answer_key(Question::Here, Proof::Unknown),
+    RESUME_FAILED,
 ];
 
 /// The tone of the event with the localization key `key`.

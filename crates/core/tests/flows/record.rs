@@ -210,7 +210,7 @@ fn a_monte_carlo_record_restores_and_undoes_over_closing_gaps() {
         .expect("stock exists");
     assert_eq!(stock_after.cards.len(), 25);
 
-    assert!(restored.undo());
+    assert!(restored.undo() == Ok(true));
     let piles_before = restored.game().piles();
     let stock_before = piles_before
         .iter()

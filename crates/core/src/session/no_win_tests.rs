@@ -300,7 +300,7 @@ fn session(game: Loop) -> Session {
         GameOptions::DEFAULT,
         dealer,
     );
-    session.set_hint_knowledge(HintKnowledge::Rules);
+    session.set_hint_knowledge(HintKnowledge::Rules).unwrap();
     session
 }
 
@@ -390,11 +390,11 @@ fn the_hint_answer_is_cached_and_recomputed_after_a_move_and_undo() {
     assert_eq!(session.hint_answer(), HintAnswer::NoWinPossible);
     assert_eq!(search_asks(), after_move);
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.hint_answer(), HintAnswer::Move(forward));
     assert_eq!(search_asks(), after_move);
 
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.hint_answer(), HintAnswer::NoWinPossible);
     assert!(search_asks() > after_move);
 }

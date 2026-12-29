@@ -43,9 +43,9 @@ fn klondike_recycle_survives_undo_redo_restore_and_restart() {
     draw(&mut session, 1);
     assert_eq!(status(&session), stock_status(1, None));
 
-    assert!(session.undo());
+    assert!(session.undo() == Ok(true));
     assert_eq!(status(&session), stock_status(0, None));
-    assert!(session.redo());
+    assert!(session.redo() == Ok(true));
     assert_eq!(status(&session), stock_status(1, None));
 
     let restored = Session::restore(session.record()).expect("the record restores");
@@ -89,11 +89,11 @@ fn spider_deals_left_follow_undo_and_restore() {
     assert_eq!(deals_left(&session), Some(0));
     assert_eq!(session.apply(Move::Stock), Err(MoveError::StockEmpty));
 
-    assert!(session.undo());
+    assert!(session.undo() == Ok(true));
     assert_eq!(deals_left(&session), Some(1));
     let mut restored = Session::restore(session.record()).expect("the record restores");
     assert_eq!(status(&restored), status(&session));
     assert_eq!(deals_left(&restored), Some(1));
-    assert!(restored.redo());
+    assert!(restored.redo() == Ok(true));
     assert_eq!(deals_left(&restored), Some(0));
 }

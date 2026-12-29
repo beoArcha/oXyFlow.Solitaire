@@ -114,7 +114,7 @@ fn undo_of_a_reserve_card_that_completed_a_run_puts_it_back_in_its_place() {
     assert_eq!(pile_len(&after, found(0)), 13);
     assert_eq!(pile_len(&after, cell(1)), 0);
     assert_eq!(pile_len(&after, tab(0)), 1);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), before);
 }
 

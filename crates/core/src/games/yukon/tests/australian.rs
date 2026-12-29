@@ -156,9 +156,9 @@ fn undo_takes_a_stock_turn_back() {
     let dealt = session.game().piles();
     assert_eq!(session.apply(Move::Stock), Ok(()));
     assert_ne!(session.game().piles(), dealt);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), dealt);
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
 }
 
 #[test]

@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use oxysol_core::{Move, PileRef, Session};
+use oxysol_core::{HintKnowledge, Move, PileRef, Session};
 use ratatui::layout::Rect;
 
 use super::assist::AssistTally;
@@ -118,6 +118,7 @@ pub struct BoardScreen {
     pub(super) no_win: bool,
     pub(super) status: Option<super::status::StatusNote>,
     pub(super) hint_note: bool,
+    pub(super) hint_sync_failed: Option<HintKnowledge>,
     pub(super) undo_allowed: bool,
     pub(super) restarts: u32,
     pub(super) assist: AssistTally,
@@ -166,6 +167,7 @@ impl BoardScreen {
             no_win: false,
             status: None,
             hint_note: false,
+            hint_sync_failed: None,
             undo_allowed: true,
             restarts: 0,
             assist: AssistTally::default(),
@@ -259,8 +261,27 @@ impl BoardScreen {
 
     /// Makes the hint of the running session follow the settings in effect.
     pub fn sync_hint_knowledge(&mut self, settings: &Settings) {
-        if let Some(session) = self.session.as_mut() {
-            session.set_hint_knowledge(settings.hint_knowledge());
+        let Some(session) = self.session.as_mut() else {
+            return;
+        };
+        let wanted = settings.hint_knowledge();
+        if session.hint_knowledge() == wanted {
+            self.hint_sync_failed = None;
+            return;
+        }
+        if self.hint_sync_failed == Some(wanted) {
+            return;
+        }
+        match session.set_hint_knowledge(wanted) {
+            Ok(()) => self.hint_sync_failed = None,
+            Err(error) => {
+                self.hint_sync_failed = Some(wanted);
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the hint knowledge could not be applied; the history could not be replayed"
+                );
+                self.set_message(super::status::RESUME_FAILED);
+            }
         }
     }
 

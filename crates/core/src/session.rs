@@ -176,39 +176,40 @@ impl Session {
         self.game.fork().apply(mv)
     }
 
-    /// Steps one move back. `false` at the start of the history.
-    pub fn undo(&mut self) -> bool {
+    /// Steps one move back. `Ok(false)` at the start of the history; `Err` when the logged
+    /// moves no longer replay, leaving the session unchanged.
+    pub fn undo(&mut self) -> Result<bool, RestoreError> {
         let Some(target) = self.cursor.checked_sub(1) else {
-            return false;
+            return Ok(false);
         };
         let applied = self.moves.get(..target).unwrap_or_default();
-        let Ok(replayed) = replay(
+        let replayed = replay(
             self.dealer,
             self.variant,
             self.seed,
             self.options,
             applied,
             None,
-        ) else {
-            return false;
-        };
+        )?;
         self.game = replayed.game;
         self.cursor = target;
         self.position_changed();
-        true
+        Ok(true)
     }
 
-    /// Re-applies the next undone move. `false` at the end of the history.
-    pub fn redo(&mut self) -> bool {
+    /// Re-applies the next undone move. `Ok(false)` at the end of the history; `Err` when the
+    /// logged move is refused, leaving the session unchanged.
+    pub fn redo(&mut self) -> Result<bool, RestoreError> {
         let Some(&mv) = self.moves.get(self.cursor) else {
-            return false;
+            return Ok(false);
         };
-        if self.game.apply(mv).is_err() {
-            return false;
-        }
+        let index = self.cursor;
+        self.game
+            .apply(mv)
+            .map_err(|source| RestoreError::MoveRejected { index, source })?;
         self.cursor += 1;
         self.position_changed();
-        true
+        Ok(true)
     }
 
     /// The moves applied now, in order: the way from the deal to the current position. A read of
@@ -268,17 +269,17 @@ impl Session {
         StockMemory::limit_for(self.variant, self.knowledge)
     }
 
-    pub(super) fn rebuild_stock_memories(&mut self, limit: usize) {
-        if let Ok(replayed) = replay(
+    pub(super) fn rebuild_stock_memories(&mut self, limit: usize) -> Result<(), RestoreError> {
+        let replayed = replay(
             self.dealer,
             self.variant,
             self.seed,
             self.options,
             &self.moves,
             Some(limit),
-        ) {
-            self.stock_memories = replayed.stock_memories;
-        }
+        )?;
+        self.stock_memories = replayed.stock_memories;
+        Ok(())
     }
 
     /// The moves that finish the current game when it is a certain win, see

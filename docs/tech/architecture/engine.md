@@ -522,8 +522,8 @@ impl Session {
     pub fn record(&self) -> SessionRecord;
     pub fn apply(&mut self, mv: Move) -> Result<(), MoveError>;   // truncates the redo tail
     pub fn probe(&self, mv: Move) -> Result<(), MoveError>;       // tries mv on a copy; changes nothing
-    pub fn undo(&mut self) -> bool;
-    pub fn redo(&mut self) -> bool;
+    pub fn undo(&mut self) -> Result<bool, RestoreError>;   // Ok(false) at the start; Err when the log no longer replays
+    pub fn redo(&mut self) -> Result<bool, RestoreError>;   // Ok(false) at the end; Err when the logged move is refused
     pub fn can_undo(&self) -> bool;                               // cursor > 0
     pub fn can_redo(&self) -> bool;                               // cursor < moves.len()
     pub fn restart(&mut self);                                    // same deal, empty history
@@ -532,7 +532,7 @@ impl Session {
     pub fn hint(&self) -> Option<Move>;                           // the hint under the session's knowledge (T-102); pure
     pub fn hint_answer(&self) -> HintAnswer;                      // wraps hint() and adds NoWinPossible once proven (P8-30); pure
     pub fn rule_hint(&self) -> Option<Move>;                      // the rule candidates only, never the solver; for every redraw
-    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge);  // drops the kept hints only when the value changes
+    pub fn set_hint_knowledge(&mut self, knowledge: HintKnowledge) -> Result<(), RestoreError>;  // drops the kept hints only when the value changes; Err when the log no longer replays
     pub fn hint_knowledge(&self) -> HintKnowledge;
     pub fn played(&self) -> &[Move];
     pub fn forced_finish(&self) -> Option<Vec<Move>>;
@@ -548,8 +548,13 @@ neither the game nor the history. `probe` tries a move on a copy of the game and
 not the position, the undo and redo history, the counters or the kept answers — and its answer is
 the one `apply` would give now, so the interface asks it instead of replaying the log to learn why
 a move is refused. `undo` replays `moves[..cursor - 1]` from the seed; `redo` applies
-the next move to the live game. Tests inject a toy game through crate-private constructors that take a
-deal function; the public API only offers `new` and `restore`, which use `deal`.
+the next move to the live game. Both return `Ok(false)` only at the start or end of the history
+(T-120); a replay failure returns `Err(RestoreError::MoveRejected)` and the session stays exactly as
+it was. `set_hint_knowledge` reports a failed replay when it rebuilds the stock memory the same way,
+also leaving the session unchanged. The application logs that failure once with `tracing` and shows
+the damaged-save message (`common.error.resume`), while `crates/core` stays free of logging. Tests
+inject a toy game through crate-private constructors that take a deal function; the public API only
+offers `new` and `restore`, which use `deal`.
 
 `Session` also keeps one position key beside the move log: the key of the deal and one after each
 move, so as many keys as moves plus one (T-85). The key is a hash of `piles()` — every pile,
