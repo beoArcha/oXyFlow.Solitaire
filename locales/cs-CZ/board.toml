@@ -303,13 +303,10 @@ note = "Změny platí hned a ukládají se pro všechny hry."
 sound_desc = "Maximální hlasitost; ostatní úrovně jsou její procenta. Vypnutí vše ztiší. Enter přepíná, Levá/Pravá o 5 %."
 music_desc = "Hudba během hry jako procento maximální hlasitosti. Enter přepíná, Levá/Pravá o 5 %."
 effects_desc = "Efekty desky, nabídky a výhry jako procento maximální hlasitosti. Enter přepíná, Levá/Pravá o 5 %."
-button = "{label} [{key}]"
 
 [moves]
 title = "Možné tahy ({key}: skrýt)"
 window_title = "Možné tahy"
-window_footer = "{up}/{down}: vybrat, {select}: provést"
-window_close = "{key}/{back}: zavřít"
 
 [moves.label]
 turn_stock = "Otočit balíček"

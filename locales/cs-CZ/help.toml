@@ -125,7 +125,6 @@ best_moves = "Nejméně tahů ve hře {game}!"
 [rules]
 title = "Jak hrát"
 title_from_help = "Nápověda {sep} Pravidla"
-close = "Zavřít [{key}]"
 footer_game = "{left}/{right}: hra"
 footer_close = "{back}: zavřít"
 position = "{from}-{to} / {total}"

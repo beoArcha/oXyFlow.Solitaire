@@ -125,7 +125,6 @@ best_moves = "最少步数：{game}！"
 [rules]
 title = "玩法说明"
 title_from_help = "帮助 {sep} 规则"
-close = "关闭 [{key}]"
 footer_game = "{left}/{right}: 游戏"
 footer_close = "{back}: 关闭"
 position = "{from}-{to} / {total}"

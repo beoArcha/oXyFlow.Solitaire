@@ -79,10 +79,7 @@ pub(super) fn main_buttons(focus: usize) -> Vec<Button> {
         (MENU_KEY, MENU),
     ]
     .into_iter()
-    .map(|(key, index)| Button {
-        label: t(key).into_owned(),
-        focused: index == focus,
-    })
+    .map(|(key, index)| Button::new(t(key), index == focus))
     .collect()
 }
 

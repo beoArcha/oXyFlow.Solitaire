@@ -125,7 +125,6 @@ best_moves = "Minsta antal drag för {game}!"
 [rules]
 title = "Så spelar du"
 title_from_help = "Hjälp {sep} Regler"
-close = "Stäng [{key}]"
 footer_game = "{left}/{right}: spel"
 footer_close = "{back}: stäng"
 position = "{from}-{to} / {total}"

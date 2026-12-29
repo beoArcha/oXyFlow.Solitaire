@@ -111,6 +111,8 @@ use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
 
 /// Localization key of the help window's title.
 pub(super) const HELP_TITLE_KEY: &str = "common.dialog.help_title";
+/// Localization key of the "Close" button shared by the windows.
+pub(super) const CLOSE_KEY: &str = "menu.footer.close";
 /// Localization key of the "New game" button shared by overlay dialogs.
 pub(super) const NEW_GAME_KEY: &str = "help.overlay.new_game";
 /// Localization key of the "Menu" button shared by overlay dialogs.
@@ -164,7 +166,7 @@ fn geometry_for(area: Rect, modal: &Modal, size: InterfaceSize) -> Geometry {
     }
 }
 
-/// Draws `modal` over the screen and returns the footer buttons it drew. The pause dialog first
+/// Draws `modal` over the screen and returns the mouse targets of its key line. The pause dialog first
 /// clears the board, so no card shows; the header with the clock stays visible.
 pub fn draw(
     frame: &mut Frame,
@@ -199,10 +201,7 @@ pub fn draw(
         Modal::Guide(state) => guide_window::draw(frame, area, state, view.guide(), ctx),
         Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
         Modal::Quick(state) => quick_options::draw(frame, area, state, view.answers(), ctx),
-        Modal::Player(state) => {
-            player_window::draw(frame, area, state, ctx);
-            FooterMap::default()
-        }
+        Modal::Player(state) => player_window::draw(frame, area, state, ctx),
         Modal::Win(dialog) => {
             win::draw(frame, area, dialog, ctx);
             FooterMap::default()

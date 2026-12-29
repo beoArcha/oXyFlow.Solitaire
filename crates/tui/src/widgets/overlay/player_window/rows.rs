@@ -10,30 +10,25 @@ use ratatui::widgets::Paragraph;
 use super::{Focus, PlayerRequest, PlayerWindow};
 use crate::action::{Nav, SettingsCommand};
 use crate::audio::ChannelSettings;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::mouse::{self, contains};
 use crate::settings::Step;
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::focus::marker;
 use crate::widgets::sound_row::{self, KeyOutcome, RowOutcome, SoundRow};
 
 const TIMBRE_LABEL_KEY: &str = "settings.row.sound_style";
 const SOUND_LABEL_KEY: &str = "settings.row.master";
-const KEY_LABEL_KEY: &str = "board.options.button";
 const MIN_LEADER_COLUMNS: usize = 2;
 /// Columns of a row besides its label, leaders and value: the focus mark and the spaces around
 /// them.
 const ROW_CHROME_COLUMNS: usize = 4;
 
 fn timbre_label() -> String {
-    let key = primary_key(SettingsCommand::Timbre).unwrap_or_default();
-    tf(
-        KEY_LABEL_KEY,
-        &[("label", &t(TIMBRE_LABEL_KEY)), ("key", &key)],
-    )
+    keyed(SettingsCommand::Timbre, &t(TIMBRE_LABEL_KEY))
 }
 
 fn widest_label() -> usize {
@@ -162,7 +157,7 @@ pub(super) fn draw(
     ctx: &ViewCtx<'_>,
 ) {
     let style = |focused: bool| {
-        if focused {
+        if focused && !ctx.keys_covered {
             ctx.theme.focus()
         } else if state.available {
             ctx.theme.style(Token::Text, Token::Surface)

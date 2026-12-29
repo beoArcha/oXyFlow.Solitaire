@@ -302,13 +302,10 @@ note = "Ändringar gäller direkt och sparas för alla spel."
 sound_desc = "Maxvolym; övriga nivåer är en procent av den. Av tystar allt. Enter växlar, Vänster/Höger 5 %."
 music_desc = "Musik under ett spel, som procent av maxvolymen. Enter växlar, Vänster/Höger 5 %."
 effects_desc = "Bräd-, meny- och vinsteffekter, som procent av maxvolymen. Enter växlar, Vänster/Höger 5 %."
-button = "{label} [{key}]"
 
 [moves]
 title = "Möjliga drag ({key}: dölj)"
 window_title = "Möjliga drag"
-window_footer = "{up}/{down}: välj, {select}: utför"
-window_close = "{key}/{back}: stäng"
 
 [moves.label]
 turn_stock = "Vänd talongen"

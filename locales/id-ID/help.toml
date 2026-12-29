@@ -125,7 +125,6 @@ best_moves = "Langkah tersedikit untuk {game}!"
 [rules]
 title = "Cara bermain"
 title_from_help = "Bantuan {sep} Aturan"
-close = "Tutup [{key}]"
 footer_game = "{left}/{right}: permainan"
 footer_close = "{back}: tutup"
 position = "{from}-{to} / {total}"

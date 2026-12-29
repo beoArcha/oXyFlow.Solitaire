@@ -298,7 +298,7 @@ fn j_hlp_10_the_keys_and_the_arrows_change_tabs_and_games() {
         assert_shown(&mut h, HELP_FOCUS);
         match hand {
             Hand::Keys => h.press(KeyCode::Enter),
-            Hand::Mouse => h.click_on("Close [Esc]"),
+            Hand::Mouse => h.click_on("Esc: Close"),
         }
         assert!(h.modal().is_none());
     }

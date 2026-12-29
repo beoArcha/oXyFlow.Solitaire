@@ -12,8 +12,8 @@ use super::dialog::{self, Button, Geometry};
 use super::help_keys::HelpKeys;
 use super::tabs::{self, HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
 use crate::action::{Action, BoardCommand, HelpGroup, Nav, Screen};
-use crate::i18n::{t, tf};
-use crate::input::{Binding, KEY_TABLE, KeySpec, primary_key};
+use crate::i18n::t;
+use crate::input::{Binding, KEY_TABLE, KeySpec};
 use crate::layout::{HelpScale, InterfaceSize, Scale};
 use crate::settings::WasteKey;
 use crate::text::{pad_right, width as text_width};
@@ -295,13 +295,20 @@ impl Columns {
     }
 }
 
-/// The Close button every help-window tab and the guide window share; its label names the key.
+/// The Close button every help-window tab and the guide window share; it has the focus.
 pub(crate) fn buttons() -> Vec<Button> {
-    let key = primary_key(Nav::Back).unwrap_or_default();
-    vec![Button {
-        label: tf("help.rules.close", &[("key", &key)]),
-        focused: true,
-    }]
+    vec![close_button(true)]
+}
+
+/// The button that closes a window, with its key.
+pub(super) fn close_button(focused: bool) -> Button {
+    Button::with_key(Nav::Back, t(super::CLOSE_KEY), focused)
+}
+
+/// The Close button of a window that `toggle`, the key that opened it, closes as well.
+pub(super) fn close_button_of(toggle: BoardCommand, focused: bool) -> Button {
+    let keys = [toggle.into(), Nav::Back.into()];
+    Button::with_keys(&keys, t(super::CLOSE_KEY), focused)
 }
 
 fn width_for_scale(columns: &Columns, scale: &HelpScale) -> u16 {

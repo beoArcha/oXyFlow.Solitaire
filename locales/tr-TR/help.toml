@@ -125,7 +125,6 @@ best_moves = "{game} için en az hamle!"
 [rules]
 title = "Nasıl oynanır"
 title_from_help = "Yardım {sep} Kurallar"
-close = "Kapat [{key}]"
 footer_game = "{left}/{right}: oyun"
 footer_close = "{back}: kapat"
 position = "{from}-{to} / {total}"

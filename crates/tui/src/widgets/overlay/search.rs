@@ -102,10 +102,7 @@ pub(super) fn text(progress: &SearchProgress, unicode: bool, reduced_motion: boo
         .choices()
         .into_iter()
         .enumerate()
-        .map(|(index, command)| Button {
-            label: t(label_key(command)).into_owned(),
-            focused: index == progress.focus,
-        })
+        .map(|(index, command)| Button::new(t(label_key(command)), index == progress.focus))
         .collect();
     Text {
         title: t("common.search.title").into_owned(),

@@ -1,4 +1,4 @@
-//! The quick options and the statistics are drawn from the shared parts: every button is framed,
+//! The windows and the statistics are drawn from the shared parts: every button is framed,
 //! one frame shows the focus, no key stands twice, and a click on a key does what the key does.
 
 use oxysol_core::{DrawCount, Variant};
@@ -12,7 +12,7 @@ use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
-use crate::test_support::{Harness, TRUE_COLOR};
+use crate::test_support::{Harness, TRUE_COLOR, close_label, close_label_of};
 use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
 
 const SIZE: (u16, u16) = (100, 30);
@@ -70,7 +70,7 @@ fn quick_buttons(best_move: bool) -> Vec<String> {
         keyed(BoardCommand::NewGame, &t("board.moves.label.new_game")),
         keyed(BoardCommand::Restart, &t("board.moves.label.restart")),
         keyed(BoardCommand::Winnable, &t("board.moves.label.winnable")),
-        keyed(Nav::Back, &t("menu.footer.close")),
+        close_label(),
     ];
     if best_move {
         let word = t("board.moves.label.best_move");
@@ -101,7 +101,7 @@ fn framed(line: &str) -> (Vec<String>, Vec<String>) {
         line.split(open)
             .skip(1)
             .filter_map(|rest| rest.split_once(close))
-            .map(|(label, _)| label.to_owned())
+            .map(|(label, _)| label.trim_end().to_owned())
             .collect()
     };
     (between("[ ", " ]"), between("► ", " ◄"))
@@ -114,7 +114,9 @@ fn keys_of(hint: &str) -> String {
         .map_or_else(String::new, |(keys, _)| keys.trim().to_owned())
 }
 
-fn assert_one_form(h: &mut Harness, buttons: &[String], key_line: usize, context: &str) {
+/// The drawn frame has the framed `buttons` and no others, at most one of them with the focus, and
+/// its row `key_line` names no key that a button names.
+pub(crate) fn assert_one_form(h: &mut Harness, buttons: &[String], key_line: usize, context: &str) {
     let lines = h.lines();
     let rows = lines.iter().map(|line| framed(line));
     let (plain, focused): (Vec<_>, Vec<_>) = rows.unzip();
@@ -141,7 +143,7 @@ fn assert_one_form(h: &mut Harness, buttons: &[String], key_line: usize, context
     }
 }
 
-fn row_with(h: &mut Harness, text: &str) -> usize {
+pub(crate) fn row_with(h: &mut Harness, text: &str) -> usize {
     h.lines()
         .iter()
         .position(|line| line.contains(text))
@@ -169,6 +171,43 @@ fn the_quick_options_have_one_form_at_every_focus_in_every_language() {
                 h.press(KeyCode::Down);
             }
         }
+    });
+}
+
+#[test]
+fn the_possible_moves_have_one_form_at_every_focus_in_every_language() {
+    each_locale(|locale| {
+        let mut h = quick(locale);
+        h.press(KeyCode::Esc);
+        h.type_char('v');
+        let entries = h.app.board().window_entries();
+        let close = close_label_of(BoardCommand::Moves);
+        for step in 0..=entries.len() {
+            let key_line = row_with(&mut h, &choose_hint());
+            let context = format!("{locale:?} step {step}");
+            assert_one_form(&mut h, std::slice::from_ref(&close), key_line, &context);
+            h.press(KeyCode::Down);
+        }
+    });
+}
+
+#[test]
+fn a_click_on_the_key_line_of_the_possible_moves_runs_the_focused_move() {
+    each_locale(|locale| {
+        let open = || {
+            let mut h = quick(locale);
+            h.press(KeyCode::Esc);
+            h.type_char('v');
+            h
+        };
+        let (mut by_key, mut by_click) = (open(), open());
+        let entry = by_click.app.board().window_entries().swap_remove(0);
+        let run = keyed(Nav::Select, &entry.label);
+        let (column, row) = by_click.find(&run).expect("the key is drawn");
+        by_key.press(KeyCode::Enter);
+        by_click.click(column, row);
+        assert_eq!(observed(&mut by_click), observed(&mut by_key), "{locale:?}");
+        assert_ne!(observed(&mut by_click), observed(&mut open()), "{locale:?}");
     });
 }
 

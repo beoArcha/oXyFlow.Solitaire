@@ -264,7 +264,7 @@ fn focused_button_is_marked_and_styled_without_color() {
     let yes = i18n::t("common.dialog.yes");
     let no = i18n::t("common.dialog.no");
     assert!(text_of(&terminal).contains(&focused(false, &yes)));
-    assert!(text_of(&terminal).contains(&format!("  {no}  ")));
+    assert!(text_of(&terminal).contains(&format!("[ {no} ]")));
     i18n::set_locale(Locale::EnUs);
 }
 

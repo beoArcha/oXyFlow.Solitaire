@@ -7,7 +7,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::Ground;
-use super::keys::keyed;
+use super::keys::{labelled, names};
 use crate::action::Action;
 use crate::text::columns_of;
 use crate::theme::Token;
@@ -43,7 +43,7 @@ impl Focus {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Button {
     word: String,
-    key: Option<Action>,
+    key: Option<String>,
 }
 
 impl Button {
@@ -57,16 +57,22 @@ impl Button {
 
     /// A button that the key of `action` presses too.
     pub fn with_key(action: impl Into<Action>, word: impl Into<String>) -> Self {
+        Self::with_keys(&[action.into()], word)
+    }
+
+    /// A button that the key of each of `actions` presses.
+    pub fn with_keys(actions: &[Action], word: impl Into<String>) -> Self {
         Self {
             word: word.into(),
-            key: Some(action.into()),
+            key: names(actions),
         }
     }
 
     /// The key and the word, as the button shows them.
     pub fn label(&self) -> String {
         self.key
-            .map_or_else(|| self.word.clone(), |action| keyed(action, &self.word))
+            .as_ref()
+            .map_or_else(|| self.word.clone(), |key| labelled(key, &self.word))
     }
 
     /// Columns the button takes.

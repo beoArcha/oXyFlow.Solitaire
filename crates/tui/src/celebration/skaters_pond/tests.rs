@@ -111,7 +111,7 @@ fn spin_frame_of_skaters_pond_at_100_by_30() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -145,7 +145,7 @@ fn last_frame_of_skaters_pond_at_100_by_30() {
 ║                                                                ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -179,7 +179,7 @@ fn last_ascii_frame_of_skaters_pond_at_100_by_30() {
 |                                                                |
 |    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
 |                                                                |
-|             > New game <    Same seed      Menu                |
+|             > New game <  [ Same seed ]  [ Menu ]              |
 +----------------------------------------------------------------+
 "
     );

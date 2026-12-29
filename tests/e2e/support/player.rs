@@ -24,6 +24,18 @@ pub(crate) const FIELDS: [&str; 7] = [
     "Close",
 ];
 
+/// The key that a field names in front of its word, if it has one.
+fn key_of(field: &str) -> Option<&'static str> {
+    match field {
+        "Sound style" => Some("t"),
+        "Previous" => Some("Up"),
+        "Play" => Some("p"),
+        "Next" => Some("Down"),
+        "Close" => Some("Esc"),
+        _ => None,
+    }
+}
+
 /// Where the signs of the chosen piece and of the playing one and the title stand, counted from the
 /// border of the window.
 const CHOSEN_COLUMN: usize = 1;
@@ -134,11 +146,11 @@ pub(crate) fn focus(h: &mut Harness) -> &'static str {
     let (column, row) = cell.expect("the sign is on the screen");
     let buffer = h.buffer();
     let on_the_list = buffer[(column, row)].bg != buffer[(column - 1, row)].bg;
-    let text = lines.join("\n").replace("Stop [p]", "Play [p]");
+    let text = lines.join("\n").replace("p: Stop", "p: Play");
     let has_focus = |field: &&str| match *field {
         "list" => on_the_list,
         "Maximum volume" => text.contains("► Maximum volume .."),
-        field => text.contains(&format!("► {field} [")),
+        field => key_of(field).is_some_and(|key| text.contains(&format!("► {key}: {field} "))),
     };
     let focused: Vec<&str> = FIELDS.into_iter().filter(has_focus).collect();
     assert_eq!(focused.len(), 1, "{focused:?}\n{text}");

@@ -125,7 +125,6 @@ best_moves = "Najmniej ruchów: {game}!"
 [rules]
 title = "Jak grać"
 title_from_help = "Pomoc {sep} Zasady"
-close = "Zamknij [{key}]"
 footer_game = "{left}/{right}: gra"
 footer_close = "{back}: zamknij"
 position = "{from}-{to} / {total}"

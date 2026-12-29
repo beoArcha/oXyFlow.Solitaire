@@ -13,14 +13,8 @@ pub fn text(restart_focused: bool) -> Text {
         title: t("common.dialog.pause_title").into_owned(),
         lines: vec![t("common.dialog.pause_body").into_owned()],
         buttons: vec![
-            Button {
-                label: t("help.overlay.continue").into_owned(),
-                focused: !restart_focused,
-            },
-            Button {
-                label: t(RESTART_KEY).into_owned(),
-                focused: restart_focused,
-            },
+            Button::new(t("help.overlay.continue"), !restart_focused),
+            Button::new(t(RESTART_KEY), restart_focused),
         ],
     }
 }

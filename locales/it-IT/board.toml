@@ -302,13 +302,10 @@ note = "Le scelte valgono subito e si salvano per tutte le partite."
 sound_desc = "Volume massimo; gli altri livelli ne sono una percentuale. Disattivare silenzia tutto. Enter commuta, Sin./Des. 5%."
 music_desc = "Musica durante la partita, in percentuale del volume massimo. Enter commuta, Sin./Des. 5%."
 effects_desc = "Effetti di tavolo, menu e vittoria, in percentuale del volume massimo. Enter commuta, Sin./Des. 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Mosse possibili ({key}: nascondi)"
 window_title = "Mosse possibili"
-window_footer = "{up}/{down}: scegli, {select}: esegui"
-window_close = "{key}/{back}: chiudi"
 
 [moves.label]
 turn_stock = "Gira mazzo"

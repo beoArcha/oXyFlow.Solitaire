@@ -13,6 +13,7 @@ use crate::input::primary_key;
 use crate::settings::Settings;
 use crate::test_support::{PLAIN, TRUE_COLOR, contains_wrapped};
 use crate::theme::{Theme, ThemeId, Token};
+use crate::widgets::controls::keys::{keyed, labelled};
 
 fn entry(action: BoardInput, active: bool, reason: Option<&str>) -> MoveEntry {
     MoveEntry {
@@ -166,8 +167,8 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     assert!(joined.contains("► • Turn stock"), "{joined}");
     assert!(joined.contains("  • Turn stock"), "{joined}");
     assert!(!joined.contains("►•"), "{joined}");
-    assert!(!joined.contains("► Close [Esc] ◄"), "{joined}");
-    assert!(joined.contains("  Close [Esc]  "), "{joined}");
+    assert!(!joined.contains("► v/Esc: Close ◄"), "{joined}");
+    assert!(joined.contains("[ v/Esc: Close ]"), "{joined}");
 
     let (row_col, row_y) = find(&terminal, "► • Turn stock").expect("focused row");
     let row = &terminal.backend().buffer()[(row_col, row_y)];
@@ -176,7 +177,7 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
         (row.fg, row.bg),
         (theme.color(Token::FocusFg), theme.color(Token::FocusBg))
     );
-    let (close_col, close_y) = find(&terminal, "Close [Esc]").expect("close button");
+    let (close_col, close_y) = find(&terminal, "v/Esc: Close").expect("close button");
     assert!(
         !terminal.backend().buffer()[(close_col, close_y)]
             .modifier
@@ -187,7 +188,7 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
     assert_eq!(handle(&mut state, &key, Some(Nav::Up)), None);
     let terminal = render_with(&state, TRUE_COLOR);
     let joined = lines_of(&terminal).join("\n");
-    assert!(joined.contains("► Close [Esc] ◄"), "{joined}");
+    assert!(joined.contains("► v/Esc: Close ◄"), "{joined}");
     assert!(!joined.contains("► •"), "{joined}");
     assert_eq!(
         handle(&mut state, &key, Some(Nav::Select)),
@@ -196,28 +197,43 @@ fn focused_row_separates_arrow_from_bullet_and_close_is_not_focused_at_the_same_
 }
 
 #[test]
-fn the_footer_fits_at_100_by_30_in_every_offered_locale() {
-    let state = MovesWindow::new(vec![entry(
-        BoardInput::Command(BoardCommand::Stock),
-        true,
-        None,
-    )]);
+fn the_key_line_fits_at_100_by_30_and_never_widens_the_box_in_every_offered_locale() {
+    let inactive = entry(BoardInput::Command(BoardCommand::Hint), false, Some("no"));
+    let active = entry(BoardInput::Command(BoardCommand::Stock), true, None);
     for locale in Locale::offered() {
-        let text = rendered_at(&state, locale);
-        let (hint, close) = footer_texts();
-        let footer = format!("{hint}   {close}");
-        assert!(
-            text.contains(&footer),
-            "{locale:?}: {footer:?} is cut off at 100x30"
-        );
-        let geometry = geometry_for(Rect::new(0, 0, 100, 30), &state, InterfaceSize::default());
-        assert!(
-            usize::from(geometry.frame.width) >= Line::raw(&footer).width() + 4,
-            "{locale:?}: box {} wide for a {}-wide footer",
-            geometry.frame.width,
-            Line::raw(&footer).width()
-        );
+        set_locale(locale);
+        let mut state = MovesWindow::new(vec![active.clone(), inactive.clone()]);
+        let arrows = [Nav::Up, Nav::Down].map(|nav| primary_key(nav).unwrap_or_default());
+        let choose = labelled(&arrows.join("/"), &t(CHOOSE_KEY));
+        let run = keyed(Nav::Select, &active.label);
+        let close = keyed(Nav::Select, &t("menu.footer.close"));
+        let mut frames = Vec::new();
+        for enter in [Some(run), None, Some(close)] {
+            let line = [Some(choose.clone()), enter].into_iter().flatten();
+            let expected = line.collect::<Vec<_>>().join("   ");
+            let text = rendered_at(&state, locale);
+            assert!(
+                contains_wrapped(&text, &expected),
+                "{locale:?}: {expected:?} is cut off at 100x30:
+{text}"
+            );
+            let area = Rect::new(0, 0, 100, 30);
+            frames.push(geometry_for(area, &state, InterfaceSize::default()).frame);
+            state.focus += 1;
+        }
+        assert!(frames.iter().all(|frame| *frame == frames[0]), "{locale:?}");
     }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn an_entry_that_cannot_run_does_not_name_enter() {
+    let state = MovesWindow::new(vec![entry(
+        BoardInput::Command(BoardCommand::Hint),
+        false,
+        Some("no"),
+    )]);
+    assert!(!rendered_at(&state, Locale::EnUs).contains("Enter"));
 }
 
 #[test]

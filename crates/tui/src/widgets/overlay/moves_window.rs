@@ -6,22 +6,23 @@
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
-use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
-use ratatui::text::{Line, Span};
+use ratatui::layout::{Constraint, Layout, Margin, Rect};
+use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
 use super::help;
-use crate::action::{Action, BoardCommand, Nav};
+use crate::action::{BoardCommand, Nav};
 use crate::effect::Effect;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::layout::{InterfaceSize, Scale};
 use crate::mouse::{self, contains};
-use crate::theme::Token;
+use crate::text::columns_of;
 use crate::view::ViewCtx;
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 use crate::widgets::focus::{step, tab_forward};
-use crate::widgets::footer::{self, FooterMap, Segment};
+use crate::widgets::footer::FooterMap;
 use crate::widgets::moves::{MoveEntry, available_first, entry_style, row_text};
 
 /// The open window: the current entries with available ones first, and the index that has the
@@ -73,61 +74,46 @@ impl MovesWindow {
 }
 
 fn buttons(state: &MovesWindow) -> Vec<Button> {
-    let mut list = help::buttons();
-    if let Some(close) = list.first_mut() {
-        close.focused = state.focus == state.entries.len();
+    let focused = state.focus == state.entries.len();
+    vec![help::close_button_of(BoardCommand::Moves, focused)]
+}
+
+/// Columns around the text inside the box: one border and one margin on each side.
+const TEXT_FRAME_COLUMNS: u16 = dialog::BORDER_COLUMNS + 2;
+/// Columns of an entry besides its text and its key: the marker, the sign, a blank after each and
+/// the least gap in front of the key.
+const ENTRY_CHROME_COLUMNS: u16 = 5;
+
+/// The keys that work on the element at `focus`. An entry that cannot run now leaves out Enter.
+fn key_line(state: &MovesWindow, focus: usize) -> KeyLine {
+    let line = KeyLine::default()
+        .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
+        .may_drop();
+    match state.entries.get(focus) {
+        Some(entry) if entry.active => line.one(Nav::Select, &entry.label),
+        Some(_) => line,
+        None => line.one(Nav::Select, &t(super::CLOSE_KEY)),
     }
-    list
 }
 
-/// Columns around the footer row inside the box: one border and one margin on each side.
-const FOOTER_COLUMNS: u16 = dialog::BORDER_COLUMNS + 2;
-/// Columns between the hint and the close segment of the footer row.
-const FOOTER_GAP: usize = 3;
-
-/// The hint and the close segment of the footer row, with the keys of this locale.
-fn footer_texts() -> (String, String) {
-    let hint = tf(
-        "board.moves.window_footer",
-        &[
-            ("up", &key_name(Nav::Up)),
-            ("down", &key_name(Nav::Down)),
-            ("select", &key_name(Nav::Select)),
-        ],
-    );
-    let close = tf(
-        "board.moves.window_close",
-        &[
-            ("key", &key_name(BoardCommand::Moves)),
-            ("back", &key_name(Nav::Back)),
-        ],
-    );
-    (hint, close)
-}
-
-fn footer_width() -> u16 {
-    let (hint, close) = footer_texts();
-    let line = Line::from(vec![
-        Span::raw(hint),
-        Span::raw(" ".repeat(FOOTER_GAP)),
-        Span::raw(close),
-    ]);
-    u16::try_from(line.width()).unwrap_or(u16::MAX)
-}
-
-/// The width of the box at `scale`: the configured width, widened to what the footer row
-/// needs, so the footer is not cut off in any language.
-fn box_width(scale: &Scale) -> u16 {
+/// The width of the box at `scale`: the configured width, widened to the longest entry and the
+/// longest key line, so that nothing is cut and the box does not change with the focus.
+fn box_width(state: &MovesWindow, scale: &Scale) -> u16 {
+    let key_lines = (0..state.ring_len()).map(|focus| key_line(state, focus).width());
+    let entries = state.entries.iter().map(|entry| {
+        columns_of(&with_reason(entry).label) + columns_of(&entry.key) + ENTRY_CHROME_COLUMNS
+    });
+    let widest = key_lines.chain(entries).max().unwrap_or(0);
     scale
         .moves_window
         .box_width
-        .max(footer_width().saturating_add(FOOTER_COLUMNS))
+        .max(widest.saturating_add(TEXT_FRAME_COLUMNS))
 }
 
 /// The box of the window, centered in `area` at `size`; it is as tall as the list.
 pub fn geometry_for(area: Rect, state: &MovesWindow, size: InterfaceSize) -> Geometry {
-    let resolved = size.fit(|scale| box_width(scale) <= area.width);
-    let width = box_width(resolved.scale()).min(area.width);
+    let resolved = size.fit(|scale| box_width(state, scale) <= area.width);
+    let width = box_width(state, resolved.scale()).min(area.width);
     dialog::boxed_for(area, width, state.rows(), &buttons(state), resolved)
 }
 
@@ -161,11 +147,7 @@ fn with_reason(entry: &MoveEntry) -> MoveEntry {
     }
 }
 
-fn key_name(action: impl Into<Action>) -> String {
-    primary_key(action).unwrap_or_default()
-}
-
-/// Draws the window over `area` and returns its footer buttons.
+/// Draws the window over `area` and returns the mouse targets of its key line.
 pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_>) -> FooterMap {
     let size = ctx.settings.interface_size;
     let geometry = geometry_for(area, state, size);
@@ -186,27 +168,20 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &MovesWindow, ctx: &ViewCtx<'_
             ctx,
         );
         frame.render_widget(
-            Paragraph::new(Line::styled(text, entry_style(entry, focused, false, ctx))),
+            Paragraph::new(Line::styled(
+                text,
+                entry_style(entry, focused && !ctx.keys_covered, false, ctx),
+            )),
             row,
         );
     }
-    let (hint, close) = footer_texts();
-    let segments = [
-        Segment::plain(hint),
-        Segment::plain(" ".repeat(FOOTER_GAP)),
-        Segment::button(BoardCommand::Moves, close),
-    ];
-    let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
-    let buttons_drawn = footer::draw(
+    dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
+    key_line(state, state.focus).draw(
         frame,
         footer_row.inner(Margin::new(1, 0)),
-        &segments,
-        Alignment::Left,
-        muted,
+        Ground::Window,
         ctx,
-    );
-    dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
-    buttons_drawn
+    )
 }
 
 /// Handles a key while the window is open. `None` keeps it open; `Some(effect)` closes it.

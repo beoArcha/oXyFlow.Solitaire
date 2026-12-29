@@ -2,10 +2,12 @@
 //! line of keys and the labels that name their keys.
 
 use super::*;
+use crate::accessibility_tests::one_form::{assert_one_form, row_with};
 use crate::action::{Nav, SettingsCommand};
-use crate::i18n::{Locale, t, tf};
+use crate::i18n::{Locale, t};
 use crate::input::primary_key;
-use crate::test_support::PLAIN;
+use crate::test_support::{PLAIN, close_label};
+use crate::widgets::controls::keys::keyed;
 
 const FOCUS_PLACES: usize = 7;
 const THIRD: &str = "calm_3";
@@ -205,23 +207,18 @@ fn the_labels_name_their_keys_from_the_key_table() {
     assert_eq!(key, "t");
     let mut player = Player::open();
     let timbre = t("settings.row.sound_style");
-    assert!(player.has_line(&format!("{timbre} [{key}]")));
+    assert!(player.has_line(&format!("{key}: {timbre}")));
     for (nav, word) in [
         (Nav::Up, "settings.player.previous"),
         (Nav::Down, "settings.player.next"),
     ] {
-        let key = primary_key(nav).unwrap_or_default();
-        let label = tf(
-            "board.options.button",
-            &[("label", &t(word)), ("key", &key)],
-        );
+        let label = format!("[ {} ]", keyed(nav, &t(word)));
         assert!(player.has_line(&label), "{label}");
     }
     let listen = primary_key(SettingsCommand::Listen).unwrap_or_default();
     assert_eq!(listen, "p");
-    assert!(player.has_line(&format!("{} [{}]", t("settings.player.play"), listen)));
-    let back = primary_key(Nav::Back).unwrap_or_default();
-    assert!(player.has_line(&t("help.rules.close").replace("{key}", &back)));
+    assert!(player.has_line(&format!("[ {listen}: {} ]", t("settings.player.play"))));
+    assert!(player.has_line(&format!("[ {} ]", close_label())));
 }
 
 #[test]
@@ -299,17 +296,16 @@ fn the_key_line_and_labels_fit_at_100_by_30_in_every_language_and_glyph_set() {
                 let shadow = line.trim();
                 let width = crate::text::width(shadow);
                 assert!(width <= 98, "{} {place}: {width} {line:?}", locale.id());
-                let key = primary_key(SettingsCommand::Timbre).unwrap_or_default();
-                let timbre = format!("{} [{key}]", t("settings.row.sound_style"));
+                let timbre = keyed(SettingsCommand::Timbre, &t("settings.row.sound_style"));
                 assert!(
                     player.has_line(&timbre),
                     "{}: missing {timbre}",
                     locale.id()
                 );
                 for nav in [Nav::Up, Nav::Down] {
-                    let key = primary_key(nav).unwrap_or_default();
+                    let key = keyed(nav, "");
                     assert!(
-                        player.h.find(&format!("[{key}]")).is_some(),
+                        player.has_line(&format!(" {key}")),
                         "{}: missing key {key}",
                         locale.id()
                     );
@@ -326,4 +322,43 @@ fn the_key_line_and_labels_fit_at_100_by_30_in_every_language_and_glyph_set() {
             }
         }
     }
+}
+
+#[test]
+fn the_window_has_one_form_at_every_focus_in_every_language() {
+    for locale in Locale::offered() {
+        let settings = Settings {
+            locale,
+            ..Settings::default()
+        };
+        for status in [AudioStatus::Ready, AudioStatus::NoDevice] {
+            let mut player = Player::open_with(settings.clone(), status, sound_pieces());
+            let buttons = [
+                keyed(Nav::Up, &t("settings.player.previous")),
+                keyed(SettingsCommand::Listen, &t("settings.player.play")),
+                keyed(Nav::Down, &t("settings.player.next")),
+                close_label(),
+            ];
+            let next_field = keyed(Nav::FocusNext, &t("settings.player.next_field"));
+            for place in 0..FOCUS_PLACES {
+                let context = format!("{locale:?} {status:?} place {place}");
+                let row = row_with(&mut player.h, &next_field);
+                assert_one_form(&mut player.h, &buttons, row, &context);
+                player.press(KeyCode::Tab);
+            }
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
+fn a_click_on_the_key_line_does_what_the_key_does() {
+    let next_field = keyed(Nav::FocusNext, &t("settings.player.next_field"));
+    let mut player = Player::open();
+    player.click_text(&next_field);
+    assert_eq!(focus_place(&player), 1);
+    player.back_tab();
+    player.click_text(&keyed(Nav::Select, &t("settings.player.play")));
+    assert_eq!(player.playing().as_deref(), Some(FIRST));
+    assert_eq!(focus_place(&player), 0);
 }

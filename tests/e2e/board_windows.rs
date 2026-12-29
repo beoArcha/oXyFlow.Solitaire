@@ -83,7 +83,7 @@ fn j_ovl_01_the_guide_stops_the_clock_until_it_is_closed() {
         |h| h.type_char('g'),
         |h| h.press(KeyCode::Esc),
         |h| h.press(KeyCode::Enter),
-        |h| h.click_on("Close [Esc]"),
+        |h| h.click_on("Esc: Close"),
         |h| h.click_on("g/Esc: close"),
     ];
     for close in closes {
@@ -144,7 +144,7 @@ fn j_ovl_02_the_moves_that_can_be_made_come_first() {
         (KeyCode::Tab, "► • Winnable?"),
         (KeyCode::Up, "► • Hint"),
         (KeyCode::Up, "► • Turn stock"),
-        (KeyCode::Up, "► Close [Esc] ◄"),
+        (KeyCode::Up, "► v/Esc: Close ◄"),
         (KeyCode::Tab, "► • Turn stock"),
     ] {
         h.press(key);
@@ -226,11 +226,10 @@ fn j_ovl_02_the_window_closes_by_itself_only_for_another_window_or_screen() {
 
 #[test]
 fn j_ovl_02_the_moves_close_in_every_way_and_give_way_to_their_panel() {
-    let closes: [fn(&mut Harness); 4] = [
+    let closes: [fn(&mut Harness); 3] = [
         |h| h.type_char('v'),
         |h| h.press(KeyCode::Esc),
-        |h| h.click_on("Close [Esc]"),
-        |h| h.click_on("v/Esc: close"),
+        |h| h.click_on("v/Esc: Close"),
     ];
     for close in closes {
         let folder = folder();

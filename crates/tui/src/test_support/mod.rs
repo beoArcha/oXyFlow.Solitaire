@@ -27,7 +27,23 @@ pub use render::{
 pub use scrollbar::{BarFrame, bar_column, bar_column_in, bar_x_in, open_screen, wheel};
 pub use solver::{StubSolver, StubState};
 
+use crate::action::{Action, BoardCommand, Nav};
 use crate::glyphs::is_wgl4;
+use crate::i18n::t;
+use crate::input::primary_key;
+use crate::widgets::controls::keys::{keyed, labelled};
+
+/// The label of the button that closes a window, in the current language.
+pub fn close_label() -> String {
+    keyed(Nav::Back, &t("menu.footer.close"))
+}
+
+/// The label of the Close button of a window that `toggle`, the key that opened it, closes too.
+pub fn close_label_of(toggle: BoardCommand) -> String {
+    let keys =
+        [toggle.into(), Action::Nav(Nav::Back)].map(|key| primary_key(key).unwrap_or_default());
+    labelled(&keys.join("/"), &t("menu.footer.close"))
+}
 
 /// Romanian comma-below letters fall outside WGL4: drawn locale text may contain them (a classic
 /// console whose font lacks them shows boxes there), while glyph art may not.

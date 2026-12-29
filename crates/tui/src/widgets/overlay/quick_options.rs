@@ -31,7 +31,6 @@ use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
-use crate::widgets::controls::heading::window_title;
 use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 use crate::widgets::focus::{step, tab_forward};
 use crate::widgets::footer::FooterMap;
@@ -290,8 +289,7 @@ pub fn draw(
     ctx: &ViewCtx<'_>,
 ) -> FooterMap {
     let geometry = quick_buttons::geometry_for(area, state, ctx.settings.interface_size);
-    let title = window_title(&t("board.options.title"), ctx);
-    dialog::draw_titled_box(frame, &geometry, title, ctx);
+    dialog::draw_box(frame, &geometry, &t("board.options.title"), ctx);
     let parts = parts(geometry.body);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     frame.render_widget(

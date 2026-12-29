@@ -66,7 +66,7 @@ fn nothing_starts_after_stop_by_key_or_by_button() {
         player.press(KeyCode::Enter);
         player.h.advance(0);
         if by_button {
-            player.click_text("Stop [");
+            player.click_text("p: Stop");
         } else {
             player.press(KeyCode::Char('p'));
         }

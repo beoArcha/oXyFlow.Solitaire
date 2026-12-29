@@ -45,7 +45,7 @@ fn j_ply_05_the_pieces_follow_each_other_to_the_last_one() {
 fn j_ply_05_nothing_follows_a_stop_or_a_silence() {
     let ends: [Input; 3] = [
         |h| h.type_char('p'),
-        |h| h.click_on("Stop [p]"),
+        |h| h.click_on("p: Stop"),
         |h| h.click_on("Maximum volume .."),
     ];
     for end in ends {
@@ -123,10 +123,10 @@ fn j_ply_06_without_an_output_the_window_refuses_and_says_why() {
         ("list", |h| h.type_char('t')),
         ("list", |h| h.click_on(&title(0))),
         ("Play", |h| h.press(KeyCode::Enter)),
-        ("Play", |h| h.click_on("Play [p]")),
+        ("Play", |h| h.click_on("p: Play")),
         ("Sound style", |h| h.press(KeyCode::Right)),
         ("Sound style", |h| h.press(KeyCode::Enter)),
-        ("Sound style", |h| h.click_on("Sound style [t]")),
+        ("Sound style", |h| h.click_on("t: Sound style")),
         ("Maximum volume", |h| h.press(KeyCode::Right)),
         ("Maximum volume", |h| h.press(KeyCode::Enter)),
         ("Maximum volume", |h| {
@@ -155,7 +155,7 @@ fn j_ply_06_the_rows_are_muted_without_an_output() {
     ] {
         let folder = folder();
         let mut h = open(&folder);
-        for label in ["Sound style [t]", "Maximum volume"] {
+        for label in ["t: Sound style", "Maximum volume"] {
             assert_eq!(ink(&mut h, label) == muted(), !has_output, "{label}");
         }
     }
@@ -194,10 +194,7 @@ fn plain(text: &str) -> String {
 }
 
 fn keyed(label: &str, key: &str) -> String {
-    tf(
-        "board.options.button",
-        &[("label", &t(label)), ("key", key)],
-    )
+    tf("common.keys.hint", &[("keys", key), ("label", &t(label))])
 }
 
 /// The texts that the window shows while a piece plays, with the focus on the row Sound: the
@@ -209,11 +206,11 @@ fn texts_of(title: &str) -> Vec<String> {
         tf("common.keys.hint", &[("keys", keys), ("label", &action)])
     };
     let key_line = [
-        hint(&key("tab"), "settings.player.next_field"),
         hint(
             &format!("{}/{}", key("left"), key("right")),
             "settings.footer.change",
         ),
+        hint(&key("tab"), "settings.player.next_field"),
         hint(&key("enter"), "settings.footer.toggle"),
     ];
     let time = format!("0:00 / {}", clock(title));
@@ -226,7 +223,7 @@ fn texts_of(title: &str) -> Vec<String> {
         keyed("settings.player.previous", &key("up")),
         keyed("settings.footer.stop", "p"),
         keyed("settings.player.next", &key("down")),
-        tf("help.rules.close", &[("key", &key("esc"))]),
+        keyed("menu.footer.close", &key("esc")),
         t("settings.player.title_column").into_owned(),
         t("settings.player.genre").into_owned(),
         t("settings.player.place").into_owned(),

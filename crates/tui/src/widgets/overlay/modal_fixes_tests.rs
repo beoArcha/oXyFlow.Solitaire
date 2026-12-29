@@ -16,10 +16,7 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 
 const AREA: Rect = Rect::new(0, 0, 100, 30);
-const CLOSE: [(Locale, &str); 2] = [
-    (Locale::EnUs, "Close [Esc]"),
-    (Locale::PlPl, "Zamknij [Esc]"),
-];
+const CLOSE: [(Locale, &str); 2] = [(Locale::EnUs, "Esc: Close"), (Locale::PlPl, "Esc: Zamknij")];
 
 #[derive(Clone, Copy, Debug)]
 enum Window {
@@ -136,7 +133,7 @@ fn the_close_button_with_its_key_is_still_clickable() {
 fn the_close_button_names_its_key_in_ascii_too() {
     for window in [Window::Keys, Window::CommandLine, Window::Guide] {
         let mut h = open(window, Locale::EnUs, PLAIN);
-        assert!(h.text().contains("> Close [Esc] <"), "{window:?}");
+        assert!(h.text().contains("> Esc: Close <"), "{window:?}");
     }
 }
 

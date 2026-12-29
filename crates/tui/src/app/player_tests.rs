@@ -260,7 +260,7 @@ fn tab_walks_from_the_list_over_every_button_and_enter_presses_it() {
 fn only_tab_and_shift_tab_move_the_focus() {
     let mut player = Player::open();
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Sound style").is_some());
+    assert!(player.line_of("► t: Sound style").is_some());
     for key in [
         KeyCode::Up,
         KeyCode::Down,
@@ -272,13 +272,13 @@ fn only_tab_and_shift_tab_move_the_focus() {
         KeyCode::PageDown,
     ] {
         player.press(key);
-        assert!(player.line_of("► Sound style").is_some(), "{key:?}");
+        assert!(player.line_of("► t: Sound style").is_some(), "{key:?}");
     }
     player.press(KeyCode::Tab);
     player.press(KeyCode::Tab);
     for key in [KeyCode::Left, KeyCode::Right, KeyCode::Up, KeyCode::Down] {
         player.press(key);
-        assert!(player.line_of("► Previous").is_some(), "{key:?}");
+        assert!(player.line_of("► Up: Previous").is_some(), "{key:?}");
     }
     player.press(KeyCode::BackTab);
     assert!(player.line_of("► Maximum volume").is_some());
@@ -287,24 +287,24 @@ fn only_tab_and_shift_tab_move_the_focus() {
 #[test]
 fn every_button_works_by_mouse() {
     let mut player = Player::open();
-    player.click_text("Play [");
+    player.click_text("p: Play");
     assert_eq!(player.playing().as_deref(), Some(FIRST));
-    player.click_text("Next [");
+    player.click_text("Down: Next");
     assert_eq!(player.playing().as_deref(), Some(SECOND));
-    player.click_text("Previous [");
+    player.click_text("Up: Previous");
     assert_eq!(player.playing().as_deref(), Some(FIRST));
-    player.click_text("Stop [");
+    player.click_text("p: Stop");
     assert_eq!(player.playing(), None);
-    player.click_text("Next [");
+    player.click_text("Down: Next");
     assert_eq!(player.playing(), None, "Next only moves the silent choice");
     assert!(
         player
             .line_of(SECOND_TITLE)
             .is_some_and(|line| line.contains('►'))
     );
-    player.click_text("Play [");
+    player.click_text("p: Play");
     assert_eq!(player.playing().as_deref(), Some(SECOND));
-    player.click_text("Close [");
+    player.click_text("Esc: Close");
     assert!(!player.is_open());
 }
 
@@ -312,13 +312,13 @@ fn every_button_works_by_mouse() {
 fn previous_and_next_stop_at_the_ends_and_leave_what_plays() {
     let mut player = Player::open();
     player.press(KeyCode::Enter);
-    player.click_text("Previous [");
+    player.click_text("Up: Previous");
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     let mut at_end = Player::open();
     at_end.press(KeyCode::End);
     at_end.press(KeyCode::Enter);
     assert_eq!(at_end.playing().as_deref(), Some(LAST));
-    at_end.click_text("Next [");
+    at_end.click_text("Down: Next");
     assert_eq!(at_end.playing().as_deref(), Some(LAST));
 }
 

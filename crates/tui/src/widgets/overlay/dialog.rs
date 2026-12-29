@@ -1,7 +1,6 @@
-//! Dialog chrome: a centered box with a title, text lines and a row of buttons. The focused button
-//! is framed by markers and drawn in the focus highlight with bold reverse video, so focus is
-//! visible without color. Borders and markers use only WGL4 characters in Unicode mode and plain
-//! ASCII otherwise.
+//! Dialog chrome: a centered box with a title, text lines and a row of buttons. The title and the
+//! buttons are the shared parts of `widgets/controls`. Borders use only WGL4 characters in Unicode
+//! mode and plain ASCII otherwise.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Margin, Rect};
@@ -9,16 +8,44 @@ use ratatui::symbols::border;
 use ratatui::text::Line;
 use ratatui::widgets::{Block, Clear, Paragraph, Wrap};
 
+use crate::action::Action;
 use crate::layout::{DialogScale, InterfaceSize};
 use crate::mouse::contains;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::{Ground, button, heading};
 
-/// One button of a dialog.
+/// One button of a dialog and whether it has the focus.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Button {
-    pub label: String,
+    pub face: button::Button,
     pub focused: bool,
+}
+
+impl Button {
+    /// A button that only the focus and the mouse press.
+    pub fn new(word: impl Into<String>, focused: bool) -> Self {
+        Self {
+            face: button::Button::new(word),
+            focused,
+        }
+    }
+
+    /// A button that the key of `action` presses too.
+    pub fn with_key(action: impl Into<Action>, word: impl Into<String>, focused: bool) -> Self {
+        Self {
+            face: button::Button::with_key(action, word),
+            focused,
+        }
+    }
+
+    /// A button that the key of each of `actions` presses too.
+    pub fn with_keys(actions: &[Action], word: impl Into<String>, focused: bool) -> Self {
+        Self {
+            face: button::Button::with_keys(actions, word),
+            focused,
+        }
+    }
 }
 
 /// Where a dialog and its parts are drawn: the box, the area for text and one rectangle per button.
@@ -64,18 +91,13 @@ const ASCII_BORDER: border::Set<'static> = border::Set {
 
 pub(super) use crate::text::columns_of;
 
-fn button_width(button: &Button, scale: DialogScale) -> u16 {
-    columns_of(&button.label).saturating_add(scale.marker_columns)
+fn widths(buttons: &[Button]) -> Vec<u16> {
+    buttons.iter().map(|button| button.face.width()).collect()
 }
 
-/// Columns the buttons take in a row, markers and gaps included.
+/// Columns the buttons take in a row, frames and gaps included.
 pub(super) fn buttons_width(buttons: &[Button], scale: DialogScale) -> u16 {
-    let labels: u16 = buttons
-        .iter()
-        .map(|button| button_width(button, scale))
-        .sum();
-    let gaps = u16::try_from(buttons.len().saturating_sub(1)).unwrap_or(0);
-    labels.saturating_add(scale.button_gap * gaps)
+    button::row_width(&widths(buttons), scale.button_gap)
 }
 
 /// A rectangle of the given size centered in `area` (clamped to `area`).
@@ -100,18 +122,8 @@ fn button_rects(inner: Rect, buttons: &[Button], scale: DialogScale) -> Vec<Rect
     if buttons.is_empty() || inner.height < BUTTON_ROWS {
         return Vec::new();
     }
-    let y = inner.bottom() - 1;
-    let spare = inner.width.saturating_sub(buttons_width(buttons, scale));
-    let mut x = inner.x.saturating_add(spare / 2);
-    buttons
-        .iter()
-        .map(|button| {
-            let width = button_width(button, scale);
-            let rect = Rect::new(x, y, width, 1).intersection(inner);
-            x = x.saturating_add(width).saturating_add(scale.button_gap);
-            rect
-        })
-        .collect()
+    let row = Rect::new(inner.x, inner.bottom() - 1, inner.width, 1);
+    button::place(row, &[&widths(buttons)], scale.button_gap)
 }
 
 /// A box of `width` columns and `body_rows` text rows, plus the buttons' row when there are
@@ -121,7 +133,7 @@ pub fn boxed(area: Rect, width: u16, body_rows: u16, buttons: &[Button]) -> Geom
     boxed_for(area, width, body_rows, buttons, InterfaceSize::default())
 }
 
-/// Like [`boxed`], using `size`'s button gap and button marker geometry.
+/// Like [`boxed`], using `size`'s button gap.
 pub fn boxed_for(
     area: Rect,
     width: u16,
@@ -200,24 +212,10 @@ pub fn button_at(geometry: &Geometry, cell: (u16, u16)) -> Option<usize> {
 
 /// Clears the box area and draws its border and title.
 pub fn draw_box(frame: &mut Frame, geometry: &Geometry, title: &str, ctx: &ViewCtx<'_>) {
-    let title = Line::styled(
-        format!(" {title} "),
-        ctx.theme.style(Token::Accent, Token::Surface),
-    );
-    draw_titled_box(frame, geometry, title, ctx);
-}
-
-/// Clears the box area and draws its border with `title` in it.
-pub(super) fn draw_titled_box(
-    frame: &mut Frame,
-    geometry: &Geometry,
-    title: Line<'_>,
-    ctx: &ViewCtx<'_>,
-) {
     let block = Block::bordered()
         .border_set(border_set(ctx))
         .border_style(ctx.theme.style(Token::BorderFocus, Token::Surface))
-        .title(title)
+        .title(heading::window_title(title, ctx))
         .style(ctx.theme.surface());
     let halo = halo_of(geometry.frame, frame.area());
     frame.render_widget(Clear, halo);
@@ -250,23 +248,15 @@ pub fn draw_lines(frame: &mut Frame, area: Rect, lines: &[String], ctx: &ViewCtx
     );
 }
 
-/// Draws each button in its rectangle. The focused one is framed by markers and drawn in the
-/// focused button style; the others keep the same width with blanks in place of the markers.
+/// Draws each button in its rectangle.
 pub fn draw_buttons(frame: &mut Frame, geometry: &Geometry, buttons: &[Button], ctx: &ViewCtx<'_>) {
-    let (left, right) = markers(ctx);
     for (button, rect) in buttons.iter().zip(&geometry.buttons) {
-        let (text, style) = if button.focused {
-            (
-                format!("{left} {} {right}", button.label),
-                ctx.theme.focused_button(),
-            )
+        let focus = if button.focused {
+            button::Focus::Here
         } else {
-            (format!("  {}  ", button.label), ctx.theme.surface())
+            button::Focus::Elsewhere
         };
-        frame.render_widget(
-            Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
-            *rect,
-        );
+        button.face.draw(frame, *rect, focus, Ground::Window, ctx);
     }
 }
 
@@ -290,13 +280,6 @@ pub(super) fn border_set(ctx: &ViewCtx<'_>) -> border::Set<'static> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn button(label: &str, focused: bool) -> Button {
-        Button {
-            label: label.to_owned(),
-            focused,
-        }
-    }
 
     #[test]
     fn centered_rect_is_inside_and_centered() {
@@ -345,7 +328,7 @@ mod tests {
 
     #[test]
     fn buttons_are_centered_and_do_not_overlap() {
-        let buttons = [button("Yes", true), button("No", false)];
+        let buttons = [Button::new("Yes", true), Button::new("No", false)];
         let geometry = boxed(Rect::new(0, 0, 40, 10), 30, 1, &buttons);
         assert_eq!(geometry.buttons.len(), 2);
         let (first, second) = (geometry.buttons[0], geometry.buttons[1]);
@@ -362,7 +345,7 @@ mod tests {
 
     #[test]
     fn a_click_finds_the_button_under_it() {
-        let buttons = [button("Yes", true), button("No", false)];
+        let buttons = [Button::new("Yes", true), Button::new("No", false)];
         let geometry = boxed(Rect::new(0, 0, 40, 10), 30, 1, &buttons);
         let second = geometry.buttons[1];
         assert_eq!(button_at(&geometry, (second.x, second.y)), Some(1));

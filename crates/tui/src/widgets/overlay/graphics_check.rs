@@ -85,16 +85,12 @@ impl GraphicsCheck {
     }
 
     pub(super) fn text(&self) -> Text {
-        let button = |key: &str, focused: bool| Button {
-            label: t(key).into_owned(),
-            focused,
-        };
         Text {
             title: t("settings.graphics.title").into_owned(),
             lines: self.lines.clone(),
             buttons: vec![
-                button(YES_KEY, self.yes_focused),
-                button(NO_KEY, !self.yes_focused),
+                Button::new(t(YES_KEY), self.yes_focused),
+                Button::new(t(NO_KEY), !self.yes_focused),
             ],
         }
     }

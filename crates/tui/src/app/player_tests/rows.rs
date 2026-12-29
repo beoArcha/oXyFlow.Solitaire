@@ -56,7 +56,7 @@ impl Player {
 fn the_rows_stand_between_the_list_and_the_line_of_what_plays() {
     let mut player = Player::open();
     let last_shown = player.line_index("Blue Tableau");
-    let timbre = player.line_index(&format!("{} [", t("settings.row.sound_style")));
+    let timbre = player.line_index(&format!("t: {}", t("settings.row.sound_style")));
     let sound = player.sound_line();
     let status = player.line_index("Nothing is playing.");
     assert!(last_shown < timbre && timbre + 1 == sound && sound < status);
@@ -66,7 +66,7 @@ fn the_rows_stand_between_the_list_and_the_line_of_what_plays() {
 fn tab_reaches_both_rows_and_their_keys_change_and_save_the_settings() {
     let mut player = Player::open();
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Sound style").is_some());
+    assert!(player.line_of("► t: Sound style").is_some());
     player.press(KeyCode::Right);
     assert_eq!(player.timbre(), TIMBRE_RETRO);
     assert!(player.line_of("Retro").is_some());
@@ -96,20 +96,20 @@ fn up_and_down_act_from_the_rows_and_the_buttons_without_moving_the_focus() {
     let mut player = Player::open();
     player.press(KeyCode::Enter);
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Sound style").is_some());
+    assert!(player.line_of("► t: Sound style").is_some());
     player.press(KeyCode::Down);
     assert_eq!(player.playing().as_deref(), Some(SECOND));
-    assert!(player.line_of("► Sound style").is_some());
+    assert!(player.line_of("► t: Sound style").is_some());
     player.press(KeyCode::Tab);
     assert!(player.line_of("► Maximum volume").is_some());
     player.press(KeyCode::Up);
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     assert!(player.line_of("► Maximum volume").is_some());
     player.press(KeyCode::Tab);
-    assert!(player.line_of("► Previous").is_some());
+    assert!(player.line_of("► Up: Previous").is_some());
     player.press(KeyCode::Down);
     assert_eq!(player.playing().as_deref(), Some(SECOND));
-    assert!(player.line_of("► Previous").is_some());
+    assert!(player.line_of("► Up: Previous").is_some());
 }
 
 #[test]
@@ -133,9 +133,9 @@ fn both_rows_work_by_mouse() {
     let mut player = Player::open();
     player.press(KeyCode::Enter);
     player.h.advance(0);
-    player.click_text("Sound style [");
+    player.click_text("t: Sound style");
     assert_eq!(player.timbre(), TIMBRE_RETRO);
-    player.click_text("Sound style [");
+    player.click_text("t: Sound style");
     assert_eq!(player.timbre(), TIMBRE_DEFAULT);
 
     let switch = player.on_sound_line('[');
@@ -162,7 +162,7 @@ fn without_an_output_the_rows_change_nothing() {
     let mut player = Player::open_with(Settings::default(), AudioStatus::NoDevice, sound_pieces());
     player.press(KeyCode::Tab);
     player.press(KeyCode::Right);
-    player.click_text("Sound style [");
+    player.click_text("t: Sound style");
     player.press(KeyCode::Tab);
     player.press(KeyCode::Left);
     player.press(KeyCode::Enter);

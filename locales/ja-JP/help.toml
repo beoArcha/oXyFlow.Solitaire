@@ -125,7 +125,6 @@ best_moves = "{game}の最少手数!"
 [rules]
 title = "遊び方"
 title_from_help = "ヘルプ {sep} ルール"
-close = "閉じる [{key}]"
 footer_game = "{left}/{right}: ゲーム"
 footer_close = "{back}: 閉じる"
 position = "{from}-{to} / {total}"

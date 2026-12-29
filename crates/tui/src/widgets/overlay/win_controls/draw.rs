@@ -23,14 +23,14 @@ pub(in crate::widgets::overlay) fn draw_inline_button(
     let (left, right) = dialog::markers(ctx);
     let (text, style) = if button.focused && active {
         (
-            format!("{left} {} {right}", button.label),
+            format!("{left} {} {right}", button.face.label()),
             ctx.theme.focused_button(),
         )
     } else if active {
-        (format!("  {}  ", button.label), ctx.theme.surface())
+        (format!("  {}  ", button.face.label()), ctx.theme.surface())
     } else {
         (
-            format!("  {}  ", button.label),
+            format!("  {}  ", button.face.label()),
             ctx.theme.style(Token::TextMuted, Token::Surface),
         )
     };

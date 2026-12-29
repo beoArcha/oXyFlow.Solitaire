@@ -43,7 +43,7 @@ fn middle_frame_at_100_by_30() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -72,7 +72,7 @@ fn final_frame_at_100_by_30() {
 ║                                                                ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -101,7 +101,7 @@ fn final_ascii_frame_at_100_by_30() {
 |                                                                |
 |    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
 |                                                                |
-|             > New game <    Same seed      Menu                |
+|             > New game <  [ Same seed ]  [ Menu ]              |
 +----------------------------------------------------------------+
 "
     );
@@ -130,7 +130,7 @@ fn middle_frame_in_low_vision_mode() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║           ► New game ◄      Same seed        Menu              ║
+║           ► New game ◄    [ Same seed ]    [ Menu ]            ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -159,7 +159,7 @@ fn final_frame_in_low_vision_mode() {
 ║                                                                ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
 ║                                                                ║
-║           ► New game ◄      Same seed        Menu              ║
+║           ► New game ◄    [ Same seed ]    [ Menu ]            ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );

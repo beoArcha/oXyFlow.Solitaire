@@ -211,7 +211,7 @@ pub fn button_hit(frame: Rect, side: DockSide, cell: (u16, u16)) -> bool {
 pub fn close_label() -> String {
     help::buttons()
         .first()
-        .map(|button| button.label.clone())
+        .map(|button| button.face.label())
         .unwrap_or_default()
 }
 

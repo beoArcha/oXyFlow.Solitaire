@@ -302,13 +302,10 @@ note = "Değişiklikler hemen uygulanır ve tüm oyunlar için kaydedilir."
 sound_desc = "Azami ses düzeyi; diğerleri bunun yüzdesidir. Kapalı her şeyi susturur. Enter açar/kapatır, Sol/Sağ %5."
 music_desc = "Oyun sırasındaki müzik, azami ses düzeyinin yüzdesi olarak. Enter açar/kapatır, Sol/Sağ %5."
 effects_desc = "Masa, menü ve kazanma efektleri, azami ses düzeyinin yüzdesi olarak. Enter açar/kapatır, Sol/Sağ %5."
-button = "{label} [{key}]"
 
 [moves]
 title = "Olası hamleler ({key}: gizle)"
 window_title = "Olası hamleler"
-window_footer = "{up}/{down}: seç, {select}: uygula"
-window_close = "{key}/{back}: kapat"
 
 [moves.label]
 turn_stock = "Desteyi çevir"
