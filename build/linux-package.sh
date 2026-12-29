@@ -217,6 +217,7 @@ EOF
             exit 1
             ;;
     esac
+    # shellcheck disable=SC2016 # literal placeholder expanded by sed below
     printf '  - src: ${STAGE_DIR}/%s\n    dst: /usr/share/fonts/truetype/oxysol/%s\n    file_info:\n      mode: 0644\n' "$f_arch" "$f_file" >> "$font_contents"
     font_count=$(( font_count + 1 ))
 done < packaging/fonts/fonts.tsv
@@ -237,6 +238,7 @@ awk -v fonts_file="$font_contents" '
     -e "s|\${GOARCH}|$goarch|g" \
     -e "s|\${OXYSOL_VERSION}|$pkg_version|g" \
     -e "s|\${STAGE_DIR}|$stage|g" > "$rendered_nfpm"
+# shellcheck disable=SC2016 # match literal placeholder prefix
 if grep -F '${' "$rendered_nfpm"; then
     printf '%s\n' 'Unexpanded placeholder left in rendered nfpm.yaml' >&2
     exit 1

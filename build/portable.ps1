@@ -119,7 +119,7 @@ try {
 
     $fileEntries = @(Invoke-Xtask -Arguments @('release', 'files', '--target', $Target))
 
-    function New-ReleaseArchive {
+    function Write-ReleaseArchive {
         param([bool]$Portable)
         $nameArgs = @('release', 'name', '--target', $Target, '--version', $Tag)
         if ($Portable) { $nameArgs += '--portable' }
@@ -173,8 +173,8 @@ try {
         Write-Output "Wrote $outPath"
     }
 
-    if ($WithNormal) { New-ReleaseArchive -Portable $false }
-    New-ReleaseArchive -Portable $true
+    if ($WithNormal) { Write-ReleaseArchive -Portable $false }
+    Write-ReleaseArchive -Portable $true
 
     if ($WithSbom) {
         $sbomArgs = @('release', 'sbom', '--target', $Target, '--version', $Tag)

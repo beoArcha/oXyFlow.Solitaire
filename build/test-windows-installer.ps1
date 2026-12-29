@@ -88,7 +88,7 @@ function Get-RegistryValue {
     return [string]$props.PSObject.Properties[$Name].Value
 }
 
-function Get-UserPathSegments {
+function Get-UserPathSegment {
     $raw = Get-RegistryValue -KeyPath 'HKCU:\Environment' -Name 'Path'
     if ([string]::IsNullOrEmpty($raw)) { return @() }
     return @($raw -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { $_.Trim().TrimEnd('\').ToLowerInvariant() })
@@ -131,14 +131,14 @@ function Invoke-SilentUninstaller {
         $exeGone = -not (Test-Path -LiteralPath $exePath)
         $entryGone = (@(Get-OxysolUninstallEntry).Count -eq 0)
         $shortcutGone = -not (Test-Path -LiteralPath $shortcutPath)
-        $pathGone = (@(Get-UserPathSegments) -notcontains $normInstall)
+        $pathGone = (@(Get-UserPathSegment) -notcontains $normInstall)
         if ($exeGone -and $entryGone -and $shortcutGone -and $pathGone) { break }
         Start-Sleep -Milliseconds 300
     }
     if (Test-Path -LiteralPath $exePath) { throw "oxysol.exe still exists after uninstall: $exePath" }
     if (@(Get-OxysolUninstallEntry).Count -ne 0) { throw 'Installed apps entry still exists after uninstall' }
     if (Test-Path -LiteralPath $shortcutPath) { throw "Start menu shortcut still exists after uninstall: $shortcutPath" }
-    if (@(Get-UserPathSegments) -contains $normInstall) { throw "Install directory still in HKCU:\Environment\Path after uninstall: $installDir" }
+    if (@(Get-UserPathSegment) -contains $normInstall) { throw "Install directory still in HKCU:\Environment\Path after uninstall: $installDir" }
     if (-not (Test-Path -LiteralPath $sentinelPath -PathType Leaf)) {
         throw "Sentinel data was deleted by uninstall: $sentinelPath"
     }
@@ -265,7 +265,7 @@ try {
 
     [Console]::Out.WriteLine('==> Checking user PATH entry')
     $normInstall = $installDir.TrimEnd('\').ToLowerInvariant()
-    $pathSegments = @(Get-UserPathSegments)
+    $pathSegments = @(Get-UserPathSegment)
     if ($pathSegments -notcontains $normInstall) {
         throw "Install directory missing from HKCU:\Environment\Path: $installDir"
     }
@@ -300,7 +300,7 @@ try {
         throw 'Sentinel data changed during update install'
     }
     Assert-FontsInstalled -Fonts $fonts
-    $matchCount = @(Get-UserPathSegments | Where-Object { $_ -eq $normInstall }).Count
+    $matchCount = @(Get-UserPathSegment | Where-Object { $_ -eq $normInstall }).Count
     if ($matchCount -ne 1) {
         throw "Expected exactly 1 PATH entry after update install, found $matchCount"
     }
