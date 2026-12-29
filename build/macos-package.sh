@@ -211,6 +211,7 @@ sed \
     -e "s|\${OXYSOL_VERSION}|$bare_version|g" \
     -e "s|\${COMPONENT_PKG}|$COMPONENT_PKG_NAME|g" \
     packaging/macos/distribution.xml > "$rendered_dist"
+# shellcheck disable=SC2016 # match literal placeholder prefix
 if grep -F '${' "$rendered_dist"; then
     printf '%s\n' 'Unexpanded placeholder left in rendered distribution.xml' >&2
     exit 1
