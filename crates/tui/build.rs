@@ -9,6 +9,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+#[path = "build_support.rs"]
+mod build_support;
+
 const CARDS_DIR: &str = "../../assets/cards";
 const MANIFEST: &str = "style.toml";
 const TABLE: &str = "card_styles.rs";
@@ -56,10 +59,12 @@ fn style_table(name: &str, folder: &Path) -> io::Result<String> {
             continue;
         };
         if !manifest.is_file() {
-            println!(
-                "cargo:warning={} has no {MANIFEST} and is not a card style",
-                dir.display()
-            );
+            if !build_support::holds_only_glyphs(&style_entries(&dir)?) {
+                println!(
+                    "cargo:warning={} has no {MANIFEST} and is not a card style",
+                    dir.display()
+                );
+            }
             continue;
         }
         println!("cargo:rerun-if-changed={}", manifest.display());
@@ -70,6 +75,18 @@ fn style_table(name: &str, folder: &Path) -> io::Result<String> {
     }
     table.push_str("];\n");
     Ok(table)
+}
+
+fn style_entries(dir: &Path) -> io::Result<Vec<(String, bool)>> {
+    let mut entries = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        entries.push((
+            entry.file_name().to_string_lossy().into_owned(),
+            entry.path().is_dir(),
+        ));
+    }
+    Ok(entries)
 }
 
 fn style_dirs(folder: &Path) -> io::Result<Vec<PathBuf>> {
