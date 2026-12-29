@@ -31,7 +31,7 @@ pub struct Listen {
 
 /// The parts of a listen, in the order they play.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Phase {
+pub(super) enum Phase {
     Lead,
     Win,
     Cut,
@@ -85,8 +85,7 @@ impl Engine {
     pub(super) fn start_listen(&mut self, listen: Listen) {
         self.end_listen();
         self.audition.end();
-        self.win.stop();
-        self.win_entry = None;
+        self.stop_win();
         let saved_music = self.current_music;
         let saved_position = self.music.position();
         let Some(music_entry) = self.library.shared_entry(listen.music) else {
@@ -112,8 +111,7 @@ impl Engine {
             return;
         };
         self.music.stop();
-        self.win.stop();
-        self.win_entry = None;
+        self.stop_win();
         self.listen.finished = running.listen.id;
         self.music_fade = if self.music_held { 0.0 } else { 1.0 };
         match (running.saved_music, running.saved_position) {
@@ -174,8 +172,7 @@ impl Engine {
     }
 
     fn end_listen_win(&mut self, running: &mut Running) {
-        self.win.stop();
-        self.win_entry = None;
+        self.stop_win();
         running.phase = Phase::Tail;
         running.frames_left = running.listen.tail;
     }

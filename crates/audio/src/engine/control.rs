@@ -73,8 +73,7 @@ impl Engine {
             .win_entry
             .is_some_and(|entry| self.library.entry_has_tag(entry, tag))
         {
-            self.win.stop();
-            self.win_entry = None;
+            self.stop_win();
         }
         if self
             .current_music
@@ -126,8 +125,7 @@ impl Engine {
             self.win_gain
                 .ramp_to(self.mix.gain(entry), self.gain_ramp_samples);
         } else {
-            self.win.stop();
-            self.win_entry = None;
+            self.stop_win();
         }
     }
 
@@ -135,8 +133,7 @@ impl Engine {
         self.end_listen();
         self.playlist.clear();
         self.stop_music();
-        self.win.stop();
-        self.win_entry = None;
+        self.stop_win();
         self.audition.end();
         for voice in &mut self.effects {
             voice.stop();

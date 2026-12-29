@@ -11,6 +11,7 @@ use super::{
     Assets, Library, MAX_SOUNDS, MAX_TAGS, PieceInfo, SoundKey, SoundKind, StyleInfo, Tag,
 };
 
+/// Supported `version` value in `manifest.toml`.
 const MANIFEST_VERSION: i64 = 1;
 
 #[derive(Deserialize)]

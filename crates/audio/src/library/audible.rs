@@ -1,12 +1,16 @@
 //! Whether a command can be heard under a mix, and so is worth waking a paused output for.
 
-use super::{Library, Mix, SoundKey, SoundKind, Tag};
+use super::{Library, Mix, SoundKey, Tag};
+
+fn is_entry_audible(mix: &Mix, entry: usize) -> bool {
+    mix.is_on(entry) && mix.gain(entry) > 0.0
+}
 
 impl Library {
     pub(crate) fn is_mix_audible(&self, mix: &Mix) -> bool {
         mix.style().is_some()
             && mix.master() > 0.0
-            && (0..self.entries.len()).any(|idx| mix.is_on(idx) && mix.gain(idx) > 0.0)
+            && (0..self.entries.len()).any(|idx| is_entry_audible(mix, idx))
     }
 
     pub(crate) fn is_scene_audible(&self, tag: Option<Tag>, mix: &Mix) -> bool {
@@ -19,7 +23,7 @@ impl Library {
                 .music_entries
                 .iter()
                 .copied()
-                .any(|idx| self.entry_has_tag(idx, tag) && mix.is_on(idx) && mix.gain(idx) > 0.0)
+                .any(|idx| self.entry_has_tag(idx, tag) && is_entry_audible(mix, idx))
     }
 
     pub(crate) fn is_sound_audible(&self, key: SoundKey, mix: &Mix) -> bool {
@@ -29,11 +33,7 @@ impl Library {
         if mix.master() <= 0.0 {
             return false;
         }
-        let entry = match self.sound_kind(key) {
-            Some(SoundKind::Effect) => self.effect_entry(key, style_idx),
-            Some(SoundKind::Music | SoundKind::Win) => self.shared_entry(key),
-            None => None,
-        };
-        entry.is_some_and(|idx| mix.is_on(idx) && mix.gain(idx) > 0.0)
+        self.entry_for(key, style_idx)
+            .is_some_and(|idx| is_entry_audible(mix, idx))
     }
 }

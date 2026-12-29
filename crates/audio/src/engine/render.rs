@@ -1,5 +1,5 @@
-//! Sample rendering, gain ramping, soft clipping, and the fade and pause of the music under a win
-//! or an audition.
+//! Sample rendering, gain ramping, soft clipping, and the fade and pause of the music under a win,
+//! an audition or a hold.
 
 use oxysol_music::{Kit, Synth};
 
