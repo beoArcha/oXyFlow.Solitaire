@@ -77,6 +77,7 @@ impl Field {
             | Field::AuraStyle
             | Field::AuraSize
             | Field::Priority
+            | Field::WrongDrop
             | Field::ExportView
             | Field::ExportFormat
             | Field::FullScreen
@@ -117,6 +118,7 @@ impl Field {
             Field::AuraSize => "settings.desc.aura_size",
             Field::Priority => "settings.desc.priority",
             Field::WinnableOnly => "settings.desc.winnable_only",
+            Field::WrongDrop => "settings.desc.wrong_drop",
             Field::ExportView => "settings.desc.export_view",
             Field::ExportFormat => "settings.desc.export_format",
             Field::FullScreen => "settings.desc.full_screen",

@@ -129,6 +129,23 @@ fn an_old_settings_file_without_the_export_keys_loads_player_and_json() {
 }
 
 #[test]
+fn wrong_drop_goes_back_by_default_and_an_old_save_loads_it() {
+    assert_eq!(Settings::default().wrong_drop, WrongDrop::Back);
+    let old = toml::from_str::<Settings>("volume = 10");
+    assert!(matches!(old, Ok(ref s) if s.wrong_drop == WrongDrop::Back));
+    let stay = Settings {
+        wrong_drop: WrongDrop::StayInHand,
+        ..Settings::default()
+    };
+    let text = toml::to_string(&stay).unwrap_or_default();
+    assert!(text.contains("wrong_drop = \"stay_in_hand\""), "{text}");
+    let back = toml::from_str::<Settings>(&text);
+    assert!(matches!(back, Ok(ref s) if *s == stay));
+    let unknown = toml::from_str::<Settings>("wrong_drop = \"nowhere\"");
+    assert!(unknown.is_err(), "{unknown:?}");
+}
+
+#[test]
 fn an_unknown_export_value_is_refused_like_any_other_unknown_setting() {
     let unknown_view = toml::from_str::<Settings>("export_view = \"mirror\"");
     let unknown_aura = toml::from_str::<Settings>("aura = \"mirror\"");

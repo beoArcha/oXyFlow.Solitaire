@@ -2,7 +2,7 @@
 //! pointer, then perform the same [`BoardInput`] the keyboard performs: a click picks up or drops,
 //! a click on the stock draws unless its card is a target of the pick (a Pyramid pair), a double click quick-moves, a right click cancels the pick. A drag
 //! is a press that picks a card, followed by a release over another pile; released where the card
-//! cannot go, it goes back. Wheel zoom and clicks on
+//! cannot go, it goes back or stays in hand as the settings say. Wheel zoom and clicks on
 //! the panel titles, new-game button, possible moves panel, seed and solver work lines are also
 //! handled here. The card hit test is [`BoardGeometry::hit`](crate::layout::BoardGeometry::hit),
 //! so the pointer meets the board as it is drawn.
@@ -24,6 +24,7 @@ use crate::clock::Instant;
 use crate::glyphs::Glyphs;
 use crate::mouse::{contains, left_press, left_release, right_press};
 use crate::screens::{Effect, ViewCtx};
+use crate::settings::WrongDrop;
 use crate::widgets::guide;
 
 /// Longest pause between two presses on the same card that counts as a double click.
@@ -114,7 +115,7 @@ impl BoardScreen {
             return self.press(cell, ctx.now);
         }
         if let Some(cell) = left_release(event) {
-            return self.release(cell);
+            return self.release(cell, ctx.settings.wrong_drop);
         }
         if right_press(event).is_some() && self.pick.is_some() {
             self.pointer = Pointer::default();
@@ -207,8 +208,9 @@ impl BoardScreen {
     }
 
     /// Ends a drag. A release on the pile it started from is a click and keeps the pick; anywhere
-    /// else the card is dropped, and a card that found no place goes back to where it was.
-    fn release(&mut self, cell: (u16, u16)) -> Effect {
+    /// else the card is dropped, and a card that found no place goes back to where it was or
+    /// stays in hand, as `wrong_drop` says.
+    fn release(&mut self, cell: (u16, u16), wrong_drop: WrongDrop) -> Effect {
         let Some(source) = self.pointer.drag_from.take() else {
             return Effect::None;
         };
@@ -218,14 +220,19 @@ impl BoardScreen {
         }
         self.pointer = Pointer::default();
         let Some(spot) = spot else {
-            self.pick = None;
+            if wrong_drop == WrongDrop::Back {
+                self.pick = None;
+            }
             return Effect::None;
         };
         let held = self.cursor;
         self.point_at(spot);
         let effect = self.dispatch(BoardInput::Nav(Nav::Select));
-        if self.pick.take().is_some() {
+        if self.pick.is_some() {
             self.cursor = held;
+            if wrong_drop == WrongDrop::Back {
+                self.pick = None;
+            }
         }
         effect
     }

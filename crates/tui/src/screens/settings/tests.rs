@@ -44,6 +44,7 @@ mod unavailable;
 mod waste_key;
 mod window_size;
 mod winnable;
+mod wrong_drop;
 
 use super::options::{Field, FontField, SoundField, Step};
 use super::tab_fields::{CANONICAL_TABS, canonical_fields};

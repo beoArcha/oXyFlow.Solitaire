@@ -45,6 +45,7 @@ pub enum Field {
     AuraSize,
     Priority,
     WinnableOnly,
+    WrongDrop,
     ExportView,
     ExportFormat,
     Sound(SoundField),
@@ -140,6 +141,7 @@ impl Field {
             | Field::AuraStyle
             | Field::Priority
             | Field::WinnableOnly
+            | Field::WrongDrop
             | Field::ExportView
             | Field::ExportFormat
             | Field::GameOption(..)
@@ -183,6 +185,7 @@ impl Field {
             | Field::AuraSize
             | Field::Priority
             | Field::WinnableOnly
+            | Field::WrongDrop
             | Field::ExportView
             | Field::ExportFormat
             | Field::ResetAll
@@ -223,6 +226,7 @@ impl Field {
             | Field::AuraSize
             | Field::Priority
             | Field::WinnableOnly
+            | Field::WrongDrop
             | Field::ExportView
             | Field::ExportFormat
             | Field::ResetAll
@@ -273,6 +277,7 @@ impl Field {
             | Field::AuraSize
             | Field::Priority
             | Field::WinnableOnly
+            | Field::WrongDrop
             | Field::ExportView
             | Field::ExportFormat => false,
         }
@@ -309,6 +314,7 @@ impl Field {
             Field::AuraSize => "settings.row.aura_size",
             Field::Priority => "settings.row.priority",
             Field::WinnableOnly => "settings.row.winnable_only",
+            Field::WrongDrop => "settings.row.wrong_drop",
             Field::ExportView => "settings.row.export_view",
             Field::ExportFormat => "settings.row.export_format",
             Field::FullScreen => "settings.row.full_screen",
