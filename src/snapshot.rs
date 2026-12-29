@@ -1,8 +1,7 @@
-//! The export of a game (P8-37, decision T-77): a pure function from a `Session`, a view
-//! and a format to text — JSON or TOML from one serde structure, fields in the order of
-//! P8-34. The player view hides what the player cannot see; the full view adds the seed and
-//! the moves played. The interface is not involved here: P8-40 asks for these bytes from
-//! the board, P8-41 beside the developer pictures.
+//! The export of a game: a pure function from a `Session`, a view and a format to text — JSON
+//! or TOML from one serde structure, with fields in contract order. The player view hides what the
+//! player cannot see; the full view adds the seed and the moves played. The interface is not
+//! involved here: the board exporter and the developer bridge both call this module for the bytes.
 
 mod build;
 mod file;
@@ -13,7 +12,7 @@ mod tests;
 
 pub use file::FileExporter;
 pub use model::{Counters, Export, PileExport};
-/// The view and the format are the interface's own pair (P8-40): one definition, two names.
+/// Re-exported from `oxysol-tui` so the exporter and the UI share one definition of view and format.
 pub use oxysol_tui::{ExportFormat as Format, ExportView as View};
 
 use oxysol_core::Session;

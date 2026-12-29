@@ -138,18 +138,10 @@ fn parse_date(text: &str) -> Result<Date, ProtocolError> {
 }
 
 fn parse_locale(lang: &str) -> Result<Locale, ProtocolError> {
-    if let Some(exact) = Locale::offered()
-        .into_iter()
-        .find(|locale| locale.id().eq_ignore_ascii_case(lang))
-    {
-        return Ok(exact);
-    }
-    Locale::from_language_tag(lang)
-        .filter(|locale| locale.is_complete())
-        .ok_or_else(|| ProtocolError::InvalidLocale {
-            name: lang.to_owned(),
-            valid: locale_names().join(", "),
-        })
+    crate::cli::parse_language(lang).ok_or_else(|| ProtocolError::InvalidLocale {
+        name: lang.to_owned(),
+        valid: locale_names().join(", "),
+    })
 }
 
 fn parse_theme(theme: &str) -> Result<ThemeId, ProtocolError> {

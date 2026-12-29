@@ -27,12 +27,15 @@ pub enum AppError {
     Output(#[from] io::Error),
 }
 
+/// Process exit code for usage and environment errors (wrong arguments or no console window).
+const USAGE_EXIT_CODE: u8 = 2;
+
 impl AppError {
     /// `2` for a usage or environment error (arguments, no console window), `1` for every runtime
     /// failure.
     pub fn exit_code(&self) -> ExitCode {
         match self {
-            Self::Arguments(_) | Self::NewWindow(_) => ExitCode::from(2),
+            Self::Arguments(_) | Self::NewWindow(_) => ExitCode::from(USAGE_EXIT_CODE),
             Self::Paths(_) | Self::Storage(_) | Self::Terminal(_) | Self::Output(_) => {
                 ExitCode::FAILURE
             }

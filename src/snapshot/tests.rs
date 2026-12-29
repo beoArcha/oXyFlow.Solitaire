@@ -1,4 +1,4 @@
-//! Tests of the export (P8-37): goldens per family, the JSON/TOML round trip, the player
+//! Tests of the export: goldens per family, the JSON/TOML round trip, the player
 //! view's masking of hidden cards, and the replay of a full export. One behaviour per test.
 
 use std::collections::HashSet;

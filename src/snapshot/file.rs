@@ -1,4 +1,4 @@
-//! The export as a file (P8-40): the exporter the game uses, the name from the game, the date and
+//! The export as a file: the exporter the game uses, the name from the game, the date and
 //! the time, and a new file for every export, so an earlier one is never overwritten. The date and
 //! the time are the wall clock in the zone the binary read at startup: the TUI has no clock but the
 //! game's one.
@@ -56,7 +56,6 @@ impl Exporter for FileExporter {
     }
 }
 
-/// The file extension of a format.
 const fn extension(format: ExportFormat) -> &'static str {
     match format {
         ExportFormat::Json => "json",

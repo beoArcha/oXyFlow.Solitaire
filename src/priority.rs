@@ -25,6 +25,12 @@ const NORMAL_PRIORITY_CLASS: i32 = 0x0000_0020;
 const BELOW_NORMAL_PRIORITY_CLASS: i32 = 0x0000_4000;
 const IDLE_PRIORITY_CLASS: i32 = 0x0000_0040;
 
+const UNIX_NICE_HIGHEST: i32 = -10;
+const UNIX_NICE_HIGH: i32 = -5;
+const UNIX_NICE_NORMAL: i32 = 0;
+const UNIX_NICE_LOW: i32 = 5;
+const UNIX_NICE_LOWEST: i32 = 10;
+
 /// Why the system did not take a priority.
 #[derive(Debug, Error)]
 pub enum PriorityError {
@@ -56,11 +62,11 @@ pub const fn native_value(flavour: Flavour, level: ProcessPriority) -> i32 {
         (Flavour::Windows, ProcessPriority::Normal) => NORMAL_PRIORITY_CLASS,
         (Flavour::Windows, ProcessPriority::Low) => BELOW_NORMAL_PRIORITY_CLASS,
         (Flavour::Windows, ProcessPriority::Lowest) => IDLE_PRIORITY_CLASS,
-        (Flavour::Unix, ProcessPriority::Highest) => -10,
-        (Flavour::Unix, ProcessPriority::High) => -5,
-        (Flavour::Unix, ProcessPriority::Normal) => 0,
-        (Flavour::Unix, ProcessPriority::Low) => 5,
-        (Flavour::Unix, ProcessPriority::Lowest) => 10,
+        (Flavour::Unix, ProcessPriority::Highest) => UNIX_NICE_HIGHEST,
+        (Flavour::Unix, ProcessPriority::High) => UNIX_NICE_HIGH,
+        (Flavour::Unix, ProcessPriority::Normal) => UNIX_NICE_NORMAL,
+        (Flavour::Unix, ProcessPriority::Low) => UNIX_NICE_LOW,
+        (Flavour::Unix, ProcessPriority::Lowest) => UNIX_NICE_LOWEST,
     }
 }
 
