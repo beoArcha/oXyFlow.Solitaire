@@ -9,11 +9,14 @@ use oxysol_tui::app::{ConsoleDisplay, WindowFit};
 use oxysol_tui::caps::Platform;
 use oxysol_tui::settings::TerminalKind;
 
+/// Environment variable set by Windows Terminal to identify its sessions.
+pub(crate) const WT_SESSION_VARIABLE: &str = "WT_SESSION";
+
 /// The kind of terminal on `platform`. `env` reads an environment variable. On Windows,
 /// `WT_SESSION` marks Windows Terminal; any other console is taken for the classic one.
 pub fn terminal_kind(platform: Platform, env: &dyn Fn(&str) -> Option<String>) -> TerminalKind {
     match platform {
-        Platform::Windows if env("WT_SESSION").is_some() => TerminalKind::WindowsTerminal,
+        Platform::Windows if env(WT_SESSION_VARIABLE).is_some() => TerminalKind::WindowsTerminal,
         Platform::Windows => TerminalKind::ClassicConsole,
         Platform::MacOs => TerminalKind::MacOs,
         Platform::Linux => TerminalKind::Linux,
@@ -129,8 +132,10 @@ mod platform {
     const ENTER_SCAN_CODE: isize = 0x1C << 16;
     const ALT_CONTEXT: isize = 1 << 29;
     const KEY_UP_FLAGS: isize = 0b11 << 30;
-    const POLLS: u32 = 25;
-    const POLL: Duration = Duration::from_millis(20);
+    /// Maximum polls waiting for conhost to toggle full screen after posting Alt+Enter.
+    const ALT_ENTER_POLL_ATTEMPTS: u32 = 25;
+    /// Delay between consecutive full-screen state polls after posting Alt+Enter.
+    const ALT_ENTER_POLL_INTERVAL: Duration = Duration::from_millis(20);
 
     pub fn switch(full_screen: bool) -> io::Result<()> {
         set_display_mode(full_screen).or_else(|refused| {
@@ -193,8 +198,8 @@ mod platform {
             return Ok(());
         }
         post_alt_enter()?;
-        for _ in 0..POLLS {
-            thread::sleep(POLL);
+        for _ in 0..ALT_ENTER_POLL_ATTEMPTS {
+            thread::sleep(ALT_ENTER_POLL_INTERVAL);
             if is_full_screen()? == full_screen {
                 return Ok(());
             }

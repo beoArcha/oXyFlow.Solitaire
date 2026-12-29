@@ -12,10 +12,15 @@ use oxysol_tui::app::{CardFontState, ConsoleFont, FontStep, fitted_font_size};
 
 /// The pixels a larger or a smaller font differs by.
 pub const STEP: i16 = 2;
-/// The smallest font height the game asks for.
+/// The smallest font height the game asks for, in pixels.
 pub const MIN_HEIGHT: i16 = 8;
-/// The largest font height the game asks for.
+/// The largest font height the game asks for, in pixels.
 pub const MAX_HEIGHT: i16 = 72;
+/// UTF-16 buffer length of `CONSOLE_FONT_INFOEX::FaceName` (`LF_FACESIZE`), including the null
+/// terminator.
+pub(super) const LF_FACESIZE: usize = 32;
+/// Width `0` asks the console to derive cell width proportionally from the requested height.
+const AUTO_FONT_WIDTH: i16 = 0;
 
 /// The font of a console, as `CONSOLE_FONT_INFOEX` describes it without its own size field. The face
 /// is kept as the system gave it, so setting a font back never changes the face.
@@ -26,7 +31,7 @@ pub struct FontInfo {
     pub height: i16,
     pub family: u32,
     pub weight: u32,
-    pub face: [u16; 32],
+    pub face: [u16; LF_FACESIZE],
 }
 
 impl FontInfo {
@@ -124,7 +129,7 @@ impl FontZoom {
         font.height = height;
         font.width = match step {
             FontStep::Reset => self.start.width,
-            FontStep::Larger | FontStep::Smaller => 0,
+            FontStep::Larger | FontStep::Smaller => AUTO_FONT_WIDTH,
         };
         self.console.set_font(&font)?;
         self.dirty = true;
@@ -218,7 +223,7 @@ impl ConsoleFont for FontZoom {
             match fitted.and_then(|height| i16::try_from(height).ok()) {
                 Some(height) => {
                     font.height = height;
-                    font.width = 0;
+                    font.width = AUTO_FONT_WIDTH;
                 }
                 None => {
                     font.height = self.start.height;
@@ -287,7 +292,7 @@ mod platform {
     use std::mem::size_of;
     use std::os::windows::io::{AsRawHandle, RawHandle};
 
-    use super::FontInfo;
+    use super::{FontInfo, LF_FACESIZE};
 
     type Handle = RawHandle;
 
@@ -299,7 +304,7 @@ mod platform {
         height: i16,
         family: u32,
         weight: u32,
-        face: [u16; 32],
+        face: [u16; LF_FACESIZE],
     }
 
     #[link(name = "kernel32")]
@@ -328,7 +333,7 @@ mod platform {
             height: 0,
             family: 0,
             weight: 0,
-            face: [0; 32],
+            face: [0; LF_FACESIZE],
         };
         let output = io::stdout().as_raw_handle();
         // SAFETY: `output` is the process's stdout handle (null or redirected only fails); `raw` is a writable, sized CONSOLE_FONT_INFOEX that outlives the call.

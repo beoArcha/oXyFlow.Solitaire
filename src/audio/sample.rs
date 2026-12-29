@@ -10,6 +10,7 @@ use oxysol_tui::{CelebrationId, SoundCue};
 
 use super::cue_sound_id;
 
+/// Kept local because `tests/e2e/support/sound.rs` includes this file directly via `#[path]`.
 const IN_GAME_TAG: &str = "in-game";
 /// The opening call of `trumpets_1`, up to the rest before the whole band enters.
 const WIN_PHRASE: (CelebrationId, Duration) =
@@ -170,11 +171,7 @@ const fn effect(cue: SoundCue) -> (&'static str, Duration) {
 }
 
 fn one_of<'a>(pieces: &[&'a str], longest: Duration, turn: u64) -> Option<(&'a str, Duration)> {
-    let count = u64::try_from(pieces.len()).unwrap_or(u64::MAX).max(1);
-    usize::try_from(turn % count)
-        .ok()
-        .and_then(|index| pieces.get(index))
-        .map(|piece| (*piece, longest))
+    pick(pieces, turn).map(|piece| (piece, longest))
 }
 
 /// No family switched on means those of every season, as after a win.
