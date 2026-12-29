@@ -290,7 +290,7 @@ fn j_set_13_reset_all_keeps_language_low_vision_and_data() {
             },
             true,
         ),
-        (|h| h.click_on("  Yes  "), true),
+        (|h| h.click_on("[ Yes ]"), true),
     ];
     for (index, (answer, resets)) in answers.into_iter().enumerate() {
         let folder = folder();
@@ -355,7 +355,7 @@ fn j_set_13_a_yes_clears_the_history_and_keeps_the_saved_game() {
             },
             true,
         ),
-        (|h| h.click_on("  Yes  "), true),
+        (|h| h.click_on("[ Yes ]"), true),
     ];
     for (index, (answer, clears)) in answers.into_iter().enumerate() {
         let folder = folder();

@@ -163,14 +163,8 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
             *focus == WIN_SLIDER,
             ctx,
         );
-        let mute_now = Button {
-            label: mute_now_label(win),
-            focused: *focus == MUTE_NOW,
-        };
-        let mute_always = Button {
-            label: mute_always_label(win),
-            focused: *focus == MUTE_ALWAYS,
-        };
+        let mute_now = Button::new(mute_now_label(win), *focus == MUTE_NOW);
+        let mute_always = Button::new(mute_always_label(win), *focus == MUTE_ALWAYS);
         draw_inline_button(
             frame,
             layout.controls.mute_now,
@@ -181,10 +175,7 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
         draw_inline_button(frame, layout.controls.mute_always, &mute_always, true, ctx);
     }
     if let Some(skip_rect) = layout.controls.skip {
-        let skip = Button {
-            label: skip_label(),
-            focused: *focus == SKIP,
-        };
+        let skip = Button::new(skip_label(), *focus == SKIP);
         draw_inline_button(frame, skip_rect, &skip, true, ctx);
     }
     if let (Some(rect), Some(reason)) = (layout.reason_rect, &layout.reason) {

@@ -74,7 +74,7 @@ fn full_table_opening_at_100_by_30() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -103,7 +103,7 @@ fn last_card_home_opening_at_100_by_30() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -132,7 +132,7 @@ fn kings_in_order_opening_at_100_by_30() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -161,7 +161,7 @@ fn royal_finish_opening_at_100_by_30() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║             ► New game ◄    Same seed      Menu                ║
+║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );
@@ -190,7 +190,7 @@ fn opening_in_low_vision_mode() {
 ║                           Skip [Esc]                           ║
 ║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
 ║                                                                ║
-║           ► New game ◄      Same seed        Menu              ║
+║           ► New game ◄    [ Same seed ]    [ Menu ]            ║
 ╚════════════════════════════════════════════════════════════════╝
 "
     );

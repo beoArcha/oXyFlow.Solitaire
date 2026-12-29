@@ -101,7 +101,7 @@ fn j_hlp_01_the_window_closes_and_leaves_the_board_as_it_was() {
     let closes: [fn(&mut Harness); 3] = [
         |h| h.press(KeyCode::Esc),
         |h| h.press(KeyCode::Enter),
-        |h| h.click_on("Close [Esc]"),
+        |h| h.click_on("Esc: Close"),
     ];
     for close in closes {
         let folder = folder();
@@ -266,7 +266,7 @@ fn j_hlp_06_the_keys_of_help_and_rules_jump_and_close_works_on_every_tab() {
         h.type_char('?');
         h.press_until(KeyCode::Tab, |h| tab(h) == from);
         assert!(!text(&mut h).is_empty());
-        h.click_on("Close [Esc]");
+        h.click_on("Esc: Close");
         assert!(h.modal().is_none(), "{from}");
     }
 }

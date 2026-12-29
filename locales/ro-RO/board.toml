@@ -303,13 +303,10 @@ note = "Schimbările se aplică imediat și se salvează pentru toate jocurile."
 sound_desc = "Volum maxim; celelalte niveluri sunt procente din el. Oprit oprește tot. Enter comută, Stânga/Dreapta 5%."
 music_desc = "Muzica din timpul jocului, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
 effects_desc = "Efectele tablei, meniului și victoriei, ca procent din volumul maxim. Enter comută, Stânga/Dreapta 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Mutări posibile ({key}: ascunde)"
 window_title = "Mutări posibile"
-window_footer = "{up}/{down}: alege, {select}: execută"
-window_close = "{key}/{back}: închide"
 
 [moves.label]
 turn_stock = "Întoarce pachetul"

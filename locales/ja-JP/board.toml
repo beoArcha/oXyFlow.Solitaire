@@ -301,13 +301,10 @@ note = "変更はすぐに適用され、すべてのゲームに保存されま
 sound_desc = "最大音量。他はこれに対する割合です。オフで全消音。 Enterで切替、左/右で5%。"
 music_desc = "ゲーム中の音楽。最大音量に対する割合です。Enterで切替、左/右で5%。"
 effects_desc = "盤面・メニュー・勝利の効果音。最大音量に対する割合です。Enterで切替、左/右で5%。"
-button = "{label} [{key}]"
 
 [moves]
 title = "可能な手 ({key}: 閉じる)"
 window_title = "可能な手"
-window_footer = "{up}/{down}: 選択, {select}: 実行"
-window_close = "{key}/{back}: 閉じる"
 
 [moves.label]
 turn_stock = "山札をめくる"

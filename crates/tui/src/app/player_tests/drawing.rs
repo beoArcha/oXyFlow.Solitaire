@@ -4,7 +4,7 @@ use super::*;
 use crate::audio::MusicGenre;
 use crate::i18n::{Locale, t};
 use crate::settings::GlyphMode;
-use crate::test_support::PLAIN;
+use crate::test_support::{PLAIN, close_label};
 use crate::wide_locale_tests::{
     assert_buffer_clean, draw_buffer, find_text_cell, with_wide_locale,
 };
@@ -119,7 +119,7 @@ fn every_language_fits_the_smallest_screen_in_both_glyph_sets() {
                 assert!(player.has_line(&t(key)), "{} {key}", locale.id());
             }
             assert!(player.has_line("0:00 / 1:23"), "{}", locale.id());
-            assert!(player.h.find("[Esc]").is_some(), "{}", locale.id());
+            assert!(player.has_line(&close_label()), "{}", locale.id());
         }
     }
 }

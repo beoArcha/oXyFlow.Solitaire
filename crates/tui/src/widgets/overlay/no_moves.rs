@@ -89,10 +89,7 @@ pub fn text_for(kind: DeadEnd, can_undo: bool, focus: usize) -> Text {
         buttons: choices(can_undo)
             .iter()
             .enumerate()
-            .map(|(index, choice)| Button {
-                label: t(label_key(*choice)).into_owned(),
-                focused: index == focus,
-            })
+            .map(|(index, choice)| Button::new(t(label_key(*choice)), index == focus))
             .collect(),
     }
 }

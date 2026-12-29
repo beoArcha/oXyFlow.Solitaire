@@ -11,16 +11,19 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::super::dialog::{self, BORDER_COLUMNS, Button, Geometry};
+use super::super::help::close_button;
+use super::key_line::{NEXT_KEY, PLAY_KEY, PREVIOUS_KEY, STOP_KEY, key_line, longest_key_line};
 use super::table::{SIGN_COLUMNS, cells, clock, column_widths, headings, table_line, table_width};
-use super::{Focus, PieceRow, PlayerButton, PlayerWindow, key_line, rows};
+use super::{Focus, PieceRow, PlayerButton, PlayerWindow, rows};
 use crate::action::{Nav, SettingsCommand};
 use crate::i18n::{t, tf};
-use crate::input::primary_key;
-use crate::layout::InterfaceSize;
+use crate::layout::{InterfaceSize, Scale};
 use crate::text::{pad_right, width as text_width};
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::Ground;
 use crate::widgets::focus::marker;
+use crate::widgets::footer::FooterMap;
 use crate::widgets::scrollbar;
 
 const HEADING_ROWS: u16 = 1;
@@ -122,47 +125,31 @@ fn status_width(state: &PlayerWindow) -> usize {
         .max(text_width(&t("settings.player.stopped")))
 }
 
-fn keyed(label: &str, key: &str) -> String {
-    tf("board.options.button", &[("label", label), ("key", key)])
-}
-
-/// The label of the button that plays or stops, as wide as the longer of its two words, so that
-/// the buttons keep their places.
-fn toggle_label(playing: bool) -> String {
-    let words = ["settings.player.play", "settings.footer.stop"].map(|key| t(key).into_owned());
+/// The word of the button that plays or stops, as wide as the longer of its two words, so that the
+/// buttons keep their places.
+fn toggle_word(playing: bool) -> String {
+    let words = [PLAY_KEY, STOP_KEY].map(|key| t(key).into_owned());
     let width = words.iter().map(|word| text_width(word)).max().unwrap_or(0);
-    let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
-    let label = keyed(&words[usize::from(playing)], &key);
-    let wanted = width + text_width(&keyed("", &key));
-    pad_right(&label, wanted)
+    pad_right(&words[usize::from(playing)], width)
 }
 
-fn button_label(button: PlayerButton, playing: bool) -> String {
+fn shown_button(button: PlayerButton, playing: bool, focused: bool) -> Button {
     match button {
-        PlayerButton::Previous => {
-            let key = primary_key(Nav::Up).unwrap_or_default();
-            keyed(&t("settings.player.previous"), &key)
+        PlayerButton::Previous => Button::with_key(Nav::Up, t(PREVIOUS_KEY), focused),
+        PlayerButton::Toggle => {
+            Button::with_key(SettingsCommand::Listen, toggle_word(playing), focused)
         }
-        PlayerButton::Toggle => toggle_label(playing),
-        PlayerButton::Next => {
-            let key = primary_key(Nav::Down).unwrap_or_default();
-            keyed(&t("settings.player.next"), &key)
-        }
-        PlayerButton::Close => {
-            let key = primary_key(Nav::Back).unwrap_or_default();
-            tf("help.rules.close", &[("key", &key)])
-        }
+        PlayerButton::Next => Button::with_key(Nav::Down, t(NEXT_KEY), focused),
+        PlayerButton::Close => close_button(focused),
     }
 }
 
 fn buttons(state: &PlayerWindow) -> Vec<Button> {
+    let playing = state.playing.is_some();
     PlayerButton::ALL
         .into_iter()
         .enumerate()
-        .map(|(index, button)| Button {
-            label: button_label(button, state.playing.is_some()),
-            focused: state.focus == Focus::Button(index),
-        })
+        .map(|(index, button)| shown_button(button, playing, state.focus == Focus::Button(index)))
         .collect()
 }
 
@@ -178,13 +165,14 @@ pub(in crate::widgets::overlay) fn geometry_for(
         table_width(&state.rows)
             .max(status_width(state))
             .max(rows::row_width(state))
-            .max(key_line::width(state)),
+            .max(longest_key_line(state)),
     )
     .unwrap_or(u16::MAX);
     let content = text.saturating_add(2 * MARGIN_COLUMNS + BAR_GAP_COLUMNS);
-    let resolved = size
-        .fit(|scale| dialog::buttons_width(&buttons, scale.dialog) + BORDER_COLUMNS <= area.width);
-    let inner = content.max(dialog::buttons_width(&buttons, resolved.scale().dialog));
+    let row_width =
+        |scale: &Scale| dialog::buttons_width(&buttons, scale.dialog) + 2 * MARGIN_COLUMNS;
+    let resolved = size.fit(|scale| row_width(scale) + BORDER_COLUMNS <= area.width);
+    let inner = content.max(row_width(resolved.scale()));
     let rows = u16::try_from(shown_rows(state.rows.len(), area)).unwrap_or(u16::MAX);
     dialog::boxed_for(
         area,
@@ -201,7 +189,7 @@ fn signs(chosen: bool, playing: bool, ctx: &ViewCtx<'_>) -> String {
 }
 
 fn row_style(state: &PlayerWindow, chosen: bool, playing: bool, ctx: &ViewCtx<'_>) -> Style {
-    let style = if chosen && state.focus == Focus::List {
+    let style = if chosen && state.focus == Focus::List && !ctx.keys_covered {
         ctx.theme.focus()
     } else {
         ctx.theme.style(Token::Text, Token::Surface)
@@ -229,13 +217,13 @@ fn draw_list(frame: &mut Frame, list: Rect, state: &PlayerWindow, ctx: &ViewCtx<
     scrollbar::draw(frame, scrollbar::track_of(list), metrics, ctx);
 }
 
-/// Draws the window over `area`.
+/// Draws the window over `area` and returns the mouse targets of its key line.
 pub(in crate::widgets::overlay) fn draw(
     frame: &mut Frame,
     area: Rect,
     state: &PlayerWindow,
     ctx: &ViewCtx<'_>,
-) {
+) -> FooterMap {
     let geometry = geometry_for(area, state, ctx.settings.interface_size);
     dialog::draw_box(frame, &geometry, &t("settings.row.player"), ctx);
     let [heading, list, .., status, keys] = parts(geometry.body);
@@ -257,6 +245,6 @@ pub(in crate::widgets::overlay) fn draw(
         )),
         status.inner(margin),
     );
-    key_line::draw(frame, keys.inner(margin), state, ctx);
     dialog::draw_buttons(frame, &geometry, &buttons(state), ctx);
+    key_line(state, state.focus).draw(frame, keys.inner(margin), Ground::Window, ctx)
 }

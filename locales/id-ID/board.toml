@@ -301,13 +301,10 @@ note = "Perubahan langsung berlaku dan disimpan untuk semua permainan."
 sound_desc = "Volume maksimum; tingkat lain adalah persentasenya. Nonaktif membisukan semua. Enter mengalihkan, Kiri/Kanan 5%."
 music_desc = "Musik saat bermain, sebagai persentase dari volume maksimum. Enter mengalihkan, Kiri/Kanan 5%."
 effects_desc = "Efek papan, menu, dan kemenangan, sebagai persentase dari volume maksimum. Enter mengalihkan, Kiri/Kanan 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Langkah tersedia ({key}: sembunyikan)"
 window_title = "Langkah tersedia"
-window_footer = "{up}/{down}: pilih, {select}: jalankan"
-window_close = "{key}/{back}: tutup"
 
 [moves.label]
 turn_stock = "Balik stok"

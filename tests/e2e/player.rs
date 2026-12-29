@@ -33,7 +33,7 @@ fn j_ply_01_the_row_opens_the_window_and_closing_gives_the_music_back() {
         assert!(h.sound().music_held);
         match hand {
             Hand::Keys => h.press(KeyCode::Esc),
-            Hand::Mouse => h.click_on("Close [Esc]"),
+            Hand::Mouse => h.click_on("Esc: Close"),
         }
         assert!(h.modal().is_none());
         assert!(!h.sound().music_held && !h.sound().is_playing());
@@ -100,11 +100,11 @@ fn j_ply_01_a_piece_shows_its_genre_place_permission_and_length() {
 #[test]
 fn j_ply_01_the_labels_name_their_keys() {
     let labels = [
-        "Sound style [t]",
-        "Previous [Up]",
-        "Play [p]",
-        "Next [Down]",
-        "Close [Esc]",
+        "t: Sound style",
+        "Up: Previous",
+        "p: Play",
+        "Down: Next",
+        "Esc: Close",
     ];
     for symbols in [GlyphMode::Unicode, GlyphMode::Ascii] {
         let folder = folder();
@@ -117,7 +117,7 @@ fn j_ply_01_the_labels_name_their_keys() {
         open_by_keys(&mut h);
         labels.iter().for_each(|label| assert_shown(&mut h, label));
         h.press(KeyCode::Enter);
-        assert_shown(&mut h, "Stop [p]");
+        assert_shown(&mut h, "p: Stop");
         if symbols == GlyphMode::Ascii {
             for sign in ['►', '◄', '↑', '↓', '■', '–', '█', '║'] {
                 assert!(!h.text().contains(sign), "{sign}");
@@ -172,9 +172,9 @@ fn j_ply_02_p_stops_what_plays_and_else_plays_the_chosen_piece() {
     h.type_char('p');
     assert_silent(&mut h);
     assert_shown(&mut h, STOPPED);
-    h.click_on("Play [p]");
+    h.click_on("p: Play");
     assert_plays(&mut h, &title(1));
-    h.click_on("Stop [p]");
+    h.click_on("p: Stop");
     assert_silent(&mut h);
 }
 
@@ -268,9 +268,9 @@ fn assert_timbre_changes(h: &mut Harness, field: &str, change: Input) {
     h.advance_secs(1);
     h.advance_secs(7);
     tab_to(h, field);
-    assert!(row_line(h, "Sound style [t]").contains("Soft"));
+    assert!(row_line(h, "t: Sound style").contains("Soft"));
     change(h);
-    assert!(row_line(h, "Sound style [t]").contains("Retro"));
+    assert!(row_line(h, "t: Sound style").contains("Retro"));
     assert_eq!(h.saved_settings().sound_style, "retro");
     let given = h.sound().settings.clone();
     assert_eq!(given.expect("the output is configured").style, "retro");
@@ -310,7 +310,7 @@ fn j_ply_03_the_keys_of_the_timbre_row_change_it_under_the_piece() {
 fn j_ply_03_a_click_takes_the_next_timbre_under_the_piece() {
     let folder = folder();
     let mut h = player(&folder);
-    assert_timbre_changes(&mut h, "list", |h| h.click_on("Sound style [t]"));
+    assert_timbre_changes(&mut h, "list", |h| h.click_on("t: Sound style"));
 }
 
 /// Asserts that the settings are saved with the sound `enabled` at `level`, and that the output got
@@ -334,12 +334,12 @@ fn j_ply_03_the_sound_row_switches_and_sets_the_level_under_the_piece() {
     tab_to(&mut h, "Sound style");
     assert_eq!(
         key_line(&mut h),
-        format!("{TAB}   Left/Right/Enter: Change")
+        format!("Left/Right/Enter: Change   {TAB}")
     );
     tab_to(&mut h, "Maximum volume");
     assert_eq!(
         key_line(&mut h),
-        format!("{TAB}   Left/Right: Change   Enter: On/Off")
+        format!("Left/Right: Change   {TAB}   Enter: On/Off")
     );
     assert_sound(&h, true, 80);
     h.press(KeyCode::Right);
@@ -394,7 +394,7 @@ fn j_ply_04_previous_and_next_are_one_action_for_key_button_and_click() {
             tab_to(h, "Next");
             h.press(KeyCode::Enter);
         },
-        |h| h.click_on("Next [Down]"),
+        |h| h.click_on("Down: Next"),
     ];
     let previous: [Input; 3] = [
         |h| h.press(KeyCode::Up),
@@ -402,7 +402,7 @@ fn j_ply_04_previous_and_next_are_one_action_for_key_button_and_click() {
             tab_to(h, "Previous");
             h.press(KeyCode::Enter);
         },
-        |h| h.click_on("Previous [Up]"),
+        |h| h.click_on("Up: Previous"),
     ];
     let [first, second] = [0, 1].map(title);
     for (forward, back) in next.into_iter().zip(previous) {
@@ -426,32 +426,32 @@ fn j_ply_04_previous_and_next_are_one_action_for_key_button_and_click() {
 fn j_ply_04_the_buttons_refuse_at_the_ends_of_the_list() {
     let folder = folder();
     let mut h = player(&folder);
-    h.click_on("Previous [Up]");
+    h.click_on("Up: Previous");
     assert_eq!(key_line(&mut h), TAB);
-    assert!(is_refused(&mut h, |h| h.click_on("Previous [Up]")));
+    assert!(is_refused(&mut h, |h| h.click_on("Up: Previous")));
     assert!(is_refused(&mut h, |h| h.press(KeyCode::Enter)));
     assert_eq!(chosen(&mut h), title(0));
     h.press(KeyCode::End);
     assert_eq!(key_line(&mut h), format!("{TAB}   Enter: Previous"));
-    h.click_on("Play [p]");
+    h.click_on("p: Play");
     assert_eq!(key_line(&mut h), format!("{TAB}   Enter: Stop"));
     h.press(KeyCode::Tab);
     assert_eq!(key_line(&mut h), TAB);
     assert!(is_refused(&mut h, |h| h.press(KeyCode::Enter)));
-    assert!(is_refused(&mut h, |h| h.click_on("Next [Down]")));
+    assert!(is_refused(&mut h, |h| h.click_on("Down: Next")));
     assert_plays(&mut h, &last_title());
 }
 
 #[test]
 fn j_ply_04_only_tab_moves_the_focus() {
     let key_lines = [
-        "   Enter: Play",
-        "   Left/Right/Enter: Change",
-        "   Left/Right: Change   Enter: On/Off",
-        "   Enter: Previous",
-        "   Enter: Play",
-        "   Enter: Next",
-        "   Enter: Close",
+        "Tab: Next field   Enter: Play",
+        "Left/Right/Enter: Change   Tab: Next field",
+        "Left/Right: Change   Tab: Next field   Enter: On/Off",
+        "Tab: Next field   Enter: Previous",
+        "Tab: Next field   Enter: Play",
+        "Tab: Next field   Enter: Next",
+        "Tab: Next field   Enter: Close",
     ];
     let folder = folder();
     let mut h = player(&folder);
@@ -461,7 +461,7 @@ fn j_ply_04_only_tab_moves_the_focus() {
             h.press(key);
             assert_eq!(chosen(&mut h), title(piece), "{field}");
             assert_eq!(focus(&mut h), field);
-            assert_eq!(key_line(&mut h), format!("{TAB}{keys}"), "{field}");
+            assert_eq!(key_line(&mut h), keys, "{field}");
         }
         h.press(KeyCode::Tab);
     }

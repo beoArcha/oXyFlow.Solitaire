@@ -7,9 +7,11 @@ use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 
 use super::Ground;
+use super::button::row_width;
 use crate::action::{Action, Nav};
 use crate::i18n::tf;
 use crate::input::primary_key;
+use crate::text::columns_of;
 use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::footer::{self, FooterMap, SEGMENT_GAP, Segment};
@@ -38,6 +40,15 @@ pub fn keyed(action: impl Into<Action>, label: &str) -> String {
     primary_key(action).map_or_else(|| label.to_owned(), |key| labelled(&key, label))
 }
 
+/// The names of the keys of `actions`, as one entry or one button shows them: `Up/Down`.
+pub(super) fn names<A: Into<Action> + Copy>(actions: &[A]) -> Option<String> {
+    let names: Vec<String> = actions
+        .iter()
+        .filter_map(|action| primary_key(*action))
+        .collect();
+    (!names.is_empty()).then(|| names.join(KEY_SEPARATOR))
+}
+
 /// The keys that work now and that no button on the same screen or window names.
 #[derive(Debug, Default)]
 pub struct KeyLine {
@@ -54,9 +65,7 @@ impl KeyLine {
 
     /// Adds keys that share one label. They differ in what they do, so a click does nothing.
     pub fn several(self, actions: &[Nav], label: &str) -> Self {
-        let names: Vec<String> = actions.iter().filter_map(|nav| primary_key(*nav)).collect();
-        let keys = (!names.is_empty()).then(|| names.join(KEY_SEPARATOR));
-        self.push(keys, label, None)
+        self.push(names(actions), label, None)
     }
 
     fn push(mut self, keys: Option<String>, label: &str, action: Option<Action>) -> Self {
@@ -72,6 +81,16 @@ impl KeyLine {
     pub fn may_drop(mut self) -> Self {
         self.droppable = self.entries.len();
         self
+    }
+
+    /// Columns the line takes with every entry.
+    pub fn width(&self) -> u16 {
+        let texts: Vec<u16> = self
+            .entries
+            .iter()
+            .map(|entry| columns_of(&entry.text))
+            .collect();
+        row_width(&texts, columns_of(SEGMENT_GAP))
     }
 
     /// Draws the line centred in `row` and returns its mouse targets.

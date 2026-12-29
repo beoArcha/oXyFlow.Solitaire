@@ -6,18 +6,16 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use crate::Modal;
-use crate::action::Nav;
 use crate::action::Screen;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::dialog::DialogRequest;
 use crate::glyphs::is_wgl4;
-use crate::i18n::{self, Locale, t, tf};
+use crate::i18n::{self, Locale, t};
 use crate::screens::Effect;
 use crate::settings::{ColorVision, DockSide, GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::Harness;
+use crate::test_support::{Harness, close_label};
 use crate::theme::ThemeId;
-use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::TextDialog;
 
 fn harness(theme: ThemeId, vision: ColorVision, depth: ColorDepth, unicode: bool) -> Harness {
@@ -131,7 +129,7 @@ fn assert_tab_and_button_differ_without_color(
 #[test]
 fn active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_glyph_mode() {
     i18n::set_locale(Locale::EnUs);
-    let close = tf("help.rules.close", &[("key", "Esc")]);
+    let close = close_label();
     for theme in ThemeId::ALL {
         for vision in ColorVision::ALL {
             for depth in [ColorDepth::Ansi16, ColorDepth::TrueColor] {
@@ -175,7 +173,7 @@ fn active_tab_and_focused_button_differ_without_color_in_every_theme_vision_and_
 #[test]
 fn keyboard_and_mouse_update_active_tab_while_focused_button_stays_distinct() {
     i18n::set_locale(Locale::EnUs);
-    let btn = button_markers(true, "Close [Esc]");
+    let btn = button_markers(true, "Esc: Close");
     let mut h = harness(
         ThemeId::HighContrast,
         ColorVision::Normal,
@@ -224,7 +222,7 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
     h.press(KeyCode::Enter);
     h.type_char('?');
     let lines = h.lines();
-    let close_sig = strip_color_signature(&h, &lines, "Close [Esc]");
+    let close_sig = strip_color_signature(&h, &lines, "Esc: Close");
     assert!(
         close_sig
             .iter()
@@ -237,7 +235,7 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
         &h,
         &lines,
         "◄ Keys ►",
-        "Close [Esc]",
+        "Esc: Close",
         "docked focus",
     );
 }
@@ -245,7 +243,7 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
 #[test]
 fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
     i18n::set_locale(Locale::EnUs);
-    let close = keyed(Nav::Back, &t("menu.footer.close"));
+    let close = close_label();
     for unicode in [true, false] {
         let mut h = harness(
             ThemeId::Dark,
@@ -287,12 +285,12 @@ fn settings_dialogs_and_confirmations_update_button_focus_by_keyboard_and_mouse(
     )));
     let lines = h.lines();
     assert_focused_button(&h, &lines, true, &no, "confirm initial no");
-    assert!(lines.join("\n").contains(&format!("  {yes}  ")));
+    assert!(lines.join("\n").contains(&format!("[ {yes} ]")));
 
     h.press(KeyCode::Tab);
     let lines = h.lines();
     assert_focused_button(&h, &lines, true, &yes, "confirm tab yes");
-    assert!(lines.join("\n").contains(&format!("  {no}  ")));
+    assert!(lines.join("\n").contains(&format!("[ {no} ]")));
 
     let (col, row) = position_in(&lines, &yes);
     h.click(col, row);

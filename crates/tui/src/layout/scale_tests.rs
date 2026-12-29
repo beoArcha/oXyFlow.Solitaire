@@ -9,15 +9,13 @@ use super::{
     BOARD_MIN_WIDTH, CardSize, Class, InterfaceSize, SCALES, SIZES, chrome_panels_for,
     compute_for_scale,
 };
-use crate::action::{Nav, Screen};
+use crate::action::Screen;
 use crate::game_ui::family_ui;
-use crate::i18n::{Locale, set_locale, t, tf};
-use crate::input::primary_key;
+use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, TRUE_COLOR, both_panels};
-use crate::widgets::controls::keys::keyed;
+use crate::test_support::{Harness, TRUE_COLOR, both_panels, close_label};
 
 #[test]
 fn default_m_matches_original_constants() {
@@ -214,7 +212,6 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
         Variant::TriPeaks,
     ];
     let sizes = [(100, 30), (130, 40), (200, 60)];
-    let close_key = primary_key(Nav::Back).unwrap_or_default();
 
     for locale in Locale::offered() {
         for &size in &sizes {
@@ -241,7 +238,7 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
                     );
                 }
 
-                let close_label = tf("help.rules.close", &[("key", &close_key)]);
+                let close_label = close_label();
                 h.type_char('?');
                 let keys_text = h.text();
                 assert!(
@@ -260,10 +257,9 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
                 );
                 h.press(KeyCode::Esc);
 
-                let quick_close = keyed(Nav::Back, &t("menu.footer.close"));
                 h.type_char('o');
                 assert!(
-                    h.text().contains(&quick_close),
+                    h.text().contains(&close_label),
                     "QuickOptions {locale:?} {step:?} {size:?}"
                 );
                 h.press(KeyCode::Esc);

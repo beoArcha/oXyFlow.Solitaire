@@ -301,13 +301,10 @@ note = "更改立即生效，并会保存供所有游戏使用。"
 sound_desc = "最大音量；其他音量是它的百分比。关闭即全静音。按 Enter 切换，左/右 调整 5%。"
 music_desc = "游戏中的音乐，按最大音量的百分比计算。按 Enter 切换，左/右 调整 5%。"
 effects_desc = "牌桌、菜单和获胜音效，按最大音量的百分比计算。按 Enter 切换，左/右 调整 5%。"
-button = "{label} [{key}]"
 
 [moves]
 title = "可用走法 ({key}: 隐藏)"
 window_title = "可用走法"
-window_footer = "{up}/{down}: 选择，{select}: 执行"
-window_close = "{key}/{back}: 关闭"
 
 [moves.label]
 turn_stock = "翻抽牌堆"

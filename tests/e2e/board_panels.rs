@@ -87,7 +87,7 @@ fn j_brd_15_the_guide_opens_by_its_button_where_the_key_row_has_room() {
     assert!(do_line(&mut h).contains("g: guide"));
     h.click_on("g: guide");
     assert!(matches!(h.modal(), Some(Modal::Guide(_))));
-    h.click_on("Close [Esc]");
+    h.click_on("Esc: Close");
     assert!(h.modal().is_none());
 }
 

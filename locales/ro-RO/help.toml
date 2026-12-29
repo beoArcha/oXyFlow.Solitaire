@@ -125,7 +125,6 @@ best_moves = "Cele mai puține mutări la {game}!"
 [rules]
 title = "Cum se joacă"
 title_from_help = "Ajutor {sep} Reguli"
-close = "Închide [{key}]"
 footer_game = "{left}/{right}: joc"
 footer_close = "{back}: închide"
 position = "{from}-{to} / {total}"

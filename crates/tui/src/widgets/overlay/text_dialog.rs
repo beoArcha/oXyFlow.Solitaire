@@ -115,24 +115,15 @@ impl TextDialog {
                 title: t("common.dialog.confirm_title").into_owned(),
                 lines: vec![t(prompt).into_owned()],
                 buttons: vec![
-                    Button {
-                        label: t(YES_KEY).into_owned(),
-                        focused: *yes_focused,
-                    },
-                    Button {
-                        label: t(NO_KEY).into_owned(),
-                        focused: !*yes_focused,
-                    },
+                    Button::new(t(YES_KEY), *yes_focused),
+                    Button::new(t(NO_KEY), !*yes_focused),
                 ],
             },
             TextDialog::GraphicsCheck(check) => check.text(),
             TextDialog::Alert { message } => Text {
                 title: t("common.dialog.alert_title").into_owned(),
                 lines: vec![t(message).into_owned()],
-                buttons: vec![Button {
-                    label: t("common.dialog.ok").into_owned(),
-                    focused: true,
-                }],
+                buttons: vec![Button::new(t("common.dialog.ok"), true)],
             },
             TextDialog::Search(progress) => search::text(progress, unicode, reduced_motion),
             TextDialog::NoMoves { can_undo, focus } => no_moves::text(*can_undo, *focus),

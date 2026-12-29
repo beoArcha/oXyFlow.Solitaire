@@ -9,7 +9,7 @@ use super::*;
 use crate::Modal;
 use crate::i18n::{self, Locale};
 use crate::input::Input;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, close_label, is_wgl4_or_locale_script};
 use crate::widgets::overlay::HelpTab;
 
 fn mouse(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
@@ -131,7 +131,7 @@ fn every_state_of_the_window_renders_at_100_by_30_in_both_locales() {
                 for ch in lines.iter().flat_map(|line| line.chars()) {
                     assert!(is_wgl4_or_locale_script(ch), "{ch:?}");
                 }
-                let close = i18n::tf("help.rules.close", &[("key", "Esc")]);
+                let close = close_label();
                 assert!(lines.join("\n").contains(&close), "{locale:?} {step:?}");
             }
         }

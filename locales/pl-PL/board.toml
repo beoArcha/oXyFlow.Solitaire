@@ -303,13 +303,10 @@ note = "Zmiany działają od razu i zapisują się dla wszystkich gier."
 sound_desc = "Maksymalna głośność; inne poziomy to jej procent. Wyłączenie wycisza wszystko. Enter przełącza, Lewo/Prawo 5%."
 music_desc = "Muzyka w trakcie gry, jako procent maksymalnej głośności. Enter przełącza, Lewo/Prawo 5%."
 effects_desc = "Efekty planszy, menu i wygranej, jako procent maksymalnej głośności. Enter przełącza, Lewo/Prawo 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Możliwe ruchy ({key}: ukryj)"
 window_title = "Możliwe ruchy"
-window_footer = "{up}/{down}: wybór, {select}: wykonaj"
-window_close = "{key}/{back}: zamknij"
 
 [moves.label]
 turn_stock = "Dobierz z talii"

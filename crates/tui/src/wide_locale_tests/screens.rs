@@ -353,7 +353,7 @@ fn win_dialog_renders_straight_frame_and_clickable_buttons_at_100_by_30_in_wide_
             .expect("draw");
         assert_buffer_clean(&buf, "win dialog 100x30", false);
         let menu_btn = t("help.overlay.menu").into_owned();
-        let (mx, my) = find_text_cell(&buf, &format!("  {menu_btn}  ")).expect("Win Menu button");
+        let (mx, my) = find_text_cell(&buf, &format!("[ {menu_btn} ]")).expect("Win Menu button");
         let click = MouseEvent {
             kind: MouseEventKind::Down(MouseButton::Left),
             column: mx + 2 + text::columns_of(&menu_btn) - 1,

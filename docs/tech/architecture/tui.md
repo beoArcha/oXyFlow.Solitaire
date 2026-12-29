@@ -324,9 +324,10 @@ ASCII) directly before its label and, for buttons, bold reverse video (`Theme::f
 
 ### Key lines, buttons and headings (`widgets/controls/`)
 
-One form for each part, drawn by one widget. The quick options and the statistics screen are drawn from these parts. The other
-windows and screens still have older forms, which the sections about them describe, and take these rules when they are converted;
-nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
+One form for each part, drawn by one widget. The quick options, the possible moves, the player window, the pause, every question and
+the statistics screen are drawn from these parts, and so are the title and the buttons of every box of `dialog.rs`. The key lines of
+the help, the guide and the win window and the other screens still have older forms, which the sections about them describe, and take
+these rules when they are converted; nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
 
 | Part | Form | Drawn by |
 |---|---|---|
@@ -350,7 +351,8 @@ nothing new is drawn in an older form. The `Do:` row of the board keeps its own 
 
 **Key line**
 
-5. The key line is one row, centred: the last row of a screen, and in a window the last row above the buttons.
+5. The key line is one row, centred: the last row of a screen, and in a window the last row above the buttons. A window that has only
+   text and buttons, such as a question or the pause, has none.
 6. It names only keys that do something at the focused element. `Enter` is named after what it does there. A key that a button on
    the same screen or window names is not in the key line.
 7. An entry with one key is a mouse target that does what the key does. An entry with several keys is not.
@@ -364,7 +366,8 @@ nothing new is drawn in an older form. The `Do:` row of the board keeps its own 
 **Buttons**
 
 10. Square brackets with a space inside are a button. Without the space they mark a value (`[On]`, an active tab) or a control of
-    one sign (`[♪]`, `[-]`).
+    one sign (`[♪]`, `[-]`). The Close button of the possible moves names two keys, `[ v/Esc: Close ]`, because the key that opened
+    the window closes it too.
 11. A button is as wide with the focus as without it, and its whole width, frame included, is its mouse target. In a window a
     free column stands between the buttons and the border.
 12. Buttons that do not fit in one row take two, three of them in the first. A word is not shortened to save the second row.
@@ -374,9 +377,9 @@ nothing new is drawn in an older form. The `Do:` row of the board keeps its own 
     on a button always means the focus.
 15. A row with a key of its own shows it as a button does, without the frame: `t: Sound style`. The row takes the focus as a row
     and is not a button.
-
 16. A button that cannot be used now is `( label )` in muted text, without its key and as wide as when it can be used. The focus skips
-    it and it is no mouse target.
+    it and it is no mouse target. Previous and Next of the player are not such buttons: at an end of the list they keep their form and
+    their focus and answer with a refusal, because one step back they work again and the focus must not jump away from the hand.
 
 **Headings**
 
@@ -395,7 +398,7 @@ nothing new is drawn in an older form. The `Do:` row of the board keeps its own 
 
 `accessibility_tests/one_form.rs` checks rules 1, 6 and 7 and the frames of the buttons on the converted places in every
 language at 100 x 30, `accessibility_tests/footer.rs` rule 13, `app/covered_keys_tests.rs` rules 19 and 20, and
-`widgets/controls/tests.rs` the forms themselves. Rules 2, 9, 15, 16 and 21 have no converted place yet; the widget gets what they need
+`widgets/controls/tests.rs` the forms themselves. Rules 2, 9, 16 and 21 have no converted place yet; the widget gets what they need
 together with the first one.
 
 ## Menus and help
@@ -435,9 +438,9 @@ run stay marked and show their focus again with F6 (P8-66). The wheel and clicks
 and a pointer passing over it do not. Drags and the release belong to the side of the left press they follow, so a card let go
 over the window goes back to its pile and a held scroll thumb follows the pointer past its edge; the arrows
 of its tab and game rows and its Close button are clickable. Focus shows without colour: the title carries
-a marker and reversed text. While the board keeps the keys, the docked border uses `Token::Border` and `Close [Esc]` uses
+a marker and reversed text. While the board keeps the keys, the docked border uses `Token::Border` and `Esc: Close` uses
 `Token::Accent` without bold or reverse; both switch to focus styling (`Token::BorderFocus` and `focused_button()`) only
-when `F6` or a click focuses the window. When the padded footer is too narrow for both hints beside `Close [Esc]` (such as
+when `F6` or a click focuses the window. When the padded footer is too narrow for both hints beside `Esc: Close` (such as
 at 130 columns), it drops `d Dock` and keeps `F6 Focus`, because nothing else in the window names the focus key while the
 placement button still shows the dock key.
 
@@ -513,8 +516,8 @@ the text, exactly as the shared footer says. The active main tab and the selecte
 the active-tab style (`Theme::active_tab`: accent on surface, bold and underlined); a focused button is framed by
 `▶ ◄` (`>` `<` in ASCII) in the focused-button style (`Theme::focused_button`: bold reverse video), so the two
 never look alike, with or without colour.
-*Close and scroll bar (O-23):* the Close button of every tab and of the guide window reads `Close [Esc]`
-(`help.rules.close` with the key). Every scrolling window (the tabs of Help, centred and docked, and the guide window) draws a vertical
+*Close and scroll bar (O-23):* the Close button of every tab and of the guide window reads `Esc: Close`
+(`help::close_button`). Every scrolling window (the tabs of Help, centred and docked, and the guide window) draws a vertical
 scroll bar (`widgets/scrollbar.rs`) in the last column inside the frame, from `Glyphs::scroll_track` and
 `scroll_thumb` (`░ █`, ASCII `: #`), only while the text is longer than the view; the thumb's length is the visible
 share and its place the position. A click on the track above or below the thumb pages up or down, dragging the thumb
@@ -672,7 +675,8 @@ same entries and four more, How to play, Help, Guide and Quick options (`BoardSc
 every action of the board has a mouse way there; the side column has no rows for them, and a wide screen shows `?: keys` and
 the guide panel (`MovesWindowScale::box_width` from `layout::SCALES`); Up, Down and Tab choose one, Enter or a
 click runs an active one through `Effect::Board(BoardInput)` (keeping the window open and refreshing its
-entries unless the move opens another modal or leaves the board), an inactive one does nothing. *Focus:* while the panel is drawn it is the last stop of
+entries unless the move opens another modal or leaves the board), an inactive one does nothing. The key line names Enter
+after the focused entry and leaves it out on an inactive one, and the box is widened to its longest entry and key line. *Focus:* while the panel is drawn it is the last stop of
 the board's Tab ring (piles, then the entries, then round); Up and Down choose an entry, Enter and Space run it
 (an inactive one only says `board.status.not_possible`), Esc, Left and Right return to the piles.
 
@@ -785,8 +789,8 @@ Sound draws no preview. Unavailable audio keeps every row visible and shows the 
 *Playing line (P8-73):* `Audio::pieces` lists every music and win piece of the library (id, English title, tags and length) in manifest order; `Audio::playing_piece` names the music or win piece the running sample plays, `None` for the Sound style sample that names none and for others while no sample plays (the FadeOnWin listen names its music piece for the whole sample). `App` resolves the piece against the list (`app/listen.rs::piece_line`): a music piece takes its genre from its tag and a win piece its family (`winter` -> Winter holidays, else `drums` -> Drum roll, `trumpets` -> Trumpets), with the one-based `index` among the pieces sharing that group and their `count`. While a sample plays with a piece, the free row directly under the Sound list (`note_area`, which holds the hidden-preview note only on tabs with a preview) draws `settings.audio.playing` centered: `Playing: <title> (<genre>, <index> of <count>)` (localized wording and group name; the title is the manifest title unchanged, so it stays English in every language, T-86). The line is absent for the Sound style sample, after the sample ends by itself (next tick) and on stop; it fits 100 × 30 in every locale and moves no row.
 *Listen button (P8-53, P8-72):* a row with a sample shows a three-column button at the right end of its row, drawn and hit-tested apart from the row text (`settings/view.rs::draw_list` records it, `SoundRow::record` sees the same text as without it): `[♪]` while silent and `[■]`, bold, while this row's sample plays, in the style of the row on the focused row and in `Accent` on another (ASCII `[p]` and `[#]`; both signs come from `Glyphs::listen_icon`). The four columns are always reserved on the Sound tab, so no row moves when a button appears or disappears. A click on a button focuses its row and returns `Effect::Listen` without changing the row's value; `p` does the same on the focused row. The footer of the Sound tab shows `p Listen`, or `p Stop` while the focused row's sample plays, and omits the segment on a row without a button. `App::toggle_sample` stops the playing sample when the wanted one is the same and switches to the wanted one when another row's button was clicked. `App` stays the only owner of what plays and the view reads it as `ViewCtx::playing_sample`; a sample that ends by itself is forgotten by `settle_sample` on the next tick (`crate::clock::INTERFACE_TICK`, 200 ms, redraws after every tick), so its button returns to the play sign without any input, and reduced motion needs no case because nothing moves.
 *Player window (T-86, P9-81):* the row Player window opens `Modal::Player(PlayerWindow)` (`widgets/overlay/player_window.rs`, with `input.rs`, `key_line.rs`, `rows.rs`, `table.rs` and `view.rs`), and no other row or key does. Its list has every piece of `Audio::pieces` in manifest order, so a new piece appears by itself: title, genre or win family (`–`, in ASCII `-`, for a piece of neither), where the game plays it, whether the settings let the game choose it (On or Off) and its length. `App::settle_player` (`app/player.rs`) runs after every input, tick and change of the dialog: it carries out what the window asked for (`PlayerRequest`), then gives it the pieces, the piece that plays with its time, the reason of a silent sound and the timbre and sound settings (`PlayerSound`). The window never touches `Audio` or the settings.
-Up and Down are the keys of Previous and Next from every field, and those buttons show their keys from the key table (`Previous [Up]`, `Next [Down]` in English; localized names in every locale): while a piece plays they play its neighbour, while nothing plays they move only the choice, and at an end of the list they play `SoundCue::MenuUnavailable` and leave both. PageUp, PageDown, Home and End, the wheel and the scroll bar still move through the list from every field, without starting a piece and without moving the focus; only on the row Sound do Home and End set 0% and 100% instead, as on every sound row. Enter or a click plays the chosen piece from its start, `p` stops what plays or else plays the chosen piece, and `t` takes the next sound style from any field and leaves the focus where it is. Only Tab and Shift+Tab move the focus over the list, the rows Sound style and Sound, Previous, Play or Stop, Next and Close.
-The rows stand under the list and change the real settings, saved at once as in quick options, and the piece goes on: Sound style shows its key (`Sound style [t]`) and steps through the styles with Left, Right, Enter, `t` or a click (`SoundField::Style`), Maximum volume is the combined row of `widgets/sound_row.rs` for the overall switch and level. On the Sound tab of Settings, `t` (`SettingsCommand::Timbre`) also takes the next sound style from any row and leaves the focus where it is; on the other tabs it behaves as `p` does there, and typing `t` into the typed number field keeps it as text. Without a working output the rows are dimmed and refuse a change, as `t` does. The chosen piece has the focus sign in the first column and the playing one `Glyphs::listen_stop` (`■`, ASCII `#`) in the second. The line under the list says what plays with its time, else the reason why the chosen piece cannot be heard (`settings/listen.rs::output_silence`, or a level of 0% on its channel), else that nothing plays. The line of keys above the buttons follows the focus as the settings footer does and names only keys that act there, from the key table and with no arrow glyph in ASCII mode: Tab for the next field, Left and Right to change a row (with Enter to change Sound style or switch Sound), and Enter to play or press the focused control; a key that would do nothing there is left out, and without a working output no key that would be refused is named.
+Up and Down are the keys of Previous and Next from every field, and those buttons show their keys from the key table (`Up: Previous`, `Down: Next` in English; localized names in every locale): while a piece plays they play its neighbour, while nothing plays they move only the choice, and at an end of the list they play `SoundCue::MenuUnavailable` and leave both. PageUp, PageDown, Home and End, the wheel and the scroll bar still move through the list from every field, without starting a piece and without moving the focus; only on the row Sound do Home and End set 0% and 100% instead, as on every sound row. Enter or a click plays the chosen piece from its start, `p` stops what plays or else plays the chosen piece, and `t` takes the next sound style from any field and leaves the focus where it is. Only Tab and Shift+Tab move the focus over the list, the rows Sound style and Sound, Previous, Play or Stop, Next and Close.
+The rows stand under the list and change the real settings, saved at once as in quick options, and the piece goes on: Sound style shows its key (`t: Sound style`) and steps through the styles with Left, Right, Enter, `t` or a click (`SoundField::Style`), Maximum volume is the combined row of `widgets/sound_row.rs` for the overall switch and level. On the Sound tab of Settings, `t` (`SettingsCommand::Timbre`) also takes the next sound style from any row and leaves the focus where it is; on the other tabs it behaves as `p` does there, and typing `t` into the typed number field keeps it as text. Without a working output the rows are dimmed and refuse a change, as `t` does. The chosen piece has the focus sign in the first column and the playing one `Glyphs::listen_stop` (`■`, ASCII `#`) in the second. The line under the list says what plays with its time, else the reason why the chosen piece cannot be heard (`settings/listen.rs::output_silence`, or a level of 0% on its channel), else that nothing plays. The key line above the buttons follows the focus and names only keys that act there and that no button names: Left and Right to change a row (with Enter to change Sound style or switch Sound), Tab for the next field, and Enter to play or press the focused control; a key that would do nothing there is left out, and without a working output no key that would be refused is named.
 A piece plays to its end whatever its switches say, at the current timbre and levels. When it ends by itself the next piece of the list starts once; the chosen piece moves along only if it was the one that ended. Nothing follows the last piece, Stop, the closing of the window, a next piece that cannot be heard, or a piece cut off by a lost output or a failed style: a piece ended by itself when it fell silent without a request and the output is still ready. While the window is open `Audio::hold_music` keeps the background music silent, so Stop means silence; every way of closing stops the piece and gives the music back. After Esc the focus is on the row Player again.
 The reusable `widgets/slider.rs`
 widget has no settings dependency: its track (`21` cells) renders active or off glyphs (`▬`/`─` or `#`/`-` when on, `░` or `:` when off), arrows step by 5, Home/End choose 0/100 (outside the Settings list, where they navigate rows), and clicks

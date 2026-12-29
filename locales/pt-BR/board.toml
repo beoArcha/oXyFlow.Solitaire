@@ -302,13 +302,10 @@ note = "As alterações valem na hora e são salvas para todos os jogos."
 sound_desc = "Volume máximo; os outros níveis são uma porcentagem dele. Desligado silencia tudo. Enter alterna, Esq./Dir. 5%."
 music_desc = "Música durante a partida, como porcentagem do volume máximo. Enter alterna, Esq./Dir. 5%."
 effects_desc = "Efeitos do tabuleiro, menu e vitória, como porcentagem do volume máximo. Enter alterna, Esq./Dir. 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Jogadas possíveis ({key}: ocultar)"
 window_title = "Jogadas possíveis"
-window_footer = "{up}/{down}: escolher, {select}: executar"
-window_close = "{key}/{back}: fechar"
 
 [moves.label]
 turn_stock = "Virar monte"

@@ -17,9 +17,11 @@ use crate::screens::main_menu::MenuItem;
 use crate::settings::{Aid, Settings};
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameCounters, Outcome};
-use crate::test_support::{Harness, TRUE_COLOR, buffer_lines, contains_wrapped, slice_cells};
+use crate::test_support::{
+    Harness, TRUE_COLOR, buffer_lines, close_label, contains_wrapped, slice_cells,
+};
 use crate::text;
-use crate::widgets::controls::keys::keyed;
+use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
 use crate::widgets::overlay::guide_window;
 
 const WIDTH: u16 = 100;
@@ -428,31 +430,14 @@ fn check_moves_window(locale: Locale, failures: &mut Vec<String>) {
     let drawn = boxed_text(&lines);
     let context = format!("{locale:?} moves window");
     expect(failures, &context, &drawn, &t("board.moves.window_title"));
-    let footer = tf(
-        "board.moves.window_footer",
-        &[
-            ("up", &primary_key(Nav::Up).unwrap_or_default()),
-            ("down", &primary_key(Nav::Down).unwrap_or_default()),
-            ("select", &primary_key(Nav::Select).unwrap_or_default()),
-        ],
-    );
-    expect(failures, &context, &drawn, &footer);
-    let close = tf(
-        "board.moves.window_close",
-        &[
-            (
-                "key",
-                &primary_key(crate::action::BoardCommand::Moves).unwrap_or_default(),
-            ),
-            ("back", &primary_key(Nav::Back).unwrap_or_default()),
-        ],
-    );
-    expect(failures, &context, &drawn, &close);
-    let close_button = tf(
-        "help.rules.close",
-        &[("key", &primary_key(Nav::Back).unwrap_or_default())],
-    );
-    expect(failures, &context, &drawn, &close_button);
+    let arrows = [Nav::Up, Nav::Down].map(|nav| primary_key(nav).unwrap_or_default());
+    let choose = labelled(&arrows.join("/"), &t(CHOOSE_KEY));
+    expect(failures, &context, &drawn, &choose);
+    if let Some(first) = entries.iter().find(|entry| entry.active) {
+        let run = keyed(Nav::Select, &first.label);
+        expect(failures, &context, &drawn, &run);
+    }
+    expect(failures, &context, &drawn, &close_label());
     for entry in entries {
         expect(failures, &context, &drawn, &entry.label);
         if let Some(reason) = entry.reason {

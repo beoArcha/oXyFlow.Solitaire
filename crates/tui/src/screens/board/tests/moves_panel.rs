@@ -384,11 +384,15 @@ fn a_new_game_dealt_from_the_window_without_a_question_closes_it() {
 
 #[test]
 fn the_window_footer_names_the_close_key_and_its_button_closes_it() {
-    let mut h = english(KLONDIKE, COMPACT);
-    h.type_char('v');
-    assert!(h.text().contains("v/Esc: close"));
-    click_text(&mut h, "v/Esc: close");
-    assert!(h.app.modal().is_none());
+    for close in ["v/Esc: Close", "Enter: Close"] {
+        let mut h = english(KLONDIKE, COMPACT);
+        h.type_char('v');
+        assert!(h.text().contains("[ v/Esc: Close ]"));
+        h.press(KeyCode::BackTab);
+        assert!(h.text().contains("► v/Esc: Close ◄"));
+        click_text(&mut h, close);
+        assert!(h.app.modal().is_none(), "{close}");
+    }
 }
 
 #[test]

@@ -16,7 +16,7 @@ use crate::i18n::{self, Locale};
 use crate::input::Input;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::test_support::{Harness, PLAIN, TRUE_COLOR, close_label};
 use crate::widgets::overlay::HelpTab;
 use oxysol_core::GameFamily;
 
@@ -212,7 +212,7 @@ fn escape_enter_and_the_close_button_close_the_window() {
     }
     let mut h = playing(Variant::FreeCell(oxysol_core::FreeCellRules::Classic));
     h.type_char('i');
-    assert!(h.text().contains("► Close [Esc] ◄"));
+    assert!(h.text().contains("► Esc: Close ◄"));
     click_text(&mut h, "Close");
     assert!(h.app.modal().is_none());
     assert_eq!(h.app.screen(), Screen::Board);
@@ -251,10 +251,7 @@ fn every_game_draws_inside_100_by_30_with_only_wgl4_or_ascii_glyphs() {
                     assert!(is_ascii_or_wgl4(ch), "{context}: {ch:?}");
                 }
                 let text = lines.join("\n");
-                assert!(
-                    text.contains(&i18n::tf("help.rules.close", &[("key", "Esc")])),
-                    "{context}"
-                );
+                assert!(text.contains(&close_label()), "{context}");
                 let up_down = format!("{}/{}", i18n::t("help.key.up"), i18n::t("help.key.down"));
                 assert!(text.contains(&up_down), "{context}");
                 let frame = if caps.unicode { '╔' } else { '+' };
@@ -293,7 +290,7 @@ fn the_window_does_not_cover_the_terminal_edges_in_ascii_mode() {
     open(&mut h, GameFamily::Spider);
     let text = h.text();
     assert!(text.is_ascii());
-    assert!(text.contains("> Close [Esc] <"));
+    assert!(text.contains("> Esc: Close <"));
     assert!(text.contains("[Spider]"));
 }
 

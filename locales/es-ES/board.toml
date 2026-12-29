@@ -304,13 +304,10 @@ note = "Los cambios rigen al instante y se guardan para todas las partidas."
 sound_desc = "Volumen máximo; los demás niveles son su porcentaje. Desactivar silencia todo. Enter alterna, Izq./Der. 5%."
 music_desc = "Música durante la partida, como porcentaje del volumen máximo. Enter alterna, Izq./Der. 5%."
 effects_desc = "Efectos del tablero, menú y victoria, como porcentaje del volumen máximo. Enter alterna, Izq./Der. 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Jugadas posibles ({key}: ocultar)"
 window_title = "Jugadas posibles"
-window_footer = "{up}/{down}: elegir, {select}: jugar"
-window_close = "{key}/{back}: cerrar"
 
 [moves.label]
 turn_stock = "Pasar mazo"

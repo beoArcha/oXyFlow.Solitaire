@@ -169,7 +169,7 @@ impl QuickButton {
             Self::Restart => "board.moves.label.restart",
             Self::Winnable => "board.moves.label.winnable",
             Self::BestMove => "board.moves.label.best_move",
-            Self::Close => "menu.footer.close",
+            Self::Close => super::CLOSE_KEY,
         }
     }
 

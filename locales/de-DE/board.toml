@@ -302,13 +302,10 @@ note = "Änderungen wirken sofort und werden für alle Spiele gespeichert."
 sound_desc = "Maximale Lautstärke; andere Pegel sind Prozent davon. Aus schaltet alles stumm. Enter: ein/aus, Links/Rechts 5%."
 music_desc = "Musik während des Spiels, in Prozent der maximalen Lautstärke. Enter: ein/aus, Links/Rechts 5%."
 effects_desc = "Spiel-, Menü- und Gewinneffekte, in Prozent der maximalen Lautstärke. Enter: ein/aus, Links/Rechts 5%."
-button = "{label} [{key}]"
 
 [moves]
 title = "Mögliche Züge ({key})"
 window_title = "Mögliche Züge"
-window_footer = "{up}/{down}: wählen, {select}: ausführen"
-window_close = "{key}/{back}: Schließen"
 
 [moves.label]
 turn_stock = "Vom Talon ziehen"
