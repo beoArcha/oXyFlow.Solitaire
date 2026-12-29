@@ -6,6 +6,7 @@ mod builder;
 mod candidates;
 mod card_back;
 mod card_face;
+mod card_frame;
 mod color_vision;
 pub mod contrast;
 #[cfg(test)]
@@ -374,6 +375,20 @@ impl Theme {
         }
     }
 
+    /// The frame and mark style of a marked face-up card on the paper of `tint`. Keeps the paper
+    /// behind the frame and mixes `token` toward black or white when needed to meet the mark
+    /// contrast rule against that paper.
+    pub fn card_frame_style(&self, tint: CardFaceTint, token: Token) -> Style {
+        card_frame::style(self, tint, token)
+    }
+
+    /// The frame and mark style of a marked empty slot on the drawn table felt. Keeps the table
+    /// behind the frame and mixes `token` toward black or white when needed to meet the mark
+    /// contrast rule against that felt.
+    pub fn slot_frame_style(&self, token: Token) -> Style {
+        card_frame::slot_style(self, token)
+    }
+
     /// The fill and suit style of a face-up card for `tint`. `suit` is the token of its suit color,
     /// `CardRed` or `CardBlack`; `Theme` gives the same style as the theme's own face tokens.
     pub fn card_face_style(&self, tint: CardFaceTint, suit: Token) -> Style {
@@ -430,6 +445,8 @@ impl Theme {
     }
 }
 
+#[cfg(test)]
+mod card_frame_tests;
 #[cfg(test)]
 mod golden_tests;
 #[cfg(test)]

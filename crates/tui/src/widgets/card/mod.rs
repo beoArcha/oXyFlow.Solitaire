@@ -125,6 +125,8 @@ fn look(face: Face, mark: Mark, ctx: &ViewCtx<'_>) -> Look {
         fill = fill.add_modifier(Modifier::BOLD);
     }
     let mut border = match mark.token() {
+        Some(token) if face.is_up() => theme.card_frame_style(ctx.settings.card_face, token),
+        Some(token) if face.is_slot() => theme.slot_frame_style(token),
         Some(Token::BorderFocus) => theme.style(Token::BorderFocus, Token::Surface),
         Some(token) => theme.style(token, Token::Table),
         None if face.is_slot() => theme.style(Token::Slot, Token::Table),
@@ -180,12 +182,18 @@ fn draw_with(
     match face {
         Face::Up(_) => painter.fill(interior, " ", look.fill),
         Face::Down => painter.fill(interior, back::pattern(ctx.glyphs), look.fill),
-        Face::Slot(_) => painter.fill(interior, " ", look.border),
+        Face::Slot(_) => painter.fill(interior, " ", look.fill),
     }
     paint_frame(&mut painter, area, edges_for(ctx.glyphs, mark), look.border);
     let theme = ctx.theme;
     let low_vision = ctx.settings.low_vision;
-    let target = theme.style(Token::Target, Token::Table);
+    let target = if face.is_up() {
+        theme.card_frame_style(ctx.settings.card_face, Token::Target)
+    } else if face.is_slot() {
+        theme.slot_frame_style(Token::Target)
+    } else {
+        theme.style(Token::Target, Token::Table)
+    };
     let target = if low_vision {
         target.add_modifier(Modifier::BOLD)
     } else {
