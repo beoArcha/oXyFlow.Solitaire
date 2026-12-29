@@ -156,6 +156,7 @@ In prose, the Russian suits may be glossed with the equivalent standard suit on 
 | deal (A), one arrangement | 牌局 | One arrangement of the cards that a seed produces; the game played or variant is `游戏`. Examples: `本局可解。` (This deal is winnable.), `仅限可解牌局` (Winnable deals only), `本局: {answer}` (header), `三个精选牌局` (three curated deals). Plural unchanged. |
 | deal (B), to deal / a deal of a row | 发牌 / 发一行 | Deal cards (`发牌`), and in Spider the deal of a new row (`发一行`). Examples: `发一行` (Deal a row), `剩余发牌: {count}` (Deals left), `发牌次数已用尽` (No deals left). Distinct from deal (A) `牌局`. |
 | winnable | 可解的（短答：可解 / 不可解） | Adjective `可解的`; short answers `可解` / `不可解` in the header; question `可解？`; noun `可解性`. Status sentences: `本局可解。`, `本局不可解。`, `本局：尚未判定。`; `winnable deals only` = `仅限可解牌局`. |
+| win (noun/verb) | 获胜 | The win sound, music and celebration: `获胜音效`, `获胜音乐`, `获胜庆祝`. |
 | foundation | 基础牌堆 | Goal pile, built ace to king by suit. In Spider and Scorpion it takes a complete king-to-ace run; in Pyramid the removed cards go there. Board name `基础牌堆 {number}`, short `基{number}`; plural unchanged. |
 | stock (the pile) | 抽牌堆 | The face-down draw pile (board name `抽牌堆`). Never use this noun alone for the action; see turn the stock. |
 | turn the stock (action) | 翻抽牌堆 | Verb phrase, never the pile noun alone: `{key}: 翻抽牌堆`, moves label `翻抽牌堆`, guide legend `翻抽牌堆`. The hint "draw from the stock" is `提示：从抽牌堆抽牌`. |
@@ -166,7 +167,7 @@ In prose, the Russian suits may be glossed with the equivalent standard suit on 
 | Settings (the screen) | 设置 | The settings screen and its title: `设置`. |
 | restart | 重新开始（短：重开） | Replay the same deal from the beginning: button/action `重新开始`, header `重开: {count}`, status `游戏已重新开始。`. Distinct from redeal `重新发牌`. |
 | solitaire (a game) | 单人纸牌 | The genre: `单人纸牌游戏`. Avoid `纸牌` alone for the genre, because it also means playing cards and is Microsoft's name for Klondike. |
-| tableau / column | 牌列 | The playing columns on the board: board name `牌列 {number}`, short `列{number}`; in prose `列` (`空列`, `七列牌`). |
+| tableau / column | 牌列 | The playing columns on the board: board name `牌列 {number}`, short `列{number}`; in prose `列` (`空列`, `七列牌`, `整列`, `部分列`). |
 | waste | 废牌堆 | The turned-over cards from the stock (board name `废牌堆`). |
 | free cell | 空闲单元 | Temporary single-card place in FreeCell, Baker's Game, Eight Off and Seahaven Towers: board name `空闲单元 {number}`, short `空{number}`. |
 | reserve | 储备区 | Reserve places in Three Blind Mice and the 13-card reserve in Canfield: board name `储备区 {number}`, short `储{number}`. |

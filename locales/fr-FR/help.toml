@@ -82,7 +82,7 @@ home_end = "Début / Fin"
 search = "/"
 winnable = "w"
 fold = "Gauche / Droite"
-fold_heading = "Entrée / Espace"
+fold_heading = "Enter / Espace"
 
 [game_menu]
 page = "Page haut/bas"

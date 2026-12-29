@@ -19,7 +19,7 @@ Limpe todas as 28 cartas dos três picos jogando-as no descarte.
 ## Controles
 
 - **Esquerda/Direita/Cima/Baixo** — Mova o cursor. Cima e Baixo também escolhem uma carta na coluna.
-- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente na pilha de destino para soltá-las.
+- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente no monte de destino para soltá-las.
 - **Esc** — Cancele as cartas que você pegou ou saia do jogo.
 - **s** — Compre uma carta do monte.
 - **a** — Envie as cartas sob o cursor para o melhor destino.

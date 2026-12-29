@@ -17,7 +17,7 @@ Brazilian Portuguese texts in oXySol must use this glossary for consistency.
 | reserve | reserva | Lugares de reserva em Três ratos cegos (nome: `Reserva {number}`, curto: `R{number}`); também a reserva de 13 cartas de Canfield |
 | run | sequência | Sequência ordenada de cartas |
 | run size | sequência | Quantidade de cartas movidas juntas (Barra de ações: `+/-: sequência`). A mesma palavra serve para run e run size |
-| pile (generic) | monte | Qualquer pilha do tabuleiro; a mesma palavra serve para stock e pilha genérica (`board.toml`: `error.no_such_pile`, `status.waste_target_rejects`, `moves.reason.target_rejects`). O locale ainda usa `pilha` em `rules.toml`: `control.select` |
+| pile (generic) | monte | Qualquer pilha do tabuleiro; a mesma palavra serve para stock e pilha genérica (`board.toml`: `error.no_such_pile`, `status.waste_target_rejects`, `moves.reason.target_rejects`) |
 | goal | objetivo | Título do guia e das regras |
 | target | destino | Lugar para onde uma carta carregada pode ir |
 | restart (a game) | reiniciar | Reiniciar a partida (Cabeçalho: `Reinícios: {count}`, Botão: `Reiniciar`) |

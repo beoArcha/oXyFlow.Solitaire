@@ -30,6 +30,7 @@ Spanish texts in oXySol must use this glossary for consistency.
 | unknown (solvable?) | desconocido | Formas: `desconocido` / `desconocida`; el locale aún usa `sin decidir` en `board.toml`: `status.winnable_deal_unknown`, `status.winnable_here_unknown`, e `incierta` en `stats.toml`: `legend.unknown`, `winnable.unknown` |
 | not checked | sin comprobar | No comprobada en la leyenda de estadísticas: `sin comprobar` |
 | Page Up / Page Down | RePág / AvPág | Teclas: `RePág` / `AvPág`; acciones: `Página arriba` / `Página abajo` |
+| Enter / Esc | Enter / Esc | Nombres de tecla sin traducir, como en la tabla de teclas y en Ajustes |
 | rejected move | Jugada inválida: … | Prefijo de todos los `board.error.*`; mantén el mensaje corto para la fila `Ahora:` |
 | hints and help | pistas y ayuda | Grupo en Ajustes |
 | hint | pista | Recomendación de jugada |

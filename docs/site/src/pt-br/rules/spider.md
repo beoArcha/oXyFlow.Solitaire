@@ -21,7 +21,7 @@ Monte oito sequências completas de um mesmo naipe, do rei ao ás. Cada sequênc
 ## Controles
 
 - **Esquerda/Direita/Cima/Baixo** — Mova o cursor. Cima e Baixo também escolhem uma carta na coluna.
-- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente na pilha de destino para soltá-las.
+- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente no monte de destino para soltá-las.
 - **Esc** — Cancele as cartas que você pegou ou saia do jogo.
 - **s** — Distribua uma nova linha do monte.
 - **+/-** — Pegue mais ou menos cartas de uma coluna.

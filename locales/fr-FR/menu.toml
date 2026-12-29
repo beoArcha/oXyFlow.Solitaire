@@ -18,7 +18,7 @@ favourites = "Favoris"
 legend = "{star} populaire   {favourite} favori ({key})"
 no_match = "Aucun jeu ne correspond : {text}"
 family_folded = "{title} ({count})"
-heading_hint = "Entrée, Espace ou Gauche/Droite plie ou déplie ce groupe"
+heading_hint = "Enter, Espace ou Gauche/Droite plie ou déplie ce groupe"
 
 [difficulty]
 easy = "Facile"
@@ -108,7 +108,7 @@ monte_carlo = "Famille Monte Carlo"
 
 [search]
 label = "Chercher"
-clear = "Échap efface"
+clear = "Esc efface"
 
 [winnable]
 on_hint = "Activé : une nouvelle partie cherche une donne garantie gagnable ; une graine saisie est distribuée telle quelle"

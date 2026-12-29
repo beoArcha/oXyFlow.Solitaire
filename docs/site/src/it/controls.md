@@ -60,7 +60,7 @@
 - **u** — Annulla sì/no (Scegli una partita)
 - **w** — Partite vincibili sì/no (Scegli una partita)
 - **Sinistra / Destra** — Chiudi o apri la famiglia
-- **Invio / Spazio** — Chiudi o apri il titolo
+- **Enter / Spazio** — Chiudi o apri il titolo
 
 ## Impostazioni
 

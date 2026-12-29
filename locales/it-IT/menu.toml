@@ -18,7 +18,7 @@ favourites = "Preferiti"
 legend = "{star} popolare   {favourite} preferito ({key})"
 no_match = "Nessun gioco corrisponde: {text}"
 family_folded = "{title} ({count})"
-heading_hint = "Invio, Spazio o Sinistra/Destra chiude o apre questo gruppo"
+heading_hint = "Enter, Spazio o Sinistra/Destra chiude o apre questo gruppo"
 
 [difficulty]
 easy = "Facile"
