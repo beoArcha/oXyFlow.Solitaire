@@ -2,12 +2,26 @@
 
 use std::f32::consts::TAU;
 
-use super::voice_setup::{frequency, low_pass_alpha, noise_seed, steps, sweep_setup};
+use super::voice_setup::{
+    SEMITONES_PER_OCTAVE, frequency, low_pass_alpha, noise_seed, steps, sweep_setup,
+};
 use crate::timbre::{Timbre, Waveform};
 
+/// Maximum MIDI note-on velocity (`0..=127`), used to normalize velocity to `0..=1` linear gain.
 const MAX_VELOCITY: f32 = 127.0;
-/// The fastest phase step of a sweep: half the sample rate. A faster one would leave the `0..1` phase range.
-const MAX_SWEEP_INCREMENT: f32 = 0.5;
+/// Maximum phase increment in cycles per sample (half the sample rate, Nyquist). A faster phase
+/// step would alias and leave the `0..1` phase range.
+const NYQUIST_INCREMENT: f32 = 0.5;
+/// Duty cycle of the square oscillator as a fraction of one period (`0..1`).
+const SQUARE_DUTY_CYCLE: f32 = 0.5;
+/// Numerical Recipes 32-bit LCG multiplier for deterministic oscillator noise.
+const NOISE_LCG_MULTIPLIER: u32 = 1_664_525;
+/// Numerical Recipes 32-bit LCG increment for deterministic oscillator noise.
+const NOISE_LCG_INCREMENT: u32 = 1_013_904_223;
+/// Right shift extracting the top 23 bits of the 32-bit noise state (`0..2^23`).
+const NOISE_SHIFT_BITS: u32 = 9;
+/// Scale factor mapping the shifted 23-bit noise integer (`0..2^23`) into `[0, 2)` before
+/// subtracting `1.0` for `[-1, 1)` linear amplitude.
 const NOISE_STEP: f32 = 1.0 / 4_194_304.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -274,18 +288,20 @@ impl FadeTail {
 }
 
 pub(super) fn swept(target_increment: f32, semitones: f32) -> f32 {
-    (target_increment * (semitones / 12.0).exp2()).min(MAX_SWEEP_INCREMENT)
+    (target_increment * (semitones / SEMITONES_PER_OCTAVE).exp2()).min(NYQUIST_INCREMENT)
 }
 
 /// One step of a 32-bit linear congruential generator (the Numerical Recipes constants), mapped
-/// into `[-1, 1)`. Deterministic and allocation-free.
+/// into `[-1, 1)` linear amplitude. Deterministic and allocation-free.
 fn noise_sample(state: &mut u32) -> f32 {
-    *state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-    (*state >> 9) as f32 * NOISE_STEP - 1.0
+    *state = state
+        .wrapping_mul(NOISE_LCG_MULTIPLIER)
+        .wrapping_add(NOISE_LCG_INCREMENT);
+    (*state >> NOISE_SHIFT_BITS) as f32 * NOISE_STEP - 1.0
 }
 
 fn poly_blep(phase: f32, increment: f32) -> f32 {
-    if increment <= 0.0 || increment >= 0.5 {
+    if increment <= 0.0 || increment >= NYQUIST_INCREMENT {
         return 0.0;
     }
     if phase < increment {
@@ -303,7 +319,7 @@ fn oscillator(waveform: Waveform, phase: f32, increment: f32, noise: &mut u32) -
     match waveform {
         Waveform::Sine => (phase * TAU).sin(),
         Waveform::Square => {
-            if phase < 0.5 {
+            if phase < SQUARE_DUTY_CYCLE {
                 1.0
             } else {
                 -1.0
