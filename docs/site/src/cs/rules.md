@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Odebírejte sousedící dvojice stejné hodnoty v mřížce 5x5 a sesouvejte karty z balíčku.
   - **Monte Carlo 13** — Odebírejte sousedící dvojice dávající dohromady 13 v mřížce 5x5; král se odebere sám. Pak sesunujte karty z balíčku.
+  - **Nestor** — Odebírejte dvojice volných karet stejné hodnoty z osmi sloupců a čtyř záložních karet.

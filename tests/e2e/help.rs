@@ -28,7 +28,7 @@ const GAMES: [(&str, &str); 11] = [
     ("TriPeaks", "three overlapping peaks"),
     ("Canfield", "Thirteen cards form the reserve"),
     ("La Belle Lucie", "Seventeen fans hold three face-up cards"),
-    ("Monte Carlo", "Twenty-five face-up cards form a 5x5 grid"),
+    ("Monte Carlo", "twenty-five face-up cards form a 5x5 grid"),
 ];
 
 /// The rows of the tabs and of the games inside the window.

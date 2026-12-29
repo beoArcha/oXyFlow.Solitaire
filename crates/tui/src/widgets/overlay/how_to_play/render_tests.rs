@@ -157,7 +157,7 @@ fn left_and_right_switch_between_the_games() {
     assert!(h.text().contains("[Monte Carlo]"));
     assert!(
         h.text()
-            .contains("Twenty-five face-up cards form a 5x5 grid")
+            .contains("Monte Carlo and Monte Carlo Thirteens: twenty-five")
     );
     h.press(KeyCode::Right);
     assert!(h.text().contains("[Klondike]"));

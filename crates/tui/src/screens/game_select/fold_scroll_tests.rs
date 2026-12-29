@@ -145,7 +145,7 @@ fn page_up_page_down_home_and_end_move_focus_and_scroll() {
 
 #[test]
 fn scrollbar_appears_only_when_list_scrolls() {
-    let mut short = select_with(Settings::default(), TRUE_COLOR, 100, 48);
+    let mut short = select_with(Settings::default(), TRUE_COLOR, 100, 49);
     assert!(bar_column(&mut short, ('█', '░'), BarFrame::Screen).is_empty());
 
     let mut folded = select_with(

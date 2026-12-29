@@ -144,6 +144,7 @@ no_partner = "Inget ledigt kort ger 13 med det här."
 gaps_closed = "Korten ihopskjutna."
 no_gaps = "Inget att skjuta ihop."
 no_same_rank_partner = "Ingen granne har samma valör."
+no_open_same_rank = "Inget ledigt kort har samma valör."
 no_thirteen_partner = "Ingen granne ger 13 med det här."
 
 [error]
@@ -284,6 +285,7 @@ freecell = "Bygg grundhögarna, från ess till kung, i varje färg."
 pyramid = "Ta bort par av lediga kort som blir 13 tillsammans."
 monte_carlo = "Ta bort angränsande par med samma valör."
 monte_carlo_thirteens = "Ta bort angränsande par som blir 13; en kung ensam."
+nestor = "Ta bort par med samma valör; de behöver inte angränsa."
 
 [guide.mouse]
 click = "Klicka: ta upp, släpp"
@@ -353,6 +355,7 @@ no_partner = "Inget ledigt kort ger 13"
 no_gaps = "Inget att skjuta ihop"
 not_same_rank = "Inte samma valör"
 no_same_rank = "Ingen granne med samma valör"
+no_open_same_rank = "Inget ledigt med samma valör"
 no_thirteen_partner = "Ingen granne ger 13"
 invalid_sequence = "Ingen flyttbar sekvens"
 too_many_cards = "För många kort att flytta"

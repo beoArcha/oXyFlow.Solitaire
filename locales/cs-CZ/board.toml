@@ -145,6 +145,7 @@ no_partner = "Žádná volná karta s touto nedá 13."
 gaps_closed = "Karty sesunuty."
 no_gaps = "Není co sesunout."
 no_same_rank_partner = "Žádný soused nemá stejnou hodnotu."
+no_open_same_rank = "Žádná volná karta nemá stejnou hodnotu."
 no_thirteen_partner = "Žádný soused s touto nedá 13."
 
 [error]
@@ -285,6 +286,7 @@ freecell = "Stavějte cílové hromádky od esa ke králi, podle barvy."
 pyramid = "Odstraňujte dvojice volných karet, které dávají dohromady 13."
 monte_carlo = "Odstraňujte sousedící dvojice stejné hodnoty."
 monte_carlo_thirteens = "Odstraňujte sousedící dvojice dávající dohromady 13; král se odebere sám."
+nestor = "Odstraňujte dvojice stejné hodnoty; nemusí sousedit."
 
 [guide.mouse]
 click = "Kliknutí: vzít, pustit"
@@ -354,6 +356,7 @@ no_partner = "Žádná volná karta nedá 13"
 no_gaps = "Není co sesunout"
 not_same_rank = "Nemají stejnou hodnotu"
 no_same_rank = "Žádný soused stejné hodnoty"
+no_open_same_rank = "Žádná volná karta té hodnoty"
 no_thirteen_partner = "Žádný soused nedá 13"
 invalid_sequence = "Nelze přesunout jako řadu"
 too_many_cards = "Příliš mnoho karet k přesunu"

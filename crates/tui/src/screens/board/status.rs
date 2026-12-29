@@ -21,6 +21,8 @@ pub(super) const NO_TARGETS: &str = "board.status.no_targets";
 pub(super) const NO_PARTNER: &str = "board.status.no_partner";
 /// Same-rank grid games: the chosen card has no touching neighbour of the same rank.
 pub(super) const NO_SAME_RANK_PARTNER: &str = "board.status.no_same_rank_partner";
+/// Same-rank games without a grid: no other open card has the rank of the chosen one.
+pub(super) const NO_OPEN_SAME_RANK: &str = "board.status.no_open_same_rank";
 /// Thirteen grid games: the chosen card has no touching neighbour that makes thirteen with it.
 pub(super) const NO_THIRTEEN_PARTNER: &str = "board.status.no_thirteen_partner";
 /// Compacting grid games: no open gap can be closed or filled from the stock.
@@ -169,10 +171,11 @@ impl StatusNote {
     }
 }
 
-const REFUSALS: [&str; 26] = [
+const REFUSALS: [&str; 27] = [
     NO_TARGETS,
     NO_PARTNER,
     NO_SAME_RANK_PARTNER,
+    NO_OPEN_SAME_RANK,
     NO_THIRTEEN_PARTNER,
     NO_GAPS,
     NOTHING_TO_UNDO,

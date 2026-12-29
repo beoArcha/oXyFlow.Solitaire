@@ -31,6 +31,7 @@ mod mouse;
 mod moves;
 mod moves_panel;
 mod navigation;
+mod nestor;
 mod new_game_button;
 mod no_win;
 mod now_row;

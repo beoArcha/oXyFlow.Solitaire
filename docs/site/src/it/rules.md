@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Elimina coppie vicine dello stesso grado in una griglia 5x5 e compatta dal mazzo.
   - **Monte Carlo Tredici** — Elimina coppie vicine la cui somma fa 13 in una griglia 5x5; il re si elimina da solo. Poi compatta dal mazzo.
+  - **Nestor** — Elimina due carte libere dello stesso grado da otto colonne e quattro carte di riserva.

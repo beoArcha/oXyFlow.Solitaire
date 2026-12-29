@@ -143,6 +143,7 @@ no_partner = "Tak ada kartu bebas jadi 13 dengannya."
 gaps_closed = "Celah dirapatkan."
 no_gaps = "Tidak ada celah untuk dirapatkan."
 no_same_rank_partner = "Tak ada kartu sebelah setingkat."
+no_open_same_rank = "Tak ada kartu bebas yang setingkat."
 no_thirteen_partner = "Tak ada sebelah jadi 13 dengannya."
 
 [error]
@@ -283,6 +284,7 @@ freecell = "Susun fondasi dari as ke raja, menurut jenis."
 pyramid = "Hapus pasangan kartu bebas yang berjumlah 13."
 monte_carlo = "Hapus pasangan bersebelahan yang setingkat."
 monte_carlo_thirteens = "Hapus pasangan bersebelahan yang berjumlah 13; raja sendiri."
+nestor = "Hapus pasangan setingkat; tidak harus bersebelahan."
 
 [guide.mouse]
 click = "Klik: ambil, letakkan"
@@ -352,6 +354,7 @@ no_partner = "Tak ada pasangan berjumlah 13"
 no_gaps = "Tidak ada celah untuk dirapatkan"
 not_same_rank = "Tingkat tidak sama"
 no_same_rank = "Tak ada tetangga bernilai sama"
+no_open_same_rank = "Tak ada kartu bebas setingkat"
 no_thirteen_partner = "Tak ada sebelah jadi 13"
 invalid_sequence = "Rangkaian tidak valid"
 too_many_cards = "Terlalu banyak kartu"

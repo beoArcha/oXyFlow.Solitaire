@@ -291,12 +291,17 @@ pub(crate) const BELLE_LUCIE: Page = Page {
 
 pub(crate) const MONTE_CARLO: Page = Page {
     goal: &["rules.monte_carlo.goal"],
-    layout: &["rules.monte_carlo.layout_1", "rules.monte_carlo.layout_2"],
+    layout: &[
+        "rules.monte_carlo.layout_1",
+        "rules.monte_carlo.layout_2",
+        "rules.monte_carlo.layout_3",
+    ],
     moves: &[
         "rules.monte_carlo.moves_1",
         "rules.monte_carlo.moves_2",
         "rules.monte_carlo.moves_3",
         "rules.monte_carlo.moves_4",
+        "rules.monte_carlo.moves_5",
     ],
     controls: &[
         NAVIGATE,
@@ -313,5 +318,6 @@ pub(crate) const MONTE_CARLO: Page = Page {
         "rules.monte_carlo.tips_2",
         "rules.monte_carlo.tips_3",
         "rules.monte_carlo.tips_4",
+        "rules.monte_carlo.tips_5",
     ],
 };

@@ -43,6 +43,7 @@ canfield = "Costruisci quattro basi dal grado iniziale; una riserva di 13 carte 
 belle_lucie = "Diciotto ventagli scoperti in ordine decrescente per seme, con due ridistribuzioni e merci facoltativo."
 monte_carlo = "Elimina coppie vicine dello stesso grado in una griglia 5x5 e compatta dal mazzo."
 monte_carlo_thirteens = "Elimina coppie vicine la cui somma fa 13 in una griglia 5x5; il re si elimina da solo. Poi compatta dal mazzo."
+nestor = "Elimina due carte libere dello stesso grado da otto colonne e quattro carte di riserva."
 
 [seed]
 title_game = "Nuova partita da seed: {game}"

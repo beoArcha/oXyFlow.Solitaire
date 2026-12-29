@@ -144,6 +144,7 @@ no_partner = "Keine freie Karte ergibt mit ihr 13."
 gaps_closed = "Karten aufgerückt."
 no_gaps = "Nichts zum Aufrücken."
 no_same_rank_partner = "Kein Nachbar hat denselben Rang."
+no_open_same_rank = "Keine freie Karte hat denselben Rang."
 no_thirteen_partner = "Kein Nachbar ergibt mit ihr 13."
 
 [error]
@@ -284,6 +285,7 @@ freecell = "Fundamente nach Farbe von Ass bis König aufbauen."
 pyramid = "Paare freier Karten abräumen, die zusammen 13 ergeben."
 monte_carlo = "Räume benachbarte Paare gleichen Rangs ab."
 monte_carlo_thirteens = "Räume benachbarte Paare mit Summe 13 ab; ein König geht allein."
+nestor = "Räume Paare gleichen Rangs ab, auch nicht benachbarte."
 
 [guide.mouse]
 click = "Klick: aufnehmen, ablegen"
@@ -353,6 +355,7 @@ no_partner = "Keine freie Karte ergibt 13"
 no_gaps = "Nichts zum Aufrücken"
 not_same_rank = "Nicht derselbe Rang"
 no_same_rank = "Kein Nachbar gleichen Werts"
+no_open_same_rank = "Keine freie Karte dieses Rangs"
 no_thirteen_partner = "Kein Nachbar ergibt 13"
 invalid_sequence = "Keine bewegbare Folge"
 too_many_cards = "Zu viele Karten auf einmal"

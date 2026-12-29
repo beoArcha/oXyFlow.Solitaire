@@ -43,6 +43,7 @@ canfield = "Bouw vier basisstapels op vanaf een startrang; een reserve van 13 ka
 belle_lucie = "Achttien open waaiers aflopend per kleur, met twee herdelingen en optionele merci."
 monte_carlo = "Verwijder aangrenzende paren van dezelfde rang in een 5x5-raster en sluit aan vanaf de stapel."
 monte_carlo_thirteens = "Verwijder aangrenzende paren die samen 13 vormen in een 5x5-raster; een koning telt alleen. Sluit daarna aan vanaf de stapel."
+nestor = "Verwijder twee vrije kaarten van dezelfde rang uit acht kolommen en vier reservekaarten."
 
 
 [seed]

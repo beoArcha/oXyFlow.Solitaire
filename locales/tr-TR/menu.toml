@@ -43,6 +43,7 @@ canfield = "Temel sıradan yukarı dört temel kurun; 13 kartlık yedek boş sü
 belle_lucie = "Aynı takımda aşağı dizilen on sekiz açık yelpaze; iki yeniden dağıtım ve isteğe bağlı merci."
 monte_carlo = "5x5 düzende bitişik aynı sıradaki çiftleri kaldırın, ardından desteden sıkıştırın."
 monte_carlo_thirteens = "5x5 düzende toplamı 13 eden bitişik çiftleri kaldırın; papaz tek başına gider. Sonra desteden sıkıştırın."
+nestor = "Sekiz sütun ve dört yedek karttan aynı sıradaki iki serbest kartı kaldırın."
 
 
 [seed]

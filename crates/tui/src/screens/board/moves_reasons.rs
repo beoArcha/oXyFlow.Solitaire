@@ -34,6 +34,7 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::NoPartner => "board.moves.reason.no_partner",
         Reason::NotSameRank => "board.moves.reason.not_same_rank",
         Reason::NoSameRank => "board.moves.reason.no_same_rank",
+        Reason::NoOpenSameRank => "board.moves.reason.no_open_same_rank",
         Reason::NoThirteenPartner => "board.moves.reason.no_thirteen_partner",
         Reason::InvalidSequence => "board.moves.reason.invalid_sequence",
         Reason::TooManyCards => "board.moves.reason.too_many_cards",
@@ -123,6 +124,22 @@ pub(super) fn touching_thirteen(variant: Variant) -> bool {
     spec.foundation == FoundationOrder::PairsToThirteen && spec.stock == StockKind::RefillGrid
 }
 
+/// What to say when no card pairs with the chosen one: the status sentence and the short reason.
+/// On a refill grid a partner must touch the card, elsewhere it only has to be open.
+fn missing_partner(variant: Variant) -> (&'static str, Reason) {
+    let spec = variant.spec();
+    let same_rank = spec.foundation == FoundationOrder::SameRankPairs;
+    if touching_thirteen(variant) {
+        (status::NO_THIRTEEN_PARTNER, Reason::NoThirteenPartner)
+    } else if same_rank && spec.stock == StockKind::RefillGrid {
+        (status::NO_SAME_RANK_PARTNER, Reason::NoSameRank)
+    } else if same_rank {
+        (status::NO_OPEN_SAME_RANK, Reason::NoOpenSameRank)
+    } else {
+        (status::NO_PARTNER, Reason::NoPartner)
+    }
+}
+
 /// The status sentence for `mv`, refused with `error`.
 pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'static str {
     let spec = variant.spec();
@@ -133,13 +150,7 @@ pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'st
         return status::NO_GAPS;
     }
     if lacks_partner(mv, error) {
-        return if spec.foundation == FoundationOrder::SameRankPairs {
-            status::NO_SAME_RANK_PARTNER
-        } else if touching_thirteen(variant) {
-            status::NO_THIRTEEN_PARTNER
-        } else {
-            status::NO_PARTNER
-        };
+        return missing_partner(variant).0;
     }
     if matches!(error, MoveError::NotAPair) && spec.foundation == FoundationOrder::SameRankPairs {
         return "board.error.not_same_rank";
@@ -150,15 +161,7 @@ pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'st
 fn probe_reason(session: &Session, mv: Move) -> Reason {
     let variant = session.variant();
     match session.probe(mv) {
-        Err(error) if lacks_partner(mv, &error) => {
-            if variant.spec().foundation == FoundationOrder::SameRankPairs {
-                Reason::NoSameRank
-            } else if touching_thirteen(variant) {
-                Reason::NoThirteenPartner
-            } else {
-                Reason::NoPartner
-            }
-        }
+        Err(error) if lacks_partner(mv, &error) => missing_partner(variant).1,
         Ok(()) | Err(_) => engine_reason(session, &[mv]),
     }
 }

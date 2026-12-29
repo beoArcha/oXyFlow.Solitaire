@@ -144,6 +144,7 @@ no_partner = "Hiçbir serbest kart bununla 13 etmiyor."
 gaps_closed = "Kartlar sıkıştırıldı."
 no_gaps = "Sıkıştırılacak boşluk yok."
 no_same_rank_partner = "Komşuda aynı sırada kart yok."
+no_open_same_rank = "Aynı sırada serbest kart yok."
 no_thirteen_partner = "Hiçbir komşu bununla 13 etmiyor."
 
 [error]
@@ -284,6 +285,7 @@ freecell = "Temelleri takıma göre astan papaza kadar dizin."
 pyramid = "Toplamı 13 eden serbest kart çiftlerini kaldırın."
 monte_carlo = "Aynı sıradaki bitişik çiftleri kaldırın."
 monte_carlo_thirteens = "Toplamı 13 eden bitişik çiftleri kaldırın; papaz tek başına."
+nestor = "Aynı sıradaki çiftleri kaldırın; bitişik olmaları gerekmez."
 
 [guide.mouse]
 click = "Tıkla: al, bırak"
@@ -353,6 +355,7 @@ no_partner = "Hiçbir serbest kart 13 etmiyor"
 no_gaps = "Sıkıştırılacak boşluk yok"
 not_same_rank = "Aynı sırada değiller"
 no_same_rank = "Komşuda aynı değerde kart yok"
+no_open_same_rank = "Aynı sırada serbest kart yok"
 no_thirteen_partner = "13 eden komşu yok"
 invalid_sequence = "Taşınabilir dizi değil"
 too_many_cards = "Taşınacak çok fazla kart"

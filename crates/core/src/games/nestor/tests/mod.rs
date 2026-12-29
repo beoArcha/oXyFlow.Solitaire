@@ -9,7 +9,7 @@ use super::setup::deal_from_deck;
 use super::{COLUMN_HEIGHT, COLUMNS, FREE_CARDS, Nestor};
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::deck;
-use crate::game::{Catalog, Game, GameFamily, HintKnowledge, MonteCarloRules, Variant};
+use crate::game::{Catalog, Game, GameFamily, HintKnowledge, Variant};
 use crate::moves::{Move, MoveError};
 use crate::notation::{card_code, move_code};
 use crate::pile::PileRef;
@@ -417,13 +417,11 @@ fn session_undo_redo_and_restore_round_trip() {
 }
 
 #[test]
-fn nestor_stays_hidden_inside_the_monte_carlo_family() {
+fn nestor_is_offered_in_the_monte_carlo_family() {
     assert_eq!(Variant::Nestor.family(), GameFamily::MonteCarlo);
-    assert!(Variant::DEFINED.contains(&Variant::Nestor));
-    assert!(!Variant::ALL.contains(&Variant::Nestor));
-    assert!(!Catalog::STANDARD.variants().any(|v| v == Variant::Nestor));
-    assert_eq!(Variant::from_slug("nestor"), None);
-    assert!(Variant::ALL.contains(&Variant::MonteCarlo(MonteCarloRules::Classic)));
+    assert!(Variant::ALL.contains(&Variant::Nestor));
+    assert!(Catalog::STANDARD.variants().any(|v| v == Variant::Nestor));
+    assert_eq!(Variant::from_slug("nestor"), Some(Variant::Nestor));
     assert!(Variant::Nestor.rules().solver().is_none());
     assert!(Nestor::deal(42).stock_status().is_none());
     assert!(Nestor::deal(42).redeal_status().is_none());

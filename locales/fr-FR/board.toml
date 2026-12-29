@@ -144,6 +144,7 @@ no_partner = "Aucune carte libre ne fait 13 avec elle."
 gaps_closed = "Cartes resserrées."
 no_gaps = "Rien à resserrer."
 no_same_rank_partner = "Aucune carte voisine de même rang."
+no_open_same_rank = "Aucune carte libre de même rang."
 no_thirteen_partner = "Aucune voisine ne fait 13 avec elle."
 
 [error]
@@ -284,6 +285,7 @@ freecell = "Construire les fondations de l'as au roi, par couleur."
 pyramid = "Retirer les paires de cartes libres qui totalisent 13."
 monte_carlo = "Retire les paires voisines de même rang."
 monte_carlo_thirteens = "Retire les paires voisines totalisant 13 ; le roi se retire seul."
+nestor = "Retire les paires de même rang, même non voisines."
 
 [guide.mouse]
 click = "Clic : prendre, poser"
@@ -353,6 +355,7 @@ no_partner = "Aucune carte libre ne fait 13"
 no_gaps = "Rien à resserrer"
 not_same_rank = "Pas le même rang"
 no_same_rank = "Aucune voisine de même rang"
+no_open_same_rank = "Aucune carte libre de ce rang"
 no_thirteen_partner = "Aucune voisine ne fait 13"
 invalid_sequence = "Suite non déplaçable"
 too_many_cards = "Trop de cartes à la fois"

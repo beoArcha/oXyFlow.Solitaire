@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Räume benachbarte Paare gleichen Rangs im 5x5-Raster ab und rücke vom Talon auf.
   - **Monte Carlo 13** — Räume benachbarte Paare mit Summe 13 im 5x5-Raster ab; ein König geht allein. Schließe dann die Lücken vom Talon.
+  - **Nestor** — Räume Paare freier Karten gleichen Rangs aus acht Spalten und vier Reservekarten ab.

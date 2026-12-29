@@ -93,9 +93,8 @@ pub enum MonteCarloRules {
 ///   enum (`hidden` keeps the family in `DEFINED` only while its interface is unfinished);
 /// - `[hidden] Family = MarkerStruct;` for a single-variant family (unit variant on `Variant` plus
 ///   a zero-sized marker struct);
-/// - `hidden_variant Name = MarkerStruct;` for a standalone unit variant that belongs to an
-///   existing family (through its `GameRules::family`) and stays in `DEFINED` only until its
-///   interface is ready.
+/// - `variant Name = MarkerStruct;` for a standalone unit variant that belongs to an existing
+///   family (through its `GameRules::family`).
 ///
 /// The `@parse` arms walk the entries into separate accumulators so every `enum`, `ALL`/`DEFINED`
 /// array and `match` body is emitted in one final expansion (Rust forbids macro calls in match-arm
@@ -213,14 +212,14 @@ macro_rules! game_list {
         defined: [ $( $defined_item:expr, )* ]
         wire_arms: [ $( $wire_arm:tt )* ]
         checks: [ $( $check:item )* ]
-        rest: [ hidden_variant $name:ident = $unit_rules:ident; $( $rest:tt )* ]
+        rest: [ variant $name:ident = $unit_rules:ident; $( $rest:tt )* ]
     ) => {
         game_list!(@parse
             families: [ $( $family, )* ]
             offered_families: [ $( $offered_family, )* ]
             variants: [ $( $variant )* $name, ]
             markers: [ $( $marker, )* $unit_rules, ]
-            all: [ $( $all_item, )* ]
+            all: [ $( $all_item, )* Variant::$name, ]
             defined: [ $( $defined_item, )* Variant::$name, ]
             wire_arms: [ $( $wire_arm )* VariantWire::$name => Self::$name, ]
             checks: [ $( $check )* ]
@@ -332,7 +331,7 @@ game_list! {
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
     MonteCarlo(MonteCarloRules) [Classic, Thirteens];
-    hidden_variant Nestor = NestorRules;
+    variant Nestor = NestorRules;
 }
 
 impl GameFamily {

@@ -145,6 +145,7 @@ no_partner = "Żadna wolna karta nie da z nią 13."
 gaps_closed = "Karty zsunięte."
 no_gaps = "Nie ma czego zsunąć."
 no_same_rank_partner = "Brak sąsiedniej karty tej samej rangi."
+no_open_same_rank = "Brak wolnej karty tej samej rangi."
 no_thirteen_partner = "Żadna sąsiednia karta nie da z nią 13."
 
 [error]
@@ -285,6 +286,7 @@ freecell = "Ułóż stosy końcowe od asa do króla, kolorami."
 pyramid = "Usuwaj pary wolnych kart dających razem 13."
 monte_carlo = "Usuwaj sąsiednie pary tej samej rangi."
 monte_carlo_thirteens = "Usuwaj sąsiednie pary dające razem 13; król znika sam."
+nestor = "Usuwaj pary tej samej rangi; nie muszą sąsiadować."
 
 [guide.mouse]
 click = "Klik: weź, połóż"
@@ -354,6 +356,7 @@ no_partner = "Żadna wolna karta nie da 13"
 no_gaps = "Nie ma czego zsunąć"
 not_same_rank = "Różna ranga kart"
 no_same_rank = "Brak sąsiada tej samej rangi"
+no_open_same_rank = "Brak wolnej karty tej rangi"
 no_thirteen_partner = "Brak sąsiada dającego 13"
 invalid_sequence = "Karty nie tworzą ciągu"
 too_many_cards = "Za dużo kart"

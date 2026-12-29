@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Elimina parejas vecinas del mismo rango en una cuadrícula 5x5 y compacta desde el mazo.
   - **Monte Carlo Trece** — Elimina parejas vecinas que sumen 13 en una cuadrícula 5x5; el rey se elimina solo. Después compacta desde el mazo.
+  - **Nestor** — Elimina dos cartas libres del mismo rango de ocho columnas y cuatro cartas de reserva.

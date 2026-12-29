@@ -43,6 +43,7 @@ canfield = "Susun empat fondasi naik dari tingkat dasar; cadangan 13 kartu mengi
 belle_lucie = "Delapan belas kipas terbuka menurun sesuai jenis, dua pembagian ulang, dan merci opsional."
 monte_carlo = "Hapus pasangan bersebelahan setingkat di kisi 5x5, lalu rapatkan celah dari stok."
 monte_carlo_thirteens = "Hapus pasangan bersebelahan yang berjumlah 13 di kisi 5x5; raja dihapus sendiri. Lalu rapatkan celah dari stok."
+nestor = "Hapus dua kartu bebas yang setingkat dari delapan kolom dan empat kartu cadangan."
 
 
 [seed]

@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Hapus pasangan bersebelahan setingkat di kisi 5x5, lalu rapatkan celah dari stok.
   - **Monte Carlo 13** — Hapus pasangan bersebelahan yang berjumlah 13 di kisi 5x5; raja dihapus sendiri. Lalu rapatkan celah dari stok.
+  - **Nestor** — Hapus dua kartu bebas yang setingkat dari delapan kolom dan empat kartu cadangan.

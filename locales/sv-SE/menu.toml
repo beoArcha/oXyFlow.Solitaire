@@ -43,6 +43,7 @@ canfield = "Bygg fyra grundhögar uppåt från en basvalör; en reserv på 13 ko
 belle_lucie = "Arton uppåtvända solfjädrar byggda nedåt i färg, med två omdelningar och valfri merci."
 monte_carlo = "Ta bort angränsande par med samma valör i ett 5x5-rutnät och skjut ihop från talongen."
 monte_carlo_thirteens = "Ta bort angränsande par som blir 13 i ett 5x5-rutnät; en kung tas bort ensam. Skjut sedan ihop från talongen."
+nestor = "Ta bort två lediga kort med samma valör från åtta kolumner och fyra reservkort."
 
 
 [seed]

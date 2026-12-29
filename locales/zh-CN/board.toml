@@ -143,6 +143,7 @@ no_partner = "没有可用牌能与这张牌凑成 13。"
 gaps_closed = "空位已收拢。"
 no_gaps = "没有可收拢的空位。"
 no_same_rank_partner = "相邻处没有同点数的牌。"
+no_open_same_rank = "没有同点数的可用牌。"
 no_thirteen_partner = "相邻处没有能凑成 13 的牌。"
 
 [error]
@@ -283,6 +284,7 @@ freecell = "按花色从 A 到 K 搭建基础牌堆。"
 pyramid = "移除两张点数之和为 13 的可用牌。"
 monte_carlo = "移除同点数的相邻对子。"
 monte_carlo_thirteens = "移除点数之和为 13 的相邻对子；K 单独移除。"
+nestor = "移除同点数的对子，不必相邻。"
 
 [guide.mouse]
 click = "点击：拿起、放下"
@@ -352,6 +354,7 @@ no_partner = "没有可用牌能凑成 13"
 no_gaps = "没有可收拢的空位"
 not_same_rank = "两张牌点数不同"
 no_same_rank = "相邻处没有同点数牌"
+no_open_same_rank = "没有同点数的可用牌"
 no_thirteen_partner = "相邻处没有凑成 13 的牌"
 invalid_sequence = "不是可移动的序列"
 too_many_cards = "要移动的牌太多"

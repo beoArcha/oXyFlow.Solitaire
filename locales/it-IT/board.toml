@@ -144,6 +144,7 @@ no_partner = "Nessuna carta libera fa 13 con questa."
 gaps_closed = "Carte compattate."
 no_gaps = "Niente da compattare."
 no_same_rank_partner = "Nessuna vicina ha lo stesso grado."
+no_open_same_rank = "Nessuna carta libera ha lo stesso grado."
 no_thirteen_partner = "Nessuna vicina fa 13 con questa."
 
 [error]
@@ -284,6 +285,7 @@ freecell = "Costruisci le fondazioni dall'asso al re, per seme."
 pyramid = "Elimina coppie di carte libere la cui somma sia 13."
 monte_carlo = "Elimina coppie vicine dello stesso grado."
 monte_carlo_thirteens = "Elimina coppie vicine la cui somma fa 13; il re da solo."
+nestor = "Elimina coppie dello stesso grado, anche non vicine."
 
 [guide.mouse]
 click = "Clic: prendi, posa"
@@ -353,6 +355,7 @@ no_partner = "Nessuna carta libera fa 13"
 no_gaps = "Niente da compattare"
 not_same_rank = "Non hanno lo stesso grado"
 no_same_rank = "Nessuna vicina di pari valore"
+no_open_same_rank = "Nessuna libera di pari grado"
 no_thirteen_partner = "Nessuna vicina fa 13"
 invalid_sequence = "Sequenza non spostabile"
 too_many_cards = "Troppe carte"

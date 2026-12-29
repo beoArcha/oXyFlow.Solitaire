@@ -113,7 +113,7 @@ fn parse_game_list(
     let mut entries = Vec::new();
     while !input.is_empty() {
         let first: syn::Ident = input.parse()?;
-        let family = if first == "hidden" || first == "hidden_variant" {
+        let family = if first == "hidden" || first == "variant" {
             input.parse()?
         } else {
             first
