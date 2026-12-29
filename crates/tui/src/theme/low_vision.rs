@@ -25,7 +25,7 @@ const NEAR_BLACK_LUMINANCE: f32 = 0.05;
 const WHITE: [u8; 3] = [255, 255, 255];
 const BLACK: [u8; 3] = [0, 0, 0];
 
-fn push_toward(from: [u8; 3], toward: [u8; 3], bg: [u8; 3], target: f32) -> [u8; 3] {
+pub(super) fn push_toward(from: [u8; 3], toward: [u8; 3], bg: [u8; 3], target: f32) -> [u8; 3] {
     if contrast_ratio(from, bg) >= target {
         return from;
     }
