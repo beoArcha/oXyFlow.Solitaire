@@ -1,0 +1,28 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time and only the latest push waits, so runs do not pile up during a wave of merges.
+# A run that has started is left to finish.
+concurrency:
+  group: macos-main
+  cancel-in-progress: false
+
+jobs:
+  check-macos:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Keep the existing macOS cache key valid across workflow moves or job renames.
+          shared-key: check-macos
+      - name: Full check
+        run: cargo xtask check

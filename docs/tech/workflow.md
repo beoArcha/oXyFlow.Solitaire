@@ -144,8 +144,10 @@ seconds: run them as `cargo xtask-art <command>` (alias of `cargo run -p xtask -
 
 | File | Trigger | Runs |
 |---|---|---|
-| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`): on Ubuntu it is restored before the documentation-only detection, and `check-windows` sets `shared-key: check` so it reuses the Windows cache saved by `main.yml`'s `check` job (existing keys stay valid; `check-windows` runs `cargo xtask check --pr` directly without `detect-docs-only`); a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the tests of the site scripts and the wiki and README link check, and builds `docs/site` and checks internal links when the PR touches `docs/site/**`; `install-scripts-lint` runs `build/lint-scripts.sh` (`sh -n` and ShellCheck on the POSIX scripts it lists) and `build/lint-scripts.ps1` (PSScriptAnalyzer on the PowerShell scripts it lists, all of them before it decides the exit code), and `install.sh --list` on a minimal Ubuntu container (checking `libasound2-dev` and `pkg-config`), and `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build/test-build-dev.sh`/`build/test-build-dev.ps1` (`build-dev` with a stand-in `cargo`) on Ubuntu, macOS and Windows (non-required) |
-| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the `not_built` tests that exist only without `audio`, on Ubuntu; `check-macos` runs `cargo xtask check` on macOS and does not gate `promote` (see "macOS and jobs that never started"); `promote` (main only) needs `check`. It is the only workflow that saves the rust cache |
+| `.github/workflows/pr.yml` | pull request to `main` opened, updated or reopened | `cargo xtask check --pr origin/<base>` on Ubuntu and Windows (`check-windows`), plus Clippy and the `not_built` tests that exist only without the `audio` feature, with `--no-default-features`, on Ubuntu (the configuration of the Linux release); a newer push cancels the older run of the same PR. The rust cache is only read (`save-if: false`): on Ubuntu it is restored before the documentation-only detection, and `check-windows` sets `shared-key: check` so it reuses the Windows cache saved by `main.yml`'s `check` job (existing keys stay valid; `check-windows` runs `cargo xtask check --pr` directly without `detect-docs-only`); a separate `deny` job runs `cargo deny --locked check licenses advisories sources bans` (`deny.toml`, T-37); a `site` job always runs the tests of the site scripts and the wiki and README link check, and builds `docs/site` and checks internal links when the PR touches `docs/site/**` |
+| `.github/workflows/main.yml` | push to `main`, manual dispatch | `check` runs `cargo xtask check` on Ubuntu and Windows, plus the no-sound Clippy and the `not_built` tests that exist only without `audio`, on Ubuntu; `promote` (main only) needs `check`. It saves the Ubuntu and Windows rust caches |
+| `.github/workflows/macos.yml` | push to `main`, manual dispatch | `check-macos` runs `cargo xtask check` on macOS and saves the macOS rust cache (`shared-key: check-macos`); concurrency group `macos-main` runs one at a time and keeps only the latest waiting run, so runs do not pile up (see "macOS and jobs that never started"). No nightly schedule is configured because every push to `main` already runs the full macOS check and `release.yml` checks macOS before publishing |
+| `.github/workflows/install-scripts.yml` | pull request to `main` and push to `main` touching `build/**`, `packaging/**`, `rust-toolchain.toml` or the workflow itself; manual dispatch | non-required: `install-scripts-lint` runs `build/lint-scripts.sh` (`sh -n` and ShellCheck on the POSIX scripts it lists), `build/lint-scripts.ps1` (PSScriptAnalyzer on the PowerShell scripts it lists, all of them before it decides the exit code), and `build/install.sh --list` under a minimal `PATH` without `pkg-config` or ALSA headers (verifying `libasound2-dev` and `pkg-config` are listed, and neither is listed with `--no-audio`, with no container registry pull); `install-scripts` runs `install.sh`/`install.ps1` `--check` and `--list` (including `--no-audio` on Linux) plus `build/test-build-dev.sh`/`build/test-build-dev.ps1` (`build-dev` with a stand-in `cargo`) on Ubuntu, macOS and Windows |
 | `.github/workflows/release.yml` | manual dispatch only (R-20), inputs `stable` (default `false`) and `dry_run` (default `false`) | `guard`, `check`, `tag`, `stabilize`, `build`, `test-linux-packages`, `test-windows-installers`, `test-macos-package`, `package`, `publish`, `site` (see "Release workflow") |
 | `.github/workflows/site.yml` | manual dispatch only, optional input `tag` | redeploys the player site to GitHub Pages without running a release build (see "Redeploying the site without a release") |
 
@@ -166,10 +168,14 @@ If the secret is empty, `promote` fails with a message that points here.
 
 ### macOS and jobs that never started
 
-`promote` waits for `check` (Ubuntu and Windows) only. `check-macos` is reported in the same run but
-does not hold back `promote`. A real macOS test failure still makes the `Main` run red, so it stays
-visible in `gh run list`. Nothing ships unchecked on macOS: `release.yml` runs `check` on macOS before
-it publishes anything.
+`promote` waits for `check` (Ubuntu and Windows) only. `check-macos` runs in its own workflow
+(`.github/workflows/macos.yml`) after every push to `main` and on manual dispatch, so a macOS runner
+timeout never turns a `Main` run red or holds back `promote`. A real macOS test failure still makes the
+`macOS` run red in `gh run list`. Concurrency group `macos-main` lets a started run
+finish and keeps only the latest waiting one during a wave of merges; if a waiting run is replaced, that
+intermediate commit loses its own macOS result, so bisecting a later macOS failure needs one extra step. No nightly
+schedule is configured because every push to `main` already runs the full macOS check and nothing ships
+unchecked on macOS: `release.yml` runs `check` on macOS before it publishes anything.
 
 Hosted macOS runners sometimes never start a job. Such a job is cancelled after about 15 minutes with an
 empty runner name and no steps. That is infrastructure, not code. Tell the two cases apart with:
@@ -646,5 +652,5 @@ repository, make this much faster:
   `gh api meta --jq '.ssh_keys[] | "github.com " + .' > .github/known_hosts`.
 - A pull request is checked on Ubuntu and Windows: formatting, Clippy, the lint and the architecture and e2e tests for the whole
   workspace, the other tests only for the affected packages. A
-  documentation-only pull request (which a change in `docs/site` is not) runs `cargo xtask docs` instead. On macOS it runs only the install scripts and `build-dev.sh`. The full check runs on `main`
+  documentation-only pull request (which a change in `docs/site` is not) runs `cargo xtask docs` instead. `install-scripts.yml` runs the install scripts and `build-dev` checks on Ubuntu, macOS and Windows when the files they depend on change (on pull requests and pushes to `main`). The full check runs on `main` (Ubuntu and Windows in `main.yml`, macOS in `macos.yml`)
   and in a release, on all three systems (R-16).
