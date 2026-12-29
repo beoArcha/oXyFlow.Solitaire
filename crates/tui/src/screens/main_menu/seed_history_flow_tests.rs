@@ -90,6 +90,17 @@ fn the_played_seeds_are_listed_newest_first_with_result_and_time() {
 }
 
 #[test]
+fn the_played_seeds_page_names_deals_not_games() {
+    let mut h = harness(locale_storage(Locale::EnUs, history()));
+    open_seed_options(&mut h);
+    h.press(KeyCode::Down);
+    h.press(KeyCode::Enter);
+    let text = h.text();
+    assert!(text.contains("Deals you have played"), "{text}");
+    assert!(!text.contains("Games you have played"), "{text}");
+}
+
+#[test]
 fn enter_on_a_played_seed_starts_that_seed_as_typed() {
     let mut h = harness(history());
     open_seed_options(&mut h);

@@ -188,6 +188,7 @@ fn j_glb_04_ctrl_c_asks_above_the_pause_and_a_second_answer_quits() {
         let folder = tempfile::tempdir().expect("a folder for the database");
         let mut h = on_screen(&folder, Screen::Board);
         h.type_char('p');
+        h.advance_secs(5);
         let paused = h.text();
         assert!(paused.contains("Paused"), "{paused}");
 

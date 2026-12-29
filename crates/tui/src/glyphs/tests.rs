@@ -57,6 +57,20 @@ fn the_proof_marks_differ_in_both_sets() {
 }
 
 #[test]
+fn the_winnable_sign_uses_the_card_fonts_check_mark_in_font_mode() {
+    use crate::solver::Proof;
+
+    let unicode = Glyphs::new(GlyphMode::Unicode);
+    let font = Glyphs::styled(GlyphMode::Font, "international", "lattice");
+    let ascii = Glyphs::new(GlyphMode::Ascii);
+    assert!(font.font);
+    assert_eq!(unicode.proof_mark(Some(Proof::Winnable)), "√");
+    assert_eq!(font.proof_mark(Some(Proof::Winnable)), "✓");
+    assert_eq!(ascii.proof_mark(Some(Proof::Winnable)), "+");
+    assert!(!is_wgl4('✓'));
+}
+
+#[test]
 fn suits_are_distinct_in_both_sets() {
     for mode in [GlyphMode::Unicode, GlyphMode::Ascii] {
         let glyphs = Glyphs::new(mode);

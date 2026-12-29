@@ -1,7 +1,9 @@
 //! The latest earned achievement on the board: at the right end of the header row (Compact), in
 //! the space the facts leave there, and on the heading row of the `Game` compartment (Standard
 //! and Wide), between its heading and the new game button. Shown whole or not at all; it never
-//! moves, shortens or wraps a fact, so it is the first thing dropped when there is no room.
+//! moves, shortens or wraps a fact, so it is the first thing dropped when there is no room. While
+//! a notice stands in the message at the bottom the corner waits, so the achievement is shown
+//! once.
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -13,9 +15,16 @@ use crate::text::columns_of;
 use crate::theme::Token;
 use crate::widgets::guide;
 
+fn corner_ready(ctx: &ViewCtx<'_>) -> bool {
+    ctx.notice.is_none()
+}
+
 /// The corner on the header row: right aligned in the columns from `shown_end` (one past the
 /// last fact) to one cell before the right end of `header`, which stays free like the facts'.
 pub(super) fn on_header(frame: &mut Frame, header: Rect, shown_end: u16, ctx: &ViewCtx<'_>) {
+    if !corner_ready(ctx) {
+        return;
+    }
     let right = header.right().saturating_sub(RIGHT_EDGE_MARGIN);
     let from = shown_end.saturating_add(1);
     if from >= right {
@@ -32,6 +41,9 @@ pub(super) fn on_header(frame: &mut Frame, header: Rect, shown_end: u16, ctx: &V
 /// The corner on the heading row of the `Game` compartment of the panel `panel`: between the
 /// heading and the new game button (or the right edge of the text when there is no button).
 pub(super) fn on_game_box(frame: &mut Frame, panel: Rect, ctx: &ViewCtx<'_>) {
+    if !corner_ready(ctx) {
+        return;
+    }
     let text = guide::game_text(panel);
     if text.width == 0 || text.y == panel.y {
         return;

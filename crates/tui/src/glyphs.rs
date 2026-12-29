@@ -57,7 +57,8 @@ pub struct Glyphs {
     pub entry_on: &'static str,
     /// Sign of an entry of the possible moves panel that cannot be run now.
     pub entry_off: &'static str,
-    /// Sign of a game proved winnable by the solver.
+    /// Sign of a game proved winnable by the solver: the card font's check mark in `Font` mode,
+    /// `√` in Unicode (WGL4) and `+` in ASCII.
     pub proof_winnable: &'static str,
     /// Sign of a game proved unwinnable by the solver.
     pub proof_unwinnable: &'static str,
@@ -120,6 +121,9 @@ const UNICODE: Glyphs = Glyphs {
     border: BorderType::Plain,
 };
 
+/// The check mark `oXySol Mono` already has; WGL4 does not have it, so only Font mode may use it.
+const FONT_PROOF_WINNABLE: &str = "✓";
+
 const ASCII: Glyphs = Glyphs {
     unicode: false,
     font: false,
@@ -180,6 +184,9 @@ impl Glyphs {
             glyphs.back = Some(back);
         }
         glyphs.font = mode == GlyphMode::Font && (glyphs.front.is_some() || glyphs.back.is_some());
+        if glyphs.font {
+            glyphs.proof_winnable = FONT_PROOF_WINNABLE;
+        }
         glyphs
     }
 

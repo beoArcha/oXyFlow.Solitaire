@@ -488,6 +488,13 @@ fn j_brd_22_the_latest_achievement_stands_on_the_heading_of_a_wide_guide() {
     let text = h.text();
     let heading = text.lines().find(|line| line.contains("[n: new game]"));
     assert!(
+        heading.is_some_and(|line| !line.contains("☺ First game")),
+        "{text}"
+    );
+    h.advance_secs(NOTICE_SECONDS);
+    let text = h.text();
+    let heading = text.lines().find(|line| line.contains("[n: new game]"));
+    assert!(
         heading.is_some_and(|line| line.contains("☺ First game")),
         "{text}"
     );
