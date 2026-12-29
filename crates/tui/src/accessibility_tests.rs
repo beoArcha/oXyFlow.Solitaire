@@ -10,6 +10,7 @@ mod footer_hover;
 mod footer_labels;
 mod mouse_ways;
 pub(crate) mod one_form;
+mod one_form_screens;
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;

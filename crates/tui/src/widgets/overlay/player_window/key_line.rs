@@ -5,7 +5,7 @@ use super::super::CLOSE_KEY;
 use super::{Focus, PlayerButton, PlayerWindow};
 use crate::action::Nav;
 use crate::i18n::t;
-use crate::widgets::controls::keys::KeyLine;
+use crate::widgets::controls::keys::{KeyLine, NEXT_FIELD_KEY};
 
 pub(super) const PLAY_KEY: &str = "settings.player.play";
 pub(super) const STOP_KEY: &str = "settings.footer.stop";
@@ -41,7 +41,7 @@ pub(super) fn key_line(state: &PlayerWindow, focus: Focus) -> KeyLine {
         Focus::Sound if state.available => line.several(&[Nav::Left, Nav::Right], &t(CHANGE_KEY)),
         Focus::Timbre | Focus::Sound | Focus::List | Focus::Button(_) => line,
     };
-    let line = line.one(Nav::FocusNext, &t("settings.player.next_field"));
+    let line = line.one(Nav::FocusNext, &t(NEXT_FIELD_KEY));
     match enter_key(state, focus) {
         Some(key) => line.one(Nav::Select, &t(key)),
         None => line,

@@ -11,7 +11,7 @@ const REQUIRED: &str = "Required size: 100 x 30";
 const HINT: &str =
     "Enlarge the window or zoom out: Ctrl+Minus (Cmd+Minus on Mac). Press q to quit.";
 const QUESTION: &str = "Quit oXySol?";
-const BUTTONS: &str = "Yes    ► No ◄";
+const BUTTONS: &str = "[ Yes ]  ► No ◄";
 
 /// Every drawn line without its margins, from the first to the last one that has text.
 fn drawn(h: &mut Harness) -> Vec<String> {

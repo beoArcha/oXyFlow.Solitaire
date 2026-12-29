@@ -17,10 +17,8 @@ not_yet = "Ainda não"
 back = "Voltar"
 
 [footer]
-scroll = "{up} {down} Rolar"
 button = "Botão"
 list = "Lista"
-back = "Voltar"
 
 [notice]
 earned = "Conquista: {name}"

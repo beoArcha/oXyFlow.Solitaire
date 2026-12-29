@@ -17,10 +17,8 @@ not_yet = "Non ancora"
 back = "Indietro"
 
 [footer]
-scroll = "{up} {down} Scorri"
 button = "Pulsante"
 list = "Elenco"
-back = "Indietro"
 
 [notice]
 earned = "Obiettivo: {name}"

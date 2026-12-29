@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistici"
 title = "Statistici"
-footer_focus = "Butoane"
 empty = "Niciun joc jucat încă. Începe unul din meniul principal."
 load_failed = "Istoricul jocurilor nu a putut fi citit."
 position = "Jocul {current} din {total}"

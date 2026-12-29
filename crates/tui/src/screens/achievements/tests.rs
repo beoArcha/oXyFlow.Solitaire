@@ -15,13 +15,14 @@ use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::i18n::{Locale, set_locale, t, t_keys};
+use crate::i18n::{Locale, set_locale, t};
 use crate::input::primary_key;
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
+use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
 
 const CAPS_UNICODE: TerminalCaps = TerminalCaps {
     color: ColorDepth::TrueColor,
@@ -175,7 +176,9 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
         &settings,
     ));
     let top = lines.join("\n");
-    assert!(top.contains("First game") && !top.contains("Ten wins") && !top.contains("Enter Back"));
+    assert!(
+        top.contains("First game") && !top.contains("Ten wins") && !top.contains("Enter: Back")
+    );
 
     screen.handle(&key(KeyCode::Enter), Some(Nav::Select));
     assert!(screen.take_refused());
@@ -224,13 +227,13 @@ fn keyboard_and_mouse_navigate_scroll_and_return_to_menu() {
         &glyphs,
         &settings,
     ));
-    assert!(back_lines.join("\n").contains("Enter Back"));
+    assert!(back_lines.join("\n").contains("Enter: Back"));
     assert_eq!(
         screen.handle(&key(KeyCode::Enter), Some(Nav::Select)),
         Effect::Goto(Screen::MainMenu)
     );
 
-    let back_pos = find_row_with(&back_lines, "[ Back ]").expect("back button");
+    let back_pos = find_row_with(&back_lines, "► Esc: Back ◄").expect("back button");
     assert_eq!(
         screen.handle_mouse(&mouse(
             MouseEventKind::Down(MouseButton::Left),
@@ -423,13 +426,6 @@ fn failure_state_displays_error_message() {
     assert!(text.contains("could not be read"));
 }
 
-/// The drawn text of a footer entry: the primary key of `action` from the key table and the
-/// localized label of the screen, so the test follows the key table when a binding changes.
-fn footer_entry(action: Nav, label: &str) -> String {
-    let key = primary_key(action).unwrap_or_default();
-    format!("{key} {}", t(label))
-}
-
 fn open_achievements(locale: Locale, width: u16, height: u16) -> Harness {
     set_locale(locale);
     let storage = MemoryStorage {
@@ -451,9 +447,8 @@ fn every_offered_language_shows_the_footer_actions_uncut_at_100_by_30() {
         let mut h = open_achievements(locale, 100, 30);
         let footer = h.lines().last().cloned().unwrap_or_default();
         for expected in [
-            footer_entry(Nav::FocusNext, "achievements.footer.button"),
-            footer_entry(Nav::Back, "achievements.footer.back"),
-            footer_entry(Nav::Help, "help.action.help"),
+            keyed(Nav::FocusNext, &t("achievements.footer.button")),
+            keyed(Nav::Help, &t("help.action.help")),
         ] {
             assert!(
                 footer.contains(&expected),
@@ -469,11 +464,11 @@ fn a_wide_screen_shows_the_full_footer_in_every_offered_language() {
     for locale in Locale::offered() {
         let mut h = open_achievements(locale, 200, 60);
         let footer = h.lines().last().cloned().unwrap_or_default();
+        let arrows = [Nav::Up, Nav::Down].map(|nav| primary_key(nav).unwrap_or_default());
         let expected = [
-            t_keys("achievements.footer.scroll"),
-            footer_entry(Nav::FocusNext, "achievements.footer.button"),
-            footer_entry(Nav::Back, "achievements.footer.back"),
-            footer_entry(Nav::Help, "help.action.help"),
+            labelled(&arrows.join("/"), &t(CHOOSE_KEY)),
+            keyed(Nav::FocusNext, &t("achievements.footer.button")),
+            keyed(Nav::Help, &t("help.action.help")),
         ];
         let mut end = 0;
         for text in &expected {

@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "統計"
 title = "統計"
-footer_focus = "ボタン"
 empty = "まだプレイしたゲームはありません。メインメニューから開始してください。"
 load_failed = "ゲームの履歴を読み込めませんでした。"
 position = "ゲーム {current} / {total}"

@@ -10,7 +10,7 @@ use crate::Modal;
 use crate::action::{Nav, StatsCommand};
 use crate::dialog::DialogRequest;
 use crate::game_ui::{variant_label_key, variant_ui::variant_ui};
-use crate::i18n::{Locale, set_locale, t, t_keys, tf};
+use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::screens::main_menu::MenuItem;
@@ -21,7 +21,7 @@ use crate::test_support::{
     Harness, TRUE_COLOR, buffer_lines, close_label, contains_wrapped, slice_cells,
 };
 use crate::text;
-use crate::widgets::controls::keys::{CHOOSE_KEY, SCROLL_KEY, keyed, labelled};
+use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, SCROLL_KEY, keyed, labelled};
 use crate::widgets::overlay::guide_window;
 
 const WIDTH: u16 = 100;
@@ -181,7 +181,8 @@ fn check_seed_typing(locale: Locale, failures: &mut Vec<String>) {
     for expected in [
         seed_title(Variant::ALL[0]),
         t("menu.seed.prompt").into_owned(),
-        t_keys("menu.seed.keys"),
+        t(BUTTONS_KEY).into_owned(),
+        keyed(Nav::Select, &t("menu.seed.continue")),
         t("menu.seed.continue").into_owned(),
         t("menu.seed.back").into_owned(),
     ] {
@@ -711,7 +712,7 @@ fn check_achievements(locale: Locale, failures: &mut Vec<String>) {
             t("achievements.header.condition").into_owned(),
             t("achievements.header.status_utc").into_owned(),
             t("achievements.button.back").into_owned(),
-            t("achievements.footer.back").into_owned(),
+            t("achievements.footer.button").into_owned(),
             t("help.action.help").into_owned(),
         ] {
             expect(failures, &context, &drawn, &expected);

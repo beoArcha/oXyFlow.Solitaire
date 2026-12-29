@@ -1,7 +1,7 @@
 //! A window that takes the keys of the screen under it also takes away the hints that name them; a
 //! docked help window beside the screen does so only while it has the focus.
 
-use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
@@ -10,7 +10,7 @@ use crate::dialog::DialogRequest;
 use crate::effect::Effect;
 use crate::input::Input;
 use crate::layout::InterfaceSize;
-use crate::settings::DockSide;
+use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::Theme;
@@ -66,7 +66,7 @@ fn a_centred_window_hides_the_key_line_of_the_typing_page() {
     h.press(KeyCode::Enter);
     h.press(KeyCode::Enter);
     let keys = last_row(&mut h);
-    assert!(keys.contains("Backspace"), "{keys:?}");
+    assert!(keys.contains("F1: Help"), "{keys:?}");
     h.press(KeyCode::F(1));
     assert_eq!(last_row(&mut h).trim(), "");
     h.press(KeyCode::Esc);
@@ -230,7 +230,7 @@ fn a_docked_help_window_without_the_focus_leaves_the_keys_of_the_screen_beside_i
 /// The cells outside the quit question that look focused.
 fn focused_cells_beside_the_question(h: &mut Harness) -> Vec<(u16, u16)> {
     h.text();
-    let area = Rect::new(0, 0, 130, 40);
+    let area = h.terminal.backend().buffer().area;
     let question = overlay::geometry_for(area, &h.app.quit_question(1), InterfaceSize::default());
     let theme = Theme::new(h.app.settings().theme, ColorDepth::TrueColor);
     let looks = [theme.focus(), theme.focused_button()];
@@ -299,6 +299,100 @@ fn under_the_quit_question_no_window_looks_focused() {
     for (name, open) in windows {
         let mut h = open();
         h.type_char('q');
+        assert!(h.app.quit_asked.is_some(), "{name}\n{}", h.text());
+        let cells = focused_cells_beside_the_question(&mut h);
+        if let Some(first) = cells.first() {
+            wrong.push(format!("{name}: {} cells from {first:?}", cells.len()));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Opens the screen of `entry` and presses `keys` there.
+fn at(entry: Option<&'static str>, keys: &'static [KeyCode]) -> Harness {
+    let mut h = open(entry, (130, 40));
+    keys.iter().for_each(|key| h.press(*key));
+    h
+}
+
+/// The main menu with the low-vision offer, the focus on its first button.
+fn at_the_offer() -> Harness {
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            low_vision_offered: false,
+            ..Settings::default()
+        }),
+        ..MemoryStorage::new()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 130, 40);
+    h.press(KeyCode::Tab);
+    let yes = h.find("Yes").expect("the offer is drawn");
+    assert!(is_reversed(&mut h, yes), "{}", h.text());
+    h
+}
+
+#[test]
+fn under_the_quit_question_no_screen_looks_focused() {
+    use KeyCode::{Down, Enter, Tab};
+    let screens: [(&str, Option<&'static str>, &'static [KeyCode]); 21] = [
+        ("menu", None, &[]),
+        ("language", None, &[KeyCode::BackTab]),
+        ("language list", None, &[KeyCode::BackTab, Enter]),
+        ("games", Some("new_game"), &[Down]),
+        ("games undo", Some("new_game"), &[Tab]),
+        ("games winnable", Some("new_game"), &[Tab, Tab]),
+        ("games search", Some("new_game"), &[KeyCode::Char('/')]),
+        ("seed options", Some("new_game_from_seed"), &[Down, Enter]),
+        (
+            "seed field",
+            Some("new_game_from_seed"),
+            &[Down, Enter, Enter],
+        ),
+        (
+            "seed button",
+            Some("new_game_from_seed"),
+            &[Down, Enter, Enter, Tab],
+        ),
+        (
+            "seed levels",
+            Some("new_game_from_seed"),
+            &[Down, Enter, Down, Down, Down, Enter],
+        ),
+        ("statistics", Some("stats"), &[]),
+        ("statistics button", Some("stats"), &[Tab]),
+        ("achievements", Some("achievements"), &[]),
+        ("achievements button", Some("achievements"), &[Tab]),
+        ("settings 1", Some("settings"), &[]),
+        ("settings 2", Some("settings"), &[Tab]),
+        ("settings 3", Some("settings"), &[Tab, Tab]),
+        ("settings 4", Some("settings"), &[Tab, Tab, Tab]),
+        ("settings 5", Some("settings"), &[Tab, Tab, Tab, Tab]),
+        ("board", None, &[Enter, Enter]),
+    ];
+    let settings_under_player = || {
+        let mut h = at(Some("settings"), &[]);
+        h.app.apply(Effect::Open(DialogRequest::Player));
+        h
+    };
+    let opened = screens.map(|(name, entry, keys)| (name, at(entry, keys)));
+    let moves_panel = || {
+        let mut h = open(None, (180, 50));
+        h.start_first_game();
+        h.type_char('v');
+        h.press(Tab);
+        h
+    };
+    let layers = [
+        ("possible moves panel", moves_panel()),
+        ("offer", at_the_offer()),
+        ("settings under the player", settings_under_player()),
+    ];
+    let mut wrong = Vec::new();
+    for (name, mut h) in opened.into_iter().chain(layers) {
+        h.send(Input::Key(KeyEvent::new(
+            KeyCode::Char('c'),
+            KeyModifiers::CONTROL,
+        )));
         assert!(h.app.quit_asked.is_some(), "{name}\n{}", h.text());
         let cells = focused_cells_beside_the_question(&mut h);
         if let Some(first) = cells.first() {

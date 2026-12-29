@@ -85,7 +85,7 @@ fn the_seed_entry_marks_the_field_and_the_focused_button() {
         h.press(KeyCode::Tab);
         let continue_label = t("menu.seed.continue").into_owned();
         let text = h.text();
-        assert!(text.contains(&format!("{} [ {continue_label} ]", marker(caps))));
+        assert!(text.contains(&format!("{} {continue_label} ", marker(caps))));
         assert_wgl4(&mut h, "seed entry");
     });
 }

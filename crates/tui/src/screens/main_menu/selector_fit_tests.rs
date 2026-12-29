@@ -12,6 +12,7 @@ use crate::settings::{GlyphMode, Settings};
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::controls::keys::labelled;
 
 /// The rows of the smallest screen the game takes.
 const ROWS: u16 = 30;
@@ -226,7 +227,7 @@ fn seed_list_footers(h: &mut Harness) -> [String; 3] {
 
 #[test]
 fn the_seed_lists_name_all_their_keys_whole_in_every_locale() {
-    let hint = |key: &str, label: &str| format!("{key} {}", t(label));
+    let hint = |key: &str, label: &str| labelled(key, &t(label));
     for locale in Locale::offered() {
         let mut h = menu(locale, true);
         let footers = seed_list_footers(&mut h);
@@ -256,7 +257,8 @@ fn the_help_key_opens_help_on_a_seed_list_and_is_text_on_the_typing_page() {
     h.type_char('?');
 
     assert!(h.app.modal().is_none());
-    assert!(!h.lines()[FOOTER_ROW].contains(&*t("help.action.help")));
+    let keys = h.lines()[FOOTER_ROW].clone();
+    assert!(!keys.contains("?: ") && keys.contains("F1: Help"), "{keys}");
 }
 
 #[test]

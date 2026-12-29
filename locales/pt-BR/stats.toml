@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Estatísticas"
 title = "Estatísticas"
-footer_focus = "Botões"
 empty = "Nenhum jogo disputado ainda. Inicie um pelo menu principal."
 load_failed = "O histórico de jogos não pôde ser lido."
 position = "Jogo {current} de {total}"

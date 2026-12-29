@@ -1,11 +1,24 @@
 //! The state of the seed screen: which page each key opens, what each page starts, and how Esc steps
 //! back. The levels read a fake table, so the outcome of a curated seed is known.
 
+use std::time::Instant;
+
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::seed_played::Played;
 use super::seed_screen::{Outcome, SeedScreen};
 use crate::action::Nav;
+use crate::app::FontFacts;
+use crate::audio::AudioStatus;
+use crate::glyphs::Glyphs;
+use crate::i18n::t;
+use crate::settings::Settings;
+use crate::test_support::TRUE_COLOR;
+use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
+use crate::widgets::controls::keys::keyed;
 use oxysol_core::curated::Difficulty;
 use oxysol_core::{DrawCount, GameOptions, StockPasses, Variant};
 
@@ -168,4 +181,61 @@ fn a_refused_seed_stays_on_the_typing_page() {
     enter(&mut screen);
     assert_eq!(enter(&mut screen), Outcome::Stay);
     assert!(screen.captures_text());
+}
+
+/// The page of `screen` as text, drawn at 100 x 30.
+fn drawn(screen: &mut SeedScreen, options: GameOptions) -> String {
+    let settings = Settings {
+        game_options: options,
+        ..Settings::default()
+    };
+    let theme = Theme::new(ThemeId::Dark, TRUE_COLOR.color);
+    let glyphs = Glyphs::new(settings.glyph_mode);
+    let ctx = ViewCtx {
+        theme: &theme,
+        glyphs: &glyphs,
+        settings: &settings,
+        caps: &TRUE_COLOR,
+        audio_status: AudioStatus::NoDevice,
+        sound_styles: &[],
+        saved: None,
+        pointer: None,
+        now: Instant::now(),
+        font: FontFacts::default(),
+        notice: None,
+        latest_achievement: None,
+        playing_sample: None,
+        keys_covered: false,
+    };
+    let mut terminal = Terminal::new(TestBackend::new(100, 30)).expect("a test terminal");
+    terminal
+        .draw(|frame| screen.draw(frame, frame.area(), &ctx))
+        .expect("the page is drawn");
+    terminal.backend().to_string()
+}
+
+#[test]
+fn an_empty_seed_list_does_not_name_enter() {
+    let play = keyed(Nav::Select, &t("menu.footer.play"));
+    let mut full = SeedScreen::with_lookup(Variant::Golf, fake, Played::default());
+    choose_levels(&mut full);
+    assert!(drawn(&mut full, DEFAULT).contains(&play));
+    let mut empty = SeedScreen::with_lookup(Variant::Golf, |_, _| &[], Played::default());
+    choose_levels(&mut empty);
+    let page = drawn(&mut empty, DEFAULT);
+    assert!(page.contains(t("menu.seed.levels_none").as_ref()), "{page}");
+    assert!(!page.contains("Enter"), "{page}");
+}
+
+#[test]
+fn refused_levels_do_not_name_enter() {
+    let open = keyed(Nav::Select, &t("menu.footer.open"));
+    let mut screen = SeedScreen::with_lookup(Variant::Golf, fake, Played::default());
+    for _ in 0..3 {
+        assert!(drawn(&mut screen, GOLF_WRAP).contains("Enter"));
+        press_with(&mut screen, Nav::Down, GOLF_WRAP);
+    }
+    let refused = drawn(&mut screen, GOLF_WRAP);
+    assert!(!refused.contains("Enter"), "{refused}");
+    assert!(drawn(&mut screen, DEFAULT).contains(&open));
 }

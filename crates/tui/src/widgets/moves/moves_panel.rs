@@ -149,7 +149,7 @@ impl PanelPainter<'_, '_> {
         let height = u16::try_from(lines.len()).unwrap_or(u16::MAX);
         let whole = Rect::new(self.inner.x, y, self.inner.width, height);
         let hovered = entry.active && self.ctx.pointer.is_some_and(|cell| contains(whole, cell));
-        let style = entry_style(entry, focused, hovered, self.ctx);
+        let style = entry_style(entry, focused && !self.ctx.keys_covered, hovered, self.ctx);
         #[cfg(feature = "dev")]
         let wrapped = lines.len() > 1;
         let mut row_y = y;

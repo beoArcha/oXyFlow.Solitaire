@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistiky"
 title = "Statistiky"
-footer_focus = "Tlačítka"
 empty = "Zatím jste nehráli žádnou hru. Začněte jednu v hlavní nabídce."
 load_failed = "Historii partií se nepodařilo načíst."
 position = "Hra {current} z {total}"

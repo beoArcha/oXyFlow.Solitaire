@@ -10,7 +10,7 @@ impl MainMenu {
         match &self.stage {
             Stage::Items => Some(&self.footer),
             Stage::Games(picker) => Some(picker.dev_footer()),
-            Stage::Seed(screen) => screen.clickable_footer(),
+            Stage::Seed(screen) => Some(screen.dev_footer()),
         }
     }
 

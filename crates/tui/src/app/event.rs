@@ -11,8 +11,8 @@ use crate::clock::Instant;
 use crate::dialog::{DialogRequest, QUIT_PROMPT};
 use crate::effect::Effect;
 use crate::input::{
-    Input, action_for_key_in, action_for_overlay_key, is_text_key, primary_key_event,
-    without_caps_lock,
+    Input, action_for_key_in, action_for_overlay_key, is_text_key, key_event_beside_text,
+    primary_key_event, without_caps_lock,
 };
 use crate::mouse::left_press;
 use crate::view::ViewCtx;
@@ -406,7 +406,10 @@ impl App {
     }
 
     pub(super) fn on_footer_click(&mut self, action: Action) -> Effect {
-        self.dispatch_footer_action(action, primary_key_event(action))
+        let typing = self.captures_text() && !self.modal_takes_keys();
+        let beside_text = typing.then(|| key_event_beside_text(action)).flatten();
+        let press = beside_text.or_else(|| primary_key_event(action));
+        self.dispatch_footer_action(action, press)
     }
 
     pub(super) fn dispatch_footer_action(

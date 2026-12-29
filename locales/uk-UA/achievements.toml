@@ -17,10 +17,8 @@ not_yet = "Ще ні"
 back = "Назад"
 
 [footer]
-scroll = "{up} {down} Гортати"
 button = "Кнопка"
 list = "Список"
-back = "Назад"
 
 [notice]
 earned = "Досягнення: {name}"

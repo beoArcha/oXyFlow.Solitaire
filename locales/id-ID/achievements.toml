@@ -17,10 +17,8 @@ not_yet = "Belum"
 back = "Kembali"
 
 [footer]
-scroll = "{up} {down} Gulir"
 button = "Tombol"
 list = "Daftar"
-back = "Kembali"
 
 [notice]
 earned = "Prestasi: {name}"

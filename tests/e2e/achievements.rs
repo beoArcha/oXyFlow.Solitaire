@@ -108,23 +108,22 @@ fn j_ach_01_the_list_scrolls_at_minimum_size_and_fits_when_tall_enough() {
 
 #[test]
 fn j_ach_01_every_way_back_leads_to_the_main_menu() {
-    let leaves: [Input; 5] = [
+    let leaves: [Input; 4] = [
         |h| h.press(KeyCode::Esc),
         |h| {
             h.press(KeyCode::Tab);
-            assert_shown(h, "► [ Back ]");
+            assert_shown(h, "► Esc: Back ◄");
             h.press(KeyCode::Enter);
         },
         |h| {
             h.press(KeyCode::Tab);
             h.press(KeyCode::Tab);
-            assert_hidden(h, "► [ Back ]");
+            assert_hidden(h, "► Esc: Back ◄");
             h.press(KeyCode::BackTab);
-            assert_shown(h, "► [ Back ]");
+            assert_shown(h, "► Esc: Back ◄");
             h.press(KeyCode::Enter);
         },
-        |h| h.click_on("[ Back ]"),
-        |h| h.click_on("Esc Back"),
+        |h| h.click_on("[ Esc: Back ]"),
     ];
     let folder = folder();
     let mut h = returning(|_| {}).open(folder.path());

@@ -28,12 +28,13 @@ fn fill(mut spans: Vec<Span<'static>>, width: u16, style: Style) -> Line<'static
 }
 
 pub(super) fn entry_lines(entry: &Entry, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
-    let style = if entry.highlighted {
+    let looks_focused = entry.highlighted && !ctx.keys_covered;
+    let style = if looks_focused {
         ctx.theme.focus()
     } else {
         ctx.theme.surface()
     };
-    let code_style = if entry.highlighted {
+    let code_style = if looks_focused {
         style
     } else {
         ctx.theme.style(Token::TextMuted, Token::Surface)

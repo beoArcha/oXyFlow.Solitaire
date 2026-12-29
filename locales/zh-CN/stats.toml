@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "统计"
 title = "统计"
-footer_focus = "按钮"
 empty = "还没有玩过任何牌局。请从主菜单开始一局。"
 load_failed = "无法读取游戏历史记录。"
 position = "第 {current}/{total} 局"

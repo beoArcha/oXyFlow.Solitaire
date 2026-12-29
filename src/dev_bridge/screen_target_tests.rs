@@ -73,14 +73,23 @@ fn a_volume_slider_is_set_by_name() {
 }
 
 #[test]
-fn the_seed_field_offers_its_buttons_and_no_key_line() {
+fn the_typing_page_of_a_seed_offers_its_key_line_and_its_buttons() {
     let (mut session, _) = open((100, 30), "menu");
     click(&mut session, "new_game_from_seed");
     click(&mut session, "klondike_one");
 
     let typing = click(&mut session, "type_seed");
 
-    assert_eq!(ids(&typing), ["continue", "back"]);
+    assert_eq!(
+        ids(&typing),
+        [
+            "footer.focus_next",
+            "footer.select",
+            "footer.help",
+            "continue",
+            "back"
+        ]
+    );
 }
 
 /// Each way opens a screen by the names a player would click, from the main menu.

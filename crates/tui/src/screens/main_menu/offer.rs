@@ -8,11 +8,11 @@ use crate::action::MenuCommand;
 use crate::card_style::SeasonPictures;
 use crate::glyphs::GlyphMode;
 use crate::i18n::{t, tf};
-use crate::input::primary_key;
 use crate::screens::settings::{changes_text, last_day_text};
 use crate::screens::{Effect, ViewCtx};
 use crate::settings::seasons::{SeasonDue, SeasonMoment};
 use crate::settings::{Settings, TerminalKind};
+use crate::widgets::controls::button::Button;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Offer {
@@ -27,8 +27,8 @@ impl Offer {
                 title_strip: None,
                 prompt: t("menu.low_vision.prompt").into_owned(),
                 detail: None,
-                yes: t("menu.low_vision.yes").into_owned(),
-                not_now: t("menu.low_vision.not_now").into_owned(),
+                yes: Button::new(t("menu.low_vision.yes")),
+                not_now: Button::new(t("menu.low_vision.not_now")),
             },
             Offer::Season(due) => season_text(due, mode),
         }
@@ -58,7 +58,6 @@ fn season_text(due: SeasonDue, mode: GlyphMode) -> BannerText {
             "menu.season.keep",
         ),
     };
-    let key = primary_key(MenuCommand::AcceptSeason).unwrap_or_default();
     let strip = SeasonPictures::embedded().strip(due.season.pictures, mode, PICTURE_GAP);
     let title_strip = (!strip.is_empty()).then(|| format!(" {strip} "));
     BannerText {
@@ -71,8 +70,8 @@ fn season_text(due: SeasonDue, mode: GlyphMode) -> BannerText {
             ],
         ),
         detail: Some(detail),
-        yes: format!("{} ({key})", t(yes)),
-        not_now: t(not_now).into_owned(),
+        yes: Button::with_key(MenuCommand::AcceptSeason, t(yes)),
+        not_now: Button::new(t(not_now)),
     }
 }
 

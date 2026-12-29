@@ -259,13 +259,14 @@ impl ActiveMut<'_> {
         other_pane_focused: bool,
         ctx: &ViewCtx<'_>,
     ) {
+        let covered = ctx.keys_covered;
         match self {
             ActiveMut::MainMenu(menu) => {
-                menu.set_other_pane_focused(other_pane_focused);
+                menu.set_other_pane_focused(covered);
                 menu.draw(frame, area, ctx);
             }
             ActiveMut::GameSelect(select) => {
-                select.set_other_pane_focused(other_pane_focused);
+                select.set_other_pane_focused(covered);
                 select.draw(frame, area, ctx);
             }
             ActiveMut::Board(board) => {
@@ -273,15 +274,15 @@ impl ActiveMut<'_> {
                 board.draw(frame, area, ctx);
             }
             ActiveMut::Settings(settings) => {
-                settings.set_other_pane_focused(other_pane_focused);
+                settings.set_other_pane_focused(covered);
                 settings.draw(frame, area, ctx);
             }
             ActiveMut::Stats(stats) => {
-                stats.set_other_pane_focused(other_pane_focused);
+                stats.set_other_pane_focused(covered);
                 stats.draw(frame, area, ctx);
             }
             ActiveMut::Achievements(achievements) => {
-                achievements.set_other_pane_focused(other_pane_focused);
+                achievements.set_other_pane_focused(covered);
                 achievements.draw(frame, area, ctx);
             }
         }

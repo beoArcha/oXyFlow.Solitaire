@@ -415,11 +415,11 @@ fn j_sed_07_back_leaves_one_level_at_a_time() {
             let button = if choice == "Type a seed" {
                 "Back ]"
             } else {
-                "Esc Back"
+                "Esc: Back"
             };
             back(&mut h, button);
             assert_options(&mut h, KLONDIKE_ONE_LABEL);
-            back(&mut h, "Esc Back");
+            back(&mut h, "Esc: Back");
             assert!(h.text().contains(GAMES_TITLE), "{}", h.text());
             back(&mut h, "Esc Back");
             assert_eq!(focused(&mut h).as_deref(), Some("New game from seed"));

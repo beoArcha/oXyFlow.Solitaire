@@ -5,9 +5,9 @@
 use ratatui::Frame;
 use ratatui::crossterm::event::MouseEvent;
 use ratatui::layout::{Alignment, Margin, Rect};
-use ratatui::style::{Modifier, Style};
+use ratatui::style::Modifier;
 use ratatui::symbols::border;
-use ratatui::text::{Line, Span};
+use ratatui::text::Line;
 use ratatui::widgets::{Block, Clear, Paragraph};
 
 use super::BUTTON_GAP;
@@ -16,7 +16,8 @@ use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
 use crate::text::{columns_of as width_of, wrap};
 use crate::theme::Token;
-use crate::widgets::focus::marker;
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::button::{Button, Focus, place};
 
 /// Rows of the framed banner without its words (top border, buttons, bottom border).
 const BASE_HEIGHT: u16 = 3;
@@ -48,8 +49,8 @@ pub(super) struct BannerText {
     pub(super) prompt: String,
     /// More words under the question.
     pub(super) detail: Option<String>,
-    pub(super) yes: String,
-    pub(super) not_now: String,
+    pub(super) yes: Button,
+    pub(super) not_now: Button,
 }
 
 fn box_width(area_width: u16) -> u16 {
@@ -93,18 +94,6 @@ impl BannerButton {
 pub(super) struct Banner {
     pub(super) yes: Rect,
     pub(super) not_now: Rect,
-}
-
-fn button_label(label: &str, focused: bool, ctx: &ViewCtx<'_>) -> String {
-    format!("{} [ {} ]", marker(ctx, focused), label)
-}
-
-fn button_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
-    if focused {
-        ctx.theme.focused_button()
-    } else {
-        ctx.theme.style(Token::Accent, Token::Surface)
-    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -238,7 +227,7 @@ impl Banner {
         let width = box_width(area.width);
         let x = area.x + (area.width - width) / 2;
         let box_rect = Rect::new(x, area.y, width, text.height(area.width));
-        let border_style = if focused.is_some() {
+        let border_style = if focused.is_some() && !ctx.keys_covered {
             ctx.theme
                 .style(Token::BorderFocus, Token::Surface)
                 .add_modifier(Modifier::BOLD)
@@ -276,32 +265,20 @@ impl Banner {
         };
         frame.render_widget(Paragraph::new(lines).alignment(Alignment::Center), words);
 
-        let yes_text = button_label(&text.yes, focused == Some(BannerButton::Yes), ctx);
-        let not_now_text = button_label(&text.not_now, focused == Some(BannerButton::NotNow), ctx);
-        let yes_w = width_of(&yes_text);
-        let not_now_w = width_of(&not_now_text);
-        let gap_w = width_of(BUTTON_GAP);
-        let total = yes_w + gap_w + not_now_w;
-        let buttons_y = words.bottom();
-        let start_x = inner.x + inner.width.saturating_sub(total) / 2;
-        self.yes = Rect::new(start_x, buttons_y, yes_w, 1).intersection(inner);
-        self.not_now =
-            Rect::new(start_x + yes_w + gap_w, buttons_y, not_now_w, 1).intersection(inner);
-
-        let line = Line::from(vec![
-            Span::styled(
-                yes_text,
-                button_style(focused == Some(BannerButton::Yes), ctx),
-            ),
-            Span::styled(BUTTON_GAP, ctx.theme.surface()),
-            Span::styled(
-                not_now_text,
-                button_style(focused == Some(BannerButton::NotNow), ctx),
-            ),
-        ]);
-        frame.render_widget(
-            Paragraph::new(line).alignment(Alignment::Center),
-            Rect::new(inner.x, buttons_y, inner.width, 1),
-        );
+        let row = Rect::new(inner.x, words.bottom(), inner.width, 1).intersection(inner);
+        let buttons = [
+            (&text.yes, BannerButton::Yes),
+            (&text.not_now, BannerButton::NotNow),
+        ];
+        let widths = buttons.map(|(button, _)| button.width());
+        let places = place(row, &[&widths], BUTTON_GAP);
+        for ((button, id), rect) in buttons.into_iter().zip(places) {
+            let focus = Focus::given(focused == Some(id));
+            button.draw(frame, rect, focus, Ground::Window, ctx);
+            match id {
+                BannerButton::Yes => self.yes = rect,
+                BannerButton::NotNow => self.not_now = rect,
+            }
+        }
     }
 }

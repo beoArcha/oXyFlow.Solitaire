@@ -9,7 +9,7 @@ use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Geometry};
 use super::quick_options::{AID_START, BODY_ROWS, QuickOptions, WinnableAnswers};
-use crate::action::{Action, BoardCommand, BoardInput, Nav};
+use crate::action::{Action, BoardCommand, BoardInput};
 use crate::effect::Effect;
 use crate::i18n::t;
 use crate::layout::{InterfaceSize, Scale};
@@ -185,8 +185,10 @@ impl QuickButton {
     }
 
     fn button(self) -> button::Button {
-        let action = self.command().map_or(Action::Nav(Nav::Back), Action::Board);
-        button::Button::with_key(action, self.word())
+        match self.command() {
+            Some(command) => button::Button::with_key(command, self.word()),
+            None => super::help::close_button_of(BoardCommand::Options, false).face,
+        }
     }
 
     /// The columns of the visible buttons.
@@ -307,11 +309,7 @@ pub(super) fn draw_buttons(
 ) {
     let buttons = QuickButton::visible(state.aids.best_move);
     for (shown, rect) in buttons.iter().zip(&geometry.buttons) {
-        let focus = if state.focus == shown.index() {
-            button::Focus::Here
-        } else {
-            button::Focus::Elsewhere
-        };
+        let focus = button::Focus::given(state.focus == shown.index());
         shown
             .button()
             .draw(frame, *rect, focus, Ground::Window, ctx);

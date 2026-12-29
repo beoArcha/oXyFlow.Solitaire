@@ -143,7 +143,7 @@ fn selector_lines(
     ctx: &ViewCtx<'_>,
 ) -> Vec<Line<'static>> {
     let [left, right, down] = arrows(ctx.glyphs.unicode);
-    let style = if focused {
+    let style = if focused && !ctx.keys_covered {
         ctx.theme.focus()
     } else {
         ctx.theme.style(Token::Accent, Token::Background)

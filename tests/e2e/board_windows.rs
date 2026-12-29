@@ -264,7 +264,7 @@ const QUICK_RING: [&str; 19] = [
     "Shift+R: Restart ◄",
     "w: Winnable? ◄",
     "b: Best move ◄",
-    "Esc: Close ◄",
+    "o/Esc: Close ◄",
 ];
 
 fn quick_options(folder: &TempDir, change: impl FnOnce(&mut Settings)) -> Harness {

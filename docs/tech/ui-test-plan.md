@@ -90,7 +90,7 @@ Source: `crates/tui/src/input/table/bindings.rs`, `crates/tui/src/app/quit.rs`,
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
-| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | `? Help` in the footer of the main menu, game menu, Settings, Statistics and Achievements; `?: keys` in the Board `Do:` row | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
+| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | `? Help` in the footer of the main menu, game menu and Settings, `?: Help` in the one of Statistics and Achievements; `?: keys` in the Board `Do:` row | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
 | `J-GLB-02` | Any non-text-entry screen, `100×30` | `i` | Main menu `How to play`, or the row `How to play` of the Possible moves window (`v: moves`) on the Board | Opens `Modal::Help` on the `Rules` tab for the focused row's family in both game lists (`New game` and `New game from seed`, including family headings), or for the chosen game on the seed screen, else the running game's family, else Klondike. | auto |
 | `J-GLB-03` | Any non-text-entry screen (no quit layer), alone and under an open window, `100×30` | `q`, then `Esc` or `n` | Click `No` | The key opens `App::quit_asked` (`"Quit oXySol?"`, focus on `"No"`); `Esc`/`n`/`No` closes it and restores the exact screen or modal below. | auto |
 | `J-GLB-04` | Board with `Modal::Pause` open, `100×30` | `Ctrl+C`, then `Ctrl+C` (or `Right`, `Enter`) | Click `Yes` | First `Ctrl+C` opens `App::quit_asked` above Pause without disturbing Pause; second `Ctrl+C` or `Yes` sets `should_quit() == true`. | auto |
@@ -125,7 +125,7 @@ Sources: `crates/tui/src/screens/main_menu/items.rs`, `input.rs`, `banner.rs`, `
 | `J-SED-04` | `SeedScreen` options with played history for variant, `100×30` | `Enter` on `Played seeds`, `Enter` on row; also test `Random replay` | Click row in `Played seeds`, click `Random replay` | Rows list `"{when} · {result} · seed {seed}"` newest first in `Deps::zone`. Selecting one (or `Random replay`) replays that variant, seed, options, and undo mode. | auto |
 | `J-SED-05` | `SeedScreen` options, default game options, `100×30` | `Enter` on `Difficulty levels`, select a seed row | Click `Difficulty levels`, click a seed row | Lists up to 15 curated seeds (5 levels × 3, easiest first) when present for the variant; for a variant without curated seeds shows `"No curated deals for this game yet."`. Selecting a seed starts that deal. | auto |
 | `J-SED-06` | `SeedScreen` options, non-default rule option (e.g. `klondike_passes = three`), `100×30` | `Enter` on `Difficulty levels` | Click `Difficulty levels` | Refuses with `"The levels are rated for the standard rules."` and stays on options. | auto |
-| `J-SED-07` | `SeedScreen` on `Typing` / `Played` / `Levels`, `100×30` | `Esc` repeatedly | Click `Back` (on typing page) or footer Back | Steps back one level each time: sub-page → options → game list → main menu. | auto |
+| `J-SED-07` | `SeedScreen` on `Typing` / `Played` / `Levels`, `100×30` | `Esc` repeatedly | Click the Back button (on the typing page) or `Esc: Back` in the key line | Steps back one level each time: sub-page → options → game list → main menu. | auto |
 
 ## Game menu
 

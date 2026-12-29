@@ -10,17 +10,21 @@ use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::Style;
-use ratatui::text::{Line, Span};
+use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::BUTTON_GAP;
 use crate::action::Nav;
-use crate::i18n::{t, t_keys};
+use crate::i18n::t;
 use crate::mouse::{contains, left_press};
 use crate::screens::ViewCtx;
 use crate::text::{columns_of, pad_right};
 use crate::theme::Token;
-use crate::widgets::focus::{button_style, marker, step, tab_forward};
+use crate::widgets::controls::heading::draw_screen_title;
+use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, KeyLine, NEXT_FIELD_KEY};
+use crate::widgets::controls::{Ground, button};
+use crate::widgets::focus::{marker, step, tab_forward};
+use crate::widgets::footer::FooterMap;
 
 /// Columns the seed field pads its text to; a longer text widens the field.
 const FIELD_WIDTH: usize = 22;
@@ -71,6 +75,16 @@ pub enum Step {
 enum Button {
     Continue,
     Back,
+}
+
+impl Button {
+    fn word(self) -> String {
+        let key = match self {
+            Self::Continue => "menu.seed.continue",
+            Self::Back => "menu.seed.back",
+        };
+        t(key).into_owned()
+    }
 }
 
 /// An element of the seed stage that can have the focus.
@@ -235,9 +249,9 @@ impl SeedField {
         }
     }
 
-    /// Draws the title, the prompt, the field, the message, the buttons and the key line. While
-    /// `muted` (a docked pane holds the focus) the field and the buttons keep their markers but
-    /// lose the focus style.
+    /// Draws the title, the prompt, the field, the message, the buttons and the key line, whose mouse
+    /// targets it returns. While `muted` (a docked pane or a window has the keys) the field keeps its
+    /// marker but loses the focus style.
     pub fn draw(
         &mut self,
         frame: &mut Frame,
@@ -245,9 +259,8 @@ impl SeedField {
         ctx: &ViewCtx<'_>,
         title: &str,
         muted: bool,
-    ) {
+    ) -> FooterMap {
         let [
-            _,
             title_area,
             _,
             prompt_area,
@@ -258,9 +271,8 @@ impl SeedField {
             _,
             keys_area,
         ] = Layout::vertical([
+            Constraint::Length(1),
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
             Constraint::Length(1),
             Constraint::Length(1),
             Constraint::Length(1),
@@ -270,8 +282,7 @@ impl SeedField {
             Constraint::Length(1),
         ])
         .areas(area);
-        let accent = ctx.theme.style(Token::Accent, Token::Background);
-        draw_line(frame, title_area, title, accent);
+        draw_screen_title(frame, title_area, title, ctx);
         draw_line(frame, prompt_area, &t("menu.seed.prompt"), ctx.theme.base());
         self.draw_field(frame, field_area, ctx, muted);
         let message = self.error.map(|error| t(error.message_key()).into_owned());
@@ -281,14 +292,27 @@ impl SeedField {
             message.as_deref().unwrap_or(""),
             ctx.theme.style(Token::Error, Token::Background),
         );
-        self.draw_buttons(frame, buttons_area, ctx, muted);
-        if !ctx.keys_covered {
-            draw_line(
-                frame,
-                keys_area,
-                &t_keys("menu.seed.keys"),
-                ctx.theme.style(Token::TextMuted, Token::Background),
-            );
+        self.draw_buttons(frame, buttons_area, ctx);
+        self.key_line().draw(frame, keys_area, Ground::Screen, ctx)
+    }
+
+    /// The keys of the page that the Back button does not name. In the field `?` is text, so help has
+    /// another key there.
+    fn key_line(&self) -> KeyLine {
+        let help = t("help.action.help");
+        let line = KeyLine::default();
+        match self.stop() {
+            Stop::Field => line
+                .one(Nav::FocusNext, &t(BUTTONS_KEY))
+                .may_drop()
+                .one(Nav::Select, &Button::Continue.word())
+                .one_beside_text(Nav::Help, &help),
+            Stop::Button(button) => line
+                .several(&[Nav::Left, Nav::Right], &t(CHOOSE_KEY))
+                .one(Nav::FocusNext, &t(NEXT_FIELD_KEY))
+                .may_drop()
+                .one(Nav::Select, &button.word())
+                .one(Nav::Help, &help),
         }
     }
 
@@ -314,44 +338,25 @@ impl SeedField {
         draw_line(frame, area, &field, style);
     }
 
-    fn draw_buttons(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>, muted: bool) {
-        let labels = [
-            (Button::Continue, t("menu.seed.continue")),
-            (Button::Back, t("menu.seed.back")),
+    fn draw_buttons(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
+        let shown = [
+            (
+                Button::Continue,
+                button::Button::new(Button::Continue.word()),
+            ),
+            (
+                Button::Back,
+                button::Button::with_key(Nav::Back, Button::Back.word()),
+            ),
         ];
-        let texts: Vec<(Button, String)> = labels
-            .iter()
-            .map(|(button, label)| {
-                let focused = self.stop() == Stop::Button(*button);
-                (*button, format!("{} [ {label} ]", marker(ctx, focused)))
-            })
-            .collect();
-        let widths: Vec<u16> = texts.iter().map(|(_, text)| columns_of(text)).collect();
-        let gap_width = columns_of(BUTTON_GAP);
-        let total = widths.iter().sum::<u16>() + gap_width;
-        let mut x = area.x + area.width.saturating_sub(total) / 2;
+        let widths = shown.each_ref().map(|(_, button)| button.width());
+        let places = button::place(area, &[&widths], BUTTON_GAP);
         self.buttons.clear();
-        for ((button, _), width) in texts.iter().zip(&widths) {
-            self.buttons
-                .push((*button, Rect::new(x, area.y, *width, 1)));
-            x = x.saturating_add(width + gap_width);
+        for ((id, button), rect) in shown.into_iter().zip(places) {
+            let focus = button::Focus::given(self.stop() == Stop::Button(id));
+            button.draw(frame, rect, focus, Ground::Screen, ctx);
+            self.buttons.push((id, rect));
         }
-        let spans: Vec<Span> = texts
-            .iter()
-            .enumerate()
-            .flat_map(|(index, (button, text))| {
-                let gap = if index == 0 { "" } else { BUTTON_GAP };
-                let focused = self.stop() == Stop::Button(*button);
-                [
-                    Span::raw(gap),
-                    Span::styled(text.clone(), button_style(ctx, focused && !muted)),
-                ]
-            })
-            .collect();
-        frame.render_widget(
-            Paragraph::new(Line::from(spans)).alignment(Alignment::Center),
-            area,
-        );
     }
 }
 

@@ -46,14 +46,14 @@ fn banner_is_shown_once_with_no_modal_and_old_settings_show_it() {
 fn keyboard_focuses_banner_without_colour_and_yes_turns_low_vision_on_and_saves() {
     let mut h = Harness::new();
     h.press(KeyCode::Right);
-    let yes_text = format!("► [ {} ]", t("menu.low_vision.yes"));
+    let yes_text = format!("► {} ◄", t("menu.low_vision.yes"));
     let (col, row) = h.find(&yes_text).expect("focused Yes button has ►");
     let cell = &h.terminal.backend().buffer()[(col + 2, row)];
     assert!(cell.modifier.contains(Modifier::REVERSED));
     assert!(cell.modifier.contains(Modifier::BOLD));
 
     h.press(KeyCode::Right);
-    let not_now_text = format!("► [ {} ]", t("menu.low_vision.not_now"));
+    let not_now_text = format!("► {} ◄", t("menu.low_vision.not_now"));
     assert!(h.text().contains(&not_now_text));
 
     h.press(KeyCode::Left);
@@ -185,8 +185,8 @@ fn banner_fits_at_both_reference_sizes_across_all_nine_locales_and_ascii() {
 #[test]
 fn banner_is_reachable_by_down_tab_and_shift_tab_and_esc_leaves_it() {
     let mut h = Harness::new();
-    let yes_focused = format!("► [ {} ]", t("menu.low_vision.yes"));
-    let not_now_focused = format!("► [ {} ]", t("menu.low_vision.not_now"));
+    let yes_focused = format!("► {} ◄", t("menu.low_vision.yes"));
+    let not_now_focused = format!("► {} ◄", t("menu.low_vision.not_now"));
 
     for _ in 0..7 {
         h.press(KeyCode::Down);

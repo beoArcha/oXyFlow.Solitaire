@@ -7,14 +7,35 @@ use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::{CHOICES, Choice, LIST_FOOTER, OPTIONS_FOOTER, Page, SeedScreen};
+use super::{CHOICES, Choice, Page, SeedScreen};
+use crate::action::Nav;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
-use crate::screens::main_menu::seed_levels;
+use crate::screens::main_menu::{OPEN_KEY, seed_levels};
 use crate::theme::Token;
-use crate::widgets::footer::{self, KeyHint};
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::heading::draw_screen_title;
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 use crate::widgets::menu_list::{Highlight, MenuList, Row};
+
+/// Localization key of what Enter does where it starts a game.
+const PLAY_KEY: &str = "menu.footer.play";
+
+/// The keys of a page with `rows` rows, whose focused row Enter answers with `press`.
+fn key_line(rows: usize, press: Option<&str>) -> KeyLine {
+    let mut line = KeyLine::default();
+    if rows > 1 {
+        line = line
+            .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
+            .may_drop();
+    }
+    if let Some(label) = press {
+        line = line.one(Nav::Select, &t(label));
+    }
+    line.one(Nav::Back, &t("help.action.back"))
+        .one(Nav::Help, &t("help.action.help"))
+}
 
 /// The title, the prompt and the message above and below a list.
 struct Heading<'a> {
@@ -51,7 +72,7 @@ impl SeedScreen {
             .unwrap_or_default();
         match &mut self.page {
             Page::Typing(field) => {
-                field.draw(frame, area, ctx, &title, self.other_pane_focused);
+                self.footer = field.draw(frame, area, ctx, &title, self.other_pane_focused);
                 #[cfg(feature = "dev")]
                 crate::trace::record(
                     crate::trace::TraceEntry::new(
@@ -76,7 +97,12 @@ impl SeedScreen {
                     prompt: &prompt,
                     notice: &reason,
                 };
-                self.draw_list(frame, area, ctx, &heading, &rows, &OPTIONS_FOOTER);
+                let press = match CHOICES.get(self.list.focus()) {
+                    Some(Choice::Levels) if refusal.is_some() => None,
+                    Some(Choice::Random) => Some(PLAY_KEY),
+                    Some(Choice::Levels | Choice::Type | Choice::Played) | None => Some(OPEN_KEY),
+                };
+                self.draw_list(frame, area, ctx, &heading, &rows, press);
             }
             Page::Played => {
                 let rows = self.played.rows();
@@ -86,7 +112,8 @@ impl SeedScreen {
                     prompt: &prompt,
                     notice: &notice,
                 };
-                self.draw_list(frame, area, ctx, &heading, &rows, &LIST_FOOTER);
+                let press = (!rows.is_empty()).then_some(PLAY_KEY);
+                self.draw_list(frame, area, ctx, &heading, &rows, press);
             }
             Page::Levels(entries) => {
                 let rows = seed_levels::rows(entries);
@@ -96,7 +123,8 @@ impl SeedScreen {
                     prompt: &prompt,
                     notice: &notice,
                 };
-                self.draw_list(frame, area, ctx, &heading, &rows, &LIST_FOOTER);
+                let press = (!rows.is_empty()).then_some(PLAY_KEY);
+                self.draw_list(frame, area, ctx, &heading, &rows, press);
             }
         }
     }
@@ -108,11 +136,10 @@ impl SeedScreen {
         ctx: &ViewCtx<'_>,
         heading: &Heading<'_>,
         rows: &[Row],
-        keys: &[KeyHint],
+        press: Option<&str>,
     ) {
         let list_height = MenuList::height(rows).max(1);
         let [
-            _,
             title_area,
             _,
             prompt_area,
@@ -123,9 +150,8 @@ impl SeedScreen {
             _,
             footer_area,
         ] = Layout::vertical([
+            Constraint::Length(1),
             Constraint::Fill(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
             Constraint::Length(1),
             Constraint::Length(1),
             Constraint::Length(list_height),
@@ -135,12 +161,7 @@ impl SeedScreen {
             Constraint::Length(1),
         ])
         .areas(area);
-        draw_line(
-            frame,
-            title_area,
-            heading.title,
-            ctx.theme.style(Token::Accent, Token::Background),
-        );
+        draw_screen_title(frame, title_area, heading.title, ctx);
         draw_line(frame, prompt_area, heading.prompt, ctx.theme.base());
         if rows.is_empty() {
             draw_line(
@@ -163,14 +184,7 @@ impl SeedScreen {
             heading.notice,
             ctx.theme.style(Token::TextMuted, Token::Background),
         );
-        self.footer = footer::draw(
-            frame,
-            footer_area,
-            &footer::key_segments(keys),
-            Alignment::Center,
-            footer::key_style(ctx),
-            ctx,
-        );
+        self.footer = key_line(rows.len(), press).draw(frame, footer_area, Ground::Screen, ctx);
     }
 }
 

@@ -123,7 +123,7 @@ fn up_from_selector_wraps_to_quit_when_banner_absent_or_banner_first() {
     assert!(
         focused(&mut fresh)
             .as_deref()
-            .is_some_and(|text| text.starts_with("[ "))
+            .is_some_and(|text| text.starts_with("Yes ◄"))
     );
     fresh.press(KeyCode::Up);
     assert_eq!(focused(&mut fresh).as_deref(), Some(QUIT));
@@ -154,7 +154,7 @@ fn the_tab_hint_shows_only_while_tab_goes_straight_to_the_language() {
     let mut h = Harness::new();
     assert!(!h.text().contains(TAB_HINT), "Tab goes to the offer first");
     h.press(KeyCode::Tab);
-    assert!(focused(&mut h).is_some_and(|text| text.starts_with("[ Yes ]")));
+    assert!(focused(&mut h).is_some_and(|text| text.starts_with("Yes ◄")));
     assert!(!h.text().contains(TAB_HINT));
     h.press(KeyCode::Tab);
     assert!(h.text().contains(TAB_HINT));
@@ -212,9 +212,9 @@ fn tab_into_the_seed_entry_moves_from_the_field_to_the_buttons_and_back() {
     let mut h = seed_entry();
     assert!(focused(&mut h).is_some_and(|text| text.starts_with("[ _")));
     h.press(KeyCode::Tab);
-    assert!(focused(&mut h).is_some_and(|text| text.starts_with("[ Continue ]")));
+    assert!(focused(&mut h).is_some_and(|text| text.starts_with("Continue ◄")));
     h.press(KeyCode::Tab);
-    assert_eq!(focused(&mut h).as_deref(), Some("[ Back ]"));
+    assert_eq!(focused(&mut h).as_deref(), Some("Esc: Back ◄"));
     h.press(KeyCode::Tab);
     assert!(focused(&mut h).is_some_and(|text| text.starts_with("[ _")));
 }
@@ -223,7 +223,7 @@ fn tab_into_the_seed_entry_moves_from_the_field_to_the_buttons_and_back() {
 fn shift_tab_from_the_field_wraps_to_back() {
     let mut h = seed_entry();
     h.press(KeyCode::BackTab);
-    assert_eq!(focused(&mut h).as_deref(), Some("[ Back ]"));
+    assert_eq!(focused(&mut h).as_deref(), Some("Esc: Back ◄"));
 }
 
 #[test]
@@ -287,9 +287,9 @@ fn left_and_right_switch_between_the_two_buttons() {
     let mut h = seed_entry();
     h.press(KeyCode::Tab);
     h.press(KeyCode::Right);
-    assert_eq!(focused(&mut h).as_deref(), Some("[ Back ]"));
+    assert_eq!(focused(&mut h).as_deref(), Some("Esc: Back ◄"));
     h.press(KeyCode::Left);
-    assert!(focused(&mut h).is_some_and(|text| text.starts_with("[ Continue ]")));
+    assert!(focused(&mut h).is_some_and(|text| text.starts_with("Continue ◄")));
 }
 
 #[test]
@@ -309,6 +309,6 @@ fn the_seed_entry_marks_its_focus_in_ascii_and_in_polish() {
     assert!(h.text().contains("> [ _"));
     h.press(KeyCode::Tab);
     let continue_label = crate::i18n::t("menu.seed.continue").into_owned();
-    assert!(h.text().contains(&format!("> [ {continue_label} ]")));
+    assert!(h.text().contains(&format!("> {continue_label} <")));
     assert!(!h.text().contains('►'));
 }

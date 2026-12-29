@@ -10,14 +10,13 @@ mod input;
 #[cfg(feature = "dev")]
 mod targets;
 
-use super::OPEN_KEY;
 use super::seed::{SeedField, Step};
 use super::seed_levels::{LevelSeed, Lookup};
 use super::seed_played::Played;
-use crate::action::{Action, Nav};
+use crate::action::Action;
 use crate::i18n::t;
 use crate::storage::GameRecord;
-use crate::widgets::footer::{FooterMap, KeyHint};
+use crate::widgets::footer::FooterMap;
 use crate::widgets::menu_list::MenuList;
 use oxysol_core::curated;
 use oxysol_core::{GameFamily, GameOptions, Variant};
@@ -53,25 +52,6 @@ enum Choice {
 
 /// The entries of the options page, in the order they are listed.
 const CHOICES: [Choice; 4] = [Choice::Type, Choice::Played, Choice::Random, Choice::Levels];
-
-/// Localization key of the footer hint that goes back.
-const BACK_KEY: &str = "help.action.back";
-
-/// The hint of the help window. The typing page has none: there `?` is text of the seed field.
-const HELP_HINT: KeyHint = (Action::Nav(Nav::Help), "help.action.help");
-
-/// The key line of the options page.
-const OPTIONS_FOOTER: [KeyHint; 3] = [
-    (Action::Nav(Nav::Select), OPEN_KEY),
-    (Action::Nav(Nav::Back), BACK_KEY),
-    HELP_HINT,
-];
-/// The key line of a list page.
-const LIST_FOOTER: [KeyHint; 3] = [
-    (Action::Nav(Nav::Select), "menu.footer.play"),
-    (Action::Nav(Nav::Back), BACK_KEY),
-    HELP_HINT,
-];
 
 const NO_PLAYED_KEY: &str = "menu.seed.played_none";
 const LEVELS_STANDARD_KEY: &str = "menu.seed.levels_standard_only";
@@ -257,15 +237,12 @@ impl SeedScreen {
 
     /// The footer button under `cell`, if any.
     pub fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
-        self.clickable_footer()?.action_at(cell)
+        self.footer.action_at(cell)
     }
 
-    /// The footer whose buttons take clicks; the typing page has its own key line instead.
-    pub(crate) fn clickable_footer(&self) -> Option<&FooterMap> {
-        match self.page {
-            Page::Typing(_) => None,
-            Page::Options | Page::Played | Page::Levels(_) => Some(&self.footer),
-        }
+    #[cfg(feature = "dev")]
+    pub(crate) fn dev_footer(&self) -> &FooterMap {
+        &self.footer
     }
 
     /// The message under the options: a notice of the last key, or `refusal`, the reason why the

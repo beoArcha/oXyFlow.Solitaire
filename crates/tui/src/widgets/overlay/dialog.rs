@@ -251,11 +251,7 @@ pub fn draw_lines(frame: &mut Frame, area: Rect, lines: &[String], ctx: &ViewCtx
 /// Draws each button in its rectangle.
 pub fn draw_buttons(frame: &mut Frame, geometry: &Geometry, buttons: &[Button], ctx: &ViewCtx<'_>) {
     for (button, rect) in buttons.iter().zip(&geometry.buttons) {
-        let focus = if button.focused {
-            button::Focus::Here
-        } else {
-            button::Focus::Elsewhere
-        };
+        let focus = button::Focus::given(button.focused);
         button.face.draw(frame, *rect, focus, Ground::Window, ctx);
     }
 }

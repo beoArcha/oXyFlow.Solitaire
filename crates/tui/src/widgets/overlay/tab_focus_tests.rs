@@ -6,7 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use crate::Modal;
-use crate::action::Screen;
+use crate::action::{BoardCommand, Screen};
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::dialog::DialogRequest;
 use crate::glyphs::is_wgl4;
@@ -14,7 +14,7 @@ use crate::i18n::{self, Locale, t};
 use crate::screens::Effect;
 use crate::settings::{ColorVision, DockSide, GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
-use crate::test_support::{Harness, close_label};
+use crate::test_support::{Harness, close_label, close_label_of};
 use crate::theme::ThemeId;
 use crate::widgets::overlay::TextDialog;
 
@@ -243,7 +243,7 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
 #[test]
 fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
     i18n::set_locale(Locale::EnUs);
-    let close = close_label();
+    let close = close_label_of(BoardCommand::Options);
     for unicode in [true, false] {
         let mut h = harness(
             ThemeId::Dark,

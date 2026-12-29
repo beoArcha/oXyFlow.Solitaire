@@ -17,10 +17,8 @@ not_yet = "Nog niet"
 back = "Terug"
 
 [footer]
-scroll = "{up} {down} Scrollen"
 button = "Knop"
 list = "Lijst"
-back = "Terug"
 
 [notice]
 earned = "Prestatie: {name}"

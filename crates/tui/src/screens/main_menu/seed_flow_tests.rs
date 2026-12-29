@@ -7,11 +7,12 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, 
 
 use crate::action::Screen;
 use crate::game_ui::variant_label_key;
-use crate::i18n::{Locale, set_locale, t, t_keys, tf};
+use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::Input;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN};
+use crate::widgets::controls::keys::labelled;
 use oxysol_core::curated::{self, Difficulty};
 use oxysol_core::{GameOptions, StockPasses, Variant, YukonRules};
 
@@ -136,7 +137,7 @@ fn a_click_on_the_field_gives_it_the_focus_back_without_starting_the_game() {
         h.type_char(c);
     }
     h.press(KeyCode::Tab);
-    assert!(h.text().contains("[ Continue ]"));
+    assert!(h.text().contains("► Continue ◄"));
     let (column, row) = h.find("123").unwrap_or_default();
     h.click(column, row);
     let text = h.text();
@@ -274,7 +275,7 @@ fn every_seed_page_fits_in_every_locale_at_100_by_30_and_100_by_60() {
             h.press(KeyCode::Enter);
             let text = h.text();
             assert!(
-                text.contains(&t_keys("menu.seed.keys")),
+                text.contains(&labelled("Enter", &t("menu.seed.continue"))),
                 "{locale:?} {height}\n{text}"
             );
             set_locale(Locale::EnUs);

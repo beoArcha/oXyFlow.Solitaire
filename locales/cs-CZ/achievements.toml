@@ -17,10 +17,8 @@ not_yet = "Zatím ne"
 back = "Zpět"
 
 [footer]
-scroll = "{up} {down} Posun"
 button = "Tlačítko"
 list = "Seznam"
-back = "Zpět"
 
 [notice]
 earned = "Úspěch: {name}"

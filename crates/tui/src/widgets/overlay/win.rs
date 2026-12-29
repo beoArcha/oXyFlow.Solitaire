@@ -163,13 +163,7 @@ pub(super) fn draw(
     dialog::draw_box(frame, &layout.geometry, &t(WIN_TITLE_KEY), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
     draw_picture(frame, &layout, dialog, ctx);
-    let focus_on = |index: usize| {
-        if *focus == index {
-            button::Focus::Here
-        } else {
-            button::Focus::Elsewhere
-        }
-    };
+    let focus_on = |index: usize| button::Focus::given(*focus == index);
     let ground = Ground::Window;
     if win.sound_controls_active() {
         draw_slider_row(
