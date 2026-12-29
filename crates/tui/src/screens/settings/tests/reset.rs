@@ -118,7 +118,7 @@ fn footer_reset_button_is_clickable_and_resets_the_focused_row() {
     focus_in_tab(&mut h, Tab::Popular, Field::Theme);
     h.press(KeyCode::Right);
     assert_eq!(h.app.settings().theme, ThemeId::Light);
-    let label = format!("Backspace {}", t("settings.footer.reset_row"));
+    let label = format!("Backspace: {}", t("settings.footer.reset_row"));
     let (col, row) = h.find(&label).expect("footer reset button");
     h.click(col, row);
     assert_eq!(h.app.settings().theme, ThemeId::Dark);

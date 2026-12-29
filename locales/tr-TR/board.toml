@@ -273,7 +273,7 @@ win_deal = "Bu el: {level}. Yaklaşık {moves} hamlelik bir kazanç bulundu."
 win_here = "Buradan, {level}. Yaklaşık {moves} hamlelik bir kazanç bulundu."
 level_note = "Düzey bu kazancı aynı kurallarla oynanan başka ellerin kazançlarıyla karşılaştırır: çözücünün ne kadar aradığı, kazancın ne kadar uzun olduğu ve yalnızca ipuçlarının kazandırıp kazandırmadığı. Daha kısa bir kazanç olabilir. Kazanılabilir eli çok az olan kuralların düzeyi yoktur. Düzey ile hamle sayısı arasında geçmek için yeniden {key} tuşuna basın."
 new_game = "yeni oyun"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Yeni oyun"
 rules = "nasıl oynanır"
 help = "tüm tuşlar"
 

@@ -274,7 +274,7 @@ win_deal = "To rozdanie: {level}. Znaleziono wygraną w około {moves} ruchach."
 win_here = "Stąd, {level}. Znaleziono wygraną w około {moves} ruchach."
 level_note = "Poziom porównuje tę wygraną z wygranymi innych rozdań według tych samych zasad: ile solver szukał, jak długa jest wygrana i czy same podpowiedzi wygrywają. Może istnieć krótsza wygrana. Zasady ze zbyt małą liczbą rozdań do wygrania nie mają oceny. Naciśnij {key} ponownie, aby przełączyć między poziomem a liczbą ruchów."
 new_game = "nowa gra"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Nowa gra"
 rules = "jak grać"
 help = "wszystkie klawisze"
 

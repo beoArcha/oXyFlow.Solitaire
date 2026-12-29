@@ -22,6 +22,7 @@ mod guide;
 mod hint_knowledge;
 mod hints;
 mod interface;
+mod key_line_fit;
 mod language;
 mod list_stays;
 mod low_vision;

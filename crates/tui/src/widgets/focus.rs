@@ -3,10 +3,7 @@
 //! The focused element has a marker in front of it and, for buttons, reverse video, so the focus
 //! is visible without color.
 
-use ratatui::style::{Modifier, Style};
-
 use crate::action::Nav;
-use crate::theme::Token;
 use crate::view::ViewCtx;
 
 /// Direction of a Tab press: `Some(true)` for Tab, `Some(false)` for Shift+Tab, `None` for any
@@ -48,16 +45,6 @@ pub const fn step(index: usize, len: usize, forward: bool) -> usize {
 /// else a blank of the same width so that the labels stay in one column.
 pub fn marker(ctx: &ViewCtx<'_>, focused: bool) -> &'static str {
     if focused { ctx.glyphs.focus_left } else { " " }
-}
-
-/// The style of a button: Accent on Background, reversed while it has the focus.
-pub fn button_style(ctx: &ViewCtx<'_>, focused: bool) -> Style {
-    let style = ctx.theme.style(Token::Accent, Token::Background);
-    if focused {
-        style.add_modifier(Modifier::REVERSED)
-    } else {
-        style
-    }
 }
 
 /// The text after the first focus marker on the screen, trimmed: what the focused element shows.

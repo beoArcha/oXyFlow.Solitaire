@@ -272,7 +272,7 @@ win_deal = "Pembagian ini: {level}. Ditemukan kemenangan dalam sekitar {moves} l
 win_here = "Dari sini, {level}. Ditemukan kemenangan dalam sekitar {moves} langkah."
 level_note = "Tingkat membandingkan kemenangan ini dengan kemenangan pembagian lain dengan aturan yang sama: seberapa banyak solver mencari, seberapa panjang kemenangannya, dan apakah petunjuk saja bisa menang. Mungkin ada kemenangan yang lebih pendek. Aturan dengan terlalu sedikit pembagian yang bisa dimenangkan tidak diberi tingkat. Tekan {key} lagi untuk beralih antara tingkat dan jumlah langkah."
 new_game = "game baru"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Game baru"
 rules = "cara bermain"
 help = "semua tombol"
 

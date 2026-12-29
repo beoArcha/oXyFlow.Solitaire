@@ -273,7 +273,7 @@ win_deal = "Questa partita: {level}. È stata trovata una vittoria in circa {mov
 win_here = "Da qui, {level}. È stata trovata una vittoria in circa {moves} mosse."
 level_note = "Il livello confronta questa vittoria con quelle di altre partite con le stesse regole: quanto ha cercato il risolutore, quanto è lunga la vittoria e se i suggerimenti da soli vincono. Può esserci una vittoria più corta. Le regole con troppo poche partite vincibili non hanno un livello. Premi di nuovo {key} per passare dal livello al numero di mosse."
 new_game = "nuova partita"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Nuova partita"
 rules = "come giocare"
 help = "tutti i tasti"
 

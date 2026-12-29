@@ -306,15 +306,14 @@ playing = "Tocando: {title} ({genre}, {index} de {count})"
 
 [footer]
 change = "Mudar"
-arrows = "{arrows} Mudar"
-tabs = "{prev} / {next}: aba"
 
 toggle = "Ligado/Desligado"
 listen = "Ouvir"
 stop = "Parar"
-editing = "Enter: aplicar  Esc: cancelar"
 open = "Abrir"
 reset_row = "Padrão"
+apply = "Aplicar"
+cancel = "Cancelar"
 
 [graphics]
 title = "Verificação gráfica"

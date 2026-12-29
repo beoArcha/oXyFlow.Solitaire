@@ -35,9 +35,7 @@ fn enter_key(state: &PlayerWindow, focus: Focus) -> Option<&'static str> {
 pub(super) fn key_line(state: &PlayerWindow, focus: Focus) -> KeyLine {
     let line = KeyLine::default();
     let line = match focus {
-        Focus::Timbre if state.available => {
-            line.several(&[Nav::Left, Nav::Right, Nav::Select], &t(CHANGE_KEY))
-        }
+        Focus::Timbre if state.available => line.sideways_and_enter(&t(CHANGE_KEY)),
         Focus::Sound if state.available => line.several(&[Nav::Left, Nav::Right], &t(CHANGE_KEY)),
         Focus::Timbre | Focus::Sound | Focus::List | Focus::Button(_) => line,
     };

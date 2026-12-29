@@ -6,8 +6,10 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::*;
 use crate::Modal;
+use crate::caps::ColorDepth;
 use crate::layout::{BOARD_MIN_WIDTH, STANDARD_MIN_WIDTH, chrome_panels_for};
 use crate::settings::Settings;
+use crate::theme::Theme;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 12345;
@@ -95,29 +97,32 @@ fn docked_help_focus_keeps_the_picked_run_and_its_targets_marked() {
     );
 }
 
+/// Whether the entry with the focus marker also has the style of the focus.
+fn marked_entry_has_the_focus_style(h: &mut Harness) -> bool {
+    let (column, row) = h.find("►• Turn stock").expect("the entry has the marker");
+    let theme = Theme::new(h.app.settings().theme, ColorDepth::TrueColor);
+    let style = h.terminal.backend().buffer()[(column + 3, row)].style();
+    style.bg == theme.focus().bg
+}
+
 #[test]
-fn docked_help_focus_hides_the_moves_panel_entry_focus_and_f6_restores_it() {
+fn docked_help_focus_leaves_the_moves_panel_entry_its_marker_and_f6_restores_its_style() {
     let mut h = shown((200, 60), true, true);
     focus_panel(&mut h);
-    assert!(h.text().contains("►• Turn stock"), "the entry is focused");
+    assert!(
+        marked_entry_has_the_focus_style(&mut h),
+        "the entry is focused"
+    );
 
     h.type_char('?');
     h.type_char('d');
     h.press(KeyCode::F(6));
-    let text = h.text();
-    assert!(
-        text.contains("• Turn stock"),
-        "the panel is still drawn:\n{text}"
-    );
-    assert!(
-        !text.contains("►• Turn stock"),
-        "no entry keeps the focus marker:\n{text}"
-    );
+    assert!(!marked_entry_has_the_focus_style(&mut h), "{}", h.text());
     assert_eq!(board(&h).panel_focus, Some(0));
 
     h.press(KeyCode::F(6));
     assert!(
-        h.text().contains("►• Turn stock"),
+        marked_entry_has_the_focus_style(&mut h),
         "the same entry is focused again"
     );
     assert_eq!(board(&h).panel_focus, Some(0));

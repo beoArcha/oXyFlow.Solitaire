@@ -13,8 +13,6 @@ use ratatui::layout::Rect;
 
 use super::{Effect, ViewCtx};
 use crate::action::Action;
-#[cfg(test)]
-use crate::action::GameSelectCommand;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
@@ -126,14 +124,6 @@ pub(crate) struct DevGameSelect {
     pub focus_index: Option<usize>,
     pub variant: Option<Variant>,
     pub label: Option<String>,
-}
-
-/// The search field while no text can be typed: a button.
-#[cfg(test)]
-fn closed_search_field() -> String {
-    let word = t("menu.search.label");
-    let label = crate::widgets::controls::keys::keyed(GameSelectCommand::Search, &word);
-    format!("[ {label} ]")
 }
 
 #[cfg(test)]

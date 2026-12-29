@@ -306,15 +306,14 @@ playing = "Spelar: {title} ({genre}, {index} av {count})"
 
 [footer]
 change = "Ändra"
-arrows = "{arrows} Ändra"
-tabs = "{prev} / {next}: flik"
 
 toggle = "På/Av"
 listen = "Lyssna"
 stop = "Stoppa"
-editing = "Enter: tillämpa  Esc: avbryt"
 open = "Öppna"
 reset_row = "Standard"
+apply = "Tillämpa"
+cancel = "Avbryt"
 
 [graphics]
 title = "Grafikkontroll"

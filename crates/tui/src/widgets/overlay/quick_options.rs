@@ -271,7 +271,7 @@ fn key_line(state: &QuickOptions) -> KeyLine {
     }
     let change = t("settings.footer.change");
     if state.aid().is_some() {
-        line.several(&[Nav::Left, Nav::Right, Nav::Select], &change)
+        line.sideways_and_enter(&change)
     } else if state.audio_available {
         line.several(&[Nav::Left, Nav::Right], &change)
             .one(Nav::Select, &t("settings.footer.toggle"))

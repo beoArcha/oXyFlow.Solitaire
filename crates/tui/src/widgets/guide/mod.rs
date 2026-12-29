@@ -20,13 +20,14 @@ pub(in crate::widgets) use self::title::draw_titled_frame;
 use self::fit::{Part, stacked};
 use oxysol_core::{GameOptions, Variant};
 use ratatui::buffer::Buffer;
-use ratatui::layout::{Alignment, Rect};
+use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::symbols::border;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Widget};
 
-use super::footer::{self, Segment};
+use super::controls::Ground;
+use super::controls::button::Focus;
 use crate::action::{BoardCommand, BoardInput};
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
@@ -173,9 +174,7 @@ pub fn draw(buf: &mut Buffer, area: Rect, guide: &Guide<'_>, ctx: &ViewCtx<'_>) 
     crate::trace::record_lines("guide_panel", top, &game);
     Paragraph::new(game).render(top, buf);
     if let Some(rect) = new_game::button(area) {
-        let segments = [Segment::button(BoardCommand::NewGame, new_game::text())];
-        let base = ctx.theme.style(Token::Text, Token::Surface);
-        footer::draw_to(buf, rect, &segments, Alignment::Left, base, ctx);
+        new_game::control().draw_to(buf, rect, Focus::Elsewhere, Ground::Window, ctx);
     }
     if rule + 1 >= last {
         #[cfg(feature = "dev")]

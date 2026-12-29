@@ -125,6 +125,25 @@ fn docked_help_focused_over_board_avoids_dual_active_focus() {
 }
 
 #[test]
+fn the_moves_panel_is_no_primary_pane_beside_docked_help_that_has_the_keys() {
+    let mut h = Headless::new(config(200, 60)).unwrap();
+    on_board(&mut h);
+    for _ in 0..6 {
+        h.step(key(KeyCode::Right)).unwrap();
+    }
+    h.step(key(KeyCode::Tab)).unwrap();
+    assert_eq!(pane(&h, "moves_panel"), Some(true));
+    dock_help(&mut h);
+    h.step(key(KeyCode::F(6))).unwrap();
+    assert_eq!(pane(&h, "moves_panel"), Some(false));
+    assert!(
+        !has_code(&h, LintCode::DualActiveFocus),
+        "{:?}",
+        h.warnings()
+    );
+}
+
+#[test]
 fn the_focused_moves_panel_is_the_only_primary_pane() {
     let mut h = Headless::new(config(200, 60)).unwrap();
     on_board(&mut h);

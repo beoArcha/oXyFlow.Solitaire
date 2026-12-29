@@ -2,9 +2,10 @@
 //! the same width, so nothing moves with the focus. `( Yes )` cannot be used now.
 
 use ratatui::Frame;
+use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::text::Line;
-use ratatui::widgets::Paragraph;
+use ratatui::widgets::{Paragraph, Widget};
 
 use super::Ground;
 use super::keys::{labelled, names};
@@ -109,6 +110,18 @@ impl Button {
         ground: Ground,
         ctx: &ViewCtx<'_>,
     ) {
+        self.draw_to(frame.buffer_mut(), rect, focus, ground, ctx);
+    }
+
+    /// Like [`Button::draw`] but writes directly to `buf`.
+    pub fn draw_to(
+        &self,
+        buf: &mut Buffer,
+        rect: Rect,
+        focus: Focus,
+        ground: Ground,
+        ctx: &ViewCtx<'_>,
+    ) {
         let label = self.label();
         let (shown, focus) = if ctx.keys_covered {
             (
@@ -123,7 +136,9 @@ impl Button {
             Focus::Waiting | Focus::Elsewhere => ctx.theme.style(Token::Accent, ground.token()),
         };
         let line = Line::styled(framed(&shown, focus, ctx), style);
-        frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), rect);
+        Paragraph::new(line)
+            .alignment(Alignment::Center)
+            .render(rect, buf);
     }
 
     /// Draws the button as one that cannot be used now, centred in the `rect` it has when it can.

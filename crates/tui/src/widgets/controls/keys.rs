@@ -10,7 +10,7 @@ use ratatui::widgets::Paragraph;
 
 use super::Ground;
 use super::button::row_width;
-use crate::action::Action;
+use crate::action::{Action, Nav};
 use crate::i18n::tf;
 use crate::input::{key_beside_text, primary_key};
 use crate::text::columns_of;
@@ -74,6 +74,8 @@ pub fn note_columns(note: &str) -> u16 {
 pub struct KeyLine {
     entries: Vec<Segment>,
     droppable: usize,
+    /// The place of an entry, and its shorter form for a line that is too narrow.
+    shorter: Option<(usize, Segment)>,
 }
 
 impl KeyLine {
@@ -92,6 +94,21 @@ impl KeyLine {
     /// Adds keys that share one label. They differ in what they do, so a click does nothing.
     pub fn several<A: Into<Action> + Copy>(self, actions: &[A], label: &str) -> Self {
         self.push(names(actions), label, None)
+    }
+
+    /// Adds Left and Right with Enter, which all change a value. A click on `Enter` and the label does
+    /// what Enter does; `Left/Right` before them is no mouse target, and gives way where the line is too
+    /// narrow, because the arrows around the value show these two keys.
+    pub fn sideways_and_enter(mut self, label: &str) -> Self {
+        let enter = Action::Nav(Nav::Select);
+        let alone = Self::default().one(enter, label).entries.pop();
+        self.shorter = alone.map(|entry| (self.entries.len(), entry));
+        self = self.several(&[Nav::Left, Nav::Right, Nav::Select], label);
+        if let (Some(entry), Some(name)) = (self.entries.pop(), primary_key(enter)) {
+            let target = entry.text.find(&name).unwrap_or_default();
+            self.entries.push(entry.with_target(enter, target));
+        }
+        self
     }
 
     fn push(mut self, keys: Option<String>, label: &str, action: Option<Action>) -> Self {
@@ -141,7 +158,7 @@ impl KeyLine {
     /// Draws the line in `row` with `note` at the right end. The line is centred in the whole row
     /// while both fit and moves left otherwise. Returns its mouse targets.
     pub fn draw_beside(
-        self,
+        mut self,
         frame: &mut Frame,
         row: Rect,
         note: &str,
@@ -152,6 +169,12 @@ impl KeyLine {
         let right = Paragraph::new(Line::styled(note, base)).alignment(Alignment::Right);
         frame.render_widget(right, row);
         let room = row.width.saturating_sub(note_columns(note));
+        if self.least_width() > room
+            && let Some((place, entry)) = self.shorter.take()
+            && let Some(whole) = self.entries.get_mut(place)
+        {
+            *whole = entry;
+        }
         let segments = footer::fit_row(self.entries, self.droppable, room, SEGMENT_GAP);
         let width: u16 = segments.iter().map(|part| columns_of(&part.text)).sum();
         let centred = row.width.saturating_sub(width) / 2;

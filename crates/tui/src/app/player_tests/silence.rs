@@ -4,9 +4,9 @@
 use super::*;
 use crate::action::SettingsCommand;
 use crate::i18n::t;
-use crate::input::primary_key;
 use crate::settings::{CelebrationChoice, CelebrationFamily};
 use crate::test_doubles::winter_win_pieces;
+use crate::widgets::controls::keys::keyed;
 
 fn music_on() -> Settings {
     let mut settings = Settings::default();
@@ -138,11 +138,7 @@ fn a_lost_device_ends_the_piece_and_the_reason_stands_in_its_place() {
 #[test]
 fn the_row_shows_no_listen_button() {
     let mut player = Player::on_row(music_on(), TRUE_COLOR, AudioStatus::Ready, sound_pieces());
-    let listen = format!(
-        "{} {}",
-        primary_key(SettingsCommand::Listen).unwrap_or_default(),
-        t("settings.footer.listen")
-    );
+    let listen = keyed(SettingsCommand::Listen, &t("settings.footer.listen"));
     assert!(!player.has_line(&listen));
     assert!(player.has_line(&t("settings.desc.player")));
 }

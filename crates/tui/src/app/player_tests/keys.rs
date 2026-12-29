@@ -7,6 +7,7 @@ use crate::action::{Nav, SettingsCommand};
 use crate::i18n::{Locale, t};
 use crate::input::primary_key;
 use crate::test_support::{PLAIN, close_label};
+use crate::text::columns_of;
 use crate::widgets::controls::keys::keyed;
 
 const FOCUS_PLACES: usize = 7;
@@ -361,4 +362,18 @@ fn a_click_on_the_key_line_does_what_the_key_does() {
     player.click_text(&keyed(Nav::Select, &t("settings.player.play")));
     assert_eq!(player.playing().as_deref(), Some(FIRST));
     assert_eq!(focus_place(&player), 0);
+}
+
+#[test]
+fn under_the_quit_question_the_style_row_does_not_name_its_key() {
+    let mut player = Player::open();
+    let name = t("settings.row.sound_style");
+    let row = keyed(SettingsCommand::Timbre, &name);
+    let (column, line) = player.h.find(&row).expect("the row names its key");
+    let shift = columns_of(&row) - columns_of(&name);
+    player.h.type_char('q');
+    assert_eq!(player.h.find(&row), None, "{}", player.h.text());
+    assert_eq!(player.h.find(&name), Some((column + shift, line)));
+    player.h.press(KeyCode::Esc);
+    assert_eq!(player.h.find(&row), Some((column, line)));
 }

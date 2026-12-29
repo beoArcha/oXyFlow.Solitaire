@@ -107,7 +107,7 @@ fn corner_row(h: &mut Harness, wide: bool) -> String {
     if wide {
         h.lines()
             .into_iter()
-            .find(|line| line.contains("Game") && line.contains("new game"))
+            .find(|line| line.contains("Game") && line.contains("New game"))
             .expect("the Game compartment heading row")
     } else {
         header_line(h)

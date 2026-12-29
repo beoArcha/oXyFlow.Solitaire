@@ -132,7 +132,7 @@ position = "{from}-{to} / {total}"
 keys = "Tombol"
 rules = "Aturan"
 command_line = "Baris perintah"
-next = "Tab berikutnya"
+next = "Tab lain"
 
 [key]
 up = "Atas"

@@ -274,7 +274,7 @@ win_deal = "Toto rozdání: {level}. Byla nalezena výhra v přibližně {moves}
 win_here = "Odsud, {level}. Byla nalezena výhra v přibližně {moves} tazích."
 level_note = "Úroveň porovnává tuto výhru s výhrami jiných rozdání podle stejných pravidel: kolik řešitel hledal, jak dlouhá výhra je a zda vyhrají samotné rady. Kratší výhra může existovat. Pravidla s příliš málo vyhratelnými rozdáními nemají hodnocení. Dalším stiskem {key} přepnete mezi úrovní a počtem tahů."
 new_game = "nová hra"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Nová hra"
 rules = "jak hrát"
 help = "všechny klávesy"
 

@@ -273,7 +273,7 @@ win_deal = "Esta partida: {level}. Foi encontrada uma vitória em cerca de {move
 win_here = "Daqui, {level}. Foi encontrada uma vitória em cerca de {moves} jogadas."
 level_note = "O nível compara esta vitória com as de outras partidas com as mesmas regras: quanto o solucionador procurou, o tamanho da vitória e se as dicas sozinhas vencem. Pode haver uma vitória mais curta. Regras com muito poucas partidas vencíveis não têm nível. Pressione {key} de novo para alternar entre o nível e o número de jogadas."
 new_game = "novo jogo"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Novo jogo"
 rules = "como jogar"
 help = "todas as teclas"
 

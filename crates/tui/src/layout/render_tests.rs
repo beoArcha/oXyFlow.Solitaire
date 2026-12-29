@@ -121,7 +121,7 @@ fn the_controls_strip_replaces_the_footer_under_the_board() {
         "{}",
         lines[29]
     );
-    assert!(!h.text().contains("Enter Select"));
+    assert!(!h.text().contains("Enter: Select"));
 }
 
 #[test]

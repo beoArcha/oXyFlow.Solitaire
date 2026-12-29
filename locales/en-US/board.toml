@@ -273,7 +273,7 @@ win_deal = "This deal: {level}. A win in about {moves} moves was found."
 win_here = "From here, {level}. A win in about {moves} moves was found."
 level_note = "The level compares this win with the wins of other deals under the same rules: how much the solver searched, how long the win is and whether the hints alone win. There may be a shorter win. Rules with too few winnable deals are not rated. Press {key} again to switch between the level and the number of moves."
 new_game = "new game"
-new_game_button = "[{key}: {label}]"
+new_game_button = "New game"
 rules = "how to play"
 help = "all keys"
 

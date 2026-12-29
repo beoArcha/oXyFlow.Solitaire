@@ -9,13 +9,9 @@ use ratatui::widgets::Paragraph;
 use super::options::Field;
 use super::tabs::Tab;
 use super::{Effect, SettingsScreen, ViewCtx};
-use crate::action::SettingsCommand;
 use crate::audio::{AudioStatus, SoundSample};
-use crate::i18n::t;
-use crate::input::primary_key;
 use crate::settings::{Settings, SoundField};
 use crate::theme::Token;
-use crate::widgets::footer::Segment;
 
 /// Localization key of the reason for a sound whose level is 0%.
 pub(crate) const LEVEL_ZERO_KEY: &str = "settings.audio.level_zero";
@@ -85,26 +81,22 @@ pub(super) fn listen_decision(
     ListenDecision::Play(sample)
 }
 
-/// The footer button of the focused row's sample: Listen, or Stop while it plays.
-pub(super) fn segment(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<Segment> {
+/// Localization key of what the listen key does on the focused row: Listen, or Stop while its sample
+/// plays; `None` where nothing can be heard.
+pub(super) fn word(ctx: &ViewCtx<'_>, focused: Option<Field>) -> Option<&'static str> {
     let field = focused?;
     let ListenDecision::Play(sample) = listen_decision(field, ctx.settings, ctx.audio_status)
     else {
         return None;
     };
-    let key = primary_key(SettingsCommand::Listen).unwrap_or_default();
-    let word = if ctx
+    let plays = ctx
         .playing_sample
-        .is_some_and(|playing| Field::Sound(playing.field) == field && playing.sample == sample)
-    {
-        t("settings.footer.stop")
+        .is_some_and(|playing| Field::Sound(playing.field) == field && playing.sample == sample);
+    Some(if plays {
+        "settings.footer.stop"
     } else {
-        t("settings.footer.listen")
-    };
-    Some(Segment::button(
-        SettingsCommand::Listen,
-        format!("{key} {word}"),
-    ))
+        "settings.footer.listen"
+    })
 }
 
 /// Draws the listen button of one row into `icon`: the play sign while silent. While this row's

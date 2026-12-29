@@ -306,15 +306,14 @@ playing = "Memutar: {title} ({genre}, {index} dari {count})"
 
 [footer]
 change = "Ubah"
-arrows = "{arrows} Ubah"
-tabs = "{prev} / {next}: tab"
 
 toggle = "Aktif/Nonaktif"
 listen = "Dengar"
 stop = "Berhenti"
-editing = "Enter: terapkan  Esc: batal"
 open = "Buka"
 reset_row = "Bawaan"
+apply = "Terapkan"
+cancel = "Batal"
 
 [graphics]
 title = "Pemeriksaan grafis"

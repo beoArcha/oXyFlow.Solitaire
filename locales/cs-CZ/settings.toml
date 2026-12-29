@@ -306,15 +306,14 @@ playing = "Přehrávání: {title} ({genre}, {index} z {count})"
 
 [footer]
 change = "Změnit"
-arrows = "{arrows} Změnit"
-tabs = "{prev} / {next}: karta"
 
 toggle = "Zapnuto/vypnuto"
 listen = "Poslechnout"
 stop = "Zastavit"
-editing = "Enter: použít  Esc: zrušit"
 open = "Otevřít"
 reset_row = "Výchozí"
+apply = "Použít"
+cancel = "Zrušit"
 
 [graphics]
 title = "Kontrola grafiky"

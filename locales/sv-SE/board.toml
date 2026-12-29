@@ -273,7 +273,7 @@ win_deal = "Denna giv: {level}. En vinst på ungefär {moves} drag hittades."
 win_here = "Härifrån, {level}. En vinst på ungefär {moves} drag hittades."
 level_note = "Nivån jämför denna vinst med vinster i andra givar med samma regler: hur mycket lösaren sökte, hur lång vinsten är och om tipsen ensamma vinner. Det kan finnas en kortare vinst. Regler med för få lösbara givar får ingen nivå. Tryck på {key} igen för att växla mellan nivån och antalet drag."
 new_game = "nytt spel"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Nytt spel"
 rules = "så spelar du"
 help = "alla tangenter"
 

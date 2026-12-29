@@ -2,7 +2,6 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
-use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
@@ -27,6 +26,8 @@ use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::text::{columns_of, width as text_width};
 use crate::theme::Token;
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::heading::{draw_screen_title, draw_section};
 use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
 use crate::widgets::sound_row::SoundRow;
@@ -216,16 +217,7 @@ pub(super) fn draw_title(
         );
         heading = format!("{heading}  ({place})");
     }
-    let title = Line::styled(heading, ctx.theme.style(Token::Accent, Token::Background));
-    frame.render_widget(Paragraph::new(title).alignment(Alignment::Center), area);
-}
-
-fn draw_heading(frame: &mut Frame, area: Rect, heading: Heading, ctx: &ViewCtx<'_>) {
-    let style = ctx
-        .theme
-        .style(Token::Accent, Token::Background)
-        .add_modifier(Modifier::BOLD);
-    frame.render_widget(Paragraph::new(Line::styled(heading.text(), style)), area);
+    draw_screen_title(frame, area, &heading, ctx);
 }
 
 pub(super) fn draw_list(
@@ -305,7 +297,7 @@ pub(super) fn draw_list(
                     cell.width.saturating_sub(MARK_COLUMNS),
                     1,
                 );
-                draw_heading(frame, heading_cell, heading, ctx);
+                draw_section(frame, heading_cell, &heading.text(), Ground::Screen, ctx);
                 if let Heading::Seasons(_) = heading {
                     let values_at = value_column(label_width(lines.fields())).min(cell.width);
                     let names = Rect::new(cell.x + values_at, cell.y, cell.width - values_at, 1);

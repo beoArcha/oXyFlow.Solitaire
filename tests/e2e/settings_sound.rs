@@ -504,7 +504,7 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
             assert!(h.sound().is_playing(), "{label}");
             assert_eq!(focused_row(&mut h).as_deref(), Some(label));
             assert!(row_line(&mut h, label).contains(STOP));
-            assert_shown(&mut h, "p Stop");
+            assert_shown(&mut h, "p: Stop");
             match piece {
                 Some(piece) => assert_shown(&mut h, &format!("Playing: {piece}")),
                 None => assert_hidden(&mut h, "Playing:"),
@@ -515,7 +515,7 @@ fn j_set_10_a_row_plays_its_sample_and_names_the_piece() {
             assert!(!h.sound().is_playing());
             assert!(row_line(&mut h, label).contains(LISTEN));
             assert_hidden(&mut h, "Playing:");
-            assert_shown(&mut h, "p Listen");
+            assert_shown(&mut h, "p: Listen");
         }
         assert_eq!(h.saved_settings(), settings);
         let asked = h.sound().samples.clone();

@@ -233,7 +233,7 @@ fn j_set_04_a_new_look_is_saved_at_once_without_asking() {
         assert!(light != dark, "the new theme shows on the screen");
         assert_eq!(h.app.settings().theme, ThemeId::Light);
         assert_eq!(h.saved_settings().theme, ThemeId::Light);
-        assert_shown(&mut h, "Backspace Default");
+        assert_shown(&mut h, "Backspace: Default");
         h.press(KeyCode::Esc);
         assert!(h.modal().is_none());
         assert_eq!(h.screen(), Screen::MainMenu);
@@ -248,28 +248,28 @@ fn j_set_04_a_new_look_is_saved_at_once_without_asking() {
 fn j_set_04_click_name_only_focuses_and_mark_or_backspace_resets_row() {
     let folder = folder();
     let mut h = settings_screen(&folder, "Display", |_| {});
-    assert_hidden(&mut h, "Backspace Default");
+    assert_hidden(&mut h, "Backspace: Default");
     click_row(&mut h, "Theme");
     assert_eq!(focused_row(&mut h).as_deref(), Some("Theme"));
     assert_eq!(value(&mut h, "Theme"), "Dark");
     assert_eq!(h.saved_settings().theme, ThemeId::Dark);
-    assert_hidden(&mut h, "Backspace Default");
+    assert_hidden(&mut h, "Backspace: Default");
 
     Hand::Keys.step(&mut h, "Theme", true);
     assert_eq!(value(&mut h, "Theme"), "Light");
-    assert_shown(&mut h, "Backspace Default");
+    assert_shown(&mut h, "Backspace: Default");
     let (mark_col, mark_row) = h.find("• ► Theme").expect("changed mark shows");
     h.press(KeyCode::Backspace);
     assert_eq!(value(&mut h, "Theme"), "Dark");
     assert_eq!(h.saved_settings().theme, ThemeId::Dark);
-    assert_hidden(&mut h, "Backspace Default");
+    assert_hidden(&mut h, "Backspace: Default");
 
     Hand::Mouse.step(&mut h, "Theme", true);
     assert_eq!(value(&mut h, "Theme"), "Light");
     h.click(mark_col, mark_row);
     assert_eq!(value(&mut h, "Theme"), "Dark");
     assert_eq!(h.saved_settings().theme, ThemeId::Dark);
-    assert_hidden(&mut h, "Backspace Default");
+    assert_hidden(&mut h, "Backspace: Default");
 }
 
 #[test]

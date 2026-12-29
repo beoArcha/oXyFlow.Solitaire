@@ -260,7 +260,10 @@ fn the_menu_fits_at_100_by_30_in_every_offered_locale() {
                     "{context}: {key} is not reachable"
                 );
             }
-            assert!(text.contains(&super::closed_search_field()), "{context}");
+            assert!(
+                text.contains(&super::search_tests::closed_search_field()),
+                "{context}"
+            );
             assert!(text.contains(glyphs.star), "{context}");
             assert!(
                 text.contains(&t("menu.footer.play").into_owned()),

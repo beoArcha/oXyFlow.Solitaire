@@ -306,15 +306,14 @@ playing = "播放中：{title}（{genre}，{index}/{count}）"
 
 [footer]
 change = "更改"
-arrows = "{arrows} 更改"
-tabs = "{prev} / {next}: 标签页"
 
 toggle = "开/关"
 listen = "试听"
 stop = "停止"
-editing = "Enter: 应用  Esc: 取消"
 open = "打开"
 reset_row = "默认"
+apply = "应用"
+cancel = "取消"
 
 [graphics]
 title = "图形检查"

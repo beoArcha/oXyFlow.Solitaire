@@ -174,6 +174,64 @@ fn a_narrow_key_line_drops_only_what_may_go() {
     assert_eq!(key_line(15).0, "Enter: Open");
 }
 
+/// The entry of Left, Right and Enter on a row of `width` columns, with the pointer in `column`.
+fn change_entry(width: u16, column: u16) -> (Buffer, FooterMap) {
+    set_locale(Locale::EnUs);
+    let mut map = FooterMap::default();
+    let buffer = drawn(GlyphMode::Unicode, |frame, ctx| {
+        let pointed = ViewCtx {
+            pointer: Some((column, 0)),
+            ..*ctx
+        };
+        map = KeyLine::default().sideways_and_enter("Change").draw(
+            frame,
+            Rect { width, ..ROW },
+            Ground::Screen,
+            &pointed,
+        );
+    });
+    (buffer, map)
+}
+
+#[test]
+fn only_the_enter_part_of_a_change_entry_answers_the_mouse() {
+    let text = "Left/Right/Enter: Change";
+    let width = crate::text::columns_of(text);
+    let enter = 11;
+    for column in 0..width {
+        let (buffer, map) = change_entry(width, column);
+        assert_eq!(line(&buffer), text);
+        let on_enter = column >= enter;
+        let action = on_enter.then_some(Action::Nav(Nav::Select));
+        assert_eq!(map.action_at((column, 0)), action, "{column}");
+        for x in 0..width {
+            let reversed = buffer[(x, 0)].modifier.contains(Modifier::REVERSED);
+            assert_eq!(reversed, on_enter && x >= enter, "{column} {x}");
+        }
+    }
+}
+
+#[test]
+fn a_change_entry_without_room_names_enter_alone() {
+    let (buffer, map) = change_entry(23, 0);
+    assert_eq!(line(&buffer), "Enter: Change");
+    let entry = map.entries[0];
+    assert_eq!((entry.col_start, entry.col_end), (5, 18));
+}
+
+#[test]
+fn a_target_that_is_cut_off_is_no_target() {
+    let mut map = FooterMap::default();
+    drawn(GlyphMode::Unicode, |frame, ctx| {
+        let hint = Segment::keyed("Left/Enter: Change".to_owned(), 0..10, None)
+            .with_target(Action::Nav(Nav::Select), 5);
+        let area = Rect { width: 5, ..ROW };
+        let style = ctx.theme.base();
+        map = footer::draw(frame, area, &[hint], Alignment::Left, style, ctx);
+    });
+    assert_eq!(map.entries, []);
+}
+
 #[test]
 fn every_key_name_of_a_line_is_drawn_apart_from_its_label() {
     set_locale(Locale::EnUs);

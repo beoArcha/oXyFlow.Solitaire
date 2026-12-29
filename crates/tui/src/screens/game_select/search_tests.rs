@@ -1,12 +1,14 @@
 use oxysol_core::{GameFamily, Variant};
 use ratatui::crossterm::event::KeyCode;
 
+use crate::action::GameSelectCommand;
 use crate::action::Screen;
 use crate::game_ui::{family_title_key, variant_label_key};
 use crate::i18n::t;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::focus::marked_text;
 
 fn label_of(variant: Variant) -> String {
@@ -64,6 +66,13 @@ fn turkish_search_matches_the_dotted_capital_but_not_the_dotless_one() {
     assert!(!dotless.contains(&spider), "{dotless:?}");
 }
 
+/// The search field while no text can be typed: a button.
+pub(super) fn closed_search_field() -> String {
+    let word = t("menu.search.label");
+    let label = keyed(GameSelectCommand::Search, &word);
+    format!("[ {label} ]")
+}
+
 fn first_word(variant: Variant) -> String {
     label_of(variant)
         .split([' ', ','])
@@ -75,7 +84,7 @@ fn first_word(variant: Variant) -> String {
 #[test]
 fn the_slash_key_opens_the_search_field() {
     let mut h = select();
-    assert!(h.text().contains(&super::closed_search_field()));
+    assert!(h.text().contains(&closed_search_field()));
     h.type_char('/');
     assert!(h.text().contains(&t("menu.footer.clear").into_owned()));
     assert!(h.app.settings().favourites.is_empty());
@@ -162,7 +171,7 @@ fn the_first_escape_clears_the_search_and_the_second_leaves() {
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(shown(&mut h), initial);
-    assert!(h.text().contains(&super::closed_search_field()));
+    assert!(h.text().contains(&closed_search_field()));
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
 }
@@ -206,7 +215,7 @@ fn the_arrow_keys_move_inside_the_filtered_list() {
 #[test]
 fn a_click_on_the_field_opens_the_search_and_a_click_on_a_match_starts_it() {
     let mut h = select();
-    let field = super::closed_search_field();
+    let field = closed_search_field();
     let (column, row) = h.find(&field).unwrap_or_default();
     h.click(column + 2, row);
     assert!(h.text().contains(&t("menu.footer.clear").into_owned()));

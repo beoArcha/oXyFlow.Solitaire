@@ -306,15 +306,14 @@ playing = "Reproduciendo: {title} ({genre}, {index} de {count})"
 
 [footer]
 change = "Cambiar"
-arrows = "{arrows} Cambiar"
-tabs = "{prev} / {next}: pestaña"
 
 toggle = "Sí/No"
 listen = "Escuchar"
 stop = "Detener"
-editing = "Enter: aplicar  Esc: cancelar"
 open = "Abrir"
 reset_row = "Predeterminado"
+apply = "Aplicar"
+cancel = "Cancelar"
 
 [graphics]
 title = "Comprobación gráfica"

@@ -273,7 +273,7 @@ win_deal = "Dieses Spiel: {level}. Ein Sieg in etwa {moves} Zügen wurde gefunde
 win_here = "Von hier aus, {level}. Ein Sieg in etwa {moves} Zügen wurde gefunden."
 level_note = "Die Stufe vergleicht diesen Sieg mit den Siegen anderer Spiele nach denselben Regeln: wie viel der Solver gesucht hat, wie lang der Sieg ist und ob die Hinweise allein gewinnen. Es kann einen kürzeren Sieg geben. Regeln mit zu wenigen lösbaren Spielen werden nicht bewertet. {key} noch einmal drücken wechselt zwischen Stufe und Anzahl der Züge."
 new_game = "neues Spiel"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Neues Spiel"
 rules = "Spielanleitung"
 help = "Alle Tasten"
 
