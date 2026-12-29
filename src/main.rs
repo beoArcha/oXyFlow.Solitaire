@@ -89,9 +89,10 @@ fn relaunch(raw: &[String]) -> Result<(), AppError> {
 
 fn open_new_window(raw: &[String]) -> Result<(), NewWindowError> {
     let mut context = new_window::Context::current(raw)?;
-    context
-        .env
-        .push((logging::RELAUNCH_VARIABLE.to_owned(), "1".to_owned()));
+    context.env.push((
+        logging::RELAUNCH_VARIABLE.to_owned(),
+        logging::RELAUNCH_VALUE.to_owned(),
+    ));
     tracing::info!(exe = %paths::file_name(&context.exe), "opening oXySol in a new console window");
     new_window::open(&context)
 }

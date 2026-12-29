@@ -1,5 +1,5 @@
-//! Diagnostics in `oxysol.log` and `oxysol.prev.log` (decisions T-24 and T-96): a plain-text
-//! `tracing` subscriber whose writer keeps each of the two files within [`MAX_LOG_BYTES`].
+//! Diagnostics in `oxysol.log` and `oxysol.prev.log`: a plain-text `tracing` subscriber whose
+//! writer keeps each of the two files within [`MAX_LOG_BYTES`].
 
 use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
@@ -16,10 +16,13 @@ use crate::paths::{AppPaths, PREV_LOG_FILE};
 /// Environment variable that sets the log level: `error`, `warn`, `info`, `debug` or `trace`.
 pub const LEVEL_VARIABLE: &str = "OXYSOL_LOG";
 
-/// Environment variable that marks the child of a `--new-window` relaunch. Only `1` counts.
+/// Environment variable that marks the child of a `--new-window` relaunch. Only [`RELAUNCH_VALUE`] counts.
 pub const RELAUNCH_VARIABLE: &str = "OXYSOL_RELAUNCHED";
 
-/// The size limit of each of `oxysol.log` and `oxysol.prev.log`.
+/// The value of [`RELAUNCH_VARIABLE`] that marks a relaunched child process.
+pub const RELAUNCH_VALUE: &str = "1";
+
+/// The size limit of each of `oxysol.log` and `oxysol.prev.log`, in bytes (512 KiB).
 pub const MAX_LOG_BYTES: u64 = 512 * 1024;
 
 /// The log could not be started. The application continues without it.
@@ -33,7 +36,7 @@ pub enum LoggingError {
 
 /// Whether this process was relaunched in a new window by the same run.
 pub fn relaunched() -> bool {
-    std::env::var(RELAUNCH_VARIABLE).is_ok_and(|value| value == "1")
+    std::env::var(RELAUNCH_VARIABLE).is_ok_and(|value| value == RELAUNCH_VALUE)
 }
 
 /// The shared handle of the log writer for the subscriber and the panic hook.

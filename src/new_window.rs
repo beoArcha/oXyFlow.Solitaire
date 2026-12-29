@@ -1,5 +1,5 @@
-//! Relaunching the game in a new console window (`--new-window`, decision T-28). The commands to
-//! try are built by pure functions of a [`Context`]; only [`open`] starts a process.
+//! Relaunching the game in a new console window (`--new-window`). The commands to try are built
+//! by pure functions of a [`Context`]; only [`open`] starts a process.
 
 use std::ffi::OsString;
 use std::io;
@@ -8,13 +8,17 @@ use std::process::Command;
 
 use thiserror::Error;
 
-use crate::paths::file_name;
+use crate::cli::{FLAG_NEW_WINDOW, FLAG_NEW_WINDOW_SHORT};
+#[cfg(windows)]
+use crate::console::display::WT_SESSION_VARIABLE;
+use crate::logging::LEVEL_VARIABLE;
+use crate::paths::{HOME_VARIABLE, file_name};
 
 /// Flags that ask for a new window; both are removed before the arguments are forwarded.
-pub const FLAGS: [&str; 2] = ["--new-window", "-n"];
+pub const FLAGS: [&str; 2] = [FLAG_NEW_WINDOW, FLAG_NEW_WINDOW_SHORT];
 
 /// Environment variables of the application that a fresh shell on macOS must be given again.
-pub const FORWARDED_ENV: [&str; 2] = ["OXYSOL_HOME", "OXYSOL_LOG"];
+pub const FORWARDED_ENV: [&str; 2] = [HOME_VARIABLE, LEVEL_VARIABLE];
 
 #[cfg(windows)]
 const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
@@ -201,9 +205,9 @@ fn macos_plans(context: &Context) -> Vec<Plan> {
     vec![Plan {
         program: OsString::from(OSASCRIPT),
         args: vec![
-            OsString::from("-e"),
+            OsString::from(DASH_E),
             OsString::from(script),
-            OsString::from("-e"),
+            OsString::from(DASH_E),
             OsString::from("tell application \"Terminal\" to activate"),
         ],
         new_console: false,
@@ -235,7 +239,7 @@ fn command_of(plan: &Plan, env: &[(String, String)]) -> Command {
     #[cfg(windows)]
     if plan.new_console {
         std::os::windows::process::CommandExt::creation_flags(&mut command, CREATE_NEW_CONSOLE);
-        command.env_remove("WT_SESSION");
+        command.env_remove(WT_SESSION_VARIABLE);
     }
     #[cfg(not(windows))]
     command

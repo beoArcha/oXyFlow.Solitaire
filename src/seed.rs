@@ -1,5 +1,5 @@
-//! Seeds of new games (decision R-18): fresh seeds without a new dependency. A seed given on the
-//! command line is not drawn here; it opens the game selection of the main menu.
+//! Seeds of new games: fresh seeds without a new dependency. A seed given on the command line is
+//! not drawn here; it opens the game selection of the main menu.
 
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};

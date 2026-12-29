@@ -1,6 +1,6 @@
-//! The system clipboard behind [`oxysol_tui::Clipboard`] (decision T-27). The native clipboard
-//! (`arboard`) is tried first; when it is missing or the session is remote, the text goes to the
-//! terminal as an OSC 52 escape sequence, which most terminals turn into a clipboard write.
+//! The system clipboard behind [`oxysol_tui::Clipboard`]. The native clipboard (`arboard`) is
+//! tried first; when it is missing or the session is remote, the text goes to the terminal as an
+//! OSC 52 escape sequence, which most terminals turn into a clipboard write.
 //!
 //! A terminal gives no answer to OSC 52, so a successful write to it means "sent", not "stored".
 
@@ -9,17 +9,26 @@ use std::io::{self, Write};
 use oxysol_tui::{Clipboard, ClipboardError};
 
 const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const BASE64_INPUT_BYTES: usize = 3;
+const BASE64_OUTPUT_CHARS: usize = 4;
+const BITS_PER_BYTE: usize = 8;
+const BITS_PER_SEXTET: usize = 6;
+const FIRST_BYTE_SHIFT: usize = 16;
+const FIRST_SEXTET_SHIFT: usize = 18;
+const BASE64_SEXTET_MASK: u32 = 0x3F;
 
 /// Standard Base64 with padding.
 fn base64(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
+    let mut out =
+        String::with_capacity(bytes.len().div_ceil(BASE64_INPUT_BYTES) * BASE64_OUTPUT_CHARS);
+    for chunk in bytes.chunks(BASE64_INPUT_BYTES) {
         let group = chunk.iter().enumerate().fold(0_u32, |acc, (index, byte)| {
-            acc | u32::from(*byte) << (16 - 8 * index)
+            acc | u32::from(*byte) << (FIRST_BYTE_SHIFT - BITS_PER_BYTE * index)
         });
-        for position in 0..4 {
+        for position in 0..BASE64_OUTPUT_CHARS {
             if position <= chunk.len() {
-                let index = usize::try_from(group >> (18 - 6 * position) & 63).unwrap_or(0);
+                let shift = FIRST_SEXTET_SHIFT - BITS_PER_SEXTET * position;
+                let index = usize::try_from((group >> shift) & BASE64_SEXTET_MASK).unwrap_or(0);
                 out.push(char::from(BASE64[index]));
             } else {
                 out.push('=');

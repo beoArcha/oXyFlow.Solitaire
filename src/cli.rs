@@ -9,6 +9,26 @@ use oxysol_core::Variant;
 use oxysol_tui::i18n::{self, Locale};
 use oxysol_tui::settings::ProcessPriority;
 
+pub(crate) const FLAG_NEW_WINDOW: &str = "--new-window";
+pub(crate) const FLAG_NEW_WINDOW_SHORT: &str = "-n";
+const FLAG_COLORS: &str = "--colors";
+const FLAG_GAME: &str = "--game";
+const FLAG_SEED: &str = "--seed";
+const FLAG_LANG: &str = "--lang";
+const FLAG_PRIORITY: &str = "--priority";
+#[cfg(feature = "dev-bridge")]
+const FLAG_DEV_BRIDGE: &str = "--dev-bridge";
+#[cfg(feature = "dev-bridge")]
+const FLAG_DEV_LOG: &str = "--dev-log";
+#[cfg(feature = "dev-bridge")]
+const FLAG_DEV_SCRIPT: &str = "--dev-script";
+#[cfg(feature = "dev-bridge")]
+const FLAG_DEV_OUT: &str = "--dev-out";
+#[cfg(feature = "dev-bridge")]
+const FLAG_DEV_VIEWPORT: &str = "--dev-viewport";
+#[cfg(feature = "dev-bridge")]
+const FLAG_DEV_STRICT: &str = "--dev-strict";
+
 /// Color depth argument.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ColorArg {
@@ -158,7 +178,7 @@ fn locale_list() -> String {
         .join(", ")
 }
 
-fn parse_language(tag: &str) -> Option<Locale> {
+pub(crate) fn parse_language(tag: &str) -> Option<Locale> {
     if let Some(exact) = Locale::offered()
         .into_iter()
         .find(|locale| locale.id().eq_ignore_ascii_case(tag))
@@ -174,7 +194,7 @@ pub fn requested_locale(args: &[String]) -> Option<Locale> {
     let mut found = None;
     let mut it = args.iter();
     while let Some(arg) = it.next() {
-        if arg == "--lang"
+        if arg == FLAG_LANG
             && let Some(value) = it.next()
             && let Some(locale) = parse_language(value)
         {
@@ -196,117 +216,96 @@ fn parse_viewport(val: &str) -> Option<DevViewport> {
 ///
 /// The iterator `args` must exclude the program name.
 pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, CliError> {
-    let mut cli = Cli {
-        show_version: false,
-        show_help: false,
-        ascii: false,
-        new_window: false,
-        colors: None,
-        game: None,
-        seed: None,
-        lang: None,
-        full_screen: None,
-        priority: None,
-        #[cfg(feature = "dev-bridge")]
-        dev_bridge: false,
-        #[cfg(feature = "dev-bridge")]
-        dev_log: None,
-        #[cfg(feature = "dev-bridge")]
-        dev_script: None,
-        #[cfg(feature = "dev-bridge")]
-        dev_out: None,
-        #[cfg(feature = "dev-bridge")]
-        dev_viewport: None,
-        #[cfg(feature = "dev-bridge")]
-        dev_strict: false,
-    };
+    let mut cli = Cli::default();
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
-        match arg.as_str() {
-            "--version" | "-V" => cli.show_version = true,
-            "--help" | "-h" => cli.show_help = true,
-            "--ascii" => cli.ascii = true,
-            "--new-window" | "-n" => cli.new_window = true,
-            "--fullscreen" | "-f" | "-fs" => cli.full_screen = Some(true),
-            "--no-fullscreen" => cli.full_screen = Some(false),
-            #[cfg(feature = "dev-bridge")]
-            "--dev-bridge" => cli.dev_bridge = true,
-            #[cfg(feature = "dev-bridge")]
-            "--dev-log" => {
-                let val = it.next().ok_or(CliError::MissingValue("--dev-log"))?;
-                if val.is_empty() {
-                    return Err(CliError::InvalidValue {
-                        flag: "--dev-log",
-                        value: val,
-                    });
-                }
-                cli.dev_log = Some(PathBuf::from(val));
-            }
-            #[cfg(feature = "dev-bridge")]
-            "--dev-script" => cli.dev_script = Some(path_value(&mut it, "--dev-script")?),
-            #[cfg(feature = "dev-bridge")]
-            "--dev-out" => cli.dev_out = Some(path_value(&mut it, "--dev-out")?),
-            #[cfg(feature = "dev-bridge")]
-            "--dev-viewport" => {
-                let val = it.next().ok_or(CliError::MissingValue("--dev-viewport"))?;
-                let viewport = parse_viewport(&val).ok_or(CliError::InvalidValue {
-                    flag: "--dev-viewport",
-                    value: val,
-                })?;
-                cli.dev_viewport = Some(viewport);
-            }
-            #[cfg(feature = "dev-bridge")]
-            "--dev-strict" => cli.dev_strict = true,
-            "--colors" => {
-                let val = it.next().ok_or(CliError::MissingValue("--colors"))?;
-                let color = parse_colors(&val).ok_or(CliError::InvalidValue {
-                    flag: "--colors",
-                    value: val,
-                })?;
-                cli.colors = Some(color);
-            }
-            "--game" => {
-                let val = it.next().ok_or(CliError::MissingValue("--game"))?;
-                let variant = Variant::from_slug(&val).ok_or(CliError::UnknownGame(val))?;
-                cli.game = Some(variant);
-            }
-            "--seed" => {
-                let val = it.next().ok_or(CliError::MissingValue("--seed"))?;
-                let seed = val.parse::<u64>().map_err(|_err| CliError::InvalidValue {
-                    flag: "--seed",
-                    value: val,
-                })?;
-                cli.seed = Some(seed);
-            }
-            "--lang" => {
-                let val = it.next().ok_or(CliError::MissingValue("--lang"))?;
-                let locale = parse_language(&val).ok_or(CliError::UnknownLanguage(val))?;
-                cli.lang = Some(locale);
-            }
-            "--priority" => {
-                let val = it.next().ok_or(CliError::MissingValue("--priority"))?;
-                let level =
-                    ProcessPriority::from_flag_name(&val).ok_or(CliError::InvalidValue {
-                        flag: "--priority",
-                        value: val,
-                    })?;
-                cli.priority = Some(level);
-            }
-            _ => return Err(CliError::UnknownArgument(arg)),
-        }
+        parse_flag(&mut cli, arg, &mut it)?;
     }
     #[cfg(feature = "dev-bridge")]
-    check_dev_script_flags(&cli)?;
-    #[cfg(feature = "dev-bridge")]
+    validate_dev_flags(&cli)?;
+    Ok(cli)
+}
+
+fn parse_flag<I: Iterator<Item = String>>(
+    cli: &mut Cli,
+    arg: String,
+    it: &mut I,
+) -> Result<(), CliError> {
+    match arg.as_str() {
+        "--version" | "-V" => cli.show_version = true,
+        "--help" | "-h" => cli.show_help = true,
+        "--ascii" => cli.ascii = true,
+        FLAG_NEW_WINDOW | FLAG_NEW_WINDOW_SHORT => cli.new_window = true,
+        "--fullscreen" | "-f" | "-fs" => cli.full_screen = Some(true),
+        "--no-fullscreen" => cli.full_screen = Some(false),
+        #[cfg(feature = "dev-bridge")]
+        FLAG_DEV_BRIDGE => cli.dev_bridge = true,
+        #[cfg(feature = "dev-bridge")]
+        FLAG_DEV_LOG => cli.dev_log = Some(path_value(it, FLAG_DEV_LOG)?),
+        #[cfg(feature = "dev-bridge")]
+        FLAG_DEV_SCRIPT => cli.dev_script = Some(path_value(it, FLAG_DEV_SCRIPT)?),
+        #[cfg(feature = "dev-bridge")]
+        FLAG_DEV_OUT => cli.dev_out = Some(path_value(it, FLAG_DEV_OUT)?),
+        #[cfg(feature = "dev-bridge")]
+        FLAG_DEV_VIEWPORT => {
+            let val = it.next().ok_or(CliError::MissingValue(FLAG_DEV_VIEWPORT))?;
+            let viewport = parse_viewport(&val).ok_or(CliError::InvalidValue {
+                flag: FLAG_DEV_VIEWPORT,
+                value: val,
+            })?;
+            cli.dev_viewport = Some(viewport);
+        }
+        #[cfg(feature = "dev-bridge")]
+        FLAG_DEV_STRICT => cli.dev_strict = true,
+        FLAG_COLORS => {
+            let val = it.next().ok_or(CliError::MissingValue(FLAG_COLORS))?;
+            let color = parse_colors(&val).ok_or(CliError::InvalidValue {
+                flag: FLAG_COLORS,
+                value: val,
+            })?;
+            cli.colors = Some(color);
+        }
+        FLAG_GAME => {
+            let val = it.next().ok_or(CliError::MissingValue(FLAG_GAME))?;
+            let variant = Variant::from_slug(&val).ok_or(CliError::UnknownGame(val))?;
+            cli.game = Some(variant);
+        }
+        FLAG_SEED => {
+            let val = it.next().ok_or(CliError::MissingValue(FLAG_SEED))?;
+            let seed = val.parse::<u64>().map_err(|_err| CliError::InvalidValue {
+                flag: FLAG_SEED,
+                value: val,
+            })?;
+            cli.seed = Some(seed);
+        }
+        FLAG_LANG => {
+            let val = it.next().ok_or(CliError::MissingValue(FLAG_LANG))?;
+            let locale = parse_language(&val).ok_or(CliError::UnknownLanguage(val))?;
+            cli.lang = Some(locale);
+        }
+        FLAG_PRIORITY => {
+            let val = it.next().ok_or(CliError::MissingValue(FLAG_PRIORITY))?;
+            let level = ProcessPriority::from_flag_name(&val).ok_or(CliError::InvalidValue {
+                flag: FLAG_PRIORITY,
+                value: val,
+            })?;
+            cli.priority = Some(level);
+        }
+        _ => return Err(CliError::UnknownArgument(arg)),
+    }
+    Ok(())
+}
+
+#[cfg(feature = "dev-bridge")]
+fn validate_dev_flags(cli: &Cli) -> Result<(), CliError> {
+    check_dev_script_flags(cli)?;
     if cli.dev_log.is_some() && !cli.dev_bridge {
         return Err(CliError::Requires {
-            flag: "--dev-log",
-            required: "--dev-bridge",
+            flag: FLAG_DEV_LOG,
+            required: FLAG_DEV_BRIDGE,
         });
     }
-    #[cfg(feature = "dev-bridge")]
-    reject_dev_mode_with_start(&cli)?;
-    Ok(cli)
+    reject_dev_mode_with_start(cli)
 }
 
 #[cfg(feature = "dev-bridge")]
@@ -315,19 +314,19 @@ fn reject_dev_mode_with_start(cli: &Cli) -> Result<(), CliError> {
         return Ok(());
     }
     let other = if cli.dev_script.is_some() {
-        "--dev-script"
+        FLAG_DEV_SCRIPT
     } else {
-        "--dev-bridge"
+        FLAG_DEV_BRIDGE
     };
     if cli.game.is_some() {
         return Err(CliError::Conflicts {
-            flag: "--game",
+            flag: FLAG_GAME,
             other,
         });
     }
     if cli.lang.is_some() {
         return Err(CliError::Conflicts {
-            flag: "--lang",
+            flag: FLAG_LANG,
             other,
         });
     }
@@ -351,40 +350,40 @@ fn check_dev_script_flags(cli: &Cli) -> Result<(), CliError> {
     if cli.dev_script.is_none() {
         if cli.dev_out.is_some() {
             return Err(CliError::Requires {
-                flag: "--dev-out",
-                required: "--dev-script",
+                flag: FLAG_DEV_OUT,
+                required: FLAG_DEV_SCRIPT,
             });
         }
         if cli.dev_viewport.is_some() {
             return Err(CliError::Requires {
-                flag: "--dev-viewport",
-                required: "--dev-script",
+                flag: FLAG_DEV_VIEWPORT,
+                required: FLAG_DEV_SCRIPT,
             });
         }
         if cli.dev_strict {
             return Err(CliError::Requires {
-                flag: "--dev-strict",
-                required: "--dev-script",
+                flag: FLAG_DEV_STRICT,
+                required: FLAG_DEV_SCRIPT,
             });
         }
         return Ok(());
     }
     if cli.dev_bridge {
         return Err(CliError::Conflicts {
-            flag: "--dev-script",
-            other: "--dev-bridge",
+            flag: FLAG_DEV_SCRIPT,
+            other: FLAG_DEV_BRIDGE,
         });
     }
     if cli.dev_log.is_some() {
         return Err(CliError::Conflicts {
-            flag: "--dev-script",
-            other: "--dev-log",
+            flag: FLAG_DEV_SCRIPT,
+            other: FLAG_DEV_LOG,
         });
     }
     if cli.dev_out.is_none() {
         return Err(CliError::Requires {
-            flag: "--dev-script",
-            required: "--dev-out",
+            flag: FLAG_DEV_SCRIPT,
+            required: FLAG_DEV_OUT,
         });
     }
     Ok(())

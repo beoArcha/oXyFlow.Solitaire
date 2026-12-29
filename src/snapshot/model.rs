@@ -1,6 +1,5 @@
-//! The serde structure of the export (P8-34, decision T-77): one shape for JSON and TOML,
-//! fields in the order of the contract. An absent value is an `Option` left out of the text,
-//! never a placeholder.
+//! The serde structure of the export: one shape for JSON and TOML, fields in the order of the
+//! contract. An absent value is an `Option` left out of the text, never a placeholder.
 
 use oxysol_core::GameOptions;
 use serde::{Deserialize, Serialize};
