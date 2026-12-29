@@ -211,6 +211,18 @@ function Test-MsvcLink {
     return $false
 }
 
+# Compares major, minor and patch as numbers, so 1.100.0 is newer than 1.99.1.
+function Test-RustVersionAtLeast {
+    param(
+        [string]$Have,
+        [string]$Want
+    )
+    if ($Want -notmatch '^\d+\.\d+(\.\d+)?') { return $true }
+    $wanted = [version]$Matches[0]
+    if ($Have -notmatch '^\d+\.\d+(\.\d+)?') { return $false }
+    return ([version]$Matches[0] -ge $wanted)
+}
+
 function Test-RustToolchain {
     $hasRustup = ($null -ne (Get-Command rustup.exe -ErrorAction SilentlyContinue))
     $hasCargo = ($null -ne (Get-Command cargo.exe -ErrorAction SilentlyContinue))
@@ -225,7 +237,7 @@ function Test-RustToolchain {
     if ($versionLine -match '^rustc\s+(\S+)') {
         $script:ActualRustVersion = $Matches[1]
     }
-    if ($script:ActualRustVersion -ne $script:ExpectedRustVersion) {
+    if (-not (Test-RustVersionAtLeast -Have $script:ActualRustVersion -Want $script:ExpectedRustVersion)) {
         $script:MissingRustVersion = $true
         $script:MissingCount++
     }
@@ -293,7 +305,7 @@ function Write-MissingReport {
     if ($script:MissingRust) { Write-Line '  - Rust (rustup / cargo)' -ErrorStream:$ErrorStream }
     if ($script:MissingRustVersion) {
         $found = if ($script:ActualRustVersion) { $script:ActualRustVersion } else { 'unknown' }
-        Write-Line "  - Rust $($script:ExpectedRustVersion) (found $found)" -ErrorStream:$ErrorStream
+        Write-Line "  - Rust $($script:ExpectedRustVersion) or newer (found $found)" -ErrorStream:$ErrorStream
     }
     if ($script:MissingTarget) {
         Write-Line "  - Rust target $($script:Target)" -ErrorStream:$ErrorStream

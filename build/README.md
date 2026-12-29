@@ -51,13 +51,13 @@ When everything is ready:
 All build dependencies are present (Rust 1.99.1, target x86_64-pc-windows-msvc).
 ```
 
-When something is missing (example on Ubuntu without ALSA headers and with the wrong Rust version):
+When something is missing (example on Ubuntu without ALSA headers and with a Rust version that is too old):
 
 ```text
 Missing build dependencies:
   - pkg-config
   - ALSA development headers (alsa.pc)
-  - Rust 1.99.1 (found 1.98.0)
+  - Rust 1.99.1 or newer (found 1.98.0)
 
 Install commands:
   sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev
@@ -90,7 +90,7 @@ oXySol ships official releases for five platforms (seven Rust target triples, be
 
 ## Common errors and fixes
 
-- **`Rust 1.99.1 (found X.Y.Z)`:** run `rustup toolchain install 1.99.1 && rustup default 1.99.1` (or on Windows, run those as two lines). The pinned version lives in `rust-toolchain.toml`.
+- **`Rust 1.99.1 or newer (found X.Y.Z)`:** your Rust is older than the project needs; a newer one, such as 1.100, is accepted. Run `rustup toolchain install 1.99.1 && rustup default 1.99.1` (or on Windows, run those as two lines). The version lives in `rust-toolchain.toml`; inside the checkout `rustup` uses exactly that one.
 - **`Missing Rust target: <triple>`:** run `rustup target add <triple>` (for example `rustup target add i686-pc-windows-msvc` or `rustup target add x86_64-apple-darwin`).
 - **`Missing dependency: ALSA development headers` / `pkg-config` (Linux):** install `pkg-config libasound2-dev` (Debian/Ubuntu), `pkgconf-pkg-config alsa-lib-devel` (Fedora), `pkgconf alsa-lib` (Arch), or `pkg-config alsa-devel` (openSUSE). If you do not need sound, pass `--no-audio` (and `--no-default-features` to `portable.sh`).
 - **`Missing required tool: musl-gcc` (Linux musl):** install `musl-tools` (Debian/Ubuntu), `musl-gcc` (Fedora/openSUSE), or `musl` (Arch).
