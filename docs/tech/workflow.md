@@ -287,7 +287,12 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
 10. `site` (skipped for `dry_run: true`) builds `docs/site` with a pinned mdBook (v0.4.52, SHA-256
    checked) after the tests of its scripts, puts the version, the sizes and the links of the files of this release into the
    download page of every language (it fails when a file is missing), checks the internal links, and deploys
-   GitHub Pages. The link points at the release that this run just published, so it is always the
+   GitHub Pages. It uploads and deploys the Pages artifact as `github-pages-${{ github.run_attempt }}` so rerunning the
+   job in the same run does not collide with an earlier attempt's artifact, and shares the `github-pages` concurrency
+   group (`cancel-in-progress: false`) with `site.yml`. Lock order is strictly `release` then `github-pages`
+   (`site.yml` never takes `release`), so the two workflows cannot deadlock; running deployments are never cancelled,
+   though GitHub Actions keeps only one pending job per concurrency group and cancels the older pending job if a third
+   arrives. The link points at the release that this run just published, so it is always the
    newest build, pre-releases included (`/releases/latest` ignores them).
 
 Tag: `v<major>.<minor>.<patch>`, the same for a pre-release and a stable release (T-21).
@@ -521,7 +526,9 @@ To redeploy the player site without publishing a new release (e.g. for typo fixe
 trigger the `.github/workflows/site.yml` workflow via GitHub Actions (`Deploy site`) or `gh workflow run site.yml`.
 It accepts only `refs/heads/main` and `refs/heads/release`, tests the scripts of the site, chooses the release tag from the optional `tag` input (or `cargo xtask version --tag`
 if a release for that tag exists, else the newest non-draft GitHub Release; it fails if none exists), rebuilds
-`docs/site`, checks internal links, and deploys to GitHub Pages directly, keeping the release workflow and
+`docs/site`, checks internal links, and deploys to GitHub Pages directly (using artifact name
+`github-pages-${{ github.run_attempt }}` so reruns do not collide, and sharing the `github-pages` concurrency group
+with `cancel-in-progress: false`), keeping the release workflow and
 published binary assets untouched. Note that changing non-source files under `docs/site/` (`book.toml`, `build.js`,
 `builder/**`, `site.css`, `site.js`, `languages.json`, `text/**`, `sample-release.json`) currently makes `affected`
 return `packages(&[])`, which still runs `clippy`, `tui-check`, `lint`, `architecture` and `e2e` on pull requests.
