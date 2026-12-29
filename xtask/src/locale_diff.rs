@@ -1,5 +1,5 @@
 //! `locale-diff [<lang>] [--ref <git-ref>]`: lists the keys a locale lacks, adds or writes with other
-//! placeholders than `en-US` (decision T-38). Exit code 0 only when nothing differs. Files are read
+//! placeholders than `en-US`. Exit code 0 only when nothing differs. Files are read
 //! from the working tree, or from a git ref with `--ref`.
 
 use std::fs;

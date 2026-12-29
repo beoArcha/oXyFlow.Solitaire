@@ -1,5 +1,5 @@
 //! `cargo xtask-art curated-seeds`: generates the curated seed table of `oxysol_core::curated`
-//! and its report, by the rules of decision T-49. Run it in a release build; it solves up to 5,000
+//! and its report, by weighted difficulty and quintile picks. Run it in a release build; it solves up to 5,000
 //! deals per variant.
 
 mod render;

@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-use super::{ReleaseError, ensure_parent_dir, io_error};
+use super::{ReleaseError, collect_dir_files, ensure_parent_dir, io_error};
 
 pub const SUMS_FILE_NAME: &str = "SHA256SUMS";
+/// Read buffer size in bytes for streaming SHA-256 hashing (64 KiB).
 const READ_BUFFER_BYTES: usize = 64 * 1024;
 
 pub fn write_sums(dir: &Path, out: Option<&Path>) -> Result<PathBuf, ReleaseError> {
@@ -23,41 +24,20 @@ pub fn write_sums(dir: &Path, out: Option<&Path>) -> Result<PathBuf, ReleaseErro
 
 pub fn compute_sums(dir: &Path, exclude: Option<&Path>) -> Result<String, ReleaseError> {
     let excluded = exclude.and_then(|path| fs::canonicalize(path).ok());
-    let mut entries = collect_files(dir, excluded.as_deref())?;
+    let entries = collect_dir_files(dir, |name, path| {
+        name != SUMS_FILE_NAME && !is_excluded(path, excluded.as_deref())
+    })?;
     if entries.is_empty() {
         return Err(ReleaseError::NoFilesToSum {
             dir: dir.to_path_buf(),
         });
     }
-    entries.sort_by(|a, b| a.0.cmp(&b.0));
     let mut text = String::new();
     for (file_name, path) in entries {
         let digest = sha256_file_hex(&path)?;
         text.push_str(&format!("{digest}  {file_name}\n"));
     }
     Ok(text)
-}
-
-fn collect_files(
-    dir: &Path,
-    excluded: Option<&Path>,
-) -> Result<Vec<(String, PathBuf)>, ReleaseError> {
-    let mut files = Vec::new();
-    for entry in fs::read_dir(dir).map_err(|source| io_error(dir, source))? {
-        let entry = entry.map_err(|source| io_error(dir, source))?;
-        let path = entry.path();
-        if !path.is_file() || is_excluded(&path, excluded) {
-            continue;
-        }
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        if name == SUMS_FILE_NAME {
-            continue;
-        }
-        files.push((name, path));
-    }
-    Ok(files)
 }
 
 fn is_excluded(path: &Path, excluded: Option<&Path>) -> bool {

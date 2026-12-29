@@ -8,6 +8,19 @@ use super::licenses::DEFAULT_OUTPUT_FILE;
 use super::name::PackageFormat;
 use super::sbom::DEFAULT_OUT_DIR;
 
+const FLAG_DIR: &str = "--dir";
+const FLAG_FORMAT: &str = "--format";
+const FLAG_IN: &str = "--in";
+const FLAG_NO_DEFAULT_FEATURES: &str = "--no-default-features";
+const FLAG_OUT: &str = "--out";
+const FLAG_OUT_DIR: &str = "--out-dir";
+const FLAG_PORTABLE: &str = "--portable";
+const FLAG_REMOVE_SOURCES: &str = "--remove-sources";
+const FLAG_STEM: &str = "--stem";
+const FLAG_TAG: &str = "--tag";
+const FLAG_TARGET: &str = "--target";
+const FLAG_VERSION: &str = "--version";
+
 struct ParsedArgs {
     values: BTreeMap<String, String>,
     flags: Vec<String>,
@@ -66,77 +79,81 @@ pub fn parse_command(flags: &[String]) -> Option<Command> {
 }
 
 fn parse_name(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--target", "--version"], &["--portable", "--stem"])?;
+    let parsed = ParsedArgs::parse(
+        args,
+        &[FLAG_TARGET, FLAG_VERSION],
+        &[FLAG_PORTABLE, FLAG_STEM],
+    )?;
     Some(Command::Name {
-        target: parsed.value("--target")?,
-        version: parsed.value("--version")?,
-        portable: parsed.has("--portable"),
-        stem: parsed.has("--stem"),
+        target: parsed.value(FLAG_TARGET)?,
+        version: parsed.value(FLAG_VERSION)?,
+        portable: parsed.has(FLAG_PORTABLE),
+        stem: parsed.has(FLAG_STEM),
     })
 }
 
 fn parse_package_name(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--format", "--target", "--version"], &[])?;
-    let format = PackageFormat::parse(&parsed.value("--format")?)?;
+    let parsed = ParsedArgs::parse(args, &[FLAG_FORMAT, FLAG_TARGET, FLAG_VERSION], &[])?;
+    let format = PackageFormat::parse(&parsed.value(FLAG_FORMAT)?)?;
     Some(Command::PackageName {
         format,
-        target: parsed.value("--target")?,
-        version: parsed.value("--version")?,
+        target: parsed.value(FLAG_TARGET)?,
+        version: parsed.value(FLAG_VERSION)?,
     })
 }
 
 fn parse_files(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--target"], &[])?;
+    let parsed = ParsedArgs::parse(args, &[FLAG_TARGET], &[])?;
     Some(Command::Files {
-        target: parsed.value("--target")?,
+        target: parsed.value(FLAG_TARGET)?,
     })
 }
 
 fn parse_portable_marker(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--target", "--out"], &[])?;
+    let parsed = ParsedArgs::parse(args, &[FLAG_TARGET, FLAG_OUT], &[])?;
     Some(Command::PortableMarker {
-        target: parsed.value("--target")?,
-        out: PathBuf::from(parsed.value("--out")?),
+        target: parsed.value(FLAG_TARGET)?,
+        out: PathBuf::from(parsed.value(FLAG_OUT)?),
     })
 }
 
 fn parse_sums(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--dir", "--out"], &[])?;
+    let parsed = ParsedArgs::parse(args, &[FLAG_DIR, FLAG_OUT], &[])?;
     Some(Command::Sums {
-        dir: PathBuf::from(parsed.value("--dir")?),
-        out: parsed.value("--out").map(PathBuf::from),
+        dir: PathBuf::from(parsed.value(FLAG_DIR)?),
+        out: parsed.value(FLAG_OUT).map(PathBuf::from),
     })
 }
 
 fn parse_licenses(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--target", "--out"], &["--no-default-features"])?;
+    let parsed = ParsedArgs::parse(args, &[FLAG_TARGET, FLAG_OUT], &[FLAG_NO_DEFAULT_FEATURES])?;
     Some(Command::Licenses {
-        target: parsed.value("--target")?,
-        no_default_features: parsed.has("--no-default-features"),
-        out: parsed.path_or("--out", DEFAULT_OUTPUT_FILE),
+        target: parsed.value(FLAG_TARGET)?,
+        no_default_features: parsed.has(FLAG_NO_DEFAULT_FEATURES),
+        out: parsed.path_or(FLAG_OUT, DEFAULT_OUTPUT_FILE),
     })
 }
 
 fn parse_sbom(args: &[String]) -> Option<Command> {
     let parsed = ParsedArgs::parse(
         args,
-        &["--target", "--version", "--out-dir"],
-        &["--no-default-features"],
+        &[FLAG_TARGET, FLAG_VERSION, FLAG_OUT_DIR],
+        &[FLAG_NO_DEFAULT_FEATURES],
     )?;
     Some(Command::Sbom {
-        target: parsed.value("--target")?,
-        version: parsed.value("--version")?,
-        no_default_features: parsed.has("--no-default-features"),
-        out_dir: parsed.path_or("--out-dir", DEFAULT_OUT_DIR),
+        target: parsed.value(FLAG_TARGET)?,
+        version: parsed.value(FLAG_VERSION)?,
+        no_default_features: parsed.has(FLAG_NO_DEFAULT_FEATURES),
+        out_dir: parsed.path_or(FLAG_OUT_DIR, DEFAULT_OUT_DIR),
     })
 }
 
 fn parse_sbom_bundle(args: &[String]) -> Option<Command> {
-    let parsed = ParsedArgs::parse(args, &["--tag", "--in", "--out"], &["--remove-sources"])?;
+    let parsed = ParsedArgs::parse(args, &[FLAG_TAG, FLAG_IN, FLAG_OUT], &[FLAG_REMOVE_SOURCES])?;
     Some(Command::SbomBundle {
-        tag: parsed.value("--tag")?,
-        input_dir: PathBuf::from(parsed.value("--in")?),
-        out: parsed.value("--out").map(PathBuf::from),
-        remove_sources: parsed.has("--remove-sources"),
+        tag: parsed.value(FLAG_TAG)?,
+        input_dir: PathBuf::from(parsed.value(FLAG_IN)?),
+        out: parsed.value(FLAG_OUT).map(PathBuf::from),
+        remove_sources: parsed.has(FLAG_REMOVE_SOURCES),
     })
 }
