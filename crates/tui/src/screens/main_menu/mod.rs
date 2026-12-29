@@ -70,8 +70,14 @@ pub(crate) const FOOTER: [KeyHint; 4] = [
     (Action::Nav(Nav::Help), "help.action.help"),
 ];
 
-/// The keys after the arrows in the key line while the language selector has the focus.
-pub(crate) const SELECTOR_FOOTER: [KeyHint; 3] = [FOOTER[0], FOOTER[2], FOOTER[3]];
+/// The keys after the arrows in the key line while the language selector has the focus. Tab goes to
+/// the item list from there, also while an offer stands under it.
+pub(crate) const SELECTOR_FOOTER: [KeyHint; 4] = [
+    FOOTER[0],
+    (Action::Nav(Nav::FocusNext), "menu.footer.menu"),
+    FOOTER[2],
+    FOOTER[3],
+];
 
 /// The key line while a button of the offer under the list has the focus. Esc returns to the items,
 /// not out of the program; the Tab hint shows only while Tab goes straight to the language selector.

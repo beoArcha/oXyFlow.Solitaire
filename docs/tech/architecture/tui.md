@@ -376,7 +376,7 @@ from the 4 × 4 pixel grid of `i18n::flags::flag(locale)`, the language code und
 16 colors the code replaces the flag: `< EN > v` in ASCII, `◄ EN ► ▼` at 16 colors with Unicode. The side arrows are drawn only
 while it has the focus. Keys while it has the focus: Left/Right choose the previous/next
 `Locale::offered()` entry (complete locales only, T-36), Enter and Space open the list, Down goes to the first menu item; in the open list Up/Down move, Enter chooses, Esc closes, and every
-other key is swallowed. The key line follows: with the focus on the selector it names the arrows (Change), Enter (Open), Esc and Help, with the list open only Esc. Mouse: a click on an arrow chooses or opens, a click on the flag or code gives it the focus, in the
+other key is swallowed. The key line follows: with the focus on the selector it names the arrows (Change), Enter (Open), `Tab` (Menu, back to the list), Esc and Help, with the list open only Esc. Mouse: a click on an arrow chooses or opens, a click on the flag or code gives it the focus, in the
 open list a row chooses (hover and wheel move the highlight) and a click outside closes it without reaching what lies below.
 The list shows a window of the whole entries that fit and scrolls so the highlighted entry stays visible, so sixteen
 offered locales fit a 100 × 30 screen. When it scrolls it has the scroll bar of the other lists (`widgets/scrollbar`), by mouse too:

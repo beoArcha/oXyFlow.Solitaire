@@ -130,6 +130,7 @@ fn up_from_selector_wraps_to_quit_when_banner_absent_or_banner_first() {
 }
 
 const TAB_HINT: &str = "Tab Language";
+const TAB_BACK_HINT: &str = "Tab Menu";
 
 #[test]
 fn tab_and_shift_tab_go_between_the_list_and_the_selector_and_keep_the_row() {
@@ -141,8 +142,10 @@ fn tab_and_shift_tab_go_between_the_list_and_the_selector_and_keep_the_row() {
         h.press(key);
         assert!(selector_focused(&mut h), "{key:?}");
         assert!(!h.text().contains(TAB_HINT));
+        assert!(h.text().contains(TAB_BACK_HINT));
         h.press(key);
         assert_eq!(focused(&mut h).as_deref(), Some(STATISTICS), "{key:?}");
+        assert!(!h.text().contains(TAB_BACK_HINT));
     }
 }
 
@@ -157,6 +160,12 @@ fn the_tab_hint_shows_only_while_tab_goes_straight_to_the_language() {
     assert!(h.text().contains(TAB_HINT));
     h.press(KeyCode::Tab);
     assert!(selector_focused(&mut h));
+    assert!(h.text().contains(TAB_BACK_HINT));
+    h.press(KeyCode::Tab);
+    assert!(
+        focused(&mut h).is_some(),
+        "Tab goes to the list, not to the offer"
+    );
 }
 
 #[test]
