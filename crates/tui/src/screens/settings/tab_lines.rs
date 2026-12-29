@@ -1,7 +1,10 @@
 //! The lines of a tab as they are drawn: its rows, the headings above them and the empty lines
 //! between sections. The focus counts rows and the scrolling counts lines; this is the bridge.
 
+use oxysol_core::GameFamily;
+
 use super::options::Field;
+use super::rules_rows;
 use super::season_rows::heading_text;
 use super::tab_fields::Section;
 use crate::i18n::t;
@@ -14,6 +17,8 @@ pub(super) enum Heading {
     Text(&'static str),
     /// Whose the seasons below are. The names of their controls stand in the same line.
     Seasons(SeasonScope),
+    /// A game family whose rule options stand below; `current` marks the running or saved game.
+    Family { family: GameFamily, current: bool },
 }
 
 impl Heading {
@@ -21,6 +26,7 @@ impl Heading {
         match self {
             Self::Text(key) => t(key).into_owned(),
             Self::Seasons(scope) => heading_text(scope),
+            Self::Family { family, current } => rules_rows::family_heading(family, current),
         }
     }
 }
@@ -44,11 +50,21 @@ pub(super) struct TabLines {
 
 impl TabLines {
     pub(super) fn new(sections: Vec<Section>) -> Self {
+        Self::build(sections, true)
+    }
+
+    /// Builds lines with a blank gap only after the first section, keeping later headed sections
+    /// together on one screen.
+    pub(super) fn with_gap_after_first(sections: Vec<Section>) -> Self {
+        Self::build(sections, false)
+    }
+
+    fn build(sections: Vec<Section>, gap_between_all: bool) -> Self {
         let mut fields = Vec::new();
         let mut lines = Vec::new();
         let mut starts = Vec::new();
-        for section in sections {
-            if !lines.is_empty() {
+        for (index, section) in sections.into_iter().enumerate() {
+            if !lines.is_empty() && (gap_between_all || index == 1) {
                 lines.push(TabLine::Gap);
             }
             lines.extend(section.heading.map(TabLine::Heading));

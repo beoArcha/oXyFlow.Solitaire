@@ -15,8 +15,7 @@ use crate::widgets::sound_row::RowOutcome;
 impl SettingsScreen {
     fn scroll_with_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> bool {
         let tab_index = self.tab.index();
-        let lines = self.tab.lines();
-        let total = lines.lines().len();
+        let total = self.active_lines().lines().len();
         let view = usize::from(self.track.height);
         let metrics = Metrics {
             total,
@@ -29,19 +28,20 @@ impl SettingsScreen {
         }
         let was_dragging = self.drag.is_some();
         if let Some(offset) = scrollbar::handle_mouse(event, self.track, metrics, &mut self.drag) {
-            self.first_shown[tab_index] = offset.min(total.saturating_sub(view));
-            let nearest = nearest_visible(
-                total,
-                self.first_shown[tab_index],
-                view,
-                lines.line_of(self.focus_index()),
-                |line| {
-                    lines
-                        .row_at(line)
-                        .is_some_and(|(_, field)| !is_blocked(field, ctx))
-                },
-            );
-            if let Some((index, _)) = lines.row_at(nearest) {
+            let clamped_offset = offset.min(total.saturating_sub(view));
+            self.first_shown[tab_index] = clamped_offset;
+            let focus = self.focus_index();
+            let row_index = {
+                let lines = self.active_lines();
+                let nearest =
+                    nearest_visible(total, clamped_offset, view, lines.line_of(focus), |line| {
+                        lines
+                            .row_at(line)
+                            .is_some_and(|(_, field)| !is_blocked(field, ctx))
+                    });
+                lines.row_at(nearest).map(|(index, _)| index)
+            };
+            if let Some(index) = row_index {
                 self.focus[tab_index] = index;
             }
             return true;
@@ -52,6 +52,7 @@ impl SettingsScreen {
     /// Handles sound-row input, wheel scrolling, tabs, arrows and row clicks. A press or the wheel
     /// cancels an open typed field, so it never stays open on a row that lost the focus.
     pub fn handle_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Effect {
+        self.ensure_rules_lines(ctx);
         self.repair_focus(ctx);
         if left_press(event).is_some() || wheel_action(event).is_some() {
             self.typed = None;
@@ -113,7 +114,7 @@ impl SettingsScreen {
     }
 
     fn sound_row_mouse(&mut self, event: &MouseEvent, ctx: &ViewCtx<'_>) -> Option<Effect> {
-        for (index, field) in self.active_fields().iter().copied().enumerate() {
+        for (index, field) in self.tab.fields().iter().copied().enumerate() {
             let Field::Sound(SoundField::Slider(slider)) = field else {
                 continue;
             };

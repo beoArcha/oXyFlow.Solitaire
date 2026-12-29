@@ -40,7 +40,7 @@ fn width_for(settings: &Settings, tab: Tab) -> u16 {
         playing_sample: None,
         keys_covered: false,
     };
-    list_width(tab, 100, None, None, &ctx)
+    list_width(tab, tab.lines(), 100, None, None, &ctx)
 }
 
 #[test]

@@ -42,7 +42,7 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **FreeCell, Baker's Game: celule (FreeCell, Baker's Game)**
-  - 3 — Trei celule libere țin câte o carte. Nu există pachet.
-  - 2 — Două celule libere țin câte o carte. Nu există pachet.
-  - 1 — O celulă liberă ține o carte. Nu există pachet.
+- **Celule libere (FreeCell, Baker's Game)**
+  - 3 celule libere — Trei celule libere țin câte o carte. Nu există pachet.
+  - 2 celule libere — Două celule libere țin câte o carte. Nu există pachet.
+  - 1 celulă liberă — O celulă liberă ține o carte. Nu există pachet.

@@ -41,7 +41,7 @@ Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o 
 
 ## Opțiuni ale regulilor
 
-- **Canfield: tragere din pachet**
-  - 1 carte — Pachetul întoarce câte o carte pe grămadă. Când se termină, grămada se întoarce fără limită.
-- **Canfield: mutări de coloane**
+- **Tragere din pachet**
+  - 1 carte odată — Pachetul întoarce câte o carte pe grămadă. Când se termină, grămada se întoarce fără limită.
+- **Mutări de coloane**
   - Parte de coloană — Orice secvență ordonată din vârful unei coloane se poate muta pe altă coloană.

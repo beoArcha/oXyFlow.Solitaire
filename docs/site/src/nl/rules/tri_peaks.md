@@ -37,5 +37,5 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **TriPeaks: Heer en Aas**
-  - Geen buren — Een koning en een aas zijn geen buren, dus er is geen rondgang: op een koning gaat alleen een vrouw, op een aas alleen een 2.
+- **Heer en Aas**
+  - Sluiten niet aan — Een koning en een aas zijn geen buren, dus er is geen rondgang: op een koning gaat alleen een vrouw, op een aas alleen een 2.

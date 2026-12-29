@@ -37,7 +37,7 @@ Com o mouse: clique na carta e depois no destino; clique duplo envia para o melh
 
 ## Opções das regras
 
-- **Golf: Rei e Ás**
-  - Vizinhos — Rei e ás se conectam: sobre um rei vai um ás ou uma dama, e sobre um ás vai um rei ou um 2.
-- **Golf: depois de um Rei**
-  - Nada (mais difícil) — O rei e o ás não são vizinhos, e um rei no descarte encerra a sequência: nada vai sobre um rei, e sobre um ás vai apenas um 2.
+- **Rei e Ás**
+  - Se ligam — Rei e ás se conectam: sobre um rei vai um ás ou uma dama, e sobre um ás vai um rei ou um 2.
+- **Depois de um Rei**
+  - O jogo para (difícil) — O rei e o ás não são vizinhos, e um rei no descarte encerra a sequência: nada vai sobre um rei, e sobre um ás vai apenas um 2.

@@ -41,7 +41,7 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **Canfield: ambil stok**
-  - Ambil 1 — Stok membalik satu kartu sekaligus ke buangan. Saat habis, buangan dibalik kembali tanpa batas.
-- **Canfield: pindah kolom**
+- **Ambil stok**
+  - 1 kartu sekaligus — Stok membalik satu kartu sekaligus ke buangan. Saat habis, buangan dibalik kembali tanpa batas.
+- **Pindah kolom**
   - Sebagian kolom — Rangkaian berurutan apa pun dari bagian atas kolom boleh dipindah ke kolom lain.

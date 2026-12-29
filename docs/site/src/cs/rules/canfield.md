@@ -41,7 +41,7 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **Canfield: dobírání z balíčku**
-  - 1 karta — Balíček otáčí po jedné kartě. Po dobrání se odkládací hromádka obrací bez omezení.
-- **Canfield: přesuny sloupců**
+- **Dobírání z balíčku**
+  - 1 karta najednou — Balíček otáčí po jedné kartě. Po dobrání se odkládací hromádka obrací bez omezení.
+- **Přesuny sloupců**
   - Část sloupce — Na jiný sloupec lze přesunout jakoukoli správnou řadu z vrchu sloupce.

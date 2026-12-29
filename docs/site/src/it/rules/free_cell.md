@@ -42,7 +42,7 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 
 ## Opzioni delle regole
 
-- **FreeCell, Baker's Game: celle (FreeCell, Baker's Game)**
-  - 3 — Tre celle libere accolgono una carta ciascuna. Non c'è mazzo.
-  - 2 — Due celle libere accolgono una carta ciascuna. Non c'è mazzo.
-  - 1 — Una cella libera accoglie una carta. Non c'è mazzo.
+- **Celle libere (FreeCell, Baker's Game)**
+  - 3 celle libere — Tre celle libere accolgono una carta ciascuna. Non c'è mazzo.
+  - 2 celle libere — Due celle libere accolgono una carta ciascuna. Non c'è mazzo.
+  - 1 cella libera — Una cella libera accoglie una carta. Non c'è mazzo.

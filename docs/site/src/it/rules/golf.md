@@ -37,7 +37,7 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 
 ## Opzioni delle regole
 
-- **Golf: Re e Asso**
-  - Vicini — Re e asso si collegano a giro: su un re va un asso o una donna, e su un asso va un re o un 2.
-- **Golf: dopo un Re**
-  - Niente (più difficile) — Re e asso non sono vicini, e un re sugli scarti chiude la serie: niente va su un re, e su un asso va solo un 2.
+- **Re e Asso**
+  - Si collegano — Re e asso si collegano a giro: su un re va un asso o una donna, e su un asso va un re o un 2.
+- **Dopo un Re**
+  - Si ferma (difficile) — Re e asso non sono vicini, e un re sugli scarti chiude la serie: niente va su un re, e su un asso va solo un 2.

@@ -42,8 +42,8 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **Klondike: doorgangen stapel**
-  - 3 — Wanneer de stapel leeg is, wordt de aflegstapel weer de stapel, met in totaal 3 doorgangen door de stapel.
-  - 1 — Er is maar 1 doorgang door de stapel toegestaan: als de stapel op is, wordt de aflegstapel niet meer omgedraaid.
-- **Klondike: op lege kolom**
+- **Doorgangen stapel**
+  - 3 doorgangen totaal — Wanneer de stapel leeg is, wordt de aflegstapel weer de stapel, met in totaal 3 doorgangen door de stapel.
+  - 1 doorgang, niet terug — Er is maar 1 doorgang door de stapel toegestaan: als de stapel op is, wordt de aflegstapel niet meer omgedraaid.
+- **Op lege kolom**
   - Elke kaart — Een geordende reeks open kaarten beweegt samen. Elke kaart of reeks mag naar een lege kolom.

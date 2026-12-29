@@ -41,5 +41,5 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 ## Opciones de las reglas
 
-- **Spider: repartir una fila**
-  - También con columna vacía — El mazo reparte una carta en cada columna, incluso mientras haya alguna columna vacía.
+- **Repartir una fila**
+  - Permitir columna vacía — El mazo reparte una carta en cada columna, incluso mientras haya alguna columna vacía.

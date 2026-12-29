@@ -41,7 +41,7 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **Canfield: vända talong**
-  - Dra 1 — Talongen vänder ett kort i taget till kasthögen. När den tar slut vänds kasthögen tillbaka utan gräns.
-- **Canfield: flytta kolumner**
+- **Vända talong**
+  - 1 kort åt gången — Talongen vänder ett kort i taget till kasthögen. När den tar slut vänds kasthögen tillbaka utan gräns.
+- **Flytta kolumner**
   - Del av kolumn — Valfri ordnad sekvens överst i en kolumn får flyttas till en annan kolumn.

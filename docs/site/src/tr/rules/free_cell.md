@@ -42,7 +42,7 @@ Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı 
 
 ## Kural seçenekleri
 
-- **FreeCell, Baker's Game: hücre (FreeCell, Baker's Game)**
-  - 3 — Üç serbest hücre birer kart tutar. Deste yoktur.
-  - 2 — İki serbest hücre birer kart tutar. Deste yoktur.
-  - 1 — Bir serbest hücre bir kart tutar. Deste yoktur.
+- **Serbest hücreler (FreeCell, Baker's Game)**
+  - 3 serbest hücre — Üç serbest hücre birer kart tutar. Deste yoktur.
+  - 2 serbest hücre — İki serbest hücre birer kart tutar. Deste yoktur.
+  - 1 serbest hücre — Bir serbest hücre bir kart tutar. Deste yoktur.

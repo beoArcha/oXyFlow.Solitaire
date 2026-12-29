@@ -37,7 +37,7 @@ Retire les 35 cartes des sept colonnes en les jouant sur la défausse.
 
 ## Options des règles
 
-- **Golf : Roi et As**
-  - Voisins — Le roi et l'as bouclent entre eux : un as ou une dame va sur un roi, et un roi ou un 2 va sur un as.
-- **Golf : après un Roi**
-  - Rien (plus dur) — Le roi et l'as ne sont pas voisins, et un roi sur la défausse arrête la série : rien ne va sur un roi, et seul un 2 va sur un as.
+- **Roi et As**
+  - Se lient — Le roi et l'as bouclent entre eux : un as ou une dame va sur un roi, et un roi ou un 2 va sur un as.
+- **Après un Roi**
+  - Le jeu s'arrête (dur) — Le roi et l'as ne sont pas voisins, et un roi sur la défausse arrête la série : rien ne va sur un roi, et seul un 2 va sur un as.

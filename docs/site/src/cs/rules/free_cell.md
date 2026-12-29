@@ -42,7 +42,7 @@ Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlep�
 
 ## Možnosti pravidel
 
-- **FreeCell, Baker's Game: pole (FreeCell, Baker's Game)**
-  - 3 — Tři volná pole drží po jedné kartě. Balíček tu není.
-  - 2 — Dvě volná pole drží po jedné kartě. Balíček tu není.
-  - 1 — Jedno volné pole drží jednu kartu. Balíček tu není.
+- **Volná pole (FreeCell, Baker's Game)**
+  - 3 volná pole — Tři volná pole drží po jedné kartě. Balíček tu není.
+  - 2 volná pole — Dvě volná pole drží po jedné kartě. Balíček tu není.
+  - 1 volné pole — Jedno volné pole drží jednu kartu. Balíček tu není.

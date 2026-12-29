@@ -37,7 +37,7 @@ Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het
 
 ## Regelopties
 
-- **Golf: Heer en Aas**
-  - Buren — Koning en aas sluiten op elkaar aan: op een koning past een aas of een vrouw, en op een aas een koning of een 2.
-- **Golf: na een Heer**
-  - Niets (moeilijker) — Een koning en een aas zijn geen buren, en een koning op de aflegstapel stopt de reeks: op een koning past niets, en op een aas alleen een 2.
+- **Heer en Aas**
+  - Sluiten aan — Koning en aas sluiten op elkaar aan: op een koning past een aas of een vrouw, en op een aas een koning of een 2.
+- **Na een Heer**
+  - Spel stopt (moeilijker) — Een koning en een aas zijn geen buren, en een koning op de aflegstapel stopt de reeks: op een koning past niets, en op een aas alleen een 2.

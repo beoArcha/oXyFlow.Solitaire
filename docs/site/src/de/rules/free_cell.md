@@ -42,7 +42,7 @@ Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum bes
 
 ## Regeloptionen
 
-- **FreeCell, Baker's Game: Zellen (FreeCell, Baker's Game)**
-  - 3 — Drei freie Zellen halten je eine Karte. Es gibt keinen Talon.
-  - 2 — Zwei freie Zellen halten je eine Karte. Es gibt keinen Talon.
-  - 1 — Eine freie Zelle hält eine Karte. Es gibt keinen Talon.
+- **Freie Zellen (FreeCell, Baker's Game)**
+  - 3 freie Zellen — Drei freie Zellen halten je eine Karte. Es gibt keinen Talon.
+  - 2 freie Zellen — Zwei freie Zellen halten je eine Karte. Es gibt keinen Talon.
+  - 1 freie Zelle — Eine freie Zelle hält eine Karte. Es gibt keinen Talon.

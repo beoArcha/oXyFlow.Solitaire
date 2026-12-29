@@ -42,8 +42,8 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **Klondike: talongomgångar**
-  - 3 — När talongen är tom vänds kasthögen tillbaka till talongen, så att talongen gås igenom 3 omgångar totalt.
-  - 1 — Endast 1 omgång genom talongen tillåts: när talongen tar slut vänds kasthögen inte tillbaka till talongen.
-- **Klondike: på tom kolumn**
+- **Talongomgångar**
+  - 3 omgångar totalt — När talongen är tom vänds kasthögen tillbaka till talongen, så att talongen gås igenom 3 omgångar totalt.
+  - 1 omgång, ingen vändning — Endast 1 omgång genom talongen tillåts: när talongen tar slut vänds kasthögen inte tillbaka till talongen.
+- **På tom kolumn**
   - Valfritt kort — En sekvens av uppåtvända kort i ordning flyttas tillsammans. Vilket kort eller vilken sekvens som helst kan gå till en tom kolumn.

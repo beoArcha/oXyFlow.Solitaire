@@ -164,20 +164,20 @@ fn value_column(widest_label: usize) -> u16 {
 /// at the widest value it can take, so the width does not change while a value changes.
 pub(super) fn list_width(
     tab: Tab,
+    lines: &TabLines,
     columns: u16,
     typed: Option<&TypedValue>,
     board_scale: Option<BoardScale>,
     ctx: &ViewCtx<'_>,
 ) -> u16 {
-    let widest_label = label_width(tab.fields());
+    let widest_label = label_width(lines.fields());
     let space = row_space(columns, tab.track_width(), ctx);
-    let widest = tab
-        .lines()
+    let widest = lines
         .lines()
         .iter()
         .map(|line| match line {
             TabLine::Row(_, Field::Season(SeasonField::One(_))) => {
-                value_column(widest_label).saturating_add(Columns::of(tab.fields()).value_width())
+                value_column(widest_label).saturating_add(Columns::of(lines.fields()).value_width())
             }
             TabLine::Row(_, field) => {
                 row_width(*field, widest_label, space, typed, board_scale, ctx)
@@ -278,6 +278,9 @@ pub(super) fn draw_list(
         listen: Vec::new(),
     };
     let space = row_space(columns, track_width, ctx);
+    let last_visible = first_shown
+        .saturating_add(usize::from(area.height))
+        .saturating_sub(1);
     let visible = lines.lines().get(first_shown..).unwrap_or_default();
     for (offset, line) in visible.iter().copied().enumerate() {
         let Ok(dy) = u16::try_from(offset) else {
@@ -290,6 +293,10 @@ pub(super) fn draw_list(
         let (index, field) = match line {
             TabLine::Gap => continue,
             TabLine::Heading(heading) => {
+                let line_index = first_shown.saturating_add(offset);
+                if line_index == last_visible && lines.lines().len() > line_index + 1 {
+                    continue;
+                }
                 let heading_cell = Rect::new(
                     cell.x.saturating_add(MARK_COLUMNS),
                     cell.y,

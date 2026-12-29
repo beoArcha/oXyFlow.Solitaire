@@ -36,5 +36,5 @@ With the mouse: click a card, then click its target; double-click sends a card t
 
 ## Rule options
 
-- **La Belle Lucie: extra move**
-  - One buried card, once — Twice per game, press Shift+D or click the redeal slot to gather, shuffle and redeal in threes. After the last redeal, you may extract one buried card once (merci).
+- **Extra move (merci)**
+  - 1 buried card, once — Twice per game, press Shift+D or click the redeal slot to gather, shuffle and redeal in threes. After the last redeal, you may extract one buried card once (merci).

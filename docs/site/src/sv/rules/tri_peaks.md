@@ -37,5 +37,5 @@ Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar 
 
 ## Regelalternativ
 
-- **TriPeaks: kung och ess**
-  - Inte intill — En kung och ett ess är inte intill varandra, så sekvensen rullar inte runt: endast en dam går på en kung, och endast en tvåa går på ett ess.
+- **Kung och ess**
+  - Går ej ihop — En kung och ett ess är inte intill varandra, så sekvensen rullar inte runt: endast en dam går på en kung, och endast en tvåa går på ett ess.

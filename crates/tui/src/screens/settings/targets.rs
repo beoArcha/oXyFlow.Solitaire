@@ -46,8 +46,8 @@ impl SettingsScreen {
         for (index, rect) in &self.listen {
             regions.button(format!("{}.listen", self.row_id(*index)), *rect);
         }
-        for (index, field) in self.active_fields().iter().enumerate() {
-            if let Some(row) = self.working_slider(*field, ctx) {
+        for (index, field) in self.active_fields().iter().copied().enumerate() {
+            if let Some(row) = self.working_slider(field, ctx) {
                 row.dev_regions(self.row_id(index), true, regions);
             }
         }

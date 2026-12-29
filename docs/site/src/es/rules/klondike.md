@@ -42,8 +42,8 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 ## Opciones de las reglas
 
-- **Klondike: pasadas del mazo**
-  - 3 — Cuando el mazo se agota, el descarte vuelve a ser el mazo, permitiendo 3 pasadas por el mazo en total.
-  - 1 — Solo se permite 1 pasada por el mazo: cuando se agota, el descarte no vuelve a ser el mazo.
-- **Klondike: en columna vacía**
+- **Pasadas del mazo**
+  - 3 pasadas en total — Cuando el mazo se agota, el descarte vuelve a ser el mazo, permitiendo 3 pasadas por el mazo en total.
+  - 1 pasada, sin volver — Solo se permite 1 pasada por el mazo: cuando se agota, el descarte no vuelve a ser el mazo.
+- **En columna vacía**
   - Cualquier carta — Una secuencia ordenada de cartas boca arriba se mueve junta. Cualquier carta o secuencia puede ir a una columna vacía.

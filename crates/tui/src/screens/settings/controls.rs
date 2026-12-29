@@ -106,6 +106,7 @@ impl SettingsScreen {
         action: Option<SettingsInput>,
         ctx: &ViewCtx<'_>,
     ) -> Effect {
+        self.ensure_rules_lines(ctx);
         self.repair_focus(ctx);
         if key.kind != KeyEventKind::Release {
             self.genre_refused = false;
@@ -240,7 +241,7 @@ impl SettingsScreen {
     fn focus_section(&mut self, forward: bool, ctx: &ViewCtx<'_>) {
         self.repair_focus(ctx);
         let fields = self.active_fields();
-        let starts = self.tab.lines().section_starts();
+        let starts = self.active_lines().section_starts();
         let current = self.focus_index();
         let reachable = |index: usize| {
             fields

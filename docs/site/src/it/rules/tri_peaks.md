@@ -37,5 +37,5 @@ Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta m
 
 ## Opzioni delle regole
 
-- **TriPeaks: Re e Asso**
-  - Non vicini — Il re e l'asso non sono vicini, quindi non si torna da capo: sul re va solo una donna, sull'asso solo un 2.
+- **Re e Asso**
+  - Non si collegano — Il re e l'asso non sono vicini, quindi non si torna da capo: sul re va solo una donna, sull'asso solo un 2.

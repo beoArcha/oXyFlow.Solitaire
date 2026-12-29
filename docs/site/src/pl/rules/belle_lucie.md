@@ -36,5 +36,5 @@ Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce
 
 ## Opcje zasad
 
-- **La Belle Lucie: dodatkowy ruch**
-  - Jedna zasypana karta, raz — Dwa razy w grze naciśnij Shift+D lub kliknij miejsce ponownego rozdania, aby zebrać, przetasować i ponownie rozdać po trzy. Po ostatnim ponownym rozdaniu możesz raz wyciągnąć jedną zasypaną kartę (merci).
+- **Dodatkowy ruch (merci)**
+  - 1 zasypana karta, raz — Dwa razy w grze naciśnij Shift+D lub kliknij miejsce ponownego rozdania, aby zebrać, przetasować i ponownie rozdać po trzy. Po ostatnim ponownym rozdaniu możesz raz wyciągnąć jedną zasypaną kartę (merci).

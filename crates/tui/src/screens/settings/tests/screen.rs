@@ -116,6 +116,27 @@ fn row_at(lines: &[String], field: Field) -> (u16, u16) {
     found.unwrap_or_default()
 }
 
+fn row_at_in_tab(lines: &[String], tab: Tab, field: Field) -> (u16, u16) {
+    let needle = row_label(field);
+    let occurrence = tab
+        .fields()
+        .iter()
+        .take_while(|candidate| **candidate != field)
+        .filter(|candidate| row_label(**candidate) == needle)
+        .count();
+    let found = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(row, text)| {
+            let byte = text.find(&needle)?;
+            let column = text[..byte].chars().count();
+            Some((u16::try_from(column).ok()?, u16::try_from(row).ok()?))
+        })
+        .nth(occurrence);
+    assert!(found.is_some(), "row {field:?} is not drawn");
+    found.unwrap_or_default()
+}
+
 #[test]
 fn a_click_on_the_name_only_focuses_and_on_the_value_changes_forward() {
     let fixture = Fixture::new(Settings::default(), TRUE_COLOR);
@@ -153,7 +174,7 @@ fn every_row_changes_by_clicking_its_value() {
             let mut screen = SettingsScreen::new();
             switch_screen_tab(&mut screen, &local_ctx, tab);
             let lines = render(&mut screen, &local_ctx);
-            let (_, row) = row_at(&lines, field);
+            let (_, row) = row_at_in_tab(&lines, tab, field);
             let column = row_value_column(&lines, row);
             let effect = screen.handle_mouse(&click(column, row), &local_ctx);
             let next = changed(field, &settings, Step::Next);

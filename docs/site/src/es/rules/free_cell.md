@@ -42,7 +42,7 @@ Con el ratón: clic en una carta y luego en su destino; doble clic envía la car
 
 ## Opciones de las reglas
 
-- **FreeCell, Baker's Game: celdas (FreeCell, Baker's Game)**
-  - 3 — Tres celdas libres guardan una carta cada una. No hay mazo.
-  - 2 — Dos celdas libres guardan una carta cada una. No hay mazo.
-  - 1 — Una celda libre guarda una carta. No hay mazo.
+- **Celdas libres (FreeCell, Baker's Game)**
+  - 3 celdas libres — Tres celdas libres guardan una carta cada una. No hay mazo.
+  - 2 celdas libres — Dos celdas libres guardan una carta cada una. No hay mazo.
+  - 1 celda libre — Una celda libre guarda una carta. No hay mazo.

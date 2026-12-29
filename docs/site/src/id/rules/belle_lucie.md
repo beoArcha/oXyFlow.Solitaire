@@ -36,5 +36,5 @@ Dengan tetikus: klik kartu, lalu klik targetnya; klik dua kali mengirim kartu ke
 
 ## Opsi aturan
 
-- **La Belle Lucie: langkah ekstra**
-  - Satu kartu tertimbun, sekali — Dua kali per permainan, tekan Shift+D atau klik slot pembagian ulang untuk mengumpulkan, mengocok, dan membagikan ulang tiga-tiga. Setelah pembagian ulang terakhir, Anda boleh mengeluarkan satu kartu tertimbun sekali (merci).
+- **Langkah ekstra (merci)**
+  - 1 kartu tertimbun, sekali — Dua kali per permainan, tekan Shift+D atau klik slot pembagian ulang untuk mengumpulkan, mengocok, dan membagikan ulang tiga-tiga. Setelah pembagian ulang terakhir, Anda boleh mengeluarkan satu kartu tertimbun sekali (merci).
