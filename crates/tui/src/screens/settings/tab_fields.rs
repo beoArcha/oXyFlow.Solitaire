@@ -141,6 +141,7 @@ pub(super) fn gameplay() -> Vec<Section> {
                 Field::Aid(Aid::AutoFinish),
                 Field::Aid(Aid::QuickMove),
                 Field::Aid(Aid::WasteKey),
+                Field::WrongDrop,
             ],
         ),
         titled(

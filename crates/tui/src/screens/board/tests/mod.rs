@@ -57,6 +57,7 @@ mod win_level;
 mod window_views;
 mod winnable;
 mod winnable_stale;
+mod wrong_drop;
 mod yukon_hints;
 mod zoom;
 

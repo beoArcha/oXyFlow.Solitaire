@@ -42,6 +42,7 @@ const fn family_tag(field: Field) -> &'static str {
         | Field::AuraSize
         | Field::Priority
         | Field::WinnableOnly
+        | Field::WrongDrop
         | Field::ExportView
         | Field::ExportFormat
         | Field::ResetAll

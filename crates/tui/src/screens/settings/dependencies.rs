@@ -57,6 +57,7 @@ const fn dependent_switch(
         | Field::AuraStyle
         | Field::Priority
         | Field::WinnableOnly
+        | Field::WrongDrop
         | Field::ExportView
         | Field::ExportFormat
         | Field::GameOption(..)

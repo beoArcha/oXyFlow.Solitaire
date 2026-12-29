@@ -21,6 +21,7 @@ pub mod seasons;
 mod sound_field;
 mod waste_key;
 mod window_size;
+mod wrong_drop;
 pub use crate::celebration::{CelebrationFamilies, CelebrationFamily};
 pub use crate::glyph_mode::GlyphMode;
 pub use crate::theme::{CardBack, CardFaceTint, ColorVision, TableColour, TableFeel};
@@ -44,6 +45,7 @@ pub(crate) use waste_key::{
 };
 pub use waste_key::{WasteKey, WasteKeyDisplay};
 pub use window_size::WindowSize;
+pub use wrong_drop::WrongDrop;
 
 use crate::audio::{AudioOptions, AudioSettings, SILENT};
 use crate::caps::{ColorDepth, TerminalCaps};
@@ -119,6 +121,8 @@ pub struct Settings {
     pub quick_move: bool,
     /// What `e` does on the board: off, semi-automatic (to the focused pile), or automatic.
     pub waste_key: WasteKey,
+    /// Where a dragged card goes when it is let go where it may not lie.
+    pub wrong_drop: WrongDrop,
     /// Whether the no-moves-left dialog opens by itself when a game has no legal moves.
     pub no_moves_dialog: bool,
     /// What a hint in play may know: the whole deal, the player's knowledge, or the rules alone.
