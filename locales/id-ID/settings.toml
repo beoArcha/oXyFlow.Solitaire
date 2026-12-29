@@ -137,6 +137,7 @@ console_font_missing = "Font oXySol tidak terpasang di konsol ini (halaman wiki 
 console_font_refused = "Konsol tidak menerima font oXySol. Simbol Unicode tetap dipakai."
 font_face = "Font konsol ini."
 font_size = "Ukuran font konsol ini, dalam piksel."
+font_size_fitted = "Ukuran ini akan membuat jendela terlalu kecil. Ukuran terbesar yang muat digunakan."
 font_face_card = "Font oXySol sedang dipakai dan menentukan muka. Matikan font oXySol untuk memilih yang lain."
 font_face_missing = "Muka ini tidak terpasang di komputer ini. Konsol mempertahankan fontnya."
 font_face_refused = "Konsol tidak menerima muka ini. Konsol mempertahankan fontnya."

@@ -137,6 +137,7 @@ console_font_missing = "Die oXySol-Schrift ist in dieser Konsole nicht installie
 console_font_refused = "Die Konsole hat die oXySol-Schrift nicht angenommen. Unicode-Symbole bleiben."
 font_face = "Die Schrift dieser Konsole."
 font_size = "Die Schriftgröße dieser Konsole in Pixeln."
+font_size_fitted = "Diese Größe würde das Fenster zu klein machen. Die größte passende Größe wird verwendet."
 font_face_card = "Die oXySol-Schrift ist aktiv und bestimmt die Schriftart. oXySol-Schrift ausschalten, um eine andere zu wählen."
 font_face_missing = "Diese Schriftart ist auf diesem Computer nicht installiert. Die Konsole behält ihre Schrift."
 font_face_refused = "Die Konsole hat diese Schriftart nicht angenommen. Sie behält ihre Schrift."

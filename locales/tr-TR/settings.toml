@@ -137,6 +137,7 @@ console_font_missing = "oXySol yazı tipi bu konsolda kurulu değil (wiki sayfas
 console_font_refused = "Konsol oXySol yazı tipini kabul etmedi. Unicode simgeler kalır."
 font_face = "Bu konsolun yazı tipi."
 font_size = "Bu konsolun yazı tipi boyutu, piksel olarak."
+font_size_fitted = "Bu boyut pencereyi çok küçük bırakır. Sığan en büyük boyut kullanılır."
 font_face_card = "oXySol yazı tipi kullanımda ve yazı tipini belirliyor. Başka bir yazı tipi seçmek için oXySol yazı tipini kapatın."
 font_face_missing = "Bu yazı tipi bu bilgisayarda kurulu değil. Konsol kendi yazı tipini korur."
 font_face_refused = "Konsol bu yazı tipini kabul etmedi. Kendi yazı tipini korur."

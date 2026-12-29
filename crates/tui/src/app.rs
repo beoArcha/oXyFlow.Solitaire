@@ -43,7 +43,7 @@ pub use crate::clock::Zone;
 pub use crate::console::{CardFontState, FontFacts, PriorityOutcome};
 pub use deps::Deps;
 pub use display::{ConsoleDisplay, DisplayDeps, DisplayFacts, NullConsoleDisplay, WindowFit};
-pub use font::{ConsoleFont, FontStep, NullConsoleFont, font_step_for_key};
+pub use font::{ConsoleFont, FontStep, NullConsoleFont, fitted_font_size, font_step_for_key};
 #[cfg(feature = "dev")]
 pub use play::PlayRefusal;
 pub use priority::{NullPriority, PriorityControl, PriorityDeps};

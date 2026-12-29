@@ -77,12 +77,14 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   drawn by another program, such as an editor) is left alone, and a minimised one is fitted after it is restored. The full-screen
   state is read from the console, so full screen entered by the player's own Alt+Enter counts too.
 - **Console font (P3-16, T-35):** `src/console/font.rs`. `trait Console { fn font(&self) -> io::Result<FontInfo>; fn set_font(&mut self,
-  font: &FontInfo) -> io::Result<()> }` is the only code that talks to the system; `ClassicConsole` implements it with
+  font: &FontInfo) -> io::Result<()>; fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> }` is the only code that talks to the system; `ClassicConsole` implements it with
   `GetCurrentConsoleFontEx` / `SetCurrentConsoleFontEx` (kernel32, `extern "system"`, one justified `unsafe` each, no `windows-sys`) and
   refuses with `Unsupported` off Windows. `FontZoom` (`ConsoleFont`) reads the start font once, then each step reads the font again and
   asks the pure `target_height(start, current, FontStep)` (±2 px, 8 to 72, Reset to the start height) and sets the same font with only
   the size changed (the face, family, weight and index are kept; a step passes width 0, Reset restores the start width). A refusal is
-  logged at `info` and the step reports no change. `main` builds it only for `TerminalKind::ClassicConsole` and when the font can be read.
+  logged at `info` and the step reports no change. `ClassicConsole::cells_for_height` scales the largest window
+  (`GetLargestConsoleWindowSize`, through `sizing`) from the current font height, or answers `None` when unknown.
+  `main` builds it only for `TerminalKind::ClassicConsole` and when the font can be read.
 - **Process priority (P4-13):** `Settings::process_priority` (`ProcessPriority`: `Highest`, `High`, `Normal`, `Low`,
   `Lowest`; never real time) sits in the `System` tab (O-103, replacing the `Performance` group of O-96) and a change applies and
   is saved at once, like every setting. `--priority <level>` (`Cli::priority`, `DisplayDeps::priority.flag`) wins until the player changes the

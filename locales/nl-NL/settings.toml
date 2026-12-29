@@ -137,6 +137,7 @@ console_font_missing = "Het oXySol-lettertype is niet geïnstalleerd in deze con
 console_font_refused = "De console accepteerde het oXySol-lettertype niet. De Unicode-symbolen blijven."
 font_face = "Het lettertype van deze console."
 font_size = "De lettergrootte van deze console, in pixels."
+font_size_fitted = "Deze grootte zou het venster te klein maken. De grootste passende grootte wordt gebruikt."
 font_face_card = "Het oXySol-lettertype is in gebruik en bepaalt het lettertype. Zet oXySol-lettertype uit om een ander te kiezen."
 font_face_missing = "Dit lettertype is niet geïnstalleerd op deze computer. De console houdt haar lettertype."
 font_face_refused = "De console accepteerde dit lettertype niet. Ze houdt haar eigen lettertype."

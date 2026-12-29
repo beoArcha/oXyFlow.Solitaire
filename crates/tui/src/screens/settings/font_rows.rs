@@ -47,6 +47,7 @@ impl FontField {
             TerminalKind::ClassicConsole => {}
         }
         match self {
+            Self::Size if facts.size_fitted => "settings.desc.font_size_fitted",
             Self::Size => "settings.desc.font_size",
             Self::Face => match facts.card_font {
                 CardFontState::Active => "settings.desc.font_face_card",

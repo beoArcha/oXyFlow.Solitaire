@@ -31,6 +31,7 @@ struct State {
     font: Option<FontInfo>,
     sets: Vec<FontInfo>,
     refuse_set: bool,
+    largest_at_start: Option<(u16, u16)>,
 }
 
 struct Fake(Rc<RefCell<State>>);
@@ -52,6 +53,11 @@ impl Console for Fake {
         state.font = Some(*font);
         Ok(())
     }
+
+    fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> {
+        let largest = self.0.borrow().largest_at_start?;
+        cells_at_height(largest, u16::try_from(START).ok()?, height)
+    }
 }
 
 fn state_with(font: Option<FontInfo>) -> Rc<RefCell<State>> {
@@ -67,6 +73,15 @@ fn zoom_of(state: &Rc<RefCell<State>>) -> FontZoom {
 
 fn height(state: &Rc<RefCell<State>>) -> Option<i16> {
     state.borrow().font.map(|font| font.height)
+}
+
+fn zoom_on_screen(largest_at_start: Option<(u16, u16)>) -> (Rc<RefCell<State>>, FontZoom) {
+    let state = Rc::new(RefCell::new(State {
+        font: Some(info(START)),
+        largest_at_start,
+        ..State::default()
+    }));
+    (Rc::clone(&state), zoom_of(&state))
 }
 
 #[test]
@@ -201,6 +216,51 @@ fn use_size_refused_logs_height_and_cause() {
 
     assert!(log.contains("height=Some(24)"), "{log}");
     assert!(log.contains("permission denied"), "{log}");
+}
+
+#[test]
+fn cells_scale_from_the_largest_window_at_the_current_font() {
+    assert_eq!(cells_at_height((120, 36), 16, 32), Some((60, 18)));
+    assert_eq!(cells_at_height((120, 36), 16, 18), Some((106, 32)));
+    assert_eq!(cells_at_height((120, 36), 0, 18), None);
+    assert_eq!(cells_at_height((120, 36), 16, 0), None);
+    assert_eq!(cells_at_height((0, 36), 16, 18), None);
+}
+
+#[test]
+fn a_large_screen_keeps_every_offered_size() {
+    for size in [12_u16, 14, 16, 18, 20, 24, 28, 32] {
+        let (state, mut zoom) = zoom_on_screen(Some((320, 120)));
+        assert!(zoom.use_size(Some(size)), "{size}");
+        assert_eq!(
+            height(&state),
+            Some(i16::try_from(size).unwrap_or_default()),
+            "{size}"
+        );
+    }
+}
+
+#[test]
+fn a_small_screen_takes_the_largest_size_that_fits() {
+    let (state, mut zoom) = zoom_on_screen(Some((120, 36)));
+    assert_eq!(zoom.cells_for_height(32), Some((60, 18)));
+    assert!(zoom.use_size(Some(32)));
+    assert_eq!(height(&state), Some(18));
+}
+
+#[test]
+fn an_unknown_screen_size_changes_nothing() {
+    let (state, mut zoom) = zoom_on_screen(None);
+    assert_eq!(zoom.cells_for_height(32), None);
+    assert!(zoom.use_size(Some(32)));
+    assert_eq!(height(&state), Some(32));
+}
+
+#[test]
+fn when_nothing_fits_the_smallest_offered_size_is_taken() {
+    let (state, mut zoom) = zoom_on_screen(Some((60, 20)));
+    assert!(zoom.use_size(Some(32)));
+    assert_eq!(height(&state), Some(12));
 }
 
 #[test]

@@ -2,7 +2,7 @@
 //! result reaches the player. The decision itself is the pure [`decide`].
 
 use super::App;
-use super::font::{ConsoleFont, NullConsoleFont};
+use super::font::{ConsoleFont, NullConsoleFont, fitted_font_size};
 use super::priority::PriorityDeps;
 use crate::console::{CardFontState, FontFacts};
 use crate::effect::Effect;
@@ -110,6 +110,7 @@ pub(super) struct FullScreenState {
     pub(super) card_font: CardFontState,
     pub(super) face: CardFontState,
     pub(super) size_asked: u8,
+    pub(super) size_fitted: bool,
     /// The size of a cell the window was last fitted to.
     fitted_cell: Option<(u16, u16)>,
     redraw_all: bool,
@@ -130,6 +131,7 @@ impl FullScreenState {
             card_font: Self::initial_state(facts.kind),
             face: Self::initial_state(facts.kind),
             size_asked: 0,
+            size_fitted: false,
             fitted_cell: None,
             redraw_all: false,
         }
@@ -288,15 +290,39 @@ impl App {
     }
 
     fn sync_size(&mut self) {
-        let wanted = self.settings.console_font_size;
-        let state = &mut self.full_screen;
-        if state.card_font == CardFontState::Unavailable || wanted == state.size_asked {
+        if self.full_screen.card_font == CardFontState::Unavailable {
             return;
         }
-        let height = (wanted > 0).then_some(u16::from(wanted));
-        if state.font.use_size(height) {
-            state.size_asked = wanted;
+        let fitted = self.fit_console_font_size();
+        if fitted == self.full_screen.size_asked {
+            return;
         }
+        let height = (fitted > 0).then_some(u16::from(fitted));
+        if self.full_screen.font.use_size(height) {
+            self.full_screen.size_asked = fitted;
+        }
+    }
+
+    fn fit_console_font_size(&mut self) -> u8 {
+        let wanted = self.settings.console_font_size;
+        let already_applied = wanted == self.full_screen.size_asked;
+        let fitted_height = fitted_font_size(u16::from(wanted), |height| {
+            self.full_screen.font.cells_for_height(height)
+        });
+        let fitted = u8::try_from(fitted_height).unwrap_or(wanted);
+        if !already_applied {
+            self.full_screen.size_fitted = false;
+        }
+        if fitted != wanted {
+            self.full_screen.size_fitted = true;
+            tracing::info!(
+                asked = wanted,
+                fitted,
+                "the console font size would leave too few cells; the largest size that fits is used"
+            );
+            self.settings.console_font_size = fitted;
+        }
+        fitted
     }
 
     /// The option was changed: switches the console font and, when the card font is in use now,
@@ -317,6 +343,7 @@ impl App {
             card_font: self.full_screen.card_font,
             face: self.full_screen.face,
             cell_px: self.full_screen.font.cell_size(),
+            size_fitted: self.full_screen.size_fitted,
             priority: self.priority.outcome,
             owns_window: self.full_screen.facts.owns_window,
             full_screen_active: self.full_screen.active,

@@ -137,6 +137,7 @@ console_font_missing = "此控制台未安装 oXySol 字体（wiki 页面“Card
 console_font_refused = "控制台未接受 oXySol 字体。仍使用 Unicode 符号。"
 font_face = "此控制台的字体。"
 font_size = "此控制台的字号（像素）。"
+font_size_fitted = "此大小会让窗口过小。改用能放下的最大大小。"
 font_face_card = "当前正在使用 oXySol 字体并占用字体设置。关闭 oXySol 字体后才能选择其他字体。"
 font_face_missing = "此电脑未安装该字体。控制台保持原字体。"
 font_face_refused = "控制台未接受该字体。控制台保持原字体。"
