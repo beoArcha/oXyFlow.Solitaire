@@ -63,6 +63,7 @@ effects = "Effetti"
 fades_on_win = "Sfuma alla vittoria"
 win_celebration = "Celebrazione"
 player = "Finestra del lettore"
+mouse_pointer = "Puntatore del mouse"
 
 [heading]
 appearance = "GENERALE"
@@ -186,6 +187,7 @@ hint_knowledge = "Cosa può guardare un suggerimento quando sceglie una mossa."
 stock_memory = "Quante carte del mazzo già viste può ricordare un suggerimento."
 best_move = "Trova una mossa vincente. Guarda le carte coperte e conta come suggerimento."
 player = "Ascolta per intero ogni brano e ogni musica di vittoria."
+mouse_pointer = "Sistema usa il puntatore del terminale. Blocco inverte i colori della cella sotto il mouse, come in MS-DOS."
 
 [value]
 on = "Sì"
@@ -242,6 +244,10 @@ full = "Tutta la partita"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Sistema"
+block = "Blocco"
 
 [card_back]
 theme = "Tema"

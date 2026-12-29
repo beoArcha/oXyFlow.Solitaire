@@ -126,6 +126,9 @@ pub struct App {
     modal_footer: FooterMap,
     area: Option<(u16, u16)>,
     pointer: Option<(u16, u16)>,
+    /// The cell of the last mouse event, where the block pointer stands. Unlike `pointer`, a click
+    /// or the wheel keeps it; only a key clears it.
+    mouse_cell: Option<(u16, u16)>,
     now: Instant,
     dispatcher: Dispatcher,
     pending_events: Vec<AppEvent>,
@@ -313,6 +316,8 @@ mod work;
 mod ascii_run_tests;
 #[cfg(test)]
 mod best_move_tests;
+#[cfg(test)]
+mod block_pointer_tests;
 #[cfg(test)]
 mod caps_lock_tests;
 #[cfg(test)]

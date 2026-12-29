@@ -63,6 +63,7 @@ effects = "Effekter"
 fades_on_win = "Tona vid vinst"
 win_celebration = "Vinstfirande"
 player = "Spelarfönster"
+mouse_pointer = "Muspekare"
 
 [heading]
 appearance = "ALLMÄNT"
@@ -186,6 +187,7 @@ hint_knowledge = "Vad ett tips får titta på när det väljer ett drag."
 stock_memory = "Hur många redan sedda talongkort ett tips får minnas."
 best_move = "Hittar ett vinnande drag. Det tittar på dolda kort och räknas som ett tips."
 player = "Lyssna på varje musikstycke och varje vinststycke i sin helhet."
+mouse_pointer = "System använder terminalens pekare. Block byter färger på cellen under musen, som i MS-DOS."
 
 [value]
 on = "På"
@@ -242,6 +244,10 @@ full = "Hela spelet"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "System"
+block = "Block"
 
 [card_back]
 theme = "Tema"

@@ -124,6 +124,7 @@ impl App {
             ),
             area: None,
             pointer: None,
+            mouse_cell: None,
             modal_footer: FooterMap::default(),
             now,
             dispatcher,

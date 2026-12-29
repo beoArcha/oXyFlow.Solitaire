@@ -2,8 +2,8 @@
 
 use super::options::{
     AURA_COLOURS, AURA_SIZES, AURA_STYLES, CARD_BACKS, COLOR_MODES, EXPORT_FORMATS, EXPORT_VIEWS,
-    FULL_SCREEN_MODES, Field, GLYPH_MODES, Step, WINDOW_SIZES, back_styles, front_styles,
-    theme_options,
+    FULL_SCREEN_MODES, Field, GLYPH_MODES, MOUSE_POINTERS, Step, WINDOW_SIZES, back_styles,
+    front_styles, theme_options,
 };
 use crate::audio::StyleInfo;
 use crate::console::FontFacts;
@@ -117,6 +117,9 @@ pub fn changed_for_facts(
         }
         Field::InterfaceSize => {
             next.interface_size = cycle(&InterfaceSize::ALL, settings.interface_size, step);
+        }
+        Field::MousePointer => {
+            next.mouse_pointer = cycle(&MOUSE_POINTERS, settings.mouse_pointer, step);
         }
         Field::ReducedMotion => next.reduced_motion = !settings.reduced_motion,
         Field::AuraColour => {

@@ -21,6 +21,14 @@ pub enum AuraMode {
     FocusOnly,
 }
 
+/// The mouse pointer: the terminal's own, or a block drawn over the cell under the mouse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MousePointer {
+    System,
+    Block,
+}
+
 /// A collapsible group in the game menu: the favourites group or a game family. The settings save
 /// it as one text, `favourites` or the key of the family (`free_cell`, `tri_peaks`, …), so a group
 /// folded by an older version is read again and written back as it was.

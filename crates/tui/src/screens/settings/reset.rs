@@ -69,6 +69,7 @@ pub(super) fn reset_field(field: Field, settings: &Settings, caps: &TerminalCaps
         Field::ConsoleFont => next.console_font = defaults.console_font,
         Field::CardSize => next.card_size = defaults.card_size,
         Field::InterfaceSize => next.interface_size = defaults.interface_size,
+        Field::MousePointer => next.mouse_pointer = defaults.mouse_pointer,
         Field::ReducedMotion => next.reduced_motion = defaults.reduced_motion,
         Field::AuraColour => next.aura_colour = defaults.aura_colour,
         Field::AuraStyle => next.aura_style = defaults.aura_style,

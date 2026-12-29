@@ -21,8 +21,8 @@ use crate::export::{ExportFormat, ExportView};
 use crate::game_ui::option_ui::value_text as option_value_text;
 use crate::i18n::{t, tf};
 use crate::settings::{
-    ColorMode, FullScreen, GlyphMode, InterfaceSize, Settings, TerminalKind, VALUE_OFF_KEY,
-    VALUE_ON_KEY,
+    ColorMode, FullScreen, GlyphMode, InterfaceSize, MousePointer, Settings, TerminalKind,
+    VALUE_OFF_KEY, VALUE_ON_KEY,
 };
 use crate::text::{columns_of, width as text_width};
 use crate::theme::ThemeId;
@@ -89,6 +89,13 @@ const fn export_format_key(format: ExportFormat) -> &'static str {
     }
 }
 
+const fn mouse_pointer_key(pointer: MousePointer) -> &'static str {
+    match pointer {
+        MousePointer::System => "settings.mouse_pointer.system",
+        MousePointer::Block => "settings.mouse_pointer.block",
+    }
+}
+
 fn front_style_name(id: &str) -> String {
     CardStyles::embedded()
         .fronts()
@@ -146,6 +153,7 @@ fn value_text_with(field: Field, settings: &Settings, sound_styles: &[StyleInfo]
         Field::Colors => t(color_key(settings.color_mode)).into_owned(),
         Field::CardSize => t(settings.card_size.label_key()).into_owned(),
         Field::InterfaceSize => t(settings.interface_size.label_key()).into_owned(),
+        Field::MousePointer => t(mouse_pointer_key(settings.mouse_pointer)).into_owned(),
         Field::ReducedMotion => switch_text(settings.reduced_motion),
         Field::AuraColour => t(settings.aura_colour.label_key()).into_owned(),
         Field::AuraStyle => t(settings.aura_style.label_key()).into_owned(),
@@ -217,6 +225,7 @@ pub(super) fn is_unavailable(field: Field, audio_available: bool, facts: FontFac
         | Field::Glyphs
         | Field::CardSize
         | Field::InterfaceSize
+        | Field::MousePointer
         | Field::ReducedMotion
         | Field::AuraColour
         | Field::AuraStyle
@@ -405,6 +414,7 @@ fn value_for_draw(
         | Field::Glyphs
         | Field::Colors
         | Field::CardSize
+        | Field::MousePointer
         | Field::ReducedMotion
         | Field::AuraColour
         | Field::AuraStyle

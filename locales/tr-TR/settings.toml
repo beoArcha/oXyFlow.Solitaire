@@ -63,6 +63,7 @@ effects = "Efektler"
 fades_on_win = "Kazanınca kısılır"
 win_celebration = "Kazanma kutlaması"
 player = "Çalar penceresi"
+mouse_pointer = "Fare işaretçisi"
 
 [heading]
 appearance = "GÖRÜNÜM"
@@ -186,6 +187,7 @@ hint_knowledge = "İpucunun hamle seçerken nelere bakabileceği."
 stock_memory = "İpucunun, görülmüş deste kartlarından kaçını hatırlayabileceği."
 best_move = "Kazandıran bir hamle bulur. Kapalı kartlara bakar ve ipucu sayılır."
 player = "Her müzik parçasını ve her kazanma parçasını baştan sona dinleyin."
+mouse_pointer = "Sistem terminalin işaretçisini kullanır. Blok, MS-DOS'ta olduğu gibi fare altındaki hücrenin renklerini değiştirir."
 
 [value]
 on = "Açık"
@@ -242,6 +244,10 @@ full = "Tüm oyun"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Sistem"
+block = "Blok"
 
 [card_back]
 theme = "Tema"

@@ -7,7 +7,9 @@ use super::{App, Modal};
 use crate::action::Screen;
 use crate::glyphs;
 use crate::screens::board::BoardScreen;
+use crate::settings::MousePointer;
 use crate::view::ViewCtx;
+use crate::widgets::block_pointer;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, BoardView, TextDialog};
 use crate::widgets::too_small::{self, is_too_small};
@@ -33,6 +35,9 @@ impl App {
         let shows_samples = matches!(&self.modal, Some(Modal::Text(TextDialog::GraphicsCheck(_))));
         if !self.glyphs.unicode && !shows_samples {
             glyphs::make_signs_plain(frame.buffer_mut());
+        }
+        if self.settings.mouse_pointer == MousePointer::Block {
+            block_pointer::draw(frame.buffer_mut(), self.mouse_cell);
         }
     }
 

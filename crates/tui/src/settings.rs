@@ -35,7 +35,7 @@ pub use hint_mode::HintMode;
 pub(crate) use hint_mode::{clamp_stock_memory, step_stock_memory};
 pub use interface::{AuraColour, AuraSize, AuraStyle, InterfaceSize};
 pub use low_vision::{LOW_VISION_MIN_FONT_SIZE, LowVisionBackup};
-pub use modes::{AuraMode, ColorMode, GameGroup};
+pub use modes::{AuraMode, ColorMode, GameGroup, MousePointer};
 pub use priority::ProcessPriority;
 pub(crate) use sound_field::{SoundField, SoundSlider};
 pub(crate) use waste_key::{
@@ -157,6 +157,8 @@ pub struct Settings {
     pub card_size: CardSizeSetting,
     /// The interface scale step (`S`, `M`, `L`, `XL`).
     pub interface_size: InterfaceSize,
+    /// Whether the pointer is the terminal's or a block drawn on the cell under the mouse.
+    pub mouse_pointer: MousePointer,
     /// The colour of the aura.
     pub aura_colour: AuraColour,
     /// How the aura is drawn.

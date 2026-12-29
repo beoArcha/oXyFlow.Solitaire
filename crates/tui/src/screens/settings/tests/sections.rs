@@ -82,7 +82,7 @@ fn sections_are_walked_on_a_tab_that_fits_and_pgdn_at_the_last_section_reaches_t
     let first = display[0];
     let second = display[4];
     let last_section = display[6];
-    let last = display[12];
+    let last = display[display.len() - 1];
     assert_focus(&mut h, Tab::Display, first);
 
     page(&mut h, true);
@@ -163,30 +163,31 @@ fn sections_scroll_into_view_on_a_short_tab_and_keep_the_focus_visible() {
         Tab::Display,
     );
     let display = Tab::Display.fields();
+    let total = display.len();
     assert_short_focus(&mut screen, display[0]);
-    assert!(screen.text().contains("(row 1 of 13)"));
+    assert!(screen.text().contains(&format!("(row 1 of {total})")));
 
     act_page(&mut screen, true);
     assert_short_focus(&mut screen, display[4]);
-    assert!(screen.text().contains("(row 5 of 13)"));
+    assert!(screen.text().contains(&format!("(row 5 of {total})")));
 
     act_page(&mut screen, true);
     assert_short_focus(&mut screen, display[6]);
-    assert!(screen.text().contains("(row 7 of 13)"));
+    assert!(screen.text().contains(&format!("(row 7 of {total})")));
 
     act_page(&mut screen, true);
-    assert_short_focus(&mut screen, display[12]);
-    assert!(screen.text().contains("(row 13 of 13)"));
+    assert_short_focus(&mut screen, display[total - 1]);
+    assert!(screen.text().contains(&format!("(row {total} of {total})")));
 
     act_page(&mut screen, false);
     assert_short_focus(&mut screen, display[6]);
-    assert!(screen.text().contains("(row 7 of 13)"));
+    assert!(screen.text().contains(&format!("(row 7 of {total})")));
 
     act_page(&mut screen, false);
     assert_short_focus(&mut screen, display[4]);
     act_page(&mut screen, false);
     assert_short_focus(&mut screen, display[0]);
-    assert!(screen.text().contains("(row 1 of 13)"));
+    assert!(screen.text().contains(&format!("(row 1 of {total})")));
 }
 
 #[test]

@@ -63,6 +63,7 @@ effects = "音效"
 fades_on_win = "获胜时淡出"
 win_celebration = "获胜庆祝"
 player = "播放器窗口"
+mouse_pointer = "鼠标指针"
 
 [heading]
 appearance = "外观"
@@ -186,6 +187,7 @@ hint_knowledge = "提示选择走法时可以查看什么。"
 stock_memory = "提示可以记住多少张已见过的抽牌堆的牌。"
 best_move = "找到获胜走法。它会查看暗牌，并计为一次提示。"
 player = "完整试听每首乐曲和每段获胜音乐。"
+mouse_pointer = "系统使用终端的指针。块交换鼠标所在单元格的前景色和背景色，如同 MS-DOS。"
 
 [value]
 on = "开"
@@ -242,6 +244,10 @@ full = "整局游戏"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "系统"
+block = "块"
 
 [card_back]
 theme = "主题"

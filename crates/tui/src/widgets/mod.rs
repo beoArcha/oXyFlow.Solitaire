@@ -1,6 +1,7 @@
 //! Reusable terminal widgets.
 
 pub mod aura;
+pub mod block_pointer;
 pub mod card;
 pub mod edge;
 pub mod focus;
