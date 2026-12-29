@@ -11,11 +11,10 @@ help = "Aide"
 select_seed = "Choisir un jeu pour la graine {seed}"
 version = "v{version}"
 variant_hint = "{level} : {description}"
-switch_label = "{label} ({key}) :"
 undo_label = "Annuler"
 
 favourites = "Favoris"
-legend = "{star} populaire   {favourite} favori ({key})"
+legend = "{star} populaire   {favourite} favori"
 no_match = "Aucun jeu ne correspond : {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Espace ou Gauche/Droite plie ou déplie ce groupe"
@@ -86,7 +85,6 @@ seed_options = "Options de graine"
 language = "Langue"
 menu = "Menu"
 favorite = "Favori"
-winnable = "Donnes gagnables"
 fold = "Plier"
 unfold = "Déplier"
 change = "Changer"
@@ -107,7 +105,6 @@ monte_carlo = "Famille Monte Carlo"
 
 [search]
 label = "Chercher"
-clear = "Esc efface"
 
 [winnable]
 on_hint = "Activé : une nouvelle partie cherche une donne garantie gagnable ; une graine saisie est distribuée telle quelle"

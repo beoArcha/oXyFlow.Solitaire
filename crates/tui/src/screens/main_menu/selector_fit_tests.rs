@@ -4,9 +4,9 @@
 use oxysol_core::Variant;
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use crate::action::Screen;
+use crate::action::{Nav, Screen};
 use crate::i18n::{Locale, t, tf};
-use crate::input::Input;
+use crate::input::{Input, primary_key};
 use crate::screens::Effect;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::Outcome;
@@ -76,8 +76,8 @@ fn the_focused_selector_names_its_own_keys_whole_in_every_locale() {
     for locale in Locale::offered() {
         for unicode in [true, false] {
             let mut h = menu(locale, unicode);
-            let arrows = if unicode { "◄ ►" } else { "< >" };
-            let change = tf("settings.footer.arrows", &[("arrows", arrows)]);
+            let names = [Nav::Left, Nav::Right].map(|nav| primary_key(nav).unwrap_or_default());
+            let change = labelled(&names.join("/"), &t("menu.footer.change"));
             assert!(!h.lines()[FOOTER_ROW].contains(&change), "{locale:?}");
 
             h.press(KeyCode::BackTab);
@@ -85,9 +85,9 @@ fn the_focused_selector_names_its_own_keys_whole_in_every_locale() {
             let footer = h.lines()[FOOTER_ROW].clone();
             for hint in [
                 change,
-                format!("Enter {}", t("menu.footer.open")),
-                format!("Esc {}", t("help.action.quit")),
-                format!("? {}", t("help.action.help")),
+                labelled("Enter", &t("menu.footer.open")),
+                labelled("Esc", &t("help.action.quit")),
+                labelled("?", &t("help.action.help")),
                 tf(
                     "menu.version",
                     &[("version", crate::test_support::TEST_VERSION)],

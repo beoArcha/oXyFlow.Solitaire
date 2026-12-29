@@ -41,7 +41,7 @@ use crate::i18n::Locale;
 use crate::settings::seasons::SeasonDue;
 use crate::settings::{GameGroup, Settings};
 use crate::storage::{GameRecord, StorageError};
-use crate::widgets::footer::{FooterMap, KeyHint};
+use crate::widgets::footer::FooterMap;
 use crate::widgets::language_picker::LanguagePicker;
 use crate::widgets::menu_list::{Highlight, MenuList};
 use oxysol_core::{Catalog, GameFamily, Variant};
@@ -61,36 +61,6 @@ pub(super) const BUTTON_GAP: u16 = 2;
 
 /// Localization key of the footer hint that opens the focused entry.
 pub(super) const OPEN_KEY: &str = "menu.footer.open";
-
-/// The key line of the item list. Esc asks whether to quit. The Tab hint shows only while Tab goes
-/// straight to the language selector.
-pub(crate) const FOOTER: [KeyHint; 4] = [
-    (Action::Nav(Nav::Select), OPEN_KEY),
-    (Action::Nav(Nav::FocusNext), "menu.footer.language"),
-    (Action::Nav(Nav::Back), "help.action.quit"),
-    (Action::Nav(Nav::Help), "help.action.help"),
-];
-
-/// The keys after the arrows in the key line while the language selector has the focus. Tab goes to
-/// the item list from there, also while an offer stands under it.
-pub(crate) const SELECTOR_FOOTER: [KeyHint; 4] = [
-    FOOTER[0],
-    (Action::Nav(Nav::FocusNext), "menu.footer.menu"),
-    FOOTER[2],
-    FOOTER[3],
-];
-
-/// The key line while a button of the offer under the list has the focus. Esc returns to the items,
-/// not out of the program; the Tab hint shows only while Tab goes straight to the language selector.
-pub(crate) const BANNER_FOOTER: [KeyHint; 4] = [
-    (Action::Nav(Nav::Select), "help.action.select"),
-    (Action::Nav(Nav::FocusNext), "menu.footer.language"),
-    (Action::Nav(Nav::Back), "help.action.back"),
-    (Action::Nav(Nav::Help), "help.action.help"),
-];
-
-/// The key line while the language list is open. Esc closes the list.
-pub(crate) const LANGUAGE_FOOTER: [KeyHint; 1] = [(Action::Nav(Nav::Back), "menu.footer.close")];
 
 /// Where the keyboard focus is on the item page: the language selector, the item list, or one of
 /// the buttons of the offer under the list.

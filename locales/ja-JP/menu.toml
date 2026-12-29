@@ -11,11 +11,10 @@ help = "ヘルプ"
 select_seed = "シード {seed} のゲームを選択"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "元に戻す"
 
 favourites = "お気に入り"
-legend = "{star} 人気   {favourite} お気に入り ({key})"
+legend = "{star} 人気   {favourite} お気に入り"
 no_match = "該当なし: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter、Space、または左右キーでこのグループを折りたたみ/展開します"
@@ -87,7 +86,6 @@ seed_options = "シード選択"
 language = "言語"
 menu = "メニュー"
 favorite = "お気に入り"
-winnable = "勝てるディール"
 fold = "折りたたむ"
 unfold = "展開"
 change = "変更"
@@ -108,7 +106,6 @@ monte_carlo = "モンテカルロ系"
 
 [search]
 label = "検索"
-clear = "Escでクリア"
 
 [winnable]
 on_hint = "オン: 新しいゲームで勝てることが証明されたディールを探します。入力したシードはそのまま配ります"

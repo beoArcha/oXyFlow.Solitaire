@@ -58,6 +58,13 @@ fn box_width(area_width: u16) -> u16 {
 }
 
 impl BannerText {
+    pub(super) const fn button(&self, id: BannerButton) -> &Button {
+        match id {
+            BannerButton::Yes => &self.yes,
+            BannerButton::NotNow => &self.not_now,
+        }
+    }
+
     /// The rows of the question and those of the detail, wrapped to the inside of the box.
     fn words(&self, area_width: u16) -> (Vec<String>, Vec<String>) {
         let inside = usize::from(box_width(area_width).saturating_sub(WORDS_MARGIN * 2));
@@ -266,15 +273,13 @@ impl Banner {
         frame.render_widget(Paragraph::new(lines).alignment(Alignment::Center), words);
 
         let row = Rect::new(inner.x, words.bottom(), inner.width, 1).intersection(inner);
-        let buttons = [
-            (&text.yes, BannerButton::Yes),
-            (&text.not_now, BannerButton::NotNow),
-        ];
-        let widths = buttons.map(|(button, _)| button.width());
+        let buttons = [BannerButton::Yes, BannerButton::NotNow];
+        let widths = buttons.map(|id| text.button(id).width());
         let places = place(row, &[&widths], BUTTON_GAP);
-        for ((button, id), rect) in buttons.into_iter().zip(places) {
+        for (id, rect) in buttons.into_iter().zip(places) {
             let focus = Focus::given(focused == Some(id));
-            button.draw(frame, rect, focus, Ground::Window, ctx);
+            text.button(id)
+                .draw(frame, rect, focus, Ground::Window, ctx);
             match id {
                 BannerButton::Yes => self.yes = rect,
                 BannerButton::NotNow => self.not_now = rect,

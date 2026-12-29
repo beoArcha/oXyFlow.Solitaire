@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::footer::{each_locale, observed, sized};
 use crate::action::{BoardCommand, DockCommand, Nav, Screen, StatsCommand};
 use crate::dialog::DialogRequest;
-use crate::i18n::{Locale, t};
+use crate::i18n::{Locale, t, tf};
 use crate::input::{KeySpec, primary_key};
 use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
@@ -126,7 +126,7 @@ fn hints(line: &str) -> impl Iterator<Item = &str> {
     inside
         .split("  ")
         .map(str::trim)
-        .filter(|entry| !entry.is_empty() && !entry.contains(" / "))
+        .filter(|entry| !entry.is_empty() && !entry.contains(" / ") && *entry != version())
 }
 
 /// The drawn frame has the framed `buttons` and no others, at most one of them with the focus, and
@@ -155,6 +155,14 @@ pub(crate) fn assert_one_form(h: &mut Harness, buttons: &[String], key_line: usi
             "{context}: {key:?} stands twice\n{text}"
         );
     }
+}
+
+/// What the main menu shows beside its key line.
+pub(crate) fn version() -> String {
+    tf(
+        "menu.version",
+        &[("version", crate::test_support::TEST_VERSION)],
+    )
 }
 
 pub(crate) fn row_with(h: &mut Harness, text: &str) -> usize {

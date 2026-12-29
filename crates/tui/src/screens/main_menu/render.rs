@@ -3,34 +3,28 @@ use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::banner::BannerText;
 use super::items::entries;
 use super::resume;
 use super::season_art;
-use super::{
-    BANNER_FOOTER, FOOTER, FOOTER_MARGIN, LANGUAGE_FOOTER, MainMenu, MenuFocus, SELECTOR_FOOTER,
-    Stage,
-};
-use crate::action::{Action, Nav};
-use crate::events::Notice;
+use super::{FOOTER_MARGIN, MainMenu, MenuFocus, OPEN_KEY, Stage};
+use crate::action::Nav;
 use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
-use crate::text::{clip_end, width as text_width};
+use crate::text::clip_end;
 use crate::theme::Token;
-use crate::widgets::footer::{self, KeyHint, Segment};
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, note_columns};
 use crate::widgets::logo::logo;
 use crate::widgets::menu_list::{MenuList, Row};
 
 /// Draws a notice too long to share the row of the keys in the free row above `footer`.
-fn draw_notice_above(frame: &mut Frame, footer: Rect, notice: &Notice, ctx: &ViewCtx<'_>) {
+fn draw_notice_above(frame: &mut Frame, footer: Rect, notice: &str, ctx: &ViewCtx<'_>) {
     let row = Rect {
         y: footer.y.saturating_sub(1),
         ..footer
     };
-    let text = clip_end(
-        &notice.formatted(ctx.glyphs.unicode),
-        usize::from(row.width),
-        ctx.glyphs.unicode,
-    );
+    let text = clip_end(notice, usize::from(row.width), ctx.glyphs.unicode);
     let style = ctx.theme.style(Token::Success, Token::Background);
     frame.render_widget(
         Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
@@ -54,26 +48,74 @@ impl MainMenu {
         }
     }
 
-    fn key_line(&self, ctx: &ViewCtx<'_>) -> Vec<Segment> {
+    /// The keys of the item page that no button names. Tab is named only while it goes straight to the
+    /// language selector or back.
+    fn key_line(&self, offer: Option<&BannerText>, ctx: &ViewCtx<'_>) -> KeyLine {
+        let line = KeyLine::default();
+        let sideways = [Nav::Left, Nav::Right];
         if self.picker.is_open() {
-            return footer::key_segments(&LANGUAGE_FOOTER);
+            return line
+                .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
+                .may_drop()
+                .one(Nav::Select, &t("help.action.select"))
+                .one(Nav::Back, &t("menu.footer.close"));
         }
-        if self.focus != MenuFocus::Language {
-            let source = match self.focus {
-                MenuFocus::Banner(_) => BANNER_FOOTER,
-                MenuFocus::Items | MenuFocus::Language => FOOTER,
-            };
-            let hints: Vec<KeyHint> = source
-                .into_iter()
-                .filter(|(action, _)| {
-                    *action != Action::Nav(Nav::FocusNext) || self.tab_reaches_language(ctx)
-                })
-                .collect();
-            return footer::key_segments(&hints);
-        }
-        let mut segments = vec![footer::arrows(ctx), Segment::plain(footer::SEGMENT_GAP)];
-        segments.extend(footer::key_segments(&SELECTOR_FOOTER));
-        segments
+        let (moves, tab, press, back) = match (self.focus, offer) {
+            (MenuFocus::Banner(button), Some(offer)) => (
+                line.several(&sideways, &t(CHOOSE_KEY)),
+                "menu.footer.language",
+                offer.button(button).word().to_owned(),
+                "help.action.back",
+            ),
+            (MenuFocus::Language, _) => (
+                line.several(&sideways, &t("menu.footer.change")),
+                "menu.footer.menu",
+                t(OPEN_KEY).into_owned(),
+                "help.action.quit",
+            ),
+            (MenuFocus::Items | MenuFocus::Banner(_), _) => (
+                line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY)),
+                "menu.footer.language",
+                t(OPEN_KEY).into_owned(),
+                "help.action.quit",
+            ),
+        };
+        let moves = if self.focus == MenuFocus::Language || self.tab_reaches_language(ctx) {
+            moves.one(Nav::FocusNext, &t(tab))
+        } else {
+            moves
+        };
+        moves
+            .may_drop()
+            .one(Nav::Select, &press)
+            .one(Nav::Back, &t(back))
+            .one(Nav::Help, &t("help.action.help"))
+    }
+
+    /// Draws the key line with the notice beside it, or with the version while there is no notice or
+    /// no room for it there. A notice without room there takes the free row above.
+    fn draw_footer(
+        &mut self,
+        frame: &mut Frame,
+        row: Rect,
+        offer: Option<&BannerText>,
+        ctx: &ViewCtx<'_>,
+    ) {
+        let keys = self.key_line(offer, ctx);
+        let notice = ctx
+            .notice
+            .map(|notice| notice.formatted(ctx.glyphs.unicode));
+        let room = row.width.saturating_sub(keys.least_width());
+        let note = match notice {
+            Some(notice) if note_columns(&notice) <= room => notice,
+            other => {
+                if let Some(notice) = other {
+                    draw_notice_above(frame, row, &notice, ctx);
+                }
+                tf("menu.version", &[("version", self.version)])
+            }
+        };
+        self.footer = keys.draw_beside(frame, row, &note, Ground::Screen, ctx);
     }
 
     fn draw_items(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
@@ -143,50 +185,7 @@ impl MainMenu {
         } else {
             self.banner.clear();
         }
-        let segments = self.key_line(ctx);
-        let keys_width: usize = segments.iter().map(|s| text_width(&s.text)).sum();
-        let beside_keys = ctx
-            .notice
-            .and_then(|notice| notice.fit_right(footer_area.width, keys_width, ctx.glyphs.unicode));
-        if let Some(notice) = ctx.notice.filter(|_| beside_keys.is_none()) {
-            draw_notice_above(frame, footer_area, notice, ctx);
-        }
-        let (keys_w, align, right_line) = match beside_keys {
-            Some((shown, area_w, centered)) => {
-                let align = if centered {
-                    Alignment::Center
-                } else {
-                    Alignment::Left
-                };
-                let style = ctx.theme.style(Token::Success, Token::Background);
-                (area_w, align, Line::styled(shown, style))
-            }
-            None => {
-                let ver = tf("menu.version", &[("version", self.version)]);
-                let style = ctx.theme.style(Token::TextMuted, Token::Background);
-                (
-                    footer_area.width,
-                    Alignment::Center,
-                    Line::styled(ver, style),
-                )
-            }
-        };
-        let keys_area = Rect {
-            width: keys_w,
-            ..footer_area
-        };
-        self.footer = footer::draw(
-            frame,
-            keys_area,
-            &segments,
-            align,
-            footer::key_style(ctx),
-            ctx,
-        );
-        frame.render_widget(
-            Paragraph::new(right_line).alignment(Alignment::Right),
-            footer_area,
-        );
+        self.draw_footer(frame, footer_area, offer.as_ref(), ctx);
         crate::screens::latest::draw_right(
             frame,
             Rect::new(area.x, area.y, area.width, 1),

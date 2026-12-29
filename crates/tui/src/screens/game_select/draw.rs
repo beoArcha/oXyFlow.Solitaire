@@ -12,29 +12,14 @@ use super::{
     CHROME_ROWS, FOOTER_ROWS, Focus, GAP_ROWS, GameSelect, HINT_ROWS, LEGEND_ROWS, Purpose,
     SEARCH_ROWS, TITLE_ROWS, TOGGLE_HINT_ROWS, TOGGLE_ROWS, hints, label_of, search, toggles,
 };
-use crate::action::{Action, GameSelectCommand, Nav};
+use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
-use crate::input::primary_key;
 use crate::screens::ViewCtx;
 use crate::theme::Token;
-use crate::widgets::footer::{self, Segment};
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::heading::draw_screen_title;
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, NEXT_FIELD_KEY};
 use oxysol_core::Variant;
-
-fn key_button(action: impl Into<Action> + Copy, label_key: &str) -> Option<Segment> {
-    let action = action.into();
-    let key = primary_key(action)?;
-    Some(Segment::button(action, format!("{key} {}", t(label_key))))
-}
-
-/// The gap between two footer segments: three columns.
-const SEGMENT_GAP: &str = "   ";
-
-fn push_segment(segments: &mut Vec<Segment>, segment: Segment) {
-    if !segments.is_empty() {
-        segments.push(Segment::plain(SEGMENT_GAP));
-    }
-    segments.push(segment);
-}
 
 fn focused_heading_is_folded(rows: &[Row], focused: Option<FocusItem>) -> bool {
     let Some(FocusItem::Heading(target)) = focused else {
@@ -60,7 +45,7 @@ fn select_label_key(
     filtering: bool,
 ) -> Option<&'static str> {
     if focus != Focus::List {
-        return Some("menu.footer.change");
+        return Some("settings.footer.toggle");
     }
     if rows.is_empty() {
         return None;
@@ -95,60 +80,44 @@ impl GameSelect {
         }
         match self.list.focused_item(rows, &ctx.settings.favourites) {
             Some(FocusItem::Variant(variant)) => hints::hint_text(variant),
-            Some(FocusItem::Heading(_)) if !self.captures_text() => {
+            Some(FocusItem::Heading(_)) if !self.captures_text() && !ctx.keys_covered => {
                 t("menu.heading_hint").into_owned()
             }
             Some(FocusItem::Heading(_)) | None => String::new(),
         }
     }
 
-    fn footer_segments(&self, rows: &[Row], filtering: bool, ctx: &ViewCtx<'_>) -> Vec<Segment> {
+    /// The keys that no button and no switch names.
+    fn key_line(&self, rows: &[Row], filtering: bool, ctx: &ViewCtx<'_>) -> KeyLine {
         let focused = self.list.focused_item(rows, &ctx.settings.favourites);
-        let mut segments = Vec::new();
-        if let Some(label_key) =
-            select_label_key(self.purpose, self.focus, rows, focused, filtering)
-            && let Some(button) = key_button(Nav::Select, label_key)
-        {
-            push_segment(&mut segments, button);
+        let on_list = self.focus == Focus::List;
+        let mut line = KeyLine::default();
+        if !on_list {
+            line = line.several(&[Nav::Left, Nav::Right], &t("settings.footer.change"));
+        } else if rows.iter().filter(|row| row.is_focusable()).count() > 1 {
+            line = line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY));
         }
-        let back_key = if self.searching() {
+        line = line.may_drop().one(Nav::FocusNext, &t(NEXT_FIELD_KEY));
+        if let Some(label) = select_label_key(self.purpose, self.focus, rows, focused, filtering) {
+            line = line.one(Nav::Select, &t(label));
+        }
+        let typing = self.captures_text();
+        if on_list && !typing && matches!(focused, Some(FocusItem::Variant(_))) {
+            let favourite = GameSelectCommand::ToggleFavourite;
+            line = line.one(favourite, &t("menu.footer.favorite"));
+        }
+        let back = if self.searching() {
             "menu.footer.clear"
         } else {
             "help.action.back"
         };
-        if let Some(button) = key_button(Nav::Back, back_key) {
-            push_segment(&mut segments, button);
+        let line = line.one(Nav::Back, &t(back));
+        let help = t("help.action.help");
+        if typing {
+            line.one_beside_text(Nav::Help, &help)
+        } else {
+            line.one(Nav::Help, &help)
         }
-        if self.captures_text() {
-            push_segment(
-                &mut segments,
-                Segment::plain(format!("F1 {}", t("help.action.help"))),
-            );
-            return segments;
-        }
-        if let Some(button) = key_button(Nav::Help, "help.action.help") {
-            push_segment(&mut segments, button);
-        }
-        if self.focus == Focus::List
-            && matches!(focused, Some(FocusItem::Variant(_)))
-            && let Some(button) =
-                key_button(GameSelectCommand::ToggleFavourite, "menu.footer.favorite")
-        {
-            push_segment(&mut segments, button);
-        }
-        if let Some(button) = key_button(GameSelectCommand::ToggleUndo, "help.action.undo") {
-            push_segment(&mut segments, button);
-        }
-        if let Some(button) = key_button(GameSelectCommand::Search, "menu.search.label") {
-            push_segment(&mut segments, button);
-        }
-        if self.offers_winnable()
-            && let Some(button) =
-                key_button(GameSelectCommand::ToggleWinnable, "menu.footer.winnable")
-        {
-            push_segment(&mut segments, button);
-        }
-        segments
     }
 
     fn draw_list(&mut self, frame: &mut Frame, area: Rect, rows: &[Row], ctx: &ViewCtx<'_>) {
@@ -192,8 +161,8 @@ impl GameSelect {
             .unwrap_or(u16::MAX)
             .clamp(1, room);
         let [
-            _,
             title_area,
+            _,
             _,
             search_area,
             legend_area,
@@ -208,9 +177,9 @@ impl GameSelect {
             _,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Fill(1),
             Constraint::Length(TITLE_ROWS),
             Constraint::Length(GAP_ROWS),
+            Constraint::Fill(1),
             Constraint::Length(SEARCH_ROWS),
             Constraint::Length(LEGEND_ROWS),
             Constraint::Length(list_height),
@@ -225,19 +194,12 @@ impl GameSelect {
             Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
-        let title = Line::styled(
-            self.title(),
-            ctx.theme.style(Token::Accent, Token::Background),
-        );
-        frame.render_widget(
-            Paragraph::new(title).alignment(Alignment::Center),
-            title_area,
-        );
+        draw_screen_title(frame, title_area, &self.title(), ctx);
         self.search_area = search::draw_field(
             frame,
             search_area,
             self.search.as_deref(),
-            self.other_pane_focused,
+            self.captures_text(),
             ctx,
         );
         search::draw_legend(frame, legend_area, ctx);
@@ -248,12 +210,19 @@ impl GameSelect {
         );
         frame.render_widget(Paragraph::new(hint).alignment(Alignment::Center), hint_area);
         let offers_winnable = self.offers_winnable();
-        self.toggle = toggles::draw_undo(frame, undo_area, self.stop_highlight(Focus::Undo), ctx);
+        self.toggle = toggles::draw_undo(
+            frame,
+            undo_area,
+            self.stop_highlight(Focus::Undo),
+            self.captures_text(),
+            ctx,
+        );
         self.winnable = if offers_winnable {
             toggles::draw_winnable(
                 frame,
                 winnable_area,
                 self.stop_highlight(Focus::Winnable),
+                self.captures_text(),
                 ctx,
             )
         } else {
@@ -264,16 +233,11 @@ impl GameSelect {
             Some(FocusItem::Variant(variant)) => Some(variant),
             Some(FocusItem::Heading(_)) | None => None,
         };
-        toggles::draw_hints(frame, undo_hint_area, winnable_hint, focused_variant, ctx);
-        let segments = self.footer_segments(&rows, filtering, ctx);
-        self.footer = footer::draw(
-            frame,
-            footer_area,
-            &segments,
-            Alignment::Center,
-            footer::key_style(ctx),
-            ctx,
-        );
+        let undo_hint = (!self.captures_text() && !ctx.keys_covered).then_some(undo_hint_area);
+        toggles::draw_hints(frame, undo_hint, winnable_hint, focused_variant, ctx);
+        self.footer =
+            self.key_line(&rows, filtering, ctx)
+                .draw(frame, footer_area, Ground::Screen, ctx);
         #[cfg(feature = "dev")]
         crate::trace::record(
             crate::trace::TraceEntry::new(

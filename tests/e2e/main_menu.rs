@@ -43,7 +43,7 @@ fn drawn_items(h: &mut Harness) -> Vec<String> {
         .skip_while(|line| !line.contains("Ultimate Office Solitaire"))
         .skip(1)
         .map(|line| line.replace('►', " ").trim().to_owned())
-        .take_while(|line| !line.contains("Enter Open"))
+        .take_while(|line| !line.contains("Enter: Open"))
         .filter(|line| !line.is_empty())
         .collect()
 }
@@ -59,7 +59,7 @@ fn j_mnu_01_the_items_and_the_selector_form_one_focus_ring() {
         assert_eq!(focused(&mut h).as_deref(), Some(item));
         assert!(!selector_focused(&mut h));
         for tab in [KeyCode::Tab, KeyCode::BackTab] {
-            assert!(h.text().contains("Tab Language"));
+            assert!(h.text().contains("Tab: Language"));
             h.press(tab);
             assert!(selector_focused(&mut h));
             assert_eq!(focused(&mut h), None);
@@ -130,7 +130,7 @@ fn j_mnu_03_quit_asks_first_and_no_keeps_the_menu() {
     let folder = folder();
     let mut h = menu(&folder);
     let text = h.text();
-    for part in ["Enter Open", "Esc Quit"] {
+    for part in ["Enter: Open", "Esc: Quit"] {
         assert!(text.contains(part), "{part}: {text}");
     }
     let by_keys: fn(&mut Harness) = |h| {
@@ -141,7 +141,7 @@ fn j_mnu_03_quit_asks_first_and_no_keeps_the_menu() {
     };
     let by_escape: fn(&mut Harness) = |h| h.press(KeyCode::Esc);
     let by_row: fn(&mut Harness) = |h| h.click_on("Quit");
-    let by_footer: fn(&mut Harness) = |h| h.click_on("Esc Quit");
+    let by_footer: fn(&mut Harness) = |h| h.click_on("Esc: Quit");
     for (ask, click_no) in [
         (by_keys, false),
         (by_escape, false),

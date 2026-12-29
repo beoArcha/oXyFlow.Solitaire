@@ -76,7 +76,7 @@ fn j_sed_01_the_game_is_chosen_first_and_then_the_source_of_the_seed() {
             h.press(KeyCode::Enter);
         }
         let games = h.text();
-        for part in [GAMES_TITLE, "Enter Seed options"] {
+        for part in [GAMES_TITLE, "Enter: Seed options"] {
             assert!(games.contains(part), "{part}: {games}");
         }
         assert!(!games.contains("Winnable deals"), "{games}");
@@ -421,7 +421,7 @@ fn j_sed_07_back_leaves_one_level_at_a_time() {
             assert_options(&mut h, KLONDIKE_ONE_LABEL);
             back(&mut h, "Esc: Back");
             assert!(h.text().contains(GAMES_TITLE), "{}", h.text());
-            back(&mut h, "Esc Back");
+            back(&mut h, "Esc: Back");
             assert_eq!(focused(&mut h).as_deref(), Some("New game from seed"));
             assert_eq!((h.screen(), h.modal()), (Screen::MainMenu, None));
         }

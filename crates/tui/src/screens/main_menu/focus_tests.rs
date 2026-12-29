@@ -129,8 +129,8 @@ fn up_from_selector_wraps_to_quit_when_banner_absent_or_banner_first() {
     assert_eq!(focused(&mut fresh).as_deref(), Some(QUIT));
 }
 
-const TAB_HINT: &str = "Tab Language";
-const TAB_BACK_HINT: &str = "Tab Menu";
+const TAB_HINT: &str = "Tab: Language";
+const TAB_BACK_HINT: &str = "Tab: Menu";
 
 #[test]
 fn tab_and_shift_tab_go_between_the_list_and_the_selector_and_keep_the_row() {

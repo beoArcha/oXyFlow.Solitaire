@@ -6,12 +6,10 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::style::Modifier;
 
-use crate::action::{Action, BoardCommand, Nav, Screen, StatsCommand};
+use crate::action::{Action, BoardCommand, GameSelectCommand, Nav, Screen, StatsCommand};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key, primary_key_event};
 use crate::screens::Effect;
-use crate::screens::game_select::FOOTER as SELECT_FOOTER;
-use crate::screens::main_menu::FOOTER as MENU_FOOTER;
 use crate::screens::settings::FOOTER as SETTINGS_FOOTER;
 use crate::settings::Settings;
 use crate::storage::Outcome;
@@ -21,6 +19,21 @@ use crate::widgets::controls::keys::{BUTTONS_KEY, keyed};
 use crate::widgets::footer::KeyHint;
 
 const SIZE: (u16, u16) = (100, 30);
+const MENU_KEYS: [KeyHint; 4] = [
+    (Action::Nav(Nav::FocusNext), "menu.footer.language"),
+    (Action::Nav(Nav::Select), "menu.footer.open"),
+    (Action::Nav(Nav::Back), "help.action.quit"),
+    (Action::Nav(Nav::Help), "help.action.help"),
+];
+const SELECT_KEYS: [KeyHint; 4] = [
+    (Action::Nav(Nav::Select), "menu.footer.play"),
+    (
+        Action::GameSelect(GameSelectCommand::ToggleFavourite),
+        "menu.footer.favorite",
+    ),
+    (Action::Nav(Nav::Back), "help.action.back"),
+    (Action::Nav(Nav::Help), "help.action.help"),
+];
 
 pub(super) fn harness(locale: Locale, history: Vec<HistoryRow>) -> Harness {
     sized(locale, history, SIZE)
@@ -62,8 +75,7 @@ pub(super) fn observed(h: &mut Harness) -> String {
 
 /// The drawn label of a key line entry: its primary key and the label of its screen.
 fn key_label((action, label): KeyHint) -> String {
-    let key = primary_key(action).unwrap_or_default();
-    format!("{key} {}", t(label))
+    keyed(action, &t(label))
 }
 
 /// Clicks each `(action, drawn text)` on a fresh harness made by `setup` and compares the result
@@ -112,7 +124,7 @@ fn buttons_of(hints: &[KeyHint]) -> Vec<(Action, String)> {
 fn every_button_of_the_main_menu_does_what_its_key_does() {
     each_locale(|locale| {
         let with_offer = |locale| harness(locale, Vec::new());
-        let without_tab: Vec<KeyHint> = MENU_FOOTER
+        let without_tab: Vec<KeyHint> = MENU_KEYS
             .into_iter()
             .filter(|(action, _)| *action != Action::Nav(Nav::FocusNext))
             .collect();
@@ -133,12 +145,7 @@ fn every_button_of_the_main_menu_does_what_its_key_does() {
             };
             Harness::with(storage, TRUE_COLOR, SIZE.0, SIZE.1)
         };
-        assert_clicks_match_keys(
-            locale,
-            &without_offer,
-            &buttons_of(&MENU_FOOTER),
-            "main menu",
-        );
+        assert_clicks_match_keys(locale, &without_offer, &buttons_of(&MENU_KEYS), "main menu");
     });
 }
 
@@ -150,7 +157,7 @@ fn every_button_of_the_game_selection_does_what_its_key_does() {
             h.app.apply(Effect::Goto(Screen::GameSelect));
             h
         };
-        let buttons = buttons_of(&SELECT_FOOTER);
+        let buttons = buttons_of(&SELECT_KEYS);
         assert_clicks_match_keys(locale, &setup, &buttons, "game selection");
     });
 }
@@ -164,7 +171,7 @@ fn every_button_of_the_game_list_of_a_new_game_from_seed_does_what_its_key_does(
             h.press(KeyCode::Enter);
             h
         };
-        let mut hints = SELECT_FOOTER;
+        let mut hints = SELECT_KEYS;
         hints[0] = (Action::Nav(Nav::Select), "menu.footer.seed_options");
         let buttons = buttons_of(&hints);
         assert_clicks_match_keys(locale, &setup, &buttons, "game list of a seed");
@@ -179,7 +186,13 @@ fn every_button_of_the_settings_does_what_its_key_does() {
             h.app.apply(Effect::Goto(Screen::Settings));
             h
         };
-        let buttons = buttons_of(&SETTINGS_FOOTER);
+        let buttons: Vec<(Action, String)> = SETTINGS_FOOTER
+            .into_iter()
+            .map(|(action, label)| {
+                let key = primary_key(action).unwrap_or_default();
+                (action, format!("{key} {}", t(label)))
+            })
+            .collect();
         assert_clicks_match_keys(locale, &setup, &buttons, "settings");
     });
 }

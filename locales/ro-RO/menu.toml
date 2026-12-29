@@ -11,11 +11,10 @@ help = "Ajutor"
 select_seed = "Alege un joc pentru sămânța {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Anulează"
 
 favourites = "Favorite"
-legend = "{star} popular   {favourite} favorit ({key})"
+legend = "{star} popular   {favourite} favorit"
 no_match = "Niciun joc nu corespunde: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Spațiu sau Stânga/Dreapta pliază sau desface acest grup"
@@ -87,7 +86,6 @@ seed_options = "Opțiuni sămânță"
 language = "Limba"
 menu = "Meniu"
 favorite = "Favorit"
-winnable = "Mâini câștigabile"
 fold = "Pliază"
 unfold = "Desfă"
 change = "Schimbă"
@@ -108,7 +106,6 @@ monte_carlo = "Familia Monte Carlo"
 
 [search]
 label = "Caută"
-clear = "Esc șterge"
 
 [winnable]
 on_hint = "Pornit: un joc nou caută o mână dovedită câștigabilă; o sămânță introdusă se împarte cum este"

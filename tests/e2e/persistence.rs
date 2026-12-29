@@ -80,7 +80,7 @@ fn j_per_01_a_game_with_undo_resumes_by_keys_in_a_second_run() {
 fn j_per_01_a_restarted_game_without_undo_resumes_by_mouse_in_a_second_run() {
     let folder = tempfile::tempdir().expect("a folder for the saved game");
     let mut first = run(folder.path());
-    for target in ["New game", "Undo (u):", KLONDIKE_ONE_LABEL] {
+    for target in ["New game", "u: Undo", KLONDIKE_ONE_LABEL] {
         assert!(first.click_text(target), "{target}: {}", first.text());
     }
     assert_eq!(first.screen(), Screen::Board);

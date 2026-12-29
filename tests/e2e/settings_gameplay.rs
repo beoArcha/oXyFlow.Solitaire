@@ -237,7 +237,7 @@ fn j_set_12_winnable_deals_only_is_the_switch_of_the_game_menu() {
         h.press(KeyCode::Esc);
         h.click_on("New game");
         assert_eq!(h.screen(), Screen::GameSelect);
-        assert_shown(&mut h, "Winnable deals only (w): [On]");
+        assert_shown(&mut h, "w: Winnable deals only  [On]");
     }
 }
 

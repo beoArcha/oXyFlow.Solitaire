@@ -75,12 +75,9 @@ fn first_word(variant: Variant) -> String {
 #[test]
 fn the_slash_key_opens_the_search_field() {
     let mut h = select();
-    assert!(
-        h.text()
-            .contains(&format!("[ / {} ]", t("menu.search.label")))
-    );
+    assert!(h.text().contains(&super::closed_search_field()));
     h.type_char('/');
-    assert!(h.text().contains(&t("menu.search.clear").into_owned()));
+    assert!(h.text().contains(&t("menu.footer.clear").into_owned()));
     assert!(h.app.settings().favourites.is_empty());
 }
 
@@ -165,10 +162,7 @@ fn the_first_escape_clears_the_search_and_the_second_leaves() {
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(shown(&mut h), initial);
-    assert!(
-        h.text()
-            .contains(&format!("[ / {} ]", t("menu.search.label")))
-    );
+    assert!(h.text().contains(&super::closed_search_field()));
     h.press(KeyCode::Esc);
     assert_eq!(h.app.screen(), Screen::MainMenu);
 }
@@ -212,10 +206,10 @@ fn the_arrow_keys_move_inside_the_filtered_list() {
 #[test]
 fn a_click_on_the_field_opens_the_search_and_a_click_on_a_match_starts_it() {
     let mut h = select();
-    let field = format!("[ / {} ]", t("menu.search.label"));
+    let field = super::closed_search_field();
     let (column, row) = h.find(&field).unwrap_or_default();
     h.click(column + 2, row);
-    assert!(h.text().contains(&t("menu.search.clear").into_owned()));
+    assert!(h.text().contains(&t("menu.footer.clear").into_owned()));
     let target = Variant::ALL[Variant::ALL.len() - 1];
     type_text(&mut h, &label_of(target));
     let (column, row) = h
@@ -277,7 +271,7 @@ fn typing_in_the_search_keeps_the_title_and_the_field_in_place() {
         let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
         h.app.apply(Effect::Goto(Screen::GameSelect));
         let title = t("common.select.title").into_owned();
-        let field = format!("[ / {}", t("menu.search.label"));
+        let field = t("menu.search.label").into_owned();
         let title_row = row_of(&mut h, &title);
         let field_row = row_of(&mut h, &field);
         let before = h.lines();

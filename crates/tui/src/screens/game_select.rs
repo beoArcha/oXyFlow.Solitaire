@@ -14,7 +14,7 @@ use ratatui::layout::Rect;
 use super::{Effect, ViewCtx};
 use crate::action::Action;
 #[cfg(test)]
-use crate::action::{GameSelectCommand, Nav};
+use crate::action::GameSelectCommand;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::settings::GameGroup;
@@ -22,8 +22,6 @@ use crate::settings::GameGroup;
 use crate::settings::{VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::{slow_to_prove, solver_covers};
 use crate::widgets::footer::FooterMap;
-#[cfg(test)]
-use crate::widgets::footer::KeyHint;
 use crate::widgets::menu_list::Highlight;
 use oxysol_core::{Catalog, GameFamily, GameOptions, Variant};
 
@@ -43,21 +41,6 @@ use list::ListView;
 #[cfg(feature = "dev")]
 use rows::items;
 use rows::{FocusItem, Heading, Row};
-
-#[cfg(test)]
-pub(crate) const FOOTER: [KeyHint; 5] = [
-    (Action::Nav(Nav::Select), "menu.footer.play"),
-    (Action::Nav(Nav::Back), "help.action.back"),
-    (Action::Nav(Nav::Help), "help.action.help"),
-    (
-        Action::GameSelect(GameSelectCommand::ToggleFavourite),
-        "menu.footer.favorite",
-    ),
-    (
-        Action::GameSelect(GameSelectCommand::ToggleUndo),
-        "help.action.undo",
-    ),
-];
 
 const TITLE_ROWS: u16 = 1;
 const GAP_ROWS: u16 = 1;
@@ -145,6 +128,14 @@ pub(crate) struct DevGameSelect {
     pub label: Option<String>,
 }
 
+/// The search field while no text can be typed: a button.
+#[cfg(test)]
+fn closed_search_field() -> String {
+    let word = t("menu.search.label");
+    let label = crate::widgets::controls::keys::keyed(GameSelectCommand::Search, &word);
+    format!("[ {label} ]")
+}
+
 #[cfg(test)]
 pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) -> String {
     let on_word = t(VALUE_ON_KEY).into_owned();
@@ -154,11 +145,10 @@ pub(super) fn expected_switch_line(label_key: &str, key: &str, chosen_on: bool) 
     } else {
         (format!(" {on_word} "), format!("[{off_word}]"))
     };
-    let label = tf(
-        "menu.switch_label",
-        &[("label", &t(label_key)), ("key", key)],
-    );
-    format!("{label} {on_shown}  {off_shown}").trim().to_owned()
+    let label = crate::widgets::controls::keys::labelled(key, &t(label_key));
+    format!("{label}  {on_shown}  {off_shown}")
+        .trim()
+        .to_owned()
 }
 
 /// The name of `variant` in the list. With winnable deals on, it also says when the search can

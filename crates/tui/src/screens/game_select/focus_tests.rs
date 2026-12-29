@@ -30,7 +30,7 @@ fn select() -> Harness {
 
 fn focused(h: &mut Harness) -> Option<String> {
     marked_text(&h.lines(), "►").map(|text| {
-        if text.contains(" (u):") || text.contains(" (w):") {
+        if text.starts_with("u: ") || text.starts_with("w: ") {
             return text;
         }
         match text.strip_prefix('[') {
@@ -142,11 +142,11 @@ fn up_from_the_toggle_moves_into_the_list_from_below() {
 #[test]
 fn the_toggle_is_drawn_as_a_button_and_marked_only_while_focused() {
     let mut h = select();
-    assert!(!h.text().contains("► [ Undo"));
+    assert!(!h.text().contains("► u: Undo"));
     h.press(KeyCode::Tab);
-    assert!(h.text().contains("► Undo (u): [On]"));
+    assert!(h.text().contains("► u: Undo  [On]"));
     h.press(KeyCode::Tab);
-    assert!(!h.text().contains("► Undo (u)"));
+    assert!(!h.text().contains("► u: Undo"));
     assert!(h.text().contains(toggle_on().as_str()));
 }
 
@@ -161,4 +161,39 @@ fn the_winnable_toggle_leaves_the_ring_when_the_picker_leads_to_a_seed() {
     assert_eq!(focused(&mut h), Some(label_of(Variant::ALL[0])));
     h.press(KeyCode::BackTab);
     assert_eq!(focused(&mut h).as_deref(), Some(toggle_on().as_str()));
+}
+
+/// The first cell of `label`, and the cells the switches answer a click in: no blank one before it.
+fn assert_only_drawn_cells_are_the_switch(h: &mut Harness, label: &str) {
+    let (column, row) = h.find(label).expect("the switch is drawn");
+    let before = h.app.settings().undo_allowed;
+    for blank in 1..=4 {
+        h.click(column - blank, row);
+        assert_eq!(h.app.settings().undo_allowed, before, "{blank} before");
+    }
+    h.click(column, row);
+    assert_ne!(h.app.settings().undo_allowed, before, "the first letter");
+}
+
+#[test]
+fn the_blank_cells_of_a_hidden_key_are_no_part_of_the_switch() {
+    let mut h = select();
+    h.type_char('/');
+    assert_eq!(h.find("u: Undo"), None);
+    assert_only_drawn_cells_are_the_switch(&mut h, "Undo  ");
+}
+
+#[test]
+fn under_the_quit_question_no_hint_of_the_game_list_names_a_key() {
+    let undo = "u or a click switches undo";
+    let fold = "Enter, Space, or Left/Right folds";
+    let mut h = select();
+    h.press(KeyCode::Up);
+    assert!(h.text().contains(undo) && h.text().contains(fold));
+    let open = h.lines();
+    h.type_char('q');
+    let text = h.text();
+    assert!(!text.contains(undo) && !text.contains(fold), "{text}");
+    h.press(KeyCode::Esc);
+    assert_eq!(h.lines(), open);
 }

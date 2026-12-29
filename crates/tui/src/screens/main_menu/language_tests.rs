@@ -10,6 +10,7 @@ use crate::input::Input;
 use crate::settings::{ColorMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
+use crate::widgets::controls::keys::labelled;
 
 const FLAG: &str = "▀▀▀▀";
 
@@ -477,7 +478,7 @@ fn the_footer_shows_the_tab_entry_at_100x30_in_every_offered_locale() {
         let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
         let footer_line = h.lines().last().cloned().unwrap_or_default();
         let expected_key = crate::i18n::t("menu.footer.language");
-        let expected = format!("Tab {expected_key}");
+        let expected = labelled("Tab", &expected_key);
         assert!(
             footer_line.contains(&expected),
             "footer in {locale:?} should contain {expected:?}, got: {footer_line:?}"
@@ -493,7 +494,7 @@ fn the_open_language_list_footer_says_esc_close_and_closes_by_click() {
         h.press(KeyCode::Enter);
         let footer = h.lines().last().cloned().unwrap_or_default();
         let close = crate::i18n::t("menu.footer.close");
-        let expected = format!("Esc {close}");
+        let expected = labelled("Esc", &close);
         assert!(
             footer.contains(&expected),
             "footer in {locale:?} should contain {expected:?}, got: {footer:?}"

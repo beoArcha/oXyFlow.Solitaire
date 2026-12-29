@@ -11,11 +11,10 @@ help = "Bantuan"
 select_seed = "Pilih permainan untuk seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Urungkan"
 
 favourites = "Favorit"
-legend = "{star} populer   {favourite} favorit ({key})"
+legend = "{star} populer   {favourite} favorit"
 no_match = "Tidak ada permainan yang cocok: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Spasi, atau Kiri/Kanan melipat atau membuka grup ini"
@@ -87,7 +86,6 @@ seed_options = "Opsi seed"
 language = "Bahasa"
 menu = "Menu"
 favorite = "Favorit"
-winnable = "Bisa dimenangkan"
 fold = "Lipat"
 unfold = "Buka"
 change = "Ubah"
@@ -108,7 +106,6 @@ monte_carlo = "Keluarga Monte Carlo"
 
 [search]
 label = "Cari"
-clear = "Esc menghapus"
 
 [winnable]
 on_hint = "Aktif: permainan baru mencari pembagian yang terbukti bisa dimenangkan; seed yang diketik dibagikan apa adanya"

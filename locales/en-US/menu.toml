@@ -11,11 +11,10 @@ help = "Help"
 select_seed = "Choose a game for seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Undo"
 
 favourites = "Favorites"
-legend = "{star} popular   {favourite} favorite ({key})"
+legend = "{star} popular   {favourite} favorite"
 no_match = "No game matches: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Space, or Left/Right folds or unfolds this group"
@@ -87,7 +86,6 @@ seed_options = "Seed options"
 language = "Language"
 menu = "Menu"
 favorite = "Favorite"
-winnable = "Winnable deals"
 fold = "Fold"
 unfold = "Unfold"
 change = "Change"
@@ -108,7 +106,6 @@ monte_carlo = "Monte Carlo family"
 
 [search]
 label = "Search"
-clear = "Esc clears"
 
 [winnable]
 on_hint = "On: a new game searches for a deal proven winnable; a typed seed is dealt as typed"

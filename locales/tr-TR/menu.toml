@@ -11,11 +11,10 @@ help = "Yardım"
 select_seed = "{seed} tohumu için oyun seç"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Geri al"
 
 favourites = "Favoriler"
-legend = "{star} popüler   {favourite} favori ({key})"
+legend = "{star} popüler   {favourite} favori"
 no_match = "Eşleşen oyun yok: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Boşluk veya Sol/Sağ bu grubu kapatır veya açar"
@@ -87,7 +86,6 @@ seed_options = "Tohum seçenekleri"
 language = "Dil"
 menu = "Menü"
 favorite = "Favori"
-winnable = "Kazanılabilir eller"
 fold = "Kapat"
 unfold = "Aç"
 change = "Değiştir"
@@ -108,7 +106,6 @@ monte_carlo = "Monte Carlo ailesi"
 
 [search]
 label = "Ara"
-clear = "Esc temizler"
 
 [winnable]
 on_hint = "Açık: yeni oyun kazanılabilir olduğu kanıtlanmış bir el arar; yazılan tohum yazıldığı gibi dağıtılır"

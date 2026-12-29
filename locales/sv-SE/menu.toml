@@ -11,11 +11,10 @@ help = "Hjälp"
 select_seed = "Välj ett spel för seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Ångra"
 
 favourites = "Favoriter"
-legend = "{star} populär   {favourite} favorit ({key})"
+legend = "{star} populär   {favourite} favorit"
 no_match = "Inget spel matchar: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Blanksteg eller Vänster/Höger fäller eller fäller ut den här gruppen"
@@ -87,7 +86,6 @@ seed_options = "Seedalternativ"
 language = "Språk"
 menu = "Meny"
 favorite = "Favorit"
-winnable = "Lösbara givar"
 fold = "Fäll ihop"
 unfold = "Fäll ut"
 change = "Ändra"
@@ -108,7 +106,6 @@ monte_carlo = "Monte Carlo-familjen"
 
 [search]
 label = "Sök"
-clear = "Esc rensar"
 
 [winnable]
 on_hint = "På: ett nytt spel söker efter en giv som bevisligen är lösbar; en inskriven seed delas ut som den är"

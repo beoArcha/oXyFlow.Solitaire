@@ -82,6 +82,11 @@ impl Button {
         }
     }
 
+    /// The word on the button, without its key.
+    pub fn word(&self) -> &str {
+        &self.word
+    }
+
     /// The key and the word, as the button shows them.
     pub fn label(&self) -> String {
         self.key

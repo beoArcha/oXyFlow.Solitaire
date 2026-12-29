@@ -3,11 +3,11 @@
 
 use crate::action::{GameSelectCommand, Nav, Screen};
 use crate::i18n::{Locale, set_locale, t, tf};
-use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::controls::keys::{NEXT_FIELD_KEY, keyed};
 
 const SIZE: (u16, u16) = (100, 30);
 
@@ -46,30 +46,21 @@ fn winnable_button(chosen_on: bool) -> String {
     super::expected_switch_line("settings.row.winnable_only", "w", chosen_on)
 }
 
-fn footer_entries() -> Vec<String> {
+/// Every key the screen names: in its key line, on the search button and on the switches.
+fn key_entries() -> Vec<String> {
+    let undo = GameSelectCommand::ToggleUndo;
+    let winnable = GameSelectCommand::ToggleWinnable;
     vec![
-        format!(
-            "{} {}",
-            primary_key(Nav::Select).unwrap_or_default(),
-            t("menu.footer.play")
+        keyed(Nav::FocusNext, &t(NEXT_FIELD_KEY)),
+        keyed(Nav::Select, &t("menu.footer.play")),
+        keyed(Nav::Back, &t("help.action.back")),
+        keyed(
+            GameSelectCommand::ToggleFavourite,
+            &t("menu.footer.favorite"),
         ),
-        format!(
-            "{} {}",
-            primary_key(Nav::Back).unwrap_or_default(),
-            t("help.action.back")
-        ),
-        format!(
-            "{} {}",
-            primary_key(GameSelectCommand::ToggleFavourite).unwrap_or_default(),
-            t("menu.footer.favorite")
-        ),
-        format!(
-            "{} {}",
-            primary_key(GameSelectCommand::ToggleUndo).unwrap_or_default(),
-            t("help.action.undo")
-        ),
-        format!("/ {}", t("menu.search.label")),
-        format!("w {}", t("menu.footer.winnable")),
+        keyed(undo, &t("menu.undo_label")),
+        super::closed_search_field(),
+        keyed(winnable, &t("settings.row.winnable_only")),
     ]
 }
 
@@ -77,8 +68,8 @@ fn footer_entries() -> Vec<String> {
 fn en_us_spells_favorites_with_the_american_spelling() {
     let mut h = select(Locale::EnUs);
     assert_eq!(t("menu.favourites"), "Favorites");
-    assert!(t("menu.legend").contains("favorite ({key})"));
-    assert!(h.text().contains("favorite (f)"));
+    assert!(t("menu.legend").contains("favorite"));
+    assert!(h.text().contains("favorite"));
 }
 
 #[test]
@@ -148,10 +139,10 @@ fn the_w_key_switches_the_winnable_deals_option() {
 }
 
 #[test]
-fn the_footer_names_every_key_of_the_screen() {
+fn every_key_of_the_game_list_is_named_on_the_screen() {
     let mut h = select(Locale::EnUs);
     let text = h.text();
-    for entry in footer_entries() {
+    for entry in key_entries() {
         assert!(text.contains(&entry), "{entry:?} is not drawn in {text}");
     }
 }
@@ -162,7 +153,7 @@ fn the_w_key_is_typed_into_an_open_search() {
     h.type_char('/');
     h.type_char('w');
     assert!(!h.app.settings().winnable_only);
-    assert!(h.text().contains("[ / Search: w_ ]"));
+    assert!(h.text().contains("[ Search: w_ ]"));
 }
 
 #[test]
@@ -170,7 +161,7 @@ fn the_screen_fits_at_100_by_30_in_every_locale() {
     for locale in Locale::offered() {
         let mut h = select(locale);
         let text = h.text();
-        let mut needles = footer_entries();
+        let mut needles = key_entries();
         needles.push(winnable_button(false));
         needles.push(t("menu.winnable.off_hint").into_owned());
         needles.push(description_of_first_variant());

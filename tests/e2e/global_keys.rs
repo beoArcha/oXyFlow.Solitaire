@@ -77,8 +77,8 @@ fn j_glb_01_help_opens_on_the_keys_of_the_screen_below() {
         }
         let button = match screen {
             Screen::Board => "?: keys",
-            Screen::Stats | Screen::Achievements => "?: Help",
-            _ => "? Help",
+            Screen::Settings => "? Help",
+            _ => "?: Help",
         };
         h.click_on(button);
         assert_keys_of(&mut h, screen);

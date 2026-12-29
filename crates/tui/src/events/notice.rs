@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use crate::clock::Instant;
 use crate::i18n::tf;
-use crate::text::width as text_width;
 
 /// Default display time for a queued notice, driven by the application clock.
 pub const NOTICE_DURATION: Duration = Duration::from_secs(4);
@@ -77,30 +76,6 @@ impl Notice {
             text
         } else {
             format!("{icon} {text}")
-        }
-    }
-
-    /// Fits this notice into a row of `row_width` columns beside a centered key bar of
-    /// `keys_width` columns. Returns the text, the key bar width, and whether the key bar can stay
-    /// centered without overlapping; `None` when the row has no room for the whole text.
-    pub fn fit_right(
-        &self,
-        row_width: u16,
-        keys_width: usize,
-        unicode: bool,
-    ) -> Option<(String, u16, bool)> {
-        let total = usize::from(row_width);
-        let shown = self.formatted(unicode);
-        let notice_width = text_width(&shown);
-        if keys_width + 2 + notice_width > total {
-            return None;
-        }
-        let centered_end = (total.saturating_sub(keys_width)) / 2 + keys_width;
-        if centered_end + 2 <= total.saturating_sub(notice_width) {
-            Some((shown, row_width, true))
-        } else {
-            let kept = u16::try_from(total.saturating_sub(notice_width + 2)).unwrap_or(0);
-            Some((shown, kept, false))
         }
     }
 }
