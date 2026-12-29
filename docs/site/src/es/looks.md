@@ -29,13 +29,16 @@ colores son fáciles de leer.
 
 ## La fuente de las cartas {#card-font}
 
-El juego no necesita ninguna fuente especial. Si quieres imágenes de cartas más finas, trae su propia fuente, **oXySol Mono**.
+El juego no necesita ninguna fuente especial. Si quieres imágenes de cartas más finas, trae dos fuentes: **oXySol Mono**,
+una fuente completa para un terminal que solo tiene una fuente, y **oXySol Symbols**, solo las imágenes de las cartas,
+para poner detrás de una fuente que ya tengas.
 
-1. **Instala la fuente.** Si instalaste el juego, esto ya está hecho. Si lo usas sin instalar, abre la carpeta `fonts`
-   junto al juego e instala el archivo `oXySolMono-Regular.ttf`.
-2. **Deja que tu terminal la use.** En la consola clásica de Windows, pon **Fuente oXySol** en Sí en Ajustes, Aspecto. En cualquier otro
-   terminal, elige la fuente `oXySol Mono` en los ajustes de ese terminal.
-3. **En Símbolos, elige la fuente** en Ajustes, Aspecto. El juego muestra unos signos de cartas y pregunta si se ven bien. Si
+1. **Instala las fuentes.** Si instalaste el juego, esto ya está hecho. Si lo usas sin instalar, abre la carpeta `fonts`
+   junto al juego e instala los archivos `oXySolMono-Regular.ttf` y `oXySolSymbols-Regular.ttf`.
+2. **Deja que tu terminal las use.** En la consola clásica de Windows, pon **Fuente oXySol** en Sí en Ajustes, Aspecto;
+   usa `oXySol Mono`. En cualquier otro terminal, elige `oXySol Mono` como fuente completa o conserva tu fuente y pon
+   `oXySol Symbols` detrás de ella.
+3. **Pon Símbolos en fuente oXySol** en Ajustes, Aspecto. El juego muestra unos signos de cartas y pregunta si se ven bien. Si
    respondes No, no cambia nada.
 
 ## Sonido y música

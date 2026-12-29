@@ -31,14 +31,17 @@ couleurs se lisent facilement.
 
 ## La police de cartes {#card-font}
 
-Le jeu n’a pas besoin d’une police spéciale. Si tu veux de plus belles images de cartes, il fournit sa propre police, **oXySol Mono**.
+Le jeu n’a pas besoin d’une police spéciale. Si tu veux de plus belles images de cartes, il fournit deux polices :
+**oXySol Mono**, une police complète pour un terminal qui n’en a qu’une, et **oXySol Symbols**, seulement les images
+de cartes, à mettre derrière une police que tu as déjà.
 
-1. **Installe la police.** Si tu as installé le jeu, c’est fait. Si tu l’utilises sans installation, ouvre le dossier `fonts`
-   à côté du jeu et installe le fichier `oXySolMono-Regular.ttf`.
-2. **Indique-la à ton terminal.** Dans la console Windows classique, règle **Police oXySol** sur Oui dans les Paramètres, Affichage. Dans tout autre
-   terminal, choisis la police `oXySol Mono` dans les réglages de ce terminal.
-3. **Choisis-la sous Symboles** dans les Paramètres, Affichage. Le jeu montre quelques signes de cartes et demande s’ils sont corrects. Si
-   tu réponds Non, rien ne change.
+1. **Installe les polices.** Si tu as installé le jeu, c’est fait. Si tu l’utilises sans installation, ouvre le dossier
+   `fonts` à côté du jeu et installe les fichiers `oXySolMono-Regular.ttf` et `oXySolSymbols-Regular.ttf`.
+2. **Indique-les à ton terminal.** Dans la console Windows classique, règle **Police oXySol** sur Oui dans les
+   Paramètres, Affichage ; elle utilise `oXySol Mono`. Dans tout autre terminal, choisis `oXySol Mono` comme police
+   complète, ou garde ta police et mets `oXySol Symbols` derrière elle.
+3. **Règle Symboles sur police oXySol** dans les Paramètres, Affichage. Le jeu montre quelques signes de cartes et demande s’ils sont
+   corrects. Si tu réponds Non, rien ne change.
 
 ## Son et musique
 

@@ -29,16 +29,17 @@ Du kan också göra ditt eget: lägg en fil med namnet `theme.toml` i
 
 ## Typsnittet för korten {#card-font}
 
-Spelet behöver inget särskilt typsnitt. Om du vill ha finare kortbilder har det ett eget typsnitt, **oXySol Mono**.
+Spelet behöver inget särskilt typsnitt. Om du vill ha finare kortbilder har det två typsnitt: **oXySol Mono**, ett helt
+typsnitt för en terminal som bara har ett typsnitt, och **oXySol Symbols**, bara kortbilderna, att lägga bakom ett
+typsnitt du redan har.
 
-1. **Installera typsnittet.** Om du installerade spelet är det redan klart. Om du använder det utan installation,
-   öppna mappen `fonts`
-   bredvid spelet och installera filen `oXySolMono-Regular.ttf`.
-2. **Låt din terminal använda det.** I den klassiska Windows-konsolen, ställ in **oXySol-typsnittet** till På i
-   Inställningar, Utseende. I valfri
-   annan terminal, välj typsnittet `oXySol Mono` i den terminalens inställningar.
-3. **Välj det under Symboler** i Inställningar, Utseende. Spelet visar några kortsymboler och frågar om de ser rätt ut. Om
-   du svarar Nej ändras ingenting.
+1. **Installera typsnitten.** Om du installerade spelet är det redan klart. Om du använder det utan installation, öppna
+   mappen `fonts` bredvid spelet och installera filerna `oXySolMono-Regular.ttf` och `oXySolSymbols-Regular.ttf`.
+2. **Låt din terminal använda dem.** I den klassiska Windows-konsolen, ställ in **oXySol-typsnittet** till På i
+   Inställningar, Utseende; den använder `oXySol Mono`. I valfri annan terminal väljer du `oXySol Mono` som helt
+   typsnitt, eller behåller ditt typsnitt och lägger `oXySol Symbols` bakom det.
+3. **Ställ in Symboler på oXySol-typsnitt** i Inställningar, Utseende. Spelet visar några kortsymboler och frågar om de ser rätt ut. Om du
+   svarar Nej ändras ingenting.
 
 ## Ljud och musik
 

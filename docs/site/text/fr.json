@@ -121,7 +121,7 @@
         "Si Windows affiche <b>« Windows a protégé votre PC »</b>, clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>."
       ],
       "update": "Télécharge le nouvel installateur et lance-le. Tes parties, tes statistiques et tes réglages restent. Sans installation : décompresse le nouveau dossier, puis copie-y le dossier <b>data</b> de l’ancien.",
-      "remove": "Ouvre les Paramètres, Applications, Applications installées, trouve oXySol et choisis <b>Désinstaller</b>. Tes parties enregistrées restent dans <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> jusqu’à ce que tu supprimes ce dossier. Si elle est installée, la police de cartes oXySol Mono reste sur ton compte utilisateur. Pour la supprimer, ouvre les Paramètres, Personnalisation, Polices. Sans installation : supprime le dossier du jeu."
+      "remove": "Ouvre les Paramètres, Applications, Applications installées, trouve oXySol et choisis <b>Désinstaller</b>. Tes parties enregistrées restent dans <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> jusqu’à ce que tu supprimes ce dossier. Le désinstalleur demande s’il faut supprimer les polices oXySol Mono et oXySol Symbols. Si elles restent, supprime-les dans les Paramètres, Personnalisation, Polices. Sans installation : supprime le dossier du jeu."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "Double-clique de nouveau sur <b>oxysol</b>. Il s’ouvre dans une fenêtre Terminal ; agrandis cette fenêtre autant que possible."
       ],
       "update": "Télécharge le nouvel installateur et lance-le. Tes parties, tes statistiques et tes réglages restent. Sans installation : décompresse le nouveau dossier, puis copie-y le dossier <b>data</b> de l’ancien.",
-      "remove": "Ouvre Terminal, tape <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, appuie sur <kbd>Entrée</kbd> et entre ton mot de passe. Tes parties enregistrées restent dans <code>~/Library/Application Support/oXyFlow.oXySol</code>. Sans installation : supprime le dossier du jeu."
+      "remove": "Ouvre Terminal, tape <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, appuie sur <kbd>Entrée</kbd> et entre ton mot de passe. Tes parties enregistrées restent dans <code>~/Library/Application Support/oXyFlow.oXySol</code>. Sans installation : supprime le dossier du jeu."
     },
     "linux": {
       "name": "Linux",

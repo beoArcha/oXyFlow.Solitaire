@@ -28,15 +28,17 @@ yeterince okunaklıysa listede **Özel** olarak görünür.
 
 ## Kart yazı tipi {#card-font}
 
-Oyun özel bir yazı tipine ihtiyaç duymaz. Daha ince kart resimleri isterseniz oyunun kendi yazı tipi vardır: **oXySol Mono**.
+Oyun özel bir yazı tipine ihtiyaç duymaz. Daha ince kart resimleri isterseniz oyunun iki yazı tipi vardır:
+**oXySol Mono**, yalnızca tek yazı tipi olan bir terminal için tam bir yazı tipi, ve **oXySol Symbols**, yalnızca kart
+resimleri; zaten kullandığınız yazı tipinin arkasına konur.
 
-1. **Yazı tipini kurun.** Oyunu kurduysanız yazı tipi zaten kuruludur. Kurulum olmadan kullanıyorsanız oyunun
-   yanındaki `fonts`
-   klasörünü açın ve `oXySolMono-Regular.ttf` dosyasını kurun.
-2. **Terminalinizin bunu kullanmasını sağlayın.** Klasik Windows konsolunda Ayarlar, Görünüm'de **oXySol yazı tipi**
-   seçeneğini Açık yapın. Başka her terminalde o terminalin ayarlarından `oXySol Mono` yazı tipini seçin.
-3. **Ayarlar, Görünüm'de Simgeler altında seçin.** Oyun birkaç kart işareti gösterir ve doğru görünüp görünmediklerini
-   sorar. Hayır derseniz hiçbir şey değişmez.
+1. **Yazı tiplerini kurun.** Oyunu kurduysanız bu zaten yapılmıştır. Kurulum olmadan kullanıyorsanız oyunun yanındaki
+   `fonts` klasörünü açın ve `oXySolMono-Regular.ttf` ile `oXySolSymbols-Regular.ttf` dosyalarını kurun.
+2. **Terminalinizin bunları kullanmasını sağlayın.** Klasik Windows konsolunda Ayarlar, Görünüm'de **oXySol yazı
+   tipi** seçeneğini Açık yapın; bu, `oXySol Mono` kullanır. Başka her terminalde `oXySol Mono` yazı tipini tek font
+   olarak seçin ya da kendi yazı tipinizi koruyup arkasına `oXySol Symbols` ekleyin.
+3. **Ayarlar, Görünüm'de Simgeler için oXySol yazı tipini seçin.** Oyun birkaç kart işareti gösterir ve doğru görünüp görünmediklerini sorar.
+   Hayır derseniz hiçbir şey değişmez.
 
 ## Ses ve müzik
 

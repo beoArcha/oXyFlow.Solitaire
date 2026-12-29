@@ -30,13 +30,15 @@ colors are easy enough to read.
 
 ## The card font {#card-font}
 
-The game needs no special font. If you want finer card pictures, it brings its own font, **oXySol Mono**.
+The game needs no special font. If you want finer card pictures, it brings two fonts: **oXySol Mono**, a whole font for a
+terminal that has one font only, and **oXySol Symbols**, only the card pictures, to put behind a font you already have.
 
-1. **Install the font.** If you installed the game, this is done. If you use it without installing, open the folder `fonts`
-   beside the game and install the file `oXySolMono-Regular.ttf`.
-2. **Let your terminal use it.** In the classic Windows console, set **oXySol font** to On in Settings, Display. In any other
-   terminal, choose the font `oXySol Mono` in the settings of that terminal.
-3. **Choose it under Symbols** in Settings, Display. The game shows a few card signs and asks whether they look right. If
+1. **Install the fonts.** If you installed the game, this is done. If you use it without installing, open the folder `fonts`
+   beside the game and install the files `oXySolMono-Regular.ttf` and `oXySolSymbols-Regular.ttf`.
+2. **Let your terminal use them.** In the classic Windows console, set **oXySol font** to On in Settings, Display; it uses
+   `oXySol Mono`. In any other terminal, either choose `oXySol Mono` as the whole font, or keep your font and put
+   `oXySol Symbols` behind it.
+3. **Set Symbols to oXySol font** in Settings, Display. The game shows a few card signs and asks whether they look right. If
    you answer No, nothing changes.
 
 ## Sound and music

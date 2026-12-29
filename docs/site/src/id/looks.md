@@ -32,17 +32,17 @@ Anda juga bisa membuat sendiri: taruh sebuah berkas bernama `theme.toml` ke dala
 
 ## Font kartu {#card-font}
 
-Permainan tidak membutuhkan font khusus. Jika Anda ingin gambar kartu lebih halus, permainan ini punya font sendiri,
-**oXySol Mono**.
+Permainan tidak membutuhkan font khusus. Jika Anda ingin gambar kartu lebih halus, permainan ini membawa dua font:
+**oXySol Mono**, font utuh untuk terminal yang hanya punya satu font, dan **oXySol Symbols**, hanya gambar kartu,
+untuk ditaruh di belakang font yang sudah Anda punya.
 
-1. **Pasang font.** Jika Anda memasang permainan, fontnya sudah terpasang. Jika Anda memakainya tanpa instalasi, buka
-   folder `fonts`
-   di samping permainan dan pasang berkas `oXySolMono-Regular.ttf`.
-2. **Pilih di terminal Anda.** Di konsol Windows klasik, setel **Font oXySol** ke Aktif di Pengaturan, Tampilan. Di terminal
-   lain, pilih font `oXySol Mono` di pengaturan terminal itu.
-3. **Pilih di baris Simbol** di Pengaturan, Tampilan. Permainan menunjukkan beberapa tanda kartu dan bertanya apakah
-   tampak benar. Jika
-   Anda menjawab Tidak, tidak ada yang berubah.
+1. **Pasang kedua font.** Jika Anda memasang permainan, fontnya sudah terpasang. Jika Anda memakainya tanpa instalasi,
+   buka folder `fonts` di samping permainan dan pasang berkas `oXySolMono-Regular.ttf` dan `oXySolSymbols-Regular.ttf`.
+2. **Pilih di terminal Anda.** Di konsol Windows klasik, setel **Font oXySol** ke Aktif di Pengaturan, Tampilan;
+   konsol memakai `oXySol Mono`. Di terminal lain, pilih `oXySol Mono` sebagai font utuh, atau pertahankan font Anda
+   dan taruh `oXySol Symbols` di belakangnya.
+3. **Setel Simbol ke Font oXySol** di Pengaturan, Tampilan. Permainan menunjukkan beberapa tanda kartu dan bertanya apakah tampak
+   benar. Jika Anda menjawab Tidak, tidak ada yang berubah.
 
 ## Suara dan musik
 

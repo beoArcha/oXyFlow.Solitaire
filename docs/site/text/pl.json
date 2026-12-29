@@ -121,7 +121,7 @@
         "Jeśli Windows pokaże <b>„System Windows ochronił ten komputer”</b>, kliknij <b>Więcej informacji</b>, a potem <b>Uruchom mimo to</b>."
       ],
       "update": "Pobierz nowy instalator i uruchom go. Gry, statystyki i ustawienia zostaną. Bez instalowania: rozpakuj nowy folder i skopiuj do niego folder <b>data</b> ze starego.",
-      "remove": "Otwórz Ustawienia, Aplikacje, Zainstalowane aplikacje, znajdź oXySol i wybierz <b>Odinstaluj</b>. Zapisane gry zostają w <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dopóki nie usuniesz tego folderu. Jeśli jest zainstalowana, czcionka kart oXySol Mono pozostaje na Twoim koncie użytkownika. Aby ją usunąć, otwórz Ustawienia, Personalizacja, Czcionki. Bez instalowania: usuń folder z grą."
+      "remove": "Otwórz Ustawienia, Aplikacje, Zainstalowane aplikacje, znajdź oXySol i wybierz <b>Odinstaluj</b>. Zapisane gry zostają w <code>%APPDATA%\\oXyFlow\\oXySol\\data</code>, dopóki nie usuniesz tego folderu. Deinstalator zapyta, czy usunąć czcionki oXySol Mono i oXySol Symbols. Jeśli zostaną, usuń je w Ustawieniach, Personalizacja, Czcionki. Bez instalowania: usuń folder z grą."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "Kliknij <b>oxysol</b> jeszcze raz. Otworzy się w oknie Terminala; powiększ to okno, jak tylko się da."
       ],
       "update": "Pobierz nowy instalator i uruchom go. Gry, statystyki i ustawienia zostaną. Bez instalowania: rozpakuj nowy folder i skopiuj do niego folder <b>data</b> ze starego.",
-      "remove": "Otwórz Terminal, wpisz <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, naciśnij <kbd>Enter</kbd> i podaj hasło. Zapisane gry zostają w <code>~/Library/Application Support/oXyFlow.oXySol</code>. Bez instalowania: usuń folder z grą."
+      "remove": "Otwórz Terminal, wpisz <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, naciśnij <kbd>Enter</kbd> i podaj hasło. Zapisane gry zostają w <code>~/Library/Application Support/oXyFlow.oXySol</code>. Bez instalowania: usuń folder z grą."
     },
     "linux": {
       "name": "Linux",

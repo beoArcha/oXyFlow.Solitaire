@@ -32,14 +32,17 @@ citit.
 
 ## Fontul cărților {#card-font}
 
-Jocul nu are nevoie de un font special. Dacă vrei imagini mai fine pe cărți, are propriul său font, **oXySol Mono**.
+Jocul nu are nevoie de un font special. Dacă vrei imagini mai fine pe cărți, are două fonturi: **oXySol Mono**, un font
+complet pentru un terminal care are un singur font, și **oXySol Symbols**, doar imaginile cărților, de pus în spatele
+unui font pe care îl ai deja.
 
-1. **Instalează fontul.** Dacă ai instalat jocul, acest pas este deja făcut. Dacă îl folosești fără instalare,
-   deschide folderul `fonts`
-   de lângă joc și instalează fișierul `oXySolMono-Regular.ttf`.
-2. **Alege-l în terminal.** În consola Windows clasică, pune **Font oXySol** pe Pornit în Setări, Aspect. În orice alt
-   terminal, alege fontul `oXySol Mono` din setările acelui terminal.
-3. **Alege-l la Simboluri** în Setări, Aspect. Jocul arată câteva semne de cărți și întreabă dacă arată bine. Dacă
+1. **Instalează fonturile.** Dacă ai instalat jocul, acest pas este deja făcut. Dacă îl folosești fără instalare,
+   deschide folderul `fonts` de lângă joc și instalează fișierele `oXySolMono-Regular.ttf` și
+   `oXySolSymbols-Regular.ttf`.
+2. **Alege-le în terminal.** În consola Windows clasică, pune **Font oXySol** pe Pornit în Setări, Aspect; folosește
+   `oXySol Mono`. În orice alt terminal, alege `oXySol Mono` ca font complet sau păstrează-ți fontul și pune
+   `oXySol Symbols` în spatele lui.
+3. **Pune Simboluri pe Font oXySol** în Setări, Aspect. Jocul arată câteva semne de cărți și întreabă dacă arată bine. Dacă
    răspunzi Nu, nimic nu se schimbă.
 
 ## Sunet și muzică

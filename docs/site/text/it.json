@@ -121,7 +121,7 @@
         "Se Windows mostra <b>\"PC protetto da Windows\"</b>, clicca su <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>."
       ],
       "update": "Scarica il nuovo installatore ed eseguilo. Le tue partite, le statistiche e le impostazioni restano. Senza installare: estrai la nuova cartella, poi copiaci dentro la cartella <b>data</b> di quella vecchia.",
-      "remove": "Apri Impostazioni, App, App installate, trova oXySol e scegli <b>Disinstalla</b>. Le partite salvate restano in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> finché non elimini quella cartella. Se installato, il carattere delle carte oXySol Mono resta per il tuo account utente. Per rimuoverlo, apri Impostazioni, Personalizzazione, Caratteri. Senza installare: elimina la cartella del gioco."
+      "remove": "Apri Impostazioni, App, App installate, trova oXySol e scegli <b>Disinstalla</b>. Le partite salvate restano in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> finché non elimini quella cartella. Il disinstallatore chiede se rimuovere i caratteri oXySol Mono e oXySol Symbols. Se restano, rimuovili in Impostazioni, Personalizzazione, Caratteri. Senza installare: elimina la cartella del gioco."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "Fai di nuovo doppio clic su <b>oxysol</b>. Si apre in una finestra del Terminale; rendi quella finestra il più grande possibile."
       ],
       "update": "Scarica il nuovo installatore ed eseguilo. Le tue partite, le statistiche e le impostazioni restano. Senza installare: estrai la nuova cartella, poi copiaci dentro la cartella <b>data</b> di quella vecchia.",
-      "remove": "Apri Terminale, digita <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, premi <kbd>Invio</kbd> e inserisci la tua password. Le partite salvate restano in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Senza installare: elimina la cartella del gioco."
+      "remove": "Apri Terminale, digita <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, premi <kbd>Invio</kbd> e inserisci la tua password. Le partite salvate restano in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Senza installare: elimina la cartella del gioco."
     },
     "linux": {
       "name": "Linux",
