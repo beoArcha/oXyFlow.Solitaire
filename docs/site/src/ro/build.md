@@ -22,13 +22,13 @@ Fără o opțiune de mod, un terminal interactiv întreabă ce mod să foloseasc
 **Linux și macOS** (`--check` și `--list` verificate în CI; `--install` încă neconfirmat):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` și `--list` verificate pe Windows; `--install` încă neconfirmat):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Înlocuiește `--list` cu `--install` ca să instalezi dependențele lipsă și să compilezi.

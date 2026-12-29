@@ -22,14 +22,14 @@ Bez flagi trybu interaktywny terminal pyta, którego trybu użyć; uruchomienie 
 **Linux i macOS** (tryby `--check` i `--list` sprawdzone w CI; tryb `--install` jeszcze niesprawdzony):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (tryby `--check` i `--list` sprawdzone w systemie Windows; tryb `--install` jeszcze
 niesprawdzony):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Zamień `--list` na `--install`, aby zainstalować brakujące zależności i zbudować grę.

@@ -19,13 +19,13 @@
 **LinuxとmacOS**（`--check`と`--list`はCIで確認済み。`--install`は未確認）:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows（PowerShell）**（`--check`と`--list`はWindowsで確認済み。`--install`は未確認）:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 不足している依存関係をインストールしてビルドするには、`--list`を`--install`に置き換えてください。

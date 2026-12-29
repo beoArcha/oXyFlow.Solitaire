@@ -24,13 +24,13 @@ verhält sich wie `--list`.
 **Linux und macOS** (`--check` und `--list` in der CI geprüft; `--install` noch nicht geprüft):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` und `--list` unter Windows geprüft; `--install` noch nicht geprüft):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Ersetze `--list` durch `--install`, um fehlende Abhängigkeiten zu installieren und zu bauen.

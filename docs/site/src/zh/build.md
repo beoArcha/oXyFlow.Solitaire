@@ -18,13 +18,13 @@
 **Linux 和 macOS**（`--check` 和 `--list` 已在 CI 中验证；`--install` 尚未验证）：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows（PowerShell）**（`--check` 和 `--list` 已在 Windows 上验证；`--install` 尚未验证）：
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 把 `--list` 换成 `--install`，即可安装缺少的依赖项并构建。
