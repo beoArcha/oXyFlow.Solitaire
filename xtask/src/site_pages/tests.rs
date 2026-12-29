@@ -242,3 +242,20 @@ fn summary_update_is_idempotent_and_adds_missing_parts() {
     ));
     assert_eq!(summary::update(&once, &languages), once);
 }
+
+#[test]
+fn write_file_preserves_crlf_and_skips_line_ending_only_differences() {
+    let dir = crate::test_support::TempDir::new("site-pages-crlf");
+    let path = dir.path().join("page.md");
+    let crlf = "# Title\r\n\r\nBody\r\n";
+    std::fs::write(&path, crlf).expect("seed crlf file");
+
+    super::write_file(&path, "# Title\n\nBody\n").expect("skip identical text");
+    assert_eq!(std::fs::read_to_string(&path).expect("read"), crlf);
+
+    super::write_file(&path, "# Title\n\nUpdated\n").expect("write updated text");
+    assert_eq!(
+        std::fs::read_to_string(&path).expect("read"),
+        "# Title\r\n\r\nUpdated\r\n"
+    );
+}

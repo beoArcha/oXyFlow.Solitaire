@@ -57,7 +57,7 @@ pub(super) fn build_at(root: &Path) -> Result<BuildOutcome, MstError> {
             written_files += 1;
         }
     }
-    if write_if_changed(&manifest_path(root), manifest_text.as_bytes())? {
+    if write_text_if_changed(&manifest_path(root), &manifest_text)? {
         written_files += 1;
     }
 
@@ -283,6 +283,22 @@ fn write_if_changed(path: &Path, expected: &[u8]) -> Result<bool, MstError> {
         }
     }
     fs::write(path, expected).map_err(|source| MstError::Write {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    Ok(true)
+}
+
+fn write_text_if_changed(path: &Path, expected: &str) -> Result<bool, MstError> {
+    let Some(bytes) =
+        crate::text_file::text_bytes_to_write(path, expected).map_err(|source| MstError::Io {
+            path: path.to_path_buf(),
+            source,
+        })?
+    else {
+        return Ok(false);
+    };
+    fs::write(path, bytes).map_err(|source| MstError::Write {
         path: path.to_path_buf(),
         source,
     })?;

@@ -170,6 +170,42 @@ fn a_second_build_writes_nothing_and_leaves_the_manifest_unchanged() {
 }
 
 #[test]
+fn a_crlf_manifest_is_not_rewritten_when_nothing_changed() {
+    let dir = setup_fixture_tree("mst-manifest-crlf-unchanged");
+    let manifest_path = dir.path().join("assets/audio/manifest.toml");
+    let crlf = fs::read_to_string(&manifest_path)
+        .unwrap()
+        .replace('\n', "\r\n");
+    fs::write(&manifest_path, &crlf).unwrap();
+
+    let rebuilt = build_at(dir.path()).unwrap();
+
+    assert!(rebuilt.diagnostics.is_empty());
+    assert_eq!(rebuilt.written_files, 0);
+    assert_eq!(fs::read_to_string(&manifest_path).unwrap(), crlf);
+}
+
+#[test]
+fn a_crlf_manifest_keeps_crlf_when_content_changes() {
+    let dir = setup_fixture_tree("mst-manifest-crlf-changed");
+    let manifest_path = dir.path().join("assets/audio/manifest.toml");
+    let original = fs::read_to_string(&manifest_path).unwrap();
+    let stale_crlf = original
+        .replace("Fixture Waltz", "Old Title")
+        .replace('\n', "\r\n");
+    fs::write(&manifest_path, &stale_crlf).unwrap();
+
+    let rebuilt = build_at(dir.path()).unwrap();
+
+    assert!(rebuilt.diagnostics.is_empty());
+    assert_eq!(rebuilt.written_files, 1);
+    assert_eq!(
+        fs::read_to_string(&manifest_path).unwrap(),
+        original.replace('\n', "\r\n")
+    );
+}
+
+#[test]
 fn build_with_one_bad_sheet_writes_nothing() {
     let dir = TempDir::new("mst-bad-build");
     write_file(

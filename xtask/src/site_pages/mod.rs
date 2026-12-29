@@ -60,15 +60,15 @@ pub fn run(root: &Path) -> Result<(), XtaskError> {
 }
 
 fn write_file(path: &Path, content: &str) -> Result<(), XtaskError> {
-    if let Ok(existing) = fs::read(path)
-        && existing == content.as_bytes()
-    {
+    let Some(bytes) = crate::text_file::text_bytes_to_write(path, content)
+        .map_err(|source| io_error(path, source))?
+    else {
         return Ok(());
-    }
+    };
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|source| io_error(parent, source))?;
     }
-    fs::write(path, content).map_err(|source| io_error(path, source))?;
+    fs::write(path, bytes).map_err(|source| io_error(path, source))?;
     println!("wrote {}", path.display());
     Ok(())
 }
