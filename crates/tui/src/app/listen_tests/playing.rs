@@ -133,25 +133,42 @@ fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
         tags: ["music", "in-game", "holiday"].map(str::to_owned).to_vec(),
         length: Duration::from_secs(60),
     };
-    let pieces = [vec![carol], winter_win_pieces(), sound_pieces()].concat();
+    let winter = winter_win_pieces();
+    let winter_count = winter.len();
+    let pieces = [vec![carol], winter, sound_pieces()].concat();
     let holidays = "audio.genre.holiday";
     let drum_roll = "settings.celebration.drum_roll";
     let trumpets = "settings.celebration.trumpets";
-    for (choice, turn, title, group) in [
+    for (choice, turn, title, group, total) in [
         (
             CelebrationChoice::WinterHolidays,
             0,
             "The Old Year Goes",
             holidays,
+            winter_count,
         ),
         (
             CelebrationChoice::WinterHolidays,
             1,
             "Stockings by the Fire",
             holidays,
+            winter_count,
         ),
-        (CelebrationChoice::DrumRoll, 0, "Full Table", drum_roll),
-        (CelebrationChoice::Trumpets, 0, "Kings in Order", trumpets),
+        (
+            CelebrationChoice::WinterHolidays,
+            2,
+            "March of the Snowmen",
+            holidays,
+            winter_count,
+        ),
+        (CelebrationChoice::DrumRoll, 0, "Full Table", drum_roll, 2),
+        (
+            CelebrationChoice::Trumpets,
+            0,
+            "Kings in Order",
+            trumpets,
+            2,
+        ),
     ] {
         let mut settings = music_on();
         settings.celebrations = choice.to_families();
@@ -159,7 +176,7 @@ fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
         spy.borrow_mut().win_turn = turn;
         focus(&mut h, Field::Sound(SoundField::Celebration));
         press_listen(&mut h);
-        let expected = line(title, &t(group), turn + 1, 2);
+        let expected = line(title, &t(group), turn + 1, total);
         assert!(h.text().contains(&expected), "{expected}");
     }
 }

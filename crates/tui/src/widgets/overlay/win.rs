@@ -103,7 +103,7 @@ pub(super) fn dev_focus(focus: usize) -> (&'static str, Option<usize>) {
 
 /// Not part of [`dialog::draw_lines`], whose word wrap drops leading blanks and would shift the
 /// picture.
-fn draw_picture(frame: &mut Frame, layout: &WinLayout, areas: &[SceneArea], ctx: &ViewCtx<'_>) {
+fn draw_picture(frame: &mut Frame, layout: &WinLayout, dialog: &WinDialog, ctx: &ViewCtx<'_>) {
     let lines: Vec<Line> = layout.picture.iter().map(|line| Line::raw(*line)).collect();
     frame.render_widget(
         Paragraph::new(lines)
@@ -111,10 +111,19 @@ fn draw_picture(frame: &mut Frame, layout: &WinLayout, areas: &[SceneArea], ctx:
             .style(ctx.theme.style(Token::Accent, Token::Surface)),
         layout.picture_rect,
     );
+    let areas = celebration::spec(dialog.celebration)
+        .areas
+        .iter()
+        .filter(|area| area.covers(dialog.win.frame));
     color_areas(frame, layout, areas, ctx);
 }
 
-fn color_areas(frame: &mut Frame, layout: &WinLayout, areas: &[SceneArea], ctx: &ViewCtx<'_>) {
+fn color_areas<'a>(
+    frame: &mut Frame,
+    layout: &WinLayout,
+    areas: impl Iterator<Item = &'a SceneArea>,
+    ctx: &ViewCtx<'_>,
+) {
     let place = layout.picture_rect;
     let columns = layout
         .picture
@@ -145,8 +154,7 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
     );
     dialog::draw_box(frame, &layout.geometry, &t(WIN_TITLE_KEY), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
-    let areas = celebration::spec(dialog.celebration).areas;
-    draw_picture(frame, &layout, areas, ctx);
+    draw_picture(frame, &layout, dialog, ctx);
     if win.sound_controls_active() {
         draw_slider_row(
             frame,

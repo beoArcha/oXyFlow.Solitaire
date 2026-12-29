@@ -17,6 +17,7 @@ mod playback_tests;
 mod scene;
 #[cfg(test)]
 mod snapshot_tests;
+mod snowman_bow;
 #[cfg(test)]
 mod tests;
 mod trumpets;
@@ -43,17 +44,19 @@ pub enum CelebrationId {
     Trumpets2,
     FireworksEve,
     EveOfYule,
+    SnowmanBow,
 }
 
 impl CelebrationId {
     /// Every celebration id in registry order.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::DrumRoll1,
         Self::DrumRoll2,
         Self::Trumpets1,
         Self::Trumpets2,
         Self::FireworksEve,
         Self::EveOfYule,
+        Self::SnowmanBow,
     ];
 
     /// The celebration family that controls whether this id is allowed by settings.
@@ -61,7 +64,9 @@ impl CelebrationId {
         match self {
             Self::DrumRoll1 | Self::DrumRoll2 => CelebrationFamily::DrumRoll,
             Self::Trumpets1 | Self::Trumpets2 => CelebrationFamily::Trumpets,
-            Self::FireworksEve | Self::EveOfYule => CelebrationFamily::WinterHolidays,
+            Self::FireworksEve | Self::EveOfYule | Self::SnowmanBow => {
+                CelebrationFamily::WinterHolidays
+            }
         }
     }
 
@@ -74,6 +79,7 @@ impl CelebrationId {
             Self::Trumpets2 => "trumpets_2",
             Self::FireworksEve => "fireworks_eve",
             Self::EveOfYule => "eve_of_yule",
+            Self::SnowmanBow => "snowman_bow",
         }
     }
 
@@ -86,6 +92,7 @@ impl CelebrationId {
             Self::Trumpets2 => 3,
             Self::FireworksEve => 4,
             Self::EveOfYule => 5,
+            Self::SnowmanBow => 6,
         }
     }
 
@@ -174,8 +181,10 @@ const FIREWORKS_EVE: [CelebrationFrame;
     opening_then(&fireworks_eve::LAST_SECONDS, &fireworks_eve::BURSTS);
 const EVE_OF_YULE: [CelebrationFrame; eve_of_yule::SNOWFALL.len() + eve_of_yule::FIREWORKS.len()] =
     opening_then(&eve_of_yule::SNOWFALL, &eve_of_yule::FIREWORKS);
+const SNOWMAN_BOW: [CelebrationFrame; snowman_bow::BUILD.len() + snowman_bow::BOW.len()] =
+    opening_then(&snowman_bow::BUILD, &snowman_bow::BOW);
 
-const REGISTRY: [CelebrationSpec; 6] = [
+const REGISTRY: [CelebrationSpec; 7] = [
     CelebrationSpec {
         id: CelebrationId::DrumRoll1,
         caption_key: "common.celebration.drum_roll_1",
@@ -211,6 +220,12 @@ const REGISTRY: [CelebrationSpec; 6] = [
         caption_key: "common.celebration.eve_of_yule",
         frames: &EVE_OF_YULE,
         areas: &eve_of_yule::AREAS,
+    },
+    CelebrationSpec {
+        id: CelebrationId::SnowmanBow,
+        caption_key: "common.celebration.snowman_bow",
+        frames: &SNOWMAN_BOW,
+        areas: &snowman_bow::AREAS,
     },
 ];
 
