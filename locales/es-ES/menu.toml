@@ -43,6 +43,7 @@ canfield = "Construye cuatro bases desde un rango inicial; una reserva de 13 car
 belle_lucie = "Dieciocho abanicos boca arriba que bajan por palo, con dos repartos nuevos y merci opcional."
 monte_carlo = "Elimina parejas vecinas del mismo rango en una cuadrícula 5x5 y compacta desde el mazo."
 monte_carlo_thirteens = "Elimina parejas vecinas que sumen 13 en una cuadrícula 5x5; el rey se elimina solo. Después compacta desde el mazo."
+nestor = "Elimina dos cartas libres del mismo rango de ocho columnas y cuatro cartas de reserva."
 
 [seed]
 title_game = "Nueva partida con semilla: {game}"

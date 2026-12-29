@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Retire les paires voisines de même rang sur une grille 5x5, puis resserre avec la pioche.
   - **Monte Carlo Treize** — Retire les paires voisines totalisant 13 sur une grille 5x5 ; le roi se retire seul. Puis resserre depuis la pioche.
+  - **Nestor** — Retire deux cartes libres de même rang parmi huit colonnes et quatre cartes de réserve.

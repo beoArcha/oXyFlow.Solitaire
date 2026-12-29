@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Remove touching pairs of the same rank in a 5x5 grid, then close the gaps from the stock.
   - **Monte Carlo Thirteens** — Remove touching pairs that add up to 13 in a 5x5 grid; a king goes alone. Then close the gaps from the stock.
+  - **Nestor** — Remove any two open cards of the same rank from eight columns and four reserve cards.

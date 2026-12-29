@@ -43,6 +43,7 @@ canfield = "Monte quatro fundações a partir do valor base; uma reserva de 13 c
 belle_lucie = "Dezoito leques abertos descendo no mesmo naipe, com duas redistribuições e merci opcional."
 monte_carlo = "Remova pares vizinhos de mesmo valor numa grade 5x5 e compacte com cartas do monte."
 monte_carlo_thirteens = "Remova pares vizinhos que somam 13 numa grade 5x5; o rei sai sozinho. Depois compacte com o monte."
+nestor = "Remova duas cartas livres de mesmo valor de oito colunas e quatro cartas de reserva."
 
 [seed]
 title_game = "Novo jogo com semente: {game}"

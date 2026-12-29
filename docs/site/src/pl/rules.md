@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Usuwaj sąsiednie pary tej samej rangi z układu 5x5. Luki uzupełnia talia.
   - **Trzynastki Monte Carlo** — Usuwaj sąsiednie pary dające razem 13 z układu 5x5; król znika sam. Luki uzupełnia talia.
+  - **Nestor** — Usuwaj dwie wolne karty tej samej rangi z ośmiu kolumn i czterech kart rezerwy.

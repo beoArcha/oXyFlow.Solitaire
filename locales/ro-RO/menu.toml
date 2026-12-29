@@ -43,6 +43,7 @@ canfield = "Construiește patru fundații în sus de la un rang de bază; o reze
 belle_lucie = "Optsprezece evantaie cu fața în sus, descrescător pe culoare, cu două reîmpărțiri și merci opțional."
 monte_carlo = "Elimină perechi vecine de același rang într-o grilă 5x5, apoi compactează din pachet."
 monte_carlo_thirteens = "Elimină perechi vecine care însumează 13 într-o grilă 5x5; un rege se elimină singur. Apoi compactează din pachet."
+nestor = "Elimină două cărți libere de același rang din opt coloane și patru cărți de rezervă."
 
 
 [seed]

@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — 5x5 düzende bitişik aynı sıradaki çiftleri kaldırın, ardından desteden sıkıştırın.
   - **Monte Carlo 13** — 5x5 düzende toplamı 13 eden bitişik çiftleri kaldırın; papaz tek başına gider. Sonra desteden sıkıştırın.
+  - **Nestor** — Sekiz sütun ve dört yedek karttan aynı sıradaki iki serbest kartı kaldırın.

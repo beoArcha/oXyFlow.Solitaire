@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Elimină perechi vecine de același rang într-o grilă 5x5, apoi compactează din pachet.
   - **Monte Carlo 13** — Elimină perechi vecine care însumează 13 într-o grilă 5x5; un rege se elimină singur. Apoi compactează din pachet.
+  - **Nestor** — Elimină două cărți libere de același rang din opt coloane și patru cărți de rezervă.

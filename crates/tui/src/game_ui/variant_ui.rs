@@ -143,8 +143,8 @@ pub const fn variant_ui(variant: Variant) -> VariantUi {
         },
         Variant::Nestor => VariantUi {
             difficulty_key: "menu.difficulty.medium",
-            hint_key: "menu.game_hint.monte_carlo",
-            goal_key: "rules.monte_carlo.goal",
+            hint_key: "menu.game_hint.nestor",
+            goal_key: "board.guide.goal.nestor",
         },
     }
 }

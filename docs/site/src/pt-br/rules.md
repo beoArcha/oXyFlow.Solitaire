@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Remova pares vizinhos de mesmo valor numa grade 5x5 e compacte com cartas do monte.
   - **Monte Carlo Treze** — Remova pares vizinhos que somam 13 numa grade 5x5; o rei sai sozinho. Depois compacte com o monte.
+  - **Nestor** — Remova duas cartas livres de mesmo valor de oito colunas e quatro cartas de reserva.

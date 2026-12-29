@@ -20,3 +20,4 @@
 - [Monte Carlo](rules/monte_carlo.md)
   - **Monte Carlo** — Verwijder aangrenzende paren van dezelfde rang in een 5x5-raster en sluit aan vanaf de stapel.
   - **Monte Carlo 13** — Verwijder aangrenzende paren die samen 13 vormen in een 5x5-raster; een koning telt alleen. Sluit daarna aan vanaf de stapel.
+  - **Nestor** — Verwijder twee vrije kaarten van dezelfde rang uit acht kolommen en vier reservekaarten.

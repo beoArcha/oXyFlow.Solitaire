@@ -43,6 +43,7 @@ canfield = "Build four foundations up from a base rank; a 13-card reserve feeds 
 belle_lucie = "Eighteen face-up fans built down in suit, with two redeals and optional merci."
 monte_carlo = "Remove touching pairs of the same rank in a 5x5 grid, then close the gaps from the stock."
 monte_carlo_thirteens = "Remove touching pairs that add up to 13 in a 5x5 grid; a king goes alone. Then close the gaps from the stock."
+nestor = "Remove any two open cards of the same rank from eight columns and four reserve cards."
 
 
 [seed]

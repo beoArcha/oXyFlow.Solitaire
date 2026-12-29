@@ -342,7 +342,7 @@ mod tests {
             ),
             (
                 GameFamily::MonteCarlo,
-                "Twenty-five face-up cards form a 5x5 grid",
+                "twenty-five face-up cards form a 5x5 grid",
             ),
         ];
         for (family, sentence) in table {

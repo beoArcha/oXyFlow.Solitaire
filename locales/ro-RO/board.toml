@@ -145,6 +145,7 @@ no_partner = "Nicio carte liberă nu dă 13 cu aceasta."
 gaps_closed = "Cărți compactate."
 no_gaps = "Nimic de compactat."
 no_same_rank_partner = "Nicio carte vecină nu are acest rang."
+no_open_same_rank = "Nicio carte liberă nu are acest rang."
 no_thirteen_partner = "Nicio vecină nu dă 13 cu aceasta."
 
 [error]
@@ -285,6 +286,7 @@ freecell = "Construiește fundațiile, de la as la rege, pe culori."
 pyramid = "Elimină perechi de cărți libere care însumează 13."
 monte_carlo = "Elimină perechi vecine de același rang."
 monte_carlo_thirteens = "Elimină perechi vecine care însumează 13; un rege singur."
+nestor = "Elimină perechi de același rang, chiar dacă nu sunt vecine."
 
 [guide.mouse]
 click = "Clic: ridică, lasă"
@@ -354,6 +356,7 @@ no_partner = "Nicio carte liberă nu dă 13"
 no_gaps = "Nimic de compactat"
 not_same_rank = "Nu au același rang"
 no_same_rank = "Nicio vecină de același rang"
+no_open_same_rank = "Nicio liberă de același rang"
 no_thirteen_partner = "Nicio vecină nu dă 13"
 invalid_sequence = "Nu e o secvență mutabilă"
 too_many_cards = "Prea multe cărți de mutat"

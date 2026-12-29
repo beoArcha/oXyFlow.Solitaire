@@ -146,6 +146,7 @@ no_partner = "Ninguna carta libre suma 13 con esta."
 gaps_closed = "Cartas compactadas."
 no_gaps = "No hay nada que compactar."
 no_same_rank_partner = "Ninguna carta vecina tiene igual rango."
+no_open_same_rank = "Ninguna carta libre tiene igual rango."
 no_thirteen_partner = "Ninguna vecina suma 13 con esta."
 
 [error]
@@ -286,6 +287,7 @@ freecell = "Construye las bases, del as al rey, por palo."
 pyramid = "Elimina parejas de cartas libres que sumen 13."
 monte_carlo = "Elimina parejas vecinas del mismo rango."
 monte_carlo_thirteens = "Elimina parejas vecinas que sumen 13; el rey se elimina solo."
+nestor = "Elimina parejas del mismo rango; no hace falta que se toquen."
 
 [guide.mouse]
 click = "Clic: coger, soltar"
@@ -355,6 +357,7 @@ no_partner = "Ninguna carta libre suma 13"
 no_gaps = "No hay nada que compactar"
 not_same_rank = "No tienen el mismo rango"
 no_same_rank = "Sin vecina del mismo valor"
+no_open_same_rank = "Sin carta libre de ese rango"
 no_thirteen_partner = "Ninguna vecina suma 13"
 invalid_sequence = "Secuencia no movible"
 too_many_cards = "Demasiadas cartas"

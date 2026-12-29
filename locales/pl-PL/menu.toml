@@ -43,6 +43,7 @@ canfield = "Buduj cztery stosy bazowe w górę od rangi bazowej; 13-kartowa reze
 belle_lucie = "Osiemnaście odkrytych wachlarzy malejąco w kolorze, dwa ponowne rozdania i opcjonalne merci."
 monte_carlo = "Usuwaj sąsiednie pary tej samej rangi z układu 5x5. Luki uzupełnia talia."
 monte_carlo_thirteens = "Usuwaj sąsiednie pary dające razem 13 z układu 5x5; król znika sam. Luki uzupełnia talia."
+nestor = "Usuwaj dwie wolne karty tej samej rangi z ośmiu kolumn i czterech kart rezerwy."
 
 [seed]
 title_game = "Nowa gra z ziarna: {game}"

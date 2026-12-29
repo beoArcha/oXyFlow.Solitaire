@@ -40,6 +40,7 @@ canfield = "Canfield"
 belle_lucie = "La Belle Lucie"
 monte_carlo = "Monte Carlo"
 monte_carlo_thirteens = "Trzynastki Monte Carlo"
+nestor = "Nestor"
 
 [settings]
 title = "Ustawienia"
