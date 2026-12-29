@@ -249,6 +249,14 @@ file = "win/fireworks_eve.mid"
 sha512 = "f17eafe83f7a0b40c0d3c6ff7fe3f51f9d315c75774c3f3c21d418c66ffa6809ffb6247dfc9f010b9e75ef563ee9ae8bb0e59ccc6e62cf2b2db2059f2402bab9"
 
 [[sound]]
+id = "skaters_pond"
+kind = "win"
+title = "Skaters on the Ice"
+tags = ["trumpets", "winter"]
+file = "win/skaters_pond.mid"
+sha512 = "1507370cf88a27374e7ddb3a15ae71ace05b609c8dc09c7d2f1ea090a443e63ae4b52c39d555adc21ad9e8e50374459333f91c55af3cb60cb63f4186a48957f6"
+
+[[sound]]
 id = "snowman_bow"
 kind = "win"
 title = "March of the Snowmen"
