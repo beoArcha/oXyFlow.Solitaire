@@ -1,4 +1,6 @@
-//! The game history: every dealt seed with its variant, times and outcome (R-18).
+//! The game history: every dealt seed with its variant, times and outcome.
+
+use std::sync::LazyLock;
 
 use oxysol_core::{GameOptions, Variant};
 use oxysol_tui::{AssistCounters, GameCounters, GameId, GameRecord, Outcome, Proof};
@@ -11,10 +13,80 @@ use super::convert::{
     variant_from_column, variant_to_column,
 };
 use super::error::Fault;
+use super::schema::names::{
+    COL_ELAPSED_MS, COL_FAILED_QUICK, COL_FINISH_MOVES, COL_FINISHED_AT, COL_HINT_MOVES, COL_ID,
+    COL_IS_DELETED, COL_MANUAL_MOVES, COL_MOVES, COL_OPTIONS, COL_OUTCOME, COL_PROOF,
+    COL_QUICK_MOVES, COL_QUICK_STREAK, COL_RESTARTS, COL_SEED, COL_STARTED_AT, COL_UNDO_ALLOWED,
+    COL_UNDO_MOVES, COL_VARIANT, TABLE_GAMES,
+};
 
 #[cfg(test)]
 #[path = "history_tests.rs"]
 mod tests;
+
+const ASSIST_COLUMN_COUNT: usize = 7;
+
+static GAME_COUNTERS_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT {COL_RESTARTS}, {COL_MANUAL_MOVES}, {COL_QUICK_MOVES}, {COL_FINISH_MOVES}, \
+                {COL_FAILED_QUICK}, {COL_QUICK_STREAK}, {COL_HINT_MOVES}, {COL_UNDO_MOVES} \
+         FROM {TABLE_GAMES} WHERE {COL_ID} = ?1 AND {COL_IS_DELETED} = 0"
+    )
+});
+
+static BEST_WIN_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT MIN({COL_ELAPSED_MS}), MIN({COL_MOVES}) FROM {TABLE_GAMES} \
+         WHERE {COL_IS_DELETED} = 0 AND {COL_VARIANT} IN (?1, ?5) AND {COL_UNDO_ALLOWED} = ?2 \
+           AND {COL_OUTCOME} = ?3 AND {COL_ID} != ?4"
+    )
+});
+
+static READ_ALL_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT {COL_ID}, {COL_VARIANT}, {COL_SEED}, {COL_STARTED_AT}, {COL_FINISHED_AT}, \
+                {COL_OUTCOME}, {COL_ELAPSED_MS}, {COL_MOVES}, {COL_UNDO_ALLOWED}, {COL_PROOF}, \
+                {COL_OPTIONS}, {COL_RESTARTS}, {COL_MANUAL_MOVES}, {COL_QUICK_MOVES}, \
+                {COL_FINISH_MOVES}, {COL_FAILED_QUICK}, {COL_QUICK_STREAK}, {COL_HINT_MOVES}, \
+                {COL_UNDO_MOVES} \
+         FROM {TABLE_GAMES} WHERE {COL_IS_DELETED} = 0 ORDER BY {COL_ID}"
+    )
+});
+
+static INSERT_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "INSERT INTO {TABLE_GAMES} ({COL_VARIANT}, {COL_SEED}, {COL_STARTED_AT}, \
+             {COL_UNDO_ALLOWED}, {COL_OPTIONS}) \
+         VALUES (?1, ?2, ?3, ?4, ?5)"
+    )
+});
+
+static CLOSE_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "UPDATE {TABLE_GAMES} SET {COL_OUTCOME} = ?1, {COL_FINISHED_AT} = ?2, \
+             {COL_ELAPSED_MS} = ?3, {COL_MOVES} = ?4, {COL_IS_DELETED} = 0 \
+         WHERE {COL_ID} = ?5"
+    )
+});
+
+static BUMP_RESTARTS_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!("UPDATE {TABLE_GAMES} SET {COL_RESTARTS} = {COL_RESTARTS} + 1 WHERE {COL_ID} = ?1")
+});
+
+static WRITE_ASSIST_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "UPDATE {TABLE_GAMES} SET {COL_MANUAL_MOVES} = ?1, {COL_QUICK_MOVES} = ?2, \
+             {COL_FINISH_MOVES} = ?3, {COL_FAILED_QUICK} = ?4, {COL_QUICK_STREAK} = ?5, \
+             {COL_HINT_MOVES} = ?6, {COL_UNDO_MOVES} = ?7 \
+         WHERE {COL_ID} = ?8"
+    )
+});
+
+static WRITE_PROOF_SQL: LazyLock<String> =
+    LazyLock::new(|| format!("UPDATE {TABLE_GAMES} SET {COL_PROOF} = ?1 WHERE {COL_ID} = ?2"));
+
+static SOFT_DELETE_SQL: LazyLock<String> =
+    LazyLock::new(|| format!("UPDATE {TABLE_GAMES} SET {COL_IS_DELETED} = 1"));
 
 struct RawRow {
     id: i64,
@@ -27,9 +99,38 @@ struct RawRow {
     moves: Option<i64>,
     undo_allowed: i64,
     proof: Option<String>,
-    restarts: i64,
-    assist: [i64; 7],
     options: String,
+    restarts: i64,
+    assist: [i64; ASSIST_COLUMN_COUNT],
+}
+
+fn read_assist_columns(
+    row: &Row<'_>,
+    start: usize,
+) -> rusqlite::Result<[i64; ASSIST_COLUMN_COUNT]> {
+    let mut values = [0_i64; ASSIST_COLUMN_COUNT];
+    for (offset, slot) in values.iter_mut().enumerate() {
+        *slot = row.get(start + offset)?;
+    }
+    Ok(values)
+}
+
+fn counters_from_columns(
+    restarts: i64,
+    assist: [i64; ASSIST_COLUMN_COUNT],
+) -> Result<GameCounters, Fault> {
+    Ok(GameCounters {
+        restarts: count_from_column(restarts)?,
+        assist: AssistCounters {
+            manual: count_from_column(assist[0])?,
+            quick: count_from_column(assist[1])?,
+            finish: count_from_column(assist[2])?,
+            failed: count_from_column(assist[3])?,
+            longest_streak: count_from_column(assist[4])?,
+            hints: count_from_column(assist[5])?,
+            undos: count_from_column(assist[6])?,
+        },
+    })
 }
 
 impl RawRow {
@@ -45,17 +146,9 @@ impl RawRow {
             moves: row.get(7)?,
             undo_allowed: row.get(8)?,
             proof: row.get(9)?,
-            restarts: row.get(10)?,
-            assist: [
-                row.get(11)?,
-                row.get(12)?,
-                row.get(13)?,
-                row.get(14)?,
-                row.get(15)?,
-                row.get(17)?,
-                row.get(18)?,
-            ],
-            options: row.get(16)?,
+            options: row.get(10)?,
+            restarts: row.get(11)?,
+            assist: read_assist_columns(row, 12)?,
         })
     }
 
@@ -76,58 +169,21 @@ impl RawRow {
             options: options_from_column(&self.options)?,
             undo_allowed: self.undo_allowed != 0,
             proof: self.proof.as_deref().map(proof_from_column).transpose()?,
-            counters: GameCounters {
-                restarts: count_from_column(self.restarts)?,
-                assist: AssistCounters {
-                    manual: count_from_column(self.assist[0])?,
-                    quick: count_from_column(self.assist[1])?,
-                    finish: count_from_column(self.assist[2])?,
-                    failed: count_from_column(self.assist[3])?,
-                    longest_streak: count_from_column(self.assist[4])?,
-                    hints: count_from_column(self.assist[5])?,
-                    undos: count_from_column(self.assist[6])?,
-                },
-            },
+            counters: counters_from_columns(self.restarts, self.assist)?,
         })
     }
 }
 
 pub(super) fn game_counters(conn: &Connection, id: GameId) -> Result<Option<GameCounters>, Fault> {
-    let row: Option<[i64; 8]> = conn
-        .query_row(
-            "SELECT restarts, manual_moves, quick_moves, finish_moves, failed_quick,
-                    quick_streak, hint_moves, undo_moves
-             FROM games WHERE id = ?1 AND is_deleted = 0",
-            params![id.0],
-            |row| {
-                Ok([
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                    row.get(5)?,
-                    row.get(6)?,
-                    row.get(7)?,
-                ])
-            },
-        )
+    let row: Option<(i64, [i64; ASSIST_COLUMN_COUNT])> = conn
+        .query_row(&GAME_COUNTERS_SQL, params![id.0], |row| {
+            Ok((row.get(0)?, read_assist_columns(row, 1)?))
+        })
         .optional()?;
-    let Some(values) = row else {
+    let Some((restarts, assist)) = row else {
         return Ok(None);
     };
-    Ok(Some(GameCounters {
-        restarts: count_from_column(values[0])?,
-        assist: AssistCounters {
-            manual: count_from_column(values[1])?,
-            quick: count_from_column(values[2])?,
-            finish: count_from_column(values[3])?,
-            failed: count_from_column(values[4])?,
-            longest_streak: count_from_column(values[5])?,
-            hints: count_from_column(values[6])?,
-            undos: count_from_column(values[7])?,
-        },
-    }))
+    Ok(Some(counters_from_columns(restarts, assist)?))
 }
 
 pub(super) fn best_win(
@@ -137,9 +193,7 @@ pub(super) fn best_win(
     exclude_id: GameId,
 ) -> Result<(Option<u64>, Option<u32>), Fault> {
     let (elapsed_ms, moves): (Option<i64>, Option<i64>) = conn.query_row(
-        "SELECT MIN(elapsed_ms), MIN(moves) FROM games
-         WHERE is_deleted = 0 AND variant IN (?1, ?5) AND undo_allowed = ?2 AND outcome = ?3
-           AND id != ?4",
+        &BEST_WIN_SQL,
         params![
             variant_to_column(variant)?,
             i64::from(undo_allowed),
@@ -156,12 +210,7 @@ pub(super) fn best_win(
 }
 
 pub(super) fn read_all(conn: &Connection) -> Result<Vec<GameRecord>, Fault> {
-    let mut statement = conn.prepare(
-        "SELECT id, variant, seed, started_at, finished_at, outcome, elapsed_ms, moves, undo_allowed,
-                proof, restarts, manual_moves, quick_moves, finish_moves, failed_quick, quick_streak,
-                options, hint_moves, undo_moves
-         FROM games WHERE is_deleted = 0 ORDER BY id",
-    )?;
+    let mut statement = conn.prepare(&READ_ALL_SQL)?;
     let rows = statement.query_map([], RawRow::read)?;
     let mut records = Vec::new();
     for row in rows {
@@ -181,8 +230,7 @@ pub(super) fn insert(
     let options = options_to_column(options)?;
     let tx = conn.transaction()?;
     tx.execute(
-        "INSERT INTO games (variant, seed, started_at, undo_allowed, options)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
+        &INSERT_SQL,
         params![
             variant,
             seed_to_column(seed),
@@ -205,8 +253,7 @@ pub(super) fn close(
 ) -> Result<(), Fault> {
     update_by_id(conn, id, |tx| {
         tx.execute(
-            "UPDATE games SET outcome = ?1, finished_at = ?2, elapsed_ms = ?3, moves = ?4, is_deleted = 0
-             WHERE id = ?5",
+            &CLOSE_SQL,
             params![
                 outcome_to_column(outcome),
                 now_millis(),
@@ -219,12 +266,7 @@ pub(super) fn close(
 }
 
 pub(super) fn bump_restarts(conn: &mut Connection, id: GameId) -> Result<(), Fault> {
-    update_by_id(conn, id, |tx| {
-        tx.execute(
-            "UPDATE games SET restarts = restarts + 1 WHERE id = ?1",
-            params![id.0],
-        )
-    })
+    update_by_id(conn, id, |tx| tx.execute(&BUMP_RESTARTS_SQL, params![id.0]))
 }
 
 pub(super) fn write_assist(
@@ -234,9 +276,7 @@ pub(super) fn write_assist(
 ) -> Result<(), Fault> {
     update_by_id(conn, id, |tx| {
         tx.execute(
-            "UPDATE games SET manual_moves = ?1, quick_moves = ?2, finish_moves = ?3,
-                 failed_quick = ?4, quick_streak = ?5, hint_moves = ?6, undo_moves = ?7
-             WHERE id = ?8",
+            &WRITE_ASSIST_SQL,
             params![
                 count_to_column(assist.manual),
                 count_to_column(assist.quick),
@@ -253,10 +293,7 @@ pub(super) fn write_assist(
 
 pub(super) fn write_proof(conn: &mut Connection, id: GameId, proof: Proof) -> Result<(), Fault> {
     update_by_id(conn, id, |tx| {
-        tx.execute(
-            "UPDATE games SET proof = ?1 WHERE id = ?2",
-            params![proof_to_column(proof), id.0],
-        )
+        tx.execute(&WRITE_PROOF_SQL, params![proof_to_column(proof), id.0])
     })
 }
 
@@ -276,7 +313,7 @@ fn update_by_id(
 
 pub(super) fn soft_delete_history(conn: &mut Connection) -> Result<(), Fault> {
     let tx = conn.transaction()?;
-    tx.execute("UPDATE games SET is_deleted = 1", [])?;
+    tx.execute(&SOFT_DELETE_SQL, [])?;
     tx.commit()?;
     Ok(())
 }

@@ -1,7 +1,7 @@
 //! SQLite implementation of [`oxysol_tui::Storage`]: settings, the saved game and the game history
 //! in one `oxysol.db` file. Every write runs in a transaction. Errors are returned to the TUI,
 //! which decides how to react and logs them there; the one exception is a settings value this
-//! build cannot read, logged once per key where its default takes its place (O-187).
+//! build cannot read, logged once per key where its default takes its place.
 
 mod convert;
 mod counters;

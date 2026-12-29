@@ -1,17 +1,27 @@
 //! The one settings row: read, write and the stored locale for startup messages.
 
 use std::path::Path;
+use std::sync::LazyLock;
 
 use oxysol_tui::Settings;
 use oxysol_tui::settings::seasons::Seasons;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::error::Fault;
+use super::schema::names::{COL_ID, COL_JSON, TABLE_SETTINGS};
 use super::{SqliteStorage, schema, settings_merge, settings_read};
 
-/// The key of the seasons in the stored settings.
+/// The key of the locale id in the stored settings JSON.
+const LOCALE_KEY: &str = "locale";
+/// The key of the seasons in the stored settings JSON.
 const SEASONS_KEY: &str = "seasons";
-const SETTINGS_JSON_SQL: &str = "SELECT json FROM settings WHERE id = 1";
+
+static SELECT_JSON_SQL: LazyLock<String> =
+    LazyLock::new(|| format!("SELECT {COL_JSON} FROM {TABLE_SETTINGS} WHERE {COL_ID} = 1"));
+
+static WRITE_JSON_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!("INSERT OR REPLACE INTO {TABLE_SETTINGS} ({COL_ID}, {COL_JSON}) VALUES (1, ?1)")
+});
 
 /// The locale id saved in the settings at `file`, if any. Opens the database read-only and
 /// never creates the file, for the messages printed before the game starts. A file of a newer
@@ -29,14 +39,14 @@ pub fn saved_locale_id(file: &Path) -> Option<String> {
     let stored: Option<String> = stored_json(&conn).ok()?;
     serde_json::from_str::<serde_json::Value>(stored?.as_str())
         .ok()?
-        .get("locale")?
+        .get(LOCALE_KEY)?
         .as_str()
         .map(str::to_owned)
 }
 
 fn stored_json(conn: &Connection) -> Result<Option<String>, Fault> {
     Ok(conn
-        .query_row(SETTINGS_JSON_SQL, [], |row| row.get(0))
+        .query_row(&SELECT_JSON_SQL, [], |row| row.get(0))
         .optional()?)
 }
 
@@ -82,10 +92,7 @@ pub(super) fn write(storage: &mut SqliteStorage, settings: &Settings) -> Result<
         }
         None => new_json.clone(),
     };
-    tx.execute(
-        "INSERT OR REPLACE INTO settings (id, json) VALUES (1, ?1)",
-        params![serde_json::to_string(&json)?],
-    )?;
+    tx.execute(&WRITE_JSON_SQL, params![serde_json::to_string(&json)?])?;
     tx.commit()?;
     storage.kept_settings.replace(Some(new_json));
     Ok(())
