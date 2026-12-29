@@ -1,0 +1,104 @@
+name: Install scripts
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - build/**
+      - packaging/**
+      - rust-toolchain.toml
+      - .github/workflows/install-scripts.yml
+  push:
+    branches: [main]
+    paths:
+      - build/**
+      - packaging/**
+      - rust-toolchain.toml
+      - .github/workflows/install-scripts.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-scripts-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install-scripts-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint the POSIX build scripts with ShellCheck
+        run: sh build/lint-scripts.sh
+      - name: Lint the PowerShell build scripts with PSScriptAnalyzer
+        shell: pwsh
+        run: ./build/lint-scripts.ps1
+      - name: Run --list without pkg-config or ALSA headers
+        run: |
+          set -eu
+          for header in /usr/include/alsa/asoundlib.h /usr/local/include/alsa/asoundlib.h /usr/include/*/alsa/asoundlib.h; do
+            if [ -f "$header" ]; then
+              echo "::error::ALSA header unexpectedly preinstalled on runner: $header"
+              exit 1
+            fi
+          done
+          clean_bin="$(mktemp -d)"
+          clean_home="$(mktemp -d)"
+          trap 'rm -rf "$clean_bin" "$clean_home"' EXIT
+          for tool in sh uname dirname cat sed awk grep head curl tar cc gcc apt-get; do
+            if path="$(command -v "$tool" 2>/dev/null)"; then
+              ln -s "$path" "$clean_bin/$tool"
+            fi
+          done
+          if PATH="$clean_bin" command -v pkg-config >/dev/null 2>&1; then
+            echo "::error::pkg-config leaked into minimal PATH"
+            exit 1
+          fi
+          output="$(env -i HOME="$clean_home" PATH="$clean_bin" sh build/install.sh --list)"
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -q 'libasound2-dev'
+          printf '%s\n' "$output" | grep -q 'pkg-config'
+          no_audio_output="$(env -i HOME="$clean_home" PATH="$clean_bin" sh build/install.sh --list --no-audio)"
+          if printf '%s\n' "$no_audio_output" | grep -qE 'libasound2-dev|pkg-config'; then
+            echo "::error::--no-audio unexpectedly requested ALSA packages"
+            exit 1
+          fi
+
+  install-scripts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run install.sh --check and --list (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sh build/install.sh --check --no-audio
+          sh build/install.sh --list --no-audio
+          sudo apt-get update || true; sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev
+          sh build/install.sh --check
+          sh build/install.sh --list
+      - name: Run install.sh --check and --list (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sh build/install.sh --check
+          sh build/install.sh --list
+      - name: Run install.ps1 --check and --list (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File build/install.ps1 --check
+          powershell -NoProfile -ExecutionPolicy Bypass -File build/install.ps1 --list
+      - name: Run build-dev.sh with a stand-in cargo (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: sh build/test-build-dev.sh
+      - name: Run build-dev.ps1 with a stand-in cargo (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build/test-build-dev.ps1
