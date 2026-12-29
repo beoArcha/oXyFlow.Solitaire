@@ -1,15 +1,14 @@
-//! The `version` command: prints the effective version or its release tag (T-21, O-36). The metadata
+//! The `version` command: prints the effective version or its release tag. The metadata
 //! version gives major and minor; the patch is derived from git by `version_scheme`. `parse_version` is
 //! pure; only `run` touches files and git.
 
 use std::fs;
 use std::path::Path;
 
+use crate::METADATA_FILE;
 use crate::check::workspace_root;
 use crate::error::XtaskError;
 use crate::version_scheme::{effective_version, release_tag};
-
-const METADATA_FILE: &str = "metadata.toml";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Output {

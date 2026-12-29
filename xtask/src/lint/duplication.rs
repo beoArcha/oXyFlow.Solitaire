@@ -14,7 +14,7 @@ const FILE_AIM: usize = 30;
 const FILE_LIMIT: usize = 45;
 const MODULE_AIM: usize = 15;
 const MODULE_LIMIT: usize = 30;
-/// The per-file limits skip files with fewer production lines than this (T-101).
+/// The per-file limits skip files with fewer production lines than this.
 const SMALL_FILE_LINES: usize = 100;
 const RULE: &str = "duplication";
 const MULTI_SUBMODULE: u32 = u32::MAX;

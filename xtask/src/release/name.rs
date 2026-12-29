@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
+use super::licenses::DEFAULT_OUTPUT_FILE as THIRD_PARTY_LICENSES_FILE;
 use super::{ReleaseError, ensure_parent_dir, io_error};
 
 pub const FONT_MANIFEST_PATH: &str = "packaging/fonts/fonts.tsv";
@@ -45,13 +46,14 @@ impl PackageFormat {
         }
     }
 }
+
 const PORTABLE_MARKER_LINE_1: &str = "This copy of oXySol is portable: it keeps its database and log in the \"data\" folder next to the program.";
 const PORTABLE_MARKER_LINE_2: &str = "Delete this file to use the system data folder instead.";
 
 const SHARED_FILES: [(&str, &str); 6] = [
     ("README.md", "README.md"),
     ("LICENSE", "LICENSE"),
-    ("THIRD-PARTY-LICENSES.md", "THIRD-PARTY-LICENSES.md"),
+    (THIRD_PARTY_LICENSES_FILE, THIRD_PARTY_LICENSES_FILE),
     ("assets/fonts/OFL.txt", "fonts/OFL.txt"),
     ("assets/fonts/NOTICE.md", "fonts/NOTICE.md"),
     (FONT_MANIFEST_PATH, FONT_MANIFEST_ARCHIVE_PATH),
