@@ -311,15 +311,24 @@ fn hints_prefer_pairs_before_closing_gaps() {
     assert_eq!(game.hint(HintKnowledge::DEFAULT), Some(pair(2, 7)));
 }
 
-#[test]
-fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
-    let mut session = Session::new(VARIANT, 42);
+/// Removes the first pair of a deal and closes the gaps, then goes back, forward again and through
+/// a saved record.
+fn assert_undo_and_redo_over_closing_gaps(variant: Variant) {
+    let mut session = Session::new(variant, 42);
     let opening = session.game().piles();
     let first_pair = session
         .legal_moves()
         .iter()
         .copied()
-        .find(|mv| matches!(mv, Move::Remove { .. }))
+        .find(|mv| {
+            matches!(
+                mv,
+                Move::Remove {
+                    second: Some(_),
+                    ..
+                }
+            )
+        })
         .expect("seed 42 has an opening pair");
     assert_eq!(session.apply(first_pair), Ok(()));
     let with_gap = session.game().piles();
@@ -339,7 +348,13 @@ fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
     assert_eq!(session.game().piles(), consolidated);
 
     let restored = Session::restore(session.record()).expect("record restores");
+    assert_eq!(restored.variant(), variant);
     assert_eq!(restored.game().piles(), consolidated);
+}
+
+#[test]
+fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
+    assert_undo_and_redo_over_closing_gaps(VARIANT);
 }
 
 #[test]
@@ -422,37 +437,5 @@ fn thirteens_refuses_other_sums_same_rank_two_kings_and_distant_cards() {
 
 #[test]
 fn thirteens_session_undo_and_redo_over_closing_gaps_and_record_restore() {
-    let mut session = Session::new(THIRTEENS, 42);
-    let opening = session.game().piles();
-    let first = session
-        .legal_moves()
-        .iter()
-        .copied()
-        .find(|mv| matches!(mv, Move::Remove { .. }))
-        .expect("seed 42 has an opening removal");
-    assert_eq!(session.apply(first), Ok(()));
-    if matches!(
-        first,
-        Move::Remove {
-            second: Some(_),
-            ..
-        }
-    ) {
-        assert_eq!(session.apply(Move::Stock), Ok(()));
-    }
-    let after = session.game().piles();
-    let restored = Session::restore(session.record()).expect("record restores");
-    assert_eq!(restored.game().piles(), after);
-    assert!(session.undo());
-    if matches!(
-        first,
-        Move::Remove {
-            second: Some(_),
-            ..
-        }
-    ) {
-        assert!(session.undo());
-    }
-    assert_eq!(session.game().piles(), opening);
-    assert_eq!(session.variant(), THIRTEENS);
+    assert_undo_and_redo_over_closing_gaps(THIRTEENS);
 }
