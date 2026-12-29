@@ -131,7 +131,7 @@ fn following_the_hints_never_repeats_a_position() {
     for seed in 0..60 {
         let mut session =
             crate::session::Session::new(crate::game::Variant::Yukon(YukonRules::Moosehide), seed);
-        session.set_hint_knowledge(HintKnowledge::Rules);
+        session.set_hint_knowledge(HintKnowledge::Rules).unwrap();
         let mut seen = HashSet::from([key(&session.game().piles())]);
         while let Some(hint) = session.rule_hint() {
             assert_eq!(session.apply(hint), Ok(()), "seed {seed}: {hint:?}");

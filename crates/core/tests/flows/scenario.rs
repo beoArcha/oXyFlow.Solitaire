@@ -58,7 +58,7 @@ fn assert_undo_and_redo(session: &mut Session, positions: &Positions, variant: V
         .take(STEPS)
         .skip(STEPS - UNDONE);
     for (position, expected) in undone.rev() {
-        assert!(session.undo(), "{variant:?} undo to {position}");
+        assert!(session.undo() == Ok(true), "{variant:?} undo to {position}");
         assert_eq!(&session.game().piles(), expected, "{variant:?} {position}");
     }
     let cursor = STEPS - UNDONE;
@@ -67,7 +67,7 @@ fn assert_undo_and_redo(session: &mut Session, positions: &Positions, variant: V
     assert_round_trip(session, variant);
     let redone = positions.iter().enumerate().skip(cursor + 1).take(REDONE);
     for (position, expected) in redone {
-        assert!(session.redo(), "{variant:?} redo to {position}");
+        assert!(session.redo() == Ok(true), "{variant:?} redo to {position}");
         assert_eq!(&session.game().piles(), expected, "{variant:?} {position}");
     }
 }
@@ -89,7 +89,10 @@ fn assert_new_move_truncates_redo(session: &mut Session, variant: Variant) {
         "{variant:?}"
     );
     assert_eq!(session.record().cursor, record.cursor + 1, "{variant:?}");
-    assert!(!session.redo(), "{variant:?} redo after a new move");
+    assert!(
+        session.redo() == Ok(false),
+        "{variant:?} redo after a new move"
+    );
 }
 
 fn assert_restart(session: &mut Session, dealt: &[PileSnapshot], variant: Variant) {
@@ -99,7 +102,10 @@ fn assert_restart(session: &mut Session, dealt: &[PileSnapshot], variant: Varian
     assert!(record.moves.is_empty(), "{variant:?}");
     assert_eq!(record.cursor, 0, "{variant:?}");
     assert_eq!(record.seed, SEED, "{variant:?}");
-    assert!(!session.undo() && !session.redo(), "{variant:?}");
+    assert!(
+        session.undo() == Ok(false) && session.redo() == Ok(false),
+        "{variant:?}"
+    );
 }
 
 #[test]

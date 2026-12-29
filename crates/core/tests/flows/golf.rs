@@ -26,11 +26,11 @@ fn a_scripted_run_plays_down_a_column_and_undoes_it() {
     assert_eq!(session.apply(play(0)), Err(MoveError::TargetRejects));
     assert_eq!(pile_len(&session, PileRef::Tableau(0)), 3);
 
-    assert!(session.undo());
-    assert!(session.undo());
+    assert!(session.undo() == Ok(true));
+    assert!(session.undo() == Ok(true));
     assert_eq!(waste_top(&session).as_deref(), Some("Three"));
     assert_eq!(pile_len(&session, PileRef::Tableau(0)), 5);
-    assert!(session.redo());
+    assert!(session.redo() == Ok(true));
     assert_eq!(waste_top(&session).as_deref(), Some("Two"));
 }
 
@@ -39,7 +39,7 @@ fn the_stock_is_one_pass_and_survives_undo_and_restore() {
     let mut session = Session::new(Variant::Golf, SEED);
     drain_stock(&mut session, STOCK_AFTER_DEAL);
 
-    assert!(session.undo());
+    assert!(session.undo() == Ok(true));
     assert_eq!(pile_len(&session, PileRef::Stock), 1);
     assert_restores(&session);
 }

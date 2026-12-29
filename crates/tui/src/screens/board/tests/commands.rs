@@ -1,4 +1,4 @@
-use oxysol_core::{DrawCount, Move, MoveError, PileRef, PyramidRules, Variant};
+use oxysol_core::{DrawCount, Move, MoveError, PileRef, PyramidRules, RestoreError, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::*;
@@ -9,6 +9,7 @@ use crate::input::Input;
 use crate::screens::board::moves_reasons::status_key;
 use crate::screens::board::status;
 use crate::settings::Settings;
+use crate::test_support::capture_logs;
 use crate::widgets::overlay::TextDialog;
 use crate::widgets::overlay::WinDialog;
 
@@ -78,6 +79,34 @@ fn a_new_move_after_undo_drops_the_redo_tail() {
     h.type_char('s');
     h.type_char('r');
     assert_eq!(status(&h), Some(status::NOTHING_TO_REDO));
+}
+
+#[test]
+fn a_failed_replay_alerts_and_logs_once_instead_of_nothing_to_undo() {
+    let mut h = start(KLONDIKE, SEED);
+    let before = session(&h).record();
+    let error = RestoreError::MoveRejected {
+        index: 0,
+        source: MoveError::Unsupported,
+    };
+    let mut outcome = Effect::None;
+    let logged = capture_logs(|| {
+        outcome =
+            h.app
+                .board_mut()
+                .after_history(Err(error), status::NOTHING_TO_UNDO, status::UNDONE);
+    });
+    assert_eq!(logged.len(), 1);
+    assert_eq!(logged[0].level, tracing::Level::WARN);
+    assert!(
+        logged[0]
+            .error_chain
+            .iter()
+            .any(|line| line.contains("rejected"))
+    );
+    h.app.apply(outcome);
+    assert_eq!(h.app.modal(), Some(&Modal::alert("common.error.resume")));
+    assert_eq!(session(&h).record(), before);
 }
 
 #[test]

@@ -2,6 +2,7 @@ use super::*;
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::game::{DrawCount, StockStatus};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const LIMIT: u16 = 6;
 const VARIANT: Variant = Variant::Klondike(DrawCount::One);
@@ -71,6 +72,119 @@ fn counter_deal(_: Variant, seed: u64, _: GameOptions) -> Box<dyn Game> {
     Box::new(Counter {
         count: u16::try_from(seed % 3).unwrap_or(0),
     })
+}
+
+static REFUSE_HISTORY: AtomicBool = AtomicBool::new(false);
+static REFUSE_REBUILD: AtomicBool = AtomicBool::new(false);
+
+struct SwitchGame {
+    inner: Box<dyn Game>,
+    refuse: &'static AtomicBool,
+}
+
+impl Game for SwitchGame {
+    fn apply(&mut self, mv: Move) -> Result<(), MoveError> {
+        if self.refuse.load(Ordering::SeqCst) {
+            return Err(MoveError::Unsupported);
+        }
+        self.inner.apply(mv)
+    }
+
+    fn legal_moves(&self) -> Vec<Move> {
+        self.inner.legal_moves()
+    }
+
+    fn hint_candidates(&self, knowledge: HintKnowledge) -> Vec<Move> {
+        self.inner.hint_candidates(knowledge)
+    }
+
+    fn fork(&self) -> Box<dyn Game> {
+        Box::new(Self {
+            inner: self.inner.fork(),
+            refuse: self.refuse,
+        })
+    }
+
+    fn forced_finish(&self) -> Option<Vec<Move>> {
+        self.inner.forced_finish()
+    }
+
+    fn is_won(&self) -> bool {
+        self.inner.is_won()
+    }
+
+    fn piles(&self) -> Vec<PileSnapshot> {
+        self.inner.piles()
+    }
+
+    fn stock_status(&self) -> Option<StockStatus> {
+        self.inner.stock_status()
+    }
+}
+
+fn switching_deal(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game> {
+    Box::new(SwitchGame {
+        inner: counter_deal(variant, seed, options),
+        refuse: &REFUSE_HISTORY,
+    })
+}
+
+fn rebuilding_deal(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game> {
+    Box::new(SwitchGame {
+        inner: counter_deal(variant, seed, options),
+        refuse: &REFUSE_REBUILD,
+    })
+}
+
+fn refused() -> Result<bool, RestoreError> {
+    Err(RestoreError::MoveRejected {
+        index: 0,
+        source: MoveError::Unsupported,
+    })
+}
+
+#[test]
+fn a_refused_replay_is_an_error_from_undo_and_redo_and_changes_nothing() {
+    let mut session = Session::with_dealer(VARIANT, 0, GameOptions::DEFAULT, switching_deal);
+    play(&mut session, 2);
+    let record = session.record();
+    let piles = session.game().piles();
+    REFUSE_HISTORY.store(true, Ordering::SeqCst);
+    assert_eq!(session.undo(), refused());
+    assert_eq!(session.record(), record);
+    assert_eq!(session.game().piles(), piles);
+    assert_eq!(session.moves_made(), 2);
+
+    REFUSE_HISTORY.store(false, Ordering::SeqCst);
+    assert_eq!(session.undo(), Ok(true));
+    assert_eq!(session.undo(), Ok(true));
+    let record = session.record();
+    let piles = session.game().piles();
+    REFUSE_HISTORY.store(true, Ordering::SeqCst);
+    assert_eq!(session.redo(), refused());
+    REFUSE_HISTORY.store(false, Ordering::SeqCst);
+    assert_eq!(session.record(), record);
+    assert_eq!(session.game().piles(), piles);
+    assert_eq!(session.moves_made(), 0);
+}
+
+#[test]
+fn a_refused_stock_memory_rebuild_is_an_error_and_changes_nothing() {
+    let mut session = Session::with_dealer(VARIANT, 0, GameOptions::DEFAULT, rebuilding_deal);
+    play(&mut session, 1);
+    let record = session.record();
+    let knowledge = HintKnowledge::Player { stock_memory: 24 };
+    REFUSE_REBUILD.store(true, Ordering::SeqCst);
+    assert_eq!(
+        session.set_hint_knowledge(knowledge),
+        Err(RestoreError::MoveRejected {
+            index: 0,
+            source: MoveError::Unsupported,
+        })
+    );
+    REFUSE_REBUILD.store(false, Ordering::SeqCst);
+    assert_eq!(session.hint_knowledge(), HintKnowledge::DEFAULT);
+    assert_eq!(session.record(), record);
 }
 
 const WALK_B: Move = Move::Transfer {
@@ -215,9 +329,9 @@ fn an_undone_position_may_be_offered_again() {
     let mut session = walker();
     walk(&mut session, &[Move::Stock, WALK_D]);
     assert_eq!(session.hint(), None);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.hint(), Some(WALK_D));
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.hint(), Some(Move::Stock));
 }
 
@@ -225,7 +339,7 @@ fn an_undone_position_may_be_offered_again() {
 fn a_dropped_redo_tail_may_be_offered_again() {
     let mut session = walker();
     walk(&mut session, &[Move::Stock, WALK_D]);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     walk(&mut session, &[WALK_C]);
     assert_eq!(
         session.hint(),
@@ -238,7 +352,7 @@ fn a_dropped_redo_tail_may_be_offered_again() {
 fn a_restored_session_gives_the_same_hint_and_the_hint_changes_nothing() {
     let mut session = walker();
     walk(&mut session, &[Move::Stock, WALK_D]);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     let record = session.record();
     let piles = session.game().piles();
     let hint = session.hint();
@@ -317,10 +431,10 @@ fn undo_and_redo_walk_the_history() {
     let mut session = session(0);
     play(&mut session, 3);
     assert_eq!(count(&session), 3);
-    assert!(session.undo());
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
+    assert!(session.undo().unwrap());
     assert_eq!(count(&session), 1);
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(count(&session), 2);
     assert_eq!(session.record().cursor, 2);
     assert_eq!(session.record().moves.len(), 3);
@@ -329,12 +443,12 @@ fn undo_and_redo_walk_the_history() {
 #[test]
 fn undo_at_start_and_redo_at_end_do_nothing() {
     let mut session = session(0);
-    assert!(!session.undo());
-    assert!(!session.redo());
+    assert!(!session.undo().unwrap());
+    assert!(!session.redo().unwrap());
     play(&mut session, 1);
-    assert!(!session.redo());
-    assert!(session.undo());
-    assert!(!session.undo());
+    assert!(!session.redo().unwrap());
+    assert!(session.undo().unwrap());
+    assert!(!session.undo().unwrap());
     assert_eq!(count(&session), 0);
 }
 
@@ -346,14 +460,14 @@ fn can_undo_and_can_redo_follow_the_cursor() {
     play(&mut session, 2);
     assert!(session.can_undo());
     assert!(!session.can_redo());
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert!(session.can_undo());
     assert!(session.can_redo());
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert!(!session.can_undo());
     assert!(session.can_redo());
-    assert!(session.redo());
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
+    assert!(session.redo().unwrap());
     assert!(!session.can_redo());
     session.restart();
     assert!(!session.can_undo());
@@ -366,9 +480,9 @@ fn moves_made_counts_applied_moves_and_follows_undo_and_redo() {
     assert_eq!(session.moves_made(), 0);
     play(&mut session, 3);
     assert_eq!(session.moves_made(), 3);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.moves_made(), 2);
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.moves_made(), 3);
     session.restart();
     assert_eq!(session.moves_made(), 0);
@@ -390,13 +504,13 @@ fn a_restored_session_reports_its_history() {
 fn a_new_move_truncates_the_redo_tail() {
     let mut session = session(0);
     play(&mut session, 3);
-    assert!(session.undo());
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
+    assert!(session.undo().unwrap());
     play(&mut session, 1);
     let record = session.record();
     assert_eq!(record.moves.len(), 2);
     assert_eq!(record.cursor, 2);
-    assert!(!session.redo());
+    assert!(!session.redo().unwrap());
     assert_eq!(count(&session), 2);
 }
 
@@ -404,7 +518,7 @@ fn a_new_move_truncates_the_redo_tail() {
 fn a_rejected_move_keeps_game_and_history() {
     let mut session = session(0);
     play(&mut session, 2);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     let before = session.record();
     let other = Move::Remove {
         first: PileRef::Waste,
@@ -412,7 +526,7 @@ fn a_rejected_move_keeps_game_and_history() {
     };
     assert_eq!(session.apply(other), Err(MoveError::Unsupported));
     assert_eq!(session.record(), before);
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(count(&session), 2);
 }
 
@@ -420,7 +534,7 @@ fn a_rejected_move_keeps_game_and_history() {
 fn probe_answers_without_changing_position_history_or_counters() {
     let mut session = session(0);
     play(&mut session, 3);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     let before = session.record();
     let piles = session.game().piles();
     assert_eq!(session.probe(Move::Stock), Ok(()));
@@ -437,7 +551,7 @@ fn probe_answers_without_changing_position_history_or_counters() {
     assert_eq!(session.moves_made(), 2);
     assert!(session.can_undo());
     assert!(session.can_redo());
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(count(&session), 3);
 }
 
@@ -461,22 +575,22 @@ fn restart_returns_to_the_same_deal() {
     assert_eq!(session.game().piles(), dealt);
     assert_eq!(session.seed(), 5);
     assert!(session.record().moves.is_empty());
-    assert!(!session.undo());
-    assert!(!session.redo());
+    assert!(!session.undo().unwrap());
+    assert!(!session.redo().unwrap());
 }
 
 #[test]
 fn restore_reproduces_game_and_history() {
     let mut original = session(1);
     play(&mut original, 4);
-    assert!(original.undo());
+    assert!(original.undo().unwrap());
     let restored = Session::restore_with(original.record(), counter_deal);
     let Ok(mut restored) = restored else {
         panic!("a valid record must restore");
     };
     assert_eq!(restored.record(), original.record());
     assert_eq!(restored.game().piles(), original.game().piles());
-    assert!(restored.redo());
+    assert!(restored.redo().unwrap());
     assert_eq!(count(&restored), 5);
 }
 
@@ -542,7 +656,7 @@ fn session_keeps_options_through_undo_restart_and_restore() {
         session.game().stock_status().and_then(|s| s.recycles_left),
         Some(0)
     );
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(
         session.game().stock_status().and_then(|s| s.recycles_left),
         Some(0)

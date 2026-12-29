@@ -1,6 +1,6 @@
 //! The commands of the board: what each [`BoardInput`] does to the controller.
 
-use oxysol_core::{MerciState, Move, PileSnapshot};
+use oxysol_core::{MerciState, Move, PileSnapshot, RestoreError};
 
 use super::cursor::{Cursor, Dir, closest, focusable, max_depth};
 use super::rows::beside;
@@ -257,42 +257,54 @@ impl BoardScreen {
         if !self.undo_allowed {
             return self.undo_refused();
         }
-        let done = self
-            .session
-            .as_mut()
-            .is_some_and(|session| session.can_undo() && session.undo());
-        if done {
+        let outcome = match self.session.as_mut() {
+            Some(session) if session.can_undo() => session.undo(),
+            _ => Ok(false),
+        };
+        if matches!(outcome, Ok(true)) {
             self.count_undo();
         }
-        self.after_history(done, status::NOTHING_TO_UNDO, status::UNDONE)
+        self.after_history(outcome, status::NOTHING_TO_UNDO, status::UNDONE)
     }
 
     fn redo(&mut self) -> Effect {
         if !self.undo_allowed {
             return self.undo_refused();
         }
-        let done = self
-            .session
-            .as_mut()
-            .is_some_and(|session| session.can_redo() && session.redo());
-        self.after_history(done, status::NOTHING_TO_REDO, status::REDONE)
+        let outcome = match self.session.as_mut() {
+            Some(session) if session.can_redo() => session.redo(),
+            _ => Ok(false),
+        };
+        self.after_history(outcome, status::NOTHING_TO_REDO, status::REDONE)
     }
 
-    fn after_history(
+    pub(super) fn after_history(
         &mut self,
-        done: bool,
+        outcome: Result<bool, RestoreError>,
         refusal: &'static str,
         success: &'static str,
     ) -> Effect {
-        if !done {
-            self.set_message(refusal);
-            self.cue(SoundCue::Illegal);
-            return Effect::None;
+        match outcome {
+            Ok(false) => {
+                self.set_message(refusal);
+                self.cue(SoundCue::Illegal);
+                Effect::None
+            }
+            Ok(true) => {
+                self.cue(SoundCue::Undo);
+                let effect = self.settle();
+                self.announce_event(success);
+                effect
+            }
+            Err(error) => {
+                tracing::warn!(
+                    error = &error as &dyn std::error::Error,
+                    "the history could not be replayed"
+                );
+                self.cue(SoundCue::Illegal);
+                Effect::Open(DialogRequest::alert(status::RESUME_FAILED))
+            }
         }
-        self.cue(SoundCue::Undo);
-        let effect = self.settle();
-        self.announce_event(success);
-        effect
     }
 
     fn hint(&mut self) -> Effect {

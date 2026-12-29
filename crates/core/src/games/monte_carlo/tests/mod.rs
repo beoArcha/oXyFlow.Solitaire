@@ -337,14 +337,14 @@ fn assert_undo_and_redo_over_closing_gaps(variant: Variant) {
     let consolidated = session.game().piles();
     assert_ne!(consolidated, with_gap);
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), with_gap);
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), opening);
 
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.game().piles(), with_gap);
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.game().piles(), consolidated);
 
     let restored = Session::restore(session.record()).expect("record restores");

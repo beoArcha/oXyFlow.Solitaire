@@ -337,7 +337,7 @@ fn session_with(variant: crate::game::Variant, game: Klondike) -> crate::session
     }
     let mut session =
         crate::session::Session::with_dealer(variant, 0, crate::game::GameOptions::DEFAULT, dealer);
-    session.set_hint_knowledge(HintKnowledge::Rules);
+    session.set_hint_knowledge(HintKnowledge::Rules).unwrap();
     session
 }
 
@@ -458,7 +458,7 @@ fn following_hints_through_session_never_moves_a_card_down_and_up_in_a_row() {
         for seed in 0..40 {
             let mut session =
                 crate::session::Session::new(crate::game::Variant::Klondike(draw), seed);
-            session.set_hint_knowledge(HintKnowledge::Rules);
+            session.set_hint_knowledge(HintKnowledge::Rules).unwrap();
             assert_no_down_then_up_in_a_row(&mut session, &format!("{draw:?} seed {seed}"));
         }
     }

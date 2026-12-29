@@ -406,9 +406,9 @@ fn session_undo_redo_and_restore_round_trip() {
     let after_one = session.game().piles();
     assert_ne!(after_one, opening);
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), opening);
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.game().piles(), after_one);
 
     let restored = Session::restore(session.record()).expect("record restores");

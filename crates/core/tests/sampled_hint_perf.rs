@@ -37,7 +37,7 @@ fn measure_variant(variant: Variant) -> Vec<Duration> {
     let mut times = Vec::new();
     for seed in 0..SEEDS {
         let mut session = Session::new(variant, seed);
-        session.set_hint_knowledge(HintKnowledge::DEFAULT);
+        assert_eq!(session.set_hint_knowledge(HintKnowledge::DEFAULT), Ok(()));
         for &cp in &CHECKPOINTS {
             if !advance_rule_hints(&mut session, cp) {
                 break;

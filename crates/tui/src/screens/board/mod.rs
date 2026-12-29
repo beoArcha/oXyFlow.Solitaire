@@ -91,6 +91,7 @@ impl BoardScreen {
         self.cues.clear();
         self.pointer = Pointer::default();
         self.status = None;
+        self.hint_sync_failed = None;
         self.undo_allowed = undo_allowed;
         self.restarts = 0;
         self.assist = AssistTally::default();

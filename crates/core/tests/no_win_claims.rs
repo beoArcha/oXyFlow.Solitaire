@@ -125,7 +125,7 @@ fn check_stall(session: &mut Session, variant: Variant, seed: u32, tally: &mut T
 
 fn play_seed(variant: Variant, seed: u32, tally: &mut Tally) {
     let mut session = Session::new(variant, u64::from(seed));
-    session.set_hint_knowledge(HintKnowledge::Rules);
+    assert_eq!(session.set_hint_knowledge(HintKnowledge::Rules), Ok(()));
     let mut steps = 0usize;
     loop {
         if session.game().is_won() || steps >= STEP_CAP {

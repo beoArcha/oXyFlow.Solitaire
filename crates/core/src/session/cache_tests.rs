@@ -135,11 +135,11 @@ fn every_change_asks_again_and_answers_for_the_new_position() {
     assert_eq!(session.hint(), Some(offer(1)));
     assert_eq!(asks(), (0, 2));
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.hint(), Some(offer(0)));
     assert_eq!(asks(), (0, 3));
 
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.hint(), Some(offer(1)));
     assert_eq!(asks(), (0, 4));
 
@@ -158,7 +158,7 @@ fn a_new_position_lists_its_moves_once_more() {
     assert_eq!(session.legal_moves(), [offer(1)].as_slice());
     assert_eq!(asks(), (2, 0));
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.legal_moves(), [offer(0)].as_slice());
     assert_eq!(asks(), (3, 0));
 }
@@ -180,8 +180,8 @@ fn a_refused_move_keeps_the_answers() {
 fn the_end_of_the_history_a_refused_undo_and_a_refused_redo_keep_the_answers() {
     let mut session = counted();
     assert_eq!(session.hint(), Some(offer(0)));
-    assert!(!session.undo());
-    assert!(!session.redo());
+    assert!(!session.undo().unwrap());
+    assert!(!session.redo().unwrap());
     assert_eq!(session.hint(), Some(offer(0)));
     assert_eq!(asks(), (0, 1));
 }
@@ -279,12 +279,12 @@ fn changing_the_knowledge_changes_the_cached_hint() {
     assert_eq!(session.hint(), Some(offer(0)));
     assert_eq!(asks(), (0, 1));
 
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert_eq!(session.hint_knowledge(), HintKnowledge::Full);
     assert_eq!(session.hint(), Some(offer(1)));
     assert_eq!(asks(), (0, 2));
 
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert_eq!(session.hint(), Some(offer(1)));
     assert_eq!(asks(), (0, 2), "the same value keeps the cache");
 }
@@ -307,18 +307,18 @@ fn hint_answer_caches_and_invalidates_with_position() {
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(1)));
     assert_eq!(asks(), (0, 2));
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(0)));
     assert_eq!(asks(), (0, 3));
 
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(1)));
     assert_eq!(asks(), (0, 4));
 
     session.restart();
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(0)));
     assert_eq!(asks(), (0, 5));
-    assert!(!session.undo());
+    assert!(!session.undo().unwrap());
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(0)));
     assert_eq!(asks(), (0, 5));
 }
@@ -330,11 +330,11 @@ fn changing_the_knowledge_changes_the_cached_hint_answer() {
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(0)));
     assert_eq!(asks(), (0, 1));
 
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(1)));
     assert_eq!(asks(), (0, 2));
 
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert_eq!(session.hint_answer(), HintAnswer::Move(offer(1)));
     assert_eq!(asks(), (0, 2), "the same value keeps the cache");
 }

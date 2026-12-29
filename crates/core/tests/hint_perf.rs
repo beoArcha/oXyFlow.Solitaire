@@ -52,7 +52,7 @@ impl HintMode {
 
     fn configure(self, session: &mut Session) {
         if let Some(knowledge) = self.knowledge() {
-            session.set_hint_knowledge(knowledge);
+            assert_eq!(session.set_hint_knowledge(knowledge), Ok(()));
         }
     }
 

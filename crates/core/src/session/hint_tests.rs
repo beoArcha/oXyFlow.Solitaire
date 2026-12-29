@@ -97,7 +97,7 @@ fn swapped_klondike_dealer(variant: Variant, seed: u64, options: GameOptions) ->
 fn full_knowledge_takes_the_solvers_move_when_it_differs_from_the_rule_hint() {
     let variant = Variant::Klondike(DrawCount::One);
     let mut session = Session::new(variant, 3);
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     let solver_move = solver_first(variant, 3, session.options(), &[]);
     assert!(solver_move.is_some());
     assert_ne!(session.rule_hint(), solver_move);
@@ -112,7 +112,7 @@ fn rules_knowledge_returns_the_rule_hint_even_where_the_solver_moves_differ() {
     assert!(solver_move.is_some());
 
     let mut rules = Session::new(variant, 1);
-    rules.set_hint_knowledge(HintKnowledge::Rules);
+    rules.set_hint_knowledge(HintKnowledge::Rules).unwrap();
     assert_eq!(rules.hint_knowledge(), HintKnowledge::Rules);
     assert_ne!(rules.rule_hint(), solver_move);
     assert_eq!(rules.hint(), rules.rule_hint());
@@ -121,7 +121,7 @@ fn rules_knowledge_returns_the_rule_hint_even_where_the_solver_moves_differ() {
     let player = Session::new(variant, 1);
     assert_eq!(player.hint(), solver_move);
     let mut full = Session::new(variant, 1);
-    full.set_hint_knowledge(HintKnowledge::Full);
+    full.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert_eq!(full.hint(), solver_move);
 }
 
@@ -129,7 +129,7 @@ fn rules_knowledge_returns_the_rule_hint_even_where_the_solver_moves_differ() {
 fn unwinnable_full_knowledge_deal_falls_back_to_the_rule_hint() {
     let variant = Variant::Scorpion(ScorpionRules::Classic);
     let mut session = Session::new(variant, 0);
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert!(solver::has_model(variant));
     let rule = session.rule_hint();
     assert!(rule.is_some());
@@ -150,7 +150,7 @@ fn a_repeating_solver_move_falls_back_to_the_rule_hint() {
         count: 1,
     };
     let mut session = Session::new(variant, 0);
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     let deal_piles = session.game().piles();
     assert_eq!(session.apply(to_tableau), Ok(()));
     let played = session.played().to_vec();
@@ -215,8 +215,8 @@ fn player_knowledge_does_not_leak_hidden_cards_or_undone_stock_draws() {
             .iter()
             .find(|p| p.pile == PileRef::Waste)
     );
-    assert!(first.undo());
-    assert!(second.undo());
+    assert!(first.undo().unwrap());
+    assert!(second.undo().unwrap());
     assert_eq!(
         first.current_stock_memory().unwrap().stock_slots().count(),
         0
@@ -245,7 +245,7 @@ fn player_knowledge_is_deterministic_for_the_same_visible_state() {
 fn player_knowledge_variant_without_model_and_uncovered_option_fall_back_to_rules() {
     let scorpion = Variant::Scorpion(ScorpionRules::Classic);
     let mut s = Session::new(scorpion, 0);
-    s.set_hint_knowledge(HintKnowledge::DEFAULT);
+    s.set_hint_knowledge(HintKnowledge::DEFAULT).unwrap();
     assert_eq!(s.hint(), s.rule_hint());
 
     let tripeaks = Variant::TriPeaks;
@@ -254,7 +254,7 @@ fn player_knowledge_variant_without_model_and_uncovered_option_fall_back_to_rule
         ..GameOptions::DEFAULT
     };
     let mut tp = Session::with_options(tripeaks, 0, options);
-    tp.set_hint_knowledge(HintKnowledge::DEFAULT);
+    tp.set_hint_knowledge(HintKnowledge::DEFAULT).unwrap();
     assert_eq!(tp.hint(), tp.rule_hint());
 }
 
@@ -297,9 +297,11 @@ fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
     let variant = Variant::Klondike(DrawCount::One);
     let mut session = Session::new(variant, 0);
     for limit in [1_u8, 3, HintKnowledge::MAX_STOCK_MEMORY] {
-        session.set_hint_knowledge(HintKnowledge::Player {
-            stock_memory: limit,
-        });
+        session
+            .set_hint_knowledge(HintKnowledge::Player {
+                stock_memory: limit,
+            })
+            .unwrap();
         assert_eq!(
             session
                 .current_stock_memory()
@@ -309,7 +311,9 @@ fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
             0
         );
     }
-    session.set_hint_knowledge(HintKnowledge::Player { stock_memory: 3 });
+    session
+        .set_hint_knowledge(HintKnowledge::Player { stock_memory: 3 })
+        .unwrap();
     let stock_len = session
         .game()
         .piles()
@@ -330,7 +334,7 @@ fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
             .count(),
         3
     );
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(
         session
             .current_stock_memory()
@@ -339,7 +343,7 @@ fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
             .count(),
         0
     );
-    assert!(session.redo());
+    assert!(session.redo().unwrap());
     assert_eq!(
         session
             .current_stock_memory()
@@ -349,7 +353,9 @@ fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
         3
     );
 
-    session.set_hint_knowledge(HintKnowledge::Player { stock_memory: 24 });
+    session
+        .set_hint_knowledge(HintKnowledge::Player { stock_memory: 24 })
+        .unwrap();
     assert_eq!(
         session
             .current_stock_memory()
@@ -358,7 +364,9 @@ fn stock_memory_in_klondike_survives_recycle_and_undo_through_session() {
             .count(),
         stock_len
     );
-    session.set_hint_knowledge(HintKnowledge::Player { stock_memory: 1 });
+    session
+        .set_hint_knowledge(HintKnowledge::Player { stock_memory: 1 })
+        .unwrap();
     assert_eq!(
         session
             .current_stock_memory()
@@ -391,7 +399,7 @@ fn player_knowledge_in_freecell_uses_the_solver_because_nothing_is_hidden() {
 fn rule_hint_does_not_compute_or_store_a_solver_hint() {
     let variant = Variant::Klondike(DrawCount::One);
     let mut session = Session::new(variant, 3);
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert!(session.rule_hint().is_some());
     assert!(session.answers.hint.get().is_none());
     assert!(session.answers.rule_hint.get().is_some());
@@ -410,7 +418,7 @@ fn uncovered_options_fall_back_to_the_rule_hint() {
         })
         .expect("a TriPeaks no-wrap deal exceeds HINT_BUDGET");
     let mut session = Session::with_options(variant, seed, options);
-    session.set_hint_knowledge(HintKnowledge::Full);
+    session.set_hint_knowledge(HintKnowledge::Full).unwrap();
     assert_eq!(
         solver::solve_from_with(variant, seed, session.options(), &[], HINT_BUDGET),
         Verdict::Unknown
@@ -429,7 +437,7 @@ fn expected_answer(hint: Option<Move>) -> HintAnswer {
 fn hint_answer_matches_hint_for_moves_and_nothing_and_never_reports_no_win_yet() {
     let klondike = Variant::Klondike(DrawCount::One);
     let mut full = Session::new(klondike, 3);
-    full.set_hint_knowledge(HintKnowledge::Full);
+    full.set_hint_knowledge(HintKnowledge::Full).unwrap();
     let full_hint = full.hint();
     assert!(full_hint.is_some());
     assert_eq!(full.hint_answer(), expected_answer(full_hint));
@@ -440,7 +448,7 @@ fn hint_answer_matches_hint_for_moves_and_nothing_and_never_reports_no_win_yet()
     assert_eq!(player.hint_answer(), expected_answer(player_hint));
 
     let mut rules = Session::new(Variant::FreeCell(FreeCellRules::Classic), 1);
-    rules.set_hint_knowledge(HintKnowledge::Rules);
+    rules.set_hint_knowledge(HintKnowledge::Rules).unwrap();
     let rules_hint = rules.hint();
     assert!(rules_hint.is_some());
     assert_eq!(rules.hint_answer(), expected_answer(rules_hint));

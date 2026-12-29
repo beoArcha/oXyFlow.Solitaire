@@ -130,7 +130,7 @@ fn undo_of_a_stock_deal_that_completed_a_run_restores_the_position_in_a_session(
     assert_eq!(c0.cards.len(), 1);
     assert!(c0.cards[0].face_up);
 
-    assert!(session.undo());
+    assert!(session.undo().unwrap());
     assert_eq!(session.game().piles(), before);
 }
 

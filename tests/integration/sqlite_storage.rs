@@ -426,7 +426,7 @@ fn monte_carlo_save_restore_undo_and_statistics_survive_reopen() {
     assert_eq!(loaded, saved);
     let mut restored = Session::restore(loaded.record).expect("saved record restores");
     assert_eq!(restored.game().piles(), after_close);
-    assert!(restored.undo());
+    assert!(restored.undo().expect("undo"));
     assert_eq!(restored.game().piles(), before_close);
 
     let history = storage.history().expect("history reads");
@@ -489,7 +489,7 @@ fn nestor_save_restore_undo_and_statistics_survive_reopen() {
     assert_eq!(loaded, saved);
     let mut restored = Session::restore(loaded.record).expect("saved record restores");
     assert_eq!(restored.game().piles(), after_free_pair);
-    assert!(restored.undo());
+    assert!(restored.undo().expect("undo"));
     assert_eq!(restored.game().piles(), before_free_pair);
 
     let history = storage.history().expect("history reads");

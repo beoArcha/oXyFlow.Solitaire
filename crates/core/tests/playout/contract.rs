@@ -157,9 +157,9 @@ fn check_variant_and_seed(
         "{label}: restore differs"
     );
 
-    while session.undo() {}
+    while session.undo() == Ok(true) {}
     assert_eq!(session.game().piles(), dealt, "{label}: undo differs");
-    while session.redo() {}
+    while session.redo() == Ok(true) {}
     assert_eq!(session.game().piles(), finished, "{label}: redo differs");
 }
 
