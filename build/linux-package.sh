@@ -85,7 +85,7 @@ require_tool() {
 }
 
 require_tool cargo "Run build/install.sh --list (or install via https://rustup.rs)"
-require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked"
+require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked --features cli"
 require_tool pkg-config "Install with your package manager (for example: sudo apt-get install -y pkg-config)"
 require_tool tar "Install with your package manager (for example: sudo apt-get install -y tar)"
 if [ "$with_sbom" -eq 1 ]; then

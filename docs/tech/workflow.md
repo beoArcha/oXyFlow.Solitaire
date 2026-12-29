@@ -35,6 +35,12 @@ never enable auto-merge live in [AGENTS.md](../../AGENTS.md#workflow).
   `.coderabbit.yaml`.
 - Nothing is pushed to `main` or `release` by hand (only the `promote` job pushes to `release`).
 
+### When `main` is red
+
+If `main.yml`'s `check` fails on Ubuntu or Windows, `promote` does not run, so `release` stays pinned at the last
+green commit. Stop merging further pull requests in the same area, open a revert or urgent fix pull request
+immediately, and do not dispatch `release.yml` while `origin/main` and `origin/release` differ without knowing why.
+
 ### Stacks of pull requests
 
 `main` requires an up-to-date branch, so pull requests merged one by one each wait for a CI round of their own. A stack
@@ -346,7 +352,8 @@ older game then refuses the file byte for byte untouched instead of misreading i
    ```
 
    If a job fails before `publish`, nothing is public: repair the cause and start again. If only `site` fails, the release is good:
-   repair the site and [deploy it alone](#redeploying-the-site-without-a-release).
+   repair the site and [deploy it alone](#redeploying-the-site-without-a-release) (do not use `gh run rerun` on `release.yml`'s
+   `site` job: GitHub Actions fails it with `Multiple artifacts named "github-pages"`).
 
 **After**
 
@@ -380,12 +387,25 @@ older game then refuses the file byte for byte untouched instead of misreading i
 10. **The site.** Open <https://beoarcha.github.io/oXyFlow.Solitaire/install.html> in a private window. It names the new version. Click
     the buttons of your system, and look at the page in one more language.
 
-If something is wrong, do not touch the published files: they cannot be changed. Merge the repair and publish the next version in the
-same way.
+**Way back from a bad release.** Published release tags and files are immutable and cannot be edited or replaced. Roll forward:
+
+1. Add a warning to the bad release's notes (release notes remain editable under immutable releases). If a prior good
+   release exists, point the player site back to it immediately so new players stop downloading the broken build:
+
+   ```sh
+   gh workflow run site.yml -f tag=v<previous>
+   ```
+
+2. Revert the bad commit (or merge a fix pull request) on `main`, wait until `main.yml` promotes the new commit to
+   `release`, and run `release.yml` to publish `v<major>.<minor>.<patch+1>`.
+3. Schema migrations in `src/storage/schema.rs` are forward-only: if the bad release bumped `user_version`, older
+   releases refuse to open saves written by it untouched, so pointing the site at an earlier tag only protects players
+   who have not yet launched the bad release.
 
 **A way out that nobody has tried.** If the commit already has a pre-release, the same command with `stable=true` builds nothing: the
-job `stabilize` marks that pre-release as a full release. We do not know whether GitHub allows this while releases are immutable, and
-the job `site` does not run. Use it only when a new number is not possible.
+job `stabilize` marks that pre-release as a full release. GitHub's documentation for immutable releases allows changing
+`prerelease`, `latest`, title and notes while tags and assets stay locked; this has not been exercised live in this
+repository, and the job `site` does not run. Use it only when a new number is not possible.
 
 ## Release files and packaging
 
@@ -494,10 +514,12 @@ play texts and rule options, with their entries in `SUMMARY.md`; commit the resu
 
 To redeploy the player site without publishing a new release (e.g. for typo fixes or documentation updates),
 trigger the `.github/workflows/site.yml` workflow via GitHub Actions (`Deploy site`) or `gh workflow run site.yml`.
-It tests the scripts of the site, chooses the release tag from the optional `tag` input (or `cargo xtask version --tag`
+It accepts only `refs/heads/main` and `refs/heads/release`, tests the scripts of the site, chooses the release tag from the optional `tag` input (or `cargo xtask version --tag`
 if a release for that tag exists, else the newest non-draft GitHub Release; it fails if none exists), rebuilds
 `docs/site`, checks internal links, and deploys to GitHub Pages directly, keeping the release workflow and
-published binary assets untouched.
+published binary assets untouched. Note that changing non-source files under `docs/site/` (`book.toml`, `build.js`,
+`builder/**`, `site.css`, `site.js`, `languages.json`, `text/**`, `sample-release.json`) currently makes `affected`
+return `packages(&[])`, which still runs `clippy`, `tui-check`, `lint`, `architecture` and `e2e` on pull requests.
 
 ### Screenshots
 
@@ -560,14 +582,15 @@ The version is `major.minor.patch`.
    ```
 
 2. Rulesets (Settings, Rules, Rulesets):
-   - `main`: require a pull request before merging (no approvals required); required status checks
+   - `main`: require a pull request before merging (no approvals required; `require_extra_approval_for_unattributed_changes: true`); required status checks
      `check`, `check-windows`, `deny` and `site` (jobs of `pr.yml`, available after its first run);
      require branches to be up to date before merging; allow squash and rebase merges only; block force pushes
-     and deletion. In the repository's general settings, allow auto-merge.
+     and deletion. In the repository's general settings, allow auto-merge. (Dependabot security updates are currently
+     disabled in repository security settings.)
    - `release`: restrict updates; block force pushes and deletion; add the deploy key from step 1
      as the only bypass actor.
 
-3. Pages (Settings, Pages): source "GitHub Actions" (used by `release.yml`).
+3. Pages (Settings, Pages): source "GitHub Actions" (used by `release.yml` and `site.yml`).
 
 4. Immutable releases (Settings, General, Releases): enable "Immutable releases", so a published
    release's tag and assets cannot be changed or deleted. It applies to releases published after it

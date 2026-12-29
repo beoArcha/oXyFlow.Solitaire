@@ -268,8 +268,9 @@ jobs:
             -v "$PWD/pkg:/pkg:ro" \
             -v "$PWD/build/test-linux-package.sh:/test.sh:ro" \
             -v "$PWD/packaging/fonts/fonts.tsv:/fonts.tsv:ro" \
+            -v "$PWD/locales/en-US/settings.toml:/settings.toml:ro" \
             "$IMAGE" \
-            sh /test.sh --package "/pkg/$(basename "$pkg_file")" --expected-version "$TAG" --fonts-manifest /fonts.tsv
+            sh /test.sh --package "/pkg/$(basename "$pkg_file")" --expected-version "$TAG" --fonts-manifest /fonts.tsv --settings-locale /settings.toml
 
   test-linux-portable:
     needs: [tag, build]

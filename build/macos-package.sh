@@ -79,7 +79,7 @@ require_tool() {
 }
 
 require_tool cargo "Run build/install.sh --list (or install via https://rustup.rs)"
-require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked"
+require_tool cargo-about "cargo install cargo-about --version 0.9.3 --locked --features cli"
 require_tool pkgbuild "Install Xcode Command Line Tools: xcode-select --install"
 require_tool productbuild "Install Xcode Command Line Tools: xcode-select --install"
 if [ "$with_portable" -eq 1 ]; then
