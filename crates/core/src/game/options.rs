@@ -37,6 +37,8 @@ pub enum OptionId {
     CanfieldDrawOne,
     CanfieldPartialMove,
     BelleLucieMerci,
+    MonteCarloAutoClose,
+    NestorReserveRow,
 }
 
 const BOOL_STRS: &[&str] = &["false", "true"];

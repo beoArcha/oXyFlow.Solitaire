@@ -18,7 +18,7 @@ pub(in crate::widgets) use self::rows::wrapped_lines;
 pub(in crate::widgets) use self::title::draw_titled_frame;
 
 use self::fit::{Part, stacked};
-use oxysol_core::Variant;
+use oxysol_core::{GameOptions, Variant};
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::Modifier;
@@ -58,6 +58,7 @@ pub(crate) const ASCII_BORDER: border::Set<'static> = border::Set {
 #[derive(Debug, Clone, Copy)]
 pub struct Guide<'a> {
     pub variant: Variant,
+    pub options: GameOptions,
     pub usable: &'a [BoardInput],
     /// Whether the game allows undo and redo; they are not listed when it does not.
     pub undo_allowed: bool,

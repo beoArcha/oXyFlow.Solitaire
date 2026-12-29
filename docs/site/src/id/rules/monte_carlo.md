@@ -37,3 +37,10 @@ Dengan tetikus: klik kartu, lalu pasangannya; klik dua kali menghapus pasangan j
 - Buntu? Tekan h untuk petunjuk, atau u untuk mengurungkan langkah.
 - Di Monte Carlo 13, raja selalu langsung hilang. Jika sebuah kartu punya dua tetangga yang berjumlah 13 dengannya, pikirkan penghapusan mana yang paling baik menyatukan setelah dirapatkan.
 - Di Nestor, mulailah dengan pasangan yang membuka kolom terpanjang, dan simpan kartu cadangan untuk tingkat yang macet.
+
+## Opsi aturan
+
+- **Rapatkan celah (Monte Carlo, Monte Carlo 13)**
+  - Rapat otomatis — Monte Carlo dan Monte Carlo 13: celah langsung dirapatkan otomatis setelah setiap pasangan dihapus. Monte Carlo dan Monte Carlo 13: saat stok kosong, celah tetap dirapatkan otomatis setelah setiap pasangan sampai 52 kartu habis atau tidak ada pasangan bersentuhan.
+- **Kartu cadangan (Nestor)**
+  - Hanya yang terakhir — Nestor memakai papan lain: delapan kolom berisi enam kartu terbuka, tanpa tingkat yang berulang dalam satu kolom, dan empat kartu cadangan berbaris di atasnya (hanya yang terakhir tersisa yang bebas). Tidak ada stok. Di Nestor, pilih dua kartu bebas mana pun yang setingkat: kartu terakhir sebuah kolom atau kartu cadangan terakhir yang tersisa. Keduanya tidak harus bersebelahan dan tidak ada celah untuk dirapatkan.

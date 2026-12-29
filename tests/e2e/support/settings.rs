@@ -41,6 +41,7 @@ fn read_row(line: &str) -> Option<Row> {
     let label = strip_changed_mark(label);
     let rest = rest.trim_start_matches('.').trim_start();
     let value = rest.strip_prefix(BACK_ARROWS).unwrap_or(rest).trim_start();
+    let value = value.trim_end().trim_end_matches(['█', '░']).trim_end();
     let value = value.split("  ").next().unwrap_or_default().trim_end();
     Some(Row {
         label: label.trim_start_matches(MARKERS).trim_start().to_owned(),

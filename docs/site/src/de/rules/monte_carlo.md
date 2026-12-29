@@ -37,3 +37,10 @@ Mit der Maus: Klicke eine Karte an und dann eine passende Karte; Doppelklick rä
 - Steckst du fest? Drücke h für einen Hinweis oder u, um einen Zug zurückzunehmen.
 - In Monte Carlo 13 geht ein König immer sofort allein. Hat eine Karte zwei Nachbarn, die mit ihr 13 ergeben, überlege, welche Entfernung das Aufrücken am besten zusammenführt.
 - Beginne in Nestor mit Paaren, die die längsten Spalten aufdecken, und hebe die Reservekarten für einen Rang auf, der festsitzt.
+
+## Regeloptionen
+
+- **Aufrücken der Karten (Monte Carlo, Monte Carlo 13)**
+  - Rücken von selbst auf — Monte Carlo und Monte Carlo 13: Karten rücken nach jedem Paar von selbst auf. Monte Carlo und Monte Carlo 13: sobald der Talon leer ist, rücken die Karten nach jedem Paar weiter von selbst auf, bis alle 52 Karten weg sind oder kein Paar mehr angrenzt.
+- **Reservekarten (Nestor)**
+  - Nur die letzte — Nestor hat ein anderes Spielfeld: acht Spalten mit je sechs offenen Karten, kein Rang doppelt in einer Spalte, und darüber vier Reservekarten in einer Reihe (nur die letzte verbleibende ist frei). Es gibt keinen Talon. Wähle in Nestor zwei beliebige freie Karten gleichen Rangs: die letzte Karte einer Spalte oder die letzte verbleibende Reservekarte. Sie müssen nicht benachbart sein, und es gibt keine Lücken zu schließen.

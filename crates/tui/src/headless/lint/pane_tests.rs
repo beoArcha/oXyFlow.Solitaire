@@ -130,6 +130,7 @@ fn guide_with(fact: &'static str, width: u16) -> Vec<LayoutWarning> {
     lint(&Settings::for_caps(&TRUE_COLOR), |frame, ctx| {
         let guide = Guide {
             variant: Variant::Klondike(DrawCount::One),
+            options: oxysol_core::GameOptions::DEFAULT,
             usable: &[],
             undo_allowed: true,
             game: &[Line::raw(fact)],
@@ -249,6 +250,7 @@ fn a_guide_panel_too_short_for_its_keys_reports_its_height() {
         lint(&Settings::for_caps(&TRUE_COLOR), |frame, ctx| {
             let guide = Guide {
                 variant: Variant::Klondike(DrawCount::One),
+                options: oxysol_core::GameOptions::DEFAULT,
                 usable: &[],
                 undo_allowed: true,
                 game: &[Line::raw("Moves: 0")],

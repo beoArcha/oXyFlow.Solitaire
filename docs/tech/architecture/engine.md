@@ -128,7 +128,7 @@ pub trait Game {
 }
 pub fn deal(variant: Variant, seed: u64) -> Box<dyn Game>;    // the only place that knows all games; default options
 pub fn deal_with(variant: Variant, seed: u64, options: GameOptions) -> Box<dyn Game>;  // asks variant.rules().deal(seed, options); each game reads its own fields
-pub enum OptionId { KlondikePasses, KlondikeAnyEmpty, SpiderDealEmpty, FreeCellCells, GolfWrap, GolfKingStops, TriPeaksNoWrap, CanfieldDrawOne, CanfieldPartialMove, BelleLucieMerci }
+pub enum OptionId { KlondikePasses, KlondikeAnyEmpty, SpiderDealEmpty, FreeCellCells, GolfWrap, GolfKingStops, TriPeaksNoWrap, CanfieldDrawOne, CanfieldPartialMove, BelleLucieMerci, MonteCarloAutoClose, NestorReserveRow }
 pub enum OptionValues { Bool, Choices(&'static [&'static str]) } // as_strs(); default at index 0
 pub struct OptionDef { pub id: OptionId, pub name: &'static str, pub values: OptionValues, /* private access */ } // bool(), choice(), index(), #[must_use] apply() -> bool, is_default(), value_str() -> Option<&'static str>
 pub enum StockPasses { Unlimited, Three, One }            // Klondike passes through the stock (default Unlimited)
@@ -136,6 +136,7 @@ pub struct GameOptions {                                   // P6-06, T-53; Defau
     pub klondike_passes: StockPasses, pub klondike_any_empty: bool, pub spider_deal_empty: bool,
     pub golf_wrap: bool, pub golf_king_stops: bool, pub tripeaks_no_wrap: bool, pub freecell_cells: FreeCellCells,
     pub canfield_draw_one: bool, pub canfield_partial_move: bool, pub belle_lucie_merci: bool,
+    pub monte_carlo_auto_close: bool, pub nestor_reserve_row: bool,
 }
 impl GameOptions { pub const DEFAULT: Self; pub fn for_variant(self, variant: Variant) -> Self; pub fn is_default_for(self, variant: Variant) -> bool; } // for_variant copies every definition of variant.rules().options() into DEFAULT; is_default_for asks every definition
 ```
@@ -166,7 +167,7 @@ Rules of the `Game` contract:
 - `Game` has no supertraits (no `Send`, no `Debug`): the TUI is single-threaded. A bound can be added later.
 - `stock_status` is read-only and derived from the game state, so undo, redo, restart and restore
   report the counters of the rebuilt game. Its shape is not serialized: no save format changes.
-- `is_covered` (O-105) is read-only and answers whether the card at a pyramid or TriPeaks position is covered by a card still on the table, the same rule `legal_moves` uses. Every other game and every non-pyramid or empty pile answers `false`. The TUI uses it only to draw covered cards differently; it never decides a move from it.
+- `is_covered` (O-105) is read-only and answers whether the card at a pyramid or TriPeaks position is covered by a card still on the table, or a Nestor reserve card is blocked while `nestor_reserve_row` is on, the same rule `legal_moves` uses. Every other game and every non-pyramid or empty pile answers `false`. The TUI uses it only to draw covered cards differently; it never decides a move from it.
 - `forced_finish` (P2-07) is pure, deterministic and cheap: it returns the moves that finish the game
   when the rest is a certain win and `None` otherwise (also for a won game). Applied in order through
   `apply` they are all legal and end in `is_won()`; each sequence is replayed on a clone before it is

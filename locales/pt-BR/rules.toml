@@ -47,6 +47,7 @@ mouse_scorpion = "Com o mouse: clique na carta e depois no destino; clique duplo
 mouse_yukon = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Na paciência australiana, clique no monte para comprar."
 mouse_belle_lucie = "Com o mouse: clique na carta e depois no destino; clique duplo envia para o melhor destino. Clique no espaço de redistribuição para distribuir os leques novamente."
 mouse_monte_carlo = "Com o mouse: clique em uma carta e depois na que forma par com ela; clique duplo remove um par quando há só uma opção, e em Monte Carlo Treze um rei sai com um clique. Monte Carlo e Monte Carlo Treze: clique no monte ou no botão Compactar para compactar as cartas."
+mouse_monte_carlo_auto_close = "Com o mouse: clique em uma carta e depois na que forma par com ela; clique duplo remove um par quando há só uma opção, e em Monte Carlo Treze um rei sai com um clique."
 
 [klondike]
 goal = "Mova todas as 52 cartas para as quatro fundações. Cada fundação é construída por naipe, do ás ao rei."
@@ -213,11 +214,15 @@ tips_2 = "Travou? Pressione {hint} para uma dica ou {undo} para desfazer uma jog
 goal = "Remova todas as 52 cartas em pares. Monte Carlo remove pares de mesmo valor; Monte Carlo Treze remove pares que somam 13 e um rei sozinho. Nestor remove pares de mesmo valor que não precisam ser vizinhos."
 layout_1 = "Monte Carlo e Monte Carlo Treze: vinte e cinco cartas abertas formam uma grade 5x5. As outras 27 cartas ficam ocultas no monte."
 layout_2 = "Monte Carlo e Monte Carlo Treze: os pares removidos vão para o monte de removidas ao lado da grade. Não há descarte e o monte passa uma única vez."
+layout_3_reserve_row = "Nestor tem outro tabuleiro: oito colunas de seis cartas abertas, sem valor repetido em uma coluna, e quatro cartas de reserva em fila acima delas (só a última restante fica livre). Não há monte de compras."
 layout_3 = "Nestor tem outro tabuleiro: oito colunas de seis cartas abertas, sem valor repetido em uma coluna, e quatro cartas de reserva acima delas. Não há monte de compras."
 moves_1 = "Em Monte Carlo, escolha uma carta vizinha de mesmo valor para remover ambas. Em Monte Carlo Treze, escolha uma carta vizinha para que os valores somem 13; um rei é removido sozinho com uma escolha. Duas cartas se tocam na horizontal, na vertical ou na diagonal."
+moves_2_auto_close = "Monte Carlo e Monte Carlo Treze: as cartas se compactam sozinhas logo após remover cada par."
 moves_2 = "Monte Carlo e Monte Carlo Treze: a qualquer momento após remover pelo menos um par, pressione {stock} ou clique no monte ou no botão Compactar para compactar as cartas."
 moves_3 = "Monte Carlo e Monte Carlo Treze: compactar avança as cartas restantes em ordem de leitura (da esquerda para a direita, linha por linha) e preenche os espaços livres no fim com o monte."
+moves_4_auto_close = "Monte Carlo e Monte Carlo Treze: com o monte vazio, as cartas continuam se compactando sozinhas após cada par, até remover as 52 cartas ou não restarem pares vizinhos."
 moves_4 = "Monte Carlo e Monte Carlo Treze: com o monte vazio ainda é possível compactar para aproximar as cartas restantes, até remover as 52 ou não restarem pares vizinhos."
+moves_5_reserve_row = "Em Nestor, escolha duas cartas livres quaisquer de mesmo valor: a última carta de uma coluna ou a última carta de reserva restante. Elas não precisam ser vizinhas e não há espaços para compactar."
 moves_5 = "Em Nestor, escolha duas cartas livres quaisquer de mesmo valor: a última carta de uma coluna ou uma carta de reserva. Elas não precisam ser vizinhas e não há espaços para compactar."
 tips_1 = "Antes de compactar, veja se tirar mais um par coloca outro par lado a lado depois do deslocamento."
 tips_2 = "Em Monte Carlo, quando três cartas do mesmo valor se tocam, escolha o par que deixa a terceira perto de outra igual ao compactar."

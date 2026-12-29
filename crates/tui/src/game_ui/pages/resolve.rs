@@ -18,9 +18,8 @@ pub fn resolve_key(
         GameFamily::TriPeaks => resolve_tripeaks(options, key),
         GameFamily::Canfield => resolve_canfield(options, key),
         GameFamily::BelleLucie => resolve_belle_lucie(options, key),
-        GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion | GameFamily::MonteCarlo => {
-            Some(key)
-        }
+        GameFamily::MonteCarlo => resolve_monte_carlo(options, key),
+        GameFamily::Pyramid | GameFamily::Yukon | GameFamily::Scorpion => Some(key),
     }
 }
 
@@ -101,6 +100,28 @@ fn resolve_belle_lucie(options: GameOptions, key: &'static str) -> Option<&'stat
     match key {
         "rules.belle_lucie.moves_5" if options.belle_lucie_merci => {
             Some("rules.belle_lucie.moves_5_merci")
+        }
+        _ => Some(key),
+    }
+}
+
+fn resolve_monte_carlo(options: GameOptions, key: &'static str) -> Option<&'static str> {
+    match key {
+        "rules.monte_carlo.moves_2" if options.monte_carlo_auto_close => {
+            Some("rules.monte_carlo.moves_2_auto_close")
+        }
+        "rules.monte_carlo.moves_4" if options.monte_carlo_auto_close => {
+            Some("rules.monte_carlo.moves_4_auto_close")
+        }
+        "rules.monte_carlo.tips_1" if options.monte_carlo_auto_close => None,
+        "rules.control.mouse_monte_carlo" if options.monte_carlo_auto_close => {
+            Some("rules.control.mouse_monte_carlo_auto_close")
+        }
+        "rules.monte_carlo.layout_3" if options.nestor_reserve_row => {
+            Some("rules.monte_carlo.layout_3_reserve_row")
+        }
+        "rules.monte_carlo.moves_5" if options.nestor_reserve_row => {
+            Some("rules.monte_carlo.moves_5_reserve_row")
         }
         _ => Some(key),
     }

@@ -574,3 +574,79 @@ fn thirteens_refusals_say_the_cards_do_not_add_up_to_thirteen() {
         "No touching card makes 13 with this one."
     );
 }
+
+#[test]
+fn auto_close_closes_gaps_on_the_board_and_shows_header_badge() {
+    let options = oxysol_core::GameOptions {
+        monte_carlo_auto_close: true,
+        ..oxysol_core::GameOptions::DEFAULT
+    };
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            game_options: options,
+            ..Settings::for_caps(&TRUE_COLOR)
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 160, 50);
+    h.app.apply(Effect::Start {
+        variant: MONTE_CARLO,
+        seed: Some(42),
+        undo_allowed: true,
+    });
+    let opening_text = h.text();
+    assert!(
+        opening_text.contains(&*t("board.header.option.monte_carlo_auto_close")),
+        "header badge:\n{opening_text}"
+    );
+    let (first, second) = first_pair(&h);
+    put_cursor(&mut h, first);
+    h.press(KeyCode::Enter);
+    put_cursor(&mut h, second);
+    h.press(KeyCode::Enter);
+
+    assert_eq!(pile_len(&h, PileRef::Stock), 25);
+    assert_eq!(pile_len(&h, PileRef::Foundation(0)), 2);
+    assert_eq!(pile_len(&h, first), 1);
+    assert_eq!(pile_len(&h, second), 1);
+    assert!(!legal(&h).contains(&Move::Stock));
+    assert!(h.text().contains("(s)"), "close-gaps button stays inactive");
+
+    let close_label = t(close_gaps_slot::LABEL_KEY).into_owned();
+    let close_guide = t("board.guide.close_gaps").into_owned();
+    let close_mouse = t("board.guide.mouse.close_gaps").into_owned();
+    let close_do = t("board.action.close_gaps").into_owned();
+    assert!(
+        !board(&h)
+            .move_entries()
+            .iter()
+            .any(|e| e.label == close_label)
+    );
+    assert!(
+        !board(&h)
+            .window_entries()
+            .iter()
+            .any(|e| e.label == close_label)
+    );
+    assert!(!h.text().contains(&close_guide));
+    assert!(!h.text().contains(&close_mouse));
+    assert!(!h.text().contains(&close_do));
+
+    h.type_char('u');
+    assert_eq!(pile_len(&h, PileRef::Stock), 27);
+    assert_eq!(pile_len(&h, PileRef::Foundation(0)), 0);
+
+    let manual = wide(42);
+    assert!(
+        board(&manual)
+            .move_entries()
+            .iter()
+            .any(|e| e.label == close_label)
+    );
+    assert!(
+        board(&manual)
+            .window_entries()
+            .iter()
+            .any(|e| e.label == close_label)
+    );
+}

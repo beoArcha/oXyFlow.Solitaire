@@ -236,14 +236,33 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
             ..GameOptions::DEFAULT
         }
     );
+    assert_eq!(
+        all.for_variant(Variant::MonteCarlo(MonteCarloRules::Classic)),
+        GameOptions {
+            monte_carlo_auto_close: true,
+            ..GameOptions::DEFAULT
+        }
+    );
+    assert_eq!(
+        all.for_variant(Variant::MonteCarlo(MonteCarloRules::Thirteens)),
+        GameOptions {
+            monte_carlo_auto_close: true,
+            ..GameOptions::DEFAULT
+        }
+    );
+    assert_eq!(
+        all.for_variant(Variant::Nestor),
+        GameOptions {
+            nestor_reserve_row: true,
+            ..GameOptions::DEFAULT
+        }
+    );
     for other in [
         Variant::FreeCell(FreeCellRules::EightOff),
         Variant::FreeCell(FreeCellRules::SeahavenTowers),
         Variant::Pyramid(PyramidRules::Relaxed),
         Variant::Yukon(YukonRules::Classic),
         Variant::Scorpion(ScorpionRules::Classic),
-        Variant::MonteCarlo(MonteCarloRules::Classic),
-        Variant::Nestor,
     ] {
         assert!(all.is_default_for(other), "{other:?}");
         assert_eq!(all.for_variant(other), GameOptions::DEFAULT, "{other:?}");
@@ -256,6 +275,9 @@ fn game_options_for_variant_keeps_only_that_variants_fields() {
     assert!(!all.is_default_for(Variant::TriPeaks));
     assert!(!all.is_default_for(Variant::Canfield));
     assert!(!all.is_default_for(Variant::BelleLucie));
+    assert!(!all.is_default_for(Variant::MonteCarlo(MonteCarloRules::Classic)));
+    assert!(!all.is_default_for(Variant::MonteCarlo(MonteCarloRules::Thirteens)));
+    assert!(!all.is_default_for(Variant::Nestor));
 }
 
 #[test]
@@ -337,8 +359,10 @@ fn game_options_json_with_every_option_changed_is_stable() {
         canfield_draw_one: true,
         canfield_partial_move: true,
         belle_lucie_merci: true,
+        monte_carlo_auto_close: true,
+        nestor_reserve_row: true,
     };
-    let pinned = r#"{"klondike_passes":"three","klondike_any_empty":true,"spider_deal_empty":true,"golf_wrap":true,"golf_king_stops":true,"tripeaks_no_wrap":true,"freecell_cells":"two","canfield_draw_one":true,"canfield_partial_move":true,"belle_lucie_merci":true}"#;
+    let pinned = r#"{"klondike_passes":"three","klondike_any_empty":true,"spider_deal_empty":true,"golf_wrap":true,"golf_king_stops":true,"tripeaks_no_wrap":true,"freecell_cells":"two","canfield_draw_one":true,"canfield_partial_move":true,"belle_lucie_merci":true,"monte_carlo_auto_close":true,"nestor_reserve_row":true}"#;
     assert_eq!(
         serde_json::to_string(&all_changed).expect("options serialize"),
         pinned
@@ -430,6 +454,8 @@ fn options_of_every_variant_project_serde_and_stay_in_bounds() {
         canfield_draw_one: true,
         canfield_partial_move: true,
         belle_lucie_merci: true,
+        monte_carlo_auto_close: true,
+        nestor_reserve_row: true,
     };
     for variant in Variant::ALL {
         let rules = variant.rules();

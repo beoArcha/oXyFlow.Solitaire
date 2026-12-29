@@ -21,7 +21,7 @@ impl MonteCarlo {
 
     /// Whether closing gaps and refilling open slots from the stock is currently legal.
     pub(super) fn can_consolidate(&self) -> bool {
-        self.grid.can_close_or_fill(!self.stock.is_empty())
+        !self.auto_close && self.grid.can_close_or_fill(!self.stock.is_empty())
     }
 
     fn consolidate(&mut self) -> Result<(), MoveError> {
@@ -93,6 +93,10 @@ impl MonteCarlo {
             && let Some(card) = self.grid.take(idx)
         {
             self.foundation.push(card);
+        }
+        if self.auto_close {
+            let stock = &mut self.stock;
+            self.grid.close_gaps_and_fill(|| stock.pop());
         }
         Ok(())
     }

@@ -4,9 +4,18 @@
 use super::MonteCarlo;
 use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, MonteCarloRules, OptionDef,
-    PyramidKind, SINGLE_DECK_SIZE, StockKind,
+    OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
 use crate::solver_models::recipe::SolverRecipe;
+
+const AUTO_CLOSE: OptionDef = OptionDef::bool(
+    OptionId::MonteCarloAutoClose,
+    "monte_carlo_auto_close",
+    |o| o.monte_carlo_auto_close,
+    |o, on| o.monte_carlo_auto_close = on,
+);
+
+const OPTIONS: &[OptionDef] = &[AUTO_CLOSE];
 
 struct Plan {
     key: &'static str,
@@ -58,11 +67,11 @@ impl GameRules for MonteCarloRules {
     }
 
     fn options(&self) -> &'static [OptionDef] {
-        &[]
+        OPTIONS
     }
 
-    fn deal(&self, seed: u64, _options: GameOptions) -> Box<dyn Game> {
-        Box::new(MonteCarlo::deal(*self, seed))
+    fn deal(&self, seed: u64, options: GameOptions) -> Box<dyn Game> {
+        Box::new(MonteCarlo::deal(*self, seed, options))
     }
 
     fn solver(&self) -> Option<SolverRecipe> {

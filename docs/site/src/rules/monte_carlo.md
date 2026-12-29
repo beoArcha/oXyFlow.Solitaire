@@ -37,3 +37,10 @@ With the mouse: click a card, then click its match; double-click removes a pair 
 - Stuck? Press h for a hint, or u to take a move back.
 - In Monte Carlo Thirteens, a king always goes at once. When a card has two touching partners that make thirteen, consider which removal the shift then brings together.
 - In Nestor, start with the pairs that uncover the longest columns, and keep the reserve cards for a rank that is stuck.
+
+## Rule options
+
+- **Gaps in grid (Monte Carlo, Monte Carlo Thirteens)**
+  - Close by themselves — Monte Carlo and Monte Carlo Thirteens: gaps close by themselves right after each pair is removed. Monte Carlo and Monte Carlo Thirteens: once the stock is empty, gaps still close by themselves after each pair until all 52 cards are gone or no pairs touch.
+- **Reserve cards (Nestor)**
+  - Last one only — Nestor has another board: eight columns of six face-up cards, with no rank twice in a column, and four reserve cards above them in a row (only the last remaining one is open). There is no stock. In Nestor, pick any two open cards of the same rank: the last card of a column or the last remaining reserve card. They need not touch, and there are no gaps to close.

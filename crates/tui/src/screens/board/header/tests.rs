@@ -42,6 +42,8 @@ fn an_option_of_another_game_never_appears_in_the_header() {
         canfield_draw_one: true,
         canfield_partial_move: true,
         belle_lucie_merci: true,
+        monte_carlo_auto_close: true,
+        nestor_reserve_row: true,
     };
     let klondike = Variant::Klondike(oxysol_core::DrawCount::One);
     assert_eq!(
@@ -60,6 +62,20 @@ fn an_option_of_another_game_never_appears_in_the_header() {
     assert!(option_facts(pyramid_variant, all_changed).is_empty());
     let eight_off = Variant::FreeCell(FreeCellRules::EightOff);
     assert!(option_facts(eight_off, all_changed).is_empty());
+    let monte_carlo = Variant::MonteCarlo(oxysol_core::MonteCarloRules::Classic);
+    assert_eq!(
+        option_facts(monte_carlo, all_changed),
+        vec![t("board.header.option.monte_carlo_auto_close").into_owned()]
+    );
+    let thirteens = Variant::MonteCarlo(oxysol_core::MonteCarloRules::Thirteens);
+    assert_eq!(
+        option_facts(thirteens, all_changed),
+        vec![t("board.header.option.monte_carlo_auto_close").into_owned()]
+    );
+    assert_eq!(
+        option_facts(Variant::Nestor, all_changed),
+        vec![t("board.header.option.nestor_reserve_row").into_owned()]
+    );
 }
 
 #[test]
@@ -90,7 +106,7 @@ fn every_value_of_every_option_shows_its_header_text() {
             }
         }
     }
-    assert_eq!(seen.len(), 10, "options pinned: {seen:?}");
+    assert_eq!(seen.len(), 12, "options pinned: {seen:?}");
 }
 
 const DEAL: &str = "This deal: winnable";

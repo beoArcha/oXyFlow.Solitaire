@@ -322,6 +322,7 @@ impl BoardScreen {
         };
         let before = face_down(&session.game().piles());
         let variant = session.variant();
+        let options = session.options();
         match session.apply(mv) {
             Ok(()) => {
                 let flipped = face_down(&session.game().piles()) < before;
@@ -329,7 +330,7 @@ impl BoardScreen {
                 self.after_move(mv, flipped)
             }
             Err(error) => {
-                self.reject_with(refusal_key(variant, mv, &error));
+                self.reject_with(refusal_key(variant, options, mv, &error));
                 Effect::None
             }
         }

@@ -3,7 +3,7 @@
 //! PageDown, Home, End and the mouse wheel, and closes with the guide key, Esc, Enter or the Close
 //! button.
 
-use oxysol_core::Variant;
+use oxysol_core::{GameOptions, Variant};
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, MouseEvent};
 use ratatui::layout::{Constraint, Layout, Margin, Rect};
@@ -37,6 +37,7 @@ const FOOTER_GAP: &str = "  ";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GuideContent {
     pub variant: Variant,
+    pub options: GameOptions,
     pub usable: Vec<BoardInput>,
     pub undo_allowed: bool,
     pub game: Vec<Line<'static>>,
@@ -47,6 +48,7 @@ impl GuideContent {
     fn guide(&self) -> Guide<'_> {
         Guide {
             variant: self.variant,
+            options: self.options,
             usable: &self.usable,
             undo_allowed: self.undo_allowed,
             game: &self.game,

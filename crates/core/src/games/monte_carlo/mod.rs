@@ -11,7 +11,9 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, HintKnowledge, MonteCarloRules, SINGLE_DECK_SIZE, StockStatus};
+use crate::game::{
+    Game, GameOptions, HintKnowledge, MonteCarloRules, SINGLE_DECK_SIZE, StockStatus,
+};
 use crate::games::parts::{Grid, PairRule};
 use crate::games::progress::{self, HintProfile};
 use crate::games::snapshot;
@@ -33,12 +35,13 @@ pub(crate) struct MonteCarlo {
     stock: Vec<Card>,
     foundation: Vec<Card>,
     pair_rule: PairRule,
+    auto_close: bool,
 }
 
 impl MonteCarlo {
     /// Deals a shuffled standard deck from `seed`: the first 25 cards fill the 5x5 grid face up in
     /// reading order and the remaining 27 form the stock face down.
-    pub(crate) fn deal(rules: MonteCarloRules, seed: u64) -> Self {
+    pub(crate) fn deal(rules: MonteCarloRules, seed: u64, options: GameOptions) -> Self {
         let mut cards = deck::standard();
         deck::shuffle_with_seed(&mut cards, seed);
         let mut rest = cards.into_iter();
@@ -52,6 +55,7 @@ impl MonteCarlo {
             stock: rest.collect(),
             foundation: Vec::new(),
             pair_rule,
+            auto_close: options.monte_carlo_auto_close,
         }
     }
 
@@ -67,7 +71,14 @@ impl MonteCarlo {
             stock,
             foundation,
             pair_rule,
+            auto_close: false,
         }
+    }
+
+    #[cfg(test)]
+    fn with_auto_close(mut self, enabled: bool) -> Self {
+        self.auto_close = enabled;
+        self
     }
 }
 

@@ -79,7 +79,7 @@ pub(super) fn sections(current: Option<GameFamily>) -> Vec<Section> {
 }
 
 /// The drawn lines of the Rules tab: one blank gap after `All games`, and none between family
-/// sections so all families fit at 100 by 30 without scrolling.
+/// sections so the list stays compact.
 pub(super) fn lines(current: Option<GameFamily>) -> TabLines {
     TabLines::with_gap_after_first(sections(current))
 }

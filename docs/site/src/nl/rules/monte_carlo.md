@@ -37,3 +37,10 @@ Met de muis: klik op een kaart en dan op een passende kaart; dubbelklik verwijde
 - Zit je vast? Druk op h voor een hint of op u om een zet terug te nemen.
 - In Monte Carlo 13 verdwijnt een koning altijd meteen. Als een kaart twee buren heeft die er 13 mee vormen, bedenk welke verwijdering het aansluiten het best samenbrengt.
 - Begin in Nestor met paren die de langste kolommen vrijmaken en bewaar de reservekaarten voor een rang die vastzit.
+
+## Regelopties
+
+- **Kaarten aansluiten (Monte Carlo, Monte Carlo 13)**
+  - Automatisch aansluiten — Monte Carlo en Monte Carlo 13: de kaarten sluiten automatisch aan direct na het verwijderen van elk paar. Monte Carlo en Monte Carlo 13: ook als de stapel leeg is sluiten kaarten automatisch aan na elk paar, tot alle 52 kaarten weg zijn of geen enkel paar meer raakt.
+- **Reservekaarten (Nestor)**
+  - Alleen de laatste — Nestor heeft een ander speelveld: acht kolommen van zes open kaarten, geen rang dubbel in een kolom, en daarboven vier reservekaarten op een rij (alleen de laatste overgebleven kaart is vrij). Er is geen stapel. Kies in Nestor twee willekeurige vrije kaarten van dezelfde rang: de laatste kaart van een kolom of de laatste overgebleven reservekaart. Ze hoeven niet aan elkaar te grenzen en er valt niets aan te sluiten.

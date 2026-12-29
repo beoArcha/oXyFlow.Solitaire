@@ -47,6 +47,7 @@ mouse_scorpion = "Con el ratón: clic en una carta y luego en su destino; doble 
 mouse_yukon = "Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino. En el solitario australiano, clic en el mazo para robar."
 mouse_belle_lucie = "Con el ratón: clic en una carta y luego en su destino; doble clic envía la carta a su mejor destino. Haz clic en la casilla de nuevo reparto para repartir de nuevo los abanicos."
 mouse_monte_carlo = "Con el ratón: clic en una carta y luego en su pareja; doble clic elimina una pareja si solo hay una opción, y en Monte Carlo Trece el rey se elimina con un clic. Monte Carlo y Monte Carlo Trece: haz clic en el mazo o en Compactar para compactar las cartas."
+mouse_monte_carlo_auto_close = "Con el ratón: clic en una carta y luego en su pareja; doble clic elimina una pareja si solo hay una opción, y en Monte Carlo Trece el rey se elimina con un clic."
 
 [klondike]
 goal = "Lleva las 52 cartas a las cuatro bases. Cada base se construye por palo, del as al rey."
@@ -213,11 +214,15 @@ tips_2 = "¿Atascado? Pulsa {hint} para una pista o {undo} para deshacer un movi
 goal = "Elimina las 52 cartas en parejas. Monte Carlo elimina parejas del mismo rango; Monte Carlo Trece elimina parejas que suman 13 y un rey solo. Nestor elimina parejas del mismo rango que no tienen que ser vecinas."
 layout_1 = "Monte Carlo y Monte Carlo Trece: veinticinco cartas boca arriba forman una cuadrícula de 5x5. Las 27 cartas restantes esperan boca abajo en el mazo."
 layout_2 = "Monte Carlo y Monte Carlo Trece: las parejas eliminadas se reúnen en el montón de retiradas junto a la cuadrícula. No hay descarte y el mazo se recorre una sola vez."
+layout_3_reserve_row = "Nestor tiene otro tablero: ocho columnas de seis cartas boca arriba, sin rangos repetidos en una columna, y encima cuatro cartas de reserva en fila (solo la última restante está libre). No hay mazo."
 layout_3 = "Nestor tiene otro tablero: ocho columnas de seis cartas boca arriba, sin rangos repetidos en una columna, y encima cuatro cartas de reserva. No hay mazo."
 moves_1 = "En Monte Carlo, elige una carta vecina del mismo rango para retirar ambas. En Monte Carlo Trece, elige una carta vecina para que los valores sumen 13; un rey se elimina solo con una selección. Dos cartas son vecinas en horizontal, en vertical y en diagonal por la esquina."
+moves_2_auto_close = "Monte Carlo y Monte Carlo Trece: las cartas se compactan solas justo después de retirar cada pareja."
 moves_2 = "Monte Carlo y Monte Carlo Trece: en cualquier momento tras retirar al menos una pareja, pulsa {stock} o haz clic en el mazo o en el botón Compactar para compactar las cartas."
 moves_3 = "Monte Carlo y Monte Carlo Trece: al compactar, las cartas restantes avanzan en orden de lectura (de izquierda a derecha, fila por fila) y el mazo rellena los huecos finales."
+moves_4_auto_close = "Monte Carlo y Monte Carlo Trece: cuando el mazo se vacía, las cartas siguen compactándose solas tras cada pareja hasta retirar las 52 cartas o que no queden parejas vecinas."
 moves_4 = "Monte Carlo y Monte Carlo Trece: cuando el mazo se vacía aún puedes compactar para acercar las cartas restantes, hasta eliminar las 52 o quedar sin parejas vecinas."
+moves_5_reserve_row = "En Nestor, elige dos cartas libres del mismo rango: la última carta de una columna o la última carta de reserva restante. No tienen que ser vecinas y no hay huecos que cerrar."
 moves_5 = "En Nestor, elige dos cartas libres cualesquiera del mismo rango: la última carta de una columna o una carta de reserva. No tienen que ser vecinas y no hay huecos que compactar."
 tips_1 = "Antes de compactar, comprueba si quitar una pareja más juntará otra pareja al desplazarse las cartas."
 tips_2 = "En Monte Carlo, cuando tres cartas del mismo rango se tocan, mira qué dos dejan a la tercera junto a otra pareja tras compactar."

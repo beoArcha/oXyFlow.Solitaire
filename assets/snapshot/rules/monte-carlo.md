@@ -15,5 +15,7 @@ Moves:
 - Close the gaps (`S`) at any time after removing at least one pair: the remaining cards
   shift up in reading order and the stock refills the empty slots at the end. One pass only;
   once the stock is empty, `S` still closes gaps while cards can shift up.
+  With `monte_carlo_auto_close` on, gaps close and refill automatically after each pair
+  and `S` is not used.
 
 Winning: all 52 cards removed (all 52 in `F1`, grid and stock empty).

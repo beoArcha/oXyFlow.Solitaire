@@ -60,6 +60,7 @@ impl BoardScreen {
                     && satisfied_in_panel(
                         entry.requires,
                         variant,
+                        session.options(),
                         &piles,
                         self.drawn.aids.waste_key,
                     )

@@ -62,6 +62,7 @@ fn text(line: &Line<'_>) -> String {
 fn guide<'a>(usable: &'a [BoardInput], game: &'a [Line<'static>]) -> Guide<'a> {
     Guide {
         variant: Variant::Klondike(DrawCount::One),
+        options: oxysol_core::GameOptions::DEFAULT,
         usable,
         undo_allowed: true,
         game,
@@ -206,6 +207,7 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
             context_with(GlyphMode::Unicode, settings, |ctx| {
                 let content = Guide {
                     variant,
+                    options: oxysol_core::GameOptions::DEFAULT,
                     usable: &[],
                     undo_allowed: true,
                     game: &[],
@@ -291,6 +293,7 @@ fn every_guide_label_fits_the_window_in_every_offered_locale() {
         context_with(GlyphMode::Unicode, settings, |ctx| {
             let content = Guide {
                 variant: Variant::Klondike(DrawCount::One),
+                options: oxysol_core::GameOptions::DEFAULT,
                 usable: &[],
                 undo_allowed: true,
                 game: &[],

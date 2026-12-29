@@ -68,7 +68,7 @@ impl Content {
             keys: keys::key_rows(guide, width, ctx, wrapped),
             mouse: section(
                 "board.guide.mouse_title",
-                keys::mouse(guide.variant, width, ctx),
+                keys::mouse(guide.variant, guide.options, width, ctx),
                 ctx,
             ),
             legend: section("board.guide.legend_title", legend::lines(width, ctx), ctx),

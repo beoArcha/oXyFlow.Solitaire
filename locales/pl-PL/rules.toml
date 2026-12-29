@@ -47,6 +47,7 @@ mouse_scorpion = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w
 mouse_yukon = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. W Australijskim pasjansie kliknięcie talii dobiera kartę."
 mouse_belle_lucie = "Myszą: kliknij kartę, a potem cel; dwuklik przenosi kartę w najlepsze miejsce. Kliknij miejsce ponownego rozdania, aby ponownie rozdać wachlarze."
 mouse_monte_carlo = "Myszą: kliknij kartę, a potem kartę do pary; dwuklik usuwa parę, gdy pasuje tylko jedna karta, a w Trzynastkach Monte Carlo król znika po jednym kliknięciu. Monte Carlo i Trzynastki Monte Carlo: kliknij talię lub przycisk Zsuń karty, aby zsunąć karty."
+mouse_monte_carlo_auto_close = "Myszą: kliknij kartę, a potem kartę do pary; dwuklik usuwa parę, gdy pasuje tylko jedna karta, a w Trzynastkach Monte Carlo król znika po jednym kliknięciu."
 
 [klondike]
 goal = "Przenieś wszystkie 52 karty na cztery stosy końcowe. Każdy stos budujesz kolorami, od asa do króla."
@@ -213,11 +214,15 @@ tips_2 = "Utknąłeś? Naciśnij {hint}, aby zobaczyć podpowiedź, lub {undo}, 
 goal = "Usuń wszystkie 52 karty parami. Monte Carlo usuwa pary tej samej rangi, a Trzynastki Monte Carlo pary dające razem 13 oraz króla samego. Nestor usuwa pary tej samej rangi, które nie muszą sąsiadować."
 layout_1 = "Monte Carlo i Trzynastki Monte Carlo: dwadzieścia pięć odkrytych kart tworzy układ 5x5. Pozostałe 27 kart leży zakrytych w talii."
 layout_2 = "Monte Carlo i Trzynastki Monte Carlo: usunięte pary trafiają na stos usuniętych obok układu. Nie ma stosu odrzuconych, a talię wykorzystuje się tylko raz."
+layout_3_reserve_row = "Nestor ma inną planszę: osiem kolumn po sześć odkrytych kart, bez powtórzonej rangi w kolumnie, a nad nimi cztery karty rezerwy w rzędzie (wolna jest tylko ostatnia pozostała). Nie ma talii."
 layout_3 = "Nestor ma inną planszę: osiem kolumn po sześć odkrytych kart, bez powtórzonej rangi w kolumnie, a nad nimi cztery karty rezerwy. Nie ma talii."
 moves_1 = "W Monte Carlo wybierz sąsiednią kartę tej samej rangi, aby usunąć obie. W Trzynastkach Monte Carlo wybierz sąsiednią kartę tak, aby wartości dawały razem 13; król znika sam po jednym wyborze. Karty sąsiadują poziomo, pionowo i po przekątnej."
+moves_2_auto_close = "Monte Carlo i Trzynastki Monte Carlo: karty zsuwają się same zaraz po usunięciu każdej pary."
 moves_2 = "Monte Carlo i Trzynastki Monte Carlo: w dowolnym momencie po usunięciu choć jednej pary naciśnij {stock} albo kliknij talię lub przycisk Zsuń karty, aby zsunąć karty."
 moves_3 = "Monte Carlo i Trzynastki Monte Carlo: zsunięcie kart przesuwa pozostałe karty w kolejności czytania (od lewej do prawej, rząd po rzędzie) i uzupełnia puste miejsca na końcu z talii."
+moves_4_auto_close = "Monte Carlo i Trzynastki Monte Carlo: gdy talia jest pusta, karty nadal zsuwają się same po każdej parze, dopóki nie usuniesz wszystkich 52 kart albo nie zabraknie par."
 moves_4 = "Monte Carlo i Trzynastki Monte Carlo: gdy talia jest pusta, nadal możesz zsuwać karty, aby zbliżyć do siebie pozostałe, dopóki nie usuniesz wszystkich 52 albo nie zabraknie par."
+moves_5_reserve_row = "W Nestorze wybierz dowolne dwie wolne karty tej samej rangi: ostatnią kartę kolumny albo ostatnią pozostałą kartę rezerwy. Nie muszą sąsiadować i nie ma luk do zsuwania."
 moves_5 = "W Nestorze wybierz dowolne dwie wolne karty tej samej rangi: ostatnią kartę kolumny albo kartę rezerwy. Nie muszą sąsiadować i nie ma luk do zsuwania."
 tips_1 = "Zanim zsuniesz karty, sprawdź, czy usunięcie jeszcze jednej pary nie zbliży do siebie kolejnej pasującej pary po przesunięciu."
 tips_2 = "W Monte Carlo, gdy sąsiadują trzy karty tej samej rangi, wybierz parę tak, by trzecia po zsunięciu miała szansę trafić na czwartą."

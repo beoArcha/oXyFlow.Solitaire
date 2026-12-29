@@ -47,6 +47,7 @@ mouse_scorpion = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelkl
 mouse_yukon = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. In Australischer Patience zieht ein Klick auf den Talon."
 mouse_belle_lucie = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Ein Klick auf das Feld für die Neuausteilung teilt die Fächer neu aus."
 mouse_monte_carlo = "Mit der Maus: Klicke eine Karte an und dann eine passende Karte; Doppelklick räumt das Paar ab, wenn nur eine Karte passt, und in Monte Carlo 13 geht ein König mit einem Klick. Monte Carlo und Monte Carlo 13: Klick auf Talon oder Aufrücken rückt die Karten auf."
+mouse_monte_carlo_auto_close = "Mit der Maus: Klicke eine Karte an und dann eine passende Karte; Doppelklick räumt das Paar ab, wenn nur eine Karte passt, und in Monte Carlo 13 geht ein König mit einem Klick."
 
 [klondike]
 goal = "Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe von Ass bis König aufgebaut."
@@ -213,11 +214,15 @@ tips_2 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um ein
 goal = "Räume alle 52 Karten paarweise ab. Monte Carlo räumt Paare gleichen Rangs ab, Monte Carlo 13 Paare mit Summe 13 und einen König allein. Nestor räumt Paare gleichen Rangs ab, die nicht benachbart sein müssen."
 layout_1 = "Monte Carlo und Monte Carlo 13: fünfundzwanzig offene Karten bilden ein 5x5-Raster. Die übrigen 27 Karten liegen verdeckt im Talon."
 layout_2 = "Monte Carlo und Monte Carlo 13: abgeräumte Paare sammeln sich auf dem Ablagefeld neben dem Raster. Es gibt keinen Ablagestapel und nur einen Durchgang durch den Talon."
+layout_3_reserve_row = "Nestor hat ein anderes Spielfeld: acht Spalten mit je sechs offenen Karten, kein Rang doppelt in einer Spalte, und darüber vier Reservekarten in einer Reihe (nur die letzte verbleibende ist frei). Es gibt keinen Talon."
 layout_3 = "Nestor hat ein anderes Spielfeld: acht Spalten mit je sechs offenen Karten, kein Rang doppelt in einer Spalte, und darüber vier Reservekarten. Es gibt keinen Talon."
 moves_1 = "Wähle in Monte Carlo eine angrenzende Karte gleichen Rangs, um beide abzuräumen. Wähle in Monte Carlo 13 eine angrenzende Karte, sodass die Werte zusammen 13 ergeben; ein König wird mit einer Auswahl allein entfernt. Karten grenzen waagerecht, senkrecht und diagonal über Eck aneinander."
+moves_2_auto_close = "Monte Carlo und Monte Carlo 13: Karten rücken nach jedem Paar von selbst auf."
 moves_2 = "Monte Carlo und Monte Carlo 13: sobald mindestens ein Paar abgeräumt ist, drücke {stock} oder klicke auf den Talon bzw. die Taste Aufrücken, um die Karten aufrücken zu lassen."
 moves_3 = "Monte Carlo und Monte Carlo 13: beim Aufrücken wandern alle übrigen Karten in Leserichtung (von links nach rechts, Zeile für Zeile) nach vorn, und der Talon füllt die freien Plätze am Ende auf."
+moves_4_auto_close = "Monte Carlo und Monte Carlo 13: sobald der Talon leer ist, rücken die Karten nach jedem Paar weiter von selbst auf, bis alle 52 Karten weg sind oder kein Paar mehr angrenzt."
 moves_4 = "Monte Carlo und Monte Carlo 13: ist der Talon leer, kannst du die übrigen Karten weiterhin aufrücken lassen, bis alle 52 Karten weg sind oder keine Paare mehr aneinanderliegen."
+moves_5_reserve_row = "Wähle in Nestor zwei beliebige freie Karten gleichen Rangs: die letzte Karte einer Spalte oder die letzte verbleibende Reservekarte. Sie müssen nicht benachbart sein, und es gibt keine Lücken zu schließen."
 moves_5 = "Wähle in Nestor zwei beliebige freie Karten gleichen Rangs: die letzte Karte einer Spalte oder eine Reservekarte. Sie müssen nicht benachbart sein, und es gibt keine Lücken zu schließen."
 tips_1 = "Prüfe vor dem Aufrücken, ob ein weiteres Paar die Karten danach günstiger zusammenführt."
 tips_2 = "Wenn in Monte Carlo drei Karten gleichen Rangs aneinanderliegen, wähle das Paar so, dass die dritte nach dem Aufrücken neben eine vierte rückt."

@@ -37,3 +37,10 @@ Cu mouse-ul: clic pe o carte, apoi pe una care face pereche cu ea; dublu clic el
 - Blocat? Apasă h pentru un indiciu, sau u pentru a anula o mutare.
 - În Monte Carlo 13, un rege pleacă întotdeauna imediat. Dacă o carte are două vecine care dau 13 cu ea, gândește-te ce eliminare apropie cel mai bine după compactare.
 - În Nestor, începe cu perechile care descoperă cele mai lungi coloane și păstrează cărțile de rezervă pentru un rang blocat.
+
+## Opțiuni ale regulilor
+
+- **Compactare cărți (Monte Carlo, Monte Carlo 13)**
+  - Automat — Monte Carlo și Monte Carlo 13: cărțile se compactează automat imediat după ce elimini fiecare pereche. Monte Carlo și Monte Carlo 13: după ce pachetul se golește, cărțile se compactează în continuare automat după fiecare pereche, până elimini toate cele 52 sau nu mai există perechi vecine.
+- **Cărți de rezervă (Nestor)**
+  - Doar ultima — Nestor are altă masă: opt coloane de câte șase cărți cu fața în sus, fără rang repetat într-o coloană, iar deasupra patru cărți de rezervă în rând (doar ultima rămasă este liberă). Nu există pachet. În Nestor, alege oricare două cărți libere de același rang: ultima carte a unei coloane sau ultima carte de rezervă rămasă. Nu trebuie să fie vecine și nu e nimic de compactat.

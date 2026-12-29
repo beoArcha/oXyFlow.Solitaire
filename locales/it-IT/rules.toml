@@ -47,6 +47,7 @@ mouse_scorpion = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic
 mouse_yukon = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. Nel solitario australiano, clicca sul mazzo per pescare."
 mouse_belle_lucie = "Con il mouse: clicca su una carta, poi sulla meta; doppio clic invia alla meta migliore. Fai clic sullo spazio di ridistribuzione per distribuire di nuovo i ventagli."
 mouse_monte_carlo = "Con il mouse: clicca su una carta, poi su una carta compatibile; doppio clic elimina una coppia se c'è una sola scelta, e in Monte Carlo Tredici un re va via con un clic. Monte Carlo e Monte Carlo Tredici: clicca sul mazzo o su Compatta per compattare le carte."
+mouse_monte_carlo_auto_close = "Con il mouse: clicca su una carta, poi su una carta compatibile; doppio clic elimina una coppia se c'è una sola scelta, e in Monte Carlo Tredici un re va via con un clic."
 
 [klondike]
 goal = "Sposta tutte le 52 carte sulle quattro fondazioni. Ogni fondazione cresce per seme, dall'asso al re."
@@ -213,11 +214,15 @@ tips_2 = "Bloccato? Premi {hint} per un suggerimento o {undo} per annullare una 
 goal = "Elimina tutte le 52 carte a coppie. Monte Carlo elimina coppie dello stesso grado; Monte Carlo Tredici elimina coppie la cui somma fa 13 e un re da solo. Nestor elimina coppie dello stesso grado che non devono essere vicine."
 layout_1 = "Monte Carlo e Monte Carlo Tredici: venticinque carte scoperte formano una griglia 5x5. Le altre 27 carte restano coperte nel mazzo."
 layout_2 = "Monte Carlo e Monte Carlo Tredici: le coppie eliminate si raccolgono nella pila accanto alla griglia. Non ci sono scarti e il mazzo si percorre una sola volta."
+layout_3_reserve_row = "Nestor ha un altro tavolo: otto colonne di sei carte scoperte, senza gradi ripetuti in una colonna, e sopra quattro carte di riserva in fila (solo l'ultima rimasta è libera). Non c'è mazzo."
 layout_3 = "Nestor ha un altro tavolo: otto colonne di sei carte scoperte, senza gradi ripetuti in una colonna, e sopra quattro carte di riserva. Non c'è mazzo."
 moves_1 = "In Monte Carlo, scegli una carta vicina dello stesso grado per eliminarle entrambe. In Monte Carlo Tredici, scegli una carta vicina così che i valori sommino a 13; un re viene rimosso da solo con una scelta. Le carte si toccano in orizzontale, in verticale o in diagonale."
+moves_2_auto_close = "Monte Carlo e Monte Carlo Tredici: le carte si compattano da sole subito dopo ogni coppia eliminata."
 moves_2 = "Monte Carlo e Monte Carlo Tredici: in qualsiasi momento dopo aver eliminato almeno una coppia, premi {stock} o clicca sul mazzo o sul pulsante Compatta per compattare le carte."
 moves_3 = "Monte Carlo e Monte Carlo Tredici: compattare sposta le carte rimaste in ordine di lettura (da sinistra a destra, riga per riga) e riempie gli spazi vuoti in fondo dal mazzo."
+moves_4_auto_close = "Monte Carlo e Monte Carlo Tredici: quando il mazzo è vuoto le carte continuano a compattarsi da sole dopo ogni coppia, finché non elimini tutte le 52 carte o non restano coppie vicine."
 moves_4 = "Monte Carlo e Monte Carlo Tredici: quando il mazzo è vuoto puoi ancora compattare le carte rimaste per avvicinarle, finché non elimini tutte le 52 carte o non restano coppie vicine."
+moves_5_reserve_row = "In Nestor, scegli due carte libere qualsiasi dello stesso grado: l'ultima carta di una colonna o l'ultima carta di riserva rimasta. Non devono essere vicine e non ci sono spazi da compattare."
 moves_5 = "In Nestor, scegli due carte libere qualsiasi dello stesso grado: l'ultima carta di una colonna o una carta di riserva. Non devono essere vicine e non ci sono spazi da compattare."
 tips_1 = "Prima di compattare, controlla se togliere un'altra coppia avvicinerà una nuova coppia dopo lo spostamento."
 tips_2 = "In Monte Carlo, quando tre carte dello stesso grado si toccano, scegli la coppia che lascia la terza vicino a un'altra compatibile dopo aver compattato."

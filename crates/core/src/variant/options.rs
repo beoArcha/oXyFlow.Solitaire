@@ -79,6 +79,10 @@ pub struct GameOptions {
     pub canfield_partial_move: bool,
     /// La Belle Lucie: whether one buried card may be extracted once after the last redeal.
     pub belle_lucie_merci: bool,
+    /// Monte Carlo and Thirteens: whether gaps close and refill from the stock after each pair.
+    pub monte_carlo_auto_close: bool,
+    /// Nestor: whether only the last remaining card of the four reserve cards is available.
+    pub nestor_reserve_row: bool,
 }
 
 impl GameOptions {
@@ -94,6 +98,8 @@ impl GameOptions {
         canfield_draw_one: false,
         canfield_partial_move: false,
         belle_lucie_merci: false,
+        monte_carlo_auto_close: false,
+        nestor_reserve_row: false,
     };
 
     /// Whether every field equals the default rules.

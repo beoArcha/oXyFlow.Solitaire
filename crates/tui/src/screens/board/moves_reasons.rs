@@ -6,7 +6,9 @@
 //! therefore asks `Session::probe`: every target the pick could reach is tried and the answer is
 //! the engine's own, never a rule restated here.
 
-use oxysol_core::{FoundationOrder, Move, MoveError, PileRef, Session, StockKind, Variant};
+use oxysol_core::{
+    FoundationOrder, GameOptions, Move, MoveError, PileRef, Session, StockKind, Variant,
+};
 
 use super::BoardScreen;
 use super::moves::Refusal;
@@ -28,6 +30,7 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::NoCards => "board.moves.reason.no_cards",
         Reason::FaceDown => "board.moves.reason.face_down",
         Reason::Covered => "board.moves.reason.covered",
+        Reason::ReserveRowOnly => "board.moves.reason.reserve_row_only",
         Reason::EmptyColumn => "board.moves.reason.empty_column",
         Reason::NotEnoughSpace => "board.moves.reason.not_enough_space",
         Reason::NotAPair => "board.moves.reason.not_a_pair",
@@ -53,9 +56,17 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
     }
 }
 
+/// Whether `error` refuses a Nestor reserve card locked behind the last remaining one.
+fn is_reserve_row_blocked(variant: Variant, options: GameOptions, error: &MoveError) -> bool {
+    matches!(error, MoveError::Blocked) && variant == Variant::Nestor && options.nestor_reserve_row
+}
+
 impl Reason {
-    /// The reason for an error the engine returned, in the words of `variant`.
-    pub(super) fn of_error_for(variant: Variant, error: &MoveError) -> Self {
+    /// The reason for an error the engine returned, in the words of `variant` and `options`.
+    pub(super) fn of_error_for(variant: Variant, options: GameOptions, error: &MoveError) -> Self {
+        if is_reserve_row_blocked(variant, options, error) {
+            return Self::ReserveRowOnly;
+        }
         if matches!(error, MoveError::NotAPair)
             && variant.spec().foundation == FoundationOrder::SameRankPairs
         {
@@ -141,8 +152,16 @@ fn missing_partner(variant: Variant) -> (&'static str, Reason) {
 }
 
 /// The status sentence for `mv`, refused with `error`.
-pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'static str {
+pub(super) fn refusal_key(
+    variant: Variant,
+    options: GameOptions,
+    mv: Move,
+    error: &MoveError,
+) -> &'static str {
     let spec = variant.spec();
+    if is_reserve_row_blocked(variant, options, error) {
+        return "board.error.reserve_row_only";
+    }
     if mv == Move::Stock
         && spec.stock == StockKind::RefillGrid
         && matches!(error, MoveError::TargetRejects | MoveError::StockEmpty)
@@ -188,7 +207,7 @@ pub(super) fn stock_reason(session: &Session) -> Reason {
     let refill_grid = session.variant().spec().stock == StockKind::RefillGrid;
     match session.probe(Move::Stock) {
         Err(MoveError::TargetRejects | MoveError::StockEmpty) if refill_grid => Reason::NoGaps,
-        Err(error) => Reason::of_error_for(session.variant(), &error),
+        Err(error) => Reason::of_error_for(session.variant(), session.options(), &error),
         Ok(()) => Reason::Blocked,
     }
 }
@@ -264,7 +283,7 @@ fn pick_probes(session: &Session, pile: PileRef, depth: usize) -> Vec<Move> {
 /// that got furthest, or `NoTarget` when no probe names anything about the cards.
 fn engine_reason(session: &Session, probes: &[Move]) -> Reason {
     match ranked_error(session, probes) {
-        Some(error) => Reason::of_error_for(session.variant(), &error),
+        Some(error) => Reason::of_error_for(session.variant(), session.options(), &error),
         None => Reason::NoTarget,
     }
 }

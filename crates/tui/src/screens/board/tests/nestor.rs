@@ -7,6 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 use super::mouse::pile_cell;
 use super::*;
 use crate::Modal;
+use crate::i18n::t;
 use crate::settings::Settings;
 use crate::test_support::{PLAIN, TRUE_COLOR};
 use crate::widgets::overlay::TextDialog;
@@ -165,4 +166,65 @@ fn a_dead_end_and_a_win_open_their_dialogs() {
     ));
     let won = play_to_the_end(true);
     assert!(matches!(won.app.modal(), Some(Modal::Win(_))));
+}
+
+#[test]
+fn reserve_row_marks_first_three_reserve_cards_blocked_and_refuses_them() {
+    let options = oxysol_core::GameOptions {
+        nestor_reserve_row: true,
+        ..oxysol_core::GameOptions::DEFAULT
+    };
+    let storage = MemoryStorage {
+        settings: Some(Settings {
+            game_options: options,
+            ..Settings::for_caps(&TRUE_COLOR)
+        }),
+        ..MemoryStorage::default()
+    };
+    let mut h = Harness::with(storage, TRUE_COLOR, 160, 50);
+    h.app.apply(Effect::Start {
+        variant: NESTOR,
+        seed: Some(SEED),
+        undo_allowed: true,
+    });
+    let text = h.text();
+    assert!(
+        text.contains(&*t("board.header.option.nestor_reserve_row")),
+        "header badge:\n{text}"
+    );
+    let blocked = board(&h).marks().blocked;
+    assert_eq!(
+        blocked,
+        vec![PileRef::Cell(0), PileRef::Cell(1), PileRef::Cell(2)]
+    );
+
+    put_cursor(&mut h, RESERVE_FIVE);
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.error.reserve_row_only"));
+    assert_eq!(
+        t("board.error.reserve_row_only").into_owned(),
+        "Only the last reserve card is free."
+    );
+    assert!(!board(&h).carrying());
+
+    let pick_entry = board(&h)
+        .move_entries()
+        .into_iter()
+        .find(|entry| entry.action == crate::action::BoardInput::Nav(crate::action::Nav::Select))
+        .expect("select row in possible moves");
+    assert!(!pick_entry.active);
+    assert_eq!(
+        pick_entry.reason.as_deref(),
+        Some(t("board.moves.reason.reserve_row_only").as_ref())
+    );
+    assert_eq!(
+        t("board.moves.reason.reserve_row_only").into_owned(),
+        "Only the last reserve card is free"
+    );
+
+    put_cursor(&mut h, FIVE);
+    h.press(KeyCode::Enter);
+    put_cursor(&mut h, RESERVE_FIVE);
+    h.press(KeyCode::Enter);
+    assert_eq!(status(&h), Some("board.error.reserve_row_only"));
 }

@@ -26,6 +26,11 @@ impl Nestor {
         }
     }
 
+    /// Index of the last occupied reserve card, the only free one when `reserve_row` is on.
+    pub(super) fn active_reserve(&self) -> Option<usize> {
+        self.free.iter().rposition(Option::is_some)
+    }
+
     fn available_card(&self, pile: PileRef) -> Result<Card, MoveError> {
         if !Self::exists(pile) {
             return Err(MoveError::NoSuchPile(pile));
@@ -35,7 +40,14 @@ impl Nestor {
                 .last()
                 .copied()
                 .ok_or(MoveError::EmptySource(pile)),
-            PileRef::Cell(i) => self.free[usize::from(i)].ok_or(MoveError::EmptySource(pile)),
+            PileRef::Cell(i) => {
+                let index = usize::from(i);
+                let card = self.free[index].ok_or(MoveError::EmptySource(pile))?;
+                if self.reserve_row && self.active_reserve() != Some(index) {
+                    return Err(MoveError::Blocked);
+                }
+                Ok(card)
+            }
             PileRef::Foundation(_) | PileRef::Stock | PileRef::Waste | PileRef::Pyramid { .. } => {
                 Err(MoveError::Unsupported)
             }

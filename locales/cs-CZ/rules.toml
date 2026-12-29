@@ -47,6 +47,7 @@ mouse_scorpion = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošl
 mouse_yukon = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. V Australském pasiánsu kliknutím na balíček otočíte kartu."
 mouse_belle_lucie = "Myší: klikněte na kartu a pak na její cíl; dvojklik pošle kartu na nejlepší cíl. Kliknutím na místo nového rozdání znovu rozdáte vějíře."
 mouse_monte_carlo = "Myší: klikněte na kartu a pak na kartu, která s ní tvoří dvojici; dvojklik odebere dvojici, pokud je jen jedna možnost, a v Monte Carlo 13 král zmizí jediným kliknutím. Monte Carlo a Monte Carlo 13: kliknutím na balíček nebo tlačítko Sesunout sesunete karty."
+mouse_monte_carlo_auto_close = "Myší: klikněte na kartu a pak na kartu, která s ní tvoří dvojici; dvojklik odebere dvojici, pokud je jen jedna možnost, a v Monte Carlo 13 král zmizí jediným kliknutím."
 
 [klondike]
 goal = "Přesuňte všech 52 karet na čtyři cílové hromádky. Každá cílová hromádka se staví podle barvy, od esa ke králi."
@@ -213,11 +214,15 @@ tips_2 = "Zaseknuto? Stiskněte {hint} pro radu, nebo {undo} pro vrácení tahu.
 goal = "Odeberte všech 52 karet po dvojicích. Monte Carlo odebere dvojice stejné hodnoty, Monte Carlo 13 dvojice dávající dohromady 13 a krále samotného. Nestor odebere dvojice stejné hodnoty, které nemusí sousedit."
 layout_1 = "Monte Carlo a Monte Carlo 13: dvacet pět odkrytých karet tvoří mřížku 5x5. Zbývajících 27 karet leží zakrytých v dobíracím balíčku."
 layout_2 = "Monte Carlo a Monte Carlo 13: odebrané dvojice se skládají na hromádku odebraných karet vedle mřížky. Odkládací hromádka není a balíček se projde jen jednou."
+layout_3_reserve_row = "Nestor má jinou plochu: osm sloupců po šesti odkrytých kartách, v žádném sloupci se hodnota neopakuje, a nad nimi čtyři záložní karty v řadě (volná je jen poslední zbývající). Dobírací balíček není."
 layout_3 = "Nestor má jinou plochu: osm sloupců po šesti odkrytých kartách, v žádném sloupci se hodnota neopakuje, a nad nimi čtyři záložní karty. Dobírací balíček není."
 moves_1 = "V Monte Carlo vyberte sousední kartu stejné hodnoty a obě se odeberou. V Monte Carlo 13 vyberte sousední kartu tak, aby jejich hodnoty daly 13; král se odebere sám jediným výběrem. Karty sousedí vodorovně, svisle i úhlopříčně přes roh."
+moves_2_auto_close = "Monte Carlo a Monte Carlo 13: karty se sesunou samy hned po odebrání každé dvojice."
 moves_2 = "Monte Carlo a Monte Carlo 13: kdykoli po odebrání alespoň jedné dvojice stiskněte {stock} nebo klikněte na balíček či tlačítko Sesunout a karty se sesunou."
 moves_3 = "Monte Carlo a Monte Carlo 13: sesunutí posune zbývající karty v pořadí čtení (zleva doprava, řádek po řádku) a prázdná místa na konci doplní z balíčku."
+moves_4_auto_close = "Monte Carlo a Monte Carlo 13: jakmile je dobírací balíček prázdný, karty se po každé dvojici dál sesouvají samy, dokud nezmizí všech 52 karet nebo nesousedí žádná dvojice."
 moves_4 = "Monte Carlo a Monte Carlo 13: když je balíček prázdný, můžete karty dál sesouvat k sobě, dokud neodeberete všech 52 karet nebo nedojdou sousedící dvojice."
+moves_5_reserve_row = "V Nestoru vyberte jakékoli dvě volné karty stejné hodnoty: poslední kartu sloupce nebo poslední zbývající záložní kartu. Nemusí spolu sousedit a žádné mezery se neuzavírají."
 moves_5 = "V Nestoru vyberte libovolné dvě volné karty stejné hodnoty: poslední kartu sloupce nebo záložní kartu. Nemusí sousedit a žádné mezery se nezavírají."
 tips_1 = "Před sesunutím zkontrolujte, zda odebrání ještě jedné dvojice neposune další stejné karty k sobě."
 tips_2 = "V Monte Carlo, když spolu sousedí tři karty stejné hodnoty, vyberte dvojici tak, aby třetí po sesunutí mohla narazit na čtvrtou."

@@ -47,6 +47,7 @@ mouse_scorpion = "Med musen: klicka på ett kort, klicka sedan på dess mål; du
 mouse_yukon = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. I Australisk patiens: klicka på talongen för att dra ett kort."
 mouse_belle_lucie = "Med musen: klicka på ett kort, klicka sedan på dess mål; dubbelklick skickar ett kort till dess bästa mål. Klicka på omdelningsfältet för att dela ut solfjädrarna igen."
 mouse_monte_carlo = "Med musen: klicka på ett kort och sedan på ett passande kort; dubbelklick tar bort ett par när bara ett kort passar, och i Monte Carlo Tretton försvinner en kung med ett klick. Monte Carlo och Monte Carlo Tretton: klicka på talongen eller knappen Skjut ihop för att skjuta ihop korten."
+mouse_monte_carlo_auto_close = "Med musen: klicka på ett kort och sedan på ett passande kort; dubbelklick tar bort ett par när bara ett kort passar, och i Monte Carlo Tretton försvinner en kung med ett klick."
 
 [klondike]
 goal = "Flytta alla 52 kort till de fyra grundhögarna. Varje grundhög byggs upp i en färg, från ess till kung."
@@ -213,11 +214,15 @@ tips_2 = "Fastnat? Tryck {hint} för ett tips, eller {undo} för att ta tillbaka
 goal = "Ta bort alla 52 kort i par. Monte Carlo tar bort par med samma valör; Monte Carlo Tretton tar bort par som blir 13 och en kung ensam. Nestor tar bort par med samma valör som inte behöver angränsa."
 layout_1 = "Monte Carlo och Monte Carlo Tretton: tjugofem uppåtvända kort bildar ett 5x5-rutnät. De återstående 27 korten ligger nedåtvända i talongen."
 layout_2 = "Monte Carlo och Monte Carlo Tretton: borttagna par samlas i högen bredvid rutnätet. Det finns ingen kasthög och bara en genomgång av talongen."
+layout_3_reserve_row = "Nestor har ett annat bord: åtta kolumner med sex uppåtvända kort, ingen valör två gånger i en kolumn, och fyra reservkort i rad ovanför (bara det sista kvarvarande är fritt). Det finns ingen talong."
 layout_3 = "Nestor har ett annat bord: åtta kolumner med sex uppåtvända kort, ingen valör två gånger i en kolumn, och fyra reservkort ovanför. Det finns ingen talong."
 moves_1 = "I Monte Carlo, välj ett angränsande kort med samma valör för att ta bort båda. I Monte Carlo Tretton, välj ett angränsande kort så att värdena blir 13 tillsammans; en kung tas bort ensam med ett val. Kort angränsar vågrätt, lodrätt och diagonalt hörn mot hörn."
+moves_2_auto_close = "Monte Carlo och Monte Carlo Tretton: korten skjuts ihop automatiskt direkt efter varje borttaget par."
 moves_2 = "Monte Carlo och Monte Carlo Tretton: när som helst efter att minst ett par tagits bort trycker du på {stock} eller klickar på talongen eller knappen Skjut ihop för att skjuta ihop korten."
 moves_3 = "Monte Carlo och Monte Carlo Tretton: att skjuta ihop flyttar alla kvarvarande kort framåt i läsordning (vänster till höger, rad för rad) och fyller de tomma platserna i slutet från talongen."
+moves_4_auto_close = "Monte Carlo och Monte Carlo Tretton: när talongen är tom skjuts korten fortfarande ihop automatiskt efter varje par tills alla 52 kort är borta eller inga par angränsar."
 moves_4 = "Monte Carlo och Monte Carlo Tretton: när talongen är tom kan du fortfarande skjuta ihop korten så de kommer närmare varandra, tills alla 52 är borta eller inga par angränsar."
+moves_5_reserve_row = "I Nestor, välj två fria kort med samma valör: det sista kortet i en kolumn eller det sista kvarvarande reservkortet. De behöver inte angränsa och det finns inga luckor att stänga."
 moves_5 = "I Nestor väljer du två valfria lediga kort med samma valör: det sista kortet i en kolumn eller ett reservkort. De behöver inte angränsa, och det finns inga luckor att skjuta ihop."
 tips_1 = "Kontrollera innan du skjuter ihop om ett borttaget par till för ihop ett nytt par efter förskjutningen."
 tips_2 = "I Monte Carlo, när tre kort med samma valör angränsar, se vilka två som lämnar det tredje bredvid ett matchande kort efter hopskjutningen."

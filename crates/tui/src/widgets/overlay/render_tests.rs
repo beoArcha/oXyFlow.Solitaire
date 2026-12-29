@@ -47,6 +47,7 @@ fn timed_view(modal: &Modal) -> BoardView {
     match modal {
         Modal::Guide(_) => BoardView::Guide(GuideContent {
             variant: KLONDIKE,
+            options: oxysol_core::GameOptions::DEFAULT,
             usable: Vec::new(),
             undo_allowed: true,
             game: vec![Line::raw(i18n::tf(
@@ -503,6 +504,7 @@ fn guide_at_its_end(locale: Locale, unicode: bool) -> (String, String) {
     };
     let content = GuideContent {
         variant: KLONDIKE,
+        options: oxysol_core::GameOptions::DEFAULT,
         usable: Vec::new(),
         undo_allowed: true,
         game: vec![Line::raw("line"); GAME_LINES],

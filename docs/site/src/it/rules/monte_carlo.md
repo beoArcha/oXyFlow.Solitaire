@@ -37,3 +37,10 @@ Con il mouse: clicca su una carta, poi su una carta compatibile; doppio clic eli
 - Bloccato? Premi h per un suggerimento o u per annullare una mossa.
 - In Monte Carlo Tredici, un re va sempre via subito. Se una carta ha due vicine che fanno 13 con lei, pensa a quale rimozione la compattazione riunirà meglio.
 - In Nestor, comincia dalle coppie che scoprono le colonne più lunghe e tieni le carte di riserva per un grado bloccato.
+
+## Opzioni delle regole
+
+- **Compatta le carte (Monte Carlo, Monte Carlo Tredici)**
+  - Compattamento auto — Monte Carlo e Monte Carlo Tredici: le carte si compattano da sole subito dopo ogni coppia eliminata. Monte Carlo e Monte Carlo Tredici: quando il mazzo è vuoto le carte continuano a compattarsi da sole dopo ogni coppia, finché non elimini tutte le 52 carte o non restano coppie vicine.
+- **Carte di riserva (Nestor)**
+  - Solo l'ultima — Nestor ha un altro tavolo: otto colonne di sei carte scoperte, senza gradi ripetuti in una colonna, e sopra quattro carte di riserva in fila (solo l'ultima rimasta è libera). Non c'è mazzo. In Nestor, scegli due carte libere qualsiasi dello stesso grado: l'ultima carta di una colonna o l'ultima carta di riserva rimasta. Non devono essere vicine e non ci sono spazi da compattare.

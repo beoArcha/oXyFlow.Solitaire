@@ -4,7 +4,9 @@
 
 use super::{COLS, GRID_SIZE, MonteCarlo, ROWS};
 use crate::card::{Card, CardId, Rank, Suit};
-use crate::game::{Game, HintKnowledge, MonteCarloRules, SINGLE_DECK_SIZE, StockStatus, Variant};
+use crate::game::{
+    Game, GameOptions, HintKnowledge, MonteCarloRules, SINGLE_DECK_SIZE, StockStatus, Variant,
+};
 use crate::games::parts::{Grid, PairRule};
 use crate::moves::{Move, MoveError};
 use crate::pile::PileRef;
@@ -73,7 +75,7 @@ fn lone(index: u8) -> Move {
 
 #[test]
 fn deal_places_twenty_five_face_up_cards_in_grid_and_twenty_seven_face_down_in_stock() {
-    let game = MonteCarlo::deal(MonteCarloRules::Classic, 42);
+    let game = MonteCarlo::deal(MonteCarloRules::Classic, 42, GameOptions::DEFAULT);
     let piles = game.piles();
 
     assert_eq!(piles.len(), GRID_SIZE + 2);
@@ -200,7 +202,7 @@ fn wrong_rank_self_pair_lone_card_and_bad_piles_are_refused() {
 
 #[test]
 fn closing_gaps_is_refused_on_full_grid_and_refills_in_reading_order_from_stock() {
-    let mut game = MonteCarlo::deal(MonteCarloRules::Classic, 42);
+    let mut game = MonteCarlo::deal(MonteCarloRules::Classic, 42, GameOptions::DEFAULT);
     assert_eq!(game.apply(Move::Stock), Err(MoveError::TargetRejects));
     assert!(!game.legal_moves().contains(&Move::Stock));
 
@@ -359,7 +361,7 @@ fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
 
 #[test]
 fn thirteens_deal_places_twenty_five_face_up_cards_and_twenty_seven_in_the_stock() {
-    let game = MonteCarlo::deal(MonteCarloRules::Thirteens, 42);
+    let game = MonteCarlo::deal(MonteCarloRules::Thirteens, 42, GameOptions::DEFAULT);
     let piles = game.piles();
     assert_eq!(piles.len(), GRID_SIZE + 2);
     assert_eq!(piles[0].cards.len(), 27);
@@ -438,4 +440,93 @@ fn thirteens_refuses_other_sums_same_rank_two_kings_and_distant_cards() {
 #[test]
 fn thirteens_session_undo_and_redo_over_closing_gaps_and_record_restore() {
     assert_undo_and_redo_over_closing_gaps(THIRTEENS);
+}
+
+#[test]
+fn auto_close_changes_board_after_pair_on_pinned_deal_for_both_variants() {
+    let auto_close = GameOptions {
+        monte_carlo_auto_close: true,
+        ..GameOptions::DEFAULT
+    };
+    for variant in [VARIANT, THIRTEENS] {
+        let mut manual = Session::new(variant, 42);
+        let mut automatic = Session::with_options(variant, 42, auto_close);
+        let opening = manual.game().piles();
+        assert_eq!(automatic.game().piles(), opening);
+
+        let first_pair = manual
+            .legal_moves()
+            .iter()
+            .copied()
+            .find(|mv| {
+                matches!(
+                    mv,
+                    Move::Remove {
+                        second: Some(_),
+                        ..
+                    }
+                )
+            })
+            .expect("seed 42 has an opening pair");
+        assert_eq!(manual.apply(first_pair), Ok(()));
+        assert_eq!(automatic.apply(first_pair), Ok(()));
+
+        let manual_piles = manual.game().piles();
+        let auto_piles = automatic.game().piles();
+        assert_ne!(auto_piles, manual_piles, "{variant:?}");
+        assert_eq!(manual_piles[0].cards.len(), 27, "{variant:?}");
+        assert_eq!(auto_piles[0].cards.len(), 25, "{variant:?}");
+        assert!(manual.legal_moves().contains(&Move::Stock), "{variant:?}");
+        assert!(
+            !automatic.legal_moves().contains(&Move::Stock),
+            "{variant:?}"
+        );
+        assert_eq!(automatic.apply(Move::Stock), Err(MoveError::TargetRejects));
+
+        assert_eq!(manual.apply(Move::Stock), Ok(()));
+        assert_eq!(auto_piles, manual.game().piles(), "{variant:?}");
+
+        assert_eq!(automatic.undo(), Ok(true));
+        assert_eq!(automatic.game().piles(), opening, "{variant:?}");
+        assert_eq!(automatic.redo(), Ok(true));
+        assert_eq!(automatic.game().piles(), auto_piles, "{variant:?}");
+
+        let saved = serde_json::to_string(&automatic.record()).expect("record serializes");
+        let restored: crate::session::SessionRecord =
+            serde_json::from_str(&saved).expect("record parses");
+        let restored = Session::restore(restored).expect("record restores");
+        assert!(restored.options().monte_carlo_auto_close);
+        assert_eq!(restored.game().piles(), auto_piles, "{variant:?}");
+    }
+}
+
+#[test]
+fn auto_close_forced_finish_clears_without_stock_move() {
+    let a = card(0, Suit::Clubs, Rank::Four);
+    let b = card(1, Suit::Hearts, Rank::Four);
+    let c = card(2, Suit::Diamonds, Rank::Eight);
+    let d = card(3, Suit::Spades, Rank::Eight);
+    let mut game =
+        sparse_game(&[(0, a), (1, c), (2, d), (3, b)], Vec::new(), 48).with_auto_close(true);
+    let finish = game.forced_finish().expect("auto-close finishes");
+    assert_eq!(finish, vec![pair(1, 2), pair(0, 1)]);
+    for mv in finish {
+        assert_eq!(game.apply(mv), Ok(()));
+    }
+    assert!(game.is_won());
+}
+
+#[test]
+fn legacy_monte_carlo_save_loads_with_auto_close_off() {
+    let session = Session::new(VARIANT, 42);
+    let mut value = serde_json::to_value(session.record()).expect("record serializes");
+    value
+        .as_object_mut()
+        .expect("record object")
+        .remove("options");
+    let record: crate::session::SessionRecord =
+        serde_json::from_value(value).expect("legacy record parses");
+    let restored = Session::restore(record).expect("legacy record restores");
+    assert!(!restored.options().monte_carlo_auto_close);
+    assert!(!restored.options().nestor_reserve_row);
 }

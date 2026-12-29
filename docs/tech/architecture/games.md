@@ -243,11 +243,16 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi { /* exhaustive match 
 | `GolfWrap` | `golf_wrap` (`false`, `true`) | `golf_wrap` | `not_adjacent`, `adjacent` | –, `golf_wrap` |
 | `GolfKingStops` | `golf_king_stops` (`false`, `true`) | `golf_king_stops` | `queen_follows`, `nothing_follows` | –, `golf_king_stops` |
 | `TriPeaksNoWrap` | `tripeaks_no_wrap` (`false`, `true`) | `tripeaks_wrap` | `adjacent`, `not_adjacent` | –, `tripeaks_no_wrap` |
+| `CanfieldDrawOne` | `canfield_draw_one` (`false`, `true`) | `canfield_draw_one` | `draw_three`, `draw_one` | –, `canfield_draw_one` |
+| `CanfieldPartialMove` | `canfield_partial_move` (`false`, `true`) | `canfield_partial_move` | `whole_column`, `partial_column` | –, `canfield_partial_move` |
+| `BelleLucieMerci` | `belle_lucie_merci` (`false`, `true`) | `belle_lucie_merci` | `merci_off`, `merci_on` | –, `belle_lucie_merci` |
+| `MonteCarloAutoClose` | `monte_carlo_auto_close` (`false`, `true`) | `monte_carlo_auto_close` | `gaps_manual`, `gaps_auto` | –, `monte_carlo_auto_close` |
+| `NestorReserveRow` | `nestor_reserve_row` (`false`, `true`) | `nestor_reserve_row` | `reserve_all_open`, `reserve_last_only` | –, `nestor_reserve_row` |
 
 ### Settings and header from the definitions (P8-84b and c)
 
 - `Field::GameOption(OptionId)` takes the place of `GameOptionField`, which goes together with its lists of values.
-- The rows of the Rules tab are the definitions of all games in the order of `Variant::ALL`, each option once. That is today's order; a test pins the seven.
+- The rows of the Rules tab are the definitions of all games in the order of `Variant::ALL`, each option once.
 - The next value is `(index + 1) % count` and the previous one `(index + count - 1) % count`, applied with `OptionDef::apply`. The order of the definitions is the order the tab steps through today.
 - The header asks the options of the variant on the table and shows `header_keys[index]` when there is one, so an option of another game can never appear.
 
