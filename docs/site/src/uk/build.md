@@ -22,13 +22,13 @@
 **Linux і macOS** (`--check` і `--list` перевірено в CI; `--install` ще не перевірено):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` і `--list` перевірено у Windows; `--install` ще не перевірено):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Заміни `--list` на `--install`, щоб установити відсутні залежності й зібрати програму.

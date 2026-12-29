@@ -24,13 +24,13 @@ som `--list`.
 **Linux och macOS** (`--check` och `--list` verifierade i CI; `--install` inte verifierat ännu):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` och `--list` verifierade på Windows; `--install` inte verifierat ännu):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Ersätt `--list` med `--install` för att installera saknade beroenden och bygga.

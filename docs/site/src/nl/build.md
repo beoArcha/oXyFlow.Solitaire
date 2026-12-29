@@ -24,13 +24,13 @@ Zonder modusvlag vraagt een interactieve terminal welke modus je wilt; een niet-
 **Linux en macOS** (`--check` en `--list` gecontroleerd in CI; `--install` nog niet gecontroleerd):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` en `--list` gecontroleerd op Windows; `--install` nog niet gecontroleerd):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Vervang `--list` door `--install` om ontbrekende afhankelijkheden te installeren en te bouwen.

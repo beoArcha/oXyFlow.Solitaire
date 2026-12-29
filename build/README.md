@@ -22,13 +22,13 @@ Open a terminal and run the check command for your system. Nothing is installed 
 **Linux, macOS, or FreeBSD:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 If you already downloaded this repository, run `sh build/install.sh --check` or `.\build\install.ps1 --check` instead.

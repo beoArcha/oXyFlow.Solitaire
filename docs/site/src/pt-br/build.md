@@ -23,13 +23,13 @@ Sem uma flag de modo, um terminal interativo pergunta qual modo usar; uma execu�
 **Linux e macOS** (`--check` e `--list` verificados no CI; `--install` ainda não verificado):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` e `--list` verificados no Windows; `--install` ainda não verificado):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Troque `--list` por `--install` para instalar as dependências ausentes e compilar.

@@ -22,13 +22,13 @@ Tanpa opsi mode, terminal interaktif bertanya mode mana yang dipakai; eksekusi n
 **Linux dan macOS** (`--check` dan `--list` diverifikasi di CI; `--install` belum diverifikasi):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` dan `--list` diverifikasi di Windows; `--install` belum diverifikasi):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Ganti `--list` dengan `--install` untuk memasang dependensi yang hilang dan membangun.

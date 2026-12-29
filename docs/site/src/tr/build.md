@@ -23,13 +23,13 @@ gibi davranır.
 **Linux ve macOS** (`--check` ve `--list` CI'da doğrulandı; `--install` henüz doğrulanmadı):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` ve `--list` Windows'ta doğrulandı; `--install` henüz doğrulanmadı):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Eksik bileşenleri kurmak ve derlemek için `--list` yerine `--install` yazın.

@@ -22,13 +22,13 @@ Bez příznaku režimu se interaktivní terminál zeptá, který režim použít
 **Linux a macOS** (`--check` a `--list` ověřené v CI; `--install` zatím neověřeno):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` a `--list` ověřené ve Windows; `--install` zatím neověřeno):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Nahraďte `--list` za `--install`, aby se nainstalovaly chybějící závislosti a hra se sestavila.

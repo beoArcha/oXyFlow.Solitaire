@@ -20,13 +20,13 @@ Sans option de mode, un terminal interactif demande quel mode utiliser ; une ex�
 **Linux et macOS** (`--check` et `--list` vérifiés en CI ; `--install` pas encore vérifié) :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.sh | sh -s -- --list
+curl -fsSL https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.sh | sh -s -- --list
 ```
 
 **Windows (PowerShell)** (`--check` et `--list` vérifiés sous Windows ; `--install` pas encore vérifié) :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/main/build/install.ps1))) --list
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/beoArcha/oXyFlow.Solitaire/release/build/install.ps1))) --list
 ```
 
 Remplace `--list` par `--install` pour installer les dépendances manquantes et compiler.
