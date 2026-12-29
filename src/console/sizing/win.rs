@@ -67,6 +67,8 @@ const GENERIC_READ_WRITE: u32 = 0xC000_0000;
 const FILE_SHARE_READ_WRITE: u32 = 0x0000_0003;
 const OPEN_EXISTING: u32 = 3;
 const ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 = 0x0004;
+const INVALID_HANDLE_VALUE: *mut c_void = (-1_isize) as *mut c_void;
+const ABSOLUTE_WINDOW_RECT: i32 = 1;
 const CONOUT: [u16; 8] = [
     b'C' as u16,
     b'O' as u16,
@@ -123,7 +125,7 @@ pub(super) fn query_console() -> Option<ConsoleHandle> {
             std::ptr::null_mut(),
         )
     };
-    if raw.is_null() || raw == (-1_isize as *mut c_void) {
+    if raw.is_null() || raw == INVALID_HANDLE_VALUE {
         tracing::debug!("the active console output handle is not available");
         return None;
     }
@@ -224,7 +226,8 @@ pub(super) fn apply_window_size(
         bottom: target_y - 1,
     };
     // SAFETY: `handle` keeps `stdout.0` open; `rect` is a SMALL_RECT that outlives the call and fits within `safe_buffer`.
-    let accepted = unsafe { SetConsoleWindowInfo(handle.stdout.0, 1, &rect) } != 0;
+    let accepted =
+        unsafe { SetConsoleWindowInfo(handle.stdout.0, ABSOLUTE_WINDOW_RECT, &rect) } != 0;
     let refusal = (!accepted).then(std::io::Error::last_os_error);
     let resized = accepted && window_size(handle.stdout.0) == Some(target);
     if !resized && !resize_with_vt(handle.stdout.0, target) {

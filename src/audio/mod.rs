@@ -40,15 +40,12 @@ use clock::PieceClock;
 
 #[cfg(feature = "audio")]
 const DEFAULT_STYLE: &str = "default";
-#[cfg(any(feature = "audio", test))]
-const SCENE_IN_GAME: &str = "in-game";
-#[cfg(any(feature = "audio", test))]
-const SCENE_MAIN_MENU: &str = "main-menu";
 /// Time a whole piece may take beyond its length. An audition fades out just before its limit, so
 /// the limit lies after the last note has died away.
 #[cfg(feature = "audio")]
 const PIECE_MARGIN: Duration = Duration::from_secs(1);
-/// Sample rate the library is loaded at when no device names one; the lengths do not depend on it.
+/// Sample rate in hertz used to load the embedded library when no device names one; piece lengths
+/// do not depend on it.
 #[cfg(feature = "dev-bridge")]
 const SIMULATED_SAMPLE_RATE: u32 = 44_100;
 const TAG_IN_GAME: &str = "in-game";
@@ -65,8 +62,8 @@ pub fn create(caps: &TerminalCaps) -> Box<dyn Audio> {
     create_with_seed(caps, 0)
 }
 
-/// The audio for this session with an injected `music_seed` for the playlist RNG, separate from
-/// deal seeds (T-54).
+/// The audio for this session with an injected `music_seed` for the playlist RNG, kept separate
+/// from deal seeds.
 pub fn create_with_seed(caps: &TerminalCaps, music_seed: u64) -> Box<dyn Audio> {
     if caps.remote {
         return silent(AudioStatus::RemoteSession);
@@ -188,9 +185,9 @@ pub(crate) const fn desired_scene(
     has_main_menu: bool,
 ) -> Option<&'static str> {
     match (in_game, menu_music_enabled) {
-        (true, _) => Some(SCENE_IN_GAME),
-        (false, true) if has_main_menu => Some(SCENE_MAIN_MENU),
-        (false, true) => Some(SCENE_IN_GAME),
+        (true, _) => Some(TAG_IN_GAME),
+        (false, true) if has_main_menu => Some(TAG_MAIN_MENU),
+        (false, true) => Some(TAG_IN_GAME),
         (false, false) => None,
     }
 }
@@ -290,15 +287,10 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
     }
 
     fn sync_pieces(&mut self) {
-        let library = self.player.library().cloned();
-        let unchanged = match (&self.pieces_library, &library) {
-            (Some(cached), Some(live)) => Arc::ptr_eq(cached, live),
-            (None, None) => true,
-            _ => false,
-        };
-        if unchanged {
+        if !self.library_changed() {
             return;
         }
+        let library = self.player.library().cloned();
         self.pieces = library.as_deref().map_or_else(Vec::new, translate_pieces);
         self.pieces_library = library;
     }
@@ -306,7 +298,7 @@ impl<S: AudioStream + 'static> RunnerAudio<S> {
     fn has_main_menu(&self) -> bool {
         self.player
             .library()
-            .is_some_and(|lib| lib.tag(SCENE_MAIN_MENU).is_some())
+            .is_some_and(|lib| lib.tag(TAG_MAIN_MENU).is_some())
     }
 
     fn sync_scene(&mut self) {

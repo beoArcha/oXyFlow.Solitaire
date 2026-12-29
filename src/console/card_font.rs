@@ -1,26 +1,29 @@
-//! The oXySol font in the classic Windows console (D-06, P5-02). The game never installs the font; it
-//! only asks the console to use `oXySol Mono` when the player turned the option on. The check is
-//! the read-back of the face: the console accepts a face that is not registered without complaint
-//! and keeps another font, so the face is set, read again and compared. A font that is not in use
+//! The oXySol font in the classic Windows console. The game never installs the font; it only asks
+//! the console to use `oXySol Mono` when the player turns the option on. The check is the
+//! read-back of the face: the console accepts a face that is not registered without complaint and
+//! keeps another font, so the face is set, read again and compared. A font that is not in use
 //! afterwards is put back and reported as not registered. The size is never changed.
 
-use super::font::{Console, FontInfo};
+use super::font::{Console, FontInfo, LF_FACESIZE};
 use oxysol_tui::app::CardFontState;
 
 /// The family name of the card font.
 pub const CARD_FACE: &str = "oXySol Mono";
 
-/// The face as the 32 UTF-16 units of `CONSOLE_FONT_INFOEX`, ended by a zero unit.
-pub fn face_units(name: &str) -> [u16; 32] {
-    let mut face = [0_u16; 32];
-    for (slot, unit) in face.iter_mut().zip(name.encode_utf16().take(31)) {
+/// The face as the UTF-16 units of `CONSOLE_FONT_INFOEX`, ended by a zero unit.
+pub fn face_units(name: &str) -> [u16; LF_FACESIZE] {
+    let mut face = [0_u16; LF_FACESIZE];
+    for (slot, unit) in face
+        .iter_mut()
+        .zip(name.encode_utf16().take(LF_FACESIZE - 1))
+    {
         *slot = unit;
     }
     face
 }
 
 /// The text of a face, up to its first zero unit.
-pub fn face_name(face: &[u16; 32]) -> String {
+pub fn face_name(face: &[u16; LF_FACESIZE]) -> String {
     let units: Vec<u16> = face.iter().copied().take_while(|unit| *unit != 0).collect();
     String::from_utf16_lossy(&units)
 }
