@@ -1,7 +1,21 @@
 # Phase 11 (0.10) — Repairs after the release, and the seasons of one language
 
 Goal: repair what the reviews of phase 10 and the players find after the stable 0.9 release, and give each of the sixteen languages its own season
-(decisions T-113 and T-119). The cards of the repairs are written by O-273 at the end of phase 10; the cards of the seasons are below.
+(decisions T-113 and T-119). The cards of the repairs are written by O-273 at the end of phase 10; the cards of the seasons
+and one small repair are below.
+
+## Small repairs known before the release
+
+### O-291 — The description of every game fits the menu
+
+- **Owner:** Small
+- **Priority:** P3. Found by O-276, moved to this phase by the owner on 2026-12-29.
+- **Depends on:** O-276
+- **Files:** `locales/*/menu.toml`, tests
+- **Problem:** some descriptions under Choose a game are too long for a window of 100 columns. By their length: Monte Carlo Thirteens in every language but Japanese and
+  Chinese (89 to 125 characters), and in several languages Canfield, La Belle Lucie, Wasp, Three Blind Mice, Golf and others.
+- **Scope:** look first which ones are cut off on the screen, then shorten those; the full rules stay on the page How to play.
+- **Acceptance:** a test shows that the description of every game is drawn whole at 100 × 30, in all sixteen languages.
 
 ## Seasons of one language
 

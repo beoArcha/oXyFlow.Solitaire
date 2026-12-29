@@ -209,7 +209,7 @@ A throwaway search over 200 random deals of each game, with all cards known and 
 - **Depends on:** O-195 (the pair rule)
 - **Files:** as in `docs/tech/architecture/games.md`, section 7, locales, tests
 - **Scope:** only what differs: another board, columns and four single cards, no stock and nothing to close.
-- **Pull requests:** **a** (done, #952) engine with a deal that puts no rank twice in a column, the same for the same seed on every system; **b** board, texts, rules page and scenario.
+- **Pull requests:** **a** (done, #952) engine with a deal that puts no rank twice in a column, the same for the same seed on every system; **b** (done, #967) board, texts, rules page and scenario.
 - **Acceptance:** 10,000 seeds deal without a rank twice in a column and without a deal that never ends; golden deal, playout, pictures.
 
 ### O-277 — The options of the Monte Carlo family
@@ -1051,9 +1051,8 @@ only what is special to it.
 - **Days:** 7 December – 6 January
 - **Pictures:** snowman, Christmas tree, bauble, snowflake, fireworks, present
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Special:** it has its 8 pieces, 2 menu pieces, 2 themes, a card back and 2 wins already. Missing are 2 more wins, the variants of the back for both
-  themes, and that the game draws its six pictures, which are in the fonts already.
-- **Progress:** sketches agreed (two chosen wins: *The Snowman's Bow* with Tchaikovsky's *March* from *The Nutcracker*, and *Skaters on the Pond* with Waldteufel's *Les Patineurs*); season pictures in Settings and Main Menu plus `*` card-back tile pushed on `feat/O-235-season-pictures`, and *The Snowman's Bow* win pushed on `feat/O-235-snowmans-bow` (no PRs yet); *Skaters on the Pond*, owner review pictures/WAVs and closing step remain.
+- **Pull requests (done):** the season pictures in the settings and the main menu, with the card back in both variants (#959); the win *The Snowman's Bow* with the *March* from *The Nutcracker*
+  (#960); the win *Skaters on the Pond* with Waldteufel's *Les Patineurs* (#962); tests that the season has all its parts and four wins (#963).
 - **Acceptance:** as in "Every season".
 
 ### O-236 — Season: Día de Muertos
@@ -1263,6 +1262,7 @@ only what is special to it.
 - **Problem:** the installers bring oXySol Mono and oXySol Symbols, but the hint for Windows Terminal in the settings and the pages of the site about looks and about
   removing the game speak of oXySol Mono only.
 - **Scope:** say which font is for what: Mono for the classic console and as a whole font, Symbols behind a font of the player. The names of the fonts are not translated.
+- **Pull request (done):** #966
 - **Acceptance:** each place names the fonts it means, in all sixteen languages; the texts fit at 100 × 30; the tests of the site pass.
 
 ### O-287 — Words that differ between the screens of one language
@@ -1287,6 +1287,7 @@ only what is special to it.
 - **Files:** `crates/tui/build.rs`, tests
 - **Problem:** the backs of 24 seasons are drawn before their season cards start, so every build prints a warning for each folder without a `style.toml`.
 - **Scope:** a folder that holds only `glyphs/` is skipped in silence; a folder with other files and without a `style.toml` still warns.
+- **Pull request (done):** #965
 - **Acceptance:** a build of `main` prints no such warning, and a test covers both cases.
 
 ### O-289 — A build from source accepts a newer Rust and prints no warnings of Cargo
