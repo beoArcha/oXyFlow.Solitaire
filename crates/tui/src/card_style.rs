@@ -15,8 +15,11 @@ use crate::settings::defaults::cards::{BACK_STYLE, FRONT_STYLE};
 use crate::theme::Token;
 
 mod manifest;
+mod seasons;
 #[cfg(test)]
 mod tests;
+
+pub use seasons::{LoadedSeasons, PICTURE_WIDTH, SeasonPicture, SeasonPictures};
 
 mod embedded {
     include!(concat!(env!("OUT_DIR"), "/card_styles.rs"));

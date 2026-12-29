@@ -177,3 +177,129 @@ fn a_click_on_each_button_answers() {
         );
     }
 }
+
+#[test]
+fn the_question_border_draws_the_season_pictures_when_it_begins_and_when_it_ends() {
+    use crate::card_style::SeasonPictures;
+    use crate::glyphs::GlyphMode;
+
+    let pictures = SeasonPictures::embedded();
+    for mode in [GlyphMode::Font, GlyphMode::Unicode, GlyphMode::Ascii] {
+        let strip = pictures.strip(SEASONS[0].pictures, mode, "  ");
+        for (on, date) in [(false, "2026-12-07"), (true, "2027-01-07")] {
+            let settings = Settings {
+                glyph_mode: mode,
+                font_confirmed: mode == GlyphMode::Font,
+                low_vision_offered: true,
+                ..Settings::default()
+            };
+            let storage = MemoryStorage {
+                settings: Some(settings.with_season(&SEASONS[0], on)),
+                ..MemoryStorage::new()
+            };
+            let day = Date::parse(date).expect("date");
+            let mut dated = Harness::dated(storage, &Rc::new(Cell::new(day.unix_ms())), Zone::Utc);
+            let text = dated.text();
+            assert!(
+                text.contains(&strip),
+                "{mode:?} on={on}: missing {strip:?} in\n{text}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_logo_flanks_show_only_while_a_season_is_on_and_follow_the_last_season_turned_on() {
+    use super::season_art::logo_flanks;
+    use crate::card_style::SeasonPictures;
+    use crate::glyphs::GlyphMode;
+    use crate::settings::seasons::{Day, Season, SeasonScope};
+    use crate::test_support::{PLAIN, TRUE_COLOR};
+
+    let pictures = SeasonPictures::embedded();
+    for (mode, caps) in [
+        (GlyphMode::Font, TRUE_COLOR),
+        (GlyphMode::Unicode, TRUE_COLOR),
+        (GlyphMode::Ascii, PLAIN),
+    ] {
+        let (left, right) = (
+            pictures.strip(&SEASONS[0].pictures[..3], mode, "  "),
+            pictures.strip(&SEASONS[0].pictures[3..], mode, "  "),
+        );
+        let base = Settings {
+            glyph_mode: mode,
+            font_confirmed: mode == GlyphMode::Font,
+            low_vision_offered: true,
+            ..Settings::for_caps(&caps)
+        };
+        let mut off = Harness::with(
+            MemoryStorage {
+                settings: Some(base.clone()),
+                ..MemoryStorage::new()
+            },
+            caps,
+            100,
+            30,
+        );
+        let off_text = off.text();
+        assert!(!off_text.contains(&left), "{mode:?}: off drew left flank");
+        assert!(!off_text.contains(&right), "{mode:?}: off drew right flank");
+
+        let mut on = Harness::with(
+            MemoryStorage {
+                settings: Some(base.with_season(&SEASONS[0], true)),
+                ..MemoryStorage::new()
+            },
+            caps,
+            100,
+            30,
+        );
+        let on_text = on.text();
+        assert!(
+            on_text.contains(&left),
+            "{mode:?}: on missed left flank\n{on_text}"
+        );
+        assert!(
+            on_text.contains(&right),
+            "{mode:?}: on missed right flank\n{on_text}"
+        );
+    }
+
+    const OTHER: Season = Season {
+        id: "spooky_season",
+        name_key: "settings.season.winter_holidays",
+        first: Day { month: 10, day: 20 },
+        last: Day { month: 10, day: 31 },
+        scope: SeasonScope::International,
+        pictures: &[
+            "seasons/spooky-season/pumpkin",
+            "seasons/spooky-season/ghost",
+            "seasons/spooky-season/bat",
+            "seasons/spooky-season/spider-web",
+        ],
+        changes: &[],
+    };
+    let two = [SEASONS[0], OTHER];
+    let first_then_second = Settings::default()
+        .with_season(&two[0], true)
+        .with_season(&two[1], true);
+    let second_then_first = Settings::default()
+        .with_season(&two[1], true)
+        .with_season(&two[0], true);
+    let expected_other = (
+        pictures.strip(&OTHER.pictures[..2], GlyphMode::Unicode, "  "),
+        pictures.strip(&OTHER.pictures[2..], GlyphMode::Unicode, "  "),
+    );
+    let expected_winter = (
+        pictures.strip(&SEASONS[0].pictures[..3], GlyphMode::Unicode, "  "),
+        pictures.strip(&SEASONS[0].pictures[3..], GlyphMode::Unicode, "  "),
+    );
+    assert_eq!(
+        logo_flanks(&first_then_second.seasons, &two, GlyphMode::Unicode),
+        Some(expected_other)
+    );
+    assert_eq!(
+        logo_flanks(&second_then_first.seasons, &two, GlyphMode::Unicode),
+        Some(expected_winter)
+    );
+}

@@ -104,6 +104,15 @@ impl Seasons {
         on
     }
 
+    /// The season of `list` that is on and was turned on last, matching the theme and card back.
+    pub(crate) fn active_last<'a>(&self, list: &'a [Season]) -> Option<&'a Season> {
+        list.iter()
+            .filter_map(|season| Some((season, self.0.get(season.id)?)))
+            .filter(|(_, state)| state.is_on())
+            .max_by_key(|(_, state)| state.turn)
+            .map(|(season, _)| season)
+    }
+
     /// Notes that the player changed `setting`: the seasons that are on leave it alone from now on.
     pub(super) fn note_change(&mut self, setting: &str) {
         for state in self.0.values_mut().filter(|state| state.is_on()) {

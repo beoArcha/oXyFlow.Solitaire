@@ -38,6 +38,12 @@ fn embed() -> io::Result<()> {
         "pub static CODEPOINTS: &str = include_str!({:?});\n",
         registry.to_string_lossy()
     ));
+    let season_plain = cards.join("seasons").join("plain.toml");
+    println!("cargo:rerun-if-changed={}", season_plain.display());
+    table.push_str(&format!(
+        "pub static SEASON_PLAIN: &str = include_str!({:?});\n",
+        season_plain.to_string_lossy()
+    ));
     let out_dir = PathBuf::from(env::var("OUT_DIR").map_err(io::Error::other)?);
     fs::write(out_dir.join(TABLE), table)
 }

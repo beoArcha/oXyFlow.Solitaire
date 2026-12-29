@@ -13,6 +13,7 @@ use super::options::{Field, SeasonField, SoundField};
 use super::plan::SCROLLBAR_COLUMNS;
 use super::reset::is_changed;
 use super::season_columns::{self, Columns};
+use super::season_rows::lead_picture_width;
 use super::sound_rows::SLIDER_ROWS;
 use super::tab_lines::{Heading, TabLine, TabLines};
 use super::tabs::Tab;
@@ -73,11 +74,12 @@ pub(super) fn is_unavailable_field(field: Field, ctx: &ViewCtx<'_>) -> bool {
     is_unavailable(field, ctx.audio_status.is_ready(), ctx.font)
 }
 
-const fn row_space(columns: u16, track_width: u16, ctx: &ViewCtx<'_>) -> RowSpace {
+fn row_space(columns: u16, track_width: u16, ctx: &ViewCtx<'_>) -> RowSpace {
     RowSpace {
         columns,
         facts: ctx.font,
         unicode: ctx.glyphs.unicode,
+        glyph_mode: ctx.glyphs.mode(),
         track_width,
     }
 }
@@ -124,7 +126,7 @@ fn row_width(
     ctx: &ViewCtx<'_>,
 ) -> u16 {
     let name = t(field.label_key());
-    let name_width = text_width(&name);
+    let name_width = text_width(&name) + lead_picture_width(field);
     let leaders =
         u16::try_from(leaders_width(widest_label, name_width, field.indent())).unwrap_or(u16::MAX);
     let label_segment = u16::try_from(field.indent() + name_width)

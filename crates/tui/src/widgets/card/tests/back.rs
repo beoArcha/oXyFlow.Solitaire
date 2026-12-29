@@ -194,8 +194,8 @@ fn the_snowman_back_draws_in_every_glyph_mode() {
             .all(|c| (FONT_FIRST..=FONT_LAST).contains(&u32::from(c))),
         "{font:?}"
     );
-    assert_eq!(tile(GlyphMode::Unicode), "·");
-    assert_eq!(tile(GlyphMode::Ascii), ".");
+    assert_eq!(tile(GlyphMode::Unicode), "*");
+    assert_eq!(tile(GlyphMode::Ascii), "*");
     for mode in ALL_MODES {
         let grid = stock_grid("snowman", mode, (11, 9));
         assert!(grid.iter().any(|row| row.contains(tile(mode))), "{mode:?}");

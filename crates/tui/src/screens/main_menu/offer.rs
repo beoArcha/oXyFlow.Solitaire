@@ -2,8 +2,11 @@
 //! start, then a season that begins or is over. The box itself is in `banner.rs`.
 
 use super::banner::{BannerButton, BannerText};
+use super::season_art::PICTURE_GAP;
 use super::{MainMenu, MenuFocus, Stage};
 use crate::action::MenuCommand;
+use crate::card_style::SeasonPictures;
+use crate::glyphs::GlyphMode;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
 use crate::screens::settings::{changes_text, last_day_text};
@@ -18,15 +21,16 @@ pub(super) enum Offer {
 }
 
 impl Offer {
-    pub(super) fn text(self) -> BannerText {
+    pub(super) fn text(self, mode: GlyphMode) -> BannerText {
         match self {
             Offer::LowVision => BannerText {
+                title_strip: None,
                 prompt: t("menu.low_vision.prompt").into_owned(),
                 detail: None,
                 yes: t("menu.low_vision.yes").into_owned(),
                 not_now: t("menu.low_vision.not_now").into_owned(),
             },
-            Offer::Season(due) => season_text(due),
+            Offer::Season(due) => season_text(due, mode),
         }
     }
 
@@ -39,7 +43,7 @@ impl Offer {
     }
 }
 
-fn season_text(due: SeasonDue) -> BannerText {
+fn season_text(due: SeasonDue, mode: GlyphMode) -> BannerText {
     let (prompt, detail, yes, not_now) = match due.moment {
         SeasonMoment::Begins => (
             "menu.season.begins",
@@ -55,7 +59,10 @@ fn season_text(due: SeasonDue) -> BannerText {
         ),
     };
     let key = primary_key(MenuCommand::AcceptSeason).unwrap_or_default();
+    let strip = SeasonPictures::embedded().strip(due.season.pictures, mode, PICTURE_GAP);
+    let title_strip = (!strip.is_empty()).then(|| format!(" {strip} "));
     BannerText {
+        title_strip,
         prompt: tf(
             prompt,
             &[

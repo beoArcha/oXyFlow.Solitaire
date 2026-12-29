@@ -13,6 +13,7 @@ mod items;
 mod offer;
 mod render;
 mod resume;
+mod season_art;
 mod seed;
 mod seed_levels;
 mod seed_played;

@@ -610,3 +610,52 @@ fn every_style_name_and_suit_name_is_a_localized_key_in_every_locale() {
     }
     set_locale(Locale::EnUs);
 }
+
+#[test]
+fn embedded_season_pictures_load_without_problems_in_every_glyph_mode() {
+    let loaded = SeasonPictures::load(embedded::SEASON_PLAIN, embedded::CODEPOINTS);
+    assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+    for season in crate::settings::seasons::SEASONS {
+        assert!(!season.pictures.is_empty(), "{}", season.id);
+        for key in season.pictures {
+            let font = loaded.pictures.get(key, GlyphMode::Font).expect(key);
+            let unicode = loaded.pictures.get(key, GlyphMode::Unicode).expect(key);
+            let ascii = loaded.pictures.get(key, GlyphMode::Ascii).expect(key);
+            assert_eq!(font.chars().count(), PICTURE_WIDTH, "{key}");
+            assert!(
+                font.chars()
+                    .all(|ch| (SEASON_FIRST..=SEASON_LAST).contains(&u32::from(ch))),
+                "{key}: {font:?}"
+            );
+            assert_eq!(unicode.chars().count(), PICTURE_WIDTH, "{key}");
+            assert_eq!(ascii.chars().count(), PICTURE_WIDTH, "{key}");
+        }
+    }
+}
+
+#[test]
+fn malformed_season_pictures_are_rejected_and_reported() {
+    let bad = r#"
+[pictures."seasons/test/wide"]
+unicode = "☺•!"
+ascii = "8."
+
+[pictures."seasons/test/non_ascii"]
+unicode = "☺•"
+ascii = "☺•"
+"#;
+    let loaded = SeasonPictures::load(bad, REGISTRY);
+    assert_eq!(loaded.problems.len(), 2);
+    assert!(
+        loaded
+            .pictures
+            .get("seasons/test/wide", GlyphMode::Unicode)
+            .is_none()
+    );
+    assert!(
+        loaded
+            .pictures
+            .get("seasons/test/non_ascii", GlyphMode::Ascii)
+            .is_none()
+    );
+}

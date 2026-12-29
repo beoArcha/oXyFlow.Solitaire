@@ -43,6 +43,8 @@ const ASCII_BORDER: border::Set<'static> = border::Set {
 /// What the banner says.
 #[derive(Debug)]
 pub(super) struct BannerText {
+    /// Optional strip of season pictures centred on the top border.
+    pub(super) title_strip: Option<String>,
     pub(super) prompt: String,
     /// More words under the question.
     pub(super) detail: Option<String>,
@@ -251,6 +253,13 @@ impl Banner {
             block.border_type(ctx.glyphs.border)
         } else {
             block.border_set(ASCII_BORDER)
+        };
+        let block = match text.title_strip.as_deref() {
+            Some(strip) if width_of(strip).saturating_add(WORDS_MARGIN * 2) <= width => block
+                .title_top(
+                    Line::styled(strip, ctx.theme.style(Token::Accent, Token::Surface)).centered(),
+                ),
+            _ => block,
         };
         frame.render_widget(block, box_rect);
         let inner = box_rect.inner(Margin::new(1, 1));
