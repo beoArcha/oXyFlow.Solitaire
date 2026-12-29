@@ -47,6 +47,7 @@ mouse_scorpion = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dub
 mouse_yukon = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. În Paciența australiană, clic pe pachet ca să tragi o carte."
 mouse_belle_lucie = "Cu mouse-ul: clic pe o carte, apoi clic pe destinația ei; dublu clic trimite o carte la cea mai bună destinație. Dă clic pe locul de reîmpărțire ca să împarți din nou evantaiele."
 mouse_monte_carlo = "Cu mouse-ul: clic pe o carte, apoi pe una care face pereche cu ea; dublu clic elimină perechea când există o singură opțiune, iar în Monte Carlo 13 un rege pleacă dintr-un clic. Monte Carlo și Monte Carlo 13: dă clic pe pachet sau pe butonul Compactează ca să compactezi cărțile."
+mouse_monte_carlo_auto_close = "Cu mouse-ul: clic pe o carte, apoi pe una care face pereche cu ea; dublu clic elimină perechea când există o singură opțiune, iar în Monte Carlo 13 un rege pleacă dintr-un clic."
 
 [klondike]
 goal = "Mută toate cele 52 de cărți pe cele patru fundații. Fiecare fundație se construiește în sus pe culoare, de la as la rege."
@@ -213,11 +214,15 @@ tips_2 = "Blocat? Apasă {hint} pentru un indiciu, sau {undo} pentru a anula o m
 goal = "Elimină toate cele 52 de cărți în perechi. Monte Carlo elimină perechi de același rang; Monte Carlo 13 elimină perechi care însumează 13 și un rege singur. Nestor elimină perechi de același rang care nu trebuie să fie vecine."
 layout_1 = "Monte Carlo și Monte Carlo 13: douăzeci și cinci de cărți cu fața în sus formează o grilă 5x5. Restul de 27 de cărți așteaptă cu fața în jos în pachet."
 layout_2 = "Monte Carlo și Monte Carlo 13: perechile eliminate se adună în grămada de eliminate de lângă grilă. Nu există grămadă de cărți întoarse, iar pachetul are o singură tură."
+layout_3_reserve_row = "Nestor are altă masă: opt coloane de câte șase cărți cu fața în sus, fără rang repetat într-o coloană, iar deasupra patru cărți de rezervă în rând (doar ultima rămasă este liberă). Nu există pachet."
 layout_3 = "Nestor are altă masă: opt coloane de câte șase cărți cu fața în sus, fără rang repetat într-o coloană, iar deasupra patru cărți de rezervă. Nu există pachet."
 moves_1 = "În Monte Carlo, alege o carte vecină de același rang pentru a le elimina pe amândouă. În Monte Carlo 13, alege o carte vecină astfel încât valorile să însumeze 13; un rege se elimină singur cu o singură alegere. Cărțile se ating pe orizontală, pe verticală și pe diagonală la colț."
+moves_2_auto_close = "Monte Carlo și Monte Carlo 13: cărțile se compactează automat imediat după ce elimini fiecare pereche."
 moves_2 = "Monte Carlo și Monte Carlo 13: oricând după ce ai eliminat cel puțin o pereche, apasă {stock} sau dă clic pe pachet ori pe butonul Compactează pentru a compacta cărțile."
 moves_3 = "Monte Carlo și Monte Carlo 13: compactarea mută cărțile rămase în ordinea citirii (de la stânga la dreapta, rând cu rând) și umple locurile goale de la final din pachet."
+moves_4_auto_close = "Monte Carlo și Monte Carlo 13: după ce pachetul se golește, cărțile se compactează în continuare automat după fiecare pereche, până elimini toate cele 52 sau nu mai există perechi vecine."
 moves_4 = "Monte Carlo și Monte Carlo 13: după ce pachetul se golește poți compacta în continuare cărțile rămase ca să le apropii, până elimini toate cele 52 sau nu mai există perechi vecine."
+moves_5_reserve_row = "În Nestor, alege oricare două cărți libere de același rang: ultima carte a unei coloane sau ultima carte de rezervă rămasă. Nu trebuie să fie vecine și nu e nimic de compactat."
 moves_5 = "În Nestor, alege oricare două cărți libere de același rang: ultima carte a unei coloane sau o carte de rezervă. Nu trebuie să fie vecine și nu e nimic de compactat."
 tips_1 = "Înainte să compactezi, verifică dacă eliminarea încă unei perechi va aduce altă pereche alături după deplasare."
 tips_2 = "În Monte Carlo, când se ating trei cărți de același rang, alege perechea care lasă a treia carte lângă alta de același rang după compactare."

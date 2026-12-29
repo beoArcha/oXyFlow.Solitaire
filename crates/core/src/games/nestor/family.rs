@@ -5,9 +5,18 @@
 use super::Nestor;
 use crate::game::{
     Facts, FoundationOrder, Game, GameFamily, GameOptions, GameRules, NestorRules, OptionDef,
-    PyramidKind, SINGLE_DECK_SIZE, StockKind,
+    OptionId, PyramidKind, SINGLE_DECK_SIZE, StockKind,
 };
 use crate::solver_models::recipe::SolverRecipe;
+
+const RESERVE_ROW: OptionDef = OptionDef::bool(
+    OptionId::NestorReserveRow,
+    "nestor_reserve_row",
+    |o| o.nestor_reserve_row,
+    |o, on| o.nestor_reserve_row = on,
+);
+
+const OPTIONS: &[OptionDef] = &[RESERVE_ROW];
 
 impl GameRules for NestorRules {
     fn family(&self) -> GameFamily {
@@ -35,11 +44,11 @@ impl GameRules for NestorRules {
     }
 
     fn options(&self) -> &'static [OptionDef] {
-        &[]
+        OPTIONS
     }
 
-    fn deal(&self, seed: u64, _options: GameOptions) -> Box<dyn Game> {
-        Box::new(Nestor::deal(seed))
+    fn deal(&self, seed: u64, options: GameOptions) -> Box<dyn Game> {
+        Box::new(Nestor::deal(seed, options))
     }
 
     fn solver(&self) -> Option<SolverRecipe> {

@@ -9,7 +9,7 @@ use super::setup::deal_from_deck;
 use super::{COLUMN_HEIGHT, COLUMNS, FREE_CARDS, Nestor};
 use crate::card::{Card, CardId, Rank, Suit};
 use crate::deck;
-use crate::game::{Catalog, Game, GameFamily, HintKnowledge, Variant};
+use crate::game::{Catalog, Game, GameFamily, GameOptions, HintKnowledge, Variant};
 use crate::moves::{Move, MoveError};
 use crate::notation::{card_code, move_code};
 use crate::pile::PileRef;
@@ -86,7 +86,7 @@ fn format_deal(game: &Nestor) -> String {
 #[test]
 fn ten_thousand_seeds_deal_valid_boards_without_duplicate_ranks() {
     for seed in 0..10_000_u64 {
-        let game = Nestor::deal(seed);
+        let game = Nestor::deal(seed, GameOptions::DEFAULT);
         assert_valid_deal(&game, &format!("seed {seed}"));
     }
 }
@@ -164,9 +164,9 @@ fn adversarial_deck_that_sticks_the_naive_method_still_deals_cleanly() {
 
 #[test]
 fn same_seed_gives_same_deal_and_golden_deal_is_pinned() {
-    let game = Nestor::deal(42);
-    assert_eq!(game.piles(), Nestor::deal(42).piles());
-    assert_ne!(game.piles(), Nestor::deal(43).piles());
+    let game = Nestor::deal(42, GameOptions::DEFAULT);
+    assert_eq!(game.piles(), Nestor::deal(42, GameOptions::DEFAULT).piles());
+    assert_ne!(game.piles(), Nestor::deal(43, GameOptions::DEFAULT).piles());
     let actual = format_deal(&game);
     assert_eq!(actual, GOLDEN_DEAL_42, "actual:\n{actual}");
 }
@@ -423,7 +423,127 @@ fn nestor_is_offered_in_the_monte_carlo_family() {
     assert!(Catalog::STANDARD.variants().any(|v| v == Variant::Nestor));
     assert_eq!(Variant::from_slug("nestor"), Some(Variant::Nestor));
     assert!(Variant::Nestor.rules().solver().is_none());
-    assert!(Nestor::deal(42).stock_status().is_none());
-    assert!(Nestor::deal(42).redeal_status().is_none());
-    assert!(!Nestor::deal(42).is_covered(col(0)));
+    assert!(
+        Nestor::deal(42, GameOptions::DEFAULT)
+            .stock_status()
+            .is_none()
+    );
+    assert!(
+        Nestor::deal(42, GameOptions::DEFAULT)
+            .redeal_status()
+            .is_none()
+    );
+    assert!(!Nestor::deal(42, GameOptions::DEFAULT).is_covered(col(0)));
+}
+
+#[test]
+fn reserve_row_limits_reserve_to_last_remaining_card_and_undo_restores_lock() {
+    let mut columns = empty_columns();
+    columns[0].push(card(0, Suit::Clubs, Rank::Nine));
+    columns[1].push(card(1, Suit::Diamonds, Rank::Queen));
+    columns[2].push(card(2, Suit::Hearts, Rank::Nine));
+    columns[3].push(card(3, Suit::Spades, Rank::Jack));
+    let reserve = [
+        Some(card(4, Suit::Hearts, Rank::Nine)),
+        Some(card(5, Suit::Clubs, Rank::Queen)),
+        Some(card(6, Suit::Diamonds, Rank::Nine)),
+        Some(card(7, Suit::Clubs, Rank::Jack)),
+    ];
+    let open = Nestor::from_parts(columns.clone(), reserve, Vec::new());
+    let mut row = Nestor::from_parts(columns, reserve, Vec::new()).with_reserve_row(true);
+
+    for index in 0..3 {
+        assert!(!open.is_covered(free(index)));
+        assert!(row.is_covered(free(index)));
+    }
+    assert!(!row.is_covered(free(3)));
+    assert!(open.legal_moves().contains(&pair(col(0), free(0))));
+    assert!(!row.legal_moves().contains(&pair(col(0), free(0))));
+    assert_eq!(row.apply(pair(col(0), free(0))), Err(MoveError::Blocked));
+    assert_eq!(row.apply(pair(col(1), free(1))), Err(MoveError::Blocked));
+    assert_eq!(row.apply(pair(col(2), free(2))), Err(MoveError::Blocked));
+    assert_eq!(row.apply(pair(free(3), free(0))), Err(MoveError::Blocked));
+
+    assert_eq!(row.apply(pair(col(3), free(3))), Ok(()));
+    assert!(!row.is_covered(free(2)));
+    assert!(row.is_covered(free(0)));
+    assert!(row.is_covered(free(1)));
+    assert!(row.legal_moves().contains(&pair(col(2), free(2))));
+    assert_eq!(row.apply(pair(col(2), free(2))), Ok(()));
+    assert!(!row.is_covered(free(1)));
+    assert!(row.is_covered(free(0)));
+    assert_eq!(row.apply(pair(col(1), free(1))), Ok(()));
+    assert!(!row.is_covered(free(0)));
+    assert_eq!(row.apply(pair(col(0), free(0))), Ok(()));
+    assert!(row.free.iter().all(Option::is_none));
+
+    let row_opts = GameOptions {
+        nestor_reserve_row: true,
+        ..GameOptions::DEFAULT
+    };
+    let mut session = Session::with_options(Variant::Nestor, 42, row_opts);
+    let mut plain = Session::new(Variant::Nestor, 42);
+    let first_r4_move = session
+        .legal_moves()
+        .iter()
+        .copied()
+        .find(|mv| matches!(mv, Move::Remove { second: Some(s), .. } if *s == free(3)));
+    assert!(!plain.game().is_covered(free(0)));
+    assert!(session.game().is_covered(free(0)));
+    assert!(!session.game().is_covered(free(3)));
+    let move_on_open_r1 = plain
+        .legal_moves()
+        .iter()
+        .copied()
+        .find(|mv| matches!(mv, Move::Remove { second: Some(s), .. } if *s == free(0)));
+    if let Some(mv) = move_on_open_r1 {
+        assert_eq!(plain.apply(mv), Ok(()));
+        assert_eq!(session.apply(mv), Err(MoveError::Blocked));
+    }
+    if let Some(mv) = first_r4_move {
+        let opening = session.game().piles();
+        assert_eq!(session.apply(mv), Ok(()));
+        let after = session.game().piles();
+        assert!(!session.game().is_covered(free(2)));
+        assert_eq!(session.undo(), Ok(true));
+        assert_eq!(session.game().piles(), opening);
+        assert!(session.game().is_covered(free(2)));
+        assert_eq!(session.redo(), Ok(true));
+        assert_eq!(session.game().piles(), after);
+        assert!(!session.game().is_covered(free(2)));
+    }
+}
+
+#[test]
+fn pinned_seed_decides_nestor_reserve_row_move_and_saves_option() {
+    let row_opts = GameOptions {
+        nestor_reserve_row: true,
+        ..GameOptions::DEFAULT
+    };
+    let seed = 12345_u64;
+    let mv = pair(col(1), free(0));
+    let mut open = Session::new(Variant::Nestor, seed);
+    let mut row = Session::with_options(Variant::Nestor, seed, row_opts);
+    assert_eq!(open.apply(mv), Ok(()));
+    assert_eq!(row.apply(mv), Err(MoveError::Blocked));
+
+    let saved = serde_json::to_string(&row.record()).expect("record serializes");
+    let restored: crate::session::SessionRecord =
+        serde_json::from_str(&saved).expect("record parses");
+    let mut restored = Session::restore(restored).expect("record restores");
+    assert!(restored.options().nestor_reserve_row);
+    assert_eq!(restored.apply(mv), Err(MoveError::Blocked));
+    assert!(!restored.game().is_covered(free(3)));
+    assert!(restored.game().is_covered(free(0)));
+
+    let mut legacy = serde_json::to_value(row.record()).expect("record serializes");
+    legacy
+        .as_object_mut()
+        .expect("record object")
+        .remove("options");
+    let legacy: crate::session::SessionRecord =
+        serde_json::from_value(legacy).expect("legacy parses");
+    let mut legacy = Session::restore(legacy).expect("legacy restores");
+    assert!(!legacy.options().nestor_reserve_row);
+    assert_eq!(legacy.apply(mv), Ok(()));
 }

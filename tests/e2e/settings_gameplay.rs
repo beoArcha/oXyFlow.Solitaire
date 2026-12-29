@@ -37,7 +37,7 @@ const GAMEPLAY_ROWS: [&str; 10] = [
     "Possible moves",
 ];
 
-const OPTION_ROWS: [&str; 10] = [
+const OPTION_ROWS: [&str; 12] = [
     "Stock passes",
     "Empty column takes",
     "Dealing a row",
@@ -48,6 +48,8 @@ const OPTION_ROWS: [&str; 10] = [
     "Stock draw",
     "Column moves",
     "Extra move (merci)",
+    "Gaps in grid",
+    "Reserve cards",
 ];
 
 const SYSTEM_ROWS: [&str; 5] = [
@@ -76,8 +78,6 @@ fn storage(h: &Harness) -> SqliteStorage {
 
 #[test]
 fn j_set_12_the_list_holds_every_row_without_scrolling_at_standard_size() {
-    let mut rules = vec!["Winnable deals only"];
-    rules.extend(OPTION_ROWS);
     let folder = folder();
     let mut h = Setup {
         size: STANDARD_SIZE,
@@ -86,11 +86,11 @@ fn j_set_12_the_list_holds_every_row_without_scrolling_at_standard_size() {
     .open(folder.path());
     for (tab, expected) in [
         ("Gameplay", &GAMEPLAY_ROWS[..]),
-        ("Rules", &rules[..]),
         ("System", &SYSTEM_ROWS[..]),
     ] {
         open_settings(&mut h, tab);
         assert_eq!(labels(&mut h), expected, "{tab}");
+        assert_hidden(&mut h, "(row ");
         h.resize(100, 30);
         assert_eq!(labels(&mut h), expected, "{tab} at 100x30");
         assert_hidden(&mut h, "(row ");
@@ -101,6 +101,29 @@ fn j_set_12_the_list_holds_every_row_without_scrolling_at_standard_size() {
         assert_eq!(focused_row(&mut h).as_deref(), Some(expected[0]), "{tab}");
         h.press(KeyCode::Esc);
     }
+}
+
+#[test]
+fn j_set_12_the_rules_tab_reaches_every_row_at_standard_size_and_fits_at_120_by_40() {
+    let mut rules = vec!["Winnable deals only"];
+    rules.extend(OPTION_ROWS);
+    let folder = folder();
+    let mut h = Setup {
+        size: STANDARD_SIZE,
+        ..returning(|_| {})
+    }
+    .open(folder.path());
+    open_settings(&mut h, "Rules");
+    h.resize(120, 40);
+    assert_eq!(labels(&mut h), rules, "Rules at 120x40");
+    assert_hidden(&mut h, "(row ");
+    h.resize(100, 30);
+    for label in &rules {
+        assert_eq!(focused_row(&mut h).as_deref(), Some(*label), "Rules");
+        h.press(KeyCode::Down);
+    }
+    assert_eq!(focused_row(&mut h).as_deref(), Some(rules[0]), "Rules");
+    h.press(KeyCode::Esc);
 }
 
 #[test]

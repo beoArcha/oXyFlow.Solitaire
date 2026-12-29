@@ -47,6 +47,7 @@ mouse_scorpion = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çif
 mouse_yukon = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Australian Patience'da çekmek için desteye tıklayın."
 mouse_belle_lucie = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Yelpazeleri yeniden dağıtmak için yeniden dağıtım alanına tıklayın."
 mouse_monte_carlo = "Fareyle: bir karta, sonra onunla eşleşen bir karta tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır ve Monte Carlo 13'te papaz tek tıklamayla gider. Monte Carlo ve Monte Carlo 13: kartları sıkıştırmak için desteye veya Sıkıştır düğmesine tıklayın."
+mouse_monte_carlo_auto_close = "Fareyle: bir karta, sonra onunla eşleşen bir karta tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır ve Monte Carlo 13'te papaz tek tıklamayla gider."
 
 [klondike]
 goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar dizilir."
@@ -213,11 +214,15 @@ tips_2 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {
 goal = "52 kartın tamamını çiftler halinde kaldırın. Monte Carlo aynı sıradaki çiftleri kaldırır; Monte Carlo 13, toplamı 13 eden çiftleri ve tek başına bir papazı kaldırır. Nestor, bitişik olması gerekmeyen aynı sıradaki çiftleri kaldırır."
 layout_1 = "Monte Carlo ve Monte Carlo 13: yirmi beş açık kart 5x5 bir düzen oluşturur. Kalan 27 kart kapalı olarak destede bekler."
 layout_2 = "Monte Carlo ve Monte Carlo 13: kaldırılan çiftler düzenin yanındaki kaldırılanlar yığınında toplanır. Iskarta yoktur ve deste yalnızca bir kez kullanılır."
+layout_3_reserve_row = "Nestor'un düzeni farklıdır: her birinde altı açık kart bulunan sekiz sütun, bir sütunda aynı sıra iki kez olmaz, üstlerinde sıra halinde dört yedek kart (yalnız kalan son kart açıktır). Deste yoktur."
 layout_3 = "Nestor'un düzeni farklıdır: her birinde altı açık kart bulunan sekiz sütun, bir sütunda aynı sıra iki kez olmaz, üstlerinde dört yedek kart. Deste yoktur."
 moves_1 = "Monte Carlo'da ikisini de kaldırmak için aynı sıradaki bitişik bir kart seçin. Monte Carlo 13'te değerleri toplamı 13 edecek bitişik bir kart seçin; papaz tek seçimle tek başına kaldırılır. Kartlar yatay, dikey veya köşeden çapraz olarak bitişiktir."
+moves_2_auto_close = "Monte Carlo ve Monte Carlo 13: her çift kaldırıldığında kartlar kendiliğinden sıkıştırılır."
 moves_2 = "Monte Carlo ve Monte Carlo 13: en az bir çift kaldırdıktan sonra istediğiniz zaman {stock} tuşuna basın ya da desteye veya Sıkıştır düğmesine tıklayarak kartları sıkıştırın."
 moves_3 = "Monte Carlo ve Monte Carlo 13: sıkıştırma, kalan tüm kartları okuma sırasıyla (soldan sağa, satır satır) öne kaydırır ve sondaki boş yerleri desteden doldurur."
+moves_4_auto_close = "Monte Carlo ve Monte Carlo 13: deste boşaldığında da 52 kart bitene veya bitişik çift kalmayana kadar kartlar her çiftten sonra kendiliğinden sıkıştırılır."
 moves_4 = "Monte Carlo ve Monte Carlo 13: deste boşaldıktan sonra da kalan kartları yakınlaştırmak için sıkıştırmaya devam edebilirsiniz; 52 kart bitene veya bitişik çift kalmayana dek."
+moves_5_reserve_row = "Nestor'da aynı sıradaki iki açık kartı seçin: bir sütunun son kartı veya kalan son yedek kart. Bitişik olmaları gerekmez ve kapatılacak boşluk yoktur."
 moves_5 = "Nestor'da aynı sıradaki herhangi iki serbest kartı seçin: bir sütunun son kartı veya bir yedek kart. Bitişik olmaları gerekmez ve sıkıştırılacak boşluk yoktur."
 tips_1 = "Sıkıştırmadan önce bir çift daha kaldırmanın kaydırma sonrası yeni bir çifti yan yana getirip getirmeyeceğine bakın."
 tips_2 = "Monte Carlo'da aynı sıradan üç kart bitişikse, sıkıştırmadan sonra üçüncüsünü başka bir eşleşmenin yanına bırakacak çifti seçin."

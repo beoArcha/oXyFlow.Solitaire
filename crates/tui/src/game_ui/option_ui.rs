@@ -127,6 +127,26 @@ const BELLE_LUCIE_MERCI: OptionUi = OptionUi {
     header_keys: &[None, Some("board.header.option.belle_lucie_merci")],
 };
 
+const MONTE_CARLO_AUTO_CLOSE: OptionUi = OptionUi {
+    label_key: "settings.row.monte_carlo_auto_close",
+    description_key: "settings.desc.monte_carlo_auto_close",
+    value_keys: &[
+        "settings.game_option.gaps_manual",
+        "settings.game_option.gaps_auto",
+    ],
+    header_keys: &[None, Some("board.header.option.monte_carlo_auto_close")],
+};
+
+const NESTOR_RESERVE_ROW: OptionUi = OptionUi {
+    label_key: "settings.row.nestor_reserve_row",
+    description_key: "settings.desc.nestor_reserve_row",
+    value_keys: &[
+        "settings.game_option.reserve_all_open",
+        "settings.game_option.reserve_last_only",
+    ],
+    header_keys: &[None, Some("board.header.option.nestor_reserve_row")],
+};
+
 /// The texts of one rule option.
 pub const fn option_ui(id: OptionId) -> &'static OptionUi {
     match id {
@@ -140,6 +160,8 @@ pub const fn option_ui(id: OptionId) -> &'static OptionUi {
         OptionId::CanfieldDrawOne => &CANFIELD_DRAW_ONE,
         OptionId::CanfieldPartialMove => &CANFIELD_PARTIAL_MOVE,
         OptionId::BelleLucieMerci => &BELLE_LUCIE_MERCI,
+        OptionId::MonteCarloAutoClose => &MONTE_CARLO_AUTO_CLOSE,
+        OptionId::NestorReserveRow => &NESTOR_RESERVE_ROW,
     }
 }
 
@@ -243,7 +265,7 @@ mod tests {
     #[test]
     fn every_value_reads_as_expected_in_the_row_and_in_the_header() {
         set_locale(Locale::EnUs);
-        let expected: [Expected; 10] = [
+        let expected: [Expected; 12] = [
             Expected {
                 id: OptionId::KlondikePasses,
                 values: &["Unlimited passes", "3 passes total", "1 pass, no recycle"],
@@ -304,6 +326,16 @@ mod tests {
                 values: &["No extra move", "1 buried card, once"],
                 header: &[None, Some("Merci on")],
             },
+            Expected {
+                id: OptionId::MonteCarloAutoClose,
+                values: &["Close by hand", "Close by themselves"],
+                header: &[None, Some("Gaps close by themselves")],
+            },
+            Expected {
+                id: OptionId::NestorReserveRow,
+                values: &["All four open", "Last one only"],
+                header: &[None, Some("Reserve in a row")],
+            },
         ];
         for case in expected {
             let Expected { id, values, header } = case;
@@ -338,6 +370,8 @@ mod tests {
                 OptionId::CanfieldDrawOne,
                 OptionId::CanfieldPartialMove,
                 OptionId::BelleLucieMerci,
+                OptionId::MonteCarloAutoClose,
+                OptionId::NestorReserveRow,
             ]
         );
         let rows: Vec<OptionId> = Tab::Rules

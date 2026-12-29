@@ -127,6 +127,7 @@ fn headings_cover_all_games_and_only_families_with_options() {
         GameFamily::TriPeaks,
         GameFamily::Canfield,
         GameFamily::BelleLucie,
+        GameFamily::MonteCarlo,
     ]
     .to_vec();
     let got_families: Vec<GameFamily> = headings[1..]
@@ -147,7 +148,7 @@ fn headings_cover_all_games_and_only_families_with_options() {
             .any(|v| !v.rules().options().is_empty());
         assert_eq!(got_families.contains(&family), has_options, "{family:?}");
     }
-    assert_eq!(tab.lines().len(), 20, "all 20 lines fit at 100 x 30");
+    assert_eq!(tab.lines().len(), 23, "13 rows, 9 headings and 1 gap");
 }
 
 #[test]
@@ -164,11 +165,11 @@ fn current_family_stands_first_with_mark_and_does_not_jump_inside_the_tab() {
     let klondike_heading = t(&rules_name_key(GameFamily::Klondike)).into_owned();
     let golf_pos = lines
         .iter()
-        .position(|line| line.trim() == golf_heading)
+        .position(|line| line.trim_matches([' ', '█', '░']) == golf_heading)
         .expect("Golf marked heading");
     let klondike_pos = lines
         .iter()
-        .position(|line| line.trim() == klondike_heading)
+        .position(|line| line.trim_matches([' ', '█', '░']) == klondike_heading)
         .expect("Klondike heading");
     assert!(golf_pos < klondike_pos, "Golf stands before Klondike");
 
@@ -182,7 +183,7 @@ fn current_family_stands_first_with_mark_and_does_not_jump_inside_the_tab() {
     );
     let golf_pos_after = lines_after
         .iter()
-        .position(|line| line.trim() == golf_heading)
+        .position(|line| line.trim_matches([' ', '█', '░']) == golf_heading)
         .expect("Golf stays marked while in the tab");
     assert_eq!(golf_pos_after, golf_pos, "order does not jump in the tab");
 
@@ -336,7 +337,7 @@ fn descriptions_list_matching_variants_only_when_needed() {
 }
 
 #[test]
-fn rules_tab_fits_without_scrolling_at_100_by_30_in_all_sixteen_locales() {
+fn rules_tab_reaches_every_row_within_100_columns_at_100_by_30_in_all_sixteen_locales() {
     assert_eq!(Locale::ALL.len(), 16);
     for locale in Locale::ALL {
         set_locale(locale);
@@ -349,24 +350,55 @@ fn rules_tab_fits_without_scrolling_at_100_by_30_in_all_sixteen_locales() {
         let lines = draw_rules(&mut screen, &settings, &TRUE_COLOR, golf, (100, 30));
         let text = lines.join("\n");
         assert!(
-            !text.contains("(row "),
-            "{locale:?} Rules tab scrolls at 100 x 30:\n{text}"
-        );
-        assert!(
             lines.iter().all(|line| crate::text::width(line) <= 100),
             "{locale:?} Rules tab overflows 100 columns:\n{text}"
         );
+        let mut full_text = text.clone();
+        let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
+        for _ in 0..Tab::Rules.fields().len() {
+            screen.handle(
+                &null,
+                Some(SettingsInput::Nav(Nav::Down)),
+                &ViewCtx {
+                    theme: &Theme::new(settings.theme, TRUE_COLOR.color),
+                    glyphs: &Glyphs::new(settings.glyph_mode),
+                    settings: &settings,
+                    caps: &TRUE_COLOR,
+                    audio_status: AudioStatus::Ready,
+                    sound_styles: &sound_styles(),
+                    saved: golf,
+                    pointer: None,
+                    now: Instant::now(),
+                    font: FontFacts::default(),
+                    notice: None,
+                    latest_achievement: None,
+                    playing_sample: None,
+                    keys_covered: false,
+                },
+            );
+            full_text.push('\n');
+            full_text.push_str(
+                &draw_rules(&mut screen, &settings, &TRUE_COLOR, golf, (100, 30)).join("\n"),
+            );
+        }
         assert!(
             text.contains(&*t("settings.heading.all_games")),
             "{locale:?} missing all_games heading"
         );
         for (family, options) in rules_rows::family_options() {
             let key = rules_name_key(family);
-            assert!(text.contains(&*t(&key)), "{locale:?} {family:?}");
+            assert!(full_text.contains(&*t(&key)), "{locale:?} {family:?}");
             for option in options {
                 let label = t(Field::GameOption(option).label_key());
-                assert!(text.contains(label.as_ref()), "{locale:?} {option:?}");
+                assert!(full_text.contains(label.as_ref()), "{locale:?} {option:?}");
             }
+        }
+        for option in [OptionId::MonteCarloAutoClose, OptionId::NestorReserveRow] {
+            let desc = Field::GameOption(option).describe(FontFacts::default());
+            assert!(
+                crate::text::width(&desc) <= 200,
+                "{locale:?} {option:?} desc too long: {desc:?}"
+            );
         }
         let desc = Field::GameOption(OptionId::FreeCellCells).describe(FontFacts::default());
         assert!(
@@ -427,15 +459,24 @@ fn keyboard_and_mouse_skip_headings_and_reach_every_row() {
         h.press(KeyCode::Down);
     }
 
-    let merci = line_of(
-        &mut h,
-        &t(Field::GameOption(OptionId::BelleLucieMerci).label_key()),
+    h.press(KeyCode::Up);
+    let (gx, gy) = h
+        .find(&t(Field::GameOption(OptionId::GolfWrap).label_key()))
+        .expect("GolfWrap row drawn");
+    h.click(gx, gy);
+    assert_ne!(
+        h.app.settings_focus(),
+        (Tab::Rules.index(), Tab::Rules.fields().len() - 1)
     );
-    assert!(!merci.is_empty());
-    let (mx, my) = h
-        .find(&t(Field::GameOption(OptionId::BelleLucieMerci).label_key()))
-        .expect("merci row drawn");
-    h.click(mx, my);
+    let reserve = line_of(
+        &mut h,
+        &t(Field::GameOption(OptionId::NestorReserveRow).label_key()),
+    );
+    assert!(!reserve.is_empty());
+    let (rx, ry) = h
+        .find(&t(Field::GameOption(OptionId::NestorReserveRow).label_key()))
+        .expect("reserve row drawn");
+    h.click(rx, ry);
     assert_eq!(
         h.app.settings_focus(),
         (Tab::Rules.index(), Tab::Rules.fields().len() - 1)
@@ -477,17 +518,18 @@ fn old_settings_file_still_loads_with_default_game_options() {
 }
 
 #[test]
-fn rules_tab_fits_without_scrolling_at_100_by_30_in_english() {
+fn rules_tab_reaches_every_row_at_100_by_30_in_english() {
     set_locale(Locale::EnUs);
     let mut h = open_settings();
     h.resize(100, 30);
     switch_to_tab(&mut h, Tab::Rules);
-    let text = h.text();
-    assert!(
-        !text.contains("(row "),
-        "Rules tab should not scroll at 100 x 30:\n{text}"
-    );
+    let mut text = h.text();
     assert!(text.contains(&*t("settings.heading.all_games")));
+    for _ in 0..Tab::Rules.fields().len() {
+        h.press(KeyCode::Down);
+        text.push('\n');
+        text.push_str(&h.text());
+    }
     for (family, options) in rules_rows::family_options() {
         assert!(text.contains(&*t(&rules_name_key(family))), "{family:?}");
         for option in options {

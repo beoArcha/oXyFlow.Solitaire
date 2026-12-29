@@ -37,3 +37,10 @@ Com o mouse: clique em uma carta e depois na que forma par com ela; clique duplo
 - Travou? Pressione h para uma dica ou u para desfazer uma jogada.
 - Em Monte Carlo Treze, um rei sai sempre na hora. Se uma carta tem duas vizinhas que somam 13 com ela, pense qual remoção a compactação reúne melhor.
 - Em Nestor, comece pelos pares que descobrem as colunas mais longas e guarde as cartas de reserva para um valor travado.
+
+## Opções das regras
+
+- **Compactar cartas (Monte Carlo, Monte Carlo Treze)**
+  - Automaticamente — Monte Carlo e Monte Carlo Treze: as cartas se compactam sozinhas logo após remover cada par. Monte Carlo e Monte Carlo Treze: com o monte vazio, as cartas continuam se compactando sozinhas após cada par, até remover as 52 cartas ou não restarem pares vizinhos.
+- **Cartas de reserva (Nestor)**
+  - Só a última — Nestor tem outro tabuleiro: oito colunas de seis cartas abertas, sem valor repetido em uma coluna, e quatro cartas de reserva em fila acima delas (só a última restante fica livre). Não há monte de compras. Em Nestor, escolha duas cartas livres quaisquer de mesmo valor: a última carta de uma coluna ou a última carta de reserva restante. Elas não precisam ser vizinhas e não há espaços para compactar.

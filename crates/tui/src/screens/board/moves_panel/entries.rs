@@ -1,7 +1,7 @@
 //! What the board adds to the rows of [`crate::board_entries`] for the possible moves panel: which
 //! rows it lists now, their labels, and why an inactive one cannot run.
 
-use oxysol_core::{PileRef, PileSnapshot, Session, Variant};
+use oxysol_core::{GameOptions, PileRef, PileSnapshot, Session, StockKind, Variant};
 
 use super::super::BoardScreen;
 use super::super::choices::quick;
@@ -13,13 +13,17 @@ use crate::settings::{QUICK_MOVES_KEY, WasteKey};
 pub(super) fn satisfied_in_panel(
     requirement: Requirement,
     variant: Variant,
+    options: GameOptions,
     piles: &[PileSnapshot],
     waste_key: WasteKey,
 ) -> bool {
     match requirement {
         Requirement::Always | Requirement::Runs | Requirement::Undo => true,
         Requirement::Stock => {
-            variant.has_stock() && piles.iter().any(|snapshot| snapshot.pile == PileRef::Stock)
+            variant.has_stock()
+                && !(options.monte_carlo_auto_close
+                    && variant.spec().stock == StockKind::RefillGrid)
+                && piles.iter().any(|snapshot| snapshot.pile == PileRef::Stock)
         }
         Requirement::Redeal => variant.has_redeal(),
         Requirement::WasteMoves => variant.spec().waste_moves && waste_key.plays(),

@@ -47,6 +47,7 @@ mouse_scorpion = "Met de muis: klik op een kaart, klik dan op het doel; dubbelkl
 mouse_yukon = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel. In Australisch solitair draait een klik op de stapel een kaart om."
 mouse_belle_lucie = "Met de muis: klik op een kaart, klik dan op het doel; dubbelklik stuurt naar het beste doel. Klik op de plek voor herdeling om de waaiers opnieuw te delen."
 mouse_monte_carlo = "Met de muis: klik op een kaart en dan op een passende kaart; dubbelklik verwijdert een paar bij één keuze, en in Monte Carlo 13 verdwijnt een koning met één klik. Monte Carlo en Monte Carlo 13: klik op de stapel of op Aansluiten om de kaarten aan te sluiten."
+mouse_monte_carlo_auto_close = "Met de muis: klik op een kaart en dan op een passende kaart; dubbelklik verwijdert een paar bij één keuze, en in Monte Carlo 13 verdwijnt een koning met één klik."
 
 [klondike]
 goal = "Verplaats alle 52 kaarten naar de vier basissen. Elke basis wordt opgebouwd per kleur, van aas tot koning."
@@ -213,11 +214,15 @@ tips_2 = "Zit je vast? Druk op {hint} voor een hint of op {undo} om een zet teru
 goal = "Verwijder alle 52 kaarten in paren. Monte Carlo verwijdert paren van dezelfde rang; Monte Carlo 13 verwijdert paren die samen 13 vormen en een koning alleen. Nestor verwijdert paren van dezelfde rang die niet aan elkaar hoeven te grenzen."
 layout_1 = "Monte Carlo en Monte Carlo 13: vijfentwintig open kaarten vormen een 5x5-raster. De overige 27 kaarten liggen dicht op de stapel."
 layout_2 = "Monte Carlo en Monte Carlo 13: verwijderde paren komen op het aflegvak naast het raster. Er is geen aflegstapel en de stapel gaat maar één keer mee."
+layout_3_reserve_row = "Nestor heeft een ander speelveld: acht kolommen van zes open kaarten, geen rang dubbel in een kolom, en daarboven vier reservekaarten op een rij (alleen de laatste overgebleven kaart is vrij). Er is geen stapel."
 layout_3 = "Nestor heeft een ander speelveld: acht kolommen van zes open kaarten, geen rang dubbel in een kolom, en daarboven vier reservekaarten. Er is geen stapel."
 moves_1 = "Kies in Monte Carlo een aangrenzende kaart van dezelfde rang om beide te verwijderen. Kies in Monte Carlo 13 een aangrenzende kaart zodat de waarden samen 13 vormen; een koning wordt met één keuze alleen verwijderd. Kaarten raken elkaar horizontaal, verticaal en diagonaal via een hoek."
+moves_2_auto_close = "Monte Carlo en Monte Carlo 13: de kaarten sluiten automatisch aan direct na het verwijderen van elk paar."
 moves_2 = "Monte Carlo en Monte Carlo 13: zodra minstens één paar weg is, druk je op {stock} of klik je op de stapel of op de knop Aansluiten om de kaarten aan te sluiten."
 moves_3 = "Monte Carlo en Monte Carlo 13: aansluiten schuift alle overgebleven kaarten op in leesvolgorde (van links naar rechts, rij voor rij) en vult de lege plekken achteraan aan vanaf de stapel."
+moves_4_auto_close = "Monte Carlo en Monte Carlo 13: ook als de stapel leeg is sluiten kaarten automatisch aan na elk paar, tot alle 52 kaarten weg zijn of geen enkel paar meer raakt."
 moves_4 = "Monte Carlo en Monte Carlo 13: ook als de stapel leeg is kun je blijven aansluiten om kaarten bij elkaar te brengen, tot alle 52 kaarten weg zijn of geen enkel paar meer raakt."
+moves_5_reserve_row = "Kies in Nestor twee willekeurige vrije kaarten van dezelfde rang: de laatste kaart van een kolom of de laatste overgebleven reservekaart. Ze hoeven niet aan elkaar te grenzen en er valt niets aan te sluiten."
 moves_5 = "Kies in Nestor twee willekeurige vrije kaarten van dezelfde rang: de laatste kaart van een kolom of een reservekaart. Ze hoeven niet aan elkaar te grenzen en er valt niets aan te sluiten."
 tips_1 = "Kijk vóór het aansluiten of het weghalen van nog één paar na het opschuiven een nieuw paar naast elkaar zet."
 tips_2 = "Als in Monte Carlo drie kaarten van dezelfde rang elkaar raken, kies dan het paar waarbij de derde na het aansluiten een vierde kan treffen."

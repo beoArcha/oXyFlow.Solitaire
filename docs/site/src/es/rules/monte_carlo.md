@@ -37,3 +37,10 @@ Con el ratón: clic en una carta y luego en su pareja; doble clic elimina una pa
 - ¿Atascado? Pulsa h para una pista o u para deshacer un movimiento.
 - En Monte Carlo Trece, un rey siempre se elimina en el acto. Si una carta tiene dos vecinas que suman 13 con ella, piensa qué eliminación reúne mejor tras compactar.
 - En Nestor, empieza por las parejas que descubren las columnas más largas y guarda las cartas de reserva para un rango atascado.
+
+## Opciones de las reglas
+
+- **Compactar cartas (Monte Carlo, Monte Carlo Trece)**
+  - Se compactan solas — Monte Carlo y Monte Carlo Trece: las cartas se compactan solas justo después de retirar cada pareja. Monte Carlo y Monte Carlo Trece: cuando el mazo se vacía, las cartas siguen compactándose solas tras cada pareja hasta retirar las 52 cartas o que no queden parejas vecinas.
+- **Cartas de reserva (Nestor)**
+  - Solo la última — Nestor tiene otro tablero: ocho columnas de seis cartas boca arriba, sin rangos repetidos en una columna, y encima cuatro cartas de reserva en fila (solo la última restante está libre). No hay mazo. En Nestor, elige dos cartas libres del mismo rango: la última carta de una columna o la última carta de reserva restante. No tienen que ser vecinas y no hay huecos que cerrar.

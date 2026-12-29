@@ -12,7 +12,7 @@ mod tests;
 
 use crate::card::Card;
 use crate::deck;
-use crate::game::{Game, HintKnowledge, SINGLE_DECK_SIZE, StockStatus};
+use crate::game::{Game, GameOptions, HintKnowledge, SINGLE_DECK_SIZE, StockStatus};
 use crate::games::progress::{self, HintProfile};
 use crate::games::snapshot;
 use crate::moves::{Move, MoveError};
@@ -32,12 +32,13 @@ pub(crate) struct Nestor {
     columns: [Vec<Card>; COLUMNS],
     free: [Option<Card>; FREE_CARDS],
     foundation: Vec<Card>,
+    reserve_row: bool,
 }
 
 impl Nestor {
     /// Deals a shuffled standard deck from `seed` into eight columns of six face-up cards with no
     /// rank repeated in any column, plus four single face-up free cards.
-    pub(crate) fn deal(seed: u64) -> Self {
+    pub(crate) fn deal(seed: u64, options: GameOptions) -> Self {
         let mut cards = deck::standard();
         deck::shuffle_with_seed(&mut cards, seed);
         let (columns, free) = setup::deal_from_deck(cards);
@@ -45,6 +46,7 @@ impl Nestor {
             columns,
             free,
             foundation: Vec::new(),
+            reserve_row: options.nestor_reserve_row,
         }
     }
 
@@ -58,7 +60,14 @@ impl Nestor {
             columns,
             free,
             foundation,
+            reserve_row: false,
         }
+    }
+
+    #[cfg(test)]
+    fn with_reserve_row(mut self, enabled: bool) -> Self {
+        self.reserve_row = enabled;
+        self
     }
 }
 
@@ -123,5 +132,16 @@ impl Game for Nestor {
 
     fn forced_finish(&self) -> Option<Vec<Move>> {
         self.finishing_moves()
+    }
+
+    fn is_covered(&self, pile: PileRef) -> bool {
+        if !self.reserve_row {
+            return false;
+        }
+        let PileRef::Cell(i) = pile else {
+            return false;
+        };
+        let index = usize::from(i);
+        self.free.get(index).is_some_and(Option::is_some) && self.active_reserve() != Some(index)
     }
 }

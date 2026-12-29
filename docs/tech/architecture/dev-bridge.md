@@ -123,7 +123,7 @@ Refusals of a place, each before anything is drawn:
 The optional values are the serialized form of `GameOptions`: `klondike_passes` is `unlimited`, `three` or `one`, `freecell_cells` is `four`, `three`, `two` or `one`, the other options are `true` or `false`. A refused `start` leaves the running game as it was and answers with one of these, before anything is dealt:
 
 - `options` is not an object: `` `options` must be an object of rule options, such as {"freecell_cells": "two"} ``;
-- a name no game takes: ``unknown rule option `foo`; the options are: klondike_passes, klondike_any_empty, spider_deal_empty, freecell_cells, golf_wrap, golf_king_stops, tripeaks_no_wrap``;
+- a name no game takes: ``unknown rule option `foo`; the options are: klondike_passes, klondike_any_empty, spider_deal_empty, freecell_cells, golf_wrap, golf_king_stops, tripeaks_no_wrap, canfield_draw_one, canfield_partial_move, belle_lucie_merci, monte_carlo_auto_close, nestor_reserve_row``;
 - a name of another game: ``rule option `golf_wrap` does not belong to `klondike`; its options are: klondike_passes, klondike_any_empty``;
 - a game without rule options: ``` `pyramid` has no rule options, so `golf_wrap` cannot be set ```;
 - a value of the wrong type: ``rule option `klondike_any_empty` takes true or false, got `"yes"` ``;

@@ -174,6 +174,8 @@ fn other_games_stay_unchanged_under_non_default_options() {
         canfield_draw_one: false,
         canfield_partial_move: false,
         belle_lucie_merci: false,
+        monte_carlo_auto_close: false,
+        nestor_reserve_row: false,
     };
     for rules in [
         GameFamily::FreeCell,
@@ -205,6 +207,8 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             canfield_draw_one: true,
             canfield_partial_move: false,
             belle_lucie_merci: false,
+            monte_carlo_auto_close: false,
+            nestor_reserve_row: false,
         },
         GameOptions {
             klondike_passes: StockPasses::One,
@@ -223,6 +227,8 @@ fn every_option_fits_100_by_30_in_all_offered_locales() {
             canfield_draw_one: true,
             canfield_partial_move: true,
             belle_lucie_merci: true,
+            monte_carlo_auto_close: true,
+            nestor_reserve_row: true,
         },
     ];
     for locale in Locale::offered() {
@@ -458,4 +464,45 @@ fn freecell_rules_tab_mentions_bakers_game_and_reflects_cell_count() {
         assert!(text.contains(&*i18n::t("rules.freecell.tips_2_fewer")));
         assert!(!text.contains(&*i18n::t("rules.freecell.tips_2")));
     }
+}
+
+#[test]
+fn monte_carlo_and_nestor_options_swap_their_rules_lines() {
+    let stock_key =
+        crate::input::primary_key(crate::action::BoardCommand::Stock).unwrap_or_default();
+    let default_moves_2 = i18n::tf("rules.monte_carlo.moves_2", &[("stock", &stock_key)]);
+    let default = joined(GameFamily::MonteCarlo, GameOptions::DEFAULT);
+    assert!(default.contains(&default_moves_2));
+    assert!(default.contains(&*i18n::t("rules.monte_carlo.moves_4")));
+    assert!(default.contains(&*i18n::t("rules.monte_carlo.tips_1")));
+    assert!(default.contains(&*i18n::t("rules.control.close_gaps")));
+    assert!(default.contains(&*i18n::t("rules.control.mouse_monte_carlo")));
+    assert!(default.contains(&*i18n::t("rules.monte_carlo.layout_3")));
+    assert!(default.contains(&*i18n::t("rules.monte_carlo.moves_5")));
+
+    let auto_close = GameOptions {
+        monte_carlo_auto_close: true,
+        ..GameOptions::DEFAULT
+    };
+    let text = joined(GameFamily::MonteCarlo, auto_close);
+    assert!(text.contains(&*i18n::t("rules.monte_carlo.moves_2_auto_close")));
+    assert!(text.contains(&*i18n::t("rules.monte_carlo.moves_4_auto_close")));
+    assert!(text.contains(&*i18n::t("rules.control.mouse_monte_carlo_auto_close")));
+    assert!(!text.contains(&default_moves_2));
+    assert!(!text.contains(&*i18n::t("rules.monte_carlo.moves_4")));
+    assert!(!text.contains(&*i18n::t("rules.monte_carlo.tips_1")));
+    assert!(!text.contains(&*i18n::t("rules.control.close_gaps")));
+    assert!(!text.contains(&*i18n::t("rules.control.mouse_monte_carlo")));
+    assert!(text.contains(&*i18n::t("rules.monte_carlo.layout_3")));
+
+    let reserve_row = GameOptions {
+        nestor_reserve_row: true,
+        ..GameOptions::DEFAULT
+    };
+    let text = joined(GameFamily::MonteCarlo, reserve_row);
+    assert!(text.contains(&*i18n::t("rules.monte_carlo.layout_3_reserve_row")));
+    assert!(text.contains(&*i18n::t("rules.monte_carlo.moves_5_reserve_row")));
+    assert!(!text.contains(&*i18n::t("rules.monte_carlo.layout_3")));
+    assert!(!text.contains(&*i18n::t("rules.monte_carlo.moves_5")));
+    assert!(text.contains(&default_moves_2));
 }

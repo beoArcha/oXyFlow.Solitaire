@@ -37,3 +37,10 @@ Retire les 52 cartes par paires. Monte Carlo retire les paires de même rang ; M
 - Bloqué ? Appuie sur h pour un indice, ou sur u pour annuler un coup.
 - Dans Monte Carlo Treize, un roi part toujours aussitôt. Si une carte a deux voisines qui font 13 avec elle, réfléchis à la paire que le resserrage rapprochera le mieux.
 - Dans Nestor, commence par les paires qui découvrent les colonnes les plus longues et garde les cartes de réserve pour un rang bloqué.
+
+## Options des règles
+
+- **Resserrer les cartes (Monte Carlo, Monte Carlo Treize)**
+  - Automatiquement — Monte Carlo et Monte Carlo Treize : les cartes se resserrent automatiquement juste après chaque paire retirée. Monte Carlo et Monte Carlo Treize : une fois la pioche vide, les cartes continuent à se resserrer après chaque paire jusqu'à retirer les 52 cartes ou ne plus avoir de paire voisine.
+- **Cartes de réserve (Nestor)**
+  - La dernière seule — Nestor a un autre plateau : huit colonnes de six cartes face visible, sans rang répété dans une colonne, et quatre cartes de réserve en file au-dessus (seule la dernière restante est libre). Il n'y a pas de pioche. Dans Nestor, choisis deux cartes libres de même rang : la dernière carte d'une colonne ou la dernière carte de réserve restante. Elles n'ont pas à être voisines et il n'y a rien à resserrer.

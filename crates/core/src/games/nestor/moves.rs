@@ -18,8 +18,11 @@ impl Nestor {
                 available.push((PileRef::Tableau(index_ref(index)), card));
             }
         }
+        let active = self.active_reserve();
         for (index, slot) in self.free.iter().enumerate() {
-            if let Some(card) = *slot {
+            if (!self.reserve_row || active == Some(index))
+                && let Some(card) = *slot
+            {
                 available.push((PileRef::Cell(index_ref(index)), card));
             }
         }

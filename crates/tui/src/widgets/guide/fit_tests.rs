@@ -30,6 +30,7 @@ fn each_panel(mut check: impl FnMut(&Content, usize, &str)) {
         for variant in Variant::ALL {
             let guide = Guide {
                 variant,
+                options: oxysol_core::GameOptions::DEFAULT,
                 usable: &[],
                 undo_allowed: true,
                 game: &[],
@@ -114,6 +115,7 @@ fn a_growing_panel_gets_its_groups_in_the_fixed_order() {
     set_locale(Locale::EnUs);
     let guide = Guide {
         variant: Variant::ALL[0],
+        options: oxysol_core::GameOptions::DEFAULT,
         usable: &[],
         undo_allowed: true,
         game: &[],
@@ -145,6 +147,7 @@ fn a_panel_too_short_for_its_keys_shortens_their_labels_to_one_row() {
     set_locale(Locale::EsEs);
     let guide = Guide {
         variant: Variant::ALL[0],
+        options: oxysol_core::GameOptions::DEFAULT,
         usable: &[],
         undo_allowed: true,
         game: &[],

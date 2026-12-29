@@ -129,6 +129,7 @@ fn draw_panel(frame: &mut Frame, rect: Rect, scene: &Scene<'_>, ctx: &ViewCtx<'_
     let usable = scene.guidance.map_or(&[][..], |guidance| &guidance.usable);
     let panel = Guide {
         variant: session.variant(),
+        options: session.options(),
         usable,
         undo_allowed: scene.undo_allowed,
         game: &lines,

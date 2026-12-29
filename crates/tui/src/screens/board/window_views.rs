@@ -16,6 +16,7 @@ impl BoardScreen {
         let (session, facts) = (self.session()?, self.facts(ctx.now, ctx.glyphs)?);
         Some(GuideContent {
             variant: session.variant(),
+            options: session.options(),
             usable: self.guidance().map_or_else(Vec::new, |g| g.usable),
             undo_allowed: self.undo_allowed,
             game: facts.lines(ctx.theme.style(Token::Text, Token::Surface)),

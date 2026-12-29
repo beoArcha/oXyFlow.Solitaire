@@ -37,3 +37,10 @@ Myší: klikněte na kartu a pak na kartu, která s ní tvoří dvojici; dvojkli
 - Zaseknuto? Stiskněte h pro radu, nebo u pro vrácení tahu.
 - V Monte Carlo 13 král zmizí vždy hned. Když má karta dva sousedy dávající s ní 13, zvažte, které odebrání sesunutí nejlépe spojí.
 - V Nestoru začněte dvojicemi, které odkryjí nejdelší sloupce, a záložní karty si nechte na hodnotu, která uvízla.
+
+## Možnosti pravidel
+
+- **Sesunutí karet (Monte Carlo, Monte Carlo 13)**
+  - Sesunou se samy — Monte Carlo a Monte Carlo 13: karty se sesunou samy hned po odebrání každé dvojice. Monte Carlo a Monte Carlo 13: jakmile je dobírací balíček prázdný, karty se po každé dvojici dál sesouvají samy, dokud nezmizí všech 52 karet nebo nesousedí žádná dvojice.
+- **Záložní karty (Nestor)**
+  - Jen poslední — Nestor má jinou plochu: osm sloupců po šesti odkrytých kartách, v žádném sloupci se hodnota neopakuje, a nad nimi čtyři záložní karty v řadě (volná je jen poslední zbývající). Dobírací balíček není. V Nestoru vyberte jakékoli dvě volné karty stejné hodnoty: poslední kartu sloupce nebo poslední zbývající záložní kartu. Nemusí spolu sousedit a žádné mezery se neuzavírají.

@@ -37,3 +37,10 @@ Myszą: kliknij kartę, a potem kartę do pary; dwuklik usuwa parę, gdy pasuje 
 - Utknąłeś? Naciśnij h, aby zobaczyć podpowiedź, lub u, aby cofnąć ruch.
 - W Trzynastkach Monte Carlo król zawsze znika od razu. Gdy karta ma dwóch sąsiadów dających z nią 13, sprawdź, który wybór najlepiej ustawi karty po zsunięciu.
 - W Nestorze zacznij od par, które odkrywają najdłuższe kolumny, a karty rezerwy zachowaj dla rangi, która utknęła.
+
+## Opcje zasad
+
+- **Zsuwanie kart (Monte Carlo, Trzynastki Monte Carlo)**
+  - Automatycznie — Monte Carlo i Trzynastki Monte Carlo: karty zsuwają się same zaraz po usunięciu każdej pary. Monte Carlo i Trzynastki Monte Carlo: gdy talia jest pusta, karty nadal zsuwają się same po każdej parze, dopóki nie usuniesz wszystkich 52 kart albo nie zabraknie par.
+- **Karty rezerwy (Nestor)**
+  - Tylko ostatnia — Nestor ma inną planszę: osiem kolumn po sześć odkrytych kart, bez powtórzonej rangi w kolumnie, a nad nimi cztery karty rezerwy w rzędzie (wolna jest tylko ostatnia pozostała). Nie ma talii. W Nestorze wybierz dowolne dwie wolne karty tej samej rangi: ostatnią kartę kolumny albo ostatnią pozostałą kartę rezerwy. Nie muszą sąsiadować i nie ma luk do zsuwania.

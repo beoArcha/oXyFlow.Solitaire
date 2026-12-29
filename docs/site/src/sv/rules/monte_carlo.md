@@ -37,3 +37,10 @@ Med musen: klicka på ett kort och sedan på ett passande kort; dubbelklick tar 
 - Fastnat? Tryck h för ett tips, eller u för att ta tillbaka ett drag.
 - I Monte Carlo Tretton försvinner en kung alltid genast. Har ett kort två grannar som ger 13 med det, tänk på vilket borttagande hopskjutningen sedan för samman bäst.
 - I Nestor börjar du med par som frigör de längsta kolumnerna och sparar reservkorten till en valör som sitter fast.
+
+## Regelalternativ
+
+- **Skjuta ihop kort (Monte Carlo, Monte Carlo Tretton)**
+  - Automatiskt — Monte Carlo och Monte Carlo Tretton: korten skjuts ihop automatiskt direkt efter varje borttaget par. Monte Carlo och Monte Carlo Tretton: när talongen är tom skjuts korten fortfarande ihop automatiskt efter varje par tills alla 52 kort är borta eller inga par angränsar.
+- **Reservkort (Nestor)**
+  - Bara det sista — Nestor har ett annat bord: åtta kolumner med sex uppåtvända kort, ingen valör två gånger i en kolumn, och fyra reservkort i rad ovanför (bara det sista kvarvarande är fritt). Det finns ingen talong. I Nestor, välj två fria kort med samma valör: det sista kortet i en kolumn eller det sista kvarvarande reservkortet. De behöver inte angränsa och det finns inga luckor att stänga.

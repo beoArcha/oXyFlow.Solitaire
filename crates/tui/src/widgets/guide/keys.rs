@@ -2,7 +2,7 @@
 //! the key table, the mouse gestures and the goal of the game. Keys usable at this moment are
 //! marked with a symbol and drawn bold, so they stand out without color.
 
-use oxysol_core::{StockKind, Variant};
+use oxysol_core::{GameOptions, StockKind, Variant};
 use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
@@ -69,8 +69,13 @@ fn push_quick_rows(rows: &mut Vec<Entry>, waste_moves: bool, waste_key: WasteKey
     }
 }
 
+fn auto_closes_grid(variant: Variant, options: GameOptions) -> bool {
+    options.monte_carlo_auto_close && variant.spec().stock == StockKind::RefillGrid
+}
+
 fn entries(
     variant: Variant,
+    options: GameOptions,
     undo_allowed: bool,
     quick_move: bool,
     waste_key: WasteKey,
@@ -89,7 +94,12 @@ fn entries(
         };
         match item.requires {
             Requirement::Always | Requirement::WasteMoves => {}
-            Requirement::Stock | Requirement::Redeal | Requirement::Runs => {
+            Requirement::Stock => {
+                if !item.requires.satisfied(variant) || auto_closes_grid(variant, options) {
+                    continue;
+                }
+            }
+            Requirement::Redeal | Requirement::Runs => {
                 if !item.requires.satisfied(variant) {
                     continue;
                 }
@@ -143,12 +153,16 @@ fn entries(
     rows
 }
 
-fn mouse_gestures(variant: Variant, quick_move: bool) -> Vec<&'static str> {
+fn mouse_gestures(variant: Variant, options: GameOptions, quick_move: bool) -> Vec<&'static str> {
     let mut gestures = vec![MOUSE_CLICK];
     gestures.extend(quick_move.then_some(MOUSE_DOUBLE));
     match variant.spec().stock {
         StockKind::None => {}
-        StockKind::RefillGrid => gestures.push(MOUSE_CLOSE_GAPS),
+        StockKind::RefillGrid => {
+            if !options.monte_carlo_auto_close {
+                gestures.push(MOUSE_CLOSE_GAPS);
+            }
+        }
         StockKind::DrawToWaste | StockKind::DealRows => gestures.push(MOUSE_STOCK),
     }
     gestures.extend(variant.has_redeal().then_some(MOUSE_REDEAL));
@@ -282,6 +296,7 @@ pub(super) fn key_rows(
 ) -> Vec<KeyRow> {
     let rows = entries(
         guide.variant,
+        guide.options,
         guide.undo_allowed,
         ctx.settings.quick_move,
         ctx.settings.effective_waste_key(),
@@ -304,9 +319,14 @@ pub(super) fn key_rows(
 }
 
 /// The lines of the `Mouse` section below its heading.
-pub(super) fn mouse(variant: Variant, width: usize, ctx: &ViewCtx<'_>) -> Vec<Line<'static>> {
+pub(super) fn mouse(
+    variant: Variant,
+    options: GameOptions,
+    width: usize,
+    ctx: &ViewCtx<'_>,
+) -> Vec<Line<'static>> {
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
-    mouse_gestures(variant, ctx.settings.quick_move)
+    mouse_gestures(variant, options, ctx.settings.quick_move)
         .iter()
         .flat_map(|key| wrap(&t(key), width))
         .map(|text| Line::styled(text, muted))
@@ -323,7 +343,14 @@ mod tests {
     fn guide_entries_follow_variant_spec_for_runs_stock_and_waste() {
         for variant in Variant::DEFINED {
             let spec = variant.spec();
-            let rows = entries(variant, true, true, WasteKey::Automatic, true);
+            let rows = entries(
+                variant,
+                GameOptions::DEFAULT,
+                true,
+                true,
+                WasteKey::Automatic,
+                true,
+            );
             let has_label = |label: &str| rows.iter().any(|row| row.label == label);
             let has_action =
                 |action: BoardInput| rows.iter().any(|row| row.actions.contains(&action));
@@ -357,5 +384,38 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn auto_close_omits_close_gaps_from_guide_keys_and_mouse() {
+        let variant = Variant::MonteCarlo(oxysol_core::MonteCarloRules::Classic);
+        let auto = GameOptions {
+            monte_carlo_auto_close: true,
+            ..GameOptions::DEFAULT
+        };
+        let off_rows = entries(
+            variant,
+            GameOptions::DEFAULT,
+            true,
+            true,
+            WasteKey::Off,
+            true,
+        );
+        let on_rows = entries(variant, auto, true, true, WasteKey::Off, true);
+        assert!(
+            off_rows
+                .iter()
+                .any(|row| row.label == "board.guide.close_gaps")
+        );
+        assert!(
+            !on_rows
+                .iter()
+                .any(|row| row.label == "board.guide.close_gaps")
+        );
+
+        let off_mouse = mouse_gestures(variant, GameOptions::DEFAULT, true);
+        let on_mouse = mouse_gestures(variant, auto, true);
+        assert!(off_mouse.contains(&MOUSE_CLOSE_GAPS));
+        assert!(!on_mouse.contains(&MOUSE_CLOSE_GAPS));
     }
 }

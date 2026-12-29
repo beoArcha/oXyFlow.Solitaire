@@ -86,6 +86,8 @@ freecell_cells = "four"
 canfield_draw_one = false
 canfield_partial_move = false
 belle_lucie_merci = false
+monte_carlo_auto_close = false
+nestor_reserve_row = false
 
 [counters]
 moves = 0

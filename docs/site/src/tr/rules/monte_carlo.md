@@ -37,3 +37,10 @@ Fareyle: bir karta, sonra onunla eşleşen bir karta tıklayın; tek eşleşme v
 - Tıkandınız mı? İpucu için h, bir hamleyi geri almak için u tuşuna basın.
 - Monte Carlo 13'te papaz her zaman hemen gider. Bir kartın bununla 13 eden iki komşusu varsa, sıkıştırmanın hangisini en iyi birleştireceğini düşünün.
 - Nestor'da en uzun sütunları açan çiftlerle başlayın ve yedek kartları takılan bir sıra için saklayın.
+
+## Kural seçenekleri
+
+- **Kartları sıkıştır (Monte Carlo, Monte Carlo 13)**
+  - Kendiliğinden sıkıştırılır — Monte Carlo ve Monte Carlo 13: her çift kaldırıldığında kartlar kendiliğinden sıkıştırılır. Monte Carlo ve Monte Carlo 13: deste boşaldığında da 52 kart bitene veya bitişik çift kalmayana kadar kartlar her çiftten sonra kendiliğinden sıkıştırılır.
+- **Yedek kartlar (Nestor)**
+  - Yalnız sonuncusu — Nestor'un düzeni farklıdır: her birinde altı açık kart bulunan sekiz sütun, bir sütunda aynı sıra iki kez olmaz, üstlerinde sıra halinde dört yedek kart (yalnız kalan son kart açıktır). Deste yoktur. Nestor'da aynı sıradaki iki açık kartı seçin: bir sütunun son kartı veya kalan son yedek kart. Bitişik olmaları gerekmez ve kapatılacak boşluk yoktur.

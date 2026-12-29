@@ -126,6 +126,10 @@ fn reset_option(
             options.canfield_partial_move = defaults.canfield_partial_move;
         }
         OptionId::BelleLucieMerci => options.belle_lucie_merci = defaults.belle_lucie_merci,
+        OptionId::MonteCarloAutoClose => {
+            options.monte_carlo_auto_close = defaults.monte_carlo_auto_close;
+        }
+        OptionId::NestorReserveRow => options.nestor_reserve_row = defaults.nestor_reserve_row,
     }
     options
 }

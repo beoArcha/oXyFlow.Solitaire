@@ -143,9 +143,15 @@ fn block_paragraphs(
     }
 }
 
-fn control_text(control: &Control, waste_key: WasteKey) -> Option<&'static str> {
+fn control_text(
+    control: &Control,
+    waste_key: WasteKey,
+    options: GameOptions,
+) -> Option<&'static str> {
     if control.actions == [Action::Board(BoardCommand::WasteQuickMove)] {
         waste_key.plays().then(|| waste_key.display().rules_key)
+    } else if control.text == "rules.control.close_gaps" && options.monte_carlo_auto_close {
+        None
     } else {
         Some(control.text)
     }
@@ -174,13 +180,12 @@ pub(crate) fn blocks_for_mode(
     let entries = page
         .controls
         .iter()
-        .filter_map(|control| control_text(control, waste_key).map(|text| (control, text)))
+        .filter_map(|control| control_text(control, waste_key, options).map(|text| (control, text)))
         .map(|(control, text)| (keys_of(control.actions), tf(text, &params)))
         .collect();
-    blocks.push(Block::Controls {
-        entries,
-        note: tf(page.controls_note, &params),
-    });
+    let note = resolve_key(rules, options, page.controls_note)
+        .map_or_else(String::new, |key| tf(key, &params));
+    blocks.push(Block::Controls { entries, note });
     blocks.push(Block::Heading(t("rules.section.tips").into_owned()));
     block_paragraphs(&mut blocks, rules, options, page.tips, true, &params);
     blocks

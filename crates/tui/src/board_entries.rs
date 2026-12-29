@@ -85,6 +85,7 @@ pub(crate) enum Reason {
     NoCards,
     FaceDown,
     Covered,
+    ReserveRowOnly,
     EmptyColumn,
     NotEnoughSpace,
     NotAPair,
