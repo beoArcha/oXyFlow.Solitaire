@@ -31,14 +31,16 @@ o suficiente de ler.
 
 ## A fonte das cartas {#card-font}
 
-O jogo não precisa de uma fonte especial. Se você quiser imagens de cartas mais detalhadas, ele tem a sua própria
-fonte, **oXySol Mono**.
+O jogo não precisa de uma fonte especial. Se você quiser imagens de cartas mais detalhadas, ele traz duas fontes:
+**oXySol Mono**, uma fonte inteira para um terminal que só tem uma fonte, e **oXySol Symbols**, só as imagens das
+cartas, para colocar atrás de uma fonte que você já tem.
 
-1. **Instale a fonte.** Se você instalou o jogo, isso já foi feito. Se usa sem instalar, abra a pasta `fonts` ao lado
-   do jogo e instale o arquivo `oXySolMono-Regular.ttf`.
-2. **Escolha-a no terminal.** No console clássico do Windows, ponha **Fonte oXySol** em Ligado em
-   Configurações, Aparência. Em qualquer outro terminal, escolha a fonte `oXySol Mono` nas configurações daquele terminal.
-3. **Escolha em Símbolos** em Configurações, Aparência. O jogo mostra alguns sinais de cartas e pergunta se estão certos.
+1. **Instale as fontes.** Se você instalou o jogo, isso já foi feito. Se usa sem instalar, abra a pasta `fonts` ao lado
+   do jogo e instale os arquivos `oXySolMono-Regular.ttf` e `oXySolSymbols-Regular.ttf`.
+2. **Deixe o terminal usá-las.** No console clássico do Windows, ponha **Fonte oXySol** em Ligado em Configurações,
+   Aparência; ele usa `oXySol Mono`. Em qualquer outro terminal, escolha `oXySol Mono` como fonte inteira ou mantenha
+   sua fonte e coloque `oXySol Symbols` atrás dela.
+3. **Ponha Símbolos em fonte oXySol** em Configurações, Aparência. O jogo mostra alguns sinais de cartas e pergunta se estão certos.
    Se você responder Não, nada muda.
 
 ## Som e música

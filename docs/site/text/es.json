@@ -121,7 +121,7 @@
         "Si Windows muestra <b>«Windows protegió su PC»</b>, haz clic en <b>Más información</b> y luego en <b>Ejecutar de todas formas</b>."
       ],
       "update": "Descarga el instalador nuevo y ábrelo. Tus partidas, estadísticas y ajustes se conservan. Sin instalar: descomprime la carpeta nueva y copia en ella la carpeta <b>data</b> de la anterior.",
-      "remove": "Abre Configuración, Aplicaciones, Aplicaciones instaladas, busca oXySol y elige <b>Desinstalar</b>. Tus partidas guardadas se quedan en <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> hasta que borres esa carpeta. Si está instalada, la fuente de cartas oXySol Mono permanece en tu cuenta de usuario. Para quitarla, abre Configuración, Personalización, Fuentes. Sin instalar: borra la carpeta del juego."
+      "remove": "Abre Configuración, Aplicaciones, Aplicaciones instaladas, busca oXySol y elige <b>Desinstalar</b>. Tus partidas guardadas se quedan en <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> hasta que borres esa carpeta. El desinstalador pregunta si quiere quitar las fuentes oXySol Mono y oXySol Symbols. Si se quedan, quítalas en Configuración, Personalización, Fuentes. Sin instalar: borra la carpeta del juego."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "Haz doble clic en <b>oxysol</b> otra vez. Se abre en una ventana de Terminal; haz esa ventana tan grande como puedas."
       ],
       "update": "Descarga el instalador nuevo y ábrelo. Tus partidas, estadísticas y ajustes se conservan. Sin instalar: descomprime la carpeta nueva y copia en ella la carpeta <b>data</b> de la anterior.",
-      "remove": "Abre Terminal, escribe <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, pulsa <kbd>Enter</kbd> y escribe tu contraseña. Tus partidas guardadas se quedan en <code>~/Library/Application Support/oXyFlow.oXySol</code>. Sin instalar: borra la carpeta del juego."
+      "remove": "Abre Terminal, escribe <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, pulsa <kbd>Enter</kbd> y escribe tu contraseña. Tus partidas guardadas se quedan en <code>~/Library/Application Support/oXyFlow.oXySol</code>. Sin instalar: borra la carpeta del juego."
     },
     "linux": {
       "name": "Linux",

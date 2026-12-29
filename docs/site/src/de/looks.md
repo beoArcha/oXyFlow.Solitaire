@@ -32,16 +32,18 @@ gut lesbar sind.
 
 ## Die Kartenschrift {#card-font}
 
-Das Spiel braucht keine besondere Schrift. Wenn du feinere Kartenbilder möchtest, bringt es seine eigene Schrift mit:
-**oXySol Mono**.
+Das Spiel braucht keine besondere Schrift. Wenn du feinere Kartenbilder möchtest, bringt es zwei Schriften mit:
+**oXySol Mono**, eine ganze Schrift für ein Terminal mit nur einer Schrift, und **oXySol Symbols**, nur die
+Kartenbilder, die hinter eine Schrift kommen, die du schon hast.
 
-1. **Installiere die Schrift.** Wenn du das Spiel installiert hast, ist das schon erledigt. Wenn du es ohne Installation
-   nutzt, öffne den Ordner `fonts` neben dem Spiel und installiere die Datei `oXySolMono-Regular.ttf`.
+1. **Installiere die Schriften.** Wenn du das Spiel installiert hast, ist das schon erledigt. Wenn du es ohne Installation
+   nutzt, öffne den Ordner `fonts` neben dem Spiel und installiere die Dateien `oXySolMono-Regular.ttf` und
+   `oXySolSymbols-Regular.ttf`.
 2. **Lass dein Terminal sie nutzen.** In der klassischen Windows-Konsole stellst du in den Einstellungen, Anzeige,
-   **oXySol-Schrift** auf Ein. In jedem anderen Terminal wählst du die Schrift `oXySol Mono` in den Einstellungen
-   dieses Terminals.
-3. **Wähle sie unter Symbole** in den Einstellungen, Anzeige. Das Spiel zeigt einige Kartenzeichen und fragt, ob sie
-   richtig aussehen. Wenn du mit Nein antwortest, ändert sich nichts.
+   **oXySol-Schrift** auf Ein; dabei wird `oXySol Mono` verwendet. In jedem anderen Terminal wählst du entweder
+   `oXySol Mono` als ganze Schrift oder behältst deine Schrift und legst `oXySol Symbols` dahinter.
+3. **Stelle Symbole auf oXySol-Schrift** in den Einstellungen, Anzeige. Das Spiel zeigt einige Kartenzeichen und fragt, ob sie richtig
+   aussehen. Wenn du mit Nein antwortest, ändert sich nichts.
 
 ## Ton und Musik
 

@@ -121,7 +121,7 @@
         "Windowsが<b>「WindowsによってPCが保護されました」</b>を表示した場合は、<b>詳細情報</b>をクリックして、次に<b>実行</b>をクリックしてください。"
       ],
       "update": "新しいインストーラーをダウンロードして実行します。ゲーム、統計、設定は残ります。インストールなしの場合は、新しいフォルダを展開し、古いフォルダから<b>data</b>フォルダをコピーしてください。",
-      "remove": "設定 → アプリ → インストールされているアプリを開き、oXySolを見つけて<b>アンインストール</b>を選んでください。保存したゲームは、フォルダ<code>%APPDATA%\\oXyFlow\\oXySol\\data</code>を削除するまで残ります。インストールされている場合、oXySol Monoのカードフォントはユーザーアカウントに残ります。削除するには、設定 → 個人用設定 → フォントを開いてください。インストールなしの場合は、ゲームのフォルダを削除してください。"
+      "remove": "設定 → アプリ → インストールされているアプリを開き、oXySolを見つけて<b>アンインストール</b>を選んでください。保存したゲームは、フォルダ<code>%APPDATA%\\oXyFlow\\oXySol\\data</code>を削除するまで残ります。アンインストーラーは、oXySol MonoとoXySol Symbolsのフォントを削除するか尋ねます。残った場合は、設定 → 個人用設定 → フォントで削除してください。インストールなしの場合は、ゲームのフォルダを削除してください。"
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "もう一度<b>oxysol</b>をダブルクリックします。ターミナルのウィンドウで開きます。そのウィンドウをできるだけ大きくしてください。"
       ],
       "update": "新しいインストーラーをダウンロードして実行します。ゲーム、統計、設定は残ります。インストールなしの場合は、新しいフォルダを展開し、古いフォルダから<b>data</b>フォルダをコピーしてください。",
-      "remove": "ターミナルを開き、<code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>と入力して<kbd>Enter</kbd>を押し、パスワードを入力します。保存したゲームは<code>~/Library/Application Support/oXyFlow.oXySol</code>に残ります。インストールなしの場合は、ゲームのフォルダを削除してください。"
+      "remove": "ターミナルを開き、<code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>と入力して<kbd>Enter</kbd>を押し、パスワードを入力します。保存したゲームは<code>~/Library/Application Support/oXyFlow.oXySol</code>に残ります。インストールなしの場合は、ゲームのフォルダを削除してください。"
     },
     "linux": {
       "name": "Linux",

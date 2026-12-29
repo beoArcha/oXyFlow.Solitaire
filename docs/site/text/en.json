@@ -121,7 +121,7 @@
         "If Windows shows <b>“Windows protected your PC”</b>, click <b>More info</b>, then <b>Run anyway</b>."
       ],
       "update": "Download the new installer and run it. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
-      "remove": "Open Settings, Apps, Installed apps, find oXySol and choose <b>Uninstall</b>. Your saved games stay in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> until you delete that folder. If installed, the oXySol Mono card font remains for your user account. To remove it, open Settings, Personalization, Fonts. Without installing: delete the folder of the game."
+      "remove": "Open Settings, Apps, Installed apps, find oXySol and choose <b>Uninstall</b>. Your saved games stay in <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> until you delete that folder. The uninstaller asks whether to remove the oXySol Mono and oXySol Symbols fonts. If they stay, remove them in Settings, Personalization, Fonts. Without installing: delete the folder of the game."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "Double-click <b>oxysol</b> again. It opens in a Terminal window; make that window as large as you can."
       ],
       "update": "Download the new installer and run it. Your games, statistics and settings stay. Without installing: unpack the new folder, then copy the folder <b>data</b> from the old one into it.",
-      "remove": "Open Terminal, type <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, press <kbd>Enter</kbd> and enter your password. Your saved games stay in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Without installing: delete the folder of the game."
+      "remove": "Open Terminal, type <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, press <kbd>Enter</kbd> and enter your password. Your saved games stay in <code>~/Library/Application Support/oXyFlow.oXySol</code>. Without installing: delete the folder of the game."
     },
     "linux": {
       "name": "Linux",

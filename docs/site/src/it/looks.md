@@ -29,16 +29,17 @@ legibili.
 
 ## Il carattere delle carte {#card-font}
 
-Il gioco non ha bisogno di un carattere speciale. Se vuoi immagini di carte più fini, il gioco ha un carattere tutto suo,
-**oXySol Mono**.
+Il gioco non ha bisogno di un carattere speciale. Se vuoi immagini di carte più fini, il gioco porta due caratteri:
+**oXySol Mono**, un carattere completo per un terminale che ne ha uno solo, e **oXySol Symbols**, solo le immagini
+delle carte, da mettere dietro un carattere che hai già.
 
-1. **Installa il carattere.** Se hai installato il gioco, è già fatto. Se lo usi senza installare, apri la cartella `fonts`
-   accanto al gioco e installa il file `oXySolMono-Regular.ttf`.
-2. **Impostalo nel terminale.** Nella console classica di Windows, imposta **Carattere oXySol** su Sì in
-   Impostazioni, Aspetto. In qualsiasi altro terminale, scegli il carattere `oXySol Mono` nelle impostazioni di quel
-   terminale.
-3. **Sceglilo sotto Simboli** in Impostazioni, Aspetto. Il gioco mostra alcuni segni di carte e chiede se sembrano
-   corretti. Se rispondi No, niente cambia.
+1. **Installa i caratteri.** Se hai installato il gioco, è già fatto. Se lo usi senza installare, apri la cartella
+   `fonts` accanto al gioco e installa i file `oXySolMono-Regular.ttf` e `oXySolSymbols-Regular.ttf`.
+2. **Impostali nel terminale.** Nella console classica di Windows, imposta **Carattere oXySol** su Sì in Impostazioni,
+   Aspetto; usa `oXySol Mono`. In qualsiasi altro terminale, scegli `oXySol Mono` come carattere completo oppure tieni
+   il tuo carattere e metti `oXySol Symbols` dietro di esso.
+3. **Imposta Simboli su carattere oXySol** in Impostazioni, Aspetto. Il gioco mostra alcuni segni di carte e chiede se sembrano corretti.
+   Se rispondi No, niente cambia.
 
 ## Suono e musica
 

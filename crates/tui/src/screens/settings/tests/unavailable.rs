@@ -133,6 +133,39 @@ fn the_console_font_notes_name_only_what_the_screen_offers_in_every_locale() {
 }
 
 #[test]
+fn the_font_hints_name_both_fonts_in_every_locale() {
+    for locale in Locale::offered() {
+        set_locale(locale);
+        let windows_terminal = Field::ConsoleFont.describe(FontFacts {
+            terminal: TerminalKind::WindowsTerminal,
+            ..unavailable_console_font()
+        });
+        let hint = t("settings.graphics.hint_windows_terminal");
+        let declined = t("settings.graphics.declined");
+        let value = t("settings.glyph.font");
+        assert!(
+            declined.contains(value.as_ref()),
+            "{} declined lacks {value}: {declined}",
+            locale.id()
+        );
+        for (place, text) in [
+            ("console_font_wt", windows_terminal.as_str()),
+            ("hint_windows_terminal", hint.as_ref()),
+            ("declined", declined.as_ref()),
+        ] {
+            for font in ["oXySol Mono", "oXySol Symbols"] {
+                assert!(
+                    text.contains(font),
+                    "{} {place} lacks {font}: {text}",
+                    locale.id()
+                );
+            }
+        }
+    }
+    set_locale(Locale::EnUs);
+}
+
+#[test]
 fn window_size_is_unavailable_unless_owned_classic_console() {
     let unavailable = t("settings.value.unavailable").into_owned();
     for facts in [

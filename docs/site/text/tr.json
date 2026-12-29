@@ -121,7 +121,7 @@
         "Windows <b>“Windows kişisel bilgisayarınızı korudu”</b> penceresini gösterirse <b>Ek bilgi</b>, ardından <b>Yine de çalıştır</b> düğmesine tıklayın."
       ],
       "update": "Yeni kurulum dosyasını indirin ve çalıştırın. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
-      "remove": "Ayarlar, Uygulamalar, Yüklü uygulamalar'ı açın, oXySol'u bulun ve <b>Kaldır</b> seçeneğini seçin. Kayıtlı oyunlarınız <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> içinde, o klasörü silene kadar kalır. Kuruluysa, oXySol Mono kart yazı tipi kullanıcı hesabınızda kalır. Kaldırmak için Ayarlar, Kişiselleştirme, Yazı tipleri'ni açın. Kurulum olmadan: oyunun klasörünü silin."
+      "remove": "Ayarlar, Uygulamalar, Yüklü uygulamalar'ı açın, oXySol'u bulun ve <b>Kaldır</b> seçeneğini seçin. Kayıtlı oyunlarınız <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> içinde, o klasörü silene kadar kalır. Kaldırma programı, oXySol Mono ve oXySol Symbols yazı tiplerini kaldırmak isteyip istemediğinizi sorar. Kalırlarsa Ayarlar, Kişiselleştirme, Yazı tipleri'nden kaldırın. Kurulum olmadan: oyunun klasörünü silin."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "<b>oxysol</b> dosyasına yeniden çift tıklayın. Bir Terminal penceresinde açılır; o pencereyi olabildiğince büyütün."
       ],
       "update": "Yeni kurulum dosyasını indirin ve çalıştırın. Oyunlarınız, istatistikleriniz ve ayarlarınız korunur. Kurulum olmadan: yeni klasörü ayıklayın, sonra eski klasördeki <b>data</b> klasörünü onun içine kopyalayın.",
-      "remove": "Terminal'i açın, <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code> yazın, <kbd>Enter</kbd> tuşuna basın ve parolanızı girin. Kayıtlı oyunlarınız <code>~/Library/Application Support/oXyFlow.oXySol</code> içinde kalır. Kurulum olmadan: oyunun klasörünü silin."
+      "remove": "Terminal'i açın, <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code> yazın, <kbd>Enter</kbd> tuşuna basın ve parolanızı girin. Kayıtlı oyunlarınız <code>~/Library/Application Support/oXyFlow.oXySol</code> içinde kalır. Kurulum olmadan: oyunun klasörünü silin."
     },
     "linux": {
       "name": "Linux",

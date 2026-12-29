@@ -30,15 +30,17 @@ Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do
 
 ## Písmo karet {#card-font}
 
-Hra nepotřebuje žádné zvláštní písmo. Pokud chcete jemnější obrázky karet, má vlastní písmo, **oXySol Mono**.
+Hra nepotřebuje žádné zvláštní písmo. Pokud chcete jemnější obrázky karet, má vlastní dvě písma: **oXySol Mono**, celé
+písmo pro terminál, který má jen jedno písmo, a **oXySol Symbols**, jen obrázky karet, které se vloží za písmo, které už
+máte.
 
-1. **Nainstalujte písmo.** Pokud jste hru instalovali, je to hotové. Pokud ji používáte bez instalace, otevřete složku
-   `fonts`
-   vedle hry a nainstalujte soubor `oXySolMono-Regular.ttf`.
-2. **Nastavte ho v terminálu.** V klasické konzoli Windows nastavte v Nastavení na kartě Vzhled **Písmo oXySol** na
-   Zapnuto. V každém jiném terminálu vyberte v jeho nastavení písmo `oXySol Mono`.
-3. **Vyberte ho v položce Symboly** v Nastavení na kartě Vzhled. Hra ukáže několik znaků karet a zeptá se, jestli vypadají
-   správně. Pokud odpovíte Ne, nic se nezmění.
+1. **Nainstalujte písma.** Pokud jste hru instalovali, je to hotové. Pokud ji používáte bez instalace, otevřete složku
+   `fonts` vedle hry a nainstalujte soubory `oXySolMono-Regular.ttf` a `oXySolSymbols-Regular.ttf`.
+2. **Nastavte je v terminálu.** V klasické konzoli Windows nastavte v Nastavení na kartě Vzhled **Písmo oXySol** na
+   Zapnuto; používá `oXySol Mono`. V každém jiném terminálu buď vyberte `oXySol Mono` jako celé písmo, nebo nechte své
+   písmo a přidejte za něj `oXySol Symbols`.
+3. **Nastavte Symboly na Písmo oXySol** v Nastavení na kartě Vzhled. Hra ukáže několik znaků karet a zeptá se, jestli vypadají správně.
+   Pokud odpovíte Ne, nic se nezmění.
 
 ## Zvuk a hudba
 

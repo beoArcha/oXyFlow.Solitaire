@@ -29,15 +29,17 @@ liście jako **Własny**, jeśli jego kolory są wystarczająco łatwe do odczyt
 
 ## Czcionka kart {#card-font}
 
-Gra nie potrzebuje żadnej specjalnej czcionki. Jeśli chcesz ładniejszych obrazków kart, ma własną czcionkę
-**oXySol Mono**.
+Gra nie potrzebuje żadnej specjalnej czcionki. Jeśli chcesz ładniejszych obrazków kart, ma dwie własne czcionki:
+**oXySol Mono**, całą czcionkę do terminala, który ma tylko jedną czcionkę, oraz **oXySol Symbols**, same obrazki kart,
+do umieszczenia za czcionką, którą już masz.
 
-1. **Zainstaluj czcionkę.** Jeśli gra jest zainstalowana, nie musisz nic robić. Jeśli używasz wersji bez instalowania,
-   otwórz folder `fonts` obok gry i zainstaluj plik `oXySolMono-Regular.ttf`.
-2. **Pozwól terminalowi jej użyć.** W klasycznej konsoli Windows ustaw w Ustawieniach, na zakładce Wygląd,
-   **Czcionka oXySol** na Tak. W każdym innym terminalu wybierz czcionkę `oXySol Mono` w jego ustawieniach.
-3. **Wybierz ją w ustawieniu Symbole** w Ustawieniach, na zakładce Wygląd. Gra pokazuje kilka znaków kart i pyta, czy
-   wyglądają dobrze. Jeśli odpowiesz Nie, nic się nie zmieni.
+1. **Zainstaluj czcionki.** Jeśli gra jest zainstalowana, nie musisz nic robić. Jeśli używasz wersji bez instalowania,
+   otwórz folder `fonts` obok gry i zainstaluj pliki `oXySolMono-Regular.ttf` i `oXySolSymbols-Regular.ttf`.
+2. **Pozwól terminalowi ich użyć.** W klasycznej konsoli Windows ustaw w Ustawieniach, na zakładce Wygląd,
+   **Czcionka oXySol** na Tak; konsola używa wtedy `oXySol Mono`. W każdym innym terminalu wybierz `oXySol Mono` jako
+   całą czcionkę albo zostaw swoją czcionkę i dodaj za nią `oXySol Symbols`.
+3. **Ustaw Symbole na Czcionka oXySol** w Ustawieniach, na zakładce Wygląd. Gra pokazuje kilka znaków kart i pyta, czy wyglądają dobrze.
+   Jeśli odpowiesz Nie, nic się nie zmieni.
 
 ## Dźwięk i muzyka
 

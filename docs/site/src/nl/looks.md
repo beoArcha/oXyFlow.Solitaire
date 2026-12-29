@@ -32,16 +32,17 @@ leesbaar zijn.
 
 ## Het kaartlettertype {#card-font}
 
-Het spel heeft geen speciaal lettertype nodig. Wil je mooiere kaartafbeeldingen, dan heeft het zijn eigen lettertype,
-**oXySol Mono**.
+Het spel heeft geen speciaal lettertype nodig. Wil je mooiere kaartafbeeldingen, dan heeft het twee lettertypen:
+**oXySol Mono**, een heel lettertype voor een terminal met maar één lettertype, en **oXySol Symbols**, alleen de
+kaartafbeeldingen, om achter een lettertype te zetten dat je al hebt.
 
-1. **Installeer het lettertype.** Als je het spel hebt geïnstalleerd, is dat al gebeurd. Gebruik je het zonder installeren,
-   open dan de map `fonts` naast het spel en installeer het bestand `oXySolMono-Regular.ttf`.
-2. **Laat je terminal het gebruiken.** In de klassieke Windows-console zet je **oXySol-lettertype** op Aan in
-   Instellingen, Weergave.
-   Kies in elke andere terminal het lettertype `oXySol Mono` in de instellingen van die terminal.
-3. **Kies het onder Symbolen** in Instellingen, Weergave. Het spel toont een paar kaartsymbolen en vraagt of ze er goed
-   uitzien.
+1. **Installeer de lettertypen.** Als je het spel hebt geïnstalleerd, is dat al gebeurd. Gebruik je het zonder
+   installeren, open dan de map `fonts` naast het spel en installeer de bestanden `oXySolMono-Regular.ttf` en
+   `oXySolSymbols-Regular.ttf`.
+2. **Laat je terminal ze gebruiken.** In de klassieke Windows-console zet je **oXySol-lettertype** op Aan in
+   Instellingen, Weergave; die gebruikt `oXySol Mono`. Kies in elke andere terminal `oXySol Mono` als heel lettertype,
+   of houd je eigen lettertype en zet `oXySol Symbols` erachter.
+3. **Zet Symbolen op oXySol-lettertype** in Instellingen, Weergave. Het spel toont een paar kaartsymbolen en vraagt of ze er goed uitzien.
    Antwoord je met Nee, dan verandert er niets.
 
 ## Geluid en muziek

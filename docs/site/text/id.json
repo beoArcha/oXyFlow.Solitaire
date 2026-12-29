@@ -121,7 +121,7 @@
         "Jika Windows menampilkan <b>“Windows melindungi PC Anda”</b>, klik <b>Info selengkapnya</b>, lalu <b>Tetap jalankan</b>."
       ],
       "update": "Unduh penginstal baru dan jalankan. Permainan, statistik dan pengaturan Anda tetap tersimpan. Tanpa instalasi: ekstrak folder baru, lalu salin folder <b>data</b> dari yang lama ke dalamnya.",
-      "remove": "Buka Pengaturan, Aplikasi, Aplikasi terpasang, temukan oXySol dan pilih <b>Uninstal</b>. Permainan tersimpan Anda tetap di <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> sampai Anda menghapus folder itu. Jika dipasang, font kartu oXySol Mono tetap ada di akun pengguna Anda. Untuk menghapusnya, buka Pengaturan, Personalisasi, Font. Tanpa instalasi: hapus folder permainannya."
+      "remove": "Buka Pengaturan, Aplikasi, Aplikasi terpasang, temukan oXySol dan pilih <b>Uninstal</b>. Permainan tersimpan Anda tetap di <code>%APPDATA%\\oXyFlow\\oXySol\\data</code> sampai Anda menghapus folder itu. Program uninstal bertanya apakah font oXySol Mono dan oXySol Symbols ingin dihapus. Jika tetap ada, hapus di Pengaturan, Personalisasi, Font. Tanpa instalasi: hapus folder permainannya."
     },
     "mac": {
       "name": "Mac",
@@ -149,7 +149,7 @@
         "Klik dua kali <b>oxysol</b> lagi. Permainan terbuka di jendela Terminal; buat jendela itu sebesar mungkin."
       ],
       "update": "Unduh penginstal baru dan jalankan. Permainan, statistik dan pengaturan Anda tetap tersimpan. Tanpa instalasi: ekstrak folder baru, lalu salin folder <b>data</b> dari yang lama ke dalamnya.",
-      "remove": "Buka Terminal, ketik <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf</code>, tekan <kbd>Enter</kbd> dan masukkan kata sandi Anda. Permainan tersimpan Anda tetap di <code>~/Library/Application Support/oXyFlow.oXySol</code>. Tanpa instalasi: hapus folder permainannya."
+      "remove": "Buka Terminal, ketik <code>sudo rm -r /usr/local/bin/oxysol /usr/local/share/doc/oxysol /Library/Fonts/oXySolMono-Regular.ttf /Library/Fonts/oXySolSymbols-Regular.ttf</code>, tekan <kbd>Enter</kbd> dan masukkan kata sandi Anda. Permainan tersimpan Anda tetap di <code>~/Library/Application Support/oXyFlow.oXySol</code>. Tanpa instalasi: hapus folder permainannya."
     },
     "linux": {
       "name": "Linux",
