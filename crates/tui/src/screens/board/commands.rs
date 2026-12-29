@@ -293,7 +293,7 @@ impl BoardScreen {
             Ok(true) => {
                 self.cue(SoundCue::Undo);
                 let effect = self.settle();
-                self.announce_event(success);
+                self.announce_change(&effect, success);
                 effect
             }
             Err(error) => {

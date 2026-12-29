@@ -84,13 +84,54 @@ fn after_a_win_the_board_corner_behind_the_win_screen_shows_the_newest_achieveme
         h.app.latest_achievement().map(|latest| latest.id),
         Some(ids::WIN_WITHOUT_HELP)
     );
-    let heading = h
-        .lines()
-        .into_iter()
-        .find(|line| line.contains("Game") && line.contains("new game"))
-        .expect("the Game compartment heading row");
+    let heading = corner_row(&mut h, true);
+    assert!(!heading.contains("Win without help"), "{heading:?}");
+    expire_notices(&mut h);
+    let heading = corner_row(&mut h, true);
     assert!(heading.contains("Win without help"), "{heading:?}");
     assert!(!heading.contains("First win"), "{heading:?}");
+}
+
+fn expire_notices(h: &mut Harness) {
+    for _ in 0..4 {
+        if h.app.active_notice().is_none() {
+            break;
+        }
+        h.now += NOTICE_DURATION;
+        h.send(Input::Tick);
+    }
+    assert!(h.app.active_notice().is_none(), "notices did not expire");
+}
+
+fn corner_row(h: &mut Harness, wide: bool) -> String {
+    if wide {
+        h.lines()
+            .into_iter()
+            .find(|line| line.contains("Game") && line.contains("new game"))
+            .expect("the Game compartment heading row")
+    } else {
+        header_line(h)
+    }
+}
+
+#[test]
+fn the_board_corner_waits_until_the_achievement_message_is_gone() {
+    for (cols, rows) in [(120, 40), (200, 50)] {
+        let wide = cols > 130;
+        let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, cols, rows);
+        start_klondike(&mut h);
+        assert!(h.app.active_notice().is_some());
+        let corner = corner_row(&mut h, wide);
+        assert!(!corner.contains("First game"), "{cols}x{rows}: {corner:?}");
+        let now = now_row_of(&mut h);
+        assert!(now.contains("First game"), "{cols}x{rows}: {now:?}");
+
+        h.now += NOTICE_DURATION;
+        h.send(Input::Tick);
+        assert!(h.app.active_notice().is_none());
+        let corner = corner_row(&mut h, wide);
+        assert!(corner.contains("☺ First game"), "{cols}x{rows}: {corner:?}");
+    }
 }
 
 #[test]
@@ -111,11 +152,8 @@ fn the_game_box_shows_the_corner_beside_the_new_game_button_at_wide_size() {
     let storage = storage_with_earned(&[(ids::FIRST_WIN, 100)]);
     let mut h = Harness::with(storage, TRUE_COLOR, 200, 50);
     start_klondike(&mut h);
-    let heading = h
-        .lines()
-        .into_iter()
-        .find(|line| line.contains("Game") && line.contains("new game"))
-        .expect("the Game compartment heading row");
+    expire_notices(&mut h);
+    let heading = corner_row(&mut h, true);
     assert!(heading.contains("☺ First game"), "{heading:?}");
 }
 

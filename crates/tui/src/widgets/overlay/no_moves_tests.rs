@@ -268,6 +268,24 @@ fn tripeaks_and_golf_open_no_moves_only_after_the_final_move() {
 }
 
 #[test]
+fn the_last_success_message_goes_when_the_no_moves_window_opens() {
+    let (seed, moves) = find_blocked_stock_game(Variant::TriPeaks);
+    let (last, earlier) = moves.split_last().expect("at least one move");
+    let mut h = resumed(Variant::TriPeaks, seed, earlier, true);
+    play_last_move(&mut h, *last);
+    assert_eq!(h.app.modal(), Some(&Modal::no_moves(true)));
+    let screen = h.text();
+    let moved = t("board.status.moved").into_owned();
+    assert!(!screen.contains(&moved), "{screen}");
+    assert!(screen.contains(&*t("board.no_moves.title")), "{screen}");
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.app.modal(), None);
+    let screen = h.text();
+    assert!(!screen.contains(&moved), "{screen}");
+}
+
+#[test]
 fn tableau_game_opens_no_moves_and_won_game_opens_win_instead() {
     let (variant, seed, moves) = find_blocked_tableau_game();
     let (last, earlier) = moves.split_last().expect("at least one move");

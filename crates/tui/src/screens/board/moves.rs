@@ -349,7 +349,7 @@ impl BoardScreen {
         let done = self.session.as_ref().map_or(status::MOVED, |session| {
             status::done_of(session.variant(), mv)
         });
-        self.announce_event(done);
+        self.announce_change(&effect, done);
         effect
     }
 

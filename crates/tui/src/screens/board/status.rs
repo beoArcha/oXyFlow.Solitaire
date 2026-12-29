@@ -9,9 +9,11 @@ use super::winnable::{self, Question};
 use crate::action::WorkCommand;
 use crate::announce::Look;
 use crate::clock::Instant;
+use crate::dialog::DialogRequest;
 use crate::events::Notice;
 use crate::i18n::{t, tf};
 use crate::input::primary_key;
+use crate::screens::Effect;
 use crate::solver::Proof;
 use crate::text::{clip, width as text_width};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
@@ -267,6 +269,14 @@ impl BoardScreen {
     pub(super) fn announce_event(&mut self, key: &'static str) {
         if self.status.is_none() && !self.is_won() {
             self.set_message(key);
+        }
+    }
+
+    /// Announces the change that led to `effect`, unless it opened the window of a dead end: a
+    /// success does not stand beside "No moves left".
+    pub(super) fn announce_change(&mut self, effect: &Effect, key: &'static str) {
+        if !matches!(effect, Effect::Open(DialogRequest::NoMoves { .. })) {
+            self.announce_event(key);
         }
     }
 }

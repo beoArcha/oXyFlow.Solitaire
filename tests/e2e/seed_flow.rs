@@ -398,7 +398,7 @@ fn j_sed_07_back_leaves_one_level_at_a_time() {
     let folder = played_folder();
     for (choice, page) in [
         ("Type a seed", "Type a seed: a whole number"),
-        ("Played seeds", "Games you have played in this game"),
+        ("Played seeds", "Deals you have played"),
         ("Difficulty levels", "Three curated deals for each level"),
     ] {
         for by_click in [false, true] {
