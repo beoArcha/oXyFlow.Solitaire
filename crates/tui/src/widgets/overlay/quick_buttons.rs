@@ -3,22 +3,21 @@
 //! [`Effect::Board`], so the board keeps the only copy of that logic.
 
 use ratatui::Frame;
-use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::dialog::{self, Button, Geometry};
+use super::dialog::{self, Geometry};
 use super::quick_options::{AID_START, BODY_ROWS, QuickOptions, WinnableAnswers};
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::effect::Effect;
-use crate::i18n::{t, tf};
-use crate::input::{binding_for, primary_key};
+use crate::i18n::t;
 use crate::layout::{InterfaceSize, Scale};
 use crate::settings::Aid;
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::{Ground, button};
 
 /// The ring index of the first button, right after the aid rows.
 pub(super) const BUTTON_START: usize = AID_START + Aid::ALL.len();
@@ -170,43 +169,30 @@ impl QuickButton {
             Self::Restart => "board.moves.label.restart",
             Self::Winnable => "board.moves.label.winnable",
             Self::BestMove => "board.moves.label.best_move",
-            Self::Close => "help.rules.close",
+            Self::Close => "menu.footer.close",
         }
     }
 
-    fn key_text(self) -> String {
-        match self.command() {
-            Some(command) => binding_for(command)
-                .and_then(|binding| binding.keys.first())
-                .map_or_else(String::new, |spec| match spec.code {
-                    KeyCode::Char(c) => c.to_string(),
-                    _ => spec.display(),
-                }),
-            None => primary_key(Nav::Back).unwrap_or_default(),
-        }
+    /// The word on the button, without its key.
+    pub(super) fn word(self) -> String {
+        t(self.word_key()).into_owned()
     }
 
-    /// The label of the button, with its key in brackets.
+    /// The key of the button and its word, as the button shows them.
+    #[cfg(test)]
     pub(super) fn label(self) -> String {
-        let key = self.key_text();
-        match self {
-            Self::Close => tf(self.word_key(), &[("key", &key)]),
-            Self::NewGame | Self::Restart | Self::Winnable | Self::BestMove => tf(
-                "board.options.button",
-                &[("label", &t(self.word_key())), ("key", &key)],
-            ),
-        }
+        self.button().label()
     }
 
-    /// The visible buttons as drawn, the focused one marked.
-    pub(super) fn buttons(focus: usize, best_move: bool) -> Vec<Button> {
-        Self::visible(best_move)
-            .iter()
-            .map(|button| Button {
-                label: button.label(),
-                focused: focus == button.index(),
-            })
-            .collect()
+    fn button(self) -> button::Button {
+        let action = self.command().map_or(Action::Nav(Nav::Back), Action::Board);
+        button::Button::with_key(action, self.word())
+    }
+
+    /// The columns of the visible buttons.
+    fn widths(best_move: bool) -> Vec<u16> {
+        let visible = Self::visible(best_move).iter();
+        visible.map(|shown| shown.button().width()).collect()
     }
 
     /// The ring index of the neighbouring visible button in `forward` direction, stopping at the
@@ -226,69 +212,43 @@ impl QuickButton {
     }
 }
 
-/// Buttons kept on the top row when the button bar wraps onto two rows on narrow terminals.
-const TOP_ROW_BUTTONS: usize = 3;
+/// Columns beside a row of buttons: the border and one free column on each side.
+const ROW_FRAME_COLUMNS: u16 = dialog::BORDER_COLUMNS + 2;
 /// Rows reserved for the border (top and bottom).
 const FRAME_BORDER_ROWS: u16 = 2;
-/// Rows reserved for a single button row and its gap above.
-const SINGLE_BUTTON_ROWS: u16 = 2;
-/// Rows reserved for two button rows and their gap above.
-const DOUBLE_BUTTON_ROWS: u16 = 3;
+/// The empty row above the buttons.
+const BUTTON_GAP_ROWS: u16 = 1;
 
-fn row_rects(
-    inner: Rect,
-    y: u16,
-    buttons: &[Button],
-    scale: crate::layout::DialogScale,
-) -> Vec<Rect> {
-    let row_width = dialog::buttons_width(buttons, scale);
-    let spare = inner.width.saturating_sub(row_width);
-    let mut x = inner.x.saturating_add(spare / 2);
-    buttons
-        .iter()
-        .map(|button| {
-            let width = dialog::columns_of(&button.label).saturating_add(scale.marker_columns);
-            let rect = Rect::new(x, y, width, 1).intersection(inner);
-            x = x.saturating_add(width).saturating_add(scale.button_gap);
-            rect
-        })
-        .collect()
+/// The width of the dialog box at `scale` for buttons of `widths`. While the buttons take two rows
+/// the box keeps the width of one row as far as `max_width` goes, so that the values of the
+/// options are not cut.
+pub(super) fn box_width_for(scale: &Scale, widths: &[u16], max_width: u16) -> u16 {
+    let gap = scale.dialog.button_gap;
+    let framed = |row: &[u16]| button::row_width(row, gap).saturating_add(ROW_FRAME_COLUMNS);
+    let rows = button::split_rows(widths, gap, max_width.saturating_sub(ROW_FRAME_COLUMNS));
+    let widest = rows.into_iter().map(framed).max().unwrap_or(0);
+    scale
+        .quick_options
+        .box_width
+        .max(widest)
+        .max(framed(widths).min(max_width))
 }
 
-/// The width of the dialog box at `scale` for `buttons`, wrapping to two rows when one row does
-/// not fit `max_width`.
-pub(super) fn box_width_for(scale: &Scale, buttons: &[Button], max_width: u16) -> (u16, bool) {
-    let single =
-        dialog::buttons_width(buttons, scale.dialog).saturating_add(dialog::BORDER_COLUMNS);
-    if single <= max_width || buttons.len() <= TOP_ROW_BUTTONS {
-        return (scale.quick_options.box_width.max(single), false);
-    }
-    let (top, bottom) = buttons.split_at(TOP_ROW_BUTTONS);
-    let top_w = dialog::buttons_width(top, scale.dialog).saturating_add(dialog::BORDER_COLUMNS);
-    let bottom_w =
-        dialog::buttons_width(bottom, scale.dialog).saturating_add(dialog::BORDER_COLUMNS);
-    (scale.quick_options.box_width.max(top_w).max(bottom_w), true)
-}
-
-/// The box of the dialog, centered in `area` at `size`. Wraps the button bar cleanly onto two
-/// rows when the single row would exceed `area.width` (e.g. long translations at 100 columns).
+/// The box of the dialog, centered in `area` at `size`. The buttons take two rows when one row
+/// would be wider than `area` (e.g. long translations at 100 columns).
 pub(super) fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize) -> Geometry {
-    let best_move = state.aids.best_move;
-    let buttons = QuickButton::buttons(state.focus, best_move);
-    let resolved = size.fit(|scale| {
-        let (width, _) = box_width_for(scale, &buttons, area.width);
-        width <= area.width
-    });
+    let widths = QuickButton::widths(state.aids.best_move);
+    let resolved = size.fit(|scale| box_width_for(scale, &widths, area.width) <= area.width);
     let scale = resolved.scale();
-    let (wanted, wrapped) = box_width_for(scale, &buttons, area.width);
-    if !wrapped {
-        return dialog::boxed_for(area, wanted.min(area.width), BODY_ROWS, &buttons, resolved);
-    }
-    let button_rows = DOUBLE_BUTTON_ROWS;
+    let gap = scale.dialog.button_gap;
+    let room = area.width.saturating_sub(ROW_FRAME_COLUMNS);
+    let rows = button::split_rows(&widths, gap, room);
+    let button_rows = u16::try_from(rows.len()).unwrap_or(1);
+    let below_body = BUTTON_GAP_ROWS + button_rows;
     let frame = dialog::centered(
         area,
-        wanted.min(area.width),
-        BODY_ROWS + FRAME_BORDER_ROWS + button_rows,
+        box_width_for(scale, &widths, area.width),
+        BODY_ROWS + FRAME_BORDER_ROWS + below_body,
     );
     let inner = Rect::new(
         frame.x + 1,
@@ -296,29 +256,19 @@ pub(super) fn geometry_for(area: Rect, state: &QuickOptions, size: InterfaceSize
         frame.width.saturating_sub(dialog::BORDER_COLUMNS),
         frame.height.saturating_sub(FRAME_BORDER_ROWS),
     );
-    let body = Rect::new(
-        inner.x,
-        inner.y,
-        inner.width,
-        inner.height.saturating_sub(button_rows),
-    );
-    let (top, bottom) = buttons.split_at(TOP_ROW_BUTTONS);
-    let mut rects = row_rects(
-        inner,
-        inner.bottom().saturating_sub(SINGLE_BUTTON_ROWS),
-        top,
-        scale.dialog,
-    );
-    rects.extend(row_rects(
-        inner,
-        inner.bottom().saturating_sub(1),
-        bottom,
-        scale.dialog,
-    ));
+    let body_rows = inner.height.saturating_sub(below_body);
+    let bar = Rect {
+        y: inner.bottom().saturating_sub(button_rows),
+        height: button_rows,
+        ..inner
+    };
     Geometry {
         frame,
-        body,
-        buttons: rects,
+        body: Rect {
+            height: body_rows,
+            ..inner
+        },
+        buttons: button::place(bar, &rows, gap),
     }
 }
 
@@ -346,4 +296,24 @@ pub(super) fn draw_answers(
         )),
         area,
     );
+}
+
+/// Draws the buttons in the places `geometry` gives them.
+pub(super) fn draw_buttons(
+    frame: &mut Frame,
+    geometry: &Geometry,
+    state: &QuickOptions,
+    ctx: &ViewCtx<'_>,
+) {
+    let buttons = QuickButton::visible(state.aids.best_move);
+    for (shown, rect) in buttons.iter().zip(&geometry.buttons) {
+        let focus = if state.focus == shown.index() {
+            button::Focus::Here
+        } else {
+            button::Focus::Elsewhere
+        };
+        shown
+            .button()
+            .draw(frame, *rect, focus, Ground::Window, ctx);
+    }
 }

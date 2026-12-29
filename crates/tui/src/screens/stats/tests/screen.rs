@@ -23,9 +23,9 @@ fn an_empty_history_says_so_and_offers_only_back() {
     assert!(text.contains("No games played yet"), "{text}");
     assert!(!text.contains("Copy seed ]"));
     let footer = h.lines().last().cloned().unwrap_or_default();
-    assert!(footer.contains("Tab Buttons"), "{footer}");
-    assert!(footer.contains("Esc Back"), "{footer}");
-    for dead in ["Up Down Select", "Play again", "Copy seed", "Check"] {
+    assert!(footer.contains("Tab: Buttons"), "{footer}");
+    assert!(text.contains("[ Esc: Back ]"), "{text}");
+    for dead in ["Up/Down: Choose", "Play again", "Copy seed", "Check"] {
         assert!(
             !footer.contains(dead),
             "dead footer entry {dead:?} in {footer}"
@@ -117,7 +117,7 @@ fn enter_replays_the_selected_seed_with_the_same_variant() {
 #[test]
 fn the_play_button_replays_the_selected_seed() {
     let mut h = open_stats(three_games(), 100, 30);
-    click_text(&mut h, "Play this seed again");
+    click_text(&mut h, "Play again");
     assert_eq!(h.app.screen(), Screen::Board);
     assert_eq!(h.app.board().session().map(|s| s.seed()), Some(33));
     assert_eq!(h.app.board().session().map(|s| s.variant()), Some(KLONDIKE));

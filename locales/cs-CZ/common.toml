@@ -109,3 +109,7 @@ fireworks_eve = "Půlnoc nad zasněženým městečkem"
 eve_of_yule = "U krbu na Štědrý večer"
 snowman_bow = "Sněhulák se uklání s kloboukem"
 skaters_pond = "Bruslaři kloužou po zamrzlém rybníce"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "Vybrat"

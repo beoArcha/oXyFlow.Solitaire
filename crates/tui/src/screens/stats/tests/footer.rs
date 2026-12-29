@@ -1,39 +1,26 @@
 use ratatui::crossterm::event::KeyCode;
 
 use super::support::{open_stats, three_games};
-use crate::action::{Action, Nav, Screen, StatsCommand};
-use crate::i18n::{Locale, set_locale, t, t_keys};
+use crate::action::{Nav, Screen};
+use crate::i18n::{Locale, set_locale, t};
 use crate::input::primary_key;
+use crate::screens::stats::Button;
+use crate::screens::stats::view::shown_button;
 use crate::settings::Settings;
 use crate::test_support::Harness;
+use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
 
-/// The drawn text of a footer entry: the primary key of `action` from the key table and the
-/// localized label of the screen, so the test follows the key table when a binding changes.
-fn entry(action: impl Into<Action>, label: &str) -> String {
-    let action = action.into();
-    let key = primary_key(action).unwrap_or_default();
-    format!("{key} {}", t(label))
-}
-
-/// The action entries of the statistics footer, in the order they are drawn: play again, copy,
-/// check, check all, Esc and Help. They never drop, at any width.
-fn actions() -> Vec<String> {
+/// The keys the buttons name, in the order they are drawn.
+fn buttons() -> Vec<String> {
     [
-        (Action::Nav(Nav::Select), "stats.footer_replay"),
-        (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
-        (
-            Action::Stats(StatsCommand::CheckWinnable),
-            "stats.footer_check",
-        ),
-        (
-            Action::Stats(StatsCommand::CheckAllWinnable),
-            "stats.footer_check_all",
-        ),
-        (Action::Nav(Nav::Back), "stats.footer_back"),
-        (Action::Nav(Nav::Help), "help.action.help"),
+        Button::Replay,
+        Button::Copy,
+        Button::Check,
+        Button::CheckAll,
+        Button::Back,
     ]
     .into_iter()
-    .map(|(action, label)| entry(action, label))
+    .map(|button| shown_button(button).label())
     .collect()
 }
 
@@ -52,16 +39,28 @@ fn every_offered_language_shows_all_actions_uncut_at_100_by_30() {
     for locale in Locale::offered() {
         let mut h = open(locale, 100, 30);
         for enter in [
-            "stats.footer_replay",
-            "stats.footer_replay",
-            "stats.footer_copy",
-            "stats.footer_check",
-            "stats.footer_check_all",
-            "stats.footer_back",
+            "stats.button.replay",
+            "stats.button.replay",
+            "stats.button.copy",
+            "stats.button.check",
+            "stats.button.check_all",
+            "stats.button.back",
         ] {
-            let footer = h.lines().last().cloned().unwrap_or_default();
-            let others = actions().into_iter().skip(1);
-            for expected in others.chain([entry(Nav::Select, enter)]) {
+            let lines = h.lines();
+            let row = lines[lines.len() - 4..lines.len() - 2].join("\n");
+            for expected in buttons() {
+                let whole = [format!("[ {expected} ]"), format!("► {expected} ◄")];
+                assert!(
+                    whole.iter().any(|button| row.contains(button)),
+                    "{locale:?} 100x30: {expected:?} is not among the buttons {row:?}"
+                );
+            }
+            let footer = &lines[lines.len() - 1];
+            for expected in [
+                keyed(Nav::FocusNext, &t("stats.footer_focus")),
+                keyed(Nav::Select, &t(enter)),
+                keyed(Nav::Help, &t("help.action.help")),
+            ] {
                 assert!(
                     footer.contains(&expected),
                     "{locale:?} 100x30: {expected:?} is not in the footer {footer:?}"
@@ -79,11 +78,13 @@ fn a_wide_screen_shows_the_full_footer_in_every_offered_language() {
     for locale in Locale::offered() {
         let mut h = open(locale, 200, 60);
         let footer = h.lines().last().cloned().unwrap_or_default();
-        let mut expected = vec![
-            t_keys("stats.footer_list"),
-            entry(Action::Nav(Nav::FocusNext), "stats.footer_focus"),
+        let arrows = [Nav::Up, Nav::Down].map(|nav| primary_key(nav).unwrap_or_default());
+        let expected = [
+            labelled(&arrows.join("/"), &t(CHOOSE_KEY)),
+            keyed(Nav::FocusNext, &t("stats.footer_focus")),
+            keyed(Nav::Select, &t("stats.button.replay")),
+            keyed(Nav::Help, &t("help.action.help")),
         ];
-        expected.extend(actions());
         let mut end = 0;
         for text in &expected {
             let Some(offset) = footer[end..].find(text.as_str()) else {

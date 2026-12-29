@@ -456,7 +456,6 @@ previous = "Precedente"
 next = "Successivo"
 playing = "In riproduzione: {piece}   {time} / {length}"
 stopped = "Nessun brano in riproduzione."
-key_hint = "{keys}: {action}"
 next_field = "Campo successivo"
 
 [season]

@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "統計"
 title = "統計"
-footer_list = "{up} {down} 選択"
 footer_focus = "ボタン"
-footer_replay = "リプレイ"
-footer_copy = "シードをコピー"
-footer_check = "確認"
-footer_check_all = "すべて確認"
-footer_back = "戻る"
 empty = "まだプレイしたゲームはありません。メインメニューから開始してください。"
 load_failed = "ゲームの履歴を読み込めませんでした。"
 position = "ゲーム {current} / {total}"
@@ -60,7 +54,7 @@ no = "いいえ"
 unknown = "不明"
 
 [button]
-replay = "このシードを再プレイ"
+replay = "リプレイ"
 copy = "シードをコピー"
 back = "戻る"
 check = "確認"
@@ -68,7 +62,6 @@ check_all = "すべて確認"
 
 [check]
 work_stop = "{seconds}秒、{key}で停止"
-hint = "w: このゲームを確認   W: 未確認すべてを確認"
 running = "勝てるか確認中: {done} / {total}"
 finished = "勝てるかの確認が完了しました ({total})"
 already = "このゲームは確認済みです"

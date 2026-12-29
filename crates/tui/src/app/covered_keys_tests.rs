@@ -1,9 +1,11 @@
 //! A window that takes the keys of the screen under it also takes away the hints that name them; a
 //! docked help window beside the screen does so only while it has the focus.
 
-use ratatui::crossterm::event::KeyCode;
+use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
+use ratatui::style::Modifier;
 
+use crate::input::Input;
 use crate::settings::DockSide;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
@@ -17,7 +19,7 @@ const FOOTER_SCREENS: [Option<&str>; 6] = [
     Some("settings"),
 ];
 /// The key hint that the footers of all these screens and the board share.
-const HELP_HINT: &str = "? ";
+const HELP_HINT: &str = "?";
 
 fn open(entry: Option<&str>, (width, height): (u16, u16)) -> Harness {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
@@ -75,6 +77,59 @@ fn the_quit_question_hides_the_key_line_too() {
     assert_eq!(last_row(&mut h), keys);
 }
 
+fn is_reversed(h: &mut Harness, (column, row): (u16, u16)) -> bool {
+    h.text();
+    h.terminal.backend().buffer()[(column, row)]
+        .modifier
+        .contains(Modifier::REVERSED)
+}
+
+#[test]
+fn the_quit_question_takes_the_keys_and_the_hover_off_the_quick_options() {
+    let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 100, 30);
+    h.start_first_game();
+    h.type_char('o');
+    let open = h.lines();
+    let toggle = h.find("Enter: On/Off").expect("the key line is drawn");
+    let button = h.find("n: New game").expect("the button names its key");
+
+    h.type_char('q');
+    assert_eq!(h.find("Enter: On/Off"), None, "{}", h.text());
+    assert_eq!(h.find("n: New game"), None, "{}", h.text());
+    assert!(h.find("[  New game   ]").is_some(), "{}", h.text());
+    for (column, row) in [toggle, button] {
+        h.send(Input::Mouse(MouseEvent {
+            kind: MouseEventKind::Moved,
+            column: column + 1,
+            row,
+            modifiers: KeyModifiers::NONE,
+        }));
+        assert!(!is_reversed(&mut h, (column + 1, row)));
+    }
+    let question = h.lines();
+    h.click(toggle.0 + 1, toggle.1);
+    assert_eq!(h.lines(), question, "a covered key does nothing");
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.lines(), open);
+}
+
+#[test]
+fn a_focused_button_under_a_window_keeps_its_markers_and_loses_the_reverse_video() {
+    let mut h = open(Some("stats"), (100, 30));
+    h.press(KeyCode::Tab);
+    let focused = h.find("► Esc: Back ◄").expect("the button has the focus");
+    assert!(is_reversed(&mut h, focused));
+
+    h.type_char('q');
+    assert_eq!(h.find("►   Back    ◄"), Some(focused), "{}", h.text());
+    assert!(!is_reversed(&mut h, focused));
+
+    h.press(KeyCode::Esc);
+    assert_eq!(h.find("► Esc: Back ◄"), Some(focused));
+    assert!(is_reversed(&mut h, focused));
+}
+
 #[test]
 fn a_centred_window_empties_the_do_row_of_the_board_until_it_closes() {
     let mut h = Harness::new();
@@ -113,15 +168,26 @@ fn a_docked_help_window_empties_the_key_line_of_every_screen_only_while_it_has_t
             row.chars().take(usize::from(beside.width)).collect()
         };
         let keys = keys_row(&mut h);
-        assert!(keys.contains("Esc"), "{entry:?}: {keys:?}");
+        assert!(keys.contains(HELP_HINT), "{entry:?}: {keys:?}");
 
         h.press(KeyCode::F(6));
         let covered = keys_row(&mut h);
         assert!(!covered.contains("Esc"), "{entry:?}: {covered:?}");
+        assert!(!covered.contains(HELP_HINT), "{entry:?}: {covered:?}");
 
         h.press(KeyCode::F(6));
         assert_eq!(keys_row(&mut h), keys, "{entry:?}");
     }
+}
+
+#[test]
+fn a_docked_help_window_with_the_focus_takes_the_keys_off_the_buttons_beside_it() {
+    let mut h = docked(Some("stats"));
+    let place = h.find("[ Esc: Back ]").expect("the button names its key");
+    h.press(KeyCode::F(6));
+    assert_eq!(h.find("[   Back    ]"), Some(place), "{}", h.text());
+    h.press(KeyCode::F(6));
+    assert_eq!(h.find("[ Esc: Back ]"), Some(place));
 }
 
 #[test]
@@ -146,7 +212,7 @@ fn a_docked_help_window_without_the_focus_leaves_the_keys_of_the_screen_beside_i
         let mut h = docked(entry);
         assert_eq!(h.app.settings().help_dock, DockSide::Right);
         let row = last_row(&mut h);
-        assert!(row.contains("Esc"), "{entry:?}: {row:?}");
+        assert!(row.contains(HELP_HINT), "{entry:?}: {row:?}");
     }
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, 160, 50);
     h.start_first_game();

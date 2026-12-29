@@ -236,12 +236,13 @@ No `ITALIC` and no `DIM` is used.
 |---|---|---|
 | **BOLD** | Rank and suit row in the centre of a 9×7 card | `widgets/card/face.rs` |
 | BOLD | Headings of side panels, help, rules, command line, docked help and game list | `widgets/guide/mod.rs`, `widgets/overlay/`, `screens/game_select/list.rs` |
+| BOLD | Titles of screens, windows and sections in the shared form | `widgets/controls/heading.rs` |
 | BOLD | Keys in the guide and moves in the list that work now | `widgets/guide/keys.rs`, `widgets/moves.rs` |
 | BOLD | Frame of the offer in the main menu when it has the focus | `screens/main_menu/banner.rs` |
 | BOLD | In Low vision: text of face-up cards, focus and target frames, target marks, auras | `widgets/card/mod.rs`, `widgets/aura.rs` |
-| **BOLD and REVERSED** | Focused button of dialogs, banner and docked help; title of the docked help when it has the focus | `Theme::focused_button`, `widgets/overlay/dock/dock_view.rs` |
+| **BOLD and REVERSED** | Focused button of dialogs, statistics, banner and docked help; title of the docked help when it has the focus | `Theme::focused_button`, `widgets/controls/button.rs`, `widgets/overlay/dock/dock_view.rs` |
 | **BOLD and UNDERLINED** | Active tab | `Theme::active_tab` |
-| **REVERSED** | Focused button of the game selection, seed and statistics screens | `button_style` in `widgets/focus.rs` |
+| **REVERSED** | Focused button of the game selection, seed and achievements screens | `button_style` in `widgets/focus.rs` |
 | REVERSED | Footer key under the mouse; focused or hovered move in the list | `widgets/footer.rs`, `widgets/moves.rs` |
 | **UNDERLINED** | The seed of the game, which a click copies | `Facts::spans` in `screens/board/header.rs` |
 

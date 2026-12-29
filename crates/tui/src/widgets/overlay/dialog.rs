@@ -200,13 +200,24 @@ pub fn button_at(geometry: &Geometry, cell: (u16, u16)) -> Option<usize> {
 
 /// Clears the box area and draws its border and title.
 pub fn draw_box(frame: &mut Frame, geometry: &Geometry, title: &str, ctx: &ViewCtx<'_>) {
+    let title = Line::styled(
+        format!(" {title} "),
+        ctx.theme.style(Token::Accent, Token::Surface),
+    );
+    draw_titled_box(frame, geometry, title, ctx);
+}
+
+/// Clears the box area and draws its border with `title` in it.
+pub(super) fn draw_titled_box(
+    frame: &mut Frame,
+    geometry: &Geometry,
+    title: Line<'_>,
+    ctx: &ViewCtx<'_>,
+) {
     let block = Block::bordered()
         .border_set(border_set(ctx))
         .border_style(ctx.theme.style(Token::BorderFocus, Token::Surface))
-        .title(Line::styled(
-            format!(" {title} "),
-            ctx.theme.style(Token::Accent, Token::Surface),
-        ))
+        .title(title)
         .style(ctx.theme.surface());
     let halo = halo_of(geometry.frame, frame.area());
     frame.render_widget(Clear, halo);

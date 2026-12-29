@@ -182,25 +182,22 @@ fn assisted_row(id: i64) -> HistoryRow {
 }
 
 #[test]
-fn the_selected_game_shows_its_line_and_a_game_without_counters_shows_the_check_keys() {
+fn the_selected_game_shows_its_line_and_a_game_without_counters_leaves_the_line_empty() {
     set_locale(Locale::EnUs);
     let expected_share = tf(
         "stats.assist.share",
         &[("share", "100"), ("auto", "99999"), ("total", "100000")],
     );
     let expected_tag = t("stats.assist.tag").into_owned();
-    let expected_hint = t("stats.check.hint").into_owned();
     let mut storage = many_games(2);
     storage.history.push(assisted_row(9));
     let mut h = open_stats(storage, 100, 60);
     let text = h.text();
     assert!(text.contains(&expected_share), "{text}");
     assert!(text.contains(&expected_tag), "{text}");
-    assert!(!text.contains(&expected_hint), "{text}");
     h.press(ratatui::crossterm::event::KeyCode::Down);
-    let text = h.text();
-    assert!(text.contains(&expected_hint), "{text}");
-    assert!(!text.contains(&expected_share), "{text}");
+    let lines = h.lines();
+    assert_eq!(lines[lines.len() - 2].trim(), "", "{}", lines.join("\n"));
 }
 
 #[test]

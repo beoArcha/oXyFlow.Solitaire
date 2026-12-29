@@ -109,3 +109,7 @@ fireworks_eve = "雪城午夜"
 eve_of_yule = "平安夜的炉火旁"
 snowman_bow = "雪人脱帽行礼"
 skaters_pond = "滑冰者在结冰的池塘上滑行"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "选择"

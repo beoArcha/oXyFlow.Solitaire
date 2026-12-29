@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "İstatistikler"
 title = "İstatistikler"
-footer_list = "{up} {down} Seç"
 footer_focus = "Düğmeler"
-footer_replay = "Tekrar"
-footer_copy = "Tohum kopyala"
-footer_check = "Denetle"
-footer_check_all = "Tümü denetle"
-footer_back = "Geri"
 empty = "Henüz oyun oynanmadı. Ana menüden bir oyun başlatın."
 load_failed = "Oyun geçmişi okunamadı."
 position = "Oyun {current}/{total}"
@@ -60,7 +54,7 @@ no = "hayır"
 unknown = "bilinmiyor"
 
 [button]
-replay = "Bu tohumu yeniden oyna"
+replay = "Tekrar oyna"
 copy = "Tohumu kopyala"
 back = "Geri"
 check = "Denetle"
@@ -68,7 +62,6 @@ check_all = "Tümünü denetle"
 
 [check]
 work_stop = "{seconds} s, {key}: durdur"
-hint = "w: bu oyunu denetle   W: denetlenmemiş tümünü denetle"
 running = "Kazanılabilirlik denetleniyor: {done}/{total}"
 finished = "Kazanılabilirlik denetimi bitti ({total})"
 already = "Bu oyun zaten denetlendi"

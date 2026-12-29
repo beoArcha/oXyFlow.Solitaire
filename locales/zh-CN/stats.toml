@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "统计"
 title = "统计"
-footer_list = "{up} {down} 选择"
 footer_focus = "按钮"
-footer_replay = "再玩一次"
-footer_copy = "复制种子"
-footer_check = "检查"
-footer_check_all = "全部检查"
-footer_back = "返回"
 empty = "还没有玩过任何牌局。请从主菜单开始一局。"
 load_failed = "无法读取游戏历史记录。"
 position = "第 {current}/{total} 局"
@@ -60,7 +54,7 @@ no = "否"
 unknown = "未知"
 
 [button]
-replay = "用此种子再玩一次"
+replay = "再玩一次"
 copy = "复制种子"
 back = "返回"
 check = "检查"
@@ -68,7 +62,6 @@ check_all = "全部检查"
 
 [check]
 work_stop = "{seconds} 秒，{key} 停止"
-hint = "w: 检查本局   W: 检查所有未检查项"
 running = "正在检查是否可解: {done}/{total}"
 finished = "可解性检查完成（{total}）"
 already = "本局已经检查过"

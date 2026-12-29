@@ -456,7 +456,6 @@ previous = "Anterior"
 next = "Próxima"
 playing = "Tocando: {piece}   {time} / {length}"
 stopped = "Nada está tocando."
-key_hint = "{keys}: {action}"
 next_field = "Próximo campo"
 
 [season]

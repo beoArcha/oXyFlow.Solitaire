@@ -42,12 +42,15 @@ const GAP_ROWS: u16 = 1;
 const HEADING_ROWS: u16 = 1;
 const HEADER_ROWS: u16 = 1;
 const LEGEND_ROWS: u16 = 1;
+/// The first row of buttons. A second one takes its row from the history list, so the summary keeps
+/// its size in every language.
 const BUTTONS_ROWS: u16 = 1;
 const STATUS_ROWS: u16 = 1;
 const FOOTER_ROWS: u16 = 1;
 
 /// Rows of the screen that are not the summary or the history list: title, two gaps, the history
-/// heading and column header, the legend, the buttons, the status line and the key line.
+/// heading and column header, the legend, the first row of buttons, the status line and
+/// the key line.
 const FIXED_ROWS: u16 = TITLE_ROWS
     + HEADING_ROWS
     + HEADER_ROWS
@@ -56,7 +59,7 @@ const FIXED_ROWS: u16 = TITLE_ROWS
     + STATUS_ROWS
     + FOOTER_ROWS
     + 2 * GAP_ROWS;
-/// History rows that always stay visible. The statistics screen is fitted at 100 × 60: the
+/// History rows that always stay visible, one fewer below two rows of buttons. The statistics screen is fitted at 100 × 60: the
 /// summary of every game in both undo modes is longer than a 30-row screen leaves room for.
 const MIN_LIST_ROWS: u16 = 4;
 const BUTTON_GAP: u16 = 2;
@@ -66,8 +69,6 @@ const MARKER_COLUMNS: u16 = 2;
 const SCROLLBAR_COLUMNS: u16 = 1;
 /// Columns between the table content and its scroll bar.
 const SCROLLBAR_GAP_COLUMNS: u16 = 1;
-/// The gap between two segments of the key line: two columns.
-const SEGMENT_GAP: &str = "  ";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Button {

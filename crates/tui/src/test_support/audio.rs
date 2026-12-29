@@ -18,14 +18,20 @@ pub struct AudioLog {
     pub cues: Vec<SoundCue>,
     pub configured: Vec<AudioSettings>,
     pub calls: Vec<AudioCall>,
+    /// Whether the double says that the computer has no sound device.
+    pub no_device: bool,
 }
 
-/// Audio double that records cues and configurations and reports itself ready.
+/// Audio double that records cues and configurations and reports itself ready, unless told otherwise.
 pub struct RecordingAudio(pub Rc<RefCell<AudioLog>>);
 
 impl Audio for RecordingAudio {
     fn status(&self) -> AudioStatus {
-        AudioStatus::Ready
+        if self.0.borrow().no_device {
+            AudioStatus::NoDevice
+        } else {
+            AudioStatus::Ready
+        }
     }
 
     fn configure(&mut self, settings: &AudioSettings) {

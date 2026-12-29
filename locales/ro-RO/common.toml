@@ -109,3 +109,7 @@ fireworks_eve = "Miezul nopții peste orașul înzăpezit"
 eve_of_yule = "Lângă foc în Ajunul Crăciunului"
 snowman_bow = "Omul de zăpadă salută cu pălăria"
 skaters_pond = "Patinatorii alunecă pe iazul înghețat"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "Alege"

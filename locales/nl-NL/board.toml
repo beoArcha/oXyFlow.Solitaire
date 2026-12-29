@@ -299,7 +299,6 @@ right_click = "Rechtsklik: terugleggen"
 [options]
 title = "Snelle opties"
 note = "Wijzigingen gelden direct en worden voor elk spel opgeslagen."
-footer = "{up}/{down}: kiezen   {left}/{right}: wijzigen   {select}: wisselen"
 sound_desc = "Maximaal volume; andere niveaus zijn een percentage. Uit zet alles stil. Enter wisselt, Links/Rechts 5%."
 music_desc = "Muziek tijdens een spel, als percentage van het maximale volume. Enter wisselt, Links/Rechts 5%."
 effects_desc = "Bord-, menu- en winsteffecten, als percentage van het maximale volume. Enter wisselt, Links/Rechts 5%."

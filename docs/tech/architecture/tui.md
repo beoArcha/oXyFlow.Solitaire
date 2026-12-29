@@ -14,6 +14,7 @@ every screen, panel, setting and text behaves. Part of the [architecture contrac
   - [Achievements screen (`screens/achievements.rs`, O-159)](#achievements-screen-screensachievementsrs-o-159)
   - [Modals](#modals)
   - [Focus (P3-17)](#focus-p3-17)
+  - [Key lines, buttons and headings (`widgets/controls/`)](#key-lines-buttons-and-headings-widgetscontrols)
 - [Menus and help](#menus-and-help)
   - [Docked help window (P3-28)](#docked-help-window-p3-28)
   - [Language selector (P3-37)](#language-selector-p3-37)
@@ -314,12 +315,88 @@ and the board stay exactly as they were; `Esc`, `n` or "No" clears the layer, "Y
 rows of `KEY_TABLE` (group Navigation), so the help window lists them. Every screen and dialog owns a focus
 ring in reading order that wraps at both ends (`BannerInput` in the first-start low-vision banner also lets `Tab` and `Shift+Tab` exit back to the menu); `widgets/focus.rs` holds the shared step, marker and button style.
 Rings: main menu items, the low-vision offer (when shown), and the language selector (initial focus stays on the first item; `Tab` and `Shift+Tab` step between those parts while keeping the menu row, and the footer shows `Tab Language` only while the next `Tab` goes straight to the language selector); New game from seed: its game list, then the seed options (type a seed, played seeds, random replay, difficulty levels); on the typing page the field, Continue, Back; game selection list (headings and variants), then the undo toggle and the winnable-deals toggle; settings
-rows (by Up/Down within the active tab; Tab and Shift+Tab switch settings tabs, O-103); statistics list, Play this seed again, Copy seed, Check, Check all, Back (`Left`/`Right` step between buttons when a button has focus, wrapping at both ends); the board's piles (Stock, Waste, Foundations,
+rows (by Up/Down within the active tab; Tab and Shift+Tab switch settings tabs, O-103); statistics list, Play again, Copy seed, Check, Check all, Back (`Left`/`Right` step between buttons when a button has focus, wrapping at both ends); the board's piles (Stock, Waste, Foundations,
 Cells, tableau columns, then pyramid rows; `cursor::cycle`); the buttons of confirm, win, no moves, alert and pause
 (Tab toggles the two-button dialogs). The help window walks its parts with Tab and Shift+Tab (see How to play). Enter and Space
 press the focused element; Up/Down (lists) and Left/Right (value or button row) keep their meaning. Typed
 digits reach the seed field only while it has the focus. The focused element carries the marker `►` (`>` in
-ASCII) directly before its label and, for buttons, bold reverse video (`Theme::focused_button`, O-75); `MenuList` draws the marker next to the label.
+ASCII) directly before its label and, for buttons, bold reverse video (`Theme::focused_button`, O-75; the form of a button is in the next section); `MenuList` draws the marker next to the label.
+
+### Key lines, buttons and headings (`widgets/controls/`)
+
+One form for each part, drawn by one widget. The quick options and the statistics screen are drawn from these parts. The other
+windows and screens still have older forms, which the sections about them describe, and take these rules when they are converted;
+nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
+
+| Part | Form | Drawn by |
+|---|---|---|
+| Key with its label | `Enter: Open`, keys that share a label `Up/Down: Choose` | `keys::KeyLine`, `keys::labelled` |
+| Button | `[ Copy seed ]`, with a key of its own `[ c: Copy seed ]` | `button::Button` |
+| Button with the focus | `► c: Copy seed ◄`, in ASCII `> c: Copy seed <`, in bold reverse video | `button::Button` |
+| Title of a screen | bold accent, centred in the first row | `heading::draw_screen_title` |
+| Title of a window | bold accent, at the left end of the top border, one space on each side | `heading::window_title` |
+| Title of a section | bold accent, in a row of its own, at the left edge of the text it heads | `heading::draw_section` |
+
+**Keys**
+
+1. A key has one spelling: the name the key table gives it (`KeySpec::display`). A letter that needs Shift is `Shift+R`, never
+   `R`. A key line and a button never take the name of a key from a locale text.
+2. Arrows are words, alone and in combinations (`Up`, `Shift+Up`), because `►` and `◄` mean the focus. `KeySpec::display`
+   still gives signs for `Shift+Up` and `Shift+Down`; the first converted part that names them changes that.
+3. The punctuation between key and label comes from `common.keys.hint`, so French keeps its space before the colon. A label starts
+   with a capital letter in the languages that have them.
+4. Key names have the accent color, labels the muted one; three spaces stand between two entries. The colon and the spaces keep
+   them apart without color.
+
+**Key line**
+
+5. The key line is one row, centred: the last row of a screen, and in a window the last row above the buttons.
+6. It names only keys that do something at the focused element. `Enter` is named after what it does there. A key that a button on
+   the same screen or window names is not in the key line.
+7. An entry with one key is a mouse target that does what the key does. An entry with several keys is not.
+8. The order is: moving the choice, changing the value, moving the focus (`Tab`), `Enter`, other actions, help. A line that is
+   too narrow drops the hints for moving first, from the left (`KeyLine::may_drop`). `Enter`, the way back and other actions
+   never go, and they fit at 100 columns in all languages.
+9. A version, a notice or a scroll position may share the row of the key line. It is muted text at the right end, never in the key
+   style. The key line stays centred in the whole row while both fit, then moves left, then drops entries by rule 8. A notice
+   that needs the whole row replaces the key line while it shows.
+
+**Buttons**
+
+10. Square brackets with a space inside are a button. Without the space they mark a value (`[On]`, an active tab) or a control of
+    one sign (`[♪]`, `[-]`).
+11. A button is as wide with the focus as without it, and its whole width, frame included, is its mouse target. In a window a
+    free column stands between the buttons and the border.
+12. Buttons that do not fit in one row take two, three of them in the first. A word is not shortened to save the second row.
+13. A click on a button moves the focus to it and presses it. Its key presses it and leaves the focus where it is. A click on the
+    key line does the same as the key, the focus included.
+14. A button under the pointer does not change; only the entries of a key line show the pointer, in reverse video. Reverse video
+    on a button always means the focus.
+15. A row with a key of its own shows it as a button does, without the frame: `t: Sound style`. The row takes the focus as a row
+    and is not a button.
+
+16. A button that cannot be used now is `( label )` in muted text, without its key and as wide as when it can be used. The focus skips
+    it and it is no mouse target.
+
+**Headings**
+
+17. The names of the columns of a table are muted text, not a heading.
+18. A heading never covers a position in the same row: the position keeps its columns and the heading is cut.
+
+**Windows above and beside**
+
+19. While a window or the quit question takes the keys of what lies under it, the key line there is empty and shows no pointer. The
+    buttons there keep their width and show their word, centred, without the key.
+20. The focused element there keeps its marker (`► ◄` on a button) and loses the reverse video, so one element at most looks
+    focused. The same holds beside a docked window that has the keys.
+21. The title of the docked help stands at the left end of the top border like the title of a window. It is in reverse video while
+    the window has the focus. Its footer is a key line at the left, with the Close button at the right end of the same row; the
+    scroll position has the row above.
+
+`accessibility_tests/one_form.rs` checks rules 1, 6 and 7 and the frames of the buttons on the converted places in every
+language at 100 x 30, `accessibility_tests/footer.rs` rule 13, `app/covered_keys_tests.rs` rules 19 and 20, and
+`widgets/controls/tests.rs` the forms themselves. Rules 2, 9, 15, 16 and 21 have no converted place yet; the widget gets what they need
+together with the first one.
 
 ## Menus and help
 
@@ -762,7 +839,7 @@ choice; the game selection (also the first step of "New game from seed", and of 
 `Undo (u): [On]  Off` or `Undo (u):  On  [Off]` (chosen answer bracketed; `menu.switch_label` with `menu.undo_label`),
 switched by `GameSelectCommand::ToggleUndo` (`u`), the editing keys, a click on an answer (which sets it) or a click
 on the label (which flips it), through `Effect::Apply`. A new game from the board keeps
-the mode of the running game; "Play this seed again" in the statistics replays the row's own mode.
+the mode of the running game; "Play again" in the statistics replays the row's own mode.
 *Game menu (P4-09, O-123, P7-60):* the game selection lists the variants under family headings in the order of
 its catalog (`Deps::catalog`, handed in as `Catalog::STANDARD`, which holds `GameFamily::ALL`)
 (`game_ui.rs::family_title_key(family)` names the heading, `family_ui(family).popular`
@@ -954,10 +1031,10 @@ count are skipped for "fewest moves") sits above the history list, newest first:
 (O-97), game, seed, result, playing
 time, moves, restarts (P4-05: the count for a game without undo, `-` with undo). The heading says "local time" when `Deps::zone` is `Zone::Local` and "times in UTC" when it is `Zone::Utc`, so the label is always true. The binary (`src/main.rs`) reads the system offset with the `time` crate (feature `local-offset`, the O-97 dependency) as the first step of `start`, before any thread exists, and falls back to `Zone::Utc` with one INFO log; the TUI never depends on `time`. The status line under the buttons shows the
 assist line of the selected game (P4-06; `stats/assist.rs`): the share of automatic moves, the failed quick moves, the longest
-run of quick moves, the auto-finish moves and the tag "assisted game"; the check keys show instead for a row without counted
+run of quick moves, the auto-finish moves and the tag "assisted game"; the line is empty for a row without counted
 moves. The summary has an "Assisted" column (finished games above the threshold) from 110 columns. Enter replays the selected row (`Effect::Replay` with its variant, seed, rule options and undo mode), `c` copies the seed
 (`Effect::CopySeed`); both are buttons too, as is Back; Up/Down/PgUp/PgDn/Home/End and the wheel move the
-selection; the selected row is marked with the focus glyphs. `Left` and `Right` move between the buttons while a button has the focus (wrapping at both ends and leaving the list alone). While a button has the focus, the selected history row keeps a non-color mark (`●`, `*` in ASCII). The footer's `Enter` label matches what `Enter` does at the focused element (`Play again`, `Copy seed`, `Check`, `Check all`, or `Back`). `App::copy_seed` calls `Clipboard::copy` and tells
+selection; the selected row is marked with the focus glyphs. The buttons name their keys, and the key line names the others: Up/Down when there is more than one game, Tab, Enter and Help. `Left` and `Right` move between the buttons while a button has the focus (wrapping at both ends and leaving the list alone). While a button has the focus, the selected history row keeps a non-color mark (`●`, `*` in ASCII). The footer's `Enter` label matches what `Enter` does at the focused element (`Play again`, `Copy seed`, `Check`, `Check all`, or `Back`). `App::copy_seed` calls `Clipboard::copy` and tells
 the screen, which announces "Seed N copied" or "Could not copy the seed — it is shown here: N" on its status
 line; the seed is always visible as text. Move count rule: a game's `moves` is `Session::moves_made()` when it
 ends — each executed move counts once, an undo takes one back, a redo puts it again, a restart resets it.

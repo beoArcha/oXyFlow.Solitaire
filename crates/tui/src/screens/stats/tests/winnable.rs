@@ -8,7 +8,9 @@ use super::support::{click_text, open_stats, three_games};
 use crate::action::Screen;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
+use crate::screens::stats::Button;
 use crate::screens::stats::format::legend_line;
+use crate::screens::stats::view::shown_button;
 use crate::settings::{GlyphMode, Settings};
 use crate::solver::Proof;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
@@ -89,9 +91,11 @@ fn the_winnable_header_and_the_legend_fit_100_by_30_in_every_offered_locale() {
                 .all(|line| line.trim_end().chars().count() <= usize::from(WIDTH)),
             "{locale:?}\n{text}"
         );
-        let legend_row = usize::from(HEIGHT) - 4;
+        let above_the_buttons = usize::from(HEIGHT) - 5..usize::from(HEIGHT) - 3;
         assert!(
-            lines[legend_row].contains(&legend),
+            lines[above_the_buttons]
+                .iter()
+                .any(|line| line.contains(&legend)),
             "{locale:?}: the legend is not under the table\n{text}"
         );
     }
@@ -248,11 +252,10 @@ fn leaving_the_screen_stops_a_running_check_and_drops_its_queued_queries() {
 #[test]
 fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
     for locale in Locale::offered() {
-        let (check, check_all, hint) = in_locale(locale, || {
+        let (check, check_all) = in_locale(locale, || {
             (
-                t("stats.button.check").into_owned(),
-                t("stats.button.check_all").into_owned(),
-                t("stats.check.hint").into_owned(),
+                shown_button(Button::Check).label(),
+                shown_button(Button::CheckAll).label(),
             )
         });
         let mut storage = three_games();
@@ -262,7 +265,7 @@ fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
         });
         let mut h = open_stats(storage, WIDTH, HEIGHT);
         let lines = h.lines();
-        let buttons = &lines[usize::from(HEIGHT) - 3];
+        let buttons = lines[usize::from(HEIGHT) - 4..usize::from(HEIGHT) - 2].join("\n");
         assert!(
             buttons.contains(&format!("[ {check} ]")),
             "{locale:?}: {buttons}"
@@ -275,10 +278,6 @@ fn the_check_labels_and_keys_are_shown_in_every_offered_locale() {
             lines
                 .iter()
                 .all(|line| line.trim_end().chars().count() <= usize::from(WIDTH))
-        );
-        assert!(
-            lines[usize::from(HEIGHT) - 2].contains(&hint),
-            "{locale:?}: {hint}"
         );
     }
 }

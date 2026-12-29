@@ -456,7 +456,6 @@ previous = "Précédent"
 next = "Suivant"
 playing = "Lecture : {piece}   {time} / {length}"
 stopped = "Rien n'est en lecture."
-key_hint = "{keys} : {action}"
 next_field = "Champ suivant"
 
 [season]

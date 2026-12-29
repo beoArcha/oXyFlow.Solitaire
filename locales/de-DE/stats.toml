@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistik"
 title = "Statistik"
-footer_list = "{up} {down} Auswahl"
 footer_focus = "Tasten"
-footer_replay = "Nochmal"
-footer_copy = "Seed kopieren"
-footer_check = "Prüfen"
-footer_check_all = "Alle prüfen"
-footer_back = "Zurück"
 empty = "Noch keine Spiele gespielt. Starte eines im Hauptmenü."
 load_failed = "Der Spielverlauf konnte nicht gelesen werden."
 position = "Spiel {current} von {total}"
@@ -60,7 +54,7 @@ no = "nein"
 unknown = "unklar"
 
 [button]
-replay = "Diesen Seed erneut spielen"
+replay = "Erneut spielen"
 copy = "Seed kopieren"
 back = "Zurück"
 check = "Prüfen"
@@ -68,7 +62,6 @@ check_all = "Alle prüfen"
 
 [check]
 work_stop = "{seconds} s, {key} zum Stoppen"
-hint = "w: dieses Spiel prüfen   W: alle ungeprüften"
 running = "Prüfung: {done} von {total}"
 finished = "Lösbarkeitsprüfung beendet ({total})"
 already = "Dieses Spiel ist bereits geprüft"

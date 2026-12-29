@@ -67,7 +67,7 @@ impl App {
         self.screens
             .active_mut(self.screen)
             .draw(frame, screen, other_focused, &ctx);
-        ctx.keys_covered = false;
+        ctx.keys_covered = self.quit_asked.is_some();
         if let Some(modal) = &self.modal {
             match split {
                 Some((rect, _)) => {
@@ -96,6 +96,7 @@ impl App {
         }
         if let Some(focus) = self.quit_asked {
             let question = self.quit_question(focus);
+            ctx.keys_covered = false;
             self.modal_footer = overlay::draw(frame, area, &question, &BoardView::None, &ctx);
         }
     }

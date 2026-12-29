@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Статистика"
 title = "Статистика"
-footer_list = "{up} {down} Вибір"
 footer_focus = "Кнопки"
-footer_replay = "Зіграти"
-footer_copy = "Копіювати зерно"
-footer_check = "Перевірити"
-footer_check_all = "Усі"
-footer_back = "Назад"
 empty = "Ще не зіграно жодної гри. Почни нову в головному меню."
 load_failed = "Не вдалося прочитати історію ігор."
 position = "Гра {current} з {total}"
@@ -60,15 +54,14 @@ no = "ні"
 unknown = "невідомо"
 
 [button]
-replay = "Зіграти це зерно знову"
+replay = "Зіграти знову"
 copy = "Копіювати зерно"
 back = "Назад"
 check = "Перевірити"
-check_all = "Усі"
+check_all = "Перевірити всі"
 
 [check]
 work_stop = "{seconds} с, {key}: зупинити"
-hint = "w: перевірити цю гру   W: перевірити всі"
 running = "Перевірка: {done} з {total}"
 finished = "Перевірку завершено ({total})"
 already = "Цю гру вже перевірено"

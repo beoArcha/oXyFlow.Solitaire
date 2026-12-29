@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statystyki"
 title = "Statystyki"
-footer_list = "{up} {down} Wybór"
 footer_focus = "Przyciski"
-footer_replay = "Zagraj"
-footer_copy = "Kopiuj ziarno"
-footer_check = "Sprawdź"
-footer_check_all = "Wszystkie"
-footer_back = "Wstecz"
 empty = "Nie rozegrano jeszcze żadnej gry. Rozpocznij nową w menu głównym."
 load_failed = "Nie można odczytać historii gier."
 position = "Gra {current} z {total}"
@@ -60,15 +54,14 @@ no = "nie"
 unknown = "nieznane"
 
 [button]
-replay = "Zagraj to ziarno ponownie"
+replay = "Zagraj ponownie"
 copy = "Kopiuj ziarno"
 back = "Wstecz"
 check = "Sprawdź"
-check_all = "Wszystkie"
+check_all = "Sprawdź wszystkie"
 
 [check]
 work_stop = "{seconds} s, {key}: zatrzymaj"
-hint = "w: sprawdź tę grę   W: sprawdź wszystkie"
 running = "Sprawdzanie: {done} z {total}"
 finished = "Sprawdzanie zakończone ({total})"
 already = "Ta gra jest już sprawdzona"

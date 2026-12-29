@@ -132,7 +132,8 @@ fn the_statistics_mark_the_list_and_then_the_buttons() {
         }
         h.press(KeyCode::Enter);
         h.press(KeyCode::Tab);
-        assert!(h.text().contains(&format!("{} [ ", marker(caps))));
+        let button = format!("{} {} ", marker(caps), t("stats.button.replay"));
+        assert!(h.text().contains(&button), "{locale:?}");
         assert_wgl4(&mut h, "statistics");
     });
 }

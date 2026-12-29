@@ -198,10 +198,7 @@ pub fn draw(
         Modal::Help(state) => nav::draw(frame, area, state, ctx),
         Modal::Guide(state) => guide_window::draw(frame, area, state, view.guide(), ctx),
         Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
-        Modal::Quick(state) => {
-            quick_options::draw(frame, area, state, view.answers(), ctx);
-            FooterMap::default()
-        }
+        Modal::Quick(state) => quick_options::draw(frame, area, state, view.answers(), ctx),
         Modal::Player(state) => {
             player_window::draw(frame, area, state, ctx);
             FooterMap::default()

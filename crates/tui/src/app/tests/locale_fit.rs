@@ -7,7 +7,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 
 use crate::Modal;
-use crate::action::Nav;
+use crate::action::{Nav, StatsCommand};
 use crate::dialog::DialogRequest;
 use crate::game_ui::{variant_label_key, variant_ui::variant_ui};
 use crate::i18n::{Locale, set_locale, t, t_keys, tf};
@@ -19,6 +19,7 @@ use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameCounters, Outcome};
 use crate::test_support::{Harness, TRUE_COLOR, buffer_lines, contains_wrapped, slice_cells};
 use crate::text;
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::guide_window;
 
 const WIDTH: u16 = 100;
@@ -646,11 +647,6 @@ fn check_statistics(locale: Locale, failures: &mut Vec<String>) {
         "stats.button.check",
         "stats.button.check_all",
         "stats.button.back",
-        "stats.footer_replay",
-        "stats.footer_copy",
-        "stats.footer_check",
-        "stats.footer_check_all",
-        "stats.footer_back",
         "stats.summary.clean",
         "stats.legend.winnable",
         "stats.legend.unwinnable",
@@ -659,14 +655,16 @@ fn check_statistics(locale: Locale, failures: &mut Vec<String>) {
     ] {
         expect(failures, &context, &drawn, &t(key));
     }
-    for key in [
-        "stats.button.replay",
-        "stats.button.copy",
-        "stats.button.check",
-        "stats.button.check_all",
-        "stats.button.back",
-    ] {
-        expect(failures, &context, &drawn, &format!("[ {} ]", t(key)));
+    let replay = t("stats.button.replay").into_owned();
+    let labels = [
+        replay,
+        keyed(StatsCommand::CopySeed, &t("stats.button.copy")),
+        keyed(StatsCommand::CheckWinnable, &t("stats.button.check")),
+        keyed(StatsCommand::CheckAllWinnable, &t("stats.button.check_all")),
+        keyed(Nav::Back, &t("stats.button.back")),
+    ];
+    for label in labels {
+        expect(failures, &context, &drawn, &format!("[ {label} ]"));
     }
     let total = Variant::ALL.len().to_string();
     let position = tf("stats.position", &[("current", "1"), ("total", &total)]);

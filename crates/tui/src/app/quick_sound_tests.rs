@@ -10,14 +10,15 @@ use crate::action::Nav;
 use crate::app::{Deps, DisplayDeps, Zone};
 use crate::audio::{AudioOptions, AudioSettings, AudioStatus, NullAudio, SILENT};
 use crate::export::NullExporter;
-use crate::i18n::{Locale, set_locale, t, tf};
-use crate::input::{Input, primary_key};
+use crate::i18n::{Locale, set_locale, t};
+use crate::input::Input;
 use crate::layout::InterfaceSize;
 use crate::settings::{Aid, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_doubles::{ClipboardLog, RecordingClipboard, SharedStorage, sound_styles};
 use crate::test_support::{Harness, PLAIN, StubSolver, StubState, TRUE_COLOR, music_off};
 use crate::theme::{Theme, Token};
+use crate::widgets::controls::keys::keyed;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use std::cell::RefCell;
@@ -404,10 +405,7 @@ fn without_a_sound_device_sound_rows_are_dimmed_show_reason_and_focus_starts_on_
 fn quick_options_fit_100_by_30_in_every_locale_and_interface_size_and_ascii_works() {
     for locale in Locale::offered() {
         set_locale(locale);
-        let close = tf(
-            "help.rules.close",
-            &[("key", &primary_key(Nav::Back).unwrap_or_default())],
-        );
+        let close = keyed(Nav::Back, &t("menu.footer.close"));
         for size in InterfaceSize::ALL {
             let settings = Settings {
                 locale,

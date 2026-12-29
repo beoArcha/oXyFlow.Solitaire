@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistics"
 title = "Statistics"
-footer_list = "{up} {down} Select"
 footer_focus = "Buttons"
-footer_replay = "Play again"
-footer_copy = "Copy seed"
-footer_check = "Check"
-footer_check_all = "Check all"
-footer_back = "Back"
 empty = "No games played yet. Start one from the main menu."
 load_failed = "The game history could not be read."
 position = "Game {current} of {total}"
@@ -60,7 +54,7 @@ no = "no"
 unknown = "unknown"
 
 [button]
-replay = "Play this seed again"
+replay = "Play again"
 copy = "Copy seed"
 back = "Back"
 check = "Check"
@@ -68,7 +62,6 @@ check_all = "Check all"
 
 [check]
 work_stop = "{seconds} s, {key} to stop"
-hint = "w: check this game   W: check all unchecked"
 running = "Checking winnable: {done} of {total}"
 finished = "Winnable check finished ({total})"
 already = "This game is already checked"

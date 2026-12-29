@@ -1,5 +1,5 @@
 //! The status line under the buttons: the progress of a running check, else the last notice, else
-//! the keys of the checks.
+//! the assist line of the selected game. It is empty when there is none of them.
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -13,13 +13,10 @@ use crate::text::columns_of;
 use crate::theme::Token;
 
 impl StatsScreen {
-    /// The assist line of the selected game, or the keys of the checks when it has no counted
-    /// moves.
-    fn default_line(&self) -> String {
-        self.records
-            .get(self.list.selected())
+    /// The assist line of the selected game, or `None` when it has no counted moves.
+    fn default_line(&self) -> Option<String> {
+        self.selected()
             .and_then(|record| assist_line(&record.counters.assist))
-            .unwrap_or_else(|| t("stats.check.hint").into_owned())
     }
 
     /// Draws the status line.
@@ -38,9 +35,9 @@ impl StatsScreen {
             return;
         }
         let Some(notice) = self.notice else {
-            if !self.records.is_empty() {
+            if let Some(line) = self.default_line() {
                 let style = ctx.theme.style(Token::TextMuted, Token::Background);
-                centered(frame, area, self.default_line(), style);
+                centered(frame, area, line, style);
             }
             return;
         };

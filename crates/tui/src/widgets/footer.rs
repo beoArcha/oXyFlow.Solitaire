@@ -3,6 +3,8 @@
 //! every button are recorded, so the mouse meets the row as it is drawn. The button under the
 //! pointer is shown in reverse video, so the hover is visible without color.
 
+use std::ops::Range;
+
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Rect};
@@ -25,6 +27,8 @@ use crate::view::ViewCtx;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Segment {
     pub text: String,
+    /// Bytes of `text` that name its keys; they are drawn in the key style.
+    keys: Range<usize>,
     pub action: Option<Action>,
 }
 
@@ -33,16 +37,24 @@ impl Segment {
     pub fn plain(text: impl Into<String>) -> Self {
         Self {
             text: text.into(),
+            keys: 0..0,
             action: None,
         }
     }
 
     /// A button: a click runs `action`.
     pub fn button(action: impl Into<Action>, text: impl Into<String>) -> Self {
+        let text = text.into();
         Self {
-            text: text.into(),
+            keys: 0..split_key(&text).0.len(),
+            text,
             action: Some(action.into()),
         }
+    }
+
+    /// `text` whose bytes `keys` name its keys, and the action a click runs, if any.
+    pub fn keyed(text: String, keys: Range<usize>, action: Option<Action>) -> Self {
+        Self { text, keys, action }
     }
 }
 
@@ -205,36 +217,31 @@ pub fn draw_to(
         if w == 0 {
             break;
         }
-        let line = match segment.action {
-            Some(action) => {
-                let over = ctx
-                    .pointer
-                    .is_some_and(|cell| contains(Rect::new(x, area.y, w, 1), cell));
-                #[cfg(feature = "dev")]
-                {
-                    any_hovered |= over;
-                }
-                map.entries.push(FooterEntry {
-                    action,
-                    col_start: x,
-                    col_end: x + w,
-                });
-                let (key_text, label) = split_key(&segment.text);
-                let (key_style, label_style) = if over {
-                    (
-                        key.add_modifier(Modifier::REVERSED),
-                        base.add_modifier(Modifier::REVERSED),
-                    )
-                } else {
-                    (key, base)
-                };
-                Line::from(vec![
-                    Span::styled(key_text, key_style),
-                    Span::styled(label, label_style),
-                ])
+        let mut hover = Modifier::empty();
+        if let Some(action) = segment.action {
+            let over = ctx
+                .pointer
+                .is_some_and(|cell| contains(Rect::new(x, area.y, w, 1), cell));
+            #[cfg(feature = "dev")]
+            {
+                any_hovered |= over;
             }
-            None => Line::styled(segment.text.as_str(), base),
-        };
+            if over {
+                hover = Modifier::REVERSED;
+            }
+            map.entries.push(FooterEntry {
+                action,
+                col_start: x,
+                col_end: x + w,
+            });
+        }
+        let (head, label) = segment.text.split_at(segment.keys.end);
+        let (before, key_text) = head.split_at(segment.keys.start);
+        let line = Line::from(vec![
+            Span::styled(before, base.add_modifier(hover)),
+            Span::styled(key_text, key.add_modifier(hover)),
+            Span::styled(label, base.add_modifier(hover)),
+        ]);
         buf.set_line(x, area.y, &line, w);
         x += w;
     }

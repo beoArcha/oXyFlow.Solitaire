@@ -17,6 +17,7 @@ use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::footer::KeyHint;
 
 const SIZE: (u16, u16) = (100, 30);
@@ -214,33 +215,62 @@ fn every_button_of_the_settings_does_what_its_key_does() {
     });
 }
 
+/// The statistics of one game with the focus moved on by `tabs` presses of Tab.
+fn stats_after(tabs: usize) -> impl Fn(Locale) -> Harness {
+    move |locale| {
+        let mut h = harness(locale, vec![played()]);
+        h.app.apply(Effect::Goto(Screen::Stats));
+        for _ in 0..tabs {
+            h.press(KeyCode::Tab);
+        }
+        h
+    }
+}
+
+/// From the list, a click on a button does what its key does and differs in the focus alone: the
+/// click moves it to the button, the key leaves it on the list.
 #[test]
 fn every_button_of_the_statistics_does_what_its_key_does() {
     each_locale(|locale| {
-        let stats = |locale, size| {
-            let mut h = sized(locale, vec![played()], size);
-            h.app.apply(Effect::Goto(Screen::Stats));
-            h
-        };
-        let buttons = buttons_of(&[
-            (Action::Nav(Nav::Select), "stats.footer_replay"),
-            (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
+        let labelled = |action: Action, label: &str| (action, keyed(action, &t(label)));
+        let key_line = [
+            labelled(Action::Nav(Nav::FocusNext), "stats.footer_focus"),
+            labelled(Action::Nav(Nav::Select), "stats.button.replay"),
+            labelled(Action::Nav(Nav::Help), "help.action.help"),
+        ];
+        assert_clicks_match_keys(locale, &stats_after(0), &key_line, "statistics");
+        let buttons = [
+            (Action::Stats(StatsCommand::CopySeed), "stats.button.copy"),
             (
                 Action::Stats(StatsCommand::CheckWinnable),
-                "stats.footer_check",
+                "stats.button.check",
             ),
             (
                 Action::Stats(StatsCommand::CheckAllWinnable),
-                "stats.footer_check_all",
+                "stats.button.check_all",
             ),
-            (Action::Nav(Nav::Back), "stats.footer_back"),
-            (Action::Nav(Nav::Help), "help.action.help"),
-        ]);
-        let small = |locale| stats(locale, SIZE);
-        assert_clicks_match_keys(locale, &small, &buttons, "statistics");
-        let tab = buttons_of(&[(Action::Nav(Nav::FocusNext), "stats.footer_focus")]);
-        let wider = |locale| stats(locale, (130, 30));
-        assert_clicks_match_keys(locale, &wider, &tab, "statistics");
+            (Action::Nav(Nav::Back), "stats.button.back"),
+        ];
+        for (index, (action, label)) in buttons.into_iter().enumerate() {
+            let (_, text) = labelled(action, label);
+            let context = format!("{locale:?}: {text:?}");
+            let mut by_key = stats_after(0)(locale);
+            let mut by_click = stats_after(0)(locale);
+            let (column, row) = by_click.find(&text).expect("the button is drawn");
+            let key = primary_key_event(action).expect("the button has a key");
+            by_key.send(Input::Key(key));
+            by_click.click(column + 1, row);
+            assert_eq!(by_click.app.screen(), by_key.app.screen(), "{context}");
+            if by_key.app.screen() == Screen::Stats {
+                let focused = format!("► {text} ◄");
+                assert!(by_click.text().contains(&focused), "{context}");
+                assert!(!by_key.text().contains(&focused), "{context}");
+                for _ in 0..index + 2 {
+                    by_key.press(KeyCode::Tab);
+                }
+            }
+            assert_eq!(observed(&mut by_click), observed(&mut by_key), "{context}");
+        }
     });
 }
 

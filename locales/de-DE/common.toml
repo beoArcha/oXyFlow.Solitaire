@@ -109,3 +109,7 @@ fireworks_eve = "Mitternacht über der verschneiten Stadt"
 eve_of_yule = "Am Kamin an Heiligabend"
 snowman_bow = "Der Schneemann verneigt sich mit Hut"
 skaters_pond = "Schlittschuhläufer gleiten über den Teich"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "Wählen"

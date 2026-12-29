@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Estatísticas"
 title = "Estatísticas"
-footer_list = "{up} {down} Sel."
 footer_focus = "Botões"
-footer_replay = "Rejogar"
-footer_copy = "Copiar semente"
-footer_check = "Verificar"
-footer_check_all = "Todas"
-footer_back = "Voltar"
 empty = "Nenhum jogo disputado ainda. Inicie um pelo menu principal."
 load_failed = "O histórico de jogos não pôde ser lido."
 position = "Jogo {current} de {total}"
@@ -60,15 +54,14 @@ no = "não"
 unknown = "incerto"
 
 [button]
-replay = "Jogar esta semente novamente"
+replay = "Jogar novamente"
 copy = "Copiar semente"
 back = "Voltar"
 check = "Verificar"
-check_all = "Todas"
+check_all = "Verificar todos"
 
 [check]
 work_stop = "{seconds} s, {key} para parar"
-hint = "w: verificar este jogo   W: verificar todos"
 running = "Verificando: {done} de {total}"
 finished = "Verificação concluída ({total})"
 already = "Este jogo já foi verificado"

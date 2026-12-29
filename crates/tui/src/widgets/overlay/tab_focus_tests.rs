@@ -6,6 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::style::Modifier;
 
 use crate::Modal;
+use crate::action::Nav;
 use crate::action::Screen;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::dialog::DialogRequest;
@@ -16,6 +17,7 @@ use crate::settings::{ColorVision, DockSide, GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
 use crate::theme::ThemeId;
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::TextDialog;
 
 fn harness(theme: ThemeId, vision: ColorVision, depth: ColorDepth, unicode: bool) -> Harness {
@@ -243,7 +245,7 @@ fn docked_help_active_tab_and_close_button_differ_without_color() {
 #[test]
 fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
     i18n::set_locale(Locale::EnUs);
-    let close = tf("help.rules.close", &[("key", "Esc")]);
+    let close = keyed(Nav::Back, &t("menu.footer.close"));
     for unicode in [true, false] {
         let mut h = harness(
             ThemeId::Dark,
@@ -255,7 +257,7 @@ fn quick_options_keyboard_and_mouse_focus_update_buttons_distinctly() {
         h.press(KeyCode::Enter);
         h.type_char('o');
         assert!(matches!(h.app.modal(), Some(Modal::Quick(_))));
-        assert!(h.text().contains(&format!("  {close}  ")));
+        assert!(h.text().contains(&format!("[ {close} ]")));
 
         h.press(KeyCode::Up);
         let lines = h.lines();

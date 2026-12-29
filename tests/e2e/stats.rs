@@ -25,14 +25,13 @@ const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 
 const EMPTY: &str = "No games played yet. Start one from the main menu.";
 const LOAD_FAILED: &str = "The game history could not be read.";
-const CHECK_KEYS: &str = "w: check this game   W: check all unchecked";
 
 /// The buttons that act on a game.
 const GAME_BUTTONS: [&str; 4] = [
-    "[ Play this seed again ]",
-    "[ Copy seed ]",
-    "[ Check ]",
-    "[ Check all ]",
+    "Play again",
+    "c: Copy seed",
+    "w: Check",
+    "Shift+W: Check all",
 ];
 
 fn open_with(folder: &TempDir, setup: Setup, games: &[Played]) -> Harness {
@@ -53,7 +52,7 @@ fn summary(h: &mut Harness) -> Vec<String> {
 
 /// Moves the focus to the button `label` with Tab and presses it.
 fn press_button(h: &mut Harness, label: &str) {
-    let label = format!("► {label}");
+    let label = format!("► {label} ◄");
     h.press_until(KeyCode::Tab, |h| h.text().contains(&label));
     h.press(KeyCode::Enter);
 }
@@ -64,15 +63,14 @@ fn j_sta_01_an_empty_history_says_so_and_offers_only_the_way_back() {
         |h| open_by_keys(h, "Statistics"),
         |h| h.click_on("Statistics"),
     ];
-    let leaves: [Input; 4] = [
+    let leaves: [Input; 3] = [
         |h| h.press(KeyCode::Esc),
         |h| {
             h.press(KeyCode::Tab);
-            assert_shown(h, "► [ Back ]");
+            assert_shown(h, "► Esc: Back ◄");
             h.press(KeyCode::Enter);
         },
-        |h| h.click_on("[ Back ]"),
-        |h| h.click_on("Esc Back"),
+        |h| h.click_on("[ Esc: Back ]"),
     ];
     let folder = folder();
     let mut h = returning(|_| {}).open(folder.path());
@@ -160,7 +158,8 @@ fn j_sta_02_the_summary_and_the_history_at_the_minimum_size() {
             "Golf (undo) 1 0 - 0% - - 0",
         ]
     );
-    assert_shown(&mut h, "History, newest first, times in UTC   Game 1 of 8");
+    assert_shown(&mut h, "History, newest first, times in UTC ");
+    assert_shown(&mut h, " Game 1 of 8");
     assert_eq!(
         history(&mut h),
         [
@@ -194,7 +193,8 @@ fn j_sta_02_a_wide_screen_adds_the_best_streak_and_the_assisted_games() {
             "Golf (undo) 1 0 - 0% - - 0 0 0",
         ]
     );
-    assert_shown(&mut h, "History, newest first, local time   Game 1 of 8");
+    assert_shown(&mut h, "History, newest first, local time ");
+    assert_shown(&mut h, " Game 1 of 8");
     let rows = history(&mut h);
     assert!(rows[0].starts_with("► 2023-11-15 06:43 Golf 18 "));
     assert!(rows[7].starts_with("2023-11-14 23:43 Klondike, Draw 1 11 "));
@@ -224,11 +224,11 @@ fn j_sta_02_the_line_below_tells_the_quick_moves_of_the_selected_game() {
     let mut h = open_with(&folder, returning(|_| {}), &mixed_games());
     let assisted = "Quick moves: 17 of 20 (85%) · missed 2 · best run 7 · auto-finish 4 · assisted";
     let not_assisted = "Quick moves: 8 of 10 (80%) · missed 2 · best run 7 · auto-finish 4";
-    assert_shown(&mut h, CHECK_KEYS);
+    assert_hidden(&mut h, "Quick moves:");
     h.click_on("01:13 Klondike");
     assert_shown(&mut h, assisted);
     h.press(KeyCode::Down);
-    assert_shown(&mut h, CHECK_KEYS);
+    assert_hidden(&mut h, "Quick moves:");
     h.press(KeyCode::End);
     assert_shown(&mut h, not_assisted);
     assert_hidden(&mut h, "· assisted");
@@ -274,8 +274,8 @@ fn j_sta_03_a_game_is_played_again_with_its_options_and_undo_mode() {
     ];
     let replays: [Input; 3] = [
         |h| h.press(KeyCode::Enter),
-        |h| press_button(h, "[ Play this seed again ]"),
-        |h| h.click_on("[ Play this seed again ]"),
+        |h| press_button(h, "Play again"),
+        |h| h.click_on("Play again"),
     ];
     for replay in replays {
         for (row, expected) in [
@@ -297,8 +297,8 @@ fn j_sta_03_a_game_is_played_again_with_its_options_and_undo_mode() {
 fn j_sta_04_the_seed_is_copied_or_shown_where_it_cannot_be() {
     let copies: [Input; 3] = [
         |h| h.type_char('c'),
-        |h| press_button(h, "[ Copy seed ]"),
-        |h| h.click_on("[ Copy seed ]"),
+        |h| press_button(h, "c: Copy seed"),
+        |h| h.click_on("c: Copy seed"),
     ];
     let games = [31, 32].map(|seed| Played::won(KLONDIKE, seed));
     for copy in copies {
@@ -407,11 +407,11 @@ fn j_sta_03_04_buttons_take_left_and_right_keep_row_marked_and_name_enter() {
 
         let pointer = if caps.unicode { "►" } else { ">" };
         for (button, enter_label) in [
-            ("[ Copy seed ]", "Enter Copy seed"),
-            ("[ Check ]", "Enter Check"),
-            ("[ Check all ]", "Enter Check all"),
-            ("[ Back ]", "Enter Back"),
-            ("[ Play this seed again ]", "Enter Play again"),
+            ("c: Copy seed", "Enter: Copy seed"),
+            ("w: Check", "Enter: Check"),
+            ("Shift+W: Check all", "Enter: Check all"),
+            ("Esc: Back", "Enter: Back"),
+            ("Play again", "Enter: Play again"),
         ] {
             h.press(KeyCode::Right);
             assert_shown(&mut h, &format!("{pointer} {button}"));
@@ -419,11 +419,11 @@ fn j_sta_03_04_buttons_take_left_and_right_keep_row_marked_and_name_enter() {
             assert!(footer.contains(enter_label), "{enter_label}: {footer}");
         }
         for (button, enter_label) in [
-            ("[ Back ]", "Enter Back"),
-            ("[ Check all ]", "Enter Check all"),
-            ("[ Check ]", "Enter Check"),
-            ("[ Copy seed ]", "Enter Copy seed"),
-            ("[ Play this seed again ]", "Enter Play again"),
+            ("Esc: Back", "Enter: Back"),
+            ("Shift+W: Check all", "Enter: Check all"),
+            ("w: Check", "Enter: Check"),
+            ("c: Copy seed", "Enter: Copy seed"),
+            ("Play again", "Enter: Play again"),
         ] {
             h.press(KeyCode::Left);
             assert_shown(&mut h, &format!("{pointer} {button}"));
@@ -431,10 +431,10 @@ fn j_sta_03_04_buttons_take_left_and_right_keep_row_marked_and_name_enter() {
             assert!(footer.contains(enter_label), "{enter_label}: {footer}");
         }
 
-        h.click_on("[ Copy seed ]");
-        assert_shown(&mut h, &format!("{pointer} [ Copy seed ]"));
+        h.click_on("c: Copy seed");
+        assert_shown(&mut h, &format!("{pointer} c: Copy seed"));
         let footer = h.lines().last().cloned().unwrap_or_default();
-        assert!(footer.contains("Enter Copy seed"), "{footer}");
+        assert!(footer.contains("Enter: Copy seed"), "{footer}");
         let marked_after_click: Vec<String> = h
             .lines()
             .into_iter()
@@ -457,13 +457,13 @@ fn j_sta_05_one_game_or_all_are_checked_and_a_check_can_be_stopped() {
             |h| h.type_char('t'),
         ],
         [
-            |h| press_button(h, "[ Check ]"),
-            |h| press_button(h, "[ Check all ]"),
+            |h| press_button(h, "w: Check"),
+            |h| press_button(h, "Shift+W: Check all"),
             |h| h.type_char('t'),
         ],
         [
-            |h| h.click_on("[ Check ]"),
-            |h| h.click_on("[ Check all ]"),
+            |h| h.click_on("w: Check"),
+            |h| h.click_on("Shift+W: Check all"),
             |h| h.click_on("Checking winnable"),
         ],
     ];
@@ -541,7 +541,7 @@ fn j_sta_06_a_history_that_cannot_be_read_is_told_and_the_way_back_works() {
         for button in GAME_BUTTONS {
             assert_hidden(&mut h, button);
         }
-        h.click_on("[ Back ]");
+        h.click_on("Esc: Back");
         assert_eq!(h.screen(), Screen::MainMenu);
     }
 }
