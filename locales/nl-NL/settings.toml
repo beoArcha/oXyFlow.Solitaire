@@ -306,15 +306,14 @@ playing = "Speelt: {title} ({genre}, {index} van {count})"
 
 [footer]
 change = "Wijzigen"
-arrows = "{arrows} Wijzigen"
-tabs = "{prev} / {next}: tab"
 
 toggle = "Aan/Uit"
 listen = "Luisteren"
 stop = "Stop"
-editing = "Enter: toepassen  Esc: annuleren"
 open = "Openen"
 reset_row = "Standaard"
+apply = "Toepassen"
+cancel = "Annuleren"
 
 [graphics]
 title = "Grafische controle"

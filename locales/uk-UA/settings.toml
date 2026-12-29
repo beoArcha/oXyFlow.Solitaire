@@ -306,15 +306,14 @@ playing = "Відтворення: {title} ({genre}, {index} з {count})"
 
 [footer]
 change = "Змінити"
-arrows = "{arrows} Змінити"
-tabs = "{prev} / {next}: вкладка"
 
 toggle = "Увімк./Вимк."
 listen = "Слухати"
 stop = "Стоп"
-editing = "Enter: застосувати  Esc: скасувати"
 open = "Відкрити"
 reset_row = "Типове"
+apply = "Застосувати"
+cancel = "Скасувати"
 
 [graphics]
 title = "Перевірка графіки"

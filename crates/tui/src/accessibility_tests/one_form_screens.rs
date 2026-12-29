@@ -6,7 +6,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::footer::{each_locale, observed, sized};
 use super::one_form::{assert_one_form, version};
-use crate::action::{Action, GameSelectCommand, Nav, Screen};
+use crate::action::{Action, GameSelectCommand, Nav, Screen, SettingsCommand};
 use crate::i18n::{Locale, t};
 use crate::input::{Input, key_beside_text, key_event_beside_text, primary_key, primary_key_event};
 use crate::screens::Effect;
@@ -17,9 +17,12 @@ use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, NEXT_FIELD_KEY, keyed, labelled};
 
 const SIZE: (u16, u16) = (100, 30);
+const WIDE_COLUMNS: u16 = 160;
 const ENTRY_GAP: &str = "   ";
 /// A key and the localization key of its label.
 type Entry<'a> = (Nav, &'a str);
+/// Keys that share a label, and its localization key.
+type Moves<'a> = (&'a [Nav], &'a str);
 
 const HELP: Entry = (Nav::Help, "help.action.help");
 
@@ -28,8 +31,8 @@ struct Shown<'a> {
     name: &'a str,
     open: &'a dyn Fn(Locale) -> Harness,
     buttons: Vec<String>,
-    /// Actions that share one label, which is the first entry of the line.
-    moves: Option<(&'a [Nav], &'a str)>,
+    /// The entries at the start of the line whose keys share one label.
+    moves: &'a [Moves<'a>],
     /// The entries with one key each, and the localization keys of their labels.
     keys: Vec<(Action, &'a str)>,
     /// Whether a text field is open, so that a character is text.
@@ -57,25 +60,38 @@ impl Shown<'_> {
 
     fn check(&self, locale: Locale) {
         let context = format!("{} {locale:?}", self.name);
-        let last = usize::from(SIZE.1) - 1;
         let mut h = (self.open)(locale);
-        assert_one_form(&mut h, &self.buttons, last, &context);
-        let shared = self.moves.iter().map(|(actions, label)| {
+        assert_one_form(&mut h, &self.buttons, usize::from(SIZE.1) - 1, &context);
+        self.check_key_line(locale);
+    }
+
+    /// The whole key line, without the hints for moving where it is too wide for the screen. Moves that
+    /// end with Enter hold the entry of Enter too.
+    fn line(&self, columns: u16) -> String {
+        let moves = self.moves.iter().map(|(actions, label)| {
             let names = actions.iter().filter_map(|nav| primary_key(*nav));
             labelled(&names.collect::<Vec<_>>().join("/"), &t(label))
         });
+        let with_enter = |(actions, _): &Moves| actions.last() == Some(&Nav::Select);
+        let shared = self.moves.iter().any(with_enter);
         let own = self.keys.iter();
-        let own = own.map(|(action, label)| self.named(*action, label));
-        let own = own.collect::<Vec<_>>().join(ENTRY_GAP);
-        let whole = shared
-            .chain([own.clone()])
-            .collect::<Vec<_>>()
-            .join(ENTRY_GAP);
-        let line = if crate::text::columns_of(&whole) > SIZE.0 {
-            own
+        let own = own.filter(|(action, _)| !(shared && *action == Action::Nav(Nav::Select)));
+        let own: Vec<String> = own
+            .map(|(action, label)| self.named(*action, label))
+            .collect();
+        let whole = moves.chain(own.clone()).collect::<Vec<_>>().join(ENTRY_GAP);
+        if crate::text::columns_of(&whole) > columns {
+            own.join(ENTRY_GAP)
         } else {
             whole
-        };
+        }
+    }
+
+    fn check_key_line(&self, locale: Locale) {
+        let context = format!("{} {locale:?}", self.name);
+        let last = usize::from(SIZE.1) - 1;
+        let mut h = (self.open)(locale);
+        let line = self.line(h.terminal.backend().buffer().area.width);
         let drawn = h.lines()[last].replace(&version(), "");
         assert_eq!(drawn.trim(), line, "{context}");
         for (action, label) in &self.keys {
@@ -101,7 +117,7 @@ impl Shown<'_> {
     }
 }
 
-const CHOOSE: Option<(&[Nav], &str)> = Some((&[Nav::Up, Nav::Down], CHOOSE_KEY));
+const CHOOSE: &[Moves] = &[(&[Nav::Up, Nav::Down], CHOOSE_KEY)];
 
 fn keys<'a>(entries: &[Entry<'a>]) -> Vec<(Action, &'a str)> {
     let entries = entries.iter();
@@ -138,8 +154,8 @@ fn the_main_menu_has_one_form_at_every_focus_in_every_language() {
     let back = (Nav::Back, "help.action.back");
     let yes = (Nav::Select, "menu.low_vision.yes");
     let not_now = (Nav::Select, "menu.low_vision.not_now");
-    let change: Option<(&[Nav], &str)> = Some((&SIDEWAYS, "menu.footer.change"));
-    let choose: Option<(&[Nav], &str)> = Some((&SIDEWAYS, CHOOSE_KEY));
+    let change: &[Moves] = &[(&SIDEWAYS, "menu.footer.change")];
+    let choose: &[Moves] = &[(&SIDEWAYS, CHOOSE_KEY)];
     let to_items = (Nav::FocusNext, "menu.footer.menu");
     let select = (Nav::Select, "help.action.select");
     let close = (Nav::Back, "menu.footer.close");
@@ -188,11 +204,82 @@ fn the_main_menu_has_one_form_at_every_focus_in_every_language() {
                 name,
                 open: &menu(*offer, presses),
                 buttons: if *offer { answers.to_vec() } else { Vec::new() },
-                moves: *moves,
+                moves,
                 keys: keys(entries),
                 typing: false,
             }
             .check(locale);
+        }
+    });
+}
+
+/// The settings after `presses`, on a screen that has room for every entry in every language.
+fn settings(presses: &'static [KeyCode]) -> impl Fn(Locale) -> Harness {
+    move |locale| {
+        let mut h = sized(locale, Vec::new(), (WIDE_COLUMNS, SIZE.1));
+        h.app.apply(Effect::Goto(Screen::Settings));
+        presses.iter().for_each(|key| h.press(*key));
+        h
+    }
+}
+
+/// The arrows around the value of the focused row look like the frame of a button to
+/// [`assert_one_form`], so only the key line is checked.
+#[test]
+fn the_settings_have_one_form_on_every_kind_of_row_in_every_language() {
+    use KeyCode::{BackTab, Char, End, Right, Tab};
+    let nav = |nav, label| (Action::Nav(nav), label);
+    let tab = nav(Nav::FocusNext, "help.tab.next");
+    let press = |label| nav(Nav::Select, label);
+    let back = nav(Nav::Back, "help.action.back");
+    let help = nav(HELP.0, HELP.1);
+    let reset = Action::Settings(SettingsCommand::ResetRow);
+    let change = press("settings.footer.change");
+    let sound = press("settings.footer.toggle");
+    let with_enter: &[Nav] = &[Nav::Left, Nav::Right, Nav::Select];
+    let value: &[Moves] = &[CHOOSE[0], (with_enter, "settings.footer.change")];
+    let level: &[Moves] = &[CHOOSE[0], (&SIDEWAYS, "settings.footer.change")];
+    let apply = press("settings.footer.apply");
+    let cancel = nav(Nav::Back, "settings.footer.cancel");
+    let states = [
+        ("value", &[][..], value, vec![tab, change, back, help]),
+        (
+            "changed value",
+            &[Right],
+            value,
+            vec![
+                tab,
+                change,
+                (reset, "settings.footer.reset_row"),
+                back,
+                help,
+            ],
+        ),
+        ("sound", &[BackTab], level, vec![tab, sound, back, help]),
+        (
+            "typed level",
+            &[BackTab, Char('4')],
+            &[],
+            vec![apply, cancel, help],
+        ),
+        (
+            "action",
+            &[Tab, Tab, Tab, Tab, End],
+            CHOOSE,
+            vec![tab, change, back, help],
+        ),
+    ];
+    each_locale(|locale| {
+        for (name, presses, moves, entries) in &states {
+            Shown {
+                name,
+                open: &settings(presses),
+                buttons: Vec::new(),
+                moves,
+                keys: entries.clone(),
+                typing: *name == "typed level",
+            }
+            .check_key_line(locale);
         }
     });
 }
@@ -214,7 +301,7 @@ fn the_game_list_has_one_form_at_every_focus_in_every_language() {
     let favourite = Action::GameSelect(GameSelectCommand::ToggleFavourite);
     let toggle = press("settings.footer.toggle");
     let play = press("menu.footer.play");
-    let sideways = Some((&SIDEWAYS[..], "settings.footer.change"));
+    let sideways: &[Moves] = &[(&SIDEWAYS, "settings.footer.change")];
     let states = [
         (
             "game",
@@ -334,10 +421,13 @@ fn the_list_pages_of_a_seed_have_one_form_in_every_language() {
     });
 }
 
-/// Actions that share one label, if any, which is the first entry of the line.
-type Moves = Option<(&'static [Nav], &'static str)>;
 /// A stop of the typing page: its name, the keys that lead there and the key line.
-type Stop<'a> = (&'a str, &'static [KeyCode], Moves, &'a [Entry<'a>]);
+type Stop<'a> = (
+    &'a str,
+    &'static [KeyCode],
+    &'a [Moves<'a>],
+    &'a [Entry<'a>],
+);
 
 /// The frame of the text field looks like a button to the test, with the caret while it has the focus.
 #[test]
@@ -348,9 +438,9 @@ fn the_typing_page_of_a_seed_has_one_form_at_every_focus_in_every_language() {
     let onward = (Nav::FocusNext, NEXT_FIELD_KEY);
     let next = "menu.seed.continue";
     let back = "menu.seed.back";
-    let sideways: Moves = Some((&[Nav::Left, Nav::Right], CHOOSE_KEY));
+    let sideways: &[Moves] = &[(&SIDEWAYS, CHOOSE_KEY)];
     let stops: [Stop; 3] = [
-        ("field", &[Enter], None, &[tab, press(next), HELP]),
+        ("field", &[Enter], &[], &[tab, press(next), HELP]),
         (
             "continue",
             &[Enter, Tab],

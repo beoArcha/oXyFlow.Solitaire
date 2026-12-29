@@ -132,7 +132,7 @@ position = "{from}-{to} / {total}"
 keys = "Touches"
 rules = "Règles"
 command_line = "Ligne de commande"
-next = "Onglet suivant"
+next = "Onglet"
 
 [key]
 up = "Haut"

@@ -273,7 +273,7 @@ win_deal = "Dit spel: {level}. Er is een winst in ongeveer {moves} zetten gevond
 win_here = "Vanaf hier, {level}. Er is een winst in ongeveer {moves} zetten gevonden."
 level_note = "Het niveau vergelijkt deze winst met die van andere spellen met dezelfde regels: hoeveel de solver zocht, hoe lang de winst is en of de hints alleen winnen. Er kan een kortere winst zijn. Regels met te weinig winbare spellen krijgen geen niveau. Druk nog eens op {key} om te wisselen tussen het niveau en het aantal zetten."
 new_game = "nieuw spel"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Nieuw spel"
 rules = "spelregels"
 help = "alle toetsen"
 

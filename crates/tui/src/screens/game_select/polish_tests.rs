@@ -59,7 +59,7 @@ fn key_entries() -> Vec<String> {
             &t("menu.footer.favorite"),
         ),
         keyed(undo, &t("menu.undo_label")),
-        super::closed_search_field(),
+        super::search_tests::closed_search_field(),
         keyed(winnable, &t("settings.row.winnable_only")),
     ]
 }

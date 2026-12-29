@@ -63,7 +63,7 @@ fn esc_in_the_main_menu_item_list_opens_quit_confirmation() {
 fn the_game_selection_and_settings_name_their_keys_in_their_own_words() {
     each_locale(|locale| {
         let play = hint(Nav::Select, "menu.footer.play");
-        let change = t("settings.footer.change").into_owned();
+        let change = hint(Nav::Select, "settings.footer.change");
         let back = hint(Nav::Back, "help.action.back");
         let help = hint(Nav::Help, "help.action.help");
         let mut games = harness(locale, Vec::new());
@@ -71,10 +71,7 @@ fn the_game_selection_and_settings_name_their_keys_in_their_own_words() {
         expect_drawn(&mut games, &[&play, &back, &help]);
         let mut settings = harness(locale, Vec::new());
         settings.app.apply(Effect::Goto(Screen::Settings));
-        expect_drawn(
-            &mut settings,
-            &[&change, &t("help.action.back"), &t("help.action.help")],
-        );
+        expect_drawn(&mut settings, &[&change, &back, &help]);
     });
 }
 
@@ -89,11 +86,11 @@ fn the_board_names_its_keys_by_what_they_do_now() {
         });
         let text = h.text();
         assert!(
-            !text.contains("Enter Select") && !text.contains("Enter Wybierz"),
+            !text.contains("Enter: Select") && !text.contains("Enter: Wybierz"),
             "{locale:?}"
         );
         assert!(
-            !text.contains("Esc Back") && !text.contains("Esc Wstecz"),
+            !text.contains("Esc: Back") && !text.contains("Esc: Wstecz"),
             "{locale:?}"
         );
         assert!(

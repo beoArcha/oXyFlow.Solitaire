@@ -35,7 +35,7 @@ mod values;
 mod view;
 
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Constraint, Layout, Rect};
+use ratatui::layout::{Constraint, Layout, Rect};
 
 use self::arrows::Arrows;
 use self::dependencies::is_blocked;
@@ -52,15 +52,9 @@ use self::typed_value::TypedValue;
 pub(crate) use self::values::BoardScale;
 use self::view::{ListView, draw_description, draw_list, draw_title, list_width};
 use super::{Effect, ViewCtx};
-use crate::action::{Action, Nav};
-use crate::widgets::footer::{self, FooterMap, KeyHint};
+use crate::widgets::controls::Ground;
+use crate::widgets::footer::FooterMap;
 use crate::widgets::sound_row::SoundRow;
-
-pub(crate) const FOOTER: [KeyHint; 3] = [
-    (Action::Nav(Nav::Select), "settings.footer.change"),
-    (Action::Nav(Nav::Back), "help.action.back"),
-    (Action::Nav(Nav::Help), "help.action.help"),
-];
 
 const TITLE_ROWS: u16 = 1;
 const SECTION_GAP_ROWS: u16 = 1;
@@ -303,8 +297,8 @@ impl SettingsScreen {
         let (_, below_rows) = plan.rows();
         let band_rows = tallest - below_rows;
         let [
-            _,
             title_area,
+            _,
             _,
             tab_area,
             _,
@@ -317,8 +311,8 @@ impl SettingsScreen {
             _,
             footer_area,
         ] = Layout::vertical([
-            Constraint::Length(area.height.saturating_sub(CHROME_ROWS + tallest) / 2),
             Constraint::Length(TITLE_ROWS),
+            Constraint::Length(area.height.saturating_sub(CHROME_ROWS + tallest) / 2),
             Constraint::Length(SECTION_GAP_ROWS),
             Constraint::Length(TAB_BAR_ROWS),
             Constraint::Length(SECTION_GAP_ROWS),
@@ -405,14 +399,9 @@ impl SettingsScreen {
         }
         draw_description(frame, description_area, self.focused_field(), ctx);
         self.draw_reason(frame, reason_area, ctx);
-        self.footer = footer::draw(
-            frame,
-            footer_area,
-            &self.key_line(footer_area.width, ctx),
-            Alignment::Center,
-            footer::key_style(ctx),
-            ctx,
-        );
+        self.footer = self
+            .key_line(ctx)
+            .draw(frame, footer_area, Ground::Screen, ctx);
         #[cfg(feature = "dev")]
         crate::trace::record(
             crate::trace::TraceEntry::new(

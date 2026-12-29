@@ -306,15 +306,14 @@ playing = "Çalıyor: {title} ({genre}, {count} içinden {index})"
 
 [footer]
 change = "Değiştir"
-arrows = "{arrows} Değiştir"
-tabs = "{prev} / {next}: sekme"
 
 toggle = "Açık/Kapalı"
 listen = "Dinle"
 stop = "Durdur"
-editing = "Enter: uygula  Esc: iptal"
 open = "Aç"
 reset_row = "Varsayılan"
+apply = "Uygula"
+cancel = "İptal"
 
 [graphics]
 title = "Grafik denetimi"

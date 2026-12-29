@@ -8,8 +8,8 @@ use ratatui::crossterm::event::KeyCode;
 use super::footer::board_game;
 use crate::Modal;
 use crate::action::BoardCommand;
-use crate::i18n::{Locale, set_locale, t, tf};
-use crate::input::primary_key;
+use crate::i18n::{Locale, set_locale, t};
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::TextDialog;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -17,12 +17,8 @@ const PANEL_SIZES: [(u16, u16); 3] = [(130, 30), (130, 40), (200, 60)];
 const PANEL_START: u16 = 100;
 
 fn button_text() -> String {
-    let key = primary_key(BoardCommand::NewGame).unwrap_or_default();
-    let label = t("board.guide.new_game");
-    tf(
-        "board.guide.new_game_button",
-        &[("key", &key), ("label", &label)],
-    )
+    let word = t("board.guide.new_game_button");
+    format!("[ {} ]", keyed(BoardCommand::NewGame, &word))
 }
 
 fn asks_new_game(modal: Option<&Modal>) -> bool {

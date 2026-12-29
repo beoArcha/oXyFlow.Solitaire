@@ -18,14 +18,14 @@ use crate::action::{Nav, SettingsInput};
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::i18n::{Locale, set_locale, t, tf};
-use crate::input::primary_key;
+use crate::i18n::{Locale, set_locale, t};
 use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, contains_wrapped, sound_styles};
 use crate::theme::{Theme, ThemeId};
+use crate::widgets::controls::keys::keyed;
 
 fn active_tab_label(tab: Tab) -> String {
     format!("[{}]", t(tab.label_key()))
@@ -280,20 +280,10 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
                 ));
             }
             let footer = lines.last().cloned().unwrap_or_default();
-            let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
-            let next = primary_key(Nav::FocusNext).unwrap_or_default();
             for expected in [
-                tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]),
-                format!(
-                    "{} {}",
-                    primary_key(Nav::Back).unwrap_or_default(),
-                    t("help.action.back")
-                ),
-                format!(
-                    "{} {}",
-                    primary_key(Nav::Help).unwrap_or_default(),
-                    t("help.action.help")
-                ),
+                keyed(Nav::FocusNext, &t("help.tab.next")),
+                keyed(Nav::Back, &t("help.action.back")),
+                keyed(Nav::Help, &t("help.action.help")),
             ] {
                 if !footer.contains(&expected) {
                     failures.push(format!(
@@ -304,15 +294,14 @@ fn check_locale_fit_at_100_by_30(locale: Locale, caps: TerminalCaps, failures: &
             let unavailable =
                 super::super::values::is_unavailable(*field, ctx.audio_status.is_ready(), ctx.font);
             if !unavailable {
-                let (action_key, label_key) = if field.has_switch() {
-                    (Nav::Select, "settings.footer.toggle")
+                let label_key = if field.has_switch() {
+                    "settings.footer.toggle"
                 } else if *field == Field::Sound(SoundField::Player) {
-                    (Nav::Select, "settings.footer.open")
+                    "settings.footer.open"
                 } else {
-                    (Nav::Select, "settings.footer.change")
+                    "settings.footer.change"
                 };
-                let key = primary_key(action_key).unwrap_or_default();
-                let expected = format!("{key} {}", t(label_key));
+                let expected = keyed(Nav::Select, &t(label_key));
                 if !footer.contains(&expected) {
                     failures.push(format!(
                         "{locale:?} {caps:?} {tab:?} {field:?} footer cut: {expected:?} in {footer:?}"

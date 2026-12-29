@@ -90,7 +90,7 @@ Source: `crates/tui/src/input/table/bindings.rs`, `crates/tui/src/app/quit.rs`,
 
 | ID | Start state | Keys | Clicks | Expected result | Mark |
 |---|---|---|---|---|---|
-| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | `? Help` in the footer of Settings, `?: Help` in the key line of every other screen but the Board, `?: keys` in the Board `Do:` row | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
+| `J-GLB-01` | Any non-text-entry screen, `100×30` | `?` or `F1` | `?: Help` in the key line of every screen but the Board, `?: keys` in the Board `Do:` row | Opens `Modal::Help` on the `Keys` tab scoped to the current screen. | auto |
 | `J-GLB-02` | Any non-text-entry screen, `100×30` | `i` | Main menu `How to play`, or the row `How to play` of the Possible moves window (`v: moves`) on the Board | Opens `Modal::Help` on the `Rules` tab for the focused row's family in both game lists (`New game` and `New game from seed`, including family headings), or for the chosen game on the seed screen, else the running game's family, else Klondike. | auto |
 | `J-GLB-03` | Any non-text-entry screen (no quit layer), alone and under an open window, `100×30` | `q`, then `Esc` or `n` | Click `No` | The key opens `App::quit_asked` (`"Quit oXySol?"`, focus on `"No"`); `Esc`/`n`/`No` closes it and restores the exact screen or modal below. | auto |
 | `J-GLB-04` | Board with `Modal::Pause` open, `100×30` | `Ctrl+C`, then `Ctrl+C` (or `Right`, `Enter`) | Click `Yes` | First `Ctrl+C` opens `App::quit_asked` above Pause without disturbing Pause; second `Ctrl+C` or `Yes` sets `should_quit() == true`. | auto |

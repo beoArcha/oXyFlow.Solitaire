@@ -240,10 +240,9 @@ No `ITALIC` and no `DIM` is used.
 | BOLD | Keys in the guide and moves in the list that work now | `widgets/guide/keys.rs`, `widgets/moves.rs` |
 | BOLD | Frame of the offer in the main menu when it has the focus | `screens/main_menu/banner.rs` |
 | BOLD | In Low vision: text of face-up cards, focus and target frames, target marks, auras | `widgets/card/mod.rs`, `widgets/aura.rs` |
-| **BOLD and REVERSED** | Focused button of dialogs, statistics, banner and docked help; title of the docked help when it has the focus | `Theme::focused_button`, `widgets/controls/button.rs`, `widgets/overlay/dock/dock_view.rs` |
+| **BOLD and REVERSED** | Focused button of every screen and window; title of the docked help when it has the focus | `Theme::focused_button`, `widgets/controls/button.rs`, `widgets/overlay/dock/dock_view.rs` |
 | **BOLD and UNDERLINED** | Active tab | `Theme::active_tab` |
-| **REVERSED** | Focused button of the game selection, seed and achievements screens | `button_style` in `widgets/focus.rs` |
-| REVERSED | Footer key under the mouse; focused or hovered move in the list | `widgets/footer.rs`, `widgets/moves.rs` |
+| REVERSED | Entry of a key line under the mouse; focused or hovered move in the list | `widgets/footer.rs`, `widgets/moves.rs` |
 | **UNDERLINED** | The seed of the game, which a click copies | `Facts::spans` in `screens/board/header.rs` |
 
 Focus without modifiers: list rows use `FocusFg` on `FocusBg` and the marker `►` (`marker` in `widgets/focus.rs`). Cards use

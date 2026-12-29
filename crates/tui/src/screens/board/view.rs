@@ -260,9 +260,7 @@ pub(super) fn draw(
         felt: &board.drawn.felt,
         entries: &entries,
         listed: &listed,
-        focus: board
-            .panel_focus
-            .filter(|_| board.moves_shown() && !board.other_pane_focused),
+        focus: board.panel_focus.filter(|_| board.moves_shown()),
     };
     #[cfg(feature = "dev")]
     if let (Some((note, true)), Some(place)) = (

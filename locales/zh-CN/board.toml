@@ -272,7 +272,7 @@ win_deal = "本局：{level}。已找到约 {moves} 步获胜的走法。"
 win_here = "从这里，{level}。已找到约 {moves} 步获胜的走法。"
 level_note = "等级会将本次获胜与相同规则下其他牌局的获胜进行比较：求解器搜索了多少、获胜路径有多长，以及仅靠提示能否获胜。可能存在更短的获胜路径。可解牌局太少的规则不予评级。再次按 {key} 可在等级与步数之间切换。"
 new_game = "新游戏"
-new_game_button = "[{key}: {label}]"
+new_game_button = "新游戏"
 rules = "玩法说明"
 help = "全部按键"
 

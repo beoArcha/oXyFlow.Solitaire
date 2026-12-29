@@ -10,19 +10,27 @@ use crate::action::{Action, BoardCommand, GameSelectCommand, Nav, Screen, StatsC
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::{Input, primary_key, primary_key_event};
 use crate::screens::Effect;
-use crate::screens::settings::FOOTER as SETTINGS_FOOTER;
 use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::controls::keys::{BUTTONS_KEY, keyed};
-use crate::widgets::footer::KeyHint;
 
 const SIZE: (u16, u16) = (100, 30);
+
+/// The action of a key and the localization key of its label.
+type KeyHint = (Action, &'static str);
+
 const MENU_KEYS: [KeyHint; 4] = [
     (Action::Nav(Nav::FocusNext), "menu.footer.language"),
     (Action::Nav(Nav::Select), "menu.footer.open"),
     (Action::Nav(Nav::Back), "help.action.quit"),
+    (Action::Nav(Nav::Help), "help.action.help"),
+];
+const SETTINGS_KEYS: [KeyHint; 4] = [
+    (Action::Nav(Nav::FocusNext), "help.tab.next"),
+    (Action::Nav(Nav::Select), "settings.footer.change"),
+    (Action::Nav(Nav::Back), "help.action.back"),
     (Action::Nav(Nav::Help), "help.action.help"),
 ];
 const SELECT_KEYS: [KeyHint; 4] = [
@@ -186,13 +194,7 @@ fn every_button_of_the_settings_does_what_its_key_does() {
             h.app.apply(Effect::Goto(Screen::Settings));
             h
         };
-        let buttons: Vec<(Action, String)> = SETTINGS_FOOTER
-            .into_iter()
-            .map(|(action, label)| {
-                let key = primary_key(action).unwrap_or_default();
-                (action, format!("{key} {}", t(label)))
-            })
-            .collect();
+        let buttons = buttons_of(&SETTINGS_KEYS);
         assert_clicks_match_keys(locale, &setup, &buttons, "settings");
     });
 }

@@ -274,7 +274,7 @@ win_deal = "Această mână: {level}. S-a găsit o victorie; mutări: circa {mov
 win_here = "De aici, {level}. S-a găsit o victorie; mutări: circa {moves}."
 level_note = "Nivelul compară această victorie cu victoriile altor mâini cu aceleași reguli: cât a căutat solverul, cât de lungă este victoria și dacă indiciile singure câștigă. Poate exista o victorie mai scurtă. Regulile cu prea puține mâini câștigabile nu au nivel. Apăsați din nou {key} pentru a comuta între nivel și numărul de mutări."
 new_game = "joc nou"
-new_game_button = "[{key}: {label}]"
+new_game_button = "Joc nou"
 rules = "cum se joacă"
 help = "toate tastele"
 

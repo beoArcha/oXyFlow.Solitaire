@@ -31,6 +31,13 @@ fn timbre_label() -> String {
     keyed(SettingsCommand::Timbre, &t(TIMBRE_LABEL_KEY))
 }
 
+/// The label without its key, in the same columns, for the time when the question takes the keys.
+fn covered_timbre_label() -> String {
+    let name = t(TIMBRE_LABEL_KEY);
+    let blank = text_width(&timbre_label()).saturating_sub(text_width(&name));
+    format!("{}{name}", " ".repeat(blank))
+}
+
 fn widest_label() -> usize {
     text_width(&timbre_label()).max(text_width(&t(SOUND_LABEL_KEY)))
 }
@@ -166,7 +173,12 @@ pub(super) fn draw(
         }
     };
     let focused = state.focus == Focus::Timbre;
-    let text = line(marker(ctx, focused), &timbre_label(), &state.timbre);
+    let label = if ctx.keys_covered {
+        covered_timbre_label()
+    } else {
+        timbre_label()
+    };
+    let text = line(marker(ctx, focused), &label, &state.timbre);
     frame.render_widget(Paragraph::new(Line::styled(text, style(focused))), timbre);
     let focused = state.focus == Focus::Sound;
     let text = sound_text(

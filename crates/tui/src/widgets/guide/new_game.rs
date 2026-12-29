@@ -7,17 +7,12 @@ use ratatui::layout::Rect;
 
 use super::{FRAME_ROWS, GAME_TITLE_KEY, SIDE};
 use crate::action::BoardCommand;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::text::columns_of;
+use crate::widgets::controls::button::Button;
 
-pub fn text() -> String {
-    let key = primary_key(BoardCommand::NewGame).unwrap_or_default();
-    let label = t("board.guide.new_game");
-    tf(
-        "board.guide.new_game_button",
-        &[("key", &key), ("label", &label)],
-    )
+pub fn control() -> Button {
+    Button::with_key(BoardCommand::NewGame, t("board.guide.new_game_button"))
 }
 
 /// The rectangle of the new game button of the `Game` compartment of the panel `area`: right
@@ -28,7 +23,7 @@ pub fn button(area: Rect) -> Option<Rect> {
         return None;
     }
     let inner = area.width - 2 * SIDE;
-    let width = columns_of(&text());
+    let width = control().width();
     let heading = columns_of(&t(GAME_TITLE_KEY));
     if heading.saturating_add(width).saturating_add(1) > inner {
         return None;

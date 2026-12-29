@@ -45,7 +45,7 @@ fn draw_screen(screen: &mut SettingsScreen, ctx: &ViewCtx<'_>, w: u16, h: u16) -
     buffer_lines(&term)
 }
 
-fn make_ctx<'a>(
+pub(super) fn make_ctx<'a>(
     theme: &'a Theme,
     glyphs: &'a Glyphs,
     settings: &'a Settings,
@@ -70,7 +70,7 @@ fn make_ctx<'a>(
     }
 }
 
-fn tab_screen(tab: Tab, ctx: &ViewCtx<'_>) -> SettingsScreen {
+pub(super) fn tab_screen(tab: Tab, ctx: &ViewCtx<'_>) -> SettingsScreen {
     let mut screen = SettingsScreen::new();
     let null = KeyEvent::new(KeyCode::Null, KeyModifiers::NONE);
     for _ in tab_keys(Tab::default().index(), tab.index()) {
@@ -262,7 +262,7 @@ fn unavailable_rows_and_sound_rows_without_device_stay_reachable_and_omit_edit_f
         );
         let footer = lines.last().cloned().unwrap_or_default();
         if field.is_audio() {
-            assert!(!footer.contains("◄ ►"), "{field:?}: {footer}");
+            assert!(!footer.contains("Left/Right"), "{field:?}: {footer}");
             assert!(!footer.contains("Enter"), "{field:?}: {footer}");
         }
         screen.handle(&down, Some(SettingsInput::Nav(Nav::Down)), &ctx);

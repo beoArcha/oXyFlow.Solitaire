@@ -132,7 +132,7 @@ position = "{from}-{to} / {total}"
 keys = "Taste"
 rules = "Reguli"
 command_line = "Linia de comandă"
-next = "Fila următoare"
+next = "Filă"
 
 [key]
 up = "Sus"

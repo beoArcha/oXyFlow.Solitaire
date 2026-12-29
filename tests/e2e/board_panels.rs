@@ -388,7 +388,7 @@ fn j_brd_21_the_pause_hides_the_board_and_stops_the_clock() {
 #[test]
 fn j_brd_21_a_restart_and_a_new_game_ask_first() {
     let restarts: [fn(&mut Harness); 2] = [|h| h.type_char('R'), |h| h.click_on("Restart")];
-    let new_games: [fn(&mut Harness); 2] = [|h| h.type_char('n'), |h| h.click_on("[n: new game]")];
+    let new_games: [fn(&mut Harness); 2] = [|h| h.type_char('n'), |h| h.click_on("n: New game")];
     for (asks, question) in [
         (restarts, "Deal this game again from the beginning?"),
         (new_games, "Give up this game and deal a new one?"),
@@ -486,14 +486,14 @@ fn j_brd_22_the_latest_achievement_stands_on_the_heading_of_a_wide_guide() {
     let folder = folder();
     let mut h = klondike_at(&folder, WIDE_SIZE);
     let text = h.text();
-    let heading = text.lines().find(|line| line.contains("[n: new game]"));
+    let heading = text.lines().find(|line| line.contains("n: New game"));
     assert!(
         heading.is_some_and(|line| !line.contains("☺ First game")),
         "{text}"
     );
     h.advance_secs(NOTICE_SECONDS);
     let text = h.text();
-    let heading = text.lines().find(|line| line.contains("[n: new game]"));
+    let heading = text.lines().find(|line| line.contains("n: New game"));
     assert!(
         heading.is_some_and(|line| line.contains("☺ First game")),
         "{text}"

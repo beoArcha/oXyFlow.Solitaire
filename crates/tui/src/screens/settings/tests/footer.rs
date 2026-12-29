@@ -1,4 +1,5 @@
-//! The footer of the settings screen names Left/Right (value change) and Shift+Tab / Tab (tabs).
+//! The key line of the settings screen: what it names on a row that can be changed, on a switch, on
+//! an action and under a window.
 
 use ratatui::crossterm::event::KeyCode;
 
@@ -6,12 +7,19 @@ use super::super::options::{Field, SoundField};
 use super::super::tabs::Tab;
 use super::{focus_in_tab, open_settings};
 use crate::action::{Nav, Screen, SettingsCommand};
-use crate::i18n::{Locale, set_locale, t, tf};
+use crate::i18n::{Locale, set_locale, t};
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::controls::keys::{keyed, labelled};
+
+/// Keys that share one label, as the key line names them.
+fn keys_of(navs: &[Nav], label: &str) -> String {
+    let names = navs.iter().filter_map(|nav| primary_key(*nav));
+    labelled(&names.collect::<Vec<_>>().join("/"), label)
+}
 
 fn footer_line(lines: &[String]) -> String {
     lines
@@ -29,12 +37,10 @@ fn the_footer_names_the_arrows_and_tab_keys_in_every_locale() {
         let mut h = open_settings();
         h.resize(100, 30);
         let change = t("settings.footer.change");
-        let arrows = format!("◄ ► / Enter {change}");
-        let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
-        let next = primary_key(Nav::FocusNext).unwrap_or_default();
-        let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
+        let changes = keys_of(&[Nav::Left, Nav::Right, Nav::Select], &change);
+        let tabs = keyed(Nav::FocusNext, &t("help.tab.next"));
         let footer = footer_line(&h.lines());
-        assert!(footer.contains(&arrows), "{locale:?}: {footer:?}");
+        assert!(footer.contains(&changes), "{locale:?}: {footer:?}");
         assert!(footer.contains(&tabs), "{locale:?}: {footer:?}");
         assert_eq!(
             footer.matches(change.as_ref()).count(),
@@ -45,8 +51,10 @@ fn the_footer_names_the_arrows_and_tab_keys_in_every_locale() {
     set_locale(Locale::EnUs);
 }
 
+/// The hints for moving pay for the reset: a line that is too narrow drops them from the left, and even
+/// at the smallest size the key of the tabs is still there.
 #[test]
-fn a_changed_row_names_its_reset_in_every_locale_at_the_cost_of_the_tab_keys() {
+fn a_changed_row_names_its_reset_beside_tab_back_and_help_in_every_locale() {
     for locale in Locale::offered() {
         let storage = MemoryStorage {
             settings: Some(Settings {
@@ -60,18 +68,21 @@ fn a_changed_row_names_its_reset_in_every_locale_at_the_cost_of_the_tab_keys() {
         h.app.apply(Effect::Goto(Screen::Settings));
         focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::GAME_MUSIC));
         h.press(KeyCode::Right);
-        let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
-        let next = primary_key(Nav::FocusNext).unwrap_or_default();
-        let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
-        let key = primary_key(SettingsCommand::ResetRow).unwrap_or_default();
-        let reset = format!("{key} {}", t("settings.footer.reset_row"));
-        let narrow = [Locale::DeDe, Locale::PlPl].contains(&locale);
-        for (width, shows_tabs) in [(160, true), (100, false)] {
+        let tabs = keyed(Nav::FocusNext, &t("help.tab.next"));
+        let hints = [
+            tabs,
+            keyed(SettingsCommand::ResetRow, &t("settings.footer.reset_row")),
+            keyed(Nav::Back, &t("help.action.back")),
+            keyed(Nav::Help, &t("help.action.help")),
+        ];
+        for width in [160, 100] {
             h.resize(width, 30);
             let footer = footer_line(&h.lines());
-            assert!(footer.contains(&reset), "{locale:?} {width}: {footer:?}");
-            if narrow || shows_tabs {
-                assert_eq!(footer.contains(&tabs), shows_tabs, "{locale:?}: {footer:?}");
+            for hint in &hints {
+                assert!(
+                    footer.contains(hint),
+                    "{locale:?} {width}: {hint:?} in {footer:?}"
+                );
             }
         }
     }
@@ -97,20 +108,10 @@ fn sound_row_footer_names_arrows_tabs_enter_on_off_and_back_in_every_locale() {
         let mut h = open_settings();
         h.resize(100, 30);
         focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::MASTER));
-        let arrows = tf("settings.footer.arrows", &[("arrows", "◄ ►")]);
-        let prev = primary_key(Nav::FocusPrevious).unwrap_or_default();
-        let next = primary_key(Nav::FocusNext).unwrap_or_default();
-        let tabs = tf("settings.footer.tabs", &[("prev", &prev), ("next", &next)]);
-        let toggle = format!(
-            "{} {}",
-            primary_key(Nav::Select).unwrap_or_default(),
-            t("settings.footer.toggle")
-        );
-        let back = format!(
-            "{} {}",
-            primary_key(Nav::Back).unwrap_or_default(),
-            t("help.action.back")
-        );
+        let arrows = keys_of(&[Nav::Left, Nav::Right], &t("settings.footer.change"));
+        let tabs = keyed(Nav::FocusNext, &t("help.tab.next"));
+        let toggle = keyed(Nav::Select, &t("settings.footer.toggle"));
+        let back = keyed(Nav::Back, &t("help.action.back"));
         let footer = footer_line(&h.lines());
         assert!(footer.chars().count() <= 100, "{locale:?}: {footer:?}");
         assert!(footer.contains(&arrows), "{locale:?}: {footer:?}");
@@ -127,7 +128,7 @@ fn clear_history_footer_omits_the_arrows() {
     h.resize(100, 30);
     focus_in_tab(&mut h, Tab::System, Field::ClearHistory);
     let footer = footer_line(&h.lines());
-    assert!(!footer.contains('◄') && !footer.contains('►'), "{footer:?}");
+    assert!(!footer.contains("Left/Right"), "{footer:?}");
     assert!(footer.contains(&*t("settings.footer.change")), "{footer:?}");
     assert!(footer.contains(&*t("help.action.back")), "{footer:?}");
 }

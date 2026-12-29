@@ -132,7 +132,7 @@ position = "{from}-{to} / {total}"
 keys = "Klávesy"
 rules = "Pravidla"
 command_line = "Příkazový řádek"
-next = "Další karta"
+next = "Karta"
 
 [key]
 up = "Nahoru"

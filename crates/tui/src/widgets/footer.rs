@@ -1,5 +1,5 @@
-//! The key-hint line of a screen and the `Do:` row of the board: a row of segments, where each
-//! button is a mouse button and a click runs the same action as its key. The drawn columns of
+//! What the key line and the `Do:` row of the board share: a row of segments, where each button is a
+//! mouse button and a click runs the same action as its key. The drawn columns of
 //! every button are recorded, so the mouse meets the row as it is drawn. The button under the
 //! pointer is shown in reverse video, so the hover is visible without color.
 
@@ -16,8 +16,6 @@ use crate::action::Action;
 use crate::action::{BoardCommand, Nav};
 #[cfg(feature = "dev")]
 use crate::click_targets::{Regions, key_name};
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
 use crate::mouse::contains;
 use crate::text::columns_of;
 use crate::theme::{Theme, Token};
@@ -30,6 +28,8 @@ pub struct Segment {
     /// Bytes of `text` that name its keys; they are drawn in the key style.
     keys: Range<usize>,
     pub action: Option<Action>,
+    /// Byte of `text` where the part that a click runs starts.
+    target: usize,
 }
 
 impl Segment {
@@ -39,22 +39,51 @@ impl Segment {
             text: text.into(),
             keys: 0..0,
             action: None,
+            target: 0,
         }
     }
 
-    /// A button: a click runs `action`.
+    /// A part of the `Do:` row that starts with its key: a click runs `action`.
     pub fn button(action: impl Into<Action>, text: impl Into<String>) -> Self {
         let text = text.into();
         Self {
             keys: 0..split_key(&text).0.len(),
             text,
             action: Some(action.into()),
+            target: 0,
         }
     }
 
     /// `text` whose bytes `keys` name its keys, and the action a click runs, if any.
     pub fn keyed(text: String, keys: Range<usize>, action: Option<Action>) -> Self {
-        Self { text, keys, action }
+        Self {
+            text,
+            keys,
+            action,
+            target: 0,
+        }
+    }
+
+    /// Runs `action` on a click from byte `target` of the text on.
+    pub fn with_target(self, action: Action, target: usize) -> Self {
+        Self {
+            action: Some(action),
+            target,
+            ..self
+        }
+    }
+
+    /// The text in pieces of one style each, with the byte where each starts.
+    fn pieces(&self, base: Style, key: Style) -> [(usize, &str, Style); 4] {
+        let Range { start, end } = self.keys;
+        let middle = self.target.clamp(start, end);
+        let piece = |from: usize, to: usize, style| (from, &self.text[from..to], style);
+        [
+            piece(0, start, base),
+            piece(start, middle, key),
+            piece(middle, end, key),
+            piece(end, self.text.len(), base),
+        ]
     }
 }
 
@@ -103,43 +132,8 @@ impl Regions {
     }
 }
 
-/// One entry of a key line: the action and the localization key of the label it has on that
-/// screen. Each screen keeps its own table of these, so `Enter` reads `Open` in the menu and
-/// `Change` in the settings.
-pub type KeyHint = (Action, &'static str);
-
 /// Columns between two hints of a key line.
 pub const SEGMENT_GAP: &str = "   ";
-
-/// The hint that Left and Right change the focused value.
-pub fn arrows(ctx: &ViewCtx<'_>) -> Segment {
-    let keys = format!("{} {}", ctx.glyphs.focus_right, ctx.glyphs.focus_left);
-    Segment::plain(tf("settings.footer.arrows", &[("arrows", &keys)]))
-}
-
-/// The segments of a key line: each action as `key label`, separated by three spaces. Actions
-/// without a key are left out.
-pub fn key_segments(hints: &[KeyHint]) -> Vec<Segment> {
-    let mut segments = Vec::with_capacity(hints.len() * 2);
-    for (action, label) in hints {
-        let Some(key) = primary_key(*action) else {
-            continue;
-        };
-        if !segments.is_empty() {
-            segments.push(Segment::plain(SEGMENT_GAP));
-        }
-        segments.push(Segment::button(*action, format!("{key} {}", t(label))));
-    }
-    segments
-}
-
-/// One button of a key line: the primary key of `action` from the key table and the localized
-/// `label`, or `None` when the action has no key.
-pub fn key_button(action: impl Into<Action>, label: &str) -> Option<Segment> {
-    let action = action.into();
-    let key = primary_key(action)?;
-    Some(Segment::button(action, format!("{key} {}", t(label))))
-}
 
 /// The segments of a key line that fits `width` columns: while the row is wider than `width` and
 /// `droppable` entries are left, the first droppable entry goes; the entries that stay are joined
@@ -219,9 +213,9 @@ pub fn draw_to(
         }
         let mut hover = Modifier::empty();
         if let Some(action) = segment.action {
-            let over = ctx
-                .pointer
-                .is_some_and(|cell| contains(Rect::new(x, area.y, w, 1), cell));
+            let before = columns_of(&segment.text[..segment.target]).min(w);
+            let target = Rect::new(x + before, area.y, w - before, 1);
+            let over = ctx.pointer.is_some_and(|cell| contains(target, cell));
             #[cfg(feature = "dev")]
             {
                 any_hovered |= over;
@@ -229,19 +223,26 @@ pub fn draw_to(
             if over {
                 hover = Modifier::REVERSED;
             }
-            map.entries.push(FooterEntry {
-                action,
-                col_start: x,
-                col_end: x + w,
-            });
+            if !target.is_empty() {
+                map.entries.push(FooterEntry {
+                    action,
+                    col_start: target.x,
+                    col_end: target.right(),
+                });
+            }
         }
-        let (head, label) = segment.text.split_at(segment.keys.end);
-        let (before, key_text) = head.split_at(segment.keys.start);
-        let line = Line::from(vec![
-            Span::styled(before, base.add_modifier(hover)),
-            Span::styled(key_text, key.add_modifier(hover)),
-            Span::styled(label, base.add_modifier(hover)),
-        ]);
+        let line: Line = segment
+            .pieces(base, key)
+            .into_iter()
+            .map(|(from, text, style)| {
+                let on = if from >= segment.target {
+                    hover
+                } else {
+                    Modifier::empty()
+                };
+                Span::styled(text, style.add_modifier(on))
+            })
+            .collect();
         buf.set_line(x, area.y, &line, w);
         x += w;
     }
@@ -267,11 +268,6 @@ fn split_key(text: &str) -> (&str, &str) {
 /// the key reads apart from its muted label. The label keeps `base`.
 pub fn key_part_style(theme: &Theme, base: Style) -> Style {
     base.patch(Style::new().fg(theme.color(Token::Accent)))
-}
-
-/// The muted style of a key line on the background.
-pub fn key_style(ctx: &ViewCtx<'_>) -> Style {
-    ctx.theme.style(Token::TextMuted, Token::Background)
 }
 
 #[cfg(test)]
@@ -300,18 +296,6 @@ mod tests {
         );
         assert_eq!(map.action_at((9, 5)), None);
         assert_eq!(map.action_at((4, 6)), None);
-    }
-
-    #[test]
-    fn key_segments_pair_each_key_with_its_label_and_separate_them() {
-        let segments = key_segments(&[
-            (Action::Nav(Nav::Select), "help.action.select"),
-            (Action::Nav(Nav::Back), "help.action.back"),
-        ]);
-        let texts: Vec<&str> = segments.iter().map(|s| s.text.as_str()).collect();
-        assert_eq!(texts, ["Enter Select", "   ", "Esc Back"]);
-        assert_eq!(segments[0].action, Some(Action::Nav(Nav::Select)));
-        assert_eq!(segments[1].action, None);
     }
 
     #[test]
@@ -404,13 +388,5 @@ mod tests {
         assert_eq!(texts(&fitted), ["Enter Play again", "  ", "Esc Back"]);
         let fitted = fit_row(row_entries(), 2, 20, "  ");
         assert_eq!(texts(&fitted), ["Enter Play again", "  ", "Esc Back"]);
-    }
-
-    #[test]
-    fn key_button_takes_its_key_from_the_key_table() {
-        let button = key_button(Nav::Back, "help.action.back").expect("Esc is bound");
-        assert_eq!(button.text, "Esc Back");
-        assert_eq!(button.action, Some(Action::Nav(Nav::Back)));
-        assert!(key_button(Nav::Up, "help.action.up").is_some());
     }
 }

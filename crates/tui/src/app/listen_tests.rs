@@ -19,7 +19,7 @@ use crate::audio::{
 };
 use crate::celebration::CelebrationId;
 use crate::i18n::{Locale, set_locale, t};
-use crate::input::{Input, primary_key};
+use crate::input::Input;
 use crate::screens::Effect;
 use crate::screens::settings::options::{Field, SoundField};
 use crate::screens::settings::tabs::{Tab, tab_keys};
@@ -27,6 +27,7 @@ use crate::settings::{CelebrationChoice, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_doubles::{sound_pieces, winter_win_pieces};
 use crate::test_support::{Harness, TRUE_COLOR, music_off};
+use crate::widgets::controls::keys::keyed;
 
 struct Spy {
     status: AudioStatus,
@@ -178,19 +179,11 @@ fn press_listen(h: &mut Harness) {
 }
 
 fn button() -> String {
-    format!(
-        "{} {}",
-        primary_key(SettingsCommand::Listen).unwrap_or_default(),
-        t("settings.footer.listen")
-    )
+    keyed(SettingsCommand::Listen, &t("settings.footer.listen"))
 }
 
 fn stop_button() -> String {
-    format!(
-        "{} {}",
-        primary_key(SettingsCommand::Listen).unwrap_or_default(),
-        t("settings.footer.stop")
-    )
+    keyed(SettingsCommand::Listen, &t("settings.footer.stop"))
 }
 
 fn click_text(h: &mut Harness, text: &str) {
@@ -408,11 +401,7 @@ fn p_is_text_while_a_level_is_typed() {
 fn the_key_line_fits_at_100_by_30_in_every_locale() {
     let help = |locale: Locale| {
         set_locale(locale);
-        format!(
-            "{} {}",
-            primary_key(Nav::Help).unwrap_or_default(),
-            t("help.action.help")
-        )
+        keyed(Nav::Help, &t("help.action.help"))
     };
     let footer_line = |h: &mut Harness, locale: Locale| {
         let tail = help(locale);

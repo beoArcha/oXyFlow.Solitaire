@@ -306,15 +306,14 @@ playing = "Lecture : {title} ({genre}, {index} sur {count})"
 
 [footer]
 change = "Modifier"
-arrows = "{arrows} Modifier"
-tabs = "{prev} / {next} : onglet"
 
 toggle = "Oui/Non"
 listen = "Écouter"
 stop = "Arrêter"
-editing = "Enter : appliquer  Esc : annuler"
 open = "Ouvrir"
 reset_row = "Par défaut"
+apply = "Appliquer"
+cancel = "Annuler"
 
 [graphics]
 title = "Contrôle graphique"

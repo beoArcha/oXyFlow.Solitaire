@@ -242,7 +242,7 @@ pub fn draw(
             crate::trace::TraceRole::Pane,
             area,
             area.width,
-            focus.is_some(),
+            focus.is_some() && !ctx.keys_covered,
         )
         .with_wanted_height(
             u16::try_from(entries.len())

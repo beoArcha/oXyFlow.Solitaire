@@ -29,6 +29,56 @@ pub fn code_view(text: &str) -> String {
     chars.into_iter().collect()
 }
 
+/// Like [`code_view`], with the functions, imports and constants under `#[cfg(test)]` blanked too.
+pub fn code_view_without_test_items(text: &str) -> String {
+    let mut chars: Vec<char> = code_view(text).chars().collect();
+    blank_cfg_test(&mut chars, cfg_test_any_item_end);
+    chars.into_iter().collect()
+}
+
+/// The string literals of `text` as they are written, each with its 1-based line. Comments and
+/// what `#[cfg(test)]` guards do not count.
+pub fn string_literals(text: &str) -> Vec<(usize, String)> {
+    /// Stands for a literal while the modules around it are blanked.
+    const LITERAL: char = '\u{1}';
+    let raw: Vec<char> = text.chars().collect();
+    let mut chars = raw.clone();
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let start = i;
+        let (here, next) = pair(&chars, i);
+        if here == '/' && next == '/' {
+            blank_line_comment(&mut chars, &mut i);
+        } else if here == '/' && next == '*' {
+            blank_block_comment(&mut chars, &mut i);
+        } else if here == '\'' && is_char_literal(&chars, i) {
+            blank_char_literal(&mut chars, &mut i);
+        } else if let Some(hashes) = raw_string_hashes(&chars, i) {
+            blank_raw_string(&mut chars, &mut i, hashes);
+            chars[start] = LITERAL;
+            spans.push(start..i);
+        } else if here == '"' {
+            blank_string(&mut chars, &mut i);
+            chars[start] = LITERAL;
+            spans.push(start..i);
+        } else {
+            i += 1;
+        }
+    }
+    blank_cfg_test_modules(&mut chars);
+    blank_cfg_test(&mut chars, cfg_test_any_item_end);
+    spans
+        .into_iter()
+        .filter(|span| chars[span.start] == LITERAL)
+        .map(|span| {
+            let line = raw[..span.start].iter().filter(|c| **c == '\n').count() + 1;
+            let end = span.end.min(raw.len());
+            (line, raw[span.start..end].iter().collect())
+        })
+        .collect()
+}
+
 /// The module names declared out-of-line under `#[cfg(test)]` in `text`
 /// (`#[cfg(test)] mod name;`), each with its `#[path = "..."]` value when the
 /// declaration carries one, ignoring comments and strings.
@@ -378,12 +428,17 @@ fn blank_char_literal(chars: &mut [char], i: &mut usize) {
 }
 
 fn blank_cfg_test_modules(chars: &mut [char]) {
+    blank_cfg_test(chars, cfg_test_item_end);
+}
+
+/// Blanks every `#[cfg(test)]` item that `item_end` finds the end of.
+fn blank_cfg_test(chars: &mut [char], item_end: fn(&[char], usize) -> Option<usize>) {
     let mut i = 0;
     while i < chars.len() {
         if chars[i] == '#'
             && chars.get(i + 1) == Some(&'[')
             && is_cfg_test(chars, i)
-            && let Some(end) = cfg_test_item_end(chars, i)
+            && let Some(end) = item_end(chars, i)
         {
             for slot in &mut chars[i..=end] {
                 if *slot != '\n' {
@@ -458,6 +513,35 @@ fn cfg_test_item_end(chars: &[char], hash: usize) -> Option<usize> {
         Some('{') => matching_brace(chars, j),
         _ => None,
     }
+}
+
+/// The last index of the function, import or constant that a `#[cfg(test)]` at `hash` guards.
+fn cfg_test_any_item_end(chars: &[char], hash: usize) -> Option<usize> {
+    let mut j = skip_whitespace(chars, skip_past_attribute(chars, hash));
+    while chars.get(j) == Some(&'#') && chars.get(j + 1) == Some(&'[') {
+        j = skip_whitespace(chars, skip_past_attribute(chars, j));
+    }
+    j = skip_visibility(chars, j);
+    let import = word_at(chars, j, "use");
+    if !import
+        && !["fn", "const", "static"]
+            .iter()
+            .any(|word| word_at(chars, j, word))
+    {
+        return None;
+    }
+    let mut depth = 0usize;
+    while let Some(c) = chars.get(j) {
+        match c {
+            '(' | '[' => depth += 1,
+            ')' | ']' => depth = depth.saturating_sub(1),
+            ';' if depth == 0 => return Some(j),
+            '{' if depth == 0 && !import => return matching_brace(chars, j),
+            _ => {}
+        }
+        j += 1;
+    }
+    None
 }
 
 fn skip_past_attribute(chars: &[char], hash: usize) -> usize {

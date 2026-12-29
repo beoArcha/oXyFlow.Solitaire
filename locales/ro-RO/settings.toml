@@ -306,15 +306,14 @@ playing = "Se redă: {title} ({genre}, {index} din {count})"
 
 [footer]
 change = "Schimbă"
-arrows = "{arrows} Schimbă"
-tabs = "{prev} / {next}: filă"
 
 toggle = "Pornit/Oprit"
 listen = "Ascultă"
 stop = "Oprește"
-editing = "Enter: aplică  Esc: anulează"
 open = "Deschide"
 reset_row = "Implicit"
+apply = "Aplică"
+cancel = "Anulează"
 
 [graphics]
 title = "Verificare grafică"

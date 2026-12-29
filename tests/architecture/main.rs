@@ -9,6 +9,7 @@
 )]
 
 mod code_view;
+mod control_forms;
 mod cycles;
 mod graph;
 mod manifest;

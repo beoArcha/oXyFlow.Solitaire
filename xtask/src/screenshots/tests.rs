@@ -109,7 +109,7 @@ fn stills_pick_the_named_games() {
         ("la-belle-lucie", "La Belle Lucie"),
         ("achievements", "Achievements"),
         ("settings", "[Popular]"),
-        ("settings-cards", "Backspace Default"),
+        ("settings-cards", "Backspace: Default"),
     ];
     for (name, title) in expected {
         let image = images

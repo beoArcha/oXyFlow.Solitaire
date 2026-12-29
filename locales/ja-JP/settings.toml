@@ -306,15 +306,14 @@ playing = "再生中: {title} ({genre}, {index}/{count})"
 
 [footer]
 change = "変更"
-arrows = "{arrows} 変更"
-tabs = "{prev} / {next}: タブ"
 
 toggle = "オン/オフ"
 listen = "聴く"
 stop = "停止"
-editing = "Enter: 適用  Esc: キャンセル"
 open = "開く"
 reset_row = "初期値"
+apply = "適用"
+cancel = "キャンセル"
 
 [graphics]
 title = "グラフィックス検査"
