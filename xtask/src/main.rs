@@ -33,6 +33,7 @@ mod site_pages;
 mod sync_metadata;
 #[cfg(test)]
 mod test_support;
+mod text_file;
 mod version;
 #[allow(
     dead_code,
