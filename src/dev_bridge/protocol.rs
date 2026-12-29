@@ -14,20 +14,24 @@ pub const DEFAULT_COLS: u16 = 120;
 /// Rows of a `start` that names none, and of the bridge's own default session.
 pub const DEFAULT_ROWS: u16 = 40;
 
+const DEFAULT_COLORS: &str = "truecolor";
+const DEFAULT_LANG: &str = "en-US";
+const DEFAULT_THEME: &str = "dark";
+
 pub(super) const fn default_true() -> bool {
     true
 }
 
 fn default_colors() -> String {
-    "truecolor".to_owned()
+    DEFAULT_COLORS.to_owned()
 }
 
 fn default_lang() -> String {
-    "en-US".to_owned()
+    DEFAULT_LANG.to_owned()
 }
 
 fn default_theme() -> String {
-    "dark".to_owned()
+    DEFAULT_THEME.to_owned()
 }
 
 /// Optional image files written after a step (`capture` field) or by `snapshot` (flattened fields).
@@ -274,11 +278,11 @@ pub struct Response {
 }
 
 impl Response {
-    pub(super) fn error(frame_id: Option<u64>, message: impl Into<String>) -> Self {
+    pub(super) fn ok(frame_id: Option<u64>) -> Self {
         Self {
             frame_id,
-            ok: false,
-            error: Some(message.into()),
+            ok: true,
+            error: None,
             state: None,
             text_frame: None,
             events: Vec::new(),
@@ -287,6 +291,14 @@ impl Response {
             export: None,
             offered: None,
             warnings: Vec::new(),
+        }
+    }
+
+    pub(super) fn error(frame_id: Option<u64>, message: impl Into<String>) -> Self {
+        Self {
+            ok: false,
+            error: Some(message.into()),
+            ..Self::ok(frame_id)
         }
     }
 }

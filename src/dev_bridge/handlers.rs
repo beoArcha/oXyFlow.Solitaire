@@ -28,17 +28,17 @@ impl BridgeSession {
         let include_state = args.include_state;
         let (config, target) = build_start_config(&args, self.default_seed, self.default_size)?;
         let size = (config.cols, config.rows);
+        let start_seed = args.seed.or(self.default_seed);
         let mut headless = Headless::new(config)?;
         if let StartTarget::Game(variant) = target {
-            headless.start_game(variant, args.seed.or(self.default_seed), args.undo);
+            headless.start_game(variant, start_seed, args.undo);
         }
         if self.script.is_enabled() {
             let seed = headless
                 .snapshot()
                 .game_stats
                 .map(|stats| stats.seed)
-                .or(args.seed)
-                .or(self.default_seed);
+                .or(start_seed);
             self.script.note_start(seed, size);
             self.script.record_warnings(headless.warnings());
         }
@@ -210,10 +210,7 @@ impl BridgeSession {
         let mut response = response_of(headless, Vec::new(), false, true);
         match export::command_text(headless, args.view, args.format) {
             Ok(text) => response.export = Some(text),
-            Err(err) => {
-                response.ok = false;
-                response.error = Some(describe(&err));
-            }
+            Err(err) => response = failed(response, &err),
         }
         Ok(response)
     }
@@ -234,17 +231,8 @@ impl BridgeSession {
             return Err(ProtocolError::DescribeInScript);
         }
         Ok(Response {
-            frame_id: self.frame_id(),
-            ok: true,
-            error: None,
-            state: None,
-            text_frame: None,
-            events: Vec::new(),
-            images: Vec::new(),
-            json: None,
-            export: None,
             offered: Some(offered()?),
-            warnings: Vec::new(),
+            ..Response::ok(self.frame_id())
         })
     }
 
@@ -252,17 +240,8 @@ impl BridgeSession {
         match &self.headless {
             Some(headless) => response_of(headless, vec![BridgeEvent::Quit], false, true),
             None => Response {
-                frame_id: None,
-                ok: true,
-                error: None,
-                state: None,
-                text_frame: None,
                 events: vec![BridgeEvent::Quit],
-                images: Vec::new(),
-                json: None,
-                export: None,
-                offered: None,
-                warnings: Vec::new(),
+                ..Response::ok(None)
             },
         }
     }
@@ -352,17 +331,11 @@ fn step_response(
         events.push(BridgeEvent::Quit);
     }
     Response {
-        frame_id: Some(headless.frame_id()),
-        ok: true,
-        error: None,
         state: include_state.then(|| BridgeState::of(headless)),
         text_frame: include_text.then(|| headless.text_frame()),
         events,
-        images: Vec::new(),
-        json: None,
-        export: None,
-        offered: None,
         warnings,
+        ..Response::ok(Some(headless.frame_id()))
     }
 }
 
@@ -373,16 +346,10 @@ fn response_of(
     include_state: bool,
 ) -> Response {
     Response {
-        frame_id: Some(headless.frame_id()),
-        ok: true,
-        error: None,
         state: include_state.then(|| BridgeState::of(headless)),
         text_frame: include_text.then(|| headless.text_frame()),
         events,
-        images: Vec::new(),
-        json: None,
-        export: None,
-        offered: None,
         warnings: headless.warnings().to_vec(),
+        ..Response::ok(Some(headless.frame_id()))
     }
 }

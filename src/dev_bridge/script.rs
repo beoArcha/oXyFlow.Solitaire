@@ -18,7 +18,7 @@ use super::manifest::{
     self, ErrorEntry, ExitReason, FrameEntry, MANIFEST_FILE, Manifest, Viewport,
 };
 use super::protocol::{CaptureArgs, DEFAULT_COLS, DEFAULT_ROWS, Response, SnapshotArgs};
-use super::{BridgeError, BridgeSession, COMMANDS, Outcome, ProtocolError, step_line};
+use super::{BridgeError, BridgeSession, CMD_FIELD, COMMANDS, Outcome, ProtocolError, step_line};
 
 /// Name of the structured log in the output folder.
 pub const LOG_FILE: &str = "logs.jsonl";
@@ -29,8 +29,11 @@ const MAX_NAME_LEN: usize = 64;
 pub const MARKER_FILE: &str = ".oxysol-dev-out";
 const OUTPUT_FILES: [&str; 4] = [MARKER_FILE, FRAMES_DIR, LOG_FILE, MANIFEST_FILE];
 const FRAME_DIGITS: usize = 4;
+const EXT_SVG: &str = "svg";
+const EXT_PNG: &str = "png";
+const EXT_JSON: &str = "json";
 /// The kinds of files a run writes for a frame.
-const FRAME_EXTENSIONS: [&str; 3] = ["svg", "png", "json"];
+const FRAME_EXTENSIONS: [&str; 3] = [EXT_SVG, EXT_PNG, EXT_JSON];
 const MISSING_ERROR_MESSAGE: &str = "command failed without message";
 
 /// What a finished run left behind: how many commands failed, how many lint issues occurred,
@@ -146,15 +149,28 @@ impl ScriptRun {
         let name = plan
             .name
             .unwrap_or_else(|| format!("{DEFAULT_FRAME_PREFIX}{}", headless.frame_id()));
-        let stem = format!("{:04}-{name}", plan.index);
+        let stem = format!("{:0width$}-{name}", plan.index, width = FRAME_DIGITS);
         let frames = self.out_dir.join(FRAMES_DIR);
         let files = CaptureArgs {
-            svg_path: Some(frames.join(format!("{stem}.svg")).display().to_string()),
-            png_path: Some(frames.join(format!("{stem}.png")).display().to_string()),
+            svg_path: Some(
+                frames
+                    .join(format!("{stem}.{EXT_SVG}"))
+                    .display()
+                    .to_string(),
+            ),
+            png_path: Some(
+                frames
+                    .join(format!("{stem}.{EXT_PNG}"))
+                    .display()
+                    .to_string(),
+            ),
             scale: plan.scale,
             pointer: plan.pointer,
         };
-        let json_path = frames.join(format!("{stem}.json")).display().to_string();
+        let json_path = frames
+            .join(format!("{stem}.{EXT_JSON}"))
+            .display()
+            .to_string();
         let json = export::script_request(headless, json_path, plan.view);
         match capture::write_frame(headless, Some(&files), json.as_ref(), pointer) {
             Ok(written) => {
@@ -183,12 +199,12 @@ impl ScriptRun {
         let area = headless.buffer().area;
         self.frames.push(FrameEntry {
             name: name.to_owned(),
-            svg: format!("{FRAMES_DIR}/{stem}.svg"),
-            png: format!("{FRAMES_DIR}/{stem}.png"),
+            svg: format!("{FRAMES_DIR}/{stem}.{EXT_SVG}"),
+            png: format!("{FRAMES_DIR}/{stem}.{EXT_PNG}"),
             json: written
                 .json
                 .as_ref()
-                .map(|_| format!("{FRAMES_DIR}/{stem}.json")),
+                .map(|_| format!("{FRAMES_DIR}/{stem}.{EXT_JSON}")),
             frame_id: headless.frame_id(),
             cols: area.width,
             rows: area.height,
@@ -328,7 +344,7 @@ fn frame_path(path: &Path) -> String {
 /// The known command name in a line that failed to parse, such as a `key` without its `key`.
 fn known_command_of(line: &str) -> Option<String> {
     let value: serde_json::Value = serde_json::from_str(line).ok()?;
-    let name = value.get("cmd")?.as_str()?;
+    let name = value.get(CMD_FIELD)?.as_str()?;
     COMMANDS.contains(&name).then(|| name.to_owned())
 }
 
