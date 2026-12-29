@@ -868,6 +868,7 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 - **Files:** `crates/tui/src/settings/**`, `crates/tui/src/screens/{board,settings}/**`, `locales/*/settings.toml`, `docs/tech/architecture/tui.md`, tests
 - **Scope:** a row in Settings `Gameplay`: after a drag that ends where the card may not lie, the card **goes back** (the default) or **stays in hand**, ready for a click on
   another pile. Moves by key do not change.
+- **Pull request (done):** #972
 - **Acceptance:** both values tested with a drop on a wrong pile and beside every pile; an older settings file reads as the default; the default stands in the one place of T-112.
 
 ### P10-04 — The player site shows the icon of the game
@@ -1146,6 +1147,7 @@ only what is special to it.
 - **Scope:** a setting Mouse pointer: System (the default) or Block. Block shows the cell under the mouse with its colors swapped, as programs for
   MS-DOS did. The arrow of the system stays on top of it, because a terminal program cannot hide or change it everywhere; a picture of an
   arrow as in Windows 95 is therefore out of scope.
+- **Pull request (done):** #971. The arrow of the terminal stays on top; a two-cell character has no block.
 - **Acceptance:** the block follows the mouse without a trail in the classic console and in Windows Terminal, goes when a key is used, and
   costs no extra drawing while the mouse rests. If one of these fails, the card is closed with the reason.
 
@@ -1173,6 +1175,7 @@ only what is special to it.
   settings are saved at once it does so at every start. The notice names Ctrl+Minus, which helps, so nobody is locked out.
 - **Scope:** a size that leaves fewer cells than the minimum is not offered, or the largest one that fits is taken, and the player is told. The trait `Console` gets the size of the
   screen in cells for a font; today it does not know it.
+- **Pull request (done):** #970. Tested with a simulated console; no trial in a classic console on a small screen is recorded.
 - **Acceptance:** tests with a small and a large screen; tried by hand in a classic console, because the bridge has none.
 
 ### O-281 — Settings: the Rules tab reads more easily
