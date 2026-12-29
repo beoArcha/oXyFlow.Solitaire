@@ -224,6 +224,19 @@ target_needs_alsa() {
     esac
 }
 
+# Compares major, minor and patch as numbers, so 1.100.0 is newer than 1.99.1.
+rust_version_at_least() {
+    awk -v have="$1" -v want="$2" 'BEGIN {
+        split(have, h, /[.-]/)
+        split(want, w, /[.-]/)
+        for (i = 1; i <= 3; i++) {
+            if (h[i] + 0 > w[i] + 0) exit 0
+            if (h[i] + 0 < w[i] + 0) exit 1
+        }
+        exit 0
+    }'
+}
+
 check_rust_toolchain() {
     if ! command -v rustup >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
         MISSING_RUST=1
@@ -238,7 +251,7 @@ check_rust_toolchain() {
     fi
 
     ACTUAL_RUST_VERSION="$(rustc --version 2>/dev/null | awk '{print $2}')"
-    if [ "$ACTUAL_RUST_VERSION" != "$EXPECTED_RUST_VERSION" ]; then
+    if ! rust_version_at_least "$ACTUAL_RUST_VERSION" "$EXPECTED_RUST_VERSION"; then
         MISSING_RUST_VERSION=1
         MISSING_COUNT=$((MISSING_COUNT + 1))
     fi
@@ -405,7 +418,7 @@ print_missing_report() {
     [ "$MISSING_ALSA" -eq 1 ] && printf '  - ALSA development headers (alsa.pc)\n'
     [ "$MISSING_RUST" -eq 1 ] && printf '  - Rust (rustup / cargo)\n'
     if [ "$MISSING_RUST_VERSION" -eq 1 ]; then
-        printf '  - Rust %s (found %s)\n' "$EXPECTED_RUST_VERSION" "${ACTUAL_RUST_VERSION:-unknown}"
+        printf '  - Rust %s or newer (found %s)\n' "$EXPECTED_RUST_VERSION" "${ACTUAL_RUST_VERSION:-unknown}"
     fi
     [ "$MISSING_TARGET" -eq 1 ] && printf '  - Rust target %s\n' "$TARGET"
 
