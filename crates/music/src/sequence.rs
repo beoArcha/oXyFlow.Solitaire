@@ -3,8 +3,11 @@
 use midly::{Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 use thiserror::Error;
 
+/// Default MIDI tempo when no Set Tempo meta event appears, in microseconds per quarter note (120 BPM).
 const DEFAULT_TEMPO_MICROS: u64 = 500_000;
+/// Microseconds per second, for converting MIDI tempo intervals into samples.
 const MICROS_PER_SECOND: u128 = 1_000_000;
+/// Number of standard MIDI channels (`0..=15`).
 const CHANNELS: usize = 16;
 
 /// Failure to turn bytes into a [`Sequence`].

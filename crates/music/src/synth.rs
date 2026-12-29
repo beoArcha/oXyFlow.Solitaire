@@ -13,9 +13,13 @@ use voice::{FadeTail, NoteStart, Voice};
 
 /// The number of simultaneous voices a synthesizer has unless told otherwise.
 pub const DEFAULT_VOICE_LIMIT: usize = 32;
-/// Minimum capacity of the pre-allocated 2 ms fade-out tail pool.
+/// Minimum capacity of the pre-allocated 2 ms fade-out tail pool, in tail slots.
 pub const MIN_FADE_TAIL_LIMIT: usize = 64;
+/// Fade-tail pool capacity as a multiple of `voice_limit`, floored by [`MIN_FADE_TAIL_LIMIT`].
+const FADE_TAIL_VOICE_MULTIPLIER: usize = 2;
+/// Duration in seconds over which cut or stolen voices ramp linearly to silence (2 ms).
 const FADE_SECONDS: f32 = 0.002;
+/// Linear gain applied to the mixed voice sum before the `tanh` soft limiter.
 const MASTER_GAIN: f32 = 0.5;
 
 /// Failure to start a sequence.
@@ -37,7 +41,9 @@ struct FadePool {
 
 impl FadePool {
     fn new(voice_limit: usize) -> Self {
-        let capacity = voice_limit.saturating_mul(2).max(MIN_FADE_TAIL_LIMIT);
+        let capacity = voice_limit
+            .saturating_mul(FADE_TAIL_VOICE_MULTIPLIER)
+            .max(MIN_FADE_TAIL_LIMIT);
         Self {
             slots: vec![FadeTail::idle(); capacity],
         }
@@ -228,7 +234,7 @@ impl Synth {
     }
 
     fn cut_active_voices(&mut self) {
-        let fade_samples = FADE_SECONDS * self.sample_rate as f32;
+        let fade_samples = self.fade_samples();
         for voice in &mut self.voices {
             if voice.is_active() {
                 self.tails.push(*voice, fade_samples);

@@ -16,6 +16,17 @@ pub const MAX_CUTOFF_HZ: f32 = 20_000.0;
 /// Maximum allowed pitch sweep magnitude in semitones (`-96..=96`).
 pub const MAX_SWEEP_SEMITONES: f32 = 96.0;
 
+/// Default attack duration in seconds for [`Timbre::default`].
+const DEFAULT_ATTACK_SECONDS: f32 = 0.005;
+/// Default decay duration in seconds for [`Timbre::default`].
+const DEFAULT_DECAY_SECONDS: f32 = 0.05;
+/// Default sustain level (`0..=1` linear envelope amplitude) for [`Timbre::default`].
+const DEFAULT_SUSTAIN_LEVEL: f32 = 0.7;
+/// Default release duration in seconds for [`Timbre::default`].
+const DEFAULT_RELEASE_SECONDS: f32 = 0.05;
+/// Default linear output gain (`0..=1`) for [`Timbre::default`].
+const DEFAULT_GAIN: f32 = 0.5;
+
 /// Failure to validate a [`Timbre`].
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum TimbreError {
@@ -83,11 +94,11 @@ impl Default for Timbre {
         Self {
             waveform: Waveform::Sine,
             cutoff: None,
-            attack: 0.005,
-            decay: 0.05,
-            sustain: 0.7,
-            release: 0.05,
-            gain: 0.5,
+            attack: DEFAULT_ATTACK_SECONDS,
+            decay: DEFAULT_DECAY_SECONDS,
+            sustain: DEFAULT_SUSTAIN_LEVEL,
+            release: DEFAULT_RELEASE_SECONDS,
+            gain: DEFAULT_GAIN,
             sweep: 0.0,
             sweep_time: 0.0,
         }
