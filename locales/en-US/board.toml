@@ -299,7 +299,6 @@ right_click = "Right-click: put back"
 [options]
 title = "Quick options"
 note = "Changes apply at once and are saved for all games."
-footer = "{up}/{down}: choose   {left}/{right}: change   {select}: switch"
 sound_desc = "Maximum volume; other levels are a percentage of it. Off silences all. Enter switches, Left/Right 5%."
 music_desc = "Music during a game, as a percentage of Maximum volume. Enter switches, Left/Right 5%."
 effects_desc = "Board, menu and win effects, as a percentage of Maximum volume. Enter switches, Left/Right 5%."

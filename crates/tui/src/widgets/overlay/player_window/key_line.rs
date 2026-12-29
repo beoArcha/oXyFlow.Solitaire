@@ -8,13 +8,13 @@ use ratatui::widgets::Paragraph;
 
 use super::{Focus, PlayerButton, PlayerWindow};
 use crate::action::Nav;
-use crate::i18n::{t, tf};
+use crate::i18n::t;
 use crate::input::primary_key;
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::keys::labelled;
 
-const HINT_KEY: &str = "settings.player.key_hint";
 const GAP: &str = "   ";
 
 struct Hint {
@@ -34,7 +34,7 @@ fn key(action: impl Into<crate::action::Action>) -> String {
 }
 
 fn text_of(hint: &Hint) -> String {
-    tf(HINT_KEY, &[("keys", &hint.keys), ("action", &hint.action)])
+    labelled(&hint.keys, &hint.action)
 }
 
 fn button_word(state: &PlayerWindow, index: usize) -> Option<String> {
@@ -111,7 +111,7 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, state: &PlayerWindow, ctx: &Vi
         if index > 0 {
             spans.push(Span::styled(GAP, label_style));
         }
-        let rest = tf(HINT_KEY, &[("keys", ""), ("action", &hint.action)]);
+        let rest = labelled("", &hint.action);
         spans.push(Span::styled(hint.keys, key_style));
         spans.push(Span::styled(rest, label_style));
     }

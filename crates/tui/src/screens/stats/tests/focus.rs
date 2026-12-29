@@ -9,11 +9,11 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::widgets::focus::marked_text;
 
-const REPLAY: &str = "[ Play this seed again ]";
-const COPY: &str = "[ Copy seed ]";
-const CHECK: &str = "[ Check ]";
-const CHECK_ALL: &str = "[ Check all ]";
-const BACK: &str = "[ Back ]";
+const REPLAY: &str = "Play again";
+const COPY: &str = "c: Copy seed";
+const CHECK: &str = "w: Check";
+const CHECK_ALL: &str = "Shift+W: Check all";
+const BACK: &str = "Esc: Back ◄";
 
 fn focused(h: &mut Harness) -> Option<String> {
     marked_text(&h.lines(), "►")
@@ -158,11 +158,14 @@ fn the_key_line_names_what_enter_does_for_the_focused_element() {
         "Back",
     ] {
         let keys = h.lines().last().cloned().unwrap_or_default();
-        assert!(keys.contains(&format!("Enter {label} ")), "{label}: {keys}");
+        assert!(
+            keys.contains(&format!("Enter: {label} ")),
+            "{label}: {keys}"
+        );
         h.press(KeyCode::Tab);
     }
     let mut empty = open_stats(MemoryStorage::new(), 100, 30);
-    assert!(!empty.text().contains("Enter "));
+    assert!(!empty.text().contains("Enter"));
     empty.press(KeyCode::Tab);
-    assert!(empty.text().contains("Enter Back"));
+    assert!(empty.text().contains("Enter: Back"));
 }

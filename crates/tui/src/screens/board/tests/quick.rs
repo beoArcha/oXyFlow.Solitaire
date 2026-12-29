@@ -101,7 +101,7 @@ fn o_opens_the_dialog_on_sound_and_esc_closes() {
         assert!(text.contains(&t(aid.label_key()).into_owned()), "{aid:?}");
     }
     assert!(!text.contains("Save as default"));
-    assert!(text.contains("Close [Esc]"));
+    assert!(text.contains("Esc: Close"));
     focus(&mut h, AID_START);
     h.press(KeyCode::Enter);
     h.press(KeyCode::Esc);
@@ -290,7 +290,7 @@ fn the_close_button_and_the_back_key_close_the_dialog() {
     h.press(KeyCode::Enter);
     assert!(!is_open(&h));
     open(&mut h);
-    click_text(&mut h, "Close [Esc]");
+    click_text(&mut h, "Esc: Close");
     assert!(!is_open(&h));
 }
 

@@ -109,3 +109,7 @@ fireworks_eve = "Karlı kasabada gece yarısı"
 eve_of_yule = "Noel arifesinde ateş başında"
 snowman_bow = "Kardan adam şapkasını çıkarıp selamlıyor"
 skaters_pond = "Patenciler donmuş gölette süzülüyor"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "Seç"

@@ -206,10 +206,7 @@ fn texts_of(title: &str) -> Vec<String> {
     let key = |name: &str| t(&format!("help.key.{name}")).into_owned();
     let hint = |keys: &str, action: &str| {
         let action = t(action);
-        tf(
-            "settings.player.key_hint",
-            &[("keys", keys), ("action", &action)],
-        )
+        tf("common.keys.hint", &[("keys", keys), ("label", &action)])
     };
     let key_line = [
         hint(&key("tab"), "settings.player.next_field"),

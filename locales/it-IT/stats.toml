@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistiche"
 title = "Statistiche"
-footer_list = "{up} {down} Scelta"
 footer_focus = "Pulsanti"
-footer_replay = "Rigioca"
-footer_copy = "Copia seed"
-footer_check = "Verifica"
-footer_check_all = "Tutte"
-footer_back = "Indietro"
 empty = "Nessuna partita giocata finora. Iniziane una dal menu principale."
 load_failed = "Impossibile leggere la cronologia delle partite."
 position = "Partita {current} di {total}"
@@ -60,7 +54,7 @@ no = "no"
 unknown = "ignoto"
 
 [button]
-replay = "Rigioca questo seed"
+replay = "Rigioca"
 copy = "Copia seed"
 back = "Indietro"
 check = "Verifica"
@@ -68,7 +62,6 @@ check_all = "Verifica tutte"
 
 [check]
 work_stop = "{seconds} s, {key} per fermare"
-hint = "w: verifica questa partita   W: verifica tutte"
 running = "Verifica: {done} di {total}"
 finished = "Verifica conclusa ({total})"
 already = "Questa partita è già verificata"

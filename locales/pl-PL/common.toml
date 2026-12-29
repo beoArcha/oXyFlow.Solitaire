@@ -109,3 +109,7 @@ fireworks_eve = "Północ nad zaśnieżonym miasteczkiem"
 eve_of_yule = "Przy kominku w wigilijny wieczór"
 snowman_bow = "Bałwanek kłania się z kapeluszem"
 skaters_pond = "Łyżwiarze suną po zamarzniętym stawie"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "Wybierz"

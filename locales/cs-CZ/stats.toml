@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistiky"
 title = "Statistiky"
-footer_list = "{up} {down} Výběr"
-footer_focus = "Tlač."
-footer_replay = "Znovu"
-footer_copy = "Kopie seedu"
-footer_check = "Ověřit"
-footer_check_all = "Ověřit vše"
-footer_back = "Zpět"
+footer_focus = "Tlačítka"
 empty = "Zatím jste nehráli žádnou hru. Začněte jednu v hlavní nabídce."
 load_failed = "Historii partií se nepodařilo načíst."
 position = "Hra {current} z {total}"
@@ -60,7 +54,7 @@ no = "ne"
 unknown = "neurčeno"
 
 [button]
-replay = "Hrát seed znovu"
+replay = "Hrát znovu"
 copy = "Kopírovat seed"
 back = "Zpět"
 check = "Zkontrolovat"
@@ -68,7 +62,6 @@ check_all = "Zkontrolovat vše"
 
 [check]
 work_stop = "{seconds} s, {key}: zastavit"
-hint = "w: zkontrolovat tuto hru   W: zkontrolovat vše nezkontrolované"
 running = "Kontrola vyhratelnosti: {done} z {total}"
 finished = "Kontrola vyhratelnosti hotová ({total})"
 already = "Tato hra už je zkontrolovaná"

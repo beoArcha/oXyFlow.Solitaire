@@ -261,11 +261,11 @@ const QUICK_RING: [&str; 19] = [
     "Hints may use ..",
     "Stock cards remembered ..",
     "Best move ..",
-    "New game [n] ◄",
-    "Restart [R] ◄",
-    "Winnable? [w] ◄",
-    "Best move [b] ◄",
-    "Close [Esc] ◄",
+    "n: New game ◄",
+    "Shift+R: Restart ◄",
+    "w: Winnable? ◄",
+    "b: Best move ◄",
+    "Esc: Close ◄",
 ];
 
 fn quick_options(folder: &TempDir, change: impl FnOnce(&mut Settings)) -> Harness {
@@ -321,7 +321,7 @@ fn j_ovl_03_a_switch_that_is_off_takes_what_needs_it_out_of_reach() {
         ),
         (
             |settings| settings.best_move = false,
-            &["Best move [b] ◄"][..],
+            &["b: Best move ◄"][..],
         ),
     ] {
         let folder = folder();
@@ -338,7 +338,7 @@ fn j_ovl_03_without_the_best_move_its_button_is_not_drawn() {
     for best_move in [true, false] {
         let folder = folder();
         let mut h = quick_options(&folder, |settings| settings.best_move = best_move);
-        assert_eq!(h.find("Best move [b]").is_some(), best_move);
+        assert_eq!(h.find("b: Best move").is_some(), best_move);
     }
 }
 
@@ -441,13 +441,13 @@ fn j_ovl_03_a_volume_is_set_by_a_click_and_a_drag_on_its_track() {
 fn j_ovl_03_the_buttons_act_like_their_keys() {
     let restarts: [fn(&mut Harness); 3] = [
         |h| h.type_char('R'),
-        |h| h.click_on("Restart [R]"),
-        |h| press_button(h, "Restart [R]"),
+        |h| h.click_on("Shift+R: Restart"),
+        |h| press_button(h, "Shift+R: Restart"),
     ];
     let new_games: [fn(&mut Harness); 3] = [
         |h| h.type_char('n'),
-        |h| h.click_on("New game [n]"),
-        |h| press_button(h, "New game [n]"),
+        |h| h.click_on("n: New game"),
+        |h| press_button(h, "n: New game"),
     ];
     for (asks, question) in [(restarts, RESTART_QUESTION), (new_games, NEW_GAME_QUESTION)] {
         for ask in asks {
@@ -475,9 +475,8 @@ fn press_button(h: &mut Harness, label: &str) {
 
 #[test]
 fn j_ovl_03_the_check_answers_inside_the_window_and_the_best_move_closes_it() {
-    let checks: [fn(&mut Harness); 2] =
-        [|h| h.type_char('w'), |h| press_button(h, "Winnable? [w]")];
-    let hints: [fn(&mut Harness); 2] = [|h| h.type_char('b'), |h| press_button(h, "Best move [b]")];
+    let checks: [fn(&mut Harness); 2] = [|h| h.type_char('w'), |h| press_button(h, "w: Winnable?")];
+    let hints: [fn(&mut Harness); 2] = [|h| h.type_char('b'), |h| press_button(h, "b: Best move")];
     for (check, hint) in checks.into_iter().zip(hints) {
         let folder = folder();
         let mut h = quick_options(&folder, |_| {});

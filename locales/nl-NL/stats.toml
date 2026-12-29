@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistieken"
 title = "Statistieken"
-footer_list = "{up} {down} Kiezen"
 footer_focus = "Knoppen"
-footer_replay = "Opnieuw"
-footer_copy = "Kopieer seed"
-footer_check = "Controleer"
-footer_check_all = "Alles"
-footer_back = "Terug"
 empty = "Nog geen spellen gespeeld. Start er een in het hoofdmenu."
 load_failed = "De spelgeschiedenis kon niet worden gelezen."
 position = "Spel {current} van {total}"
@@ -60,15 +54,14 @@ no = "nee"
 unknown = "onbekend"
 
 [button]
-replay = "Speel deze seed opnieuw"
+replay = "Opnieuw spelen"
 copy = "Kopieer seed"
 back = "Terug"
 check = "Controleer"
-check_all = "Alles"
+check_all = "Controleer alles"
 
 [check]
 work_stop = "{seconds} s, {key} om te stoppen"
-hint = "w: dit spel controleren   W: alle controleren"
 running = "Controleren: {done} van {total}"
 finished = "Controle klaar ({total})"
 already = "Dit spel is al gecontroleerd"

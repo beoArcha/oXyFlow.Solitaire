@@ -301,7 +301,6 @@ right_click = "Clic derecho: devolver"
 [options]
 title = "Opciones rápidas"
 note = "Los cambios rigen al instante y se guardan para todas las partidas."
-footer = "{up}/{down}: elegir   {left}/{right}: cambiar   {select}: alternar"
 sound_desc = "Volumen máximo; los demás niveles son su porcentaje. Desactivar silencia todo. Enter alterna, Izq./Der. 5%."
 music_desc = "Música durante la partida, como porcentaje del volumen máximo. Enter alterna, Izq./Der. 5%."
 effects_desc = "Efectos del tablero, menú y victoria, como porcentaje del volumen máximo. Enter alterna, Izq./Der. 5%."

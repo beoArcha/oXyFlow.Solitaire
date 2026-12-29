@@ -17,6 +17,7 @@ use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR, both_panels};
+use crate::widgets::controls::keys::keyed;
 
 #[test]
 fn default_m_matches_original_constants() {
@@ -259,9 +260,10 @@ fn all_steps_render_at_100x30_130x40_and_200x60_across_all_locales_without_overf
                 );
                 h.press(KeyCode::Esc);
 
+                let quick_close = keyed(Nav::Back, &t("menu.footer.close"));
                 h.type_char('o');
                 assert!(
-                    h.text().contains(&close_label),
+                    h.text().contains(&quick_close),
                     "QuickOptions {locale:?} {step:?} {size:?}"
                 );
                 h.press(KeyCode::Esc);

@@ -10,7 +10,7 @@ mod targets;
 
 use ratatui::Frame;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
-use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
+use ratatui::layout::{Constraint, Layout, Margin, Rect};
 use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
@@ -23,15 +23,18 @@ use super::{quick_aids, quick_buttons, quick_sound};
 use crate::action::{Action, Nav};
 use crate::audio::ChannelSettings;
 use crate::effect::Effect;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::mouse::{self, contains};
 use crate::settings::{Aid, Aids, AuraStyle, Settings};
 use crate::text::width as text_width;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::heading::window_title;
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 use crate::widgets::focus::{step, tab_forward};
+use crate::widgets::footer::FooterMap;
 use crate::widgets::sound_row::SoundRow;
 
 /// Localization key of the Maximum volume row label.
@@ -250,39 +253,45 @@ pub(super) fn leaders(name: &str) -> String {
 }
 
 /// The focused row takes the selection style of the other lists (`Theme::focus`), the others the
-/// dialog's text.
+/// dialog's text. Under the quit question the focused row keeps its marker and loses the style.
 pub(super) fn row_style(focused: bool, ctx: &ViewCtx<'_>) -> Style {
-    if focused {
+    if focused && !ctx.keys_covered {
         ctx.theme.focus()
     } else {
         ctx.theme.style(Token::Text, Token::Surface)
     }
 }
 
-fn footer_text() -> String {
-    let key = |action: Nav| primary_key(action).unwrap_or_default();
-    tf(
-        "board.options.footer",
-        &[
-            ("up", &key(Nav::Up)),
-            ("down", &key(Nav::Down)),
-            ("left", &key(Nav::Left)),
-            ("right", &key(Nav::Right)),
-            ("select", &key(Nav::Select)),
-        ],
-    )
+/// The keys that work on the focused element. The keys of the buttons stand on the buttons.
+fn key_line(state: &QuickOptions) -> KeyLine {
+    let line = KeyLine::default()
+        .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
+        .may_drop();
+    if let Some(button) = QuickButton::at(state.focus) {
+        return line.one(Nav::Select, &button.word());
+    }
+    let change = t("settings.footer.change");
+    if state.aid().is_some() {
+        line.several(&[Nav::Left, Nav::Right, Nav::Select], &change)
+    } else if state.audio_available {
+        line.several(&[Nav::Left, Nav::Right], &change)
+            .one(Nav::Select, &t("settings.footer.toggle"))
+    } else {
+        line
+    }
 }
 
-/// Draws the dialog over `area`.
+/// Draws the dialog over `area` and returns the mouse targets of its key line.
 pub fn draw(
     frame: &mut Frame,
     area: Rect,
     state: &QuickOptions,
     answers: Option<&WinnableAnswers>,
     ctx: &ViewCtx<'_>,
-) {
+) -> FooterMap {
     let geometry = quick_buttons::geometry_for(area, state, ctx.settings.interface_size);
-    dialog::draw_box(frame, &geometry, &t("board.options.title"), ctx);
+    let title = window_title(&t("board.options.title"), ctx);
+    dialog::draw_titled_box(frame, &geometry, title, ctx);
     let parts = parts(geometry.body);
     let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
     frame.render_widget(
@@ -308,16 +317,8 @@ pub fn draw(
             parts.description,
         );
     }
-    frame.render_widget(
-        Paragraph::new(Line::styled(footer_text(), muted)).alignment(Alignment::Center),
-        parts.footer,
-    );
-    dialog::draw_buttons(
-        frame,
-        &geometry,
-        &QuickButton::buttons(state.focus, state.aids.best_move),
-        ctx,
-    );
+    quick_buttons::draw_buttons(frame, &geometry, state, ctx);
+    key_line(state).draw(frame, parts.footer, Ground::Window, ctx)
 }
 
 /// Handles a key while the dialog is open. `None` keeps it open; `Some(effect)` closes it,

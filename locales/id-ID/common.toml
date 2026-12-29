@@ -109,3 +109,7 @@ fireworks_eve = "Tengah malam di atas kota bersalju"
 eve_of_yule = "Di dekat perapian pada malam Natal"
 snowman_bow = "Manusia salju membungkuk mengangkat topi"
 skaters_pond = "Peseluncur meluncur di atas kolam beku"
+
+[keys]
+hint = "{keys}: {label}"
+choose = "Pilih"

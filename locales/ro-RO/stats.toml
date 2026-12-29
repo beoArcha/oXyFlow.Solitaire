@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistici"
 title = "Statistici"
-footer_list = "{up} {down} Alege"
 footer_focus = "Butoane"
-footer_replay = "Rejoacă"
-footer_copy = "Copiază sămânța"
-footer_check = "Verifică"
-footer_check_all = "Verifică tot"
-footer_back = "Înapoi"
 empty = "Niciun joc jucat încă. Începe unul din meniul principal."
 load_failed = "Istoricul jocurilor nu a putut fi citit."
 position = "Jocul {current} din {total}"
@@ -60,7 +54,7 @@ no = "nu"
 unknown = "necunoscut"
 
 [button]
-replay = "Rejoacă sămânța"
+replay = "Rejoacă"
 copy = "Copiază sămânța"
 back = "Înapoi"
 check = "Verifică"
@@ -68,7 +62,6 @@ check_all = "Verifică tot"
 
 [check]
 work_stop = "{seconds} s, {key}: oprește"
-hint = "w: verifică acest joc   W: verifică toate neverificate"
 running = "Se verifică câștigabilitatea: {done} din {total}"
 finished = "Verificarea câștigabilității s-a terminat ({total})"
 already = "Acest joc este deja verificat"

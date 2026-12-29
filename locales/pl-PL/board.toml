@@ -300,7 +300,6 @@ right_click = "Prawy klik: odłóż"
 [options]
 title = "Szybkie opcje"
 note = "Zmiany działają od razu i zapisują się dla wszystkich gier."
-footer = "{up}/{down}: wybierz   {left}/{right}: zmień   {select}: przełącz"
 sound_desc = "Maksymalna głośność; inne poziomy to jej procent. Wyłączenie wycisza wszystko. Enter przełącza, Lewo/Prawo 5%."
 music_desc = "Muzyka w trakcie gry, jako procent maksymalnej głośności. Enter przełącza, Lewo/Prawo 5%."
 effects_desc = "Efekty planszy, menu i wygranej, jako procent maksymalnej głośności. Enter przełącza, Lewo/Prawo 5%."

@@ -170,7 +170,7 @@ fn j_brd_17_the_quick_options_save_a_change_at_once_and_close_in_every_way() {
     let closes: [fn(&mut Harness); 3] = [
         |h| h.type_char('o'),
         |h| h.press(KeyCode::Esc),
-        |h| h.click_on("Close [Esc]"),
+        |h| h.click_on("Esc: Close"),
     ];
     let folder = folder();
     let mut h = klondike_at(&folder, MINIMUM_SIZE);

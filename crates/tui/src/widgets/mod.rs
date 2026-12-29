@@ -3,6 +3,7 @@
 pub mod aura;
 pub mod block_pointer;
 pub mod card;
+pub mod controls;
 pub mod edge;
 pub mod focus;
 pub mod footer;

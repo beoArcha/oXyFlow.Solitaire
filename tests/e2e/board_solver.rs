@@ -125,7 +125,7 @@ fn quick_button(h: &mut Harness, label: &str) {
 
 #[test]
 fn j_brd_12_the_best_move_waits_for_the_solver_and_marks_its_win() {
-    let asks: [fn(&mut Harness); 2] = [|h| h.type_char('b'), |h| quick_button(h, "Best move [b]")];
+    let asks: [fn(&mut Harness); 2] = [|h| h.type_char('b'), |h| quick_button(h, "b: Best move")];
     for ask in asks {
         let folder = folder();
         let desk = SolverDesk::default();
@@ -219,7 +219,7 @@ fn j_brd_12_a_best_move_that_is_off_or_unknown_to_the_solver_is_refused() {
     h.type_char('b');
     assert_now(&mut h, "× Best move is off in Settings.");
     h.type_char('o');
-    assert!(!h.text().contains("Best move [b]"));
+    assert!(!h.text().contains("b: Best move"));
     assert_eq!(desk.asked(), 0);
 
     let other = folder();
@@ -245,7 +245,7 @@ fn j_brd_13_the_check_of_a_deal_shows_its_sign_and_level() {
         |h| h.type_char('w'),
         |h| h.click_on("• Winnable?"),
         |h| {
-            quick_button(h, "Winnable? [w]");
+            quick_button(h, "w: Winnable?");
             assert!(h.text().contains("This deal: ▲ checking..."));
             h.press(KeyCode::Esc);
         },

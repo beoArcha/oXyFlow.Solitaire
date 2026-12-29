@@ -18,8 +18,7 @@ use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::celebration;
 use crate::glyphs::Glyphs;
-use crate::i18n::{t, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::screens::main_menu::MenuItem;
 use crate::screens::settings::Tab;
 use crate::screens::{Effect, ViewCtx};
@@ -28,6 +27,7 @@ use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::text;
 use crate::theme::Theme;
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::{self, BoardView, WinState, WinSummary};
 
 #[test]
@@ -214,7 +214,7 @@ fn stats_and_achievements_screens_and_buttons_work_at_100_by_30_in_wide_locale()
         assert_eq!(h.app.screen(), Screen::Stats);
         let buf = draw_buffer(&mut h);
         assert_buffer_clean(&buf, "stats 100x30", false);
-        let back = format!("[ {} ]", t("stats.button.back"));
+        let back = format!("[ {} ]", keyed(Nav::Back, &t("stats.button.back")));
         let (bx, by) = find_text_cell_in_rows(&buf, &back, 20..29).expect("Stats Back button");
         h.click(bx + text::columns_of(&back) - 1, by);
         assert_eq!(h.app.screen(), Screen::MainMenu);
@@ -271,8 +271,7 @@ fn every_overlay_and_too_small_notice_render_cleanly_and_respond_to_clicks_in_wi
         h.type_char('o');
         let buf = draw_buffer(&mut h);
         assert_buffer_clean(&buf, "quick options 100x30", true);
-        let esc = primary_key(Nav::Back).unwrap_or_default();
-        let close = tf("help.rules.close", &[("key", &esc)]);
+        let close = keyed(Nav::Back, &t("menu.footer.close"));
         let (cx, cy) = find_text_cell(&buf, &close).expect("Quick options Close");
         h.click(cx + text::columns_of(&close) - 1, cy);
         assert!(h.app.modal().is_none());

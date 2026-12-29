@@ -9,6 +9,7 @@ mod footer;
 mod footer_hover;
 mod footer_labels;
 mod mouse_ways;
+mod one_form;
 
 use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;

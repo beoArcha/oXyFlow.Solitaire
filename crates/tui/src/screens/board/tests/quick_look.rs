@@ -14,6 +14,7 @@ use crate::input::primary_key;
 use crate::layout::STANDARD_MIN_WIDTH;
 use crate::settings::{Aid, Settings};
 use crate::theme::{Theme, ThemeId, Token};
+use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const WIDE: (u16, u16) = (140, 40);
@@ -32,6 +33,10 @@ fn game_with(settings: Settings, size: (u16, u16)) -> Harness {
     });
     h.lines();
     h
+}
+
+fn close_label() -> String {
+    keyed(Nav::Back, &t("menu.footer.close"))
 }
 
 fn open(h: &mut Harness) {
@@ -111,7 +116,7 @@ fn the_focused_button_is_framed_and_drawn_in_the_focused_button_style() {
         h.press(KeyCode::Tab);
     }
     let theme = theme_of(&h);
-    let close = tf("help.rules.close", &[("key", "Esc")]);
+    let close = close_label();
     let text = h.text();
     let framed = [format!("► {close} ◄"), format!("> {close} <")];
     assert!(framed.iter().any(|mark| text.contains(mark)), "{text}");
@@ -129,7 +134,7 @@ fn the_dialog_buttons_are_pressed_by_keyboard_and_by_mouse() {
     assert!(h.app.modal().is_none(), "{}", h.text());
 
     open(&mut h);
-    let close = tf("help.rules.close", &[("key", "Esc")]);
+    let close = close_label();
     let (column, row) = h.find(&close).expect("the close button is drawn");
     h.click(column, row);
     assert!(h.app.modal().is_none(), "{}", h.text());
@@ -151,7 +156,7 @@ fn every_complete_locale_keeps_the_dialog_text_at_100_by_30_and_100_by_60() {
                 let label = t(aid.label_key()).into_owned();
                 assert!(text.contains(&label), "{context}: {label:?}\n{text}");
             }
-            let close = tf("help.rules.close", &[("key", "Esc")]);
+            let close = close_label();
             assert!(text.contains(&close), "{context}: {close:?}\n{text}");
             let note = t("board.options.note").into_owned();
             assert!(text.contains(&note), "{context}: {note:?}\n{text}");
@@ -159,16 +164,16 @@ fn every_complete_locale_keeps_the_dialog_text_at_100_by_30_and_100_by_60() {
             for word in description.split_whitespace() {
                 assert!(text.contains(word), "{context}: {word:?}\n{text}");
             }
-            let footer = tf(
-                "board.options.footer",
-                &[
-                    ("up", &primary_key(Nav::Up).unwrap_or_default()),
-                    ("down", &primary_key(Nav::Down).unwrap_or_default()),
-                    ("left", &primary_key(Nav::Left).unwrap_or_default()),
-                    ("right", &primary_key(Nav::Right).unwrap_or_default()),
-                    ("select", &primary_key(Nav::Select).unwrap_or_default()),
-                ],
-            );
+            let names = |keys: [Nav; 2]| keys.map(|key| primary_key(key).unwrap_or_default());
+            let footer = [
+                labelled(&names([Nav::Up, Nav::Down]).join("/"), &t(CHOOSE_KEY)),
+                labelled(
+                    &names([Nav::Left, Nav::Right]).join("/"),
+                    &t("settings.footer.change"),
+                ),
+                keyed(Nav::Select, &t("settings.footer.toggle")),
+            ]
+            .join("   ");
             assert!(text.contains(&footer), "{context}: {footer:?}\n{text}");
             let needs = tf(
                 "settings.value.needs_columns",

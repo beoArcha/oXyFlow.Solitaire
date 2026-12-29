@@ -12,18 +12,23 @@ use super::format::{
 };
 use super::time;
 use super::{
-    BUTTON_GAP, BUTTONS_ROWS, Button, FIXED_ROWS, FOOTER_ROWS, GAP_ROWS, HEADER_ROWS, HEADING_ROWS,
-    LEGEND_ROWS, MARKER_COLUMNS, MIN_LIST_ROWS, SCROLLBAR_COLUMNS, SCROLLBAR_GAP_COLUMNS,
-    SEGMENT_GAP, STATUS_ROWS, StatsScreen, Stop, TITLE_ROWS,
+    BUTTON_GAP, Button, FIXED_ROWS, FOOTER_ROWS, GAP_ROWS, HEADER_ROWS, HEADING_ROWS, LEGEND_ROWS,
+    MARKER_COLUMNS, MIN_LIST_ROWS, SCROLLBAR_COLUMNS, SCROLLBAR_GAP_COLUMNS, STATUS_ROWS,
+    StatsScreen, Stop, TITLE_ROWS,
 };
-use crate::action::{Action, Nav, StatsCommand};
-use crate::i18n::{t, t_keys, tf};
+use crate::action::{Nav, StatsCommand};
+use crate::i18n::{t, tf};
 use crate::screens::ViewCtx;
 use crate::text::columns_of as text_width;
 use crate::theme::Token;
-use crate::widgets::focus::{button_style, marker};
-use crate::widgets::footer::{self, Segment};
+use crate::widgets::controls::heading::{draw_screen_title, draw_section};
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
+use crate::widgets::controls::{Ground, button};
+use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
+
+/// Columns between the heading of the history and the position in it.
+const HEADING_GAP_COLUMNS: u16 = 1;
 
 pub(super) fn centered(frame: &mut Frame, area: Rect, text: String, style: Style) {
     frame.render_widget(
@@ -53,63 +58,27 @@ fn row_line(marker_text: &str, cells: &[String], plain: Style, result: Style) ->
     Line::from(spans)
 }
 
-/// The key line of the statistics footer: the moving hint, the Tab hint, the action buttons,
-/// Esc and Help. Enter is named after what it does at `stop`. When the whole row does not fit in `width` columns, the moving hint goes first and
-/// the Tab hint second; the buttons always stay, and the keys of the hints are listed in the help
-/// window that the last button opens.
-fn key_line(has_records: bool, stop: Stop, width: u16) -> Vec<Segment> {
-    let mut entries: Vec<Segment> = Vec::new();
-    let mut droppable = 0;
-    if has_records {
-        entries.push(Segment::plain(t_keys("stats.footer_list")));
-        droppable += 1;
+/// The keys of the statistics that no button names. When they do not fit, the moving hint goes
+/// first and the Tab hint second; both are listed in the help window.
+fn key_line(records: usize, stop: Stop) -> KeyLine {
+    let mut line = KeyLine::default();
+    if records > 1 {
+        line = line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY));
     }
-    if let Some(tab) = footer::key_button(Nav::FocusNext, "stats.footer_focus") {
-        entries.push(tab);
-        droppable += 1;
+    line = line
+        .one(Nav::FocusNext, &t("stats.footer_focus"))
+        .may_drop();
+    let pressed = match stop {
+        Stop::Button(button) => Some(button),
+        Stop::List => (records > 0).then_some(Button::Replay),
+    };
+    if let Some(button) = pressed {
+        line = line.one(Nav::Select, &word(button));
     }
-    if (has_records || stop != Stop::List)
-        && let Some(enter) = footer::key_button(Nav::Select, enter_label(stop))
-    {
-        entries.push(enter);
-    }
-    if has_records {
-        for (action, label) in [
-            (Action::Stats(StatsCommand::CopySeed), "stats.footer_copy"),
-            (
-                Action::Stats(StatsCommand::CheckWinnable),
-                "stats.footer_check",
-            ),
-            (
-                Action::Stats(StatsCommand::CheckAllWinnable),
-                "stats.footer_check_all",
-            ),
-        ] {
-            if let Some(segment) = footer::key_button(action, label) {
-                entries.push(segment);
-            }
-        }
-    }
-    if let Some(back) = footer::key_button(Nav::Back, "stats.footer_back") {
-        entries.push(back);
-    }
-    if let Some(help) = footer::key_button(Nav::Help, "help.action.help") {
-        entries.push(help);
-    }
-    footer::fit_row(entries, droppable, width, SEGMENT_GAP)
+    line.one(Nav::Help, &t("help.action.help"))
 }
 
-const fn enter_label(stop: Stop) -> &'static str {
-    match stop {
-        Stop::List | Stop::Button(Button::Replay) => "stats.footer_replay",
-        Stop::Button(Button::Copy) => "stats.footer_copy",
-        Stop::Button(Button::Check) => "stats.footer_check",
-        Stop::Button(Button::CheckAll) => "stats.footer_check_all",
-        Stop::Button(Button::Back) => "stats.footer_back",
-    }
-}
-
-fn button_label(button: Button) -> String {
+fn word(button: Button) -> String {
     let key = match button {
         Button::Replay => "stats.button.replay",
         Button::Copy => "stats.button.copy",
@@ -120,7 +89,31 @@ fn button_label(button: Button) -> String {
     t(key).into_owned()
 }
 
+/// The button with the key that works without the focus. Play again has none: Enter plays the
+/// chosen game only while the list has the focus, so the key line names it.
+pub(super) fn shown_button(button: Button) -> button::Button {
+    let word = word(button);
+    match button {
+        Button::Replay => button::Button::new(word),
+        Button::Copy => button::Button::with_key(StatsCommand::CopySeed, word),
+        Button::Check => button::Button::with_key(StatsCommand::CheckWinnable, word),
+        Button::CheckAll => button::Button::with_key(StatsCommand::CheckAllWinnable, word),
+        Button::Back => button::Button::with_key(Nav::Back, word),
+    }
+}
+
 impl StatsScreen {
+    /// The buttons with their keys, in the order Tab visits them.
+    fn shown_buttons(&self) -> Vec<(Button, button::Button)> {
+        let visible = self.visible_buttons().into_iter();
+        visible.map(|id| (id, shown_button(id))).collect()
+    }
+
+    /// Whether the focus shows its place without the reverse video, because a window has the keys.
+    fn focus_waits(&self, ctx: &ViewCtx<'_>) -> bool {
+        self.other_pane_focused || ctx.keys_covered
+    }
+
     fn summary_height(&self, screen: u16) -> u16 {
         if self.summaries.is_empty() {
             return 0;
@@ -132,6 +125,10 @@ impl StatsScreen {
     /// Draws the title, the summary, the history, the buttons, the status line and the key line.
     pub fn draw(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
         self.sync_work(ctx.now, ctx.glyphs.unicode, ctx.settings.reduced_motion);
+        let buttons = self.shown_buttons();
+        let widths: Vec<u16> = buttons.iter().map(|(_, button)| button.width()).collect();
+        let button_rows = button::split_rows(&widths, BUTTON_GAP, area.width);
+        let button_height = u16::try_from(button_rows.len()).unwrap_or(1);
         let [
             title_area,
             _,
@@ -153,13 +150,12 @@ impl StatsScreen {
             Constraint::Length(HEADER_ROWS),
             Constraint::Fill(1),
             Constraint::Length(LEGEND_ROWS),
-            Constraint::Length(BUTTONS_ROWS),
+            Constraint::Length(button_height),
             Constraint::Length(STATUS_ROWS),
             Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
-        let accent = ctx.theme.style(Token::Accent, Token::Background);
-        centered(frame, title_area, t("stats.title").into_owned(), accent);
+        draw_screen_title(frame, title_area, &t("stats.title"), ctx);
         self.rows.clear();
         if self.records.is_empty() {
             self.draw_empty(frame, list_area, ctx);
@@ -170,16 +166,11 @@ impl StatsScreen {
             self.draw_history(frame, [heading_area, header_area, list_area], ctx);
             self.draw_legend(frame, legend_area, ctx);
         }
-        self.draw_buttons(frame, buttons_area, ctx);
+        let places = button::place(buttons_area, &button_rows, BUTTON_GAP);
+        self.draw_buttons(frame, buttons.into_iter().zip(places), ctx);
         self.draw_status(frame, status_area, ctx);
-        self.footer = footer::draw(
-            frame,
-            footer_area,
-            &key_line(!self.records.is_empty(), self.stop, footer_area.width),
-            Alignment::Center,
-            footer::key_style(ctx),
-            ctx,
-        );
+        self.footer =
+            key_line(self.records.len(), self.stop).draw(frame, footer_area, Ground::Screen, ctx);
         #[cfg(feature = "dev")]
         crate::trace::record(
             crate::trace::TraceEntry::new(
@@ -218,7 +209,7 @@ impl StatsScreen {
                 break;
             };
             let style = if offset == 0 {
-                ctx.theme.style(Token::Accent, Token::Background)
+                ctx.theme.style(Token::TextMuted, Token::Background)
             } else {
                 ctx.theme.base()
             };
@@ -237,9 +228,6 @@ impl StatsScreen {
                 ("total", &self.records.len().to_string()),
             ],
         );
-        let heading = format!("{}   {position}", t(time::heading_key(self.zone)));
-        let accent = ctx.theme.style(Token::Accent, Token::Background);
-        centered(frame, heading_area, heading, accent);
         let short = list_area.width < WINNABLE_TEXT_MIN_WIDTH;
         let header = history_header(ctx.glyphs, short);
         let content = text_width(&header) + MARKER_COLUMNS;
@@ -252,6 +240,22 @@ impl StatsScreen {
         let x = block_x(list_area, width);
         let header_cell = Rect::new(x, header_area.y, width.min(header_area.width), 1);
         let muted = ctx.theme.style(Token::TextMuted, Token::Background);
+        let heading_row = Rect::new(
+            x + MARKER_COLUMNS,
+            heading_area.y,
+            content.saturating_sub(MARKER_COLUMNS),
+            heading_area.height,
+        )
+        .intersection(heading_area);
+        let [heading_cell, _, position_cell] = Layout::horizontal([
+            Constraint::Fill(1),
+            Constraint::Length(HEADING_GAP_COLUMNS),
+            Constraint::Length(text_width(&position)),
+        ])
+        .areas(heading_row);
+        frame.render_widget(Paragraph::new(Line::styled(position, muted)), position_cell);
+        let heading = t(time::heading_key(self.zone));
+        draw_section(frame, heading_cell, &heading, Ground::Screen, ctx);
         let lead = " ".repeat(usize::from(MARKER_COLUMNS));
         let trail = " ".repeat(usize::from(gap + SCROLLBAR_COLUMNS));
         let header_line = Line::styled(format!("{lead}{header}{trail}"), muted);
@@ -273,7 +277,7 @@ impl StatsScreen {
             };
             let selected = index == self.list.selected();
             let focused = list_focused && selected;
-            let (plain, result) = if focused && !self.other_pane_focused {
+            let (plain, result) = if focused && !self.focus_waits(ctx) {
                 (ctx.theme.focus(), ctx.theme.focus())
             } else if focused {
                 let muted = ctx.theme.style(Token::TextMuted, Token::Background);
@@ -313,42 +317,23 @@ impl StatsScreen {
         centered(frame, area, text, style);
     }
 
-    fn draw_buttons(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-        let labels: Vec<(Button, String)> = self
-            .visible_buttons()
-            .into_iter()
-            .map(|button| {
-                let focused = self.stop == Stop::Button(button);
-                let text = format!("{} [ {} ]", marker(ctx, focused), button_label(button));
-                (button, text)
-            })
-            .collect();
-        let gaps = BUTTON_GAP * u16::try_from(labels.len().saturating_sub(1)).unwrap_or(0);
-        let total: u16 = labels
-            .iter()
-            .map(|(_, label)| text_width(label))
-            .sum::<u16>()
-            + gaps;
-        let mut x = block_x(area, total);
+    fn draw_buttons(
+        &mut self,
+        frame: &mut Frame,
+        placed: impl Iterator<Item = ((Button, button::Button), Rect)>,
+        ctx: &ViewCtx<'_>,
+    ) {
         self.buttons.clear();
-        let mut spans = Vec::new();
-        for (index, (button, label)) in labels.into_iter().enumerate() {
-            let width = text_width(&label);
-            if index > 0 {
-                spans.push(Span::raw(" ".repeat(usize::from(BUTTON_GAP))));
-                x += BUTTON_GAP;
-            }
-            self.buttons.push((button, Rect::new(x, area.y, width, 1)));
-            let focused = self.stop == Stop::Button(button);
-            spans.push(Span::styled(
-                label,
-                button_style(ctx, focused && !self.other_pane_focused),
-            ));
-            x += width;
+        for ((id, button), rect) in placed {
+            let focus = if self.stop != Stop::Button(id) {
+                button::Focus::Elsewhere
+            } else if self.focus_waits(ctx) {
+                button::Focus::Waiting
+            } else {
+                button::Focus::Here
+            };
+            button.draw(frame, rect, focus, Ground::Screen, ctx);
+            self.buttons.push((id, rect));
         }
-        frame.render_widget(
-            Paragraph::new(Line::from(spans)).alignment(Alignment::Center),
-            area,
-        );
     }
 }

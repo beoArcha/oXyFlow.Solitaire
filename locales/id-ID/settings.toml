@@ -456,7 +456,6 @@ previous = "Sebelumnya"
 next = "Berikutnya"
 playing = "Memutar: {piece}   {time} / {length}"
 stopped = "Tidak ada yang diputar."
-key_hint = "{keys}: {action}"
 next_field = "Bidang berikutnya"
 
 [season]

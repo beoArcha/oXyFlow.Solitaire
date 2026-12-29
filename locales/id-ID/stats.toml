@@ -1,13 +1,7 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistik"
 title = "Statistik"
-footer_list = "{up} {down} Pilih"
 footer_focus = "Tombol"
-footer_replay = "Main lagi"
-footer_copy = "Salin seed"
-footer_check = "Periksa"
-footer_check_all = "Periksa semua"
-footer_back = "Kembali"
 empty = "Belum ada permainan yang dimainkan. Mulai satu dari menu utama."
 load_failed = "Riwayat permainan tidak dapat dibaca."
 position = "Permainan {current} dari {total}"
@@ -60,7 +54,7 @@ no = "tidak"
 unknown = "belum pasti"
 
 [button]
-replay = "Mainkan seed ini lagi"
+replay = "Main lagi"
 copy = "Salin seed"
 back = "Kembali"
 check = "Periksa"
@@ -68,7 +62,6 @@ check_all = "Periksa semua"
 
 [check]
 work_stop = "{seconds} s, {key}: hentikan"
-hint = "w: periksa permainan ini   W: periksa semua yang belum"
 running = "Memeriksa apakah bisa dimenangkan: {done} dari {total}"
 finished = "Pemeriksaan bisa dimenangkan selesai ({total})"
 already = "Permainan ini sudah diperiksa"

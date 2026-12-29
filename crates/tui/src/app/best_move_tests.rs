@@ -377,7 +377,7 @@ fn switch_off_refuses_with_setting_name_hides_surfaces_and_starts_no_search() {
 
     h.type_char('o');
     let quick_text = h.text();
-    assert!(!quick_text.contains("Best move [b]"), "{quick_text}");
+    assert!(!quick_text.contains("b: Best move"), "{quick_text}");
     assert!(
         quick_text.contains("Best move"),
         "the Best move switch row remains in Quick options"
