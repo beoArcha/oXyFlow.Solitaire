@@ -214,8 +214,8 @@ fn the_win_dialog_without_sound_has_no_sound_controls_to_refuse() {
         );
     }
     for label in [
-        "common.dialog.win_mute_now_plain",
-        "common.dialog.win_mute_always_plain",
+        "common.dialog.win_mute_now",
+        "common.dialog.win_mute_always",
         "settings.row.win_music",
     ] {
         assert!(h.find(&t(label)).is_none(), "{label} is not drawn");

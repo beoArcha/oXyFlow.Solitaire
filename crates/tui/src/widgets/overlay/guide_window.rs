@@ -10,18 +10,17 @@ use ratatui::layout::{Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::dialog::{self, Geometry};
+use super::dialog::{self, Button, Geometry};
 use super::help;
 use super::scroll;
-use super::tabs::draw_footer_buttons;
-use crate::action::{Action, BoardCommand, BoardInput, Nav};
+use super::tabs::{Shown, draw_keys, scroll_keys};
+use crate::action::{BoardCommand, BoardInput, Nav};
 use crate::effect::Effect;
-use crate::i18n::{t, t_keys, tf};
-use crate::input::primary_key;
+use crate::i18n::t;
 use crate::layout::{GuideWindowScale, InterfaceSize};
 use crate::mouse;
 use crate::view::ViewCtx;
-use crate::widgets::footer::{FooterMap, Segment};
+use crate::widgets::footer::FooterMap;
 use crate::widgets::guide::{self, Guide};
 use crate::widgets::scrollbar::{self, Metrics};
 
@@ -30,7 +29,6 @@ pub const TEXT_ROWS: usize = InterfaceSize::M.scale().guide_window.text_rows;
 /// Columns the window text is laid out in at the default scale.
 pub const TEXT_WIDTH: usize = InterfaceSize::M.scale().guide_window.text_width;
 const PAGE_LINES: i32 = 15;
-const FOOTER_GAP: &str = "  ";
 
 /// What the window shows of the running game: the owned data of a [`Guide`]. There is no
 /// `listed`, because the window names every key and leaves none to the possible moves panel.
@@ -141,7 +139,12 @@ pub fn geometry(area: Rect) -> Geometry {
 pub fn geometry_for(area: Rect, size: InterfaceSize) -> Geometry {
     let (resolved, scale) = scale_in(area, size);
     let rows = u16::try_from(scale.text_rows + 2).unwrap_or(u16::MAX);
-    dialog::boxed_for(area, scale.box_width, rows, &help::buttons(), resolved)
+    dialog::boxed_for(area, scale.box_width, rows, &buttons(), resolved)
+}
+
+/// The only button of the window; it has the focus.
+fn buttons() -> Vec<Button> {
+    vec![help::close_button_of(BoardCommand::Guide, true)]
 }
 
 fn split(body: Rect) -> (Rect, Rect, Rect) {
@@ -152,10 +155,6 @@ fn split(body: Rect) -> (Rect, Rect, Rect) {
     ])
     .areas(body);
     (text, rule, footer)
-}
-
-fn key_name(action: impl Into<Action>) -> String {
-    primary_key(action).unwrap_or_default()
 }
 
 /// Draws the window over `area` and returns its footer buttons.
@@ -190,27 +189,16 @@ pub fn draw(
         ctx,
     );
     help::draw_rule(frame, rule, ctx);
-    let scroll = t_keys("board.guide.window_scroll");
-    let close = tf(
-        "board.guide.window_close",
-        &[
-            ("key", &key_name(BoardCommand::Guide)),
-            ("back", &key_name(Nav::Back)),
-        ],
-    );
-    let segments = [
-        Segment::plain(scroll),
-        Segment::plain(FOOTER_GAP),
-        Segment::button(BoardCommand::Guide, close),
-    ];
-    let buttons_drawn = draw_footer_buttons(
-        frame,
-        footer,
-        &segments,
-        (first + 1, first + shown, all.len()),
-        ctx,
-    );
-    dialog::draw_buttons(frame, &geometry, &help::buttons(), ctx);
+    let lines_shown = Shown {
+        from: first + 1,
+        to: first + shown,
+        total: all.len(),
+    };
+    let keys = scroll_keys(lines_shown)
+        .may_drop()
+        .one(Nav::Select, &t(super::CLOSE_KEY));
+    let buttons_drawn = draw_keys(frame, footer, keys, lines_shown, ctx);
+    dialog::draw_buttons(frame, &geometry, &buttons(), ctx);
     buttons_drawn
 }
 

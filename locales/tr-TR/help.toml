@@ -125,19 +125,14 @@ best_moves = "{game} için en az hamle!"
 [rules]
 title = "Nasıl oynanır"
 title_from_help = "Yardım {sep} Kurallar"
-footer_game = "{left}/{right}: oyun"
-footer_close = "{back}: kapat"
+game = "Oyun"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Tuşlar"
 rules = "Kurallar"
 command_line = "Komut satırı"
-
-[command_line]
-footer_tab = "{key}: sonraki sekme"
-footer_move = "{up}/{down}/{page_up}/{page_down}: kaydır"
-footer_close = "{back}: kapat"
+next = "Sonraki sekme"
 
 [key]
 up = "Yukarı"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Kenetle: {side} [{key}]"
+button = "Kenetle: {side}"
+focus = "Odak"
 side_centre = "orta"
 side_right = "sağ"
 side_left = "sol"
 too_narrow = "Kenetleme {width} sütun ister. Hatırlanan taraf: {side}."
-footer = "{dock} Kenetle  {focus} Odak"

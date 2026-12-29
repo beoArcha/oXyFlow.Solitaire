@@ -1,19 +1,19 @@
-//! The top tabs of the help window ("Keys", "Rules" and "Command line") and the footer row that the
-//! scrolling tabs share.
+//! The top tabs of the help window ("Keys", "Rules" and "Command line") and the key line that
+//! the scrolling windows share.
 
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
+use ratatui::layout::{Constraint, Layout, Margin, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use super::dialog;
 use crate::action::Nav;
-use crate::i18n::{t, t_keys, tf};
-use crate::input::primary_key;
+use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
-use crate::theme::Token;
 use crate::view::ViewCtx;
-use crate::widgets::footer::{self, FooterMap, Segment};
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::keys::{KeyLine, SCROLL_KEY, note_columns};
+use crate::widgets::footer::FooterMap;
 
 /// Columns between two top tabs.
 const TAB_GAP: u16 = 2;
@@ -23,10 +23,12 @@ const ARROW_COLUMNS: u16 = 3;
 const TAB_FRAME_COLUMNS: u16 = 2;
 /// Localization key of the visible-range counter in the footer.
 const POSITION_KEY: &str = "help.rules.position";
-/// Columns between the footer hints and the visible-range counter.
-const POSITION_GAP_COLUMNS: u16 = 1;
-/// Gap between the footer hint groups.
-const FOOTER_GAP: &str = "  ";
+/// The widest position a rules page has at the default scale.
+const WIDEST_SHOWN: Shown = Shown {
+    from: 20,
+    to: 39,
+    total: 99,
+};
 const TAB_ACTIONS: [(Nav, HelpTab); 2] = [(Nav::Help, HelpTab::Keys), (Nav::Rules, HelpTab::Rules)];
 
 /// Which tab of the help window is active.
@@ -198,73 +200,42 @@ pub fn draw_top_tabs(
     }
 }
 
-fn key_name(action: Nav) -> String {
-    primary_key(action).unwrap_or_default()
-}
-
-/// The footer hints shared by the Help window tabs: main tab switch, optional game switch on
-/// Rules, scrolling, and closing.
-pub fn help_footer_segments(game_switch: bool) -> Vec<Segment> {
-    let mut segments = vec![
-        Segment::button(
-            Nav::FocusNext,
-            tf(
-                "help.command_line.footer_tab",
-                &[("key", &key_name(Nav::FocusNext))],
-            ),
-        ),
-        Segment::plain(FOOTER_GAP),
-    ];
+/// The key line of a scrolling window: `Game` on the Rules tab, the next tab, and Enter, which
+/// presses Close. The hint for scrolling goes when the whole text is in view.
+pub fn help_keys(game_switch: bool, shown: Shown) -> KeyLine {
+    let mut keys = scroll_keys(shown);
     if game_switch {
-        segments.push(Segment::plain(tf(
-            "help.rules.footer_game",
-            &[
-                ("left", &key_name(Nav::Left)),
-                ("right", &key_name(Nav::Right)),
-            ],
-        )));
-        segments.push(Segment::plain(FOOTER_GAP));
+        keys = keys.several(&[Nav::Left, Nav::Right], &t("help.rules.game"));
     }
-    segments.push(Segment::plain(t_keys("help.command_line.footer_move")));
-    segments.push(Segment::plain(FOOTER_GAP));
-    segments.push(Segment::button(
-        Nav::Back,
-        tf(
-            "help.command_line.footer_close",
-            &[("back", &key_name(Nav::Back))],
-        ),
-    ));
-    segments
+    keys.may_drop()
+        .one(Nav::FocusNext, &t("help.tab.next"))
+        .one(Nav::Select, &t(super::CLOSE_KEY))
 }
 
-/// Minimum outer box width so the Rules footer hints and line counter fit without truncation.
-pub(super) fn rules_footer_min_width() -> u16 {
-    let hints: usize = help_footer_segments(true)
-        .iter()
-        .map(|segment| usize::from(dialog::columns_of(&segment.text)))
-        .sum();
-    let position = tf(
-        POSITION_KEY,
-        &[("from", "1"), ("to", "20"), ("total", "99")],
-    );
-    let chrome = usize::from(InterfaceSize::default().scale().dialog.chrome_columns);
-    let inner =
-        hints + usize::from(dialog::columns_of(&position)) + usize::from(POSITION_GAP_COLUMNS);
-    u16::try_from(inner + chrome).unwrap_or(u16::MAX)
+/// A key line that names the arrows while a text has more lines than the window shows.
+pub(super) fn scroll_keys(shown: Shown) -> KeyLine {
+    if shown.position().is_empty() {
+        KeyLine::default()
+    } else {
+        KeyLine::default().several(&[Nav::Up, Nav::Down], &t(SCROLL_KEY))
+    }
 }
 
-/// Draws the footer of a scrolling tab: the segments on the left, and the visible range on the
-/// right whenever the text overflows.
-pub fn draw_footer_buttons(
-    frame: &mut Frame,
-    row: Rect,
-    segments: &[Segment],
-    shown: (usize, usize, usize),
-    ctx: &ViewCtx<'_>,
-) -> FooterMap {
-    let (from, to, total) = shown;
-    let overflow = total > 0 && (from > 1 || to < total);
-    let position = if overflow {
+/// The lines of a text that a window shows, counted from 1.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Shown {
+    pub from: usize,
+    pub to: usize,
+    pub total: usize,
+}
+
+impl Shown {
+    /// The visible range, or nothing when the whole text is in view.
+    pub fn position(self) -> String {
+        let Self { from, to, total } = self;
+        if from <= 1 && to >= total {
+            return String::new();
+        }
         tf(
             POSITION_KEY,
             &[
@@ -273,23 +244,25 @@ pub fn draw_footer_buttons(
                 ("total", &total.to_string()),
             ],
         )
-    } else {
-        String::new()
-    };
-    let pos_width = if overflow {
-        dialog::columns_of(&position).saturating_add(POSITION_GAP_COLUMNS)
-    } else {
-        0
-    };
-    let [left, right] = Layout::horizontal([Constraint::Fill(1), Constraint::Length(pos_width)])
-        .areas(row.inner(Margin::new(1, 0)));
-    let muted = ctx.theme.style(Token::TextMuted, Token::Surface);
-    let buttons = footer::draw(frame, left, segments, Alignment::Left, muted, ctx);
-    if overflow {
-        frame.render_widget(
-            Paragraph::new(Line::styled(position, muted)).alignment(Alignment::Right),
-            right,
-        );
     }
-    buttons
+}
+
+/// Outer box width in which the key line of the Rules tab and the position fit whole.
+pub(super) fn rules_footer_min_width() -> u16 {
+    help_keys(true, WIDEST_SHOWN)
+        .width()
+        .saturating_add(note_columns(&WIDEST_SHOWN.position()))
+        .saturating_add(InterfaceSize::default().scale().dialog.chrome_columns)
+}
+
+/// Draws the key line of a scrolling window in `row`, with the visible range at the right end.
+pub fn draw_keys(
+    frame: &mut Frame,
+    row: Rect,
+    keys: KeyLine,
+    shown: Shown,
+    ctx: &ViewCtx<'_>,
+) -> FooterMap {
+    let row = row.inner(Margin::new(1, 0));
+    keys.draw_beside(frame, row, &shown.position(), Ground::Window, ctx)
 }

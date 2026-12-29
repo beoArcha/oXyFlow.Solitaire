@@ -1,44 +1,15 @@
-//! Drawing of the win-screen sound controls and the buttons beside them.
+//! Drawing of the win-screen volume row and of the muted texts.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::Style;
-use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
 
-use super::super::dialog::{self, Button};
 use super::super::win_sound::WinState;
 use super::labels::slider_text;
 use crate::theme::Token;
 use crate::view::ViewCtx;
 use crate::widgets::sound_row;
-
-pub(in crate::widgets::overlay) fn draw_inline_button(
-    frame: &mut Frame,
-    rect: Rect,
-    button: &Button,
-    active: bool,
-    ctx: &ViewCtx<'_>,
-) {
-    let (left, right) = dialog::markers(ctx);
-    let (text, style) = if button.focused && active {
-        (
-            format!("{left} {} {right}", button.face.label()),
-            ctx.theme.focused_button(),
-        )
-    } else if active {
-        (format!("  {}  ", button.face.label()), ctx.theme.surface())
-    } else {
-        (
-            format!("  {}  ", button.face.label()),
-            ctx.theme.style(Token::TextMuted, Token::Surface),
-        )
-    };
-    frame.render_widget(
-        Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
-        rect,
-    );
-}
 
 pub(in crate::widgets::overlay) fn draw_slider_row(
     frame: &mut Frame,
@@ -49,7 +20,7 @@ pub(in crate::widgets::overlay) fn draw_slider_row(
 ) {
     let active = win.sound_controls_active();
     let text = slider_text(win, focused, ctx.glyphs.unicode, area.width);
-    let style: Style = if active && focused {
+    let style: Style = if active && focused && !ctx.keys_covered {
         ctx.theme.focus()
     } else if active {
         ctx.theme.surface()

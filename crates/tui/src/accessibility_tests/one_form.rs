@@ -5,15 +5,17 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::footer::{each_locale, observed, sized};
-use crate::action::{BoardCommand, Nav, Screen, StatsCommand};
+use crate::action::{BoardCommand, DockCommand, Nav, Screen, StatsCommand};
+use crate::dialog::DialogRequest;
 use crate::i18n::{Locale, t};
-use crate::input::primary_key;
+use crate::input::{KeySpec, primary_key};
 use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, TRUE_COLOR, close_label, close_label_of};
 use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
+use crate::widgets::overlay::HelpTab;
 
 const SIZE: (u16, u16) = (100, 30);
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
@@ -114,6 +116,19 @@ fn keys_of(hint: &str) -> String {
         .map_or_else(String::new, |(keys, _)| keys.trim().to_owned())
 }
 
+/// The entries of a key line, without the frame of its window, what stands beside the window and
+/// the scroll position at the right end.
+fn hints(line: &str) -> impl Iterator<Item = &str> {
+    let inside = line
+        .split_once('║')
+        .and_then(|(_, rest)| rest.rsplit_once('║'))
+        .map_or(line, |(inside, _)| inside);
+    inside
+        .split("  ")
+        .map(str::trim)
+        .filter(|entry| !entry.is_empty() && !entry.contains(" / "))
+}
+
 /// The drawn frame has the framed `buttons` and no others, at most one of them with the focus, and
 /// its row `key_line` names no key that a button names.
 pub(crate) fn assert_one_form(h: &mut Harness, buttons: &[String], key_line: usize, context: &str) {
@@ -128,8 +143,7 @@ pub(crate) fn assert_one_form(h: &mut Harness, buttons: &[String], key_line: usi
     expected.sort();
     assert_eq!(shown, expected, "{context}\n{text}");
     assert!(focused.len() <= 1, "{context}\n{text}");
-    let hints = lines[key_line].trim_matches(['║', ' ']).split("   ");
-    let line_keys: Vec<String> = hints.map(keys_of).collect();
+    let line_keys: Vec<String> = hints(&lines[key_line]).map(keys_of).collect();
     assert!(
         line_keys.iter().all(|keys| !keys.is_empty()),
         "{context}: a hint is cut or has another form\n{text}"
@@ -276,5 +290,101 @@ fn the_statistics_leave_out_the_arrows_when_there_is_one_game() {
         let lines = h.lines();
         let choose = t(CHOOSE_KEY);
         assert!(!lines[usize::from(SIZE.1) - 1].contains(&*choose));
+    });
+}
+
+fn key_line_with(h: &mut Harness, action: Nav, label: &str) -> usize {
+    row_with(h, &keyed(action, &t(label)))
+}
+
+#[test]
+fn the_guide_and_every_help_tab_have_one_form_in_every_language() {
+    each_locale(|locale| {
+        for (open, close) in [
+            ('g', close_label_of(BoardCommand::Guide)),
+            ('?', close_label()),
+        ] {
+            let mut h = quick(locale);
+            h.press(KeyCode::Esc);
+            h.type_char(open);
+            for tab in HelpTab::ALL {
+                let key_line = key_line_with(&mut h, Nav::Select, "menu.footer.close");
+                let context = format!("{locale:?} {open} {tab:?}");
+                assert_one_form(&mut h, std::slice::from_ref(&close), key_line, &context);
+                h.press(KeyCode::Tab);
+            }
+        }
+    });
+}
+
+/// The end of a won game without the celebration, whose Skip button has the key Esc.
+fn win(locale: Locale) -> Harness {
+    let mut h = quick(locale);
+    h.press(KeyCode::Esc);
+    let settings = Settings {
+        reduced_motion: true,
+        ..h.app.settings().clone()
+    };
+    h.app.apply(Effect::Apply(settings));
+    h.app.apply(Effect::Open(DialogRequest::Win));
+    h
+}
+
+#[test]
+fn the_win_window_has_one_form_at_every_focus_in_every_language() {
+    each_locale(|locale| {
+        let mut h = win(locale);
+        let mute_now = labelled("x", &t("common.dialog.win_mute_now"));
+        let shift_x = KeySpec::ch('X').display();
+        let sound = [
+            labelled(&shift_x, &t("common.dialog.win_mute_always")),
+            labelled(&shift_x, &t("common.dialog.win_sound_on")),
+        ];
+        let main = ["new_game", "same_seed", "menu"]
+            .map(|key| t(&format!("help.overlay.{key}")).into_owned());
+        for (silent, always) in sound.iter().enumerate() {
+            let mut buttons = main.to_vec();
+            buttons.push(always.clone());
+            if silent == 0 {
+                buttons.push(mute_now.clone());
+            } else {
+                h.type_char('X');
+                assert!(!h.text().contains(&mute_now), "{locale:?}");
+            }
+            for step in 0..=buttons.len() {
+                let context = format!("{locale:?} silent {silent} step {step}");
+                let key_line = key_line_with(&mut h, Nav::Back, "menu.footer.close");
+                assert_one_form(&mut h, &buttons, key_line, &context);
+                h.press(KeyCode::Tab);
+            }
+        }
+    });
+}
+
+#[test]
+fn mute_now_has_the_form_of_an_unavailable_button_once_the_sound_is_muted() {
+    each_locale(|locale| {
+        let mut h = win(locale);
+        h.type_char('x');
+        let muted = format!("( {} )", t("common.dialog.win_muted_now"));
+        assert!(h.text().contains(&muted), "{locale:?}\n{}", h.text());
+    });
+}
+
+#[test]
+fn a_click_on_the_focus_key_of_the_docked_help_moves_the_focus_both_ways() {
+    each_locale(|locale| {
+        let mut h = sized(locale, Vec::new(), (130, 40));
+        h.start_first_game();
+        h.type_char('?');
+        h.type_char('d');
+        let key = keyed(DockCommand::Focus, &t("help.dock.focus"));
+        let (column, row) = h.find(&key).expect("the key is drawn");
+        let close = close_label();
+        assert!(h.text().contains(&format!("[ {close} ]")), "{locale:?}");
+        h.click(column, row);
+        assert!(h.text().contains(&format!("► {close} ◄")), "{locale:?}");
+        h.click(column, row);
+        assert!(h.text().contains(&format!("[ {close} ]")), "{locale:?}");
     });
 }

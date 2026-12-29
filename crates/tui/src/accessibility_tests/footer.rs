@@ -400,19 +400,18 @@ fn the_close_button_of_the_guide_window_closes_it_like_its_key() {
         });
         h.app.apply(Effect::Board(BoardCommand::Guide.into()));
         assert!(matches!(h.app.modal(), Some(crate::Modal::Guide(_))));
-        let close = tf(
-            "board.guide.window_close",
-            &[
-                ("key", &primary_key(BoardCommand::Guide).unwrap_or_default()),
-                ("back", &primary_key(Nav::Back).unwrap_or_default()),
-            ],
-        );
+        let close = close_hint();
         let Some((column, row)) = h.find(&close) else {
             panic!("{close:?} is not drawn in the guide window ({locale:?})");
         };
         h.click(column + 1, row);
         assert!(h.app.modal().is_none(), "{locale:?}");
     });
+}
+
+/// Enter in the key line of a window whose only button is Close.
+fn close_hint() -> String {
+    keyed(Nav::Select, &t("menu.footer.close"))
 }
 
 /// The position of `text` on the first drawn row that also contains `line`.
@@ -485,11 +484,11 @@ fn the_keys_tab_buttons_act_like_their_keys() {
             help_open(locale).app.modal(),
             Some(crate::Modal::Help(_))
         ));
-        let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
-        let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);
+        let close = close_hint();
+        let tab = keyed(Nav::FocusNext, &t("help.tab.next"));
         let buttons = [
             (Action::Nav(Nav::FocusNext), tab, close.clone()),
-            (Action::Nav(Nav::Back), close.clone(), close),
+            (Action::Nav(Nav::Select), close.clone(), close),
         ];
         assert_window_buttons_match_keys(locale, &help_open, &buttons, "keys tab");
     });
@@ -498,11 +497,11 @@ fn the_keys_tab_buttons_act_like_their_keys() {
 #[test]
 fn the_rules_tab_buttons_act_like_their_keys() {
     each_locale(|locale| {
-        let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
-        let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);
+        let close = close_hint();
+        let tab = keyed(Nav::FocusNext, &t("help.tab.next"));
         let buttons = [
             (Action::Nav(Nav::FocusNext), tab, close.clone()),
-            (Action::Nav(Nav::Back), close.clone(), close),
+            (Action::Nav(Nav::Select), close.clone(), close),
         ];
         assert_window_buttons_match_keys(locale, &rules_tab, &buttons, "rules tab");
     });
@@ -511,11 +510,11 @@ fn the_rules_tab_buttons_act_like_their_keys() {
 #[test]
 fn the_command_line_tab_buttons_act_like_their_keys() {
     each_locale(|locale| {
-        let close = tf("help.command_line.footer_close", &[("back", "Esc")]);
-        let tab = tf("help.command_line.footer_tab", &[("key", "Tab")]);
+        let close = close_hint();
+        let tab = keyed(Nav::FocusNext, &t("help.tab.next"));
         let buttons = [
             (Action::Nav(Nav::FocusNext), tab, close.clone()),
-            (Action::Nav(Nav::Back), close.clone(), close),
+            (Action::Nav(Nav::Select), close.clone(), close),
         ];
         assert_window_buttons_match_keys(locale, &command_line_tab, &buttons, "command line tab");
     });

@@ -236,8 +236,6 @@ merci_used = "Merci terpakai"
 [guide]
 title = "Panduan ({key}: sembunyikan)"
 window_title = "Panduan"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: gulir"
-window_close = "{key}/{back}: tutup"
 game_title = "Permainan"
 goal_title = "Tujuan"
 keys_title = "Tombol"

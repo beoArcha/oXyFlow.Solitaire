@@ -13,7 +13,6 @@ use super::nav::HelpWindow;
 use super::tabs::HelpTab;
 use crate::action::{DockCommand, Nav};
 use crate::i18n::{t, tf};
-use crate::input::primary_key;
 
 #[cfg(test)]
 mod command_tests;
@@ -27,6 +26,7 @@ use crate::effect::Effect;
 use crate::layout::{BOARD_MIN_WIDTH, InterfaceSize};
 use crate::mouse;
 use crate::settings::DockSide;
+use crate::widgets::controls::button::Button;
 use crate::widgets::scrollbar::{self, Metrics};
 
 /// Narrowest docked window at the default scale.
@@ -45,29 +45,30 @@ const ARROW_HIT: u16 = 2;
 /// span and the one border cell that stays between the title and the placement button.
 pub(super) const TITLE_BORDER_CELLS: u16 = 4;
 /// Columns at the right end of the top border that the placement button never takes: the corner
-/// and the one free cell between the label and the corner.
+/// and the one free cell between the button and the corner.
 const BUTTON_END_COLUMNS: u16 = 2;
-/// Narrowest title room that keeps the key in the placement button label.
-const MIN_TITLE_ROOM: u16 = 2;
 
 /// Where the keys go while the help window is open: `focused` is true when the docked window has
 /// the keys; the board has them otherwise. `holds_press` is true from a left press over the docked
 /// window to its release: the drags in between are the window's wherever the pointer goes, as those
 /// of a press on the board are the board's. Any other input ends it, because a terminal can lose
-/// the release.
+/// the release. `tells_why` is true after a click on the placement button that cannot be used, until
+/// the side changes or the window closes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DockState {
     pub focused: bool,
     pub holds_press: bool,
+    pub tells_why: bool,
 }
 
-/// The rows of a docked window: the tab row, the game row, the text, the scroll-position row
-/// and the footer. The text rectangle includes the scroll bar column on its right.
+/// The rows of a docked window: the tab row, the game row, the text, the key line with the scroll
+/// position, and the footer with the Close button. The text rectangle includes the scroll bar
+/// column on its right.
 pub struct Parts {
     pub top: Rect,
     pub games: Rect,
     pub text: Rect,
-    pub position: Rect,
+    pub key_line: Rect,
     pub footer: Rect,
 }
 
@@ -118,7 +119,7 @@ pub fn parts(rect: Rect) -> Parts {
         rect.width.saturating_sub(dialog::BORDER_COLUMNS),
         rect.height.saturating_sub(BORDER_ROWS),
     );
-    let [top, games, text, position, footer] = Layout::vertical([
+    let [top, games, text, key_line, footer] = Layout::vertical([
         Constraint::Length(1),
         Constraint::Length(1),
         Constraint::Fill(1),
@@ -130,7 +131,7 @@ pub fn parts(rect: Rect) -> Parts {
         top,
         games,
         text,
-        position,
+        key_line,
         footer,
     }
 }
@@ -141,64 +142,53 @@ pub fn text_width(rect: Rect) -> u16 {
     parts(rect).text.width.saturating_sub(TEXT_SIDE_COLUMNS)
 }
 
-/// The label of the placement button in the title bar, for example `Dock: right [d]`, with the key
-/// of [`DockCommand::Toggle`] from the key table.
-pub fn button_label(side: DockSide) -> String {
-    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
-    tf(
-        "help.dock.button",
-        &[("side", &t(side.label_key())), ("key", &key)],
-    )
+/// The placement button in the title bar, for example `[ d: Dock: right ]`.
+pub fn placement_button(side: DockSide) -> Button {
+    Button::with_key(DockCommand::Toggle, placement_word(side))
 }
 
-/// The label of the placement button when docking is not possible at this width: the key in
-/// parentheses instead of brackets, so the unavailable key reads differently without colour.
-pub fn unavailable_button_label(side: DockSide) -> String {
-    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
-    button_label(side).replace(&format!("[{key}]"), &format!("({key})"))
+fn placement_word(side: DockSide) -> String {
+    tf("help.dock.button", &[("side", &t(side.label_key()))])
 }
 
-/// The placement button label that fits a box at `frame`: the full label, or the label without
-/// its key part when the full one would leave the title no room, so the title degrades by
-/// shortening its name instead of vanishing.
-pub fn button_label_for(frame: Rect, side: DockSide, available: bool) -> String {
-    let full = if available {
-        button_label(side)
-    } else {
-        unavailable_button_label(side)
-    };
+/// Columns of the name of the help window, the least that its title keeps beside the button.
+fn least_title_room() -> u16 {
+    dialog::columns_of(&t(super::HELP_TITLE_KEY))
+}
+
+/// The placement button that fits a box at `frame`: `[ d: right ]` when the whole one would leave
+/// the title no room for the name of the window.
+pub fn placement_button_in(frame: Rect, side: DockSide) -> Button {
+    let whole = placement_button(side);
     let room = frame
         .width
-        .saturating_sub(dialog::columns_of(&full))
+        .saturating_sub(whole.width())
         .saturating_sub(TITLE_BORDER_CELLS + BUTTON_END_COLUMNS);
-    if room >= MIN_TITLE_ROOM {
-        return full;
-    }
-    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
-    let marked = if available {
-        format!("[{key}]")
+    if room >= least_title_room() {
+        whole
     } else {
-        format!("({key})")
-    };
-    full.replace(&format!(" {marked}"), "")
-        .trim_end()
-        .to_owned()
+        Button::with_key(DockCommand::Toggle, t(side.label_key()))
+    }
 }
 
-/// The rectangle of a placement button with `label` on the top border of a box at `frame`, one
-/// cell inside the right corner so a free cell stays between the label and the corner.
-pub fn button_rect_for(frame: Rect, label: &str) -> Rect {
-    let width = dialog::columns_of(label);
+/// The rectangle of the placement button on the top border of a box at `frame`, one cell inside
+/// the right corner so a free cell stays between the button and the corner.
+pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
+    let width = placement_button_in(frame, side).width();
     let corner = frame.right().saturating_sub(BUTTON_END_COLUMNS);
     let x = corner.saturating_sub(width).max(frame.x);
     Rect::new(x, frame.y, width.min(corner.saturating_sub(x)), 1)
 }
 
-/// The rectangle of the placement button on the top border of a box at `frame`, for the label
-/// that fits there. The bracketed and parenthesised keys are equally wide, so the rectangle is
-/// the same whether the key is available or not.
-pub fn button_rect(frame: Rect, side: DockSide) -> Rect {
-    button_rect_for(frame, &button_label_for(frame, side, true))
+/// The cells of the placement button that a click reaches: those it is drawn in. A button that is
+/// not `available` is narrower than its place.
+pub fn button_target(frame: Rect, side: DockSide, available: bool) -> Rect {
+    let place = button_rect(frame, side);
+    if available {
+        place
+    } else {
+        placement_button_in(frame, side).unavailable_place(place)
+    }
 }
 
 /// Whether `cell` lies on the placement button of the box at `frame`.
@@ -207,19 +197,16 @@ pub fn button_hit(frame: Rect, side: DockSide, cell: (u16, u16)) -> bool {
     mouse::contains(button_rect(frame, side), cell)
 }
 
-/// The text of the Close button, as the help window words it.
-pub fn close_label() -> String {
-    help::buttons()
-        .first()
-        .map(|button| button.face.label())
-        .unwrap_or_default()
+/// The Close button of the docked window.
+pub fn close_button() -> Button {
+    help::close_button(true).face
 }
 
 /// The rectangle of the Close button on the footer row of a docked window at `rect`, at its
 /// right with one free cell between it and the right border.
 pub fn close_rect(rect: Rect) -> Rect {
     let footer = parts(rect).footer;
-    let width = dialog::columns_of(&close_label()).min(footer.width);
+    let width = close_button().width().min(footer.width);
     Rect::new(
         footer.right().saturating_sub(1).saturating_sub(width),
         footer.y,

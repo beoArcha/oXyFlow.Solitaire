@@ -24,8 +24,8 @@ type Input = fn(&mut Harness);
 /// The end of the marked upper edge of the card under the cursor.
 const CARD_FOCUS: &str = "►╗";
 
-/// What the title of the window starts with while it has the keys.
-const HELP_FOCUS: &str = "╔ ► Help";
+/// The Close button of the window while it has the keys.
+const HELP_FOCUS: &str = "► Esc: Close ◄";
 
 /// The rows of the tabs and of the games inside the window.
 const TAB_ROW: u16 = 0;
@@ -68,11 +68,11 @@ fn j_hlp_07_the_window_goes_right_left_and_back_and_the_choice_lasts() {
             ] {
                 match hand {
                     Hand::Keys => h.type_char('d'),
-                    Hand::Mouse => h.click_on(&format!("Dock: {label} [d]")),
+                    Hand::Mouse => h.click_on(&format!("d: Dock: {label}")),
                 }
                 assert_eq!(window(&mut h), place);
                 assert_eq!(h.saved_settings().help_dock, side);
-                assert_shown(&mut h, &format!("Dock: {next} [d]"));
+                assert_shown(&mut h, &format!("d: Dock: {next}"));
                 if side != DockSide::Centre {
                     assert_shown(&mut h, "seed 5");
                     assert_shown(&mut h, CARD_FOCUS);

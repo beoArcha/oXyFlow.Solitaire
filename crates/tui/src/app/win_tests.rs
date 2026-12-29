@@ -191,7 +191,7 @@ fn playback_advances_on_200ms_ticks_and_stops_changing_once_finished() {
     open_win(&mut app, now, AudioStatus::Ready, &TEST_FRAMES);
     let (buf0, text0) = draw_app(&mut app);
     assert!(
-        text0.contains("WIN_FRAME_0") && text0.contains("Skip [Esc]") && text0.contains("You won")
+        text0.contains("WIN_FRAME_0") && text0.contains("Esc: Skip") && text0.contains("You won")
     );
 
     now += Duration::from_millis(100);
@@ -208,8 +208,8 @@ fn playback_advances_on_200ms_ticks_and_stops_changing_once_finished() {
     let (buf_done, text_done) = draw_app(&mut app);
     assert!(
         text_done.contains("WIN_FRAME_3")
-            && !text_done.contains("Skip [Esc]")
-            && text_done.contains("Esc: close")
+            && !text_done.contains("Esc: Skip")
+            && text_done.contains("Esc: Close")
     );
 
     now += Duration::from_secs(2);
@@ -225,7 +225,7 @@ fn skip_by_esc_and_mouse_stops_animation_and_win_sound_then_second_esc_closes() 
     assert!(matches!(app.modal(), Some(Modal::Win { .. })));
     assert_eq!(spy.borrow().stopped, vec![AudioChannel::WinMusic]);
     let text = draw_app(&mut app).1;
-    assert!(text.contains("WIN_FRAME_3") && !text.contains("Skip [Esc]"));
+    assert!(text.contains("WIN_FRAME_3") && !text.contains("Esc: Skip"));
 
     press(&mut app, now, KeyCode::Esc);
     assert!(app.modal().is_none());
@@ -233,11 +233,11 @@ fn skip_by_esc_and_mouse_stops_animation_and_win_sound_then_second_esc_closes() 
 
     open_win(&mut app, now, AudioStatus::Ready, &TEST_FRAMES);
     let text = draw_app(&mut app).1;
-    let (x, y) = find_in(&text, "Skip [Esc]");
+    let (x, y) = find_in(&text, "Esc: Skip");
     click(&mut app, now, x, y);
     assert!(matches!(app.modal(), Some(Modal::Win { .. })));
     let after = draw_app(&mut app).1;
-    assert!(after.contains("WIN_FRAME_3") && !after.contains("Skip [Esc]"));
+    assert!(after.contains("WIN_FRAME_3") && !after.contains("Esc: Skip"));
 }
 
 #[test]
@@ -249,7 +249,7 @@ fn reduced_motion_opens_on_static_frame_and_returns_after_interface_size() {
     let (mut app, _, spy, now) = setup_app(settings, AudioStatus::Ready);
     open_win(&mut app, now, AudioStatus::Ready, &TEST_FRAMES);
     let text = draw_app(&mut app).1;
-    assert!(text.contains("WIN_FRAME_3") && !text.contains("Skip [Esc]"));
+    assert!(text.contains("WIN_FRAME_3") && !text.contains("Esc: Skip"));
     assert!(
         spy.borrow()
             .played

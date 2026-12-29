@@ -236,8 +236,6 @@ merci_used = "メルシー済"
 [guide]
 title = "ガイド ({key}: 閉じる)"
 window_title = "ガイド"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: スクロール"
-window_close = "{key}/{back}: 閉じる"
 game_title = "ゲーム"
 goal_title = "目標"
 keys_title = "キー"

@@ -174,9 +174,7 @@ fn placeholders_are_replaced() {
 
 #[test]
 fn the_key_names_of_values_are_placeholders_filled_from_help_key() {
-    let cases: [(&str, &[&str]); 4] = [
-        ("board.guide.window_scroll", &["page_up", "page_down"]),
-        ("help.command_line.footer_move", &["page_up", "page_down"]),
+    let cases: [(&str, &[&str]); 2] = [
         ("help.game_menu_keys.page", &["page_up", "page_down"]),
         ("menu.seed.keys", &["backspace", "enter", "esc"]),
     ];

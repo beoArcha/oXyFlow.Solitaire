@@ -25,26 +25,26 @@ fn middle_frame_at_100_by_30() {
     assert_eq!(
         snapshot(MIDDLE, &Settings::default(), true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║                                                                ║
-║                                           \ │ /                ║
-║              ·         ·                 ── * ──               ║
-║             ·  ·  ·  ·  ·                 / │ \                ║
-║              •  ·   ·  •                                       ║
-║                        Steady drum roll                        ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                           Skip [Esc]                           ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                                                                   ║
+║                                            \ │ /                  ║
+║               ·         ·                 ── * ──                 ║
+║              ·  ·  ·  ·  ·                 / │ \                  ║
+║               •  ·   ·  •                                         ║
+║                         Steady drum roll                          ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                           [ Esc: Skip ]                           ║
+║        Left/Right: Choose   Enter: New game   +/-: Volume         ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -54,26 +54,26 @@ fn final_frame_at_100_by_30() {
     assert_eq!(
         snapshot(LAST, &Settings::default(), true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║                 \ │ /   ·  \   │   /  ·   \ │ /                ║
-║               ─── * ───  •   \ │ /   •  ─── * ───              ║
-║                 / │ \  ·  ──── * ────  ·  / │ \                ║
-║               •   ·   •  •   / │ \   •  •   ·   •              ║
-║                ·     ·  ·  /   │   \  ·  ·     ·               ║
-║                        Steady drum roll                        ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                                                                ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                  \ │ /   ·  \   │   /  ·   \ │ /                  ║
+║                ─── * ───  •   \ │ /   •  ─── * ───                ║
+║                  / │ \  ·  ──── * ────  ·  / │ \                  ║
+║                •   ·   •  •   / │ \   •  •   ·   •                ║
+║                 ·     ·  ·  /   │   \  ·  ·     ·                 ║
+║                         Steady drum roll                          ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                                                                   ║
+║  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -83,26 +83,26 @@ fn final_ascii_frame_at_100_by_30() {
     assert_eq!(
         snapshot(LAST, &Settings::default(), false),
         r"
-+ You won -------------------------------------------------------+
-|                       The game is solved.                      |
-|                 \ | /   .  \   |   /  .   \ | /                |
-|               --- * ---  o   \ | /   o  --- * ---              |
-|                 / | \  .  ---- * ----  .  / | \                |
-|               o   .   o  o   / | \   o  o   .   o              |
-|                .     .  .  /   |   \  .  .     .               |
-|                        Steady drum roll                        |
-|                           Time: 1:15                           |
-|                            Moves: 0                            |
-|                 Best time for Klondike, Draw 1!                |
-|               Fewest moves for Klondike, Draw 1!               |
-|                                                                |
-|   Win music  On   [#####################] 100%                 |
-|            Mute now [x]      Mute always [Shift+X]             |
-|                                                                |
-|    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
-|                                                                |
-|             > New game <  [ Same seed ]  [ Menu ]              |
-+----------------------------------------------------------------+
++ You won ----------------------------------------------------------+
+|                        The game is solved.                        |
+|                  \ | /   .  \   |   /  .   \ | /                  |
+|                --- * ---  o   \ | /   o  --- * ---                |
+|                  / | \  .  ---- * ----  .  / | \                  |
+|                o   .   o  o   / | \   o  o   .   o                |
+|                 .     .  .  /   |   \  .  .     .                 |
+|                         Steady drum roll                          |
+|                            Time: 1:15                             |
+|                             Moves: 0                              |
+|                  Best time for Klondike, Draw 1!                  |
+|                Fewest moves for Klondike, Draw 1!                 |
+|                                                                   |
+|   Win music  On   [#####################] 100%                    |
+|             [ x: Mute now ]  [ Shift+X: Mute always ]             |
+|                                                                   |
+|  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  |
+|                                                                   |
+|               > New game <  [ Same seed ]  [ Menu ]               |
++-------------------------------------------------------------------+
 "
     );
 }
@@ -112,26 +112,26 @@ fn middle_frame_in_low_vision_mode() {
     assert_eq!(
         snapshot(MIDDLE, &low_vision(), true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║                                                                ║
-║                                           \ │ /                ║
-║              ·         ·                 ── * ──               ║
-║             ·  ·  ·  ·  ·                 / │ \                ║
-║              •  ·   ·  •                                       ║
-║                        Steady drum roll                        ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                           Skip [Esc]                           ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
-║                                                                ║
-║           ► New game ◄    [ Same seed ]    [ Menu ]            ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                                                                   ║
+║                                            \ │ /                  ║
+║               ·         ·                 ── * ──                 ║
+║              ·  ·  ·  ·  ·                 / │ \                  ║
+║               •  ·   ·  •                                         ║
+║                         Steady drum roll                          ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                           [ Esc: Skip ]                           ║
+║        Left/Right: Choose   Enter: New game   +/-: Volume         ║
+║                                                                   ║
+║             ► New game ◄    [ Same seed ]    [ Menu ]             ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -141,26 +141,26 @@ fn final_frame_in_low_vision_mode() {
     assert_eq!(
         snapshot(LAST, &low_vision(), true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║                 \ │ /   ·  \   │   /  ·   \ │ /                ║
-║               ─── * ───  •   \ │ /   •  ─── * ───              ║
-║                 / │ \  ·  ──── * ────  ·  / │ \                ║
-║               •   ·   •  •   / │ \   •  •   ·   •              ║
-║                ·     ·  ·  /   │   \  ·  ·     ·               ║
-║                        Steady drum roll                        ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                                                                ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
-║                                                                ║
-║           ► New game ◄    [ Same seed ]    [ Menu ]            ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                  \ │ /   ·  \   │   /  ·   \ │ /                  ║
+║                ─── * ───  •   \ │ /   •  ─── * ───                ║
+║                  / │ \  ·  ──── * ────  ·  / │ \                  ║
+║                •   ·   •  •   / │ \   •  •   ·   •                ║
+║                 ·     ·  ·  /   │   \  ·  ·     ·                 ║
+║                         Steady drum roll                          ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                                                                   ║
+║  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  ║
+║                                                                   ║
+║             ► New game ◄    [ Same seed ]    [ Menu ]             ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }

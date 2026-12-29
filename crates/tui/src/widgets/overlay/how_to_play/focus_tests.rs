@@ -171,7 +171,7 @@ fn up_and_down_scroll_from_the_start_in_every_locale() {
 #[test]
 fn the_footer_keeps_its_close_button_clickable() {
     let mut h = opened(Locale::EnUs, TRUE_COLOR);
-    let (column, row) = h.find("Esc: close").expect("footer button");
+    let (column, row) = h.find("Enter: Close").expect("footer button");
     h.click(column + 1, row);
     assert!(h.app.modal().is_none());
 }

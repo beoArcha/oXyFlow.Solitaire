@@ -220,7 +220,6 @@ pub struct DialogScale {
     pub min_columns: u16,
     pub chrome_columns: u16,
     pub button_gap: u16,
-    pub marker_columns: u16,
 }
 
 /// Help window geometry parameters.

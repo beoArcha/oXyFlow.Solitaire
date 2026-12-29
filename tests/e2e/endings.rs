@@ -33,7 +33,7 @@ const SECONDS_OF_PLAY: u64 = 65;
 const TIME_OF_PLAY: &str = "Time: 1:05";
 
 /// What the win dialog shows while the celebration plays, and never after it.
-const SKIP: &str = "Skip [Esc]";
+const SKIP: &str = "Esc: Skip";
 
 const BEST_TIME: &str = "Best time for Klondike, Draw 1!";
 const FEWEST_MOVES: &str = "Fewest moves for Klondike, Draw 1!";
@@ -64,7 +64,7 @@ fn j_ovl_05_the_celebration_plays_to_its_end_or_is_skipped() {
         |h| h.click_on(SKIP),
         |h| {
             h.press(KeyCode::BackTab);
-            assert_shown(h, "► Skip [Esc] ◄");
+            assert_shown(h, "► Esc: Skip ◄");
             h.press(KeyCode::Enter);
         },
     ];
@@ -120,9 +120,9 @@ fn j_ovl_05_the_focus_reaches_every_control_both_ways() {
         "► Same seed ◄",
         "► Menu ◄",
         "► Win music",
-        "► Mute now [x] ◄",
-        "► Mute always [Shift+X] ◄",
-        "► Skip [Esc] ◄",
+        "► x: Mute now ◄",
+        "► Shift+X: Mute always ◄",
+        "► Esc: Skip ◄",
     ];
     let folder = folder();
     let mut h = won(&folder, |_| {});
@@ -171,9 +171,9 @@ fn j_ovl_05_the_win_is_muted_now_or_for_good() {
             |h| h.type_char('X'),
         ],
         [
-            |h| h.click_on("Mute now [x]"),
-            |h| h.click_on("Mute always [Shift+X]"),
-            |h| h.click_on("Win sound on [Shift+X]"),
+            |h| h.click_on("x: Mute now"),
+            |h| h.click_on("Shift+X: Mute always"),
+            |h| h.click_on("Shift+X: Win sound on"),
         ],
     ];
     for [now, always, again] in mutes {

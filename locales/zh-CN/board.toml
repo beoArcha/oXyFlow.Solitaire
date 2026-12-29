@@ -236,8 +236,6 @@ merci_used = "Merci 已用"
 [guide]
 title = "指南 ({key}: 隐藏)"
 window_title = "指南"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: 滚动"
-window_close = "{key}/{back}: 关闭"
 game_title = "游戏"
 goal_title = "游戏目标"
 keys_title = "按键"

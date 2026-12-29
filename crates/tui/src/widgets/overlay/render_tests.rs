@@ -543,21 +543,15 @@ fn guide_at_its_end(locale: Locale, unicode: bool) -> (String, String) {
 
 #[test]
 fn the_guide_footer_is_whole_with_two_digit_line_numbers_in_every_language() {
-    use crate::action::{BoardCommand, Nav};
-    use crate::input::primary_key;
+    use crate::action::Nav;
+    use crate::widgets::controls::keys::{SCROLL_KEY, keyed};
 
     let mut failures = Vec::new();
     for locale in Locale::offered() {
         for unicode in [true, false] {
             let (text, position) = guide_at_its_end(locale, unicode);
-            let close = i18n::tf(
-                "board.guide.window_close",
-                &[
-                    ("key", &primary_key(BoardCommand::Guide).unwrap_or_default()),
-                    ("back", &primary_key(Nav::Back).unwrap_or_default()),
-                ],
-            );
-            for part in [i18n::t_keys("board.guide.window_scroll"), close, position] {
+            let close = keyed(Nav::Select, &i18n::t("menu.footer.close"));
+            for part in [i18n::t(SCROLL_KEY).into_owned(), close, position] {
                 if !text.contains(&part) {
                     failures.push(format!("{} unicode={unicode}: {part:?}", locale.id()));
                 }

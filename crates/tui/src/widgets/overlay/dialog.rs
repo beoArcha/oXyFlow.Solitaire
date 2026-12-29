@@ -260,15 +260,6 @@ pub fn draw_buttons(frame: &mut Frame, geometry: &Geometry, buttons: &[Button], 
     }
 }
 
-/// The markers around the focused button: `►` and `◄` in Unicode mode, `>` and `<` in ASCII.
-pub fn markers(ctx: &ViewCtx<'_>) -> (&'static str, &'static str) {
-    if ctx.glyphs.unicode {
-        ("►", "◄")
-    } else {
-        (">", "<")
-    }
-}
-
 pub(super) fn border_set(ctx: &ViewCtx<'_>) -> border::Set<'static> {
     if ctx.glyphs.unicode {
         border::DOUBLE

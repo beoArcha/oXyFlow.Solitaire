@@ -125,19 +125,14 @@ best_moves = "{game}の最少手数!"
 [rules]
 title = "遊び方"
 title_from_help = "ヘルプ {sep} ルール"
-footer_game = "{left}/{right}: ゲーム"
-footer_close = "{back}: 閉じる"
+game = "ゲーム"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "キー"
 rules = "ルール"
 command_line = "コマンドライン"
-
-[command_line]
-footer_tab = "{key}: 次のタブ"
-footer_move = "{up}/{down}/{page_up}/{page_down}: スクロール"
-footer_close = "{back}: 閉じる"
+next = "次のタブ"
 
 [key]
 up = "上"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "固定: {side} [{key}]"
+button = "固定: {side}"
+focus = "操作先"
 side_centre = "中央"
 side_right = "右"
 side_left = "左"
 too_narrow = "固定には{width}列必要です。保存位置: {side}。"
-footer = "{dock} 固定  {focus} フォーカス"

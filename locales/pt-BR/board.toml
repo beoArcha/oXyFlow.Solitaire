@@ -237,8 +237,6 @@ merci_used = "Merci usado"
 [guide]
 title = "Guia ({key}: ocultar)"
 window_title = "Guia"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: rolar"
-window_close = "{key}/{back}: fechar"
 game_title = "Jogo"
 goal_title = "Objetivo"
 keys_title = "Teclas"

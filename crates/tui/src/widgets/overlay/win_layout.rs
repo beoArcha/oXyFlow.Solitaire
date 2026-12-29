@@ -3,17 +3,19 @@
 use ratatui::layout::{Margin, Rect};
 
 use super::dialog::{self, Button, Geometry};
-use super::win::{MENU, NEW_GAME, SAME_SEED, WIN_TITLE_KEY, WinDialog};
+use super::win::{MENU, NEW_GAME, SAME_SEED, SAME_SEED_KEY, WIN_TITLE_KEY, WinDialog};
 use super::win_controls::{
-    MUTE_BUTTON_GAP, footer_text, max_footer_width, mute_always_label, mute_now_label,
-    mute_row_max_width, reason_text, skip_label, slider_wanted_width,
+    MUTE_BUTTON_GAP, max_key_line_width, mute_always_button, mute_now_button, mute_now_width,
+    mute_row_max_width, reason_text, skip_button, slider_wanted_width,
 };
+use super::win_sound::WinState;
 use super::{MENU_KEY, NEW_GAME_KEY};
 use crate::celebration;
 use crate::clock::format_elapsed;
 use crate::game_ui::variant_label_key;
 use crate::i18n::{t, tf};
 use crate::layout::InterfaceSize;
+use crate::widgets::controls::button;
 
 /// Rows of the spacer between the text and the sound slider.
 const TEXT_SLIDER_GAP_ROWS: u16 = 1;
@@ -23,33 +25,8 @@ const SLIDER_ROWS: u16 = 1;
 const MUTE_ROW_ROWS: u16 = 1;
 /// Rows of the Skip button while the celebration animates.
 const SKIP_ROWS: u16 = 1;
-
-fn centered_button_rects(
-    area: Rect,
-    labels: &[String],
-    marker_columns: u16,
-    gap: u16,
-) -> Vec<Rect> {
-    let widths: Vec<u16> = labels
-        .iter()
-        .map(|label| dialog::columns_of(label).saturating_add(marker_columns))
-        .collect();
-    let gaps = u16::try_from(widths.len().saturating_sub(1)).unwrap_or(0);
-    let total: u16 = widths
-        .iter()
-        .copied()
-        .sum::<u16>()
-        .saturating_add(gap.saturating_mul(gaps));
-    let mut x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
-    widths
-        .into_iter()
-        .map(|w| {
-            let rect = Rect::new(x, area.y, w, 1).intersection(area);
-            x = x.saturating_add(w).saturating_add(gap);
-            rect
-        })
-        .collect()
-}
+/// Rows of the key line.
+const KEY_LINE_ROWS: u16 = 1;
 
 pub(super) struct ControlRects {
     pub slider: Rect,
@@ -68,14 +45,13 @@ pub(super) struct WinLayout {
     pub controls: ControlRects,
     pub reason_rect: Option<Rect>,
     pub footer_rect: Rect,
-    pub footer: String,
     pub reason: Option<String>,
 }
 
 pub(super) fn main_buttons(focus: usize) -> Vec<Button> {
     [
         (NEW_GAME_KEY, NEW_GAME),
-        ("help.overlay.same_seed", SAME_SEED),
+        (SAME_SEED_KEY, SAME_SEED),
         (MENU_KEY, MENU),
     ]
     .into_iter()
@@ -129,6 +105,16 @@ fn body_lines(dialog: &WinDialog, unicode: bool) -> (Vec<String>, u16) {
     (lines, widest)
 }
 
+/// The cells of the Mute now button in the `slot` that is wide enough for either word on it.
+fn mute_now_place(win: &WinState, slot: Rect) -> Rect {
+    let mute_now = mute_now_button(win);
+    if win.can_mute_now() {
+        button::centred_in(slot, mute_now.width())
+    } else {
+        mute_now.unavailable_place(slot)
+    }
+}
+
 /// Where everything of `dialog` is, for drawing and for finding what a click hits.
 pub(super) fn layout_for(
     area: Rect,
@@ -141,20 +127,17 @@ pub(super) fn layout_for(
     let buttons = main_buttons(focus);
     let title = t(WIN_TITLE_KEY);
     let reason = reason_text(win);
-    let footer = footer_text(win, focus, unicode);
     let animating = win.is_animating();
     let sound_active = win.sound_controls_active();
-    let mute_width = |marker_columns: u16| {
-        if sound_active {
-            mute_row_max_width(win, marker_columns)
-        } else {
-            0
-        }
+    let mute_width = if sound_active {
+        mute_row_max_width()
+    } else {
+        0
     };
 
     let resolved = size.fit(|scale| {
         let min_inner = dialog::buttons_width(&buttons, scale.dialog)
-            .max(mute_width(scale.dialog.marker_columns))
+            .max(mute_width)
             .max(dialog::columns_of(&title).saturating_add(dialog::TITLE_PADDING_COLUMNS))
             .max(scale.dialog.min_columns);
         min_inner.saturating_add(scale.dialog.chrome_columns) <= area.width
@@ -162,7 +145,7 @@ pub(super) fn layout_for(
     let scale = resolved.scale().dialog;
     let widest_body = widest_lines.min(scale.max_text_columns);
     let skip_width = if win.has_animation {
-        dialog::columns_of(&skip_label()).saturating_add(scale.marker_columns)
+        skip_button().width()
     } else {
         0
     };
@@ -172,11 +155,11 @@ pub(super) fn layout_for(
         0
     };
     let footer_target =
-        max_footer_width(win, unicode).min(area.width.saturating_sub(scale.chrome_columns));
+        max_key_line_width(win).min(area.width.saturating_sub(scale.chrome_columns));
     let wanted_inner = widest_body
         .max(dialog::buttons_width(&buttons, scale))
         .max(slider_width)
-        .max(mute_width(scale.marker_columns))
+        .max(mute_width)
         .max(skip_width)
         .max(footer_target)
         .max(dialog::columns_of(&title).saturating_add(dialog::TITLE_PADDING_COLUMNS))
@@ -198,9 +181,8 @@ pub(super) fn layout_for(
     let reason_rows = reason
         .as_ref()
         .map_or(0, |text| dialog::wrapped_rows(text, text_width));
-    let footer_rows = dialog::wrapped_rows(&footer, text_width);
     let body_rows =
-        text_rows + TEXT_SLIDER_GAP_ROWS + sound_rows + skip_rows + reason_rows + footer_rows;
+        text_rows + TEXT_SLIDER_GAP_ROWS + sound_rows + skip_rows + reason_rows + KEY_LINE_ROWS;
 
     let geometry = dialog::boxed_for(area, wanted, body_rows, &buttons, resolved);
     let inner = geometry.body.inner(Margin::new(1, 0));
@@ -231,12 +213,12 @@ pub(super) fn layout_for(
     y = y.saturating_add(slider_rows);
     let mute_row = Rect::new(inner.x, y, inner.width, MUTE_ROW_ROWS).intersection(geometry.body);
     let mute_rects = if sound_active {
-        centered_button_rects(
-            mute_row,
-            &[mute_now_label(win), mute_always_label(win)],
-            scale.marker_columns,
-            MUTE_BUTTON_GAP,
-        )
+        let widths = [mute_now_width(), mute_always_button(win).width()];
+        let mut places = button::place(mute_row, &[&widths], MUTE_BUTTON_GAP);
+        if let Some(slot) = places.first_mut() {
+            *slot = mute_now_place(win, *slot);
+        }
+        places
     } else {
         vec![Rect::default(), Rect::default()]
     };
@@ -245,7 +227,7 @@ pub(super) fn layout_for(
         let row = Rect::new(inner.x, y, inner.width, SKIP_ROWS).intersection(geometry.body);
         y = y.saturating_add(SKIP_ROWS);
         animating.then(|| {
-            centered_button_rects(row, &[skip_label()], scale.marker_columns, 0)
+            button::place(row, &[&[skip_width]], 0)
                 .into_iter()
                 .next()
                 .unwrap_or_default()
@@ -258,7 +240,7 @@ pub(super) fn layout_for(
         y = y.saturating_add(reason_rows);
         rect
     });
-    let footer_rect = Rect::new(inner.x, y, inner.width, footer_rows).intersection(geometry.body);
+    let footer_rect = Rect::new(inner.x, y, inner.width, KEY_LINE_ROWS).intersection(geometry.body);
 
     WinLayout {
         geometry,
@@ -274,7 +256,6 @@ pub(super) fn layout_for(
         },
         reason_rect,
         footer_rect,
-        footer,
         reason,
     }
 }

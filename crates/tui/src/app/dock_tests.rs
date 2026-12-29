@@ -129,24 +129,41 @@ fn pressing_d_below_the_width_names_the_remembered_side_each_time_in_every_local
 }
 
 #[test]
-fn clicking_the_first_cell_of_the_drawn_dock_label_on_a_narrow_screen_toggles_the_dock() {
-    let label = crate::widgets::overlay::dock::unavailable_button_label(DockSide::Centre);
-    for (initial, expected) in [
-        (DockSide::Left, DockSide::Centre),
-        (DockSide::Right, DockSide::Left),
-    ] {
-        let mut storage = MemoryStorage::new();
-        storage.settings = Some(Settings {
-            help_dock: initial,
-            ..Settings::default()
-        });
-        let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
-        h.start_first_game();
-        h.type_char('?');
-        let (column, row) = h.find(&label).expect("drawn centre dock button");
-        h.click(column, row);
-        assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
-        assert_eq!(h.app.settings().help_dock, expected);
+fn clicking_the_drawn_dock_label_on_a_narrow_screen_only_says_why_it_cannot_dock() {
+    let label = crate::widgets::overlay::dock::placement_button(DockSide::Centre).unavailable();
+    let last = crate::text::columns_of(&label) - 1;
+    for side in [DockSide::Centre, DockSide::Left, DockSide::Right] {
+        for offset in [0, last] {
+            let mut storage = MemoryStorage::new();
+            storage.settings = Some(Settings {
+                help_dock: side,
+                ..Settings::default()
+            });
+            let mut h = Harness::with(storage, TRUE_COLOR, 100, 30);
+            h.start_first_game();
+            h.type_char('?');
+            assert_eq!(h.text().contains("Docking needs"), side != DockSide::Centre);
+            let (column, row) = h.find(&label).expect("drawn centre dock button");
+            h.click(column + offset, row);
+            assert!(matches!(h.app.modal(), Some(Modal::Help(_))));
+            assert!(h.text().contains("Docking needs 130 columns."), "{side:?}");
+            assert_eq!(h.app.settings().help_dock, side);
+            let saved = h.storage.borrow().settings.as_ref().map(|s| s.help_dock);
+            assert_eq!(saved, Some(side));
+        }
+    }
+}
+
+#[test]
+fn the_frame_beside_the_unavailable_dock_label_is_no_mouse_target() {
+    let label = crate::widgets::overlay::dock::placement_button(DockSide::Centre).unavailable();
+    let mut h = harness(100, 30);
+    h.start_first_game();
+    h.type_char('?');
+    let (column, row) = h.find(&label).expect("drawn centre dock button");
+    for beside in [column - 1, column + crate::text::columns_of(&label)] {
+        h.click(beside, row);
+        assert!(!h.text().contains("Docking needs"), "column {beside}");
     }
 }
 
@@ -273,14 +290,7 @@ fn a_click_on_the_placement_button_cycles_the_side_and_keeps_the_window_open() {
     let mut h = harness(130, 40);
     h.start_first_game();
     h.type_char('?');
-    let key = crate::input::primary_key(crate::action::DockCommand::Toggle).unwrap_or_default();
-    let label = crate::i18n::tf(
-        "help.dock.button",
-        &[
-            ("side", &crate::i18n::t("help.dock.side_centre")),
-            ("key", &key),
-        ],
-    );
+    let label = crate::widgets::overlay::dock::placement_button(DockSide::Centre).label();
     let (column, row) = h.find(&label).unwrap_or((0, 0));
     h.click(column + 2, row);
     assert!(matches!(h.app.modal(), Some(Modal::Help(_))));

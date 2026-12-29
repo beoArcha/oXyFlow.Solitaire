@@ -59,7 +59,7 @@ fn wheel(h: &mut Harness, kind: MouseEventKind) {
 
 fn first_visible(h: &mut Harness) -> usize {
     let lines = h.lines();
-    let Some(footer) = lines.iter().find(|line| line.contains("PgDn")) else {
+    let Some(footer) = lines.iter().find(|line| line.contains("Up/Down: Scroll")) else {
         unreachable!("the window has a position")
     };
     let before = footer.split(" / ").next().unwrap_or_default();
@@ -91,7 +91,7 @@ fn g_opens_the_guide_as_a_window_with_every_section_on_narrow_screens() {
             "Build the four",
             "Keys",
             "• Arrows",
-            "g/Esc: close",
+            "Enter: Close",
         ];
         for needle in needles {
             assert!(text.contains(needle), "{size:?}: {needle}\n{text}");

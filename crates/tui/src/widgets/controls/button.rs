@@ -1,5 +1,5 @@
 //! A button: `[ Yes ]`, and `► Yes ◄` in bold reverse video while it has the focus. Both forms have
-//! the same width, so nothing moves with the focus.
+//! the same width, so nothing moves with the focus. `( Yes )` cannot be used now.
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -9,6 +9,7 @@ use ratatui::widgets::Paragraph;
 use super::Ground;
 use super::keys::{labelled, names};
 use crate::action::Action;
+use crate::input::KeySpec;
 use crate::text::columns_of;
 use crate::theme::Token;
 use crate::view::ViewCtx;
@@ -68,6 +69,14 @@ impl Button {
         }
     }
 
+    /// A button with a `key` that only its own window knows, so the key table does not name it.
+    pub fn with_own_key(key: KeySpec, word: impl Into<String>) -> Self {
+        Self {
+            word: word.into(),
+            key: Some(key.display()),
+        }
+    }
+
     /// The key and the word, as the button shows them.
     pub fn label(&self) -> String {
         self.key
@@ -106,6 +115,29 @@ impl Button {
         let line = Line::styled(framed(&shown, focus, ctx), style);
         frame.render_widget(Paragraph::new(line).alignment(Alignment::Center), rect);
     }
+
+    /// Draws the button as one that cannot be used now, centred in the `rect` it has when it can.
+    pub fn draw_unavailable(
+        &self,
+        frame: &mut Frame,
+        rect: Rect,
+        ground: Ground,
+        ctx: &ViewCtx<'_>,
+    ) {
+        let style = ctx.theme.style(Token::TextMuted, ground.token());
+        let line = Line::styled(self.unavailable(), style);
+        frame.render_widget(Paragraph::new(line), self.unavailable_place(rect));
+    }
+
+    /// The cells of `rect` that [`Button::draw_unavailable`] fills.
+    pub fn unavailable_place(&self, rect: Rect) -> Rect {
+        centred_in(rect, columns_of(&self.unavailable()))
+    }
+
+    /// What [`Button::draw_unavailable`] shows.
+    pub fn unavailable(&self) -> String {
+        format!("( {} )", self.word)
+    }
 }
 
 /// Columns that buttons of `widths` take in one row with `gap` columns between them.
@@ -135,6 +167,13 @@ pub fn place(area: Rect, rows: &[&[u16]], gap: u16) -> Vec<Rect> {
         }
     }
     places
+}
+
+/// The middle `columns` of `rect`.
+pub fn centred_in(rect: Rect, columns: u16) -> Rect {
+    let width = columns.min(rect.width);
+    let x = rect.x.saturating_add((rect.width - width) / 2);
+    Rect { x, width, ..rect }
 }
 
 fn centred(word: &str, columns: usize) -> String {

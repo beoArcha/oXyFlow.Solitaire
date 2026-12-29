@@ -70,7 +70,9 @@ fn render_docked(
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
-        .draw(|frame| dock_view::draw(frame, rect, &modal, &state, side, &ctx))
+        .draw(|frame| {
+            dock_view::draw(frame, rect, &modal, &state, side, &ctx);
+        })
         .unwrap_or_else(|never| match never {});
     (terminal, rect)
 }
@@ -290,6 +292,24 @@ fn docked_help_scrolls_by_keyboard_and_mouse_and_closes_at_130_by_30() {
         let close = dock::close_rect(rect);
         h.click(close.x, close.y);
         assert!(h.app.modal().is_none());
+    }
+}
+
+#[test]
+fn the_docked_title_is_reversed_only_while_the_window_has_the_keys() {
+    use ratatui::style::Modifier;
+
+    for focused in [false, true] {
+        let (terminal, rect) = render_docked(SIZES[1], DockSide::Right, Locale::EnUs, 0, focused);
+        let buffer = terminal.backend().buffer();
+        let name = t("common.dialog.help_title");
+        let start = rect.x + 2;
+        for (column, letter) in (start..).zip(name.chars()) {
+            let cell = &buffer[(column, rect.y)];
+            assert_eq!(cell.symbol(), letter.to_string(), "focused={focused}");
+            assert!(cell.modifier.contains(Modifier::BOLD), "focused={focused}");
+            assert_eq!(cell.modifier.contains(Modifier::REVERSED), focused);
+        }
     }
 }
 

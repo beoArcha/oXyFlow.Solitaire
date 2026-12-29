@@ -104,13 +104,21 @@ fn left(kind: fn(MouseButton) -> MouseEventKind) -> MouseEventKind {
     kind(MouseButton::Left)
 }
 
+/// What the Close button names before Esc: the key that opened the window, if it closes it too.
+fn own_key(window: Window) -> &'static str {
+    match window {
+        Window::Guide => "g/",
+        Window::Keys | Window::CommandLine => "",
+    }
+}
+
 #[test]
 fn every_close_button_shows_its_key_in_both_locales() {
     for (locale, label) in CLOSE {
         for window in [Window::Keys, Window::CommandLine, Window::Guide] {
             let mut h = open(window, locale, TRUE_COLOR);
-            assert!(h.text().contains(label), "{window:?} {locale:?}");
-            assert!(h.text().contains(&format!("► {label} ◄")), "{window:?}");
+            let button = format!("► {}{label} ◄", own_key(window));
+            assert!(h.text().contains(&button), "{window:?} {locale:?}");
         }
     }
     i18n::set_locale(Locale::EnUs);
@@ -133,7 +141,8 @@ fn the_close_button_with_its_key_is_still_clickable() {
 fn the_close_button_names_its_key_in_ascii_too() {
     for window in [Window::Keys, Window::CommandLine, Window::Guide] {
         let mut h = open(window, Locale::EnUs, PLAIN);
-        assert!(h.text().contains("> Esc: Close <"), "{window:?}");
+        let button = format!("> {}Esc: Close <", own_key(window));
+        assert!(h.text().contains(&button), "{window:?}");
     }
 }
 

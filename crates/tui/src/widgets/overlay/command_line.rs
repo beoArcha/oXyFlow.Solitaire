@@ -11,7 +11,7 @@ use ratatui::widgets::Paragraph;
 use super::HELP_TITLE_KEY;
 use super::dialog::{self, Geometry};
 use super::help;
-use super::tabs::{HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
+use super::tabs::{HelpTab, Shown, draw_keys, draw_top_tabs, help_keys};
 use crate::action::Nav;
 use crate::effect::Effect;
 use crate::i18n::t;
@@ -252,11 +252,16 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &CommandLine, ctx: &ViewCtx<'_
         ctx,
     );
     help::draw_rule(frame, rule, ctx);
-    let buttons_drawn = draw_footer_buttons(
+    let lines_shown = Shown {
+        from: first + 1,
+        to: first + count,
+        total: all.len(),
+    };
+    let buttons_drawn = draw_keys(
         frame,
         footer,
-        &help_footer_segments(false),
-        (first + 1, first + count, all.len()),
+        help_keys(false, lines_shown),
+        lines_shown,
         ctx,
     );
     dialog::draw_buttons(frame, &geometry, &help::buttons(), ctx);

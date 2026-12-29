@@ -125,19 +125,14 @@ best_moves = "Cele mai puține mutări la {game}!"
 [rules]
 title = "Cum se joacă"
 title_from_help = "Ajutor {sep} Reguli"
-footer_game = "{left}/{right}: joc"
-footer_close = "{back}: închide"
+game = "Joc"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Taste"
 rules = "Reguli"
 command_line = "Linia de comandă"
-
-[command_line]
-footer_tab = "{key}: fila următoare"
-footer_move = "{up}/{down}/{page_up}/{page_down}: derulează"
-footer_close = "{back}: închide"
+next = "Fila următoare"
 
 [key]
 up = "Sus"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Fixează: {side} [{key}]"
+button = "Fixează: {side}"
+focus = "Focus"
 side_centre = "centru"
 side_right = "dreapta"
 side_left = "stânga"
 too_narrow = "Fixarea cere {width} coloane. Partea reținută: {side}."
-footer = "{dock} Fixează  {focus} Focus"

@@ -19,9 +19,7 @@ use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::dialog::{self, Geometry};
 use crate::widgets::overlay::help;
-use crate::widgets::overlay::tabs::{
-    HelpTab, arrows, draw_footer_buttons, draw_top_tabs, help_footer_segments,
-};
+use crate::widgets::overlay::tabs::{HelpTab, Shown, arrows, draw_keys, draw_top_tabs, help_keys};
 use crate::widgets::scrollbar;
 
 /// Rows of the window that are not text: the borders, the gap above the button row, the button
@@ -233,11 +231,16 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HowToPlay, ctx: &ViewCtx<'_>)
         ctx,
     );
     help::draw_rule(frame, parts.rule, ctx);
-    let buttons_drawn = draw_footer_buttons(
+    let lines_shown = Shown {
+        from: first + 1,
+        to: first + shown,
+        total: rows.len(),
+    };
+    let buttons_drawn = draw_keys(
         frame,
         parts.footer,
-        &help_footer_segments(true),
-        (first + 1, first + shown, rows.len()),
+        help_keys(true, lines_shown),
+        lines_shown,
         ctx,
     );
     dialog::draw_buttons(frame, &geometry, &help::buttons(), ctx);

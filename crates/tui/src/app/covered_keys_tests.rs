@@ -5,10 +5,16 @@ use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseEvent, MouseEventKin
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 
+use crate::caps::ColorDepth;
+use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::input::Input;
+use crate::layout::InterfaceSize;
 use crate::settings::DockSide;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::theme::Theme;
+use crate::widgets::overlay;
 
 const FOOTER_SCREENS: [Option<&str>; 6] = [
     None,
@@ -219,4 +225,85 @@ fn a_docked_help_window_without_the_focus_leaves_the_keys_of_the_screen_beside_i
     h.type_char('?');
     h.type_char('d');
     assert!(has_do_row(&mut h), "{}", h.text());
+}
+
+/// The cells outside the quit question that look focused.
+fn focused_cells_beside_the_question(h: &mut Harness) -> Vec<(u16, u16)> {
+    h.text();
+    let area = Rect::new(0, 0, 130, 40);
+    let question = overlay::geometry_for(area, &h.app.quit_question(1), InterfaceSize::default());
+    let theme = Theme::new(h.app.settings().theme, ColorDepth::TrueColor);
+    let looks = [theme.focus(), theme.focused_button()];
+    let buffer = h.terminal.backend().buffer();
+    area.positions()
+        .filter(|cell| !question.frame.contains(*cell))
+        .filter(|cell| {
+            let style = buffer[*cell].style();
+            buffer[*cell].modifier.contains(Modifier::REVERSED)
+                || looks
+                    .iter()
+                    .any(|look| look.bg.is_some() && style.bg == look.bg)
+        })
+        .map(|cell| (cell.x, cell.y))
+        .collect()
+}
+
+#[test]
+fn under_the_quit_question_no_window_looks_focused() {
+    let on_board = |keys: &'static str| {
+        move || {
+            let mut h = open(None, (130, 40));
+            h.start_first_game();
+            keys.chars().for_each(|key| h.type_char(key));
+            h
+        }
+    };
+    let win_slider = || {
+        let mut h = on_board("")();
+        h.app.apply(Effect::Open(DialogRequest::Win));
+        for _ in 0..3 {
+            h.press(KeyCode::Tab);
+        }
+        assert!(h.text().contains("► Win music"), "{}", h.text());
+        h
+    };
+    let docked_help = || {
+        let mut h = on_board("?d")();
+        h.press(KeyCode::F(6));
+        h
+    };
+    let player = |tabs: usize| {
+        move || {
+            let mut h = on_board("")();
+            h.app.apply(Effect::Open(DialogRequest::Player));
+            for _ in 0..tabs {
+                h.press(KeyCode::Tab);
+            }
+            h
+        }
+    };
+    let windows: [(&str, &dyn Fn() -> Harness); 11] = [
+        ("win slider", &win_slider),
+        ("docked help", &docked_help),
+        ("help", &on_board("?")),
+        ("rules", &on_board("i")),
+        ("guide", &on_board("g")),
+        ("possible moves", &on_board("v")),
+        ("quick options", &on_board("o")),
+        ("pause", &on_board("p")),
+        ("player list", &player(0)),
+        ("player style", &player(1)),
+        ("player volume", &player(2)),
+    ];
+    let mut wrong = Vec::new();
+    for (name, open) in windows {
+        let mut h = open();
+        h.type_char('q');
+        assert!(h.app.quit_asked.is_some(), "{name}\n{}", h.text());
+        let cells = focused_cells_beside_the_question(&mut h);
+        if let Some(first) = cells.first() {
+            wrong.push(format!("{name}: {} cells from {first:?}", cells.len()));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

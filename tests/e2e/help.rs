@@ -13,7 +13,6 @@ use crate::support::harness::Harness;
 use crate::support::help::{
     TABS, assert_scroll_bar_works, assert_scrolls, click_arrow, game, tab, text, whole_text, window,
 };
-use crate::support::play::Hand;
 use crate::support::program;
 
 /// The families in the order of their tabs, with words that only their rules have.
@@ -222,32 +221,30 @@ fn j_hlp_04_the_command_line_tab_shows_what_the_program_prints() {
 
 #[test]
 fn j_hlp_05_a_narrow_screen_keeps_the_window_in_the_middle_and_says_why() {
-    for hand in Hand::BOTH {
-        let folder = folder();
-        let mut h = klondike_with(&folder, |_| {});
-        h.type_char('?');
-        let place = window(&mut h);
-        assert_hidden(&mut h, "Docking needs");
-        for (side, note) in [
-            (DockSide::Right, "Remembered side: right."),
-            (DockSide::Left, "Remembered side: left."),
-        ] {
-            match hand {
-                Hand::Keys => h.type_char('d'),
-                Hand::Mouse => h.click_on("Dock: center (d)"),
-            }
-            assert_eq!(window(&mut h), place);
-            assert_eq!(h.saved_settings().help_dock, side);
-            assert_shown(&mut h, "Dock: center (d)");
-            let bottom = h.lines().pop().expect("the screen has rows");
-            assert_eq!(
-                bottom.trim_end(),
-                format!("Docking needs 130 columns. {note}")
-            );
-        }
+    let folder = folder();
+    let mut h = klondike_with(&folder, |_| {});
+    h.type_char('?');
+    let place = window(&mut h);
+    assert_hidden(&mut h, "Docking needs");
+    for (side, note) in [
+        (DockSide::Right, "Remembered side: right."),
+        (DockSide::Left, "Remembered side: left."),
+        (DockSide::Centre, "Remembered side: center."),
+    ] {
         h.type_char('d');
-        assert_eq!(h.saved_settings().help_dock, DockSide::Centre);
-        assert_hidden(&mut h, "Docking needs");
+        assert_eq!(h.saved_settings().help_dock, side);
+        if side == DockSide::Centre {
+            assert_hidden(&mut h, "Docking needs");
+        }
+        h.click_on("( Dock: center )");
+        assert_eq!(window(&mut h), place);
+        assert_eq!(h.saved_settings().help_dock, side);
+        assert_shown(&mut h, "( Dock: center )");
+        let bottom = h.lines().pop().expect("the screen has rows");
+        assert_eq!(
+            bottom.trim_end(),
+            format!("Docking needs 130 columns. {note}")
+        );
     }
 }
 

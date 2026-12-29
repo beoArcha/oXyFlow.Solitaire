@@ -125,19 +125,14 @@ best_moves = "Langkah tersedikit untuk {game}!"
 [rules]
 title = "Cara bermain"
 title_from_help = "Bantuan {sep} Aturan"
-footer_game = "{left}/{right}: permainan"
-footer_close = "{back}: tutup"
+game = "Permainan"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Tombol"
 rules = "Aturan"
 command_line = "Baris perintah"
-
-[command_line]
-footer_tab = "{key}: tab berikutnya"
-footer_move = "{up}/{down}/{page_up}/{page_down}: gulir"
-footer_close = "{back}: tutup"
+next = "Tab berikutnya"
 
 [key]
 up = "Atas"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Sematkan: {side} [{key}]"
+button = "Sematkan: {side}"
+focus = "Fokus"
 side_centre = "tengah"
 side_right = "kanan"
 side_left = "kiri"
 too_narrow = "Menyematkan perlu {width} kolom. Sisi yang diingat: {side}."
-footer = "{dock} Sematkan  {focus} Fokus"

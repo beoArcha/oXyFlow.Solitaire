@@ -238,8 +238,6 @@ merci_used = "Merci використано"
 [guide]
 title = "Гід ({key}: сховати)"
 window_title = "Гід"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: прокрутка"
-window_close = "{key}/{back}: закрити"
 game_title = "Гра"
 goal_title = "Мета"
 keys_title = "Клавіші"

@@ -8,12 +8,13 @@ use ratatui::layout::Rect;
 
 use super::help;
 use super::tabs::HelpTab;
-use crate::action::{Action, Nav};
-use crate::i18n::{self, Locale, t, t_keys, tf};
+use crate::action::Nav;
+use crate::i18n::{self, Locale, t};
 use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
+use crate::widgets::controls::keys::{SCROLL_KEY, keyed, labelled};
 
 fn open(tab: HelpTab, locale: Locale, width: u16, height: u16) -> Harness {
     let mut h = Harness::with(MemoryStorage::new(), TRUE_COLOR, width, height);
@@ -35,8 +36,17 @@ fn open(tab: HelpTab, locale: Locale, width: u16, height: u16) -> Harness {
     h
 }
 
-fn key_name(action: impl Into<Action>) -> String {
-    primary_key(action).unwrap_or_default()
+fn arrows(keys: [Nav; 2], label: &str) -> String {
+    let names = keys.map(|nav| primary_key(nav).unwrap_or_default());
+    labelled(&names.join("/"), &t(label))
+}
+
+fn tab_hint() -> String {
+    keyed(Nav::FocusNext, &t("help.tab.next"))
+}
+
+fn close_hint() -> String {
+    keyed(Nav::Select, &t(super::CLOSE_KEY))
 }
 
 fn footer_line(h: &mut Harness, width: u16, height: u16) -> String {
@@ -51,27 +61,12 @@ fn every_tab_shows_the_same_footer_entries_in_the_same_order_when_overflowing() 
         for tab in HelpTab::ALL {
             let mut h = open(tab, locale, 100, 30);
             let row = footer_line(&mut h, 100, 30);
-            let tab_hint = tf(
-                "help.command_line.footer_tab",
-                &[("key", &key_name(Nav::FocusNext))],
-            );
-            let move_hint = t_keys("help.command_line.footer_move");
-            let close_hint = tf(
-                "help.command_line.footer_close",
-                &[("back", &key_name(Nav::Back))],
-            );
-            let mut expected = vec![tab_hint];
+            let mut expected = vec![arrows([Nav::Up, Nav::Down], SCROLL_KEY)];
             if tab == HelpTab::Rules {
-                expected.push(tf(
-                    "help.rules.footer_game",
-                    &[
-                        ("left", &key_name(Nav::Left)),
-                        ("right", &key_name(Nav::Right)),
-                    ],
-                ));
+                expected.push(arrows([Nav::Left, Nav::Right], "help.rules.game"));
             }
-            expected.push(move_hint);
-            expected.push(close_hint);
+            expected.push(tab_hint());
+            expected.push(close_hint());
 
             let mut cursor = 0;
             for entry in &expected {
@@ -97,10 +92,7 @@ fn every_tab_fits_at_100_by_30_and_100_by_60_in_every_locale() {
             for tab in HelpTab::ALL {
                 let mut h = open(tab, locale, width, height);
                 let row = footer_line(&mut h, width, height);
-                let close_hint = tf(
-                    "help.command_line.footer_close",
-                    &[("back", &key_name(Nav::Back))],
-                );
+                let close_hint = close_hint();
                 if !row.contains(close_hint.as_str()) {
                     failures.push(format!(
                         "{locale:?} {tab:?} {width}x{height}: {close_hint:?} truncated in {row:?}"
@@ -129,13 +121,10 @@ fn keys_tab_shows_line_counter_only_when_overflowing_and_updates_on_scroll() {
         !tall_row.contains(" / "),
         "non-overflowing Keys tab should not show line counter: {tall_row:?}"
     );
-    let tab_hint = tf(
-        "help.command_line.footer_tab",
-        &[("key", &key_name(Nav::FocusNext))],
-    );
-    assert!(tall_row.contains(tab_hint.as_str()));
+    assert!(tall_row.contains(&tab_hint()));
+    assert!(tall_row.contains(&close_hint()));
     assert!(
-        tall_row
-            .contains(&t("help.command_line.footer_close").replace("{back}", &key_name(Nav::Back)))
+        !tall_row.contains(&*t(SCROLL_KEY)),
+        "the arrows do nothing when the whole text is in view: {tall_row:?}"
     );
 }

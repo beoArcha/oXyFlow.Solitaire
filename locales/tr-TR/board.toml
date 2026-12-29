@@ -237,8 +237,6 @@ merci_used = "Merci kullanıldı"
 [guide]
 title = "Rehber ({key}: gizle)"
 window_title = "Rehber"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: kaydır"
-window_close = "{key}/{back}: kapat"
 game_title = "Oyun"
 goal_title = "Amaç"
 keys_title = "Tuşlar"

@@ -19,6 +19,8 @@ use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::test_support::{PLAIN, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
+use crate::widgets::controls::button::Button;
+use crate::widgets::controls::keys::{keyed, labelled};
 use crate::widgets::overlay::how_to_play::content::Kind;
 
 const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);
@@ -148,63 +150,50 @@ fn help_on(tab: HelpTab) -> Modal {
     Modal::Help(help)
 }
 
-#[test]
-fn the_placement_label_names_the_dock_key_in_every_locale() {
-    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
-    assert!(!key.is_empty());
-    for locale in Locale::offered() {
-        let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, locale);
-        let label = tf(
-            "help.dock.button",
-            &[("side", &t("help.dock.side_right")), ("key", &key)],
-        );
-        let top = row_of(&lines, rect.y);
-        assert!(top.contains(&label), "{}: {top:?}", locale.id());
-        assert!(
-            top.contains(&format!("[{key}]")),
-            "{}: {top:?}",
-            locale.id()
-        );
-    }
+fn focus_hint() -> String {
+    keyed(DockCommand::Focus, &t("help.dock.focus"))
+}
+
+fn framed(button: &Button) -> String {
+    format!("[ {} ]", button.label())
 }
 
 #[test]
-fn the_docked_footer_shows_the_dock_and_focus_hints_at_docking_width() {
-    let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, Locale::EnUs);
-    let footer = row_of(&lines, dock::parts(rect).footer.y);
-    let hints = dock_view::footer_hints();
-    assert!(footer.contains(&hints), "{footer:?}");
-    let focus = primary_key(DockCommand::Focus).unwrap_or_default();
-    assert!(footer.contains(&focus), "{footer:?}");
+fn the_placement_button_names_the_dock_key_in_every_locale() {
+    for locale in Locale::offered() {
+        let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, locale);
+        let word = tf("help.dock.button", &[("side", &t("help.dock.side_right"))]);
+        let label = format!("[ {} ]", keyed(DockCommand::Toggle, &word));
+        let top = row_of(&lines, rect.y);
+        assert!(top.contains(&label), "{}: {top:?}", locale.id());
+    }
 }
 
 #[test]
 fn the_narrowest_dock_keeps_a_free_cell_at_each_footer_border_and_whole_hints() {
     let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, Locale::EnUs);
-    let footer = row_of(&lines, dock::parts(rect).footer.y);
-    let segment: Vec<char> =
-        crate::test_support::slice_cells(footer, usize::from(rect.x), usize::from(rect.right()))
-            .chars()
-            .collect();
-    assert_eq!(segment[1], ' ', "{footer:?}");
-    assert_eq!(segment[segment.len() - 2], ' ', "{footer:?}");
-    assert!(footer.contains("F6 Focus"), "{footer:?}");
-    assert!(footer.contains(&dock::close_label()), "{footer:?}");
+    let parts = dock::parts(rect);
+    for row in [parts.key_line, parts.footer] {
+        let drawn = row_of(&lines, row.y);
+        let segment: Vec<char> =
+            crate::test_support::slice_cells(drawn, usize::from(rect.x), usize::from(rect.right()))
+                .chars()
+                .collect();
+        assert_eq!(segment[1], ' ', "{drawn:?}");
+        assert_eq!(segment[segment.len() - 2], ' ', "{drawn:?}");
+    }
+    assert!(row_of(&lines, parts.key_line.y).contains(&focus_hint()));
+    assert!(row_of(&lines, parts.footer.y).contains(&framed(&dock::close_button())));
 }
 
 #[test]
-fn the_narrowest_dock_names_the_focus_key_in_every_locale() {
-    let focus = primary_key(DockCommand::Focus).unwrap_or_default();
-    for locale in Locale::offered() {
-        let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, locale);
-        let footer = row_of(&lines, dock::parts(rect).footer.y);
-        let hints = dock_view::footer_hints_for(rect);
-        assert!(
-            hints.contains(&format!("{focus} ")),
-            "{}: {hints:?}",
-            locale.id()
-        );
-        assert!(footer.contains(&hints), "{}: {footer:?}", locale.id());
+fn the_docked_window_names_the_focus_key_at_every_width_in_every_locale() {
+    for screen in [SCREEN_130, SCREEN_200] {
+        for locale in Locale::offered() {
+            let (lines, rect) = draw_docked(screen, DockSide::Right, locale);
+            let row = row_of(&lines, dock::parts(rect).key_line.y);
+            assert!(row.contains(&focus_hint()), "{}: {row:?}", locale.id());
+        }
     }
     i18n::set_locale(Locale::EnUs);
 }
@@ -213,7 +202,7 @@ fn the_narrowest_dock_names_the_focus_key_in_every_locale() {
 fn a_scrollable_docked_window_shows_its_position_above_the_footer() {
     let (lines, rect) = draw_docked(SCREEN_200, DockSide::Right, Locale::EnUs);
     let parts = dock::parts(rect);
-    let position = row_of(&lines, parts.position.y);
+    let position = row_of(&lines, parts.key_line.y);
     assert!(position.contains("1-"), "{position:?}");
     assert!(
         position.contains(&format!(
@@ -243,22 +232,11 @@ fn a_docked_page_never_ends_with_a_heading_without_a_row_under_it() {
 }
 
 #[test]
-fn the_docked_footer_shows_the_full_hints_in_every_locale_on_a_wide_screen() {
-    for locale in Locale::offered() {
-        let (lines, rect) = draw_docked(SCREEN_200, DockSide::Left, locale);
-        let footer = row_of(&lines, dock::parts(rect).footer.y);
-        let hints = dock_view::footer_hints();
-        assert!(footer.contains(&hints), "{}: {footer:?}", locale.id());
-    }
-    i18n::set_locale(Locale::EnUs);
-}
-
-#[test]
-fn the_close_button_stays_whole_beside_the_hints_at_the_narrowest_dock() {
+fn the_close_button_stays_whole_at_the_narrowest_dock() {
     for locale in Locale::offered() {
         let (lines, rect) = draw_docked(SCREEN_130, DockSide::Right, locale);
         let footer = row_of(&lines, dock::parts(rect).footer.y);
-        let close = dock::close_label();
+        let close = framed(&dock::close_button());
         assert!(footer.contains(&close), "{}: {footer:?}", locale.id());
     }
 }
@@ -301,7 +279,14 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
                         &crate::widgets::overlay::BoardView::None,
                         &ctx,
                     );
-                    dock_view::draw_placement(frame, area, &modal, side, &ctx);
+                    dock_view::draw_placement(
+                        frame,
+                        area,
+                        &modal,
+                        &DockState::default(),
+                        side,
+                        &ctx,
+                    );
                 })
                 .unwrap_or_else(|never| match never {});
             let lines = screen_lines(&terminal);
@@ -309,15 +294,15 @@ fn a_centred_window_on_a_narrow_screen_names_centre_in_its_title_even_when_docki
                 .expect("centred help frame");
             let top = row_of(&lines, frame.y);
             assert!(
-                top.contains(&dock::unavailable_button_label(DockSide::Centre)),
+                top.contains(&dock::placement_button(DockSide::Centre).unavailable()),
                 "{width}x{height} {side:?}: {top:?}"
             );
             assert!(
-                !top.contains(&dock::button_label(DockSide::Centre)),
+                !top.contains(&framed(&dock::placement_button(DockSide::Centre))),
                 "{width}x{height} {side:?}: {top:?}"
             );
             assert!(
-                !top.contains(&dock::button_label(side)),
+                !top.contains(&dock::placement_button(side).label()),
                 "{width}x{height} {side:?}: {top:?}"
             );
         }
@@ -334,7 +319,9 @@ fn docked_top(lines: &[String], rect: Rect, side: DockSide) -> (String, String, 
     )
     .chars()
     .collect();
-    let label: Vec<char> = dock::button_label_for(rect, side, true).chars().collect();
+    let label: Vec<char> = framed(&dock::placement_button_in(rect, side))
+        .chars()
+        .collect();
     let at = segment
         .windows(label.len())
         .position(|window| window == label.as_slice())
@@ -365,12 +352,7 @@ fn the_docked_title_shortens_with_an_ellipsis_before_it_touches_the_placement_la
                     let Modal::Help(help) = &modal else {
                         panic!("help modal");
                     };
-                    let title = help.title(&glyphs);
-                    let full = if focused {
-                        format!("{} {title}", glyphs.focus_left)
-                    } else {
-                        title
-                    };
+                    let full = help.title(&glyphs);
                     let stem = shown.strip_suffix('\u{2026}').unwrap_or(&shown);
                     assert!(
                         full.starts_with(stem),
@@ -405,7 +387,7 @@ fn the_docked_title_keeps_a_border_cell_before_the_label_in_ascii_mode() {
                 let Modal::Help(help) = &modal else {
                     panic!("help modal");
                 };
-                let full = format!("{} {}", glyphs.focus_left, help.title(&glyphs));
+                let full = help.title(&glyphs);
                 let stem = shown.strip_suffix("...").unwrap_or(&shown);
                 assert!(
                     full.starts_with(stem),
@@ -453,4 +435,28 @@ fn the_docked_title_is_never_empty_at_the_minimum_width_in_any_locale_or_size() 
         }
     }
     i18n::set_locale(Locale::EnUs);
+}
+
+#[test]
+fn the_docked_window_keeps_its_name_and_the_dock_key_in_every_locale() {
+    let key = primary_key(DockCommand::Toggle).unwrap_or_default();
+    let mut wrong = Vec::new();
+    for locale in Locale::offered() {
+        for side in [DockSide::Right, DockSide::Left] {
+            for tab in HelpTab::ALL {
+                let modal = help_on(tab);
+                let (lines, rect) =
+                    draw_docked_modal(SCREEN_130, side, locale, TRUE_COLOR, &modal, false);
+                let (segment, shown, _) = docked_top(&lines, rect, side);
+                let name = t("common.dialog.help_title");
+                let whole = tab == HelpTab::Rules || shown == *name;
+                let stem = shown.trim_end_matches('\u{2026}').trim();
+                if !whole || stem.chars().count() < 2 || !segment.contains(&labelled(&key, "")) {
+                    wrong.push(format!("{} {side:?} {tab:?}: {segment}", locale.id()));
+                }
+            }
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

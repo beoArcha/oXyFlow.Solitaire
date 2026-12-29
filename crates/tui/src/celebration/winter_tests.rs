@@ -96,30 +96,30 @@ fn midnight_at_100_by_30() {
             true
         ),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║               ·      ·         ▲             ·                 ║
-║              ·              ╔═════╗   ·                        ║
-║                        ·  ( ║  │  ║ )          ·               ║
-║                  ·        ( ║  •  ║ )     ·                    ║
-║                          ·  ╚═════╝  ·            ·            ║
-║              ▄▄▄▄            │   │           ▄▄▄▄              ║
-║             /▀▀▀▀\  /▀▀▀▀\   │ ■ │   /▀▀▀\  /▀▀▀▀\             ║
-║             │■  ■│  │ ■■ │   │   │   │■ ■│  │ ■■ │             ║
-║            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
-║                  Midnight over the snowy town                  ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                           Skip [Esc]                           ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                ·      ·         ▲             ·                   ║
+║               ·              ╔═════╗   ·                          ║
+║                         ·  ( ║  │  ║ )          ·                 ║
+║                   ·        ( ║  •  ║ )     ·                      ║
+║                           ·  ╚═════╝  ·            ·              ║
+║               ▄▄▄▄            │   │           ▄▄▄▄                ║
+║              /▀▀▀▀\  /▀▀▀▀\   │ ■ │   /▀▀▀\  /▀▀▀▀\               ║
+║              │■  ■│  │ ■■ │   │   │   │■ ■│  │ ■■ │               ║
+║             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ║
+║                   Midnight over the snowy town                    ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                           [ Esc: Skip ]                           ║
+║        Left/Right: Choose   Enter: New game   +/-: Volume         ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -135,30 +135,30 @@ fn last_frame_of_fireworks_eve_at_100_by_30() {
             true
         ),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║             ·  \  │  /  ·      ▲      ·  \  │  /  ·            ║
-║              •  \ │ /  •    ╔═════╗    •  \ │ /  •             ║
-║             · ─── * ─── ·   ║  │  ║   · ─── * ─── ·            ║
-║              •  / │ \  •    ║  •  ║    •  / │ \  •             ║
-║             ·  /  ·  \  ·   ╚═════╝   ·  /  ·  \  ·            ║
-║              ▄▄▄▄            │   │           ▄▄▄▄              ║
-║             /▀▀▀▀\  /▀▀▀▀\   │ ■ │   /▀▀▀\  /▀▀▀▀\             ║
-║             │■  ■│  │ ■■ │   │   │   │■ ■│  │ ■■ │             ║
-║            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
-║                  Midnight over the snowy town                  ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                                                                ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║              ·  \  │  /  ·      ▲      ·  \  │  /  ·              ║
+║               •  \ │ /  •    ╔═════╗    •  \ │ /  •               ║
+║              · ─── * ─── ·   ║  │  ║   · ─── * ─── ·              ║
+║               •  / │ \  •    ║  •  ║    •  / │ \  •               ║
+║              ·  /  ·  \  ·   ╚═════╝   ·  /  ·  \  ·              ║
+║               ▄▄▄▄            │   │           ▄▄▄▄                ║
+║              /▀▀▀▀\  /▀▀▀▀\   │ ■ │   /▀▀▀\  /▀▀▀▀\               ║
+║              │■  ■│  │ ■■ │   │   │   │■ ■│  │ ■■ │               ║
+║             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ║
+║                   Midnight over the snowy town                    ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                                                                   ║
+║  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -174,30 +174,30 @@ fn last_ascii_frame_of_fireworks_eve_at_100_by_30() {
             false
         ),
         r"
-+ You won -------------------------------------------------------+
-|                       The game is solved.                      |
-|             .  \  |  /  .      ^      .  \  |  /  .            |
-|              o  \ | /  o    +=====+    o  \ | /  o             |
-|             . --- * --- .   |  |  |   . --- * --- .            |
-|              o  / | \  o    |  o  |    o  / | \  o             |
-|             .  /  .  \  .   +=====+   .  /  .  \  .            |
-|              ____            |   |           ____              |
-|             /====\  /====\   | # |   /===\  /====\             |
-|             |#  #|  | ## |   |   |   |# #|  | ## |             |
-|            =========================================           |
-|                  Midnight over the snowy town                  |
-|                           Time: 1:15                           |
-|                            Moves: 0                            |
-|                 Best time for Klondike, Draw 1!                |
-|               Fewest moves for Klondike, Draw 1!               |
-|                                                                |
-|   Win music  On   [#####################] 100%                 |
-|            Mute now [x]      Mute always [Shift+X]             |
-|                                                                |
-|    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
-|                                                                |
-|             > New game <  [ Same seed ]  [ Menu ]              |
-+----------------------------------------------------------------+
++ You won ----------------------------------------------------------+
+|                        The game is solved.                        |
+|              .  \  |  /  .      ^      .  \  |  /  .              |
+|               o  \ | /  o    +=====+    o  \ | /  o               |
+|              . --- * --- .   |  |  |   . --- * --- .              |
+|               o  / | \  o    |  o  |    o  / | \  o               |
+|              .  /  .  \  .   +=====+   .  /  .  \  .              |
+|               ____            |   |           ____                |
+|              /====\  /====\   | # |   /===\  /====\               |
+|              |#  #|  | ## |   |   |   |# #|  | ## |               |
+|             =========================================             |
+|                   Midnight over the snowy town                    |
+|                            Time: 1:15                             |
+|                             Moves: 0                              |
+|                  Best time for Klondike, Draw 1!                  |
+|                Fewest moves for Klondike, Draw 1!                 |
+|                                                                   |
+|   Win music  On   [#####################] 100%                    |
+|             [ x: Mute now ]  [ Shift+X: Mute always ]             |
+|                                                                   |
+|  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  |
+|                                                                   |
+|               > New game <  [ Same seed ]  [ Menu ]               |
++-------------------------------------------------------------------+
 "
     );
 }
@@ -246,30 +246,30 @@ fn snow_behind_the_window_of_eve_of_yule_at_100_by_30() {
     assert_eq!(
         snapshot(CelebrationId::EveOfYule, 0, &Settings::default(), true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║            ╔═════════╤═════════╗                               ║
-║            ║ ·       │ ·       ║  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
-║            ║       · │       · ║   ▓▓ █   █   █  ▓▓            ║
-║            ║     ·   │      ·  ║   ▓▓ █▄  █▄  █▄ ▓▓            ║
-║            ║   ·     │    ·    ║   ▓▓▀▀▀▀▀▀▀▀▀▀▀▀▓▓            ║
-║            ╚═════════╧═════════╝   ▓▓      (     ▓▓            ║
-║                •│•      •│•        ▓▓    ( ▲ )   ▓▓            ║
-║               ┌─┼─┐    ┌─┼──┐      ▓▓   ( ▲▲▲ )  ▓▓            ║
-║               └─┼─┘    └─┼──┘     ▄▄▄ (▄▄▄▄▄▄▄▄) ▄▄▄           ║
-║                 By the fire on the Eve of Yule                 ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                           Skip [Esc]                           ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║             ╔═════════╤═════════╗                                 ║
+║             ║ ·       │ ·       ║  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ║
+║             ║       · │       · ║   ▓▓ █   █   █  ▓▓              ║
+║             ║     ·   │      ·  ║   ▓▓ █▄  █▄  █▄ ▓▓              ║
+║             ║   ·     │    ·    ║   ▓▓▀▀▀▀▀▀▀▀▀▀▀▀▓▓              ║
+║             ╚═════════╧═════════╝   ▓▓      (     ▓▓              ║
+║                 •│•      •│•        ▓▓    ( ▲ )   ▓▓              ║
+║                ┌─┼─┐    ┌─┼──┐      ▓▓   ( ▲▲▲ )  ▓▓              ║
+║                └─┼─┘    └─┼──┘     ▄▄▄ (▄▄▄▄▄▄▄▄) ▄▄▄             ║
+║                  By the fire on the Eve of Yule                   ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                           [ Esc: Skip ]                           ║
+║        Left/Right: Choose   Enter: New game   +/-: Volume         ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -280,30 +280,30 @@ fn last_frame_of_eve_of_yule_at_100_by_30() {
     assert_eq!(
         snapshot(CelebrationId::EveOfYule, last, &Settings::default(), true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║            ╔═════════╤═════════╗                               ║
-║            ║· \ │ / ·│· \ │ / ·║  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
-║            ║•── * ──•│•── * ──•║   ▓▓ █   █   █  ▓▓            ║
-║            ║· / │ \ ·│· / │ \ ·║   ▓▓ █▄  █▄  █▄ ▓▓            ║
-║            ║ •  ·  • │ •  ·  • ║   ▓▓▀▀▀▀▀▀▀▀▀▀▀▀▓▓            ║
-║            ╚═════════╧═════════╝   ▓▓    )  ▲    ▓▓            ║
-║                •│•      •│•        ▓▓   ( ▲▲ (   ▓▓            ║
-║               ┌─┼─┐    ┌─┼──┐      ▓▓  ) ▲▲▲▲ )  ▓▓            ║
-║               └─┼─┘    └─┼──┘     ▄▄▄ (▄▄▄▄▄▄▄▄) ▄▄▄           ║
-║                 By the fire on the Eve of Yule                 ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                                                                ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║             ╔═════════╤═════════╗                                 ║
+║             ║· \ │ / ·│· \ │ / ·║  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ║
+║             ║•── * ──•│•── * ──•║   ▓▓ █   █   █  ▓▓              ║
+║             ║· / │ \ ·│· / │ \ ·║   ▓▓ █▄  █▄  █▄ ▓▓              ║
+║             ║ •  ·  • │ •  ·  • ║   ▓▓▀▀▀▀▀▀▀▀▀▀▀▀▓▓              ║
+║             ╚═════════╧═════════╝   ▓▓    )  ▲    ▓▓              ║
+║                 •│•      •│•        ▓▓   ( ▲▲ (   ▓▓              ║
+║                ┌─┼─┐    ┌─┼──┐      ▓▓  ) ▲▲▲▲ )  ▓▓              ║
+║                └─┼─┘    └─┼──┘     ▄▄▄ (▄▄▄▄▄▄▄▄) ▄▄▄             ║
+║                  By the fire on the Eve of Yule                   ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                                                                   ║
+║  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -314,30 +314,30 @@ fn last_ascii_frame_of_eve_of_yule_at_100_by_30() {
     assert_eq!(
         snapshot(CelebrationId::EveOfYule, last, &Settings::default(), false),
         r"
-+ You won -------------------------------------------------------+
-|                       The game is solved.                      |
-|            +=========+=========+                               |
-|            |. \ | / .|. \ | / .|  ==================           |
-|            |o-- * --o|o-- * --o|   ## H   H   H  ##            |
-|            |. / | \ .|. / | \ .|   ## L_  L_  L_ ##            |
-|            | o  .  o | o  .  o |   ##------------##            |
-|            +=========+=========+   ##    )  ^    ##            |
-|                o|o      o|o        ##   ( ^^ (   ##            |
-|               +-+-+    +-+--+      ##  ) ^^^^ )  ##            |
-|               +-+-+    +-+--+     ___ (========) ___           |
-|                 By the fire on the Eve of Yule                 |
-|                           Time: 1:15                           |
-|                            Moves: 0                            |
-|                 Best time for Klondike, Draw 1!                |
-|               Fewest moves for Klondike, Draw 1!               |
-|                                                                |
-|   Win music  On   [#####################] 100%                 |
-|            Mute now [x]      Mute always [Shift+X]             |
-|                                                                |
-|    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
-|                                                                |
-|             > New game <  [ Same seed ]  [ Menu ]              |
-+----------------------------------------------------------------+
++ You won ----------------------------------------------------------+
+|                        The game is solved.                        |
+|             +=========+=========+                                 |
+|             |. \ | / .|. \ | / .|  ==================             |
+|             |o-- * --o|o-- * --o|   ## H   H   H  ##              |
+|             |. / | \ .|. / | \ .|   ## L_  L_  L_ ##              |
+|             | o  .  o | o  .  o |   ##------------##              |
+|             +=========+=========+   ##    )  ^    ##              |
+|                 o|o      o|o        ##   ( ^^ (   ##              |
+|                +-+-+    +-+--+      ##  ) ^^^^ )  ##              |
+|                +-+-+    +-+--+     ___ (========) ___             |
+|                  By the fire on the Eve of Yule                   |
+|                            Time: 1:15                             |
+|                             Moves: 0                              |
+|                  Best time for Klondike, Draw 1!                  |
+|                Fewest moves for Klondike, Draw 1!                 |
+|                                                                   |
+|   Win music  On   [#####################] 100%                    |
+|             [ x: Mute now ]  [ Shift+X: Mute always ]             |
+|                                                                   |
+|  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  |
+|                                                                   |
+|               > New game <  [ Same seed ]  [ Menu ]               |
++-------------------------------------------------------------------+
 "
     );
 }

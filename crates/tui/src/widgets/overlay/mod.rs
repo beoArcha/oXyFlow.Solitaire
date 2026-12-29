@@ -154,7 +154,7 @@ fn geometry(area: Rect, modal: &Modal) -> Geometry {
 }
 
 #[cfg(any(test, feature = "dev"))]
-fn geometry_for(area: Rect, modal: &Modal, size: InterfaceSize) -> Geometry {
+pub(crate) fn geometry_for(area: Rect, modal: &Modal, size: InterfaceSize) -> Geometry {
     match modal {
         Modal::Help(_) => help::geometry_for(area, size),
         Modal::Guide(_) => guide_window::geometry_for(area, size),
@@ -202,10 +202,7 @@ pub fn draw(
         Modal::Moves(state) => moves_window::draw(frame, area, state, ctx),
         Modal::Quick(state) => quick_options::draw(frame, area, state, view.answers(), ctx),
         Modal::Player(state) => player_window::draw(frame, area, state, ctx),
-        Modal::Win(dialog) => {
-            win::draw(frame, area, dialog, ctx);
-            FooterMap::default()
-        }
+        Modal::Win(dialog) => win::draw(frame, area, dialog, ctx),
         Modal::Text(dialog) => {
             dialog.draw(frame, area, ctx.settings.interface_size, ctx);
             FooterMap::default()

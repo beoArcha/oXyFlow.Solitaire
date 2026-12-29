@@ -39,7 +39,6 @@ pub const SCALES: [Scale; 4] = [
             min_columns: 22,
             chrome_columns: 4,
             button_gap: 2,
-            marker_columns: 4,
         },
         help: HelpScale {
             min_width: 74,
@@ -97,7 +96,6 @@ pub const SCALES: [Scale; 4] = [
             min_columns: 24,
             chrome_columns: 4,
             button_gap: 2,
-            marker_columns: 4,
         },
         help: HelpScale {
             min_width: 80,
@@ -155,7 +153,6 @@ pub const SCALES: [Scale; 4] = [
             min_columns: 28,
             chrome_columns: 4,
             button_gap: 3,
-            marker_columns: 4,
         },
         help: HelpScale {
             min_width: 88,
@@ -213,7 +210,6 @@ pub const SCALES: [Scale; 4] = [
             min_columns: 32,
             chrome_columns: 4,
             button_gap: 4,
-            marker_columns: 4,
         },
         help: HelpScale {
             min_width: 96,

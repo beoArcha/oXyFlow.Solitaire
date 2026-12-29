@@ -125,19 +125,14 @@ best_moves = "最少步数：{game}！"
 [rules]
 title = "玩法说明"
 title_from_help = "帮助 {sep} 规则"
-footer_game = "{left}/{right}: 游戏"
-footer_close = "{back}: 关闭"
+game = "游戏"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "按键"
 rules = "规则"
 command_line = "命令行"
-
-[command_line]
-footer_tab = "{key}: 下一标签页"
-footer_move = "{up}/{down}/{page_up}/{page_down}: 滚动"
-footer_close = "{back}: 关闭"
+next = "下一标签页"
 
 [key]
 up = "上"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "停靠: {side} [{key}]"
+button = "停靠: {side}"
+focus = "聚焦"
 side_centre = "居中"
 side_right = "右侧"
 side_left = "左侧"
 too_narrow = "停靠需要 {width} 列。已记住的位置：{side}。"
-footer = "{dock} 停靠  {focus} 聚焦"

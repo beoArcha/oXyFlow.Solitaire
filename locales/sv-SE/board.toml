@@ -237,8 +237,6 @@ merci_used = "Merci använt"
 [guide]
 title = "Guide ({key}: dölj)"
 window_title = "Guide"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: bläddra"
-window_close = "{key}/{back}: stäng"
 game_title = "Spelet"
 goal_title = "Spelets mål"
 keys_title = "Tangenter"
