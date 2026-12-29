@@ -2,13 +2,14 @@
 set -eu
 
 usage() {
-    printf '%s\n' 'Usage: build/test-linux-package.sh --package <path> --expected-version <ver> [--fonts-manifest <path>]' >&2
+    printf '%s\n' 'Usage: build/test-linux-package.sh --package <path> --expected-version <ver> [--fonts-manifest <path>] [--settings-locale <path>]' >&2
     exit 1
 }
 
 pkg=""
 expected_version=""
 fonts_manifest=""
+settings_locale=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -27,6 +28,11 @@ while [ $# -gt 0 ]; do
             fonts_manifest="$2"
             shift 2
             ;;
+        --settings-locale)
+            [ $# -ge 2 ] || usage
+            settings_locale="$2"
+            shift 2
+            ;;
         --help|-h)
             usage
             ;;
@@ -39,11 +45,15 @@ done
 
 [ -n "$pkg" ] && [ -n "$expected_version" ] || usage
 [ -f "$pkg" ] || { printf 'Package file not found: %s\n' "$pkg" >&2; exit 1; }
+script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 if [ -z "$fonts_manifest" ]; then
-    script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
     fonts_manifest="$script_dir/../packaging/fonts/fonts.tsv"
 fi
+if [ -z "$settings_locale" ]; then
+    settings_locale="$script_dir/../locales/en-US/settings.toml"
+fi
 [ -f "$fonts_manifest" ] || { printf 'Font manifest not found: %s\n' "$fonts_manifest" >&2; exit 1; }
+[ -f "$settings_locale" ] || { printf 'Settings locale file not found: %s\n' "$settings_locale" >&2; exit 1; }
 
 tab=$(printf '\t')
 cr=$(printf '\r')
@@ -191,7 +201,7 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 printf '==> Running PTY no-sound-device check (hard timeout 25s)\n'
-timeout 25 python3 - <<'PY'
+timeout 25 python3 - "$settings_locale" <<'PY'
 import errno
 import fcntl
 import os
@@ -204,10 +214,27 @@ import sys
 import termios
 import time
 
+def load_no_device_message(path: str) -> str:
+    section = ""
+    with open(path, "r", encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1].strip()
+                continue
+            if section == "audio":
+                match = re.match(r'^no_device\s*=\s*"((?:[^"\\]|\\.)*)"\s*$', line)
+                if match:
+                    text = match.group(1).replace(r'\"', '"').replace(r"\\", "\\")
+                    return " ".join(text.lower().split())
+    raise SystemExit(f"FAIL: missing [audio] no_device in {path}")
+
 ROWS = 30
 COLS = 100
 TOKEN_RE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[([0-?]*)[ -/]*([@-~])|[@-Z\\-_])")
-EXPECTED = "sound is unavailable: no working audio device was found."
+EXPECTED = load_no_device_message(sys.argv[1])
 NEXT_TAB = b"]"
 DEADLINE = time.monotonic() + 18.0
 
