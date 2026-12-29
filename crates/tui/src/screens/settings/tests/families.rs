@@ -35,6 +35,7 @@ const fn family_tag(field: Field) -> &'static str {
         | Field::ConsoleFont
         | Field::CardSize
         | Field::InterfaceSize
+        | Field::MousePointer
         | Field::ReducedMotion
         | Field::AuraColour
         | Field::AuraStyle

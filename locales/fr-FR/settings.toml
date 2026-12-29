@@ -63,6 +63,7 @@ effects = "Effets"
 fades_on_win = "Baisse à la victoire"
 win_celebration = "Célébration"
 player = "Fenêtre du lecteur"
+mouse_pointer = "Pointeur de la souris"
 
 [heading]
 appearance = "APPARENCE"
@@ -186,6 +187,7 @@ hint_knowledge = "Ce qu'un indice peut regarder pour choisir un coup."
 stock_memory = "Combien de cartes de la pioche déjà vues un indice peut retenir."
 best_move = "Trouve un coup gagnant. Il regarde les cartes cachées et compte comme un indice."
 player = "Écoute en entier chaque morceau et chaque air de victoire."
+mouse_pointer = "Système utilise le pointeur du terminal. Bloc inverse les couleurs de la cellule sous la souris, comme dans MS-DOS."
 
 [value]
 on = "Oui"
@@ -242,6 +244,10 @@ full = "Toute la partie"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Système"
+block = "Bloc"
 
 [card_back]
 theme = "Thème"

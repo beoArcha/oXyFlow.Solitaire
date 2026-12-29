@@ -63,6 +63,7 @@ effects = "Efecte"
 fades_on_win = "Se stinge la victorie"
 win_celebration = "Sărbătoarea victoriei"
 player = "Fereastra playerului"
+mouse_pointer = "Indicator mouse"
 
 [heading]
 appearance = "GENERAL"
@@ -186,6 +187,7 @@ hint_knowledge = "La ce se poate uita un indiciu când alege o mutare."
 stock_memory = "Câte cărți deja văzute din pachet poate reține un indiciu."
 best_move = "Găsește o mutare câștigătoare. Se uită la cărțile ascunse și se numără ca indiciu."
 player = "Ascultă integral fiecare piesă și fiecare melodie de victorie."
+mouse_pointer = "Sistem folosește indicatorul terminalului. Bloc schimbă culorile celulei de sub mouse, ca în MS-DOS."
 
 [value]
 on = "Pornit"
@@ -242,6 +244,10 @@ full = "Tot jocul"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Sistem"
+block = "Bloc"
 
 [card_back]
 theme = "Temă"

@@ -63,6 +63,7 @@ effects = "Efeitos"
 fades_on_win = "Suaviza na vitória"
 win_celebration = "Celebração"
 player = "Janela do player"
+mouse_pointer = "Ponteiro do mouse"
 
 [heading]
 appearance = "GERAL"
@@ -186,6 +187,7 @@ hint_knowledge = "O que uma dica pode olhar ao escolher uma jogada."
 stock_memory = "Quantas cartas do monte já vistas uma dica pode lembrar."
 best_move = "Encontra uma jogada vencedora. Olha as cartas ocultas e conta como dica."
 player = "Ouça por inteiro cada música e cada peça de vitória."
+mouse_pointer = "Sistema usa o ponteiro do terminal. Bloco inverte as cores da célula sob o mouse, como no MS-DOS."
 
 [value]
 on = "Ligado"
@@ -242,6 +244,10 @@ full = "O jogo inteiro"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Sistema"
+block = "Bloco"
 
 [card_back]
 theme = "Tema"

@@ -53,6 +53,7 @@ pub(super) fn display() -> Vec<Section> {
                 Field::ConsoleFont,
                 Field::Font(FontField::Face),
                 Field::Font(FontField::Size),
+                Field::MousePointer,
             ],
         ),
     ]

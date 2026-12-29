@@ -11,7 +11,8 @@ use crate::card_style::CardStyles;
 use crate::export::{ExportFormat, ExportView};
 use crate::game_ui::option_ui::option_ui;
 use crate::settings::{
-    Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, WindowSize,
+    Aid, AuraColour, AuraSize, AuraStyle, CardBack, ColorMode, FullScreen, GlyphMode, MousePointer,
+    WindowSize,
 };
 pub(crate) use crate::settings::{SoundField, SoundSlider, Step};
 use crate::theme::ThemeId;
@@ -37,6 +38,7 @@ pub enum Field {
     ConsoleFont,
     CardSize,
     InterfaceSize,
+    MousePointer,
     ReducedMotion,
     AuraColour,
     AuraStyle,
@@ -95,6 +97,7 @@ pub(super) const FULL_SCREEN_MODES: [FullScreen; 3] =
 pub(super) const WINDOW_SIZES: [WindowSize; 3] = WindowSize::ALL;
 pub(super) const EXPORT_VIEWS: [ExportView; 2] = [ExportView::Player, ExportView::Full];
 pub(super) const EXPORT_FORMATS: [ExportFormat; 2] = [ExportFormat::Json, ExportFormat::Toml];
+pub(super) const MOUSE_POINTERS: [MousePointer; 2] = [MousePointer::System, MousePointer::Block];
 
 /// The theme choices offered in Settings, with `Custom` appended when a valid user theme exists.
 pub(super) fn theme_options(has_custom: bool) -> &'static [ThemeId] {
@@ -132,6 +135,7 @@ impl Field {
             | Field::ConsoleFont
             | Field::CardSize
             | Field::InterfaceSize
+            | Field::MousePointer
             | Field::ReducedMotion
             | Field::AuraStyle
             | Field::Priority
@@ -172,6 +176,7 @@ impl Field {
             | Field::ConsoleFont
             | Field::CardSize
             | Field::InterfaceSize
+            | Field::MousePointer
             | Field::ReducedMotion
             | Field::AuraColour
             | Field::AuraStyle
@@ -211,6 +216,7 @@ impl Field {
             | Field::ConsoleFont
             | Field::CardSize
             | Field::InterfaceSize
+            | Field::MousePointer
             | Field::ReducedMotion
             | Field::AuraColour
             | Field::AuraStyle
@@ -260,6 +266,7 @@ impl Field {
             | Field::ConsoleFont
             | Field::CardSize
             | Field::InterfaceSize
+            | Field::MousePointer
             | Field::ReducedMotion
             | Field::AuraColour
             | Field::AuraStyle
@@ -295,6 +302,7 @@ impl Field {
             Field::Colors => "settings.row.colors",
             Field::CardSize => "settings.row.card_size",
             Field::InterfaceSize => "settings.row.interface_size",
+            Field::MousePointer => "settings.row.mouse_pointer",
             Field::ReducedMotion => "settings.row.reduced_motion",
             Field::AuraColour => "settings.row.aura_colour",
             Field::AuraStyle => "settings.row.aura_style",

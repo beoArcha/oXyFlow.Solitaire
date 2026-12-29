@@ -5,8 +5,8 @@ use super::seasons::{Seasons, SeasonsAsked};
 use super::{
     AuraColour, AuraMode, AuraSize, AuraStyle, CardBack, CardFaceTint, CardSizeSetting,
     CelebrationFamilies, ColorMode, ColorVision, ConsoleFace, DockSide, FullScreen, GameGroup,
-    GlyphMode, HintMode, InterfaceSize, LowVisionBackup, ProcessPriority, Settings, TableColour,
-    TableFeel, WasteKey, WindowSize, clamp_stock_memory,
+    GlyphMode, HintMode, InterfaceSize, LowVisionBackup, MousePointer, ProcessPriority, Settings,
+    TableColour, TableFeel, WasteKey, WindowSize, clamp_stock_memory,
 };
 use crate::audio::AudioOptions;
 use crate::caps::TerminalCaps;
@@ -65,6 +65,7 @@ pub(super) struct SettingsFile {
     table_feel: Option<TableFeel>,
     card_size: Option<CardSizeSetting>,
     interface_size: Option<InterfaceSize>,
+    mouse_pointer: Option<MousePointer>,
     aura_colour: Option<AuraColour>,
     aura_style: Option<AuraStyle>,
     aura_size: Option<AuraSize>,
@@ -140,6 +141,7 @@ impl From<SettingsFile> for Settings {
             table_feel: file.table_feel.unwrap_or(defaults.table_feel),
             card_size: file.card_size.unwrap_or(defaults.card_size),
             interface_size: file.interface_size.unwrap_or(defaults.interface_size),
+            mouse_pointer: file.mouse_pointer.unwrap_or(defaults.mouse_pointer),
             aura_colour: file.aura_colour.unwrap_or(defaults.aura_colour),
             aura_style: file.aura_style.unwrap_or(defaults.aura_style),
             aura_size: file.aura_size.unwrap_or(defaults.aura_size),

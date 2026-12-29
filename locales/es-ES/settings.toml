@@ -63,6 +63,7 @@ effects = "Efectos"
 fades_on_win = "Baja al ganar"
 win_celebration = "Celebración"
 player = "Ventana del reproductor"
+mouse_pointer = "Puntero del ratón"
 
 [heading]
 appearance = "GENERAL"
@@ -186,6 +187,7 @@ hint_knowledge = "Qué puede mirar una pista al elegir una jugada."
 stock_memory = "Cuántas cartas del mazo ya vistas puede recordar una pista."
 best_move = "Encuentra una jugada ganadora. Mira las cartas ocultas y cuenta como pista."
 player = "Escucha entera cada pieza de música y de victoria."
+mouse_pointer = "Sistema usa el puntero del terminal. Bloque intercambia los colores de la celda bajo el ratón, como en MS-DOS."
 
 [value]
 on = "Sí"
@@ -242,6 +244,10 @@ full = "Toda la partida"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Sistema"
+block = "Bloque"
 
 [card_back]
 theme = "Tema"

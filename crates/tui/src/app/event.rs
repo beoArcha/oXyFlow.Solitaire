@@ -64,6 +64,7 @@ impl App {
         let effect = match input {
             Input::Key(key) => {
                 self.pointer = None;
+                self.mouse_cell = None;
                 if self.quit_asked.is_some() {
                     self.on_quit_key(key)
                 } else {
@@ -72,6 +73,7 @@ impl App {
             }
             Input::Mouse(event) => {
                 self.pointer = hover_cell(&event);
+                self.mouse_cell = Some((event.column, event.row));
                 if self.quit_asked.is_some() {
                     self.on_quit_mouse(&event)
                 } else {

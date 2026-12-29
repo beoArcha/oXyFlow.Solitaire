@@ -63,6 +63,7 @@ effects = "効果音"
 fades_on_win = "勝利時のフェード"
 win_celebration = "勝利の演出"
 player = "音楽プレイヤー"
+mouse_pointer = "マウスポインター"
 
 [heading]
 appearance = "外観"
@@ -186,6 +187,7 @@ hint_knowledge = "ヒントが手を選ぶときに見てよい情報です。"
 stock_memory = "すでに見た山札のカードを、ヒントが何枚まで覚えてよいかを設定します。"
 best_move = "勝てる手を見つけます。伏せたカードを見るので、ヒントとして数えられます。"
 player = "すべての曲とすべての勝利の曲を最後まで聴けます。"
+mouse_pointer = "システムは端末のポインターを使います。ブロックは MS-DOS のようにマウス下のセルの前景色と背景色を入れ替えます。"
 
 [value]
 on = "オン"
@@ -242,6 +244,10 @@ full = "ゲーム全体"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "システム"
+block = "ブロック"
 
 [card_back]
 theme = "テーマ"

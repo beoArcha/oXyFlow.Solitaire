@@ -52,6 +52,7 @@ const fn dependent_switch(
         | Field::ConsoleFont
         | Field::CardSize
         | Field::InterfaceSize
+        | Field::MousePointer
         | Field::ReducedMotion
         | Field::AuraStyle
         | Field::Priority

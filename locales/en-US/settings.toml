@@ -63,6 +63,7 @@ effects = "Effects"
 fades_on_win = "Fades on a win"
 win_celebration = "Win celebration"
 player = "Player window"
+mouse_pointer = "Mouse pointer"
 
 [heading]
 appearance = "APPEARANCE"
@@ -186,6 +187,7 @@ hint_knowledge = "What a hint may look at when it chooses a move."
 stock_memory = "How many stock cards you have already seen a hint may remember."
 best_move = "Finds a winning move. It looks at hidden cards and counts as a hint."
 player = "Listen to every piece of music and every win piece in full."
+mouse_pointer = "System uses the pointer of your terminal. Block swaps the colors of the cell under the mouse, as in MS-DOS."
 
 [value]
 on = "On"
@@ -242,6 +244,10 @@ full = "The whole game"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "System"
+block = "Block"
 
 [card_back]
 theme = "Theme"

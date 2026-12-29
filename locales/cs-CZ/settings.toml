@@ -63,6 +63,7 @@ effects = "Efekty"
 fades_on_win = "Ztišit při výhře"
 win_celebration = "Oslava výhry"
 player = "Okno přehrávače"
+mouse_pointer = "Ukazatel myši"
 
 [heading]
 appearance = "OBECNÉ"
@@ -186,6 +187,7 @@ hint_knowledge = "Na co se rada smí dívat, když vybírá tah."
 stock_memory = "Kolik už viděných karet balíčku si rada smí pamatovat."
 best_move = "Najde vítězný tah. Dívá se na zakryté karty a počítá se jako rada."
 player = "Poslechněte si každou skladbu a každou výherní znělku celou."
+mouse_pointer = "Systém používá ukazatel terminálu. Blok prohazuje barvy buňky pod myší, jako v MS-DOS."
 
 [value]
 on = "Zapnuto"
@@ -242,6 +244,10 @@ full = "Celá hra"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Systém"
+block = "Blok"
 
 [card_back]
 theme = "Motiv"

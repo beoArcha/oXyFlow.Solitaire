@@ -17,7 +17,7 @@ pub(crate) mod look {
     use crate::glyph_mode::GlyphMode;
     use crate::i18n::Locale;
     use crate::layout::InterfaceSize;
-    use crate::settings::ColorMode;
+    use crate::settings::{ColorMode, MousePointer};
     use crate::theme::{ColorVision, ThemeId};
 
     pub(crate) const LANGUAGE: Locale = Locale::EnUs;
@@ -29,6 +29,7 @@ pub(crate) mod look {
     pub(crate) const LOW_VISION: bool = false;
     pub(crate) const INTERFACE_SIZE: InterfaceSize = InterfaceSize::M;
     pub(crate) const REDUCED_MOTION: bool = false;
+    pub(crate) const MOUSE_POINTER: MousePointer = MousePointer::System;
 }
 
 /// The cards, the table they lie on and the marks around them.
@@ -188,6 +189,7 @@ impl Default for Settings {
             low_vision: look::LOW_VISION,
             interface_size: look::INTERFACE_SIZE,
             reduced_motion: look::REDUCED_MOTION,
+            mouse_pointer: look::MOUSE_POINTER,
 
             front_style: cards::FRONT_STYLE.to_owned(),
             back_style: cards::BACK_STYLE.to_owned(),

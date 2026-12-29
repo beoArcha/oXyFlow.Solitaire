@@ -63,6 +63,7 @@ effects = "Effekte"
 fades_on_win = "Leiser bei Gewinn"
 win_celebration = "Gewinnfeier"
 player = "Player-Fenster"
+mouse_pointer = "Mauszeiger"
 
 [heading]
 appearance = "AUSSEHEN"
@@ -186,6 +187,7 @@ hint_knowledge = "Was ein Hinweis ansehen darf, wenn er einen Zug wählt."
 stock_memory = "Wie viele schon gesehene Talon-Karten sich ein Hinweis merken darf."
 best_move = "Findet einen Gewinnzug. Er sieht verdeckte Karten an und zählt als Hinweis."
 player = "Höre jedes Musikstück und jedes Siegesstück in voller Länge."
+mouse_pointer = "System nutzt den Zeiger des Terminals. Block vertauscht die Farben der Zelle unter der Maus, wie in MS-DOS."
 
 [value]
 on = "Ein"
@@ -242,6 +244,10 @@ full = "Das ganze Spiel"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "System"
+block = "Block"
 
 [card_back]
 theme = "Design"

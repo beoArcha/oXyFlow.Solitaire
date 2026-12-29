@@ -63,6 +63,7 @@ effects = "Efekty"
 fades_on_win = "Cichnie po wygranej"
 win_celebration = "Celebracja wygranej"
 player = "Okno odtwarzacza"
+mouse_pointer = "Wskaźnik myszy"
 
 [heading]
 appearance = "OGÓLNE"
@@ -186,6 +187,7 @@ hint_knowledge = "Na co może patrzeć podpowiedź, gdy wybiera ruch."
 stock_memory = "Ile już widzianych kart talii może pamiętać podpowiedź."
 best_move = "Znajduje zwycięski ruch. Patrzy na zakryte karty i liczy się jako podpowiedź."
 player = "Posłuchaj w całości każdego utworu i każdej melodii wygranej."
+mouse_pointer = "System używa wskaźnika terminala. Blok zamienia kolory komórki pod myszą, jak w MS-DOS."
 
 [value]
 on = "Tak"
@@ -242,6 +244,10 @@ full = "Cała gra"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "System"
+block = "Blok"
 
 [card_back]
 theme = "Motyw"

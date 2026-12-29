@@ -63,6 +63,7 @@ effects = "Effecten"
 fades_on_win = "Dempt bij winst"
 win_celebration = "Winstviering"
 player = "Spelervenster"
+mouse_pointer = "Muisaanwijzer"
 
 [heading]
 appearance = "UITERLIJK"
@@ -186,6 +187,7 @@ hint_knowledge = "Waar een hint naar mag kijken bij het kiezen van een zet."
 stock_memory = "Hoeveel al geziene stapelkaarten een hint mag onthouden."
 best_move = "Vindt een winnende zet. Kijkt naar dichte kaarten en telt als hint."
 player = "Beluister elk muziekstuk en elk winststuk helemaal."
+mouse_pointer = "Systeem gebruikt de aanwijzer van de terminal. Blok wisselt de kleuren van de cel onder de muis, zoals in MS-DOS."
 
 [value]
 on = "Aan"
@@ -242,6 +244,10 @@ full = "Het hele spel"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Systeem"
+block = "Blok"
 
 [card_back]
 theme = "Thema"

@@ -63,6 +63,7 @@ effects = "Efek"
 fades_on_win = "Memudar saat menang"
 win_celebration = "Perayaan kemenangan"
 player = "Jendela pemutar"
+mouse_pointer = "Penunjuk mouse"
 
 [heading]
 appearance = "PENAMPILAN"
@@ -186,6 +187,7 @@ hint_knowledge = "Apa yang boleh dilihat petunjuk saat memilih langkah."
 stock_memory = "Berapa kartu stok yang sudah terlihat boleh diingat petunjuk."
 best_move = "Menemukan langkah menang. Melihat kartu tertutup dan dihitung sebagai petunjuk."
 player = "Dengarkan semua musik dan semua lagu kemenangan sampai selesai."
+mouse_pointer = "Sistem memakai penunjuk terminal. Blok menukar warna sel di bawah mouse, seperti di MS-DOS."
 
 [value]
 on = "Aktif"
@@ -242,6 +244,10 @@ full = "Seluruh permainan"
 [export_format]
 json = "JSON"
 toml = "TOML"
+
+[mouse_pointer]
+system = "Sistem"
+block = "Blok"
 
 [card_back]
 theme = "Tema"

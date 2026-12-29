@@ -637,6 +637,9 @@ target) with the card widget and `aura::draw` on the table of the theme, so ever
 places it from the window and the list only: beside the list when the window is wide enough, under it when the list keeps 12 rows,
 else not drawn (a note says so). A pane too narrow for four cards leaves out the carried one. Every tab takes the height of the tallest
 tab, so the tab bar and the description keep their rows when the tab changes. The cards are the largest size the card-size setting allows that the pane holds.
+*Mouse pointer:* `Settings::mouse_pointer` (`MousePointer { System, Block }`), the last row of Display. With `Block`, `App::draw` ends by
+swapping the two colours of the cell of the last mouse event (`App::mouse_cell`, `widgets/block_pointer.rs`), over windows too. A key
+hides the block until the next mouse event; a two-cell character is left whole. The pointer of the terminal stays on top.
 *Console font face and size:* two more Display rows follow oXySol font: `Settings::console_face` (`ConsoleFace { Default,
 Consolas, LucidaConsole, CascadiaMono }`, `settings/console_face.rs`; `Default` leaves the face the console had) and
 `console_font_size` (pixels from `CONSOLE_FONT_SIZES`, `0` leaves the size). Only the classic Windows
