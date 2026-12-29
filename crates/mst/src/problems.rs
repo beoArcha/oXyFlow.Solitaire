@@ -4,7 +4,10 @@ use std::fmt;
 
 use thiserror::Error;
 
-use crate::timing::ticks_per_second;
+use crate::timing::{TICKS_PER_WHOLE, ticks_per_second};
+
+/// Milliseconds per second, used when formatting out-of-range duration diagnostics.
+const MILLIS_PER_SECOND: u64 = 1_000;
 
 /// A single error found while parsing an `.mst` sheet, with 1-based line and character column.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -259,16 +262,16 @@ fn format_duration(actual_ticks: u32, tempo: u16, min_seconds: u32, max_seconds:
     if ticks.is_multiple_of(per_second) {
         return format!("{} s", ticks / per_second);
     }
-    let mut millis = (ticks * 1000 + per_second / 2) / per_second;
-    let max_ms = u64::from(max_seconds) * 1000;
-    let min_ms = u64::from(min_seconds) * 1000;
+    let mut millis = (ticks * MILLIS_PER_SECOND + per_second / 2) / per_second;
+    let max_ms = u64::from(max_seconds) * MILLIS_PER_SECOND;
+    let min_ms = u64::from(min_seconds) * MILLIS_PER_SECOND;
     if ticks > u64::from(max_seconds) * per_second && millis <= max_ms {
         millis = max_ms + 1;
     } else if ticks < u64::from(min_seconds) * per_second && millis >= min_ms {
         millis = min_ms.saturating_sub(1);
     }
-    let whole = millis / 1000;
-    let frac_str = format!("{:03}", millis % 1000);
+    let whole = millis / MILLIS_PER_SECOND;
+    let frac_str = format!("{:03}", millis % MILLIS_PER_SECOND);
     let trimmed = frac_str.trim_end_matches('0');
     if trimmed.is_empty() {
         format!("{whole} s")
@@ -282,7 +285,7 @@ fn format_beats(actual_ticks: u32, denominator: u8) -> String {
     if denom == 0 {
         return "0".to_owned();
     }
-    let beat_ticks = 1920 / denom;
+    let beat_ticks = TICKS_PER_WHOLE / denom;
     if beat_ticks == 0 {
         return "0".to_owned();
     }

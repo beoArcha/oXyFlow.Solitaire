@@ -1,11 +1,13 @@
 //! The `description` header: one sentence about what a piece conveys.
 
 use crate::headers::fields::HeaderState;
-use crate::headers::{SheetKind, take_single_arg};
+use crate::headers::{HDR_DESCRIPTION, SheetKind, take_single_arg};
 use crate::problems::{Problem, ProblemKind};
 use crate::tokens::{Statement, TokenKind};
 
+/// Minimum length of a `description` header in Unicode scalar values.
 const MIN_DESCRIPTION_CHARS: usize = 20;
+/// Maximum length of a `description` header in Unicode scalar values.
 const MAX_DESCRIPTION_CHARS: usize = 160;
 
 /// A header whose single argument is a double-quoted text.
@@ -28,7 +30,7 @@ impl HeaderState {
     pub fn parse_description(&mut self, stmt: &Statement, problems: &mut Vec<Problem>) {
         let Some(val) = take_single_arg(
             &mut self.seen.description,
-            "description",
+            HDR_DESCRIPTION,
             stmt,
             problems,
             Some(TextHeader::Description),

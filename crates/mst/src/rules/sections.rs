@@ -4,21 +4,29 @@ use std::collections::{BTreeSet, HashMap};
 
 use oxysol_music::Role;
 
+use super::tags::{TAG_DRUMS, TAG_HOLIDAY, TAG_TRUMPETS};
 use crate::Sheet;
 use crate::bars::Section;
 use crate::headers::{SheetKind, TimeSignature, is_plain_digits};
 use crate::meta::{Pos, SectionMeta};
 use crate::problems::{Problem, ProblemKind};
 
+/// Minimum distinct non-firework roles sounding in each bar of a main section.
 const MIN_ENSEMBLE_ROLES: usize = 4;
 
+const SEC_INTRO: &str = "intro";
+const SEC_CHORUS: &str = "chorus";
+const SEC_VERSE: &str = "verse";
+const SEC_OUTRO: &str = "outro";
+const SEC_MAIN_1: &str = "main_1";
+const SEC_MAIN_2: &str = "main_2";
+
 const MUSIC_ORDER: [&str; 7] = [
-    "intro", "chorus", "verse", "chorus", "verse", "chorus", "outro",
+    SEC_INTRO, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_OUTRO,
 ];
 /// A carol follows its own song: the tune (`chorus`), a variation (`verse`), the tune again.
-const HOLIDAY_ORDER: [&str; 5] = ["intro", "chorus", "verse", "chorus", "outro"];
-const HOLIDAY_TAG: &str = "holiday";
-const WIN_ORDER: [&str; 4] = ["intro", "main_1", "main_2", "outro"];
+const HOLIDAY_ORDER: [&str; 5] = [SEC_INTRO, SEC_CHORUS, SEC_VERSE, SEC_CHORUS, SEC_OUTRO];
+const WIN_ORDER: [&str; 4] = [SEC_INTRO, SEC_MAIN_1, SEC_MAIN_2, SEC_OUTRO];
 
 pub(crate) fn check_kind_rules(sheet: &Sheet, problems: &mut Vec<Problem>) {
     let role_of: HashMap<&str, Role> = sheet
@@ -48,7 +56,7 @@ fn check_music_rules(
     bar_ticks: u32,
     problems: &mut Vec<Problem>,
 ) {
-    let order: &[&str] = if sheet.tags.iter().any(|tag| tag == HOLIDAY_TAG) {
+    let order: &[&str] = if sheet.tags.iter().any(|tag| tag == TAG_HOLIDAY) {
         &HOLIDAY_ORDER
     } else {
         &MUSIC_ORDER
@@ -56,8 +64,8 @@ fn check_music_rules(
     check_order(sheet, order, music_slot_matches, problems);
 
     for section in &sheet.sections {
-        if matches_with_optional_suffix(&section.name, "chorus")
-            || matches_with_optional_suffix(&section.name, "verse")
+        if matches_with_optional_suffix(&section.name, SEC_CHORUS)
+            || matches_with_optional_suffix(&section.name, SEC_VERSE)
         {
             let name_pos = meta_by_name
                 .get(section.name.as_str())
@@ -86,11 +94,11 @@ fn check_win_rules(
         let Some(&sec_meta) = meta_by_name.get(section.name.as_str()) else {
             continue;
         };
-        if section.name == "intro" || section.name == "outro" {
+        if section.name == SEC_INTRO || section.name == SEC_OUTRO {
             if let Some(expected_role) = solo_role {
                 check_win_solo_section(section, sec_meta, expected_role, role_of, problems);
             }
-        } else if section.name == "main_1" || section.name == "main_2" {
+        } else if section.name == SEC_MAIN_1 || section.name == SEC_MAIN_2 {
             check_min_parts_in_section(section, sec_meta.name_pos, bar_ticks, role_of, problems);
             check_win_fireworks(section, sec_meta.name_pos, role_of, problems);
         }
@@ -98,8 +106,8 @@ fn check_win_rules(
 }
 
 fn win_solo_role(tags: &[String]) -> Option<Role> {
-    let has_drums = tags.iter().any(|t| t == "drums");
-    let has_trumpets = tags.iter().any(|t| t == "trumpets");
+    let has_drums = tags.iter().any(|t| t == TAG_DRUMS);
+    let has_trumpets = tags.iter().any(|t| t == TAG_TRUMPETS);
     match (has_drums, has_trumpets) {
         (true, false) => Some(Role::Drums),
         (false, true) => Some(Role::Brass),
@@ -270,7 +278,7 @@ fn find_order_mismatch(
 
 fn music_slot_matches(actual: &str, expected: &str) -> bool {
     match expected {
-        "chorus" | "verse" => matches_with_optional_suffix(actual, expected),
+        SEC_CHORUS | SEC_VERSE => matches_with_optional_suffix(actual, expected),
         _ => actual == expected,
     }
 }

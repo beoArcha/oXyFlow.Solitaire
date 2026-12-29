@@ -9,9 +9,12 @@ use crate::problems::{Problem, ProblemKind};
 
 /// A piece for the game needs a genre; one for the main menu may have one.
 const IN_GAME_TAG: &str = "in-game";
+pub(super) const TAG_HOLIDAY: &str = "holiday";
+pub(super) const TAG_DRUMS: &str = "drums";
+pub(super) const TAG_TRUMPETS: &str = "trumpets";
 const MUSIC_PRIMARY_TAGS: [&str; 2] = [IN_GAME_TAG, "main-menu"];
-const MUSIC_GENRE_TAGS: [&str; 5] = ["jazz", "pop", "electro", "calm", "holiday"];
-const WIN_PRIMARY_TAGS: [&str; 2] = ["drums", "trumpets"];
+const MUSIC_GENRE_TAGS: [&str; 5] = ["jazz", "pop", "electro", "calm", TAG_HOLIDAY];
+const WIN_PRIMARY_TAGS: [&str; 2] = [TAG_DRUMS, TAG_TRUMPETS];
 /// A win piece of the winter holidays has it next to the tag of its solo.
 const WIN_FURTHER_TAGS: [&str; 1] = ["winter"];
 const EFFECT_PRIMARY_TAGS: [&str; 2] = ["board", "interface"];
@@ -78,7 +81,7 @@ fn check_music_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<Pr
                 pos.column,
                 ProblemKind::TagNotAllowedForKind {
                     tag: tag.to_owned(),
-                    kind: "music",
+                    kind: SheetKind::Music.as_str(),
                 },
             ));
         }
@@ -86,7 +89,7 @@ fn check_music_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<Pr
 
     check_primary_count(
         &primaries,
-        "music",
+        SheetKind::Music.as_str(),
         "`in-game`, `main-menu`",
         "`in-game` and `main-menu`",
         header_pos,
@@ -120,14 +123,14 @@ fn check_win_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<Prob
                 pos.column,
                 ProblemKind::TagNotAllowedForKind {
                     tag: tag.to_owned(),
-                    kind: "win",
+                    kind: SheetKind::Win.as_str(),
                 },
             ));
         }
     }
     check_primary_count(
         &primaries,
-        "win",
+        SheetKind::Win.as_str(),
         "`drums`, `trumpets`",
         "`drums` and `trumpets`",
         header_pos,
@@ -150,7 +153,7 @@ fn check_effect_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<P
                 pos.column,
                 ProblemKind::TagNotAllowedForKind {
                     tag: tag.to_owned(),
-                    kind: "effect",
+                    kind: SheetKind::Effect.as_str(),
                 },
             ));
         }
@@ -158,7 +161,7 @@ fn check_effect_tags(tags: &[(&str, Pos)], header_pos: Pos, problems: &mut Vec<P
 
     check_primary_count(
         &primaries,
-        "effect",
+        SheetKind::Effect.as_str(),
         "`board`, `interface`",
         "`board` and `interface`",
         header_pos,

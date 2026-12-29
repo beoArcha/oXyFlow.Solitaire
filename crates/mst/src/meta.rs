@@ -5,7 +5,9 @@ use std::collections::{BTreeMap, HashMap};
 use oxysol_music::Role;
 
 use crate::bars::item::{BarItemKind, parse_item};
-use crate::headers::PartDecl;
+use crate::headers::{
+    HDR_ORDER, HDR_TAGS, HDR_TEMPO, PartDecl, REPEAT_BAR_SYMBOL, SECTION_KEYWORD,
+};
 use crate::tokens::{Statement, Token, TokenKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,12 +81,12 @@ fn extract_header_positions(headers: &[Statement], meta: &mut SheetMeta) {
             continue;
         };
         match head.as_word() {
-            Some("tags") => {
+            Some(HDR_TAGS) => {
                 meta.tags_pos = Pos::from_token(head);
                 meta.tag_positions = stmt.tokens[1..].iter().map(Pos::from_token).collect();
             }
-            Some("tempo") => meta.tempo_pos = Pos::from_token(head),
-            Some("order") => {
+            Some(HDR_TEMPO) => meta.tempo_pos = Pos::from_token(head),
+            Some(HDR_ORDER) => {
                 meta.order_pos = Some(Pos::from_token(head));
                 meta.order_positions = stmt.tokens[1..].iter().map(Pos::from_token).collect();
             }
@@ -103,7 +105,7 @@ fn extract_timed_positions(
         let Some(first) = stmt.tokens.first() else {
             continue;
         };
-        if first.as_word() == Some("section") {
+        if first.as_word() == Some(SECTION_KEYWORD) {
             if let Some(prev) = current.take() {
                 meta.sections.push(prev);
             }
@@ -156,7 +158,7 @@ fn extract_free_positions(
 
 fn collect_pitched_notes(tokens: &[Token], role: Role, out: &mut Vec<PitchedNoteRef>) {
     for tok in tokens {
-        if tok.kind == TokenKind::Pipe || tok.as_word() == Some("%") {
+        if tok.kind == TokenKind::Pipe || tok.as_word() == Some(REPEAT_BAR_SYMBOL) {
             continue;
         }
         if let Ok(item) = parse_item(tok, Some(role))

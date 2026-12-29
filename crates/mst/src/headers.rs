@@ -14,11 +14,51 @@ use crate::tokens::{Statement, Token};
 use description::TextHeader;
 use fields::HeaderState;
 
+/// Maximum pitched parts allowed in one sheet (MIDI channels `0..=8` and `10..=14`).
 pub const MAX_PITCHED_PARTS: usize = 14;
+/// Maximum section entries allowed in an `order` header.
 pub const MAX_ORDER_LEN: usize = 256;
+/// Minimum allowed sheet tempo in beats per minute (BPM).
 pub const MIN_TEMPO: u16 = 20;
+/// Maximum allowed sheet tempo in beats per minute (BPM).
 pub const MAX_TEMPO: u16 = 300;
+/// Maximum length in bytes of a tag or section identifier.
 const MAX_IDENT_LEN: usize = 64;
+
+/// Supported `.mst` format version string.
+const SUPPORTED_VERSION: &str = "1";
+
+pub(crate) const HDR_MST: &str = "mst";
+pub(crate) const HDR_TITLE: &str = "title";
+pub(crate) const HDR_DESCRIPTION: &str = "description";
+pub(crate) const HDR_KIND: &str = "kind";
+pub(crate) const HDR_TAGS: &str = "tags";
+pub(crate) const HDR_TEMPO: &str = "tempo";
+pub(crate) const HDR_TIME: &str = "time";
+pub(crate) const HDR_PARTS: &str = "parts";
+pub(crate) const HDR_ORDER: &str = "order";
+
+/// Canonical order of `.mst` header keywords, used by both the parser and formatter.
+pub(crate) const HEADER_KEYWORDS: [&str; 9] = [
+    HDR_MST,
+    HDR_TITLE,
+    HDR_DESCRIPTION,
+    HDR_KIND,
+    HDR_TAGS,
+    HDR_TEMPO,
+    HDR_TIME,
+    HDR_PARTS,
+    HDR_ORDER,
+];
+
+/// Keyword opening a named section in timed sheets.
+pub(crate) const SECTION_KEYWORD: &str = "section";
+/// Token repeating the previous bar of a part in timed sheets.
+pub(crate) const REPEAT_BAR_SYMBOL: &str = "%";
+
+const KIND_MUSIC: &str = "music";
+const KIND_WIN: &str = "win";
+const KIND_EFFECT: &str = "effect";
 
 /// Sheet category declared by `kind`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,17 +71,17 @@ pub enum SheetKind {
 impl SheetKind {
     pub const fn as_str(self) -> &'static str {
         match self {
-            Self::Music => "music",
-            Self::Win => "win",
-            Self::Effect => "effect",
+            Self::Music => KIND_MUSIC,
+            Self::Win => KIND_WIN,
+            Self::Effect => KIND_EFFECT,
         }
     }
 
     pub(crate) fn from_str(s: &str) -> Option<Self> {
         match s {
-            "music" => Some(Self::Music),
-            "win" => Some(Self::Win),
-            "effect" => Some(Self::Effect),
+            KIND_MUSIC => Some(Self::Music),
+            KIND_WIN => Some(Self::Win),
+            KIND_EFFECT => Some(Self::Effect),
             _ => None,
         }
     }
@@ -90,10 +130,7 @@ pub(crate) struct ParsedHeaders {
 }
 
 pub(crate) fn is_header_keyword(word: &str) -> bool {
-    matches!(
-        word,
-        "mst" | "title" | "description" | "kind" | "tags" | "tempo" | "time" | "parts" | "order"
-    )
+    HEADER_KEYWORDS.contains(&word)
 }
 
 pub(crate) fn is_valid_ident(s: &str) -> bool {
@@ -161,7 +198,7 @@ fn parse_version(statements: &[Statement], problems: &mut Vec<Problem>) -> usize
         problems.push(Problem::new(first.line, 1, ProblemKind::MissingVersion));
         return 0;
     };
-    if head.as_word() != Some("mst") {
+    if head.as_word() != Some(HDR_MST) {
         problems.push(Problem::new(
             first.line,
             head.column,
@@ -179,7 +216,7 @@ fn parse_version(statements: &[Statement], problems: &mut Vec<Problem>) -> usize
     }
     let ver_tok = &first.tokens[1];
     match ver_tok.as_word() {
-        Some("1") => {}
+        Some(SUPPORTED_VERSION) => {}
         Some(other) => problems.push(Problem::new(
             ver_tok.line,
             ver_tok.column,

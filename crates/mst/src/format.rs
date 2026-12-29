@@ -1,21 +1,11 @@
 //! Canonical formatter for valid `.mst` music sheets.
 
-use crate::headers::is_header_keyword;
+use crate::headers::{HEADER_KEYWORDS, SECTION_KEYWORD, is_header_keyword};
 use crate::problems::Problem;
 use crate::tokens::{CommentedStatement, Token, TokenKind, tokenize_with_comments};
 
+/// Soft column width at which formatted timed part lines wrap onto a new line.
 const MAX_LINE_COLUMNS: usize = 100;
-const HEADER_ORDER: [&str; 9] = [
-    "mst",
-    "title",
-    "description",
-    "kind",
-    "tags",
-    "tempo",
-    "time",
-    "parts",
-    "order",
-];
 
 /// Formats valid `.mst` text canonically while preserving comments and item spellings.
 ///
@@ -52,7 +42,7 @@ pub fn format(text: &str) -> Result<String, Vec<Problem>> {
 }
 
 fn write_headers(header_stmts: &[CommentedStatement], out: &mut String) {
-    for key in HEADER_ORDER {
+    for key in HEADER_KEYWORDS {
         let Some(cs) = header_stmts
             .iter()
             .find(|cs| cs.stmt.tokens.first().and_then(Token::as_word) == Some(key))
@@ -78,7 +68,7 @@ fn write_body(
             .first()
             .and_then(Token::as_word)
             .unwrap_or("");
-        if first_word == "section" {
+        if first_word == SECTION_KEYWORD {
             out.push('\n');
             write_comments(&cs.leading_comments, out);
             write_spaced_tokens(&cs.stmt.tokens, out);
