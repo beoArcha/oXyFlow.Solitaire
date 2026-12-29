@@ -9,7 +9,7 @@ Exit criteria:
 - the reviews of the code and architecture, CI and CD, the interface, the games, the translations, and the site with the README are done (O-265 to O-270), and
   nothing they call a blocker is open;
 - the new site is online in all sixteen languages (O-271, O-272);
-- the tasks of phase 11, the phase of repairs after the release, are written and agreed (O-273);
+- the tasks of phase 11, the phase of repairs after the release and of the seasons of one language, are written and agreed (O-273);
 - a stable `v0.9.<patch>` is released (O-274).
 
 ## Map of the phase
@@ -26,7 +26,7 @@ flowchart TD
         O210["O-210<br/>time from one place"] ==> O230["O-230<br/>switch and tab"]
         O230 ==> O232["O-232<br/>font oXySol Symbols"]
         O233["O-233<br/>list of pictures, owner"] --> O232
-        O232 ==> S["25 seasons<br/>O-225, O-235 to O-258"]
+        O232 ==> S["9 international seasons<br/>O-225, O-235, O-236, O-239 to O-244"]
     end
     subgraph carlo["Monte Carlo"]
         O228["O-228<br/>safe saves"] --> O195["O-195<br/>Monte Carlo"]
@@ -57,7 +57,7 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, O-285 to O-288, P10-02, P10-04"]
+        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, O-285 to O-290, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>O-265 to O-269"]
@@ -76,11 +76,11 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
 
 | Line | Order |
 |---|---|
-| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-225, O-235 to O-258; O-234 beside it |
+| **Seasons (the longest)** | O-210 → O-230 → O-232 (also needs O-233) → O-225, O-235, O-236, O-239 to O-244; O-234 beside it; the sixteen of one language are in phase 11 (T-119) |
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
 | Site | P10-04 on its own |
-| Leftovers | O-286, O-287 and O-288 on their own; O-288 before the first season card with a back |
+| Leftovers | O-286, O-287, O-288, O-289 and O-290 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
@@ -209,7 +209,7 @@ A throwaway search over 200 random deals of each game, with all cards known and 
 - **Depends on:** O-195 (the pair rule)
 - **Files:** as in `docs/tech/architecture/games.md`, section 7, locales, tests
 - **Scope:** only what differs: another board, columns and four single cards, no stock and nothing to close.
-- **Pull requests:** **a** engine with a deal that puts no rank twice in a column, the same for the same seed on every system; **b** board, texts, rules page and scenario.
+- **Pull requests:** **a** (done, #952) engine with a deal that puts no rank twice in a column, the same for the same seed on every system; **b** board, texts, rules page and scenario.
 - **Acceptance:** 10,000 seeds deal without a rank twice in a column and without a deal that never ends; golden deal, playout, pictures.
 
 ### O-277 — The options of the Monte Carlo family
@@ -475,10 +475,11 @@ keys, mouse, colour and ASCII hold for each new control, and each shows its keys
 - **Files:** `assets/audio/music/menu_*.{mst,mid}`, `assets/audio/manifest.toml`
 - **Problem:** P9-83 lets the menu draw a piece from the genres that are on, but only the holiday genre has pieces of its own there. Whoever
   leaves that genre off still hears only "First Deal".
-- **Scope:** one piece for each of the other genres, one pull request each: **a** Pop, **b** Jazz, **c** Electro, **d** Calm. The rules of "Every
+- **Scope:** one piece for each of the other genres, one pull request each: **a** Pop, **b** Jazz, **c** Electro, **d** Calm.
+  Each piece carries the tag of its genre in the manifest, so the menu draws it only while that genre is on. The rules of "Every
   piece" (`phase-07.md`) hold, and each may be calmer than a piece for the game: it stands behind reading and choosing.
-- **Acceptance:** `mst check` passes; each sheet is reviewed before it is built; WAV files in both timbres for the owner; the PR
-  states the size change.
+- **Acceptance:** with only one of the four genres on, the menu plays the piece of that genre (a test for each); `mst check` passes; each sheet is
+  reviewed before it is built; WAV files in both timbres for the owner; the PR states the size change.
 
 ## Ready for another terminal (2026-12-23)
 
@@ -979,10 +980,10 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
 | Indonesian | Batik Day | 1 – 3 October | two batik patterns |
 | Japanese | Tanabata, because Hanami is international | 5 – 8 July | bamboo with wishes, star |
 
-- **Order of work:** Winter Holidays (O-235), Spooky Season (O-225) with Día de Muertos (O-236), Croissant Day (O-237), Independence Day (O-238), Midsummer
-  (O-239), then the others. Every season is made in the steps of "Every season"; an international one has twice the music and wins of one of a single language.
+- **Order of work:** Winter Holidays (O-235), Spooky Season (O-225) with Día de Muertos (O-236), Midsummer (O-239), then the other international ones. Those of one
+  language follow in phase 11 (`phase-11.md`, T-119), Croissant Day (O-237) and Independence Day (O-238) first. Every season is made in the steps of "Every season"; an international one has twice the music and wins of one of a single language.
 - **Done:** the owner confirmed the seasons on 2026-12-26 and their pictures on 2026-12-28.
-- **Acceptance:** the owner has confirmed both lists; each season has a card of its own (O-225, O-235 to O-258).
+- **Acceptance:** the owner has confirmed both lists; each season has a card of its own (O-225, O-235 to O-258; O-237, O-238 and O-245 to O-258 in `phase-11.md`).
 
 ### O-234 — The fonts install with the game, and go away again
 
@@ -1052,6 +1053,7 @@ only what is special to it.
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** it has its 8 pieces, 2 menu pieces, 2 themes, a card back and 2 wins already. Missing are 2 more wins, the variants of the back for both
   themes, and that the game draws its six pictures, which are in the fonts already.
+- **Progress:** sketches agreed (two chosen wins: *The Snowman's Bow* with Tchaikovsky's *March* from *The Nutcracker*, and *Skaters on the Pond* with Waldteufel's *Les Patineurs*); season pictures in Settings and Main Menu plus `*` card-back tile pushed on `feat/O-235-season-pictures`, and *The Snowman's Bow* win pushed on `feat/O-235-snowmans-bow` (no PRs yet); *Skaters on the Pond*, owner review pictures/WAVs and closing step remain.
 - **Acceptance:** as in "Every season".
 
 ### O-236 — Season: Día de Muertos
@@ -1064,30 +1066,6 @@ only what is special to it.
 - **Pictures:** sugar skull, marigold, candle, paper banner
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
 - **Special:** a season of its own that can be on together with Spooky Season (rules in O-233). It is made next to O-225, so that this case is tested.
-- **Acceptance:** as in "Every season".
-
-### O-237 — Season: Croissant Day
-
-- **Owner:** Medium
-- **Priority:** P3
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 9 – 11 November
-- **Pictures:** croissant, half a cloak, horseshoe
-- **Scope:** steps a to h of "Every season"; Polish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Special:** Saint Martin in Poznań, for charity and sweets.
-- **Acceptance:** as in "Every season".
-
-### O-238 — Season: Independence Day
-
-- **Owner:** Medium
-- **Priority:** P3
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 1 – 5 July
-- **Pictures:** flying saucer, alien, beam with a cow
-- **Scope:** steps a to h of "Every season"; English: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Special:** a joke without pathos: saucers, not flags. Nothing is taken from the film of that name.
 - **Acceptance:** as in "Every season".
 
 ### O-239 — Season: Midsummer: Midsommar and Noc Kupały
@@ -1156,162 +1134,6 @@ only what is special to it.
 - **Days:** 5 – 18 April
 - **Pictures:** bunny, painted egg, chick, basket
 - **Scope:** steps a to h of "Every season"; international: 8 pieces for the game, 2 for the menu, 4 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-245 — Season: Toreador
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 6 – 14 July
-- **Pictures:** bull, red cape, fan
-- **Scope:** steps a to h of "Every season"; Spanish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Special:** a comic one: the bull wins, and nobody is hurt.
-- **Acceptance:** as in "Every season".
-
-### O-246 — Season: Tulips
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 19 – 30 April
-- **Pictures:** tulip, windmill, clog
-- **Scope:** steps a to h of "Every season"; Dutch: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-247 — Season: Ratatouille
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 15 – 31 July
-- **Pictures:** aubergine, tomato, pot
-- **Scope:** steps a to h of "Every season"; French: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Special:** the dish; no rat as a cook.
-- **Acceptance:** as in "Every season".
-
-### O-248 — Season: Sunflowers
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 17 – 31 August
-- **Pictures:** sunflower, bee, seed
-- **Scope:** steps a to h of "Every season"; Ukrainian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-249 — Season: Cinnamon Bun Day
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 1 – 4 October
-- **Pictures:** cinnamon bun, coffee cup
-- **Scope:** steps a to h of "Every season"; Swedish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-250 — Season: Oktoberfest
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 19 September – 3 October
-- **Pictures:** pretzel, mug, gingerbread heart
-- **Scope:** steps a to h of "Every season"; German: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-251 — Season: Mărțișor
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 1 – 8 March
-- **Pictures:** red and white cord, snowdrop
-- **Scope:** steps a to h of "Every season"; Romanian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-252 — Season: Night of the Witches
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 28 – 30 April
-- **Pictures:** witch on a broom, cauldron
-- **Scope:** steps a to h of "Every season"; Czech: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-253 — Season: Mid-Autumn
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 15 – 30 September
-- **Pictures:** moon cake, full moon, jade rabbit
-- **Scope:** steps a to h of "Every season"; Chinese: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-254 — Season: Festa Junina
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 10 – 18 June
-- **Pictures:** bunting, straw hat, maize
-- **Scope:** steps a to h of "Every season"; Portuguese (Brazil): 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-255 — Season: Ferragosto
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 10 – 16 August
-- **Pictures:** ice cream, umbrella, watermelon
-- **Scope:** steps a to h of "Every season"; Italian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-256 — Season: Kites
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 20 – 24 April
-- **Pictures:** kite, bow of its tail
-- **Scope:** steps a to h of "Every season"; Turkish: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-257 — Season: Batik Day
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 1 – 3 October
-- **Pictures:** two batik patterns
-- **Scope:** steps a to h of "Every season"; Indonesian: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
-- **Acceptance:** as in "Every season".
-
-### O-258 — Season: Tanabata
-
-- **Owner:** Medium
-- **Priority:** P4
-- **Depends on:** O-230, O-232
-- **Files:** `assets/{audio,themes,cards}/**`, `crates/{audio,mst,tui}/src/**`, `locales/**`, `site/**`, `docs/tech/architecture/**`, tests
-- **Days:** 5 – 8 July
-- **Pictures:** bamboo with wishes, star
-- **Scope:** steps a to h of "Every season"; Japanese: 4 pieces for the game, 1 for the menu, 2 wins, 2 themes, 1 card back in both variants.
 - **Acceptance:** as in "Every season".
 
 ## Mouse (2026-12-26)
@@ -1467,6 +1289,28 @@ only what is special to it.
 - **Scope:** a folder that holds only `glyphs/` is skipped in silence; a folder with other files and without a `style.toml` still warns.
 - **Acceptance:** a build of `main` prints no such warning, and a test covers both cases.
 
+### O-289 — A build from source accepts a newer Rust and prints no warnings of Cargo
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-29.
+- **Depends on:** —
+- **Files:** `build/install.{sh,ps1}`, `build/README.md`, `Cargo.toml`, `Cargo.lock`
+- **Problem:** the install scripts ask for exactly the version of `rust-toolchain.toml` and refuse Rust 1.100. Cargo warns about four yanked crates and
+  about a field of the workspace that no package uses.
+- **Scope:** the version of `rust-toolchain.toml` is the lowest one that is accepted, compared as numbers; the yanked crates are updated; the
+  description of the program stands in one place.
+- **Acceptance:** 1.99.1, 1.100.0 and a nightly pass, 1.98.0 and 1.9.9 do not, in both scripts; `cargo build` prints neither warning.
+
+### O-290 — The language selector of the main menu names the way back
+
+- **Owner:** Small
+- **Priority:** P2. Owner request 2026-12-29.
+- **Depends on:** —
+- **Files:** `crates/tui/src/screens/main_menu/**`, `locales/*/menu.toml`, `docs/tech/architecture/tui.md`
+- **Problem:** the key line says `Tab Language` on the list, but on the language selector it does not say that Tab goes back.
+- **Scope:** `Tab Menu` in the key line of the selector, in all sixteen languages.
+- **Acceptance:** the line shows it exactly while the selector has the focus, and Tab does what it says, also with an offer on the screen.
+
 ## Reviews, the site and the end of the phase (2026-12-26)
 
 Owner request 2026-12-26. The reviews start when the cards they look at are done, and run side by side. Order: O-265 to O-269 → O-271 → O-270 → O-272 → O-273 → O-274.
@@ -1571,9 +1415,10 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Owner:** Large + User
 - **Priority:** P1
 - **Depends on:** O-265 to O-270
-- **Files:** `docs/task_list/phase-11.md` (new), `docs/task_list/README.md`, `docs/tech/decisions.md`
+- **Files:** `docs/task_list/phase-11.md`, `docs/task_list/README.md`, `docs/tech/decisions.md`
 - **Scope:** what the reviews found and what does not hold up the release becomes cards with files, steps and acceptance, in the form of this phase: parts a to n, a map
-  and an order. Added to it: the reports of players, a way to sort them, and what 0.9 leaves open. Phase 11 brings repairs and no new games.
+  and an order. Added to it: the reports of players, a way to sort them, and what 0.9 leaves open. Phase 11 brings repairs, the seasons of one language (T-119) and no new games. `phase-11.md` exists
+  already with those seasons; this card adds the rest.
 - **Acceptance:** no finding of a review is without a card, a repair or a refusal; the owner agreed to the list.
 
 ### O-274 — Stable 0.9 release that ends the phase
