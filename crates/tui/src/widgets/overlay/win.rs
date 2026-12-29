@@ -10,12 +10,12 @@ use ratatui::layout::{Alignment, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use super::dialog;
 #[cfg(any(test, feature = "dev"))]
 use super::dialog::Geometry;
-use super::dialog::{self, Button};
 use super::win_controls::{
-    draw_inline_button, draw_muted_wrapped, draw_slider_row, handle_mouse_controls,
-    handle_shortcuts, handle_slider_key, mute_always_label, mute_now_label, skip_label,
+    draw_muted_wrapped, draw_slider_row, handle_mouse_controls, handle_shortcuts,
+    handle_slider_key, key_line, mute_always_button, mute_now_button, skip_button, undo_note,
 };
 use super::win_layout::{WinLayout, layout_for, main_buttons};
 use crate::action::{Action, Nav, Screen};
@@ -25,12 +25,15 @@ use crate::i18n::t;
 use crate::layout::InterfaceSize;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::{Ground, button};
 use crate::widgets::focus::tab_forward;
+use crate::widgets::footer::FooterMap;
 
 pub use super::win_sound::WinState;
 
 /// Localization key of the win screen's title.
 pub(super) const WIN_TITLE_KEY: &str = "common.dialog.win_title";
+pub(super) const SAME_SEED_KEY: &str = "help.overlay.same_seed";
 
 /// The index of "New game".
 pub const NEW_GAME: usize = 0;
@@ -143,8 +146,13 @@ fn color_areas<'a>(
     }
 }
 
-/// Draws the win dialog over `area`.
-pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &ViewCtx<'_>) {
+/// Draws the win dialog over `area` and returns the mouse targets of its key line.
+pub(super) fn draw(
+    frame: &mut Frame,
+    area: Rect,
+    dialog: &WinDialog,
+    ctx: &ViewCtx<'_>,
+) -> FooterMap {
     let WinDialog { focus, win, .. } = dialog;
     let layout = layout_for(
         area,
@@ -155,6 +163,14 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
     dialog::draw_box(frame, &layout.geometry, &t(WIN_TITLE_KEY), ctx);
     dialog::draw_lines(frame, layout.text_rect, &layout.text_lines, ctx);
     draw_picture(frame, &layout, dialog, ctx);
+    let focus_on = |index: usize| {
+        if *focus == index {
+            button::Focus::Here
+        } else {
+            button::Focus::Elsewhere
+        }
+    };
+    let ground = Ground::Window;
     if win.sound_controls_active() {
         draw_slider_row(
             frame,
@@ -163,26 +179,28 @@ pub(super) fn draw(frame: &mut Frame, area: Rect, dialog: &WinDialog, ctx: &View
             *focus == WIN_SLIDER,
             ctx,
         );
-        let mute_now = Button::new(mute_now_label(win), *focus == MUTE_NOW);
-        let mute_always = Button::new(mute_always_label(win), *focus == MUTE_ALWAYS);
-        draw_inline_button(
-            frame,
-            layout.controls.mute_now,
-            &mute_now,
-            win.can_mute_now(),
-            ctx,
-        );
-        draw_inline_button(frame, layout.controls.mute_always, &mute_always, true, ctx);
+        let mute_now = mute_now_button(win);
+        let place = layout.controls.mute_now;
+        if win.can_mute_now() {
+            mute_now.draw(frame, place, focus_on(MUTE_NOW), ground, ctx);
+        } else {
+            mute_now.draw_unavailable(frame, place, ground, ctx);
+        }
+        let place = layout.controls.mute_always;
+        mute_always_button(win).draw(frame, place, focus_on(MUTE_ALWAYS), ground, ctx);
     }
-    if let Some(skip_rect) = layout.controls.skip {
-        let skip = Button::new(skip_label(), *focus == SKIP);
-        draw_inline_button(frame, skip_rect, &skip, true, ctx);
+    if let Some(place) = layout.controls.skip {
+        skip_button().draw(frame, place, focus_on(SKIP), ground, ctx);
     }
     if let (Some(rect), Some(reason)) = (layout.reason_rect, &layout.reason) {
         draw_muted_wrapped(frame, rect, reason, ctx);
     }
-    draw_muted_wrapped(frame, layout.footer_rect, &layout.footer, ctx);
     dialog::draw_buttons(frame, &layout.geometry, &main_buttons(*focus), ctx);
+    if let Some(note) = undo_note(win) {
+        draw_muted_wrapped(frame, layout.footer_rect, &note, ctx);
+        return FooterMap::default();
+    }
+    key_line(win, *focus).draw(frame, layout.footer_rect, ground, ctx)
 }
 
 fn press_main(index: usize) -> Effect {

@@ -125,19 +125,14 @@ best_moves = "Najmniej ruchów: {game}!"
 [rules]
 title = "Jak grać"
 title_from_help = "Pomoc {sep} Zasady"
-footer_game = "{left}/{right}: gra"
-footer_close = "{back}: zamknij"
+game = "Gra"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Klawisze"
 rules = "Zasady"
 command_line = "Wiersz poleceń"
-
-[command_line]
-footer_tab = "{key}: zakładka"
-footer_move = "{up}/{down}/{page_up}/{page_down}: przewijanie"
-footer_close = "{back}: zamknij"
+next = "Zakładka"
 
 [key]
 up = "Góra"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Dokowanie: {side} [{key}]"
+button = "Dokowanie: {side}"
+focus = "Fokus"
 side_centre = "na środku"
 side_right = "z prawej"
 side_left = "z lewej"
 too_narrow = "Dokowanie wymaga {width} kolumn. Zapamiętana strona: {side}."
-footer = "{dock} Dokowanie  {focus} Fokus"

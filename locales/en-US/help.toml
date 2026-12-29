@@ -125,19 +125,14 @@ best_moves = "Fewest moves for {game}!"
 [rules]
 title = "How to play"
 title_from_help = "Help {sep} Rules"
-footer_game = "{left}/{right}: game"
-footer_close = "{back}: close"
+game = "Game"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Keys"
 rules = "Rules"
 command_line = "Command line"
-
-[command_line]
-footer_tab = "{key}: next tab"
-footer_move = "{up}/{down}/{page_up}/{page_down}: scroll"
-footer_close = "{back}: close"
+next = "Next tab"
 
 [key]
 up = "Up"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Dock: {side} [{key}]"
+button = "Dock: {side}"
+focus = "Focus"
 side_centre = "center"
 side_right = "right"
 side_left = "left"
 too_narrow = "Docking needs {width} columns. Remembered side: {side}."
-footer = "{dock} Dock  {focus} Focus"

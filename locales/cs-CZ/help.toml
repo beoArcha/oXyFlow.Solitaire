@@ -125,19 +125,14 @@ best_moves = "Nejméně tahů ve hře {game}!"
 [rules]
 title = "Jak hrát"
 title_from_help = "Nápověda {sep} Pravidla"
-footer_game = "{left}/{right}: hra"
-footer_close = "{back}: zavřít"
+game = "Hra"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Klávesy"
 rules = "Pravidla"
 command_line = "Příkazový řádek"
-
-[command_line]
-footer_tab = "{key}: další karta"
-footer_move = "{up}/{down}/{page_up}/{page_down}: posunout"
-footer_close = "{back}: zavřít"
+next = "Další karta"
 
 [key]
 up = "Nahoru"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Ukotvit: {side} [{key}]"
+button = "Ukotvit: {side}"
+focus = "Zaměřit"
 side_centre = "střed"
 side_right = "vpravo"
 side_left = "vlevo"
 too_narrow = "Ukotvení potřebuje {width} sloupců. Zapamatovaná strana: {side}."
-footer = "{dock} Ukotvit  {focus} Zaměřit"

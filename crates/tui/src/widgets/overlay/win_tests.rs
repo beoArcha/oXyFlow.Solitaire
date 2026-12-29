@@ -215,9 +215,9 @@ fn non_color_focus_marks_every_win_control_distinctly() {
     let base = modal_with(true, AudioStatus::Ready, true, now);
     for (idx, marker_needle) in [
         (WIN_SLIDER, "► Win music"),
-        (MUTE_NOW, "► Mute now [x] ◄"),
-        (MUTE_ALWAYS, "► Mute always [Shift+X] ◄"),
-        (SKIP, "► Skip [Esc] ◄"),
+        (MUTE_NOW, "► x: Mute now ◄"),
+        (MUTE_ALWAYS, "► Shift+X: Mute always ◄"),
+        (SKIP, "► Esc: Skip ◄"),
         (NEW_GAME, "► New game ◄"),
     ] {
         let mut modal = base.clone();
@@ -239,8 +239,8 @@ fn no_dead_sound_keys_appear_in_footer_when_sound_off_or_unavailable() {
         modal_with(false, AudioStatus::NotBuilt, true, now),
     ] {
         let (text, _) = render_win(&modal, true, Locale::EnUs, now);
-        assert!(!text.contains("+/-: volume"), "{text}");
-        assert!(text.contains("Esc: close"), "{text}");
+        assert!(!text.contains("+/-: Volume"), "{text}");
+        assert!(text.contains("Esc: Close"), "{text}");
     }
 }
 
@@ -265,6 +265,35 @@ fn geometry_and_buttons_stay_fixed_across_animation_end_and_mute_now() {
     let geom_muted = geometry_for(area, &modal, InterfaceSize::default());
     assert_eq!(geom_start.frame, geom_muted.frame);
     assert_eq!(geom_start.buttons, geom_muted.buttons);
+}
+
+#[test]
+fn mute_now_takes_clicks_only_on_the_cells_it_is_drawn_in() {
+    let now = Instant::now();
+    for locale in Locale::offered() {
+        i18n::set_locale(locale);
+        for muted in [false, true] {
+            let mut modal = modal_with(true, AudioStatus::Ready, true, now);
+            if muted {
+                handle(
+                    &mut modal,
+                    &KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE),
+                    None,
+                );
+            }
+            let (_, _, buffer) = render_win_full(&modal, true, locale, now, ThemeId::Dark);
+            let Modal::Win(dialog) = &modal else {
+                panic!("win window");
+            };
+            let place = layout_for(buffer.area, dialog, true, InterfaceSize::default())
+                .controls
+                .mute_now;
+            let edges = [place.x, place.right() - 1].map(|x| buffer[(x, place.y)].symbol());
+            let frame = if muted { ["(", ")"] } else { ["[", "]"] };
+            assert_eq!(edges, frame, "{} muted={muted}", locale.id());
+        }
+    }
+    i18n::set_locale(Locale::EnUs);
 }
 
 #[test]
@@ -308,7 +337,7 @@ fn dialog_width_in_en_and_pl_is_compact() {
         ] {
             let geom = geometry_for(Rect::new(0, 0, 100, 30), &modal, InterfaceSize::default());
             assert!(
-                geom.frame.width <= 75,
+                geom.frame.width <= 78,
                 "{locale:?} {name} width was {}",
                 geom.frame.width
             );
@@ -336,11 +365,11 @@ fn without_sound_no_sound_controls_are_shown_shaped_or_keyed() {
             "{status:?}: {text}"
         );
         assert!(
-            !text.contains(&*t("common.dialog.win_mute_now_plain")),
+            !text.contains(&*t("common.dialog.win_mute_now")),
             "{status:?}: {text}"
         );
         assert!(
-            !text.contains(&*t("common.dialog.win_mute_always_plain")),
+            !text.contains(&*t("common.dialog.win_mute_always")),
             "{status:?}: {text}"
         );
         let reason = reason_key
@@ -413,7 +442,8 @@ fn undo_on_the_win_screen_says_why_nothing_is_undone_until_the_next_key() {
     handle(&mut modal, &tab, action_for_key(&tab));
     let (text, _) = render_win(&modal, true, Locale::EnUs, now);
     assert!(!text.contains(&note), "{text}");
-    assert!(text.contains("Esc: skip"), "{text}");
+    assert!(text.contains("+/-: Volume"), "{text}");
+    assert!(text.contains("[ Esc: Skip ]"), "{text}");
     i18n::set_locale(Locale::EnUs);
 }
 

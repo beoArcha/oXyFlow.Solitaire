@@ -125,19 +125,14 @@ best_moves = "Minsta antal drag för {game}!"
 [rules]
 title = "Så spelar du"
 title_from_help = "Hjälp {sep} Regler"
-footer_game = "{left}/{right}: spel"
-footer_close = "{back}: stäng"
+game = "Spel"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Tangenter"
 rules = "Regler"
 command_line = "Kommandoraden"
-
-[command_line]
-footer_tab = "{key}: nästa flik"
-footer_move = "{up}/{down}/{page_up}/{page_down}: bläddra"
-footer_close = "{back}: stäng"
+next = "Nästa flik"
 
 [key]
 up = "Upp"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Fäst: {side} [{key}]"
+button = "Fäst: {side}"
+focus = "Fokus"
 side_centre = "mitten"
 side_right = "höger"
 side_left = "vänster"
 too_narrow = "Att fästa kräver {width} kolumner. Sparad sida: {side}."
-footer = "{dock} Fäst  {focus} Fokus"

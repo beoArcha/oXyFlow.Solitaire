@@ -198,7 +198,7 @@ fn device_coming_back_restores_slider_and_always_reachability() {
     app.handle(Input::Tick, now);
 
     assert!(focus_needle(&mut app, now, "► Win music"));
-    assert!(focus_needle(&mut app, now, "► Mute always [Shift+X] ◄"));
+    assert!(focus_needle(&mut app, now, "► Shift+X: Mute always ◄"));
     assert!(!focus_needle(&mut app, now, "► Mute now"));
     type_ch(&mut app, now, 'X');
     assert!(!app.settings().audio.win_music.enabled);
@@ -215,7 +215,7 @@ fn switching_win_channel_off_on_slider_stops_audio_and_keeps_muted_now_on_re_ena
     press(&mut app, now, KeyCode::Enter);
     assert!(app.settings().audio.win_music.enabled);
     let after = draw_text(&mut app);
-    assert!(after.contains("Muted now") && !after.contains("Mute now [x]"));
+    assert!(after.contains("Muted now") && !after.contains("x: Mute now"));
 
     let (mut app, _, _, stopped, now) = setup(AudioStatus::Ready);
     open_win(&mut app, now, AudioStatus::Ready);
@@ -233,7 +233,7 @@ fn unavailable_audio_and_mute_now_behave_as_specified() {
     let (mut app, storage, _, stopped, now) = setup(AudioStatus::Ready);
     open_win(&mut app, now, AudioStatus::Ready);
     let before = app.settings().audio.win_music;
-    let (x, y) = find_in(&draw_text(&mut app), "Mute now [x]");
+    let (x, y) = find_in(&draw_text(&mut app), "x: Mute now");
     click(&mut app, now, x, y);
     assert_eq!(*stopped.borrow(), vec![AudioChannel::WinMusic]);
     assert_eq!(app.settings().audio.win_music, before);

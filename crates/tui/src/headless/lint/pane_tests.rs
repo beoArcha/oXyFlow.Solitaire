@@ -15,6 +15,7 @@ use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::game_ui::family_ui;
 use crate::glyphs::Glyphs;
+use crate::i18n::{Locale, set_locale};
 use crate::layout::{BoardGeometry, InterfaceSize, Room, compute_for_scale};
 use crate::screens::ViewCtx;
 use crate::settings::{AuraStyle, DockSide, GlyphMode, Settings};
@@ -26,7 +27,7 @@ use crate::widgets::footer::{self, Segment};
 use crate::widgets::guide::{self, Guide};
 use crate::widgets::moves::{self, MoveEntry};
 use crate::widgets::overlay::HelpWindow;
-use crate::widgets::overlay::dock::{DockState, dock_view};
+use crate::widgets::overlay::dock::{self, DockState, dock_view};
 use crate::widgets::pile::{CardPos, Marks};
 
 const VIEWPORT: Rect = Rect::new(0, 0, 200, 60);
@@ -228,7 +229,7 @@ fn cut_on_row(warnings: &[LayoutWarning], row: u16) -> bool {
 
 #[test]
 fn docked_help_reports_a_footer_cut_by_its_close_button() {
-    let narrow = docked_help(18, false);
+    let narrow = docked_help(15, false);
     let wide = docked_help(60, false);
 
     assert!(cut_on_row(&narrow, VIEWPORT.height - 2), "{narrow:?}");
@@ -237,11 +238,30 @@ fn docked_help_reports_a_footer_cut_by_its_close_button() {
 
 #[test]
 fn a_docked_title_may_be_shortened_but_not_squeezed_out() {
-    let shortened = docked_help(19, true);
-    let squeezed = docked_help(18, true);
+    let shortened = docked_help(22, true);
+    let squeezed = docked_help(21, true);
 
     assert!(!cut_on_row(&shortened, 0), "{shortened:?}");
     assert!(cut_on_row(&squeezed, 0), "{squeezed:?}");
+}
+
+#[test]
+fn the_narrowest_docked_help_is_clean_in_every_language() {
+    let mut reported = Vec::new();
+    for locale in Locale::offered() {
+        set_locale(locale);
+        for focused in [false, true] {
+            for warning in docked_help(dock::MIN_WIDTH, focused) {
+                reported.push(format!(
+                    "{} focused={focused}: {}",
+                    locale.id(),
+                    warning.message
+                ));
+            }
+        }
+    }
+    set_locale(Locale::EnUs);
+    assert!(reported.is_empty(), "{reported:#?}");
 }
 
 #[test]

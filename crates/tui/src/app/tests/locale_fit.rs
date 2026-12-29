@@ -21,7 +21,7 @@ use crate::test_support::{
     Harness, TRUE_COLOR, buffer_lines, close_label, contains_wrapped, slice_cells,
 };
 use crate::text;
-use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
+use crate::widgets::controls::keys::{CHOOSE_KEY, SCROLL_KEY, keyed, labelled};
 use crate::widgets::overlay::guide_window;
 
 const WIDTH: u16 = 100;
@@ -402,17 +402,13 @@ fn check_guide_window(locale: Locale, failures: &mut Vec<String>) {
     }
     let goal = t(variant_ui(Variant::Klondike(DrawCount::One)).goal_key);
     expect(failures, &context, &drawn, &goal);
-    let scroll = t_keys("board.guide.window_scroll");
-    let close = tf(
-        "board.guide.window_close",
-        &[
-            (
-                "key",
-                &primary_key(crate::action::BoardCommand::Guide).unwrap_or_default(),
-            ),
-            ("back", &primary_key(Nav::Back).unwrap_or_default()),
-        ],
+    let scroll = labelled(
+        &[Nav::Up, Nav::Down]
+            .map(|nav| primary_key(nav).unwrap_or_default())
+            .join("/"),
+        &t(SCROLL_KEY),
     );
+    let close = keyed(Nav::Select, &t("menu.footer.close"));
     let lines = buffer_lines(h.terminal.backend().buffer());
     let full = lines.join("\n");
     expect(failures, &context, &full, &t("board.guide.window_title"));

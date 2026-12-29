@@ -125,19 +125,14 @@ best_moves = "Minste zetten voor {game}!"
 [rules]
 title = "Spelregels"
 title_from_help = "Help {sep} Regels"
-footer_game = "{left}/{right}: spel"
-footer_close = "{back}: sluiten"
+game = "Spel"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Toetsen"
 rules = "Regels"
 command_line = "Opdrachtregel"
-
-[command_line]
-footer_tab = "{key}: tab"
-footer_move = "{up}/{down}/{page_up}/{page_down}: scrollen"
-footer_close = "{back}: sluiten"
+next = "Volgende tab"
 
 [key]
 up = "Omhoog"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Vastzetten: {side} [{key}]"
+button = "Vastzetten: {side}"
+focus = "Focus"
 side_centre = "midden"
 side_right = "rechts"
 side_left = "links"
 too_narrow = "Vastzetten vereist {width} kolommen. Onthouden kant: {side}."
-footer = "{dock} Vastzetten  {focus} Focus"

@@ -238,8 +238,6 @@ merci_used = "Merci folosit"
 [guide]
 title = "Ghid ({key}: ascunde)"
 window_title = "Ghid"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: derulează"
-window_close = "{key}/{back}: închide"
 game_title = "Joc"
 goal_title = "Scop"
 keys_title = "Taste"

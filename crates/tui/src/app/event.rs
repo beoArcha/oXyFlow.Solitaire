@@ -306,11 +306,15 @@ impl App {
             )
     }
 
-    /// The footer button under `cell`: the modal's while a modal takes the keys, else the active
-    /// screen's.
+    /// The footer button under `cell`: the modal's, or the active screen's when no modal takes the
+    /// keys. The key line of a docked window answers beside a board that has the keys, too.
     fn footer_action_at(&self, cell: (u16, u16)) -> Option<Action> {
-        if self.modal.is_some() && self.modal_takes_keys() {
-            return self.modal_footer.action_at(cell);
+        let on_modal = self
+            .modal
+            .as_ref()
+            .and_then(|_| self.modal_footer.action_at(cell));
+        if on_modal.is_some() || self.modal_takes_keys() {
+            return on_modal;
         }
         self.active().footer_action_at(cell)
     }

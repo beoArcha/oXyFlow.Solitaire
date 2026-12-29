@@ -10,7 +10,7 @@ use ratatui::widgets::Paragraph;
 
 use super::dialog::{self, Button, Geometry};
 use super::help_keys::HelpKeys;
-use super::tabs::{self, HelpTab, draw_footer_buttons, draw_top_tabs, help_footer_segments};
+use super::tabs::{self, HelpTab, Shown, draw_keys, draw_top_tabs, help_keys};
 use crate::action::{Action, BoardCommand, HelpGroup, Nav, Screen};
 use crate::i18n::t;
 use crate::input::{Binding, KEY_TABLE, KeySpec};
@@ -295,7 +295,7 @@ impl Columns {
     }
 }
 
-/// The Close button every help-window tab and the guide window share; it has the focus.
+/// The Close button every help-window tab shares; it has the focus.
 pub(crate) fn buttons() -> Vec<Button> {
     vec![close_button(true)]
 }
@@ -346,7 +346,7 @@ fn sizing_width_for_scale(scale: &Scale) -> u16 {
 /// it, and the box is still limited to the terminal. A test recomputes these from the
 /// catalogs and pins them, so a longer translation fails the test instead of narrowing
 /// the window.
-const COMMON_WIDTHS: [u16; InterfaceSize::ALL.len()] = [99, 102, 106, 110];
+const COMMON_WIDTHS: [u16; InterfaceSize::ALL.len()] = [98, 102, 106, 110];
 
 fn common_width_for_scale(scale: &Scale) -> u16 {
     let index = InterfaceSize::ALL
@@ -463,11 +463,16 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &HelpKeys, ctx: &ViewCtx<'_>) 
     );
     scrollbar::draw(frame, scrollbar::track_of(text), state.metrics(), ctx);
     draw_rule(frame, rule, ctx);
-    let buttons_drawn = draw_footer_buttons(
+    let lines_shown = Shown {
+        from: first + 1,
+        to: first + shown,
+        total,
+    };
+    let buttons_drawn = draw_keys(
         frame,
         footer,
-        &help_footer_segments(false),
-        (first + 1, first + shown, total),
+        help_keys(false, lines_shown),
+        lines_shown,
         ctx,
     );
     dialog::draw_buttons(frame, &geometry, &buttons(), ctx);

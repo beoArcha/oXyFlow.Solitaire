@@ -125,19 +125,14 @@ best_moves = "Meno mosse per {game}!"
 [rules]
 title = "Come giocare"
 title_from_help = "Aiuto {sep} Regole"
-footer_game = "{left}/{right}: gioco"
-footer_close = "{back}: chiudi"
+game = "Gioco"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Tasti"
 rules = "Regole"
 command_line = "Riga di comando"
-
-[command_line]
-footer_tab = "{key}: scheda"
-footer_move = "{up}/{down}/{page_up}/{page_down}: scorri"
-footer_close = "{back}: chiudi"
+next = "Scheda"
 
 [key]
 up = "Su"
@@ -157,9 +152,9 @@ home = "Inizio"
 end = "Fine"
 
 [dock]
-button = "Ancora: {side} [{key}]"
+button = "Ancora: {side}"
+focus = "Focus"
 side_centre = "centro"
 side_right = "destra"
 side_left = "sinistra"
 too_narrow = "L'ancoraggio richiede {width} colonne. Lato memorizzato: {side}."
-footer = "{dock} Ancora  {focus} Focus"

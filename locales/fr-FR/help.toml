@@ -125,19 +125,14 @@ best_moves = "Moins de coups pour {game} !"
 [rules]
 title = "Comment jouer"
 title_from_help = "Aide {sep} Règles"
-footer_game = "{left}/{right} : jeu"
-footer_close = "{back} : fermer"
+game = "Jeu"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Touches"
 rules = "Règles"
 command_line = "Ligne de commande"
-
-[command_line]
-footer_tab = "{key} : onglet suivant"
-footer_move = "{up}/{down}/{page_up}/{page_down} : défiler"
-footer_close = "{back} : fermer"
+next = "Onglet suivant"
 
 [key]
 up = "Haut"
@@ -157,9 +152,9 @@ home = "Début"
 end = "Fin"
 
 [dock]
-button = "Ancrage : {side} [{key}]"
+button = "Ancrage : {side}"
+focus = "Focus"
 side_centre = "centre"
 side_right = "droite"
 side_left = "gauche"
 too_narrow = "L'ancrage nécessite {width} colonnes. Côté mémorisé : {side}."
-footer = "{dock} Ancrage  {focus} Focus"

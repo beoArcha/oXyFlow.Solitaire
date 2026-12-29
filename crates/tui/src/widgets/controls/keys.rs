@@ -5,10 +5,12 @@ use std::ops::Range;
 
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
+use ratatui::text::Line;
+use ratatui::widgets::Paragraph;
 
 use super::Ground;
 use super::button::row_width;
-use crate::action::{Action, Nav};
+use crate::action::Action;
 use crate::i18n::tf;
 use crate::input::primary_key;
 use crate::text::columns_of;
@@ -18,10 +20,16 @@ use crate::widgets::footer::{self, FooterMap, SEGMENT_GAP, Segment};
 
 /// Label of the keys that move the choice in a list.
 pub const CHOOSE_KEY: &str = "common.keys.choose";
+/// Label of the keys that scroll a text.
+pub const SCROLL_KEY: &str = "common.keys.scroll";
+/// Label of the keys that change a volume.
+pub const VOLUME_KEY: &str = "common.keys.volume";
 
 const HINT_KEY: &str = "common.keys.hint";
 /// Stands between the names of keys that share one label.
 const KEY_SEPARATOR: &str = "/";
+/// Least columns between a key line and the note beside it.
+const NOTE_GAP_COLUMNS: u16 = 2;
 
 /// `keys: label`, with the punctuation of the language.
 pub fn labelled(keys: &str, label: &str) -> String {
@@ -49,6 +57,14 @@ pub(super) fn names<A: Into<Action> + Copy>(actions: &[A]) -> Option<String> {
     (!names.is_empty()).then(|| names.join(KEY_SEPARATOR))
 }
 
+/// Columns that `note` takes from the row of a key line, the gap before it included.
+pub fn note_columns(note: &str) -> u16 {
+    match columns_of(note) {
+        0 => 0,
+        columns => columns.saturating_add(NOTE_GAP_COLUMNS),
+    }
+}
+
 /// The keys that work now and that no button on the same screen or window names.
 #[derive(Debug, Default)]
 pub struct KeyLine {
@@ -64,7 +80,7 @@ impl KeyLine {
     }
 
     /// Adds keys that share one label. They differ in what they do, so a click does nothing.
-    pub fn several(self, actions: &[Nav], label: &str) -> Self {
+    pub fn several<A: Into<Action> + Copy>(self, actions: &[A], label: &str) -> Self {
         self.push(names(actions), label, None)
     }
 
@@ -101,8 +117,28 @@ impl KeyLine {
         ground: Ground,
         ctx: &ViewCtx<'_>,
     ) -> FooterMap {
-        let segments = footer::fit_row(self.entries, self.droppable, row.width, SEGMENT_GAP);
+        self.draw_beside(frame, row, "", ground, ctx)
+    }
+
+    /// Draws the line in `row` with `note` at the right end. The line is centred in the whole row
+    /// while both fit and moves left otherwise. Returns its mouse targets.
+    pub fn draw_beside(
+        self,
+        frame: &mut Frame,
+        row: Rect,
+        note: &str,
+        ground: Ground,
+        ctx: &ViewCtx<'_>,
+    ) -> FooterMap {
         let base = ctx.theme.style(Token::TextMuted, ground.token());
-        footer::draw(frame, row, &segments, Alignment::Center, base, ctx)
+        let right = Paragraph::new(Line::styled(note, base)).alignment(Alignment::Right);
+        frame.render_widget(right, row);
+        let room = row.width.saturating_sub(note_columns(note));
+        let segments = footer::fit_row(self.entries, self.droppable, room, SEGMENT_GAP);
+        let width: u16 = segments.iter().map(|part| columns_of(&part.text)).sum();
+        let centred = row.width.saturating_sub(width) / 2;
+        let left = centred.min(room.saturating_sub(width));
+        let place = Rect::new(row.x + left, row.y, room - left, row.height);
+        footer::draw(frame, place, &segments, Alignment::Left, base, ctx)
     }
 }

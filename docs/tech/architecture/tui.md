@@ -324,10 +324,9 @@ ASCII) directly before its label and, for buttons, bold reverse video (`Theme::f
 
 ### Key lines, buttons and headings (`widgets/controls/`)
 
-One form for each part, drawn by one widget. The quick options, the possible moves, the player window, the pause, every question and
-the statistics screen are drawn from these parts, and so are the title and the buttons of every box of `dialog.rs`. The key lines of
-the help, the guide and the win window and the other screens still have older forms, which the sections about them describe, and take
-these rules when they are converted; nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
+One form for each part, drawn by one widget. Every window and every question is drawn from these parts, and so is the statistics
+screen. The key lines of the other screens still have older forms, which the sections about them describe, and take these rules when
+they are converted; nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
 
 | Part | Form | Drawn by |
 |---|---|---|
@@ -342,8 +341,8 @@ these rules when they are converted; nothing new is drawn in an older form. The 
 
 1. A key has one spelling: the name the key table gives it (`KeySpec::display`). A letter that needs Shift is `Shift+R`, never
    `R`. A key line and a button never take the name of a key from a locale text.
-2. Arrows are words, alone and in combinations (`Up`, `Shift+Up`), because `►` and `◄` mean the focus. `KeySpec::display`
-   still gives signs for `Shift+Up` and `Shift+Down`; the first converted part that names them changes that.
+2. Arrows are words, because `►` and `◄` mean the focus. Only the list of keys in the help writes `Shift+↑` and `Shift+↓` with
+   signs, because words would make the window wider than the smallest screen. No key line and no button names these two.
 3. The punctuation between key and label comes from `common.keys.hint`, so French keeps its space before the colon. A label starts
    with a capital letter in the languages that have them.
 4. Key names have the accent color, labels the muted one; three spaces stand between two entries. The colon and the spaces keep
@@ -359,15 +358,16 @@ these rules when they are converted; nothing new is drawn in an older form. The 
 8. The order is: moving the choice, changing the value, moving the focus (`Tab`), `Enter`, other actions, help. A line that is
    too narrow drops the hints for moving first, from the left (`KeyLine::may_drop`). `Enter`, the way back and other actions
    never go, and they fit at 100 columns in all languages.
-9. A version, a notice or a scroll position may share the row of the key line. It is muted text at the right end, never in the key
-   style. The key line stays centred in the whole row while both fit, then moves left, then drops entries by rule 8. A notice
+9. A version, a notice or a scroll position may share the row of the key line (`KeyLine::draw_beside`). It is muted text at the
+   right end, never in the key style. The key line stays centred in the whole row while both fit, then moves left, then drops
+   entries by rule 8. The hint for scrolling names `Up/Down` only, so that it fits; the help lists the other scrolling keys. A notice
    that needs the whole row replaces the key line while it shows.
 
 **Buttons**
 
 10. Square brackets with a space inside are a button. Without the space they mark a value (`[On]`, an active tab) or a control of
-    one sign (`[♪]`, `[-]`). The Close button of the possible moves names two keys, `[ v/Esc: Close ]`, because the key that opened
-    the window closes it too.
+    one sign (`[♪]`, `[-]`). The Close button of the guide window and of the possible moves names two keys,
+    `[ g/Esc: Close ]` and `[ v/Esc: Close ]`, because the key that opened the window closes it too.
 11. A button is as wide with the focus as without it, and its whole width, frame included, is its mouse target. In a window a
     free column stands between the buttons and the border.
 12. Buttons that do not fit in one row take two, three of them in the first. A word is not shortened to save the second row.
@@ -378,8 +378,10 @@ these rules when they are converted; nothing new is drawn in an older form. The 
 15. A row with a key of its own shows it as a button does, without the frame: `t: Sound style`. The row takes the focus as a row
     and is not a button.
 16. A button that cannot be used now is `( label )` in muted text, without its key and as wide as when it can be used. The focus skips
-    it and it is no mouse target. Previous and Next of the player are not such buttons: at an end of the list they keep their form and
-    their focus and answer with a refusal, because one step back they work again and the focus must not jump away from the hand.
+    it, and a click on its text only tells why and changes nothing: Mute now refuses, and the dock button shows the width that
+    docking needs. The free cells beside the text are no mouse target. Previous and Next of the player are not such buttons: at an
+    end of the list they keep their form and their focus and answer with a refusal, because one step back they work again and the
+    focus must not jump away from the hand.
 
 **Headings**
 
@@ -393,13 +395,13 @@ these rules when they are converted; nothing new is drawn in an older form. The 
 20. The focused element there keeps its marker (`► ◄` on a button) and loses the reverse video, so one element at most looks
     focused. The same holds beside a docked window that has the keys.
 21. The title of the docked help stands at the left end of the top border like the title of a window. It is in reverse video while
-    the window has the focus. Its footer is a key line at the left, with the Close button at the right end of the same row; the
-    scroll position has the row above.
+    the window has the focus. Its key line shares a row with the scroll position by rule 9, and the Close button stands at the
+    right end of the row below, because one row of 28 columns does not hold both in every language.
 
 `accessibility_tests/one_form.rs` checks rules 1, 6 and 7 and the frames of the buttons on the converted places in every
 language at 100 x 30, `accessibility_tests/footer.rs` rule 13, `app/covered_keys_tests.rs` rules 19 and 20, and
-`widgets/controls/tests.rs` the forms themselves. Rules 2, 9, 16 and 21 have no converted place yet; the widget gets what they need
-together with the first one.
+`widgets/controls/tests.rs` the forms themselves. `widgets/overlay/footer_tests.rs` checks rule 9 and
+`dock/hint_tests.rs` rule 21.
 
 ## Menus and help
 
@@ -407,7 +409,7 @@ together with the first one.
 
 Only the help window (`Modal::Help`, `HowToPlay`, `CommandLine`, with its
 tabs) docks; the Guide window and the confirm, pause, win and alert dialogs stay centred. `d` cycles the
-placement centre → right → left, also by a click on the placement button on the top border (`Dock: <side>`);
+placement centre → right → left, and so does a click on the placement button on the top border (`[ d: Dock: <side> ]`);
 the choice is `Settings::help_dock`, saved at once. A docked window is a column at full
 height, `overlay::dock::split_for`: its width is the room beyond the board's minimum width (`BOARD_MIN_WIDTH`),
 between the active `DockScale`'s `min_width` and `max_width` (30 and 60 columns at the default `M` step; the
@@ -415,9 +417,10 @@ minimum is at least 30 columns at every step, so the footer fits whole), and
 the rest of the screen (the board) draws beside it. Below the width that step needs for docking (the board's
 minimum width plus its dock `min_width`; 130 columns at
 `M`) it stays centred and a note names the remembered side and that width, taken from the scale
-table, never from the translated text. Its footer row keeps one free cell at each border, a scroll-position
-row above the footer shows the visible range while the text scrolls, and below the docking width the
-placement button in the centred title marks its key unavailable with parentheses instead of brackets. Its title shortens with the ellipsis of the glyph set
+table, never from the translated text. Its footer row keeps one free cell at each border, the row above it holds the
+key line (`F6: Focus`, a mouse target also while the board has the keys) and the visible range while the text scrolls, and
+below the docking width the placement button in the centred title has the form of a button that cannot be used, `( Dock: <side> )`: a
+click on it shows the note and leaves the choice as it is, while `d` still changes the remembered side. Its title shortens with the ellipsis of the glyph set
 (`text.rs::clip_end`) before it reaches the placement button, keeping one border cell
 between the title and the button, which stays whole. Its text is word-wrapped and scrolls by wrapped lines (`dock/dock_view.rs`); the
 scroll is kept as an anchor instead of a line number (`widgets/overlay/scroll_anchor.rs`): the number of non-blank
@@ -437,12 +440,11 @@ draws no card focus and no focused entry of the possible moves panel; its cursor
 run stay marked and show their focus again with F6 (P8-66). The wheel and clicks over the window go to it, and a left press over it gives it the focus, which the wheel
 and a pointer passing over it do not. Drags and the release belong to the side of the left press they follow, so a card let go
 over the window goes back to its pile and a held scroll thumb follows the pointer past its edge; the arrows
-of its tab and game rows and its Close button are clickable. Focus shows without colour: the title carries
-a marker and reversed text. While the board keeps the keys, the docked border uses `Token::Border` and `Esc: Close` uses
-`Token::Accent` without bold or reverse; both switch to focus styling (`Token::BorderFocus` and `focused_button()`) only
-when `F6` or a click focuses the window. When the padded footer is too narrow for both hints beside `Esc: Close` (such as
-at 130 columns), it drops `d Dock` and keeps `F6 Focus`, because nothing else in the window names the focus key while the
-placement button still shows the dock key.
+of its tab and game rows and its Close button are clickable. Focus shows without colour: the title is in
+reverse video and the Close button is `► Esc: Close ◄`. While the board keeps the keys, the docked border uses `Token::Border`
+and the button is `[ Esc: Close ]`; both switch to focus styling (`Token::BorderFocus` and `focused_button()`) only
+when `F6` or a click focuses the window. Where the placement button would leave the title no room for the name of the window,
+it shows its key and the side alone, `[ d: right ]`.
 
 ### Language selector (P3-37)
 
@@ -516,8 +518,8 @@ the text, exactly as the shared footer says. The active main tab and the selecte
 the active-tab style (`Theme::active_tab`: accent on surface, bold and underlined); a focused button is framed by
 `▶ ◄` (`>` `<` in ASCII) in the focused-button style (`Theme::focused_button`: bold reverse video), so the two
 never look alike, with or without colour.
-*Close and scroll bar (O-23):* the Close button of every tab and of the guide window reads `Esc: Close`
-(`help::close_button`). Every scrolling window (the tabs of Help, centred and docked, and the guide window) draws a vertical
+*Close and scroll bar (O-23):* the Close button of every tab reads `Esc: Close` (`help::close_button`) and
+that of the guide window `g/Esc: Close` (`help::close_button_of`). Every scrolling window (the tabs of Help, centred and docked, and the guide window) draws a vertical
 scroll bar (`widgets/scrollbar.rs`) in the last column inside the frame, from `Glyphs::scroll_track` and
 `scroll_thumb` (`░ █`, ASCII `: #`), only while the text is longer than the view; the thumb's length is the visible
 share and its place the position. A click on the track above or below the thumb pages up or down, dragging the thumb

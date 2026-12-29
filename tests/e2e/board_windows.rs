@@ -84,7 +84,7 @@ fn j_ovl_01_the_guide_stops_the_clock_until_it_is_closed() {
         |h| h.press(KeyCode::Esc),
         |h| h.press(KeyCode::Enter),
         |h| h.click_on("Esc: Close"),
-        |h| h.click_on("g/Esc: close"),
+        |h| h.click_on("Enter: Close"),
     ];
     for close in closes {
         let folder = folder();

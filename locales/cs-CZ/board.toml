@@ -238,8 +238,6 @@ merci_used = "Merci použito"
 [guide]
 title = "Průvodce ({key}: skrýt)"
 window_title = "Průvodce"
-window_scroll = "{up}/{down}/{page_up}/{page_down}: posunout"
-window_close = "{key}/{back}: zavřít"
 game_title = "Hra"
 goal_title = "Cíl hry"
 keys_title = "Klávesy"

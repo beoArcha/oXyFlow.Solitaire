@@ -125,19 +125,14 @@ best_moves = "Найменше ходів для {game}!"
 [rules]
 title = "Як грати"
 title_from_help = "Довідка {sep} Правила"
-footer_game = "{left}/{right}: гра"
-footer_close = "{back}: закрити"
+game = "Гра"
 position = "{from}-{to} / {total}"
 
 [tab]
 keys = "Клавіші"
 rules = "Правила"
 command_line = "Командний рядок"
-
-[command_line]
-footer_tab = "{key}: вкладка"
-footer_move = "{up}/{down}/{page_up}/{page_down}: рух"
-footer_close = "{back}: закрити"
+next = "Вкладка"
 
 [key]
 up = "Вгору"
@@ -157,9 +152,9 @@ home = "Home"
 end = "End"
 
 [dock]
-button = "Прикріпити: {side} [{key}]"
+button = "Прикріпити: {side}"
+focus = "Фокус"
 side_centre = "по центру"
 side_right = "праворуч"
 side_left = "ліворуч"
 too_narrow = "Прикріплення вимагає {width} стовпців. Запам'ятована сторона: {side}."
-footer = "{dock} Прикріпити  {focus} Фокус"

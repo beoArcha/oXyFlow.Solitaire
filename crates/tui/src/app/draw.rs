@@ -10,7 +10,6 @@ use crate::screens::board::BoardScreen;
 use crate::settings::MousePointer;
 use crate::view::ViewCtx;
 use crate::widgets::block_pointer;
-use crate::widgets::footer::FooterMap;
 use crate::widgets::overlay::{self, BoardView, TextDialog};
 use crate::widgets::too_small::{self, is_too_small};
 
@@ -71,7 +70,7 @@ impl App {
         if let Some(modal) = &self.modal {
             match split {
                 Some((rect, _)) => {
-                    overlay::dock::dock_view::draw(
+                    self.modal_footer = overlay::dock::dock_view::draw(
                         frame,
                         rect,
                         modal,
@@ -79,7 +78,6 @@ impl App {
                         self.settings.help_dock,
                         &ctx,
                     );
-                    self.modal_footer = FooterMap::default();
                 }
                 None => {
                     let view = view_for(modal, &self.screens.board, &ctx);
@@ -88,6 +86,7 @@ impl App {
                         frame,
                         area,
                         modal,
+                        &self.dock,
                         self.settings.help_dock,
                         &ctx,
                     );

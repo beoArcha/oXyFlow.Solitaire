@@ -89,30 +89,30 @@ fn spin_frame_of_skaters_pond_at_100_by_30() {
     assert_eq!(
         snapshot(SPIN, true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║                ·    *       ·       ♪        ·                 ║
-║              *    ·     ♪       *       ·     *                ║
-║              ▄▄▄   ▲   ▄▄▄▄▄▄▄▄▄▄▄▄▄   ▲   ▄▄▄   ▲             ║
-║                               ○○                               ║
-║                         ~·   /|─|\   ·~                        ║
-║                        · *   / │ \   * ·                       ║
-║                       (─────       ─────)                      ║
-║                    ─ ─   (───)   (───)   ─ ─                   ║
-║            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
-║              Skaters glide across the frozen pond              ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                           Skip [Esc]                           ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: skip    ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                 ·    *       ·       ♪        ·                   ║
+║               *    ·     ♪       *       ·     *                  ║
+║               ▄▄▄   ▲   ▄▄▄▄▄▄▄▄▄▄▄▄▄   ▲   ▄▄▄   ▲               ║
+║                                ○○                                 ║
+║                          ~·   /|─|\   ·~                          ║
+║                         · *   / │ \   * ·                         ║
+║                        (─────       ─────)                        ║
+║                     ─ ─   (───)   (───)   ─ ─                     ║
+║             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ║
+║               Skaters glide across the frozen pond                ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                           [ Esc: Skip ]                           ║
+║        Left/Right: Choose   Enter: New game   +/-: Volume         ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -123,30 +123,30 @@ fn last_frame_of_skaters_pond_at_100_by_30() {
     assert_eq!(
         snapshot(last, true),
         r"
-╔ You won ═══════════════════════════════════════════════════════╗
-║                       The game is solved.                      ║
-║               *    ♪    ·     *     ·    ♪    *                ║
-║             ·    *        *   ·   *        *    ·              ║
-║              ▄▄▄   ▲   ▄▄▄▄▄▄▄▄▄▄▄▄▄   ▲   ▄▄▄   ▲             ║
-║                            \○     ○/                           ║
-║                        ~·   |─────|   ·~                       ║
-║                            / \   / \                           ║
-║                       (─────── * ───────)                      ║
-║                    ─ ─  (────)   (────)  ─ ─                   ║
-║            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ║
-║              Skaters glide across the frozen pond              ║
-║                           Time: 1:15                           ║
-║                            Moves: 0                            ║
-║                 Best time for Klondike, Draw 1!                ║
-║               Fewest moves for Klondike, Draw 1!               ║
-║                                                                ║
-║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                 ║
-║            Mute now [x]      Mute always [Shift+X]             ║
-║                                                                ║
-║    ◄ ►/Tab: focus   Enter: select   +/-: volume   Esc: close   ║
-║                                                                ║
-║             ► New game ◄  [ Same seed ]  [ Menu ]              ║
-╚════════════════════════════════════════════════════════════════╝
+╔ You won ══════════════════════════════════════════════════════════╗
+║                        The game is solved.                        ║
+║                *    ♪    ·     *     ·    ♪    *                  ║
+║              ·    *        *   ·   *        *    ·                ║
+║               ▄▄▄   ▲   ▄▄▄▄▄▄▄▄▄▄▄▄▄   ▲   ▄▄▄   ▲               ║
+║                             \○     ○/                             ║
+║                         ~·   |─────|   ·~                         ║
+║                             / \   / \                             ║
+║                        (─────── * ───────)                        ║
+║                     ─ ─  (────)   (────)  ─ ─                     ║
+║             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄             ║
+║               Skaters glide across the frozen pond                ║
+║                            Time: 1:15                             ║
+║                             Moves: 0                              ║
+║                  Best time for Klondike, Draw 1!                  ║
+║                Fewest moves for Klondike, Draw 1!                 ║
+║                                                                   ║
+║   Win music  On   [▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬] 100%                    ║
+║             [ x: Mute now ]  [ Shift+X: Mute always ]             ║
+║                                                                   ║
+║  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  ║
+║                                                                   ║
+║               ► New game ◄  [ Same seed ]  [ Menu ]               ║
+╚═══════════════════════════════════════════════════════════════════╝
 "
     );
 }
@@ -157,30 +157,30 @@ fn last_ascii_frame_of_skaters_pond_at_100_by_30() {
     assert_eq!(
         snapshot(last, false),
         r"
-+ You won -------------------------------------------------------+
-|                       The game is solved.                      |
-|               *    '    .     *     .    '    *                |
-|             .    *        *   .   *        *    .              |
-|              ___   ^   _____________   ^   ___   ^             |
-|                            \o     o/                           |
-|                        ~.   |-----|   .~                       |
-|                            / \   / \                           |
-|                       (------- * -------)                      |
-|                    - -  (----)   (----)  - -                   |
-|            =========================================           |
-|              Skaters glide across the frozen pond              |
-|                           Time: 1:15                           |
-|                            Moves: 0                            |
-|                 Best time for Klondike, Draw 1!                |
-|               Fewest moves for Klondike, Draw 1!               |
-|                                                                |
-|   Win music  On   [#####################] 100%                 |
-|            Mute now [x]      Mute always [Shift+X]             |
-|                                                                |
-|    < >/Tab: focus   Enter: select   +/-: volume   Esc: close   |
-|                                                                |
-|             > New game <  [ Same seed ]  [ Menu ]              |
-+----------------------------------------------------------------+
++ You won ----------------------------------------------------------+
+|                        The game is solved.                        |
+|                *    '    .     *     .    '    *                  |
+|              .    *        *   .   *        *    .                |
+|               ___   ^   _____________   ^   ___   ^               |
+|                             \o     o/                             |
+|                         ~.   |-----|   .~                         |
+|                             / \   / \                             |
+|                        (------- * -------)                        |
+|                     - -  (----)   (----)  - -                     |
+|             =========================================             |
+|               Skaters glide across the frozen pond                |
+|                            Time: 1:15                             |
+|                             Moves: 0                              |
+|                  Best time for Klondike, Draw 1!                  |
+|                Fewest moves for Klondike, Draw 1!                 |
+|                                                                   |
+|   Win music  On   [#####################] 100%                    |
+|             [ x: Mute now ]  [ Shift+X: Mute always ]             |
+|                                                                   |
+|  Left/Right: Choose   Enter: New game   +/-: Volume   Esc: Close  |
+|                                                                   |
+|               > New game <  [ Same seed ]  [ Menu ]               |
++-------------------------------------------------------------------+
 "
     );
 }

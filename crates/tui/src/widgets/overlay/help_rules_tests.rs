@@ -298,7 +298,7 @@ fn help_shows_only_the_bindings_of_the_current_screen() {
     settings.app.apply(Effect::Goto(Screen::Settings));
     settings.type_char('?');
     let settings_text = settings.text();
-    assert!(settings_text.contains("Next tab"), "{settings_text}");
+    assert!(settings_text.contains("Previous tab"), "{settings_text}");
     assert!(settings_text.contains("Listen"), "{settings_text}");
     assert!(!settings_text.contains("Finish game"), "{settings_text}");
     assert!(!settings_text.contains("Game menu"), "{settings_text}");
@@ -319,7 +319,7 @@ fn help_shows_only_the_bindings_of_the_current_screen() {
     let board_text = board.text();
     assert!(board_text.contains("Finish game"), "{board_text}");
     assert!(!board_text.contains("Game menu"), "{board_text}");
-    assert!(!board_text.contains("Next tab"), "{board_text}");
+    assert!(!board_text.contains("Previous tab"), "{board_text}");
     assert!(!board_text.contains("Page up"), "{board_text}");
 }
 

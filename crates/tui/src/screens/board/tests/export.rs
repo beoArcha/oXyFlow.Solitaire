@@ -9,10 +9,11 @@ use super::*;
 use crate::Modal;
 use crate::action::{BoardCommand, BoardInput};
 use crate::export::{ExportFormat, ExportView};
-use crate::i18n::{Locale, set_locale, t, tf};
+use crate::i18n::{Locale, set_locale, t};
 use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::test_support::{PLAIN, both_panels};
+use crate::widgets::controls::keys::labelled;
 
 const KLONDIKE: Variant = Variant::Klondike(DrawCount::One);
 const SEED: u64 = 5;
@@ -260,7 +261,7 @@ fn on_the_win_dialog_x_still_mutes_and_writes_no_export() {
         matches!(h.app.modal(), Some(Modal::Win(_))),
         "the game is won"
     );
-    let mute = tf("common.dialog.win_mute_now", &[("key", "x")]);
+    let mute = labelled("x", &t("common.dialog.win_mute_now"));
     assert!(h.text().contains(&*mute), "{}", h.text());
     h.type_char('x');
     assert!(exports(&h).is_empty(), "the win dialog keeps its own x");

@@ -52,7 +52,9 @@ fn render_command_line(screen: Rect, side: DockSide, scroll: u16) -> (Vec<String
     let mut terminal = Terminal::new(TestBackend::new(screen.width, screen.height))
         .unwrap_or_else(|never| match never {});
     terminal
-        .draw(|frame| dock_view::draw(frame, rect, &modal, &state, side, &ctx))
+        .draw(|frame| {
+            dock_view::draw(frame, rect, &modal, &state, side, &ctx);
+        })
         .unwrap_or_else(|never| match never {});
     let buffer = terminal.backend().buffer();
     let lines = (rect.y..rect.bottom())

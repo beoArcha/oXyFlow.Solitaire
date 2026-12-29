@@ -6,13 +6,13 @@ mod draw;
 mod input;
 mod labels;
 
-pub(super) use self::draw::{draw_inline_button, draw_muted_wrapped, draw_slider_row};
+pub(super) use self::draw::{draw_muted_wrapped, draw_slider_row};
 #[cfg(feature = "dev")]
 pub(super) use self::input::record_slider;
 pub(super) use self::input::{handle_mouse_controls, handle_shortcuts, handle_slider_key};
 pub(super) use self::labels::{
-    footer_text, max_footer_width, mute_always_label, mute_now_label, mute_row_max_width,
-    reason_text, skip_label, slider_wanted_width,
+    key_line, max_key_line_width, mute_always_button, mute_now_button, mute_now_width,
+    mute_row_max_width, reason_text, skip_button, slider_wanted_width, undo_note,
 };
 
 /// Columns between the Mute now and Mute always buttons.

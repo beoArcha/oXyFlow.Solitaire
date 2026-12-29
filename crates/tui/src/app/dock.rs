@@ -77,6 +77,7 @@ impl App {
     /// Moves the help window to the next side (centre, right, left) and remembers the choice.
     pub(super) fn cycle_dock(&mut self) {
         self.settings.help_dock = self.settings.help_dock.next();
+        self.dock.tells_why = false;
         let docked = self.dock_split().map(|(rect, _)| rect);
         let area = self.screen_rect();
         if let Some(Modal::Help(help)) = &mut self.modal {
@@ -134,6 +135,20 @@ impl App {
         }
     }
 
+    /// Whether the screen is wide enough to dock the help window.
+    fn dock_fits(&self) -> bool {
+        overlay::dock::width_in_for(self.screen_rect(), self.settings.interface_size).is_some()
+    }
+
+    /// A click on the placement button: the next side, or only the reason why there is none.
+    fn press_dock_button(&mut self) {
+        if self.dock_fits() {
+            self.cycle_dock();
+        } else {
+            self.dock.tells_why = true;
+        }
+    }
+
     /// The placement button of the open help window, docked or centred.
     pub(super) fn dock_button_rect(&self) -> Option<Rect> {
         let modal = self.modal.as_ref()?;
@@ -148,7 +163,7 @@ impl App {
                 DockSide::Centre,
             ),
         };
-        frame.map(|frame| overlay::dock::button_rect(frame, side))
+        frame.map(|frame| overlay::dock::button_target(frame, side, self.dock_fits()))
     }
 
     /// Handles a mouse event of the docked window at `rect`: a click gives it the keys.
@@ -201,7 +216,7 @@ impl App {
                 .is_some_and(|rect| mouse::contains(rect, cell))
         };
         if left_press(event).is_some_and(on_button) {
-            self.cycle_dock();
+            self.press_dock_button();
             return Some(Effect::None);
         }
         let Some((rect, _)) = self.dock_split() else {
