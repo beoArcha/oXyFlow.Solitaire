@@ -1,5 +1,7 @@
 //! The one saved game row.
 
+use std::sync::LazyLock;
+
 use oxysol_core::SessionRecord;
 use oxysol_tui::{GameId, SavedGame};
 use rusqlite::{OptionalExtension, params};
@@ -7,19 +9,38 @@ use rusqlite::{OptionalExtension, params};
 use super::SqliteStorage;
 use super::convert::{millis_from_column, millis_to_column};
 use super::error::Fault;
+use super::schema::names::{
+    COL_APP_VERSION, COL_ELAPSED_MS, COL_GAME_ID, COL_ID, COL_RECORD, COL_UNDO_ALLOWED,
+    TABLE_GAMES, TABLE_SAVED_GAME,
+};
 
 const APP_VERSION: &str = env!("OXYSOL_VERSION");
+
+static READ_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT s.{COL_GAME_ID}, s.{COL_RECORD}, s.{COL_ELAPSED_MS}, g.{COL_UNDO_ALLOWED} \
+         FROM {TABLE_SAVED_GAME} s LEFT JOIN {TABLE_GAMES} g ON g.{COL_ID} = s.{COL_GAME_ID} \
+         WHERE s.{COL_ID} = 1"
+    )
+});
+
+static WRITE_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "INSERT OR REPLACE INTO {TABLE_SAVED_GAME} \
+             ({COL_ID}, {COL_GAME_ID}, {COL_RECORD}, {COL_ELAPSED_MS}, {COL_APP_VERSION}) \
+         VALUES (1, ?1, ?2, ?3, ?4)"
+    )
+});
+
+static REMOVE_SQL: LazyLock<String> =
+    LazyLock::new(|| format!("DELETE FROM {TABLE_SAVED_GAME} WHERE {COL_ID} = 1"));
 
 pub(super) fn read(storage: &SqliteStorage) -> Result<Option<SavedGame>, Fault> {
     let row: Option<(i64, String, i64, Option<i64>)> = storage
         .conn
-        .query_row(
-            "SELECT s.game_id, s.record, s.elapsed_ms, g.undo_allowed
-             FROM saved_game s LEFT JOIN games g ON g.id = s.game_id
-             WHERE s.id = 1",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
-        )
+        .query_row(&READ_SQL, [], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+        })
         .optional()?;
     let Some((id, record, elapsed_ms, undo_allowed)) = row else {
         return Ok(None);
@@ -39,8 +60,7 @@ pub(super) fn write(storage: &mut SqliteStorage, game: &SavedGame) -> Result<(),
     let record = serde_json::to_string(&game.record)?;
     let tx = storage.conn.transaction()?;
     tx.execute(
-        "INSERT OR REPLACE INTO saved_game (id, game_id, record, elapsed_ms, app_version)
-         VALUES (1, ?1, ?2, ?3, ?4)",
+        &WRITE_SQL,
         params![
             game.id.0,
             record,
@@ -54,7 +74,7 @@ pub(super) fn write(storage: &mut SqliteStorage, game: &SavedGame) -> Result<(),
 
 pub(super) fn remove(storage: &mut SqliteStorage) -> Result<(), Fault> {
     let tx = storage.conn.transaction()?;
-    tx.execute("DELETE FROM saved_game WHERE id = 1", [])?;
+    tx.execute(&REMOVE_SQL, [])?;
     tx.commit()?;
     Ok(())
 }

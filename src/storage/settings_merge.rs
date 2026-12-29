@@ -1,4 +1,4 @@
-//! The key-by-key merge of one window's settings into the stored JSON (O-152). It is pure so the
+//! The key-by-key merge of one window's settings into the stored JSON. It is pure so the
 //! rules are tested without a database.
 
 use serde_json::{Map, Value};

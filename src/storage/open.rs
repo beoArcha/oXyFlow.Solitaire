@@ -7,18 +7,17 @@ use rusqlite::Connection;
 use super::error::Fault;
 use super::schema::{migrate, supported_version, user_version_in_header};
 
+/// Suffix appended to a corrupt database file when it is set aside.
+const QUARANTINE_SUFFIX: &str = ".corrupt";
+
 /// Where a corrupt database is moved to (`<name>.corrupt`) so that an empty one can take its place.
 pub fn quarantine_path(database: &Path) -> PathBuf {
-    let mut name = database.as_os_str().to_owned();
-    name.push(".corrupt");
-    PathBuf::from(name)
+    suffixed(database, QUARANTINE_SUFFIX)
 }
 
 /// The endings of the files SQLite keeps beside a database and pairs with it by name.
 const JOURNAL_SUFFIXES: [&str; 3] = ["-journal", "-wal", "-shm"];
 
-/// The result of opening the database: the connection and, when a corrupt file was set aside,
-/// the path it was renamed to.
 pub(super) struct OpenedDatabase {
     pub conn: Connection,
     pub quarantined: Option<PathBuf>,

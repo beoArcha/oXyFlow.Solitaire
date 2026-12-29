@@ -1,4 +1,4 @@
-//! Per-key tolerant reading of the stored settings JSON (O-187). A value this build cannot
+//! Per-key tolerant reading of the stored settings JSON. A value this build cannot
 //! read counts as missing for its own key only; the paths that had to fall back to their
 //! default are returned so the caller can log each one and keep the stored value in the row.
 
@@ -8,6 +8,9 @@ use serde_json::{Map, Value};
 #[cfg(test)]
 #[path = "settings_read_tests.rs"]
 mod tests;
+
+/// Separator between nested JSON object keys in reported unreadable-setting paths.
+const PATH_SEPARATOR: &str = ".";
 
 /// Reads the settings from a stored JSON value. A whole value this build cannot read is an
 /// error, as before; inside an object, each unreadable leaf path is dropped so every other
@@ -44,7 +47,7 @@ pub(super) fn sanitized(stored: &Value, settings: &Settings, bad: &[String]) -> 
     };
     let mut kept = stored.clone();
     for path in bad {
-        let segments: Vec<String> = path.split('.').map(str::to_owned).collect();
+        let segments: Vec<String> = path.split(PATH_SEPARATOR).map(str::to_owned).collect();
         let parent = if segments.len() > 1 {
             &segments[..segments.len() - 1]
         } else {
@@ -92,7 +95,7 @@ fn prune_nested(
     let pruned = Value::Object(nested);
     if !readable(path, &pruned) {
         let name = path_name(path);
-        let prefix = format!("{name}.");
+        let prefix = format!("{name}{PATH_SEPARATOR}");
         bad.retain(|entry| entry != &name && !entry.starts_with(&prefix));
         return false;
     }
@@ -111,7 +114,7 @@ fn readable(path: &[String], value: &Value) -> bool {
 }
 
 fn path_name(path: &[String]) -> String {
-    path.join(".")
+    path.join(PATH_SEPARATOR)
 }
 
 fn value_at<'a>(root: &'a Value, segments: &[String]) -> Option<&'a Value> {

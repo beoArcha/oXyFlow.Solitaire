@@ -1,23 +1,56 @@
-//! SQLite persistence for achievement counters and earned achievements (O-121, decision T-71).
+//! SQLite persistence for achievement counters and earned achievements.
+
+use std::sync::LazyLock;
 
 use oxysol_core::achievements::{CounterChange, CounterOp, Counters};
 use oxysol_tui::storage::EarnedAchievement;
 use rusqlite::{Connection, Transaction, params};
 
 use super::error::Fault;
+use super::schema::names::{
+    COL_EARNED_AT, COL_ID, COL_KEY, COL_VALUE, TABLE_ACHIEVEMENTS, TABLE_COUNTERS,
+};
 
-const ADD_ONE_SQL: &str = "INSERT INTO counters (key, value) VALUES (?1, 1)
-     ON CONFLICT(key) DO UPDATE SET value = counters.value + 1
-     RETURNING value";
+static ADD_ONE_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "INSERT INTO {TABLE_COUNTERS} ({COL_KEY}, {COL_VALUE}) VALUES (?1, 1) \
+         ON CONFLICT({COL_KEY}) DO UPDATE SET {COL_VALUE} = {TABLE_COUNTERS}.{COL_VALUE} + 1 \
+         RETURNING {COL_VALUE}"
+    )
+});
 
-const SET_ZERO_SQL: &str = "INSERT INTO counters (key, value) VALUES (?1, 0)
-     ON CONFLICT(key) DO UPDATE SET value = 0
-     RETURNING value";
+static SET_ZERO_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "INSERT INTO {TABLE_COUNTERS} ({COL_KEY}, {COL_VALUE}) VALUES (?1, 0) \
+         ON CONFLICT({COL_KEY}) DO UPDATE SET {COL_VALUE} = 0 \
+         RETURNING {COL_VALUE}"
+    )
+});
 
-const KEEP_MAX_OF_SQL: &str = "INSERT INTO counters (key, value)
-     VALUES (?1, COALESCE((SELECT value FROM counters WHERE key = ?2), 0))
-     ON CONFLICT(key) DO UPDATE SET value = MAX(counters.value, excluded.value)
-     RETURNING value";
+static KEEP_MAX_OF_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "INSERT INTO {TABLE_COUNTERS} ({COL_KEY}, {COL_VALUE}) \
+         VALUES (?1, COALESCE((SELECT {COL_VALUE} FROM {TABLE_COUNTERS} WHERE {COL_KEY} = ?2), 0)) \
+         ON CONFLICT({COL_KEY}) DO UPDATE SET {COL_VALUE} = MAX({TABLE_COUNTERS}.{COL_VALUE}, excluded.{COL_VALUE}) \
+         RETURNING {COL_VALUE}"
+    )
+});
+
+static READ_COUNTERS_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!("SELECT {COL_KEY}, {COL_VALUE} FROM {TABLE_COUNTERS} ORDER BY {COL_KEY} ASC")
+});
+
+static READ_ACHIEVEMENTS_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT {COL_ID}, {COL_EARNED_AT} FROM {TABLE_ACHIEVEMENTS} ORDER BY {COL_EARNED_AT} ASC, {COL_ID} ASC"
+    )
+});
+
+static RECORD_ACHIEVEMENT_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "INSERT OR IGNORE INTO {TABLE_ACHIEVEMENTS} ({COL_ID}, {COL_EARNED_AT}) VALUES (?1, ?2)"
+    )
+});
 
 pub(super) fn apply(conn: &mut Connection, changes: &[CounterChange]) -> Result<Counters, Fault> {
     if changes.is_empty() {
@@ -36,10 +69,12 @@ pub(super) fn apply(conn: &mut Connection, changes: &[CounterChange]) -> Result<
 
 fn apply_one(tx: &Transaction<'_>, change: &CounterChange) -> Result<i64, Fault> {
     let raw = match &change.op {
-        CounterOp::AddOne => tx.query_row(ADD_ONE_SQL, params![&change.key], |row| row.get(0))?,
-        CounterOp::SetZero => tx.query_row(SET_ZERO_SQL, params![&change.key], |row| row.get(0))?,
+        CounterOp::AddOne => tx.query_row(&ADD_ONE_SQL, params![&change.key], |row| row.get(0))?,
+        CounterOp::SetZero => {
+            tx.query_row(&SET_ZERO_SQL, params![&change.key], |row| row.get(0))?
+        }
         CounterOp::KeepMaxOf(source) => {
-            tx.query_row(KEEP_MAX_OF_SQL, params![&change.key, source], |row| {
+            tx.query_row(&KEEP_MAX_OF_SQL, params![&change.key, source], |row| {
                 row.get(0)
             })?
         }
@@ -48,7 +83,7 @@ fn apply_one(tx: &Transaction<'_>, change: &CounterChange) -> Result<i64, Fault>
 }
 
 pub(super) fn read_all(conn: &Connection) -> Result<Counters, Fault> {
-    let mut stmt = conn.prepare("SELECT key, value FROM counters ORDER BY key ASC")?;
+    let mut stmt = conn.prepare(&READ_COUNTERS_SQL)?;
     let rows = stmt.query_map([], |row| {
         Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
     })?;
@@ -62,8 +97,7 @@ pub(super) fn read_all(conn: &Connection) -> Result<Counters, Fault> {
 }
 
 pub(super) fn read_achievements(conn: &Connection) -> Result<Vec<EarnedAchievement>, Fault> {
-    let mut stmt =
-        conn.prepare("SELECT id, earned_at FROM achievements ORDER BY earned_at ASC, id ASC")?;
+    let mut stmt = conn.prepare(&READ_ACHIEVEMENTS_SQL)?;
     let rows = stmt.query_map([], |row| {
         Ok(EarnedAchievement {
             id: row.get(0)?,
@@ -83,10 +117,7 @@ pub(super) fn record_achievement(
     earned_at_ms: i64,
 ) -> Result<bool, Fault> {
     let tx = conn.transaction()?;
-    let changed = tx.execute(
-        "INSERT OR IGNORE INTO achievements (id, earned_at) VALUES (?1, ?2)",
-        params![id, earned_at_ms],
-    )?;
+    let changed = tx.execute(&RECORD_ACHIEVEMENT_SQL, params![id, earned_at_ms])?;
     tx.commit()?;
     Ok(changed > 0)
 }
