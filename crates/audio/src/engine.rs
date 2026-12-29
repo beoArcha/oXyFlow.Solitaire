@@ -42,10 +42,15 @@ use render::{EffectVoice, GainRamp};
 
 /// Simultaneous effect voices; when all are busy a new effect steals round-robin.
 pub const EFFECT_VOICES: usize = 8;
+/// Number of mono frames rendered per internal mixing block.
 const INTERNAL_BLOCK: usize = 64;
+/// Linear gain trim applied to music relative to wins and effects.
 const MUSIC_GAIN: f32 = 0.5;
+/// Duration in seconds over which music fades out under a win, audition or hold (50 ms).
 const WIN_FADE_OUT_SECONDS: f32 = 0.05;
+/// Duration in seconds over which music fades back in after a win, audition or hold (100 ms).
 const WIN_FADE_IN_SECONDS: f32 = 0.10;
+/// Duration in seconds over which gain changes ramp smoothly without clicks (10 ms).
 const GAIN_RAMP_SECONDS: f32 = 0.01;
 
 /// Real-time audio engine: one synth for music, one for wins, one for auditions and
@@ -129,8 +134,9 @@ impl Engine {
     }
 
     /// True when nothing can be heard now or later without a new command. A voice at gain zero
-    /// counts as idle; an audition, and music that it, a win or a hold holds back or fades out,
-    /// does not. Music a hold has fully faded out counts as idle unless something else sounds.
+    /// counts as idle; an audition or listen, and music that it, a win or a hold holds back or
+    /// fades out, does not. Music a hold has fully faded out counts as idle unless something else
+    /// sounds.
     pub fn is_silent(&self) -> bool {
         if self.master_gain.is_settled_zero() {
             return true;
@@ -245,6 +251,11 @@ impl Engine {
     fn stop_music(&mut self) {
         self.music.stop();
         self.current_music = None;
+    }
+
+    pub(super) fn stop_win(&mut self) {
+        self.win.stop();
+        self.win_entry = None;
     }
 
     fn set_music_held(&mut self, held: bool) {

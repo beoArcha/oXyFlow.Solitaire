@@ -5,6 +5,7 @@ use thiserror::Error;
 use super::shared::NoticeKind;
 use crate::library::LibraryError;
 
+/// Maximum number of mono frames rendered per backend callback chunk.
 const MONO_BLOCK_FRAMES: usize = 512;
 
 /// Mono render callback executed by the audio thread without locks or allocations.
@@ -78,6 +79,7 @@ pub trait AudioOpener: Send + 'static {
     ) -> Result<(u32, Self::Stream), PlayerError>;
 }
 
+/// Maps a `cpal::ErrorKind` into the crate's backend-independent [`NoticeKind`].
 pub const fn classify_cpal_error(kind: cpal::ErrorKind) -> NoticeKind {
     match kind {
         cpal::ErrorKind::DeviceChanged => NoticeKind::DeviceChanged,

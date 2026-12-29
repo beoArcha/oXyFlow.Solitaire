@@ -6,11 +6,12 @@ use oxysol_music::{Kit, Synth};
 use super::render::GainRamp;
 use super::{Engine, INTERNAL_BLOCK, MUSIC_GAIN};
 use crate::clip::Clip;
-use crate::library::{SoundKey, SoundKind};
+use crate::library::SoundKey;
 
 /// The most sounds one audition plays one after another.
 pub const MAX_CLIPS: usize = 2;
-/// The end of a clip that is longer than its limit fades out over this time, inside the limit.
+/// Duration in seconds over which the end of a clip longer than its limit fades out, inside the
+/// limit (250 ms).
 const CUT_FADE_SECONDS: f32 = 0.25;
 /// A stopped synthesizer sounds for 2 ms more. A cut clip stops this long before its limit, so that
 /// the next clip, whose gain is not faded, starts without the voices of the cut one.
@@ -149,10 +150,7 @@ impl Engine {
 
     fn resolve_entry(&self, sound: SoundKey) -> Option<usize> {
         let style = self.mix.style()?;
-        match self.library.sound_kind(sound)? {
-            SoundKind::Effect => self.library.effect_entry(sound, style),
-            SoundKind::Music | SoundKind::Win => self.library.shared_entry(sound),
-        }
+        self.library.entry_for(sound, style)
     }
 
     fn clip_gain(&self, entry: usize) -> f32 {

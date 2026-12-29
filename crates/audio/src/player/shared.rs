@@ -5,7 +5,9 @@ use thiserror::Error;
 use crate::PlaylistState;
 use crate::library::MAX_TAGS;
 
+/// Maximum byte length stored for a fatal backend error message.
 const MAX_FATAL_MESSAGE_BYTES: usize = 160;
+/// Atomic state machine values for `fatal_state`: clear, writer active, or message ready.
 const FATAL_CLEAR: u8 = 0;
 const FATAL_WRITING: u8 = 1;
 const FATAL_READY: u8 = 2;
@@ -109,12 +111,7 @@ pub struct CallbackShared {
 impl CallbackShared {
     pub fn new(initial: PlaylistState) -> Self {
         let playlist_last = std::array::from_fn(|idx| {
-            let encoded = initial
-                .last_by_tag
-                .get(idx)
-                .copied()
-                .flatten()
-                .map_or(0, |entry| u32::from(entry) + 1);
+            let encoded = encode_last_entry(initial.last_by_tag.get(idx).copied().flatten());
             AtomicU32::new(encoded)
         });
         Self {
@@ -216,23 +213,29 @@ impl CallbackShared {
 
     pub(super) fn sync_playlist(&self, state: PlaylistState) {
         self.playlist_rng.store(state.rng_state, Ordering::Relaxed);
-        for (slot, entry) in self.playlist_last.iter().zip(state.last_by_tag.iter()) {
-            let encoded = entry.map_or(0, |id| u32::from(id) + 1);
-            slot.store(encoded, Ordering::Relaxed);
+        for (slot, &entry) in self.playlist_last.iter().zip(state.last_by_tag.iter()) {
+            slot.store(encode_last_entry(entry), Ordering::Relaxed);
         }
     }
 
     pub(super) fn playlist_state(&self) -> PlaylistState {
         let rng_state = self.playlist_rng.load(Ordering::Relaxed);
         let last_by_tag = std::array::from_fn(|idx| {
-            let encoded = self.playlist_last[idx].load(Ordering::Relaxed);
-            u16::try_from(encoded.checked_sub(1)?).ok()
+            decode_last_entry(self.playlist_last[idx].load(Ordering::Relaxed))
         });
         PlaylistState {
             rng_state,
             last_by_tag,
         }
     }
+}
+
+fn encode_last_entry(entry: Option<u16>) -> u32 {
+    entry.map_or(0, |id| u32::from(id) + 1)
+}
+
+fn decode_last_entry(encoded: u32) -> Option<u16> {
+    u16::try_from(encoded.checked_sub(1)?).ok()
 }
 
 fn valid_utf8_prefix(bytes: &[u8], limit: usize) -> usize {

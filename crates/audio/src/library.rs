@@ -50,6 +50,10 @@ pub struct FileAsset<'a> {
     pub bytes: &'a [u8],
 }
 
+const KIND_MUSIC: &str = "music";
+const KIND_WIN: &str = "win";
+const KIND_EFFECT: &str = "effect";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum SoundKind {
     Music,
@@ -60,17 +64,17 @@ pub(crate) enum SoundKind {
 impl SoundKind {
     pub(crate) const fn as_str(self) -> &'static str {
         match self {
-            Self::Music => "music",
-            Self::Win => "win",
-            Self::Effect => "effect",
+            Self::Music => KIND_MUSIC,
+            Self::Win => KIND_WIN,
+            Self::Effect => KIND_EFFECT,
         }
     }
 
     pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
-            "music" => Some(Self::Music),
-            "win" => Some(Self::Win),
-            "effect" => Some(Self::Effect),
+            KIND_MUSIC => Some(Self::Music),
+            KIND_WIN => Some(Self::Win),
+            KIND_EFFECT => Some(Self::Effect),
             _ => None,
         }
     }
@@ -215,11 +219,7 @@ impl Library {
         let Some(key) = self.sound(id) else {
             return false;
         };
-        match self.sound_kind(key) {
-            Some(SoundKind::Music | SoundKind::Win) => self.shared_entry(key).is_some(),
-            Some(SoundKind::Effect) => self.effect_entry(key, style_idx).is_some(),
-            None => false,
-        }
+        self.entry_for(key, style_idx).is_some()
     }
 
     pub fn tag(&self, name: &str) -> Option<Tag> {
@@ -286,6 +286,13 @@ impl Library {
         self.sounds
             .get(usize::from(key.0))
             .and_then(|s| s.shared_entry)
+    }
+
+    pub(crate) fn entry_for(&self, key: SoundKey, style_idx: usize) -> Option<usize> {
+        match self.sound_kind(key)? {
+            SoundKind::Effect => self.effect_entry(key, style_idx),
+            SoundKind::Music | SoundKind::Win => self.shared_entry(key),
+        }
     }
 
     pub(crate) fn effect_entry(&self, key: SoundKey, style_idx: usize) -> Option<usize> {

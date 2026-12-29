@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 
 /// Maximum percentage level for master volume and tag rules (`0..=100`).
 pub const MAX_LEVEL: u8 = 100;
+/// Divisor converting integer percentage levels (`0..=100`) to linear gain (`0.0..=1.0`).
 const PERCENT_DIVISOR: f32 = 100.0;
+/// Default sound style identifier used by [`Settings::default`].
 const DEFAULT_STYLE: &str = "default";
 
 /// Enable switch and percentage level (`0..=100`) for one sound tag.
