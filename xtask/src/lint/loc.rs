@@ -8,7 +8,7 @@ const PRODUCTION_LIMITS: Limits = Limits {
     error: 500,
 };
 
-/// Test files get twice the limits (T-74): arrange-act-assert and given-when-then steps add lines
+/// Test files get twice the limits: arrange-act-assert and given-when-then steps add lines
 /// that make a test correct without making it harder to read.
 const TEST_LIMITS: Limits = Limits {
     warning: 600,

@@ -229,6 +229,28 @@ pub(crate) fn io_error(path: &Path, source: io::Error) -> ReleaseError {
     }
 }
 
+pub(super) fn collect_dir_files(
+    dir: &Path,
+    mut keep: impl FnMut(&str, &Path) -> bool,
+) -> Result<Vec<(String, PathBuf)>, ReleaseError> {
+    let mut files = Vec::new();
+    for entry in fs::read_dir(dir).map_err(|source| io_error(dir, source))? {
+        let entry = entry.map_err(|source| io_error(dir, source))?;
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if keep(&name, &path) {
+            files.push((name, path));
+        }
+    }
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(files)
+}
+
 pub(crate) struct TempPathGuard(pub(crate) PathBuf);
 
 impl Drop for TempPathGuard {

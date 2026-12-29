@@ -9,7 +9,9 @@ use std::process::Command;
 use serde_json::{Map, Value};
 
 use super::name::{sbom_bundle_file_name, sbom_bundle_stem, sbom_file_stem, strip_tag_prefix};
-use super::{ReleaseError, TempPathGuard, ensure_parent_dir, io_error, run_process};
+use super::{
+    ReleaseError, TempPathGuard, collect_dir_files, ensure_parent_dir, io_error, run_process,
+};
 
 pub const DEFAULT_OUT_DIR: &str = "dist";
 const SBOM_FORMAT: &str = "json";
@@ -65,7 +67,7 @@ pub fn generate(
     cmd.current_dir(root).args([
         "cyclonedx",
         "--manifest-path",
-        "Cargo.toml",
+        crate::CARGO_TOML,
         "--format",
         SBOM_FORMAT,
         "--spec-version",
@@ -97,7 +99,7 @@ pub fn bundle(
         Some(path) => path.to_path_buf(),
         None => input_dir.join(sbom_bundle_file_name(tag)?),
     };
-    let sources = collect_sbom_files(input_dir)?;
+    let sources = collect_dir_files(input_dir, |name, _| name.ends_with(SBOM_JSON_SUFFIX))?;
     if sources.is_empty() {
         return Err(ReleaseError::NoSbomFiles {
             dir: input_dir.to_path_buf(),
@@ -134,25 +136,6 @@ fn remove_sboms(sources: &[(String, PathBuf)]) -> Result<(), ReleaseError> {
         fs::remove_file(src).map_err(|source| io_error(src, source))?;
     }
     Ok(())
-}
-
-fn collect_sbom_files(dir: &Path) -> Result<Vec<(String, PathBuf)>, ReleaseError> {
-    let mut files = Vec::new();
-    for entry in fs::read_dir(dir).map_err(|source| io_error(dir, source))? {
-        let entry = entry.map_err(|source| io_error(dir, source))?;
-        let path = entry.path();
-        if !path.is_file() {
-            continue;
-        }
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-            continue;
-        };
-        if name.ends_with(SBOM_JSON_SUFFIX) {
-            files.push((name, path));
-        }
-    }
-    files.sort_by(|a, b| a.0.cmp(&b.0));
-    Ok(files)
 }
 
 fn stamp_workspace_components(
@@ -200,8 +183,12 @@ fn stamp_component(
         return;
     }
     obj.insert("version".to_owned(), Value::String(new_version.to_owned()));
-    rewrite_bom_ref(obj, &old_version, new_version, rewrites);
-    rewrite_purl(obj, &old_version, new_version);
+    if let Some((old_ref, new_ref)) =
+        rewrite_version_field(obj, "bom-ref", &old_version, new_version)
+    {
+        rewrites.insert(old_ref, new_ref);
+    }
+    rewrite_version_field(obj, "purl", &old_version, new_version);
     if let Some(children) = obj.get_mut("components").and_then(Value::as_array_mut) {
         for child in children {
             if let Some(child_obj) = child.as_object_mut() {
@@ -211,38 +198,21 @@ fn stamp_component(
     }
 }
 
-fn rewrite_bom_ref(
+fn rewrite_version_field(
     obj: &mut Map<String, Value>,
+    field: &str,
     old_version: &str,
     new_version: &str,
-    rewrites: &mut BTreeMap<String, String>,
-) {
-    let Some(old_ref) = obj
-        .get("bom-ref")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
-    else {
-        return;
-    };
+) -> Option<(String, String)> {
+    let old_value = obj.get(field).and_then(Value::as_str).map(str::to_owned)?;
     let needle = format!("@{old_version}");
     let replacement = format!("@{new_version}");
-    let new_ref = replace_version_token(&old_ref, &needle, &replacement);
-    if new_ref != old_ref {
-        rewrites.insert(old_ref, new_ref.clone());
-        obj.insert("bom-ref".to_owned(), Value::String(new_ref));
+    let new_value = replace_version_token(&old_value, &needle, &replacement);
+    if new_value == old_value {
+        return None;
     }
-}
-
-fn rewrite_purl(obj: &mut Map<String, Value>, old_version: &str, new_version: &str) {
-    let Some(old_purl) = obj.get("purl").and_then(Value::as_str).map(str::to_owned) else {
-        return;
-    };
-    let needle = format!("@{old_version}");
-    let replacement = format!("@{new_version}");
-    let new_purl = replace_version_token(&old_purl, &needle, &replacement);
-    if new_purl != old_purl {
-        obj.insert("purl".to_owned(), Value::String(new_purl));
-    }
+    obj.insert(field.to_owned(), Value::String(new_value.clone()));
+    Some((old_value, new_value))
 }
 
 fn replace_version_token(value: &str, needle: &str, replacement: &str) -> String {

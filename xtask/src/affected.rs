@@ -1,11 +1,12 @@
 //! The `affected` command: maps changed paths to the workspace packages whose tests they can
-//! affect (T-22). `select` is pure; only `changed_paths` and `run` touch git and stdout.
+//! affect. `select` is pure; only `changed_paths` and `run` touch git and stdout.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
 
 use crate::error::XtaskError;
+use crate::{CARGO_TOML, METADATA_FILE};
 
 pub const AUDIO: &str = "oxysol-audio";
 pub const MCP: &str = "oxysol-mcp";
@@ -17,8 +18,8 @@ pub const TUI: &str = "oxysol-tui";
 pub const ROOT: &str = "oxysol";
 pub const XTASK: &str = "xtask";
 
-const PULL_REQUEST_TEMPLATE: &str = ".github/pull_request_template.md";
 const AUDIO_ASSETS_PREFIX: &str = "assets/audio/";
+const PULL_REQUEST_TEMPLATE: &str = ".github/pull_request_template.md";
 /// TUI and core files whose change can change the generated site pages: the help window and its
 /// key sections, the key table and displayed key names, action and screen labels, the screen list,
 /// the default settings the controls page describes, the game families, variants, rule options and
@@ -46,7 +47,7 @@ const WIN_LIMITS: [&str; 2] = [
     "crates/core/src/curated/limits.rs",
 ];
 const ALL_FILE_NAMES: [&str; 4] = [
-    "Cargo.toml",
+    CARGO_TOML,
     "Cargo.lock",
     "rust-toolchain.toml",
     "clippy.toml",
@@ -117,7 +118,7 @@ fn owners(path: &str) -> &'static [&'static str] {
         &[XTASK]
     } else if path.starts_with("docs/") || path.ends_with(".md") {
         &[]
-    } else if path == "metadata.toml" || path.starts_with(AUDIO_ASSETS_PREFIX) {
+    } else if path == METADATA_FILE || path.starts_with(AUDIO_ASSETS_PREFIX) {
         &[XTASK, ROOT]
     } else if path.starts_with("crates/audio/") {
         &[AUDIO]

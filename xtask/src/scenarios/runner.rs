@@ -24,9 +24,9 @@ pub fn build_dev_binary(cargo: &str, root: &Path) -> Result<PathBuf, ScenariosEr
         .args([
             "build",
             "--bin",
-            "oxysol",
+            crate::affected::ROOT,
             "--features",
-            "dev-bridge",
+            crate::DEV_BRIDGE_FEATURE,
             "--message-format=json",
         ])
         .current_dir(root)

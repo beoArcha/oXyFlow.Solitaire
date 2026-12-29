@@ -1,13 +1,14 @@
 //! The `dev-bridge` step of `check`: the `oxysol` tests that exist only with that feature, the
 //! `oxysol-mcp` tests, and the `oxysol-mcp` tests that drive the real built game.
 //!
-//! The feature is `dev-bridge`; the game's MCP server is a program of its own since P8-86, so the
-//! old in-game MCP integration tests no longer exist. The `oxysol-mcp` tests run in their own step
+//! The feature is `dev-bridge`; the game's MCP server is a standalone program, so the old
+//! in-game MCP integration tests no longer exist. The `oxysol-mcp` tests run in their own step
 //! ([`mcp_args`]), and [`live_args`] runs the ignored ones against the program the bridge step
 //! built.
 
 use std::path::{Path, PathBuf};
 
+use crate::DEV_BRIDGE_FEATURE;
 use crate::affected::{MCP, ROOT};
 
 /// The `dev_bridge` module, plus the command-line tests of the script flags, whose test names do
@@ -34,7 +35,7 @@ pub fn args() -> Vec<&'static str> {
         "-p",
         ROOT,
         "--features",
-        "dev-bridge",
+        DEV_BRIDGE_FEATURE,
         "--lib",
         "--test",
         "integration",
@@ -58,9 +59,9 @@ pub fn build_args() -> Vec<&'static str> {
         "-p",
         ROOT,
         "--bin",
-        "oxysol",
+        ROOT,
         "--features",
-        "dev-bridge",
+        DEV_BRIDGE_FEATURE,
     ]
 }
 

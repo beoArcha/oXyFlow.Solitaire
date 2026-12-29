@@ -4,7 +4,7 @@ use syn::visit::Visit;
 
 use super::{Finding, Severity, SourceFile};
 
-/// Function complexity above this is an error in the solver and a warning elsewhere (T-101).
+/// Function complexity above this is an error in the solver and a warning elsewhere.
 const FUNCTION_LIMIT: usize = 8;
 /// File complexity (the sum over its functions) above this is an error in the solver.
 const FILE_LIMIT: usize = 30;

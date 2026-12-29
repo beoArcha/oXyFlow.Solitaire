@@ -52,6 +52,10 @@ use check::Mode;
 use error::XtaskError;
 use version::Output;
 
+pub(crate) const CARGO_TOML: &str = "Cargo.toml";
+pub(crate) const METADATA_FILE: &str = "metadata.toml";
+pub(crate) const DEV_BRIDGE_FEATURE: &str = "dev-bridge";
+
 const USAGE: &str = "usage: cargo xtask <check [--quick | --pr <base>] | report | affected --base <ref> | lint | docs | fonts | mst <fmt [--check] | build | check | render <file.mst> [--style <id>]> | release <name --target <t> --version <v> [--portable] [--stem] | package-name --format <deb|rpm|exe|pkg> --target <t> --version <v> | files --target <t> | portable-marker --target <t> --out <p> | sums --dir <d> [--out <p>] | licenses --target <t> [--no-default-features] [--out <p>] | sbom --target <t> --version <v> [--no-default-features] [--out-dir <d>] | sbom-bundle --tag <tag> --in <d> [--out <p>] [--remove-sources]> | sync-metadata [--check] | worktrees [--remove [--force]] | preflight [--card <ID>] [--base <ref>] [--ci] | version [--base | --tag]> (cargo xtask-art: icon [--check] | locale-diff [<lang>] [--ref <git-ref>] | screenshots | curated-seeds | win-levels | scenarios [--viewport <cols>x<rows>]... [--out <dir>] [--strict] [<name>...] | site-pages)";
 
 fn main() -> ExitCode {

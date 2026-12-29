@@ -1,4 +1,4 @@
-//! The scoring of T-49: percentiles, the difficulty D, the sorted pool and the quintile picks.
+//! Scoring for curated seeds: percentiles, the difficulty D, the sorted pool and the quintile picks.
 
 use std::ops::Range;
 
@@ -9,7 +9,7 @@ use oxysol_core::curated::PER_LEVEL;
 /// Five levels, so the pool needs at least this many seeds for three per level.
 pub const LEVELS: usize = 5;
 
-/// A winnable seed of the pool with the metrics of T-49.
+/// A winnable seed of the pool with its measured difficulty metrics.
 pub struct Candidate {
     pub seed: u64,
     pub effort: u64,

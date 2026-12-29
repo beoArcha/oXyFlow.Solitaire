@@ -119,8 +119,8 @@ pub fn run(check: bool) -> Result<(), SyncMetadataError> {
 }
 
 fn run_at(root: &Path, check: bool) -> Result<(), SyncMetadataError> {
-    let cargo_path = root.join("Cargo.toml");
-    let metadata_path = root.join("metadata.toml");
+    let cargo_path = root.join(crate::CARGO_TOML);
+    let metadata_path = root.join(crate::METADATA_FILE);
 
     let cargo_text = fs::read_to_string(&cargo_path).map_err(|source| SyncMetadataError::Io {
         path: cargo_path.clone(),

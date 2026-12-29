@@ -27,7 +27,7 @@ pub(in crate::mst) fn check_manifest(
             MANIFEST_REL_PATH,
             1,
             1,
-            "missing `assets/audio/manifest.toml`; run `cargo xtask mst build`",
+            format!("missing `{MANIFEST_REL_PATH}`; run `cargo xtask mst build`"),
         ));
         return BTreeSet::new();
     };
@@ -61,7 +61,7 @@ pub(in crate::mst) fn check_manifest(
             MANIFEST_REL_PATH,
             1,
             1,
-            "manifest does not match freshly generated `assets/audio/manifest.toml`; run `cargo xtask mst build`",
+            format!("manifest does not match freshly generated `{MANIFEST_REL_PATH}`; run `cargo xtask mst build`"),
         ));
     }
     seen_files
@@ -93,7 +93,7 @@ fn validate_entry(
             format!("{AUDIO_PREFIX}{}", entry.file),
             1,
             1,
-            "MIDI file is in `assets/audio/manifest.toml` without a `.mst` sheet",
+            format!("MIDI file is in `{MANIFEST_REL_PATH}` without a `.mst` sheet"),
         ));
         has_issue = true;
     }
@@ -206,7 +206,7 @@ fn parse_manifest(text: &str, diagnostics: &mut Vec<Diagnostic>) -> Option<Parse
             MANIFEST_REL_PATH,
             1,
             1,
-            format!("expected `version = {MANIFEST_VERSION}` in `assets/audio/manifest.toml`"),
+            format!("expected `version = {MANIFEST_VERSION}` in `{MANIFEST_REL_PATH}`"),
         ));
         valid_header = false;
     }
@@ -221,7 +221,7 @@ fn parse_manifest(text: &str, diagnostics: &mut Vec<Diagnostic>) -> Option<Parse
             MANIFEST_REL_PATH,
             1,
             1,
-            "`sound` in `assets/audio/manifest.toml` must be an array of tables",
+            format!("`sound` in `{MANIFEST_REL_PATH}` must be an array of tables"),
         ));
         return Some(ParsedManifest {
             valid_header: false,

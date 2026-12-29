@@ -1,4 +1,4 @@
-//! The version scheme (T-21, O-36). Standard library only, because the two build scripts include this
+//! The version scheme. Standard library only, because the two build scripts include this
 //! file with `#[path]` as well as `xtask` (`cargo xtask version`), so the binary and the release tag are
 //! computed by the same code.
 //!
