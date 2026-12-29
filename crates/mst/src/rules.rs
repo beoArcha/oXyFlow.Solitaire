@@ -14,8 +14,11 @@ use crate::timing::ticks_per_second;
 const MIN_PLAYABLE_PITCH: u8 = 24;
 /// MIDI key of C7.
 const MAX_PLAYABLE_PITCH: u8 = 96;
+/// Allowed `(min, max)` duration in seconds for `music` sheets.
 const MUSIC_SECONDS: (u32, u32) = (60, 120);
+/// Allowed `(min, max)` duration in seconds for `win` sheets.
 const WIN_SECONDS: (u32, u32) = (8, 15);
+/// Allowed `(min, max)` duration in seconds for `effect` sheets.
 const EFFECT_SECONDS: (u32, u32) = (0, 1);
 
 /// The rules of `docs/tech/architecture/mst.md` that [`crate::parse`] does not enforce, sorted by position.

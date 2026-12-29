@@ -1,8 +1,11 @@
 //! Resolution of dynamics, hairpins and ties for one part within a section.
 
-use crate::bars::item::{BarItem, BarItemKind, Dynamic, HairpinDir};
+use crate::bars::item::{
+    BarItem, BarItemKind, Dynamic, HairpinDir, MAX_MIDI_VELOCITY, MIN_MIDI_VELOCITY,
+};
 use crate::problems::{Problem, ProblemKind};
 
+/// Maximum duration of a single section in MIDI ticks, guarding against overflow.
 pub const MAX_SECTION_TICKS: u32 = 1_000_000;
 
 /// A resolved sounding note or chord in a part timeline, relative to the section start.
@@ -285,7 +288,7 @@ struct SoundStep<'a> {
 /// Velocity `elapsed` ticks into a hairpin that reaches `target` after `span` ticks.
 fn interpolate_velocity(start: i64, target: i64, elapsed: u32, span: u32) -> u8 {
     let vel = start + (target - start) * i64::from(elapsed) / i64::from(span.max(1));
-    vel.clamp(1, 127) as u8
+    vel.clamp(i64::from(MIN_MIDI_VELOCITY), i64::from(MAX_MIDI_VELOCITY)) as u8
 }
 
 fn canonical_pitches(pitches: &[u8]) -> Vec<u8> {

@@ -6,7 +6,9 @@ use oxysol_music::Role;
 
 use crate::bars::item::parse_item;
 use crate::bars::{ParsedBody, PartBars, SectionBuilder, resolve_part_header};
-use crate::headers::{TimeSignature, is_header_keyword, is_valid_ident};
+use crate::headers::{
+    REPEAT_BAR_SYMBOL, SECTION_KEYWORD, TimeSignature, is_header_keyword, is_valid_ident,
+};
 use crate::problems::{Problem, ProblemKind};
 use crate::tokens::{Statement, Token, TokenKind};
 
@@ -35,7 +37,7 @@ pub(crate) fn parse_timed_body(
                 ));
                 continue;
             }
-            if word == "section" {
+            if word == SECTION_KEYWORD {
                 if let Some(prev) = current.take() {
                     sections.push(prev.finish(time, problems));
                 }
@@ -201,7 +203,10 @@ fn parse_single_bar(
         part_bars.bars.push(Vec::new());
         return;
     }
-    if let Some(pct_tok) = slice.iter().find(|t| t.as_word() == Some("%")) {
+    if let Some(pct_tok) = slice
+        .iter()
+        .find(|t| t.as_word() == Some(REPEAT_BAR_SYMBOL))
+    {
         if slice.len() > 1 {
             problems.push(Problem::new(
                 pct_tok.line,

@@ -3,11 +3,20 @@
 use oxysol_music::Role;
 
 use crate::bars::target::parse_target;
+use crate::headers::is_plain_digits;
 use crate::problems::{Problem, ProblemKind};
 use crate::timing::TICKS_PER_WHOLE;
 use crate::tokens::Token;
 
+/// Maximum repetition count allowed on one bar item (`*N`).
 pub const MAX_REPEAT_COUNT: usize = 256;
+
+/// Minimum non-zero MIDI note-on velocity (`1..=127`).
+pub(crate) const MIN_MIDI_VELOCITY: u8 = 1;
+/// Maximum MIDI note-on velocity (`1..=127`).
+pub(crate) const MAX_MIDI_VELOCITY: u8 = 127;
+/// Target token denoting a rest (`R:<length>`).
+const REST_SYMBOL: &str = "R";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Dynamic {
@@ -20,6 +29,8 @@ pub(crate) enum Dynamic {
 }
 
 impl Dynamic {
+    const ALL: [Self; 6] = [Self::Pp, Self::P, Self::Mp, Self::Mf, Self::F, Self::Ff];
+
     pub const fn velocity(self) -> u8 {
         match self {
             Self::Pp => 16,
@@ -27,7 +38,7 @@ impl Dynamic {
             Self::Mp => 48,
             Self::Mf => 64,
             Self::F => 96,
-            Self::Ff => 127,
+            Self::Ff => MAX_MIDI_VELOCITY,
         }
     }
 
@@ -43,15 +54,7 @@ impl Dynamic {
     }
 
     pub fn from_str(s: &str) -> Option<Self> {
-        match s {
-            "pp" => Some(Self::Pp),
-            "p" => Some(Self::P),
-            "mp" => Some(Self::Mp),
-            "mf" => Some(Self::Mf),
-            "f" => Some(Self::F),
-            "ff" => Some(Self::Ff),
-            _ => None,
-        }
+        Self::ALL.into_iter().find(|d| d.name() == s)
     }
 }
 
@@ -67,6 +70,12 @@ impl HairpinDir {
             Self::Crescendo => "<",
             Self::Diminuendo => ">",
         }
+    }
+
+    pub fn from_str(s: &str) -> Option<Self> {
+        [Self::Crescendo, Self::Diminuendo]
+            .into_iter()
+            .find(|d| d.symbol() == s)
     }
 }
 
@@ -124,16 +133,9 @@ pub(crate) fn parse_item(tok: &Token, role: Option<Role>) -> Result<BarItem, Pro
             column: tok.column,
         });
     }
-    if word == "<" {
+    if let Some(dir) = HairpinDir::from_str(word) {
         return Ok(BarItem {
-            kind: BarItemKind::HairpinStart(HairpinDir::Crescendo),
-            line: tok.line,
-            column: tok.column,
-        });
-    }
-    if word == ">" {
-        return Ok(BarItem {
-            kind: BarItemKind::HairpinStart(HairpinDir::Diminuendo),
+            kind: BarItemKind::HairpinStart(dir),
             line: tok.line,
             column: tok.column,
         });
@@ -148,7 +150,7 @@ pub(crate) fn parse_item(tok: &Token, role: Option<Role>) -> Result<BarItem, Pro
             found: word.to_owned(),
         }));
     }
-    if target == "R" {
+    if target == REST_SYMBOL {
         let duration_ticks = parse_rest_length(rest, word).map_err(err)?;
         return Ok(BarItem {
             kind: BarItemKind::Rest { duration_ticks },
@@ -199,23 +201,17 @@ fn parse_note_suffix(rest: &str) -> Result<(u32, bool, usize, Option<u8>), Probl
 }
 
 fn parse_velocity(vel_str: &str) -> Result<u8, ProblemKind> {
-    let valid = !vel_str.is_empty()
-        && !vel_str.starts_with('0')
-        && vel_str.bytes().all(|b| b.is_ascii_digit());
-    let parsed = valid
+    let parsed = is_plain_digits(vel_str)
         .then(|| vel_str.parse::<u8>().ok())
         .flatten()
-        .filter(|&v| (1..=127).contains(&v));
+        .filter(|&v| (MIN_MIDI_VELOCITY..=MAX_MIDI_VELOCITY).contains(&v));
     parsed.ok_or_else(|| ProblemKind::InvalidVelocity {
         found: vel_str.to_owned(),
     })
 }
 
 fn parse_repeat_count(count_str: &str) -> Result<usize, ProblemKind> {
-    let valid = !count_str.is_empty()
-        && !count_str.starts_with('0')
-        && count_str.bytes().all(|b| b.is_ascii_digit());
-    let parsed = valid
+    let parsed = is_plain_digits(count_str)
         .then(|| count_str.parse::<usize>().ok())
         .flatten()
         .filter(|&c| (1..=MAX_REPEAT_COUNT).contains(&c));

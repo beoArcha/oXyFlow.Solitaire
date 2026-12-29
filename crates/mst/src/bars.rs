@@ -9,7 +9,10 @@ use std::collections::{BTreeMap, HashMap};
 
 use oxysol_music::Role;
 
-use crate::headers::{ParsedHeaders, SheetKind, TimeSignature, is_header_keyword, parse_part_name};
+use crate::headers::{
+    ParsedHeaders, REPEAT_BAR_SYMBOL, SECTION_KEYWORD, SheetKind, TimeSignature, is_header_keyword,
+    parse_part_name,
+};
 use crate::problems::{Problem, ProblemKind};
 use crate::tokens::{Statement, Token, TokenKind};
 use item::{BarItem, parse_item};
@@ -183,7 +186,7 @@ fn parse_free_body(
                 ));
                 continue;
             }
-            if word == "section" {
+            if word == SECTION_KEYWORD {
                 problems.push(Problem::new(
                     first.line,
                     first.column,
@@ -231,7 +234,7 @@ fn parse_free_items(
             ));
             continue;
         }
-        if tok.as_word() == Some("%") {
+        if tok.as_word() == Some(REPEAT_BAR_SYMBOL) {
             problems.push(Problem::new(
                 tok.line,
                 tok.column,

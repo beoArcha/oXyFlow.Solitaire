@@ -1,6 +1,6 @@
 //! The `time` signature grammar and the rules that tie `time` and `order` to the sheet kind.
 
-use crate::headers::{SheetKind, TimeSignature, is_plain_digits};
+use crate::headers::{HDR_ORDER, SheetKind, TimeSignature, is_plain_digits};
 use crate::problems::{Problem, ProblemKind};
 
 pub(super) fn check_time_and_order(
@@ -17,7 +17,7 @@ pub(super) fn check_time_and_order(
             problems.push(Problem::new(
                 1,
                 1,
-                ProblemKind::MissingHeader { name: "order" },
+                ProblemKind::MissingHeader { name: HDR_ORDER },
             ));
         }
         (Some(k @ (SheetKind::Music | SheetKind::Win)), false, has_order) => {
@@ -30,7 +30,7 @@ pub(super) fn check_time_and_order(
                 problems.push(Problem::new(
                     1,
                     1,
-                    ProblemKind::MissingHeader { name: "order" },
+                    ProblemKind::MissingHeader { name: HDR_ORDER },
                 ));
             }
         }
@@ -38,7 +38,7 @@ pub(super) fn check_time_and_order(
             problems.push(Problem::new(
                 1,
                 1,
-                ProblemKind::MissingHeader { name: "order" },
+                ProblemKind::MissingHeader { name: HDR_ORDER },
             ));
         }
         _ => {}

@@ -2,16 +2,20 @@
 
 use midly::num::{u4, u7, u15, u24, u28};
 use midly::{Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind};
+use oxysol_music::DRUM_CHANNEL;
 
 use crate::Sheet;
 use crate::bars::resolve::ResolvedEvent;
-use crate::headers::PartDecl;
+use crate::headers::{MAX_PITCHED_PARTS, PartDecl};
 use crate::timing::TICKS_PER_QUARTER;
 
+/// Microseconds per minute, divided by BPM to produce MIDI Set Tempo microseconds per quarter note.
 const MICROSECONDS_PER_MINUTE: u32 = 60_000_000;
-const DRUM_CHANNEL: u8 = 9;
-const PITCHED_CHANNELS: [u8; 14] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14];
+/// Zero-based MIDI channels assigned to pitched parts (all channels except [`DRUM_CHANNEL`] and 15).
+const PITCHED_CHANNELS: [u8; MAX_PITCHED_PARTS] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14];
+/// Standard MIDI clocks per metronome click (one quarter note = 24 clocks).
 const MIDI_CLOCKS_PER_CLICK: u8 = 24;
+/// Standard number of 32nd notes per MIDI quarter note.
 const THIRTY_SECONDS_PER_QUARTER: u8 = 8;
 
 /// Compiles a parsed [`Sheet`] to deterministic Standard MIDI File bytes.
