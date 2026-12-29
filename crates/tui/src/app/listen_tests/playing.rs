@@ -161,6 +161,13 @@ fn a_winter_win_piece_counts_only_among_those_of_the_winter_holidays() {
             holidays,
             winter_count,
         ),
+        (
+            CelebrationChoice::WinterHolidays,
+            3,
+            "Skaters on the Ice",
+            holidays,
+            winter_count,
+        ),
         (CelebrationChoice::DrumRoll, 0, "Full Table", drum_roll, 2),
         (
             CelebrationChoice::Trumpets,

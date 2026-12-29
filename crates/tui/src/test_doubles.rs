@@ -285,6 +285,12 @@ pub(crate) fn winter_win_pieces() -> Vec<PieceInfo> {
             &["win", "drums", "winter"][..],
             14,
         ),
+        (
+            "skaters_pond",
+            "Skaters on the Ice",
+            &["win", "trumpets", "winter"][..],
+            15,
+        ),
     ]
     .into_iter()
     .map(piece)
