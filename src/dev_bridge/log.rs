@@ -10,8 +10,8 @@ use oxysol_tui::{
 };
 use serde::Serialize;
 
-use super::BridgeError;
 use super::protocol::{BridgeEvent, Response};
+use super::{BridgeError, CMD_EXPORT, CMD_QUIT, CMD_SNAPSHOT, CMD_START};
 
 /// Append-only JSON-lines writer for bridge post-mortem inspection.
 pub struct DevLog {
@@ -66,6 +66,24 @@ pub enum LogEntry {
     },
 }
 
+impl LogEntry {
+    fn transition(
+        frame_id: u64,
+        event: &'static str,
+        from: Option<String>,
+        to: Option<String>,
+    ) -> Self {
+        Self::Transition {
+            frame_id,
+            event,
+            from,
+            to,
+            cols: None,
+            rows: None,
+        }
+    }
+}
+
 impl DevLog {
     /// Opens or creates `path` in append mode, failing immediately if unwritable.
     pub fn open(path: &Path) -> Result<Self, BridgeError> {
@@ -113,7 +131,7 @@ impl DevLog {
         let Some(frame_id) = response.frame_id else {
             return self.writer.flush();
         };
-        if cmd == Some("start") && ran {
+        if cmd == Some(CMD_START) && ran {
             self.record_start(
                 frame_id,
                 was_started,
@@ -123,7 +141,7 @@ impl DevLog {
         for event in &response.events {
             self.record_event(frame_id, event)?;
         }
-        if cmd != Some("snapshot") && cmd != Some("quit") && cmd != Some("export") {
+        if cmd != Some(CMD_SNAPSHOT) && cmd != Some(CMD_QUIT) && cmd != Some(CMD_EXPORT) {
             for warning in &response.warnings {
                 self.record_warning(warning)?;
             }
@@ -148,14 +166,8 @@ impl DevLog {
         state: Option<&UiSnapshot>,
     ) -> io::Result<()> {
         let screen = state.map(|snap| screen_name(snap.screen).to_owned());
-        self.write_entry(&LogEntry::Transition {
-            frame_id,
-            event: if was_started { "restarted" } else { "started" },
-            from: None,
-            to: screen,
-            cols: None,
-            rows: None,
-        })?;
+        let event = if was_started { "restarted" } else { "started" };
+        self.write_entry(&LogEntry::transition(frame_id, event, None, screen))?;
         if let Some(snap) = state
             && let Some(focus) = &snap.focus
         {
@@ -170,43 +182,35 @@ impl DevLog {
 
     fn record_event(&mut self, frame_id: u64, event: &BridgeEvent) -> io::Result<()> {
         match event {
-            BridgeEvent::ScreenChanged { from, to } => self.write_entry(&LogEntry::Transition {
+            BridgeEvent::ScreenChanged { from, to } => self.write_entry(&LogEntry::transition(
                 frame_id,
-                event: "screen_changed",
-                from: Some(screen_name(*from).to_owned()),
-                to: Some(screen_name(*to).to_owned()),
-                cols: None,
-                rows: None,
-            }),
-            BridgeEvent::ModeChanged { from, to } => self.write_entry(&LogEntry::Transition {
+                "screen_changed",
+                Some(screen_name(*from).to_owned()),
+                Some(screen_name(*to).to_owned()),
+            )),
+            BridgeEvent::ModeChanged { from, to } => self.write_entry(&LogEntry::transition(
                 frame_id,
-                event: "mode_changed",
-                from: from.clone(),
-                to: to.clone(),
-                cols: None,
-                rows: None,
-            }),
-            BridgeEvent::OverlayChanged { from, to } => self.write_entry(&LogEntry::Transition {
+                "mode_changed",
+                from.clone(),
+                to.clone(),
+            )),
+            BridgeEvent::OverlayChanged { from, to } => self.write_entry(&LogEntry::transition(
                 frame_id,
-                event: "overlay_changed",
-                from: from.map(|kind| overlay_name(kind).to_owned()),
-                to: to.map(|kind| overlay_name(kind).to_owned()),
-                cols: None,
-                rows: None,
-            }),
+                "overlay_changed",
+                from.map(|kind| overlay_name(kind).to_owned()),
+                to.map(|kind| overlay_name(kind).to_owned()),
+            )),
             BridgeEvent::FocusChanged { from, to } => self.write_entry(&LogEntry::Focus {
                 frame_id,
                 from: from.clone(),
                 to: to.clone(),
             }),
-            BridgeEvent::HoverChanged { from, to } => self.write_entry(&LogEntry::Transition {
+            BridgeEvent::HoverChanged { from, to } => self.write_entry(&LogEntry::transition(
                 frame_id,
-                event: "hover_changed",
-                from: from.map(|pos| format!("{},{}", pos.x, pos.y)),
-                to: to.map(|pos| format!("{},{}", pos.x, pos.y)),
-                cols: None,
-                rows: None,
-            }),
+                "hover_changed",
+                from.map(|pos| format!("{},{}", pos.x, pos.y)),
+                to.map(|pos| format!("{},{}", pos.x, pos.y)),
+            )),
             BridgeEvent::MoveApplied { moves } => self.write_entry(&LogEntry::Move {
                 frame_id,
                 accepted: true,
@@ -219,22 +223,15 @@ impl DevLog {
                 moves: None,
                 message: Some(message.clone()),
             }),
-            BridgeEvent::StatusChanged { message } => self.write_entry(&LogEntry::Transition {
+            BridgeEvent::StatusChanged { message } => self.write_entry(&LogEntry::transition(
                 frame_id,
-                event: "status_changed",
-                from: None,
-                to: Some(message.clone()),
-                cols: None,
-                rows: None,
-            }),
-            BridgeEvent::GameWon => self.write_entry(&LogEntry::Transition {
-                frame_id,
-                event: "game_won",
-                from: None,
-                to: None,
-                cols: None,
-                rows: None,
-            }),
+                "status_changed",
+                None,
+                Some(message.clone()),
+            )),
+            BridgeEvent::GameWon => {
+                self.write_entry(&LogEntry::transition(frame_id, "game_won", None, None))
+            }
             BridgeEvent::Resized { cols, rows } => self.write_entry(&LogEntry::Transition {
                 frame_id,
                 event: "resized",
@@ -243,14 +240,9 @@ impl DevLog {
                 cols: Some(*cols),
                 rows: Some(*rows),
             }),
-            BridgeEvent::Quit => self.write_entry(&LogEntry::Transition {
-                frame_id,
-                event: "quit",
-                from: None,
-                to: None,
-                cols: None,
-                rows: None,
-            }),
+            BridgeEvent::Quit => {
+                self.write_entry(&LogEntry::transition(frame_id, "quit", None, None))
+            }
         }
     }
 

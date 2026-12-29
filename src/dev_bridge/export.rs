@@ -1,4 +1,4 @@
-//! The export of the running game beside a bridge picture (P8-41): the text of
+//! The export of the running game beside a bridge picture: the text of
 //! `oxysol::snapshot::export` for the board session, with the elapsed time of the
 //! virtual clock, so two runs of one scenario give the same bytes.
 
@@ -11,11 +11,11 @@ use super::ProtocolError;
 use super::capture::JsonRequest;
 
 /// The view of an export beside a developer picture when `snapshot` names none:
-/// a developer tool, so the full view (P8-41), unlike the `export` command.
+/// a developer tool, so the full view, unlike the `export` command.
 pub(super) const DEFAULT_VIEW_BESIDE_PICTURE: View = View::Full;
 
 /// The view of the `export` command when it names none: the player view, so an
-/// AI is never given hidden cards by default (T-77, P8-70).
+/// AI is never given hidden cards by default.
 pub(super) const EXPORT_DEFAULT_VIEW: View = View::Player;
 
 /// The format of the `export` command when it names none.

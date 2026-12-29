@@ -13,6 +13,7 @@ use super::protocol::{CaptureArgs, default_true};
 const DRAG: &str = "drag";
 const DOWN: &str = "down";
 const UP: &str = "up";
+const DOUBLE_CLICK_COUNT: usize = 2;
 
 /// Parameters of the `mouse` command.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -93,7 +94,7 @@ fn kinds_of(
 fn one_place_kinds(action: &str) -> Option<Vec<MouseEventKind>> {
     let kinds = match action {
         "click" => clicks(MouseButton::Left, 1),
-        "double_click" => clicks(MouseButton::Left, 2),
+        "double_click" => clicks(MouseButton::Left, DOUBLE_CLICK_COUNT),
         "right_click" => clicks(MouseButton::Right, 1),
         "scroll_up" => vec![MouseEventKind::ScrollUp],
         "scroll_down" => vec![MouseEventKind::ScrollDown],

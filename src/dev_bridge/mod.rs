@@ -137,14 +137,11 @@ struct BridgeSession {
 
 impl BridgeSession {
     fn new(default_seed: Option<u64>) -> Self {
-        Self {
+        Self::for_script(
             default_seed,
-            default_size: (DEFAULT_COLS, DEFAULT_ROWS),
-            headless: None,
-            held: None,
-            last_pointer: None,
-            script: ScriptRun::default(),
-        }
+            (DEFAULT_COLS, DEFAULT_ROWS),
+            ScriptRun::default(),
+        )
     }
 
     fn for_script(default_seed: Option<u64>, default_size: (u16, u16), script: ScriptRun) -> Self {
@@ -256,39 +253,55 @@ fn describe(error: &dyn std::error::Error) -> String {
     text
 }
 
+/// JSON field carrying the protocol command name.
+pub(super) const CMD_FIELD: &str = "cmd";
+pub(super) const CMD_START: &str = "start";
+const CMD_KEY: &str = "key";
+const CMD_PLAY: &str = "play";
+const CMD_MOUSE: &str = "mouse";
+const CMD_ACTION: &str = "action";
+const CMD_RESIZE: &str = "resize";
+const CMD_TICK: &str = "tick";
+pub(super) const CMD_SNAPSHOT: &str = "snapshot";
+pub(super) const CMD_EXPORT: &str = "export";
+const CMD_DESCRIBE: &str = "describe";
+#[cfg(debug_assertions)]
+const CMD_SYNTHETIC_TRACE: &str = "synthetic_trace";
+pub(super) const CMD_QUIT: &str = "quit";
+
 fn command_name(cmd: &Command) -> &'static str {
     match cmd {
-        Command::Start(_) => "start",
-        Command::Key(_) => "key",
-        Command::Play(_) => "play",
-        Command::Mouse(_) => "mouse",
-        Command::Action(_) => "action",
-        Command::Resize(_) => "resize",
-        Command::Tick(_) => "tick",
-        Command::Snapshot(_) => "snapshot",
-        Command::Export(_) => "export",
-        Command::Describe(_) => "describe",
+        Command::Start(_) => CMD_START,
+        Command::Key(_) => CMD_KEY,
+        Command::Play(_) => CMD_PLAY,
+        Command::Mouse(_) => CMD_MOUSE,
+        Command::Action(_) => CMD_ACTION,
+        Command::Resize(_) => CMD_RESIZE,
+        Command::Tick(_) => CMD_TICK,
+        Command::Snapshot(_) => CMD_SNAPSHOT,
+        Command::Export(_) => CMD_EXPORT,
+        Command::Describe(_) => CMD_DESCRIBE,
         #[cfg(debug_assertions)]
-        Command::SyntheticTrace(_) => "synthetic_trace",
-        Command::Quit => "quit",
+        Command::SyntheticTrace(_) => CMD_SYNTHETIC_TRACE,
+        Command::Quit => CMD_QUIT,
     }
 }
 
 /// The names of the commands of the protocol.
 pub(super) const COMMANDS: &[&str] = &[
-    "start",
-    "key",
-    "play",
-    "mouse",
-    "action",
-    "resize",
-    "tick",
-    "snapshot",
-    "export",
-    "describe",
+    CMD_START,
+    CMD_KEY,
+    CMD_PLAY,
+    CMD_MOUSE,
+    CMD_ACTION,
+    CMD_RESIZE,
+    CMD_TICK,
+    CMD_SNAPSHOT,
+    CMD_EXPORT,
+    CMD_DESCRIBE,
     #[cfg(debug_assertions)]
-    "synthetic_trace",
-    "quit",
+    CMD_SYNTHETIC_TRACE,
+    CMD_QUIT,
 ];
 
 fn parse_command(line: &str) -> Result<Command, ProtocolError> {
@@ -306,6 +319,6 @@ fn parse_command(line: &str) -> Result<Command, ProtocolError> {
 }
 
 fn unknown_command_name(value: &serde_json::Value) -> Option<String> {
-    let cmd_name = value.get("cmd").and_then(serde_json::Value::as_str)?;
+    let cmd_name = value.get(CMD_FIELD).and_then(serde_json::Value::as_str)?;
     (!COMMANDS.contains(&cmd_name)).then(|| cmd_name.to_owned())
 }

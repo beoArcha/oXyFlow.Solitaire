@@ -233,7 +233,12 @@ fn single_char(key: &str) -> Option<char> {
     chars.next().is_none().then_some(first)
 }
 
+/// Highest function key accepted by the `key` command (`F1`–`F12`).
+const MAX_FUNCTION_KEY: u8 = 12;
+
 fn parse_function_key(lower: &str) -> Option<KeyCode> {
     let num = lower.strip_prefix('f')?.parse::<u8>().ok()?;
-    (1..=12).contains(&num).then_some(KeyCode::F(num))
+    (1..=MAX_FUNCTION_KEY)
+        .contains(&num)
+        .then_some(KeyCode::F(num))
 }
