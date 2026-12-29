@@ -10,9 +10,11 @@ use ratatui::widgets::Paragraph;
 use crate::dialog::QUIT_PROMPT;
 use crate::i18n::{t, tf};
 use crate::layout::BOARD_MIN_WIDTH;
-use crate::text::{columns_of, wrap};
+use crate::text::wrap;
 use crate::theme::Token;
 use crate::view::ViewCtx;
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::button::{Button, Focus, place};
 
 /// Columns of the smallest terminal the game draws on: the board's minimum width.
 pub const MIN_WIDTH: u16 = BOARD_MIN_WIDTH;
@@ -21,9 +23,6 @@ pub const MIN_HEIGHT: u16 = 30;
 
 /// The labels of the question's buttons, "Yes" first, reusing the confirm dialog's keys.
 const QUIT_BUTTONS: [&str; 2] = ["common.dialog.yes", "common.dialog.no"];
-
-/// Columns a button takes besides its label: one marker and one space on each side.
-const BUTTON_CHROME_COLUMNS: u16 = 4;
 
 /// Columns between the two buttons.
 const BUTTON_GAP: u16 = 2;
@@ -285,36 +284,21 @@ fn wrapped(text: &str, width: u16) -> Vec<String> {
     lines
 }
 
-fn quit_button_rects(area: Rect, y: u16) -> [Rect; 2] {
-    let widths = QUIT_BUTTONS.map(|key| columns_of(&t(key)).saturating_add(BUTTON_CHROME_COLUMNS));
-    let total = widths[0]
-        .saturating_add(BUTTON_GAP)
-        .saturating_add(widths[1]);
-    let mut x = area.x.saturating_add(area.width.saturating_sub(total) / 2);
-    let mut buttons = [Rect::default(); 2];
-    for (rect, width) in buttons.iter_mut().zip(widths) {
-        *rect = Rect::new(x, y, width, 1).intersection(area);
-        x = x.saturating_add(width).saturating_add(BUTTON_GAP);
-    }
-    buttons
+fn question_buttons() -> [Button; 2] {
+    QUIT_BUTTONS.map(|key| Button::new(t(key)))
 }
 
-fn draw_buttons(frame: &mut Frame, buttons: [Rect; 2], focus: usize, ctx: &ViewCtx<'_>) {
-    let (left, right) = (ctx.glyphs.focus_left, ctx.glyphs.focus_right);
-    for (index, (key, rect)) in QUIT_BUTTONS.into_iter().zip(buttons).enumerate() {
-        let label = t(key);
-        let (text, style) = if index == focus {
-            (
-                format!("{left} {label} {right}"),
-                ctx.theme.focused_button(),
-            )
-        } else {
-            (format!("  {label}  "), ctx.theme.base())
-        };
-        frame.render_widget(
-            Paragraph::new(Line::styled(text, style)).alignment(Alignment::Center),
-            rect,
-        );
+fn quit_button_rects(area: Rect, y: u16) -> [Rect; 2] {
+    let widths = question_buttons().map(|button| button.width());
+    let row = Rect::new(area.x, y, area.width, 1);
+    let mut places = place(row, &[&widths], BUTTON_GAP).into_iter();
+    [(); 2].map(|()| places.next().unwrap_or_default().intersection(area))
+}
+
+fn draw_buttons(frame: &mut Frame, places: [Rect; 2], focus: usize, ctx: &ViewCtx<'_>) {
+    for (index, (button, rect)) in question_buttons().iter().zip(places).enumerate() {
+        let focus = Focus::given(index == focus);
+        button.draw(frame, rect, focus, Ground::Screen, ctx);
     }
 }
 

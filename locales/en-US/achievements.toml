@@ -17,10 +17,8 @@ not_yet = "Not yet"
 back = "Back"
 
 [footer]
-scroll = "{up} {down} Scroll"
 button = "Button"
 list = "List"
-back = "Back"
 
 [notice]
 earned = "Achievement: {name}"

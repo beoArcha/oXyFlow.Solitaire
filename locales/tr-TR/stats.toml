@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "İstatistikler"
 title = "İstatistikler"
-footer_focus = "Düğmeler"
 empty = "Henüz oyun oynanmadı. Ana menüden bir oyun başlatın."
 load_failed = "Oyun geçmişi okunamadı."
 position = "Oyun {current}/{total}"

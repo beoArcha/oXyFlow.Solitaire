@@ -22,7 +22,7 @@ use crate::screens::ViewCtx;
 use crate::text::columns_of as text_width;
 use crate::theme::Token;
 use crate::widgets::controls::heading::{draw_screen_title, draw_section};
-use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
+use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, KeyLine};
 use crate::widgets::controls::{Ground, button};
 use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
@@ -65,9 +65,7 @@ fn key_line(records: usize, stop: Stop) -> KeyLine {
     if records > 1 {
         line = line.several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY));
     }
-    line = line
-        .one(Nav::FocusNext, &t("stats.footer_focus"))
-        .may_drop();
+    line = line.one(Nav::FocusNext, &t(BUTTONS_KEY)).may_drop();
     let pressed = match stop {
         Stop::Button(button) => Some(button),
         Stop::List => (records > 0).then_some(Button::Replay),
@@ -325,13 +323,7 @@ impl StatsScreen {
     ) {
         self.buttons.clear();
         for ((id, button), rect) in placed {
-            let focus = if self.stop != Stop::Button(id) {
-                button::Focus::Elsewhere
-            } else if self.focus_waits(ctx) {
-                button::Focus::Waiting
-            } else {
-                button::Focus::Here
-            };
+            let focus = button::Focus::given(self.stop == Stop::Button(id));
             button.draw(frame, rect, focus, Ground::Screen, ctx);
             self.buttons.push((id, rect));
         }

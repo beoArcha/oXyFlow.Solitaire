@@ -17,10 +17,8 @@ not_yet = "未取得"
 back = "戻る"
 
 [footer]
-scroll = "{up} {down} スクロール"
 button = "ボタン"
 list = "一覧"
-back = "戻る"
 
 [notice]
 earned = "実績: {name}"

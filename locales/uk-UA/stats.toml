@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Статистика"
 title = "Статистика"
-footer_focus = "Кнопки"
 empty = "Ще не зіграно жодної гри. Почни нову в головному меню."
 load_failed = "Не вдалося прочитати історію ігор."
 position = "Гра {current} з {total}"

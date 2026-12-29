@@ -72,7 +72,7 @@ fn quick_buttons(best_move: bool) -> Vec<String> {
         keyed(BoardCommand::NewGame, &t("board.moves.label.new_game")),
         keyed(BoardCommand::Restart, &t("board.moves.label.restart")),
         keyed(BoardCommand::Winnable, &t("board.moves.label.winnable")),
-        close_label(),
+        close_label_of(BoardCommand::Options),
     ];
     if best_move {
         let word = t("board.moves.label.best_move");

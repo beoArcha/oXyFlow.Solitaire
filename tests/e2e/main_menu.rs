@@ -186,11 +186,11 @@ fn j_mnu_04_yes_turns_low_vision_on_and_the_offer_does_not_come_back() {
             for key in keys {
                 h.press(*key);
             }
-            assert_eq!(focused(&mut h).as_deref(), Some("[ Yes ]"));
+            assert_eq!(focused(&mut h).as_deref(), Some("Yes ◄"));
             h.press(KeyCode::Tab);
-            assert_eq!(focused(&mut h).as_deref(), Some("[ Not now ]"));
+            assert_eq!(focused(&mut h).as_deref(), Some("Not now ◄"));
             h.press(KeyCode::BackTab);
-            assert_eq!(focused(&mut h).as_deref(), Some("[ Yes ]"));
+            assert_eq!(focused(&mut h).as_deref(), Some("Yes ◄"));
             h.press(KeyCode::Enter);
         }
 
@@ -224,7 +224,7 @@ fn j_mnu_05_not_now_keeps_low_vision_off_and_the_offer_does_not_come_back() {
         } else {
             h.press(KeyCode::Right);
             h.press(KeyCode::Right);
-            assert_eq!(focused(&mut h).as_deref(), Some("[ Not now ]"));
+            assert_eq!(focused(&mut h).as_deref(), Some("Not now ◄"));
             h.press(KeyCode::Enter);
         }
 

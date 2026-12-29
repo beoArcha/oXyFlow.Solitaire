@@ -577,7 +577,7 @@ fn a_start_with_a_date_asks_about_the_season_and_one_without_does_not() {
         r#"{"cmd":"start","game":"menu","date":"2026-02-29"}"#,
         r#"{"cmd":"quit"}"#,
     ]);
-    let asks = |index: usize| responses[index].to_string().contains("Turn on (y)");
+    let asks = |index: usize| responses[index].to_string().contains("y: Turn on");
     assert!(asks(1), "{}", responses[1]);
     assert!(!asks(3), "{}", responses[3]);
     assert_eq!(responses[4]["ok"], false);

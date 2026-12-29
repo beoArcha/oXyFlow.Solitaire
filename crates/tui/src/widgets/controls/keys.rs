@@ -12,7 +12,7 @@ use super::Ground;
 use super::button::row_width;
 use crate::action::Action;
 use crate::i18n::tf;
-use crate::input::primary_key;
+use crate::input::{key_beside_text, primary_key};
 use crate::text::columns_of;
 use crate::theme::Token;
 use crate::view::ViewCtx;
@@ -24,6 +24,10 @@ pub const CHOOSE_KEY: &str = "common.keys.choose";
 pub const SCROLL_KEY: &str = "common.keys.scroll";
 /// Label of the keys that change a volume.
 pub const VOLUME_KEY: &str = "common.keys.volume";
+/// Label of the key that moves the focus to the buttons.
+pub const BUTTONS_KEY: &str = "common.keys.buttons";
+/// Label of the key that moves the focus to the next element, whatever it is.
+pub const NEXT_FIELD_KEY: &str = "settings.player.next_field";
 
 const HINT_KEY: &str = "common.keys.hint";
 /// Stands between the names of keys that share one label.
@@ -77,6 +81,12 @@ impl KeyLine {
     pub fn one(self, action: impl Into<Action>, label: &str) -> Self {
         let action = action.into();
         self.push(primary_key(action), label, Some(action))
+    }
+
+    /// Like [`KeyLine::one`] beside an open text field, where a character is text and no shortcut.
+    pub fn one_beside_text(self, action: impl Into<Action>, label: &str) -> Self {
+        let action = action.into();
+        self.push(key_beside_text(action), label, Some(action))
     }
 
     /// Adds keys that share one label. They differ in what they do, so a click does nothing.

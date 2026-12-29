@@ -31,6 +31,11 @@ pub enum Focus {
 }
 
 impl Focus {
+    /// The focus of a button that has it or does not.
+    pub const fn given(focused: bool) -> Self {
+        if focused { Self::Here } else { Self::Elsewhere }
+    }
+
     /// The focus while a window above takes the keys.
     const fn covered(self) -> Self {
         match self {

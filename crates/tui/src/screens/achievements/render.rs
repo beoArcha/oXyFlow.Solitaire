@@ -3,18 +3,17 @@
 
 use oxysol_core::achievements::REGISTRY;
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Constraint, Layout, Rect};
-use ratatui::text::Line;
-use ratatui::widgets::Paragraph;
+use ratatui::layout::{Constraint, Layout, Rect};
 
 use super::super::ViewCtx;
-use super::table::text_width;
 use super::{AchievementsScreen, Stop, centered};
 use crate::action::Nav;
-use crate::i18n::{t, t_keys, tf};
+use crate::i18n::{t, tf};
 use crate::theme::Token;
-use crate::widgets::focus::{button_style, marker};
-use crate::widgets::footer::{self, Segment};
+use crate::widgets::controls::Ground;
+use crate::widgets::controls::button::{Button, Focus, centred_in};
+use crate::widgets::controls::heading::draw_screen_title;
+use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 
 const TITLE_ROWS: u16 = 1;
 const SUBTITLE_ROWS: u16 = 1;
@@ -22,36 +21,23 @@ const GAP_ROWS: u16 = 1;
 const HEADER_ROWS: u16 = 1;
 const BUTTON_ROWS: u16 = 1;
 const FOOTER_ROWS: u16 = 1;
-/// The gap between two footer segments: three columns.
-const SEGMENT_GAP: &str = "   ";
-
-/// The key line of the achievements footer: the scrolling hint, the Tab hint, the action buttons
-/// and Esc. When the whole row does not fit in `width` columns, the scrolling hint goes first and
-/// the Tab hint second; the actions and Esc always stay, and their keys remain listed in the help
-/// window.
-fn footer_segments(stop: Stop, width: u16) -> Vec<Segment> {
-    let focus_label = match stop {
-        Stop::List => "achievements.footer.button",
-        Stop::Back => "achievements.footer.list",
+const BACK_KEY: &str = "achievements.button.back";
+/// The keys of the screen that the Back button does not name. When they do not fit, the choosing hint
+/// goes first and the Tab hint second; both are listed in the help window.
+fn key_line(stop: Stop) -> KeyLine {
+    let (other, press) = match stop {
+        Stop::List => ("achievements.footer.button", None),
+        Stop::Back => ("achievements.footer.list", Some(BACK_KEY)),
     };
-    let mut entries: Vec<Segment> = vec![Segment::plain(t_keys("achievements.footer.scroll"))];
-    let mut droppable = 1;
-    if let Some(tab) = footer::key_button(Nav::FocusNext, focus_label) {
-        entries.push(tab);
-        droppable += 1;
-    }
-    if stop == Stop::Back
-        && let Some(enter) = footer::key_button(Nav::Select, "achievements.footer.back")
-    {
-        entries.push(enter);
-    }
-    if let Some(back) = footer::key_button(Nav::Back, "achievements.footer.back") {
-        entries.push(back);
-    }
-    if let Some(help) = footer::key_button(Nav::Help, "help.action.help") {
-        entries.push(help);
-    }
-    footer::fit_row(entries, droppable, width, SEGMENT_GAP)
+    let line = KeyLine::default()
+        .several(&[Nav::Up, Nav::Down], &t(CHOOSE_KEY))
+        .one(Nav::FocusNext, &t(other))
+        .may_drop();
+    let line = match press {
+        Some(word) => line.one(Nav::Select, &t(word)),
+        None => line,
+    };
+    line.one(Nav::Help, &t("help.action.help"))
 }
 
 impl AchievementsScreen {
@@ -77,24 +63,11 @@ impl AchievementsScreen {
             Constraint::Length(FOOTER_ROWS),
         ])
         .areas(area);
-        let accent = ctx.theme.style(Token::Accent, Token::Background);
-        centered(
-            frame,
-            title_area,
-            t("achievements.title").into_owned(),
-            accent,
-        );
+        draw_screen_title(frame, title_area, &t("achievements.title"), ctx);
         self.draw_subtitle(frame, subtitle_area, ctx);
         self.draw_table(frame, header_area, list_area, ctx);
         self.draw_back_button(frame, button_area, ctx);
-        self.footer = footer::draw(
-            frame,
-            footer_area,
-            &footer_segments(self.stop, footer_area.width),
-            Alignment::Center,
-            footer::key_style(ctx),
-            ctx,
-        );
+        self.footer = key_line(self.stop).draw(frame, footer_area, Ground::Screen, ctx);
         #[cfg(feature = "dev")]
         crate::trace::record(
             crate::trace::TraceEntry::new(
@@ -131,28 +104,10 @@ impl AchievementsScreen {
     }
 
     fn draw_back_button(&mut self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
-        let focused = self.stop == Stop::Back;
-        let label = format!(
-            "{} [ {} ]",
-            marker(ctx, focused),
-            t("achievements.button.back")
-        );
-        let width = u16::try_from(text_width(&label))
-            .unwrap_or(u16::MAX)
-            .min(area.width);
-        let rect = Rect::new(
-            area.x + area.width.saturating_sub(width) / 2,
-            area.y,
-            width,
-            1,
-        );
+        let button = Button::with_key(Nav::Back, t(BACK_KEY));
+        let rect = centred_in(area, button.width());
         self.back_rect = Some(rect);
-        frame.render_widget(
-            Paragraph::new(Line::styled(
-                label,
-                button_style(ctx, focused && !self.other_pane_focused),
-            )),
-            rect,
-        );
+        let focus = Focus::given(self.stop == Stop::Back);
+        button.draw(frame, rect, focus, Ground::Screen, ctx);
     }
 }

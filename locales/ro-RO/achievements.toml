@@ -17,10 +17,8 @@ not_yet = "Încă nu"
 back = "Înapoi"
 
 [footer]
-scroll = "{up} {down} Derulează"
 button = "Buton"
 list = "Listă"
-back = "Înapoi"
 
 [notice]
 earned = "Realizare: {name}"

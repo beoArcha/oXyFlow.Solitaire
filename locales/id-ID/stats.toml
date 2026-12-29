@@ -1,7 +1,6 @@
 # Strings of the statistics screen: the summary per game, the history list and copying a seed.
 label = "Statistik"
 title = "Statistik"
-footer_focus = "Tombol"
 empty = "Belum ada permainan yang dimainkan. Mulai satu dari menu utama."
 load_failed = "Riwayat permainan tidak dapat dibaca."
 position = "Permainan {current} dari {total}"

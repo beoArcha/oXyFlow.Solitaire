@@ -8,7 +8,7 @@ use crate::screens::stats::Button;
 use crate::screens::stats::view::shown_button;
 use crate::settings::Settings;
 use crate::test_support::Harness;
-use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
+use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, keyed, labelled};
 
 /// The keys the buttons name, in the order they are drawn.
 fn buttons() -> Vec<String> {
@@ -57,7 +57,7 @@ fn every_offered_language_shows_all_actions_uncut_at_100_by_30() {
             }
             let footer = &lines[lines.len() - 1];
             for expected in [
-                keyed(Nav::FocusNext, &t("stats.footer_focus")),
+                keyed(Nav::FocusNext, &t(BUTTONS_KEY)),
                 keyed(Nav::Select, &t(enter)),
                 keyed(Nav::Help, &t("help.action.help")),
             ] {
@@ -81,7 +81,7 @@ fn a_wide_screen_shows_the_full_footer_in_every_offered_language() {
         let arrows = [Nav::Up, Nav::Down].map(|nav| primary_key(nav).unwrap_or_default());
         let expected = [
             labelled(&arrows.join("/"), &t(CHOOSE_KEY)),
-            keyed(Nav::FocusNext, &t("stats.footer_focus")),
+            keyed(Nav::FocusNext, &t(BUTTONS_KEY)),
             keyed(Nav::Select, &t("stats.button.replay")),
             keyed(Nav::Help, &t("help.action.help")),
         ];

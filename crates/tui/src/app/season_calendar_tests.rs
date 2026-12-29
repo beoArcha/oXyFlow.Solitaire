@@ -68,7 +68,7 @@ impl Player {
     }
 
     fn offers(&mut self, button: &str) -> bool {
-        self.h.text().contains(&format!("[ {} (y) ]", t(button)))
+        self.h.text().contains(&format!("[ y: {} ]", t(button)))
     }
 
     fn is_on(&self) -> bool {

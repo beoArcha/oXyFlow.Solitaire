@@ -272,7 +272,7 @@ current screen (or to the open modal) → the screen returns an `Effect` (`effec
 
 ### Achievements screen (`screens/achievements.rs`, O-159)
 
-Opened from the main menu (`menu.achievements`), receives `Storage::earned_achievements()` when navigated to, and lists every entry of `oxysol_core::achievements::REGISTRY` with its sign (its WGL4 Unicode / printable ASCII icon when earned via `Glyphs::achievement_sign`, `·` / `-` via `Glyphs::achievement_unearned` when not yet earned), localized name, condition, and earned date/time (`stats::format_date_time` in `Zone`) or `achievements.status.not_yet`; earned rows render in `Token::Success` + `Token::Text` and unearned rows in `Token::TextMuted`; the status column reserves the width of a date from the start, so the table never moves when a date replaces the not-yet words (QA-R1-04). Supports keyboard (`Up`/`Down`, `PageUp`/`PageDown`, `Home`/`End`, `Tab`/`Shift+Tab` between the list and `[ Back ]`, `Esc`) and mouse (wheel, row click, scrollbar click/drag, `[ Back ]`, clickable footer).
+Opened from the main menu (`menu.achievements`), receives `Storage::earned_achievements()` when navigated to, and lists every entry of `oxysol_core::achievements::REGISTRY` with its sign (its WGL4 Unicode / printable ASCII icon when earned via `Glyphs::achievement_sign`, `·` / `-` via `Glyphs::achievement_unearned` when not yet earned), localized name, condition, and earned date/time (`stats::format_date_time` in `Zone`) or `achievements.status.not_yet`; earned rows render in `Token::Success` + `Token::Text` and unearned rows in `Token::TextMuted`; the status column reserves the width of a date from the start, so the table never moves when a date replaces the not-yet words (QA-R1-04). Supports keyboard (`Up`/`Down`, `PageUp`/`PageDown`, `Home`/`End`, `Tab`/`Shift+Tab` between the list and the Back button, `Esc`) and mouse (wheel, row click, scrollbar click/drag, the Back button, the key line).
 The key table `KEY_TABLE` in `input/table/bindings.rs` (re-exported from `input.rs`) is the single source for scoped key mapping (`Scope::Global` or `Scope::Screens`), the help overlay (`sections_for`) and the footer (`action_for_key_in`); `Action` wraps `Nav` (shared navigation/global commands), `DockCommand`, `BoardCommand`, `GameSelectCommand`, `SettingsCommand`, `StatsCommand` and `WorkCommand`, and `App` projects `Action` into each screen's own input enum (`MainMenuInput`, `GameSelectInput`, `BoardInput`, `SettingsInput`, `StatsInput`, `Nav`) so screen and window handlers match exhaustively with no dead arms from other screens; while a modal or confirm layer holds keys, `action_for_overlay_key` adds overlay navigation (`PageUp`, `PageDown`, `Home`, `End`, `Left`, `Right`) without listing them on screens where they do nothing;
 each screen with a key line owns a `FOOTER` table of `(Action, label key)` pairs (O-29): it lists only the keys that work on
 that screen, and each is labelled in that screen's words (main menu: `Enter` Open, `Esc` Quit; settings: `◄ ► / Enter` Change, or `◄ ► Change` beside `Enter` On/off on a sound row, and `Shift+Tab / Tab: tab` as plain text, O-96, O-103).
@@ -324,9 +324,9 @@ ASCII) directly before its label and, for buttons, bold reverse video (`Theme::f
 
 ### Key lines, buttons and headings (`widgets/controls/`)
 
-One form for each part, drawn by one widget. Every window and every question is drawn from these parts, and so is the statistics
-screen. The key lines of the other screens still have older forms, which the sections about them describe, and take these rules when
-they are converted; nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
+One form for each part, drawn by one widget. Every window and every question is drawn from these parts, and so are the statistics,
+the achievements and the pages of a seed. The key lines of the main menu, the game list and the settings still have older forms, which
+the sections about them describe, and take these rules when they are converted; nothing new is drawn in an older form. The `Do:` row of the board keeps its own labels.
 
 | Part | Form | Drawn by |
 |---|---|---|
@@ -354,7 +354,8 @@ they are converted; nothing new is drawn in an older form. The `Do:` row of the 
    text and buttons, such as a question or the pause, has none.
 6. It names only keys that do something at the focused element. `Enter` is named after what it does there. A key that a button on
    the same screen or window names is not in the key line.
-7. An entry with one key is a mouse target that does what the key does. An entry with several keys is not.
+7. An entry with one key is a mouse target that does what the key does. An entry with several keys is not. Beside an open text
+   field, where `?` is text, the line names the key that still works there, `F1: Help` (`KeyLine::one_beside_text`).
 8. The order is: moving the choice, changing the value, moving the focus (`Tab`), `Enter`, other actions, help. A line that is
    too narrow drops the hints for moving first, from the left (`KeyLine::may_drop`). `Enter`, the way back and other actions
    never go, and they fit at 100 columns in all languages.
@@ -366,8 +367,9 @@ they are converted; nothing new is drawn in an older form. The `Do:` row of the 
 **Buttons**
 
 10. Square brackets with a space inside are a button. Without the space they mark a value (`[On]`, an active tab) or a control of
-    one sign (`[♪]`, `[-]`). The Close button of the guide window and of the possible moves names two keys,
-    `[ g/Esc: Close ]` and `[ v/Esc: Close ]`, because the key that opened the window closes it too.
+    one sign (`[♪]`, `[-]`). The Close button of the guide window, of the possible moves and of the
+    quick options names two keys, `[ g/Esc: Close ]`, `[ v/Esc: Close ]` and `[ o/Esc: Close ]`, because the key that opened the window
+    closes it too.
 11. A button is as wide with the focus as without it, and its whole width, frame included, is its mouse target. In a window a
     free column stands between the buttons and the border.
 12. Buttons that do not fit in one row take two, three of them in the first. A word is not shortened to save the second row.
@@ -398,8 +400,8 @@ they are converted; nothing new is drawn in an older form. The `Do:` row of the 
     the window has the focus. Its key line shares a row with the scroll position by rule 9, and the Close button stands at the
     right end of the row below, because one row of 28 columns does not hold both in every language.
 
-`accessibility_tests/one_form.rs` checks rules 1, 6 and 7 and the frames of the buttons on the converted places in every
-language at 100 x 30, `accessibility_tests/footer.rs` rule 13, `app/covered_keys_tests.rs` rules 19 and 20, and
+`accessibility_tests/one_form.rs` checks rules 1, 6 and 7 and the frames of the buttons on the windows and the statistics in every
+language at 100 x 30, `accessibility_tests/one_form_screens.rs` the whole key line and the buttons of the other screens, `accessibility_tests/footer.rs` rule 13, `app/covered_keys_tests.rs` rules 19 and 20, and
 `widgets/controls/tests.rs` the forms themselves. `widgets/overlay/footer_tests.rs` checks rule 9 and
 `dock/hint_tests.rs` rule 21.
 
@@ -486,8 +488,9 @@ zone, under the prompt `menu.seed.played_prompt`, "Deals you have played, newest
 levels** (`seed_levels.rs`: the five levels of `oxysol_core::curated::seeds`, three seeds each, easiest first, one row
 per seed named `Very easy: 1234`; while the table has no entry for the variant the page says `menu.seed.levels_none`
 and starts nothing). Enter on a played seed or a level seed starts it. Esc or Back steps one page back: typing,
-played seeds and levels to the options, the options to the game list, the game list to the menu items. The key line of the
-three list pages names `?` Help; the one of the typing page does not, because there `?` is text of the field. The seeds
+played seeds and levels to the options, the options to the game list, the game list to the menu items. The key line names
+what Enter does on the focused row, and leaves Enter out where it can do nothing: on a page without a row and on levels that are not
+offered. On the typing page `?` is text while the field has the focus, so the line names `F1: Help` there. The seeds
 are read through a `Lookup` function, so tests give the screen seeds of their own. The app hands the menu the history
 (`MainMenu::set_history`, from `App::refresh_menu_history`) each time the main menu is shown, with the fresh seed
 drawn from `Deps::seeds` only while the history has a game to replay.

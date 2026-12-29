@@ -17,7 +17,7 @@ use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, TRUE_COLOR};
-use crate::widgets::controls::keys::keyed;
+use crate::widgets::controls::keys::{BUTTONS_KEY, keyed};
 use crate::widgets::footer::KeyHint;
 
 const SIZE: (u16, u16) = (100, 30);
@@ -172,37 +172,6 @@ fn every_button_of_the_game_list_of_a_new_game_from_seed_does_what_its_key_does(
 }
 
 #[test]
-fn every_button_of_the_seed_screen_does_what_its_key_does() {
-    each_locale(|locale| {
-        let options = |locale| {
-            let mut h = harness(locale, Vec::new());
-            h.press(KeyCode::Down);
-            h.press(KeyCode::Enter);
-            h.press(KeyCode::Enter);
-            h
-        };
-        let open = [
-            (Action::Nav(Nav::Select), "menu.footer.open"),
-            (Action::Nav(Nav::Back), "help.action.back"),
-        ];
-        assert_clicks_match_keys(locale, &options, &buttons_of(&open), "seed options");
-        let levels = |locale| {
-            let mut h = options(locale);
-            for _ in 0..3 {
-                h.press(KeyCode::Down);
-            }
-            h.press(KeyCode::Enter);
-            h
-        };
-        let play = [
-            (Action::Nav(Nav::Select), "menu.footer.play"),
-            (Action::Nav(Nav::Back), "help.action.back"),
-        ];
-        assert_clicks_match_keys(locale, &levels, &buttons_of(&play), "difficulty levels");
-    });
-}
-
-#[test]
 fn every_button_of_the_settings_does_what_its_key_does() {
     each_locale(|locale| {
         let setup = |locale| {
@@ -234,7 +203,7 @@ fn every_button_of_the_statistics_does_what_its_key_does() {
     each_locale(|locale| {
         let labelled = |action: Action, label: &str| (action, keyed(action, &t(label)));
         let key_line = [
-            labelled(Action::Nav(Nav::FocusNext), "stats.footer_focus"),
+            labelled(Action::Nav(Nav::FocusNext), BUTTONS_KEY),
             labelled(Action::Nav(Nav::Select), "stats.button.replay"),
             labelled(Action::Nav(Nav::Help), "help.action.help"),
         ];
@@ -271,44 +240,6 @@ fn every_button_of_the_statistics_does_what_its_key_does() {
             }
             assert_eq!(observed(&mut by_click), observed(&mut by_key), "{context}");
         }
-    });
-}
-
-#[test]
-fn every_button_of_the_achievements_does_what_its_key_does() {
-    each_locale(|locale| {
-        let setup = |locale| {
-            let mut h = harness(locale, Vec::new());
-            h.app.apply(Effect::Goto(Screen::Achievements));
-            h
-        };
-        let buttons = [
-            (
-                Action::Nav(Nav::FocusNext),
-                format!(
-                    "{} {}",
-                    primary_key(Nav::FocusNext).unwrap_or_default(),
-                    t("achievements.footer.button")
-                ),
-            ),
-            (
-                Action::Nav(Nav::Back),
-                format!(
-                    "{} {}",
-                    primary_key(Nav::Back).unwrap_or_default(),
-                    t("achievements.footer.back")
-                ),
-            ),
-            (
-                Action::Nav(Nav::Help),
-                format!(
-                    "{} {}",
-                    primary_key(Nav::Help).unwrap_or_default(),
-                    t("help.action.help")
-                ),
-            ),
-        ];
-        assert_clicks_match_keys(locale, &setup, &buttons, "achievements");
     });
 }
 

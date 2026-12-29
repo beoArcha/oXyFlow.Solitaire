@@ -17,10 +17,8 @@ not_yet = "Henüz değil"
 back = "Geri"
 
 [footer]
-scroll = "{up} {down} Kaydır"
 button = "Düğme"
 list = "Liste"
-back = "Geri"
 
 [notice]
 earned = "Başarım: {name}"

@@ -174,10 +174,7 @@ fn placeholders_are_replaced() {
 
 #[test]
 fn the_key_names_of_values_are_placeholders_filled_from_help_key() {
-    let cases: [(&str, &[&str]); 2] = [
-        ("help.game_menu_keys.page", &["page_up", "page_down"]),
-        ("menu.seed.keys", &["backspace", "enter", "esc"]),
-    ];
+    let cases: [(&str, &[&str]); 1] = [("help.game_menu_keys.page", &["page_up", "page_down"])];
     for locale in Locale::ALL {
         assert!(
             catalog(locale).contains_key("help.key.backspace"),

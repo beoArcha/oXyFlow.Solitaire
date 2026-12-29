@@ -17,10 +17,8 @@ not_yet = "Inte ännu"
 back = "Tillbaka"
 
 [footer]
-scroll = "{up} {down} Bläddra"
 button = "Knapp"
 list = "Lista"
-back = "Tillbaka"
 
 [notice]
 earned = "Prestation: {name}"

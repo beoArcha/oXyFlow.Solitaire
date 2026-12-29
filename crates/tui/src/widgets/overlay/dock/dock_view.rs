@@ -208,11 +208,7 @@ pub fn draw_help(
     );
     let targets = draw_keys(frame, places.key_line, key_line(), shown, ctx);
     let close = close_button();
-    let focus = if state.focused {
-        Focus::Here
-    } else {
-        Focus::Elsewhere
-    };
+    let focus = Focus::given(state.focused);
     #[cfg(feature = "dev")]
     trace::record_text(TAG, close_rect(rect), close.width());
     close.draw(frame, close_rect(rect), focus, Ground::Window, ctx);

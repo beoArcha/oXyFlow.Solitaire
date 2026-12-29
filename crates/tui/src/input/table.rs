@@ -83,6 +83,15 @@ impl KeySpec {
         }
     }
 
+    /// The press of this key. An upper-case letter comes with Shift.
+    fn press(&self) -> KeyEvent {
+        let shift = match self.code {
+            KeyCode::Char(c) if c.is_uppercase() => KeyModifiers::SHIFT,
+            _ => KeyModifiers::NONE,
+        };
+        KeyEvent::new(self.code, self.modifiers | shift)
+    }
+
     pub(crate) fn matches(&self, key: &KeyEvent) -> bool {
         let modifiers = match key.code {
             KeyCode::Char(_) | KeyCode::BackTab => key.modifiers - KeyModifiers::SHIFT,
@@ -160,15 +169,24 @@ pub fn primary_key(action: impl Into<Action>) -> Option<String> {
 }
 
 /// The key press that performs `action` through its primary key: what a click on its footer
-/// button sends through the same path as the key. An upper-case letter comes with Shift.
+/// button sends through the same path as the key.
 pub fn primary_key_event(action: impl Into<Action>) -> Option<KeyEvent> {
     binding_for(action)
         .and_then(|binding| binding.keys.first())
-        .map(|spec| {
-            let shift = match spec.code {
-                KeyCode::Char(c) if c.is_uppercase() => KeyModifiers::SHIFT,
-                _ => KeyModifiers::NONE,
-            };
-            KeyEvent::new(spec.code, spec.modifiers | shift)
-        })
+        .map(KeySpec::press)
+}
+
+fn first_key_beside_text(action: Action) -> Option<&'static KeySpec> {
+    let mut keys = binding_for(action)?.keys.iter();
+    keys.find(|spec| !is_text_key(&spec.press()))
+}
+
+/// The name of the first key of `action` that is not text for an open text field.
+pub fn key_beside_text(action: impl Into<Action>) -> Option<String> {
+    first_key_beside_text(action.into()).map(KeySpec::display)
+}
+
+/// The press of the key that [`key_beside_text`] names.
+pub fn key_event_beside_text(action: impl Into<Action>) -> Option<KeyEvent> {
+    first_key_beside_text(action.into()).map(KeySpec::press)
 }

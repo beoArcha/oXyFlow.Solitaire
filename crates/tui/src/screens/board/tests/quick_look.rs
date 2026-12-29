@@ -8,7 +8,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::*;
 use crate::Modal;
-use crate::action::Nav;
+use crate::action::{BoardCommand, Nav};
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::input::primary_key;
 use crate::layout::STANDARD_MIN_WIDTH;
@@ -36,7 +36,7 @@ fn game_with(settings: Settings, size: (u16, u16)) -> Harness {
 }
 
 fn close_label() -> String {
-    keyed(Nav::Back, &t("menu.footer.close"))
+    crate::test_support::close_label_of(BoardCommand::Options)
 }
 
 fn open(h: &mut Harness) {

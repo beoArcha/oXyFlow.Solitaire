@@ -57,7 +57,7 @@ pub(crate) use self::items::move_keys;
 pub(super) const FOOTER_MARGIN: u16 = 1;
 
 /// Columns between two side-by-side buttons.
-pub(super) const BUTTON_GAP: &str = "   ";
+pub(super) const BUTTON_GAP: u16 = 2;
 
 /// Localization key of the footer hint that opens the focused entry.
 pub(super) const OPEN_KEY: &str = "menu.footer.open";

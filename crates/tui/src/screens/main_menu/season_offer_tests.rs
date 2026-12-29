@@ -18,6 +18,7 @@ use crate::settings::seasons::SEASONS;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
 use crate::text::width;
+use crate::widgets::controls::keys::labelled;
 
 fn menu(locale: Locale, on: bool, date: &str) -> Harness {
     set_locale(locale);
@@ -99,7 +100,10 @@ fn both_questions_fit_with_a_saved_game_in_every_language() {
                     unframed(&text).contains(&unframed(&detail)),
                     "{locale:?}\n{text}"
                 );
-                assert!(text.contains(&format!("[ {} (y) ]", t(yes))), "{text}");
+                assert!(
+                    text.contains(&format!("[ {} ]", labelled("y", &t(yes)))),
+                    "{text}"
+                );
                 assert!(text.contains(&format!("[ {} ]", t(not_now))), "{text}");
                 let quit = t("common.menu.quit");
                 assert!(text.contains(&*quit), "{locale:?}\n{text}");
@@ -146,12 +150,12 @@ fn the_focus_starts_on_the_list_and_shows_on_the_buttons_without_colour() {
     let mut h = beginning(Locale::EnUs);
     assert_eq!(h.app.menu_index(), Some(0));
     h.press(KeyCode::Tab);
-    let turn_on = format!("► [ {} (y) ]", t("menu.season.turn_on"));
+    let turn_on = format!("► y: {} ◄", t("menu.season.turn_on"));
     let (column, row) = h.find(&turn_on).expect("the marker is on the first button");
     let cell = &h.terminal.backend().buffer()[(column + 2, row)];
     assert!(cell.modifier.contains(Modifier::REVERSED));
     h.press(KeyCode::Tab);
-    let not_now = format!("► [ {} ]", t("menu.low_vision.not_now"));
+    let not_now = format!("► {} ◄", t("menu.low_vision.not_now"));
     assert!(h.text().contains(&not_now));
     h.press(KeyCode::Esc);
     assert!(h.app.modal().is_none() && h.app.menu_index().is_some());
@@ -162,7 +166,7 @@ fn the_focus_starts_on_the_list_and_shows_on_the_buttons_without_colour() {
 #[test]
 fn a_click_on_each_button_answers() {
     for (agreed, label) in [
-        (true, format!("[ {} (y) ]", t("menu.season.turn_on"))),
+        (true, format!("[ y: {} ]", t("menu.season.turn_on"))),
         (false, format!("[ {} ]", t("menu.low_vision.not_now"))),
     ] {
         let mut h = beginning(Locale::EnUs);

@@ -17,10 +17,8 @@ not_yet = "未获得"
 back = "返回"
 
 [footer]
-scroll = "{up} {down} 滚动"
 button = "按钮"
 list = "列表"
-back = "返回"
 
 [notice]
 earned = "成就：{name}"
