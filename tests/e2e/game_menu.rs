@@ -51,10 +51,10 @@ const ROWS: [&str; 37] = [
     "· Nestor",
 ];
 
-const UNDO_ON: &str = "Undo (u): [On] Off";
-const UNDO_OFF: &str = "Undo (u): On [Off]";
-const WINNABLE_ON: &str = "Winnable deals only (w): [On] Off";
-const WINNABLE_OFF: &str = "Winnable deals only (w): On [Off]";
+const UNDO_ON: &str = "u: Undo [On] Off";
+const UNDO_OFF: &str = "u: Undo On [Off]";
+const WINNABLE_ON: &str = "w: Winnable deals only [On] Off";
+const WINNABLE_OFF: &str = "w: Winnable deals only On [Off]";
 
 const KLONDIKE_FAMILY: GameGroup = GameGroup::Family(GameFamily::Klondike);
 
@@ -284,7 +284,7 @@ fn j_gsl_04_the_search_filters_and_takes_every_letter() {
 
     for by_click in [false, true] {
         if by_click {
-            h.click_on("/ Search ]");
+            h.click_on("/: Search");
         } else {
             h.type_char('/');
         }
@@ -322,7 +322,7 @@ fn j_gsl_05_a_turkish_search_keeps_the_dotted_and_the_dotless_letter_apart() {
     .open(folder.path());
     h.press(KeyCode::Enter);
     let by_key: fn(&mut Harness) = |h| h.type_char('/');
-    let by_click: fn(&mut Harness) = |h| h.click_on("/ Ara ]");
+    let by_click: fn(&mut Harness) = |h| h.click_on("/: Ara");
     for (open, typed, found) in [
         (by_key, "klondi", true),
         (by_click, "KLONDİ", true),
@@ -399,7 +399,7 @@ fn turn_in_every_way(
 
 #[test]
 fn j_gsl_06_the_undo_switch_turns_in_every_way() {
-    turn_in_every_way("Undo (u)", 'u', 1, [UNDO_OFF, UNDO_ON], |settings| {
+    turn_in_every_way("u: Undo", 'u', 1, [UNDO_OFF, UNDO_ON], |settings| {
         settings.undo_allowed
     });
 }
@@ -422,7 +422,7 @@ fn j_gsl_06_the_undo_mode_holds_for_the_next_game() {
 #[test]
 fn j_gsl_07_the_winnable_switch_turns_in_every_way() {
     turn_in_every_way(
-        "Winnable deals only (w)",
+        "w: Winnable deals only",
         'w',
         2,
         [WINNABLE_OFF, WINNABLE_ON],
@@ -459,9 +459,9 @@ fn j_gsl_07_the_winnable_switch_is_the_one_of_the_settings() {
 fn j_gsl_08_tab_goes_round_and_the_key_line_follows_the_focus() {
     let folder = folder();
     let mut h = game_menu(&folder);
-    let list = [ROWS[1], "Enter Play"];
-    let undo = [UNDO_ON, "Enter Change"];
-    let winnable = [WINNABLE_OFF, "Enter Change"];
+    let list = [ROWS[1], "Enter: Play"];
+    let undo = [UNDO_ON, "Enter: On/Off"];
+    let winnable = [WINNABLE_OFF, "Enter: On/Off"];
     for (key, stops) in [
         (KeyCode::Tab, [list, undo, winnable, list]),
         (KeyCode::BackTab, [list, winnable, undo, list]),
@@ -472,30 +472,33 @@ fn j_gsl_08_tab_goes_round_and_the_key_line_follows_the_focus() {
             }
             assert_eq!(focused(&mut h), stop);
             let keys = footer(&mut h);
-            assert!(keys.contains(action) && keys.contains("Esc Back"), "{keys}");
+            assert!(
+                keys.contains(action) && keys.contains("Esc: Back"),
+                "{keys}"
+            );
             assert_eq!(
-                keys.contains("f Favorite"),
-                action == "Enter Play",
+                keys.contains("f: Favorite"),
+                action == "Enter: Play",
                 "{keys}"
             );
         }
     }
 
     h.press(KeyCode::Up);
-    assert!(footer(&mut h).contains("Enter Fold"));
+    assert!(footer(&mut h).contains("Enter: Fold"));
     h.press(KeyCode::Enter);
-    assert!(footer(&mut h).contains("Enter Unfold"));
-    assert!(!footer(&mut h).contains("f Favorite"));
+    assert!(footer(&mut h).contains("Enter: Unfold"));
+    assert!(!footer(&mut h).contains("f: Favorite"));
 
     h.type_char('/');
     let keys = footer(&mut h);
-    assert!(keys.contains("Esc Clear"), "{keys}");
-    for other in ["Esc Back", "f Favorite", "u Undo", "w Winnable"] {
+    assert!(keys.contains("Esc: Clear"), "{keys}");
+    for other in ["Esc: Back", "f: Favorite", "u: Undo", "w: Winnable"] {
         assert!(!keys.contains(other), "{other}: {keys}");
     }
-    h.click_on("Esc Clear");
+    h.click_on("Esc: Clear");
     assert_eq!(h.screen(), Screen::GameSelect);
-    h.click_on("Esc Back");
+    h.click_on("Esc: Back");
     assert_eq!(h.screen(), Screen::MainMenu);
 }
 

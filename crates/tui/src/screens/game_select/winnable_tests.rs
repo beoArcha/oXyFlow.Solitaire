@@ -112,12 +112,12 @@ fn the_switch_uses_the_same_words_in_ascii() {
     h.press(KeyCode::Enter);
     assert_eq!(h.app.screen(), Screen::GameSelect);
     let label = t("settings.row.winnable_only").into_owned();
-    assert!(h.text().contains(&format!("{label} (w):")), "{}", h.text());
+    assert!(h.text().contains(&format!("w: {label}")), "{}", h.text());
     assert!(h.text().contains(&on()), "{}", h.text());
     h.press(KeyCode::Tab);
     h.press(KeyCode::Tab);
     assert!(
-        h.text().contains(&format!("> {label} (w):")),
+        h.text().contains(&format!("> w: {label}")),
         "ASCII focus marker in {}",
         h.text()
     );

@@ -11,11 +11,10 @@ help = "Help"
 select_seed = "Kies een spel voor seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Ongedaan maken"
 
 favourites = "Favorieten"
-legend = "{star} populair   {favourite} favoriet ({key})"
+legend = "{star} populair   {favourite} favoriet"
 no_match = "Geen spel past: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, Spatie of Links/Rechts vouwt deze groep in of uit"
@@ -87,7 +86,6 @@ seed_options = "Seedopties"
 language = "Taal"
 menu = "Menu"
 favorite = "Favoriet"
-winnable = "Winbare spellen"
 fold = "Invouwen"
 unfold = "Uitvouwen"
 change = "Wijzigen"
@@ -108,7 +106,6 @@ monte_carlo = "Monte Carlo-familie"
 
 [search]
 label = "Zoeken"
-clear = "Esc wist"
 
 [winnable]
 on_hint = "Aan: er wordt naar een bewijsbaar winbaar spel gezocht; een getypte seed wordt direct gedeeld"

@@ -248,12 +248,11 @@ fn check_game_menu_search(locale: Locale, failures: &mut Vec<String>) {
     let drawn = lines.join("\n");
     let context = format!("{locale:?} game menu search");
     let label = t("menu.search.label");
-    let field = format!("[ / {label}: zzzz_ ]");
+    let field = format!("[ {} ]", labelled(&label, "zzzz_"));
     let no_match = tf("menu.no_match", &[("text", "zzzz")]);
     for expected in [
         field,
         no_match,
-        t("menu.search.clear").into_owned(),
         t("menu.footer.clear").into_owned(),
         t("help.action.help").into_owned(),
     ] {

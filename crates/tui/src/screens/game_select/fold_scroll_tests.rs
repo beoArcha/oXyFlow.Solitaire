@@ -1,13 +1,14 @@
 use oxysol_core::{Catalog, DrawCount, GameFamily, Variant, YukonRules};
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use crate::action::Screen;
+use crate::action::{Nav, Screen};
 use crate::game_ui::variant_label_key;
 use crate::i18n::{Locale, set_locale, t, tf};
 use crate::settings::{GameGroup, Settings};
 use crate::test_support::{
     BarFrame, Harness, PLAIN, TRUE_COLOR, bar_column, bar_column_in, bar_x_in, open_screen, wheel,
 };
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::focus::marked_text;
 
 fn select_with(
@@ -388,38 +389,38 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
     let mut h = select_30();
 
     let text = h.text();
-    assert!(text.contains("Enter Play"));
-    assert!(text.contains("f Favorite"));
-    assert!(text.contains("Esc Back"));
-    assert!(text.contains("? Help"));
-    assert!(text.contains("u Undo"));
-    assert!(text.contains("/ Search"));
-    assert!(text.contains("w Winnable deals"));
+    assert!(text.contains("Enter: Play"));
+    assert!(text.contains("f: Favorite"));
+    assert!(text.contains("Esc: Back"));
+    assert!(text.contains("?: Help"));
+    assert!(text.contains("u: Undo"));
+    assert!(text.contains("/: Search"));
+    assert!(text.contains("w: Winnable deals"));
 
     h.press(KeyCode::Up);
     let lines = h.lines();
     let text = joined(&lines);
-    assert!(text.contains("Enter Fold"), "{text}");
-    assert!(!text.contains("Enter Play"), "{text}");
-    assert!(!text.contains("f Favorite"), "{text}");
+    assert!(text.contains("Enter: Fold"), "{text}");
+    assert!(!text.contains("Enter: Play"), "{text}");
+    assert!(!text.contains("f: Favorite"), "{text}");
     assert!(
         text.contains(&t("menu.heading_hint").into_owned()),
         "{text}"
     );
-    let (col, row) = row_of_in(&lines, "Enter Fold");
+    let (col, row) = row_of_in(&lines, "Enter: Fold");
     h.click(col + 1, row);
     let text = h.text();
     assert!(text.contains("[+] Klondike family (2)"), "{text}");
-    assert!(text.contains("Enter Unfold"), "{text}");
-    assert!(!text.contains("f Favorite"), "{text}");
+    assert!(text.contains("Enter: Unfold"), "{text}");
+    assert!(!text.contains("f: Favorite"), "{text}");
 
     h.press(KeyCode::Tab);
     let lines = h.lines();
     let text = joined(&lines);
-    assert!(text.contains("Enter Change"), "{text}");
-    assert!(!text.contains("Enter Play"), "{text}");
-    assert!(!text.contains("f Favorite"), "{text}");
-    let (col, row) = row_of_in(&lines, "Enter Change");
+    assert!(text.contains("Enter: On/Off"), "{text}");
+    assert!(!text.contains("Enter: Play"), "{text}");
+    assert!(!text.contains("f: Favorite"), "{text}");
+    let (col, row) = row_of_in(&lines, "Enter: On/Off");
     h.click(col + 1, row);
     assert!(!h.app.settings().undo_allowed);
 
@@ -427,12 +428,15 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
     let lines = h.lines();
     let text = joined(&lines);
     let footer = lines.last().cloned().unwrap_or_default();
-    assert!(footer.contains("Esc Clear"), "{footer}");
-    assert!(footer.contains("F1 Help"), "{footer}");
-    assert!(!footer.contains("Esc Back"), "{footer}");
-    assert!(!footer.contains("f Favorite"), "{footer}");
-    assert!(!footer.contains("u Undo"), "{footer}");
-    assert!(!footer.contains("w Winnable deals"), "{footer}");
+    assert!(footer.contains("Esc: Clear"), "{footer}");
+    assert!(footer.contains("F1: Help"), "{footer}");
+    assert!(!footer.contains("Esc: Back"), "{footer}");
+    assert!(!footer.contains("f: Favorite"), "{footer}");
+    assert!(!footer.contains("u: Undo"), "{footer}");
+    assert!(!footer.contains("w: Winnable deals"), "{footer}");
+    assert!(!text.contains("u: Undo"), "a letter is text here: {text}");
+    assert!(!text.contains("w: Winnable deals"), "{text}");
+    assert!(!text.contains("u or a click"), "{text}");
     assert!(
         !text.contains(&t("menu.heading_hint").into_owned()),
         "{text}"
@@ -443,14 +447,14 @@ fn footer_and_hints_match_what_acts_in_every_focus_state() {
     }
     let lines = h.lines();
     let text = joined(&lines);
-    assert!(!text.contains("Enter Play"), "{text}");
-    assert!(!text.contains("Enter Fold"), "{text}");
-    assert!(text.contains("Esc Clear"), "{text}");
-    let (col, row) = row_of_in(&lines, "Esc Clear");
+    assert!(!text.contains("Enter: Play"), "{text}");
+    assert!(!text.contains("Enter: Fold"), "{text}");
+    assert!(text.contains("Esc: Clear"), "{text}");
+    let (col, row) = row_of_in(&lines, "Esc: Clear");
     h.click(col + 1, row);
     let text = h.text();
-    assert!(!text.contains("Esc Clear"));
-    assert!(text.contains("Esc Back"));
+    assert!(!text.contains("Esc: Clear"));
+    assert!(text.contains("Esc: Back"));
 
     let _ = MouseButton::Left;
 }
@@ -479,7 +483,7 @@ fn folded_and_heading_states_fit_at_100_by_30_in_every_offered_locale() {
         h.press(KeyCode::Up);
         let text = h.text();
         assert!(
-            text.contains(&format!("Enter {}", t("menu.footer.unfold"))),
+            text.contains(&keyed(Nav::Select, &t("menu.footer.unfold"))),
             "{locale:?}: {text}"
         );
         assert!(
@@ -517,10 +521,10 @@ fn before_seed_footer_shows_seed_options_on_variant_and_fold_on_heading() {
     let mut h = Harness::new();
     h.press(KeyCode::Down);
     h.press(KeyCode::Enter);
-    assert!(h.text().contains("Enter Seed options"));
-    assert!(!h.text().contains("w Winnable deals"));
+    assert!(h.text().contains("Enter: Seed options"));
+    assert!(!h.text().contains("w: Winnable deals"));
     h.press(KeyCode::Up);
-    assert!(h.text().contains("Enter Fold"));
-    assert!(!h.text().contains("Enter Seed options"));
+    assert!(h.text().contains("Enter: Fold"));
+    assert!(!h.text().contains("Enter: Seed options"));
     let _ = YukonRules::Classic;
 }

@@ -18,7 +18,8 @@ use crate::settings::{Settings, VALUE_OFF_KEY, VALUE_ON_KEY};
 use crate::solver::solver_covers;
 use crate::text::columns_of as width_of;
 use crate::theme::Token;
-use crate::widgets::focus::{button_style, marker};
+use crate::widgets::controls::keys::keyed;
+use crate::widgets::focus::marker;
 use crate::widgets::menu_list::Highlight;
 
 use super::{Effect, Focus, GameSelect};
@@ -54,18 +55,28 @@ pub(super) struct Switch {
     command: GameSelectCommand,
     on: bool,
     highlight: Highlight,
+    /// Whether its key is text for the open search field.
+    typing: bool,
+}
+
+impl Switch {
+    /// The key and the name, or the name alone while the key does nothing, with the blank columns
+    /// before it that keep the switch in its place.
+    fn label(&self, ctx: &ViewCtx<'_>) -> (u16, String) {
+        let name = t(self.label_key).into_owned();
+        let whole = keyed(self.command, &name);
+        if !self.typing && !ctx.keys_covered {
+            return (0, whole);
+        }
+        (width_of(&whole).saturating_sub(width_of(&name)), name)
+    }
 }
 
 fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>) -> SwitchHits {
-    let key = primary_key(switch.command).unwrap_or_default();
-    let label = tf(
-        "menu.switch_label",
-        &[("label", &t(switch.label_key)), ("key", &key)],
-    );
-    let head = format!(
-        "{} {label} ",
-        marker(ctx, switch.highlight != Highlight::Off)
-    );
+    let marker = marker(ctx, switch.highlight != Highlight::Off);
+    let (blank, label) = switch.label(ctx);
+    let lead = format!("{marker} {}", " ".repeat(usize::from(blank)));
+    let head = format!("{lead}{label}  ");
     let on_word = t(VALUE_ON_KEY).into_owned();
     let off_word = t(VALUE_OFF_KEY).into_owned();
     let on_text = if switch.on {
@@ -79,7 +90,11 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
         format!("[{off_word}]")
     };
     let gap = "  ";
-    let style: Style = button_style(ctx, switch.highlight == Highlight::Focused);
+    let style = match switch.highlight {
+        Highlight::Focused => ctx.theme.focus(),
+        Highlight::Muted => ctx.theme.style(Token::TextMuted, Token::Background),
+        Highlight::Off => ctx.theme.base(),
+    };
     let parts = [head.as_str(), on_text.as_str(), gap, off_text.as_str()];
     let line = Line::from(
         parts
@@ -95,12 +110,13 @@ fn draw_switch(frame: &mut Frame, area: Rect, switch: Switch, ctx: &ViewCtx<'_>)
         Paragraph::new(line),
         Rect::new(x, area.y, total, 1).intersection(area),
     );
+    let lead_w = width_of(&lead);
     let head_w = width_of(&head);
     let on_w = width_of(&on_text);
     let off_w = width_of(&off_text);
     let cell = |start: u16, width: u16| Rect::new(start, area.y, width, 1).intersection(area);
     SwitchHits {
-        label: cell(x, head_w),
+        label: cell(x.saturating_add(lead_w), head_w.saturating_sub(lead_w)),
         on: cell(x.saturating_add(head_w), on_w),
         off: cell(
             x.saturating_add(head_w)
@@ -115,6 +131,7 @@ pub(super) fn draw_undo(
     frame: &mut Frame,
     area: Rect,
     highlight: Highlight,
+    typing: bool,
     ctx: &ViewCtx<'_>,
 ) -> SwitchHits {
     draw_switch(
@@ -125,6 +142,7 @@ pub(super) fn draw_undo(
             command: GameSelectCommand::ToggleUndo,
             on: ctx.settings.undo_allowed,
             highlight,
+            typing,
         },
         ctx,
     )
@@ -134,6 +152,7 @@ pub(super) fn draw_winnable(
     frame: &mut Frame,
     area: Rect,
     highlight: Highlight,
+    typing: bool,
     ctx: &ViewCtx<'_>,
 ) -> SwitchHits {
     draw_switch(
@@ -144,6 +163,7 @@ pub(super) fn draw_winnable(
             command: GameSelectCommand::ToggleWinnable,
             on: ctx.settings.winnable_only,
             highlight,
+            typing,
         },
         ctx,
     )
@@ -161,17 +181,21 @@ fn winnable_hint(on: bool, focused: Option<Variant>, options: GameOptions) -> St
     t(key).into_owned()
 }
 
+/// Draws the line under each switch that has an `area` for it. The one of the undo switch names its key,
+/// so it has none while that key is text or a window has the keys.
 pub(super) fn draw_hints(
     frame: &mut Frame,
-    undo_area: Rect,
+    undo_area: Option<Rect>,
     winnable_area: Option<Rect>,
     focused: Option<Variant>,
     ctx: &ViewCtx<'_>,
 ) {
-    let key = primary_key(GameSelectCommand::ToggleUndo).unwrap_or_default();
     let muted = ctx.theme.style(Token::TextMuted, Token::Background);
-    let undo = tf("common.select.undo_hint", &[("key", &key)]);
-    draw_centered(frame, undo_area, undo, muted);
+    if let Some(area) = undo_area {
+        let key = primary_key(GameSelectCommand::ToggleUndo).unwrap_or_default();
+        let undo = tf("common.select.undo_hint", &[("key", &key)]);
+        draw_centered(frame, area, undo, muted);
+    }
     if let Some(area) = winnable_area {
         draw_centered(
             frame,

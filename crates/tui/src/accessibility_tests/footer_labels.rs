@@ -7,14 +7,14 @@ use ratatui::crossterm::event::KeyCode;
 use crate::accessibility_tests::footer::{each_locale, harness, sized};
 use crate::action::{Action, Nav, Screen};
 use crate::i18n::{Locale, t, tf};
-use crate::input::primary_key;
 use crate::screens::Effect;
 use crate::test_support::Harness;
+use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::TextDialog;
 
 /// A key and its label as a key line draws them, in the current locale.
 fn hint(action: impl Into<Action>, label: &str) -> String {
-    format!("{} {}", primary_key(action).unwrap_or_default(), t(label))
+    keyed(action, &t(label))
 }
 
 /// The drawn key line of a screen, one line per locale, as the player reads it.
@@ -63,7 +63,7 @@ fn esc_in_the_main_menu_item_list_opens_quit_confirmation() {
 fn the_game_selection_and_settings_name_their_keys_in_their_own_words() {
     each_locale(|locale| {
         let play = hint(Nav::Select, "menu.footer.play");
-        let change = hint(Nav::Select, "settings.footer.change");
+        let change = t("settings.footer.change").into_owned();
         let back = hint(Nav::Back, "help.action.back");
         let help = hint(Nav::Help, "help.action.help");
         let mut games = harness(locale, Vec::new());
@@ -71,7 +71,10 @@ fn the_game_selection_and_settings_name_their_keys_in_their_own_words() {
         expect_drawn(&mut games, &[&play, &back, &help]);
         let mut settings = harness(locale, Vec::new());
         settings.app.apply(Effect::Goto(Screen::Settings));
-        expect_drawn(&mut settings, &[&change, &back, &help]);
+        expect_drawn(
+            &mut settings,
+            &[&change, &t("help.action.back"), &t("help.action.help")],
+        );
     });
 }
 

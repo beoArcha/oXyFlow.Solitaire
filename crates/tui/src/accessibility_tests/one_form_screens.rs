@@ -5,14 +5,15 @@ use oxysol_core::{DrawCount, Variant};
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use super::footer::{each_locale, observed, sized};
-use super::one_form::assert_one_form;
-use crate::action::{Action, Nav, Screen};
+use super::one_form::{assert_one_form, version};
+use crate::action::{Action, GameSelectCommand, Nav, Screen};
 use crate::i18n::{Locale, t};
 use crate::input::{Input, key_beside_text, key_event_beside_text, primary_key, primary_key_event};
 use crate::screens::Effect;
+use crate::settings::Settings;
 use crate::storage::Outcome;
-use crate::storage::memory::HistoryRow;
-use crate::test_support::Harness;
+use crate::storage::memory::{HistoryRow, MemoryStorage};
+use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, NEXT_FIELD_KEY, keyed, labelled};
 
 const SIZE: (u16, u16) = (100, 30);
@@ -65,8 +66,18 @@ impl Shown<'_> {
         });
         let own = self.keys.iter();
         let own = own.map(|(action, label)| self.named(*action, label));
-        let line = shared.chain(own).collect::<Vec<_>>().join(ENTRY_GAP);
-        assert_eq!(h.lines()[last].trim(), line, "{context}");
+        let own = own.collect::<Vec<_>>().join(ENTRY_GAP);
+        let whole = shared
+            .chain([own.clone()])
+            .collect::<Vec<_>>()
+            .join(ENTRY_GAP);
+        let line = if crate::text::columns_of(&whole) > SIZE.0 {
+            own
+        } else {
+            whole
+        };
+        let drawn = h.lines()[last].replace(&version(), "");
+        assert_eq!(drawn.trim(), line, "{context}");
         for (action, label) in &self.keys {
             let text = self.named(*action, label);
             let mut by_key = (self.open)(locale);
@@ -97,6 +108,152 @@ fn keys<'a>(entries: &[Entry<'a>]) -> Vec<(Action, &'a str)> {
     entries
         .map(|(nav, label)| (Action::Nav(*nav), *label))
         .collect()
+}
+
+const SIDEWAYS: [Nav; 2] = [Nav::Left, Nav::Right];
+
+/// The main menu, with the low-vision offer or without it, after `presses`.
+fn menu(offer: bool, presses: &'static [KeyCode]) -> impl Fn(Locale) -> Harness {
+    move |locale| {
+        let storage = MemoryStorage {
+            settings: Some(Settings {
+                locale,
+                low_vision_offered: !offer,
+                ..Settings::for_caps(&TRUE_COLOR)
+            }),
+            ..MemoryStorage::new()
+        };
+        let mut h = Harness::with(storage, TRUE_COLOR, SIZE.0, SIZE.1);
+        presses.iter().for_each(|key| h.press(*key));
+        h
+    }
+}
+
+#[test]
+fn the_main_menu_has_one_form_at_every_focus_in_every_language() {
+    use KeyCode::{BackTab, Enter, Tab};
+    let open = (Nav::Select, "menu.footer.open");
+    let quit = (Nav::Back, "help.action.quit");
+    let language = (Nav::FocusNext, "menu.footer.language");
+    let back = (Nav::Back, "help.action.back");
+    let yes = (Nav::Select, "menu.low_vision.yes");
+    let not_now = (Nav::Select, "menu.low_vision.not_now");
+    let change: Option<(&[Nav], &str)> = Some((&SIDEWAYS, "menu.footer.change"));
+    let choose: Option<(&[Nav], &str)> = Some((&SIDEWAYS, CHOOSE_KEY));
+    let to_items = (Nav::FocusNext, "menu.footer.menu");
+    let select = (Nav::Select, "help.action.select");
+    let close = (Nav::Back, "menu.footer.close");
+    let states = [
+        (
+            "items",
+            false,
+            &[][..],
+            CHOOSE,
+            vec![language, open, quit, HELP],
+        ),
+        (
+            "items beside the offer",
+            true,
+            &[],
+            CHOOSE,
+            vec![open, quit, HELP],
+        ),
+        ("yes", true, &[Tab], choose, vec![yes, back, HELP]),
+        (
+            "not now",
+            true,
+            &[Tab, Tab],
+            choose,
+            vec![language, not_now, back, HELP],
+        ),
+        (
+            "selector",
+            false,
+            &[BackTab],
+            change,
+            vec![to_items, open, quit, HELP],
+        ),
+        (
+            "languages",
+            false,
+            &[BackTab, Enter],
+            CHOOSE,
+            vec![select, close],
+        ),
+    ];
+    each_locale(|locale| {
+        let answers = [yes.1, not_now.1].map(|key| t(key).into_owned());
+        for (name, offer, presses, moves, entries) in &states {
+            Shown {
+                name,
+                open: &menu(*offer, presses),
+                buttons: if *offer { answers.to_vec() } else { Vec::new() },
+                moves: *moves,
+                keys: keys(entries),
+                typing: false,
+            }
+            .check(locale);
+        }
+    });
+}
+
+/// The game list after `presses`, at its first game.
+fn games(presses: &'static [KeyCode]) -> impl Fn(Locale) -> Harness {
+    move |locale| {
+        let mut h = sized(locale, Vec::new(), SIZE);
+        h.app.apply(Effect::Goto(Screen::GameSelect));
+        presses.iter().for_each(|key| h.press(*key));
+        h
+    }
+}
+
+#[test]
+fn the_game_list_has_one_form_at_every_focus_in_every_language() {
+    use KeyCode::{Char, Tab, Up};
+    let press = |label| (Action::Nav(Nav::Select), label);
+    let favourite = Action::GameSelect(GameSelectCommand::ToggleFavourite);
+    let toggle = press("settings.footer.toggle");
+    let play = press("menu.footer.play");
+    let sideways = Some((&SIDEWAYS[..], "settings.footer.change"));
+    let states = [
+        (
+            "game",
+            &[][..],
+            CHOOSE,
+            vec![play, (favourite, "menu.footer.favorite")],
+        ),
+        ("heading", &[Up], CHOOSE, vec![press("menu.footer.fold")]),
+        ("undo", &[Tab], sideways, vec![toggle]),
+        ("winnable", &[Tab, Tab], sideways, vec![toggle]),
+        ("search", &[Char('/')], CHOOSE, vec![play]),
+    ];
+    each_locale(|locale| {
+        for (name, presses, moves, mut entries) in states.clone() {
+            entries.insert(0, (Action::Nav(Nav::FocusNext), NEXT_FIELD_KEY));
+            let typing = name == "search";
+            let back = if typing {
+                "menu.footer.clear"
+            } else {
+                "help.action.back"
+            };
+            entries.extend(keys(&[(Nav::Back, back), HELP]));
+            let word = t("menu.search.label");
+            let search = if typing {
+                labelled(&word, "_")
+            } else {
+                keyed(GameSelectCommand::Search, &word)
+            };
+            Shown {
+                name,
+                open: &games(presses),
+                buttons: vec![search],
+                moves,
+                keys: entries,
+                typing,
+            }
+            .check(locale);
+        }
+    });
 }
 
 fn achievements(locale: Locale) -> Harness {

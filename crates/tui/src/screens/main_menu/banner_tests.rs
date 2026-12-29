@@ -9,6 +9,7 @@ use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};
 use crate::theme::ThemeId;
+use crate::widgets::controls::keys::labelled;
 
 #[test]
 fn banner_is_shown_once_with_no_modal_and_old_settings_show_it() {
@@ -287,10 +288,11 @@ fn observed(h: &mut Harness) -> String {
 fn banner_footer_names_select_and_back_and_clicks_match_keys_on_both_buttons() {
     for locale in Locale::offered() {
         set_locale(locale);
-        let select = format!("Enter {}", t("help.action.select"));
-        let tab = format!("Tab {}", t("menu.footer.language"));
-        let back = format!("Esc {}", t("help.action.back"));
-        let help = format!("? {}", t("help.action.help"));
+        let yes = labelled("Enter", &t("menu.low_vision.yes"));
+        let refuse = labelled("Enter", &t("menu.low_vision.not_now"));
+        let tab = labelled("Tab", &t("menu.footer.language"));
+        let back = labelled("Esc", &t("help.action.back"));
+        let help = labelled("?", &t("help.action.help"));
         let quit = t("help.action.quit").into_owned();
         let open = t("menu.footer.open").into_owned();
 
@@ -298,7 +300,7 @@ fn banner_footer_names_select_and_back_and_clicks_match_keys_on_both_buttons() {
             (
                 false,
                 vec![
-                    (KeyCode::Enter, &select),
+                    (KeyCode::Enter, &yes),
                     (KeyCode::Esc, &back),
                     (KeyCode::Char('?'), &help),
                 ],
@@ -306,7 +308,7 @@ fn banner_footer_names_select_and_back_and_clicks_match_keys_on_both_buttons() {
             (
                 true,
                 vec![
-                    (KeyCode::Enter, &select),
+                    (KeyCode::Enter, &refuse),
                     (KeyCode::Tab, &tab),
                     (KeyCode::Esc, &back),
                     (KeyCode::Char('?'), &help),

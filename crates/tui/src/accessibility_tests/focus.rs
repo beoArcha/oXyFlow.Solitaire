@@ -11,6 +11,7 @@ use crate::settings::Settings;
 use crate::storage::Outcome;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
+use crate::widgets::controls::keys::labelled;
 
 const SIZE: (u16, u16) = (100, 30);
 
@@ -96,10 +97,11 @@ fn the_game_selection_marks_the_undo_toggle_when_it_has_the_focus() {
         let mut h = harness(locale, caps, Vec::new());
         h.press(KeyCode::Enter);
         h.press(KeyCode::Tab);
-        assert!(
-            h.text()
-                .contains(&format!("{} {} (", marker(caps), t("menu.undo_label")))
-        );
+        assert!(h.text().contains(&format!(
+            "{} {}",
+            marker(caps),
+            labelled("u", &t("menu.undo_label"))
+        )));
         assert_wgl4(&mut h, "game selection");
     });
 }

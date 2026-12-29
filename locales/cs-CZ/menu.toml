@@ -11,11 +11,10 @@ help = "Nápověda"
 select_seed = "Vyberte hru pro seed {seed}"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "Zpět"
 
 favourites = "Oblíbené"
-legend = "{star} populární   {favourite} oblíbená ({key})"
+legend = "{star} populární   {favourite} oblíbená"
 no_match = "Žádná hra neodpovídá: {text}"
 family_folded = "{title} ({count})"
 heading_hint = "Enter, mezerník nebo Levá/Pravá sbalí či rozbalí tuto skupinu"
@@ -87,7 +86,6 @@ seed_options = "Možnosti seedu"
 language = "Jazyk"
 menu = "Nabídka"
 favorite = "Oblíbená"
-winnable = "Vyhratelná rozdání"
 fold = "Sbalit"
 unfold = "Rozbalit"
 change = "Změnit"
@@ -108,7 +106,6 @@ monte_carlo = "Rodina Monte Carlo"
 
 [search]
 label = "Hledat"
-clear = "Esc vymaže"
 
 [winnable]
 on_hint = "Zapnuto: nová hra hledá vyhratelné rozdání; zadaný seed se rozdá tak, jak je"

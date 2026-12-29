@@ -111,8 +111,16 @@ impl KeyLine {
 
     /// Columns the line takes with every entry.
     pub fn width(&self) -> u16 {
-        let texts: Vec<u16> = self
-            .entries
+        Self::columns(&self.entries)
+    }
+
+    /// Columns the line takes without the entries that may give way.
+    pub fn least_width(&self) -> u16 {
+        Self::columns(self.entries.get(self.droppable..).unwrap_or_default())
+    }
+
+    fn columns(entries: &[Segment]) -> u16 {
+        let texts: Vec<u16> = entries
             .iter()
             .map(|entry| columns_of(&entry.text))
             .collect();

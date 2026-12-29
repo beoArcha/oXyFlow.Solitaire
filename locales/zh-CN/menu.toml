@@ -11,11 +11,10 @@ help = "帮助"
 select_seed = "为种子 {seed} 选择游戏"
 version = "v{version}"
 variant_hint = "{level}: {description}"
-switch_label = "{label} ({key}):"
 undo_label = "撤销"
 
 favourites = "收藏"
-legend = "{star} 热门   {favourite} 收藏 ({key})"
+legend = "{star} 热门   {favourite} 收藏"
 no_match = "没有匹配的游戏：{text}"
 family_folded = "{title} ({count})"
 heading_hint = "按 Enter、Space 或左/右键可折叠或展开此分组"
@@ -87,7 +86,6 @@ seed_options = "种子选项"
 language = "语言"
 menu = "菜单"
 favorite = "收藏"
-winnable = "可解牌局"
 fold = "折叠"
 unfold = "展开"
 change = "更改"
@@ -108,7 +106,6 @@ monte_carlo = "蒙特卡洛家族"
 
 [search]
 label = "搜索"
-clear = "Esc 清除"
 
 [winnable]
 on_hint = "开：新游戏会搜索已证实可解的牌局；手动输入的种子按原样发牌。"

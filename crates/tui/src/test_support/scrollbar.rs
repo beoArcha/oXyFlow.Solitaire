@@ -78,9 +78,11 @@ pub fn wheel(h: &mut Harness, kind: MouseEventKind, column: u16, row: u16) {
     }));
 }
 
-/// The column the scroll bar is drawn in, in lines that were already drawn.
-pub fn bar_x_in(lines: &[String], glyphs: (char, char), frame: BarFrame) -> Option<u16> {
-    lines.iter().find_map(|line| frame.column_in(line, glyphs))
+/// The column the scroll bar is drawn in, in lines that were already drawn. The thumb tells it: the
+/// ASCII groove is a colon, which the texts above the bar hold too.
+pub fn bar_x_in(lines: &[String], (thumb, _): (char, char), frame: BarFrame) -> Option<u16> {
+    let column = |line: &String| frame.column_in(line, (thumb, thumb));
+    lines.iter().find_map(column)
 }
 
 /// The rows of the scroll bar of `h` with the glyph drawn there, top to bottom; empty when the
@@ -95,7 +97,7 @@ pub fn bar_column_in(lines: &[String], glyphs: (char, char), frame: BarFrame) ->
         return Vec::new();
     };
     let (thumb, groove) = glyphs;
-    lines
+    let cells: Vec<(u16, char)> = lines
         .iter()
         .enumerate()
         .filter_map(|(row, line)| {
@@ -104,5 +106,14 @@ pub fn bar_column_in(lines: &[String], glyphs: (char, char), frame: BarFrame) ->
                 .then(|| u16::try_from(row).ok().map(|r| (r, ch)))
                 .flatten()
         })
-        .collect()
+        .collect();
+    unbroken_run(&cells, thumb)
+}
+
+/// The cells of the unbroken run with the `thumb`: the ASCII groove is a colon, which a text in the same
+/// column may hold too.
+fn unbroken_run(cells: &[(u16, char)], thumb: char) -> Vec<(u16, char)> {
+    let runs = cells.chunk_by(|above, below| above.0 + 1 == below.0);
+    let with_thumb = |run: &&[(u16, char)]| run.iter().any(|(_, ch)| *ch == thumb);
+    runs.into_iter().find(with_thumb).unwrap_or(cells).to_vec()
 }

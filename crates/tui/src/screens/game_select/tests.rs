@@ -57,7 +57,7 @@ fn the_u_key_switches_the_mode_and_it_is_remembered_in_the_settings() {
 #[test]
 fn a_click_on_the_toggle_switches_the_mode() {
     let mut h = select();
-    let (column, row) = h.find("Undo (u)").unwrap_or_default();
+    let (column, row) = h.find("u: Undo").unwrap_or_default();
     h.click(column + 2, row);
     assert!(h.text().contains(undo_line(false).as_str()));
     assert!(!h.app.settings().undo_allowed);
@@ -66,7 +66,7 @@ fn a_click_on_the_toggle_switches_the_mode() {
 
 fn click_in_undo_line(h: &mut Harness, needle: &str, offset: u16) {
     let found = h.lines().iter().enumerate().find_map(|(row, line)| {
-        if !line.contains("Undo (u)") {
+        if !line.contains("u: Undo") {
             return None;
         }
         let byte = line.find(needle)?;
