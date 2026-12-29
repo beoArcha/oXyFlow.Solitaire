@@ -21,7 +21,7 @@ Mova todas as 52 cartas para as quatro fundações. Cada fundação é construí
 ## Controles
 
 - **Esquerda/Direita/Cima/Baixo** — Mova o cursor. Cima e Baixo também escolhem uma carta na coluna.
-- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente na pilha de destino para soltá-las.
+- **Enter / Espaço** — Pegue as cartas sob o cursor e pressione novamente no monte de destino para soltá-las.
 - **Esc** — Cancele as cartas que você pegou ou saia do jogo.
 - **s** — Compre uma carta do monte.
 - **+/-** — Pegue mais ou menos cartas de uma coluna.

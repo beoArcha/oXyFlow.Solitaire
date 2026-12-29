@@ -60,7 +60,7 @@
 - **u** — Annuler oui/non (Choisir une partie)
 - **w** — Gagnables oui/non (Choisir une partie)
 - **Gauche / Droite** — Replier/déplier
-- **Entrée / Espace** — Plier/déplier titre
+- **Enter / Espace** — Plier/déplier titre
 
 ## Paramètres
 

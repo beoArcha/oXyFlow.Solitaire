@@ -24,7 +24,7 @@ options = "Opções das regras"
 
 [control]
 navigate = "Mova o cursor. Cima e Baixo também escolhem uma carta na coluna."
-select = "Pegue as cartas sob o cursor e pressione novamente na pilha de destino para soltá-las."
+select = "Pegue as cartas sob o cursor e pressione novamente no monte de destino para soltá-las."
 select_pair = "Escolha uma carta livre e depois uma segunda carta livre para remover o par."
 select_touching_pair = "Escolha uma carta e depois uma carta vizinha para remover o par. Em Nestor as cartas não precisam ser vizinhas."
 back = "Cancele as cartas que você pegou ou saia do jogo."

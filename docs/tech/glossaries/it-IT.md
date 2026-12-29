@@ -30,6 +30,7 @@ Italian texts in oXySol must use this glossary for consistency.
 | unknown (solvable?) | ignoto | Solvibilità non decisa: intestazione `{sign} ignoto`, legenda `ignoto`; locale still uses `indecisa` in `board.toml`: `board.status.winnable_deal_unknown`, `board.status.winnable_here_unknown` |
 | not checked | non verificato | Legenda statistiche: `non verificato` |
 | Page Up / Page Down | Pag Su / Pag Giù | Tasti: `Pag Su`, `Pag Giù` (azioni: `Pagina su`, `Pagina giù`); nei piè di pagina `{up}/{down}/{page_up}/{page_down}: scorri` |
+| Enter / Esc | Enter / Esc | Nomi dei tasti non tradotti, come nella tabella dei tasti e nelle Impostazioni |
 | rejected move | Mossa non valida: … | Prefisso di ogni `board.error.*`; tenere il messaggio breve per la riga `Ora:` |
 | hints and help | suggerimenti e aiuto | Gruppo nelle impostazioni |
 | hint | suggerimento | Raccomandazione di mossa; aiuto resta per la finestra di aiuto |

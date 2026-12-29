@@ -65,7 +65,7 @@ Indonesian texts in oXySol must use this glossary for consistency. Indonesian no
 | TriPeaks | TriPeaks | Unchanged |
 | Draw 1 / Draw 3 | Ambil 1 / Ambil 3 | Draw mode in Klondike (variant label: `Klondike, Ambil 1`) |
 | Relaxed / Classic | Santai / Klasik | Pyramid variants |
-| tab (UI) | tab | Settings tab; the key is Tab — labels: `Populer`, `Kartu`, `Layar`, `Suara`, `Permainan` |
+| tab (UI) | tab | Settings tab; the key is Tab — labels: `Populer`, `Kartu`, `Suara`, `Permainan`, `Tampilan`, `Aturan`, `Musim`, `Sistem` |
 | dock (help window) | sematkan | Dock the help window to a side: `sematkan` |
 | achievement | prestasi | Screen: `Prestasi` |
 | statistics | statistik | — |

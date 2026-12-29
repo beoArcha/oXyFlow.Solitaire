@@ -82,7 +82,7 @@ home_end = "Inizio / Fine"
 search = "/"
 winnable = "w"
 fold = "Sinistra / Destra"
-fold_heading = "Invio / Spazio"
+fold_heading = "Enter / Spazio"
 
 [game_menu]
 page = "Una pagina su o giù"

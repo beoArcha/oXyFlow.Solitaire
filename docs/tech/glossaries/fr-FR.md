@@ -27,6 +27,7 @@ French texts in oXySol must use this glossary for consistency.
 | unknown (solvable?) | inconnu | Solvabilité non décidée : `{sign} inconnu`, légende `inconnu` ; la locale utilise encore `indécis` dans `board.toml` : `status.winnable_deal_unknown`, `status.winnable_here_unknown` |
 | not checked | non vérifié | Solvabilité non vérifiée (légende des statistiques : `non vérifié`) |
 | Page Up / Page Down | PgUp/PgDn | Touches : `PgUp` / `PgDn` ; actions : `Page précédente` / `Page suivante` |
+| Enter / Esc | Enter / Esc | Noms de touche sans traduction, comme dans la table des touches et dans Paramètres |
 | rejected move | Coup illégal : … | Préfixe de chaque `board.error.*` ; garder le message court pour la ligne `Actuel : {text}` |
 | hints and help | indices et aide | Groupe dans Paramètres |
 | goal | objectif | Titre du guide et des règles |
