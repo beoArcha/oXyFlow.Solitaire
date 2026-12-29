@@ -54,6 +54,11 @@ pub enum XtaskError {
     },
     #[error("`git diff --name-only {base}...HEAD` failed (exit code {code:?}); is `{base}` a ref?")]
     GitDiff { base: String, code: Option<i32> },
+    #[error("embedded `.github/actions/detect-docs-only/docs-only.json` is not valid JSON")]
+    DocsOnlyRules {
+        #[source]
+        source: serde_json::Error,
+    },
     #[error("`{path}` is not valid TOML")]
     Exceptions {
         path: PathBuf,

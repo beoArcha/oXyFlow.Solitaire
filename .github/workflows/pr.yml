@@ -20,18 +20,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: false
       - name: Detect a documentation-only change
         id: scope
         uses: ./.github/actions/detect-docs-only
         with:
           base-ref: ${{ github.base_ref }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.scope.outputs.docs != 'true'
+        with:
+          save-if: false
       - name: Install the ALSA development package for the audio feature
         if: steps.scope.outputs.docs != 'true'
         uses: ./.github/actions/install-alsa
+      - name: Check documentation
+        if: steps.scope.outputs.docs == 'true'
+        run: node build/check-docs.js
       - name: Check the pull request
+        if: steps.scope.outputs.docs != 'true'
         env:
           BASE_REF: ${{ github.base_ref }}
         run: cargo xtask check --pr "origin/$BASE_REF"
@@ -46,13 +51,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Detect a documentation-only change
+        id: scope
+        uses: ./.github/actions/detect-docs-only
+        with:
+          base-ref: ${{ github.base_ref }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.scope.outputs.docs != 'true'
         with:
           # Reuse the Windows cache saved by main.yml's `check` job while keeping existing keys valid.
           shared-key: check
           save-if: false
+      - name: Skip Rust checks on documentation-only change
+        if: steps.scope.outputs.docs == 'true'
+        shell: bash
+        run: echo "Documentation-only change; Rust checks skipped (documentation checks run in check on Ubuntu)."
       - name: Check the pull request
-        run: cargo xtask check --pr origin/${{ github.base_ref }}
+        if: steps.scope.outputs.docs != 'true'
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: cargo xtask check --pr "origin/$BASE_REF"
 
   deny:
     runs-on: ubuntu-latest
@@ -86,6 +105,8 @@ jobs:
           fi
       - name: Test the scripts of the site
         run: node --test docs/site/site.test.js
+      - name: Test the documentation-only detector and docs checker
+        run: node --test .github/actions/detect-docs-only/detect.test.js build/check-docs.test.js
       - name: Check the links in the wiki and the README
         run: node docs/site/check-links.js --markdown README.md docs/wiki
       - name: Install mdBook

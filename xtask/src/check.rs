@@ -77,7 +77,7 @@ impl Runner<'_> {
         match mode {
             Mode::Pr(base) => {
                 let paths = affected::changed_paths(self.root, base)?;
-                let affected = affected::select(paths.iter().map(String::as_str));
+                let affected = affected::select(paths.iter().map(String::as_str))?;
                 if affected == Affected::DocsOnly {
                     println!("==> only documentation changed since {base}");
                     return self.docs();

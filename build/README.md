@@ -117,7 +117,8 @@ oXySol ships official releases for five platforms (seven Rust target triples, be
 ## Scripts the workflows run
 
 The workflows hold only their steps; what a step does lives here, so it can be run on a computer too. `check-no-audio.sh`
-runs Clippy and the tests without the audio feature, the way the static Linux archives are built. `site-tag.sh` prints
+runs Clippy and the tests without the audio feature, the way the static Linux archives are built. `check-docs.js` runs
+the conflict-marker, decision-ID and relative-link checks on documentation without compiling Rust. `site-tag.sh` prints
 the release tag the player site links to.
 `lint-scripts.sh` and `lint-scripts.ps1` lint the build scripts with ShellCheck and PSScriptAnalyzer, and
 `test-build-dev.sh` and `test-build-dev.ps1` run the developer build with a stand-in `cargo`.

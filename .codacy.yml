@@ -57,6 +57,14 @@ engines:
       # Date: 2026-12-11. Revisit when `crates/core/tests/solver_memory.rs` no longer needs a custom
       # `GlobalAlloc` or when Codacy offers pattern-level config.
       - crates/core/tests/support/peak_alloc.rs
+      # Rule: "The application dynamically constructs file or path information" (5 findings, PR #1010).
+      # Files: .github/actions/detect-docs-only/detect.js and its test
+      # False positive: the script reads its own rule file beside it, the list of paths on its standard input, and
+      # appends one line to the file that GitHub names in GITHUB_OUTPUT. It never opens a path from the
+      # pull request, only compares its text. The test writes constant names in a new temporary folder.
+      # Date: 2026-12-30. Revisit when the script opens a file that the pull request names.
+      - .github/actions/detect-docs-only/detect.js
+      - .github/actions/detect-docs-only/detect.test.js
 
 # The entries below name files and calls, not lines, because lines move.
 
