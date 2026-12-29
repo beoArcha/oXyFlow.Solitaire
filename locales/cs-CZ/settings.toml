@@ -137,6 +137,7 @@ console_font_missing = "Písmo oXySol není v této konzole nainstalované (str�
 console_font_refused = "Konzola písmo oXySol nepřijala. Zůstanou symboly Unicode."
 font_face = "Písmo této konzoly."
 font_size = "Velikost písma této konzoly v pixelech."
+font_size_fitted = "Tato velikost by nechala okno příliš malé. Použije se největší velikost, která se vejde."
 font_face_card = "Písmo oXySol je v použití a drží řez. Chcete-li zvolit jiné, vypněte písmo oXySol."
 font_face_missing = "Toto písmo není na tomto počítači nainstalované. Konzola si ponechá své písmo."
 font_face_refused = "Konzola toto písmo nepřijala. Ponechá si své písmo."

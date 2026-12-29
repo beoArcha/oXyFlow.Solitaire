@@ -67,6 +67,8 @@ pub struct FontFacts {
     pub face: CardFontState,
     /// The size of a character cell in pixels, where the console tells it.
     pub cell_px: Option<(u16, u16)>,
+    /// Whether the chosen font size was replaced by the largest size that fits this screen.
+    pub size_fitted: bool,
     /// What the system answered when the process priority was last asked for; the Settings row of
     /// the priority shows a refusal.
     pub priority: PriorityOutcome,
@@ -84,6 +86,7 @@ impl Default for FontFacts {
             card_font: CardFontState::Unavailable,
             face: CardFontState::Unavailable,
             cell_px: None,
+            size_fitted: false,
             owns_window: false,
             full_screen_active: false,
         }

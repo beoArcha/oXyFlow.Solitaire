@@ -8,7 +8,7 @@ use std::cell::Cell;
 use std::io;
 
 use super::card_font;
-use oxysol_tui::app::{CardFontState, ConsoleFont, FontStep};
+use oxysol_tui::app::{CardFontState, ConsoleFont, FontStep, fitted_font_size};
 
 /// The pixels a larger or a smaller font differs by.
 pub const STEP: i16 = 2;
@@ -46,6 +46,29 @@ pub trait Console {
     fn font(&self) -> io::Result<FontInfo>;
     /// Makes the console show `font`.
     fn set_font(&mut self, font: &FontInfo) -> io::Result<()>;
+    /// How many cells (columns, rows) the screen would hold with a font of `height` pixels, or
+    /// `None` when the console does not tell it.
+    fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> {
+        let _ = height;
+        None
+    }
+}
+
+/// How many cells the screen holds at `target_height`, scaled from the largest window
+/// `largest` at the current font height: a taller font fits proportionally fewer cells.
+fn cells_at_height(
+    largest: (u16, u16),
+    current_height: u16,
+    target_height: u16,
+) -> Option<(u16, u16)> {
+    if largest.0 == 0 || largest.1 == 0 || current_height == 0 || target_height == 0 {
+        return None;
+    }
+    let scaled = |cells: u16| {
+        u16::try_from(u32::from(cells) * u32::from(current_height) / u32::from(target_height))
+            .unwrap_or(u16::MAX)
+    };
+    Some((scaled(largest.0), scaled(largest.1)))
 }
 
 /// The font height `step` leads to from `current`, or `None` when nothing would change: at a limit,
@@ -183,9 +206,16 @@ impl ConsoleFont for FontZoom {
         }
     }
 
+    fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> {
+        self.console.cells_for_height(height)
+    }
+
     fn use_size(&mut self, height: Option<u16>) -> bool {
+        let fitted = height.map(|asked| {
+            fitted_font_size(asked, |candidate| self.console.cells_for_height(candidate))
+        });
         let result = self.console.font().and_then(|mut font| {
-            match height.and_then(|height| i16::try_from(height).ok()) {
+            match fitted.and_then(|height| i16::try_from(height).ok()) {
                 Some(height) => {
                     font.height = height;
                     font.width = 0;
@@ -200,7 +230,7 @@ impl ConsoleFont for FontZoom {
         match result {
             Ok(()) => {
                 self.dirty = true;
-                tracing::debug!(?height, "the console font size was applied");
+                tracing::debug!(?height, ?fitted, "the console font size was applied");
                 true
             }
             Err(error) => {
@@ -237,6 +267,12 @@ impl Console for ClassicConsole {
 
     fn set_font(&mut self, font: &FontInfo) -> io::Result<()> {
         platform::set_font(font)
+    }
+
+    fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> {
+        let current = self.font().ok()?.cell_size()?;
+        let (_, largest) = super::sizing::grid_and_largest()?;
+        cells_at_height(largest, current.1, height)
     }
 }
 

@@ -137,6 +137,7 @@ console_font_missing = "Fontul oXySol nu este instalat în această consolă (pa
 console_font_refused = "Consola nu a acceptat fontul oXySol. Simbolurile Unicode rămân."
 font_face = "Fontul acestei console."
 font_size = "Mărimea fontului acestei console, în pixeli."
+font_size_fitted = "Această mărime ar lăsa fereastra prea mică. Se folosește cea mai mare mărime care încape."
 font_face_card = "Fontul oXySol este în uz și stabilește fontul. Oprește fontul oXySol ca să alegi altul."
 font_face_missing = "Acest font nu este instalat pe acest computer. Consola păstrează propriul font."
 font_face_refused = "Consola nu a acceptat acest font. Își păstrează propriul font."

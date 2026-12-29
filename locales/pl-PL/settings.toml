@@ -137,6 +137,7 @@ console_font_missing = "Czcionka oXySol nie jest zainstalowana w tej konsoli (st
 console_font_refused = "Konsola nie przyjęła czcionki oXySol. Zostają symbole Unicode."
 font_face = "Czcionka tej konsoli."
 font_size = "Rozmiar czcionki tej konsoli w pikselach."
+font_size_fitted = "Ten rozmiar zostawiłby zbyt małe okno. Używany jest największy rozmiar, który się mieści."
 font_face_card = "Czcionka oXySol jest w użyciu i decyduje o kroju. Wyłącz czcionkę oXySol, aby wybrać inną."
 font_face_missing = "Ta czcionka nie jest zainstalowana na tym komputerze. Konsola zachowuje swoją."
 font_face_refused = "Konsola nie przyjęła tej czcionki. Zachowuje swoją."

@@ -137,6 +137,7 @@ console_font_missing = "La police oXySol n'est pas installée dans cette console
 console_font_refused = "La console n'a pas accepté la police oXySol. Les symboles Unicode restent."
 font_face = "La police de cette console."
 font_size = "La taille de police de cette console, en pixels."
+font_size_fitted = "Cette taille rendrait la fenêtre trop petite. La plus grande taille qui convient est utilisée."
 font_face_card = "La police oXySol est utilisée et fixe la police. Désactive Police oXySol pour en choisir une autre."
 font_face_missing = "Cette police n'est pas installée sur cet ordinateur. La console garde sa police."
 font_face_refused = "La console n'a pas accepté cette police. Elle garde la sienne."

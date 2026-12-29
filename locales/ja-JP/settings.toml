@@ -137,6 +137,7 @@ console_font_missing = "oXySolフォントがこのコンソールにインス�
 console_font_refused = "コンソールがoXySolフォントを受け付けませんでした。Unicodeの記号はそのままです。"
 font_face = "このコンソールのフォントです。"
 font_size = "このコンソールのフォントサイズです（ピクセル）。"
+font_size_fitted = "このサイズではウィンドウが小さくなりすぎます。収まる最大のサイズが使われます。"
 font_face_card = "oXySolフォントが使用中でフェイスを固定しています。別のフェイスを選ぶにはoXySolフォントをオフにしてください。"
 font_face_missing = "このフェイスはこのコンピュータにインストールされていません。コンソールは現在のフォントを保持します。"
 font_face_refused = "コンソールがこのフェイスを受け付けませんでした。現在のフォントを保持します。"

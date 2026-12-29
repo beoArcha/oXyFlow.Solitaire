@@ -13,7 +13,7 @@ use crate::app::{
     CardFontState, ConsoleFont, DisplayDeps, DisplayFacts, FontStep, NullConsoleDisplay,
 };
 use crate::i18n::{Locale, set_locale, t};
-use crate::settings::{ConsoleFace, Settings, TerminalKind};
+use crate::settings::{CONSOLE_FONT_SIZES, ConsoleFace, Settings, TerminalKind};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::Harness;
 
@@ -21,12 +21,15 @@ use crate::test_support::Harness;
 struct Calls {
     faces: Vec<Option<String>>,
     sizes: Vec<Option<u16>>,
+    /// Replaces the screen the console was built with: its cells at a font of 16 pixels.
+    screen: Option<(u16, u16)>,
 }
 
 struct Fake {
     calls: Rc<RefCell<Calls>>,
     face_answer: CardFontState,
     card_answer: CardFontState,
+    largest_at_16: Option<(u16, u16)>,
 }
 
 impl ConsoleFont for Fake {
@@ -55,6 +58,14 @@ impl ConsoleFont for Fake {
         self.calls.borrow_mut().sizes.push(height);
         true
     }
+
+    fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> {
+        let largest = self.calls.borrow().screen.or(self.largest_at_16)?;
+        let scaled = |cells: u16| {
+            u16::try_from(u32::from(cells) * 16 / u32::from(height)).unwrap_or(u16::MAX)
+        };
+        Some((scaled(largest.0), scaled(largest.1)))
+    }
 }
 
 type Shared = Rc<RefCell<Calls>>;
@@ -63,6 +74,15 @@ fn harness(
     kind: TerminalKind,
     (face_answer, card_answer): (CardFontState, CardFontState),
     stored: Option<Settings>,
+) -> (Harness, Shared) {
+    harness_on_screen(kind, (face_answer, card_answer), stored, None)
+}
+
+fn harness_on_screen(
+    kind: TerminalKind,
+    (face_answer, card_answer): (CardFontState, CardFontState),
+    stored: Option<Settings>,
+    largest_at_16: Option<(u16, u16)>,
 ) -> (Harness, Shared) {
     let calls = Shared::default();
     let display = DisplayDeps {
@@ -77,6 +97,7 @@ fn harness(
             calls: Rc::clone(&calls),
             face_answer,
             card_answer,
+            largest_at_16,
         }),
     };
     let storage = MemoryStorage {
@@ -316,6 +337,130 @@ fn windows_terminal_names_the_profile_and_other_terminals_do_not() {
     assert!(!h.text().contains("profile"));
 }
 
+fn on_screen(largest_at_16: Option<(u16, u16)>, stored: Option<Settings>) -> (Harness, Shared) {
+    harness_on_screen(
+        TerminalKind::ClassicConsole,
+        (CardFontState::Active, CardFontState::Active),
+        stored,
+        largest_at_16,
+    )
+}
+
+#[test]
+fn a_size_picked_on_a_small_screen_becomes_the_largest_that_fits() {
+    let (h, calls) = on_screen(Some((120, 36)), None);
+    let mut h = open(h);
+    focus(&mut h, Field::Font(FontField::Size));
+    for _ in 0..7 {
+        h.press(KeyCode::Right);
+    }
+    assert_eq!(h.app.settings().console_font_size, 18);
+    assert_eq!(calls.borrow().sizes.last(), Some(&Some(18)));
+    assert!(row_text(&mut h, Field::Font(FontField::Size)).contains("18 px"));
+    assert!(
+        h.text().contains(&*t("settings.desc.font_size_fitted")),
+        "{}",
+        h.text()
+    );
+    assert_eq!(
+        h.storage
+            .borrow()
+            .settings
+            .as_ref()
+            .map(|s| s.console_font_size),
+        Some(18)
+    );
+}
+
+#[test]
+fn a_saved_size_on_a_small_screen_is_fitted_at_start() {
+    let stored = Settings {
+        console_font_size: 32,
+        ..Settings::default()
+    };
+    let (h, calls) = on_screen(Some((120, 36)), Some(stored));
+    assert_eq!(h.app.settings().console_font_size, 18);
+    assert_eq!(calls.borrow().sizes.last(), Some(&Some(18)));
+    assert!(!calls.borrow().sizes.contains(&Some(32)));
+    let mut h = open(h);
+    focus(&mut h, Field::Font(FontField::Size));
+    assert!(
+        h.text().contains(&*t("settings.desc.font_size_fitted")),
+        "{}",
+        h.text()
+    );
+}
+
+#[test]
+fn an_applied_size_that_turns_out_too_large_is_fitted_and_told() {
+    let stored = Settings {
+        console_font_size: 32,
+        ..Settings::default()
+    };
+    let (h, calls) = on_screen(Some((320, 120)), Some(stored));
+    let mut h = open(h);
+    calls.borrow_mut().screen = Some((120, 36));
+    focus(&mut h, Field::Font(FontField::Face));
+    h.press(KeyCode::Right);
+    assert_eq!(h.app.settings().console_font_size, 18);
+    focus(&mut h, Field::Font(FontField::Size));
+    assert!(
+        h.text().contains(&*t("settings.desc.font_size_fitted")),
+        "{}",
+        h.text()
+    );
+}
+
+#[test]
+fn a_large_screen_keeps_the_saved_and_picked_size() {
+    for size in CONSOLE_FONT_SIZES.iter().copied().filter(|size| *size > 0) {
+        let stored = Settings {
+            console_font_size: size,
+            ..Settings::default()
+        };
+        let (h, calls) = on_screen(Some((320, 120)), Some(stored));
+        assert_eq!(h.app.settings().console_font_size, size, "{size}");
+        assert_eq!(calls.borrow().sizes.last(), Some(&Some(u16::from(size))));
+    }
+    let (h, calls) = on_screen(Some((320, 120)), None);
+    let mut h = open(h);
+    focus(&mut h, Field::Font(FontField::Size));
+    for _ in 0..8 {
+        h.press(KeyCode::Right);
+    }
+    assert_eq!(h.app.settings().console_font_size, 32);
+    assert_eq!(calls.borrow().sizes.last(), Some(&Some(32)));
+}
+
+#[test]
+fn an_unknown_screen_size_changes_nothing_at_start_or_when_picked() {
+    let stored = Settings {
+        console_font_size: 32,
+        ..Settings::default()
+    };
+    let (h, calls) = on_screen(None, Some(stored));
+    assert_eq!(h.app.settings().console_font_size, 32);
+    assert_eq!(calls.borrow().sizes.last(), Some(&Some(32)));
+    let (h, _) = on_screen(None, None);
+    let mut h = open(h);
+    focus(&mut h, Field::Font(FontField::Size));
+    for _ in 0..8 {
+        h.press(KeyCode::Right);
+    }
+    assert_eq!(h.app.settings().console_font_size, 32);
+}
+
+#[test]
+fn when_nothing_fits_the_smallest_size_is_taken() {
+    let stored = Settings {
+        console_font_size: 32,
+        ..Settings::default()
+    };
+    let (h, calls) = on_screen(Some((60, 20)), Some(stored));
+    assert_eq!(h.app.settings().console_font_size, 12);
+    assert_eq!(calls.borrow().sizes.last(), Some(&Some(12)));
+}
+
 #[test]
 fn the_rows_and_their_texts_exist_in_every_offered_language() {
     for locale in Locale::offered() {
@@ -332,6 +477,7 @@ fn the_rows_and_their_texts_exist_in_every_offered_language() {
             "settings.value.oxysol_font_in_use",
             "settings.value.terminal_font",
             "settings.desc.font_face_card",
+            "settings.desc.font_size_fitted",
             "settings.desc.font_face_missing",
             "settings.desc.font_face_refused",
             "settings.desc.font_terminal_wt",

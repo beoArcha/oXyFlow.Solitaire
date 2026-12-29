@@ -7,6 +7,8 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use crate::console::CardFontState;
+use crate::settings::CONSOLE_FONT_SIZES;
+use crate::widgets::too_small::{MIN_HEIGHT, MIN_WIDTH};
 
 /// What a font key asks of the console.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +55,47 @@ pub trait ConsoleFont {
     fn cell_size(&self) -> Option<(u16, u16)> {
         None
     }
+
+    /// How many cells (columns, rows) the screen would hold with a font of `height` pixels, or
+    /// `None` when the console does not tell it.
+    fn cells_for_height(&self, height: u16) -> Option<(u16, u16)> {
+        let _ = height;
+        None
+    }
+}
+
+/// The largest offered font size that leaves at least the smallest grid of cells, when `asked`
+/// would leave fewer. `cells_for` tells the cells a size would leave, or `None` when unknown;
+/// then (and when `asked` fits, or is `0`) `asked` stands. When no offered size fits, the
+/// smallest offered size stands.
+pub fn fitted_font_size(asked: u16, cells_for: impl Fn(u16) -> Option<(u16, u16)>) -> u16 {
+    if asked == 0 {
+        return asked;
+    }
+    let Some(cells) = cells_for(asked) else {
+        return asked;
+    };
+    if cells.0 >= MIN_WIDTH && cells.1 >= MIN_HEIGHT {
+        return asked;
+    }
+    for size in CONSOLE_FONT_SIZES.iter().rev() {
+        let offered = u16::from(*size);
+        if offered == 0 {
+            continue;
+        }
+        if let Some(cells) = cells_for(offered)
+            && cells.0 >= MIN_WIDTH
+            && cells.1 >= MIN_HEIGHT
+        {
+            return offered;
+        }
+    }
+    CONSOLE_FONT_SIZES
+        .iter()
+        .copied()
+        .filter(|size| *size > 0)
+        .min()
+        .map_or(asked, u16::from)
 }
 
 /// A console whose font the game cannot change.
@@ -139,6 +182,47 @@ mod tests {
             KeyEventKind::Release,
         );
         assert_eq!(font_step_for_key(&release), None);
+    }
+
+    fn cells_at(largest_at_16: (u16, u16)) -> impl Fn(u16) -> Option<(u16, u16)> {
+        move |height| {
+            let columns = u32::from(largest_at_16.0) * 16 / u32::from(height);
+            let rows = u32::from(largest_at_16.1) * 16 / u32::from(height);
+            Some((
+                u16::try_from(columns).unwrap_or(u16::MAX),
+                u16::try_from(rows).unwrap_or(u16::MAX),
+            ))
+        }
+    }
+
+    #[test]
+    fn a_large_screen_keeps_every_offered_size() {
+        for size in CONSOLE_FONT_SIZES.iter().copied().filter(|size| *size > 0) {
+            assert_eq!(
+                fitted_font_size(u16::from(size), cells_at((320, 120))),
+                u16::from(size),
+                "{size}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_small_screen_takes_the_largest_size_that_fits() {
+        assert_eq!(fitted_font_size(32, cells_at((120, 36))), 18);
+        assert_eq!(fitted_font_size(28, cells_at((120, 36))), 18);
+        assert_eq!(fitted_font_size(20, cells_at((120, 36))), 18);
+        assert_eq!(fitted_font_size(18, cells_at((120, 36))), 18);
+    }
+
+    #[test]
+    fn an_unknown_screen_changes_nothing() {
+        assert_eq!(fitted_font_size(32, |_| None), 32);
+        assert_eq!(fitted_font_size(0, |_| None), 0);
+    }
+
+    #[test]
+    fn when_nothing_fits_the_smallest_offered_size_stands() {
+        assert_eq!(fitted_font_size(32, cells_at((60, 20))), 12);
     }
 
     #[test]

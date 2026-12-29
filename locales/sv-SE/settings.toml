@@ -137,6 +137,7 @@ console_font_missing = "oXySol-typsnittet är inte installerat i den här konsol
 console_font_refused = "Konsolen accepterade inte oXySol-typsnittet. Unicode-symbolerna behålls."
 font_face = "Den här konsolens typsnitt."
 font_size = "Typsnittsstorleken i den här konsolen, i pixlar."
+font_size_fitted = "Den här storleken skulle göra fönstret för litet. Den största storlek som får plats används."
 font_face_card = "oXySol-typsnittet används och låser typsnittet. Stäng av oXySol-typsnittet för att välja ett annat."
 font_face_missing = "Typsnittet är inte installerat på den här datorn. Konsolen behåller sitt typsnitt."
 font_face_refused = "Konsolen accepterade inte typsnittet. Den behåller sitt typsnitt."

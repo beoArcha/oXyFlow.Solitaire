@@ -137,6 +137,7 @@ console_font_missing = "Il carattere oXySol non è installato in questa console 
 console_font_refused = "La console non ha accettato il carattere oXySol. Restano i simboli Unicode."
 font_face = "Il carattere di questa console."
 font_size = "La dimensione del carattere di questa console, in pixel."
+font_size_fitted = "Questa dimensione renderebbe la finestra troppo piccola. Viene usata la dimensione più grande che ci sta."
 font_face_card = "Il carattere oXySol è in uso e fissa il carattere. Disattiva Carattere oXySol per sceglierne un altro."
 font_face_missing = "Questo carattere non è installato su questo computer. La console tiene il suo."
 font_face_refused = "La console non ha accettato questo carattere. Tiene il suo."

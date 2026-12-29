@@ -137,6 +137,7 @@ console_font_missing = "A fonte oXySol não está instalada neste console (pági
 console_font_refused = "O console não aceitou a fonte oXySol. Os símbolos Unicode permanecem."
 font_face = "A fonte deste console."
 font_size = "O tamanho da fonte deste console, em pixels."
+font_size_fitted = "Este tamanho deixaria a janela pequena demais. O maior tamanho que cabe é usado."
 font_face_card = "A fonte oXySol está em uso e define a fonte. Desative Fonte oXySol para escolher outra."
 font_face_missing = "Esta fonte não está instalada neste computador. O console mantém a sua."
 font_face_refused = "O console não aceitou esta fonte. Ele mantém a sua."
