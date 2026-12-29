@@ -12,6 +12,8 @@ const RELAXED: Variant = Variant::Pyramid(PyramidRules::Relaxed);
 const PAIR_SEED: u64 = 13;
 const KING_SEED: u64 = 1;
 const STOCK_PAIR_SEED: u64 = 2;
+/// A deal with a free king and a pair in the pyramid.
+const KING_AND_PAIR_SEED: u64 = 6;
 
 fn position(row: u8, index: u8) -> PileRef {
     PileRef::Pyramid { row, index }
@@ -131,6 +133,45 @@ fn a_king_is_removed_at_once() {
     assert_eq!(moves_made(&h), 1);
     assert_eq!(cues(&h), vec![SoundCue::CardPlace]);
     assert!(board(&h).marks().selected.is_none());
+}
+
+#[test]
+fn a_king_is_removed_while_another_card_is_picked_and_that_card_stays() {
+    let ways: [fn(&mut Harness, PileRef); 2] = [
+        |h, pile| {
+            put_cursor(h, pile);
+            h.press(KeyCode::Enter);
+        },
+        click_pile,
+    ];
+    for way in ways {
+        let mut h = start(RELAXED, KING_AND_PAIR_SEED);
+        let moves = legal(&h);
+        let king = moves.iter().find_map(|mv| match mv {
+            Move::Remove {
+                first,
+                second: None,
+            } => Some(*first),
+            _ => None,
+        });
+        let paired = moves.iter().find_map(|mv| match mv {
+            Move::Remove {
+                first: first @ PileRef::Pyramid { .. },
+                second: Some(_),
+            } => Some(*first),
+            _ => None,
+        });
+        let (Some(king), Some(paired)) = (king, paired) else {
+            unreachable!("seed 6 has a free king and a pair")
+        };
+        way(&mut h, paired);
+        assert!(board(&h).carrying());
+        way(&mut h, king);
+        assert_eq!(pile_len(&h, king), 0);
+        assert_eq!(pile_len(&h, paired), 1);
+        assert_eq!(moves_made(&h), 1);
+        assert!(!board(&h).carrying());
+    }
 }
 
 #[test]

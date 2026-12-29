@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Rensa de tre topparna till kasthögen genom att spela kort en valör högre eller lägre.
 - [Canfield](rules/canfield.md) — Bygg fyra grundhögar uppåt från en basvalör; en reserv på 13 kort fyller tomma kolumner.
 - [La Belle Lucie](rules/belle_lucie.md) — Arton uppåtvända solfjädrar byggda nedåt i färg, med två omdelningar och valfri merci.
-- [Monte Carlo](rules/monte_carlo.md) — Ta bort angränsande par med samma valör i ett 5x5-rutnät och skjut ihop från talongen.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Ta bort angränsande par med samma valör i ett 5x5-rutnät och skjut ihop från talongen.
+  - **Monte Carlo Tretton** — Ta bort angränsande par som blir 13 i ett 5x5-rutnät; en kung tas bort ensam. Skjut sedan ihop från talongen.

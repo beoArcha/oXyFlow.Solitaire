@@ -83,6 +83,9 @@ pub enum MonteCarloRules {
     /// Classic Monte Carlo: 5x5 grid, adjacent same-rank pairs removed, gaps closed in reading
     /// order and refilled from the stock in one pass.
     Classic,
+    /// Monte Carlo Thirteens: the same board and gap closing, but touching pairs whose values
+    /// add up to 13 leave together and a king leaves on its own.
+    Thirteens,
 }
 
 /// Entries take one of three forms:
@@ -328,7 +331,7 @@ game_list! {
     TriPeaks = TriPeaksRules;
     Canfield = CanfieldRules;
     BelleLucie = BelleLucieRules;
-    MonteCarlo(MonteCarloRules) [Classic];
+    MonteCarlo(MonteCarloRules) [Classic, Thirteens];
     hidden_variant Nestor = NestorRules;
 }
 

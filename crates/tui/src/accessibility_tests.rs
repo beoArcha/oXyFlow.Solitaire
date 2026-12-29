@@ -50,7 +50,7 @@ const REJECTIONS: [&str; 16] = [
     "board.error.merci_unavailable",
 ];
 
-const EVENTS: [&str; 10] = [
+const EVENTS: [&str; 11] = [
     "board.status.moved",
     "board.status.dealt",
     "board.status.gaps_closed",
@@ -60,6 +60,7 @@ const EVENTS: [&str; 10] = [
     "board.status.restarted",
     "board.status.no_partner",
     "board.status.no_same_rank_partner",
+    "board.status.no_thirteen_partner",
     "board.status.no_gaps",
 ];
 

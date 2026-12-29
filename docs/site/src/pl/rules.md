@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Opróżnij trzy szczyty na stos odrzuconych kartami o jedną rangę wyższymi lub niższymi.
 - [Canfield](rules/canfield.md) — Buduj cztery stosy bazowe w górę od rangi bazowej; 13-kartowa rezerwa uzupełnia puste kolumny.
 - [La Belle Lucie](rules/belle_lucie.md) — Osiemnaście odkrytych wachlarzy malejąco w kolorze, dwa ponowne rozdania i opcjonalne merci.
-- [Monte Carlo](rules/monte_carlo.md) — Usuwaj sąsiednie pary tej samej rangi z układu 5x5. Luki uzupełnia talia.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Usuwaj sąsiednie pary tej samej rangi z układu 5x5. Luki uzupełnia talia.
+  - **Trzynastki Monte Carlo** — Usuwaj sąsiednie pary dające razem 13 z układu 5x5; król znika sam. Luki uzupełnia talia.

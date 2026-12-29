@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Vide les trois pics sur la défausse en jouant des cartes d'un rang plus haut ou plus bas.
 - [Canfield](rules/canfield.md) — Construis quatre fondations à partir d'un rang de base ; une réserve de 13 cartes remplit les colonnes vides.
 - [La Belle Lucie](rules/belle_lucie.md) — Dix-huit éventails face visible en ordre décroissant à la couleur, deux redistributions et merci en option.
-- [Monte Carlo](rules/monte_carlo.md) — Retire les paires voisines de même rang sur une grille 5x5, puis resserre avec la pioche.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Retire les paires voisines de même rang sur une grille 5x5, puis resserre avec la pioche.
+  - **Monte Carlo Treize** — Retire les paires voisines totalisant 13 sur une grille 5x5 ; le roi se retire seul. Puis resserre depuis la pioche.

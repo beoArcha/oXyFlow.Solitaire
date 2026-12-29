@@ -34,6 +34,7 @@ pub(super) const fn reason_key(name: Reason) -> &'static str {
         Reason::NoPartner => "board.moves.reason.no_partner",
         Reason::NotSameRank => "board.moves.reason.not_same_rank",
         Reason::NoSameRank => "board.moves.reason.no_same_rank",
+        Reason::NoThirteenPartner => "board.moves.reason.no_thirteen_partner",
         Reason::InvalidSequence => "board.moves.reason.invalid_sequence",
         Reason::TooManyCards => "board.moves.reason.too_many_cards",
         Reason::Blocked => "board.moves.reason.blocked",
@@ -115,6 +116,13 @@ fn lacks_partner(mv: Move, error: &MoveError) -> bool {
     )
 }
 
+/// Whether `variant` removes touching pairs that add up to thirteen on a refill grid, so a
+/// partner must touch the chosen card as well as make thirteen with it.
+pub(super) fn touching_thirteen(variant: Variant) -> bool {
+    let spec = variant.spec();
+    spec.foundation == FoundationOrder::PairsToThirteen && spec.stock == StockKind::RefillGrid
+}
+
 /// The status sentence for `mv`, refused with `error`.
 pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'static str {
     let spec = variant.spec();
@@ -127,6 +135,8 @@ pub(super) fn refusal_key(variant: Variant, mv: Move, error: &MoveError) -> &'st
     if lacks_partner(mv, error) {
         return if spec.foundation == FoundationOrder::SameRankPairs {
             status::NO_SAME_RANK_PARTNER
+        } else if touching_thirteen(variant) {
+            status::NO_THIRTEEN_PARTNER
         } else {
             status::NO_PARTNER
         };
@@ -143,6 +153,8 @@ fn probe_reason(session: &Session, mv: Move) -> Reason {
         Err(error) if lacks_partner(mv, &error) => {
             if variant.spec().foundation == FoundationOrder::SameRankPairs {
                 Reason::NoSameRank
+            } else if touching_thirteen(variant) {
+                Reason::NoThirteenPartner
             } else {
                 Reason::NoPartner
             }

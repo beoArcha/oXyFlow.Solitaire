@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Räume die drei Gipfel auf den Ablagestapel ab, jeweils einen Rang höher oder tiefer.
 - [Canfield](rules/canfield.md) — Baue vier Ablagen ab einem Startrang auf; eine 13-Karten-Reserve füllt leere Spalten.
 - [La Belle Lucie](rules/belle_lucie.md) — Achtzehn offene Fächer absteigend in Farbe, mit zwei Neuausteilungen und optionalem Merci.
-- [Monte Carlo](rules/monte_carlo.md) — Räume benachbarte Paare gleichen Rangs im 5x5-Raster ab und rücke vom Talon auf.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Räume benachbarte Paare gleichen Rangs im 5x5-Raster ab und rücke vom Talon auf.
+  - **Monte Carlo 13** — Räume benachbarte Paare mit Summe 13 im 5x5-Raster ab; ein König geht allein. Schließe dann die Lücken vom Talon.

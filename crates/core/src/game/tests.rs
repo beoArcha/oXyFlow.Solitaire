@@ -25,11 +25,11 @@ fn only_pyramid_and_tripeaks_report_covered_cards_on_a_fresh_deal() {
 }
 
 #[test]
-fn all_lists_twenty_four_offered_and_twenty_five_defined_variants() {
+fn all_lists_twenty_five_offered_and_twenty_six_defined_variants() {
     let unique: HashSet<_> = Variant::ALL.iter().collect();
-    assert_eq!(unique.len(), 24);
+    assert_eq!(unique.len(), 25);
     let defined: HashSet<_> = Variant::DEFINED.iter().collect();
-    assert_eq!(defined.len(), 25);
+    assert_eq!(defined.len(), 26);
 }
 
 #[test]
@@ -103,6 +103,10 @@ fn variant_json_is_stable() {
         (
             Variant::MonteCarlo(MonteCarloRules::Classic),
             r#"{"monte_carlo":"classic"}"#,
+        ),
+        (
+            Variant::MonteCarlo(MonteCarloRules::Thirteens),
+            r#"{"monte_carlo":"thirteens"}"#,
         ),
         (Variant::Nestor, r#""nestor""#),
     ];
@@ -518,7 +522,7 @@ fn facts_draw_count_and_pyramid_kind_are_pinned() {
             )
             | Variant::Scorpion(ScorpionRules::ThreeBlindMice)
             | Variant::BelleLucie
-            | Variant::MonteCarlo(MonteCarloRules::Classic)
+            | Variant::MonteCarlo(MonteCarloRules::Classic | MonteCarloRules::Thirteens)
             | Variant::Nestor => 0,
         }
     }

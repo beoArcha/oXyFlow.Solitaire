@@ -184,7 +184,7 @@ fn a_row_with_restarts_stays_as_wide_as_the_header_in_both_locales() {
             options: oxysol_core::GameOptions::DEFAULT,
             elapsed_ms: Some(35_999_000),
             moves: Some(99_999),
-            variant: Variant::Pyramid(PyramidRules::Classic),
+            variant: Variant::MonteCarlo(oxysol_core::MonteCarloRules::Thirteens),
             counters: GameCounters {
                 restarts: 999,
                 ..GameCounters::default()

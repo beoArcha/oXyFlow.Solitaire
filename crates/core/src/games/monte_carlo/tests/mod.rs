@@ -11,6 +11,7 @@ use crate::pile::PileRef;
 use crate::session::Session;
 
 const VARIANT: Variant = Variant::MonteCarlo(MonteCarloRules::Classic);
+const THIRTEENS: Variant = Variant::MonteCarlo(MonteCarloRules::Thirteens);
 
 fn card(id: u16, suit: Suit, rank: Rank) -> Card {
     Card {
@@ -45,6 +46,29 @@ fn sparse_game(placed: &[(usize, Card)], stock: Vec<Card>, removed: usize) -> Mo
         foundation,
         PairRule::SameRank,
     )
+}
+
+fn thirteens_game(placed: &[(usize, Card)], stock: Vec<Card>, removed: usize) -> MonteCarlo {
+    let mut matrix = [[None; COLS]; ROWS];
+    for &(index, card) in placed {
+        matrix[index / COLS][index % COLS] = Some(card);
+    }
+    let foundation = (0..removed)
+        .map(|i| card(u16::try_from(100 + i).unwrap(), Suit::Clubs, Rank::Two))
+        .collect();
+    MonteCarlo::from_parts(
+        Grid::from_slots(matrix),
+        stock,
+        foundation,
+        PairRule::SumTo(13),
+    )
+}
+
+fn lone(index: u8) -> Move {
+    Move::Remove {
+        first: slot(index),
+        second: None,
+    }
 }
 
 #[test]
@@ -287,15 +311,24 @@ fn hints_prefer_pairs_before_closing_gaps() {
     assert_eq!(game.hint(HintKnowledge::DEFAULT), Some(pair(2, 7)));
 }
 
-#[test]
-fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
-    let mut session = Session::new(VARIANT, 42);
+/// Removes the first pair of a deal and closes the gaps, then goes back, forward again and through
+/// a saved record.
+fn assert_undo_and_redo_over_closing_gaps(variant: Variant) {
+    let mut session = Session::new(variant, 42);
     let opening = session.game().piles();
     let first_pair = session
         .legal_moves()
         .iter()
         .copied()
-        .find(|mv| matches!(mv, Move::Remove { .. }))
+        .find(|mv| {
+            matches!(
+                mv,
+                Move::Remove {
+                    second: Some(_),
+                    ..
+                }
+            )
+        })
         .expect("seed 42 has an opening pair");
     assert_eq!(session.apply(first_pair), Ok(()));
     let with_gap = session.game().piles();
@@ -315,5 +348,94 @@ fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
     assert_eq!(session.game().piles(), consolidated);
 
     let restored = Session::restore(session.record()).expect("record restores");
+    assert_eq!(restored.variant(), variant);
     assert_eq!(restored.game().piles(), consolidated);
+}
+
+#[test]
+fn session_undo_and_redo_over_closing_gaps_restore_exact_grid_and_stock() {
+    assert_undo_and_redo_over_closing_gaps(VARIANT);
+}
+
+#[test]
+fn thirteens_deal_places_twenty_five_face_up_cards_and_twenty_seven_in_the_stock() {
+    let game = MonteCarlo::deal(MonteCarloRules::Thirteens, 42);
+    let piles = game.piles();
+    assert_eq!(piles.len(), GRID_SIZE + 2);
+    assert_eq!(piles[0].cards.len(), 27);
+    assert!(piles[0].cards.iter().all(|tc| !tc.face_up));
+    for index in 0..GRID_SIZE {
+        assert_eq!(piles[index + 2].cards.len(), 1);
+        assert!(piles[index + 2].cards[0].face_up);
+    }
+}
+
+#[test]
+fn thirteens_touching_pairs_that_add_up_to_thirteen_leave_together() {
+    let cases = [
+        (Rank::Ace, Rank::Queen),
+        (Rank::Two, Rank::Jack),
+        (Rank::Three, Rank::Ten),
+        (Rank::Four, Rank::Nine),
+        (Rank::Five, Rank::Eight),
+        (Rank::Six, Rank::Seven),
+    ];
+    for (low, high) in cases {
+        let a = card(0, Suit::Clubs, low);
+        let b = card(1, Suit::Hearts, high);
+        let mut game = thirteens_game(&[(0, a), (6, b)], Vec::new(), 0);
+        assert_eq!(game.apply(pair(0, 6)), Ok(()), "{low:?} + {high:?}");
+        assert!(game.grid.is_empty());
+        assert_eq!(game.foundation, vec![a, b]);
+    }
+}
+
+#[test]
+fn thirteens_king_leaves_alone_with_one_move() {
+    let king = card(0, Suit::Spades, Rank::King);
+    let mut game = thirteens_game(&[(12, king)], Vec::new(), 51);
+    assert!(game.legal_moves().contains(&lone(12)));
+    assert_eq!(game.apply(lone(12)), Ok(()));
+    assert!(game.grid.is_empty());
+    assert!(game.is_won());
+}
+
+#[test]
+fn thirteens_refuses_other_sums_same_rank_two_kings_and_distant_cards() {
+    let queen = card(0, Suit::Clubs, Rank::Queen);
+    let five_a = card(1, Suit::Hearts, Rank::Five);
+    let five_b = card(2, Suit::Diamonds, Rank::Five);
+    let king_a = card(3, Suit::Spades, Rank::King);
+    let king_b = card(4, Suit::Hearts, Rank::King);
+    let ace = card(5, Suit::Clubs, Rank::Ace);
+    let deuce = card(6, Suit::Hearts, Rank::Two);
+    let mut game = thirteens_game(
+        &[
+            (0, queen),
+            (1, five_a),
+            (6, five_b),
+            (12, king_a),
+            (18, king_b),
+            (4, ace),
+            (24, deuce),
+        ],
+        Vec::new(),
+        0,
+    );
+    let before = game.piles();
+
+    assert_eq!(game.apply(pair(0, 1)), Err(MoveError::NotAPair));
+    assert_eq!(game.apply(pair(1, 6)), Err(MoveError::NotAPair));
+    assert_eq!(game.apply(pair(12, 18)), Err(MoveError::NotAPair));
+    assert_eq!(game.apply(pair(12, 12)), Err(MoveError::NotAPair));
+    assert_eq!(game.apply(pair(4, 24)), Err(MoveError::TargetRejects));
+    assert_eq!(game.apply(lone(0)), Err(MoveError::NotAPair));
+    assert_eq!(game.piles(), before);
+    assert!(!game.legal_moves().contains(&pair(1, 6)));
+    assert!(!game.legal_moves().contains(&lone(0)));
+}
+
+#[test]
+fn thirteens_session_undo_and_redo_over_closing_gaps_and_record_restore() {
+    assert_undo_and_redo_over_closing_gaps(THIRTEENS);
 }

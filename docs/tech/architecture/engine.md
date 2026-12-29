@@ -106,7 +106,7 @@ pub enum FreeCellCells { One, Two, Three, Four }            // P7-10: 1..=4 cell
 pub enum PyramidRules { Relaxed, Classic }
 pub enum YukonRules { Classic, Russian, Alaska, Moosehide, Australian } // the Yukon family (P4-10a…e)
 pub enum ScorpionRules { Classic, Wasp, ThreeBlindMice }     // the Scorpion family (P7-05, P7-57)
-pub enum MonteCarloRules { Classic }                         // the Monte Carlo family (T-114)
+pub enum MonteCarloRules { Classic, Thirteens }              // the Monte Carlo family (T-114)
 
 /// Stock counters (P2-06). `recycles` counts waste turned back into the stock (Klondike, Pyramid;
 /// Spider is always 0). The first traversal is pass 1, so the pass in progress is `recycles + 1`.

@@ -11,11 +11,16 @@ use crate::glyphs::Glyphs;
 use crate::i18n::t;
 use crate::solver::Proof;
 use crate::storage::{GameRecord, Outcome};
-use crate::text::{pad_left, pad_right, width as text_width};
+use crate::text::{clip_end, pad_left, pad_right, width as text_width};
 use crate::theme::Token;
 use oxysol_core::Variant;
 
 const NONE: &str = "-";
+/// The index of the variant column in the history list.
+const VARIANT_COLUMN: usize = 1;
+/// Maximum history table width on a 100-column screen (leaving two columns for the focus marker
+/// and one for the scrollbar).
+const SHORT_HISTORY_LIMIT: usize = 97;
 /// The first column that is right-aligned: the counts and times, not the texts.
 const FIRST_RIGHT_COLUMN: usize = 5;
 const COLUMN_GAP: &str = " ";
@@ -265,11 +270,23 @@ fn restarts_cell(record: &GameRecord) -> String {
 pub const RESULT_COLUMN: usize = 4;
 
 fn history_widths(glyphs: &Glyphs, short: bool) -> Vec<usize> {
-    history_floor(glyphs, short)
+    let headers = history_header_cells(short);
+    let mut widths: Vec<usize> = history_floor(glyphs, short)
         .iter()
-        .zip(history_header_cells(short))
-        .map(|(floor, header)| char_width(floor).max(char_width(&header)))
-        .collect()
+        .zip(&headers)
+        .map(|(floor, header)| char_width(floor).max(char_width(header)))
+        .collect();
+    if short {
+        let total = widths.iter().sum::<usize>() + widths.len().saturating_sub(1);
+        if total > SHORT_HISTORY_LIMIT {
+            let excess = total - SHORT_HISTORY_LIMIT;
+            let min_variant = headers.get(VARIANT_COLUMN).map_or(0, |h| char_width(h));
+            if let Some(variant) = widths.get_mut(VARIANT_COLUMN) {
+                *variant = variant.saturating_sub(excess).max(min_variant);
+            }
+        }
+    }
+    widths
 }
 
 fn history_line(cells: &[String], glyphs: &Glyphs, short: bool) -> String {
@@ -289,11 +306,13 @@ pub fn history_columns(
     short: bool,
     zone: Zone,
 ) -> Vec<String> {
-    pad_cells(
-        &history_cells(record, glyphs, short, zone),
-        &history_widths(glyphs, short),
-        FIRST_RIGHT_COLUMN,
-    )
+    let widths = history_widths(glyphs, short);
+    let mut cells = history_cells(record, glyphs, short, zone);
+    if let (Some(cell), Some(&limit)) = (cells.get_mut(VARIANT_COLUMN), widths.get(VARIANT_COLUMN))
+    {
+        *cell = clip_end(cell, limit, glyphs.unicode);
+    }
+    pad_cells(&cells, &widths, FIRST_RIGHT_COLUMN)
 }
 
 /// The colour token of a result: won reads as success, abandoned as muted, a game in progress as

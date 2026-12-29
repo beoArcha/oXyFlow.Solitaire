@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Ruim de drie pieken op de aflegstapel op met kaarten één rang hoger of lager.
 - [Canfield](rules/canfield.md) — Bouw vier basisstapels op vanaf een startrang; een reserve van 13 kaarten vult lege kolommen.
 - [La Belle Lucie](rules/belle_lucie.md) — Achttien open waaiers aflopend per kleur, met twee herdelingen en optionele merci.
-- [Monte Carlo](rules/monte_carlo.md) — Verwijder aangrenzende paren van dezelfde rang in een 5x5-raster en sluit aan vanaf de stapel.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Verwijder aangrenzende paren van dezelfde rang in een 5x5-raster en sluit aan vanaf de stapel.
+  - **Monte Carlo 13** — Verwijder aangrenzende paren die samen 13 vormen in een 5x5-raster; een koning telt alleen. Sluit daarna aan vanaf de stapel.

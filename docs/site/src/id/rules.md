@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Habiskan tiga puncak ke buangan dengan memainkan kartu satu tingkat lebih tinggi atau lebih rendah.
 - [Canfield](rules/canfield.md) — Susun empat fondasi naik dari tingkat dasar; cadangan 13 kartu mengisi kolom kosong.
 - [La Belle Lucie](rules/belle_lucie.md) — Delapan belas kipas terbuka menurun sesuai jenis, dua pembagian ulang, dan merci opsional.
-- [Monte Carlo](rules/monte_carlo.md) — Hapus pasangan bersebelahan setingkat di kisi 5x5, lalu rapatkan celah dari stok.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Hapus pasangan bersebelahan setingkat di kisi 5x5, lalu rapatkan celah dari stok.
+  - **Monte Carlo 13** — Hapus pasangan bersebelahan yang berjumlah 13 di kisi 5x5; raja dihapus sendiri. Lalu rapatkan celah dari stok.

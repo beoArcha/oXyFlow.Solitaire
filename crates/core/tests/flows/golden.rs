@@ -384,7 +384,7 @@ const fn golden(variant: Variant) -> &'static str {
         Variant::TriPeaks => TRIPEAKS,
         Variant::Canfield => CANFIELD,
         Variant::BelleLucie => BELLE_LUCIE,
-        Variant::MonteCarlo(MonteCarloRules::Classic) => MONTE_CARLO,
+        Variant::MonteCarlo(MonteCarloRules::Classic | MonteCarloRules::Thirteens) => MONTE_CARLO,
         Variant::Nestor => NESTOR,
     }
 }

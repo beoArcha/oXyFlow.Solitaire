@@ -1,7 +1,7 @@
 //! Monte Carlo: twenty-five face-up cards in a 5x5 grid, twenty-seven face-down cards in the
-//! stock, and one discard foundation. Adjacent pairs of matching rank (including diagonal corners)
-//! leave the table; the player closes gaps in reading order and refills open slots from the stock
-//! in one pass.
+//! stock, and one discard foundation. Adjacent pairs leave the table (matching rank in the
+//! classic game, values adding up to thirteen in Thirteens, where a king leaves alone); the
+//! player closes gaps in reading order and refills open slots from the stock in one pass.
 
 mod family;
 mod moves;
@@ -21,6 +21,9 @@ use crate::pile::{PileRef, PileSnapshot};
 pub(super) const ROWS: usize = 5;
 pub(super) const COLS: usize = 5;
 pub(super) const GRID_SIZE: usize = Grid::<ROWS, COLS>::SIZE;
+/// The pair sum of Monte Carlo Thirteens: two touching cards whose values add up to this leave
+/// together, and a card worth this leaves on its own.
+const THIRTEEN_SUM: u8 = 13;
 
 /// A Monte Carlo game composed from a compacting 5x5 grid, a one-pass stock, a discard foundation
 /// and a pair rule.
@@ -42,6 +45,7 @@ impl MonteCarlo {
         let grid = Grid::deal(rest.by_ref().take(GRID_SIZE));
         let pair_rule = match rules {
             MonteCarloRules::Classic => PairRule::SameRank,
+            MonteCarloRules::Thirteens => PairRule::SumTo(THIRTEEN_SUM),
         };
         Self {
             grid,

@@ -17,4 +17,6 @@
 - [TriPeaks](rules/tri_peaks.md) — Despeja los tres picos al descarte jugando cartas un rango mayores o menores.
 - [Canfield](rules/canfield.md) — Construye cuatro bases desde un rango inicial; una reserva de 13 cartas llena las columnas vacías.
 - [La Belle Lucie](rules/belle_lucie.md) — Dieciocho abanicos boca arriba que bajan por palo, con dos repartos nuevos y merci opcional.
-- [Monte Carlo](rules/monte_carlo.md) — Elimina parejas vecinas del mismo rango en una cuadrícula 5x5 y compacta desde el mazo.
+- [Monte Carlo](rules/monte_carlo.md)
+  - **Monte Carlo** — Elimina parejas vecinas del mismo rango en una cuadrícula 5x5 y compacta desde el mazo.
+  - **Monte Carlo Trece** — Elimina parejas vecinas que sumen 13 en una cuadrícula 5x5; el rey se elimina solo. Después compacta desde el mazo.

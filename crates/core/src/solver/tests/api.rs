@@ -224,6 +224,7 @@ fn variants_without_a_model_answer_unknown_at_zero_nodes_and_modeled_spend_nodes
     let unmodeled = [
         Variant::BelleLucie,
         Variant::MonteCarlo(crate::MonteCarloRules::Classic),
+        Variant::MonteCarlo(crate::MonteCarloRules::Thirteens),
         Variant::Nestor,
     ];
     for variant in unmodeled {
@@ -669,12 +670,23 @@ fn nestor_has_no_solver_model_yet() {
 
 #[test]
 fn monte_carlo_has_no_solver_model_yet() {
-    let variant = Variant::MonteCarlo(MonteCarloRules::Classic);
-    assert!(!has_model(variant));
-    assert_eq!(default_budget(variant), None);
-    assert_eq!(default_budget_with(variant, GameOptions::DEFAULT), None);
-    assert!(!is_heavy_search(variant, GameOptions::DEFAULT));
-    let report = solve_report(variant, 42, SolveBudget::default_for(variant));
-    assert_eq!(report.verdict, Verdict::Unknown);
-    assert_eq!(report.nodes, 0);
+    for variant in [
+        Variant::MonteCarlo(MonteCarloRules::Classic),
+        Variant::MonteCarlo(MonteCarloRules::Thirteens),
+    ] {
+        assert!(!has_model(variant), "{variant:?}");
+        assert_eq!(default_budget(variant), None, "{variant:?}");
+        assert_eq!(
+            default_budget_with(variant, GameOptions::DEFAULT),
+            None,
+            "{variant:?}"
+        );
+        assert!(
+            !is_heavy_search(variant, GameOptions::DEFAULT),
+            "{variant:?}"
+        );
+        let report = solve_report(variant, 42, SolveBudget::default_for(variant));
+        assert_eq!(report.verdict, Verdict::Unknown, "{variant:?}");
+        assert_eq!(report.nodes, 0, "{variant:?}");
+    }
 }

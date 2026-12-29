@@ -12,8 +12,8 @@ use oxysol_core::solver::{
     solve_report_with,
 };
 use oxysol_core::{
-    DrawCount, FreeCellRules, GameOptions, MonteCarloRules, PyramidRules, ScorpionRules,
-    StockPasses, SuitCount, Variant, YukonRules,
+    DrawCount, FreeCellRules, GameOptions, PyramidRules, ScorpionRules, StockPasses, SuitCount,
+    Variant, YukonRules,
 };
 use peak_alloc::{PeakAllocator, measure_peak};
 use std::process::ExitCode;
@@ -309,9 +309,7 @@ const fn spec_for(variant: Variant) -> Option<MemorySpec> {
             seed: 6,
             phased: None,
         }),
-        Variant::BelleLucie | Variant::MonteCarlo(MonteCarloRules::Classic) | Variant::Nestor => {
-            None
-        }
+        Variant::BelleLucie | Variant::MonteCarlo(_) | Variant::Nestor => None,
         Variant::Golf => Some(MemorySpec {
             node_bytes: 0,
             key_bytes: 4,

@@ -46,7 +46,7 @@ mouse_no_stock = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelkl
 mouse_scorpion = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Bei Skorpion und Wespe teilt ein Klick auf den Talon aus."
 mouse_yukon = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. In Australischer Patience zieht ein Klick auf den Talon."
 mouse_belle_lucie = "Mit der Maus: Klicke eine Karte an und dann ihr Ziel; Doppelklick bewegt zum besten Ziel. Ein Klick auf das Feld für die Neuausteilung teilt die Fächer neu aus."
-mouse_monte_carlo = "Mit der Maus: Klicke eine Karte an und dann einen passenden Nachbarn; Doppelklick räumt ein Paar bei eindeutigem Nachbarn ab. Klick auf Talon oder Aufrücken rückt die Karten auf."
+mouse_monte_carlo = "Mit der Maus: Klicke eine Karte an und dann einen passenden Nachbarn; Doppelklick räumt ein Paar bei eindeutigem Nachbarn ab, und in Monte Carlo 13 geht ein König mit einem Klick. Klick auf Talon oder Aufrücken rückt die Karten auf."
 
 [klondike]
 goal = "Bewege alle 52 Karten auf die vier Fundamente. Jedes Fundament wird nach Farbe von Ass bis König aufgebaut."
@@ -210,13 +210,14 @@ tips_1 = "Befreie vergrabene Asse und niedrige Karten, bevor du eine Neuausteilu
 tips_2 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."
 
 [monte_carlo]
-goal = "Räume alle 52 Karten in benachbarten Paaren gleichen Rangs ab."
+goal = "Räume alle 52 Karten in benachbarten Paaren ab. Monte Carlo räumt Paare gleichen Rangs ab, Monte Carlo 13 Paare mit Summe 13 und einen König allein."
 layout_1 = "Fünfundzwanzig offene Karten bilden ein 5x5-Raster. Die übrigen 27 Karten liegen verdeckt im Talon."
 layout_2 = "Abgeräumte Paare sammeln sich auf dem Ablagefeld neben dem Raster. Es gibt keinen Ablagestapel und nur einen Durchgang durch den Talon."
-moves_1 = "Wähle eine beliebige Karte und dann eine angrenzende Karte gleichen Rangs, um beide abzuräumen. Karten grenzen waagerecht, senkrecht und diagonal über Eck aneinander."
+moves_1 = "Wähle in Monte Carlo eine angrenzende Karte gleichen Rangs, um beide abzuräumen. Wähle in Monte Carlo 13 eine angrenzende Karte, sodass die Werte zusammen 13 ergeben; ein König wird mit einer Auswahl allein entfernt. Karten grenzen waagerecht, senkrecht und diagonal über Eck aneinander."
 moves_2 = "Sobald mindestens ein Paar abgeräumt ist, drücke {stock} oder klicke auf den Talon bzw. die Taste Aufrücken, um die Karten aufrücken zu lassen."
 moves_3 = "Beim Aufrücken wandern alle übrigen Karten in Leserichtung (von links nach rechts, Zeile für Zeile) nach vorn, und der Talon füllt die freien Plätze am Ende auf."
 moves_4 = "Ist der Talon leer, kannst du die übrigen Karten weiterhin aufrücken lassen, bis alle 52 Karten weg sind oder keine Paare mehr aneinanderliegen."
 tips_1 = "Prüfe vor dem Aufrücken, ob ein weiteres Paar die Karten danach günstiger zusammenführt."
-tips_2 = "Wenn drei Karten gleichen Rangs aneinanderliegen, wähle das Paar so, dass die dritte nach dem Aufrücken neben eine vierte rückt."
+tips_2 = "Wenn in Monte Carlo drei Karten gleichen Rangs aneinanderliegen, wähle das Paar so, dass die dritte nach dem Aufrücken neben eine vierte rückt."
 tips_3 = "Steckst du fest? Drücke {hint} für einen Hinweis oder {undo}, um einen Zug zurückzunehmen."
+tips_4 = "In Monte Carlo 13 geht ein König immer sofort allein. Hat eine Karte zwei Nachbarn, die mit ihr 13 ergeben, überlege, welche Entfernung das Aufrücken am besten zusammenführt."

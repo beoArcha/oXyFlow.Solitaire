@@ -46,7 +46,7 @@ mouse_no_stock = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çif
 mouse_scorpion = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Akrep ve Yaban Arısı'nda dağıtmak için desteye tıklayın."
 mouse_yukon = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Australian Patience'da çekmek için desteye tıklayın."
 mouse_belle_lucie = "Fareyle: bir karta tıklayın, sonra hedefine tıklayın; çift tıklama kartı en iyi hedefine gönderir. Yelpazeleri yeniden dağıtmak için yeniden dağıtım alanına tıklayın."
-mouse_monte_carlo = "Fareyle: bir karta, sonra eşleşen bir komşuya tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır. Kartları sıkıştırmak için desteye veya Sıkıştır düğmesine tıklayın."
+mouse_monte_carlo = "Fareyle: bir karta, sonra eşleşen bir komşuya tıklayın; tek eşleşme varsa çift tıklama çifti kaldırır ve Monte Carlo 13'te papaz tek tıklamayla gider. Kartları sıkıştırmak için desteye veya Sıkıştır düğmesine tıklayın."
 
 [klondike]
 goal = "52 kartın tümünü dört temele taşıyın. Her temel takıma göre astan papaza kadar dizilir."
@@ -210,13 +210,14 @@ tips_1 = "Bir yeniden dağıtım harcamadan önce gömülü asları ve düşük 
 tips_2 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {undo} tuşuna basın."
 
 [monte_carlo]
-goal = "Aynı sıradaki bitişik çiftleri kaldırarak 52 kartın tamamını temizleyin."
+goal = "52 kartın tamamını bitişik çiftlerle kaldırın. Monte Carlo aynı sıradaki çiftleri kaldırır; Monte Carlo 13, toplamı 13 eden çiftleri ve tek başına bir papazı kaldırır."
 layout_1 = "Yirmi beş açık kart 5x5 bir düzen oluşturur. Kalan 27 kart kapalı olarak destede bekler."
 layout_2 = "Kaldırılan çiftler düzenin yanındaki kaldırılanlar yığınında toplanır. Iskarta yoktur ve deste yalnızca bir kez kullanılır."
-moves_1 = "Herhangi bir kart seçin, ardından her ikisini kaldırmak için aynı sıradaki bitişik bir kart seçin. Kartlar yatay, dikey veya köşeden çapraz olarak bitişiktir."
+moves_1 = "Monte Carlo'da ikisini de kaldırmak için aynı sıradaki bitişik bir kart seçin. Monte Carlo 13'te değerleri toplamı 13 edecek bitişik bir kart seçin; papaz tek seçimle tek başına kaldırılır. Kartlar yatay, dikey veya köşeden çapraz olarak bitişiktir."
 moves_2 = "En az bir çift kaldırdıktan sonra istediğiniz zaman {stock} tuşuna basın ya da desteye veya Sıkıştır düğmesine tıklayarak kartları sıkıştırın."
 moves_3 = "Sıkıştırma, kalan tüm kartları okuma sırasıyla (soldan sağa, satır satır) öne kaydırır ve sondaki boş yerleri desteden doldurur."
 moves_4 = "Deste boşaldıktan sonra da kalan kartları yakınlaştırmak için sıkıştırmaya devam edebilirsiniz; 52 kart bitene veya bitişik çift kalmayana dek."
 tips_1 = "Sıkıştırmadan önce bir çift daha kaldırmanın kaydırma sonrası yeni bir çifti yan yana getirip getirmeyeceğine bakın."
-tips_2 = "Aynı sıradan üç kart bitişikse, sıkıştırmadan sonra üçüncüsünü başka bir eşleşmenin yanına bırakacak çifti seçin."
+tips_2 = "Monte Carlo'da aynı sıradan üç kart bitişikse, sıkıştırmadan sonra üçüncüsünü başka bir eşleşmenin yanına bırakacak çifti seçin."
 tips_3 = "Tıkandınız mı? İpucu için {hint}, bir hamleyi geri almak için {undo} tuşuna basın."
+tips_4 = "Monte Carlo 13'te papaz her zaman hemen gider. Bir kartın bununla 13 eden iki komşusu varsa, sıkıştırmanın hangisini en iyi birleştireceğini düşünün."

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Elimina las 52 cartas en parejas vecinas del mismo rango.
+Elimina las 52 cartas en parejas vecinas. Monte Carlo elimina parejas del mismo rango; Monte Carlo Trece elimina parejas que suman 13 y un rey solo.
 
 ## Distribución
 
@@ -11,7 +11,7 @@ Elimina las 52 cartas en parejas vecinas del mismo rango.
 
 ## Movimientos
 
-- Elige cualquier carta y luego otra carta vecina del mismo rango para retirar ambas. Dos cartas son vecinas en horizontal, en vertical y en diagonal por la esquina.
+- En Monte Carlo, elige una carta vecina del mismo rango para retirar ambas. En Monte Carlo Trece, elige una carta vecina para que los valores sumen 13; un rey se elimina solo con una selección. Dos cartas son vecinas en horizontal, en vertical y en diagonal por la esquina.
 - En cualquier momento tras retirar al menos una pareja, pulsa s o haz clic en el mazo o en el botón Compactar para compactar las cartas.
 - Al compactar, las cartas restantes avanzan en orden de lectura (de izquierda a derecha, fila por fila) y el mazo rellena los huecos finales.
 - Cuando el mazo se vacía aún puedes compactar para acercar las cartas restantes, hasta eliminar las 52 o quedar sin parejas vecinas.
@@ -26,10 +26,11 @@ Elimina las 52 cartas en parejas vecinas del mismo rango.
 - **u / Ctrl+Z** — Deshaz el último movimiento.
 - **h** — Resalta un movimiento que puedes hacer.
 
-Con el ratón: clic en una carta y luego en una vecina igual; doble clic elimina una pareja si solo hay una opción. Haz clic en el mazo o en Compactar para compactar las cartas.
+Con el ratón: clic en una carta y luego en una vecina igual; doble clic elimina una pareja si solo hay una opción, y en Monte Carlo Trece el rey se elimina con un clic. Haz clic en el mazo o en Compactar para compactar las cartas.
 
 ## Consejos
 
 - Antes de compactar, comprueba si quitar una pareja más juntará otra pareja al desplazarse las cartas.
-- Cuando tres cartas del mismo rango se tocan, mira qué dos dejan a la tercera junto a otra pareja tras compactar.
+- En Monte Carlo, cuando tres cartas del mismo rango se tocan, mira qué dos dejan a la tercera junto a otra pareja tras compactar.
 - ¿Atascado? Pulsa h para una pista o u para deshacer un movimiento.
+- En Monte Carlo Trece, un rey siempre se elimina en el acto. Si una carta tiene dos vecinas que suman 13 con ella, piensa qué eliminación reúne mejor tras compactar.
