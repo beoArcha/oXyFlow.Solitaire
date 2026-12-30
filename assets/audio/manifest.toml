@@ -185,6 +185,14 @@ file = "music/menu_3.mid"
 sha512 = "89bc9e34da985093453e6381600e27f9215fa628f4448cf536c1c27cea1af4e22ffa84593dfefa3bb801421b5109aee8eb1e2515077154d28a88a1d5f47ca612"
 
 [[sound]]
+id = "menu_6"
+kind = "music"
+title = "Standby"
+tags = ["main-menu", "electro"]
+file = "music/menu_6.mid"
+sha512 = "965e329cb3e107bc847cc03ac928bde7ef862b239503e7c0f8ed797cc17a256fa40a90f513fb99552e0d130ab2513b87545b070ad6b57821f185b6758a35928f"
+
+[[sound]]
 id = "pop_1"
 kind = "music"
 title = "Open Columns"
