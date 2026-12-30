@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 veya 11",
-      "install_text": "Oyun Başlangıç menüsünde görünür ve diğer programlar gibi kaldırılır. Yönetici parolası gerekmez.",
+      "install_text": "Oyun Başlangıç menüsünde görünür ve diğer programlar gibi kaldırılır. İsterseniz masaüstüne bir kısayol da ekleyebilirsiniz. Yönetici parolası gerekmez.",
       "portable_text": "Klasörü ayıklayın ve oyunu başlatın. Her şey o klasörde kalır, USB bellekte bile.",
       "files_install": [
         "Kurulum dosyasını indirin",

@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 or 11",
-      "install_text": "The game appears in the Start menu and is removed like any other program. No administrator password.",
+      "install_text": "The game appears in the Start menu and is removed like any other program. You can also choose to add a desktop shortcut. No administrator password.",
       "portable_text": "Unpack a folder and start the game. Everything stays in that folder, also on a USB stick.",
       "files_install": [
         "Download the installer",

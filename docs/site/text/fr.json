@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 ou 11",
-      "install_text": "Le jeu apparaît dans le menu Démarrer et se supprime comme tout autre programme. Pas de mot de passe administrateur.",
+      "install_text": "Le jeu apparaît dans le menu Démarrer et se supprime comme tout autre programme. Tu peux aussi ajouter un raccourci sur le Bureau. Pas de mot de passe administrateur.",
       "portable_text": "Décompresse un dossier et lance le jeu. Tout reste dans ce dossier, même sur une clé USB.",
       "files_install": [
         "Télécharger l’installateur",

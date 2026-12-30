@@ -263,10 +263,13 @@ file-list, license, SBOM and checksum logic to `cargo xtask release`. Its jobs:
    reports it, and removal.
 6. `test-windows-installers` runs `build/test-windows-installer.ps1` on `windows-latest` and
    `windows-11-arm`: seeds data in `%APPDATA%\oXyFlow\oXySol\data`, silently installs the `.exe`,
-   verifies files, absence of `oxysol.portable`, Installed apps entry, Start menu shortcut,
-   `HKCU\Environment\Path`, per-user font registration and `oxysol.exe --version`, upgrades in
-   place, silently uninstalls, verifies removal including `PATH`, confirms the seeded data
-   survived, and checks `-portable.zip`.
+   verifies files, absence of `oxysol.portable`, Installed apps entry, Start menu shortcut, absence
+   of the optional desktop shortcut by default, `HKCU\Environment\Path`, per-user font registration
+   and `oxysol.exe --version`, upgrades in place (confirming a foreign `oXySol.lnk` survives
+   when the previous install did not select `desktopicon`, then enabling, keeping, and unticking
+   the desktop shortcut), silently uninstalls, verifies removal including the shortcuts and `PATH`
+   without touching an unrelated shortcut, confirms the seeded data survived, and checks
+   `-portable.zip`.
 7. `test-macos-package` runs `build/test-macos-package.sh` on `macos-latest`: installs with
    `sudo installer -pkg ... -target /`, verifies files and absence of `oxysol.portable`, runs
    `/usr/local/bin/oxysol --version`, checks the ad-hoc signature with `codesign -dv`, checks
@@ -445,7 +448,7 @@ their own computer. They are never built or tested in CI, and `build/README.md` 
 
 | System | Tool | Why | How the player starts the game |
 |---|---|---|---|
-| Windows | Inno Setup 7.1.1 (`packaging/windows/oxysol.iss`) | free for any use, without the maintenance-fee licence of the WiX binaries; per-user install without admin (`PrivilegesRequired=lowest`), per-user font, `PATH` and ARM64 built in; one small script | Start menu entry, which opens its own console window, and `oxysol` on the `PATH`; `PATH` and the card font are on by default (owner, 2026-12-19). Removal keeps `%APPDATA%\oXyFlow\oXySol\data`. |
+| Windows | Inno Setup 7.1.1 (`packaging/windows/oxysol.iss`) | free for any use, without the maintenance-fee licence of the WiX binaries; per-user install without admin (`PrivilegesRequired=lowest`), per-user font, `PATH` and ARM64 built in; one small script | Start menu entry, optional desktop shortcut (unchecked by default; upgrades remember the choice and unticking removes it), which open their own console window, and `oxysol` on the `PATH`; `PATH` and the card font are on by default (owner, 2026-12-19). Removal keeps `%APPDATA%\oXyFlow\oXySol\data`. |
 | Linux | nFPM 2.49.2 (`packaging/linux/nfpm.yaml`), MIT | one file makes both `.deb` and `.rpm` on any runner, without `rpmbuild` and without keys in `Cargo.toml`; the dependencies are written out, not scanned | the desktop menu (`Terminal=true` opens the player's terminal) and `oxysol` on the `PATH` (`/usr/bin`) |
 | macOS | `pkgbuild` and `productbuild` (`packaging/macos/distribution.xml`) | built into macOS, nothing to install; works without Homebrew | `oxysol` in Terminal (`/usr/local/bin`); there is no application icon without a separate `.app` wrapper |
 

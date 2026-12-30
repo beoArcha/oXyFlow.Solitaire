@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 atau 11",
-      "install_text": "Permainan muncul di menu Start dan dihapus seperti program lain. Tidak perlu kata sandi administrator.",
+      "install_text": "Permainan muncul di menu Start dan dihapus seperti program lain. Anda juga dapat memilih untuk menambahkan pintasan di desktop. Tidak perlu kata sandi administrator.",
       "portable_text": "Ekstrak foldernya dan jalankan permainan. Semuanya tetap di folder itu, bahkan di stik USB.",
       "files_install": [
         "Unduh penginstal",

@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 ou 11",
-      "install_text": "O jogo aparece no menu Iniciar e é removido como qualquer outro programa. Não precisa de senha de administrador.",
+      "install_text": "O jogo aparece no menu Iniciar e é removido como qualquer outro programa. Você também pode adicionar um atalho na área de trabalho. Não precisa de senha de administrador.",
       "portable_text": "Descompacte a pasta e inicie o jogo. Tudo fica dentro dessa pasta, até em um pen drive.",
       "files_install": [
         "Baixar o instalador",

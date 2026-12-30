@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 u 11",
-      "install_text": "El juego aparece en el menú Inicio y se quita como cualquier otro programa. No hace falta contraseña de administrador.",
+      "install_text": "El juego aparece en el menú Inicio y se quita como cualquier otro programa. También puedes elegir añadir un acceso directo en el escritorio. No hace falta contraseña de administrador.",
       "portable_text": "Descomprime una carpeta y abre el juego. Todo se queda en esa carpeta, también en una memoria USB.",
       "files_install": [
         "Descargar el instalador",

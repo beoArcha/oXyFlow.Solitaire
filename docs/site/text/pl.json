@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 lub 11",
-      "install_text": "Gra pojawi się w menu Start i usuniesz ją jak każdy inny program. Hasło administratora nie jest potrzebne.",
+      "install_text": "Gra pojawi się w menu Start i usuniesz ją jak każdy inny program. Możesz też dodać skrót na pulpicie. Hasło administratora nie jest potrzebne.",
       "portable_text": "Rozpakuj folder i uruchom grę. Wszystko zostaje w tym folderze, także na pendrivie.",
       "files_install": [
         "Pobierz instalator",

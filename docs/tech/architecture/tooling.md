@@ -121,7 +121,9 @@ The installers and packages also read `packaging/fonts/fonts.tsv`:
 - **Windows (`packaging/windows/oxysol.iss`):** ships `fonts.ps1` and `fonts/*` (including `fonts.tsv` and every
   listed font) into `{app}` and invokes `fonts.ps1` without administrator rights. The `installfont` task (on by
   default) runs `fonts.ps1 install -Yes` after installing or updating the game, replacing older font files with
-  newer ones. An in-place upgrade never runs the uninstaller. On uninstall, `usUninstall` runs before `{app}`
+  newer ones. An optional `desktopicon` task (off by default, remembered across upgrades via
+  `UsePreviousTasks`, and cleaned up by `[InstallDelete]` only when the previous install had
+  selected `desktopicon` and the upgrade unticks it) adds a per-user desktop shortcut. An in-place upgrade never runs the uninstaller. On uninstall, `usUninstall` runs before `{app}`
   files are deleted: it asks whether to remove the card fonts (default No). Silent uninstalls (`/SILENT`,
   `/VERYSILENT`, `/SUPPRESSMSGBOXES`) and No keep the fonts; Yes (or explicit `/REMOVEFONTS=yes`) runs
   `fonts.ps1 remove -Yes`, removing only the listed oXySol font files and registry entries. A font in use is
