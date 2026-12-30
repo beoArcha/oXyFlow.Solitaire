@@ -10,12 +10,9 @@ use crate::input::Input;
 #[cfg(test)]
 use ratatui::crossterm::event::KeyEventKind;
 
-use self::best_move::{BestLine, DealMoves};
-use self::deals::Check;
 use self::screen::{Active, ActiveMut, Screens};
-use self::search::Search;
 use self::services::Services;
-use self::winnable::Asked;
+use self::solver_state::SolverState;
 use crate::action::Screen;
 use crate::audio::{SoundSample, StyleInfo};
 use crate::caps::TerminalCaps;
@@ -78,13 +75,7 @@ macro_rules! view_ctx {
 /// The whole application state.
 pub struct App {
     services: Services,
-    search: Option<Search>,
-    check: Option<Check>,
-    winnable: Option<Asked>,
-    best_line: Option<BestLine>,
-    deal_moves: Option<DealMoves>,
-    best_move_wanted: bool,
-    next_query: u64,
+    solver: SolverState,
     caps: TerminalCaps,
     sound_styles: Vec<StyleInfo>,
     user_theme: UserTheme,
@@ -304,6 +295,7 @@ mod seasons;
 mod services;
 #[cfg(feature = "dev")]
 pub mod snapshot;
+mod solver_state;
 mod winnable;
 mod work;
 

@@ -483,7 +483,7 @@ fn button_actions_work_without_synthesizing_a_key() {
             active: true,
             reason: None,
         }])));
-    h.app.search = Some(crate::app::search::Search::new(
+    h.app.solver.search = Some(crate::app::search::Search::new(
         FIRST_VARIANT,
         oxysol_core::GameOptions::DEFAULT,
         true,

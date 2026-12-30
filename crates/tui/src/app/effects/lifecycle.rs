@@ -117,7 +117,7 @@ impl App {
         self.clear_deal_moves();
         self.drop_winnable();
         self.services.solver.cancel(Lane::Deals);
-        self.check = None;
+        self.solver.clear_check();
         tracing::info!(?variant, seed, ?options, ?origin, "new game dealt");
         let recorded =
             self.services

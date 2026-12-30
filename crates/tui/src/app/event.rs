@@ -274,7 +274,7 @@ impl App {
     /// Whether a window or a running search has the keys. Neither has a text field, so `q` asks to
     /// quit there, also when a text field waits on the screen below.
     fn covers_text_fields(&self) -> bool {
-        self.search.is_some() || self.modal_takes_keys()
+        self.solver.search.is_some() || self.modal_takes_keys()
     }
 
     /// Opens the quit question over the screen and any window, unless the open window already asks
@@ -374,7 +374,7 @@ impl App {
     /// While a search runs without its progress dialog, the search owns the keys and the mouse:
     /// Esc cancels it and every other input waits instead of reaching the game below.
     fn search_route(&mut self, action: Option<Action>) -> Option<Effect> {
-        if self.search.is_none() || self.modal.is_some() {
+        if self.solver.search.is_none() || self.modal.is_some() {
             return None;
         }
         if action == Some(Action::Nav(Nav::Back)) {

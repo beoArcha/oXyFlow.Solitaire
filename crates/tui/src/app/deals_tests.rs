@@ -313,10 +313,10 @@ fn esc_cancels_a_search_before_its_dialog_opens() {
     h.solver.borrow_mut().held = true;
     h.start_first_game();
     assert_eq!(h.app.screen(), Screen::GameSelect);
-    assert!(h.app.search.is_some());
+    assert!(h.app.solver.search.is_some());
     assert!(h.app.modal().is_none());
     h.press(KeyCode::Esc);
-    assert!(h.app.search.is_none());
+    assert!(h.app.solver.search.is_none());
     assert!(h.app.modal().is_none());
     assert_eq!(h.app.screen(), Screen::GameSelect);
     assert_eq!(h.solver.borrow().pending(), 0);
@@ -361,7 +361,7 @@ fn a_key_or_click_between_the_start_and_the_dialog_does_not_reach_the_game() {
         before
     );
     h.press(KeyCode::Esc);
-    assert!(h.app.search.is_none());
+    assert!(h.app.solver.search.is_none());
     assert_eq!(
         h.app
             .board()

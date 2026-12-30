@@ -46,7 +46,7 @@ impl App {
     /// Whether the mouse does nothing now: below the minimum size, or while a search without its
     /// progress dialog owns the input.
     fn mouse_waits(&self) -> bool {
-        self.too_small() || (self.search.is_some() && self.modal.is_none())
+        self.too_small() || (self.solver.search.is_some() && self.modal.is_none())
     }
 
     fn quit_regions(&self, focus: usize, regions: &mut Regions) {

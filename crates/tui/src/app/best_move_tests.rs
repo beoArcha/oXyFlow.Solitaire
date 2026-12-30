@@ -236,11 +236,11 @@ fn new_game_drops_the_winning_line() {
         seed: Some(SEED),
         undo_allowed: true,
     });
-    assert!(h.app.best_line.is_none());
-    assert!(h.app.deal_moves.is_none());
+    assert!(h.app.solver.best_line.is_none());
+    assert!(h.app.solver.deal_moves.is_none());
     h.type_char('b');
     assert_eq!(h.app.board().shown_hint(), None);
-    assert!(h.app.best_move_wanted);
+    assert!(h.app.solver.best_move_wanted);
 }
 
 #[test]

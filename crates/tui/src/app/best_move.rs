@@ -57,6 +57,17 @@ impl BestLine {
             .copied()
             .filter(|mv| session.legal_moves().contains(mv))
     }
+
+    pub(super) fn advance(&mut self, session: &Session) -> bool {
+        let Some(offset) = self.matches_forward(session) else {
+            return false;
+        };
+        if offset >= self.moves.len() {
+            return false;
+        }
+        self.furthest = session.played().len();
+        true
+    }
 }
 
 /// The winning line cached for the deal start of one game (`played.is_empty()`), from either the
@@ -70,6 +81,15 @@ pub(super) struct DealMoves {
 }
 
 impl DealMoves {
+    pub(super) fn new(variant: Variant, seed: u64, options: GameOptions, moves: Vec<Move>) -> Self {
+        Self {
+            variant,
+            seed,
+            options,
+            moves,
+        }
+    }
+
     fn matches(&self, session: &Session) -> bool {
         self.variant == session.variant()
             && self.seed == session.seed()
@@ -93,6 +113,7 @@ impl App {
             return;
         };
         if let Some(mv) = self
+            .solver
             .best_line
             .as_ref()
             .and_then(|line| line.next_move(session))
@@ -111,6 +132,7 @@ impl App {
             return false;
         };
         let asked_here = self
+            .solver
             .winnable
             .as_ref()
             .filter(|asked| asked.is_where(session))
@@ -156,14 +178,15 @@ impl App {
 
     fn attach_at_deal(&mut self) {
         if let Some(session) = self.screens.board.session() {
-            self.winnable = Some(Asked::at_deal(Spot::of(session)));
+            self.solver.winnable = Some(Asked::at_deal(Spot::of(session)));
         }
     }
 
     fn matching_deal_moves(&self) -> Vec<Move> {
-        let (Some(session), Some(deal_moves)) =
-            (self.screens.board.session(), self.deal_moves.as_ref())
-        else {
+        let (Some(session), Some(deal_moves)) = (
+            self.screens.board.session(),
+            self.solver.deal_moves.as_ref(),
+        ) else {
             return Vec::new();
         };
         if deal_moves.matches(session) {
@@ -180,17 +203,17 @@ impl App {
         let spot = Spot::of(session);
         if spot.played.is_empty() {
             self.start_check(spot.variant, spot.seed, spot.options);
-            self.winnable = Some(Asked::at_deal(spot));
+            self.solver.winnable = Some(Asked::at_deal(spot));
         } else {
             let stage = self.ask_position(&spot);
-            self.winnable = Some(Asked::new(spot, stage, Vec::new()));
+            self.solver.winnable = Some(Asked::new(spot, stage, Vec::new()));
             self.show_here();
         }
         self.wait_for_best_move();
     }
 
     fn wait_for_best_move(&mut self) {
-        self.best_move_wanted = true;
+        self.solver.best_move_wanted = true;
         self.screens
             .board
             .announce_best_move_asked(self.now, &self.glyphs);
@@ -204,56 +227,32 @@ impl App {
         options: GameOptions,
         moves: Vec<Move>,
     ) {
-        if moves.is_empty() {
-            return;
-        }
-        self.deal_moves = Some(DealMoves {
-            variant,
-            seed,
-            options,
-            moves,
-        });
+        self.solver.record_deal_moves(variant, seed, options, moves);
     }
 
     pub(super) fn clear_deal_moves(&mut self) {
-        self.deal_moves = None;
+        self.solver.clear_deal_moves();
     }
 
     pub(super) fn remember_line(&mut self, base: Spot, moves: Vec<Move>) {
         if moves.is_empty() {
             return;
         }
-        self.best_line = Some(BestLine::new(base, moves));
+        self.solver.best_line = Some(BestLine::new(base, moves));
     }
 
     /// Keeps `best_line` while the player follows it forward and drops it on another move, an
     /// undo, a restart or a new game.
     pub(super) fn follow_best_line(&mut self) {
-        let Some(line) = self.best_line.as_mut() else {
-            return;
-        };
-        let Some(session) = self.screens.board.session() else {
-            self.best_line = None;
-            return;
-        };
-        let Some(offset) = line.matches_forward(session) else {
-            self.best_line = None;
-            return;
-        };
-        if offset >= line.moves.len() {
-            self.best_line = None;
-        } else {
-            line.furthest = session.played().len();
-        }
+        self.solver.follow_best_line(self.screens.board.session());
     }
 
     pub(super) fn drop_best_line(&mut self) {
-        self.best_line = None;
-        self.best_move_wanted = false;
+        self.solver.drop_best_line();
     }
 
     pub(super) fn deliver_best_move(&mut self, proof: Proof, moves: &[Move]) {
-        self.best_move_wanted = false;
+        self.solver.best_move_wanted = false;
         let effect = match proof {
             Proof::Winnable => {
                 let first = moves.first().copied();

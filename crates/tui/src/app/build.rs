@@ -10,6 +10,7 @@ use super::priority::PriorityState;
 use super::screen::Screens;
 use super::seasons::Calendar;
 use super::services::Services;
+use super::solver_state::SolverState;
 use super::{App, Deps, Modal};
 use crate::action::Screen;
 use crate::card_style::CardStyles;
@@ -79,13 +80,7 @@ impl App {
         );
         let mut app = Self {
             services,
-            search: None,
-            check: None,
-            winnable: None,
-            best_line: None,
-            deal_moves: None,
-            best_move_wanted: false,
-            next_query: 0,
+            solver: SolverState::default(),
             caps,
             sound_styles,
             theme: Theme::for_settings(
