@@ -2,8 +2,8 @@
 //!
 //! # Soundness of settling all-available ranks
 //!
-//! Suppose rank `r` has zero buried cards (no card of rank `r` sits strictly below a column top)
-//! and at least two available cards of rank `r` exist.
+//! Suppose rank `r` has zero buried cards (no card of rank `r` sits strictly below a column top
+//! or, in a reserve row, before its open card) and at least two available cards of rank `r` exist.
 //! - If the remaining count of rank `r` is even (`2k >= 2`), let `m_1, ..., m_L` be any winning
 //!   move sequence from `pos`. Those `2k` cards must be removed in `k` pairs within
 //!   `m_1, ..., m_L`. Replacing those `k` pairs by removing the same `2k` cards in `k` arbitrary
@@ -18,15 +18,20 @@
 //! Thus `settle_safe_pairs` preserves exact winnability without checking parity. Settling a pair
 //! when buried cards of the same rank still exist (for example, 2 or 3 of 4 remaining cards
 //! exposed) is **unsound**: pairing two free Sevens instead of uncovering columns can deadlock
-//! `[8, 7]` and `[7, 8]` (verified by an explicit counterexample in `dead_tests.rs`).
+//! `[8, 7]` and `[7, 8]` (verified by an explicit counterexample in `dead_tests.rs`). A card that
+//! waits in a reserve row is buried in the same sense: pairing two Sevens on the columns while a
+//! third one waits there can leave the last two behind one another (`options_tests.rs`).
 
 use super::dead::is_dead;
-use super::layout::{Layout, Step};
-use super::position::{COLUMNS, Position};
+use super::layout::Layout;
+use super::position::{COLUMNS, FREE_CARDS, Position};
+use super::steps::Step;
 use crate::moves::Move;
+use crate::solver_models::recipe::{FromStart, Start};
 use crate::solver_models::search::{
     BestFirstVisited, Hooks, Model, MoveSink, NoMoves, Searched, StepBuf, run_depth_first_table,
 };
+use crate::variant::Variant;
 
 fn buried_ranks(pos: &Position) -> u16 {
     let mut buried = 0u16;
@@ -35,6 +40,10 @@ fn buried_ranks(pos: &Position) -> u16 {
         for &rank in &pos.columns[col][..h.saturating_sub(1)] {
             buried |= 1u16 << rank;
         }
+    }
+    let waiting = pos.free_mask & !pos.open_reserve(pos.free_mask);
+    for slot in (0..FREE_CARDS).filter(|&slot| waiting & (1u8 << slot) != 0) {
+        buried |= 1u16 << pos.free[slot];
     }
     buried
 }
@@ -130,5 +139,12 @@ impl Model for Position {
         hooks: Hooks,
     ) -> Searched {
         visited.search(self, prefix, Layout::of, budget, hooks)
+    }
+}
+
+impl FromStart for Position {
+    fn from_start(start: &Start<'_>) -> Option<Self> {
+        matches!(start.variant, Variant::Nestor).then_some(())?;
+        Self::from_piles_with(start.options.nestor_reserve_row, start.piles)
     }
 }

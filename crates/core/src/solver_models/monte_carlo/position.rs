@@ -53,26 +53,28 @@
 //! Keeping a King on the grid as a spacer across a `Close` can align a later pair onto adjacent
 //! slots that would otherwise become non-adjacent (verified by an explicit 12-card counterexample
 //! in the tests). Lone Kings are therefore searched as ordinary steps rather than settled.
+//!
+//! # Automatic gap closing (`monte_carlo_auto_close`)
+//!
+//! When `auto_close` is enabled, `Move::Stock` (`Step::Close`) is never legal and every removal
+//! immediately packs the surviving grid cards and refills from the stock, resetting `min_first`
+//! to `0`. Enforcing `first >= min_first` across auto-close moves is unsound because packing after
+//! removing a later pair shifts cards leftward and can create a new adjacent pair with a smaller
+//! `first` slot (verified by an explicit counterexample in `options_tests.rs`). The visited key
+//! places `auto_close` in bit 77 (`0` for default rules, leaving default keys unchanged) so keys
+//! from different option values never collide in a shared table.
 
-use super::grid::{GRID_SIZE, MAX_CARDS, REMAINING_BITS, THIRTEEN_RANK_SUM};
+use super::grid::{
+    GRID_SIZE, MAX_CARDS, OPTION_BIT, REMAINING_BITS, THIRTEEN_RANK_SUM, nth_set_bit,
+};
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver_models::face::{KING, NONE, cards_of};
 use crate::variant::MonteCarloRules;
 
-#[inline]
-fn nth_set_bit(mut mask: u64, nth: u32) -> Option<u8> {
-    for _ in 0..nth {
-        if mask == 0 {
-            return None;
-        }
-        mask &= mask - 1;
-    }
-    (mask != 0).then(|| mask.trailing_zeros() as u8)
-}
-
 #[derive(Clone)]
 pub(in crate::solver_models) struct Position {
     pub(super) rules: MonteCarloRules,
+    pub(super) auto_close: bool,
     pub(super) ranks: [u8; MAX_CARDS],
     pub(super) remaining: u64,
     pub(super) occupied: u32,
@@ -80,10 +82,21 @@ pub(in crate::solver_models) struct Position {
 }
 
 impl Position {
-    /// Reads a Monte Carlo snapshot under `rules`. Returns `None` if any grid slot holds more than
-    /// one card or the total cards across grid and stock exceed a standard deck.
+    /// Reads a Monte Carlo snapshot under `rules` with default options (`auto_close = false`).
+    #[cfg(test)]
     pub(in crate::solver_models) fn from_piles(
         rules: MonteCarloRules,
+        piles: &[PileSnapshot],
+    ) -> Option<Self> {
+        Self::from_piles_with(rules, false, piles)
+    }
+
+    /// Reads a Monte Carlo snapshot under `rules` and `auto_close`. Returns `None` if any grid
+    /// slot holds more than one card or the total cards across grid and stock exceed a standard
+    /// deck.
+    pub(in crate::solver_models) fn from_piles_with(
+        rules: MonteCarloRules,
+        auto_close: bool,
         piles: &[PileSnapshot],
     ) -> Option<Self> {
         let mut ranks = [NONE; MAX_CARDS];
@@ -107,6 +120,7 @@ impl Position {
         let remaining = if len == 0 { 0 } else { (1u64 << len) - 1 };
         Some(Self {
             rules,
+            auto_close,
             ranks,
             remaining,
             occupied,
@@ -139,8 +153,13 @@ impl Position {
     }
 
     #[inline]
-    pub(super) fn can_consolidate(&self) -> bool {
+    pub(super) fn has_unpacked_grid(&self) -> bool {
         self.occupied != self.packed_occupied()
+    }
+
+    #[inline]
+    pub(super) fn can_consolidate(&self) -> bool {
+        !self.auto_close && self.has_unpacked_grid()
     }
 
     /// Maps each occupied grid slot to its index in `self.ranks`, and empty slots to `NONE`.
@@ -170,6 +189,15 @@ impl Position {
     }
 
     #[inline]
+    fn finish_removal(&mut self, first: u8) {
+        if self.auto_close {
+            self.consolidate();
+        } else {
+            self.min_first = first + 1;
+        }
+    }
+
+    #[inline]
     pub(super) fn remove_pair(&mut self, first: u8, second: u8) {
         let (Some(card_a), Some(card_b)) = (self.card_at_slot(first), self.card_at_slot(second))
         else {
@@ -177,7 +205,7 @@ impl Position {
         };
         self.occupied &= !((1u32 << first) | (1u32 << second));
         self.remaining &= !((1u64 << card_a) | (1u64 << card_b));
-        self.min_first = first + 1;
+        self.finish_removal(first);
     }
 
     #[inline]
@@ -187,7 +215,7 @@ impl Position {
         };
         self.occupied &= !(1u32 << slot);
         self.remaining &= !(1u64 << card);
-        self.min_first = slot + 1;
+        self.finish_removal(slot);
     }
 
     #[inline]
@@ -201,17 +229,20 @@ impl Position {
         self.remaining.count_ones()
     }
 
-    /// Exact 77-bit key relative to the root card sequence: remaining cards (52 bits) and
-    /// occupied grid slots (25 bits). `min_first` is intentionally excluded; see the proof in the
-    /// module docs.
+    /// Exact 78-bit key relative to the root card sequence: remaining cards (52 bits), occupied
+    /// grid slots (25 bits), and `auto_close` (1 bit at bit 77, zero for default rules).
+    /// `min_first` is intentionally excluded; see the proof in the module docs.
     #[inline]
     pub(super) fn key(&self) -> u128 {
-        (u128::from(self.occupied) << REMAINING_BITS) | u128::from(self.remaining)
+        (u128::from(self.auto_close) << OPTION_BIT)
+            | (u128::from(self.occupied) << REMAINING_BITS)
+            | u128::from(self.remaining)
     }
 
     #[cfg(test)]
     pub(super) fn same_exact(&self, other: &Self) -> bool {
         self.rules == other.rules
+            && self.auto_close == other.auto_close
             && self.ranks == other.ranks
             && self.remaining == other.remaining
             && self.occupied == other.occupied
@@ -221,6 +252,7 @@ impl Position {
     #[cfg(test)]
     pub(super) fn same_state(&self, other: &Self) -> bool {
         if self.rules != other.rules
+            || self.auto_close != other.auto_close
             || self.occupied != other.occupied
             || self.cards_left() != other.cards_left()
         {

@@ -24,6 +24,8 @@ mod layout;
 )]
 mod model;
 pub(crate) mod nestor;
+#[cfg(test)]
+mod options_tests;
 #[allow(
     dead_code,
     reason = "model is exercised by unit tests before being wired into GameRules::solver"

@@ -2,10 +2,11 @@
 //! ranks and a stock stack, with no pruning, no pair ordering and no solver model). Every later
 //! solver part is compared with it.
 
-use crate::game::{Game, MonteCarloRules, Variant, deal};
+use super::position::Position;
+use crate::game::{Game, GameOptions, MonteCarloRules, Variant, deal_with};
 use crate::moves::Move;
 use crate::pile::{PileRef, PileSnapshot};
-use crate::solver_models::tests::{Table, can_win, check_table_rules};
+use crate::solver_models::tests::{Table, can_win, check_table_rules_with};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};
 use std::hash::Hash;
@@ -57,21 +58,118 @@ pub(super) const CLASSIC_VERDICTS: [bool; PINNED_SEEDS] = [
 /// 120 at 14,871 visited states). Every winning line replays on the real engine.
 pub(super) const THIRTEENS_VERDICTS: [bool; PINNED_SEEDS] = [true; PINNED_SEEDS];
 
+/// Proven winnability of Monte Carlo Classic with `monte_carlo_auto_close = true` for seeds
+/// `0..200`, established by the unpruned [`ReferenceTable`] search (172 winnable, 28 unwinnable,
+/// 0 unknown; worst seed 98 at 29,709 visited states). Seeds 126 and 140 diverge from default.
+#[rustfmt::skip]
+pub(super) const CLASSIC_AUTO_CLOSE_VERDICTS: [bool; PINNED_SEEDS] = [
+    true,  true,  false, true,  true,  true,  true,  true,  true,  false,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  false,
+    true,  true,  true,  true,  true,  true,  true,  false, true,  true,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  true,
+    true,  true,  true,  true,  true,  true,  true,  false, true,  true,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  true,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  true,
+    true,  true,  true,  true,  true,  true,  false, true,  true,  true,
+    true,  true,  true,  true,  false, true,  true,  true,  false, true,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  true,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  true,
+    true,  true,  true,  true,  true,  true,  true,  true,  true,  true,
+    true,  true,  false, false, true,  true,  false, false, true,  true,
+    false, true,  true,  true,  false, true,  true,  true,  true,  true,
+    false, true,  true,  true,  true,  true,  false, true,  true,  true,
+    true,  false, true,  true,  true,  true,  true,  false, false, true,
+    true,  true,  false, true,  true,  true,  true,  false, false, true,
+    true,  true,  false, false, true,  true,  true,  true,  true,  true,
+    true,  true,  false, true,  true,  true,  false, true,  true,  true,
+    true,  true,  false, true,  true,  true,  true,  true,  false, true,
+];
+
+/// Proven winnability of Monte Carlo Thirteens with `monte_carlo_auto_close = true` for seeds
+/// `0..200`, established by the unpruned [`ReferenceTable`] search (200 winnable, 0 unwinnable,
+/// 0 unknown; worst seed 120 at 8,230 visited states).
+pub(super) const THIRTEENS_AUTO_CLOSE_VERDICTS: [bool; PINNED_SEEDS] = [true; PINNED_SEEDS];
+
+/// One variant with one value of its option: every check of the model runs for each of them.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct RuleSet {
+    pub(super) rules: MonteCarloRules,
+    pub(super) auto_close: bool,
+}
+
+pub(super) const CLASSIC_RULES: RuleSet = RuleSet {
+    rules: MonteCarloRules::Classic,
+    auto_close: false,
+};
+pub(super) const THIRTEENS_RULES: RuleSet = RuleSet {
+    rules: MonteCarloRules::Thirteens,
+    auto_close: false,
+};
+pub(super) const CLASSIC_AUTO_CLOSE: RuleSet = RuleSet {
+    auto_close: true,
+    ..CLASSIC_RULES
+};
+pub(super) const THIRTEENS_AUTO_CLOSE: RuleSet = RuleSet {
+    auto_close: true,
+    ..THIRTEENS_RULES
+};
+
+impl RuleSet {
+    pub(super) fn variant(self) -> Variant {
+        Variant::MonteCarlo(self.rules)
+    }
+
+    pub(super) fn options(self) -> GameOptions {
+        GameOptions {
+            monte_carlo_auto_close: self.auto_close,
+            ..GameOptions::DEFAULT
+        }
+    }
+
+    pub(super) fn deal(self, seed: u64) -> Box<dyn Game> {
+        deal_with(self.variant(), seed, self.options())
+    }
+
+    pub(super) fn position(self, piles: &[PileSnapshot]) -> Position {
+        Position::from_piles_with(self.rules, self.auto_close, piles).unwrap()
+    }
+
+    pub(super) fn table(self, piles: &[PileSnapshot]) -> ReferenceTable {
+        ReferenceTable::from_piles_with(self.rules, self.auto_close, piles)
+    }
+
+    /// Whether the plain reference search wins `piles`, `None` above `limit` positions.
+    pub(super) fn reference(self, piles: &[PileSnapshot], limit: usize) -> Option<bool> {
+        let result = search_reference(self.table(piles), limit).0?;
+        Some(result.is_ok())
+    }
+}
+
 /// Literal table state of Monte Carlo (Classic or Thirteens): 25 grid slots (each holding a rank
-/// `0..13` or empty) and the face-down stock (bottom to top, drawn from the end).
+/// `0..13` or empty), the face-down stock (bottom to top, drawn from the end), and whether gaps
+/// close automatically after every removal.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(super) struct ReferenceTable {
     rules: MonteCarloRules,
+    auto_close: bool,
     grid: [Option<u8>; GRID_SIZE],
     stock: Vec<u8>,
 }
 
 impl ReferenceTable {
     pub(super) fn from_piles(piles: &[PileSnapshot]) -> Self {
-        Self::from_piles_for(MonteCarloRules::Classic, piles)
+        Self::from_piles_with(MonteCarloRules::Classic, false, piles)
     }
 
     pub(super) fn from_piles_for(rules: MonteCarloRules, piles: &[PileSnapshot]) -> Self {
+        Self::from_piles_with(rules, false, piles)
+    }
+
+    pub(super) fn from_piles_with(
+        rules: MonteCarloRules,
+        auto_close: bool,
+        piles: &[PileSnapshot],
+    ) -> Self {
         let mut grid = [None; GRID_SIZE];
         let mut stock = Vec::new();
         for snapshot in piles {
@@ -89,7 +187,12 @@ impl ReferenceTable {
                 _ => {}
             }
         }
-        Self { rules, grid, stock }
+        Self {
+            rules,
+            auto_close,
+            grid,
+            stock,
+        }
     }
 
     fn cards_left(&self) -> usize {
@@ -97,6 +200,9 @@ impl ReferenceTable {
     }
 
     fn can_consolidate(&self) -> bool {
+        if self.auto_close {
+            return false;
+        }
         let mut saw_empty = false;
         let mut has_gap = false;
         for slot in self.grid {
@@ -126,6 +232,7 @@ impl ReferenceTable {
         }
         Self {
             rules: self.rules,
+            auto_close: self.auto_close,
             grid: next_grid,
             stock: next_stock,
         }
@@ -145,6 +252,9 @@ impl ReferenceTable {
                 if self.grid[slot] == Some(KING_RANK) {
                     let mut next = self.clone();
                     next.grid[slot] = None;
+                    if self.auto_close {
+                        next = next.consolidated();
+                    }
                     let mv = Move::Remove {
                         first: PileRef::Tableau(u8::try_from(slot).unwrap()),
                         second: None,
@@ -167,6 +277,9 @@ impl ReferenceTable {
                     let mut next = self.clone();
                     next.grid[first] = None;
                     next.grid[second] = None;
+                    if self.auto_close {
+                        next = next.consolidated();
+                    }
                     let mv = Move::Remove {
                         first: PileRef::Tableau(u8::try_from(first).unwrap()),
                         second: Some(PileRef::Tableau(u8::try_from(second).unwrap())),
@@ -253,7 +366,7 @@ pub(super) fn search_reference<B: RefBoard>(
 
 /// Wrapper around the real engine `Box<dyn Game>` with an exact slot-preserving key (unlike the
 /// shared `Table for Box<dyn Game>`, which sorts interchangeable tableau columns).
-struct ExactEngineTable(MonteCarloRules, Box<dyn Game>);
+struct ExactEngineTable(RuleSet, Box<dyn Game>);
 
 impl Table for ExactEngineTable {
     type Key = ReferenceTable;
@@ -263,17 +376,17 @@ impl Table for ExactEngineTable {
     }
 
     fn successors(&self) -> impl Iterator<Item = Self> {
-        let rules = self.0;
+        let set = self.0;
         let moves = self.1.legal_moves();
         moves.into_iter().map(move |mv| {
             let mut next = self.1.fork();
             next.apply(mv).unwrap();
-            Self(rules, next)
+            Self(set, next)
         })
     }
 
     fn key_and_cards_left(&self) -> (ReferenceTable, usize) {
-        let key = ReferenceTable::from_piles_for(self.0, &self.1.piles());
+        let key = self.0.table(&self.1.piles());
         let left = key.cards_left();
         (key, left)
     }
@@ -281,80 +394,86 @@ impl Table for ExactEngineTable {
 
 #[test]
 fn reference_table_matches_engine_rules() {
-    check_table_rules(CLASSIC, |piles| {
-        ReferenceTable::from_piles_for(MonteCarloRules::Classic, piles)
-    });
-    check_table_rules(THIRTEENS, |piles| {
-        ReferenceTable::from_piles_for(MonteCarloRules::Thirteens, piles)
-    });
+    for set in [
+        CLASSIC_RULES,
+        THIRTEENS_RULES,
+        CLASSIC_AUTO_CLOSE,
+        THIRTEENS_AUTO_CLOSE,
+    ] {
+        check_table_rules_with(set.variant(), set.options(), |piles| set.table(piles));
+    }
 }
 
-fn check_pinned_reference(variant: Variant, rules: MonteCarloRules, verdicts: &[bool; 200]) {
-    for (seed, &expected) in verdicts.iter().enumerate() {
-        let seed = u64::try_from(seed).unwrap();
-        let game = deal(variant, seed);
-        let table = ReferenceTable::from_piles_for(rules, &game.piles());
-        let (result, _) = search_reference(table, 100_000);
-        match result {
-            Some(Ok(moves)) => {
-                assert!(
-                    expected,
-                    "{rules:?} seed {seed} won but was pinned unwinnable"
-                );
-                let mut replay = deal(variant, seed);
-                for mv in moves {
-                    replay.apply(mv).unwrap();
-                }
-                assert!(replay.is_won(), "{rules:?} seed {seed} replay failed");
+fn check_pinned_reference(set: RuleSet, verdicts: &[bool; PINNED_SEEDS]) {
+    for (seed, &expected) in (0u64..).zip(verdicts) {
+        let mut game = set.deal(seed);
+        let (result, _) = search_reference(set.table(&game.piles()), 100_000);
+        let found =
+            result.unwrap_or_else(|| panic!("{set:?} seed {seed} exceeded reference limit"));
+        assert_eq!(found.is_ok(), expected, "{set:?} seed {seed}");
+        if let Ok(moves) = found {
+            for mv in moves {
+                game.apply(mv).unwrap();
             }
-            Some(Err(())) => {
-                assert!(
-                    !expected,
-                    "{rules:?} seed {seed} lost but was pinned winnable"
-                );
-            }
-            None => panic!("{rules:?} seed {seed} exceeded reference limit"),
+            assert!(game.is_won(), "{set:?} seed {seed} replay failed");
         }
     }
 }
 
 #[test]
 fn pinned_verdicts_match_plain_reference_search() {
-    check_pinned_reference(CLASSIC, MonteCarloRules::Classic, &CLASSIC_VERDICTS);
+    check_pinned_reference(CLASSIC_RULES, &CLASSIC_VERDICTS);
 }
 
 #[test]
 fn thirteens_pinned_verdicts_match_plain_reference_search() {
-    check_pinned_reference(THIRTEENS, MonteCarloRules::Thirteens, &THIRTEENS_VERDICTS);
+    check_pinned_reference(THIRTEENS_RULES, &THIRTEENS_VERDICTS);
+}
+
+#[test]
+fn auto_close_pinned_verdicts_match_plain_reference_search() {
+    check_pinned_reference(CLASSIC_AUTO_CLOSE, &CLASSIC_AUTO_CLOSE_VERDICTS);
+}
+
+#[test]
+fn thirteens_auto_close_pinned_verdicts_match_plain_reference_search() {
+    check_pinned_reference(THIRTEENS_AUTO_CLOSE, &THIRTEENS_AUTO_CLOSE_VERDICTS);
+}
+
+fn assert_exhausted_on_engine(set: RuleSet, seed: u64, limit: usize) {
+    let verdict = can_win(ExactEngineTable(set, set.deal(seed)), limit);
+    assert_eq!(
+        verdict,
+        Some(false),
+        "real engine disagreed on {set:?} seed {seed}"
+    );
 }
 
 #[test]
 fn small_unwinnable_seeds_are_exhausted_directly_on_real_engine() {
     let small_unwinnable = [
-        2u64, 19, 27, 47, 84, 88, 122, 127, 146, 157, 158, 162, 167, 172, 182, 186, 198,
+        2usize, 19, 27, 47, 84, 88, 122, 127, 146, 157, 158, 162, 167, 172, 182, 186, 198,
     ];
     for seed in small_unwinnable {
-        assert!(!CLASSIC_VERDICTS[usize::try_from(seed).unwrap()]);
-        let verdict = can_win(
-            ExactEngineTable(MonteCarloRules::Classic, deal(CLASSIC, seed)),
-            1_000,
-        );
-        assert_eq!(verdict, Some(false), "real engine disagreed on seed {seed}");
+        assert!(!CLASSIC_VERDICTS[seed]);
+        assert_exhausted_on_engine(CLASSIC_RULES, seed as u64, 1_000);
+    }
+    for seed in [126usize, 140] {
+        assert!(CLASSIC_VERDICTS[seed]);
+        assert!(!CLASSIC_AUTO_CLOSE_VERDICTS[seed]);
+        assert_exhausted_on_engine(CLASSIC_AUTO_CLOSE, seed as u64, 1_000);
     }
 }
 
 #[test]
-#[ignore = "exhaustive real-engine cross-check of all 26 unwinnable pinned seeds"]
+#[ignore = "exhaustive real-engine cross-check of all unwinnable pinned seeds of Classic"]
 fn all_unwinnable_pinned_seeds_are_exhausted_directly_on_real_engine() {
-    for (seed, &expected) in CLASSIC_VERDICTS.iter().enumerate() {
-        if expected {
-            continue;
+    for (set, verdicts) in [
+        (CLASSIC_RULES, &CLASSIC_VERDICTS),
+        (CLASSIC_AUTO_CLOSE, &CLASSIC_AUTO_CLOSE_VERDICTS),
+    ] {
+        for (seed, _) in (0u64..).zip(verdicts).filter(|&(_, &expected)| !expected) {
+            assert_exhausted_on_engine(set, seed, 50_000);
         }
-        let seed = u64::try_from(seed).unwrap();
-        let verdict = can_win(
-            ExactEngineTable(MonteCarloRules::Classic, deal(CLASSIC, seed)),
-            50_000,
-        );
-        assert_eq!(verdict, Some(false), "real engine disagreed on seed {seed}");
     }
 }

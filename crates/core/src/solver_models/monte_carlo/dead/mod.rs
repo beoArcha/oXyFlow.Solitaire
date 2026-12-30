@@ -15,11 +15,13 @@
 //!   `i - removable_before < 25` (which automatically forces `removable_before >= 1`).
 //! - **Initial pair adjacency (`now_adj || close_adj`):** before any card `< j` is removed
 //!   (`removable_before == 0`), `(i, j)` can pair only if:
-//!   - no `Close` has moved `i` or `j` — either no `Close` occurred yet, or the grid was already
-//!     packed, only cards `> j` were removed, and `Close` left `0..=j` unmoved — so `i` and `j`
-//!     are already adjacent on the current grid (`now_adj`); or
-//!   - `can_consolidate()` is true at the root and a `Close` packs `0..min(k, 25)` before any
-//!     card `< j` is removed, placing `i` and `j` at adjacent slots `i, j < 25` (`close_adj`).
+//!   - no `Close` (manual or automatic) has moved `i` or `j` — either no `Close` occurred yet, or
+//!     the grid was already packed, only cards `> j` were removed, and `Close` left `0..=j`
+//!     unmoved — so `i` and `j` are already adjacent on the current grid (`now_adj`); or
+//!   - `has_unpacked_grid()` is true at the root and a `Close` (either a manual `Move::Stock`, or
+//!     an automatic close triggered by removing a card `> j` under `auto_close`) packs
+//!     `0..min(k, 25)` before any card `< j` is removed, placing `i` and `j` at adjacent slots
+//!     `i, j < 25` (`close_adj`).
 //! - **Grid entry (`removable_before > 0 && j - removable_before < 25`):** if at least one card
 //!   `< j` is removed before the last `Close` preceding `(i, j)`, every card `< j` already removed
 //!   belongs to `can_remove`, so at least `j - removable_before` cards precede `j`. Thus `j`
@@ -29,6 +31,10 @@
 //!   cards not in `can_remove` and at most `j - i - 1` cards in total, placing `i` and `j` at slot
 //!   difference `d` in `[1 + locked, j - i]`. On a 5x5 grid two slots `u < v` are adjacent only
 //!   when `v - u` is in `{1, 4, 5, 6}`, requiring `locked == 0` or `locked < 6 && j - i >= 4`.
+//!
+//! Because every legal winning line under `auto_close` corresponds to a valid winning line that
+//! closes gaps immediately after every removal, the same induction proves soundness for both
+//! `auto_close = false` and `auto_close = true` (including synthetic gapped roots).
 //!
 //! By induction on the removal order of any winning move sequence from this position, every lone
 //! King satisfies `i - removable_before < 25` and every pair `(a_t, b_t)` satisfies either the

@@ -8,6 +8,7 @@ pub(super) const GRID_SIZE: usize = ROWS * COLS;
 pub(super) const MAX_CARDS: usize = 52;
 pub(super) const REMAINING_BITS: u32 = 52;
 pub(super) const OCCUPIED_BITS: u32 = 25;
+pub(super) const OPTION_BIT: u32 = REMAINING_BITS + OCCUPIED_BITS;
 pub(super) const MIN_FIRST_BITS: u32 = 5;
 /// Number of unordered 8-directional adjacent slot pairs on a 5x5 grid.
 pub(super) const ADJACENT_PAIR_COUNT: usize = 72;
@@ -18,7 +19,7 @@ const _: () = {
     assert!(GRID_SIZE == 25);
     assert!(MAX_CARDS == 52);
     assert!(GRID_SIZE < (1 << MIN_FIRST_BITS));
-    assert!(REMAINING_BITS + OCCUPIED_BITS + MIN_FIRST_BITS <= 128);
+    assert!(OPTION_BIT + 1 + MIN_FIRST_BITS <= 128);
 };
 
 /// Whether two reading-order slots on the 5x5 grid touch horizontally, vertically or diagonally.
@@ -67,3 +68,14 @@ const fn build_pair_codes() -> [[u8; GRID_SIZE]; GRID_SIZE] {
 /// Maps `(first, second)` to its index in [`ADJACENT_PAIRS`], or `NONE` when not an ordered
 /// adjacent pair.
 pub(super) const PAIR_INDEX: [[u8; GRID_SIZE]; GRID_SIZE] = build_pair_codes();
+
+#[inline]
+pub(super) fn nth_set_bit(mut mask: u64, nth: u32) -> Option<u8> {
+    for _ in 0..nth {
+        if mask == 0 {
+            return None;
+        }
+        mask &= mask - 1;
+    }
+    (mask != 0).then(|| mask.trailing_zeros() as u8)
+}
