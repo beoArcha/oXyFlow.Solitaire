@@ -1,10 +1,12 @@
 //! Dead-position and reachable-set soundness tests for Monte Carlo Classic.
 
-use super::position::{GRID_SIZE, Position};
+use super::grid::GRID_SIZE;
+use super::position::Position;
 use super::reference_tests::{ReferenceTable, search_reference};
 use super::steps::Step;
-use super::tests::{COMPARE_BUDGET, build_piles, constructed_board};
+use super::tests::{COMPARE_BUDGET, build_piles, constructed_board, place_full_grid_with_gaps};
 use crate::card::Rank;
+use crate::game::MonteCarloRules;
 use crate::pile::PileSnapshot;
 use crate::rng::SplitMix64;
 use crate::solver_models::search::{Model, Outcome, StepBuf, Strategy, run, run_best_first_table};
@@ -15,13 +17,13 @@ const CONSTRUCTED_BOARDS: u64 = 500;
 const FULL_GRID_STOCK_BOARDS: u64 = 200;
 
 #[derive(Clone, Copy, Debug)]
-enum Order {
+pub(super) enum Order {
     Bfs,
     Dfs,
     ReverseDfs,
 }
 
-fn piles_from_indices(
+pub(super) fn piles_from_indices(
     grid: &[Option<usize>; GRID_SIZE],
     draw_order_stock: &[usize],
 ) -> Vec<PileSnapshot> {
@@ -47,7 +49,9 @@ fn assert_dead_matches_reference(piles: &[PileSnapshot], label: &str) {
         "{label}: expected reference unwinnable"
     );
     assert!(
-        Position::from_piles(piles).unwrap().is_dead(),
+        Position::from_piles(MonteCarloRules::Classic, piles)
+            .unwrap()
+            .is_dead(),
         "{label}: expected is_dead() == true"
     );
 }
@@ -115,7 +119,7 @@ fn dead_test_allows_shift_unwrap_win() {
             .unwrap()
             .is_ok()
     );
-    let pos = Position::from_piles(&piles).unwrap();
+    let pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
     assert!(!pos.is_dead());
     assert!(matches!(
         run(Strategy::DepthFirst, &pos, 1_000, NO_HOOKS).outcome,
@@ -186,7 +190,7 @@ fn dead_test_allows_grid_entry_at_last_grid_slot() {
             .is_ok(),
         "board A must be winnable in reference"
     );
-    let pos = Position::from_piles(&piles).unwrap();
+    let pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
     assert!(!pos.is_dead(), "board A must not be marked dead");
     assert!(matches!(
         run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS).outcome,
@@ -231,7 +235,7 @@ fn dead_test_allows_close_adj_at_last_grid_slot() {
             .is_ok(),
         "board B must be winnable in reference"
     );
-    let pos = Position::from_piles(&piles).unwrap();
+    let pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
     assert!(!pos.is_dead(), "board B must not be marked dead");
     assert!(matches!(
         run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS).outcome,
@@ -273,26 +277,7 @@ fn full_grid_stock_board(seed: u64) -> Vec<PileSnapshot> {
         let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
         deck.swap(i, j);
     }
-    let gaps = usize::try_from(rng.below(3)).unwrap();
-    let grid_cards = GRID_SIZE - gaps;
-    let mut grid = Vec::with_capacity(grid_cards);
-    let mut empty = [false; GRID_SIZE];
-    let mut placed_gaps = 0usize;
-    while placed_gaps < gaps {
-        let slot = usize::try_from(rng.below(GRID_SIZE as u64)).unwrap();
-        if !empty[slot] {
-            empty[slot] = true;
-            placed_gaps += 1;
-        }
-    }
-    let mut next_card = 0usize;
-    for (slot, &is_empty) in empty.iter().enumerate() {
-        if !is_empty {
-            grid.push((slot, deck[next_card]));
-            next_card += 1;
-        }
-    }
-    build_piles(&grid, &deck[grid_cards..])
+    place_full_grid_with_gaps(&deck, &mut rng)
 }
 
 #[test]
@@ -305,7 +290,7 @@ fn dead_test_and_solver_match_reference_on_full_grid_with_stock_boards() {
             continue;
         };
         let truth = ref_result.is_ok();
-        let pos = Position::from_piles(&piles).unwrap();
+        let pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
         let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
         let ctx = format!("full-grid stock seed {seed}");
         tally.judge_model(&ctx, truth, &pos, &dfs.outcome);
@@ -320,7 +305,7 @@ fn dead_test_and_solver_match_reference_on_full_grid_with_stock_boards() {
     );
 }
 
-fn reachable_positions(
+pub(super) fn reachable_positions(
     root: &Position,
     pruned: bool,
     filter_dead: bool,
@@ -361,7 +346,7 @@ fn reachable_positions(
     (seen, edges)
 }
 
-fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashSet<u128>, usize) {
+pub(super) fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashSet<u128>, usize) {
     let mut seen = HashSet::from([root.key()]);
     let mut parents: HashMap<u128, Vec<u128>> = HashMap::new();
     let mut won_keys = Vec::new();
@@ -407,16 +392,19 @@ fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashSet<u128>, u
     (seen, winnable, edges)
 }
 
-#[test]
-fn pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_filter() {
+pub(super) fn check_reachable_and_winnable(
+    rules: MonteCarloRules,
+    make: impl Fn(u64) -> Vec<PileSnapshot>,
+    min_dropped_dead: usize,
+) {
     let mut full_edges = 0usize;
     let mut pruned_edges = 0usize;
     let mut total_states = 0usize;
     let mut total_winnable = 0usize;
     let mut dropped_dead = 0usize;
     for seed in 0..120u64 {
-        let piles = constructed_board(seed + 1000, 2, 3, 3);
-        let root = Position::from_piles(&piles).unwrap();
+        let piles = make(seed);
+        let root = Position::from_piles(rules, &piles).unwrap();
         let (full, winnable, f_edges) = full_graph_winnable_keys(&root);
         full_edges += f_edges;
         total_states += full.len();
@@ -425,16 +413,16 @@ fn pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_
             let (pruned, p_edges) = reachable_positions(&root, true, false, order);
             assert_eq!(
                 pruned, full,
-                "reachable set mismatch on seed {seed}, order {order:?}"
+                "{rules:?} reachable set mismatch on seed {seed}, order {order:?}"
             );
             let (live, _) = reachable_positions(&root, true, true, order);
             assert!(
                 winnable.is_subset(&live),
-                "winnable state dropped with is_dead on seed {seed}, order {order:?}"
+                "{rules:?} winnable state dropped with is_dead on seed {seed}, order {order:?}"
             );
             assert!(
                 live.is_subset(&full),
-                "spurious state reached with is_dead on seed {seed}, order {order:?}"
+                "{rules:?} spurious state reached with is_dead on seed {seed}, order {order:?}"
             );
             if matches!(order, Order::Bfs) {
                 pruned_edges += p_edges;
@@ -448,8 +436,8 @@ fn pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_
         "too few winnable states: {total_winnable}"
     );
     assert!(
-        dropped_dead > 100,
-        "is_dead dropped too few states: {dropped_dead}"
+        dropped_dead > min_dropped_dead,
+        "{rules:?} is_dead dropped too few states: {dropped_dead}"
     );
     assert!(
         pruned_edges < full_edges,
@@ -457,29 +445,52 @@ fn pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_
     );
 }
 
-#[test]
-fn dead_test_and_solvers_match_reference_on_small_constructed_boards() {
+pub(super) fn check_constructed_boards(
+    rules: MonteCarloRules,
+    count: u64,
+    make: impl Fn(u64) -> Vec<PileSnapshot>,
+    least: Tally,
+) {
     let mut dfs_tally = Tally::default();
     let mut bfs_tally = Tally::default();
-    for seed in 0..CONSTRUCTED_BOARDS {
-        let piles = constructed_board(seed, 3, 4, 3);
-        let Some(ref_result) = search_reference(ReferenceTable::from_piles(&piles), 50_000).0
+    for seed in 0..count {
+        let piles = make(seed);
+        let Some(ref_result) =
+            search_reference(ReferenceTable::from_piles_for(rules, &piles), 50_000).0
         else {
             continue;
         };
         let truth = ref_result.is_ok();
-        let pos = Position::from_piles(&piles).unwrap();
+        let pos = Position::from_piles(rules, &piles).unwrap();
         let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
         let bfs = run_best_first_table(&pos, COMPARE_BUDGET, NO_HOOKS);
-        let ctx = format!("constructed seed {seed}");
+        let ctx = format!("{rules:?} constructed seed {seed}");
         dfs_tally.judge_model(&ctx, truth, &pos, &dfs.outcome);
         bfs_tally.judge_model(&ctx, truth, &pos, &bfs.outcome);
     }
-    let least = Tally {
-        won: 100,
-        lost: 50,
-        dead: 25,
-    };
-    dfs_tally.assert_at_least(least, "DFS constructed boards");
-    bfs_tally.assert_at_least(least, "BFS constructed boards");
+    dfs_tally.assert_at_least(least, &format!("{rules:?} DFS constructed boards"));
+    bfs_tally.assert_at_least(least, &format!("{rules:?} BFS constructed boards"));
+}
+
+#[test]
+fn pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_filter() {
+    check_reachable_and_winnable(
+        MonteCarloRules::Classic,
+        |seed| constructed_board(seed + 1000, 2, 3, 3),
+        100,
+    );
+}
+
+#[test]
+fn dead_test_and_solvers_match_reference_on_small_constructed_boards() {
+    check_constructed_boards(
+        MonteCarloRules::Classic,
+        CONSTRUCTED_BOARDS,
+        |seed| constructed_board(seed, 3, 4, 3),
+        Tally {
+            won: 100,
+            lost: 50,
+            dead: 25,
+        },
+    );
 }

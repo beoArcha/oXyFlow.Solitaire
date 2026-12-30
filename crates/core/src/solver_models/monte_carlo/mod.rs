@@ -12,6 +12,11 @@ mod dead_tests;
     dead_code,
     reason = "model is exercised by unit tests before being wired into GameRules::solver"
 )]
+mod grid;
+#[allow(
+    dead_code,
+    reason = "model is exercised by unit tests before being wired into GameRules::solver"
+)]
 mod layout;
 #[allow(
     dead_code,
@@ -32,6 +37,8 @@ pub(super) mod reference_tests;
 mod steps;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod thirteens_tests;
 
 #[allow(
     unused_imports,

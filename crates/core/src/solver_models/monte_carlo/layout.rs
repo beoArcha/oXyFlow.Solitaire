@@ -1,22 +1,26 @@
 //! Exact 128-bit packed codec for Monte Carlo best-first search: `[remaining, occupied | min_first]`
 //! stored in `[u64; 2]` (24-byte arena nodes relative to the root card order).
 
-use super::position::{
-    GRID_SIZE, MAX_CARDS, MIN_FIRST_BITS, OCCUPIED_BITS, Position, REMAINING_BITS,
-};
+use super::grid::{GRID_SIZE, MAX_CARDS, MIN_FIRST_BITS, OCCUPIED_BITS, REMAINING_BITS};
+use super::position::Position;
 use crate::solver_models::search::StateCodec;
+use crate::variant::MonteCarloRules;
 
 const REMAINING_MASK: u64 = (1u64 << REMAINING_BITS) - 1;
 const OCCUPIED_MASK: u64 = (1u64 << OCCUPIED_BITS) - 1;
 const META_BITS: u32 = OCCUPIED_BITS + MIN_FIRST_BITS;
 
 pub(super) struct Layout {
+    rules: MonteCarloRules,
     ranks: [u8; MAX_CARDS],
 }
 
 impl Layout {
     pub(super) fn of(root: &Position) -> Option<Self> {
-        Some(Self { ranks: root.ranks })
+        Some(Self {
+            rules: root.rules,
+            ranks: root.ranks,
+        })
     }
 }
 
@@ -45,6 +49,7 @@ impl StateCodec<Position> for Layout {
             return None;
         }
         Some(Position {
+            rules: self.rules,
             ranks: self.ranks,
             remaining,
             occupied,

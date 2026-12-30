@@ -1,12 +1,13 @@
-//! Unit, contract, and 200-seed reference-comparison tests for the Monte Carlo Classic solver
-//! model.
+//! Unit, contract, and 200-seed reference-comparison tests for the Monte Carlo solver model
+//! (Classic, with parameterized helpers shared by Thirteens).
 
+use super::grid::{ADJACENT_PAIR_COUNT, ADJACENT_PAIRS, GRID_SIZE};
 use super::layout::Layout;
-use super::position::{ADJACENT_PAIR_COUNT, ADJACENT_PAIRS, GRID_SIZE, Position};
+use super::position::Position;
 use super::reference_tests::{CLASSIC, CLASSIC_VERDICTS, ReferenceTable, search_reference};
 use super::steps::Step;
 use crate::card::{Card, CardId, Rank, Suit};
-use crate::game::deal;
+use crate::game::{MonteCarloRules, Variant, deal};
 use crate::pile::{PileRef, PileSnapshot, TableCard};
 use crate::rng::SplitMix64;
 use crate::solver_models::search::{
@@ -64,8 +65,56 @@ pub(super) fn build_piles(grid: &[(usize, Rank)], stock: &[Rank]) -> Vec<PileSna
     piles
 }
 
-/// Builds a small constructed deal whose rank multiplicities stay within a standard deck (at most
-/// 4 cards of each rank) so the adjacency-closure dead test exercises every board.
+pub(super) fn shuffle_and_deal_small(
+    deck: &mut [Rank],
+    min_grid: usize,
+    has_gaps: bool,
+    rng: &mut SplitMix64,
+) -> Vec<PileSnapshot> {
+    for i in (1..deck.len()).rev() {
+        let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
+        deck.swap(i, j);
+    }
+    let grid_cards = deck
+        .len()
+        .min(min_grid + usize::try_from(rng.below(7)).unwrap());
+    let mut grid = Vec::with_capacity(grid_cards);
+    let mut slot = 0usize;
+    for &rank in &deck[..grid_cards] {
+        if has_gaps && slot < GRID_SIZE - (grid_cards - grid.len()) && rng.below(3) == 0 {
+            slot += 1;
+        }
+        grid.push((slot, rank));
+        slot += 1;
+    }
+    build_piles(&grid, &deck[grid_cards..])
+}
+
+pub(super) fn place_full_grid_with_gaps(deck: &[Rank], rng: &mut SplitMix64) -> Vec<PileSnapshot> {
+    let gaps = usize::try_from(rng.below(3)).unwrap();
+    let grid_cards = GRID_SIZE - gaps;
+    let mut grid = Vec::with_capacity(grid_cards);
+    let mut empty = [false; GRID_SIZE];
+    let mut placed_gaps = 0usize;
+    while placed_gaps < gaps {
+        let slot = usize::try_from(rng.below(GRID_SIZE as u64)).unwrap();
+        if !empty[slot] {
+            empty[slot] = true;
+            placed_gaps += 1;
+        }
+    }
+    let mut next_card = 0usize;
+    for (slot, &is_empty) in empty.iter().enumerate() {
+        if !is_empty {
+            grid.push((slot, deck[next_card]));
+            next_card += 1;
+        }
+    }
+    build_piles(&grid, &deck[grid_cards..])
+}
+
+/// Builds a small constructed Classic deal whose rank multiplicities stay within a standard deck
+/// (at most 4 cards of each rank) so the adjacency-closure dead test exercises every board.
 pub(super) fn constructed_board(
     seed: u64,
     rank_min: usize,
@@ -86,46 +135,24 @@ pub(super) fn constructed_board(
             deck.push(Rank::ALL[r]);
         }
     }
-    for i in (1..deck.len()).rev() {
-        let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
-        deck.swap(i, j);
-    }
-    let grid_cards = deck.len().min(4 + usize::try_from(rng.below(7)).unwrap());
-    let has_gaps = seed % 2 == 1;
-    let mut grid = Vec::with_capacity(grid_cards);
-    let mut slot = 0usize;
-    for &rank in &deck[..grid_cards] {
-        if has_gaps && slot < GRID_SIZE - (grid_cards - grid.len()) && rng.below(3) == 0 {
-            slot += 1;
-        }
-        grid.push((slot, rank));
-        slot += 1;
-    }
-    build_piles(&grid, &deck[grid_cards..])
+    shuffle_and_deal_small(&mut deck, 4, seed % 2 == 1, &mut rng)
 }
 
-#[test]
-fn direct_steps_equal_engine_legal_moves_on_random_games() {
-    walk(CLASSIC, |game, seed, history| {
-        let position = Position::from_piles(&game.piles()).unwrap();
-        let mut steps = StepBuf::new();
-        position.direct(&mut steps);
-        let model = steps
+pub(super) fn check_direct_and_replay(variant: Variant, rules: MonteCarloRules) {
+    walk(variant, |game, seed, history| {
+        let position = Position::from_piles(rules, &game.piles()).unwrap();
+        let mut direct = StepBuf::new();
+        position.direct(&mut direct);
+        let model = direct
             .iter()
             .map(|step| position.engine_move(step))
             .collect();
         same_moves(
             model,
             game.legal_moves(),
-            &format!("seed {seed} after {} moves", history.len()),
+            &format!("{rules:?} seed {seed} after {} moves", history.len()),
         );
-    });
-}
 
-#[test]
-fn apply_and_replay_match_engine_on_random_games() {
-    walk(CLASSIC, |game, seed, history| {
-        let position = Position::from_piles(&game.piles()).unwrap();
         let mut steps = StepBuf::new();
         position.steps(&mut steps);
         for step in steps.iter() {
@@ -136,11 +163,16 @@ fn apply_and_replay_match_engine_on_random_games() {
             let mut cold = position.clone();
             let mut moves = Vec::new();
             cold.replay(step, &mut moves);
-            assert_eq!(hot.key(), cold.key(), "seed {seed} after {}", history.len());
+            assert_eq!(
+                hot.key(),
+                cold.key(),
+                "{rules:?} seed {seed} after {}",
+                history.len()
+            );
             assert!(hot.same_exact(&cold));
             let next = advanced(game, &moves);
             assert_eq!(cold.is_won(), next.is_won());
-            let from_engine = Position::from_piles(&next.piles()).unwrap();
+            let from_engine = Position::from_piles(rules, &next.piles()).unwrap();
             assert!(cold.same_state(&from_engine));
             let mut after_direct = StepBuf::new();
             cold.direct(&mut after_direct);
@@ -149,6 +181,88 @@ fn apply_and_replay_match_engine_on_random_games() {
             assert_eq!(after_direct.to_vec(), engine_direct.to_vec());
         }
     });
+}
+
+pub(super) fn check_mid_game_positions(variant: Variant, rules: MonteCarloRules, least: Tally) {
+    let mut tally = Tally::default();
+    walk(variant, |game, seed, history| {
+        if history.len() % 5 != 0 || game.is_won() {
+            return;
+        }
+        let piles = game.piles();
+        let Some(ref_result) =
+            search_reference(ReferenceTable::from_piles_for(rules, &piles), 5_000).0
+        else {
+            return;
+        };
+        let truth = ref_result.is_ok();
+        let position = Position::from_piles(rules, &piles).unwrap();
+        let searched = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
+        let ctx = format!("{rules:?} seed {seed} step {}", history.len());
+        tally.judge_model(&ctx, truth, &position, &searched.outcome);
+        if let Outcome::Won(moves) = searched.outcome {
+            assert!(advanced(game, &moves).is_won(), "{ctx}");
+        }
+    });
+    tally.assert_at_least(least, &format!("{rules:?} mid-game positions"));
+}
+
+pub(super) fn check_all_200_pinned_seeds(
+    variant: Variant,
+    rules: MonteCarloRules,
+    verdicts: &[bool; 200],
+    expected_dfs_total: u64,
+    expected_dfs_max: u64,
+    require_root_dead: bool,
+) {
+    let mut root_dead = 0u32;
+    let mut dfs_total_nodes = 0u64;
+    let mut dfs_max_nodes = 0u64;
+    for (seed, &expected) in verdicts.iter().enumerate() {
+        let seed = u64::try_from(seed).unwrap();
+        let game = deal(variant, seed);
+        let position = Position::from_piles(rules, &game.piles()).unwrap();
+        assert!(
+            !(position.is_dead() && expected),
+            "{rules:?} seed {seed}: false dead"
+        );
+        root_dead += u32::from(position.is_dead());
+        let dfs = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
+        dfs_total_nodes += dfs.nodes;
+        dfs_max_nodes = dfs_max_nodes.max(dfs.nodes);
+        let bfs = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
+        for (name, searched) in [("DFS", dfs), ("BFS", bfs)] {
+            match searched.outcome {
+                Outcome::Won(moves) => {
+                    assert!(expected, "{rules:?} {name} seed {seed}: false winnable");
+                    let mut replay = deal(variant, seed);
+                    for mv in moves {
+                        replay.apply(mv).unwrap();
+                    }
+                    assert!(
+                        replay.is_won(),
+                        "{rules:?} {name} seed {seed}: moves did not win"
+                    );
+                }
+                Outcome::Exhausted(_) => {
+                    assert!(!expected, "{rules:?} {name} seed {seed}: false unwinnable");
+                }
+                Outcome::OutOfBudget | Outcome::Stopped => {
+                    panic!("{rules:?} {name} seed {seed}: unknown at budget {COMPARE_BUDGET}");
+                }
+            }
+        }
+    }
+    if require_root_dead {
+        assert!(root_dead > 0, "expected dead test to catch dead roots");
+    }
+    assert_eq!(dfs_total_nodes, expected_dfs_total);
+    assert_eq!(dfs_max_nodes, expected_dfs_max);
+}
+
+#[test]
+fn direct_steps_and_apply_replay_match_engine_on_random_games() {
+    check_direct_and_replay(CLASSIC, MonteCarloRules::Classic);
 }
 
 #[test]
@@ -164,7 +278,7 @@ fn canonical_order_prunes_reordered_disjoint_pairs_and_keeps_overlapping_choices
         ],
         &[],
     );
-    let mut pos = Position::from_piles(&piles).unwrap();
+    let mut pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
     let mut steps = StepBuf::new();
     pos.steps(&mut steps);
     assert_eq!(
@@ -217,7 +331,7 @@ fn canonical_order_prunes_reordered_disjoint_pairs_and_keeps_overlapping_choices
     );
 
     let overlap = build_piles(&[(0, Rank::Seven), (1, Rank::Seven), (2, Rank::Seven)], &[]);
-    let overlap_pos = Position::from_piles(&overlap).unwrap();
+    let overlap_pos = Position::from_piles(MonteCarloRules::Classic, &overlap).unwrap();
     overlap_pos.steps(&mut steps);
     assert_eq!(
         steps.to_vec(),
@@ -254,7 +368,7 @@ fn pre_existing_gap_at_root_still_allows_earlier_pair_before_closing() {
         .unwrap()
         .is_ok();
     assert!(truth);
-    let pos = Position::from_piles(&piles).unwrap();
+    let pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
     assert!(!pos.is_dead());
     assert!(matches!(
         run_best_first_table(&pos, 5_000, NO_HOOKS).outcome,
@@ -279,7 +393,7 @@ fn two_by_two_identical_rank_block_with_earlier_pair_matches_reference() {
         ],
         &[],
     );
-    let pos = Position::from_piles(&piles).unwrap();
+    let pos = Position::from_piles(MonteCarloRules::Classic, &piles).unwrap();
     assert!(!pos.is_dead());
     assert!(matches!(
         run_best_first_table(&pos, 5_000, NO_HOOKS).outcome,
@@ -297,6 +411,11 @@ fn step_codes_round_trip_and_reject_invalid() {
     assert_eq!(Position::unpack_step(0), Some(Step::Close));
     for &(first, second) in &ADJACENT_PAIRS {
         let step = Step::Remove { first, second };
+        let raw = Position::pack_step(step).unwrap();
+        assert_eq!(Position::unpack_step(raw), Some(step));
+    }
+    for slot in 0..u8::try_from(GRID_SIZE).unwrap() {
+        let step = Step::RemoveLone { slot };
         let raw = Position::pack_step(step).unwrap();
         assert_eq!(Position::unpack_step(raw), Some(step));
     }
@@ -321,6 +440,8 @@ fn step_codes_round_trip_and_reject_invalid() {
             first: 25,
             second: 26,
         },
+        Step::RemoveLone { slot: 25 },
+        Step::RemoveLone { slot: u8::MAX },
     ];
     for step in invalid {
         assert_eq!(Position::pack_step(step), None, "{step:?}");
@@ -332,7 +453,7 @@ fn step_codes_round_trip_and_reject_invalid() {
             accepted += 1;
         }
     }
-    assert_eq!(accepted, ADJACENT_PAIR_COUNT + 1);
+    assert_eq!(accepted, ADJACENT_PAIR_COUNT + GRID_SIZE + 1);
 }
 
 #[test]
@@ -343,8 +464,10 @@ fn layout_codec_round_trips_and_matches_whole_best_first() {
         codec_of: Layout::of,
         same: Position::same_exact,
     };
-    contract.check_random_games(CLASSIC, |game| Position::from_piles(&game.piles()).unwrap());
-    let root = Position::from_piles(&deal(CLASSIC, 0).piles()).unwrap();
+    contract.check_random_games(CLASSIC, |game| {
+        Position::from_piles(MonteCarloRules::Classic, &game.piles()).unwrap()
+    });
+    let root = Position::from_piles(MonteCarloRules::Classic, &deal(CLASSIC, 0).piles()).unwrap();
     contract.check_walk(
         &root,
         42,
@@ -355,7 +478,8 @@ fn layout_codec_round_trips_and_matches_whole_best_first() {
         |_, _| {},
     );
     contract.assert_same_best_first(&root, 10_000, "seed 0");
-    let unwinnable = Position::from_piles(&deal(CLASSIC, 2).piles()).unwrap();
+    let unwinnable =
+        Position::from_piles(MonteCarloRules::Classic, &deal(CLASSIC, 2).piles()).unwrap();
     contract.assert_same_best_first(&unwinnable, 10_000, "seed 2");
     let faults = Faults {
         damage: |code: &[u64; 2]| [code[0] | (1u64 << 63), code[1]],
@@ -369,69 +493,25 @@ fn layout_codec_round_trips_and_matches_whole_best_first() {
 
 #[test]
 fn mid_game_positions_with_gaps_agree_with_reference() {
-    let mut tally = Tally::default();
-    walk(CLASSIC, |game, seed, history| {
-        if history.len() % 5 != 0 || game.is_won() {
-            return;
-        }
-        let piles = game.piles();
-        let Some(ref_result) = search_reference(ReferenceTable::from_piles(&piles), 5_000).0 else {
-            return;
-        };
-        let truth = ref_result.is_ok();
-        let position = Position::from_piles(&piles).unwrap();
-        let searched = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
-        let ctx = format!("seed {seed} step {}", history.len());
-        tally.judge_model(&ctx, truth, &position, &searched.outcome);
-        if let Outcome::Won(moves) = searched.outcome {
-            assert!(advanced(game, &moves).is_won(), "{ctx}");
-        }
-    });
-    tally.assert_at_least(
+    check_mid_game_positions(
+        CLASSIC,
+        MonteCarloRules::Classic,
         Tally {
             won: 10,
             lost: 10,
             dead: 5,
         },
-        "mid-game positions",
     );
 }
 
 #[test]
 fn all_200_pinned_seeds_match_reference_on_depth_first_and_best_first() {
-    let mut root_dead = 0u32;
-    let mut dfs_total_nodes = 0u64;
-    let mut dfs_max_nodes = 0u64;
-    for (seed, &expected) in CLASSIC_VERDICTS.iter().enumerate() {
-        let seed = u64::try_from(seed).unwrap();
-        let game = deal(CLASSIC, seed);
-        let position = Position::from_piles(&game.piles()).unwrap();
-        assert!(!(position.is_dead() && expected), "seed {seed}: false dead");
-        root_dead += u32::from(position.is_dead());
-        let dfs = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
-        dfs_total_nodes += dfs.nodes;
-        dfs_max_nodes = dfs_max_nodes.max(dfs.nodes);
-        let bfs = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
-        for (name, searched) in [("DFS", dfs), ("BFS", bfs)] {
-            match searched.outcome {
-                Outcome::Won(moves) => {
-                    assert!(expected, "{name} seed {seed}: false winnable");
-                    let mut replay = deal(CLASSIC, seed);
-                    for mv in moves {
-                        replay.apply(mv).unwrap();
-                    }
-                    assert!(replay.is_won(), "{name} seed {seed}: moves did not win");
-                }
-                Outcome::Exhausted(_) => {
-                    assert!(!expected, "{name} seed {seed}: false unwinnable");
-                }
-                Outcome::OutOfBudget | Outcome::Stopped => {
-                    panic!("{name} seed {seed}: unknown at budget {COMPARE_BUDGET}");
-                }
-            }
-        }
-    }
-    assert!(root_dead > 0, "expected dead test to catch dead roots");
-    assert_eq!(dfs_total_nodes, 43_964);
-    assert_eq!(dfs_max_nodes, 15_446);
+    check_all_200_pinned_seeds(
+        CLASSIC,
+        MonteCarloRules::Classic,
+        &CLASSIC_VERDICTS,
+        43_964,
+        15_446,
+        true,
+    );
 }
