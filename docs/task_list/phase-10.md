@@ -5,7 +5,7 @@ ends with the stable 0.9 release (decisions T-111 and T-113); nothing in it may 
 
 Exit criteria:
 
-- every card of the map is DONE, or the owner moved it to a later phase;
+- every card of the map is DONE, or the owner moved it to a later phase or rejected it;
 - the reviews of the code and architecture, CI and CD, the interface, the games, the translations, and the site with the README are done (O-265 to O-270), and
   nothing they call a blocker is open;
 - the new site is online in all sixteen languages (O-271, O-272);
@@ -57,7 +57,7 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-280, O-281, O-282, O-285 to O-290, P10-02, P10-04"]
+        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-281, O-282, O-285 to O-290, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>O-265 to O-269"]
@@ -82,7 +82,7 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
 | Site | P10-04 on its own |
 | Leftovers | O-286, O-287, O-288, O-289 and O-290 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
-| Settings | P10-02, O-226, O-231, O-280 and O-282 on their own; O-281 before O-277 |
+| Settings | P10-02, O-226, O-231 and O-282 on their own; O-281 before O-277; O-280 is rejected |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
 | Terminal | O-211 → O-212; O-211 while no other card of `oxysol-tui` is open |
 | Code | P8-17 → O-204; O-199 → O-200 → O-203; O-198 and O-201 on their own |
@@ -97,7 +97,8 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
 - **Depends on:** P8-16, O-152
 - **Files:** `src/**`, `crates/music/src/**`, `crates/mst/src/**`, `crates/audio/src/**`, `xtask/src/**`
 - **Scope:** the rules for P8-14 to P8-17 in `phase-08.md`, section "Code review: Clean Code and Clean Architecture". In the synthesizer a number says what it sets and in which unit; in the storage each table, column and key name exists once, and migrations that were released are not edited.
-- **Pull requests (estimate):** **a** the application `src/`; **b** `crates/music` and `crates/mst`; **c** `crates/audio`; **d** `xtask`.
+- **Pull requests (done):** **a** the application `src/` (#984, #985, #987, #989); **b** `crates/music` and `crates/mst` (#990, #991); **c** `crates/audio` (#997);
+  **d** `xtask` (#998, #999), where `xtask mst build` on Windows also keeps the line ends of a file that did not change. The comments with card and decision IDs in the other crates are in O-204.
 - **Acceptance:** all tests pass unchanged; two renders of the same piece, before and after on the same machine, are identical; a database of 0.7 opens.
 
 ### O-193 — Solver: Klondike and Yukon once more, and a look at Golf and TriPeaks
@@ -219,6 +220,7 @@ A throwaway search over 200 random deals of each game, with all cards known and 
 - **Depends on:** O-195, O-275, O-276
 - **Files:** the `OptionDef` list of the family, the tab Rules of the settings, locales, tests
 - **Scope:** the two options of the table above in one pull request, off by default; saved with the game, named in the rules, the guide and the snapshot.
+- **Pull request (done):** #977
 - **Acceptance:** a pinned deal for each option in which the option alone decides whether a move is allowed; an old save loads with both off.
 
 ### O-278 — Solver of the Monte Carlo family
@@ -323,7 +325,7 @@ O-200 → O-203, O-201 and O-202 on their own.
 - **Priority:** P3. Architecture review 2026-12-18. A change of the `Session` contract: the owner decides first, and the
   orchestrator gives the decision ID in the card.
 - **Depends on:** P9-34
-- **Decision:** to be assigned (change of `Session::undo` and `Session::redo`)
+- **Decision:** T-120
 - **Files:** `crates/core/src/session.rs`, `crates/core/src/session/tests.rs`, `crates/tui/src/**` (the callers of
   `undo` and `redo`), `docs/tech/architecture/**` (the `Session` contract), tests
 - **Problem:** `Session::undo` returns `false` both at the start of the history and when the replay of the log fails
@@ -334,6 +336,7 @@ O-200 → O-203, O-201 and O-202 on their own.
   reason); the application logs the broken case once with `tracing` and shows the message it shows for a damaged save.
   The core stays free of logging.
   - The same for `Session::rebuild_stock_memories`, which ignores a failed replay too (final review of 0.8).
+- **Pull request (done):** #975
 - **Acceptance:** a test with a dealer that refuses a logged move gets the error from both `undo` and `redo`, and the
   game is unchanged; at the start and at the end of the history the result is the same as today.
 
@@ -401,11 +404,12 @@ O-200 → O-203, O-201 and O-202 on their own.
     one key each where they mean the same thing; keys that only look alike stay.
   - `architecture.md` says how a move entry that is not possible looks, as the code draws it, instead of "dimmed".
   - From the final review of 0.8 (P8-02): `midly` goes from `xtask/Cargo.toml`, with its places in `packages.md` and `tests/architecture/rules.rs`;
-    `HintProfile::Step`, which no game uses, goes with its `allow`; about 50 comments still name card or decision IDs, and a lint keeps
+    `HintProfile::Step`, which no game uses, goes with its `allow`; about 50 comments, nearly all in `crates/`, still name card or decision IDs (counted again after P8-17), and a lint keeps
     new ones out; `screens/board/moves.rs` asks `Session::probe` for the two refusals it now decides itself.
   - From the review of the defaults (#894): two windows that opened a settings file of an older version overwrite each other's change of a value that the file did not
     name (`src/storage/settings_{read,merge}.rs`); the test `startup_summary_logs_audio_…` depends on which log test ran before it.
-- **Pull requests (estimate):** **a** the core and `xtask`; **b** the duplicate texts; **c** the comments and their lint.
+- **Pull requests (estimate):** **a** the core and `xtask`; **b** the duplicate texts; **c** the comments and their lint; **d** the two
+  windows that overwrite each other's settings, on its own because it changes what is saved (owner, 2026-12-29).
 - **Acceptance:** all tests pass unchanged; `locale-diff` clean; the curated table is byte-identical apart from its
   header.
 
@@ -595,6 +599,7 @@ Rules for each card of this section:
 - **Scope:** the paper of the card goes on behind its frame in every theme; the frame, its marks and the aura say that the card is focused,
   carried or a target. The three states stay different from each other without color.
 - **Also:** an empty pile with the focus looks like a blank card; it gets the frame only, without a filled face.
+- **Pull request (done):** #979
 - **Acceptance:** the contrast of the frame against the paper is tested for every theme and depth; the three states can be told apart in
   the monochrome mode and in ASCII; the owner agreed to the pictures.
 
@@ -623,6 +628,7 @@ Rules for each card of this section:
   - "Games you have played in this game" on the page of the played seeds: a clear sentence, for example "Deals you have played".
   - The sign for "winnable" is `√`, which reads as a root sign. Look for a better sign that the consoles of Windows can draw; if there is none,
     the sign stays and the pull request says why.
+- **Pull request (done):** #982. The better sign `✓` is drawn only where the font of the game is in use; elsewhere `√` stays, because the consoles of Windows draw it.
 - **Acceptance:** a test for each point; the texts in all sixteen languages.
 
 ### O-217 — One style of key lines, buttons and headings
@@ -643,6 +649,8 @@ Rules for each card of this section:
   - A key that a button names is not repeated in the key line, and a key has one spelling everywhere. Keys that do nothing now are left
     out, such as scrolling where everything is in view.
 - **Also:** a page with an empty list, such as levels of a game without chosen deals, does not offer `Enter Play`.
+- **Pull requests (done):** **a** the rules and the shared widget (#976); **b** the windows (#981, #983); **c** the screens (#993, #994, #996).
+- **Accepted by the owner (2026-12-30):** at 100 columns the row of a changed volume names `Enter: Change` without `Left/Right`; the arrows around the value show the other two keys.
 - **Acceptance:** all key lines and buttons are drawn by the shared widget, and a test says so; every key named works on that screen;
   nothing loses its mouse target.
 
@@ -787,6 +795,8 @@ From two reviews of the whole game without its settings, by Opus and Neon. The f
   - An `Esc` that follows at once on "put back" is ignored; going back to a game restores the focus.
   - The language changes only with `Enter` or a click.
   - The `Do:` row at 100 × 30 names undo and hint before options and pause, and the arrows on the first deal.
+  - The `Do:` row names `g` for the guide whenever the guide panel is hidden, at 130 × 40 and wider too.
+  - The buttons of the questions, of the pause and of the search show their keys, so that a player learns them (owner, 2026-12-29).
 - **Pull requests (estimate):** **a** closing, `y` and `n`, Pause; **b** `Esc`, the language and the `Do:` row.
 - **Acceptance:** one test goes through all windows and questions; no way out disappears; the row fits in all sixteen languages.
 
@@ -1155,6 +1165,7 @@ only what is special to it.
 
 - **Owner:** Small
 - **Priority:** P3. Owner idea 2026-12-26, beside O-231.
+- **Status:** rejected by the owner on 2026-12-29. Windows Terminal, WezTerm and Alacritty do not support it, so it would be 200 to 400 lines for a few terminals. The card stays as a record.
 - **Depends on:** —
 - **Files:** `crates/tui/src/{app,caps,terminal}/**`, `crates/tui/src/widgets/**`, `docs/tech/architecture/tui.md`, tests
 - **Scope:** a hand over what can be clicked (buttons, rows, cards that can be taken), a closed hand while a card is dragged, "not allowed" over a pile that
@@ -1280,6 +1291,7 @@ only what is special to it.
   - Chinese: `win_sound_on` in `common.toml` uses another word for winning than the settings, and the value `partial_column` another one than its description.
   - Portuguese: `control.select` in `rules.toml` says `pilha` for a pile, the glossary says `monte`.
   - Indonesian: the glossary names the tabs of the settings as the game does.
+- **Pull request (done):** #978
 - **Acceptance:** `locale-diff` is clean, the texts fit at 100 × 30, and each glossary has the word that was chosen.
 
 ### O-288 — The build says nothing about a card back that is only drawn
@@ -1341,7 +1353,17 @@ A review reports first; what must be repaired before the release becomes parts o
 - **Scope:** from a pull request to the file that a player downloads: what each workflow checks and how long it takes, what runs twice, what fails for reasons
   outside the project (Docker limits, macOS runners), rights and secrets, pinned actions, caches, promotion to `release`, tags, checksums, provenance, the
   installers on each system, the way back from a bad release.
-- **Pull requests:** **a** the report with times measured over the last 30 runs; **n1…nn** the repairs.
+- **Pull requests (done):** **a** the report `docs/tech/reviews/ci-0.9.md` (#1001). The repairs:
+  - The Windows check reuses the cache of `main` (#1002); macOS has its own workflow, and the install scripts are checked only when their files change (#1003).
+  - `deny` covers all seven release targets (#1005); every script of `build/` and `packaging/` is linted (#1006); the portable Linux archives are started on Alpine before a
+    release (#1007); small repairs of the packages and documents (#1008); the one-line install takes its script from `release` (#1009).
+  - A documentation-only pull request compiles nothing (#1010); the job `site` of a release can be run again (#1011); the e2e journeys that do not test durability run
+    on a database without sync, a little over twice as fast on a Windows computer (#1013).
+- **Left as it is on purpose (owner, 2026-12-30):** the Windows check of a pull request stays complete, and a release repeats the full check that `main` has passed.
+- **Test release:** a dry run on 2026-12-30 built and tested the packages of all seven targets. The macOS test passed on its second attempt, because GitHub gave no
+  runner at first. Publishing and the deployment of the site are not part of a dry run.
+- **Times of the required checks:** `check-windows` had a median of 16m55s over the 30 runs of the report and 12m30s over the 13 pull requests that ran with the shared cache on
+  2026-12-29 and 2026-12-30. The e2e tests there took 225 to 447 s in the report and 39 s in #1013. `check` on Ubuntu did not get shorter: 5m35s before, about 7 minutes in the same 13 runs.
 - **Acceptance:** the time of the required checks before and after; no check is dropped without a reason; a test release runs from start to end.
 
 ### O-267 — Review: look, comfort and clarity of the interface
