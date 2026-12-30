@@ -95,19 +95,41 @@ fn the_playlist_plays_a_holiday_piece_only_while_the_genre_is_on() {
     assert!(chosen.iter().all(|piece| carols.contains(&piece.as_str())));
 }
 
+fn drawn_in_menu(lib: &Arc<Library>, genres: MusicGenres) -> BTreeSet<String> {
+    first_pieces(lib, "main-menu", genres).into_iter().collect()
+}
+
+fn piece_set(pieces: &[&str]) -> BTreeSet<String> {
+    pieces.iter().map(ToString::to_string).collect()
+}
+
+fn assert_menu_genre_switch(genre: MusicGenre, id: &str) {
+    let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
+    let mut only = MusicGenres::NONE;
+    only.set(genre, true);
+    assert_eq!(drawn_in_menu(&lib, only), piece_set(&["menu_1", id]));
+    let mut without = MusicGenres::ALL;
+    without.set(genre, false);
+    assert!(!drawn_in_menu(&lib, without).contains(id));
+}
+
 #[test]
 fn the_menu_has_its_two_carols_only_while_the_genre_is_on() {
     let lib = Arc::new(Library::load(assets::embedded(), RATE).expect("embedded assets load"));
-    let drawn = |genres: MusicGenres| -> BTreeSet<String> {
-        first_pieces(&lib, "main-menu", genres)
-            .into_iter()
-            .collect()
-    };
-    let with = |pieces: &[&str]| pieces.iter().map(ToString::to_string).collect();
-
     let everything_else = MusicGenres::CLASSIC;
-    assert_eq!(drawn(everything_else), with(&["menu_1"]));
+    assert_eq!(
+        drawn_in_menu(&lib, everything_else),
+        piece_set(&["menu_1", "menu_6"])
+    );
     let mut every_genre = everything_else;
     every_genre.set(MusicGenre::Holiday, true);
-    assert_eq!(drawn(every_genre), with(&["menu_1", "menu_2", "menu_3"]));
+    assert_eq!(
+        drawn_in_menu(&lib, every_genre),
+        piece_set(&["menu_1", "menu_2", "menu_3", "menu_6"])
+    );
+}
+
+#[test]
+fn the_menu_plays_its_electro_piece_only_while_the_genre_is_on() {
+    assert_menu_genre_switch(MusicGenre::Electro, "menu_6");
 }
