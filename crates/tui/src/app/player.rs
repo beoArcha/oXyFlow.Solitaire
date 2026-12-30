@@ -45,6 +45,11 @@ impl App {
                 settings.audio.set_sound(sound);
                 self.apply_settings(settings);
             }
+            Some(PlayerRequest::Equalizer(equalizer)) => {
+                let mut settings = self.settings.clone();
+                settings.audio.equalizer = equalizer;
+                self.apply_settings(settings);
+            }
             None => {}
         }
         self.refresh_player();
@@ -99,6 +104,7 @@ impl App {
         let sound = PlayerSound {
             timbre: SoundField::Style.value_text(&self.settings, &self.view.sound_styles),
             sound: self.settings.audio.sound(),
+            equalizer: self.settings.audio.equalizer,
             available: status.is_ready(),
         };
         let silence = output_silence(&self.settings, status);

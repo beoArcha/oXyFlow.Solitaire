@@ -570,3 +570,48 @@ fn new_five_channels_round_trip_independently() {
     let reparsed = toml::from_str::<Settings>(&saved).expect("new format parses");
     assert_eq!(reparsed.audio, settings.audio);
 }
+
+#[test]
+fn old_save_without_equalizer_loads_as_flat() {
+    for text in [
+        "",
+        "[audio]\nmaster = 70\n",
+        "[audio]\nenabled = true\nmaster = 80\n[audio.game_music]\nenabled = true\nlevel = 40\n",
+    ] {
+        let parsed = toml::from_str::<Settings>(text).expect("old save parses");
+        assert_eq!(
+            parsed.audio.equalizer,
+            crate::audio::EqualizerOptions::FLAT,
+            "{text}"
+        );
+        assert_eq!(parsed.audio.equalizer.effective_bands(), [0; 5]);
+    }
+}
+
+#[test]
+fn equalizer_presets_and_custom_bands_round_trip_and_clamp() {
+    use crate::audio::{EqualizerOptions, EqualizerPreset};
+
+    assert_eq!(EqualizerPreset::Flat.next(), EqualizerPreset::Bass);
+    assert_eq!(EqualizerPreset::Flat.previous(), EqualizerPreset::Custom);
+    assert_eq!(EqualizerPreset::Custom.next(), EqualizerPreset::Flat);
+
+    let mut settings = Settings::default();
+    settings.audio.equalizer = EqualizerOptions {
+        preset: EqualizerPreset::Custom,
+        bands: [12, -12, 3, -4, 6],
+    };
+    let saved = toml::to_string(&settings).unwrap_or_default();
+    let reparsed = toml::from_str::<Settings>(&saved).expect("custom EQ parses");
+    assert_eq!(reparsed.audio.equalizer, settings.audio.equalizer);
+    assert_eq!(
+        reparsed.audio.equalizer.effective_bands(),
+        [12, -12, 3, -4, 6]
+    );
+
+    let over = toml::from_str::<Settings>(
+        "[audio.equalizer]\npreset = \"custom\"\nbands = [50, -50, 13, -13, 0]\n",
+    )
+    .expect("out-of-range EQ parses");
+    assert_eq!(over.audio.equalizer.bands, [12, -12, 12, -12, 0]);
+}

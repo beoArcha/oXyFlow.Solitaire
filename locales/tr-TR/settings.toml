@@ -461,6 +461,12 @@ off_group = "Oyun seçmez: {name} kapalı."
 next_field = "Sonraki alan"
 seek = "Atla"
 position = "Konum"
+equalizer = "Ekolayzer"
+eq_flat = "Düz"
+eq_bass = "Bas"
+eq_treble = "Tiz"
+eq_soft = "Yumuşak"
+eq_custom = "Özel"
 
 [season]
 winter_holidays = "Kış tatili"

@@ -59,11 +59,17 @@ pub(in crate::widgets::overlay) fn handle(
 impl PlayerWindow {
     #[cfg(test)]
     pub(crate) fn focus_place_for_test(&self) -> usize {
-        self.focus.place()
+        self.focus.place(self.shows_eq_bands())
     }
 
     fn walk(&mut self, forward: bool) {
-        self.focus = Focus::at(step(self.focus.place(), Focus::RING, forward));
+        let show_bands = self.shows_eq_bands();
+        let next = step(
+            self.focus.place(show_bands),
+            Focus::ring(show_bands),
+            forward,
+        );
+        self.focus = Focus::at(next, show_bands);
     }
 }
 
@@ -100,8 +106,9 @@ pub(in crate::widgets::overlay) fn handle_mouse_for(
     event: &MouseEvent,
     size: InterfaceSize,
 ) -> Option<Effect> {
+    let show_bands = state.shows_eq_bands();
     let geometry = geometry_for(area, state, size);
-    let list = list_area(geometry.body);
+    let list = list_area(geometry.body, show_bands);
     let metrics = state.metrics(area);
     let track = scrollbar::track_of(list);
     let was_dragging = state.drag.is_some();
@@ -121,11 +128,14 @@ pub(in crate::widgets::overlay) fn handle_mouse_for(
         };
         return None;
     }
-    let (timbre, sound, position) = row_areas(geometry.body);
-    if state.bar_mouse(position, event) {
+    let areas = row_areas(geometry.body, show_bands);
+    if state.bar_mouse(areas.position, event) {
         return None;
     }
-    if state.row_mouse(timbre, sound, event) {
+    if state.eq_mouse(areas.equalizer, &areas.bands, event) {
+        return None;
+    }
+    if state.row_mouse(areas.timbre, areas.sound, event) {
         return None;
     }
     let cell = mouse::left_press(event)?;

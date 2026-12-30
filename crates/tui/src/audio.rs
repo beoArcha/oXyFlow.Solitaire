@@ -1,11 +1,15 @@
 //! The audio contract. The application (`oxysol`) implements it; the TUI only emits cues.
 
+mod equalizer;
 mod file;
 mod genres;
 mod options;
 mod sample;
 #[cfg(any(test, feature = "dev"))]
 pub(crate) mod simulated;
+pub use equalizer::{
+    EQ_BAND_LABELS, EQ_BANDS, EQ_MAX_DB, EQ_MIN_DB, EqualizerOptions, EqualizerPreset, clamp_db,
+};
 pub use genres::{MusicGenre, MusicGenres};
 pub(crate) use options::SILENT;
 pub use options::{AudioOptions, AudioSettings, ChannelSettings};

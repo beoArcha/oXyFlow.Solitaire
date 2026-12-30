@@ -461,6 +461,12 @@ off_group = "不会自动选用：{name}已关闭。"
 next_field = "下一项"
 seek = "跳转"
 position = "位置"
+equalizer = "均衡器"
+eq_flat = "平坦"
+eq_bass = "低音"
+eq_treble = "高音"
+eq_soft = "柔和"
+eq_custom = "自定义"
 
 [season]
 winter_holidays = "冬季节日"

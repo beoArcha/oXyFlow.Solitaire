@@ -461,6 +461,12 @@ off_group = "Jogo não escolhe: {name} (desligado)."
 next_field = "Próximo campo"
 seek = "Mover"
 position = "Posição"
+equalizer = "Equalizador"
+eq_flat = "Plano"
+eq_bass = "Graves"
+eq_treble = "Agudos"
+eq_soft = "Suave"
+eq_custom = "Personalizado"
 
 [season]
 winter_holidays = "Festas de fim de ano"

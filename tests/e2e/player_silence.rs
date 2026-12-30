@@ -165,7 +165,17 @@ fn j_ply_06_the_rows_are_muted_without_an_output() {
 fn j_ply_06_the_key_line_names_only_what_still_acts() {
     let folder = folder();
     let mut h = silent_player(&folder);
-    let key_lines = ["", "", "", "", "", "", "   Enter: Next", "   Enter: Close"];
+    let key_lines = [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "   Enter: Next",
+        "   Enter: Close",
+    ];
     for (field, keys) in FIELDS.into_iter().zip(key_lines) {
         tab_to(&mut h, field);
         assert_eq!(key_line(&mut h), format!("{TAB}{keys}"), "{field}");

@@ -461,6 +461,12 @@ off_group = "Non choisi par le jeu : {name} (désactivé)."
 next_field = "Champ suivant"
 seek = "Déplacer"
 position = "Position"
+equalizer = "Égaliseur"
+eq_flat = "Plat"
+eq_bass = "Graves"
+eq_treble = "Aigus"
+eq_soft = "Doux"
+eq_custom = "Personnalisé"
 
 [season]
 winter_holidays = "Fêtes d’hiver"

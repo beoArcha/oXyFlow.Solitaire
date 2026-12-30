@@ -71,7 +71,7 @@ pub(crate) mod screen {
 /// A channel plays at its own level times the level of Sound; menu cues are trimmed relative to
 /// board cues inside the effects channel.
 pub(crate) mod sound {
-    use crate::audio::{ChannelSettings, MusicGenres};
+    use crate::audio::{ChannelSettings, EqualizerOptions, MusicGenres};
     use crate::celebration::CelebrationFamilies;
 
     pub(crate) const SOUND: ChannelSettings = on_at(80);
@@ -83,6 +83,7 @@ pub(crate) mod sound {
     pub(crate) const TIMBRE: &str = "default";
     pub(crate) const GENRES: MusicGenres = MusicGenres::CLASSIC;
     pub(crate) const FADES_ON_WIN: bool = true;
+    pub(crate) const EQUALIZER: EqualizerOptions = EqualizerOptions::FLAT;
     pub(crate) const CELEBRATIONS: CelebrationFamilies = CelebrationFamilies::CLASSIC;
 
     const fn on_at(level: u8) -> ChannelSettings {
@@ -260,6 +261,7 @@ impl Default for AudioOptions {
             effects: sound::EFFECTS,
             genres: sound::GENRES,
             fades_on_win: sound::FADES_ON_WIN,
+            equalizer: sound::EQUALIZER,
         }
     }
 }

@@ -461,6 +461,12 @@ off_group = "Spel kiest niet: {name} staat uit."
 next_field = "Volgend veld"
 seek = "Spoelen"
 position = "Positie"
+equalizer = "Equalizer"
+eq_flat = "Vlak"
+eq_bass = "Bas"
+eq_treble = "Hoge tonen"
+eq_soft = "Zacht"
+eq_custom = "Aangepast"
 
 [season]
 winter_holidays = "Winterfeestdagen"

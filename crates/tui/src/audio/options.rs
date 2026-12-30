@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::AudioChannel;
+use super::equalizer::EqualizerOptions;
 use super::file::AudioOptionsFile;
 use super::genres::MusicGenres;
 
@@ -52,6 +53,7 @@ pub struct AudioOptions {
     pub effects: ChannelSettings,
     pub genres: MusicGenres,
     pub fades_on_win: bool,
+    pub equalizer: EqualizerOptions,
 }
 
 impl AudioOptions {
@@ -71,6 +73,7 @@ impl AudioOptions {
         self.menu_music = self.menu_music.clamped();
         self.win_music = self.win_music.clamped();
         self.effects = self.effects.clamped();
+        self.equalizer = self.equalizer.clamped();
         self
     }
 

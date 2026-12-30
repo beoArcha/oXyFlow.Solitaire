@@ -461,6 +461,12 @@ off_group = "Vom Spiel nicht gewählt: {name} ist aus."
 next_field = "Nächstes Feld"
 seek = "Springen"
 position = "Position"
+equalizer = "Equalizer"
+eq_flat = "Linear"
+eq_bass = "Bass"
+eq_treble = "Höhen"
+eq_soft = "Sanft"
+eq_custom = "Eigene"
 
 [season]
 winter_holidays = "Winterfeiertage"

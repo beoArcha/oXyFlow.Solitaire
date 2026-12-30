@@ -461,6 +461,12 @@ off_group = "Jocul nu o alege: {name} (oprit)."
 next_field = "Următorul câmp"
 seek = "Derulează"
 position = "Poziție"
+equalizer = "Egalizator"
+eq_flat = "Plat"
+eq_bass = "Bas"
+eq_treble = "Înalte"
+eq_soft = "Moale"
+eq_custom = "Personalizat"
 
 [season]
 winter_holidays = "Sărbători de iarnă"
