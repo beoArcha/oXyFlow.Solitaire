@@ -57,7 +57,7 @@ flowchart TD
         O211["O-211<br/>own key types"] --> O212["O-212<br/>terminal feature"]
     end
     subgraph alone["On their own"]
-        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-281, O-282, O-285 to O-290, P10-02, P10-04"]
+        A["O-198, O-201, O-208, O-213 to O-216, O-226, O-231, O-234,<br/>O-259, O-260, O-262, O-281, O-282, O-285 to O-290, O-292, P10-02, P10-04"]
     end
     O210 --> O263
     REV["Reviews side by side<br/>O-265 to O-269"]
@@ -80,7 +80,7 @@ The parts of O-278 start as soon as the game they solve is there. What the pictu
 | Saves | O-228 first of all; O-224 → O-264 |
 | Look | O-213 to O-216 on their own; O-217 → O-219 to O-223, O-261 |
 | Site | P10-04 on its own |
-| Leftovers | O-286, O-287, O-288, O-289 and O-290 on their own; O-288 before the first season card with a back |
+| Leftovers | O-286, O-287, O-288, O-289, O-290 and O-292 on their own; O-288 before the first season card with a back |
 | Comfort | P10-01 → P10-03; O-259, O-260, O-262 on their own; O-210 → O-263 |
 | Settings | P10-02, O-226, O-231 and O-282 on their own; O-281 before O-277; O-280 is rejected |
 | Sound | O-229 → O-205; O-206 → O-207; O-208 on its own; O-219 not beside O-205 to O-207 |
@@ -1326,6 +1326,25 @@ only what is special to it.
 - **Problem:** the key line says `Tab Language` on the list, but on the language selector it does not say that Tab goes back.
 - **Scope:** `Tab Menu` in the key line of the selector, in all sixteen languages.
 - **Acceptance:** the line shows it exactly while the selector has the focus, and Tab does what it says, also with an offer on the screen.
+
+### O-292 — An icon that starts the game, on Windows and macOS
+
+- **Owner:** Medium
+- **Priority:** P3. Owner request 2026-12-30.
+- **Depends on:** O-234
+- **Files:** `packaging/{windows,macos}/**`, `build/{macos-package,test-macos-package}.sh`, `build/{windows-installer,test-windows-installer}.ps1`, `assets/icon/**` and
+  `xtask/src/icon/**` when the icon of macOS needs them, `.github/workflows/release.yml`, `build/README.md`, `README.md`, `docs/tech/{workflow.md,architecture/tooling.md}`,
+  `docs/site/src/**` (the install pages)
+- **Problem:** the Windows installer puts the game into the Start menu only. The macOS package only adds the command `oxysol`, so a player who does not know Terminal
+  finds nothing to click.
+- **Scope:**
+  - **Windows:** a third box in the installer, "Create a desktop shortcut", not ticked at first. An upgrade keeps the earlier choice; the uninstaller removes the shortcut.
+  - **macOS:** `oXySol.app` in the folder Applications, with the icon of the game, opens Terminal with the game in it. No icon on the desktop: a player can drag it there or to the Dock.
+    The command `oxysol` stays. The documented way to remove the game removes the app too.
+- **Out of scope:** Linux, whose packages already have an entry in the application menu; signing and notarization.
+- **Pull requests:** **a** Windows; **b** macOS.
+- **Acceptance:** the test of the Windows installer covers a silent install without the shortcut, one with it, an upgrade and the removal; the test of the macOS package checks the
+  app, its icon and its start command, and that nothing is left after the removal; a dry run of the release passes. The look on a real Mac is checked by a person, or the card says that nobody did.
 
 ## Reviews, the site and the end of the phase (2026-12-26)
 
