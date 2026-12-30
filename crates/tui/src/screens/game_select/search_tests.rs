@@ -3,9 +3,9 @@ use ratatui::crossterm::event::KeyCode;
 
 use crate::action::GameSelectCommand;
 use crate::action::Screen;
+use crate::effect::Effect;
 use crate::game_ui::{family_title_key, variant_label_key};
 use crate::i18n::t;
-use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::widgets::controls::keys::keyed;

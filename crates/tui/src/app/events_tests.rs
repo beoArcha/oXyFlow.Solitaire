@@ -416,7 +416,7 @@ fn resume_and_unusable_save_do_not_emit_start_or_abandon() {
 #[test]
 fn a_win_from_a_moves_window_button_emits_once_and_runs_apply_once() {
     use crate::action::{BoardCommand, BoardInput};
-    use crate::screens::Effect;
+    use crate::effect::Effect;
     use crate::storage::Outcome;
     use crate::widgets::moves::MoveEntry;
     use crate::widgets::overlay::MovesWindow;

@@ -1,9 +1,9 @@
 use super::quit::NO;
 use super::*;
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};

@@ -8,8 +8,8 @@ use super::{BoardScreen, status};
 use crate::action::{BoardCommand, BoardInput, Nav, Screen};
 use crate::audio::SoundCue;
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::layout::{self, BoardGeometry};
-use crate::screens::Effect;
 use crate::settings::HintMode;
 
 impl BoardScreen {

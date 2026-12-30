@@ -10,10 +10,10 @@ use ratatui::layout::Rect;
 use super::*;
 use crate::audio::AudioStatus;
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 
 const TRACK: Rect = Rect::new(9, 4, 1, 20);
 

@@ -5,11 +5,11 @@ use oxysol_core::achievements::REGISTRY;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 
-use super::super::ViewCtx;
 use super::{AchievementsScreen, Stop, centered};
 use crate::action::Nav;
 use crate::i18n::{t, tf};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::button::{Button, Focus, centred_in};
 use crate::widgets::controls::heading::draw_screen_title;

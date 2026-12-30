@@ -283,7 +283,7 @@ fn the_settings_interface_size_matches_the_step_in_the_board_geometry() {
             let mut h = board(variant, size, settings.clone());
             let used = placed(&h).scale;
             h.lines();
-            h.app.apply(crate::screens::Effect::Goto(Screen::Settings));
+            h.app.apply(crate::effect::Effect::Goto(Screen::Settings));
             h.open_settings_tab("display");
             let target = Tab::Display
                 .fields()

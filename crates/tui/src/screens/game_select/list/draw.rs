@@ -8,9 +8,9 @@ use ratatui::widgets::Paragraph;
 use super::super::rows::{Row, heading_text};
 use super::Content;
 use crate::game_ui::family_ui;
-use crate::screens::ViewCtx;
 use crate::text::width as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::focus::marker;
 use crate::widgets::menu_list::Highlight;
 

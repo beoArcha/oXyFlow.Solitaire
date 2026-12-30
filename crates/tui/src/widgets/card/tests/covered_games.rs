@@ -7,9 +7,9 @@ use ratatui::layout::{Position, Rect};
 use super::covered_board::{
     ALL_MODES, THREE_GAMES, check_board_buffer, render_piles, settings_for,
 };
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::layout::{BoardGeometry, SIZES};
-use crate::screens::Effect;
 use crate::settings::{CardSizeSetting, GlyphMode};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};

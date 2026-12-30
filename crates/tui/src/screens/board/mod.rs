@@ -56,12 +56,13 @@ pub(in crate::screens::board) use self::state::Pick;
 use self::state::WorkHits;
 pub use self::state::{BoardScreen, Start};
 pub use self::winnable::{Question, WorkTarget};
-use super::{Effect, ViewCtx};
 use crate::action::{Action, BoardCommand, BoardInput, Nav};
 use crate::clock::{GameClock, Instant};
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::settings::Aid;
 use crate::solver::DealCheck;
+use crate::view::ViewCtx;
 use crate::widgets::pile::Marks;
 
 /// The request to show the guide panel when it is hidden and to hide it when it is shown, saved

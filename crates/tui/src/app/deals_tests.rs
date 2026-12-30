@@ -5,8 +5,8 @@ use oxysol_core::{DrawCount, Move, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::effect::Effect;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::screens::board::Question;
 use crate::settings::Settings;
 use crate::solver::{Answer, DealCheck, Proof, Win};

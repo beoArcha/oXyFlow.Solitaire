@@ -4,8 +4,8 @@
 use oxysol_core::{DrawCount, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
+use crate::effect::Effect;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::solver::Proof;
 use crate::storage::memory::{HistoryRow, MemoryStorage};
 use crate::storage::{GameId, SavedGame};

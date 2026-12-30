@@ -7,9 +7,9 @@ use oxysol_core::{DrawCount, Variant};
 
 use crate::caps::TerminalCaps;
 use crate::clock::INTERFACE_TICK;
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::Settings;
 use crate::solver::{DealCheck, Lane};
 use crate::storage::memory::MemoryStorage;

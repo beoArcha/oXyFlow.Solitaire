@@ -10,8 +10,8 @@ use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Position;
 
 use crate::announce::pile_name;
+use crate::effect::Effect;
 use crate::glyphs::{Glyphs, is_wgl4};
-use crate::screens::Effect;
 use crate::settings::GlyphMode;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};

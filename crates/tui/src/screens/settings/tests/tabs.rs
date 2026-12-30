@@ -19,12 +19,12 @@ use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::{Glyphs, is_wgl4};
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::Settings;
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, contains_wrapped, sound_styles};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::controls::keys::keyed;
 
 fn active_tab_label(tab: Tab) -> String {

@@ -7,8 +7,8 @@ use super::super::tab_fields::canonical_fields;
 use super::dependent_rows::open_with;
 use super::{canonical_tab, focus_in_tab, value};
 use crate::audio::{AudioChannel, SoundCue};
+use crate::effect::Effect;
 use crate::i18n::t;
-use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 
 fn reads_as_switch(field: Field, settings: &Settings) -> bool {

@@ -3,9 +3,9 @@
 
 use super::*;
 use crate::action::{Action, BoardCommand, Nav};
+use crate::effect::Effect;
 use crate::i18n::tf;
 use crate::input::primary_key;
-use crate::screens::Effect;
 use crate::storage::memory::MemoryStorage;
 
 const WIDTH: u16 = 120;

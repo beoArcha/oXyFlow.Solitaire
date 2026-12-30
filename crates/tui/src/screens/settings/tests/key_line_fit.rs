@@ -16,11 +16,11 @@ use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::ViewCtx;
 use crate::settings::Settings;
 use crate::test_support::{TRUE_COLOR, buffer_lines, sound_styles};
 use crate::theme::{Theme, ThemeId};
 use crate::view::PlayingSample;
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::keys::keyed;
 

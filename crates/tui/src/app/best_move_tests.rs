@@ -6,9 +6,9 @@ use oxysol_core::{DrawCount, Move, Session, Variant};
 use ratatui::crossterm::event::KeyCode;
 
 use super::Modal;
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::settings::{HintMode, Settings};
 use crate::solver::{Answer, DealCheck, Lane, Proof, Query, solve_query};
 use crate::storage::memory::MemoryStorage;

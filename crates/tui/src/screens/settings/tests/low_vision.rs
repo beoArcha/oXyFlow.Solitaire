@@ -130,7 +130,7 @@ fn low_vision_renders_settings_at_100x30_and_130x40_across_all_nine_locales() {
             ..Settings::default()
         }
         .with_low_vision(true, false);
-        h.app.apply(crate::screens::Effect::Apply(settings));
+        h.app.apply(crate::effect::Effect::Apply(settings));
         for (width, height) in [(100, 30), (130, 40)] {
             h.resize(width, height);
             let lines = h.lines();

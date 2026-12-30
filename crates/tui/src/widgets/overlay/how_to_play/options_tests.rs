@@ -6,9 +6,9 @@ use ratatui::crossterm::event::KeyCode;
 
 use super::content::{self, Kind, TEXT_WIDTH};
 use crate::Modal;
+use crate::effect::Effect;
 use crate::glyphs::is_wgl4;
 use crate::i18n::{self, Locale};
-use crate::screens::Effect;
 use crate::settings::{DockSide, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR};

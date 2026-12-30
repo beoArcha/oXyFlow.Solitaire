@@ -11,10 +11,10 @@ use crate::audio::AudioStatus;
 use crate::card_style::{FONT_FIRST, FONT_LAST};
 use crate::glyphs::Glyphs;
 use crate::layout::{BoardGeometry, CardSize, SIZES};
-use crate::screens::ViewCtx;
 use crate::settings::{CardSizeSetting, GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::card::{label, rank_in};
 use crate::widgets::pile::{Marks, draw as draw_pile};
 

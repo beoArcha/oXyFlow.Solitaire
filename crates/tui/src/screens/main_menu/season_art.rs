@@ -8,10 +8,10 @@ use ratatui::widgets::Paragraph;
 
 use crate::card_style::SeasonPictures;
 use crate::glyphs::GlyphMode;
-use crate::screens::ViewCtx;
 use crate::settings::seasons::{SEASONS, Season, Seasons};
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 /// Empty columns between two neighbouring season pictures in a strip.
 pub(super) const PICTURE_GAP: &str = "  ";

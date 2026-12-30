@@ -13,9 +13,9 @@ use super::season_text::held_note;
 use super::tabs::Tab;
 use super::typed_value::TypedValue;
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::theme::Token;
 use crate::theme::table::{felt_in, hex};
+use crate::view::ViewCtx;
 
 impl SettingsScreen {
     pub(super) fn draw_reason(&self, frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {

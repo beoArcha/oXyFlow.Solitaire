@@ -8,7 +8,7 @@ use super::view::is_unavailable_field;
 use super::{SettingsScreen, listen};
 use crate::action::{Nav, SettingsCommand};
 use crate::i18n::t;
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine};
 
 const CHANGE_KEY: &str = "settings.footer.change";

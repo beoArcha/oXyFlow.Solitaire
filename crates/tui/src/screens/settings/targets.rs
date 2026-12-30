@@ -7,7 +7,7 @@ use super::options::{Field, SoundField};
 use super::view::is_unavailable_field;
 use crate::click_targets::{Regions, key_name};
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::sound_row::SoundRow;
 

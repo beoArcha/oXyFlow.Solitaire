@@ -6,8 +6,8 @@ use super::Modal;
 use super::menu_cues_tests::playing;
 use crate::action::Screen;
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::test_support::Harness;
 use crate::widgets::overlay::TextDialog;
 

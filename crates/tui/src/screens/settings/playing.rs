@@ -6,8 +6,8 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 pub(super) fn draw(frame: &mut Frame, area: Rect, ctx: &ViewCtx<'_>) {
     let Some(piece) = ctx.playing_sample.and_then(|playing| playing.piece) else {

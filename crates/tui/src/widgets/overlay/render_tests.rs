@@ -15,13 +15,14 @@ use crate::Modal;
 use crate::action::Screen;
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
 use crate::input::{action_for_key, action_for_overlay_key};
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::Settings;
 use crate::test_support::{Harness, PLAIN, TRUE_COLOR, is_wgl4_or_locale_script};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use ratatui::crossterm::event::{KeyEvent, KeyModifiers};
 
 const FORBIDDEN_UNICODE: [char; 6] = ['▶', '◀', '╭', '╮', '╰', '╯'];

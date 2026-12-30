@@ -12,10 +12,10 @@ use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale};
-use crate::screens::ViewCtx;
 use crate::settings::{DockSide, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 
 const SCREEN_160: Rect = Rect::new(0, 0, 160, 50);
 

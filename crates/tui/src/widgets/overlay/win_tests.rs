@@ -20,9 +20,9 @@ use crate::glyphs::Glyphs;
 use crate::i18n::{self, Locale, t};
 use crate::input::action_for_key;
 use crate::layout::InterfaceSize;
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::theme::{Theme, ThemeId, Token};
+use crate::view::ViewCtx;
 
 static MULTI_FRAMES: [CelebrationFrame; 3] = [
     CelebrationFrame {

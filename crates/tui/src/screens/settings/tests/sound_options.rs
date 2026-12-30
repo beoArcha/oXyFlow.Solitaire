@@ -204,10 +204,10 @@ fn sound_tab_fits_100_by_30_without_scrolling_in_all_nine_locales_and_sizes() {
     use crate::action::{Nav, SettingsInput};
     use crate::audio::AudioStatus;
     use crate::glyphs::Glyphs;
-    use crate::screens::ViewCtx;
     use crate::screens::settings::SettingsScreen;
     use crate::test_support::sound_styles;
     use crate::theme::Theme;
+    use crate::view::ViewCtx;
 
     let styles = sound_styles();
     let mut terminal =

@@ -281,7 +281,7 @@ fn main_menu_tab_jumps_to_language_and_settings_tabs_switch_by_tab() {
 #[test]
 fn every_dialog_closes_and_confirm_takes_yes_by_keyboard() {
     let mut h = Harness::new();
-    h.app.apply(crate::screens::Effect::Start {
+    h.app.apply(crate::effect::Effect::Start {
         variant: Variant::Klondike(DrawCount::One),
         seed: Some(3),
         undo_allowed: true,

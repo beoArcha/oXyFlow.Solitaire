@@ -18,9 +18,9 @@ use super::{
 };
 use crate::action::{Nav, StatsCommand};
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::text::columns_of as text_width;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::heading::{draw_screen_title, draw_section};
 use crate::widgets::controls::keys::{BUTTONS_KEY, CHOOSE_KEY, KeyLine};
 use crate::widgets::controls::{Ground, button};

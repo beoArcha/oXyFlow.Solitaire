@@ -13,10 +13,11 @@ use crate::action::{BoardInput, Nav};
 use crate::audio::SoundCue;
 use crate::board_entries::{BOARD_ENTRIES, Listed};
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::i18n::t;
 use crate::input::primary_key;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::Aid;
+use crate::view::ViewCtx;
 use crate::widgets::focus::step;
 use crate::widgets::moves::MoveEntry;
 

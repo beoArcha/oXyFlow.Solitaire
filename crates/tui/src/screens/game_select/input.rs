@@ -1,8 +1,9 @@
 use super::list::MouseOutcome;
-use super::{Effect, Focus, GameSelect};
+use super::{Focus, GameSelect};
 use crate::action::{GameSelectCommand, GameSelectInput, Nav, Screen};
+use crate::effect::Effect;
 use crate::mouse::{contains, left_press};
-use crate::screens::ViewCtx;
+use crate::view::ViewCtx;
 use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 
 impl GameSelect {

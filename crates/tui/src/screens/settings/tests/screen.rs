@@ -10,16 +10,17 @@ use super::{bare, changed, fitting_size};
 use crate::action::{Nav, SettingsInput};
 use crate::audio::{AudioStatus, StyleInfo};
 use crate::caps::{ColorDepth, TerminalCaps};
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::screens::settings::SettingsScreen;
 use crate::screens::settings::options::{Field, SoundField, Step};
 use crate::screens::settings::tab_fields::{CANONICAL_TABS, canonical_fields};
 use crate::screens::settings::tabs::Tab;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::{Aid, Settings};
 use crate::test_support::{TRUE_COLOR, lines_without_pane, music_off, sound_styles};
 use crate::theme::Theme;
+use crate::view::ViewCtx;
 
 struct Fixture {
     theme: Theme,

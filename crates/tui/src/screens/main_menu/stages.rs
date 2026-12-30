@@ -7,9 +7,10 @@ use super::banner::BannerButton;
 use super::seed_screen::{Outcome, SeedScreen};
 use super::{GameSelect, MainMenu, MenuFocus, Stage};
 use crate::action::Screen;
+use crate::effect::Effect;
 use crate::screens::game_select::Purpose;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::GameGroup;
+use crate::view::ViewCtx;
 
 /// View numbers for the menu sounds, from the items upwards; a view has a greater number than
 /// the view it opens from.

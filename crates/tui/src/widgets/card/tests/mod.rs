@@ -26,10 +26,10 @@ use super::*;
 use crate::audio::AudioStatus;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale};
-use crate::screens::ViewCtx;
 use crate::settings::{GlyphMode, Settings};
 use crate::test_support::TRUE_COLOR;
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 
 const SIZES: [(u16, u16); 4] = [(13, 11), (11, 9), (9, 7), (7, 5)];
 const MODES: [GlyphMode; 2] = [GlyphMode::Unicode, GlyphMode::Ascii];

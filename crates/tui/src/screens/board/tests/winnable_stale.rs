@@ -11,9 +11,9 @@ use super::winnable::{
     HERE_NO, SEED, STANDARD, ask_after_a_move, crowded, game, positions_asked, status,
 };
 use crate::action::{BoardCommand, BoardInput, Screen};
+use crate::effect::Effect;
 use crate::i18n::Locale;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::solver::{Answer, DealCheck, Proof};
 use crate::test_support::Harness;
 

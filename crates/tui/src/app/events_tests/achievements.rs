@@ -4,9 +4,9 @@ use oxysol_core::achievements::{ids, keys};
 use ratatui::crossterm::event::KeyCode;
 
 use super::*;
+use crate::effect::Effect;
 use crate::events::NOTICE_DURATION;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::storage::Storage;
 
 fn storage_with_earned(records: &[(&str, i64)]) -> MemoryStorage {

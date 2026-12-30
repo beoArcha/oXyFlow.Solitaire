@@ -14,8 +14,8 @@ use super::{
 };
 use crate::action::{GameSelectCommand, Nav};
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::heading::draw_screen_title;
 use crate::widgets::controls::keys::{CHOOSE_KEY, KeyLine, NEXT_FIELD_KEY};

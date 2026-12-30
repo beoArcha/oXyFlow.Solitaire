@@ -16,11 +16,11 @@ use super::tab_fields;
 use super::tab_lines::TabLines;
 use crate::i18n::t;
 use crate::mouse::contains;
-use crate::screens::ViewCtx;
 use crate::screens::listed_enum;
 use crate::settings::seasons::SEASONS;
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::slider::TRACK_WIDTH;
 
 const ARROW_WIDTH: u16 = 2;

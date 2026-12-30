@@ -14,11 +14,11 @@ use crate::audio::AudioStatus;
 use crate::caps::ColorDepth;
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t, tf};
-use crate::screens::ViewCtx;
 use crate::settings::{Settings, TableColour};
 use crate::test_support::{Harness, TRUE_COLOR, sound_styles};
 use crate::theme::table::{felt_in, hex};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 
 fn width_for(settings: &Settings, tab: Tab) -> u16 {
     let theme = Theme::new(settings.theme, ColorDepth::TrueColor);
@@ -107,7 +107,7 @@ fn pane_title_column(h: &mut crate::test_support::Harness) -> Option<usize> {
 fn stepping_every_row_by_keyboard_leaves_the_list_where_it_was() {
     let mut h = open_settings();
     h.app
-        .apply(crate::screens::Effect::Apply(enabled_settings()));
+        .apply(crate::effect::Effect::Apply(enabled_settings()));
     h.resize(100, 30);
 
     for tab in Tab::ALL {
@@ -147,7 +147,7 @@ fn answer_graphics_check(h: &mut Harness) {
 fn blocking_the_rows_below_leaves_the_list_where_it_was() {
     let mut h = open_settings();
     h.app
-        .apply(crate::screens::Effect::Apply(enabled_settings()));
+        .apply(crate::effect::Effect::Apply(enabled_settings()));
     h.resize(100, 30);
     switch_to_tab(&mut h, Tab::Sound);
     focus_in_tab(&mut h, Tab::Sound, Field::Sound(SoundField::GAME_MUSIC));
@@ -202,7 +202,7 @@ fn the_reason_line_shows_the_low_contrast_note_and_the_passing_shade() {
     set_locale(Locale::EnUs);
     let mut h = open_settings();
     h.resize(100, 30);
-    h.app.apply(crate::screens::Effect::Apply(Settings {
+    h.app.apply(crate::effect::Effect::Apply(Settings {
         theme: ThemeId::Light,
         ..Settings::default()
     }));
@@ -298,7 +298,7 @@ fn at_100_by_30_the_cards_preview_stands_beside_where_it_fits_in_every_locale() 
             locale,
             ..Settings::default()
         };
-        h.app.apply(crate::screens::Effect::Apply(settings.clone()));
+        h.app.apply(crate::effect::Effect::Apply(settings.clone()));
         switch_to_tab(&mut h, Tab::Cards);
 
         let (beside, declared_hidden) = cards_preview_place(&mut h);

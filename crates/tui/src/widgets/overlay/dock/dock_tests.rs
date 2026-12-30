@@ -12,8 +12,8 @@ use oxysol_core::GameFamily;
 #[path = "keys_tests.rs"]
 mod keys_tests;
 use crate::action::Screen;
+use crate::effect::Effect;
 use crate::input::action_for_overlay_key;
-use crate::screens::Effect;
 use crate::settings::DockSide;
 
 const SCREEN_130: Rect = Rect::new(0, 0, 130, 40);

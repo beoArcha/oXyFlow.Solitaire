@@ -13,15 +13,16 @@ use crate::action::{Nav, Screen};
 use crate::app::FontFacts;
 use crate::audio::AudioStatus;
 use crate::caps::{ColorDepth, TerminalCaps};
+use crate::effect::Effect;
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::glyphs::{Glyphs, is_wgl4};
 use crate::i18n::{Locale, set_locale, t};
 use crate::input::primary_key;
-use crate::screens::{Effect, ViewCtx};
 use crate::settings::{GlyphMode, Settings};
 use crate::storage::memory::MemoryStorage;
 use crate::test_support::{Harness, TRUE_COLOR};
 use crate::theme::{Theme, ThemeId};
+use crate::view::ViewCtx;
 use crate::widgets::controls::keys::{CHOOSE_KEY, keyed, labelled};
 
 const CAPS_UNICODE: TerminalCaps = TerminalCaps {

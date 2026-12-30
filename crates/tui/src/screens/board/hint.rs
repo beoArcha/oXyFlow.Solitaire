@@ -7,7 +7,7 @@ use super::BoardScreen;
 use super::status::{self, StatusNote};
 use crate::audio::SoundCue;
 use crate::dialog::DialogRequest;
-use crate::screens::Effect;
+use crate::effect::Effect;
 
 /// The board state the hint answer is read against.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

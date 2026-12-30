@@ -8,7 +8,7 @@ use super::status;
 use super::{BoardScreen, Pick};
 use crate::audio::SoundCue;
 use crate::dialog::DialogRequest;
-use crate::screens::Effect;
+use crate::effect::Effect;
 use crate::settings::WasteKey;
 use crate::storage::counters::MoveSource;
 

@@ -5,8 +5,8 @@ use ratatui::layout::Rect;
 
 use super::BoardScreen;
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::layout::Class;
-use crate::screens::Effect;
 
 impl BoardScreen {
     /// Whether the screen is too narrow for the side panel, so the guide opens as a window.

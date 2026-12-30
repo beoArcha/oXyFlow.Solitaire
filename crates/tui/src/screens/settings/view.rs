@@ -23,9 +23,9 @@ use super::values::{
     line_for_draw, widest_value_width,
 };
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::text::{columns_of, width as text_width};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::controls::heading::{draw_screen_title, draw_section};
 use crate::widgets::focus::marker;

@@ -51,7 +51,7 @@ use self::tabs::{TabBar, draw_tabs};
 use self::typed_value::TypedValue;
 pub(crate) use self::values::BoardScale;
 use self::view::{ListView, draw_description, draw_list, draw_title, list_width};
-use super::{Effect, ViewCtx};
+use crate::view::ViewCtx;
 use crate::widgets::controls::Ground;
 use crate::widgets::footer::FooterMap;
 use crate::widgets::sound_row::SoundRow;

@@ -13,9 +13,9 @@ use super::{AchievementsScreen, Stop, centered};
 use crate::clock::Zone;
 use crate::events::{achievement_condition_key, achievement_name_key};
 use crate::i18n::t;
-use crate::screens::ViewCtx;
 use crate::text::{clip, width as cell_width};
 use crate::theme::Token;
+use crate::view::ViewCtx;
 use crate::widgets::focus::marker;
 use crate::widgets::scrollbar::{self, Metrics};
 

@@ -9,9 +9,9 @@ use ratatui::crossterm::event::{
 use super::*;
 use crate::audio::{AudioChannel, SoundCue};
 use crate::dialog::DialogRequest;
+use crate::effect::Effect;
 use crate::i18n::t;
 use crate::input::Input;
-use crate::screens::Effect;
 use crate::test_support::Harness;
 use crate::widgets::overlay::TextDialog;
 

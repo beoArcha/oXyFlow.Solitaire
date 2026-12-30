@@ -173,7 +173,7 @@ fn all_sixteen_locales_fit_window_size_choices_at_100_by_30() {
     for locale in Locale::ALL {
         set_locale(locale);
         for size in WindowSize::ALL {
-            h.app.apply(crate::screens::Effect::Apply(Settings {
+            h.app.apply(crate::effect::Effect::Apply(Settings {
                 locale,
                 full_screen: FullScreen::Off,
                 window_size: size,

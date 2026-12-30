@@ -8,10 +8,10 @@ use super::win_told::level_text;
 use crate::action::WorkCommand;
 use crate::audio::SoundCue;
 use crate::clock::Instant;
+use crate::effect::Effect;
 use crate::glyphs::Glyphs;
 use crate::i18n::tf;
 use crate::input::primary_key;
-use crate::screens::Effect;
 use crate::solver::{DealCheck, Proof, Win, solver_covers};
 use crate::widgets::solver_work::{SolverWorkWidget, with_stop_hint};
 

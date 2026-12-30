@@ -22,13 +22,13 @@ use crate::caps::{ColorDepth, TerminalCaps};
 use crate::glyphs::Glyphs;
 use crate::i18n::{Locale, set_locale, t};
 use crate::layout::InterfaceSize;
-use crate::screens::ViewCtx;
 use crate::screens::settings::SettingsScreen;
 use crate::settings::Settings;
 use crate::test_support::{
     BarFrame, PLAIN, TRUE_COLOR, bar_column_in, bar_x_in, lines_without_pane, sound_styles,
 };
 use crate::theme::Theme;
+use crate::view::ViewCtx;
 
 const SHORT_HEIGHT: u16 = 16;
 pub(super) const SCROLL_HEIGHT: u16 = 22;

@@ -12,8 +12,8 @@ use super::{
 };
 use crate::Modal;
 use crate::action::{Action, Nav};
+use crate::effect::Effect;
 use crate::i18n::{self, Locale};
-use crate::screens::Effect;
 use crate::settings::Settings;
 
 const WALK_SIZE: (u16, u16) = (100, 30);

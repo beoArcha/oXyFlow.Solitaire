@@ -6,8 +6,8 @@ use ratatui::crossterm::event::KeyCode;
 use super::super::options::{Field, SoundField};
 use super::super::tabs::{Tab, tab_keys};
 use super::{canonical_tab, focus_in_tab, is_focused_row, open_settings, switch_to_tab};
+use crate::effect::Effect;
 use crate::i18n::{Locale, set_locale, t};
-use crate::screens::Effect;
 use crate::settings::{Aid, Settings};
 use crate::test_support::Harness;
 
@@ -221,11 +221,11 @@ fn a_narrow_low_window_keeps_the_long_list_and_says_the_preview_is_hidden() {
     use crate::audio::AudioStatus;
     use crate::caps::ColorDepth;
     use crate::glyphs::Glyphs;
-    use crate::screens::ViewCtx;
     use crate::screens::settings::SettingsScreen;
     use crate::settings::Settings;
     use crate::test_support::{TRUE_COLOR, sound_styles};
     use crate::theme::Theme;
+    use crate::view::ViewCtx;
 
     for locale in Locale::offered() {
         set_locale(locale);

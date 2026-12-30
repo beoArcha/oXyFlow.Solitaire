@@ -6,8 +6,8 @@ use ratatui::crossterm::event::KeyCode;
 
 use crate::accessibility_tests::footer::{each_locale, harness, sized};
 use crate::action::{Action, Nav, Screen};
+use crate::effect::Effect;
 use crate::i18n::{Locale, t, tf};
-use crate::screens::Effect;
 use crate::test_support::Harness;
 use crate::widgets::controls::keys::keyed;
 use crate::widgets::overlay::TextDialog;

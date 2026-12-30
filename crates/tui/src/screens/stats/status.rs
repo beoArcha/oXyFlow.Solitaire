@@ -8,9 +8,9 @@ use super::assist::assist_line;
 use super::view::centered;
 use super::{Notice, StatsScreen};
 use crate::i18n::{t, tf};
-use crate::screens::ViewCtx;
 use crate::text::columns_of;
 use crate::theme::Token;
+use crate::view::ViewCtx;
 
 impl StatsScreen {
     /// The assist line of the selected game, or `None` when it has no counted moves.
