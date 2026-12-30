@@ -1,4 +1,5 @@
-//! Unit, contract, and reference-comparison tests for the Monte Carlo Classic solver model.
+//! Unit, contract, and 200-seed reference-comparison tests for the Monte Carlo Classic solver
+//! model.
 
 use super::layout::Layout;
 use super::position::{ADJACENT_PAIR_COUNT, ADJACENT_PAIRS, GRID_SIZE, Position};
@@ -12,12 +13,10 @@ use crate::solver_models::search::{
     Model, Outcome, StepBuf, Strategy, run, run_best_first_table, run_stored,
 };
 use crate::solver_models::tests::{
-    CodecContract, Faults, NO_HOOKS, Picks, advanced, same_moves, walk,
+    CodecContract, Faults, NO_HOOKS, Picks, Tally, advanced, same_moves, walk,
 };
-use std::collections::{HashSet, VecDeque};
 
-const COMPARE_BUDGET: u64 = 100_000;
-const CONSTRUCTED_BOARDS: u64 = 500;
+pub(super) const COMPARE_BUDGET: u64 = 100_000;
 
 fn make_card(id: u16, rank: Rank) -> TableCard {
     TableCard {
@@ -30,7 +29,7 @@ fn make_card(id: u16, rank: Rank) -> TableCard {
     }
 }
 
-fn build_piles(grid: &[(usize, Rank)], stock: &[Rank]) -> Vec<PileSnapshot> {
+pub(super) fn build_piles(grid: &[(usize, Rank)], stock: &[Rank]) -> Vec<PileSnapshot> {
     let mut id = 0u16;
     let stock_cards = stock
         .iter()
@@ -63,6 +62,46 @@ fn build_piles(grid: &[(usize, Rank)], stock: &[Rank]) -> Vec<PileSnapshot> {
         });
     }
     piles
+}
+
+/// Builds a small constructed deal whose rank multiplicities stay within a standard deck (at most
+/// 4 cards of each rank) so the adjacency-closure dead test exercises every board.
+pub(super) fn constructed_board(
+    seed: u64,
+    rank_min: usize,
+    rank_span: u64,
+    pair_min: usize,
+) -> Vec<PileSnapshot> {
+    let mut rng = SplitMix64::new(seed.wrapping_add(1));
+    let rank_count = rank_min + usize::try_from(rng.below(rank_span)).unwrap();
+    let max_pairs = rank_count * 2;
+    let pair_count = (pair_min + usize::try_from(rng.below(4)).unwrap()).min(max_pairs);
+    let mut used = [0u8; 13];
+    let mut deck = Vec::with_capacity(pair_count * 2);
+    while deck.len() < pair_count * 2 {
+        let r = usize::try_from(rng.below(rank_count as u64)).unwrap();
+        if used[r] < 4 {
+            used[r] += 2;
+            deck.push(Rank::ALL[r]);
+            deck.push(Rank::ALL[r]);
+        }
+    }
+    for i in (1..deck.len()).rev() {
+        let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
+        deck.swap(i, j);
+    }
+    let grid_cards = deck.len().min(4 + usize::try_from(rng.below(7)).unwrap());
+    let has_gaps = seed % 2 == 1;
+    let mut grid = Vec::with_capacity(grid_cards);
+    let mut slot = 0usize;
+    for &rank in &deck[..grid_cards] {
+        if has_gaps && slot < GRID_SIZE - (grid_cards - grid.len()) && rng.below(3) == 0 {
+            slot += 1;
+        }
+        grid.push((slot, rank));
+        slot += 1;
+    }
+    build_piles(&grid, &deck[grid_cards..])
 }
 
 #[test]
@@ -216,6 +255,7 @@ fn pre_existing_gap_at_root_still_allows_earlier_pair_before_closing() {
         .is_ok();
     assert!(truth);
     let pos = Position::from_piles(&piles).unwrap();
+    assert!(!pos.is_dead());
     assert!(matches!(
         run_best_first_table(&pos, 5_000, NO_HOOKS).outcome,
         Outcome::Won(_)
@@ -240,6 +280,7 @@ fn two_by_two_identical_rank_block_with_earlier_pair_matches_reference() {
         &[],
     );
     let pos = Position::from_piles(&piles).unwrap();
+    assert!(!pos.is_dead());
     assert!(matches!(
         run_best_first_table(&pos, 5_000, NO_HOOKS).outcome,
         Outcome::Won(_)
@@ -248,173 +289,6 @@ fn two_by_two_identical_rank_block_with_earlier_pair_matches_reference() {
         run(Strategy::DepthFirst, &pos, 5_000, NO_HOOKS).outcome,
         Outcome::Won(_)
     ));
-}
-
-fn reachable_positions(root: &Position, pruned: bool, mode: u8) -> (HashSet<u128>, usize) {
-    let mut seen = HashSet::from([root.key()]);
-    let mut edges = 0usize;
-    let mut steps = StepBuf::new();
-    if mode == 0 {
-        let mut queue = VecDeque::from([root.clone()]);
-        while let Some(pos) = queue.pop_front() {
-            if pruned {
-                pos.steps(&mut steps);
-            } else {
-                pos.direct(&mut steps);
-            }
-            for step in steps.iter() {
-                edges += 1;
-                let mut child = pos.clone();
-                child.apply(step);
-                if seen.insert(child.key()) {
-                    queue.push_back(child);
-                }
-            }
-        }
-    } else {
-        let mut stack = vec![root.clone()];
-        while let Some(pos) = stack.pop() {
-            if pruned {
-                pos.steps(&mut steps);
-            } else {
-                pos.direct(&mut steps);
-            }
-            let list: Vec<Step> = if mode == 2 {
-                steps.to_vec().into_iter().rev().collect()
-            } else {
-                steps.to_vec()
-            };
-            for step in list {
-                edges += 1;
-                let mut child = pos.clone();
-                child.apply(step);
-                if seen.insert(child.key()) {
-                    stack.push(child);
-                }
-            }
-        }
-    }
-    (seen, edges)
-}
-
-#[test]
-fn pruned_search_reaches_exact_same_positions_as_full_search() {
-    let mut full_edges = 0usize;
-    let mut pruned_edges = 0usize;
-    let mut total_states = 0usize;
-    for seed in 0..120u64 {
-        let mut rng = SplitMix64::new(seed.wrapping_add(1000));
-        let rank_count = 2 + usize::try_from(rng.below(3)).unwrap();
-        let pair_count = 3 + usize::try_from(rng.below(3)).unwrap();
-        let mut deck = Vec::with_capacity(pair_count * 2);
-        for _ in 0..pair_count {
-            let rank = Rank::ALL[usize::try_from(rng.below(rank_count as u64)).unwrap()];
-            deck.push(rank);
-            deck.push(rank);
-        }
-        for i in (1..deck.len()).rev() {
-            let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
-            deck.swap(i, j);
-        }
-        let grid_cards = deck.len().min(4 + usize::try_from(rng.below(7)).unwrap());
-        let has_gaps = seed % 2 == 1;
-        let mut grid = Vec::with_capacity(grid_cards);
-        let mut slot = 0usize;
-        for &rank in &deck[..grid_cards] {
-            if has_gaps && slot < GRID_SIZE - (grid_cards - grid.len()) && rng.below(3) == 0 {
-                slot += 1;
-            }
-            grid.push((slot, rank));
-            slot += 1;
-        }
-        let piles = build_piles(&grid, &deck[grid_cards..]);
-        let root = Position::from_piles(&piles).unwrap();
-        let (full, f_edges) = reachable_positions(&root, false, 0);
-        full_edges += f_edges;
-        total_states += full.len();
-        for mode in 0..=2u8 {
-            let (pruned, p_edges) = reachable_positions(&root, true, mode);
-            assert_eq!(
-                pruned, full,
-                "reachable set mismatch on seed {seed}, mode {mode}"
-            );
-            if mode == 0 {
-                pruned_edges += p_edges;
-            }
-        }
-    }
-    assert!(total_states > 1_000, "too few states: {total_states}");
-    assert!(
-        pruned_edges < full_edges,
-        "pruning did not reduce edges: {pruned_edges} vs {full_edges}"
-    );
-}
-
-#[test]
-fn small_constructed_boards_with_rank_collisions_match_reference() {
-    let mut won = 0u32;
-    let mut lost = 0u32;
-    for seed in 0..CONSTRUCTED_BOARDS {
-        let mut rng = SplitMix64::new(seed.wrapping_add(1));
-        let rank_count = 3 + usize::try_from(rng.below(4)).unwrap();
-        let pair_count = 3 + usize::try_from(rng.below(4)).unwrap();
-        let mut deck = Vec::with_capacity(pair_count * 2);
-        for _ in 0..pair_count {
-            let rank = Rank::ALL[usize::try_from(rng.below(rank_count as u64)).unwrap()];
-            deck.push(rank);
-            deck.push(rank);
-        }
-        for i in (1..deck.len()).rev() {
-            let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
-            deck.swap(i, j);
-        }
-        let grid_cards = deck.len().min(4 + usize::try_from(rng.below(7)).unwrap());
-        let has_gaps = seed % 2 == 1;
-        let mut grid = Vec::with_capacity(grid_cards);
-        let mut slot = 0usize;
-        for &rank in &deck[..grid_cards] {
-            if has_gaps && slot < GRID_SIZE - (grid_cards - grid.len()) && rng.below(3) == 0 {
-                slot += 1;
-            }
-            grid.push((slot, rank));
-            slot += 1;
-        }
-        let piles = build_piles(&grid, &deck[grid_cards..]);
-        let Some(ref_result) = search_reference(ReferenceTable::from_piles(&piles), 50_000).0
-        else {
-            continue;
-        };
-        let truth = ref_result.is_ok();
-        let pos = Position::from_piles(&piles).unwrap();
-        let bfs = run_best_first_table(&pos, COMPARE_BUDGET, NO_HOOKS);
-        let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
-        assert_eq!(
-            matches!(bfs.outcome, Outcome::Won(_)),
-            truth,
-            "BFS disagreed on constructed seed {seed}"
-        );
-        assert_eq!(
-            matches!(bfs.outcome, Outcome::Exhausted(_)),
-            !truth,
-            "BFS did not prove constructed seed {seed}"
-        );
-        assert_eq!(
-            matches!(dfs.outcome, Outcome::Won(_)),
-            truth,
-            "DFS disagreed on constructed seed {seed}"
-        );
-        assert_eq!(
-            matches!(dfs.outcome, Outcome::Exhausted(_)),
-            !truth,
-            "DFS did not prove constructed seed {seed}"
-        );
-        if truth {
-            won += 1;
-        } else {
-            lost += 1;
-        }
-    }
-    assert!(won >= 100 && lost >= 50, "won={won}, lost={lost}");
 }
 
 #[test]
@@ -495,6 +369,7 @@ fn layout_codec_round_trips_and_matches_whole_best_first() {
 
 #[test]
 fn mid_game_positions_with_gaps_agree_with_reference() {
+    let mut tally = Tally::default();
     walk(CLASSIC, |game, seed, history| {
         if history.len() % 5 != 0 || game.is_won() {
             return;
@@ -505,106 +380,58 @@ fn mid_game_positions_with_gaps_agree_with_reference() {
         };
         let truth = ref_result.is_ok();
         let position = Position::from_piles(&piles).unwrap();
-        let searched = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
-        match searched.outcome {
-            Outcome::Won(moves) => {
-                assert!(truth, "seed {seed} step {}: false win", history.len());
-                let ended = advanced(game, &moves);
-                assert!(ended.is_won());
-            }
-            Outcome::Exhausted(_) => {
-                assert!(
-                    !truth,
-                    "seed {seed} step {}: false unwinnable",
-                    history.len()
-                );
-            }
-            Outcome::OutOfBudget | Outcome::Stopped => {
-                panic!("seed {seed} step {} did not decide", history.len());
-            }
+        let searched = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
+        let ctx = format!("seed {seed} step {}", history.len());
+        tally.judge_model(&ctx, truth, &position, &searched.outcome);
+        if let Outcome::Won(moves) = searched.outcome {
+            assert!(advanced(game, &moves).is_won(), "{ctx}");
         }
     });
+    tally.assert_at_least(
+        Tally {
+            won: 10,
+            lost: 10,
+            dead: 5,
+        },
+        "mid-game positions",
+    );
 }
 
 #[test]
-fn all_200_pinned_seeds_match_reference_on_best_first() {
+fn all_200_pinned_seeds_match_reference_on_depth_first_and_best_first() {
+    let mut root_dead = 0u32;
+    let mut dfs_total_nodes = 0u64;
+    let mut dfs_max_nodes = 0u64;
     for (seed, &expected) in CLASSIC_VERDICTS.iter().enumerate() {
         let seed = u64::try_from(seed).unwrap();
         let game = deal(CLASSIC, seed);
         let position = Position::from_piles(&game.piles()).unwrap();
-        let searched = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
-        match searched.outcome {
-            Outcome::Won(moves) => {
-                assert!(expected, "seed {seed}: false winnable");
-                let mut replay = deal(CLASSIC, seed);
-                for mv in moves {
-                    replay.apply(mv).unwrap();
-                }
-                assert!(replay.is_won(), "seed {seed}: moves did not win");
-            }
-            Outcome::Exhausted(_) => {
-                assert!(!expected, "seed {seed}: false unwinnable");
-            }
-            Outcome::OutOfBudget | Outcome::Stopped => {
-                panic!("seed {seed}: unknown at budget {COMPARE_BUDGET}");
-            }
-        }
-    }
-}
-
-#[test]
-#[ignore = "compare BestFirst and DepthFirst node counts on seeds 0..200"]
-fn measure_seeds_0_to_199() {
-    let budget = 200_000;
-    for (label, use_bfs) in [("BestFirst", true), ("DepthFirst", false)] {
-        let mut won = 0usize;
-        let mut lost = 0usize;
-        let mut unknown = 0usize;
-        let mut total_nodes = 0u64;
-        let mut max_nodes = 0u64;
-        let mut worst_seed = 0u64;
-        let mut node_list = Vec::with_capacity(200);
-        for (seed, &expected) in CLASSIC_VERDICTS.iter().enumerate() {
-            let seed = u64::try_from(seed).unwrap();
-            let game = deal(CLASSIC, seed);
-            let position = Position::from_piles(&game.piles()).unwrap();
-            let searched = if use_bfs {
-                run_best_first_table(&position, budget, NO_HOOKS)
-            } else {
-                run(Strategy::DepthFirst, &position, budget, NO_HOOKS)
-            };
-            total_nodes += searched.nodes;
-            node_list.push(searched.nodes);
-            if searched.nodes > max_nodes {
-                max_nodes = searched.nodes;
-                worst_seed = seed;
-            }
+        assert!(!(position.is_dead() && expected), "seed {seed}: false dead");
+        root_dead += u32::from(position.is_dead());
+        let dfs = run(Strategy::DepthFirst, &position, COMPARE_BUDGET, NO_HOOKS);
+        dfs_total_nodes += dfs.nodes;
+        dfs_max_nodes = dfs_max_nodes.max(dfs.nodes);
+        let bfs = run_best_first_table(&position, COMPARE_BUDGET, NO_HOOKS);
+        for (name, searched) in [("DFS", dfs), ("BFS", bfs)] {
             match searched.outcome {
                 Outcome::Won(moves) => {
-                    assert!(expected, "{label} seed {seed}: false winnable");
+                    assert!(expected, "{name} seed {seed}: false winnable");
                     let mut replay = deal(CLASSIC, seed);
                     for mv in moves {
                         replay.apply(mv).unwrap();
                     }
-                    assert!(replay.is_won());
-                    won += 1;
+                    assert!(replay.is_won(), "{name} seed {seed}: moves did not win");
                 }
                 Outcome::Exhausted(_) => {
-                    assert!(!expected, "{label} seed {seed}: false unwinnable");
-                    lost += 1;
+                    assert!(!expected, "{name} seed {seed}: false unwinnable");
                 }
                 Outcome::OutOfBudget | Outcome::Stopped => {
-                    unknown += 1;
+                    panic!("{name} seed {seed}: unknown at budget {COMPARE_BUDGET}");
                 }
             }
         }
-        node_list.sort_unstable();
-        let p50 = node_list[100];
-        let p90 = node_list[180];
-        let p99 = node_list[198];
-        println!(
-            "{label}: won={won}, lost={lost}, unknown={unknown}, total_nodes={total_nodes}, avg={}, p50={p50}, p90={p90}, p99={p99}, max={max_nodes} (seed {worst_seed})",
-            total_nodes / 200
-        );
     }
+    assert!(root_dead > 0, "expected dead test to catch dead roots");
+    assert_eq!(dfs_total_nodes, 43_964);
+    assert_eq!(dfs_max_nodes, 15_446);
 }

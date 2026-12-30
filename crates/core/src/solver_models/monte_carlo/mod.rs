@@ -5,6 +5,13 @@
     dead_code,
     reason = "model is exercised by unit tests before being wired into GameRules::solver"
 )]
+mod dead;
+#[cfg(test)]
+mod dead_tests;
+#[allow(
+    dead_code,
+    reason = "model is exercised by unit tests before being wired into GameRules::solver"
+)]
 mod layout;
 #[allow(
     dead_code,

@@ -1,0 +1,485 @@
+//! Dead-position and reachable-set soundness tests for Monte Carlo Classic.
+
+use super::position::{GRID_SIZE, Position};
+use super::reference_tests::{ReferenceTable, search_reference};
+use super::steps::Step;
+use super::tests::{COMPARE_BUDGET, build_piles, constructed_board};
+use crate::card::Rank;
+use crate::pile::PileSnapshot;
+use crate::rng::SplitMix64;
+use crate::solver_models::search::{Model, Outcome, StepBuf, Strategy, run, run_best_first_table};
+use crate::solver_models::tests::{NO_HOOKS, Tally};
+use std::collections::{HashMap, HashSet, VecDeque};
+
+const CONSTRUCTED_BOARDS: u64 = 500;
+const FULL_GRID_STOCK_BOARDS: u64 = 200;
+
+#[derive(Clone, Copy, Debug)]
+enum Order {
+    Bfs,
+    Dfs,
+    ReverseDfs,
+}
+
+fn piles_from_indices(
+    grid: &[Option<usize>; GRID_SIZE],
+    draw_order_stock: &[usize],
+) -> Vec<PileSnapshot> {
+    let grid_cards: Vec<(usize, Rank)> = grid
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, &idx)| idx.map(|r| (slot, Rank::ALL[r])))
+        .collect();
+    let stock_cards: Vec<Rank> = draw_order_stock
+        .iter()
+        .rev()
+        .map(|&r| Rank::ALL[r])
+        .collect();
+    build_piles(&grid_cards, &stock_cards)
+}
+
+fn assert_dead_matches_reference(piles: &[PileSnapshot], label: &str) {
+    assert!(
+        search_reference(ReferenceTable::from_piles(piles), 5_000)
+            .0
+            .unwrap()
+            .is_err(),
+        "{label}: expected reference unwinnable"
+    );
+    assert!(
+        Position::from_piles(piles).unwrap().is_dead(),
+        "{label}: expected is_dead() == true"
+    );
+}
+
+#[test]
+fn dead_test_catches_packed_deadlock() {
+    let piles = build_piles(
+        &[
+            (0, Rank::Ace),
+            (1, Rank::Two),
+            (2, Rank::Ace),
+            (3, Rank::Two),
+        ],
+        &[],
+    );
+    assert_dead_matches_reference(&piles, "packed deadlock");
+}
+
+#[test]
+fn dead_test_catches_post_close_deadlock() {
+    let piles = build_piles(
+        &[
+            (0, Rank::Ace),
+            (2, Rank::Two),
+            (3, Rank::Ace),
+            (4, Rank::Two),
+        ],
+        &[],
+    );
+    assert_dead_matches_reference(&piles, "post-close deadlock");
+}
+
+#[test]
+fn dead_test_catches_interleaved_deadlock() {
+    let piles = build_piles(
+        &[
+            (0, Rank::King),
+            (1, Rank::King),
+            (2, Rank::Ace),
+            (3, Rank::Two),
+            (4, Rank::Ace),
+            (5, Rank::Two),
+        ],
+        &[],
+    );
+    assert_dead_matches_reference(&piles, "interleaved deadlock");
+}
+
+#[test]
+fn dead_test_allows_shift_unwrap_win() {
+    let piles = build_piles(
+        &[
+            (0, Rank::King),
+            (1, Rank::King),
+            (2, Rank::Three),
+            (3, Rank::Three),
+            (4, Rank::Ace),
+            (5, Rank::Ace),
+        ],
+        &[],
+    );
+    assert!(
+        search_reference(ReferenceTable::from_piles(&piles), 5_000)
+            .0
+            .unwrap()
+            .is_ok()
+    );
+    let pos = Position::from_piles(&piles).unwrap();
+    assert!(!pos.is_dead());
+    assert!(matches!(
+        run(Strategy::DepthFirst, &pos, 1_000, NO_HOOKS).outcome,
+        Outcome::Won(_)
+    ));
+}
+
+#[test]
+fn dead_test_catches_stock_entry_deadlock() {
+    let mut grid = Vec::with_capacity(GRID_SIZE);
+    let filler = [
+        Rank::Two,
+        Rank::Three,
+        Rank::Four,
+        Rank::Five,
+        Rank::Six,
+        Rank::Seven,
+        Rank::Eight,
+        Rank::Nine,
+        Rank::Ten,
+        Rank::Jack,
+        Rank::Queen,
+        Rank::King,
+    ];
+    grid.push((0, Rank::Ace));
+    grid.push((1, Rank::Ace));
+    for i in 2..GRID_SIZE {
+        grid.push((i, filler[(i - 2) % filler.len()]));
+    }
+    let piles = build_piles(&grid, &[Rank::Ace, Rank::Ace]);
+    assert_dead_matches_reference(&piles, "stock-entry deadlock");
+}
+
+#[test]
+fn dead_test_allows_grid_entry_at_last_grid_slot() {
+    let grid: [Option<usize>; GRID_SIZE] = [
+        Some(11),
+        Some(5),
+        Some(3),
+        Some(1),
+        Some(10),
+        Some(10),
+        Some(9),
+        Some(12),
+        Some(2),
+        Some(12),
+        Some(0),
+        Some(3),
+        Some(5),
+        Some(1),
+        Some(3),
+        Some(8),
+        Some(9),
+        Some(11),
+        Some(0),
+        Some(10),
+        Some(11),
+        Some(8),
+        Some(10),
+        Some(1),
+        Some(2),
+    ];
+    let piles = piles_from_indices(&grid, &[1, 11, 3]);
+    assert!(
+        search_reference(ReferenceTable::from_piles(&piles), 50_000)
+            .0
+            .unwrap()
+            .is_ok(),
+        "board A must be winnable in reference"
+    );
+    let pos = Position::from_piles(&piles).unwrap();
+    assert!(!pos.is_dead(), "board A must not be marked dead");
+    assert!(matches!(
+        run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS).outcome,
+        Outcome::Won(_)
+    ));
+}
+
+#[test]
+fn dead_test_allows_close_adj_at_last_grid_slot() {
+    let grid: [Option<usize>; GRID_SIZE] = [
+        Some(11),
+        Some(1),
+        Some(12),
+        Some(7),
+        Some(11),
+        Some(5),
+        Some(0),
+        Some(5),
+        Some(10),
+        Some(9),
+        Some(1),
+        Some(2),
+        Some(1),
+        Some(2),
+        Some(1),
+        Some(9),
+        Some(7),
+        Some(0),
+        Some(10),
+        None,
+        Some(0),
+        Some(2),
+        Some(12),
+        Some(8),
+        None,
+    ];
+    let piles = piles_from_indices(&grid, &[2, 0, 8]);
+    assert!(
+        search_reference(ReferenceTable::from_piles(&piles), 50_000)
+            .0
+            .unwrap()
+            .is_ok(),
+        "board B must be winnable in reference"
+    );
+    let pos = Position::from_piles(&piles).unwrap();
+    assert!(!pos.is_dead(), "board B must not be marked dead");
+    assert!(matches!(
+        run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS).outcome,
+        Outcome::Won(_)
+    ));
+}
+
+fn full_grid_stock_board(seed: u64) -> Vec<PileSnapshot> {
+    let mut rng = SplitMix64::new(seed.wrapping_add(77_001));
+    let mut deck = Vec::with_capacity(30);
+    if seed.is_multiple_of(2) {
+        let mut used = [2u8; 13];
+        for &rank in &Rank::ALL {
+            deck.push(rank);
+            deck.push(rank);
+        }
+        let target = deck.len() + 2 * usize::try_from(rng.below(3)).unwrap();
+        while deck.len() < target {
+            let r = usize::try_from(rng.below(13)).unwrap();
+            if used[r] < 4 {
+                used[r] += 2;
+                deck.push(Rank::ALL[r]);
+                deck.push(Rank::ALL[r]);
+            }
+        }
+    } else {
+        let total_pairs = 13 + usize::try_from(rng.below(3)).unwrap();
+        let mut used = [0u8; 13];
+        while deck.len() < total_pairs * 2 {
+            let r = usize::try_from(rng.below(13)).unwrap();
+            if used[r] < 4 {
+                used[r] += 2;
+                deck.push(Rank::ALL[r]);
+                deck.push(Rank::ALL[r]);
+            }
+        }
+    }
+    for i in (1..deck.len()).rev() {
+        let j = usize::try_from(rng.below((i + 1) as u64)).unwrap();
+        deck.swap(i, j);
+    }
+    let gaps = usize::try_from(rng.below(3)).unwrap();
+    let grid_cards = GRID_SIZE - gaps;
+    let mut grid = Vec::with_capacity(grid_cards);
+    let mut empty = [false; GRID_SIZE];
+    let mut placed_gaps = 0usize;
+    while placed_gaps < gaps {
+        let slot = usize::try_from(rng.below(GRID_SIZE as u64)).unwrap();
+        if !empty[slot] {
+            empty[slot] = true;
+            placed_gaps += 1;
+        }
+    }
+    let mut next_card = 0usize;
+    for (slot, &is_empty) in empty.iter().enumerate() {
+        if !is_empty {
+            grid.push((slot, deck[next_card]));
+            next_card += 1;
+        }
+    }
+    build_piles(&grid, &deck[grid_cards..])
+}
+
+#[test]
+fn dead_test_and_solver_match_reference_on_full_grid_with_stock_boards() {
+    let mut tally = Tally::default();
+    for seed in 0..FULL_GRID_STOCK_BOARDS {
+        let piles = full_grid_stock_board(seed);
+        let Some(ref_result) = search_reference(ReferenceTable::from_piles(&piles), 50_000).0
+        else {
+            continue;
+        };
+        let truth = ref_result.is_ok();
+        let pos = Position::from_piles(&piles).unwrap();
+        let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
+        let ctx = format!("full-grid stock seed {seed}");
+        tally.judge_model(&ctx, truth, &pos, &dfs.outcome);
+    }
+    tally.assert_at_least(
+        Tally {
+            won: 50,
+            lost: 20,
+            dead: 15,
+        },
+        "full-grid with stock boards",
+    );
+}
+
+fn reachable_positions(
+    root: &Position,
+    pruned: bool,
+    filter_dead: bool,
+    order: Order,
+) -> (HashSet<u128>, usize) {
+    if filter_dead && root.is_dead() {
+        return (HashSet::new(), 0);
+    }
+    let mut seen = HashSet::from([root.key()]);
+    let mut edges = 0usize;
+    let mut steps = StepBuf::new();
+    let mut frontier = VecDeque::from([root.clone()]);
+    while let Some(pos) = match order {
+        Order::Bfs => frontier.pop_front(),
+        Order::Dfs | Order::ReverseDfs => frontier.pop_back(),
+    } {
+        if pruned {
+            pos.steps(&mut steps);
+        } else {
+            pos.direct(&mut steps);
+        }
+        let list: Vec<Step> = match order {
+            Order::ReverseDfs => steps.to_vec().into_iter().rev().collect(),
+            Order::Bfs | Order::Dfs => steps.to_vec(),
+        };
+        for step in list {
+            edges += 1;
+            let mut child = pos.clone();
+            child.apply(step);
+            if filter_dead && child.is_dead() {
+                continue;
+            }
+            if seen.insert(child.key()) {
+                frontier.push_back(child);
+            }
+        }
+    }
+    (seen, edges)
+}
+
+fn full_graph_winnable_keys(root: &Position) -> (HashSet<u128>, HashSet<u128>, usize) {
+    let mut seen = HashSet::from([root.key()]);
+    let mut parents: HashMap<u128, Vec<u128>> = HashMap::new();
+    let mut won_keys = Vec::new();
+    let mut edges = 0usize;
+    let mut steps = StepBuf::new();
+    let mut queue = VecDeque::from([root.clone()]);
+    if root.is_won() {
+        won_keys.push(root.key());
+    }
+    while let Some(pos) = queue.pop_front() {
+        let parent_key = pos.key();
+        pos.direct(&mut steps);
+        for step in steps.iter() {
+            edges += 1;
+            let mut child = pos.clone();
+            child.apply(step);
+            let child_key = child.key();
+            parents.entry(child_key).or_default().push(parent_key);
+            if seen.insert(child_key) {
+                if child.is_won() {
+                    won_keys.push(child_key);
+                }
+                queue.push_back(child);
+            }
+        }
+    }
+    let mut winnable = HashSet::new();
+    let mut back = VecDeque::new();
+    for key in won_keys {
+        if winnable.insert(key) {
+            back.push_back(key);
+        }
+    }
+    while let Some(key) = back.pop_front() {
+        if let Some(preds) = parents.get(&key) {
+            for &pred in preds {
+                if winnable.insert(pred) {
+                    back.push_back(pred);
+                }
+            }
+        }
+    }
+    (seen, winnable, edges)
+}
+
+#[test]
+fn pruned_search_reaches_exact_same_positions_and_all_winnable_states_with_dead_filter() {
+    let mut full_edges = 0usize;
+    let mut pruned_edges = 0usize;
+    let mut total_states = 0usize;
+    let mut total_winnable = 0usize;
+    let mut dropped_dead = 0usize;
+    for seed in 0..120u64 {
+        let piles = constructed_board(seed + 1000, 2, 3, 3);
+        let root = Position::from_piles(&piles).unwrap();
+        let (full, winnable, f_edges) = full_graph_winnable_keys(&root);
+        full_edges += f_edges;
+        total_states += full.len();
+        total_winnable += winnable.len();
+        for order in [Order::Bfs, Order::Dfs, Order::ReverseDfs] {
+            let (pruned, p_edges) = reachable_positions(&root, true, false, order);
+            assert_eq!(
+                pruned, full,
+                "reachable set mismatch on seed {seed}, order {order:?}"
+            );
+            let (live, _) = reachable_positions(&root, true, true, order);
+            assert!(
+                winnable.is_subset(&live),
+                "winnable state dropped with is_dead on seed {seed}, order {order:?}"
+            );
+            assert!(
+                live.is_subset(&full),
+                "spurious state reached with is_dead on seed {seed}, order {order:?}"
+            );
+            if matches!(order, Order::Bfs) {
+                pruned_edges += p_edges;
+                dropped_dead += full.len() - live.len();
+            }
+        }
+    }
+    assert!(total_states > 1_000, "too few states: {total_states}");
+    assert!(
+        total_winnable > 100,
+        "too few winnable states: {total_winnable}"
+    );
+    assert!(
+        dropped_dead > 100,
+        "is_dead dropped too few states: {dropped_dead}"
+    );
+    assert!(
+        pruned_edges < full_edges,
+        "pruning did not reduce edges: {pruned_edges} vs {full_edges}"
+    );
+}
+
+#[test]
+fn dead_test_and_solvers_match_reference_on_small_constructed_boards() {
+    let mut dfs_tally = Tally::default();
+    let mut bfs_tally = Tally::default();
+    for seed in 0..CONSTRUCTED_BOARDS {
+        let piles = constructed_board(seed, 3, 4, 3);
+        let Some(ref_result) = search_reference(ReferenceTable::from_piles(&piles), 50_000).0
+        else {
+            continue;
+        };
+        let truth = ref_result.is_ok();
+        let pos = Position::from_piles(&piles).unwrap();
+        let dfs = run(Strategy::DepthFirst, &pos, COMPARE_BUDGET, NO_HOOKS);
+        let bfs = run_best_first_table(&pos, COMPARE_BUDGET, NO_HOOKS);
+        let ctx = format!("constructed seed {seed}");
+        dfs_tally.judge_model(&ctx, truth, &pos, &dfs.outcome);
+        bfs_tally.judge_model(&ctx, truth, &pos, &bfs.outcome);
+    }
+    let least = Tally {
+        won: 100,
+        lost: 50,
+        dead: 25,
+    };
+    dfs_tally.assert_at_least(least, "DFS constructed boards");
+    bfs_tally.assert_at_least(least, "BFS constructed boards");
+}

@@ -19,26 +19,31 @@
 //! Enforcing `first >= min_first` (setting `min_first = first + 1` after a pair and resetting to
 //! `0` on `Close`) visits each independent set of pairs in its unique ascending-`first` order.
 //!
-//! Omitting `min_first` from the visited key `(occupied << 52) | remaining` (77 bits) remains
-//! complete for any complete search order (DFS, BFS or best-first) and any root:
+//! Omitting `min_first` from the visited key `(occupied << 52) | remaining` (77 bits) preserves
+//! reachability of every **winnable** state for any complete search order (DFS, BFS or best-first)
+//! and any root, even when a sound dead test drops dead states before insertion:
 //!
-//! 1. Suppose an epoch starts at a packed state `B` that was first inserted into `seen` via
-//!    trailing pair removals `T` (possible only with an empty stock, where every slot of `T` is
-//!    `>= m = B.occupied.count_ones()`). Tracing back to `B`'s `min_first = 0` ancestor `Q` merges
-//!    `T` with any pairs taken in `B` (all in slots `< m`) into one epoch starting at `Q` with
-//!    `min_first = 0`.
-//! 2. Suppose a reachable state `C = (R, O)` were never inserted into `seen`. Among all pairs
-//!    `(S*, M*)` where `S*` was expanded with `min_first = 0` and removing the matching `M*` from
-//!    `S*` reaches `C`, choose one that maximizes `(e_k.first, ..., e_1.first)` lexicographically
-//!    (with `M* = {e_1, ..., e_k}` sorted by ascending `first`). Let `X_i` be the last prefix of
-//!    `e_1, ..., e_k` inserted into `seen`, via some expanded node `Y`. Because `X_{i+1}` was not
-//!    inserted, `Y` blocked `e_{i+1}`, so `Y.min_first > e_{i+1}.first`. Tracing `Y` back to its
-//!    `min_first = 0` epoch root `S'` gives a matching `M'` disjoint from `{e_{i+1}, ..., e_k}`,
-//!    whose cards still sit at identical slots in `S'`. Hence `M' ∪ {e_{i+1}, ..., e_k}` is a
-//!    valid matching from `S'` reaching `C` containing `f.first = Y.min_first - 1 > e_{i+1}.first`
-//!    (strict because `f.first` is empty in `Y` while `e_{i+1}.first` is occupied), making its
-//!    reverse-sorted `first` tuple strictly larger than `M*`'s — contradicting the choice of
-//!    `(S*, M*)`.
+//! 1. Every state on a path to a winnable state is itself winnable, so a sound dead test never
+//!    drops it; dead states may be skipped without affecting the argument below.
+//! 2. Suppose an epoch starts at a packed winnable state `B` that was first inserted into `seen`
+//!    via trailing pair removals `T` (possible only with an empty stock, where every slot of `T`
+//!    is `>= m = B.occupied.count_ones()`). Tracing back to `B`'s `min_first = 0` ancestor `Q`
+//!    merges `T` with any pairs taken in `B` (all in slots `< m`) into one epoch starting at `Q`
+//!    with `min_first = 0`.
+//! 3. Suppose a reachable winnable state `C = (R, O)` were never inserted into `seen`. Among all
+//!    pairs `(S*, M*)` where `S*` was expanded with `min_first = 0` and removing the matching
+//!    `M*` from `S*` reaches `C`, choose one that maximizes `(e_k.first, ..., e_1.first)`
+//!    lexicographically (with `M* = {e_1, ..., e_k}` sorted by ascending `first`). Because every
+//!    prefix `X_0, ..., X_k = C` of `e_1, ..., e_k` can reach the winnable state `C`, every `X_i`
+//!    is winnable and never rejected by `is_dead`. Let `X_i` be the last prefix inserted into
+//!    `seen`, via some expanded node `Y` (also winnable, so never dropped). Because `X_{i+1}` was
+//!    not inserted, `Y` blocked `e_{i+1}`, so `Y.min_first > e_{i+1}.first`. Tracing `Y` back to
+//!    its `min_first = 0` epoch root `S'` gives a matching `M'` disjoint from
+//!    `{e_{i+1}, ..., e_k}`, whose cards still sit at identical slots in `S'`. Hence
+//!    `M' ∪ {e_{i+1}, ..., e_k}` is a valid matching from `S'` reaching `C` containing
+//!    `f.first = Y.min_first - 1 > e_{i+1}.first` (strict because `f.first` is empty in `Y` while
+//!    `e_{i+1}.first` is occupied), making its reverse-sorted `first` tuple strictly larger than
+//!    `M*`'s — contradicting the choice of `(S*, M*)`.
 
 use crate::pile::{PileRef, PileSnapshot};
 use crate::solver_models::face::{NONE, cards_of};
@@ -60,18 +65,24 @@ const _: () = {
     assert!(REMAINING_BITS + OCCUPIED_BITS + MIN_FIRST_BITS <= 128);
 };
 
+/// Whether two reading-order slots on the 5x5 grid touch horizontally, vertically or diagonally.
+#[inline]
+pub(super) const fn slots_adjacent(first: usize, second: usize) -> bool {
+    let r1 = first / COLS;
+    let c1 = first % COLS;
+    let r2 = second / COLS;
+    let c2 = second % COLS;
+    first != second && r1.abs_diff(r2) <= 1 && c1.abs_diff(c2) <= 1
+}
+
 const fn build_adjacent_pairs() -> [(u8, u8); ADJACENT_PAIR_COUNT] {
     let mut pairs = [(0u8, 0u8); ADJACENT_PAIR_COUNT];
     let mut len = 0;
     let mut first = 0usize;
     while first < GRID_SIZE {
-        let r1 = first / COLS;
-        let c1 = first % COLS;
         let mut second = first + 1;
         while second < GRID_SIZE {
-            let r2 = second / COLS;
-            let c2 = second % COLS;
-            if r1.abs_diff(r2) <= 1 && c1.abs_diff(c2) <= 1 {
+            if slots_adjacent(first, second) {
                 pairs[len] = (first as u8, second as u8);
                 len += 1;
             }
