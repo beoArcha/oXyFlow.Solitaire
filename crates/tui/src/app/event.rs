@@ -111,6 +111,7 @@ impl App {
     }
 
     fn after_resize(&mut self, width: u16, height: u16) {
+        self.request_redraw_all();
         self.set_area(width, height);
         self.screens.board.resize(width, height);
         let area = Rect::new(0, 0, width, height);

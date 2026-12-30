@@ -249,8 +249,13 @@ impl App {
         state.redraw_all |= fit == WindowFit::Changed;
     }
 
+    /// Marks the next frame to clear the terminal and draw the whole screen.
+    pub(super) fn request_redraw_all(&mut self) {
+        self.services.full_screen.redraw_all = true;
+    }
+
     /// Whether the next frame must be drawn whole, because the console may have cut what was on the
-    /// screen. Asking takes the request.
+    /// screen or the terminal was resized. Asking takes the request.
     pub(crate) fn take_redraw_all(&mut self) -> bool {
         std::mem::take(&mut self.services.full_screen.redraw_all)
     }

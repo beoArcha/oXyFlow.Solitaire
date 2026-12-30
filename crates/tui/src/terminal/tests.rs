@@ -171,3 +171,56 @@ fn the_guard_logs_every_failed_step() {
     assert_eq!(RESTORES.get(), 1);
     assert_eq!(logged.len(), 2, "{logged:?}");
 }
+
+#[test]
+fn a_resize_to_the_same_size_redraws_the_whole_screen_once() {
+    let Harness {
+        mut app,
+        mut terminal,
+        ..
+    } = Harness::with(MemoryStorage::new(), TRUE_COLOR, 120, 40);
+    let mut script = VecDeque::from([
+        Input::Tick,
+        Input::Resize(120, 40),
+        Input::Tick,
+        key('q'),
+        Input::Key(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE)),
+        Input::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+    ]);
+    let mut frames = 0;
+    let mut clears = 0;
+    let result = drive(
+        &mut app,
+        &SystemClock,
+        |app| {
+            frames += 1;
+            if frames > 20 {
+                return Err(io::Error::other("the loop did not stop"));
+            }
+            if app.take_redraw_all() {
+                clears += 1;
+                terminal.clear().unwrap_or_else(|never| match never {});
+            }
+            terminal
+                .draw(|frame| app.draw(frame))
+                .map(|_| ())
+                .unwrap_or_else(|never| match never {});
+            Ok(())
+        },
+        || Ok(script.pop_front().unwrap_or(Input::Tick)),
+    );
+    assert!(result.is_ok());
+    assert!(app.should_quit());
+    assert!(script.is_empty());
+    assert_eq!(clears, 1);
+}
+
+#[test]
+fn back_to_back_resizes_before_one_draw_clear_at_most_once() {
+    let Harness { mut app, .. } = Harness::with(MemoryStorage::new(), TRUE_COLOR, 120, 40);
+    let now = SystemClock.now();
+    app.handle(Input::Resize(130, 40), now);
+    app.handle(Input::Resize(120, 40), now);
+    assert!(app.take_redraw_all());
+    assert!(!app.take_redraw_all());
+}

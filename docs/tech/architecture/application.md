@@ -48,7 +48,7 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   copyright with the license, built from `CARGO_PKG_AUTHORS` and `CARGO_PKG_LICENSE` through `cli.version_legal`. With `--new-window`, `main` starts only the log and calls
   `new_window::open`, which tries the plans of `new_window::plans(&Context)` in order and returns; the parent exits
   with 0, or with 2 (`AppError::NewWindow`) when no console could be started. `Context` holds the OS
-  (`HostOs`), executable, working directory, forwarded arguments (`forwarded` removes the flag; a new Windows console is started without `WT_SESSION`, so the child is not taken for Windows Terminal, O-109), `OXYSOL_HOME` /
+  (`HostOs`), executable, working directory, forwarded arguments (`forwarded` removes the flag; a new Windows console is started without `WT_SESSION`, so a classic console is not taken for Windows Terminal, O-109, while Windows Terminal itself is recognized by its console window class even without `WT_SESSION`), `OXYSOL_HOME` /
   `OXYSOL_LOG` and `$TERMINAL`; the plans are pure and unit-tested, only the spawn is not. `main` adds
   the relaunch marker (`OXYSOL_RELAUNCHED=1`) to the child's environment, so the child appends to the
   same log instead of rotating it again (see [errors-logging.md](errors-logging.md)).
@@ -57,11 +57,20 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   (`Deps::start_seed`) opens the main menu on the games dealt from that seed (`Stage::Variants`; Esc from them goes to
   the menu items). "New game from seed" no longer reaches that stage. Every other new game takes a fresh seed. The board header shows the seed; the menu offers "New game from seed".
 - **Full screen (R-22, T-33):** `Settings::full_screen` is `Auto`, `On` or `Off`; `--fullscreen` and
-  `--no-fullscreen` (`Cli::full_screen`) override it until the player changes the setting. `App` asks the pure
-  `settings::decide(setting, flag, owns_window, kind)` at start and on every change of the setting and calls the
-  `ConsoleDisplay` trait of `Deps::display`; `src/console/display.rs` implements it (`ConsoleWindow`) with
-  `SetConsoleDisplayMode`, falling back to a posted Alt+Enter checked by `GetConsoleDisplayMode`, and leaves full screen
-  when dropped. Terminals the game cannot switch get one hint in the `Now:` slot (`board.status.full_screen_*`).
+  `--no-fullscreen` (`Cli::full_screen`) override it until the player changes the setting. On Windows,
+  `display::terminal_kind` decides from the console window class when known (`PseudoConsoleWindow` is
+  treated as `WindowsTerminal` even without `WT_SESSION`, such as when Windows Terminal takes over a
+  `CREATE_NEW_CONSOLE` window; `ConsoleWindowClass` is `ClassicConsole` even if `WT_SESSION` was
+  inherited), falling back to `WT_SESSION`. `App` asks the pure `settings::decide(setting, flag, owns_window, kind)`
+  at start and on every change of the setting and calls the `ConsoleDisplay` trait of `Deps::display`;
+  `src/console/display.rs` implements it (`ConsoleWindow`) with `SetConsoleDisplayMode`, refusing
+  `PseudoConsoleWindow` directly, verifying `GetConsoleDisplayMode` so a reported success that did not
+  change the mode is never trusted (and does not fall back to Alt+Enter), falling back to a posted
+  Alt+Enter checked by `GetConsoleDisplayMode` when `SetConsoleDisplayMode` itself refuses, and leaves
+  full screen when dropped. Terminals the game cannot switch get one hint in the `Now:` slot
+  (`board.status.full_screen_*`). Every `Input::Resize` also requests a full redraw through
+  `redraw_all` (at most one `terminal.clear()` per frame), including a resize whose final size matches
+  the previous frame.
 - **Window size (O-111):** `Settings::window_size` (`WindowSize { Small, Medium, Large }`, `Small` 130 × 40,
   `Medium` 195 × 60, `Large` 260 × 80) sits in `Display` next to
   `Full screen`. `ConsoleDisplay::set_window_size(columns, rows) -> bool` (`NullConsoleDisplay` returns `false`) requests
@@ -69,7 +78,7 @@ priority and the clipboard. Part of the [architecture contract](README.md).
   on start (`App::new`), on leaving full screen and when `window_size` changes while windowed. `ConsoleWindow` calls
   `console::set_owned_window_size`, which clamps to `GetLargestConsoleWindowSize` (`fit_window`) and applies buffer and
   window size on `CONOUT$` via `SetConsoleScreenBufferSize` / `SetConsoleWindowInfo` (with a VT `CSI 8;rows;cols t` fallback
-  while in the alternate screen buffer, where `SetConsoleWindowInfo` may report success and change nothing, so the size is read back); `console::widen_owned_window()` still ensures at least 130 × 30 early in `main`. `FontFacts` carries `owns_window` and `full_screen_active` so Settings shows the row
+  while in the alternate screen buffer, where `SetConsoleWindowInfo` may report success and change nothing, so the size is read back); `console::widen_owned_window()` still ensures at least 130 × 30 early in `main` only when `owns_window` is true and `kind == TerminalKind::ClassicConsole`. `FontFacts` carries `owns_window` and `full_screen_active` so Settings shows the row
   unavailable with a true reason on unowned consoles or other terminals and explains when full screen defers the resize.
 - **Grid of the console window:** the classic console works out how many cells fill its window only when the rectangle of the window
   changes. A full-screen or maximised window keeps its rectangle when the font changes, so the old grid would stay in the top left
