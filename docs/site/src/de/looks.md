@@ -22,8 +22,8 @@ gespeichertes Spiel bleiben.
 
 ## Designs
 
-Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt elf: Dunkel, Hell, Hoher Kontrast, Monokai,
-Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night und Miami-Tag. Alle zusammen siehst du in den
+Ein Design ist eine Sammlung von Farben für das ganze Spiel. Es gibt dreizehn: Dunkel, Hell, Hoher Kontrast, Monokai,
+Dracula, Nord, Gruvbox, Schneefeiertage, Feuerwerksabend, Tokyo Night, Miami-Tag, Rio bei Tag und Venedig bei Nacht. Die meisten siehst du in den
 [Bildern](gallery.md#themes).
 
 Du kannst auch ein eigenes erstellen: Lege eine Datei namens `theme.toml` in den

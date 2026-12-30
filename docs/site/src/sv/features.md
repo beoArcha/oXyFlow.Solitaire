@@ -43,7 +43,7 @@ De andra hjälpfunktionerna kan ändras eller stängas av i Inställningar, Spel
 
 ## Utseende och ljud
 
-Nio kortstilar, elva teman, musik i fem genrer och ett typsnitt för korten: se [Kort, teman och ljud](looks.md).
+Nio kortstilar, tretton teman, musik i fem genrer och ett typsnitt för korten: se [Kort, teman och ljud](looks.md).
 
 ## Tillgänglighet
 

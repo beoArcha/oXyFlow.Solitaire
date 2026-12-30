@@ -42,7 +42,7 @@ Je kunt de andere hulpen veranderen of uitzetten in Instellingen, Spel. Alle toe
 
 ## Uiterlijk en geluid
 
-Negen kaartstijlen, elf thema's, muziek in vijf genres en een kaartlettertype: zie [Kaarten, thema's en geluid](looks.md).
+Negen kaartstijlen, dertien thema's, muziek in vijf genres en een kaartlettertype: zie [Kaarten, thema's en geluid](looks.md).
 
 ## Toegankelijkheid
 

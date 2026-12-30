@@ -20,8 +20,8 @@ wartość domyślną, naciśnij <kbd>Backspace</kbd> w tym wierszu albo kliknij 
 
 ## Motywy
 
-Motyw to zestaw kolorów dla całej gry. Jest ich jedenaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
-Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night i Dzień w Miami. Wszystkie są na stronie
+Motyw to zestaw kolorów dla całej gry. Jest ich trzynaście: Ciemny, Jasny, Wysoki kontrast, Monokai, Dracula, Nord,
+Gruvbox, Śnieżne święta, Noc fajerwerków, Tokyo Night, Dzień w Miami, Rio za dnia i Wenecja w nocy. Większość jest na stronie
 [Obrazki z gry](gallery.md#themes).
 
 Możesz też zrobić własny: wstaw plik o nazwie `theme.toml` do [folderu gry](questions.md#files). Wtedy pojawi się na

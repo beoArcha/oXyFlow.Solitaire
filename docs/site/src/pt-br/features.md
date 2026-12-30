@@ -44,7 +44,7 @@ As outras ajudas podem ser mudadas ou desligadas em Configurações, Jogabilidad
 
 ## Aparência e som
 
-Nove estilos de cartas, onze temas, música em cinco gêneros e uma fonte de cartas: veja
+Nove estilos de cartas, treze temas, música em cinco gêneros e uma fonte de cartas: veja
 [Cartas, temas e som](looks.md).
 
 ## Acessibilidade

@@ -1,0 +1,30 @@
+# The Rio by Day theme: a light theme with a sunlit cream room, a turquoise bay as the table,
+# palm green accents, sunny yellow focus and card backs, and a fuchsia hint.
+# Every text pair reaches a contrast ratio of at least 4.5.
+
+field_edge = false
+
+background = { rgb = [255, 245, 214], ansi16 = "white" }
+surface = { rgb = [255, 253, 243], ansi16 = "white" }
+text = { rgb = [18, 46, 42], ansi16 = "black" }
+text_muted = { rgb = [88, 88, 62], ansi16 = "dark_gray" }
+accent = { rgb = [0, 104, 60], ansi16 = "blue" }
+border = { rgb = [138, 116, 58], ansi16 = "dark_gray" }
+border_focus = { rgb = [168, 30, 98], ansi16 = "dark_gray" }
+focus_fg = { rgb = [28, 26, 6], ansi16 = "black" }
+focus_bg = { rgb = [255, 200, 20], ansi16 = "light_yellow" }
+error = { rgb = [178, 28, 28], ansi16 = "red" }
+success = { rgb = [0, 108, 64], ansi16 = "blue" }
+table = { rgb = [0, 108, 122], ansi16 = "black" }
+table_text = { rgb = [248, 255, 250], ansi16 = "white" }
+slot = { rgb = [190, 236, 228], ansi16 = "white" }
+card_face = { rgb = [255, 255, 255], ansi16 = "white" }
+card_back = { rgb = [255, 206, 48], ansi16 = "blue" }
+card_back_mark = { rgb = [0, 92, 58], ansi16 = "white" }
+card_red = { rgb = [188, 20, 62], ansi16 = "red" }
+card_black = { rgb = [16, 40, 44], ansi16 = "black" }
+target = { rgb = [255, 226, 110], ansi16 = "yellow" }
+selection = { rgb = [160, 240, 255], ansi16 = "light_cyan" }
+hint = { rgb = [255, 186, 206], ansi16 = "light_yellow" }
+aura_focus = { rgb = [255, 244, 180], ansi16 = "light_yellow" }
+aura_carry = { rgb = [196, 248, 255], ansi16 = "light_cyan" }

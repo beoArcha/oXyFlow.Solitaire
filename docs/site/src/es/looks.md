@@ -20,8 +20,8 @@ lo hace con todos. Se conservan el idioma, la baja visión, los favoritos, las e
 
 ## Temas
 
-Un tema es un conjunto de colores para todo el juego. Hay once: Oscuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night y Día de Miami. Puedes verlos todos en las [imágenes](gallery.md#themes).
+Un tema es un conjunto de colores para todo el juego. Hay trece: Oscuro, Claro, Alto contraste, Monokai, Dracula, Nord,
+Gruvbox, Fiestas nevadas, Noche de fuegos artificiales, Tokyo Night, Día de Miami, Río de día y Venecia de noche. Puedes ver la mayoría en las [imágenes](gallery.md#themes).
 
 También puedes crear el tuyo: pon un archivo llamado `theme.toml` en la
 [carpeta del juego](questions.md#files). Después aparece en la lista como **Personalizado**, si sus

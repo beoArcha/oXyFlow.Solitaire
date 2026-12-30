@@ -21,8 +21,8 @@ to udělá se všemi najednou; zůstanou jazyk, slabý zrak, oblíbené hry, sta
 
 ## Motivy
 
-Motiv je sada barev pro celou hru. Je jich jedenáct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
-Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night a Miamský den. Všechny jsou na stránce
+Motiv je sada barev pro celou hru. Je jich třináct: Tmavý, Světlý, Vysoký kontrast, Monokai, Dracula, Nord,
+Gruvbox, Sněžné svátky, Silvestrovská noc, Tokyo Night, Miamský den, Rio za dne a Benátky v noci. Většinu z nich najdeš na stránce
 [Obrázky](gallery.md#themes).
 
 Můžete si udělat i vlastní motiv: vložte soubor s názvem `theme.toml` do

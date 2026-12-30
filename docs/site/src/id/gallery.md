@@ -94,7 +94,7 @@ Jika sistem Anda meminta gerakan berkurang, animasi menunjukkan bingkai terakhir
 
 ## Tema {#themes}
 
-Kesebelas tema, masing-masing dengan kartu yang sama:
+Sebelas dari tiga belas tema, masing-masing dengan kartu yang sama:
 
 ![Tema Gelap](../img/id/theme-dark.svg)
 
@@ -117,3 +117,5 @@ Kesebelas tema, masing-masing dengan kartu yang sama:
 ![Tema Tokyo Night](../img/id/theme-tokyo-night.svg)
 
 ![Tema Siang Miami](../img/id/theme-miami-day.svg)
+
+Rio Siang dan Venesia Malam juga ada di Pengaturan.

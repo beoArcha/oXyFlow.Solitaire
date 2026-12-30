@@ -65,12 +65,14 @@ pub enum ThemeId {
     FireworksEve,
     TokyoNight,
     MiamiDay,
+    RioByDay,
+    VeniceByNight,
     Custom,
 }
 
 impl ThemeId {
     /// Every built-in theme, in the order of the settings screen.
-    pub const ALL: [ThemeId; 11] = [
+    pub const ALL: [ThemeId; 13] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
@@ -82,10 +84,12 @@ impl ThemeId {
         ThemeId::FireworksEve,
         ThemeId::TokyoNight,
         ThemeId::MiamiDay,
+        ThemeId::RioByDay,
+        ThemeId::VeniceByNight,
     ];
 
     /// Every theme including `Custom`, in the order of the settings screen.
-    pub const ALL_WITH_CUSTOM: [ThemeId; 12] = [
+    pub const ALL_WITH_CUSTOM: [ThemeId; 14] = [
         ThemeId::Dark,
         ThemeId::Light,
         ThemeId::HighContrast,
@@ -97,6 +101,8 @@ impl ThemeId {
         ThemeId::FireworksEve,
         ThemeId::TokyoNight,
         ThemeId::MiamiDay,
+        ThemeId::RioByDay,
+        ThemeId::VeniceByNight,
         ThemeId::Custom,
     ];
 
@@ -108,7 +114,7 @@ impl ThemeId {
     /// Whether the background is light. A custom theme counts as dark, like the one it falls back to.
     pub const fn is_light(self) -> bool {
         match self {
-            ThemeId::Light | ThemeId::SnowyHolidays | ThemeId::MiamiDay => true,
+            ThemeId::Light | ThemeId::SnowyHolidays | ThemeId::MiamiDay | ThemeId::RioByDay => true,
             ThemeId::Dark
             | ThemeId::HighContrast
             | ThemeId::Monokai
@@ -117,6 +123,7 @@ impl ThemeId {
             | ThemeId::Gruvbox
             | ThemeId::FireworksEve
             | ThemeId::TokyoNight
+            | ThemeId::VeniceByNight
             | ThemeId::Custom => false,
         }
     }
@@ -134,6 +141,8 @@ impl ThemeId {
             | ThemeId::FireworksEve
             | ThemeId::TokyoNight
             | ThemeId::MiamiDay
+            | ThemeId::RioByDay
+            | ThemeId::VeniceByNight
             | ThemeId::Custom => MIN_TEXT_CONTRAST,
             ThemeId::HighContrast => MIN_HIGH_CONTRAST,
         }

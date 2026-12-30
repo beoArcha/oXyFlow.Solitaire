@@ -19,8 +19,8 @@ valore predefinito, premi <kbd>Backspace</kbd> su quella riga o fai clic sul seg
 
 ## Temi
 
-Un tema è un insieme di colori per tutto il gioco. Ce ne sono undici: Scuro, Chiaro, Contrasto elevato, Monokai, Dracula,
-Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night e Giorno di Miami. Li trovi tutti nelle
+Un tema è un insieme di colori per tutto il gioco. Ce ne sono tredici: Scuro, Chiaro, Contrasto elevato, Monokai, Dracula,
+Nord, Gruvbox, Feste innevate, Notte di fuochi d'artificio, Tokyo Night, Giorno di Miami, Rio di giorno e Venezia di notte. Li trovi quasi tutti nelle
 [immagini](gallery.md#themes).
 
 Puoi anche farne uno tuo: metti un file chiamato `theme.toml` nella

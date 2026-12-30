@@ -15,7 +15,7 @@
 
 ## 主题
 
-主题是一整套用于整个游戏的配色。共有十一种：深色、浅色、高对比度、Monokai、Dracula、Nord、Gruvbox、雪韵佳节、烟火之夜、Tokyo Night 和迈阿密白昼。全部展示在[图片](gallery.md#themes)中。
+主题是一整套用于整个游戏的配色。共有十三种：深色、浅色、高对比度、Monokai、Dracula、Nord、Gruvbox、雪韵佳节、烟火之夜、Tokyo Night、迈阿密白昼、里约白昼和威尼斯之夜。其中大部分展示在[图片](gallery.md#themes)中。
 
 也可以创建自己的主题：把名为 `theme.toml` 的文件放入[游戏文件夹](questions.md#files)。只要它的颜色足够清晰易读，就会以**自定义**的名称出现在列表中。
 

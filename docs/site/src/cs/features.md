@@ -42,7 +42,7 @@ Ostatní pomocné funkce můžete v Nastavení na kartě Hra změnit nebo vypnou
 
 ## Vzhled a zvuk
 
-Devět stylů karet, jedenáct motivů, hudba v pěti žánrech a písmo karet: viz [Karty, motivy a zvuk](looks.md).
+Devět stylů karet, třináct motivů, hudba v pěti žánrech a písmo karet: viz [Karty, motivy a zvuk](looks.md).
 
 ## Přístupnost
 

@@ -94,7 +94,7 @@ If your system asks for reduced motion, the animations show their last frame ins
 
 ## Themes {#themes}
 
-All eleven themes, each with the same cards:
+Eleven of the thirteen themes, each with the same cards:
 
 ![The Dark theme](img/en/theme-dark.svg)
 
@@ -117,3 +117,5 @@ All eleven themes, each with the same cards:
 ![The Tokyo Night theme](img/en/theme-tokyo-night.svg)
 
 ![The Miami Day theme](img/en/theme-miami-day.svg)
+
+Rio by Day and Venice by Night are also in Settings.

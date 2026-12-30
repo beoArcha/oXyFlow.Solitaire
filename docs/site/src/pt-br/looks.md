@@ -21,8 +21,8 @@ com todas. Ficam o idioma, a baixa visão, os favoritos, as estatísticas, as co
 
 ## Temas
 
-Um tema é um conjunto de cores para o jogo inteiro. São onze: Escuro, Claro, Alto contraste, Monokai, Dracula, Nord,
-Gruvbox, Festas nevadas, Noite de fogos de artifício, Tokyo Night e Dia de Miami. Todos eles estão nas
+Um tema é um conjunto de cores para o jogo inteiro. São treze: Escuro, Claro, Alto contraste, Monokai, Dracula, Nord,
+Gruvbox, Festas nevadas, Noite de fogos de artifício, Tokyo Night, Dia de Miami, Rio de dia e Veneza à noite. A maioria deles está nas
 [imagens](gallery.md#themes).
 
 Você também pode criar o seu: ponha um arquivo chamado `theme.toml` na
