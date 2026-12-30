@@ -265,6 +265,7 @@ fn j_per_04_the_log_hides_the_data_folder_after_an_unreadable_theme() {
         assert!(matches!(user_theme, UserTheme::Unreadable { .. }));
         let _harness = crate::support::harness::Setup {
             user_theme,
+            durable_storage: true,
             ..Default::default()
         }
         .open(dir.path());

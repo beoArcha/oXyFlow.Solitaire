@@ -16,7 +16,11 @@ use crate::support::board::{
 use crate::support::harness::{Harness, Setup};
 
 fn run(folder: &Path) -> Harness {
-    Setup::at_minimum_size().open(folder)
+    Setup {
+        durable_storage: true,
+        ..Setup::at_minimum_size()
+    }
+    .open(folder)
 }
 
 fn record(h: &Harness) -> SessionRecord {

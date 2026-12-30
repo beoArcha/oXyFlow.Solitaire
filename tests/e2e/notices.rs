@@ -127,7 +127,12 @@ const ANSWERS: [fn(&mut Harness); 3] = [
 fn j_ovl_10_a_failed_save_is_told_once_and_the_game_goes_on() {
     for answer in ANSWERS {
         let folder = folder();
-        let mut h = klondike_with(&folder, |_| {});
+        let mut h = Setup {
+            durable_storage: true,
+            ..returning(|_| {})
+        }
+        .open(folder.path());
+        start_klondike(&mut h);
         Connection::open(h.db_file())
             .expect("the database opens a second time")
             .execute("DROP TABLE saved_game", [])
@@ -150,7 +155,11 @@ fn j_ovl_10_a_notice_at_the_start_leaves_a_game_that_can_be_played() {
         let folder = folder();
         let db_file = klondike_with(&folder, |_| {}).db_file().to_path_buf();
         fs::write(&db_file, b"not a database".repeat(80)).expect("the database is damaged");
-        let mut h = Setup::with_settings(Settings::default()).open(folder.path());
+        let mut h = Setup {
+            durable_storage: true,
+            ..Setup::with_settings(Settings::default())
+        }
+        .open(folder.path());
         assert_eq!(
             h.modal(),
             Some(&Modal::alert("common.error.database_damaged"))

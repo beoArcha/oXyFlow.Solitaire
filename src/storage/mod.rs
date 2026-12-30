@@ -58,6 +58,18 @@ impl SqliteStorage {
         })
     }
 
+    /// Opens the database at `file` with an in-memory journal and `synchronous = OFF`, for
+    /// non-durability tests only. Never called by the shipped binary.
+    #[doc(hidden)]
+    pub fn open_file_unsynced_for_tests(file: &Path) -> Result<Self, StorageError> {
+        let opened = open::open_database_unsynced(file)?;
+        Ok(Self {
+            conn: opened.conn,
+            kept_settings: RefCell::new(None),
+            quarantined: opened.quarantined,
+        })
+    }
+
     /// The schema version this build reads and writes.
     pub fn supported_schema_version() -> u32 {
         schema::supported_version()

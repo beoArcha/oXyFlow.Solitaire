@@ -24,6 +24,14 @@ pub(super) struct OpenedDatabase {
 }
 
 pub(super) fn open_database(database: &Path) -> Result<OpenedDatabase, Fault> {
+    open_database_with(database, true)
+}
+
+pub(super) fn open_database_unsynced(database: &Path) -> Result<OpenedDatabase, Fault> {
+    open_database_with(database, false)
+}
+
+fn open_database_with(database: &Path, durable: bool) -> Result<OpenedDatabase, Fault> {
     if let Some(found) = user_version_in_header(database) {
         let supported = supported_version();
         if found > supported {
@@ -33,8 +41,8 @@ pub(super) fn open_database(database: &Path) -> Result<OpenedDatabase, Fault> {
     if let Some(parent) = database.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    match connect(database) {
-        Err(fault) if fault.is_corrupt_file() => quarantine_and_reopen(database, fault),
+    match connect(database, durable) {
+        Err(fault) if fault.is_corrupt_file() => quarantine_and_reopen(database, fault, durable),
         Ok(conn) => Ok(OpenedDatabase {
             conn,
             quarantined: None,
@@ -43,7 +51,11 @@ pub(super) fn open_database(database: &Path) -> Result<OpenedDatabase, Fault> {
     }
 }
 
-fn quarantine_and_reopen(database: &Path, fault: Fault) -> Result<OpenedDatabase, Fault> {
+fn quarantine_and_reopen(
+    database: &Path,
+    fault: Fault,
+    durable: bool,
+) -> Result<OpenedDatabase, Fault> {
     tracing::warn!(
         error = &fault as &dyn std::error::Error,
         "the database file is damaged; it is set aside and a new empty one is opened"
@@ -51,15 +63,18 @@ fn quarantine_and_reopen(database: &Path, fault: Fault) -> Result<OpenedDatabase
     let quarantine = quarantine_path(database);
     move_journal_files(database, &quarantine)?;
     std::fs::rename(database, &quarantine)?;
-    let conn = connect(database)?;
+    let conn = connect(database, durable)?;
     Ok(OpenedDatabase {
         conn,
         quarantined: Some(quarantine),
     })
 }
 
-fn connect(database: &Path) -> Result<Connection, Fault> {
+fn connect(database: &Path, durable: bool) -> Result<Connection, Fault> {
     let mut conn = Connection::open(database).map_err(|error| open_error(database, error))?;
+    if !durable {
+        conn.execute_batch("PRAGMA journal_mode = MEMORY; PRAGMA synchronous = OFF;")?;
+    }
     migrate(&mut conn)?;
     Ok(conn)
 }
@@ -162,7 +177,7 @@ mod tests {
         let database = dir.path().join("oxysol.db");
         std::fs::create_dir(&database).expect("a directory blocking the database file");
 
-        let err = match connect(&database) {
+        let err = match connect(&database, true) {
             Ok(_) => panic!("opening a directory as a database must fail"),
             Err(err) => err,
         };
