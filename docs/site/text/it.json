@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 o 11",
-      "install_text": "Il gioco compare nel menu Start e lo rimuovi come qualsiasi altro programma. Nessuna password di amministratore.",
+      "install_text": "Il gioco compare nel menu Start e lo rimuovi come qualsiasi altro programma. Puoi anche scegliere di aggiungere un collegamento sul desktop. Nessuna password di amministratore.",
       "portable_text": "Estrai il file compresso e avvia il gioco. Tutto resta in quella cartella, anche su una chiavetta USB.",
       "files_install": [
         "Scarica l'installatore",

@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 eller 11",
-      "install_text": "Spelet visas i Startmenyn och tas bort precis som andra program. Inget administratörslösenord behövs.",
+      "install_text": "Spelet visas i Startmenyn och tas bort precis som andra program. Du kan också välja att lägga till en genväg på skrivbordet. Inget administratörslösenord behövs.",
       "portable_text": "Packa upp mappen och starta spelet. Allt stannar i den mappen, även på ett USB-minne.",
       "files_install": [
         "Ladda ner installationsprogrammet",

@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 nebo 11",
-      "install_text": "Hra se objeví v nabídce Start a odstraníte ji jako každý jiný program. Heslo správce není potřeba.",
+      "install_text": "Hra se objeví v nabídce Start a odstraníte ji jako každý jiný program. Volitelně můžete přidat i zástupce na plochu. Heslo správce není potřeba.",
       "portable_text": "Rozbalte složku a hru spusťte. Všechno zůstane v té složce, i na USB flash disku.",
       "files_install": [
         "Stáhnout instalátor",

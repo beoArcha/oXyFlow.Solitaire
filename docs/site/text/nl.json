@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 of 11",
-      "install_text": "Het spel verschijnt in het Startmenu en je verwijdert het zoals elk ander programma. Je hebt geen beheerderswachtwoord nodig.",
+      "install_text": "Het spel verschijnt in het Startmenu en je verwijdert het zoals elk ander programma. Je kunt ook kiezen voor een snelkoppeling op het bureaublad. Je hebt geen beheerderswachtwoord nodig.",
       "portable_text": "Pak de map uit en start het spel. Alles blijft in die map, ook op een usb-stick.",
       "files_install": [
         "Download het installatieprogramma",

@@ -31,6 +31,9 @@ $dataDir = Join-Path $env:APPDATA 'oXyFlow\oXySol\data'
 $sentinelPath = Join-Path $dataDir 'ci-sentinel.txt'
 $sentinelText = 'oxysol-installer-data-survival-check-' + [Guid]::NewGuid().ToString('N')
 $shortcutPath = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\oXySol.lnk'
+$desktopDir = [Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)
+$desktopShortcutPath = Join-Path $desktopDir 'oXySol.lnk'
+$unrelatedShortcutPath = Join-Path $desktopDir ('oxysol-ci-unrelated-' + [Guid]::NewGuid().ToString('N') + '.lnk')
 $unrelatedFontFile = 'oxysol-ci-unrelated-' + [Guid]::NewGuid().ToString('N') + '.ttf'
 $unrelatedFontPath = Join-Path $fontsDir $unrelatedFontFile
 $unrelatedRegName = 'oXySol CI Unrelated (TrueType)'
@@ -101,8 +104,8 @@ function Get-OxysolUninstallEntry {
 }
 
 function Invoke-SilentInstaller {
-    param([string]$LogFile)
-    $argsList = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/LOG=$LogFile")
+    param([string]$LogFile, [string[]]$ExtraArgs = @())
+    $argsList = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/LOG=$LogFile") + $ExtraArgs
     $proc = Start-Process -FilePath $resolvedInstaller -ArgumentList $argsList -Wait -PassThru
     if ($proc.ExitCode -ne 0) {
         if (Test-Path -LiteralPath $LogFile) {
@@ -131,13 +134,15 @@ function Invoke-SilentUninstaller {
         $exeGone = -not (Test-Path -LiteralPath $exePath)
         $entryGone = (@(Get-OxysolUninstallEntry).Count -eq 0)
         $shortcutGone = -not (Test-Path -LiteralPath $shortcutPath)
+        $desktopShortcutGone = -not (Test-Path -LiteralPath $desktopShortcutPath)
         $pathGone = (@(Get-UserPathSegment) -notcontains $normInstall)
-        if ($exeGone -and $entryGone -and $shortcutGone -and $pathGone) { break }
+        if ($exeGone -and $entryGone -and $shortcutGone -and $desktopShortcutGone -and $pathGone) { break }
         Start-Sleep -Milliseconds 300
     }
     if (Test-Path -LiteralPath $exePath) { throw "oxysol.exe still exists after uninstall: $exePath" }
     if (@(Get-OxysolUninstallEntry).Count -ne 0) { throw 'Installed apps entry still exists after uninstall' }
     if (Test-Path -LiteralPath $shortcutPath) { throw "Start menu shortcut still exists after uninstall: $shortcutPath" }
+    if (Test-Path -LiteralPath $desktopShortcutPath) { throw "Desktop shortcut still exists after uninstall: $desktopShortcutPath" }
     if (@(Get-UserPathSegment) -contains $normInstall) { throw "Install directory still in HKCU:\Environment\Path after uninstall: $installDir" }
     if (-not (Test-Path -LiteralPath $sentinelPath -PathType Leaf)) {
         throw "Sentinel data was deleted by uninstall: $sentinelPath"
@@ -215,12 +220,36 @@ function Assert-FontsRemoved {
     }
 }
 
+function Assert-OxysolShortcut {
+    param([string]$Path, [string]$Label)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "Missing $Label shortcut: $Path"
+    }
+    $shell = New-Object -ComObject WScript.Shell
+    $lnk = $shell.CreateShortcut($Path)
+    if ($lnk.TargetPath.ToLowerInvariant() -ne $exePath.ToLowerInvariant()) {
+        throw "$Label shortcut TargetPath mismatch: $($lnk.TargetPath)"
+    }
+    if ($lnk.WorkingDirectory.TrimEnd('\').ToLowerInvariant() -eq $installDir.TrimEnd('\').ToLowerInvariant()) {
+        throw "$Label shortcut WorkingDirectory must not be the install folder: $($lnk.WorkingDirectory)"
+    }
+    $iconPath = ($lnk.IconLocation -split ',')[0].Trim()
+    if ($iconPath.ToLowerInvariant() -ne $exePath.ToLowerInvariant()) {
+        throw "$Label shortcut IconLocation mismatch: $($lnk.IconLocation)"
+    }
+}
+
 $fonts = @(Read-FontManifest -Path $resolvedFontsManifest)
 $sentinelCreated = $false
 $unrelatedCreated = $false
+$unrelatedShortcutCreated = $false
+$foreignDesktopShortcutCreated = $false
 $lockStream = $null
 $dataDirExisted = Test-Path -LiteralPath $dataDir
 try {
+    if (Test-Path -LiteralPath $desktopShortcutPath) {
+        throw "Refusing to touch existing desktop shortcut: $desktopShortcutPath"
+    }
     [Console]::Out.WriteLine("==> Seeding sentinel in $sentinelPath")
     New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
     Set-Content -LiteralPath $sentinelPath -Value $sentinelText -NoNewline
@@ -250,17 +279,10 @@ try {
         throw "Expected DisplayVersion $bareVersion, got $($entry[0].DisplayVersion)"
     }
 
-    [Console]::Out.WriteLine('==> Checking Start menu shortcut')
-    if (-not (Test-Path -LiteralPath $shortcutPath -PathType Leaf)) {
-        throw "Missing Start menu shortcut: $shortcutPath"
-    }
-    $shell = New-Object -ComObject WScript.Shell
-    $lnk = $shell.CreateShortcut($shortcutPath)
-    if ($lnk.TargetPath.ToLowerInvariant() -ne $exePath.ToLowerInvariant()) {
-        throw "Shortcut TargetPath mismatch: $($lnk.TargetPath)"
-    }
-    if ($lnk.WorkingDirectory.TrimEnd('\').ToLowerInvariant() -eq $installDir.TrimEnd('\').ToLowerInvariant()) {
-        throw "Shortcut WorkingDirectory must not be the install folder: $($lnk.WorkingDirectory)"
+    [Console]::Out.WriteLine('==> Checking Start menu shortcut and default absence of desktop shortcut')
+    Assert-OxysolShortcut -Path $shortcutPath -Label 'Start menu'
+    if (Test-Path -LiteralPath $desktopShortcutPath) {
+        throw "Default silent install must not create a desktop shortcut: $desktopShortcutPath"
     }
 
     [Console]::Out.WriteLine('==> Checking user PATH entry')
@@ -284,10 +306,16 @@ try {
         throw "oxysol.exe --version did not contain $bareVersion"
     }
 
-    [Console]::Out.WriteLine('==> Verifying data survived install and update replaces older fonts')
+    [Console]::Out.WriteLine('==> Verifying data survived install, foreign oXySol.lnk survives default upgrade, and update replaces older fonts')
     if ((Get-Content -Raw -LiteralPath $sentinelPath) -ne $sentinelText) {
         throw 'Sentinel data changed during install'
     }
+    $shell = New-Object -ComObject WScript.Shell
+    $foreignTarget = Join-Path $env:SystemRoot 'System32\cmd.exe'
+    $foreignLnk = $shell.CreateShortcut($desktopShortcutPath)
+    $foreignLnk.TargetPath = $foreignTarget
+    $foreignLnk.Save()
+    $foreignDesktopShortcutCreated = $true
     foreach ($font in $fonts) {
         $oldHash = Get-Sha256Hex -Path $font.DestPath
         Write-OlderFont -Path $font.DestPath
@@ -304,13 +332,54 @@ try {
     if ($matchCount -ne 1) {
         throw "Expected exactly 1 PATH entry after update install, found $matchCount"
     }
+    if (-not (Test-Path -LiteralPath $desktopShortcutPath -PathType Leaf)) {
+        throw "Upgrade deleted foreign oXySol.lnk even though prior install did not select desktopicon: $desktopShortcutPath"
+    }
+    $afterForeignLnk = $shell.CreateShortcut($desktopShortcutPath)
+    if ($afterForeignLnk.TargetPath.ToLowerInvariant() -ne $foreignTarget.ToLowerInvariant()) {
+        throw "Upgrade modified foreign oXySol.lnk TargetPath: $($afterForeignLnk.TargetPath)"
+    }
+    Remove-Item -Force -LiteralPath $desktopShortcutPath
+    $foreignDesktopShortcutCreated = $false
 
-    [Console]::Out.WriteLine('==> Uninstall with No keeps card fonts')
+    [Console]::Out.WriteLine('==> Testing desktop shortcut creation, upgrade retention, untick cleanup, and removal')
+    $shell = New-Object -ComObject WScript.Shell
+    $unrelatedLnk = $shell.CreateShortcut($unrelatedShortcutPath)
+    $unrelatedLnk.TargetPath = Join-Path $env:SystemRoot 'System32\cmd.exe'
+    $unrelatedLnk.Save()
+    $unrelatedShortcutCreated = $true
+
+    Invoke-SilentInstaller -LogFile $installLog -ExtraArgs @('/MERGETASKS=desktopicon')
+    Assert-OxysolShortcut -Path $desktopShortcutPath -Label 'Desktop'
+    Assert-OxysolShortcut -Path $shortcutPath -Label 'Start menu'
+    if (@(Get-UserPathSegment) -notcontains $normInstall) {
+        throw "Install directory missing from HKCU:\Environment\Path after /MERGETASKS=desktopicon: $installDir"
+    }
+
+    Invoke-SilentInstaller -LogFile $installLog
+    Assert-OxysolShortcut -Path $desktopShortcutPath -Label 'Desktop'
+
+    Invoke-SilentInstaller -LogFile $installLog -ExtraArgs @('/MERGETASKS=!desktopicon')
+    if (Test-Path -LiteralPath $desktopShortcutPath) {
+        throw "Desktop shortcut remained after unticking task on upgrade: $desktopShortcutPath"
+    }
+    Assert-OxysolShortcut -Path $shortcutPath -Label 'Start menu'
+
+    Invoke-SilentInstaller -LogFile $installLog -ExtraArgs @('/MERGETASKS=desktopicon')
+    Assert-OxysolShortcut -Path $desktopShortcutPath -Label 'Desktop'
+
+    [Console]::Out.WriteLine('==> Uninstall with No keeps card fonts and removes desktop shortcut only')
     Invoke-SilentUninstaller -LogFile $uninstallLog -ExtraArgs @('/REMOVEFONTS=no')
     Assert-FontsInstalled -Fonts $fonts
+    if (-not (Test-Path -LiteralPath $unrelatedShortcutPath -PathType Leaf)) {
+        throw "Unrelated desktop shortcut was deleted by uninstall: $unrelatedShortcutPath"
+    }
 
     [Console]::Out.WriteLine('==> Reinstall and silent uninstall (default) keeps card fonts')
     Invoke-SilentInstaller -LogFile $installLog
+    if (Test-Path -LiteralPath $desktopShortcutPath) {
+        throw "Fresh silent install after uninstall must not create a desktop shortcut: $desktopShortcutPath"
+    }
     Assert-FontsInstalled -Fonts $fonts
     Invoke-SilentUninstaller -LogFile $uninstallLog
     Assert-FontsInstalled -Fonts $fonts
@@ -397,6 +466,12 @@ try {
     [Console]::Out.WriteLine("PASS: Windows installer, font lifecycle, and data survival verified for $bareVersion")
 } finally {
     if ($null -ne $lockStream) { $lockStream.Dispose() }
+    if ($foreignDesktopShortcutCreated -and (Test-Path -LiteralPath $desktopShortcutPath)) {
+        Remove-Item -Force -LiteralPath $desktopShortcutPath -ErrorAction SilentlyContinue
+    }
+    if ($unrelatedShortcutCreated -and (Test-Path -LiteralPath $unrelatedShortcutPath)) {
+        Remove-Item -Force -LiteralPath $unrelatedShortcutPath -ErrorAction SilentlyContinue
+    }
     if ($unrelatedCreated) {
         if (Test-Path -LiteralPath $unrelatedFontPath) {
             Remove-Item -Force -LiteralPath $unrelatedFontPath -ErrorAction SilentlyContinue

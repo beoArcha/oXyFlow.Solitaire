@@ -52,6 +52,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "addtopath"; Description: "Add oXySol to your user PATH (run oxysol from any terminal)"
 Name: "installfont"; Description: "Install the oXySol card fonts for the current user"
+Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
 Source: "{#StageDir}\oxysol.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -61,13 +62,59 @@ Source: "{#StageDir}\THIRD-PARTY-LICENSES.md"; DestDir: "{app}"; Flags: ignoreve
 Source: "{#StageDir}\fonts.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
+[InstallDelete]
+; Remove a shortcut created by an earlier install when the task is unticked on upgrade.
+Type: files; Name: "{autodesktop}\oXySol.lnk"; Tasks: not desktopicon; Check: ShouldRemovePreviousDesktopShortcut
+
 [Icons]
 Name: "{autoprograms}\oXySol"; Filename: "{app}\oxysol.exe"; WorkingDir: "{userdocs}"; IconFilename: "{app}\oxysol.exe"
+Name: "{autodesktop}\oXySol"; Filename: "{app}\oxysol.exe"; WorkingDir: "{userdocs}"; IconFilename: "{app}\oxysol.exe"; Tasks: desktopicon
 
 [Code]
 const
   EnvKey = 'Environment';
   PathValueName = 'Path';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{B7E4E5A2-3C1D-4F8A-9E6B-2D4A7C8E1F05}_is1';
+  SelectedTasksValueName = 'Inno Setup: Selected Tasks';
+
+function CommaListContains(const List, Target: string): Boolean;
+var
+  Remaining, Item, TargetNorm: string;
+  SepPos: Integer;
+begin
+  Result := False;
+  Remaining := List;
+  TargetNorm := Lowercase(Trim(Target));
+  while Remaining <> '' do
+  begin
+    SepPos := Pos(',', Remaining);
+    if SepPos > 0 then
+    begin
+      Item := Copy(Remaining, 1, SepPos - 1);
+      Remaining := Copy(Remaining, SepPos + 1, Length(Remaining) - SepPos);
+    end
+    else
+    begin
+      Item := Remaining;
+      Remaining := '';
+    end;
+    if Lowercase(Trim(Item)) = TargetNorm then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;
+
+function ShouldRemovePreviousDesktopShortcut: Boolean;
+var
+  SelectedTasks: string;
+begin
+  Result := False;
+  if not RegQueryStringValue(HKEY_CURRENT_USER, UninstallKey, SelectedTasksValueName, SelectedTasks) then
+    Exit;
+  Result := CommaListContains(SelectedTasks, 'desktopicon');
+end;
 
 function NormalizePathPart(const Value: string): string;
 begin

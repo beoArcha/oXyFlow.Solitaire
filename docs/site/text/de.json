@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 oder 11",
-      "install_text": "Das Spiel erscheint im Startmenü und du entfernst es wie jedes andere Programm. Kein Administratorkennwort nötig.",
+      "install_text": "Das Spiel erscheint im Startmenü und du entfernst es wie jedes andere Programm. Auf Wunsch kannst du auch eine Verknüpfung auf dem Desktop anlegen. Kein Administratorkennwort nötig.",
       "portable_text": "Entpacke einen Ordner und starte das Spiel. Alles bleibt in diesem Ordner, auch auf einem USB-Stick.",
       "files_install": [
         "Installer herunterladen",

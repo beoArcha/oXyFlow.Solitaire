@@ -97,7 +97,7 @@
     "windows": {
       "name": "Windows",
       "for": "Windows 10 sau 11",
-      "install_text": "Jocul apare în meniul Start și se dezinstalează ca orice alt program. Nu ai nevoie de parola de administrator.",
+      "install_text": "Jocul apare în meniul Start și se dezinstalează ca orice alt program. Poți adăuga și o scurtătură pe desktop. Nu ai nevoie de parola de administrator.",
       "portable_text": "Dezarhivează folderul și pornește jocul. Totul rămâne în acel folder, chiar și pe un stick USB.",
       "files_install": [
         "Descarcă instalatorul",
